@@ -29,7 +29,7 @@
 %<*code>
 %<@@=tc>
 % The other axis may miss the window, so each axis is clamped to it. Tick
-% spacing follows the printed length: one tick per 8\,mm, at most six.
+% spacing follows the printed length: one tick per 9\,mm, about five.
 \cs_new_protected:Npn \@@_draw_axis:nNN #1#2#3
   {
     \str_if_eq:nnTF {#1} { x }
@@ -56,10 +56,14 @@
 \cs_new_protected:Npn \@@_draw_ticks:nNN #1#2#3
   {
     \fp_set:Nn \l_@@_draw_xb_fp
-      { 6*(#3-#2)/min(6,max(1,\l_@@_draw_rad_fp/0.8)) }
+      { 6*(#3-#2)/min(5,max(1,\l_@@_draw_rad_fp/0.9)) }
     \@@_draw_step:nnN { 0 } { \l_@@_draw_xb_fp } \l_@@_draw_step_fp
     \fp_set:Nn \l_@@_draw_cur_fp
       { ceil(#2/\l_@@_draw_step_fp)*\l_@@_draw_step_fp }
+    % A chart leaves a thin margin below zero, which needs no numbers.
+    \bool_lazy_and:nnT { \l_@@_draw_chart_bool }
+      { \fp_compare_p:n { -#2 < 0.25*#3 } }
+      { \fp_set:Nn \l_@@_draw_cur_fp { max(0,\l_@@_draw_cur_fp) } }
     \tc_theme_role:nN { axis.tick } \l_@@_draw_ren_tl
     \tc_theme_role:nN { axis.label } \l_@@_draw_tmp_tl
     \bool_while_do:nn { \fp_compare_p:nNn \l_@@_draw_cur_fp < {#3} }
@@ -85,7 +89,12 @@
         \exp_not:N \draw[\exp_not:V \l_@@_draw_ren_tl,-]
           ([#1=-2pt]#3,#4)--([#1=2pt]#3,#4);
         \exp_not:N \node[#2,inner~sep=2pt,\exp_not:V \l_@@_draw_tmp_tl]
-          at ([#1=-2pt]#3,#4) {$\@@_draw_fmt:N \l_@@_draw_cur_fp$};
+          at ([#1=-2pt]#3,#4)
+          {
+            \fp_compare:nNnT \l_@@_draw_cur_fp < {0}
+              { \exp_not:N \textendash }
+            \fp_eval:n { round(abs(\l_@@_draw_cur_fp),4) }
+          };
       }
   }
 \cs_new_protected:Npn \tc_draw_axes:n #1
