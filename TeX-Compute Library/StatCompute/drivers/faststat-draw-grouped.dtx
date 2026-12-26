@@ -46,6 +46,7 @@
     \tc_draw_axes_chart:n { xy }
     \@@_gpd_edges:
     \@@_gpd_names:
+    \int_step_function:nN { \seq_count:N \l_@@_gp_dn_seq } \@@_gpd_count:n
     \tc_draw_end:
   }
 \cs_new_protected:Npn \@@_gpd_scale:
@@ -64,12 +65,14 @@
     \tc_draw_bar:neee { bar } { \seq_item:Nn \l_@@_gp_lo_seq {#1} }
       { \seq_item:Nn \l_@@_gp_wd_seq {#1} }
       { \seq_item:Nn \l_@@_gp_dn_seq {#1} }
-    \@@_view_text:ene
+  }
+\cs_new_protected:Npn \@@_gpd_count:n #1
+  {
+    \@@_view_count:ee
       {
         ( \seq_item:Nn \l_@@_gp_md_seq {#1} ,
           \seq_item:Nn \l_@@_gp_dn_seq {#1} )
       }
-      { above }
       {
         $ \bool_if:NF \l_@@_gpd_same_bool { n = }
           \seq_item:Nn \l_@@_gp_fs_seq {#1} $
@@ -115,7 +118,7 @@
     \@@_view_text:ene
       {
         ( \fp_eval:n { \l_@@_view_xa_fp - 0.08 * \l_@@_view_u_fp } ,
-          \fp_eval:n { 1.22 * \l_@@_view_yb_fp } )
+          \fp_eval:n { 1.27 * \l_@@_view_yb_fp } )
       }
       { above }
       { $ \bool_if:NTF \l_@@_gpd_same_bool { n } { n / h } $ }
