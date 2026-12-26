@@ -174,7 +174,7 @@ def check(s, t):
         return "" if t.real_axes else "trục tọa độ không hiện" + (" (trace vẫn báo có trục)" if t.claims_axes else "")
     if k in ("fn", "param", "seg"):
         why = t.covers(samples(s), .3 if k == "seg" else .5)
-        name = {"fn": f"đồ thị {s[1].replace('**', '^')}", "param": "đường cong tham số", "seg": f"nét {s[1]}–{s[2]}"}[k]
+        name = {"fn": f"đồ thị {str(s[1]).replace('**', '^')}", "param": "đường cong tham số", "seg": f"nét {s[1]}–{s[2]}"}[k]
         return why and f"{re.sub(r'(\.\d{3})\d+', r'\1', name)}: {why}"
     if k == "pt":
         return "" if t.near_vertex(s[1], s[2]) else f"thiếu điểm ({s[1]:.4g}; {'mọi y' if s[2] is None else f'{s[2]:.4g}'})"

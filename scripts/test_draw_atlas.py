@@ -52,6 +52,11 @@ class Atlas(unittest.TestCase):
         self.assertTrue(da.check(("bars", [1, 2]), t))
         self.assertEqual(da.check(("nums", [.15]), t), "")
 
+    def test_every_criterion_runs_and_rejects_foreign_figure(self):
+        ln = ["draw begin window -9,9,-9,9", "draw axes axis xy", "draw point point (7.77,-7.77) $zz$"]
+        for scs in da.SC.values():
+            for s in scs: self.assertNotEqual(da.judge(s[2], ln)["status"], "DAT")
+
     def test_reference_exists_for_all(self):
         for scs in da.SC.values():
             for s in scs: self.assertGreater(da.reference(s[2]).count("\n"), 1)
