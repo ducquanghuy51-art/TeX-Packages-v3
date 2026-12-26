@@ -34,6 +34,7 @@ COMMON_KEYS = {"id", "from", "into", "decimals", "form", "locale", "on-error", "
 CORE_ROLES = {
     "axis", "grid", "point", "line", "segment", "vector", "curve", "region", "label",
     "node", "edge", "bar", "tree.node", "tree.edge", "text", "frame", "highlight", "accent",
+    "area", "vertex", "curve.secondary", "plot.function", "plot.tangent", "plot.asymptote",
 }
 
 FORBIDDEN_PRIMITIVES = re.compile(

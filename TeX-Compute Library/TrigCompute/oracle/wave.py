@@ -11,20 +11,25 @@ OBJECT = "Wave"
 COMMAND = "TrigSolveWave"
 FIELDS = ["amplitude", "period", "phase", "min-val", "max-val"]
 
+_NUM = r"(?:\d+(?:\.\d+)?(?:\*?pi)?|pi)(?:/\d+)?"
 _WAVE_RE = re.compile(
-    r"^\s*([+-]?(?:\d+(?:\.\d+)?)?)?\*?(sin|cos)\(\s*([+-]?(?:\d+(?:\.\d+)?)?)?\*?x(?:\s*([+-]\s*\d+(?:\.\d+)?))?\s*\)(?:\s*([+-]\s*\d+(?:\.\d+)?))?\s*$"
+    rf"^([+-]?(?:{_NUM})?)\*?(sin|cos)\(([+-]?(?:{_NUM})?)\*?x(/\d+)?([+-]{_NUM})?\)([+-]{_NUM})?$"
 )
 
 
 def _num(s, default):
     if s is None:
         return default
-    t = s.replace(" ", "")
-    if t in ("", "+"):
+    if s in ("", "+"):
         return 1.0
-    if t == "-":
+    if s == "-":
         return -1.0
-    return float(t)
+    top, _, low = s.partition("/")
+    out = 1.0
+    if "pi" in top:
+        out, top = math.pi, top.replace("*", "").replace("pi", "")
+        top = top + "1" if top in ("", "+", "-") else top
+    return out * float(top) / float(low or 1)
 
 
 def _fmt(x):
@@ -36,12 +41,12 @@ def _fmt(x):
 
 
 def solve(expr, range_spec=None, **kwargs):
-    m = _WAVE_RE.match(str(expr))
+    m = _WAVE_RE.match(str(expr).replace(" ", ""))
     if not m:
         raise Fail("bad-input")
-    a_s, _fn, w_s, phi_s, c_s = m.groups()
+    a_s, _fn, w_s, div_s, phi_s, c_s = m.groups()
     a = _num(a_s, 1.0)
-    w = _num(w_s, 1.0)
+    w = _num(w_s, 1.0) / float((div_s or "/1")[1:])
     phi = _num(phi_s, 0.0)
     c = _num(c_s, 0.0)
     if w == 0:
@@ -65,6 +70,11 @@ EDGE = [
     {"expr": "2*sin(x)"},
     {"expr": "3*cos(2*x+1)-1"},
     {"expr": "sin(x)+5"},
+    {"expr": "3*sin(2*x - pi/3)"},
+    {"expr": "-1.5*cos(x/2)"},
+    {"expr": "0.5*sin(pi*x) - 1/2"},
+    {"expr": "2*cos(x) + 1"},
+    {"expr": "sin(x) + x"},
 ]
 
 EXAMPLES = [

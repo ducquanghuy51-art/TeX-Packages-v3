@@ -219,7 +219,7 @@ def _values_match(expected, got, field_type, tolerance):
             a, b = float(got), float(expected)
             return abs(a - b) <= tolerance * max(1.0, abs(b))
         except ValueError:
-            return False
+            return str(got).strip() == str(expected).strip()
     if field_type == "list<real>":
         gs = [s.strip() for s in str(got).split(",") if s.strip()]
         es = [s.strip() for s in str(expected).split(",") if s.strip()]

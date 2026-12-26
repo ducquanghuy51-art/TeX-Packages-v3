@@ -178,6 +178,11 @@
         \tl_set:Nn #1 { 0 }
       }
   }
+% Values such as |0/0| are reported or skipped by the callers.
+\cs_new_protected:Npn \@@_expr_quiet:
+  { \fp_trap:nn { invalid_operation } { none } }
+\cs_new_protected:Npn \@@_expr_loud:
+  { \fp_trap:nn { invalid_operation } { error } }
 \cs_new_protected:Npn \tc_expr_fp:nnN #1#2#3
   {
     \@@_expr_prepare:nn {#1} {#2}
@@ -186,7 +191,9 @@
       { \tl_set:Nn #3 { 0 } }
       {
         \@@_expr_set_vars:
+        \@@_expr_quiet:
         \fp_set:Nn \l_@@_expr_acc_fp { \l_@@_expr_fp_tl }
+        \@@_expr_loud:
         \@@_expr_store:N #3
       }
   }
@@ -357,6 +364,7 @@
             / ( \l_@@_expr_steps_int - 1 )
           }
       }
+    \@@_expr_quiet:
     \int_step_inline:nn \l_@@_expr_steps_int
       {
         \fp_set:cn { l_@@_var_ #1 _fp }
@@ -372,6 +380,7 @@
           }
           { \seq_put_right:Nn #2 { nan } }
       }
+    \@@_expr_loud:
   }
 \cs_new_protected:Npn \tc_expr_root:nnnnN #1#2#3#4#5
   {
@@ -414,6 +423,7 @@
   }
 \cs_new_protected:Npn \@@_expr_root_tex:nnN #1#2#3
   {
+    \@@_expr_quiet:
     \fp_set:cn { l_@@_var_ #1 _fp } { \l_@@_expr_a_fp }
     \fp_set:Nn \l_@@_expr_fa_fp { \l_@@_expr_fp_tl }
     \fp_set:cn { l_@@_var_ #1 _fp } { \l_@@_expr_b_fp }
@@ -443,6 +453,7 @@
           { \fp_eval:n { ( \l_@@_expr_a_fp + \l_@@_expr_b_fp ) / 2 } }
         \@@_expr_round:N #3
       }
+    \@@_expr_loud:
   }
 %</code>
 %    \end{macrocode}

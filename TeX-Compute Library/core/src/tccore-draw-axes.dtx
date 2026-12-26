@@ -11,7 +11,7 @@
 %   \begin{syntax}
 %     \cs{tc_draw_axes:n} \Arg{x, y or xy}
 %     \cs{tc_draw_axes_chart:n} \Arg{x, y or xy}
-%     \cs{tc_draw_grid:n} \Arg{step}
+%     \cs{tc_draw_grid:n} \Arg{step or auto}
 %   \end{syntax}
 %   Draws axes with tick step in $\{1,2,5\}\times 10^k$. The chart form
 %   puts the vertical axis at the left edge and leaves the horizontal one
@@ -38,7 +38,6 @@
           { min(max(0,\l_@@_draw_ymin_fp),\l_@@_draw_ymax_fp) }
         \@@_draw_seg:VNNNN \l_@@_draw_opt_tl
           #2 \l_@@_draw_ya_fp #3 \l_@@_draw_ya_fp
-        \fp_set:Nn \l_@@_draw_rad_fp { (#3-#2)*\l_@@_draw_scale_fp }
       }
       {
         \bool_if:NTF \l_@@_draw_chart_bool
@@ -47,7 +46,6 @@
               { min(max(0,\l_@@_draw_xmin_fp),\l_@@_draw_xmax_fp) } }
         \@@_draw_seg:VNNNN \l_@@_draw_opt_tl
           \l_@@_draw_xa_fp #2 \l_@@_draw_xa_fp #3
-        \fp_set:Nn \l_@@_draw_rad_fp { (#3-#2)*\l_@@_draw_yscale_fp }
       }
     \bool_lazy_and:nnF
       { \l_@@_draw_chart_bool } { \str_if_eq_p:nn {#1} { x } }
@@ -55,9 +53,9 @@
   }
 \cs_new_protected:Npn \@@_draw_ticks:nNN #1#2#3
   {
-    \fp_set:Nn \l_@@_draw_xb_fp
-      { 6*(#3-#2)/min(5,max(1,\l_@@_draw_rad_fp/0.9)) }
-    \@@_draw_step:nnN { 0 } { \l_@@_draw_xb_fp } \l_@@_draw_step_fp
+    \str_if_eq:nnTF {#1} { x }
+      { \@@_draw_auto_step:NNN #2 #3 \l_@@_draw_scale_fp }
+      { \@@_draw_auto_step:NNN #2 #3 \l_@@_draw_yscale_fp }
     \fp_set:Nn \l_@@_draw_cur_fp
       { ceil(#2/\l_@@_draw_step_fp)*\l_@@_draw_step_fp }
     % A chart leaves a thin margin below zero, which needs no numbers.
@@ -116,31 +114,64 @@
     \tc_draw_axes:n {#1}
     \bool_set_false:N \l_@@_draw_chart_bool
   }
+% The step |auto| follows the ticks of each axis.
 \cs_new_protected:Npn \tc_draw_grid:n #1
   {
     \@@_draw_open:n { grid } \@@_draw_clear:
-    \fp_set:Nn \l_@@_draw_step_fp {#1}
-    \tl_set:Ne \l_@@_draw_arg_tl { \@@_draw_fmt:N \l_@@_draw_step_fp }
-    \@@_draw_emit:nnnN { grid } { grid } { \l_@@_draw_arg_tl }
-      { \fp_compare:nNnT \l_@@_draw_step_fp > {0}
-          { \fp_set:Nn \l_@@_draw_cur_fp
-              { ceil(\l_@@_draw_xmin_fp/\l_@@_draw_step_fp)
-                *\l_@@_draw_step_fp }
-            \bool_while_do:nn
-         { \fp_compare_p:n { \l_@@_draw_cur_fp <= \l_@@_draw_xmax_fp } }
-              { \@@_draw_seg:VNNNN \l_@@_draw_opt_tl
-                  \l_@@_draw_cur_fp \l_@@_draw_ymin_fp
-                  \l_@@_draw_cur_fp \l_@@_draw_ymax_fp
-                \fp_add:Nn \l_@@_draw_cur_fp { \l_@@_draw_step_fp } }
-            \fp_set:Nn \l_@@_draw_cur_fp
-              { ceil(\l_@@_draw_ymin_fp/\l_@@_draw_step_fp)
-                *\l_@@_draw_step_fp }
-            \bool_while_do:nn
-         { \fp_compare_p:n { \l_@@_draw_cur_fp <= \l_@@_draw_ymax_fp } }
-              { \@@_draw_seg:VNNNN \l_@@_draw_opt_tl
-                  \l_@@_draw_xmin_fp \l_@@_draw_cur_fp
-                  \l_@@_draw_xmax_fp \l_@@_draw_cur_fp
-                \fp_add:Nn \l_@@_draw_cur_fp { \l_@@_draw_step_fp } } } }
+    \str_if_eq:nnTF {#1} { auto }
+      {
+        \tl_set:Nn \l_@@_draw_arg_tl { auto }
+        \@@_draw_emit:nnnN { grid } { grid } { \l_@@_draw_arg_tl }
+          {
+            \@@_draw_auto_step:NNN \l_@@_draw_xmin_fp
+              \l_@@_draw_xmax_fp \l_@@_draw_scale_fp
+            \@@_draw_grid_x:
+            \@@_draw_auto_step:NNN \l_@@_draw_ymin_fp
+              \l_@@_draw_ymax_fp \l_@@_draw_yscale_fp
+            \@@_draw_grid_y:
+          }
+      }
+      {
+        \fp_set:Nn \l_@@_draw_step_fp {#1}
+        \tl_set:Ne \l_@@_draw_arg_tl { \@@_draw_fmt:N \l_@@_draw_step_fp }
+        \@@_draw_emit:nnnN { grid } { grid } { \l_@@_draw_arg_tl }
+          {
+            \fp_compare:nNnT \l_@@_draw_step_fp > {0}
+              { \@@_draw_grid_x: \@@_draw_grid_y: }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_draw_auto_step:NNN #1#2#3
+  {
+    \fp_set:Nn \l_@@_draw_xb_fp
+      { 6*(#2-#1)/min(5,max(1,(#2-#1)*#3/0.9)) }
+    \@@_draw_step:nnN { 0 } { \l_@@_draw_xb_fp } \l_@@_draw_step_fp
+  }
+\cs_new_protected:Npn \@@_draw_grid_x:
+  {
+    \fp_set:Nn \l_@@_draw_cur_fp
+      { ceil(\l_@@_draw_xmin_fp/\l_@@_draw_step_fp)*\l_@@_draw_step_fp }
+    \bool_while_do:nn
+      { \fp_compare_p:n { \l_@@_draw_cur_fp <= \l_@@_draw_xmax_fp } }
+      {
+        \@@_draw_seg:VNNNN \l_@@_draw_opt_tl
+          \l_@@_draw_cur_fp \l_@@_draw_ymin_fp
+          \l_@@_draw_cur_fp \l_@@_draw_ymax_fp
+        \fp_add:Nn \l_@@_draw_cur_fp { \l_@@_draw_step_fp }
+      }
+  }
+\cs_new_protected:Npn \@@_draw_grid_y:
+  {
+    \fp_set:Nn \l_@@_draw_cur_fp
+      { ceil(\l_@@_draw_ymin_fp/\l_@@_draw_step_fp)*\l_@@_draw_step_fp }
+    \bool_while_do:nn
+      { \fp_compare_p:n { \l_@@_draw_cur_fp <= \l_@@_draw_ymax_fp } }
+      {
+        \@@_draw_seg:VNNNN \l_@@_draw_opt_tl
+          \l_@@_draw_xmin_fp \l_@@_draw_cur_fp
+          \l_@@_draw_xmax_fp \l_@@_draw_cur_fp
+        \fp_add:Nn \l_@@_draw_cur_fp { \l_@@_draw_step_fp }
+      }
   }
 \cs_generate_variant:Nn \tc_draw_grid:n { e }
 %</code>

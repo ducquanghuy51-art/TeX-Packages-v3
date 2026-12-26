@@ -14,14 +14,16 @@
 %   \begin{syntax}
 %     \cs{fastfunc_function_define:}
 %   \end{syntax}
-%   Stores |expr| and optional |param|. Not expandable.
+%   Stores |expr| and the optional |param| and |range-spec|.
+%   Not expandable.
 % \end{function}
 %
 % \begin{function}{\fastfunc_function_solve:}
 %   \begin{syntax}
 %     \cs{fastfunc_function_solve:}
 %   \end{syntax}
-%   Computes |value|, |domain|, |symmetry|, and metadata fields.
+%   Computes |value|, |domain|, |symmetry|, |roots|, |extrema| and
+%   |asymptotes| on |range-spec| (default $[-5,5]$).
 %   Not expandable.
 % \end{function}
 %
@@ -35,14 +37,48 @@
 %<*code>
 %<@@=fastfunc>
 \tl_new:N \l_@@_fn_expr_tl
+\tl_new:N \l_@@_fn_diff_tl
 \tl_new:N \l_@@_fn_pm_tl
+\tl_new:N \l_@@_fn_rg_tl
 \tl_new:N \l_@@_fn_val_tl
-\tl_new:N \l_@@_fn_vp_tl
-\tl_new:N \l_@@_fn_vm_tl
+\tl_new:N \l_@@_fn_va_tl
+\tl_new:N \l_@@_fn_vb_tl
+\tl_new:N \l_@@_fn_vc_tl
+\tl_new:N \l_@@_fn_rt_tl
+\tl_new:N \l_@@_fn_prev_tl
 \tl_new:N \l_@@_fn_sym_tl
+\tl_new:N \l_@@_fn_dom_tl
+\tl_new:N \l_@@_fn_line_tl
+\seq_new:N \l_@@_fn_one_seq
+\seq_new:N \l_@@_fn_vals_seq
+\seq_new:N \l_@@_fn_far_seq
+\seq_new:N \l_@@_fn_split_seq
+\seq_new:N \l_@@_fn_roots_seq
+\seq_new:N \l_@@_fn_extr_seq
+\seq_new:N \l_@@_fn_poles_seq
+\seq_new:N \l_@@_fn_holes_seq
+\seq_new:N \l_@@_fn_asym_seq
+\fp_new:N \l_@@_fn_lo_fp
+\fp_new:N \l_@@_fn_hi_fp
+\fp_new:N \l_@@_fn_step_fp
+\fp_new:N \l_@@_fn_x_fp
+\fp_new:N \l_@@_fn_xa_fp
+\fp_new:N \l_@@_fn_r_fp
+\fp_new:N \l_@@_fn_cur_fp
+\fp_new:N \l_@@_fn_m_fp
+\fp_new:N \l_@@_fn_b_fp
+\int_new:N \l_@@_fn_idx_int
+\int_new:N \l_@@_fn_zero_int
+\int_new:N \l_@@_fn_nan_int
+\int_new:N \l_@@_fn_dir_int
+\int_new:N \l_@@_fn_new_int
 \bool_new:N \l_@@_fn_even_bool
 \bool_new:N \l_@@_fn_odd_bool
-\cs_generate_variant:Nn \tc_expr_fp:nnN { VeN }
+\bool_new:N \l_@@_fn_pole_bool
+\bool_new:N \l_@@_fn_part_bool
+\cs_generate_variant:Nn \tc_expr_fp:nnN { VeN , VnN , enN }
+\cs_generate_variant:Nn \tc_expr_table:nnnnN { VnenN }
+\cs_generate_variant:Nn \tc_expr_root:nnnnN { VnenN }
 \cs_new_protected:Npn \fastfunc_function_define:
   {
     \tc_key_get:nN { expr } \l_@@_fn_expr_tl
@@ -52,94 +88,364 @@
         \tc_key_get:nN { param } \l_@@_fn_pm_tl
         \tc_object_put:nV { param } \l_@@_fn_pm_tl
       }
-  }
-\fp_new:N \l_@@_fn_xa_fp
-\fp_new:N \l_@@_fn_xb_fp
-\fp_new:N \l_@@_fn_xm_fp
-\fp_new:N \l_@@_fn_fa_fp
-\fp_new:N \l_@@_fn_fb_fp
-\fp_new:N \l_@@_fn_fm_fp
-\fp_new:N \l_@@_fn_fprev_fp
-\fp_new:N \l_@@_fn_fcur_fp
-\fp_new:N \l_@@_fn_fnext_fp
-\fp_new:N \l_@@_fn_lo_fp
-\fp_new:N \l_@@_fn_hi_fp
-\fp_new:N \l_@@_fn_step_fp
-\seq_new:N \l_@@_fn_roots_seq
-\seq_new:N \l_@@_fn_extr_seq
-\cs_new_protected:Npn \@@_fn_eval:Nn #1#2
-  {
-    \tc_expr_fp:VeN \l_@@_fn_expr_tl { x = \fp_eval:n {#2} } \l_@@_fn_val_tl
-    \fp_set:Nn #1 { \l_@@_fn_val_tl }
-  }
-\cs_new_protected:Npn \@@_fn_bisect:
-  {
-    \int_step_inline:nn { 14 }
+    \tc_key_if_given:nT { range-spec }
       {
-        \fp_set:Nn \l_@@_fn_xm_fp { (\l_@@_fn_xa_fp + \l_@@_fn_xb_fp) / 2 }
-        \@@_fn_eval:Nn \l_@@_fn_fm_fp { \l_@@_fn_xm_fp }
-        \fp_compare:nNnTF { \l_@@_fn_fa_fp * \l_@@_fn_fm_fp } < { 0 }
-          {
-            \fp_set_eq:NN \l_@@_fn_xb_fp \l_@@_fn_xm_fp
-            \fp_set_eq:NN \l_@@_fn_fb_fp \l_@@_fn_fm_fp
-          }
-          {
-            \fp_set_eq:NN \l_@@_fn_xa_fp \l_@@_fn_xm_fp
-            \fp_set_eq:NN \l_@@_fn_fa_fp \l_@@_fn_fm_fp
-          }
+        \tc_key_get:nN { range-spec } \l_@@_fn_rg_tl
+        \tc_object_put:nV { range-spec } \l_@@_fn_rg_tl
       }
-    \fp_set:Nn \l_@@_fn_xm_fp
-      { round( (\l_@@_fn_xa_fp + \l_@@_fn_xb_fp) / 2 , 4 ) }
-    \seq_put_right:Ne \l_@@_fn_roots_seq { \fp_use:N \l_@@_fn_xm_fp }
   }
+%    \end{macrocode}
+%
+% \subsection{Values}
+%
+% One value, or |nan| where the function has none. The result is empty
+% when the expression cannot be read.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fn_at:nN #1#2
+  {
+    \tc_expr_table:VnenN \l_@@_fn_expr_tl { x }
+      { \fp_eval:n {#1} , \fp_eval:n {#1} } { 1 } \l_@@_fn_one_seq
+    \tl_set:Ne #2 { \seq_item:Nn \l_@@_fn_one_seq { 1 } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Poles}
+%
+% Close to a pole or a logarithmic singularity the size of the value keeps
+% growing when the distance is divided by ten; close to a regular point the
+% growth dies out.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fn_pole_side:n #1
+  {
+    \@@_fn_at:nN { \l_@@_fn_r_fp + #1 * 0.001 } \l_@@_fn_va_tl
+    \@@_fn_at:nN { \l_@@_fn_r_fp + #1 * 0.0001 } \l_@@_fn_vb_tl
+    \@@_fn_at:nN { \l_@@_fn_r_fp + #1 * 0.00001 } \l_@@_fn_vc_tl
+    \bool_lazy_any:nF
+      {
+        { \str_if_eq_p:Vn \l_@@_fn_va_tl { nan } }
+        { \str_if_eq_p:Vn \l_@@_fn_vb_tl { nan } }
+        { \str_if_eq_p:Vn \l_@@_fn_vc_tl { nan } }
+      }
+      {
+        \fp_set:Nn \l_@@_fn_m_fp
+          { abs(\l_@@_fn_vb_tl) - abs(\l_@@_fn_va_tl) }
+        \fp_set:Nn \l_@@_fn_b_fp
+          { abs(\l_@@_fn_vc_tl) - abs(\l_@@_fn_vb_tl) }
+        \fp_compare:nNnT
+          {
+            min( \l_@@_fn_m_fp - 0.001 ,
+                 \l_@@_fn_b_fp - 0.7 * \l_@@_fn_m_fp )
+          } > { 0 }
+          { \bool_set_true:N \l_@@_fn_pole_bool }
+      }
+  }
+\cs_new_protected:Npn \@@_fn_pole_test:
+  {
+    \bool_set_false:N \l_@@_fn_pole_bool
+    \@@_fn_pole_side:n { 1 }
+    \bool_if:NF \l_@@_fn_pole_bool { \@@_fn_pole_side:n { -1 } }
+    \bool_if:NT \l_@@_fn_pole_bool
+      { \@@_fn_add:N \l_@@_fn_poles_seq }
+  }
+% The point |r| is added unless the list already has it.
+\cs_new_protected:Npn \@@_fn_add:N #1
+  {
+    \bool_set_false:N \l_tmpa_bool
+    \seq_map_inline:Nn #1
+      {
+        \fp_compare:nNnT { abs( ##1 - \l_@@_fn_r_fp ) } < { 0.001 }
+          { \seq_map_break:n { \bool_set_true:N \l_tmpa_bool } }
+      }
+    \bool_if:NF \l_tmpa_bool
+      { \seq_put_right:Ne #1 { \@@_num:n { \l_@@_fn_r_fp } } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Scan}
+%
+% The function is tabulated once. A change of sign brackets a root or a
+% pole, a change of direction brackets an extremum, and a missing value
+% marks a gap of the domain.
+%    \begin{macrocode}
 \cs_new_protected:Npn \@@_fn_scan:
   {
-    \seq_clear:N \l_@@_fn_roots_seq
-    \seq_clear:N \l_@@_fn_extr_seq
-    \fp_set:Nn \l_@@_fn_lo_fp { -5 }
-    \fp_set:Nn \l_@@_fn_hi_fp { 5 }
-    \fp_set:Nn \l_@@_fn_step_fp { 0.5 }
-    \int_step_inline:nnn { 0 } { 20 }
+    \clist_map_inline:nn { roots , extr , poles , holes , asym }
+      { \seq_clear:c { l_@@_fn_ ##1 _seq } }
+    \bool_set_false:N \l_@@_fn_part_bool
+    \clist_map_inline:nn { idx , zero , nan , dir }
+      { \int_zero:c { l_@@_fn_ ##1 _int } }
+    \tl_set:Nn \l_@@_fn_prev_tl { nan }
+    \fp_set:Nn \l_@@_fn_step_fp
+      { ( \l_@@_fn_hi_fp - \l_@@_fn_lo_fp ) / 200 }
+    \fp_set_eq:NN \l_@@_fn_xa_fp \l_@@_fn_lo_fp
+    \@@_fn_make_diff:
+    \tc_expr_table:VnenN \l_@@_fn_expr_tl { x }
+      { \fp_use:N \l_@@_fn_lo_fp , \fp_use:N \l_@@_fn_hi_fp } { 201 }
+      \l_@@_fn_vals_seq
+    \seq_map_inline:Nn \l_@@_fn_vals_seq { \@@_fn_visit:n {##1} }
+    \fp_add:Nn \l_@@_fn_x_fp { \l_@@_fn_step_fp }
+    \@@_fn_zero_end:
+    \@@_fn_nan_end:
+    \@@_fn_far:n { 1 }
+    \@@_fn_far:n { -1 }
+  }
+% The symmetric difference has the sign of the slope, also at a corner.
+\cs_new_protected:Npn \@@_fn_make_diff:
+  {
+    \tl_set:Ne \l_@@_fn_va_tl { \tl_to_str:V \l_@@_fn_expr_tl }
+    \regex_replace_all:nnN { exp } { @ } \l_@@_fn_va_tl
+    \tl_set_eq:NN \l_@@_fn_vb_tl \l_@@_fn_va_tl
+    \regex_replace_all:nnN { x } { (x+0.0001) } \l_@@_fn_va_tl
+    \regex_replace_all:nnN { x } { (x-0.0001) } \l_@@_fn_vb_tl
+    \tl_set:Ne \l_@@_fn_diff_tl
+      { ( \l_@@_fn_va_tl ) - ( \l_@@_fn_vb_tl ) }
+    \regex_replace_all:nnN { @ } { exp } \l_@@_fn_diff_tl
+  }
+\cs_new_protected:Npn \@@_fn_visit:n #1
+  {
+    \fp_set:Nn \l_@@_fn_x_fp
+      { \l_@@_fn_lo_fp + \l_@@_fn_idx_int * \l_@@_fn_step_fp }
+    \str_if_eq:nnTF {#1} { nan }
       {
-        \fp_set:Nn \l_@@_fn_xm_fp
-          { \l_@@_fn_lo_fp + ##1 * \l_@@_fn_step_fp }
-        \@@_fn_eval:Nn \l_@@_fn_fcur_fp { \l_@@_fn_xm_fp }
-        \fp_compare:nNnT { abs(\l_@@_fn_fcur_fp) } < { 1e-6 }
+        \@@_fn_zero_end:
+        \int_incr:N \l_@@_fn_nan_int
+        \int_zero:N \l_@@_fn_dir_int
+      }
+      {
+        \@@_fn_nan_end:
+        \fp_set:Nn \l_@@_fn_cur_fp {#1}
+        \fp_compare:nNnTF \l_@@_fn_cur_fp = { 0 }
+          { \int_incr:N \l_@@_fn_zero_int }
+          { \@@_fn_zero_end: }
+        \str_if_eq:VnF \l_@@_fn_prev_tl { nan }
+          { \@@_fn_sign: \@@_fn_turn: }
+      }
+    \tl_set:Nn \l_@@_fn_prev_tl {#1}
+    \int_incr:N \l_@@_fn_idx_int
+  }
+% A run of missing values has just ended before the current point.
+\cs_new_protected:Npn \@@_fn_nan_end:
+  {
+    \int_compare:nNnT \l_@@_fn_nan_int > { 0 }
+      {
+        \fp_set:Nn \l_@@_fn_r_fp { \l_@@_fn_x_fp - \l_@@_fn_step_fp }
+        \@@_fn_pole_test:
+        \int_compare:nNnTF \l_@@_fn_nan_int = { 1 }
+          { \@@_fn_add:N \l_@@_fn_holes_seq }
+          { \bool_set_true:N \l_@@_fn_part_bool }
+        \int_zero:N \l_@@_fn_nan_int
+      }
+  }
+% Values rounded to zero form a run; its middle is a root if the exact
+% value is zero there.
+\cs_new_protected:Npn \@@_fn_zero_end:
+  {
+    \int_compare:nNnT \l_@@_fn_zero_int > { 0 }
+      {
+        \fp_set:Nn \l_@@_fn_r_fp
           {
-            \seq_put_right:Ne \l_@@_fn_roots_seq
-              { \fp_eval:n { round(\l_@@_fn_xm_fp, 4) } }
+            \l_@@_fn_x_fp
+            - ( \l_@@_fn_zero_int + 1 ) / 2 * \l_@@_fn_step_fp
           }
-        \int_compare:nNnT { ##1 } > { 0 }
+        \int_compare:nNnTF \l_@@_fn_zero_int = { 1 }
+          { \@@_fn_add:N \l_@@_fn_roots_seq }
           {
-            \fp_compare:nNnT { \l_@@_fn_fprev_fp * \l_@@_fn_fcur_fp } < { 0 }
+            \int_compare:nNnT \l_@@_fn_zero_int < { 20 }
               {
-                \fp_set:Nn \l_@@_fn_xa_fp
-                  { \l_@@_fn_xm_fp - \l_@@_fn_step_fp }
-                \fp_set_eq:NN \l_@@_fn_xb_fp \l_@@_fn_xm_fp
-                \fp_set_eq:NN \l_@@_fn_fa_fp \l_@@_fn_fprev_fp
-                \fp_set_eq:NN \l_@@_fn_fb_fp \l_@@_fn_fcur_fp
-                \@@_fn_bisect:
+                \tc_expr_fp:VeN \l_@@_fn_expr_tl
+                  { x = \fp_use:N \l_@@_fn_r_fp } \l_@@_fn_val_tl
+                \fp_compare:nNnT { abs(\l_@@_fn_val_tl) } < { 1e-13 }
+                  { \@@_fn_add:N \l_@@_fn_roots_seq }
               }
           }
-        \int_compare:nNnT { ##1 } > { 0 }
+        \int_zero:N \l_@@_fn_zero_int
+      }
+  }
+\cs_new_protected:Npn \@@_fn_sign:
+  {
+    \fp_compare:nNnT { \l_@@_fn_prev_tl * \l_@@_fn_cur_fp } < { 0 }
+      {
+        \tc_expr_root:VnenN \l_@@_fn_expr_tl { x }
           {
-            \int_compare:nNnT { ##1 } < { 20 }
+            \fp_eval:n { \l_@@_fn_x_fp - \l_@@_fn_step_fp } ,
+            \fp_use:N \l_@@_fn_x_fp
+          }
+          { 1e-10 } \l_@@_fn_rt_tl
+        \tl_if_empty:NF \l_@@_fn_rt_tl
+          {
+            \fp_set:Nn \l_@@_fn_r_fp { \l_@@_fn_rt_tl }
+            \@@_fn_pole_test:
+            \bool_if:NF \l_@@_fn_pole_bool { \@@_fn_try_root:n { 1e-4 } }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_fn_try_root:n #1
+  {
+    \@@_fn_at:nN { \l_@@_fn_r_fp } \l_@@_fn_val_tl
+    \str_if_eq:VnF \l_@@_fn_val_tl { nan }
+      {
+        \fp_compare:nNnT { abs(\l_@@_fn_val_tl) } < {#1}
+          { \@@_fn_add:N \l_@@_fn_roots_seq }
+      }
+  }
+\cs_new_protected:Npn \@@_fn_turn:
+  {
+    \int_set:Nn \l_@@_fn_new_int
+      { \fp_to_int:n { sign( \l_@@_fn_cur_fp - \l_@@_fn_prev_tl ) } }
+    \int_compare:nNnF \l_@@_fn_new_int = { 0 }
+      {
+        \int_compare:nNnT { \l_@@_fn_new_int * \l_@@_fn_dir_int } < { 0 }
+          { \@@_fn_extremum: }
+        \int_set_eq:NN \l_@@_fn_dir_int \l_@@_fn_new_int
+        \fp_set:Nn \l_@@_fn_xa_fp { \l_@@_fn_x_fp - \l_@@_fn_step_fp }
+      }
+  }
+% A pole between |xa| and |x| explains the turn; there is no extremum.
+\cs_new_protected:Npn \@@_fn_extremum:
+  {
+    \bool_set_false:N \l_@@_fn_pole_bool
+    \seq_map_inline:Nn \l_@@_fn_poles_seq
+      {
+        \fp_compare:nNnT
+          { min( ##1 - \l_@@_fn_xa_fp , \l_@@_fn_x_fp - ##1 ) }
+          > { -0.001 }
+          { \seq_map_break:n { \bool_set_true:N \l_@@_fn_pole_bool } }
+      }
+    \bool_if:NF \l_@@_fn_pole_bool
+      {
+        \tc_expr_root:VnenN \l_@@_fn_diff_tl { x }
+          { \fp_use:N \l_@@_fn_xa_fp , \fp_use:N \l_@@_fn_x_fp }
+          { 1e-10 } \l_@@_fn_rt_tl
+        \tl_if_empty:NF \l_@@_fn_rt_tl { \@@_fn_add_extremum: }
+      }
+  }
+\cs_new_protected:Npn \@@_fn_add_extremum:
+  {
+    \fp_set:Nn \l_@@_fn_r_fp { \l_@@_fn_rt_tl }
+    \@@_fn_pole_test:
+    \bool_if:NF \l_@@_fn_pole_bool
+      {
+        \@@_fn_try_root:n { 1e-7 }
+        \str_if_eq:VnF \l_@@_fn_val_tl { nan }
+          {
+            \seq_put_right:Ne \l_@@_fn_extr_seq
               {
-                \@@_fn_eval:Nn \l_@@_fn_fnext_fp
-                  { \l_@@_fn_xm_fp + \l_@@_fn_step_fp }
-                \bool_lazy_or:nnT
-                  { \bool_lazy_and_p:nn
-                    { \fp_compare_p:nNn \l_@@_fn_fcur_fp < \l_@@_fn_fprev_fp }
-                    { \fp_compare_p:nNn \l_@@_fn_fcur_fp < \l_@@_fn_fnext_fp } }
-                  { \bool_lazy_and_p:nn
-                    { \fp_compare_p:nNn \l_@@_fn_fcur_fp > \l_@@_fn_fprev_fp }
-                    { \fp_compare_p:nNn \l_@@_fn_fcur_fp > \l_@@_fn_fnext_fp } }
-                  { \seq_put_right:Ne \l_@@_fn_extr_seq
-                      { ( \fp_eval:n { round(\l_@@_fn_xm_fp, 4) } ,
-                        ~ \fp_eval:n { round(\l_@@_fn_fcur_fp, 4) } ) } }
+                ( \@@_num:n { \l_@@_fn_r_fp } ,
+                  ~ \@@_num:n { \l_@@_fn_val_tl } )
               }
           }
-        \fp_set_eq:NN \l_@@_fn_fprev_fp \l_@@_fn_fcur_fp
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Asymptotes}
+%
+% Far away the slope and the offset are read from the last two values and
+% then tested on the others. A function that is itself that line near the
+% origin has no asymptote there.
+%    \begin{macrocode}
+\cs_new:Npn \@@_fn_miss:nn #1#2
+  { abs( (#2) - \l_@@_fn_m_fp * (#1) - \l_@@_fn_b_fp ) }
+\cs_new_protected:Npn \@@_fn_far:n #1
+  {
+    \tc_expr_table:VnenN \l_@@_fn_expr_tl { x }
+      { \int_eval:n { #1 * 1000000 } , \int_eval:n { #1 * 20000000 } }
+      { 20 } \l_@@_fn_far_seq
+    \seq_if_in:NnF \l_@@_fn_far_seq { nan }
+      {
+        \fp_set:Nn \l_@@_fn_m_fp
+          {
+            ( \seq_item:Nn \l_@@_fn_far_seq { 20 }
+              - \seq_item:Nn \l_@@_fn_far_seq { 19 } ) / ( #1 * 1e6 )
+          }
+        \fp_set:Nn \l_@@_fn_b_fp
+          {
+            round( \seq_item:Nn \l_@@_fn_far_seq { 20 }
+            - \l_@@_fn_m_fp * #1 * 2e7 , 4 ) + 0
+          }
+        \fp_compare:nNnT
+          {
+            max( \@@_fn_miss:nn { #1 * 1e6 }
+                   { \seq_item:Nn \l_@@_fn_far_seq { 1 } } ,
+                 \@@_fn_miss:nn { #1 * 8e6 }
+                   { \seq_item:Nn \l_@@_fn_far_seq { 8 } } )
+          } < { 0.002 }
+          { \@@_fn_far_add:n {#1} }
+      }
+  }
+\cs_new_protected:Npn \@@_fn_far_add:n #1
+  {
+    \@@_fn_at:nN { #1 * 5 } \l_@@_fn_va_tl
+    \@@_fn_at:nN { #1 * 4 } \l_@@_fn_vb_tl
+    \fp_compare:nNnF
+      {
+        max( \@@_fn_miss:nn { #1 * 5 } { \l_@@_fn_va_tl } ,
+             \@@_fn_miss:nn { #1 * 4 } { \l_@@_fn_vb_tl } )
+      } < { 5e-8 }
+      {
+        \tl_set:Ne \l_@@_fn_line_tl
+          {
+            \@@_line_text:ee
+              { \@@_num:n { \l_@@_fn_m_fp } } { \fp_use:N \l_@@_fn_b_fp }
+          }
+        \seq_if_in:NVF \l_@@_fn_asym_seq \l_@@_fn_line_tl
+          { \seq_put_right:NV \l_@@_fn_asym_seq \l_@@_fn_line_tl }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Solver}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fn_symmetry:
+  {
+    \bool_set_true:N \l_@@_fn_even_bool
+    \bool_set_true:N \l_@@_fn_odd_bool
+    \clist_map_inline:nn { 0.5 , 1 , 2 }
+      {
+        \@@_fn_at:nN { ##1 } \l_@@_fn_va_tl
+        \@@_fn_at:nN { -##1 } \l_@@_fn_vb_tl
+        \str_if_eq:eeF { \l_@@_fn_va_tl \l_@@_fn_vb_tl } { nannan }
+          {
+            \fp_compare:nNnF
+              { abs( \l_@@_fn_va_tl - \l_@@_fn_vb_tl ) } < { 1e-6 }
+              { \bool_set_false:N \l_@@_fn_even_bool }
+            \fp_compare:nNnF
+              { abs( \l_@@_fn_va_tl + \l_@@_fn_vb_tl ) } < { 1e-6 }
+              { \bool_set_false:N \l_@@_fn_odd_bool }
+          }
+      }
+    \tl_set:Ne \l_@@_fn_sym_tl
+      {
+        \bool_if:NTF \l_@@_fn_even_bool { even }
+          { \bool_if:NTF \l_@@_fn_odd_bool { odd } { none } }
+      }
+  }
+% Poles and holes are the points missing from the domain.
+\cs_new_protected:Npn \@@_fn_domain:
+  {
+    \seq_map_inline:Nn \l_@@_fn_poles_seq
+      {
+        \fp_set:Nn \l_@@_fn_r_fp {##1}
+        \@@_fn_add:N \l_@@_fn_holes_seq
+      }
+    \seq_sort:Nn \l_@@_fn_holes_seq
+      {
+        \fp_compare:nNnTF {##1} > {##2}
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+    \bool_if:NTF \l_@@_fn_part_bool
+      { \tl_set:Nn \l_@@_fn_dom_tl { partial } }
+      {
+        \seq_if_empty:NTF \l_@@_fn_holes_seq
+          { \tl_set:Nn \l_@@_fn_dom_tl { R } }
+          {
+            \tl_set:Ne \l_@@_fn_dom_tl
+              {
+                x ~ != ~
+                \seq_use:Nn \l_@@_fn_holes_seq { ,~ x ~ != ~ }
+              }
+          }
       }
   }
 \cs_new_protected:Npn \fastfunc_function_solve:
@@ -147,39 +453,49 @@
     \tl_set:Ne \l_@@_fn_expr_tl { \tc_object_item:n { expr } }
     \tl_set:Ne \l_@@_fn_pm_tl { \tc_object_item:n { param } }
     \tl_if_blank:VT \l_@@_fn_pm_tl { \tl_set:Nn \l_@@_fn_pm_tl { 0 } }
-    \tc_expr_fp:VeN \l_@@_fn_expr_tl { x = \l_@@_fn_pm_tl }
-      \l_@@_fn_val_tl
-    \bool_set_true:N \l_@@_fn_even_bool
-    \bool_set_true:N \l_@@_fn_odd_bool
-    \clist_map_inline:nn { 0.5, 1, 2 }
+    \@@_fn_at:nN { \l_@@_fn_pm_tl } \l_@@_fn_val_tl
+    \tl_if_empty:NTF \l_@@_fn_val_tl
+      { \tc_object_fail:nnn { bad-input } { } { expr } }
       {
-        \tc_expr_fp:VeN \l_@@_fn_expr_tl { x = ##1 } \l_@@_fn_vp_tl
-        \tc_expr_fp:VeN \l_@@_fn_expr_tl { x = -##1 } \l_@@_fn_vm_tl
-        \fp_compare:nNnT
-          { abs ( \l_@@_fn_vp_tl - \l_@@_fn_vm_tl ) } > { 1e-6 }
-          { \bool_set_false:N \l_@@_fn_even_bool }
-        \fp_compare:nNnT
-          { abs ( \l_@@_fn_vp_tl + \l_@@_fn_vm_tl ) } > { 1e-6 }
-          { \bool_set_false:N \l_@@_fn_odd_bool }
+        \tc_object_put:ne { value }
+          {
+            \str_if_eq:VnTF \l_@@_fn_val_tl { nan } { undefined }
+              { \@@_num:n { \l_@@_fn_val_tl } }
+          }
+        \fp_set:Nn \l_@@_fn_lo_fp { -5 }
+        \fp_set:Nn \l_@@_fn_hi_fp { 5 }
+        \tl_set:Ne \l_@@_fn_rg_tl { \tc_object_item:n { range-spec } }
+        \tl_if_blank:VF \l_@@_fn_rg_tl
+          {
+            \@@_range:eNN { \l_@@_fn_rg_tl }
+              \l_@@_fn_lo_fp \l_@@_fn_hi_fp
+          }
+        \@@_fn_symmetry:
+        \@@_fn_scan:
+        \@@_fn_domain:
+        \@@_fn_store:
       }
-    \bool_if:NTF \l_@@_fn_even_bool
-      { \tl_set:Nn \l_@@_fn_sym_tl { even } }
-      {
-        \bool_if:NTF \l_@@_fn_odd_bool
-          { \tl_set:Nn \l_@@_fn_sym_tl { odd } }
-          { \tl_set:Nn \l_@@_fn_sym_tl { none } }
-      }
-    \@@_fn_scan:
-    \tc_object_put:ne { value }
-      { \fp_eval:n { round ( \l_@@_fn_val_tl , 6 ) } }
-    \tc_object_put:nn { domain } { R }
+  }
+\cs_new_protected:Npn \@@_fn_store:
+  {
+    \seq_clear:N \l_@@_fn_split_seq
+    \seq_map_inline:Nn \l_@@_fn_poles_seq
+      { \seq_put_right:Nn \l_@@_fn_split_seq { x ~ = ~ ##1 } }
+    \seq_concat:NNN \l_@@_fn_asym_seq
+      \l_@@_fn_split_seq \l_@@_fn_asym_seq
+    \tc_object_put:nV { domain } \l_@@_fn_dom_tl
     \tc_object_put:nV { symmetry } \l_@@_fn_sym_tl
     \tc_object_put:nn { inverse } { }
-    \tc_object_put:nn { continuity } { continuous }
+    \tc_object_put:ne { continuity }
+      {
+        \seq_if_empty:NTF \l_@@_fn_holes_seq
+          { continuous } { discontinuous }
+      }
     \tc_object_put:nn { differentiability } { smooth }
     \tc_object_put:ne { roots } { \seq_use:Nn \l_@@_fn_roots_seq { ,~ } }
     \tc_object_put:ne { extrema } { \seq_use:Nn \l_@@_fn_extr_seq { ,~ } }
-    \tc_object_put:nn { asymptotes } { }
+    \tc_object_put:ne { asymptotes }
+      { \seq_use:Nn \l_@@_fn_asym_seq { ,~ } }
     \tc_object_put:nn { param-condition } { }
   }
 %</code>

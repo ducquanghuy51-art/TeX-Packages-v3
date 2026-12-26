@@ -2,6 +2,12 @@
 
 ## Chưa phát hành
 
+### C-B2: giải và vẽ đúng bài được nhập
+- `Function`: tìm nghiệm, cực trị, điểm thủng, tiệm cận đứng/ngang/xiên trên `range-spec` (mặc định `[-5, 5]`); trước đây nhầm cực là nghiệm và luôn bỏ trống tiệm cận. Hình tự chọn khung, cắt đường cong tại tiệm cận đứng.
+- `Calculus`: thêm `tangent`, `taylor` (`order` tới 8); `limit` tính được dạng `0/0`; trả thêm `points` và `line`.
+- `Curve`: đọc mọi phương trình bậc hai (kể cả có `xy`) và đường tham số `x-expr`, `y-expr`, `t-range`; `path` và `analysis` có nội dung thật. Phương trình không phải conic báo `bad-input`.
+- `ODE`: vẽ nghiệm đã giải, không còn hình cố định; phương trình hỏng báo `bad-input`.
+
 ### Đối tượng
 - `Function`: `\CalcDefineFunction`, `\CalcSolveFunction`, `\CalcDrawFunction`.
 - `Calculus`: `\CalcDefineCalculus`, `\CalcSolveCalculus`, `\CalcDrawCalculus`.

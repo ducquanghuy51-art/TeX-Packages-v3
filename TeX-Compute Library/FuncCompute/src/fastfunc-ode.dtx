@@ -91,6 +91,16 @@
     \tl_if_blank:VT \l_@@_od_ub_tl { \tl_set:Nn \l_@@_od_ub_tl { 1 } }
     \tl_set:Ne \l_@@_od_st_tl { \tc_object_item:n { step-size } }
     \tl_if_blank:VT \l_@@_od_st_tl { \tl_set:Nn \l_@@_od_st_tl { 0.1 } }
+    \tl_set_eq:NN \l_@@_od_ka_tl \l_@@_od_rhs_tl
+    \regex_replace_all:nnN { y } { (1) } \l_@@_od_ka_tl
+    \tc_expr_table:VnenN \l_@@_od_ka_tl { x } { 1 , 1 } { 1 }
+      \l_@@_fn_one_seq
+    \seq_if_empty:NTF \l_@@_fn_one_seq
+      { \tc_object_fail:nnn { bad-input } { } { eq } }
+      { \@@_od_start: }
+  }
+\cs_new_protected:Npn \@@_od_start:
+  {
     \regex_extract_once:NVNTF \c_@@_od_pt_regex
       \l_@@_od_pt_tl \l_@@_od_mt_seq
       {

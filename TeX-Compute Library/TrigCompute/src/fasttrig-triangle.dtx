@@ -61,7 +61,11 @@
         \fp_set:Nn \l_@@_tr_b_fp { \seq_item:Nn \l_@@_tr_seq { 2 } }
         \fp_set:Nn \l_@@_tr_c_fp { \seq_item:Nn \l_@@_tr_seq { 3 } }
         \fp_compare:nNnTF
-          { \l_@@_tr_a_fp + \l_@@_tr_b_fp } > { \l_@@_tr_c_fp }
+          {
+            min( \l_@@_tr_a_fp + \l_@@_tr_b_fp - \l_@@_tr_c_fp ,
+                 \l_@@_tr_b_fp + \l_@@_tr_c_fp - \l_@@_tr_a_fp ,
+                 \l_@@_tr_c_fp + \l_@@_tr_a_fp - \l_@@_tr_b_fp )
+          } > { 0 }
           { \@@_tr_compute: }
           { \tc_object_fail:nnn { bad-input } { } { sides } }
       }

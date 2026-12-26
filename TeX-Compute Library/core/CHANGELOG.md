@@ -2,6 +2,11 @@
 
 ## Chưa phát hành
 
+### C-B2: lưới theo vạch trục, giá trị không xác định
+- `\tc_draw_grid:n { auto }` vẽ lưới trùng vạch của từng trục.
+- `0/0`, `ln(-1)`… trong `\tc_expr_fp:nnN`, `\tc_expr_table:nnnnN` và `\tc_expr_root:nnnnN` cho thông báo hoặc `nan`, không còn dừng bằng lỗi TeX.
+- Khóa `order` nhận thêm `1`…`8` (bậc của đa thức Taylor).
+
 ### C-B1: trục, nền và màu chữ của lớp vẽ
 - Sửa `\tc_draw_axes:n` không vẽ trục (so chuỗi khác catcode). Trục nằm trong khung cả khi gốc tọa độ ở ngoài, vạch chia theo kích thước in.
 - Nhãn điểm, nút và cạnh lấy màu `tcInk`, nên đọc được trên nền tối. Nền phủ cả nhãn nằm ngoài khung.

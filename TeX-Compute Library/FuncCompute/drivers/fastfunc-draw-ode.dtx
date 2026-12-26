@@ -24,17 +24,33 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastfunc>
-
+\tl_new:N \l_@@_odraw_path_tl
 \cs_new_protected:Npn \fastfunc_ode_draw:
   {
-    \tc_draw_begin:n { -0.2 , 1.4 , 0 , 3.2 }
-    \tc_draw_axes:n { xy }
-    \tc_draw_path:nn { curve } 
-      { (0,1) ; (0.2,1.2214) ; (0.4,1.4918) ;
-        (0.6,1.8221) ; (0.8,2.2255) ; (1,2.7183) }
-    \tc_draw_point:nnn { point } { (0,1) } { $y_0$ }
+    \@@_view_reset:
+    \fp_set:Nn \l_@@_view_xa_fp { inf }
+    \fp_set:Nn \l_@@_view_xb_fp { -inf }
+    \tl_clear:N \l_@@_odraw_path_tl
+    \@@_view_read_points:e { \tc_object_item:n { points } }
+    \seq_map_inline:Nn \l_@@_view_pts_seq { \@@_odraw_add:nn ##1 }
+    \fp_set_eq:NN \l_@@_view_ya_fp \l_@@_view_fa_fp
+    \fp_set_eq:NN \l_@@_view_yb_fp \l_@@_view_fb_fp
+    \@@_view_margin:NN \l_@@_view_xa_fp \l_@@_view_xb_fp
+    \@@_view_open:
+    \tc_draw_path:ne { curve } { \l_@@_odraw_path_tl }
+    \exp_last_unbraced:Ne \@@_odraw_start:nn
+      { \seq_item:Nn \l_@@_view_pts_seq { 1 } }
     \tc_draw_end:
   }
+\cs_new_protected:Npn \@@_odraw_add:nn #1#2
+  {
+    \fp_set:Nn \l_@@_view_xa_fp { min( \l_@@_view_xa_fp , #1 ) }
+    \fp_set:Nn \l_@@_view_xb_fp { max( \l_@@_view_xb_fp , #1 ) }
+    \@@_view_feature:n {#2}
+    \tl_put_right:Nn \l_@@_odraw_path_tl { ( #1 , #2 ) ; }
+  }
+\cs_new_protected:Npn \@@_odraw_start:nn #1#2
+  { \tc_draw_point:nnn { point } { ( #1 , #2 ) } { $y \sb { 0 }$ } }
 %</code>
 %    \end{macrocode}
 %

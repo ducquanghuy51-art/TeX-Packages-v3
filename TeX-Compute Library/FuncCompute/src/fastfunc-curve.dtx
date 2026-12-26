@@ -4,16 +4,19 @@
 %
 % \begin{documentation}
 %
-% \section{Curve: conic classification}
+% \section{Curve: conics and parametric curves}
 %
-% A |Curve| classifies quadratic equations into |ellipse|, |hyperbola|,
-% |parabola|, or |line|.
+% A |Curve| reads an equation of degree two in |x| and |y| and names it
+% |ellipse|, |hyperbola|, |parabola| or |line|, turned or not. With
+% |x-expr| and |y-expr| it is |parametric| over |t-range|. The field
+% |path| holds the points of the curve and |analysis| its centre and half
+% axes, or its vertex and focal parameter |p|.
 %
 % \begin{function}{\fastfunc_curve_define:}
 %   \begin{syntax}
 %     \cs{fastfunc_curve_define:}
 %   \end{syntax}
-%   Stores |eq|. Not expandable.
+%   Stores |eq|, |x-expr|, |y-expr| and |t-range|. Not expandable.
 % \end{function}
 %
 % \begin{function}{\fastfunc_curve_solve:}
@@ -33,43 +36,37 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastfunc>
-\tl_new:N \l_@@_cv_eq_tl
-\tl_new:N \l_@@_cv_s_tl
-\tl_new:N \l_@@_cv_tp_tl
-\bool_new:N \l_@@_cv_xx_bool
-\bool_new:N \l_@@_cv_yy_bool
 \cs_new_protected:Npn \fastfunc_curve_define:
   {
-    \tc_key_get:nN { eq } \l_@@_cv_eq_tl
-    \tc_object_put:nV { eq } \l_@@_cv_eq_tl
+    \clist_map_inline:nn { eq , x-expr , y-expr , t-range }
+      {
+        \tc_key_if_given:nT {##1}
+          {
+            \tc_key_get:nN {##1} \l_@@_cv_tmp_tl
+            \tc_object_put:nV {##1} \l_@@_cv_tmp_tl
+          }
+      }
   }
+%    \end{macrocode}
+%
+% \subsection{Solver}
+%
+%    \begin{macrocode}
 \cs_new_protected:Npn \fastfunc_curve_solve:
   {
-    \tl_set:Ne \l_@@_cv_eq_tl { \tc_object_item:n { eq } }
-    \tl_set:Ne \l_@@_cv_s_tl { \tl_lower_case:n { \l_@@_cv_eq_tl } }
-    \regex_replace_all:nnN { \s+ } { } \l_@@_cv_s_tl
-    \regex_match:nVTF { x\^2 } \l_@@_cv_s_tl
-      { \bool_set_true:N \l_@@_cv_xx_bool }
-      { \bool_set_false:N \l_@@_cv_xx_bool }
-    \regex_match:nVTF { y\^2 } \l_@@_cv_s_tl
-      { \bool_set_true:N \l_@@_cv_yy_bool }
-      { \bool_set_false:N \l_@@_cv_yy_bool }
-    \bool_if:nTF { \l_@@_cv_xx_bool && \l_@@_cv_yy_bool }
+    \@@_cv_build:
+    \tl_if_empty:NTF \l_@@_cv_tp_tl
+      { \tc_object_fail:nnn { bad-input } { } { conic } }
       {
-        \regex_match:nVTF { (-y\^2|-x\^2) } \l_@@_cv_s_tl
-          { \tl_set:Nn \l_@@_cv_tp_tl { hyperbola } }
-          { \tl_set:Nn \l_@@_cv_tp_tl { ellipse } }
+        \tl_set:Ne \l_@@_cv_tmp_tl
+          { \seq_use:Nn \l_@@_cv_branch_seq { ; } }
+        \tl_replace_all:Nnn \l_@@_cv_tmp_tl { ; } { ,~ }
+        \tc_object_put:nV { path } \l_@@_cv_tmp_tl
+        \tc_object_put:nV { conic-type } \l_@@_cv_tp_tl
+        \tc_object_put:nn { intersections } { }
+        \tc_object_put:nn { line-relation } { none }
+        \tc_object_put:nV { analysis } \l_@@_cv_an_tl
       }
-      {
-        \bool_if:nTF { \l_@@_cv_xx_bool || \l_@@_cv_yy_bool }
-          { \tl_set:Nn \l_@@_cv_tp_tl { parabola } }
-          { \tl_set:Nn \l_@@_cv_tp_tl { line } }
-      }
-    \tc_object_put:nn { path } { }
-    \tc_object_put:nV { conic-type } \l_@@_cv_tp_tl
-    \tc_object_put:nn { intersections } { }
-    \tc_object_put:nn { line-relation } { none }
-    \tc_object_put:nn { analysis } { ok }
   }
 %</code>
 %    \end{macrocode}

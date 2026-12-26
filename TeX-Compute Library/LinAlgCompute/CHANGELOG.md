@@ -2,6 +2,9 @@
 
 ## Chưa phát hành
 
+### C-B2
+- `Region`: miền không bị chặn được tô đúng phần nằm trong khung, bỏ mũi tên đặt cố định.
+
 ### Đối tượng
 - `System`: `\LPDefineSystem`, `\LPSolveSystem`, `\LPDrawSystem`.
 - `Matrix`: `\LPDefineMatrix`, `\LPSolveMatrix`.

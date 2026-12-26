@@ -24,14 +24,120 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastfunc>
-
+\fp_new:N \l_@@_cdraw_a_fp
+\fp_new:N \l_@@_cdraw_b_fp
+\int_new:N \l_@@_cdraw_i_int
+\tl_new:N \l_@@_cdraw_poly_tl
 \cs_new_protected:Npn \fastfunc_calculus_draw:
   {
-    \tc_draw_begin:n { -2 , 3 , -1 , 5 }
-    \tc_draw_axes:n { xy }
-    \tc_draw_curve:nnnn { curve } { x^2 } { x } { -2 , 2 }
-    \tc_draw_point:nnn { point } { (1,1) } { $P$ }
+    \@@_view_reset:
+    \tl_set:Ne \l_@@_view_expr_tl { \tc_object_item:n { func } }
+    \tl_set:Ne \l_@@_cl_op_tl { \tc_object_item:n { op } }
+    \@@_view_read_points:e { \tc_object_item:n { points } }
+    \str_case:VnF \l_@@_cl_op_tl
+      {
+        { area } { \@@_cdraw_area: }
+        { limit } { \@@_cdraw_limit: }
+        { taylor } { \@@_cdraw_taylor: }
+      }
+      { \@@_cdraw_tangent: }
     \tc_draw_end:
+  }
+% Window of half width |#1| around the point of interest.
+\cs_new_protected:Npn \@@_cdraw_around:n #1
+  {
+    \seq_map_inline:Nn \l_@@_view_pts_seq { \@@_cdraw_set:nn ##1 }
+    \fp_set:Nn \l_@@_view_xa_fp { \l_@@_cdraw_a_fp - #1 }
+    \fp_set:Nn \l_@@_view_xb_fp { \l_@@_cdraw_a_fp + #1 }
+  }
+\cs_new_protected:Npn \@@_cdraw_set:nn #1#2
+  {
+    \fp_set:Nn \l_@@_cdraw_a_fp {#1}
+    \fp_set:Nn \l_@@_cdraw_b_fp {#2}
+    \@@_view_feature:n {#2}
+  }
+% The tangent stays visible over one unit on each side.
+\cs_new_protected:Npn \@@_cdraw_tangent:
+  {
+    \@@_cdraw_around:n { 2.3 }
+    \@@_view_read_line:e { \tc_object_item:n { line } }
+    \@@_view_feature:n { \l_@@_cdraw_b_fp + \l_@@_view_m_tl }
+    \@@_view_feature:n { \l_@@_cdraw_b_fp - \l_@@_view_m_tl }
+    \@@_view_fit:
+    \@@_view_curve:
+    \@@_view_draw_line:n { plot.tangent }
+    \@@_view_dots:
+  }
+% A hollow point: the value there does not matter.
+\cs_new_protected:Npn \@@_cdraw_limit:
+  {
+    \@@_cdraw_around:n { 2.2 }
+    \seq_put_right:Ne \l_@@_view_cuts_seq { \fp_use:N \l_@@_cdraw_a_fp }
+    \@@_view_fit:
+    \@@_view_curve:
+    \tc_draw_point:nen { vertex }
+      {
+        ( \fp_use:N \l_@@_cdraw_a_fp , \fp_use:N \l_@@_cdraw_b_fp )
+      } { }
+  }
+\cs_new_protected:Npn \@@_cdraw_taylor:
+  {
+    \@@_cdraw_around:n { 3.2 }
+    \@@_view_fit:
+    \@@_view_curve:
+    \tl_set:Ne \l_@@_view_text_tl { \tc_object_item:n { expr } }
+    \tc_draw_curve:nVne { curve.secondary } \l_@@_view_text_tl { x }
+      { \fp_use:N \l_@@_view_xa_fp , \fp_use:N \l_@@_view_xb_fp }
+    \@@_view_dots:
+  }
+\cs_new_protected:Npn \@@_cdraw_area:
+  {
+    \@@_cl_input:nnN { lower-bound } { 0 } \l_@@_cdraw_a_fp
+    \@@_cl_input:nnN { upper-bound } { 1 } \l_@@_cdraw_b_fp
+    \@@_cdraw_polygon:
+    \fp_set:Nn \l_@@_view_gap_fp
+      { 0.15 * abs( \l_@@_cdraw_b_fp - \l_@@_cdraw_a_fp ) }
+    \fp_set:Nn \l_@@_view_xa_fp
+      {
+        min( \l_@@_cdraw_a_fp , \l_@@_cdraw_b_fp ) - \l_@@_view_gap_fp
+      }
+    \fp_set:Nn \l_@@_view_xb_fp
+      {
+        max( \l_@@_cdraw_a_fp , \l_@@_cdraw_b_fp ) + \l_@@_view_gap_fp
+      }
+    \fp_zero:N \l_@@_view_room_fp
+    \@@_view_fit:
+    \tc_draw_polygon:ne { area } { \l_@@_cdraw_poly_tl }
+    \@@_view_curve:
+  }
+\cs_new_protected:Npn \@@_cdraw_polygon:
+  {
+    \tc_expr_table:VnenN \l_@@_view_expr_tl { x }
+      { \fp_use:N \l_@@_cdraw_a_fp , \fp_use:N \l_@@_cdraw_b_fp }
+      { 41 } \l_@@_view_vals_seq
+    \tl_set:Ne \l_@@_cdraw_poly_tl { ( \fp_use:N \l_@@_cdraw_a_fp , 0 ) }
+    \@@_view_feature:n { 0 }
+    \int_zero:N \l_@@_cdraw_i_int
+    \seq_map_inline:Nn \l_@@_view_vals_seq
+      {
+        \str_if_eq:nnF {##1} { nan }
+          {
+            \@@_view_feature:n {##1}
+            \tl_put_right:Ne \l_@@_cdraw_poly_tl
+              {
+                ; (
+                \fp_eval:n
+                  {
+                    \l_@@_cdraw_a_fp + \l_@@_cdraw_i_int
+                    * ( \l_@@_cdraw_b_fp - \l_@@_cdraw_a_fp ) / 40
+                  }
+                , ##1 )
+              }
+          }
+        \int_incr:N \l_@@_cdraw_i_int
+      }
+    \tl_put_right:Ne \l_@@_cdraw_poly_tl
+      { ; ( \fp_use:N \l_@@_cdraw_b_fp , 0 ) }
   }
 %</code>
 %    \end{macrocode}
