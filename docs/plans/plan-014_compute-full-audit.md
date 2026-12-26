@@ -69,7 +69,7 @@ Mỗi thẻ chỉ xong khi mọi kịch bản Atlas của các lệnh trong th�
 | :--- | :--- | :--- | :--- |
 | C-B1 | Lõi `tccore`: `\tc_draw_axes:n`, màu chữ trên nền tối, lề khung | LP, PROB, SAMPLE, TRIG-01 | xong, 55/55 đạt toán, đã duyệt |
 | C-B2 | Vẽ thật và bổ sung solver `FuncCompute`, `TrigCompute` | CALC-01 đến 04, TRIG-02, TRIG-03 | xong, 24/24 đạt toán, đã duyệt |
-| C-B3 | Vẽ thật và bổ sung solver `GeoCompute`, `GraphCompute` | GEO-01 đến 08, GRAPH-01 đến 04 | chờ duyệt |
+| C-B3 | Vẽ thật và bổ sung solver `GeoCompute`, `GraphCompute` | GEO-01 đến 08, GRAPH-01 đến 04 | xong, 48/48 đạt toán, chờ duyệt hình |
 | C-B4 | Vẽ thật và bổ sung solver `SeqCompute`, `SetCompute`, `StatCompute` | SEQ, SET, STAT | chờ duyệt |
 | C-B5 | Bật `--strict` cho Atlas trong CI, nghiệm thu cùng `tc-library.yml` | 175/175 | chờ duyệt |
 
@@ -86,6 +86,14 @@ Atlas: **55 ĐẠT TOÁN · 0 THIẾU TRỤC · 2 SAI · 113 HÌNH CỨNG · 4 T
 - `TrigCompute`: sóng nhận `pi` và phân số; tam giác vẽ đúng cạnh, có số đo; hết chữ lạ ở TRIG-01-A, góc quá một vòng vẽ cung xoắn.
 - `LinAlgCompute`: miền không bị chặn (LP-02-D) được tô đúng phần trong khung.
 - Oracle Python của `Function`, `Calculus`, `Curve` viết lại theo cách tính khác bộ giải (phân thức chính xác, tích phân Cauchy, bất biến conic).
+
+### Kết quả C-B3
+
+- GEO-01 đến 08 và GRAPH-01 đến 04 đạt toán; cả Atlas tăng từ 79 lên 127 đạt. 48 hình cứng còn lại thuộc SEQ, SET, STAT (C-B4).
+- `GeoCompute`: đường thẳng theo phương trình, đường tròn qua các điểm, các góc và tâm của tam giác, tính lồi của đa giác, tiêu điểm và chu vi elip. Chữ của điểm né trục và số trên trục.
+- `GraphCompute`: luồng cực đại, cặp ghép, chu trình Hamilton, tô màu. Đỉnh xếp ít cạnh cắt nhau; chữ ở GRAPH-02 hết chìm.
+- Lõi: thêm vai trò `vector`, `graph.arc`.
+- Chưa có: `Point` với `refs` và `barycentric`; `Conic` ngoài elip; `Transform` ngoài tịnh tiến; `Solid` ngoài mặt cầu; `Tree` với `prufer` và `op`.
 
 ### Cách chạy CI
 - Đang sửa: chỉ chờ Atlas và gói liên quan, dùng thẻ `[only <Gói>]` trong thông điệp commit.

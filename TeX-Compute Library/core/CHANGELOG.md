@@ -2,6 +2,10 @@
 
 ## Chưa phát hành
 
+### C-B3: vai trò cho vectơ và đồ thị
+- Vai trò mới `vector` (nền `line`) và `graph.arc` (nền `graph.edge`), có mũi tên.
+- Chủ đề mặc định có kiểu riêng cho `graph.node`, `graph.arc`, `graph.label`.
+
 ### C-B2: lưới theo vạch trục, giá trị không xác định
 - `\tc_draw_grid:n { auto }` vẽ lưới trùng vạch của từng trục.
 - `0/0`, `ln(-1)`… trong `\tc_expr_fp:nnN`, `\tc_expr_table:nnnnN` và `\tc_expr_root:nnnnN` cho thông báo hoặc `nan`, không còn dừng bằng lỗi TeX.
