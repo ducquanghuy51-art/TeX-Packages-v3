@@ -530,7 +530,7 @@ def render_figures_tex(root, manifest, keys):
         r"\setlength{\parindent}{0pt}\setlength{\hoffset}{-1in}\setlength{\voffset}{-1in}",
         r"\setlength{\topmargin}{0.4cm}\setlength{\headheight}{0pt}\setlength{\headsep}{0pt}",
         r"\setlength{\oddsidemargin}{0.5cm}\setlength{\evensidemargin}{0.5cm}",
-        r"\setlength{\textwidth}{9cm}\setlength{\textheight}{7.2cm}",
+        r"\setlength{\textwidth}{9cm}\setlength{\textheight}{7.6cm}",
         r"\begin{document}",
         r"\paperwidth=10cm\paperheight=8cm",
         r"\ifdefined\pdfpagewidth\pdfpagewidth=10cm\pdfpageheight=8cm\fi",
