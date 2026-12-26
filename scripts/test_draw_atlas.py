@@ -27,7 +27,9 @@ class Atlas(unittest.TestCase):
 
     def test_fake_axes_trace_is_caught(self):
         ln = [x for x in circle(-1, 2, 3) if "AXIS" not in x] + ["draw axes axis xy"]
-        self.assertIn("trace vẫn báo", da.judge(CIRC[0][2], ln)["why"][0])
+        v = da.judge(CIRC[0][2], ln)
+        self.assertEqual(v["status"], "TRUC")
+        self.assertIn("trace vẫn báo", v["why"][0])
 
     def test_stub_across_scenarios(self):
         v, miss = da.grade({f"GEO-03-{c}": circle(0, 0, 4) for c in "ABCD"}, {})

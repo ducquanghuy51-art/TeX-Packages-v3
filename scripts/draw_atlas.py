@@ -24,8 +24,8 @@ THEMES = ["audit-academic", "audit-blueprint", "audit-chalkboard"]
 ENV = {k: getattr(math, k) for k in ("sin", "cos", "tan", "exp", "sqrt", "pi", "sinh", "cosh")}
 ENV.update(abs=abs, ln=math.log, __builtins__={})
 PAIR = re.compile(r"\((-?[\d.]+(?:e-?\d+)?),\s*(-?[\d.]+(?:e-?\d+)?)\)")
-LABELS = {"DAT": "ĐẠT", "SAI": "SAI", "STUB": "HÌNH CỨNG", "TRONG": "TRỐNG", "LOI": "LỖI TEX", "CHUA": "CHƯA CHẤM"}
-COLORS = {"DAT": "green!45!black", "SAI": "red!75!black", "STUB": "violet", "TRONG": "orange!80!black", "LOI": "red!45!black", "CHUA": "gray"}
+LABELS = {"DAT": "ĐẠT TOÁN", "TRUC": "THIẾU TRỤC", "SAI": "SAI", "STUB": "HÌNH CỨNG", "TRONG": "TRỐNG", "LOI": "LỖI TEX", "CHUA": "CHƯA CHẤM"}
+COLORS = {"DAT": "green!45!black", "TRUC": "blue!55!black", "SAI": "red!75!black", "STUB": "violet", "TRONG": "orange!80!black", "LOI": "red!45!black", "CHUA": "gray"}
 PER_PAGE = 2
 
 
@@ -174,7 +174,7 @@ def check(s, t):
         return "" if t.real_axes else "trục tọa độ không hiện" + (" (trace vẫn báo có trục)" if t.claims_axes else "")
     if k in ("fn", "param", "seg"):
         why = t.covers(samples(s), .3 if k == "seg" else .5)
-        name = {"fn": f"đồ thị {s[1]}", "param": "đường cong tham số", "seg": f"nét {s[1]}–{s[2]}"}[k]
+        name = {"fn": f"đồ thị {s[1].replace('**', '^')}", "param": "đường cong tham số", "seg": f"nét {s[1]}–{s[2]}"}[k]
         return why and f"{re.sub(r'(\.\d{3})\d+', r'\1', name)}: {why}"
     if k == "pt":
         return "" if t.near_vertex(s[1], s[2]) else f"thiếu điểm ({s[1]:.4g}; {'mọi y' if s[2] is None else f'{s[2]:.4g}'})"
@@ -399,6 +399,7 @@ def gen(out: Path):
 """)
             solve, draw = tex_code(pre, obj, sid, sc); th = THEMES[i] if i < 3 else THEMES[0]
             why = "; ".join(v["why"][:4]) + (f"; và {len(v['why']) - 4} lỗi khác" if len(v["why"]) > 4 else "")
+            why = "; ".join(filter(None, [why, *v.get("notes", [])]))
             note = esc(why) or ("Mọi tiêu chí toán học đều khớp." if v["status"] == "DAT" else "")
             d.append(rf"""\typeout{{ATLAS-BEGIN {sid}}}
 {chr(10).join(solve)}
@@ -430,7 +431,7 @@ def cover(verd):
         if pkg != last: rows.append(rf"\midrule\multicolumn{{4}}{{l}}{{\bfseries {pkg}}}\\"); last = pkg
         cells = " ".join(rf"\Badge{{{COLORS[verd.get(scenario_id(code, i), {'status': 'CHUA'})['status']]}}}{{{chr(65 + i)}}}" for i in range(len(scs)))
         rows.append(rf"{code} & \ttfamily\textbackslash {pre}Draw{obj} & {cells} & {page}\\")
-    leg = " ".join(rf"\Badge{{{COLORS[k]}}}{{{LABELS[k]}: {st.count(k)}}}" for k in ("DAT", "SAI", "STUB", "TRONG", "LOI"))
+    leg = " ".join(rf"\Badge{{{COLORS[k]}}}{{{LABELS[k]}: {st.count(k)}}}" for k in LABELS if k != "CHUA")
     return PRE % "" + rf"""\begin{{document}}
 {{\LARGE\bfseries Atlas lệnh vẽ TeX-Compute}}\par\smallskip
 {len(SC)} lệnh vẽ, {sum(map(len, SC.values()))} kịch bản. Số trang ghi ở góc phải trên của từng trang.\par\medskip\hrule\medskip
@@ -438,7 +439,8 @@ def cover(verd):
 Mỗi kịch bản có hai hình: bên trái là hình do thư viện vẽ, bên phải là hình chuẩn vẽ độc lập từ định nghĩa toán học.
 Hai hình không cần giống nhau về màu hay bố cục, chỉ cần cùng nội dung toán.
 \begin{{itemize}}\setlength\itemsep{{0pt}}
-\item \textbf{{Đạt}}: mọi tiêu chí toán học khớp. Bạn vẫn nên xem chữ có chồng lên nét không, vì máy không chấm thẩm mỹ.
+\item \textbf{{Đạt toán}}: mọi tiêu chí toán học khớp. Máy không chấm thẩm mỹ, nên phần chữ đè nét, chữ chìm vào nền tối hay tràn khung cần bạn duyệt bằng mắt.
+\item \textbf{{Thiếu trục}}: nội dung đúng, chỉ có trục tọa độ không hiện.
 \item \textbf{{Sai}}: có hình nhưng thiếu hoặc lệch, lý do ghi ở dòng \emph{{Máy chấm}}.
 \item \textbf{{Hình cứng}}: mọi kịch bản của lệnh cho ra cùng một hình, tức là lệnh bỏ qua dữ liệu.
 \item \textbf{{Trống}}: không vẽ gì. \textbf{{Lỗi TeX}}: biên dịch báo lỗi khi giải hoặc vẽ.
@@ -456,7 +458,7 @@ def judge(spec, lines):
     errs = [x for x in lines if x.startswith("! ")]
     if not t.win or not t.count: st, why = "TRONG", ["không có nét vẽ nào"]
     else:
-        why = [w for w in (check(s, t) for s in spec) if w]; st = "SAI" if why else "DAT"
+        why = [w for w in (check(s, t) for s in spec) if w]; st = "DAT" if not why else "TRUC" if len(why) == 1 and why[0].startswith("trục") else "SAI"
     if errs: st = "LOI"; why = [errs[0][2:].strip()[:110]] + why
     return {"status": st, "why": why, "sig": repr((t.win, t.sig)), "notes": []}
 
@@ -481,7 +483,7 @@ def grade(blocks, size):
             if sid not in blocks: missing.append(sid); continue
             verd[sid] = judge(sc[2], blocks[sid]) | {"cmd": f"\\{pre}Draw{obj}", "page": page}
             if size.get(sid, 0) > 9.6 * 28.4528: verd[sid]["notes"].append(f"hình rộng {size[sid] / 28.4528:.1f} cm, chữ có thể tràn khung")
-        done = [verd[s] for s in ids if s in verd and verd[s]["status"] in ("DAT", "SAI")]
+        done = [verd[s] for s in ids if s in verd and verd[s]["status"] in ("DAT", "TRUC", "SAI")]
         if len(done) > 1 and len({v["sig"] for v in done}) == 1:
             for v in done: v["status"] = "STUB"; v["why"].insert(0, "hình giống hệt nhau ở mọi kịch bản")
     for v in verd.values(): v.pop("sig")

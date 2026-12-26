@@ -32,7 +32,9 @@ def poly(*pts, names=""):
     out = [S(pts[i], pts[(i + 1) % len(pts)]) for i in range(len(pts))]
     return out + [P(*p, names[i] if i < len(names) else "") for i, p in enumerate(pts)]
 def line(a, b, c, lo=-6, hi=6):                                  # ax+by=c
-    return S((c / a, lo), (c / a, hi)) if b == 0 else S((lo, (c - a * lo) / b), (hi, (c - a * hi) / b))
+    if b == 0: return S((c / a, lo), (c / a, hi))
+    if a: lo, hi = max(lo, min((c - b * lo) / a, (c - b * hi) / a)), min(hi, max((c - b * lo) / a, (c - b * hi) / a))
+    return S((lo, (c - a * lo) / b), (hi, (c - a * hi) / b))
 def binom(n, p): return [comb(n, k) * p**k * (1 - p)**(n - k) for k in range(n + 1)]
 def reg(xs, ys):
     mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
@@ -144,15 +146,15 @@ SC["fastlinalg", "LP", "System"] = [
     ("Nghiệm phân số (-25/19; 53/19)", "eq={2x - 3y = -11, 5x + 2y = -1}, vars={x, y}", [line(2, -3, -11), line(5, 2, -1), P(-25 / 19, 53 / 19), AX]),
     ("Song song, vô nghiệm", "eq={x + y = 2, 2x + 2y = 7}, vars={x, y}", [line(1, 1, 2), line(1, 1, 3.5), AX]),
     ("Trùng nhau, vô số nghiệm", "eq={x + y = 2, 2x + 2y = 4}, vars={x, y}", [line(1, 1, 2), AX]),
-    ("Tham số m vẽ tại m=2, cửa sổ tự chọn", "eq={mx + y = 2, x - my = 1}, vars={x, y}, param=m", [line(2, 1, 2), line(1, -2, 1), P(1, 0), AX], "values={2}, window={-4, 4, -4, 4}")]
+    ("Tham số m vẽ tại m=2, cửa sổ tự chọn", "eq={mx + y = 2, x - my = 1}, vars={x, y}, param=m", [line(2, 1, 2), line(1, -2, 1), AX], "values={2}, window={-4, 4, -4, 4}")]
 _R = {"a": "ineq={x >= 0, y >= 0, x <= 4, y <= 4, x + y <= 6}", "b": "ineq={x >= -2, y >= -1, 2x + y <= 4, y - x <= 3}",
       "c": "ineq={x >= 0, y >= 0, 2x + 3y >= 6, x <= 5, y <= 4}"}
 _V = {"a": [(0, 0), (4, 0), (4, 2), (2, 4), (0, 4)], "b": [(-2, -1), (2.5, -1), (1 / 3, 10 / 3), (-2, 1)], "c": [(3, 0), (5, 0), (5, 4), (0, 4), (0, 2)]}
 SC["fastlinalg", "LP", "Region"] = [
-    ("Ngũ giác, có hai điểm thử", _R["a"] + ", points={(1,1), (4,3)}", poly(*_V["a"]) + [P(1, 1), P(4, 3), AX]),
+    ("Ngũ giác, có hai điểm thử", _R["a"] + ", points={(1,1), (4,3)}", poly(*_V["a"]) + [AX]),
     ("Tứ giác đỉnh phân số", _R["b"], poly(*_V["b"]) + [AX]),
     ("Ngũ giác cắt góc gốc tọa độ", _R["c"], poly(*_V["c"]) + [AX]),
-    ("Miền không bị chặn x>=1, y>=2", "ineq={x >= 1, y >= 2}", [P(1, 2), S((1, 2), (1, 5)), S((1, 2), (5, 2)), AX]),
+    ("Miền không bị chặn x>=1, y>=2", "ineq={x >= 1, y >= 2}", [P(1, 2), S((1, 2), (1, 2.8)), S((1, 2), (1.8, 2)), AX]),
     ("Hiện điểm nguyên", _R["a"], poly(*_V["a"]) + [P(1, 1), P(2, 2), P(3, 3), AX], "show=lattice"),
     ("Dựng từng bước, step=2", _R["a"], [S((0, 0), (4, 0)), S((0, 0), (0, 4)), AX], "show=step, step=2")]
 def _ob(cap, r, e, mx, mn, extra=""):

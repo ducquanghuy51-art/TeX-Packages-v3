@@ -3,30 +3,62 @@
 > **Ngày:** 2026-12-26 · **Phạm vi:** 100% `TeX-Compute Library` (`core` + 9 gói toán + `SampleCompute`, **230 lệnh người dùng**, **43 lệnh vẽ**).  
 > **Nguyên tắc:** Tách hoàn toàn khỏi `TeX-Style Library` (`tsbook`), biên dịch trên lớp chuẩn `article` bằng `pdflatex` trên GitHub Actions. Không chọn kịch bản dễ để pass.
 
-## Giai đoạn A · Audit nguyên trạng (đang làm)
-Mục tiêu: Giữ nguyên mã nguồn `TeX Packages/` không chỉnh sửa, xây bộ kiểm định đầy đủ + 3 theme thống nhất (`audit-academic`, `audit-blueprint`, `audit-chalkboard`) + Anti-Stub Gate + báo cáo Đỏ/Xanh trung thực + Artifact PDF/PNG **`compute-full-audit`**.
+## Giai đoạn A · Audit nguyên trạng
+Mục tiêu: giữ nguyên mã nguồn thư viện, đo trung thực rồi in ra PDF để duyệt bằng mắt.
 
 | Thẻ | Nội dung | Trạng thái |
 | :--- | :--- | :--- |
-| C-A1 | Hạ tầng `docs/compute-audit/audit-themes.tex`, `audit-common.tex`, `scripts/audit-compute.py`, `scripts/test_audit_compute.py`, `.github/workflows/tc-audit.yml` | đang làm |
-| C-A2 | Tài liệu kiểm định `00-core-and-themes.tex`, `04-fastlinalg.tex`, `05-fastprob.tex`, `10-fastsample.tex` | chưa làm |
-| C-A3 | Tài liệu kiểm định `01-fastfunc.tex`, `02-fastgeo.tex`, `03-fastgraph.tex`, `06-fastseq.tex`, `07-fastset.tex`, `08-faststat.tex`, `09-fasttrig.tex` + biên bản `docs/reviews/review-014_compute-audit-baseline.md` | chưa làm |
+| C-A1 | Hạ tầng `docs/compute-audit/`, `scripts/audit-compute.py`, `.github/workflows/tc-audit.yml` | xong |
+| C-A2, C-A3 | 11 tài liệu kiểm định 230 lệnh + biên bản `review-014` | xong |
+| C-A4 | **Atlas lệnh vẽ**: 43 lệnh × ít nhất 4 kịch bản, có hình chuẩn đối chiếu, PDF để duyệt | xong, chờ người dùng duyệt PDF |
 
 ### 3 Theme thống nhất (phủ các semantic roles hợp lệ của `tccore-theme.dtx`)
 - **`audit-academic`** — Sách giáo khoa / in ấn học thuật (nền `#FFFFFF`, chính `#0F4C81`, phụ `#B83227`, nhấn `#1B7A4E`).
 - **`audit-blueprint`** — Kỹ thuật / bản vẽ hiện đại (nền `#F4F7FA`, chính `#1D4ED8`, phụ `#C2410C`, nhấn `#6D28D9`).
 - **`audit-chalkboard`** — Bảng tối / trình chiếu (nền `#18222D`, chữ `#F1F5F9`, chính `#FBBF24`, phụ `#38BDF8`, nhấn `#FB7185`).
 
-### 3 Cổng chống pass giả
-1. **Độ phủ 100% lệnh:** Kiểm tự động 230/230 lệnh người dùng (7 `TC*` + 8×10 chung + 50 `Define` + 50 `Solve` + 43 `Draw`).
-2. **Anti-Stub Gate:** Mỗi trong 43 lệnh vẽ chạy 3 kịch bản phức tạp khác nhau (A, B, C) trên 3 theme kèm `\tc_draw_trace:n { on }`; nếu primitive hình học không đổi → gán `HARDCODED_STUB` / `PARTIAL_STUB`.
-3. **In ra PDF & đối chiếu log:** Mọi kết quả `AUDIT-CHECK` đều in vào PDF và chấm `PASS`/`EMPTY`/`MISMATCH` tự động.
+### 3 cổng của bộ kiểm 230 lệnh (C-A1 đến C-A3)
+1. **Độ phủ:** kiểm tự động 230/230 lệnh người dùng.
+2. **Anti-stub:** mỗi lệnh vẽ chạy 3 kịch bản trên 3 theme, nét hình học phải đổi theo dữ liệu.
+3. **In ra PDF và đối chiếu log:** mọi `AUDIT-CHECK` được in và chấm `PASS`/`EMPTY`/`MISMATCH`.
 
-## Giai đoạn B · Sửa triệt để theo kết quả A (chờ duyệt sau A)
-| Thẻ | Nội dung | Trạng thái |
-| :--- | :--- | :--- |
-| C-B1 | Sửa lõi `tccore` (trục tọa độ `\tc_draw_axes:n`, tương phản nền tối, `mode=bw`) | chờ duyệt sau A |
-| C-B2 | Viết lại draw thật & bổ sung solver: `FuncCompute` + `TrigCompute` | chờ duyệt sau A |
-| C-B3 | Viết lại draw thật & bổ sung solver: `GeoCompute` + `GraphCompute` | chờ duyệt sau A |
-| C-B4 | Viết lại draw thật & bổ sung solver: `SeqCompute` + `SetCompute` + `StatCompute` | chờ duyệt sau A |
-| C-B5 | Nghiệm thu cuối trên cả `tc-audit.yml` và `tc-library.yml` | chờ duyệt sau A |
+## Atlas lệnh vẽ (C-A4)
+Cổng anti-stub chỉ biết hình có **đổi** theo dữ liệu, không biết hình có **đúng**. Atlas bù chỗ đó.
+
+- **Đầu ra:** một tệp `atlas-lenh-ve.pdf`. Trang đầu là bảng tổng quan, mỗi trang sau có 2 kịch bản.
+- **Mỗi kịch bản gồm:** hình thư viện vẽ, hình chuẩn vẽ độc lập từ định nghĩa toán, mã lệnh, lý do máy chấm và ô "Bạn duyệt".
+- **Nguồn đặc tả:** `docs/draw-atlas/scenarios.py`. Cùng một đặc tả vừa sinh hình chuẩn vừa chấm trace, không đọc mã TeX của thư viện.
+- **Lấy PDF:** nhánh `ci-report`, thư mục `previews/<nhánh>/`, hoặc artifact `atlas-lenh-ve` của workflow `tc-audit.yml`. CI in lại mỗi khi `src/` hoặc `drivers/` đổi.
+
+### Tiêu chí chấm
+| Nhóm hình | Phải đúng |
+| :--- | :--- |
+| Đồ thị, đường cong, ODE, sóng | điểm mẫu trên nét đúng công thức (sai số 1,5% khung), nghiệm, cực trị, tiệm cận, trục |
+| Hình học, miền LP | tọa độ đỉnh, tâm, bán kính, cạnh, nhãn, điểm max/min |
+| Đồ thị rời rạc, cây | đủ và không thừa cạnh, trọng số, cạnh được tô nổi |
+| Cột, histogram, dãy số | số cột, tỉ lệ chiều cao, bề rộng lớp, mật độ |
+| Venn, Karnaugh, tập hợp | số ở từng vùng, phần tử, số ô mang 1, đầu mút |
+
+### Kết quả từng kịch bản
+`ĐẠT TOÁN` · `THIẾU TRỤC` (nội dung đúng, trục không hiện) · `SAI` · `HÌNH CỨNG` (mọi kịch bản cùng một hình) · `TRỐNG` · `LỖI TEX`.
+
+- Trục được đếm ở nơi thật sự vẽ, không tin dòng trace `axes`.
+- Bộ chấm có unit test riêng: đưa hình sai, hình cứng, hình trống, trục giả vào thì phải bị bắt.
+- **Giới hạn:** máy không chấm thẩm mỹ (chữ đè nét, chữ chìm nền tối, tràn khung) và chưa chấm vị trí ô Karnaugh, vị trí số trong vùng Venn, đầu mút mở/đóng, chiều mũi tên. Những mục này duyệt bằng mắt trên PDF.
+- CI ở giai đoạn A chỉ đỏ khi bộ kiểm hỏng. Số liệu hình sai nằm trong báo cáo, không bị che.
+
+### Kết quả nền
+@@KQ@@
+
+## Giai đoạn B · Sửa triệt để (chờ người dùng duyệt)
+Mỗi thẻ chỉ xong khi mọi kịch bản Atlas của các lệnh trong thẻ là `ĐẠT TOÁN` **và** người dùng duyệt trang PDF tương ứng.
+
+| Thẻ | Nội dung | Kịch bản phải đạt | Trạng thái |
+| :--- | :--- | :--- | :--- |
+| C-B1 | Lõi `tccore`: `\tc_draw_axes:n`, màu chữ trên nền tối, lề khung | LP, PROB, SAMPLE, TRIG-01 | chờ duyệt |
+| C-B2 | Vẽ thật và bổ sung solver `FuncCompute`, `TrigCompute` | CALC-01 đến 04, TRIG-02, TRIG-03 | chờ duyệt |
+| C-B3 | Vẽ thật và bổ sung solver `GeoCompute`, `GraphCompute` | GEO-01 đến 08, GRAPH-01 đến 04 | chờ duyệt |
+| C-B4 | Vẽ thật và bổ sung solver `SeqCompute`, `SetCompute`, `StatCompute` | SEQ, SET, STAT | chờ duyệt |
+| C-B5 | Bật `--strict` cho Atlas trong CI, nghiệm thu cùng `tc-library.yml` | 175/175 | chờ duyệt |
+
+Không được sửa đặc tả trong `scenarios.py` để cho hình sai thành đạt. Nếu đặc tả sai thì sửa ở commit riêng và nêu lý do toán học.
