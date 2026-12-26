@@ -1,0 +1,26 @@
+% T1: Curve draw; messages raised here: not-solved
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage[draw]{fastfunc}
+\ExplSyntaxOn
+\tc_draw_trace:n { on }
+\ExplSyntaxOff
+\CalcSetup{ locale = en }
+\begin{document}
+\START
+\TEST{curve-draw-basic}{
+  \par
+  \CalcSolveCurve{id=u1, eq={x^2 + y^2 = 1}}
+  \CalcDrawCurve{ id = u1 }
+  \par
+}
+\TEST{curve-draw-not-solved}{
+  \CalcSetup{ on-error = warning }
+  \CalcDefineCurve{id = p2, eq={x^2 + y^2 = 1}}
+  \CalcDrawCurve{ id = p2 }
+}
+\END

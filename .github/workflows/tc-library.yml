@@ -1,0 +1,279 @@
+name: TeX-Compute Library
+
+on:
+  push:
+    paths: &paths
+      - "TeX-Compute Library/**"
+      - ".github/workflows/tc-library.yml"
+      - ".github/scripts/**"
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Push mới lên cùng nhánh thì hủy lần chạy cũ.
+concurrency:
+  group: tc-library-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  LIBRARY: TeX-Compute Library
+
+jobs:
+  fast:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          set -o pipefail
+          python "$LIBRARY/tools/check.py" fast 2>&1 | tee "$RUNNER_TEMP/fast.txt"
+      - name: Báo cáo khi lỗi
+        if: failure()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/report.sh fast "$RUNNER_TEMP/fast.txt" "${{ job.status }}"
+
+  plan:
+    needs: fast
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - id: list
+        env:
+          BEFORE: ${{ github.event.before }}
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          base=""
+          if [ "$GITHUB_REF_NAME" != "rebuild" ]; then
+            git fetch -q origin rebuild || true
+            base=$(git merge-base HEAD origin/rebuild 2>/dev/null || true)
+          fi
+          raw=$(python "$LIBRARY/tools/check.py" matrix --ref "$GITHUB_REF_NAME" ${base:+--base $base})
+          filtered=$(RAW="$raw" MSG="$MSG" python -c '
+          import json, os, re
+          data = json.loads(os.environ["RAW"])
+          msg = os.environ.get("MSG", "")
+          inc = data.get("include", [])
+          m = re.search(r"\[only\s+([A-Za-z0-9_,-]+)\]", msg)
+          if m:
+              pkgs = {p.strip() for p in m.group(1).split(",") if p.strip()}
+              inc = [x for x in inc if x.get("package") in pkgs]
+          if "[rest-only]" in msg:
+              inc = [x for x in inc if x.get("part") == "rest" and x.get("texlive") == "latest"]
+          print(json.dumps({"include": inc}))
+          ')
+          echo "matrix=$filtered" >> "$GITHUB_OUTPUT"
+
+  full:
+    needs: plan
+    if: >-
+      needs.plan.outputs.matrix != '{"include": []}'
+    runs-on: ubuntu-latest
+    name: full (${{ matrix.package }}, ${{ matrix.part }}, ${{ matrix.texlive }})
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: TeX-Live/setup-texlive-action@v3
+        with:
+          version: ${{ matrix.texlive }}
+          packages: &packages |
+            scheme-basic
+            collection-latexrecommended
+            collection-fontsrecommended
+            collection-xetex
+            collection-luatex
+            l3build
+            alphalph
+            enumitem
+            fancyvrb
+            hologo
+            hypdoc
+            underscore
+            makeindex
+            pgf
+            csquotes
+            vntex
+            babel-french
+            hyphen-french
+            babel-vietnamese
+            beamer
+            hyperref
+      - name: Cài pdftoppm cho phép so ảnh
+        if: matrix.part == 'rest'
+        run: sudo apt-get install -y --no-install-recommends poppler-utils
+      - name: Kiểm
+        run: |
+          set -o pipefail
+          python "$LIBRARY/tools/check.py" full --no-tools --package "${{ matrix.package }}" --part "${{ matrix.part }}" 2>&1 | tee "$RUNNER_TEMP/out.txt"
+      - name: Gom PDF và ảnh preview
+        if: always() && matrix.part == 'rest' && matrix.texlive == 'latest'
+        run: |
+          pkg="${{ matrix.package }}"
+          dest="$RUNNER_TEMP/preview/$pkg"
+          mkdir -p "$dest"
+          count=0
+          if [ -d "$LIBRARY/$pkg/build/doc" ]; then
+            for f in "$LIBRARY/$pkg/build/doc"/*.pdf; do
+              [ -f "$f" ] && cp "$f" "$dest/" && count=$((count + 1))
+            done
+          fi
+          if [ -d "$LIBRARY/$pkg/build" ]; then
+            while IFS= read -r f; do
+              [ -f "$f" ] && cp "$f" "$dest/" && count=$((count + 1))
+            done < <(find "$LIBRARY/$pkg/build" -type f -name '*.png' | sort)
+          fi
+          if [ "$count" -gt 0 ]; then
+            echo "PREVIEW_DIR=$RUNNER_TEMP/preview" >> "$GITHUB_ENV"
+            echo "HAS_PREVIEW=1" >> "$GITHUB_ENV"
+            echo "Đã gom $count tệp preview cho $pkg."
+          fi
+      - name: Lưu Artifact PDF và ảnh
+        if: always() && env.HAS_PREVIEW == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-${{ matrix.package }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/preview/${{ matrix.package }}
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Báo cáo
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/report.sh "${{ matrix.package }}-${{ matrix.part }}-${{ matrix.texlive }}" "$RUNNER_TEMP/out.txt" "${{ job.status }}"
+
+  bless:
+    needs: fast
+    if: contains(github.event.head_commit.message, '[bless ')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: TeX-Live/setup-texlive-action@v3
+        with:
+          packages: *packages
+      - name: Cài pdftoppm cho bless images
+        run: sudo apt-get install -y --no-install-recommends poppler-utils
+      - name: Sinh .tlg hoặc figures.md5
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          set -o pipefail
+          bash .github/scripts/bless.sh 2>&1 | tee "$RUNNER_TEMP/bless.txt"
+      - name: Báo cáo
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/report.sh bless "$RUNNER_TEMP/bless.txt" "${{ job.status }}"
+
+  tools:
+    needs: fast
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: TeX-Live/setup-texlive-action@v3
+        with:
+          packages: *packages
+      - name: Cài pdftoppm cho phép so ảnh
+        run: sudo apt-get install -y --no-install-recommends poppler-utils
+      - name: Chạy test công cụ
+        run: |
+          set -o pipefail
+          python "$LIBRARY/tools/check.py" tools 2>&1 | tee "$RUNNER_TEMP/tools.txt"
+      - name: Báo cáo
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/report.sh tools "$RUNNER_TEMP/tools.txt" "${{ job.status }}"
+
+  perf:
+    # G4: so với commit gốc của pull request, hoặc với commit trước khi push.
+    needs: fast
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: TeX-Live/setup-texlive-action@v3
+        with:
+          packages: *packages
+      # Máy CI khác máy đo mốc, nên so hai commit trên cùng một máy.
+      - name: Chọn commit gốc
+        id: base
+        env:
+          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          base="$BEFORE"
+          git cat-file -e "$base^{commit}" 2>/dev/null || base=$(git rev-parse HEAD~1)
+          if git diff --quiet "$base" HEAD -- "$LIBRARY/*/src" "$LIBRARY/*/drivers" "$LIBRARY/*/bench" \
+              "$LIBRARY/tools/bench.py" .github/workflows/tc-library.yml; then
+            echo "Mã không đổi so với $base, không đo."
+          else
+            echo "sha=$base" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Đo commit gốc
+        if: steps.base.outputs.sha
+        run: |
+          set -o pipefail
+          git worktree add ../base ${{ steps.base.outputs.sha }}
+          if [ -f "../base/$LIBRARY/tools/bench.py" ] && [ -f "../base/$LIBRARY/core/build.lua" ]; then
+            # cùng công cụ và cùng bài đo; chỉ mã nguồn là của commit gốc
+            cp "$LIBRARY"/tools/*.py "../base/$LIBRARY/tools/"
+            for bench in "$LIBRARY"/*/bench; do
+              package="../base/${bench%/bench}"
+              if [ -d "$package" ]; then rm -rf "$package/bench" && cp -r "$bench" "$package/bench"; fi
+            done
+            python "../base/$LIBRARY/tools/bench.py" update --skip-failing --baseline "$RUNNER_TEMP/base.json" 2>&1 | tee perf.txt
+          else
+            echo "Commit gốc chưa có core/, bỏ qua đo G4." | tee perf.txt
+          fi
+      - name: So với commit gốc
+        if: steps.base.outputs.sha
+        run: |
+          if [ -f "$RUNNER_TEMP/base.json" ]; then
+            set -o pipefail
+            python "$LIBRARY/tools/bench.py" check --self-test --baseline "$RUNNER_TEMP/base.json" 2>&1 | tee -a perf.txt
+          fi
+      - name: Công bố số đo
+        if: always() && hashFiles('perf.txt') != ''
+        run: |
+          while IFS= read -r line; do echo "::notice title=perf::$line"; done < <(grep -v '^ *$' perf.txt | tail -9)
+      - name: Báo cáo
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/report.sh perf perf.txt "${{ job.status }}"

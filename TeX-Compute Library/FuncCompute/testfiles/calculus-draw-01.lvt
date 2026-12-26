@@ -1,0 +1,26 @@
+% T1: Calculus draw; messages raised here: not-solved
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage[draw]{fastfunc}
+\ExplSyntaxOn
+\tc_draw_trace:n { on }
+\ExplSyntaxOff
+\CalcSetup{ locale = en }
+\begin{document}
+\START
+\TEST{calculus-draw-basic}{
+  \par
+  \CalcSolveCalculus{id=c1, func={x^2}, op=deriv, eval-at=1}
+  \CalcDrawCalculus{ id = c1 }
+  \par
+}
+\TEST{calculus-draw-not-solved}{
+  \CalcSetup{ on-error = warning }
+  \CalcDefineCalculus{id = p2, func={x^2}, op=deriv, eval-at=1}
+  \CalcDrawCalculus{ id = p2 }
+}
+\END

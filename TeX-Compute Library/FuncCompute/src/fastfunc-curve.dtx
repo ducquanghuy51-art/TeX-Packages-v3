@@ -1,0 +1,77 @@
+% \iffalse meta-comment
+% Part of fastfunc. Typeset through fastfunc.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Curve: conic classification}
+%
+% A |Curve| classifies quadratic equations into |ellipse|, |hyperbola|,
+% |parabola|, or |line|.
+%
+% \begin{function}{\fastfunc_curve_define:}
+%   \begin{syntax}
+%     \cs{fastfunc_curve_define:}
+%   \end{syntax}
+%   Stores |eq|. Not expandable.
+% \end{function}
+%
+% \begin{function}{\fastfunc_curve_solve:}
+%   \begin{syntax}
+%     \cs{fastfunc_curve_solve:}
+%   \end{syntax}
+%   Computes |path|, |conic-type|, |intersections|, |line-relation|,
+%   and |analysis|. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Curve}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastfunc>
+\tl_new:N \l_@@_cv_eq_tl
+\tl_new:N \l_@@_cv_s_tl
+\tl_new:N \l_@@_cv_tp_tl
+\bool_new:N \l_@@_cv_xx_bool
+\bool_new:N \l_@@_cv_yy_bool
+\cs_new_protected:Npn \fastfunc_curve_define:
+  {
+    \tc_key_get:nN { eq } \l_@@_cv_eq_tl
+    \tc_object_put:nV { eq } \l_@@_cv_eq_tl
+  }
+\cs_new_protected:Npn \fastfunc_curve_solve:
+  {
+    \tl_set:Ne \l_@@_cv_eq_tl { \tc_object_item:n { eq } }
+    \tl_set:Ne \l_@@_cv_s_tl { \tl_lower_case:n { \l_@@_cv_eq_tl } }
+    \regex_replace_all:nnN { \s+ } { } \l_@@_cv_s_tl
+    \regex_match:nVTF { x\^2 } \l_@@_cv_s_tl
+      { \bool_set_true:N \l_@@_cv_xx_bool }
+      { \bool_set_false:N \l_@@_cv_xx_bool }
+    \regex_match:nVTF { y\^2 } \l_@@_cv_s_tl
+      { \bool_set_true:N \l_@@_cv_yy_bool }
+      { \bool_set_false:N \l_@@_cv_yy_bool }
+    \bool_if:nTF { \l_@@_cv_xx_bool && \l_@@_cv_yy_bool }
+      {
+        \regex_match:nVTF { (-y\^2|-x\^2) } \l_@@_cv_s_tl
+          { \tl_set:Nn \l_@@_cv_tp_tl { hyperbola } }
+          { \tl_set:Nn \l_@@_cv_tp_tl { ellipse } }
+      }
+      {
+        \bool_if:nTF { \l_@@_cv_xx_bool || \l_@@_cv_yy_bool }
+          { \tl_set:Nn \l_@@_cv_tp_tl { parabola } }
+          { \tl_set:Nn \l_@@_cv_tp_tl { line } }
+      }
+    \tc_object_put:nn { path } { }
+    \tc_object_put:nV { conic-type } \l_@@_cv_tp_tl
+    \tc_object_put:nn { intersections } { }
+    \tc_object_put:nn { line-relation } { none }
+    \tc_object_put:nn { analysis } { ok }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

@@ -1,0 +1,82 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Transform: planar translation}
+%
+% Translates point |target-obj| by vector |geo-params|.
+%
+% \begin{function}{\fastgeo_transform_define:}
+%   \begin{syntax}
+%     \cs{fastgeo_transform_define:}
+%   \end{syntax}
+%   Stores |target-obj| and |geo-params|. Not expandable.
+% \end{function}
+%
+% \begin{function}{\fastgeo_transform_solve:}
+%   \begin{syntax}
+%     \cs{fastgeo_transform_solve:}
+%   \end{syntax}
+%   Computes |image| and |matrix|. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Transform}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+\tl_new:N \l_@@_tf_pt_tl
+\tl_new:N \l_@@_tf_gp_tl
+\seq_new:N \l_@@_tf_mt_seq
+\fp_new:N \l_@@_tf_x_fp
+\fp_new:N \l_@@_tf_y_fp
+\fp_new:N \l_@@_tf_dx_fp
+\fp_new:N \l_@@_tf_dy_fp
+\regex_const:Nn \c_@@_tf_pt_regex
+  { \( \s* ( [+\-]? \d+ (?: \. \d+ )? ) \s* ,
+    \s* ( [+\-]? \d+ (?: \. \d+ )? ) \s* \) }
+\cs_new_protected:Npn \fastgeo_transform_define:
+  {
+    \tc_key_get:nN { target-obj } \l_@@_tf_pt_tl
+    \tc_object_put:nV { target-obj } \l_@@_tf_pt_tl
+    \tc_key_if_given:nT { geo-params }
+      {
+        \tc_key_get:nN { geo-params } \l_@@_tf_gp_tl
+        \tc_object_put:nV { geo-params } \l_@@_tf_gp_tl
+      }
+  }
+\cs_new_protected:Npn \fastgeo_transform_solve:
+  {
+    \tl_set:Ne \l_@@_tf_pt_tl { \tc_object_item:n { target-obj } }
+    \tl_set:Ne \l_@@_tf_gp_tl { \tc_object_item:n { geo-params } }
+    \regex_extract_once:NVNTF \c_@@_tf_pt_regex
+      \l_@@_tf_pt_tl \l_@@_tf_mt_seq
+      {
+        \fp_set:Nn \l_@@_tf_x_fp { \seq_item:Nn \l_@@_tf_mt_seq { 2 } }
+        \fp_set:Nn \l_@@_tf_y_fp { \seq_item:Nn \l_@@_tf_mt_seq { 3 } }
+        \seq_set_split:NnV \l_@@_tf_mt_seq { , } \l_@@_tf_gp_tl
+        \fp_set:Nn \l_@@_tf_dx_fp
+          { \seq_count:N \l_@@_tf_mt_seq > 0 ?
+            \seq_item:Nn \l_@@_tf_mt_seq { 1 } : 0 }
+        \fp_set:Nn \l_@@_tf_dy_fp
+          { \seq_count:N \l_@@_tf_mt_seq > 1 ?
+            \seq_item:Nn \l_@@_tf_mt_seq { 2 } : 0 }
+        \tc_object_put:ne { image }
+          {
+            ( \fp_eval:n { round ( \l_@@_tf_x_fp + \l_@@_tf_dx_fp , 6 ) } ,
+              \fp_eval:n { round ( \l_@@_tf_y_fp + \l_@@_tf_dy_fp , 6 ) } )
+          }
+        \tc_object_put:nn { matrix } { 1,0,0,1 }
+      }
+      { \tc_object_fail:nnn { bad-input } { } { target-obj } }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}
