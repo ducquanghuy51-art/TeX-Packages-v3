@@ -2,6 +2,11 @@
 
 ## Chưa phát hành
 
+### C-B1: trục, nền và màu chữ của lớp vẽ
+- Sửa `\tc_draw_axes:n` không vẽ trục (so chuỗi khác catcode). Trục nằm trong khung cả khi gốc tọa độ ở ngoài, vạch chia theo kích thước in.
+- Nhãn điểm, nút và cạnh lấy màu `tcInk`, nên đọc được trên nền tối. Nền phủ cả nhãn nằm ngoài khung.
+- Thêm `\tc_draw_axes_chart:n` (trục cho biểu đồ cột) và `\tc_draw_aspect:n` (tỉ lệ cao/rộng cho một khung).
+
 ### Hoàn thiện lõi (R2-01 đến R2-16)
 - **R2-01** (`01daf4d`): Khởi tạo `package.toml` và tệp vào `src/tccore.dtx` sinh bởi `tools/tcgen.py`.
 - **R2-02** (`1216ef0`): `tccore-msg.dtx` — bổ sung `wrong-type`, `not-solved`, `not-implemented`.

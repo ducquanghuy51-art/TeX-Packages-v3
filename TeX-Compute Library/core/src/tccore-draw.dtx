@@ -22,22 +22,16 @@
 %   a group applying |theme| and |style|. Not expandable.
 % \end{function}
 %
-% \begin{function}{\tc_draw_begin:n, \tc_draw_end:}
+% \begin{function}{\tc_draw_aspect:n, \tc_draw_begin:n, \tc_draw_end:}
 %   \begin{syntax}
+%     \cs{tc_draw_aspect:n} \Arg{height/width}
 %     \cs{tc_draw_begin:n} \Arg{xmin, xmax, ymin, ymax}
 %     \cs{tc_draw_end:}
 %   \end{syntax}
 %   Opens and closes a drawing frame in data units scaled to
-%   |layout.figure|. Also provides |:e|. Not expandable.
-% \end{function}
-%
-% \begin{function}{\tc_draw_axes:n, \tc_draw_grid:n}
-%   \begin{syntax}
-%     \cs{tc_draw_axes:n} \Arg{x, y or xy}
-%     \cs{tc_draw_grid:n} \Arg{step}
-%   \end{syntax}
-%   Draws axes with tick step in $\{1,2,5\}\times 10^k$, or a grid with
-%   spacing \meta{step}. Also provides |\tc_draw_grid:e|. Not expandable.
+%   |layout.figure|. Also provides |:e|. The aspect, if set just before
+%   the frame opens, gives that frame its own vertical scale, as charts
+%   need. Not expandable.
 % \end{function}
 %
 % \begin{function}
@@ -82,6 +76,8 @@
 \fp_new:N \l_@@_draw_xmin_fp \fp_new:N \l_@@_draw_xmax_fp
 \fp_new:N \l_@@_draw_ymin_fp \fp_new:N \l_@@_draw_ymax_fp
 \fp_new:N \l_@@_draw_scale_fp \fp_new:N \l_@@_draw_step_fp
+\fp_new:N \l_@@_draw_yscale_fp \fp_new:N \l_@@_draw_aspect_fp
+\bool_new:N \l_@@_draw_chart_bool
 \fp_new:N \l_@@_draw_xa_fp \fp_new:N \l_@@_draw_ya_fp
 \fp_new:N \l_@@_draw_xb_fp \fp_new:N \l_@@_draw_yb_fp
 \fp_new:N \l_@@_draw_ca_fp \fp_new:N \l_@@_draw_cb_fp
@@ -115,7 +111,8 @@
 \cs_new_protected:Npn \tc_draw_load:
   { \bool_if:NF \g_@@_draw_loaded_bool
       { \bool_gset_true:N \g_@@_draw_loaded_bool
-        \ExplSyntaxOff \RequirePackage{tikz} \ExplSyntaxOn } }
+        \ExplSyntaxOff \RequirePackage{tikz} \ExplSyntaxOn
+        \pgfdeclarelayer { tc-canvas } } }
 \cs_new_protected:Npn \tc_draw_trace:n #1
   { \str_if_eq:nnTF {#1} { on }
       { \bool_set_true:N \l_@@_draw_trace_bool }
@@ -309,11 +306,25 @@
       }
     \fp_set:Nn \l_@@_draw_scale_fp
 { \dim_to_decimal:n {\l_@@_draw_fig_dim}/28.4527559/\l_@@_draw_dx_fp }
+    \fp_set_eq:NN \l_@@_draw_yscale_fp \l_@@_draw_scale_fp
+    \fp_compare:nNnT \l_@@_draw_aspect_fp > {0}
+      {
+        \fp_set:Nn \l_@@_draw_yscale_fp
+          { \l_@@_draw_aspect_fp*\l_@@_draw_scale_fp*\l_@@_draw_dx_fp
+            /(\l_@@_draw_ymax_fp-\l_@@_draw_ymin_fp) }
+        \fp_zero:N \l_@@_draw_aspect_fp
+      }
+    \tl_clear:N \l_@@_draw_txt_tl
+    \cs_if_exist:cT { \c_backslash_str color@tcInk }
+      { \tl_set:Nn \l_@@_draw_txt_tl { ,every~node/.style={text=tcInk} } }
+    \group_begin:
+    \pgfsetlayers { tc-canvas , main }
     \bool_set_true:N \l_@@_draw_active_bool
     \use:e
       { \exp_not:N \begin{tikzpicture}
         [x=\@@_draw_fmt:N \l_@@_draw_scale_fp cm,
-         y=\@@_draw_fmt:N \l_@@_draw_scale_fp cm] }
+         y=\@@_draw_fmt:N \l_@@_draw_yscale_fp cm
+         \exp_not:V \l_@@_draw_txt_tl] }
     \tc_theme_role:nN { background } \l_@@_draw_opt_tl
 \use:e { \exp_not:N \fill[\exp_not:V \l_@@_draw_opt_tl]
   (\@@_draw_fmt:N \l_@@_draw_xmin_fp,
@@ -327,87 +338,31 @@
         \@@_draw_fmt:N \l_@@_draw_ymax_fp }
   }
 \cs_generate_variant:Nn \tc_draw_begin:n { e }
+\cs_new_protected:Npn \tc_draw_aspect:n #1
+  { \fp_set:Nn \l_@@_draw_aspect_fp {#1} }
+% Labels may leave the window, so the canvas is extended behind them.
+\cs_new_protected:Npn \@@_draw_canvas:
+  {
+    \tc_theme_role:nN { background } \l_@@_draw_opt_tl
+    \begin{pgfonlayer}{tc-canvas}
+      \use:e
+        {
+          \exp_not:N \fill[\exp_not:V \l_@@_draw_opt_tl]
+            ([xshift=-3pt,yshift=-3pt]current~bounding~box.south~west)
+            rectangle
+            ([xshift=3pt,yshift=3pt]current~bounding~box.north~east);
+        }
+    \end{pgfonlayer}
+  }
 \cs_new_protected:Npn \tc_draw_end:
   {
     \bool_if:NF \l_@@_draw_active_bool
       { \msg_error:nn { tccore } { draw-not-open } }
-    \end{tikzpicture} \bool_set_false:N \l_@@_draw_active_bool
+    \@@_draw_canvas:
+    \end{tikzpicture} \group_end:
+    \bool_set_false:N \l_@@_draw_active_bool
     \@@_draw_trace:nnn { end } { window } {}
   }
-%    \end{macrocode}
-%
-% \subsection{Axes and grid}
-%
-%    \begin{macrocode}
-\cs_new_protected:Npn \@@_draw_axis:nNN #1#2#3
-  {
-    \str_if_eq:nnTF {#1} { x }
-    { \@@_draw_seg:VNNNN \l_@@_draw_opt_tl #2 \c_zero_fp #3 \c_zero_fp }
-    { \@@_draw_seg:VNNNN \l_@@_draw_opt_tl \c_zero_fp #2 \c_zero_fp #3 }
-    \@@_draw_step:nnN {#2} {#3} \l_@@_draw_step_fp
-    \fp_set:Nn \l_@@_draw_cur_fp
-      { ceil(#2/\l_@@_draw_step_fp)*\l_@@_draw_step_fp }
-    \tc_theme_role:nN { axis.tick } \l_@@_draw_ren_tl
-    \tc_theme_role:nN { axis.label } \l_@@_draw_tmp_tl
-    \bool_while_do:nn { \fp_compare_p:nNn \l_@@_draw_cur_fp < {#3} }
-      {
-        \fp_compare:nNnF \l_@@_draw_cur_fp = {0}
-          { \str_if_eq:nnTF {#1} { x }
-              { \use:e { \exp_not:N \draw[\exp_not:V \l_@@_draw_ren_tl]
-                  (\@@_draw_fmt:N \l_@@_draw_cur_fp,-0.1)--
-                  (\@@_draw_fmt:N \l_@@_draw_cur_fp,0.1);
-                  \exp_not:N \node[below,\exp_not:V \l_@@_draw_tmp_tl]
-                  at (\@@_draw_fmt:N \l_@@_draw_cur_fp,-0.1)
-                  {\@@_draw_fmt:N \l_@@_draw_cur_fp}; } }
-              { \use:e { \exp_not:N \draw[\exp_not:V \l_@@_draw_ren_tl]
-                  (-0.1,\@@_draw_fmt:N \l_@@_draw_cur_fp)--
-                  (0.1,\@@_draw_fmt:N \l_@@_draw_cur_fp);
-                  \exp_not:N \node[left,\exp_not:V \l_@@_draw_tmp_tl]
-                  at (-0.1,\@@_draw_fmt:N \l_@@_draw_cur_fp)
-                  {\@@_draw_fmt:N \l_@@_draw_cur_fp}; } } }
-        \fp_add:Nn \l_@@_draw_cur_fp { \l_@@_draw_step_fp }
-      }
-  }
-\cs_new_protected:Npn \tc_draw_axes:n #1
-  {
-    \@@_draw_open:n { axes } \@@_draw_clear:
-    \tl_set:Ne \l_@@_draw_arg_tl { \tl_to_str:n {#1} }
-    \tc_theme_role:nN { axis } \l_@@_draw_opt_tl
-    \tc_theme_hook:nn { axis } { before }
-    \tl_if_in:NnT \l_@@_draw_arg_tl { x }
-      { \@@_draw_axis:nNN {x} \l_@@_draw_xmin_fp \l_@@_draw_xmax_fp }
-    \tl_if_in:NnT \l_@@_draw_arg_tl { y }
-      { \@@_draw_axis:nNN {y} \l_@@_draw_ymin_fp \l_@@_draw_ymax_fp }
-    \tc_theme_hook:nn { axis } { after }
-    \@@_draw_trace:nnn { axes } { axis } { \l_@@_draw_arg_tl }
-  }
-\cs_new_protected:Npn \tc_draw_grid:n #1
-  {
-    \@@_draw_open:n { grid } \@@_draw_clear:
-    \fp_set:Nn \l_@@_draw_step_fp {#1}
-    \tl_set:Ne \l_@@_draw_arg_tl { \@@_draw_fmt:N \l_@@_draw_step_fp }
-    \@@_draw_emit:nnnN { grid } { grid } { \l_@@_draw_arg_tl }
-      { \fp_compare:nNnT \l_@@_draw_step_fp > {0}
-          { \fp_set:Nn \l_@@_draw_cur_fp
-              { ceil(\l_@@_draw_xmin_fp/\l_@@_draw_step_fp)
-                *\l_@@_draw_step_fp }
-            \bool_while_do:nn
-         { \fp_compare_p:n { \l_@@_draw_cur_fp <= \l_@@_draw_xmax_fp } }
-              { \@@_draw_seg:VNNNN \l_@@_draw_opt_tl
-                  \l_@@_draw_cur_fp \l_@@_draw_ymin_fp
-                  \l_@@_draw_cur_fp \l_@@_draw_ymax_fp
-                \fp_add:Nn \l_@@_draw_cur_fp { \l_@@_draw_step_fp } }
-            \fp_set:Nn \l_@@_draw_cur_fp
-              { ceil(\l_@@_draw_ymin_fp/\l_@@_draw_step_fp)
-                *\l_@@_draw_step_fp }
-            \bool_while_do:nn
-         { \fp_compare_p:n { \l_@@_draw_cur_fp <= \l_@@_draw_ymax_fp } }
-              { \@@_draw_seg:VNNNN \l_@@_draw_opt_tl
-                  \l_@@_draw_xmin_fp \l_@@_draw_cur_fp
-                  \l_@@_draw_xmax_fp \l_@@_draw_cur_fp
-                \fp_add:Nn \l_@@_draw_cur_fp { \l_@@_draw_step_fp } } } }
-  }
-\cs_generate_variant:Nn \tc_draw_grid:n { e }
 %    \end{macrocode}
 %
 % \subsection{Points, segments, lines, paths, polygons}
@@ -708,8 +663,10 @@
           at (\@@_draw_fmt:N \l_@@_draw_xmax_fp,
               \@@_draw_fmt:N \l_@@_draw_ymax_fp) {\exp_not:n {#2}}; } }
   }
+\file_input:n { tccore-draw-axes.code.tex }
 \tc_draw_load:
 %</code>
 %    \end{macrocode}
 %
 % \end{implementation}
+% \DocInput{tccore-draw-axes.dtx}

@@ -527,7 +527,7 @@ def rule_H2(report, root, manifest, keys):
             continue
         for number, code in macrocode(path):
             for fn, role in re.findall(r"\\tc_draw_([a-z_]+):[a-zA-Z]+\s*\{\s*([a-z][a-z0-9.-]*)\s*\}", code):
-                if fn in ("axes", "grid", "begin", "end", "trace", "scope", "load"):
+                if fn in ("axes", "axes_chart", "aspect", "grid", "begin", "end", "trace", "scope", "load"):
                     continue
                 if role not in allowed:
                     report.add("H2", f"{root.name}/drivers/{path.name}:{number}", f"vai trò `{role}` chưa khai báo")
@@ -585,7 +585,7 @@ def rule_L6(report, root, manifest, keys):
         if is_generated(path):
             continue
         _check_not_implemented(report, root, path, path.read_text(encoding="utf-8"))
-        if root.name == "core" and path.name == "tccore-draw.dtx":
+        if root.name == "core" and path.name.startswith("tccore-draw"):
             continue
         for number, code in macrocode(path):
             if m := PRESENTATION_IN_SRC.search(code):

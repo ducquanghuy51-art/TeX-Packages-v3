@@ -1,0 +1,140 @@
+% \iffalse meta-comment
+% Part of tccore. Typeset through tccore-draw.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Axes and grid}
+%
+% \begin{function}
+%   {\tc_draw_axes:n, \tc_draw_axes_chart:n, \tc_draw_grid:n}
+%   \begin{syntax}
+%     \cs{tc_draw_axes:n} \Arg{x, y or xy}
+%     \cs{tc_draw_axes_chart:n} \Arg{x, y or xy}
+%     \cs{tc_draw_grid:n} \Arg{step}
+%   \end{syntax}
+%   Draws axes with tick step in $\{1,2,5\}\times 10^k$. The chart form
+%   puts the vertical axis at the left edge and leaves the horizontal one
+%   without ticks, for drivers that name each bar. Or draws a grid with
+%   spacing \meta{step}. Also provides |\tc_draw_grid:e|. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Axes and grid}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=tccore>
+% The other axis may miss the window, so each axis is clamped to it. Tick
+% spacing follows the printed length: one tick per 8\,mm, at most six.
+\cs_new_protected:Npn \@@_draw_axis:nNN #1#2#3
+  {
+    \str_if_eq:nnTF {#1} { x }
+      {
+        \fp_set:Nn \l_@@_draw_ya_fp
+          { min(max(0,\l_@@_draw_ymin_fp),\l_@@_draw_ymax_fp) }
+        \@@_draw_seg:VNNNN \l_@@_draw_opt_tl
+          #2 \l_@@_draw_ya_fp #3 \l_@@_draw_ya_fp
+        \fp_set:Nn \l_@@_draw_rad_fp { (#3-#2)*\l_@@_draw_scale_fp }
+      }
+      {
+        \bool_if:NTF \l_@@_draw_chart_bool
+          { \fp_set_eq:NN \l_@@_draw_xa_fp \l_@@_draw_xmin_fp }
+          { \fp_set:Nn \l_@@_draw_xa_fp
+              { min(max(0,\l_@@_draw_xmin_fp),\l_@@_draw_xmax_fp) } }
+        \@@_draw_seg:VNNNN \l_@@_draw_opt_tl
+          \l_@@_draw_xa_fp #2 \l_@@_draw_xa_fp #3
+        \fp_set:Nn \l_@@_draw_rad_fp { (#3-#2)*\l_@@_draw_yscale_fp }
+      }
+    \bool_lazy_and:nnF
+      { \l_@@_draw_chart_bool } { \str_if_eq_p:nn {#1} { x } }
+      { \@@_draw_ticks:nNN {#1} #2 #3 }
+  }
+\cs_new_protected:Npn \@@_draw_ticks:nNN #1#2#3
+  {
+    \fp_set:Nn \l_@@_draw_xb_fp
+      { 6*(#3-#2)/min(6,max(1,\l_@@_draw_rad_fp/0.8)) }
+    \@@_draw_step:nnN { 0 } { \l_@@_draw_xb_fp } \l_@@_draw_step_fp
+    \fp_set:Nn \l_@@_draw_cur_fp
+      { ceil(#2/\l_@@_draw_step_fp)*\l_@@_draw_step_fp }
+    \tc_theme_role:nN { axis.tick } \l_@@_draw_ren_tl
+    \tc_theme_role:nN { axis.label } \l_@@_draw_tmp_tl
+    \bool_while_do:nn { \fp_compare_p:nNn \l_@@_draw_cur_fp < {#3} }
+      {
+        \bool_lazy_and:nnF
+          { \fp_compare_p:nNn \l_@@_draw_cur_fp = {0} }
+          { \str_if_eq_p:Vn \l_@@_draw_arg_tl { xy } }
+          { \str_if_eq:nnTF {#1} { x }
+              { \@@_draw_tick:nnnn { yshift } { below }
+                  { \@@_draw_fmt:N \l_@@_draw_cur_fp }
+                  { \@@_draw_fmt:N \l_@@_draw_ya_fp } }
+              { \@@_draw_tick:nnnn { xshift } { left }
+                  { \@@_draw_fmt:N \l_@@_draw_xa_fp }
+                  { \@@_draw_fmt:N \l_@@_draw_cur_fp } } }
+        \fp_add:Nn \l_@@_draw_cur_fp { \l_@@_draw_step_fp }
+      }
+  }
+% Ticks use printed units, so their size does not depend on the window.
+\cs_new_protected:Npn \@@_draw_tick:nnnn #1#2#3#4
+  {
+    \use:e
+      {
+        \exp_not:N \draw[\exp_not:V \l_@@_draw_ren_tl,-]
+          ([#1=-2pt]#3,#4)--([#1=2pt]#3,#4);
+        \exp_not:N \node[#2,inner~sep=2pt,\exp_not:V \l_@@_draw_tmp_tl]
+          at ([#1=-2pt]#3,#4) {$\@@_draw_fmt:N \l_@@_draw_cur_fp$};
+      }
+  }
+\cs_new_protected:Npn \tc_draw_axes:n #1
+  {
+    \@@_draw_open:n { axes } \@@_draw_clear:
+    \tl_set:Ne \l_@@_draw_arg_tl { \tl_to_str:n {#1} }
+    \tc_theme_role:nN { axis } \l_@@_draw_opt_tl
+    \tc_theme_hook:nn { axis } { before }
+    \str_if_in:NnT \l_@@_draw_arg_tl { x }
+      { \@@_draw_axis:nNN {x} \l_@@_draw_xmin_fp \l_@@_draw_xmax_fp }
+    \str_if_in:NnT \l_@@_draw_arg_tl { y }
+      { \@@_draw_axis:nNN {y} \l_@@_draw_ymin_fp \l_@@_draw_ymax_fp }
+    \tc_theme_hook:nn { axis } { after }
+    \@@_draw_trace:nnn { axes } { axis } { \l_@@_draw_arg_tl }
+  }
+\cs_new_protected:Npn \tc_draw_axes_chart:n #1
+  {
+    \bool_set_true:N \l_@@_draw_chart_bool
+    \tc_draw_axes:n {#1}
+    \bool_set_false:N \l_@@_draw_chart_bool
+  }
+\cs_new_protected:Npn \tc_draw_grid:n #1
+  {
+    \@@_draw_open:n { grid } \@@_draw_clear:
+    \fp_set:Nn \l_@@_draw_step_fp {#1}
+    \tl_set:Ne \l_@@_draw_arg_tl { \@@_draw_fmt:N \l_@@_draw_step_fp }
+    \@@_draw_emit:nnnN { grid } { grid } { \l_@@_draw_arg_tl }
+      { \fp_compare:nNnT \l_@@_draw_step_fp > {0}
+          { \fp_set:Nn \l_@@_draw_cur_fp
+              { ceil(\l_@@_draw_xmin_fp/\l_@@_draw_step_fp)
+                *\l_@@_draw_step_fp }
+            \bool_while_do:nn
+         { \fp_compare_p:n { \l_@@_draw_cur_fp <= \l_@@_draw_xmax_fp } }
+              { \@@_draw_seg:VNNNN \l_@@_draw_opt_tl
+                  \l_@@_draw_cur_fp \l_@@_draw_ymin_fp
+                  \l_@@_draw_cur_fp \l_@@_draw_ymax_fp
+                \fp_add:Nn \l_@@_draw_cur_fp { \l_@@_draw_step_fp } }
+            \fp_set:Nn \l_@@_draw_cur_fp
+              { ceil(\l_@@_draw_ymin_fp/\l_@@_draw_step_fp)
+                *\l_@@_draw_step_fp }
+            \bool_while_do:nn
+         { \fp_compare_p:n { \l_@@_draw_cur_fp <= \l_@@_draw_ymax_fp } }
+              { \@@_draw_seg:VNNNN \l_@@_draw_opt_tl
+                  \l_@@_draw_xmin_fp \l_@@_draw_cur_fp
+                  \l_@@_draw_xmax_fp \l_@@_draw_cur_fp
+                \fp_add:Nn \l_@@_draw_cur_fp { \l_@@_draw_step_fp } } } }
+  }
+\cs_generate_variant:Nn \tc_draw_grid:n { e }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}
