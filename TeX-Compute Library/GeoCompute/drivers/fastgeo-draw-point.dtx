@@ -64,6 +64,11 @@
 % its point.
 \cs_new_protected:Npn \@@_view_open:
   {
+    \@@_view_frame:
+    \tc_draw_axes:n { xy }
+  }
+\cs_new_protected:Npn \@@_view_frame:
+  {
     \fp_set:Nn \l_@@_view_u_fp
       {
         0.12 * max ( \l_@@_view_xb_fp - \l_@@_view_xa_fp ,
@@ -87,7 +92,6 @@
         \fp_use:N \l_@@_view_ya_fp , \fp_use:N \l_@@_view_yb_fp
       }
     \tc_draw_grid:n { auto }
-    \tc_draw_axes:n { xy }
   }
 % A text whose middle is moved from the point by |#3| and |#4| units.
 \cs_new_protected:Npn \@@_view_tag:nnnnn #1#2#3#4#5
@@ -100,17 +104,52 @@
       { anchor=center } {#5}
   }
 \cs_generate_variant:Nn \@@_view_tag:nnnnn { nnnne }
+% The letter of a point, in the direction of a unit vector. The numbers of
+% the axes stand below and to the left, so the letter of a point on an
+% axis goes to the other side, or further out if it has to stay there.
+\cs_new_protected:Npn \@@_view_letter:nnnnn #1#2#3#4#5
+  {
+    \fp_set:Nn \l_@@_view_vx_fp {#3}
+    \fp_set:Nn \l_@@_view_vy_fp {#4}
+    \fp_compare:nNnF { abs ( #1 ) + abs ( #2 ) } = { 0 }
+      {
+        \fp_compare:nNnT {#2} = { 0 }
+          { \@@_view_clear:NN \l_@@_view_vy_fp \l_@@_view_vx_fp }
+        \fp_compare:nNnT {#1} = { 0 }
+          { \@@_view_clear:NN \l_@@_view_vx_fp \l_@@_view_vy_fp }
+      }
+    \@@_view_tag:nnnnn {#1} {#2}
+      { \l_@@_view_vx_fp } { \l_@@_view_vy_fp } {#5}
+  }
+\cs_generate_variant:Nn \@@_view_letter:nnnnn { nnnne }
+\cs_new_protected:Npn \@@_view_clear:NN #1#2
+  {
+    \fp_compare:nNnTF #1 < { -0.5 }
+      {
+        \fp_set:Nn #1 { 1.35 * #1 }
+        \fp_set:Nn #2 { 1.35 * #2 }
+      }
+      {
+        \fp_compare:nNnF #1 > { 0.5 }
+          {
+            \fp_set:Nn #1 { 0.8 }
+            \fp_set:Nn #2 { #2 < 0 ? -1 : 1 }
+          }
+      }
+  }
 \cs_new_protected:Npn \@@_view_dot:nn #1#2
   { \tc_draw_point:nen { point } { \@@_pair:nn {#1} {#2} } { } }
 %    \end{macrocode}
 %
 % \subsection{Corners}
 %
-% The letter of a corner stands outside, along the sum of the outward
+% The colour of the inside goes under the axes and their numbers. The
+% letter of a corner stands outside, along the sum of the outward
 % normals of its two sides. This also holds for a corner that points in.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_view_corners:
   {
+    \@@_view_frame:
     \int_set:Nn \l_@@_view_n_int { \@@_ps_count: }
     \tl_clear:N \l_@@_view_tl
     \fp_zero:N \l_@@_view_n_fp
@@ -121,6 +160,7 @@
         \@@_view_area:n {##1}
       }
     \tc_draw_polygon:ne { plot.region } { \l_@@_view_tl }
+    \tc_draw_axes:n { xy }
     \tc_draw_polygon:ne { curve } { \l_@@_view_tl }
     \int_step_function:nN { \l_@@_view_n_int } \@@_view_corner:n
   }
@@ -153,7 +193,7 @@
             + \l_@@_view_uy_fp ^ 2 ) )
       }
     \@@_view_dot:nn { \@@_px:n {#1} } { \@@_py:n {#1} }
-    \@@_view_tag:nnnne { \@@_px:n {#1} } { \@@_py:n {#1} }
+    \@@_view_letter:nnnne { \@@_px:n {#1} } { \@@_py:n {#1} }
       { \l_@@_view_uy_fp * \l_@@_view_gap_fp }
       { - \l_@@_view_ux_fp * \l_@@_view_gap_fp }
       { $ \int_to_Alph:n {#1} $ }

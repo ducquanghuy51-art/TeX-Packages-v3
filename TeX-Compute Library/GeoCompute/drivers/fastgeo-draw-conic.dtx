@@ -73,11 +73,16 @@
       { \@@_pair:nn { \l_@@_ndr_x_fp } { \l_@@_ndr_y_fp - \l_@@_cn_q_fp } }
       { \@@_pair:nn { \l_@@_ndr_x_fp } { \l_@@_ndr_y_fp + \l_@@_cn_q_fp } }
   }
+% The letter leans to the centre, away from the curve.
 \cs_new_protected:Npn \@@_ndr_focus:n #1
   {
     \@@_view_dot:nn { \@@_px:n {#1} } { \@@_py:n {#1} }
     \@@_view_tag:nnnnn { \@@_px:n {#1} } { \@@_py:n {#1} }
-      { 0.7 } { 0.7 } { $F \sb {#1}$ }
+      { \l_@@_cn_p_fp < \l_@@_cn_q_fp ? 0.9 : ( #1 = 1 ? 0.8 : -0.8 ) }
+      {
+        \l_@@_cn_p_fp < \l_@@_cn_q_fp ? ( #1 = 1 ? 1 : -1 ) : 0.7
+      }
+      { $F \sb {#1}$ }
   }
 %</code>
 %    \end{macrocode}

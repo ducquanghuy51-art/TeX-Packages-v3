@@ -8,6 +8,12 @@
 - `Tree`: `\GraphDefineTree`, `\GraphSolveTree`, `\GraphDrawTree`.
 - `Lattice`: `\GraphDefineLattice`, `\GraphSolveLattice`, `\GraphDrawLattice`.
 
+### Sửa đổi (plan-014 C-B3)
+- Bốn lệnh vẽ đọc dữ liệu của đối tượng; trước đây mỗi lệnh in một hình cố định. Đỉnh xếp trên vòng tròn ít cạnh cắt nhau (đồ thị hai phía đầy đủ: hai hàng), trọng số nằm trên cạnh và tránh nhau, đường đi và cây khung tô nổi.
+- `Path` tính thật `max-flow` (trọng số là sức chứa) và `matching-size`; thiếu `source` hoặc `target-node` thì lấy đỉnh đầu hoặc đỉnh cuối.
+- `Tree` tính thật `has-hamilton`, `cycle`, `chromatic`, `colors`.
+- Cạnh viết sai, khuyên, và trọng số không nguyên báo `bad-input`.
+
 ### Cổng
 | Cổng | Kết quả |
 | :--- | :--- |

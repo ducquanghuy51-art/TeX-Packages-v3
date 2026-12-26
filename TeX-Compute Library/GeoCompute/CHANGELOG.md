@@ -12,6 +12,15 @@
 - `Transform`: `\GeoDefineTransform`, `\GeoSolveTransform`, `\GeoDrawTransform`.
 - `Solid`: `\GeoDefineSolid`, `\GeoSolveSolid`, `\GeoDrawSolid`.
 
+### Sửa đổi (plan-014 C-B3)
+- Tám lệnh vẽ đọc dữ liệu của đối tượng; trước đây mỗi lệnh in một hình cố định. Khung hình, trục, lưới và chỗ đặt chữ tính theo dữ liệu.
+- `Line` giải được `eq`; `slope` của đường thẳng đứng và `length` của đường cho bằng phương trình là `undefined` (trước là `0`).
+- `Circle` nhận `points`: qua ba điểm, theo đường kính, hoặc tâm và một điểm.
+- `Triangle` tính thật `angles`, `circumcenter`, `incenter`, `orthocenter`; ba điểm thẳng hàng báo `bad-input`.
+- `Polygon` tính thật `is-convex`.
+- `Conic`: `foci` theo tâm và trục lớn, `arc-length` là chu vi elip.
+- Tọa độ nhận phân số và biểu thức.
+
 ### Cổng
 | Cổng | Kết quả |
 | :--- | :--- |
