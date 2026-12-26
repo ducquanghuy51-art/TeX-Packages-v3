@@ -367,8 +367,9 @@ PRE = r"""\documentclass[10pt]{article}
 """
 AXISPATCH = r"""\input{audit-themes.tex}
 \ExplSyntaxOn
-\cs_new_eq:NN \__atlas_axis:nNN \__tccore_draw_axis:nNN
-\cs_set_protected:Npn \__tccore_draw_axis:nNN #1#2#3 { \iow_log:n { ATLAS-AXIS~#1 } \__atlas_axis:nNN {#1} #2 #3 }
+\cs_if_exist:NTF \__tc_draw_axis:nNN { \iow_log:n { ATLAS-HOOK~ok } } { \iow_log:n { ATLAS-HOOK~missing } }
+\cs_new_eq:NN \__atlas_axis:nNN \__tc_draw_axis:nNN
+\cs_set_protected:Npn \__tc_draw_axis:nNN #1#2#3 { \iow_log:n { ATLAS-AXIS~#1 } \__atlas_axis:nNN {#1} #2 #3 }
 \cs_new_protected:Npn \AtlasTraceOn { \tc_draw_trace:n { on } }
 \ExplSyntaxOff
 """
@@ -510,6 +511,7 @@ def main():
     verd, missing = grade(*parse_logs(a.out))
     for f in sorted(a.out.glob("[0-9][0-9]-*.log")):
         head = f.read_text(encoding="utf-8", errors="replace").split("ATLAS-BEGIN", 1)[0].splitlines()
+        if "ATLAS-HOOK missing" in head: missing.append(f"bộ đếm trục ({f.name})")
         for i, ln in enumerate(head):
             if ln.startswith("! "): print(f"LỖI NẠP {f.name}: " + " / ".join(head[i:i + 3])[:400])
     (a.out / "verdicts.json").write_text(json.dumps(verd, ensure_ascii=False, indent=1), encoding="utf-8")

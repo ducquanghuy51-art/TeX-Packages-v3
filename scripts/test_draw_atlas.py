@@ -31,6 +31,12 @@ class Atlas(unittest.TestCase):
         self.assertEqual(v["status"], "TRUC")
         self.assertIn("trace vẫn báo", v["why"][0])
 
+    def test_axis_hook_name_matches_library(self):
+        src = (da.ROOT / "TeX-Compute Library/core/src/tccore-draw-axes.dtx").read_text(encoding="utf-8")
+        prefix = src.split("%<@@=", 1)[1].split(">", 1)[0]
+        self.assertIn(r"\cs_new_protected:Npn \@@_draw_axis:nNN", src)
+        self.assertIn(f"\\__{prefix}_draw_axis:nNN", da.AXISPATCH)
+
     def test_stub_across_scenarios(self):
         v, miss = da.grade({f"GEO-03-{c}": circle(0, 0, 4) for c in "ABCD"}, {})
         self.assertEqual({x["status"] for x in v.values()}, {"STUB"})
