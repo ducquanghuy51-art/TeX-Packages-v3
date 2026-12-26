@@ -1,7 +1,11 @@
 """Kiểm chính bộ chấm Atlas: hình đúng phải đạt, hình sai/cứng/trống phải bị bắt."""
+import contextlib
+import io
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import draw_atlas as da  # noqa: E402
@@ -66,6 +70,27 @@ class Atlas(unittest.TestCase):
     def test_reference_exists_for_all(self):
         for scs in da.SC.values():
             for s in scs: self.assertGreater(da.reference(s[2]).count("\n"), 1)
+
+    def exit_code(self, *statuses, strict=True, missing=(), head=""):
+        verd = {f"X-{i}": {"cmd": "x", "status": s, "why": [], "notes": []} for i, s in enumerate(statuses)}
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "01-x.log").write_text(head + "\nATLAS-BEGIN X-0\n", encoding="utf-8")
+            argv = ["draw_atlas.py", "analyze", "--out", d] + ["--strict"] * strict
+            with mock.patch.object(sys, "argv", argv), mock.patch.object(da, "grade", return_value=(verd, list(missing))), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                return da.main()
+
+    def test_strict_gate(self):
+        self.assertEqual(self.exit_code("DAT", "DAT"), 0)
+        for bad in set(da.LABELS) - {"DAT"}:
+            self.assertEqual(self.exit_code("DAT", bad), 1, bad)
+            self.assertEqual(self.exit_code("DAT", bad, strict=False), 0, bad)
+        self.assertEqual(self.exit_code("DAT", head="! Undefined control sequence."), 1)
+        self.assertEqual(self.exit_code("DAT", missing=["X-9"]), 2)
+
+    def test_ci_uses_strict(self):
+        text = (da.ROOT / ".github/workflows/tc-audit.yml").read_text(encoding="utf-8")
+        self.assertIn("draw_atlas.py analyze --strict", text)
 
 
 if __name__ == "__main__":

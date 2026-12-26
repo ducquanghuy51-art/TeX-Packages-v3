@@ -4,7 +4,7 @@
   draw_atlas.py gen     --out DIR            sinh tệp .tex (đọc DIR/verdicts.json nếu đã có)
   draw_atlas.py analyze --out DIR [--strict] chấm DIR/*.log, ghi verdicts.json + ATLAS-REPORT.md
 
-Mã thoát của analyze: 2 = bộ kiểm hỏng (thiếu log/kịch bản); 1 = có hình sai và dùng --strict.
+Mã thoát của analyze: 2 = bộ kiểm hỏng (thiếu log/kịch bản); 1 = dùng --strict và có hình không ĐẠT TOÁN hoặc lỗi nạp.
 """
 from __future__ import annotations
 
@@ -508,16 +508,16 @@ def main():
     ap.add_argument("--out", type=Path, required=True); ap.add_argument("--strict", action="store_true")
     a = ap.parse_args(); a.out.mkdir(parents=True, exist_ok=True)
     if a.mode == "gen": gen(a.out); return 0
-    verd, missing = grade(*parse_logs(a.out))
+    verd, missing = grade(*parse_logs(a.out)); broken = False
     for f in sorted(a.out.glob("[0-9][0-9]-*.log")):
         head = f.read_text(encoding="utf-8", errors="replace").split("ATLAS-BEGIN", 1)[0].splitlines()
         if "ATLAS-HOOK missing" in head: missing.append(f"bộ đếm trục ({f.name})")
         for i, ln in enumerate(head):
-            if ln.startswith("! "): print(f"LỖI NẠP {f.name}: " + " / ".join(head[i:i + 3])[:400])
+            if ln.startswith("! "): broken = True; print(f"LỖI NẠP {f.name}: " + " / ".join(head[i:i + 3])[:400])
     (a.out / "verdicts.json").write_text(json.dumps(verd, ensure_ascii=False, indent=1), encoding="utf-8")
     text = report(verd, missing); (a.out / "ATLAS-REPORT.md").write_text(text, encoding="utf-8"); print(text)
     if missing: return 2
-    return int(a.strict and any(v["status"] != "DAT" for v in verd.values()))
+    return int(a.strict and (broken or any(v["status"] != "DAT" for v in verd.values())))
 
 
 if __name__ == "__main__":

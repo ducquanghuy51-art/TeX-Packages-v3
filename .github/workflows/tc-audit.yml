@@ -193,7 +193,7 @@ jobs:
             test -f "$DEST/$req" || { echo "THIẾU $req"; exit 1; }
           done
           echo "Unpack OK: đủ core + 10 gói + driver."
-      - name: Vẽ, chấm rồi in Atlas (hai lượt, lượt sau in kết quả chấm vào PDF)
+      - name: Vẽ, chấm nghiêm ngặt rồi in Atlas (hai lượt, lượt sau in kết quả chấm vào PDF)
         id: atlas
         run: |
           set -uo pipefail
@@ -205,7 +205,7 @@ jobs:
           }
           python3 scripts/draw_atlas.py gen --out "$OUT"
           build
-          rc=0; python3 scripts/draw_atlas.py analyze --out "$OUT" > "$RUNNER_TEMP/atlas.txt" || rc=$?
+          rc=0; python3 scripts/draw_atlas.py analyze --strict --out "$OUT" > "$RUNNER_TEMP/atlas.txt" || rc=$?
           python3 scripts/draw_atlas.py gen --out "$OUT"
           build
           for t in "$OUT"/[0-9][0-9]-*.tex; do

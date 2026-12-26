@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import check
 import texrun
 
-REPO_ROOT = texrun.LIBRARY.parents[1]
+REPO_ROOT = texrun.LIBRARY.parent
 WORKFLOW = REPO_ROOT / ".github" / "workflows" / "tc-library.yml"
 BLESS_SH = REPO_ROOT / ".github" / "scripts" / "bless.sh"
 
