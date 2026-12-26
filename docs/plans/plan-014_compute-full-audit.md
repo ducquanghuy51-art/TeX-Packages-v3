@@ -48,7 +48,19 @@ Cổng anti-stub chỉ biết hình có **đổi** theo dữ liệu, không bi�
 - CI ở giai đoạn A chỉ đỏ khi bộ kiểm hỏng. Số liệu hình sai nằm trong báo cáo, không bị che.
 
 ### Kết quả nền
-@@KQ@@
+Commit `3f60dee`, 175 kịch bản: **24 ĐẠT TOÁN · 31 THIẾU TRỤC · 2 SAI · 113 HÌNH CỨNG · 4 TRỐNG · 1 LỖI TEX**.
+
+| Gói | Kịch bản | Kết quả |
+| :--- | :---: | :--- |
+| `fastprob` | 32 | 24 đạt toán, 8 thiếu trục |
+| `fastlinalg` | 15 | 15 thiếu trục, nội dung đúng |
+| `fastsample` | 4 | 4 thiếu trục, nội dung đúng |
+| `fasttrig` | 12 | 4 thiếu trục (Angle), 2 sai và 2 trống (Wave), 4 hình cứng (Triangle) |
+| `fastfunc` | 16 | 14 hình cứng, 1 trống, 1 lỗi TeX |
+| `fastgeo` | 32 | 31 hình cứng, 1 trống (đường thẳng cho bằng `eq=`) |
+| `fastgraph`, `fastseq`, `fastset`, `faststat` | 64 | 64 hình cứng |
+
+Lỗi thẩm mỹ thấy khi xem PDF, máy không chấm: chữ A/B/C chìm trong ô đen (GRAPH-02), nhãn đỉnh tối trên nền tối (LP-02-C), dòng chú thích sát mép dưới (PROB-03-C), xác suất đè lên nhánh (PROB-06), cột quá dẹt (PROB-08), cung 420° thành vòng kín (TRIG-01-B), chữ `6` rò ra trang (TRIG-01-A).
 
 ## Giai đoạn B · Sửa triệt để (chờ người dùng duyệt)
 Mỗi thẻ chỉ xong khi mọi kịch bản Atlas của các lệnh trong thẻ là `ĐẠT TOÁN` **và** người dùng duyệt trang PDF tương ứng.
