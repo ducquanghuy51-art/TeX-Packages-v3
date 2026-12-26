@@ -15,7 +15,8 @@ out="$(mktemp)"
 } > "$out"
 dir="$(mktemp -d)"
 url="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-for try in 1 2 3 4 5; do
+# Hàng chục job cùng đẩy một nhánh: thử nhiều lần, trễ ngẫu nhiên để không va nhau mãi.
+for try in $(seq 25); do
   rm -rf "$dir/rb"
   if ! git clone -q --depth 1 --branch ci-report "$url" "$dir/rb" 2>/dev/null; then
     mkdir "$dir/rb"; git -C "$dir/rb" init -q -b ci-report; git -C "$dir/rb" remote add origin "$url"
@@ -51,6 +52,8 @@ for try in 1 2 3 4 5; do
     fi
     exit 0
   fi
-  sleep $((try * 2))
+  sleep $((RANDOM % 10 + 2))
 done
-exit 0
+# Không im lặng: báo cáo cũ còn nằm trên ci-report sẽ bị đọc nhầm là kết quả mới.
+echo "::error::không đẩy được báo cáo $job lên ci-report"
+exit 1
