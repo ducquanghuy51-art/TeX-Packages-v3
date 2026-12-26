@@ -71,7 +71,7 @@ Mỗi thẻ chỉ xong khi mọi kịch bản Atlas của các lệnh trong th�
 | C-B2 | Vẽ thật và bổ sung solver `FuncCompute`, `TrigCompute` | CALC-01 đến 04, TRIG-02, TRIG-03 | xong, 24/24 đạt toán, đã duyệt |
 | C-B3 | Vẽ thật và bổ sung solver `GeoCompute`, `GraphCompute` | GEO-01 đến 08, GRAPH-01 đến 04 | xong, 48/48 đạt toán, đã duyệt |
 | C-B4 | Vẽ thật và bổ sung solver `SeqCompute`, `SetCompute`, `StatCompute` | SEQ, SET, STAT | xong, 48/48 đạt toán, đã duyệt |
-| C-B5 | Bật `--strict` cho Atlas trong CI, nghiệm thu cùng `tc-library.yml` | 175/175 | đang nghiệm thu |
+| C-B5 | Bật `--strict` cho Atlas trong CI, nghiệm thu cùng `tc-library.yml` | 175/175 | xong, CI xanh toàn bộ |
 
 ### Kết quả C-B1
 Atlas: **55 ĐẠT TOÁN · 0 THIẾU TRỤC · 2 SAI · 113 HÌNH CỨNG · 4 TRỐNG · 1 LỖI TEX**.
@@ -101,6 +101,12 @@ Atlas: **55 ĐẠT TOÁN · 0 THIẾU TRỤC · 2 SAI · 113 HÌNH CỨNG · 4 T
 - `SeqCompute`: `terms`, dãy truy hồi `init`, giới hạn tính thật, tổng vô hạn. `StatCompute`: `weights`, `counts`, bảng phân phối rời rạc, `query-prob`. `SetCompute`: sơ đồ theo quan hệ thật, nhóm Karnaugh.
 - Test vẽ thêm 22 ca ngoài Atlas; nhờ đó thấy `RealSet` dùng một hàm expl3 đã bị loại bỏ, đã thay.
 - Chưa có: `Finite` với hơn hai tập; `RealSet` với hợp nhiều khoảng; phân phối ngoài nhị thức và bảng rời rạc. Khóa `op` của `Formula`, `Dataset`, `RealSet` chưa có tác dụng.
+
+### Kết quả C-B5
+
+- Commit `8ac5f91`: Atlas chạy `--strict` đạt 175/175; `tc-audit.yml` và `tc-library.yml` xanh toàn bộ (51 job đạt, `bless` bỏ qua vì không yêu cầu).
+- Từ nay job `atlas` đỏ khi có hình không `ĐẠT TOÁN`, thiếu kịch bản hoặc lỗi nạp TeX.
+- Job `tools` hết đỏ: `test_ci.py` tìm `.github` sai thư mục từ khi tách repo.
 
 ### Cách chạy CI
 - Đang sửa: chỉ chờ Atlas và gói liên quan, dùng thẻ `[only <Gói>]` trong thông điệp commit.
