@@ -9,7 +9,7 @@ out="$(mktemp)"
 {
   echo "status: $status"; echo "sha: $GITHUB_SHA"; echo "job: $job"; echo
   [ -f "$log" ] && tail -n 400 "$log"
-  for f in "$lib"/*/build/test*/*.fc; do
+  for f in "$lib"/*/build/test*/*.fc "$lib"/*/build/test*/*.diff; do
     [ -f "$f" ] && { echo; echo "=== $f"; head -80 "$f"; }
   done
 } > "$out"

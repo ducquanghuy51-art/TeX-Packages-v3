@@ -459,7 +459,10 @@ def judge(spec, lines):
     if not t.win or not t.count: st, why = "TRONG", ["không có nét vẽ nào"]
     else:
         why = [w for w in (check(s, t) for s in spec) if w]; st = "DAT" if not why else "TRUC" if len(why) == 1 and why[0].startswith("trục") else "SAI"
-    if errs: st = "LOI"; why = [errs[0][2:].strip()[:110]] + why
+    if errs:
+        after = next((x for x in lines[lines.index(errs[0]) + 1:] if x.strip()), "")
+        cs = re.search(r"(\\\S+)\s*$", after) if "Undefined" in errs[0] else None
+        st = "LOI"; why = [errs[0][2:].strip()[:110] + (f" {cs[1]}" if cs else "")] + why
     return {"status": st, "why": why, "sig": repr((t.win, t.sig)), "notes": []}
 
 
@@ -505,6 +508,10 @@ def main():
     a = ap.parse_args(); a.out.mkdir(parents=True, exist_ok=True)
     if a.mode == "gen": gen(a.out); return 0
     verd, missing = grade(*parse_logs(a.out))
+    for f in sorted(a.out.glob("[0-9][0-9]-*.log")):
+        head = f.read_text(encoding="utf-8", errors="replace").split("ATLAS-BEGIN", 1)[0].splitlines()
+        for i, ln in enumerate(head):
+            if ln.startswith("! "): print(f"LỖI NẠP {f.name}: " + " / ".join(head[i:i + 3])[:400])
     (a.out / "verdicts.json").write_text(json.dumps(verd, ensure_ascii=False, indent=1), encoding="utf-8")
     text = report(verd, missing); (a.out / "ATLAS-REPORT.md").write_text(text, encoding="utf-8"); print(text)
     if missing: return 2
