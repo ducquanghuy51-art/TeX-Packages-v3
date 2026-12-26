@@ -67,7 +67,7 @@ Mỗi thẻ chỉ xong khi mọi kịch bản Atlas của các lệnh trong th�
 
 | Thẻ | Nội dung | Kịch bản phải đạt | Trạng thái |
 | :--- | :--- | :--- | :--- |
-| C-B1 | Lõi `tccore`: `\tc_draw_axes:n`, màu chữ trên nền tối, lề khung | LP, PROB, SAMPLE, TRIG-01 | xong, 35/35 đạt toán, chờ duyệt PDF |
+| C-B1 | Lõi `tccore`: `\tc_draw_axes:n`, màu chữ trên nền tối, lề khung | LP, PROB, SAMPLE, TRIG-01 | xong, 55/55 đạt toán, chờ duyệt PDF |
 | C-B2 | Vẽ thật và bổ sung solver `FuncCompute`, `TrigCompute` | CALC-01 đến 04, TRIG-02, TRIG-03 | chờ duyệt |
 | C-B3 | Vẽ thật và bổ sung solver `GeoCompute`, `GraphCompute` | GEO-01 đến 08, GRAPH-01 đến 04 | chờ duyệt |
 | C-B4 | Vẽ thật và bổ sung solver `SeqCompute`, `SetCompute`, `StatCompute` | SEQ, SET, STAT | chờ duyệt |
