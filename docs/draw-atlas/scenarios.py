@@ -1,0 +1,273 @@
+"""Kịch bản Atlas lệnh vẽ (plan-014, thẻ C-A4).
+
+Mỗi kịch bản = (chú thích, tham số lệnh Solve, đặc tả toán[, tham số thêm của lệnh Draw]).
+Đặc tả được viết ĐỘC LẬP với mã TeX của thư viện; scripts/draw_atlas.py dùng cùng một đặc tả
+để (a) vẽ "Hình chuẩn" cạnh hình thư viện và (b) chấm tự động trace của hình thư viện.
+"""
+from fractions import Fraction as Q
+from math import comb, exp, factorial, cos, sin, pi
+
+# ---- Ngôn ngữ đặc tả: mỗi hàm trả một bộ (loại, ...) ----
+def F(e, a, b, note=""): return ("fn", e, a, b, note)            # đồ thị y=e(x), a<=x<=b
+def PF(x, y, a=0, b=2 * pi): return ("param", x, y, a, b)        # đường tham số theo t
+def S(p, q): return ("seg", p, q)                                # đoạn / phần đường thẳng
+def P(x, y, name=""): return ("pt", x, y, name)                  # điểm (y=None: chỉ cần đúng hoành độ)
+def C(x, y, r): return ("circ", x, y, r)
+def T(*alts): return ("text", alts)                              # nhãn phải xuất hiện (một trong các cách ghi)
+def N(*vals): return ("nums", [float(v) for v in vals])          # các số phải in trên hình
+def B(*hs): return ("bars", [float(h) for h in hs])              # cột có chiều cao tỉ lệ hs
+def W(*ws): return ("widths", [float(w) for w in ws])            # dải có bề rộng tỉ lệ ws
+def H(bins, freqs): return ("hist", bins, freqs)                 # histogram: rộng & mật độ
+def SEQ(vals, start=1): return ("seq", [float(v) for v in vals], start)
+def G(edges, directed=False): return ("graph", edges.split(), directed)
+def HL(edges): return ("hl", edges.split())                      # cạnh được tô nổi
+def TRI(a, b, c): return ("tri", a, b, c)                        # tam giác đồng dạng cạnh a,b,c
+def SETS(**kw): return ("sets", kw)
+def VENN(names, counts, total): return ("venn", names, counts, total)
+def KMAP(nv, ones): return ("kmap", nv, ones)
+def ROLE(*r): return ("role", r)                                 # phải có nét mang vai trò này
+AX = ("axes",)
+
+def poly(*pts, names=""):
+    out = [S(pts[i], pts[(i + 1) % len(pts)]) for i in range(len(pts))]
+    return out + [P(*p, names[i] if i < len(names) else "") for i, p in enumerate(pts)]
+def line(a, b, c, lo=-6, hi=6):                                  # ax+by=c
+    return S((c / a, lo), (c / a, hi)) if b == 0 else S((lo, (c - a * lo) / b), (hi, (c - a * hi) / b))
+def binom(n, p): return [comb(n, k) * p**k * (1 - p)**(n - k) for k in range(n + 1)]
+def reg(xs, ys):
+    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+    m = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sum((x - mx)**2 for x in xs)
+    return [P(x, y) for x, y in zip(xs, ys)] + [S((min(xs), my + m * (min(xs) - mx)), (max(xs), my + m * (max(xs) - mx)))]
+def venn(total, A, B, C=None, AB=0, AC=0, BC=0, ABC=0):
+    if C is None:
+        return VENN("AB", {"A": A - AB, "B": B - AB, "AB": AB}, total)
+    return VENN("ABC", {"A": A - AB - AC + ABC, "B": B - AB - BC + ABC, "C": C - AC - BC + ABC,
+                        "AB": AB - ABC, "AC": AC - ABC, "BC": BC - ABC, "ABC": ABC}, total)
+def indep(a, b, c=None):
+    return venn(1, a, b, c, a * b, *((a * c, b * c, a * b * c) if c is not None else ()))
+def cum(vals):
+    out, s = [], 0
+    for v in vals: s += v; out.append(s)
+    return out
+
+SC = {}
+# ---------------------------------------------------------------- FuncCompute
+SC["fastfunc", "Calc", "Function"] = [
+    ("Bậc ba, 3 nghiệm -1; 1; 3", "expr={x^3 - 3*x^2 - x + 3}", [F("x**3-3*x**2-x+3", -1.4, 3.4), P(-1, 0), P(1, 0), P(3, 0), AX]),
+    ("Parabol quay xuống, đỉnh (-1; 5)", "expr={-2*(x+1)^2 + 5}", [F("-2*(x+1)**2+5", -3, 1), P(-1, 5), AX]),
+    ("Phân thức, tiệm cận x=-1 và y=2", "expr={(2*x-1)/(x+1)}", [F("(2*x-1)/(x+1)", -5, -1.6), F("(2*x-1)/(x+1)", -.6, 5), S((-1, -4), (-1, 6)), S((-5, 2), (5, 2)), AX]),
+    ("Trị tuyệt đối, gãy tại (1; -2)", "expr={abs(x-1) - 2}", [F("abs(x-1)-2", -3, 5), P(-1, 0), P(3, 0), AX]),
+]
+SC["fastfunc", "Calc", "Calculus"] = [
+    ("Tiếp tuyến của x^3-2x tại x=1/2", "func={x^3 - 2*x}, op=deriv, eval-at=1/2", [F("x**3-2*x", -1.8, 1.8), P(.5, -.875), S((-1, 1), (1.5, -2.125)), AX]),
+    ("Diện tích dưới x^3-2x trên [-2; 3]", "func={x^3 - 2*x}, op=area, lower-bound=-2, upper-bound=3", [F("x**3-2*x", -2, 3), ROLE("area"), AX]),
+    ("Giới hạn (x^2-1)/(x-1) khi x tới 1: điểm rỗng (1; 2)", "func={(x^2-1)/(x-1)}, op=limit, eval-at=1", [F("x+1", -1, 3), P(1, 2), AX]),
+    ("Taylor bậc 4 của sin tại 0", "func={sin(x)}, op=taylor, eval-at=0, order=4", [F("sin(x)", -3, 3), F("x-x**3/6", -2.4, 2.4), AX]),
+]
+SC["fastfunc", "Calc", "Curve"] = [
+    ("Elip lệch tâm (1; -2), a=3, b=2", "eq={(x-1)^2/9 + (y+2)^2/4 = 1}", [PF("1+3*cos(t)", "-2+2*sin(t)"), AX]),
+    ("Hypebol x^2/4 - y^2/9 = 1", "eq={x^2/4 - y^2/9 = 1}", [PF("2*cosh(t)", "3*sinh(t)", -1.3, 1.3), PF("-2*cosh(t)", "3*sinh(t)", -1.3, 1.3), AX]),
+    ("Lissajous x=2cos t, y=sin 2t", "eq={x^2 + y^2 = 1}, x-expr={2*cos(t)}, y-expr={sin(2*t)}, t-range={0, 6.283}", [PF("2*cos(t)", "sin(2*t)"), AX]),
+    ("Parabol nằm ngang y^2 = 4x", "eq={y^2 = 4*x}", [PF("t*t/4", "t", -4, 4), AX]),
+]
+SC["fastfunc", "Calc", "ODE"] = [
+    ("y'=x-y, y(0)=1", "eq={y' = x - y}, init-point={(0, 1)}, lower-bound=0, upper-bound=3, step-size=0.1", [F("x-1+2*exp(-x)", 0, 3), P(0, 1), AX]),
+    ("y'=-2y, y(0)=3", "eq={y' = -2*y}, init-point={(0, 3)}, lower-bound=0, upper-bound=2, step-size=0.1", [F("3*exp(-2*x)", 0, 2), P(0, 3), AX]),
+    ("Logistic y'=y(1-y), y(0)=1/5", "eq={y' = y*(1-y)}, init-point={(0, 0.2)}, lower-bound=0, upper-bound=5, step-size=0.1", [F("1/(1+4*exp(-x))", 0, 5), P(0, .2), AX]),
+    ("y'=2x, y(0)=-1", "eq={y' = 2*x}, init-point={(0, -1)}, lower-bound=0, upper-bound=2, step-size=0.1", [F("x*x-1", 0, 2), P(0, -1), AX]),
+]
+# ---------------------------------------------------------------- GeoCompute
+SC["fastgeo", "Geo", "Point"] = [
+    (f"Điểm {c}", f"coords={{{c}}}", [P(x, y, "M"), AX])
+    for c, x, y in [("(-3, 4)", -3, 4), ("(2.5, -1.5)", 2.5, -1.5), ("(-1, -4)", -1, -4), ("(0, 6)", 0, 6)]]
+SC["fastgeo", "Geo", "Line"] = [
+    ("Qua (-2;-1) và (4;3)", "points={(-2, -1), (4, 3)}", [S((-2, -1), (4, 3)), AX]),
+    ("Qua (0;5) và (2;-3)", "points={(0, 5), (2, -3)}", [S((0, 5), (2, -3)), AX]),
+    ("Phương trình 3x - 2y + 6 = 0", "eq={3x - 2y + 6 = 0}", [S((-3, -1.5), (0, 3)), AX]),
+    ("Đường thẳng đứng x = 2", "points={(2, -1), (2, 3)}", [S((2, -1), (2, 3)), AX]),
+]
+SC["fastgeo", "Geo", "Circle"] = [
+    ("Tâm (-1;2), r=3", "center={(-1, 2)}, radius=3", [C(-1, 2, 3), P(-1, 2, "I"), AX]),
+    ("Tâm (2;-1), r=1.5", "center={(2, -1)}, radius=1.5", [C(2, -1, 1.5), P(2, -1, "I"), AX]),
+    ("Tâm (0;0), r=4", "center={(0, 0)}, radius=4", [C(0, 0, 4), P(0, 0, "O"), AX]),
+    ("Qua ba điểm (0;0), (4;0), (0;2)", "points={{(0,0), (4,0), (0,2)}}", [C(2, 1, 5**.5), P(2, 1, "I"), AX]),
+]
+def _tri(cap, a, b, c):
+    return (cap, f"points={{{{({a[0]}, {a[1]}), ({b[0]}, {b[1]}), ({c[0]}, {c[1]})}}}}", poly(a, b, c, names="ABC") + [T("A"), T("B"), T("C")])
+SC["fastgeo", "Geo", "Triangle"] = [
+    _tri("Tam giác tù", (-2, 0), (4, 0), (0, 1.5)), _tri("Tam giác nhọn", (-1, -1), (3, 0), (1, 4)),
+    _tri("Tam giác cân, đỉnh dưới", (-3, 2), (2, 2), (-.5, -2)), _tri("Tam giác vuông dẹt", (0, 0), (6, 0), (0, 2.5))]
+def _pg(cap, *pts):
+    return (cap, "points={{" + ", ".join(f"({x}, {y})" for x, y in pts) + "}}", poly(*pts))
+SC["fastgeo", "Geo", "Polygon"] = [
+    _pg("Ngũ giác lồi", (0, 0), (3, 0), (4, 2), (1.5, 4), (-1, 2)), _pg("Tứ giác lõm", (0, 0), (4, 0), (1, 1), (0, 4)),
+    _pg("Lục giác tâm O", (-2, 0), (-1, 2), (1, 2), (2, 0), (1, -2), (-1, -2)),
+    _pg("Chữ L sáu cạnh", (0, 0), (4, 0), (4, 1), (1, 1), (1, 3), (0, 3))]
+SC["fastgeo", "Geo", "Conic"] = [
+    (f"Elip tâm ({h};{k}), bán trục {a} và {b}", f"center={{({h}, {k})}}, geo-params={{{a}, {b}}}", [PF(f"{h}+{a}*cos(t)", f"{k}+{b}*sin(t)"), AX])
+    for h, k, a, b in [(1, -1, 5, 3), (-2, 1, 4, 1.5), (0, 0, 3, 3), (0, 1, 1.5, 4)]]
+SC["fastgeo", "Geo", "Transform"] = [
+    (f"Tịnh tiến ({x};{y}) theo ({u};{v})", f"target-obj={{({x}, {y})}}, geo-params={{{u}, {v}}}", [P(x, y, "M"), P(x + u, y + v, "M'"), S((x, y), (x + u, y + v)), AX])
+    for x, y, u, v in [(2, -1, 3, 4), (-1, 3, 2, -2), (1, 1, -3, 1), (-2, -2, 0, 5)]]
+SC["fastgeo", "Geo", "Solid"] = [
+    (f"Mặt cầu tâm ({c}), R={r}", f"center-3d={{{{{c}}}}}, radius={r}", [C(None, None, r), T(f"{r}")])
+    for c, r in [("0, 0, 0", 2.5), ("1, -2, 3", 4), ("-1, 1, 0", 1.2), ("0, 0, 5", 6)]]
+# ---------------------------------------------------------------- GraphCompute
+def _gr(cap, v, e, d=False):
+    return (cap, f"vertices={{{v}}}, edges={{{', '.join(e.split())}}}" + (", directed=true" if d else ""), [G(e, d)])
+SC["fastgraph", "Graph", "Graph"] = [
+    _gr("Vô hướng, 6 đỉnh, 8 cạnh có trọng số", "A, B, C, D, E, F", "A-B:4 B-C:2 C-D:5 D-E:1 E-F:3 A-C:7 B-D:8 D-F:6"),
+    _gr("Không liên thông: tam giác và một cạnh", "A, B, C, D, E", "A-B:2 B-C:3 C-A:1 D-E:4"),
+    _gr("Chu trình có hướng 5 đỉnh", "1, 2, 3, 4, 5", "1-2:1 2-3:2 3-4:3 4-5:4 5-1:5", True),
+    _gr("Hai phía đầy đủ K(3,3)", "A, B, C, X, Y, Z", "A-X:1 A-Y:2 A-Z:3 B-X:4 B-Y:5 B-Z:6 C-X:7 C-Y:8 C-Z:9")]
+def _pa(cap, e, s, t, hl): return (cap, f"graph={{{', '.join(e.split())}}}, source={s}, target-node={t}", [G(e), HL(hl)])
+SC["fastgraph", "Graph", "Path"] = [
+    _pa("Đường vòng rẻ hơn cạnh trực tiếp: A-C-D-B-E = 7", "A-B:10 A-C:2 C-D:2 D-B:2 B-E:1", "A", "E", "A-C C-D D-B B-E"),
+    _pa("Hai nhánh S đến T: S-B-C-T = 16", "S-A:6 S-B:3 A-C:4 B-C:6 C-T:7", "S", "T", "S-B B-C C-T"),
+    _pa("Bẫy cạnh trực tiếp A-D=9: A-B-C-D = 3", "A-B:1 B-C:1 C-D:1 A-D:9", "A", "D", "A-B B-C C-D"),
+    _pa("6 đỉnh: A-B-C-D-F = 10", "A-B:2 A-C:5 B-C:1 B-D:7 C-D:3 C-E:8 D-F:4 E-F:1", "A", "F", "A-B B-C C-D D-F")]
+def _mst(cap, e, hl): return (cap, f"graph={{{', '.join(e.split())}}}", [G(e), HL(hl)])
+SC["fastgraph", "Graph", "Tree"] = [
+    _mst("Cây khung nhỏ nhất, trọng số 10", "A-B:4 B-C:2 C-D:5 D-E:1 A-C:7 B-D:3 C-E:6", "D-E B-C B-D A-B"),
+    _mst("Trên K4, trọng số 6", "A-B:3 B-C:1 C-D:4 D-A:2 A-C:5 B-D:6", "B-C D-A A-B"),
+    _mst("Hai tam giác nối cầu, trọng số 9", "A-B:1 B-C:2 C-A:3 C-D:4 D-E:2 E-C:5", "A-B B-C C-D D-E"),
+    _mst("5 đỉnh, trọng số 15", "P-Q:9 P-R:4 Q-R:3 R-S:6 S-T:2 Q-T:8 R-T:7", "S-T Q-R P-R R-S")]
+def _lat(cap, pts, hull): return (cap, "points={" + ", ".join(f"({x},{y})" for x, y in pts) + "}", poly(*hull) + [P(*p) for p in pts if p not in hull])
+SC["fastgraph", "Graph", "Lattice"] = [
+    _lat("Bao lồi 5 đỉnh, một điểm trong", [(0, 0), (4, 0), (4, 3), (1, 4), (0, 2), (2, 1)], [(0, 0), (4, 0), (4, 3), (1, 4), (0, 2)]),
+    _lat("Tam giác nguyên", [(0, 0), (5, 0), (3, 4)], [(0, 0), (5, 0), (3, 4)]),
+    _lat("Ngũ giác có tọa độ âm", [(-2, -1), (3, -1), (4, 2), (0, 3), (-3, 1)], [(-2, -1), (3, -1), (4, 2), (0, 3), (-3, 1)]),
+    _lat("Có điểm thẳng hàng và điểm trong", [(0, 0), (2, 0), (4, 0), (4, 4), (0, 4), (2, 2), (1, 3)], [(0, 0), (4, 0), (4, 4), (0, 4)])]
+# ---------------------------------------------------------------- LinAlgCompute
+SC["fastlinalg", "LP", "System"] = [
+    ("Cắt nhau tại (1; -2)", "eq={3x + 2y = -1, x - 4y = 9}, vars={x, y}", [line(3, 2, -1), line(1, -4, 9), P(1, -2), AX]),
+    ("Nghiệm phân số (-25/19; 53/19)", "eq={2x - 3y = -11, 5x + 2y = -1}, vars={x, y}", [line(2, -3, -11), line(5, 2, -1), P(-25 / 19, 53 / 19), AX]),
+    ("Song song, vô nghiệm", "eq={x + y = 2, 2x + 2y = 7}, vars={x, y}", [line(1, 1, 2), line(1, 1, 3.5), AX]),
+    ("Trùng nhau, vô số nghiệm", "eq={x + y = 2, 2x + 2y = 4}, vars={x, y}", [line(1, 1, 2), AX]),
+    ("Tham số m vẽ tại m=2, cửa sổ tự chọn", "eq={mx + y = 2, x - my = 1}, vars={x, y}, param=m", [line(2, 1, 2), line(1, -2, 1), P(1, 0), AX], "values={2}, window={-4, 4, -4, 4}")]
+_R = {"a": "ineq={x >= 0, y >= 0, x <= 4, y <= 4, x + y <= 6}", "b": "ineq={x >= -2, y >= -1, 2x + y <= 4, y - x <= 3}",
+      "c": "ineq={x >= 0, y >= 0, 2x + 3y >= 6, x <= 5, y <= 4}"}
+_V = {"a": [(0, 0), (4, 0), (4, 2), (2, 4), (0, 4)], "b": [(-2, -1), (2.5, -1), (1 / 3, 10 / 3), (-2, 1)], "c": [(3, 0), (5, 0), (5, 4), (0, 4), (0, 2)]}
+SC["fastlinalg", "LP", "Region"] = [
+    ("Ngũ giác, có hai điểm thử", _R["a"] + ", points={(1,1), (4,3)}", poly(*_V["a"]) + [P(1, 1), P(4, 3), AX]),
+    ("Tứ giác đỉnh phân số", _R["b"], poly(*_V["b"]) + [AX]),
+    ("Ngũ giác cắt góc gốc tọa độ", _R["c"], poly(*_V["c"]) + [AX]),
+    ("Miền không bị chặn x>=1, y>=2", "ineq={x >= 1, y >= 2}", [P(1, 2), S((1, 2), (1, 5)), S((1, 2), (5, 2)), AX]),
+    ("Hiện điểm nguyên", _R["a"], poly(*_V["a"]) + [P(1, 1), P(2, 2), P(3, 3), AX], "show=lattice"),
+    ("Dựng từng bước, step=2", _R["a"], [S((0, 0), (4, 0)), S((0, 0), (0, 4)), AX], "show=step, step=2")]
+def _ob(cap, r, e, mx, mn, extra=""):
+    return (cap, f"region=%ID%r, expr={{{e}}}", poly(*_V[r]) + [P(*mx, "max"), P(*mn, "min"), T("max"), T("min"), AX], extra, f"\\LPSolveRegion{{id=%ID%r, {_R[r]}}}")
+SC["fastlinalg", "LP", "Objective"] = [
+    _ob("3x+5y: max 26 tại (2;4), min 0 tại (0;0)", "a", "3x + 5y", (2, 4), (0, 0)),
+    _ob("-2x+4y: max tại (1/3;10/3), min tại (5/2;-1)", "b", "-2x + 4y", (1 / 3, 10 / 3), (2.5, -1)),
+    _ob("x+2y: max 13 tại (5;4), min 3 tại (3;0)", "c", "x + 2y", (5, 4), (3, 0)),
+    _ob("Cửa sổ tự chọn", "a", "x + 3y", (2, 4), (0, 0), "window={-1, 7, -1, 7}")]
+# ---------------------------------------------------------------- ProbCompute
+SC["fastprob", "Prob", "Newton"] = [
+    ("(2x-3)^5, hệ số đổi dấu", "expr={(2*x-3)^5}", [B(32, -240, 720, -1080, 810, -243)]),
+    ("(x^2-1/x)^6", "expr={(x^2 - 1/x)^6}", [B(1, -6, 15, -20, 15, -6, 1)]),
+    ("(3x+2y)^4", "expr={(3*x + 2*y)^4}", [B(81, 216, 216, 96, 16)]),
+    ("(x+1)^8, đối xứng", "expr={(x+1)^8}", [B(*[comb(8, k) for k in range(9)])])]
+SC["fastprob", "Prob", "Classical"] = [
+    (f"{a} thuận lợi trên {n}", f"favorable={{{a}}}, omega={{{n}}}", [W(a, n - a), T("A")]) for a, n in [(15, 42), (3, 10), (11, 12), (1, 6)]]
+SC["fastprob", "Prob", "Urn"] = [
+    ("Không hoàn lại, đúng 2 đỏ: 5/14", "items={red:4, blue:3, green:2}, draw=3, event={red=2}", [W(5, 9)]),
+    ("Có hoàn lại, đúng 2 đỏ: 80/243", "items={red:4, blue:3, green:2}, draw=3, replace=true, event={red=2}", [W(80, 163)]),
+    ("Có thứ tự, đúng 1 đỏ: 10/21", "items={red:4, blue:3, green:2}, draw=3, ordered=true, event={red=1}", [W(10, 11)]),
+    ("Hai màu cân bằng: 5/9", "items={red:5, blue:5}, draw=2, event={red=1}", [W(5, 4)])]
+SC["fastprob", "Prob", "IncExc"] = [
+    ("Ba tập, ngoài hợp còn 15", "sets={A:45, B:38, C:30, A&B:14, A&C:10, B&C:8, A&B&C:4}, universe=100", [venn(100, 45, 38, 30, 14, 10, 8, 4)]),
+    ("Hai tập, ngoài hợp còn 37", "sets={A:40, B:35, A&B:12}, universe=100", [venn(100, 40, 35, None, 12)]),
+    ("Ba tập phủ kín vũ trụ", "sets={A:60, B:50, C:40, A&B:25, A&C:20, B&C:15, A&B&C:10}, universe=100", [venn(100, 60, 50, 40, 25, 20, 15, 10)]),
+    ("Hai tập rời nhau", "sets={A:30, B:20, A&B:0}, universe=60", [venn(60, 30, 20)])]
+SC["fastprob", "Prob", "Events"] = [
+    ("Ba biến cố độc lập 1/2; 2/5; 1/4", "count=3, names={A, B, C}, event-probs={A:1/2, B:2/5, C:1/4}, independent=true", [indep(Q(1, 2), Q(2, 5), Q(1, 4))]),
+    ("Hai biến cố xung khắc", "event-probs={A:2/5, B:1/4}, mutually-exclusive=true", [venn(1, Q(2, 5), Q(1, 4))]),
+    ("Biết P(AB)=1/10", "event-probs={A:1/3, B:1/2, A&B:1/10}", [venn(1, Q(1, 3), Q(1, 2), None, Q(1, 10))]),
+    ("Hai biến cố độc lập 3/4; 2/3", "count=2, names={A, B}, event-probs={A:3/4, B:2/3}, independent=true", [indep(Q(3, 4), Q(2, 3))])]
+def _tr(cap, br, ch, ask):
+    names = {b.split("/")[0] for b in br.split()} | {c.split("/")[1] for c in ch.split()}
+    nums = [b.split("/")[1] for b in br.split()] + [c.split("/")[2] for c in ch.split()]
+    return (cap, f"branches={{{', '.join(br.split())}}}, children={{{', '.join(ch.split())}}}, {ask}", [("tree", br.split(), ch.split()), *[T(n) for n in sorted(names)], N(*nums)])
+SC["fastprob", "Prob", "Tree"] = [
+    _tr("Bayes ba nguồn, phế phẩm D", "A/0.5 B/0.3 C/0.2", "A/D/0.02 A/G/0.98 B/D/0.05 B/G/0.95 C/D/0.1 C/G/0.9", "ask=bayes, hypothesis=C, evidence=D"),
+    _tr("Xác suất toàn phần, hai nhánh", "X/0.7 Y/0.3", "X/U/0.4 X/V/0.6 Y/U/0.8 Y/V/0.2", "ask=total, event=U"),
+    _tr("Bayes ba nhánh S và F", "M/0.2 N/0.5 P/0.3", "M/S/0.9 M/F/0.1 N/S/0.6 N/F/0.4 P/S/0.3 P/F/0.7", "ask=bayes, hypothesis=M, evidence=S"),
+    _tr("Nhánh lệch: bệnh hiếm và xét nghiệm", "D/0.01 H/0.99", "D/T/0.95 D/K/0.05 H/T/0.1 H/K/0.9", "ask=bayes, hypothesis=D, evidence=T")]
+SC["fastprob", "Prob", "Distribution"] = [
+    ("Nhị thức n=10, p=3/10", "kind=binomial, n=10, p=3/10", [B(*binom(10, .3)), AX]),
+    ("Siêu bội 20, 7, 5", "kind=hypergeom, pop=20, success=7, draw=5", [B(*[comb(7, k) * comb(13, 5 - k) for k in range(6)]), AX]),
+    ("Poisson 3,2 (k tới 10)", "kind=poisson, lambda=3.2, max-k=10", [B(*[3.2**k * exp(-3.2) / factorial(k) for k in range(11)]), AX]),
+    ("Nhị thức đối xứng n=4, p=1/2", "kind=binomial, n=4, p=1/2", [B(1, 4, 6, 4, 1), AX])]
+SC["fastprob", "Prob", "RV"] = [
+    ("Bốn giá trị, xác suất cuối tự bù", "dist={-3/0.2, -1/0.15, 2/0.4, 6/auto}, var=X", [B(.2, .15, .4, .25), T("X"), AX]),
+    ("Số mặt ngửa của 3 đồng xu", "dist={0/1/8, 1/3/8, 2/3/8, 3/1/8}, var=Y", [B(1, 3, 3, 1), T("Y"), AX]),
+    ("Miền lệch âm", "dist={-5/0.1, 0/0.2, 2/0.3, 4/0.4}, var=Z", [B(1, 2, 3, 4), T("Z"), AX]),
+    ("Hai giá trị xa nhau", "dist={-3/0.2, 6/0.8}, var=W", [B(1, 4), T("W"), AX])]
+# ---------------------------------------------------------------- SampleCompute
+SC["fastsample", "Sample", "Pair"] = [
+    (f"a={a}, b={b}", f"a={a}, b={b}", [P(float(Q(a)), 0, "a"), P(float(Q(b)), 0, "b"), T("a"), T("b"), AX])
+    for a, b in [("-7/6", "5/4"), ("11/3", "-8/5"), ("-3/4", "-9/2"), ("0", "12")]]
+# ---------------------------------------------------------------- SeqCompute
+SC["fastseq", "Seq", "Progression"] = [
+    ("CSC giảm: 12; 9; 6; ...", "kind=ap, first-term=12, diff=-3, n=8", [SEQ([12 - 3 * k for k in range(8)]), AX]),
+    ("CSN đan dấu, công bội -1/2", "kind=gp, first-term=16, ratio=-1/2, n=6", [SEQ([16 * (-.5)**k for k in range(6)]), AX]),
+    ("CSN tăng, công bội 3/2", "kind=gp, first-term=1, ratio=3/2, n=5", [SEQ([1.5**k for k in range(5)]), AX]),
+    ("CSC phân số: 1/2; 5/4; ...", "kind=ap, first-term=1/2, diff=3/4, n=6", [SEQ([.5 + .75 * k for k in range(6)]), AX])]
+SC["fastseq", "Seq", "Formula"] = [
+    (f"u_n = {t}, n tới {n}", f"expr={{{t}}}, n={n}", [SEQ([f(k) for k in range(1, n + 1)]), AX])
+    for t, n, f in [("1/n", 8, lambda k: 1 / k), ("2*n^2 - n", 6, lambda k: 2 * k * k - k), ("(-1)^n/n", 7, lambda k: (-1)**k / k), ("n/(n+1)", 8, lambda k: k / (k + 1))]]
+SC["fastseq", "Seq", "Sum"] = [
+    (f"Tổng riêng của {t}, từ {a} tới {b}", f"expr={{{t}}}, lo={a}, hi={b}", [SEQ(cum([f(k) for k in range(a, b + 1)]), a), AX])
+    for t, a, b, f in [("2*n^2 - n", 1, 6, lambda k: 2 * k * k - k), ("n^2", 1, 8, lambda k: k * k), ("1/n", 1, 6, lambda k: 1 / k), ("(1/2)^n", 0, 6, lambda k: .5**k)]]
+SC["fastseq", "Seq", "Finance"] = [
+    ("Lãi kép 10000, 8%, 5 kỳ", "kind=compound, principal=10000, rate=8/100, periods=5", [SEQ([1e4 * 1.08**k for k in range(6)], 0), AX]),
+    ("Niên kim 500, 5%, 6 kỳ", "kind=annuity, payment=500, rate=1/20, periods=6", [SEQ([500 * (1.05**k - 1) / .05 for k in range(1, 7)]), AX]),
+    ("Lãi đơn 5000, 12%, 4 kỳ", "kind=simple, principal=5000, rate=12/100, periods=4", [SEQ([5000 * (1 + .12 * k) for k in range(5)], 0), AX]),
+    ("Lãi kép 2000, 25%, 8 kỳ", "kind=compound, principal=2000, rate=1/4, periods=8", [SEQ([2000 * 1.25**k for k in range(9)], 0), AX])]
+# ---------------------------------------------------------------- SetCompute
+SC["fastset", "Set", "Finite"] = [
+    ("Hợp của {1..4} và {3..6}", "sets={A={1,2,3,4}, B={3,4,5,6}}, op=union", [SETS(A="1234", B="3456")]),
+    ("Giao của {1,2,3} và {2,3,4}", "sets={A={1,2,3}, B={2,3,4}}, op=inter", [SETS(A="123", B="234")]),
+    ("Phần bù trong {1..6}", "sets={A={1,2,3}}, universe-set={{1,2,3,4,5,6}}, op=comp", [SETS(A="123", U="123456")]),
+    ("Tích Descartes 2 x 3", "sets={A={1,2}, B={a,b,c}}, op=cartesian", [SETS(A="12", B="abc")])]
+SC["fastset", "Set", "RealSet"] = [
+    ("Nửa khoảng (-2; 5]", "expr={(-2, 5]}", [S((-2, 0), (5, 0)), P(-2, 0, "-2"), P(5, 0, "5"), N(-2, 5), AX]),
+    ("Khoảng rỗng (4; 1)", "expr={(4, 1)}", [T("emptyset", "varnothing", "rỗng")]),
+    ("Tia (-inf; 3]", "expr={(-inf, 3]}", [S((-3, 0), (3, 0)), P(3, 0, "3"), N(3), AX]),
+    ("Đoạn [1/2; 4]", "expr={[1/2, 4]}", [S((.5, 0), (4, 0)), P(.5, 0, "1/2"), P(4, 0, "4"), N(.5, 4), AX])]
+SC["fastset", "Set", "Venn"] = [
+    ("Ba tập, vũ trụ 40", "sets={A:18, B:14, C:12, A&B:6, A&C:5, B&C:4, A&B&C:2}, universe=40", [venn(40, 18, 14, 12, 6, 5, 4, 2)]),
+    ("Hai tập, vũ trụ 50", "sets={A:25, B:20, A&B:9}, universe=50", [venn(50, 25, 20, None, 9)]),
+    ("Hai tập rời nhau", "sets={A:10, B:7, A&B:0}, universe=20", [venn(20, 10, 7)]),
+    ("A nằm trong B", "sets={A:8, B:20, A&B:8}, universe=30", [venn(30, 8, 20, None, 8)])]
+SC["fastset", "Set", "Karnaugh"] = [
+    ("Ba biến, ô 0 2 5 7", "minterms={0, 2, 5, 7}, vars={a, b, c}", [KMAP(3, [0, 2, 5, 7]), T("a"), T("c")]),
+    ("Bốn biến, bốn góc", "minterms={0, 2, 8, 10}, vars={a, b, c, d}", [KMAP(4, [0, 2, 8, 10]), T("a"), T("d")]),
+    ("Hai biến, ô 1 3", "minterms={1, 3}, vars={a, b}", [KMAP(2, [1, 3]), T("a"), T("b")]),
+    ("Bốn biến, tám ô", "minterms={0, 1, 2, 3, 8, 9, 10, 11}, vars={a, b, c, d}", [KMAP(4, [0, 1, 2, 3, 8, 9, 10, 11]), T("a"), T("d")])]
+# ---------------------------------------------------------------- StatCompute
+def _ds(cap, d, extra=""): return (cap, f"data={{{', '.join(map(str, d))}}}{extra}", [P(x, None) for x in sorted(set(d))] + [AX])
+SC["faststat", "Stat", "Dataset"] = [
+    _ds("12 số liệu, ngoại lệ 95", [12, 15, 15, 18, 20, 20, 22, 24, 25, 28, 30, 95]), _ds("Có trọng số", [2, 4, 6, 8, 10], ", weights={1, 2, 4, 2, 1}"),
+    _ds("Có số âm và giá trị lặp", [-5, -2, 0, 0, 3, 7, 12]), _ds("Hai cụm tách rời", [1, 1, 2, 2, 9, 9, 10])]
+def _gp(cap, e, f): return (cap, "bins={" + ", ".join(f"[{a},{b})" for a, b in zip(e, e[1:])) + f"}}, freqs={{{', '.join(map(str, f))}}}", [H(e, f), AX])
+SC["faststat", "Stat", "Grouped"] = [
+    _gp("5 lớp không đều", [0, 10, 20, 35, 50, 80], [6, 14, 18, 9, 3]), _gp("3 lớp, lớp giữa rộng gấp đôi", [0, 5, 15, 20], [10, 12, 8]),
+    _gp("4 lớp đều", [10, 20, 30, 40, 50], [4, 15, 11, 5]), _gp("Miền có số âm", [-10, 0, 10, 20], [5, 9, 2])]
+SC["faststat", "Stat", "Contingency"] = [
+    (cap, f"x-vals={{{', '.join(map(str, x))}}}, y-vals={{{', '.join(map(str, y))}}}", reg(x, y) + [AX]) for cap, x, y in [
+        ("Tương quan dương mạnh", [1, 2, 3, 4, 5], [2.1, 3.9, 6.2, 7.8, 10.1]), ("Tương quan âm", [1, 2, 3, 4, 5], [9, 7, 5.5, 3, 1.5]),
+        ("Gần như không tương quan", [10, 20, 30, 40], [12, 15, 11, 14]), ("Có tọa độ âm", [-2, -1, 0, 1, 3], [-3, -1, 0, 2, 5])]]
+SC["faststat", "Stat", "RV"] = [
+    (f"Nhị thức n={n}, p={p}", f"kind=binomial, n={n}, prob={p}", [B(*binom(n, p)), AX]) for n, p in [(10, .35), (6, .8), (12, .5), (4, .1)]]
+# ---------------------------------------------------------------- TrigCompute
+SC["fasttrig", "Trig", "Angle"] = [
+    (cap, f"angle={{{a}}}, unit={u}", [C(0, 0, 1), P(cos(r), sin(r), "M"), S((0, 0), (cos(r), sin(r))), AX]) for cap, a, u, r in [
+        ("-5pi/6, góc phần tư III", "-5pi/6", "rad", -5 * pi / 6), ("420 độ, quá một vòng", "420", "deg", pi / 3),
+        ("3pi/4, góc phần tư II", "3pi/4", "rad", 3 * pi / 4), ("-90 độ, nằm trên trục", "-90", "deg", -pi / 2)]]
+SC["fasttrig", "Trig", "Wave"] = [
+    (f"y = {e}", f"expr={{{e}}}", [F(p, 0, 6.28), AX]) for e, p in [
+        ("3*sin(2*x - pi/3)", "3*sin(2*x-pi/3)"), ("-1.5*cos(x/2)", "-1.5*cos(x/2)"), ("0.5*sin(3*x)", "0.5*sin(3*x)"), ("2*cos(x) + 1", "2*cos(x)+1")]]
+SC["fasttrig", "Trig", "Triangle"] = [
+    (f"{k}, cạnh {a}; {b}; {c}", f"sides={{{a}, {b}, {c}}}", [TRI(a, b, c), T("A"), T("B"), T("C")]) for k, a, b, c in [("Tù", 4, 5, 8), ("Vuông", 5, 12, 13), ("Nhọn", 7, 8, 9), ("Đều", 5, 5, 5)]]
