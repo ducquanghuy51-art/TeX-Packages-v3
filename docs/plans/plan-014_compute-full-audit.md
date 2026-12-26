@@ -67,10 +67,20 @@ Mỗi thẻ chỉ xong khi mọi kịch bản Atlas của các lệnh trong th�
 
 | Thẻ | Nội dung | Kịch bản phải đạt | Trạng thái |
 | :--- | :--- | :--- | :--- |
-| C-B1 | Lõi `tccore`: `\tc_draw_axes:n`, màu chữ trên nền tối, lề khung | LP, PROB, SAMPLE, TRIG-01 | chờ duyệt |
+| C-B1 | Lõi `tccore`: `\tc_draw_axes:n`, màu chữ trên nền tối, lề khung | LP, PROB, SAMPLE, TRIG-01 | xong, 35/35 đạt toán, chờ duyệt PDF |
 | C-B2 | Vẽ thật và bổ sung solver `FuncCompute`, `TrigCompute` | CALC-01 đến 04, TRIG-02, TRIG-03 | chờ duyệt |
 | C-B3 | Vẽ thật và bổ sung solver `GeoCompute`, `GraphCompute` | GEO-01 đến 08, GRAPH-01 đến 04 | chờ duyệt |
 | C-B4 | Vẽ thật và bổ sung solver `SeqCompute`, `SetCompute`, `StatCompute` | SEQ, SET, STAT | chờ duyệt |
 | C-B5 | Bật `--strict` cho Atlas trong CI, nghiệm thu cùng `tc-library.yml` | 175/175 | chờ duyệt |
+
+### Kết quả C-B1
+Atlas: **55 ĐẠT TOÁN · 0 THIẾU TRỤC · 2 SAI · 113 HÌNH CỨNG · 4 TRỐNG · 1 LỖI TEX**.
+- Đã sửa: trục và vạch số, chữ trên nền tối, nền phủ hết nhãn, nhãn xác suất trên nhánh cây, tỉ lệ biểu đồ cột.
+- Bộ đếm trục của Atlas ở kết quả nền gắn sai tên hàm nên luôn báo thiếu trục. Đã sửa; CI đỏ nếu không gắn được. Kết luận "thiếu trục" ở kết quả nền vẫn đúng nhờ ảnh PNG.
+- Để lại cho C-B2: chữ `6` rò ra ở TRIG-01-A, cung 420° ở TRIG-01-B. Để lại cho C-B3: chữ chìm trong ô đen ở GRAPH-02.
+
+### Cách chạy CI
+- Đang sửa: chỉ chờ Atlas và gói liên quan, dùng thẻ `[only <Gói>]` trong thông điệp commit.
+- Chốt thẻ có sửa lõi, và C-B5: chạy đầy đủ một lần.
 
 Không được sửa đặc tả trong `scenarios.py` để cho hình sai thành đạt. Nếu đặc tả sai thì sửa ở commit riêng và nêu lý do toán học.
