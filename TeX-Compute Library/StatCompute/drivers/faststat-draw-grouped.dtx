@@ -24,14 +24,101 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=faststat>
-
+\bool_new:N \l_@@_gpd_same_bool
+\seq_new:N \l_@@_gpd_edge_seq
+% With equal classes a bar is as high as its frequency. Otherwise its
+% area is the frequency, and the height is the density.
 \cs_new_protected:Npn \faststat_grouped_draw:
   {
-    \tc_draw_begin:n { 0 , 4 , 0 , 10 }
-    \tc_draw_axes:n { xy }
-    \tc_draw_bar:nnnn { bar } { 0.5 } { 1 } { 5 }
-    \tc_draw_bar:nnnn { bar } { 1.5 } { 1 } { 8 }
+    \@@_gp_read:
+    \@@_gpd_scale:
+    \fp_set:Nn \l_@@_view_xa_fp { \seq_item:Nn \l_@@_gp_lo_seq { 1 } }
+    \fp_set:Nn \l_@@_view_u_fp { \l_@@_gp_hi_fp - \l_@@_view_xa_fp }
+    \@@_view_range:NNN \l_@@_gp_dn_seq \l_@@_view_v_fp \l_@@_view_yb_fp
+    \tc_draw_aspect:n { 0.62 }
+    \tc_draw_begin:e
+      {
+        \fp_eval:n { \l_@@_view_xa_fp - 0.08 * \l_@@_view_u_fp } ,
+        \fp_eval:n { \l_@@_gp_hi_fp + 0.08 * \l_@@_view_u_fp } ,
+        0 , \fp_eval:n { 1.22 * \l_@@_view_yb_fp }
+      }
+    \int_step_function:nN { \seq_count:N \l_@@_gp_dn_seq } \@@_gpd_bar:n
+    \tc_draw_axes_chart:n { xy }
+    \@@_gpd_edges:
+    \@@_gpd_names:
     \tc_draw_end:
+  }
+\cs_new_protected:Npn \@@_gpd_scale:
+  {
+    \bool_set_true:N \l_@@_gpd_same_bool
+    \seq_map_inline:Nn \l_@@_gp_wd_seq
+      {
+        \fp_compare:nNnF {##1} = { \seq_item:Nn \l_@@_gp_wd_seq { 1 } }
+          { \bool_set_false:N \l_@@_gpd_same_bool }
+      }
+    \bool_if:NT \l_@@_gpd_same_bool
+      { \seq_set_eq:NN \l_@@_gp_dn_seq \l_@@_gp_fs_seq }
+  }
+\cs_new_protected:Npn \@@_gpd_bar:n #1
+  {
+    \tc_draw_bar:neee { bar } { \seq_item:Nn \l_@@_gp_lo_seq {#1} }
+      { \seq_item:Nn \l_@@_gp_wd_seq {#1} }
+      { \seq_item:Nn \l_@@_gp_dn_seq {#1} }
+    \@@_view_text:ene
+      {
+        ( \seq_item:Nn \l_@@_gp_md_seq {#1} ,
+          \seq_item:Nn \l_@@_gp_dn_seq {#1} )
+      }
+      { above }
+      {
+        $ \bool_if:NF \l_@@_gpd_same_bool { n = }
+          \seq_item:Nn \l_@@_gp_fs_seq {#1} $
+      }
+  }
+\cs_new_protected:Npn \@@_gpd_edges:
+  {
+    \seq_set_eq:NN \l_@@_gpd_edge_seq \l_@@_gp_lo_seq
+    \int_step_inline:nn { \seq_count:N \l_@@_gp_lo_seq }
+      {
+        \seq_put_right:Ne \l_@@_gpd_edge_seq
+          {
+            \fp_eval:n
+              {
+                \seq_item:Nn \l_@@_gp_lo_seq {##1}
+                + \seq_item:Nn \l_@@_gp_wd_seq {##1}
+              }
+          }
+      }
+    \seq_remove_duplicates:N \l_@@_gpd_edge_seq
+    \seq_map_inline:Nn \l_@@_gpd_edge_seq
+      { \@@_view_text:ene { ( ##1 , 0 ) } { below } { $ ##1 $ } }
+  }
+\cs_new_protected:Npn \@@_gpd_names:
+  {
+    \fp_set:Nn \l_@@_view_v_fp { \tc_object_item:n { mean } }
+    \tc_draw_segment:nee { plot.asymptote }
+      { ( \fp_use:N \l_@@_view_v_fp , 0 ) }
+      {
+        ( \fp_use:N \l_@@_view_v_fp ,
+          \fp_eval:n { 1.18 * \l_@@_view_yb_fp } )
+      }
+    \@@_view_text:ene
+      {
+        ( \fp_use:N \l_@@_view_v_fp ,
+          \fp_eval:n { 1.18 * \l_@@_view_yb_fp } )
+      }
+      { above }
+      {
+        $ \exp_not:N \overline { x } =
+          \@@_view_num:e { \fp_use:N \l_@@_view_v_fp } $
+      }
+    \@@_view_text:ene
+      {
+        ( \fp_eval:n { \l_@@_view_xa_fp - 0.08 * \l_@@_view_u_fp } ,
+          \fp_eval:n { 1.22 * \l_@@_view_yb_fp } )
+      }
+      { above }
+      { $ \bool_if:NTF \l_@@_gpd_same_bool { n } { n / h } $ }
   }
 %</code>
 %    \end{macrocode}

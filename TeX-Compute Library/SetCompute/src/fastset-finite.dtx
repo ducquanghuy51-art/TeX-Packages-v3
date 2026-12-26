@@ -40,6 +40,7 @@
 \tl_new:N \l_@@_fn_tmp_tl
 \seq_new:N \l_@@_fn_mt_seq
 \seq_new:N \l_@@_fn_raw_seq
+\seq_new:N \l_@@_fn_nm_seq
 \seq_new:N \l_@@_fn_a_seq
 \seq_new:N \l_@@_fn_b_seq
 \seq_new:N \l_@@_fn_u_seq
@@ -85,6 +86,17 @@
             \str_compare:nNnTF {##1} > {##2}
               { \sort_return_swapped: } { \sort_return_same: }
           }
+      }
+  }
+% The names of the sets, in the order of the input.
+\cs_new_protected:Npn \@@_fn_names:
+  {
+    \seq_clear:N \l_@@_fn_nm_seq
+    \seq_map_inline:Nn \l_@@_fn_mt_seq
+      {
+        \tl_set:Nn \l_@@_fn_tmp_tl {##1}
+        \regex_replace_once:nnN { \s* = .* \Z } { } \l_@@_fn_tmp_tl
+        \seq_put_right:NV \l_@@_fn_nm_seq \l_@@_fn_tmp_tl
       }
   }
 \cs_new_protected:Npn \@@_fn_parse_sets:
@@ -218,6 +230,10 @@
     \tl_if_blank:VT \l_@@_fn_op_tl
       { \tl_set:Nn \l_@@_fn_op_tl { union } }
     \@@_fn_parse_sets:
+    \bool_lazy_or:nnT
+      { \seq_if_empty_p:N \l_@@_fn_mt_seq }
+      { \int_compare_p:n { \seq_count:N \l_@@_fn_mt_seq > 2 } }
+      { \tc_object_fail:nnn { bad-input } { } { sets } }
     \@@_fn_eval_op:
     \str_if_eq:VnTF \l_@@_fn_op_tl { cartesian }
       {

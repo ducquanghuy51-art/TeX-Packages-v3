@@ -24,15 +24,131 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastset>
-
+\fp_new:N \l_@@_rsd_a_fp
+\fp_new:N \l_@@_rsd_b_fp
+\fp_new:N \l_@@_rsd_xa_fp
+\fp_new:N \l_@@_rsd_xb_fp
+\tl_new:N \l_@@_rsd_kind_tl
+% The ends of the window: half the length of the set on each side, or a
+% stretch that shows the origin beyond the end of a ray.
 \cs_new_protected:Npn \fastset_realset_draw:
   {
-    \tc_draw_begin:n { -1 , 5 , -1 , 1 }
+    \tl_set:Ne \l_@@_rsd_kind_tl { \tc_object_item:n { kind } }
+    \tl_set:Ne \l_@@_rs_expr_tl { \tc_object_item:n { expr } }
+    \regex_extract_once:NVNT \c_@@_rs_int_regex
+      \l_@@_rs_expr_tl \l_@@_rs_mt_seq { \@@_rsd_read: }
+    \tc_draw_aspect:n { 0.2 }
+    \tc_draw_begin:e
+      {
+        \fp_use:N \l_@@_rsd_xa_fp , \fp_use:N \l_@@_rsd_xb_fp , -1 , 1
+      }
     \tc_draw_axes:n { x }
-    \tc_draw_segment:nnn { curve } { (0,0) } { (2,0) }
-    \tc_draw_point:nnn { point } { (0,0) } { $a$ }
-    \tc_draw_point:nnn { point } { (2,0) } { $b$ }
+    \str_if_eq:VnTF \l_@@_rsd_kind_tl { empty }
+      {
+        \@@_view_text:ene
+          {
+            ( \fp_eval:n { ( \l_@@_rsd_xa_fp + \l_@@_rsd_xb_fp ) / 2 } ,
+              0.55 )
+          }
+          { anchor=center } { $ \l_@@_rs_expr_tl = \exp_not:N \emptyset $ }
+      }
+      { \@@_rsd_set: }
     \tc_draw_end:
+  }
+\cs_new_protected:Npn \@@_rsd_read:
+  {
+    \tl_set:Ne \l_@@_rs_lb_tl { \seq_item:Nn \l_@@_rs_mt_seq { 2 } }
+    \tl_set:Ne \l_@@_rs_lo_tl { \seq_item:Nn \l_@@_rs_mt_seq { 3 } }
+    \tl_set:Ne \l_@@_rs_hi_tl { \seq_item:Nn \l_@@_rs_mt_seq { 4 } }
+    \tl_set:Ne \l_@@_rs_rb_tl { \seq_item:Nn \l_@@_rs_mt_seq { 5 } }
+    \@@_rs_parse_bnd:VNN \l_@@_rs_lo_tl \l_@@_rs_lk_tl \l_@@_rs_lv_tl
+    \@@_rs_parse_bnd:VNN \l_@@_rs_hi_tl \l_@@_rs_uk_tl \l_@@_rs_uv_tl
+    \str_if_eq:VnT \l_@@_rs_lk_tl { fin }
+      {
+        \fp_set:Nn \l_@@_rsd_a_fp { \tc_value_fp:nV { rat } \l_@@_rs_lv_tl }
+      }
+    \str_if_eq:VnT \l_@@_rs_uk_tl { fin }
+      {
+        \fp_set:Nn \l_@@_rsd_b_fp { \tc_value_fp:nV { rat } \l_@@_rs_uv_tl }
+      }
+    \str_case:Vn \l_@@_rsd_kind_tl
+      {
+        { line }
+          {
+            \fp_set:Nn \l_@@_rsd_a_fp { -3 }
+            \fp_set:Nn \l_@@_rsd_b_fp { 3 }
+          }
+        { ray }
+          {
+            \str_if_eq:VnTF \l_@@_rs_lk_tl { fin }
+              {
+                \fp_set:Nn \l_@@_rsd_b_fp
+                  {
+                    \l_@@_rsd_a_fp + max ( 3 , -1.2 * \l_@@_rsd_a_fp )
+                  }
+              }
+              {
+                \fp_set:Nn \l_@@_rsd_a_fp
+                  {
+                    \l_@@_rsd_b_fp - max ( 3 , 1.2 * \l_@@_rsd_b_fp )
+                  }
+              }
+          }
+      }
+    \@@_rsd_window:
+  }
+\cs_new_protected:Npn \@@_rsd_window:
+  {
+    \fp_set:Nn \l_@@_rsd_xb_fp { abs ( \l_@@_rsd_b_fp - \l_@@_rsd_a_fp ) }
+    \fp_compare:nNnT \l_@@_rsd_xb_fp = { 0 }
+      { \fp_set:Nn \l_@@_rsd_xb_fp { 3 } }
+    \fp_set:Nn \l_@@_rsd_xa_fp
+      {
+        min ( \l_@@_rsd_a_fp , \l_@@_rsd_b_fp ) - 0.35 * \l_@@_rsd_xb_fp
+      }
+    \fp_set:Nn \l_@@_rsd_xb_fp
+      {
+        max ( \l_@@_rsd_a_fp , \l_@@_rsd_b_fp ) + 0.35 * \l_@@_rsd_xb_fp
+      }
+    \str_if_eq:VnF \l_@@_rs_lk_tl { fin }
+      { \fp_set_eq:NN \l_@@_rsd_a_fp \l_@@_rsd_xa_fp }
+    \str_if_eq:VnF \l_@@_rs_uk_tl { fin }
+      { \fp_set_eq:NN \l_@@_rsd_b_fp \l_@@_rsd_xb_fp }
+  }
+% A bracket stands on the line at each end, with the number above it.
+\cs_new_protected:Npn \@@_rsd_set:
+  {
+    \tc_draw_segment:nee { curve }
+      { ( \fp_use:N \l_@@_rsd_a_fp , 0 ) }
+      { ( \fp_use:N \l_@@_rsd_b_fp , 0 ) }
+    \str_if_eq:VnTF \l_@@_rsd_kind_tl { singleton }
+      {
+        \tc_draw_point:nen { point } { ( \fp_use:N \l_@@_rsd_a_fp , 0 ) } { }
+        \@@_rsd_number:NN \l_@@_rsd_a_fp \l_@@_rs_lv_tl
+      }
+      {
+        \str_if_eq:VnT \l_@@_rs_lk_tl { fin }
+          {
+            \@@_rsd_bracket:NV \l_@@_rsd_a_fp \l_@@_rs_lb_tl
+            \@@_rsd_number:NN \l_@@_rsd_a_fp \l_@@_rs_lv_tl
+          }
+        \str_if_eq:VnT \l_@@_rs_uk_tl { fin }
+          {
+            \@@_rsd_bracket:NV \l_@@_rsd_b_fp \l_@@_rs_rb_tl
+            \@@_rsd_number:NN \l_@@_rsd_b_fp \l_@@_rs_uv_tl
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_rsd_bracket:Nn #1#2
+  {
+    \@@_view_text:enn { ( \fp_use:N #1 , 0 ) } { anchor=center }
+      { $ \big #2 $ }
+  }
+\cs_generate_variant:Nn \@@_rsd_bracket:Nn { NV }
+\cs_new_protected:Npn \@@_rsd_number:NN #1#2
+  {
+    \@@_view_text:ene { ( \fp_use:N #1 , 0.55 ) } { anchor=center }
+      { $ \tc_value_val:nV { rat } #2 $ }
   }
 %</code>
 %    \end{macrocode}

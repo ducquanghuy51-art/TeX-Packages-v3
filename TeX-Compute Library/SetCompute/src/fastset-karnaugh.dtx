@@ -303,7 +303,23 @@
           }
       }
     \int_set:Nn \l_@@_km_n_int { \seq_count:N \l_@@_km_vs_seq }
+    \bool_lazy_or:nnT
+      { \int_compare_p:n { \l_@@_km_n_int < 2 } }
+      { \int_compare_p:n { \l_@@_km_n_int > 4 } }
+      {
+        \bool_set_false:N \l_@@_km_ok_bool
+        \tc_object_fail:nnn { bad-input } { } { vars }
+      }
+    \bool_if:NT \l_@@_km_ok_bool { \@@_km_reduce: }
+  }
+\cs_new_protected:Npn \@@_km_reduce:
+  {
     \int_set:Nn \l_@@_km_lim_int { \@@_km_pow:n { \l_@@_km_n_int } }
+    \seq_map_inline:Nn \l_@@_km_ms_seq
+      {
+        \int_compare:nNnF {##1} < { \l_@@_km_lim_int }
+          { \tc_object_fail:nnn { bad-input } {##1} { minterms } }
+      }
     \seq_if_empty:NTF \l_@@_km_ms_seq
       {
         \tc_object_put:nn { simplified } { 0 }

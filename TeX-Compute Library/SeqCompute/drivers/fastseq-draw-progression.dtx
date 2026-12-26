@@ -24,22 +24,172 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastseq>
-
+\seq_new:N \l_@@_view_v_seq
+\seq_new:N \l_@@_view_t_seq
+\clist_map_inline:nn { lo , hi , u , v }
+  { \fp_new:c { l_@@_view_ #1 _fp } }
+\int_new:N \l_@@_view_a_int
+\int_new:N \l_@@_view_n_int
+\int_new:N \l_@@_view_skip_int
+\tl_new:N \l_@@_view_tl
+\cs_new_protected:Npn \@@_view_text:nnn #1#2#3
+  { \tc_draw_label:nnnn { axis.label } {#1} {#2} {#3} }
+\cs_generate_variant:Nn \@@_view_text:nnn { ene , enn , een }
+% A value is written exactly when it is short, and rounded otherwise.
+\cs_new:Npn \@@_view_num:n #1
+  {
+    \int_compare:nNnTF { \str_count:n {#1} } < { 6 } {#1}
+      {
+        \fp_eval:n
+          {
+            round ( #1 , abs ( #1 ) >= 1000 ? 0 :
+              abs ( #1 ) >= 100 ? 1 : abs ( #1 ) >= 0.1 ? 2 : 4 )
+          }
+      }
+  }
+\cs_generate_variant:Nn \@@_view_num:n { e }
+\cs_new_protected:Npn \@@_view_reset:n #1
+  {
+    \seq_clear:N \l_@@_view_v_seq
+    \seq_clear:N \l_@@_view_t_seq
+    \fp_zero:N \l_@@_view_lo_fp
+    \fp_zero:N \l_@@_view_hi_fp
+    \int_set:Nn \l_@@_view_a_int {#1}
+  }
+\cs_new_protected:Npn \@@_view_add:n #1
+  {
+    \fp_set:Nn \l_@@_view_v_fp {#1}
+    \seq_put_right:Ne \l_@@_view_v_seq { \fp_use:N \l_@@_view_v_fp }
+    \seq_put_right:Ne \l_@@_view_t_seq { $ \@@_view_num:n {#1} $ }
+    \fp_set:Nn \l_@@_view_lo_fp { min ( \l_@@_view_lo_fp , \l_@@_view_v_fp ) }
+    \fp_set:Nn \l_@@_view_hi_fp { max ( \l_@@_view_hi_fp , \l_@@_view_v_fp ) }
+  }
+\cs_generate_variant:Nn \@@_view_add:n { e }
+\cs_new_protected:Npn \@@_view_add_pair:n #1
+  { \@@_view_add:e { \tc_value_val:nn { rat } {#1} } }
+\cs_generate_variant:Nn \@@_view_add_pair:n { V }
+% The terms stand at whole numbers from |a| on. The names of the axes
+% stand at their ends. A long sequence keeps one number in |skip|.
+\cs_new_protected:Npn \@@_view_open:nn #1#2
+  {
+    \int_set:Nn \l_@@_view_n_int { \seq_count:N \l_@@_view_v_seq }
+    \int_set:Nn \l_@@_view_skip_int
+      { \int_div_truncate:nn { \l_@@_view_n_int + 11 } { 12 } }
+    \fp_set:Nn \l_@@_view_u_fp { \l_@@_view_hi_fp - \l_@@_view_lo_fp }
+    \fp_compare:nNnT \l_@@_view_u_fp = { 0 }
+      {
+        \fp_set:Nn \l_@@_view_u_fp { 1 }
+        \fp_set:Nn \l_@@_view_hi_fp { 1 }
+      }
+    \fp_add:Nn \l_@@_view_hi_fp { 0.15 * \l_@@_view_u_fp }
+    \fp_sub:Nn \l_@@_view_lo_fp
+      {
+        ( \l_@@_view_lo_fp < 0 ? 0.15 : 0.02 ) * \l_@@_view_u_fp
+      }
+    \tc_draw_aspect:n { 0.62 }
+    \tc_draw_begin:e
+      {
+        \fp_eval:n { \l_@@_view_a_int - 0.7 } ,
+        \fp_eval:n { \l_@@_view_a_int + \l_@@_view_n_int - 0.3 } ,
+        \fp_use:N \l_@@_view_lo_fp , \fp_use:N \l_@@_view_hi_fp
+      }
+    \tc_draw_axes_chart:n { xy }
+    \@@_view_text:enn
+      { ( \fp_eval:n { \l_@@_view_a_int + \l_@@_view_n_int - 0.3 } , 0 ) }
+      { right } {#1}
+    \@@_view_text:enn
+      {
+        ( \fp_eval:n { \l_@@_view_a_int - 0.7 } ,
+          \fp_use:N \l_@@_view_hi_fp )
+      }
+      { above } {#2}
+  }
+\cs_new:Npn \@@_view_x:n #1 { \int_eval:n { \l_@@_view_a_int + #1 - 1 } }
+% One term: its mark, its number on the axis, and its value. Both texts
+% keep to opposite sides of the axis.
+\cs_new_protected:Npn \@@_view_stems:
+  { \int_step_function:nN { \l_@@_view_n_int } \@@_view_stem:n }
+\cs_new_protected:Npn \@@_view_bars:
+  { \int_step_function:nN { \l_@@_view_n_int } \@@_view_bar:n }
+\cs_new_protected:Npn \@@_view_stem:n #1
+  {
+    \fp_set:Nn \l_@@_view_v_fp { \seq_item:Nn \l_@@_view_v_seq {#1} }
+    \tc_draw_segment:nee { plot.asymptote }
+      { ( \@@_view_x:n {#1} , 0 ) }
+      { ( \@@_view_x:n {#1} , \fp_use:N \l_@@_view_v_fp ) }
+    \tc_draw_point:nen { point }
+      { ( \@@_view_x:n {#1} , \fp_use:N \l_@@_view_v_fp ) } { }
+    \@@_view_texts:nn {#1} { 0.025 }
+  }
+\cs_new_protected:Npn \@@_view_bar:n #1
+  {
+    \fp_set:Nn \l_@@_view_v_fp { \seq_item:Nn \l_@@_view_v_seq {#1} }
+    \tc_draw_bar:neee { bar } { \fp_eval:n { \@@_view_x:n {#1} - 0.3 } }
+      { 0.6 } { \fp_use:N \l_@@_view_v_fp }
+    \@@_view_texts:nn {#1} { 0 }
+  }
+\cs_new_protected:Npn \@@_view_texts:nn #1#2
+  {
+    \int_compare:nNnT
+      { \int_mod:nn { #1 - 1 } { \l_@@_view_skip_int } } = { 0 }
+      {
+        \fp_compare:nNnTF \l_@@_view_v_fp < { 0 }
+          { \@@_view_texts:nnnn {#1} { -#2 } { above } { below } }
+          { \@@_view_texts:nnnn {#1} {#2} { below } { above } }
+      }
+  }
+\cs_new_protected:Npn \@@_view_texts:nnnn #1#2#3#4
+  {
+    \@@_view_text:ene { ( \@@_view_x:n {#1} , 0 ) } {#3}
+      { $ \@@_view_x:n {#1} $ }
+    \@@_view_text:ene
+      {
+        ( \@@_view_x:n {#1} ,
+          \fp_eval:n { \l_@@_view_v_fp + #2 * \l_@@_view_u_fp } )
+      }
+      {#4} { \seq_item:Nn \l_@@_view_t_seq {#1} }
+  }
+%    \end{macrocode}
+%
+% \subsection{Progression}
+%
+% The terms come from the first one and the common difference or ratio,
+% or from the list when it is not a progression of its kind.
+%    \begin{macrocode}
+\tl_new:N \l_@@_prd_tl
+\tl_new:N \l_@@_prd_c_tl
 \cs_new_protected:Npn \fastseq_progression_draw:
   {
-    \tc_draw_begin:n { -0.5 , 10 , -0.5 , 6 }
-    \tc_draw_grid:n { 1 }
-    \tc_draw_axes:n { xy }
-    \tc_draw_bar:nnnn { bar } { 1.0 } { 0.6 } { 0.8 }
-    \tc_draw_bar:nnnn { bar } { 2.5 } { 0.6 } { 1.8 }
-    \tc_draw_bar:nnnn { bar } { 4.0 } { 0.6 } { 2.8 }
-    \tc_draw_bar:nnnn { bar } { 5.5 } { 0.6 } { 3.8 }
-    \tc_draw_bar:nnnn { bar } { 7.0 } { 0.6 } { 4.8 }
-    \tc_draw_path:nn { curve }
-      { (1.3,0.8) ; (2.8,1.8) ; (4.3,2.8) ; (5.8,3.8) ; (7.3,4.8) }
-    \tc_draw_point:nnn { point } { (1.3,0.8) } { $a_1$ }
-    \tc_draw_point:nnn { point } { (7.3,4.8) } { $a_5$ }
+    \@@_view_reset:n { 1 }
+    \tl_set:Ne \l_@@_pr_kind_tl { \tc_object_item:n { kind } }
+    \tl_set:Ne \l_@@_prd_c_tl { \tc_object_item:n { common } }
+    \@@_ls_read:nN { terms } \l_@@_pr_ts_seq
+    \str_if_eq:VnTF \l_@@_prd_c_tl { undefined }
+      { \seq_map_function:NN \l_@@_pr_ts_seq \@@_view_add_pair:n }
+      { \@@_prd_terms: }
+    \@@_view_open:nn { $n$ } { $u \sb n$ }
+    \@@_view_stems:
     \tc_draw_end:
+  }
+\cs_new_protected:Npn \@@_prd_terms:
+  {
+    \@@_pr_read_rat:nnN { first-term } { 1 } \l_@@_pr_ua_tl
+    \@@_pr_from_terms:
+    \tl_set_eq:NN \l_@@_prd_tl \l_@@_pr_ua_tl
+    \@@_ls_count:nnN { n }
+      { \int_max:nn { 1 } { \seq_count:N \l_@@_pr_ts_seq } }
+      \l_@@_pr_n_int
+    \int_step_function:nN { \l_@@_pr_n_int } \@@_prd_term:n
+  }
+\cs_new_protected:Npn \@@_prd_term:n #1
+  {
+    \@@_view_add_pair:V \l_@@_prd_tl
+    \tl_set:Ne \l_@@_prd_tl
+      {
+        \str_if_eq:VnTF \l_@@_pr_kind_tl { ap }
+          { \tc_rat_add:VV } { \tc_rat_mul:VV }
+          \l_@@_prd_tl \l_@@_prd_c_tl
+      }
   }
 %</code>
 %    \end{macrocode}

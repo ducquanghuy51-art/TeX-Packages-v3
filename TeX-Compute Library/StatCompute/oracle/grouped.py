@@ -38,12 +38,14 @@ def solve(bins, freqs):
         lo, hi = float(m.group(1)), float(m.group(2))
         if hi <= lo:
             raise Fail("bad-input")
+        if his and lo < his[-1]:
+            raise Fail("bad-input")
         los.append(lo)
         his.append(hi)
         mids.append((lo + hi) / 2.0)
         widths.append(hi - lo)
     n = sum(fs)
-    if n <= 0:
+    if n <= 0 or min(fs) < 0:
         raise Fail("bad-input")
     mean = sum(m * f for m, f in zip(mids, fs)) / n
     var = sum(f * (m - mean) ** 2 for m, f in zip(mids, fs)) / n
@@ -59,7 +61,7 @@ def solve(bins, freqs):
             break
         cum += f
 
-    modal_idx = max(range(len(fs)), key=lambda i: fs[i])
+    modal_idx = max(range(len(fs)), key=lambda i: fs[i] / widths[i])
     return {
         "n": _fmt(n),
         "midpoints": ",".join(_fmt(m) for m in mids),
@@ -79,6 +81,10 @@ def keys(inputs):
 EDGE = [
     {"bins": "[0,10), [10,20)", "freqs": "5, 8"},
     {"bins": "[0,5), [5,10), [10,15)", "freqs": "3, 7, 5"},
+    {"bins": "[0,10), [10,20), [20,35), [35,50), [50,80)", "freqs": "6, 14, 18, 9, 3"},
+    {"bins": "[-10,0), [0,10), [10,20)", "freqs": "5, 9, 2"},
+    {"bins": "[0,10), [5,20)", "freqs": "5, 8"},
+    {"bins": "[0,10), [10,20)", "freqs": "0, 0"},
 ]
 
 EXAMPLES = [
@@ -103,7 +109,10 @@ def cases(rng, count):
     while len(out) < count:
         k = rng.randint(2, 5)
         w = rng.choice([5, 10, 20])
-        bs = [f"[{i*w},{(i+1)*w})" for i in range(k)]
+        edges = [rng.randint(-20, 10)]
+        for _ in range(k):
+            edges.append(edges[-1] + rng.choice([w, w, 2 * w]))
+        bs = [f"[{a},{b})" for a, b in zip(edges, edges[1:])]
         fs = [str(rng.randint(1, 15)) for _ in range(k)]
         out.append({"bins": ", ".join(bs), "freqs": ", ".join(fs)})
     return out

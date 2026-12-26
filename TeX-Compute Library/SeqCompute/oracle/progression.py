@@ -26,10 +26,14 @@ def solve(kind, first_term=None, diff=None, ratio=None, n=None, terms=None, **kw
     k = str(kind).strip().lower()
     if k not in ("ap", "gp"):
         raise Fail("bad-input")
-    u1 = _rat(first_term, Fraction(1))
-    d = _rat(diff, Fraction(0))
-    q = _rat(ratio, Fraction(1))
-    nn = int(str(n).strip()) if (n is not None and str(n).strip() != "") else 1
+    tlist = [_rat(x) for x in str(terms or "").split(",") if x.strip()]
+    u1 = _rat(first_term, tlist[0] if tlist else Fraction(1))
+    d = _rat(diff, tlist[1] - tlist[0] if len(tlist) > 1 else Fraction(0))
+    q0 = Fraction(1)
+    if len(tlist) > 1:
+        q0 = tlist[1] / tlist[0] if tlist[0] != 0 else Fraction(0)
+    q = _rat(ratio, q0)
+    nn = int(str(n).strip()) if (n is not None and str(n).strip() != "") else max(1, len(tlist))
     if nn < 1:
         raise Fail("bad-input")
 
@@ -49,24 +53,26 @@ def solve(kind, first_term=None, diff=None, ratio=None, n=None, terms=None, **kw
         is_gp = True
         is_ap = (q == 1) or (u1 == 0)
 
-    if terms is not None and str(terms).strip() != "":
-        tlist = [_rat(x) for x in str(terms).split(",") if x.strip()]
-        if len(tlist) >= 3:
-            cd = tlist[1] - tlist[0]
-            is_ap = all(tlist[i + 1] - tlist[i] == cd for i in range(len(tlist) - 1))
-            if tlist[0] != 0 and all(tlist[i] != 0 for i in range(len(tlist) - 1)):
-                cr = tlist[1] / tlist[0]
-                is_gp = all(tlist[i + 1] / tlist[i] == cr for i in range(len(tlist) - 1))
-            else:
-                is_gp = False
+    if len(tlist) >= 3:
+        cd = tlist[1] - tlist[0]
+        is_ap = all(tlist[i + 1] - tlist[i] == cd for i in range(len(tlist) - 1))
+        is_gp = False
+        if all(x != 0 for x in tlist):
+            cr = tlist[1] / tlist[0]
+            is_gp = all(tlist[i + 1] / tlist[i] == cr for i in range(len(tlist) - 1))
+    fits = is_ap if k == "ap" else is_gp
+    limit = u1 / (1 - q) if k == "gp" and abs(q) < 1 else None
+
+    def shown(value):
+        return rat_text(value) if fits and value is not None else "undefined"
 
     return {
-        "term-n": rat_text(term_n),
-        "sum-n": rat_text(sum_n),
+        "term-n": shown(term_n),
+        "sum-n": shown(sum_n),
         "is-ap": "true" if is_ap else "false",
         "is-gp": "true" if is_gp else "false",
-        "common": rat_text(common),
-        "fraction": "0",
+        "common": shown(common),
+        "fraction": shown(limit),
     }
 
 
@@ -85,6 +91,13 @@ EDGE = [
     {"kind": "ap", "first-term": "3", "diff": "0", "n": "4"},
     {"kind": "gp", "first-term": "2", "ratio": "3", "n": "4"},
     {"kind": "gp", "first-term": "5", "ratio": "1", "n": "6"},
+    {"kind": "gp", "first-term": "3/10", "ratio": "1/10", "n": "3"},
+    {"kind": "gp", "first-term": "16", "ratio": "-1/2", "n": "6"},
+    {"kind": "ap", "terms": "1, 4, 7, 10"},
+    {"kind": "ap", "terms": "1, 4, 7", "n": "10"},
+    {"kind": "gp", "terms": "2, 6, 18"},
+    {"kind": "ap", "terms": "1, 2, 4"},
+    {"kind": "gp", "terms": "0, 0, 0"},
 ]
 
 EXAMPLES = [
@@ -96,7 +109,7 @@ EXAMPLES = [
             "is-ap": "true",
             "is-gp": "false",
             "common": "2",
-            "fraction": "0",
+            "fraction": "undefined",
         },
     ),
 ]

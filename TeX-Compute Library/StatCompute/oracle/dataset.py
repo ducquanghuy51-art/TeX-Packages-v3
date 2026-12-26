@@ -33,6 +33,11 @@ def solve(data, weights=None, op=None):
         xs = [float(v.strip()) for v in str(data).split(",") if v.strip()]
     if not xs:
         raise Fail("bad-input")
+    if weights is not None and str(weights).strip():
+        ws = [int(w) for w in str(weights).split(",")]
+        if len(ws) != len(xs) or min(ws) < 0 or sum(ws) == 0:
+            raise Fail("bad-input")
+        xs = [x for x, w in zip(xs, ws) for _ in range(w)]
     xs.sort()
     n = len(xs)
     mean = sum(xs) / n
@@ -74,7 +79,8 @@ def solve(data, weights=None, op=None):
 
 
 def keys(inputs):
-    return f"data = {{{inputs['data']}}}"
+    extra = f", weights = {{{inputs['weights']}}}" if inputs.get("weights") else ""
+    return f"data = {{{inputs['data']}}}{extra}"
 
 
 EDGE = [
@@ -82,6 +88,9 @@ EDGE = [
     {"data": "7"},
     {"data": "1, 2, 2, 3, 100"},
     {"data": "2, 2, 3, 3"},
+    {"data": "2, 4, 6, 8, 10", "weights": "1, 2, 4, 2, 1"},
+    {"data": "1, 2, 3", "weights": "1, 2"},
+    {"data": "5, 1.5", "weights": "0, 3"},
 ]
 
 EXAMPLES = [
@@ -108,6 +117,8 @@ def cases(rng, count):
         k = rng.randint(3, 8)
         vals = [rng.randint(-10, 20) for _ in range(k)]
         out.append({"data": ", ".join(str(v) for v in vals)})
+        if rng.random() < 0.4:
+            out[-1]["weights"] = ", ".join(str(rng.randint(0, 4)) for _ in vals)
     return out
 
 
