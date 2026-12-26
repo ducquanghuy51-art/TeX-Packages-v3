@@ -115,7 +115,7 @@
     \str_if_eq:VnF \l_@@_rs_uk_tl { fin }
       { \fp_set_eq:NN \l_@@_rsd_b_fp \l_@@_rsd_xb_fp }
   }
-% A bracket stands on the line at each end, with the number above it.
+% A full dot is an end that belongs to the set, a hollow one does not.
 \cs_new_protected:Npn \@@_rsd_set:
   {
     \tc_draw_segment:nee { curve }
@@ -129,22 +129,22 @@
       {
         \str_if_eq:VnT \l_@@_rs_lk_tl { fin }
           {
-            \@@_rsd_bracket:NV \l_@@_rsd_a_fp \l_@@_rs_lb_tl
+            \@@_rsd_end:NN \l_@@_rsd_a_fp \l_@@_rs_lb_tl
             \@@_rsd_number:NN \l_@@_rsd_a_fp \l_@@_rs_lv_tl
           }
         \str_if_eq:VnT \l_@@_rs_uk_tl { fin }
           {
-            \@@_rsd_bracket:NV \l_@@_rsd_b_fp \l_@@_rs_rb_tl
+            \@@_rsd_end:NN \l_@@_rsd_b_fp \l_@@_rs_rb_tl
             \@@_rsd_number:NN \l_@@_rsd_b_fp \l_@@_rs_uv_tl
           }
       }
   }
-\cs_new_protected:Npn \@@_rsd_bracket:Nn #1#2
+\cs_new_protected:Npn \@@_rsd_end:NN #1#2
   {
-    \@@_view_text:enn { ( \fp_use:N #1 , 0 ) } { anchor=center }
-      { $ \big #2 $ }
+    \regex_match:nVTF { [\[\]] } #2
+      { \tc_draw_point:nen { point } { ( \fp_use:N #1 , 0 ) } { } }
+      { \tc_draw_point:nen { vertex } { ( \fp_use:N #1 , 0 ) } { } }
   }
-\cs_generate_variant:Nn \@@_rsd_bracket:Nn { NV }
 \cs_new_protected:Npn \@@_rsd_number:NN #1#2
   {
     \@@_view_text:ene { ( \fp_use:N #1 , 0.55 ) } { anchor=center }

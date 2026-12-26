@@ -14,7 +14,7 @@ FIELDS = ["terms", "diffs", "limit", "converges", "closed-form"]
 
 def _limit(expr):
     """Giới hạn đọc từ giá trị chính xác ở chỉ số rất lớn."""
-    big = 400 if "^n" in str(expr) else 10**9
+    big = 400 if "^n" in str(expr) and "(-1)^n" not in str(expr) else 10**9
     a, b, c = (_eval_expr(expr, k) for k in (big, big + 1, 2 * big))
     if max(abs(b - a), abs(c - a)) > Fraction(1, 1000):
         return None
