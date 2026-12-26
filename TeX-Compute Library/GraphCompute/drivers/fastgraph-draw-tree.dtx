@@ -24,16 +24,27 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastgraph>
-
+\seq_new:N \l_@@_td_seq
+\cs_new:Npn \@@_td_rat:nn #1#2 {#1}
 \cs_new_protected:Npn \fastgraph_tree_draw:
   {
-    \tc_draw_begin:n { -2 , 2 , -1.5 , 1.5 }
-    \tc_draw_node:nnnn { tree.node } { t1 } { (0,1) } { $A$ }
-    \tc_draw_node:nnnn { tree.node } { t2 } { (-1,-0.5) } { $B$ }
-    \tc_draw_node:nnnn { tree.node } { t3 } { (1,-0.5) } { $C$ }
-    \tc_draw_edge:nnnn { tree.edge } { t1 } { t2 } { }
-    \tc_draw_edge:nnnn { tree.edge } { t1 } { t3 } { }
-    \tc_draw_end:
+    \@@_g_items:n { edges }
+    \seq_set_eq:NN \l_@@_td_seq \l_@@_g_item_seq
+    \@@_g_read:nn { } { graph }
+    \bool_set_false:N \l_@@_gd_dir_bool
+    \@@_gd_layout:
+    \prop_clear:N \l_@@_gd_hot_prop
+    \seq_map_inline:Nn \l_@@_td_seq
+      {
+        \@@_g_split:nTF {##1}
+          { \@@_gd_hot:VV \l_@@_g_u_tl \l_@@_g_v_tl } { }
+      }
+    \@@_gd_draw:e
+      {
+        $ w =
+        \exp_last_unbraced:Ne \@@_td_rat:nn
+          { \tc_object_item:n { weight } } $
+      }
   }
 %</code>
 %    \end{macrocode}

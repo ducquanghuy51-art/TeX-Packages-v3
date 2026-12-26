@@ -24,13 +24,190 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastgeo>
-
+\clist_map_inline:nn { xa , xb , ya , yb , u , gap , ux , uy , vx , vy , n }
+  { \fp_new:c { l_@@_view_ #1 _fp } }
+\int_new:N \l_@@_view_a_int
+\int_new:N \l_@@_view_b_int
+\int_new:N \l_@@_view_n_int
+\tl_new:N \l_@@_view_tl
+\cs_new_protected:Npn \@@_view_text:nnn #1#2#3
+  { \tc_draw_label:nnnn { label } {#1} {#2} {#3} }
+\cs_generate_variant:Nn \@@_view_text:nnn { enn , eee }
+% The window holds the origin, so that both axes show.
+\cs_new_protected:Npn \@@_view_start:
+  {
+    \fp_zero:N \l_@@_view_xa_fp
+    \fp_zero:N \l_@@_view_xb_fp
+    \fp_zero:N \l_@@_view_ya_fp
+    \fp_zero:N \l_@@_view_yb_fp
+  }
+\cs_new_protected:Npn \@@_view_add:nn #1#2
+  {
+    \fp_set:Nn \l_@@_view_xa_fp { min ( \l_@@_view_xa_fp , #1 ) }
+    \fp_set:Nn \l_@@_view_xb_fp { max ( \l_@@_view_xb_fp , #1 ) }
+    \fp_set:Nn \l_@@_view_ya_fp { min ( \l_@@_view_ya_fp , #2 ) }
+    \fp_set:Nn \l_@@_view_yb_fp { max ( \l_@@_view_yb_fp , #2 ) }
+  }
+\cs_new_protected:Npn \@@_view_add_all:
+  {
+    \int_step_inline:nn { \@@_ps_count: }
+      { \@@_view_add:nn { \@@_px:n {##1} } { \@@_py:n {##1} } }
+  }
+\cs_new_protected:Npn \@@_view_pad:NNn #1#2#3
+  {
+    \fp_set:Nn \l_@@_view_gap_fp { max ( 0 , ( #3 - #2 + #1 ) / 2 ) }
+    \fp_sub:Nn #1 { \l_@@_view_gap_fp }
+    \fp_add:Nn #2 { \l_@@_view_gap_fp }
+  }
+% Both axes keep the same unit. The window is never higher than wide, nor
+% flatter than one to two. The unit |u| is the distance of a letter from
+% its point.
+\cs_new_protected:Npn \@@_view_open:
+  {
+    \fp_set:Nn \l_@@_view_u_fp
+      {
+        0.12 * max ( \l_@@_view_xb_fp - \l_@@_view_xa_fp ,
+          \l_@@_view_yb_fp - \l_@@_view_ya_fp )
+      }
+    \fp_compare:nNnF \l_@@_view_u_fp > { 0 }
+      { \fp_set:Nn \l_@@_view_u_fp { 1 } }
+    \fp_sub:Nn \l_@@_view_xa_fp { \l_@@_view_u_fp }
+    \fp_add:Nn \l_@@_view_xb_fp { \l_@@_view_u_fp }
+    \fp_sub:Nn \l_@@_view_ya_fp { \l_@@_view_u_fp }
+    \fp_add:Nn \l_@@_view_yb_fp { \l_@@_view_u_fp }
+    \@@_view_pad:NNn \l_@@_view_xa_fp \l_@@_view_xb_fp
+      { \l_@@_view_yb_fp - \l_@@_view_ya_fp }
+    \@@_view_pad:NNn \l_@@_view_ya_fp \l_@@_view_yb_fp
+      { ( \l_@@_view_xb_fp - \l_@@_view_xa_fp ) / 2 }
+    \fp_set:Nn \l_@@_view_u_fp
+      { 0.05 * ( \l_@@_view_xb_fp - \l_@@_view_xa_fp ) }
+    \tc_draw_begin:e
+      {
+        \fp_use:N \l_@@_view_xa_fp , \fp_use:N \l_@@_view_xb_fp ,
+        \fp_use:N \l_@@_view_ya_fp , \fp_use:N \l_@@_view_yb_fp
+      }
+    \tc_draw_grid:n { auto }
+    \tc_draw_axes:n { xy }
+  }
+% A text whose middle is moved from the point by |#3| and |#4| units.
+\cs_new_protected:Npn \@@_view_tag:nnnnn #1#2#3#4#5
+  {
+    \@@_view_text:enn
+      {
+        ( \fp_eval:n { #1 + ( #3 ) * \l_@@_view_u_fp } ,
+          \fp_eval:n { #2 + ( #4 ) * \l_@@_view_u_fp } )
+      }
+      { anchor=center } {#5}
+  }
+\cs_generate_variant:Nn \@@_view_tag:nnnnn { nnnne }
+\cs_new_protected:Npn \@@_view_dot:nn #1#2
+  { \tc_draw_point:nen { point } { \@@_pair:nn {#1} {#2} } { } }
+%    \end{macrocode}
+%
+% \subsection{Corners}
+%
+% The letter of a corner stands outside, along the sum of the outward
+% normals of its two sides. This also holds for a corner that points in.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_view_corners:
+  {
+    \int_set:Nn \l_@@_view_n_int { \@@_ps_count: }
+    \tl_clear:N \l_@@_view_tl
+    \fp_zero:N \l_@@_view_n_fp
+    \int_step_inline:nn { \l_@@_view_n_int }
+      {
+        \tl_put_right:Ne \l_@@_view_tl
+          { \@@_pair:nn { \@@_px:n {##1} } { \@@_py:n {##1} } ; }
+        \@@_view_area:n {##1}
+      }
+    \tc_draw_polygon:ne { plot.region } { \l_@@_view_tl }
+    \tc_draw_polygon:ne { curve } { \l_@@_view_tl }
+    \int_step_function:nN { \l_@@_view_n_int } \@@_view_corner:n
+  }
+\cs_new:Npn \@@_view_next:n #1
+  { \int_eval:n { \int_mod:nn {#1} { \l_@@_view_n_int } + 1 } }
+\cs_new_protected:Npn \@@_view_area:n #1
+  {
+    \int_set:Nn \l_@@_view_b_int { \@@_view_next:n {#1} }
+    \fp_add:Nn \l_@@_view_n_fp
+      {
+        \@@_px:n {#1} * \@@_py:n { \l_@@_view_b_int }
+        - \@@_px:n { \l_@@_view_b_int } * \@@_py:n {#1}
+      }
+  }
+\cs_new_protected:Npn \@@_view_corner:n #1
+  {
+    \int_set:Nn \l_@@_view_a_int
+      { \@@_view_next:n { #1 + \l_@@_view_n_int - 2 } }
+    \int_set:Nn \l_@@_view_b_int { \@@_view_next:n {#1} }
+    \@@_view_unit:nnNN { \l_@@_view_a_int } {#1}
+      \l_@@_view_ux_fp \l_@@_view_uy_fp
+    \@@_view_unit:nnNN {#1} { \l_@@_view_b_int }
+      \l_@@_view_vx_fp \l_@@_view_vy_fp
+    \fp_add:Nn \l_@@_view_ux_fp { \l_@@_view_vx_fp }
+    \fp_add:Nn \l_@@_view_uy_fp { \l_@@_view_vy_fp }
+    \fp_set:Nn \l_@@_view_gap_fp
+      {
+        sign ( \l_@@_view_n_fp )
+        / max ( 1e-6 , sqrt ( \l_@@_view_ux_fp ^ 2
+            + \l_@@_view_uy_fp ^ 2 ) )
+      }
+    \@@_view_dot:nn { \@@_px:n {#1} } { \@@_py:n {#1} }
+    \@@_view_tag:nnnne { \@@_px:n {#1} } { \@@_py:n {#1} }
+      { \l_@@_view_uy_fp * \l_@@_view_gap_fp }
+      { - \l_@@_view_ux_fp * \l_@@_view_gap_fp }
+      { $ \int_to_Alph:n {#1} $ }
+  }
+\cs_new_protected:Npn \@@_view_unit:nnNN #1#2#3#4
+  {
+    \fp_set:Nn \l_@@_view_gap_fp { max ( 1e-6 , \@@_len:nn {#1} {#2} ) }
+    \fp_set:Nn #3
+      { ( \@@_px:n {#2} - \@@_px:n {#1} ) / \l_@@_view_gap_fp }
+    \fp_set:Nn #4
+      { ( \@@_py:n {#2} - \@@_py:n {#1} ) / \l_@@_view_gap_fp }
+  }
+%    \end{macrocode}
+%
+% \subsection{Point}
+%
+% Dashed lines lead to both axes. The letter stands on the far side.
+%    \begin{macrocode}
 \cs_new_protected:Npn \fastgeo_point_draw:
   {
-    \tc_draw_begin:n { -2 , 4 , -2 , 4 }
-    \tc_draw_axes:n { xy }
-    \tc_draw_grid:n { 1 }
-    \tc_draw_point:nnn { point } { (1,2) } { $P$ }
+    \@@_points:n { coords }
+    \@@_view_start:
+    \@@_view_add_all:
+    \@@_view_open:
+    \bool_lazy_or:nnF
+      { \fp_compare_p:nNn { \@@_px:n { 1 } } = { 0 } }
+      { \fp_compare_p:nNn { \@@_py:n { 1 } } = { 0 } }
+      {
+        \tl_set:Ne \l_@@_view_tl
+          { \@@_pair:nn { \@@_px:n { 1 } } { \@@_py:n { 1 } } }
+        \tc_draw_segment:nee { plot.asymptote } { \l_@@_view_tl }
+          { ( \@@_num:n { \@@_px:n { 1 } } , 0 ) }
+        \tc_draw_segment:nee { plot.asymptote } { \l_@@_view_tl }
+          { ( 0 , \@@_num:n { \@@_py:n { 1 } } ) }
+      }
+    \@@_view_dot:nn { \@@_px:n { 1 } } { \@@_py:n { 1 } }
+    \@@_view_text:eee
+      {
+        \@@_pair:nn
+          {
+            \@@_px:n { 1 } + ( \@@_px:n { 1 } < 0 ? -1 : 1 )
+            * 0.25 * \l_@@_view_u_fp
+          }
+          { \@@_py:n { 1 } }
+      }
+      {
+        \fp_compare:nNnTF { \@@_py:n { 1 } } < { 0 } { below } { above }
+        \c_space_tl
+        \fp_compare:nNnTF { \@@_px:n { 1 } } < { 0 } { left } { right }
+      }
+      {
+        $ M ( \@@_num:n { \@@_px:n { 1 } } , \exp_not:N \,
+          \@@_num:n { \@@_py:n { 1 } } ) $
+      }
     \tc_draw_end:
   }
 %</code>

@@ -24,18 +24,63 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastgeo>
-
+\fp_new:N \l_@@_sdr_r_fp
+\tl_new:N \l_@@_sdr_tl
 \cs_new_protected:Npn \fastgeo_solid_draw:
   {
-    \tc_draw_begin:n { -2 , 3 , -2 , 3 }
-    \tc_draw_polygon:nn { line } { (0,0) ; (2,0) ; (2,2) ; (0,2) }
-    \tc_draw_polygon:nn { line }
-      { (0.6,0.6) ; (2.6,0.6) ; (2.6,2.6) ; (0.6,2.6) }
-    \tc_draw_segment:nnn { line } { (0,0) } { (0.6,0.6) }
-    \tc_draw_segment:nnn { line } { (2,0) } { (2.6,0.6) }
-    \tc_draw_segment:nnn { line } { (2,2) } { (2.6,2.6) }
-    \tc_draw_segment:nnn { line } { (0,2) } { (0.6,2.6) }
+    \tl_set:Ne \l_@@_sdr_tl { \tc_object_item:n { radius } }
+    \tl_if_blank:VT \l_@@_sdr_tl { \tl_set:Nn \l_@@_sdr_tl { 1 } }
+    \fp_set:Nn \l_@@_sdr_r_fp { \l_@@_sdr_tl }
+    \fp_set:Nn \l_@@_view_xb_fp
+      { \l_@@_sdr_r_fp > 0 ? 1.15 * \l_@@_sdr_r_fp : 1 }
+    \fp_set:Nn \l_@@_view_u_fp { 0.1 * \l_@@_view_xb_fp }
+    \tc_draw_begin:e
+      {
+        \fp_eval:n { - \l_@@_view_xb_fp } , \fp_use:N \l_@@_view_xb_fp ,
+        \fp_eval:n { - \l_@@_view_xb_fp } , \fp_use:N \l_@@_view_xb_fp
+      }
+    \tc_draw_circle:nne { curve } { (0,0) } { \fp_use:N \l_@@_sdr_r_fp }
+    \@@_sdr_half:nn { 0 } { 180 }
+    \tc_draw_path:ne { plot.asymptote } { \l_@@_sdr_tl }
+    \@@_sdr_half:nn { 180 } { 360 }
+    \tc_draw_path:ne { curve } { \l_@@_sdr_tl }
+    \tc_draw_segment:nne { line } { (0,0) }
+      { ( \fp_use:N \l_@@_sdr_r_fp , 0 ) }
+    \@@_view_dot:nn { 0 } { 0 }
+    \@@_view_tag:nnnne { \l_@@_sdr_r_fp / 2 } { 0 } { 0 } { 0.8 }
+      { $ R = \@@_num:n { \l_@@_sdr_r_fp } $ }
+    \@@_sdr_centre:
+    \@@_view_tag:nnnne { 0 } { 0 } { 0 } { - 1 }
+      { $ I \exp_not:V \l_@@_sdr_tl $ }
     \tc_draw_end:
+  }
+% One half of the equator, seen as an ellipse.
+\cs_new_protected:Npn \@@_sdr_half:nn #1#2
+  {
+    \tl_clear:N \l_@@_sdr_tl
+    \int_step_function:nnnN {#1} { 5 } {#2} \@@_sdr_add:n
+  }
+\cs_new_protected:Npn \@@_sdr_add:n #1
+  {
+    \tl_put_right:Ne \l_@@_sdr_tl
+      {
+        \@@_pair:nn { \l_@@_sdr_r_fp * cosd ( #1 ) }
+          { 0.3 * \l_@@_sdr_r_fp * sind ( #1 ) }
+        ;
+      }
+  }
+% The centre as it was given.
+\cs_new_protected:Npn \@@_sdr_centre:
+  {
+    \tl_set:Ne \l_@@_sdr_tl { \tc_object_item:n { center-3d } }
+    \tl_set:Ne \l_@@_sdr_tl { \tl_to_str:V \l_@@_sdr_tl }
+    \regex_replace_all:nnN { [\{\}\s] } { } \l_@@_sdr_tl
+    \tl_if_empty:NF \l_@@_sdr_tl
+      {
+        \regex_replace_all:nnN { , } { ,\c{,} } \l_@@_sdr_tl
+        \tl_put_left:Nn \l_@@_sdr_tl { ( }
+        \tl_put_right:Nn \l_@@_sdr_tl { ) }
+      }
   }
 %</code>
 %    \end{macrocode}

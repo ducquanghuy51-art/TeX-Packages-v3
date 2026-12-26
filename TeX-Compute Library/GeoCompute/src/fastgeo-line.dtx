@@ -31,86 +31,129 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastgeo>
-\tl_new:N \l_@@_ln_pts_tl
-\tl_new:N \l_@@_ln_tmp_tl
-\seq_new:N \l_@@_ln_raw_seq
-\seq_new:N \l_@@_ln_mt_seq
-\fp_new:N \l_@@_ln_xa_fp
-\fp_new:N \l_@@_ln_ya_fp
-\fp_new:N \l_@@_ln_xb_fp
-\fp_new:N \l_@@_ln_yb_fp
-\fp_new:N \l_@@_ln_dx_fp
-\fp_new:N \l_@@_ln_dy_fp
+\tl_new:N \l_@@_ln_tl
+\tl_new:N \l_@@_ln_eq_tl
+\tl_new:N \l_@@_ln_val_tl
+\seq_new:N \l_@@_ln_side_seq
 \fp_new:N \l_@@_ln_a_fp
 \fp_new:N \l_@@_ln_b_fp
 \fp_new:N \l_@@_ln_c_fp
-\regex_const:Nn \c_@@_ln_pt_regex
-  { \( \s* ( [+\-]? \d+ (?: \. \d+ )? ) \s* ,
-    \s* ( [+\-]? \d+ (?: \. \d+ )? ) \s* \) }
-\regex_const:Nn \c_@@_ln_all_regex
-  { \( [^\(\)]+ \) }
+\fp_new:N \l_@@_ln_t_fp
+\fp_new:N \l_@@_ln_err_fp
 \cs_new_protected:Npn \fastgeo_line_define:
   {
-    \tc_key_if_given:nT { points }
-      {
-        \tc_key_get:nN { points } \l_@@_ln_pts_tl
-        \tc_object_put:nV { points } \l_@@_ln_pts_tl
-      }
-    \tc_key_if_given:nT { eq }
-      {
-        \tc_key_get:nN { eq } \l_@@_ln_tmp_tl
-        \tc_object_put:nV { eq } \l_@@_ln_tmp_tl
-      }
+    \@@_copy:nN { points } \l_@@_ln_tl
+    \@@_copy:nN { eq } \l_@@_ln_tl
   }
+% Two points win over an equation.
 \cs_new_protected:Npn \fastgeo_line_solve:
   {
-    \tl_set:Ne \l_@@_ln_pts_tl { \tc_object_item:n { points } }
-    \regex_extract_all:NVN \c_@@_ln_all_regex
-      \l_@@_ln_pts_tl \l_@@_ln_raw_seq
-    \int_compare:nTF { \seq_count:N \l_@@_ln_raw_seq >= 2 }
+    \tl_set:Ne \l_@@_ln_tl { \tc_object_item:n { points } }
+    \tl_set:Ne \l_@@_ln_eq_tl { \tc_object_item:n { eq } }
+    \bool_lazy_and:nnTF
+      { \tl_if_blank_p:V \l_@@_ln_tl }
+      { ! \tl_if_blank_p:V \l_@@_ln_eq_tl }
+      { \@@_ln_equation: }
+      { \@@_ln_points: }
+  }
+\cs_new_protected:Npn \@@_ln_points:
+  {
+    \@@_points:n { points }
+    \bool_lazy_and:nnTF
+      { \int_compare_p:nNn { \@@_ps_count: } > { 1 } }
+      { \fp_compare_p:nNn { \@@_len:nn { 1 } { 2 } } > { 0 } }
       {
-        \tl_set:Ne \l_@@_ln_tmp_tl
-          { \seq_item:Nn \l_@@_ln_raw_seq { 1 } }
-        \regex_extract_once:NVN \c_@@_ln_pt_regex
-          \l_@@_ln_tmp_tl \l_@@_ln_mt_seq
-        \fp_set:Nn \l_@@_ln_xa_fp { \seq_item:Nn \l_@@_ln_mt_seq { 2 } }
-        \fp_set:Nn \l_@@_ln_ya_fp { \seq_item:Nn \l_@@_ln_mt_seq { 3 } }
-        \tl_set:Ne \l_@@_ln_tmp_tl
-          { \seq_item:Nn \l_@@_ln_raw_seq { 2 } }
-        \regex_extract_once:NVN \c_@@_ln_pt_regex
-          \l_@@_ln_tmp_tl \l_@@_ln_mt_seq
-        \fp_set:Nn \l_@@_ln_xb_fp { \seq_item:Nn \l_@@_ln_mt_seq { 2 } }
-        \fp_set:Nn \l_@@_ln_yb_fp { \seq_item:Nn \l_@@_ln_mt_seq { 3 } }
+        \fp_set:Nn \l_@@_ln_a_fp { \@@_py:n { 2 } - \@@_py:n { 1 } }
+        \fp_set:Nn \l_@@_ln_b_fp { \@@_px:n { 1 } - \@@_px:n { 2 } }
+        \fp_set:Nn \l_@@_ln_c_fp
+          {
+            - \l_@@_ln_a_fp * \@@_px:n { 1 }
+            - \l_@@_ln_b_fp * \@@_py:n { 1 }
+          }
         \@@_ln_emit:
+        \tc_object_put:ne { length }
+          { \@@_num:n { \@@_len:nn { 1 } { 2 } } }
+        \tc_object_put:ne { angle }
+          { \@@_num:n { atand ( \l_@@_ln_a_fp , - \l_@@_ln_b_fp ) } }
       }
-      { \tc_object_fail:nnn { bad-input } { } { points } }
+      { \@@_bad:nn { points } { point } }
   }
 \cs_new_protected:Npn \@@_ln_emit:
   {
-    \fp_set:Nn \l_@@_ln_dx_fp { \l_@@_ln_xb_fp - \l_@@_ln_xa_fp }
-    \fp_set:Nn \l_@@_ln_dy_fp { \l_@@_ln_yb_fp - \l_@@_ln_ya_fp }
-    \fp_set_eq:NN \l_@@_ln_a_fp \l_@@_ln_dy_fp
-    \fp_set:Nn \l_@@_ln_b_fp { -\l_@@_ln_dx_fp }
-    \fp_set:Nn \l_@@_ln_c_fp
-      { -( \l_@@_ln_a_fp * \l_@@_ln_xa_fp
-           + \l_@@_ln_b_fp * \l_@@_ln_ya_fp ) }
-    \tc_object_put:ne { a }
-      { \fp_eval:n { round ( \l_@@_ln_a_fp , 6 ) } }
-    \tc_object_put:ne { b }
-      { \fp_eval:n { round ( \l_@@_ln_b_fp , 6 ) } }
-    \tc_object_put:ne { c }
-      { \fp_eval:n { round ( \l_@@_ln_c_fp , 6 ) } }
-    \fp_compare:nNnTF { abs ( \l_@@_ln_dx_fp ) } < { 1e-12 }
-      { \tc_object_put:nn { slope } { 0 } }
-      { \tc_object_put:ne { slope }
-          { \fp_eval:n
-            { round ( \l_@@_ln_dy_fp / \l_@@_ln_dx_fp , 6 ) } } }
-    \tc_object_put:ne { length }
-      { \fp_eval:n
-        { round ( sqrt ( \l_@@_ln_dx_fp^2 + \l_@@_ln_dy_fp^2 ) , 6 ) } }
-    \tc_object_put:ne { angle }
-      { \fp_eval:n
-        { round ( atand ( \l_@@_ln_dy_fp , \l_@@_ln_dx_fp ) , 6 ) } }
+    \tc_object_put:ne { a } { \@@_num:n { \l_@@_ln_a_fp } }
+    \tc_object_put:ne { b } { \@@_num:n { \l_@@_ln_b_fp } }
+    \tc_object_put:ne { c } { \@@_num:n { \l_@@_ln_c_fp } }
+    \tc_object_put:ne { slope }
+      {
+        \fp_compare:nNnTF { abs ( \l_@@_ln_b_fp ) } < { 1e-12 }
+          { undefined }
+          { \@@_num:n { - \l_@@_ln_a_fp / \l_@@_ln_b_fp } }
+      }
+  }
+%    \end{macrocode}
+%
+% Three values give the coefficients of |left - right|, and two more
+% values reject an equation that is not of degree one. An equation has no
+% segment, so |length| is undefined and |angle| is the inclination.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ln_value:nnN #1#2#3
+  {
+    \tc_expr_fp:VnN \l_@@_ln_eq_tl { x = #1 , y = #2 } \l_@@_ln_val_tl
+    \fp_set:Nn #3 { \l_@@_ln_val_tl }
+  }
+\cs_new_protected:Npn \@@_ln_equation:
+  {
+    \tl_set:Ne \l_@@_ln_eq_tl { \tl_to_str:V \l_@@_ln_eq_tl }
+    \regex_replace_all:nnN { [\{\}] } { } \l_@@_ln_eq_tl
+    \seq_set_split:NnV \l_@@_ln_side_seq { = } \l_@@_ln_eq_tl
+    \int_compare:nNnT { \seq_count:N \l_@@_ln_side_seq } = { 2 }
+      {
+        \tl_set:Ne \l_@@_ln_eq_tl
+          {
+            ( \seq_item:Nn \l_@@_ln_side_seq { 1 } ) -
+            ( \seq_item:Nn \l_@@_ln_side_seq { 2 } )
+          }
+      }
+    \@@_ln_value:nnN { 0 } { 0 } \l_@@_ln_c_fp
+    \@@_ln_value:nnN { 1 } { 0 } \l_@@_ln_a_fp
+    \@@_ln_value:nnN { 0 } { 1 } \l_@@_ln_b_fp
+    \fp_set:Nn \l_@@_ln_a_fp
+      { round ( \l_@@_ln_a_fp - \l_@@_ln_c_fp , 10 ) }
+    \fp_set:Nn \l_@@_ln_b_fp
+      { round ( \l_@@_ln_b_fp - \l_@@_ln_c_fp , 10 ) }
+    \@@_ln_value:nnN { 2 } { 3 } \l_@@_ln_err_fp
+    \@@_ln_value:nnN { -3 } { 2 } \l_@@_ln_t_fp
+    \fp_set:Nn \l_@@_ln_err_fp
+      {
+        abs ( \l_@@_ln_err_fp - 2 * \l_@@_ln_a_fp - 3 * \l_@@_ln_b_fp
+              - \l_@@_ln_c_fp )
+        + abs ( \l_@@_ln_t_fp + 3 * \l_@@_ln_a_fp - 2 * \l_@@_ln_b_fp
+                - \l_@@_ln_c_fp )
+      }
+    \@@_ln_equation_emit:
+  }
+\cs_new_protected:Npn \@@_ln_equation_emit:
+  {
+    \bool_lazy_and:nnTF
+      { \fp_compare_p:nNn { \l_@@_ln_err_fp } < { 1e-6 } }
+      {
+        \fp_compare_p:nNn
+          { abs ( \l_@@_ln_a_fp ) + abs ( \l_@@_ln_b_fp ) } > { 0 }
+      }
+      {
+        \@@_ln_emit:
+        \tc_object_put:nn { length } { undefined }
+        \tc_object_put:ne { angle }
+          {
+            \fp_compare:nNnTF \l_@@_ln_b_fp = { 0 }
+              { 90 }
+              { \@@_num:n { atand ( - \l_@@_ln_a_fp / \l_@@_ln_b_fp ) } }
+          }
+      }
+      {
+        \tc_object_fail:nen { bad-input }
+          { \tc_object_item:n { eq } } { expression }
+      }
   }
 %</code>
 %    \end{macrocode}

@@ -33,182 +33,271 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastgraph>
-\tl_new:N \l_@@_tr_gr_tl
-\tl_new:N \l_@@_tr_tmp_tl
-\tl_new:N \l_@@_tr_u_tl
-\tl_new:N \l_@@_tr_v_tl
-\tl_new:N \l_@@_tr_w_tl
-\tl_new:N \l_@@_tr_ru_tl
-\tl_new:N \l_@@_tr_rv_tl
-\seq_new:N \l_@@_tr_vs_seq
-\seq_new:N \l_@@_tr_es_seq
-\seq_new:N \l_@@_tr_mst_seq
-\seq_new:N \l_@@_tr_tmp_seq
-\seq_new:N \l_@@_tr_rts_seq
-\prop_new:N \l_@@_tr_par_prop
-\prop_new:N \l_@@_tr_deg_prop
-\int_new:N \l_@@_tr_wt_int
+\tl_new:N \l_@@_tr_tl
+\tl_new:N \l_@@_tr_cu_tl
+\tl_new:N \l_@@_tr_cv_tl
+\int_new:N \l_@@_tr_weight_int
 \int_new:N \l_@@_tr_odd_int
-\int_new:N \l_@@_tr_ne_int
-\cs_new_protected:Npn \@@_tr_add_v:n #1
-  {
-    \seq_if_in:NnF \l_@@_tr_vs_seq {#1}
-      {
-        \seq_put_right:Nn \l_@@_tr_vs_seq {#1}
-        \prop_put:Nnn \l_@@_tr_par_prop {#1} {#1}
-        \prop_put:Nnn \l_@@_tr_deg_prop {#1} { 0 }
-      }
-  }
-\cs_new_protected:Npn \@@_tr_find:nN #1#2
-  {
-    \tl_set:Nn #2 {#1}
-    \bool_while_do:nn
-      {
-        ! \str_if_eq_p:ee
-          { \prop_item:NV \l_@@_tr_par_prop #2 } { #2 }
-      }
-      {
-        \prop_get:NVN \l_@@_tr_par_prop #2 #2
-      }
-  }
-\cs_new_protected:Npn \@@_tr_parse:
-  {
-    \seq_clear:N \l_@@_tr_vs_seq
-    \seq_clear:N \l_@@_tr_es_seq
-    \prop_clear:N \l_@@_tr_par_prop
-    \prop_clear:N \l_@@_tr_deg_prop
-    \int_zero:N \l_@@_tr_ne_int
-    \seq_set_split:NnV \l_@@_tr_tmp_seq { , } \l_@@_tr_gr_tl
-    \seq_map_inline:Nn \l_@@_tr_tmp_seq
-      {
-        \tl_set:Ne \l_@@_tr_tmp_tl { \tl_trim_spaces:n {##1} }
-        \tl_if_blank:VF \l_@@_tr_tmp_tl
-          { \@@_tr_parse_edge:V \l_@@_tr_tmp_tl }
-      }
-  }
-\cs_new_protected:Npn \@@_tr_parse_edge:n #1
-  {
-    \regex_split:nnN { : } {#1} \l_@@_tr_mst_seq
-    \tl_set:Ne \l_@@_tr_tmp_tl
-      { \seq_item:Nn \l_@@_tr_mst_seq { 1 } }
-    \int_compare:nNnTF { \seq_count:N \l_@@_tr_mst_seq } > { 1 }
-      { \tl_set:Ne \l_@@_tr_w_tl
-          { \seq_item:Nn \l_@@_tr_mst_seq { 2 } } }
-      { \tl_set:Nn \l_@@_tr_w_tl { 1 } }
-    \seq_set_split:NnV \l_@@_tr_mst_seq { - } \l_@@_tr_tmp_tl
-    \tl_set:Ne \l_@@_tr_u_tl
-      { \seq_item:Nn \l_@@_tr_mst_seq { 1 } }
-    \tl_set:Ne \l_@@_tr_v_tl
-      { \seq_item:Nn \l_@@_tr_mst_seq { 2 } }
-    \exp_args:NV \@@_tr_add_v:n \l_@@_tr_u_tl
-    \exp_args:NV \@@_tr_add_v:n \l_@@_tr_v_tl
-    \int_incr:N \l_@@_tr_ne_int
-    \prop_get:NVN \l_@@_tr_deg_prop \l_@@_tr_u_tl \l_@@_tr_tmp_tl
-    \prop_put:NVe \l_@@_tr_deg_prop \l_@@_tr_u_tl
-      { \int_eval:n { \l_@@_tr_tmp_tl + 1 } }
-    \prop_get:NVN \l_@@_tr_deg_prop \l_@@_tr_v_tl \l_@@_tr_tmp_tl
-    \prop_put:NVe \l_@@_tr_deg_prop \l_@@_tr_v_tl
-      { \int_eval:n { \l_@@_tr_tmp_tl + 1 } }
-    \seq_put_right:Ne \l_@@_tr_es_seq
-      { \l_@@_tr_w_tl : \l_@@_tr_u_tl - \l_@@_tr_v_tl }
-  }
-\cs_generate_variant:Nn \@@_tr_parse_edge:n { V }
-\cs_new_protected:Npn \@@_tr_kruskal:
-  {
-    \seq_sort:Nn \l_@@_tr_es_seq
-      {
-        \seq_set_split:Nnn \l_@@_tr_tmp_seq { : } {##1}
-        \tl_set:Ne \l_@@_tr_u_tl { \seq_item:Nn \l_@@_tr_tmp_seq { 1 } }
-        \tl_set:Ne \l_@@_tr_ru_tl { \seq_item:Nn \l_@@_tr_tmp_seq { 2 } }
-        \seq_set_split:Nnn \l_@@_tr_tmp_seq { : } {##2}
-        \tl_set:Ne \l_@@_tr_v_tl { \seq_item:Nn \l_@@_tr_tmp_seq { 1 } }
-        \tl_set:Ne \l_@@_tr_rv_tl { \seq_item:Nn \l_@@_tr_tmp_seq { 2 } }
-        \int_compare:nNnTF { \l_@@_tr_u_tl } = { \l_@@_tr_v_tl }
-          {
-            \str_compare:nNnTF { \l_@@_tr_ru_tl } > { \l_@@_tr_rv_tl }
-              { \sort_return_swapped: } { \sort_return_same: }
-          }
-          {
-            \int_compare:nNnTF { \l_@@_tr_u_tl } > { \l_@@_tr_v_tl }
-              { \sort_return_swapped: } { \sort_return_same: }
-          }
-      }
-    \seq_clear:N \l_@@_tr_mst_seq
-    \int_zero:N \l_@@_tr_wt_int
-    \seq_map_inline:Nn \l_@@_tr_es_seq
-      {
-        \seq_set_split:Nnn \l_@@_tr_tmp_seq { : } {##1}
-        \tl_set:Ne \l_@@_tr_w_tl { \seq_item:Nn \l_@@_tr_tmp_seq { 1 } }
-        \tl_set:Ne \l_@@_tr_tmp_tl
-          { \seq_item:Nn \l_@@_tr_tmp_seq { 2 } }
-        \seq_set_split:NnV \l_@@_tr_tmp_seq { - } \l_@@_tr_tmp_tl
-        \tl_set:Ne \l_@@_tr_u_tl { \seq_item:Nn \l_@@_tr_tmp_seq { 1 } }
-        \tl_set:Ne \l_@@_tr_v_tl { \seq_item:Nn \l_@@_tr_tmp_seq { 2 } }
-        \exp_args:NV \@@_tr_find:nN \l_@@_tr_u_tl \l_@@_tr_ru_tl
-        \exp_args:NV \@@_tr_find:nN \l_@@_tr_v_tl \l_@@_tr_rv_tl
-        \str_if_eq:VVF \l_@@_tr_ru_tl \l_@@_tr_rv_tl
-          {
-            \prop_put:NVV \l_@@_tr_par_prop \l_@@_tr_ru_tl
-              \l_@@_tr_rv_tl
-            \int_add:Nn \l_@@_tr_wt_int { \l_@@_tr_w_tl }
-            \seq_put_right:Ne \l_@@_tr_mst_seq
-              { \l_@@_tr_u_tl - \l_@@_tr_v_tl : \l_@@_tr_w_tl }
-          }
-      }
-  }
+\int_new:N \l_@@_tr_low_int
+\int_new:N \l_@@_tr_kinds_int
+\bool_new:N \l_@@_tr_done_bool
+\bool_new:N \l_@@_tr_free_bool
+\seq_new:N \l_@@_tr_sort_seq
+\seq_new:N \l_@@_tr_mst_seq
+\seq_new:N \l_@@_tr_walk_seq
+\seq_new:N \l_@@_tr_out_seq
+\prop_new:N \l_@@_tr_adj_prop
 \cs_new_protected:Npn \fastgraph_tree_define:
-  {
-    \tc_key_if_given:nT { graph }
-      {
-        \tc_key_get:nN { graph } \l_@@_tr_gr_tl
-        \tc_object_put:nV { graph } \l_@@_tr_gr_tl
-      }
-  }
+  { \@@_g_copy:nN { graph } \l_@@_tr_tl }
 \cs_new_protected:Npn \fastgraph_tree_solve:
   {
-    \tl_set:Ne \l_@@_tr_gr_tl { \tc_object_item:n { graph } }
-    \tl_if_blank:VTF \l_@@_tr_gr_tl
-      { \tc_object_fail:nnn { missing-key } { } { graph } }
+    \@@_g_read:nn { } { graph }
+    \@@_g_weights:N \c_@@_g_int_regex
+    \bool_lazy_and:nnTF
+      { \tl_if_empty_p:N \l_@@_g_bad_tl }
+      { \int_compare_p:nNn \l_@@_g_n_int = { 0 } }
+      { \tc_object_fail:nnn { missing-key } { graph } { } }
       {
-        \@@_tr_parse:
-        \@@_tr_kruskal:
-        \int_zero:N \l_@@_tr_odd_int
-        \seq_clear:N \l_@@_tr_rts_seq
-        \seq_map_inline:Nn \l_@@_tr_vs_seq
+        \tl_if_empty:NTF \l_@@_g_bad_tl
           {
-            \prop_get:NnN \l_@@_tr_deg_prop {##1} \l_@@_tr_tmp_tl
+            \@@_tr_kruskal:
+            \@@_tr_euler:
+            \@@_tr_hamilton:
+            \@@_tr_colour:
+          }
+          { \@@_g_fail: }
+      }
+  }
+\cs_new:Npn \@@_tr_int:nn #1#2 { \int_use:c { l_@@_tr_ #1 _ #2 _int } }
+\cs_new_protected:Npn \@@_tr_put:nnn #1#2#3
+  {
+    \int_zero_new:c { l_@@_tr_ #1 _ #2 _int }
+    \int_set:cn { l_@@_tr_ #1 _ #2 _int } {#3}
+  }
+%    \end{macrocode}
+%
+% \subsection{Minimum spanning tree}
+%
+% Kruskal. The number |c| of a vertex names its part, and an edge that
+% joins two parts gives both the same number.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_tr_kruskal:
+  {
+    \int_step_inline:nn { \l_@@_g_n_int }
+      { \@@_tr_put:nnn { c } {##1} {##1} }
+    \int_zero:N \l_@@_tr_weight_int
+    \seq_clear:N \l_@@_tr_mst_seq
+    \seq_set_eq:NN \l_@@_tr_sort_seq \l_@@_g_es_seq
+    \seq_sort:Nn \l_@@_tr_sort_seq { \@@_tr_compare:nnnnnn ##1 ##2 }
+    \seq_map_inline:Nn \l_@@_tr_sort_seq { \@@_tr_join:nnn ##1 }
+    \tc_object_put:ne { weight }
+      { \tc_rat_norm:ee { \int_use:N \l_@@_tr_weight_int } { 1 } }
+    \tc_object_put:ne { edges } { \seq_use:Nn \l_@@_tr_mst_seq { , } }
+  }
+% By weight, then by the names of the two ends.
+\cs_new_protected:Npn \@@_tr_compare:nnnnnn #1#2#3#4#5#6
+  {
+    \int_compare:nNnTF {#3} = {#6}
+      {
+        \str_if_eq:eeTF { \@@_g_name:n {#1} } { \@@_g_name:n {#4} }
+          { \@@_tr_compare:nn {#2} {#5} }
+          { \@@_tr_compare:nn {#1} {#4} }
+      }
+      {
+        \int_compare:nNnTF {#3} > {#6}
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+  }
+\cs_new_protected:Npn \@@_tr_compare:nn #1#2
+  {
+    \str_compare:eNeTF { \@@_g_name:n {#1} } > { \@@_g_name:n {#2} }
+      { \sort_return_swapped: } { \sort_return_same: }
+  }
+\cs_new_protected:Npn \@@_tr_join:nnn #1#2#3
+  {
+    \tl_set:Ne \l_@@_tr_cu_tl { \@@_tr_int:nn { c } {#1} }
+    \tl_set:Ne \l_@@_tr_cv_tl { \@@_tr_int:nn { c } {#2} }
+    \int_compare:nNnF { \l_@@_tr_cu_tl } = { \l_@@_tr_cv_tl }
+      {
+        \int_step_inline:nn { \l_@@_g_n_int }
+          {
             \int_compare:nNnT
-              { \int_mod:nn { \l_@@_tr_tmp_tl } { 2 } } = { 1 }
-              { \int_incr:N \l_@@_tr_odd_int }
-            \@@_tr_find:nN {##1} \l_@@_tr_ru_tl
-            \seq_if_in:NVF \l_@@_tr_rts_seq \l_@@_tr_ru_tl
-              { \seq_put_right:NV \l_@@_tr_rts_seq \l_@@_tr_ru_tl }
+              { \@@_tr_int:nn { c } {##1} } = { \l_@@_tr_cu_tl }
+              { \@@_tr_put:nnn { c } {##1} { \l_@@_tr_cv_tl } }
           }
-        \tc_object_put:ne { weight }
-          { \tc_rat_norm:ee { \int_use:N \l_@@_tr_wt_int } { 1 } }
-        \tc_object_put:ne { edges }
-          { \seq_use:Nn \l_@@_tr_mst_seq { , } }
-        \tc_object_put:ne { has-euler }
+        \int_add:Nn \l_@@_tr_weight_int {#3}
+        \seq_put_right:Ne \l_@@_tr_mst_seq
           {
-            \bool_if:nTF
-              {
-                \int_compare_p:n { \seq_count:N \l_@@_tr_rts_seq <= 1 }
-                && ( \int_compare_p:n { \l_@@_tr_odd_int = 0 }
-                     || \int_compare_p:n { \l_@@_tr_odd_int = 2 } )
-              }
-              { true } { false }
+            \@@_g_name:n {#1} - \@@_g_name:n {#2} \c_colon_str
+            \int_eval:n {#3}
           }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Euler and Hamilton}
+%
+% An open or closed Euler trail needs one part and at most two vertices
+% of odd degree. A Hamilton cycle is looked for from the first vertex,
+% always with the lowest number first.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_tr_euler:
+  {
+    \prop_clear:N \l_@@_tr_adj_prop
+    \int_step_inline:nn { \l_@@_g_n_int }
+      { \@@_tr_put:nnn { d } {##1} { 0 } }
+    \seq_map_inline:Nn \l_@@_g_es_seq { \@@_tr_degree:nnn ##1 }
+    \int_zero:N \l_@@_tr_odd_int
+    \int_set:Nn \l_@@_tr_low_int { \c_max_int }
+    \int_step_inline:nn { \l_@@_g_n_int }
+      {
+        \int_if_odd:nT { \@@_tr_int:nn { d } {##1} }
+          { \int_incr:N \l_@@_tr_odd_int }
+        \int_set:Nn \l_@@_tr_low_int
+          {
+            \int_min:nn \l_@@_tr_low_int { \@@_tr_int:nn { d } {##1} }
+          }
+      }
+    \tc_object_put:ne { has-euler }
+      {
+        \bool_lazy_and:nnTF
+          {
+            \int_compare_p:nNn
+              { \seq_count:N \l_@@_tr_mst_seq + 1 } = \l_@@_g_n_int
+          }
+          { \int_compare_p:nNn \l_@@_tr_odd_int < { 3 } }
+          { true } { false }
+      }
+  }
+\cs_new_protected:Npn \@@_tr_degree:nnn #1#2#3
+  {
+    \int_incr:c { l_@@_tr_d_ #1 _int }
+    \int_incr:c { l_@@_tr_d_ #2 _int }
+    \prop_put:Nnn \l_@@_tr_adj_prop { #1 - #2 } { }
+    \prop_put:Nnn \l_@@_tr_adj_prop { #2 - #1 } { }
+  }
+\cs_new_protected:Npn \@@_tr_hamilton:
+  {
+    \bool_set_false:N \l_@@_tr_done_bool
+    \seq_clear:N \l_@@_tr_walk_seq
+    \seq_put_right:Nn \l_@@_tr_walk_seq { 1 }
+    \int_step_inline:nn { \l_@@_g_n_int }
+      { \@@_tr_put:nnn { u } {##1} { 0 } }
+    \bool_lazy_and:nnT
+      { \int_compare_p:nNn \l_@@_g_n_int > { 2 } }
+      { \int_compare_p:nNn \l_@@_tr_low_int > { 1 } }
+      { \@@_tr_step:n { 1 } }
+    \bool_if:NTF \l_@@_tr_done_bool
+      {
+        \seq_put_right:Nn \l_@@_tr_walk_seq { 1 }
+        \seq_set_map:NNn \l_@@_tr_out_seq \l_@@_tr_walk_seq
+          { \@@_g_name:n {##1} }
+        \tc_object_put:nn { has-hamilton } { true }
+        \tc_object_put:ne { cycle } { \seq_use:Nn \l_@@_tr_out_seq { , } }
+      }
+      {
         \tc_object_put:nn { has-hamilton } { false }
         \tc_object_put:nn { cycle } { }
-        \tc_object_put:ne { chromatic }
-          {
-            \bool_if:nTF
-              { \int_compare_p:n { \seq_count:N \l_@@_tr_vs_seq > 1 }
-                && \int_compare_p:n { \l_@@_tr_ne_int > 0 } }
-              { 2 } { 1 }
-          }
-        \tc_object_put:nn { colors } { }
       }
+  }
+\cs_new_protected:Npn \@@_tr_step:n #1
+  {
+    \int_compare:nNnTF
+      { \seq_count:N \l_@@_tr_walk_seq } = \l_@@_g_n_int
+      {
+        \prop_if_in:NnT \l_@@_tr_adj_prop { #1 - 1 }
+          { \bool_set_true:N \l_@@_tr_done_bool }
+      }
+      {
+        \int_step_inline:nnn { 2 } { \l_@@_g_n_int }
+          {
+            \bool_lazy_all:nT
+              {
+                { ! \l_@@_tr_done_bool }
+                { \int_compare_p:nNn { \@@_tr_int:nn { u } {##1} } = { 0 } }
+                { \prop_if_in_p:Nn \l_@@_tr_adj_prop { #1 - ##1 } }
+              }
+              { \@@_tr_go:n {##1} }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_tr_go:n #1
+  {
+    \@@_tr_put:nnn { u } {#1} { 1 }
+    \seq_put_right:Nn \l_@@_tr_walk_seq {#1}
+    \@@_tr_step:n {#1}
+    \bool_if:NF \l_@@_tr_done_bool
+      {
+        \seq_pop_right:NN \l_@@_tr_walk_seq \l_@@_tr_tl
+        \@@_tr_put:nnn { u } {#1} { 0 }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Colouring}
+%
+% The number of colours grows until a colouring exists. A vertex may only
+% use the colours before it and the next one, so equal colourings are not
+% tried twice.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_tr_colour:
+  {
+    \int_step_inline:nn { \l_@@_g_n_int }
+      { \@@_tr_put:nnn { k } {##1} { 0 } }
+    \int_set:Nn \l_@@_tr_kinds_int { 1 }
+    \bool_set_false:N \l_@@_tr_done_bool
+    \bool_until_do:Nn \l_@@_tr_done_bool
+      {
+        \int_incr:N \l_@@_tr_kinds_int
+        \@@_tr_paint:nn { 1 } { 0 }
+      }
+    \tc_object_put:ne { chromatic } { \int_use:N \l_@@_tr_kinds_int }
+    \seq_clear:N \l_@@_tr_out_seq
+    \int_step_inline:nn { \l_@@_g_n_int }
+      {
+        \seq_put_right:Ne \l_@@_tr_out_seq { \@@_tr_int:nn { k } {##1} }
+      }
+    \tc_object_put:ne { colors } { \seq_use:Nn \l_@@_tr_out_seq { , } }
+  }
+\cs_new_protected:Npn \@@_tr_paint:nn #1#2
+  {
+    \int_compare:nNnTF {#1} > \l_@@_g_n_int
+      { \bool_set_true:N \l_@@_tr_done_bool }
+      {
+        \int_step_inline:nn
+          { \int_min:nn \l_@@_tr_kinds_int { #2 + 1 } }
+          {
+            \bool_if:NF \l_@@_tr_done_bool
+              { \@@_tr_try:nnn {#1} {#2} {##1} }
+          }
+      }
+  }
+\cs_generate_variant:Nn \@@_tr_paint:nn { ee }
+\cs_new_protected:Npn \@@_tr_try:nnn #1#2#3
+  {
+    \bool_set_true:N \l_@@_tr_free_bool
+    \seq_map_inline:Nn \l_@@_g_es_seq { \@@_tr_clash:nnnnn {#1} {#3} ##1 }
+    \bool_if:NT \l_@@_tr_free_bool
+      {
+        \@@_tr_put:nnn { k } {#1} {#3}
+        \@@_tr_paint:ee { \int_eval:n { #1 + 1 } }
+          { \int_max:nn {#2} {#3} }
+        \bool_if:NF \l_@@_tr_done_bool
+          { \@@_tr_put:nnn { k } {#1} { 0 } }
+      }
+  }
+\cs_new_protected:Npn \@@_tr_clash:nnnnn #1#2#3#4#5
+  {
+    \bool_lazy_or:nnT
+      {
+        \bool_lazy_and_p:nn { \int_compare_p:nNn {#3} = {#1} }
+          { \int_compare_p:nNn { \@@_tr_int:nn { k } {#4} } = {#2} }
+      }
+      {
+        \bool_lazy_and_p:nn { \int_compare_p:nNn {#4} = {#1} }
+          { \int_compare_p:nNn { \@@_tr_int:nn { k } {#3} } = {#2} }
+      }
+      { \bool_set_false:N \l_@@_tr_free_bool }
   }
 %</code>
 %    \end{macrocode}

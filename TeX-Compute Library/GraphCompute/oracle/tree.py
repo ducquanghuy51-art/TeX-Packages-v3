@@ -1,5 +1,7 @@
 """Oracle của Tree (fastgraph). Viết từ định nghĩa toán, không từ mã TeX (luật T11)."""
+import re
 import sys
+from itertools import permutations, product
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
@@ -19,13 +21,15 @@ def _parse_graph(raw):
             continue
         if ":" in t:
             edge_s, w_s = t.split(":", 1)
+            if not re.fullmatch(r"[+-]?\d+", w_s.strip()):
+                raise Fail("bad-input")
             w = int(w_s.strip())
         else:
             edge_s, w = t, 1
         if "-" not in edge_s:
             raise Fail("bad-input")
         u, v = [p.strip() for p in edge_s.split("-", 1)]
-        if not u or not v:
+        if not u or not v or u == v or "-" in v:
             raise Fail("bad-input")
         if u not in vs:
             vs.append(u)
@@ -33,6 +37,28 @@ def _parse_graph(raw):
             vs.append(v)
         es.append((w, u, v))
     return vs, es
+
+
+def _hamilton(vs, es):
+    """Chu trình đầu tiên theo thứ tự từ điển của số thứ tự đỉnh."""
+    near = {frozenset((u, v)) for _w, u, v in es}
+    if len(vs) < 3:
+        return []
+    for tail in permutations(vs[1:]):
+        walk = [vs[0], *tail, vs[0]]
+        if all(frozenset(p) in near for p in zip(walk, walk[1:])):
+            return walk
+    return []
+
+
+def _colouring(vs, es):
+    """Số màu nhỏ nhất và cách tô đầu tiên theo thứ tự từ điển."""
+    pos = {v: i for i, v in enumerate(vs)}
+    for k in range(1, len(vs) + 1):
+        for pick in product(range(1, k + 1), repeat=len(vs)):
+            if all(pick[pos[u]] != pick[pos[v]] for _w, u, v in es):
+                return k, pick
+    raise AssertionError
 
 
 def solve(graph=None, prufer=None, op=None):
@@ -68,14 +94,17 @@ def solve(graph=None, prufer=None, op=None):
     roots = {find(v) for v in vs}
     has_euler = (len(roots) <= 1) and (odd == 0 or odd == 2)
 
+    walk = _hamilton(vs, es)
+    kinds, pick = _colouring(vs, es)
+
     return {
         "weight": str(total_w),
         "edges": ",".join(mst_edges),
         "has-euler": "true" if has_euler else "false",
-        "has-hamilton": "false",
-        "cycle": "",
-        "chromatic": "2" if len(vs) > 1 and len(es) > 0 else "1",
-        "colors": "",
+        "has-hamilton": "true" if walk else "false",
+        "cycle": ",".join(walk),
+        "chromatic": str(kinds),
+        "colors": ",".join(map(str, pick)),
     }
 
 
@@ -87,6 +116,9 @@ EDGE = [
     {"graph": "A-B:2, B-C:3"},
     {"graph": "A-B:1, B-C:2, A-C:5"},
     {"graph": "A-B:4, B-C:1, C-D:2, A-D:3"},
+    {"graph": "A-B:3, B-C:1, C-D:4, D-A:2, A-C:5, B-D:6"},
+    {"graph": "A-B:1, B-C:2, C-A:3, C-D:4, D-E:2, E-C:5"},
+    {"graph": "A-B:-2, B-C, C-A:1"},
 ]
 
 EXAMPLES = [
@@ -99,7 +131,7 @@ EXAMPLES = [
             "has-hamilton": "false",
             "cycle": "",
             "chromatic": "2",
-            "colors": "",
+            "colors": "1,2,1",
         },
     ),
 ]

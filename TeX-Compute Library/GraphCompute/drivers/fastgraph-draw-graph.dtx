@@ -24,16 +24,382 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastgraph>
-
+\seq_new:N \l_@@_gd_row_seq
+\seq_new:N \l_@@_gd_try_seq
+\seq_new:N \l_@@_gd_tag_seq
+\prop_new:N \l_@@_gd_hot_prop
+\prop_new:N \l_@@_gd_pair_prop
+\int_new:N \l_@@_gd_cross_int
+\int_new:N \l_@@_gd_best_int
+\int_new:N \l_@@_gd_k_int
+\bool_new:N \l_@@_gd_dir_bool
+\bool_new:N \l_@@_gd_go_bool
+\bool_new:N \l_@@_gd_two_bool
+\tl_new:N \l_@@_gd_tl
+\tl_new:N \l_@@_gd_name_tl
+\clist_map_inline:nn { x , y , s , near , far , r , dx , dy , bx , by }
+  { \fp_new:c { l_@@_gd_ #1 _fp } }
+%    \end{macrocode}
+%
+% \subsection{Places of the vertices}
+%
+% The vertices stand on a circle, so no edge can run through a third
+% vertex. Moving one vertex at a time removes crossings. A complete
+% bipartite graph has two rows.
+%    \begin{macrocode}
+\cs_new:Npn \@@_gd_int:nn #1#2 { \int_use:c { l_@@_gd_ #1 _ #2 _int } }
+\cs_new:Npn \@@_gd_fp:nn #1#2 { \fp_use:c { l_@@_gd_ #1 _ #2 _fp } }
+\cs_new_protected:Npn \@@_gd_place:nnn #1#2#3
+  {
+    \fp_zero_new:c { l_@@_gd_x_ #1 _fp }
+    \fp_zero_new:c { l_@@_gd_y_ #1 _fp }
+    \fp_set:cn { l_@@_gd_x_ #1 _fp } { round ( #2 , 4 ) + 0 }
+    \fp_set:cn { l_@@_gd_y_ #1 _fp } { round ( #3 , 4 ) + 0 }
+  }
+\cs_new_protected:Npn \@@_gd_layout:
+  {
+    \@@_gd_bipartite:
+    \bool_if:NTF \l_@@_gd_two_bool
+      { \@@_gd_rows: }
+      {
+        \seq_clear:N \l_@@_gd_row_seq
+        \int_step_inline:nn { \l_@@_g_n_int }
+          { \seq_put_right:Nn \l_@@_gd_row_seq {##1} }
+        \int_compare:nT { 3 < \l_@@_g_n_int < 10 } { \@@_gd_untangle: }
+        \int_zero:N \l_@@_gd_k_int
+        \seq_map_function:NN \l_@@_gd_row_seq \@@_gd_ring:n
+      }
+  }
+% An even ring has a flat top, an odd one a vertex on top.
+\cs_new_protected:Npn \@@_gd_ring:n #1
+  {
+    \fp_set:Nn \l_@@_gd_s_fp
+      {
+        90 + ( \int_if_odd:nTF { \l_@@_g_n_int } { 0 } { 180 }
+          - 360 * \l_@@_gd_k_int ) / \l_@@_g_n_int
+      }
+    \@@_gd_place:nnn {#1}
+      { cosd ( \l_@@_gd_s_fp ) } { sind ( \l_@@_gd_s_fp ) }
+    \int_incr:N \l_@@_gd_k_int
+  }
+\cs_new_protected:Npn \@@_gd_untangle:
+  {
+    \@@_gd_cross:N \l_@@_gd_row_seq
+    \int_set_eq:NN \l_@@_gd_best_int \l_@@_gd_cross_int
+    \bool_set_true:N \l_@@_gd_go_bool
+    \bool_while_do:nn
+      {
+        \l_@@_gd_go_bool
+        && \int_compare_p:nNn \l_@@_gd_best_int > { 0 }
+      }
+      {
+        \bool_set_false:N \l_@@_gd_go_bool
+        \int_step_inline:nnn { 2 } { \l_@@_g_n_int }
+          {
+            \int_step_inline:nnn { 2 } { \l_@@_g_n_int }
+              {
+                \int_compare:nNnF {##1} = {####1}
+                  { \@@_gd_move:nn {##1} {####1} }
+              }
+          }
+      }
+  }
+% The vertex at place |#1| goes to place |#2| if that saves a crossing.
+\cs_new_protected:Npn \@@_gd_move:nn #1#2
+  {
+    \seq_clear:N \l_@@_gd_try_seq
+    \tl_set:Ne \l_@@_gd_tl { \seq_item:Nn \l_@@_gd_row_seq {#1} }
+    \seq_map_inline:Nn \l_@@_gd_row_seq
+      {
+        \str_if_eq:VnF \l_@@_gd_tl {##1}
+          {
+            \@@_gd_move_in:n {#2}
+            \seq_put_right:Nn \l_@@_gd_try_seq {##1}
+          }
+      }
+    \@@_gd_move_in:n {#2}
+    \@@_gd_cross:N \l_@@_gd_try_seq
+    \int_compare:nNnT \l_@@_gd_cross_int < \l_@@_gd_best_int
+      {
+        \int_set_eq:NN \l_@@_gd_best_int \l_@@_gd_cross_int
+        \seq_set_eq:NN \l_@@_gd_row_seq \l_@@_gd_try_seq
+        \bool_set_true:N \l_@@_gd_go_bool
+      }
+  }
+\cs_new_protected:Npn \@@_gd_move_in:n #1
+  {
+    \int_compare:nNnT { \seq_count:N \l_@@_gd_try_seq + 1 } = {#1}
+      { \seq_put_right:NV \l_@@_gd_try_seq \l_@@_gd_tl }
+  }
+% Every crossing is counted twice.
+\cs_new_protected:Npn \@@_gd_cross:N #1
+  {
+    \int_zero:N \l_@@_gd_k_int
+    \seq_map_inline:Nn #1
+      {
+        \int_incr:N \l_@@_gd_k_int
+        \int_zero_new:c { l_@@_gd_at_ ##1 _int }
+        \int_set_eq:cN { l_@@_gd_at_ ##1 _int } \l_@@_gd_k_int
+      }
+    \int_zero:N \l_@@_gd_cross_int
+    \seq_map_inline:Nn \l_@@_g_es_seq
+      {
+        \seq_map_inline:Nn \l_@@_g_es_seq
+          { \@@_gd_cross:nnnnnn ##1 ####1 }
+      }
+  }
+\cs_new:Npn \@@_gd_side:nnn #1#2#3
+  {
+    \int_compare:nNnTF
+      {
+        ( \@@_gd_int:nn { at } {#1} - \@@_gd_int:nn { at } {#2} )
+        * ( \@@_gd_int:nn { at } {#1} - \@@_gd_int:nn { at } {#3} )
+      }
+      < { 0 } { 1 } { 0 }
+  }
+\cs_new_protected:Npn \@@_gd_cross:nnnnnn #1#2#3#4#5#6
+  {
+    \int_compare:nNnF { (#1-#4) * (#1-#5) * (#2-#4) * (#2-#5) } = { 0 }
+      {
+        \int_compare:nNnF { \@@_gd_side:nnn {#4} {#1} {#2} }
+          = { \@@_gd_side:nnn {#5} {#1} {#2} }
+          { \int_incr:N \l_@@_gd_cross_int }
+      }
+  }
+%    \end{macrocode}
+%
+% The second row holds the neighbours of the first vertex. The graph is
+% complete bipartite if every edge joins the rows and none is missing.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_gd_bipartite:
+  {
+    \prop_clear:N \l_@@_gd_hot_prop
+    \prop_clear:N \l_@@_gd_pair_prop
+    \seq_map_inline:Nn \l_@@_g_es_seq { \@@_gd_from_first:nnn ##1 }
+    \bool_set_true:N \l_@@_gd_two_bool
+    \seq_map_inline:Nn \l_@@_g_es_seq { \@@_gd_between:nnn ##1 }
+    \int_set:Nn \l_@@_gd_k_int { \prop_count:N \l_@@_gd_hot_prop }
+    \int_set:Nn \l_@@_gd_best_int { \l_@@_g_n_int - \l_@@_gd_k_int }
+    \bool_lazy_all:nF
+      {
+        {
+          \int_compare_p:n
+            { \int_min:nn \l_@@_gd_k_int \l_@@_gd_best_int > 1 }
+        }
+        { \int_compare_p:nNn \l_@@_g_n_int > { 4 } }
+        {
+          \int_compare_p:nNn { \prop_count:N \l_@@_gd_pair_prop }
+            = { \l_@@_gd_k_int * \l_@@_gd_best_int }
+        }
+      }
+      { \bool_set_false:N \l_@@_gd_two_bool }
+  }
+\cs_new_protected:Npn \@@_gd_from_first:nnn #1#2#3
+  {
+    \int_compare:nNnT {#1} = { 1 }
+      { \prop_put:Nnn \l_@@_gd_hot_prop {#2} { } }
+    \int_compare:nNnT {#2} = { 1 }
+      { \prop_put:Nnn \l_@@_gd_hot_prop {#1} { } }
+  }
+\cs_new_protected:Npn \@@_gd_between:nnn #1#2#3
+  {
+    \bool_xor:nnTF
+      { \prop_if_in_p:Nn \l_@@_gd_hot_prop {#1} }
+      { \prop_if_in_p:Nn \l_@@_gd_hot_prop {#2} }
+      {
+        \exp_args:NNe \prop_put:Nnn \l_@@_gd_pair_prop
+          { \int_min:nn {#1} {#2} - \int_max:nn {#1} {#2} } { }
+      }
+      { \bool_set_false:N \l_@@_gd_two_bool }
+  }
+\cs_new_protected:Npn \@@_gd_rows:
+  {
+    \int_set_eq:NN \l_@@_gd_cross_int \l_@@_gd_k_int
+    \int_zero:N \l_@@_gd_k_int
+    \int_step_inline:nn { \l_@@_g_n_int }
+      {
+        \prop_if_in:NnF \l_@@_gd_hot_prop {##1}
+          { \@@_gd_in_row:nnn {##1} { \l_@@_gd_best_int } { 0.85 } }
+      }
+    \int_zero:N \l_@@_gd_k_int
+    \int_step_inline:nn { \l_@@_g_n_int }
+      {
+        \prop_if_in:NnT \l_@@_gd_hot_prop {##1}
+          { \@@_gd_in_row:nnn {##1} { \l_@@_gd_cross_int } { - 0.85 } }
+      }
+  }
+\cs_new_protected:Npn \@@_gd_in_row:nnn #1#2#3
+  {
+    \@@_gd_place:nnn {#1} { 2 * \l_@@_gd_k_int / ( #2 - 1 ) - 1 } {#3}
+    \int_incr:N \l_@@_gd_k_int
+  }
+%    \end{macrocode}
+%
+% \subsection{Places of the weights}
+%
+% A weight stands on its edge, in a gap of the line. It slides along the
+% edge until no other edge and no other weight is near.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_gd_tag:nnn #1#2#3
+  {
+    \tl_if_empty:nF {#3}
+      {
+        \fp_set:Nn \l_@@_gd_far_fp { -1 }
+        \clist_map_inline:nn { 0.5 , 0.4 , 0.6 , 0.33 , 0.67 , 0.26 , 0.74 }
+          {
+            \fp_compare:nNnT \l_@@_gd_far_fp < { 0.2 }
+              { \@@_gd_slide:nnn {#1} {#2} {##1} }
+          }
+        \seq_put_right:Ne \l_@@_gd_tag_seq
+          {
+            { \fp_use:N \l_@@_gd_bx_fp } { \fp_use:N \l_@@_gd_by_fp }
+            {#3}
+          }
+      }
+  }
+\cs_new:Npn \@@_gd_between:nnnn #1#2#3#4
+  {
+    ( 1 - #4 ) * \@@_gd_fp:nn {#1} {#2} + #4 * \@@_gd_fp:nn {#1} {#3}
+  }
+\cs_new_protected:Npn \@@_gd_slide:nnn #1#2#3
+  {
+    \fp_set:Nn \l_@@_gd_x_fp { \@@_gd_between:nnnn { x } {#1} {#2} {#3} }
+    \fp_set:Nn \l_@@_gd_y_fp { \@@_gd_between:nnnn { y } {#1} {#2} {#3} }
+    \fp_set:Nn \l_@@_gd_near_fp { 1 }
+    \seq_map_inline:Nn \l_@@_g_es_seq
+      { \@@_gd_edge_gap:nnnnn {#1} {#2} ##1 }
+    \seq_map_inline:Nn \l_@@_gd_tag_seq { \@@_gd_tag_gap:nnn ##1 }
+    \fp_compare:nNnT \l_@@_gd_near_fp > { \l_@@_gd_far_fp + 0.001 }
+      {
+        \fp_set_eq:NN \l_@@_gd_far_fp \l_@@_gd_near_fp
+        \fp_set_eq:NN \l_@@_gd_bx_fp \l_@@_gd_x_fp
+        \fp_set_eq:NN \l_@@_gd_by_fp \l_@@_gd_y_fp
+      }
+  }
+\cs_new_protected:Npn \@@_gd_tag_gap:nnn #1#2#3
+  {
+    \fp_set:Nn \l_@@_gd_near_fp
+      {
+        min ( \l_@@_gd_near_fp ,
+          0.7 * sqrt ( ( \l_@@_gd_x_fp - #1 ) ^ 2
+                       + ( \l_@@_gd_y_fp - #2 ) ^ 2 ) )
+      }
+  }
+% The distance to another edge. Edges with the same ends do not count.
+\cs_new_protected:Npn \@@_gd_edge_gap:nnnnn #1#2#3#4#5
+  {
+    \bool_lazy_or:nnF
+      { \str_if_eq_p:nn { #1 - #2 } { #3 - #4 } }
+      { \str_if_eq_p:nn { #1 - #2 } { #4 - #3 } }
+      {
+        \fp_set:Nn \l_@@_gd_dx_fp
+          { \@@_gd_fp:nn { x } {#4} - \@@_gd_fp:nn { x } {#3} }
+        \fp_set:Nn \l_@@_gd_dy_fp
+          { \@@_gd_fp:nn { y } {#4} - \@@_gd_fp:nn { y } {#3} }
+        \fp_set:Nn \l_@@_gd_r_fp
+          {
+            min ( 1 , max ( 0 ,
+              ( ( \l_@@_gd_x_fp - \@@_gd_fp:nn { x } {#3} )
+                * \l_@@_gd_dx_fp
+                + ( \l_@@_gd_y_fp - \@@_gd_fp:nn { y } {#3} )
+                * \l_@@_gd_dy_fp )
+              / ( \l_@@_gd_dx_fp ^ 2 + \l_@@_gd_dy_fp ^ 2 ) ) )
+          }
+        \fp_set:Nn \l_@@_gd_near_fp
+          {
+            min ( \l_@@_gd_near_fp , sqrt (
+              ( \l_@@_gd_x_fp - \@@_gd_fp:nn { x } {#3}
+                - \l_@@_gd_r_fp * \l_@@_gd_dx_fp ) ^ 2
+              + ( \l_@@_gd_y_fp - \@@_gd_fp:nn { y } {#3}
+                - \l_@@_gd_r_fp * \l_@@_gd_dy_fp ) ^ 2 ) )
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{The figure}
+%
+% The prop |hot| has the pairs of ends of the edges to show in relief,
+% and |#1| is a text for the foot of the figure.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_gd_draw:n #1
+  {
+    \@@_gd_nodes:
+    \seq_map_inline:Nn \l_@@_g_es_seq { \@@_gd_plain:nnn ##1 }
+    \seq_map_inline:Nn \l_@@_g_es_seq { \@@_gd_strong:nnn ##1 }
+    \seq_clear:N \l_@@_gd_tag_seq
+    \seq_map_inline:Nn \l_@@_g_es_seq { \@@_gd_tag:nnn ##1 }
+    \seq_map_inline:Nn \l_@@_gd_tag_seq { \@@_gd_weight:nnn ##1 }
+    \tl_if_empty:nF {#1}
+      {
+        \tc_draw_label:nnnn { label } { ( 0 , -1.3 ) }
+          { anchor=north } {#1}
+      }
+    \tc_draw_end:
+  }
+\cs_generate_variant:Nn \@@_gd_draw:n { e }
+\cs_new_protected:Npn \@@_gd_nodes:
+  {
+    \tc_draw_begin:n { -1.3 , 1.3 , -1.3 , 1.3 }
+    \int_step_function:nN { \l_@@_g_n_int } \@@_gd_node:n
+  }
+\cs_new_protected:Npn \@@_gd_put:nnn #1#2#3
+  { \tc_draw_node:nnnn { graph.node } {#1} {#2} {#3} }
+\cs_generate_variant:Nn \@@_gd_put:nnn { nee }
+% One letter is a mathematical name; a longer name is a word.
+\cs_new_protected:Npn \@@_gd_node:n #1
+  {
+    \tl_set:Ne \l_@@_gd_name_tl { \@@_g_name:n {#1} }
+    \@@_gd_put:nee { v#1 }
+      { ( \@@_gd_fp:nn { x } {#1} , \@@_gd_fp:nn { y } {#1} ) }
+      {
+        \int_compare:nNnTF { \str_count:V \l_@@_gd_name_tl } = { 1 }
+          { $ \l_@@_gd_name_tl $ } { \l_@@_gd_name_tl }
+      }
+  }
+\cs_new_protected:Npn \@@_gd_plain:nnn #1#2#3
+  {
+    \prop_if_in:NnF \l_@@_gd_hot_prop { #1 - #2 }
+      {
+        \bool_if:NTF \l_@@_gd_dir_bool
+          { \tc_draw_edge:nnnn { graph.arc } { v#1 } { v#2 } { } }
+          { \tc_draw_edge:nnnn { graph.edge } { v#1 } { v#2 } { } }
+      }
+  }
+\cs_new_protected:Npn \@@_gd_strong:nnn #1#2#3
+  {
+    \prop_if_in:NnT \l_@@_gd_hot_prop { #1 - #2 }
+      { \tc_draw_edge:nnnn { graph.edge.highlight } { v#1 } { v#2 } { } }
+  }
+\cs_new_protected:Npn \@@_gd_weight:nnn #1#2#3
+  {
+    \tc_draw_label:nnnn { graph.label } { ( #1 , #2 ) }
+      { anchor=center } { $#3$ }
+  }
+\cs_new_protected:Npn \@@_gd_mark:nn #1#2
+  {
+    \tl_set:Ne \l_@@_gd_tl
+      {
+        \prop_item:Nn \l_@@_g_ix_prop {#1} -
+        \prop_item:Nn \l_@@_g_ix_prop {#2}
+      }
+    \prop_put:NVn \l_@@_gd_hot_prop \l_@@_gd_tl { }
+  }
+\cs_new_protected:Npn \@@_gd_hot:nn #1#2
+  {
+    \@@_gd_mark:nn {#1} {#2}
+    \@@_gd_mark:nn {#2} {#1}
+  }
+\cs_generate_variant:Nn \@@_gd_hot:nn { VV , Vn }
 \cs_new_protected:Npn \fastgraph_graph_draw:
   {
-    \tc_draw_begin:n { -2 , 2 , -2 , 2 }
-    \tc_draw_node:nnnn { tree.node } { n1 } { (-1,0) } { $A$ }
-    \tc_draw_node:nnnn { tree.node } { n2 } { (0,1) } { $B$ }
-    \tc_draw_node:nnnn { tree.node } { n3 } { (1,0) } { $C$ }
-    \tc_draw_edge:nnnn { edge } { n1 } { n2 } { }
-    \tc_draw_edge:nnnn { edge } { n2 } { n3 } { }
-    \tc_draw_end:
+    \@@_g_read:nn { vertices } { edges }
+    \tl_set:Ne \l_@@_gd_tl { \tc_object_item:n { directed } }
+    \bool_set:Nn \l_@@_gd_dir_bool
+      { \str_if_eq_p:Vn \l_@@_gd_tl { true } }
+    \@@_gd_layout:
+    \prop_clear:N \l_@@_gd_hot_prop
+    \@@_gd_draw:n { }
   }
 %</code>
 %    \end{macrocode}

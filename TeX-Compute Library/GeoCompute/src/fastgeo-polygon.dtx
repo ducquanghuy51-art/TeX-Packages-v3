@@ -31,74 +31,97 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastgeo>
-\tl_new:N \l_@@_pg_pts_tl
-\tl_new:N \l_@@_pg_tmp_tl
-\seq_new:N \l_@@_pg_raw_seq
-\seq_new:N \l_@@_pg_mt_seq
-\fp_new:N \l_@@_pg_xa_fp
-\fp_new:N \l_@@_pg_ya_fp
-\fp_new:N \l_@@_pg_xb_fp
-\fp_new:N \l_@@_pg_yb_fp
+\tl_new:N \l_@@_pg_tl
+\int_new:N \l_@@_pg_n_int
+\int_new:N \l_@@_pg_b_int
+\int_new:N \l_@@_pg_c_int
 \fp_new:N \l_@@_pg_sa_fp
 \fp_new:N \l_@@_pg_pr_fp
-\int_new:N \l_@@_pg_n_int
-\int_new:N \l_@@_pg_nx_int
-\regex_const:Nn \c_@@_pg_pt_regex
-  { \( \s* ( [+\-]? \d+ (?: \. \d+ )? ) \s* ,
-    \s* ( [+\-]? \d+ (?: \. \d+ )? ) \s* \) }
-\regex_const:Nn \c_@@_pg_all_regex
-  { \( [^\(\)]+ \) }
+\fp_new:N \l_@@_pg_ux_fp
+\fp_new:N \l_@@_pg_uy_fp
+\fp_new:N \l_@@_pg_vx_fp
+\fp_new:N \l_@@_pg_vy_fp
+\fp_new:N \l_@@_pg_t_fp
+\fp_new:N \l_@@_pg_turn_fp
+\fp_new:N \l_@@_pg_lo_fp
+\fp_new:N \l_@@_pg_hi_fp
 \cs_new_protected:Npn \fastgeo_polygon_define:
-  {
-    \tc_key_get:nN { points } \l_@@_pg_pts_tl
-    \tc_object_put:nV { points } \l_@@_pg_pts_tl
-  }
+  { \@@_copy:nN { points } \l_@@_pg_tl }
 \cs_new_protected:Npn \fastgeo_polygon_solve:
   {
-    \tl_set:Ne \l_@@_pg_pts_tl { \tc_object_item:n { points } }
-    \regex_extract_all:NVN \c_@@_pg_all_regex
-      \l_@@_pg_pts_tl \l_@@_pg_raw_seq
-    \int_set:Nn \l_@@_pg_n_int { \seq_count:N \l_@@_pg_raw_seq }
-    \int_compare:nTF { \l_@@_pg_n_int >= 3 }
+    \@@_points:n { points }
+    \int_set:Nn \l_@@_pg_n_int { \@@_ps_count: }
+    \int_compare:nNnTF \l_@@_pg_n_int > { 2 }
       { \@@_pg_compute: }
-      { \tc_object_fail:nnn { bad-input } { } { points } }
+      { \@@_bad:nn { points } { point } }
   }
+% The number of a vertex, counted round the polygon.
+\cs_new:Npn \@@_pg_wrap:n #1
+  { \int_eval:n { \int_mod:nn { #1 - 1 } { \l_@@_pg_n_int } + 1 } }
 \cs_new_protected:Npn \@@_pg_compute:
   {
     \fp_zero:N \l_@@_pg_sa_fp
     \fp_zero:N \l_@@_pg_pr_fp
-    \int_step_inline:nn { \l_@@_pg_n_int }
-      {
-        \int_set:Nn \l_@@_pg_nx_int
-          { \int_compare:nNnTF {##1} = { \l_@@_pg_n_int }
-              { 1 } { ##1 + 1 } }
-        \tl_set:Ne \l_@@_pg_tmp_tl
-          { \seq_item:Nn \l_@@_pg_raw_seq {##1} }
-        \regex_extract_once:NVN \c_@@_pg_pt_regex
-          \l_@@_pg_tmp_tl \l_@@_pg_mt_seq
-        \fp_set:Nn \l_@@_pg_xa_fp { \seq_item:Nn \l_@@_pg_mt_seq { 2 } }
-        \fp_set:Nn \l_@@_pg_ya_fp { \seq_item:Nn \l_@@_pg_mt_seq { 3 } }
-        \tl_set:Ne \l_@@_pg_tmp_tl
-          { \seq_item:Nn \l_@@_pg_raw_seq { \l_@@_pg_nx_int } }
-        \regex_extract_once:NVN \c_@@_pg_pt_regex
-          \l_@@_pg_tmp_tl \l_@@_pg_mt_seq
-        \fp_set:Nn \l_@@_pg_xb_fp { \seq_item:Nn \l_@@_pg_mt_seq { 2 } }
-        \fp_set:Nn \l_@@_pg_yb_fp { \seq_item:Nn \l_@@_pg_mt_seq { 3 } }
-        \fp_add:Nn \l_@@_pg_sa_fp
-          { \l_@@_pg_xa_fp * \l_@@_pg_yb_fp
-            - \l_@@_pg_xb_fp * \l_@@_pg_ya_fp }
-        \fp_add:Nn \l_@@_pg_pr_fp
-          { sqrt ( ( \l_@@_pg_xb_fp - \l_@@_pg_xa_fp )^2
-                   + ( \l_@@_pg_yb_fp - \l_@@_pg_ya_fp )^2 ) }
-      }
+    \fp_zero:N \l_@@_pg_turn_fp
+    \fp_zero:N \l_@@_pg_lo_fp
+    \fp_zero:N \l_@@_pg_hi_fp
+    \int_step_function:nN { \l_@@_pg_n_int } \@@_pg_side:n
     \fp_set:Nn \l_@@_pg_sa_fp { \l_@@_pg_sa_fp / 2 }
-    \tc_object_put:ne { area }
-      { \fp_eval:n { round ( abs ( \l_@@_pg_sa_fp ) , 6 ) } }
-    \tc_object_put:ne { signed-area }
-      { \fp_eval:n { round ( \l_@@_pg_sa_fp , 6 ) } }
-    \tc_object_put:ne { perimeter }
-      { \fp_eval:n { round ( \l_@@_pg_pr_fp , 6 ) } }
-    \tc_object_put:nn { is-convex } { true }
+    \tc_object_put:ne { area } { \@@_num:n { abs ( \l_@@_pg_sa_fp ) } }
+    \tc_object_put:ne { signed-area } { \@@_num:n { \l_@@_pg_sa_fp } }
+    \tc_object_put:ne { perimeter } { \@@_num:n { \l_@@_pg_pr_fp } }
+    \tc_object_put:ne { is-convex }
+      {
+        \bool_lazy_and:nnTF
+          { \fp_compare_p:nNn { \l_@@_pg_lo_fp * \l_@@_pg_hi_fp } = { 0 } }
+          {
+            \fp_compare_p:nNn
+              { abs ( abs ( \l_@@_pg_turn_fp ) - 360 ) } < { 1 }
+          }
+          { true } { false }
+      }
+  }
+%    \end{macrocode}
+%
+% A polygon is convex when it always turns the same way and turns once.
+% A corner that folds back counts as a turn in both ways.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_pg_side:n #1
+  {
+    \int_set:Nn \l_@@_pg_b_int { \@@_pg_wrap:n { #1 + 1 } }
+    \int_set:Nn \l_@@_pg_c_int { \@@_pg_wrap:n { #1 + 2 } }
+    \fp_set:Nn \l_@@_pg_ux_fp
+      { \@@_px:n { \l_@@_pg_b_int } - \@@_px:n {#1} }
+    \fp_set:Nn \l_@@_pg_uy_fp
+      { \@@_py:n { \l_@@_pg_b_int } - \@@_py:n {#1} }
+    \fp_set:Nn \l_@@_pg_vx_fp
+      { \@@_px:n { \l_@@_pg_c_int } - \@@_px:n { \l_@@_pg_b_int } }
+    \fp_set:Nn \l_@@_pg_vy_fp
+      { \@@_py:n { \l_@@_pg_c_int } - \@@_py:n { \l_@@_pg_b_int } }
+    \fp_add:Nn \l_@@_pg_sa_fp
+      {
+        \@@_px:n {#1} * \@@_py:n { \l_@@_pg_b_int }
+        - \@@_px:n { \l_@@_pg_b_int } * \@@_py:n {#1}
+      }
+    \fp_add:Nn \l_@@_pg_pr_fp
+      { sqrt ( \l_@@_pg_ux_fp ^ 2 + \l_@@_pg_uy_fp ^ 2 ) }
+    \fp_set:Nn \l_@@_pg_t_fp
+      {
+        atand
+          (
+            round ( \l_@@_pg_ux_fp * \l_@@_pg_vy_fp
+                    - \l_@@_pg_uy_fp * \l_@@_pg_vx_fp , 10 ) + 0 ,
+            \l_@@_pg_ux_fp * \l_@@_pg_vx_fp
+            + \l_@@_pg_uy_fp * \l_@@_pg_vy_fp
+          )
+      }
+    \fp_add:Nn \l_@@_pg_turn_fp { \l_@@_pg_t_fp }
+    \fp_set:Nn \l_@@_pg_lo_fp
+      {
+        min ( \l_@@_pg_lo_fp ,
+          abs ( \l_@@_pg_t_fp ) = 180 ? -1 : \l_@@_pg_t_fp )
+      }
+    \fp_set:Nn \l_@@_pg_hi_fp { max ( \l_@@_pg_hi_fp , \l_@@_pg_t_fp ) }
   }
 %</code>
 %    \end{macrocode}

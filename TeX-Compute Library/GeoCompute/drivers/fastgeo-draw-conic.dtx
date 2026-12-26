@@ -24,14 +24,60 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastgeo>
-
+\tl_new:N \l_@@_ndr_tl
+\fp_new:N \l_@@_ndr_x_fp
+\fp_new:N \l_@@_ndr_y_fp
 \cs_new_protected:Npn \fastgeo_conic_draw:
   {
-    \tc_draw_begin:n { -6 , 6 , -4 , 4 }
-    \tc_draw_axes:n { xy }
-    \tc_draw_circle:nnn { curve } { (0,0) } { 3 }
-    \tc_draw_point:nnn { point } { (0,0) } { $O$ }
+    \@@_cn_read:
+    \fp_set:Nn \l_@@_ndr_x_fp { \@@_px:n { 1 } }
+    \fp_set:Nn \l_@@_ndr_y_fp { \@@_py:n { 1 } }
+    \@@_view_start:
+    \@@_view_add:nn { \l_@@_ndr_x_fp - \l_@@_cn_p_fp }
+      { \l_@@_ndr_y_fp - \l_@@_cn_q_fp }
+    \@@_view_add:nn { \l_@@_ndr_x_fp + \l_@@_cn_p_fp }
+      { \l_@@_ndr_y_fp + \l_@@_cn_q_fp }
+    \@@_view_open:
+    \@@_ndr_axes:
+    \tl_clear:N \l_@@_ndr_tl
+    \int_step_function:nnnN { 0 } { 4 } { 356 } \@@_ndr_add:n
+    \tc_draw_polygon:ne { curve } { \l_@@_ndr_tl }
+    \@@_view_dot:nn { \l_@@_ndr_x_fp } { \l_@@_ndr_y_fp }
+    \@@_view_tag:nnnnn { \l_@@_ndr_x_fp } { \l_@@_ndr_y_fp }
+      { 0.7 } { 0.7 } { $I$ }
+    \fp_compare:nNnT \l_@@_cn_c_fp > { 0 }
+      {
+        \@@_points:n { foci }
+        \@@_ndr_focus:n { 1 }
+        \@@_ndr_focus:n { 2 }
+      }
     \tc_draw_end:
+  }
+% A point every four degrees.
+\cs_new_protected:Npn \@@_ndr_add:n #1
+  {
+    \tl_put_right:Ne \l_@@_ndr_tl
+      {
+        \@@_pair:nn
+          { \l_@@_ndr_x_fp + \l_@@_cn_p_fp * cosd ( #1 ) }
+          { \l_@@_ndr_y_fp + \l_@@_cn_q_fp * sind ( #1 ) }
+        ;
+      }
+  }
+\cs_new_protected:Npn \@@_ndr_axes:
+  {
+    \tc_draw_segment:nee { plot.asymptote }
+      { \@@_pair:nn { \l_@@_ndr_x_fp - \l_@@_cn_p_fp } { \l_@@_ndr_y_fp } }
+      { \@@_pair:nn { \l_@@_ndr_x_fp + \l_@@_cn_p_fp } { \l_@@_ndr_y_fp } }
+    \tc_draw_segment:nee { plot.asymptote }
+      { \@@_pair:nn { \l_@@_ndr_x_fp } { \l_@@_ndr_y_fp - \l_@@_cn_q_fp } }
+      { \@@_pair:nn { \l_@@_ndr_x_fp } { \l_@@_ndr_y_fp + \l_@@_cn_q_fp } }
+  }
+\cs_new_protected:Npn \@@_ndr_focus:n #1
+  {
+    \@@_view_dot:nn { \@@_px:n {#1} } { \@@_py:n {#1} }
+    \@@_view_tag:nnnnn { \@@_px:n {#1} } { \@@_py:n {#1} }
+      { 0.7 } { 0.7 } { $F \sb {#1}$ }
   }
 %</code>
 %    \end{macrocode}

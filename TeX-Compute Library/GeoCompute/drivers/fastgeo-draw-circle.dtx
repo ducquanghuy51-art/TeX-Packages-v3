@@ -24,14 +24,68 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastgeo>
-
+\fp_new:N \l_@@_cdr_x_fp
+\fp_new:N \l_@@_cdr_y_fp
+\fp_new:N \l_@@_cdr_r_fp
+\bool_new:N \l_@@_cdr_o_bool
 \cs_new_protected:Npn \fastgeo_circle_draw:
   {
-    \tc_draw_begin:n { -2 , 2 , -2 , 2 }
-    \tc_draw_axes:n { xy }
-    \tc_draw_circle:nnn { curve } { (0,0) } { 1 }
-    \tc_draw_point:nnn { point } { (0,0) } { $O$ }
+    \@@_points:n { center }
+    \fp_set:Nn \l_@@_cdr_x_fp { \@@_px:n { 1 } }
+    \fp_set:Nn \l_@@_cdr_y_fp { \@@_py:n { 1 } }
+    \fp_set:Nn \l_@@_cdr_r_fp { \tc_object_item:n { radius } }
+    \bool_set:Nn \l_@@_cdr_o_bool
+      {
+        \fp_compare_p:nNn
+          { abs ( \l_@@_cdr_x_fp ) + abs ( \l_@@_cdr_y_fp ) } = { 0 }
+      }
+    \@@_view_start:
+    \@@_view_add:nn { \l_@@_cdr_x_fp - \l_@@_cdr_r_fp }
+      { \l_@@_cdr_y_fp - \l_@@_cdr_r_fp }
+    \@@_view_add:nn { \l_@@_cdr_x_fp + \l_@@_cdr_r_fp }
+      { \l_@@_cdr_y_fp + \l_@@_cdr_r_fp }
+    \@@_view_open:
+    \tc_draw_circle:nee { curve }
+      { \@@_pair:nn { \l_@@_cdr_x_fp } { \l_@@_cdr_y_fp } }
+      { \fp_use:N \l_@@_cdr_r_fp }
+    \@@_cdr_radius:
+    \@@_view_dot:nn { \l_@@_cdr_x_fp } { \l_@@_cdr_y_fp }
+    \@@_view_tag:nnnne { \l_@@_cdr_x_fp } { \l_@@_cdr_y_fp }
+      { - 0.7 } { - 0.8 }
+      { $ \bool_if:NTF \l_@@_cdr_o_bool { O } { I } $ }
+    \@@_cdr_points:
     \tc_draw_end:
+  }
+% The radius goes up at 35 degrees, with its length above it.
+\cs_new_protected:Npn \@@_cdr_radius:
+  {
+    \tc_draw_segment:nee { line }
+      { \@@_pair:nn { \l_@@_cdr_x_fp } { \l_@@_cdr_y_fp } }
+      {
+        \@@_pair:nn
+          { \l_@@_cdr_x_fp + \l_@@_cdr_r_fp * cosd ( 35 ) }
+          { \l_@@_cdr_y_fp + \l_@@_cdr_r_fp * sind ( 35 ) }
+      }
+    \@@_view_tag:nnnne
+      { \l_@@_cdr_x_fp + \l_@@_cdr_r_fp * cosd ( 35 ) / 2 }
+      { \l_@@_cdr_y_fp + \l_@@_cdr_r_fp * sind ( 35 ) / 2 }
+      { - 0.95 } { 1 }
+      { $ r = \fp_eval:n { round ( \l_@@_cdr_r_fp , 3 ) } $ }
+  }
+% The given points, each with its letter outside the circle.
+\cs_new_protected:Npn \@@_cdr_points:
+  {
+    \@@_points:n { points }
+    \int_step_function:nN { \int_min:nn { 3 } { \@@_ps_count: } }
+      \@@_cdr_point:n
+  }
+\cs_new_protected:Npn \@@_cdr_point:n #1
+  {
+    \@@_view_dot:nn { \@@_px:n {#1} } { \@@_py:n {#1} }
+    \@@_view_tag:nnnne { \@@_px:n {#1} } { \@@_py:n {#1} }
+      { ( \@@_px:n {#1} - \l_@@_cdr_x_fp ) / \l_@@_cdr_r_fp }
+      { ( \@@_py:n {#1} - \l_@@_cdr_y_fp ) / \l_@@_cdr_r_fp }
+      { $ \int_to_Alph:n {#1} $ }
   }
 %</code>
 %    \end{macrocode}

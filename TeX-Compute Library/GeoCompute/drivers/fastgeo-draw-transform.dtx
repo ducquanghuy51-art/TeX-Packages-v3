@@ -24,15 +24,48 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastgeo>
-
+\tl_new:N \l_@@_tdr_x_tl
+\tl_new:N \l_@@_tdr_y_tl
+\fp_new:N \l_@@_tdr_ux_fp
+\fp_new:N \l_@@_tdr_uy_fp
+\fp_new:N \l_@@_tdr_len_fp
 \cs_new_protected:Npn \fastgeo_transform_draw:
   {
-    \tc_draw_begin:n { -1 , 5 , -1 , 6 }
-    \tc_draw_axes:n { xy }
-    \tc_draw_point:nnn { point } { (1,2) } { $P$ }
-    \tc_draw_point:nnn { point } { (3,5) } { $P'$ }
-    \tc_draw_segment:nnn { line } { (1,2) } { (3,5) }
+    \@@_points:n { target-obj }
+    \tl_set:Ne \l_@@_tdr_x_tl { \@@_px:n { 1 } }
+    \tl_set:Ne \l_@@_tdr_y_tl { \@@_py:n { 1 } }
+    \@@_points:n { image }
+    \@@_view_start:
+    \@@_view_add_all:
+    \@@_view_add:nn { \l_@@_tdr_x_tl } { \l_@@_tdr_y_tl }
+    \@@_view_open:
+    \fp_set:Nn \l_@@_tdr_ux_fp { \@@_px:n { 1 } - \l_@@_tdr_x_tl }
+    \fp_set:Nn \l_@@_tdr_uy_fp { \@@_py:n { 1 } - \l_@@_tdr_y_tl }
+    \fp_set:Nn \l_@@_tdr_len_fp
+      { sqrt ( \l_@@_tdr_ux_fp ^ 2 + \l_@@_tdr_uy_fp ^ 2 ) }
+    \fp_compare:nNnTF \l_@@_tdr_len_fp > { 0 }
+      { \@@_tdr_vector: }
+      { \fp_set:Nn \l_@@_tdr_uy_fp { 1 } }
+    \@@_view_dot:nn { \l_@@_tdr_x_tl } { \l_@@_tdr_y_tl }
+    \@@_view_dot:nn { \@@_px:n { 1 } } { \@@_py:n { 1 } }
+    \@@_view_tag:nnnnn { \l_@@_tdr_x_tl } { \l_@@_tdr_y_tl }
+      { - \l_@@_tdr_ux_fp } { - \l_@@_tdr_uy_fp } { $M$ }
+    \@@_view_tag:nnnnn { \@@_px:n { 1 } } { \@@_py:n { 1 } }
+      { \l_@@_tdr_ux_fp } { \l_@@_tdr_uy_fp } { $M'$ }
     \tc_draw_end:
+  }
+% The vector from the point to its image, with its name beside it.
+\cs_new_protected:Npn \@@_tdr_vector:
+  {
+    \fp_set:Nn \l_@@_tdr_ux_fp { \l_@@_tdr_ux_fp / \l_@@_tdr_len_fp }
+    \fp_set:Nn \l_@@_tdr_uy_fp { \l_@@_tdr_uy_fp / \l_@@_tdr_len_fp }
+    \tc_draw_segment:nee { vector }
+      { \@@_pair:nn { \l_@@_tdr_x_tl } { \l_@@_tdr_y_tl } }
+      { \@@_pair:nn { \@@_px:n { 1 } } { \@@_py:n { 1 } } }
+    \@@_view_tag:nnnnn
+      { ( \@@_px:n { 1 } + \l_@@_tdr_x_tl ) / 2 }
+      { ( \@@_py:n { 1 } + \l_@@_tdr_y_tl ) / 2 }
+      { - \l_@@_tdr_uy_fp } { \l_@@_tdr_ux_fp } { $\vec{v}$ }
   }
 %</code>
 %    \end{macrocode}

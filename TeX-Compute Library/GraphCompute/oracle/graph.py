@@ -30,7 +30,7 @@ def solve(vertices=None, edges=None, directed=False, op=None):
         if "-" not in body:
             raise Fail("bad-input")
         u, v = [p.strip() for p in body.split("-", 1)]
-        if not u or not v:
+        if not u or not v or u == v or "-" in v:
             raise Fail("bad-input")
         if u not in vs:
             vs.append(u)
@@ -107,6 +107,8 @@ EDGE = [
     {"vertices": "A, B, C", "edges": "A-B:2, B-C:3"},
     {"vertices": "A, B, C, D", "edges": "A-B:1, C-D:1"},
     {"vertices": "A, B, C", "edges": "A-B:1, B-C:1, C-A:1"},
+    {"vertices": "1, 2, 3", "edges": "1-2:1, 2-3:1, 3-1:1", "directed": "true"},
+    {"vertices": "A, B", "edges": "A-A:1"},
 ]
 
 EXAMPLES = [
@@ -137,6 +139,8 @@ def cases(rng, count):
                     w = rng.randint(1, 9)
                     es.append(f"{vs[i]}-{vs[j]}:{w}")
         out.append({"vertices": ", ".join(vs), "edges": ", ".join(es)})
+        if len(out) % 3 == 0:
+            out[-1]["directed"] = "true"
     return out
 
 

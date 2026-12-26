@@ -31,31 +31,26 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastgeo>
-\tl_new:N \l_@@_sl_c_tl
-\tl_new:N \l_@@_sl_r_tl
+\tl_new:N \l_@@_sl_tl
 \fp_new:N \l_@@_sl_r_fp
 \cs_new_protected:Npn \fastgeo_solid_define:
   {
-    \tc_key_if_given:nT { center-3d }
-      {
-        \tc_key_get:nN { center-3d } \l_@@_sl_c_tl
-        \tc_object_put:nV { center-3d } \l_@@_sl_c_tl
-      }
-    \tc_key_if_given:nT { radius }
-      {
-        \tc_key_get:nN { radius } \l_@@_sl_r_tl
-        \tc_object_put:nV { radius } \l_@@_sl_r_tl
-      }
+    \@@_copy:nN { center-3d } \l_@@_sl_tl
+    \@@_copy:nN { radius } \l_@@_sl_tl
   }
 \cs_new_protected:Npn \fastgeo_solid_solve:
   {
-    \tl_set:Ne \l_@@_sl_r_tl { \tc_object_item:n { radius } }
-    \tl_if_blank:VT \l_@@_sl_r_tl { \tl_set:Nn \l_@@_sl_r_tl { 1 } }
-    \fp_set:Nn \l_@@_sl_r_fp { \l_@@_sl_r_tl }
-    \tc_object_put:ne { volume }
-      { \fp_eval:n { round ( ( 4 / 3 ) * pi * \l_@@_sl_r_fp^3 , 6 ) } }
-    \tc_object_put:ne { surface-area }
-      { \fp_eval:n { round ( 4 * pi * \l_@@_sl_r_fp^2 , 6 ) } }
+    \tl_set:Ne \l_@@_sl_tl { \tc_object_item:n { radius } }
+    \tl_if_blank:VT \l_@@_sl_tl { \tl_set:Nn \l_@@_sl_tl { 1 } }
+    \fp_set:Nn \l_@@_sl_r_fp { \l_@@_sl_tl }
+    \fp_compare:nNnTF \l_@@_sl_r_fp < { 0 }
+      { \@@_bad:nn { radius } { numeral } }
+      {
+        \tc_object_put:ne { volume }
+          { \@@_num:n { 4 * pi * \l_@@_sl_r_fp ^ 3 / 3 } }
+        \tc_object_put:ne { surface-area }
+          { \@@_num:n { 4 * pi * \l_@@_sl_r_fp ^ 2 } }
+      }
   }
 %</code>
 %    \end{macrocode}

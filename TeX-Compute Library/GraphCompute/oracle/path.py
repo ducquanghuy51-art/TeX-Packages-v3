@@ -1,6 +1,8 @@
 """Oracle của Path (fastgraph). Viết từ định nghĩa toán, không từ mã TeX (luật T11)."""
 import heapq
+import re
 import sys
+from itertools import combinations
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
@@ -19,17 +21,42 @@ def _parse_graph(raw):
             continue
         if ":" in t:
             edge_s, w_s = t.split(":", 1)
+            if not re.fullmatch(r"\+?\d+", w_s.strip()):
+                raise Fail("bad-input")
             w = int(w_s.strip())
         else:
             edge_s, w = t, 1
-        if w < 0 or "-" not in edge_s:
+        if "-" not in edge_s:
             raise Fail("bad-input")
         u, v = [p.strip() for p in edge_s.split("-", 1)]
-        if not u or not v:
+        if not u or not v or u == v or "-" in v:
             raise Fail("bad-input")
         adj.setdefault(u, []).append((v, w))
         adj.setdefault(v, []).append((u, w))
     return adj
+
+
+def _max_flow(adj, src, dst):
+    """Luồng cực đại = lát cắt nhỏ nhất: duyệt mọi tập chứa src, không chứa dst."""
+    if src == dst:
+        return 0
+    rest = [v for v in adj if v not in (src, dst)]
+    best = None
+    for k in range(len(rest) + 1):
+        for part in combinations(rest, k):
+            side = {src, *part}
+            cut = sum(w for u in side for v, w in adj[u] if v not in side)
+            best = cut if best is None else min(best, cut)
+    return best
+
+
+def _matching(adj):
+    """Thử mọi tập cạnh đôi một không chung đỉnh, từ lớn xuống nhỏ."""
+    es = sorted({tuple(sorted((u, v))) for u in adj for v, _ in adj[u]})
+    for k in range(len(adj) // 2, 0, -1):
+        if any(len({x for e in pick for x in e}) == 2 * k for pick in combinations(es, k)):
+            return k
+    return 0
 
 
 def solve(graph, source=None, target_node=None, op=None, **kwargs):
@@ -38,10 +65,14 @@ def solve(graph, source=None, target_node=None, op=None, **kwargs):
     adj = _parse_graph(graph)
     if not adj:
         raise Fail("bad-input")
-    src = str(source).strip() if source else sorted(adj.keys())[0]
-    dst = str(target_node).strip() if target_node else sorted(adj.keys())[-1]
+    names = []
+    for e in str(graph).split(","):
+        names += [p.strip() for p in e.split(":")[0].split("-") if p.strip() and p.strip() not in names]
+    src = str(source).strip() if source else names[0]
+    dst = str(target_node).strip() if target_node else names[-1]
+    pairs = str(_matching(adj))
     if src not in adj or dst not in adj:
-        return {"distance": "-1", "path": "", "max-flow": "0", "matching-size": "0"}
+        return {"distance": "-1", "path": "", "max-flow": "0", "matching-size": pairs}
 
     dist = {src: 0}
     prev = {}
@@ -60,7 +91,7 @@ def solve(graph, source=None, target_node=None, op=None, **kwargs):
                 heapq.heappush(pq, (nd, v))
 
     if dst not in dist:
-        return {"distance": "-1", "path": "", "max-flow": "0", "matching-size": "0"}
+        return {"distance": "-1", "path": "", "max-flow": "0", "matching-size": pairs}
     path = []
     cur = dst
     while cur in prev:
@@ -71,8 +102,8 @@ def solve(graph, source=None, target_node=None, op=None, **kwargs):
     return {
         "distance": str(dist[dst]),
         "path": ",".join(path),
-        "max-flow": "0",
-        "matching-size": "0",
+        "max-flow": str(_max_flow(adj, src, dst)),
+        "matching-size": pairs,
     }
 
 
@@ -89,12 +120,14 @@ EDGE = [
     {"graph": "A-B:2, B-C:3", "source": "A", "target-node": "C"},
     {"graph": "A-B:1, B-C:1, A-C:5", "source": "A", "target-node": "C"},
     {"graph": "A-B:2, C-D:3", "source": "A", "target-node": "D"},
+    {"graph": "S-A:6, S-B:3, A-C:4, B-C:6, C-T:7", "source": "S", "target-node": "T"},
+    {"graph": "A-B:x, B-C:1", "source": "A", "target-node": "C"},
 ]
 
 EXAMPLES = [
     (
         {"graph": "A-B:2, B-C:3", "source": "A", "target-node": "C"},
-        {"distance": "5", "path": "A,B,C", "max-flow": "0", "matching-size": "0"},
+        {"distance": "5", "path": "A,B,C", "max-flow": "2", "matching-size": "1"},
     ),
 ]
 
