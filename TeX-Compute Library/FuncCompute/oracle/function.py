@@ -175,6 +175,8 @@ def solve(expr, range_spec=None, param=None):
         return _at(num, x) / _at(den, x)
 
     def mirror(sign):
+        if any(-g not in gaps for g in gaps):
+            return False
         flip = [c * (-1) ** i for i, c in enumerate(num)], [c * (-1) ** i for i, c in enumerate(den)]
         return _mul(num, flip[1]) == _mul([sign * c for c in flip[0]], den)
 

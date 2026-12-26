@@ -67,8 +67,8 @@ Mỗi thẻ chỉ xong khi mọi kịch bản Atlas của các lệnh trong th�
 
 | Thẻ | Nội dung | Kịch bản phải đạt | Trạng thái |
 | :--- | :--- | :--- | :--- |
-| C-B1 | Lõi `tccore`: `\tc_draw_axes:n`, màu chữ trên nền tối, lề khung | LP, PROB, SAMPLE, TRIG-01 | xong, 55/55 đạt toán, chờ duyệt PDF |
-| C-B2 | Vẽ thật và bổ sung solver `FuncCompute`, `TrigCompute` | CALC-01 đến 04, TRIG-02, TRIG-03 | chờ duyệt |
+| C-B1 | Lõi `tccore`: `\tc_draw_axes:n`, màu chữ trên nền tối, lề khung | LP, PROB, SAMPLE, TRIG-01 | xong, 55/55 đạt toán, đã duyệt |
+| C-B2 | Vẽ thật và bổ sung solver `FuncCompute`, `TrigCompute` | CALC-01 đến 04, TRIG-02, TRIG-03 | xong, 24/24 đạt toán, chờ duyệt PDF |
 | C-B3 | Vẽ thật và bổ sung solver `GeoCompute`, `GraphCompute` | GEO-01 đến 08, GRAPH-01 đến 04 | chờ duyệt |
 | C-B4 | Vẽ thật và bổ sung solver `SeqCompute`, `SetCompute`, `StatCompute` | SEQ, SET, STAT | chờ duyệt |
 | C-B5 | Bật `--strict` cho Atlas trong CI, nghiệm thu cùng `tc-library.yml` | 175/175 | chờ duyệt |
@@ -78,6 +78,14 @@ Atlas: **55 ĐẠT TOÁN · 0 THIẾU TRỤC · 2 SAI · 113 HÌNH CỨNG · 4 T
 - Đã sửa: trục và vạch số, chữ trên nền tối, nền phủ hết nhãn, nhãn xác suất trên nhánh cây, tỉ lệ biểu đồ cột.
 - Bộ đếm trục của Atlas ở kết quả nền gắn sai tên hàm nên luôn báo thiếu trục. Đã sửa; CI đỏ nếu không gắn được. Kết luận "thiếu trục" ở kết quả nền vẫn đúng nhờ ảnh PNG.
 - Để lại cho C-B2: chữ `6` rò ra ở TRIG-01-A, cung 420° ở TRIG-01-B. Để lại cho C-B3: chữ chìm trong ô đen ở GRAPH-02.
+
+### Kết quả C-B2
+
+- Mọi kịch bản CALC-01 đến 04, TRIG-02, TRIG-03 đạt toán; cả Atlas tăng từ 55 lên 79 đạt, không còn `SAI` và `LỖI TEX`.
+- `FuncCompute`: bộ giải tìm nghiệm, cực trị, điểm thủng, tiệm cận; tính giới hạn dạng `0/0`, Taylor tới bậc 8; đọc mọi conic và đường tham số. Hình vẽ từ kết quả giải, khung tự chọn.
+- `TrigCompute`: sóng nhận `pi` và phân số; tam giác vẽ đúng cạnh, có số đo; hết chữ lạ ở TRIG-01-A, góc quá một vòng vẽ cung xoắn.
+- `LinAlgCompute`: miền không bị chặn (LP-02-D) được tô đúng phần trong khung.
+- Oracle Python của `Function`, `Calculus`, `Curve` viết lại theo cách tính khác bộ giải (phân thức chính xác, tích phân Cauchy, bất biến conic).
 
 ### Cách chạy CI
 - Đang sửa: chỉ chờ Atlas và gói liên quan, dùng thẻ `[only <Gói>]` trong thông điệp commit.

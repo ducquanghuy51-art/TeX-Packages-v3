@@ -448,6 +448,26 @@
           }
       }
   }
+% A point missing on one side only breaks the symmetry.
+\cs_new_protected:Npn \@@_fn_mirror:
+  {
+    \seq_map_inline:Nn \l_@@_fn_holes_seq
+      {
+        \fp_compare:nNnF
+          { max( \l_@@_fn_lo_fp + (##1) , - (##1) - \l_@@_fn_hi_fp ) }
+          > { 0 }
+          {
+            \bool_set_false:N \l_tmpa_bool
+            \seq_map_inline:Nn \l_@@_fn_holes_seq
+              {
+                \fp_compare:nNnT { abs( (##1) + (####1) ) } < { 0.001 }
+                  { \seq_map_break:n { \bool_set_true:N \l_tmpa_bool } }
+              }
+            \bool_if:NF \l_tmpa_bool
+              { \tl_set:Nn \l_@@_fn_sym_tl { none } }
+          }
+      }
+  }
 \cs_new_protected:Npn \fastfunc_function_solve:
   {
     \tl_set:Ne \l_@@_fn_expr_tl { \tc_object_item:n { expr } }
@@ -473,6 +493,7 @@
         \@@_fn_symmetry:
         \@@_fn_scan:
         \@@_fn_domain:
+        \@@_fn_mirror:
         \@@_fn_store:
       }
   }
