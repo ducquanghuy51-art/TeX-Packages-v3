@@ -99,7 +99,7 @@ Atlas: **55 ĐẠT TOÁN · 0 THIẾU TRỤC · 2 SAI · 113 HÌNH CỨNG · 4 T
 
 - SEQ-01 đến 04, SET-01 đến 04, STAT-01 đến 04 đạt toán; cả Atlas đạt 175/175, không còn hình cứng.
 - `SeqCompute`: `terms`, dãy truy hồi `init`, giới hạn tính thật, tổng vô hạn. `StatCompute`: `weights`, `counts`, bảng phân phối rời rạc, `query-prob`. `SetCompute`: sơ đồ theo quan hệ thật, nhóm Karnaugh.
-- Test vẽ thêm 20 ca ngoài Atlas; nhờ đó thấy `RealSet` dùng một hàm expl3 đã bị loại bỏ, đã thay.
+- Test vẽ thêm 22 ca ngoài Atlas; nhờ đó thấy `RealSet` dùng một hàm expl3 đã bị loại bỏ, đã thay.
 - Chưa có: `Finite` với hơn hai tập; `RealSet` với hợp nhiều khoảng; phân phối ngoài nhị thức và bảng rời rạc. Khóa `op` của `Formula`, `Dataset`, `RealSet` chưa có tác dụng.
 
 ### Cách chạy CI
