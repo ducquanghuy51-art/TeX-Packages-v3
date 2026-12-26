@@ -8,6 +8,13 @@
 - `Contingency`: `\StatDefineContingency`, `\StatSolveContingency`, `\StatDrawContingency`.
 - `RV`: `\StatDefineRV`, `\StatSolveRV`, `\StatDrawRV`.
 
+### Sửa đổi (plan-014 C-B4)
+- Bốn lệnh vẽ đọc dữ liệu của đối tượng; trước đây mỗi lệnh in một hình cố định.
+- `Dataset` nhận `weights` (tần số nguyên); hình là chấm chồng và biểu đồ hộp, ngoại lệ là chấm rỗng.
+- `Grouped`: `modal-class` theo mật độ khi lớp không đều; histogram dùng tần số khi lớp đều, mật độ khi không đều. Lớp chồng nhau hoặc tổng tần số bằng 0 báo `bad-input`.
+- `Contingency` nhận `counts`, tính `row-totals`, `col-totals` và thống kê theo bảng; đại lượng không xác định là `undefined` (trước là `0`).
+- `RV`: thêm `kind=discrete` với bảng phân phối; `query-prob` tính P(X=a) hoặc P(a≤X≤b) theo `x-vals`, là `undefined` khi không hỏi (trước luôn là `0`).
+
 ### Cổng
 | Cổng | Kết quả |
 | :--- | :--- |

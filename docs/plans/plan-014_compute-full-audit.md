@@ -70,7 +70,7 @@ Mỗi thẻ chỉ xong khi mọi kịch bản Atlas của các lệnh trong th�
 | C-B1 | Lõi `tccore`: `\tc_draw_axes:n`, màu chữ trên nền tối, lề khung | LP, PROB, SAMPLE, TRIG-01 | xong, 55/55 đạt toán, đã duyệt |
 | C-B2 | Vẽ thật và bổ sung solver `FuncCompute`, `TrigCompute` | CALC-01 đến 04, TRIG-02, TRIG-03 | xong, 24/24 đạt toán, đã duyệt |
 | C-B3 | Vẽ thật và bổ sung solver `GeoCompute`, `GraphCompute` | GEO-01 đến 08, GRAPH-01 đến 04 | xong, 48/48 đạt toán, đã duyệt |
-| C-B4 | Vẽ thật và bổ sung solver `SeqCompute`, `SetCompute`, `StatCompute` | SEQ, SET, STAT | chờ duyệt |
+| C-B4 | Vẽ thật và bổ sung solver `SeqCompute`, `SetCompute`, `StatCompute` | SEQ, SET, STAT | xong, 48/48 đạt toán, chờ duyệt hình |
 | C-B5 | Bật `--strict` cho Atlas trong CI, nghiệm thu cùng `tc-library.yml` | 175/175 | chờ duyệt |
 
 ### Kết quả C-B1
@@ -94,6 +94,13 @@ Atlas: **55 ĐẠT TOÁN · 0 THIẾU TRỤC · 2 SAI · 113 HÌNH CỨNG · 4 T
 - `GraphCompute`: luồng cực đại, cặp ghép, chu trình Hamilton, tô màu. Đỉnh xếp ít cạnh cắt nhau; chữ ở GRAPH-02 hết chìm.
 - Lõi: thêm vai trò `vector`, `graph.arc`.
 - Chưa có: `Point` với `refs` và `barycentric`; `Conic` ngoài elip; `Transform` ngoài tịnh tiến; `Solid` ngoài mặt cầu; `Tree` với `prufer` và `op`.
+
+### Kết quả C-B4
+
+- SEQ-01 đến 04, SET-01 đến 04, STAT-01 đến 04 đạt toán; cả Atlas đạt 175/175, không còn hình cứng.
+- `SeqCompute`: `terms`, dãy truy hồi `init`, giới hạn tính thật, tổng vô hạn. `StatCompute`: `weights`, `counts`, bảng phân phối rời rạc, `query-prob`. `SetCompute`: sơ đồ theo quan hệ thật, nhóm Karnaugh.
+- Test vẽ thêm 20 ca ngoài Atlas; nhờ đó thấy `RealSet` dùng một hàm expl3 đã bị loại bỏ, đã thay.
+- Chưa có: `Finite` với hơn hai tập; `RealSet` với hợp nhiều khoảng; phân phối ngoài nhị thức và bảng rời rạc. Khóa `op` của `Formula`, `Dataset`, `RealSet` chưa có tác dụng.
 
 ### Cách chạy CI
 - Đang sửa: chỉ chờ Atlas và gói liên quan, dùng thẻ `[only <Gói>]` trong thông điệp commit.

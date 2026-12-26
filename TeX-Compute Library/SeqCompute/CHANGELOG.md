@@ -8,6 +8,12 @@
 - `Sum`: `\SeqDefineSum`, `\SeqSolveSum`, `\SeqDrawSum`.
 - `Finance`: `\SeqDefineFinance`, `\SeqSolveFinance`, `\SeqDrawFinance`.
 
+### Sửa đổi (plan-014 C-B4)
+- Bốn lệnh vẽ đọc dữ liệu của đối tượng; trước đây mỗi lệnh in một hình cố định. Dãy là các điểm có đường gióng; tổng riêng và tài chính là các cột, vạch ngang trên cột là tiền gốc hoặc tiền đã nộp.
+- `Progression` nhận `terms`: suy số hạng đầu, công sai hoặc công bội, `n`. Dãy không đúng loại cho `undefined`. `fraction` là tổng vô hạn của cấp số nhân khi |q| < 1, ngược lại `undefined` (trước luôn là `0`).
+- `Formula`: `init` cho dãy truy hồi (biến `u` là số hạng trước, `v` là số hạng trước nữa); `limit` và `converges` tính thật bằng số (trước luôn là `0`, `false`).
+- `n` và `periods` nhỏ hơn 1 báo `bad-input`.
+
 ### Cổng
 | Cổng | Kết quả |
 | :--- | :--- |
