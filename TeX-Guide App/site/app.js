@@ -35,8 +35,8 @@ function side(area, here) {
   let body = posts;
   if (area === "tinh-toan") {
     const now = index.compute.find((p) => p.name === here.split("/")[2]);
-    if (now) body += group(now.meaning, now.objects.map((o, i) => item(`/tinh-toan/${now.name}/${o.name}`, o.meaning, here === `/tinh-toan/${now.name}` && !i ? `/tinh-toan/${now.name}/${o.name}` : here)));
-    body += group(now ? "Gói khác" : "Các gói", index.compute.filter((p) => p.ready && p !== now).map((p) => item(`/tinh-toan/${p.name}/${p.objects[0].name}`, p.meaning, here)));
+    if (now) body += group(now.short, now.objects.map((o, i) => item(`/tinh-toan/${now.name}/${o.name}`, o.meaning, here === `/tinh-toan/${now.name}` && !i ? `/tinh-toan/${now.name}/${o.name}` : here)));
+    body += group(now ? "Gói khác" : "Các gói", index.compute.filter((p) => p.ready && p !== now).map((p) => item(`/tinh-toan/${p.name}/${p.objects[0].name}`, p.short, here)));
     body += group("Tất cả", [item("/tinh-toan", "Danh sách các gói", here)]);
   }
   if (area === "kieu-sach") {

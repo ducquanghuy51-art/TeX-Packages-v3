@@ -156,7 +156,7 @@ def field_is_fixed(code, field):
 
 def scenes(package, prefix, name, codes):
     """Hình của bộ Atlas cho một đối tượng, bỏ hình trùng với ví dụ; 'passed' lấy từ lần chấm gần nhất trên main."""
-    squeeze = lambda text: re.sub(r"\s+", "", text)  # noqa: E731
+    squeeze = lambda text: re.sub(r"[\s{}]+", "", text)  # noqa: E731
     shown, rows = [squeeze(c) for c in codes], []
     for pkg, pre, obj, sheet, _, listed in draw_atlas.commands():
         if (pkg, obj) != (package, name):
@@ -227,8 +227,10 @@ def compute_package(package):
 
 
 def compute_index():
-    return [{"name": n, "prefix": d["prefix"], "meaning": d["meaning"], "ready": n in GUIDE["compute"],
-             "objects": [{"name": o, "meaning": s["meaning"]} for o, s in d["objects"].items()]} for n, (_, d) in packages().items()]
+    found, order = packages(), GUIDE["compute"]
+    listed = [n for n in order if n in found] + [n for n in found if n not in order]
+    return [{"name": n, "prefix": d["prefix"], "meaning": d["meaning"], "short": GUIDE["short"].get(n, d["meaning"]), "ready": n in order,
+             "objects": [{"name": o, "meaning": s["meaning"]} for o, s in d["objects"].items()]} for n in listed for d in [found[n][1]]]
 
 
 def compute_themes():
