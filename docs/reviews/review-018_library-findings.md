@@ -13,7 +13,7 @@ Cách biết: **chạy** là đã thấy ở kết quả biên dịch trên CI; 
 
 | Mã | Mức | Gói, đối tượng | Hiện tượng | Cách biết | Hướng sửa gợi ý | Quyết định |
 | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
-| C-01 | A | fastfunc Function | `differentiability` luôn là `smooth`, kể cả với \|x\| (`fastfunc-function.dtx:515`) | mã | Tính thật, hoặc bỏ trường | |
+| C-01 | A | fastfunc Function | `differentiability` luôn là `smooth`, kể cả với \|x\| (`fastfunc-function.dtx:515`) | mã | Tính thật, hoặc bỏ trường | Đã sửa đợt 1: bỏ trường |
 | C-02 | B | fastgeo Transform | `matrix` luôn là `1,0,0,1` (`fastgeo-transform.dtx:59`); `center` nhận nhưng không dùng. Đối tượng mới chỉ làm phép tịnh tiến | mã, chạy | Làm thêm quay, đối xứng, vị tự; hoặc ghi rõ chỉ tịnh tiến và bỏ hai mục này | |
 | C-03 | B | fastfunc Function | `inverse`, `param-condition` luôn trống (`fastfunc-function.dtx:509`, `:520`) | mã, chạy | Tính, hoặc bỏ trường | |
 | C-04 | B | fastfunc Calculus | `inflections` luôn trống (`fastfunc-calculus.dtx:296`) | mã, chạy | Tính điểm uốn: dùng nhiều ở phổ thông, nên làm | |
@@ -42,10 +42,10 @@ Gặp khi dựng 27 lệnh `Book*` và demo đề thi ở cả 14 kiểu sách.
 
 | Mã | Mức | Gói | Hiện tượng | Cách biết | Hướng sửa gợi ý | Quyết định |
 | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
-| S-01 | A | school-12-igcse-math | `BookObjectives` và `BookNote` đặt ở lề và đợi đoạn văn kế tiếp. Nếu sang trang mà chưa có đoạn văn nào thì khung trôi sang chỗ khác: trong lần thử, khung mục tiêu hiện sau 3 trang, cạnh một định nghĩa không liên quan | chạy | `igc-sidenotes.sty:92`–`:103`: trước khi sang trang, nếu còn khung đang đợi thì in ra ngay | |
+| S-01 | A | school-12-igcse-math | `BookObjectives` và `BookNote` đặt ở lề và đợi đoạn văn kế tiếp. Nếu sang trang mà chưa có đoạn văn nào thì khung trôi sang chỗ khác: trong lần thử, khung mục tiêu hiện sau 3 trang, cạnh một định nghĩa không liên quan | chạy | `igc-sidenotes.sty:92`–`:103`: trước khi sang trang, nếu còn khung đang đợi thì in ra ngay | Đã sửa đợt 1: khung đang đợi được đặt trước khi sang trang; bài thử `side-breaks` |
 | S-02 | C | school-13-secondary-math | Trong khung bài tập, chữ của câu hỏi có điểm chạy sát mép phải khung, trong khi mép trái có khoảng đệm | chạy | Đối chiếu thiết kế gốc; nếu không cố ý thì thêm đệm phải | |
 | S-03 | C | exam-04-thpt, notebook-07-cornell | Câu `type=short` khi bật in đáp án vẫn in thêm hàng ô trống để điền | chạy | Đã in đáp án thì bỏ hàng ô, hoặc điền đáp án vào ô | |
-| S-04 | B | school-12-igcse-math | Không nạp `amsmath` và `amssymb`: `\mathbb`, `\dfrac` là lỗi biên dịch, và mọi lệnh khác của hai gói này cũng thiếu. Demo đề thi dựng được ở 13 kiểu kia, nên đổi sang kiểu này thì tài liệu hỏng | chạy, mã | Nạp hai gói đó, hoặc để lõi `tsbook` bảo đảm bộ lệnh toán chung cho mọi kiểu | |
+| S-04 | B | school-12-igcse-math | Không nạp `amsmath` và `amssymb`: `\mathbb`, `\dfrac` là lỗi biên dịch, và mọi lệnh khác của hai gói này cũng thiếu. Demo đề thi dựng được ở 13 kiểu kia, nên đổi sang kiểu này thì tài liệu hỏng | chạy, mã | Nạp hai gói đó, hoặc để lõi `tsbook` bảo đảm bộ lệnh toán chung cho mọi kiểu | Đã sửa đợt 1: nạp hai gói; sửa thêm `align`, `gather` bị đẩy khỏi trang do `\lineskiplimit` rất âm |
 | S-05 | C | university-01-stewart | Câu hỏi có cả `level` và `marks` mà lời chỉ một dòng: nhãn ở lề của câu sau đè lên số điểm của câu trước | chạy | Giữ chiều cao tối thiểu của câu bằng nhãn ở lề | |
 
 ## 3. Tài liệu

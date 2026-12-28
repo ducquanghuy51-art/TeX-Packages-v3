@@ -4,7 +4,7 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi nhận t�
 
 ## [Unreleased]
 - Khung ở lề đặt ngay trước chỗ sang trang nay in ở trang đó, không trôi sang trang sau.
-- Nạp `amsmath` và `amssymb`, nên `\dfrac`, `\mathbb` dùng được như ở các style khác.
+- Nạp `amsmath` và `amssymb`, nên `\dfrac`, `\mathbb` dùng được như ở các style khác; `align`, `gather` giữ nhịp dòng thường.
 - Người viết chỉ dùng `Book*` và thành phần riêng của gói. Lệnh trùng `Book*` hoặc chỉ phục vụ dàn trang thành nội bộ (`\igc@…`); danh sách công khai còn lại ở `docs/api-reference.md`.
 - `examples/showcase.tex` viết lại bằng `Book*`; bản cũ thành bài thử `tests/cases/native.tex`, trang in không đổi.
 - Nhãn cố định của gói (Từ khóa, Sẽ gặp lại, Toán trong đời sống, Nâng cao, Lời cảm ơn, Phần) theo `locale`. `\igcunit` hiện ở mục lục và chân trang; `\igcwecell`, `\igcsummarycolumn`, `\igcexamsection` dùng được trong `BookExample`, `BookSummary`, `BookExam`.
