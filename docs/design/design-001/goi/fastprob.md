@@ -54,7 +54,7 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 | `\ProbTable`<br>`` \ProbTable{tb}[counts={{38,2},{12,148}}, rows={A,nA}, cols={B,nB}, row-labels={{D},{H}}, col-labels={{P},{N}}] `` | Bảng thống kê chéo $r \times c$ từ số đếm (counts) hoặc xác suất (probs) | đủ | `\ProbSolveTable{counts, row-labels, col-labels, first=row}` |  |
 | `\ProbTableToTree`<br>`` \ProbTableToTree{tb}[into=fromtab] `` | Chuyển đổi bảng chéo sang đối tượng cây xác suất theo thứ tự tầng | đủ | `\ProbDrawTable{view=tree}`; bảng khai bằng `\ProbSolveTable{counts, row-labels, col-labels, first=row}` |  |
 | `\ProbTotalProb`<br>`` \ProbTotalProb{T}[event=B,into=tot] `` | Tính xác suất toàn phần $P(B)$ từ cây \ProbTree | đủ | `\ProbSolveTree{branches, children, event}` |  |
-| `\ProbTree`<br>`` \ProbTree{T}[branches={A1/.6,A2/.4}, labels={A1/B/.2,A1/nB/.8,A2/B/.5,A2/nB/.5}] `` | Khai báo sơ đồ cây xác suất đa tầng (hỗ trợ auto tính phần bù) | đủ | `\ProbSolveTree{branches, children, event}` |  |
+| `\ProbTree`<br>`` \ProbTree{T}[branches={A1/.6,A2/.4}, labels={A1/B/.2,A1/nB/.8,A2/B/.5,A2/nB/.5}] `` | Khai báo sơ đồ cây xác suất đa tầng (hỗ trợ auto tính phần bù) | đủ | `\ProbSolveTree{branches, children}` |  |
 
 ### 5. Biến Ngẫu nhiên & Phân bố Xác suất
 
@@ -509,8 +509,7 @@ Các trường được đọc trong bài test và tài liệu của gói cũ. `
 | `p-row.N` | trường Table.row-sums |  |
 | `pmf.N` | trường RV.p, Distribution.pmf |  |
 | `prob` | trường chung: Classical.prob, Urn.prob, Tree.prob |  |
-| `prob-ge.N`, `prob-gt.N` | trường RV.sf-at, Distribution.sf-at với `at` |  |
-| `prob-range.N.N` | trường RV.range-prob, Distribution.range-prob |  |
+| `prob-ge.N`, `prob-gt.N`, `prob-range.N.N` | trường RV.query-prob, Distribution.query-prob với `query` |  |
 | `sd` | trường RV.sd, Distribution.sd |  |
 | `tail` | trường Distribution.tail |  |
 | `term-count` | trường Newton.term-count |  |
@@ -621,5 +620,5 @@ Kiểu nhập, khóa, trường của từng đối tượng: [phụ lục B](..
 | `\ProbDefineEvents`, `\ProbSolveEvents`, `\ProbDrawEvents` | Xác suất của các biến cố | 1 | 6 | 11 | có, sẽ mở rộng |
 | `\ProbDefineTree`, `\ProbSolveTree`, `\ProbDrawTree` | Cây xác suất, xác suất toàn phần, Bayes | 4 | 7 | 15 | có, sẽ mở rộng |
 | `\ProbDefineTable`, `\ProbSolveTable`, `\ProbDrawTable` | Bảng xác suất hai chiều | 2 | 5 | 11 | có, sẽ mở rộng |
-| `\ProbDefineDistribution`, `\ProbSolveDistribution`, `\ProbDrawDistribution` | Phân phối rời rạc có tên | 6 | 12 | 15 | có, sẽ mở rộng |
-| `\ProbDefineRV`, `\ProbSolveRV`, `\ProbDrawRV` | Biến ngẫu nhiên rời rạc cho bằng bảng | 5 | 10 | 14 | có, sẽ mở rộng |
+| `\ProbDefineDistribution`, `\ProbSolveDistribution`, `\ProbDrawDistribution` | Phân phối rời rạc có tên | 6 | 13 | 15 | có, sẽ mở rộng |
+| `\ProbDefineRV`, `\ProbSolveRV`, `\ProbDrawRV` | Biến ngẫu nhiên rời rạc cho bằng bảng | 5 | 11 | 14 | có, sẽ mở rộng |

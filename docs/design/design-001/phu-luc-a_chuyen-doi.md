@@ -37,7 +37,7 @@ Sinh từ `cach-viet-moi.txt` bằng `kiem.py`. Trong ngoặc là các khóa c�
 | `\GeoAssertPower` | mất | `\GeoSolveRelation{kind=has-power, objects, value, assert}` |  |
 | `\GeoAssertSupplementary` | mất | `\GeoSolveRelation{kind=supplementary, objects, assert}` |  |
 | `\GeoAssertTangent` | mất | `\GeoSolveRelation{kind=tangent, objects, assert}` |  |
-| `\GeoAutoClip` | mất | `\begin{TCFigure}[window]`, không ghi thì tự tính khung |  |
+| `\GeoAutoClip` | mất | mặc định của TCFigure: tự tính khung và cắt; chọn đối tượng quyết định khung bằng khóa `focus`, lề bằng `padding` |  |
 | `\GeoAutoLabel` | mất | khóa labels của lệnh Draw; mặc định tự tránh nét vẽ |  |
 | `\GeoBitangents` | mất | `\GeoSolveLine{tangent-to, side=external, index}` |  |
 | `\GeoCircle` | một phần | `\GeoDefineCircle{center, radius}`, và mọi kiểu nhập khác của Circle |  |
@@ -75,7 +75,7 @@ Sinh từ `cach-viet-moi.txt` bằng `kiem.py`. Trong ngoặc là các khóa c�
 | `\GeoHarmonicPoint` | mất | `\GeoSolvePoint{harmonic-of}` |  |
 | `\GeoHomotheticCenter` | mất | `\GeoSolvePoint{similarity-of, side}` |  |
 | `\GeoHomothety` | một phần | `\GeoSolveTransform{kind=homothety, object, center, ratio}` |  |
-| `\GeoHomothetyCenter` | mất | `\GeoSolveTransform{kind=between, from-object, to-object}`, trường Transform.center |  |
+| `\GeoHomothetyCenter` | mất | `\GeoSolvePoint{similarity-of, side}` |  |
 | `\GeoHyperbola` | mất | `\GeoSolveConic{kind=hyperbola, semi-axes, center, angle}` |  |
 | `\GeoIfCollinear` | mất | `\GeoSolveRelation{kind=collinear, objects}`, rồi `\TCIf` với trường Relation.holds |  |
 | `\GeoIfConcurrent` | mất | `\GeoSolveRelation{kind=concurrent, objects}`, rồi `\TCIf` với trường Relation.holds |  |
@@ -111,8 +111,8 @@ Sinh từ `cach-viet-moi.txt` bằng `kiem.py`. Trong ngoặc là các khóa c�
 | `\GeoPlane` | mất | `\GeoDefinePlane{points}`, và mọi kiểu nhập khác của Plane |  |
 | `\GeoPoint` | một phần | `\GeoDefinePoint{coords}`, và mọi kiểu nhập khác của Point |  |
 | `\GeoPointBarycentric` | mất | `\GeoSolvePoint{weights, triangle, system=barycentric}` |  |
-| `\GeoPointReflect` | một phần | `\GeoSolveTransform{kind=line-reflection, object, axis}` |  |
-| `\GeoPointReflection` | một phần | `\GeoSolveTransform{kind=point-reflection, object, center}` |  |
+| `\GeoPointReflect` | một phần | theo thứ đứng ở `across`: đường thẳng `\GeoSolveTransform{kind=line-reflection, object, axis}`, điểm `\GeoSolveTransform{kind=point-reflection, object, center}`, mặt phẳng `\GeoSolveTransform{kind=plane-reflection, object, plane}` |  |
+| `\GeoPointReflection` | một phần | theo thứ đứng ở `across`: đường thẳng `\GeoSolveTransform{kind=line-reflection, object, axis}`, điểm `\GeoSolveTransform{kind=point-reflection, object, center}`, mặt phẳng `\GeoSolveTransform{kind=plane-reflection, object, plane}` |  |
 | `\GeoPointTrilinear` | mất | `\GeoSolvePoint{weights, triangle, system=trilinear}` |  |
 | `\GeoPolarLine` | mất | `\GeoSolveLine{polar-of, circle}` |  |
 | `\GeoPolePoint` | mất | `\GeoSolvePoint{pole-of, circle}` |  |
@@ -121,7 +121,7 @@ Sinh từ `cach-viet-moi.txt` bằng `kiem.py`. Trong ngoặc là các khóa c�
 | `\GeoPower` | một phần | `\GeoSolveMeasure{kind=power, objects}` |  |
 | `\GeoRadicalAxis` | mất | `\GeoSolveLine{radical-axis-of}` |  |
 | `\GeoRadicalCenter` | mất | `\GeoSolvePoint{meet}` với hai trục đẳng phương |  |
-| `\GeoReflection` | một phần | `\GeoSolveTransform{kind=point-reflection, object, center}` |  |
+| `\GeoReflection` | một phần | theo thứ đứng ở `across`: đường thẳng `\GeoSolveTransform{kind=line-reflection, object, axis}`, điểm `\GeoSolveTransform{kind=point-reflection, object, center}`, mặt phẳng `\GeoSolveTransform{kind=plane-reflection, object, plane}` |  |
 | `\GeoRotation` | một phần | `\GeoSolveTransform{kind=rotation, object, center, angle}` |  |
 | `\GeoSchifflerPoint` | mất | trường Triangle.schiffler |  |
 | `\GeoSector` | mất | `\GeoSolveArc{circle, from-angle, to-angle, shape=sector}` |  |
@@ -133,16 +133,16 @@ Sinh từ `cach-viet-moi.txt` bằng `kiem.py`. Trong ngoặc là các khóa c�
 | `\GeoSpiral` | mất | `\GeoSolveTransform{kind=spiral, object, center, angle, ratio}` |  |
 | `\GeoSpiralCenter` | mất | `\GeoSolveTransform{kind=between, from-object, to-object}`, trường Transform.center |  |
 | `\GeoSteinerLine` | mất | `\GeoSolveLine{triangle, which=steiner, at}` |  |
-| `\GeoSweep` | mất | `\GeoSolveLocus{point, var, domain, steps}` |  |
+| `\GeoSweep` | mất | quét điểm để lấy quỹ tích hay cực trị: `\GeoSolveLocus{point, var, domain, steps}`; lặp một đoạn mã bất kỳ: ``\foreach`` của TikZ |  |
 | `\GeoTangentLength` | mất | `\GeoSolveMeasure{kind=tangent-length, objects}` |  |
 | `\GeoTerquemCircle` | mất | `\GeoSolveCircle{triangle, which=terquem, at}` |  |
 | `\GeoTerquemPoint` | mất | `\GeoSolvePoint{triangle, which=terquem, at}` |  |
-| `\GeoTerquemPoints` | mất | trường Circle.center của `\GeoSolveCircle{triangle, which=terquem, at}`, rồi `\GeoSolvePoint{meet, index}` |  |
+| `\GeoTerquemPoints` | mất | `\GeoSolvePoint{triangle, which=terquem, at}` |  |
 | `\GeoToBarycentric` | mất | trường Point.barycentric của `\GeoSolvePoint{coords, triangle}` |  |
 | `\GeoTranslation` | một phần | `\GeoSolveTransform{kind=translation, object, vector}` |  |
 | `\GeoTriangle` | một phần | `\GeoSolveTriangle{points}` hoặc `\GeoSolveTriangle{sides, angles}` |  |
 | `\GeoVector` | mất | `\GeoDefineLine{points}`; vẽ bằng `\GeoDrawLine{extent=vector}` |  |
-| `\GeoViewport` | mất | `\begin{TCFigure}[window]`, không ghi thì tự tính khung |  |
+| `\GeoViewport` | mất | `\begin{TCFigure}[window, padding, focus]`; không ghi thì tự tính khung |  |
 
 Không khôi phục riêng (tiện ích lập trình, hoặc đã có lệnh chung thay): `\GeoActivateLayers`, `\GeoCalc`, `\GeoClipVal`, `\GeoCodeRule`, `\GeoIfClipActive`, `\GeoIfDefined`, `\GeoIfThemesOn`, `\GeoIfType`, `\GeoNum`, `\GeoRealize`, `\GeoTypeOf`, `\GeoValCheck`, `\GeoValP`, `\GeoVerbatimSetup`.
 
@@ -270,7 +270,7 @@ Không khôi phục riêng (tiện ích lập trình, hoặc đã có lệnh chu
 | `\LPExportCoords` | mất | `\LPExport{format=tikz}` |  |
 | `\LPIneqSystem` | đủ | `\LPSolveRegion{ineq, vars}` |  |
 | `\LPMatrix` | đủ | `\LPSolveMatrix{entries}`, `\LPSolveMatrix{op=mul, left, right}`, `\LPSolveMatrix{op=power, left, power}`, `\LPSolveMatrix{op=smul, left, scalar}`, `\LPSolveMatrix{op=inv, left}` |  |
-| `\LPObjective` | đủ | `\LPSolveObjective{expr, region, goal, integer}` |  |
+| `\LPObjective` | đủ | `\LPDefineObjective{expr}`; dùng lại trên nhiều miền bằng `\LPSolveObjective{expr, region, goal}`, `expr` nhận tên đã khai |  |
 | `\LPOptimize` | đủ | `\LPSolveObjective{expr, region, goal, integer}` |  |
 | `\LPSolve` | đủ | `\LPSolveSystem{eq, vars, param, method}` |  |
 | `\LPSystem` | đủ | `\LPSolveSystem{eq, vars, param, method}` |  |
@@ -303,7 +303,7 @@ Không khôi phục riêng (tiện ích lập trình, hoặc đã có lệnh chu
 | `\ProbTable` | đủ | `\ProbSolveTable{counts, row-labels, col-labels, first=row}` |  |
 | `\ProbTableToTree` | đủ | `\ProbDrawTable{view=tree}`; bảng khai bằng `\ProbSolveTable{counts, row-labels, col-labels, first=row}` |  |
 | `\ProbTotalProb` | đủ | `\ProbSolveTree{branches, children, event}` |  |
-| `\ProbTree` | đủ | `\ProbSolveTree{branches, children, event}` |  |
+| `\ProbTree` | đủ | `\ProbSolveTree{branches, children}` |  |
 | `\ProbUrn` | đủ | `\ProbSolveUrn{items, draws, event, replace, ordered}` |  |
 
 ## `fastseq`
@@ -393,7 +393,7 @@ Không khôi phục riêng (tiện ích lập trình, hoặc đã có lệnh chu
 | `\StatCreateCumRelFreq` | mất | `\StatDefineDataset{cumulative, relative}` |  |
 | `\StatCreateDiscreteUniform` | một phần | chuyển sang fastprob: `\ProbDefineDistribution{kind=uniform, lower, upper}` |  |
 | `\StatCreateFreq` | đủ | `\StatDefineDataset{freq-table}` |  |
-| `\StatCreateFreqFromTally` | mất | `\StatDefineDataset{data}`; tần số ở trường Dataset.freqs |  |
+| `\StatCreateFreqFromTally` | mất | `\StatDefineDataset{freq-table}`: đếm sẵn số vạch rồi viết 38: 3 |  |
 | `\StatCreateFreqLists` | đủ | `\StatDefineDataset{data, weights}` |  |
 | `\StatCreateFreqTable` | mất | `\StatDefineDataset{freq-table}` |  |
 | `\StatCreateGeometricTruncated` | mất | chuyển sang fastprob: `\ProbDefineDistribution{kind=geometric, p, max-k}` |  |
@@ -402,7 +402,7 @@ Không khôi phục riêng (tiện ích lập trình, hoặc đã có lệnh chu
 | `\StatCreateGroupedCumFreq` | mất | `\StatDefineGrouped{bins, cumulative-freqs}` |  |
 | `\StatCreateGroupedCumFreqUpper` | mất | `\StatDefineGrouped{bins, cumulative-freqs}` |  |
 | `\StatCreateGroupedDensity` | mất | `\StatDefineGrouped{bins, densities}` |  |
-| `\StatCreateGroupedFromDiscreteBins` | mất | `\StatDefineGrouped{dataset, start, width}` |  |
+| `\StatCreateGroupedFromDiscreteBins` | mất | `\StatDefineGrouped{bins, freqs}`: lớp ghép rời rạc 1-5, 6-10 viết ngay ở `bins` |  |
 | `\StatCreateGroupedLists` | đủ | `\StatDefineGrouped{bins, freqs, closed}` |  |
 | `\StatCreateGroupedMidpoints` | một phần | `\StatDefineGrouped{midpoints, freqs}` |  |
 | `\StatCreateGroupedMidpointsLists` | một phần | `\StatDefineGrouped{midpoints, freqs}` |  |
@@ -417,11 +417,11 @@ Không khôi phục riêng (tiện ích lập trình, hoặc đã có lệnh chu
 | `\StatCreateRVCumDist` | mất | chuyển sang fastprob: `\ProbDefineRV{cumulative}` |  |
 | `\StatCreateRVLists` | đủ | chuyển sang fastprob: `\ProbDefineRV{probabilities}` |  |
 | `\StatCreateRVTable` | mất | chuyển sang fastprob: `\ProbDefineRV{probabilities}` |  |
-| `\StatCreateRaw` | đủ | `\StatDefineDataset{data, sort}` |  |
+| `\StatCreateRaw` | đủ | `\StatDefineDataset{data, sort=ascending}` |  |
 | `\StatCreateRawMatrix` | mất | `\StatDefineDataset{table, column}` |  |
 | `\StatCreateRawRange` | mất | `\StatDefineDataset{lower, upper, step-size}` |  |
 | `\StatCreateRawRepeat` | một phần | `\StatDefineDataset{data, weights}` |  |
-| `\StatCreateRawUnsorted` | một phần | `\StatDefineDataset{data, sort}` |  |
+| `\StatCreateRawUnsorted` | một phần | `\StatDefineDataset{data, sort=none}` |  |
 | `\StatCreateRelFreq` | mất | `\StatDefineDataset{relative-table}` |  |
 | `\StatCreateRelFreqLists` | mất | `\StatDefineDataset{relative-table}` |  |
 | `\StatCreateSeries` | mất | `\StatDefineSeries{values, labels}` |  |
@@ -430,72 +430,72 @@ Không khôi phục riêng (tiện ích lập trình, hoặc đã có lệnh chu
 | `\StatCumFreqOf` | mất | trường Dataset.cumulative, Dataset.count-at |  |
 | `\StatDecile` | mất | trường Dataset.deciles |  |
 | `\StatDensityAt` | mất | trường Grouped.densities |  |
-| `\StatDiscretize` | mất | `\StatDefineGrouped{dataset, start, width}` |  |
+| `\StatDiscretize` | mất | `\StatDefineDataset{dataset, op=round, round-to}`; mẫu ghép nhóm đổi về giá trị đại diện: `\StatDefineDataset{grouped}` |  |
 | `\StatExpandToRaw` | mất | `\StatDefineDataset{dataset, op=expand}` |  |
 | `\StatExpectedCellAt` | mất | trường Contingency.expected |  |
 | `\StatExportCoords` | mất | `\StatExport{format=tikz}` |  |
-| `\StatExprMean` | mất | trường Dataset.mean |  |
-| `\StatExprMedian` | mất | trường Dataset.median |  |
-| `\StatExprQuartile` | mất | trường Dataset.quartiles của `\StatSolveDataset{data, quantile-method}` |  |
-| `\StatExprVarPop` | mất | trường Dataset.variance |  |
+| `\StatExprMean` | mất | trường Dataset.steps, Grouped.steps: công thức đã thế số và từng bước tính |  |
+| `\StatExprMedian` | mất | trường Dataset.steps, Grouped.steps: công thức đã thế số và từng bước tính |  |
+| `\StatExprQuartile` | mất | trường Dataset.steps, Grouped.steps: công thức đã thế số và từng bước tính |  |
+| `\StatExprVarPop` | mất | trường Dataset.steps, Grouped.steps: công thức đã thế số và từng bước tính |  |
 | `\StatExtractAxis` | mất | trường Bivariate.x-vals, Bivariate.y-vals |  |
 | `\StatExtractSeries` | mất | `\StatDefineSeries{series, op=pick, with}` |  |
 | `\StatFilter` | mất | `\StatDefineDataset{dataset, op=filter, where}` |  |
 | `\StatFreqAt` | mất | trường Dataset.freqs, Dataset.freq-at |  |
 | `\StatFreqOf` | mất | trường Dataset.freqs, Dataset.freq-at |  |
 | `\StatGetMetrics` | mất | mọi trường của Dataset, Grouped, Bivariate |  |
-| `\StatGetRaw` | mất | trường Dataset.values |  |
+| `\StatGetRaw` | mất | ``\StatVal{id.trường}``: giá trị chưa làm tròn |  |
 | `\StatGroupCount` | đủ | trường Grouped.freqs.count |  |
-| `\StatGroupQuantiles` | mất | trường Grouped.quartiles, Grouped.deciles, Grouped.quantile |  |
-| `\StatGroupRaw` | mất | `\StatDefineGrouped{dataset, start, width}` |  |
+| `\StatGroupQuantiles` | mất | `\StatDefineGrouped{dataset, count, bin-rule=equal-count}` |  |
+| `\StatGroupRaw` | mất | `\StatDefineGrouped{dataset, count}`, `\StatDefineGrouped{dataset, start, width}`, `\StatDefineGrouped{dataset, bin-rule=sturges}` |  |
 | `\StatGrowthAbs` | mất | trường Series.growth |  |
 | `\StatGrowthRate` | mất | trường Series.growth-rate |  |
 | `\StatLabelAt` | mất | trường Series.values, Series.labels |  |
 | `\StatLowerAt` | một phần | trường Grouped.lowers |  |
 | `\StatMapBivariate` | mất | `\StatDefineBivariate{bivariate, x-map, y-map}` |  |
-| `\StatMapCells` | mất | trường Contingency.cells |  |
-| `\StatMapHistRects` | mất | `\StatDrawGrouped{view=histogram, by=density, show-values}` |  |
+| `\StatMapCells` | mất | trường Contingency.cells; in cả bảng bằng `\StatDrawContingency{view=table}` |  |
+| `\StatMapHistRects` | mất | `\StatDrawGrouped{view=histogram, by=frequency, show-values}` |  |
 | `\StatMapMultiSeries` | mất | trường Series.values, Series.labels |  |
 | `\StatMapPieSlices` | mất | `\StatDrawDataset{view=pie, labels, show-values}` |  |
-| `\StatMapRows` | mất | trường Contingency.cells |  |
-| `\StatMapStepCDF` | mất | `\StatDrawDataset{view=cdf}` |  |
-| `\StatMarginalize` | mất | trường Contingency.col-totals |  |
+| `\StatMapRows` | mất | trường Grouped.lowers, Grouped.uppers, Grouped.freqs, Grouped.relative; in cả bảng bằng `\StatDrawGrouped{view=table}` |  |
+| `\StatMapStepCDF` | mất | `\StatDrawDataset{view=cdf}`; biến ngẫu nhiên: `\ProbDrawRV{view=cdf}` |  |
+| `\StatMarginalize` | mất | trường Contingency.row-totals, Contingency.col-totals |  |
 | `\StatMerge` | mất | `\StatDefineDataset{dataset, op=merge, with}` |  |
 | `\StatModalClass` | đủ | trường Grouped.modal-class |  |
 | `\StatMode` | đủ | trường Dataset.modes |  |
-| `\StatNormalizeWeights` | mất | trường Dataset.relative |  |
+| `\StatNormalizeWeights` | mất | trường Dataset.relative; đổi sang tổng 100: nhân khi in |  |
 | `\StatOutlierBounds` | mất | trường Dataset.fences |  |
-| `\StatOutlierCount` | mất | trường Dataset.outliers |  |
+| `\StatOutlierCount` | mất | trường Dataset.outlier-count |  |
 | `\StatOutliers` | đủ | trường Dataset.outliers |  |
 | `\StatPercentAt` | mất | trường Dataset.relative, Grouped.percents |  |
 | `\StatPercentile` | mất | trường Dataset.percentiles; một mức bất kỳ: Dataset.quantile của `\StatSolveDataset{data, at}` |  |
 | `\StatPlotCoords` | mất | `\begin{TCFigure}[axes, ticks, axis-labels]` |  |
-| `\StatPlotHistogram` | một phần | `\StatDrawGrouped{view=histogram, by=density, show-values}` |  |
-| `\StatPlotOgive` | mất | `\StatDrawGrouped{view=ogive, by=relative}` |  |
-| `\StatPlotPie` | mất | `\StatDrawDataset{view=pie, labels, show-values}` |  |
+| `\StatPlotHistogram` | một phần | `\StatDrawGrouped{view=histogram, by=frequency, show-values}` |  |
+| `\StatPlotOgive` | mất | `\StatDrawGrouped{view=ogive, by=cumulative, show}` |  |
+| `\StatPlotPie` | mất | `\StatDrawDataset{view=pie, labels, show-values}`; hình vành khuyên: khóa `show`, giá trị `donut` |  |
 | `\StatPlotScatter` | một phần | `\StatDrawBivariate{view=regression, show}` |  |
-| `\StatPlotStepCDF` | mất | `\StatDrawDataset{view=cdf}` |  |
+| `\StatPlotStepCDF` | mất | `\StatDrawDataset{view=cdf}`; biến ngẫu nhiên: `\ProbDrawRV{view=cdf}` |  |
 | `\StatPredictY` | một phần | trường Bivariate.predicted của `\StatSolveBivariate{x-vals, y-vals, at}` |  |
-| `\StatProbBetween` | một phần | hiệu hai trường RV.cdf-at |  |
-| `\StatProbEq` | một phần | trường RV.pmf-at của `\ProbSolveRV{probabilities, at}` |  |
-| `\StatProbGe` | một phần | trường RV.sf-at của `\ProbSolveRV{probabilities, at}` |  |
-| `\StatProbGt` | một phần | trường RV.sf-at của `\ProbSolveRV{probabilities, at}` |  |
-| `\StatProbLe` | một phần | trường RV.cdf-at của `\ProbSolveRV{probabilities, at}` |  |
-| `\StatProbLt` | một phần | trường RV.cdf-at của `\ProbSolveRV{probabilities, at}` |  |
+| `\StatProbBetween` | một phần | chuyển sang fastprob: trường RV.query-prob của `\ProbSolveRV{probabilities, query}`, `query` viết 1 <= X <= 2 |  |
+| `\StatProbEq` | một phần | chuyển sang fastprob: trường RV.query-prob của `\ProbSolveRV{probabilities, query}`, `query` viết X = 2 |  |
+| `\StatProbGe` | một phần | chuyển sang fastprob: trường RV.query-prob của `\ProbSolveRV{probabilities, query}`, `query` viết X >= 2 |  |
+| `\StatProbGt` | một phần | chuyển sang fastprob: trường RV.query-prob của `\ProbSolveRV{probabilities, query}`, `query` viết X > 2 |  |
+| `\StatProbLe` | một phần | chuyển sang fastprob: trường RV.query-prob của `\ProbSolveRV{probabilities, query}`, `query` viết X <= 2 |  |
+| `\StatProbLt` | một phần | chuyển sang fastprob: trường RV.query-prob của `\ProbSolveRV{probabilities, query}`, `query` viết X < 2 |  |
 | `\StatQuartile` | một phần | trường Dataset.quartiles của `\StatSolveDataset{data, quantile-method}` |  |
 | `\StatRebin` | mất | `\StatDefineGrouped{grouped, bins}` |  |
 | `\StatRelFreqAt` | mất | trường Dataset.relative, Grouped.percents |  |
 | `\StatRowTotal` | đủ | trường Contingency.row-totals |  |
 | `\StatSDX` | đủ | trường Bivariate.sd-x |  |
 | `\StatSDY` | đủ | trường Bivariate.sd-y |  |
-| `\StatScaleMinMax` | mất | `\StatDefineDataset{dataset, op=min-max}` |  |
+| `\StatScaleMinMax` | mất | `\StatDefineDataset{dataset, op=min-max, lower, upper}` |  |
 | `\StatSlice` | mất | `\StatDefineDataset{dataset, op=slice, where}` |  |
-| `\StatSort` | mất | `\StatDefineDataset{dataset, op=sort, sort=ascending}` |  |
+| `\StatSort` | mất | `\StatDefineDataset{dataset, op=sort, sort=descending}` |  |
 | `\StatStandardize` | mất | `\StatDefineDataset{dataset, op=standardize}` |  |
-| `\StatTopK` | mất | `\StatDefineDataset{dataset, op=top, sizes}` |  |
+| `\StatTopK` | mất | `\StatDefineDataset{dataset, op=top, sizes, pick=most-frequent}` |  |
 | `\StatTransformLinear` | mất | `\StatDefineDataset{dataset, op=linear, linear}` |  |
 | `\StatTransformMap` | mất | `\StatDefineDataset{dataset, op=map, expr}` |  |
-| `\StatTrimOutliers` | mất | `\StatDefineDataset{dataset, op=trim-outliers}` |  |
+| `\StatTrimOutliers` | mất | `\StatDefineDataset{dataset, op=trim-outliers, outlier-method, outlier-threshold}` |  |
 | `\StatTrimPercent` | mất | `\StatDefineDataset{dataset, op=trim, trim}` |  |
 | `\StatTrimmedMean` | mất | trường Dataset.trimmed-mean của `\StatSolveDataset{dataset, op=trim, trim}` |  |
 | `\StatUpperAt` | một phần | trường Grouped.uppers |  |
@@ -516,19 +516,19 @@ Không khôi phục riêng (tiện ích lập trình, hoặc đã có lệnh chu
 | `\TrigDrawAxisLine` | mất | `\TrigDrawAngle{view=axis-line}` |  |
 | `\TrigDrawBaseCircle` | một phần | `\TrigDrawAngle{view=unit-circle, show, labels}` |  |
 | `\TrigDrawDirectedArc` | một phần | `\TrigDrawAngle{view=arc}` |  |
-| `\TrigDrawModel` | mất | `\TrigDrawWave{view=scene}` |  |
+| `\TrigDrawModel` | mất | `\TrigDrawWave{view=scene, show}` |  |
 | `\TrigDrawPoints` | một phần | `\TrigDrawRootSet{show, labels}` |  |
 | `\TrigDrawTriangle` | một phần | `\TrigDrawTriangle{show, labels}` |  |
 | `\TrigDrawUnitCircle` | một phần | `\TrigDrawAngle{view=unit-circle, show, labels}` |  |
 | `\TrigDrawWave` | một phần | `\TrigDrawWave{view=graph, with, fill, show}` |  |
 | `\TrigExcludeRoots` | mất | `\TrigSolveRootSet{roots-of, exclude}` |  |
 | `\TrigExportCoords` | mất | `\TrigExport{format=tikz}` |  |
-| `\TrigExtrema` | một phần | trường Wave.min-val, Wave.max-val |  |
+| `\TrigExtrema` | một phần | trường Wave.min-val, Wave.max-val, Wave.min-at, Wave.max-at của `\TrigSolveWave{expr, domain}` |  |
 | `\TrigFilterDomain` | một phần | `\TrigSolveRootSet{roots-of, domain}` |  |
-| `\TrigFromValue` | mất | `\TrigSolveAngle{ratio-name=sin, value, quadrant, domain}` |  |
-| `\TrigIdentity` | một phần | `\TrigSolveTransform{expr, form-of=reduced}` |  |
+| `\TrigFromValue` | mất | `\TrigSolveAngle{ratio-name=sin, value, quadrant, expr}` |  |
+| `\TrigIdentity` | một phần | `\TrigSolveTransform{expr, form-of=product}`; sáu phép ở bảng giá trị `op` |  |
 | `\TrigModel` | mất | `\TrigSolveWave{radius, center-height, period, at}`, `\TrigSolveWave{amplitude, period, phase}`, `\TrigSolveWave{eye-height, distance, angles}` |  |
-| `\TrigParamEq` | mất | `\TrigSolveCondition{eq, param, count, domain}` |  |
+| `\TrigParamEq` | mất | `\TrigSolveCondition{eq, param, count, domain}`; chỉ hỏi có nghiệm hay không: `\TrigSolveCondition{eq, param}` |  |
 | `\TrigReduce` | một phần | `\TrigSolveTransform{expr, form-of=reduced}` |  |
 | `\TrigRootSet` | một phần | `\TrigSolveRootSet{families}` |  |
 | `\TrigSolveEq` | một phần | `\TrigSolveEquation{eq, var, domain, unit}` |  |

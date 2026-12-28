@@ -1,0 +1,444 @@
+; faststat
+@lenh
+StatDelete => `\StatClear{id}`
+StatDeleteMany => `\StatClear{a, b}`
+StatResetAll => `\StatClear{}`
+StatExportSymbolicSteps => `\StatPrint{from=id.steps}`: công thức đã thế số và từng bước tính
+
+@ho
+map => các lệnh `\StatMap…`, `\StatExport…`
+meta => `\StatSetMeta`, `\StatSetDefaultMeta`
+setup => `\StatSetup`
+theme_def => `\StatDefineTheme`
+axis => tùy chọn hệ trục của mọi lệnh `\StatPlot…`
+
+@khoa create_grouped
+bins => `count`; hoặc viết thẳng các khoảng ở `bins`
+bounds intervals => `bins`
+close-last => `close-last`
+data weights => `bins`, `freqs`
+midpoints => `midpoints`
+n => `n`
+q => `count` với `bin-rule=equal-count`
+rel-weights => `relative-freqs`
+right-closed => `closed=right`
+rule => `bin-rule`
+src-id => `dataset`
+start => `start`
+@khoa create_discrete
+a => `lower`
+b => `upper`
+data values items => `data`, `freq-table`
+labels => `labels`; với bảng tần số thì viết nhãn ngay ở `freq-table`
+n => không giữ: tổng tần số tính từ dữ liệu; mẫu theo tần số tương đối thì trường Dataset.n lấy theo `relative-table`
+rel-weights => `relative-table`
+weights => `weights`
+sort => `sort`
+step => `step-size`
+@khoa map
+round => `decimals`
+start => không giữ: hình quạt luôn bắt đầu từ phía trên
+xmin xmax => `window`
+y => `by`
+@khoa get
+round => `decimals`
+@khoa transform
+src-id => `dataset`, `grouped`, `bivariate`, `series`
+id1 id2 ids items => `with`
+a b => `linear`: viết a*x + b
+alpha => `trim`
+at dim => `given`
+axis => trường Bivariate.x-vals, Bivariate.y-vals
+expr => `expr`
+k => `sizes`
+start end mode where => `where`; với lấy k phần tử đầu là `pick`
+by => `sort`
+max => `upper`
+min => `lower`
+method => `outlier-method`
+threshold => `outlier-threshold`
+normalize => trường Contingency.slice, Dataset.relative: đã là tỉ lệ
+series => `with` của \StatDefineSeries{series, op=pick, with}
+spec => `bins`
+target => không giữ: đổi tổng bằng cách nhân khi in trường `relative`
+x-id => `x-data`
+y-id => `y-data`
+@khoa init_empty
+type => không giữ: loại theo đối tượng được khai
+@khoa remove_meta, copy_meta, clone, rename, delete_many, reset_all, validate, debug_dump
+keys src-id target-id force old-id ids mode => không giữ: thao tác quản lí sổ, xem dòng của từng lệnh ở phần 1
+@khoa create_probmult
+N => `population` của \ProbSolveDistribution{kind=hypergeom, population, successes, draws}
+K => `successes` của \ProbSolveDistribution{kind=hypergeom, population, successes, draws}
+n => `n`, `draws` tùy phân phối
+p => `p`
+max-trials => `max-k`
+overflow-mode => không giữ: phần còn lại luôn đọc ở trường Distribution.tail
+a b => `lower`, `upper` của \ProbSolveDistribution{kind=uniform, lower, upper}
+step => không giữ: phân phối đều dùng các số nguyên liên tiếp; bước khác thì biến đổi bằng \ProbSolveRV{of, linear}
+data => `probabilities`, `counts`, `x-vals`, `y-vals`, `values` tùy đối tượng
+probs => `probabilities`
+values => `values`
+labels => `labels`
+rows => `row-labels`
+cols => `col-labels`
+series => `columns`
+x => `x-vals`
+y => `y-vals`
+@khoa meta
+quantile-method => `quantile-method`
+round => `decimals`
+title => `title`
+x-label y-label x-unit y-unit unit => `axis-labels`: tên trục kèm đơn vị
+var-mode => trường Dataset.variance và Dataset.sample-variance: có cả hai
+tolerance => không giữ: sai số do gói quản lí
+author grade-level notes source subtitle => không giữ: thông tin đề bài thuộc kiểu sách
+@khoa chart
+donut => `show`: giá trị `donut`
+label-mode => `labels`, `label-position`
+legend => `legend`
+polygon => `show`: giá trị `polygon`
+radius => `figure-width`
+regression => `view=regression`
+round => `decimals`
+show-eq => `show`: giá trị `equation`
+show-jumps => `show`: giá trị `jumps`
+show-points => `show`: giá trị `points`
+show-quartiles => `show`: giá trị `quartiles`
+show-values => `show-values`
+start-angle => không giữ: hình quạt luôn bắt đầu từ phía trên
+y => `by`
+@khoa theme_def
+axis bar-style grid line-style palette shadow => tên vai trò màu và nét trong `\TCDefineTheme`
+@khoa axis
+grid => `grid`
+title => `title`
+xlabel ylabel => `axis-labels`
+xmin xmax ymin ymax => `window`
+xticks yticks => `ticks`
+ypad => `padding`
+
+@gia-tri `rule` của ghép nhóm tự động
+fd => `bin-rule=freedman-diaconis`
+rice => `bin-rule=rice`
+scott => `bin-rule=scott`
+sturges => `bin-rule=sturges`
+@gia-tri Đại lượng của \StatGet
+mean => trường Dataset.mean
+median => trường Dataset.median
+mode => trường Dataset.modes
+q1 q2 q3 => trường Dataset.quartiles
+var_pop => trường Dataset.variance
+var_sample => trường Dataset.sample-variance
+@gia-tri Tần số theo
+cum => `by=cumulative`
+cum_percent cum_rel => `by=cumulative-relative`
+density => `by=density`
+freq => `by=frequency`
+percent rel => `by=relative`; phần trăm hay số thập phân chọn ở `form`
+@gia-tri `method` lọc ngoại lệ
+iqr => `outlier-method=iqr`
+zscore => `outlier-method=z-score`
+@gia-tri `mode` của \StatTopK
+highest => `pick=highest`
+lowest => `pick=lowest`
+most_freq => `pick=most-frequent`
+least_freq => `pick=least-frequent`
+@gia-tri `by` của \StatSort
+freq_asc => `sort=least-frequent`
+freq_desc => `sort=most-frequent`
+label_asc => `sort=alphabetical`
+val_asc => `sort=ascending`
+val_desc => `sort=descending`
+@gia-tri `quantile-method`
+exclusive => `quantile-method=exclusive`
+inclusive => `quantile-method=inclusive`
+legacy => `quantile-method=school`: cách của sách giáo khoa, vẫn là mặc định
+@gia-tri `var-mode`
+pop => trường Dataset.variance, Dataset.sd
+sample => trường Dataset.sample-variance, Dataset.sample-sd
+@gia-tri Dạng xuất cho bộ vẽ
+bar => `view=bars`
+boxplot => `view=box`
+histogram => `view=histogram`
+line => \StatDrawSeries{view=lines}
+ogive => `view=ogive`
+pie => `view=pie`
+polygon => `view=polygon`
+scatter => `view=scatter`
+step_cdf => `view=cdf`
+@gia-tri Trục vẽ
+arrow box none => `axes`; kiểu trục lấy từ `theme`
+@gia-tri Nhãn của \StatPlotPie
+auto outside => `label-position`
+
+@truong
+cagr => trường Series.average-growth-rate
+chi-square => trường Contingency.chi-square
+cov-pop => trường Bivariate.covariance
+cov-sample => trường Bivariate.sample-covariance
+cramers-v => trường Contingency.cramers-v
+cv-pop => trường Dataset.cv, Grouped.cv
+cv-sample => trường Dataset.sample-cv
+expected => trường Contingency.expected
+geo-mean => trường Dataset.geometric-mean
+harmonic-mean => trường Dataset.harmonic-mean
+inferred-prob => trường RV.p của `\ProbSolveRV`
+iqr => trường Dataset.iqr, Grouped.iqr
+is-contiguous => trường Grouped.is-contiguous
+is-uniform-width => trường Grouped.is-equal-width
+kurtosis => trường Dataset.kurtosis
+lower-fence upper-fence => trường Dataset.fences
+mad => trường Dataset.mean-abs-dev
+max => trường Dataset.max, Grouped.max
+mean => trường Dataset.mean, Grouped.mean
+mean-x => trường Bivariate.mean-x
+mean-y => trường Bivariate.mean-y
+median => trường Dataset.median, Grouped.median
+min => trường Dataset.min, Grouped.min
+modal-class => trường Grouped.modal-class
+mode => trường Dataset.modes
+n => trường Dataset.n, Grouped.n
+outlier-count => trường Dataset.outlier-count
+outliers => trường Dataset.outliers
+pearson-r => trường Bivariate.corr
+q1 q2 q3 => trường Dataset.quartiles, Grouped.quartiles
+quartile-coeff => trường Dataset.quartile-coefficient
+r-squared => trường Bivariate.r-squared
+range => trường Dataset.range, Grouped.range
+reg-intercept => trường Bivariate.intercept
+reg-slope => trường Bivariate.slope
+sd-pop => trường Dataset.sd, Grouped.sd
+sd-sample => trường Dataset.sample-sd, Grouped.sample-sd
+sd-x => trường Bivariate.sample-sd-x: theo mẫu, chia cho n - 1
+var-x => trường Bivariate.sample-var-x: theo mẫu, chia cho n - 1
+sd-y => trường Bivariate.sample-sd-y: theo mẫu, chia cho n - 1
+var-y => trường Bivariate.sample-var-y: theo mẫu, chia cho n - 1
+sd-x-pop => trường Bivariate.sd-x
+sd-y-pop => trường Bivariate.sd-y
+var-x-pop => trường Bivariate.var-x
+var-y-pop => trường Bivariate.var-y
+sem => trường Dataset.standard-error
+skewness => trường Dataset.skewness
+sorted => trường Dataset.values
+sum-dev-sq => trường Dataset.sum-dev-squares
+sum-x => trường Dataset.sum, Bivariate.sum-x
+sum-x-sq => trường Dataset.sum-squares, Bivariate.sum-squares-x
+var-pop => trường Dataset.variance, Grouped.variance
+var-sample => trường Dataset.sample-variance, Grouped.sample-variance
+
+@nay
+Contingency.x-vals => `x-vals` của \StatSolveBivariate{x-vals, y-vals}
+Contingency.y-vals => `y-vals` của \StatSolveBivariate{x-vals, y-vals}
+Contingency.mean-x => trường Bivariate.mean-x
+Contingency.mean-y => trường Bivariate.mean-y
+Contingency.sd-x => trường Bivariate.sd-x
+Contingency.sd-y => trường Bivariate.sd-y
+Contingency.corr => trường Bivariate.corr
+Contingency.slope => trường Bivariate.slope
+Contingency.intercept => trường Bivariate.intercept
+RV => chuyển sang fastprob: `\ProbSolveRV`, `\ProbSolveDistribution`; faststat không còn đối tượng này
+RV.kind => `kind` của Distribution
+RV.x-vals => `probabilities` của RV
+RV.y-vals => `probabilities` của RV
+RV.n => `n` của Distribution
+RV.prob => `p` của Distribution
+RV.mean => trường RV.mean, Distribution.mean
+RV.variance => trường RV.variance, Distribution.variance
+RV.sd => trường RV.sd, Distribution.sd
+RV.cdf => trường RV.cdf, Distribution.cdf
+RV.query-prob => trường RV.query-prob, Distribution.query-prob
+
+@viec
+StatAppend => Thêm số liệu vào cuối một mẫu đã có
+StatAssertCompatibleTF => Kiểm hai bộ số liệu có ghép được với nhau không, rẽ hai nhánh
+StatAssertCompatibleT => Làm một việc khi hai bộ số liệu ghép được với nhau
+StatAssertCompatibleF => Làm một việc khi hai bộ số liệu không ghép được với nhau
+StatBinWidthAt => Độ rộng của nhóm thứ k
+StatCV => Hệ số biến thiên
+StatCellAt => Số đếm ở một ô của bảng hai chiều
+StatCenter => Trừ mọi số liệu cho số trung bình
+StatClone => Chép một bộ số liệu sang tên mới
+StatColTotal => Tổng một cột của bảng hai chiều
+StatConcatSeries => Nối nhiều dãy số liệu thành một dãy
+StatConditionalSlice => Lấy một hàng hoặc một cột của bảng hai chiều, có thể đổi ra tỉ lệ
+StatConvolutionRV => Phân bố của tổng hai biến ngẫu nhiên độc lập
+StatCopyMeta => Chép thông tin mô tả từ bộ này sang bộ khác
+StatCountDatasets => Đếm số bộ số liệu đang có
+StatCreateBernoulli => Khai phân phối Bernoulli
+StatCreateBinomial => Khai phân phối nhị thức
+StatCreateBivariate => Khai mẫu hai biến bằng các cặp x/y
+StatCreateBivariateLists => Khai mẫu hai biến bằng hai danh sách
+StatCreateBivariateWeighted => Khai mẫu hai biến có tần số từng cặp
+StatCreateCategorical => Khai số liệu phân loại kèm tần số
+StatCreateCategoricalLists => Khai số liệu phân loại bằng hai danh sách nhãn và tần số
+StatCreateCategoricalRaw => Khai số liệu phân loại từ danh sách thô, tự đếm tần số
+StatCreateContingency => Khai bảng tần số hai chiều
+StatCreateCumFreq => Khai mẫu bằng bảng tần số tích lũy
+StatCreateCumRelFreq => Khai mẫu bằng bảng tần số tương đối tích lũy
+StatCreateDiscreteUniform => Khai phân phối đều rời rạc
+StatCreateFreq => Khai mẫu bằng bảng tần số
+StatCreateFreqFromTally => Khai mẫu bằng bảng kiểm đếm vạch
+StatCreateFreqLists => Khai bảng tần số bằng hai danh sách giá trị và tần số
+StatCreateFreqTable => Khai bảng tần số viết theo hai hàng
+StatCreateGeometricTruncated => Khai phân phối hình học, dừng sau số lần thử tối đa
+StatCreateGrouped => Khai mẫu ghép nhóm: khoảng và tần số
+StatCreateGroupedBounds => Khai mẫu ghép nhóm bằng dãy đầu mút liên tiếp
+StatCreateGroupedCumFreq => Khai mẫu ghép nhóm bằng tần số tích lũy
+StatCreateGroupedCumFreqUpper => Khai mẫu ghép nhóm bằng đầu mút phải và tần số tích lũy
+StatCreateGroupedDensity => Khai mẫu ghép nhóm bằng mật độ tần số
+StatCreateGroupedFromDiscreteBins => Khai mẫu ghép lớp rời rạc kiểu 1-5, 6-10
+StatCreateGroupedLists => Khai mẫu ghép nhóm bằng hai danh sách
+StatCreateGroupedMidpoints => Khai mẫu ghép nhóm bằng giá trị đại diện và tần số
+StatCreateGroupedMidpointsLists => Khai mẫu ghép nhóm bằng hai danh sách giá trị đại diện và tần số
+StatCreateGroupedRelFreq => Khai mẫu ghép nhóm bằng tần số tương đối
+StatCreateGroupedRelFreqLists => Khai mẫu ghép nhóm bằng hai danh sách khoảng và tần số tương đối
+StatCreateGroupedTable => Khai mẫu ghép nhóm viết theo hai hàng
+StatCreateGroupedUniform => Khai mẫu ghép nhóm có độ rộng bằng nhau
+StatCreateHypergeometric => Khai phân phối siêu bội
+StatCreateMultiSeries => Khai nhiều dãy số liệu cùng nhãn
+StatCreateRV => Khai biến ngẫu nhiên bằng bảng phân bố
+StatCreateRVAutoLast => Khai biến ngẫu nhiên, để gói tự tính xác suất còn thiếu
+StatCreateRVCumDist => Khai biến ngẫu nhiên bằng hàm phân phối tích lũy
+StatCreateRVLists => Khai biến ngẫu nhiên bằng hai danh sách
+StatCreateRVTable => Khai biến ngẫu nhiên viết theo hai hàng
+StatCreateRaw => Khai mẫu số liệu thô, tự sắp xếp
+StatCreateRawMatrix => Khai mẫu số liệu thô viết thành nhiều hàng
+StatCreateRawRange => Khai mẫu gồm các số cách đều
+StatCreateRawRepeat => Khai mẫu thô có số lặp, viết 3*8
+StatCreateRawUnsorted => Khai mẫu số liệu thô, giữ nguyên thứ tự
+StatCreateRelFreq => Khai mẫu bằng bảng tần số tương đối
+StatCreateRelFreqLists => Khai mẫu bằng hai danh sách giá trị và tần số tương đối
+StatCreateSeries => Khai dãy số liệu theo thời gian
+StatCreateSeriesLists => Khai dãy số liệu bằng hai danh sách
+StatCumFreqAt => Tần số tích lũy tới nhóm hoặc giá trị thứ k
+StatCumFreqOf => Tần số tích lũy tới giá trị x
+StatDebugDump => In mọi thông tin nội bộ của một bộ số liệu
+StatDecile => Thập phân vị thứ k
+StatDelete => Xóa một bộ số liệu
+StatDeleteMany => Xóa nhiều bộ số liệu
+StatDensityAt => Mật độ tần số của nhóm thứ k
+StatDiscretize => Làm tròn số liệu rồi gộp lại; mẫu ghép nhóm thì đổi về giá trị đại diện
+StatExpandToRaw => Trải bảng tần số thành mẫu thô
+StatExpectedCellAt => Số đếm kì vọng của một ô khi hai dấu hiệu độc lập
+StatExportBoxSummary => Xuất năm số của biểu đồ hộp
+StatExportContingencyMatrix => Xuất bảng hai chiều dạng ma trận
+StatExportCoords => Xuất tọa độ để vẽ bằng TikZ
+StatExportDelimited => Xuất số liệu dạng cột, tự chọn dấu ngăn
+StatExportForPlotEngine => Xuất dữ liệu cho từng loại biểu đồ
+StatExportFreqPolygon => Xuất tọa độ đa giác tần số
+StatExportHistRects => Xuất các hình chữ nhật của biểu đồ tần số
+StatExportOgiveCoords => Xuất tọa độ đường tần số tích lũy
+StatExportPieAngles => Xuất góc của từng hình quạt
+StatExportRegressionSegment => Xuất hai đầu đoạn thẳng hồi quy
+StatExportScatterCoords => Xuất tọa độ biểu đồ phân tán
+StatExportStepCDF => Xuất các bậc của hàm phân phối tích lũy
+StatExportSymbolicSteps => Xuất biểu thức thế số của số trung bình, trung vị, tứ phân vị, phương sai
+StatExportTickSpecs => Xuất vị trí các vạch chia trục
+StatExprMean => In biểu thức thế số của số trung bình
+StatExprMedian => In biểu thức thế số của trung vị
+StatExprQuartile => In biểu thức thế số của tứ phân vị
+StatExprVarPop => In biểu thức thế số của phương sai
+StatExtractAxis => Lấy riêng dãy x hoặc y của mẫu hai biến
+StatExtractSeries => Lấy riêng một dãy trong nhiều dãy
+StatFilter => Giữ các số liệu thỏa điều kiện
+StatFreqAt => Tần số của giá trị hoặc nhóm thứ k
+StatFreqOf => Tần số của giá trị x, hoặc của nhóm chứa x
+StatGet => Lưu giá trị một đại lượng vào macro, có làm tròn
+StatGetMeta => Đọc một thông tin mô tả
+StatGetMetrics => Đọc nhiều đại lượng một lần
+StatGetRaw => Đọc giá trị chưa làm tròn
+StatGetType => Cho biết loại của bộ số liệu
+StatGroupCount => Số nhóm
+StatGroupQuantiles => Ghép nhóm sao cho các nhóm có số phần tử gần bằng nhau
+StatGroupRaw => Ghép nhóm một mẫu thô
+StatGrowthAbs => Lượng tăng giữa hai thời điểm
+StatGrowthRate => Tốc độ tăng giữa hai thời điểm
+StatHasMetaTF => Kiểm một thông tin mô tả có tồn tại không, rẽ hai nhánh
+StatHasMetaT => Làm một việc khi có thông tin mô tả
+StatHasMetaF => Làm một việc khi không có thông tin mô tả
+StatIfExistTF => Kiểm bộ số liệu có tồn tại không, rẽ hai nhánh
+StatIfExistT => Làm một việc khi bộ số liệu đã có
+StatIfExistF => Làm một việc khi chưa có bộ số liệu
+StatIfTypeTF => Kiểm loại của bộ số liệu, rẽ hai nhánh
+StatIfTypeT => Làm một việc khi bộ số liệu đúng loại
+StatIfTypeF => Làm một việc khi bộ số liệu khác loại
+StatInitEmpty => Tạo một bộ số liệu rỗng
+StatIsValidTF => Kiểm bộ số liệu có hợp lệ không, rẽ hai nhánh
+StatIsValidT => Làm một việc khi bộ số liệu hợp lệ
+StatIsValidF => Làm một việc khi bộ số liệu không hợp lệ
+StatLabelAt => Nhãn của phần tử thứ k
+StatListDatasets => Liệt kê các bộ số liệu đang có
+StatLowerAt => Đầu mút trái của nhóm thứ k
+StatMapBivariate => Lặp qua từng cặp (x, y) với mẫu chữ do người viết đặt
+StatMapCells => Lặp qua từng ô của bảng hai chiều
+StatMapHistRects => Lặp qua từng hình chữ nhật của biểu đồ tần số để tự vẽ
+StatMapMultiSeries => Lặp qua từng số của nhiều dãy
+StatMapPieSlices => Lặp qua từng hình quạt để tự vẽ
+StatMapRows => Lặp qua từng hàng của bảng số liệu
+StatMapStepCDF => Lặp qua từng bậc của hàm phân phối tích lũy để tự vẽ
+StatMarginalize => Tách tổng theo hàng hoặc theo cột thành bộ số liệu riêng
+StatMerge => Gộp nhiều mẫu thành một
+StatModalClass => Nhóm chứa mốt
+StatMode => Mốt
+StatNormalizeWeights => Đổi tần số sao cho tổng bằng một số cho trước
+StatOutlierBounds => Hai ngưỡng để coi một số liệu là bất thường
+StatOutlierCount => Số các giá trị bất thường
+StatOutliers => Các giá trị bất thường
+StatPercentAt => Tần số phần trăm của giá trị hoặc nhóm thứ k
+StatPercentile => Bách phân vị
+StatPlotCoords => Vẽ hệ trục rồi vẽ các tọa độ đã xuất
+StatPlotHistogram => Vẽ biểu đồ tần số ghép nhóm
+StatPlotOgive => Vẽ đường tần số tích lũy, có thể gióng tứ phân vị
+StatPlotPie => Vẽ biểu đồ hình quạt
+StatPlotScatter => Vẽ biểu đồ phân tán, có thể kèm đường hồi quy
+StatPlotStepCDF => Vẽ hàm phân phối tích lũy dạng bậc thang
+StatPredictY => Giá trị y dự đoán theo đường hồi quy
+StatPrint => In một đại lượng, có làm tròn
+StatProbBetween => Xác suất X nằm giữa hai số
+StatProbEq => Xác suất X bằng một số
+StatProbGe => Xác suất X lớn hơn hoặc bằng một số
+StatProbGt => Xác suất X lớn hơn một số
+StatProbLe => Xác suất X nhỏ hơn hoặc bằng một số
+StatProbLt => Xác suất X nhỏ hơn một số
+StatPurgePrefix => Xóa mọi bộ số liệu có tên bắt đầu bằng chuỗi cho trước
+StatQuartile => Tứ phân vị thứ nhất, hai hoặc ba
+StatRebin => Gộp các nhóm liền nhau
+StatRebuildCache => Tính lại các đại lượng đã lưu
+StatRelFreqAt => Tần số tương đối của giá trị hoặc nhóm thứ k
+StatRemoveMeta => Xóa thông tin mô tả
+StatRename => Đổi tên bộ số liệu
+StatResetAll => Xóa mọi bộ số liệu và đưa thiết lập về mặc định
+StatRowTotal => Tổng một hàng của bảng hai chiều
+StatSDX => Độ lệch chuẩn của x trong mẫu hai biến
+StatSDY => Độ lệch chuẩn của y trong mẫu hai biến
+StatScaleMinMax => Co giãn số liệu về một đoạn cho trước
+StatSerialize => Ghi bộ số liệu thành chuỗi
+StatSetDefaultMeta => Đặt thông tin mô tả mặc định
+StatSetMeta => Đặt đơn vị, tiêu đề, tên trục, số chữ số làm tròn cho một bộ số liệu
+StatSlice => Lấy một đoạn của bộ số liệu
+StatSort => Sắp xếp lại số liệu
+StatStandardize => Đổi số liệu ra điểm chuẩn z
+StatTopK => Lấy k phần tử đứng đầu
+StatTransformLinear => Biến đổi a*x + b
+StatTransformMap => Biến đổi từng số liệu theo một biểu thức
+StatTrimOutliers => Bỏ các giá trị bất thường
+StatTrimPercent => Bỏ một tỉ lệ số liệu ở hai đầu
+StatTrimmedMean => Số trung bình sau khi bỏ một tỉ lệ ở hai đầu
+StatUpperAt => Đầu mút phải của nhóm thứ k
+StatVal => Đọc giá trị một đại lượng, dùng được trong biểu thức
+StatValAt => Giá trị thứ k của mẫu
+StatValStrict => Đọc giá trị, báo lỗi khi không có
+StatValidate => Kiểm tính hợp lệ của bộ số liệu
+StatVarX => Phương sai của x trong mẫu hai biến
+StatVarY => Phương sai của y trong mẫu hai biến
+StatZipBivariate => Ghép hai mẫu một biến thành mẫu hai biến
+StatClearWorkspace => Xóa mọi bộ số liệu đang có
+StatRequireVersion => Kiểm phiên bản tối thiểu của gói
+StatScopeBegin => Bắt đầu một phạm vi: bộ số liệu khai bên trong không lọt ra ngoài
+StatScopeEnd => Kết thúc phạm vi
+StatSetup => Đặt cách báo lỗi, ngôn ngữ, cách tính cho cả tài liệu
+StatSetupPop => Trả lại thiết lập đã lưu gần nhất
+StatSetupPush => Lưu thiết lập hiện hành
+StatVersion => Số phiên bản của gói
+StatVersionDate => Ngày phát hành của gói

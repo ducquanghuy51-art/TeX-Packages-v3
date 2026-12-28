@@ -2,7 +2,7 @@
 
 Sinh từ `doi-tuong.toml`, `khoa.tsv`, `khoa-ve.tsv` bằng `kiem.py`.
 
-79 đối tượng, 338 kiểu nhập, 315 khóa nhập, 36 khóa vẽ, 783 trường.
+79 đối tượng, 341 kiểu nhập, 316 khóa nhập, 36 khóa vẽ, 809 trường.
 
 ## `fastgeo`
 
@@ -627,6 +627,7 @@ Giá trị lớn nhất, nhỏ nhất trên miền nghiệm.
 | Kiểu nhập | Phải có | Có thể thêm |
 | :--- | :--- | :--- |
 | optimize | `expr`, `region` | `goal`, `integer`, `vars` |
+| function | `expr` | `vars` |
 
 - `goal`: `max`, `min`, `both`
 - `outside`: `none`, `hatch`, `band`, `fill`
@@ -764,16 +765,16 @@ Phân phối rời rạc có tên. Khóa `kind` chọn kiểu nhập.
 
 | Kiểu nhập | Phải có | Có thể thêm |
 | :--- | :--- | :--- |
-| binomial | `n`, `p` | `at`, `max-k`, `var` |
-| bernoulli | `p` | `at`, `max-k`, `var` |
-| geometric | `p` | `at`, `max-k`, `var` |
-| poisson | `lambda` | `at`, `max-k`, `var` |
-| hypergeom | `draws`, `population`, `successes` | `at`, `max-k`, `var` |
-| uniform | `lower`, `upper` | `at`, `max-k`, `var` |
+| binomial | `n`, `p` | `at`, `max-k`, `query`, `var` |
+| bernoulli | `p` | `at`, `max-k`, `query`, `var` |
+| geometric | `p` | `at`, `max-k`, `query`, `var` |
+| poisson | `lambda` | `at`, `max-k`, `query`, `var` |
+| hypergeom | `draws`, `population`, `successes` | `at`, `max-k`, `query`, `var` |
+| uniform | `lower`, `upper` | `at`, `max-k`, `query`, `var` |
 
 - `view`: `bars`, `cdf`, `table`
 - Khóa vẽ riêng: `view`
-- Trường: `support`, `pmf`, `cdf`, `mass`, `tail`, `mean`, `variance`, `median`, `mode`, `pmf-at`, `cdf-at`, `sf-at`, `range-prob`, `mean-square`, `sd`
+- Trường: `support`, `pmf`, `cdf`, `mass`, `tail`, `mean`, `variance`, `median`, `mode`, `pmf-at`, `cdf-at`, `sf-at`, `query-prob`, `mean-square`, `sd`
 
 ### `RV`
 
@@ -781,15 +782,15 @@ Biến ngẫu nhiên rời rạc cho bằng bảng.
 
 | Kiểu nhập | Phải có | Có thể thêm |
 | :--- | :--- | :--- |
-| table | `probabilities` | `at`, `chebyshev-k`, `markov-a`, `var` |
-| cumulative | `cumulative` | `at`, `chebyshev-k`, `markov-a`, `var` |
+| table | `probabilities` | `at`, `chebyshev-k`, `markov-a`, `query`, `var` |
+| cumulative | `cumulative` | `at`, `chebyshev-k`, `markov-a`, `query`, `var` |
 | linear | `linear`, `of` | `chebyshev-k`, `markov-a` |
 | sum | `copies`, `of` | `chebyshev-k`, `markov-a` |
 | add | `summands` | `chebyshev-k`, `markov-a` |
 
 - `view`: `bars`, `cdf`, `table`
 - Khóa vẽ riêng: `view`
-- Trường: `n`, `x`, `p`, `cdf`, `mean`, `mean-square`, `variance`, `sd`, `median`, `modes`, `pmf-at`, `cdf-at`, `sf-at`, `range-prob`
+- Trường: `n`, `x`, `p`, `cdf`, `mean`, `mean-square`, `variance`, `sd`, `median`, `modes`, `pmf-at`, `cdf-at`, `sf-at`, `query-prob`
 
 ## `fastseq`
 
@@ -1023,23 +1024,24 @@ Mẫu số liệu một biến, số hoặc phân loại.
 
 | Kiểu nhập | Phải có | Có thể thêm |
 | :--- | :--- | :--- |
-| values | `data` | `at`, `outlier-method`, `pick`, `quantile-method`, `sort`, `weights` |
-| frequencies | `freq-table` | `at`, `outlier-method`, `pick`, `quantile-method`, `sort` |
-| relative | `relative-table` | `at`, `outlier-method`, `pick`, `quantile-method`, `sort` |
-| cumulative | `cumulative` | `at`, `outlier-method`, `pick`, `quantile-method`, `relative`, `sort` |
-| range | `lower`, `upper` | `at`, `outlier-method`, `pick`, `quantile-method`, `sort`, `step-size` |
-| random-rows | `column`, `table` | `at`, `outlier-method`, `pick`, `quantile-method`, `sort` |
-| derive | `dataset`, `op` | `at`, `expr`, `linear`, `outlier-method`, `pick`, `quantile-method`, `sizes`, `sort`, `trim`, `where`, `with` |
+| values | `data` | `at`, `outlier-method`, `outlier-threshold`, `pick`, `quantile-method`, `sort`, `weights` |
+| frequencies | `freq-table` | `at`, `outlier-method`, `outlier-threshold`, `pick`, `quantile-method`, `sort` |
+| relative | `relative-table` | `at`, `outlier-method`, `outlier-threshold`, `pick`, `quantile-method`, `sort` |
+| cumulative | `cumulative` | `at`, `outlier-method`, `outlier-threshold`, `pick`, `quantile-method`, `relative`, `sort` |
+| range | `lower`, `upper` | `at`, `outlier-method`, `outlier-threshold`, `pick`, `quantile-method`, `sort`, `step-size` |
+| random-rows | `column`, `table` | `at`, `outlier-method`, `outlier-threshold`, `pick`, `quantile-method`, `sort` |
+| derive | `dataset`, `op` | `at`, `expr`, `linear`, `lower`, `outlier-method`, `outlier-threshold`, `pick`, `quantile-method`, `round-to`, `sizes`, `sort`, `trim`, `upper`, `where`, `with` |
+| grouped | `grouped` | `at`, `outlier-method`, `outlier-threshold`, `pick`, `quantile-method`, `sort` |
 
-- `op`: `filter`, `slice`, `sort`, `map`, `linear`, `center`, `standardize`, `min-max`, `trim`, `trim-outliers`, `top`, `merge`, `append`, `expand`
+- `op`: `filter`, `slice`, `sort`, `map`, `linear`, `center`, `standardize`, `min-max`, `trim`, `trim-outliers`, `top`, `merge`, `append`, `expand`, `round`
 - `sort`: `none`, `ascending`, `descending`, `most-frequent`, `least-frequent`, `alphabetical`
 - `quantile-method`: `school`, `inclusive`, `exclusive`
-- `view`: `bars`, `pie`, `box`, `points`, `ogive`, `cdf`
+- `view`: `bars`, `pie`, `box`, `points`, `ogive`, `cdf`, `table`
 - `by`: `frequency`, `relative`, `cumulative`
 - `outlier-method`: `iqr`, `z-score`
 - `pick`: `highest`, `lowest`, `most-frequent`, `least-frequent`
 - Khóa vẽ riêng: `by`, `view`
-- Trường: `n`, `values`, `freqs`, `relative`, `cumulative`, `mean`, `median`, `modes`, `variance`, `sample-variance`, `sd`, `cv`, `quartiles`, `deciles`, `percentiles`, `quantile`, `trimmed-mean`, `fences`, `outliers`, `count-at`, `freq-at`, `sum`, `sum-squares`, `sum-dev-squares`, `min`, `max`, `range`, `iqr`, `mean-abs-dev`, `geometric-mean`, `harmonic-mean`, `skewness`, `kurtosis`, `standard-error`, `quartile-coefficient`, `sample-sd`, `sample-cv`, `outlier-count`
+- Trường: `n`, `values`, `freqs`, `relative`, `cumulative`, `mean`, `median`, `modes`, `variance`, `sample-variance`, `sd`, `cv`, `quartiles`, `deciles`, `percentiles`, `quantile`, `trimmed-mean`, `fences`, `outliers`, `count-at`, `freq-at`, `sum`, `sum-squares`, `sum-dev-squares`, `min`, `max`, `range`, `iqr`, `mean-abs-dev`, `geometric-mean`, `harmonic-mean`, `skewness`, `kurtosis`, `standard-error`, `quartile-coefficient`, `sample-sd`, `sample-cv`, `outlier-count`, `steps`, `median-abs-dev`
 
 ### `Grouped`
 
@@ -1057,11 +1059,11 @@ Mẫu số liệu ghép nhóm.
 | rebin | `bins`, `grouped` | `at`, `close-last`, `closed` |
 
 - `closed`: `left`, `right`
-- `view`: `histogram`, `polygon`, `ogive`
-- `by`: `frequency`, `relative`, `density`
-- `bin-rule`: `sturges`, `rice`, `scott`, `freedman-diaconis`
+- `view`: `histogram`, `polygon`, `ogive`, `table`
+- `by`: `frequency`, `relative`, `cumulative`, `cumulative-relative`, `density`
+- `bin-rule`: `sturges`, `rice`, `scott`, `freedman-diaconis`, `equal-count`
 - Khóa vẽ riêng: `by`, `view`
-- Trường: `n`, `lowers`, `uppers`, `midpoints`, `widths`, `freqs`, `relative`, `cumulative`, `densities`, `percents`, `mean`, `median`, `modal-class`, `variance`, `sd`, `quartiles`, `deciles`, `percentiles`, `quantile`, `quartile-class`, `range`, `iqr`, `cv`, `sample-variance`, `sample-sd`, `is-contiguous`, `is-equal-width`
+- Trường: `n`, `lowers`, `uppers`, `midpoints`, `widths`, `freqs`, `relative`, `cumulative`, `densities`, `percents`, `mean`, `median`, `modal-class`, `variance`, `sd`, `quartiles`, `deciles`, `percentiles`, `quantile`, `quartile-class`, `range`, `iqr`, `cv`, `sample-variance`, `sample-sd`, `is-contiguous`, `is-equal-width`, `steps`, `min`, `max`
 
 ### `Bivariate`
 
@@ -1075,7 +1077,7 @@ Mẫu số liệu hai biến và hồi quy.
 
 - `view`: `scatter`, `regression`
 - Khóa vẽ riêng: `view`
-- Trường: `n`, `mean-x`, `mean-y`, `var-x`, `var-y`, `sd-x`, `sd-y`, `covariance`, `corr`, `slope`, `intercept`, `predicted`, `residuals`, `x-vals`, `y-vals`, `sum-x`, `sum-squares-x`, `sample-covariance`, `r-squared`, `equation`
+- Trường: `n`, `mean-x`, `mean-y`, `var-x`, `var-y`, `sd-x`, `sd-y`, `covariance`, `corr`, `slope`, `intercept`, `predicted`, `residuals`, `x-vals`, `y-vals`, `sum-x`, `sum-squares-x`, `sample-covariance`, `r-squared`, `equation`, `steps`, `sample-var-x`, `sample-var-y`, `sample-sd-x`, `sample-sd-y`
 
 ### `Contingency`
 
@@ -1085,7 +1087,9 @@ Bảng tần số hai chiều.
 | :--- | :--- | :--- |
 | counts | `counts` | `col-labels`, `given`, `row-labels` |
 
-- Trường: `total`, `cells`, `row-totals`, `col-totals`, `expected`, `row-profile`, `col-profile`, `slice`, `chi-square`, `cramers-v`
+- `view`: `table`, `bars`
+- Khóa vẽ riêng: `view`
+- Trường: `total`, `cells`, `row-totals`, `col-totals`, `expected`, `row-profile`, `col-profile`, `slice`, `chi-square`, `cramers-v`, `steps`, `cell-probs`
 
 ### `Series`
 
@@ -1098,7 +1102,7 @@ Một hoặc nhiều dãy số liệu theo thời gian hay nhóm.
 | derive | `op`, `series` | `with` |
 
 - `op`: `append`, `slice`, `concat`, `pick`
-- `view`: `lines`, `bars`, `stacked`
+- `view`: `lines`, `bars`, `stacked`, `table`
 - Khóa vẽ riêng: `view`
 - Trường: `values`, `labels`, `growth`, `growth-rate`, `mean`, `total`, `average-growth-rate`
 
@@ -1110,14 +1114,15 @@ Góc lượng giác.
 
 | Kiểu nhập | Phải có | Có thể thêm |
 | :--- | :--- | :--- |
-| measure | `angle` | `unit` |
-| from-value | `ratio-name`, `value` | `domain`, `quadrant` |
+| measure | `angle` | `domain`, `unit` |
+| from-value | `ratio-name`, `value` | `domain`, `expr`, `quadrant` |
+| list | `angles` | `unit` |
 
 - `unit`: `deg`, `rad`
 - `ratio-name`: `sin`, `cos`, `tan`, `cot`
-- `view`: `unit-circle`, `arc`, `axis-line`
+- `view`: `unit-circle`, `arc`, `axis-line`, `table`
 - Khóa vẽ riêng: `view`
-- Trường: `rad`, `deg`, `principal`, `sin`, `cos`, `tan`, `cot`, `quadrant`, `candidates`, `turns`, `dms`, `range`, `count`
+- Trường: `rad`, `deg`, `principal`, `sin`, `cos`, `tan`, `cot`, `quadrant`, `candidates`, `turns`, `dms`, `range`, `count`, `result`, `steps`
 
 ### `Equation`
 
@@ -1128,7 +1133,7 @@ Phương trình lượng giác.
 | equation | `eq` | `domain`, `exclude`, `param`, `unit`, `var` |
 
 - `unit`: `deg`, `rad`
-- Trường: `status`, `roots`, `count`, `general`, `families`, `excluded`
+- Trường: `status`, `roots`, `count`, `general`, `families`, `excluded`, `steps`
 
 ### `Inequality`
 
@@ -1139,7 +1144,7 @@ Bất phương trình lượng giác.
 | inequality | `ineq` | `domain`, `unit`, `var` |
 
 - `unit`: `deg`, `rad`
-- Trường: `status`, `general`, `intervals`
+- Trường: `status`, `general`, `intervals`, `steps`, `count`
 
 ### `RootSet`
 
@@ -1151,7 +1156,7 @@ Họ nghiệm: gộp, loại, lọc theo khoảng.
 | combine | `roots-of` | `domain`, `var` |
 | exclude | `exclude`, `roots-of` | `domain`, `var` |
 
-- Trường: `families`, `roots`, `count`, `sum`, `points`, `sum-over-pi`, `smallest-positive`, `largest-negative`
+- Trường: `families`, `roots`, `count`, `sum`, `points`, `sum-over-pi`, `smallest-positive`, `largest-negative`, `steps`, `general`, `excluded`
 
 ### `Condition`
 
@@ -1161,7 +1166,7 @@ Họ nghiệm: gộp, loại, lọc theo khoảng.
 | :--- | :--- | :--- |
 | solvable | `eq`, `param` | `count`, `domain`, `var` |
 
-- Trường: `condition`, `intervals`, `integers`, `integer-count`, `integer-sum`
+- Trường: `condition`, `intervals`, `integers`, `integer-count`, `integer-sum`, `steps`
 
 ### `Transform`
 
@@ -1173,22 +1178,22 @@ Biến đổi và kiểm đẳng thức lượng giác.
 | verify | `left`, `right` | `var` |
 
 - `form-of`: `simplified`, `expanded`, `product`, `sum`, `reduced`, `single-wave`, `lowered-power`
-- Trường: `result`, `is-valid`, `counterexample`
+- Trường: `result`, `is-valid`, `counterexample`, `steps`
 
 ### `Wave`
 
-Hàm dạng sin và mô hình dao động.
+Hàm lượng giác: khảo sát, giá trị lớn nhất và nhỏ nhất, mô hình dao động.
 
 | Kiểu nhập | Phải có | Có thể thêm |
 | :--- | :--- | :--- |
-| formula | `expr` | `domain` |
+| formula | `expr` | `domain`, `var` |
 | motion | `amplitude`, `period` | `at`, `phase`, `shift`, `threshold` |
 | ferris-wheel | `center-height`, `period`, `radius` | `at`, `start-position`, `threshold` |
 | elevation | `angles`, `distance`, `eye-height` |  |
 
-- `view`: `graph`, `scene`
+- `view`: `graph`, `scene`, `sign-table`
 - Khóa vẽ riêng: `view`, `with`
-- Trường: `amplitude`, `period`, `phase`, `min-val`, `max-val`, `value-at`, `reaches`, `height`, `range`, `max-at`, `min-at`, `parity`, `shift`, `reach-times`, `distance`
+- Trường: `amplitude`, `period`, `phase`, `min-val`, `max-val`, `value-at`, `reaches`, `height`, `range`, `max-at`, `min-at`, `parity`, `shift`, `reach-times`, `distance`, `steps`, `asymptotes`, `roots`
 
 ### `Triangle`
 
@@ -1201,7 +1206,7 @@ Giải tam giác từ cạnh và góc.
 | points | `points` |  |
 
 - `branch`: `acute`, `obtuse`
-- Trường: `a`, `b`, `c`, `angle-a`, `angle-b`, `angle-c`, `area`, `circumradius`, `inradius`, `heights`, `medians`, `status`, `perimeter`, `semiperimeter`, `is-right`, `solution-count`, `vertices`
+- Trường: `a`, `b`, `c`, `angle-a`, `angle-b`, `angle-c`, `area`, `circumradius`, `inradius`, `heights`, `medians`, `status`, `perimeter`, `semiperimeter`, `is-right`, `solution-count`, `vertices`, `steps`
 
 ## Khóa nhập
 
@@ -1209,7 +1214,7 @@ Giải tam giác từ cạnh và góc.
 | :--- | :--- | :--- |
 | `amplitude` | rat | Biên độ |
 | `angle` | real | Số đo góc; ở fasttrig nhận cả bội của pi |
-| `angles` | map<real> | Các góc đã biết, gọi theo tên: {A: 60, B: 45} |
+| `angles` | map<real> | Các góc: gọi theo tên {A: 60, B: 45}, hoặc một danh sách {0, pi/6, pi/4} |
 | `apex` | obj<Point> | Đỉnh của hình chóp |
 | `arc-midpoint-of` | list<obj<Point>> | Hai đầu của cung cần lấy điểm chính giữa |
 | `assert` | bool | Báo lỗi nếu quan hệ sai |
@@ -1381,6 +1386,7 @@ Giải tam giác từ cạnh và góc.
 | `orthogonal-to` | list<obj<Circle>> | Các đường tròn cần trực giao với |
 | `other-than` | obj<Point> | Giao điểm đã biết, lấy giao điểm còn lại |
 | `outlier-method` | choice | Cách nhận ra số liệu bất thường |
+| `outlier-threshold` | real | Hệ số của khoảng tứ phân vị (1,5) hoặc ngưỡng z để coi là bất thường |
 | `p` | rat | Xác suất thành công của mỗi phép thử |
 | `pairs` | list<text> | Các cặp có quan hệ: {1-2, 2-3} |
 | `parallel-to` | obj | Đối tượng cần song song |
@@ -1414,7 +1420,7 @@ Giải tam giác từ cạnh và góc.
 | `quadrant` | int | Góc phần tư |
 | `quantifier` | choice | Lượng từ |
 | `quantile-method` | choice | Cách tính tứ phân vị |
-| `query` | text | Biến cố cần hỏi thêm |
+| `query` | text | Biến cố cần hỏi: A\|B, hoặc X >= 2, 1 <= X <= 3 |
 | `r-expr` | expr | Biểu thức r theo góc |
 | `radical-axis-of` | list<obj<Circle>> | Hai đường tròn cần lấy trục đẳng phương |
 | `radius` | real | Bán kính |
@@ -1439,7 +1445,7 @@ Giải tam giác từ cạnh và góc.
 | `right` | obj | Vế hoặc đối tượng bên phải |
 | `root-label` | text | Nhãn gốc cây |
 | `roots-of` | list<obj> | Các phương trình cần lấy nghiệm |
-| `round-to` | rat | Làm tròn tiền tới |
+| `round-to` | rat | Làm tròn tới, ví dụ 0.1 hoặc 1000 |
 | `row-labels` | list<text> | Nhãn các hàng |
 | `rows` | int | Số hàng của bảng |
 | `rule` | text | Tính chất đặc trưng: x^2 < 10 |

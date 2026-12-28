@@ -35,7 +35,7 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 | :--- | :--- | :--- | :--- | :--- |
 | `\LPIneqSystem`<br>`` \LPIneqSystem{R}[ineq={x+2*y<=10, 2*x+y<=8, x>=0, y>=0}] `` | Khai báo hệ bất phương trình hai ẩn và xác định miền nghiệm thực. | đủ: đối chiếu 500 ca với gói cũ, theo status.md | `\LPSolveRegion{ineq, vars}` |  |
 | `\LPMatrix`<br>`` \LPMatrix{M}[entries={1/2,2;3,-4/5}] `` | Khai báo ma trận hữu tỉ hoặc tạo kết quả từ một phép toán ma trận. | đủ: đối chiếu 500 ca với gói cũ, theo status.md | `\LPSolveMatrix{entries}`, `\LPSolveMatrix{op=mul, left, right}`, `\LPSolveMatrix{op=power, left, power}`, `\LPSolveMatrix{op=smul, left, scalar}`, `\LPSolveMatrix{op=inv, left}` |  |
-| `\LPObjective`<br>`` \LPObjective{F}[expr={40*x+30*y}] `` | Khai báo hàm mục tiêu affine dùng lại trên nhiều miền. | đủ: đối chiếu 500 ca với gói cũ, theo status.md | `\LPSolveObjective{expr, region, goal, integer}` |  |
+| `\LPObjective`<br>`` \LPObjective{F}[expr={40*x+30*y}] `` | Khai báo hàm mục tiêu affine dùng lại trên nhiều miền. | đủ: đối chiếu 500 ca với gói cũ, theo status.md | `\LPDefineObjective{expr}`; dùng lại trên nhiều miền bằng `\LPSolveObjective{expr, region, goal}`, `expr` nhận tên đã khai |  |
 | `\LPOptimize`<br>`` \LPOptimize{Opt}[region=R, obj=F, goal=both] `` | Tìm cực trị của một hàm mục tiêu trên miền đã phân tích. | đủ: đối chiếu 500 ca với gói cũ, theo status.md | `\LPSolveObjective{expr, region, goal, integer}` |  |
 | `\LPSolve`<br>`` \LPSolve{Gr} `` | Xử lý đối tượng đã khai báo bằng cấu hình lưu tại thời điểm khai báo. | đủ: đối chiếu 500 ca với gói cũ, theo status.md | `\LPSolveSystem{eq, vars, param, method}` |  |
 | `\LPSystem`<br>`` \LPSystem{G}[eq={2*x+y=4, x-y=-1}, method=cramer] `` | Khai báo và giải hệ tuyến tính theo biến đã chọn, hoặc biện luận hệ hai ẩn theo một tham số. | đủ: đối chiếu 500 ca với gói cũ, theo status.md | `\LPSolveSystem{eq, vars, param, method}` |  |
@@ -448,5 +448,5 @@ Kiểu nhập, khóa, trường của từng đối tượng: [phụ lục B](..
 | `\LPDefineSystem`, `\LPSolveSystem`, `\LPDrawSystem` | Hệ phương trình tuyến tính | 1 | 4 | 14 | có, sẽ mở rộng |
 | `\LPDefineMatrix`, `\LPSolveMatrix`, `\LPDrawMatrix` | Ma trận | 5 | 8 | 8 | có, sẽ mở rộng |
 | `\LPDefineRegion`, `\LPSolveRegion`, `\LPDrawRegion` | Miền nghiệm của hệ bất phương trình bậc nhất hai ẩn | 1 | 3 | 12 | có, sẽ mở rộng |
-| `\LPDefineObjective`, `\LPSolveObjective`, `\LPDrawObjective` | Giá trị lớn nhất, nhỏ nhất trên miền nghiệm | 1 | 5 | 11 | có, sẽ mở rộng |
+| `\LPDefineObjective`, `\LPSolveObjective`, `\LPDrawObjective` | Giá trị lớn nhất, nhỏ nhất trên miền nghiệm | 2 | 5 | 11 | có, sẽ mở rộng |
 | `\LPDefineReaction`, `\LPSolveReaction`, `\LPDrawReaction` | Cân bằng phương trình hóa học | 1 | 1 | 6 | có, sẽ mở rộng |

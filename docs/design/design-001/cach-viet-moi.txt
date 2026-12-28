@@ -4,15 +4,17 @@
 GeoPoint => \GeoDefinePoint{coords}, và mọi kiểu nhập khác của Point
 GeoMidpoint => \GeoSolvePoint{midpoint-of}
 GeoDivideSegment => \GeoSolvePoint{divides, ratio}
-GeoPointReflect => \GeoSolveTransform{kind=line-reflection, object, axis}
-GeoPointReflection GeoReflection => \GeoSolveTransform{kind=point-reflection, object, center}
+GeoPointReflect => theo thứ đứng ở `across`: đường thẳng \GeoSolveTransform{kind=line-reflection, object, axis}, điểm \GeoSolveTransform{kind=point-reflection, object, center}, mặt phẳng \GeoSolveTransform{kind=plane-reflection, object, plane}
+GeoReflection => theo thứ đứng ở `across`: đường thẳng \GeoSolveTransform{kind=line-reflection, object, axis}, điểm \GeoSolveTransform{kind=point-reflection, object, center}, mặt phẳng \GeoSolveTransform{kind=plane-reflection, object, plane}
+GeoPointReflection => theo thứ đứng ở `across`: đường thẳng \GeoSolveTransform{kind=line-reflection, object, axis}, điểm \GeoSolveTransform{kind=point-reflection, object, center}, mặt phẳng \GeoSolveTransform{kind=plane-reflection, object, plane}
 GeoTranslation => \GeoSolveTransform{kind=translation, object, vector}
 GeoRotation => \GeoSolveTransform{kind=rotation, object, center, angle}
 GeoHomothety => \GeoSolveTransform{kind=homothety, object, center, ratio}
 GeoGlideReflection => \GeoSolveTransform{kind=glide-reflection, object, axis, vector}
 GeoSpiral => \GeoSolveTransform{kind=spiral, object, center, angle, ratio}
 GeoInversion => \GeoSolveTransform{kind=inversion, object, circle}
-GeoSpiralCenter GeoSimilarityCenter GeoHomothetyCenter => \GeoSolveTransform{kind=between, from-object, to-object}, trường Transform.center
+GeoSpiralCenter GeoSimilarityCenter => \GeoSolveTransform{kind=between, from-object, to-object}, trường Transform.center
+GeoHomothetyCenter => \GeoSolvePoint{similarity-of, side}
 GeoHomotheticCenter => \GeoSolvePoint{similarity-of, side}
 GeoPointBarycentric => \GeoSolvePoint{weights, triangle, system=barycentric}
 GeoPointTrilinear => \GeoSolvePoint{weights, triangle, system=trilinear}
@@ -38,7 +40,7 @@ GeoExMixtilinearCircle => \GeoSolveCircle{triangle, which=ex-mixtilinear-a}
 GeoHaggeCircle => \GeoSolveCircle{triangle, which=hagge, at}
 GeoTerquemCircle => \GeoSolveCircle{triangle, which=terquem, at}
 GeoTerquemPoint => \GeoSolvePoint{triangle, which=terquem, at}
-GeoTerquemPoints => trường Circle.center của \GeoSolveCircle{triangle, which=terquem, at}, rồi \GeoSolvePoint{meet, index}
+GeoTerquemPoints => \GeoSolvePoint{triangle, which=terquem, at}
 GeoTriangle => \GeoSolveTriangle{points} hoặc \GeoSolveTriangle{sides, angles}
 GeoIncenterAndContacts => trường Triangle.incenter, Triangle.contacts, Triangle.inradius
 GeoOrthocenter => trường Triangle.orthocenter
@@ -68,7 +70,7 @@ GeoSector => \GeoSolveArc{circle, from-angle, to-angle, shape=sector}
 GeoSphere => \GeoSolveSphere{center, radius}, và mọi kiểu nhập khác của Sphere
 GeoSolve => mỗi giá trị `type` có một dòng ở bảng giá trị bên dưới
 GeoOptimize => \GeoSolveLocus{measure, var, domain, goal=max}
-GeoSweep => \GeoSolveLocus{point, var, domain, steps}
+GeoSweep => quét điểm để lấy quỹ tích hay cực trị: \GeoSolveLocus{point, var, domain, steps}; lặp một đoạn mã bất kỳ: `\foreach` của TikZ
 GeoLocusPlot GeoDrawLocus => \GeoDrawLocus{point, var, domain}
 GeoAssertBetween => \GeoSolveRelation{kind=between, objects, assert}
 GeoAssertBisector => \GeoSolveRelation{kind=bisector, objects, assert}
@@ -92,7 +94,8 @@ GeoIfParallel => \GeoSolveRelation{kind=parallel, objects}, rồi \TCIf với tr
 GeoIfPerpendicular => \GeoSolveRelation{kind=perpendicular, objects}, rồi \TCIf với trường Relation.holds
 GeoIfTangent => \GeoSolveRelation{kind=tangent, objects}, rồi \TCIf với trường Relation.holds
 GeoDraw => \begin{TCFigure} chứa các lệnh Draw
-GeoAutoClip GeoViewport => \begin{TCFigure}[window], không ghi thì tự tính khung
+GeoViewport => \begin{TCFigure}[window, padding, focus]; không ghi thì tự tính khung
+GeoAutoClip => mặc định của TCFigure: tự tính khung và cắt; chọn đối tượng quyết định khung bằng khóa `focus`, lề bằng `padding`
 GeoGrid => \begin{TCFigure}[grid, axes, ticks]
 GeoAutoLabel => khóa labels của lệnh Draw; mặc định tự tránh nét vẽ
 GeoDrawPoint => \GeoDrawPoint{labels}
@@ -226,7 +229,8 @@ LPSystem LPSolve => \LPSolveSystem{eq, vars, param, method}
 LPMatrix => \LPSolveMatrix{entries}, \LPSolveMatrix{op=mul, left, right}, \LPSolveMatrix{op=power, left, power}, \LPSolveMatrix{op=smul, left, scalar}, \LPSolveMatrix{op=inv, left}
 LPIneqSystem => \LPSolveRegion{ineq, vars}
 LPTestPoint => \LPSolveRegion{ineq, test-points}
-LPObjective LPOptimize => \LPSolveObjective{expr, region, goal, integer}
+LPOptimize => \LPSolveObjective{expr, region, goal, integer}
+LPObjective => \LPDefineObjective{expr}; dùng lại trên nhiều miền bằng \LPSolveObjective{expr, region, goal}, `expr` nhận tên đã khai
 LPBalanceChemEq => \LPSolveReaction{reaction}
 LPDrawSystem => \LPDrawSystem{labels, show}
 LPDrawParamLine => \LPDrawSystem{param-values}
@@ -242,7 +246,8 @@ ProbClassical => \ProbSolveClassical{favorable, omega}
 ProbUrn => \ProbSolveUrn{items, draws, event, replace, ordered}
 ProbIncExc => \ProbSolveIncExc{counts, universe}
 ProbEvents ProbEventQuery => \ProbSolveEvents{probabilities, query, given}
-ProbTree ProbTotalProb => \ProbSolveTree{branches, children, event}
+ProbTotalProb => \ProbSolveTree{branches, children, event}
+ProbTree => \ProbSolveTree{branches, children}
 ProbBayes => \ProbSolveTree{branches, children, hypothesis, evidence}; cây đảo: \ProbSolveTree{reverse-of}
 ProbTable => \ProbSolveTable{counts, row-labels, col-labels, first=row}
 ProbTableToTree => \ProbDrawTable{view=tree}; bảng khai bằng \ProbSolveTable{counts, row-labels, col-labels, first=row}
@@ -313,10 +318,12 @@ LogicCondition => \SetSolveLogic{left, right, domain, var}
 LogicKarnaugh => \SetSolveKarnaugh{minterms, vars}
 LogicDrawKarnaugh => \SetDrawKarnaugh{highlight, labels}
 ## faststat
-StatCreateRaw StatCreateRawUnsorted => \StatDefineDataset{data, sort}
+StatCreateRaw => \StatDefineDataset{data, sort=ascending}
+StatCreateRawUnsorted => \StatDefineDataset{data, sort=none}
 StatCreateRawRepeat StatCreateFreqLists => \StatDefineDataset{data, weights}
 StatCreateFreq StatCreateFreqTable StatCreateCategorical StatCreateCategoricalLists => \StatDefineDataset{freq-table}
-StatCreateFreqFromTally StatCreateCategoricalRaw => \StatDefineDataset{data}; tần số ở trường Dataset.freqs
+StatCreateCategoricalRaw => \StatDefineDataset{data}; tần số ở trường Dataset.freqs
+StatCreateFreqFromTally => \StatDefineDataset{freq-table}: đếm sẵn số vạch rồi viết 38: 3
 StatCreateRelFreq StatCreateRelFreqLists => \StatDefineDataset{relative-table}
 StatCreateCumFreq => \StatDefineDataset{cumulative}
 StatCreateCumRelFreq => \StatDefineDataset{cumulative, relative}
@@ -328,7 +335,9 @@ StatCreateGroupedCumFreq StatCreateGroupedCumFreqUpper => \StatDefineGrouped{bin
 StatCreateGroupedDensity => \StatDefineGrouped{bins, densities}
 StatCreateGroupedMidpoints StatCreateGroupedMidpointsLists => \StatDefineGrouped{midpoints, freqs}
 StatCreateGroupedUniform => \StatDefineGrouped{start, width, freqs}
-StatCreateGroupedFromDiscreteBins StatGroupRaw StatDiscretize => \StatDefineGrouped{dataset, start, width}
+StatDiscretize => \StatDefineDataset{dataset, op=round, round-to}; mẫu ghép nhóm đổi về giá trị đại diện: \StatDefineDataset{grouped}
+StatCreateGroupedFromDiscreteBins => \StatDefineGrouped{bins, freqs}: lớp ghép rời rạc 1-5, 6-10 viết ngay ở `bins`
+StatGroupRaw => \StatDefineGrouped{dataset, count}, \StatDefineGrouped{dataset, start, width}, \StatDefineGrouped{dataset, bin-rule=sturges}
 StatRebin => \StatDefineGrouped{grouped, bins}
 StatCreateBivariate StatCreateBivariateLists => \StatDefineBivariate{x-vals, y-vals}
 StatCreateBivariateWeighted => \StatDefineBivariate{x-vals, y-vals, weights}
@@ -336,9 +345,12 @@ StatZipBivariate => \StatDefineBivariate{x-data, y-data}
 StatMapBivariate => \StatDefineBivariate{bivariate, x-map, y-map}
 StatExtractAxis => trường Bivariate.x-vals, Bivariate.y-vals
 StatCreateContingency => \StatDefineContingency{counts, row-labels, col-labels}
-StatCellAt StatMapCells StatMapRows => trường Contingency.cells
+StatCellAt => trường Contingency.cells
+StatMapCells => trường Contingency.cells; in cả bảng bằng \StatDrawContingency{view=table}
+StatMapRows => trường Grouped.lowers, Grouped.uppers, Grouped.freqs, Grouped.relative; in cả bảng bằng \StatDrawGrouped{view=table}
 StatRowTotal => trường Contingency.row-totals
-StatColTotal StatMarginalize => trường Contingency.col-totals
+StatColTotal => trường Contingency.col-totals
+StatMarginalize => trường Contingency.row-totals, Contingency.col-totals
 StatExpectedCellAt => trường Contingency.expected
 StatConditionalSlice => trường Contingency.slice của \StatSolveContingency{counts, given}
 StatCreateSeries StatCreateSeriesLists => \StatDefineSeries{values, labels}
@@ -356,23 +368,28 @@ StatCreateDiscreteUniform => chuyển sang fastprob: \ProbDefineDistribution{kin
 StatCreateGeometricTruncated => chuyển sang fastprob: \ProbDefineDistribution{kind=geometric, p, max-k}
 StatCreateHypergeometric => chuyển sang fastprob: \ProbDefineDistribution{kind=hypergeom, population, successes, draws}
 StatConvolutionRV => chuyển sang fastprob: \ProbDefineRV{summands}
-StatProbEq => trường RV.pmf-at của \ProbSolveRV{probabilities, at}
-StatProbLe StatProbLt => trường RV.cdf-at của \ProbSolveRV{probabilities, at}
-StatProbGe StatProbGt => trường RV.sf-at của \ProbSolveRV{probabilities, at}
-StatProbBetween => hiệu hai trường RV.cdf-at
+StatProbEq => chuyển sang fastprob: trường RV.query-prob của \ProbSolveRV{probabilities, query}, `query` viết X = 2
+StatProbLt => chuyển sang fastprob: trường RV.query-prob của \ProbSolveRV{probabilities, query}, `query` viết X < 2
+StatProbLe => chuyển sang fastprob: trường RV.query-prob của \ProbSolveRV{probabilities, query}, `query` viết X <= 2
+StatProbGt => chuyển sang fastprob: trường RV.query-prob của \ProbSolveRV{probabilities, query}, `query` viết X > 2
+StatProbGe => chuyển sang fastprob: trường RV.query-prob của \ProbSolveRV{probabilities, query}, `query` viết X >= 2
+StatProbBetween => chuyển sang fastprob: trường RV.query-prob của \ProbSolveRV{probabilities, query}, `query` viết 1 <= X <= 2
 StatMode => trường Dataset.modes
 StatCV => trường Dataset.cv
-StatQuartile StatExprQuartile => trường Dataset.quartiles của \StatSolveDataset{data, quantile-method}
+StatQuartile => trường Dataset.quartiles của \StatSolveDataset{data, quantile-method}
+StatExprQuartile => trường Dataset.steps, Grouped.steps: công thức đã thế số và từng bước tính
 StatDecile => trường Dataset.deciles
 StatPercentile => trường Dataset.percentiles; một mức bất kỳ: Dataset.quantile của \StatSolveDataset{data, at}
-StatGroupQuantiles => trường Grouped.quartiles, Grouped.deciles, Grouped.quantile
+StatGroupQuantiles => \StatDefineGrouped{dataset, count, bin-rule=equal-count}
 StatTrimmedMean => trường Dataset.trimmed-mean của \StatSolveDataset{dataset, op=trim, trim}
-StatOutliers StatOutlierCount => trường Dataset.outliers
+StatOutliers => trường Dataset.outliers
+StatOutlierCount => trường Dataset.outlier-count
 StatOutlierBounds => trường Dataset.fences
-StatExprMean => trường Dataset.mean
-StatExprMedian => trường Dataset.median
-StatExprVarPop => trường Dataset.variance
-StatValAt StatGetRaw => trường Dataset.values
+StatExprMean => trường Dataset.steps, Grouped.steps: công thức đã thế số và từng bước tính
+StatExprMedian => trường Dataset.steps, Grouped.steps: công thức đã thế số và từng bước tính
+StatExprVarPop => trường Dataset.steps, Grouped.steps: công thức đã thế số và từng bước tính
+StatValAt => trường Dataset.values
+StatGetRaw => `\StatVal{id.trường}`: giá trị chưa làm tròn
 StatFreqAt StatFreqOf => trường Dataset.freqs, Dataset.freq-at
 StatCumFreqAt StatCumFreqOf => trường Dataset.cumulative, Dataset.count-at
 StatRelFreqAt StatPercentAt => trường Dataset.relative, Grouped.percents
@@ -388,27 +405,30 @@ StatVarY => trường Bivariate.var-y
 StatSDX => trường Bivariate.sd-x
 StatSDY => trường Bivariate.sd-y
 StatPredictY => trường Bivariate.predicted của \StatSolveBivariate{x-vals, y-vals, at}
-StatSort => \StatDefineDataset{dataset, op=sort, sort=ascending}
+StatSort => \StatDefineDataset{dataset, op=sort, sort=descending}
 StatFilter => \StatDefineDataset{dataset, op=filter, where}
 StatSlice => \StatDefineDataset{dataset, op=slice, where}
-StatTopK => \StatDefineDataset{dataset, op=top, sizes}
+StatTopK => \StatDefineDataset{dataset, op=top, sizes, pick=most-frequent}
 StatTransformMap => \StatDefineDataset{dataset, op=map, expr}
 StatTransformLinear => \StatDefineDataset{dataset, op=linear, linear}
 StatCenter => \StatDefineDataset{dataset, op=center}
 StatStandardize => \StatDefineDataset{dataset, op=standardize}
-StatScaleMinMax => \StatDefineDataset{dataset, op=min-max}
+StatScaleMinMax => \StatDefineDataset{dataset, op=min-max, lower, upper}
 StatTrimPercent => \StatDefineDataset{dataset, op=trim, trim}
-StatTrimOutliers => \StatDefineDataset{dataset, op=trim-outliers}
+StatTrimOutliers => \StatDefineDataset{dataset, op=trim-outliers, outlier-method, outlier-threshold}
 StatMerge => \StatDefineDataset{dataset, op=merge, with}
 StatAppend => \StatDefineDataset{dataset, op=append, with}
 StatExpandToRaw => \StatDefineDataset{dataset, op=expand}
-StatNormalizeWeights => trường Dataset.relative
+StatNormalizeWeights => trường Dataset.relative; đổi sang tổng 100: nhân khi in
 StatPlotCoords => \begin{TCFigure}[axes, ticks, axis-labels]
-StatPlotHistogram StatMapHistRects => \StatDrawGrouped{view=histogram, by=density, show-values}
-StatPlotOgive => \StatDrawGrouped{view=ogive, by=relative}
-StatPlotPie StatMapPieSlices => \StatDrawDataset{view=pie, labels, show-values}
+StatMapHistRects => \StatDrawGrouped{view=histogram, by=frequency, show-values}
+StatPlotHistogram => \StatDrawGrouped{view=histogram, by=frequency, show-values}
+StatPlotOgive => \StatDrawGrouped{view=ogive, by=cumulative, show}
+StatMapPieSlices => \StatDrawDataset{view=pie, labels, show-values}
+StatPlotPie => \StatDrawDataset{view=pie, labels, show-values}; hình vành khuyên: khóa `show`, giá trị `donut`
 StatPlotScatter => \StatDrawBivariate{view=regression, show}
-StatPlotStepCDF StatMapStepCDF => \StatDrawDataset{view=cdf}
+StatMapStepCDF => \StatDrawDataset{view=cdf}; biến ngẫu nhiên: \ProbDrawRV{view=cdf}
+StatPlotStepCDF => \StatDrawDataset{view=cdf}; biến ngẫu nhiên: \ProbDrawRV{view=cdf}
 StatExportCoords => \StatExport{format=tikz}
 StatClone => tiện ích: khai đối tượng mới bằng khóa dataset
 StatRename => tiện ích: đặt đúng `id` ngay khi khai
@@ -426,18 +446,19 @@ StatExportHistRects StatExportOgiveCoords StatExportFreqPolygon StatExportBoxSum
 StatExportContingencyMatrix StatExportDelimited => đã thay: \StatExport{format=csv}
 ## fasttrig
 TrigAngle TrigConvert => \TrigSolveAngle{angle, unit}
-TrigFromValue => \TrigSolveAngle{ratio-name=sin, value, quadrant, domain}
+TrigFromValue => \TrigSolveAngle{ratio-name=sin, value, quadrant, expr}
 TrigSolveEq => \TrigSolveEquation{eq, var, domain, unit}
 TrigSolveIneq => \TrigSolveInequality{ineq, var, domain}
-TrigParamEq => \TrigSolveCondition{eq, param, count, domain}
+TrigParamEq => \TrigSolveCondition{eq, param, count, domain}; chỉ hỏi có nghiệm hay không: \TrigSolveCondition{eq, param}
 TrigRootSet => \TrigSolveRootSet{families}
 TrigCombineRoots => \TrigSolveRootSet{roots-of}
 TrigExcludeRoots => \TrigSolveRootSet{roots-of, exclude}
 TrigFilterDomain => \TrigSolveRootSet{roots-of, domain}
-TrigIdentity TrigReduce => \TrigSolveTransform{expr, form-of=reduced}
+TrigReduce => \TrigSolveTransform{expr, form-of=reduced}
+TrigIdentity => \TrigSolveTransform{expr, form-of=product}; sáu phép ở bảng giá trị `op`
 TrigVerify => \TrigSolveTransform{left, right}
 TrigWave => \TrigSolveWave{expr, domain}
-TrigExtrema => trường Wave.min-val, Wave.max-val
+TrigExtrema => trường Wave.min-val, Wave.max-val, Wave.min-at, Wave.max-at của \TrigSolveWave{expr, domain}
 TrigModel => \TrigSolveWave{radius, center-height, period, at}, \TrigSolveWave{amplitude, period, phase}, \TrigSolveWave{eye-height, distance, angles}
 TrigTriangle => \TrigSolveTriangle{sides, angles, branch}
 TrigDrawUnitCircle TrigDrawBaseCircle => \TrigDrawAngle{view=unit-circle, show, labels}
@@ -445,6 +466,6 @@ TrigDrawDirectedArc => \TrigDrawAngle{view=arc}
 TrigDrawAxisLine => \TrigDrawAngle{view=axis-line}
 TrigDrawPoints => \TrigDrawRootSet{show, labels}
 TrigDrawWave => \TrigDrawWave{view=graph, with, fill, show}
-TrigDrawModel => \TrigDrawWave{view=scene}
+TrigDrawModel => \TrigDrawWave{view=scene, show}
 TrigDrawTriangle => \TrigDrawTriangle{show, labels}
 TrigExportCoords => \TrigExport{format=tikz}

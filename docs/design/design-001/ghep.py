@@ -117,6 +117,7 @@ def chay(DT, KHOA, VE, cu_tsv, moi, loi, kiem_lenh):
             goi_cu = l["vi_du"] or f"\\{ten}" + l["chu_ky"].replace("O{}", "[…]").replace("{}", "")
             nay = NHAN[r["ket_luan"]] + (f": {r['ghi_chu']}" if r["ghi_chu"] and r["ket_luan"] in ("phan", "du") else "")
             viec = m["viec", ""].get(ten) or l["viec"]
+            viec = re.sub(r"^[a-z][^—]*,[^—]* — ", "", viec)  # bỏ danh sách khóa đứng trước câu mô tả
             if not viec:
                 loi.append(f"{goi}: thiếu công dụng của {ten}")
             nhom[l["nhom"] or "Nhóm khác"].append([f"`\\{ten}`<br>`` {goi_cu} ``" if goi_cu != f"\\{ten}" else f"`\\{ten}`", viec, nay, ma(viet), ""])

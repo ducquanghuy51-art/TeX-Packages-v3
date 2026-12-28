@@ -61,7 +61,7 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 | `\GeoMidpoint`<br>`` \GeoMidpoint{id=M, points={A,C}} `` | Dựng trung điểm của hai điểm bằng dạng vị trí hoặc dạng key–value. | mất | `\GeoSolvePoint{midpoint-of}` |  |
 | `\GeoOrthocenter`<br>`` \GeoOrthocenter{id=H, of={A,B,C}} `` | Dựng trực tâm của tam giác có ba đỉnh cho trước. | đủ: Triangle circumcenter, orthocenter | trường Triangle.orthocenter |  |
 | `\GeoPerpendicularLineFromPoints`<br>`` \GeoPerpendicularLineFromPoints{id=Lp, through=P, perpendicular-to={A,B}} `` | Dựng đường thẳng phẳng qua P và vuông góc với đường AB. | mất | `\GeoSolveLine{through, perpendicular-to}` |  |
-| `\GeoPointReflect`<br>`` \GeoPointReflect{id=Q, point=P, across=L} `` | Dạng vị trí của phép phản xạ: Q là ảnh của P qua đối tượng across, có thể là điểm, đường hoặc mặt phẳng. | một phần: chỉ biến một điểm; bản cũ biến cả đường, đường tròn, hình | `\GeoSolveTransform{kind=line-reflection, object, axis}` |  |
+| `\GeoPointReflect`<br>`` \GeoPointReflect{id=Q, point=P, across=L} `` | Dạng vị trí của phép phản xạ: Q là ảnh của P qua đối tượng across, có thể là điểm, đường hoặc mặt phẳng. | một phần: chỉ biến một điểm; bản cũ biến cả đường, đường tròn, hình | theo thứ đứng ở `across`: đường thẳng `\GeoSolveTransform{kind=line-reflection, object, axis}`, điểm `\GeoSolveTransform{kind=point-reflection, object, center}`, mặt phẳng `\GeoSolveTransform{kind=plane-reflection, object, plane}` |  |
 
 ### 4. Hình học Tam giác & Olympiad
 
@@ -87,7 +87,7 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 | `\GeoSteinerLine`<br>`` \GeoSteinerLine{id=St,point=P,in=U} `` | Dựng đường qua các ảnh phản xạ của P trên ba đường cạnh khi P thuộc đường tròn ngoại tiếp. | mất | `\GeoSolveLine{triangle, which=steiner, at}` |  |
 | `\GeoTerquemCircle`<br>`` \GeoTerquemCircle{id=Kt,in=T,point=P} `` | Dựng đường tròn đi qua ba chân cevian của điểm P đối với tam giác. | mất | `\GeoSolveCircle{triangle, which=terquem, at}` |  |
 | `\GeoTerquemPoint`<br>`` \GeoTerquemPoint{id=Qt,in=T,point=P} `` | Dựng điểm Terquem từ các giao điểm thứ hai của đường tròn cevian với ba đường cạnh. | mất | `\GeoSolvePoint{triangle, which=terquem, at}` |  |
-| `\GeoTerquemPoints`<br>`` \GeoTerquemPoints{id=Qs,in=T,point=P} `` | Tên đồng nghĩa của GeoTerquemPoint; lệnh tạo một điểm, không phải một cặp điểm. | mất | trường Circle.center của `\GeoSolveCircle{triangle, which=terquem, at}`, rồi `\GeoSolvePoint{meet, index}` |  |
+| `\GeoTerquemPoints`<br>`` \GeoTerquemPoints{id=Qs,in=T,point=P} `` | Tên đồng nghĩa của GeoTerquemPoint; lệnh tạo một điểm, không phải một cặp điểm. | mất | `\GeoSolvePoint{triangle, which=terquem, at}` |  |
 | `\GeoToBarycentric`<br>`` \GeoToBarycentric{point=Pb,triangle={A,B,C},out={u,v,w}} `` | Chuyển một điểm sang ba tọa độ trọng tâm chuẩn hóa có tổng bằng 1 và lưu vào ba scalar. | mất | trường Point.barycentric của `\GeoSolvePoint{coords, triangle}` |  |
 
 ### 5. Phép Biến hình & Xạ ảnh
@@ -99,12 +99,12 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 | `\GeoHarmonicPoint`<br>`` \GeoHarmonicPoint{id=H2,of={A,B},point=X} `` | Tên đồng nghĩa của GeoHarmonicConjugate. | mất | `\GeoSolvePoint{harmonic-of}` |  |
 | `\GeoHomotheticCenter`<br>`` \GeoHomotheticCenter{id=S,of={K1,K2},branch=internal} `` | Tên đồng nghĩa của GeoHomothetyCenter. | mất | `\GeoSolvePoint{similarity-of, side}` |  |
 | `\GeoHomothety`<br>`` \GeoHomothety{id=Q, center=O, point=P, ratio=2.5} `` | Tạo ảnh P' = O + k(P-O) của điểm, đường thẳng phẳng hoặc đường tròn phẳng qua phép vị tự tâm O, tỉ số k. | một phần: chỉ biến một điểm; bản cũ biến cả đường, đường tròn, hình | `\GeoSolveTransform{kind=homothety, object, center, ratio}` |  |
-| `\GeoHomothetyCenter`<br>`` \GeoHomothetyCenter{id=H, of={K1,K2}, branch=external} `` | Dựng tâm vị tự ngoài hoặc trong của hai đường tròn theo branch=external hoặc internal. | mất | `\GeoSolveTransform{kind=between, from-object, to-object}`, trường Transform.center |  |
+| `\GeoHomothetyCenter`<br>`` \GeoHomothetyCenter{id=H, of={K1,K2}, branch=external} `` | Dựng tâm vị tự ngoài hoặc trong của hai đường tròn theo branch=external hoặc internal. | mất | `\GeoSolvePoint{similarity-of, side}` |  |
 | `\GeoInversion`<br>`` \GeoInversion{id=Q, point=P, circle=K} `` | Tạo ảnh nghịch đảo của điểm, đường thẳng phẳng hoặc đường tròn phẳng (object=) qua đường tròn (circle=) hoặc mặt cầu (điểm 3D). | mất | `\GeoSolveTransform{kind=inversion, object, circle}` |  |
-| `\GeoPointReflection`<br>`` \GeoPointReflection{id=Q,point=P,across=L} `` | Tên đồng nghĩa 100% của \GeoPointReflection; hỗ trợ đối xứng trục/tâm/mặt phẳng (điểm) cho point, line, circle, object. | một phần: chỉ biến một điểm; bản cũ biến cả đường, đường tròn, hình | `\GeoSolveTransform{kind=point-reflection, object, center}` |  |
+| `\GeoPointReflection`<br>`` \GeoPointReflection{id=Q,point=P,across=L} `` | Lấy đối xứng của điểm, đường, đường tròn qua đường thẳng, điểm hoặc mặt phẳng | một phần: chỉ biến một điểm; bản cũ biến cả đường, đường tròn, hình | theo thứ đứng ở `across`: đường thẳng `\GeoSolveTransform{kind=line-reflection, object, axis}`, điểm `\GeoSolveTransform{kind=point-reflection, object, center}`, mặt phẳng `\GeoSolveTransform{kind=plane-reflection, object, plane}` |  |
 | `\GeoPolarLine`<br>`` \GeoPolarLine{id=Pl,circle=K,point=P} `` | Dựng đường đối cực của điểm đối với đường tròn. | mất | `\GeoSolveLine{polar-of, circle}` |  |
 | `\GeoPolePoint`<br>`` \GeoPolePoint{id=Po,circle=K,line=M} `` | Dựng điểm cực của đường thẳng đối với đường tròn. | mất | `\GeoSolvePoint{pole-of, circle}` |  |
-| `\GeoReflection`<br>`` \GeoReflection{id=K2,circle=K,across=M} `` | Tên đồng nghĩa 100% của \GeoPointReflection; hỗ trợ đối xứng trục/tâm/mặt phẳng (điểm) cho point, line, circle, object. | một phần: chỉ biến một điểm; bản cũ biến cả đường, đường tròn, hình | `\GeoSolveTransform{kind=point-reflection, object, center}` |  |
+| `\GeoReflection`<br>`` \GeoReflection{id=K2,circle=K,across=M} `` | Tên khác của `\GeoPointReflection` | một phần: chỉ biến một điểm; bản cũ biến cả đường, đường tròn, hình | theo thứ đứng ở `across`: đường thẳng `\GeoSolveTransform{kind=line-reflection, object, axis}`, điểm `\GeoSolveTransform{kind=point-reflection, object, center}`, mặt phẳng `\GeoSolveTransform{kind=plane-reflection, object, plane}` |  |
 | `\GeoRotation`<br>`` \GeoRotation{id=P2,point=Q,center=O,angle=90} `` | Quay điểm (2D hoặc 3D quanh axis=), đường thẳng phẳng hoặc đường tròn phẳng một góc angle (độ, ngược chiều kim đồng hồ) quanh center. | một phần: chỉ biến một điểm; bản cũ biến cả đường, đường tròn, hình | `\GeoSolveTransform{kind=rotation, object, center, angle}` |  |
 | `\GeoSimilarityCenter`<br>`` \GeoSimilarityCenter{id=S, segment1={A,B}, segment2={C,D}} `` | Tên đồng nghĩa của GeoSpiralCenter. | mất | `\GeoSolveTransform{kind=between, from-object, to-object}`, trường Transform.center |  |
 | `\GeoSpiral`<br>`` \GeoSpiral{id=A2,point=A,center=O,angle=90,ratio=2} `` | Thực hiện phép vị tự quay (spiral similarity) tâm center, góc angle, tỉ số ratio cho point, line, circle, object trong mặt phẳng 2D. | mất | `\GeoSolveTransform{kind=spiral, object, center, angle, ratio}` |  |
@@ -120,7 +120,7 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 | `\GeoOptimize`<br>`` \GeoOptimize{var=\tv,from=0,to=3,steps=30,mode=max,target=M.y,opt-var-out=bestT,opt-val-out=bestY} {\GeoPoint{id=M,pos={\tv,3-(\tv-1)^2}}} `` | Lấy mẫu đại lượng target theo tham số rồi tinh chỉnh quanh mẫu tốt nhất bằng tìm kiếm tỉ lệ vàng. | mất | `\GeoSolveLocus{measure, var, domain, goal=max}` |  |
 | `\GeoPolygonArea`<br>`` \GeoPolygonArea{id=S, points={A,B,C,D}} `` | Tính trị tuyệt đối diện tích đa giác phẳng theo công thức dây giày. | đủ: Polygon area, signed-area | trường Polygon.area |  |
 | `\GeoPower`<br>`` \GeoPower{point=P,circle=K,out=pw} `` | Tính phương tích của điểm P đối với đường tròn (O,r): \ | một phần: chỉ phương tích của gốc tọa độ | `\GeoSolveMeasure{kind=power, objects}` |  |
-| `\GeoSweep`<br>`` \GeoSweep{var=\t,from=0,to=3,step=1}{\xdef\total{\GeoCalc{\total+\t}}} `` | Lặp thân mã với các giá trị từ from đến to theo bước step. Điểm cuối được chạy khi rơi trên lưới bước quét. | mất | `\GeoSolveLocus{point, var, domain, steps}` |  |
+| `\GeoSweep`<br>`` \GeoSweep{var=\t,from=0,to=3,step=1}{\xdef\total{\GeoCalc{\total+\t}}} `` | Lặp thân mã với các giá trị từ from đến to theo bước step. Điểm cuối được chạy khi rơi trên lưới bước quét. | mất | quét điểm để lấy quỹ tích hay cực trị: `\GeoSolveLocus{point, var, domain, steps}`; lặp một đoạn mã bất kỳ: `\foreach` của TikZ |  |
 | `\GeoTangentLength`<br>`` \GeoTangentLength{point=Q,circle=K,out=tl} `` | Tính độ dài tiếp tuyến từ điểm tới đường tròn. Điểm trong đường tròn cho kết quả nan theo mặc định. | mất | `\GeoSolveMeasure{kind=tangent-length, objects}` |  |
 
 ### 7. GeoSolve: Giao điểm 2D & 3D
@@ -178,19 +178,19 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 | Lệnh cũ | Công dụng | Gói hiện nay | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- | :--- | :--- |
 | `\GeoActivateLayers` | Kích hoạt thứ tự lớp TikZ geo-fill, geo-grid, main, geo-main, geo-nodes và các style lớp tương ứng. | mất | tiện ích: TCFigure tự xếp lớp, tô trước, nét sau, nhãn sau cùng |  |
-| `\GeoAutoClip`<br>`` \GeoAutoClip{A,B} `` | Tự tính khung nhìn vừa các đối tượng và cắt phần ra ngoài | mất | `\begin{TCFigure}[window]`, không ghi thì tự tính khung |  |
-| `\GeoClipVal`<br>`` \GeoClipVal{xmin} `` | (Expandable) Đọc biên hộp cắt hiện hành của \GeoAutoClip theo khóa xmin, ymin, xmax, ymax. | mất | tiện ích: khung đặt tay bằng khóa window của TCFigure nên không cần đọc lại |  |
+| `\GeoAutoClip`<br>`` \GeoAutoClip{A,B} `` | Tự tính khung nhìn vừa các đối tượng và cắt phần ra ngoài | mất | mặc định của TCFigure: tự tính khung và cắt; chọn đối tượng quyết định khung bằng khóa `focus`, lề bằng `padding` |  |
+| `\GeoClipVal`<br>`` \GeoClipVal{xmin} `` | Đọc biên của khung cắt đang dùng | mất | tiện ích: khung đặt tay bằng khóa window của TCFigure nên không cần đọc lại |  |
 | `\GeoDraw`<br>`` \GeoDraw{L,P,H} `` | Lệnh vẽ đa hình một chạm: tự nhận diện \GeoTypeOf và điều phối cho 11 kiểu (point, line2d, circle, arc, triangle, ellipse, hyperbola, parabola, sector, segment, annulus). | mất | `\begin{TCFigure}` chứa các lệnh Draw |  |
 | `\GeoExportCoords`<br>`` \GeoExportCoords{A,B,C,P} `` | Xuất tọa độ, macro và đường dẫn TikZ cho danh sách đối tượng; các điểm 3D được chiếu lên mặt phẳng theo cấu hình. | mất | `\GeoExport{format=tikz}` |  |
-| `\GeoGrid`<br>`` \GeoGrid[grid=true, subgrid=true] `` | grid, subgrid, step, x-step, y-step, z-step, x-ticks, axes, axes-3d, x-label, y-label, z-label, origin-label, labels — Vẽ lưới & hệ trục Oxy/Oxyz | một phần: trục và lưới tự vẽ, không điều khiển được | `\begin{TCFigure}[grid, axes, ticks]` |  |
-| `\GeoViewport`<br>`` \GeoViewport[padding=0.6, draw=true]{A,B,C} `` | padding, padding-x, padding-y, aspect, fit-width, fit-height, label-margin, draw, outlier-factor, outlier-arrows, outlier-style — Thiết lập khung nhìn 2D/3D tự động | mất | `\begin{TCFigure}[window]`, không ghi thì tự tính khung |  |
+| `\GeoGrid`<br>`` \GeoGrid[grid=true, subgrid=true] `` | Vẽ lưới & hệ trục Oxy/Oxyz | một phần: trục và lưới tự vẽ, không điều khiển được | `\begin{TCFigure}[grid, axes, ticks]` |  |
+| `\GeoViewport`<br>`` \GeoViewport[padding=0.6, draw=true]{A,B,C} `` | Thiết lập khung nhìn 2D/3D tự động | mất | `\begin{TCFigure}[window, padding, focus]`; không ghi thì tự tính khung |  |
 
 ### 16. Vẽ Điểm, Đường thẳng & Đa giác 2D
 
 | Lệnh cũ | Công dụng | Gói hiện nay | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- | :--- | :--- |
 | `\GeoDrawLine`<br>`` \GeoDrawLine[accent]{Lm} `` | Vẽ đối tượng đường thẳng line2d (length= ) hoặc đoạn kéo dài qua 2 điểm (extend=/overshoot=, legacy). | một phần: vẽ được nhưng không có khóa nào ngoài theme, style; mỗi lệnh một hình riêng | `\GeoDrawLine{extent=line}` |  |
-| `\GeoDrawPoint`<br>`` \GeoDrawPoint{A,B,C} `` | num>, mặc định 1.4pt, hỗ trợ role=, bỏ qua nan`). | một phần: vẽ được nhưng không có khóa nào ngoài theme, style; mỗi lệnh một hình riêng | `\GeoDrawPoint{labels}` |  |
+| `\GeoDrawPoint`<br>`` \GeoDrawPoint{A,B,C} `` | Vẽ một hoặc nhiều điểm | một phần: vẽ được nhưng không có khóa nào ngoài theme, style; mỗi lệnh một hình riêng | `\GeoDrawPoint{labels}` |  |
 | `\GeoDrawPolygon`<br>`` \GeoDrawPolygon{A,B,C} `` | Vẽ đa giác khép kín từ 3 điểm 2D/3D trở lên. | một phần: vẽ được nhưng không có khóa nào ngoài theme, style; mỗi lệnh một hình riêng | `\GeoDrawPolygon{fill, labels}` |  |
 | `\GeoDrawRay`<br>`` \GeoDrawRay[length=4.5]{O,A} `` | Vẽ tia từ gốc A qua điểm hướng B với độ dài length= (mặc định 8, hỗ trợ 2D/3D). | mất | `\GeoDrawLine{extent=ray}` |  |
 | `\GeoDrawSegment`<br>`` \GeoDrawSegment[auxiliary]{P,H} `` | Vẽ đoạn thẳng nối đúng 2 điểm 2D/3D (extend= , overshoot= , role=, hidden). | mất | `\GeoDrawLine{extent=segment}` |  |
@@ -203,16 +203,16 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 | `\GeoDrawArc`<br>`` \GeoDrawArc{Arc1} `` | Vẽ một hoặc nhiều cung tròn phẳng (arc). | mất | `\GeoDrawArc{fill, labels}` |  |
 | `\GeoDrawCircle`<br>`` \GeoDrawCircle[accent]{Ks} `` | Vẽ một hoặc nhiều đường tròn phẳng (role=, kiểm tra kiểu bằng \GeoIfType). | một phần: vẽ được nhưng không có khóa nào ngoài theme, style; mỗi lệnh một hình riêng | `\GeoDrawCircle{show, fill}` |  |
 | `\GeoDrawConic`<br>`` \GeoDrawConic[show-foci=true, show-axes=true]{E1} `` | Vẽ trực tiếp ellipse, hyperbola (2 nhánh, domain=-1.8:1.8) hoặc parabola (domain=-4:4, samples=80). | một phần: vẽ được nhưng không có khóa nào ngoài theme, style; mỗi lệnh một hình riêng | `\GeoDrawConic{show}` |  |
-| `\GeoDrawLocus`<br>`` \GeoDrawLocus[var=t, from=0, to=360, steps=48, point=P]{ \GeoPoint{id=P, pos={2*cosd(\t), 1.4*sind(\t)}} } `` | var, from, to, steps, point, cycle, smooth, jump-threshold, show-direction — Vẽ quỹ tích điểm theo biến quét | mất | `\GeoDrawLocus{point, var, domain}` |  |
+| `\GeoDrawLocus`<br>`` \GeoDrawLocus[var=t, from=0, to=360, steps=48, point=P]{ \GeoPoint{id=P, pos={2*cosd(\t), 1.4*sind(\t)}} } `` | Vẽ quỹ tích điểm theo biến quét | mất | `\GeoDrawLocus{point, var, domain}` |  |
 | `\GeoDrawSector`<br>`` \GeoDrawSector{Sec1} `` | Vẽ trực tiếp miền hình quạt (sector), viên phân (segment) hoặc vành khăn (annulus, even odd rule) kèm tô màu fill. | mất | `\GeoDrawArc{fill, labels}` |  |
 
 ### 18. Vẽ Hình học Không gian 3D
 
 | Lệnh cũ | Công dụng | Gói hiện nay | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- | :--- | :--- |
-| `\GeoDrawPlane`<br>`` \GeoDrawPlane[through={A,B,C,D}, label=$(\alpha)$]{Pl} `` | size, center, through, label, label-corner, fill, fill-opacity — Vẽ mặt phẳng 3D kèm ký hiệu góc SGK | mất | `\GeoDrawPlane{fill, labels}` |  |
-| `\GeoDrawSolid`<br>`` \GeoDrawSolid{faces={{A,B,C,D},{S,A,B},{S,B,C},{S,C,D},{S,D,A}}, highlight-face={A,B,C,D}} `` | shape, faces, highlight-face, fill-faces, center, top, apex, radius, show-axis — Vẽ khối đa diện/tròn xoay 3D tự tách nét đứt/liền | mất | `\GeoDrawSolid{show, highlight}` |  |
-| `\GeoDrawSphere`<br>`` \GeoDrawSphere[equator=true, show-center=true, show-radius=true]{Sp} `` | equator, tilt, show-center, show-radius, radius-label, cut-by, shade — Vẽ mặt cầu 3D và giao tuyến mặt phẳng | một phần: vẽ được nhưng không có khóa nào ngoài theme, style; mỗi lệnh một hình riêng | `\GeoDrawSphere{show}` |  |
+| `\GeoDrawPlane`<br>`` \GeoDrawPlane[through={A,B,C,D}, label=$(\alpha)$]{Pl} `` | Vẽ mặt phẳng 3D kèm ký hiệu góc SGK | mất | `\GeoDrawPlane{fill, labels}` |  |
+| `\GeoDrawSolid`<br>`` \GeoDrawSolid{faces={{A,B,C,D},{S,A,B},{S,B,C},{S,C,D},{S,D,A}}, highlight-face={A,B,C,D}} `` | Vẽ khối đa diện/tròn xoay 3D tự tách nét đứt/liền | mất | `\GeoDrawSolid{show, highlight}` |  |
+| `\GeoDrawSphere`<br>`` \GeoDrawSphere[equator=true, show-center=true, show-radius=true]{Sp} `` | Vẽ mặt cầu 3D và giao tuyến mặt phẳng | một phần: vẽ được nhưng không có khóa nào ngoài theme, style; mỗi lệnh một hình riêng | `\GeoDrawSphere{show}` |  |
 
 ### 19. Nhãn & Ký hiệu Hình học
 
@@ -221,10 +221,10 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 | `\GeoAutoLabel`<br>`` \GeoAutoLabel{P,H} `` | Tự đặt nhãn điểm bằng lực đẩy (dịch chuyển screen-space bất biến theo scale=, hỗ trợ distance-mode=, labels={...}, trực tiếp). | mất | khóa labels của lệnh Draw; mặc định tự tránh nét vẽ |  |
 | `\GeoDrawLabel`<br>`` \GeoDrawLabel{A,B,C} `` | Đặt nhãn điểm 2D/3D (pos= , text= , auto=true ủy quyền sang \GeoAutoLabel kèm auto-avoid=true mặc định). | mất | `\GeoDrawMark{kind=label, at, label}` |  |
 | `\GeoMarkAngle`<br>`` \GeoMarkAngle[arcs=1]{B,A,C} `` | Vẽ một hoặc nhiều cung đánh dấu góc; điểm ở giữa danh sách là đỉnh (nhận trực tiếp). | mất | `\GeoDrawMark{kind=angle, points, label, count}` |  |
-| `\GeoMarkEqual`<br>`` \GeoMarkEqual[mark=tick, ticks=2]{A,C; B,C} `` | circle, ticks, tilt, size, gap` — Đánh dấu các đoạn thẳng bằng nhau | mất | `\GeoDrawMark{kind=equal, segments, count}` |  |
+| `\GeoMarkEqual`<br>`` \GeoMarkEqual[mark=tick, ticks=2]{A,C; B,C} `` | Đánh dấu các đoạn thẳng bằng nhau | mất | `\GeoDrawMark{kind=equal, segments, count}` |  |
 | `\GeoMarkEqualSegments`<br>`` \GeoMarkEqualSegments[ticks=2]{A,C,B,C} `` | Vẽ các vạch bằng nhau ở giữa những đoạn lấy theo từng cặp điểm liên tiếp (nhận trực tiếp). | mất | `\GeoDrawMark{kind=equal, segments, count}` |  |
-| `\GeoMarkLength`<br>`` \GeoMarkLength[style=dimension, label=auto]{A,B} `` | label, style, offset, side, sloped — Ghi nhãn độ dài/kích thước song song đoạn thẳng | mất | `\GeoDrawMark{kind=length, points, label}` |  |
-| `\GeoMarkParallel`<br>`` \GeoMarkParallel[arrows=2]{A,B; D,C} `` | arrows, pos, size, gap — Đánh dấu mũi tên song song trên hai đường/đoạn | mất | `\GeoDrawMark{kind=parallel, segments, count}` |  |
+| `\GeoMarkLength`<br>`` \GeoMarkLength[style=dimension, label=auto]{A,B} `` | Ghi nhãn độ dài/kích thước song song đoạn thẳng | mất | `\GeoDrawMark{kind=length, points, label}` |  |
+| `\GeoMarkParallel`<br>`` \GeoMarkParallel[arrows=2]{A,B; D,C} `` | Đánh dấu mũi tên song song trên hai đường/đoạn | mất | `\GeoDrawMark{kind=parallel, segments, count}` |  |
 | `\GeoMarkRightAngle`<br>`` \GeoMarkRightAngle{B,A,C} `` | Vẽ dấu vuông tại điểm giữa của danh sách ba điểm (nhận trực tiếp và size= hỗ trợ đơn vị pt). | mất | `\GeoDrawMark{kind=right-angle, points}` |  |
 
 ### 20. Chú giải & Trình bày Mã nguồn
