@@ -251,6 +251,11 @@
 % Dùng \kern: \addvspace của câu sau sẽ gộp mất một \vskip.
 \newdimen\st@ts@labeldepth
 \newdimen\st@ts@qstart
+% Đo lại khi dòng đầu bắt đầu: lúc ấy \pagetotal mới gồm đủ khoảng cách phía trên câu.
+\newcommand{\st@ts@markstart}{%
+  \global\let\st@ts@mark\st@ts@domark
+  \everypar\expandafter{\the\everypar\st@ts@mark}}
+\newcommand{\st@ts@domark}{\global\st@ts@qstart=\pagetotal \global\let\st@ts@mark\relax}
 \newcommand{\st@ts@clearlabel}{%
   \ifinner\else
     \dimen@=\dimexpr\pagetotal-\st@ts@qstart-\baselineskip\relax
@@ -269,7 +274,7 @@
      {apply}{\st@ts@level{3}{VD}{stVD}}{advanced}{\st@ts@level{4}{VDC}{stVDC}}}{}%
    \st@bodyfont\par\addvspace{0.9\baselineskip}\Needspace*{4\baselineskip}%
    \global\st@ts@qstart=\pagetotal
-   \st@ts@openlist\item[\st@ts@qlabel]\parindent\z@
+   \st@ts@openlist\item[\st@ts@qlabel]\st@ts@markstart\parindent\z@
    \BookIfValueTF{title}{{\sffamily\bfseries\color{stSlate}\BookValue{title}.}\ }{}}
   {\par\st@ts@clearlabel\endlist}
 \BookDeclareRenderer{parts}
