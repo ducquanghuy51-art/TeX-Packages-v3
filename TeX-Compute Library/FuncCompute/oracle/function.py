@@ -14,7 +14,7 @@ OBJECT = "Function"
 COMMAND = "CalcSolveFunction"
 FIELDS = [
     "value", "domain", "symmetry", "inverse", "continuity",
-    "differentiability", "roots", "extrema", "asymptotes", "param-condition",
+    "roots", "extrema", "asymptotes", "param-condition",
 ]
 
 
@@ -196,7 +196,6 @@ def solve(expr, range_spec=None, param=None):
         "symmetry": "even" if mirror(1) else "odd" if mirror(-1) else "none",
         "inverse": "",
         "continuity": "discontinuous" if gaps else "continuous",
-        "differentiability": "smooth",
         "roots": ", ".join(_fmt(r) for r in _zeros(num) if r not in gaps),
         "extrema": ", ".join(extrema),
         "asymptotes": ", ".join(asym),
@@ -235,8 +234,7 @@ EXAMPLES = [
             "symmetry": "none",
             "inverse": "",
             "continuity": "continuous",
-            "differentiability": "smooth",
-            "roots": "0, 2",
+                "roots": "0, 2",
             "extrema": "(1, -1)",
             "asymptotes": "",
             "param-condition": "",
@@ -250,8 +248,7 @@ EXAMPLES = [
             "symmetry": "none",
             "inverse": "",
             "continuity": "discontinuous",
-            "differentiability": "smooth",
-            "roots": "0.5",
+                "roots": "0.5",
             "extrema": "",
             "asymptotes": "x = -1, y = 2",
             "param-condition": "",

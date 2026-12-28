@@ -74,7 +74,12 @@ function M.placed_by_hand(id)
   tex.sprint(notes[id] and notes[id].at and 1 or 0)
 end
 
+-- dang dong trang: hop danh dau luc nay phai o lai trang nay neu con cho
+local closing = false
+function M.closing(on) closing = on end
+
 function M.mark(id)
+  if closing and notes[id] then notes[id].stay = true end
   local n = node.new("whatsit", "user_defined")
   n.user_id = mark_id
   n.type = 100 -- so nguyen
@@ -179,6 +184,11 @@ function M.arrange(reg, origin, first_base, gap, bottom, pageno)
         local floor = first_base - note.offset
         if last and last + lastgap > floor then floor = last + lastgap end
         top = dodge(top, note.height, areas, q.base, floor, gap)
+        -- hop cua trang sap dong: tran day thi nhich len, mien khong de hop khac
+        if note.stay and top + note.height > bottom then
+          local up = bottom - note.height
+          if up >= floor and not clash(up, note.height, areas) then top = up end
+        end
       end
       local fits = top + note.height <= bottom
       -- khong tach doi; giu thu tu: mot hop tran thi cac hop sau cung sang trang.

@@ -111,6 +111,18 @@
     \fi
   \fi}
 
+% sap sang trang ma chua co doan van nao nhan moc: neo hop vao cuoi trang nay,
+% khong de troi sang trang sau. \clearpage cung di qua \newpage.
+\AddToHook{cmd/newpage/before}[igcse/sidenotes]{%
+  \ifvmode\ifinner\else
+    \ifx\igc@pending\@empty\else
+      \directlua{igcse_side.closing(true)}%
+      \nointerlineskip\hbox{\igc@pending}%
+      \directlua{igcse_side.closing(false)}%
+      \gdef\igc@pending{}%
+    \fi
+  \fi\fi}
+
 % \igc@sideanchor{<lenh hop le>}: neo hop le vao DONG dang viet, ke ca khi lenh
 % dung giua hai doan (mac dinh se neo vao doan ke tiep)
 \NewDocumentCommand\igc@sideanchor{+m}{\leavevmode#1}

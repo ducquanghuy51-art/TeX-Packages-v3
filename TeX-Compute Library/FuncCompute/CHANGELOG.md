@@ -8,6 +8,9 @@
 - `Curve`: đọc mọi phương trình bậc hai (kể cả có `xy`) và đường tham số `x-expr`, `y-expr`, `t-range`; `path` và `analysis` có nội dung thật. Phương trình không phải conic báo `bad-input`.
 - `ODE`: vẽ nghiệm đã giải, không còn hình cố định; phương trình hỏng báo `bad-input`.
 
+### Trường bị bỏ
+- `Function`: bỏ `differentiability`. Trường này luôn trả `smooth`, kể cả với hàm có góc như |x|.
+
 ### Đối tượng
 - `Function`: `\CalcDefineFunction`, `\CalcSolveFunction`, `\CalcDrawFunction`.
 - `Calculus`: `\CalcDefineCalculus`, `\CalcSolveCalculus`, `\CalcDrawCalculus`.
