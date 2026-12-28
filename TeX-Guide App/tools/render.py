@@ -123,12 +123,18 @@ MARKS = r"""\usepackage{tikz}
 WHOLE = {"cover", "toc", "chapter"}   # lệnh tự mở trang: lấy cả trang
 
 
+BLANKS = 4                            # trang trống để so: hai trang cho mỗi phía trái, phải
+FOOT = 0.9                            # dưới mức này của trang là chân trang
+
+
 def book_document(commands):
-    """Mọi lệnh Book*, mỗi lệnh một trang, có mốc đầu và cuối để cắt ảnh."""
+    """Mọi lệnh Book*, mỗi lệnh một trang, có mốc đầu và cuối để cắt ảnh; sau trang mở chương là các trang trống."""
     lines = ["\\documentclass[style=none,mode=student]{tsbook}", MARKS, "\\begin{document}"]
     for x in commands:
         lines += ["\\clearpage" if x["id"] in WHOLE else "\\clearpage\\null\\vskip2\\baselineskip",
                   f"\\GuideMark{{{x['id']}|0}}", x["code"], "\\par", f"\\GuideMark{{{x['id']}|1}}", "\\BookSetup{solutions=auto,answers=auto}"]
+        if x["id"] == "chapter":
+            lines += [f"\\clearpage\\null\\GuideMark{{trong-{n}|0}}" for n in range(BLANKS)]
     return "\n".join([*lines, "\\end{document}", ""])
 
 
@@ -141,30 +147,75 @@ def read_marks(text):
     return found
 
 
-def trim(image, pad=14):
-    """Cắt phần trống quanh nội dung; nền là màu hay gặp nhất."""
-    from PIL import Image, ImageChops
-    small = image.convert("RGB")
-    ground = max(small.resize((60, 60), Image.NEAREST).getcolors(3600))[1]
-    box = ImageChops.difference(small, Image.new("RGB", small.size, ground)).convert("L").point(lambda v: 255 if v > 24 else 0).getbbox()
-    if not box:
+class Cutter:
+    """Cắt phần do một lệnh vẽ ra: chỗ khác với trang trống cùng phía, trừ những chỗ tự đổi theo số trang."""
+
+    def __init__(self, paths, marks):
+        from PIL import Image, ImageChops, ImageFilter
+        self.chops, self.new = ImageChops, Image.new
+        self.pages = [Image.open(p).convert("RGB") for p in paths]
+        self.marks = marks
+        blank = {}
+        for n in range(BLANKS):
+            blank.setdefault(marks[f"trong-{n}"][0][0] % 2, []).append(self.pages[marks[f"trong-{n}"][0][0] - 1])
+        self.blank = {side: (one, self.differ(one, two).filter(ImageFilter.MaxFilter(31))) for side, (one, two) in blank.items()}
+        self.top = max(m[0][1] for name, m in marks.items() if name not in WHOLE and not name.startswith("trong-"))
+
+    def differ(self, one, two):
+        return self.chops.difference(one, two).convert("L").point(lambda v: 255 if v > 16 else 0)
+
+    def ink(self, number):
+        blank, moving = self.blank[number % 2]
+        page = self.pages[number - 1]
+        return self.chops.subtract(self.differ(page, blank), moving) if page.size == blank.size else self.new("L", page.size, 255)
+
+    def whole(self, name):
+        """Trang đầu tiên có nội dung, dành cho lệnh tự mở trang."""
+        first = self.marks[name][0][0]
+        for number in range(first, min(first + 3, len(self.pages)) + 1):
+            ink = self.ink(number)
+            if ink.histogram()[255] > 0.0015 * ink.width * ink.height:
+                return self.pages[number - 1]
         return None
-    return small.crop((max(0, box[0] - pad), max(0, box[1] - pad), min(small.width, box[2] + pad), min(small.height, box[3] + pad)))
+
+    def cut(self, name, pad=14):
+        (first, start), (last, end) = self.marks[name]
+        shared = any(m[0][0] == last for other, m in self.marks.items() if other != name)   # lệnh sau nằm cùng trang
+        parts = []
+        for number in range(first, last + 1):
+            page, ink = self.pages[number - 1], self.ink(number)
+            upper = page.height - (start * DPI if number == first else self.top * DPI + 30) - 12
+            lower = page.height - end * DPI + 4 if number == last and shared else page.height * FOOT
+            if lower <= upper:
+                continue
+            upper = max(0, round(upper))
+            if box := ink.crop((0, upper, page.width, round(lower))).getbbox():
+                parts.append(page.crop((max(0, box[0] - pad), max(0, upper + box[1] - pad), min(page.width, box[2] + pad), min(page.height, upper + box[3] + pad))))
+        if not parts:
+            return None
+        gap = 18
+        sheet = self.new("RGB", (max(p.width for p in parts), sum(p.height for p in parts) + gap * (len(parts) - 1)), "white")
+        y = 0
+        for part in parts:
+            sheet.paste(part, (0, y))
+            y += part.height + gap
+        return sheet
 
 
-def cut_command(pages, marks, whole):
-    """Ảnh của một lệnh từ các trang PDF đã đổi thành ảnh."""
-    from PIL import Image
-    (first, top), (last, bottom) = marks
-    if whole or first != last:
-        for number in range(first if whole else last, len(pages) + 1):
-            with Image.open(pages[number - 1]) as image:
-                if trim(image):
-                    return image.convert("RGB")
-        return None
-    with Image.open(pages[first - 1]) as image:
-        high = image.height
-        return trim(image.crop((0, max(0, round(high - top * DPI) - 10), image.width, min(high, round(high - bottom * DPI) + 14))))
+def cut_book(commands, style, pdf, marks_file, shots, images):
+    """Cắt ảnh mọi lệnh từ một tệp PDF đã dựng. Trả {lệnh: [ảnh, rộng, cao]}."""
+    shots.mkdir(parents=True)
+    subprocess.run(["pdftoppm", "-r", str(DPI), "-png", str(pdf), str(shots / "t")], check=True, capture_output=True)
+    cutter = Cutter(sorted(shots.glob("*.png"), key=lambda p: int(p.stem.rsplit("-", 1)[1])), read_marks(marks_file.read_text(encoding="utf-8")))
+    (images / style).mkdir(parents=True, exist_ok=True)
+    found = {}
+    for x in commands:
+        image = cutter.whole(x["id"]) if x["id"] in WHOLE else cutter.cut(x["id"])
+        if image is None:
+            raise sources.Problem(f"lệnh {x['command']} với {style} không in ra gì")
+        image.save(images / style / f"{x['id']}.webp", quality=QUALITY, method=5)
+        found[x["id"]] = [f"{style}/{x['id']}.webp", image.width, image.height]
+    return found
 
 
 def compile_book(commands, chosen, compute, work, images, logs):
@@ -178,19 +229,11 @@ def compile_book(commands, chosen, compute, work, images, logs):
         result, pdf = build.compile_doc(folder, manifest, {"doc": "lenh.tex", "theme": "", "engine": manifest["engine"]["default"], "stem": "lenh"}, logs / style)
         if pdf is None or result["missing_chars"]:
             raise sources.Problem(f"lệnh Book* với {style}: {result['error'] if pdf is None else result['missing_sample']}")
-        shots = work / f"{style}-trang"
-        shots.mkdir()
-        subprocess.run(["pdftoppm", "-r", str(DPI), "-png", str(pdf), str(shots / "t")], check=True, capture_output=True)
-        pages = sorted(shots.glob("*.png"), key=lambda p: int(p.stem.rsplit("-", 1)[1]))
-        marks, found = read_marks(pdf.with_suffix(".pos").read_text(encoding="utf-8")), {}
-        (images / style).mkdir(parents=True, exist_ok=True)
-        for x in commands:
-            image = cut_command(pages, marks[x["id"]], x["id"] in WHOLE)
-            if image is None:
-                raise sources.Problem(f"lệnh {x['command']} với {style} không in ra gì")
-            image.save(images / style / f"{x['id']}.webp", quality=QUALITY, method=5)
-            found[x["id"]] = [f"{style}/{x['id']}.webp", image.width, image.height]
-        return style, found
+        kept = logs / style
+        kept.mkdir(parents=True, exist_ok=True)
+        for path in (pdf, pdf.with_suffix(".pos")):   # giữ lại để chỉnh cách cắt mà không cần dựng lại
+            shutil.copy(path, kept)
+        return style, cut_book(commands, style, pdf, pdf.with_suffix(".pos"), work / f"{style}-trang", images)
 
     table = {x["id"]: {} for x in commands}
     with ThreadPoolExecutor(JOBS) as pool:

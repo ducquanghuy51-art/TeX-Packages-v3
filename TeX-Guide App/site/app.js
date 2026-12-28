@@ -231,6 +231,8 @@ async function route() {
     : `<aside class="side home" id="side" hidden><div><div class="areas">${areas("")}</div></div></aside><main id="main" class="wide" tabindex="-1">${page}</main>`;
   for (const pre of app.querySelectorAll(".body pre.tex")) if (!pre.children.length) pre.innerHTML = tex(pre.textContent);
   for (const table of app.querySelectorAll(".body>table")) { const box = document.createElement("div"); box.className = "scroll"; table.replaceWith(box); box.append(table); }
+  const now = $("#side a[aria-current]:not(.areas a)", app), list = now?.closest("#side>div");
+  if (list && now.offsetTop > list.clientHeight - 80) list.scrollTop = now.offsetTop - list.clientHeight / 2;
   document.title = area ? `${$("h1", app).textContent} · TeX Guide` : "TeX Guide";
   $("#open-menu").setAttribute("aria-expanded", "false");
   const same = (p) => p.split("/").slice(0, p.includes("/lenh-chung") ? 4 : 3).join("/");

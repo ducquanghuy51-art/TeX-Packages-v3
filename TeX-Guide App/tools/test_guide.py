@@ -70,12 +70,22 @@ class Book(unittest.TestCase):
         (page, top), end = render.read_marks("toc|0|3|4736286\ntoc|1|4|0\n")["toc"]
         self.assertEqual((page, round(top, 3), end), (3, 1.0, (4, 0.0)))
 
-    def test_trim_keeps_content_with_a_rim(self):
+    def test_cut_keeps_margin_content_and_drops_page_numbers(self):
+        """Trang giả: số trang đổi chỗ này, nội dung lề nằm thấp hơn mốc cuối của lệnh."""
+        import tempfile
         from PIL import Image
-        page = Image.new("RGB", (200, 300), "white")
-        self.assertIsNone(render.trim(page))
-        page.paste("black", (50, 100, 90, 120))
-        self.assertEqual(render.trim(page).size, (40 + 28, 20 + 28))
+        with tempfile.TemporaryDirectory() as folder:
+            paths = []
+            for n in range(1, 6):
+                page = Image.new("RGB", (400, 600), "white")
+                page.paste("blue", (380, 300, 380 + 3 * n, 310))   # số trang ở mép
+                if n == 5:
+                    page.paste("black", (50, 100, 90, 200))
+                paths.append(Path(folder) / f"t-{n}.png")
+                page.save(paths[-1])
+            high = lambda y: (600 - y) / render.DPI  # noqa: E731
+            marks = {f"trong-{n}": [(n + 1, 0), None] for n in range(4)} | {"note": [(5, high(90)), (5, high(110))]}
+            self.assertEqual(render.Cutter(paths, marks).cut("note").size, (40 + 28, 100 + 28))
 
     def test_every_style_lists_its_options(self):
         for name, (root, manifest) in sources.styles().items():
