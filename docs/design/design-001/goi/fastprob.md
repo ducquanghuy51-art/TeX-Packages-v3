@@ -50,9 +50,9 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 
 | Lệnh cũ | Công dụng | Gói hiện nay | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- | :--- | :--- |
-| `\ProbBayes`<br>`` \ProbBayes{T}[hypothesis=A1,evidence=B,into=bs] `` | Tính xác suất hậu nghiệm Bayes & nghịch đảo bảng/cây | đủ | `\ProbSolveTree{branches, children, hypothesis, evidence}` |  |
+| `\ProbBayes`<br>`` \ProbBayes{T}[hypothesis=A1,evidence=B,into=bs] `` | Tính xác suất hậu nghiệm Bayes & nghịch đảo bảng/cây | đủ | `\ProbSolveTree{branches, children, hypothesis, evidence}`; cây đảo: `\ProbSolveTree{reverse-of}` |  |
 | `\ProbTable`<br>`` \ProbTable{tb}[counts={{38,2},{12,148}}, rows={A,nA}, cols={B,nB}, row-labels={{D},{H}}, col-labels={{P},{N}}] `` | Bảng thống kê chéo $r \times c$ từ số đếm (counts) hoặc xác suất (probs) | đủ | `\ProbSolveTable{counts, row-labels, col-labels, first=row}` |  |
-| `\ProbTableToTree`<br>`` \ProbTableToTree{tb}[into=fromtab] `` | Chuyển đổi bảng chéo sang đối tượng cây xác suất theo thứ tự tầng | đủ | `\ProbSolveTable{counts, row-labels, col-labels, first=row}` |  |
+| `\ProbTableToTree`<br>`` \ProbTableToTree{tb}[into=fromtab] `` | Chuyển đổi bảng chéo sang đối tượng cây xác suất theo thứ tự tầng | đủ | `\ProbDrawTable{view=tree}`; bảng khai bằng `\ProbSolveTable{counts, row-labels, col-labels, first=row}` |  |
 | `\ProbTotalProb`<br>`` \ProbTotalProb{T}[event=B,into=tot] `` | Tính xác suất toàn phần $P(B)$ từ cây \ProbTree | đủ | `\ProbSolveTree{branches, children, event}` |  |
 | `\ProbTree`<br>`` \ProbTree{T}[branches={A1/.6,A2/.4}, labels={A1/B/.2,A1/nB/.8,A2/B/.5,A2/nB/.5}] `` | Khai báo sơ đồ cây xác suất đa tầng (hỗ trợ auto tính phần bù) | đủ | `\ProbSolveTree{branches, children, event}` |  |
 
@@ -65,7 +65,7 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 | `\ProbHypergeom`<br>`` \ProbHypergeom{hyp}[pop=10, success=4, draw=3] `` | Phân bố siêu bội $H(N, K, n)$ | đủ | `\ProbSolveDistribution{kind=hypergeom, population, successes, draws}` |  |
 | `\ProbPoisson`<br>`` \ProbPoisson{poi}[lambda=2, max-k=20] `` | Phân bố Poisson $\text{Pois}(\lambda)$ (cắt ngưỡng max-k, độ chính xác precision) | đủ | `\ProbSolveDistribution{kind=poisson, lambda}` |  |
 | `\ProbRV`<br>`` \ProbRV{rv}[dist={1/1/4, 2/1/2, 3/auto}] `` | Khai báo biến ngẫu nhiên rời rạc hữu hạn (tính $E(X), E(X^2), V(X), \sigma(X)$, mode, median) | đủ | `\ProbSolveRV{probabilities, var}` |  |
-| `\ProbRVTransform`<br>`` \ProbRVTransform{rv}[linear={-2,3}, into=lin] `` | Biến đổi tuyến tính $aX+b$, tổng 2 biến ngẫu nhiên độc lập, cận Markov & Chebyshev | đủ | `\ProbSolveRV{of, linear}` |  |
+| `\ProbRVTransform`<br>`` \ProbRVTransform{rv}[linear={-2,3}, into=lin] `` | Biến đổi tuyến tính $aX+b$, tổng 2 biến ngẫu nhiên độc lập, cận Markov & Chebyshev | đủ | `\ProbSolveRV{of, linear}`, `\ProbSolveRV{of, copies}`, `\ProbSolveRV{summands}`; chặn Markov, Chebyshev: `\ProbSolveRV{probabilities, markov-a}`, `\ProbSolveRV{probabilities, chebyshev-k}` |  |
 
 ### 6. Truy xuất Giá trị & Biến
 
@@ -81,12 +81,12 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 | Lệnh cũ | Công dụng | Gói hiện nay | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- | :--- | :--- |
 | `\ProbBuildTrueFalse`<br>`` \ProbBuildTrueFalse{X}[seed=42,into=tf1] `` | Sinh bộ dữ liệu 4 mệnh đề Đúng/Sai từ kết quả bài toán đã giải | đã bỏ | không giữ trong gói tính: đề thi thuộc kiểu sách (xem câu 4, mục 11 của bản chuẩn) |  |
-| `\ProbExplainBayes`<br>`` \ProbExplainBayes{bs} `` | Trình bày lời giải chi tiết công thức xác suất toàn phần / Bayes | đã bỏ | ? |  |
+| `\ProbExplainBayes`<br>`` \ProbExplainBayes{bs} `` | Trình bày lời giải chi tiết công thức xác suất toàn phần / Bayes | đã bỏ | `\ProbPrint{from=b.steps}`: lời giải từng bước |  |
 | `\ProbFormatShortAnswer`<br>`` \ProbFormatShortAnswer{cl.prob}[decimals=2, into=\Short] `` | Chuẩn hóa kết quả số cho ô trả lời ngắn (tối đa 4 ký tự, dấu ,/.) | đã bỏ | không giữ trong gói tính: đề thi thuộc kiểu sách (xem câu 4, mục 11 của bản chuẩn) |  |
-| `\ProbPrintNewton`<br>`` \ProbPrintNewton{nw} `` | In khai triển Newton, số hạng tổng quát & lời giải tìm hệ số | đã bỏ | ? |  |
-| `\ProbPrintRVTable`<br>`` \ProbPrintRVTable{rv}[show-cdf=true] `` | In bảng phân bố xác suất, CDF & các đặc trưng $E(X), V(X), \sigma(X)$ | đã bỏ | ? |  |
-| `\ProbPrintTable`<br>`` \ProbPrintTable{tb}[mode=percent, highlight=A.B] `` | In bảng thống kê chéo $r \times c$ kèm tổng hàng/cột | đã bỏ | ? |  |
-| `\ProbPrintTreeTable`<br>`` \ProbPrintTreeTable{T}[highlight=bs] `` | In bảng liệt kê nhánh, xác suất lá & công thức từ \ProbTree | đã bỏ | ? |  |
+| `\ProbPrintNewton`<br>`` \ProbPrintNewton{nw} `` | In khai triển Newton, số hạng tổng quát & lời giải tìm hệ số | đã bỏ | `\ProbPrint{from=n.expansion}`, `\ProbPrint{from=n.general-term}`, `\ProbPrint{from=n.steps}` |  |
+| `\ProbPrintRVTable`<br>`` \ProbPrintRVTable{rv}[show-cdf=true] `` | In bảng phân bố xác suất, CDF & các đặc trưng $E(X), V(X), \sigma(X)$ | đã bỏ | `\ProbDrawRV{view=table}`, `\ProbDrawDistribution{view=table}` |  |
+| `\ProbPrintTable`<br>`` \ProbPrintTable{tb}[mode=percent, highlight=A.B] `` | In bảng thống kê chéo $r \times c$ kèm tổng hàng/cột | đã bỏ | `\ProbDrawTable{view=table}` |  |
+| `\ProbPrintTreeTable`<br>`` \ProbPrintTreeTable{T}[highlight=bs] `` | In bảng liệt kê nhánh, xác suất lá & công thức từ \ProbTree | đã bỏ | `\ProbDrawTree{view=table}` |  |
 | `\ProbPrintTrueFalseItems`<br>`` \ProbPrintTrueFalseItems{tf1}[mode=student,show-levels=true,layout=2col] `` | Xuất danh sách 4 ý Đúng/Sai từ \ProbBuildTrueFalse | đã bỏ | không giữ trong gói tính: đề thi thuộc kiểu sách (xem câu 4, mục 11 của bản chuẩn) |  |
 
 ### 8. Vẽ TikZ — Sơ đồ Cây, Biểu đồ Ven & Không gian mẫu
@@ -155,8 +155,15 @@ Dùng ở: `\ProbExplainBayes`, `\ProbPrintNewton`, `\ProbPrintRVTable`, `\ProbP
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
 | `fmt` | `form` |  |
-| `highlight`, `layout`, `mode`, `orientation`, `show-cdf`, `show-formula`, `show-general-term`, `show-moments`, `show-total-step`, `show-totals`, `style` | ? |  |
+| `highlight` | `highlight` |  |
+| `layout`, `mode`, `style` | `form`; đường kẻ, màu theo `theme` |  |
+| `orientation` | không giữ: bảng phân bố viết ngang như sách giáo khoa |  |
+| `show-cdf` | `show`: giá trị `cdf` |  |
+| `show-formula`, `show-total-step` | trường Tree.steps |  |
+| `show-general-term` | trường Newton.general-term |  |
 | `show-levels` | không giữ: thuộc đề thi của kiểu sách |  |
+| `show-moments` | trường RV.mean, RV.variance, RV.sd |  |
+| `show-totals` | `show`: giá trị `totals` |  |
 
 ### Họ khóa `short`
 
@@ -167,7 +174,7 @@ Dùng ở: `\ProbFormatShortAnswer`.
 | `decimal-mark` | theo `locale`: tiếng Việt dùng dấu phẩy |  |
 | `decimals` | `decimals` |  |
 | `into` | `\ProbGet` với `into` |  |
-| `value` | ? |  |
+| `value` | không giữ trong gói tính: đề thi thuộc kiểu sách |  |
 
 ### Họ khóa `vẽ`
 
@@ -176,15 +183,39 @@ Dùng ở: `\ProbDrawCDF`, `\ProbDrawDistribution`, `\ProbDrawPascal`, `\ProbDra
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
 | `background` | màu nền lấy từ `theme` |  |
-| `bar-width`, `branch-layout`, `cell-content`, `cell-size`, `event`, `highlight`, `highlight-hockey`, `highlight-row`, `host-surface`, `layout`, `level-sep`, `max-width`, `mode`, `orientation`, `overlay-from`, `plot`, `prob-fmt`, `rows`, `shade`, `show-count`, `show-guides`, `show-joint`, `show-jumps`, `show-markers`, `show-mean`, `show-probs`, `show-sd-band`, `show-universe`, `show-values`, `sibling-sep`, `step`, `surface`, `tick-step`, `value-labels`, `x`, `x-label`, `y`, `y-label` | ? |  |
+| `bar-width`, `cell-size`, `level-sep`, `max-width`, `sibling-sep` | `figure-width`, `figure-height`: cỡ từng phần tự chia theo khung |  |
+| `branch-layout`, `layout` | `layout` |  |
+| `cell-content` | `view` |  |
 | `context` | không giữ: trong TCFigure thì vẽ chung, ngoài thì ra hình riêng |  |
+| `event` | `event` |  |
 | `export-coords` | `\ProbExport` với `format` |  |
 | `height` | `figure-height` |  |
+| `highlight`, `highlight-row` | `highlight` |  |
+| `highlight-hockey` | `highlight`: hàng, số đầu và số cuối của đường chéo |  |
+| `host-surface`, `plot`, `shade`, `surface` | màu nền, cách tô lấy từ `theme` |  |
+| `mode` | `view`, `labels` |  |
+| `orientation` | `orientation` |  |
+| `overlay-from`, `step` | `draw-step`, `overlay` |  |
 | `prefix` | không giữ: điểm trong TCFigure mang đúng `id` đã đặt |  |
 | `preset`, `theme` | `theme` |  |
 | `print` | không giữ: muốn in thì gọi `\ProbPrint` |  |
+| `prob-fmt` | `form` |  |
+| `rows` | số mũ trong `expr` của Newton |  |
+| `show-count` | `show`: giá trị `count` |  |
+| `show-guides` | `show`: giá trị `guides` |  |
+| `show-joint` | `show`: giá trị `joint` |  |
+| `show-jumps` | `show`: giá trị `jumps` |  |
+| `show-markers` | `show`: giá trị `markers` |  |
+| `show-mean` | `show`: giá trị `mean` |  |
+| `show-probs`, `show-values`, `value-labels` | `show-values` |  |
+| `show-sd-band` | `show`: giá trị `sd-band` |  |
+| `show-universe` | `show`: giá trị `universe` |  |
 | `strict` | không giữ: mọi lệnh luôn kiểm chặt; cách báo chọn bằng `on-error` |  |
+| `tick-step` | `ticks` |  |
 | `width` | `figure-width` |  |
+| `x` | `row-labels` |  |
+| `x-label`, `y-label` | `axis-labels` |  |
+| `y` | `col-labels` |  |
 
 ### Họ khóa `ProbBayes`
 
@@ -192,8 +223,10 @@ Dùng ở: `\ProbBayes`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `evidence`, `hypothesis`, `invert-into` | ? |  |
+| `evidence` | `evidence` |  |
+| `hypothesis` | `hypothesis` |  |
 | `into` | `\ProbGet` với `into` |  |
+| `invert-into` | `reverse-of` |  |
 
 ### Họ khóa `ProbBinomial`
 
@@ -201,7 +234,9 @@ Dùng ở: `\ProbBinomial`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `n`, `p`, `var` | ? |  |
+| `n` | `n` |  |
+| `p` | `p` |  |
+| `var` | `var` |  |
 
 ### Họ khóa `ProbClassical`
 
@@ -209,7 +244,9 @@ Dùng ở: `\ProbClassical`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `complement`, `favorable`, `omega` | ? |  |
+| `complement` | `complement` |  |
+| `favorable` | `favorable` |  |
+| `omega` | `omega` |  |
 
 ### Họ khóa `ProbCount`
 
@@ -217,8 +254,12 @@ Dùng ở: `\ProbCount`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `k`, `n`, `op`, `parts`, `sep` | ? |  |
+| `k` | `k` |  |
+| `n` | `n` |  |
+| `op` | `op` |  |
+| `parts` | `sizes` |  |
 | `print` | không giữ: muốn in thì gọi `\ProbPrint` |  |
+| `sep` | không giữ: kí hiệu tổ hợp, chỉnh hợp in theo `locale` |  |
 
 ### Họ khóa `ProbEvents`
 
@@ -226,7 +267,13 @@ Dùng ở: `\ProbEvents`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `count`, `independent`, `labels`, `mutually-exclusive`, `p-a`, `p-a-given-b`, `p-a-union-b`, `p-ab`, `p-abc`, `p-ac`, `p-b`, `p-b-given-a`, `p-bc`, `p-c`, `p-union` | ? |  |
+| `count` | không giữ: số biến cố đếm từ dữ liệu đã khai |  |
+| `independent` | `independent` |  |
+| `labels` | `names` |  |
+| `mutually-exclusive` | `exclusive` |  |
+| `p-a`, `p-ab`, `p-abc`, `p-ac`, `p-b`, `p-bc`, `p-c` | `probabilities`: {A: 0.6, B: 0.5, A&B: 0.3} |  |
+| `p-a-given-b`, `p-b-given-a` | `probabilities`: {A/B: 0.5} |  |
+| `p-a-union-b`, `p-union` | `probabilities`: {A\|B: 0.8} |  |
 
 ### Họ khóa `ProbGeometric`
 
@@ -234,7 +281,9 @@ Dùng ở: `\ProbGeometric`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `max-k`, `p`, `var` | ? |  |
+| `max-k` | `max-k` |  |
+| `p` | `p` |  |
+| `var` | `var` |  |
 
 ### Họ khóa `ProbHypergeom`
 
@@ -242,7 +291,10 @@ Dùng ở: `\ProbHypergeom`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `draw`, `pop`, `success`, `var` | ? |  |
+| `draw` | `draws` |  |
+| `pop` | `population` |  |
+| `success` | `successes` |  |
+| `var` | `var` |  |
 
 ### Họ khóa `ProbNewton`
 
@@ -250,7 +302,11 @@ Dùng ở: `\ProbNewton`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `expr`, `find-max-coeff`, `find-power`, `order`, `var` | ? |  |
+| `expr` | `expr` |  |
+| `find-max-coeff` | `find-max-coeff` |  |
+| `find-power` | `find-power` |  |
+| `order` | `descending` |  |
+| `var` | `var` |  |
 
 ### Họ khóa `ProbPoisson`
 
@@ -258,8 +314,10 @@ Dùng ở: `\ProbPoisson`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `lambda`, `max-k`, `var` | ? |  |
+| `lambda` | `lambda` |  |
+| `max-k` | `max-k` |  |
 | `precision` | `decimals` |  |
+| `var` | `var` |  |
 
 ### Họ khóa `ProbRV`
 
@@ -267,7 +325,8 @@ Dùng ở: `\ProbRV`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `dist`, `var` | ? |  |
+| `dist` | `probabilities` |  |
+| `var` | `var` |  |
 
 ### Họ khóa `ProbTable`
 
@@ -275,7 +334,10 @@ Dùng ở: `\ProbTable`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `col-labels`, `cols`, `counts`, `probs`, `row-labels`, `rows` | ? |  |
+| `col-labels`, `cols` | `col-labels` |  |
+| `counts` | `counts` |  |
+| `probs` | `probabilities` |  |
+| `row-labels`, `rows` | `row-labels` |  |
 
 ### Họ khóa `ProbTree`
 
@@ -283,7 +345,9 @@ Dùng ở: `\ProbTree`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `branches`, `labels`, `root-label` | ? |  |
+| `branches` | `branches`, `children` |  |
+| `labels` | `children`; tên hiển thị là `labels` |  |
+| `root-label` | `root-label` |  |
 
 ### Họ khóa `ProbUrn`
 
@@ -291,7 +355,11 @@ Dùng ở: `\ProbUrn`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `draw`, `event`, `items`, `ordered`, `replace` | ? |  |
+| `draw` | `draws` |  |
+| `event` | `event` |  |
+| `items` | `items` |  |
+| `ordered` | `ordered` |  |
+| `replace` | `replace` |  |
 
 ## 3. Giá trị lựa chọn cũ
 
@@ -299,55 +367,76 @@ Dùng ở: `\ProbUrn`.
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `catalan`, `comb`, `comb-rep`, `derangement`, `fact`, `multinomial`, `perm`, `stirling2` | ? |  |
+| `catalan` | `op=catalan` |  |
+| `comb` | `op=comb` |  |
+| `comb-rep` | `op=comb-rep` |  |
+| `derangement` | `op=derangement` |  |
+| `fact` | `op=fact` |  |
+| `multinomial` | `op=multinomial` |  |
+| `perm` | `op=perm` |  |
+| `stirling2` | `op=stirling2` |  |
 
 ### `op` của `\ProbRVTransform`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `chebyshev-k`, `linear`, `markov-a`, `sum` | ? |  |
+| `chebyshev-k` | `chebyshev-k` |  |
+| `linear` | `linear` |  |
+| `markov-a` | `markov-a` |  |
+| `sum` | `summands`; cộng các bản sao thì `copies` |  |
 
 ### Biến cố có tên sẵn của `\ProbUrn`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `all-different`, `all-same` | ? |  |
+| `all-different` | `event`: viết all-different |  |
+| `all-same` | `event`: viết all-same |  |
 
 ### Xác suất hỏi ở `\ProbEventQuery`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `a-given-b`, `a-union-b`, `b-given-a`, `union` | ? |  |
+| `a-given-b` | `query=A` với `given=B` |  |
+| `a-union-b`, `union` | `query`: viết A\|B |  |
+| `b-given-a` | `query=B` với `given=A` |  |
 
 ### `cell-content`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `dot`, `none`, `pair`, `sum` | ? |  |
+| `dot` | `view=dot` |  |
+| `none` | `view=dot` với `labels` tắt |  |
+| `pair` | `view=pair` |  |
+| `sum` | `view=sum` |  |
 
 ### `layout` của cây
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `curved`, `legacy`, `orthogonal`, `straight`, `tidy` | ? |  |
+| `curved` | `layout=curved` |  |
+| `legacy`, `tidy` | không giữ: chỉ còn một cách xếp, luôn cân đối |  |
+| `orthogonal` | `layout=orthogonal` |  |
+| `straight` | `layout=straight` |  |
 
 ### `orientation` của cây
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `down`, `right` | ? |  |
+| `down` | `orientation=down` |  |
+| `right` | `orientation=right` |  |
 
 ### `value-labels`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `all`, `auto`, `mode`, `none` | ? |  |
+| `all`, `auto`, `mode`, `none` | `show-values`: tất cả, tự động, chỉ cột cao nhất, tắt |  |
 
 ### `mode` của `\ProbDrawPascal`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `symbol`, `value` | ? |  |
+| `symbol` | `labels`: kí hiệu tổ hợp |  |
+| `value` | `labels`: giá trị |  |
 
 ### khóa `on-error`
 
@@ -368,19 +457,19 @@ Dùng ở: `\ProbUrn`.
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `compact`, `textbook` | ? |  |
+| `compact`, `textbook` | không giữ: dáng bảng theo `theme` |  |
 
 ### khóa `fmt`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `auto`, `dec`, `frac` | ? |  |
+| `auto`, `dec`, `frac` | `form` |  |
 
 ### khóa `orientation`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `horizontal`, `vertical` | ? |  |
+| `horizontal`, `vertical` | không giữ: bảng phân bố viết ngang như sách giáo khoa |  |
 
 ### khóa `layout`
 
@@ -393,8 +482,41 @@ Các trường được đọc trong bài test và tài liệu của gói cũ. `
 
 | Trường cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `at-least.N`, `cdf.N`, `cell.N.N`, `complement-prob`, `denominator`, `ex2`, `exactly.N`, `mean`, `median`, `mode`, `n-a`, `n-omega`, `npv`, `p-a`, `p-a-given-b`, `p-a-union-b`, `p-ab`, `p-abc`, `p-ac`, `p-b`, `p-b-given-a`, `p-bc`, `p-c`, `p-col.N`, `p-cond.N`, `p-joint.N`, `p-leaf`, `p-leaf.N`, `p-neither`, `p-node.N`, `p-only-a`, `p-only-b`, `p-row.N`, `p-union`, `pmf.N`, `posterior`, `ppv`, `prob`, `prob-ge.N`, `prob-gt.N`, `prob-range.N.N`, `sd`, `tail`, `term-count`, `total`, `union`, `var` | ? |  |
+| `at-least.N` | trường IncExc.at-least |  |
+| `cdf.N` | trường RV.cdf, Distribution.cdf |  |
+| `cell.N.N` | trường Table.cells |  |
+| `complement-prob` | trường Classical.complement-prob |  |
+| `denominator` | trường Tree.denominator |  |
+| `ex2` | trường RV.mean-square, Distribution.mean-square |  |
+| `exactly.N` | trường IncExc.exactly |  |
 | `kind` | trường chung `type` |  |
+| `mean` | trường RV.mean, Distribution.mean |  |
+| `median` | trường RV.median, Distribution.median |  |
+| `mode` | trường RV.modes, Distribution.mode |  |
+| `n-a` | trường Classical.n-a, Urn.n-a |  |
+| `n-omega` | trường Classical.n-omega, Urn.n-omega |  |
+| `npv`, `posterior`, `ppv` | trường Tree.posterior: chọn `hypothesis` và `evidence` tương ứng |  |
+| `p-a`, `p-ab`, `p-abc`, `p-ac`, `p-b`, `p-bc`, `p-c` | trường Events.query-prob với `query` |  |
+| `p-a-given-b`, `p-b-given-a` | trường Events.p-given |  |
+| `p-a-union-b`, `p-union` | trường Events.p-union |  |
+| `p-col.N` | trường Table.col-sums |  |
+| `p-cond.N` | trường Table.cond-probs, Tree.cond-probs |  |
+| `p-joint.N` | trường Table.joint-probs, Tree.joint-probs |  |
+| `p-leaf`, `p-leaf.N` | trường Tree.leaf-probs |  |
+| `p-neither` | trường Events.p-neither |  |
+| `p-node.N` | trường Tree.node-probs |  |
+| `p-only-a`, `p-only-b` | trường Events.p-only |  |
+| `p-row.N` | trường Table.row-sums |  |
+| `pmf.N` | trường RV.p, Distribution.pmf |  |
+| `prob` | trường chung: Classical.prob, Urn.prob, Tree.prob |  |
+| `prob-ge.N`, `prob-gt.N` | trường RV.sf-at, Distribution.sf-at với `at` |  |
+| `prob-range.N.N` | trường RV.range-prob, Distribution.range-prob |  |
+| `sd` | trường RV.sd, Distribution.sd |  |
+| `tail` | trường Distribution.tail |  |
+| `term-count` | trường Newton.term-count |  |
+| `total` | trường Table.total |  |
+| `union` | trường IncExc.union |  |
+| `var` | trường RV.variance, Distribution.variance |  |
 
 ## 5. Gói hiện nay
 
@@ -403,7 +525,7 @@ Các trường được đọc trong bài test và tài liệu của gói cũ. `
 | Loại | Hiện nay | Chuẩn mới |
 | :--- | :--- | :--- |
 | nhập | `op`, `n`, `k` | giữ |
-| nhập | `parts` | ? |
+| nhập | `parts` | `sizes` |
 | trường | `value` | giữ |
 
 ### `Newton`: `\ProbDefineNewton`, `\ProbSolveNewton`, `\ProbDrawNewton`
@@ -411,7 +533,7 @@ Các trường được đọc trong bài test và tài liệu của gói cũ. `
 | Loại | Hiện nay | Chuẩn mới |
 | :--- | :--- | :--- |
 | nhập | `expr`, `var`, `find-power`, `find-max-coeff` | giữ |
-| nhập | `order` | ? |
+| nhập | `order` | `descending` |
 | trường | `n`, `term-count`, `other`, `coeffs`, `powers`, `powers2`, `found`, `found-index`, `found-coeff`, `max-coeff`, `max-coeff-index`, `max-coeff-power` | giữ |
 
 ### `Classical`: `\ProbDefineClassical`, `\ProbSolveClassical`, `\ProbDrawClassical`
@@ -426,14 +548,14 @@ Các trường được đọc trong bài test và tài liệu của gói cũ. `
 | Loại | Hiện nay | Chuẩn mới |
 | :--- | :--- | :--- |
 | nhập | `items`, `replace`, `ordered`, `event` | giữ |
-| nhập | `draw` | ? |
+| nhập | `draw` | `draws` |
 | trường | `n-a`, `n-omega`, `prob`, `complement-count`, `complement-prob` | giữ |
 
 ### `IncExc`: `\ProbDefineIncExc`, `\ProbSolveIncExc`, `\ProbDrawIncExc`
 
 | Loại | Hiện nay | Chuẩn mới |
 | :--- | :--- | :--- |
-| nhập | `sets` | ? |
+| nhập | `sets` | `counts` |
 | nhập | `universe` | giữ |
 | trường | `universe`, `union`, `neither`, `prob-union`, `prob-neither`, `at-least`, `exactly`, `exactly-zero` | giữ |
 
@@ -441,8 +563,10 @@ Các trường được đọc trong bài test và tài liệu của gói cũ. `
 
 | Loại | Hiện nay | Chuẩn mới |
 | :--- | :--- | :--- |
-| nhập | `count`, `event-probs`, `mutually-exclusive` | ? |
+| nhập | `count` | không giữ: số biến cố đếm từ dữ liệu đã khai |
 | nhập | `names`, `independent`, `query`, `given` | giữ |
+| nhập | `event-probs` | `probabilities` |
+| nhập | `mutually-exclusive` | `exclusive` |
 | trường | `names`, `regions`, `region-probs`, `is-independent`, `is-exclusive`, `p-union`, `p-neither`, `p-given`, `query-prob`, `query-regions` | giữ |
 
 ### `Tree`: `\ProbDefineTree`, `\ProbSolveTree`, `\ProbDrawTree`
@@ -450,7 +574,7 @@ Các trường được đọc trong bài test và tài liệu của gói cũ. `
 | Loại | Hiện nay | Chuẩn mới |
 | :--- | :--- | :--- |
 | nhập | `branches`, `children`, `root-label`, `event`, `hypothesis`, `evidence` | giữ |
-| nhập | `ask` | ? |
+| nhập | `ask` | không giữ: hỏi gì thì ghi khóa nấy, `event` hoặc `hypothesis` với `evidence` |
 | trường | `prob`, `complement`, `numerator`, `denominator`, `posterior`, `branch-names`, `branch-probs`, `child-parents`, `child-names`, `child-probs` | giữ |
 
 ### `Table`: `\ProbDefineTable`, `\ProbSolveTable`
@@ -458,7 +582,9 @@ Các trường được đọc trong bài test và tài liệu của gói cũ. `
 | Loại | Hiện nay | Chuẩn mới |
 | :--- | :--- | :--- |
 | nhập | `counts`, `row-labels`, `col-labels`, `first` | giữ |
-| nhập | `probs`, `rows`, `cols` | ? |
+| nhập | `probs` | `probabilities` |
+| nhập | `rows` | `row-labels` |
+| nhập | `cols` | `col-labels` |
 | trường | `nrows`, `ncols`, `total`, `independent`, `row-sums`, `col-sums`, `cells`, `branch-names`, `branch-probs` | giữ |
 
 ### `Distribution`: `\ProbDefineDistribution`, `\ProbSolveDistribution`, `\ProbDrawDistribution`
@@ -466,15 +592,18 @@ Các trường được đọc trong bài test và tài liệu của gói cũ. `
 | Loại | Hiện nay | Chuẩn mới |
 | :--- | :--- | :--- |
 | nhập | `kind`, `n`, `p`, `lambda`, `max-k`, `var`, `at` | giữ |
-| nhập | `pop`, `success`, `draw` | ? |
+| nhập | `pop` | `population` |
+| nhập | `success` | `successes` |
+| nhập | `draw` | `draws` |
 | trường | `support`, `pmf`, `cdf`, `mass`, `tail`, `mean`, `variance`, `median`, `mode`, `pmf-at`, `cdf-at`, `sf-at` | giữ |
 
 ### `RV`: `\ProbDefineRV`, `\ProbSolveRV`, `\ProbDrawRV`
 
 | Loại | Hiện nay | Chuẩn mới |
 | :--- | :--- | :--- |
-| nhập | `dist`, `sum` | ? |
+| nhập | `dist` | `probabilities` |
 | nhập | `var`, `linear`, `markov-a`, `chebyshev-k` | giữ |
+| nhập | `sum` | `copies` |
 | trường | `n`, `x`, `p`, `cdf`, `mean`, `mean-square`, `variance`, `sd`, `median`, `modes` | giữ |
 
 ## 6. Lệnh của chuẩn mới
@@ -483,14 +612,14 @@ Kiểu nhập, khóa, trường của từng đối tượng: [phụ lục B](..
 
 | Lệnh | Nghĩa | Kiểu nhập | Khóa | Trường | Gói hiện nay |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `\ProbDefineCount`, `\ProbSolveCount`, `\ProbDrawCount` | Phép đếm | 8 | 4 | 1 | có, sẽ mở rộng |
-| `\ProbDefineNewton`, `\ProbSolveNewton`, `\ProbDrawNewton` | Khai triển nhị thức | 1 | 5 | 13 | có, sẽ mở rộng |
+| `\ProbDefineCount`, `\ProbSolveCount`, `\ProbDrawCount` | Phép đếm | 8 | 4 | 2 | có, sẽ mở rộng |
+| `\ProbDefineNewton`, `\ProbSolveNewton`, `\ProbDrawNewton` | Khai triển nhị thức | 1 | 5 | 15 | có, sẽ mở rộng |
 | `\ProbDefineClassical`, `\ProbSolveClassical`, `\ProbDrawClassical` | Xác suất cổ điển | 1 | 3 | 5 | có, sẽ mở rộng |
 | `\ProbDefineUrn`, `\ProbSolveUrn`, `\ProbDrawUrn` | Lấy vật từ hộp | 1 | 5 | 5 | có, sẽ mở rộng |
 | `\ProbDefineSampleSpace`, `\ProbSolveSampleSpace`, `\ProbDrawSampleSpace` | Không gian mẫu dạng bảng ô, ví dụ gieo hai xúc xắc | 1 | 3 | 4 | **mới** |
 | `\ProbDefineIncExc`, `\ProbSolveIncExc`, `\ProbDrawIncExc` | Nguyên lý bù trừ | 1 | 2 | 8 | có, sẽ mở rộng |
 | `\ProbDefineEvents`, `\ProbSolveEvents`, `\ProbDrawEvents` | Xác suất của các biến cố | 1 | 6 | 11 | có, sẽ mở rộng |
-| `\ProbDefineTree`, `\ProbSolveTree`, `\ProbDrawTree` | Cây xác suất, xác suất toàn phần, Bayes | 3 | 6 | 14 | có, sẽ mở rộng |
+| `\ProbDefineTree`, `\ProbSolveTree`, `\ProbDrawTree` | Cây xác suất, xác suất toàn phần, Bayes | 4 | 7 | 15 | có, sẽ mở rộng |
 | `\ProbDefineTable`, `\ProbSolveTable`, `\ProbDrawTable` | Bảng xác suất hai chiều | 2 | 5 | 11 | có, sẽ mở rộng |
-| `\ProbDefineDistribution`, `\ProbSolveDistribution`, `\ProbDrawDistribution` | Phân phối rời rạc có tên | 6 | 12 | 13 | có, sẽ mở rộng |
-| `\ProbDefineRV`, `\ProbSolveRV`, `\ProbDrawRV` | Biến ngẫu nhiên rời rạc cho bằng bảng | 5 | 10 | 13 | có, sẽ mở rộng |
+| `\ProbDefineDistribution`, `\ProbSolveDistribution`, `\ProbDrawDistribution` | Phân phối rời rạc có tên | 6 | 12 | 15 | có, sẽ mở rộng |
+| `\ProbDefineRV`, `\ProbSolveRV`, `\ProbDrawRV` | Biến ngẫu nhiên rời rạc cho bằng bảng | 5 | 10 | 14 | có, sẽ mở rộng |

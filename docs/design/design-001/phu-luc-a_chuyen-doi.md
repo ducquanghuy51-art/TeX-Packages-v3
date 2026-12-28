@@ -261,7 +261,7 @@ Không khôi phục riêng (tiện ích lập trình, hoặc đã có lệnh chu
 | Lệnh cũ | Hiện nay | Cách viết mới | Bạn quyết |
 | :--- | :--- | :--- | :--- |
 | `\LPBalanceChemEq` | đủ | `\LPSolveReaction{reaction}` |  |
-| `\LPDrawLattice` | một phần | `\LPDrawRegion{outside=hatch, labels, line-labels, show}` |  |
+| `\LPDrawLattice` | một phần | `\LPDrawRegion{show}`, giá trị `lattice`; đếm ở trường Region.lattice |  |
 | `\LPDrawObjective` | một phần | `\LPDrawObjective{levels, show}` |  |
 | `\LPDrawParamLine` | đủ | `\LPDrawSystem{param-values}` |  |
 | `\LPDrawRegion` | một phần | `\LPDrawRegion{outside=hatch, labels, line-labels, show}` |  |
@@ -269,7 +269,7 @@ Không khôi phục riêng (tiện ích lập trình, hoặc đã có lệnh chu
 | `\LPDrawSystem` | một phần | `\LPDrawSystem{labels, show}` |  |
 | `\LPExportCoords` | mất | `\LPExport{format=tikz}` |  |
 | `\LPIneqSystem` | đủ | `\LPSolveRegion{ineq, vars}` |  |
-| `\LPMatrix` | đủ | `\LPSolveMatrix{entries}`, `\LPSolveMatrix{op=mul, left, right}` |  |
+| `\LPMatrix` | đủ | `\LPSolveMatrix{entries}`, `\LPSolveMatrix{op=mul, left, right}`, `\LPSolveMatrix{op=power, left, power}`, `\LPSolveMatrix{op=smul, left, scalar}`, `\LPSolveMatrix{op=inv, left}` |  |
 | `\LPObjective` | đủ | `\LPSolveObjective{expr, region, goal, integer}` |  |
 | `\LPOptimize` | đủ | `\LPSolveObjective{expr, region, goal, integer}` |  |
 | `\LPSolve` | đủ | `\LPSolveSystem{eq, vars, param, method}` |  |
@@ -280,7 +280,7 @@ Không khôi phục riêng (tiện ích lập trình, hoặc đã có lệnh chu
 
 | Lệnh cũ | Hiện nay | Cách viết mới | Bạn quyết |
 | :--- | :--- | :--- | :--- |
-| `\ProbBayes` | đủ | `\ProbSolveTree{branches, children, hypothesis, evidence}` |  |
+| `\ProbBayes` | đủ | `\ProbSolveTree{branches, children, hypothesis, evidence}`; cây đảo: `\ProbSolveTree{reverse-of}` |  |
 | `\ProbBinomial` | đủ | `\ProbSolveDistribution{kind=binomial, n, p, at}` |  |
 | `\ProbClassical` | đủ | `\ProbSolveClassical{favorable, omega}` |  |
 | `\ProbCount` | đủ | `\ProbSolveCount{op=comb, n, k}` |  |
@@ -299,9 +299,9 @@ Không khôi phục riêng (tiện ích lập trình, hoặc đã có lệnh chu
 | `\ProbNewton` | đủ | `\ProbSolveNewton{expr, var, find-power}` |  |
 | `\ProbPoisson` | đủ | `\ProbSolveDistribution{kind=poisson, lambda}` |  |
 | `\ProbRV` | đủ | `\ProbSolveRV{probabilities, var}` |  |
-| `\ProbRVTransform` | đủ | `\ProbSolveRV{of, linear}` |  |
+| `\ProbRVTransform` | đủ | `\ProbSolveRV{of, linear}`, `\ProbSolveRV{of, copies}`, `\ProbSolveRV{summands}`; chặn Markov, Chebyshev: `\ProbSolveRV{probabilities, markov-a}`, `\ProbSolveRV{probabilities, chebyshev-k}` |  |
 | `\ProbTable` | đủ | `\ProbSolveTable{counts, row-labels, col-labels, first=row}` |  |
-| `\ProbTableToTree` | đủ | `\ProbSolveTable{counts, row-labels, col-labels, first=row}` |  |
+| `\ProbTableToTree` | đủ | `\ProbDrawTable{view=tree}`; bảng khai bằng `\ProbSolveTable{counts, row-labels, col-labels, first=row}` |  |
 | `\ProbTotalProb` | đủ | `\ProbSolveTree{branches, children, event}` |  |
 | `\ProbTree` | đủ | `\ProbSolveTree{branches, children, event}` |  |
 | `\ProbUrn` | đủ | `\ProbSolveUrn{items, draws, event, replace, ordered}` |  |
@@ -310,20 +310,20 @@ Không khôi phục riêng (tiện ích lập trình, hoặc đã có lệnh chu
 
 | Lệnh cũ | Hiện nay | Cách viết mới | Bạn quyết |
 | :--- | :--- | :--- | :--- |
-| `\FinAnnuity` | một phần | `\SeqSolveFinance{kind=annuity, principal, rate, periods, timing, withdraw}` |  |
+| `\FinAnnuity` | một phần | `\SeqSolveFinance{kind=annuity, principal, rate, periods, timing}`; biết khoản rút, tìm số kì: `\SeqSolveFinance{kind=annuity, principal, rate, withdraw}` |  |
 | `\FinCompare` | mất | `\SeqSolvePlans{plans, names}` |  |
-| `\FinCompound` | một phần | `\SeqSolveFinance{kind=compound, principal, rate, periods, compounding, inflation}` |  |
+| `\FinCompound` | một phần | `\SeqSolveFinance{kind=compound, principal, rate, periods, compounding, inflation}`; tính ngược: `\SeqSolveFinance{kind=compound-goal, threshold, principal, rate}` |  |
 | `\FinDrawBreakdown` | một phần | `\SeqDrawFinance{view=breakdown}` |  |
 | `\FinDrawCashFlow` | mất | `\SeqDrawFinance{view=cash-flow}` |  |
 | `\FinDrawCompare` | mất | `\SeqDrawPlans{view=bars}` |  |
-| `\FinLoan` | một phần | `\SeqSolveFinance{kind=loan, principal, rate, periods, method=equal-principal, round-to}` |  |
-| `\FinSavings` | một phần | `\SeqSolveFinance{kind=savings, payment, rate, periods, principal, timing}` |  |
-| `\FinSimple` | một phần | `\SeqSolveFinance{kind=simple, principal, rate, periods, period-unit}` |  |
+| `\FinLoan` | một phần | `\SeqSolveFinance{kind=loan, principal, rate, periods, method=equal-principal, round-to}`; biết khoản trả, tìm số kì: `\SeqSolveFinance{kind=loan-by-payment, principal, rate, payment}` |  |
+| `\FinSavings` | một phần | `\SeqSolveFinance{kind=savings, payment, rate, periods, principal, timing}`; tính mức gửi hoặc số kì: `\SeqSolveFinance{kind=savings-goal, threshold, rate, periods}` |  |
+| `\FinSimple` | một phần | `\SeqSolveFinance{kind=simple, principal, rate, periods, period-unit}`; tính ngược: `\SeqSolveFinance{kind=simple-goal, threshold, principal, rate}` |  |
 | `\SeqAP` | một phần | `\SeqSolveProgression{kind=ap, first-term, diff, n}`, `\SeqSolveProgression{kind=ap, given}`, `\SeqSolveProgression{kind=ap, between, insert}` |  |
 | `\SeqCheck` | một phần | `\SeqSolveProgression{terms, param}` |  |
 | `\SeqDiff` | một phần | trường Formula.diffs |  |
 | `\SeqDrawCobweb` | mất | `\SeqDrawFormula{view=cobweb, draw-step}` |  |
-| `\SeqDrawGeometric` | mất | `\SeqDrawProgression{view=nested-squares}` |  |
+| `\SeqDrawGeometric` | mất | `\SeqDrawProgression{view=nested-squares}`; ba kiểu hình ở khóa `view` |  |
 | `\SeqDrawPartialSums` | một phần | `\SeqDrawSum{show, show-values}` |  |
 | `\SeqDrawPlot` | một phần | `\SeqDrawFormula{view=points, show, labels}` |  |
 | `\SeqExportCoords` | mất | `\SeqExport{format=tikz}` |  |
@@ -348,23 +348,23 @@ Không khôi phục riêng (tiện ích lập trình, hoặc đã có lệnh chu
 | `\LogicQuantifier` | mất | `\SetSolveLogic{quantifier=forall, var, domain, expr}` |  |
 | `\LogicTransform` | mất | `\SetSolveLogic{expr, form-of=contrapositive}` |  |
 | `\SetBetween` | mất | `\SetSolveFinite{lower-set, upper-set, sizes}` |  |
-| `\SetCartesian` | một phần | `\SetSolveFinite{op=cartesian, sets}`; quan hệ trên tích: `\SetSolveRelation{pairs, base-set}` |  |
+| `\SetCartesian` | một phần | `\SetSolveFinite{op=cartesian, sets}`; quan hệ trên tích: `\SetSolveRelation{sets, rule}`, `\SetSolveRelation{pairs, base-set}` |  |
 | `\SetDrawCartesian` | đủ | `\SetDrawFinite{view=grid}` |  |
 | `\SetDrawCompareLines` | mất | `\SetDrawRealSet{with}` |  |
 | `\SetDrawHasse` | mất | `\SetDrawFinite{view=hasse}` |  |
 | `\SetDrawNumberHierarchy` | mất | `\SetDrawHierarchy{samples}` |  |
 | `\SetDrawNumberLine` | một phần | `\SetDrawRealSet{labels, show}` |  |
 | `\SetDrawVenn` | một phần | `\SetDrawVenn{highlight, fill, show-values}` |  |
-| `\SetEval` | một phần | `\SetSolveFinite{op=union, sets}`, `\SetSolveRealSet{op=inter, sets}` |  |
+| `\SetEval` | một phần | `\SetSolveFinite{expr}`, `\SetSolveRealSet{expr}`: biểu thức có phép giao, hợp, hiệu của các tập đã khai |  |
 | `\SetExportCoords` | mất | `\SetExport{format=tikz}` |  |
-| `\SetFinite` | một phần | `\SetSolveFinite{elements}`, `\SetSolveFinite{rule, domain}` |  |
+| `\SetFinite` | một phần | `\SetSolveFinite{elements}`, `\SetSolveFinite{rule, domain}`; thứ tự in chọn ở khóa `sort` |  |
 | `\SetFromIneq` | mất | `\SetSolveRealSet{ineq, var, domain}` |  |
-| `\SetParamCondition` | mất | `\SetSolveCondition{kind=subset, sets, param}` |  |
+| `\SetParamCondition` | mất | mỗi điều kiện một giá trị `kind` của Condition: `\SetSolveCondition{kind=subset, sets, param}`, `\SetSolveCondition{kind=disjoint, sets, param}`, `\SetSolveCondition{kind=meets, sets, param}`, `\SetSolveCondition{kind=length, sets, param, value}`, `\SetSolveCondition{kind=integer-count, sets, param, count}`, `\SetSolveCondition{kind=interval, sets, param}` |  |
 | `\SetParamInterval` | mất | `\SetSolveCondition{kind=nonempty, sets, param}` |  |
 | `\SetPowerSet` | một phần | `\SetSolveFinite{powerset-of, sizes, contains, avoids}` |  |
 | `\SetReal` | một phần | `\SetSolveRealSet{expr}` |  |
 | `\SetRelation` | một phần | `\SetSolveRelation{sets}` |  |
-| `\SetVenn` | đủ | `\SetSolveVenn{counts, universe, exact}` |  |
+| `\SetVenn` | đủ | `\SetSolveVenn{sets, universe}` |  |
 | `\SetVennCount` | một phần | `\SetSolveVenn{counts, universe, exact}` |  |
 
 ## `faststat`

@@ -2,7 +2,7 @@
 
 Sinh từ `doi-tuong.toml`, `khoa.tsv`, `khoa-ve.tsv` bằng `kiem.py`.
 
-79 đối tượng, 326 kiểu nhập, 314 khóa nhập, 36 khóa vẽ, 756 trường.
+79 đối tượng, 338 kiểu nhập, 315 khóa nhập, 36 khóa vẽ, 783 trường.
 
 ## `fastgeo`
 
@@ -591,7 +591,7 @@ Hệ phương trình tuyến tính.
 
 - `method`: `auto`, `gauss`, `cramer`, `inverse`
 - Khóa vẽ riêng: `param-values`
-- Trường: `status`, `rank`, `rank-augmented`, `det`, `solution`, `cramer-dets`, `inverse`, `free-vars`, `general-solution`, `det-polys`, `generic-status`, `cases`
+- Trường: `status`, `rank`, `rank-augmented`, `det`, `solution`, `cramer-dets`, `inverse`, `free-vars`, `general-solution`, `det-polys`, `generic-status`, `cases`, `steps`, `casio-keys`
 
 ### `Matrix`
 
@@ -605,8 +605,8 @@ Ma trận.
 | scale | `left`, `op`, `scalar` |  |
 | unary | `left`, `op` |  |
 
-- `op`: `add`, `sub`, `mul`, `smul`, `power`, `transpose`, `inv`
-- Trường: `rows`, `cols`, `entries`, `rank`, `det`, `trace`
+- `op`: `add`, `sub`, `mul`, `smul`, `power`, `transpose`, `inv`, `dot`
+- Trường: `rows`, `cols`, `entries`, `rank`, `det`, `trace`, `value`, `steps`
 
 ### `Region`
 
@@ -616,9 +616,9 @@ Miền nghiệm của hệ bất phương trình bậc nhất hai ẩn.
 | :--- | :--- | :--- |
 | inequalities | `ineq` | `test-points`, `vars` |
 
-- `outside`: `none`, `hatch`, `fill`
+- `outside`: `none`, `hatch`, `band`, `fill`
 - Khóa vẽ riêng: `line-labels`, `outside`, `overlay`
-- Trường: `status`, `vertex-count`, `vertices`, `vertex-names`, `vertex-in`, `area`, `lattice`, `points-inside`, `is-bounded`, `is-empty`, `recession`
+- Trường: `status`, `vertex-count`, `vertices`, `vertex-names`, `vertex-in`, `area`, `lattice`, `points-inside`, `is-bounded`, `is-empty`, `recession`, `steps`
 
 ### `Objective`
 
@@ -629,9 +629,10 @@ Giá trị lớn nhất, nhỏ nhất trên miền nghiệm.
 | optimize | `expr`, `region` | `goal`, `integer`, `vars` |
 
 - `goal`: `max`, `min`, `both`
-- `outside`: `none`, `hatch`, `fill`
-- Khóa vẽ riêng: `levels`, `line-labels`, `outside`
-- Trường: `coeffs`, `max-status`, `max-value`, `max-point`, `max-unique`, `min-status`, `min-value`, `min-point`, `min-unique`, `vertex-values`
+- `outside`: `none`, `hatch`, `band`, `fill`
+- `view`: `graph`, `table`
+- Khóa vẽ riêng: `levels`, `line-labels`, `outside`, `view`
+- Trường: `coeffs`, `max-status`, `max-value`, `max-point`, `max-unique`, `min-status`, `min-value`, `min-point`, `min-unique`, `vertex-values`, `steps`
 
 ### `Reaction`
 
@@ -660,7 +661,7 @@ Phép đếm. Khóa `op` chọn kiểu nhập.
 | stirling2 | `k`, `n` |  |
 | catalan | `n` |  |
 
-- Trường: `value`
+- Trường: `value`, `steps`
 
 ### `Newton`
 
@@ -672,7 +673,7 @@ Khai triển nhị thức.
 
 - `view`: `coefficients`, `pascal`
 - Khóa vẽ riêng: `view`
-- Trường: `n`, `term-count`, `other`, `coeffs`, `powers`, `powers2`, `found`, `found-index`, `found-coeff`, `max-coeff`, `max-coeff-index`, `max-coeff-power`, `expansion`
+- Trường: `n`, `term-count`, `other`, `coeffs`, `powers`, `powers2`, `found`, `found-index`, `found-coeff`, `max-coeff`, `max-coeff-index`, `max-coeff-power`, `expansion`, `general-term`, `steps`
 
 ### `Classical`
 
@@ -735,11 +736,13 @@ Cây xác suất, xác suất toàn phần, Bayes.
 | branches | `branches`, `children` | `root-label` |
 | total | `branches`, `children`, `event` | `root-label` |
 | bayes | `branches`, `children`, `evidence`, `hypothesis` | `root-label` |
+| reverse | `reverse-of` | `root-label` |
 
 - `orientation`: `right`, `down`
 - `layout`: `straight`, `orthogonal`, `curved`
-- Khóa vẽ riêng: `layout`, `orientation`
-- Trường: `prob`, `complement`, `numerator`, `denominator`, `posterior`, `branch-names`, `branch-probs`, `child-parents`, `child-names`, `child-probs`, `node-probs`, `leaf-probs`, `joint-probs`, `cond-probs`
+- `view`: `tree`, `table`
+- Khóa vẽ riêng: `layout`, `orientation`, `view`
+- Trường: `prob`, `complement`, `numerator`, `denominator`, `posterior`, `branch-names`, `branch-probs`, `child-parents`, `child-names`, `child-probs`, `node-probs`, `leaf-probs`, `joint-probs`, `cond-probs`, `steps`
 
 ### `Table`
 
@@ -751,6 +754,8 @@ Bảng xác suất hai chiều.
 | probabilities | `probabilities` | `col-labels`, `first`, `row-labels` |
 
 - `first`: `row`, `col`
+- `view`: `table`, `tree`
+- Khóa vẽ riêng: `view`
 - Trường: `nrows`, `ncols`, `total`, `independent`, `row-sums`, `col-sums`, `cells`, `branch-names`, `branch-probs`, `joint-probs`, `cond-probs`
 
 ### `Distribution`
@@ -766,9 +771,9 @@ Phân phối rời rạc có tên. Khóa `kind` chọn kiểu nhập.
 | hypergeom | `draws`, `population`, `successes` | `at`, `max-k`, `var` |
 | uniform | `lower`, `upper` | `at`, `max-k`, `var` |
 
-- `view`: `bars`, `cdf`
+- `view`: `bars`, `cdf`, `table`
 - Khóa vẽ riêng: `view`
-- Trường: `support`, `pmf`, `cdf`, `mass`, `tail`, `mean`, `variance`, `median`, `mode`, `pmf-at`, `cdf-at`, `sf-at`, `range-prob`
+- Trường: `support`, `pmf`, `cdf`, `mass`, `tail`, `mean`, `variance`, `median`, `mode`, `pmf-at`, `cdf-at`, `sf-at`, `range-prob`, `mean-square`, `sd`
 
 ### `RV`
 
@@ -782,9 +787,9 @@ Biến ngẫu nhiên rời rạc cho bằng bảng.
 | sum | `copies`, `of` | `chebyshev-k`, `markov-a` |
 | add | `summands` | `chebyshev-k`, `markov-a` |
 
-- `view`: `bars`, `cdf`
+- `view`: `bars`, `cdf`, `table`
 - Khóa vẽ riêng: `view`
-- Trường: `n`, `x`, `p`, `cdf`, `mean`, `mean-square`, `variance`, `sd`, `median`, `modes`, `pmf-at`, `cdf-at`, `sf-at`
+- Trường: `n`, `x`, `p`, `cdf`, `mean`, `mean-square`, `variance`, `sd`, `median`, `modes`, `pmf-at`, `cdf-at`, `sf-at`, `range-prob`
 
 ## `fastseq`
 
@@ -801,10 +806,10 @@ Cấp số cộng, cấp số nhân.
 | check | `terms` | `n`, `param` |
 
 - `kind`: `ap`, `gp`
-- `view`: `points`, `nested-squares`, `nested-triangles`, `bouncing-ball`
+- `view`: `points`, `nested-squares`, `nested-triangles`, `bouncing-ball`, `table`
 - `sign`: `positive`, `negative`
 - Khóa vẽ riêng: `view`
-- Trường: `first-term`, `diff`, `ratio`, `term-n`, `sum-n`, `is-ap`, `is-gp`, `common`, `param-values`, `inserted`, `infinite-sum`, `solutions`
+- Trường: `first-term`, `diff`, `ratio`, `term-n`, `sum-n`, `is-ap`, `is-gp`, `common`, `param-values`, `inserted`, `infinite-sum`, `solutions`, `steps`, `terms`
 
 ### `Formula`
 
@@ -815,11 +820,12 @@ Dãy số.
 | closed | `expr` | `epsilon`, `max-order`, `n`, `start`, `var`, `where` |
 | recurrence | `init`, `recurrence` | `epsilon`, `max-order`, `n`, `start`, `var`, `where` |
 | derive | `op`, `sequence` | `epsilon`, `max-order`, `n`, `second`, `shift-by`, `start`, `var`, `where` |
+| listed | `terms` | `epsilon`, `max-order`, `n`, `start`, `var`, `where` |
 
 - `op`: `add`, `sub`, `mul`, `div`, `shift`, `reciprocal`, `partial-sum`, `difference`, `even-terms`, `odd-terms`
-- `view`: `points`, `cobweb`
+- `view`: `points`, `cobweb`, `table`
 - Khóa vẽ riêng: `view`
-- Trường: `terms`, `diffs`, `limit`, `converges`, `closed-form`, `found-index`, `is-monotonic`, `limit-status`, `limit-form`, `trend`, `poly-degree`, `char-roots`, `fixed-point`
+- Trường: `terms`, `diffs`, `limit`, `converges`, `closed-form`, `found-index`, `is-monotonic`, `limit-status`, `limit-form`, `trend`, `poly-degree`, `char-roots`, `fixed-point`, `steps`
 
 ### `Sum`
 
@@ -842,7 +848,7 @@ Kiểm một mệnh đề quy nạp: bước cơ sở và bước chuyển. Khó
 | inequality | `ineq`, `start` | `n`, `var` |
 | strong | `init`, `recurrence`, `rhs` | `n` |
 
-- Trường: `holds`, `base-holds`, `step-holds`, `base-left`, `base-right`, `first-failure`
+- Trường: `holds`, `base-holds`, `step-holds`, `base-left`, `base-right`, `first-failure`, `steps`
 
 ### `Decimal`
 
@@ -863,18 +869,21 @@ Bài toán lãi suất. Khóa `kind` chọn kiểu nhập.
 | simple | `periods`, `principal`, `rate` | `compounding`, `inflation`, `period-unit`, `rate-unit`, `round-to`, `timing`, `withdraw` |
 | compound | `periods`, `principal`, `rate` | `compounding`, `inflation`, `period-unit`, `rate-unit`, `round-to`, `timing`, `withdraw` |
 | savings | `payment`, `periods`, `rate` | `compounding`, `inflation`, `period-unit`, `principal`, `rate-unit`, `round-to`, `timing`, `withdraw` |
-| annuity | `periods`, `principal`, `rate` | `compounding`, `inflation`, `period-unit`, `rate-unit`, `round-to`, `timing`, `withdraw` |
+| annuity | `principal`, `rate` | `compounding`, `inflation`, `period-unit`, `periods`, `rate-unit`, `round-to`, `timing`, `withdraw` |
 | loan | `periods`, `principal`, `rate` | `compounding`, `inflation`, `method`, `period-unit`, `rate-unit`, `round-to`, `timing`, `withdraw` |
-| goal | `principal`, `rate`, `threshold` | `compounding`, `inflation`, `period-unit`, `rate-unit`, `round-to`, `timing`, `withdraw` |
+| simple-goal | `threshold` | `compounding`, `inflation`, `period-unit`, `periods`, `principal`, `rate`, `rate-unit`, `round-to`, `timing`, `withdraw` |
+| compound-goal | `threshold` | `compounding`, `inflation`, `period-unit`, `periods`, `principal`, `rate`, `rate-unit`, `round-to`, `timing`, `withdraw` |
+| savings-goal | `rate`, `threshold` | `compounding`, `inflation`, `payment`, `period-unit`, `periods`, `principal`, `rate-unit`, `round-to`, `timing`, `withdraw` |
+| loan-by-payment | `payment`, `principal`, `rate` | `compounding`, `inflation`, `period-unit`, `rate-unit`, `round-to`, `timing`, `withdraw` |
 
 - `method`: `equal-payment`, `equal-principal`
 - `period-unit`: `year`, `half-year`, `quarter`, `month`
 - `timing`: `end`, `start`
-- `view`: `balance`, `breakdown`, `cash-flow`
+- `view`: `balance`, `breakdown`, `cash-flow`, `table`
 - `rate-unit`: `year`, `half-year`, `quarter`, `month`
 - `compounding`: `year`, `half-year`, `quarter`, `month`, `continuous`
 - Khóa vẽ riêng: `view`
-- Trường: `future-value`, `present-value`, `interest`, `payment`, `real-value`, `found-periods`, `schedule`, `effective-rate`, `total-paid`, `first-payment`, `last-payment`, `deposit`
+- Trường: `future-value`, `present-value`, `interest`, `payment`, `real-value`, `found-periods`, `schedule`, `effective-rate`, `total-paid`, `first-payment`, `last-payment`, `deposit`, `steps`
 
 ### `Plans`
 
@@ -884,10 +893,10 @@ So sánh các phương án tài chính.
 | :--- | :--- | :--- |
 | compare | `plans` | `names` |
 
-- `view`: `bars`, `lines`
+- `view`: `bars`, `lines`, `table`
 - `by`: `interest`, `payment`, `total`
 - Khóa vẽ riêng: `by`, `view`
-- Trường: `best`, `totals`, `difference`
+- Trường: `best`, `totals`, `difference`, `steps`
 
 ## `fastset`
 
@@ -903,13 +912,14 @@ Tập hữu hạn.
 | complement | `op`, `sets`, `universe` | `sort` |
 | powerset | `powerset-of` | `avoids`, `contains`, `proper-only`, `sizes`, `sort` |
 | between | `lower-set`, `upper-set` | `open-ends`, `sizes`, `sort` |
+| expression | `expr` | `sort`, `universe` |
 
 - `op`: `union`, `inter`, `diff`, `symdiff`, `cartesian`, `comp`
 - `view`: `list`, `hasse`, `grid`
 - `open-ends`: `none`, `lower`, `upper`, `both`
 - `sort`: `none`, `ascending`, `descending`
 - Khóa vẽ riêng: `view`
-- Trường: `elements`, `size`, `subsets`, `power-count`, `is-empty`, `sum`, `min`, `max`, `groups`
+- Trường: `elements`, `size`, `subsets`, `power-count`, `is-empty`, `sum`, `min`, `max`, `groups`, `steps`
 
 ### `Relation`
 
@@ -919,8 +929,9 @@ Quan hệ giữa hai tập, hoặc quan hệ trên một tập.
 | :--- | :--- | :--- |
 | compare | `sets` |  |
 | pairs | `base-set`, `pairs` |  |
+| rule | `rule`, `sets` |  |
 
-- Trường: `is-equal`, `is-subset`, `is-superset`, `is-disjoint`, `is-reflexive`, `is-symmetric`, `is-transitive`, `is-proper-subset`, `is-antisymmetric`, `is-equivalence`, `is-partial-order`, `pairs`
+- Trường: `is-equal`, `is-subset`, `is-superset`, `is-disjoint`, `is-reflexive`, `is-symmetric`, `is-transitive`, `is-proper-subset`, `is-antisymmetric`, `is-equivalence`, `is-partial-order`, `pairs`, `size`, `steps`
 
 ### `RealSet`
 
@@ -933,8 +944,9 @@ Tập con của tập số thực: khoảng, hợp, giao, tập nghiệm.
 | operation | `op`, `sets` | `at` |
 
 - `op`: `union`, `inter`, `diff`, `comp`
-- Khóa vẽ riêng: `with`
-- Trường: `normalized`, `intervals`, `kind`, `lower`, `upper`, `length`, `is-empty`, `is-bounded`, `contains`, `integers`, `integer-count`, `integer-sum`, `min-integer`, `max-integer`, `interval-count`, `is-all-reals`
+- `outside`: `none`, `hatch`
+- Khóa vẽ riêng: `outside`, `with`
+- Trường: `normalized`, `intervals`, `kind`, `lower`, `upper`, `length`, `is-empty`, `is-bounded`, `contains`, `integers`, `integer-count`, `integer-sum`, `min-integer`, `max-integer`, `interval-count`, `is-all-reals`, `steps`
 
 ### `Condition`
 
@@ -942,12 +954,17 @@ Tập con của tập số thực: khoảng, hợp, giao, tập nghiệm.
 
 | Kiểu nhập | Phải có | Có thể thêm |
 | :--- | :--- | :--- |
-| subset | `param`, `sets` |  |
-| disjoint | `param`, `sets` |  |
-| nonempty | `param`, `sets` |  |
-| equal | `param`, `sets` |  |
+| subset | `param`, `sets` | `domain` |
+| disjoint | `param`, `sets` | `domain` |
+| nonempty | `param`, `sets` | `domain` |
+| equal | `param`, `sets` | `domain` |
+| meets | `param`, `sets` | `domain` |
+| interval | `param`, `sets` | `domain`, `op` |
+| length | `param`, `sets`, `value` | `domain`, `op` |
+| integer-count | `count`, `param`, `sets` | `domain`, `op` |
 
-- Trường: `condition`, `intervals`, `integers`, `integer-count`
+- `op`: `inter`, `union`
+- Trường: `condition`, `intervals`, `integers`, `integer-count`, `steps`
 
 ### `Venn`
 
@@ -956,8 +973,9 @@ Tập con của tập số thực: khoảng, hợp, giao, tập nghiệm.
 | Kiểu nhập | Phải có | Có thể thêm |
 | :--- | :--- | :--- |
 | counts | `counts` | `exact`, `universe` |
+| sets | `sets` | `universe` |
 
-- Trường: `universe`, `union`, `neither`, `regions`, `min-inter`, `max-inter`, `at-least`, `exactly`, `min-union`, `max-union`, `min-neither`, `max-neither`
+- Trường: `universe`, `union`, `neither`, `regions`, `min-inter`, `max-inter`, `at-least`, `exactly`, `min-union`, `max-union`, `min-neither`, `max-neither`, `steps`
 
 ### `Hierarchy`
 
@@ -980,11 +998,11 @@ Mệnh đề.
 | quantifier | `domain`, `expr`, `quantifier`, `var` |  |
 | condition | `domain`, `left`, `right`, `var` |  |
 
-- `form-of`: `simplified`, `negation`, `cnf`, `dnf`, `converse`, `contrapositive`, `inverse`
+- `form-of`: `simplified`, `negation`, `de-morgan`, `cnf`, `dnf`, `converse`, `contrapositive`, `inverse`
 - `quantifier`: `forall`, `exists`
 - `view`: `truth-table`
 - Khóa vẽ riêng: `view`
-- Trường: `result`, `is-tautology`, `is-contradiction`, `is-equiv`, `is-valid`, `is-necessary`, `is-sufficient`, `truth-values`, `negation`, `counterexample`, `subexpressions`, `true-count`, `cnf`, `dnf`, `witness`, `condition-kind`, `reverse-counterexample`
+- Trường: `result`, `is-tautology`, `is-contradiction`, `is-equiv`, `is-valid`, `is-necessary`, `is-sufficient`, `truth-values`, `negation`, `counterexample`, `subexpressions`, `true-count`, `cnf`, `dnf`, `witness`, `condition-kind`, `reverse-counterexample`, `steps`
 
 ### `Karnaugh`
 
@@ -995,7 +1013,7 @@ Bìa Karnaugh.
 | minterms | `minterms` | `vars` |
 | expression | `expr` | `vars` |
 
-- Trường: `simplified`, `implicants`, `literal-count`, `minterms`, `maxterms`, `groups`, `product-of-sums`
+- Trường: `simplified`, `implicants`, `literal-count`, `minterms`, `maxterms`, `groups`, `product-of-sums`, `steps`
 
 ## `faststat`
 
@@ -1207,13 +1225,13 @@ Giải tam giác từ cạnh và góc.
 | `bisects` | list<obj> | Ba điểm (góc tại điểm giữa), hai đường thẳng, hoặc hai mặt phẳng |
 | `bivariate` | obj<Bivariate> | Mẫu hai biến nguồn |
 | `branch` | choice | Chọn nghiệm khi có hai tam giác |
-| `branches` | list<text> | Nhánh cấp một: {A: 1/3, B: 2/3} |
+| `branches` | list<text> | Nhánh cấp một: {A: 1/3, B: 2/3}; auto là phần bù |
 | `center` | obj<Point> | Tâm |
 | `center-height` | real | Độ cao của tâm vòng quay |
 | `centroid-of` | list<obj<Point>> | Các điểm cần lấy trọng tâm, có thể kèm weights |
 | `change` | expr | Phép biến đổi đồ thị viết theo f: 2*f(x-1)+3 |
 | `chebyshev-k` | rat | Hệ số k của bất đẳng thức Chebyshev |
-| `children` | list<text> | Nhánh cấp hai: {A/T: 1/4} |
+| `children` | list<text> | Nhánh các cấp sau, viết theo đường đi: {A/T: 1/4, A/T/X: 1/2}; auto là phần bù |
 | `chord` | list<obj<Point>> | Hai đầu dây cung |
 | `chord-length` | real | Độ dài dây cung |
 | `circle` | obj<Circle> | Đường tròn dùng để dựng |
@@ -1416,6 +1434,7 @@ Giải tam giác từ cạnh và góc.
 | `relative-freqs` | list<rat> | Tần số tương đối của từng nhóm |
 | `relative-table` | list<text> | Bảng tần số tương đối: {5: 0.3, 6: 0.7} |
 | `replace` | bool | Có hoàn lại |
+| `reverse-of` | obj<Tree> | Cây cần đảo: tầng hai thành tầng một |
 | `rhs` | expr | Vế phải của phương trình hoặc công thức cần chứng minh |
 | `right` | obj | Vế hoặc đối tượng bên phải |
 | `root-label` | text | Nhãn gốc cây |

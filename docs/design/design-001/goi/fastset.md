@@ -33,9 +33,9 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 
 | Lệnh cũ | Công dụng | Gói hiện nay | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- | :--- | :--- |
-| `\SetEval`<br>`` \SetEval{C}[expr={A \cap B}] `` | Tính biểu thức tập hợp tổng quát (thực hoặc giao $\mathbb{Z}/\mathbb{N}$). | một phần: chỉ kiểm một số có thuộc khoảng | `\SetSolveFinite{op=union, sets}`, `\SetSolveRealSet{op=inter, sets}` |  |
+| `\SetEval`<br>`` \SetEval{C}[expr={A \cap B}] `` | Tính biểu thức tập hợp tổng quát (thực hoặc giao $\mathbb{Z}/\mathbb{N}$). | một phần: chỉ kiểm một số có thuộc khoảng | `\SetSolveFinite{expr}`, `\SetSolveRealSet{expr}`: biểu thức có phép giao, hợp, hiệu của các tập đã khai |  |
 | `\SetFromIneq`<br>`` \SetFromIneq{Iq}[expr={2*x - 3 <= 5}] `` | Giải BPT bậc $\le 2$, trị tuyệt đối, phân thức, hệ and/or. | mất | `\SetSolveRealSet{ineq, var, domain}` |  |
-| `\SetParamCondition`<br>`` \SetParamCondition{P1}[cond={Am \cap B != empty}, domain-m={[-5; 10]}] `` | Giải điều kiện tham số $m$ (\cap = empty, \subset, length=L, int-count=k, ...). | mất | `\SetSolveCondition{kind=subset, sets, param}` |  |
+| `\SetParamCondition`<br>`` \SetParamCondition{P1}[cond={Am \cap B != empty}, domain-m={[-5; 10]}] `` | Giải điều kiện tham số $m$ (\cap = empty, \subset, length=L, int-count=k, ...). | mất | mỗi điều kiện một giá trị `kind` của Condition: `\SetSolveCondition{kind=subset, sets, param}`, `\SetSolveCondition{kind=disjoint, sets, param}`, `\SetSolveCondition{kind=meets, sets, param}`, `\SetSolveCondition{kind=length, sets, param, value}`, `\SetSolveCondition{kind=integer-count, sets, param, count}`, `\SetSolveCondition{kind=interval, sets, param}` |  |
 | `\SetParamInterval`<br>`` \SetParamInterval{Am}[param=m, expr={[m-1; m+3]}, require-nonempty=true] `` | Khai báo khoảng có đầu mút phụ thuộc tuyến tính theo $m$. | mất | `\SetSolveCondition{kind=nonempty, sets, param}` |  |
 | `\SetReal`<br>`` \SetReal{B}[expr={[0; 5]}] `` | Khai báo tập số thực từ hợp/hiệu/giao các khoảng. | một phần: chỉ một khoảng; không có hợp, giao | `\SetSolveRealSet{expr}` |  |
 | `\SetRelation`<br>`` \SetRelation{Rel}[first=C, second=A, type=subset] `` | Kiểm tra quan hệ subset, equal, disjoint giữa 2 tập thực. | một phần: is-subset của tập hữu hạn | `\SetSolveRelation{sets}` |  |
@@ -45,10 +45,10 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 | Lệnh cũ | Công dụng | Gói hiện nay | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- | :--- | :--- |
 | `\SetBetween`<br>`` \SetBetween{Bw}[lower=F1, upper=F2] `` | Đếm và liệt kê các tập $X$ thỏa $A \subseteq X \subseteq B$. | mất | `\SetSolveFinite{lower-set, upper-set, sizes}` |  |
-| `\SetCartesian`<br>`` \SetCartesian{Cart}[first=F1, second=F2] `` | Tính tích Đề-các $A \times B$ và 6 cờ tính chất quan hệ nhị phân. | một phần: mất quan hệ trên tích Đề-các | `\SetSolveFinite{op=cartesian, sets}`; quan hệ trên tích: `\SetSolveRelation{pairs, base-set}` |  |
-| `\SetFinite`<br>`` \SetFinite{F1}[elements={1, 2, 3}] `` | Tạo tập hữu hạn bằng liệt kê phần tử hoặc Set-Builder. | một phần: mất khai tập bằng tính chất (rule) | `\SetSolveFinite{elements}`, `\SetSolveFinite{rule, domain}` |  |
+| `\SetCartesian`<br>`` \SetCartesian{Cart}[first=F1, second=F2] `` | Tính tích Đề-các $A \times B$ và 6 cờ tính chất quan hệ nhị phân. | một phần: mất quan hệ trên tích Đề-các | `\SetSolveFinite{op=cartesian, sets}`; quan hệ trên tích: `\SetSolveRelation{sets, rule}`, `\SetSolveRelation{pairs, base-set}` |  |
+| `\SetFinite`<br>`` \SetFinite{F1}[elements={1, 2, 3}] `` | Tạo tập hữu hạn bằng liệt kê phần tử hoặc Set-Builder. | một phần: mất khai tập bằng tính chất (rule) | `\SetSolveFinite{elements}`, `\SetSolveFinite{rule, domain}`; thứ tự in chọn ở khóa `sort` |  |
 | `\SetPowerSet`<br>`` \SetPowerSet{PF}[of=F2] `` | Tính $\mathcal{P}(A)$ bằng BigInt ($2^n$) và liệt kê có lọc. | một phần: chỉ đếm số tập con | `\SetSolveFinite{powerset-of, sizes, contains, avoids}` |  |
-| `\SetVenn`<br>`` \SetVenn{V1}[sets={F1, F2}] `` | Tính các miền nguyên tử Ven từ 2–3 tập hữu hạn cụ thể. | đủ: Venn | `\SetSolveVenn{counts, universe, exact}` |  |
+| `\SetVenn`<br>`` \SetVenn{V1}[sets={F1, F2}] `` | Tính các miền nguyên tử Ven từ 2–3 tập hữu hạn cụ thể. | đủ: Venn | `\SetSolveVenn{sets, universe}` |  |
 | `\SetVennCount`<br>`` \SetVennCount{VC}[mode=exact, universe=30, sets={A,B}, counts={A:15, B:12, A&B:5}] `` | Giải bài toán đếm Ven 2–3 tập hoặc cận cực trị Fréchet. | một phần: chỉ một chiều; bản cũ có nhiều cách cho số đếm (mode, counts) | `\SetSolveVenn{counts, universe, exact}` |  |
 
 ### 4. Logic Mệnh đề, Điều kiện, Lượng từ & Karnaugh
@@ -75,15 +75,15 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 
 | Lệnh cũ | Công dụng | Gói hiện nay | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- | :--- | :--- |
-| `\LogicExplain`<br>`` \LogicExplain{Cd1} `` | Xuất lập luận tự luận tiếng Việt cho các bài toán logic. | đã bỏ | ? |  |
-| `\LogicPrintTruthTable`<br>`` \LogicPrintTruthTable{L1}[labels=ds] `` | Dựng bảng chân trị tabular nhiều cột với ký hiệu Đ/S, T/F, 1/0. | đã bỏ | ? |  |
+| `\LogicExplain`<br>`` \LogicExplain{Cd1} `` | Xuất lập luận tự luận tiếng Việt cho các bài toán logic. | đã bỏ | `\SetPrint{from=m.steps}` |  |
+| `\LogicPrintTruthTable`<br>`` \LogicPrintTruthTable{L1}[labels=ds] `` | Dựng bảng chân trị tabular nhiều cột với ký hiệu Đ/S, T/F, 1/0. | đã bỏ | `\SetDrawLogic{view=truth-table}` |  |
 | `\SetBuildTrueFalse`<br>`` \SetBuildTrueFalse{TF1}[topic=mixed, seed=1] `` | Chọn tất định 4 câu Đúng/Sai (NB–TH–VD–VDC) theo seed. | đã bỏ | không giữ trong gói tính: đề thi thuộc kiểu sách (xem câu 4, mục 11 của bản chuẩn) |  |
 | `\SetFormatShortAnswer`<br>`` \SetFormatShortAnswer{5/2}[target=\ShortAns, decimals=0] `` | Làm tròn nửa ra xa $0$, chuẩn hóa -0 $\to$ 0, chặn $\le 4$ ký tự. | đã bỏ | không giữ trong gói tính: đề thi thuộc kiểu sách (xem câu 4, mục 11 của bản chuẩn) |  |
-| `\SetPrintBetween`<br>`` \SetPrintBetween{Bw} `` | Trình bày đếm và liệt kê các tập $X$ thỏa $A \subseteq X \subseteq B$. | đã bỏ | ? |  |
-| `\SetPrintElements`<br>`` \SetPrintElements{F1} `` | In danh sách phần tử ngăn cách bằng dấu ; chuẩn Việt Nam. | đã bỏ | ? |  |
-| `\SetPrintSteps`<br>`` \SetPrintSteps{A} `` | Sinh lời giải tự luận từng bước chuẩn SGK tiếng Việt. | đã bỏ | ? |  |
+| `\SetPrintBetween`<br>`` \SetPrintBetween{Bw} `` | Trình bày đếm và liệt kê các tập $X$ thỏa $A \subseteq X \subseteq B$. | đã bỏ | `\SetPrint{from=X.subsets}`, `\SetPrint{from=X.power-count}` |  |
+| `\SetPrintElements`<br>`` \SetPrintElements{F1} `` | In danh sách phần tử ngăn cách bằng dấu ; chuẩn Việt Nam. | đã bỏ | `\SetPrint{from=A.elements}` |  |
+| `\SetPrintSteps`<br>`` \SetPrintSteps{A} `` | Sinh lời giải tự luận từng bước chuẩn SGK tiếng Việt. | đã bỏ | `\SetPrint{from=A.steps}` |  |
 | `\SetPrintTrueFalseItems`<br>`` \SetPrintTrueFalseItems{TF1}[mode=student, layout=1col] `` | In đề Đúng/Sai chế độ student (ẩn đáp án) hoặc teacher (1col/2col). | đã bỏ | không giữ trong gói tính: đề thi thuộc kiểu sách (xem câu 4, mục 11 của bản chuẩn) |  |
-| `\SetPrintVennReport`<br>`` \SetPrintVennReport{VC} `` | Trình bày công thức cộng/Fréchet kèm bảng kê miền nguyên tử. | đã bỏ | ? |  |
+| `\SetPrintVennReport`<br>`` \SetPrintVennReport{VC} `` | Trình bày công thức cộng/Fréchet kèm bảng kê miền nguyên tử. | đã bỏ | `\SetPrint{from=v.steps}`, `\SetPrint{from=v.regions}` |  |
 
 ### 7. Vẽ TikZ — Trục số thực & Xuất Tọa độ
 
@@ -121,8 +121,10 @@ Dùng ở: `\SetReal`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `expr`, `label`, `sep` | ? |  |
+| `expr` | `expr`; bất phương trình thì `ineq` |  |
 | `id` | `id` |  |
+| `label` | không giữ: tên hiện trên hình là `labels` |  |
+| `sep` | không giữ: dấu ngăn cách in theo `locale` |  |
 
 ### Họ khóa `eval`
 
@@ -130,8 +132,10 @@ Dùng ở: `\SetEval`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `expr`, `label`, `universe` | ? |  |
+| `expr` | `expr`; bất phương trình thì `ineq` |  |
 | `id` | `id` |  |
+| `label` | không giữ: tên hiện trên hình là `labels` |  |
+| `universe` | `universe` |  |
 
 ### Họ khóa `relation`
 
@@ -139,8 +143,9 @@ Dùng ở: `\SetRelation`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `first`, `second`, `type` | ? |  |
+| `first`, `second` | `sets` |  |
 | `id` | `id` |  |
+| `type` | không giữ: mọi quan hệ đọc ở trường Relation.is-subset, Relation.is-equal, Relation.is-disjoint |  |
 
 ### Họ khóa `venn`
 
@@ -149,7 +154,8 @@ Dùng ở: `\SetVenn`.
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
 | `id` | `id` |  |
-| `sets`, `universe` | ? |  |
+| `sets` | `sets` |  |
+| `universe` | `universe` |  |
 
 ### Họ khóa `venn_count`
 
@@ -157,8 +163,12 @@ Dùng ở: `\SetVennCount`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `counts`, `labels`, `mode`, `sets`, `universe` | ? |  |
+| `counts` | `counts` |  |
 | `id` | `id` |  |
+| `labels` | `labels` |  |
+| `mode` | `exact`: số đếm của đúng vùng đó, không thì tính cả phần giao |  |
+| `sets` | `sets` |  |
+| `universe` | `universe` |  |
 
 ### Họ khóa `finite`
 
@@ -166,8 +176,11 @@ Dùng ở: `\SetFinite`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `elements`, `label`, `rule`, `sort` | ? |  |
+| `elements` | `elements` |  |
 | `id` | `id` |  |
+| `label` | không giữ: tên hiện trên hình là `labels` |  |
+| `rule` | `rule` và `domain` |  |
+| `sort` | `sort` |  |
 
 ### Họ khóa `powerset`
 
@@ -175,8 +188,12 @@ Dùng ở: `\SetPowerSet`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `exclude`, `include`, `of`, `proper-only`, `size` | ? |  |
+| `exclude` | `avoids` |  |
 | `id` | `id` |  |
+| `include` | `contains` |  |
+| `of` | `powerset-of` |  |
+| `proper-only` | `proper-only` |  |
+| `size` | `sizes` |  |
 
 ### Họ khóa `between`
 
@@ -185,7 +202,11 @@ Dùng ở: `\SetBetween`.
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
 | `id` | `id` |  |
-| `lower`, `size`, `strict-lower`, `strict-upper`, `upper` | ? |  |
+| `lower` | `lower-set` |  |
+| `size` | `sizes` |  |
+| `strict-lower` | `open-ends=lower` |  |
+| `strict-upper` | `open-ends=upper` |  |
+| `upper` | `upper-set` |  |
 
 ### Họ khóa `cartesian`
 
@@ -193,8 +214,9 @@ Dùng ở: `\SetCartesian`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `first`, `relation`, `second` | ? |  |
+| `first`, `second` | `sets` |  |
 | `id` | `id` |  |
+| `relation` | `rule` của Relation |  |
 
 ### Họ khóa `logickarnaugh`
 
@@ -202,8 +224,11 @@ Dùng ở: `\LogicKarnaugh`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `expr`, `label`, `minterms`, `vars` | ? |  |
+| `expr` | `expr` |  |
 | `id` | `id` |  |
+| `label` | không giữ: tên hiện trên hình là `labels` |  |
+| `minterms` | `minterms` |  |
+| `vars` | `vars` |  |
 
 ### Họ khóa `fromineq`
 
@@ -211,8 +236,11 @@ Dùng ở: `\SetFromIneq`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `domain`, `expr`, `label`, `var` | ? |  |
+| `domain` | `domain` |  |
+| `expr` | `expr`; bất phương trình thì `ineq` |  |
 | `id` | `id` |  |
+| `label` | không giữ: tên hiện trên hình là `labels` |  |
+| `var` | `var` |  |
 
 ### Họ khóa `logicexpr`
 
@@ -220,8 +248,11 @@ Dùng ở: `\LogicExpr`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `expr`, `label`, `normal-forms`, `vars` | ? |  |
+| `expr` | `expr` |  |
 | `id` | `id` |  |
+| `label` | không giữ: đặt tên bằng `id` |  |
+| `normal-forms` | trường Logic.cnf, Logic.dnf |  |
+| `vars` | `vars` |  |
 
 ### Họ khóa `logicequiv`
 
@@ -229,8 +260,14 @@ Dùng ở: `\LogicEquiv`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `conclusion`, `label`, `lhs`, `mode`, `premises`, `rhs`, `vars` | ? |  |
+| `conclusion` | `conclusion` |  |
 | `id` | `id` |  |
+| `label` | không giữ: đặt tên bằng `id` |  |
+| `lhs` | `left` |  |
+| `mode` | không giữ: có `premises` thì là suy luận, có `left`, `right` thì là so sánh |  |
+| `premises` | `premises` |  |
+| `rhs` | `right` |  |
+| `vars` | `vars` |  |
 
 ### Họ khóa `logictransform`
 
@@ -238,8 +275,11 @@ Dùng ở: `\LogicTransform`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `expr`, `label`, `op`, `vars` | ? |  |
+| `expr` | `expr` |  |
 | `id` | `id` |  |
+| `label` | không giữ: đặt tên bằng `id` |  |
+| `op` | `form-of` |  |
+| `vars` | `vars` |  |
 
 ### Họ khóa `paraminterval`
 
@@ -247,8 +287,10 @@ Dùng ở: `\SetParamInterval`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `expr`, `param`, `require-nonempty` | ? |  |
+| `expr` | `sets`: viết thẳng khoảng có tham số |  |
 | `id` | `id` |  |
+| `param` | `param` |  |
+| `require-nonempty` | `kind=nonempty` |  |
 
 ### Họ khóa `paramcond`
 
@@ -256,7 +298,8 @@ Dùng ở: `\SetParamCondition`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `cond`, `domain-m` | ? |  |
+| `cond` | `kind` và `sets` |  |
+| `domain-m` | `domain` |  |
 | `id` | `id` |  |
 
 ### Họ khóa `setup`
@@ -277,7 +320,7 @@ Dùng ở: `\SetPrint`.
 | :--- | :--- | :--- |
 | `fmt` | `form` |  |
 | `id` | `id` |  |
-| `sep` | ? |  |
+| `sep` | không giữ: dấu ngăn cách in theo `locale` |  |
 
 ### Họ khóa `get`
 
@@ -294,8 +337,12 @@ Dùng ở: `\LogicCondition`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `domain`, `label`, `p`, `q`, `var` | ? |  |
+| `domain` | `domain` |  |
 | `id` | `id` |  |
+| `label` | không giữ: đặt tên bằng `id` |  |
+| `p` | `left` |  |
+| `q` | `right` |  |
+| `var` | `var` |  |
 
 ### Họ khóa `logicquant`
 
@@ -303,8 +350,12 @@ Dùng ở: `\LogicQuantifier`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `domain`, `label`, `pred`, `quant`, `var` | ? |  |
+| `domain` | `domain` |  |
 | `id` | `id` |  |
+| `label` | không giữ: đặt tên bằng `id` |  |
+| `pred` | `expr` |  |
+| `quant` | `quantifier` |  |
+| `var` | `var` |  |
 
 ### Họ khóa `tikztheme`
 
@@ -312,8 +363,9 @@ Dùng ở: `\SetDefineTheme`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `accent`, `dark-theme`, `parent`, `primary`, `secondary`, `text` | ? |  |
+| `accent`, `dark-theme`, `primary`, `secondary`, `text` | tên vai trò màu trong `\TCDefineTheme` |  |
 | `bg` | màu nền lấy từ `theme` |  |
+| `parent` | tham số theme cha của `\TCDefineTheme` |  |
 
 ### Họ khóa `tikznumline`
 
@@ -322,8 +374,11 @@ Dùng ở: `\SetDrawNumberLine`.
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
 | `bg` | màu nền lấy từ `theme` |  |
-| `bracket-style`, `scale-mode`, `show-discard`, `stagger-labels` | ? |  |
+| `bracket-style` | `\TCStyle`: đầu mút kiểu ngoặc hay kiểu chấm |  |
 | `id` | `id` |  |
+| `scale-mode` | `ticks`: đúng tỉ lệ, hay chia đều theo thứ tự các mốc |  |
+| `show-discard` | `outside=hatch` |  |
+| `stagger-labels` | `label-position`; không ghi thì tự tránh nét vẽ |  |
 | `theme` | `theme` |  |
 | `width` | `figure-width` |  |
 
@@ -334,8 +389,10 @@ Dùng ở: `\SetDrawCompareLines`.
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
 | `bg` | màu nền lấy từ `theme` |  |
-| `bracket-style`, `row-gap`, `step` | ? |  |
+| `bracket-style` | `\TCStyle`: đầu mút kiểu ngoặc hay kiểu chấm |  |
 | `id` | `id` |  |
+| `row-gap` | `figure-height` |  |
+| `step` | `draw-step`, `overlay` |  |
 | `theme` | `theme` |  |
 | `width` | `figure-width` |  |
 
@@ -346,7 +403,7 @@ Dùng ở: `\SetDrawNumberHierarchy`.
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
 | `bg` | màu nền lấy từ `theme` |  |
-| `samples` | ? |  |
+| `samples` | `samples` |  |
 | `theme` | `theme` |  |
 | `width` | `figure-width` |  |
 
@@ -358,7 +415,9 @@ Dùng ở: `\SetDrawVenn`.
 | :--- | :--- | :--- |
 | `bg` | màu nền lấy từ `theme` |  |
 | `id` | `id` |  |
-| `radius`, `shade`, `show-counts` | ? |  |
+| `radius` | `figure-width` |  |
+| `shade` | `highlight`: viết miền cần tô, ví dụ (T \| L) - H |  |
+| `show-counts` | `show-values` |  |
 | `theme` | `theme` |  |
 
 ### Họ khóa `tikzhasse`
@@ -370,7 +429,7 @@ Dùng ở: `\SetDrawHasse`.
 | `bg` | màu nền lấy từ `theme` |  |
 | `id` | `id` |  |
 | `theme` | `theme` |  |
-| `xgap`, `ygap` | ? |  |
+| `xgap`, `ygap` | `figure-width`, `figure-height` |  |
 
 ### Họ khóa `tikzcart`
 
@@ -380,7 +439,7 @@ Dùng ở: `\SetDrawCartesian`.
 | :--- | :--- | :--- |
 | `bg` | màu nền lấy từ `theme` |  |
 | `id` | `id` |  |
-| `step` | ? |  |
+| `step` | `figure-width` |  |
 | `theme` | `theme` |  |
 
 ### Họ khóa `tikzkmap`
@@ -390,7 +449,7 @@ Dùng ở: `\LogicDrawKarnaugh`.
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
 | `bg` | màu nền lấy từ `theme` |  |
-| `cell` | ? |  |
+| `cell` | `figure-width` |  |
 | `id` | `id` |  |
 | `theme` | `theme` |  |
 
@@ -412,7 +471,7 @@ Dùng ở: `\SetFormatShortAnswer`.
 | :--- | :--- | :--- |
 | `decimals` | `decimals` |  |
 | `id` | `id` |  |
-| `sep`, `target`, `val` | ? |  |
+| `sep`, `target`, `val` | không giữ trong gói tính: đề thi thuộc kiểu sách |  |
 
 ### Họ khóa `buildtf`
 
@@ -421,7 +480,7 @@ Dùng ở: `\SetBuildTrueFalse`.
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
 | `id` | `id` |  |
-| `label`, `topic` | ? |  |
+| `label`, `topic` | không giữ trong gói tính: đề thi thuộc kiểu sách |  |
 | `seed` | `seed` |  |
 
 ### Họ khóa `printtf`
@@ -431,7 +490,7 @@ Dùng ở: `\SetPrintTrueFalseItems`.
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
 | `id` | `id` |  |
-| `layout`, `mode` | ? |  |
+| `layout`, `mode` | không giữ trong gói tính: đề thi thuộc kiểu sách |  |
 
 ### Họ khóa `printsteps`
 
@@ -456,7 +515,7 @@ Dùng ở: `\SetPrintElements`.
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
 | `id` | `id` |  |
-| `sep` | ? |  |
+| `sep` | không giữ: dấu ngăn cách in theo `locale` |  |
 
 ### Họ khóa `printbetween`
 
@@ -465,7 +524,7 @@ Dùng ở: `\SetPrintBetween`.
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
 | `id` | `id` |  |
-| `max-items` | ? |  |
+| `max-items` | không giữ: danh sách dài tự rút gọn bằng dấu ba chấm |  |
 
 ### Họ khóa `printtruthtable`
 
@@ -474,7 +533,7 @@ Dùng ở: `\LogicPrintTruthTable`.
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
 | `id` | `id` |  |
-| `labels` | ? |  |
+| `labels` | `labels`: Đ/S, T/F hay 1/0 |  |
 
 ### Họ khóa `logicexplain`
 
@@ -490,31 +549,44 @@ Dùng ở: `\LogicExplain`.
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `cap`, `comp`, `const`, `cup`, `diff`, `id`, `symdiff` | ? |  |
+| `cap` | `op=inter`, hoặc dấu giao trong `expr` |  |
+| `comp` | `op=comp` với `universe` |  |
+| `const`, `id` | không giữ: phần nội bộ của bộ đọc biểu thức; tên tập và tập viết ngay vẫn dùng được trong `expr` |  |
+| `cup` | `op=union`, hoặc dấu hợp trong `expr` |  |
+| `diff` | `op=diff`, hoặc dấu hiệu trong `expr` |  |
+| `symdiff` | `op=symdiff` |  |
 
 ### `type` của `\SetRelation`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `disjoint`, `equal`, `proper-subset`, `subset` | ? |  |
+| `disjoint` | trường Relation.is-disjoint |  |
+| `equal` | trường Relation.is-equal |  |
+| `proper-subset` | trường Relation.is-proper-subset |  |
+| `subset` | trường Relation.is-subset |  |
 
 ### `relation` của `\SetCartesian`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `a!=b`, `a<=b`, `a<b`, `a=b`, `a>=b`, `a>b`, `a\|b` | ? |  |
+| `a!=b`, `a<=b`, `a<b`, `a=b`, `a>=b`, `a>b`, `a\|b` | `rule` của Relation, viết nguyên như cũ |  |
 
 ### `op` của `\LogicTransform`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `contrapositive`, `converse`, `demorgan`, `inverse`, `negate` | ? |  |
+| `contrapositive` | `form-of=contrapositive` |  |
+| `converse` | `form-of=converse` |  |
+| `demorgan` | `form-of=de-morgan` |  |
+| `inverse` | `form-of=inverse` |  |
+| `negate` | `form-of=negation` |  |
 
 ### Phép nối lôgic
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `and`, `iff`, `imp`, `not`, `or`, `var`, `xor` | ? |  |
+| `and`, `iff`, `imp`, `not`, `or`, `xor` | giữ trong `expr`: and, <=>, =>, not, or, xor |  |
+| `var` | tên biến trong `vars` |  |
 
 ### khóa `on-error`
 
@@ -541,13 +613,13 @@ Dùng ở: `\LogicExplain`.
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `auto`, `interval`, `raw`, `set`, `tex` | ? |  |
+| `auto`, `interval`, `raw`, `set`, `tex` | `form` |  |
 
 ### khóa `sep`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `comma`, `semicolon` | ? |  |
+| `comma`, `semicolon` | không giữ: dấu ngăn cách in theo `locale` |  |
 
 ## 4. Trường kết quả cũ
 
@@ -555,7 +627,66 @@ Các trường được đọc trong bài test và tài liệu của gói cũ. `
 
 | Trường cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `at-least-N`, `card`, `classification`, `cnf`, `computed`, `condition-type`, `count`, `counterexample`, `counterexample-pq`, `counterexample-qp`, `diff-card`, `dnf`, `elements`, `elements-clist`, `equiv`, `exactly-N`, `group-count`, `groups`, `holds`, `integer-count`, `integer-sum`, `integers`, `inter-max`, `inter-min`, `interval-count`, `intervals`, `is-all-reals`, `is-antisymmetric`, `is-bounded`, `is-empty`, `is-equiv`, `is-equivalence`, `is-partial-order`, `is-reflexive`, `is-single-interval`, `is-symmetric`, `is-transitive`, `is-valid`, `length`, `max-int`, `maxterms`, `min-int`, `minterms`, `n`, `neg`, `neg-pred`, `neg-quant`, `neither-card`, `neither-max`, `neither-min`, `nonempty-intervals`, `p-implies-q`, `pairs`, `q-implies-p`, `region.N.card`, `result`, `simplified`, `sop`, `subexpr`, `subexpr-cols`, `subexpr-count`, `subset-count`, `subsets`, `sum`, `tautology`, `tex`, `true-count`, `truth`, `truth-value`, `truth-vector`, `union`, `union-card`, `union-max`, `union-min`, `universe-card`, `var`, `var-count`, `witness` | ? |  |
+| `at-least-N` | trường Venn.at-least |  |
+| `card`, `count`, `n` | trường Finite.size |  |
+| `classification`, `tautology` | trường Logic.is-tautology, Logic.is-contradiction |  |
+| `cnf` | trường Logic.cnf |  |
+| `computed`, `result` | trường Logic.result, RealSet.normalized |  |
+| `condition-type` | trường Logic.condition-kind |  |
+| `counterexample`, `counterexample-pq` | trường Logic.counterexample |  |
+| `counterexample-qp` | trường Logic.reverse-counterexample |  |
+| `diff-card`, `inter-max`, `inter-min`, `union-card` | trường Venn.regions, Venn.union, Venn.min-inter, Venn.max-inter |  |
+| `dnf` | trường Logic.dnf |  |
+| `elements`, `elements-clist` | trường Finite.elements |  |
+| `equiv`, `is-equiv` | trường Logic.is-equiv |  |
+| `exactly-N` | trường Venn.exactly |  |
+| `group-count`, `groups` | trường Karnaugh.groups |  |
+| `holds` | trường Relation.is-subset, Relation.is-equal, Relation.is-disjoint |  |
+| `integer-count` | trường RealSet.integer-count, Condition.integer-count |  |
+| `integer-sum` | trường RealSet.integer-sum |  |
+| `integers` | trường RealSet.integers, Condition.integers |  |
+| `interval-count` | trường RealSet.interval-count |  |
+| `intervals` | trường RealSet.intervals, Condition.intervals |  |
+| `is-all-reals` | trường RealSet.is-all-reals |  |
+| `is-antisymmetric` | trường Relation.is-antisymmetric |  |
+| `is-bounded` | trường RealSet.is-bounded |  |
+| `is-empty` | trường RealSet.is-empty, Finite.is-empty |  |
+| `is-equivalence` | trường Relation.is-equivalence |  |
+| `is-partial-order` | trường Relation.is-partial-order |  |
+| `is-reflexive` | trường Relation.is-reflexive |  |
+| `is-single-interval` | trường RealSet.interval-count: bằng 1 |  |
+| `is-symmetric` | trường Relation.is-symmetric |  |
+| `is-transitive` | trường Relation.is-transitive |  |
+| `is-valid` | trường Logic.is-valid |  |
+| `length` | trường RealSet.length |  |
+| `max-int` | trường RealSet.max-integer |  |
+| `maxterms` | trường Karnaugh.maxterms |  |
+| `min-int` | trường RealSet.min-integer |  |
+| `minterms` | trường Karnaugh.minterms |  |
+| `neg`, `neg-pred`, `neg-quant` | trường Logic.negation |  |
+| `neither-card` | trường Venn.neither |  |
+| `neither-max` | trường Venn.max-neither |  |
+| `neither-min` | trường Venn.min-neither |  |
+| `nonempty-intervals` | trường Condition.intervals của `kind=nonempty` |  |
+| `p-implies-q` | trường Logic.is-sufficient |  |
+| `pairs` | trường Finite.elements của tích Đề-các, Relation.pairs |  |
+| `q-implies-p` | trường Logic.is-necessary |  |
+| `region.N.card` | trường Venn.regions |  |
+| `simplified`, `sop` | trường Karnaugh.simplified |  |
+| `subexpr`, `subexpr-cols`, `subexpr-count` | trường Logic.subexpressions |  |
+| `subset-count` | trường Finite.power-count |  |
+| `subsets` | trường Finite.subsets |  |
+| `sum` | trường Finite.sum |  |
+| `tex` | `\SetPrint{from}` |  |
+| `true-count` | trường Logic.true-count |  |
+| `truth`, `truth-value` | trường Logic.is-valid; với lượng từ là Logic.result |  |
+| `truth-vector` | trường Logic.truth-values |  |
+| `union` | trường Venn.union |  |
+| `union-max` | trường Venn.max-union |  |
+| `union-min` | trường Venn.min-union |  |
+| `universe-card` | trường Venn.universe |  |
+| `var`, `var-count` | không giữ: là khóa người viết đã nhập |  |
+| `witness` | trường Logic.witness |  |
 
 ## 5. Gói hiện nay
 
@@ -564,23 +695,24 @@ Các trường được đọc trong bài test và tài liệu của gói cũ. `
 | Loại | Hiện nay | Chuẩn mới |
 | :--- | :--- | :--- |
 | nhập | `sets`, `op` | giữ |
-| nhập | `universe-set` | ? |
+| nhập | `universe-set` | `universe` |
 | trường | `elements`, `size`, `is-empty`, `power-count` | giữ |
-| trường | `is-subset`, `pairs` | ? |
+| trường | `is-subset` | trường Relation.is-subset |
+| trường | `pairs` | trường Finite.elements của tích Đề-các |
 
 ### `RealSet`: `\SetDefineRealSet`, `\SetSolveRealSet`, `\SetDrawRealSet`
 
 | Loại | Hiện nay | Chuẩn mới |
 | :--- | :--- | :--- |
 | nhập | `expr` | giữ |
-| nhập | `param` | ? |
+| nhập | `param` | `param` của `\SetSolveCondition{kind=nonempty, sets, param}` |
 | trường | `normalized`, `kind`, `lower`, `upper`, `is-empty`, `is-bounded`, `contains` | giữ |
 
 ### `Venn`: `\SetDefineVenn`, `\SetSolveVenn`, `\SetDrawVenn`
 
 | Loại | Hiện nay | Chuẩn mới |
 | :--- | :--- | :--- |
-| nhập | `sets` | ? |
+| nhập | `sets` | `counts`; tập đã khai thì `sets` |
 | nhập | `universe` | giữ |
 | trường | `universe`, `union`, `neither`, `regions` | giữ |
 
@@ -604,11 +736,11 @@ Kiểu nhập, khóa, trường của từng đối tượng: [phụ lục B](..
 
 | Lệnh | Nghĩa | Kiểu nhập | Khóa | Trường | Gói hiện nay |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `\SetDefineFinite`, `\SetSolveFinite`, `\SetDrawFinite` | Tập hữu hạn | 6 | 16 | 9 | có, sẽ mở rộng |
-| `\SetDefineRelation`, `\SetSolveRelation`, `\SetDrawRelation` | Quan hệ giữa hai tập, hoặc quan hệ trên một tập | 2 | 3 | 12 | **mới** |
-| `\SetDefineRealSet`, `\SetSolveRealSet`, `\SetDrawRealSet` | Tập con của tập số thực: khoảng, hợp, giao, tập nghiệm | 3 | 7 | 16 | có, sẽ mở rộng |
-| `\SetDefineCondition`, `\SetSolveCondition`, `\SetDrawCondition` | Điều kiện của tham số để các tập có quan hệ cho trước | 4 | 3 | 4 | **mới** |
-| `\SetDefineVenn`, `\SetSolveVenn`, `\SetDrawVenn` | Đếm bằng biểu đồ Venn | 1 | 3 | 12 | có, sẽ mở rộng |
+| `\SetDefineFinite`, `\SetSolveFinite`, `\SetDrawFinite` | Tập hữu hạn | 7 | 17 | 10 | có, sẽ mở rộng |
+| `\SetDefineRelation`, `\SetSolveRelation`, `\SetDrawRelation` | Quan hệ giữa hai tập, hoặc quan hệ trên một tập | 3 | 4 | 14 | **mới** |
+| `\SetDefineRealSet`, `\SetSolveRealSet`, `\SetDrawRealSet` | Tập con của tập số thực: khoảng, hợp, giao, tập nghiệm | 3 | 7 | 17 | có, sẽ mở rộng |
+| `\SetDefineCondition`, `\SetSolveCondition`, `\SetDrawCondition` | Điều kiện của tham số để các tập có quan hệ cho trước | 8 | 7 | 5 | **mới** |
+| `\SetDefineVenn`, `\SetSolveVenn`, `\SetDrawVenn` | Đếm bằng biểu đồ Venn | 2 | 4 | 13 | có, sẽ mở rộng |
 | `\SetDefineHierarchy`, `\SetSolveHierarchy`, `\SetDrawHierarchy` | Sơ đồ bao hàm N, Z, Q, R | 1 | 1 | 0 | **mới** |
-| `\SetDefineLogic`, `\SetSolveLogic`, `\SetDrawLogic` | Mệnh đề | 5 | 10 | 17 | có, sẽ mở rộng |
-| `\SetDefineKarnaugh`, `\SetSolveKarnaugh`, `\SetDrawKarnaugh` | Bìa Karnaugh | 2 | 3 | 7 | có, sẽ mở rộng |
+| `\SetDefineLogic`, `\SetSolveLogic`, `\SetDrawLogic` | Mệnh đề | 5 | 10 | 18 | có, sẽ mở rộng |
+| `\SetDefineKarnaugh`, `\SetSolveKarnaugh`, `\SetDrawKarnaugh` | Bìa Karnaugh | 2 | 3 | 8 | có, sẽ mở rộng |

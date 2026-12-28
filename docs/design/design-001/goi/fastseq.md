@@ -38,7 +38,7 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 | `\SeqDiff`<br>`` \SeqDiff{sq}[terms={1, 4, 9, 16, 25}, max-order=3] `` | Lập bảng sai phân hữu hạn $\Delta^k u_i$ và nội suy đa thức Newton. | một phần: trường diffs | trường Formula.diffs |  |
 | `\SeqFormula`<br>`` \SeqFormula{dayA}[var=n, expr={(3*n - 2)/(n + 1)}] `` | Khởi tạo dãy số từ công thức tổng quát $u_n = f(n)$ và phân tích đơn điệu/bị chặn. | một phần: mất chỉ số bắt đầu, đổi tên biến | `\SeqSolveFormula{expr, n, start, var}` |  |
 | `\SeqGP`<br>`` \SeqGP{Bong}[u1=10, q=3/5] `` | Khởi tạo cấp số nhân, xử lý sign, infinite_sum, bouncing_distance. | một phần: mất tìm cấp số từ hai số hạng bất kỳ (given), chèn số hạng (insert, between) | `\SeqSolveProgression{kind=gp, first-term, ratio, n}`, `\SeqSolveProgression{kind=gp, given}` |  |
-| `\SeqInduction`<br>`` \SeqInduction{ind1}[type=sum, var=k, lhs={k^2}, rhs={n*(n+1)*(2*n+1)/6}, base=1] `` | Kiểm chứng chứng minh quy nạp (sum, div, ineq, strong). | đã bỏ | ? |  |
+| `\SeqInduction`<br>`` \SeqInduction{ind1}[type=sum, var=k, lhs={k^2}, rhs={n*(n+1)*(2*n+1)/6}, base=1] `` | Kiểm chứng chứng minh quy nạp (sum, div, ineq, strong). | đã bỏ | `\SeqSolveInduction{kind=sum, expr, rhs, start}`, `\SeqSolveInduction{kind=divisibility, expr, divisor, start}`, `\SeqSolveInduction{kind=inequality, ineq, start}`, `\SeqSolveInduction{kind=strong, recurrence, init, rhs}` |  |
 | `\SeqRecurrence`<br>`` \SeqRecurrence{rec1}[init={2}, expr={(1/2)*u_n + 3}] `` | Khởi tạo dãy truy hồi tuyến tính/phi tuyến, tìm nghiệm đặc trưng & công thức kín. | một phần: Formula init | `\SeqSolveFormula{recurrence, init, n}` |  |
 | `\SeqRepeatDecimal`<br>`` \SeqRepeatDecimal{rd1}[value={-2,1(45)}] `` | Đổi số thập phân vô hạn tuần hoàn sang phân số tối giản BigRat. | mất | `\SeqSolveDecimal{decimal}` |  |
 | `\SeqTransform`<br>`` \SeqTransform{dayA}[op=even, into=dayChan] `` | Tạo dãy mới bằng phép biến đổi (even, odd, shift, add, mul, map). | mất | `\SeqSolveFormula{sequence, op=shift, shift-by}` |  |
@@ -55,12 +55,12 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 
 | Lệnh cũ | Công dụng | Gói hiện nay | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- | :--- | :--- |
-| `\FinAnnuity`<br>`` \FinAnnuity{quy1}[principal=500000000, rate=0.6\%, rate-unit=monthly, withdraw=6000000] `` | Tính quỹ rút tiền định kỳ, số kỳ tối đa cạn quỹ & hiện giá NPV. | một phần: mất đầu kỳ hay cuối kỳ, cách trả, làm tròn | `\SeqSolveFinance{kind=annuity, principal, rate, periods, timing, withdraw}` |  |
+| `\FinAnnuity`<br>`` \FinAnnuity{quy1}[principal=500000000, rate=0.6\%, rate-unit=monthly, withdraw=6000000] `` | Tính quỹ rút tiền định kỳ, số kỳ tối đa cạn quỹ & hiện giá NPV. | một phần: mất đầu kỳ hay cuối kỳ, cách trả, làm tròn | `\SeqSolveFinance{kind=annuity, principal, rate, periods, timing}`; biết khoản rút, tìm số kì: `\SeqSolveFinance{kind=annuity, principal, rate, withdraw}` |  |
 | `\FinCompare`<br>`` \FinCompare{ssVay}[first=vayDeu, second=vayGoc, labels={Trả đều, Gốc đều}] `` | Đối chiếu chênh lệch tổng lãi, số dư cuối kỳ & phương án tối ưu giữa 2 gói. | mất | `\SeqSolvePlans{plans, names}` |  |
-| `\FinCompound`<br>`` \FinCompound{tk1}[principal=100000000, rate=6\%, years=5, inflation=3\%] `` | Tính lãi kép rời rạc/liên tục ($Pe^{rt}$), EAR, sức mua lạm phát & giải ngược. | một phần: mất mục tiêu, lạm phát, kỳ ghép lãi, làm tròn | `\SeqSolveFinance{kind=compound, principal, rate, periods, compounding, inflation}` |  |
-| `\FinLoan`<br>`` \FinLoan{vayDeu}[principal=120000000, rate=0.75\%, rate-unit=monthly, months=6, method=equal-payment] `` | Lập lịch trả nợ vay (equal-payment / equal-principal), kỳ cuối $B_N=0$. | một phần: mất đầu kỳ hay cuối kỳ, cách trả, làm tròn | `\SeqSolveFinance{kind=loan, principal, rate, periods, method=equal-principal, round-to}` |  |
-| `\FinSavings`<br>`` \FinSavings{sav1}[deposit=5000000, rate=0.5\%, rate-unit=monthly, target=100000000, timing=begin] `` | Giải gửi tiết kiệm định kỳ đầu/cuối kỳ và giải ngược mức gửi/số tháng. | một phần: dùng annuity | `\SeqSolveFinance{kind=savings, payment, rate, periods, principal, timing}` |  |
-| `\FinSimple`<br>`` \FinSimple{fs1}[principal=100000000, rate=6\%, years=3] `` | Tính lãi đơn $A = P(1+rt)$ và giải ngược $P, r, t$. | một phần: mất tìm số kỳ để đạt mục tiêu, kỳ theo tháng hoặc năm | `\SeqSolveFinance{kind=simple, principal, rate, periods, period-unit}` |  |
+| `\FinCompound`<br>`` \FinCompound{tk1}[principal=100000000, rate=6\%, years=5, inflation=3\%] `` | Tính lãi kép rời rạc/liên tục ($Pe^{rt}$), EAR, sức mua lạm phát & giải ngược. | một phần: mất mục tiêu, lạm phát, kỳ ghép lãi, làm tròn | `\SeqSolveFinance{kind=compound, principal, rate, periods, compounding, inflation}`; tính ngược: `\SeqSolveFinance{kind=compound-goal, threshold, principal, rate}` |  |
+| `\FinLoan`<br>`` \FinLoan{vayDeu}[principal=120000000, rate=0.75\%, rate-unit=monthly, months=6, method=equal-payment] `` | Lập lịch trả nợ vay (equal-payment / equal-principal), kỳ cuối $B_N=0$. | một phần: mất đầu kỳ hay cuối kỳ, cách trả, làm tròn | `\SeqSolveFinance{kind=loan, principal, rate, periods, method=equal-principal, round-to}`; biết khoản trả, tìm số kì: `\SeqSolveFinance{kind=loan-by-payment, principal, rate, payment}` |  |
+| `\FinSavings`<br>`` \FinSavings{sav1}[deposit=5000000, rate=0.5\%, rate-unit=monthly, target=100000000, timing=begin] `` | Giải gửi tiết kiệm định kỳ đầu/cuối kỳ và giải ngược mức gửi/số tháng. | một phần: dùng annuity | `\SeqSolveFinance{kind=savings, payment, rate, periods, principal, timing}`; tính mức gửi hoặc số kì: `\SeqSolveFinance{kind=savings-goal, threshold, rate, periods}` |  |
+| `\FinSimple`<br>`` \FinSimple{fs1}[principal=100000000, rate=6\%, years=3] `` | Tính lãi đơn $A = P(1+rt)$ và giải ngược $P, r, t$. | một phần: mất tìm số kỳ để đạt mục tiêu, kỳ theo tháng hoặc năm | `\SeqSolveFinance{kind=simple, principal, rate, periods, period-unit}`; tính ngược: `\SeqSolveFinance{kind=simple-goal, threshold, principal, rate}` |  |
 
 ### 5. Truy xuất Giá trị & Payload
 
@@ -75,14 +75,14 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 
 | Lệnh cũ | Công dụng | Gói hiện nay | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- | :--- | :--- |
-| `\FinExplainPlan`<br>`` \FinExplainPlan{ssVay} `` | Sinh đoạn phân tích tài chính & so sánh phương án tiếng Việt. | đã bỏ | ? |  |
-| `\FinPrintSchedule`<br>`` \FinPrintSchedule{vayDeu}[rows={head-tail:3,2}, unit-scale=1e6] `` | In bảng lịch trả nợ 6 cột, hỗ trợ head-tail:h,t và longtable. | đã bỏ | ? |  |
+| `\FinExplainPlan`<br>`` \FinExplainPlan{ssVay} `` | Sinh đoạn phân tích tài chính & so sánh phương án tiếng Việt. | đã bỏ | `\SeqPrint{from=v.steps}` |  |
+| `\FinPrintSchedule`<br>`` \FinPrintSchedule{vayDeu}[rows={head-tail:3,2}, unit-scale=1e6] `` | In bảng lịch trả nợ 6 cột, hỗ trợ head-tail:h,t và longtable. | đã bỏ | `\SeqDrawFinance{view=table}` |  |
 | `\SeqBuildTrueFalse`<br>`` \SeqBuildTrueFalse{vayDeu}[seed=2026, into=tfFin] `` | Sinh bộ 4 mệnh đề Đúng/Sai THPT 2025+ (NB/TH/VD/VDC) theo seed. | đã bỏ | không giữ trong gói tính: đề thi thuộc kiểu sách (xem câu 4, mục 11 của bản chuẩn) |  |
-| `\SeqExplainLimit`<br>`` \SeqExplainLimit{limA}[style=textbook] `` | Sinh lời giải giới hạn theo 6 dạng THPT kèm đơn điệu & mốc $N_0(\varepsilon)$. | đã bỏ | ? |  |
-| `\SeqExplainProgression`<br>`` \SeqExplainProgression{ap1} `` | Sinh lời giải tự luận tiếng Việt chuẩn SGK cho cấp số & chỉ số. | đã bỏ | ? |  |
+| `\SeqExplainLimit`<br>`` \SeqExplainLimit{limA}[style=textbook] `` | Sinh lời giải giới hạn theo 6 dạng THPT kèm đơn điệu & mốc $N_0(\varepsilon)$. | đã bỏ | `\SeqPrint{from=u.steps}` |  |
+| `\SeqExplainProgression`<br>`` \SeqExplainProgression{ap1} `` | Sinh lời giải tự luận tiếng Việt chuẩn SGK cho cấp số & chỉ số. | đã bỏ | `\SeqPrint{from=u.steps}` |  |
 | `\SeqFormatShortAnswer`<br>`` \SeqFormatShortAnswer{tk1.final_amount}[unit-scale=1e6, decimals=0] `` | Làm tròn Half-Away-From-Zero, kiểm tra $\le 4$ ký tự cho phần III THPT. | đã bỏ | không giữ trong gói tính: đề thi thuộc kiểu sách (xem câu 4, mục 11 của bản chuẩn) |  |
-| `\SeqPrintInduction`<br>`` \SeqPrintInduction{ind1} `` | Xuất khung chứng minh quy nạp 3 bước Chuyên đề 10.1. | đã bỏ | ? |  |
-| `\SeqPrintTermsTable`<br>`` \SeqPrintTermsTable{ap1}[from=1, to=6, show-sum=true] `` | In bảng số hạng ngang/dọc (tự tách $>10$ cột) hoặc tam giác sai phân. | đã bỏ | ? |  |
+| `\SeqPrintInduction`<br>`` \SeqPrintInduction{ind1} `` | Xuất khung chứng minh quy nạp 3 bước Chuyên đề 10.1. | đã bỏ | `\SeqPrint{from=ind.steps}`: ba bước chứng minh; khung trình bày thuộc kiểu sách |  |
+| `\SeqPrintTermsTable`<br>`` \SeqPrintTermsTable{ap1}[from=1, to=6, show-sum=true] `` | In bảng số hạng ngang/dọc (tự tách $>10$ cột) hoặc tam giác sai phân. | đã bỏ | `\SeqDrawFormula{view=table}`, `\SeqDrawProgression{view=table}`; bảng sai phân là trường Formula.diffs |  |
 | `\SeqPrintTrueFalseItems`<br>`` \SeqPrintTrueFalseItems{tfFin}[mode=student, layout=1col] `` | In 4 mệnh đề theo chế độ student / key / solution, 1col / 2col. | đã bỏ | không giữ trong gói tính: đề thi thuộc kiểu sách (xem câu 4, mục 11 của bản chuẩn) |  |
 
 ### 7. Vẽ TikZ — Dãy số & Xuất Tọa độ
@@ -90,7 +90,7 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 | Lệnh cũ | Công dụng | Gói hiện nay | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- | :--- | :--- |
 | `\SeqDrawCobweb`<br>`` \SeqDrawCobweb{rec1}[steps=5, range={0, 7}, width=5.5cm] `` | Vẽ biểu đồ mạng nhện $y=x$, $y=f(x)$ (80 điểm mẫu) & điểm bất động. | mất | `\SeqDrawFormula{view=cobweb, draw-step}` |  |
-| `\SeqDrawGeometric`<br>`` \SeqDrawGeometric{gp1}[mode=bouncing-ball, steps=4, width=6cm] `` | Vẽ mô hình hình học CSN (bouncing-ball, nested-square, nested-triangle). | mất | `\SeqDrawProgression{view=nested-squares}` |  |
+| `\SeqDrawGeometric`<br>`` \SeqDrawGeometric{gp1}[mode=bouncing-ball, steps=4, width=6cm] `` | Vẽ mô hình hình học CSN (bouncing-ball, nested-square, nested-triangle). | mất | `\SeqDrawProgression{view=nested-squares}`; ba kiểu hình ở khóa `view` |  |
 | `\SeqDrawPartialSums`<br>`` \SeqDrawPartialSums{gp1}[count=6, show-infinite-line=true, width=6cm, height=3.8cm] `` | Vẽ biểu đồ cột tổng riêng phần $S_n$ và đường tiệm cận $S_\infty$. | một phần: hình có, mọi tùy chọn vẽ đã mất | `\SeqDrawSum{show, show-values}` |  |
 | `\SeqDrawPlot`<br>`` \SeqDrawPlot{dayA}[theme=modern-color, count=10, limit=limA, show-epsilon-band=true, width=6.5cm, height=3.8cm] `` | Vẽ đồ thị rời rạc $(n, u_n)$, đường $y=L$, băng $\varepsilon$, hỗ trợ step=beamer. | một phần: hình có, mọi tùy chọn vẽ đã mất | `\SeqDrawFormula{view=points, show, labels}` |  |
 | `\SeqExportCoords`<br>`` \SeqExportCoords{dayA}[prefix=pt, count=4, width=5cm, height=3cm] `` | Xuất tọa độ đã co giãn thành \coordinate ( ) trong tikzpicture. | mất | `\SeqExport{format=tikz}` |  |
@@ -131,7 +131,14 @@ Dùng ở: `\SeqInduction`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `base`, `divisor`, `expr`, `k-symbol`, `lhs`, `rel`, `rhs`, `type`, `var`, `verify-up-to` | ? |  |
+| `base` | `start` |  |
+| `divisor` | `divisor` |  |
+| `expr`, `lhs` | `expr`; với bất đẳng thức là `ineq` |  |
+| `k-symbol`, `var` | `var` |  |
+| `rel` | dấu viết ngay trong `ineq` |  |
+| `rhs` | `rhs` |  |
+| `type` | `kind` |  |
+| `verify-up-to` | `n` |  |
 
 ### Họ khóa `ap`
 
@@ -139,8 +146,12 @@ Dùng ở: `\SeqAP`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `between`, `d`, `given`, `insert`, `u1` | ? |  |
+| `between` | `between` |  |
+| `d` | `diff` |  |
+| `given` | `given` |  |
+| `insert` | `insert` |  |
 | `name` | `id` |  |
+| `u1` | `first-term` |  |
 
 ### Họ khóa `gp`
 
@@ -148,8 +159,13 @@ Dùng ở: `\SeqGP`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `between`, `given`, `insert`, `q`, `sign`, `u1` | ? |  |
+| `between` | `between` |  |
+| `given` | `given` |  |
+| `insert` | `insert` |  |
 | `name` | `id` |  |
+| `q` | `ratio` |  |
+| `sign` | `sign` |  |
+| `u1` | `first-term` |  |
 
 ### Họ khóa `check`
 
@@ -157,7 +173,9 @@ Dùng ở: `\SeqCheck`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `param`, `terms`, `type` | ? |  |
+| `param` | `param` |  |
+| `terms` | `terms` |  |
+| `type` | không giữ: xét cả hai, đọc trường Progression.is-ap, Progression.is-gp |  |
 
 ### Họ khóa `repeat-decimal`
 
@@ -165,7 +183,7 @@ Dùng ở: `\SeqRepeatDecimal`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `value` | ? |  |
+| `value` | `decimal` |  |
 
 ### Họ khóa `formula`
 
@@ -173,8 +191,10 @@ Dùng ở: `\SeqFormula`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `expr`, `start-index`, `var` | ? |  |
+| `expr` | `expr` |  |
 | `name` | `id` |  |
+| `start-index` | `start` |  |
+| `var` | `var` |  |
 
 ### Họ khóa `diff`
 
@@ -182,7 +202,11 @@ Dùng ở: `\SeqDiff`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `count`, `max-order`, `of`, `start-index`, `terms` | ? |  |
+| `count` | `n` |  |
+| `max-order` | `max-order` |  |
+| `of` | `sequence` |  |
+| `start-index` | `start` |  |
+| `terms` | `terms` |  |
 
 ### Họ khóa `transform`
 
@@ -190,8 +214,12 @@ Dùng ở: `\SeqTransform`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `expr`, `first`, `op`, `second`, `shift-by` | ? |  |
+| `expr` | `expr` |  |
+| `first` | `sequence` |  |
 | `into` | `\SeqGet` với `into` |  |
+| `op` | `op` |  |
+| `second` | `second` |  |
+| `shift-by` | `shift-by` |  |
 
 ### Họ khóa `recurrence`
 
@@ -199,7 +227,9 @@ Dùng ở: `\SeqRecurrence`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `closed-form`, `expr`, `init` | ? |  |
+| `closed-form` | trường Formula.closed-form |  |
+| `expr` | `recurrence` |  |
+| `init` | `init` |  |
 | `name` | `id` |  |
 
 ### Họ khóa `limit`
@@ -208,8 +238,11 @@ Dùng ở: `\SeqLimit`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `epsilon`, `expr`, `method`, `var` | ? |  |
+| `epsilon` | `epsilon` |  |
+| `expr` | `expr` |  |
 | `into` | `\SeqGet` với `into` |  |
+| `method` | không giữ: gói tự nhận dạng, đọc trường Formula.limit-form |  |
+| `var` | `var` |  |
 
 ### Họ khóa `fin-simple`
 
@@ -217,8 +250,15 @@ Dùng ở: `\FinSimple`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `currency`, `months`, `periods`, `principal`, `rate`, `rate-unit`, `round-to`, `target`, `years` | ? |  |
+| `currency` | không giữ: đơn vị tiền viết trong câu văn hoặc ở `axis-labels` |  |
 | `id` | `id` |  |
+| `months`, `years` | `periods` với `period-unit` |  |
+| `periods` | `periods` |  |
+| `principal` | `principal` |  |
+| `rate` | `rate` |  |
+| `rate-unit` | `rate-unit` |  |
+| `round-to` | `round-to` |  |
+| `target` | `threshold` |  |
 
 ### Họ khóa `fin-compound`
 
@@ -226,8 +266,17 @@ Dùng ở: `\FinCompound`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `compounding`, `currency`, `inflation`, `months`, `periods`, `principal`, `rate`, `rate-unit`, `round-to`, `target`, `years` | ? |  |
+| `compounding` | `compounding` |  |
+| `currency` | không giữ: đơn vị tiền viết trong câu văn hoặc ở `axis-labels` |  |
 | `id` | `id` |  |
+| `inflation` | `inflation` |  |
+| `months`, `years` | `periods` với `period-unit` |  |
+| `periods` | `periods` |  |
+| `principal` | `principal` |  |
+| `rate` | `rate` |  |
+| `rate-unit` | `rate-unit` |  |
+| `round-to` | `round-to` |  |
+| `target` | `threshold` |  |
 
 ### Họ khóa `fin-savings`
 
@@ -235,8 +284,18 @@ Dùng ở: `\FinSavings`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `currency`, `deposit`, `inflation`, `initial`, `months`, `periods`, `rate`, `rate-unit`, `round-to`, `target`, `timing` | ? |  |
+| `currency` | không giữ: đơn vị tiền viết trong câu văn hoặc ở `axis-labels` |  |
+| `deposit` | `payment` |  |
 | `id` | `id` |  |
+| `inflation` | `inflation` |  |
+| `initial` | `principal` |  |
+| `months` | `periods` với `period-unit` |  |
+| `periods` | `periods` |  |
+| `rate` | `rate` |  |
+| `rate-unit` | `rate-unit` |  |
+| `round-to` | `round-to` |  |
+| `target` | `threshold` |  |
+| `timing` | `timing` |  |
 
 ### Họ khóa `fin-loan`
 
@@ -244,8 +303,16 @@ Dùng ở: `\FinLoan`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `currency`, `method`, `months`, `payment`, `periods`, `principal`, `rate`, `rate-unit`, `round-to` | ? |  |
+| `currency` | không giữ: đơn vị tiền viết trong câu văn hoặc ở `axis-labels` |  |
 | `id` | `id` |  |
+| `method` | `method` |  |
+| `months` | `periods` với `period-unit` |  |
+| `payment` | `payment` |  |
+| `periods` | `periods` |  |
+| `principal` | `principal` |  |
+| `rate` | `rate` |  |
+| `rate-unit` | `rate-unit` |  |
+| `round-to` | `round-to` |  |
 
 ### Họ khóa `fin-annuity`
 
@@ -253,8 +320,16 @@ Dùng ở: `\FinAnnuity`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `currency`, `months`, `periods`, `principal`, `rate`, `rate-unit`, `round-to`, `timing`, `withdraw` | ? |  |
+| `currency` | không giữ: đơn vị tiền viết trong câu văn hoặc ở `axis-labels` |  |
 | `id` | `id` |  |
+| `months` | `periods` với `period-unit` |  |
+| `periods` | `periods` |  |
+| `principal` | `principal` |  |
+| `rate` | `rate` |  |
+| `rate-unit` | `rate-unit` |  |
+| `round-to` | `round-to` |  |
+| `timing` | `timing` |  |
+| `withdraw` | `withdraw` |  |
 
 ### Họ khóa `fin-compare`
 
@@ -262,8 +337,9 @@ Dùng ở: `\FinCompare`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `first`, `labels`, `second` | ? |  |
+| `first`, `second` | `plans` |  |
 | `id` | `id` |  |
+| `labels` | `names` |  |
 
 ### Họ khóa `find-index`
 
@@ -271,8 +347,9 @@ Dùng ở: `\SeqFindIndex`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `cond`, `max-n` | ? |  |
+| `cond` | `where` |  |
 | `into` | `\SeqGet` với `into` |  |
+| `max-n` | không giữ: giới hạn do gói đặt, quá giới hạn thì báo lỗi rõ |  |
 
 ### Họ khóa `sum`
 
@@ -280,7 +357,12 @@ Dùng ở: `\SeqSum`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `closed-form`, `expr`, `from`, `of`, `to`, `var` | ? |  |
+| `closed-form` | trường Sum.closed-form |  |
+| `expr` | `expr` |  |
+| `from` | `lower` |  |
+| `of` | `expr`: tên một Formula đã khai |  |
+| `to` | `upper` |  |
+| `var` | `var` |  |
 
 ### Họ khóa `print`
 
@@ -290,9 +372,8 @@ Dùng ở: `\FinExplainPlan`, `\SeqExplainLimit`, `\SeqExplainProgression`, `\Se
 | :--- | :--- | :--- |
 | `decimal-mark` | theo `locale`: tiếng Việt dùng dấu phẩy |  |
 | `decimals` | `decimals` |  |
-| `fmt` | `form` |  |
+| `fmt`, `unit-scale` | `form` |  |
 | `id` | `id` |  |
-| `unit-scale` | ? |  |
 
 ### Họ khóa `get`
 
@@ -318,7 +399,7 @@ Dùng ở: `\SeqPrintTrueFalseItems`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `layout`, `mode` | ? |  |
+| `layout`, `mode` | không giữ trong gói tính: đề thi thuộc kiểu sách |  |
 | `show-levels` | không giữ: thuộc đề thi của kiểu sách |  |
 
 ### Họ khóa `short-answer`
@@ -330,7 +411,7 @@ Dùng ở: `\SeqFormatShortAnswer`.
 | `decimal-mark` | theo `locale`: tiếng Việt dùng dấu phẩy |  |
 | `decimals` | `decimals` |  |
 | `into` | `\SeqGet` với `into` |  |
-| `unit-scale` | ? |  |
+| `unit-scale` | không giữ trong gói tính: đề thi thuộc kiểu sách |  |
 
 ### Họ khóa `tikz-plot`
 
@@ -339,8 +420,12 @@ Dùng ở: `\SeqDrawPlot`.
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
 | `bg` | màu nền lấy từ `theme` |  |
-| `connect-dots`, `count`, `from`, `limit`, `show-epsilon-band`, `show-limit-line`, `step` | ? |  |
+| `connect-dots` | `show`: giá trị `connect` |  |
+| `count`, `from` | `n`, `start` |  |
 | `height` | `figure-height` |  |
+| `limit`, `show-limit-line` | `show`: giá trị `limit` |  |
+| `show-epsilon-band` | `show`: giá trị `epsilon-band` |  |
+| `step` | `draw-step`; số bước của mạng nhện, số hình lồng nhau là `n` |  |
 | `theme` | `theme` |  |
 | `width` | `figure-width` |  |
 
@@ -351,7 +436,10 @@ Dùng ở: `\SeqDrawCobweb`.
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
 | `bg` | màu nền lấy từ `theme` |  |
-| `range`, `show-arrows`, `show-fixed-point`, `steps` | ? |  |
+| `range` | `window` |  |
+| `show-arrows` | `show`: giá trị `arrows` |  |
+| `show-fixed-point` | `show`: giá trị `fixed-point` |  |
+| `steps` | `draw-step`; số bước của mạng nhện, số hình lồng nhau là `n` |  |
 | `theme` | `theme` |  |
 | `width` | `figure-width` |  |
 
@@ -362,8 +450,10 @@ Dùng ở: `\SeqDrawPartialSums`.
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
 | `bg` | màu nền lấy từ `theme` |  |
-| `count`, `show-infinite-line`, `show-values` | ? |  |
+| `count` | `n`, `start` |  |
 | `height` | `figure-height` |  |
+| `show-infinite-line` | `show`: giá trị `infinite-sum` |  |
+| `show-values` | `show-values` |  |
 | `theme` | `theme` |  |
 | `width` | `figure-width` |  |
 
@@ -374,7 +464,9 @@ Dùng ở: `\SeqDrawGeometric`.
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
 | `bg` | màu nền lấy từ `theme` |  |
-| `mode`, `show-labels`, `steps` | ? |  |
+| `mode` | `view` |  |
+| `show-labels` | `labels` |  |
+| `steps` | `draw-step`; số bước của mạng nhện, số hình lồng nhau là `n` |  |
 | `theme` | `theme` |  |
 | `width` | `figure-width` |  |
 
@@ -385,8 +477,10 @@ Dùng ở: `\FinDrawCashFlow`.
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
 | `bg` | màu nền lấy từ `theme` |  |
-| `max-periods`, `unit-label`, `unit-scale` | ? |  |
+| `max-periods` | `n`, `start` |  |
 | `theme` | `theme` |  |
+| `unit-label` | `axis-labels` |  |
+| `unit-scale` | `form` |  |
 | `width` | `figure-width` |  |
 
 ### Họ khóa `tikz-breakdown`
@@ -397,8 +491,9 @@ Dùng ở: `\FinDrawBreakdown`.
 | :--- | :--- | :--- |
 | `bg` | màu nền lấy từ `theme` |  |
 | `height` | `figure-height` |  |
-| `show-balance-line`, `unit-scale` | ? |  |
+| `show-balance-line` | `show`: giá trị `balance` |  |
 | `theme` | `theme` |  |
+| `unit-scale` | `form` |  |
 | `width` | `figure-width` |  |
 
 ### Họ khóa `tikz-compare`
@@ -409,7 +504,7 @@ Dùng ở: `\FinDrawCompare`.
 | :--- | :--- | :--- |
 | `bg` | màu nền lấy từ `theme` |  |
 | `height` | `figure-height` |  |
-| `metric` | ? |  |
+| `metric` | `by` |  |
 | `theme` | `theme` |  |
 | `width` | `figure-width` |  |
 
@@ -419,7 +514,7 @@ Dùng ở: `\SeqExportCoords`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `count` | ? |  |
+| `count` | `n`, `start` |  |
 | `height` | `figure-height` |  |
 | `prefix` | không giữ: điểm trong TCFigure mang đúng `id` đã đặt |  |
 | `width` | `figure-width` |  |
@@ -431,7 +526,9 @@ Dùng ở: `\SeqPrintTermsTable`.
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
 | `fmt` | `form` |  |
-| `from`, `orientation`, `show-sum`, `to` | ? |  |
+| `from`, `to` | `start`, `n` |  |
+| `orientation` | `orientation` |  |
+| `show-sum` | `show`: giá trị `sum` |  |
 
 ### Họ khóa `explain-progression`
 
@@ -439,7 +536,8 @@ Dùng ở: `\SeqExplainProgression`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `show-system`, `style` | ? |  |
+| `show-system` | có đủ trong trường `steps` |  |
+| `style` | không giữ: cách trình bày lời giải thuộc kiểu sách |  |
 
 ### Họ khóa `explain-limit`
 
@@ -447,7 +545,8 @@ Dùng ở: `\SeqExplainLimit`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `show-epsilon`, `show-monotone`, `style` | ? |  |
+| `show-epsilon`, `show-monotone` | có đủ trong trường `steps` |  |
+| `style` | không giữ: cách trình bày lời giải thuộc kiểu sách |  |
 
 ### Họ khóa `print-induction`
 
@@ -455,7 +554,7 @@ Dùng ở: `\SeqPrintInduction`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `style` | ? |  |
+| `style` | không giữ: cách trình bày lời giải thuộc kiểu sách |  |
 
 ### Họ khóa `print-schedule`
 
@@ -464,7 +563,9 @@ Dùng ở: `\FinPrintSchedule`.
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
 | `page-breaks` | không giữ: bảng dài do kiểu sách lo |  |
-| `rows`, `show-totals`, `unit-scale` | ? |  |
+| `rows` | `highlight`: các hàng đầu và cuối được in, giữa là dấu ba chấm |  |
+| `show-totals` | `show`: giá trị `totals` |  |
+| `unit-scale` | `form` |  |
 
 ### Họ khóa `explain-plan`
 
@@ -472,7 +573,8 @@ Dùng ở: `\FinExplainPlan`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `show-formula`, `show-inflation`, `style` | ? |  |
+| `show-formula`, `show-inflation` | có đủ trong trường `steps` |  |
+| `style` | không giữ: cách trình bày lời giải thuộc kiểu sách |  |
 
 ### Họ khóa `tikz-set`
 
@@ -480,10 +582,10 @@ Dùng ở: `\SeqTheme`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `bar-style`, `dark-theme`, `limit-style`, `line-width`, `point-size`, `point-style`, `sketch` | ? |  |
+| `bar-style`, `limit-style`, `line-width`, `point-size`, `point-style` | `style` |  |
 | `bg` | màu nền lấy từ `theme` |  |
+| `dark-theme`, `preset`, `sketch`, `theme` | `theme` |  |
 | `height` | `figure-height` |  |
-| `preset`, `theme` | `theme` |  |
 | `width` | `figure-width` |  |
 
 ## 3. Giá trị lựa chọn cũ
@@ -492,37 +594,51 @@ Dùng ở: `\SeqTheme`.
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `combine`, `diff`, `partial-sums`, `shift`, `subseq-even`, `subseq-odd` | ? |  |
+| `combine` | `op=add`, `op=sub`, `op=mul`, `op=div` với `second` |  |
+| `diff` | `op=difference` |  |
+| `partial-sums` | `op=partial-sum` |  |
+| `shift` | `op=shift` với `shift-by` |  |
+| `subseq-even` | `op=even-terms` |  |
+| `subseq-odd` | `op=odd-terms` |  |
 
 ### `method` của `\SeqLimit`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `exponential`, `radical-conjugate`, `rational`, `recurrence-weierstrass`, `squeeze`, `telescoping-sum` | ? |  |
+| `exponential`, `radical-conjugate`, `rational`, `recurrence-weierstrass`, `squeeze`, `telescoping-sum` | không giữ: gói tự nhận dạng, đọc trường Formula.limit-form |  |
 
 ### `type` của `\SeqInduction`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `div`, `ineq`, `strong`, `sum` | ? |  |
+| `div` | `kind=divisibility` |  |
+| `ineq` | `kind=inequality` |  |
+| `strong` | `kind=strong` |  |
+| `sum` | `kind=sum` |  |
 
 ### `rate-unit` và `compounding`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `continuous`, `monthly`, `quarterly`, `semiannual`, `yearly` | ? |  |
+| `continuous` | `compounding=continuous` |  |
+| `monthly` | `rate-unit=month`, `compounding=month` |  |
+| `quarterly` | `rate-unit=quarter`, `compounding=quarter` |  |
+| `semiannual` | `rate-unit=half-year`, `compounding=half-year` |  |
+| `yearly` | `rate-unit=year`, `compounding=year` |  |
 
 ### `fmt` của `\SeqPrint`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `dec`, `frac`, `list`, `money`, `percent`, `raw`, `surd` | ? |  |
+| `dec`, `frac`, `list`, `money`, `percent`, `raw`, `surd` | `form` |  |
 
 ### `mode` của `\SeqDrawGeometric`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `bouncing-ball`, `nested-square`, `nested-triangle` | ? |  |
+| `bouncing-ball` | `view=bouncing-ball` |  |
+| `nested-square` | `view=nested-squares` |  |
+| `nested-triangle` | `view=nested-triangles` |  |
 
 ### khóa `on-error`
 
@@ -551,8 +667,52 @@ Các trường được đọc trong bài test và tài liệu của gói cũ. `
 
 | Trường cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `base`, `base-lhs`, `base-ok`, `better-plan`, `big-money`, `bouncing-distance`, `char-roots`, `closed-form`, `denominator`, `deposit`, `detected-type`, `effective-rate`, `final-amount`, `final-diff`, `first`, `first-fail-index`, `first-n-in-band`, `first-payment`, `fixed-point`, `formula`, `frac-rat`, `fraction`, `from`, `infinite-sum`, `inserted-terms`, `int-num`, `interest-diff`, `is-ap`, `is-convergent`, `is-gp`, `is-polynomial`, `last-payment`, `limit`, `limit-form`, `limit-status`, `max-order`, `max-periods`, `method`, `money-rat`, `monotonicity`, `n`, `numerator`, `payment`, `periods`, `poly-degree`, `principal`, `q`, `qr`, `rate`, `rate-rat`, `real-value`, `row.N.end`, `row.N.interest`, `row.N.payment`, `second`, `shift-by`, `solution-count`, `solved-value`, `start-index`, `step-verified`, `sum`, `sum-at-n`, `sum-type`, `sum.N`, `summary`, `term-at-n`, `term.N`, `timing`, `to`, `total-interest`, `total-paid`, `u1`, `use` | ? |  |
+| `base`, `base-lhs`, `base-ok` | trường Induction.base-holds, Induction.base-left, Induction.base-right |  |
+| `better-plan` | trường Plans.best |  |
+| `big-money`, `money-rat` | `\SeqPrint{from, form}` |  |
+| `bouncing-distance` | trường Progression.infinite-sum: quãng đường là hai lần tổng này trừ số hạng đầu, viết thẳng trong `\SeqVal` |  |
+| `char-roots` | trường Formula.char-roots |  |
+| `closed-form`, `formula` | trường Formula.closed-form, Sum.closed-form |  |
+| `denominator` | trường Decimal.denominator |  |
+| `deposit` | trường Finance.deposit |  |
+| `detected-type`, `is-ap`, `is-gp` | trường Progression.is-ap, Progression.is-gp |  |
+| `effective-rate`, `rate`, `rate-rat` | trường Finance.effective-rate |  |
+| `final-amount` | trường Finance.future-value |  |
+| `final-diff`, `interest-diff` | trường Plans.difference |  |
+| `first`, `from`, `max-order`, `max-periods`, `method`, `principal`, `second`, `shift-by`, `start-index`, `timing`, `to` | không giữ: là khóa người viết đã nhập |  |
+| `first-fail-index` | trường Induction.first-failure |  |
+| `first-n-in-band` | trường Formula.found-index với `epsilon` |  |
+| `first-payment` | trường Finance.first-payment |  |
+| `fixed-point` | trường Formula.fixed-point |  |
+| `frac-rat`, `fraction`, `int-num` | trường Decimal.fraction |  |
+| `infinite-sum` | trường Progression.infinite-sum, Sum.infinite-sum |  |
+| `inserted-terms` | trường Progression.inserted |  |
+| `is-convergent` | trường Formula.converges |  |
+| `is-polynomial`, `poly-degree` | trường Formula.poly-degree |  |
 | `kind`, `type` | trường chung `type` |  |
+| `last-payment` | trường Finance.last-payment |  |
+| `limit` | trường Formula.limit |  |
+| `limit-form` | trường Formula.limit-form |  |
+| `limit-status` | trường Formula.limit-status |  |
+| `monotonicity` | trường Formula.trend |  |
+| `n` | trường Formula.found-index |  |
+| `numerator` | trường Decimal.numerator |  |
+| `payment` | trường Finance.payment |  |
+| `periods` | trường Finance.found-periods |  |
+| `q`, `qr` | trường Progression.ratio |  |
+| `real-value` | trường Finance.real-value |  |
+| `row.N.end`, `row.N.interest`, `row.N.payment` | trường Finance.schedule |  |
+| `solution-count`, `solved-value` | trường Progression.solutions, Progression.param-values |  |
+| `step-verified` | trường Induction.step-holds |  |
+| `sum`, `sum.N` | trường Sum.total, Sum.partials, Progression.sum-n |  |
+| `sum-at-n` | trường Sum.partials |  |
+| `sum-type` | trường Sum.sum-kind |  |
+| `summary` | trường `steps` |  |
+| `term-at-n`, `term.N` | trường Progression.term-n, Formula.terms |  |
+| `total-interest` | trường Finance.interest |  |
+| `total-paid` | trường Finance.total-paid |  |
+| `u1` | trường Progression.first-term |  |
+| `use` | không giữ: biến nội bộ |  |
 
 ## 5. Gói hiện nay
 
@@ -562,7 +722,7 @@ Các trường được đọc trong bài test và tài liệu của gói cũ. `
 | :--- | :--- | :--- |
 | nhập | `kind`, `first-term`, `diff`, `ratio`, `n`, `terms` | giữ |
 | trường | `term-n`, `sum-n`, `is-ap`, `is-gp`, `common` | giữ |
-| trường | `fraction` | ? |
+| trường | `fraction` | trường Decimal.fraction của `\SeqSolveDecimal{decimal}` |
 
 ### `Formula`: `\SeqDefineFormula`, `\SeqSolveFormula`, `\SeqDrawFormula`
 
@@ -576,7 +736,9 @@ Các trường được đọc trong bài test và tài liệu của gói cũ. `
 | Loại | Hiện nay | Chuẩn mới |
 | :--- | :--- | :--- |
 | nhập | `expr` | giữ |
-| nhập | `lo`, `hi`, `target` | ? |
+| nhập | `lo` | `lower` |
+| nhập | `hi` | `upper` |
+| nhập | `target` | `threshold` |
 | trường | `total`, `partials`, `found-index` | giữ |
 
 ### `Finance`: `\SeqDefineFinance`, `\SeqSolveFinance`, `\SeqDrawFinance`
@@ -592,10 +754,10 @@ Kiểu nhập, khóa, trường của từng đối tượng: [phụ lục B](..
 
 | Lệnh | Nghĩa | Kiểu nhập | Khóa | Trường | Gói hiện nay |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `\SeqDefineProgression`, `\SeqSolveProgression`, `\SeqDrawProgression` | Cấp số cộng, cấp số nhân | 5 | 11 | 12 | có, sẽ mở rộng |
-| `\SeqDefineFormula`, `\SeqSolveFormula`, `\SeqDrawFormula` | Dãy số | 3 | 13 | 13 | có, sẽ mở rộng |
+| `\SeqDefineProgression`, `\SeqSolveProgression`, `\SeqDrawProgression` | Cấp số cộng, cấp số nhân | 5 | 11 | 14 | có, sẽ mở rộng |
+| `\SeqDefineFormula`, `\SeqSolveFormula`, `\SeqDrawFormula` | Dãy số | 4 | 14 | 14 | có, sẽ mở rộng |
 | `\SeqDefineSum`, `\SeqSolveSum`, `\SeqDrawSum` | Tổng hữu hạn | 1 | 5 | 6 | có, sẽ mở rộng |
-| `\SeqDefineInduction`, `\SeqSolveInduction`, `\SeqDrawInduction` | Kiểm một mệnh đề quy nạp: bước cơ sở và bước chuyển | 4 | 10 | 6 | **mới** |
+| `\SeqDefineInduction`, `\SeqSolveInduction`, `\SeqDrawInduction` | Kiểm một mệnh đề quy nạp: bước cơ sở và bước chuyển | 4 | 10 | 7 | **mới** |
 | `\SeqDefineDecimal`, `\SeqSolveDecimal`, `\SeqDrawDecimal` | Số thập phân vô hạn tuần hoàn | 1 | 1 | 4 | **mới** |
-| `\SeqDefineFinance`, `\SeqSolveFinance`, `\SeqDrawFinance` | Bài toán lãi suất | 6 | 14 | 12 | có, sẽ mở rộng |
-| `\SeqDefinePlans`, `\SeqSolvePlans`, `\SeqDrawPlans` | So sánh các phương án tài chính | 1 | 2 | 3 | **mới** |
+| `\SeqDefineFinance`, `\SeqSolveFinance`, `\SeqDrawFinance` | Bài toán lãi suất | 9 | 14 | 13 | có, sẽ mở rộng |
+| `\SeqDefinePlans`, `\SeqSolvePlans`, `\SeqDrawPlans` | So sánh các phương án tài chính | 1 | 2 | 4 | **mới** |

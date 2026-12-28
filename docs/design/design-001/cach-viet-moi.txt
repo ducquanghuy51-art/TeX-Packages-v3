@@ -223,14 +223,15 @@ GraphPrintDegreeTable GraphPrintMatrix => trường Graph.degrees, Graph.adjacen
 GraphExportCoords => \GraphExport{format=tikz}
 ## fastlinalg
 LPSystem LPSolve => \LPSolveSystem{eq, vars, param, method}
-LPMatrix => \LPSolveMatrix{entries}, \LPSolveMatrix{op=mul, left, right}
+LPMatrix => \LPSolveMatrix{entries}, \LPSolveMatrix{op=mul, left, right}, \LPSolveMatrix{op=power, left, power}, \LPSolveMatrix{op=smul, left, scalar}, \LPSolveMatrix{op=inv, left}
 LPIneqSystem => \LPSolveRegion{ineq, vars}
 LPTestPoint => \LPSolveRegion{ineq, test-points}
 LPObjective LPOptimize => \LPSolveObjective{expr, region, goal, integer}
 LPBalanceChemEq => \LPSolveReaction{reaction}
 LPDrawSystem => \LPDrawSystem{labels, show}
 LPDrawParamLine => \LPDrawSystem{param-values}
-LPDrawRegion LPDrawLattice => \LPDrawRegion{outside=hatch, labels, line-labels, show}
+LPDrawRegion => \LPDrawRegion{outside=hatch, labels, line-labels, show}
+LPDrawLattice => \LPDrawRegion{show}, giá trị `lattice`; đếm ở trường Region.lattice
 LPDrawStep => \LPDrawRegion{draw-step, overlay}
 LPDrawObjective => \LPDrawObjective{levels, show}
 LPExportCoords => \LPExport{format=tikz}
@@ -242,14 +243,15 @@ ProbUrn => \ProbSolveUrn{items, draws, event, replace, ordered}
 ProbIncExc => \ProbSolveIncExc{counts, universe}
 ProbEvents ProbEventQuery => \ProbSolveEvents{probabilities, query, given}
 ProbTree ProbTotalProb => \ProbSolveTree{branches, children, event}
-ProbBayes => \ProbSolveTree{branches, children, hypothesis, evidence}
-ProbTable ProbTableToTree => \ProbSolveTable{counts, row-labels, col-labels, first=row}
+ProbBayes => \ProbSolveTree{branches, children, hypothesis, evidence}; cây đảo: \ProbSolveTree{reverse-of}
+ProbTable => \ProbSolveTable{counts, row-labels, col-labels, first=row}
+ProbTableToTree => \ProbDrawTable{view=tree}; bảng khai bằng \ProbSolveTable{counts, row-labels, col-labels, first=row}
 ProbBinomial => \ProbSolveDistribution{kind=binomial, n, p, at}
 ProbGeometric => \ProbSolveDistribution{kind=geometric, p, max-k}
 ProbHypergeom => \ProbSolveDistribution{kind=hypergeom, population, successes, draws}
 ProbPoisson => \ProbSolveDistribution{kind=poisson, lambda}
 ProbRV => \ProbSolveRV{probabilities, var}
-ProbRVTransform => \ProbSolveRV{of, linear}
+ProbRVTransform => \ProbSolveRV{of, linear}, \ProbSolveRV{of, copies}, \ProbSolveRV{summands}; chặn Markov, Chebyshev: \ProbSolveRV{probabilities, markov-a}, \ProbSolveRV{probabilities, chebyshev-k}
 ProbDrawDistribution => \ProbDrawDistribution{view=bars, highlight, show-values}
 ProbDrawCDF => \ProbDrawDistribution{view=cdf}
 ProbDrawPascal => \ProbDrawNewton{view=pascal, highlight}
@@ -271,30 +273,31 @@ SeqSum => \SeqSolveSum{expr, lower, upper, var}
 SeqRepeatDecimal => \SeqSolveDecimal{decimal}
 SeqDrawPlot => \SeqDrawFormula{view=points, show, labels}
 SeqDrawCobweb => \SeqDrawFormula{view=cobweb, draw-step}
-SeqDrawGeometric => \SeqDrawProgression{view=nested-squares}
+SeqDrawGeometric => \SeqDrawProgression{view=nested-squares}; ba kiểu hình ở khóa `view`
 SeqDrawPartialSums => \SeqDrawSum{show, show-values}
 SeqExportCoords => \SeqExport{format=tikz}
-FinSimple => \SeqSolveFinance{kind=simple, principal, rate, periods, period-unit}
-FinCompound => \SeqSolveFinance{kind=compound, principal, rate, periods, compounding, inflation}
-FinSavings => \SeqSolveFinance{kind=savings, payment, rate, periods, principal, timing}
-FinAnnuity => \SeqSolveFinance{kind=annuity, principal, rate, periods, timing, withdraw}
-FinLoan => \SeqSolveFinance{kind=loan, principal, rate, periods, method=equal-principal, round-to}
+FinSimple => \SeqSolveFinance{kind=simple, principal, rate, periods, period-unit}; tính ngược: \SeqSolveFinance{kind=simple-goal, threshold, principal, rate}
+FinCompound => \SeqSolveFinance{kind=compound, principal, rate, periods, compounding, inflation}; tính ngược: \SeqSolveFinance{kind=compound-goal, threshold, principal, rate}
+FinSavings => \SeqSolveFinance{kind=savings, payment, rate, periods, principal, timing}; tính mức gửi hoặc số kì: \SeqSolveFinance{kind=savings-goal, threshold, rate, periods}
+FinAnnuity => \SeqSolveFinance{kind=annuity, principal, rate, periods, timing}; biết khoản rút, tìm số kì: \SeqSolveFinance{kind=annuity, principal, rate, withdraw}
+FinLoan => \SeqSolveFinance{kind=loan, principal, rate, periods, method=equal-principal, round-to}; biết khoản trả, tìm số kì: \SeqSolveFinance{kind=loan-by-payment, principal, rate, payment}
 FinCompare => \SeqSolvePlans{plans, names}
 FinDrawBreakdown => \SeqDrawFinance{view=breakdown}
 FinDrawCashFlow => \SeqDrawFinance{view=cash-flow}
 FinDrawCompare => \SeqDrawPlans{view=bars}
 ## fastset
-SetFinite => \SetSolveFinite{elements}, \SetSolveFinite{rule, domain}
-SetEval => \SetSolveFinite{op=union, sets}, \SetSolveRealSet{op=inter, sets}
+SetFinite => \SetSolveFinite{elements}, \SetSolveFinite{rule, domain}; thứ tự in chọn ở khóa `sort`
+SetEval => \SetSolveFinite{expr}, \SetSolveRealSet{expr}: biểu thức có phép giao, hợp, hiệu của các tập đã khai
 SetRelation => \SetSolveRelation{sets}
-SetCartesian => \SetSolveFinite{op=cartesian, sets}; quan hệ trên tích: \SetSolveRelation{pairs, base-set}
+SetCartesian => \SetSolveFinite{op=cartesian, sets}; quan hệ trên tích: \SetSolveRelation{sets, rule}, \SetSolveRelation{pairs, base-set}
 SetPowerSet => \SetSolveFinite{powerset-of, sizes, contains, avoids}
 SetBetween => \SetSolveFinite{lower-set, upper-set, sizes}
 SetReal => \SetSolveRealSet{expr}
 SetFromIneq => \SetSolveRealSet{ineq, var, domain}
 SetParamInterval => \SetSolveCondition{kind=nonempty, sets, param}
-SetParamCondition => \SetSolveCondition{kind=subset, sets, param}
-SetVenn SetVennCount => \SetSolveVenn{counts, universe, exact}
+SetParamCondition => mỗi điều kiện một giá trị `kind` của Condition: \SetSolveCondition{kind=subset, sets, param}, \SetSolveCondition{kind=disjoint, sets, param}, \SetSolveCondition{kind=meets, sets, param}, \SetSolveCondition{kind=length, sets, param, value}, \SetSolveCondition{kind=integer-count, sets, param, count}, \SetSolveCondition{kind=interval, sets, param}
+SetVennCount => \SetSolveVenn{counts, universe, exact}
+SetVenn => \SetSolveVenn{sets, universe}
 SetDrawVenn => \SetDrawVenn{highlight, fill, show-values}
 SetDrawCartesian => \SetDrawFinite{view=grid}
 SetDrawHasse => \SetDrawFinite{view=hasse}

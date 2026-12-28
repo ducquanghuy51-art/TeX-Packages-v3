@@ -93,7 +93,7 @@ def chay(DT, KHOA, VE, cu_tsv, moi, loi, kiem_lenh):
             return "?"
 
         for h, ks in nguon["ho"].items():  # `backend / lua` là giá trị của khóa `backend`, đã có ở bảng giá trị
-            nguon["ho"][h] = sorted({k.split(" / ")[0] for k in ks})
+            nguon["ho"][h] = sorted({re.split(" ?/ ?", k)[0] for k in ks})
 
         ket_luan = {r["lenh"]: r for r in cu_tsv if r["goi"] == goi}
         nhom, dem = collections.defaultdict(list), collections.Counter()

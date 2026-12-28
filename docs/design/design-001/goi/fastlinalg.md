@@ -5,8 +5,8 @@ Sinh bằng `python3 docs/design/design-001/kiem.py`; sửa ở `cach-viet-moi.t
 | Phần | Số lượng |
 | :--- | :--- |
 | 1. Lệnh cũ | 38: 34 có cách viết mới, 2 đã có cách khác thay, 2 đề nghị không khôi phục |
-| 2. Khóa cũ, đếm theo từng họ | 95 |
-| 3. Giá trị lựa chọn cũ | 36 |
+| 2. Khóa cũ, đếm theo từng họ | 86 |
+| 3. Giá trị lựa chọn cũ | 44 |
 | 4. Trường kết quả cũ | 28 |
 | 5. Gói hiện nay | 5 đối tượng, 13 lệnh, 27 khóa, 42 trường |
 | 6. Chuẩn mới | 5 đối tượng |
@@ -34,7 +34,7 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 | Lệnh cũ | Công dụng | Gói hiện nay | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- | :--- | :--- |
 | `\LPIneqSystem`<br>`` \LPIneqSystem{R}[ineq={x+2*y<=10, 2*x+y<=8, x>=0, y>=0}] `` | Khai báo hệ bất phương trình hai ẩn và xác định miền nghiệm thực. | đủ: đối chiếu 500 ca với gói cũ, theo status.md | `\LPSolveRegion{ineq, vars}` |  |
-| `\LPMatrix`<br>`` \LPMatrix{M}[entries={1/2,2;3,-4/5}] `` | Khai báo ma trận hữu tỉ hoặc tạo kết quả từ một phép toán ma trận. | đủ: đối chiếu 500 ca với gói cũ, theo status.md | `\LPSolveMatrix{entries}`, `\LPSolveMatrix{op=mul, left, right}` |  |
+| `\LPMatrix`<br>`` \LPMatrix{M}[entries={1/2,2;3,-4/5}] `` | Khai báo ma trận hữu tỉ hoặc tạo kết quả từ một phép toán ma trận. | đủ: đối chiếu 500 ca với gói cũ, theo status.md | `\LPSolveMatrix{entries}`, `\LPSolveMatrix{op=mul, left, right}`, `\LPSolveMatrix{op=power, left, power}`, `\LPSolveMatrix{op=smul, left, scalar}`, `\LPSolveMatrix{op=inv, left}` |  |
 | `\LPObjective`<br>`` \LPObjective{F}[expr={40*x+30*y}] `` | Khai báo hàm mục tiêu affine dùng lại trên nhiều miền. | đủ: đối chiếu 500 ca với gói cũ, theo status.md | `\LPSolveObjective{expr, region, goal, integer}` |  |
 | `\LPOptimize`<br>`` \LPOptimize{Opt}[region=R, obj=F, goal=both] `` | Tìm cực trị của một hàm mục tiêu trên miền đã phân tích. | đủ: đối chiếu 500 ca với gói cũ, theo status.md | `\LPSolveObjective{expr, region, goal, integer}` |  |
 | `\LPSolve`<br>`` \LPSolve{Gr} `` | Xử lý đối tượng đã khai báo bằng cấu hình lưu tại thời điểm khai báo. | đủ: đối chiếu 500 ca với gói cũ, theo status.md | `\LPSolveSystem{eq, vars, param, method}` |  |
@@ -53,19 +53,19 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 
 | Lệnh cũ | Công dụng | Gói hiện nay | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- | :--- | :--- |
-| `\LPExplainRegionSteps`<br>`` \LPExplainRegionSteps{R}[style=compact, point={1,1}] `` | In ba bước xác định miền nghiệm bằng đường bờ và điểm thử. | đã bỏ | ? |  |
-| `\LPPrintGaussSteps`<br>`` \LPPrintGaussSteps{Ggauss}[style=system, annotate=false] `` | In vết biến đổi hàng của hệ đã giải bằng Gauss. | đã bỏ | ? |  |
-| `\LPPrintMatrix`<br>`` \LPPrintMatrix{M}[type=bmatrix] `` | Định dạng ma trận hữu tỉ để chèn vào công thức. | đã bỏ | ? |  |
-| `\LPPrintParamDiscussion`<br>`` \LPPrintParamDiscussion{Q}[style=cases] `` | In các trường hợp nghiệm của hệ đã biện luận theo tham số. | đã bỏ | ? |  |
-| `\LPPrintVertexList`<br>`` \LPPrintVertexList{R}[sep=comma] `` | In danh sách các đỉnh hữu hạn của miền theo thứ tự ổn định. | đã bỏ | ? |  |
-| `\LPPrintVertexTable`<br>`` \LPPrintVertexTable{Opt}[style=compact] `` | In bảng đỉnh và giá trị của hàm mục tiêu tại từng đỉnh. | đã bỏ | ? |  |
+| `\LPExplainRegionSteps`<br>`` \LPExplainRegionSteps{R}[style=compact, point={1,1}] `` | In ba bước xác định miền nghiệm bằng đường bờ và điểm thử. | đã bỏ | `\LPPrint{from=R.steps}` |  |
+| `\LPPrintGaussSteps`<br>`` \LPPrintGaussSteps{Ggauss}[style=system, annotate=false] `` | In vết biến đổi hàng của hệ đã giải bằng Gauss. | đã bỏ | `\LPPrint{from=h.steps}` khi giải với `method=gauss` |  |
+| `\LPPrintMatrix`<br>`` \LPPrintMatrix{M}[type=bmatrix] `` | Định dạng ma trận hữu tỉ để chèn vào công thức. | đã bỏ | `\LPPrint{from=M.entries, form}` |  |
+| `\LPPrintParamDiscussion`<br>`` \LPPrintParamDiscussion{Q}[style=cases] `` | In các trường hợp nghiệm của hệ đã biện luận theo tham số. | đã bỏ | `\LPPrint{from=h.cases}` |  |
+| `\LPPrintVertexList`<br>`` \LPPrintVertexList{R}[sep=comma] `` | In danh sách các đỉnh hữu hạn của miền theo thứ tự ổn định. | đã bỏ | `\LPPrint{from=R.vertices}` |  |
+| `\LPPrintVertexTable`<br>`` \LPPrintVertexTable{Opt}[style=compact] `` | In bảng đỉnh và giá trị của hàm mục tiêu tại từng đỉnh. | đã bỏ | `\LPDrawObjective{view=table}`: bảng đỉnh và giá trị |  |
 
 ### 5. Tiện ích CASIO & Cân bằng Phương trình Hóa học
 
 | Lệnh cũ | Công dụng | Gói hiện nay | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- | :--- | :--- |
 | `\LPBalanceChemEq`<br>`` \LPBalanceChemEq[reaction={Fe + O2 -> Fe2O3}, style=system, into=Fe] `` | Cân bằng phương trình hóa học đơn giản bằng hệ bảo toàn nguyên tố. | đủ: đối chiếu 500 ca với gói cũ, theo status.md | `\LPSolveReaction{reaction}` |  |
-| `\LPCasioSystemKeys`<br>`` \LPCasioSystemKeys{G}[model=880] `` | In hướng dẫn nhập hệ hữu tỉ vào chế độ phương trình đồng thời trên máy CASIO. | đã bỏ | ? |  |
+| `\LPCasioSystemKeys`<br>`` \LPCasioSystemKeys{G}[model=880] `` | In hướng dẫn nhập hệ hữu tỉ vào chế độ phương trình đồng thời trên máy CASIO. | đã bỏ | `\LPPrint{from=h.casio-keys}`: dãy phím nhập hệ vào máy tính |  |
 
 ### 6. Vẽ TikZ — Miền nghiệm & Hệ Phương trình
 
@@ -79,7 +79,7 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 
 | Lệnh cũ | Công dụng | Gói hiện nay | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- | :--- | :--- |
-| `\LPDrawLattice`<br>`` \LPDrawLattice{mien}[point-style={circle,fill=black,inner sep=0.9pt}, count-into=\DiemNguyen] `` | Vẽ và đếm điểm nguyên thỏa bộ lọc trong miền nghiệm. | một phần: chỉ còn vài tùy chọn vẽ; mất nhãn đường, chú tọa độ đỉnh, lưới, gạch phần bỏ, gradient, họ đường mức | `\LPDrawRegion{outside=hatch, labels, line-labels, show}` |  |
+| `\LPDrawLattice`<br>`` \LPDrawLattice{mien}[point-style={circle,fill=black,inner sep=0.9pt}, count-into=\DiemNguyen] `` | Vẽ và đếm điểm nguyên thỏa bộ lọc trong miền nghiệm. | một phần: chỉ còn vài tùy chọn vẽ; mất nhãn đường, chú tọa độ đỉnh, lưới, gạch phần bỏ, gradient, họ đường mức | `\LPDrawRegion{show}`, giá trị `lattice`; đếm ở trường Region.lattice |  |
 | `\LPDrawObjective`<br>`` \LPDrawObjective{Q}[levels={max},show-gradient=false] `` | Vẽ các đường mức và hướng tăng của hàm mục tiêu. | một phần: chỉ còn vài tùy chọn vẽ; mất nhãn đường, chú tọa độ đỉnh, lưới, gạch phần bỏ, gradient, họ đường mức | `\LPDrawObjective{levels, show}` |  |
 | `\LPDrawParamLine`<br>`` \LPDrawParamLine[eq={(m-1)*x+y=2*m-1},values={-1,0,2}] `` | Vẽ họ đường thẳng ứng với các giá trị đã chọn của tham số. | đủ: đối chiếu 500 ca với gói cũ, theo status.md | `\LPDrawSystem{param-values}` |  |
 
@@ -109,7 +109,7 @@ Dùng ở: `\LPIneqSystem`, `\LPMatrix`, `\LPObjective`, `\LPOptimize`, `\LPSyst
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
 | `id` | `id` |  |
-| `solve/false`, `solve/true`, `solve/unknown` | ? |  |
+| `solve` | không giữ: `\LPDefine…` chỉ khai, `\LPSolve…` là khai và giải |  |
 
 ### Họ khóa `system`
 
@@ -117,8 +117,12 @@ Dùng ở: `\LPSystem`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `eq`, `method`, `param`, `show-keys`, `vars` | ? |  |
+| `eq` | `eq` |  |
+| `method` | `method` |  |
+| `param` | `param` |  |
+| `show-keys` | trường System.casio-keys |  |
 | `show-steps` | trường `steps` |  |
+| `vars` | `vars` |  |
 
 ### Họ khóa `ineq_system`
 
@@ -126,7 +130,11 @@ Dùng ở: `\LPIneqSystem`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `explain`, `ineq`, `vars`, `vertex-labels`, `window` | ? |  |
+| `explain` | trường Region.steps |  |
+| `ineq` | `ineq` |  |
+| `vars` | `vars` |  |
+| `vertex-labels` | `labels` |  |
+| `window` | `window` |  |
 
 ### Họ khóa `objective`
 
@@ -134,7 +142,8 @@ Dùng ở: `\LPObjective`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `expr`, `vars` | ? |  |
+| `expr` | `expr` |  |
+| `vars` | `vars` |  |
 
 ### Họ khóa `matrix`
 
@@ -142,8 +151,15 @@ Dùng ở: `\LPMatrix`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `a`, `b`, `cols`, `entries`, `op`, `power`, `rows`, `scalar` | ? |  |
+| `a` | `left` |  |
+| `b` | `right` |  |
+| `cols` | `cols` |  |
+| `entries` | `entries` |  |
+| `op` | `op` |  |
+| `power` | `power` |  |
 | `print` | không giữ: muốn in thì gọi `\LPPrint` |  |
+| `rows` | `rows` |  |
+| `scalar` | `scalar` |  |
 
 ### Họ khóa `opt`
 
@@ -151,7 +167,11 @@ Dùng ở: `\LPOptimize`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `domain`, `goal`, `obj`, `region`, `show-table` | ? |  |
+| `domain` | `integer` |  |
+| `goal` | `goal` |  |
+| `obj` | `expr`: tên một Objective đã khai, hoặc biểu thức |  |
+| `region` | `region` |  |
+| `show-table` | `\LPDrawObjective{view=table}` |  |
 
 ### Họ khóa `access`
 
@@ -159,7 +179,7 @@ Dùng ở: `\LPGet`, `\LPPrint`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `fmt/dec`, `fmt/frac`, `fmt/mixed`, `fmt/unknown` | ? |  |
+| `fmt` | `form` |  |
 | `id` | `id` |  |
 | `into` | `\LPGet` với `into` |  |
 
@@ -179,8 +199,16 @@ Dùng ở: `\LPCasioSystemKeys`, `\LPExplainRegionSteps`, `\LPPrintGaussSteps`, 
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `annotate/false`, `annotate/true`, `annotate/unknown`, `display`, `highlight`, `model`, `point`, `sep`, `show-determinants/false`, `show-determinants/true`, `show-determinants/unknown`, `style`, `type` | ? |  |
+| `annotate` | `form`: kèm hay không kèm kí hiệu biến đổi hàng |  |
+| `display` | không giữ: đặt lệnh trong môi trường công thức của LaTeX |  |
+| `highlight` | `highlight` |  |
 | `id` | `id` |  |
+| `model` | không giữ: dãy phím viết cho dòng máy đang dùng phổ biến ở Việt Nam |  |
+| `point` | `test-points` |  |
+| `sep` | không giữ: danh sách in theo `locale` |  |
+| `show-determinants` | trường System.cramer-dets |  |
+| `style` | `form`: hệ, ma trận hay trường hợp |  |
+| `type` | `form`: ngoặc vuông, ngoặc tròn hay gạch đứng |  |
 
 ### Họ khóa `chemical`
 
@@ -189,7 +217,8 @@ Dùng ở: `\LPBalanceChemEq`.
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
 | `into` | `\LPGet` với `into` |  |
-| `reaction`, `style` | ? |  |
+| `reaction` | `reaction` |  |
+| `style` | `form` |  |
 
 ### Họ khóa `vẽ`
 
@@ -197,11 +226,39 @@ Dùng ở: `\LPDrawLattice`, `\LPDrawObjective`, `\LPDrawParamLine`, `\LPDrawReg
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `align`, `aspect-ratio`, `auto-origin`, `auto-verify`, `axes`, `boundary-mode`, `eq`, `exclude-mode`, `filter`, `gradient-mode`, `grid`, `hatch-colors`, `highlight-optimal`, `label-values`, `level-mode`, `levels`, `line-labels`, `mode`, `optimize-obj`, `param`, `points`, `show-gradient`, `show-intercepts`, `show-pivot`, `show-projections`, `show-vertices`, `stagger-ticks`, `step`, `tick-step`, `values`, `vars`, `vertex-labels`, `window`, `window-padding` | ? |  |
+| `align`, `aspect-ratio` | không giữ: tỉ lệ hai trục luôn bằng nhau, đặt hình bằng LaTeX |  |
+| `auto-origin`, `stagger-ticks`, `tick-step` | `ticks` |  |
+| `auto-verify` | trường Region.points-inside; dấu đúng sai hiện theo `test-points` |  |
+| `axes` | `axes` |  |
+| `boundary-mode` | không giữ: bờ lấy dấu bằng vẽ liền, không lấy vẽ đứt |  |
 | `canvas-style` | màu nền lấy từ `theme` |  |
+| `eq` | `eq` |  |
+| `exclude-mode` | `outside` |  |
 | `export-coords` | `\LPExport` với `format` |  |
+| `filter` | `show`: giá trị `lattice`, `lattice-interior`, `lattice-boundary` |  |
+| `gradient-mode`, `show-gradient` | `show`: giá trị `gradient` |  |
+| `grid` | `grid` |  |
+| `hatch-colors` | `style` |  |
+| `highlight-optimal` | `highlight` |  |
+| `label-values` | `show-values` |  |
+| `level-mode`, `levels` | `levels` |  |
+| `line-labels` | `line-labels` |  |
+| `mode` | không giữ: vẽ miền luôn có cả bờ và phần bị loại; chỉ vẽ đường thì dùng `\LPDrawSystem{show}` |  |
+| `optimize-obj` | `\LPDrawObjective` trong cùng TCFigure |  |
+| `param` | `param` |  |
+| `points` | `test-points` |  |
 | `prefix` | không giữ: điểm trong TCFigure mang đúng `id` đã đặt |  |
 | `print` | không giữ: muốn in thì gọi `\LPPrint` |  |
+| `show-intercepts` | `show`: giá trị `intercepts` |  |
+| `show-pivot` | `show`: giá trị `pivot`: điểm cố định của họ đường |  |
+| `show-projections` | `show`: giá trị `projections` |  |
+| `show-vertices` | `show`: giá trị `vertices` |  |
+| `step` | `draw-step` |  |
+| `values` | `param-values` |  |
+| `vars` | `vars` |  |
+| `vertex-labels` | `labels` |  |
+| `window` | `window` |  |
+| `window-padding` | `padding` |  |
 
 ## 3. Giá trị lựa chọn cũ
 
@@ -209,61 +266,86 @@ Dùng ở: `\LPDrawLattice`, `\LPDrawObjective`, `\LPDrawParamLine`, `\LPDrawReg
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `add`, `scale`, `swap` | ? |  |
+| `add` | `op=add` |  |
+| `sub` | `op=sub` |  |
+| `mul` | `op=mul` |  |
+| `smul` | `op=smul` |  |
+| `power` | `op=power` |  |
+| `transpose` | `op=transpose` |  |
+| `inv` | `op=inv` |  |
+| `det` | trường Matrix.det |  |
+| `rank` | trường Matrix.rank |  |
+| `trace` | trường Matrix.trace |  |
+| `dot` | `op=dot`, kết quả ở trường Matrix.value |  |
 
 ### `method` của `\LPSystem`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `cramer`, `gauss`, `inverse` | ? |  |
+| `cramer` | `method=cramer` |  |
+| `gauss` | `method=gauss` |  |
+| `inverse` | `method=inverse` |  |
 
 ### `goal` của `\LPOptimize`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `both`, `max`, `min` | ? |  |
+| `both` | `goal=both` |  |
+| `max` | `goal=max` |  |
+| `min` | `goal=min` |  |
 
 ### `domain` của `\LPOptimize`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `integer`, `real` | ? |  |
+| `integer` | `integer` |  |
+| `real` | bỏ khóa `integer` |  |
 
 ### `exclude-mode`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `band`, `complement`, `full-hatch`, `none` | ? |  |
+| `band` | `outside=band` |  |
+| `complement` | `outside=fill` |  |
+| `full-hatch` | `outside=hatch` |  |
+| `none` | `outside=none` |  |
 
 ### `line-labels`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `eq`, `id`, `none` | ? |  |
+| `eq` | `line-labels`: phương trình |  |
+| `id` | `line-labels`: tên d1, d2, … |  |
+| `none` | `line-labels`: tắt |  |
 
 ### `vertex-labels`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `both`, `coords`, `name` | ? |  |
+| `both`, `coords`, `name` | `labels`: tên, tọa độ, hay cả hai |  |
 
 ### `filter` của `\LPDrawLattice`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `boundary`, `feasible`, `interior` | ? |  |
+| `boundary` | `show`: giá trị `lattice-boundary` |  |
+| `feasible` | `show`: giá trị `lattice` |  |
+| `interior` | `show`: giá trị `lattice-interior` |  |
 
 ### `align`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `center`, `left`, `right` | ? |  |
+| `center`, `left`, `right` | không giữ: đặt hình bằng LaTeX |  |
 
 ### khóa `fmt`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `dec`, `frac`, `mixed`, `unknown` | ? |  |
+| `dec` | `form`: số thập phân |  |
+| `frac` | `form`: phân số |  |
+| `mixed` | `form`: hỗn số |  |
+| `unknown` | không giữ: báo lỗi khi viết sai |  |
 
 ### khóa `on-error`
 
@@ -286,7 +368,30 @@ Các trường được đọc trong bài test và tài liệu của gói cũ. `
 
 | Trường cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `area`, `cell.N.N`, `coeff.x`, `coeff.y`, `coefficient.N`, `det`, `dim`, `eq.N.coeff.x.param`, `is-bounded`, `is-empty`, `lattice-count`, `max`, `max-point`, `max-status`, `min`, `min-point`, `min-status`, `rank`, `reaction`, `rows`, `solution.x.coeff.y`, `status`, `trace`, `vertex-count`, `vertex.N`, `vertex.N.included`, `x`, `y` | ? |  |
+| `area` | trường Region.area |  |
+| `cell.N.N` | trường Matrix.entries |  |
+| `coeff.x`, `coeff.y` | trường Objective.coeffs |  |
+| `coefficient.N` | trường Reaction.coefficients |  |
+| `det` | trường System.det, Matrix.det |  |
+| `dim`, `rows` | trường Matrix.rows, Matrix.cols |  |
+| `eq.N.coeff.x.param`, `solution.x.coeff.y` | trường System.det-polys, System.general-solution |  |
+| `is-bounded` | trường Region.is-bounded |  |
+| `is-empty` | trường Region.is-empty |  |
+| `lattice-count` | trường Region.lattice |  |
+| `max` | trường Objective.max-value |  |
+| `max-point` | trường Objective.max-point |  |
+| `max-status` | trường Objective.max-status |  |
+| `min` | trường Objective.min-value |  |
+| `min-point` | trường Objective.min-point |  |
+| `min-status` | trường Objective.min-status |  |
+| `rank` | trường System.rank, Matrix.rank |  |
+| `reaction` | trường Reaction.equation |  |
+| `status` | trường System.status, Region.status |  |
+| `trace` | trường Matrix.trace |  |
+| `vertex-count` | trường Region.vertex-count |  |
+| `vertex.N` | trường Region.vertices |  |
+| `vertex.N.included` | trường Region.vertex-in |  |
+| `x`, `y` | trường System.solution: `\LPVal{h.solution.x}` |  |
 
 ## 5. Gói hiện nay
 
@@ -295,7 +400,7 @@ Các trường được đọc trong bài test và tài liệu của gói cũ. `
 | Loại | Hiện nay | Chuẩn mới |
 | :--- | :--- | :--- |
 | nhập | `eq`, `vars`, `param`, `method` | giữ |
-| vẽ | `values` | ? |
+| vẽ | `values` | `param-values` |
 | vẽ | `window` | giữ |
 | trường | `status`, `rank`, `rank-augmented`, `det`, `solution`, `cramer-dets`, `inverse`, `free-vars`, `general-solution`, `det-polys`, `generic-status`, `cases` | giữ |
 
@@ -311,9 +416,11 @@ Các trường được đọc trong bài test và tài liệu của gói cũ. `
 | Loại | Hiện nay | Chuẩn mới |
 | :--- | :--- | :--- |
 | nhập | `ineq`, `vars` | giữ |
-| nhập | `points` | ? |
+| nhập | `points` | `test-points` |
 | vẽ | `window`, `show` | giữ |
-| vẽ | `step`, `show-projections`, `beamer` | ? |
+| vẽ | `step` | `draw-step` |
+| vẽ | `show-projections` | `show`: giá trị `projections` |
+| vẽ | `beamer` | `overlay` |
 | trường | `status`, `vertex-count`, `vertices`, `vertex-names`, `vertex-in`, `area`, `lattice`, `points-inside` | giữ |
 
 ### `Objective`: `\LPDefineObjective`, `\LPSolveObjective`, `\LPDrawObjective`
@@ -321,7 +428,7 @@ Các trường được đọc trong bài test và tài liệu của gói cũ. `
 | Loại | Hiện nay | Chuẩn mới |
 | :--- | :--- | :--- |
 | nhập | `expr`, `vars`, `region`, `goal` | giữ |
-| nhập | `domain` | ? |
+| nhập | `domain` | `integer` |
 | vẽ | `window` | giữ |
 | trường | `coeffs`, `max-status`, `max-value`, `max-point`, `max-unique`, `min-status`, `min-value`, `min-point`, `min-unique`, `vertex-values` | giữ |
 
@@ -338,8 +445,8 @@ Kiểu nhập, khóa, trường của từng đối tượng: [phụ lục B](..
 
 | Lệnh | Nghĩa | Kiểu nhập | Khóa | Trường | Gói hiện nay |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `\LPDefineSystem`, `\LPSolveSystem`, `\LPDrawSystem` | Hệ phương trình tuyến tính | 1 | 4 | 12 | có, sẽ mở rộng |
-| `\LPDefineMatrix`, `\LPSolveMatrix`, `\LPDrawMatrix` | Ma trận | 5 | 8 | 6 | có, sẽ mở rộng |
-| `\LPDefineRegion`, `\LPSolveRegion`, `\LPDrawRegion` | Miền nghiệm của hệ bất phương trình bậc nhất hai ẩn | 1 | 3 | 11 | có, sẽ mở rộng |
-| `\LPDefineObjective`, `\LPSolveObjective`, `\LPDrawObjective` | Giá trị lớn nhất, nhỏ nhất trên miền nghiệm | 1 | 5 | 10 | có, sẽ mở rộng |
+| `\LPDefineSystem`, `\LPSolveSystem`, `\LPDrawSystem` | Hệ phương trình tuyến tính | 1 | 4 | 14 | có, sẽ mở rộng |
+| `\LPDefineMatrix`, `\LPSolveMatrix`, `\LPDrawMatrix` | Ma trận | 5 | 8 | 8 | có, sẽ mở rộng |
+| `\LPDefineRegion`, `\LPSolveRegion`, `\LPDrawRegion` | Miền nghiệm của hệ bất phương trình bậc nhất hai ẩn | 1 | 3 | 12 | có, sẽ mở rộng |
+| `\LPDefineObjective`, `\LPSolveObjective`, `\LPDrawObjective` | Giá trị lớn nhất, nhỏ nhất trên miền nghiệm | 1 | 5 | 11 | có, sẽ mở rộng |
 | `\LPDefineReaction`, `\LPSolveReaction`, `\LPDrawReaction` | Cân bằng phương trình hóa học | 1 | 1 | 6 | có, sẽ mở rộng |
