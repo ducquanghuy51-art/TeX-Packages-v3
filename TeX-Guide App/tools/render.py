@@ -125,15 +125,16 @@ WHOLE = {"cover", "toc", "chapter"}   # lệnh tự mở trang: lấy cả trang
 
 BLANKS = 4                            # trang trống để so: hai trang cho mỗi phía trái, phải
 FOOT = 0.9                            # dưới mức này của trang là chân trang
+EDGE = 0.05                           # nhãn dán ở mép giấy không phải của lệnh
 
 
 def book_document(commands):
-    """Mọi lệnh Book*, mỗi lệnh một trang, có mốc đầu và cuối để cắt ảnh; sau trang mở chương là các trang trống."""
+    """Mọi lệnh Book*, mỗi lệnh một trang, có mốc đầu và cuối để cắt ảnh; sau mục đầu tiên là các trang trống."""
     lines = ["\\documentclass[style=none,mode=student]{tsbook}", MARKS, "\\begin{document}"]
     for x in commands:
         lines += ["\\clearpage" if x["id"] in WHOLE else "\\clearpage\\null\\vskip2\\baselineskip",
                   f"\\GuideMark{{{x['id']}|0}}", x["code"], "\\par", f"\\GuideMark{{{x['id']}|1}}", "\\BookSetup{solutions=auto,answers=auto}"]
-        if x["id"] == "chapter":
+        if x["id"] == "section":
             lines += [f"\\clearpage\\null\\GuideMark{{trong-{n}|0}}" for n in range(BLANKS)]
     return "\n".join([*lines, "\\end{document}", ""])
 
@@ -167,16 +168,28 @@ class Cutter:
     def ink(self, number):
         blank, moving = self.blank[number % 2]
         page = self.pages[number - 1]
-        return self.chops.subtract(self.differ(page, blank), moving) if page.size == blank.size else self.new("L", page.size, 255)
+        ground = max(page.resize((60, 60), 0).getcolors(3600))[1]
+        own = self.differ(page, self.new("RGB", page.size, ground))   # trang riêng có thể bỏ nền trang trí: chỗ trống không phải nội dung
+        ink = self.chops.darker(self.chops.subtract(self.differ(page, blank), moving), own) if page.size == blank.size else own
+        for edge in (0, page.width - round(EDGE * page.width)):
+            ink.paste(0, (edge, 0, edge + round(EDGE * page.width), page.height))
+        return ink
 
     def whole(self, name):
         """Trang đầu tiên có nội dung, dành cho lệnh tự mở trang."""
         first = self.marks[name][0][0]
         for number in range(first, min(first + 3, len(self.pages)) + 1):
             ink = self.ink(number)
-            if ink.histogram()[255] > 0.0015 * ink.width * ink.height:
+            if sum(ink.histogram()[1:]) > 0.0015 * ink.width * ink.height:
                 return self.pages[number - 1]
         return None
+
+    @staticmethod
+    def climb(ink, row, gap=16):
+        """Dời mép trên lên tới khi gặp dải trống cao `gap`, để không cắt ngang nội dung."""
+        while row > gap and ink.crop((0, row - gap, ink.width, row)).getbbox():
+            row -= 1
+        return row
 
     def cut(self, name, pad=14):
         (first, start), (last, end) = self.marks[name]
@@ -188,7 +201,7 @@ class Cutter:
             lower = page.height - end * DPI + 4 if number == last and shared else page.height * FOOT
             if lower <= upper:
                 continue
-            upper = max(0, round(upper))
+            upper = self.climb(ink, max(0, round(upper))) if number != first else max(0, round(upper))
             if box := ink.crop((0, upper, page.width, round(lower))).getbbox():
                 parts.append(page.crop((max(0, box[0] - pad), max(0, upper + box[1] - pad), min(page.width, box[2] + pad), min(page.height, upper + box[3] + pad))))
         if not parts:

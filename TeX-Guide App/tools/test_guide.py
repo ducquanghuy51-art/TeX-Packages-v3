@@ -78,7 +78,7 @@ class Book(unittest.TestCase):
             paths = []
             for n in range(1, 6):
                 page = Image.new("RGB", (400, 600), "white")
-                page.paste("blue", (380, 300, 380 + 3 * n, 310))   # số trang ở mép
+                page.paste("blue", (300, 300, 300 + 3 * n, 310))   # số trang giữa trang
                 if n == 5:
                     page.paste("black", (50, 100, 90, 200))
                 paths.append(Path(folder) / f"t-{n}.png")
