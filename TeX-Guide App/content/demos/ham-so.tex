@@ -1,0 +1,71 @@
+% title: Chương sách về hàm số
+% about: Một chương ngắn có ví dụ, bài tập và đáp án. Mọi con số và hình đều do thư viện tính toán sinh ra; đổi công thức ở đầu tệp thì lời giải, đáp án và đồ thị đổi theo.
+% uses: fastfunc, fastprob
+\documentclass[style=none,mode=student]{tsbook}
+\usepackage[draw]{fastfunc}
+\usepackage[draw]{fastprob}
+\BookSetup{title={Hàm số và xác suất}, author={Nhóm Biên soạn}, year=2026}
+
+% Khai bài toán một lần; bên dưới chỉ gọi lại kết quả.
+\CalcSolveFunction{id=f, expr={x^3 - 3*x^2 - x + 3}}
+\CalcSolveCalculus{id=t, func={x^3 - 2*x}, op=deriv, eval-at=1/2}
+\CalcSolveCalculus{id=s, func={x^2 + 1}, op=area, lower-bound=0, upper-bound=3}
+\ProbSolveClassical{id=p, favorable={C(5,2)}, omega={C(10,2)}, complement=true}
+
+\begin{document}
+\BookChapter[short={Hàm số}, intro={Từ một công thức, ta tìm nghiệm, vẽ đồ thị rồi tính diện tích.}]{Hàm số và đồ thị}
+
+\BookSection{Đọc đồ thị}
+
+\begin{BookDefinition}[title={Nghiệm của hàm số}]
+  Số $x_0$ là nghiệm của hàm số $f$ nếu $f(x_0) = 0$. Khi đó đồ thị cắt trục hoành tại điểm có hoành độ $x_0$.
+\end{BookDefinition}
+
+\begin{BookExample}[title={Khảo sát hàm bậc ba}]
+  Tìm các giao điểm của đồ thị $y = x^3 - 3x^2 - x + 3$ với trục hoành.
+  \begin{BookSolution}
+    Phân tích $y = (x+1)(x-1)(x-3)$. Các hoành độ giao điểm là $\CalcPrint{from=f.roots}$.
+  \end{BookSolution}
+\end{BookExample}
+
+\begin{BookFigure}[caption={Đồ thị $y = x^3 - 3x^2 - x + 3$}]
+  \CalcDrawFunction{id=f}
+\end{BookFigure}
+
+\BookSection{Tiếp tuyến và diện tích}
+
+\begin{BookFigure}[caption={Tiếp tuyến của $y = x^3 - 2x$ tại $x = \frac12$}]
+  \CalcDrawCalculus{id=t}
+\end{BookFigure}
+
+\begin{BookExercise}[title={Luyện tập}]
+  \begin{BookQuestion}[type=mcq, level=recall]
+    Hệ số góc của tiếp tuyến với đồ thị $y = x^3 - 2x$ tại $x = \frac12$ là
+    \BookChoice{$-2$}
+    \BookChoice[correct]{$\CalcPrint{from=t.result}$}
+    \BookChoice{$\frac34$}
+    \BookChoice{$2$}
+    \begin{BookSolution}
+      $y' = 3x^2 - 2$, thay $x = \frac12$ được $\CalcPrint{from=t.result}$.
+    \end{BookSolution}
+  \end{BookQuestion}
+  \begin{BookQuestion}[type=short, level=understand]
+    Tính diện tích hình phẳng giới hạn bởi $y = x^2 + 1$, trục hoành và hai đường thẳng $x = 0$, $x = 3$.
+    \BookAnswer{$\CalcPrint{from=s.result}$}
+    \begin{BookSolution}
+      $\displaystyle\int_0^3 (x^2+1)\,dx = \CalcPrint{from=s.result}$.
+    \end{BookSolution}
+  \end{BookQuestion}
+  \begin{BookQuestion}[type=short, level=apply]
+    Hộp có 10 quả bóng, trong đó 5 quả đỏ. Lấy ngẫu nhiên 2 quả. Tính xác suất cả hai quả cùng đỏ.
+    \BookAnswer{$\ProbPrint{from=p.prob}$}
+    \begin{BookSolution}
+      Có $\ProbPrint{from=p.n-omega}$ cách lấy, trong đó $\ProbPrint{from=p.n-a}$ cách lấy được hai quả đỏ.
+      Xác suất là $\ProbPrint{from=p.prob}$.
+    \end{BookSolution}
+  \end{BookQuestion}
+\end{BookExercise}
+
+\BookPrintAnswers
+\BookPrintSolutions
+\end{document}

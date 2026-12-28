@@ -1,0 +1,48 @@
+<!-- title: Một lệnh đi qua những đâu -->
+<!-- area: dev -->
+<p class="lead">Theo dấu <code>\ProbSolveTree</code> rồi <code>\ProbDrawTree</code>, từ lúc đọc khóa đến lúc hình lên trang.</p>
+<div class="flow">
+<div><b>Đọc khóa</b><span>Gộp thiết lập, preset và khóa của lệnh, rồi kiểm</span></div>
+<div><b>Mở giao dịch</b><span>Mọi thứ ghi vào bộ đệm, chưa đụng tới kho</span></div>
+<div><b>Giải</b><span>Phân số chính xác, không qua số thực</span></div>
+<div><b>Ghi kho</b><span>Không lỗi thì ghi một lần; có lỗi thì bỏ hết</span></div>
+<div><b>Vẽ</b><span>Đọc kho, tô theo vai trò của theme</span></div>
+</div>
+<h2>1. Khai báo sinh ra lệnh</h2>
+<p>Người viết gói chỉ khai đối tượng trong <src path="TeX-Compute Library/ProbCompute/package.toml" find="[objects.Tree]">package.toml</src>. Công cụ <src path="TeX-Compute Library/tools/tcgen.py">tcgen.py</src> sinh tệp API từ đó, nên không sửa tay tệp này. Vì vậy mọi lệnh đều có cùng một khung:</p>
+<code-from path="TeX-Compute Library/ProbCompute/src/fastprob-api.dtx" from="\tc_command_new:nnn { ProbSolveTree }" to="\tc_command_new:nnn { ProbDrawTree }"></code-from>
+<h2>2. Đọc khóa</h2>
+<p><src path="TeX-Compute Library/core/src/tccore-command.dtx" find="\cs_new_protected:Npn \tc_command_run:nn">\tc_command_run:nn</src> chạy cho mọi lệnh. Giá trị được gộp theo thứ tự, cái sau đè cái trước:</p>
+<ol><li>mặc định của khóa và <code>\ProbSetup</code>;</li><li>bộ đặt sẵn ở khóa <code>preset</code>;</li><li>khóa viết ngay trong lệnh.</li></ol>
+<p>Khóa lạ, khóa lặp và khóa bắt buộc còn thiếu bị báo lỗi ở bước này. Khi có lỗi, phần thân lệnh không chạy.</p>
+<h2>3. Giao dịch trên kho</h2>
+<p><src path="TeX-Compute Library/core/src/tccore-object.dtx" find="\cs_new_protected:Npn \tc_object_begin:nnnn">\tc_object_begin:nnnn</src> mở giao dịch ở một trong ba chế độ <code>define</code>, <code>solve</code>, <code>draw</code>. Bộ giải chỉ ghi vào bộ đệm. Khi đóng, bộ đệm được chép sang kho nếu không có lỗi nào:</p>
+<code-from path="TeX-Compute Library/core/src/tccore-object.dtx" from="\cs_new_protected:Npn \tc_object_commit:" to="\cs_new:Npn \tc_object_id:"></code-from>
+<p>Nhờ vậy một lệnh hỏng không để lại đối tượng dở dang. Chế độ <code>draw</code> chỉ đọc: hình không thể làm đổi kết quả đã tính.</p>
+<h2>4. Giải</h2>
+<p><src path="TeX-Compute Library/ProbCompute/src/fastprob-tree.dtx" find="\cs_new_protected:Npn \fastprob_tree_solve:">\fastprob_tree_solve:</src> đọc nhánh từ bộ đệm rồi rẽ theo khóa <code>ask</code>. Xác suất là cặp tử số, mẫu số nguyên lớn. Các phép tính nằm ở lõi:</p>
+<table>
+<tr><th>Hàm</th><th>Việc</th></tr>
+<tr><td><src path="TeX-Compute Library/core/src/tccore-rat.dtx" find="\cs_new:Npn \tc_rat_add:nn">\tc_rat_add:nn</src></td><td>Cộng hai phân số</td></tr>
+<tr><td><src path="TeX-Compute Library/core/src/tccore-rat.dtx" find="\cs_new:Npn \tc_rat_mul:nn">\tc_rat_mul:nn</src></td><td>Nhân hai phân số</td></tr>
+<tr><td><src path="TeX-Compute Library/core/src/tccore-rat.dtx" find="\cs_new:Npn \tc_rat_div:nn">\tc_rat_div:nn</src></td><td>Chia hai phân số</td></tr>
+</table>
+<h2>5. Vẽ</h2>
+<p><src path="TeX-Compute Library/ProbCompute/drivers/fastprob-draw-tree.dtx" find="\cs_new_protected:Npn \fastprob_tree_draw:">\fastprob_tree_draw:</src> chỉ biết vai trò, như <code>tree.node</code> hay <code>tree.edge</code>, không biết màu. <src path="TeX-Compute Library/core/src/tccore-draw.dtx" find="\cs_new_protected:Npn \tc_draw_scope:n">\tc_draw_scope:n</src> mở nhóm, nạp theme và phần ghi đè ở khóa <code>style</code>, rồi mới gọi hàm vẽ:</p>
+<code-from path="TeX-Compute Library/core/src/tccore-draw.dtx" from="\cs_new_protected:Npn \tc_draw_scope:n" to="%    \end{macrocode}"></code-from>
+<h2>Muốn đổi thì sửa ở đâu</h2>
+<table>
+<tr><th>Muốn đổi</th><th>Sửa ở</th></tr>
+<tr><td>Thêm khóa hoặc trường kết quả</td><td><src path="TeX-Compute Library/ProbCompute/package.toml" find="[objects.Tree]">package.toml</src> và <src path="TeX-Compute Library/keys.toml">keys.toml</src>, rồi chạy lại công cụ sinh</td></tr>
+<tr><td>Cách giải</td><td><src path="TeX-Compute Library/ProbCompute/src/fastprob-tree.dtx">fastprob-tree.dtx</src></td></tr>
+<tr><td>Vị trí, hình dạng khi vẽ</td><td><src path="TeX-Compute Library/ProbCompute/drivers/fastprob-draw-tree.dtx">fastprob-draw-tree.dtx</src></td></tr>
+<tr><td>Màu, nét, cỡ chữ của hình</td><td>theme, ví dụ <src path="TeX-Compute Library/core/src/tctheme-default.dtx">tctheme-default.dtx</src></td></tr>
+</table>
+<h2>Kiểm lại sau khi sửa</h2>
+<table>
+<tr><th>Phép kiểm</th><th>Bắt được gì</th></tr>
+<tr><td><src path="TeX-Compute Library/ProbCompute/testfiles">testfiles</src>, chạy bằng <code>l3build check</code></td><td>Kết quả hoặc thông báo khác với bản đã chốt, trên pdfTeX, XeTeX, LuaTeX</td></tr>
+<tr><td><src path="TeX-Compute Library/ProbCompute/oracle/tree.py">oracle/tree.py</src></td><td>Sai số học: đối chiếu với lời giải Python viết độc lập</td></tr>
+<tr><td><src path="scripts/draw_atlas.py">draw_atlas.py</src></td><td>Hình sai toán: chấm từng nét vẽ theo đặc tả</td></tr>
+</table>
+<p>Các phép kiểm chạy trên GitHub Actions. Kết quả nằm ở nhánh <code>ci-report</code>.</p>

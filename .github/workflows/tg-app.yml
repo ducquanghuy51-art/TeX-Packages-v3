@@ -1,0 +1,89 @@
+name: TeX Guide
+
+on:
+  push:
+    paths:
+      - "TeX-Guide App/**"
+      - "TeX-Compute Library/**"
+      - "TeX-Style Library/**"
+      - "docs/plans/**"
+      - ".github/workflows/tg-app.yml"
+      - ".github/scripts/report.sh"
+  workflow_dispatch:
+  schedule:
+    - cron: "41 20 * * 6"   # hằng tuần, để bảng tình trạng kiểm định không cũ
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tg-app-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  APP: TeX-Guide App
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write   # report.sh đẩy bản xem trước lên nhánh ci-report
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pillow markdown
+      - name: Đọc báo cáo kiểm định
+        run: git fetch -q --depth 1 --filter=blob:none origin +ci-report:refs/remotes/origin/ci-report || echo "chưa có nhánh ci-report"
+      - name: Kiểm nội dung
+        run: |
+          set -o pipefail
+          python -m unittest discover -s "$APP/tools" 2>&1 | tee "$RUNNER_TEMP/guide.txt"
+          python "$APP/tools/guide.py" check 2>&1 | tee -a "$RUNNER_TEMP/guide.txt"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends poppler-utils
+      - uses: TeX-Live/setup-texlive-action@v3
+        with:   # cùng bản và cùng danh sách gói với ts-style.yml để dùng chung bộ nhớ đệm
+          version: 2025
+          package-file: TeX-Style Library/tools/texlive.txt
+      - name: Dựng app
+        run: |
+          set -o pipefail
+          luaotfload-tool --update --quiet
+          mkdir -p "$RUNNER_TEMP/preview"
+          python "$APP/tools/guide.py" build --out "$RUNNER_TEMP/preview/guide" --logs "$RUNNER_TEMP/preview/guide-check/logs" 2>&1 | tee -a "$RUNNER_TEMP/guide.txt"
+      - name: Mở mọi trang bằng trình duyệt
+        run: |
+          set -o pipefail
+          cd "$RUNNER_TEMP" && npm install --silent --no-save playwright && npx playwright install --with-deps chromium > /dev/null
+          NODE_PATH="$RUNNER_TEMP/node_modules" node "$GITHUB_WORKSPACE/$APP/tools/browser_check.js" "$RUNNER_TEMP/preview/guide" "$RUNNER_TEMP/preview/guide-check" 2>&1 | tee -a "$RUNNER_TEMP/guide.txt"
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: ${{ runner.temp }}/preview/guide
+      - name: Đưa bản xem trước lên ci-report
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PREVIEW_DIR: ${{ runner.temp }}/preview
+          PREVIEW_REPLACE: guide
+        run: |
+          cat "$RUNNER_TEMP/guide.txt" >> "$GITHUB_STEP_SUMMARY" || true
+          bash .github/scripts/report.sh guide "$RUNNER_TEMP/guide.txt" "${{ job.status }}"
+
+  # Cần bật một lần: Settings > Pages > Source: GitHub Actions.
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4

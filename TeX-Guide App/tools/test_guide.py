@@ -1,0 +1,67 @@
+"""Kiểm phần đọc nguồn và ghép dữ liệu; không cần TeX."""
+import re
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import render  # noqa: E402
+import sources  # noqa: E402
+
+
+class Examples(unittest.TestCase):
+    def test_reads_intro_title_note_and_code(self):
+        intros, found = sources.parse_examples("%# A | giới thiệu\n%! A: tên\n%> ghi chú\n\\PSolveA{id=x}\nchữ\n")
+        self.assertEqual(intros, {"A": "giới thiệu"})
+        self.assertEqual(found, [{"object": "A", "title": "tên", "note": "ghi chú", "code": "\\PSolveA{id=x}\nchữ"}])
+
+    def test_code_outside_example_is_refused(self):
+        with self.assertRaises(sources.Problem):
+            sources.parse_examples("chữ lạc\n")
+
+    def test_calls_find_object_and_id(self):
+        self.assertEqual(sources.calls("\\ProbSolveRV{ id = x1, dist={}}", "Prob", "Solve"), [("RV", "x1")])
+
+    def test_drafts_of_every_package_name_real_objects(self):
+        """Ví dụ nháp của gói chưa đưa vào app vẫn phải phủ đủ đối tượng."""
+        for name, (_, data) in sources.packages().items():
+            path = sources.CONTENT / "compute" / f"{name}.tex"
+            intros, found = sources.parse_examples(path.read_text(encoding="utf-8"), name)
+            self.assertEqual(set(intros), set(data["objects"]), name)
+            self.assertEqual({x["object"] for x in found}, set(data["objects"]), name)
+
+
+class Document(unittest.TestCase):
+    def test_each_page_has_a_role(self):
+        data = sources.compute_package("fastprob")
+        text, pages = render.example_document(data, ["default"])
+        self.assertEqual(len(pages), text.count("\\begin{GuidePage}") + text.count("\\begingroup\\TCTheme"))
+        self.assertEqual(len(pages), len(set(pages)))
+
+    def test_values_keep_bars_inside_the_value(self):
+        self.assertEqual(render.read_values("Tree-0|prob|1/2\nTree-0|q|A|B\n"), {"Tree-0": {"prob": "1/2", "q": "A|B"}})
+
+
+class Links(unittest.TestCase):
+    def test_line_numbers_point_at_the_definition(self):
+        path = "TeX-Compute Library/core/src/tccore-object.dtx"
+        line = sources.line_of(path, "\\cs_new_protected:Npn \\tc_object_commit:")
+        self.assertIn("tc_object_commit:", (sources.ROOT / path).read_text(encoding="utf-8").splitlines()[line - 1])
+
+    def test_missing_target_is_an_error(self):
+        with self.assertRaises(sources.Problem):
+            sources.source_url("khong/co.tex")
+
+    def test_articles_have_no_leftover_tags(self):
+        for name in sources.GUIDE["pages"]:
+            self.assertIsNone(re.search(r"<(src|code-from)\b", sources.article(name)["body"]), name)
+
+    def test_choices_in_notes_are_real_values(self):
+        for package, things in sources.NOTES.items():
+            for name, note in things.items():
+                for key, values in note.get("choices", {}).items():
+                    self.assertLessEqual(set(values), set(sources.KEYS[key]["choices"]), f"{package}.{name}.{key}")
+
+
+if __name__ == "__main__":
+    unittest.main()

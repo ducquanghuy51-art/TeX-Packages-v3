@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Dựng app TeX Guide (plan-018).
+
+    python tools/guide.py check                 # kiểm nội dung, không cần TeX
+    python tools/guide.py build --out DIR       # dựng đủ app; cần TeX Live và poppler, chạy trên GitHub Actions
+    python tools/guide.py build --out DIR --draft   # chỉ dựng khung: không biên dịch, chỗ có kết quả sẽ để trống
+"""
+import argparse
+import json
+import shutil
+import sys
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import render  # noqa: E402
+import sources  # noqa: E402
+
+
+def collect():
+    """Mọi dữ liệu đọc được mà không cần TeX. Lỗi nội dung dừng ở đây."""
+    guide = sources.GUIDE
+    data = {"compute": {n: sources.compute_package(n) for n in guide["compute"]},
+            "pages": {n: sources.article(n) for n in guide["pages"]}, "demos": {n: sources.demo(n) for n in guide["demos"]}, "styles": {}}
+    found = sources.styles()
+    for style in guide["styles"]:
+        root, manifest = found[style]
+        page = sources.style_card(style, root, manifest)
+        for key, name in (("usage", "user-guide.md"), ("api", "api-reference.md")):
+            path = root / "docs" / name
+            page[key] = sources.markdown_page(path) if path.is_file() else ""
+        data["styles"][style] = page
+    data["index"] = {
+        "compute": sources.compute_index(), "styles": [sources.style_card(s, *x) for s, x in found.items()],
+        "demos": [{k: d[k] for k in ("id", "title", "about", "uses")} for d in data["demos"].values()],
+        "pages": [{k: p[k] for k in ("id", "title", "area")} for p in data["pages"].values()],
+        "themes": sources.compute_themes(), "status": sources.ci_status(), "plans": sources.plans(),
+        "book": len(sources.load(sources.STYLE / "contract.toml")["component"]),
+        "build": {"sha": sources.SHA, "repo": sources.REPO, "date": datetime.now(timezone.utc).strftime("%Y-%m-%d")}}
+    data["index"]["search"] = search_index(data)
+    return data
+
+
+def search_index(data):
+    """[loại, tên, mô tả, đường dẫn] cho ô tìm kiếm."""
+    rows = []
+    for name, package in data["compute"].items():
+        for thing in package["objects"]:
+            route = f"/tinh-toan/{name}/{thing['name']}"
+            verbs = ["Solve"] + (["Draw"] if thing["draw"] else [])
+            rows += [["Lệnh", f"\\{package['prefix']}{v}{thing['name']}", thing["meaning"], route] for v in verbs]
+            rows += [["Khóa", k["key"], f"{k['about']} ({thing['name']})", route] for k in thing["keys"]]
+            rows += [["Ví dụ", x["title"], thing["meaning"], route] for x in thing["examples"]]
+    rows += [["Kiểu sách", s["id"], s["meaning"], f"/kieu-sach/{s['id']}"] for s in data["styles"].values()]
+    rows += [["Demo", d["title"], ", ".join(d["uses"]), f"/demo/{d['id']}"] for d in data["demos"].values()]
+    rows += [["Bài", p["title"], "", f"/{p['area']}/{p['id']}"] for p in data["pages"].values()]
+    return rows
+
+
+def write(out, name, value):
+    """Dữ liệu là tệp .js gọi GUIDE.put, để app chạy được cả khi mở thẳng từ ổ đĩa."""
+    path = out / "data" / f"{name}.js"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    path.write_text(f"GUIDE.put({json.dumps(name)},{text});\n", encoding="utf-8")
+
+
+def command_check(_):
+    data = collect()
+    print(f"ĐẠT: {len(data['compute'])} gói, {len(data['styles'])} kiểu sách, {len(data['demos'])} demo, "
+          f"{len(data['pages'])} bài, {len(data['index']['search'])} mục tìm kiếm")
+
+
+def command_build(args):
+    data, out = collect(), Path(args.out).resolve()
+    shutil.rmtree(out, ignore_errors=True)
+    shutil.copytree(sources.APP / "site", out)
+    work = Path(tempfile.mkdtemp(prefix="guide-"))
+    images, found = out / "img", sources.styles()
+    compute = None if args.draft else render.compute_library(work / "tc")
+    for style, (root, _) in found.items():
+        render.pdf_pages(root / "examples" / "unified-demo.pdf", images / "cover", style, render.COVER_DPI, last=1)
+    for name, package in data["compute"].items():
+        results = {} if args.draft else render.compile_examples(package, compute, work / name, images / name)
+        for thing in package["objects"]:
+            for x in thing["examples"]:
+                x.update(results.get(x["key"], {"values": {}, "images": {}}))
+        write(out, f"compute-{name}", package)
+    for style, page in data["styles"].items():
+        page["showcase"] = render.pdf_pages(found[style][0] / "examples" / "showcase.pdf", images / style, "mau")
+        write(out, f"style-{style}", page)
+    chosen = {s: found[s] for s in data["styles"]}
+    for name, demo in data["demos"].items():
+        demo["pages"] = {} if args.draft else render.compile_demo(demo, chosen, compute, work / f"demo-{name}", images / f"demo-{name}", Path(args.logs or work / "logs"))
+        write(out, f"demo-{name}", demo)
+    for name, page in data["pages"].items():
+        write(out, f"page-{name}", page)
+    write(out, "index", data["index"])
+    shutil.rmtree(work, ignore_errors=True)
+    size = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
+    print(f"ĐẠT: dựng {sum(1 for p in out.rglob('*') if p.is_file())} tệp, {size / 1e6:.1f} MB")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("check").set_defaults(run=command_check)
+    make = commands.add_parser("build")
+    make.add_argument("--out", required=True)
+    make.add_argument("--logs", help="nơi giữ log của demo hỏng")
+    make.add_argument("--draft", action="store_true")
+    make.set_defaults(run=command_build)
+    args = parser.parse_args()
+    try:
+        args.run(args)
+    except sources.Problem as error:
+        print(f"LỖI {error}")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

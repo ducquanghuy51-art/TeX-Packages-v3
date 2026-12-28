@@ -1,0 +1,285 @@
+"""Đọc mã nguồn hai thư viện và nội dung viết tay thành dữ liệu cho app. Không cần TeX."""
+import html
+import json
+import os
+import re
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+from urllib.parse import quote
+
+APP = Path(__file__).resolve().parent.parent
+ROOT = APP.parent
+COMPUTE, STYLE, CONTENT = ROOT / "TeX-Compute Library", ROOT / "TeX-Style Library", APP / "content"
+sys.path.insert(0, str(STYLE / "tools"))
+import check as style_check  # noqa: E402
+
+TYPES = {"int": "số nguyên", "nonneg": "số không âm", "rat": "phân số", "real": "số thực", "bool": "true, false", "text": "chữ",
+         "expr": "biểu thức", "choice": "chọn một", "id": "tên", "point": "điểm", "macro": "macro", "ref": "tên.trường"}
+KIND = {"university": "Đại học", "school": "Phổ thông", "exam": "Đề thi", "solution": "Lời giải", "topic": "Chuyên đề", "notebook": "Ghi chép"}
+
+
+class Problem(Exception):
+    """Lỗi nội dung: thông báo đủ để sửa ngay."""
+
+
+def load(path):
+    return tomllib.loads(path.read_text(encoding="utf-8"))
+
+
+GUIDE = load(CONTENT / "guide.toml")
+KEYS = load(COMPUTE / "keys.toml")["keys"]
+NOTES = load(CONTENT / "compute" / "notes.toml")
+
+
+def type_name(kind):
+    if m := re.fullmatch(r"(list|map|matrix)<(.+)>", kind):
+        return {"list": "danh sách ", "map": "bảng ghép ", "matrix": "ma trận "}[m[1]] + type_name(m[2])
+    return TYPES.get(kind, kind)
+
+
+# --- liên kết về mã nguồn -------------------------------------------------------------------------
+
+def commit():
+    if sha := os.environ.get("GITHUB_SHA"):
+        return sha
+    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+
+
+REPO = os.environ.get("GITHUB_REPOSITORY", "ducquanghuy51-art/TeX-Packages-v3")
+SHA = commit()
+
+
+def line_of(path, find):
+    """Dòng duy nhất bắt đầu bằng `find` (bỏ khoảng trắng đầu dòng)."""
+    full = ROOT / path
+    if not full.is_file():
+        raise Problem(f"không có tệp {path}")
+    hits = [i for i, x in enumerate(full.read_text(encoding="utf-8").splitlines(), 1) if x.strip().startswith(find)]
+    if not hits:
+        raise Problem(f"{path}: không có dòng bắt đầu bằng '{find}'")
+    return hits[0]
+
+
+def source_url(path, find=""):
+    full = ROOT / path
+    if not full.exists():
+        raise Problem(f"không có {path}")
+    kind = "tree" if full.is_dir() else "blob"
+    return f"https://github.com/{REPO}/{kind}/{SHA}/{quote(path)}" + (f"#L{line_of(path, find)}" if find else "")
+
+
+# --- gói tính toán --------------------------------------------------------------------------------
+
+def packages():
+    """{tên gói: (thư mục, package.toml)}, trừ lõi."""
+    found = {}
+    for path in sorted(COMPUTE.glob("*/package.toml")):
+        data = load(path)
+        if "objects" in data:
+            found[data["name"]] = (path.parent.name, data)
+    return found
+
+
+def parse_examples(text, name=""):
+    """Tệp ví dụ: '%# Đối_tượng | giới thiệu', '%! Đối_tượng: tiêu đề', '%> ghi chú', rồi mã TeX."""
+    intros, examples, current = {}, [], None
+    for number, line in enumerate(text.splitlines(), 1):
+        if m := re.match(r"%# (\w+) \| (.+)", line):
+            intros[m[1]], current = m[2], None
+        elif m := re.match(r"%! (\w+): (.+)", line):
+            current = {"object": m[1], "title": m[2], "note": "", "code": []}
+            examples.append(current)
+        elif m := re.match(r"%> (.+)", line):
+            current["note"] = m[1]
+        elif current is not None:
+            current["code"].append(line)
+        elif line.strip():
+            raise Problem(f"{name}:{number}: mã nằm ngoài ví dụ")
+    for x in examples:
+        x["code"] = "\n".join(x["code"]).strip()
+    return intros, examples
+
+
+def calls(code, prefix, verb):
+    """[(đối tượng, id)] của mọi lệnh \\<prefix><verb><Đối tượng>{id=...} trong mã."""
+    return re.findall(rf"\\{prefix}{verb}([A-Za-z]+)\{{\s*id\s*=\s*([\w-]+)", code)
+
+
+def key_rows(package, name, spec):
+    notes = NOTES.get(package, {}).get(name, {})
+    rows = []
+    groups = (("Solve", spec["input"] + spec["solve"]["keys"]), ("Draw", spec.get("draw", {}).get("keys", [])))
+    for command, keys in groups:
+        for key in keys:
+            bare = key.rstrip("!?")
+            info = KEYS[bare]
+            values = notes.get("choices", {}).get(bare) or info.get("choices")
+            rows.append({"key": bare, "need": key.endswith("!"), "command": command, "type": type_name(info["type"]),
+                         "values": values, "default": info.get("default"), "example": info.get("example"),
+                         "about": notes.get("keys", {}).get(bare) or info["meaning"]})
+    return rows
+
+
+def compute_object(package, folder, data, name, intro, examples):
+    spec, fields = data["objects"][name], NOTES.get(package, {}).get(name, {}).get("fields", {})
+    module = f"TeX-Compute Library/{folder}/src/{package}-{spec['module']}.dtx"
+    driver = f"TeX-Compute Library/{folder}/drivers/{package}-draw-{spec['module']}.dtx"
+    if missing := [f for f in spec["solve"]["fields"] if f not in fields]:
+        raise Problem(f"notes.toml thiếu nghĩa của trường {package}.{name}: {', '.join(missing)}")
+    return {"name": name, "meaning": spec["meaning"], "intro": intro, "draw": "draw" in spec, "keys": key_rows(package, name, spec),
+            "fields": [{"name": f, "type": type_name(t), "about": fields[f]} for f, t in spec["solve"]["fields"].items()],
+            "examples": examples,
+            "sources": [{"label": Path(p).name, "url": source_url(p)} for p in (module, driver) if (ROOT / p).is_file()]}
+
+
+def compute_package(package):
+    """Dữ liệu đầy đủ của một gói đã đưa vào app; thiếu lời giới thiệu hay ví dụ thì báo lỗi."""
+    folder, data = packages()[package]
+    path = CONTENT / "compute" / f"{package}.tex"
+    intros, examples = parse_examples(path.read_text(encoding="utf-8"), path.name)
+    if odd := (set(intros) | {x["object"] for x in examples}) - set(data["objects"]):
+        raise Problem(f"{path.name}: đối tượng lạ {', '.join(sorted(odd))}")
+    objects = []
+    for name in data["objects"]:
+        own = [x for x in examples if x["object"] == name]
+        if name not in intros or not own:
+            raise Problem(f"{path.name}: {name} thiếu lời giới thiệu hoặc ví dụ")
+        for i, x in enumerate(own):
+            x["key"] = f"{name}-{i}"
+            x["ids"] = [y for o, y in calls(x["code"], data["prefix"], "Solve") if o == name]
+            x["draws"] = re.findall(rf"\\{data['prefix']}Draw\w+\{{[^{{}}]*\}}", x["code"])
+            if not x["ids"]:
+                raise Problem(f"{path.name}: ví dụ '{x['title']}' không gọi \\{data['prefix']}Solve{name}")
+        objects.append(compute_object(package, folder, data, name, intros[name], own))
+    return {"name": package, "prefix": data["prefix"], "meaning": data["meaning"], "objects": objects}
+
+
+def compute_index():
+    return [{"name": n, "prefix": d["prefix"], "meaning": d["meaning"], "ready": n in GUIDE["compute"],
+             "objects": [{"name": o, "meaning": s["meaning"]} for o, s in d["objects"].items()]} for n, (_, d) in packages().items()]
+
+
+def compute_themes():
+    """Theme của hình; class-sync lấy màu từ lớp tài liệu nên không có hình riêng."""
+    return [x for x in load(COMPUTE / "core" / "package.toml")["themes"] if x != "class-sync"]
+
+
+# --- gói style ------------------------------------------------------------------------------------
+
+def styles():
+    return {root.name: (root, style_check.load_manifest(root)) for root in style_check.discover(STYLE)}
+
+
+def style_card(style, root, manifest):
+    kind = style.split("-")[0]
+    return {"id": style, "number": manifest["number"], "group": KIND[kind], "meaning": manifest["meaning"],
+            "engine": manifest["engine"]["default"], "themes": manifest.get("theme", {}).get("names", []), "ready": style in GUIDE["styles"]}
+
+
+def markdown_page(path):
+    """Tệp Markdown của kho thành HTML; liên kết tương đối trỏ về GitHub."""
+    import markdown
+    text = re.sub(r"\A# .+\n", "", path.read_text(encoding="utf-8"))
+    page = markdown.markdown(text, extensions=["tables", "fenced_code"])
+
+    def link(m):
+        target, _, anchor = html.unescape(m[1]).partition("#")
+        if re.match(r"\w+:", target) or not target:
+            return m[0]
+        full = Path(os.path.normpath(path.parent / target))
+        return f'href="{source_url(full.relative_to(ROOT).as_posix())}{"#" + anchor if anchor else ""}"'
+
+    page = re.sub(r'href="([^"]+)"', link, page)
+    return re.sub(r'<pre><code class="language-latex">(.*?)</code></pre>', r'<pre class="tex">\1</pre>', page, flags=re.S)
+
+
+# --- bài viết và demo -----------------------------------------------------------------------------
+
+def code_between(path, start, stop):
+    lines, first = (ROOT / path).read_text(encoding="utf-8").splitlines(), line_of(path, start)
+    for last in range(first, len(lines)):
+        if lines[last].strip().startswith(stop.strip()):
+            return first, last, "\n".join(lines[first - 1:last]).rstrip()
+    raise Problem(f"{path}: không có '{stop}' sau '{start}'")
+
+
+def attributes(text):
+    return {k: html.unescape(v) for k, v in re.findall(r'(\w+)="([^"]*)"', text)}
+
+
+def article(name):
+    """Bài viết tay. <src> thành liên kết đúng dòng, <code-from> chép nguyên mã nguồn, <example> do app dựng."""
+    text = (CONTENT / "pages" / f"{name}.html").read_text(encoding="utf-8")
+    meta = dict(re.findall(r"<!-- (title|area): (.+?) -->", text))
+
+    def link(m):
+        a = attributes(m[1])
+        return f'<a class="src" href="{source_url(a["path"], a.get("find", ""))}">{m[2]}</a>'
+
+    def excerpt(m):
+        a = attributes(m[1])
+        first, last, code = code_between(a["path"], a["from"], a["to"])
+        url = source_url(a["path"]) + f"#L{first}-L{last}"
+        return (f'<figure class="excerpt"><figcaption><a class="src" href="{url}">{Path(a["path"]).name}, dòng {first} đến {last}</a>'
+                f'</figcaption><pre class="tex">{html.escape(code, quote=False)}</pre></figure>')
+
+    body = re.sub(r"<!--.*?-->\s*", "", text)
+    body = re.sub(r"<src ([^>]*)>(.*?)</src>", link, body)
+    body = re.sub(r"<code-from (.*?)></code-from>", excerpt, body)
+    for ref in re.findall(r'<example ref="([^"]+)"', body):
+        package, _, name_ = ref.partition("/")
+        if package not in GUIDE["compute"] or name_ not in packages()[package][1]["objects"]:
+            raise Problem(f"{name}.html: ví dụ {ref} chưa có trong app")
+    return {"id": name, "title": meta["title"], "area": meta["area"], "body": body}
+
+
+def demo(name):
+    text = (CONTENT / "demos" / f"{name}.tex").read_text(encoding="utf-8")
+    meta = dict(re.findall(r"^% (title|about|uses): (.+)$", text, re.M))
+    source = re.sub(r"\A(?:% (?:title|about|uses): .+\n)+", "", text)
+    if "style=none,mode=student" not in source:
+        raise Problem(f"{name}.tex phải có [style=none,mode=student]")
+    return {"id": name, "title": meta["title"], "about": meta["about"], "uses": meta["uses"].split(", "), "source": source}
+
+
+# --- tình trạng dự án -----------------------------------------------------------------------------
+
+def git_show(ref, path):
+    done = subprocess.run(["git", "show", f"{ref}:{path}"], cwd=ROOT, capture_output=True, text=True)
+    return done.stdout if done.returncode == 0 else ""
+
+
+def ci_status(ref="origin/ci-report", branch="main"):
+    """Báo cáo CI gần nhất của nhánh main; không có thì trả None và app nói rõ là chưa có."""
+    listed = subprocess.run(["git", "ls-tree", "-r", "--name-only", ref, f"reports/{branch}/"], cwd=ROOT, capture_output=True, text=True)
+    jobs = {}
+    for path in listed.stdout.split():
+        text = git_show(ref, path)
+        head = dict(re.findall(r"^(status|sha): (\S+)", text, re.M))
+        jobs[Path(path).stem] = {**head, "text": text}
+    if not jobs:
+        return None
+    table = {}
+    for name, job in jobs.items():
+        if m := re.fullmatch(r"(\w+)-(pdftex|xetex|luatex|rest)-latest", name):
+            table.setdefault(m[1], {})[m[2]] = job["status"] == "success"
+    found = {"sha": jobs.get("style-build", next(iter(jobs.values())))["sha"], "compute": table}
+    if verdicts := git_show(ref, f"previews/{branch}/verdicts.json"):
+        marks = [x["status"] for x in json.loads(verdicts).values()]
+        found["atlas"] = {"good": marks.count("DAT"), "all": len(marks)}
+    if m := re.search(r"T1: (\d+)/(\d+) gói xanh.*?(\d+) tài liệu · (\d+) trang", jobs.get("style-build", {}).get("text", "")):
+        found["style"] = dict(zip(("good", "all", "docs", "pages"), map(int, m.groups())))
+    return found
+
+
+def plans():
+    rows = []
+    for path in sorted((ROOT / "docs" / "plans").glob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        title = re.search(r"^# (.+)", text, re.M)[1]
+        state = re.search(r"^>? ?\*{0,2}Trạng thái:\*{0,2} (.+)", text, re.M) or re.search(r"\*\*Trạng thái:\*\* ([^\n]+)", text)
+        state = re.split(r" · |(?<=[a-zà-ỹ`]{2})\. ", re.sub(r"[`*]", "", state[1]))[0].rstrip(".") if state else "xem trong tệp"
+        rows.append({"title": title, "state": state, "url": source_url(path.relative_to(ROOT).as_posix())})
+    return rows

@@ -1,0 +1,64 @@
+// Mở mọi trang của app đã dựng, ở khổ máy tính và điện thoại. Báo lỗi JavaScript, ảnh hỏng, tràn ngang.
+// Dùng: node browser_check.js <thư mục app> [thư mục ảnh chụp] [--draft]
+const { chromium } = require("playwright");
+const fs = require("fs"), path = require("path"), vm = require("vm");
+
+const args = process.argv.slice(2).filter((x) => !x.startsWith("--")), draft = process.argv.includes("--draft");
+const root = path.resolve(args[0]), shots = args[1];
+const box = { data: {}, put(name, value) { this.data[name] = value; } };
+for (const file of fs.readdirSync(path.join(root, "data"))) vm.runInNewContext(fs.readFileSync(path.join(root, "data", file), "utf8"), { GUIDE: box });
+const index = box.data.index;
+const routes = new Set(["/", "/tinh-toan", "/kieu-sach", "/demo", "/dev", ...index.search.map((r) => r[3])]);
+for (const s of index.styles.filter((x) => x.ready)) {
+  for (const tab of ["bang-mau", "hai-ban", "cach-dung", "lenh-rieng"]) routes.add(`/kieu-sach/${s.id}/${tab}`);
+  for (const d of index.demos) for (const v of ["student", "teacher", ...s.themes.slice(1)]) routes.add(`/demo/${d.id}/${s.id}/${v}`);
+}
+const PICK = { "/": "tong-quan", "/tinh-toan/fastprob/Tree": "trang-lenh", "/kieu-sach": "tu-sach", "/dev": "nha-phat-trien", "/tinh-toan/bat-dau": "bat-dau",
+  "/kieu-sach/university-01-stewart/bang-mau": "bang-mau", "/demo/ham-so/exam-04-thpt/teacher": "demo", "/kieu-sach/notebook-07-cornell/lenh-rieng": "lenh-rieng" };
+
+(async () => {
+  const browser = await chromium.launch(), problems = [];
+  if (shots) fs.mkdirSync(shots, { recursive: true });
+  for (const [label, width, height] of [["may-tinh", 1360, 900], ["dien-thoai", 390, 844]]) {
+    const page = await browser.newPage({ viewport: { width, height } });
+    let now = "";
+    page.on("pageerror", (e) => problems.push(`${label} ${now}: ${e.message}`));
+    page.on("console", (m) => m.type() === "error" && problems.push(`${label} ${now}: ${m.text()}`));
+    await page.goto("file://" + path.join(root, "index.html"));
+    await page.waitForFunction(() => document.querySelector("#foot").textContent);
+    for (now of routes) {
+      await page.evaluate((r) => { document.querySelector("#main").dataset.old = 1; if (location.hash === "#" + r) route(); else location.hash = r; }, now);
+      await page.waitForFunction(() => !document.querySelector("#main").dataset.old);
+      const found = await page.evaluate(async (strict) => {
+        const images = [...document.querySelectorAll("#app img")];
+        images.forEach((x) => { x.loading = "eager"; });
+        await Promise.all(images.map((x) => x.complete ? 0 : new Promise((done) => { x.onload = x.onerror = done; })));
+        await document.fonts.ready;
+        const bad = images.filter((x) => !x.naturalWidth).map((x) => "ảnh hỏng " + x.getAttribute("src"));
+        const over = document.documentElement.scrollWidth - innerWidth;
+        if (over > 0) bad.push(`tràn ngang ${over}px`);
+        if (/^Không/.test(document.querySelector("h1").textContent)) bad.push(document.querySelector("#main").textContent.trim());
+        if (strict && document.querySelector("#main .none")) bad.push("thiếu kết quả biên dịch");
+        for (const a of document.querySelectorAll("#app a[href^='#/']")) if (!a.dataset.seen) (window.links ??= new Set()).add(a.getAttribute("href").slice(1));
+        return bad;
+      }, !draft);
+      problems.push(...found.map((x) => `${label} ${now}: ${x}`));
+      if (shots && PICK[now]) await page.screenshot({ path: path.join(shots, `${label}-${PICK[now]}.png`), fullPage: true });
+    }
+    for (const link of await page.evaluate(() => [...(window.links || [])])) {
+      now = link;
+      await page.evaluate((r) => { document.querySelector("#main").dataset.old = 1; if (location.hash === "#" + r) route(); else location.hash = r; }, link);
+      await page.waitForFunction(() => !document.querySelector("#main").dataset.old);
+      if (await page.evaluate(() => /^Không/.test(document.querySelector("h1").textContent))) problems.push(`${label}: liên kết chết ${link}`);
+    }
+    now = "tìm kiếm";
+    await page.click("#open-search");
+    await page.fill("#query", "so do cay");
+    if (!(await page.locator("#hits a").count())) problems.push(`${label}: tìm 'so do cay' không ra kết quả`);
+    if (shots) await page.screenshot({ path: path.join(shots, `${label}-tim-kiem.png`) });
+    await page.close();
+  }
+  await browser.close();
+  console.log([...new Set(problems)].slice(0, 40).map((x) => "LỖI " + x).join("\n") || `ĐẠT: ${routes.size} trang ở hai khổ màn hình`);
+  process.exit(problems.length ? 1 : 0);
+})();
