@@ -1,0 +1,53 @@
+# Review 018: lỗi thư viện gặp khi dựng TeX Guide
+
+> **Ngày mở:** 2026-12-28 · **Trạng thái:** đang ghi thêm; chưa sửa lỗi nào, chờ thảo luận.
+> **Phạm vi:** những gì lộ ra khi viết ví dụ và chạy thật cho app (plan-018). Đây không phải một đợt kiểm định đủ.
+
+Cách dùng: gặp lỗi thì thêm một dòng vào bảng, không sửa thư viện trong lúc làm app. Khi thảo luận xong, ghi quyết định vào cột cuối.
+
+Mức: **A** cho kết quả sai · **B** nhận đầu vào hoặc hứa kết quả mà không làm · **C** in hay vẽ xấu · **D** tài liệu.
+
+Cách biết: **chạy** là đã thấy ở kết quả biên dịch trên CI; **mã** là đọc mã nguồn, chưa chạy thử riêng.
+
+## 1. TeX-Compute
+
+| Mã | Mức | Gói, đối tượng | Hiện tượng | Cách biết | Hướng sửa gợi ý | Quyết định |
+| :--- | :---: | :--- | :--- | :--- | :--- | :--- |
+| C-01 | A | fastfunc Function | `differentiability` luôn là `smooth`, kể cả với \|x\| (`fastfunc-function.dtx:515`) | mã | Tính thật, hoặc bỏ trường | |
+| C-02 | B | fastgeo Transform | `matrix` luôn là `1,0,0,1` (`fastgeo-transform.dtx:59`); `center` nhận nhưng không dùng. Đối tượng mới chỉ làm phép tịnh tiến | mã, chạy | Làm thêm quay, đối xứng, vị tự; hoặc ghi rõ chỉ tịnh tiến và bỏ hai mục này | |
+| C-03 | B | fastfunc Function | `inverse`, `param-condition` luôn trống (`fastfunc-function.dtx:509`, `:520`) | mã, chạy | Tính, hoặc bỏ trường | |
+| C-04 | B | fastfunc Calculus | `inflections` luôn trống (`fastfunc-calculus.dtx:296`) | mã, chạy | Tính điểm uốn: dùng nhiều ở phổ thông, nên làm | |
+| C-05 | B | fastfunc Curve | `intersections` luôn trống, `line-relation` luôn `none` (`fastfunc-curve.dtx:69`, `:70`) | mã | Tính, hoặc bỏ trường | |
+| C-06 | B | fastgeo Point | `barycentric` luôn trống (`fastgeo-point.dtx:50`); `refs` nhận nhưng không dùng | mã, chạy | Hai mục này đi cùng nhau: làm cả hai hoặc bỏ cả hai | |
+| C-07 | B | fastfunc ODE | `status` luôn là `ok` (`fastfunc-ode.dtx:164`) | mã, chạy | Có thể chấp nhận nếu lỗi đã báo bằng thông báo; cần xem lại nghĩa của trường | |
+| C-08 | B | 11 đối tượng | `op` nhận nhưng không dùng: Dataset, Formula, Angle, Equation, Transform (lượng giác), RealSet, Logic, Graph, Path, Tree và Lattice (đồ thị) | mã | Bỏ khóa khỏi `package.toml`, hoặc cho nó chọn phần cần tính | |
+| C-09 | B | fasttrig Equation | `range-spec` và `param` không có tác dụng: luôn giải trên [0; 2π) | mã | Nên làm `range-spec`: đề thi hay cho khoảng nghiệm | |
+| C-10 | B | fasttrig Triangle | `angles` không có tác dụng: chỉ giải được khi biết ba cạnh | mã | Làm các trường hợp g-c-g, c-g-c; hoặc bỏ khóa | |
+| C-11 | B | fastgraph Tree, Lattice | `prufer` (Tree), `n` (Lattice) không có tác dụng | mã | Bỏ khóa, hoặc làm | |
+| C-12 | B | fasttrig Transform | Chỉ tra bảng đồng nhất thức có sẵn; biểu thức khác trả lại nguyên vẹn, `is-valid=false` | mã | Ghi rõ giới hạn trong tài liệu | |
+| C-13 | C | fasttrig Angle | Giá trị căn là chữ `sqrt(3)/2`, in bằng `\TrigPrint` ra *sqrt(3)/2* thay vì √3/2 | chạy | Cho lệnh in chung nhận dạng căn (lõi đã có `tccore-surd`) | |
+| C-14 | C | fastlinalg Reaction | `coefficients` in dính nhau: `2162285`; không có lệnh in cả phương trình | chạy | Thêm dấu ngăn; thêm trường phương trình đã cân bằng | |
+| C-15 | C | fastprob Distribution | `support` lưu dạng `{0}{1}{2}…`, in ra sẽ dính nhau như C-14 | mã | Sửa cùng C-14 | |
+| C-16 | C | fastprob IncExc, Events | Venn ba tập: chữ C đè lên đường tròn. `fastset` Venn đặt đúng chỗ | chạy | Dùng chung cách đặt nhãn của `fastset` | |
+| C-17 | C | fastprob Events | Venn ba tập: phân số như 3/20 chạm đường tròn vì vùng quá hẹp | chạy | Thu nhỏ chữ hoặc nới hình khi nhãn dài | |
+| C-18 | C | fastprob Newton | Số hệ số nằm đè lên cột âm | chạy | Đưa nhãn lên phía trên trục ở cột âm, như `fastseq` Progression | |
+| C-19 | C | mọi hình có số lẻ | Chữ in dấu phẩy (2,236) nhưng hình in dấu chấm (2.236) trong cùng một ví dụ | chạy | Cho hình theo khóa `locale` như lệnh in | |
+| C-20 | C | fastfunc, fastgeo | Đồ thị đi qua số trên trục hoặc nhãn điểm nằm sát số trên trục, ví dụ Circle qua (0; 2) | chạy | Dời số trên trục khi có điểm hay đường đi qua | |
+
+## 2. TeX-Style
+
+Chưa có mục nào. Ghi thêm khi làm G-4 và G-5.
+
+| Mã | Mức | Gói | Hiện tượng | Cách biết | Hướng sửa gợi ý | Quyết định |
+| :--- | :---: | :--- | :--- | :--- | :--- | :--- |
+
+## 3. Tài liệu
+
+| Mã | Mức | Tệp | Hiện tượng | Hướng sửa gợi ý | Quyết định |
+| :--- | :---: | :--- | :--- | :--- | :--- |
+| D-01 | D | `TeX-Compute Library/README.md`, `AGENTS.md` | Trỏ tới `docs/design/design-001…` và `docs/plans/plan-010_rebuild.md`, không còn trong kho | Trỏ sang plan-014 và app TeX Guide, hoặc khôi phục hai tệp từ lịch sử git | |
+
+## 4. Ghi chú
+
+- C-02 đến C-11 được app dò tự động: khóa khai trong `package.toml` mà mã không đọc, trường chỉ được ghi một lần bằng một giá trị có sẵn. Sửa thư viện xong thì ghi chú trên app tự mất.
+- Nên sửa trước: C-01, vì người dùng có thể in kết quả sai vào tài liệu.

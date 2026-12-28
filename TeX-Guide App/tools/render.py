@@ -113,6 +113,93 @@ def pdf_pages(pdf, folder, stem, dpi=DPI, last=None):
     return names
 
 
+MARKS = r"""\usepackage{tikz}
+\makeatletter
+\newwrite\GuideOut \immediate\openout\GuideOut=\jobname.pos
+\ifdefined\pdfsavepos \let\GuideSave\pdfsavepos \def\GuideY{\the\pdflastypos}\else \let\GuideSave\savepos \def\GuideY{\the\lastypos}\fi
+\newcommand\GuideMark[1]{\GuideSave\write\GuideOut{#1|\the\ReadonlyShipoutCounter|\GuideY}}
+\makeatother
+"""
+WHOLE = {"cover", "toc", "chapter"}   # lệnh tự mở trang: lấy cả trang
+
+
+def book_document(commands):
+    """Mọi lệnh Book*, mỗi lệnh một trang, có mốc đầu và cuối để cắt ảnh."""
+    lines = ["\\documentclass[style=none,mode=student]{tsbook}", MARKS, "\\begin{document}"]
+    for x in commands:
+        lines += ["\\clearpage" if x["id"] in WHOLE else "\\clearpage\\null\\vskip2\\baselineskip",
+                  f"\\GuideMark{{{x['id']}|0}}", x["code"], "\\par", f"\\GuideMark{{{x['id']}|1}}", "\\BookSetup{solutions=auto,answers=auto}"]
+    return "\n".join([*lines, "\\end{document}", ""])
+
+
+def read_marks(text):
+    """{lệnh: [(trang, y tính bằng inch từ đáy trang)] đầu rồi cuối}."""
+    found = {}
+    for line in text.splitlines():
+        name, end, page, y = line.split("|")
+        found.setdefault(name, [None, None])[int(end)] = (int(page), int(y) / 65536 / 72.27)
+    return found
+
+
+def trim(image, pad=14):
+    """Cắt phần trống quanh nội dung; nền là màu hay gặp nhất."""
+    from PIL import Image, ImageChops
+    small = image.convert("RGB")
+    ground = max(small.resize((60, 60), Image.NEAREST).getcolors(3600))[1]
+    box = ImageChops.difference(small, Image.new("RGB", small.size, ground)).convert("L").point(lambda v: 255 if v > 24 else 0).getbbox()
+    if not box:
+        return None
+    return small.crop((max(0, box[0] - pad), max(0, box[1] - pad), min(small.width, box[2] + pad), min(small.height, box[3] + pad)))
+
+
+def cut_command(pages, marks, whole):
+    """Ảnh của một lệnh từ các trang PDF đã đổi thành ảnh."""
+    from PIL import Image
+    (first, top), (last, bottom) = marks
+    if whole or first != last:
+        for number in range(first if whole else last, len(pages) + 1):
+            with Image.open(pages[number - 1]) as image:
+                if trim(image):
+                    return image.convert("RGB")
+        return None
+    with Image.open(pages[first - 1]) as image:
+        high = image.height
+        return trim(image.crop((0, max(0, round(high - top * DPI) - 10), image.width, min(high, round(high - bottom * DPI) + 14))))
+
+
+def compile_book(commands, chosen, compute, work, images, logs):
+    """Dựng mọi lệnh Book* với mọi kiểu sách. Trả {lệnh: {kiểu: [ảnh, rộng, cao]}}."""
+    text = book_document(commands)
+
+    def one(style):
+        root, manifest = chosen[style]
+        folder = conform.prepare(root, manifest, work / style, compute)
+        (folder / "lenh.tex").write_text(conform.with_options(text, style, "student"), encoding="utf-8")
+        result, pdf = build.compile_doc(folder, manifest, {"doc": "lenh.tex", "theme": "", "engine": manifest["engine"]["default"], "stem": "lenh"}, logs / style)
+        if pdf is None or result["missing_chars"]:
+            raise sources.Problem(f"lệnh Book* với {style}: {result['error'] if pdf is None else result['missing_sample']}")
+        shots = work / f"{style}-trang"
+        shots.mkdir()
+        subprocess.run(["pdftoppm", "-r", str(DPI), "-png", str(pdf), str(shots / "t")], check=True, capture_output=True)
+        pages = sorted(shots.glob("*.png"), key=lambda p: int(p.stem.rsplit("-", 1)[1]))
+        marks, found = read_marks(pdf.with_suffix(".pos").read_text(encoding="utf-8")), {}
+        (images / style).mkdir(parents=True, exist_ok=True)
+        for x in commands:
+            image = cut_command(pages, marks[x["id"]], x["id"] in WHOLE)
+            if image is None:
+                raise sources.Problem(f"lệnh {x['command']} với {style} không in ra gì")
+            image.save(images / style / f"{x['id']}.webp", quality=QUALITY, method=5)
+            found[x["id"]] = [f"{style}/{x['id']}.webp", image.width, image.height]
+        return style, found
+
+    table = {x["id"]: {} for x in commands}
+    with ThreadPoolExecutor(JOBS) as pool:
+        for style, found in pool.map(one, chosen):
+            for name, image in found.items():
+                table[name][style] = image
+    return table
+
+
 def compile_demo(demo, chosen, compute, work, images, logs):
     """Dựng một demo với mọi kiểu sách: bản học sinh, bản giáo viên, và mọi bảng màu. Trả {kiểu: {bản: [ảnh]}}."""
     jobs = []

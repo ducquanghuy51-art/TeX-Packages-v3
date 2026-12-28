@@ -58,6 +58,30 @@ class Document(unittest.TestCase):
         self.assertEqual(render.read_values("Tree-0|prob|1/2\nTree-0|q|A|B\n"), {"Tree-0": {"prob": "1/2", "q": "A|B"}})
 
 
+class Book(unittest.TestCase):
+    def test_every_command_is_marked_once_at_both_ends(self):
+        commands = sources.book_commands()
+        text = render.book_document(commands)
+        for x in commands:
+            self.assertEqual([text.count(f"\\GuideMark{{{x['id']}|{n}}}") for n in (0, 1)], [1, 1], x["id"])
+        self.assertLessEqual(render.WHOLE, {x["id"] for x in commands})
+
+    def test_marks_give_page_and_height(self):
+        (page, top), end = render.read_marks("toc|0|3|4736286\ntoc|1|4|0\n")["toc"]
+        self.assertEqual((page, round(top, 3), end), (3, 1.0, (4, 0.0)))
+
+    def test_trim_keeps_content_with_a_rim(self):
+        from PIL import Image
+        page = Image.new("RGB", (200, 300), "white")
+        self.assertIsNone(render.trim(page))
+        page.paste("black", (50, 100, 90, 120))
+        self.assertEqual(render.trim(page).size, (40 + 28, 20 + 28))
+
+    def test_every_style_lists_its_options(self):
+        for name, (root, manifest) in sources.styles().items():
+            self.assertEqual([o["key"] for o in sources.option_rows(root, manifest)], list(sources.style_options.CONTRACT_KEYS), name)
+
+
 class Links(unittest.TestCase):
     def test_line_numbers_point_at_the_definition(self):
         path = "TeX-Compute Library/core/src/tccore-object.dtx"

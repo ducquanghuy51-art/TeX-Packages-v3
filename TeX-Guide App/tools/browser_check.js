@@ -8,18 +8,18 @@ const root = path.resolve(args[0]), shots = args[1];
 const box = { data: {}, put(name, value) { this.data[name] = value; } };
 for (const file of fs.readdirSync(path.join(root, "data"))) vm.runInNewContext(fs.readFileSync(path.join(root, "data", file), "utf8"), { GUIDE: box });
 const index = box.data.index;
-const routes = new Set(["/", "/tinh-toan", "/kieu-sach", "/demo", "/dev", ...index.search.map((r) => r[3])]);
-for (const s of index.styles.filter((x) => x.ready)) {
-  for (const tab of ["bang-mau", "hai-ban", "cach-dung", "lenh-rieng"]) routes.add(`/kieu-sach/${s.id}/${tab}`);
+const routes = new Set(["/", "/tinh-toan", "/kieu-sach", "/demo", "/dev", "/kieu-sach/lenh-chung", ...index.search.map((r) => r[3])]);
+for (const s of index.styles) {
+  for (const tab of ["bang-mau", "hai-ban", "tuy-chon", "cach-dung", "lenh-rieng"]) routes.add(`/kieu-sach/${s.id}/${tab}`);
   for (const d of index.demos) for (const v of ["student", "teacher", ...s.themes.slice(1)]) routes.add(`/demo/${d.id}/${s.id}/${v}`);
 }
-const PICK = { "/": "tong-quan", "/tinh-toan/fastprob/Tree": "trang-lenh", "/tinh-toan/fastfunc/Function": "ham-so", "/kieu-sach": "tu-sach", "/dev": "nha-phat-trien", "/tinh-toan/bat-dau": "bat-dau",
+const PICK = { "/": "tong-quan", "/tinh-toan/fastprob/Tree": "trang-lenh", "/tinh-toan/fastfunc/Function": "ham-so", "/kieu-sach": "tu-sach", "/kieu-sach/lenh-chung/example": "lenh-chung", "/kieu-sach/topic-06-olympiad/tuy-chon": "tuy-chon", "/dev": "nha-phat-trien", "/tinh-toan/bat-dau": "bat-dau",
   "/kieu-sach/university-01-stewart/bang-mau": "bang-mau", "/demo/ham-so/exam-04-thpt/teacher": "demo", "/kieu-sach/notebook-07-cornell/lenh-rieng": "lenh-rieng" };
 
 (async () => {
   const browser = await chromium.launch(), problems = [];
   if (shots) fs.mkdirSync(shots, { recursive: true });
-  for (const [label, width, height] of [["may-tinh", 1360, 900], ["dien-thoai", 390, 844]]) {
+  await Promise.all([["may-tinh", 1360, 900], ["dien-thoai", 390, 844]].map(async ([label, width, height]) => {
     const page = await browser.newPage({ viewport: { width, height } });
     let now = "";
     page.on("pageerror", (e) => problems.push(`${label} ${now}: ${e.message}`));
@@ -57,7 +57,7 @@ const PICK = { "/": "tong-quan", "/tinh-toan/fastprob/Tree": "trang-lenh", "/tin
     if (!(await page.locator("#hits a").count())) problems.push(`${label}: tìm 'so do cay' không ra kết quả`);
     if (shots) await page.screenshot({ path: path.join(shots, `${label}-tim-kiem.png`) });
     await page.close();
-  }
+  }));
   await browser.close();
   console.log([...new Set(problems)].slice(0, 40).map((x) => "LỖI " + x).join("\n") || `ĐẠT: ${routes.size} trang ở hai khổ màn hình`);
   process.exit(problems.length ? 1 : 0);

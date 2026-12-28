@@ -40,8 +40,10 @@ function side(area, here) {
     body += group("Tất cả", [item("/tinh-toan", "Danh sách các gói", here)]);
   }
   if (area === "kieu-sach") {
-    body += group("Đã có trang riêng", index.styles.filter((s) => s.ready).map((s) => item(`/kieu-sach/${s.id}`, `${String(s.number).padStart(2, "0")} ${s.meaning}`, here)));
-    body += group("Tất cả", [item("/kieu-sach", "Tủ 14 kiểu sách", here)]);
+    const inside = here.startsWith("/kieu-sach/lenh-chung");
+    body += group("Tra cứu", [item("/kieu-sach", `Tủ ${index.styles.length} kiểu sách`, here), item("/kieu-sach/lenh-chung", `${index.commands.length} lệnh dùng chung`, here)]);
+    if (inside) for (const level of new Set(index.commands.map((x) => x.level))) body += group(level, index.commands.filter((x) => x.level === level).map((x) => item(`/kieu-sach/lenh-chung/${x.id}`, x.command, here)));
+    else body += group("Từng kiểu", index.styles.map((s) => item(`/kieu-sach/${s.id}`, `${String(s.number).padStart(2, "0")} ${s.meaning}`, here)));
   }
   if (area === "demo") body += group("Tài liệu hoàn chỉnh", index.demos.map((d) => item(`/demo/${d.id}`, d.title, here)));
   if (area === "dev") body = group("Hiểu dự án", index.pages.filter((p) => p.area === area).map((p) => item(`/dev/${p.id}`, p.title, here)));
@@ -51,7 +53,7 @@ const areas = (area) => group("Các phần", AREAS.map(([id, label]) => `<li><a 
 
 /* --- tổng quan --- */
 function home() {
-  const { compute, styles, status, plans, book, build } = GUIDE.data.index;
+  const { compute, styles, status, plans, commands, build } = GUIDE.data.index;
   const objects = compute.reduce((n, p) => n + p.objects.length, 0);
   const number = (value, label) => `<div><dt>${value}</dt><dd>${label}</dd></div>`;
   const covers = ["university-01", "notebook-07", "school-10", "exam-04", "school-13", "exam-05", "school-12", "school-11"]
@@ -59,7 +61,7 @@ function home() {
   const done = (list) => list.filter((x) => x.ready).length;
   return `<section class="hero"><h1>Viết một lần, tính tự động, in thành mười bốn kiểu sách</h1>
 <p>Hai thư viện LaTeX: một bên giải toán và vẽ hình, một bên dàn trang sách.</p>
-<div class="shelf">${covers.map((s) => `<a href="${s.ready ? href("kieu-sach", s.id) : href("kieu-sach")}" aria-label="${esc(s.meaning)}"><img src="img/cover/${s.id}-1.webp" alt=""></a>`).join("")}</div></section>
+<div class="shelf">${covers.map((s) => `<a href="${href("kieu-sach", s.id)}" aria-label="${esc(s.meaning)}"><img src="img/cover/${s.id}-1.webp" alt=""></a>`).join("")}</div></section>
 <dl class="nums">${number(`${compute.length} gói`, `tính toán, ${objects} loại bài toán`)}${number(`${styles.length} kiểu`, "sách, chung một bộ lệnh")}
 ${status?.atlas ? number(`${status.atlas.good}/${status.atlas.all}`, "hình đạt kiểm toán học") : number("Chưa có", "báo cáo kiểm hình")}
 ${status?.style ? number(`${status.style.pages} trang`, "đã so ảnh với bản chuẩn") : number("Chưa có", "báo cáo so ảnh")}</dl>
@@ -69,12 +71,12 @@ ${status?.style ? number(`${status.style.pages} trang`, "đã so ảnh với b�
 <section class="band"><h2>Hai thư viện nối với nhau thế nào</h2>
 <div class="map"><div><h3>TeX-Compute</h3><ul><li>Giải bài toán, cất kết quả theo tên</li><li>In số ở dạng phân số, căn hoặc thập phân</li><li>Vẽ hình theo vai trò, không gắn cứng màu</li></ul></div>
 <div><h3>Tài liệu của bạn</h3><ul><li>Đề bài, lời giải, đáp án dùng chung một phép tính</li><li>Hình tự lấy bảng màu của kiểu sách</li></ul></div>
-<div><h3>TeX-Style</h3><ul><li>${styles.length} kiểu sách dùng chung ${book} lệnh Book*</li><li>Đổi kiểu bằng khóa style, đổi màu bằng khóa theme</li><li>Bản học sinh, giáo viên, đáp án từ một tệp</li></ul></div></div>
+<div><h3>TeX-Style</h3><ul><li>${styles.length} kiểu sách dùng chung ${commands.length} lệnh Book*</li><li>Đổi kiểu bằng khóa style, đổi màu bằng khóa theme</li><li>Bản học sinh, giáo viên, đáp án từ một tệp</li></ul></div></div>
 <p><a href="#/kieu-sach/ket-hop">Cách dùng gói tính toán trong sách</a></p></section>
 <section class="band"><h2>Tình trạng kiểm định</h2>${statusTable(status)}</section>
 <section class="band"><h2>Kế hoạch của dự án</h2><p>Trạng thái chép từ đầu mỗi tệp kế hoạch.</p><div class="scroll"><table><tr><th>Kế hoạch</th><th>Trạng thái ghi trong tệp</th></tr>
 ${plans.map((p) => `<tr><td><a href="${p.url}">${esc(p.title.replace(/`/g, ""))}</a></td><td>${esc(p.state)}</td></tr>`).join("")}</table></div>
-<p>Riêng app này đang có ${done(compute)}/${compute.length} gói tính toán và ${done(styles)}/${styles.length} kiểu sách.</p></section>`;
+<p>Riêng app này đang có ${done(compute)}/${compute.length} gói tính toán và đủ ${styles.length} kiểu sách.</p></section>`;
 }
 function statusTable(status) {
   if (!status) return "<p>Chưa đọc được báo cáo CI khi dựng trang này.</p>";
@@ -129,18 +131,21 @@ ${thing.fields.map((f) => `<tr><td class="key"><code>${f.name}</code></td><td>${
 
 /* --- kiểu sách --- */
 function styleList() {
-  return `<h1>Mười bốn kiểu sách</h1><p class="lead">Cùng một văn bản, đổi khóa <code>style</code> là đổi cả cuốn.</p><div class="covers">
-${GUIDE.data.index.styles.map((s) => { const card = `<img src="img/cover/${s.id}-1.webp" alt="" loading="lazy"><b>${esc(s.meaning)}</b><small>${esc(s.group)}, ${s.themes.length > 1 ? `${s.themes.length} bảng màu` : "một bảng màu"}</small>`; return `<figure>${s.ready ? `<a href="${href("kieu-sach", s.id)}">${card}</a>` : `${card}<small>Trang riêng đang được viết</small>`}</figure>`; }).join("")}</div>`;
+  const { styles, commands } = GUIDE.data.index, kinds = [...new Set(styles.map((s) => s.group))];
+  return `<h1>Mười bốn kiểu sách</h1><p class="lead">Cùng một văn bản, đổi khóa <code>style</code> là đổi cả cuốn. Mọi kiểu dùng chung <a href="#/kieu-sach/lenh-chung">${commands.length} lệnh Book*</a>.</p>
+<div class="picks" data-filter><span>Loại sách</span>${["Tất cả", ...kinds].map((k, i) => `<button type="button" data-kind="${i ? k : ""}" aria-pressed="${!i}">${k}</button>`).join("")}</div><div class="covers">
+${styles.map((s) => `<figure data-kind="${s.group}"><a href="${href("kieu-sach", s.id)}"><img src="img/cover/${s.id}-1.webp" alt="" loading="lazy"><b>${esc(s.meaning)}</b><small>${esc(s.group)}, ${s.themes.length > 1 ? `${s.themes.length} bảng màu` : "một bảng màu"}</small></a></figure>`).join("")}</div>`;
 }
 const shot = (folder, file, label, big) => `<figure><button type="button" data-zoom="img/${folder}/${file}" aria-label="Phóng to: ${esc(label)}"><img src="img/${folder}/${file}" alt="${esc(label)}"${big ? "" : ' loading="lazy"'}></button><figcaption>${esc(label)}</figcaption></figure>`;
 async function stylePage(id, tab = "trang-mau") {
   const s = await load(`style-${id}`), demo = await load(`demo-${GUIDE.data.index.demos[0].id}`), pages = demo.pages[id] || {};
-  const extra = s.themes.slice(1), tabs = [["trang-mau", "Trang mẫu"], ...(extra.length ? [["bang-mau", "So bảng màu"]] : []), ["hai-ban", "Học sinh và giáo viên"], ...(s.usage ? [["cach-dung", "Cách dùng"]] : []), ["lenh-rieng", "Lệnh riêng"]];
+  const extra = s.themes.slice(1), tabs = [["trang-mau", "Trang mẫu"], ...(extra.length ? [["bang-mau", "So bảng màu"]] : []), ["hai-ban", "Học sinh và giáo viên"], ["tuy-chon", "Tùy chọn"], ...(s.usage ? [["cach-dung", "Cách dùng"]] : []), ["lenh-rieng", "Lệnh riêng"]];
   const folder = `demo-${demo.id}/${id}`, none = '<p class="none">Chưa có kết quả: bản này dựng không qua TeX.</p>';
   const views = {
     "trang-mau": () => `<p>Bản mẫu dùng đủ các thành phần của kiểu này. Bấm vào trang để phóng to.</p><div class="pages">${s.showcase.map((f, i) => shot(id, f, `Trang ${i + 1}`)).join("")}</div>`,
     "bang-mau": () => !pages.student ? none : `<p>Cùng một chương, chỉ đổi khóa <code>theme</code>. Đồ thị do gói tính toán vẽ và đổi màu theo.</p>${range(pages.student.length).slice(0, 2).map((i) => `<h3>Trang ${i + 1}</h3><div class="pages">${[["student", `${s.themes[0]} (mặc định)`], ...extra.map((t) => [t, t])].map(([v, label]) => pages[v]?.[i] ? shot(folder, pages[v][i], label) : "").join("")}</div>`).join("")}`,
     "hai-ban": () => !pages.student ? none : `<p>Một tệp nguồn, đổi khóa <code>mode</code>.</p>${range(Math.max(pages.student.length, pages.teacher.length)).map((i) => `<div class="pages two">${["student", "teacher"].map((v) => pages[v][i] ? shot(folder, pages[v][i], `${v === "student" ? "Học sinh" : "Giáo viên"}, trang ${i + 1}`) : "<figure></figure>").join("")}</div>`).join("")}`,
+    "tuy-chon": () => `<p>Viết trong <code>\\documentclass[style=${id},...]{tsbook}</code>. Giá trị đầu là mặc định.</p><div class="scroll"><table><tr><th>Tùy chọn</th><th>Ý nghĩa</th><th>Kiểu này nhận</th></tr>${s.options.map((o) => `<tr><td class="key"><code>${o.key}</code></td><td>${first(o.about)}</td><td class="opt">${o.values.map((v) => `<code>${esc(v)}</code>`).join(", ")}</td></tr>`).join("")}</table></div>`,
     "cach-dung": () => `<div class="body">${s.usage}</div>`,
     "lenh-rieng": () => `<div class="body">${s.api}</div>`,
   };
@@ -149,20 +154,39 @@ async function stylePage(id, tab = "trang-mau") {
 <nav class="tabs" aria-label="Nội dung">${tabs.map(([k, label]) => `<a href="${href("kieu-sach", id, k)}"${k === now ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>${views[now]()}`;
 }
 
+const bookImage = (x, s, lazy) => x.images[s.id] ? `<img src="img/book/${x.images[s.id][0]}" width="${Math.round(x.images[s.id][1] * 0.8)}" height="${Math.round(x.images[s.id][2] * 0.8)}" alt="${x.command} ở kiểu ${esc(s.meaning)}"${lazy ? ' loading="lazy"' : ""}>` : '<p class="none">Chưa có kết quả: bản này dựng không qua TeX.</p>';
+function commandList() {
+  const { commands } = GUIDE.data.index;
+  return `<h1>${commands.length} lệnh dùng chung</h1><p class="lead">Viết sách bằng các lệnh này thì đổi sang kiểu nào cũng chạy. Số thứ tự và tham chiếu giữ nguyên.</p>
+${[...new Set(commands.map((x) => x.level))].map((level) => `<h2>${level}</h2><div class="scroll"><table>${commands.filter((x) => x.level === level).map((x) => `<tr><td class="key"><a href="${href("kieu-sach", "lenh-chung", x.id)}"><code>${x.command}</code></a></td><td>${first(x.about)}</td></tr>`).join("")}</table></div>`).join("")}`;
+}
+async function commandPage(id) {
+  const x = (await load("book")).find((c) => c.id === id), { styles } = GUIDE.data.index;
+  if (!x) return missing();
+  const kind = (k) => k.values ? k.values.map((v) => `<code>${esc(v)}</code>`).join(", ") : k.kind === "true, false" ? "<code>true</code>, <code>false</code>" : esc(k.kind);
+  return `<h1>${x.command}</h1><p class="lead">${esc(x.intro)}</p><p>${x.environment ? "Môi trường" : "Lệnh"} thuộc nhóm ${x.level.toLowerCase()}, chạy ở cả ${styles.length} kiểu sách.</p>
+<section class="example" data-book="${id}"><h3>${esc(x.title)}</h3>${x.note ? `<p>${esc(x.note)}</p>` : ""}<div class="pair"><div><div class="cap"><span>Mã bạn viết</span><button type="button" data-copy>Sao chép</button></div><pre>${tex(x.code)}</pre></div>
+<div><div class="cap"><label>Kiểu sách <select data-style>${styles.map((s) => `<option value="${s.id}">${esc(s.meaning)}</option>`).join("")}</select></label></div><div class="out">${bookImage(x, styles[0])}</div></div></div></section>
+${x.keys.length ? `<h2>Bạn khai gì</h2><div class="scroll"><table><tr><th>Khóa</th><th>Ý nghĩa</th><th>Nhận</th></tr>${x.keys.map((k) => `<tr><td class="key"><code>${k.key}</code></td><td>${first(k.about || KEY_NAMES[k.key] || "")}</td><td class="opt">${kind(k)}${k.default ? `; mặc định <code>${esc(k.default)}</code>` : ""}</td></tr>`).join("")}</table></div>` : "<p>Lệnh này không có khóa.</p>"}
+<h2>Cùng mã này ở ${styles.length} kiểu sách</h2><div class="looks">${styles.map((s) => `<figure><div class="out">${bookImage(x, s, true)}</div><figcaption><a href="${href("kieu-sach", s.id)}">${esc(s.meaning)}</a></figcaption></figure>`).join("")}</div>`;
+}
+/* Khóa có nghĩa hiển nhiên nên hợp đồng không ghi chú. */
+const KEY_NAMES = { title: "tên hiện ở đầu", subtitle: "tên phụ", author: "tác giả", publisher: "nơi phát hành", year: "năm", number: "số thứ tự; none là không đánh số", label: "nhãn để gọi lại bằng BookRef", short: "tên ngắn cho đầu trang và mục lục", kind: "loại", form: "cách viết tham chiếu", caption: "chú thích của hình", place: "chỗ đặt hình", type: "loại câu hỏi", correct: "đánh dấu đáp án đúng" };
+
 /* --- demo --- */
 function demoList() {
   return `<h1>Demo</h1><p class="lead">Tài liệu hoàn chỉnh, có mã nguồn để chép.</p><ul class="packs">${GUIDE.data.index.demos.map((d) =>
     `<li><div><h2><a href="${href("demo", d.id)}">${esc(d.title)}</a></h2><p>${d.uses.map((u) => `<code>${esc(u)}</code>`).join(", ")}</p></div><p>${esc(d.about)}</p></li>`).join("")}</ul>`;
 }
 async function demoPage(id, style, variant = "student") {
-  const demo = await load(`demo-${id}`), ready = GUIDE.data.index.styles.filter((s) => s.ready);
+  const demo = await load(`demo-${id}`), ready = GUIDE.data.index.styles;
   const s = ready.find((x) => x.id === style) || ready[0], pages = demo.pages[s.id]?.[variant];
   const mode = variant === "teacher" ? "teacher" : "student", theme = ["student", "teacher"].includes(variant) ? "" : `,theme=${variant}`;
   const source = demo.source.replace("style=none,mode=student", `style=${s.id},mode=${mode}${theme}`);
   const pick = (label, rows) => `<div class="picks"><span>${label}</span>${rows.map(([to, name, on]) => `<button type="button" data-go="${to}" aria-pressed="${on}">${esc(name)}</button>`).join("")}</div>`;
   const at = (st, v) => `/demo/${id}/${st}/${v}`;
   return `<h1>${esc(demo.title)}</h1><p class="lead">${esc(demo.about)}</p>
-${pick("Kiểu sách", ready.map((x) => [at(x.id, mode), x.meaning, x === s]))}
+<div class="picks"><label><span>Kiểu sách</span><select data-goto>${ready.map((x) => `<option value="${at(x.id, mode)}"${x === s ? " selected" : ""}>${esc(x.meaning)}</option>`).join("")}</select></label></div>
 ${pick("Bản", [[at(s.id, "student"), "Học sinh", mode === "student"], [at(s.id, "teacher"), "Giáo viên", mode === "teacher"]])}
 ${mode === "student" && s.themes.length > 1 ? pick("Bảng màu", s.themes.map((t, i) => [at(s.id, i ? t : "student"), t, i ? variant === t : variant === "student"])) : ""}
 <div class="demo"><div><div class="cap"><span>${esc(id)}.tex</span><button type="button" data-copy>Sao chép</button></div><pre>${tex(source)}</pre></div>
@@ -187,7 +211,7 @@ async function view(area, rest) {
   const index = GUIDE.data.index, post = index.pages.some((p) => p.area === area && p.id === rest[0]);
   if (post) return article(rest[0]);
   if (area === "tinh-toan") return !rest.length ? computeList() : index.compute.some((p) => p.ready && p.name === rest[0]) ? computeObject(rest[0], rest[1] || index.compute.find((p) => p.name === rest[0]).objects[0].name) : missing();
-  if (area === "kieu-sach") return !rest.length ? styleList() : index.styles.some((s) => s.ready && s.id === rest[0]) ? stylePage(...rest) : missing();
+  if (area === "kieu-sach") return !rest.length ? styleList() : rest[0] === "lenh-chung" ? (rest[1] ? commandPage(rest[1]) : commandList()) : index.styles.some((s) => s.id === rest[0]) ? stylePage(...rest) : missing();
   if (area === "demo") return !rest.length ? demoList() : index.demos.some((d) => d.id === rest[0]) ? demoPage(...rest) : missing();
   if (area === "dev" && !rest.length) return article(index.pages.find((p) => p.area === "dev").id);
   return missing();
@@ -201,7 +225,7 @@ async function route() {
   try { page = area ? await view(area, rest) : home(); } catch (error) { page = `<h1>Không mở được trang</h1><p>${esc(error.message)}</p>`; }
   if (mine !== turn) return;
   const app = $("#app"), lead = GUIDE.data.index.pages.find((p) => p.area === "dev").id;
-  const here = area === "dev" && !rest.length ? `/dev/${lead}` : `/${[area, ...rest.slice(0, area === "tinh-toan" ? 2 : 1)].filter(Boolean).join("/")}`;
+  const here = area === "dev" && !rest.length ? `/dev/${lead}` : `/${[area, ...rest.slice(0, area === "tinh-toan" || rest[0] === "lenh-chung" ? 2 : 1)].filter(Boolean).join("/")}`;
   $("#nav").innerHTML = AREAS.map(([id, label]) => `<a href="#/${id}"${id === area ? ' aria-current="page"' : ""}>${label}</a>`).join("");
   app.innerHTML = area ? `<div class="with-side"><aside class="side" id="side"><div>${side(area, here)}</div></aside><main id="main" tabindex="-1">${page}</main></div>`
     : `<aside class="side home" id="side" hidden><div><div class="areas">${areas("")}</div></div></aside><main id="main" class="wide" tabindex="-1">${page}</main>`;
@@ -209,7 +233,7 @@ async function route() {
   for (const table of app.querySelectorAll(".body>table")) { const box = document.createElement("div"); box.className = "scroll"; table.replaceWith(box); box.append(table); }
   document.title = area ? `${$("h1", app).textContent} · TeX Guide` : "TeX Guide";
   $("#open-menu").setAttribute("aria-expanded", "false");
-  const same = (p) => p.split("/").slice(0, 3).join("/");
+  const same = (p) => p.split("/").slice(0, p.includes("/lenh-chung") ? 4 : 3).join("/");
   if (same(path) !== same(last)) { scrollTo(0, 0); if (last) $("#main").focus({ preventScroll: true }); }
   last = path;
 }
@@ -235,12 +259,22 @@ document.addEventListener("click", async (event) => {
     const text = $("pre", node.closest(".cap").parentNode).textContent;
     try { await navigator.clipboard.writeText(text); } catch { const area = document.createElement("textarea"); area.value = text; document.body.append(area); area.select(); document.execCommand("copy"); area.remove(); }
     node.textContent = "Đã chép"; setTimeout(() => { node.textContent = "Sao chép"; }, 1500);
+  } else if ((node = at("[data-filter] button"))) {
+    for (const b of node.parentNode.querySelectorAll("button")) b.setAttribute("aria-pressed", b === node);
+    for (const f of document.querySelectorAll(".covers figure")) f.hidden = Boolean(node.dataset.kind) && f.dataset.kind !== node.dataset.kind;
   } else if ((node = at("[data-zoom]"))) { $("#zoom img").src = node.dataset.zoom; $("#zoom img").alt = $("img", node).alt; $("#zoom").showModal(); $("#zoom").scrollTop = 0; }
   else if ((node = at("[data-go]"))) location.hash = node.dataset.go;
   else if (at("#open-search")) openSearch();
   else if (at("#close-zoom") || event.target.matches("dialog")) event.target.closest("dialog").close();
   else if (at("#open-menu")) { const open = $("#side").classList.toggle("open"); $("#side").hidden = false; $("#open-menu").setAttribute("aria-expanded", open); scrollTo(0, 0); }
   else if ((node = at("#hits a, #side a")) && node.hash === location.hash) route();
+});
+document.addEventListener("change", async ({ target }) => {
+  if (target.matches("[data-goto]")) location.hash = target.value;
+  if (target.matches("[data-style]")) {
+    const box = target.closest("[data-book]"), x = (await load("book")).find((c) => c.id === box.dataset.book);
+    $(".out", box).innerHTML = bookImage(x, GUIDE.data.index.styles.find((s) => s.id === target.value));
+  }
 });
 document.addEventListener("change", (event) => {
   if (!event.target.matches("[data-theme]")) return;

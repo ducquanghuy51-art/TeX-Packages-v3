@@ -14,6 +14,7 @@ ROOT = APP.parent
 COMPUTE, STYLE, CONTENT = ROOT / "TeX-Compute Library", ROOT / "TeX-Style Library", APP / "content"
 sys.path[:0] = [str(STYLE / "tools"), str(ROOT / "scripts")]
 import check as style_check  # noqa: E402
+import options as style_options  # noqa: E402
 import draw_atlas  # noqa: E402  đặc tả và cách ghép lệnh của bộ hình Atlas
 
 TYPES = {"int": "số nguyên", "nonneg": "số không âm", "rat": "phân số", "real": "số thực", "bool": "true, false", "text": "chữ",
@@ -247,7 +248,40 @@ def styles():
 def style_card(style, root, manifest):
     kind = style.split("-")[0]
     return {"id": style, "number": manifest["number"], "group": KIND[kind], "meaning": manifest["meaning"],
-            "engine": manifest["engine"]["default"], "themes": manifest.get("theme", {}).get("names", []), "ready": style in GUIDE["styles"]}
+            "engine": manifest["engine"]["default"], "themes": manifest.get("theme", {}).get("names") or ["default"]}
+
+
+CONTRACT = load(STYLE / "contract.toml")
+LEVELS = {"core": "Sách", "exam": "Đề thi", "notebook": "Sổ ghi chép"}
+
+
+def value_type(spec):
+    return {"kind": TYPES.get(spec["type"], {"label": "nhãn", "number": "số, auto hoặc none", "dim": "độ dài"}.get(spec["type"], spec["type"])),
+            "values": spec.get("values"), "default": spec.get("default")}
+
+
+def option_rows(root, manifest):
+    """Tùy chọn chung và giá trị mà gói khai bằng \\BookPackageOptions."""
+    table = style_options.declared(root, manifest) or {}
+    return [{"key": k, "values": v, "about": CONTRACT["options"][k].get("about", "")} for k, v in table.items()]
+
+
+def book_commands():
+    """Các lệnh Book*: hợp đồng lấy từ contract.toml, ví dụ từ content/book/commands.tex. Thiếu ví dụ là lỗi."""
+    path = CONTENT / "book" / "commands.tex"
+    intros, examples = parse_examples(path.read_text(encoding="utf-8"), path.name)
+    found = {x["object"]: x for x in examples}
+    if odd := set(CONTRACT["component"]) ^ set(found) | set(intros) ^ set(found) or len(found) != len(examples):
+        raise Problem(f"{path.name}: mỗi lệnh Book* cần đúng một ví dụ và một lời giới thiệu; xem lại {odd}")
+    rows = []
+    for name, spec in CONTRACT["component"].items():
+        x = found[name]
+        if spec["command"] not in x["code"]:
+            raise Problem(f"{path.name}: ví dụ của {name} không dùng {spec['command']}")
+        rows.append({"id": name, "command": spec["command"], "about": spec["about"], "intro": intros[name], "level": LEVELS[spec["level"]],
+                     "environment": spec["form"] in ("environment", "body"), "title": x["title"], "note": x["note"], "code": x["code"],
+                     "keys": [{"key": k, "about": v.get("about", ""), **value_type(v)} for k, v in spec.get("keys", {}).items()]})
+    return rows
 
 
 def markdown_page(path):

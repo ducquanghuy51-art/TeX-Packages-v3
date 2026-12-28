@@ -25,19 +25,20 @@ def collect():
     data = {"compute": {n: sources.compute_package(n) for n in guide["compute"]},
             "pages": {n: sources.article(n) for n in guide["pages"]}, "demos": {n: sources.demo(n) for n in guide["demos"]}, "styles": {}}
     found = sources.styles()
-    for style in guide["styles"]:
-        root, manifest = found[style]
+    for style, (root, manifest) in found.items():
         page = sources.style_card(style, root, manifest)
         for key, name in (("usage", "user-guide.md"), ("api", "api-reference.md")):
             path = root / "docs" / name
             page[key] = sources.markdown_page(path) if path.is_file() else ""
+        page["options"] = sources.option_rows(root, manifest)
         data["styles"][style] = page
+    data["book"] = sources.book_commands()
     data["index"] = {
         "compute": sources.compute_index(), "styles": [sources.style_card(s, *x) for s, x in found.items()],
+        "commands": [{k: x[k] for k in ("id", "command", "about", "level")} for x in data["book"]],
         "demos": [{k: d[k] for k in ("id", "title", "about", "uses")} for d in data["demos"].values()],
         "pages": [{k: p[k] for k in ("id", "title", "area")} for p in data["pages"].values()],
         "themes": sources.compute_themes(), "status": sources.ci_status(), "plans": sources.plans(),
-        "book": len(sources.load(sources.STYLE / "contract.toml")["component"]),
         "build": {"sha": sources.SHA, "repo": sources.REPO, "date": datetime.now(timezone.utc).strftime("%Y-%m-%d")}}
     data["index"]["search"] = search_index(data)
     return data
@@ -53,6 +54,9 @@ def search_index(data):
             rows += [["Lệnh", f"\\{package['prefix']}{v}{thing['name']}", thing["meaning"], route] for v in verbs]
             rows += [["Khóa", k["key"], f"{k['about']} ({thing['name']})", route] for k in thing["keys"]]
             rows += [["Ví dụ", x["title"], thing["meaning"], route] for x in thing["examples"]]
+    for x in data["book"]:
+        route = f"/kieu-sach/lenh-chung/{x['id']}"
+        rows += [["Lệnh", f"\\{x['command']}", x["about"], route], *(["Khóa", k["key"], f"{k['about'] or 'khóa của lệnh sách'} ({x['command']})", route] for k in x["keys"])]
     rows += [["Kiểu sách", s["id"], s["meaning"], f"/kieu-sach/{s['id']}"] for s in data["styles"].values()]
     rows += [["Demo", d["title"], ", ".join(d["uses"]), f"/demo/{d['id']}"] for d in data["demos"].values()]
     rows += [["Bài", p["title"], "", f"/{p['area']}/{p['id']}"] for p in data["pages"].values()]
@@ -70,7 +74,7 @@ def write(out, name, value):
 def command_check(_):
     data = collect()
     things = [t for p in data["compute"].values() for t in p["objects"]]
-    print(f"ĐẠT: {len(data['compute'])} gói, {len(things)} đối tượng, {sum(len(t['examples']) for t in things)} ví dụ, {sum(len(t['scenes']) for t in things)} hình Atlas, {len(data['styles'])} kiểu sách, {len(data['demos'])} demo, "
+    print(f"ĐẠT: {len(data['compute'])} gói, {len(things)} đối tượng, {sum(len(t['examples']) for t in things)} ví dụ, {sum(len(t['scenes']) for t in things)} hình Atlas, {len(data['styles'])} kiểu sách, {len(data['book'])} lệnh Book*, {len(data['demos'])} demo, "
           f"{len(data['pages'])} bài, {len(data['index']['search'])} mục tìm kiếm")
 
 
@@ -98,9 +102,13 @@ def command_build(args):
     for style, page in data["styles"].items():
         page["showcase"] = render.pdf_pages(found[style][0] / "examples" / "showcase.pdf", images / style, "mau")
         write(out, f"style-{style}", page)
-    chosen = {s: found[s] for s in data["styles"]}
+    logs = Path(args.logs or work / "logs")
+    shown = {} if args.draft else render.compile_book(data["book"], found, compute, work / "book", images / "book", logs)
+    for x in data["book"]:
+        x["images"] = shown.get(x["id"], {})
+    write(out, "book", data["book"])
     for name, demo in data["demos"].items():
-        demo["pages"] = {} if args.draft else render.compile_demo(demo, chosen, compute, work / f"demo-{name}", images / f"demo-{name}", Path(args.logs or work / "logs"))
+        demo["pages"] = {} if args.draft else render.compile_demo(demo, found, compute, work / f"demo-{name}", images / f"demo-{name}", logs)
         write(out, f"demo-{name}", demo)
     for name, page in data["pages"].items():
         write(out, f"page-{name}", page)
