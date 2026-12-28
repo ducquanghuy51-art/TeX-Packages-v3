@@ -1,0 +1,47 @@
+% title: Phiếu học tập xác suất
+% about: Ba bài có đề, lời giải và hình. Đổi số ở lệnh giải thì đáp số và hình đổi theo.
+% uses: fastprob
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[draw]{fastprob}
+\setlength\parindent{0pt} \setlength\parskip{6pt}
+\pagestyle{empty}
+
+\newif\ifteacher \teacherfalse   % \teachertrue: in kèm lời giải
+\newcommand\Loigiai[1]{\ifteacher\par\textbf{Lời giải.} #1\else\par\vspace{3.2cm}\fi}
+\newcommand\Bai[1]{\par\bigskip\textbf{Bài #1.} }
+
+\begin{document}
+{\Large\bfseries Phiếu học tập: Xác suất}\par
+\ifteacher Bản giáo viên\else Họ và tên: \dotfill\ Lớp: \makebox[2.5cm]{\dotfill}\fi
+
+\Bai{1}
+Một hộp có 4 bi đỏ, 3 bi xanh, 2 bi vàng. Lấy ngẫu nhiên 3 viên. Tính xác suất lấy được đúng 2 viên đỏ.
+\ProbSolveUrn{id=bi, items={red:4, blue:3, green:2}, draw=3, event={red=2}}
+\Loigiai{Có $\ProbPrint{from=bi.n-omega}$ cách lấy 3 viên, trong đó $\ProbPrint{from=bi.n-a}$ cách có đúng 2 viên đỏ.
+  Vậy $P = \ProbPrint{from=bi.prob}$.}
+
+\Bai{2}
+Xưởng có hai máy. Máy A làm 60\% sản phẩm, tỉ lệ hỏng 2\%. Máy B làm 40\% sản phẩm, tỉ lệ hỏng 5\%.
+Lấy ngẫu nhiên một sản phẩm.
+
+a) Tính xác suất sản phẩm đó hỏng.\par
+b) Biết sản phẩm đó hỏng, tính xác suất nó do máy B làm.
+\ProbSolveTree{id=hong, branches={A/0.6, B/0.4},
+  children={A/H/0.02, A/T/0.98, B/H/0.05, B/T/0.95}, ask=total, event=H}
+\ProbSolveTree{id=may, branches={A/0.6, B/0.4},
+  children={A/H/0.02, A/T/0.98, B/H/0.05, B/T/0.95}, ask=bayes, hypothesis=B, evidence=H}
+\Loigiai{Gọi $H$ là biến cố sản phẩm hỏng, $T$ là biến cố sản phẩm tốt.
+  \begin{center}\ProbDrawTree{id=may}\end{center}
+  a) $P(H) = \ProbPrint{from=hong.prob} = \ProbPrint{from=hong.prob, decimals=3}$.\par
+  b) $P(B \mid H) = \ProbPrint{from=may.posterior} = \ProbPrint{from=may.posterior, decimals=3}$.}
+
+\Bai{3}
+Đề trắc nghiệm có 10 câu, mỗi câu 4 phương án và một phương án đúng. Bạn An chọn bừa cả 10 câu.
+Trung bình An đúng mấy câu? Tính xác suất An đúng đúng 5 câu.
+\ProbSolveDistribution{id=doan, kind=binomial, n=10, p=1/4, at=5}
+\Loigiai{Số câu đúng $X$ có phân phối nhị thức, $E(X) = \ProbPrint{from=doan.mean}$ và
+  $P(X = 5) \approx \ProbPrint{from=doan.pmf-at, decimals=4}$.
+  \begin{center}\ProbDrawDistribution{id=doan}\end{center}}
+\end{document}

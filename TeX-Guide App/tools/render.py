@@ -66,20 +66,26 @@ def read_values(text):
     return found
 
 
+def lualatex(label, text, compute, work, stem):
+    """Biên dịch một tài liệu chỉ dùng gói tính toán. Trả đường dẫn PDF; lỗi TeX hay mất ký tự thì dừng."""
+    work.mkdir(parents=True, exist_ok=True)
+    (work / f"{stem}.tex").write_text(text, encoding="utf-8")
+    env = dict(os.environ, TEXINPUTS=f".:{compute}//:", LUAINPUTS=f".:{compute}//:", max_print_line="1000", SOURCE_DATE_EPOCH="1767225600")
+    subprocess.run(["lualatex", "-interaction=nonstopmode", "-file-line-error", f"{stem}.tex"], cwd=work, env=env,
+                   capture_output=True, timeout=900)
+    log = (work / f"{stem}.log").read_text(encoding="utf-8", errors="replace")
+    errors = re.findall(r"^(?:!|\S+\.\w+:\d+:) .+(?:\n.+){0,2}", log, re.M)
+    if errors or not (work / f"{stem}.pdf").is_file():
+        raise sources.Problem(f"{label} lỗi TeX:\n" + "\n".join(errors[:12] or [log[-1500:]]))
+    if lost := re.findall(r"^Missing character: .+", log, re.M):
+        raise sources.Problem(f"{label} mất ký tự: {lost[0]}")
+    return work / f"{stem}.pdf"
+
+
 def compile_examples(data, compute, work, images):
     """Biên dịch ví dụ của một gói, ghi SVG vào images. Trả {ví dụ: {values, images}}."""
-    work.mkdir(parents=True)
     text, pages = example_document(data, sources.compute_themes())
-    (work / "examples.tex").write_text(text, encoding="utf-8")
-    env = dict(os.environ, TEXINPUTS=f".:{compute}//:", LUAINPUTS=f".:{compute}//:", max_print_line="1000", SOURCE_DATE_EPOCH="1767225600")
-    subprocess.run(["lualatex", "-interaction=nonstopmode", "-file-line-error", "examples.tex"], cwd=work, env=env,
-                   capture_output=True, timeout=900)
-    log = (work / "examples.log").read_text(encoding="utf-8", errors="replace")
-    errors = re.findall(r"^(?:!|\S+\.\w+:\d+:) .+(?:\n.+){0,2}", log, re.M)
-    if errors or not (work / "examples.pdf").is_file():
-        raise sources.Problem(f"ví dụ {data['name']} lỗi TeX:\n" + "\n".join(errors[:12] or [log[-1500:]]))
-    if lost := re.findall(r"^Missing character: .+", log, re.M):
-        raise sources.Problem(f"ví dụ {data['name']} mất ký tự: {lost[0]}")
+    lualatex(f"ví dụ {data['name']}", text, compute, work, "examples")
     images.mkdir(parents=True, exist_ok=True)
     values = read_values((work / "examples.val").read_text(encoding="utf-8"))
     found = {key: {"values": values.get(key, {}), "images": {}} for key, _ in pages}
@@ -311,6 +317,16 @@ def compile_demo(demo, chosen, compute, work, images, logs):
         for style, variant, names in pool.map(one, jobs):
             found.setdefault(style, {})[variant] = names
     return found
+
+
+def compile_plain(demo, chosen, compute, work, images, logs):
+    """Dựng demo chỉ dùng gói tính toán, không có kiểu sách. Trả {"none": {bản: [ảnh]}}."""
+    found = {}
+    for mode in demo["modes"]:
+        text = demo["source"].replace(*sources.PLAIN_MODE) if mode == "teacher" else demo["source"]
+        pdf = lualatex(f"demo {demo['id']} ({mode})", text, compute, work, mode)
+        found[mode] = pdf_pages(pdf, images / "none", mode)
+    return {"none": found}
 
 
 def compute_library(dest):

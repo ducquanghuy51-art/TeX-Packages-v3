@@ -341,13 +341,17 @@ def article(name):
     return {"id": name, "title": meta["title"], "area": meta["area"], "body": body}
 
 
+PLAIN_MODE = (r"\newif\ifteacher \teacherfalse", r"\newif\ifteacher \teachertrue")   # công tắc bản giáo viên khi không dùng tsbook
+
+
 def demo(name):
     text = (CONTENT / "demos" / f"{name}.tex").read_text(encoding="utf-8")
     meta = dict(re.findall(r"^% (title|about|uses): (.+)$", text, re.M))
     source = re.sub(r"\A(?:% (?:title|about|uses): .+\n)+", "", text)
-    if "style=none,mode=student" not in source:
+    if not (plain := "{tsbook}" not in source) and "style=none,mode=student" not in source:
         raise Problem(f"{name}.tex phải có [style=none,mode=student]")
-    return {"id": name, "title": meta["title"], "about": meta["about"], "uses": meta["uses"].split(", "), "source": source}
+    modes = ["student", "teacher"] if not plain or PLAIN_MODE[0] in source else ["student"]
+    return {"id": name, "plain": plain, "modes": modes, "title": meta["title"], "about": meta["about"], "uses": meta["uses"].split(", "), "source": source}
 
 
 # --- tình trạng dự án -----------------------------------------------------------------------------

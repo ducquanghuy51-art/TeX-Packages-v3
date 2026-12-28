@@ -1,0 +1,103 @@
+% title: Đề thi có đáp án tự tính
+% about: Đề 90 phút gồm trắc nghiệm, đúng sai, trả lời ngắn và tự luận. Đáp án không gõ tay; bản học sinh giấu đáp án và lời giải.
+% uses: fastfunc, fastprob, fastseq, faststat
+\documentclass[style=none,mode=student]{tsbook}
+\usepackage[draw]{fastfunc}
+\usepackage[draw]{fastprob}
+\usepackage{fastseq}
+\usepackage{faststat}
+\BookSetup{title={Đề kiểm tra cuối kỳ}, author={Tổ Toán}, year=2026}
+
+% Mỗi câu một phép tính. Đổi số ở đây thì đáp án và lời giải đổi theo.
+\CalcSolveCalculus{id=dh, func={x^3 - 2*x}, op=deriv, eval-at=2}
+\SeqSolveProgression{id=csc, kind=ap, first-term=12, diff=-3, n=8}
+\ProbSolveClassical{id=bi, favorable={C(4,2)}, omega={C(9,2)}}
+\StatSolveDataset{id=mau, data={5, 6, 6, 7, 8, 9, 10}}
+\CalcSolveFunction{id=f, expr={x^3 - 3*x^2 - x + 3}}
+\CalcSolveCalculus{id=dt, func={x^2 + 2*x}, op=area, lower-bound=0, upper-bound=3}
+\ProbSolveDistribution{id=xu, kind=binomial, n=5, p=1/2, at=3}
+\ProbSolveTree{id=xn, branches={B/0.01, K/0.99},
+  children={B/D/0.95, B/A/0.05, K/D/0.1, K/A/0.9}, ask=bayes, hypothesis=B, evidence=D}
+
+\begin{document}
+\begin{BookExam}[title={Đề kiểm tra cuối kỳ}, code=101, time={90 phút}, marks=10]
+  \begin{BookQuestion}[type=mcq, marks=1, level=recall]
+    Đạo hàm của hàm số $y = x^3 - 2x$ tại $x = 2$ bằng
+    \BookChoice{$4$}
+    \BookChoice{$8$}
+    \BookChoice[correct]{$\CalcPrint{from=dh.result}$}
+    \BookChoice{$12$}
+    \begin{BookSolution}
+      $y' = 3x^2 - 2$, thay $x = 2$ được $\CalcPrint{from=dh.result}$.
+    \end{BookSolution}
+  \end{BookQuestion}
+  \begin{BookQuestion}[type=mcq, marks=1, level=recall]
+    Cấp số cộng có $u_1 = 12$ và công sai $d = -3$. Tổng 8 số hạng đầu bằng
+    \BookChoice[correct]{$\SeqPrint{from=csc.sum-n}$}
+    \BookChoice{$-9$}
+    \BookChoice{$24$}
+    \BookChoice{$0$}
+    \begin{BookSolution}
+      $u_8 = \SeqPrint{from=csc.term-n}$ nên $S_8 = \dfrac{8(u_1 + u_8)}{2} = \SeqPrint{from=csc.sum-n}$.
+    \end{BookSolution}
+  \end{BookQuestion}
+  \begin{BookQuestion}[type=mcq, marks=1, level=understand]
+    Hộp có 4 bi đỏ và 5 bi xanh. Lấy ngẫu nhiên 2 viên. Xác suất cả hai viên cùng đỏ là
+    \BookChoice{$\frac49$}
+    \BookChoice{$\frac29$}
+    \BookChoice{$\frac12$}
+    \BookChoice[correct]{$\ProbPrint{from=bi.prob}$}
+    \begin{BookSolution}
+      Có $\ProbPrint{from=bi.n-omega}$ cách lấy, trong đó $\ProbPrint{from=bi.n-a}$ cách được hai viên đỏ.
+    \end{BookSolution}
+  \end{BookQuestion}
+  \begin{BookQuestion}[type=mcq, marks=1, level=recall]
+    Trung vị của mẫu số liệu $5;\ 6;\ 6;\ 7;\ 8;\ 9;\ 10$ là
+    \BookChoice{$6$}
+    \BookChoice[correct]{$\StatPrint{from=mau.median}$}
+    \BookChoice{$7{,}5$}
+    \BookChoice{$8$}
+    \begin{BookSolution}
+      Mẫu có $\StatPrint{from=mau.n}$ số đã xếp tăng dần, số đứng giữa là $\StatPrint{from=mau.median}$.
+    \end{BookSolution}
+  \end{BookQuestion}
+  \begin{BookQuestion}[type=tf, marks=2, level=understand]
+    Cho hàm số $y = x^3 - 3x^2 - x + 3$ có đồ thị như hình vẽ.
+    \begin{center}\CalcDrawFunction{id=f}\end{center}
+    \BookChoice[correct]{Đồ thị cắt trục hoành tại ba điểm.}
+    \BookChoice{Đồ thị cắt trục tung tại điểm có tung độ $-3$.}
+    \BookChoice{Hàm số đồng biến trên $\mathbb R$.}
+    \BookChoice[correct]{Đồ thị đi qua điểm $(2; -3)$.}
+    \begin{BookSolution}
+      Các hoành độ giao điểm với trục hoành là $\CalcPrint{from=f.roots}$. Khi $x = 0$ thì $y = 3$; khi $x = 2$ thì $y = -3$.
+      Đồ thị có đoạn đi xuống nên hàm số không đồng biến trên $\mathbb R$.
+    \end{BookSolution}
+  \end{BookQuestion}
+  \begin{BookQuestion}[type=short, marks=1, level=understand]
+    Tính diện tích hình phẳng giới hạn bởi $y = x^2 + 2x$, trục hoành và hai đường thẳng $x = 0$, $x = 3$.
+    \BookAnswer{$\CalcPrint{from=dt.result}$}
+    \begin{BookSolution}
+      $\displaystyle\int_0^3 (x^2 + 2x)\,dx = \CalcPrint{from=dt.result}$.
+    \end{BookSolution}
+  \end{BookQuestion}
+  \begin{BookQuestion}[type=short, marks=1, level=apply]
+    Tung một đồng xu cân đối 5 lần. Tính xác suất được đúng 3 lần mặt ngửa.
+    \BookAnswer{$\ProbPrint{from=xu.pmf-at}$}
+    \begin{BookSolution}
+      Số lần ngửa có phân phối nhị thức, $P(X = 3) = \ProbPrint{from=xu.pmf-at}$.
+    \end{BookSolution}
+  \end{BookQuestion}
+  \begin{BookQuestion}[type=essay, marks=2, level=apply]
+    Một bệnh có tỉ lệ mắc 1\%. Xét nghiệm báo dương tính với 95\% người mắc bệnh và 10\% người không mắc.
+    Một người có kết quả dương tính. Tính xác suất người đó mắc bệnh.
+    \begin{BookSolution}
+      Gọi $B$ là biến cố mắc bệnh, $K$ là không mắc, $D$ là dương tính, $A$ là âm tính.
+      \begin{center}\ProbDrawTree{id=xn}\end{center}
+      $P(B \mid D) = \ProbPrint{from=xn.posterior} \approx \ProbPrint{from=xn.posterior, decimals=3}$.
+    \end{BookSolution}
+  \end{BookQuestion}
+\end{BookExam}
+
+\BookPrintAnswers
+\BookPrintSolutions
+\end{document}

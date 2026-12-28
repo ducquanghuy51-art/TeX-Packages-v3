@@ -45,7 +45,7 @@ function side(area, here) {
     if (inside) for (const level of new Set(index.commands.map((x) => x.level))) body += group(level, index.commands.filter((x) => x.level === level).map((x) => item(`/kieu-sach/lenh-chung/${x.id}`, x.command, here)));
     else body += group("Từng kiểu", index.styles.map((s) => item(`/kieu-sach/${s.id}`, `${String(s.number).padStart(2, "0")} ${s.meaning}`, here)));
   }
-  if (area === "demo") body += group("Tài liệu hoàn chỉnh", index.demos.map((d) => item(`/demo/${d.id}`, d.title, here)));
+  if (area === "demo") body += group("Có kiểu sách", index.demos.filter((d) => !d.plain).map((d) => item(`/demo/${d.id}`, d.title, here))) + group("Chỉ dùng gói tính toán", index.demos.filter((d) => d.plain).map((d) => item(`/demo/${d.id}`, d.title, here)));
   if (area === "dev") body = group("Hiểu dự án", index.pages.filter((p) => p.area === area).map((p) => item(`/dev/${p.id}`, p.title, here)));
   return `<div class="areas">${areas(area)}</div>${body}`;
 }
@@ -66,7 +66,7 @@ function home() {
 ${status?.atlas ? number(`${status.atlas.good}/${status.atlas.all}`, "hình đạt kiểm toán học") : number("Chưa có", "báo cáo kiểm hình")}
 ${status?.style ? number(`${status.style.pages} trang`, "đã so ảnh với bản chuẩn") : number("Chưa có", "báo cáo so ảnh")}</dl>
 <div class="doors"><div><h2>Tôi muốn dùng</h2><p>Chọn bài toán, chép mã mẫu và xem kết quả thật ngay bên cạnh.</p><a href="#/tinh-toan/bat-dau">Bắt đầu từ ba bước</a></div>
-<div><h2>Xem thành phẩm</h2><p>Một chương sách dựng bằng cả hai thư viện, đổi được kiểu sách.</p><a href="#/demo">Mở demo</a></div>
+<div><h2>Xem thành phẩm</h2><p>Chương sách, đề thi, phiếu học tập, báo cáo: có mã nguồn và từng trang.</p><a href="#/demo">Mở demo</a></div>
 <div><h2>Tôi muốn sửa mã</h2><p>Một lệnh đi qua những tệp nào, sửa ở đâu, kiểm lại bằng gì.</p><a href="#/dev">Mở phần nhà phát triển</a></div></div>
 <section class="band"><h2>Hai thư viện nối với nhau thế nào</h2>
 <div class="map"><div><h3>TeX-Compute</h3><ul><li>Giải bài toán, cất kết quả theo tên</li><li>In số ở dạng phân số, căn hoặc thập phân</li><li>Vẽ hình theo vai trò, không gắn cứng màu</li></ul></div>
@@ -180,14 +180,15 @@ function demoList() {
 }
 async function demoPage(id, style, variant = "student") {
   const demo = await load(`demo-${id}`), ready = GUIDE.data.index.styles;
-  const s = ready.find((x) => x.id === style) || ready[0], pages = demo.pages[s.id]?.[variant];
+  const s = demo.plain ? { id: "none", themes: [] } : ready.find((x) => x.id === style) || ready[0], pages = demo.pages[s.id]?.[variant];
   const mode = variant === "teacher" ? "teacher" : "student", theme = ["student", "teacher"].includes(variant) ? "" : `,theme=${variant}`;
-  const source = demo.source.replace("style=none,mode=student", `style=${s.id},mode=${mode}${theme}`);
+  const source = demo.plain ? (mode === "teacher" ? demo.source.replace("\\teacherfalse", "\\teachertrue") : demo.source)
+    : demo.source.replace("style=none,mode=student", `style=${s.id},mode=${mode}${theme}`);
   const pick = (label, rows) => `<div class="picks"><span>${label}</span>${rows.map(([to, name, on]) => `<button type="button" data-go="${to}" aria-pressed="${on}">${esc(name)}</button>`).join("")}</div>`;
   const at = (st, v) => `/demo/${id}/${st}/${v}`;
   return `<h1>${esc(demo.title)}</h1><p class="lead">${esc(demo.about)}</p>
-<div class="picks"><label><span>Kiểu sách</span><select data-goto>${ready.map((x) => `<option value="${at(x.id, mode)}"${x === s ? " selected" : ""}>${esc(x.meaning)}</option>`).join("")}</select></label></div>
-${pick("Bản", [[at(s.id, "student"), "Học sinh", mode === "student"], [at(s.id, "teacher"), "Giáo viên", mode === "teacher"]])}
+${demo.plain ? "" : `<div class="picks"><label><span>Kiểu sách</span><select data-goto>${ready.map((x) => `<option value="${at(x.id, mode)}"${x === s ? " selected" : ""}>${esc(x.meaning)}</option>`).join("")}</select></label></div>`}
+${demo.modes.length > 1 ? pick("Bản", [[at(s.id, "student"), "Học sinh", mode === "student"], [at(s.id, "teacher"), "Giáo viên", mode === "teacher"]]) : ""}
 ${mode === "student" && s.themes.length > 1 ? pick("Bảng màu", s.themes.map((t, i) => [at(s.id, i ? t : "student"), t, i ? variant === t : variant === "student"])) : ""}
 <div class="demo"><div><div class="cap"><span>${esc(id)}.tex</span><button type="button" data-copy>Sao chép</button></div><pre>${tex(source)}</pre></div>
 <div class="pages">${pages ? pages.map((f, i) => shot(`demo-${id}/${s.id}`, f, `Trang ${i + 1}`)).join("") : '<p class="none">Chưa có kết quả: bản này dựng không qua TeX.</p>'}</div></div>`;

@@ -98,6 +98,13 @@ class Book(unittest.TestCase):
         self.assertEqual(cutter.fixed(range(6)).getbbox(), (90, 20, 92, 350))
         self.assertIsNone(cutter.fixed(range(3)))
 
+    def test_plain_demo_switches_to_the_teacher_copy(self):
+        demo = sources.demo("phieu-xac-suat")
+        self.assertEqual((demo["plain"], demo["modes"]), (True, ["student", "teacher"]))
+        self.assertIn("\\teachertrue\n", demo["source"].replace(*sources.PLAIN_MODE).replace("   % \\teachertrue: in kèm lời giải", "\n"))
+        self.assertEqual(sources.demo("bao-cao-diem")["modes"], ["student"])
+        self.assertFalse(sources.demo("de-thi")["plain"])
+
     def test_every_style_lists_its_options(self):
         for name, (root, manifest) in sources.styles().items():
             self.assertEqual([o["key"] for o in sources.option_rows(root, manifest)], list(sources.style_options.CONTRACT_KEYS), name)

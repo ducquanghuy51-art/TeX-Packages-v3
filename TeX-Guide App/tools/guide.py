@@ -36,7 +36,7 @@ def collect():
     data["index"] = {
         "compute": sources.compute_index(), "styles": [sources.style_card(s, *x) for s, x in found.items()],
         "commands": [{k: x[k] for k in ("id", "command", "about", "level")} for x in data["book"]],
-        "demos": [{k: d[k] for k in ("id", "title", "about", "uses")} for d in data["demos"].values()],
+        "demos": [{k: d[k] for k in ("id", "title", "about", "uses", "plain", "modes")} for d in data["demos"].values()],
         "pages": [{k: p[k] for k in ("id", "title", "area")} for p in data["pages"].values()],
         "themes": sources.compute_themes(), "status": sources.ci_status(), "plans": sources.plans(),
         "build": {"sha": sources.SHA, "repo": sources.REPO, "date": datetime.now(timezone.utc).strftime("%Y-%m-%d")}}
@@ -107,9 +107,17 @@ def command_build(args):
     for x in data["book"]:
         x["images"] = shown.get(x["id"], {})
     write(out, "book", data["book"])
-    for name, demo in data["demos"].items():
-        demo["pages"] = {} if args.draft else render.compile_demo(demo, found, compute, work / f"demo-{name}", images / f"demo-{name}", logs)
+    problems = []
+    for name, demo in sorted(data["demos"].items(), key=lambda d: not d[1]["plain"]):   # demo nhẹ trước; gom lỗi để một lượt thấy hết
+        make = render.compile_plain if demo["plain"] else render.compile_demo
+        try:
+            demo["pages"] = {} if args.draft else make(demo, found, compute, work / f"demo-{name}", images / f"demo-{name}", logs)
+        except sources.Problem as error:
+            problems.append(str(error))
+            continue
         write(out, f"demo-{name}", demo)
+    if problems:
+        raise sources.Problem("\n".join(problems))
     for name, page in data["pages"].items():
         write(out, f"page-{name}", page)
     write(out, "index", data["index"])

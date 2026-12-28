@@ -1,0 +1,46 @@
+% title: Kế hoạch sản xuất
+% about: Bài toán quy hoạch tuyến tính hai ẩn: miền nghiệm, phương án lãi nhất và điều gì xảy ra khi tiền lãi thay đổi.
+% uses: fastlinalg
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,booktabs}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[draw]{fastlinalg}
+\setlength\parindent{0pt} \setlength\parskip{6pt}
+\pagestyle{empty}
+
+% Miền giải một lần, dùng cho cả hai hàm mục tiêu.
+\LPSolveRegion{id=m, ineq={x >= 0, y >= 0, x + 2y <= 14, 3x + 2y <= 18}}
+\LPSolveObjective{id=nay, region=m, expr={3x + 4y}}
+\LPSolveObjective{id=sau, region=m, expr={7x + 4y}}
+\LPSolveSystem{id=dinh, eq={x + 2y = 14, 3x + 2y = 18}, vars={x, y}}
+
+\begin{document}
+{\Large\bfseries Mỗi tuần nên làm bao nhiêu bàn, bao nhiêu tủ?}
+
+\section*{Bài toán}
+Một xưởng mộc làm bàn và tủ. Mỗi tuần xưởng có 14 tấm gỗ và 18 ngày công.
+
+\begin{tabular}{lccc}
+  \toprule
+  & Gỗ (tấm) & Công (ngày) & Lãi (triệu đồng) \\
+  \midrule
+  Một chiếc bàn & 1 & 3 & 3 \\
+  Một chiếc tủ & 2 & 2 & 4 \\
+  \bottomrule
+\end{tabular}
+
+Gọi $x$ là số bàn, $y$ là số tủ. Ta có $x \ge 0$, $y \ge 0$ và
+\[ x + 2y \le 14, \qquad 3x + 2y \le 18. \]
+
+\section*{Phương án tốt nhất}
+Miền nghiệm có $\LPPrint{from=m.vertex-count}$ đỉnh. Hai đường giới hạn cắt nhau tại $\LPPrint{from=dinh.solution}$.
+Tiền lãi $3x + 4y$ lớn nhất tại $(x; y) = \LPPrint{from=nay.max-point}$, bằng $\LPPrint{from=nay.max-value}$ triệu đồng.
+
+\begin{center}\LPDrawObjective{id=nay}\end{center}
+
+\section*{Nếu lãi mỗi chiếc bàn tăng lên 7 triệu}
+Miền nghiệm giữ nguyên, chỉ hàm mục tiêu đổi thành $7x + 4y$. Phương án tốt nhất chuyển sang
+$(x; y) = \LPPrint{from=sau.max-point}$, lãi $\LPPrint{from=sau.max-value}$ triệu đồng.
+
+\begin{center}\LPDrawObjective{id=sau}\end{center}
+\end{document}
