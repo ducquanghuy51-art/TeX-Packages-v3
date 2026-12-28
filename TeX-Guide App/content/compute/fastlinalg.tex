@@ -1,0 +1,35 @@
+%# System | Hệ phương trình tuyến tính, nghiệm chính xác dạng phân số; nhận một tham số để biện luận.
+%! System: Giải hệ hai ẩn và minh họa bằng hai đường thẳng
+%> Nghiệm giữ nguyên dạng phân số, không làm tròn.
+\LPSolveSystem{id=h, eq={2x - 3y = -11, 5x + 2y = -1}, vars={x, y}}
+Định thức $D = \LPPrint{from=h.det}$.
+
+\begin{center}\LPDrawSystem{id=h}\end{center}
+%# Matrix | Ma trận số hữu tỉ: định thức, hạng, vết, cộng, nhân, lũy thừa, nghịch đảo.
+%! Matrix: Định thức và hạng của ma trận
+\LPSolveMatrix{id=a, entries={2, 1, 0; 1, 3, -1; 0, -1, 2}}
+$\det A = \LPPrint{from=a.det}$, hạng $\LPPrint{from=a.rank}$, vết $\LPPrint{from=a.trace}$.
+%! Matrix: Ma trận nghịch đảo
+%> Phép toán lấy ma trận đã giải trước đó qua khóa left.
+\LPSolveMatrix{id=b, entries={2, 1; 5, 3}}
+\LPSolveMatrix{id=c, op=inv, left=b}
+$\det B = \LPPrint{from=b.det}$, $\det B^{-1} = \LPPrint{from=c.det}$.
+%# Region | Miền nghiệm của hệ bất phương trình hai ẩn: các đỉnh, diện tích, số điểm nguyên, và hình tô miền.
+%! Region: Miền nghiệm và các đỉnh
+\LPSolveRegion{id=r, ineq={x >= 0, y >= 0, x <= 4, y <= 4, x + y <= 6}}
+Miền có $\LPPrint{from=r.vertex-count}$ đỉnh, diện tích $\LPPrint{from=r.area}$.
+
+\begin{center}\LPDrawRegion{id=r}\end{center}
+%# Objective | Bài toán tối ưu trên một miền nghiệm: giá trị lớn nhất, nhỏ nhất và điểm đạt được.
+%! Objective: Kế hoạch sản xuất cho lãi lớn nhất
+%> Objective dùng lại miền đã giải bằng Region; đáp số được đánh dấu ngay trên hình.
+\LPSolveRegion{id=m, ineq={x >= 0, y >= 0, x <= 4, y <= 4, x + y <= 6}}
+\LPSolveObjective{id=z, region=m, expr={3x + 5y}}
+Lãi lớn nhất là $\LPPrint{from=z.max-value}$, đạt tại $\LPPrint{from=z.max-point}$.
+
+\begin{center}\LPDrawObjective{id=z}\end{center}
+%# Reaction | Cân bằng phương trình hóa học bằng hệ phương trình tuyến tính.
+%! Reaction: Cân bằng phản ứng thuốc tím với axit clohiđric
+%> Viết công thức như trên giấy, không cần hệ số.
+\LPSolveReaction{id=k, reaction={KMnO4 + HCl -> KCl + MnCl2 + H2O + Cl2}}
+Bộ hệ số: $\LPPrint{from=k.coefficients}$.
