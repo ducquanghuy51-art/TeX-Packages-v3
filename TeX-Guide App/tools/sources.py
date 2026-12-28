@@ -318,7 +318,7 @@ def attributes(text):
 def article(name):
     """Bài viết tay. <src> thành liên kết đúng dòng, <code-from> chép nguyên mã nguồn, <example> do app dựng."""
     text = (CONTENT / "pages" / f"{name}.html").read_text(encoding="utf-8")
-    meta = dict(re.findall(r"<!-- (title|area): (.+?) -->", text))
+    meta = dict(re.findall(r"<!-- (title|area|group): (.+?) -->", text))
 
     def link(m):
         a = attributes(m[1])
@@ -338,7 +338,7 @@ def article(name):
         package, _, name_ = ref.partition("/")
         if package not in GUIDE["compute"] or name_ not in packages()[package][1]["objects"]:
             raise Problem(f"{name}.html: ví dụ {ref} chưa có trong app")
-    return {"id": name, "title": meta["title"], "area": meta["area"], "body": body}
+    return {"id": name, "title": meta["title"], "area": meta["area"], "group": meta.get("group", ""), "body": body}
 
 
 PLAIN_MODE = (r"\newif\ifteacher \teacherfalse", r"\newif\ifteacher \teachertrue")   # công tắc bản giáo viên khi không dùng tsbook

@@ -1,0 +1,29 @@
+<!-- title: Sửa hoặc thêm lệnh Book* -->
+<!-- area: dev -->
+<!-- group: Thay đổi -->
+<p class="lead">Một thay đổi ở đây chạm cả 14 kiểu sách, nên bắt đầu từ hợp đồng.</p>
+<h2>1. Khai</h2>
+<code-from path="TeX-Style Library/contract.toml" from="[component.example]" to="[component.note]"></code-from>
+<table>
+<tr><th>Mục</th><th>Nghĩa</th></tr>
+<tr><td><code>form</code></td><td>Môi trường, lệnh có nội dung, hay lệnh không có nội dung</td></tr>
+<tr><td><code>level</code></td><td>Nhóm: lõi, đề thi, ghi chép</td></tr>
+<tr><td><code>counter</code>, <code>scope</code></td><td>Bộ đếm và chỗ đếm lại từ 1</td></tr>
+<tr><td><code>keys</code></td><td>Khóa, loại giá trị, giá trị mặc định</td></tr>
+</table>
+<h2>2. Sinh lại</h2>
+<pre>python "TeX-Style Library/tools/check.py" contract</pre>
+<p>Lệnh này ghi lại <src path="TeX-Style Library/core/def/tsbook-contract.def">tsbook-contract.def</src> và <src path="TeX-Style Library/core/docs/contract.md">contract.md</src>.</p>
+<h2>3. Vẽ</h2>
+<ol>
+<li>Khai cách vẽ dự phòng trong <src path="TeX-Style Library/core/modules/tsbook-fallback.sty">tsbook-fallback.sty</src>. Lệnh chạy được ở mọi kiểu ngay từ bước này.</li>
+<li>Khai cách vẽ riêng trong adapter của từng kiểu, khi thiết kế cần.</li>
+<li>Lệnh có xử lý riêng, như kho lời giải, thì thêm hàm <code>\__tsbook_enter_…</code> hoặc <code>\__tsbook_special_…</code>. Mẫu có sẵn ở <src path="TeX-Style Library/core/modules/tsbook-exercises.sty">tsbook-exercises.sty</src>.</li>
+</ol>
+<h2>4. Thêm vào văn bản kiểm định và app</h2>
+<ul>
+<li>Dùng lệnh trong một tệp ở <src path="TeX-Style Library/conformance">conformance</src>. CI dựng tệp đó ở mọi kiểu rồi so số và nhãn.</li>
+<li>Thêm một ví dụ vào <src path="TeX-Guide App/content/book/commands.tex">content/book/commands.tex</src>. Thiếu ví dụ thì phép kiểm của app báo lỗi.</li>
+</ul>
+<h2>Chỉ đổi hình thức ở một kiểu</h2>
+<p>Không cần động tới hợp đồng. Tìm dòng vẽ trong <a href="#/dev/hop-dong">bảng hợp đồng</a>, sửa trong adapter của kiểu đó. CI sẽ báo trang nào khác bản chuẩn; bản chuẩn chỉ được thay khi chủ dự án duyệt.</p>

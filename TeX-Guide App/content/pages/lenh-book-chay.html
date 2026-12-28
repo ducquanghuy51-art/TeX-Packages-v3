@@ -1,0 +1,25 @@
+<!-- title: Một lệnh Book* chạy thế nào -->
+<!-- area: dev -->
+<!-- group: Hiểu dự án -->
+<p class="lead">Lõi giữ số, nhãn và lời giải. Kiểu sách chỉ lo vẽ. Nhờ vậy đổi kiểu mà số bài không đổi.</p>
+<div class="flow">
+<div><b>Hợp đồng</b><span>contract.toml khai lệnh và khóa</span></div>
+<div><b>Đọc khóa</b><span>Khóa lạ hoặc giá trị sai thì báo, kèm danh sách đúng</span></div>
+<div><b>Đánh số</b><span>Bộ đếm của lõi, không dùng bộ đếm của gói</span></div>
+<div><b>Vẽ</b><span>Mã do adapter của kiểu sách khai</span></div>
+</div>
+<h2>1. Mở tài liệu</h2>
+<p><src path="TeX-Style Library/core/tsbook.cls">tsbook.cls</src> tách tùy chọn, đọc <code>tsstyle-&lt;tên kiểu&gt;.def</code>, rồi nạp lần lượt lớp nền, gói và adapter. Đây là phần khai của kiểu Stewart:</p>
+<code-from path="TeX-Style Library/Book/university/university-01-stewart/src/def/tsstyle-university-01-stewart.def" from="\BookDeclareStyle" to="\endinput"></code-from>
+<p><code>forward</code> là các tùy chọn chung mà gói tự xử lý. Tùy chọn còn lại do lõi lo.</p>
+<h2>2. Mở một khối</h2>
+<p>Mọi môi trường <code>Book*</code> đi qua cùng một hàm. Đọc khóa và đánh số xong mới gọi cách vẽ, cuối cùng đặt nhãn:</p>
+<code-from path="TeX-Style Library/core/modules/tsbook-components.sty" from="\cs_new_protected:Npn \__tsbook_begin:nn" to="\cs_new_protected:Npn \__tsbook_end:n"></code-from>
+<h2>3. Cách vẽ của kiểu sách</h2>
+<p>Adapter khai mã mở và mã đóng. Giá trị khóa lấy bằng <code>\BookValue</code>, nhãn theo ngôn ngữ lấy bằng <code>\BookName</code>:</p>
+<code-from path="TeX-Style Library/Book/university/university-01-stewart/src/modules/st-tsbook.sty" from="\BookDeclareRenderer{example}" to="%% --- lề"></code-from>
+<p>Thành phần nào gói chưa khai thì dùng <src path="TeX-Style Library/core/modules/tsbook-fallback.sty">bản dự phòng</src>, và log ghi lại tên các thành phần đó. Xem chỗ vẽ của từng lệnh ở từng kiểu trong <a href="#/dev/hop-dong">bảng hợp đồng</a>.</p>
+<h2>4. Lời giải và đáp án</h2>
+<p>Câu hỏi gom lời giải và đáp án vào kho. <src path="TeX-Style Library/core/modules/tsbook-exercises.sty" find="\cs_new:Npn \__tsbook_policy:n">\__tsbook_policy:n</src> quyết định in tại chỗ, để cuối hay giấu, theo <code>mode</code> và hai tùy chọn <code>solutions</code>, <code>answers</code>. Quên gọi lệnh in kho thì lõi cảnh báo ở cuối tài liệu.</p>
+<h2>5. Chữ ký</h2>
+<p>Mỗi thành phần ghi một dòng gồm loại, số, tiêu đề và nhãn vào tệp <code>.sig</code>. CI dựng cùng một văn bản ở mọi kiểu rồi so các tệp này: khác một số là lỗi.</p>

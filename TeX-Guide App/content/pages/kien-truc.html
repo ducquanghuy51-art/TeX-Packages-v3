@@ -1,0 +1,40 @@
+<!-- title: Kiến trúc của kho -->
+<!-- area: dev -->
+<!-- group: Hiểu dự án -->
+<p class="lead">Hai thư viện độc lập. Gói tính toán không biết gì về sách; lõi sách chỉ biết tên một tệp màu.</p>
+<div class="flow">
+<div><b>tccore</b><span>Số chính xác, đọc khóa, kho đối tượng, lớp vẽ</span></div>
+<div><b>10 gói tính toán</b><span>Mỗi gói một lĩnh vực, dựng trên tccore</span></div>
+<div><b>tsbook</b><span>Bộ lệnh Book*, đánh số, kho lời giải và đáp án</span></div>
+<div><b>14 kiểu sách</b><span>Thiết kế riêng, nối vào tsbook bằng một adapter</span></div>
+</div>
+<h2>Thư mục</h2>
+<table>
+<tr><th>Nơi</th><th>Nội dung</th></tr>
+<tr><td><src path="TeX-Compute Library/core">TeX-Compute Library/core</src></td><td>Lõi <code>tccore</code>: nguồn <code>.dtx</code>, theme, test</td></tr>
+<tr><td><src path="TeX-Compute Library/ProbCompute">TeX-Compute Library/ProbCompute</src> và 9 thư mục cùng dạng</td><td>Một gói: khai báo, lời giải, cách vẽ, test, lời giải Python đối chiếu</td></tr>
+<tr><td><src path="TeX-Compute Library/keys.toml">keys.toml</src></td><td>Từ điển khóa dùng chung, để một khóa có cùng nghĩa ở mọi gói</td></tr>
+<tr><td><src path="TeX-Compute Library/tools">TeX-Compute Library/tools</src></td><td>Công cụ sinh mã và kiểm</td></tr>
+<tr><td><src path="TeX-Style Library/core">TeX-Style Library/core</src></td><td>Lõi <code>tsbook</code></td></tr>
+<tr><td><src path="TeX-Style Library/contract.toml">contract.toml</src></td><td>Hợp đồng: mọi lệnh <code>Book*</code>, khóa và tùy chọn chung</td></tr>
+<tr><td><src path="TeX-Style Library/Book">TeX-Style Library/Book</src></td><td>14 kiểu sách, xếp theo loại</td></tr>
+<tr><td><src path=".github/workflows">.github/workflows</src></td><td>Mọi việc cần TeX đều chạy ở đây</td></tr>
+</table>
+<h2>Khai báo trước, mã sau</h2>
+<p>Hai thư viện cùng một cách làm: điều gì công khai thì khai trong tệp TOML, mã và tài liệu sinh từ đó.</p>
+<table>
+<tr><th>Tệp khai</th><th>Công cụ</th><th>Sinh ra</th></tr>
+<tr><td><src path="TeX-Compute Library/ProbCompute/package.toml">package.toml</src> của gói tính toán</td><td><src path="TeX-Compute Library/tools/tcgen.py">tcgen.py</src></td><td>Tệp API, test hợp đồng, bài đo thời gian</td></tr>
+<tr><td><src path="TeX-Style Library/contract.toml">contract.toml</src></td><td><src path="TeX-Style Library/tools/contract.py">contract.py</src></td><td><src path="TeX-Style Library/core/def/tsbook-contract.def">tsbook-contract.def</src> và <src path="TeX-Style Library/core/docs/contract.md">contract.md</src></td></tr>
+</table>
+<p>Đừng sửa tay tệp sinh ra: phép kiểm sẽ báo lệch.</p>
+<h2>Bên trong một gói tính toán</h2>
+<table>
+<tr><th>Tệp</th><th>Việc</th></tr>
+<tr><td><code>src/fastprob-tree.dtx</code></td><td>Kiểm đầu vào và giải. Không vẽ, không có màu</td></tr>
+<tr><td><code>drivers/fastprob-draw-tree.dtx</code></td><td>Vẽ từ kết quả đã có. Chỉ nạp khi dùng <code>[draw]</code>, nên chỉ tính thì không cần TikZ</td></tr>
+<tr><td><code>oracle/tree.py</code></td><td>Lời giải Python viết riêng, để đối chiếu</td></tr>
+<tr><td><code>testfiles/tree-01.lvt</code></td><td>Test hồi quy</td></tr>
+</table>
+<h2>Đọc tiếp</h2>
+<p><a href="#/dev/duong-di-cua-lenh">Một lệnh tính toán đi qua những đâu</a>, rồi <a href="#/dev/lenh-book-chay">một lệnh <code>Book*</code> chạy thế nào</a>.</p>

@@ -14,7 +14,8 @@ for (const s of index.styles) {
   for (const d of index.demos.filter((x) => !x.plain)) for (const v of ["student", "teacher", ...s.themes.slice(1)]) routes.add(`/demo/${d.id}/${s.id}/${v}`);
 }
 for (const d of index.demos.filter((x) => x.plain)) for (const v of d.modes) routes.add(`/demo/${d.id}/none/${v}`);
-const PICK = { "/demo/phieu-xac-suat/none/teacher": "demo-tinh-toan", "/": "tong-quan", "/tinh-toan/fastprob/Tree": "trang-lenh", "/tinh-toan/fastfunc/Function": "ham-so", "/kieu-sach": "tu-sach", "/kieu-sach/lenh-chung/example": "lenh-chung", "/kieu-sach/topic-06-olympiad/tuy-chon": "tuy-chon", "/dev": "nha-phat-trien", "/tinh-toan/bat-dau": "bat-dau",
+for (const s of index.styles) routes.add(`/dev/hop-dong/${s.id}`).add(`/dev/ma-nguon/${s.id}`);
+const PICK = { "/dev/ham/tccore-rat": "ham", "/dev/khoa": "khoa", "/dev/hop-dong/notebook-07-cornell": "hop-dong", "/dev/kien-truc": "kien-truc", "/demo/phieu-xac-suat/none/teacher": "demo-tinh-toan", "/": "tong-quan", "/tinh-toan/fastprob/Tree": "trang-lenh", "/tinh-toan/fastfunc/Function": "ham-so", "/kieu-sach": "tu-sach", "/kieu-sach/lenh-chung/example": "lenh-chung", "/kieu-sach/topic-06-olympiad/tuy-chon": "tuy-chon", "/dev": "nha-phat-trien", "/tinh-toan/bat-dau": "bat-dau",
   "/kieu-sach/university-01-stewart/bang-mau": "bang-mau", "/demo/ham-so/exam-04-thpt/teacher": "demo", "/kieu-sach/notebook-07-cornell/lenh-rieng": "lenh-rieng" };
 
 (async () => {

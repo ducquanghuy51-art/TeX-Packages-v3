@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import reference  # noqa: E402
 import render  # noqa: E402
 import sources  # noqa: E402
 
@@ -32,12 +33,13 @@ def collect():
             page[key] = sources.markdown_page(path) if path.is_file() else ""
         page["options"] = sources.option_rows(root, manifest)
         data["styles"][style] = page
-    data["book"] = sources.book_commands()
+    data["book"], data["reference"] = sources.book_commands(), reference.collect()
     data["index"] = {
         "compute": sources.compute_index(), "styles": [sources.style_card(s, *x) for s, x in found.items()],
         "commands": [{k: x[k] for k in ("id", "command", "about", "level")} for x in data["book"]],
         "demos": [{k: d[k] for k in ("id", "title", "about", "uses", "plain", "modes")} for d in data["demos"].values()],
-        "pages": [{k: p[k] for k in ("id", "title", "area")} for p in data["pages"].values()],
+        "pages": [{k: p[k] for k in ("id", "title", "area", "group")} for p in data["pages"].values()],
+        "modules": [{**{k: m[k] for k in ("id", "package", "title")}, "count": sum(len(f["names"]) for f in m["functions"])} for m in data["reference"]["functions"].values()],
         "themes": sources.compute_themes(), "status": sources.ci_status(), "plans": sources.plans(),
         "build": {"sha": sources.SHA, "repo": sources.REPO, "date": datetime.now(timezone.utc).strftime("%Y-%m-%d")}}
     data["index"]["search"] = search_index(data)
@@ -60,6 +62,10 @@ def search_index(data):
     rows += [["Kiểu sách", s["id"], s["meaning"], f"/kieu-sach/{s['id']}"] for s in data["styles"].values()]
     rows += [["Demo", d["title"], ", ".join(d["uses"]), f"/demo/{d['id']}"] for d in data["demos"].values()]
     rows += [["Bài", p["title"], "", f"/{p['area']}/{p['id']}"] for p in data["pages"].values()]
+    for module in data["reference"]["functions"].values():
+        rows += [["Hàm", name, f"{module['title']} ({module['file']})", f"/dev/ham/{module['id']}"] for f in module["functions"] for name, _ in f["names"]]
+    rows += [["Tra mã", title, about, f"/dev/{id}"] for id, title, about in (("ham", "Danh sách hàm", "hàm nội bộ của TeX-Compute"), ("khoa", "Bảng khóa", "mọi khóa của TeX-Compute"),
+             ("hop-dong", "Hợp đồng Book*", "chỗ khai và chỗ vẽ từng lệnh"), ("ma-nguon", "Mã nguồn kiểu sách", "lệnh, màu, bộ đếm của từng gói"))]
     return rows
 
 
@@ -120,6 +126,12 @@ def command_build(args):
         raise sources.Problem("\n".join(problems))
     for name, page in data["pages"].items():
         write(out, f"page-{name}", page)
+    write(out, "dev-keys", data["reference"]["keys"])
+    write(out, "dev-contract", data["reference"]["contract"])
+    for name, module in data["reference"]["functions"].items():
+        write(out, f"ham-{name}", module)
+    for style, table in data["reference"]["maps"].items():
+        write(out, f"map-{style}", table)
     write(out, "index", data["index"])
     shutil.rmtree(work, ignore_errors=True)
     size = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())

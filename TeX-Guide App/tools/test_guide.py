@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import reference  # noqa: E402
 import render  # noqa: E402
 import sources  # noqa: E402
 
@@ -104,6 +105,29 @@ class Book(unittest.TestCase):
         self.assertIn("\\teachertrue\n", demo["source"].replace(*sources.PLAIN_MODE).replace("   % \\teachertrue: in kèm lời giải", "\n"))
         self.assertEqual(sources.demo("bao-cao-diem")["modes"], ["student"])
         self.assertFalse(sources.demo("de-thi")["plain"])
+
+    def test_function_blocks_keep_names_lines_and_readable_text(self):
+        """Mỗi hàm có dòng định nghĩa; mô tả không còn đánh dấu LaTeX."""
+        rat = reference.functions()["tccore-rat"]
+        add = next(f for f in rat["functions"] if f["names"][0][0] == r"\tc_rat_add:nn")
+        self.assertEqual(len(add["names"]), 4)
+        self.assertTrue(add["expandable"])
+        source = (sources.COMPUTE / "core" / "src" / "tccore-rat.dtx").read_text(encoding="utf-8").splitlines()
+        for name, line in add["names"]:
+            self.assertIn(name, source[line - 1])
+        for module in reference.functions().values():
+            for f in module["functions"]:
+                self.assertNotRegex(re.sub(r"<code>.*?</code>", "", f["about"]), r"\\(begin|cs|meta|Arg|pkg|emph)\b|\$")
+
+    def test_prose_marks_commands_and_math(self):
+        self.assertEqual(reference.prose(r"Reduces $p/q$ with |form| and \cs{tc_rat_norm:nn}, $q \neq 0$."),
+                         r"Reduces <i>p/q</i> with <code>form</code> and <code>\tc_rat_norm:nn</code>, <i>q ≠ 0</i>.")
+
+    def test_every_book_command_is_drawn_somewhere(self):
+        contract = reference.contract()
+        for adapter in contract["adapters"].values():
+            self.assertGreater(len(adapter["lines"]), 20)
+        self.assertEqual(len(contract["rows"]), len(sources.CONTRACT["component"]))
 
     def test_every_style_lists_its_options(self):
         for name, (root, manifest) in sources.styles().items():

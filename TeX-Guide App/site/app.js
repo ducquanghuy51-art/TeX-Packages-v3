@@ -46,7 +46,13 @@ function side(area, here) {
     else body += group("Từng kiểu", index.styles.map((s) => item(`/kieu-sach/${s.id}`, `${String(s.number).padStart(2, "0")} ${s.meaning}`, here)));
   }
   if (area === "demo") body += group("Có kiểu sách", index.demos.filter((d) => !d.plain).map((d) => item(`/demo/${d.id}`, d.title, here))) + group("Chỉ dùng gói tính toán", index.demos.filter((d) => d.plain).map((d) => item(`/demo/${d.id}`, d.title, here)));
-  if (area === "dev") body = group("Hiểu dự án", index.pages.filter((p) => p.area === area).map((p) => item(`/dev/${p.id}`, p.title, here)));
+  if (area === "dev") {
+    const posts = index.pages.filter((p) => p.area === area), [, tool, open] = here.split("/").slice(1);
+    body = [...new Set(posts.map((p) => p.group))].map((g) => group(g, posts.filter((p) => p.group === g).map((p) => item(`/dev/${p.id}`, p.title, here)))).join("");
+    body += group("Tra mã", [["ham", "Danh sách hàm"], ["khoa", "Bảng khóa"], ["hop-dong", "Hợp đồng Book*"], ["ma-nguon", "Mã nguồn kiểu sách"]].map(([id, label]) => item(`/dev/${id}`, label, open ? "" : here)));
+    const module = index.modules.find((m) => tool === "ham" && m.id === open);
+    if (module) body += group(module.package, index.modules.filter((m) => m.package === module.package).map((m) => item(`/dev/ham/${m.id}`, m.id.replace(`${m.package}-`, ""), here)));
+  }
   return `<div class="areas">${areas(area)}</div>${body}`;
 }
 const areas = (area) => group("Các phần", AREAS.map(([id, label]) => `<li><a href="#/${id}"${id === area ? ' aria-current="page"' : ""}>${label}</a></li>`));
@@ -194,6 +200,42 @@ ${mode === "student" && s.themes.length > 1 ? pick("Bảng màu", s.themes.map((
 <div class="pages">${pages ? pages.map((f, i) => shot(`demo-${id}/${s.id}`, f, `Trang ${i + 1}`)).join("") : '<p class="none">Chưa có kết quả: bản này dựng không qua TeX.</p>'}</div></div>`;
 }
 
+/* --- tra mã cho nhà phát triển --- */
+const sourceLink = (url, text) => `<a class="src" href="${url}">${esc(text)}</a>`;
+function functionList() {
+  const { modules, short } = GUIDE.data.index, packs = [...new Set(modules.map((m) => m.package))];
+  return `<h1>Danh sách hàm</h1><p class="lead">${modules.reduce((n, m) => n + m.count, 0)} hàm và lệnh có tài liệu trong mã nguồn TeX-Compute. Mô tả giữ nguyên tiếng Anh như trong tệp <code>.dtx</code>.</p>
+<p>Biết tên thì gõ vào ô tìm kiếm, nhanh hơn.</p>
+${packs.map((p) => `<h2><code>${p}</code></h2><div class="scroll"><table>${modules.filter((m) => m.package === p).map((m) => `<tr><td class="key"><a href="${href("dev", "ham", m.id)}"><code>${m.id}</code></a></td><td>${m.title}</td><td class="opt">${m.count} mục</td></tr>`).join("")}</table></div>`).join("")}`;
+}
+async function functionPage(id) {
+  const m = await load(`ham-${id}`), blob = m.url;
+  return `<h1>${m.title}</h1><p class="lead">${sourceLink(blob, m.file)}, ${m.functions.reduce((n, f) => n + f.names.length, 0)} mục.</p>
+${m.functions.map((f) => `<section class="fn"><h2>${f.names.map(([name, line]) => `<a class="src" href="${blob}#L${line}" title="Dòng ${line}">${esc(name)}</a>`).join("")}</h2>
+<p class="marks">${f.expandable ? "<span>Khai triển được</span>" : ""}${f.branches ? "<span>Có nhánh TF</span>" : ""}${sourceLink(`${blob}#L${f.line}`, `Tài liệu, dòng ${f.line}`)}</p>
+${f.syntax ? `<pre>${tex(f.syntax)}</pre>` : ""}<p>${f.about}</p></section>`).join("")}`;
+}
+async function keyList() {
+  const rows = await load("dev-keys");
+  return `<h1>Bảng khóa</h1><p class="lead">${rows.length} khóa của TeX-Compute. Một khóa có cùng nghĩa ở mọi đối tượng dùng nó.</p>
+<div class="scroll"><table><tr><th>Khóa</th><th>Ý nghĩa</th><th>Nhận</th><th>Dùng ở</th></tr>${rows.map((k) => `<tr><td class="key"><a class="src" href="${k.url}"><code>${esc(k.key)}</code></a></td><td>${first(k.about)}</td>
+<td class="opt">${esc(k.type)}${k.default !== "" ? `; mặc định <code>${esc(k.default)}</code>` : ""}${k.values.length ? `<details><summary>${k.values.length} giá trị</summary>${k.values.map((v) => `<code>${esc(v)}</code>`).join(", ")}</details>` : ""}</td>
+<td class="opt">${k.users.length > 3 ? `<details><summary>${k.users.length} đối tượng</summary>${k.users.map(([n, to]) => `<a href="#${to}">${esc(n)}</a>`).join(", ")}</details>` : k.users.map(([n, to]) => `<a href="#${to}">${esc(n)}</a>`).join(", ") || "khóa chung của mọi lệnh"}</td></tr>`).join("")}</table></div>`;
+}
+const styleSelect = (base, now) => `<div class="picks"><label><span>Kiểu sách</span><select data-goto>${GUIDE.data.index.styles.map((s) => `<option value="${base}/${s.id}"${s.id === now ? " selected" : ""}>${esc(s.meaning)}</option>`).join("")}</select></label></div>`;
+const chosenStyle = (id) => GUIDE.data.index.styles.find((s) => s.id === id) || GUIDE.data.index.styles[0];
+async function contractPage(style) {
+  const { rows, adapters } = await load("dev-contract"), s = chosenStyle(style), a = adapters[s.id];
+  return `<h1>Hợp đồng Book*</h1><p class="lead">Mỗi lệnh có một chỗ khai, một cách vẽ dự phòng và cách vẽ riêng của từng kiểu sách.</p>${styleSelect("/dev/hop-dong", s.id)}
+<div class="scroll"><table><tr><th>Lệnh</th><th>Việc</th><th>Khai ở</th><th>Vẽ dự phòng</th><th>Vẽ ở kiểu này</th></tr>${rows.map((r) => `<tr><td class="key"><a href="${href("kieu-sach", "lenh-chung", r.id)}"><code>${r.command}</code></a></td><td>${first(r.about)}</td><td>${sourceLink(r.url, "contract.toml")}</td><td>${sourceLink(r.fallback, "bản dự phòng")}</td>
+<td>${a.lines[r.id] ? sourceLink(`${a.url}#L${a.lines[r.id]}`, `${a.file}:${a.lines[r.id]}`) : "dùng bản dự phòng"}</td></tr>`).join("")}</table></div>`;
+}
+async function sourceMap(style) {
+  const s = chosenStyle(style), map = await load(`map-${s.id}`);
+  return `<h1>Mã nguồn kiểu sách</h1><p class="lead">Mọi tên công khai của <code>${s.id}</code> và dòng định nghĩa.</p>${styleSelect("/dev/ma-nguon", s.id)}
+${map.groups.map((g) => `<h2>${g.title}</h2><div class="scroll"><table>${g.rows.map(([name, where, url]) => `<tr><td class="key"><code>${esc(name)}</code></td><td>${sourceLink(url, where)}</td></tr>`).join("")}</table></div>`).join("")}`;
+}
+
 /* --- bài viết --- */
 async function article(id) {
   const page = await load(`page-${id}`), box = document.createElement("div");
@@ -214,6 +256,10 @@ async function view(area, rest) {
   if (area === "tinh-toan") return !rest.length ? computeList() : index.compute.some((p) => p.ready && p.name === rest[0]) ? computeObject(rest[0], rest[1] || index.compute.find((p) => p.name === rest[0]).objects[0].name) : missing();
   if (area === "kieu-sach") return !rest.length ? styleList() : rest[0] === "lenh-chung" ? (rest[1] ? commandPage(rest[1]) : commandList()) : index.styles.some((s) => s.id === rest[0]) ? stylePage(...rest) : missing();
   if (area === "demo") return !rest.length ? demoList() : index.demos.some((d) => d.id === rest[0]) ? demoPage(...rest) : missing();
+  if (area === "dev" && rest[0] === "ham") return !rest[1] ? functionList() : index.modules.some((m) => m.id === rest[1]) ? functionPage(rest[1]) : missing();
+  if (area === "dev" && rest[0] === "khoa") return keyList();
+  if (area === "dev" && rest[0] === "hop-dong") return contractPage(rest[1]);
+  if (area === "dev" && rest[0] === "ma-nguon") return sourceMap(rest[1]);
   if (area === "dev" && !rest.length) return article(index.pages.find((p) => p.area === "dev").id);
   return missing();
 }
@@ -226,7 +272,7 @@ async function route() {
   try { page = area ? await view(area, rest) : home(); } catch (error) { page = `<h1>Không mở được trang</h1><p>${esc(error.message)}</p>`; }
   if (mine !== turn) return;
   const app = $("#app"), lead = GUIDE.data.index.pages.find((p) => p.area === "dev").id;
-  const here = area === "dev" && !rest.length ? `/dev/${lead}` : `/${[area, ...rest.slice(0, area === "tinh-toan" || rest[0] === "lenh-chung" ? 2 : 1)].filter(Boolean).join("/")}`;
+  const here = area === "dev" && !rest.length ? `/dev/${lead}` : `/${[area, ...rest.slice(0, area === "tinh-toan" || ["lenh-chung", "ham"].includes(rest[0]) ? 2 : 1)].filter(Boolean).join("/")}`;
   $("#nav").innerHTML = AREAS.map(([id, label]) => `<a href="#/${id}"${id === area ? ' aria-current="page"' : ""}>${label}</a>`).join("");
   app.innerHTML = area ? `<div class="with-side"><aside class="side" id="side"><div>${side(area, here)}</div></aside><main id="main" tabindex="-1">${page}</main></div>`
     : `<aside class="side home" id="side" hidden><div><div class="areas">${areas("")}</div></div></aside><main id="main" class="wide" tabindex="-1">${page}</main>`;
@@ -236,7 +282,7 @@ async function route() {
   if (list && now.offsetTop > list.clientHeight - 80) list.scrollTop = now.offsetTop - list.clientHeight / 2;
   document.title = area ? `${$("h1", app).textContent} · TeX Guide` : "TeX Guide";
   $("#open-menu").setAttribute("aria-expanded", "false");
-  const same = (p) => p.split("/").slice(0, p.includes("/lenh-chung") ? 4 : 3).join("/");
+  const same = (p) => p.split("/").slice(0, /\/(lenh-chung|ham)\//.test(p) ? 4 : 3).join("/");
   if (same(path) !== same(last)) { scrollTo(0, 0); if (last) $("#main").focus({ preventScroll: true }); }
   last = path;
 }
@@ -249,7 +295,7 @@ function search() {
   const score = (row) => { const name = plain(row[1]), all = name + " " + plain(row[2]); return words.every((w) => all.includes(w)) ? (name === words[0] || name === "\\" + words[0] ? 0 : name.startsWith(words[0]) ? 1 : name.includes(words[0]) ? 2 : 3) : -1; };
   hits = words.length ? GUIDE.data.index.search.map((r) => [score(r), r]).filter((x) => x[0] >= 0).sort((a, b) => a[0] - b[0]).slice(0, 30).map((x) => x[1]) : [];
   chosen = 0;
-  $("#hits").innerHTML = hits.map((r, i) => `<a href="#${r[3]}" class="${i ? "" : "on"}"><span>${r[0]}</span><div>${r[0] === "Lệnh" || r[0] === "Khóa" ? `<code>${esc(r[1])}</code>` : esc(r[1])}<small>${esc(r[2])}</small></div></a>`).join("")
+  $("#hits").innerHTML = hits.map((r, i) => `<a href="#${r[3]}" class="${i ? "" : "on"}"><span>${r[0]}</span><div>${["Lệnh", "Khóa", "Hàm"].includes(r[0]) ? `<code>${esc(r[1])}</code>` : esc(r[1])}<small>${esc(r[2])}</small></div></a>`).join("")
     || `<p>${words.length ? "Không thấy mục nào. Thử từ ngắn hơn." : "Gõ có dấu hay không dấu đều được."}</p>`;
 }
 function openSearch() { $("#query").value = ""; search(); $("#search").showModal(); $("#query").focus(); }

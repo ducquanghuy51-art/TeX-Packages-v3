@@ -33,6 +33,10 @@ Ví dụ trong `content/compute/<gói>.tex` viết như sau; ví dụ đầu ti�
 
 Kiểu sách không phải khai: app tự lấy mọi gói trong `TeX-Style Library/`, danh sách lệnh `Book*` lấy từ `contract.toml`. Lệnh mới thì thêm một ví dụ vào `content/book/commands.tex`, thiếu là phép kiểm báo lỗi. Ảnh từng lệnh do `tools/render.py` tự cắt khi CI chạy.
 
+Demo có hai loại. Dùng kiểu sách thì viết `\documentclass[style=none,mode=student]{tsbook}`, app tự dựng với mọi kiểu. Chỉ dùng gói tính toán thì viết lớp thường; thêm dòng `\newif\ifteacher \teacherfalse` nếu có bản giáo viên. Tên demo và bài viết ghi vào `content/guide.toml`.
+
+Danh sách hàm, bảng khóa, hợp đồng `Book*` và bản đồ mã nguồn ở phần Nhà phát triển do `tools/reference.py` đọc thẳng từ mã, không phải viết tay.
+
 Trong bài viết, `<src path="..." find="...">` tạo liên kết tới đúng dòng mã, `<code-from path from to>` chép đoạn mã nguyên văn, `<example ref="gói/ĐốiTượng">` nhúng ví dụ. Đường dẫn hay dòng không còn thì phép kiểm báo lỗi.
 
 ## Kiểm

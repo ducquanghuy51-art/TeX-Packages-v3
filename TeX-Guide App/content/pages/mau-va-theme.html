@@ -1,0 +1,29 @@
+<!-- title: Màu, vai trò và theme -->
+<!-- area: dev -->
+<!-- group: Hiểu dự án -->
+<p class="lead">Hàm vẽ nói “đây là cạnh của cây”. Theme quyết định cạnh đó màu gì, dày bao nhiêu.</p>
+<h2>Hai lớp tên</h2>
+<table>
+<tr><th>Lớp</th><th>Là gì</th><th>Ví dụ</th></tr>
+<tr><td>Token</td><td>Một giá trị gốc: màu, độ dày nét, cỡ chữ</td><td><code>color.primary</code>, <code>line.thick</code></td></tr>
+<tr><td>Vai trò</td><td>Kiểu của một loại nét vẽ, viết bằng khóa TikZ</td><td><code>axis</code>, <code>tree.edge</code></td></tr>
+</table>
+<p>Một theme chỉ khai phần khác với theme cha. Đây là phần khai của <code>sgk-vietnam</code>:</p>
+<code-from path="TeX-Compute Library/core/src/tctheme-sgk-vietnam.dtx" from="\TCDefineTheme{" to="%</code>"></code-from>
+<h2>Cái nào thắng</h2>
+<p>Kiểu của một vai trò được ghép theo thứ tự, cái sau đè cái trước:</p>
+<ol>
+<li>theme <code>default</code>;</li>
+<li>các theme con, tới theme đang chọn;</li>
+<li><code>\TCStyle</code> trong tài liệu, và khóa <code>style</code> của lệnh vẽ.</li>
+</ol>
+<p>Trong mỗi lớp, vai trò chung đứng trước vai trò riêng: <code>prob.tree.edge</code> nhận <code>line</code>, <code>edge</code>, <code>tree.edge</code> rồi mới tới chính nó. Việc ghép nằm ở <src path="TeX-Compute Library/core/src/tccore-theme.dtx" find="\cs_new_protected:Npn \tc_theme_role:nN">\tc_theme_role:nN</src>.</p>
+<p>Chế độ <code>mode=bw</code> đổi mọi màu sang xám và cộng thêm các vai trò có tên bắt đầu bằng <code>bw:</code>, để nét liền và nét đứt vẫn phân biệt được khi in đen trắng.</p>
+<h2>Vì sao hình đổi màu theo kiểu sách</h2>
+<p>Mỗi kiểu sách có một tệp <code>tctheme-&lt;tên kiểu&gt;.code.tex</code>. Màu trong tệp trỏ tới màu của chính kiểu sách, nên đổi bảng màu của sách thì hình đổi theo:</p>
+<code-from path="TeX-Style Library/Book/university/university-01-stewart/src/def/tctheme-university-01-stewart.code.tex" from="\TCDefineTheme{" to="roles ="></code-from>
+<p>Lõi sách tìm tệp này theo tên, sau khi một gói tính toán được nạp:</p>
+<code-from path="TeX-Style Library/core/tsbook.cls" from="\cs_new_protected:Npn \__tsbook_compute_theme:n" to="\cs_generate_variant:Nn"></code-from>
+<p>Đó là chỗ nối duy nhất giữa hai thư viện. Người viết gọi <code>\TCTheme</code> thì lựa chọn đó được ưu tiên.</p>
+<h2>Muốn biết một màu từ đâu ra</h2>
+<p>Gọi <code>\TCShow{theme}</code> trong tài liệu, hoặc <src path="TeX-Compute Library/core/src/tccore-theme.dtx" find="\cs_new_protected:Npn \tc_theme_show:">\tc_theme_show:</src> khi viết gói: log liệt kê từng token cùng theme đã đặt nó, và kiểu cuối cùng của từng vai trò.</p>
