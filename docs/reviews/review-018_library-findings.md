@@ -40,7 +40,7 @@ Gặp khi dựng 27 lệnh `Book*` ở cả 14 kiểu sách.
 
 | Mã | Mức | Gói | Hiện tượng | Cách biết | Hướng sửa gợi ý | Quyết định |
 | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
-| S-01 | A | school-12-igcse-math | `BookObjectives` đặt ở lề và đợi đoạn văn kế tiếp. Nếu sau nó sang trang mà chưa có đoạn văn nào, khung mục tiêu trôi sang chỗ khác: trong lần thử, nó hiện sau 3 trang, cạnh một định nghĩa không liên quan | chạy | Trước khi sang trang, nếu còn khung đang đợi thì in ra ngay | |
+| S-01 | A | school-12-igcse-math | `BookObjectives` và `BookNote` đặt ở lề và đợi đoạn văn kế tiếp. Nếu sang trang mà chưa có đoạn văn nào thì khung trôi sang chỗ khác: trong lần thử, khung mục tiêu hiện sau 3 trang, cạnh một định nghĩa không liên quan | chạy | `igc-sidenotes.sty:92`–`:103`: trước khi sang trang, nếu còn khung đang đợi thì in ra ngay | |
 | S-02 | C | school-13-secondary-math | Trong khung bài tập, chữ của câu hỏi có điểm chạy sát mép phải khung, trong khi mép trái có khoảng đệm | chạy | Đối chiếu thiết kế gốc; nếu không cố ý thì thêm đệm phải | |
 | S-03 | C | exam-04-thpt, notebook-07-cornell | Câu `type=short` khi bật in đáp án vẫn in thêm hàng ô trống để điền | chạy | Đã in đáp án thì bỏ hàng ô, hoặc điền đáp án vào ô | |
 
