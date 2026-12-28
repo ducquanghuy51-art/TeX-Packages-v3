@@ -87,6 +87,17 @@ class Book(unittest.TestCase):
             marks = {f"trong-{n}": [(n + 1, 0), None] for n in range(4)} | {"note": [(5, high(90)), (5, high(110))]}
             self.assertEqual(render.Cutter(paths, marks).cut("note").size, (40 + 28, 100 + 28))
 
+    def test_fixed_marks_are_page_decoration_not_repeated_frames(self):
+        """Hàng chấm dọc trang là trang trí; khung nội dung cùng chỗ ở nhiều trang thì không."""
+        from PIL import Image, ImageChops
+        page = Image.new("L", (100, 400), 0)
+        page.paste(255, (90, 20, 92, 350))
+        page.paste(255, (10, 30, 60, 80))
+        cutter = object.__new__(render.Cutter)
+        cutter.chops, cutter.blend, cutter.ink = ImageChops, Image.blend, lambda number: page
+        self.assertEqual(cutter.fixed(range(6)).getbbox(), (90, 20, 92, 350))
+        self.assertIsNone(cutter.fixed(range(3)))
+
     def test_every_style_lists_its_options(self):
         for name, (root, manifest) in sources.styles().items():
             self.assertEqual([o["key"] for o in sources.option_rows(root, manifest)], list(sources.style_options.CONTRACT_KEYS), name)

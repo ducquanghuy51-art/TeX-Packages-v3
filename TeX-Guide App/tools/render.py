@@ -153,14 +153,31 @@ class Cutter:
 
     def __init__(self, paths, marks):
         from PIL import Image, ImageChops, ImageFilter
-        self.chops, self.new = ImageChops, Image.new
+        self.chops, self.new, self.blend = ImageChops, Image.new, Image.blend
         self.pages = [Image.open(p).convert("RGB") for p in paths]
         self.marks = marks
         blank = {}
         for n in range(BLANKS):
             blank.setdefault(marks[f"trong-{n}"][0][0] % 2, []).append(self.pages[marks[f"trong-{n}"][0][0] - 1])
         self.blank = {side: (one, self.differ(one, two).filter(ImageFilter.MaxFilter(31))) for side, (one, two) in blank.items()}
+        for side, (one, moving) in self.blank.items():
+            fixed = self.fixed([m[0][0] for name, m in marks.items() if name not in WHOLE and not name.startswith("trong-") and m[0][0] % 2 == side])
+            if fixed:
+                self.blank[side] = (one, self.chops.lighter(moving, fixed.filter(ImageFilter.MaxFilter(9))))
         self.top = max(m[0][1] for name, m in marks.items() if name not in WHOLE and not name.startswith("trong-"))
+
+    def fixed(self, numbers, share=0.7):
+        """Nét trang trí mà trang trống không có nhưng hầu hết các trang có chữ đều có."""
+        if len(numbers) < 5:
+            return None
+        mean = None
+        for count, number in enumerate(numbers, 1):
+            ink = self.ink(number)
+            mean = ink if mean is None else self.blend(mean, ink, 1 / count)
+        same = mean.point(lambda v: 255 if v > share * 255 else 0)
+        low = same.crop((0, round(0.6 * same.height), same.width, round(FOOT * same.height)))   # khung nội dung không kéo tới đây
+        columns = low.point(lambda v: v and 255).reduce((1, low.height)).point(lambda v: 255 if v else 0)
+        return self.chops.darker(same, columns.resize(same.size))
 
     def differ(self, one, two):
         return self.chops.difference(one, two).convert("L").point(lambda v: 255 if v > 16 else 0)
