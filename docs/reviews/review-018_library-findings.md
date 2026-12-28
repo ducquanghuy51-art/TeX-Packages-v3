@@ -33,16 +33,20 @@ Cách biết: **chạy** là đã thấy ở kết quả biên dịch trên CI; 
 | C-18 | C | fastprob Newton | Số hệ số nằm đè lên cột âm | chạy | Đưa nhãn lên phía trên trục ở cột âm, như `fastseq` Progression | |
 | C-19 | C | mọi hình có số lẻ | Chữ in dấu phẩy (2,236) nhưng hình in dấu chấm (2.236) trong cùng một ví dụ | chạy | Cho hình theo khóa `locale` như lệnh in | |
 | C-20 | C | fastfunc, fastgeo | Đồ thị đi qua số trên trục hoặc nhãn điểm nằm sát số trên trục, ví dụ Circle qua (0; 2) | chạy | Dời số trên trục khi có điểm hay đường đi qua | |
+| C-21 | C | fastlinalg Objective | Không khai `window` thì khung luôn là từ −5 đến 5 (`fastlinalg-draw-objective.dtx:151`). Miền có đỉnh (2; 6) vẽ tràn ra ngoài lưới | chạy, mã | Lấy khung theo các đỉnh của miền | |
+| C-22 | C | mọi hình, thấy ở fastprob Tree | Hình có nền trắng riêng, nên trong hộp có màu nó thành một ô trắng; hình cây còn thừa nhiều chỗ trống trên và dưới | chạy | Để nền trong suốt khi theme không yêu cầu; khung cây ôm sát các nút | |
 
 ## 2. TeX-Style
 
-Gặp khi dựng 27 lệnh `Book*` ở cả 14 kiểu sách.
+Gặp khi dựng 27 lệnh `Book*` và demo đề thi ở cả 14 kiểu sách.
 
 | Mã | Mức | Gói | Hiện tượng | Cách biết | Hướng sửa gợi ý | Quyết định |
 | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
 | S-01 | A | school-12-igcse-math | `BookObjectives` và `BookNote` đặt ở lề và đợi đoạn văn kế tiếp. Nếu sang trang mà chưa có đoạn văn nào thì khung trôi sang chỗ khác: trong lần thử, khung mục tiêu hiện sau 3 trang, cạnh một định nghĩa không liên quan | chạy | `igc-sidenotes.sty:92`–`:103`: trước khi sang trang, nếu còn khung đang đợi thì in ra ngay | |
 | S-02 | C | school-13-secondary-math | Trong khung bài tập, chữ của câu hỏi có điểm chạy sát mép phải khung, trong khi mép trái có khoảng đệm | chạy | Đối chiếu thiết kế gốc; nếu không cố ý thì thêm đệm phải | |
 | S-03 | C | exam-04-thpt, notebook-07-cornell | Câu `type=short` khi bật in đáp án vẫn in thêm hàng ô trống để điền | chạy | Đã in đáp án thì bỏ hàng ô, hoặc điền đáp án vào ô | |
+| S-04 | B | school-12-igcse-math | Không có `\mathbb`: viết $\mathbb R$ là lỗi biên dịch. 13 kiểu kia đều có, nên đổi sang kiểu này thì tài liệu hỏng | chạy | Nạp `amssymb`, hoặc để lõi `tsbook` bảo đảm bộ ký hiệu toán chung cho mọi kiểu | |
+| S-05 | C | university-01-stewart | Câu hỏi có cả `level` và `marks` mà lời chỉ một dòng: nhãn ở lề của câu sau đè lên số điểm của câu trước | chạy | Giữ chiều cao tối thiểu của câu bằng nhãn ở lề | |
 
 ## 3. Tài liệu
 
