@@ -191,21 +191,21 @@ class Cutter:
             row -= 1
         return row
 
-    def cut(self, name, pad=14):
+    def cut(self, name, pad=14, header=False):
         (first, start), (last, end) = self.marks[name]
         shared = any(m[0][0] == last for other, m in self.marks.items() if other != name)   # lệnh sau nằm cùng trang
         parts = []
         for number in range(first, last + 1):
             page, ink = self.pages[number - 1], self.ink(number)
-            upper = page.height - (start * DPI if number == first else self.top * DPI + 30) - 12
+            upper = 0 if header and number != first else page.height - (start * DPI if number == first else self.top * DPI + 30) - 12
             lower = page.height - end * DPI + 4 if number == last and shared else page.height * FOOT
             if lower <= upper:
                 continue
             upper = self.climb(ink, max(0, round(upper))) if number != first else max(0, round(upper))
             if box := ink.crop((0, upper, page.width, round(lower))).getbbox():
                 parts.append(page.crop((max(0, box[0] - pad), max(0, upper + box[1] - pad), min(page.width, box[2] + pad), min(page.height, upper + box[3] + pad))))
-        if not parts:
-            return None
+        if not parts:   # có kiểu in cả lệnh lên chỗ đầu trang
+            return None if header else self.cut(name, pad, header=True)
         gap = 18
         sheet = self.new("RGB", (max(p.width for p in parts), sum(p.height for p in parts) + gap * (len(parts) - 1)), "white")
         y = 0
@@ -221,13 +221,16 @@ def cut_book(commands, style, pdf, marks_file, shots, images):
     subprocess.run(["pdftoppm", "-r", str(DPI), "-png", str(pdf), str(shots / "t")], check=True, capture_output=True)
     cutter = Cutter(sorted(shots.glob("*.png"), key=lambda p: int(p.stem.rsplit("-", 1)[1])), read_marks(marks_file.read_text(encoding="utf-8")))
     (images / style).mkdir(parents=True, exist_ok=True)
-    found = {}
+    found, silent = {}, []
     for x in commands:
         image = cutter.whole(x["id"]) if x["id"] in WHOLE else cutter.cut(x["id"])
         if image is None:
-            raise sources.Problem(f"lệnh {x['command']} với {style} không in ra gì")
+            silent.append(x["command"])
+            continue
         image.save(images / style / f"{x['id']}.webp", quality=QUALITY, method=5)
         found[x["id"]] = [f"{style}/{x['id']}.webp", image.width, image.height]
+    if silent:
+        raise sources.Problem(f"{style}: không in ra gì: {', '.join(silent)}")
     return found
 
 
@@ -248,11 +251,19 @@ def compile_book(commands, chosen, compute, work, images, logs):
             shutil.copy(path, kept)
         return style, cut_book(commands, style, pdf, pdf.with_suffix(".pos"), work / f"{style}-trang", images)
 
-    table = {x["id"]: {} for x in commands}
+    table, problems = {x["id"]: {} for x in commands}, []
     with ThreadPoolExecutor(JOBS) as pool:
-        for style, found in pool.map(one, chosen):
+        jobs = [pool.submit(one, style) for style in chosen]
+        for job in jobs:   # chạy hết rồi mới báo, để một lượt thấy mọi lỗi
+            try:
+                style, found = job.result()
+            except sources.Problem as error:
+                problems.append(str(error))
+                continue
             for name, image in found.items():
                 table[name][style] = image
+    if problems:
+        raise sources.Problem("\n".join(problems))
     return table
 
 

@@ -36,7 +36,7 @@ Cách biết: **chạy** là đã thấy ở kết quả biên dịch trên CI; 
 
 ## 2. TeX-Style
 
-Hai mục đầu gặp khi dựng 27 lệnh `Book*` ở cả 14 kiểu sách.
+Gặp khi dựng 27 lệnh `Book*` ở cả 14 kiểu sách.
 
 | Mã | Mức | Gói | Hiện tượng | Cách biết | Hướng sửa gợi ý | Quyết định |
 | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
