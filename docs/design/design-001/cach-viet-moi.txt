@@ -22,7 +22,8 @@ GeoPolePoint => \GeoSolvePoint{pole-of, circle}
 GeoPolarLine => \GeoSolveLine{polar-of, circle}
 GeoLine => \GeoDefineLine{points}, và mọi kiểu nhập khác của Line
 GeoVector => \GeoDefineLine{points}; vẽ bằng \GeoDrawLine{extent=vector}
-GeoAngleBisector GeoAngleBisectorEx => \GeoSolveLine{bisects, side=external}
+GeoAngleBisector => \GeoSolveLine{bisects}, ba điểm với đỉnh ở giữa; mặc định là phân giác trong
+GeoAngleBisectorEx => \GeoSolveLine{bisects, side=external}
 GeoPerpendicularLineFromPoints => \GeoSolveLine{through, perpendicular-to}
 GeoPlane => \GeoDefinePlane{points}, và mọi kiểu nhập khác của Plane
 GeoCircle => \GeoDefineCircle{center, radius}, và mọi kiểu nhập khác của Circle
@@ -36,22 +37,22 @@ GeoAngle => \GeoSolveMeasure{kind=angle, objects, directed}
 GeoExMixtilinearCircle => \GeoSolveCircle{triangle, which=ex-mixtilinear-a}
 GeoHaggeCircle => \GeoSolveCircle{triangle, which=hagge, at}
 GeoTerquemCircle => \GeoSolveCircle{triangle, which=terquem, at}
-GeoTerquemPoint => \GeoSolvePoint{triangle, which=terquem}
+GeoTerquemPoint => \GeoSolvePoint{triangle, which=terquem, at}
 GeoTerquemPoints => trường Circle.center của \GeoSolveCircle{triangle, which=terquem, at}, rồi \GeoSolvePoint{meet, index}
-GeoTriangle GeoRealize => \GeoSolveTriangle{points} hoặc \GeoSolveTriangle{sides, angles}
-GeoIncenterAndContacts => trường Triangle.incenter, Triangle.contacts
+GeoTriangle => \GeoSolveTriangle{points} hoặc \GeoSolveTriangle{sides, angles}
+GeoIncenterAndContacts => trường Triangle.incenter, Triangle.contacts, Triangle.inradius
 GeoOrthocenter => trường Triangle.orthocenter
 GeoCircumcenterFromPoints => trường Triangle.circumcenter
 GeoGergonnePoint => trường Triangle.gergonne
 GeoNagelPoint => trường Triangle.nagel
 GeoSchifflerPoint => trường Triangle.schiffler
-GeoOrthopole => \GeoSolvePoint{triangle, which=orthopole}
+GeoOrthopole => \GeoSolvePoint{triangle, which=orthopole, line}
 GeoSimsonLine => \GeoSolveLine{triangle, which=simson, at}
 GeoSteinerLine => \GeoSolveLine{triangle, which=steiner, at}
 GeoLemoineAxis => \GeoSolveLine{triangle, which=lemoine}
 GeoDrozFarnyLine => \GeoSolveLine{triangle, which=droz-farny, at}
 GeoNewtonLine => \GeoSolveTheorem{kind=newton, points}
-GeoMiquelPoint => \GeoSolveTheorem{kind=miquel, points}
+GeoMiquelPoint => \GeoSolveTheorem{kind=miquel, objects}
 GeoMongeLine => \GeoSolveTheorem{kind=monge, objects}
 GeoPappusLine => \GeoSolveTheorem{kind=pappus, points}
 GeoPascalLine => \GeoSolveTheorem{kind=pascal, points}
@@ -61,11 +62,11 @@ GeoPolygonSignedArea => trường Polygon.signed-area
 GeoConic => \GeoSolveConic{eq} hoặc \GeoSolveConic{points}
 GeoEllipse => \GeoSolveConic{kind=ellipse, semi-axes, center, angle}
 GeoHyperbola => \GeoSolveConic{kind=hyperbola, semi-axes, center, angle}
-GeoParabola => \GeoSolveConic{focus, directrix}
+GeoParabola => \GeoSolveConic{vertex, focal-parameter, angle} hoặc \GeoSolveConic{focus, directrix}
 GeoArc => \GeoSolveArc{circle, from-angle, to-angle}
-GeoSector => \GeoSolveArc{circle, from-angle, to-angle, sector, inner-radius}
-GeoSphere => \GeoSolveSolid{kind=sphere, center, radius}
-GeoSolve => đối tượng theo loại cần dựng; 61 giá trị type chuyển thành kiểu nhập của Point, Line, Circle
+GeoSector => \GeoSolveArc{circle, from-angle, to-angle, shape=sector}
+GeoSphere => \GeoSolveSphere{center, radius}, và mọi kiểu nhập khác của Sphere
+GeoSolve => mỗi giá trị `type` có một dòng ở bảng giá trị bên dưới
 GeoOptimize => \GeoSolveLocus{measure, var, domain, goal=max}
 GeoSweep => \GeoSolveLocus{point, var, domain, steps}
 GeoLocusPlot GeoDrawLocus => \GeoDrawLocus{point, var, domain}
@@ -105,7 +106,8 @@ GeoDrawCircle => \GeoDrawCircle{show, fill}
 GeoDrawArc GeoDrawSector => \GeoDrawArc{fill, labels}
 GeoDrawConic => \GeoDrawConic{show}
 GeoDrawPlane => \GeoDrawPlane{fill, labels}
-GeoDrawSolid GeoDrawSphere => \GeoDrawSolid{show, highlight}
+GeoDrawSolid => \GeoDrawSolid{show, highlight}
+GeoDrawSphere => \GeoDrawSphere{show}
 GeoMarkAngle => \GeoDrawMark{kind=angle, points, label, count}
 GeoMarkRightAngle => \GeoDrawMark{kind=right-angle, points}
 GeoMarkEqual GeoMarkEqualSegments => \GeoDrawMark{kind=equal, segments, count}
@@ -115,17 +117,24 @@ GeoExportCoords => \GeoExport{format=tikz}
 GeoSetSeed => khóa seed của \GeoSolvePoint{random-on, seed}
 GeoLegendBox => khóa legend của TCFigure
 GeoIfDefined GeoIfType GeoTypeOf => đã thay: trường chung type; chưa khai hoặc sai loại thì lệnh tự báo lỗi
-GeoActivateLayers GeoClipVal GeoIfClipActive GeoIfThemesOn GeoCalc GeoNum GeoCodeRule GeoValCheck GeoValP GeoVerbatimSetup => tiện ích
+GeoRealize => đã thay: tâm và tam giác con là trường của Triangle, luôn có sẵn, không cần dựng riêng
+GeoActivateLayers => tiện ích: TCFigure tự xếp lớp, tô trước, nét sau, nhãn sau cùng
+GeoClipVal GeoIfClipActive => tiện ích: khung đặt tay bằng khóa window của TCFigure nên không cần đọc lại
+GeoIfThemesOn => tiện ích: theme luôn sẵn
+GeoCalc GeoNum => tiện ích: tính số bằng `\fpeval` của LaTeX; tham chiếu id.trường viết thẳng được trong mọi khóa số
+GeoCodeRule GeoVerbatimSetup => tiện ích: trình bày mã nguồn, không thuộc hình học
+GeoValCheck => tiện ích: Val tự báo lỗi khi không có trường
+GeoValP => tiện ích: thêm ngoặc quanh số âm khi ghép vào biểu thức; khóa số tự lo
 ## fastfunc
 CalcNewFunction => \CalcDefineFunction{expr, var, params, domain}
 CalcNewPiecewise CalcAddBranch => \CalcDefineFunction{pieces}
 CalcNewComposite => \CalcDefineFunction{compose}
 CalcNewTransform => \CalcDefineFunction{function, change}
-CalcNewSpline => \CalcDefineFunction{points}
-CalcNewAccumulation => \CalcDefineFunction{integral-of, lower}
+CalcNewSpline => \CalcDefineFunction{points, slopes, interpolation=cubic}
+CalcNewAccumulation => \CalcDefineFunction{integral-of, lower, start-value}
 CalcNewParametric => \CalcDefineCurve{x-expr, y-expr, domain}
 CalcNewPolar => \CalcDefineCurve{r-expr, domain}
-CalcNewPolyline => \CalcDefineCurve{points}
+CalcNewPolyline => \CalcDefineFunction{points, interpolation=linear}
 CalcNewImplicit CalcNewConic => \CalcDefineCurve{eq}
 CalcGetFP CalcGetValueTable => trường Function.value của \CalcSolveFunction{expr, at}; bảng vẽ bằng \CalcDrawFunction{view=value-table}
 CalcGetDomain => trường Function.domain
@@ -150,12 +159,12 @@ CalcGetRiemann => \CalcSolveCalculus{op=riemann, function, lower, upper, steps, 
 CalcGetOptimum => \CalcSolveCalculus{op=optimum, function, lower, upper, goal}
 CalcGetKinematics => \CalcSolveCalculus{op=kinematics, function, at}
 CalcGetCurveIntersections => \CalcSolveCalculus{op=intersections, between, domain}
-CalcGetLineRelation => \CalcSolveCondition{kind=line-meets, function, param, line, count}
-CalcGetParamCondition => \CalcSolveCondition{kind=roots, function, param, count}
-CalcQuerySolutionsAt => trường Calculus.points của \CalcSolveCalculus{op=intersections, between}
+CalcGetLineRelation => \CalcSolveCalculus{op=line-relation, between}, trường Calculus.relation
+CalcGetParamCondition => mỗi loại điều kiện một giá trị `kind` của Condition; xem bảng giá trị `condition`
+CalcQuerySolutionsAt => trường Calculus.count của \CalcSolveCalculus{op=intersections, between}
 CalcGetCurvePath => trường Curve.path
 CalcGetConic => trường Curve.conic-type, Curve.center, Curve.foci
-CalcGetParametricAnalysis => trường Curve.analysis
+CalcGetParametricAnalysis => \CalcSolveCondition{kind=roots, function, rhs, param}, trường Condition.cases
 CalcGetODE => \CalcSolveODE{eq, initial, upper, step-size, method=euler}
 CalcGetODERungeKutta => \CalcSolveODE{eq, initial, upper, step-size, method=rk4}
 CalcGetVariationTable CalcTkzTab => \CalcDrawFunction{view=variation-table}
@@ -175,15 +184,16 @@ CalcDrawRegion => \CalcDrawFunction{between, fill}
 CalcDrawRiemann => \CalcDrawFunction{partition}
 CalcDrawODE => \CalcDrawODE{show}
 CalcDrawSolid => \CalcDrawSurface{between, lower, upper, axis}
-CalcDrawSurface => \CalcDrawSurface{expr, domain, camera}
+CalcDrawSurface => \CalcDrawSurface{expr, domain, steps}; góc nhìn là khóa camera của TCFigure
 CalcLegend => khóa legend của TCFigure
 CalcExportCoords => \CalcExport{format=tikz}
 CalcExportTable CalcJsonExportAll => đã thay: \CalcExport{format=csv}, \CalcExport{format=json}
 CalcSetParams => đã thay: khóa params của \CalcDefineFunction{expr, params}
-CalcCountRecords CalcJsonEncode => tiện ích
+CalcCountRecords => đã thay: `\CalcVal{f.extrema.count}`; mọi trường danh sách đều có count
+CalcJsonEncode => đã thay: \CalcExport{format=json}
 ## fastgraph
 GraphNew => \GraphDefineGraph{edges, vertices, directed, multiple}, \GraphDefineGraph{matrix}, \GraphDefineGraph{preset, n}
-GraphFromPoints => \GraphDefineGraph{points, threshold}
+GraphFromPoints => \GraphDefineGraph{points, join=within-distance, threshold}
 GraphFromPrufer => \GraphDefineGraph{prufer}
 GraphTransform => \GraphDefineGraph{graph, op=complement}
 GraphAnalyze => \GraphSolveGraph{edges}; mọi trường của Graph
@@ -243,7 +253,7 @@ ProbRVTransform => \ProbSolveRV{of, linear}
 ProbDrawDistribution => \ProbDrawDistribution{view=bars, highlight, show-values}
 ProbDrawCDF => \ProbDrawDistribution{view=cdf}
 ProbDrawPascal => \ProbDrawNewton{view=pascal, highlight}
-ProbDrawSampleSpace => \ProbDrawUrn{highlight, show-values}
+ProbDrawSampleSpace => \ProbDrawSampleSpace{row-labels, col-labels, event, view=pair}
 ProbDrawTree => \ProbDrawTree{orientation=right, highlight, show-values}
 ProbDrawVenn => \ProbDrawEvents{highlight, fill, show-values}
 ProbExportCoords => \ProbExport{format=tikz}
@@ -261,7 +271,7 @@ SeqSum => \SeqSolveSum{expr, lower, upper, var}
 SeqRepeatDecimal => \SeqSolveDecimal{decimal}
 SeqDrawPlot => \SeqDrawFormula{view=points, show, labels}
 SeqDrawCobweb => \SeqDrawFormula{view=cobweb, draw-step}
-SeqDrawGeometric => \SeqDrawProgression{view=geometric}
+SeqDrawGeometric => \SeqDrawProgression{view=nested-squares}
 SeqDrawPartialSums => \SeqDrawSum{show, show-values}
 SeqExportCoords => \SeqExport{format=tikz}
 FinSimple => \SeqSolveFinance{kind=simple, principal, rate, periods, period-unit}
@@ -397,7 +407,20 @@ StatPlotPie StatMapPieSlices => \StatDrawDataset{view=pie, labels, show-values}
 StatPlotScatter => \StatDrawBivariate{view=regression, show}
 StatPlotStepCDF StatMapStepCDF => \StatDrawDataset{view=cdf}
 StatExportCoords => \StatExport{format=tikz}
-StatClone StatCopyMeta StatCountDatasets StatDebugDump StatExportBoxSummary StatExportContingencyMatrix StatExportDelimited StatExportForPlotEngine StatExportFreqPolygon StatExportHistRects StatExportOgiveCoords StatExportPieAngles StatExportRegressionSegment StatExportScatterCoords StatExportStepCDF StatExportTickSpecs StatGetMeta StatGetType StatHasMetaF StatHasMetaT StatHasMetaTF StatIfExistF StatIfExistT StatIfExistTF StatIfTypeF StatIfTypeT StatIfTypeTF StatInitEmpty StatIsValidF StatIsValidT StatIsValidTF StatListDatasets StatPurgePrefix StatRebuildCache StatRemoveMeta StatRename StatSerialize StatSetDefaultMeta StatSetMeta StatValidate StatAssertCompatibleF StatAssertCompatibleT StatAssertCompatibleTF => tiện ích
+StatClone => tiện ích: khai đối tượng mới bằng khóa dataset
+StatRename => tiện ích: đặt đúng `id` ngay khi khai
+StatInitEmpty => tiện ích: khai thẳng với dữ liệu
+StatListDatasets StatCountDatasets StatDebugDump StatSerialize => đã thay: `\StatShow{}` liệt kê, `\StatShow{id=…}` in mọi trường
+StatRebuildCache => tiện ích: trường tính khi được hỏi, không có bộ nhớ đệm cần dựng lại
+StatPurgePrefix => đã thay: đặt trong `\begin{StatScope}`, hết môi trường thì các đối tượng tạm được xóa
+StatSetMeta StatSetDefaultMeta StatGetMeta StatCopyMeta StatRemoveMeta => tiện ích: tên trục, đơn vị, tiêu đề là khóa axis-labels, title của TCFigure; cách tính là khóa quantile-method
+StatHasMetaTF StatHasMetaT StatHasMetaF => tiện ích: không còn thông tin mô tả gắn vào dữ liệu
+StatGetType => đã thay: `\StatVal{id.type}`
+StatIfExistTF StatIfExistT StatIfExistF StatIfTypeTF StatIfTypeT StatIfTypeF => tiện ích: chưa khai hoặc sai loại thì lệnh tự báo lỗi
+StatIsValidTF StatIsValidT StatIsValidF StatValidate => tiện ích: dữ liệu được kiểm ngay khi khai
+StatAssertCompatibleTF StatAssertCompatibleT StatAssertCompatibleF => tiện ích: hai bộ số liệu không ghép được thì lệnh ghép tự báo lỗi
+StatExportHistRects StatExportOgiveCoords StatExportFreqPolygon StatExportBoxSummary StatExportPieAngles StatExportScatterCoords StatExportStepCDF StatExportRegressionSegment StatExportTickSpecs StatExportForPlotEngine => đã thay: \StatExport{format=csv} hoặc \StatExport{format=tikz}; tọa độ lấy từ các trường
+StatExportContingencyMatrix StatExportDelimited => đã thay: \StatExport{format=csv}
 ## fasttrig
 TrigAngle TrigConvert => \TrigSolveAngle{angle, unit}
 TrigFromValue => \TrigSolveAngle{ratio-name=sin, value, quadrant, domain}

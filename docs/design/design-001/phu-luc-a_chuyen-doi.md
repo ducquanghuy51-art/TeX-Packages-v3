@@ -4,7 +4,7 @@ Sinh từ `cach-viet-moi.txt` bằng `kiem.py`. Trong ngoặc là các khóa c�
 
 | Gói | Lệnh cũ có cách viết mới | Không khôi phục riêng |
 | :--- | :--- | :--- |
-| `fastgeo` | 125 | 13 |
+| `fastgeo` | 124 | 14 |
 | `fastfunc` | 66 | 5 |
 | `fastgraph` | 32 | 0 |
 | `fastlinalg` | 15 | 0 |
@@ -13,14 +13,14 @@ Sinh từ `cach-viet-moi.txt` bằng `kiem.py`. Trong ngoặc là các khóa c�
 | `fastset` | 26 | 0 |
 | `faststat` | 132 | 43 |
 | `fasttrig` | 26 | 0 |
-| Cộng | 472 | 61 |
+| Cộng | 471 | 62 |
 
 ## `fastgeo`
 
 | Lệnh cũ | Hiện nay | Cách viết mới | Bạn quyết |
 | :--- | :--- | :--- | :--- |
 | `\GeoAngle` | một phần | `\GeoSolveMeasure{kind=angle, objects, directed}` |  |
-| `\GeoAngleBisector` | mất | `\GeoSolveLine{bisects, side=external}` |  |
+| `\GeoAngleBisector` | mất | `\GeoSolveLine{bisects}`, ba điểm với đỉnh ở giữa; mặc định là phân giác trong |  |
 | `\GeoAngleBisectorEx` | mất | `\GeoSolveLine{bisects, side=external}` |  |
 | `\GeoArc` | mất | `\GeoSolveArc{circle, from-angle, to-angle}` |  |
 | `\GeoAssertBetween` | mất | `\GeoSolveRelation{kind=between, objects, assert}` |  |
@@ -61,7 +61,7 @@ Sinh từ `cach-viet-moi.txt` bằng `kiem.py`. Trong ngoặc là các khóa c�
 | `\GeoDrawSector` | mất | `\GeoDrawArc{fill, labels}` |  |
 | `\GeoDrawSegment` | mất | `\GeoDrawLine{extent=segment}` |  |
 | `\GeoDrawSolid` | mất | `\GeoDrawSolid{show, highlight}` |  |
-| `\GeoDrawSphere` | một phần | `\GeoDrawSolid{show, highlight}` |  |
+| `\GeoDrawSphere` | một phần | `\GeoDrawSphere{show}` |  |
 | `\GeoDrawVector` | mất | `\GeoDrawLine{extent=vector}` |  |
 | `\GeoDrozFarnyLine` | mất | `\GeoSolveLine{triangle, which=droz-farny, at}` |  |
 | `\GeoEllipse` | một phần | `\GeoSolveConic{kind=ellipse, semi-axes, center, angle}` |  |
@@ -84,7 +84,7 @@ Sinh từ `cach-viet-moi.txt` bằng `kiem.py`. Trong ngoặc là các khóa c�
 | `\GeoIfParallel` | mất | `\GeoSolveRelation{kind=parallel, objects}`, rồi `\TCIf` với trường Relation.holds |  |
 | `\GeoIfPerpendicular` | mất | `\GeoSolveRelation{kind=perpendicular, objects}`, rồi `\TCIf` với trường Relation.holds |  |
 | `\GeoIfTangent` | mất | `\GeoSolveRelation{kind=tangent, objects}`, rồi `\TCIf` với trường Relation.holds |  |
-| `\GeoIncenterAndContacts` | một phần | trường Triangle.incenter, Triangle.contacts |  |
+| `\GeoIncenterAndContacts` | một phần | trường Triangle.incenter, Triangle.contacts, Triangle.inradius |  |
 | `\GeoInversion` | mất | `\GeoSolveTransform{kind=inversion, object, circle}` |  |
 | `\GeoLegendBox` | mất | khóa legend của TCFigure |  |
 | `\GeoLemoineAxis` | mất | `\GeoSolveLine{triangle, which=lemoine}` |  |
@@ -97,15 +97,15 @@ Sinh từ `cach-viet-moi.txt` bằng `kiem.py`. Trong ngoặc là các khóa c�
 | `\GeoMarkParallel` | mất | `\GeoDrawMark{kind=parallel, segments, count}` |  |
 | `\GeoMarkRightAngle` | mất | `\GeoDrawMark{kind=right-angle, points}` |  |
 | `\GeoMidpoint` | mất | `\GeoSolvePoint{midpoint-of}` |  |
-| `\GeoMiquelPoint` | mất | `\GeoSolveTheorem{kind=miquel, points}` |  |
+| `\GeoMiquelPoint` | mất | `\GeoSolveTheorem{kind=miquel, objects}` |  |
 | `\GeoMongeLine` | mất | `\GeoSolveTheorem{kind=monge, objects}` |  |
 | `\GeoNagelPoint` | mất | trường Triangle.nagel |  |
 | `\GeoNewtonLine` | mất | `\GeoSolveTheorem{kind=newton, points}` |  |
 | `\GeoOptimize` | mất | `\GeoSolveLocus{measure, var, domain, goal=max}` |  |
 | `\GeoOrthocenter` | đủ | trường Triangle.orthocenter |  |
-| `\GeoOrthopole` | mất | `\GeoSolvePoint{triangle, which=orthopole}` |  |
+| `\GeoOrthopole` | mất | `\GeoSolvePoint{triangle, which=orthopole, line}` |  |
 | `\GeoPappusLine` | mất | `\GeoSolveTheorem{kind=pappus, points}` |  |
-| `\GeoParabola` | mất | `\GeoSolveConic{focus, directrix}` |  |
+| `\GeoParabola` | mất | `\GeoSolveConic{vertex, focal-parameter, angle}` hoặc `\GeoSolveConic{focus, directrix}` |  |
 | `\GeoPascalLine` | mất | `\GeoSolveTheorem{kind=pascal, points}` |  |
 | `\GeoPerpendicularLineFromPoints` | mất | `\GeoSolveLine{through, perpendicular-to}` |  |
 | `\GeoPlane` | mất | `\GeoDefinePlane{points}`, và mọi kiểu nhập khác của Plane |  |
@@ -121,23 +121,22 @@ Sinh từ `cach-viet-moi.txt` bằng `kiem.py`. Trong ngoặc là các khóa c�
 | `\GeoPower` | một phần | `\GeoSolveMeasure{kind=power, objects}` |  |
 | `\GeoRadicalAxis` | mất | `\GeoSolveLine{radical-axis-of}` |  |
 | `\GeoRadicalCenter` | mất | `\GeoSolvePoint{meet}` với hai trục đẳng phương |  |
-| `\GeoRealize` | mất | `\GeoSolveTriangle{points}` hoặc `\GeoSolveTriangle{sides, angles}` |  |
 | `\GeoReflection` | một phần | `\GeoSolveTransform{kind=point-reflection, object, center}` |  |
 | `\GeoRotation` | một phần | `\GeoSolveTransform{kind=rotation, object, center, angle}` |  |
 | `\GeoSchifflerPoint` | mất | trường Triangle.schiffler |  |
-| `\GeoSector` | mất | `\GeoSolveArc{circle, from-angle, to-angle, sector, inner-radius}` |  |
+| `\GeoSector` | mất | `\GeoSolveArc{circle, from-angle, to-angle, shape=sector}` |  |
 | `\GeoSetSeed` | mất | khóa seed của `\GeoSolvePoint{random-on, seed}` |  |
 | `\GeoSimilarityCenter` | mất | `\GeoSolveTransform{kind=between, from-object, to-object}`, trường Transform.center |  |
 | `\GeoSimsonLine` | mất | `\GeoSolveLine{triangle, which=simson, at}` |  |
-| `\GeoSolve` | một phần | đối tượng theo loại cần dựng; 61 giá trị type chuyển thành kiểu nhập của Point, Line, Circle |  |
-| `\GeoSphere` | một phần | `\GeoSolveSolid{kind=sphere, center, radius}` |  |
+| `\GeoSolve` | một phần | mỗi giá trị `type` có một dòng ở bảng giá trị bên dưới |  |
+| `\GeoSphere` | một phần | `\GeoSolveSphere{center, radius}`, và mọi kiểu nhập khác của Sphere |  |
 | `\GeoSpiral` | mất | `\GeoSolveTransform{kind=spiral, object, center, angle, ratio}` |  |
 | `\GeoSpiralCenter` | mất | `\GeoSolveTransform{kind=between, from-object, to-object}`, trường Transform.center |  |
 | `\GeoSteinerLine` | mất | `\GeoSolveLine{triangle, which=steiner, at}` |  |
 | `\GeoSweep` | mất | `\GeoSolveLocus{point, var, domain, steps}` |  |
 | `\GeoTangentLength` | mất | `\GeoSolveMeasure{kind=tangent-length, objects}` |  |
 | `\GeoTerquemCircle` | mất | `\GeoSolveCircle{triangle, which=terquem, at}` |  |
-| `\GeoTerquemPoint` | mất | `\GeoSolvePoint{triangle, which=terquem}` |  |
+| `\GeoTerquemPoint` | mất | `\GeoSolvePoint{triangle, which=terquem, at}` |  |
 | `\GeoTerquemPoints` | mất | trường Circle.center của `\GeoSolveCircle{triangle, which=terquem, at}`, rồi `\GeoSolvePoint{meet, index}` |  |
 | `\GeoToBarycentric` | mất | trường Point.barycentric của `\GeoSolvePoint{coords, triangle}` |  |
 | `\GeoTranslation` | một phần | `\GeoSolveTransform{kind=translation, object, vector}` |  |
@@ -145,7 +144,7 @@ Sinh từ `cach-viet-moi.txt` bằng `kiem.py`. Trong ngoặc là các khóa c�
 | `\GeoVector` | mất | `\GeoDefineLine{points}`; vẽ bằng `\GeoDrawLine{extent=vector}` |  |
 | `\GeoViewport` | mất | `\begin{TCFigure}[window]`, không ghi thì tự tính khung |  |
 
-Không khôi phục riêng (tiện ích lập trình, hoặc đã có lệnh chung thay): `\GeoActivateLayers`, `\GeoCalc`, `\GeoClipVal`, `\GeoCodeRule`, `\GeoIfClipActive`, `\GeoIfDefined`, `\GeoIfThemesOn`, `\GeoIfType`, `\GeoNum`, `\GeoTypeOf`, `\GeoValCheck`, `\GeoValP`, `\GeoVerbatimSetup`.
+Không khôi phục riêng (tiện ích lập trình, hoặc đã có lệnh chung thay): `\GeoActivateLayers`, `\GeoCalc`, `\GeoClipVal`, `\GeoCodeRule`, `\GeoIfClipActive`, `\GeoIfDefined`, `\GeoIfThemesOn`, `\GeoIfType`, `\GeoNum`, `\GeoRealize`, `\GeoTypeOf`, `\GeoValCheck`, `\GeoValP`, `\GeoVerbatimSetup`.
 
 ## `fastfunc`
 
@@ -165,7 +164,7 @@ Không khôi phục riêng (tiện ích lập trình, hoặc đã có lệnh chu
 | `\CalcDrawSolid` | mất | `\CalcDrawSurface{between, lower, upper, axis}` |  |
 | `\CalcDrawSpecialPoints` | một phần | `\CalcDrawFunction{show}`, giá trị roots, extrema, inflections |  |
 | `\CalcDrawSubplots` | mất | nhiều TCFigure đặt cạnh nhau bằng bảng của LaTeX |  |
-| `\CalcDrawSurface` | mất | `\CalcDrawSurface{expr, domain, camera}` |  |
+| `\CalcDrawSurface` | mất | `\CalcDrawSurface{expr, domain, steps}`; góc nhìn là khóa camera của TCFigure |  |
 | `\CalcDrawTangents` | một phần | `\CalcDrawFunction{tangents-at}` |  |
 | `\CalcExportCoords` | mất | `\CalcExport{format=tikz}` |  |
 | `\CalcGetArcLength` | mất | `\CalcSolveCalculus{op=arc-length, function, lower, upper}` |  |
@@ -183,13 +182,13 @@ Không khôi phục riêng (tiện ích lập trình, hoặc đã có lệnh chu
 | `\CalcGetInverse` | mất | `\CalcDefineFunction{inverse-of}` |  |
 | `\CalcGetKinematics` | mất | `\CalcSolveCalculus{op=kinematics, function, at}` |  |
 | `\CalcGetLimit` | một phần | `\CalcSolveCalculus{op=limit, function, at, side}` |  |
-| `\CalcGetLineRelation` | mất | `\CalcSolveCondition{kind=line-meets, function, param, line, count}` |  |
+| `\CalcGetLineRelation` | mất | `\CalcSolveCalculus{op=line-relation, between}`, trường Calculus.relation |  |
 | `\CalcGetNormal` | mất | `\CalcSolveCalculus{op=normal, function, at}` |  |
 | `\CalcGetODE` | đủ | `\CalcSolveODE{eq, initial, upper, step-size, method=euler}` |  |
 | `\CalcGetODERungeKutta` | đủ | `\CalcSolveODE{eq, initial, upper, step-size, method=rk4}` |  |
 | `\CalcGetOptimum` | mất | `\CalcSolveCalculus{op=optimum, function, lower, upper, goal}` |  |
-| `\CalcGetParamCondition` | mất | `\CalcSolveCondition{kind=roots, function, param, count}` |  |
-| `\CalcGetParametricAnalysis` | một phần | trường Curve.analysis |  |
+| `\CalcGetParamCondition` | mất | mỗi loại điều kiện một giá trị `kind` của Condition; xem bảng giá trị `condition` |  |
+| `\CalcGetParametricAnalysis` | một phần | `\CalcSolveCondition{kind=roots, function, rhs, param}`, trường Condition.cases |  |
 | `\CalcGetRiemann` | mất | `\CalcSolveCalculus{op=riemann, function, lower, upper, steps, sample}` |  |
 | `\CalcGetSolid` | mất | `\CalcSolveCalculus{op=volume, between, lower, upper, axis, method}` |  |
 | `\CalcGetSpecialPoints` | một phần | trường Function.roots, Function.extrema, Function.inflections |  |
@@ -201,7 +200,7 @@ Không khôi phục riêng (tiện ích lập trình, hoặc đã có lệnh chu
 | `\CalcGetValueTable` | mất | trường Function.value của `\CalcSolveFunction{expr, at}`; bảng vẽ bằng `\CalcDrawFunction{view=value-table}` |  |
 | `\CalcGetVariationTable` | mất | `\CalcDrawFunction{view=variation-table}` |  |
 | `\CalcLegend` | mất | khóa legend của TCFigure |  |
-| `\CalcNewAccumulation` | mất | `\CalcDefineFunction{integral-of, lower}` |  |
+| `\CalcNewAccumulation` | mất | `\CalcDefineFunction{integral-of, lower, start-value}` |  |
 | `\CalcNewComposite` | mất | `\CalcDefineFunction{compose}` |  |
 | `\CalcNewConic` | một phần | `\CalcDefineCurve{eq}` |  |
 | `\CalcNewFunction` | một phần | `\CalcDefineFunction{expr, var, params, domain}` |  |
@@ -209,10 +208,10 @@ Không khôi phục riêng (tiện ích lập trình, hoặc đã có lệnh chu
 | `\CalcNewParametric` | đủ | `\CalcDefineCurve{x-expr, y-expr, domain}` |  |
 | `\CalcNewPiecewise` | mất | `\CalcDefineFunction{pieces}` |  |
 | `\CalcNewPolar` | mất | `\CalcDefineCurve{r-expr, domain}` |  |
-| `\CalcNewPolyline` | mất | `\CalcDefineCurve{points}` |  |
-| `\CalcNewSpline` | mất | `\CalcDefineFunction{points}` |  |
+| `\CalcNewPolyline` | mất | `\CalcDefineFunction{points, interpolation=linear}` |  |
+| `\CalcNewSpline` | mất | `\CalcDefineFunction{points, slopes, interpolation=cubic}` |  |
 | `\CalcNewTransform` | mất | `\CalcDefineFunction{function, change}` |  |
-| `\CalcQuerySolutionsAt` | mất | trường Calculus.points của `\CalcSolveCalculus{op=intersections, between}` |  |
+| `\CalcQuerySolutionsAt` | mất | trường Calculus.count của `\CalcSolveCalculus{op=intersections, between}` |  |
 | `\CalcTkzTab` | mất | `\CalcDrawFunction{view=variation-table}` |  |
 | `\CalcTkzTabSign` | mất | `\CalcDrawFunction{view=sign-table}` |  |
 | `\CalcViewport` | mất | `\begin{TCFigure}[window]` |  |
@@ -243,7 +242,7 @@ Không khôi phục riêng (tiện ích lập trình, hoặc đã có lệnh chu
 | `\GraphFarey` | mất | `\GraphSolveFarey{order}` |  |
 | `\GraphFlow` | một phần | `\GraphSolveFlow{graph, source, target}` |  |
 | `\GraphFloydWarshall` | mất | `\GraphSolvePath{graph, method=floyd-warshall}` |  |
-| `\GraphFromPoints` | mất | `\GraphDefineGraph{points, threshold}` |  |
+| `\GraphFromPoints` | mất | `\GraphDefineGraph{points, join=within-distance, threshold}` |  |
 | `\GraphFromPrufer` | mất | `\GraphDefineGraph{prufer}` |  |
 | `\GraphGridTile` | mất | `\GraphSolveTiling{rows, cols, tile, holes}` |  |
 | `\GraphHamilton` | một phần | `\GraphSolveCircuit{kind=hamilton, graph, source}` |  |
@@ -288,7 +287,7 @@ Không khôi phục riêng (tiện ích lập trình, hoặc đã có lệnh chu
 | `\ProbDrawCDF` | một phần | `\ProbDrawDistribution{view=cdf}` |  |
 | `\ProbDrawDistribution` | một phần | `\ProbDrawDistribution{view=bars, highlight, show-values}` |  |
 | `\ProbDrawPascal` | một phần | `\ProbDrawNewton{view=pascal, highlight}` |  |
-| `\ProbDrawSampleSpace` | một phần | `\ProbDrawUrn{highlight, show-values}` |  |
+| `\ProbDrawSampleSpace` | một phần | `\ProbDrawSampleSpace{row-labels, col-labels, event, view=pair}` |  |
 | `\ProbDrawTree` | một phần | `\ProbDrawTree{orientation=right, highlight, show-values}` |  |
 | `\ProbDrawVenn` | một phần | `\ProbDrawEvents{highlight, fill, show-values}` |  |
 | `\ProbEventQuery` | đủ | `\ProbSolveEvents{probabilities, query, given}` |  |
@@ -324,7 +323,7 @@ Không khôi phục riêng (tiện ích lập trình, hoặc đã có lệnh chu
 | `\SeqCheck` | một phần | `\SeqSolveProgression{terms, param}` |  |
 | `\SeqDiff` | một phần | trường Formula.diffs |  |
 | `\SeqDrawCobweb` | mất | `\SeqDrawFormula{view=cobweb, draw-step}` |  |
-| `\SeqDrawGeometric` | mất | `\SeqDrawProgression{view=geometric}` |  |
+| `\SeqDrawGeometric` | mất | `\SeqDrawProgression{view=nested-squares}` |  |
 | `\SeqDrawPartialSums` | một phần | `\SeqDrawSum{show, show-values}` |  |
 | `\SeqDrawPlot` | một phần | `\SeqDrawFormula{view=points, show, labels}` |  |
 | `\SeqExportCoords` | mất | `\SeqExport{format=tikz}` |  |

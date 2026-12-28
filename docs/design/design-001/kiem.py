@@ -7,6 +7,8 @@ import sys
 import tomllib
 from pathlib import Path
 
+import ghep
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 GOI = {"Geo": "fastgeo", "Calc": "fastfunc", "Graph": "fastgraph", "LP": "fastlinalg", "Prob": "fastprob",
@@ -35,7 +37,7 @@ for tien_to, nhom in SO.items():
         for k, v in d["kieu"].items():
             bat_buoc, _, them = v.partition(";")
             kieu[k] = (set(cat(bat_buoc)), set(cat(them)) | set(cat(d.get("tuy_chon", ""))))
-        DT[tien_to, ten] = dict(nghia=d["nghia"], kieu=kieu, theo=d.get("theo"), chon={k: v.split() for k, v in d.get("chon", {}).items()},
+        DT[tien_to, ten] = dict(nghia=d["nghia"], co_ve=d.get("co_ve", True), kieu=kieu, theo=d.get("theo"), chon={k: v.split() for k, v in d.get("chon", {}).items()},
                                 ket_qua=d.get("ket_qua", "").split(), ve=set(cat(d.get("ve", ""))))
 
 dung = set()
@@ -58,6 +60,35 @@ for (p, ten), d in DT.items():
 loi += [f"khoa.tsv: `{k}` không đối tượng nào dùng" for k in set(KHOA) - dung]
 loi += [f"khoa-ve.tsv: `{k}` không đối tượng nào dùng" for k in set(VE) - KHUNG - VE_CHUNG - set().union(*(d["ve"] for d in DT.values()))]
 
+def kiem_lenh(noi, van):
+    """Mọi lệnh, khóa, giá trị, trường viết trong `van` phải có trong sổ."""
+    for p, dong_tu, ten, than in re.findall(r"\\([A-Z][a-z]+|LP)(Define|Solve|Draw)([A-Z]\w*)\{([^}]*)\}", van):
+        d = DT.get((p, ten))
+        if not d:
+            loi.append(f"{noi}: không có đối tượng {p}.{ten}")
+            continue
+        cap = [c.partition("=")[::2] for c in cat(than)]
+        co = {k for k, _ in cap}
+        for k, v in cap:
+            hop = d["nhap"] | (d["ve"] | VE_CHUNG if dong_tu == "Draw" else set())
+            if k not in hop:
+                loi.append(f"{noi}: {p}.{ten} không có khóa `{k}`")
+            elif v and v not in d["chon"].get(k, []):
+                loi.append(f"{noi}: {p}.{ten} không có giá trị `{k}={v}`")
+        if dong_tu != "Draw" or co & d["nhap"] - d["ve"] - VE_CHUNG:
+            nhap = co & d["nhap"] - (d["ve"] if dong_tu == "Draw" else set())
+            chon = dict(cap).get(d["theo"]) if d["theo"] else None
+            hop = [k for k, (a, b) in d["kieu"].items() if (a - d["ve"] <= co if dong_tu == "Draw" else a <= nhap)
+                   and nhap <= a | b and (not d["theo"] or k == chon)]
+            if len(hop) != 1:
+                loi.append(f"{noi}: \\{p}{dong_tu}{ten} khớp {len(hop)} kiểu nhập")
+    for than in re.findall(r"\\begin\{TCFigure\}\[([^\]]*)\]", van):
+        loi.extend(f"{noi}: TCFigure không có khóa `{k}`" for k in cat(than) if k not in KHUNG)
+    for ten, truong in re.findall(r"\b([A-Z]\w+)\.([a-z][\w-]*)", van):
+        if not any(t == ten and truong in d["ket_qua"] for (_, t), d in DT.items()):
+            loi.append(f"{noi}: không có trường {ten}.{truong}")
+
+
 moi = {}
 for dong in (HERE / "cach-viet-moi.txt").read_text(encoding="utf-8").splitlines():
     if "=>" not in dong or dong.startswith("#"):
@@ -67,31 +98,7 @@ for dong in (HERE / "cach-viet-moi.txt").read_text(encoding="utf-8").splitlines(
         if lenh in moi:
             loi.append(f"{lenh}: có hai dòng")
         moi[lenh] = phai
-    for p, dong_tu, ten, than in re.findall(r"\\([A-Z][a-z]+|LP)(Define|Solve|Draw)([A-Z]\w*)\{([^}]*)\}", phai):
-        d = DT.get((p, ten))
-        if not d:
-            loi.append(f"{trai}: không có đối tượng {p}.{ten}")
-            continue
-        cap = [c.partition("=")[::2] for c in cat(than)]
-        co = {k for k, _ in cap}
-        for k, v in cap:
-            hop = d["nhap"] | (d["ve"] | VE_CHUNG if dong_tu == "Draw" else set())
-            if k not in hop:
-                loi.append(f"{trai}: {p}.{ten} không có khóa `{k}`")
-            elif v and v not in d["chon"].get(k, []):
-                loi.append(f"{trai}: {p}.{ten} không có giá trị `{k}={v}`")
-        if dong_tu != "Draw" or co & d["nhap"] - d["ve"] - VE_CHUNG:
-            nhap = co & d["nhap"] - (d["ve"] if dong_tu == "Draw" else set())
-            chon = dict(cap).get(d["theo"]) if d["theo"] else None
-            hop = [k for k, (a, b) in d["kieu"].items() if a - d["ve"] <= co and nhap <= a | b and (not d["theo"] or k == chon)] if dong_tu == "Draw" else \
-                  [k for k, (a, b) in d["kieu"].items() if a <= nhap <= a | b and (not d["theo"] or k == chon)]
-            if len(hop) != 1:
-                loi.append(f"{trai}: \\{p}{dong_tu}{ten} khớp {len(hop)} kiểu nhập")
-    for than in re.findall(r"\\begin\{TCFigure\}\[([^\]]*)\]", phai):
-        loi += [f"{trai}: TCFigure không có khóa `{k}`" for k in cat(than) if k not in KHUNG]
-    for ten, truong in re.findall(r"\b([A-Z]\w*)\.([a-z][\w-]*)", phai):
-        if not any(t == ten and truong in d["ket_qua"] for (_, t), d in DT.items()):
-            loi.append(f"{trai}: không có trường {ten}.{truong}")
+    kiem_lenh(trai, phai)
 
 # Ví dụ trong bản chuẩn: từng lệnh có khóa hợp lệ và khớp đúng một kiểu nhập.
 for khoi in re.findall(r"```tex\n(.*?)```", (HERE.parent / "design-001_command-standard.md").read_text(encoding="utf-8"), re.S):
@@ -149,6 +156,7 @@ b += ["## Khóa vẽ", ""] + bang(["Khóa", "Dùng cho", "Nghĩa"], [[f"`{k}`", 
 
 for ten, dong in (("phu-luc-a_chuyen-doi.md", a), ("phu-luc-b_doi-tuong.md", b)):
     (HERE / ten).write_text("\n".join(dong).rstrip() + "\n", encoding="utf-8")
+ghep.chay(DT, KHOA, VE, cu, moi, loi, kiem_lenh)
 print("\n".join(loi))
 print(f"{len(loi)} lỗi; {b[4]} {tong[0]} lệnh cũ có cách viết mới, {tong[1]} không khôi phục riêng.")
 sys.exit(bool(loi))

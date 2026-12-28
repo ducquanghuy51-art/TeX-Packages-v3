@@ -1,0 +1,753 @@
+@viec
+GeoAngle => Tính số đo góc của ba điểm, hai tia hoặc hai đường thẳng
+GeoBitangents => Dựng các tiếp tuyến chung trong, ngoài của hai đường tròn
+GeoDistance => Tính khoảng cách giữa hai đối tượng và lưu kết quả
+GeoPolygonSignedArea => Tính diện tích có dấu của đa giác theo chiều đi của các đỉnh
+GeoRadicalAxis => Dựng trục đẳng phương của hai đường tròn
+GeoRadicalCenter => Dựng tâm đẳng phương của ba đường tròn
+@ho
+vẽ/figure => môi trường `geofigure`
+@lenh
+GeoPrintLegend => bảng chú giải: `\GeoPrint` cho từng giá trị, hoặc khóa `legend` của TCFigure
+
+@khoa *
+tol tolerance => `tolerance` ở Relation; các phép dựng dùng dung sai chung của gói
+register => không giữ: kết quả luôn được lưu dưới `id`
+style => `style`
+
+@khoa vẽ/common
+accent primary secondary auxiliary hidden locus => vai trò vẽ: `style` và `\TCStyle`
+role => vai trò vẽ: `style`
+
+@khoa arc
+center r radius circle => `circle`: tên một đường tròn, hoặc viết thẳng {tâm, bán kính}
+start-angle => `from-angle`
+end-angle => `to-angle`
+chord => `chord`
+inscribed-angle => `inscribed-angle`
+points => `points`
+side => `side`
+
+@khoa assert
+circle circle1 circle2 circles line line1 line2 line3 lines objects point1 point2 point3 point4 points => `objects`: một danh sách, đúng thứ tự như trong tên quan hệ
+
+@khoa autoclip, vẽ/viewport
+draw => `axes`, `grid`; khung bao bằng `style`
+fit-height => `figure-height`
+fit-width => `figure-width`
+focus => `focus`
+label-margin => không giữ: khung tự tính luôn chừa chỗ cho nhãn
+outlier-factor outlier-arrows outlier-style => không giữ: chọn phần cần thấy bằng `focus`; đường ra ngoài khung bị cắt đúng mép
+padding padding-x padding-y => `padding`
+aspect => không giữ: hai trục luôn cùng tỉ lệ trong hình học
+
+@khoa autolabel
+avoid avoid-circles avoid-lines => không giữ: nhãn luôn tự tránh mọi nét của hình
+distance distance-mode => `label-position`
+labels points => `labels`
+leader leader-style => không giữ: kéo nhãn ra xa bằng `label-position`
+node-style => `style`
+
+@khoa bitangents
+circle1 circle2 circles => `tangent-to`
+external outer => `side=external`
+internal inner => `side=internal`
+line1 line2 => `index`: 1 hoặc 2
+contacts-external contacts-internal => trường Line.contacts
+type => `side`
+
+@khoa conic
+a b => `semi-axes`
+center => `center`
+theta => `angle`
+e => `eccentricity`
+p => `focal-parameter`
+focus => `focus`
+directrix => `directrix`
+foci => `foci`
+sum diff => `semi-major`: bằng nửa tổng hoặc nửa hiệu
+five-points => `points`
+equation => `eq`
+type => `kind`
+
+@khoa cons
+of => đỉnh của tam giác: `points` của \GeoSolveTriangle{points}
+across => `axis` của \GeoSolveTransform{kind=line-reflection, object, axis}
+between vertex => `bisects`: ba điểm, đỉnh ở giữa
+foot => trường Triangle.bisector-feet, hoặc \GeoSolvePoint{meet}
+contacts => trường Triangle.contacts
+radius => trường Triangle.circumradius, Triangle.inradius
+perpendicular-to => `perpendicular-to`
+through => `through`
+point => `object`
+
+@khoa drawline
+extend overshoot length => `extent`; kéo dài bằng `style`
+
+@khoa get, print
+field => viết liền trong `from`: id.trường
+
+@khoa hypersphere
+center center-on center-pt => `center`
+r radius => `radius`
+diameter => `diameter`
+points => `points`
+through point pass => `through`
+coeffs => `eq`
+in triangle => `triangle`
+type => `which`, hoặc kiểu nhập khác; xem bảng giá trị `type`
+vertex => đuôi của `which`: `mixtilinear-a`, `mixtilinear-b`, `mixtilinear-c`
+cevian-point => `at`
+tangent-to line lines circle circles => `tangent-to`
+to => `divides`
+ratio => `ratio`
+solution => `index`
+contact => `contact`
+convention => không giữ: `ratio` luôn là khoảng cách tới điểm đầu chia cho khoảng cách tới điểm sau
+lambda => `position` trong chùm `coaxial-with`
+concentric-to => `center`: viết tâm của đường tròn kia, ví dụ {K.center}
+angle power wrt => phép quay, nghịch đảo: \GeoSolveTransform{kind=rotation, object, center, angle}, \GeoSolveTransform{kind=inversion, object, circle}
+touch-out => trường Circle.contacts
+
+@khoa legend
+align header label-obj label-type label-val label-value lang => không giữ: bảng chú giải viết bằng bảng LaTeX với `\GeoPrint`
+
+@khoa line
+angle => `angle`
+angle-bisector => `bisects`
+at vertex => `at`
+bisector lines => `bisects`: hai đường thẳng
+bisector-sign => `index`
+branch => `side`
+center => \GeoSolveTransform{kind=homothety, object, center, ratio}
+center-out contacts touch-points => trường Line.contacts
+chord-length => `chord-length`
+chords => `lines` của \GeoSolveTheorem{kind=butterfly, circle, midpoint, lines}
+circle circle1 circle2 circles tangent-circle => `tangent-to`; với trục đẳng phương là `radical-axis-of`; với đường đối cực là `circle`
+coeffs => `eq`
+dim => không giữ: số tọa độ cho biết phẳng hay không gian
+dir => `direction`
+endpoints => `points`
+from to through => `points`, hoặc `through` khi đi với một điều kiện khác
+horizontal vertical => \GeoSolveLine{through, direction}, hướng (1, 0) hoặc (0, 1)
+in triangle => `triangle`
+quad vertices => `points` của \GeoSolveTheorem{kind=newton, points}
+triangles => `objects` của \GeoSolveTheorem{kind=desargues, objects}
+intercept intercepts => `eq`: {x/a + y/b = 1}, hoặc `points`
+intersection-of => `meet`: hai mặt phẳng
+intersections => trường Theorem.points
+length => `length`
+line line1 line2 => `parallel-to`, `perpendicular-to`, `bisects`, tùy điều kiện
+midpoint => `midpoint` của \GeoSolveTheorem{kind=butterfly, circle, midpoint, lines}
+normal => `perpendicular-to`
+of => đối tượng nguồn: `triangle`, `bisects`, `midperp-of`, tùy kiểu nhập
+onto => `perpendicular-to`
+parallel-to => `parallel-to`
+perp-to => `perpendicular-to`
+perp-bisector => `midperp-of`
+param => `position` của điểm trên đường: \GeoSolvePoint{on, position}
+point => `through`, hoặc `at` với đường của tam giác
+points => `points`
+power project => không giữ: đặt tên kết quả bằng `id` ở \GeoSolveMeasure{kind=power, objects}, \GeoSolvePoint{foot-of, onto}
+radical-axis => `radical-axis-of`
+radius => `circle`
+ratio => \GeoSolveTransform{kind=homothety, object, center, ratio}
+slope => `slope`
+type => `which`, hoặc kiểu nhập khác; xem bảng giá trị `type`
+which => `index`
+wrt => `circle`
+
+@khoa locus, vẽ/locus, sweep
+var variable => `var`
+from to => `domain`
+step steps => `steps`
+point => `point`
+cycle => `is-cycle`
+draw => gọi \GeoDrawLocus{point, var, domain}
+path-out => trường Locus.points
+smooth => `style`
+jump-threshold => không giữ: chỗ nhảy tự nhận ra và ngắt nét
+show-direction => `show`: giá trị `direction`
+
+@khoa markangle, vẽ/mark-angle
+arcs ticks => `count`
+eccentricity gap => không giữ: chỗ đặt nhãn và khoảng cách cung tự tính
+label => `label`
+label-style => `style`
+radius => `radius`
+fill => `fill`
+directed => `directed`
+reflex => `reflex`
+
+@khoa markequalsegments, vẽ/mark-equal, vẽ/mark-parallel
+ticks arrows => `count`
+gap pos size tilt mark => không giữ thành khóa riêng: cỡ, độ nghiêng, loại dấu là `style`
+
+@khoa markrightangle, vẽ/mark-right
+fill => `fill`
+size => `radius`
+mark => không giữ: góc vuông luôn dùng dấu vuông, theo sách giáo khoa
+
+@khoa vẽ/mark-length
+label => `label`
+offset => `offset`
+side => `side`
+sloped => `label-position`
+
+@khoa metric/angle
+of points vertex ray1 ray2 between line1 line2 lines => `objects`: ba điểm, hoặc hai đường
+directed => `directed`
+unit => `unit`
+out => trường Measure.value
+
+@khoa metric/area
+of points vertices => `points` của \GeoSolvePolygon{points}
+out => trường Polygon.area
+
+@khoa metric/distance
+between from to of point1 point2 points => `objects`: hai đối tượng
+out => trường Measure.value
+
+@khoa optimize
+var variable => `var`
+from to => `domain`
+step steps => `steps`
+mode => `goal`
+target => `measure`
+opt-val-out => trường Locus.value
+opt-var-out => trường Locus.at
+max-iter => không giữ: số vòng tinh chỉnh tự tính theo dung sai của gói
+tol tolerance => không giữ: dùng dung sai chung của gói
+
+@khoa plane
+at => `eq`, ví dụ z = 3
+bisector => `bisects`: hai mặt phẳng
+bisector-sign => `index`
+coeffs => `eq`
+dir1 dir2 => `directions`
+intercepts => `eq`, hoặc `points`
+line lines parallel-lines => `lines`: hai đường cắt nhau hoặc song song
+normal => `normal`
+parallel-to => `parallel-to`
+perp-to => `perpendicular-to`
+perp-bisector => `midperp-of`
+radical-plane => `radical-axis-of`: hai mặt cầu
+special xy yz zx => `eq`: z = 0, x = 0, y = 0
+tangent-to => `tangent-to`
+through => `points`, hoặc `through` khi đi với một điều kiện khác
+point => `through`
+
+@khoa point
+x y z coord coords pos => `coords`
+dim => không giữ: số tọa độ cho biết phẳng hay không gian
+polar => `radius`, `angle`
+cylindrical => `cylindrical`
+spherical => `spherical`
+barycentric => `weights` với `system=barycentric`
+trilinear => `weights` với `system=trilinear`
+weights => `weights`
+base => `center`
+angle radius => `angle`, `radius`; khi quay điểm thì là \GeoSolveTransform{kind=rotation, object, center, angle}
+center => `center`
+across => \GeoSolveTransform{kind=line-reflection, object, axis}, \GeoSolveTransform{kind=point-reflection, object, center}
+axis => `axis` của \GeoSolveTransform{kind=axis-rotation, object, axis, angle}
+vector => `vector` của \GeoSolveTransform{kind=translation, object, vector}
+ratio => `ratio`
+from to => hai mút: `divides`, `midpoint-of`
+of of-point points => `midpoint-of`, `centroid-of`, `divides`, `harmonic-of`, tùy phép dựng
+vertices => `parallelogram-of`, `centroid-of`
+in triangle => `triangle`
+type => `which`, hoặc kiểu nhập khác; xem bảng giá trị `type`
+point => `foot-of`, `conjugate-of`, `harmonic-of`, tùy phép dựng
+on => `on`
+onto => `onto`
+param => `position`
+line lines => `line`, `meet`, tùy phép dựng
+circle circles arc conic ellipse sphere segment => `on`, `meet`, `random-on`: nhận mọi loại đối tượng, không cần khóa theo loại
+segment1 segment2 => `from-object`, `to-object` của \GeoSolveTransform{kind=between, from-object, to-object}
+quad => `objects` của \GeoSolveTheorem{kind=miquel, objects}
+branch => `side`
+which => `index`
+other-than exclude => `other-than`
+power wrt => nghịch đảo: \GeoSolveTransform{kind=inversion, object, circle}
+random-in => `random-in`
+random-on => `random-on`
+range range-x range-y range-z => `random-box`
+angle-range => `domain`: khoảng của góc khi lấy điểm trên cung
+skew => `foot-of` trên `common-perp-of`: \GeoSolveLine{common-perp-of}, trường Line.midpoint
+unit => `unit-length`
+
+@khoa sector
+center r radius circle => `circle`
+start-angle => `from-angle`
+end-angle => `to-angle`
+points => `points`
+inner-radius r-inner => `inner-radius`
+type => `shape`
+
+@khoa setup
+assert-legacy compat legacy-zero => không giữ: chỉ để chạy tài liệu của các bản trước nữa
+overwrite => không giữ: khai lại một `id` thì thay hẳn đối tượng cũ
+preamble-commands => không giữ: lệnh luôn dùng được ở phần đầu tài liệu
+snap-zero surd-search => không giữ: số học chính xác nên không cần làm tròn về 0 hay dò căn
+themes => không giữ: `\TCTheme` luôn sẵn
+triangle-objects => không giữ: mọi tâm là trường của Triangle
+
+@khoa solve
+type => kiểu nhập của từng đối tượng; xem bảng giá trị `type`
+across => `axis`, `center`, `plane` của Transform
+angle => `angle`
+angle-range => `domain`
+between vertex => `objects` của Measure; với phân giác là `bisects`
+branch => `side`
+center => `center`
+chord-length => `chord-length`
+chords => `lines` của \GeoSolveTheorem{kind=butterfly, circle, midpoint, lines}
+circle circle1 circle2 circle3 circles => `meet`, `tangent-to`, `radical-axis-of`, `circle`, tùy phép dựng
+conic line line1 line2 lines plane plane1 plane2 segment segment1 segment2 sphere => `meet`, `on`, `onto`, `through`: nhận mọi loại đối tượng
+intersections => `points` của Theorem
+contact contacts mode => `contact`
+convention => không giữ: `ratio` luôn là khoảng cách tới điểm đầu chia cho khoảng cách tới điểm sau
+count => `count`
+range range-x range-y range-z => `random-box`
+domain => `within`: đường, tia hay đoạn
+exclude other-than => `other-than`
+filter => `nearest-to`, `farthest-from`, `within`
+from => điểm: `foot-of`, `through`; đo: `objects`
+to => `objects`
+in triangle tri => `triangle`
+tri1 tri2 => `objects` của \GeoSolveTheorem{kind=desargues, objects}
+length => `length`
+mid midpoint => `midpoint` của Theorem; trung điểm là `midpoint-of`
+of => đối tượng nguồn, tùy phép dựng
+on => `on`
+onto => `onto`
+param => `position`
+point points => `points`, `through`, `foot-of`, tùy phép dựng
+vertices => `points`
+power radius => `radius`
+wrt => `circle`
+ratio => `ratio`
+ref-point => `avoids-point`
+signed => trường Polygon.signed-area
+solution which => `index`
+out result point-out points-out line-out lines-out circle-out circles-out triangle-out => `id` của đối tượng được dựng
+angle-out cos-out sin-out => trường Measure.value, Measure.cos, Measure.sin
+dist-out power-out tangent-length tangent-length-out => trường Measure.value
+axis-out => trường Theorem.line
+center-out => trường Circle.center, Theorem.point, Transform.center, tùy phép dựng
+radius-out => trường Circle.radius
+ratio-out => trường Transform.ratio
+coords-out => trường Point.barycentric
+foot1-out foot2-out => \GeoSolvePoint{meet} của `common-perp-of` với từng đường
+mid-out => trường Line.midpoint
+perp-line-out => \GeoSolveLine{common-perp-of}
+orthogonal-circle => \GeoSolveCircle{orthogonal-to}
+touch-out => trường Circle.contacts
+
+@khoa tikz
+angle distance foreshorten projection scale target view => `camera`
+axes => `axes`
+
+@khoa triangle
+of points vertices => `points`
+type => `which`
+point => `at`
+circle wrt => `circle`
+all-derived centers circles objects derived level => không giữ: mọi tâm, tam giác dẫn xuất có sẵn dưới dạng trường hoặc `which`, tính khi được hỏi
+lines => \GeoSolveLine{triangle, which=altitude, at}
+angle center ratio => \GeoSolveTransform{kind=spiral, object, center, angle, ratio}
+
+@khoa triangle/centers
+brocard1 => trường Triangle.brocard-1
+brocard2 => trường Triangle.brocard-2
+centroid => trường Triangle.centroid
+circumcenter => trường Triangle.circumcenter
+excenter-a excenterA => trường Triangle.excenter-a
+excenter-b excenterB => trường Triangle.excenter-b
+excenter-c excenterC => trường Triangle.excenter-c
+fermat1 => trường Triangle.fermat-1
+fermat2 => trường Triangle.fermat-2
+feuerbach-a feuerbach-b feuerbach-c feuerbachA feuerbachB feuerbachC => trường Triangle.feuerbach-points
+gergonne => trường Triangle.gergonne
+incenter => trường Triangle.incenter
+isodynamic1 => trường Triangle.isodynamic-1
+isodynamic2 => trường Triangle.isodynamic-2
+johnson => trường Triangle.johnson
+kosnita => trường Triangle.kosnita
+mittenpunkt => trường Triangle.mittenpunkt
+musselman => trường Triangle.musselman
+nagel => trường Triangle.nagel
+ninepoint => trường Triangle.nine-point
+orthocenter => trường Triangle.orthocenter
+schiffler => trường Triangle.schiffler
+spieker => trường Triangle.spieker
+symmedian => trường Triangle.symmedian
+taylor => trường Triangle.taylor
+
+@khoa xf, xfinv
+circle line object point => `object`: một khóa cho mọi loại
+ratio => `ratio`
+
+@khoa vẽ/arc
+label => `labels`
+@khoa vẽ/circle
+pattern => `style`
+radius-label => `labels`
+show-center => `show`: giá trị `center`
+show-radius => `show`: giá trị `radius`
+@khoa vẽ/conic
+domain => `window` cắt phần cần vẽ
+samples => không giữ: đường cong vẽ bằng công thức, không lấy mẫu
+show-asymptotes => `show`: giá trị `asymptotes`
+show-axes => `show`: giá trị `axes`
+show-directrix => `show`: giá trị `directrices`
+show-foci => `show`: giá trị `foci`
+@khoa vẽ/figure
+axes => `axes`
+baseline => không giữ: đặt hình bằng LaTeX
+canvas-padding => `padding`
+fit-height => `figure-height`
+fit-width => `figure-width`
+layers => không giữ: thứ tự lớp cố định, tô trước nét sau
+projection view => `camera`
+@khoa vẽ/grid
+axes axes-3d => `axes`
+grid subgrid step => `grid`: tắt, bật, hoặc bước lưới chính và phụ
+labels origin-label => `ticks`
+x-label y-label z-label => `axis-labels`
+x-step y-step z-step x-ticks => `ticks`
+@khoa vẽ/label
+text labels => `label`
+mode distance pos leader auto-avoid avoid => `label-position`; không ghi thì tự tránh nét vẽ
+halo => `style`
+@khoa vẽ/line, vẽ/ray, vẽ/vector, vẽ/segment
+label => `labels`
+label-pos sloped => `label-position`
+length extend extend-end extend-start => `extent`; kéo dài một đoạn cụ thể thì khai hai mút bằng `points`
+@khoa vẽ/plane
+center size through => không giữ: miền vẽ mặt phẳng tự tính từ các điểm trong hình
+fill => `fill`
+fill-opacity => `style`
+label => `labels`
+label-corner => `label-position`
+@khoa vẽ/point
+label labels => `labels`
+shape size => `style`
+@khoa vẽ/polygon
+pattern => `style`
+show-vertices => `show`: giá trị `vertices`
+@khoa vẽ/sector
+fill => `fill`
+fill-opacity pattern => `style`
+@khoa vẽ/solid
+apex => `apex`
+center => `center`
+faces => `faces`
+top => `height`
+radius => `radius`
+shape => `kind`
+fill-faces => `fill`
+highlight-face => `highlight`
+show-axis => `show`: giá trị `axis`
+@khoa vẽ/sphere
+cut-by => đường tròn giao: \GeoDrawCircle{meet}
+equator => `show`: giá trị `equator`
+show-center => `show`: giá trị `center`
+show-radius => `show`: giá trị `radius`
+radius-label => `labels`
+shade => `fill`
+tilt => `camera`
+@khoa vẽ/theme
+inherits => tham số theme cha của `\TCDefineTheme`
+
+@gia-tri `type` của \GeoPoint
+pos => \GeoSolvePoint{coords}
+polar => \GeoSolvePoint{radius, angle, center}
+cylindrical => \GeoSolvePoint{cylindrical}
+spherical => \GeoSolvePoint{spherical}
+vector translation => \GeoSolveTransform{kind=translation, object, vector}
+midpoint => \GeoSolvePoint{midpoint-of}
+centroid => \GeoSolvePoint{centroid-of}
+barycenter => \GeoSolvePoint{centroid-of, weights}
+barycentric => \GeoSolvePoint{weights, triangle, system=barycentric}
+trilinear => \GeoSolvePoint{weights, triangle, system=trilinear}
+divide-segment => \GeoSolvePoint{divides, ratio}
+parallelogram => \GeoSolvePoint{parallelogram-of}
+homothety => \GeoSolveTransform{kind=homothety, object, center, ratio}
+inversion => \GeoSolveTransform{kind=inversion, object, circle}
+spiral => \GeoSolveTransform{kind=spiral, object, center, angle, ratio}
+rotation => \GeoSolveTransform{kind=rotation, object, center, angle}
+reflection => \GeoSolveTransform{kind=line-reflection, object, axis}, \GeoSolveTransform{kind=plane-reflection, object, plane}, \GeoSolveTransform{kind=point-reflection, object, center}
+glide-reflection => \GeoSolveTransform{kind=glide-reflection, object, axis, vector}
+spiral-center similarity-center => \GeoSolveTransform{kind=between, from-object, to-object}, trường Transform.center
+homothety-center homothetic-center => \GeoSolvePoint{similarity-of, side}
+intersection => \GeoSolvePoint{meet, index}
+linepoint => \GeoSolvePoint{on, position}
+projection => \GeoSolvePoint{foot-of, onto}
+isogonal => \GeoSolvePoint{conjugate-of, triangle, conjugate=isogonal}
+isotomic => \GeoSolvePoint{conjugate-of, triangle, conjugate=isotomic}
+cyclocevian => \GeoSolvePoint{conjugate-of, triangle, conjugate=cyclocevian}
+pole => \GeoSolvePoint{pole-of, circle}
+harmonic harmonic-conjugate => \GeoSolvePoint{harmonic-of}
+radical-center => \GeoSolvePoint{meet} của hai trục đẳng phương
+tangent-contact => trường Line.contacts của \GeoSolveLine{tangent-to, through, index}
+orthopole => \GeoSolvePoint{triangle, which=orthopole, line}
+terquem terquem-point => \GeoSolvePoint{triangle, which=terquem, at}
+poncelet => \GeoSolveTheorem{kind=poncelet, points}
+miquel => \GeoSolveTheorem{kind=miquel, objects}
+isodynamic1 => trường Triangle.isodynamic-1
+isodynamic2 => trường Triangle.isodynamic-2
+fermat fermat1 => trường Triangle.fermat-1
+fermat2 => trường Triangle.fermat-2
+kosnita => trường Triangle.kosnita
+musselman => trường Triangle.musselman
+schiffler => trường Triangle.schiffler
+feuerbach => trường Triangle.feuerbach
+feuerbachA feuerbachB feuerbachC => trường Triangle.feuerbach-points
+taylor => trường Triangle.taylor
+johnson => trường Triangle.johnson
+gergonne => trường Triangle.gergonne
+nagel => trường Triangle.nagel
+random-on-segment random-segment random-on-line random-line random-on-circle random-circle random-on-triangle random-on-sphere random-sphere random-on-arc random-arc random-on-conic => \GeoSolvePoint{random-on, seed}
+random-in-circle random-disk random-in-triangle random-triangle random-in-sphere random-ball random-in-conic => \GeoSolvePoint{random-in, seed}
+random-in-box random-box => \GeoSolvePoint{random-box, seed}
+
+@gia-tri `type` của \GeoLine
+euler => \GeoSolveLine{triangle, which=euler}
+altitude => \GeoSolveLine{triangle, which=altitude, at}
+median => \GeoSolveLine{triangle, which=median, at}
+bisector internal-bisector => \GeoSolveLine{triangle, which=internal-bisector, at}
+external-bisector => \GeoSolveLine{triangle, which=external-bisector, at}
+external-bisector-axis => \GeoSolveLine{triangle, which=external-bisector-axis}
+symmedian => \GeoSolveLine{triangle, which=symmedian, at}
+splitter => \GeoSolveLine{triangle, which=splitter, at}
+cleaver => \GeoSolveLine{triangle, which=cleaver, at}
+secant => \GeoSolveLine{through, angle}, hoặc \GeoSolveLine{circle, chord-length, through}
+chord-of-contact polar => \GeoSolveLine{polar-of, circle}
+common-tangent => \GeoSolveLine{tangent-to, side=external, index}
+chord-of-length => \GeoSolveLine{circle, chord-length, through, index}
+butterfly-chord => \GeoSolveTheorem{kind=butterfly, circle, midpoint, lines}
+simson => \GeoSolveLine{triangle, which=simson, at}
+steiner => \GeoSolveLine{triangle, which=steiner, at}
+trilinear-polar => \GeoSolveLine{triangle, which=trilinear-polar, at}
+orthic-axis => \GeoSolveLine{triangle, which=orthic}
+lemoine lemoine-axis => \GeoSolveLine{triangle, which=lemoine}
+droz-farny => \GeoSolveLine{triangle, which=droz-farny, at}
+inversion => \GeoSolveTransform{kind=inversion, object, circle}
+spiral => \GeoSolveTransform{kind=spiral, object, center, angle, ratio}
+newton newton-gauss => \GeoSolveTheorem{kind=newton, points}
+desargues-axis => \GeoSolveTheorem{kind=desargues, objects}
+pascal => \GeoSolveTheorem{kind=pascal, points}
+pappus => \GeoSolveTheorem{kind=pappus, points}
+monge monge-line => \GeoSolveTheorem{kind=monge, objects}
+
+@gia-tri `type` của \GeoTriangle
+medial => \GeoSolveTriangle{triangle, which=medial}
+orthic => \GeoSolveTriangle{triangle, which=orthic}
+intouch contact => \GeoSolveTriangle{triangle, which=intouch}
+extouch => \GeoSolveTriangle{triangle, which=extouch}
+tangential => \GeoSolveTriangle{triangle, which=tangential}
+euler => \GeoSolveTriangle{triangle, which=euler}
+polar => \GeoSolveTriangle{triangle, which=polar, circle}
+anticomplementary => \GeoSolveTriangle{triangle, which=anticomplementary}
+cevian => \GeoSolveTriangle{triangle, which=cevian, at}
+pedal => \GeoSolveTriangle{triangle, which=pedal, at}
+antipedal => \GeoSolveTriangle{triangle, which=antipedal, at}
+cevian-nest => \GeoSolveTriangle{triangle, which=cevian-nest, at}
+morley => \GeoSolveTriangle{triangle, which=morley}
+spiral => \GeoSolveTransform{kind=spiral, object, center, angle, ratio}
+excentral => \GeoSolveTriangle{triangle, which=excentral}
+billiard => \GeoSolveTriangle{triangle, which=orthic}: quỹ đạo bi-a chính là tam giác chân đường cao
+symmedian => \GeoSolveTriangle{triangle, which=symmedian}
+macbeath => \GeoSolveTriangle{triangle, which=macbeath}
+napoleon napoleon-outer => \GeoSolveTriangle{triangle, which=napoleon-outer}
+napoleon-inner => \GeoSolveTriangle{triangle, which=napoleon-inner}
+johnson => \GeoSolveTriangle{triangle, which=johnson}
+
+@gia-tri `type` của \GeoCircle và \GeoSphere
+mixtilinear => \GeoSolveCircle{triangle, which=mixtilinear-a}
+ex-mixtilinear mixtilinear-ex => \GeoSolveCircle{triangle, which=ex-mixtilinear-a}
+hagge => \GeoSolveCircle{triangle, which=hagge, at}
+terquem terquem-circle => \GeoSolveCircle{triangle, which=terquem, at}
+apollonius => \GeoSolveCircle{divides, ratio}, hoặc \GeoSolveCircle{triangle, which=apollonius-a}
+ppl ppc pll llr => \GeoSolveCircle{tangent-to, through, index}; bán kính cho trước là \GeoSolveCircle{tangent-to, radius, index}
+ccc => \GeoSolveCircle{tangent-to, contact, index}
+inversion => \GeoSolveTransform{kind=inversion, object, circle}
+spiral => \GeoSolveTransform{kind=spiral, object, center, angle, ratio}
+spieker => \GeoSolveCircle{triangle, which=spieker}
+brocard => \GeoSolveCircle{triangle, which=brocard}
+taylor => \GeoSolveCircle{triangle, which=taylor}
+coaxial => \GeoSolveCircle{coaxial-with, position}
+orthogonal => \GeoSolveCircle{orthogonal-to, through}
+
+@gia-tri `type` của \GeoSolve
+line-line-intersect line-plane-intersect line-circle-intersect circle-circle-intersect line-conic-intersect => \GeoSolvePoint{meet, index}
+line-circle-other-intersect circle-circle-other-intersect => \GeoSolvePoint{meet, other-than}
+segment-segment-intersect segment-circle-intersect => \GeoSolvePoint{meet, within=segment}
+plane-plane-intersect => \GeoSolveLine{meet}
+plane-sphere-intersect => \GeoSolveCircle{meet}
+project => \GeoSolvePoint{foot-of, onto}
+reflect => \GeoSolveTransform{kind=line-reflection, object, axis}, và các phép đối xứng khác
+inversion => \GeoSolveTransform{kind=inversion, object, circle}
+spiral => \GeoSolveTransform{kind=spiral, object, center, angle, ratio}
+spiral-center => \GeoSolveTransform{kind=between, from-object, to-object}, trường Transform.center, Transform.angle, Transform.ratio
+angle-copy => \GeoSolveMeasure{kind=angle, objects, directed}, rồi \GeoSolveTransform{kind=rotation, object, center, angle}
+skew-lines => \GeoSolveLine{common-perp-of}; khoảng cách là trường Line.length
+random-points => \GeoSolvePoint{random-on, seed, count}: các điểm mang tên id-1, id-2…
+tangent-points => \GeoSolveLine{tangent-to, through, index}, trường Line.contacts
+parallel-tangents => \GeoSolveLine{tangent-to, parallel-to, index}
+common-tangent => \GeoSolveLine{tangent-to, side=external, index}
+secant => \GeoSolveLine{through, angle}, hoặc \GeoSolveLine{circle, chord-length, through}
+chord-of-contact polar-line => \GeoSolveLine{polar-of, circle}
+chord-of-length => \GeoSolveLine{circle, chord-length, through, index}
+butterfly-chord => \GeoSolveTheorem{kind=butterfly, circle, midpoint, lines}
+arc-midpoint => \GeoSolvePoint{arc-midpoint-of, circle, avoids-point}
+line-bisector => \GeoSolveLine{bisects, index}
+apollonius-circle => \GeoSolveCircle{divides, ratio}
+circle-tangent-ppl circle-tangent-pll circle-tangent-ppc => \GeoSolveCircle{tangent-to, through, index}
+circle-tangent-llr => \GeoSolveCircle{tangent-to, radius, index}
+circle-tangent-ccc => \GeoSolveCircle{tangent-to, contact, index}
+distance => \GeoSolveMeasure{kind=distance, objects}
+angle => \GeoSolveMeasure{kind=angle, objects, directed}
+triangle-area polygon-area area => trường Triangle.area, Polygon.area, Circle.area, Conic.area, Sphere.surface-area
+perimeter => trường Triangle.perimeter, Polygon.perimeter, Circle.circumference, Conic.arc-length
+tetrahedron-volume => \GeoSolveSolid{kind=tetrahedron, points}, trường Solid.volume
+power => \GeoSolveMeasure{kind=power, objects}
+tangent-length => \GeoSolveMeasure{kind=tangent-length, objects}
+perspective-triangles => \GeoSolveTheorem{kind=desargues, objects}, trường Theorem.point, Theorem.line
+isogonal-conjugate => \GeoSolvePoint{conjugate-of, triangle, conjugate=isogonal}
+isotomic-conjugate => \GeoSolvePoint{conjugate-of, triangle, conjugate=isotomic}
+cyclocevian-conjugate => \GeoSolvePoint{conjugate-of, triangle, conjugate=cyclocevian}
+isogonal-line => \GeoSolveLine{isogonal-of, points}
+simson-line => \GeoSolveLine{triangle, which=simson, at}
+steiner-line => \GeoSolveLine{triangle, which=steiner, at}
+trilinear-polar => \GeoSolveLine{triangle, which=trilinear-polar, at}
+orthic-axis => \GeoSolveLine{triangle, which=orthic}
+mixtilinear-circle => \GeoSolveCircle{triangle, which=mixtilinear-a}
+pole-point => \GeoSolvePoint{pole-of, circle}
+polar-triangle => \GeoSolveTriangle{triangle, which=polar, circle}
+isodynamic1 => trường Triangle.isodynamic-1
+isodynamic2 => trường Triangle.isodynamic-2
+radical-center => \GeoSolvePoint{meet} của hai trục đẳng phương; đường tròn trực giao là \GeoSolveCircle{orthogonal-to}
+barycentric-coords barycentric => trường Point.barycentric của \GeoSolvePoint{coords, triangle}
+
+@gia-tri `type` của \GeoConic
+hyperbola => \GeoSolveConic{kind=hyperbola, semi-axes, center}
+parabola => \GeoSolveConic{vertex, focal-parameter}
+@gia-tri `type` của \GeoSector
+annulus => \GeoSolveArc{circle, from-angle, to-angle, shape=annulus, inner-radius}
+segment => \GeoSolveArc{circle, from-angle, to-angle, shape=segment}
+@gia-tri `contact` và `mode` của đường tròn tiếp xúc
+inner => \GeoSolveCircle{tangent-to, contact=internal}
+outer => \GeoSolveCircle{tangent-to, contact=external}
+soddy-inner => \GeoSolveCircle{tangent-to, contact=soddy-inner}
+soddy-outer => \GeoSolveCircle{tangent-to, contact=soddy-outer}
+@gia-tri `filter` khi chọn giao điểm
+far-point => \GeoSolvePoint{meet, farthest-from}
+near-point => \GeoSolvePoint{meet, nearest-to}
+on-segment => \GeoSolvePoint{meet, within=segment}
+@gia-tri `projection` khi vẽ hình không gian
+cabinet cavalier isometric perspective => cùng tên, trong `camera`
+@gia-tri `shape` của điểm và khối
+diamond hollow cross => `style`
+cone => \GeoDrawSolid{kind=cone, center, radius, height}
+cylinder => \GeoDrawSolid{kind=cylinder, center, radius, height}
+polyhedron => \GeoDrawSolid{kind=polyhedron, faces}
+@gia-tri `mark` của \GeoMarkEqual
+circle cross => `style`
+
+@gia-tri Tên tâm và điểm đặc biệt của tam giác
+A B C => trường Triangle.vertices, hoặc tên điểm đã khai
+centroid => trường Triangle.centroid
+circumcenter => trường Triangle.circumcenter
+incenter => trường Triangle.incenter
+orthocenter => trường Triangle.orthocenter
+ninepoint => trường Triangle.nine-point
+nagel => trường Triangle.nagel
+gergonne => trường Triangle.gergonne
+symmedian => trường Triangle.symmedian
+spieker => trường Triangle.spieker
+mittenpunkt => trường Triangle.mittenpunkt
+bevan => trường Triangle.bevan
+delongchamps => trường Triangle.de-longchamps
+feuerbach => trường Triangle.feuerbach
+feuerbachA feuerbachB feuerbachC => trường Triangle.feuerbach-points
+fermat fermat1 torricelli => trường Triangle.fermat-1
+fermat2 => trường Triangle.fermat-2
+brocard1 => trường Triangle.brocard-1
+brocard2 => trường Triangle.brocard-2
+brocardcenter => trường Triangle.brocard-center
+brocardmid => trường Triangle.brocard-midpoint
+schiffler => trường Triangle.schiffler
+kosnita => trường Triangle.kosnita
+taylor => trường Triangle.taylor
+johnson => trường Triangle.johnson
+musselman => trường Triangle.musselman
+soddyin => trường Triangle.soddy-inner
+soddyout => trường Triangle.soddy-outer
+excenterA excenterB excenterC => trường Triangle.excenter-a, Triangle.excenter-b, Triangle.excenter-c
+apollocenterA apollocenterB apollocenterC => trường Triangle.apollonius-centers
+bisectA bisectB bisectC => trường Triangle.bisector-feet
+eulerA eulerB eulerC => trường Triangle.euler-points
+footA footB footC => trường Triangle.altitude-feet
+midA midB midC => trường Triangle.midpoints
+symfootA symfootB symfootC => trường Triangle.symmedian-feet
+touchA touchB touchC => trường Triangle.contacts
+
+@gia-tri khóa `convention`
+pa-pb pb-pa => không giữ: một quy ước duy nhất cho `ratio`
+@gia-tri khóa `overwrite`
+allow error warn => không giữ: khai lại thì thay hẳn
+@gia-tri khóa `preamble-commands`
+true false => không giữ
+@gia-tri khóa `triangle-objects`
+all lean => không giữ: mọi tâm là trường
+@gia-tri khóa `objects`
+all core lean => không giữ: mọi tâm là trường
+@gia-tri khóa `skew`
+midpoint => trường Line.midpoint của \GeoSolveLine{common-perp-of}
+undefined => không giữ: hai đường chéo nhau mà lấy giao điểm thì báo lỗi
+
+@truong
+x cx => trường Point.x; với đường tròn là {K.center.x}
+y cy => trường Point.y; với đường tròn là {K.center.y}
+z cz => trường Point.z; với mặt cầu là {S.center.z}
+a b c d => đường và mặt phẳng: Line.a, Plane.a; tam giác: Triangle.sides; conic: Conic.eq
+R => trường Triangle.circumradius
+r => trường Circle.radius, Triangle.inradius
+diam diameter => hai lần Circle.radius
+area => trường Triangle.area, Polygon.area, Circle.area
+perimeter => trường Triangle.perimeter, Polygon.perimeter, Circle.circumference
+length => trường Line.length, Arc.length
+chord => trường Arc.chord
+center => trường Circle.center, Conic.center
+coord => trường Point.coords
+u v w => trường Point.barycentric; vectơ chỉ phương là Line.direction
+e => trường Conic.eccentricity
+eq => trường Circle.eq, Conic.eq
+eq-canonical => trường Conic.canonical-eq
+conic-type => trường Conic.kind
+sector-type => `shape` của Arc
+distO => \GeoSolveMeasure{kind=distance, objects}
+
+@nay
+Point.distance => \GeoSolveMeasure{kind=distance, objects}
+Point.midpoint => \GeoSolvePoint{midpoint-of}
+Circle.power => \GeoSolveMeasure{kind=power, objects}
+Conic.geo-params => `semi-axes`, `angle`, thêm `kind`
+Transform.target-obj => `object`
+Transform.geo-params => `vector`, `angle`, `ratio`, `axis`: mỗi phép một khóa riêng
+Solid => Mặt cầu chuyển thành đối tượng riêng \GeoSolveSphere{center, radius}; Solid dành cho các khối khác
+Solid.center-3d => `center` của Sphere
+Solid.radius => `radius` của Sphere
+Solid.volume => trường Sphere.volume
+Solid.surface-area => trường Sphere.surface-area
+
+@viec
+GeoAssertBetween => Kiểm một điểm có nằm giữa hai điểm kia hay không, in hoặc lưu PASS/FAIL
+GeoAssertBisector => Kiểm một điểm có nằm trên phân giác trong của góc hay không
+GeoAssertConcyclic => Kiểm các điểm có cùng thuộc một đường tròn hay không
+GeoAssertEqualDistances => Kiểm các khoảng cách có bằng nhau hay không
+GeoAssertParallel => Kiểm hai đường có song song hay không
+GeoAutoClip => Tự tính khung nhìn vừa các đối tượng và cắt phần ra ngoài

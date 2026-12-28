@@ -3,36 +3,48 @@ amplitude	rat	Biên độ
 angle	real	Số đo góc; ở fasttrig nhận cả bội của pi
 angles	map<real>	Các góc đã biết, gọi theo tên: {A: 60, B: 45}
 apex	obj<Point>	Đỉnh của hình chóp
+arc-midpoint-of	list<obj<Point>>	Hai đầu của cung cần lấy điểm chính giữa
 assert	bool	Báo lỗi nếu quan hệ sai
 at	expr	Chỗ cần tính: giá trị của biến, hoặc một điểm
 avoids	list<text>	Các phần tử không được có
+avoids-point	obj<Point>	Điểm không nằm trên cung được chọn
 axis	obj<Line>	Trục: một đường thẳng
 base	obj<Polygon>	Đáy của khối
 base-set	text	Tập nền của quan hệ
 between	list<obj>	Hai đối tượng hoặc hai số kẹp ở giữa
+bin-rule	choice	Luật chọn số nhóm
 bins	list<text>	Các khoảng của mẫu ghép nhóm: {0:10, 10:20}
-bisects	list<obj<Point>>	Góc cần chia đôi, đỉnh ở giữa: {A, B, C}
+bisects	list<obj>	Ba điểm (góc tại điểm giữa), hai đường thẳng, hoặc hai mặt phẳng
 bivariate	obj<Bivariate>	Mẫu hai biến nguồn
 branch	choice	Chọn nghiệm khi có hai tam giác
 branches	list<text>	Nhánh cấp một: {A: 1/3, B: 2/3}
 center	obj<Point>	Tâm
 center-height	real	Độ cao của tâm vòng quay
+centroid-of	list<obj<Point>>	Các điểm cần lấy trọng tâm, có thể kèm weights
 change	expr	Phép biến đổi đồ thị viết theo f: 2*f(x-1)+3
 chebyshev-k	rat	Hệ số k của bất đẳng thức Chebyshev
 children	list<text>	Nhánh cấp hai: {A/T: 1/4}
+chord	list<obj<Point>>	Hai đầu dây cung
+chord-length	real	Độ dài dây cung
 circle	obj<Circle>	Đường tròn dùng để dựng
+close-last	bool	Nhóm cuối lấy cả mút
 closed	choice	Đầu mút thuộc khoảng: trái hay phải
+closed-walk	bool	Tìm chu trình (true) hay đường đi (false)
+coaxial-with	list<obj<Circle>>	Hai đường tròn xác định chùm đồng trục
+coins	list<int>	Các số nguyên dương của bài toán Frobenius
 col-labels	list<text>	Nhãn các cột
 colors	int	Số màu được dùng
 cols	int	Số cột của bảng
 column	text	Tên cột lấy từ bảng
 columns	text	Nhiều dãy, cách nhau bởi dấu chấm phẩy
+common-perp-of	list<obj<Line>>	Hai đường chéo nhau cần dựng đường vuông góc chung
 complement	bool	Tính kèm biến cố đối
 compose	list<expr>	Các hàm hợp từ ngoài vào trong: {f, g}
-compounding	int	Số lần ghép lãi trong một kỳ
+compounding	choice	Kì nhập lãi, hoặc nhập lãi liên tục
 conclusion	text	Kết luận cần kiểm
 conjugate	choice	Phép liên hợp nào
 conjugate-of	obj<Point>	Điểm cần lấy liên hợp
+contact	choice	Kiểu tiếp xúc
 contains	list<text>	Các phần tử phải có
 coords	point	Tọa độ, hai hoặc ba thành phần
 copies	int	Số bản sao độc lập được cộng
@@ -40,24 +52,30 @@ count	int	Số lượng yêu cầu: số nghiệm, số vạch, số nhóm
 counts	text	Bảng số đếm; hàng cách nhau bởi dấu chấm phẩy, hoặc {A: 40, A&B: 12}
 cumulative	list<text>	Bảng giá trị tích lũy: {1: 3, 2: 7}
 cumulative-freqs	list<rat>	Tần số tích lũy của từng nhóm
+cylindrical	point	Tọa độ trụ (r, φ, z)
 data	list<text>	Các giá trị của mẫu
 dataset	obj<Dataset>	Mẫu số liệu nguồn
 decimal	text	Số thập phân tuần hoàn: 0.1(6)
+degree-sequence	list<int>	Dãy bậc cần kiểm có là dãy bậc của đồ thị
 densities	list<rat>	Mật độ của từng nhóm
+depth	int	Độ sâu của cây Stern-Brocot
 descending	bool	Sắp xếp giảm dần
 diameter	list<obj<Point>>	Hai đầu đường kính
 diff	rat	Công sai
 directed	bool	Có xét hướng
 direction	expr	Vectơ chỉ phương
+directions	list<point>	Hai vectơ chỉ phương của mặt phẳng
 directrix	obj<Line>	Đường chuẩn
 distance	real	Khoảng cách từ người đo
 divides	list<obj<Point>>	Đoạn cần chia: {A, B}
+divisor	expr	Số chia
 domain	text	Tập hoặc khoảng đang xét: [0, 2pi]
 draws	int	Số vật lấy ra
 eccentricity	rat	Tâm sai
 edges	list<text>	Các cạnh: {A-B: 2, B-C: 3}
 elements	list<text>	Các phần tử
 entries	text	Phần tử ma trận theo hàng
+epsilon	rat	Dải quanh giới hạn
 eq	list<text>	Phương trình, hoặc hệ phương trình
 event	text	Biến cố cần tính
 evidence	text	Điều đã quan sát được
@@ -65,13 +83,17 @@ exact	bool	Số đếm là của đúng vùng đó, không gồm phần giao
 exclude	list<text>	Các giá trị phải loại
 exclusive	bool	Các biến cố xung khắc
 expr	expr	Biểu thức
+extrema-sides	choice	Vị trí hai điểm cực trị so với trục
 eye-height	real	Độ cao mắt người đo
+faces	text	Các mặt, mỗi mặt là một danh sách đỉnh
 families	list<text>	Các họ nghiệm: {pi/6 + 2k*pi}
+farthest-from	obj<Point>	Lấy nghiệm xa điểm này nhất
 favorable	text	Số kết quả thuận lợi
 find-max-coeff	bool	Tìm hệ số lớn nhất
 find-power	int	Số mũ cần tìm hệ số
 first	choice	Phân nhánh theo hàng hay theo cột trước
 first-term	rat	Số hạng đầu
+focal-parameter	real	Tham số tiêu p của parabol
 foci	list<obj<Point>>	Hai tiêu điểm
 focus	obj<Point>	Tiêu điểm
 foot-of	obj<Point>	Điểm cần hạ vuông góc
@@ -96,34 +118,45 @@ inflation	rat	Tỉ lệ lạm phát mỗi kỳ
 init	list<rat>	Các số hạng khởi tạo
 initial	point	Điều kiện ban đầu (x0, y0)
 inner-radius	real	Bán kính trong
+inscribed-angle	real	Số đo góc nội tiếp chắn dây
 insert	int	Số số hạng xen giữa
 integer	bool	Chỉ xét nghiệm nguyên
 integral-of	expr	Hàm dưới dấu tích phân
+interpolation	choice	Nối các điểm bằng đoạn thẳng hay đường cong trơn
 inverse-of	obj<Function>	Hàm cần lấy hàm ngược
+is-cycle	bool	Quỹ tích là đường khép kín
+isogonal-of	obj<Line>	Đường cần lấy đường đẳng giác
 items	list<text>	Các loại vật và số lượng: {đỏ: 5, xanh: 3}
+join	choice	Luật nối hai điểm thành một cạnh
 k	int	Số phần tử được chọn
 kind	choice	Loại; danh sách riêng của từng đối tượng
 label	text	Chữ ghi trên dấu
 labels	list<text>	Nhãn của từng giá trị
 lambda	rat	Tham số của phân phối Poisson
 left	obj	Vế hoặc đối tượng bên trái
+length	real	Độ dài đoạn cần dựng
 line	obj<Line>	Đường thẳng cần xét
 linear	expr	Phép biến đổi a*x + b
+lines	list<obj<Line>>	Các đường thẳng cho trước
 lower	expr	Cận dưới
 lower-set	text	Tập bị chứa
 markov-a	rat	Ngưỡng của bất đẳng thức Markov
 matrix	obj<Matrix>	Ma trận
 max-k	int	Giá trị lớn nhất được liệt kê
+max-order	int	Cấp sai phân cao nhất
+max-power	int	Lũy thừa cao nhất của ma trận kề cần tính
 measure	expr	Đại lượng cần tối ưu
 meet	list<obj>	Hai đối tượng cần lấy giao
 method	choice	Cách tính
 midperp-of	list<obj<Point>>	Hai điểm cần lấy trung trực
+midpoint	obj<Point>	Trung điểm của dây cung ban đầu
 midpoint-of	list<obj<Point>>	Hai đầu đoạn thẳng
 midpoints	list<rat>	Giá trị đại diện của từng nhóm
 minterms	list<int>	Các minterm
 multiple	bool	Cho phép cạnh lặp
 n	int	Số lần, số số hạng, số phần tử hoặc số đỉnh
 names	list<text>	Tên đặt cho các phần
+nearest-to	obj<Point>	Lấy nghiệm gần điểm này nhất
 normal	expr	Vectơ pháp tuyến
 object	obj	Đối tượng chịu phép biến hình
 objects	list<obj>	Các đối tượng tham gia, theo thứ tự
@@ -133,11 +166,16 @@ omega	text	Số phần tử không gian mẫu
 on	obj	Đối tượng chứa điểm
 onto	obj	Đường hoặc mặt phẳng nhận chân vuông góc
 op	choice	Phép toán; danh sách riêng của từng đối tượng
+open-ends	choice	Đầu nào không lấy dấu bằng
 order	int	Cấp, bậc
 ordered	bool	Có phân biệt thứ tự
+orthogonal-to	list<obj<Circle>>	Các đường tròn cần trực giao với
+other-than	obj<Point>	Giao điểm đã biết, lấy giao điểm còn lại
+outlier-method	choice	Cách nhận ra số liệu bất thường
 p	rat	Xác suất thành công của mỗi phép thử
 pairs	list<text>	Các cặp có quan hệ: {1-2, 2-3}
 parallel-to	obj	Đối tượng cần song song
+parallelogram-of	list<obj<Point>>	Ba đỉnh liên tiếp của hình bình hành; điểm là đỉnh thứ tư
 param	text	Tên tham số
 params	list<text>	Các tham số và giá trị: {m: 2}
 payment	rat	Khoản đóng hoặc trả mỗi kỳ
@@ -146,7 +184,9 @@ period-unit	choice	Đơn vị của một kỳ
 periods	int	Số kỳ
 perpendicular-to	obj	Đối tượng cần vuông góc
 phase	real	Pha ban đầu
+pick	choice	Chọn theo giá trị hay theo tần số
 pieces	list<text>	Các nhánh: {-x : x < 0, x^2 : x >= 0}
+plane	obj<Plane>	Mặt phẳng đối xứng
 plans	list<obj<Finance>>	Các phương án cần so
 point	obj<Point>	Điểm phụ thuộc tham số
 points	list<obj<Point>>	Các điểm: tên, hoặc khai ngay {A = (0,0), B = (5,0)}
@@ -160,6 +200,7 @@ premises	list<text>	Các tiền đề
 preset	choice	Đồ thị có sẵn
 principal	rat	Vốn gốc
 probabilities	list<text>	Các xác suất: {1: 1/4, 2: 3/4}, hoặc bảng theo hàng
+proper-only	bool	Bỏ chính tập đã cho
 prufer	list<int>	Mã Prüfer
 quadrant	int	Góc phần tư
 quantifier	choice	Lượng từ
@@ -168,17 +209,23 @@ query	text	Biến cố cần hỏi thêm
 r-expr	expr	Biểu thức r theo góc
 radical-axis-of	list<obj<Circle>>	Hai đường tròn cần lấy trục đẳng phương
 radius	real	Bán kính
+random-box	text	Lấy điểm ngẫu nhiên trong hộp {xmin, xmax, ymin, ymax} hoặc thêm zmin, zmax
+random-in	obj	Lấy điểm ngẫu nhiên trong miền của đối tượng này
 random-on	obj	Đối tượng chứa điểm ngẫu nhiên
 rate	rat	Lãi suất mỗi kỳ
+rate-unit	choice	Lãi suất tính theo kì nào
 ratio	rat	Tỉ số; với cấp số nhân là công bội
 ratio-name	choice	Tỉ số lượng giác nào
 reaction	text	Phương trình hóa học
 recurrence	expr	Hệ thức truy hồi
+reflex	bool	Đánh dấu góc lớn hơn 180 độ
 region	obj<Region>	Miền nghiệm
+relation	choice	Hệ thức giữa hai điểm cực trị
 relative	bool	Số đã cho là tần số tương đối
 relative-freqs	list<rat>	Tần số tương đối của từng nhóm
 relative-table	list<text>	Bảng tần số tương đối: {5: 0.3, 6: 0.7}
 replace	bool	Có hoàn lại
+rhs	expr	Vế phải của phương trình hoặc công thức cần chứng minh
 right	obj	Vế hoặc đối tượng bên phải
 root-label	text	Nhãn gốc cây
 roots-of	list<obj>	Các phương trình cần lấy nghiệm
@@ -190,7 +237,6 @@ sample	choice	Cách chọn điểm trong mỗi đoạn chia
 samples	list<text>	Các số cần đặt vào sơ đồ
 scalar	rat	Hệ số nhân
 second	obj<Formula>	Dãy thứ hai
-sector	bool	Lấy hình quạt thay vì cung
 seed	int	Số khởi tạo ngẫu nhiên
 segments	list<text>	Các đoạn: {A-B, C-D}
 semi-axes	list<real>	Hai bán trục
@@ -198,17 +244,23 @@ semi-major	real	Nửa độ dài trục đi qua hai tiêu điểm
 sequence	obj<Formula>	Dãy nguồn
 series	obj<Series>	Dãy số liệu nguồn
 sets	list<text>	Các tập: tên đã khai, hoặc viết ngay
+shape	choice	Loại hình của cung
 shift	real	Độ dời của vị trí cân bằng
 shift-by	int	Số chỉ số dời đi
 side	choice	Phía: trong, ngoài, trái, phải
 sides	map<real>	Các cạnh đã biết, gọi theo tên: {a: 3, b: 4}
+sign	choice	Dấu của nghiệm cần chọn
 similarity-of	list<obj<Circle>>	Hai đường tròn cần lấy tâm vị tự
 sizes	list<int>	Cỡ của từng phần
+slices	int	Số lát cắt cần lấy số liệu
 slope	real	Hệ số góc
+slopes	list<real>	Hệ số góc tại từng điểm
 sort	choice	Thứ tự sắp xếp
 source	text	Đỉnh xuất phát
+spherical	point	Tọa độ cầu (r, θ, φ)
 start	rat	Giá trị bắt đầu: chỉ số đầu của dãy, hoặc mút đầu của nhóm thứ nhất
 start-position	real	Góc ban đầu trên vòng quay
+start-value	expr	Giá trị của hàm tại cận dưới
 step-size	real	Độ dài một bước
 steps	int	Số bước chia
 strict	bool	Không tính biên
@@ -230,8 +282,10 @@ to-object	obj	Hình ảnh
 tolerance	real	Sai số cho phép
 trend	choice	Chiều biến thiên
 triangle	obj<Triangle>	Tam giác nguồn
+triangle-shape	choice	Điều kiện của tam giác tạo bởi các điểm cực trị
 trim	rat	Tỉ lệ cắt ở mỗi đầu
 unit	choice	Đơn vị góc
+unit-length	bool	Lấy vectơ cùng hướng có độ dài 1
 universe	text	Tập vũ trụ, hoặc số phần tử của nó
 upper	expr	Cận trên
 upper-set	text	Tập chứa
@@ -240,6 +294,7 @@ values	list<rat>	Các giá trị
 var	text	Tên biến
 vars	list<text>	Tên các biến
 vector	obj	Vectơ tịnh tiến: tên một Line, hoặc (3, 4)
+vertex	obj<Point>	Đỉnh của parabol
 vertices	list<text>	Các đỉnh
 weights	list<rat>	Trọng số
 where	text	Điều kiện chọn
@@ -247,6 +302,7 @@ which	choice	Đường, điểm, đường tròn đặc biệt nào
 width	real	Độ rộng mỗi nhóm
 with	list<obj>	Các đối tượng xét cùng
 withdraw	rat	Khoản rút mỗi kỳ
+within	choice	Chỉ nhận giao điểm nằm trên đường, tia hay đoạn
 x-data	obj<Dataset>	Mẫu cho biến x
 x-expr	expr	Biểu thức x theo tham số
 x-map	expr	Phép biến đổi của x
