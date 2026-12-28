@@ -3,6 +3,7 @@
 Tất cả các thay đổi đáng chú ý của dự án được ghi nhận tại đây.
 
 ## [Unreleased]
+- Câu `type=short` đã in đáp án thì không in thêm hàng ô điền.
 - Người viết chỉ dùng `Book*` và thành phần riêng của gói. Lệnh trùng `Book*` hoặc chỉ phục vụ dàn trang thành nội bộ (`\cn@…`); danh sách công khai còn lại ở `docs/api-reference.md`.
 - `examples/showcase.tex` viết lại bằng `Book*`; bản cũ thành bài thử `tests/cases/native.tex`, trang in không đổi.
 - Bỏ 42 tên viết tắt trùng (`\CueTag`, `FormulaCard`, `\CSItem`…) và tùy chọn `shortnames`; chỉ còn tên có tiền tố `cn`.

@@ -215,12 +215,17 @@
   }
 \cs_new_protected:Npn \@@_draw_seg:VNNNN #1#2#3#4#5
   {
-    \use:e
+    \tl_set:Ne \l_@@_draw_seg_tl
       {
-        \exp_not:N \draw[\exp_not:V #1]
-        (\@@_draw_fmt:N #2,\@@_draw_fmt:N #3)--
-        (\@@_draw_fmt:N #4,\@@_draw_fmt:N #5);
+        { \@@_draw_fmt:N #2 } { \@@_draw_fmt:N #3 }
+        { \@@_draw_fmt:N #4 } { \@@_draw_fmt:N #5 }
       }
+    \exp_last_unbraced:NNV \@@_draw_seg:Nnnnn #1 \l_@@_draw_seg_tl
+  }
+\cs_new_protected:Npn \@@_draw_seg:Nnnnn #1#2#3#4#5
+  {
+    \use:e { \exp_not:N \draw[\exp_not:V #1] (#2,#3)--(#4,#5); }
+    \@@_draw_note:n { \@@_draw_mark:nnnn {#2} {#3} {#4} {#5} }
   }
 \cs_new_protected:Npn \@@_draw_clip_t:nn #1#2
   {
@@ -280,6 +285,12 @@
 % \subsection{Frame: begin and end}
 %
 %    \begin{macrocode}
+\cs_new_protected:Npn \@@_draw_ink:
+  {
+    \tl_clear:N \l_@@_draw_txt_tl
+    \cs_if_exist:cT { \c_backslash_str color@tcInk }
+      { \tl_set:Nn \l_@@_draw_txt_tl { ,every~node/.style={text=tcInk} } }
+  }
 \cs_new_protected:Npn \tc_draw_begin:n #1
   {
     \bool_if:NT \l_@@_draw_active_bool
@@ -314,9 +325,7 @@
             /(\l_@@_draw_ymax_fp-\l_@@_draw_ymin_fp) }
         \fp_zero:N \l_@@_draw_aspect_fp
       }
-    \tl_clear:N \l_@@_draw_txt_tl
-    \cs_if_exist:cT { \c_backslash_str color@tcInk }
-      { \tl_set:Nn \l_@@_draw_txt_tl { ,every~node/.style={text=tcInk} } }
+    \@@_draw_ink:
     \group_begin:
     \pgfsetlayers { tc-canvas , main }
     \bool_set_true:N \l_@@_draw_active_bool
@@ -325,8 +334,10 @@
         [x=\@@_draw_fmt:N \l_@@_draw_scale_fp cm,
          y=\@@_draw_fmt:N \l_@@_draw_yscale_fp cm
          \exp_not:V \l_@@_draw_txt_tl] }
-    \tc_theme_role:nN { background } \l_@@_draw_opt_tl
-\use:e { \exp_not:N \fill[\exp_not:V \l_@@_draw_opt_tl]
+    \@@_draw_note_open:
+    \@@_draw_paint_set:
+\use:e { \bool_if:NTF \l_@@_draw_paint_bool
+  { \exp_not:N \fill[\exp_not:V \l_@@_draw_bg_tl] } { \exp_not:N \path }
   (\@@_draw_fmt:N \l_@@_draw_xmin_fp,
    \@@_draw_fmt:N \l_@@_draw_ymin_fp) rectangle
   (\@@_draw_fmt:N \l_@@_draw_xmax_fp,
@@ -343,11 +354,10 @@
 % Labels may leave the window, so the canvas is extended behind them.
 \cs_new_protected:Npn \@@_draw_canvas:
   {
-    \tc_theme_role:nN { background } \l_@@_draw_opt_tl
     \begin{pgfonlayer}{tc-canvas}
       \use:e
         {
-          \exp_not:N \fill[\exp_not:V \l_@@_draw_opt_tl]
+          \exp_not:N \fill[\exp_not:V \l_@@_draw_bg_tl]
             (current~bounding~box.south~west)
             rectangle
             (current~bounding~box.north~east);
@@ -358,7 +368,9 @@
   {
     \bool_if:NF \l_@@_draw_active_bool
       { \msg_error:nn { tccore } { draw-not-open } }
-    \@@_draw_canvas:
+    \@@_draw_note_close:
+    \@@_draw_place_ticks:
+    \bool_if:NT \l_@@_draw_paint_bool { \@@_draw_canvas: }
     \end{tikzpicture} \group_end:
     \bool_set_false:N \l_@@_draw_active_bool
     \@@_draw_trace:nnn { end } { window } {}
@@ -371,15 +383,20 @@
 \cs_new_protected:Npn \tc_draw_point:nnn #1#2#3
   {
     \@@_draw_open:n { point } \@@_draw_clear: \@@_draw_set_pa:n {#2}
-    \tl_set:Nn \l_@@_draw_txt_tl {#3}
+    \@@_draw_text:n {#3}
     \@@_draw_emit:nnnN { point } {#1}
       { (\l_@@_draw_x_tl,\l_@@_draw_y_tl)~\tl_to_str:n {#3} }
       {
         \use:e { \exp_not:N \fill[\exp_not:V \l_@@_draw_opt_tl]
           (\l_@@_draw_x_tl,\l_@@_draw_y_tl) circle (2pt); }
         \tl_if_empty:nF {#3}
-          { \use:e { \exp_not:N \node[above~right]
-            at (\l_@@_draw_x_tl,\l_@@_draw_y_tl) {\exp_not:n {#3}}; } }
+          {
+            \@@_draw_named:
+            \use:e { \exp_not:N \node[above~right]
+              (tc-mark-\int_use:N \g_@@_draw_mark_int)
+              at (\l_@@_draw_x_tl,\l_@@_draw_y_tl)
+              {\exp_not:V \l_@@_draw_txt_tl}; }
+          }
       }
   }
 \cs_generate_variant:Nn \tc_draw_point:nnn { nen }
@@ -486,19 +503,21 @@
     \seq_set_split:NnV \l_@@_draw_pts_seq { ; } \l_@@_draw_tmp_tl
     \seq_remove_all:Nn \l_@@_draw_pts_seq {}
     \tl_clear:N \l_@@_draw_pts_tl \tl_clear:N \l_@@_draw_arg_tl
+    \seq_clear:N \l_@@_draw_ring_seq
     \seq_map_inline:Nn \l_@@_draw_pts_seq
       {
         \@@_draw_pt:nNN {##1} \l_@@_draw_xa_fp \l_@@_draw_ya_fp
-        \tl_put_right:Ne \l_@@_draw_pts_tl
-          { (\@@_draw_fmt:N \l_@@_draw_xa_fp,
-             \@@_draw_fmt:N \l_@@_draw_ya_fp)-- }
-        \tl_put_right:Ne \l_@@_draw_arg_tl
-          { (\@@_draw_fmt:N \l_@@_draw_xa_fp,
-             \@@_draw_fmt:N \l_@@_draw_ya_fp); }
+        \tl_set:Ne \l_@@_draw_seg_tl
+          { \@@_draw_fmt:N \l_@@_draw_xa_fp,
+            \@@_draw_fmt:N \l_@@_draw_ya_fp }
+        \tl_put_right:Ne \l_@@_draw_pts_tl { (\l_@@_draw_seg_tl)-- }
+        \tl_put_right:Ne \l_@@_draw_arg_tl { (\l_@@_draw_seg_tl); }
+        \seq_put_right:NV \l_@@_draw_ring_seq \l_@@_draw_seg_tl
       }
     \@@_draw_emit:nnnN { polygon } {#1} { \l_@@_draw_arg_tl }
       { \use:e { \exp_not:N \draw[\exp_not:V \l_@@_draw_opt_tl]
-          \exp_not:V \l_@@_draw_pts_tl cycle; } }
+          \exp_not:V \l_@@_draw_pts_tl cycle; }
+        \@@_draw_note_ring: }
   }
 \cs_generate_variant:Nn \tc_draw_polygon:nn { ne }
 %    \end{macrocode}
@@ -568,7 +587,10 @@
 { (\l_@@_draw_x_tl,\l_@@_draw_y_tl)~r=\@@_draw_fmt:N \l_@@_draw_rad_fp }
       { \use:e { \exp_not:N \draw[\exp_not:V \l_@@_draw_opt_tl]
           (\l_@@_draw_x_tl,\l_@@_draw_y_tl)
-          circle (\@@_draw_fmt:N \l_@@_draw_rad_fp); } }
+          circle (\@@_draw_fmt:N \l_@@_draw_rad_fp); }
+        \exp_args:Ne \@@_draw_note:n
+          { \exp_not:N \@@_draw_mark_circle:nnn {\l_@@_draw_x_tl}
+              {\l_@@_draw_y_tl} {\@@_draw_fmt:N \l_@@_draw_rad_fp} } }
   }
 \cs_generate_variant:Nn \tc_draw_circle:nnn { nee , nen , nne }
 \cs_new_protected:Npn \tc_draw_arc:nnnnn #1#2#3#4#5
@@ -604,29 +626,35 @@
 \cs_new_protected:Npn \tc_draw_label:nnnn #1#2#3#4
   {
     \@@_draw_open:n { label } \@@_draw_clear: \@@_draw_set_pa:n {#2}
-    \tl_set:Nn \l_@@_draw_txt_tl {#4}
+    \@@_draw_text:n {#4}
     \@@_draw_emit:nnnN { label } {#1}
       { (\l_@@_draw_x_tl,\l_@@_draw_y_tl)~
         \tl_to_str:n {#3}~\tl_to_str:n {#4} }
-      { \use:e { \exp_not:N \node[#3,\exp_not:V \l_@@_draw_opt_tl]
-          at (\l_@@_draw_x_tl,\l_@@_draw_y_tl) {\exp_not:n {#4}}; } }
+      {
+        \@@_draw_named:
+        \use:e { \exp_not:N \node[#3,\exp_not:V \l_@@_draw_opt_tl]
+          (tc-mark-\int_use:N \g_@@_draw_mark_int)
+          at (\l_@@_draw_x_tl,\l_@@_draw_y_tl)
+          {\exp_not:V \l_@@_draw_txt_tl}; }
+      }
   }
 \cs_generate_variant:Nn \tc_draw_label:nnnn { nenn }
 \cs_new_protected:Npn \tc_draw_node:nnnn #1#2#3#4
   {
     \@@_draw_open:n { node } \@@_draw_clear: \@@_draw_set_pa:n {#3}
-    \tl_set:Nn \l_@@_draw_txt_tl {#4}
+    \@@_draw_text:n {#4}
     \@@_draw_emit:nnnN { node } {#1}
       { \tl_to_str:n {#2}~(\l_@@_draw_x_tl,\l_@@_draw_y_tl)~
         \tl_to_str:n {#4} }
       { \use:e { \exp_not:N \node[\exp_not:V \l_@@_draw_opt_tl]
-        (#2) at (\l_@@_draw_x_tl,\l_@@_draw_y_tl) {\exp_not:n {#4}}; } }
+        (#2) at (\l_@@_draw_x_tl,\l_@@_draw_y_tl)
+        {\exp_not:V \l_@@_draw_txt_tl}; } }
   }
 \cs_generate_variant:Nn \tc_draw_node:nnnn { nnen }
 \cs_new_protected:Npn \tc_draw_edge:nnnn #1#2#3#4
   {
     \@@_draw_open:n { edge } \@@_draw_clear:
-    \tl_set:Nn \l_@@_draw_txt_tl {#4}
+    \@@_draw_text:n {#4}
     \@@_draw_emit:nnnN { edge } {#1}
       { \tl_to_str:n {#2}--\tl_to_str:n {#3}~\tl_to_str:n {#4} }
       {
@@ -634,7 +662,7 @@
           { \use:e { \exp_not:N \draw[\exp_not:V \l_@@_draw_opt_tl]
               (#2)--(#3); } }
           { \use:e { \exp_not:N \draw[\exp_not:V \l_@@_draw_opt_tl]
-              (#2)--node[above]{\exp_not:n {#4}}(#3); } }
+              (#2)--node[above]{\exp_not:V \l_@@_draw_txt_tl}(#3); } }
       }
   }
 \cs_new_protected:Npn \tc_draw_bar:nnnn #1#2#3#4
@@ -663,6 +691,7 @@
           at (\@@_draw_fmt:N \l_@@_draw_xmax_fp,
               \@@_draw_fmt:N \l_@@_draw_ymax_fp) {\exp_not:n {#2}}; } }
   }
+\file_input:n { tccore-draw-marks.code.tex }
 \file_input:n { tccore-draw-axes.code.tex }
 \tc_draw_load:
 %</code>
@@ -670,3 +699,4 @@
 %
 % \end{implementation}
 % \DocInput{tccore-draw-axes.dtx}
+% \DocInput{tccore-draw-marks.dtx}

@@ -16,7 +16,9 @@
 %   Draws axes with tick step in $\{1,2,5\}\times 10^k$. The chart form
 %   puts the vertical axis at the left edge and leaves the horizontal one
 %   without ticks, for drivers that name each bar. Or draws a grid with
-%   spacing \meta{step}. Also provides |\tc_draw_grid:e|. Not expandable.
+%   spacing \meta{step}. The numbers of the axes follow |locale| and are
+%   placed when the frame closes; one that would meet a curve, a segment
+%   or a label moves beside its tick, or across the axis. Also provides |\tc_draw_grid:e|. Not expandable.
 % \end{function}
 %
 % \end{documentation}
@@ -63,17 +65,16 @@
       { \fp_compare_p:n { -#2 < 0.25*#3 } }
       { \fp_set:Nn \l_@@_draw_cur_fp { max(0,\l_@@_draw_cur_fp) } }
     \tc_theme_role:nN { axis.tick } \l_@@_draw_ren_tl
-    \tc_theme_role:nN { axis.label } \l_@@_draw_tmp_tl
     \bool_while_do:nn { \fp_compare_p:nNn \l_@@_draw_cur_fp < {#3} }
       {
         \bool_lazy_and:nnF
           { \fp_compare_p:nNn \l_@@_draw_cur_fp = {0} }
           { \str_if_eq_p:Vn \l_@@_draw_arg_tl { xy } }
           { \str_if_eq:nnTF {#1} { x }
-              { \@@_draw_tick:nnnn { yshift } { below }
+              { \@@_draw_tick:nnnn { yshift } { x }
                   { \@@_draw_fmt:N \l_@@_draw_cur_fp }
                   { \@@_draw_fmt:N \l_@@_draw_ya_fp } }
-              { \@@_draw_tick:nnnn { xshift } { left }
+              { \@@_draw_tick:nnnn { xshift } { y }
                   { \@@_draw_fmt:N \l_@@_draw_xa_fp }
                   { \@@_draw_fmt:N \l_@@_draw_cur_fp } } }
         \fp_add:Nn \l_@@_draw_cur_fp { \l_@@_draw_step_fp }
@@ -86,13 +87,16 @@
       {
         \exp_not:N \draw[\exp_not:V \l_@@_draw_ren_tl,-]
           ([#1=-2pt]#3,#4)--([#1=2pt]#3,#4);
-        \exp_not:N \node[#2,inner~sep=2pt,\exp_not:V \l_@@_draw_tmp_tl]
-          at ([#1=-2pt]#3,#4)
+      }
+    \tl_gput_right:Ne \g_@@_draw_tick_tl
+      {
+        \exp_not:N \@@_draw_place:nnnn {#2} {#3} {#4}
           {
             \fp_compare:nNnT \l_@@_draw_cur_fp < {0}
               { \exp_not:N \textendash }
-            \fp_eval:n { round(abs(\l_@@_draw_cur_fp),4) }
-          };
+            \exp_args:Ne \@@_number_localise:n
+              { \fp_eval:n { round(abs(\l_@@_draw_cur_fp),4) } }
+          }
       }
   }
 \cs_new_protected:Npn \tc_draw_axes:n #1
@@ -100,11 +104,13 @@
     \@@_draw_open:n { axes } \@@_draw_clear:
     \tl_set:Ne \l_@@_draw_arg_tl { \tl_to_str:n {#1} }
     \tc_theme_role:nN { axis } \l_@@_draw_opt_tl
+    \bool_set_false:N \l_@@_draw_note_bool
     \tc_theme_hook:nn { axis } { before }
     \str_if_in:NnT \l_@@_draw_arg_tl { x }
       { \@@_draw_axis:nNN {x} \l_@@_draw_xmin_fp \l_@@_draw_xmax_fp }
     \str_if_in:NnT \l_@@_draw_arg_tl { y }
       { \@@_draw_axis:nNN {y} \l_@@_draw_ymin_fp \l_@@_draw_ymax_fp }
+    \bool_set_true:N \l_@@_draw_note_bool
     \tc_theme_hook:nn { axis } { after }
     \@@_draw_trace:nnn { axes } { axis } { \l_@@_draw_arg_tl }
   }
@@ -118,6 +124,7 @@
 \cs_new_protected:Npn \tc_draw_grid:n #1
   {
     \@@_draw_open:n { grid } \@@_draw_clear:
+    \bool_set_false:N \l_@@_draw_note_bool
     \str_if_eq:nnTF {#1} { auto }
       {
         \tl_set:Nn \l_@@_draw_arg_tl { auto }
@@ -140,6 +147,7 @@
               { \@@_draw_grid_x: \@@_draw_grid_y: }
           }
       }
+    \bool_set_true:N \l_@@_draw_note_bool
   }
 \cs_new_protected:Npn \@@_draw_auto_step:NNN #1#2#3
   {

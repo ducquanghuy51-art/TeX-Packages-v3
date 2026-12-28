@@ -1,3 +1,6 @@
-- Thiết kế: [`docs/design/design-001_tex-compute-library.md`](../../docs/design/design-001_tex-compute-library.md)
-- Kế hoạch và quy trình: [`docs/plans/plan-010_rebuild.md`](../../docs/plans/plan-010_rebuild.md)
-- Trước khi sửa mã, đọc và tuân thủ mục 0.2 (Mười hai luật của thợ) của plan-010; không chạy test nặng ở máy cục bộ.
+- Kiến trúc và đường đi của một lệnh: các bài trong [`TeX-Guide App/content/pages`](../TeX-Guide%20App/content/pages). Tiến độ kiểm định: [`plan-014`](../docs/plans/plan-014_compute-full-audit.md). Lỗi đã biết: [`review-018`](../docs/reviews/review-018_library-findings.md).
+- Khóa, trường, lệnh khai ở `package.toml` của gói và `keys.toml`; sửa xong chạy `python tools/tcgen.py` rồi `python tools/check.py fast`. Không sửa tay `src/*-api.dtx`, `core/src/tccore-keys.dtx`, test `contract-*`.
+- Oracle trong `oracle/` viết từ định nghĩa toán, không chép từ mã TeX; sửa xong chạy `--self-test`.
+- Mỗi khóa phải có tác dụng, mỗi trường phải được tính thật; không làm được thì bỏ.
+- Ảnh chuẩn `testfiles/figures.md5` đổi thì phải được người dùng duyệt ảnh trước khi gộp vào `main`.
+- Không biên dịch TeX hay chạy test nặng ở máy cục bộ; test chạy trên GitHub Actions.

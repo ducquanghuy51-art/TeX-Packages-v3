@@ -1,0 +1,177 @@
+% \iffalse meta-comment
+% Part of tccore. Typeset through tccore-command.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Text of a stored value}
+%
+% Turns stored values into math for the |Print| commands and into plain
+% text for |Val| and |Get|: rationals, lists of rationals, decimal numbers
+% and square roots.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Text of a stored value}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=tc>
+\cs_new_protected:Npn \tc_command_format:nN #1#2
+  {
+    \@@_command_if_pair:nTF {#1}
+      { \tl_set:Nn #2 {#1} \@@_command_apply_decimals:N #2 }
+      { \@@_command_fmt_plist:nNTF {#1} #2 { }
+          { \@@_command_format_text:nN {#1} #2 } }
+  }
+\prg_new_protected_conditional:Npnn \@@_command_fmt_plist:nN #1#2 { TF }
+  {
+    \bool_set_true:N \l_tmpa_bool \seq_clear:N \l_tmpa_seq
+    \tl_map_inline:nn {#1} {
+      \@@_command_if_pair:nTF {##1}
+        { \tl_set:Nn \l_tmpb_tl {##1} \@@_command_apply_decimals:N \l_tmpb_tl
+          \seq_put_right:NV \l_tmpa_seq \l_tmpb_tl }
+        { \bool_set_false:N \l_tmpa_bool } }
+    \bool_lazy_and:nnTF { \l_tmpa_bool } { ! \seq_if_empty_p:N \l_tmpa_seq }
+      { \tl_set:Ne #2 { ( \seq_use:Nn \l_tmpa_seq { ,~ } ) } \prg_return_true: }
+      { \prg_return_false: }
+  }
+%    \end{macrocode}
+% A rational that a solver stored as |{p}{q}|: two items, neither a group,
+% with a denominator that starts with a digit.
+%    \begin{macrocode}
+\prg_new_conditional:Npnn \@@_command_if_pair:n #1 { TF }
+  {
+    \tl_if_head_is_group:nTF {#1}
+      {
+        \int_compare:nNnTF { \tl_count:n {#1} } = 2
+          { \@@_command_if_integers:nn #1 }
+          { \prg_return_false: }
+      }
+      { \prg_return_false: }
+  }
+\cs_new:Npn \@@_command_if_integers:nn #1#2
+  {
+    \bool_lazy_or:nnTF
+      { \tl_if_head_is_group_p:n {#1} }
+      { \tl_if_head_is_group_p:n {#2} }
+      { \prg_return_false: }
+      {
+        \str_case_e:nnTF { \tl_head:n {#2} }
+          {
+            { 1 } { } { 2 } { } { 3 } { } { 4 } { } { 5 } { }
+            { 6 } { } { 7 } { } { 8 } { } { 9 } { }
+          }
+          { \prg_return_true: }
+          { \prg_return_false: }
+      }
+  }
+\cs_new_protected:Npn \@@_command_apply_decimals:N #1
+  {
+    \tc_command_get:nNTF { decimals } \l_@@_command_tl
+      {
+        \tl_set:Ne #1
+          {
+            \exp_args:NV \tc_number_format_decimal:nn #1
+              \l_@@_command_tl
+          }
+      }
+      { \tl_set:Ne #1 { \exp_args:NV \tc_number_format_fraction:n #1 } }
+  }
+%    \end{macrocode}
+% The text of a stored value for |Val| and |Get|: |p| or |p/q| for a
+% rational, anything else as it is. Expandable.
+%    \begin{macrocode}
+\cs_new:Npn \@@_command_plain:n #1
+  {
+    \@@_command_if_pair:nTF {#1}
+      { \@@_command_plain:nn #1 }
+      { \exp_not:n {#1} }
+  }
+\cs_new:Npn \@@_command_plain:nn #1#2
+  { #1 \str_if_eq:nnF {#2} { 1 } { / #2 } }
+\cs_new:Npn \@@_command_value:n #1
+  { \exp_args:Ne \@@_command_plain:n { \tc_store_value:n {#1} } }
+\cs_new_protected:Npn \@@_command_format_text:nN #1#2
+  {
+    \regex_match:nnTF
+      {
+        \A \s* [\+\-]? \d+ (?: [\.\,] \d+ | \s* / \s* [\+\-]? \d+ )? \s*
+          \Z
+      }
+      {#1}
+      {
+        \tc_number_read:nN {#1} #2
+        \tc_command_get:nNTF { decimals } \l_@@_command_tl
+          {
+            \tl_set:Ne #2
+              {
+                \exp_args:NV \tc_number_format_decimal:nn #2
+                  \l_@@_command_tl
+              }
+          }
+          {
+            \tl_set:Ne #2
+              { \exp_args:NV \tc_number_format_fraction:n #2 }
+          }
+      }
+      {
+        \tl_set:Nn #2 {#1}
+        \str_if_in:nnT {#1} { sqrt( }
+          {
+            \regex_extract_once:NnNT \c_@@_command_surd_regex {#1}
+              \l_@@_command_surd_seq { \@@_command_format_surd:N #2 }
+          }
+      }
+  }
+%    \end{macrocode}
+% A root that a solver wrote as text, such as |-sqrt(3)/2| or |2*sqrt(5)|,
+% is printed as a root, or as a decimal number when |decimals| is given.
+%    \begin{macrocode}
+\seq_new:N \l_@@_command_surd_seq
+\regex_const:Nn \c_@@_command_surd_regex
+  {
+    \A \s* ( [\+\-]? ) ( \d* ) \*? sqrt \( ( \d+ ) \)
+      (?: / ( \d+ ) )? \s* \Z
+  }
+\cs_new:Npn \@@_command_surd_item:nn #1#2
+  {
+    \tl_if_blank:eTF { \seq_item:Nn \l_@@_command_surd_seq {#1} }
+      {#2} { \seq_item:Nn \l_@@_command_surd_seq {#1} }
+  }
+\cs_new:Npn \@@_command_surd_minus:
+  { \str_if_eq:eeT { \seq_item:Nn \l_@@_command_surd_seq { 2 } } { - } { - } }
+\cs_new_protected:Npn \@@_command_format_surd:N #1
+  {
+    \tc_command_get:nNTF { decimals } \l_@@_command_tl
+      {
+        \tl_set:Ne #1
+          {
+            \fp_eval:n
+              {
+                round ( \@@_command_surd_minus:
+                  \@@_command_surd_item:nn { 3 } { 1 }
+                  * sqrt ( \@@_command_surd_item:nn { 4 } { 1 } )
+                  / \@@_command_surd_item:nn { 5 } { 1 } , 12 )
+              }
+          }
+        \exp_args:NV \tc_number_read:nN #1 #1
+        \tl_set:Ne #1
+          { \exp_args:NV \tc_number_format_decimal:nn #1 \l_@@_command_tl }
+      }
+      {
+        \tl_set:Ne #1
+          {
+            { \@@_command_surd_minus: \@@_command_surd_item:nn { 3 } { 1 } }
+            { \@@_command_surd_item:nn { 5 } { 1 } }
+            { \@@_command_surd_item:nn { 4 } { 1 } }
+          }
+        \tl_set:Ne #1 { \exp_args:NV \tc_surd_format:n #1 }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

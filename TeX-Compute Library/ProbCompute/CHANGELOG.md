@@ -2,6 +2,12 @@
 
 ## Chưa phát hành
 
+### Sửa đổi (review-018 đợt 3)
+- `Distribution`: `support` nay cách nhau bằng dấu phẩy.
+- `IncExc`, `Events`: hình ba tập rộng hơn, phân số không chạm đường tròn, tên tập nằm ngoài đường tròn.
+- `Newton`: số của hệ số âm nằm phía trên trục, không đè lên cột.
+- `Tree`: khung ôm sát cây.
+
 ### Đối tượng
 - `Count`: `\ProbDefineCount`, `\ProbSolveCount`.
 - `Newton`: `\ProbDefineNewton`, `\ProbSolveNewton`, `\ProbDrawNewton`.

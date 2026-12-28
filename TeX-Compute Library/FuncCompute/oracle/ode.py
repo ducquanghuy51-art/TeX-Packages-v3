@@ -35,7 +35,7 @@ def solve(eq, init_point=None, lower_bound=None, upper_bound=None, step_size=Non
     if init_point is None:
         init_point = kwargs.get("init-point", "(0, 1)")
     if lower_bound is None:
-        lower_bound = kwargs.get("lower-bound", 0)
+        lower_bound = kwargs.get("lower-bound")
     if upper_bound is None:
         upper_bound = kwargs.get("upper-bound", 1)
     if step_size is None:
@@ -45,6 +45,8 @@ def solve(eq, init_point=None, lower_bound=None, upper_bound=None, step_size=Non
         raise Fail("bad-input")
     x = float(m.group(1))
     y = float(m.group(2))
+    if lower_bound is not None and float(str(lower_bound).strip()) != x:
+        raise Fail("bad-input")  # nghiệm bắt đầu từ điểm đầu
     xb = float(str(upper_bound).strip())
     h = float(str(step_size).strip())
     if h <= 0 or xb < x:
@@ -78,6 +80,8 @@ def keys(inputs):
 EDGE = [
     {"eq": "y' = y", "init-point": "(0, 1)", "lower-bound": "0", "upper-bound": "1", "step-size": "0.5"},
     {"eq": "y' = x", "init-point": "(0, 0)", "lower-bound": "0", "upper-bound": "1", "step-size": "0.5"},
+    {"eq": "y' = x", "init-point": "(1, 2)", "lower-bound": "1", "upper-bound": "2", "step-size": "0.5"},
+    {"eq": "y' = x", "init-point": "(1, 2)", "lower-bound": "0", "upper-bound": "2", "step-size": "0.5"},
 ]
 
 EXAMPLES = [

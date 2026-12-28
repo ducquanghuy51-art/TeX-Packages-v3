@@ -2,6 +2,9 @@
 
 ## Chưa phát hành
 
+### Sửa đổi (review-018 đợt 3)
+- `\TrigPrint` in giá trị có căn thành căn thật (√3/2); có `decimals` thì in số thập phân.
+
 ### Sửa đổi (review-018 đợt 2)
 - `Equation`: `range-spec` chọn khoảng cần tìm nghiệm, ví dụ `[-pi, pi)`; không khai thì vẫn là `[0, 2pi)`.
 - `Triangle`: `angles` có tác dụng. Giải được cạnh–góc–cạnh và một cạnh với hai góc; chỗ chưa biết để trống.

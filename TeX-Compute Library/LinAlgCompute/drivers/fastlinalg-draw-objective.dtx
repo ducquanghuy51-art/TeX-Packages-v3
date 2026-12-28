@@ -39,6 +39,9 @@
 \tl_new:N \l_@@_odraw_x_tl
 \tl_new:N \l_@@_odraw_y_tl
 \tl_new:N \l_@@_odraw_rhs_tl
+\int_new:N \l_@@_odraw_n_int
+\clist_map_inline:nn { x , y , xl , xh , yl , yh , pad }
+  { \fp_new:c { l_@@_odraw_ #1 _fp } }
 \cs_new:Npn \@@_odraw_coord:n #1
   { \exp_args:Nne \tc_value_fp:nn { rat } {#1} }
 \cs_new_protected:Npn \@@_odraw_level:n #1
@@ -94,11 +97,13 @@
           }
       }
   }
+% Reads the corners of the region: the polygon, and the box around it.
 \cs_new_protected:Npn \@@_odraw_region:
   {
     \tl_set:Ne \l_@@_odraw_verts_tl
       { \tc_store_item:nn { \l_@@_odraw_reg_tl } { vertices } }
     \tl_clear:N \l_@@_odraw_poly_tl
+    \int_zero:N \l_@@_odraw_n_int
     \tl_if_blank:VF \l_@@_odraw_verts_tl
       {
         \tl_set:Ne \l_@@_odraw_verts_tl
@@ -115,6 +120,7 @@
                   { \seq_item:Nn \l_tmpb_seq {2} } \l_@@_odraw_x_tl
                 \exp_args:Ne \tc_number_read:nN
                   { \seq_item:Nn \l_tmpb_seq {3} } \l_@@_odraw_y_tl
+                \@@_odraw_fit:
                 \tl_if_empty:NF \l_@@_odraw_poly_tl
                   { \tl_put_right:Nn \l_@@_odraw_poly_tl { ; } }
                 \tl_put_right:Ne \l_@@_odraw_poly_tl
@@ -126,9 +132,57 @@
                   }
               }
           }
-        \int_compare:nNnT { \seq_count:N \l_tmpa_seq } > { 2 }
-          { \tc_draw_polygon:ne { region } { \l_@@_odraw_poly_tl } }
       }
+  }
+\cs_new_protected:Npn \@@_odraw_fit:
+  {
+    \int_incr:N \l_@@_odraw_n_int
+    \fp_set:Nn \l_@@_odraw_x_fp { \@@_odraw_coord:n { \l_@@_odraw_x_tl } }
+    \fp_set:Nn \l_@@_odraw_y_fp { \@@_odraw_coord:n { \l_@@_odraw_y_tl } }
+    \int_compare:nNnT \l_@@_odraw_n_int = { 1 }
+      {
+        \fp_set_eq:NN \l_@@_odraw_xl_fp \l_@@_odraw_x_fp
+        \fp_set_eq:NN \l_@@_odraw_xh_fp \l_@@_odraw_x_fp
+        \fp_set_eq:NN \l_@@_odraw_yl_fp \l_@@_odraw_y_fp
+        \fp_set_eq:NN \l_@@_odraw_yh_fp \l_@@_odraw_y_fp
+      }
+    \fp_set:Nn \l_@@_odraw_xl_fp { min(\l_@@_odraw_xl_fp,\l_@@_odraw_x_fp) }
+    \fp_set:Nn \l_@@_odraw_xh_fp { max(\l_@@_odraw_xh_fp,\l_@@_odraw_x_fp) }
+    \fp_set:Nn \l_@@_odraw_yl_fp { min(\l_@@_odraw_yl_fp,\l_@@_odraw_y_fp) }
+    \fp_set:Nn \l_@@_odraw_yh_fp { max(\l_@@_odraw_yh_fp,\l_@@_odraw_y_fp) }
+  }
+% Without |window|, the frame leaves one unit around the corners, and three
+% more on the open side of an unbounded region, as |Region| does.
+\cs_new_protected:Npn \@@_odraw_window:
+  {
+    \tc_key_get:nN { window } \l_@@_odraw_win_tl
+    \tl_if_empty:NT \l_@@_odraw_win_tl
+      {
+        \int_compare:nNnTF \l_@@_odraw_n_int = { 0 }
+          { \tl_set:Nn \l_@@_odraw_win_tl { -5 , 5 , -5 , 5 } }
+          {
+            \str_if_eq:eeTF
+              { \tc_store_item:nn { \l_@@_odraw_reg_tl } { status } }
+              { unbounded }
+              { \fp_set:Nn \l_@@_odraw_pad_fp { 3 } }
+              { \fp_set:Nn \l_@@_odraw_pad_fp { 1 } }
+            \tl_set:Ne \l_@@_odraw_win_tl
+              {
+                \fp_eval:n { \l_@@_odraw_xl_fp - 1 } ,
+                \fp_eval:n { \l_@@_odraw_xh_fp + \l_@@_odraw_pad_fp } ,
+                \fp_eval:n { \l_@@_odraw_yl_fp - 1 } ,
+                \fp_eval:n { \l_@@_odraw_yh_fp + \l_@@_odraw_pad_fp }
+              }
+          }
+      }
+    \fp_set:Nn \l_@@_odraw_x_fp
+      { \clist_item:Nn \l_@@_odraw_win_tl { 2 }
+        - ( \clist_item:Nn \l_@@_odraw_win_tl { 1 } ) }
+    \fp_set:Nn \l_@@_odraw_y_fp
+      { \clist_item:Nn \l_@@_odraw_win_tl { 4 }
+        - ( \clist_item:Nn \l_@@_odraw_win_tl { 3 } ) }
+    \fp_compare:nNnT \l_@@_odraw_y_fp > { 2 * \l_@@_odraw_x_fp }
+      { \tc_draw_aspect:n { 1.2 } }
   }
 \cs_new_protected:Npn \fastlinalg_objective_draw:
   {
@@ -146,13 +200,15 @@
         \exp_args:Ne \tc_number_read:nN
           { \clist_item:Nn \l_@@_odraw_cf_tl {3} }
           \l_@@_odraw_oc_tl
-        \tc_key_get:nN { window } \l_@@_odraw_win_tl
-        \tl_if_empty:NT \l_@@_odraw_win_tl
-          { \tl_set:Nn \l_@@_odraw_win_tl { -5 , 5 , -5 , 5 } }
+        \@@_odraw_region:
+        \@@_odraw_window:
         \tc_draw_begin:e { \l_@@_odraw_win_tl }
         \tc_draw_axes:n { xy }
-        \tc_draw_grid:n { 1 }
-        \@@_odraw_region:
+        \fp_compare:nNnTF
+          { max ( \l_@@_odraw_x_fp , \l_@@_odraw_y_fp ) } > { 12 }
+          { \tc_draw_grid:n { auto } } { \tc_draw_grid:n { 1 } }
+        \int_compare:nNnT \l_@@_odraw_n_int > { 2 }
+          { \tc_draw_polygon:ne { region } { \l_@@_odraw_poly_tl } }
         \@@_odraw_level:n { max }
         \@@_odraw_level:n { min }
         \@@_odraw_opt_pt:n { max }

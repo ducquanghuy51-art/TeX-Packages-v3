@@ -12,7 +12,8 @@
 % arithmetic (no floating-point operations).
 %
 % Supported fields: |status| (|balanced|, |none|, |ambiguous|),
-% |reactants|, |products|, |species|, and |coefficients|.
+% |reactants|, |products|, |species|, |coefficients|, and |equation|, the
+% balanced equation ready for math mode.
 %
 % \begin{function}{\fastlinalg_reaction_define:}
 %   \begin{syntax}
@@ -28,7 +29,7 @@
 %     \cs{fastlinalg_reaction_solve:}
 %   \end{syntax}
 %   Called inside a transaction opened by the generated commands.
-%   Balances the stored reaction and writes all five result fields.
+%   Balances the stored reaction and writes all six result fields.
 %   Not expandable.
 % \end{function}
 %
@@ -390,10 +391,9 @@
     \tc_object_put:nV { status } \l_@@_rxn_status_str
     \tc_object_put:ne { reactants } { \int_use:N \l_@@_rxn_r_int }
     \tc_object_put:ne { products } { \int_use:N \l_@@_rxn_p_int }
-    \tl_clear:N \l_@@_rxn_out_tl
-    \seq_map_inline:Nn \l_@@_rxn_spec_seq
-      { \tl_put_right:Nn \l_@@_rxn_out_tl { {##1} } }
-    \tc_object_put:nV { species } \l_@@_rxn_out_tl
+    \tc_object_put:ne { species }
+      { \seq_use:Nn \l_@@_rxn_spec_seq { ,~ } }
+    \seq_clear:N \l_@@_rxn_tmp_seq
     \tl_clear:N \l_@@_rxn_out_tl
     \str_if_eq:VnT \l_@@_rxn_status_str { balanced }
       {
@@ -401,11 +401,34 @@
           {
             \prop_get:NnN \l_@@_rxn_coef_prop
               {##1} \l_@@_rxn_cell_tl
-            \tl_put_right:Ne \l_@@_rxn_out_tl
-              { { \exp_after:wN \use_i:nn \l_@@_rxn_cell_tl } }
+            \tl_set:Ne \l_@@_rxn_cell_tl
+              { \exp_after:wN \use_i:nn \l_@@_rxn_cell_tl }
+            \seq_put_right:NV \l_@@_rxn_tmp_seq \l_@@_rxn_cell_tl
+            \@@_rxn_term:n {##1}
           }
       }
-    \tc_object_put:nV { coefficients } \l_@@_rxn_out_tl
+    \tc_object_put:ne { coefficients }
+      { \seq_use:Nn \l_@@_rxn_tmp_seq { ,~ } }
+    \tc_object_put:nV { equation } \l_@@_rxn_out_tl
+  }
+% One term of the balanced equation: a sign, a coefficient other than 1
+% and the formula, whose digits become subscripts.
+\cs_new_protected:Npn \@@_rxn_term:n #1
+  {
+    \int_compare:nNnT {#1} > { 1 }
+      {
+        \int_compare:nNnTF {#1} = { \l_@@_rxn_r_int + 1 }
+          { \tl_put_right:Nn \l_@@_rxn_out_tl { ~ \to ~ } }
+          { \tl_put_right:Nn \l_@@_rxn_out_tl { ~ + ~ } }
+      }
+    \str_if_eq:VnF \l_@@_rxn_cell_tl { 1 }
+      { \tl_put_right:NV \l_@@_rxn_out_tl \l_@@_rxn_cell_tl }
+    \tl_set:Ne \l_@@_rxn_other_tl
+      { \seq_item:Nn \l_@@_rxn_spec_seq {#1} }
+    \regex_replace_all:nnN { \d+ } { \cD\_ \cB\{ \0 \cE\} }
+      \l_@@_rxn_other_tl
+    \tl_put_right:Ne \l_@@_rxn_out_tl
+      { \exp_not:N \mathrm { \exp_not:V \l_@@_rxn_other_tl } }
   }
 \cs_new_protected:Npn \fastlinalg_reaction_define:
   {

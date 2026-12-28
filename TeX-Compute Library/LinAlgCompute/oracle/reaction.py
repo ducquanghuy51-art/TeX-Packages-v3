@@ -10,7 +10,7 @@ from oracle import Fail, cli, list_val  # noqa: E402
 
 OBJECT = "Reaction"
 COMMAND = "LPSolveReaction"
-FIELDS = ["status", "reactants", "products", "species", "coefficients"]
+FIELDS = ["status", "reactants", "products", "species", "coefficients", "equation"]
 
 _TOKEN_RE = re.compile(r"[A-Z][a-z]?|\d{1,4}|[()]")
 
@@ -109,6 +109,12 @@ def _rref(matrix):
     return grid, pivots
 
 
+def _equation(species, coeffs, n_r):
+    """Phương trình đã cân bằng, dạng LaTeX như \\iow ghi ra."""
+    terms = [("" if c == 1 else str(c)) + "\\mathrm {" + re.sub(r"(\d+)", r"_{\1}", s) + "}" for s, c in zip(species, coeffs)]
+    return " + ".join(terms[:n_r]) + " \\to " + " + ".join(terms[n_r:])
+
+
 def solve(reaction):
     """Cân bằng phản ứng hóa học trung hòa điện bằng nullspace hữu tỉ."""
     n_r, n_p, species, _elements, matrix = _parse_reaction(reaction)
@@ -145,6 +151,7 @@ def solve(reaction):
         "products": str(n_p),
         "species": list_val(species),
         "coefficients": list_val(coeffs) if status == "balanced" else "",
+        "equation": _equation(species, coeffs, n_r) if status == "balanced" else "",
     }
 
 
@@ -190,6 +197,7 @@ EXAMPLES = [
             "products": "1",
             "species": "H2, O2, H2O",
             "coefficients": "2, 1, 2",
+            "equation": "2\\mathrm {H_{2}} + \\mathrm {O_{2}} \\to 2\\mathrm {H_{2}O}",
         },
     ),
     (
@@ -200,6 +208,7 @@ EXAMPLES = [
             "products": "2",
             "species": "Ca(OH)2, H3PO4, Ca3(PO4)2, H2O",
             "coefficients": "3, 2, 1, 6",
+            "equation": "3\\mathrm {Ca(OH)_{2}} + 2\\mathrm {H_{3}PO_{4}} \\to \\mathrm {Ca_{3}(PO_{4})_{2}} + 6\\mathrm {H_{2}O}",
         },
     ),
     (
@@ -210,6 +219,7 @@ EXAMPLES = [
             "products": "4",
             "species": "KMnO4, HCl, KCl, MnCl2, H2O, Cl2",
             "coefficients": "2, 16, 2, 2, 8, 5",
+            "equation": "2\\mathrm {KMnO_{4}} + 16\\mathrm {HCl} \\to 2\\mathrm {KCl} + 2\\mathrm {MnCl_{2}} + 8\\mathrm {H_{2}O} + 5\\mathrm {Cl_{2}}",
         },
     ),
     (
@@ -220,6 +230,7 @@ EXAMPLES = [
             "products": "1",
             "species": "H2, O2, CO2",
             "coefficients": "",
+            "equation": "",
         },
     ),
     (
@@ -230,6 +241,7 @@ EXAMPLES = [
             "products": "2",
             "species": "Fe, O2, FeO, Fe2O3",
             "coefficients": "",
+            "equation": "",
         },
     ),
     (

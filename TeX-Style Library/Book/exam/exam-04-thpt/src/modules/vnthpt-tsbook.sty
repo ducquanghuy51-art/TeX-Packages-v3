@@ -280,8 +280,9 @@
 \newcommand\vnthpt@ts@omr[1]{%
   \vnthpt@omr@store{live}{\arabic{vnthptexamcount}}{#1}{\arabic{vnthptpartinexam}}{\vnthpt@ts@no}%
   \if@filesw\immediate\write\@auxout{\string\vnthpt@omr@auxitem{\arabic{vnthptexamcount}}{#1}{\arabic{vnthptpartinexam}}{\vnthpt@ts@no}}\fi}
+\newif\ifvnthpt@ts@answered % câu đã in đáp án thì không cần ô điền
 \newcommand\vnthpt@ts@beginq{%
-  \global\let\vnthpt@ts@key\@empty
+  \global\let\vnthpt@ts@key\@empty\global\vnthpt@ts@answeredfalse
   \ifvnthpt@inexam\edef\vnthpt@ts@no{\BookValue{number}}\vnthpt@mx@record
     \BookCase{type}{{mcq}{\vnthpt@ts@omr{mcq}}{tf}{\vnthpt@ts@omr{tfq}}{short}{\vnthpt@ts@omr{saq}}}{}\fi}
 \newcommand\vnthpt@ts@endq{%
@@ -309,7 +310,7 @@
    \edef\vnthpt@q@mucdo{\vnthpt@ts@level}\vnthpt@ts@beginq
    \ifvnthpt@ts@teacher\ifdefempty\vnthpt@q@mucdo{}{\ \vnthpt@leveltag}\fi % mức độ chỉ hiện ở bản giáo viên, như gói
    \BookIfValueTF{title}{\ {\bfseries\BookValue{title}.}}{}\ \ignorespaces}
-  {\vnthpt@ts@endq\ifvnthpt@ts@teacher\else\BookCase{type}{{short}{\vnthpt@ts@cells}}{}\fi
+  {\vnthpt@ts@endq\ifvnthpt@ts@teacher\else\ifvnthpt@ts@answered\else\BookCase{type}{{short}{\vnthpt@ts@cells}}{}\fi\fi
    \par\addvspace{\vnthpt@spacerelated}}
 \newcommand\vnthpt@ts@cells{% ô điền đáp số bốn ký tự của phiếu thi
   \par\nobreak\addvspace{\vnthpt@spacerelated}\noindent\vnthpt@ts@run{\BookText{answer}}\hspace{.3em}\vnthptdrawsaqbox{}\par}
@@ -340,7 +341,7 @@
 
 %% --- đáp án, lời giải ---
 \newcommand\vnthpt@ts@soltitle{\BookName\BookIfValueTF{title}{ (\BookValue{title})}{}}
-\BookDeclareRenderer{answer}{\vnthpt@ts@keyans{#1}\par\nobreak\addvspace{\vnthpt@spacerelated}\noindent\vnthpt@ts@run{\BookName}\ignorespaces#1\par}
+\BookDeclareRenderer{answer}{\global\vnthpt@ts@answeredtrue\vnthpt@ts@keyans{#1}\par\nobreak\addvspace{\vnthpt@spacerelated}\noindent\vnthpt@ts@run{\BookName}\ignorespaces#1\par}
 \BookDeclareRenderer{solution}{\begin{vnthpt@feedback}{vnthptmaincolor}{\vnthpt@ts@soltitle}\ignorespaces#1\end{vnthpt@feedback}}
 
 %% --- đề thi, trang lời giải, thẻ đáp án ---

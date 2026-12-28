@@ -2,6 +2,12 @@
 
 ## Chưa phát hành
 
+### In và vẽ (review-018 đợt 3)
+- Lệnh `Print` nhận dạng căn viết dạng chữ (`sqrt(3)/2`, `2*sqrt(5)`) và in thành căn thật; có `decimals` thì in số thập phân.
+- Số thập phân trong hình theo khóa `locale` như lệnh in: mặc định là dấu phẩy. Cặp tọa độ trong nhãn giữ dấu chấm.
+- Số trên trục đặt sau cùng và tự tránh đường, đường tròn, nhãn đi qua: dời sang bên cạnh vạch, hoặc sang phía kia của trục.
+- Nền hình trong suốt khi màu nền của theme là trắng. Muốn ô trắng thì đặt vai trò `background={fill=white}`.
+
 ### Màu lấy từ tài liệu
 - Token màu nhận dạng `{named}{<tên màu>}`: hình theo màu đang dùng của tài liệu, kể cả khi màu đổi theo chương. `mode=bw` đổi được các màu này sang xám.
 

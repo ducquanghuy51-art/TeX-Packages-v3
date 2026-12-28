@@ -2,6 +2,10 @@
 
 ## Chưa phát hành
 
+### Sửa đổi (review-018 đợt 3)
+- `Reaction`: thêm `equation`, phương trình đã cân bằng, in được ngay bằng `\LPPrint`. `species`, `coefficients` nay cách nhau bằng dấu phẩy.
+- `Objective`: không khai `window` thì khung lấy theo các đỉnh của miền, không còn cố định từ −5 đến 5.
+
 ### C-B2
 - `Region`: miền không bị chặn được tô đúng phần nằm trong khung, bỏ mũi tên đặt cố định.
 

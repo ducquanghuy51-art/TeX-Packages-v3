@@ -3,6 +3,7 @@
 Tất cả các thay đổi đáng chú ý của dự án được ghi nhận tại đây.
 
 ## [Unreleased]
+- Câu hỏi trong khung bài tập (`BookExercise`) có đệm phải như tiêu đề của khung.
 - Người viết chỉ dùng `Book*` và thành phần riêng của gói. Lệnh trùng `Book*` hoặc chỉ phục vụ dàn trang tay thành nội bộ (`\mcssection` → `\mcs@section`, `mcsexample` → `mcs@example`…); danh sách công khai còn lại ở `docs/api-reference.md`.
 - `\ng` → `\mcsneg`. Tùy chọn `trim` → `paper`, dùng được cả qua `tsbook`.
 - `examples/showcase.tex` viết lại bằng `Book*`; bản cũ thành bài thử `tests/cases/native.tex`, trang in không đổi.

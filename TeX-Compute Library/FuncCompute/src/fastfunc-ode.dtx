@@ -110,7 +110,15 @@
         \fp_set:Nn \l_@@_od_y_fp { \seq_item:Nn \l_@@_od_mt_seq { 3 } }
         \fp_set:Nn \l_@@_od_xb_fp { \l_@@_od_ub_tl }
         \fp_set:Nn \l_@@_od_h_fp { \l_@@_od_st_tl }
-        \@@_od_rk4:
+        \tl_set:Ne \l_@@_od_ka_tl { \tc_object_item:n { lower-bound } }
+        \tl_if_blank:VT \l_@@_od_ka_tl
+          { \tl_set:Ne \l_@@_od_ka_tl { \fp_use:N \l_@@_od_x_fp } }
+        \fp_compare:nNnTF { \l_@@_od_ka_tl } = { \l_@@_od_x_fp }
+          { \@@_od_rk4: }
+          {
+            \tc_object_fail:nVn { bad-input } \l_@@_od_ka_tl
+              { lower-bound }
+          }
       }
       { \tc_object_fail:nVn { bad-input } \l_@@_od_pt_tl { point } }
   }

@@ -245,7 +245,20 @@
     \fontsize{10.5}{12}\selectfont\BookName\BookIfValueTF{number}{~\BookValue{number}}{}.\par
     \BookCase{level}{{none}{}}{\vspace{1.5pt}\st@labelfont\st@exstars{\st@exn}\hspace{3pt}\textcolor{stExCol}{\st@exlevel}\par}%
     \BookIfValueTF{marks}{\vspace{1.5pt}{\st@labelfont\color{stSlate}[\BookValue{marks} \BookText{marks}]\par}}{}}}%
+  \global\st@ts@labeldepth=\dp\z@
   \ht\z@=\z@ \dp\z@=\z@ \box\z@}
+% Nhãn ở lề không chiếm chỗ. Câu ngắn hơn nhãn thì chừa thêm, để nhãn câu sau không đè lên.
+\newdimen\st@ts@labeldepth
+\newdimen\st@ts@qstart
+\newcommand{\st@ts@clearlabel}{%
+  \ifinner\else
+    \dimen@=\dimexpr\pagetotal-\st@ts@qstart-\baselineskip\relax
+    \ifdim\pagetotal<\st@ts@qstart\else % câu đã sang trang thì thôi
+      \ifdim\dimen@<\z@ \dimen@\z@\fi
+      \advance\dimen@1.2\baselineskip
+      \ifdim\st@ts@labeldepth>\dimen@ \nobreak\vskip\dimexpr\st@ts@labeldepth-\dimen@\relax\fi
+    \fi
+  \fi}
 \newcommand{\st@ts@openlist}{%
   \list{}{\leftmargin\st@qlabw \labelwidth\st@qlabw \labelsep\z@ \itemindent\z@ \listparindent\z@ \rightmargin\z@
     \topsep\z@ \partopsep\z@ \parsep 2pt plus 1pt\relax \itemsep\z@ \def\makelabel##1{##1\hfil}}}
@@ -254,9 +267,10 @@
      {recall}{\st@ts@level{1}{NB}{stNB}}{understand}{\st@ts@level{2}{TH}{stTH}}%
      {apply}{\st@ts@level{3}{VD}{stVD}}{advanced}{\st@ts@level{4}{VDC}{stVDC}}}{}%
    \st@bodyfont\par\addvspace{0.9\baselineskip}\Needspace*{4\baselineskip}%
+   \global\st@ts@qstart=\pagetotal
    \st@ts@openlist\item[\st@ts@qlabel]\parindent\z@
    \BookIfValueTF{title}{{\sffamily\bfseries\color{stSlate}\BookValue{title}.}\ }{}}
-  {\par\endlist}
+  {\par\st@ts@clearlabel\endlist}
 \BookDeclareRenderer{parts}
   {\begin{enumerate}[label={\sffamily\bfseries\color{stCrimson}\alph*)},leftmargin=1.5em,labelwidth=1.5em,labelsep=0pt,
      align=left,itemsep=2pt,topsep=2pt,parsep=0pt,partopsep=0pt]}

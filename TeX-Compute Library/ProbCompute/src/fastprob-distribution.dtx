@@ -57,6 +57,7 @@
 \tl_new:N \l_@@_dst_cdf_at_tl
 \tl_new:N \l_@@_dst_sf_at_tl
 \tl_new:N \l_@@_dst_sup_tl
+\seq_new:N \l_@@_dst_sup_seq
 \tl_new:N \l_@@_dst_pmf_tl
 \tl_new:N \l_@@_dst_cdf_tl
 \tl_new:N \l_@@_dst_num_tl
@@ -566,7 +567,11 @@
       { \tl_set:Nn \l_@@_dst_cdf_at_tl { {1}{1} } }
     \tl_set:Ne \l_@@_dst_sf_at_tl
       { \tc_rat_sub:VV \c_@@_dst_one_tl \l_@@_dst_cdf_at_tl }
-    \tc_object_put:nV { support } \l_@@_dst_sup_tl
+    \seq_clear:N \l_@@_dst_sup_seq
+    \tl_map_inline:Nn \l_@@_dst_sup_tl
+      { \seq_put_right:Nn \l_@@_dst_sup_seq {##1} }
+    \tc_object_put:ne { support }
+      { \seq_use:Nn \l_@@_dst_sup_seq { ,~ } }
     \tc_object_put:nV { pmf } \l_@@_dst_pmf_tl
     \tc_object_put:nV { cdf } \l_@@_dst_cdf_tl
     \tc_object_put:nV { mass } \l_@@_dst_mass_tl

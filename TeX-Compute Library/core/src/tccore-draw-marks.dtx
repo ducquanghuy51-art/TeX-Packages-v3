@@ -1,0 +1,324 @@
+% \iffalse meta-comment
+% Part of tccore. Typeset through tccore-draw.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Marks, texts and numbers of the axes}
+%
+% Internal helpers of the drawing layer: notes of what a frame holds, the
+% locale of numbers in labels, the canvas, and the place of each number on
+% an axis.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Marks, texts and numbers of the axes}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=tc>
+\bool_new:N \l_@@_draw_note_bool \bool_new:N \l_@@_draw_paint_bool
+\tl_new:N \g_@@_draw_mark_tl \int_new:N \g_@@_draw_mark_int
+\tl_new:N \l_@@_draw_seg_tl \tl_new:N \l_@@_draw_bg_tl
+\tl_new:N \l_@@_draw_spec_tl \seq_new:N \l_@@_draw_ring_seq
+\regex_const:Nn \c_@@_draw_point_regex { (\d) \. (\d) }
+\regex_const:Nn \c_@@_draw_pair_regex { \( [^()]* , [^()]* \) }
+\tl_new:N \g_@@_draw_tick_tl \tl_new:N \l_@@_draw_hit_tl
+\tl_new:N \l_@@_draw_tick_tl \tl_new:N \l_@@_draw_spot_tl
+\box_new:N \l_@@_draw_tick_box
+\bool_new:N \l_@@_draw_free_bool \bool_new:N \l_@@_draw_spot_bool
+\dim_new:N \l_@@_draw_ux_dim \dim_new:N \l_@@_draw_uy_dim
+\dim_new:N \l_@@_draw_px_dim \dim_new:N \l_@@_draw_py_dim
+\dim_new:N \l_@@_draw_qx_dim \dim_new:N \l_@@_draw_qy_dim
+\dim_new:N \l_@@_draw_hw_dim \dim_new:N \l_@@_draw_hh_dim
+\dim_new:N \l_@@_draw_mx_dim \dim_new:N \l_@@_draw_my_dim
+\cs_new_protected:Npn \@@_draw_note_open:
+  {
+    \bool_set_true:N \l_@@_draw_note_bool
+    \tl_gclear:N \g_@@_draw_tick_tl
+    \tl_build_gbegin:N \g_@@_draw_mark_tl
+  }
+\cs_new_protected:Npn \@@_draw_note_close:
+  { \tl_build_gend:N \g_@@_draw_mark_tl }
+% What is drawn is noted, so that the numbers of the axes, which come
+% last, can step aside. The frame starts and ends the list.
+\cs_new_protected:Npn \@@_draw_note:n #1
+  {
+    \bool_if:NT \l_@@_draw_note_bool
+      { \tl_build_gput_right:Nn \g_@@_draw_mark_tl {#1} }
+  }
+\cs_new_protected:Npn \@@_draw_note_edge:w #1 , #2 ; #3 , #4 ;
+  { \@@_draw_note:n { \@@_draw_mark:nnnn {#1} {#2} {#3} {#4} } }
+\cs_new_protected:Npn \@@_draw_note_ring:
+  {
+    \seq_if_empty:NF \l_@@_draw_ring_seq
+      {
+        \tl_set:Ne \l_@@_draw_seg_tl
+          { \seq_item:Nn \l_@@_draw_ring_seq { -1 } }
+        \seq_map_inline:Nn \l_@@_draw_ring_seq
+          {
+            \exp_after:wN \@@_draw_note_edge:w \l_@@_draw_seg_tl ; ##1 ;
+            \tl_set:Nn \l_@@_draw_seg_tl {##1}
+          }
+      }
+  }
+% A label gets a node name, from which its box is read later.
+\cs_new_protected:Npn \@@_draw_named:
+  {
+    \int_gincr:N \g_@@_draw_mark_int
+    \tl_if_blank:VF \l_@@_draw_txt_tl
+      {
+        \exp_args:Ne \@@_draw_note:n
+          {
+            \exp_not:N \@@_draw_mark_box:n
+              { tc-mark- \int_use:N \g_@@_draw_mark_int }
+          }
+      }
+  }
+% Decimal numbers in a text follow |locale|, as the print commands do. A
+% pair of coordinates keeps its points, since it has a comma already.
+\cs_new_protected:Npn \@@_draw_text:n #1
+  {
+    \tl_set:Nn \l_@@_draw_txt_tl {#1}
+    \str_if_eq:VnF \l_tc_locale_tl { en }
+      {
+        \str_if_in:nnT {#1} { . }
+          {
+            \regex_match:NnF \c_@@_draw_pair_regex {#1}
+              {
+                \regex_replace_all:NnN \c_@@_draw_point_regex
+                  { \1 \cB\{ , \cE\} \2 } \l_@@_draw_txt_tl
+              }
+          }
+      }
+  }
+% The canvas is painted when the theme asks for it. White is the paper, so
+% the default role leaves it transparent; a theme that wants a white box
+% names it in the role |background|.
+\cs_new_protected:Npn \@@_draw_paint_set:
+  {
+    \tc_theme_role:nN { background } \l_@@_draw_bg_tl
+    \bool_set:Nn \l_@@_draw_paint_bool
+      { ! \tl_if_empty_p:N \l_@@_draw_bg_tl }
+    \tl_if_in:NnT \l_@@_draw_bg_tl { tcCanvas }
+      {
+        \cs_if_exist:cT { \c_backslash_str color@tcCanvas }
+          {
+            \extractcolorspec { tcCanvas } \l_@@_draw_spec_tl
+            \exp_last_unbraced:NV \convertcolorspec
+              \l_@@_draw_spec_tl { HTML } \l_@@_draw_spec_tl
+            \str_if_eq:VnT \l_@@_draw_spec_tl { FFFFFF }
+              { \bool_set_false:N \l_@@_draw_paint_bool }
+          }
+      }
+  }
+% The marks noted by the frame become boxes in printed units. A segment
+% keeps its bounding box first, since most of them fail there.
+\cs_new_protected:Npn \@@_draw_place_ticks:
+  {
+    \tl_if_empty:NF \g_@@_draw_tick_tl
+      {
+        \dim_set:Nn \l_@@_draw_ux_dim
+          { \@@_draw_fmt:N \l_@@_draw_scale_fp cm }
+        \dim_set:Nn \l_@@_draw_uy_dim
+          { \@@_draw_fmt:N \l_@@_draw_yscale_fp cm }
+        \tl_clear:N \l_@@_draw_hit_tl
+        \tl_use:N \g_@@_draw_mark_tl
+        \tc_theme_role:nN { axis.label } \l_@@_draw_tick_tl
+        \tl_use:N \g_@@_draw_tick_tl
+        \tl_gclear:N \g_@@_draw_tick_tl
+      }
+  }
+\cs_new_protected:Npn \@@_draw_mark:nnnn #1#2#3#4
+  {
+    \dim_set:Nn \l_@@_draw_px_dim { #1 \l_@@_draw_ux_dim }
+    \dim_set:Nn \l_@@_draw_py_dim { #2 \l_@@_draw_uy_dim }
+    \dim_set:Nn \l_@@_draw_qx_dim { #3 \l_@@_draw_ux_dim }
+    \dim_set:Nn \l_@@_draw_qy_dim { #4 \l_@@_draw_uy_dim }
+    \tl_put_right:Ne \l_@@_draw_hit_tl
+      {
+        \exp_not:N \@@_draw_hit:nnnnnnnn
+          { \dim_min:nn { \l_@@_draw_px_dim } { \l_@@_draw_qx_dim } }
+          { \dim_max:nn { \l_@@_draw_px_dim } { \l_@@_draw_qx_dim } }
+          { \dim_min:nn { \l_@@_draw_py_dim } { \l_@@_draw_qy_dim } }
+          { \dim_max:nn { \l_@@_draw_py_dim } { \l_@@_draw_qy_dim } }
+          { \dim_use:N \l_@@_draw_px_dim } { \dim_use:N \l_@@_draw_py_dim }
+          { \dim_use:N \l_@@_draw_qx_dim } { \dim_use:N \l_@@_draw_qy_dim }
+      }
+  }
+\cs_new_protected:Npn \@@_draw_mark_circle:nnn #1#2#3
+  {
+    \tl_put_right:Nn \l_@@_draw_hit_tl
+      { \@@_draw_hit_circle:nnn {#1} {#2} {#3} }
+  }
+\cs_new_protected:Npn \@@_draw_mark_box:n #1
+  {
+    \pgfextractx \l_@@_draw_px_dim { \pgfpointanchor {#1} { south~west } }
+    \pgfextracty \l_@@_draw_py_dim { \pgfpointanchor {#1} { south~west } }
+    \pgfextractx \l_@@_draw_qx_dim { \pgfpointanchor {#1} { north~east } }
+    \pgfextracty \l_@@_draw_qy_dim { \pgfpointanchor {#1} { north~east } }
+    \tl_put_right:Ne \l_@@_draw_hit_tl
+      {
+        \exp_not:N \@@_draw_hit_box:nnnn
+          { \dim_eval:n { \l_@@_draw_px_dim + 1.5pt } }
+          { \dim_eval:n { \l_@@_draw_qx_dim - 1.5pt } }
+          { \dim_eval:n { \l_@@_draw_py_dim + 1.5pt } }
+          { \dim_eval:n { \l_@@_draw_qy_dim - 1.5pt } }
+      }
+  }
+% The box tried has its centre at (mx, my) and half sizes hw, hh.
+\cs_new_protected:Npn \@@_draw_hit_near:nnnnn #1#2#3#4#5
+  {
+    \bool_if:NT \l_@@_draw_free_bool
+      {
+        \dim_compare:nNnF {#1} >
+          { \l_@@_draw_mx_dim + \l_@@_draw_hw_dim }
+          {
+            \dim_compare:nNnF {#2} <
+              { \l_@@_draw_mx_dim - \l_@@_draw_hw_dim }
+              {
+                \dim_compare:nNnF {#3} >
+                  { \l_@@_draw_my_dim + \l_@@_draw_hh_dim }
+                  {
+                    \dim_compare:nNnF {#4} <
+                      { \l_@@_draw_my_dim - \l_@@_draw_hh_dim }
+                      {#5}
+                  }
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_draw_hit_box:nnnn #1#2#3#4
+  {
+    \@@_draw_hit_near:nnnnn {#1} {#2} {#3} {#4}
+      { \bool_set_false:N \l_@@_draw_free_bool }
+  }
+\cs_new_protected:Npn \@@_draw_hit:nnnnnnnn #1#2#3#4#5#6#7#8
+  {
+    \@@_draw_hit_near:nnnnn {#1} {#2} {#3} {#4}
+      {
+        \fp_compare:nNnF
+          {
+            abs ( ( (#7) - (#5) ) * ( \l_@@_draw_my_dim - (#6) )
+              - ( (#8) - (#6) ) * ( \l_@@_draw_mx_dim - (#5) ) )
+          } >
+          {
+            abs ( (#7) - (#5) ) * \l_@@_draw_hh_dim
+            + abs ( (#8) - (#6) ) * \l_@@_draw_hw_dim
+          }
+          { \bool_set_false:N \l_@@_draw_free_bool }
+      }
+  }
+% Radii are in data units, so the circle test works in them.
+\cs_new_protected:Npn \@@_draw_hit_circle:nnn #1#2#3
+  {
+    \bool_if:NT \l_@@_draw_free_bool
+      {
+        \fp_set:Nn \l_@@_draw_dx_fp
+          { abs ( \l_@@_draw_mx_dim / \l_@@_draw_ux_dim - (#1) ) }
+        \fp_set:Nn \l_@@_draw_dy_fp
+          { abs ( \l_@@_draw_my_dim / \l_@@_draw_uy_dim - (#2) ) }
+        \fp_set:Nn \l_@@_draw_ca_fp
+          { \l_@@_draw_hw_dim / \l_@@_draw_ux_dim }
+        \fp_set:Nn \l_@@_draw_cb_fp
+          { \l_@@_draw_hh_dim / \l_@@_draw_uy_dim }
+        \bool_lazy_and:nnT
+          {
+            \fp_compare_p:nNn
+              { max ( 0 , \l_@@_draw_dx_fp - \l_@@_draw_ca_fp ) ^ 2
+                + max ( 0 , \l_@@_draw_dy_fp - \l_@@_draw_cb_fp ) ^ 2 }
+              < { (#3) ^ 2 }
+          }
+          {
+            \fp_compare_p:nNn
+              { ( \l_@@_draw_dx_fp + \l_@@_draw_ca_fp ) ^ 2
+                + ( \l_@@_draw_dy_fp + \l_@@_draw_cb_fp ) ^ 2 }
+              > { (#3) ^ 2 }
+          }
+          { \bool_set_false:N \l_@@_draw_free_bool }
+      }
+  }
+% The first free spot wins: below or left of the tick, then beside it, then
+% the same on the other side of the axis. If none is free, the first one.
+\cs_new_protected:Npn \@@_draw_place:nnnn #1#2#3#4
+  {
+    \hbox_set:Nn \l_@@_draw_tick_box { \scriptsize #4 }
+    \dim_set:Nn \l_@@_draw_hw_dim
+      { 0.5 \box_wd:N \l_@@_draw_tick_box + 0.6pt }
+    \dim_set:Nn \l_@@_draw_hh_dim
+      { 0.5 \box_ht:N \l_@@_draw_tick_box + 0.6pt }
+    \dim_set:Nn \l_@@_draw_px_dim { #2 \l_@@_draw_ux_dim }
+    \dim_set:Nn \l_@@_draw_py_dim { #3 \l_@@_draw_uy_dim }
+    \bool_set_false:N \l_@@_draw_spot_bool
+    \str_if_eq:nnTF {#1} { x }
+      {
+        \tl_set:Nn \l_@@_draw_spot_tl { { below } { 0pt } { -2pt } }
+        \@@_draw_spots:nnn { below } { above } { \l_@@_draw_hw_dim }
+      }
+      {
+        \tl_set:Nn \l_@@_draw_spot_tl { { left } { -2pt } { 0pt } }
+        \@@_draw_spots:nnn { left } { right } { \l_@@_draw_hh_dim }
+      }
+    \exp_last_unbraced:NV \@@_draw_place_at:nnnnnn
+      \l_@@_draw_spot_tl {#2} {#3} {#4}
+  }
+\cs_new_protected:Npn \@@_draw_place_at:nnnnnn #1#2#3#4#5#6
+  {
+    \use:e
+      {
+        \exp_not:N \node[#1,inner~sep=2pt,\exp_not:V \l_@@_draw_tick_tl]
+          at ([xshift=#2,yshift=#3]#4,#5) { \exp_not:n {#6} };
+      }
+  }
+\cs_new_protected:Npn \@@_draw_spots:nnn #1#2#3
+  {
+    \clist_map_inline:nn { #1 , #2 }
+      {
+        \@@_draw_spot:nn {##1} { 0pt }
+        \@@_draw_spot:nn {##1} { #3 + 3pt }
+        \@@_draw_spot:nn {##1} { - #3 - 3pt }
+      }
+  }
+\cs_new_protected:Npn \@@_draw_spot:nn #1#2
+  {
+    \bool_if:NF \l_@@_draw_spot_bool
+      {
+        \str_case:nn {#1}
+          {
+            { below } { \@@_draw_spot:nnnnn {#1} {#2} { -2pt } { 0pt }
+                { -3.4pt - \l_@@_draw_hh_dim } }
+            { above } { \@@_draw_spot:nnnnn {#1} {#2} { 2pt } { 0pt }
+                { 3.4pt + \l_@@_draw_hh_dim } }
+            { left } { \@@_draw_spot:nnnnn {#1} { -2pt } {#2}
+                { -1.4pt - \l_@@_draw_hw_dim } { 0pt } }
+            { right } { \@@_draw_spot:nnnnn {#1} { 2pt } {#2}
+                { 1.4pt + \l_@@_draw_hw_dim } { 0pt } }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_draw_spot:nnnnn #1#2#3#4#5
+  {
+    \str_case:nnTF {#1} { { below } { } { above } { } }
+      {
+        \dim_set:Nn \l_@@_draw_mx_dim { \l_@@_draw_px_dim + #2 }
+        \dim_set:Nn \l_@@_draw_my_dim { \l_@@_draw_py_dim + #5 }
+      }
+      {
+        \dim_set:Nn \l_@@_draw_mx_dim { \l_@@_draw_px_dim + #2 + #4 }
+        \dim_set:Nn \l_@@_draw_my_dim { \l_@@_draw_py_dim + #3 }
+      }
+    \bool_set_true:N \l_@@_draw_free_bool
+    \tl_use:N \l_@@_draw_hit_tl
+    \bool_if:NT \l_@@_draw_free_bool
+      {
+        \bool_set_true:N \l_@@_draw_spot_bool
+        \tl_set:Ne \l_@@_draw_spot_tl
+          { {#1} { \dim_eval:n {#2} } { \dim_eval:n {#3} } }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}
