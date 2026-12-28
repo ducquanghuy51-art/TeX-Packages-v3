@@ -11,9 +11,10 @@ App trình bày hai thư viện của kho: cách dùng cho người viết, các
 
 | Nơi | Nội dung |
 | :--- | :--- |
-| `content/guide.toml` | gói, kiểu sách, demo, bài viết đã đưa vào app |
+| `content/guide.toml` | gói tính toán, demo, bài viết đã đưa vào app |
 | `content/compute/<gói>.tex` | lời giới thiệu và ví dụ của từng đối tượng |
 | `content/compute/notes.toml` | nghĩa của các trường kết quả |
+| `content/book/commands.tex` | ví dụ của từng lệnh `Book*`, dựng với mọi kiểu sách |
 | `content/demos/`, `content/pages/` | tài liệu mẫu, bài viết |
 | `site/` | HTML, CSS, JavaScript của app |
 | `tools/` | đọc mã nguồn, biên dịch ví dụ, ghép app, tự kiểm |
@@ -29,6 +30,8 @@ Ví dụ trong `content/compute/<gói>.tex` viết như sau; ví dụ đầu ti�
 \ProbSolveTree{id=b, ...}
 \ProbDrawTree{id=b}
 ```
+
+Kiểu sách không phải khai: app tự lấy mọi gói trong `TeX-Style Library/`, danh sách lệnh `Book*` lấy từ `contract.toml`. Lệnh mới thì thêm một ví dụ vào `content/book/commands.tex`, thiếu là phép kiểm báo lỗi. Ảnh từng lệnh do `tools/render.py` tự cắt khi CI chạy.
 
 Trong bài viết, `<src path="..." find="...">` tạo liên kết tới đúng dòng mã, `<code-from path from to>` chép đoạn mã nguyên văn, `<example ref="gói/ĐốiTượng">` nhúng ví dụ. Đường dẫn hay dòng không còn thì phép kiểm báo lỗi.
 
