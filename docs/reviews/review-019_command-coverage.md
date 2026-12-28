@@ -226,6 +226,8 @@ Nặng nhất là `Matrix`: cộng, trừ, nhân, lũy thừa, chuyển vị đ�
 - **Lệnh chung:** 27 lệnh, mỗi lệnh đúng một mẫu, chỉ ở bản `student`. Chưa có mẫu theo từng loại câu hỏi (`mcq`, `tf`, `short`, `essay`), từng mức độ, từng vị trí hình, từng loại định lý, hay bản `teacher`. Demo đề thi có dùng vài loại câu hỏi, nhưng trang tra lệnh thì không.
 - **Lệnh riêng:** 453 lệnh có bảng chữ, không có hình. 445 lệnh đã có trong `examples/showcase.tex` của gói, nên lấy hình được mà không phải viết mẫu mới. 8 lệnh còn lại thuộc `exam-04-thpt` (3), `school-12-igcse-math` (4), `school-13-secondary-math` (1).
 
+- **So với bản cũ của kiểu sách** (kiểm ngày 28/12, sau bản 2): **không thấy mất thành phần nào.** Bản gốc có 1.611 tên lệnh và môi trường trong mã. 1.592 tên còn trong mã hoặc trong nhật ký đổi tên của gói, phần lớn dưới tên mới hoặc thành nội bộ. 19 tên còn lại đều là tên phụ của bộ đếm (`\theHexam`, `\theclaim`…), không phải thành phần. Số tên công khai giảm từ 1.605 xuống 455 là do đợt chuẩn hóa ở `plan-016`, có ghi từng gói. Đây là phép so tên; hình thức thì do trang chuẩn của từng gói giữ.
+
 ## 7. Tài liệu nói sai (N-03, N-09)
 
 | Tệp | Nói | Thực tế |
@@ -288,7 +290,7 @@ Tám đề xuất, xếp theo giá trị:
 5. **Mỗi lệnh có mẫu sai cố ý.** Ví dụ trục không phải đường, tam giác suy biến. Web in đúng thông báo lỗi người dùng sẽ gặp. Phép kiểm này bắt được lỗi như lệnh đối xứng.
 6. **Thử bằng bài thật.** Mỗi gói có 10 đến 20 bài lấy từ sách giáo khoa hoặc đề thi, viết bằng chính các lệnh. Bài không viết được thì chức năng còn thiếu, dù sổ lệnh đã xanh.
 7. **Nhật ký thay đổi lệnh, tự sinh.** So sổ lệnh giữa hai lần gộp: thêm gì, đổi gì, bỏ gì. Mỗi lần xin gộp, bạn thấy đúng ba danh sách đó.
-8. **Áp cả cho kiểu sách.** 27 lệnh chung và 453 lệnh riêng vào cùng một sổ. Đồng thời so với bản kiểu sách cũ, việc này tôi **chưa làm** nên chưa biết có mất gì không.
+8. **Áp cả cho kiểu sách.** 27 lệnh chung và 453 lệnh riêng vào cùng một sổ. Đồng thời so với bản kiểu sách cũ, đã so, không thấy mất thành phần nào (6.2).
 
 ## 10. Kế hoạch
 
@@ -296,7 +298,7 @@ Nguyên tắc: chỉ gọi là xong khi so được với sổ lệnh, không ph
 
 | Đợt | Việc | Xong khi |
 | :---: | :--- | :--- |
-| 0 | Viết bản chuẩn mới (mục 8) kèm bảng "lệnh cũ → cách viết mới" cho cả chín gói. So kiểu sách với bản cũ của chúng | Bạn duyệt bản chuẩn. Chưa sửa gói nào trước lúc đó |
+| 0 | **Đã viết, chờ duyệt:** [design-001](../design/design-001_command-standard.md). Bản chuẩn mới (mục 8) kèm bảng "lệnh cũ → cách viết mới" cho cả chín gói. So kiểu sách với bản cũ của chúng | Bạn duyệt bản chuẩn. Chưa sửa gói nào trước lúc đó |
 | 1 | Sửa mẫu sai (mục 4), câu sai (mục 7). Dựng sổ lệnh, trang Danh mục lệnh và CI chặn, ở mức hiện trạng | Bạn thấy đủ các ô đỏ trên web |
 | 2 | Lõi: khóa nhận đối tượng, giá trị theo từng đối tượng, hình chung, bộ khóa vẽ chuẩn, `If`, `Export` thật | Ví dụ hình ở mục 8 chạy được |
 | 3 | `fastgeo`: sửa `Transform` trước, rồi khôi phục theo nhóm ở 3.2 | Mỗi lệnh ở phụ lục A khớp gói cũ hoặc có chữ *bỏ* của bạn |
@@ -315,4 +317,4 @@ Việc cần bạn quyết ở phụ lục A là lệnh nào **không** cần kh
 - Cột *Hiện nay* ở phụ lục A là phán quyết của tôi, lập bằng cách so tên và chữ ký lệnh cũ với khóa, trường và mã hiện nay, ghi ở [`lenh-cu.tsv`](review-019/lenh-cu.tsv). Tôi chưa chạy gói cũ. Vài dòng giữa "một phần" và "mất" có thể bàn lại; thấy dòng nào không đúng, bạn sửa thẳng.
 - "Còn đủ" nghĩa là có chức năng tương ứng, chưa phải đã chứng minh cho cùng kết quả với gói cũ. Tôi chỉ đối chiếu tùy chọn của các lệnh "đủ" theo nhóm, chưa thử từng tùy chọn. Riêng phần tính của `fastlinalg` đã từng được so 500 trường hợp theo hồ sơ cũ.
 - Phụ lục D so tên tùy chọn bằng máy, nên có tên chỉ đổi cách gọi mà vẫn nằm ở cột *không còn*. Con số cho biết độ lớn, không phải số chức năng mất chính xác. `fastprob` và phần vẽ của `fastlinalg` khai tùy chọn theo cách khác, phải rút bằng mẫu riêng.
-- Chưa rà lệnh của kiểu sách so với bản cũ của chúng; mục 6.2 chỉ xét các lệnh đang có.
+- Kiểu sách: đã so tên với bản gốc ở kho lưu (`bf8dbd1`), xem mục 6.2.

@@ -1,0 +1,424 @@
+# lệnh cũ (một hoặc nhiều) => cách viết mới. kiem.py kiểm từng dòng với sổ đối tượng.
+# "tiện ích" và "đã thay" không khôi phục riêng; phần sau dấu hai chấm nói rõ thay bằng gì.
+## fastgeo
+GeoPoint => \GeoDefinePoint{coords}, và mọi kiểu nhập khác của Point
+GeoMidpoint => \GeoSolvePoint{midpoint-of}
+GeoDivideSegment => \GeoSolvePoint{divides, ratio}
+GeoPointReflect => \GeoSolveTransform{kind=line-reflection, object, axis}
+GeoPointReflection GeoReflection => \GeoSolveTransform{kind=point-reflection, object, center}
+GeoTranslation => \GeoSolveTransform{kind=translation, object, vector}
+GeoRotation => \GeoSolveTransform{kind=rotation, object, center, angle}
+GeoHomothety => \GeoSolveTransform{kind=homothety, object, center, ratio}
+GeoGlideReflection => \GeoSolveTransform{kind=glide-reflection, object, axis, vector}
+GeoSpiral => \GeoSolveTransform{kind=spiral, object, center, angle, ratio}
+GeoInversion => \GeoSolveTransform{kind=inversion, object, circle}
+GeoSpiralCenter GeoSimilarityCenter GeoHomothetyCenter => \GeoSolveTransform{kind=between, from-object, to-object}, trường Transform.center
+GeoHomotheticCenter => \GeoSolvePoint{similarity-of, side}
+GeoPointBarycentric => \GeoSolvePoint{weights, triangle, system=barycentric}
+GeoPointTrilinear => \GeoSolvePoint{weights, triangle, system=trilinear}
+GeoToBarycentric => trường Point.barycentric của \GeoSolvePoint{coords, triangle}
+GeoHarmonicConjugate GeoHarmonicPoint => \GeoSolvePoint{harmonic-of}
+GeoPolePoint => \GeoSolvePoint{pole-of, circle}
+GeoPolarLine => \GeoSolveLine{polar-of, circle}
+GeoLine => \GeoDefineLine{points}, và mọi kiểu nhập khác của Line
+GeoVector => \GeoDefineLine{points}; vẽ bằng \GeoDrawLine{extent=vector}
+GeoAngleBisector GeoAngleBisectorEx => \GeoSolveLine{bisects, side=external}
+GeoPerpendicularLineFromPoints => \GeoSolveLine{through, perpendicular-to}
+GeoPlane => \GeoDefinePlane{points}, và mọi kiểu nhập khác của Plane
+GeoCircle => \GeoDefineCircle{center, radius}, và mọi kiểu nhập khác của Circle
+GeoBitangents => \GeoSolveLine{tangent-to, side=external, index}
+GeoRadicalAxis => \GeoSolveLine{radical-axis-of}
+GeoRadicalCenter => \GeoSolvePoint{meet} với hai trục đẳng phương
+GeoPower => \GeoSolveMeasure{kind=power, objects}
+GeoTangentLength => \GeoSolveMeasure{kind=tangent-length, objects}
+GeoDistance GeoDistanceVal => \GeoSolveMeasure{kind=distance, objects}
+GeoAngle => \GeoSolveMeasure{kind=angle, objects, directed}
+GeoExMixtilinearCircle => \GeoSolveCircle{triangle, which=ex-mixtilinear-a}
+GeoHaggeCircle => \GeoSolveCircle{triangle, which=hagge, at}
+GeoTerquemCircle => \GeoSolveCircle{triangle, which=terquem, at}
+GeoTerquemPoint => \GeoSolvePoint{triangle, which=terquem}
+GeoTerquemPoints => trường Circle.center của \GeoSolveCircle{triangle, which=terquem, at}, rồi \GeoSolvePoint{meet, index}
+GeoTriangle GeoRealize => \GeoSolveTriangle{points} hoặc \GeoSolveTriangle{sides, angles}
+GeoIncenterAndContacts => trường Triangle.incenter, Triangle.contacts
+GeoOrthocenter => trường Triangle.orthocenter
+GeoCircumcenterFromPoints => trường Triangle.circumcenter
+GeoGergonnePoint => trường Triangle.gergonne
+GeoNagelPoint => trường Triangle.nagel
+GeoSchifflerPoint => trường Triangle.schiffler
+GeoOrthopole => \GeoSolvePoint{triangle, which=orthopole}
+GeoSimsonLine => \GeoSolveLine{triangle, which=simson, at}
+GeoSteinerLine => \GeoSolveLine{triangle, which=steiner, at}
+GeoLemoineAxis => \GeoSolveLine{triangle, which=lemoine}
+GeoDrozFarnyLine => \GeoSolveLine{triangle, which=droz-farny, at}
+GeoNewtonLine => \GeoSolveTheorem{kind=newton, points}
+GeoMiquelPoint => \GeoSolveTheorem{kind=miquel, points}
+GeoMongeLine => \GeoSolveTheorem{kind=monge, objects}
+GeoPappusLine => \GeoSolveTheorem{kind=pappus, points}
+GeoPascalLine => \GeoSolveTheorem{kind=pascal, points}
+GeoDesarguesAxis => \GeoSolveTheorem{kind=desargues, objects}
+GeoPolygonArea => trường Polygon.area
+GeoPolygonSignedArea => trường Polygon.signed-area
+GeoConic => \GeoSolveConic{eq} hoặc \GeoSolveConic{points}
+GeoEllipse => \GeoSolveConic{kind=ellipse, semi-axes, center, angle}
+GeoHyperbola => \GeoSolveConic{kind=hyperbola, semi-axes, center, angle}
+GeoParabola => \GeoSolveConic{focus, directrix}
+GeoArc => \GeoSolveArc{circle, from-angle, to-angle}
+GeoSector => \GeoSolveArc{circle, from-angle, to-angle, sector, inner-radius}
+GeoSphere => \GeoSolveSolid{kind=sphere, center, radius}
+GeoSolve => đối tượng theo loại cần dựng; 61 giá trị type chuyển thành kiểu nhập của Point, Line, Circle
+GeoOptimize => \GeoSolveLocus{measure, var, domain, goal=max}
+GeoSweep => \GeoSolveLocus{point, var, domain, steps}
+GeoLocusPlot GeoDrawLocus => \GeoDrawLocus{point, var, domain}
+GeoAssertBetween => \GeoSolveRelation{kind=between, objects, assert}
+GeoAssertBisector => \GeoSolveRelation{kind=bisector, objects, assert}
+GeoAssertCollinear => \GeoSolveRelation{kind=collinear, objects, assert}
+GeoAssertConcurrent => \GeoSolveRelation{kind=concurrent, objects, assert}
+GeoAssertConcyclic => \GeoSolveRelation{kind=concyclic, objects, assert}
+GeoAssertEqualDistances => \GeoSolveRelation{kind=equal-distances, objects, assert}
+GeoAssertEqualPower => \GeoSolveRelation{kind=equal-power, objects, assert}
+GeoAssertInside => \GeoSolveRelation{kind=inside, objects, assert}
+GeoAssertMidpoint => \GeoSolveRelation{kind=midpoint, objects, assert}
+GeoAssertOrthogonal => \GeoSolveRelation{kind=perpendicular, objects, assert}
+GeoAssertParallel => \GeoSolveRelation{kind=parallel, objects, assert}
+GeoAssertPower => \GeoSolveRelation{kind=has-power, objects, value, assert}
+GeoAssertSupplementary => \GeoSolveRelation{kind=supplementary, objects, assert}
+GeoAssertTangent => \GeoSolveRelation{kind=tangent, objects, assert}
+GeoIfCollinear => \GeoSolveRelation{kind=collinear, objects}, rồi \TCIf với trường Relation.holds
+GeoIfConcurrent => \GeoSolveRelation{kind=concurrent, objects}, rồi \TCIf với trường Relation.holds
+GeoIfConcyclic => \GeoSolveRelation{kind=concyclic, objects}, rồi \TCIf với trường Relation.holds
+GeoIfInside => \GeoSolveRelation{kind=inside, objects, strict}, rồi \TCIf với trường Relation.holds
+GeoIfParallel => \GeoSolveRelation{kind=parallel, objects}, rồi \TCIf với trường Relation.holds
+GeoIfPerpendicular => \GeoSolveRelation{kind=perpendicular, objects}, rồi \TCIf với trường Relation.holds
+GeoIfTangent => \GeoSolveRelation{kind=tangent, objects}, rồi \TCIf với trường Relation.holds
+GeoDraw => \begin{TCFigure} chứa các lệnh Draw
+GeoAutoClip GeoViewport => \begin{TCFigure}[window], không ghi thì tự tính khung
+GeoGrid => \begin{TCFigure}[grid, axes, ticks]
+GeoAutoLabel => khóa labels của lệnh Draw; mặc định tự tránh nét vẽ
+GeoDrawPoint => \GeoDrawPoint{labels}
+GeoDrawLabel => \GeoDrawMark{kind=label, at, label}
+GeoDrawLine => \GeoDrawLine{extent=line}
+GeoDrawSegment => \GeoDrawLine{extent=segment}
+GeoDrawRay => \GeoDrawLine{extent=ray}
+GeoDrawVector => \GeoDrawLine{extent=vector}
+GeoDrawPolygon => \GeoDrawPolygon{fill, labels}
+GeoDrawCircle => \GeoDrawCircle{show, fill}
+GeoDrawArc GeoDrawSector => \GeoDrawArc{fill, labels}
+GeoDrawConic => \GeoDrawConic{show}
+GeoDrawPlane => \GeoDrawPlane{fill, labels}
+GeoDrawSolid GeoDrawSphere => \GeoDrawSolid{show, highlight}
+GeoMarkAngle => \GeoDrawMark{kind=angle, points, label, count}
+GeoMarkRightAngle => \GeoDrawMark{kind=right-angle, points}
+GeoMarkEqual GeoMarkEqualSegments => \GeoDrawMark{kind=equal, segments, count}
+GeoMarkParallel => \GeoDrawMark{kind=parallel, segments, count}
+GeoMarkLength => \GeoDrawMark{kind=length, points, label}
+GeoExportCoords => \GeoExport{format=tikz}
+GeoSetSeed => khóa seed của \GeoSolvePoint{random-on, seed}
+GeoLegendBox => khóa legend của TCFigure
+GeoIfDefined GeoIfType GeoTypeOf => đã thay: trường chung type; chưa khai hoặc sai loại thì lệnh tự báo lỗi
+GeoActivateLayers GeoClipVal GeoIfClipActive GeoIfThemesOn GeoCalc GeoNum GeoCodeRule GeoValCheck GeoValP GeoVerbatimSetup => tiện ích
+## fastfunc
+CalcNewFunction => \CalcDefineFunction{expr, var, params, domain}
+CalcNewPiecewise CalcAddBranch => \CalcDefineFunction{pieces}
+CalcNewComposite => \CalcDefineFunction{compose}
+CalcNewTransform => \CalcDefineFunction{function, change}
+CalcNewSpline => \CalcDefineFunction{points}
+CalcNewAccumulation => \CalcDefineFunction{integral-of, lower}
+CalcNewParametric => \CalcDefineCurve{x-expr, y-expr, domain}
+CalcNewPolar => \CalcDefineCurve{r-expr, domain}
+CalcNewPolyline => \CalcDefineCurve{points}
+CalcNewImplicit CalcNewConic => \CalcDefineCurve{eq}
+CalcGetFP CalcGetValueTable => trường Function.value của \CalcSolveFunction{expr, at}; bảng vẽ bằng \CalcDrawFunction{view=value-table}
+CalcGetDomain => trường Function.domain
+CalcGetSymmetry => trường Function.symmetry
+CalcGetContinuity => trường Function.continuity
+CalcGetDifferentiability => trường Function.differentiability
+CalcGetAsymptotes => trường Function.asymptotes
+CalcGetConcavity => trường Function.concavity, Function.inflections
+CalcGetSpecialPoints => trường Function.roots, Function.extrema, Function.inflections
+CalcGetSummary => mọi trường của Function
+CalcGetInverse => \CalcDefineFunction{inverse-of}
+CalcGetLimit => \CalcSolveCalculus{op=limit, function, at, side}
+CalcGetTangents => \CalcSolveCalculus{op=tangent, function, at}, \CalcSolveCalculus{op=tangent-through, function, through}, \CalcSolveCalculus{op=tangent-slope, function, slope}
+CalcGetNormal => \CalcSolveCalculus{op=normal, function, at}
+CalcGetTaylor => \CalcSolveCalculus{op=taylor, function, at, order}
+CalcGetArea => \CalcSolveCalculus{op=area, between, lower, upper}
+CalcGetArcLength => \CalcSolveCalculus{op=arc-length, function, lower, upper}
+CalcGetSurfaceArea => \CalcSolveCalculus{op=surface-area, function, lower, upper, axis}
+CalcGetSolid => \CalcSolveCalculus{op=volume, between, lower, upper, axis, method}
+CalcGetCentroid => \CalcSolveCalculus{op=centroid, between, lower, upper}
+CalcGetRiemann => \CalcSolveCalculus{op=riemann, function, lower, upper, steps, sample}
+CalcGetOptimum => \CalcSolveCalculus{op=optimum, function, lower, upper, goal}
+CalcGetKinematics => \CalcSolveCalculus{op=kinematics, function, at}
+CalcGetCurveIntersections => \CalcSolveCalculus{op=intersections, between, domain}
+CalcGetLineRelation => \CalcSolveCondition{kind=line-meets, function, param, line, count}
+CalcGetParamCondition => \CalcSolveCondition{kind=roots, function, param, count}
+CalcQuerySolutionsAt => trường Calculus.points của \CalcSolveCalculus{op=intersections, between}
+CalcGetCurvePath => trường Curve.path
+CalcGetConic => trường Curve.conic-type, Curve.center, Curve.foci
+CalcGetParametricAnalysis => trường Curve.analysis
+CalcGetODE => \CalcSolveODE{eq, initial, upper, step-size, method=euler}
+CalcGetODERungeKutta => \CalcSolveODE{eq, initial, upper, step-size, method=rk4}
+CalcGetVariationTable CalcTkzTab => \CalcDrawFunction{view=variation-table}
+CalcTkzTabSign => \CalcDrawFunction{view=sign-table}
+CalcDraw CalcDrawCurves => \CalcDrawFunction{view=graph}; nhiều đồ thị thì đặt trong TCFigure
+CalcDrawAxes => \begin{TCFigure}[axes, ticks, axis-labels]
+CalcViewport => \begin{TCFigure}[window]
+CalcViewportFit => mặc định của TCFigure: tự tính khung
+CalcDrawSubplots => nhiều TCFigure đặt cạnh nhau bằng bảng của LaTeX
+CalcDrawAsymptotes => \CalcDrawFunction{show}, giá trị asymptotes
+CalcDrawSpecialPoints => \CalcDrawFunction{show}, giá trị roots, extrema, inflections
+CalcDrawEndpoints => \CalcDrawFunction{show}, giá trị endpoints
+CalcDrawProjections => \CalcDrawFunction{show}, giá trị projections
+CalcDrawTangents => \CalcDrawFunction{tangents-at}
+CalcDrawLabelPoints => \CalcDrawFunction{labels}
+CalcDrawRegion => \CalcDrawFunction{between, fill}
+CalcDrawRiemann => \CalcDrawFunction{partition}
+CalcDrawODE => \CalcDrawODE{show}
+CalcDrawSolid => \CalcDrawSurface{between, lower, upper, axis}
+CalcDrawSurface => \CalcDrawSurface{expr, domain, camera}
+CalcLegend => khóa legend của TCFigure
+CalcExportCoords => \CalcExport{format=tikz}
+CalcExportTable CalcJsonExportAll => đã thay: \CalcExport{format=csv}, \CalcExport{format=json}
+CalcSetParams => đã thay: khóa params của \CalcDefineFunction{expr, params}
+CalcCountRecords CalcJsonEncode => tiện ích
+## fastgraph
+GraphNew => \GraphDefineGraph{edges, vertices, directed, multiple}, \GraphDefineGraph{matrix}, \GraphDefineGraph{preset, n}
+GraphFromPoints => \GraphDefineGraph{points, threshold}
+GraphFromPrufer => \GraphDefineGraph{prufer}
+GraphTransform => \GraphDefineGraph{graph, op=complement}
+GraphAnalyze => \GraphSolveGraph{edges}; mọi trường của Graph
+GraphAlgebra => trường Graph.adjacency, Graph.incidence, Graph.laplacian, Graph.spectrum, Graph.triangles
+GraphDijkstra => \GraphSolvePath{graph, source, target, method=dijkstra}
+GraphFloydWarshall => \GraphSolvePath{graph, method=floyd-warshall}
+GraphTraverse => \GraphSolvePath{graph, source, method=bfs}, \GraphSolvePath{graph, source, method=dfs}
+GraphMST => \GraphSolveTree{graph, method=kruskal, goal=min}
+GraphEuler => \GraphSolveCircuit{kind=euler, graph, source}; người đưa thư: \GraphSolveCircuit{kind=postman, graph}
+GraphHamilton => \GraphSolveCircuit{kind=hamilton, graph, source}
+GraphFlow => \GraphSolveFlow{graph, source, target}
+GraphMatching => \GraphSolveMatching{graph, left, right}
+GraphColoring => \GraphSolveColoring{kind=vertex, graph, colors}
+GraphExtremal => \GraphSolveExtremal{kind=clique, graph}, \GraphSolveExtremal{kind=max-cut, graph}
+GraphTournament => \GraphSolveTournament{edges, vertices}
+GraphConvexHull => \GraphSolveHull{points, method}
+GraphLatticePolygon => \GraphSolveLattice{points}
+GraphFarey => \GraphSolveFarey{order}
+GraphGridTile => \GraphSolveTiling{rows, cols, tile, holes}
+GraphDraw GraphDrawEdges GraphDrawVertices => \GraphDrawGraph{layout, labels, show, show-values}
+GraphDrawHighlightPath => \GraphDrawPath{highlight}
+GraphDrawStep => \GraphDrawPath{draw-step}
+GraphDrawTree => \GraphDrawGraph{layout=tree, root, orientation=down}
+GraphDrawHull => \GraphDrawHull{show}
+GraphDrawGrid => \GraphDrawTiling{show}
+GraphPrintDegreeTable GraphPrintMatrix => trường Graph.degrees, Graph.adjacency in bằng \GraphPrint
+GraphExportCoords => \GraphExport{format=tikz}
+## fastlinalg
+LPSystem LPSolve => \LPSolveSystem{eq, vars, param, method}
+LPMatrix => \LPSolveMatrix{entries}, \LPSolveMatrix{op=mul, left, right}
+LPIneqSystem => \LPSolveRegion{ineq, vars}
+LPTestPoint => \LPSolveRegion{ineq, test-points}
+LPObjective LPOptimize => \LPSolveObjective{expr, region, goal, integer}
+LPBalanceChemEq => \LPSolveReaction{reaction}
+LPDrawSystem => \LPDrawSystem{labels, show}
+LPDrawParamLine => \LPDrawSystem{param-values}
+LPDrawRegion LPDrawLattice => \LPDrawRegion{outside=hatch, labels, line-labels, show}
+LPDrawStep => \LPDrawRegion{draw-step, overlay}
+LPDrawObjective => \LPDrawObjective{levels, show}
+LPExportCoords => \LPExport{format=tikz}
+## fastprob
+ProbCount => \ProbSolveCount{op=comb, n, k}
+ProbNewton => \ProbSolveNewton{expr, var, find-power}
+ProbClassical => \ProbSolveClassical{favorable, omega}
+ProbUrn => \ProbSolveUrn{items, draws, event, replace, ordered}
+ProbIncExc => \ProbSolveIncExc{counts, universe}
+ProbEvents ProbEventQuery => \ProbSolveEvents{probabilities, query, given}
+ProbTree ProbTotalProb => \ProbSolveTree{branches, children, event}
+ProbBayes => \ProbSolveTree{branches, children, hypothesis, evidence}
+ProbTable ProbTableToTree => \ProbSolveTable{counts, row-labels, col-labels, first=row}
+ProbBinomial => \ProbSolveDistribution{kind=binomial, n, p, at}
+ProbGeometric => \ProbSolveDistribution{kind=geometric, p, max-k}
+ProbHypergeom => \ProbSolveDistribution{kind=hypergeom, population, successes, draws}
+ProbPoisson => \ProbSolveDistribution{kind=poisson, lambda}
+ProbRV => \ProbSolveRV{probabilities, var}
+ProbRVTransform => \ProbSolveRV{of, linear}
+ProbDrawDistribution => \ProbDrawDistribution{view=bars, highlight, show-values}
+ProbDrawCDF => \ProbDrawDistribution{view=cdf}
+ProbDrawPascal => \ProbDrawNewton{view=pascal, highlight}
+ProbDrawSampleSpace => \ProbDrawUrn{highlight, show-values}
+ProbDrawTree => \ProbDrawTree{orientation=right, highlight, show-values}
+ProbDrawVenn => \ProbDrawEvents{highlight, fill, show-values}
+ProbExportCoords => \ProbExport{format=tikz}
+## fastseq
+SeqAP => \SeqSolveProgression{kind=ap, first-term, diff, n}, \SeqSolveProgression{kind=ap, given}, \SeqSolveProgression{kind=ap, between, insert}
+SeqGP => \SeqSolveProgression{kind=gp, first-term, ratio, n}, \SeqSolveProgression{kind=gp, given}
+SeqCheck => \SeqSolveProgression{terms, param}
+SeqFormula => \SeqSolveFormula{expr, n, start, var}
+SeqRecurrence => \SeqSolveFormula{recurrence, init, n}
+SeqTransform => \SeqSolveFormula{sequence, op=shift, shift-by}
+SeqDiff => trường Formula.diffs
+SeqLimit => trường Formula.limit
+SeqFindIndex => trường Formula.found-index của \SeqSolveFormula{expr, where}
+SeqSum => \SeqSolveSum{expr, lower, upper, var}
+SeqRepeatDecimal => \SeqSolveDecimal{decimal}
+SeqDrawPlot => \SeqDrawFormula{view=points, show, labels}
+SeqDrawCobweb => \SeqDrawFormula{view=cobweb, draw-step}
+SeqDrawGeometric => \SeqDrawProgression{view=geometric}
+SeqDrawPartialSums => \SeqDrawSum{show, show-values}
+SeqExportCoords => \SeqExport{format=tikz}
+FinSimple => \SeqSolveFinance{kind=simple, principal, rate, periods, period-unit}
+FinCompound => \SeqSolveFinance{kind=compound, principal, rate, periods, compounding, inflation}
+FinSavings => \SeqSolveFinance{kind=savings, payment, rate, periods, principal, timing}
+FinAnnuity => \SeqSolveFinance{kind=annuity, principal, rate, periods, timing, withdraw}
+FinLoan => \SeqSolveFinance{kind=loan, principal, rate, periods, method=equal-principal, round-to}
+FinCompare => \SeqSolvePlans{plans, names}
+FinDrawBreakdown => \SeqDrawFinance{view=breakdown}
+FinDrawCashFlow => \SeqDrawFinance{view=cash-flow}
+FinDrawCompare => \SeqDrawPlans{view=bars}
+## fastset
+SetFinite => \SetSolveFinite{elements}, \SetSolveFinite{rule, domain}
+SetEval => \SetSolveFinite{op=union, sets}, \SetSolveRealSet{op=inter, sets}
+SetRelation => \SetSolveRelation{sets}
+SetCartesian => \SetSolveFinite{op=cartesian, sets}; quan hệ trên tích: \SetSolveRelation{pairs, base-set}
+SetPowerSet => \SetSolveFinite{powerset-of, sizes, contains, avoids}
+SetBetween => \SetSolveFinite{lower-set, upper-set, sizes}
+SetReal => \SetSolveRealSet{expr}
+SetFromIneq => \SetSolveRealSet{ineq, var, domain}
+SetParamInterval => \SetSolveCondition{kind=nonempty, sets, param}
+SetParamCondition => \SetSolveCondition{kind=subset, sets, param}
+SetVenn SetVennCount => \SetSolveVenn{counts, universe, exact}
+SetDrawVenn => \SetDrawVenn{highlight, fill, show-values}
+SetDrawCartesian => \SetDrawFinite{view=grid}
+SetDrawHasse => \SetDrawFinite{view=hasse}
+SetDrawNumberLine => \SetDrawRealSet{labels, show}
+SetDrawCompareLines => \SetDrawRealSet{with}
+SetDrawNumberHierarchy => \SetDrawHierarchy{samples}
+SetExportCoords => \SetExport{format=tikz}
+LogicExpr => \SetSolveLogic{expr, vars}
+LogicTransform => \SetSolveLogic{expr, form-of=contrapositive}
+LogicEquiv => \SetSolveLogic{left, right}; suy luận: \SetSolveLogic{premises, conclusion}
+LogicQuantifier => \SetSolveLogic{quantifier=forall, var, domain, expr}
+LogicCondition => \SetSolveLogic{left, right, domain, var}
+LogicKarnaugh => \SetSolveKarnaugh{minterms, vars}
+LogicDrawKarnaugh => \SetDrawKarnaugh{highlight, labels}
+## faststat
+StatCreateRaw StatCreateRawUnsorted => \StatDefineDataset{data, sort}
+StatCreateRawRepeat StatCreateFreqLists => \StatDefineDataset{data, weights}
+StatCreateFreq StatCreateFreqTable StatCreateCategorical StatCreateCategoricalLists => \StatDefineDataset{freq-table}
+StatCreateFreqFromTally StatCreateCategoricalRaw => \StatDefineDataset{data}; tần số ở trường Dataset.freqs
+StatCreateRelFreq StatCreateRelFreqLists => \StatDefineDataset{relative-table}
+StatCreateCumFreq => \StatDefineDataset{cumulative}
+StatCreateCumRelFreq => \StatDefineDataset{cumulative, relative}
+StatCreateRawRange => \StatDefineDataset{lower, upper, step-size}
+StatCreateRawMatrix => \StatDefineDataset{table, column}
+StatCreateGrouped StatCreateGroupedBounds StatCreateGroupedLists StatCreateGroupedTable => \StatDefineGrouped{bins, freqs, closed}
+StatCreateGroupedRelFreq StatCreateGroupedRelFreqLists => \StatDefineGrouped{bins, relative-freqs}
+StatCreateGroupedCumFreq StatCreateGroupedCumFreqUpper => \StatDefineGrouped{bins, cumulative-freqs}
+StatCreateGroupedDensity => \StatDefineGrouped{bins, densities}
+StatCreateGroupedMidpoints StatCreateGroupedMidpointsLists => \StatDefineGrouped{midpoints, freqs}
+StatCreateGroupedUniform => \StatDefineGrouped{start, width, freqs}
+StatCreateGroupedFromDiscreteBins StatGroupRaw StatDiscretize => \StatDefineGrouped{dataset, start, width}
+StatRebin => \StatDefineGrouped{grouped, bins}
+StatCreateBivariate StatCreateBivariateLists => \StatDefineBivariate{x-vals, y-vals}
+StatCreateBivariateWeighted => \StatDefineBivariate{x-vals, y-vals, weights}
+StatZipBivariate => \StatDefineBivariate{x-data, y-data}
+StatMapBivariate => \StatDefineBivariate{bivariate, x-map, y-map}
+StatExtractAxis => trường Bivariate.x-vals, Bivariate.y-vals
+StatCreateContingency => \StatDefineContingency{counts, row-labels, col-labels}
+StatCellAt StatMapCells StatMapRows => trường Contingency.cells
+StatRowTotal => trường Contingency.row-totals
+StatColTotal StatMarginalize => trường Contingency.col-totals
+StatExpectedCellAt => trường Contingency.expected
+StatConditionalSlice => trường Contingency.slice của \StatSolveContingency{counts, given}
+StatCreateSeries StatCreateSeriesLists => \StatDefineSeries{values, labels}
+StatCreateMultiSeries => \StatDefineSeries{columns, labels}
+StatConcatSeries => \StatDefineSeries{series, op=concat, with}
+StatExtractSeries => \StatDefineSeries{series, op=pick, with}
+StatMapMultiSeries StatLabelAt => trường Series.values, Series.labels
+StatGrowthAbs => trường Series.growth
+StatGrowthRate => trường Series.growth-rate
+StatCreateRV StatCreateRVLists StatCreateRVTable StatCreateRVAutoLast => chuyển sang fastprob: \ProbDefineRV{probabilities}
+StatCreateRVCumDist => chuyển sang fastprob: \ProbDefineRV{cumulative}
+StatCreateBinomial => chuyển sang fastprob: \ProbDefineDistribution{kind=binomial, n, p}
+StatCreateBernoulli => chuyển sang fastprob: \ProbDefineDistribution{kind=bernoulli, p}
+StatCreateDiscreteUniform => chuyển sang fastprob: \ProbDefineDistribution{kind=uniform, lower, upper}
+StatCreateGeometricTruncated => chuyển sang fastprob: \ProbDefineDistribution{kind=geometric, p, max-k}
+StatCreateHypergeometric => chuyển sang fastprob: \ProbDefineDistribution{kind=hypergeom, population, successes, draws}
+StatConvolutionRV => chuyển sang fastprob: \ProbDefineRV{summands}
+StatProbEq => trường RV.pmf-at của \ProbSolveRV{probabilities, at}
+StatProbLe StatProbLt => trường RV.cdf-at của \ProbSolveRV{probabilities, at}
+StatProbGe StatProbGt => trường RV.sf-at của \ProbSolveRV{probabilities, at}
+StatProbBetween => hiệu hai trường RV.cdf-at
+StatMode => trường Dataset.modes
+StatCV => trường Dataset.cv
+StatQuartile StatExprQuartile => trường Dataset.quartiles của \StatSolveDataset{data, quantile-method}
+StatDecile => trường Dataset.deciles
+StatPercentile => trường Dataset.percentiles; một mức bất kỳ: Dataset.quantile của \StatSolveDataset{data, at}
+StatGroupQuantiles => trường Grouped.quartiles, Grouped.deciles, Grouped.quantile
+StatTrimmedMean => trường Dataset.trimmed-mean của \StatSolveDataset{dataset, op=trim, trim}
+StatOutliers StatOutlierCount => trường Dataset.outliers
+StatOutlierBounds => trường Dataset.fences
+StatExprMean => trường Dataset.mean
+StatExprMedian => trường Dataset.median
+StatExprVarPop => trường Dataset.variance
+StatValAt StatGetRaw => trường Dataset.values
+StatFreqAt StatFreqOf => trường Dataset.freqs, Dataset.freq-at
+StatCumFreqAt StatCumFreqOf => trường Dataset.cumulative, Dataset.count-at
+StatRelFreqAt StatPercentAt => trường Dataset.relative, Grouped.percents
+StatLowerAt => trường Grouped.lowers
+StatUpperAt => trường Grouped.uppers
+StatBinWidthAt => trường Grouped.widths
+StatDensityAt => trường Grouped.densities
+StatGroupCount => trường Grouped.freqs.count
+StatModalClass => trường Grouped.modal-class
+StatGetMetrics => mọi trường của Dataset, Grouped, Bivariate
+StatVarX => trường Bivariate.var-x
+StatVarY => trường Bivariate.var-y
+StatSDX => trường Bivariate.sd-x
+StatSDY => trường Bivariate.sd-y
+StatPredictY => trường Bivariate.predicted của \StatSolveBivariate{x-vals, y-vals, at}
+StatSort => \StatDefineDataset{dataset, op=sort, sort=ascending}
+StatFilter => \StatDefineDataset{dataset, op=filter, where}
+StatSlice => \StatDefineDataset{dataset, op=slice, where}
+StatTopK => \StatDefineDataset{dataset, op=top, sizes}
+StatTransformMap => \StatDefineDataset{dataset, op=map, expr}
+StatTransformLinear => \StatDefineDataset{dataset, op=linear, linear}
+StatCenter => \StatDefineDataset{dataset, op=center}
+StatStandardize => \StatDefineDataset{dataset, op=standardize}
+StatScaleMinMax => \StatDefineDataset{dataset, op=min-max}
+StatTrimPercent => \StatDefineDataset{dataset, op=trim, trim}
+StatTrimOutliers => \StatDefineDataset{dataset, op=trim-outliers}
+StatMerge => \StatDefineDataset{dataset, op=merge, with}
+StatAppend => \StatDefineDataset{dataset, op=append, with}
+StatExpandToRaw => \StatDefineDataset{dataset, op=expand}
+StatNormalizeWeights => trường Dataset.relative
+StatPlotCoords => \begin{TCFigure}[axes, ticks, axis-labels]
+StatPlotHistogram StatMapHistRects => \StatDrawGrouped{view=histogram, by=density, show-values}
+StatPlotOgive => \StatDrawGrouped{view=ogive, by=relative}
+StatPlotPie StatMapPieSlices => \StatDrawDataset{view=pie, labels, show-values}
+StatPlotScatter => \StatDrawBivariate{view=regression, show}
+StatPlotStepCDF StatMapStepCDF => \StatDrawDataset{view=cdf}
+StatExportCoords => \StatExport{format=tikz}
+StatClone StatCopyMeta StatCountDatasets StatDebugDump StatExportBoxSummary StatExportContingencyMatrix StatExportDelimited StatExportForPlotEngine StatExportFreqPolygon StatExportHistRects StatExportOgiveCoords StatExportPieAngles StatExportRegressionSegment StatExportScatterCoords StatExportStepCDF StatExportTickSpecs StatGetMeta StatGetType StatHasMetaF StatHasMetaT StatHasMetaTF StatIfExistF StatIfExistT StatIfExistTF StatIfTypeF StatIfTypeT StatIfTypeTF StatInitEmpty StatIsValidF StatIsValidT StatIsValidTF StatListDatasets StatPurgePrefix StatRebuildCache StatRemoveMeta StatRename StatSerialize StatSetDefaultMeta StatSetMeta StatValidate StatAssertCompatibleF StatAssertCompatibleT StatAssertCompatibleTF => tiện ích
+## fasttrig
+TrigAngle TrigConvert => \TrigSolveAngle{angle, unit}
+TrigFromValue => \TrigSolveAngle{ratio-name=sin, value, quadrant, domain}
+TrigSolveEq => \TrigSolveEquation{eq, var, domain, unit}
+TrigSolveIneq => \TrigSolveInequality{ineq, var, domain}
+TrigParamEq => \TrigSolveCondition{eq, param, count, domain}
+TrigRootSet => \TrigSolveRootSet{families}
+TrigCombineRoots => \TrigSolveRootSet{roots-of}
+TrigExcludeRoots => \TrigSolveRootSet{roots-of, exclude}
+TrigFilterDomain => \TrigSolveRootSet{roots-of, domain}
+TrigIdentity TrigReduce => \TrigSolveTransform{expr, form-of=reduced}
+TrigVerify => \TrigSolveTransform{left, right}
+TrigWave => \TrigSolveWave{expr, domain}
+TrigExtrema => trường Wave.min-val, Wave.max-val
+TrigModel => \TrigSolveWave{radius, center-height, period, at}, \TrigSolveWave{amplitude, period, phase}, \TrigSolveWave{eye-height, distance, angles}
+TrigTriangle => \TrigSolveTriangle{sides, angles, branch}
+TrigDrawUnitCircle TrigDrawBaseCircle => \TrigDrawAngle{view=unit-circle, show, labels}
+TrigDrawDirectedArc => \TrigDrawAngle{view=arc}
+TrigDrawAxisLine => \TrigDrawAngle{view=axis-line}
+TrigDrawPoints => \TrigDrawRootSet{show, labels}
+TrigDrawWave => \TrigDrawWave{view=graph, with, fill, show}
+TrigDrawModel => \TrigDrawWave{view=scene}
+TrigDrawTriangle => \TrigDrawTriangle{show, labels}
+TrigExportCoords => \TrigExport{format=tikz}
