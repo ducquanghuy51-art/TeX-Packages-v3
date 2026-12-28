@@ -50,6 +50,7 @@ def search_index(data):
     """[loại, tên, mô tả, đường dẫn] cho ô tìm kiếm."""
     rows = []
     for name, package in data["compute"].items():
+        rows.append(["Gói", name, package["meaning"], f"/tinh-toan/{name}"])
         for thing in package["objects"]:
             route = f"/tinh-toan/{name}/{thing['name']}"
             verbs = ["Solve"] + (["Draw"] if thing["draw"] else [])
@@ -60,7 +61,7 @@ def search_index(data):
         route = f"/kieu-sach/lenh-chung/{x['id']}"
         rows += [["Lệnh", f"\\{x['command']}", x["about"], route], *(["Khóa", k["key"], f"{k['about'] or 'khóa của lệnh sách'} ({x['command']})", route] for k in x["keys"])]
     rows += [["Kiểu sách", s["id"], s["meaning"], f"/kieu-sach/{s['id']}"] for s in data["styles"].values()]
-    rows += [["Demo", d["title"], ", ".join(d["uses"]), f"/demo/{d['id']}"] for d in data["demos"].values()]
+    rows += [["Demo", d["title"], f"{d['about']} ({', '.join(d['uses'])})", f"/demo/{d['id']}"] for d in data["demos"].values()]
     rows += [["Bài", p["title"], "", f"/{p['area']}/{p['id']}"] for p in data["pages"].values()]
     for module in data["reference"]["functions"].values():
         rows += [["Hàm", name, f"{module['title']} ({module['file']})", f"/dev/ham/{module['id']}"] for f in module["functions"] for name, _ in f["names"]]

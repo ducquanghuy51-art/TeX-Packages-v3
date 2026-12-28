@@ -291,8 +291,8 @@ async function route() {
 const plain = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
 let hits = [], chosen = 0;
 function search() {
-  const words = plain($("#query").value).split(/\s+/).filter(Boolean);
-  const score = (row) => { const name = plain(row[1]), all = name + " " + plain(row[2]); return words.every((w) => all.includes(w)) ? (name === words[0] || name === "\\" + words[0] ? 0 : name.startsWith(words[0]) ? 1 : name.includes(words[0]) ? 2 : 3) : -1; };
+  const words = plain($("#query").value).split(/\s+/).filter(Boolean), phrase = words.join(" ");
+  const score = (row) => { const name = plain(row[1]), all = name + " " + plain(row[2]); return words.every((w) => all.includes(w)) ? (name.replace(/^\\/, "") === phrase.replace(/^\\/, "") ? 0 : name.startsWith(phrase) ? 1 : name.includes(phrase) ? 2 : all.includes(phrase) ? 3 : 4) : -1; };
   hits = words.length ? GUIDE.data.index.search.map((r) => [score(r), r]).filter((x) => x[0] >= 0).sort((a, b) => a[0] - b[0]).slice(0, 30).map((x) => x[1]) : [];
   chosen = 0;
   $("#hits").innerHTML = hits.map((r, i) => `<a href="#${r[3]}" class="${i ? "" : "on"}"><span>${r[0]}</span><div>${["Lệnh", "Khóa", "Hàm"].includes(r[0]) ? `<code>${esc(r[1])}</code>` : esc(r[1])}<small>${esc(r[2])}</small></div></a>`).join("")
@@ -334,6 +334,7 @@ document.addEventListener("change", (event) => {
 document.addEventListener("keydown", (event) => {
   if (event.key === "/" && !event.target.matches("input,select,textarea") && !$("#search").open) { event.preventDefault(); openSearch(); }
   if (!$("#search").open) return;
+  if (event.key === "Escape") { event.preventDefault(); $("#search").close(); }
   if (event.key === "Enter" && hits[chosen]) { event.preventDefault(); if (location.hash === "#" + hits[chosen][3]) route(); else location.hash = hits[chosen][3]; }
   if (["ArrowDown", "ArrowUp"].includes(event.key) && hits.length) {
     event.preventDefault();

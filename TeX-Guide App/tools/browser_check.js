@@ -57,6 +57,12 @@ const PICK = { "/dev/ham/tccore-rat": "ham", "/dev/khoa": "khoa", "/dev/hop-dong
     await page.click("#open-search");
     await page.fill("#query", "so do cay");
     if (!(await page.locator("#hits a").count())) problems.push(`${label}: tìm 'so do cay' không ra kết quả`);
+    for (const [word, first] of [["dao ham", "/tinh-toan/fastfunc/Calculus"], ["fastgeo", "/tinh-toan/fastgeo"], ["quy hoach", "/tinh-toan/fastlinalg"], ["tc_rat_add", "/dev/ham/tccore-rat"], ["kien truc", "/dev/kien-truc"], ["BookQuestion", "/kieu-sach/lenh-chung/question"]]) {
+      await page.fill("#query", word);
+      const got = await page.locator("#hits a").evaluateAll((a) => a.length ? a[0].getAttribute("href").slice(1) : "không có");
+      if (got !== first) problems.push(`${label}: tìm '${word}' ra ${got}, đáng lẽ ${first}`);
+    }
+    await page.fill("#query", "so do cay");
     if (shots) await page.screenshot({ path: path.join(shots, `${label}-tim-kiem.png`) });
     await page.close();
   }));
