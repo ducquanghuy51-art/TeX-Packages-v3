@@ -5,7 +5,7 @@
 
 ## 1. Tóm tắt
 
-- Một trang web tĩnh trong `TeX-Guide App/`, mở bằng trình duyệt, không cần cài TeX hay máy chủ.
+- Một trang web tĩnh trong `TeX-Guide App/`, xem online trên GitHub Pages, không cần cài gì; tải về vẫn mở được ngoại tuyến.
 - Phần tra cứu sinh từ mã nguồn. Chỉ lời giải thích và ví dụ là viết tay.
 - Mã hiện trên trang chính là mã đã biên dịch ra hình và số liệu đặt cạnh nó.
 - Làm trọn một lát mỏng trước, bạn duyệt trên app thật rồi mới nhân ra toàn bộ.
@@ -112,7 +112,15 @@ TeX-Guide App/
 1. `tools/` đọc hai thư viện, tạo dữ liệu tra cứu.
 2. GitHub Actions (`tg-app.yml`, tệp mới) biên dịch ví dụ và demo, lấy hình cùng giá trị từng trường.
 3. `tools/` ghép dữ liệu, hình và `site/` thành app hoàn chỉnh.
-4. CI đưa app lên nhánh `ci-report`, thư mục `previews/<nhánh>/guide/`; `main` không chứa tệp sinh ra.
+4. Trên `main`: CI đưa app lên GitHub Pages. Trên nhánh khác: app nằm ở `ci-report`, thư mục `previews/<nhánh>/guide/`, để xem trước khi gộp. `main` không chứa tệp sinh ra.
+
+### Cập nhật theo các gói
+
+- Địa chỉ dự kiến: `https://ducquanghuy51-art.github.io/TeX-Packages-v3/`.
+- Mỗi lần `main` đổi ở một trong hai thư viện, ở `TeX-Guide App/` hoặc ở kịch bản Atlas, CI dựng lại app rồi thay bản online.
+- Khóa, lệnh, hàm, hình, số liệu tự đổi theo mã. Lời giải thích viết tay thì không; CI báo lỗi khi đối tượng mới chưa có lời giới thiệu hoặc ví dụ.
+- Dựng lỗi thì bản online cũ giữ nguyên. App ghi mã commit và ngày dựng ở chân trang.
+- Bật một lần trong GitHub: Settings, Pages, mục Source chọn "GitHub Actions".
 
 Không dùng framework, không có bước đóng gói JavaScript. Dữ liệu và hình chia theo gói, chỉ tải khi mở. App không sửa tệp nào trong hai thư viện.
 
@@ -131,7 +139,7 @@ App ghi rõ mã commit đã dùng để dựng, để biết số liệu thuộc
 | Thẻ | Nội dung | Xong khi |
 | :--- | :--- | :--- |
 | **G-1** | Đường ống: đọc mã nguồn, biên dịch ví dụ trên CI, ghép app | gói xác suất có hình và số liệu thật |
-| **G-2** | Lát mỏng theo mẫu A: Tổng quan, gói xác suất, 3 kiểu sách (01, 04, 07), 1 demo kết hợp, trang đường đi của lệnh | **bạn duyệt trên app thật** |
+| **G-2** | Lát mỏng theo mẫu A, đưa lên online: Tổng quan, gói xác suất, 3 kiểu sách (01, 04, 07), 1 demo kết hợp, trang đường đi của lệnh | **bạn duyệt trên app thật** |
 | **G-3** | Đủ 10 gói tính toán, hình Atlas, theme | 50/50 đối tượng có ví dụ chạy được |
 | **G-4** | Đủ 14 kiểu sách và 27 lệnh `Book*` | kiểu nào cũng xem được trang, bảng màu, lệnh riêng |
 | **G-5** | Đủ 5 demo | đổi được kiểu sách và bản giáo viên/học sinh |
@@ -153,9 +161,9 @@ App ghi rõ mã commit đã dùng để dựng, để biết số liệu thuộc
 | :--- | :--- | :--- |
 | 1 | Giao diện | mẫu A (**đã chốt**) |
 | 2 | Người xem trước mắt | làm cho bạn trước, viết phần người dùng đủ rõ để giới thiệu rộng sau |
-| 3 | Nơi xem | mở tại máy và một liên kết riêng tư trên claude.ai; chưa bật GitHub Pages |
+| 3 | Nơi xem | online trên GitHub Pages, ai có địa chỉ cũng xem được (**theo yêu cầu của bạn ngày 2026-12-28**) |
 | 4 | Bản đầu | lát mỏng ở G-2, duyệt xong mới làm G-3 trở đi |
 | 5 | Tên thư mục và tên app | `TeX-Guide App`, "TeX Guide" |
 | 6 | Danh sách demo | 5 demo ở mục 3; bạn có thể thêm hoặc đổi |
 
-Duyệt nguyên trạng thì trả lời "duyệt plan-018". Muốn đổi thì ghi số thứ tự và ý bạn, ví dụ "3: bật GitHub Pages".
+Duyệt nguyên trạng thì trả lời "duyệt plan-018". Muốn đổi thì ghi số thứ tự và ý bạn, ví dụ "6: thêm demo về hình học".
