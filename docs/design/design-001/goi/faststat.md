@@ -5,7 +5,7 @@ Sinh bằng `python3 docs/design/design-001/kiem.py`; sửa ở `cach-viet-moi.t
 | Phần | Số lượng |
 | :--- | :--- |
 | 1. Lệnh cũ | 195: 148 có cách viết mới, 20 đã có cách khác thay, 27 đề nghị không khôi phục |
-| 2. Khóa cũ, đếm theo từng họ | 167 |
+| 2. Khóa cũ, đếm theo từng họ | 165 |
 | 3. Giá trị lựa chọn cũ | 57 |
 | 4. Trường kết quả cũ | 56 |
 | 5. Gói hiện nay | 4 đối tượng, 12 lệnh, 12 khóa, 32 trường |
@@ -436,7 +436,7 @@ Dùng ở: `\StatSetup`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `backend / exact`, `backend / fp`, `backend / l3fp` | ? |  |
+| `backend` | không giữ: gói tự chọn cách tính, không để người viết chọn |  |
 | `locale` | `locale` |  |
 | `on-error` | `on-error` |  |
 

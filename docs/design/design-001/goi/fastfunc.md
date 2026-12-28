@@ -5,7 +5,7 @@ Sinh bằng `python3 docs/design/design-001/kiem.py`; sửa ở `cach-viet-moi.t
 | Phần | Số lượng |
 | :--- | :--- |
 | 1. Lệnh cũ | 97: 88 có cách viết mới, 7 đã có cách khác thay, 2 đề nghị không khôi phục |
-| 2. Khóa cũ, đếm theo từng họ | 196 |
+| 2. Khóa cũ, đếm theo từng họ | 194 |
 | 3. Giá trị lựa chọn cũ | 54 |
 | 4. Trường kết quả cũ | 92 |
 | 5. Gói hiện nay | 4 đối tượng, 12 lệnh, 18 khóa, 18 trường |
@@ -19,16 +19,16 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 
 | Lệnh cũ | Công dụng | Gói hiện nay | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- | :--- | :--- |
-| `\CalcClear`<br>`` \CalcClear{f} `` | Xóa toàn bộ workspace hoặc danh sách đối tượng chỉ định | lệnh chung | ? |  |
+| `\CalcClear`<br>`` \CalcClear{f} `` | Xóa toàn bộ workspace hoặc danh sách đối tượng chỉ định | lệnh chung | giữ: `\CalcClear{id}` |  |
 | `\CalcClearWorkspace` | Xóa toàn bộ workspace hoặc danh sách đối tượng chỉ định | lệnh chung | `\CalcClear{}`: không ghi `id` thì xóa hết đối tượng của gói |  |
-| `\CalcDeleteFunction`<br>`` \CalcDeleteFunction{f} `` | Xóa 1 hàm số (khuyến nghị dùng \CalcClear{ }) | lệnh chung | ? |  |
-| `\CalcLoud` | Chuyển lỗi fastcalc thành cảnh báo nhẹ hoặc khôi phục báo lỗi | lệnh chung | ? |  |
-| `\CalcQuiet` | Chuyển lỗi fastcalc thành cảnh báo nhẹ hoặc khôi phục báo lỗi | lệnh chung | ? |  |
+| `\CalcDeleteFunction`<br>`` \CalcDeleteFunction{f} `` | Xóa 1 hàm số (khuyến nghị dùng \CalcClear{ }) | lệnh chung | `\CalcClear{id}` |  |
+| `\CalcLoud` | Chuyển lỗi fastcalc thành cảnh báo nhẹ hoặc khôi phục báo lỗi | lệnh chung | `\CalcSetup{on-error=error}` |  |
+| `\CalcQuiet` | Chuyển lỗi fastcalc thành cảnh báo nhẹ hoặc khôi phục báo lỗi | lệnh chung | `\CalcSetup{on-error=warning}` |  |
 | `\CalcRequireVersion`<br>`` \CalcRequireVersion{0.1.0} `` | Tra cứu phiên bản/ngày phát hành và kiểm tra tương thích tối thiểu | đã bỏ | đã thay: ngày tối thiểu viết ở `\usepackage{gói}[năm/tháng/ngày]` của LaTeX |  |
-| `\CalcScopeBegin` | Cô lập phạm vi khai báo đối tượng hàm số | lệnh chung | `\begin{CalcScope}[…]` |  |
-| `\CalcScopeEnd` | Cô lập phạm vi khai báo đối tượng hàm số | lệnh chung | `\end{CalcScope}` |  |
-| `\CalcSet`<br>`` \CalcSet{backend=l3fp} `` | Chọn backend (l3fp/lua), on-error (error/warning/silent), locale | lệnh chung | ? |  |
-| `\CalcSetLocale`<br>`` \CalcSetLocale{vi} `` | Chuẩn hóa dấu thập phân ,/. theo ngôn ngữ | lệnh chung | ? |  |
+| `\CalcScopeBegin` | Bắt đầu một phạm vi: đối tượng khai bên trong không lọt ra ngoài | lệnh chung | `\begin{CalcScope}[…]` |  |
+| `\CalcScopeEnd` | Kết thúc phạm vi | lệnh chung | `\end{CalcScope}` |  |
+| `\CalcSet`<br>`` \CalcSet{backend=l3fp} `` | Chọn backend (l3fp/lua), on-error (error/warning/silent), locale | lệnh chung | `\CalcSetup{khóa=giá trị}` |  |
+| `\CalcSetLocale`<br>`` \CalcSetLocale{vi} `` | Chuẩn hóa dấu thập phân ,/. theo ngôn ngữ | lệnh chung | `\CalcSetup{locale=vi}` |  |
 | `\CalcSetup`<br>`` \CalcSetup{backend=l3fp} `` | Chọn backend (l3fp/lua), on-error (error/warning/silent), locale | lệnh chung | giữ: `\CalcSetup{khóa=giá trị}` |  |
 | `\CalcSetupPop` | Lưu/khôi phục ngăn xếp cấu hình (backend, on-error, locale) | lệnh chung | `\end{CalcScope}` |  |
 | `\CalcSetupPush` | Lưu/khôi phục ngăn xếp cấu hình (backend, on-error, locale) | lệnh chung | `\begin{CalcScope}[khóa=giá trị]`: thiết lập chỉ có tác dụng trong môi trường |  |
@@ -61,12 +61,12 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 | `\CalcGetConcavity`<br>`` \CalcGetConcavity{conc}[func=f, range={-2,2}] `` | Xét khoảng lồi/lõm ($f''$) và nhận diện tính chẵn/lẻ | một phần: có điểm uốn, không có khoảng lồi lõm | trường Function.concavity, Function.inflections |  |
 | `\CalcGetContinuity`<br>`` \CalcGetContinuity{pwc}[func=pw] `` | Kiểm tra liên tục (jump/removable) & đạo hàm 1 phía tại điểm nối | đủ: Function | trường Function.continuity |  |
 | `\CalcGetCurvePath`<br>`` \CalcGetCurvePath{cp}[func=f, range={-2.5,2.5}, samples=50] `` | Sinh các nhánh tọa độ trơn để vẽ đồ thị (tự ngắt tại tiệm cận) | một phần: trường path, analysis | trường Curve.path |  |
-| `\CalcGetDifferentiability`<br>`` \CalcGetDifferentiability{pwd}[func=pw] `` | Lệnh công khai thuộc src/fastcalc-user.sty (fastcalc.sty). | mất | trường Function.differentiability |  |
+| `\CalcGetDifferentiability`<br>`` \CalcGetDifferentiability{pwd}[func=pw] `` | Xét hàm nhiều công thức có đạo hàm tại điểm nối hay không | mất | trường Function.differentiability |  |
 | `\CalcGetDomain`<br>`` \CalcGetDomain{dom}[func=r] `` | Tìm tập xác định và các điểm loại trừ/gián đoạn | đủ: Function | trường Function.domain |  |
 | `\CalcGetLimit`<br>`` \CalcGetLimit{lim}[func=r, at=inf] `` | Tính giới hạn tại điểm hoặc $\pm\infty$ (`dir=+ \ | một phần: mất giới hạn một phía | `\CalcSolveCalculus{op=limit, function, at, side}` |  |
 | `\CalcGetSpecialPoints`<br>`` \CalcGetSpecialPoints{sp}[func=f] `` | Tìm nghiệm $f(x)=0$, cực trị, điểm uốn và giao trục $Oy$ | một phần: nghiệm và cực trị | trường Function.roots, Function.extrema, Function.inflections |  |
 | `\CalcGetSummary`<br>`` \CalcGetSummary{sum}[func=f] `` | Tóm tắt loại hàm, tính chẵn/lẻ và biểu thức đạo hàm $f'(x)$ | một phần: đọc từng trường | mọi trường của Function |  |
-| `\CalcGetSymmetry`<br>`` \CalcGetSymmetry{sym}[func=f, range={-5,5}] `` | Lệnh công khai thuộc src/fastcalc-user.sty (fastcalc.sty). | đủ: Function | trường Function.symmetry |  |
+| `\CalcGetSymmetry`<br>`` \CalcGetSymmetry{sym}[func=f, range={-5,5}] `` | Xét tính chẵn lẻ, tuần hoàn, tâm và trục đối xứng | đủ: Function | trường Function.symmetry |  |
 | `\CalcGetValueTable`<br>`` \CalcGetValueTable{vt}[func=h, x_list={-1,0,1,2}] `` | Lập bảng giá trị $(x, f(x))$ theo danh sách hoặc bước nhảy | mất | trường Function.value của `\CalcSolveFunction{expr, at}`; bảng vẽ bằng `\CalcDrawFunction{view=value-table}` |  |
 | `\CalcGetVariationTable`<br>`` \CalcGetVariationTable{vt}[func=f] `` | Tính dữ liệu bảng biến thiên 3 hàng (kèm độ lồi/lõm nếu bật) | mất | `\CalcDrawFunction{view=variation-table}` |  |
 
@@ -75,7 +75,7 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 | Lệnh cũ | Công dụng | Gói hiện nay | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- | :--- | :--- |
 | `\CalcGetCurveIntersections`<br>`` \CalcGetCurveIntersections{ci}[f1=f1, f2=f2, range={-2.3,1.0}] `` | Tìm giao điểm 2 đường cong bất kỳ và quỹ đạo hàm ngược $f^{-1}$ | mất | `\CalcSolveCalculus{op=intersections, between, domain}` |  |
-| `\CalcGetInverse`<br>`` \CalcGetInverse{inv}[func=g, range={0,2}] `` | Lệnh công khai thuộc src/fastcalc-user.sty (fastcalc.sty). | mất | `\CalcDefineFunction{inverse-of}` |  |
+| `\CalcGetInverse`<br>`` \CalcGetInverse{inv}[func=g, range={0,2}] `` | Tìm hàm ngược trên một khoảng đơn điệu | mất | `\CalcDefineFunction{inverse-of}` |  |
 | `\CalcGetLineRelation`<br>`` \CalcGetLineRelation{rel}[first=l1, second=l2] `` | Xét song song / cắt nhau / vuông góc giữa 2 đường thẳng | mất | `\CalcSolveCalculus{op=line-relation, between}`, trường Calculus.relation |  |
 | `\CalcGetNormal`<br>`` \CalcGetNormal{norm}[func=f, at=2] `` | Pháp tuyến, diện tích mặt tròn xoay và trọng tâm hình phẳng | mất | `\CalcSolveCalculus{op=normal, function, at}` |  |
 | `\CalcGetOptimum`<br>`` \CalcGetOptimum{opt}[func=f, range={-2,2}] `` | Tìm GTLN / GTNN trên đoạn đóng hoặc khoảng mở | mất | `\CalcSolveCalculus{op=optimum, function, lower, upper, goal}` |  |
@@ -87,7 +87,7 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 | :--- | :--- | :--- | :--- | :--- |
 | `\CalcGetArcLength`<br>`` \CalcGetArcLength{arc}[func=u, from=0, to=1] `` | Tính độ dài cung cong (và diện tích mặt tròn xoay) | mất | `\CalcSolveCalculus{op=arc-length, function, lower, upper}` |  |
 | `\CalcGetArea`<br>`` \CalcGetArea{reg}[upper=f1, lower=f2, from=-1, to=2] `` | Tính diện tích hình phẳng giữa hai đồ thị và biên tô màu | một phần: op=area là tích phân có dấu, không phải diện tích | `\CalcSolveCalculus{op=area, between, lower, upper}` |  |
-| `\CalcGetCentroid`<br>`` \CalcGetCentroid{cen}[upper=u, from=-2, to=2] `` | Lệnh công khai thuộc src/fastcalc-user.sty (fastcalc.sty). | mất | `\CalcSolveCalculus{op=centroid, between, lower, upper}` |  |
+| `\CalcGetCentroid`<br>`` \CalcGetCentroid{cen}[upper=u, from=-2, to=2] `` | Tính trọng tâm hình phẳng giới hạn bởi hai đồ thị | mất | `\CalcSolveCalculus{op=centroid, between, lower, upper}` |  |
 | `\CalcGetConic`<br>`` \CalcGetConic{cinfo}[func=el] `` | Tính tiêu điểm, đỉnh, tâm sai, đường chuẩn và nhánh Conic | đủ: Curve eq | trường Curve.conic-type, Curve.center, Curve.foci |  |
 | `\CalcGetKinematics`<br>`` \CalcGetKinematics{kin}[func=s, from=0, to=2] `` | Phân tích chuyển động $s-v-a$, quãng đường và tăng/giảm tốc | mất | `\CalcSolveCalculus{op=kinematics, function, at}` |  |
 | `\CalcGetODE`<br>`` \CalcGetODE{ode}[func=odefn, x0=0, y0=1, step=0.2, steps=8, range={-1,2}, field={-1,2,8,8}] `` | Giải gần đúng phương trình vi phân bằng Euler & sinh trường hướng | đủ: ODE (Runge-Kutta bậc 4) | `\CalcSolveODE{eq, initial, upper, step-size, method=euler}` |  |
@@ -96,7 +96,7 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 | `\CalcGetParametricAnalysis`<br>`` \CalcGetParametricAnalysis{pa}[func=f, rhs={2,1}] `` | Biện luận số nghiệm phương trình $f(x) = \alpha m + \beta$ | một phần: trường path, analysis | `\CalcSolveCondition{kind=roots, function, rhs, param}`, trường Condition.cases |  |
 | `\CalcGetRiemann`<br>`` \CalcGetRiemann{riem}[func=u, from=0, to=2, n=6, method=trapezoid] `` | Tính tổng Riemann (trái, phải, giữa, hình thang) và độ lệch | mất | `\CalcSolveCalculus{op=riemann, function, lower, upper, steps, sample}` |  |
 | `\CalcGetSolid`<br>`` \CalcGetSolid{sol}[outer=u, axis={y=0}, from=0, to=4, sections=6] `` | Tính thể tích khối tròn xoay (đĩa, vòng đệm, vỏ trụ) & lát cắt | mất | `\CalcSolveCalculus{op=volume, between, lower, upper, axis, method}` |  |
-| `\CalcGetSurfaceArea`<br>`` \CalcGetSurfaceArea{surf}[func=u, from=0, to=2] `` | Lệnh công khai thuộc src/fastcalc-user.sty (fastcalc.sty). | mất | `\CalcSolveCalculus{op=surface-area, function, lower, upper, axis}` |  |
+| `\CalcGetSurfaceArea`<br>`` \CalcGetSurfaceArea{surf}[func=u, from=0, to=2] `` | Tính diện tích mặt tròn xoay | mất | `\CalcSolveCalculus{op=surface-area, function, lower, upper, axis}` |  |
 | `\CalcGetTaylor`<br>`` \CalcGetTaylor{tay}[func=ex, at=0, order=3] `` | Khai triển đa thức Taylor/Maclaurin bậc $\le 15$ và sai số Lagrange | đủ: Calculus op | `\CalcSolveCalculus{op=taylor, function, at, order}` |  |
 | `\CalcQuerySolutionsAt`<br>`` \CalcQuerySolutionsAt{f}{0}[\nsol] `` | Đếm nhanh số nghiệm của $f(x) = m$ tại một giá trị $m$ cụ thể | mất | trường Calculus.count của `\CalcSolveCalculus{op=intersections, between}` |  |
 
@@ -106,15 +106,15 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 | :--- | :--- | :--- | :--- | :--- |
 | `\CalcCountRecords`<br>`` \CalcCountRecords{sp}{extrema}[\nExt] `` | Đếm số lượng bản ghi trong danh sách | mất | đã thay: `\CalcVal{f.extrema.count}`; mọi trường danh sách đều có count |  |
 | `\CalcExportTable`<br>`` \CalcExportTable { pwc } { junctions } [ cols = { x_display , kind } ] `` | Tự động dựng bảng tabular từ danh sách bản ghi | mất | đã thay: `\CalcExport{format=csv}`, `\CalcExport{format=json}` |  |
-| `\CalcField`<br>`` \CalcField{x_display} `` | Đọc nhanh trường của bản ghi hiện tại (không cần #1) | lệnh chung | ? |  |
-| `\CalcFormatNumber`<br>`` \CalcFormatNumber{3.14159} `` | Định dạng số theo Locale và in \left\{\begin{array}...\end{array}\right. | lệnh chung | ? |  |
+| `\CalcField`<br>`` \CalcField{x_display} `` | Đọc nhanh trường của bản ghi hiện tại (không cần #1) | lệnh chung | `\CalcVal{f.extrema.1}`: đọc từng phần tử của trường danh sách theo số thứ tự |  |
+| `\CalcFormatNumber`<br>`` \CalcFormatNumber{3.14159} `` | Định dạng số theo Locale và in \left\{\begin{array}...\end{array}\right. | lệnh chung | `\CalcPrint{from=id.trường, form, decimals}`; số viết theo `locale` |  |
 | `\CalcGet`<br>`` \CalcGet{opt.max_display}[into=\Mval] `` | Đọc giá trị chuỗi của trường (in trực tiếp hoặc lưu \m) | lệnh chung | giữ: `\CalcGet{from=id.trường, into=\tên}` |  |
 | `\CalcGetFP`<br>`` \CalcGetFP{opt}{max_val}[\Mfp] `` | Đọc giá trị số thập phân thuần túy (không ký hiệu khoa học) | một phần: trường value | trường Function.value của `\CalcSolveFunction{expr, at}`; bảng vẽ bằng `\CalcDrawFunction{view=value-table}` |  |
-| `\CalcPrint`<br>`` \CalcPrint[digits=2]{opt.max_val} `` | Lệnh công khai thuộc src/fastcalc-user.sty (fastcalc.sty). | lệnh chung | giữ: `\CalcPrint{from=id.trường, form, decimals}` |  |
-| `\CalcPrintPiecewise`<br>`` \CalcPrintPiecewise{pw} `` | Lệnh công khai thuộc src/fastcalc-user.sty (fastcalc.sty). | đã bỏ | ? |  |
-| `\CalcRecordGet`<br>`` \CalcRecordGet{#1}{x_display}[\rx] `` | Đọc trường của bản ghi #1 bên trong vòng lặp | lệnh chung | ? |  |
-| `\CalcVal`<br>`` \CalcVal{sum.derivative_tex} `` | Lệnh công khai thuộc src/fastcalc-user.sty (fastcalc.sty). | lệnh chung | giữ: `\CalcVal{id.trường}` |  |
-| `\CalcValStrict`<br>`` \CalcValStrict{opt.max_val} `` | Lệnh công khai thuộc src/fastcalc-user.sty (fastcalc.sty). | lệnh chung | đã thay: `\CalcVal`, luôn báo lỗi khi tên hoặc trường không có |  |
+| `\CalcPrint`<br>`` \CalcPrint[digits=2]{opt.max_val} `` | In giá trị một trường theo dạng số đã chọn | lệnh chung | giữ: `\CalcPrint{from=id.trường, form, decimals}` |  |
+| `\CalcPrintPiecewise`<br>`` \CalcPrintPiecewise{pw} `` | In hàm nhiều công thức dưới dạng hệ ngoặc nhọn | đã bỏ | `\CalcPrint{from=f.expr}`: hàm nhiều nhánh tự in thành hệ ngoặc nhọn |  |
+| `\CalcRecordGet`<br>`` \CalcRecordGet{#1}{x_display}[\rx] `` | Đọc trường của bản ghi #1 bên trong vòng lặp | lệnh chung | `\CalcVal{f.extrema.1}`: đọc từng phần tử của trường danh sách theo số thứ tự |  |
+| `\CalcVal`<br>`` \CalcVal{sum.derivative_tex} `` | Đọc giá trị một trường, dùng được trong biểu thức | lệnh chung | giữ: `\CalcVal{id.trường}` |  |
+| `\CalcValStrict`<br>`` \CalcValStrict{opt.max_val} `` | Đọc giá trị một trường, báo lỗi khi không có | lệnh chung | đã thay: `\CalcVal`, luôn báo lỗi khi tên hoặc trường không có |  |
 
 ### 7. Vẽ Tổng hợp, Khung nhìn & Hệ trục
 
@@ -187,8 +187,11 @@ Dùng ở: `\CalcNewFunction`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `domain`, `expr`, `params`, `var` | ? |  |
+| `domain` | `domain` |  |
+| `expr` | `expr` |  |
 | `name` | `id` |  |
+| `params` | `params` |  |
+| `var` | `var` |  |
 
 ### Họ khóa `pw_branch`
 
@@ -196,7 +199,8 @@ Dùng ở: `\CalcAddBranch`, `\CalcNewPiecewise`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `cond`, `expr` | ? |  |
+| `cond` | phần sau dấu hai chấm của `pieces` |  |
+| `expr` | phần trước dấu hai chấm của `pieces` |  |
 
 ### Họ khóa `fmt`
 
@@ -213,7 +217,7 @@ Dùng ở: `\CalcExportTable`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `cols`, `headers` | ? |  |
+| `cols`, `headers` | không giữ: chọn cột khi đọc tệp csv đã xuất |  |
 
 ### Họ khóa `calcget`
 
@@ -229,7 +233,38 @@ Dùng ở: `\CalcGetArcLength`, `\CalcGetArea`, `\CalcGetAsymptotes`, `\CalcGetC
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `adaptive`, `at`, `axis`, `closed`, `condition`, `count`, `direction`, `domain-crop`, `field`, `first`, `from`, `func`, `inner`, `lower`, `method`, `n`, `on`, `order`, `outer`, `param`, `radius`, `range`, `relation`, `rhs`, `samples`, `second`, `sections`, `shape`, `slope`, `step`, `steps`, `surface`, `through`, `to`, `upper`, `value`, `with`, `with-concavity`, `x-list`, `x0`, `y-clip`, `y0` | ? |  |
+| `adaptive`, `samples` | không giữ: gói tự chọn số điểm lấy mẫu |  |
+| `at` | `at` |  |
+| `axis` | `axis` |  |
+| `closed` | viết ở `domain`: ngoặc vuông là lấy mút, ngoặc tròn là không |  |
+| `condition` | `kind` của Condition |  |
+| `count` | `count` |  |
+| `direction` | `trend` |  |
+| `domain-crop`, `on`, `range` | `domain` |  |
+| `field` | `show`: giá trị `field`; khung là `window` |  |
+| `first`, `inner`, `lower`, `outer`, `second`, `upper`, `with` | `between` |  |
+| `from` | `lower` |  |
+| `func` | `function` |  |
+| `method` | `method`; kiểu tổng Riemann là `sample` |  |
+| `n` | `steps` |  |
+| `order` | `order` |  |
+| `param` | `param` |  |
+| `radius` | không giữ: phần dư Taylor tính theo khoảng đang xét |  |
+| `relation` | `relation` |  |
+| `rhs` | `rhs`; với phương trình vi phân là vế phải của `eq` |  |
+| `sections` | `slices` |  |
+| `shape` | `triangle-shape`, `extrema-sides` |  |
+| `slope` | `slope` |  |
+| `step` | `step-size`; với bảng giá trị thì viết danh sách ở `at` |  |
+| `steps` | `step-size`: bằng độ dài đoạn chia cho số bước |  |
+| `surface` | `\CalcSolveCalculus{op=surface-area, function, lower, upper}` |  |
+| `through` | `through` |  |
+| `to` | `upper` |  |
+| `value` | `value` |  |
+| `with-concavity` | không giữ: bảng biến thiên có hàng lồi lõm khi `show`: giá trị `concavity` |  |
+| `x-list` | `at`: nhận một danh sách giá trị |  |
+| `x0`, `y0` | `initial` |  |
+| `y-clip` | `window` của khung hình |  |
 
 ### Họ khóa `newobj`
 
@@ -237,8 +272,10 @@ Dùng ở: `\CalcNewComposite`, `\CalcNewTransform`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `inner`, `of`, `op`, `outer` | ? |  |
+| `inner`, `outer` | `compose`: hàm ngoài viết trước |  |
 | `name` | `id` |  |
+| `of` | `function` |  |
+| `op` | `change` |  |
 
 ### Họ khóa `shape`
 
@@ -246,8 +283,12 @@ Dùng ở: `\CalcNewAccumulation`, `\CalcNewPolyline`, `\CalcNewSpline`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `knots`, `of`, `vertices`, `x0`, `y0` | ? |  |
+| `knots` | `points` và `slopes` |  |
 | `name` | `id` |  |
+| `of` | `integral-of` |  |
+| `vertices` | `points` |  |
+| `x0` | `lower` |  |
+| `y0` | `start-value` |  |
 
 ### Họ khóa `pw`
 
@@ -255,7 +296,10 @@ Dùng ở: `\CalcAddBranch`, `\CalcNewPiecewise`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `branches`, `cond`, `expr`, `func` | ? |  |
+| `branches` | `pieces` |  |
+| `cond` | phần sau dấu hai chấm của `pieces` |  |
+| `expr` | phần trước dấu hai chấm của `pieces` |  |
+| `func` | không giữ: nhánh nào cũng khai ngay trong `pieces` |  |
 | `name` | `id` |  |
 
 ### Họ khóa `fastcalc`
@@ -264,7 +308,7 @@ Dùng ở: `\CalcLoud`, `\CalcPrintPiecewise`, `\CalcQuiet`, `\CalcRecordGet`, `
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `backend / l3fp`, `backend / lua`, `eval-engine / l3fp`, `eval-engine / lua` | ? |  |
+| `backend`, `eval-engine` | không giữ: gói tự chọn cách tính, không để người viết chọn |  |
 | `locale` | `locale` |  |
 | `on-error` | `on-error` |  |
 
@@ -274,7 +318,11 @@ Dùng ở: `\CalcGetCurveIntersections`, `\CalcGetLimit`, `\CalcGetNormal`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `at`, `dir`, `f1`, `f2`, `func`, `range` | ? |  |
+| `at` | `at` |  |
+| `dir` | `side`; vô cực viết thẳng ở `at` |  |
+| `f1`, `f2` | `between` |  |
+| `func` | `function` |  |
+| `range` | `domain` |  |
 
 ### Họ khóa `wiii`
 
@@ -282,8 +330,17 @@ Dùng ở: `\CalcGetConcavity`, `\CalcGetODERungeKutta`, `\CalcGetSurfaceArea`, 
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `from`, `func`, `r`, `range`, `rhs`, `steps`, `t-range`, `theta-range`, `to`, `x`, `x0`, `y`, `y0` | ? |  |
+| `from` | `lower` |  |
+| `func` | `function` |  |
 | `name` | `id` |  |
+| `r` | `r-expr` |  |
+| `range`, `t-range`, `theta-range` | `domain` |  |
+| `rhs` | `rhs`; với phương trình vi phân là vế phải của `eq` |  |
+| `steps` | `step-size`: bằng độ dài đoạn chia cho số bước |  |
+| `to` | `upper` |  |
+| `x` | `x-expr` |  |
+| `x0`, `y0` | `initial` |  |
+| `y` | `y-expr` |  |
 
 ### Họ khóa `wiv`
 
@@ -291,8 +348,13 @@ Dùng ở: `\CalcGetCentroid`, `\CalcGetInverse`, `\CalcNewImplicit`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `eq`, `from`, `func`, `lower`, `range`, `to`, `upper` | ? |  |
+| `eq` | `eq` |  |
+| `from` | `lower` |  |
+| `func` | `function` |  |
+| `lower`, `upper` | `between` |  |
 | `name` | `id` |  |
+| `range` | `domain` |  |
+| `to` | `upper` |  |
 
 ### Họ khóa `paramcond`
 
@@ -300,7 +362,12 @@ Dùng ở: `\CalcGetParamCondition`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `count`, `direction`, `on`, `relation`, `shape`, `value` | ? |  |
+| `count` | `count` |  |
+| `direction` | `trend` |  |
+| `on` | `domain` |  |
+| `relation` | `relation` |  |
+| `shape` | `triangle-shape`, `extrema-sides` |  |
+| `value` | `value` |  |
 
 ### Họ khóa `conic`
 
@@ -308,7 +375,7 @@ Dùng ở: `\CalcNewConic`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `a`, `axis`, `b`, `center`, `p`, `type` | ? |  |
+| `a`, `axis`, `b`, `center`, `p`, `type` | viết thẳng phương trình ở `eq`; dựng theo bán trục hay tham số tiêu thì dùng `\GeoSolveConic` |  |
 | `name` | `id` |  |
 
 ### Họ khóa `tkz_sign`
@@ -317,7 +384,7 @@ Dùng ở: `\CalcTkzTabSign`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `row-label` | ? |  |
+| `row-label` | `labels` |  |
 
 ### Họ khóa `theme_def`
 
@@ -325,8 +392,8 @@ Dùng ở: `\CalcDefineTheme`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `asymptote`, `axes`, `axis`, `curve-primary`, `curve-secondary`, `fill`, `grid`, `label`, `point`, `primary`, `region`, `secondary`, `show-background` | ? |  |
-| `canvas` | màu nền lấy từ `theme` |  |
+| `asymptote`, `axes`, `axis`, `curve-primary`, `curve-secondary`, `fill`, `grid`, `label`, `point`, `primary`, `region`, `secondary` | tên vai trò màu và nét trong `\TCDefineTheme` |  |
+| `canvas`, `show-background` | màu nền lấy từ `theme` |  |
 
 ### Họ khóa `viewport`
 
@@ -334,9 +401,14 @@ Dùng ở: `\CalcViewport`, `\CalcViewportFit`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `grid`, `ticks`, `x-mode`, `xlabel`, `xmax`, `xmin`, `xticks`, `y-clip`, `ylabel`, `ymax`, `ymin`, `ypad`, `yticks` | ? |  |
+| `grid` | `grid` |  |
 | `height` | `figure-height` |  |
+| `ticks`, `xticks`, `yticks` | `ticks` |  |
 | `width` | `figure-width` |  |
+| `x-mode` | `ticks`: viết bước chia theo pi, ví dụ pi/2 |  |
+| `xlabel`, `ylabel` | `axis-labels` |  |
+| `xmax`, `xmin`, `y-clip`, `ymax`, `ymin` | `window` |  |
+| `ypad` | `padding` |  |
 
 ### Họ khóa `tikz`
 
@@ -344,8 +416,12 @@ Dùng ở: `\CalcDraw`, `\CalcDrawAsymptotes`, `\CalcDrawLabelPoints`, `\CalcDra
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `dot`, `extrema`, `inflections`, `xmax`, `xmin`, `ymax`, `ymin`, `zeros` | ? |  |
+| `dot` | `show`: giá trị `tangent-points` |  |
+| `extrema` | `show`: giá trị `extrema` |  |
 | `format` | `form` |  |
+| `inflections` | `show`: giá trị `inflections` |  |
+| `xmax`, `xmin`, `ymax`, `ymin` | `window` |  |
+| `zeros` | `show`: giá trị `roots` |  |
 
 ### Họ khóa `plot`
 
@@ -353,8 +429,23 @@ Dùng ở: `\CalcDraw`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `asymptotes`, `curves`, `endpoints`, `func`, `funcs`, `implicit`, `inflections`, `labels`, `legend`, `parametric`, `points`, `polar`, `projections`, `range`, `region`, `riemann`, `samples`, `secondary`, `tangent-dot`, `tangents`, `title`, `y-clip`, `zeros` | ? |  |
+| `asymptotes` | `show`: giá trị `asymptotes` |  |
+| `curves`, `func` | `id` của hàm cần vẽ |  |
+| `endpoints` | `show`: giá trị `endpoints` |  |
+| `funcs`, `secondary` | mỗi hàm một `\CalcDrawFunction` trong cùng TCFigure |  |
+| `implicit`, `parametric`, `polar` | `\CalcDrawCurve` |  |
+| `inflections`, `points`, `zeros` | `show`: giá trị `roots`, `extrema`, `inflections` |  |
+| `labels` | `labels` |  |
+| `legend` | `legend` |  |
+| `projections` | `show`: giá trị `projections` |  |
+| `range`, `y-clip` | `window` |  |
+| `region` | `between` và `fill` |  |
+| `riemann` | `partition` |  |
+| `samples` | không giữ: gói tự chọn số điểm lấy mẫu |  |
+| `tangent-dot` | `show`: giá trị `tangent-points` |  |
+| `tangents` | `tangents-at` |  |
 | `theme` | `theme` |  |
+| `title` | `title` |  |
 
 ### Họ khóa `subplots`
 
@@ -362,7 +453,7 @@ Dùng ở: `\CalcDrawSubplots`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `cols` | ? |  |
+| `cols` | không giữ: xếp nhiều hình bằng bảng của LaTeX |  |
 
 ### Họ khóa `solid3d`
 
@@ -370,7 +461,8 @@ Dùng ở: `\CalcDrawSolid`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `angle`, `azimuth`, `color`, `depth`, `elevation`, `scale` | ? |  |
+| `angle`, `azimuth`, `depth`, `elevation`, `scale` | `camera` |  |
+| `color` | `style` |  |
 
 ### Họ khóa `surface`
 
@@ -378,7 +470,11 @@ Dùng ở: `\CalcDrawSurface`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `color`, `expr`, `grid`, `scale`, `xmax`, `xmin`, `ymax`, `ymin` | ? |  |
+| `color` | `style` |  |
+| `expr` | `expr` |  |
+| `grid` | `steps` |  |
+| `scale` | `camera` |  |
+| `xmax`, `xmin`, `ymax`, `ymin` | `domain` |  |
 
 ## 3. Giá trị lựa chọn cũ
 
@@ -386,67 +482,91 @@ Dùng ở: `\CalcDrawSurface`.
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `disk`, `section`, `shell`, `washer` | ? |  |
+| `disk` | `method=disk` |  |
+| `section` | `method=section` |  |
+| `shell` | `method=shell` |  |
+| `washer` | `method=washer` |  |
 
 ### Kiểu tổng Riemann
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `left`, `midpoint`, `right`, `trapezoid` | ? |  |
+| `left` | `sample=left` |  |
+| `midpoint` | `sample=midpoint` |  |
+| `right` | `sample=right` |  |
+| `trapezoid` | `sample=trapezoid` |  |
 
 ### `relation` khi so sánh
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `eq`, `ge`, `gt`, `le`, `lt`, `ne` | ? |  |
+| `eq`, `ge`, `gt`, `le`, `lt`, `ne` | không giữ tên chữ: viết thẳng dấu so sánh trong điều kiện, ví dụ x >= 0 |  |
 
 ### `op` của `\CalcNewTransform`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `abs_x`, `abs_y` | ? |  |
+| `abs_x` | `change`: viết f(abs(x)) |  |
+| `abs_y` | `change`: viết abs(f(x)) |  |
 
 ### `direction` của điều kiện tham số
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `decreasing`, `increasing` | ? |  |
+| `decreasing` | `trend=decreasing` |  |
+| `increasing` | `trend=increasing` |  |
 
 ### `shape` của điều kiện tham số
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `angle`, `area`, `both_negative`, `both_positive`, `circumradius`, `equilateral`, `opposite_sides`, `right_isosceles` | ? |  |
+| `angle` | `triangle-shape=angle`, số đo ở `value` |  |
+| `area` | `triangle-shape=area`, diện tích ở `value` |  |
+| `both_negative` | `extrema-sides=both-negative` |  |
+| `both_positive` | `extrema-sides=both-positive` |  |
+| `circumradius` | `triangle-shape=circumradius`, bán kính ở `value` |  |
+| `equilateral` | `triangle-shape=equilateral` |  |
+| `opposite_sides` | `extrema-sides=opposite` |  |
+| `right_isosceles` | `triangle-shape=right-isosceles` |  |
 
 ### `relation` của điều kiện tham số
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `abs_diff`, `sum_squares` | ? |  |
+| `abs_diff` | `relation=distance` |  |
+| `sum_squares` | `relation=sum-of-squares` |  |
 
 ### Loại điều kiện của `\CalcGetParamCondition`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `asymptote_rectangle_area`, `extrema_count`, `extrema_position`, `extrema_relation`, `extrema_triangle`, `monotone_on_R`, `monotone_on_domain`, `monotone_on_interval`, `vertical_asymptote_count` | ? |  |
+| `asymptote_rectangle_area` | `\CalcSolveCondition{kind=asymptote-area, function, param, value}` |  |
+| `extrema_count` | `\CalcSolveCondition{kind=extrema, function, param, count}` |  |
+| `extrema_position` | `\CalcSolveCondition{kind=extrema-position, function, param, extrema-sides}` |  |
+| `extrema_relation` | `\CalcSolveCondition{kind=extrema-relation, function, param, relation, value}` |  |
+| `extrema_triangle` | `\CalcSolveCondition{kind=extrema-triangle, function, param, triangle-shape}` |  |
+| `monotone_on_R` | `\CalcSolveCondition{kind=monotonic, function, param, trend}` |  |
+| `monotone_on_domain` | `\CalcSolveCondition{kind=monotonic, function, param, trend}`: không ghi `domain` thì xét trên tập xác định |  |
+| `monotone_on_interval` | `\CalcSolveCondition{kind=monotonic, function, param, domain, trend}` |  |
+| `vertical_asymptote_count` | `\CalcSolveCondition{kind=asymptotes, function, param, count}` |  |
 
 ### `type` của `\CalcNewConic`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `ellipse`, `hyperbola`, `parabola` | ? |  |
+| `ellipse`, `hyperbola`, `parabola` | viết phương trình ở `eq`; gói tự nhận dạng, đọc ở trường Curve.conic-type |  |
 
 ### `axis` của `\CalcNewConic`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `x`, `y` | ? |  |
+| `x`, `y` | theo phương trình ở `eq` |  |
 
 ### `closed`
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `left`, `right`, `true` | ? |  |
+| `left`, `right`, `true` | viết ở `domain`: ngoặc vuông là lấy mút, ngoặc tròn là không |  |
 
 ### khóa `locale`
 
@@ -481,8 +601,56 @@ Các trường được đọc trong bài test và tài liệu của gói cũ. `
 
 | Trường cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `a`, `a-sign`, `acceleration-func`, `area`, `at`, `attained`, `axis`, `b`, `branches`, `c`, `center`, `center-x`, `center-y`, `class`, `closed-from`, `closed-to`, `concavity`, `condition`, `conic-type`, `continuity`, `count`, `derivative`, `dir`, `displacement`, `distance`, `domain`, `e`, `end-left`, `end-right`, `eq`, `error-bound`, `exact`, `fprime-sign`, `fprime-state`, `func-class`, `has-surface`, `intercept`, `is-inflection`, `knots`, `left-deriv`, `left-limit`, `limit-left`, `limit-right`, `lower`, `max`, `max-closed`, `min`, `min-closed`, `mode`, `monotonicity`, `node-type`, `num-solutions`, `of`, `order`, `p`, `parity`, `period`, `perpendicular`, `pi-coefficient`, `points`, `poly-expr`, `q`, `radius`, `range-max`, `range-min`, `relation`, `right-deriv`, `right-limit`, `side`, `sign`, `slope`, `state`, `steps`, `sum`, `surface`, `turning-count`, `upper`, `v-sign`, `val`, `velocity-func`, `volume`, `x`, `x-max`, `x-min`, `x0`, `y`, `y-intercept`, `y-left`, `y-right`, `y0` | ? |  |
+| `a`, `b` | trường Curve.axes; hệ số của tiệm cận xiên có trong Function.asymptotes |  |
+| `a-sign`, `state`, `v-sign` | trường Calculus.speeding-up, Calculus.slowing-down |  |
+| `acceleration-func` | trường Calculus.acceleration |  |
+| `area`, `sum`, `surface`, `volume` | trường Calculus.result |  |
+| `at`, `points`, `x`, `x-max`, `x-min`, `x0`, `y`, `y0` | trường Calculus.points; với hàm là Function.roots, Function.extrema |  |
+| `attained` | không giữ riêng: không đạt thì trường Calculus.result báo không có |  |
+| `axis` | trường Curve.axes; trục đối xứng của hàm là Function.symmetry |  |
+| `branches` | trường Function.expr |  |
+| `c` | trường Curve.foci |  |
+| `center`, `center-x`, `center-y` | trường Function.center, Curve.center; trọng tâm là Calculus.points |  |
+| `class`, `func-class` | trường Function.func-class |  |
+| `closed-from`, `closed-to`, `end-left`, `end-right` | có trong Function.domain, Function.concavity: khoảng viết kèm ngoặc |  |
+| `concavity`, `fprime-sign`, `sign` | trường Function.concavity, Function.signs |  |
+| `condition` | trường Condition.condition |  |
+| `conic-type` | trường Curve.conic-type |  |
+| `continuity`, `left-limit`, `limit-left`, `limit-right`, `right-limit` | trường Function.continuity |  |
+| `count`, `num-solutions` | trường Function.root-count, Calculus.count |  |
+| `derivative` | trường Function.derivative |  |
+| `dir`, `side` | `side` |  |
+| `displacement` | trường Calculus.displacement |  |
+| `distance` | trường Calculus.distance |  |
+| `domain` | trường Function.domain |  |
+| `e` | trường Curve.eccentricity |  |
+| `eq` | trường Calculus.line |  |
+| `error-bound` | trường Calculus.error |  |
+| `exact`, `pi-coefficient` | không giữ riêng: `\CalcPrint{from, form}` in dạng đúng, kể cả bội của pi |  |
+| `fprime-state`, `monotonicity` | trường Function.monotonic |  |
+| `has-surface` | không giữ: diện tích mặt là phép riêng `surface-area` |  |
+| `intercept`, `y-intercept` | trường Function.intercept |  |
+| `is-inflection` | trường Function.inflections |  |
 | `kind`, `type` | trường chung `type` |  |
+| `knots` | trường Curve.path |  |
+| `left-deriv`, `node-type`, `right-deriv` | trường Function.differentiability |  |
+| `lower`, `mode`, `of`, `order`, `upper` | không giữ: là khóa người viết đã nhập |  |
+| `max`, `min` | trường Calculus.result của `optimum`, `goal=max` hoặc `goal=min`; hai đầu khoảng thì đọc ở Function.domain, Condition.intervals |  |
+| `max-closed`, `min-closed` | có trong Function.domain, Condition.intervals: khoảng viết kèm ngoặc |  |
+| `p`, `q` | trường Calculus.slices: hai bán kính của mỗi lát cắt; tham số tiêu của conic là trường của `\GeoSolveConic` |  |
+| `parity` | trường Function.symmetry; nghiệm bội chẵn hay lẻ có trong Function.roots |  |
+| `period` | trường Function.period |  |
+| `perpendicular`, `relation` | trường Calculus.relation |  |
+| `poly-expr` | trường Calculus.expr |  |
+| `radius` | không giữ: bán kính hội tụ không dùng ở phổ thông |  |
+| `range-max` | trường Calculus.range-max |  |
+| `range-min` | trường Calculus.range-min |  |
+| `slope` | có trong Calculus.line của tiếp tuyến, pháp tuyến; trường hướng vẽ bằng `\CalcDrawODE` |  |
+| `steps` | trường ODE.points |  |
+| `turning-count` | trường Function.turning-count |  |
+| `val` | trường Function.value |  |
+| `velocity-func` | trường Calculus.velocity |  |
+| `y-left`, `y-right` | trường Calculus.points của `riemann` |  |
 
 ## 5. Gói hiện nay
 
@@ -491,24 +659,28 @@ Các trường được đọc trong bài test và tài liệu của gói cũ. `
 | Loại | Hiện nay | Chuẩn mới |
 | :--- | :--- | :--- |
 | nhập | `expr` | giữ |
-| nhập | `range-spec`, `param` | ? |
+| nhập | `range-spec` | `domain` |
+| nhập | `param` | `params` |
 | trường | `value`, `domain`, `symmetry`, `continuity`, `roots`, `extrema`, `asymptotes` | giữ |
 
 ### `Calculus`: `\CalcDefineCalculus`, `\CalcSolveCalculus`, `\CalcDrawCalculus`
 
 | Loại | Hiện nay | Chuẩn mới |
 | :--- | :--- | :--- |
-| nhập | `func`, `eval-at`, `lower-bound`, `upper-bound` | ? |
+| nhập | `func` | `function` |
 | nhập | `op`, `order` | giữ |
+| nhập | `eval-at` | `at` |
+| nhập | `lower-bound` | `lower` |
+| nhập | `upper-bound` | `upper` |
 | trường | `result`, `expr`, `points`, `line` | giữ |
-| trường | `inflections` | ? |
+| trường | `inflections` | trường Function.inflections |
 
 ### `Curve`: `\CalcDefineCurve`, `\CalcSolveCurve`, `\CalcDrawCurve`
 
 | Loại | Hiện nay | Chuẩn mới |
 | :--- | :--- | :--- |
 | nhập | `eq`, `x-expr`, `y-expr` | giữ |
-| nhập | `t-range` | ? |
+| nhập | `t-range` | `domain` |
 | trường | `path`, `conic-type`, `analysis` | giữ |
 
 ### `ODE`: `\CalcDefineODE`, `\CalcSolveODE`, `\CalcDrawODE`
@@ -516,7 +688,9 @@ Các trường được đọc trong bài test và tài liệu của gói cũ. `
 | Loại | Hiện nay | Chuẩn mới |
 | :--- | :--- | :--- |
 | nhập | `eq`, `step-size` | giữ |
-| nhập | `init-point`, `lower-bound`, `upper-bound` | ? |
+| nhập | `init-point` | `initial` |
+| nhập | `lower-bound` | hoành độ của `initial` |
+| nhập | `upper-bound` | `upper` |
 | trường | `points`, `final-value`, `status` | giữ |
 
 ## 6. Lệnh của chuẩn mới

@@ -92,6 +92,9 @@ def chay(DT, KHOA, VE, cu_tsv, moi, loi, kiem_lenh):
             loi.append(f"{goi}: chưa có dòng cho {loai} {muc} `{x}`")
             return "?"
 
+        for h, ks in nguon["ho"].items():  # `backend / lua` là giá trị của khóa `backend`, đã có ở bảng giá trị
+            nguon["ho"][h] = sorted({k.split(" / ")[0] for k in ks})
+
         ket_luan = {r["lenh"]: r for r in cu_tsv if r["goi"] == goi}
         nhom, dem = collections.defaultdict(list), collections.Counter()
         dung_ho = collections.defaultdict(list)

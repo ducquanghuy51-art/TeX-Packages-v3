@@ -224,13 +224,13 @@ Không khôi phục riêng (tiện ích lập trình, hoặc đã có lệnh chu
 | Lệnh cũ | Hiện nay | Cách viết mới | Bạn quyết |
 | :--- | :--- | :--- | :--- |
 | `\GraphAlgebra` | mất | trường Graph.adjacency, Graph.incidence, Graph.laplacian, Graph.spectrum, Graph.triangles |  |
-| `\GraphAnalyze` | một phần | `\GraphSolveGraph{edges}`; mọi trường của Graph |  |
-| `\GraphColoring` | một phần | `\GraphSolveColoring{kind=vertex, graph, colors}` |  |
+| `\GraphAnalyze` | một phần | `\GraphSolveGraph{edges}`; mọi trường của Graph; dãy bậc: `\GraphSolveGraph{degree-sequence}` |  |
+| `\GraphColoring` | một phần | `\GraphSolveColoring{kind=vertex, graph, colors, method}`, `\GraphSolveColoring{kind=five-color, graph}`, `\GraphSolveColoring{kind=ramsey, graph, colors, sizes}` |  |
 | `\GraphConvexHull` | một phần | `\GraphSolveHull{points, method}` |  |
 | `\GraphDijkstra` | đủ | `\GraphSolvePath{graph, source, target, method=dijkstra}` |  |
 | `\GraphDraw` | một phần | `\GraphDrawGraph{layout, labels, show, show-values}` |  |
 | `\GraphDrawEdges` | một phần | `\GraphDrawGraph{layout, labels, show, show-values}` |  |
-| `\GraphDrawGrid` | mất | `\GraphDrawTiling{show}` |  |
+| `\GraphDrawGrid` | mất | `\GraphDrawTiling{view}`; điểm nguyên trong đa giác: `\GraphDrawLattice{show}`; cây Farey: `\GraphDrawFarey` |  |
 | `\GraphDrawHighlightPath` | một phần | `\GraphDrawPath{highlight}` |  |
 | `\GraphDrawHull` | một phần | `\GraphDrawHull{show}` |  |
 | `\GraphDrawStep` | mất | `\GraphDrawPath{draw-step}` |  |
@@ -238,9 +238,9 @@ Không khôi phục riêng (tiện ích lập trình, hoặc đã có lệnh chu
 | `\GraphDrawVertices` | một phần | `\GraphDrawGraph{layout, labels, show, show-values}` |  |
 | `\GraphEuler` | một phần | `\GraphSolveCircuit{kind=euler, graph, source}`; người đưa thư: `\GraphSolveCircuit{kind=postman, graph}` |  |
 | `\GraphExportCoords` | mất | `\GraphExport{format=tikz}` |  |
-| `\GraphExtremal` | mất | `\GraphSolveExtremal{kind=clique, graph}`, `\GraphSolveExtremal{kind=max-cut, graph}` |  |
-| `\GraphFarey` | mất | `\GraphSolveFarey{order}` |  |
-| `\GraphFlow` | một phần | `\GraphSolveFlow{graph, source, target}` |  |
+| `\GraphExtremal` | mất | `\GraphSolveExtremal{kind=clique, graph}`, `\GraphSolveExtremal{kind=independent, graph}`, `\GraphSolveExtremal{kind=max-cut, graph}`, `\GraphSolveExtremal{kind=forbidden, graph, subgraph}` |  |
+| `\GraphFarey` | mất | `\GraphSolveFarey{order, depth}`; bài toán đồng xu Frobenius: `\GraphSolveFarey{coins}` |  |
+| `\GraphFlow` | một phần | `\GraphSolveFlow{graph, source, target}`; các đường đi rời nhau: `\GraphSolveFlow{graph, source, target, disjoint}` |  |
 | `\GraphFloydWarshall` | mất | `\GraphSolvePath{graph, method=floyd-warshall}` |  |
 | `\GraphFromPoints` | mất | `\GraphDefineGraph{points, join=within-distance, threshold}` |  |
 | `\GraphFromPrufer` | mất | `\GraphDefineGraph{prufer}` |  |
@@ -252,8 +252,8 @@ Không khôi phục riêng (tiện ích lập trình, hoặc đã có lệnh chu
 | `\GraphNew` | một phần | `\GraphDefineGraph{edges, vertices, directed, multiple}`, `\GraphDefineGraph{matrix}`, `\GraphDefineGraph{preset, n}` |  |
 | `\GraphPrintDegreeTable` | một phần | trường Graph.degrees, Graph.adjacency in bằng `\GraphPrint` |  |
 | `\GraphPrintMatrix` | mất | trường Graph.degrees, Graph.adjacency in bằng `\GraphPrint` |  |
-| `\GraphTournament` | mất | `\GraphSolveTournament{edges, vertices}` |  |
-| `\GraphTransform` | mất | `\GraphDefineGraph{graph, op=complement}` |  |
+| `\GraphTournament` | mất | `\GraphSolveTournament{edges, vertices}`, `\GraphSolveTournament{scores}` |  |
+| `\GraphTransform` | mất | `\GraphDefineGraph{graph, op=complement}`; tám phép ở khóa `op` |  |
 | `\GraphTraverse` | một phần | `\GraphSolvePath{graph, source, method=bfs}`, `\GraphSolvePath{graph, source, method=dfs}` |  |
 
 ## `fastlinalg`

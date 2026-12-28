@@ -1,0 +1,257 @@
+; fastfunc: gói cũ có sổ hàm (New*), lệnh giải (Get*) và lệnh vẽ (Draw*)
+@lenh
+CalcClear => giữ: `\CalcClear{id}`
+CalcDeleteFunction => `\CalcClear{id}`
+CalcSet => `\CalcSetup{khóa=giá trị}`
+CalcSetLocale => `\CalcSetup{locale=vi}`
+CalcQuiet => `\CalcSetup{on-error=warning}`
+CalcLoud => `\CalcSetup{on-error=error}`
+CalcFormatNumber => `\CalcPrint{from=id.trường, form, decimals}`; số viết theo `locale`
+CalcPrintPiecewise => `\CalcPrint{from=f.expr}`: hàm nhiều nhánh tự in thành hệ ngoặc nhọn
+CalcRecordGet => `\CalcVal{f.extrema.1}`: đọc từng phần tử của trường danh sách theo số thứ tự
+CalcField => `\CalcVal{f.extrema.1}`: đọc từng phần tử của trường danh sách theo số thứ tự
+
+@viec
+CalcGetCentroid => Tính trọng tâm hình phẳng giới hạn bởi hai đồ thị
+CalcGetDifferentiability => Xét hàm nhiều công thức có đạo hàm tại điểm nối hay không
+CalcGetInverse => Tìm hàm ngược trên một khoảng đơn điệu
+CalcGetSurfaceArea => Tính diện tích mặt tròn xoay
+CalcGetSymmetry => Xét tính chẵn lẻ, tuần hoàn, tâm và trục đối xứng
+CalcPrint => In giá trị một trường theo dạng số đã chọn
+CalcPrintPiecewise => In hàm nhiều công thức dưới dạng hệ ngoặc nhọn
+CalcVal => Đọc giá trị một trường, dùng được trong biểu thức
+CalcValStrict => Đọc giá trị một trường, báo lỗi khi không có
+CalcScopeBegin => Bắt đầu một phạm vi: đối tượng khai bên trong không lọt ra ngoài
+CalcScopeEnd => Kết thúc phạm vi
+
+@ho
+tkz_sign => `\CalcTkzTabSign`
+theme_def => `\CalcDefineTheme`
+fastcalc => `\CalcSetup`, `\CalcSet`
+
+@khoa function
+domain => `domain`
+expr => `expr`
+params => `params`
+var => `var`
+@khoa pw, pw_branch
+branches => `pieces`
+cond => phần sau dấu hai chấm của `pieces`
+expr => phần trước dấu hai chấm của `pieces`
+func => không giữ: nhánh nào cũng khai ngay trong `pieces`
+@khoa exptbl
+cols headers => không giữ: chọn cột khi đọc tệp csv đã xuất
+@khoa newobj
+of => `function`
+op => `change`
+outer inner => `compose`: hàm ngoài viết trước
+@khoa shape
+knots => `points` và `slopes`
+vertices => `points`
+of => `integral-of`
+x0 => `lower`
+y0 => `start-value`
+@khoa conic
+a b p center type axis => viết thẳng phương trình ở `eq`; dựng theo bán trục hay tham số tiêu thì dùng `\GeoSolveConic`
+
+@khoa get, w2, wiii, wiv, paramcond
+func => `function`
+first second f1 f2 => `between`
+with => `between`
+range domain-crop => `domain`
+rhs => `rhs`; với phương trình vi phân là vế phải của `eq`
+through => `through`
+x-list => `at`: nhận một danh sách giá trị
+at => `at`
+dir => `side`; vô cực viết thẳng ở `at`
+slope => `slope`
+from => `lower`
+to => `upper`
+step => `step-size`; với bảng giá trị thì viết danh sách ở `at`
+steps => `step-size`: bằng độ dài đoạn chia cho số bước
+n => `steps`
+samples adaptive => không giữ: gói tự chọn số điểm lấy mẫu
+y-clip => `window` của khung hình
+with-concavity => không giữ: bảng biến thiên có hàng lồi lõm khi `show`: giá trị `concavity`
+x0 y0 => `initial`
+order => `order`
+radius => không giữ: phần dư Taylor tính theo khoảng đang xét
+field => `show`: giá trị `field`; khung là `window`
+upper lower outer inner => `between`
+axis => `axis`
+method => `method`; kiểu tổng Riemann là `sample`
+sections => `slices`
+surface => \CalcSolveCalculus{op=surface-area, function, lower, upper}
+closed => viết ở `domain`: ngoặc vuông là lấy mút, ngoặc tròn là không
+on => `domain`
+param => `param`
+condition => `kind` của Condition
+direction => `trend`
+count => `count`
+relation => `relation`
+shape => `triangle-shape`, `extrema-sides`
+value => `value`
+eq => `eq`
+r => `r-expr`
+x => `x-expr`
+y => `y-expr`
+t-range theta-range => `domain`
+
+@khoa tkz_sign
+row-label => `labels`
+@khoa theme_def
+asymptote axes axis curve-primary curve-secondary fill grid label point primary region secondary => tên vai trò màu và nét trong `\TCDefineTheme`
+show-background => màu nền lấy từ `theme`
+@khoa viewport
+grid => `grid`
+ticks xticks yticks => `ticks`
+x-mode => `ticks`: viết bước chia theo pi, ví dụ pi/2
+xlabel ylabel => `axis-labels`
+xmin xmax ymin ymax => `window`
+ypad => `padding`
+y-clip => `window`
+@khoa tikz
+xmin xmax ymin ymax => `window`
+dot => `show`: giá trị `tangent-points`
+extrema => `show`: giá trị `extrema`
+inflections => `show`: giá trị `inflections`
+zeros => `show`: giá trị `roots`
+@khoa plot
+func curves => `id` của hàm cần vẽ
+funcs secondary => mỗi hàm một `\CalcDrawFunction` trong cùng TCFigure
+parametric polar implicit => `\CalcDrawCurve`
+range y-clip => `window`
+samples => không giữ: gói tự chọn số điểm lấy mẫu
+asymptotes => `show`: giá trị `asymptotes`
+points inflections zeros => `show`: giá trị `roots`, `extrema`, `inflections`
+endpoints => `show`: giá trị `endpoints`
+projections => `show`: giá trị `projections`
+tangents => `tangents-at`
+tangent-dot => `show`: giá trị `tangent-points`
+region => `between` và `fill`
+riemann => `partition`
+labels => `labels`
+legend => `legend`
+title => `title`
+@khoa subplots
+cols => không giữ: xếp nhiều hình bằng bảng của LaTeX
+@khoa solid3d
+angle azimuth elevation depth scale => `camera`
+color => `style`
+@khoa surface
+expr => `expr`
+grid => `steps`
+xmin xmax ymin ymax => `domain`
+color => `style`
+scale => `camera`
+
+@gia-tri `method` tính thể tích
+disk => `method=disk`
+section => `method=section`
+shell => `method=shell`
+washer => `method=washer`
+@gia-tri Kiểu tổng Riemann
+left => `sample=left`
+right => `sample=right`
+midpoint => `sample=midpoint`
+trapezoid => `sample=trapezoid`
+@gia-tri `relation` khi so sánh
+eq ge gt le lt ne => không giữ tên chữ: viết thẳng dấu so sánh trong điều kiện, ví dụ x >= 0
+@gia-tri `op` của \CalcNewTransform
+abs_x => `change`: viết f(abs(x))
+abs_y => `change`: viết abs(f(x))
+@gia-tri `direction` của điều kiện tham số
+increasing => `trend=increasing`
+decreasing => `trend=decreasing`
+@gia-tri `shape` của điều kiện tham số
+angle => `triangle-shape=angle`, số đo ở `value`
+area => `triangle-shape=area`, diện tích ở `value`
+circumradius => `triangle-shape=circumradius`, bán kính ở `value`
+equilateral => `triangle-shape=equilateral`
+right_isosceles => `triangle-shape=right-isosceles`
+opposite_sides => `extrema-sides=opposite`
+both_positive => `extrema-sides=both-positive`
+both_negative => `extrema-sides=both-negative`
+@gia-tri `relation` của điều kiện tham số
+sum_squares => `relation=sum-of-squares`
+abs_diff => `relation=distance`
+@gia-tri Loại điều kiện của \CalcGetParamCondition
+extrema_count => \CalcSolveCondition{kind=extrema, function, param, count}
+extrema_position => \CalcSolveCondition{kind=extrema-position, function, param, extrema-sides}
+extrema_relation => \CalcSolveCondition{kind=extrema-relation, function, param, relation, value}
+extrema_triangle => \CalcSolveCondition{kind=extrema-triangle, function, param, triangle-shape}
+monotone_on_R => \CalcSolveCondition{kind=monotonic, function, param, trend}
+monotone_on_domain => \CalcSolveCondition{kind=monotonic, function, param, trend}: không ghi `domain` thì xét trên tập xác định
+monotone_on_interval => \CalcSolveCondition{kind=monotonic, function, param, domain, trend}
+vertical_asymptote_count => \CalcSolveCondition{kind=asymptotes, function, param, count}
+asymptote_rectangle_area => \CalcSolveCondition{kind=asymptote-area, function, param, value}
+@gia-tri `type` của \CalcNewConic
+ellipse hyperbola parabola => viết phương trình ở `eq`; gói tự nhận dạng, đọc ở trường Curve.conic-type
+@gia-tri `axis` của \CalcNewConic
+x y => theo phương trình ở `eq`
+@gia-tri `closed`
+left right true => viết ở `domain`: ngoặc vuông là lấy mút, ngoặc tròn là không
+
+@truong
+a b => trường Curve.axes; hệ số của tiệm cận xiên có trong Function.asymptotes
+a-sign v-sign state => trường Calculus.speeding-up, Calculus.slowing-down
+acceleration-func => trường Calculus.acceleration
+velocity-func => trường Calculus.velocity
+area volume surface sum => trường Calculus.result
+at x x0 x-max x-min y y0 points => trường Calculus.points; với hàm là Function.roots, Function.extrema
+attained => không giữ riêng: không đạt thì trường Calculus.result báo không có
+max-closed min-closed => có trong Function.domain, Condition.intervals: khoảng viết kèm ngoặc
+axis => trường Curve.axes; trục đối xứng của hàm là Function.symmetry
+p q => trường Calculus.slices: hai bán kính của mỗi lát cắt; tham số tiêu của conic là trường của `\GeoSolveConic`
+branches => trường Function.expr
+c => trường Curve.foci
+center center-x center-y => trường Function.center, Curve.center; trọng tâm là Calculus.points
+class func-class => trường Function.func-class
+closed-from closed-to end-left end-right => có trong Function.domain, Function.concavity: khoảng viết kèm ngoặc
+concavity fprime-sign sign => trường Function.concavity, Function.signs
+condition => trường Condition.condition
+conic-type => trường Curve.conic-type
+continuity left-limit limit-left limit-right right-limit => trường Function.continuity
+count num-solutions => trường Function.root-count, Calculus.count
+derivative => trường Function.derivative
+dir side => `side`
+displacement => trường Calculus.displacement
+distance => trường Calculus.distance
+domain => trường Function.domain
+e => trường Curve.eccentricity
+eq => trường Calculus.line
+error-bound => trường Calculus.error
+exact pi-coefficient => không giữ riêng: \CalcPrint{from, form} in dạng đúng, kể cả bội của pi
+fprime-state monotonicity => trường Function.monotonic
+has-surface => không giữ: diện tích mặt là phép riêng `surface-area`
+intercept y-intercept => trường Function.intercept
+is-inflection => trường Function.inflections
+knots => trường Curve.path
+left-deriv right-deriv node-type => trường Function.differentiability
+lower upper of order mode => không giữ: là khóa người viết đã nhập
+max min => trường Calculus.result của `optimum`, `goal=max` hoặc `goal=min`; hai đầu khoảng thì đọc ở Function.domain, Condition.intervals
+parity => trường Function.symmetry; nghiệm bội chẵn hay lẻ có trong Function.roots
+period => trường Function.period
+perpendicular relation => trường Calculus.relation
+poly-expr => trường Calculus.expr
+radius => không giữ: bán kính hội tụ không dùng ở phổ thông
+range-max => trường Calculus.range-max
+range-min => trường Calculus.range-min
+slope => có trong Calculus.line của tiếp tuyến, pháp tuyến; trường hướng vẽ bằng `\CalcDrawODE`
+steps => trường ODE.points
+y-left y-right => trường Calculus.points của `riemann`
+turning-count => trường Function.turning-count
+val => trường Function.value
+
+@nay
+Function.range-spec => `domain`
+Function.param => `params`
+Calculus.func => `function`
+Calculus.eval-at => `at`
+Calculus.lower-bound => `lower`
+Calculus.upper-bound => `upper`
+Calculus.inflections => trường Function.inflections
+Curve.t-range => `domain`
+ODE.init-point => `initial`
+ODE.lower-bound => hoành độ của `initial`
+ODE.upper-bound => `upper`

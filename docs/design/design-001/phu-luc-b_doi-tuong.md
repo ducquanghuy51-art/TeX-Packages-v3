@@ -2,7 +2,7 @@
 
 Sinh từ `doi-tuong.toml`, `khoa.tsv`, `khoa-ve.tsv` bằng `kiem.py`.
 
-79 đối tượng, 324 kiểu nhập, 312 khóa nhập, 36 khóa vẽ, 755 trường.
+79 đối tượng, 326 kiểu nhập, 314 khóa nhập, 36 khóa vẽ, 756 trường.
 
 ## `fastgeo`
 
@@ -472,7 +472,7 @@ Chu trình Euler, Hamilton, người đưa thư. Khóa `kind` chọn kiểu nh�
 
 - `method`: `fleury`, `hierholzer`
 - `goal`: `min`, `max`
-- Trường: `exists`, `path`, `weight`, `odd-vertices`, `duplicate-edges`, `extra-weight`, `satisfies-dirac`, `satisfies-ore`, `steps`
+- Trường: `exists`, `path`, `weight`, `odd-vertices`, `duplicate-edges`, `extra-weight`, `satisfies-dirac`, `satisfies-ore`, `steps`, `longest-length`
 
 ### `Flow`
 
@@ -481,7 +481,9 @@ Luồng cực đại.
 | Kiểu nhập | Phải có | Có thể thêm |
 | :--- | :--- | :--- |
 | flow | `graph`, `source`, `target` |  |
+| disjoint | `disjoint`, `graph`, `source`, `target` |  |
 
+- `disjoint`: `edge`, `vertex`
 - Trường: `value`, `min-cut`, `flows`, `steps`, `min-cut-edges`, `disjoint-paths`
 
 ### `Matching`
@@ -528,6 +530,7 @@ Giải đấu vòng tròn.
 | Kiểu nhập | Phải có | Có thể thêm |
 | :--- | :--- | :--- |
 | edges | `edges` | `vertices` |
+| scores | `scores` |  |
 
 - Trường: `scores`, `kings`, `cyclic-triples`, `path`, `max-cyclic-triples`, `is-valid-scores`, `circuit`
 
@@ -572,6 +575,8 @@ Lát bảng ô vuông.
 | board | `cols`, `rows`, `tile` | `holes`, `method` |
 
 - `method`: `auto`, `chessboard`, `complex-roots`, `none`
+- `view`: `chessboard`, `complex-roots`, `diagonal`, `placement`
+- Khóa vẽ riêng: `view`
 - Trường: `exists`, `placement`, `invariant`, `cells`, `black`, `white`, `invariant-sum`, `reason`
 
 ## `fastlinalg`
@@ -1251,6 +1256,7 @@ Giải tam giác từ cạnh và góc.
 | `direction` | expr | Vectơ chỉ phương |
 | `directions` | list<point> | Hai vectơ chỉ phương của mặt phẳng |
 | `directrix` | obj<Line> | Đường chuẩn |
+| `disjoint` | choice | Các đường đi không chung cạnh hay không chung đỉnh trong |
 | `distance` | real | Khoảng cách từ người đo |
 | `divides` | list<obj<Point>> | Đoạn cần chia: {A, B} |
 | `divisor` | expr | Số chia |
@@ -1421,6 +1427,7 @@ Giải tam giác từ cạnh và góc.
 | `sample` | choice | Cách chọn điểm trong mỗi đoạn chia |
 | `samples` | list<text> | Các số cần đặt vào sơ đồ |
 | `scalar` | rat | Hệ số nhân |
+| `scores` | list<int> | Dãy số trận thắng của từng đội |
 | `second` | obj<Formula> | Dãy thứ hai |
 | `seed` | int | Số khởi tạo ngẫu nhiên |
 | `segments` | list<text> | Các đoạn: {A-B, C-D} |
