@@ -5,15 +5,15 @@ Cột *Bạn quyết* để trống cho chủ dự án: ghi `làm lại`, `để
 | Gói | Tổng | đủ | một phần | mất | lệnh chung | bỏ có chủ ý |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | fastgeo | 155 | 4 | 26 | 108 | 13 | 4 |
-| fastfunc | 97 | 13 | 16 | 42 | 22 | 4 |
-| fastgraph | 54 | 10 | 9 | 13 | 13 | 9 |
-| fastlinalg | 38 | 14 | 0 | 1 | 13 | 10 |
-| fastprob | 49 | 22 | 2 | 1 | 13 | 11 |
-| fastseq | 51 | 11 | 6 | 8 | 13 | 13 |
-| fastset | 51 | 10 | 5 | 11 | 13 | 12 |
-| faststat | 195 | 24 | 20 | 131 | 16 | 4 |
-| fasttrig | 53 | 7 | 10 | 9 | 13 | 14 |
-| Cộng | 743 | 115 | 94 | 324 | 129 | 81 |
+| fastfunc | 97 | 10 | 19 | 42 | 22 | 4 |
+| fastgraph | 54 | 1 | 18 | 13 | 13 | 9 |
+| fastlinalg | 38 | 10 | 4 | 1 | 13 | 10 |
+| fastprob | 49 | 18 | 6 | 1 | 13 | 11 |
+| fastseq | 51 | 0 | 17 | 8 | 13 | 13 |
+| fastset | 51 | 4 | 11 | 11 | 13 | 12 |
+| faststat | 195 | 21 | 23 | 131 | 16 | 4 |
+| fasttrig | 53 | 3 | 14 | 9 | 13 | 14 |
+| Cộng | 743 | 71 | 138 | 324 | 129 | 81 |
 
 ## `fastgeo`
 
@@ -244,7 +244,7 @@ Cột *Bạn quyết* để trống cho chủ dự án: ghi `làm lại`, `để
 | `\CalcGetCurvePath` | một phần | trường path, analysis |  |
 | `\CalcGetDomain` | đủ | Function |  |
 | `\CalcGetFP` | một phần | trường value |  |
-| `\CalcGetLimit` | đủ | Calculus op |  |
+| `\CalcGetLimit` | một phần | mất giới hạn một phía |  |
 | `\CalcGetODE` | đủ | ODE (Runge-Kutta bậc 4) |  |
 | `\CalcGetODERungeKutta` | đủ | ODE (Runge-Kutta bậc 4) |  |
 | `\CalcGetParametricAnalysis` | một phần | trường path, analysis |  |
@@ -254,8 +254,8 @@ Cột *Bạn quyết* để trống cho chủ dự án: ghi `làm lại`, `để
 | `\CalcGetTangents` | một phần | chỉ tại một điểm của đồ thị |  |
 | `\CalcGetTaylor` | đủ | Calculus op |  |
 | `\CalcLoud` | lệnh chung | khóa on-error |  |
-| `\CalcNewConic` | đủ | Curve eq |  |
-| `\CalcNewFunction` | đủ | Function expr |  |
+| `\CalcNewConic` | một phần | chỉ nhập bằng phương trình; mất tâm, bán trục, tham số tiêu |  |
+| `\CalcNewFunction` | một phần | mất nhiều tham số, tập xác định tự khai |  |
 | `\CalcNewImplicit` | một phần | chỉ phương trình bậc hai |  |
 | `\CalcNewParametric` | đủ | Curve x-expr, y-expr |  |
 | `\CalcPrint` | lệnh chung | lệnh chung của lõi |  |
@@ -297,15 +297,15 @@ Cột *Bạn quyết* để trống cho chủ dự án: ghi `làm lại`, `để
 | `\GraphAnalyze` | một phần | bậc, liên thông, số thành phần |  |
 | `\GraphBuildTrueFalse` | bỏ có chủ ý | lời giải, đề thi |  |
 | `\GraphClearWorkspace` | lệnh chung | lệnh chung của lõi |  |
-| `\GraphColoring` | đủ | Tree |  |
-| `\GraphConvexHull` | đủ | Lattice |  |
+| `\GraphColoring` | một phần | mất tô cạnh, giới hạn số màu, chọn thuật toán |  |
+| `\GraphConvexHull` | một phần | mất đường kính, đường tròn Jung, Reuleaux |  |
 | `\GraphDefineTheme` | lệnh chung | lệnh chung của lõi |  |
 | `\GraphDijkstra` | đủ | Path |  |
-| `\GraphDraw` | đủ | Graph |  |
+| `\GraphDraw` | một phần | hình có, mọi tùy chọn vẽ đã mất |  |
 | `\GraphDrawEdges` | một phần | vẽ chung, không tách lớp |  |
-| `\GraphDrawHighlightPath` | đủ | Path |  |
-| `\GraphDrawHull` | đủ | Lattice |  |
-| `\GraphDrawTree` | đủ | Tree |  |
+| `\GraphDrawHighlightPath` | một phần | hình có, mọi tùy chọn vẽ đã mất |  |
+| `\GraphDrawHull` | một phần | hình có, mọi tùy chọn vẽ đã mất |  |
+| `\GraphDrawTree` | một phần | hình có, mọi tùy chọn vẽ đã mất |  |
 | `\GraphDrawVertices` | một phần | vẽ chung, không tách lớp |  |
 | `\GraphEuler` | một phần | có hay không, và chu trình |  |
 | `\GraphExplainEuler` | bỏ có chủ ý | lời giải, đề thi |  |
@@ -313,10 +313,10 @@ Cột *Bạn quyết* để trống cho chủ dự án: ghi `làm lại`, `để
 | `\GraphFormatShortAnswer` | bỏ có chủ ý | lời giải, đề thi |  |
 | `\GraphGet` | lệnh chung | lệnh chung của lõi |  |
 | `\GraphHamilton` | một phần | có hay không, và chu trình |  |
-| `\GraphLatticePolygon` | đủ | Lattice |  |
-| `\GraphMST` | đủ | Tree |  |
+| `\GraphLatticePolygon` | một phần | mất đa thức Ehrhart, liệt kê điểm nguyên |  |
+| `\GraphMST` | một phần | mất chọn thuật toán, cây lớn nhất, rừng |  |
 | `\GraphMatching` | một phần | chỉ số cặp |  |
-| `\GraphNew` | đủ | Graph |  |
+| `\GraphNew` | một phần | mất nhãn đỉnh, đa cạnh, nhập bằng ma trận, chọn bố cục |  |
 | `\GraphPrint` | lệnh chung | lệnh chung của lõi |  |
 | `\GraphPrintDegreeTable` | một phần | trường degrees, không có bảng |  |
 | `\GraphPrintProofBox` | bỏ có chủ ý | lời giải, đề thi |  |
@@ -345,12 +345,12 @@ Cột *Bạn quyết* để trống cho chủ dự án: ghi `làm lại`, `để
 | `\LPCasioSystemKeys` | bỏ có chủ ý | lời giải hoặc bảng, có ghi từng lệnh trong CHANGELOG |  |
 | `\LPClearWorkspace` | lệnh chung | lệnh chung của lõi |  |
 | `\LPDefineTheme` | lệnh chung | lệnh chung của lõi |  |
-| `\LPDrawLattice` | đủ | đối chiếu 500 ca với gói cũ, theo status.md |  |
-| `\LPDrawObjective` | đủ | đối chiếu 500 ca với gói cũ, theo status.md |  |
+| `\LPDrawLattice` | một phần | chỉ còn vài tùy chọn vẽ; mất nhãn đường, chú tọa độ đỉnh, lưới, gạch phần bỏ, gradient, họ đường mức |  |
+| `\LPDrawObjective` | một phần | chỉ còn vài tùy chọn vẽ; mất nhãn đường, chú tọa độ đỉnh, lưới, gạch phần bỏ, gradient, họ đường mức |  |
 | `\LPDrawParamLine` | đủ | đối chiếu 500 ca với gói cũ, theo status.md |  |
-| `\LPDrawRegion` | đủ | đối chiếu 500 ca với gói cũ, theo status.md |  |
+| `\LPDrawRegion` | một phần | chỉ còn vài tùy chọn vẽ; mất nhãn đường, chú tọa độ đỉnh, lưới, gạch phần bỏ, gradient, họ đường mức |  |
 | `\LPDrawStep` | đủ | đối chiếu 500 ca với gói cũ, theo status.md |  |
-| `\LPDrawSystem` | đủ | đối chiếu 500 ca với gói cũ, theo status.md |  |
+| `\LPDrawSystem` | một phần | chỉ còn vài tùy chọn vẽ; mất nhãn đường, chú tọa độ đỉnh, lưới, gạch phần bỏ, gradient, họ đường mức |  |
 | `\LPExplainRegionSteps` | bỏ có chủ ý | lời giải hoặc bảng, có ghi từng lệnh trong CHANGELOG |  |
 | `\LPGet` | lệnh chung | lệnh chung của lõi |  |
 | `\LPIneqSystem` | đủ | đối chiếu 500 ca với gói cũ, theo status.md |  |
@@ -392,11 +392,11 @@ Cột *Bạn quyết* để trống cho chủ dự án: ghi `làm lại`, `để
 | `\ProbCount` | đủ |  |  |
 | `\ProbDefineTheme` | lệnh chung | lệnh chung của lõi |  |
 | `\ProbDrawCDF` | một phần | Distribution nối các mức CDF bằng đoạn xiên, đúng ra phải là bậc thang; RV thì đúng |  |
-| `\ProbDrawDistribution` | đủ |  |  |
+| `\ProbDrawDistribution` | một phần | hình có, mọi tùy chọn vẽ đã mất (hướng cây, tô vùng, làm nổi, ghi giá trị…) |  |
 | `\ProbDrawPascal` | một phần | vẽ cột hệ số, không phải tam giác Pascal |  |
-| `\ProbDrawSampleSpace` | đủ |  |  |
-| `\ProbDrawTree` | đủ |  |  |
-| `\ProbDrawVenn` | đủ |  |  |
+| `\ProbDrawSampleSpace` | một phần | hình có, mọi tùy chọn vẽ đã mất (hướng cây, tô vùng, làm nổi, ghi giá trị…) |  |
+| `\ProbDrawTree` | một phần | hình có, mọi tùy chọn vẽ đã mất (hướng cây, tô vùng, làm nổi, ghi giá trị…) |  |
+| `\ProbDrawVenn` | một phần | hình có, mọi tùy chọn vẽ đã mất (hướng cây, tô vùng, làm nổi, ghi giá trị…) |  |
 | `\ProbEventQuery` | đủ |  |  |
 | `\ProbEvents` | đủ |  |  |
 | `\ProbExplainBayes` | bỏ có chủ ý | lời giải, bảng, đề thi |  |
@@ -445,28 +445,28 @@ Cột *Bạn quyết* để trống cho chủ dự án: ghi `làm lại`, `để
 | `\SeqExportCoords` | **mất** | lệnh Export hiện nay chỉ ghi nhật ký như Show |  |
 | `\SeqRepeatDecimal` | **mất** | trường fraction là tổng vô hạn của cấp số nhân |  |
 | `\SeqTransform` | **mất** |  |  |
-| `\FinAnnuity` | đủ | Finance kind |  |
-| `\FinCompound` | đủ | Finance kind |  |
+| `\FinAnnuity` | một phần | mất đầu kỳ hay cuối kỳ, cách trả, làm tròn |  |
+| `\FinCompound` | một phần | mất mục tiêu, lạm phát, kỳ ghép lãi, làm tròn |  |
 | `\FinDrawBreakdown` | một phần | cột gốc và lãi |  |
 | `\FinExplainPlan` | bỏ có chủ ý | lời giải, bảng, đề thi; quy nạp bỏ theo plan-010 §6.3 |  |
-| `\FinLoan` | đủ | Finance kind |  |
+| `\FinLoan` | một phần | mất đầu kỳ hay cuối kỳ, cách trả, làm tròn |  |
 | `\FinPrintSchedule` | bỏ có chủ ý | lời giải, bảng, đề thi; quy nạp bỏ theo plan-010 §6.3 |  |
 | `\FinSavings` | một phần | dùng annuity |  |
-| `\FinSimple` | đủ | Finance kind |  |
-| `\SeqAP` | đủ | Progression |  |
+| `\FinSimple` | một phần | mất tìm số kỳ để đạt mục tiêu, kỳ theo tháng hoặc năm |  |
+| `\SeqAP` | một phần | mất tìm cấp số từ hai số hạng bất kỳ (given), chèn số hạng (insert, between) |  |
 | `\SeqBuildTrueFalse` | bỏ có chủ ý | lời giải, bảng, đề thi; quy nạp bỏ theo plan-010 §6.3 |  |
-| `\SeqCheck` | đủ | Progression |  |
+| `\SeqCheck` | một phần | mất tìm tham số để dãy là cấp số |  |
 | `\SeqClearWorkspace` | lệnh chung | lệnh chung của lõi |  |
 | `\SeqDefineTheme` | lệnh chung | lệnh chung của lõi |  |
 | `\SeqDiff` | một phần | trường diffs |  |
-| `\SeqDrawPartialSums` | đủ | Sum |  |
-| `\SeqDrawPlot` | đủ | Progression |  |
+| `\SeqDrawPartialSums` | một phần | hình có, mọi tùy chọn vẽ đã mất |  |
+| `\SeqDrawPlot` | một phần | hình có, mọi tùy chọn vẽ đã mất |  |
 | `\SeqExplainLimit` | bỏ có chủ ý | lời giải, bảng, đề thi; quy nạp bỏ theo plan-010 §6.3 |  |
 | `\SeqExplainProgression` | bỏ có chủ ý | lời giải, bảng, đề thi; quy nạp bỏ theo plan-010 §6.3 |  |
 | `\SeqFindIndex` | một phần | chỉ theo tổng đạt target |  |
 | `\SeqFormatShortAnswer` | bỏ có chủ ý | lời giải, bảng, đề thi; quy nạp bỏ theo plan-010 §6.3 |  |
-| `\SeqFormula` | đủ | Formula |  |
-| `\SeqGP` | đủ | Progression |  |
+| `\SeqFormula` | một phần | mất chỉ số bắt đầu, đổi tên biến |  |
+| `\SeqGP` | một phần | mất tìm cấp số từ hai số hạng bất kỳ (given), chèn số hạng (insert, between) |  |
 | `\SeqGet` | lệnh chung | lệnh chung của lõi |  |
 | `\SeqInduction` | bỏ có chủ ý | lời giải, bảng, đề thi; quy nạp bỏ theo plan-010 §6.3 |  |
 | `\SeqLimit` | một phần | trường limit |  |
@@ -481,7 +481,7 @@ Cột *Bạn quyết* để trống cho chủ dự án: ghi `làm lại`, `để
 | `\SeqSetup` | lệnh chung | lệnh chung của lõi |  |
 | `\SeqSetupPop` | lệnh chung | lệnh chung của lõi |  |
 | `\SeqSetupPush` | lệnh chung | lệnh chung của lõi |  |
-| `\SeqSum` | đủ | Sum |  |
+| `\SeqSum` | một phần | mất công thức thu gọn của tổng |  |
 | `\SeqTheme` | lệnh chung | lệnh chung của lõi |  |
 | `\SeqThemeStyle` | lệnh chung | lệnh chung của lõi |  |
 | `\SeqVal` | lệnh chung | lệnh chung của lõi |  |
@@ -505,20 +505,20 @@ Cột *Bạn quyết* để trống cho chủ dự án: ghi `làm lại`, `để
 | `\SetParamCondition` | **mất** |  |  |
 | `\SetParamInterval` | **mất** |  |  |
 | `\LogicDrawKarnaugh` | đủ | Karnaugh |  |
-| `\LogicEquiv` | đủ | Logic |  |
+| `\LogicEquiv` | một phần | mất kiểm suy luận từ tiền đề |  |
 | `\LogicExplain` | bỏ có chủ ý | lời giải, bảng, đề thi |  |
-| `\LogicExpr` | đủ | Logic |  |
+| `\LogicExpr` | một phần | mất dạng chuẩn |  |
 | `\LogicKarnaugh` | đủ | Karnaugh |  |
 | `\LogicPrintTruthTable` | bỏ có chủ ý | lời giải, bảng, đề thi |  |
 | `\SetBuildTrueFalse` | bỏ có chủ ý | lời giải, bảng, đề thi |  |
-| `\SetCartesian` | đủ | Finite |  |
+| `\SetCartesian` | một phần | mất quan hệ trên tích Đề-các |  |
 | `\SetClearWorkspace` | lệnh chung | lệnh chung của lõi |  |
 | `\SetDefineTheme` | lệnh chung | lệnh chung của lõi |  |
 | `\SetDrawCartesian` | đủ | Finite |  |
 | `\SetDrawNumberLine` | một phần | chỉ một khoảng; không có hợp, giao |  |
-| `\SetDrawVenn` | đủ | Venn |  |
+| `\SetDrawVenn` | một phần | mất tô vùng theo biểu thức (shade) |  |
 | `\SetEval` | một phần | chỉ kiểm một số có thuộc khoảng |  |
-| `\SetFinite` | đủ | Finite |  |
+| `\SetFinite` | một phần | mất khai tập bằng tính chất (rule) |  |
 | `\SetFormatShortAnswer` | bỏ có chủ ý | lời giải, bảng, đề thi |  |
 | `\SetGet` | lệnh chung | lệnh chung của lõi |  |
 | `\SetPowerSet` | một phần | chỉ đếm số tập con |  |
@@ -541,7 +541,7 @@ Cột *Bạn quyết* để trống cho chủ dự án: ghi `làm lại`, `để
 | `\SetVal` | lệnh chung | lệnh chung của lõi |  |
 | `\SetValStrict` | lệnh chung | lệnh chung của lõi |  |
 | `\SetVenn` | đủ | Venn |  |
-| `\SetVennCount` | đủ | Venn |  |
+| `\SetVennCount` | một phần | chỉ một chiều; bản cũ có nhiều cách cho số đếm (mode, counts) |  |
 | `\SetVersion` | bỏ có chủ ý | phiên bản do lõi quản lý |  |
 | `\SetVersionDate` | bỏ có chủ ý | phiên bản do lõi quản lý |  |
 
@@ -714,8 +714,8 @@ Cột *Bạn quyết* để trống cho chủ dự án: ghi `làm lại`, `để
 | `\StatModalClass` | đủ | Grouped |  |
 | `\StatMode` | đủ | Dataset |  |
 | `\StatOutliers` | đủ | Dataset |  |
-| `\StatPlotHistogram` | đủ | Grouped |  |
-| `\StatPlotScatter` | đủ | Contingency |  |
+| `\StatPlotHistogram` | một phần | hình có, mọi tùy chọn vẽ đã mất |  |
+| `\StatPlotScatter` | một phần | hình có, mọi tùy chọn vẽ đã mất |  |
 | `\StatPredictY` | một phần | tự suy từ trường của Contingency |  |
 | `\StatPrint` | lệnh chung | lệnh chung của lõi |  |
 | `\StatProbBetween` | một phần | query-prob, chỉ dạng a ≤ X ≤ b |  |
@@ -724,7 +724,7 @@ Cột *Bạn quyết* để trống cho chủ dự án: ghi `làm lại`, `để
 | `\StatProbGt` | một phần | query-prob, chỉ dạng a ≤ X ≤ b |  |
 | `\StatProbLe` | một phần | query-prob, chỉ dạng a ≤ X ≤ b |  |
 | `\StatProbLt` | một phần | query-prob, chỉ dạng a ≤ X ≤ b |  |
-| `\StatQuartile` | đủ | Dataset |  |
+| `\StatQuartile` | một phần | mất chọn cách tính tứ phân vị (quantile-method) |  |
 | `\StatRequireVersion` | bỏ có chủ ý | phiên bản do lõi quản lý |  |
 | `\StatResetAll` | lệnh chung | lệnh chung của lõi |  |
 | `\StatRowTotal` | đủ | Contingency |  |
@@ -766,9 +766,9 @@ Cột *Bạn quyết* để trống cho chủ dự án: ghi `làm lại`, `để
 | `\TrigDrawBaseCircle` | một phần | vẽ chung trong Angle |  |
 | `\TrigDrawDirectedArc` | một phần | vẽ chung trong Angle |  |
 | `\TrigDrawPoints` | một phần | vẽ chung trong Angle |  |
-| `\TrigDrawTriangle` | đủ | Triangle |  |
-| `\TrigDrawUnitCircle` | đủ | Angle |  |
-| `\TrigDrawWave` | đủ | Wave |  |
+| `\TrigDrawTriangle` | một phần | hình có, mọi tùy chọn vẽ đã mất (góc đặc biệt, trục tang, đường cao, đường tròn ngoại tiếp…) |  |
+| `\TrigDrawUnitCircle` | một phần | hình có, mọi tùy chọn vẽ đã mất (góc đặc biệt, trục tang, đường cao, đường tròn ngoại tiếp…) |  |
+| `\TrigDrawWave` | một phần | hình có, mọi tùy chọn vẽ đã mất (góc đặc biệt, trục tang, đường cao, đường tròn ngoại tiếp…) |  |
 | `\TrigExplainAngle` | bỏ có chủ ý | lời giải, bảng, đề thi |  |
 | `\TrigExplainEq` | bỏ có chủ ý | lời giải, bảng, đề thi |  |
 | `\TrigExplainExtrema` | bỏ có chủ ý | lời giải, bảng, đề thi |  |
@@ -795,7 +795,7 @@ Cột *Bạn quyết* để trống cho chủ dự án: ghi `làm lại`, `để
 | `\TrigSolveEq` | một phần | chỉ sin x = c, cos x = c, tan x = c; nghiệm in số thập phân |  |
 | `\TrigTheme` | lệnh chung | lệnh chung của lõi |  |
 | `\TrigThemeStyle` | lệnh chung | lệnh chung của lõi |  |
-| `\TrigTriangle` | đủ | Triangle |  |
+| `\TrigTriangle` | một phần | mất cho đỉnh, góc vuông, chọn nghiệm khi có hai tam giác |  |
 | `\TrigVal` | lệnh chung | lệnh chung của lõi |  |
 | `\TrigValStrict` | lệnh chung | lệnh chung của lõi |  |
 | `\TrigVerify` | một phần | chỉ mười đồng nhất thức có sẵn |  |

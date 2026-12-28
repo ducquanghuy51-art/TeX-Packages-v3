@@ -1,8 +1,9 @@
-"""Lập ba phụ lục của review-019 từ nguồn hiện tại của kho: python3 docs/reviews/review-019/lap_bang.py
+"""Lập bốn phụ lục của review-019 từ nguồn hiện tại của kho: python3 docs/reviews/review-019/lap_bang.py
 
 A: lệnh của gói cũ so với gói mới (phán quyết ở lenh-cu.tsv, sửa tay).
 B: mọi lệnh, khóa, giá trị, trường của gói tính toán, và chỗ web đã minh họa.
 C: lệnh chung Book* và lệnh riêng của từng kiểu sách.
+D: tùy chọn của lệnh cũ (tuy-chon-cu.tsv, rút từ mã cũ) và tên nào còn trong gói mới.
 """
 import collections
 import csv
@@ -154,5 +155,31 @@ def own():
     return ["## Lệnh riêng của từng kiểu", "", "Web chỉ có bảng chữ cho phần này, chưa có hình của lệnh nào.", ""] + table(["Kiểu", "Lệnh riêng có tài liệu", "Có trong showcase PDF", "Tên ngoài tài liệu"], summary) + body
 
 
-for name, lines in (("phu-luc-a_lenh-cu.md", old_commands()), ("phu-luc-b_goi-tinh-toan.md", compute()), ("phu-luc-c_kieu-sach.md", book() + own())):
+def old_options():
+    rows = list(csv.DictReader((HERE / "tuy-chon-cu.tsv").open(encoding="utf-8"), delimiter="\t"))
+    kinds = ("tính", "vẽ", "trình bày", "tiện ích")
+    summary, body = [], []
+    for package, (_, data) in S.packages().items():
+        mine = [r for r in rows if r["goi"] == package]
+        if not mine:
+            continue
+        objects = data["objects"].values()
+        calc = {k.rstrip("!?") for o in objects for k in o["input"] + o["solve"]["keys"]}
+        draw = {k.rstrip("!?") for o in objects for k in o.get("draw", {}).get("keys", [])}
+        if any("draw" in o for o in objects):
+            draw |= {"theme", "style"}
+        old = {kind: set().union(*(r["tuy_chon"].split(",") for r in mine if r["loai"] == kind)) for kind in kinds}
+        summary.append([package, len(old["tính"]), len(calc), len(old["vẽ"]), len(draw)])
+        body += [f"## `{package}`", ""] + table(["Nhóm trong mã cũ", "Loại", "Tên còn trong gói mới", "Tên không còn", "Bạn quyết"], [
+            [f"`{r['nhom']}`", r["loai"], *(", ".join(f"`{k}`" for k in r["tuy_chon"].split(",") if (k in calc | draw) == here) for here in (True, False)), ""]
+            for r in sorted(mine, key=lambda r: (kinds.index(r["loai"]), r["nhom"]))])
+    return ["# Phụ lục D. Tùy chọn của lệnh cũ", "",
+            "Rút bằng máy từ mã cũ, chỉ so **tên**: tên còn thì chưa chắc còn đủ chức năng, tên không còn thì có khi chỉ đổi tên. "
+            "Dùng để tra và quyết, không phải phán quyết. Tùy chọn quản lý (`id`, `into`…) và bí danh đã bỏ ra. "
+            "Giá trị của tùy chọn (như 61 giá trị `type` của `\\GeoSolve`) chưa liệt kê.", "",
+            *table(["Gói", "Tính, cũ", "Tính, nay", "Vẽ, cũ", "Vẽ, nay"], summary), *body]
+
+
+for name, lines in (("phu-luc-a_lenh-cu.md", old_commands()), ("phu-luc-b_goi-tinh-toan.md", compute()), ("phu-luc-c_kieu-sach.md", book() + own()),
+                    ("phu-luc-d_tuy-chon-cu.md", old_options())):
     (HERE / name).write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
