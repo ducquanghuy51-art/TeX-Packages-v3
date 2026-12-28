@@ -117,7 +117,7 @@ def key_rows(package, name, spec):
             info = KEYS[bare]
             values = notes.get("choices", {}).get(bare) or info.get("choices")
             rows.append({"key": bare, "need": key.endswith("!"), "command": command, "type": type_name(info["type"]),
-                         "values": values, "default": info.get("default"), "example": info.get("example"),
+                         "values": values, "default": info.get("default"), "example": notes.get("examples", {}).get(bare) or info.get("example"),
                          "about": notes.get("keys", {}).get(bare) or info["meaning"]})
     return rows
 

@@ -1,6 +1,6 @@
 # Plan 018 · TeX Guide: app trình bày dự án
 
-> **Ngày:** 2026-12-28 · **Trạng thái:** người dùng duyệt ngày 2026-12-28; đang làm G-1, G-2.
+> **Ngày:** 2026-12-28 · **Trạng thái:** người dùng duyệt ngày 2026-12-28; G-1, G-2 đã dựng xong trên nhánh, chờ duyệt trên app thật.
 > **Yêu cầu:** một app nằm ngang hàng với hai thư viện, giúp chủ dự án hiểu dự án, giúp người dùng cuối biết cách dùng, giúp nhà phát triển biết chỗ cần sửa. Đẹp, sang, tiện.
 
 ## 1. Tóm tắt

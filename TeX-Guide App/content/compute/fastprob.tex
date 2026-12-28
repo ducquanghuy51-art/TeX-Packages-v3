@@ -14,53 +14,69 @@ Hệ số của $x^3$ trong $(2x-3)^5$ là $\ProbPrint{from=n.found-coeff}$.
 \begin{center}\ProbDrawNewton{id=n}\end{center}
 %# Classical | Xác suất cổ điển: số kết quả thuận lợi chia cho số phần tử không gian mẫu. Hai số có thể là biểu thức đếm như C(5,2).
 %! Classical: Rút 2 quả cùng đỏ
-\ProbSolveClassical{id=p, favorable={C(5,2)}, omega={C(10,2)}, complement=true}
-$P(A) = \ProbPrint{from=p.prob}$, $P(\overline A) = \ProbPrint{from=p.complement-prob}$.
+\ProbSolveClassical{id=p, favorable={C(5,2)},
+  omega={C(10,2)}, complement=true}
+$P(A) = \ProbPrint{from=p.prob}$,
+$P(\overline A) = \ProbPrint{from=p.complement-prob}$.
 
 \begin{center}\ProbDrawClassical{id=p}\end{center}
 %# Urn | Rút bóng từ hộp: có hoặc không hoàn lại, có hoặc không kể thứ tự.
 %! Urn: Rút 3 viên bi, đúng 2 viên đỏ
 %> Thêm replace=true để đổi sang rút có hoàn lại.
-\ProbSolveUrn{id=u, items={red:4, blue:3, green:2}, draw=3, event={red=2}}
-$P = \dfrac{\ProbPrint{from=u.n-a}}{\ProbPrint{from=u.n-omega}} = \ProbPrint{from=u.prob}$
+\ProbSolveUrn{id=u, items={red:4, blue:3, green:2},
+  draw=3, event={red=2}}
+$P = \dfrac{\ProbPrint{from=u.n-a}}{\ProbPrint{from=u.n-omega}}
+   = \ProbPrint{from=u.prob}$
 
 \begin{center}\ProbDrawUrn{id=u}\end{center}
 %# IncExc | Nguyên lý bao hàm và loại trừ cho 2 hoặc 3 tập: phần hợp, phần ngoài, đúng một, ít nhất hai.
 %! IncExc: Khảo sát 100 học sinh học ba môn
-\ProbSolveIncExc{id=i, sets={A:45, B:38, C:30, A&B:14, A&C:10, B&C:8, A&B&C:4}, universe=100}
-Có $\ProbPrint{from=i.union}$ bạn học ít nhất một môn, $\ProbPrint{from=i.neither}$ bạn không học môn nào.
+\ProbSolveIncExc{id=i, universe=100,
+  sets={A:45, B:38, C:30,
+        A&B:14, A&C:10, B&C:8, A&B&C:4}}
+Có $\ProbPrint{from=i.union}$ bạn học ít nhất một môn,
+$\ProbPrint{from=i.neither}$ bạn không học môn nào.
 
 \begin{center}\ProbDrawIncExc{id=i}\end{center}
 %# Events | Hai hoặc ba biến cố với xác suất cho trước: hợp, giao, độc lập, xác suất có điều kiện.
 %! Events: Ít nhất một xạ thủ bắn trúng
 %> query nhận cả biểu thức như {A and not B}.
-\ProbSolveEvents{id=e, event-probs={A:3/4, B:2/3}, independent=true, query={A or B}}
+\ProbSolveEvents{id=e, event-probs={A:3/4, B:2/3},
+  independent=true, query={A or B}}
 $P(A \cup B) = \ProbPrint{from=e.query-prob}$
 
 \begin{center}\ProbDrawEvents{id=e}\end{center}
 %# Tree | Sơ đồ cây hai tầng, công thức xác suất toàn phần và công thức Bayes.
 %! Tree: Xét nghiệm dương tính thì khả năng mắc bệnh là bao nhiêu?
 %> Bệnh hiếm (1%) nên phần lớn ca dương tính là dương tính giả.
-\ProbSolveTree{id=b, branches={D/0.01, H/0.99}, children={D/T/0.95, D/K/0.05, H/T/0.1, H/K/0.9},
+\ProbSolveTree{id=b,
+  branches={D/0.01, H/0.99},
+  children={D/T/0.95, D/K/0.05,
+            H/T/0.1,  H/K/0.9},
   ask=bayes, hypothesis=D, evidence=T}
-$P(D \mid T) = \ProbPrint{from=b.posterior} \approx \ProbPrint{from=b.posterior, decimals=3}$
+$P(D \mid T) = \ProbPrint{from=b.posterior}
+  \approx \ProbPrint{from=b.posterior, decimals=3}$
 
 \begin{center}\ProbDrawTree{id=b}\end{center}
 %# Table | Bảng chéo hai chiều: tổng hàng, tổng cột, kiểm tra độc lập.
 %! Table: Bảng chéo giới tính và kết quả thi
 \ProbSolveTable{id=t, counts={10, 20; 30, 40}}
-Tổng số: $\ProbPrint{from=t.total}$; tổng theo hàng: $\ProbPrint{from=t.row-sums}$; theo cột: $\ProbPrint{from=t.col-sums}$.
+Tổng số: $\ProbPrint{from=t.total}$;
+tổng theo hàng: $\ProbPrint{from=t.row-sums}$;
+theo cột: $\ProbPrint{from=t.col-sums}$.
 %# Distribution | Phân phối nhị thức, siêu bội, hình học, Poisson: bảng xác suất, kỳ vọng, phương sai, giá trị tại một điểm.
 %! Distribution: Số câu đúng khi đoán mò 10 câu
 %> at=4 hỏi thêm xác suất đúng 4 lần.
 \ProbSolveDistribution{id=d, kind=binomial, n=10, p=3/10, at=4}
-$E(X)=\ProbPrint{from=d.mean}$, $V(X)=\ProbPrint{from=d.variance}$, $P(X=4) \approx \ProbPrint{from=d.pmf-at, decimals=4}$
+$E(X)=\ProbPrint{from=d.mean}$, $V(X)=\ProbPrint{from=d.variance}$,
+$P(X=4) \approx \ProbPrint{from=d.pmf-at, decimals=4}$
 
 \begin{center}\ProbDrawDistribution{id=d}\end{center}
 %# RV | Biến ngẫu nhiên cho bằng bảng phân phối: kỳ vọng, phương sai, trung vị; tự điền xác suất còn thiếu.
 %! RV: Trò chơi có thưởng, kỳ vọng là bao nhiêu?
 %> Giá trị cuối ghi auto: xác suất tự bù cho đủ 1.
 \ProbSolveRV{id=x, dist={-3/0.2, -1/0.15, 2/0.4, 6/auto}, var=X}
-$E(X) = \ProbPrint{from=x.mean}$, $V(X) = \ProbPrint{from=x.variance, decimals=2}$
+$E(X) = \ProbPrint{from=x.mean}$,
+$V(X) = \ProbPrint{from=x.variance, decimals=2}$
 
 \begin{center}\ProbDrawRV{id=x}\end{center}

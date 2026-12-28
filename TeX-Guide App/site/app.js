@@ -19,7 +19,10 @@ function load(name) {
 const tex = (code) => esc(code).replace(/(\\%)|(%.*)|(\\(?:[A-Za-z@_:]+|.))|([A-Za-z][\w-]*)(?=\s*=)/g,
   (all, percent, comment, command, key) => comment ? `<s>${comment}</s>` : command || percent ? `<b>${all}</b>` : `<i>${key}</i>`);
 const range = (n) => Array.from({ length: n }, (_, i) => i);
-const plural = (value) => esc(value === "true" ? "có" : value === "false" ? "không" : value);
+/* Vài trường danh sách được cất thành nhóm {{p}{q}}...: hiện gọn thành p/q, ... */
+const compact = (value) => !value?.startsWith("{") ? value : value.replace(/\{\{(-?\d+)\}\{(\d+)\}\}/g, (_, p, q) => `{${q === "1" ? p : `${p}/${q}`}}`).slice(1, -1).replace(/\}\{/g, ", ");
+const spoken = (value) => esc(value === "true" ? "có" : value === "false" ? "không" : compact(value));
+const first = (text) => esc(text.charAt(0).toUpperCase() + text.slice(1));
 
 const AREAS = [["", "Tổng quan"], ["tinh-toan", "Tính toán"], ["kieu-sach", "Kiểu sách"], ["demo", "Demo"], ["dev", "Nhà phát triển"]];
 const href = (...parts) => "#/" + parts.join("/");
@@ -109,10 +112,10 @@ async function computeObject(name, id) {
 <p>Lệnh: <code>\\${p}Solve${id}</code>${thing.draw ? `, <code>\\${p}Draw${id}</code>` : ""}. Nạp gói: <code>\\usepackage[draw]{${name}}</code></p>
 ${thing.examples.map((e) => example(name, e)).join("")}
 <h2>Bạn khai gì</h2><div class="scroll"><table><tr><th>Khóa</th><th>Ý nghĩa</th><th>Nhận</th><th>Ví dụ</th></tr>
-${thing.keys.map((k) => `<tr><td class="key"><code>${k.key}</code>${k.need ? '<span class="need">bắt buộc</span>' : ""}</td><td>${esc(k.about)}</td><td class="opt">${values(k)}${k.default !== undefined && k.default !== null ? `; mặc định <code>${esc(k.default)}</code>` : ""}</td><td><code>${k.values && !k.values.includes(k.example) ? esc(k.values[0]) : esc(k.example)}</code></td></tr>`).join("")}</table></div>
+${thing.keys.map((k) => `<tr><td class="key"><code>${k.key}</code>${k.need ? '<span class="need">bắt buộc</span>' : ""}</td><td>${first(k.about)}</td><td class="opt">${values(k)}${k.default !== undefined && k.default !== null ? `; mặc định <code>${esc(k.default)}</code>` : ""}</td><td><code>${k.values && !k.values.includes(k.example) ? esc(k.values[0]) : esc(k.example)}</code></td></tr>`).join("")}</table></div>
 <h2>Bạn lấy được gì</h2><p>In bằng <code>\\${p}Print{from=${esc(x.ids[0])}.tên-trường}</code>. Cột cuối là giá trị của ví dụ “${esc(x.title)}”.</p>
 <div class="scroll"><table class="fields"><tr><th>Trường</th><th>Ý nghĩa</th><th>Giá trị</th></tr>
-${thing.fields.map((f) => `<tr><td class="key"><code>${f.name}</code></td><td>${esc(f.about)}</td><td>${plural(x.values[f.name]) || '<span class="opt">trống</span>'}</td></tr>`).join("")}</table></div>
+${thing.fields.map((f) => `<tr><td class="key"><code>${f.name}</code></td><td>${first(f.about)}</td><td>${spoken(x.values[f.name]) || '<span class="opt">trống</span>'}</td></tr>`).join("")}</table></div>
 <p class="opt">Mã nguồn: ${thing.sources.map((s) => `<a class="src" href="${s.url}">${esc(s.label)}</a>`).join(", ")}</p>`;
 }
 
@@ -189,8 +192,8 @@ async function route() {
   let page;
   try { page = area ? await view(area, rest) : home(); } catch (error) { page = `<h1>Không mở được trang</h1><p>${esc(error.message)}</p>`; }
   if (mine !== turn) return;
-  const app = $("#app"), first = GUIDE.data.index.pages.find((p) => p.area === "dev").id;
-  const here = area === "dev" && !rest.length ? `/dev/${first}` : `/${[area, ...rest.slice(0, area === "tinh-toan" ? 2 : 1)].filter(Boolean).join("/")}`;
+  const app = $("#app"), lead = GUIDE.data.index.pages.find((p) => p.area === "dev").id;
+  const here = area === "dev" && !rest.length ? `/dev/${lead}` : `/${[area, ...rest.slice(0, area === "tinh-toan" ? 2 : 1)].filter(Boolean).join("/")}`;
   $("#nav").innerHTML = AREAS.map(([id, label]) => `<a href="#/${id}"${id === area ? ' aria-current="page"' : ""}>${label}</a>`).join("");
   app.innerHTML = area ? `<div class="with-side"><aside class="side" id="side"><div>${side(area, here)}</div></aside><main id="main" tabindex="-1">${page}</main></div>`
     : `<aside class="side home" id="side" hidden><div><div class="areas">${areas("")}</div></div></aside><main id="main" class="wide" tabindex="-1">${page}</main>`;
