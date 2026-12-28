@@ -1,5 +1,4 @@
-"""Kiểm sổ đối tượng và bảng chuyển đổi, rồi sinh hai phụ lục: python3 docs/design/design-001/kiem.py"""
-import collections
+"""Kiểm sổ đối tượng và bảng chuyển đổi, rồi sinh phụ lục B và các bảng goi/*.md: python3 docs/design/design-001/kiem.py"""
 import csv
 import itertools
 import re
@@ -122,21 +121,6 @@ def bang(dau, hang):
     return ["| " + " | ".join(dau) + " |", "|" + " :--- |" * len(dau), *("| " + " | ".join(map(o, h)) + " |" for h in hang), ""]
 
 
-NHAN = {"du": "đủ", "phan": "một phần", "mat": "mất"}
-a = ["# Phụ lục A. Lệnh cũ và cách viết mới", "", "Sinh từ `cach-viet-moi.txt` bằng `kiem.py`. Trong ngoặc là các khóa cần viết; `id` và giá trị lược đi cho gọn. "
-     "*Hiện nay* lấy từ review-019. Cột *Bạn quyết* để trống: ghi `bỏ` nếu không cần.", ""]
-dem = collections.Counter()
-for p, goi in GOI.items():
-    hang = [r for r in cu if r["goi"] == goi and r["lenh"] in can]
-    ti = [r for r in hang if moi.get(r["lenh"], "").startswith(("tiện ích", "đã thay"))]
-    dem[goi] = (len(hang) - len(ti), len(ti))
-    a += [f"## `{goi}`", ""] + bang(["Lệnh cũ", "Hiện nay", "Cách viết mới", "Bạn quyết"],
-                                   [[f"`\\{r['lenh']}`", NHAN[r["ket_luan"]], re.sub(r"(\\begin\{\w+\}(?:\[[^\]]*\])?|\\\w+(?:\{[^}]*\})?)", r"`\1`", moi.get(r["lenh"], "?")), ""] for r in hang if r not in ti])
-    if ti:
-        a += ["Không khôi phục riêng (tiện ích lập trình, hoặc đã có lệnh chung thay): " + ", ".join(f"`\\{r['lenh']}`" for r in ti) + ".", ""]
-tong = [sum(v[i] for v in dem.values()) for i in (0, 1)]
-a[4:4] = bang(["Gói", "Lệnh cũ có cách viết mới", "Không khôi phục riêng"], [[f"`{g}`", *v] for g, v in dem.items()] + [["Cộng", *tong]])
-
 b = ["# Phụ lục B. Đối tượng, kiểu nhập, trường, khóa", "", "Sinh từ `doi-tuong.toml`, `khoa.tsv`, `khoa-ve.tsv` bằng `kiem.py`.", "",
      f"{len(DT)} đối tượng, {sum(len(d['kieu']) for d in DT.values())} kiểu nhập, {len(KHOA)} khóa nhập, {len(VE)} khóa vẽ, {sum(len(d['ket_qua']) for d in DT.values())} trường.", ""]
 for p, goi in GOI.items():
@@ -154,9 +138,8 @@ for p, goi in GOI.items():
 b += ["## Khóa nhập", ""] + bang(["Khóa", "Kiểu", "Nghĩa"], [[f"`{k}`", r["kieu"], r["nghia"]] for k, r in KHOA.items()])
 b += ["## Khóa vẽ", ""] + bang(["Khóa", "Dùng cho", "Nghĩa"], [[f"`{k}`", r["cho"], r["nghia"]] for k, r in VE.items()])
 
-for ten, dong in (("phu-luc-a_chuyen-doi.md", a), ("phu-luc-b_doi-tuong.md", b)):
-    (HERE / ten).write_text("\n".join(dong).rstrip() + "\n", encoding="utf-8")
+(HERE / "phu-luc-b_doi-tuong.md").write_text("\n".join(b).rstrip() + "\n", encoding="utf-8")
 ghep.chay(DT, KHOA, VE, cu, moi, loi, kiem_lenh)
 print("\n".join(loi))
-print(f"{len(loi)} lỗi; {b[4]} {tong[0]} lệnh cũ có cách viết mới, {tong[1]} không khôi phục riêng.")
+print(f"{len(loi)} lỗi; {b[4]}")
 sys.exit(bool(loi))

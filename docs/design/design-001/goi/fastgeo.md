@@ -1437,7 +1437,7 @@ Dùng ở: `\GeoDefineTheme`.
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `false`, `true` | không giữ |  |
+| `false`, `true` | không giữ: lệnh luôn dùng được ở phần đầu tài liệu |  |
 
 ### khóa `triangle-objects`
 

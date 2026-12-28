@@ -1026,7 +1026,7 @@ Mẫu số liệu một biến, số hoặc phân loại.
 | :--- | :--- | :--- |
 | values | `data` | `at`, `outlier-method`, `outlier-threshold`, `pick`, `quantile-method`, `sort`, `weights` |
 | frequencies | `freq-table` | `at`, `outlier-method`, `outlier-threshold`, `pick`, `quantile-method`, `sort` |
-| relative | `relative-table` | `at`, `outlier-method`, `outlier-threshold`, `pick`, `quantile-method`, `sort` |
+| relative | `relative-table` | `at`, `n`, `outlier-method`, `outlier-threshold`, `pick`, `quantile-method`, `sort` |
 | cumulative | `cumulative` | `at`, `outlier-method`, `outlier-threshold`, `pick`, `quantile-method`, `relative`, `sort` |
 | range | `lower`, `upper` | `at`, `outlier-method`, `outlier-threshold`, `pick`, `quantile-method`, `sort`, `step-size` |
 | random-rows | `column`, `table` | `at`, `outlier-method`, `outlier-threshold`, `pick`, `quantile-method`, `sort` |

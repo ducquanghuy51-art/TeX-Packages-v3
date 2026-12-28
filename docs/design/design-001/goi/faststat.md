@@ -47,8 +47,8 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 | `\StatCreateRawRange`<br>`` \StatCreateRawRange{id=z4, a=1, b=5, step=2} `` | Khai mẫu gồm các số cách đều | mất | `\StatDefineDataset{lower, upper, step-size}` |  |
 | `\StatCreateRawRepeat`<br>`` \StatCreateRawRepeat{id=rep, data={6, 3*8, 2*7, 9, 10, 2}} `` | Khai mẫu thô có số lặp, viết 3*8 | một phần: nhập bằng data, weights | `\StatDefineDataset{data, weights}` |  |
 | `\StatCreateRawUnsorted`<br>`` \StatCreateRawUnsorted{id=z2, values={3,1,2}} `` | Khai mẫu số liệu thô, giữ nguyên thứ tự | một phần: nhập bằng data, weights | `\StatDefineDataset{data, sort=none}` |  |
-| `\StatCreateRelFreq`<br>`` \StatCreateRelFreq{id=rel, n=200, data={1/15\%, 2/35\%, 3/30\%, 4/20\%}} `` | Khai mẫu bằng bảng tần số tương đối | mất | `\StatDefineDataset{relative-table}` |  |
-| `\StatCreateRelFreqLists`<br>`` \StatCreateRelFreqLists{id=z11, n=10, values={1,2}, rel_weights={0.4,0.6}} `` | Khai mẫu bằng hai danh sách giá trị và tần số tương đối | mất | `\StatDefineDataset{relative-table}` |  |
+| `\StatCreateRelFreq`<br>`` \StatCreateRelFreq{id=rel, n=200, data={1/15\%, 2/35\%, 3/30\%, 4/20\%}} `` | Khai mẫu bằng bảng tần số tương đối | mất | `\StatDefineDataset{relative-table, n}` |  |
+| `\StatCreateRelFreqLists`<br>`` \StatCreateRelFreqLists{id=z11, n=10, values={1,2}, rel_weights={0.4,0.6}} `` | Khai mẫu bằng hai danh sách giá trị và tần số tương đối | mất | `\StatDefineDataset{relative-table, n}` |  |
 
 ### 3. Khởi tạo Dữ liệu Ghép nhóm
 
@@ -296,7 +296,7 @@ Dùng ở: `\StatCreateCategorical`, `\StatCreateCategoricalLists`, `\StatCreate
 | `data`, `items`, `values` | `data`, `freq-table` |  |
 | `id` | `id` |  |
 | `labels` | `labels`; với bảng tần số thì viết nhãn ngay ở `freq-table` |  |
-| `n` | không giữ: tổng tần số tính từ dữ liệu; mẫu theo tần số tương đối thì trường Dataset.n lấy theo `relative-table` |  |
+| `n` | `n`, dùng với `relative-table`; có dữ liệu hoặc bảng tần số thì tự đếm |  |
 | `rel-weights` | `relative-table` |  |
 | `sort` | `sort` |  |
 | `step` | `step-size` |  |
@@ -792,7 +792,7 @@ Kiểu nhập, khóa, trường của từng đối tượng: [phụ lục B](..
 
 | Lệnh | Nghĩa | Kiểu nhập | Khóa | Trường | Gói hiện nay |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `\StatDefineDataset`, `\StatSolveDataset`, `\StatDrawDataset` | Mẫu số liệu một biến, số hoặc phân loại | 8 | 27 | 40 | có, sẽ mở rộng |
+| `\StatDefineDataset`, `\StatSolveDataset`, `\StatDrawDataset` | Mẫu số liệu một biến, số hoặc phân loại | 8 | 28 | 40 | có, sẽ mở rộng |
 | `\StatDefineGrouped`, `\StatSolveGrouped`, `\StatDrawGrouped` | Mẫu số liệu ghép nhóm | 8 | 16 | 30 | có, sẽ mở rộng |
 | `\StatDefineBivariate`, `\StatSolveBivariate`, `\StatDrawBivariate` | Mẫu số liệu hai biến và hồi quy | 3 | 9 | 25 | **mới** |
 | `\StatDefineContingency`, `\StatSolveContingency`, `\StatDrawContingency` | Bảng tần số hai chiều | 1 | 4 | 12 | có, sẽ mở rộng |

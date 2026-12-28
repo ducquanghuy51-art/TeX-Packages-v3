@@ -62,7 +62,7 @@ def chay(DT, KHOA, VE, cu_tsv, moi, loi, kiem_lenh):
     ten_biet = set(KHOA) | set(VE) | LOI
     for d in DT.values():
         ten_biet |= set(d["ket_qua"]) | set(d["kieu"]) | {v for x in d["chon"].values() for v in x}
-    tong = []
+    tong, bo_di = [], []
 
     def kiem(noi, van, them=()):
         kiem_lenh(noi, van)
@@ -77,7 +77,7 @@ def chay(DT, KHOA, VE, cu_tsv, moi, loi, kiem_lenh):
     for goi, p in THU_MUC.items():
         nguon = json.loads((HERE / f"cu/{goi}.json").read_text(encoding="utf-8"))
         m = doc_map(HERE / f"goi/{goi}.map")
-        dung = set()
+        dung, bo_goi = set(), []
 
         def tra(loai, muc, x):
             for bo, ten in ((m, (loai, muc)), (m, (loai, "*")), (chung, (loai, muc)), (chung, (loai, "*"))):
@@ -112,6 +112,7 @@ def chay(DT, KHOA, VE, cu_tsv, moi, loi, kiem_lenh):
                     loi.append(f"{goi}: chưa có dòng cho lệnh {ten}")
             if ten in m["lenh", ""] and ten in moi:
                 loi.append(f"{goi}: {ten} có ở cả hai chỗ")
+            bo_goi.append(("lệnh", ten, viet))
             ti = viet.startswith(("tiện ích", "không giữ"))
             dem["không khôi phục" if ti else "đã thay" if viet.startswith("đã thay") else "có cách viết mới"] += 1
             goi_cu = l["vi_du"] or f"\\{ten}" + l["chu_ky"].replace("O{}", "[…]").replace("{}", "")
@@ -133,6 +134,7 @@ def chay(DT, KHOA, VE, cu_tsv, moi, loi, kiem_lenh):
             for k in ks:
                 so_khoa += 1
                 theo.setdefault(tra("khoa", h, k), []).append(k)
+                bo_goi.append(("khóa", k, tra("khoa", h, k)))
             ai = dung_ho.get(h) or [m["ho", ""].get(h, "khai trong mã, không lệnh nào gọi trực tiếp")]
             ai = ", ".join(f"`\\{x}`" if re.fullmatch(r"\w+", x) else x for x in ai)
             khoa += [f"### Họ khóa `{h}`", "", f"Dùng ở: {ai}.", ""] + bang(["Khóa cũ", "Chuẩn mới", "Bạn quyết"], [[", ".join(f"`{k}`" for k in v), ma(t), ""] for t, v in theo.items()])
@@ -142,10 +144,12 @@ def chay(DT, KHOA, VE, cu_tsv, moi, loi, kiem_lenh):
             for v in vs:
                 so_gia += 1
                 theo.setdefault(tra("gia-tri", ten, v), []).append(v)
+                bo_goi.append(("giá trị", v, tra("gia-tri", ten, v)))
             gia += [f"### {ma(ten)}", ""] + bang(["Giá trị cũ", "Chuẩn mới", "Bạn quyết"], [[", ".join(f"`{x}`" for x in v), ma(t), ""] for t, v in theo.items()])
         theo = {}
         for t in nguon.get("truong", []):
             theo.setdefault(tra("truong", "", t), []).append(t)
+            bo_goi.append(("trường", t, tra("truong", "", t)))
         truong = bang(["Trường cũ", "Chuẩn mới", "Bạn quyết"], [[", ".join(f"`{x}`" for x in v), ma(t), ""] for t, v in theo.items()])
 
         # Gói hiện nay: mọi đối tượng, khóa, trường.
@@ -205,6 +209,13 @@ def chay(DT, KHOA, VE, cu_tsv, moi, loi, kiem_lenh):
                                         ["5. Gói hiện nay", f"{len(pt['objects'])} đối tượng, {so_nay[0]} lệnh, {so_nay[1]} khóa, {so_nay[2]} trường"],
                                         ["6. Chuẩn mới", f"{len(dm)} đối tượng"]])
         o += ["## 1. Từng lệnh cũ", "", "Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu hoặc bài test cũ; không có thì là chữ ký.", ""]
+        gom = collections.defaultdict(list)
+        for loai, x, v in bo_goi:
+            if v.startswith(("tiện ích", "không giữ")):
+                ten = f"`\\{x}`" if loai == "lệnh" else f"`{x}`"
+                if ten not in gom[loai, v.partition(": ")[2] or v]:
+                    gom[loai, v.partition(": ")[2] or v].append(ten)
+        bo_di.extend([f"### `{goi}`", ""] + bang(["Loại", "Đề nghị bỏ", "Lý do hoặc cách khác", "Bạn quyết"], [[l, ", ".join(x), ma(v), ""] for (l, v), x in gom.items()]))
         khoa_nhom = lambda x: (int(re.match(r"\d+", x)[0]) if re.match(r"\d+", x) else 999, x)
         for n in sorted(nhom, key=khoa_nhom):
             o += [f"### {n}", ""] + bang(["Lệnh cũ", "Công dụng", "Gói hiện nay", "Chuẩn mới", "Bạn quyết"], nhom[n])
@@ -220,4 +231,5 @@ def chay(DT, KHOA, VE, cu_tsv, moi, loi, kiem_lenh):
     cong = ["**Cộng**"] + [sum(h[i] for h in tong) for i in range(1, 8)] + [f"{sum(int(h[8].split()[0]) for h in tong)} → {sum(int(h[8].split()[2]) for h in tong)}"]
     (HERE / "goi/README.md").write_text("\n".join(
         ["# Từng gói: gói cũ và chuẩn mới", "", "Mỗi tệp liệt kê mọi lệnh, khóa, giá trị, trường của gói cũ và của gói hiện nay, kèm chỗ của nó trong chuẩn mới. Sinh bằng `kiem.py`.", ""]
-        + bang(["Gói", "Lệnh cũ", "Có cách viết mới", "Đã có cách khác thay", "Đề nghị không khôi phục", "Khóa cũ", "Giá trị cũ", "Trường cũ", "Đối tượng: nay → mới"], tong + [cong])).rstrip() + "\n", encoding="utf-8")
+        + bang(["Gói", "Lệnh cũ", "Có cách viết mới", "Đã có cách khác thay", "Đề nghị không khôi phục", "Khóa cũ", "Giá trị cũ", "Trường cũ", "Đối tượng: nay → mới"], tong + [cong])
+        + ["## Mọi thứ đề nghị bỏ", "", "Gom từ chín tệp trên. Đây là phần cần bạn đọc kỹ nhất: ghi `giữ` vào cột *Bạn quyết* ở dòng nào thì dòng đó được khôi phục.", ""] + bo_di).rstrip() + "\n", encoding="utf-8")

@@ -5,9 +5,9 @@
 
 Đi kèm:
 
-- [Phụ lục A](design-001/phu-luc-a_chuyen-doi.md): 533 lệnh cũ, mỗi lệnh một dòng, kèm cách viết mới và cột *Bạn quyết*.
+- [Bảng từng gói](design-001/goi/README.md): chín tệp, mỗi tệp liệt kê mọi lệnh, khóa, giá trị, trường của gói cũ và gói hiện nay, kèm chỗ trong chuẩn mới và cột *Bạn quyết*. Trang đầu gom riêng mọi thứ đề nghị bỏ.
 - [Phụ lục B](design-001/phu-luc-b_doi-tuong.md): mọi đối tượng, kiểu nhập, trường, khóa của chuẩn mới.
-- Nguồn máy đọc: [`doi-tuong.toml`](design-001/doi-tuong.toml), [`khoa.tsv`](design-001/khoa.tsv), [`khoa-ve.tsv`](design-001/khoa-ve.tsv), [`cach-viet-moi.txt`](design-001/cach-viet-moi.txt). [`kiem.py`](design-001/kiem.py) kiểm chúng khớp nhau rồi sinh hai phụ lục.
+- Nguồn máy đọc: [`doi-tuong.toml`](design-001/doi-tuong.toml), [`khoa.tsv`](design-001/khoa.tsv), [`khoa-ve.tsv`](design-001/khoa-ve.tsv), [`cach-viet-moi.txt`](design-001/cach-viet-moi.txt). [`kiem.py`](design-001/kiem.py) kiểm chúng khớp nhau rồi sinh các bảng và phụ lục B. Phần viết tay của bảng từng gói ở `goi/*.map`.
 
 ## 1. Tóm tắt
 
@@ -20,10 +20,10 @@ Khôi phục chức năng của gói cũ, viết theo một cách duy nhất. B�
 
 | | Hiện nay | Chuẩn mới |
 | :--- | ---: | ---: |
-| Đối tượng (không kể gói mẫu) | 49 | 76 |
-| Trường kết quả | 302 | 507 |
-| Khóa vẽ, ngoài `theme` và `style` | 6 | 34 |
-| Lệnh cũ có cách viết tương ứng | 71 đủ, 138 một phần | 472; 61 lệnh còn lại là tiện ích hoặc đã có lệnh chung thay |
+| Đối tượng (không kể gói mẫu) | 49 | 79 |
+| Trường kết quả | 302 | 809 |
+| Khóa vẽ, ngoài `theme` và `style` | 6 | 36 |
+| Trong 743 lệnh cũ | 71 đủ, 138 một phần | 629 có cách viết mới, 45 đã có cách khác thay, 69 đề nghị bỏ |
 
 ## 2. Một ví dụ đủ
 
@@ -80,6 +80,7 @@ Khóa kiểu `obj<Line>`, `obj<Point>`… nhận bốn cách viết:
 - Sai loại thì báo `wrong-type`, nói rõ cần gì và nhận được gì.
 - Tên chưa khai thì báo `unknown-id`, kèm tên gần đúng.
 - `points={A = (0, 4), B = (-2, 0)}` khai luôn các điểm `A`, `B` để dùng tiếp.
+- Khóa nhận số cũng nhận trường của đối tượng: `radius=O.radius`.
 - Đối tượng nguồn đổi sau đó thì kết quả đã tính **không** tự đổi; muốn đổi thì gọi lại lệnh.
 
 ### 3.3. Kiểu nhập
@@ -137,7 +138,7 @@ Các khóa phải đổi tên ghi ở mục 9.
 
 | Nhóm | Khóa |
 | :--- | :--- |
-| Khung, đặt ở `TCFigure`, hoặc ở lệnh `Draw` đứng riêng | `window`, `figure-width`, `figure-height`, `grid`, `axes`, `ticks`, `axis-labels`, `title`, `legend` |
+| Khung, đặt ở `TCFigure`, hoặc ở lệnh `Draw` đứng riêng | `window`, `figure-width`, `figure-height`, `grid`, `axes`, `ticks`, `axis-labels`, `title`, `legend`, `padding`, `focus` (đối tượng quyết định khung), `camera` (góc nhìn không gian) |
 | Chung cho mọi lệnh `Draw` | `labels`, `show`, `highlight`, `fill`, `show-values`, `draw-step` |
 | Chọn kiểu hình | `view`: ví dụ `histogram`, `polygon`, `ogive`; hoặc `graph`, `variation-table`, `sign-table` |
 | Riêng | theo từng đối tượng, ở phụ lục B |
@@ -146,7 +147,7 @@ Màu, nét và cỡ chữ vẫn chỉ đi qua `theme` và `style`. Hình mặc �
 
 ## 6. Đối tượng thuộc gói nào
 
-- **Thêm:** `fastgeo` có `Arc`, `Plane`, `Measure`, `Relation`, `Theorem`, `Mark`, `Locus`. `fastfunc` có `Condition`, `Surface`. Các gói khác xem phụ lục B.
+- **Thêm:** `fastgeo` có `Sphere` (tách khỏi `Solid`), `Arc`, `Plane`, `Measure`, `Relation`, `Theorem`, `Mark`, `Locus`. `fastfunc` có `Condition`, `Surface`. Các gói khác xem phụ lục B.
 - **Tách:** `Tree` của `fastgraph` đang ôm cả chu trình Euler, Hamilton và tô màu, nay thành `Tree`, `Circuit`, `Coloring`. `Path` tách phần luồng và ghép cặp thành `Flow`, `Matching`.
 - **Chuyển:** biến ngẫu nhiên chỉ ở `fastprob`. `RV` của `faststat` trùng việc, bỏ và thay bằng `Distribution`, `RV` của `fastprob`.
 - **Gộp:** hồi quy hai biến ra khỏi `Contingency`, thành `Bivariate`.
@@ -216,12 +217,13 @@ Một số trường cũng chuyển chỗ, ví dụ `distance` và `midpoint` c�
 
 ## 10. Phần đã kiểm và phần chưa
 
-**Đã kiểm bằng `kiem.py`:** 533 lệnh cũ cần chuyển đều có một dòng; mọi khóa, giá trị, trường viết trong phụ lục A và ví dụ ở mục 2 đều có trong sổ; không đối tượng nào có hai kiểu nhập lẫn nhau; không khóa nào thừa.
+**Đã kiểm bằng `kiem.py`:** 743 lệnh, 2148 khóa (đếm theo từng họ), 730 giá trị, 622 trường của gói cũ và mọi đối tượng, khóa, trường của gói hiện nay đều có một dòng; khóa, giá trị, trường viết trong bảng đều có trong sổ; mọi lời gọi `Define`, `Solve` khớp một kiểu nhập; không đối tượng nào có hai kiểu nhập lẫn nhau.
 
 **Chưa chắc:**
 
 - Bản này chưa chạy trong TeX. Khó nhất ở lõi là khung nhìn tự tính của `TCFigure`: phải biết cỡ mọi đối tượng trước khi vẽ. Bước 2 ở mục 8 là để thử chỗ này.
-- Phụ lục A đi theo **lệnh**. Tùy chọn cũ (phụ lục D của review-019) mới được xếp theo nhóm; đối chiếu từng tùy chọn làm ở đầu mỗi gói, trước khi viết mã. Danh sách giá trị của `show` và các đường, điểm đặc biệt trong `which` cũng chốt lúc đó.
+- Máy kiểm được *có dòng hay không* và *viết đúng chuẩn hay không*, không kiểm được *đúng nghĩa hay không*. Nghĩa do tôi đọc và ghép; bạn thấy dòng nào sai thì ghi vào cột *Bạn quyết*.
+- Danh sách khóa, giá trị, trường trích bằng máy từ mã, tài liệu và bài test cũ. Chỗ mã cũ đọc khóa theo cách khác thường có thể còn sót. Khi làm từng gói sẽ chạy lại mọi bài test cũ để bắt phần này.
 - Vài chức năng cũ có thể không giữ được độ chính xác hoặc tốc độ theo luật mới, như tìm quỹ tích và tối ưu. Khi đó tôi ghi *chưa có* và báo bạn, không tự bỏ.
 
 ## 11. Điều cần bạn quyết
@@ -230,6 +232,6 @@ Một số trường cũng chuyển chỗ, ví dụ `distance` và `midpoint` c�
 | :---: | :--- | :--- |
 | 1 | Đổi tên khóa dứt điểm, không giữ khóa cũ chạy song song? | Có. Hai cách viết cùng tồn tại sẽ lại gây lẫn |
 | 2 | Bỏ `RV` của `faststat`, dùng `fastprob`? | Có |
-| 3 | 61 lệnh cuối mỗi mục ở phụ lục A không khôi phục riêng? | Có. Lệnh nào bạn cần thì đánh dấu lại |
-| 4 | Lời giải từng bước, in bảng, đề thi (81 lệnh trước đây *bỏ có chủ ý*) vẫn để ngoài? | Để ngoài đợt này; phần trình bày nên thuộc kiểu sách |
+| 3 | Bỏ những gì gom ở trang đầu của [bảng từng gói](design-001/goi/README.md)? Gồm 69 lệnh và các khóa, giá trị, trường không còn cần | Có. Dòng nào bạn cần thì ghi `giữ` |
+| 4 | Lời giải từng bước, bảng, đề thi đặt ở đâu? | Khôi phục lời giải thành trường `steps`, bảng thành `view=table`. Riêng câu đúng/sai, trả lời ngắn và khung trình bày để cho kiểu sách |
 | 5 | Làm lát mỏng ở mục 8 trước khi làm rộng? | Có |
