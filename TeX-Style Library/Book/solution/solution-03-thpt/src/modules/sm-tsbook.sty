@@ -1,0 +1,402 @@
+%% sm-tsbook.sty -- cách vẽ các lệnh Book* bằng khối của solution-03-thpt; chỉ nạp qua tsbook (style=solution-03-thpt)
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{sm-tsbook}[2026/12/26 v2.0 Adapter tsbook cua solution-03-thpt]
+\RequirePackage{enumitem}
+\RequirePackage{needspace}
+\let\sm@lkey\@empty   % không ghi sổ đối chiếu đáp án của bản dùng riêng: BookAnswer lo việc này
+\AtBeginDocument{\setlength\headwidth{\textwidth}}
+% Gói chốt màu ở \begin{document}; hình của TeX-Compute cần màu của theme sớm hơn.
+\sm@applytheme\sm@rolesync
+\colorlet{tsbook-primary}{smPrimary}
+\colorlet{tsbook-muted}{smPrimary!78}
+\ifdefstring\sm@theme{monochrome}{\AddToHook{package/tccore/after}{\TCTheme{mode=bw}}}{}
+\hypersetup{pdftitle={\BookOption{title}},pdfauthor={\BookOption{author}}}
+
+%% --- nhãn: chữ cố định của gói đi theo locale ---
+\BookDeclareText{vi}{sm.level1}{Nhận biết}
+\BookDeclareText{en}{sm.level1}{Recall}
+\BookDeclareText{vi}{sm.level2}{Thông hiểu}
+\BookDeclareText{en}{sm.level2}{Understanding}
+\BookDeclareText{vi}{sm.level3}{Vận dụng}
+\BookDeclareText{en}{sm.level3}{Application}
+\BookDeclareText{vi}{sm.level4}{Vận dụng cao}
+\BookDeclareText{en}{sm.level4}{Challenge}
+\newcommand\sm@ts@upper[1]{\MakeUppercase{#1}}
+% nhãn của thành phần riêng: tiếng Việt lấy nguyên từ \smtxt@… của gói, ở đây chỉ thêm tiếng Anh
+\newcommand\sm@ts@own[2]{%
+  \expandafter\let\expandafter\sm@ts@k\csname smtxt@#1\endcsname
+  \expanded{\noexpand\BookDeclareText{vi}{sm.own.#1}{\unexpanded\expandafter{\sm@ts@k}}}%
+  \BookDeclareText{en}{sm.own.#1}{#2}\expandafter\def\csname smtxt@#1\endcsname{\BookText{sm.own.#1}}}
+\sm@ts@own{step}{STEP}
+\sm@ts@own{phase}{PHASE}
+\sm@ts@own{check}{PLAUSIBILITY CHECK}
+\sm@ts@own{concT}{True}
+\sm@ts@own{concF}{False}
+\sm@ts@own{true}{TRUE}
+\sm@ts@own{false}{FALSE}
+\sm@ts@own{fasttip}{QUICK METHOD}
+\sm@ts@own{fasttipin}{IN}
+\sm@ts@own{tfy}{PART}
+\sm@ts@own{tfright}{MARK TRUE}
+\sm@ts@own{tfwrong}{MARK FALSE}
+\sm@ts@own{tfconc}{Conclusion: part}
+\sm@ts@own{tfsum}{SUMMARY OF THE 4 PARTS AND SCORING}
+\sm@ts@own{tfresults}{RESULTS}
+\sm@ts@own{tfrules}{TRUE / FALSE SCORING}
+\sm@ts@own{tfcorrect}{Correct}
+\sm@ts@own{tfitems}{parts}
+\sm@ts@own{whyT}{WHY TRUE:}
+\sm@ts@own{whyF}{WHERE IT FAILS:}
+\sm@ts@own{trap}{MARK-LOSING TRAP}
+\sm@ts@own{wrongl}{WRONG:}
+\sm@ts@own{rightl}{CORRECT:}
+\sm@ts@own{extend}{EXTENSION \& GENERALISATION}
+\sm@ts@own{general}{GENERAL FORMULA}
+\sm@ts@own{similar}{TRY IT}
+\sm@ts@own{fastans}{QUICK ANSWER:}
+\sm@ts@own{pt}{ mk}
+\sm@ts@own{totalscore}{TOTAL MARKS}
+\sm@ts@own{rubric}{MARK SCHEME}
+\sm@ts@own{rubrictotal}{MAXIMUM MARKS:}
+\sm@ts@own{deduct}{DEDUCT}
+\sm@ts@own{examreport}{DIFFICULTY MATRIX \& TIME STRATEGY}
+\sm@ts@own{exlevels}{QUESTIONS BY LEVEL}
+\sm@ts@own{extime}{TIME:}
+\sm@ts@own{exstrat}{STRATEGY BY TARGET SCORE}
+\sm@ts@own{target}{TARGET}
+\sm@ts@own{exq}{questions}
+\sm@ts@own{exmin}{minutes}
+\sm@ts@own{exweights}{Time weight per question:}
+\sm@ts@own{lvNB}{RECALL}
+\sm@ts@own{lvTH}{UNDERSTANDING}
+\sm@ts@own{lvVD}{APPLICATION}
+\sm@ts@own{lvVDC}{CHALLENGE}
+\sm@ts@own{abNB}{R}
+\sm@ts@own{abTH}{U}
+\sm@ts@own{abVD}{A}
+\sm@ts@own{abVDC}{C}
+\renewcommand\smtxt@brand{\sm@ts@upper{\BookOption{title}}}
+\renewcommand\smtxt@footr{\BookOption{author}}
+\renewcommand\smtxt@qbig{\sm@ts@upper{\BookText{question}}}
+% Tab lề và đường dẫn đầu trang in "nhãn + mã"; ở đây dấu trang đã mang cả hai.
+\long\def\smtxt@code#1{}
+
+%% --- số: lõi quyết định, gói chỉ in; bộ đếm của gói chạy theo để liên kết không trùng ---
+\newcounter{smtschap}
+\newcommand\sm@ts@dot[1]{\expandafter\ifblank\expandafter{\expanded{\BookNumber{#1}}}{}{\BookNumber{#1}.}}
+\renewcommand\thesection{\BookNumber{section}}
+\renewcommand\theequation{\sm@ts@dot{chapter}\arabic{equation}}
+\BookSyncCounter{section}{section}
+\providecommand*\toclevel@chapter{0}
+\AtBeginDocument{%
+  \def\theHsection{ts\arabic{smtschap}.\arabic{section}}%
+  \def\theHequation{ts\arabic{smtschap}.\arabic{equation}}}
+
+%% --- mảnh dùng chung ---
+% Ngay dưới một đầu đề thì không mở chỗ ngắt trang, để đầu đề không nằm trơ ở cuối trang.
+\newcommand\sm@ts@room[2]{\par\if@nobreak\else\penalty-#1\Needspace{#2\baselineskip}\fi}
+\ExplSyntaxOn
+\cs_new:Npn \sm@ts@up #1 { \text_uppercase:n {#1} }
+\ExplSyntaxOff
+\newcommand\sm@ts@numbered{\BookName\BookIfValueTF{number}{ \BookValue{number}}{}}
+\newcommand\sm@ts@set[2]{\gdef#1{#2}}
+\newcommand\sm@ts@mark[2]{% dấu trang, chữ (rỗng = không có gì)
+  \begingroup\protected@edef\sm@ts@k{#2}\ifx\sm@ts@k\@empty\ifx#1\smtitlemark\def\sm@ts@k{\relax}\else\def\sm@ts@k{SMNONE}\fi\fi
+  \expandafter\marks\expandafter#1\expandafter{\sm@ts@k}\endgroup}
+\newcommand\sm@ts@place[2]{% tab lề, tên bên phải; xóa đường dẫn câu hỏi
+  \par\sm@ts@mark\smcodemark{#1}\sm@ts@mark\smtitlemark{#2}\sm@ts@mark\smpartmark{}\sm@ts@mark\smqmark{}}
+\newif\ifsm@ts@front
+\newcommand\sm@ts@tofront{\ifsm@ts@front\else\global\sm@ts@fronttrue\clearpage\pagenumbering{roman}\fi}
+\newcommand\sm@ts@tomain{\clearpage\ifsm@ts@front\global\sm@ts@frontfalse\pagenumbering{arabic}\fi}
+\newcommand\sm@ts@badge[2][\sm@fQ]{% nhãn "CÂU 01" của gói
+  \tikz[baseline=(tssmb.base)]\node[fill=smPrimary,text=white,rounded corners=\sm@tk{R@s}{3pt},
+    inner xsep=9pt,inner ysep=4pt,font=\sm@sf#1](tssmb){\sm@ts@upper{#2}};}
+\newcommand\sm@ts@chip[1]{% nhãn "Dạng: ..." của gói
+  \tikz[baseline=(tssmc.base)]\node[draw=smPrimary!45,text=smPrimary,rounded corners=\sm@tk{R@m}{6pt},
+    inner xsep=7pt,inner ysep=2.6pt,font=\sm@sfreg\sm@fLbl](tssmc){#1};}
+\newcommand\sm@ts@rule{\unskip\nobreak\hskip8pt{\color{smPrimary!30}\leaders\hrule\@height.5pt\hskip\z@\@plus1fill}\hbox{}}
+\newcommand\sm@ts@inbox{\tcbset{breakable/.style={}}\let\Needspace\@gobble\let\sm@need\@gobble\setlength\parindent{\z@}\setlength\parskip{3pt plus 1pt}}
+\newcommand\sm@ts@label[2]{{\sm@sf\sm@fs{\sm@tk{F@caption}{7.5}}{10}\color{#1}\raggedright\sm@ts@upper{#2}\par}\nobreak\vspace{\sm@tk{S@1}{3pt}}}
+\newcommand\sm@ts@head[2]{\sm@ts@upper{#1}\BookIfValueTF{#2}{\ \textperiodcentered\ \BookValue{#2}}{}}
+\setlist{topsep=\sm@tk{S@1}{3pt},itemsep=2pt,parsep=0pt,partopsep=0pt}
+\setlist[itemize]{leftmargin=1.5em}
+\setlist[itemize,1]{label={\tikz[baseline=-.6ex]\fill[smHack] (0,0) rectangle (.13,.13);}}
+
+%% --- dải xanh có vạch hổ phách của \sm@header: bìa, chương, đề thi, trang lời giải ---
+\newcommand\sm@ts@banner[4]{% dòng trên, nhãn (rỗng được), tên lớn, dòng dưới; ảnh nằm ở ô trắng bên phải
+  \noindent
+  \begin{tcolorbox}[enhanced,sharp corners=all,boxrule=0pt,colback=smPrimary,
+      interior style={left color=smPrimary!55!black,right color=smPrimary!92!white},
+      borderline west={6pt}{0pt}{smHack},left=18pt,right=14pt,top=\sm@tk{S@4}{13pt},bottom=\sm@tk{S@4}{13pt},
+      before skip=0pt,after skip=\sm@tk{S@4}{12pt}]
+    \sm@leftw=\linewidth
+    \ifdefined\sm@ts@image\advance\sm@leftw-4.6cm\fi
+    \begin{minipage}[c]{\sm@leftw}\raggedright
+      {\sm@sf\scriptsize\color{smOnDarkAccent}\strut#1\par}%
+      \ifblank{#2}{}{\vspace{\sm@tk{S@2}{7pt}}%
+        {\tikz[baseline=(smbd.base)]\node[fill=smHackText,text=white,rounded corners=\sm@tk{R@s}{3pt},
+          inner xsep=7pt,inner ysep=3.2pt,font=\sm@sf\small](smbd){\sm@ts@upper{#2}};\par}}%
+      \vspace{\sm@tk{S@3}{8pt}}{\color{white}\sm@fBan\bfseries#3\par}%
+      \vspace{\sm@tk{S@2}{7pt}}{\sm@sfreg\small\color{smBg}#4\par}%
+    \end{minipage}%
+    \ifdefined\sm@ts@image\hfill
+      \tikz[baseline=(smqr.center)]\node[fill=white,rounded corners=\sm@tk{R@m}{5pt},inner sep=7pt](smqr)
+        {\includegraphics[width=3.7cm,height=4cm,keepaspectratio]{\sm@ts@image}};%
+    \fi
+  \end{tcolorbox}}
+
+%% --- bìa, mục lục ---
+\BookDeclareRenderer{cover}{%
+  \clearpage\pagenumbering{alph}\thispagestyle{empty}\null
+  \begin{tikzpicture}[remember picture,overlay]
+    \shade[left color=smPrimary!55!black,right color=smPrimary!92!white]
+      (current page.north west) rectangle ([yshift=-.56\paperheight]current page.north east);
+    \fill[smHack] (current page.north west) rectangle ([xshift=9pt,yshift=-.56\paperheight]current page.north west);
+    \node[anchor=south west,inner sep=0pt,text width=\textwidth,align=left]
+      at ([xshift=1in+\hoffset+\oddsidemargin,yshift=-.56\paperheight+1.5cm]current page.north west){%
+        {\sm@sf\small\color{smOnDarkAccent}\BookValue{subtitle}\par}\vspace{14pt}%
+        {\raggedright\spaceskip\z@\xspaceskip\z@\sm@sf\fontsize{34}{41}\selectfont\color{white}\BookValue{title}\par}};
+    \node[anchor=north west,inner sep=0pt,text width=\textwidth,align=left]
+      at ([xshift=1in+\hoffset+\oddsidemargin,yshift=-.56\paperheight-1.2cm]current page.north west){%
+        {\sm@sf\large\color{smPrimary}\BookValue{author}\par}};
+    \node[anchor=south west,inner sep=0pt,text width=\textwidth,align=left]
+      at ([xshift=1in+\hoffset+\oddsidemargin,yshift=2cm]current page.south west){%
+        {\sm@sfreg\small\color{smInkMuted}\tikz[baseline=-0.5ex]\fill[smHack] (0,0) rectangle (0.17,0.17);\ %
+         \BookValue{publisher}\BookIfValueTF{publisher}{\BookIfValueTF{year}{\ \textperiodcentered\ }{}}{}\BookValue{year}\par}};
+  \end{tikzpicture}\sm@ts@tofront}
+\newcommand\sm@ts@tocpage[1]{\nobreak\leaders\hbox to .8em{\hss.\hss}\hskip1.5em plus 1fill\nobreak\hskip3pt{\sm@mono\small\color{smPrimary}#1}\par}
+\BookDeclareRenderer{toc}{%
+  \sm@ts@tofront\sm@ts@place{}{\BookTitleOrName}%
+  \begin{tcolorbox}[enhanced,breakable,colframe=smPrimary,colback=white,colbacktitle=smPrimary,coltitle=white,
+      fonttitle=\sm@sf\small,title={\sm@ts@upper{\BookTitleOrName}},boxrule=\sm@tk{B@base}{.9pt},arc=\sm@tk{R@s}{3pt},
+      left=\sm@tk{S@4}{11pt},right=\sm@tk{S@4}{11pt},top=\sm@tk{S@3}{8pt},bottom=\sm@tk{S@3}{8pt},
+      toptitle=\sm@tk{S@1}{3pt},bottomtitle=\sm@tk{S@1}{3pt}]
+    \def\l@chapter##1##2{\par\penalty-300\addvspace{\sm@tk{S@3}{8pt}}\noindent\hangindent2.2cm\rightskip\z@
+      \def\numberline####1{\sm@tocbadge{####1}\hspace{8pt}}%
+      {\sm@sf\small\color{smPrimary}##1}\sm@ts@tocpage{##2}\nobreak\vspace{2pt}}%
+    \def\l@section##1##2{\par\noindent\hangindent3.4em\hskip1.2em
+      \def\numberline####1{\hb@xt@2.2em{\sm@mono\small\color{smHackText}####1\hfil}}%
+      {\sm@sfreg\small\color{smPrimary}##1}\sm@ts@tocpage{##2}\vspace{1pt}}%
+    \@starttoc{toc}%
+  \end{tcolorbox}\clearpage}
+
+%% --- chương, mục ---
+\newcommand\sm@ts@open@chapter[2]{\sm@ts@banner{\sm@ts@upper{\BookOption{title}}}{#1}{#2}{\BookValue{intro}}}
+\BookDeclareRenderer{chapter}{%
+  \sm@ts@tomain\stepcounter{smtschap}\setcounter{equation}{0}\phantomsection
+  \BookIfValueTF{short}{\BookWithValue{short}{\sm@ts@set\sm@ts@short}}{\gdef\sm@ts@short{#1}}%
+  \sm@ts@place{\BookIfValueTF{number}{\sm@ts@up{\sm@ts@numbered}}{}}{\sm@ts@short}%
+  \addcontentsline{toc}{chapter}{\BookIfValueTF{number}{\protect\numberline{\BookNumber{chapter}}}{}\sm@ts@short}%
+  \begingroup
+    \let\sm@ts@image\@undefined
+    \BookIfValueTF{image}{\edef\sm@ts@image{\BookValue{image}}}{}%
+    \BookIfValueTF{number}{\def\sm@ts@k{\sm@ts@numbered}}{\def\sm@ts@k{}}%
+    \expandafter\sm@ts@open@chapter\expandafter{\sm@ts@k}{#1}%
+  \endgroup}
+\newcommand\sm@ts@line[2]{% nhãn (rỗng được), tên: nhãn, tên, vạch mảnh chạy hết dòng
+  \begingroup\sbox\@tempboxa{#1}\noindent
+    \ifdim\wd\@tempboxa>\z@\hangindent\dimexpr\wd\@tempboxa+8pt\relax\usebox\@tempboxa\hskip8pt\fi
+    \rightskip\z@{\sm@sf\sm@fQ\color{smPrimary}#2}\sm@ts@rule\par\endgroup}
+\BookDeclareRenderer{section}{%
+  \sm@ts@room{300}{12}\addvspace{18pt plus 4pt}%
+  \BookIfValueTF{short}{\BookWithValue{short}{\sm@ts@set\sm@ts@short}}{\gdef\sm@ts@short{#1}}%
+  \BookIfValueTF{number}
+    {\refstepcounter{section}\addcontentsline{toc}{section}{\protect\numberline{\thesection}\sm@ts@short}%
+     \sm@ts@line{\sm@ts@badge{\thesection}}{#1}}
+    {\phantomsection\addcontentsline{toc}{section}{\sm@ts@short}\sm@ts@line{}{#1}}%
+  \nobreak\vspace{\sm@tk{S@2}{6pt}}%
+  \BookIfValueTF{intro}{{\noindent\sm@sfreg\small\itshape\color{smInkMuted}\BookValue{intro}\par}\nobreak\vspace{\sm@tk{S@1}{3pt}}}{}\@afterindentfalse\@afterheading}
+\BookDeclareRenderer[ignores={short,number}]{subsection}{%
+  \sm@ts@room{150}{5}\addvspace{11pt plus 3pt}\noindent
+  {\sm@sf\color{smPrimary}#1}\sm@ts@rule\par\nobreak\vspace{\sm@tk{S@1}{3pt}}\@afterindentfalse\@afterheading}
+
+%% --- lý thuyết: khối "đề bài" (vạch nhạt) cho định nghĩa, khung "công thức tổng quát" cho định lý ---
+\tcbset{
+  tssm skip/.style={before skip=\sm@tk{S@3}{10pt},after skip=\sm@tk{S@3}{10pt}},
+  tssm bar/.style={enhanced,breakable,frame hidden,sharp corners=all,colback=white,boxrule=0pt,
+    borderline west={2pt}{0pt}{smPrimary!35},left=\sm@tk{S@4}{11pt},right=4pt,
+    top=\sm@tk{S@1}{4pt},bottom=\sm@tk{S@1}{4pt},tssm skip},
+  tssm frame/.style={enhanced,breakable,colback=white,colframe=smPrimary,boxrule=\sm@tk{B@base}{.9pt},arc=\sm@tk{R@s}{3pt},
+    left=\sm@tk{S@4}{12pt},right=\sm@tk{S@4}{12pt},top=\sm@tk{S@3}{8pt},bottom=\sm@tk{S@3}{8pt},tssm skip},
+  tssm idea/.style={enhanced,breakable,frame hidden,arc=\sm@tk{R@s}{3pt},colback=smIdeaBg,boxrule=0pt,
+    borderline west={3.5pt}{0pt}{smHack},left=42pt,right=\sm@tk{S@3}{10pt},top=\sm@tk{S@2}{7pt},bottom=\sm@tk{S@3}{8pt},
+    tssm skip,
+    overlay unbroken and first={\node[anchor=north west,inner sep=0pt] at ([xshift=14pt,yshift=-8pt]frame.north west){\sm@bulb};}},
+  tssm step/.style={enhanced,breakable,frame hidden,sharp corners=all,colback=smStepBg,boxrule=0pt,
+    left=34pt,right=\sm@tk{S@3}{10pt},top=\sm@tk{S@3}{9pt},bottom=\sm@tk{S@3}{10pt},tssm skip,
+    borderline west={1.2pt}{13pt}{smPrimary!45},
+    overlay unbroken and first={%
+      \fill[smPrimary]([xshift=13pt,yshift=-17.5pt]frame.north west) circle (4pt);
+      \fill[white]([xshift=13pt,yshift=-17.5pt]frame.north west) circle (1.5pt);}},
+  tssm titled/.style={enhanced,breakable,colframe=smPrimary,colback=#1,colbacktitle=smPrimary,coltitle=white,
+    fonttitle=\sm@sf\small,boxrule=\sm@tk{B@base}{1pt},arc=\sm@tk{R@s}{3pt},
+    left=\sm@tk{S@4}{11pt},right=\sm@tk{S@4}{11pt},top=\sm@tk{S@2}{7pt},bottom=\sm@tk{S@3}{8pt},
+    toptitle=\sm@tk{S@1}{3.5pt},bottomtitle=\sm@tk{S@1}{3.5pt},tssm skip}}
+\newcommand\sm@ts@open[1]{\begin{tcolorbox}[#1]\sm@ts@inbox}
+\BookDeclareRenderer{definition}{\sm@ts@open{tssm bar}\sm@ts@label{smInkMuted}{\sm@ts@head{\sm@ts@numbered}{title}}\ignorespaces}{\end{tcolorbox}}
+\BookDeclareRenderer{theorem}
+  {\BookCase{kind}{%
+     {theorem}{\sm@ts@open{tssm frame}}%
+     {rule}{\sm@ts@open{tssm frame}}}
+     {\sm@ts@open{tssm frame,colframe=smPrimary!35}}%
+   \sm@ts@label{smPrimary}{\sm@ts@head{\sm@ts@numbered}{title}}\ignorespaces}
+  {\end{tcolorbox}}
+\newcommand\sm@ts@stepopen[1]{% nền nhạt, chấm mốc và nhãn của \smstep
+  \Needspace{5\baselineskip}\sm@ts@open{tssm step}\noindent
+  \tikz[baseline=(smsb.base)]\node[fill=smPrimary,text=white,rounded corners=\sm@tk{R@s}{2.5pt},
+    inner xsep=6pt,inner ysep=2.6pt,font=\sm@sf\sm@fLbl](smsb){\sm@ts@upper{#1}};\par\nobreak\vspace{\sm@tk{S@1}{4pt}}\ignorespaces}
+\BookDeclareRenderer{proof}{\sm@ts@stepopen{\BookTitleOrName}}{\unskip\nobreak\hfill{\color{smPrimary}\rule{5pt}{5pt}}\end{tcolorbox}}
+\newcommand\sm@ts@idea{\sm@ts@open{tssm idea}\sm@ts@label{smHackLabel}{\BookTitleOrName}\ignorespaces}
+\BookDeclareRenderer{concept}{\sm@ts@idea}{\end{tcolorbox}}
+\BookDeclareRenderer{cue}{\sm@ts@idea}{\end{tcolorbox}}
+\BookDeclareRenderer{hint}{\sm@ts@idea}{\end{tcolorbox}}
+\BookDeclareRenderer{objectives}{\sm@ts@open{tssm titled=white,title={\sm@ts@upper{\BookTitleOrName}}}\begin{itemize}[topsep=0pt]}{\end{itemize}\end{tcolorbox}}
+\BookDeclareRenderer{summary}{\sm@ts@open{tssm titled=smBg,title={\sm@ts@upper{\BookTitleOrName}}}\ignorespaces}{\end{tcolorbox}}
+\BookDeclareRenderer{recall}{\sm@ts@open{tssm titled=smBg,title={\sm@ts@upper{\BookTitleOrName}}}\ignorespaces}{\end{tcolorbox}}
+\newcommand\sm@ts@note[1]{\par\addvspace{\sm@tk{S@2}{5pt}}\noindent
+  {\color{smPrimary!70}$\triangleright$}\,{\sm@sf\small\color{smPrimary}\BookTitleOrName.}\ \ignorespaces#1\par\addvspace{\sm@tk{S@2}{5pt}}}
+\newcommand\sm@ts@tip[1]{%
+  \begin{tcolorbox}[enhanced,breakable,sharp corners=all,frame hidden,boxrule=0pt,colback=smTipBg,sm tip title,
+      title={\tikz[baseline=(smtc.base)]\node[sm tip chip,line width=.7pt,rounded corners=\sm@tk{R@m}{5pt},
+        inner xsep=6pt,inner ysep=1.8pt,font=\sm@sf\sm@fs{\sm@tk{F@caption}{7.5}}{8}](smtc){%
+          \sm@bolt{\sm@tipboltcol}\,\sm@ts@upper{\BookTitleOrName}};},
+      borderline west={6pt}{0pt}{smHack},left=15pt,right=\sm@tk{S@4}{11pt},top=\sm@tk{S@1}{3pt},bottom=\sm@tk{S@3}{8pt},
+      toptitle=\sm@tk{S@2}{5pt},bottomtitle=\sm@tk{S@1}{1pt},tssm skip]\sm@ts@inbox\ignorespaces#1\end{tcolorbox}}
+\newcommand\sm@ts@trap[1]{%
+  \begin{tcolorbox}[enhanced,breakable,sm trap look,colback=smScore!\sm@tk{T@1}{4},colbacktitle=smScore!\sm@tk{T@2}{12},
+      coltitle=smScore,fonttitle=\sm@sf\small,title={\sm@excl{smScore}{white}\hspace{6pt}\sm@ts@upper{\BookTitleOrName}},
+      left=\sm@tk{S@4}{11pt},right=\sm@tk{S@4}{11pt},top=\sm@tk{S@2}{7pt},bottom=\sm@tk{S@3}{8pt},
+      toptitle=\sm@tk{S@1}{3.5pt},bottomtitle=\sm@tk{S@1}{3.5pt},tssm skip]\sm@ts@inbox\ignorespaces#1\end{tcolorbox}}
+\BookDeclareRenderer{note}{\BookCase{kind}{{tip}{\sm@ts@tip{#1}}{warning}{\sm@ts@trap{#1}}}{\sm@ts@note{#1}}}
+
+%% --- ví dụ và câu hỏi: đầu lời giải của gói (nhãn, sao, mức độ, dạng, vạch); thân để trần cho lời giải dài ngắt trang được ---
+\newcommand\sm@ts@level{\BookCase{level}{{recall}{1}{understand}{2}{apply}{3}{advanced}{4}}{0}}
+\newcommand\sm@ts@itemhead[1]{% nhãn; dạng dài thì xuống dòng riêng
+  \sm@ts@room{0}{6}\addvspace{\sm@tk{S@4}{12pt}}%
+  \sbox\@tempboxa{\sm@ts@badge{\sm@ts@numbered}#1}%
+  \sbox\sm@figbox{\BookIfValueTF{title}{\hskip8pt\sm@ts@chip{\BookValue{title}}}{}}%
+  \sbox\sm@boxl{\BookIfValueTF{marks}{\hskip6pt\tikz[baseline=(tssmm.base)]\node[fill=smPlusBg,draw=smPlusLine,line width=.7pt,
+    text=smPlusText,rounded corners=\sm@tk{R@m}{5pt},inner xsep=6pt,inner ysep=1.7pt,font=\sm@sf\sm@fs{\sm@tk{F@caption}{7.5}}{8}]
+    (tssmm){{\sm@mono\BookValue{marks}}\,\BookText{marks}};}{}}%
+  \ifdim\dimexpr\wd\@tempboxa+\wd\sm@figbox+\wd\sm@boxl+16pt\relax>\linewidth
+    \hb@xt@\linewidth{\box\@tempboxa\sm@ts@rule\box\sm@boxl}%
+    \nobreak\vspace{\sm@tk{S@1}{3pt}}{\noindent\sm@sf\small\color{smPrimary}\raggedright\BookValue{title}\par}%
+  \else\hb@xt@\linewidth{\box\@tempboxa\box\sm@figbox\sm@ts@rule\box\sm@boxl}\fi
+  \nobreak}
+\newcommand\sm@ts@body{\nobreak\vspace{\sm@tk{S@2}{6pt}}\setlength\parskip{3pt plus 1pt}\noindent\ignorespaces}
+\BookDeclareRenderer{example}{\sm@ts@itemhead{}\sm@ts@body}{\par\addvspace{\sm@tk{S@3}{8pt}}}
+\BookDeclareRenderer{question}
+  {\edef\sm@ts@lv{\sm@ts@level}%
+   \sm@ts@itemhead{\ifnum\sm@ts@lv>\z@\hskip8pt\sm@stars{\sm@ts@lv}\hskip6pt
+     {\sm@sf\sm@fLbl\color{smHackText}\sm@ts@upper{\BookText{sm.level\sm@ts@lv}}}\fi}%
+   \sm@ts@mark\smqmark{\BookValue{number}}%
+   \sm@ts@body}
+  {\par\addvspace{\sm@tk{S@2}{6pt}}}
+\BookDeclareRenderer[ignores={resume}]{exercise}
+  {\sm@ts@room{300}{11}\addvspace{18pt plus 4pt}%
+   \begin{tcolorbox}[enhanced,sharp corners=all,boxrule=0pt,colback=smPrimary,
+       interior style={left color=smPrimary!55!black,right color=smPrimary!92!white},borderline west={6pt}{0pt}{smHack},
+       left=18pt,right=11pt,top=\sm@tk{S@2}{6pt},bottom=\sm@tk{S@2}{6pt},before skip=0pt,after skip=\sm@tk{S@2}{6pt}]
+     \raggedright{\sm@sf\sm@fQ\color{white}\sm@ts@numbered\BookIfValueTF{title}{\ \textperiodcentered\ \BookValue{title}}{}\par}%
+     \BookIfValueTF{lead}{\vspace{2pt}{\sm@sfreg\small\color{smBg}\BookValue{lead}\par}}{}%
+   \end{tcolorbox}\nobreak
+   \sm@ts@mark\smpartmark{\sm@ts@up{\BookIfValueTF{title}{\BookValue{title}}{\sm@ts@numbered}}}\sm@ts@mark\smqmark{}\nobreak\@afterindentfalse\@afterheading}
+  {\par\sm@ts@mark\smpartmark{}\sm@ts@mark\smqmark{}}
+
+%% --- hình ---
+\BookDeclareRenderer[ignores={place}]{figure}
+  {\begin{tcolorbox}[enhanced,colback=white,colframe=smPrimary!25,boxrule=\sm@tk{B@base}{.7pt},arc=\sm@tk{R@s}{3pt},
+     left=4pt,right=4pt,top=\sm@tk{S@2}{5pt},bottom=\sm@tk{S@2}{5pt},tssm skip]\centering}
+  {\par\nobreak\vspace{\sm@tk{S@1}{3pt}}{\sm@sfreg\sm@fs{\sm@tk{F@caption}{7.5}}{10}\color{smPrimary!80}%
+     {\bfseries\sm@ts@numbered}\BookIfValueTF{caption}{\ \textperiodcentered\ {\itshape\BookValue{caption}}}{}\par}\end{tcolorbox}}
+
+%% --- phương án, ý ---
+\BookDeclareRenderer{parts}
+  {\begin{enumerate}[label={\sm@sf\small\color{smPrimary}\alph*)},leftmargin=1.8em,itemsep=3pt]}
+  {\end{enumerate}}
+\newcommand\sm@ts@circle[3]{\tikz[baseline=(smo.base)]\node[circle,draw=#2,fill=#3,text=#2,line width=.7pt,inner sep=.8pt,
+  minimum size=13pt,font=\sm@sf\sm@fs{\sm@tk{F@label}{8}}{9}](smo){#1};}
+\newcommand\sm@ts@mcq[2]{%
+  \BookPlaceChoice{4}{\makebox[1.75em][l]{\BookIfTrueTF{state}
+    {\tikz[baseline=(smo.base)]\node[circle,draw=smAnswer,fill=smAnswer,text=white,line width=.7pt,inner sep=.8pt,
+      minimum size=13pt,font=\sm@sf\sm@fs{\sm@tk{F@label}{8}}{9}](smo){#1};}
+    {\sm@ts@circle{#1}{smPrimary}{white}}}}{#2\BookIfTrueTF{state}{\ \sm@check}{}}}
+\newcommand\sm@ts@verdict[1]{% ĐÚNG xanh, SAI đỏ như nhãn chọn đúng/sai của gói
+  \ifstrequal{#1}{true}{\def\sm@ts@k{smAnswer}\let\sm@ts@icon\sm@whitetick}{\def\sm@ts@k{smScore}\let\sm@ts@icon\sm@scorecross}%
+  \tikz[baseline=(smvb.base)]\node[fill=\sm@ts@k,text=white,rounded corners=\sm@tk{R@m}{6pt},
+    inner xsep=7pt,inner ysep=2.5pt,font=\sm@sf\sm@fs{\sm@tk{F@caption}{7.5}}{8}](smvb){\sm@ts@icon\,\sm@ts@upper{\BookText{#1}}};}
+\newcommand\sm@ts@tf[3]{%
+  \BookPlaceChoice{1}{\makebox[1.95em][l]{\tikz[baseline=(smlb.base)]\node[fill=smPrimary,text=white,rounded corners=\sm@tk{R@s}{3pt},
+    inner xsep=5pt,inner ysep=2.4pt,font=\sm@sf\small](smlb){#1};}}{%
+    \ifblank{#2}{#3}{\begin{minipage}[t]{\dimexpr\linewidth-8.4em\relax}\raggedright\ignorespaces#3\strut\end{minipage}\hfill\sm@ts@verdict{#2}}}}
+\BookDeclareRenderer{choice}{%
+  \BookCase{kind}{{tf}{\BookWithValue{state}{\BookWithValue{number}{\sm@ts@tf}}{#1}}}
+    {\BookWithValue{number}{\sm@ts@mcq}{#1}}}
+
+%% --- đáp án (hộp chốt xanh), lời giải (khối bước giải) ---
+\BookDeclareRenderer{answer}{%
+  \begin{tcolorbox}[sm@final,top=\sm@tk{S@1}{4pt},bottom=\sm@tk{S@1}{4pt},before skip=\sm@tk{S@3}{8pt},after skip=\sm@tk{S@2}{6pt}]
+    \sm@ts@inbox{\sm@sf\small\color{smAnswerText}\sm@check\ \sm@ts@upper{\BookName}}\enspace\ignorespaces#1\end{tcolorbox}}
+% Lời giải có khối riêng của gói (bước, giai đoạn, xét từng ý) thì các khối nối nhau trên nền trang, không lồng thêm khung.
+\newcommand\sm@ts@flat[1]{%
+  \par\Needspace{6\baselineskip}\noindent
+    \tikz[baseline=(smsb.base)]\node[fill=smPrimary,text=white,rounded corners=\sm@tk{R@s}{2.5pt},
+      inner xsep=6pt,inner ysep=2.6pt,font=\sm@sf\sm@fLbl](smsb){\sm@ts@upper{\BookName\BookIfValueTF{title}{\ \textperiodcentered\ \BookValue{title}}{}}};%
+    \sm@ts@rule\par\nobreak\vspace{\sm@tk{S@1}{4pt}}%
+  {\setlength\parindent{\z@}#1\par}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \sm@ts@ifflat #1#2#3
+  { \str_if_in:nnTF {#1} { smstep } {#2}
+      { \str_if_in:nnTF {#1} { smphase } {#2} { \str_if_in:nnTF {#1} { smtfsolution } {#2} {#3} } } }
+\ExplSyntaxOff
+\BookDeclareRenderer{solution}{\sm@ts@ifflat{#1}{\sm@ts@flat{#1}}{%
+  \sm@ts@stepopen{\BookName\BookIfValueTF{title}{\ \textperiodcentered\ \BookValue{title}}{}}#1\end{tcolorbox}}}
+
+%% --- đề thi, trang lời giải, ma trận đáp án nhanh ---
+\newcommand\sm@ts@info[2]{\BookIfValueTF{#1}{\sm@ts@sep\BookText{#2}: \BookValue{#1}\def\sm@ts@sep{\ \textperiodcentered\ }}{}}
+\newcommand\sm@ts@examcode{\BookIfValueTF{code}{\BookText{code} \BookValue{code}}{\sm@ts@numbered}}
+\BookDeclareRenderer{exam}
+  {\sm@ts@tomain
+   \sm@ts@place{\sm@ts@up{\sm@ts@examcode}}{\BookTitleOrName}%
+   \begingroup\let\sm@ts@image\@undefined
+     \sm@ts@banner{\sm@ts@upper{\BookIfValueTF{code}{\sm@ts@numbered}{\BookOption{title}}}}{\sm@ts@examcode}{\BookTitleOrName}%
+       {\let\sm@ts@sep\@empty\sm@ts@info{time}{time}\sm@ts@info{marks}{total}}%
+   \endgroup}
+  {\clearpage}
+\newcommand\sm@ts@back{\sm@ts@tomain\sm@ts@place{\sm@ts@up{\BookName}}{\BookOption{title}}}
+\BookDeclareRenderer{solutions}{%
+  \sm@ts@back
+  \begingroup\let\sm@ts@image\@undefined\sm@ts@banner{\sm@ts@upper{\BookOption{title}}}{}{\BookTitleOrName}{}\endgroup
+  \BookMapSolutions{%
+    \ifblank{##1}{}{\par\penalty-300\Needspace{7\baselineskip}\addvspace{14pt}\noindent{\sm@sf\sm@fQ\color{smPrimary}##1}\sm@ts@rule\par\nobreak\@afterindentfalse\@afterheading}%
+    \sm@ts@room{0}{6}\addvspace{\sm@tk{S@4}{12pt}}\noindent\sm@ts@badge[\sm@fLbl]{##2}\ifblank{##3}{}{\hskip8pt{\sm@sfreg\small\color{smPrimary}##3}}\sm@ts@rule\par\nobreak
+    \begin{tcolorbox}[tssm step,before skip=\sm@tk{S@2}{6pt},top=\sm@tk{S@2}{6pt},bottom=\sm@tk{S@2}{6pt},
+      overlay unbroken and first={\fill[smPrimary]([xshift=13pt,yshift=-13pt]frame.north west) circle (4pt);
+        \fill[white]([xshift=13pt,yshift=-13pt]frame.north west) circle (1.5pt);}]\sm@ts@inbox\ignorespaces##4\end{tcolorbox}}}
+\newcommand\sm@ts@span[1]{\dimexpr(\linewidth+\sm@kgap-1pt)*#1/8-\sm@kgap\relax}
+\newcommand\sm@ts@card[2]{% ô "số | đáp án" của ma trận; rộng 1, 2, 4 hay cả 8 cột theo đáp án
+  \sm@s=.44\dimexpr\sm@ts@span1\relax
+  \sbox\sm@figbox{\sm@sf\normalsize#2}\sbox\sm@boxl{\sm@mono\small#1}%
+  \ifdim\dimexpr\wd\sm@boxl+6pt\relax>\sm@s\sm@s=\dimexpr\wd\sm@boxl+6pt\relax\fi
+  \def\sm@ts@k{8}\@tfor\sm@ts@n:=421\do{\ifdim\dimexpr\wd\sm@figbox+\sm@s+8pt\relax<\sm@ts@span\sm@ts@n\relax\let\sm@ts@k\sm@ts@n\fi}%
+  \sm@w=\sm@ts@span\sm@ts@k\relax
+  \ifnum\sm@ts@k=8 \def\sm@ts@align{left}\else\def\sm@ts@align{center}\fi
+  \begin{tikzpicture}[baseline=(tssmk.base)]
+    \node[anchor=west,inner xsep=4pt,inner ysep=4pt,text width=\dimexpr\sm@w-\sm@s-8pt\relax,align=\sm@ts@align,
+      text=smAnswerText,font=\sm@sf\normalsize](tssmk) at (\the\sm@s,0) {\strut#2\strut};
+    \begin{scope}
+      \clip[rounded corners=\sm@tk{R@s}{3.2pt}] (0,0|-tssmk.south) rectangle (tssmk.north east);
+      \fill[smPrimary] (0,0|-tssmk.south) rectangle (\the\sm@s,0|-tssmk.north);
+    \end{scope}
+    \draw[smPrimary,line width=.7pt,rounded corners=\sm@tk{R@s}{3.2pt}] (0,0|-tssmk.south) rectangle (tssmk.north east);
+    \node[text=white] at (\the\dimexpr.5\sm@s\relax,0) {\sm@mono\small#1};
+  \end{tikzpicture}\hskip\sm@kgap\ignorespaces}
+\BookDeclareRenderer{answers}{%
+  \sm@ts@back
+  \begin{tcolorbox}[tssm titled=smBg,title={\sm@ts@upper{\BookTitleOrName}}]
+    \raggedright\parindent\z@\parskip\z@\lineskip5pt\lineskiplimit\maxdimen
+    \BookMapAnswers{%
+      \ifblank{##1}{}{\par\penalty-200\vskip\sm@tk{S@3}{8pt}\noindent{\sm@sf\small\color{smPrimary}##1}\sm@ts@rule\par\nobreak\vskip\sm@tk{S@1}{3pt}\noindent\ignorespaces}%
+      \sm@ts@card{##2}{##3}}\par
+  \end{tcolorbox}}
+\endinput

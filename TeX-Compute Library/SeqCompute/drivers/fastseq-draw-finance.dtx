@@ -1,0 +1,88 @@
+% \iffalse meta-comment
+% Part of fastseq. Typeset through fastseq.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a Finance schedule}
+%
+% \cs{SeqDrawFinance} draws a bar chart of value growth across periods.
+%
+% \begin{function}{\fastseq_finance_draw:}
+%   \begin{syntax}
+%     \cs{fastseq_finance_draw:}
+%   \end{syntax}
+%   Called inside a read-only transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a Finance schedule}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastseq>
+\fp_new:N \l_@@_fnd_a_fp
+\fp_new:N \l_@@_fnd_b_fp
+\cs_new_protected:Npn \fastseq_finance_draw:
+  {
+    \tl_set:Ne \l_@@_fn_kind_tl { \tc_object_item:n { kind } }
+    \@@_fn_read_rat:nnN { principal } { 0 } \l_@@_fn_p_tl
+    \tl_set:Ne \l_@@_fn_pmt_tl { \tc_object_item:n { payment } }
+    \fp_set:Nn \l_@@_fnd_a_fp { \tc_value_fp:nV { rat } \l_@@_fn_p_tl }
+    \fp_zero:N \l_@@_fnd_b_fp
+    \str_case:VnF \l_@@_fn_kind_tl
+      {
+        { annuity }
+          {
+            \@@_view_reset:n { 1 }
+            \fp_zero:N \l_@@_fnd_a_fp
+            \fp_set:Nn \l_@@_fnd_b_fp
+              { \tc_value_fp:nV { rat } \l_@@_fn_pmt_tl }
+          }
+        { loan }
+          {
+            \@@_view_reset:n { 0 }
+            \fp_zero:N \l_@@_fnd_a_fp
+            \@@_view_add_pair:V \l_@@_fn_p_tl
+          }
+      }
+      {
+        \@@_view_reset:n { 0 }
+        \@@_view_add_pair:V \l_@@_fn_p_tl
+      }
+    \@@_ls_read:nN { schedule } \l_@@_fn_sch_seq
+    \seq_map_function:NN \l_@@_fn_sch_seq \@@_view_add_pair:n
+    \@@_view_open:nn { $k$ } { $V \sb k$ }
+    \@@_view_bars:
+    \int_step_function:nN { \l_@@_view_n_int } \@@_fnd_paid:n
+    \tc_draw_end:
+  }
+% The line across a bar is the money paid in; the interest is above it.
+\cs_new_protected:Npn \@@_fnd_paid:n #1
+  {
+    \fp_set:Nn \l_@@_view_v_fp
+      { \l_@@_fnd_a_fp + \l_@@_fnd_b_fp * \@@_view_x:n {#1} }
+    \fp_compare:nNnT \l_@@_view_v_fp > { 0 }
+      {
+        \fp_compare:nNnT
+          { \seq_item:Nn \l_@@_view_v_seq {#1} } > \l_@@_view_v_fp
+          {
+            \tc_draw_segment:nee { line }
+              {
+                ( \fp_eval:n { \@@_view_x:n {#1} - 0.3 } ,
+                  \fp_use:N \l_@@_view_v_fp )
+              }
+              {
+                ( \fp_eval:n { \@@_view_x:n {#1} + 0.3 } ,
+                  \fp_use:N \l_@@_view_v_fp )
+              }
+          }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

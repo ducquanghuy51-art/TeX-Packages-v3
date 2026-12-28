@@ -1,0 +1,146 @@
+%% cn-frame.sty -- notebook-07-cornell: lưới, đầu trang, vạch ngăn, vùng tóm tắt
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesExplPackage{cn-frame}{2026/11/17}{3.0}{notebook-07-cornell: frame}
+
+%% ----------------------------------------------------------------------
+%% 6. TikZ drawing engine: grids, header, divider, summary zone
+%% ----------------------------------------------------------------------
+\RequirePackage{eso-pic}
+
+\tikzdeclarepattern{
+  name=cnDotPattern,
+  type=uncolored,
+  bottom~left={(0pt,0pt)},
+  top~right={(5mm,5mm)},
+  tile~size={(5mm,5mm)},
+  code={\pgfpathcircle{\pgfqpoint{2.5mm}{2.5mm}}{0.55pt}\pgfusepath{fill}}
+}
+
+% A PDF transparency group gives the fixed tile a local origin. Position
+% that group so each row is a multiple of 5 mm below the grid top.
+\int_new:N \l__cn_dot_columns_int
+\int_new:N \l__cn_dot_rows_int
+\box_new:N \l__cn_dot_grid_box
+\cs_new_protected:Npn \__cn_dot_grid:nn #1#2
+  {
+    \int_set:Nn \l__cn_dot_columns_int
+      { \int_div_truncate:nn { \dim_to_decimal_in_sp:n {#1+0.001pt} } { \dim_to_decimal_in_sp:n {5mm} } }
+    \int_set:Nn \l__cn_dot_rows_int
+      { \int_div_truncate:nn { \dim_to_decimal_in_sp:n {#2+0.001pt} } { \dim_to_decimal_in_sp:n {5mm} } }
+    \int_compare:nNnT {\l__cn_dot_columns_int} > {0}
+      {
+        \int_compare:nNnT {\l__cn_dot_rows_int} > {0}
+          {
+            \hbox_set:Nn \l__cn_dot_grid_box
+              {
+                \begin{pgfinterruptpicture}
+                  \begin{tikzpicture}[baseline=0pt]
+                    \begin{scope}[transparency~group]
+                      \fill[pattern=cnDotPattern,pattern~color=cnGridStrong]
+                        (0,0)~rectangle~
+                        ({\dim_eval:n {5mm*\l__cn_dot_columns_int}},
+                         {\dim_eval:n {5mm*\l__cn_dot_rows_int}});
+                    \end{scope}
+                  \end{tikzpicture}
+                \end{pgfinterruptpicture}
+              }
+            \node[overlay,anchor=south~west,inner~sep=0pt,outer~sep=0pt]
+              at~(2.5mm,{\dim_eval:n {#2-5mm*\l__cn_dot_rows_int-2.5mm}})
+              {\box_use:N \l__cn_dot_grid_box};
+          }
+      }
+  }
+
+\cs_new_protected:Npn \__cn_grid_fill:nnn #1#2#3
+  {
+    \str_case_e:nn {#1}
+      {
+        {dot}{ \__cn_dot_grid:nn {#2}{#3} }
+        {squared}
+          {
+            \begin{scope}[yshift={\dim_eval:n {#3}}]
+              \draw[cnGrid,line~width=0.35pt,step=5mm]
+                (0,{\dim_eval:n {0pt-(#3)}})~grid~(#2,0);
+            \end{scope}
+          }
+        {ruled}
+          {
+            \dim_compare:nNnF {#3} < {8mm}
+              {
+                \begin{scope}[yshift={\dim_eval:n {#3}}]
+                  \draw[cnGrid,line~width=0.45pt,xstep=0pt,ystep=8mm]
+                    (0,{\dim_eval:n {0pt-(#3)}})~grid~(#2,-8mm);
+                \end{scope}
+              }
+          }
+      }
+  }
+
+\newcommand\cn@blank[1]{\rule[-0.3ex]{#1}{0.4pt}}
+
+\box_new:N \l__cn_header_text_box
+\cs_new_protected:Npn \__cn_header_line:n #1
+  {
+    \hbox_set:Nn \l__cn_header_text_box {#1}
+    \dim_compare:nNnTF { \box_wd:N \l__cn_header_text_box } > { .59\g__cn_full_width_dim }
+      { \resizebox{.59\g__cn_full_width_dim}{!}{\box_use:N \l__cn_header_text_box} }
+      { \box_use_drop:N \l__cn_header_text_box }
+  }
+
+\newcommand\cn@header{%
+  % kicker + title + lesson
+  \node[anchor=west,text~width={.59\g__cn_full_width_dim},align=left,inner~sep=0pt]~
+    at~(\l__cn_frame_left_dim,{\paperheight-.35cm})~
+    {\sffamily\fontsize{6.5pt}{8pt}\selectfont\bfseries\color{cnAccent}\__cn_header_line:n {\g__cn_kicker_tl}};~
+  \node[anchor=west,text~width={.59\g__cn_full_width_dim},align=left,inner~sep=0pt]~
+    at~(\l__cn_frame_left_dim,{\paperheight-.92cm})~
+    {\sffamily\fontsize{17pt}{19pt}\selectfont\bfseries\color{cnPrimary}\__cn_header_line:n {\g__cn_topic_tl}};~
+  \node[anchor=west,text~width={.59\g__cn_full_width_dim},align=left,inner~sep=0pt]~
+    at~(\l__cn_frame_left_dim,{\paperheight-1.65cm})~
+    {\sffamily\fontsize{9pt}{11pt}\selectfont\color{cnPrimary!70}\__cn_header_line:n {\g__cn_lesson_tl}};~
+  % page number / date / mastery boxes (right aligned)
+  \node[anchor=east,inner~sep=0pt]~at~(\l__cn_frame_right_dim,{\paperheight-.35cm})~
+    {\sffamily\fontsize{8pt}{10pt}\selectfont\bfseries\color{cnAccent}\g__cn_page_label_tl\nobreakspace{}\thepage};~
+  \node[anchor=east,inner~sep=0pt]~at~(\l__cn_frame_right_dim,{\paperheight-1.08cm})~
+    {\sffamily\fontsize{8.5pt}{10pt}\selectfont\color{cnPrimary}%
+     \g__cn_date_label_tl\nobreakspace{}\cn@blank{0.85cm}/\cn@blank{0.85cm}/20\cn@blank{0.85cm}};~
+  \node[anchor=east,inner~sep=0pt]~at~(\l__cn_frame_right_dim,{\paperheight-1.85cm})~
+    {\sffamily\fontsize{8pt}{10pt}\selectfont\color{cnPrimary}%
+     $\square$\nobreakspace{}\g__cn_level_a_tl\quad$\square$\nobreakspace{}\g__cn_level_b_tl\quad$\square$\nobreakspace{}\g__cn_level_c_tl};~
+  % header rule: slate hairline + indigo marker
+  \draw[cnPrimary,line~width=0.8pt]~(\l__cn_frame_left_dim,\g__cn_header_y_dim)~--~(\l__cn_frame_right_dim,\g__cn_header_y_dim);~
+  \draw[cnAccent,line~width=2.4pt]~(\l__cn_frame_left_dim,\g__cn_header_y_dim)~--~({\l__cn_frame_left_dim+2.4cm},\g__cn_header_y_dim);}
+
+\newcommand\cn@summary{%
+  \draw[cnAccent!55,fill=white,line~width=0.7pt,rounded~corners=4pt]~
+    (\l__cn_frame_left_dim,0.7cm)~rectangle~(\l__cn_frame_right_dim,{\g__cn_body_bottom_dim-3mm});~
+  \node[anchor=west,inner~sep=0pt]~
+    at~({\l__cn_frame_left_dim+4mm},{\g__cn_body_bottom_dim-7mm})~
+    {\sffamily\fontsize{7.5pt}{9pt}\selectfont\bfseries\color{cnAccent}\g__cn_summary_title_tl};~
+  \foreach \cn@k in~{0,1,2,3}{%
+    \draw[cnGridStrong,line~width=0.6pt,line~cap=round,~
+          dash~pattern=on~0.1pt~off~3pt]~
+      ({\l__cn_frame_left_dim+4mm},{\g__cn_body_bottom_dim-16.5mm-\cn@k*(\g__cn_body_bottom_dim-27mm)/3})~--~({\l__cn_frame_right_dim-4mm},{\g__cn_body_bottom_dim-16.5mm-\cn@k*(\g__cn_body_bottom_dim-27mm)/3});}}
+
+\newcommand\cn@bg@notes{%
+  \begin{tikzpicture}[overlay]~
+    \__cn_frame_for_page:
+    \if_predicate:w \str_if_eq_p:Vn \g__cn_grid_str { none } \scan_stop:\else
+      \begin{scope}[shift={(\l__cn_frame_left_dim,{\g__cn_header_y_dim-\g__cn_grid_height_dim})}]~
+        \__cn_grid_fill:nnn{\g__cn_grid_str}{\g__cn_full_width_dim}{\g__cn_grid_height_dim}~
+      \end{scope}~
+    \fi
+    % vertical divider between cue column (4.4cm) and main notes (13.3cm)
+    \if_bool:N \g__cn_showframe_bool
+    \draw[cnGrid,line~width=0.6pt]~(\l__cn_divider_x_dim,\g__cn_body_bottom_dim)~--~(\l__cn_divider_x_dim,\g__cn_header_y_dim);~
+    \if_bool:N \g__cn_showheader_bool\cn@header\fi
+    \if_bool:N \g__cn_showsummary_bool\cn@summary\fi
+    \if_bool:N \g__cn_tabs_bool\ifnum\int_use:N \g__cn_active_chapter_int >0~
+      \__cn_tabs_at_edge:nnn {\paperwidth}{\paperheight}
+        { \begin{scope}[yscale=\fp_use:N \g__cn_art_yscale_fp]\cn@tabs@marker\end{scope} }~
+    \fi\fi
+    \fi
+  \end{tikzpicture}}
+
+\AddToShipoutPictureBG{\AtPageLowerLeft{\cn@background}}
+\endinput

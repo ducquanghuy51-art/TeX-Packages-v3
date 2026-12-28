@@ -1,0 +1,147 @@
+% \iffalse meta-comment
+% Part of faststat. Typeset through faststat.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a Random variable}
+%
+% \cs{StatDrawRV} draws a probability mass bar chart.
+%
+% \begin{function}{\faststat_rv_draw:}
+%   \begin{syntax}
+%     \cs{faststat_rv_draw:}
+%   \end{syntax}
+%   Called inside a read-only transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a Random variable}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=faststat>
+\seq_new:N \l_@@_rvd_x_seq
+\seq_new:N \l_@@_rvd_q_seq
+\fp_new:N \l_@@_rvd_w_fp
+\fp_new:N \l_@@_rvd_mn_fp
+\int_new:N \l_@@_rvd_n_int
+\int_new:N \l_@@_rvd_skip_int
+\cs_new_protected:Npn \faststat_rv_draw:
+  {
+    \@@_rv_read:
+    \@@_view_range:NNN \l_@@_rv_q_seq \l_@@_view_v_fp \l_@@_view_yb_fp
+    \@@_rvd_keep:
+    \fp_set:Nn \l_@@_view_yb_fp { 100 * \l_@@_view_yb_fp }
+    \@@_rvd_width:
+    \@@_view_range:NNN \l_@@_rvd_x_seq \l_@@_view_xa_fp \l_@@_view_xb_fp
+    \tc_draw_aspect:n { 0.62 }
+    \tc_draw_begin:e
+      {
+        \fp_eval:n { \l_@@_view_xa_fp - 1.2 * \l_@@_rvd_w_fp } ,
+        \fp_eval:n { \l_@@_view_xb_fp + 1.2 * \l_@@_rvd_w_fp } ,
+        0 , \fp_eval:n { 1.22 * \l_@@_view_yb_fp }
+      }
+    \int_step_function:nN { \l_@@_rvd_n_int } \@@_rvd_bar:n
+    \tc_draw_axes_chart:n { xy }
+    \@@_rvd_names:
+    \int_compare:nNnT \l_@@_rvd_n_int < { 9 }
+      { \int_step_function:nN { \l_@@_rvd_n_int } \@@_rvd_count:n }
+    \tc_draw_end:
+  }
+% The heights are percentages. A long table keeps the values that can be seen.
+\cs_new_protected:Npn \@@_rvd_keep:
+  {
+    \seq_clear:N \l_@@_rvd_x_seq
+    \seq_clear:N \l_@@_rvd_q_seq
+    \seq_map_pairwise_function:NNN \l_@@_rv_x_seq \l_@@_rv_q_seq
+      \@@_rvd_keep:nn
+    \int_set:Nn \l_@@_rvd_n_int { \seq_count:N \l_@@_rvd_x_seq }
+    \int_set:Nn \l_@@_rvd_skip_int
+      { \int_div_truncate:nn { \l_@@_rvd_n_int + 13 } { 14 } }
+  }
+\cs_new_protected:Npn \@@_rvd_keep:nn #1#2
+  {
+    \bool_lazy_or:nnT
+      { \int_compare_p:n { \seq_count:N \l_@@_rv_x_seq < 16 } }
+      { \fp_compare_p:n { #2 > 0.002 * \l_@@_view_yb_fp } }
+      {
+        \seq_put_right:Nn \l_@@_rvd_x_seq {#1}
+        \seq_put_right:Ne \l_@@_rvd_q_seq { \fp_eval:n { 100 * (#2) } }
+      }
+  }
+% The bars are as wide as 0.7 of the smallest step.
+\cs_new_protected:Npn \@@_rvd_width:
+  {
+    \fp_set:Nn \l_@@_rvd_w_fp { inf }
+    \fp_set:Nn \l_@@_view_v_fp { -inf }
+    \seq_map_inline:Nn \l_@@_rvd_x_seq
+      {
+        \fp_set:Nn \l_@@_rvd_w_fp
+          { min ( \l_@@_rvd_w_fp , 0.7 * ( ##1 - \l_@@_view_v_fp ) ) }
+        \fp_set:Nn \l_@@_view_v_fp {##1}
+      }
+    \int_compare:nNnT \l_@@_rvd_n_int = { 1 }
+      { \fp_set:Nn \l_@@_rvd_w_fp { 1 } }
+  }
+\cs_new_protected:Npn \@@_rvd_bar:n #1
+  {
+    \tc_draw_bar:neee { bar }
+      {
+        \fp_eval:n
+          { \seq_item:Nn \l_@@_rvd_x_seq {#1} - \l_@@_rvd_w_fp / 2 }
+      }
+      { \fp_use:N \l_@@_rvd_w_fp } { \seq_item:Nn \l_@@_rvd_q_seq {#1} }
+    \int_compare:nNnT
+      { \int_mod:nn { #1 - 1 } { \l_@@_rvd_skip_int } } = { 0 }
+      {
+        \@@_view_text:ene { ( \seq_item:Nn \l_@@_rvd_x_seq {#1} , 0 ) }
+          { below } { $ \seq_item:Nn \l_@@_rvd_x_seq {#1} $ }
+      }
+  }
+\cs_new_protected:Npn \@@_rvd_count:n #1
+  {
+    \@@_view_count:ee
+      {
+        ( \seq_item:Nn \l_@@_rvd_x_seq {#1} ,
+          \fp_eval:n
+            {
+              \seq_item:Nn \l_@@_rvd_q_seq {#1}
+              + 0.02 * \l_@@_view_yb_fp
+            } )
+      }
+      { $ \fp_eval:n { round ( \seq_item:Nn \l_@@_rvd_q_seq {#1} , 2 ) } $ }
+  }
+\cs_new_protected:Npn \@@_rvd_names:
+  {
+    \fp_set:Nn \l_@@_rvd_mn_fp { \tc_object_item:n { mean } }
+    \tc_draw_segment:nee { plot.asymptote }
+      { ( \fp_use:N \l_@@_rvd_mn_fp , 0 ) }
+      {
+        ( \fp_use:N \l_@@_rvd_mn_fp ,
+          \fp_eval:n { 1.18 * \l_@@_view_yb_fp } )
+      }
+    \@@_view_text:ene
+      {
+        ( \fp_use:N \l_@@_rvd_mn_fp ,
+          \fp_eval:n { 1.18 * \l_@@_view_yb_fp } )
+      }
+      { above }
+      { $ E(X) = \@@_view_num:e { \fp_use:N \l_@@_rvd_mn_fp } $ }
+    \@@_view_text:ene
+      {
+        ( \fp_eval:n { \l_@@_view_xa_fp - 1.2 * \l_@@_rvd_w_fp } ,
+          \fp_eval:n { 1.27 * \l_@@_view_yb_fp } )
+      }
+      { above } { $P$ ~ ($\%$) }
+    \@@_view_text:ene
+      { ( \fp_eval:n { \l_@@_view_xb_fp + 1.2 * \l_@@_rvd_w_fp } , 0 ) }
+      { right } { $k$ }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

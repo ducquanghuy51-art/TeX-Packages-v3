@@ -1,0 +1,3 @@
+- Thiết kế: [`docs/design/design-001_tex-compute-library.md`](../../docs/design/design-001_tex-compute-library.md)
+- Kế hoạch và quy trình: [`docs/plans/plan-010_rebuild.md`](../../docs/plans/plan-010_rebuild.md)
+- Trước khi sửa mã, đọc và tuân thủ mục 0.2 (Mười hai luật của thợ) của plan-010; không chạy test nặng ở máy cục bộ.

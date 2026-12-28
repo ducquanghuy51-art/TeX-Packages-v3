@@ -1,0 +1,324 @@
+% =============================================================================
+%  university-08-physics.sty
+%  Phase 4 — Full-page template assembly (Steps 4.1 – 4.5)
+%  Builds on pt-tokens (Phase 1), pt-components
+%  (Phase 2) and pt-vectors (Phase 3). Placeholder content only.
+% =============================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{university-08-physics}[2026/11/27 v1.1 page templates]
+
+\RequirePackage{tsoptions}   % bảy tùy chọn chung; giá trị đầu là mặc định
+\BookPackageOptions{mode={student}, output={screen}, theme={default},
+  locale={en}, paper={auto}, fonts={free}, draft={false}}
+% package options are handled by pt-tokens (see the list there)
+\DeclareOption*{%
+  \@ifpackageloaded{pt-tokens}%
+    {\PackageWarning{university-08-physics}{Option `\CurrentOption' ignored: pt-tokens is already loaded}}%
+    {\expandafter\PassOptionsToPackage\expandafter{\CurrentOption}{pt-tokens}}%
+}
+\ProcessOptions\relax
+
+\RequirePackage{pt-tokens}
+\RequirePackage{pt-components}
+\RequirePackage{pt-vectors}
+\RequirePackage{multicol}
+\RequirePackage{needspace}
+\newcommand\pt@need[1]{\needspace{#1}} % adapter tsbook thay cách chừa chỗ
+\RequirePackage{eso-pic}
+
+% -----------------------------------------------------------------------------
+% Shared helpers
+% -----------------------------------------------------------------------------
+% Section heading inside a body page: sans bold, number in navy, keep with next.
+% It also sets the right-hand running title. The optional argument is a shorter
+% title for the running head.
+% Usage: \pt@sectionhead[short title]{1.2}{Solving Physics Problems}
+\NewDocumentCommand{\pt@sectionhead}{o m m}{%
+  \pt@need{5\baselineskip}%
+  \par\addvspace{18pt}%
+  \noindent
+  {\pt@setsize{\pt@sizesection}{\pt@leadsection}\pt@fontsans\bfseries\color{ptNavy}#2\hspace{8pt}\color{ptInk}#3}%
+  \markright{#2 \IfValueTF{#1}{#1}{#3}}%
+  \par\nobreak\vspace{9pt}\nobreak%
+}
+
+% Sub-section heading (design_06): sans bold 11.2pt in ink, keep with next.
+% Usage: \pt@subsection{Unit Prefixes}
+\newcommand{\pt@subsection}[1]{%
+  \par\pt@need{4\baselineskip}\addvspace{13.5pt}%
+  \noindent{\pt@setsize{\pt@sizesubhead}{\pt@leadbody}\pt@fontsans\bfseries\color{ptInk}#1\par}%
+  \nobreak\vspace{4.5pt}\nobreak
+}
+
+% Full-width span (100% of the text area): use for 2-column strategies,
+% worked examples, test bands and figure bands.
+\newcommand{\pt@fullspan}[1]{%
+  \par\begingroup\setlength{\parindent}{0pt}\noindent#1\par\endgroup
+}
+
+% Blocks that are one line high by design (two boxes side by side) cannot break
+% across pages. If one is taller than a page, stop loudly instead of losing text.
+\newsavebox{\pt@pairL}
+\newsavebox{\pt@pairR}
+\newcommand{\pt@checkpair}[1]{%
+  \@tempdima=\dimexpr\ht\pt@pairL+\dp\pt@pairL\relax
+  \ifdim\dimexpr\ht\pt@pairR+\dp\pt@pairR\relax>\@tempdima \@tempdima=\dimexpr\ht\pt@pairR+\dp\pt@pairR\relax\fi
+  \ifdim\@tempdima>\dimexpr\textheight-24pt\relax
+    \PackageError{university-08-physics}{\string#1\space is taller than one page (\the\@tempdima)}%
+      {This block cannot break across pages. Split its content into several blocks;\MessageBreak
+       text below the page edge would otherwise be lost.}%
+  \fi
+}
+
+% Significant-figure highlight (Summary pages): magenta.
+\newcommand{\ptsigfig}[1]{\textcolor{ptMagenta}{#1}}
+
+% =============================================================================
+% 4.1  DETAILED CONTENTS / BRIEF CONTENTS — 2 columns (~47% each), 3 sub-columns
+%      per entry: code 14% | title 72% | page 14% (right aligned).
+%      Column rule 0.5pt #B8C2CC. Header 22pt navy. Usage:
+%        \begin{pt@detailedcontents}{vi}
+%          \pt@tocpart{MECHANICS}
+%          \pt@tocchapter{1}{Units, Physical Quantities and Vectors}{1}
+%          \pt@tocsection{1.1}{The Nature of Physics}{2}
+%        \end{pt@detailedcontents}
+% =============================================================================
+% rows of the contents pages: code 14% | title 72% | page 14%
+\newcommand{\pt@tocrow}[6]{% #1-#3 styles of code, title, page; #4-#6 texts
+  \noindent%
+  \begin{minipage}[t]{0.14\linewidth}\leavevmode\pt@setsize{\pt@sizecaption}{\pt@leadnote}\pt@fontsans#1#4\end{minipage}%
+  \begin{minipage}[t]{0.72\linewidth}\leavevmode\pt@setsize{\pt@sizecaption}{\pt@leadnote}\pt@fontsans#2\raggedright\hyphenpenalty=10000 \exhyphenpenalty=10000 #5\end{minipage}%
+  \begin{minipage}[t]{0.14\linewidth}\leavevmode\raggedleft\pt@setsize{\pt@sizecaption}{\pt@leadnote}\pt@fontsans#3#6\end{minipage}\par%
+}
+\newcommand{\pt@do@tocrow}[3]{%
+  \pt@tocrow{\color{ptTocInk}}{\color{ptTocInk}}{\color{ptTocInk}}{#1}{#2}{#3}%
+}
+% front matter line (name, page), used in the optional argument of both contents
+\newcommand{\pt@tocfront}[2]{\pt@do@tocrow{}{#1}{#2}\vspace{4.5pt}}
+\newcommand{\pt@tocpart}[1]{%
+  \par\pt@need{4\baselineskip}\addvspace{18pt}%
+  \noindent\begin{minipage}[t]{\linewidth}\leavevmode\pt@setsize{\pt@sizesubhead}{\pt@leadbody}\pt@fontsans\bfseries\color{ptNavy}\pt@track{#1}\par
+    \vspace{4.5pt}{\color{ptNavy}\hrule height \pt@strokeheading}\end{minipage}\par\nobreak\vspace{4.5pt}\nobreak%
+}
+\newcommand{\pt@tocchapter}[3]{%
+  \par\pt@need{4\baselineskip}\addvspace{13.5pt}%
+  \pt@tocrow{\pt@setsize{\pt@sizeboxtitle}{\pt@leadnote}\bfseries\color{ptNavy}}%
+    {\pt@setsize{\pt@sizeboxtitle}{\pt@leadnote}\bfseries\color{ptTocAccent}}%
+    {\pt@setsize{\pt@sizeboxtitle}{\pt@leadnote}\bfseries\color{ptTocAccent}}%
+    {#1}{\MakeUppercase{#2}}{#3}\vspace{4.5pt}%
+}
+\newcommand{\pt@tocsection}[3]{%
+  \par\pt@do@tocrow{#1}{#2}{#3}\vspace{4.5pt}%
+}
+
+% common frame of both contents: new page, first page without running head,
+% running title on the following pages, two columns with a light rule
+\newcommand{\pt@contentsbegin}[3]{% #1 running title, #2 page title, #3 front matter
+  \clearpage
+  \markboth{#1}{#1}%
+  \ifpt@pagestyle\thispagestyle{PTspecial}\fi
+  \setlength{\columnsep}{0.06\textwidth}%
+  \setlength{\columnseprule}{\pt@strokehair}%
+  \def\columnseprulecolor{\color{ptRuleLight}}%
+  \par\noindent{\pt@setsize{\pt@sizechaptertitle}{\pt@leadchaptertitle}\pt@fontsans\bfseries\color{ptNavy}\pt@track{#2}\par}\vspace{13.5pt}%
+  \IfBlankF{#3}{\noindent\begin{minipage}{0.47\textwidth}#3\end{minipage}\par\vspace{9pt}}%
+  \begin{multicols}{2}%
+}
+\newcommand{\pt@contentsend}{%
+  \end{multicols}%
+  \clearpage
+  \markboth{}{}%
+}
+
+% Usage: \begin{pt@detailedcontents}[\pt@tocfront{Preface}{xiii}]{vi}
+% (the mandatory argument, the first folio, is kept for old documents)
+\NewDocumentEnvironment{pt@detailedcontents}{+O{} m}{%
+  \pt@contentsbegin{Detailed Contents}{DETAILED\\CONTENTS}{#1}%
+}{%
+  \pt@contentsend
+}
+
+% Brief contents (design_01).
+% Usage: \begin{pt@briefcontents}[\pt@tocfront{Preface}{xiii}]
+%          \pt@briefpart{Mechanics} \pt@briefchapter{1}{Units}{1}
+%        \end{pt@briefcontents}
+\newcommand{\pt@briefpart}[1]{%
+  \par\pt@need{4\baselineskip}\addvspace{18pt}%
+  \noindent\begin{minipage}[t]{\linewidth}\pt@setsize{\pt@sizegroup}{\pt@leadgroup}\pt@fontsans\bfseries\color{ptNavy}#1\par
+    \vspace{4.5pt}{\color{ptRuleLight}\hrule height \pt@strokebox}\end{minipage}\par\nobreak\vspace{4.5pt}\nobreak%
+}
+\newcommand{\pt@briefchapter}[3]{%
+  \par\pt@tocrow{\pt@setsize{\pt@sizeboxtitle}{\pt@leadnote}\bfseries\color{ptNavy}}%
+    {\pt@setsize{\pt@sizeboxtitle}{\pt@leadnote}\color{ptInk}}%
+    {\pt@setsize{\pt@sizeboxtitle}{\pt@leadnote}\color{ptTocAccent}}%
+    {#1}{#2}{#3}\vspace{4.5pt}%
+}
+\NewDocumentEnvironment{pt@briefcontents}{+O{}}{%
+  \pt@contentsbegin{Brief Contents}{BRIEF CONTENTS}{#1}%
+}{%
+  \pt@contentsend
+}
+
+% =============================================================================
+% 4.2  CHAPTER OPENER — uses ChapterOpenerKit (Phase 2). Hero 42% of page height.
+%      Usage: \pt@chapteropenerpage{1}{hero file or none}{intro}{question}{goals}
+% =============================================================================
+\NewDocumentCommand{\pt@chapteropenerpage}{o m m +m +m +m}{%
+  \IfValueTF{#1}{\pt@chapteropenerkit[#1]{#2}{#3}{#4}{#5}{#6}}{\pt@chapteropenerkit{#2}{#3}{#4}{#5}{#6}}%
+}
+
+% =============================================================================
+% 4.3  BODY SPREAD — mirrored two-column row (ptrow from Phase 1), with the
+%      Problem-Solving strategy and worked example as full-width spans.
+%      Usage: \pt@bodyrow{main column content}{margin column content}
+% =============================================================================
+\newcommand{\pt@bodyrow}[2]{\pt@row{#1}{#2}}
+
+% =============================================================================
+% 4.4  CHAPTER SUMMARY — cream background over the page, header
+%      "CHAPTER n / SUMMARY" (23.5pt navy), 7 rows separated by 0.5pt #C8BFA8,
+%      each row two columns 48.5% | 3% | 48.5%: theory (left) and equations &
+%      vector sketches (right, equation numbers flush right).
+%      Usage:
+%        \begin{pt@chaptersummary}{1}
+%          \ptsummaryrow{Theory text}{Equation (1.10)}
+%        \end{pt@chaptersummary}
+% =============================================================================
+\newcommand{\pt@summaryfig}[1]{\input{#1}}% hình đã vẽ đúng kích thước in (0.5mm/đơn vị): không dùng resizebox nữa
+\newif\ifpt@firstrow
+% display equation with its number on the right edge of the column
+% Usage: \ptequation{v = at}{1.10}
+\newcommand{\ptequation}[2]{%
+  \par\noindent\makebox[\linewidth][s]{\hfil$\displaystyle #1$\hfil(#2)}\par\vspace{4.5pt}%
+}
+% khối rộng trọn trang: adapter tsbook thay hai lệnh này để đặt được giữa trang thường
+\newcommand\pt@beforewide{}
+\newcommand\pt@wideline[1]{\noindent#1\par}
+\newcommand{\ptsummaryrow}[2]{%
+  \pt@beforewide
+  \par\penalty0 % the only legal break point between two rows
+  \ifpt@firstrow
+    \global\pt@firstrowfalse % the header rule already separates the first row
+  \else
+    \pt@wideline{{\color{ptRuleSummary}\rule{\ptfullw}{\pt@strokehair}}}\nobreak\vspace{4.5pt}\nobreak
+  \fi
+  \sbox{\pt@pairL}{\begin{minipage}[t]{0.485\ptfullw}%
+    \pt@setsize{\pt@base}{\pt@leadbody}\pt@fontserif\color{ptInk}#1%
+  \end{minipage}}%
+  \sbox{\pt@pairR}{\begin{minipage}[t]{0.485\ptfullw}%
+    \pt@setsize{\pt@sizeboxbody}{\pt@leadbox}\pt@fontserif\color{ptInk}\raggedleft#2%
+  \end{minipage}}%
+  \pt@checkpair\ptsummaryrow
+  \pt@wideline{\usebox{\pt@pairL}\hspace*{0.03\ptfullw}\usebox{\pt@pairR}}\nobreak\vspace{4.5pt}\nobreak % no break after a row: the closing rule stays with the last one
+}
+
+% Summary pages: own page(s), no running head, cream background.
+\newenvironment{pt@chaptersummary}[1]{%
+  \clearpage
+  \ifpt@pagestyle\pagestyle{PTspecial}\fi% local: ends with the environment
+  \AddToShipoutPictureBG{\put(0,0){\color{ptSummaryCream}\rule{\paperwidth}{\paperheight}}}%
+  \noindent{\pt@setsize{\pt@sizekicker}{\pt@leadbox}\pt@fontsans\bfseries\color{ptVermilionText}\pt@track{\pt@chapterlabel\ #1}\par}%
+  {\pt@setsize{\pt@sizechaptertitle}{\pt@leadchaptertitle}\pt@fontsans\bfseries\color{ptNavy}\noindent SUMMARY\par}\vspace{4.5pt}%
+  \noindent{\color{ptNavy}\rule{\ptfullw}{\pt@strokeclose}}\par\vspace{4.5pt}%
+  \global\pt@firstrowtrue
+}{%
+  \par\noindent{\color{ptRuleSummary}\rule{\ptfullw}{\pt@strokehair}}\par%
+  \clearpage\ClearShipoutPictureBG%
+}
+
+% =============================================================================
+% 4.5  KEY TERMS, ANSWERS & PROBLEMS
+%      Top half: 2 columns (48.5% | 3% | 48.5%). Left = Key Terms box in cream
+%      (two sub-columns). Right = answers.  Bottom and following pages:
+%      3 equal columns (31.2% each, gutters 3.2%) via multicol.
+%      Usage:
+%        \ptkeytermsblock{term list}{answers}
+%        \begin{pt@problemsgrid}  \pt@problemitem{1.1}{text} ... \end{pt@problemsgrid}
+% =============================================================================
+% headings of the answer column
+\newcommand{\pt@answerhead}[1]{%
+  \par\addvspace{9pt}%
+  {\pt@setsize{\pt@sizekeyhead}{\pt@leadbody}\pt@fontsans\bfseries\color{ptNavy}\raggedright\noindent#1\par}%
+  \nobreak\vspace{4.5pt}\nobreak
+}
+% \ptopeninganswer{heading}{answer}: with the red "?" that matches the opener
+\newcommand{\ptopeninganswer}[2]{%
+  \pt@answerhead{#1}%
+  \noindent\begin{minipage}[t]{14pt}\leavevmode\pt@setsize{\pt@sizeanswermark}{\pt@sizeanswermark}\pt@fontsans\bfseries\color{ptVermilion}?\end{minipage}%
+  \begin{minipage}[t]{\dimexpr\linewidth-14pt\relax}\leavevmode\setlength{\parindent}{0pt}#2\end{minipage}\par
+}
+\newcommand{\ptkeytermsblock}[2]{%
+  \pt@beforewide
+  \sbox{\pt@pairL}{\begin{minipage}[t]{0.485\ptfullw}%
+    \vspace{0pt}%
+    \begin{tcolorbox}[enhanced, arc=0pt, boxrule=0pt, frame hidden, colback=ptSummaryCream,
+        left=\pt@padkeyx, right=\pt@padkeyx, top=\pt@pady, bottom=\pt@pady, width=\linewidth, boxsep=0pt]
+      {\pt@setsize{\pt@sizekeyhead}{\pt@leadbody}\pt@fontsans\bfseries\color{ptNavy}\noindent\pt@tx{keyterms}{Key Terms}\par}\vspace{4.5pt}%
+      % two equal sub-columns (D12 blueprint 1)
+      \setlength{\columnsep}{0.04\linewidth}\setlength{\multicolsep}{0pt}\setlength{\columnseprule}{0pt}%
+      \begin{multicols}{2}%
+        \pt@setsize{\pt@sizekeyterm}{\pt@leadkeyterm}\pt@fontsans\color{ptInk}\raggedright\setlength{\parindent}{0pt}#1\par
+      \end{multicols}%
+    \end{tcolorbox}%
+  \end{minipage}}%
+  \sbox{\pt@pairR}{\begin{minipage}[t]{0.485\ptfullw}%
+    \vspace{0pt}%
+    \pt@setsize{\pt@sizeproblem}{\pt@leadproblem}\pt@fontserif\color{ptInk}\setlength{\parindent}{0pt}#2%
+  \end{minipage}}%
+  \pt@checkpair\ptkeytermsblock
+  \pt@wideline{\usebox{\pt@pairL}\hspace*{0.03\ptfullw}\usebox{\pt@pairR}}\vspace{\ptcalloutgap}%
+}
+
+\newenvironment{pt@problemsgrid}[1][]{%
+  \setlength{\columnsep}{0.032\textwidth}%
+  \setlength{\columnseprule}{0pt}%
+  \setlength{\emergencystretch}{1em}%
+  \begin{multicols}{3}[#1]% % tham số tùy chọn: tiêu đề trải đủ 3 cột (\pt@problemsectionspan)
+  % problem text is justified (D12:29)
+  \pt@setsize{\pt@sizeproblem}{\pt@leadproblem}\pt@fontserif\setlength{\parindent}{0pt}\tolerance=2000\clubpenalty=10000
+}{%
+  \par
+  \end{multicols}%
+}
+% Tiêu đề nhóm trải 3 cột: dùng làm tham số tùy chọn của ProblemsGrid.
+\newcommand{\pt@problemsectionspan}[1]{%
+  {\pt@setsize{\pt@sizegroup}{\pt@leadgroup}\pt@fontsans\bfseries\color{ptNavy}\noindent #1\par}\vspace{4.5pt}%
+  \markright{#1}% the odd-page running title names the group (D12 blueprint 5)
+}
+% inside the three columns a heading asks for room with stretch + penalty (works
+% when multicol splits the columns); the item after it adds no break point
+\newif\ifpt@afterhead
+\newcommand{\pt@keeproom}[1]{%
+  \vskip 0pt plus #1\baselineskip \penalty-250 \vskip 0pt plus -#1\baselineskip}
+\newcommand{\ptproblemsection}[1]{%
+  \par\ifnum\col@number>\@ne \pt@keeproom{5}\addvspace{13.5pt}\else\addvspace{13.5pt}\pt@need{3\baselineskip}\fi
+  {\pt@setsize{\pt@sizegroup}{\pt@leadgroup}\pt@fontsans\bfseries\color{ptNavy}#1}\par\nobreak\vspace{4.5pt}\nobreak
+  \global\pt@afterheadtrue
+}
+\newcommand{\pt@problemitem}[2]{%
+  \par
+  \ifpt@afterhead
+    \global\pt@afterheadfalse
+    \addvspace{4.5pt}%
+  \else
+    \addvspace{4.5pt}\pt@need{2\baselineskip}%
+  \fi
+  \pt@number{ptproblemnum}{#1}%
+  \leavevmode{\pt@fontsans\bfseries \pt@num.}\ #2\par
+}
+
+% Tiêu đề lớn PROBLEMS (plan-002 Step 4.1): vạch 1.2pt navy phía trên + chữ 19.5pt.
+% The line under the title (D12:116); \renewcommand{\pt@problemslead}{} removes it.
+\newcommand{\pt@problemslead}{For instructor-assigned homework, go to www.pearson.com.au/masteringphysics (MP)}
+% Usage: \pt@problemstitle{PROBLEMS}
+\newcommand{\pt@problemstitle}[1]{%
+  \par\addvspace{18pt}%
+  \noindent{\color{ptNavy}\rule{\linewidth}{\pt@strokeheading}}\par\nobreak\vspace{4.5pt}\nobreak%
+  {\pt@setsize{\pt@sizeproblems}{\pt@leadproblems}\pt@fontsans\bfseries\color{ptNavy}\noindent #1\par}%
+  \ifx\pt@problemslead\@empty\else
+    \nobreak{\pt@setsize{\pt@sizecaption}{\pt@leadnote}\pt@fontsans\itshape\color{ptInk}\noindent\pt@problemslead\par}%
+  \fi
+  \nobreak\vspace{4.5pt}\nobreak%
+}
+
+\endinput

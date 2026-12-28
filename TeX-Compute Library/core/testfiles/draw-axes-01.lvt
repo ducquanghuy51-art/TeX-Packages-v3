@@ -1,0 +1,88 @@
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage[draw]{tccore}
+\ExplSyntaxOn
+\msg_redirect_class:nn { warning } { info }
+\TCDefineTheme
+  {
+    name = default ,
+    tokens =
+      {
+        color.canvas = {HTML}{FFFFFF} ,
+        color.ink = {HTML}{111111} ,
+        color.primary = {HTML}{0055AA} ,
+        color.secondary = {HTML}{AA5500} ,
+        color.accent = {HTML}{008855} ,
+        color.highlight = {HTML}{CC0033} ,
+        color.muted = {HTML}{666666} ,
+        color.axis = {HTML}{222222} ,
+        color.grid = {HTML}{CCCCCC} ,
+        color.source = {theme} ,
+        line.thin = {0.4pt} ,
+        line.normal = {0.8pt} ,
+        line.thick = {1.4pt} ,
+        font.label = {\small} ,
+        font.title = {\normalsize\bfseries} ,
+        mark.size = {2pt} ,
+        mark.radius = {2pt} ,
+        layout.label-sep = {2pt} ,
+        layout.sep = {4pt} ,
+        layout.figure = {4cm}
+      } ,
+    roles =
+      {
+        line = {draw=tcPrimary} ,
+        axis = {draw=tcAxis} ,
+        axis.tick = {draw=tcAxis} ,
+        axis.label = {text=tcAxis} ,
+        grid = {draw=tcGrid} ,
+        point = {fill=tcPrimary} ,
+        label = {text=tcInk} ,
+        curve = {draw=tcPrimary} ,
+        node = {draw=tcInk} ,
+        edge = {draw=tcMuted} ,
+        bar = {fill=tcAccent} ,
+        region = {fill=tcSecondary} ,
+        legend = {text=tcInk}
+      }
+  }
+\tl_set:Nn \l_tc_locale_tl { en }
+\tl_set:Nn \l_tc_msg_on_error_tl { warning }
+\box_new:N \l_tmp_draw_box
+\cs_new_protected:Npn \TestAxes #1#2#3
+  {
+    \hbox_set:Nn \l_tmp_draw_box
+      { \tc_draw_begin:n {#1} \tc_draw_end: }
+    \dim_set:Nn \l_tmpa_dim { \box_wd:N \l_tmp_draw_box }
+    \dim_set:Nn \l_tmpb_dim { \box_ht_plus_dp:N \l_tmp_draw_box }
+    \hbox_set:Nn \l_tmp_draw_box
+      { \tc_draw_begin:n {#1} #2 {#3} \tc_draw_end: }
+    \iow_log:e
+      {
+        axes~#3~
+        wider=\dim_compare:nTF
+          { \box_wd:N \l_tmp_draw_box > \l_tmpa_dim + 2pt } {yes} {no}~
+        taller=\dim_compare:nTF
+          { \box_ht_plus_dp:N \l_tmp_draw_box > \l_tmpb_dim + 2pt }
+          {yes} {no}
+      }
+  }
+\ExplSyntaxOff
+\begin{document}
+\START
+\ExplSyntaxOn
+\TEST { Axes~are~really~typeset }
+  {
+    \TestAxes { 11 , 50 , 0 , 30 } \tc_draw_axes:n { x }
+    \TestAxes { 0 , 30 , 11 , 50 } \tc_draw_axes:n { y }
+    \TestAxes { 0 , 30 , 0 , 30 } \tc_draw_axes:n { xy }
+    \TestAxes { 0 , 30 , 0 , 30 } \tc_draw_axes_chart:n { xy }
+  }
+\TEST { Aspect~applies~to~one~frame }
+  {
+    \tc_draw_aspect:n { 0.5 }
+    \TestAxes { 0 , 10 , 0 , 1 } \use_none:n { }
+  }
+\ExplSyntaxOff
+\END
+\end{document}

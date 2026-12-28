@@ -1,0 +1,479 @@
+%% igc-tsbook.sty -- cách vẽ các lệnh Book* bằng khối của school-12-igcse-math; chỉ nạp qua tsbook (style=school-12-igcse-math)
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{igc-tsbook}[2026/12/26 v2.0 Adapter tsbook cua school-12-igcse-math]
+\RequirePackage{etoolbox}
+\RequirePackage{enumitem}
+\RequirePackage{multicol}
+\colorlet{tsbook-primary}{igcCOL25}
+\colorlet{tsbook-muted}{igcCOL24}
+
+%% --- số: lõi quyết định, gói chỉ in; bộ đếm của gói chạy theo để liên kết không trùng ---
+\renewcommand\thechapter{\BookNumber{chapter}}
+\renewcommand\thesection{\BookNumber{section}}
+\BookSyncCounter{chapter}{chapter}
+\BookSyncCounter{section}{section}
+\BookSyncCounter{example}{igcWE}
+\BookSyncCounter{exercise}{igcExercise}
+
+%% --- nhãn cố định theo ngôn ngữ ---
+\BookDeclareText{en}{igcp-forward}{Fast forward}\BookDeclareText{vi}{igcp-forward}{Sẽ gặp lại}
+\@namedef{igc@text@forward}{\BookText{igcp-forward}}
+\BookDeclareText{en}{igcp-keywords}{Key words}\BookDeclareText{vi}{igcp-keywords}{Từ khóa}
+\@namedef{igc@text@keywords}{\BookText{igcp-keywords}}
+\BookDeclareText{en}{igcp-living}{Living maths}\BookDeclareText{vi}{igcp-living}{Toán trong đời sống}
+\@namedef{igc@text@living}{\BookText{igcp-living}}
+\BookDeclareText{en}{igcp-extended}{EXTENDED}\BookDeclareText{vi}{igcp-extended}{NÂNG CAO}
+\@namedef{igc@text@extended}{\BookText{igcp-extended}}
+\BookDeclareText{en}{igcp-ack}{Acknowledgements}\BookDeclareText{vi}{igcp-ack}{Lời cảm ơn}
+\@namedef{igc@text@ack}{\BookText{igcp-ack}}
+\BookDeclareText{en}{igcp-unit}{Unit}\BookDeclareText{vi}{igcp-unit}{Phần}
+\@namedef{igc@text@rewind}{\BookTitleOrName}
+\@namedef{igc@text@tip}{\igc@ts@fit{\igc@dim{tip.text.w}}{\BookTitleOrName}}
+\@namedef{igc@text@exercise}{\igc@ts@exname}
+
+%% --- mảnh dùng chung ---
+\newcommand\igc@ts@numbered{\BookName\BookIfValueTF{number}{ \BookValue{number}}{}}
+% Nội dung người viết có phân số giữa dòng: cho dòng tự giãn khi chạm nhau (gói vốn khóa cứng nhịp dòng).
+\newcommand\igc@ts@loose{\lineskiplimit\z@\lineskip1bp\relax}
+\newcommand\igc@ts@set[2]{\gdef#1{#2}}
+\newcommand\igc@ts@fit[2]{% rộng tối đa, nội dung: chữ dài quá thì thu lại vừa khung
+  \sbox\@tempboxa{#2}\ifdim\wd\@tempboxa>\dimexpr#1\relax\resizebox{\dimexpr#1\relax}{\height}{\usebox\@tempboxa}\else\usebox\@tempboxa\fi}
+\setlist[itemize,1]{label=\igc@bulletglyph,align=left,leftmargin=\igc@dim{list.text.x},labelindent=\igc@dim{list.bullet.x},
+  labelwidth=\dimexpr\igc@dim{list.text.x}-\igc@dim{list.bullet.x}\relax,labelsep=0bp,itemindent=0bp,
+  topsep=\igc@dim{list.itemsep},partopsep=0bp,itemsep=\igc@dim{list.itemsep},parsep=0bp}
+\setlist[enumerate]{topsep=\igc@dim{list.itemsep},partopsep=0bp,itemsep=\igc@dim{list.itemsep},parsep=0bp}
+
+% Ghi chú lề đặt giữa hai đoạn chờ đoạn kế tiếp để neo. Khối đứng liền, chương mới và cuối sách
+% không có đoạn nào cho nó neo, nên neo ngay tại chỗ; nếu không nó trôi sang chương sau hoặc mất.
+\newcommand\igc@ts@flush{\ifx\igc@pending\@empty\else\par\igc@pending\gdef\igc@pending{}\fi}
+\AtEndDocument{\igc@ts@flush}
+\DeclareHookRule{enddocument}{igc-tsbook}{before}{igc-sidenotes}
+
+%% --- trang rộng cả cột lề: mục lục, tóm tắt, lời giải, đáp án ---
+\newcommand\igc@ts@grid[2]{% phần nới sang trái, bề rộng
+  \igc@ts@flush\clearpage
+  \xdef\igc@ts@ungrid{\noexpand\clearpage\global\textwidth=\the\textwidth\global\oddsidemargin=\the\oddsidemargin
+    \global\evensidemargin=\the\evensidemargin\relax}%
+  \global\advance\oddsidemargin-\dimexpr#1\relax\global\advance\evensidemargin-\dimexpr#1\relax
+  \global\textwidth=\dimexpr#2\relax\hsize\textwidth\columnwidth\textwidth\linewidth\textwidth}
+\newcommand\igc@ts@gridtitle[4]{% màu, baseline tên, baseline chữ đầu, tên
+  \igc@topline\nointerlineskip\vskip\dimexpr#2-\igc@dim{fm.vii.base}\relax
+  \hbox to\z@{\smash{\color{#1}\igc@TYPTTL#4}\hss}\nobreak\vskip\dimexpr#3-#2-\igc@dim{text.topskip}\relax\prevdepth\z@
+  \multicolsep\z@skip\columnseprule\z@}
+\newcommand\igc@ts@wide[1]{% tên trang
+  \igc@setpagecontext{body}%
+  \igc@ts@grid{\igc@dim{main.x.verso}-\igc@dim{sidebar.x.verso}}{\igc@dim{frame.w}}%
+  \igc@topline\igc@sideblock{\textheight}%
+  \nointerlineskip\kern-\igc@dim{text.topskip}\relax
+  \columnsep=\dimexpr\igc@dim{sum.col.pitch}-\igc@dim{sum.col1.w}\relax
+  \igc@ts@gridtitle{igcAccent}{\igc@dim{sum.title.base}}{\igc@dim{sum.head1.base}}{#1}%
+  \begin{multicols}{2}\igc@ragged\igc@ts@loose}
+\newcommand\igc@ts@endwide{\end{multicols}\igc@ts@ungrid}
+
+%% --- bìa: tranh đầu trang và góc màu của gói ---
+\newif\ifigc@ts@body
+\newcommand\igc@ts@front{\ifigc@ts@body\clearpage\else\igc@setpagecontext{front}\fi}
+\BookDeclareRenderer{cover}{%
+  \igc@ts@front\thispagestyle{empty}%
+  \AddToHookNext{shipout/background}{\ifigc@proof\else\igc@drawtall\igc@corner\fi}%
+  \igc@topline\vskip200bp
+  {\parskip\z@\parindent\z@\rightskip\z@\@plus1fil\relax\lineskiplimit\z@
+   {\noindent\color{igcCOL01}\igc@TYPCHT\BookValue{title}\par}%
+   \BookIfValueTF{subtitle}{\vskip14bp{\noindent\color{igcAccent}\igc@TYPTTL\fontsize{17bp}{22bp}\selectfont\BookValue{subtitle}\par}}{}%
+   \BookIfValueTF{author}{\vskip40bp{\noindent\color{igcCOL01}\igc@TYPSECTwo\BookValue{author}\par}}{}%
+   \vfill
+   {\noindent\color{igcCOL01}\igc@TYPFOOT\BookValue{publisher}\BookIfValueTF{publisher}{\BookIfValueTF{year}{, }{}}{}\BookValue{year}\par}}%
+  \clearpage}
+
+%% --- mục lục: hai cột, tên chương theo màu chương; thêm số trang ở mép phải cột ---
+\newdimen\igc@ts@tocw
+\newcommand\igc@ts@tocline[5]{% khoảng trước, kiểu chữ, nhãn, tên, trang
+  \par\vskip#1\relax
+  {\parskip\z@\leftskip\z@\settowidth\igc@ts@tocw{#2#3}%
+   \ifdim\igc@ts@tocw>\z@\advance\igc@ts@tocw5bp\ifdim\igc@ts@tocw<\igc@dim{toc.hang.1}\relax\igc@ts@tocw=\igc@dim{toc.hang.1}\relax\fi\fi
+   \leftskip\igc@ts@tocw\rightskip20bp\@plus3em\relax\parfillskip-20bp\relax
+   \noindent#2\kern-\igc@ts@tocw\hb@xt@\igc@ts@tocw{#3\hss}#4\nobreak\hfil\nobreak\hb@xt@20bp{\hss#5}\par}}
+\newcommand\igc@ts@tocsplit[1]{% tách số và tên của một dòng mục lục
+  \gdef\igc@ts@n{}\begingroup\def\numberline##1{\gdef\igc@ts@n{##1}}\setbox\z@\hbox{#1}\endgroup}
+\newcommand\igc@ts@toccolour{% số chương là số nguyên thì lấy màu chương
+  \def\igc@ts@c{igcCOL01}%
+  \ifdefempty\igc@ts@n{}{\ifnum9<1\expandafter\igc@ts@digits\igc@ts@n\relax\relax\edef\igc@ts@c{\igc@chaptercolor{\igc@ts@n}}\fi}}
+\def\igc@ts@digits#1#2\relax{\ifnum`#1>47 \ifnum`#1<58 #1\else\space\fi\else\space\fi}
+\newcommand\igc@ts@toc{%
+  \renewcommand*\l@chapter[2]{\igc@ts@tocsplit{##1}\igc@ts@toccolour\let\numberline\@gobble
+    \edef\igc@ts@k{\noexpand\color{\igc@ts@c}}%
+    \igc@ts@tocline{\dimexpr\igc@dim{toc.gap.chapter}-\igc@dim{toc.lead.iii}\relax}{\igc@ts@k\igc@TYPCHAP}{}%
+      {\ifdefempty\igc@ts@n{}{\BookText{chapter} \igc@ts@n:\ \ }##1}{##2}\nobreak}%
+  \renewcommand*\l@section[2]{\igc@ts@tocsplit{##1}\let\numberline\@gobble
+    \igc@ts@tocline{\z@}{\color{igcCOL01}\igc@TYPSEC}{\igc@ts@n}{##1}{##2}}%
+  \@starttoc{toc}}
+\BookDeclareRenderer{toc}{%
+  \igc@ts@front\protected@edef\igc@ts@name{\BookTitleOrName}%
+  \igc@runninghead{}\expandafter\igc@do@footerlabel\expandafter{\igc@ts@name}%
+  {\igc@ts@grid{\igc@dim{toc.left.off}}{\igc@dim{toc.col.pitch}+\igc@dim{toc.col.w}}%
+   \columnsep=\dimexpr\igc@dim{toc.col.pitch}-\igc@dim{toc.col.w}\relax
+   \igc@ts@gridtitle{igcCOL01}{\igc@dim{toc.title.base}}{\igc@dim{toc.title.base}+30bp}{\igc@ts@name}%
+   \begin{multicols}{2}\igc@ts@toc\end{multicols}\igc@ts@ungrid}}
+
+%% --- mở chương: tranh đầu trang, số rỗng ruột, tên chương; hình và lời dẫn đặt sau khung mục tiêu ---
+\newcommand\igc@ts@image[1]{%
+  \sbox\@tempboxa{\includegraphics[width=\igc@dim{main.w}]{#1}}%
+  \ifdim\ht\@tempboxa>300bp \sbox\@tempboxa{\includegraphics[height=300bp]{#1}}\fi
+  \edef\igc@ts@k{\noexpand\igc@chapterfigure[w=\the\wd\@tempboxa,h=\the\ht\@tempboxa,capgap=0bp]}\igc@ts@k{#1}{}}
+\newif\ifigc@ts@kw % chương có hộp từ khóa
+\newcommand\igc@ts@unitname[2]{\BookText{igcp-unit} #1: #2}
+\newcommand\igc@ts@footer{%
+  \ifx\igc@unitnum\@empty\expandafter\igc@do@footerlabel\expandafter{\expanded{\BookOption{title}}}%
+  % ghi luôn số và tên phần: phần sau khai trước khi trang này in xong
+  \else\expandafter\igc@do@footerlabel\expandafter{\expanded{\noexpand\igc@ts@unitname{\igc@unitnum}{\unexpanded\expandafter{\igc@unittopic}}}}\fi}
+\newcommand\igc@ts@lastunit{}
+\newcommand\igc@ts@unit{\ifx\igc@ts@lastunit\igc@unitnum\else
+  \global\let\igc@ts@lastunit\igc@unitnum
+  \addtocontents{toc}{\protect\igc@ts@tocunit{\igc@unitnum}{\igc@unittopic}}\fi}
+\newcommand\igc@ts@tocunit[2]{%
+  \igc@ts@tocline{\dimexpr\igc@dim{toc.gap.unit}-\igc@dim{toc.lead.iii}\relax}{\color{\igc@unitcolor{#1}}\igc@TYPUNIT}{}{\igc@ts@unitname{#1}{#2}}{}\nobreak}
+\newcommand\igc@ts@chapter[2]{% tên ngắn, tên
+  \global\igc@ts@bodytrue\igc@ts@flush
+  \BookIfValueTF{number}
+    {\refstepcounter{chapter}%
+     \expandafter\igc@setchapterctx\expandafter{\expanded{chapter=\ifnum\value{chapter}>\z@\arabic{chapter}\else1\fi
+       \ifx\igc@unitnum\@empty\else,unit=\igc@unitnum\fi}}%
+     \igc@ts@unit
+     \addcontentsline{toc}{chapter}{\protect\numberline{\thechapter}#1}%
+     \expandafter\igc@runninghead\expandafter[\expanded{\thechapter}]{#1}}
+    {\igc@setpagecontext{chapter}\phantomsection\addcontentsline{toc}{chapter}{#1}\igc@runninghead{#1}}%
+  \global\igc@ts@kwfalse\igc@ts@footer
+  \igc@topline
+  \igc@chaptertitle{#2}%
+  \sbox\@tempboxa{\BookIfValueTF{number}{\igc@chapternum{\thechapter}}{}}%
+  \@tempdima=\dimexpr\igc@sbx+\igc@dim{num.x.off}\relax
+  \@tempdimb=\dimexpr\igc@sbx+\igc@dim{sidebar.w.chapter}-\wd\@tempboxa\relax
+  \ifdim\@tempdima>\@tempdimb \@tempdima=\@tempdimb \fi
+  \edef\igc@numx{\the\@tempdima}%
+  \igc@absblock{% số chương nằm trong cột lề: giữ chỗ để ghi chú từ trang trước không đè lên
+    \igc@sideblock{\igc@dim{num.base}-\igc@dim{fm.vii.base}+6bp}%
+    \igc@abs{\igc@numx}{\igc@dim{num.base}}{\usebox\@tempboxa}%
+    \igc@abs{\igc@mnx}{\igc@dim{title.base1}}{\box\igc@titlebox}}}
+\providecommand\phantomsection{}
+\NewCommandCopy\igc@ts@keywords\igckeywords
+\renewcommand\igckeywords[1]{% đứng ngay sau \BookChapter; khung mục tiêu lùi xuống dưới hộp này
+  \igc@ts@keywords{#1}\global\igc@ts@kwtrue
+  \igc@absblock{\igc@abs{\igc@sbx}{\igc@dim{kwbar.y}}{\igc@sideblock{\igc@kwbottom-\igc@dim{kwbar.y}}}}}
+\BookDeclareRenderer{chapter}{%
+  \BookIfValueTF{short}{\BookWithValue{short}{\igc@ts@chapter}{#1}}{\igc@ts@chapter{#1}{#1}}%
+  \gdef\igc@ts@intro{}\BookWithValue{intro}{\igc@ts@set\igc@ts@intro}%
+  \gdef\igc@ts@photo{}\BookIfValueTF{image}{\BookWithValue{image}{\igc@ts@set\igc@ts@photo}}{}%
+  \BookAwaitObjectives{\igc@ts@opening}}
+\newcommand\igc@ts@opening{%
+  \ifdefempty\igc@ts@photo
+    {\ifdefempty\igc@ts@intro
+       {\par\vskip\dimexpr\igc@titlelast-\igc@dim{fm.vii.base}+17bp\relax\prevdepth\z@}
+       {\igc@nextbaseline{\dimexpr\igc@titlelast+\igc@dim{chfig.cap.to.text.1}\relax}}}
+    {\expandafter\igc@ts@image\expandafter{\igc@ts@photo}}%
+  \ifdefempty\igc@ts@intro{}{{\igc@ts@loose\noindent\igc@ts@intro\par}}}
+
+%% --- tên mục: như gói, nhưng tên dài thì xuống dòng ---
+\newcommand\igc@ts@heading[6]{% kiểu chữ, dãn dòng, khoảng trước, baseline đầu trang, khoảng sau, tên
+  \setbox\igc@textbox\vtop{\hsize=\igc@dim{main.w}\relax\linewidth\hsize\parindent\z@\parskip\z@\igc@ragged
+    \color@begingroup\leavevmode#1#6\par\xdef\igc@ts@lines{\the\prevgraf}\color@endgroup}%
+  \setbox\igc@headbox\hbox to\z@{\color@begingroup\igc@ts@margin\box\igc@textbox\color@endgroup\hss}%
+  \igc@heading{#3}{#4}{#5+\numexpr\igc@ts@lines-1\relax\dimexpr#2\relax}}
+\newcommand\igc@ts@secnum{% số mục trong cột lề
+  \igc@sidereserve{side.sec.rise}{side.sec.clear}%
+  \sbox\@tempboxa{\color{igcAccent}\igc@TYPSECN\thesection}%
+  \rlap{\kern\dimexpr\igc@dim{secn.x1.\igc@pageside}-\igc@mnx-\wd\@tempboxa\relax\lower\igc@dim{secn.base.drop}\copy\@tempboxa}%
+  \addcontentsline{toc}{section}{\protect\numberline{\thesection}\igc@ts@short}}
+\BookDeclareRenderer{section}{%
+  \BookIfValueTF{number}{\refstepcounter{section}}{}%
+  \BookIfValueTF{short}{\BookWithValue{short}{\igc@ts@set\igc@ts@short}}{\gdef\igc@ts@short{#1}}%
+  \BookIfValueTF{number}{\let\igc@ts@margin\igc@ts@secnum}{\def\igc@ts@margin{\addcontentsline{toc}{section}{\igc@ts@short}}}%
+  \igc@ts@heading{\color{igcAccent}\igc@TYPSECOne}{\igc@dim{typ.SEC1.lead}}{\igc@dim{sec.before.l1}}{\igc@dim{sec.top.base}}{\igc@dim{title.to.text}}{#1}%
+  \BookIfValueTF{intro}{{\igc@ts@loose\noindent\itshape\BookValue{intro}\par}}{}}
+\BookDeclareRenderer[ignores={short,number}]{subsection}{%
+  \let\igc@ts@margin\relax
+  \igc@ts@heading{\igc@subcolour\igc@TYPSECTwo}{\igc@dim{typ.SEC2.lead}}{\igc@dim{sec.before.sub}}{\igc@dim{sec.top.sub}}{\igc@dim{sec.after.l2}}{#1}}
+
+%% --- cột lề: khung "In this chapter", Rewind, Hint, Tip; nhãn theo ngôn ngữ ---
+\newcommand\igc@ts@collect[2]{% rộng, kiểu chữ: gom nội dung vào hộp chữ của ghi chú lề
+  \setbox\igc@textbox\vtop\bgroup
+    \igc@insidenotetrue\hsize=\dimexpr#1+\igc@dim{note.fit}\relax\linewidth\hsize
+    \parindent\z@\parskip\z@\igc@ragged\rightskip\z@\@plus\igc@dim{note.rag}\relax
+    \color@begingroup\leavevmode#2\igc@ts@loose\strut\ignorespaces}
+\newcommand\igc@ts@collected{%
+    \unskip\par\xdef\igc@lastdepth{\the\prevdepth}\color@endgroup\egroup
+  \igc@lastbase=\dimexpr\dp\igc@textbox-\igc@lastdepth\relax
+  \long\def\igc@settext##1##2##3{}}
+\newcommand\igc@ts@itembullet{%
+  \smash{\lower\igc@dim{box.bullet.drop}\hbox{\color{igcAccent}\igc@TYPKWI\fontsize{\igc@dim{typ.KWI.bullet}}{\igc@dim{kw.lead}}\selectfont\textbullet}}}
+\BookDeclareRenderer{objectives}
+  {\protected@edef\igc@ts@name{\BookTitleOrName}%
+   \igc@ts@collect{\igc@dim{learn.w}-\igc@dim{learn.pad.left}-\igc@dim{box.item.right}}{\color{igcCOL01}\igc@TYPLRH}%
+   \rightskip\z@\@plus1fil\relax\igc@ts@name\par\igc@TYPKWI
+   \begin{itemize}[label=\igc@ts@itembullet,labelindent=0bp,labelwidth=\dimexpr\igc@dim{kw.text.x}-\igc@dim{kw.bullet.x}\relax,
+     leftmargin=\dimexpr\igc@dim{kw.text.x}-\igc@dim{kw.bullet.x}\relax,topsep=6bp]}
+  {\end{itemize}\igc@ts@collected
+   \igc@h=\dimexpr\igc@dim{learn.title.base}+\dp\igc@textbox+\igc@dim{learn.bottom}\relax
+   \global\igc@lrh=\igc@h
+   \setbox\igc@sidebox\hbox{\igc@put{0bp}{\igc@h}{\igc@lrback}%
+     \igc@put{\igc@dim{learn.pad.left}}{\igc@dim{learn.title.base}}{\box\igc@textbox}}%
+   \global\advance\igc@h\igc@dim{learn.shadow}\relax
+   \BookIfAwaitingTF{\igc@do@sideat{\ifigc@ts@kw\igc@kwbottom+\igc@dim{learn.gap}\else\igc@dim{kwbar.y}\fi}}{}%
+   \igc@commit{learn}{side.anchor.hint}}
+\renewcommand\igc@barlabel[2]{%
+  \igc@ts@fit{110bp}{\scalebox{#1}[1]{\color{igcCOL13}\igc@TYPNOTEL\MakeUppercase{#2}}}}
+\newcommand\igc@ts@medium[1]{{\igc@ffFormataMedium#1}}
+\BookDeclareRenderer{recall}
+  {\igc@ts@collect{\igc@dim{rw.bar.x1}-\igc@dim{rw.text.x}}{\color{igcCOL01}\igc@TYPNOTE}}
+  {\igc@arrow{left}\igc@ts@collected\igc@rewind{}}
+\newcommand\igc@ts@hintw{\dimexpr\igc@dim{sidebar.w}-\igc@dim{hint.pad.left}-\igc@dim{hint.pad.right}\relax}
+\BookDeclareRenderer{cue}
+  {\igc@ts@collect{\igc@ts@hintw}{\color{igcCOL16}\igc@TYPHINT}\igc@ts@medium{\BookTitleOrName}\par}
+  {\igc@ts@collected\igc@hint{}}
+\BookDeclareRenderer{note}{%
+  \BookCase{kind}{{tip}{\igc@tip{\igc@ts@loose#1}}}{\igc@hint{\igc@ts@loose\igc@ts@medium{\BookTitleOrName.} #1}}}
+
+%% --- khối đứng liền: gom nội dung, vẽ khung quanh. Khối cao hơn một trang thì tách thành nhiều khung ---
+\newbox\igc@ts@body \newbox\igc@ts@part
+\newcommand\igc@ts@limit{560bp}
+\newcommand\igc@ts@open[1]{% rộng phần chữ
+  \par\setbox\igc@ts@body\vbox\bgroup\hsize=\dimexpr#1\relax\linewidth\hsize\columnwidth\hsize
+    \parindent\z@\leftskip\z@skip\parskip\igc@dim{parskip.body}\relax\igc@ragged\igc@ts@loose\color@begingroup}
+\newcommand\igc@ts@close[1]{% lệnh vẽ một khung quanh \igc@ts@part
+    \par\color@endgroup\egroup
+  \splittopskip9bp\splitmaxdepth4bp\vbadness\@M
+  \@whiledim\dimexpr\ht\igc@ts@body+\dp\igc@ts@body\relax>\igc@ts@limit\do{%
+    \setbox\igc@ts@part\vsplit\igc@ts@body to\igc@ts@limit \setbox\igc@ts@part\vbox{\unvbox\igc@ts@part}#1}%
+  \setbox\igc@ts@part\box\igc@ts@body #1}
+\newcommand\igc@ts@place[2]{% khoảng trước, cao
+  \ifinner\else\igc@ts@flush\fi
+  \ifinner
+    \par\kern8bp\nointerlineskip\ht\igc@blockbox\z@\dp\igc@blockbox\dimexpr#2\relax\box\igc@blockbox\prevdepth\z@
+  \else\igc@placeblock{#1}{\igc@dim{we.top}}{#2}\fi}
+
+% ví dụ: khung xanh, thẻ tên và bóng của gói, rộng cả cột lề
+\newcommand\igc@ts@example{%
+  \igc@wex=\dimexpr\igc@dim{we.inset}-\igc@dim{main.x.\igc@pageside}+\igc@dim{sidebar.x.\igc@pageside}\relax
+  \igc@wew=\igc@dim{we.w}\relax
+  \edef\igc@weh{\the\dimexpr\ht\igc@ts@part+\dp\igc@ts@part+8.9bp+\igc@dim{we.cell.bottom}\relax}%
+  \edef\igc@tabx{\the\dimexpr\igc@wex-\igc@dim{we.inset}\relax}%
+  \setbox\igc@blockbox\hbox{%
+    \igc@sideblock{\igc@dim{tab.h}+\igc@weh}%
+    \igc@weshadow{\igc@tabx}{0bp}{\igc@dim{wet.tab.w}}{\igc@dim{tab.h}}%
+    \igc@weshadow{\igc@wex}{\igc@dim{tab.h}}{\igc@wew}{\igc@weh}%
+    \igc@rrect{\igc@wex}{\igc@dim{tab.h}}{\igc@wew}{\igc@weh}{igcCOL27}%
+    \igc@frame{\igc@wex}{\igc@dim{tab.h}}{\igc@wew}{\igc@weh}{\igc@rulwe}{igcCOL28}%
+    \igc@rput{\igc@tabx}{\igc@dim{tab.h}}{\igc@wetab}%
+    \igc@rput{\igc@wex+\igc@dim{wet.title.x}}{\igc@dim{tab.h}-\igc@dim{wet.title.base}}
+      {\igc@ts@fit{\igc@dim{wet.tab.w}-20bp}{\color{igcCOL13}\igc@TYPWET\igc@ts@numbered}}%
+    \igc@rput{\igc@wex+\igc@dim{we.pad.left}}{\igc@dim{tab.h}+8.9bp+\ht\igc@ts@part}{\box\igc@ts@part}}%
+  \igc@ts@place{\igc@dim{we.before}}{\igc@dim{tab.h}+\igc@weh}%
+  \gdef\igc@afterbox{we}}
+\newif\ifigc@ts@boxed
+\BookDeclareRenderer{example}
+  {\par\refstepcounter{igcWE}%
+   \igc@ts@open{\igc@dim{we.w}-2\dimexpr\igc@dim{we.pad.left}\relax}\igc@ts@boxedtrue\color{igcCOL01}\igc@TYPWEA
+   \BookIfValueTF{title}{\igc@do@welabel{\BookValue{title}}\par}{}\ignorespaces}
+  {\igc@ts@close{\igc@ts@example}}
+
+% hai ô trắng trong ví dụ: bài làm bên trái, lời giải thích bên phải
+\RenewDocumentCommand\igcwecell{O{}+m+m}{\par{%
+  \@tempdima=\ifblank{#1}{\z@}{\dimexpr\igc@dim{we.cell.x.lab}-\igc@dim{we.pad.left}\relax}%
+  \edef\igc@ts@x{\the\@tempdima}%
+  \edef\igc@ts@w{\the\dimexpr(\linewidth-\igc@ts@x-\igc@rulwesep)/2\relax}%
+  \igc@wecellbox\igc@wel{\igc@ts@w}{#2}\@tempdima=\dimexpr\dp\igc@wel-\igc@welast\relax
+  \edef\igc@ts@h{\the\@tempdima}%
+  \igc@wecellbox\igc@wer{\igc@ts@w}{#3}\@tempdima=\dimexpr\dp\igc@wer-\igc@welast\relax
+  \ifdim\igc@ts@h>\@tempdima\@tempdima=\igc@ts@h\relax\fi
+  \edef\igc@ts@h{\the\dimexpr\@tempdima+\igc@dim{we.cell.lead}+\igc@dim{we.cell.extra}\relax}%
+  \edef\igc@ts@r{\the\dimexpr\igc@ts@x+\igc@ts@w+\igc@rulwesep\relax}%
+  \vskip\igc@dim{we.cell.row.gap}\nointerlineskip\noindent
+  \hbox to\linewidth{%
+    \igc@rrect{\igc@ts@x}{0bp}{\igc@ts@w}{\igc@ts@h}{igcCOL13}%
+    \igc@rrect{\igc@ts@r}{0bp}{\igc@ts@w}{\igc@ts@h}{igcCOL13}%
+    \igc@rput{0bp}{\igc@dim{we.cell.base}}{\color{igcCOL01}\igc@TYPWEQ#1}%
+    \igc@rput{\igc@ts@x+\igc@dim{we.cell.pad}}{\igc@dim{we.cell.base}}{\box\igc@wel}%
+    \igc@rput{\igc@ts@r+\igc@dim{we.cell.pad}}{\igc@dim{we.cell.base}}{\box\igc@wer}%
+    \vrule\@width\z@\@height\z@\@depth\igc@ts@h\hss}\par}}
+\pretocmd\igcdefinitiontable{\igc@ts@flush}{}{\PackageError{igc-tsbook}{Khong va duoc bang dinh nghia}{}}
+
+% định nghĩa, định lý: đầu bảng xanh nhạt và nét màu chương của bảng định nghĩa
+\newcommand\igc@ts@table{%
+  \edef\igc@tblh{\the\dimexpr\igc@dim{tbl.head.h}+\ht\igc@ts@part+\dp\igc@ts@part+13bp\relax}%
+  \edef\igc@ts@w{\the\dimexpr\linewidth-2\dimexpr\igc@dim{tbl.inset}\relax\relax}%
+  \setbox\igc@blockbox\hbox{\kern\@totalleftmargin
+    \igc@rrect{\igc@dim{tbl.inset}}{0bp}{\igc@ts@w}{\igc@dim{tbl.head.h}}{igcCOL30}%
+    \igc@frame{\igc@dim{tbl.inset}}{0bp}{\igc@ts@w}{\igc@tblh}{\igc@rultbl}{igcAccent}%
+    \igc@gridline{\igc@dim{tbl.inset}}{\igc@dim{tbl.head.h}-\igc@rultbl/2}{\igc@ts@w}{\igc@rultbl}%
+    \igc@rput{\igc@dim{tbl.pad}}{\igc@dim{tbl.text.base}}
+      {\igc@ts@fit{\igc@ts@w-2\dimexpr\igc@dim{tbl.pad}\relax}{\color{igcCOL01}\igc@TYPBODY\bfseries
+         \igc@ts@numbered\BookIfValueTF{title}{ (\BookValue{title})}{}}}%
+    \igc@rput{\igc@dim{tbl.pad}}{\igc@dim{tbl.head.h}+6bp+\ht\igc@ts@part}{\box\igc@ts@part}}%
+  \igc@ts@place{\igc@dim{tbl.before}}{\igc@tblh}%
+  \gdef\igc@afterbox{table}}
+\newcommand\igc@ts@opentable{\igc@ts@open{\linewidth-2\dimexpr\igc@dim{tbl.pad}\relax}\color{igcCOL01}\igc@TYPBODY\ignorespaces}
+\BookDeclareRenderer{definition}{\igc@ts@opentable}{\igc@ts@close{\igc@ts@table}}
+\BookDeclareRenderer{theorem}{\igc@ts@opentable}{\igc@ts@close{\igc@ts@table}}
+
+% trọng tâm: khung nét đen của hộp số, tên bằng màu từ khóa
+\newcommand\igc@ts@frame{%
+  \edef\igc@tblh{\the\dimexpr\ht\igc@ts@part+\dp\igc@ts@part+13bp\relax}%
+  \setbox\igc@blockbox\hbox{\kern\@totalleftmargin
+    \igc@frame{\igc@dim{tbl.inset}}{0bp}{\linewidth-2\dimexpr\igc@dim{tbl.inset}\relax}{\igc@tblh}{\igc@rultbl}{igcCOL01}%
+    \igc@rput{\igc@dim{tbl.pad}}{6bp+\ht\igc@ts@part}{\box\igc@ts@part}}%
+  \igc@ts@place{\igc@dim{tbl.before}}{\igc@tblh}%
+  \gdef\igc@afterbox{table}}
+\BookDeclareRenderer{concept}
+  {\igc@ts@open{\linewidth-2\dimexpr\igc@dim{tbl.pad}\relax}\color{igcCOL01}\igc@TYPBODY\igckeyword{\BookTitleOrName.} \ignorespaces}
+  {\igc@ts@close{\igc@ts@frame}}
+\BookDeclareRenderer{proof}
+  {\par\begingroup\igc@ts@loose\igcrunin{\BookTitleOrName}}
+  {\unskip\nobreak\hfill{\color{igcAccent}\vrule\@width5bp\@height5bp\@depth\z@}\par\endgroup}
+\newif\ifigc@ts@col
+\RenewDocumentCommand\igcsummarycolumn{O{}m+m}{% tên cột, các \item; cột thứ hai tự sang cột phải
+  \par\ifigc@ts@col\global\igc@ts@colfalse\else\columnbreak\fi
+  {\noindent\color{igcCOL01}\igc@TYPSUMH#2\par}\nobreak
+  \begin{itemize}#3\end{itemize}}
+\BookDeclareRenderer{summary}{\igc@ts@wide{\BookTitleOrName}\global\igc@ts@coltrue\igc@TYPSUMB\ignorespaces}{\par\igc@ts@endwide}
+
+%% --- hình: chú thích đậm của gói; hình rộng chiếm cả cột lề ---
+\newcommand\igc@ts@caption{%
+  {\noindent\color{igcCOL01}\igc@TYPCAP{\color{igcAccent}\igc@ts@numbered}\BookIfValueTF{caption}{\enspace\BookValue{caption}}{}\par}}
+\newcommand\igc@ts@wideblock{%
+  \edef\igc@ts@h{\the\dimexpr\ht\igc@ts@part+\dp\igc@ts@part\relax}%
+  \setbox\igc@blockbox\hbox{\igc@sideblock{\igc@ts@h}%
+    \igc@rput{\igc@dim{sidebar.x.\igc@pageside}-\igc@dim{main.x.\igc@pageside}}{\ht\igc@ts@part}{\box\igc@ts@part}}%
+  \igc@ts@place{\igc@dim{we.before}}{\igc@ts@h}}
+\BookDeclareRenderer{figure}
+  {\igc@gfxinlinetrue\BookCase{place}{%
+     {margin}{\let\igc@ts@end\igc@ts@endside\igc@ts@collect{\igc@dim{sidebar.w}}{\color{igcCOL01}}}%
+     {wide}{\ifigc@ts@boxed\igc@ts@textfigure\else\let\igc@ts@end\igc@ts@endwidefig\igc@ts@open{\igc@dim{frame.w}}\leftskip\z@\@plus1fil\rightskip\z@\@plus1fil\parfillskip\z@\fi}}
+     {\igc@ts@textfigure}\ignorespaces}
+  {\igc@ts@end}
+\newcommand\igc@ts@textfigure{%
+  \let\igc@ts@end\igc@ts@endtext\par\addvspace{8bp}\begingroup\parskip\z@\igc@ts@loose
+  \leftskip\z@\@plus1fil\rightskip\z@\@plus1fil\parfillskip\z@}
+\newcommand\igc@ts@endtext{\par\nobreak\vskip4bp\igc@ts@caption\endgroup\addvspace{8bp}}
+\newcommand\igc@ts@endwidefig{\par\nobreak\vskip4bp\igc@ts@caption\igc@ts@close{\igc@ts@wideblock}}
+\newcommand\igc@ts@endside{%
+  \par\kern3bp\igc@ts@caption\igc@ts@collected
+  \igc@h=\dimexpr\ht\igc@textbox+\dp\igc@textbox\relax
+  \setbox\igc@sidebox\hbox{\igc@put{0bp}{\ht\igc@textbox}{\box\igc@textbox}}%
+  \igc@commit{figure}{side.anchor.hint}}
+
+\NewCommandCopy\igc@ts@numberline\igcnumberline
+\RenewDocumentCommand\igcnumberline{mmm}{% bản gốc không chiếm chỗ; ở đây trục số là một khối trong dòng
+  \leavevmode\kern\igc@dim{nline.pad}%
+  \hbox to\dimexpr#3*(#2-(#1))\relax{\igc@ts@numberline{#1}{#2}{#3}\vrule\@width\z@\@height8bp\@depth\igc@dim{nline.axis}\hss}%
+  \kern\igc@dim{nline.pad}}
+
+%% --- lời cảm ơn: đứng trước hay sau thân sách đều được ---
+\renewenvironment{igcacknowledgements}
+  {\igc@ts@flush\ifigc@ts@body\igc@setpagecontext{body}\else\igc@setpagecontext{front}\fi\thispagestyle{chapter}%
+   \protected@edef\igc@ts@name{\BookText{igcp-ack}}%
+   \phantomsection\addcontentsline{toc}{chapter}{\igc@ts@name}%
+   \expandafter\igc@runninghead\expandafter{\igc@ts@name}%
+   \expandafter\igc@do@footerlabel\expandafter{\expanded{\BookOption{title}}}%
+   \igc@parttitle*{\igc@ts@name}\begin{igc@fullwidth}\advance\rightskip-\igc@dim{ack.fit}\relax}
+  {\end{igc@fullwidth}\clearpage}
+
+%% --- tập bài: tên bài trong cột lề, số câu theo màu chương ---
+\newdimen\igc@ts@qw
+\newcommand\igc@ts@qmin{\igc@dim{q.indent}}
+\newcommand\igc@ts@gap{\igc@dim{ex.q.after.stem}}
+\newcommand\igc@ts@before{%
+  \ifigc@qfirst
+    \global\igc@qfirstfalse
+    \ifdefstring\igc@afterbox{we}{\igc@vgap{\igc@dim{ex.after.we}}}
+      {\ifdefstring\igc@afterbox{table}{\igc@vgap{\igc@dim{ex.after.table}}}{\igc@vgap{\igc@dim{ex.before}}}}%
+    \gdef\igc@afterbox{none}%
+  \else\igc@vgap{\igc@ts@gap}\fi}
+\BookDeclareRenderer[ignores={resume}]{exercise}
+  {\par\refstepcounter{igcExercise}\parskip\z@\igc@ts@loose
+   \protected@xdef\igc@ts@exname{\igc@ts@numbered}%
+   \global\igc@exheadtrue\global\igc@qfirsttrue
+   \BookIfValueTF{title}{\igc@ts@leadline}{\BookIfValueTF{lead}{\igc@ts@leadline}{}}}
+  {\par\global\igc@exheadfalse}
+\newcommand\igc@ts@leadline{%
+  \igc@ts@before\noindent\igc@exheading
+  \BookIfValueTF{title}{{\bfseries\BookValue{title}}\BookIfValueTF{lead}{\enspace}{}}{}\BookValue{lead}\par\nobreak}
+
+%% --- đề thi: bảng trắng trên nền xanh của Examination practice, sang nhiều tờ được ---
+\let\igc@ts@latexitem\item
+\newcommand\igc@ts@info[2]{\BookIfValueTF{#1}{\igc@ts@sep\BookText{#2}: \BookValue{#1}\def\igc@ts@sep{\quad}}{}}
+\newcommand\igc@ts@examinfo{{\let\igc@ts@sep\@empty\noindent
+  \igc@ts@info{code}{code}\igc@ts@info{time}{time}\igc@ts@info{marks}{total}\par}\nobreak}
+\BookDeclareRenderer{exam}
+  {\igc@ts@flush\protected@edef\igc@ts@name{\igc@ts@numbered}%
+   \begin{igc@exampractice}[split,title=\igc@ts@name]\let\item\igc@ts@latexitem
+   \edef\igc@ts@l{\the\dimexpr\leftskip-17bp\relax}\edef\igc@ts@r{\the\igc@examright}%
+   \leftskip\z@skip\rightskip\z@\@plus\igc@dim{body.rag}\relax\igc@ts@loose
+   \begin{list}{}{\leftmargin\igc@ts@l\rightmargin\igc@ts@r\topsep\z@\partopsep\z@\parsep\z@\itemsep\z@
+     \labelwidth\z@\labelsep\z@\itemindent\z@\listparindent\z@}\item\relax
+   \def\igc@ts@qmin{17bp}\def\igc@ts@gap{\igc@dim{exam.q.tall}}\global\igc@qfirstfalse
+   \BookIfValueTF{title}{{\noindent\color{igcCOL29}\igc@TYPSECTwo\BookValue{title}\par}\nobreak}{}%
+   \BookIfValueTF{code}{\igc@ts@examinfo}{\BookIfValueTF{time}{\igc@ts@examinfo}{\BookIfValueTF{marks}{\igc@ts@examinfo}{}}}}
+  {\end{list}\end{igc@exampractice}}
+
+\RenewDocumentCommand\igcexamsection{m}{%
+  \igc@vgap{\igc@dim{exam.past.gap}}{\noindent\color{igcCOL29}\igc@TYPSECTwo#1\par}\nobreak}
+\RenewDocumentCommand\igcexamsource{m}{%
+  \igc@vgap{\igc@dim{exam.src.gap}+\igc@dim{base}-\igc@dim{typ.SRC.lead}}%
+  {\parfillskip\z@\leftskip\z@\@plus1fil\rightskip\z@\noindent\igc@TYPSRC[#1]\par}}
+
+%% --- câu hỏi ---
+\newcommand\igc@ts@qlabel{\hb@xt@\igc@ts@qw{\igc@exheading{\color{igcAccent}\igc@TYPQN\BookValue{number}}\hss}}
+\BookDeclareRenderer[ignores={level}]{question}
+  {\igc@ts@before
+   \settowidth\igc@ts@qw{\igc@TYPQN\BookValue{number}\enspace}%
+   \ifdim\igc@ts@qw<\igc@ts@qmin\relax\igc@ts@qw=\igc@ts@qmin\relax\fi
+   \begin{list}{}{\leftmargin\igc@ts@qw\labelwidth\igc@ts@qw\labelsep\z@\topsep\z@\partopsep\z@\parsep\z@\itemsep\z@
+     \itemindent\z@\listparindent\z@\let\makelabel\@firstofone}\item[\igc@ts@qlabel]%
+   \BookIfValueTF{marks}{[\BookValue{marks}]\enspace}{}\BookIfValueTF{title}{{\bfseries\BookValue{title}.}\ }{}\ignorespaces}
+  {\end{list}}
+\BookDeclareRenderer{parts}
+  {\begin{enumerate}[label={\igc@TYPSUB(\alph*)},align=left,labelindent=0bp,labelwidth=\igc@dim{q.part.gap},
+     leftmargin=\igc@dim{q.part.gap},labelsep=0bp,topsep=5bp,itemsep=2bp]}
+  {\end{enumerate}}
+\newcommand\igc@ts@key[1]{{\fboxsep1.6bp\colorbox{igcAccent}{\color{igcCOL13}\igc@TYPSUB#1}}}
+\newcommand\igc@ts@mcq[2]{%
+  \BookPlaceChoice{4}{\makebox[18bp][l]{\BookIfTrueTF{state}{\igc@ts@key{#1}}{{\igc@TYPSUB#1}}}}{#2}}
+\newcommand\igc@ts@tf[3]{%
+  \BookPlaceChoice{1}{\makebox[18bp][l]{{\igc@TYPSUB#1}}}{#3\ifblank{#2}{}{ {\color{igcCOL25}\igc@TYPSUB(\BookText{#2})}}}}
+\BookDeclareRenderer{choice}{%
+  \BookCase{kind}{{tf}{\BookWithValue{state}{\BookWithValue{number}{\igc@ts@tf}}{#1}}}
+    {\BookWithValue{number}{\igc@ts@mcq}{#1}}}
+
+%% --- gợi ý, đáp án, lời giải: đầu dòng đậm của gói; trong ví dụ, lời giải nằm trong ô trắng ---
+\newcommand\igc@ts@run[1]{\par\vskip\igc@dim{add.mm}\relax\noindent{\bfseries#1}: \ignorespaces}
+\newcommand\igc@ts@soltitle{\BookName\BookIfValueTF{title}{ (\BookValue{title})}{}}
+\BookDeclareRenderer{hint}{\igc@ts@run{\BookTitleOrName}\itshape}{\par}
+\BookDeclareRenderer{answer}{\igc@ts@run{\BookName}#1\par}
+\newcommand\igc@ts@cell[1]{%
+  \par{\setbox\igc@ts@part\vbox{\hsize=\dimexpr\linewidth-2\dimexpr\igc@dim{we.cell.pad}\relax\relax\linewidth\hsize
+      \color@begingroup\noindent\igc@do@welabel{\igc@ts@soltitle.} \ignorespaces#1\par\color@endgroup}%
+   \edef\igc@ts@h{\the\dimexpr\ht\igc@ts@part+\dp\igc@ts@part+9bp\relax}%
+   \ifdim\igc@ts@h<300bp
+     \vskip\igc@dim{we.cell.row.gap}\nointerlineskip\noindent
+     \hbox to\linewidth{\igc@rrect{0bp}{0bp}{\linewidth}{\igc@ts@h}{igcCOL13}%
+       \igc@rput{\igc@dim{we.cell.pad}}{4bp+\ht\igc@ts@part}{\box\igc@ts@part}\vrule\@width\z@\@height\z@\@depth\igc@ts@h\hss}\par
+   \else% lời giải dài: đặt thẳng trên nền khung để tách trang được
+     \vskip\igc@dim{we.cell.row.gap}\unvbox\igc@ts@part
+   \fi}}
+\BookDeclareRenderer{solution}{%
+  \BookCase{owner}{{question}{\igc@ts@run{\igc@ts@soltitle}#1\par}}{\igc@ts@cell{#1}}}
+
+%% --- lời giải và đáp án cuối: trang hai cột của Summary ---
+\newcommand\igc@ts@setname[1]{\par\addvspace{12bp}\noindent{\igc@TYPSUMH#1\par}\nobreak}
+\BookDeclareRenderer{solutions}{{%
+  \igc@ts@wide{\BookTitleOrName}\igc@TYPBODY
+  \BookMapSolutions{%
+    \ifblank{##1}{}{\igc@ts@setname{##1}}%
+    \par\noindent{\bfseries##2.}\enspace\ifblank{##3}{}{\textit{(##3)}\ }\ignorespaces##4\par}%
+  \igc@ts@endwide}}
+\BookDeclareRenderer{answers}{{%
+  \igc@ts@wide{\BookTitleOrName}\igc@TYPBODY
+  \BookMapAnswers{%
+    \ifblank{##1}{}{\igc@ts@setname{##1}}%
+    \par\noindent\hangindent26bp\hb@xt@26bp{\igc@TYPQN\color{igcAccent}##2\hss}##3\par}%
+  \igc@ts@endwide}}
+\endinput

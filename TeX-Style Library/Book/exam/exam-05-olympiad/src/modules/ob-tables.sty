@@ -1,0 +1,159 @@
+%% ob-tables.sty -- exam-05-olympiad: bảng tra cứu, thống kê, bản nháp, macro toán
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ob-tables}[2026/11/09 v2.1 exam-05-olympiad: tables]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 24. BẢNG TRA CỨU THEO CHUYÊN ĐỀ  VÀ  BẢNG THỐNG KÊ CẤU TRÚC ĐỀ THI
+%%     \obprinttopicindex : mỗi chuyên đề liệt kê (Đề, Bài, trang đề, trang giải)
+%%     \obprintexamstats  : bảng số bài / tổng điểm / độ khó trung bình mỗi đề
+%%     \obsettopicorder{A, B, C} : thứ tự các chuyên đề trong bảng tra cứu
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand\ob@backchapter[1]{%
+  \ifdefined\chapter
+    \chapter*{#1}\thispagestyle{plain}%
+    \phantomsection
+    \addcontentsline{toc}{chapter}{#1}%
+  \else
+    \section*{#1}\phantomsection
+    \addcontentsline{toc}{section}{#1}%
+  \fi
+  \markboth{#1}{#1}}
+
+% Duyệt mọi bài toán: trong #1 dùng \arabic{ob@ie} (đề) và \arabic{ob@ip} (bài)
+\newcommand\ob@foreachprob[1]{%
+  \setcounter{ob@ie}{0}%
+  \@whilenum\value{ob@ie}<\value{obexam}\do{%
+    \stepcounter{ob@ie}%
+    \setcounter{ob@ip}{0}%
+    \@whilenum\value{ob@ip}<\ob@cnt{nprob@\arabic{ob@ie}}\do{%
+      \stepcounter{ob@ip}#1}}}
+
+\newcommand\ob@intopic[3]{% #1 chuyên đề ; #2 nếu có ; #3 nếu không
+  \expandafter\let\expandafter\ob@curl
+    \csname ob@d@ptopics@\arabic{ob@ie}.\arabic{ob@ip}\endcsname
+  \ifinlist{#1}{\ob@curl}{#2}{#3}}
+
+\newcommand\ob@topichead[2]{%
+  \par\addvspace{14pt plus 3pt}\Needspace{5\baselineskip}%
+  \begingroup\setlength\fboxsep{5pt}%
+  \noindent\colorbox{ob@tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+    {\sffamily\bfseries\large\color{ob@main}#1}\hfill
+    {\sffamily\footnotesize\color{ob@accent}#2\ \ob@probunit}}}%
+  \endgroup\par\nobreak\vskip4pt}
+
+\newcommand\ob@topicline{%
+  \edef\ob@kp{ob@prob@\arabic{ob@ie}.\arabic{ob@ip}}%
+  \edef\ob@ks{ob@pans@\arabic{ob@ie}.\arabic{ob@ip}}%
+  \par\noindent\nopagebreak[2]%
+  \hbox to\linewidth{\hspace*{0.6em}%
+    {\sffamily\bfseries\color{ob@main}\ob@examlabel\ \arabic{ob@ie}}%
+    \enspace{\color{ob@accent}\textbullet}\enspace
+    {\sffamily\bfseries\color{ob@main}\ob@problemlabel\ \arabic{ob@ip}}%
+    \leaders\hbox{\textcolor{ob@rule}{\normalfont$\m@th\mkern3mu.\mkern3mu$}}\hfill\kern4pt
+    {\sffamily\footnotesize\color{ob@gray}\ob@tocexamtag\ \ob@pageabbr\,\ob@pagelink{\ob@kp}%
+      \ifob@answers\ifcsname r@\ob@ks\endcsname
+        \,{\color{ob@accent}\textbar}\,\ob@tocsoltag\ \ob@pageabbr\,\ob@pagelink{\ob@ks}%
+      \fi\fi}}\par}
+
+\newcommand\ob@topicsection[1]{%
+  \setcounter{ob@tc}{0}%
+  \ob@foreachprob{\ob@intopic{#1}{\stepcounter{ob@tc}}{}}%
+  \ifnum\value{ob@tc}>0
+    \ob@topichead{#1}{\arabic{ob@tc}}%
+    \ob@foreachprob{\ob@intopic{#1}{\ob@topicline}{}}%
+  \fi}
+\newcommand\obprinttopicindex{%
+  \ob@backchapter{\ob@topicindexname}%
+  \forlistloop{\ob@topicsection}{\ob@alltopics}%
+  \par}
+
+\newcommand\ob@statsrow[1]{% #1 = chỉ số đề
+  \ob@sumreset
+  \setcounter{ob@ip}{0}%
+  \@whilenum\value{ob@ip}<\ob@cnt{nprob@#1}\do{%
+    \stepcounter{ob@ip}%
+    \expandafter\let\expandafter\ob@gv\csname ob@d@ppts@#1.\arabic{ob@ip}\endcsname
+    \expandafter\ob@sumadd\expandafter{\ob@gv}%
+    \expandafter\let\expandafter\ob@gv\csname ob@d@pdiff@#1.\arabic{ob@ip}\endcsname
+    \expandafter\ob@dadd\expandafter{\ob@gv}}%
+  \ob@nadd{\ob@cnt{nprob@#1}}%
+  \hyperref[ob@exam@#1]{#1} &
+  \ob@gd{etitle}{#1} &
+  \ob@cnt{nprob@#1} & \ob@sumshow & \ob@davgshow &
+  \ob@pageabbr\,\ob@pagelink{ob@exam@#1}%
+  \ifob@answers\ifcsname r@ob@ans@#1\endcsname\,{\color{ob@accent}\textbar}\,\ob@pageabbr\,\ob@pagelink{ob@ans@#1}\fi\fi
+  \\}
+% Đệ quy đuôi, toàn bộ phần sau mỗi \\ đều khả triển để \midrule đứng ngay sau hàng cuối
+\def\ob@statsloop{%
+  \ifnum\value{ob@ie}<\value{obexam}\relax
+    \stepcounter{ob@ie}%
+    \expandafter\ob@statsrow\expandafter{\the\value{ob@ie}}%
+    \expandafter\ob@statsloop
+  \fi}
+\newcommand\obprintexamstats{%
+  \ob@backchapter{\ob@statsname}%
+  \ob@totreset
+  \setcounter{ob@ie}{0}%
+  \begingroup
+  \sffamily\small
+  \setlength\LTpre{0pt}\setlength\LTpost{6pt}%
+  \setlength\tabcolsep{4pt}%
+  \begin{longtable}{@{}>{\bfseries\color{ob@accent}}c p{0.33\linewidth} c c c r@{}}
+    \toprule
+    \rowcolor{ob@tint}
+    \textbf{\#} & \textbf{\ob@examcolhead} & \textbf{\ob@numprobslabel} &
+    \textbf{\ob@totalptslabel} & \textbf{\ob@avgdifflabel} & \textbf{\ob@pagescol} \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+    \ob@statsloop
+    \midrule
+    \multicolumn{2}{@{}l}{\textbf{\ob@grandtotal}} & \textbf{\ob@tnshow} &
+    \textbf{\ob@totshow} & \textbf{\ob@tdavgshow} & \\
+  \end{longtable}
+  \endgroup}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 25. WATERMARK BẢN NHÁP (chỉ khi mode=inline)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\ifob@inline
+  \AddToHook{shipout/background}{%
+    \put(.5\paperwidth,-.5\paperheight){\makebox(0,0){%
+      \rotatebox{52}{\parbox{1.5\paperwidth}{\centering
+        \sffamily\bfseries\fontsize{30}{36}\selectfont\color{ob@gray!22!white}%
+        BẢN NHÁP HIỆU ĐÍNH\par
+        \fontsize{26}{32}\selectfont PROOFREADING DRAFT\par}}}}}
+\fi
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 26. MACRO TOÁN HỌC CHO OLYMPIC
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\ifob@opt@mathmacros\AtEndPreamble{%
+\providecommand*\ob@r{\mathbb{R}}
+\providecommand*\ob@do@n{\mathbb{N}}
+\providecommand*\ob@z{\mathbb{Z}}
+\providecommand*\ob@q{\mathbb{Q}}
+\providecommand*\ob@c{\mathbb{C}}
+\providecommand*\ob@np{\mathbb{N}^{*}}
+\providecommand*\ob@rp{\mathbb{R}_{>0}}
+\providecommand*\ob@eps{\varepsilon}
+\providecommand*\obdivides{\mathrel{\mid}}
+\providecommand*\obndivides{\mathrel{\nmid}}
+\providecommand*\obang[1]{#1^{\circ}}
+\providecommand*\obsumcyc{\sum_{\mathrm{cyc}}}
+\providecommand*\obprodcyc{\prod_{\mathrm{cyc}}}
+\providecommand*\obsumsym{\sum_{\mathrm{sym}}}
+\providecommand*\oblcm{\operatorname{lcm}}
+\providecommand*\obord{\operatorname{ord}}
+\providecommand*\ob@rad{\operatorname{rad}}
+\providecommand*\ob@sgn{\operatorname{sgn}}
+\providecommand*\ob@id{\operatorname{id}}
+\ifdef\obabs{}{\DeclarePairedDelimiter\obabs{\lvert}{\rvert}}
+\ifdef\obnorm{}{\DeclarePairedDelimiter\obnorm{\lVert}{\rVert}}
+\ifdef\obfloor{}{\DeclarePairedDelimiter\obfloor{\lfloor}{\rfloor}}
+\ifdef\obceil{}{\DeclarePairedDelimiter\obceil{\lceil}{\rceil}}
+\providecommand*\obequivmod[3]{#1\equiv #2\pmod{#3}}
+\providecommand*\obnequivmod[3]{#1\not\equiv #2\pmod{#3}}%
+}\fi
+\endinput

@@ -1,0 +1,89 @@
+% \iffalse meta-comment
+% Part of fastset. Typeset through fastset.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a Venn diagram}
+%
+% \cs{SetDrawVenn} draws two overlapping circles inside the universe rectangle.
+%
+% \begin{function}{\fastset_venn_draw:}
+%   \begin{syntax}
+%     \cs{fastset_venn_draw:}
+%   \end{syntax}
+%   Called inside a read-only transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a Venn diagram}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastset>
+\seq_new:N \l_@@_vnd_rg_seq
+\cs_new_protected:Npn \@@_vnd_atom:nn #1#2
+  { \@@_view_mid:ne {#1} { $ \seq_item:Nn \l_@@_vnd_rg_seq {#2} $ } }
+\cs_generate_variant:Nn \@@_vnd_atom:nn { e }
+\cs_new_protected:Npn \@@_vnd_name:nn #1#2
+  { \@@_view_mid:ne {#1} { $ \seq_item:Nn \l_@@_vn_nm_seq {#2} $ } }
+\cs_generate_variant:Nn \@@_vnd_name:nn { e }
+\cs_new_protected:Npn \fastset_venn_draw:
+  {
+    \bool_set_true:N \l_@@_vn_ok_bool
+    \tl_set:Ne \l_@@_vn_sets_tl { \tc_object_item:n { sets } }
+    \@@_vn_parse:
+    \seq_set_split:Nne \l_@@_vnd_rg_seq { , }
+      { \tc_object_item:n { regions } }
+    \tc_draw_begin:n { -4.4 , 4.4 , -2.7 , 2.7 }
+    \@@_view_frame:
+    \@@_view_text:nne { (-4.1,2.15) } { right }
+      { $ U = \tc_object_item:n { universe } $ }
+    \@@_view_text:nne { (4.05,-2.15) } { left }
+      { $ \tc_object_item:n { neither } $ }
+    \int_compare:nNnTF { \seq_count:N \l_@@_vn_nm_seq } = { 2 }
+      { \@@_vnd_two: } { \@@_vnd_three: }
+    \tc_draw_end:
+  }
+\cs_new_protected:Npn \@@_vnd_two:
+  {
+    \@@_view_case:nnn { \seq_item:Nn \l_@@_vnd_rg_seq { 1 } }
+      { \seq_item:Nn \l_@@_vnd_rg_seq { 2 } }
+      { \seq_item:Nn \l_@@_vnd_rg_seq { 3 } }
+    \@@_view_place:
+    \@@_view_circles:
+    \@@_vnd_name:en { \@@_view_name_a: } { 1 }
+    \@@_vnd_name:en { \@@_view_name_b: } { 2 }
+    \@@_vnd_region:nn { a } { 1 }
+    \@@_vnd_region:nn { b } { 2 }
+    \@@_vnd_region:nn { ab } { 3 }
+  }
+\cs_new_protected:Npn \@@_vnd_region:nn #1#2
+  {
+    \tl_set:Ne \l_@@_view_tl { \@@_view_at:n {#1} }
+    \tl_if_empty:NF \l_@@_view_tl
+      { \@@_vnd_atom:en { ( \l_@@_view_tl ) } {#2} }
+  }
+\cs_new_protected:Npn \@@_vnd_three:
+  {
+    \tc_draw_circle:nnn { curve } { (-0.9,0.75) } { 1.4 }
+    \tc_draw_circle:nnn { curve } { (0.9,0.75) } { 1.4 }
+    \tc_draw_circle:nnn { curve } { (0,-0.7) } { 1.4 }
+    \@@_vnd_name:nn { (-2.25,1.75) } { 1 }
+    \@@_vnd_name:nn { (2.25,1.75) } { 2 }
+    \@@_vnd_name:nn { (1.45,-1.75) } { 3 }
+    \@@_vnd_atom:nn { (-1.4,1.05) } { 1 }
+    \@@_vnd_atom:nn { (1.4,1.05) } { 2 }
+    \@@_vnd_atom:nn { (0,1.2) } { 3 }
+    \@@_vnd_atom:nn { (0,-1.35) } { 4 }
+    \@@_vnd_atom:nn { (-0.83,-0.15) } { 5 }
+    \@@_vnd_atom:nn { (0.83,-0.15) } { 6 }
+    \@@_vnd_atom:nn { (0,0.28) } { 7 }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

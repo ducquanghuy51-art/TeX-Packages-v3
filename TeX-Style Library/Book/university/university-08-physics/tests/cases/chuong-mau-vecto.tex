@@ -1,0 +1,313 @@
+% =============================================================================
+%  example-002 — Chương mẫu "Đo lường, mô hình và vectơ"
+%  Bản trình diễn gói university-08-physics trên API v1.1 (plan-004 Phase 8).
+%  Nội dung là văn bản mẫu viết cho tài liệu này, không phải sách đã xuất bản.
+%  Biên dịch (3 lần), từ thư mục examples/:
+%    xelatex -include-directory=../src example-002_2026-11-27_chuong-mau-vecto.tex
+%    (hoặc đặt TEXINPUTS=".;../src//;"). LuaLaTeX cũng được; pdfLaTeX thì không.
+% =============================================================================
+\documentclass{article}
+\makeatletter
+\usepackage{university-08-physics}
+\usepackage{eso-pic}
+
+% Nhãn đổi được sang tiếng Việt (các nhãn còn lại của gói là tiếng Anh).
+\renewcommand{\pt@chapterlabel}{CHƯƠNG}
+\renewcommand{\pt@zebranotelabel}{Ghi chú:}
+\renewcommand{\pt@goalslead}{Học xong chương này, bạn giải thích được:}
+\renewcommand{\pt@problemslead}{Bài tập mẫu để kiểm tra bố cục; hãy tự kiểm tra đáp số trước khi dùng.}
+\renewcommand{\pt@copyrightline}{%
+  \pt@setsize{\pt@sizecopyright}{\pt@leadcopyright}\pt@fontsans\color{ptInkMuted}%
+  Bản minh hoạ hệ thống thiết kế. Nội dung mẫu, không phải sách đã xuất bản.}
+
+\begin{document}
+
+% =============================================================================
+% BÌA
+% =============================================================================
+\thispagestyle{empty}
+\AddToShipoutPictureBG*{\put(0,0){%
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \useasboundingbox (0,0) rectangle (210,275);
+  \fill[ptNavy] (0,0) rectangle (210,275);
+  \fill[ptHeroGrey] (0,150) rectangle (210,232);
+  \fill[ptVermilion] (0,147) rectangle (210,150);
+  \node[anchor=west, text=ptNavy, inner sep=0pt] at (22,214)
+    {\pt@setsize{13pt}{16pt}\pt@fontsans\bfseries CHƯƠNG MẪU};
+  \node[anchor=west, text=ptNavy, inner sep=0pt] at (22,194)
+    {\pt@setsize{30pt}{34pt}\pt@fontsans\bfseries ĐO LƯỜNG, MÔ HÌNH};
+  \node[anchor=west, text=ptNavy, inner sep=0pt] at (22,179)
+    {\pt@setsize{30pt}{34pt}\pt@fontsans\bfseries VÀ VECTƠ};
+  \node[anchor=west, text=ptVermilionText, inner sep=0pt] at (22,163)
+    {\pt@setsize{14pt}{17pt}\pt@fontsans Vật lý đại cương};
+  % hình minh hoạ nằm trọn trong dải dưới, tách khỏi mọi dòng chữ
+  \draw[vbase, draw=ptHeroGrey, line width=2.4pt] (55,60) -- (135,60);
+  \draw[vaux, draw=ptBoxBorder, line width=2.4pt] (135,60) -- (155,115);
+  \draw[vres, line width=3pt] (55,60) -- (155,115);
+  \node[text=white] at (95,52) {\pt@setsize{14pt}{17pt}$\vec A$};
+  \node[text=white] at (155,86) {\pt@setsize{14pt}{17pt}$\vec B$};
+  \node[text=white] at (92,95) {\pt@setsize{14pt}{17pt}$\vec R=\vec A+\vec B$};
+  \node[anchor=west, text=white, inner sep=0pt] at (22,24)
+    {\pt@setsize{10pt}{13pt}\pt@fontsans Bản trình diễn bộ gói \texttt{pearson\_physics} v1.1};
+\end{tikzpicture}}}
+\null
+\clearpage
+
+% =============================================================================
+% PHẦN MỞ ĐẦU
+% =============================================================================
+\pagenumbering{roman}
+\setcounter{page}{2}
+\pt@runninghead{Giới thiệu}{Giới thiệu}
+\noindent{\pt@setsize{\pt@sizechaptertitle}{\pt@leadchaptertitle}\pt@fontsans\bfseries\color{ptNavy}VỀ TÀI LIỆU NÀY\par}
+\vspace{13.5pt}
+\pt@row{%
+Tài liệu này trình diễn các mẫu trang và thành phần sư phạm của bộ gói trên một chương ngắn về đo lường và vectơ. Mọi đoạn văn, ví dụ và bài tập được viết riêng để kiểm tra bố cục. Chúng chưa qua biên tập chuyên môn, nên không dùng để giảng dạy khi chưa kiểm tra lại.
+
+\vspace{9pt}
+Ảnh đầu chương và ảnh chân dung được để trống. Các hình vẽ vectơ đi kèm bộ gói có chữ tiếng Anh. Một số nhãn do gói in sẵn cũng là tiếng Anh, ví dụ \emph{Example}, \emph{Table} và \emph{Learning Goals}.
+
+\vspace{9pt}
+Trang cuối liệt kê các lệnh được dùng trong tài liệu. Danh sách đó mô tả những gì xuất hiện ở đây, không phải bằng chứng rằng mọi trường hợp sử dụng đã được kiểm thử.
+}{%
+{\pt@setsize{\pt@sizecaption}{\pt@leadnote}\pt@fontsans\color{ptInkMuted}\raggedright
+\textbf{Khổ trang:} 210 × 275\,mm.\par\vspace{4.5pt}
+\textbf{Phông chữ:} EB Garamond, Source Sans Pro, Libertinus Math.\par\vspace{4.5pt}
+\textbf{Engine:} XeLaTeX hoặc LuaLaTeX.\par}
+}
+
+\begin{pt@briefcontents}[\pt@tocfront{Về tài liệu này}{ii}]
+  \pt@briefpart{Cơ học}
+  \pt@briefchapter{1}{Đo lường, mô hình và vectơ}{\pageref{p:ch}}
+  \pt@briefpart{Tra cứu}
+  \pt@briefchapter{A}{Lệnh dùng trong tài liệu}{\pageref{p:app}}
+\end{pt@briefcontents}
+
+\begin{pt@detailedcontents}{iv}
+  \pt@tocpart{CƠ HỌC}
+  \pt@tocchapter{1}{Đo lường, mô hình và vectơ}{\pageref{p:ch}}
+  \pt@tocsection{1.1}{Đo lường và đơn vị}{\pageref{p:s1}}
+  \pt@tocsection{1.2}{Giải bài toán vật lý}{\pageref{p:s2}}
+  \pt@tocsection{1.3}{Chữ số có nghĩa}{\pageref{p:s3}}
+  \pt@tocsection{1.4}{Vectơ và phép cộng vectơ}{\pageref{p:s4}}
+  \pt@tocsection{}{Tóm tắt chương}{\pageref{p:sum}}
+  \pt@tocsection{}{Thuật ngữ và bài tập}{\pageref{p:end}}
+  \pt@tocpart{TRA CỨU}
+  \pt@tocchapter{A}{Lệnh dùng trong tài liệu}{\pageref{p:app}}
+\end{pt@detailedcontents}
+
+% =============================================================================
+% MỞ ĐẦU CHƯƠNG
+% =============================================================================
+\clearpage
+\pagenumbering{arabic}
+\pt@chapteropenerkit[Đo lường, mô hình và vectơ]{1}{none}%
+{\label{p:ch}\lettrine{V}{ật} lý bắt đầu từ phép đo. Muốn biết một ý tưởng về tự nhiên đúng hay sai, ta phải so dự đoán của nó với những con số đo được. Con số chỉ có ý nghĩa khi đi cùng đơn vị và cùng một ước lượng về độ chính xác.
+
+Chương này giới thiệu cách ghi kết quả đo, cách tổ chức lời giải cho một bài toán và công cụ toán học dùng nhiều nhất trong cơ học: vectơ. Một đại lượng vectơ có cả độ lớn lẫn hướng, nên hai đại lượng cùng độ lớn vẫn có thể khác nhau hoàn toàn.}%
+{Một người đi 3\,km về phía đông rồi 4\,km về phía bắc. Người đó cách điểm xuất phát bao xa?}%
+{\item vì sao mỗi kết quả đo cần đơn vị;
+ \item cách trình bày lời giải theo bốn bước;
+ \item cách ghi đúng chữ số có nghĩa;
+ \item cách cộng và trừ vectơ.}
+
+% =============================================================================
+% THÂN CHƯƠNG
+% =============================================================================
+\clearpage
+\pt@sectionhead{1.1}{Đo lường và đơn vị}\label{p:s1}
+\pt@row{%
+Đo một đại lượng là so sánh nó với một chuẩn đã được thống nhất. Hệ đơn vị quốc tế SI chọn một số đơn vị cơ bản, trong đó cơ học dùng ba đơn vị: mét cho chiều dài, kilôgam cho khối lượng và giây cho thời gian.
+
+Các đơn vị khác được suy ra từ đơn vị cơ bản. Chẳng hạn vận tốc có đơn vị mét trên giây. Khi biến đổi biểu thức, đơn vị được nhân và chia như các thừa số đại số, vì thế đơn vị sai thường báo trước một lỗi trong phép tính.
+
+\pt@subsection{Đổi đơn vị}
+Để đổi đơn vị, ta nhân với một phân số bằng 1. Vì $1\,\mathrm{h}=3600\,\mathrm{s}$ nên phân số $1\,\mathrm{h}/3600\,\mathrm{s}$ không làm đổi giá trị của đại lượng, chỉ đổi cách viết nó.
+}{%
+{\pt@setsize{\pt@sizecaption}{\pt@leadnote}\pt@fontsans\color{ptInk}\raggedright
+Chuẩn đo cần ổn định theo thời gian và có thể tái tạo ở những phòng thí nghiệm khác nhau.\par}
+}
+
+\pt@cautionbox{Đừng bỏ đơn vị giữa chừng}{Viết đơn vị ở mọi dòng của phép tính, không chỉ ở đáp số. Nếu hai vế của một phương trình không cùng đơn vị thì phương trình đó chắc chắn sai.}
+
+\pt@workedexample{}{Đổi đơn vị vận tốc}%
+{Một đoàn tàu chạy với tốc độ $90\,\mathrm{km/h}$. Hãy viết tốc độ này theo mét trên giây.}%
+{Ta cần đổi kilômét sang mét và giờ sang giây. Hai hệ số đổi là $1\,\mathrm{km}=1000\,\mathrm{m}$ và $1\,\mathrm{h}=3600\,\mathrm{s}$.}%
+{$90\,\dfrac{\ptcancelunit{km}}{\ptcancelunit{h}}\cdot\dfrac{1000\,\mathrm{m}}{1\,\ptcancelunit{km}}\cdot\dfrac{1\,\ptcancelunit{h}}{3600\,\mathrm{s}}=25\,\mathrm{m/s}$.}%
+{Giá trị theo mét trên giây nhỏ hơn giá trị theo kilômét trên giờ, đúng như mong đợi vì hệ số đổi là $1/3{,}6$.}
+
+\pt@testyourunderstanding{1.1}{Đại lượng nào đổi giá trị bằng số khi ta chuyển từ mét sang kilômét: (i) chiều dài của cây cầu; (ii) tỉ số giữa hai chiều dài; (iii) cả hai?}
+
+\clearpage
+\pt@sectionhead{1.2}{Giải bài toán vật lý}\label{p:s2}
+\pt@row{%
+Một lời giải tốt cho người đọc thấy vì sao mỗi phương trình được chọn. Cách tổ chức dưới đây gồm bốn bước. Bốn bước không thay cho hiểu biết vật lý, nhưng giúp ta không bỏ sót dữ kiện và không quên kiểm tra kết quả.
+
+Trước khi tính, hãy vẽ một hình đơn giản và ghi rõ đại lượng đã biết, đại lượng cần tìm. Mô hình lý tưởng hoá giữ lại những yếu tố ảnh hưởng đáng kể đến câu trả lời và bỏ qua phần còn lại.
+}{%
+\ptfigin{figures/fig_1_2.tikz}
+\pt@figcaption{}{Quả bóng thật và mô hình chất điểm: mô hình bỏ qua sự quay, lực cản không khí và gió.}\label{fig:bong}
+}
+
+\pt@strategybox{}{Giải một bài toán cơ học}%
+{xác định đại lượng cần tìm và các khái niệm liên quan.}%
+{vẽ hình, chọn hệ trục, liệt kê dữ kiện kèm đơn vị.}%
+{giải phương trình bằng kí hiệu trước, thay số sau.}%
+{kiểm tra đơn vị, dấu và độ lớn của đáp số; xét một trường hợp giới hạn.}
+
+Hình~\ref{fig:bong} cho thấy cùng một quả bóng có thể được mô tả bằng hai mô hình khác nhau. Chọn mô hình nào phụ thuộc vào câu hỏi: nếu quan tâm đến đường bay dài, lực cản không khí có thể không còn bỏ qua được.
+
+\pt@sectionhead{1.3}{Chữ số có nghĩa}\label{p:s3}
+\pt@row{%
+Mỗi phép đo có một độ bất định. Số chữ số có nghĩa là cách ngắn gọn để cho biết kết quả được biết chính xác đến đâu. Một phép tính không thể làm kết quả chính xác hơn dữ liệu đầu vào.
+
+Khi nhân hoặc chia, kết quả có số chữ số có nghĩa bằng thừa số có ít chữ số nhất. Khi cộng hoặc trừ, ta so vị trí thập phân: kết quả không có nhiều chữ số sau dấu phẩy hơn số hạng kém chính xác nhất.
+}{%
+\ptfigin{figures/fig_1_8.tikz}
+\pt@figcaption{}{Hai phép đo, mỗi phép có ba chữ số có nghĩa.}
+}
+
+\begin{ptacademiczebratable}[Quy tắc chữ số có nghĩa]{Phép tính}{Chữ số có nghĩa của kết quả}
+  \ptzebrarow{Nhân, chia}{Bằng thừa số có ít chữ số có nghĩa nhất. Ví dụ: $4{,}24/1{,}35=3{,}14$.}
+  \ptzebrarow{Cộng, trừ}{Theo số hạng có ít chữ số thập phân nhất. Ví dụ: $27{,}153+138{,}2=165{,}4$.}
+  \ptzebratablenote{trong chương này, đáp số thường được ghi với ba chữ số có nghĩa.}
+\end{ptacademiczebratable}\label{tab:chuso}
+
+\pt@sectionhead{1.4}{Vectơ và phép cộng vectơ}\label{p:s4}
+\pt@row{%
+Nhiệt độ và khối lượng được mô tả đầy đủ bằng một số kèm đơn vị: đó là đại lượng vô hướng. Độ dời, vận tốc và lực còn có hướng: đó là đại lượng vectơ. Ta viết vectơ với mũi tên phía trên, ví dụ $\vec A$, và viết độ lớn của nó là $A$ hoặc $|\vec A|$.
+
+Cộng hai vectơ theo quy tắc nối đuôi: đặt gốc của vectơ thứ hai tại ngọn của vectơ thứ nhất. Vectơ tổng đi từ gốc đầu tiên đến ngọn cuối cùng. Đổi thứ tự cộng không làm đổi kết quả.
+}{%
+\ptfigin{figures/fig_1_12.tikz}
+\pt@figcaption{}{Hai vectơ cùng phương: cùng chiều và ngược chiều.}
+}
+
+\pt@fullspan{\input{figures/fig_1_13.tikz}}
+\vspace{9pt}
+
+\pt@workedexample{}{Cộng hai độ dời vuông góc}%
+{Một người đi $3{,}00\,\mathrm{km}$ về phía đông rồi $4{,}00\,\mathrm{km}$ về phía bắc. Tìm độ lớn và hướng của độ dời tổng.}%
+{Hai độ dời vuông góc với nhau, nên chúng cùng với vectơ tổng tạo thành một tam giác vuông. Ta dùng định lí Pythagoras và hàm tang.}%
+{$R=\sqrt{(3{,}00\,\mathrm{km})^2+(4{,}00\,\mathrm{km})^2}=5{,}00\,\mathrm{km}$. Góc lệch từ hướng đông về phía bắc là $\varphi=\arctan(4{,}00/3{,}00)=53{,}1^\circ$.}%
+{Độ lớn $5{,}00\,\mathrm{km}$ nhỏ hơn tổng quãng đường $7{,}00\,\mathrm{km}$ và lớn hơn mỗi đoạn riêng lẻ, phù hợp với bất đẳng thức tam giác.}
+
+\label{p:comp}%
+\pt@strategybox[2]{}{Cộng vectơ theo thành phần}%
+{xác định các vectơ cần cộng và đại lượng cần tìm: độ lớn, hướng hay cả hai.}%
+{chọn hệ trục; vẽ từng vectơ và ghi góc của nó đối với trục $x$ dương.}%
+{tính thành phần $A_x=A\cos\theta$ và $A_y=A\sin\theta$; cộng riêng từng loại thành phần rồi ghép lại.}%
+{so đáp số với hình vẽ: góc phần tư và độ lớn có hợp lí không.}
+
+\pt@row{%
+\label{p:opp}%
+Hiệu $\vec A-\vec B$ được hiểu là tổng của $\vec A$ với vectơ đối $-\vec B$. Vectơ đối có cùng độ lớn và ngược hướng. Cũng có thể đặt $\vec A$ và $\vec B$ chung gốc; khi đó hiệu đi từ ngọn của $\vec B$ đến ngọn của $\vec A$.
+}{%
+\ptfrontierssidebar{Góc nghiên cứu}{Tên nhà nghiên cứu}{Đơn vị công tác}{none}%
+{Chỗ dành cho một bài giới thiệu ngắn về nghiên cứu hiện đại liên quan đến phép đo chính xác. Khối xám là vị trí ảnh chân dung.}
+}
+
+\pt@fullspan{\input{figures/fig_1_14.tikz}}
+
+\pt@testyourunderstanding{1.4}{Nếu $A=3$ và $B=4$ theo cùng một đơn vị, độ lớn của $\vec A+\vec B$ có thể bằng: (i) 1; (ii) 5; (iii) 7; (iv) 8?}
+
+% =============================================================================
+% TÓM TẮT
+% =============================================================================
+\begin{pt@chaptersummary}{1}\label{p:sum}
+\ptsummaryrow{\textbf{Đo lường và đơn vị:} mỗi đại lượng vật lí được ghi bằng một số cùng với đơn vị. Đổi đơn vị bằng cách nhân với phân số bằng 1.}%
+  {\ptequation{1\,\mathrm{m/s}=3{,}6\,\mathrm{km/h}}{1.1}}
+\ptsummaryrow{\textbf{Chữ số có nghĩa:} kết quả không chính xác hơn dữ liệu. Chữ số có nghĩa được tô màu: \ptsigfig{4,24} và \ptsigfig{1,35}.}%
+  {\ptequation{\dfrac{\ptsigfig{4{,}24}}{\ptsigfig{1{,}35}}=\ptsigfig{3{,}14}}{1.2}}
+\ptsummaryrow{\textbf{Cộng vectơ:} nối đuôi các vectơ; thứ tự cộng không ảnh hưởng đến kết quả.}%
+  {\pt@summaryfig{figures/fig_sum_1_parallelogram.tikz}\par\ptequation{\vec R=\vec A+\vec B}{1.3}}
+\ptsummaryrow{\textbf{Thành phần và vectơ đơn vị:} cộng riêng các thành phần theo từng trục. Mỗi vectơ phẳng viết được theo hai vectơ đơn vị.}%
+  {\pt@summaryfig{figures/fig_sum_2_components.tikz}\par\ptequation{R_x=A_x+B_x,\quad R_y=A_y+B_y}{1.4}\ptequation{\vec A=A_x\hat\imath+A_y\hat\jmath}{1.5}}
+\ptsummaryrow{\textbf{Tích vô hướng và có hướng:} tích vô hướng cho một số; tích có hướng cho một vectơ vuông góc với cả hai.}%
+  {\pt@summaryfig{figures/fig_sum_5_cross_product.tikz}\par\ptequation{\vec A\cdot\vec B=AB\cos\varphi}{1.6}\ptequation{|\vec A\times\vec B|=AB\sin\varphi}{1.7}}
+\end{pt@chaptersummary}
+
+% =============================================================================
+% THUẬT NGỮ, ĐÁP ÁN, BÀI TẬP
+% =============================================================================
+\pt@runninghead{{\bfseries CHƯƠNG 1}\hspace{6pt}Đo lường, mô hình và vectơ}{Thuật ngữ và đáp án}
+\label{p:end}%
+\ptkeytermsblock{%
+chữ số có nghĩa, \pageref{p:s3}\par
+đại lượng vectơ, \pageref{p:s4}\par
+đại lượng vô hướng, \pageref{p:s4}\par
+độ bất định, \pageref{p:s3}\par
+độ dời, \pageref{p:s4}\par
+đơn vị cơ bản, \pageref{p:s1}\par
+đơn vị dẫn xuất, \pageref{p:s1}\par
+hệ SI, \pageref{p:s1}\par
+mô hình lí tưởng hoá, \pageref{p:s2}\par
+quy tắc nối đuôi, \pageref{p:s4}\par
+thành phần của vectơ, \pageref{p:comp}\par
+vectơ đối, \pageref{p:opp}\par
+vectơ đơn vị, \pageref{p:sum}\par
+vectơ tổng, \pageref{p:s4}}{%
+\ptopeninganswer{Trả lời câu hỏi mở đầu chương}{Hai đoạn đường vuông góc, nên người đó cách điểm xuất phát $5\,\mathrm{km}$, không phải $7\,\mathrm{km}$.}%
+\pt@answerhead{Đáp án câu hỏi kiểm tra}%
+\textbf{1.1} Chỉ (i). Tỉ số của hai chiều dài không phụ thuộc đơn vị.\par
+\textbf{1.4} Có thể là (i), (ii) hoặc (iii): độ lớn nằm từ $1$ đến $7$.}
+
+\pt@problemstitle{BÀI TẬP}
+\begin{pt@problemsgrid}[\pt@problemsectionspan{Luyện tập}]
+\ptproblemsection{Mục 1.1 Đơn vị}
+\pt@problemitem{}{Đổi $72\,\mathrm{km/h}$ sang mét trên giây.}
+\pt@problemitem{}{Một bể chứa $2{,}5\,\mathrm{m^3}$ nước. Đổi thể tích này sang lít.}
+\pt@problemitem{}{Một ngày có bao nhiêu giây? Viết kết quả bằng kí hiệu khoa học.}
+\pt@problemitem{}{Khối lượng riêng của nước xấp xỉ $1000\,\mathrm{kg/m^3}$. Đổi sang gam trên xentimét khối.}
+\pt@problemitem{}{Ước lượng số bước chân cần để đi hết quãng đường $1\,\mathrm{km}$. Nêu rõ giả thiết về chiều dài một bước.}
+\ptproblemsection{Mục 1.3 Chữ số có nghĩa}
+\pt@problemitem{}{Cho biết số chữ số có nghĩa của $0{,}00450$ và giải thích vai trò của từng chữ số 0.}
+\pt@problemitem{}{Tính chu vi hình tròn có đường kính $13{,}5\,\mathrm{cm}$ và ghi đúng chữ số có nghĩa.}
+\pt@problemitem{}{Cộng $12{,}4\,\mathrm{m}$ với $0{,}567\,\mathrm{m}$.}
+\pt@problemitem{}{Một tấm chữ nhật dài $2{,}46\,\mathrm{m}$ và rộng $1{,}2\,\mathrm{m}$. Tính diện tích.}
+\pt@problemitem{}{Vì sao không nên làm tròn ở các bước trung gian của một phép tính dài?}
+\ptproblemsection{Mục 1.4 Vectơ}
+\pt@problemitem{}{Vectơ $\vec A$ dài $10{,}0\,\mathrm{m}$, hợp với trục $x$ dương góc $30{,}0^\circ$. Tìm hai thành phần.}
+\pt@problemitem{}{Vectơ có $A_x=-6{,}0$ và $A_y=8{,}0$. Tìm độ lớn và góc đối với trục $x$ dương.}
+\pt@problemitem{}{Hai lực cùng độ lớn $F$ hợp với nhau góc $60^\circ$. Tìm độ lớn của hợp lực theo $F$.}
+\pt@problemitem{}{Khi nào độ lớn của $\vec A+\vec B$ bằng $A+B$?}
+\pt@problemitem{}{Cho $\vec A=2\hat\imath+3\hat\jmath$ và $\vec B=4\hat\imath-\hat\jmath$. Tính $\vec A-\vec B$.}
+\pt@problemitem{}{Với hai vectơ ở bài trước, tính tích vô hướng và suy ra góc giữa chúng.}
+\pt@problemitem{}{Một máy bay bay $200\,\mathrm{km}$ về phía bắc rồi $150\,\mathrm{km}$ về phía tây. Tìm độ dời tổng.}
+\pt@problemitem{}{Chứng tỏ rằng hiệu $\vec A-\vec B$ và hiệu $\vec B-\vec A$ là hai vectơ đối nhau.}
+\pt@problemitem{}{Ba vectơ có tổng bằng không. Chúng tạo thành hình gì khi nối đuôi nhau?}
+\pt@problemitem{}{Tìm một cặp vectơ khác không có tích vô hướng bằng không và vẽ chúng.}
+\end{pt@problemsgrid}
+
+% =============================================================================
+% PHỤ LỤC: lệnh dùng trong tài liệu
+% =============================================================================
+\clearpage
+\pt@setchapter{A}
+\pt@runninghead{Phụ lục A\hspace{6pt}Lệnh dùng trong tài liệu}{Phụ lục A}\label{p:app}
+\noindent{\pt@setsize{\pt@sizechaptertitle}{\pt@leadchaptertitle}\pt@fontsans\bfseries\color{ptNavy}PHỤ LỤC A\par}
+\vspace{13.5pt}
+\begin{ptacademiczebratable}[Lệnh dùng trong tài liệu]{Lệnh}{Dùng ở đâu}
+\ptzebrarow{\texttt{ptbriefcontents}}{Mục lục rút gọn (môi trường).}
+\ptzebrarow{\texttt{ptdetailedcontents}}{Mục lục chi tiết (môi trường).}
+\ptzebrarow{\texttt{\textbackslash ptchapteropenerkit}}{Trang mở đầu chương.}
+\ptzebrarow{\texttt{\textbackslash ptsectionhead}}{Tiêu đề mục 1.1 đến 1.4, đồng thời đặt running head.}
+\ptzebrarow{\texttt{\textbackslash ptsubsection}}{Tiểu mục “Đổi đơn vị”.}
+\ptzebrarow{\texttt{\textbackslash ptrow}}{Hàng cột chính và cột lề.}
+\ptzebrarow{\texttt{\textbackslash ptfullspan}}{Hai hình rộng toàn trang.}
+\ptzebrarow{\texttt{\textbackslash ptcautionbox}}{Cảnh báo ở mục 1.1.}
+\ptzebrarow{\texttt{\textbackslash ptworkedexample}}{Hai ví dụ giải mẫu.}
+\ptzebrarow{\texttt{\textbackslash ptcancelunit}}{Gạch đơn vị trong ví dụ đổi vận tốc.}
+\ptzebrarow{\texttt{\textbackslash ptstrategybox}}{Bản một cột và bản hai cột.}
+\ptzebrarow{\texttt{\textbackslash pttestyour\allowbreak understanding}}{Câu hỏi cuối mục 1.1 và 1.4.}
+\ptzebrarow{\texttt{ptacademiczebratable}}{Bảng quy tắc chữ số có nghĩa và bảng này.}
+\ptzebrarow{\texttt{\textbackslash ptfrontierssidebar}}{Cột lề ở mục 1.4.}
+\ptzebrarow{\texttt{\textbackslash ptfigin}, \texttt{\textbackslash ptfigcaption}}{Hình cột lề và chú thích.}
+\ptzebrarow{\texttt{ptchaptersummary}}{Trang tóm tắt, với \texttt{\textbackslash ptsummaryrow}, \texttt{\textbackslash ptsummaryfig}, \texttt{\textbackslash ptequation}, \texttt{\textbackslash ptsigfig}.}
+\ptzebrarow{\texttt{\textbackslash ptkeytermsblock}}{Thuật ngữ, với \texttt{\textbackslash ptopeninganswer} và \texttt{\textbackslash ptanswerhead}.}
+\ptzebrarow{\texttt{ptproblemsgrid}}{Bài tập ba cột, với \texttt{\textbackslash ptproblemstitle}, \texttt{\textbackslash ptproblemsectionspan}, \texttt{\textbackslash ptproblemsection}, \texttt{\textbackslash ptproblemitem}.}
+\ptzebrarow{\texttt{\textbackslash ptrunninghead}}{Running head của phần mở đầu, thuật ngữ và phụ lục.}
+\ptzebratablenote{tra chữ ký đầy đủ của từng lệnh trong tài liệu API.}
+\end{ptacademiczebratable}
+
+\end{document}

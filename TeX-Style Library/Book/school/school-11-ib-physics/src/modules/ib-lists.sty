@@ -1,0 +1,27 @@
+% ib-lists.sty -- CMP-15 (doan than), CMP-16 (danh sach o vuong cap 1)
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{ib-lists}[2026-11-28 v0.1 IB Physics: paragraphs and lists]
+\RequirePackage{ib-core}
+\RequirePackage{ib-colors}
+\RequirePackage{ib-geometry}
+\RequirePackage{ib-spacing}
+\RequirePackage{enumitem}
+
+% GEO-04: o 5.85bp, day tren baseline. Mau ibChapter: xam o FM, mau chuong
+% trong chuong (CMP-16).
+\newcommand\ib@bulletsquare{\textcolor{ibChapter}{\rule{\ib@bp{5.85}}{\ib@bp{5.85}}}}
+
+\newlist{ib@item}{itemize}{1}
+\setlist[ib@item]{label=\ib@bulletsquare,
+  align=left, leftmargin=\ibparindent, labelwidth=\ib@bp{5.85},
+  labelsep=\dimexpr\ibparindent-\ib@bp{5.85}\relax, itemindent=0pt,
+  rightmargin=0pt, topsep=0pt, partopsep=0pt, parsep=0pt,
+  itemsep=\iblistskip, listparindent=0pt, before=\raggedright}
+
+% CMP-16: +3 truoc, +3 giua muc, +6 sau; doan sau khong thut.
+% Ngat trang duoc giua cac muc.
+\newenvironment{ibbullets}
+  {\ib@vs{\iblistskip}\begin{ib@item}}
+  {\end{ib@item}\ib@vs{\iblistafter}}
+\AddToHook{env/ibbullets/after}{\ib@noindentnext\ignorespaces}
+\endinput

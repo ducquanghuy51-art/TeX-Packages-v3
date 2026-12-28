@@ -1,0 +1,137 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Circle: area, circumference, and power}
+%
+% Computes circle area, circumference, and power of the origin.
+%
+% \begin{function}{\fastgeo_circle_define:}
+%   \begin{syntax}
+%     \cs{fastgeo_circle_define:}
+%   \end{syntax}
+%   Stores |center| and |radius|. Not expandable.
+% \end{function}
+%
+% \begin{function}{\fastgeo_circle_solve:}
+%   \begin{syntax}
+%     \cs{fastgeo_circle_solve:}
+%   \end{syntax}
+%   Computes |center|, |radius|, |area|, |circumference|, and |power|.
+%   Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Circle}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+\tl_new:N \l_@@_cr_tl
+\tl_new:N \l_@@_cr_ct_tl
+\tl_new:N \l_@@_cr_r_tl
+\tl_new:N \l_@@_cr_bad_tl
+\int_new:N \l_@@_cr_n_int
+\fp_new:N \l_@@_cr_x_fp
+\fp_new:N \l_@@_cr_y_fp
+\fp_new:N \l_@@_cr_r_fp
+\cs_new_protected:Npn \fastgeo_circle_define:
+  {
+    \@@_copy:nN { center } \l_@@_cr_tl
+    \@@_copy:nN { radius } \l_@@_cr_tl
+    \@@_copy:nN { points } \l_@@_cr_tl
+  }
+% Three points fix the circle. Two are the ends of a diameter. With a
+% centre, one point gives the radius.
+\cs_new_protected:Npn \fastgeo_circle_solve:
+  {
+    \fp_zero:N \l_@@_cr_x_fp
+    \fp_zero:N \l_@@_cr_y_fp
+    \fp_set:Nn \l_@@_cr_r_fp { 1 }
+    \tl_set:Nn \l_@@_cr_bad_tl { radius }
+    \tl_set:Ne \l_@@_cr_ct_tl { \tc_object_item:n { center } }
+    \tl_set:Ne \l_@@_cr_r_tl { \tc_object_item:n { radius } }
+    \tl_if_blank:VF \l_@@_cr_ct_tl { \@@_cr_centre: }
+    \@@_points:n { points }
+    \int_set:Nn \l_@@_cr_n_int { \@@_ps_count: }
+    \tl_if_blank:VTF \l_@@_cr_r_tl
+      { \@@_cr_from_points: }
+      { \fp_set:Nn \l_@@_cr_r_fp { \l_@@_cr_r_tl } }
+    \fp_compare:nNnTF \l_@@_cr_r_fp > { 0 }
+      { \@@_cr_emit: }
+      {
+        \str_if_eq:VnTF \l_@@_cr_bad_tl { radius }
+          { \@@_bad:nn { radius } { numeral } }
+          { \@@_bad:Vn \l_@@_cr_bad_tl { point } }
+      }
+  }
+% A centre that is not a point leaves no circle.
+\cs_new_protected:Npn \@@_cr_centre:
+  {
+    \@@_points:n { center }
+    \int_compare:nNnTF { \@@_ps_count: } = { 1 }
+      {
+        \fp_set:Nn \l_@@_cr_x_fp { \@@_px:n { 1 } }
+        \fp_set:Nn \l_@@_cr_y_fp { \@@_py:n { 1 } }
+      }
+      {
+        \tl_set:Nn \l_@@_cr_r_tl { 0 }
+        \tl_set:Nn \l_@@_cr_bad_tl { center }
+      }
+  }
+\cs_new_protected:Npn \@@_cr_from_points:
+  {
+    \int_compare:nNnT \l_@@_cr_n_int > { 0 }
+      { \tl_set:Nn \l_@@_cr_bad_tl { points } }
+    \int_compare:nNnTF \l_@@_cr_n_int > { 2 }
+      {
+        \@@_circum:
+        \fp_set_eq:NN \l_@@_cr_x_fp \l_@@_cc_x_fp
+        \fp_set_eq:NN \l_@@_cr_y_fp \l_@@_cc_y_fp
+        \fp_set_eq:NN \l_@@_cr_r_fp \l_@@_cc_r_fp
+      }
+      {
+        \int_compare:nNnT \l_@@_cr_n_int > { 0 }
+          { \@@_cr_from_few: }
+      }
+  }
+\cs_new_protected:Npn \@@_cr_from_few:
+  {
+    \bool_lazy_and:nnT
+      { \int_compare_p:nNn \l_@@_cr_n_int = { 2 } }
+      { \tl_if_blank_p:V \l_@@_cr_ct_tl }
+      {
+        \fp_set:Nn \l_@@_cr_x_fp
+          { ( \@@_px:n { 1 } + \@@_px:n { 2 } ) / 2 }
+        \fp_set:Nn \l_@@_cr_y_fp
+          { ( \@@_py:n { 1 } + \@@_py:n { 2 } ) / 2 }
+      }
+    \fp_set:Nn \l_@@_cr_r_fp
+      {
+        sqrt ( ( \@@_px:n { 1 } - \l_@@_cr_x_fp ) ^ 2
+               + ( \@@_py:n { 1 } - \l_@@_cr_y_fp ) ^ 2 )
+      }
+  }
+\cs_new_protected:Npn \@@_cr_emit:
+  {
+    \tc_object_put:ne { center }
+      { \@@_pair:nn { \l_@@_cr_x_fp } { \l_@@_cr_y_fp } }
+    \tc_object_put:ne { radius } { \@@_num:n { \l_@@_cr_r_fp } }
+    \tc_object_put:ne { area } { \@@_num:n { pi * \l_@@_cr_r_fp ^ 2 } }
+    \tc_object_put:ne { circumference }
+      { \@@_num:n { 2 * pi * \l_@@_cr_r_fp } }
+    \tc_object_put:ne { power }
+      {
+        \@@_num:n
+          { \l_@@_cr_x_fp ^ 2 + \l_@@_cr_y_fp ^ 2 - \l_@@_cr_r_fp ^ 2 }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

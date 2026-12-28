@@ -1,0 +1,73 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a Transform}
+%
+% \cs{GeoDrawTransform} draws the original point, image point, and displacement vector.
+%
+% \begin{function}{\fastgeo_transform_draw:}
+%   \begin{syntax}
+%     \cs{fastgeo_transform_draw:}
+%   \end{syntax}
+%   Called inside a read-only transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a Transform}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+\tl_new:N \l_@@_tdr_x_tl
+\tl_new:N \l_@@_tdr_y_tl
+\fp_new:N \l_@@_tdr_ux_fp
+\fp_new:N \l_@@_tdr_uy_fp
+\fp_new:N \l_@@_tdr_len_fp
+\cs_new_protected:Npn \fastgeo_transform_draw:
+  {
+    \@@_points:n { target-obj }
+    \tl_set:Ne \l_@@_tdr_x_tl { \@@_px:n { 1 } }
+    \tl_set:Ne \l_@@_tdr_y_tl { \@@_py:n { 1 } }
+    \@@_points:n { image }
+    \@@_view_start:
+    \@@_view_add_all:
+    \@@_view_add:nn { \l_@@_tdr_x_tl } { \l_@@_tdr_y_tl }
+    \@@_view_open:
+    \fp_set:Nn \l_@@_tdr_ux_fp { \@@_px:n { 1 } - \l_@@_tdr_x_tl }
+    \fp_set:Nn \l_@@_tdr_uy_fp { \@@_py:n { 1 } - \l_@@_tdr_y_tl }
+    \fp_set:Nn \l_@@_tdr_len_fp
+      { sqrt ( \l_@@_tdr_ux_fp ^ 2 + \l_@@_tdr_uy_fp ^ 2 ) }
+    \fp_compare:nNnTF \l_@@_tdr_len_fp > { 0 }
+      { \@@_tdr_vector: }
+      { \fp_set:Nn \l_@@_tdr_uy_fp { 1 } }
+    \@@_view_dot:nn { \l_@@_tdr_x_tl } { \l_@@_tdr_y_tl }
+    \@@_view_dot:nn { \@@_px:n { 1 } } { \@@_py:n { 1 } }
+    \@@_view_tag:nnnnn { \l_@@_tdr_x_tl } { \l_@@_tdr_y_tl }
+      { - \l_@@_tdr_ux_fp } { - \l_@@_tdr_uy_fp } { $M$ }
+    \@@_view_tag:nnnnn { \@@_px:n { 1 } } { \@@_py:n { 1 } }
+      { \l_@@_tdr_ux_fp } { \l_@@_tdr_uy_fp } { $M'$ }
+    \tc_draw_end:
+  }
+% The vector from the point to its image, with its name beside it.
+\cs_new_protected:Npn \@@_tdr_vector:
+  {
+    \fp_set:Nn \l_@@_tdr_ux_fp { \l_@@_tdr_ux_fp / \l_@@_tdr_len_fp }
+    \fp_set:Nn \l_@@_tdr_uy_fp { \l_@@_tdr_uy_fp / \l_@@_tdr_len_fp }
+    \tc_draw_segment:nee { vector }
+      { \@@_pair:nn { \l_@@_tdr_x_tl } { \l_@@_tdr_y_tl } }
+      { \@@_pair:nn { \@@_px:n { 1 } } { \@@_py:n { 1 } } }
+    \@@_view_tag:nnnnn
+      { ( \@@_px:n { 1 } + \l_@@_tdr_x_tl ) / 2 }
+      { ( \@@_py:n { 1 } + \l_@@_tdr_y_tl ) / 2 }
+      { - \l_@@_tdr_uy_fp } { \l_@@_tdr_ux_fp } { $\vec{v}$ }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

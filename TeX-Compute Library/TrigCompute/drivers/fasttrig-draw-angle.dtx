@@ -1,0 +1,84 @@
+% \iffalse meta-comment
+% Part of fasttrig. Typeset through fasttrig.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing an Angle}
+%
+% \cs{TrigDrawAngle} draws the unit circle and the terminal ray of the angle.
+%
+% \begin{function}{\fasttrig_angle_draw:}
+%   \begin{syntax}
+%     \cs{fasttrig_angle_draw:}
+%   \end{syntax}
+%   Called inside a read-only transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing an Angle}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fasttrig>
+\tl_new:N \l_@@_ang_dd_tl
+\fp_new:N \l_@@_ang_da_fp
+\tl_new:N \l_@@_ang_path_tl
+\int_new:N \l_@@_ang_n_int
+\cs_new_protected:Npn \fasttrig_angle_draw:
+  {
+    \tc_object_get:nN { deg } \l_@@_ang_dd_tl
+    \tl_if_blank:VT \l_@@_ang_dd_tl { \tl_set:Nn \l_@@_ang_dd_tl { 60 } }
+    \fp_set:Nn \l_@@_ang_da_fp { \l_@@_ang_dd_tl }
+    \tc_draw_begin:n { -1.4 , 1.4 , -1.4 , 1.4 }
+    \tc_draw_axes:n { xy }
+    \tc_draw_circle:nnn { curve } { (0,0) } { 1 }
+    \tc_draw_segment:nne { line } { (0,0) }
+      { ( \fp_eval:n { round(cosd(\l_@@_ang_da_fp),4) } ,
+          \fp_eval:n { round(sind(\l_@@_ang_da_fp),4) } ) }
+    \tc_draw_point:nen { point }
+      { ( \fp_eval:n { round(cosd(\l_@@_ang_da_fp),4) } ,
+          \fp_eval:n { round(sind(\l_@@_ang_da_fp),4) } ) } { $P$ }
+    \fp_compare:nNnTF { abs(\l_@@_ang_da_fp) } > { 360 }
+      { \@@_ang_spiral: }
+      {
+        \tc_draw_arc:neeee { curve } { (0,0) } { 0.3 } { 0 }
+          { \fp_eval:n { round(\l_@@_ang_da_fp,4) } }
+      }
+    \tc_draw_end:
+  }
+% More than one turn is a spiral, so that the turns can be counted. After
+% four turns the rest is left out.
+\cs_new_protected:Npn \@@_ang_spiral:
+  {
+    \bool_while_do:nn
+      { \fp_compare_p:nNn { abs(\l_@@_ang_da_fp) } > { 1440 } }
+      {
+        \fp_sub:Nn \l_@@_ang_da_fp { 360 * sign(\l_@@_ang_da_fp) }
+      }
+    \int_set:Nn \l_@@_ang_n_int
+      { \fp_to_int:n { ceil( abs(\l_@@_ang_da_fp) / 10 ) } }
+    \tl_clear:N \l_@@_ang_path_tl
+    \int_step_inline:nnn { 0 } { \l_@@_ang_n_int }
+      {
+        \tl_put_right:Ne \l_@@_ang_path_tl
+          { ( \@@_ang_turn:nn { cosd } {##1} ,
+              \@@_ang_turn:nn { sind } {##1} ) ; }
+      }
+    \tc_draw_path:ne { curve } { \l_@@_ang_path_tl }
+  }
+\cs_new:Npn \@@_ang_turn:nn #1#2
+  {
+    \fp_eval:n
+      {
+        round( ( 0.2 + 0.25 * #2 / \l_@@_ang_n_int )
+          * #1( \l_@@_ang_da_fp * #2 / \l_@@_ang_n_int ) , 4 )
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

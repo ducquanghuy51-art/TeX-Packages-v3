@@ -1,0 +1,257 @@
+%% st-structure.sty -- university-01-stewart: bìa, chương, bài, mục
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{st-structure}[2026/11/04 v4.11 university-01-stewart: structure]
+
+%% ============================================================================
+%% [M07] CẤU TRÚC SÁCH: BÌA, CHƯƠNG, BÀI, MỤC
+%% Vai trò: Các điểm vào tạo cấu trúc sách.
+%% Công khai: sttitlepage, stchapter, stsection, stsubsection, stobjectives; stfrontmatter, stmainmatter.
+%% Sở hữu: Tham số mở chương; cập nhật trạng thái M05 qua các điểm vào này.
+%% Phụ thuộc: M03--M06; dấu trang đã khai báo M05.
+%% Kiểm chứng: Bìa/chương, tiêu đề dài, trang bên phải.
+%% ============================================================================
+
+% -- [07.01] Bìa
+%%  \st@titlepage{Ten sach}{Phu de}{Tac gia}{Nam xuat ban}
+\newcommand{\st@titlepage}[4]{%
+  \clearpage
+  \pagenumbering{roman}\global\st@frontmattertrue%
+  \thispagestyle{empty}%
+  \begin{tikzpicture}[remember picture,overlay]
+    \begin{scope}[shift={(current page.north west)}]
+      % ---- crimson band with fine vector graph paper -------------------------
+      \fill[stCrimson] (0,0) rectangle (21,-12.5);
+      \begin{scope}
+        \clip (0,0) rectangle (21,-12.5);
+        \begin{scope}[shift={(10.5,-6.25)}]
+          \foreach \i in {-11,...,11}{%
+            \draw[white,opacity=0.10,line width=0.35pt] (\i,-7) -- (\i,7);}
+          \foreach \j in {-7,...,7}{%
+            \draw[white,opacity=0.10,line width=0.35pt] (-11,\j) -- (11,\j);}
+          \foreach \i in {-10,-5,0,5,10}{%
+            \draw[white,opacity=0.18,line width=0.6pt] (\i,-7) -- (\i,7);}
+          \foreach \j in {-5,0,5}{%
+            \draw[white,opacity=0.18,line width=0.6pt] (-11,\j) -- (11,\j);}
+          % axes
+          \draw[-{Stealth[length=7pt]},white,opacity=0.55,line width=0.8pt] (-10.5,-1.5) -- (10.6,-1.5);
+          \draw[-{Stealth[length=7pt]},white,opacity=0.55,line width=0.8pt] (3,-6.2) -- (3,6.2);
+          % sine wave
+          \draw[white,opacity=0.65,line width=1pt,domain=-10.4:10.4,samples=140,smooth,variable=\x]
+                plot ({\x},{-1.5+1.6*sin(45*\x)});
+          % parabola (dashed)
+          \draw[white,opacity=0.55,dashed,line width=0.9pt,domain=-5.2:5.2,samples=60,smooth,variable=\x]
+                plot ({\x-4.5},{3.9-0.22*\x*\x});
+          % cubic with horizontal tangents (gold)
+          \draw[stGold,line width=2pt,domain=-2.25:2.25,samples=80,smooth,variable=\t]
+                plot ({3+1.25*\t},{-1.5+0.9*(\t^3-3*\t)/1.4});
+          \draw[stGold,dashed,line width=0.9pt] (-0.3,0.343) -- (5.2,0.343);
+          \draw[stGold,dashed,line width=0.9pt] (0.8,-3.343) -- (6.3,-3.343);
+          \fill[stGold,draw=white,line width=1pt] (1.75,0.343) circle (0.14);
+          \fill[stGold,draw=white,line width=1pt] (4.25,-3.343) circle (0.14);
+        \end{scope}
+        % translucent crimson veil under the title block (legibility)
+        \fill[stCrimson,opacity=0.84] (0,-7.0) rectangle (21,-12.5);
+      \end{scope}
+      \fill[stGold]  (0,-12.5) rectangle (21,-12.62);
+      % ---- typography hierarchy ----------------------------------------------
+      \node[anchor=west,white,font=\sffamily\bfseries\st@labelfont]
+            at (2.2,-2.1) {\st@ls{260}{\MakeUppercase{\st@booktitle}}};
+      \fill[stGold] (2.2,-2.65) rectangle (4.6,-2.72);
+      \node[anchor=south west,inner sep=0pt,text width=15.8cm,align=left,white,
+            font=\sffamily\bfseries\fontsize{38}{42}\selectfont]
+            at (2.2,-11.7) {#1};
+      \fill[stGold] (2.2,-13.5) rectangle (4.6,-13.62);
+      \node[anchor=north west,inner sep=0pt,text width=15.4cm,align=left,stSlate,
+            font=\sffamily\fontsize{15}{20}\selectfont]
+            at (2.2,-14.0) {#2};
+      % ---- author and year ---------------------------------------------------
+      \node[anchor=west,stCrimson,font=\sffamily\bfseries\st@labelfont]
+            at (2.2,-24.3) {\st@ls{240}{\st@lab{author}}};
+      \node[anchor=north west,inner sep=0pt,text width=14cm,align=left,stSlate,
+            font=\sffamily\bfseries\fontsize{14}{18}\selectfont]
+            at (2.2,-24.7) {#3};
+      \fill[stSlate] (0,-28.5) rectangle (21,-29.7);
+      \fill[stCrimson] (0,-28.5) rectangle (2.2,-29.7);
+      \node[anchor=east,white,font=\sffamily\bfseries\fontsize{10}{12}\selectfont]
+            at (18.8,-29.1) {\st@ls{200}{#4}};
+    \end{scope}
+  \end{tikzpicture}%
+  \null\clearpage}
+
+% -- [07.02] Chuyển phần đầu và phần chính
+\newcommand*{\st@frontmatter}{\clearpage\pagenumbering{roman}\global\st@frontmattertrue\global\st@mainmatterfalse}
+% Switch from front matter (roman) to main matter (arabic, restarts at 1)
+\newcommand{\st@mainmatter}{%
+  \clearpage
+  \global\st@mainmattertrue\global\st@frontmatterfalse
+  % Keep printed page 1 on a physical recto, even with a multi-page contents.
+  \if@twoside\ifodd\c@page\else
+    \hbox{}\thispagestyle{empty}\newpage
+  \fi\fi
+  \pagenumbering{arabic}\setcounter{page}{1}}
+
+% -- [07.03] Tiêu đề khối dùng chung
+% tieu de mot khoi:  #1 so khoi, #2 tieu de, #3 dong nho phia tren
+\newcommand*{\st@blockhead}[3]{%
+  \par\vspace{1.2\baselineskip plus 0.3\baselineskip}\Needspace*{7\baselineskip}%
+  \noindent\makebox[\textwidth][l]{%
+    \begin{tikzpicture}[baseline=0pt]
+      \node[circle,fill=stCrimson,text=white,minimum size=0.82cm,inner sep=0pt,
+            anchor=south west,font=\sffamily\bfseries\fontsize{13}{14}\selectfont]
+            at (0,0.08) {#1};
+      \node[anchor=south west,inner sep=0pt,text=stCrimson,
+            font=\sffamily\bfseries\st@labelfont] at (1.1,0.56) {\st@ls{200}{#3}};
+      \node[anchor=south west,inner sep=0pt,text=stSlate,
+            font=\sffamily\bfseries\fontsize{12}{14}\selectfont] at (1.1,0.08) {#2};
+      \fill[stGold] (0,-0.09) rectangle (\textwidth,-0.03);
+      \fill[stCrimson] (0,-0.09) rectangle (2.2,-0.03);
+    \end{tikzpicture}}%
+  \par\nobreak\vspace{0.3cm}\noindent\ignorespaces}
+
+% -- [07.04] Đo chiều cao tiêu đề
+%% ---- 55b. Keep only heading + opening lines, never the whole example.
+\newsavebox{\st@headingmeasure}
+\newcommand{\st@keepsection}[1]{%
+  \setbox\st@headingmeasure=\vbox{\hsize=\dimexpr\textwidth-\st@sqW-\st@sqGap\relax
+    \raggedright\sffamily\bfseries\fontsize{17}{20}\selectfont #1\strut\par}%
+  \Needspace*{\dimexpr\ht\st@headingmeasure+\dp\st@headingmeasure+5\baselineskip\relax}}
+
+% -- [07.05] Mở chương
+%%     \st@do@chapter{Chapter no.}{Chapter title}{Real-world application}{TikZ code}
+%%     The TikZ code is drawn inside a framed picture, origin at the CENTRE of
+%%     the frame (frame = 8.9cm x 9.4cm, i.e. x in [-4.45,4.45], y in [-4.7,4.7]).
+\newcommand*{\st@openerheight}{12.3cm}   % height of the opener block in the flow
+\newcommand*{\st@openerpanel}{15.0cm}    % warm panel height from the paper top
+\newcommand*{\st@openerleft}{8.5cm}      % left block width
+\newcommand*{\st@openpicw}{8.9cm}        % picture frame width
+\newcommand*{\st@openpich}{9.4cm}        % picture frame height
+
+% Optional short title affects only running heads, not the opener or contents.
+\newcommand{\st@do@chapter}[1][]{\def\st@shortchapter{#1}\st@chapter}
+\newcommand{\st@chapter}[4]{%
+  \st@chapterclear
+  \thispagestyle{stopener}%
+  \gdef\st@chapnum{#1}\gdef\st@chaptitle{#2}%
+  \st@resetnumbers{chapter}\gdef\st@parttitle{}%
+  \refstepcounter{stchapterid}\def\@currentlabelname{#2}%
+  \ifdefempty{\st@shortchapter}{\def\st@shortchapter{#2}}{}%
+  \markboth{\protect\st@headentry{\st@lab{chapter} #1}{\st@shortchapter}}{}%
+  \gdef\st@secnum{}\gdef\st@sectitle{}%
+  \addcontentsline{toc}{stchapter}{\protect\numberline{#1}#2}%
+  \st@setfw
+  \noindent\st@widebox{%
+  \vbox to \st@openerheight{%
+    % ---- full-bleed background: warm panel, crimson top stripe, gold rule ----
+    \hbox{\begin{tikzpicture}[remember picture,overlay]
+      \fill[stWarmBg] (current page.north west)
+         rectangle ($(current page.north east)+(0,-\st@openerpanel)$);
+      \fill[stCrimson] (current page.north west)
+         rectangle ($(current page.north east)+(0,-0.5cm)$);
+      \fill[stSlate] ($(current page.north west)+(0,-0.5cm)$)
+         rectangle ($(current page.north east)+(0,-0.56cm)$);
+      \fill[stGold] ($(current page.north west)+(0,-\st@openerpanel)$)
+         rectangle ($(current page.north east)+(0,-\st@openerpanel-0.08cm)$);
+    \end{tikzpicture}}%
+    \nointerlineskip
+    \hbox to \st@fw{%
+      % ---------------- LEFT BLOCK: number, title, application -----------------
+      \parbox[t]{\st@openerleft}{\raggedright\parindent=0pt\sffamily
+        {\bfseries\fontsize{10}{12}\selectfont\color{stSlate}\st@ls{300}{\st@lab{chapter}}\par}%
+        \vspace{-4pt}%
+        {\fontsize{100}{84}\selectfont\bfseries\color{stCrimson}#1\par}%
+        \vspace{6pt}%
+        {\fontsize{24}{28}\selectfont\bfseries\color{stSlate}#2\par}%
+        \vspace{10pt}%
+        {\color{stGold}\rule{2.4cm}{2.4pt}}\par
+        \vspace{10pt}%
+        {\bfseries\st@labelfont\color{stBlue}\st@ls{200}{\st@lab{application}}\par}%
+        \vspace{3pt}%
+        {\rmfamily\fontsize{10}{13.6}\selectfont\color{black!88}#3\par}}%
+      \hfill
+      % ---------------- RIGHT BLOCK: framed TikZ illustration ------------------
+      \parbox[t]{\st@openpicw}{%
+        \makebox[\st@openpicw][l]{\begin{tikzpicture}[baseline=0pt]
+          \fill[stSlate!16] (0.14cm,-0.14cm) rectangle
+               ({\st@openpicw+0.14cm},{-\st@openpich-0.14cm});
+          \fill[white] (0,0) rectangle (\st@openpicw,-\st@openpich);
+          \begin{scope}
+            \clip (0,0) rectangle (\st@openpicw,-\st@openpich);
+            \begin{scope}[shift={({0.5*\st@openpicw},{-0.5*\st@openpich})}]
+              #4
+            \end{scope}
+          \end{scope}
+          \draw[stSlate!70,line width=0.5pt] (0,0) rectangle (\st@openpicw,-\st@openpich);
+          \fill[stCrimson] (0,0) rectangle (\st@openpicw,-0.09cm);
+        \end{tikzpicture}}}%
+    }%
+    \vss}}%
+  \par\nobreak\vspace{0.7cm}%
+  \noindent\ignorespaces}
+
+% -- [07.06] Bài học
+%%     Crimson square code box joined to a long slate bar that runs through the
+%%     margin column.  Follow it with the stobjectives environment.
+\newcommand*{\st@sqW}{1.75cm}
+\newcommand*{\st@sqGap}{0.4cm}
+
+\newcommand{\st@do@section}[1][]{\def\st@shortsection{#1}\st@section}
+\newcommand{\st@section}[2]{%
+  \par\st@keepsection{#2}%
+  \par\vspace{1.7\baselineskip plus 0.5\baselineskip minus 0.2\baselineskip}%
+  \gdef\st@secnum{#1}\gdef\st@sectitle{#2}%
+  \st@resetnumbers{section}\gdef\st@parttitle{}%
+  \refstepcounter{stsectionid}\def\@currentlabelname{#2}%
+  \st@setfw
+  \noindent\st@bodywidebox{%
+    \begin{tikzpicture}[baseline=-0.07cm]
+      \path (0,0) rectangle (\textwidth,0);
+      \node[anchor=south west,inner sep=0pt,outer sep=0pt,
+            text width={\textwidth-\st@sqW-\st@sqGap},
+            align=left,font=\sffamily\bfseries\fontsize{17}{20}\selectfont,
+            text=stSlate,minimum height=1.2cm,anchor=south west]
+           (sttitle) at ({\st@sqW+\st@sqGap},0.14cm) {#2\strut};
+      \path let \p1=(sttitle.north) in
+            [fill=stCrimson] (0,0) rectangle (\st@sqW,{max(\y1+0.14cm,36pt)});
+      \path let \p1=(sttitle.north) in
+            node[white,font=\sffamily\bfseries\fontsize{16}{18}\selectfont]
+            at ({0.5*\st@sqW},{max(\y1+0.14cm,36pt)/2}) {#1};
+      \fill[stCrimson] (0,-0.07cm) rectangle (\st@sqW,0);
+      \begin{scope}[overlay]
+        \fill[stSlate] (\st@sqW,-0.07cm) rectangle (\st@ruleright,0);
+        \fill[stSlate] (\st@ruleleft,-0.07cm) rectangle (0,0);
+      \end{scope}
+    \end{tikzpicture}}%
+  \ifdefempty{\st@shortsection}{\def\st@shortsection{#2}}{}%
+  \markright{\protect\st@headentry{#1}{\st@shortsection}}%
+  \addcontentsline{toc}{stsec}{\protect\numberline{#1}#2}%
+  \par\nobreak\vspace{0.45cm}\noindent\ignorespaces}
+
+% -- [07.07] Mục tiêu bài học
+\newenvironment{st@objectives}{%
+  \begin{tcolorbox}[enhanced,breakable,
+      colback=stWarmBg,colframe=stBlue,
+      boxrule=0pt,frame hidden,
+      borderline west={2.6pt}{0pt}{stBlue},
+      left=11pt,right=8pt,top=6pt,bottom=5pt,
+      before skip=2pt,after skip=12pt]
+  {\sffamily\bfseries\st@labelfont\color{stBlue}%
+   \st@ls{200}{\st@lab{objectives}}\par}\vspace{3pt}%
+  \st@bodyfont
+  \begin{itemize}[leftmargin=1.2em,itemsep=2pt,topsep=0pt,parsep=0pt,partopsep=0pt,
+      label={\textcolor{stCrimson}{\rule[0.08ex]{0.42em}{0.42em}}}]%
+}{%
+  \end{itemize}
+  \end{tcolorbox}}
+
+% -- [07.08] Mục nhỏ
+\newcommand{\st@subsection}[1]{%
+  \setbox\st@headingmeasure=\vbox{\hsize=\linewidth
+    \sffamily\bfseries\fontsize{12}{14}\selectfont #1\strut\par}%
+  \par\Needspace*{\dimexpr\ht\st@headingmeasure+\dp\st@headingmeasure+3\baselineskip\relax}%
+  \par\vspace{1.1\baselineskip plus 0.3\baselineskip}%
+  \phantomsection
+  \noindent{\color{stBlue}\rule[-0.1ex]{0.55em}{0.55em}}\hspace{0.5em}%
+  {\sffamily\bfseries\fontsize{12}{14}\selectfont\color{stBlue}#1}%
+  \addcontentsline{toc}{stsub}{#1}\par\nobreak\vspace{0.4\baselineskip}%
+  \noindent\ignorespaces}
+\endinput

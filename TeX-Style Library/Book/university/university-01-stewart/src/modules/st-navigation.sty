@@ -1,0 +1,144 @@
+%% st-navigation.sty -- university-01-stewart: đầu trang, chân trang, mục lục
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{st-navigation}[2026/11/04 v4.11 university-01-stewart: navigation]
+
+%% ============================================================================
+%% [M06] ĐIỀU HƯỚNG: ĐẦU TRANG, CHÂN TRANG, MỤC LỤC
+%% Vai trò: Hiển thị thông tin điều hướng.
+%% Công khai: sttoc, tableofcontents; kiểu trang stewart/stopener.
+%% Sở hữu: Nội dung mark và định dạng điều hướng; đọc trạng thái M05.
+%% Phụ thuộc: M02--M05; chuyển front/main matter M07; khởi tạo M14.
+%% Kiểm chứng: Đầu trang, mục lục, liên kết.
+%% ============================================================================
+
+% -- [06.01] Đầu và chân trang
+% Marks travel with the heading on the page; never read mutable title state
+% from the output routine. Each header has one bounded, single-line field.
+\DeclareRobustCommand{\st@headentry}[2]{%
+  \textcolor{stCrimson}{\bfseries #1}\hspace{0.9em}%
+  \textcolor{stSlate}{#2}}
+\newcommand*{\st@runninghead}[1]{%
+  \st@hdrfont\truncate{\headwidth}{\strut#1}}
+\newcommand*{\st@lessonhead}{%
+  \begingroup
+  \protected@edef\st@currentmark{\rightmark}%
+  \ifx\st@currentmark\@empty
+    \st@runninghead{\leftmark}%
+  \else
+    \st@runninghead{\rightmark}%
+  \fi
+  \endgroup}
+\newcommand*{\st@hdrfont}{\sffamily\st@labelfont}
+
+\newcommand*{\st@pagebox}{%
+  \begingroup\setlength{\fboxsep}{0pt}%
+  \colorbox{stCrimson}{\makebox[1.0cm][c]{%
+     \rule[-0.30cm]{0pt}{0.86cm}%
+     \sffamily\bfseries\fontsize{10}{12}\selectfont\color{white}\thepage}}%
+  \endgroup}
+
+\renewcommand{\headrule}{{\color{stSlate}\hrule width\headwidth height\headrulewidth}\vskip-\headrulewidth}
+\renewcommand{\footrule}{\vskip-\footruleskip\vskip-\footrulewidth
+  {\color{stSlate}\hrule width\headwidth height\footrulewidth}\vskip\footruleskip}
+
+\fancypagestyle{stewart}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0.4pt}%
+  \renewcommand{\footrulewidth}{0.4pt}%
+  \if@twoside
+    \fancyhead[LE]{\st@runninghead{\leftmark}}%
+    \fancyhead[RO]{\st@lessonhead}%
+  \else
+    \fancyhead[R]{\st@lessonhead}%
+  \fi
+  \fancyfoot[L]{\st@hdrfont\textcolor{stSlate!85}{\st@ls{100}{\MakeUppercase{\st@booktitle}}}}%
+  \fancyfoot[R]{\smash{\raisebox{-0.12cm}{\st@pagebox}}}%
+  \if@twoside
+    \fancyfoot[LE]{\smash{\raisebox{-0.12cm}{\st@pagebox}}}%
+    \fancyfoot[RE]{\st@hdrfont\textcolor{stSlate!85}{\st@ls{100}{\MakeUppercase{\st@booktitle}}}}%
+  \fi
+}
+
+% Chapter-opener page: no running header, same footer
+\fancypagestyle{stopener}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0.4pt}%
+  \fancyfoot[L]{\st@hdrfont\textcolor{stSlate!85}{\st@ls{100}{\MakeUppercase{\st@booktitle}}}}%
+  \fancyfoot[R]{\smash{\raisebox{-0.12cm}{\st@pagebox}}}%
+  \if@twoside
+    \fancyfoot[LE]{\smash{\raisebox{-0.12cm}{\st@pagebox}}}%
+    \fancyfoot[RE]{\st@hdrfont\textcolor{stSlate!85}{\st@ls{100}{\MakeUppercase{\st@booktitle}}}}%
+  \fi
+}
+
+% -- [06.02] Mục lục
+%%  Levels:  stchapter (crimson)  >  stsec (lesson)  >  stsub (topic)
+\newcommand*{\st@tocrmarg}{2.6em}
+
+\newcommand*{\l@stchapter}[2]{%
+  \par\addpenalty{-\@highpenalty}\addvspace{17pt plus 3pt}%
+  \begingroup
+    \parindent\z@ \rightskip\st@tocrmarg \parfillskip-\rightskip \leavevmode
+    \sffamily\bfseries\fontsize{12.5}{15}\selectfont
+    \@tempdima=6.6em
+    \renewcommand*{\numberline}[1]{\ifblank{##1}{}{\hb@xt@\@tempdima{\color{stCrimson}\st@ls{100}{\st@lab{chapter}}~##1\hfil}}}%
+    \color{stSlate}#1\nobreak\hfil\nobreak
+    \hb@xt@\st@tocrmarg{\hss\color{stCrimson}#2}\par
+  \endgroup
+  \nobreak\vskip2pt{\color{stCrimson}\hrule height0.7pt}\vskip3pt\nobreak}
+
+\newcommand*{\l@stsec}[2]{%
+  \par\addpenalty{\@secpenalty}\addvspace{5pt plus 1pt}%
+  \begingroup
+    \parindent1.2em \leftskip1.2em \rightskip\st@tocrmarg \parfillskip-\rightskip
+    \@afterindenttrue \interlinepenalty\@M \leavevmode
+    \sffamily\fontsize{10.5}{13}\selectfont
+    \@tempdima=2.4em \advance\leftskip\@tempdima
+    \renewcommand*{\numberline}[1]{\hb@xt@\@tempdima{\color{stCrimson}\bfseries##1\hfil}}%
+    \null\nobreak\hskip-\leftskip {\color{stSlate}#1}\nobreak
+    \leaders\hbox to 0.7em{\hss\textcolor{stSlate!45}{.}\hss}\hfill\nobreak
+    \hb@xt@\st@tocrmarg{\hss\color{stSlate}#2}\par
+  \endgroup}
+
+\newcommand*{\l@stsub}[2]{%
+  \par\addpenalty{\@secpenalty}\addvspace{1pt}%
+  \begingroup
+    \parindent3.6em \leftskip3.6em \rightskip\st@tocrmarg \parfillskip-\rightskip
+    \@afterindenttrue \interlinepenalty\@M \leavevmode
+    \sffamily\fontsize{9}{11}\selectfont\color{stSlate!80}%
+    \null\nobreak\hskip-\leftskip {\color{stBlue}\rule[0.05ex]{0.38em}{0.38em}}\hspace{0.45em}#1\nobreak
+    \leaders\hbox to 0.7em{\hss\textcolor{stSlate!35}{.}\hss}\hfill\nobreak
+    \hb@xt@\st@tocrmarg{\hss#2}\par
+  \endgroup}
+
+\newcommand{\st@toc}{%
+  \clearpage
+  \ifst@mainmatter\else\ifst@frontmatter\else
+    \pagenumbering{roman}\global\st@frontmattertrue
+  \fi\fi
+  \thispagestyle{stopener}%
+  \gdef\st@chapnum{}\gdef\st@chaptitle{}\gdef\st@secnum{}\gdef\st@sectitle{}%
+  \markboth{}{}% clear running heads on all contents pages
+  \st@bookmark{0}{\st@lab{contents}}%
+  \st@setfw
+  \noindent\st@bodywidebox{%
+    \begin{tikzpicture}[baseline=0pt]
+      \path (0,0) rectangle (\textwidth,0);
+      \node[anchor=south west,inner sep=0pt,text=stCrimson,
+            font=\sffamily\bfseries\st@labelfont]
+            at (0,1.45cm) {\st@ls{260}{\st@lab{contentstop}}};
+      \node[anchor=south west,inner sep=0pt,text=stSlate,
+            font=\sffamily\bfseries\fontsize{32}{36}\selectfont]
+            at (0,0.28cm) {\st@lab{contents}};
+      \fill[stCrimson] (0,0) rectangle (3.2cm,0.1cm);
+      \begin{scope}[overlay]
+        \fill[stSlate] (3.2cm,0) rectangle (\st@ruleright,0.1cm);
+        \fill[stSlate] (\st@ruleleft,0) rectangle (0,0.1cm);
+      \end{scope}
+    \end{tikzpicture}}%
+  \par\vspace{0.5cm}%
+  \@starttoc{toc}%
+  \clearpage}
+\renewcommand{\tableofcontents}{\st@toc}
+\endinput

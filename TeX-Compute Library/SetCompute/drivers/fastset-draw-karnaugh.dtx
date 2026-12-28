@@ -1,0 +1,271 @@
+% \iffalse meta-comment
+% Part of fastset. Typeset through fastset.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a Karnaugh map}
+%
+% \cs{SetDrawKarnaugh} draws a 2x2 Karnaugh map grid.
+%
+% \begin{function}{\fastset_karnaugh_draw:}
+%   \begin{syntax}
+%     \cs{fastset_karnaugh_draw:}
+%   \end{syntax}
+%   Called inside a read-only transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a Karnaugh map}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastset>
+\int_new:N \l_@@_kmd_r_int
+\int_new:N \l_@@_kmd_c_int
+\int_new:N \l_@@_kmd_m_int
+\int_new:N \l_@@_kmd_g_int
+\fp_new:N \l_@@_kmd_in_fp
+\fp_new:N \l_@@_kmd_pad_fp
+\seq_new:N \l_@@_kmd_x_seq
+\seq_new:N \l_@@_kmd_y_seq
+\tl_new:N \l_@@_kmd_tl
+% The first half of the variables gives the rows, the rest the columns.
+% Neighbours differ in one digit: |00|, |01|, |11|, |10|.
+\cs_new:Npn \@@_kmd_gray:nn #1#2
+  {
+    \int_compare:nNnTF {#1} = { 1 }
+      { \int_case:nn {#2} { { 1 } { 0 } { 2 } { 1 } } }
+      {
+        \int_case:nn {#2}
+          { { 1 } { 00 } { 2 } { 01 } { 3 } { 11 } { 4 } { 10 } }
+      }
+  }
+\cs_generate_variant:Nn \int_from_bin:n { e }
+\cs_new_protected:Npn \fastset_karnaugh_draw:
+  {
+    \@@_kmd_read:
+    \int_set:Nn \l_@@_kmd_r_int { \int_div_truncate:nn \l_@@_km_n_int { 2 } }
+    \int_set:Nn \l_@@_kmd_c_int { \l_@@_km_n_int - \l_@@_kmd_r_int }
+    \fp_set:Nn \l_@@_kmd_pad_fp
+      { max ( 0.3 , ( 5.5 - \@@_km_pow:n \l_@@_kmd_c_int ) / 2 - 0.5 ) }
+    \tc_draw_begin:e
+      {
+        \fp_eval:n { -1.1 - \l_@@_kmd_pad_fp } ,
+        \fp_eval:n { \@@_km_pow:n \l_@@_kmd_c_int + \l_@@_kmd_pad_fp } ,
+        \fp_eval:n { -0.8 - \@@_km_pow:n \l_@@_kmd_r_int } , 1
+      }
+    \@@_kmd_grid:
+    \@@_kmd_names:
+    \int_step_function:nN { \@@_km_pow:n \l_@@_kmd_r_int } \@@_kmd_row:n
+    \int_zero:N \l_@@_kmd_g_int
+    \seq_map_function:NN \l_@@_km_ch_seq \@@_kmd_group:n
+    \@@_view_text:ene
+      {
+        ( \fp_eval:n { \@@_km_pow:n \l_@@_kmd_c_int / 2 } ,
+          \fp_eval:n { -0.45 - \@@_km_pow:n \l_@@_kmd_r_int } )
+      }
+      { anchor=center } { $ F = \tc_object_item:n { simplified } $ }
+    \tc_draw_end:
+  }
+% The solver finds the groups again, since only their terms are stored.
+\cs_new_protected:Npn \@@_kmd_read:
+  {
+    \seq_set_split:Nne \l_@@_km_vs_seq { , } { \tc_object_item:n { vars } }
+    \seq_remove_all:Nn \l_@@_km_vs_seq { }
+    \seq_if_empty:NT \l_@@_km_vs_seq
+      { \seq_set_from_clist:Nn \l_@@_km_vs_seq { a , b } }
+    \int_set:Nn \l_@@_km_n_int { \seq_count:N \l_@@_km_vs_seq }
+    \seq_set_split:Nne \l_@@_km_ms_seq { , }
+      { \tc_object_item:n { minterms } }
+    \seq_remove_all:Nn \l_@@_km_ms_seq { }
+    \seq_remove_duplicates:N \l_@@_km_ms_seq
+    \@@_km_primes:
+    \@@_km_cover:
+    \seq_sort:Nn \l_@@_km_ch_seq
+      {
+        \str_compare:nNnTF {##1} > {##2}
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+  }
+\cs_new_protected:Npn \@@_kmd_line:nnnn #1#2#3#4
+  {
+    \tc_draw_segment:nee { line }
+      { ( \int_eval:n {#1} , \int_eval:n {#2} ) }
+      { ( \int_eval:n {#3} , \int_eval:n {#4} ) }
+  }
+\cs_new_protected:Npn \@@_kmd_grid:
+  {
+    \int_step_inline:nnn { 0 } { \@@_km_pow:n \l_@@_kmd_r_int }
+      {
+        \@@_kmd_line:nnnn { 0 } { -##1 }
+          { \@@_km_pow:n \l_@@_kmd_c_int } { -##1 }
+      }
+    \int_step_inline:nnn { 0 } { \@@_km_pow:n \l_@@_kmd_c_int }
+      {
+        \@@_kmd_line:nnnn {##1} { 0 }
+          {##1} { -\@@_km_pow:n \l_@@_kmd_r_int }
+      }
+    \int_step_inline:nn { \@@_km_pow:n \l_@@_kmd_c_int }
+      {
+        \@@_view_text:ene { ( \fp_eval:n { ##1 - 0.5 } , 0.25 ) }
+          { anchor=center }
+          {
+            \@@_kmd_head:nnn { \l_@@_km_n_int } { \l_@@_kmd_c_int } {##1}
+          }
+      }
+    \int_step_inline:nn { \@@_km_pow:n \l_@@_kmd_r_int }
+      {
+        \@@_view_text:ene { ( -0.05 , \fp_eval:n { 0.5 - ##1 } ) } { left }
+          { \@@_kmd_head:nnn { 1 } { \l_@@_kmd_r_int } {##1} }
+      }
+  }
+% With one variable the heading is an equation. The number |#1| is that
+% of the variable then.
+\cs_new:Npn \@@_kmd_head:nnn #1#2#3
+  {
+    $
+    \int_compare:nNnT {#2} = { 1 }
+      { \seq_item:Nn \l_@@_km_vs_seq {#1} = }
+    \@@_kmd_gray:nn {#2} {#3} $
+  }
+% The names of two variables stand in the corner, on their own side of
+% the diagonal.
+\cs_new_protected:Npn \@@_kmd_names:
+  {
+    \int_compare:nNnT \l_@@_kmd_c_int = { 2 }
+      {
+        \tc_draw_segment:nnn { line } { (0,0) } { (-0.7,0.7) }
+        \@@_view_text:nne { (-0.12,0.68) } { anchor=center }
+          {
+            $ \seq_item:Nn \l_@@_km_vs_seq { \l_@@_kmd_r_int + 1 } ,
+              \seq_item:Nn \l_@@_km_vs_seq { \l_@@_kmd_r_int + 2 } $
+          }
+      }
+    \int_compare:nNnT \l_@@_kmd_r_int = { 2 }
+      {
+        \@@_view_text:nne { (-0.72,0.16) } { anchor=center }
+          {
+            $ \seq_item:Nn \l_@@_km_vs_seq { 1 } ,
+              \seq_item:Nn \l_@@_km_vs_seq { 2 } $
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_kmd_row:n #1
+  {
+    \int_step_inline:nn { \@@_km_pow:n \l_@@_kmd_c_int }
+      {
+        \int_set:Nn \l_@@_kmd_m_int
+          {
+            \int_from_bin:e
+              {
+                \@@_kmd_gray:nn { \l_@@_kmd_r_int } {#1}
+                \@@_kmd_gray:nn { \l_@@_kmd_c_int } {##1}
+              }
+          }
+        \tl_set:Ne \l_@@_kmd_tl { \int_use:N \l_@@_kmd_m_int }
+        \seq_if_in:NVTF \l_@@_km_ms_seq \l_@@_kmd_tl
+          { \tl_set:Nn \l_@@_kmd_tl { $1$ } }
+          { \tl_set:Nn \l_@@_kmd_tl { $0$ } }
+        \@@_view_text:ene
+          { ( \fp_eval:n { ##1 - 0.5 } , \fp_eval:n { 0.5 - #1 } ) }
+          { anchor=center } { \l_@@_kmd_tl }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Groups}
+%
+% A pattern of one or two digits covers neighbouring rows or columns.
+% The pattern |-0| joins the last one and the first one: that group has
+% two parts, each open at the border. A part is \Arg{from}\Arg{to}
+% \Arg{open at from}\Arg{open at to}.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_kmd_parts:nN #1#2
+  {
+    \seq_clear:N #2
+    \str_case:nn {#1}
+      {
+        { 0 } { \seq_put_right:Nn #2 { { 0 } { 1 } { 0 } { 0 } } }
+        { 1 } { \seq_put_right:Nn #2 { { 1 } { 2 } { 0 } { 0 } } }
+        { - } { \seq_put_right:Nn #2 { { 0 } { 2 } { 0 } { 0 } } }
+        { 00 } { \seq_put_right:Nn #2 { { 0 } { 1 } { 0 } { 0 } } }
+        { 01 } { \seq_put_right:Nn #2 { { 1 } { 2 } { 0 } { 0 } } }
+        { 11 } { \seq_put_right:Nn #2 { { 2 } { 3 } { 0 } { 0 } } }
+        { 10 } { \seq_put_right:Nn #2 { { 3 } { 4 } { 0 } { 0 } } }
+        { 0- } { \seq_put_right:Nn #2 { { 0 } { 2 } { 0 } { 0 } } }
+        { -1 } { \seq_put_right:Nn #2 { { 1 } { 3 } { 0 } { 0 } } }
+        { 1- } { \seq_put_right:Nn #2 { { 2 } { 4 } { 0 } { 0 } } }
+        { -- } { \seq_put_right:Nn #2 { { 0 } { 4 } { 0 } { 0 } } }
+        { -0 }
+          {
+            \seq_put_right:Nn #2 { { 0 } { 1 } { 1 } { 0 } }
+            \seq_put_right:Nn #2 { { 3 } { 4 } { 0 } { 1 } }
+          }
+      }
+  }
+\cs_generate_variant:Nn \@@_kmd_parts:nN { e }
+\cs_new_protected:Npn \@@_kmd_group:n #1
+  {
+    \fp_set:Nn \l_@@_kmd_in_fp
+      { 0.08 + 0.06 * \int_mod:nn { \l_@@_kmd_g_int } { 4 } }
+    \int_incr:N \l_@@_kmd_g_int
+    \@@_kmd_parts:eN { \str_range:nnn {#1} { 1 } { \l_@@_kmd_r_int } }
+      \l_@@_kmd_y_seq
+    \@@_kmd_parts:eN { \str_range:nnn {#1} { \l_@@_kmd_r_int + 1 } { -1 } }
+      \l_@@_kmd_x_seq
+    \seq_map_inline:Nn \l_@@_kmd_x_seq
+      {
+        \seq_map_inline:Nn \l_@@_kmd_y_seq
+          { \@@_kmd_part:nnnnnnnn ##1 ####1 }
+      }
+  }
+\cs_new:Npn \@@_kmd_low:nn #1#2
+  {
+    \fp_eval:n
+      { #1 \int_compare:nNnTF {#2} = { 0 } { + \l_@@_kmd_in_fp } { - 0.15 } }
+  }
+\cs_new:Npn \@@_kmd_high:nn #1#2
+  {
+    \fp_eval:n
+      { #1 \int_compare:nNnTF {#2} = { 0 } { - \l_@@_kmd_in_fp } { + 0.15 } }
+  }
+\cs_new_protected:Npn \@@_kmd_part:nnnnnnnn #1#2#3#4#5#6#7#8
+  {
+    \use:e
+      {
+        \@@_kmd_box:nnnn { \@@_kmd_low:nn {#1} {#3} }
+          { \@@_kmd_high:nn {#2} {#4} }
+          { \fp_eval:n { - \@@_kmd_low:nn {#5} {#7} } }
+          { \fp_eval:n { - \@@_kmd_high:nn {#6} {#8} } }
+      }
+      {#3} {#4} {#7} {#8}
+  }
+\cs_new_protected:Npn \@@_kmd_box:nnnn #1#2#3#4
+  { \@@_kmd_box:nnnnnnnn {#1} {#2} {#3} {#4} }
+\cs_new_protected:Npn \@@_kmd_box:nnnnnnnn #1#2#3#4#5#6#7#8
+  {
+    \int_compare:nNnTF { #5 + #6 + #7 + #8 } = { 0 }
+      {
+        \tc_draw_polygon:nn { karnaugh.group }
+          { (#1,#3) ; (#2,#3) ; (#2,#4) ; (#1,#4) }
+      }
+      {
+        \@@_kmd_edge:nnn {#5} { (#1,#3) } { (#1,#4) }
+        \@@_kmd_edge:nnn {#6} { (#2,#3) } { (#2,#4) }
+        \@@_kmd_edge:nnn {#7} { (#1,#3) } { (#2,#3) }
+        \@@_kmd_edge:nnn {#8} { (#1,#4) } { (#2,#4) }
+      }
+  }
+\cs_new_protected:Npn \@@_kmd_edge:nnn #1#2#3
+  {
+    \int_compare:nNnT {#1} = { 0 }
+      { \tc_draw_segment:nnn { karnaugh.group } {#2} {#3} }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

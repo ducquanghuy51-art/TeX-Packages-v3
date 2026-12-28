@@ -1,0 +1,178 @@
+%% ob-capture.sty -- exam-05-olympiad: ghi nguyên văn, trình bày hướng dẫn và lời giải
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ob-capture}[2026/11/09 v2.1 exam-05-olympiad: capture]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 17. LUỒNG GHI NGUYÊN VĂN (verbatim token stream)
+%%     - ob@wr  : thanh ghi \newwrite DUY NHẤT, mở/đóng ngay cho từng bản ghi.
+%%     - Mỗi hint / solution / ghi chú  ->  một tệp  <jobname>-ob-E-P-<loại><k>.tex
+%%     - Ghi từng DÒNG ở mức ký tự (catcode 12), nên không có expansion nào
+%%       xảy ra: tikzpicture, tkz-euclide, tabular, align, cases, verbatim,
+%%       \verb, listings... đi qua nguyên vẹn rồi được \input lại ở Phần 2.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newwrite\ob@wr
+% Phần còn lại của dòng \end{...}: verbatim.sty bỏ đi và báo chung chung. Với các môi trường
+% của gói: chỉ có chú thích % thì im lặng, còn lại báo rõ chữ nào bị bỏ.
+\ExplSyntaxOn
+\cs_new_protected:Npn \ob@droppedtext #1 #2
+  {
+    \regex_match:nnF { \A \s* (?: \% .* )? \Z } {#2}
+      { \ob@warn {dropped} {#1} { \tl_to_str:n {#2} } }
+  }
+\ExplSyntaxOff
+\@for\ob@s:=ob@hint,ob@solution,obremark,obextension,obcommentary,obgeneralization,obsimilarprob\do{%
+  \expandafter\let\csname ob@vbenv@\ob@s\endcsname\@empty}
+\begingroup
+\lccode`\~=`\^^M
+\catcode`\~=\active
+\lowercase{\endgroup
+  \def\verbatim@rescan#1#2~{\if\noexpand~\noexpand#2~\else
+    \ifcsname ob@vbenv@#1\endcsname
+      \ob@droppedtext{#1}{#2}%
+    \else
+      \ob@origdropped{#1}%
+    \fi
+  \fi}}
+\def\ob@origdropped#1{\@warning{Characters dropped after `\string\end{#1}'}}
+\newif\ifob@wfirst
+\ifx\ob@opt@auxdir\@empty
+  \def\ob@tmpprefix{\jobname-ob}
+\else
+  \def\ob@tmpprefix{\ob@opt@auxdir/\jobname-ob}
+\fi
+\def\ob@fname#1#2#3#4{\ob@tmpprefix-#2-#3-#1#4.tex}
+
+\def\ob@vcatcodes{%
+  \let\do\@makeother\dospecials
+  \catcode`\^^M\active \catcode`\^^I=12
+  \ifPDFTeX
+    \@tempcnta=128
+    \@whilenum\@tempcnta<256\do{\catcode\@tempcnta=12 \advance\@tempcnta\@ne}%
+  \fi}
+% Bỏ dòng trống đầu tiên (phần còn lại của dòng \begin{...}[...])
+% (\unexpanded: nếu token đầu tiên của thân đã bị xparse "nhìn trước" nên là một
+%  control sequence thì \write cũng không được khai triển nó.)
+\def\ob@writeline{%
+  \edef\ob@wtmp{\the\verbatim@line}%
+  \ifob@wfirst
+    \ob@wfirstfalse
+    \ifx\ob@wtmp\@empty\else\immediate\write\ob@wr{\unexpanded\expandafter{\ob@wtmp}}\fi
+  \else
+    \immediate\write\ob@wr{\unexpanded\expandafter{\ob@wtmp}}%
+  \fi}
+\def\ob@capture@open{%
+  \@bsphack
+  \immediate\openout\ob@wr=\ob@curfile\relax
+}
+\def\ob@capture@body{%
+  \ob@wfirsttrue
+  \ob@vcatcodes
+  \def\verbatim@processline{\ob@writeline}%
+  \verbatim@startline\verbatim@}
+\def\ob@capture@close{\immediate\closeout\ob@wr\@esphack}
+\def\ob@skip@body{%
+  \@bsphack
+  \ob@vcatcodes
+  \def\verbatim@processline{}%
+  \verbatim@startline\verbatim@}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 18. TRÌNH BÀY HƯỚNG DẪN / LỜI GIẢI + BỘ ĐIỀU PHỐI MÔI TRƯỜNG
+%%     Ba chế độ cho mỗi môi trường đáp án:
+%%       cap  : (mode=teacher, trong bài toán)  ghi xuống tệp phụ
+%%       ren  : (mode=inline, hoặc ngoài bài toán) in ngay tại chỗ
+%%       skip : (mode=student) bỏ qua nguyên văn, không in
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Trong hộp, \pagetotal là của trang ngoài nên \Needspace vô nghĩa: bỏ qua.
+\newcommand\ob@needspace[1]{\ifinner\else\Needspace{#1}\fi}
+\newtcolorbox{ob@hintbox}{enhanced,breakable,interior hidden,frame hidden,sharp corners,%
+  borderline west={0.8pt}{0pt}{ob@accent},left=11pt,right=0pt,top=1pt,bottom=1pt,%
+  before skip=0pt,after skip=5pt,parbox=false}
+\newenvironment{ob@solbody}%
+  {\par\pushQED{\qed}\noindent\ignorespaces}%
+  {\popQED\par\ob@checkscores}
+
+% Tiêu đề nhỏ của mỗi hướng dẫn / lời giải: #1 nhãn, #2 macro tiêu đề phụ, #3 màu
+\newcommand\ob@anshead[3]{%
+  \par\addvspace{8pt}\ob@needspace{4\baselineskip}\noindent
+  \textcolor{#3}{\rule[0.1ex]{4.5pt}{4.5pt}}\hspace{5pt}%
+  {\sffamily\bfseries\color{#3}#1}%
+  \ifx#2\@empty\else\ {\small\itshape\color{ob@gray}(#2)}\fi
+  \enspace{\color{ob@rule}\leaders\hrule height0.4pt\hfill}\par\nobreak\vskip4pt\noindent}
+
+% Mỗi hướng dẫn/lời giải bắt đầu: reset claim, tăng mã định danh, reset mốc điểm
+\newcommand\ob@zerocnt[1]{\ifcsname c@#1\endcsname\setcounter{#1}{0}\fi}
+\newcommand\ob@ans@reset{\ob@zerocnt{obclaim}\stepcounter{ob@uid}\ob@scorereset}
+\newcommand\ob@hint@open[1]{%
+  \ob@ans@reset
+  \ob@anshead{\ob@hintlabel}{#1}{ob@accent}%
+  \begin{ob@hintbox}}
+\newcommand\ob@hint@close{\end{ob@hintbox}}
+\newcommand\ob@sol@open[1]{%
+  \ob@ans@reset
+  \ob@anshead{\ob@sollabel}{#1}{ob@main}%
+  \begin{ob@solbody}}
+\newcommand\ob@sol@close{\end{ob@solbody}}
+
+% ---- bộ điều phối: #1 loại (sol|hint|note), #2 tên môi trường, #3 tham số ----
+% Chính sách định tuyến, tách theo chế độ và loại nội dung:
+%   inline                 : luôn in tại chỗ
+%   full, trong bài toán   : ghi xuống tệp phụ
+%   full, ngoài bài toán   : in tại chỗ (gồm cả lúc nạp lại ở Phần 2)
+%   student, trong bài    : bỏ qua
+%   student, ngoài bài    : hint/solution bỏ qua; ghi chú in tại chỗ
+\newcommand\ob@setnmode{%
+  \ifob@inline
+    \def\ob@nmode{ren}%
+  \else\ifob@full
+    \ifob@inprob\def\ob@nmode{cap}\else\def\ob@nmode{ren}\fi
+  \else
+    \def\ob@nmode{skip}%
+    \ifob@inprob\else
+      \ifdefstring{\ob@nkind}{note}{\def\ob@nmode{ren}}{}%
+    \fi
+  \fi\fi}
+\newcommand\ob@env@begin[3]{%
+  \def\ob@nkind{#1}\def\ob@nopt{#3}%
+  \edef\ob@nrenv{ob@r@#2}%
+  \ob@setnmode
+  \csname ob@nm@\ob@nmode\endcsname}
+\newcommand\ob@env@end{\csname ob@nme@\ob@nmode\endcsname}
+
+% -- cap: ghi xuống tệp ------------------------------------------------------
+\def\ob@nm@cap{%
+  \ob@inc{n\ob@nkind @\ob@ep}%
+  \edef\ob@ak{\ob@cnt{n\ob@nkind @\ob@ep}}%
+  \ob@sd{\ob@nkind title}{\ob@ep.\ob@ak}\ob@nopt
+  \edef\ob@curfile{\ob@fname{\ob@nkind}{\the\c@obexam}{\the\c@obproblem}{\ob@ak}}%
+  \ob@capture@open
+  \ifdefstring{\ob@nkind}{note}{%
+    \immediate\write\ob@wr{\string\begin{\ob@nrenv}%
+      \ifx\ob@nopt\@empty\else[{\unexpanded\expandafter{\ob@nopt}}]\fi}%
+  }{}%
+  \ob@capture@body}
+\def\ob@nme@cap{%
+  \ifdefstring{\ob@nkind}{note}{%
+    \immediate\write\ob@wr{\string\end{\ob@nrenv}}%
+  }{}%
+  \ob@capture@close}
+% -- ren: in ngay -------------------------------------------------------------
+\def\ob@nm@ren{%
+  \ifdefstring{\ob@nkind}{sol}{\ob@sol@open\ob@nopt}{%
+    \ifdefstring{\ob@nkind}{hint}{\ob@hint@open\ob@nopt}{%
+      \ifx\ob@nopt\@empty
+        \expandafter\begin\expandafter{\ob@nrenv}%
+      \else
+        \edef\ob@tmp{\noexpand\begin{\ob@nrenv}[{\unexpanded\expandafter{\ob@nopt}}]}\ob@tmp
+      \fi}}}
+\def\ob@nme@ren{%
+  \ifdefstring{\ob@nkind}{sol}{\ob@sol@close}{%
+    \ifdefstring{\ob@nkind}{hint}{\ob@hint@close}{%
+      \expandafter\end\expandafter{\ob@nrenv}}}}
+% -- skip: bỏ qua ---------------------------------------------------------------
+\def\ob@nm@skip{\ob@skip@body}
+\def\ob@nme@skip{\@esphack}
+
+\NewDocumentEnvironment{ob@solution}{!O{}}{\ob@env@begin{sol}{solution}{#1}}{\ob@env@end}
+\NewDocumentEnvironment{ob@hint}{!O{}}{\ob@env@begin{hint}{hint}{#1}}{\ob@env@end}
+\endinput

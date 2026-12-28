@@ -1,0 +1,195 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%  exam-05-olympiad.sty  --  v2.1 (Master Edition)
+%%  Package chế bản sách "Tuyển tập Đề thi Olympic & Học sinh giỏi"
+%%
+%%  Tương thích XeLaTeX / LuaLaTeX (khuyến nghị) và pdfLaTeX (cần vntex).
+%%
+%%  KIẾN TRÚC LUỒNG DỮ LIỆU
+%%    Câu hỏi và lời giải viết CÙNG MỘT CHỖ (Phần 1).  Môi trường hint,
+%%    solution, remark, extension, commentary, generalization, similarprob
+%%    đặt ở cấp bài toán được GHI NGUYÊN VĂN (verbatim token stream, cơ chế
+%%    của verbatim.sty) xuống các tệp phụ  <jobname>-ob-E-P-<loại><k>.tex ,
+%%    rồi \input lại ở Phần 2.  Vì ghi ở mức ký tự nên tikzpicture, tabular,
+%%    align, cases, verbatim, \verb, listings... đều đi qua được
+%%    (các giới hạn: xem docs/user-guide.md).
+%%    Chỉ dùng MỘT thanh ghi \newwrite duy nhất, mở/đóng ngay cho từng bản
+%%    ghi, nên sách 100 đề thi cũng không bao giờ cạn file handle.
+%%
+%%  TUỲ CHỌN GÓI
+%%    mode     = teacher | student | inline
+%%                 teacher : Phần 1 (Đề) + Phần 2 (Giải)
+%%                 student : chỉ Phần 1, mọi lời giải bị loại bỏ
+%%                 inline  : lời giải nằm ngay dưới đề + watermark nháp
+%%    output   = auto | screen | print   (screen: không chèn trang trắng; print: xám/CMYK, tắt khung link)
+%%    theme    = navy | crimson | emerald | monochrome
+%%    locale   = vi | en
+%%    paper    = 17x24 | b5 | a4
+%%    font     = lm | pagella | none
+%%    printmodel = gray | cmyk
+%%    bleed    = <độ dài>     phần tràn lề cho nhà in (mặc định 0pt, thường 3mm)
+%%    cropmarks= true|false   dấu xén (trang PDF rộng thêm 7mm mỗi bên)
+%%    fullref  = true|false   \ref tới bài và số bổ đề có kèm số đề (mặc định false)
+%%    mathmacros = true|false các macro toán ngắn \ob@r, \oblcm, \obabs... (mặc định true)
+%%    auxdir   = <thư mục>    nơi đặt các tệp phụ; thư mục phải có sẵn
+%%    binding  = <độ dài>     lề gáy (mặc định 5mm)
+%%    examstart= new | right | flow
+%%    marks    = true|false   hiện mốc điểm \obscore ở lề
+%%    tags     = true|false   hiện nhãn chuyên đề dưới tiêu đề bài toán
+%%    problemlabel = Bài | Câu | ...
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{exam-05-olympiad}[2026/11/09 v2.1 Olympiad and Contest Collection Book Style (Master Edition)]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 0. TUỲ CHỌN GÓI
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% output=auto: sách hai mặt in màu; screen: không chèn trang trắng; print: xám hoặc CMYK, tắt khung link
+\RequirePackage{tsoptions}   % bảy tùy chọn chung; giá trị đầu là mặc định
+\BookPackageOptions{mode={teacher,student,inline}, output={auto,screen,print}, theme={navy,crimson,emerald,monochrome},
+  locale={vi,en}, paper={17x24,b5,a4}, fonts={free}, draft={false}}
+\RequirePackage{iftex}
+\RequirePackage{etoolbox}
+\RequirePackage{kvoptions}
+\SetupKeyvalOptions{family=OB,prefix=ob@opt@}
+\DeclareStringOption[lm]{font}
+\DeclareStringOption{problemlabel}
+\DeclareStringOption[5mm]{binding}
+\DeclareStringOption[new]{examstart}
+\DeclareStringOption[gray]{printmodel}
+\DeclareStringOption[0pt]{bleed}
+\DeclareBoolOption{cropmarks}
+\DeclareBoolOption{fullref}
+\DeclareBoolOption[true]{mathmacros}
+\DeclareStringOption{auxdir}
+\DeclareBoolOption[true]{marks}
+\DeclareBoolOption[true]{tags}
+\ProcessKeyvalOptions*
+\edef\ob@opt@theme{\BookPackageOption{theme}}
+\edef\ob@opt@paper{\BookPackageOption{paper}}
+\edef\ob@opt@locale{\BookPackageOption{locale}}
+\edef\ob@opt@mode{\BookPackageOption{mode}}
+\newif\ifob@opt@print
+\newif\ifob@opt@screen
+\BookIfPackageOptionTF{output}{print}{\ob@opt@printtrue}{}
+\BookIfPackageOptionTF{output}{screen}{\ob@opt@screentrue}{}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% BẢNG THÔNG BÁO (lỗi, cảnh báo) theo tuỳ chọn locale
+%%   Bản tiếng Việt cố ý không dấu: thông báo đi qua terminal và tệp log,
+%%   nơi pdfLaTeX và console không xử lý được ký tự có dấu.
+%%   \ob@ma, \ob@mb là hai tham số của thông báo.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\def\ob@mlang{vi}
+\ifdefstring{\ob@opt@locale}{en}{\def\ob@mlang{en}}{}
+\newcommand\ob@defmsg[3]{\@namedef{ob@m@vi@#1}{#2}\@namedef{ob@m@en@#1}{#3}}
+\newcommand\ob@msgtext[1]{\csname ob@m@\ob@mlang @#1\endcsname}
+\newcommand\ob@setmargs[2]{\protected@edef\ob@ma{#1}\protected@edef\ob@mb{#2}}
+\newcommand\ob@warn[3]{\ob@setmargs{#2}{#3}\PackageWarning{exam-05-olympiad}{\ob@msgtext{#1}}}
+\newcommand\ob@warnnl[3]{\ob@setmargs{#2}{#3}\PackageWarningNoLine{exam-05-olympiad}{\ob@msgtext{#1}}}
+\newcommand\ob@info[3]{\ob@setmargs{#2}{#3}\PackageInfo{exam-05-olympiad}{\ob@msgtext{#1}}}
+\newcommand\ob@err[3]{\ob@setmargs{#2}{#3}\PackageError{exam-05-olympiad}{\ob@msgtext{#1}}{\ob@msgtext{#1@h}}}
+\ob@defmsg{choice}{Gia tri `\ob@ma' khong hop le}{Invalid value `\ob@ma'}
+\ob@defmsg{choice@h}{Chon mot trong: \ob@mb.}{Choose one of: \ob@mb.}
+\ob@defmsg{noclass}{Lop tai lieu khong co \string\chapter.\MessageBreak Goi duoc thiet ke cho book; cac bang cuoi sach se dung \string\section*}%
+  {The document class has no \string\chapter.\MessageBreak The package targets book; back-matter tables will use \string\section*}
+\ob@defmsg{not5}{Khong tim thay ma hoa T5 (goi `vntex').\MessageBreak Hay cai `vntex' hoac dung XeLaTeX/LuaLaTeX}%
+  {T5 encoding (package `vntex') not found.\MessageBreak Install `vntex' or use XeLaTeX/LuaLaTeX}
+\ob@defmsg{nofont}{Khong tim thay font \ob@ma}{Font \ob@ma\space not found}
+\ob@defmsg{badscore}{Gia tri diem `\ob@ma' khong hop le}{Invalid score value `\ob@ma'}
+\ob@defmsg{badmark}{Gia tri markitem `\ob@ma' khong hop le}{Invalid markitem value `\ob@ma'}
+\ob@defmsg{sum}{Thang diem bai \ob@curkey\space co tong \ob@ma\space nhung bai duoc \ob@mb\space diem}%
+  {Marking scheme of problem \ob@curkey\space sums to \ob@ma\space but the problem is worth \ob@mb}
+\ob@defmsg{badpts}{Diem `\ob@ma' khong phai la so;\MessageBreak bai nay khong duoc tinh vao thong ke}%
+  {Points `\ob@ma' are not numeric;\MessageBreak this problem is left out of the statistics}
+\ob@defmsg{examtotal}{De \the\c@obexam: tongdiem la \ob@ma\space nhung tong diem cac bai la \ob@mb}%
+  {Exam \the\c@obexam: total is \ob@ma\space but the problems sum to \ob@mb}
+\ob@defmsg{examtotaltext}{De \the\c@obexam: tongdiem khong bat dau bang so; khong doi chieu duoc}%
+  {Exam \the\c@obexam: total does not start with a number; it cannot be checked}
+\ob@defmsg{longtitle}{Ten de \ob@ma\space qua dai cho dau trang; hay them khoa tenngan=...}%
+  {Title of exam \ob@ma\space is too long for the header; add the key shorttitle=...}
+\ob@defmsg{badkey}{Khoa `\ob@ma' cua problem khong hop le}{Invalid problem key `\ob@ma'}
+\ob@defmsg{badkey@h}{Cac khoa hop le: diem/points, dokho/difficulty, nguon/source, chuyende/topics.}%
+  {Valid keys: diem/points, dokho/difficulty, nguon/source, chuyende/topics.}
+\ob@defmsg{baddiff}{dokho phai la so nguyen 0..5; bo qua gia tri `\ob@ma'}{difficulty must be an integer 0..5; ignoring `\ob@ma'}
+\ob@defmsg{noexam}{Moi problem phai nam trong examset}{Every problem must be inside an examset}
+\ob@defmsg{noexam@h}{Dat \string\begin{ob@problem} ben trong \string\begin{ob@examset}; neu khong, loi giai se bi mat.}%
+  {Put \string\begin{ob@problem} inside \string\begin{ob@examset}; otherwise its solutions are lost.}
+\ob@defmsg{nestexam}{Khong the long examset trong examset}{An examset cannot be nested in an examset}
+\ob@defmsg{nestexam@h}{Dong examset truoc khi mo de moi.}{Close the examset before opening a new one.}
+\ob@defmsg{nestprob}{Khong the long problem trong problem}{A problem cannot be nested in a problem}
+\ob@defmsg{nestprob@h}{Dong problem truoc khi mo bai moi.}{Close the problem before opening a new one.}
+\ob@defmsg{afterprint}{De \the\c@obexam\space nam sau lenh in loi giai;\MessageBreak loi giai cua no chua duoc in}%
+  {Exam \the\c@obexam\space comes after the print command;\MessageBreak its solutions have not been printed}
+\ob@defmsg{userthm}{Dung \ob@ma\space do nguoi dung dinh nghia}{Using the user-defined \ob@ma}
+\ob@defmsg{nofile}{Thieu tep du lieu \ob@ma. Hay bien dich lai.}{Missing data file \ob@ma. Please recompile.}
+\ob@defmsg{noexams}{Chua co de thi nao truoc lenh in loi giai; khong co gi de in.\MessageBreak Hay dat lenh nay sau cac examset}%
+  {No exam precedes the print command; nothing to print.\MessageBreak Put this command after the examsets}
+\ob@defmsg{skipans}{mode=\ob@opt@mode: bo qua phan loi giai}{mode=\ob@opt@mode: skipping the answers}
+\ob@defmsg{badlen}{Gia tri `\ob@ma' khong hop le; dung mac dinh \ob@mb}{Invalid value `\ob@ma'; using the default \ob@mb}
+\ob@defmsg{badlen@h}{Can mot do dai khong am, vi du 3mm.}{A non-negative length is required, for example 3mm.}
+\ob@defmsg{longcover}{Noi dung bia qua dai, co the tran khoi vung mau;\MessageBreak hay rut ngan \string\ob@do@booktitle\space hoac \string\ob@do@booksubtitle}%
+  {The cover text is too long and may leave the coloured area;\MessageBreak shorten \string\ob@do@booktitle\space or \string\ob@do@booksubtitle}
+\ob@defmsg{badexamkey}{Khoa `\ob@ma' cua examset khong hop le}{Invalid examset key `\ob@ma'}
+\ob@defmsg{badexamkey@h}{Cac khoa hop le: nam, kythi, thoigian, nguon, mota, tongdiem, tenngan (hoac ten tieng Anh).}%
+  {Valid keys: year, contest, time, source, desc, points, shorttitle (or the Vietnamese names).}
+\ob@defmsg{dropped}{Chu `\ob@mb' sau \string\end{\ob@ma} tren cung dong bi bo;\MessageBreak hay dat no xuong dong moi}%
+  {Text `\ob@mb' after \string\end{\ob@ma} on the same line is dropped;\MessageBreak move it to a new line}
+\ifdefined\chapter\else\ob@warnnl{noclass}{}{}\fi
+
+% Kiểm tra các tuỳ chọn dạng liệt kê (giá trị sai: báo lỗi rồi dùng mặc định)
+\ExplSyntaxOn
+\cs_new_protected:Npn \ob@checkchoice #1 #2 #3
+  {
+    \clist_if_in:nVF {#3} #2
+      {
+        \ob@err {choice} {#1=#2} {#3}
+      }
+  }
+\ExplSyntaxOff
+\ob@checkchoice{font}{\ob@opt@font}{lm,pagella,none}
+\ob@checkchoice{examstart}{\ob@opt@examstart}{new,right,flow}
+\ob@checkchoice{printmodel}{\ob@opt@printmodel}{gray,cmyk}
+\ExplSyntaxOn
+\cs_new_protected:Npn \ob@checklen #1 #2 #3
+  {
+    \exp_args:NnV \regex_match:nnF
+      { \A \s* [0-9]* [.,]? [0-9]+ \s* (?: pt|mm|cm|in|bp|pc|dd|cc|sp ) \s* \Z } #2
+      {
+        \ob@err {badlen} {#1=#2} {#3}
+        \tl_set:Nn #2 {#3}
+      }
+  }
+\ExplSyntaxOff
+\ob@checklen{bleed}{\ob@opt@bleed}{0pt}
+\ob@checklen{binding}{\ob@opt@binding}{5mm}
+
+% Chế độ biên dịch -----------------------------------------------------------
+\newif\ifob@full
+\newif\ifob@inline
+\newif\ifob@answers
+\ifdefstring{\ob@opt@mode}{teacher}{\ob@fulltrue\ob@answerstrue}{%
+  \ifdefstring{\ob@opt@mode}{inline}{\ob@inlinetrue}{}}
+% Dùng trong main.tex:  \ob@ifanswers{<chỉ in khi có Phần 2>}{<ngược lại>}
+\newcommand\ob@ifanswers[2]{\ifob@answers#1\else#2\fi}
+
+% Chế độ in công nghiệp: ép toàn bộ màu (kể cả TikZ, tcolorbox) sang xám/CMYK
+\ifob@opt@print
+  \ifdefstring{\ob@opt@printmodel}{cmyk}%
+    {\PassOptionsToPackage{cmyk}{xcolor}}%
+    {\PassOptionsToPackage{gray}{xcolor}}%
+\fi
+
+%% ----------------------------------------------------------------------
+%% Mô-đun, nạp đúng thứ tự này
+%% ----------------------------------------------------------------------
+\RequirePackage{ob-base}        % mã hóa, phông chữ, gói phụ thuộc
+\RequirePackage{ob-design}      % bảng màu, khổ giấy, khoảng cách
+\RequirePackage{ob-data}        % ngôn ngữ, thông tin sách, hyperref, bộ đếm, kho dữ liệu
+\RequirePackage{ob-graphics}    % thành phần đồ họa nhỏ, đầu trang, chân trang
+\RequirePackage{ob-structure}   % tiêu đề chương, trang phần, bìa, mục lục
+\RequirePackage{ob-problems}    % đề thi và bài toán
+\RequirePackage{ob-capture}     % ghi nguyên văn, trình bày hướng dẫn và lời giải
+\RequirePackage{ob-remarks}     % nhận xét, bổ đề, khẳng định, hình cạnh đề, mốc điểm
+\RequirePackage{ob-solutions}   % in hướng dẫn và lời giải ở Phần 2
+\RequirePackage{ob-tables}      % bảng tra cứu, thống kê, bản nháp, macro toán
+\endinput

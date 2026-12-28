@@ -1,0 +1,38 @@
+% T1: Contingency draw; messages raised here: not-solved
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage[draw]{faststat}
+\ExplSyntaxOn
+\tc_draw_trace:n { on }
+\ExplSyntaxOff
+\StatSetup{ locale = en }
+\begin{document}
+\START
+\TEST{contingency-draw-basic}{
+  \par
+  \StatSolveContingency{id=c1, x-vals={1, 2, 3}, y-vals={2, 4, 5}}
+  \StatDrawContingency{ id = c1 }
+  \par
+}
+\TEST{contingency-draw-more}{
+  \par
+  \StatSolveContingency{id=e1, counts={10, 20; 30, 40}}
+  \StatDrawContingency{ id = e1 }
+  \par
+  \StatSolveContingency{id=e2, x-vals={2, 2}, y-vals={1, 5}}
+  \StatDrawContingency{ id = e2 }
+  \par
+  \StatSolveContingency{id=e3, x-vals={1, 2}, y-vals={1, 3, 5}, counts={4, 2, 0; 1, 3, 6}}
+  \StatDrawContingency{ id = e3 }
+  \par
+}
+\TEST{contingency-draw-not-solved}{
+  \StatSetup{ on-error = warning }
+  \StatDefineContingency{id = p2, x-vals={1, 2, 3}, y-vals={2, 4, 5}}
+  \StatDrawContingency{ id = p2 }
+}
+\END

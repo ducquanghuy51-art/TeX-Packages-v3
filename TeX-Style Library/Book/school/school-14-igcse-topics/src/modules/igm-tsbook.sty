@@ -1,0 +1,446 @@
+%% igm-tsbook.sty -- cách vẽ các lệnh Book* bằng khối của school-14-igcse-topics; chỉ nạp qua tsbook (style=school-14-igcse-topics)
+\ProvidesExplPackage{igm-tsbook}{2026-12-26}{2.0}{Adapter tsbook cua school-14-igcse-topics}
+\RequirePackage{varwidth}
+
+\colorlet { tsbook-primary } { igmTopic }
+\colorlet { tsbook-muted } { igmNeutral }
+
+%% ================================================================ số: lõi quyết định, gói chỉ in
+\renewcommand \thechapter { \BookNumber{chapter} }
+\renewcommand \theigmexercise { \BookNumber{exercise} }
+\renewcommand \theigmquestion { \BookValue{number} }
+\renewcommand \theigmassessment { \BookNumber{exam} }
+\BookSyncCounter{chapter}{chapter}
+\BookSyncCounter{exercise}{igmexercise}
+\BookSyncCounter{question}{igmquestion}
+\BookSyncCounter{exam}{igmassessment}
+%% đích liên kết riêng: số của lõi có thể lặp lại giữa các chương không số
+\int_new:N \g__igm_tsb_target_int
+\cs_set:Npn \theHigmexercise { tsb. \int_use:N \g__igm_exercise_id_int }
+\cs_set:Npn \theHigmquestion { tsb. \int_use:N \g__igm_tsb_target_int }
+
+%% ================================================================ nhãn theo ngôn ngữ của lõi
+\BookDeclareText{vi}{igm-cont}{(tiếp)}
+\BookDeclareText{en}{igm-cont}{(cont)}
+\cs_new_protected:Npn \__igm_tsb_string:nn #1#2 { \tl_set:cn { c_igm_string_ #1 _tl } {#2} }
+\__igm_tsb_string:nn { chapter } { \BookText{chapter} }
+\__igm_tsb_string:nn { cont } { \BookText{igm-cont} }
+%% #1 tên chuỗi trong igm-tokens, #2 tiếng Việt; tiếng Anh giữ chữ của gói
+\cs_new_protected:Npn \__igm_tsb_vi:nn #1#2
+  {
+    \use:e { \exp_not:N \BookDeclareText {en} { igm-#1 } { \exp_not:v { c_igm_string_#1_tl } } }
+    \BookDeclareText {vi} { igm-#1 } {#2}
+    \__igm_tsb_string:nn {#1} { \BookText { igm-#1 } }
+  }
+\__igm_tsb_vi:nn { topic } { CHỦ~ĐỀ }
+\__igm_tsb_vi:nn { toc_topic } { Chủ~đề }
+\__igm_tsb_vi:nn { panel_head } { Nội~dung }
+\__igm_tsb_vi:nn { syllabus } { Yêu~cầu~cần~đạt }
+\__igm_tsb_vi:nn { inv_title } { Khám~phá \\ toán~học~và~công~nghệ }
+\__igm_tsb_vi:nn { inv_name } { Khám~phá~toán~học~và~công~nghệ }
+\__igm_tsb_vi:nn { index } { Chỉ~mục }
+\__igm_tsb_vi:nn { idx_numbers } { Số }
+\__igm_tsb_vi:nn { idx_see } { xem~thêm }
+
+%% ================================================================ nhãn ở cột lề
+%% Mọi khối có tên đều mang nhãn ở cột lề, theo nhãn "Exercise 1.1" của gói (CMP-21).
+%% Nhãn chờ dòng đầu tiên của khối, dù dòng đó là chữ thường hay một mục của danh sách.
+\box_new:N \g__igm_tsb_label_box
+\bool_new:N \g__igm_tsb_label_bool
+\box_new:N \l__igm_tsb_text_box
+%% #1 kiểu chữ, #2 màu chữ, #3 màu hàng chấm (trống: không có), #4 nội dung
+\cs_new_protected:Npn \__igm_tsb_label:nnnn #1#2#3#4
+  {
+    \hbox_set:Nn \l__igm_tsb_text_box { \igm@font {#1} \color {#2} #4 }
+    \hbox_gset:Nn \g__igm_tsb_label_box
+      {
+        \tl_if_blank:nF {#3}
+          {
+            \hbox_overlap_left:n
+              {
+                \begin { tikzpicture } [ overlay ]
+                  \igm@dotline
+                    { \igmdim { str/ex-x0 } - \igmdim { ex/label-right } } { \igmdim { str/ex-drop } }
+                    { \igmdim { str/ex-x1 } - \igmdim { ex/label-right } } { \igmdim { str/ex-drop } }
+                    { \igmdim { str/ex-w } } {#3}
+                \end { tikzpicture }
+              }
+          }
+        \hbox_overlap_left:n
+          {
+            \dim_compare:nNnTF { \box_wd:N \l__igm_tsb_text_box } > { \igmdim { str/ex-x1 } }
+              { \resizebox { \igmdim { str/ex-x1 } } { ! } { \box_use:N \l__igm_tsb_text_box } }
+              { \box_use:N \l__igm_tsb_text_box }
+          }
+      }
+    \box_gset_ht:Nn \g__igm_tsb_label_box { \igmdim { base/first-95 } - \igmdim { text/top } }
+    \box_gset_dp:Nn \g__igm_tsb_label_box { \c_zero_dim }
+    \bool_gset_true:N \g__igm_tsb_label_bool
+  }
+\AddToHook { para/begin }
+  {
+    \bool_if:NT \g__igm_tsb_label_bool
+      {
+        \bool_gset_false:N \g__igm_tsb_label_bool
+        \hbox_overlap_left:n
+          {
+            \box_use_drop:N \g__igm_tsb_label_box
+            \skip_horizontal:n { \leftskip + \use:c { @totalleftmargin } - \igmdim { ex/label-right } }
+          }
+      }
+  }
+
+%% khoảng trên và dưới một khối trong cột chữ; ngay sau tiêu đề thì không thêm
+\cs_new_protected:Npn \__igm_tsb_space:
+  {
+    \par
+    \bool_lazy_or:nnF { \legacy_if_p:n { @nobreak } } { \g__igm_after_opener_bool }
+      {
+        \use:c { addpenalty } { - \use:c { @lowpenalty } }
+        \use:c { addvspace } { \igmdim { body/pre-sec } - \igmdim { body/para } }
+      }
+  }
+\cs_new_protected:Npn \__igm_tsb_open:nnnn #1#2#3#4
+  { \__igm_tsb_space: \__igm_tsb_label:nnnn {#1} {#2} {#3} {#4} }
+\cs_new_protected:Npn \__igm_tsb_close:
+  { \bool_if:NT \g__igm_tsb_label_bool { \leavevmode } \__igm_tsb_space: }
+\cs_new_protected:Npn \__igm_tsb_title:
+  { \BookIfValueTF{title}{ \igmkeyterm { \BookValue{title}. } \c_space_tl }{} }
+\cs_new:Npn \__igm_tsb_name:
+  { \BookName \BookIfValueTF{number}{ \nobreakspace \BookValue{number} }{} }
+%% nhãn chữ trong dòng: #1 màu, #2 chữ
+\cs_new_protected:Npn \__igm_tsb_runin:nn #1#2
+  { \group_begin: \igm@font { ex-num } \color {#1} #2 \group_end: \c_space_tl \ignorespaces }
+\cs_new_protected:Npn \__igm_tsb_reply:nn #1#2
+  { \par \skip_vertical:n { ( \igmdim { ex/question } - \igmdim { ex/lead } ) / 2 } \__igm_tsb_runin:nn {#1} {#2} }
+
+%% ================================================================ bìa, mục lục, phân mục
+%% Tài liệu không có chương vẫn dùng cột chữ của thân sách.
+%% Gói cho dòng chạm nhau tới 'text/overlap-max' để giữ lưới dòng; phân số và tích phân trong dòng của
+%% tài liệu bất kỳ sẽ đè nhau, nên ở đây dòng được giãn khi cần.
+\AtBeginDocument
+  { \igm@bodycolumn \dim_zero:N \lineskiplimit }
+%% mã nguyên văn: LaTeX đặt lại lề trái, phải giữ cột đang dùng
+\AddToHook { env/verbatim/begin }
+  { \par \dim_add:cn { @totalleftmargin } { \leftskip } \skip_zero:N \leftskip }
+\bool_new:N \g__igm_tsb_body_bool
+\cs_new_protected:Npn \__igm_tsb_front:
+  {
+    \bool_lazy_and:nnT { ! \g__igm_tsb_body_bool } { \legacy_if_p:n { @mainmatter } }
+      { \frontmatter \legacy_if_gset_false:n { @mainmatter } }   %% bìa, mục lục chạy trong nhóm
+  }
+\cs_new_protected:Npn \__igm_tsb_main:
+  {
+    \bool_if:NF \g__igm_tsb_body_bool
+      { \bool_gset_true:N \g__igm_tsb_body_bool \legacy_if:nF { @mainmatter } { \mainmatter } }
+  }
+
+%% Bìa: khối màu vát góc của trang mở chủ đề, phóng ra ba cạnh giấy. Nền trang được vẽ lúc xuất
+%% trang nên chữ phải được dựng thành hộp trước.
+\box_new:N \g__igm_tsb_title_box
+\box_new:N \g__igm_tsb_author_box
+\box_new:N \g__igm_tsb_foot_box
+\cs_new_protected:Npn \__igm_tsb_cover_box:Nn #1#2
+  {
+    \vbox_gset_top:Nn #1
+      {
+        \dim_set:Nn \hsize { \igmdim { text/width } - \igmdim { col/margin-w } }
+        \skip_zero:N \leftskip \skip_zero:N \parskip \dim_zero:N \parindent
+        \skip_set:Nn \rightskip { \c_zero_dim plus 1fil }
+        \int_set:Nn \hyphenpenalty { 10000 }
+        #2
+      }
+  }
+\cs_new_protected:Npn \__igm_tsb_draw_cover:
+  {
+    \igm@pageoverlay
+      {
+        \igm@shape
+          { x0 = { \c_zero_dim - \igmdim { page/bleed } } , y0 = { \c_zero_dim - \igmdim { page/bleed } } ,
+            x1 = { \igm@frameleft + \igmdim { text/width } } , y1 = { \igmdim { page/trim-h } * 3 / 5 } ,
+            corner = br , cx = { \igmdim { shp/chamfer-large } * 2 } , cy = { \igmdim { shp/chamfer-large } * 2 } ,
+            fill = igmTopic }
+        \__igm_text:nnnn { \igm@frameleft } { \igmdim { opener/top } * 2 } { left }
+          { \box_use:N \g__igm_tsb_title_box }
+        \__igm_text:nnnn { \igm@frameleft } { \igmdim { page/trim-h } * 7 / 10 } { left }
+          { \box_use:N \g__igm_tsb_author_box }
+        \__igm_text:nnnn { \igm@frameleft } { \igmdim { text/top } + \igmdim { text/height } } { left }
+          { \box_use:N \g__igm_tsb_foot_box }
+      }
+  }
+\BookDeclareRenderer{cover}
+  {
+    \__igm_tsb_front: \clearpage
+    \__igm_tsb_cover_box:Nn \g__igm_tsb_title_box
+      {
+        \noindent \igm@style { op-title } \BookValue{title} \par
+        \BookIfValueTF{subtitle}
+          { \skip_vertical:n { \igmdim { body/para } } \noindent \igm@style { op-head } \BookValue{subtitle} \par } { }
+      }
+    \__igm_tsb_cover_box:Nn \g__igm_tsb_author_box
+      { \noindent \igm@style { sec } \BookValue{author} \par }
+    \__igm_tsb_cover_box:Nn \g__igm_tsb_foot_box
+      { \noindent \igm@style { fig } \BookValue{publisher}
+        \BookIfValueTF{publisher}{ \BookIfValueTF{year}{ , ~ }{} }{} \BookValue{year} \par }
+    \thispagestyle { igmempty }
+    \hook_gput_next_code:nn { shipout/background } { \__igm_tsb_draw_cover: }
+    \null \clearpage
+  }
+%% tên mục lục cũng được in ở đầu các trang sau, lúc xuất trang
+\BookDeclareRenderer{toc}
+  {
+    \__igm_tsb_front:
+    \tl_gset:Ne \c_igm_string_contents_tl { \BookTitleOrName }
+    \igm@fullmeasure \tableofcontents \clearpage
+  }
+
+%% Mở chủ đề hay khám phá là vào thân sách, kể cả khi đứng trước chương đầu tiên.
+\clist_map_inline:nn { env/igmtopicopener/before , cmd/igmtopic/before }
+  { \AddToHook {#1} { \__igm_tsb_main: } }
+%% Màu theo chủ đề đang mở; sách không chia chủ đề thì mỗi chương một màu, lần lượt theo chín màu của gói.
+\cs_new_protected:Npn \__igm_tsb_colour:
+  {
+    \exp_args:Ne \igm@setpagetopic 
+      { \int_compare:nNnTF { \value{igmtopic} } > { 0 }
+          { \int_use:c { c@igmtopic } }
+          { \int_eval:n { \int_mod:nn { \BookValue{index} - 1 } { 9 } + 1 } } }
+    \xglobal \colorlet { tsbook-primary } { igmTopic }
+  }
+\cs_new_protected:Npn \__igm_tsb_chapter:nn #1#2 { \chapter [ short = {#1} ] {#2} \__igm_tsb_colour: }
+\cs_new_protected:Npn \__igm_tsb_plain:nn #1#2
+  {
+    \chapter * {#2}
+    \igm@markchapter { } {#1} \markright { }
+    \igm@tocline { igmback } { } {#1} { igmNeutral }
+    \igm@bodycolumn
+  }
+\cs_new_protected:Npn \__igm_tsb_heading:Nn #1#2
+  { \BookIfValueTF{short} { \BookWithValue{short} {#1} } { #1 {#2} } {#2} }
+\cs_new_protected:Npn \__igm_tsb_intro:
+  { \BookIfValueTF{intro} { \par \noindent \group_begin: \igm@font { summary } \BookValue{intro} \par \group_end: } { } }
+\BookDeclareRenderer{chapter}
+  {
+    \__igm_tsb_main:
+    \BookIfValueTF{number}
+      { \__igm_tsb_heading:Nn \__igm_tsb_chapter:nn {#1} }
+      { \__igm_tsb_heading:Nn \__igm_tsb_plain:nn {#1} }
+    \BookIfValueTF{image}
+      { \par \noindent \includegraphics [ width = \igmdim { col/body-w } ] { \BookValue{image} } \par } { }
+    \__igm_tsb_intro:
+  }
+%% Gói không đánh số mục; số của lõi đứng ở cột lề để tham chiếu "Mục 1.2" tìm được.
+\cs_new_protected:Npn \__igm_tsb_number:n #1
+  {
+    \BookIfValueTF{number}
+      { \hbox_overlap_left:n { \igm@font {#1} \color { igmTopic } \BookValue{number} \skip_horizontal:n { \igmdim { col/gap } } } }
+      { }
+  }
+\cs_new_protected:Npn \__igm_tsb_section:nn #1#2 { \section [ {#1} ] { \__igm_tsb_number:n { sec } #2 } }
+\BookDeclareRenderer{section} { \__igm_tsb_heading:Nn \__igm_tsb_section:nn {#1} \__igm_tsb_intro: }
+\BookDeclareRenderer[ignores={short}]{subsection}
+  {
+    \__igm_tsb_space:
+    \noindent \group_begin: \igm@font { toc-clabel } \color { igmInk } \__igm_tsb_number:n { toc-clabel } #1 \par \group_end:
+    \nobreak \use:c { @afterheading }
+  }
+
+%% ================================================================ khối nội dung
+\BookDeclareRenderer{objectives}
+  { \__igm_tsb_open:nnnn { ex-label } { igmInk } { igmTopic } { \BookTitleOrName } \begin{itemize} }
+  { \end{itemize} \__igm_tsb_close: }
+\clist_map_inline:nn { definition , theorem }
+  {
+    \BookDeclareRenderer{#1}
+      { \__igm_tsb_open:nnnn { ex-label } { igmInk } { igmTopic } { \__igm_tsb_name: } \__igm_tsb_title: }
+      { \__igm_tsb_close: }
+  }
+\BookDeclareRenderer{proof}
+  { \__igm_tsb_open:nnnn { ex-label } { igmNeutral } { } { \BookTitleOrName } }
+  { \__igm_tsb_close: }
+\BookDeclareRenderer{concept}
+  { \__igm_tsb_open:nnnn { ex-label } { igmWeBlue } { igmWeBlue } { \BookName } \__igm_tsb_title: }
+  { \__igm_tsb_close: }
+\BookDeclareRenderer{summary}
+  { \__igm_tsb_open:nnnn { ex-label } { igmSaRed } { igmSaRed } { \BookTitleOrName } }
+  { \__igm_tsb_close: }
+%% Ghi chú, gợi nhớ, tự nhắc lại: tên viết bằng phông chữ tay của lời ghi lề.
+\clist_map_inline:nn { cue , recall }
+  {
+    \BookDeclareRenderer{#1}
+      { \__igm_tsb_open:nnnn { callout } { \igm@rolecolour { callout } } { } { \BookTitleOrName } }
+      { \__igm_tsb_close: }
+  }
+\BookDeclareRenderer{note}
+  {
+    \__igm_tsb_open:nnnn { callout } { \igm@rolecolour { callout } } { } { \BookName }
+    \__igm_tsb_title: #1 \__igm_tsb_close:
+  }
+\BookDeclareRenderer{example}
+  { \__igm_tsb_string:nn { we_one } { \__igm_tsb_name: } \begin{igm@workedexample} \__igm_tsb_title: }
+  { \end{igm@workedexample} }
+
+%% ================================================================ hình
+\box_new:N \l__igm_tsb_figure_box
+\cs_new_protected:Npn \__igm_tsb_caption:
+  {
+    \igm@style { cap }
+    { \igm@font { tbl-head } \__igm_tsb_name: } \quad \BookValue{caption} \par
+  }
+%% hình trong bề rộng #1, chú thích ở dưới, thẳng mép trái
+\cs_new_protected:Npn \__igm_tsb_figure:n #1
+  {
+    \noindent \hbox_to_wd:nn {#1} { \hss \box_use:N \l__igm_tsb_figure_box \hss } \par
+    \nobreak \noindent \__igm_tsb_caption:   %% vào đoạn trước khi đổi màu, để không ngắt trang ở đó
+  }
+%% hình ở cột lề, chú thích ngang với đỉnh hình ở cột chữ
+\cs_new_protected:Npn \__igm_tsb_side_figure:
+  {
+    \hbox_set:Nn \l__igm_tsb_figure_box
+      { \box_move_down:nn { \box_ht:N \l__igm_tsb_figure_box - \igmdim { fig/marg-rise } }
+          { \box_use:N \l__igm_tsb_figure_box } }
+    \noindent
+    \hbox_overlap_left:n
+      { \box_use:N \l__igm_tsb_figure_box \skip_horizontal:n { \leftskip - \igmdim { ex/label-right } } }
+    \vbox_top:n
+      { \dim_set:Nn \hsize { \igmdim { col/body-w } } \skip_zero:N \leftskip \noindent \__igm_tsb_caption: }
+    \tex_vrule:D width \c_zero_dim height \c_zero_dim depth \box_dp:N \l__igm_tsb_figure_box \scan_stop:
+    \par
+  }
+\BookDeclareRenderer{figure}
+  {
+    \begin{lrbox}{\l__igm_tsb_figure_box}
+    \begin{varwidth}
+      { \BookCase{place} { {margin}{ \igmdim { col/margin-w } } {wide}{ \igmdim { text/width } } }
+          { \igmdim { col/body-w } } }
+  }
+  {
+    \end{varwidth} \end{lrbox}
+    \__igm_tsb_space:
+    \BookCase{place}
+      { {margin}{ \__igm_tsb_side_figure: }
+        {wide}{ \skip_zero:N \leftskip \__igm_tsb_figure:n { \igmdim { text/width } } } }
+      { \__igm_tsb_figure:n { \igmdim { col/body-w } } }
+    \__igm_tsb_space:
+  }
+
+%% ================================================================ tập bài và đề thi
+\BookDeclareRenderer[ignores={resume}]{exercise}
+  {
+    \__igm_tsb_string:nn { exercise } { \BookText{exercise} }
+    \begin{igm@exercise}
+    \__igm_tsb_title: \BookValue{lead}
+    \BookIfValueTF{lead} { \par \skip_vertical:n { ( \igmdim { ex/question } - \igmdim { ex/lead } ) / 2 } } { }
+  }
+  { \end{igm@exercise} }
+\cs_new_protected:Npn \__igm_tsb_info:nn #1#2
+  { \BookIfValueTF{#1} { \BookText{#2} : \nobreakspace \BookValue{#1} \quad } { } }
+\BookDeclareRenderer{exam}
+  {
+    \BookIfValueTF{title}
+      { \__igm_tsb_string:nn { sa } { \BookValue{title} } \cs_set:Npn \theigmassessment { } }
+      { \__igm_tsb_string:nn { sa } { \BookName } }
+    \begin{igm@assessment}
+    \igm@font { ex-body }
+    \__igm_tsb_info:nn { code } { code } \__igm_tsb_info:nn { time } { time } \__igm_tsb_info:nn { marks } { total }
+    \par
+    \skip_vertical:n { \igmdim { ex/question } - \igmdim { ex/lead } }
+  }
+  { \end{igm@assessment} }
+%% câu hỏi đứng ngoài tập bài dùng cột của tập bài
+\BookDeclareRenderer[ignores={level}]{question}
+  {
+    \bool_if:NF \l__igm_in_questions_bool
+      {
+        \par
+        \igm@questioncontext { \igmdim { q/num-x } } { \igmdim { q/text-x } }
+          { \igmdim { parts/ex-origin } } { \igmdim { parts/ex-width } } { igmExPurple }
+        \__igm_ex_text_settings:
+      }
+    \int_gincr:N \g__igm_tsb_target_int
+    \igm@question
+    \BookIfValueTF{marks} { \emph { ( \BookValue{marks} \nobreakspace \BookText{marks} ) } \c_space_tl } { }
+    \__igm_tsb_title:
+  }
+  { \par }
+\newlist { igm@tsbparts } { enumerate } { 2 }
+\cs_new_protected:Npn \__igm_tsb_part:n #1
+  { \group_begin: \igm@font { ex-num } \color { \l__igm_qcolour_tl } #1 \group_end: }
+\use:e
+  {
+    \exp_not:N \setlist [ igm@tsbparts ]
+      { align = left , labelindent = \dim_use:N \c_zero_dim , labelsep = \dim_use:N \c_zero_dim ,
+        labelwidth = \dim_eval:n { \igmdim { q/label-gap } } , leftmargin = \dim_eval:n { \igmdim { q/label-gap } } ,
+        nosep }
+  }
+\setlist [ igm@tsbparts , 1 ] { label = \__igm_tsb_part:n { \alph * } }
+\setlist [ igm@tsbparts , 2 ] { label = \__igm_tsb_part:n { \roman * } }
+\BookDeclareRenderer{parts} { \begin{igm@tsbparts} } { \end{igm@tsbparts} }
+
+%% Phương án: chữ cái đậm không dấu chấm như số câu (CF-21); phương án đúng nằm trong ô màu.
+\cs_new_protected:Npn \__igm_tsb_letter:nn #1#2
+  {
+    \hbox_to_wd:nn { \igmdim { q/label-gap } + \igmdim { text/thin-space } }
+      {
+        \igm@font { ex-num }
+        \BookIfTrueTF{state}
+          { \str_if_eq:nnTF {#1} { mcq }
+              { \dim_set:Nn \fboxsep { \igmdim { text/thin-space } } \hbox_overlap_right:n
+                  { \skip_horizontal:n { \c_zero_dim - \fboxsep } \colorbox { \l__igm_qcolour_tl } { \color { igmPaper } #2 } } }
+              { \color { \l__igm_qcolour_tl } #2 } }
+          { \color { \l__igm_qcolour_tl } #2 }
+        \hss
+      }
+  }
+\cs_new_protected:Npn \__igm_tsb_mcq:nn #1#2
+  { \BookPlaceChoice[\leftskip]{4}{ \__igm_tsb_letter:nn { mcq } {#1} }{#2} }
+\cs_new_protected:Npn \__igm_tsb_tf:nnn #1#2#3
+  {
+    \BookPlaceChoice[\leftskip]{1}{ \__igm_tsb_letter:nn { tf } {#2} }
+      { #3 \tl_if_blank:nF {#1} { \c_space_tl { \igm@font { ex-num } \color { \l__igm_qcolour_tl } ( \BookText{#1} ) } } }
+  }
+\BookDeclareRenderer{choice}
+  {
+    \BookCase{kind}
+      { {tf}{ \BookWithValue{number}{ \BookWithValue{state}{ \__igm_tsb_tf:nnn } } {#1} } }
+      { \BookWithValue{number}{ \__igm_tsb_mcq:nn } {#1} }
+  }
+
+%% ================================================================ gợi ý, đáp án, lời giải
+\BookDeclareRenderer{hint} { \__igm_tsb_reply:nn { \l__igm_qcolour_tl } { \BookTitleOrName . } } { \par }
+\BookDeclareRenderer{answer} { \__igm_tsb_reply:nn { \l__igm_qcolour_tl } { \BookName : } #1 \par }
+%% Ví dụ của gói không ngắt trang giữa chừng; lời giải thì được, để ví dụ dài không tràn trang.
+\BookDeclareRenderer{solution}
+  {
+    \par
+    \BookCase{owner}
+      { {question}{ \__igm_tsb_reply:nn { \l__igm_qcolour_tl } { \BookTitleOrName . } } }
+      {
+        \use:c { addpenalty } { - \use:c { @highpenalty } }
+        \bool_set_false:N \l__igm_in_we_bool \int_zero:N \interlinepenalty
+        \__igm_tsb_reply:nn { igmWeBlue } { \BookTitleOrName . }
+      }
+    #1 \par
+  }
+\cs_new_protected:Npn \__igm_tsb_set:n #1
+  { \tl_if_blank:nF {#1} { \__igm_tsb_space: \noindent \igmkeyterm {#1} \par \nobreak } }
+\BookDeclareRenderer{solutions}
+  {
+    \exp_args:Ne \section { \BookTitleOrName }
+    \BookMapSolutions
+      {
+        \__igm_tsb_set:n {##1}
+        \__igm_tsb_open:nnnn { ex-label } { igmExPurple } { } {##2}
+        \tl_if_blank:nF {##3} { \emph { (##3) } \c_space_tl }
+        \ignorespaces ##4 \par
+      }
+  }
+\BookDeclareRenderer{answers}
+  {
+    \exp_args:Ne \section { \BookTitleOrName }
+    \BookMapAnswers
+      {
+        \__igm_tsb_set:n {##1}
+        \leavevmode \mbox { \__igm_tsb_runin:nn { igmExPurple } {##2} ##3 } \hskip 2em plus 1em \relax
+      }
+    \par
+  }

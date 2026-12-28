@@ -1,0 +1,76 @@
+% mcs-fontprofile-free.def — hồ sơ font tự do (ADR-002; plan-001, D5).
+% Đây là font THẾ. Chỉ Times (TeX Gyre Termes) khớp metric; các họ khác khác hình chữ gốc.
+% Hệ số được khớp ở mốc M3 (tests/scripts/survey_fonts.py): cỡ theo chiều cao chữ,
+% độ giãn ngang theo bề rộng. Kiểm lại bằng tests/scripts/verify_type.py.
+\ProvidesFile{mcs-fontprofile-free.def}[2026/11/29 v0.2 mcs free font profile]
+
+\setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+
+% Mặt chữ: \mcs@declareface{tên}{tên file hoặc họ}{tuỳ chọn fontspec}
+\mcs@declareface{serif}{texgyretermes}{Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic}
+\mcs@declareface{slab-bold}{RobotoSlab-Bold.otf}{}   % Apache 2.0 / OFL (gói roboto)
+\mcs@declareface{slab}{RobotoSlab-Regular.otf}{}
+% Chỉ cho chữ trắng trên tab (ADR-004): đậm gần bản gốc hơn Roboto Slab Bold.
+\mcs@declareface{slab-black}{AlphaSlabOne-Regular.otf}{}  % OFL (gói alfaslabone)
+\mcs@declareface{sans-heavy}{LibreFranklin-ExtraBold.otf}{}  % OFL
+\mcs@declareface{sans-bold}{LibreFranklin-Bold.otf}{}
+\mcs@declareface{sans}{LibreFranklin}{Extension=.otf, UprightFont=*-Regular, BoldFont=*-Bold,
+  ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic}
+\mcs@declareface{condensed}{RobotoCondensed-Regular.otf}{}
+% Hai phông dưới thiếu nhiều chữ Việt (ư, ạ, ế...); src/assets/fonts/ bù đúng các chữ đó.
+\directlua{
+  for name, file in pairs{mcshand="ComicNeueViet-Regular.otf", mcsrounded="QTVagaRoundViet-Bold.otf"} do
+    local path = kpse.find_file(file, "tex")
+    if not path then texio.write_nl("mcs: khong thay " .. file .. ", mot so chu Viet se mat") end
+    luaotfload.add_fallback(name, { path and ("[" .. path .. "]:mode=node;") })
+  end
+}
+\mcs@declareface{rounded}{QTVagaRound-Bold.otf}{RawFeature={fallback=mcsrounded}}    % OFL / GPL2+ (gói qualitype)
+\mcs@declareface{hand}{ComicNeue-Regular.otf}{RawFeature={fallback=mcshand}}  % OFL; CHƯA khớp số đo, chờ duyệt
+
+% Kiểu chữ: \mcs@declaretype{tên}{mặt chữ}{cỡ U}{baseline U}{giãn ngang}
+\mcs@declaretype{body}{serif}{20}{24}{1}
+\mcs@declaretype{body-bold}{serif}{20}{24}{1}
+\mcs@declaretype{toc-sec}{serif}{18.97}{26.05}{1}
+\mcs@declaretype{index}{serif}{15.97}{20.04}{1}
+\mcs@declaretype{toc-ch}{slab-bold}{18.82}{26.05}{1.1}
+% Số trang trong mục lục: chữ số bản gốc hẹp hơn, khớp theo trung vị mọi số trang tr.3-4 (M4).
+\mcs@declaretype{toc-pnum}{serif}{18.97}{26.05}{0.973}
+\mcs@declaretype{toc-pnum-ch}{slab-bold}{18.82}{26.05}{1.049}
+\mcs@declaretype{hero}{slab-bold}{33.01}{39.6}{1.054}
+\mcs@declaretype{toc-tab}{slab-black}{19.88}{24}{0.992}
+\mcs@declaretype{boxtab}{slab-black}{30.35}{36.4}{0.999}
+\mcs@declaretype{extab}{slab-bold}{20.08}{24.1}{1.061}
+\mcs@declaretype{ch}{slab-bold}{49.45}{59.3}{1.089}
+\mcs@declaretype{runch}{slab}{18.61}{22}{0.938}
+\mcs@declaretype{h-sans}{sans-heavy}{22.11}{28}{1.086}
+\mcs@declaretype{sec}{sans-heavy}{27.62}{27.5}{1.077}
+\mcs@declaretype{minor}{sans-heavy}{18.12}{21.7}{0.997}
+\mcs@declaretype{panel-h}{sans-heavy}{21.85}{26.2}{1.029}
+\mcs@declaretype{boxsans}{sans}{18.23}{24}{1.041}
+\mcs@declaretype{call}{sans}{16.51}{22}{1.045}
+\mcs@declaretype{sign}{sans-bold}{18.03}{21.6}{1.026}
+\mcs@declaretype{call-label}{sans-bold}{16.51}{22}{1.045}
+\mcs@declaretype{folio}{sans-bold}{20.35}{22}{0.927}
+\mcs@declaretype{table-sm}{condensed}{14.94}{22}{0.998}
+\mcs@declaretype{table}{condensed}{17.48}{24}{0.985}
+\mcs@declaretype{ch-badge}{rounded}{60}{60}{1}  % số chương trong hình giữ chỗ
+\mcs@declaretype{calltitle}{rounded}{25.9}{31.1}{1.008}
+
+% Chữ thân của trang giới thiệu: cùng cỡ và cùng nhịp với thân chương (VR-BODY).
+\mcs@declaretype{body-intro}{serif}{20}{24}{1}
+% Nhãn đầu mục CMP-15: trong bản mẫu hẹp hơn Times Bold ≈3,7% (trung vị 13 nhãn của tr.5, M5);
+% nhãn "A note from the author:" thì không (body-bold).
+\mcs@declaretype{runin}{serif}{20}{24}{0.963}
+
+% Chưa có mẫu đủ để khớp (giá trị tạm, chưa kiểm chứng):
+\mcs@declaretype{qnum}{sans-bold}{18}{22}{1}       % số trong hộp CMP-16, chữ số cao ≈13U
+\mcs@declaretype{q-number}{sans-heavy}{18}{24}{1}  % TYP-NUM, đối chiếu trên tr.33
+\mcs@declaretype{q-label}{sans-bold}{18}{24}{1}    % TYP-SUB
+\mcs@declaretype{runch-num}{sans-bold}{19}{22}{1}  % số chương trên tab chạy
+\mcs@declaretype{hand}{hand}{18}{20}{1}            % bóng thoại
+\mcs@declaretype{hand-sm}{hand}{15}{15.6}{1}       % bóng thoại chữ nhỏ (tr.15)
+
+\endinput

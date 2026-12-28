@@ -1,0 +1,113 @@
+%% sm-examiner.sty -- solution-03-thpt: góc giám khảo, cảnh báo, mở rộng
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{sm-examiner}[2026/11/16 v1.3 solution-03-thpt: examiner]
+
+%% ----------------------------------------------------------------------
+%% 35. Van ban nhan goc giam khao (co the \renewcommand de doi)
+%% ----------------------------------------------------------------------
+\newcommand{\smtxt@trap}{BẪY MẤT ĐIỂM}
+\newcommand{\smtxt@wrongl}{SAI:}
+\newcommand{\smtxt@rightl}{CHUẨN:}
+\newcommand{\smtxt@extend}{MỞ RỘNG \& TỔNG QUÁT HÓA}
+\newcommand{\smtxt@general}{CÔNG THỨC TỔNG QUÁT}
+\newcommand{\smtxt@similar}{TỰ LUYỆN}
+\newcommand{\smtxt@fastans}{ĐÁP SỐ NHANH:}
+
+%% ----------------------------------------------------------------------
+%% 36. Icon cham than (canh bao) va icon mui ten di len (mo rong)
+%% ----------------------------------------------------------------------
+\newcommand{\sm@excl}[2]{%
+  \tikz[baseline=-0.55ex,sharp corners]{%
+    \fill[#1,rounded corners=\sm@tk{R@s}{1.3pt}] (0,0.2) -- (-0.19,-0.13) -- (0.19,-0.13) -- cycle;
+    \draw[#2,line width=0.9pt,line cap=round] (0,0.09) -- (0,-0.03);
+    \fill[#2] (0,-0.085) circle (0.026);}}
+
+\newcommand{\sm@upicon}{%
+  \tikz[baseline=-0.55ex,sharp corners]{%
+    \fill[white] (0,0) circle (0.16);
+    \draw[smPrimary,line width=0.9pt,line cap=round,line join=round]
+      (-0.07,-0.07) -- (0.07,0.07) (0.005,0.075) -- (0.075,0.075) -- (0.075,0.005);}}
+
+%% ----------------------------------------------------------------------
+%% 37. Hop canh bao loi sai va bay mat diem oan:
+%%        \begin{smtrap}{Ten loi sai hoc sinh hay mac}
+%%           \smwrong[0.25]{Lap luan sai / quen dieu kien}      (diem tru tuy chon)
+%%           \smright{Cach trinh bay chuan xac de dat diem toi da}
+%%        \end{smtrap}
+%%     Vien do smScore net dut, vat hai goc doi dien, tieu de hong nhat co icon cham than.
+%% ----------------------------------------------------------------------
+% kieu container: outlined (modern) / dashed (classic)
+\newenvironment{smtrap}[1]{%
+  \par\Needspace{7\baselineskip}%
+  \tcolorbox[enhanced,sm trap look,colback=smScore!\sm@tk{T@1}{4},
+    colbacktitle=smScore!\sm@tk{T@2}{12},coltitle=smScore,fonttitle=\sm@sf\small,
+    title={\sm@excl{smScore}{white}\hspace{6pt}\smtxt@trap\ \textperiodcentered\ #1},
+    left=\sm@tk{S@4}{11pt},right=\sm@tk{S@4}{11pt},top=\sm@sp{\sm@tk{S@2}{7pt}},bottom=\sm@sp{\sm@tk{S@3}{8pt}},toptitle=\sm@sp{\sm@tk{S@1}{3.5pt}},bottomtitle=\sm@sp{\sm@tk{S@1}{3.5pt}},
+    before skip=\sm@sp{\sm@tk{S@3}{10pt}},after skip=\sm@sp{\sm@tk{S@3}{8pt}}]%
+}{%
+  \endtcolorbox
+}
+
+\newcommand{\smwrong}[2][]{%
+  \par\vskip\sm@tk{S@1}{3pt}\noindent\begingroup\setlength{\fboxsep}{5pt}%
+  \colorbox{smTrapRowW}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \sm@cross\,{\sm@sf\small\color{smScore}\smtxt@wrongl}\ #2%
+    \ifblank{#1}{}{\unskip\nobreak\hskip6pt plus 1fill\relax\sm@scorepill{-#1}}}}%
+  \endgroup\par}
+
+\newcommand{\smright}[1]{%
+  \par\vskip\sm@tk{S@1}{3pt}\noindent\begingroup\setlength{\fboxsep}{5pt}%
+  \colorbox{smTrapRowR}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \sm@check\,{\sm@sf\small\color{smAnswerText}\smtxt@rightl}\ #1}}%
+  \endgroup\par}
+
+%% ----------------------------------------------------------------------
+%% 38. Hop mo rong va bai toan tuong tu tu luyen (dat cuoi cac cau VDC):
+%%        \begin{smextend}{Huong phat trien bai toan}
+%%           van ban dan dat
+%%           \smgeneral{Cong thuc tong quat}
+%%           \smsimilar{De bai tuong tu}{Dap so nhanh}     (danh so tu dong)
+%%        \end{smextend}
+%% ----------------------------------------------------------------------
+\newcounter{smsim}
+
+% kieu container: headerbar
+\newenvironment{smextend}[1]{%
+  \par\Needspace{8\baselineskip}\setcounter{smsim}{0}%
+  \tcolorbox[enhanced,breakable,colframe=smPrimary,colback=smPrimary!\sm@tk{T@1}{3},
+    colbacktitle=smPrimary,coltitle=white,fonttitle=\sm@sf\small,
+    title={\sm@upicon\hspace{6pt}\smtxt@extend\ \textperiodcentered\ #1},
+    boxrule=\sm@tk{B@base}{1pt},arc=\sm@tk{R@s}{3pt},left=\sm@tk{S@4}{11pt},right=\sm@tk{S@4}{11pt},top=\sm@sp{\sm@tk{S@2}{7pt}},bottom=\sm@sp{\sm@tk{S@3}{8pt}},
+    toptitle=\sm@sp{\sm@tk{S@1}{3.5pt}},bottomtitle=\sm@sp{\sm@tk{S@1}{3.5pt}},before skip=\sm@sp{\sm@tk{S@3}{10pt}},after skip=\sm@sp{\sm@tk{S@3}{8pt}}]%
+}{%
+  \endtcolorbox
+}
+
+\newcommand{\smgeneral}[2][\smtxt@general]{%
+  \par\vskip\sm@tk{S@2}{5pt}\noindent\hfil
+  \tcbox[enhanced,colback=white,colframe=smPrimary,boxrule=\sm@tk{B@base}{0.9pt},arc=\sm@tk{R@s}{3pt},
+    left=\sm@tk{S@4}{12pt},right=\sm@tk{S@4}{12pt},top=\sm@sp{\sm@tk{S@2}{6pt}},bottom=\sm@sp{\sm@tk{S@2}{7pt}},on line]{%
+    \begin{tabular}{@{}c@{}}
+      {\sm@sf\sm@fs{\sm@tk{F@caption}{7}}{9}\color{smPrimary}#1}\\[3pt]
+      {\large$\displaystyle #2$}
+    \end{tabular}}%
+  \hfil\par\vskip\sm@tk{S@1}{4pt}}
+
+\newcommand{\smsimilar}[2]{%
+  \stepcounter{smsim}%
+  \par\vskip\sm@tk{S@2}{5pt}\noindent\begingroup
+  \setlength{\fboxsep}{7pt}\setlength{\fboxrule}{0.7pt}%
+  \fcolorbox{smPrimary!35}{white}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+    \tikz[baseline=(smsb.base)]\node[fill=smPrimary,text=white,rounded corners=\sm@tk{R@s}{3pt},
+      inner xsep=6pt,inner ysep=2.4pt,font=\sm@sf\sm@fs{\sm@tk{F@caption}{7.5}}{8}](smsb){%
+      \smtxt@similar\ \thesmsim};\hspace{7pt}#1%
+    \par\vskip\sm@tk{S@2}{5pt}\noindent
+    \colorbox{smAnswer!\sm@tk{T@2}{10}}{\ {\sm@sf\small\color{smAnswerText}\smtxt@fastans}\
+      {\normalfont\sffamily\small\color{smPrimary}#2}\ }}}%
+  \endgroup\par}
+
+
+%% ======================================================================
+%%  BAI TOAN THUC TE, TOI UU HOA VA LIEN MON (mo hinh hoa 3 giai doan)
+%% ======================================================================
+\endinput

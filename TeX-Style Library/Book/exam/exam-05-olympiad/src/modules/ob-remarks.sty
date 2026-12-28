@@ -1,0 +1,152 @@
+%% ob-remarks.sty -- exam-05-olympiad: nhận xét, bổ đề, khẳng định, hình cạnh đề, mốc điểm
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ob-remarks}[2026/11/09 v2.1 exam-05-olympiad: remarks]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 19. NHẬN XÉT / MỞ RỘNG / BÌNH LUẬN / TỔNG QUÁT / TƯƠNG TỰ
+%%     Đặt ở cấp bài toán (ngoài solution) thì được định tuyến sang Phần 2,
+%%     in sau các lời giải của bài đó.  Đặt trong solution thì tự nhiên nằm
+%%     trong lời giải.  Mỗi môi trường nhận một tham số tuỳ chọn [tiêu đề].
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newtcolorbox{ob@remarkbox}[1][]{enhanced,breakable,colback=ob@tinta,colframe=ob@accent!45,%
+  boxrule=0.4pt,arc=3.5pt,outer arc=3.5pt,left=11pt,right=11pt,top=7pt,bottom=7pt,%
+  before skip=10pt plus 3pt,after skip=10pt plus 3pt,parbox=false,#1}
+
+\newcommand\ob@defnote[4]{% #1 tên, #2 macro nhãn, #3 biểu tượng, #4 khoá tcolorbox
+  \NewDocumentEnvironment{ob@r@#1}{O{}}{%
+    \begin{ob@remarkbox}[#4]%
+    \noindent\csname ob@icon@#3\endcsname\enspace
+    {\sffamily\bfseries\color{ob@main}\ifblank{##1}{#2}{##1}}%
+    \par\nobreak\vspace{3pt}\noindent\ignorespaces
+  }{\end{ob@remarkbox}}}
+\ob@defnote{remark}{\ob@remarklabel}{bulb}{}
+\ob@defnote{extension}{\ob@extlabel}{pencil}{}
+\ob@defnote{commentary}{\ob@commentlabel}{comment}{}
+\ob@defnote{generalization}{\ob@genlabel}{spark}%
+  {colback=ob@tint,colframe=ob@main!45,borderline west={2pt}{0pt}{ob@main}}
+
+% Bài toán tương tự (tự luyện) kèm đáp số ngắn:  [dapso={...}]  hoặc [tieude=...]
+\pgfkeys{%
+  /ob/sim/tieude/.store in=\ob@s@title, /ob/sim/title/.store in=\ob@s@title,
+  /ob/sim/dapso/.store in=\ob@s@ans,    /ob/sim/ans/.store in=\ob@s@ans,
+  /ob/sim/.unknown/.code={\expandafter\def\expandafter\ob@s@title\expandafter{\pgfkeyscurrentname}}}
+\NewDocumentEnvironment{ob@r@similarprob}{O{}}{%
+  \def\ob@s@title{\ob@simlabel}\def\ob@s@ans{}%
+  \pgfkeys{/ob/sim/.cd,#1}%
+  \begin{ob@remarkbox}[colback=white,colframe=ob@accent,borderline west={2pt}{0pt}{ob@accent}]%
+  \noindent\ob@icon@target\enspace{\sffamily\bfseries\color{ob@main}\ob@s@title}%
+  \par\nobreak\vspace{3pt}\noindent\ignorespaces
+}{%
+  \ifx\ob@s@ans\@empty\else
+    \par\nobreak\vspace{4pt}\noindent\hfill
+    {\sffamily\small\bfseries\color{ob@accent}\ob@answerlabel:}\enspace\ob@s@ans\par
+  \fi
+  \end{ob@remarkbox}}
+% Tên công khai: định tuyến sang phần lời giải hoặc in tại chỗ.
+\NewDocumentEnvironment{obremark}{!O{}}{\ob@env@begin{note}{remark}{#1}}{\ob@env@end}
+\NewDocumentEnvironment{obextension}{!O{}}{\ob@env@begin{note}{extension}{#1}}{\ob@env@end}
+\NewDocumentEnvironment{obcommentary}{!O{}}{\ob@env@begin{note}{commentary}{#1}}{\ob@env@end}
+\NewDocumentEnvironment{obgeneralization}{!O{}}{\ob@env@begin{note}{generalization}{#1}}{\ob@env@end}
+\NewDocumentEnvironment{obsimilarprob}{!O{}}{\ob@env@begin{note}{similarprob}{#1}}{\ob@env@end}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 20. BỔ ĐỀ, KHẲNG ĐỊNH (claim), CHỨNG MINH KHẲNG ĐỊNH (proofofclaim)
+%%     lemma : đánh số theo bài (Bổ đề 1.1, 1.2, ...)
+%%     claim : đánh số 1, 2, ... và RESET ở mỗi lời giải / hướng dẫn
+%%     proofofclaim : kết thúc bằng $\diamondsuit$ (khác $\square$ của lời giải)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newtheoremstyle{obstyle}%
+  {8pt plus 2pt minus 2pt}{8pt plus 2pt minus 2pt}{\itshape}{0pt}%
+  {\bfseries\color{ob@main}}{.}{0.6em}%
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ \normalfont\color{ob@gray}(#3)}}
+\newtheoremstyle{obclaim}%
+  {7pt plus 2pt minus 2pt}{5pt plus 2pt minus 2pt}{\normalfont}{0pt}%
+  {\sffamily\bfseries\color{ob@accent}}{.}{0.6em}%
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ \normalfont\color{ob@gray}(#3)}}
+% Khai báo ở cuối phần mở đầu: nếu người dùng đã tự định nghĩa thì giữ bản của họ.
+% (\newtheorem qua hyperref đặt lại \theH...; phải định nghĩa neo SAU nó.)
+\AtEndPreamble{%
+  \ifcsundef{ob@lemma}{%
+    \theoremstyle{obstyle}%
+    \newtheorem{ob@lemma}{\ob@lemmalabel}%
+    \renewcommand\theob@lemma{\ifob@opt@fullref\arabic{ob@e}.\fi\arabic{obproblem}.\arabic{ob@lemma}}%
+    \def\theHob@lemma{ans.\arabic{ob@uid}.lem.\arabic{ob@lemma}}%
+  }{\ob@info{userthm}{ob@lemma}{}}%
+  \ifcsundef{obclaim}{%
+    \theoremstyle{obclaim}%
+    \newtheorem{obclaim}{\ob@claimlabel}%
+    \def\theHobclaim{ans.\arabic{ob@uid}.claim.\arabic{obclaim}}%
+    \renewcommand\theobclaim{\arabic{obclaim}}%
+  }{\ob@info{userthm}{obclaim}{}}%
+}
+\AtBeginDocument{\renewcommand\proofname{\ob@proofname}}
+\newenvironment{obproofofclaim}[1][\ob@claimproofname\ \theobclaim]{%
+  \begin{proof}[#1]\renewcommand\qedsymbol{\ob@claimqed}}{\end{proof}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 21. HÌNH VẼ CẠNH ĐỀ BÀI / LỜI GIẢI:  probfigure  và  \ob@probfig
+%%     Hai minipage đặt ngang nhau: chữ bên trái, hình bên phải.  Không dùng
+%%     float / wrapfig nên đứng vững trong tcolorbox và không bao giờ đè chữ;
+%%     khối được giữ nguyên vẹn (không tách trang giữa chữ và hình).
+%%       \begin{obprobfigure}[0.38]{ <mã tikz> }  nội dung bài toán  \end{obprobfigure}
+%%       \ob@probfig[0.38]{ nội dung }{ <mã tikz> }
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newsavebox\ob@pfbox
+\newlength\ob@pfw
+\NewDocumentEnvironment{obprobfigure}{O{0.38} +m}{%
+  \par\addvspace{4pt}\ob@needspace{8\baselineskip}%
+  \setlength\ob@pfw{\dimexpr#1\linewidth\relax}%
+  \sbox\ob@pfbox{\begin{minipage}[c]{\ob@pfw}\centering\vspace{0pt}#2\end{minipage}}%
+  \noindent\begin{minipage}[c]{\dimexpr\linewidth-\ob@pfw-1.4em\relax}%
+  \setlength\parindent{0pt}\ob@nofloats\ignorespaces
+}{%
+  \par\end{minipage}\hfill\usebox\ob@pfbox\par\addvspace{4pt}}
+\NewDocumentCommand\ob@probfig{O{0.38} +m +m}{%
+  \begin{obprobfigure}[#1]{#3}#2\end{obprobfigure}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 22. MỐC ĐIỂM (SCORE) VÀ THANG ĐIỂM (markscheme)
+%%     \obscore{1.0}  : mốc +1.0đ nằm ở lề ngoài, ngay hàng đang gõ (dùng được
+%%                    trong align, tabular, đoạn văn...).  Tổng các mốc của một
+%%                    lời giải được TỰ KIỂM TRA với điểm của bài (cảnh báo trong
+%%                    log nếu lệch).
+%%     markscheme   : bảng thang điểm vắn tắt, mỗi dòng  \obmarkitem{điểm}{ý chấm}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% (amsmath chạy nội dung ô của align hai lần: một lần đo, một lần in; \ifmeasuring@
+%  chặn lần đo để mốc điểm không bị cộng đôi.)
+\newcommand\ob@ifdry[2]{%
+  \ifmeasuring@ #1\else
+    \ifx\@footnotetext\TX@trial@ftn #1\else #2\fi
+  \fi}
+\NewDocumentCommand\obscore{m}{\ob@ifdry{}{\ob@score@real{#1}}}
+\newcommand\ob@score@real[1]{%
+  \ob@scoreadd{#1}%
+  \ifob@opt@marks
+    \ifvmode
+      % Giữa hai khối: không sinh dòng trống, nhãn bám vào dòng ngay phía trên
+      \nointerlineskip\hbox to\z@{\raise\dp\strutbox\hbox{\ob@margintag{+#1\ob@scoreunit}}\hss}%
+      \nointerlineskip
+    \else
+      \ob@margintag{+#1\ob@scoreunit}%
+    \fi
+  \fi}
+\newtcolorbox{ob@markbox}{enhanced,colback=white,colframe=ob@rule,boxrule=0.4pt,%
+  sharp corners,left=9pt,right=9pt,top=5pt,bottom=5pt,%
+  before skip=9pt plus 2pt,after skip=9pt plus 2pt,parbox=false}
+\NewDocumentEnvironment{obmarkscheme}{}{%
+  \ob@msreset
+  \ob@needspace{7\baselineskip}%
+  \begin{ob@markbox}%
+  \noindent{\sffamily\bfseries\small\color{ob@main}\ob@markschemelabel}\par\nobreak
+  \vspace{3pt}}{%
+  \par\nobreak\vspace{2pt}{\color{ob@rule}\hrule height0.4pt}\vspace{3pt}%
+  \noindent\hfill{\sffamily\bfseries\small\color{ob@main}\ob@totalshort:\enspace
+    \ob@msshow\ob@scoreunit}\par
+  \end{ob@markbox}}
+\newcommand\obmarkitem[2]{%
+  \ob@msadd{#1}%
+  \par\noindent
+  \parbox[t]{\dimexpr\linewidth-1.7cm\relax}{\raggedright\small\strut #2\strut}%
+  \hfill\parbox[t]{1.5cm}{\raggedleft\small\strut\textcolor{ob@accent}{\sffamily\bfseries
+    +#1\ob@scoreunit}}\par\vspace{1pt}}
+\endinput

@@ -1,0 +1,216 @@
+%% sm-tokens.sty -- solution-03-thpt: token thiết kế, phông, bảng màu, khổ giấy, gói đồ họa, nhãn
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{sm-tokens}[2026/11/16 v1.3 solution-03-thpt: tokens]
+
+%% ----------------------------------------------------------------------
+%% 0e. Token thiet ke (ke hoach 02, P2). Moi gia tri hinh hoc (ban kinh, vien, dem, khoang cach, tint,
+%%     co chu nho) di qua \sm@tk{<token>}{<gia tri cu>}:
+%%        look=modern  -> gia tri cua token (bang duoi, doi bang \sm@settoken)
+%%        look=classic -> <gia tri cu> (v1.2 giong het tung diem anh)
+%%     tests\tokenize.py thay hang loat theo tests\token_map.json; tests\tokens.ps1 dem so token/ngoai le.
+%%       R@s R@m          ban kinh bo goc nho / vua
+%%       B@hair B@base B@strong   do day vien 0.5 / 1 / 1.5 pt
+%%       S@1 S@2 S@3 S@4  khoang cach 3 / 5.5 / 9 / 12 pt (P7: S@2 5.5 de trang banner khong tran) (luoi 3pt: hop voi gian dong ~13.6pt cua chu 11pt;
+%%                        chon theo thuc nghiem: luoi 4pt/8pt/12pt lam demo dai them 3 trang)
+%%       T@1 T@2 T@3      tint nen % : 6 / 12 / 20
+%%       F@caption F@label  co chu nho (pt, bi kep boi \sm@minfs): 8 / 9   (P5)
+%%       F@h2 F@h1          huy hieu CAU 13pt / ten de tren banner 20pt (look modern; classic: 11pt / 19pt)
+%% ----------------------------------------------------------------------
+% Dieu kien nam TRONG \csname (khong de lai \if hoat o ngoai): dung duoc trong gia tri khoa cua TikZ/pgf.
+\newcommand{\smK@c}[2]{#2}
+\newcommand{\smK@m}[2]{\csname smT@#1\endcsname}
+\newcommand{\sm@tk}[2]{\csname smK@\ifsm@classic c\else m\fi\endcsname{#1}{#2}}
+% (ten co chu so nen dung \csdef; \sm@tk goi qua \csname)
+\csdef{smT@R@s}{3pt}\csdef{smT@R@m}{6pt}
+\csdef{smT@B@hair}{0.5pt}\csdef{smT@B@base}{1pt}\csdef{smT@B@strong}{1.5pt}
+\csdef{smT@S@1}{3pt}\csdef{smT@S@2}{5.5pt}\csdef{smT@S@3}{9pt}\csdef{smT@S@4}{12pt}
+\csdef{smT@T@1}{6}\csdef{smT@T@2}{12}\csdef{smT@T@3}{20}
+\csdef{smT@F@caption}{8}\csdef{smT@F@label}{9}\csdef{smT@F@h2}{13}\csdef{smT@F@h1}{20}% \sm@settoken{R@m}{8pt} : doi gia tri token (chi tac dung voi look=modern); khoa sai -> [TOKEN-KEY]
+\newcommand{\sm@settoken}[2]{%
+  \@ifundefined{smT@#1}%
+    {\PackageError{solution-03-thpt}{[TOKEN-KEY] Khong co token `#1'}%
+       {Token hop le: R@s R@m B@hair B@base B@strong S@1 S@2 S@3 S@4 T@1 T@2 T@3 F@caption F@label F@h2 F@h1}}%
+    {\expandafter\renewcommand\csname smT@#1\endcsname{#2}}}
+% \sm@setcolor{smPrimary}{RGB}{20,50,95} : dat mau SAU khi theme duoc ap dung (khong bi theme ghi de).
+% Chay trong preamble; hieu luc tai \begin{document}.
+\def\sm@coloroverrides{}
+\newcommand{\sm@setcolor}[3]{\g@addto@macro\sm@coloroverrides{\definecolor{#1}{#2}{#3}\@ifundefined{sm@alias@#1}{}{\csname sm@alias@#1\endcsname}}}
+
+% \sm@settext{trap}{BAY MAT DIEM} : doi nhan co dinh \smtxt@<khoa> ma khong can \makeatletter.
+% Khoa hop le = phan sau \smtxt@ (vi du code, quickkey, trap, extend, lcdlabel, abNB, exweights).
+\newcommand{\sm@settext}[2]{%
+  \@ifundefined{smtxt@#1}%
+    {\PackageError{solution-03-thpt}{[TEXT-KEY] Khong co nhan co dinh `#1'}%
+       {Khoa phai la phan sau \string\smtxt@ cua mot nhan co san, vi du trap hoac quickkey}}%
+    {\expandafter\renewcommand\csname smtxt@#1\endcsname{#2}}}
+
+% \sm@do@resetpage : dat lai so trang 1 (tu trang moi). Tuy chon resetpage=true goi no o moi \sm@header.
+% \value{smexam} dem so lan dat lai (dung cho nguoi dung muon ten rieng, vd \theHpage).
+\newcounter{smexam}
+% Dung thu cong thi nen tat dich trang: \hypersetup{pageanchor=false} (hoac tuy chon resetpage=true lam gium).
+\newcommand{\sm@do@resetpage}{\clearpage\stepcounter{smexam}\setcounter{page}{1}}
+
+% Kiem tra chuoi (da detokenize) chi gom so: \sm@isint{x}{co}{khong}
+\newcommand{\sm@isint}[3]{%
+  \edef\sm@intarg{\detokenize{#1}}%
+  \ifx\sm@intarg\@empty #3\else
+    \sm@inttrue
+    \expandafter\sm@intloop\sm@intarg\relax
+    \ifsm@int #2\else #3\fi
+  \fi}
+\newif\ifsm@int
+\def\sm@intloop#1{%
+  \ifx#1\relax\else
+    \ifnum`#1<48 \sm@intfalse\fi
+    \ifnum`#1>57 \sm@intfalse\fi
+    \expandafter\sm@intloop
+  \fi}
+
+%% ----------------------------------------------------------------------
+%% 1. Font phan tang
+%%    Tang 1  : Serif hoc thuat  (noi dung toan hoc, lap luan chinh)
+%%    Tang 2  : Sans-Serif dam   (nhan buoc giai, barem, meo giai nhanh)
+%%    Tang 3  : Monospace dam    (diem so 0.25d, ma de, so cau)
+%% ----------------------------------------------------------------------
+\ifsm@unicode
+  \RequirePackage{fontspec}
+  % Uu tien font di kem TeX Live (khong phu thuoc font he dieu hanh);
+  % toan dung cung ho voi chu than de khong lech (unicode-math).
+  \def\sm@mathfont{Latin Modern Math}
+  \IfFontExistsTF{TeX Gyre Termes}%
+    {\setmainfont{TeX Gyre Termes}\def\sm@mathfont{TeX Gyre Termes Math}}%
+    {\IfFontExistsTF{Liberation Serif}%
+      {\setmainfont{Liberation Serif}}%
+      {\setmainfont{Latin Modern Roman}}}
+  \IfFontExistsTF{TeX Gyre Heros}%
+    {\setsansfont{TeX Gyre Heros}}%
+    {\IfFontExistsTF{Liberation Sans}%
+      {\setsansfont{Liberation Sans}}%
+      {\setsansfont{Latin Modern Sans}}}
+  \IfFontExistsTF{DejaVu Sans Mono}%
+    {\setmonofont[Scale=0.86]{DejaVu Sans Mono}}%
+    {\setmonofont{Latin Modern Mono}}
+  \IfFileExists{unicode-math.sty}%
+    {\RequirePackage{unicode-math}%
+     \IfFontExistsTF{\sm@mathfont}{\setmathfont{\sm@mathfont}}{}}%
+    {\PackageWarning{solution-03-thpt}{Khong tim thay unicode-math: cong thuc dung font toan mac dinh}}
+  % Font sans khong co glyph ky hieu trong nhan phim Casio (U+222B, U+21D4):
+  % phim bam dung DejaVu Sans Bold neu co (xem \sm@keysf). Khong dung newunicodechar:
+  % ky tu active xung dot voi unicode-math (\int la chinh ky tu U+222B) gay lap vo han.
+  \IfFontExistsTF{DejaVu Sans}%
+    {\newfontfamily\sm@keyfont{DejaVu Sans}%
+     \gdef\sm@keysf{\sm@keyfont\bfseries}}%
+    {}
+\else
+  \IfFileExists{t5enc.def}%
+    {\def\sm@enc{t5}\RequirePackage[T5]{fontenc}}%
+    {\def\sm@enc{t1}%
+     \PackageWarning{solution-03-thpt}{Khong tim thay ma hoa T5 (goi vntex). Dang dung T1: dau tieng Viet se KHONG hien thi dung}%
+     \RequirePackage[T1]{fontenc}}
+  \RequirePackage[utf8]{inputenc}
+  % Font chu than (Times-like). newtxtext KHONG co t5ntxtlf.fd nen voi T5 se roi ve
+  % T5/cmr (chu Computer Modern ben canh toan Times). Chon theo thu tu:
+  %   1. newtxtext        neu co .fd cho ma hoa hien hanh (vi du T1)
+  %   2. TeX Gyre Termes  (t5qtm.fd)
+  %   3. Nimbus Roman Vn  (t5ptm.fd)
+  %   4. Latin Modern
+  \edef\sm@fdntx{\sm@enc ntxtlf.fd}%
+  \edef\sm@fdqtm{\sm@enc qtm.fd}%
+  \edef\sm@fdptm{\sm@enc ptm.fd}%
+  \def\sm@timesmath{0}%
+  \IfFileExists{newtxtext.sty}%
+    {\IfFileExists{\sm@fdntx}{\RequirePackage{newtxtext}\def\sm@timesmath{1}}{}}{}%
+  \ifnum\sm@timesmath=0
+    \IfFileExists{tgtermes.sty}%
+      {\IfFileExists{\sm@fdqtm}%
+        {\RequirePackage{tgtermes}\def\sm@timesmath{1}}{}}{}%
+  \fi
+  \ifnum\sm@timesmath=0
+    \IfFileExists{\sm@fdptm}%
+      {\renewcommand{\rmdefault}{ptm}\def\sm@timesmath{1}}{}%
+  \fi
+  \ifnum\sm@timesmath=1
+    \IfFileExists{newtxmath.sty}%
+      {\RequirePackage{newtxmath}}%
+      {\PackageWarning{solution-03-thpt}{Khong tim thay newtxmath: cong thuc dung font toan mac dinh}}%
+  \else
+    \PackageWarning{solution-03-thpt}{Khong co font Times cho ma hoa \sm@enc: dung Latin Modern}%
+    \IfFileExists{lmodern.sty}{\RequirePackage{lmodern}}{}%
+  \fi
+  % Sans-serif: Helvetica clone neu co fd cho ma hoa hien hanh, neu khong dung LM Sans
+  \edef\sm@fdphv{\sm@enc phv.fd}%
+  \edef\sm@fdlmss{\sm@enc lmss.fd}%
+  \edef\sm@fdpcr{\sm@enc pcr.fd}%
+  \edef\sm@fdlmtt{\sm@enc lmtt.fd}%
+  \IfFileExists{\sm@fdphv}%
+    {\IfFileExists{helvet.sty}{\RequirePackage[scaled=0.92]{helvet}}{}}%
+    {\IfFileExists{\sm@fdlmss}{\renewcommand{\sfdefault}{lmss}}{}}
+  % Monospace
+  \IfFileExists{\sm@fdpcr}%
+    {\renewcommand{\ttdefault}{pcr}}%
+    {\IfFileExists{\sm@fdlmtt}{\renewcommand{\ttdefault}{lmtt}}{}}
+\fi
+
+% Lenh font cong khai
+\newcommand{\sm@sffont}{\sffamily\bfseries}
+\newcommand{\sm@monofont}{\ttfamily\bfseries}
+\newcommand{\sm@do@sf}[1]{{\sm@sffont #1}}
+\newcommand{\sm@do@mono}[1]{{\sm@monofont #1}}
+% noi bo
+\newcommand{\sm@sf}{\sm@sffont}
+\providecommand{\sm@keysf}{\sm@sffont}   % font nhan phim may tinh (nhanh unicode co the doi)
+\newcommand{\sm@sfreg}{\sffamily}
+\newcommand{\sm@mono}{\sm@monofont}
+
+%% ----------------------------------------------------------------------
+%% 2. Bang mau Solution Manual
+%% ----------------------------------------------------------------------
+\RequirePackage{xcolor}
+\definecolor{smRolePrimary}{RGB}{20,50,95}    % Xanh Navy dam
+\definecolor{smRoleSuccess}{RGB}{0,135,90}     % Xanh Emerald dam
+\definecolor{smRoleDanger}{RGB}{195,35,50}     % Do Crimson
+\definecolor{smRoleAccent}{RGB}{215,125,10}     % Vang Ho phach
+\definecolor{smHackText}{RGB}{170,92,0}   % Ho phach dam: chu trang tren nen / chu tren nen trang (~5:1, smHack chi ~3:1)
+\definecolor{smBg}{RGB}{248,250,252}      % Nen xam xanh cuc nhe
+% Vai tro mau (D6): smRole* la ten goc; ten cu smPrimary/smAnswer/smScore/smHack la BI DANH (\colorlet) de tai lieu cu van chay.
+%   Primary=cau truc/tieu de; Success=dap an/dung; Danger=sai/diem tru; Accent=meo/nhan manh; Info=ghi chu trung tinh.
+\definecolor{smRoleInfo}{RGB}{33,100,170}
+\newcommand{\sm@alias@smRolePrimary}{\colorlet{smPrimary}{smRolePrimary}}
+\newcommand{\sm@alias@smRoleSuccess}{\colorlet{smAnswer}{smRoleSuccess}}
+\newcommand{\sm@alias@smRoleDanger}{\colorlet{smScore}{smRoleDanger}}
+\newcommand{\sm@alias@smRoleAccent}{\colorlet{smHack}{smRoleAccent}}
+\newcommand{\sm@rolesync}{\sm@alias@smRolePrimary\sm@alias@smRoleSuccess\sm@alias@smRoleDanger\sm@alias@smRoleAccent}
+\sm@rolesync
+
+%% ----------------------------------------------------------------------
+%% 3. Kho giay & le trang
+%% ----------------------------------------------------------------------
+% Neu nguoi dung da nap geometry truoc thi giu nguyen, khong dat lai (tranh option clash)
+\@ifpackageloaded{geometry}{}{%
+  \RequirePackage[a4paper,%
+    left=1.8cm,right=1.8cm,top=2.0cm,bottom=2.0cm,%
+    includehead,includefoot,%
+    headheight=14pt,headsep=0.45cm,footskip=0.75cm]{geometry}}
+\ifx\sm@geoextra\@empty\else\expandafter\geometry\expandafter{\sm@geoextra}\fi
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt plus 1pt minus 1pt}
+
+%% ----------------------------------------------------------------------
+%% 4. TikZ, tcolorbox, QR
+%% ----------------------------------------------------------------------
+\RequirePackage{tikz}
+\usetikzlibrary{calc}
+\RequirePackage[skins,breakable]{tcolorbox}   % chi nap thu vien thuc dung (skins: enhanced; breakable)
+\RequirePackage{qrcode}
+
+%% ----------------------------------------------------------------------
+%% 5. Van ban nhan (co the \renewcommand de doi)
+%% ----------------------------------------------------------------------
+\newcommand{\smtxt@eyebrow}{HƯỚNG DẪN GIẢI CHI TIẾT \& BAREM CHẤM THI}
+\newcommand{\smtxt@code}{MÃ ĐỀ}
+\newcommand{\smtxt@scan}{QUÉT MÃ XEM\\VIDEO CHỮA ĐỀ}
+\newcommand{\smtxt@quickkey}{MA TRẬN ĐÁP ÁN NHANH}
+\newcommand{\smtxt@q}{Câu}
+\newcommand{\smtxt@brand}{MASTER SOLUTION MANUAL}
+\newcommand{\smtxt@footr}{Lời giải chi tiết \textperiodcentered\ Barem chấm thi}
+\endinput

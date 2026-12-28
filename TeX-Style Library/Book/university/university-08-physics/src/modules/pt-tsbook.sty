@@ -1,0 +1,419 @@
+%% pt-tsbook.sty -- cách vẽ các lệnh Book* bằng khối của university-08-physics; chỉ nạp qua tsbook (style=university-08-physics)
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{pt-tsbook}[2026/12/26 v2.0 Adapter tsbook cua university-08-physics]
+\RequirePackage{etoolbox}
+\RequirePackage{enumitem}
+\colorlet{tsbook-primary}{ptNavy}
+\colorlet{tsbook-muted}{ptInkMuted}
+
+%% --- số: lõi quyết định, gói chỉ in; bộ đếm của gói chạy theo để liên kết không trùng ---
+\renewcommand\thechapter{\BookNumber{chapter}}
+\renewcommand\thesection{\BookNumber{section}}
+\BookSyncCounter{chapter}{chapter}
+\BookSyncCounter{section}{section}
+
+%% --- lưới trang: cột chính 65,5% và cột lề ngoài 31% của gói, chữ chảy tự do trong cột chính ---
+\newdimen\pt@ts@d % phần cột lề và khe
+\AtBeginDocument{%
+  \pt@ts@d=\dimexpr\ptgutterw+\ptmarginw\relax
+  \marginparwidth=\ptmarginw \marginparsep=\ptgutterw \marginparpush=9pt\relax
+  \textwidth=\ptmainw \hsize\textwidth \columnwidth\textwidth \linewidth\textwidth
+  \ifpt@oneside\else\advance\evensidemargin\pt@ts@d\fi
+  \pt@ts@mainhead
+  \parindent\z@ \parskip4.5pt\relax \emergencystretch1em\relax}
+\newcommand\pt@ts@mainhead{\ifpt@pagestyle
+  \ifpt@oneside\fancyhfoffset[R]{\pt@ts@d}\else\fancyhfoffset[LE,RO]{\pt@ts@d}\fi\fi}
+\newcommand\pt@ts@fullhead{\ifpt@pagestyle
+  \ifpt@oneside\fancyhfoffset[R]{\z@}\else\fancyhfoffset[LE,RO]{\z@}\fi\fi}
+% Trang rộng trọn khổ chữ (mục lục, tóm tắt, đề thi, lời giải): đổi trong nhóm, hết nhóm tự trả lại.
+\newcommand\pt@ts@full{%
+  \pt@ts@leave
+  \clearpage
+  \textwidth=\ptfullw \hsize\textwidth \columnwidth\textwidth \linewidth\textwidth
+  \ifpt@oneside\else\advance\evensidemargin-\pt@ts@d\fi
+  \pt@ts@fullhead\aftergroup\pt@ts@mainhead}
+% Khối rộng đặt giữa trang thường: trang chẵn lùi sang cột lề bên trái.
+\newcommand\pt@ts@wide[1]{\pt@checkoddpage\noindent\hbox to\hsize{\ifoddpage\else\kern-\pt@ts@d\fi#1\hss}\par}
+% Ghi chú lề dài hơn chữ bên cạnh: khối rộng chờ xuống dưới ghi chú.
+\newcommand\pt@ts@clear{\par
+  \ifdim\@mparbottom>\pagetotal \vskip\dimexpr\@mparbottom-\pagetotal+9pt\relax\fi}
+
+%% --- mảnh dùng chung ---
+\newcommand\pt@ts@numbered{\BookName\BookIfValueTF{number}{ \BookValue{number}}{}}
+\newcommand\pt@ts@set[2]{\gdef#1{#2}}
+\newcommand\pt@ts@upper[1]{\MakeUppercase{#1}}
+\newcommand\pt@ts@boxbody{\pt@setsize{\pt@sizeboxbody}{\pt@leadbox}\pt@fontserif\color{ptInk}}
+\newcommand\pt@ts@sans[2][ptNavy]{{\pt@fontsans\bfseries\color{#1}#2}}
+\renewcommand\pt@chapterlabel{\MakeUppercase{\BookText{chapter}}}
+% Dòng bản quyền của gói nêu tên nhà xuất bản gốc; ở đây in tên sách.
+\renewcommand\pt@copyrightline{\pt@setsize{\pt@sizecopyright}{\pt@leadcopyright}\pt@fontsans\color{ptInkMuted}\BookOption{title}}
+\setlist[itemize,1]{label=\pt@goaldot,leftmargin=10pt,labelsep=5pt,topsep=4.5pt,partopsep=0pt,itemsep=2pt,parsep=0pt}
+\setlist[enumerate]{topsep=4.5pt,partopsep=0pt,itemsep=2pt,parsep=0pt}
+% Đủ chỗ thì đứng yên, thiếu thì sang trang. Bản gốc chèn khoảng giãn, nên trang đầy dần về sau có thể bị ngắt lùi về tận đây.
+\renewcommand\pt@need[1]{\par
+  \ifinner\else\if@nobreak\else
+    \penalty-100\relax\@tempdima=#1\relax
+    \ifdim\pagetotal>\z@\ifdim\dimexpr\pagegoal-\pagetotal\relax<\@tempdima\newpage\fi\fi
+  \fi\fi}
+\newif\ifpt@ts@boxed % trong hộp hoặc trong nhiều cột thì không đặt được ghi chú lề
+\newcommand\pt@ts@ifmargin{%
+  \ifnum0\ifinner1\fi\ifpt@ts@boxed1\fi\ifnum\col@number>\@ne1\fi>\z@
+    \expandafter\@secondoftwo\else\expandafter\@firstoftwo\fi}
+
+%% --- bìa: khối ảnh đầu trang của gói, nền xanh chủ đạo ---
+\newif\ifpt@ts@body
+\newcommand\pt@ts@front{\ifpt@ts@body\else\if@mainmatter
+  \clearpage\global\@mainmatterfalse\pagenumbering{roman}\fi\fi}
+\newcommand\pt@ts@main{\ifpt@ts@body\else\global\pt@ts@bodytrue\if@mainmatter\else
+  \clearpage\ifodd\value{page}\else\thispagestyle{empty}\null\clearpage\fi
+  \global\@mainmattertrue\pagenumbering{arabic}\fi\fi}
+\newcommand\pt@ts@herobg[1]{% nội dung vẽ đè, gốc ở góc dưới trái khối ảnh
+  \AddToShipoutPictureBG*{\put(0,\strip@pt\dimexpr\paperheight-\ptheroh\relax){%
+    \begin{tikzpicture}[x=1pt,y=1pt]\useasboundingbox (0,0) rectangle (\paperwidth,\ptheroh);#1\end{tikzpicture}}}}
+\newcommand\pt@ts@belowhero[1]{\null\vskip-\baselineskip\vskip\dimexpr\ptheroh-\pt@margintop-\headheight-\headsep+#1\relax}
+\BookDeclareRenderer{cover}{{%
+  \pt@ts@front\pt@ts@full\thispagestyle{empty}\parskip\z@
+  \pt@ts@herobg{%
+    \fill[ptNavy] (0,0) rectangle (\paperwidth,\ptheroh);
+    \fill[ptSlateBlue] (\paperwidth,\ptheroh) -- (0.45\paperwidth,\ptheroh)
+      arc[start angle=180,end angle=270,radius=0.55\paperwidth] -- cycle;
+    \fill[ptVermilion] (0,-4) rectangle (\paperwidth,0);}%
+  \pt@ts@belowhero{40pt}%
+  {\raggedright\pt@setsize{34pt}{40pt}\pt@fontsans\bfseries\color{ptNavy}\BookValue{title}\par}%
+  \BookIfValueTF{subtitle}{\vskip13.5pt{\raggedright\pt@setsize{\pt@sizesection}{\pt@leadsection}\pt@fontsans\color{ptInkMuted}\BookValue{subtitle}\par}}{}%
+  \BookIfValueTF{author}{\vskip36pt{\raggedright\pt@setsize{\pt@sizegroup}{\pt@leadgroup}\pt@fontsans\bfseries\color{ptInk}\BookValue{author}\par}}{}%
+  \vfill
+  {\pt@setsize{\pt@base}{\pt@leadbody}\pt@fontsans\color{ptInkMuted}\BookValue{publisher}\BookIfValueTF{publisher}{\BookIfValueTF{year}{, }{}}{}\BookValue{year}\par}%
+  \clearpage}}
+
+%% --- mục lục: trang "Detailed Contents" của gói ---
+\newcommand\pt@ts@split[1]{% tách số và tên của một dòng mục lục
+  \gdef\pt@ts@n{}\begingroup\def\numberline##1{\gdef\pt@ts@n{##1}}\setbox\z@\hbox{#1}\endgroup}
+\BookDeclareRenderer{toc}{{%
+  \pt@ts@front\pt@ts@full\parskip\z@
+  \protected@edef\pt@ts@name{\BookTitleOrName}%
+  \renewcommand*\l@chapter[2]{\pt@ts@split{##1}\let\numberline\@gobble\pt@tocchapter{\pt@ts@n}{##1}{##2}}%
+  \renewcommand*\l@section[2]{\pt@ts@split{##1}\let\numberline\@gobble\pt@tocsection{\pt@ts@n}{##1}{##2}}%
+  \expandafter\pt@ts@tocpage\expandafter{\pt@ts@name}}}
+\newcommand\pt@ts@tocpage[1]{\pt@contentsbegin{#1}{\MakeUppercase{#1}}{}\@starttoc{toc}\pt@contentsend}
+
+%% --- mở chương: khối ảnh, số chương trong góc bo, mục tiêu bên cạnh tên chương và lời dẫn ---
+\edef\pt@ts@heroh{\the\ptheroh}
+\newbox\pt@ts@goals \newbox\pt@ts@side \newbox\pt@ts@text
+\providecommand\phantomsection{}
+\BookDeclareRenderer{chapter}{%
+  \pt@ts@leave
+  \pt@ts@main\clearpage
+  \BookIfValueTF{short}{\BookWithValue{short}{\pt@ts@set\pt@ts@short}}{\gdef\pt@ts@short{#1}}%
+  \gdef\pt@ts@title{#1}%
+  \BookIfValueTF{number}
+    {\refstepcounter{chapter}\xdef\pt@ts@num{\BookValue{number}}%
+     \addcontentsline{toc}{chapter}{\protect\numberline{\thechapter}\pt@ts@short}%
+     \expandafter\pt@ts@marks\expandafter{\pt@ts@short}}
+    {\phantomsection\gdef\pt@ts@num{}\addcontentsline{toc}{chapter}{\pt@ts@short}%
+     \expandafter\pt@ts@marksplain\expandafter{\pt@ts@short}}%
+  \gdef\pt@ts@intro{}\BookWithValue{intro}{\pt@ts@set\pt@ts@intro}%
+  \gdef\pt@ts@photo{none}\BookIfValueTF{image}{\BookWithValue{image}{\pt@ts@set\pt@ts@photo}}{}%
+  \global\setbox\pt@ts@goals\box\voidb@x
+  \BookAwaitObjectives{\pt@ts@opener}}
+\newcommand\pt@ts@marks[1]{\expandafter\pt@ts@marks@\expandafter{\expanded{\pt@chapterlabel\ \pt@ts@num}}{#1}}
+\newcommand\pt@ts@marks@[2]{\markboth{{\bfseries #1}\hspace{6pt}#2}{#2}}
+\newcommand\pt@ts@marksplain[1]{\markboth{#1}{#1}}
+% Chữ cái lớn đầu lời dẫn như gói; chỉ dùng khi lời dẫn mở đầu bằng một chữ cái.
+\ExplSyntaxOn
+\cs_new_protected:Npn \pt@ts@dropcap #1
+  {
+    \tl_if_head_is_N_type:nTF {#1}
+      {
+        \exp_args:Ne \tl_if_single_token:nTF { \tl_head:n {#1} }
+          {
+            \exp_last_unbraced:Ne \token_if_letter:NTF { \tl_head:n {#1} }
+              { \exp_args:Ne \lettrine { \tl_head:n {#1} } { } \tl_tail:n {#1} }
+              {#1}
+          }
+          {#1}
+      }
+      {#1}
+  }
+\ExplSyntaxOff
+\newcommand\pt@ts@introtext{%
+  \expandafter\pt@ts@dropcap\expandafter{\pt@ts@intro}\par
+  \ifnum\prevgraf<3 \vskip\numexpr3-\prevgraf\relax\baselineskip\fi}
+\newcommand\pt@ts@opener{%
+  \ifpt@pagestyle\thispagestyle{PTspecial}\fi
+  \setbox\pt@ts@text\vtop{\hsize=0.68\ptfullw\linewidth\hsize\color@begingroup\parskip4.5pt\relax
+    \expandafter\pt@ts@openertitle\expandafter{\pt@ts@title}%
+    \ifdefempty\pt@ts@intro{}{\vskip18pt\pt@setsize{\pt@base}{\pt@leadbody}\pt@fontserif\color{ptInk}\pt@ts@introtext}\color@endgroup}%
+  \setbox\pt@ts@side\hbox to0.28\ptfullw{\ifvoid\pt@ts@goals\else\box\pt@ts@goals\fi\hss}%
+  \@tempdima=\ht\pt@ts@text \ifdim\ht\pt@ts@side>\@tempdima \@tempdima=\ht\pt@ts@side\fi
+  \@tempdimb=\dp\pt@ts@text \ifdim\dp\pt@ts@side>\@tempdimb \@tempdimb=\dp\pt@ts@side\fi
+  % khối ảnh thấp lại nếu mục tiêu và lời dẫn quá dài
+  \global\ptheroh=\pt@ts@heroh\relax
+  \@tempskipa=\dimexpr\textheight+\pt@margintop+\headheight+\headsep-36pt-\@tempdima-\@tempdimb\relax\relax
+  \ifdim\ptheroh>\@tempskipa \global\ptheroh=\@tempskipa\relax\fi
+  \ifdefempty\pt@ts@num
+    {\expandafter\pt@ts@plainhero\expandafter{\pt@ts@photo}}
+    {\edef\pt@ts@k{\noexpand\pt@heropage{\pt@ts@num}{\pt@ts@photo}}%
+     \expandafter\pt@ts@drawhero\expandafter{\pt@ts@k}}%
+  \pt@ts@belowhero{18pt}\nointerlineskip
+  \pt@ts@wide{\ifoddpage\box\pt@ts@side\pt@ts@gutter\box\pt@ts@text\else\box\pt@ts@text\pt@ts@gutter\box\pt@ts@side\fi}%
+  \vskip18pt\relax}
+\newcommand\pt@ts@gutter{\hbox to0.04\ptfullw{\hss{\color{ptRuleLight}\vrule\@width\pt@strokehair\@height\@tempdima\@depth\@tempdimb}\hss}}
+\newcommand\pt@ts@drawhero[1]{%
+  \AddToShipoutPictureBG*{\put(0,\strip@pt\dimexpr\paperheight-\ptheroh\relax){#1}}}
+\newcommand\pt@ts@plainhero[1]{\pt@ts@herobg{%
+  \IfFileExists{#1}{\node[anchor=south west,inner sep=0pt] at (0,0) {\includegraphics[width=\paperwidth,height=\ptheroh]{#1}};}
+    {\fill[ptRuleLight] (0,0) rectangle (\paperwidth,\ptheroh);}}}
+\newcommand\pt@ts@openertitle[1]{\pt@checkoddpage
+  {\pt@setsize{\pt@sizechaptertitle}{\pt@leadopenertitle}\pt@fontsans\bfseries
+   \raggedright\hyphenpenalty\@M\exhyphenpenalty\@M\noindent\color{ptInk}%
+   \ifoddpage\else\ifdefempty\pt@ts@num{}{{\color{ptVermilion}\pt@ts@num}\hspace{12pt}}\fi\MakeUppercase{#1}\par}}
+
+%% --- tên mục ---
+\newcommand\pt@ts@section[2]{\pt@sectionhead[#1]{\thesection}{#2}}
+\BookDeclareRenderer{section}{%
+  \BookIfValueTF{short}{\BookWithValue{short}{\pt@ts@set\pt@ts@short}}{\gdef\pt@ts@short{#1}}%
+  \par\pt@need{11\baselineskip}% đủ chỗ cho tập bài hoặc ví dụ đứng ngay sau tên mục
+  {\parskip\z@
+   \BookIfValueTF{number}
+    {\refstepcounter{section}\expandafter\pt@ts@section\expandafter{\pt@ts@short}{#1}%
+     \addcontentsline{toc}{section}{\protect\numberline{\thesection}\pt@ts@short}}
+    {\pt@need{5\baselineskip}\par\addvspace{18pt}\phantomsection
+     {\pt@setsize{\pt@sizesection}{\pt@leadsection}\pt@fontsans\bfseries\color{ptInk}\raggedright\noindent#1\par}\nobreak
+     \addcontentsline{toc}{section}{\pt@ts@short}\nobreak\vskip4.5pt\relax}}\nobreak
+  \BookIfValueTF{intro}{{\noindent\itshape\BookValue{intro}\par}}{}}
+\BookDeclareRenderer[ignores={short,number}]{subsection}{{\parskip\z@\pt@subsection{#1}}\nobreak}
+
+%% --- mục tiêu: cột bên của trang mở chương; đứng ở chỗ khác thì vẫn khối đó trong cột chính ---
+\newcommand\pt@ts@goalsbegin{%
+  \raggedright{\color{ptRule}\hrule\@height\pt@strokefine}\vskip9pt
+  {\pt@setsize{\pt@sizegroup}{\pt@leadgroup}\pt@ts@sans{\pt@track{\pt@ts@upper{\BookTitleOrName}}}\par}\nobreak
+  \pt@setsize{\pt@sizeboxbody}{\pt@leadbox}\pt@fontsans\color{ptInk}\begin{itemize}[topsep=2pt]}
+\newcommand\pt@ts@goalsend{\end{itemize}\vskip9pt{\color{ptRule}\hrule\@height\pt@strokefine}}
+\BookDeclareRenderer{objectives}
+  {\BookIfAwaitingTF
+     {\def\pt@ts@end{\pt@ts@goalsend\color@endgroup\egroup}%
+      \global\setbox\pt@ts@goals\vtop\bgroup\hsize=0.28\ptfullw\linewidth\hsize\parindent\z@\parskip\z@\color@begingroup}
+     {\def\pt@ts@end{\pt@ts@goalsend\par\addvspace{13.5pt}}\par\addvspace{13.5pt}\parskip\z@}%
+   \pt@ts@goalsbegin}
+  {\pt@ts@end}
+
+%% --- hộp: dải "Test Your Understanding", hộp chiến lược và hộp cảnh báo của gói ---
+\tcbset{tsup/.style={width=\linewidth,before skip=13.5pt,after skip=13.5pt,
+  before upper={\pt@ts@boxedtrue\setlength\parindent{0pt}\setlength\parskip{4.5pt}\pt@ts@boxbody}}}
+\newcommand\pt@ts@band[1]{% tên
+  \begin{pt@ts@tyu}{\pt@setsize{\pt@sizeboxtitle}{\pt@leadbox}\pt@ts@sans{#1}}\enspace\ignorespaces}
+\newcommand\pt@ts@head{\BookIfValueTF{title}{{\pt@setsize{\pt@sizeboxtitle}{\pt@leadbox}\pt@ts@sans[ptInk]{\BookValue{title}}\par}}{}}
+\NewTColorBox{pt@ts@tyu}{}{
+  enhanced, breakable, frame hidden, arc=0pt, colback=ptIceCyan,
+  borderline north={\pt@strokebox}{0pt}{ptBoxBorder}, borderline south={\pt@strokebox}{0pt}{ptBoxBorder},
+  left=\pt@padx, right=\pt@padx, top=\pt@pady, bottom=\pt@pady, boxsep=0pt, tsup}
+\BookDeclareRenderer{definition}{\pt@ts@band{\pt@ts@numbered}\pt@ts@head\ignorespaces}{\end{pt@ts@tyu}}
+\BookDeclareRenderer{theorem}{\pt@ts@band{\pt@ts@numbered}\pt@ts@head\ignorespaces}{\end{pt@ts@tyu}}
+\BookDeclareRenderer{recall}{\pt@ts@band{\BookTitleOrName}}{\end{pt@ts@tyu}}
+\NewTColorBox{pt@ts@strategy}{m}{
+  enhanced, breakable, arc=0pt, boxrule=\pt@strokebox, colframe=ptBoxBorder, colback=ptIceCyan,
+  coltitle=white, colbacktitle=ptSlateBlue,
+  title={\pt@setsize{\pt@sizeboxtitle}{\pt@leadbox}\pt@fontsans\bfseries\strut#1\strut},
+  toptitle=\pt@padbary, bottomtitle=\pt@padbary, left=\pt@padx, right=\pt@padx, top=\pt@pady, bottom=\pt@pady, tsup}
+\BookDeclareRenderer{concept}{\begin{pt@ts@strategy}{\BookTitleOrName}}{\end{pt@ts@strategy}}
+\NewTColorBox{pt@ts@caution}{}{
+  enhanced, breakable, frame hidden, arc=0pt, colback=ptCautionBg,
+  borderline north={\pt@strokecaution}{0pt}{ptVermilion}, borderline south={\pt@strokecaution}{0pt}{ptVermilion},
+  left=\pt@padx, right=\pt@padx, top=\pt@pady, bottom=\pt@pady, boxsep=0pt, tsup}
+\NewTColorBox{pt@ts@sidebar}{mO{}}{
+  enhanced, breakable, arc=0pt, boxrule=\pt@strokebox, colframe=ptNavy, colback=ptFrontierBg,
+  coltitle=white, colbacktitle=ptNavy,
+  title={\pt@setsize{\pt@sizeboxtitle}{\pt@leadbox}\pt@fontsans\bfseries\raggedright\strut\pt@track{\MakeUppercase{#1}}\strut},
+  toptitle=\pt@padbary, bottomtitle=\pt@padbary, left=\pt@padx, right=\pt@padx, top=\pt@pady, bottom=\pt@pady, tsup,
+  before upper={\pt@ts@boxedtrue\setlength\parindent{0pt}\setlength\parskip{4.5pt}%
+    \pt@setsize{\pt@sizesidebarbody}{\pt@leadsidebarbody}\pt@fontsans\color{ptInk}\raggedright}, #2}
+% Ghi chú lề: đứng riêng giữa hai đoạn thì trả lại chỗ của dòng neo. Cột lề hết chỗ thì giữ lại, tới đoạn văn đầu tiên còn đủ chỗ mới đặt.
+\newbox\pt@ts@wait \newif\ifpt@ts@outer
+\newcommand\pt@ts@marginpar[1]{%
+  \ifvoid\pt@ts@wait\else\pt@ts@flush\fi
+  \pt@ts@ifroom\pt@ts@box{\pt@ts@putmargin{#1}}{\global\setbox\pt@ts@wait\hbox{#1}}}
+\newcommand\pt@ts@ifroom[1]{%
+  \@tempdima=\ifdim\@mparbottom>\pagetotal\@mparbottom\else\pagetotal\fi
+  \ifnum0\ifdim\pagetotal>\z@1\fi\ifdim\dimexpr\@tempdima+\ht#1+\dp#1+9pt\relax>\textheight1\fi=11
+    \expandafter\@secondoftwo\else\expandafter\@firstoftwo\fi}
+\newcommand\pt@ts@putmargin[1]{%
+  \ifvmode\leavevmode\marginpar{#1}\par\nobreak\vskip-\dimexpr\baselineskip+\parskip\relax\else\marginpar{#1}\fi}
+\newcommand\pt@ts@flush{\par\pt@ts@ifroom\pt@ts@wait{}{\newpage}\pt@ts@putmargin{\box\pt@ts@wait}}
+\AddToHook{para/before}{\ifinner\global\pt@ts@outerfalse\else\global\pt@ts@outertrue\fi}
+\AddToHook{para/begin}{\ifvoid\pt@ts@wait\else\ifpt@ts@outer\pt@ts@ifmargin
+  {\ifdim\textwidth<\ptfullw\pt@ts@ifroom\pt@ts@wait{\marginpar{\box\pt@ts@wait}}{}\fi}{}\fi\fi}
+\newcommand\pt@ts@leave{\ifvoid\pt@ts@wait\else\pt@ts@flush\fi}
+\AtEndDocument{\pt@ts@leave}
+\newsavebox\pt@ts@box
+\newcommand\pt@ts@sidenote[1]{%
+  \pt@ts@ifmargin
+    {\sbox\pt@ts@box{\begin{minipage}[t]{\marginparwidth}\kern\z@
+       \begin{pt@ts@sidebar}{\BookTitleOrName}[before skip=0pt,after skip=0pt]#1\end{pt@ts@sidebar}\end{minipage}}%
+     \pt@ts@marginpar{\usebox\pt@ts@box}}
+    {\par\begin{pt@ts@sidebar}{\BookTitleOrName}#1\end{pt@ts@sidebar}}}
+\BookDeclareRenderer{note}{%
+  \BookCase{kind}{{warning}{\begin{pt@ts@caution}%
+      \pt@label[ptVermilionText]{\pt@sizeboxtitle}{\BookName}\BookIfValueTF{title}{\quad\pt@ts@head}{\par}#1\end{pt@ts@caution}}}
+    {\pt@ts@sidenote{#1}}}
+% Câu gợi nhớ: dấu hỏi đỏ của trang mở chương, ở cột lề.
+\BookDeclareRenderer{cue}
+  {\pt@ts@ifmargin{\def\pt@ts@end{\pt@ts@marginpar{\usebox\pt@ts@box}}\@tempdima=\marginparwidth}%
+     {\def\pt@ts@end{\par\noindent\usebox\pt@ts@box\par}\@tempdima=\linewidth}%
+   \begin{lrbox}{\pt@ts@box}\begin{minipage}[t]{\@tempdima}\raggedright\parskip\z@\pt@ts@boxedtrue
+   {\pt@setsize{\pt@sizesection}{\pt@leadsection}\pt@ts@sans[ptVermilionText]{?}}\ \pt@setsize{\pt@sizecaption}{\pt@leadcaption}\pt@fontsans\color{ptInk}%
+   \pt@ts@sans{\BookTitleOrName.}\ \ignorespaces}
+  {\end{minipage}\end{lrbox}\pt@ts@end}
+\BookDeclareRenderer{proof}
+  {\par{\pt@label[ptNavy]{\pt@sizeboxbody}{\BookTitleOrName}}\enspace\ignorespaces}
+  {\unskip\nobreak\hfill{\color{ptNavy}\vrule\@width5pt\@height5pt\@depth\z@}\par}
+
+%% --- ví dụ: hai vạch xanh, thân hai cột rộng trọn trang, tự chia trang và ghi "tiếp theo" như gói ---
+\BookDeclareText{vi}{ptp-continued}{Tiếp theo}
+\BookDeclareText{en}{ptp-continued}{Continued}
+\renewcommand\pt@continuedlabel{\pt@setsize{\pt@sizecaption}{\pt@leadtight}\pt@fontsans\bfseries\itshape\color{ptVermilionText}\BookText{ptp-continued}}
+\newcommand\pt@ts@examplehead{%
+  \pt@setsize{\pt@base}{\pt@leadbody}\pt@ts@sans{\pt@ts@numbered}\BookIfValueTF{title}{\quad\pt@ts@sans[ptInk]{\BookValue{title}}}{}}
+\BookDeclareRenderer{example}
+  {\par\setbox\pt@exgalley\vbox\bgroup
+     \pt@exW=0.485\ptfullw \hsize\pt@exW\@parboxrestore\linewidth\hsize\color@begingroup
+     \parskip4.5pt\relax\tolerance9999 \emergencystretch1em\relax\widowpenalty\@M\pt@ts@boxedtrue
+     \pt@ts@boxbody\global\pt@exstrut=\ht\strutbox
+     {\parskip\z@\pt@exfirststrut}\ignorespaces}
+  {\par\color@endgroup\egroup
+   \begingroup
+     \parskip\z@\pt@exW=0.485\ptfullw
+     \pt@ts@clear\addvspace{\ptcalloutgap}\pt@need{11\baselineskip}%
+     \stepcounter{ptexample}%
+     \pt@ts@wide{\color{ptNavy}\vrule\@width\ptfullw\@height\pt@strokeheading\@depth\z@}\nobreak\vskip4.5pt\nobreak
+     \setbox\pt@ts@box\hbox{\begin{minipage}{\ptfullw}\raggedright\pt@ts@examplehead\end{minipage}}%
+     \pt@ts@wide{\usebox\pt@ts@box}\nobreak
+     \pt@exwrite{s}\nobreak\vskip4.5pt
+     \def\pt@exemit{\nointerlineskip
+       \pt@ts@wide{\raise\pt@exstrut\hbox to\ptfullw{\pt@column\pt@sliceA\pt@exW\hskip0.03\ptfullw\pt@column\pt@sliceB\pt@exW\hss}}}%
+     \pt@exloop
+     \par\nobreak\vskip4.5pt\nobreak
+     \pt@exwrite{e}\nobreak
+     \pt@ts@wide{\color{ptNavy}\vrule\@width\ptfullw\@height\pt@strokebox\@depth\z@}%
+   \endgroup\addvspace{\ptcalloutgap}}
+
+%% --- hình ---
+\newcommand\pt@ts@caption{%
+  {\raggedright\noindent\pt@setsize{\pt@sizecaption}{\pt@leadcaption}\pt@fontsans\color{ptInk}%
+   {\bfseries\color{ptNavy}\pt@ts@numbered}\BookIfValueTF{caption}{\hspace{5pt}\BookValue{caption}}{}\par}}
+\BookDeclareRenderer{figure}
+  {\BookCase{place}{%
+     {margin}{\pt@ts@ifmargin{\pt@ts@figbox{\marginparwidth}{\pt@ts@marginpar{\usebox\pt@ts@box}}}{\pt@ts@textfigure}}%
+     {wide}{\pt@ts@ifmargin
+       {\pt@ts@figbox{\ptfullw}{\par\pt@ts@clear\pt@ts@room\addvspace{13.5pt}\pt@ts@wide{\usebox\pt@ts@box}\addvspace{13.5pt}}}{\pt@ts@textfigure}}}
+     {\pt@ts@textfigure}\ignorespaces}
+  {\pt@ts@end}
+% Khối rộng lệch trái hay phải tùy trang: phải biết chắc nó nằm trang nào trước khi đặt.
+\newcommand\pt@ts@room{\pt@need{\dimexpr\ht\pt@ts@box+\dp\pt@ts@box+14pt\relax}}
+\newcommand\pt@ts@figbox[2]{% rộng, cách đặt
+  \def\pt@ts@end{\par\nobreak\vskip4.5pt\pt@ts@caption\end{minipage}\end{lrbox}#2}%
+  \begin{lrbox}{\pt@ts@box}\begin{minipage}[t]{#1}\parindent\z@\parskip\z@\kern\z@\pt@ts@boxedtrue\noindent}
+\newcommand\pt@ts@textfigure{%
+  \def\pt@ts@end{\par\nobreak\vskip4.5pt\pt@ts@caption\addvspace{13.5pt}}%
+  \par\addvspace{13.5pt}\parskip\z@\noindent}
+
+%% --- tập bài: lưới bài tập cỡ chữ nhỏ của gói; cột chính chứa vừa hai cột bài ---
+\newcommand\pt@ts@rule{{\color{ptNavy}\hrule\@height\pt@strokeheading}\nobreak\vskip4.5pt\nobreak}
+\newcommand\pt@ts@gridtitle{%
+  \pt@ts@rule{\pt@setsize{\pt@sizegroup}{\pt@leadgroup}\raggedright\noindent\pt@ts@sans{\pt@ts@numbered\BookIfValueTF{title}{\enspace\BookValue{title}}{}}\par}%
+  \BookIfValueTF{lead}{\vskip2pt{\pt@setsize{\pt@sizecaption}{\pt@leadnote}\pt@fontsans\itshape\color{ptInk}\noindent\BookValue{lead}\par}}{}\vskip4.5pt}
+\newcommand\pt@ts@grid[1]{% đầu đề trải hai cột
+  \parskip\z@\multicolsep\z@skip\columnseprule\z@\columnsep\ptgutterthreew\emergencystretch1em\relax
+  \begin{multicols}{2}[#1][5\baselineskip]\pt@setsize{\pt@sizeproblem}{\pt@leadproblem}\pt@fontserif\color{ptInk}\tolerance2000\clubpenalty\@M}
+\BookDeclareRenderer[ignores={resume}]{exercise}
+  {\par\addvspace{18pt}\pt@ts@grid{\pt@ts@gridtitle}}
+  {\par\end{multicols}\addvspace{13.5pt}}
+\newcommand\pt@ts@info[2]{\BookIfValueTF{#1}{\pt@ts@sep\BookText{#2}: \BookValue{#1}\def\pt@ts@sep{\quad}}{}}
+\newcommand\pt@ts@bigtitle[1]{% trang đề, lời giải, đáp án: tên lớn dưới vạch xanh
+  \markboth{#1}{#1}\pt@ts@rule{\pt@setsize{\pt@sizeproblems}{\pt@leadproblems}\raggedright\noindent\pt@ts@sans{\MakeUppercase{#1}}\par}}
+\BookDeclareRenderer{exam}
+  {\pt@ts@full\protected@edef\pt@ts@name{\pt@ts@numbered}\parskip\z@
+   \expandafter\pt@ts@bigtitle\expandafter{\pt@ts@name}%
+   \BookIfValueTF{title}{\vskip4.5pt{\pt@setsize{\pt@sizegroup}{\pt@leadgroup}\raggedright\noindent\pt@ts@sans[ptInk]{\BookValue{title}}\par}\vskip2pt}{}%
+   {\let\pt@ts@sep\@empty\pt@setsize{\pt@sizecaption}{\pt@leadnote}\pt@fontsans\color{ptInk}\noindent
+    \pt@ts@info{code}{code}\pt@ts@info{time}{time}\pt@ts@info{marks}{total}\par}\vskip4.5pt
+   \columnsep0.03\ptfullw\pt@ts@examgrid}
+  {\par\end{multicols}\clearpage}
+\newcommand\pt@ts@examgrid{\begin{multicols}{2}\pt@setsize{\pt@base}{\pt@leadbody}\pt@fontserif\color{ptInk}\emergencystretch1em\relax}
+
+%% --- câu hỏi ---
+\BookDeclareRenderer[ignores={level}]{question}
+  {\par\addvspace{4.5pt}\begingroup\parindent\z@
+   \noindent{\pt@fontsans\bfseries\BookValue{number}.}\ %
+   \BookIfValueTF{marks}{{\pt@fontsans[\BookValue{marks}]}\ }{}\BookIfValueTF{title}{{\bfseries\BookValue{title}.}\ }{}\ignorespaces}
+  {\par\endgroup}
+\BookDeclareRenderer{parts}
+  {\begin{enumerate}[label=(\alph*),align=left,labelindent=0pt,leftmargin=16pt,labelwidth=16pt,labelsep=0pt,topsep=2pt]}
+  {\end{enumerate}}
+\newcommand\pt@ts@key[1]{{\fboxsep1.5pt\colorbox{ptNavy}{\pt@fontsans\bfseries\color{white}#1}}}
+\newcommand\pt@ts@mcq[2]{%
+  \BookPlaceChoice{4}{\makebox[16pt][l]{\BookIfTrueTF{state}{\pt@ts@key{#1}}{{\pt@fontsans\bfseries#1}}}}{#2}}
+\newcommand\pt@ts@tf[3]{%
+  \BookPlaceChoice{1}{\makebox[16pt][l]{{\pt@fontsans\bfseries#1}}}{#3\ifblank{#2}{}{ \pt@ts@sans{(\BookText{#2})}}}}
+\BookDeclareRenderer{choice}{%
+  \BookCase{kind}{{tf}{\BookWithValue{state}{\BookWithValue{number}{\pt@ts@tf}}{#1}}}
+    {\BookWithValue{number}{\pt@ts@mcq}{#1}}}
+
+%% --- gợi ý, đáp án, lời giải: nhãn in hoa của gói ---
+\newcommand\pt@ts@soltitle{\BookName\BookIfValueTF{title}{ (\BookValue{title})}{}}
+\newcommand\pt@ts@run[2]{\par\noindent{\pt@fontsans\bfseries\color{#1}#2:}\ \ignorespaces}
+\BookDeclareRenderer{hint}{\pt@ts@run{ptVermilionText}{\BookTitleOrName}\itshape}{\par}
+\BookDeclareRenderer{answer}{\par\nobreak\pt@ts@run{ptNavy}{\BookName}#1\par}
+\BookDeclareRenderer{solution}{%
+  \BookCase{owner}{{question}{\pt@ts@run{ptNavy}{\pt@ts@soltitle}#1\par}}
+    {\par\begingroup\clubpenalty\@M\noindent{\pt@label[ptNavy]{\pt@sizeboxbody}{\pt@ts@soltitle}}\\*[4.5pt]\ignorespaces#1\par\endgroup}}
+\newcommand\pt@ts@back[1]{{\pt@ts@full\protected@edef\pt@ts@name{\BookTitleOrName}\parskip\z@
+  \expandafter\pt@ts@bigtitle\expandafter{\pt@ts@name}\vskip4.5pt
+  \columnsep0.03\ptfullw\begin{multicols}{2}\pt@setsize{\pt@base}{\pt@leadbody}\pt@fontserif\color{ptInk}\emergencystretch1em\relax#1\end{multicols}\clearpage}}
+\BookDeclareRenderer{solutions}{%
+  \pt@ts@back{\BookMapSolutions{%
+    \ifblank{##1}{}{\pt@answerhead{##1}}%
+    \par\addvspace{4.5pt}\noindent{\pt@fontsans\bfseries##2.}\ \ifblank{##3}{}{\textit{(##3)}\ }\ignorespaces##4\par}}}
+\BookDeclareRenderer{answers}{%
+  \pt@ts@back{\BookMapAnswers{%
+    \ifblank{##1}{}{\pt@answerhead{##1}}%
+    \par\noindent\hangindent24pt\hb@xt@24pt{\pt@fontsans\bfseries##2\hss}##3\par}}}
+
+%% --- thành phần riêng của gói đặt giữa văn bản ---
+\BookDeclareText{vi}{ptp-table}{Bảng}\BookDeclareText{en}{ptp-table}{Table}
+\BookDeclareText{vi}{ptp-keyterms}{Thuật ngữ}\BookDeclareText{en}{ptp-keyterms}{Key Terms}
+\BookDeclareText{vi}{ptp-note}{Ghi chú:}\BookDeclareText{en}{ptp-note}{Note:}
+\newcommand\pt@text@table{\BookText{ptp-table}}
+\newcommand\pt@text@keyterms{\BookText{ptp-keyterms}}
+\renewcommand\pt@zebranotelabel{\BookText{ptp-note}}
+\let\pt@ts@frontier\ptfrontierssidebar
+\renewcommand\ptfrontierssidebar[5]{%
+  \pt@ts@ifmargin
+    {\sbox\pt@ts@box{\begin{minipage}[t]{\marginparwidth}\kern\z@\tcbset{before skip=0pt,after skip=0pt}%
+       \pt@ts@frontier{#1}{#2}{#3}{#4}{#5}\end{minipage}}%
+     \pt@ts@marginpar{\usebox\pt@ts@box}}
+    {\pt@ts@frontier{#1}{#2}{#3}{#4}{#5}}}
+% Hàng tóm tắt và khối thuật ngữ rộng trọn khổ chữ: trong BookSummary thì khép hai cột, ở trang thường thì lấn sang cột lề.
+\newif\ifpt@ts@insummary \newif\ifpt@ts@rows
+\renewcommand\pt@beforewide{%
+  \ifpt@ts@insummary
+    \ifpt@ts@rows\else\global\pt@ts@rowstrue\par
+      \ifdim\pagetotal>\z@\global\pt@firstrowfalse\else\global\pt@firstrowtrue\fi\end{multicols}\vskip4.5pt\fi
+  \else\ifdim\textwidth<\ptfullw \pt@ts@clear\addvspace{\ptcalloutgap}\fi\fi}
+\renewcommand\pt@wideline[1]{\ifdim\textwidth<\ptfullw
+  \sbox\pt@ts@box{#1}\ifdim\dimexpr\ht\pt@ts@box+\dp\pt@ts@box\relax>20pt \pt@ts@room\fi
+  \pt@ts@wide{\usebox\pt@ts@box}\else\noindent#1\par\fi}
+
+%% --- tóm tắt: trang nền kem của gói ---
+\BookDeclareRenderer{summary}
+  {\pt@ts@full\parskip\z@\ifpt@pagestyle\pagestyle{PTspecial}\fi
+   \pt@ts@insummarytrue\global\pt@ts@rowsfalse
+   \AddToShipoutPictureBG{\put(0,0){\color{ptSummaryCream}\rule{\paperwidth}{\paperheight}}}%
+   \ifdefempty\pt@ts@num{}{{\pt@setsize{\pt@sizekicker}{\pt@leadbox}\noindent\pt@ts@sans[ptVermilionText]{\pt@track{\pt@chapterlabel\ \pt@ts@num}}\par}}%
+   {\pt@setsize{\pt@sizechaptertitle}{\pt@leadchaptertitle}\raggedright\noindent\pt@ts@sans{\pt@ts@upper{\BookTitleOrName}}\par}\vskip4.5pt
+   {\color{ptNavy}\hrule\@height\pt@strokeclose}\vskip4.5pt
+   \multicolsep\z@skip\columnseprule\z@\columnsep0.03\ptfullw
+   \begin{multicols}{2}\parskip4.5pt\relax\emergencystretch1em\clubpenalty\@M\widowpenalty\@M\ignorespaces}
+  {\par\ifpt@ts@rows\else\end{multicols}\vskip4.5pt\fi{\color{ptRuleSummary}\hrule\@height\pt@strokehair}\clearpage\ClearShipoutPictureBG}
+\gdef\pt@ts@num{}
+\endinput

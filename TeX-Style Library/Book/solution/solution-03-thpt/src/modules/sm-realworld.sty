@@ -1,0 +1,105 @@
+%% sm-realworld.sty -- solution-03-thpt: bài toán thực tế ba giai đoạn
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{sm-realworld}[2026/11/16 v1.3 solution-03-thpt: realworld]
+
+%% ----------------------------------------------------------------------
+%% 39. Mau cho 3 giai doan va van ban nhan (co the \renewcommand de doi)
+%% ----------------------------------------------------------------------
+\definecolor{smPhA}{RGB}{33,100,170}     % giai doan 1: mo hinh hoa  (xanh duong)
+\definecolor{smPhB}{RGB}{118,66,160}     % giai doan 2: giai tich    (tim)
+\definecolor{smPhC}{RGB}{0,125,130}      % giai doan 3: doi chieu    (xanh ngoc)
+
+\newcommand{\smtxt@phase}{GIAI ĐOẠN}
+\newcommand{\smtxt@linhvuc}{Lĩnh vực:}
+\newcommand{\smtxt@realstmt}{ĐỀ BÀI THỰC TẾ}
+\newcommand{\smtxt@check}{KIỂM TRA ĐỘ HỢP LÝ CỦA KẾT QUẢ}
+
+%% ----------------------------------------------------------------------
+%% 40. Moi truong:  \begin{sm@realworldsol}[linhvuc=Kinh te, mucdo=VDC, id=Q10]{So cau}{Tom tat}
+%%     Dung lai tieu de, ngoi sao va khung de bai cua smsolution; nhan "Linh vuc".
+%% ----------------------------------------------------------------------
+\pgfkeys{/smrw/.cd,
+  linhvuc/.store in=\sm@rw@field,
+  mucdo/.store in=\sm@rw@lv,
+  id/.store in=\sm@rw@id,
+  phan/.store in=\sm@phan}
+
+% kieu container: flat (khung ngoai)
+\newenvironment{sm@realworldsol}[3][]{%
+  \def\sm@rw@field{}\def\sm@rw@lv{VDC}\def\sm@rw@id{}%
+  \pgfkeys{/smrw/.cd,#1}%
+  \renewcommand{\smtxt@dang}{\smtxt@linhvuc}%
+  \renewcommand{\smtxt@statement}{\smtxt@realstmt}%
+  \edef\sm@rw@opts{mucdo=\unexpanded\expandafter{\sm@rw@lv},%
+    id=\unexpanded\expandafter{\sm@rw@id},%
+    dang=\unexpanded\expandafter{\sm@rw@field}}%
+  \expandafter\sm@solution\expandafter[\sm@rw@opts]{#2}{#3}%
+}{%
+  \endsm@solution
+}
+
+%% ----------------------------------------------------------------------
+%% 41. Ba giai doan tu duy mo hinh hoa, moi giai doan mot mau:
+%%        \smphase{1}{MO HINH HOA TOAN HOC}{noi dung + \smscore{0.25}}
+%%        \smphase{2}{GIAI QUYET BAI TOAN GIAI TICH}{noi dung + \smscore{0.50}}
+%%        \smphase{3}{DOI CHIEU \& QUY DOI DON VI + LAM TRON OMR}{noi dung + \smscore{0.25} + \sm@finalsaq{..}}
+%% ----------------------------------------------------------------------
+\newcommand{\sm@phnum}[1]{%
+  \tikz[baseline=(smpn.base)]\node[circle,fill=white,text=\sm@phcol,inner sep=1pt,
+    minimum size=13pt,font=\sm@mono\fontsize{8}{8}\selectfont](smpn){#1};}
+
+% kieu container: headerbar
+\newcommand{\smphase}[3]{%
+  \Needspace{6\baselineskip}%
+  \ifnum#1=1 \def\sm@phcol{smPhA}\else
+    \ifnum#1=2 \def\sm@phcol{smPhB}\else\def\sm@phcol{smPhC}\fi\fi
+  \begin{tcolorbox}[enhanced,breakable,colframe=\sm@phcol,colback=white,
+    colbacktitle=\sm@phcol,coltitle=white,fonttitle=\sm@sf\small,
+    title={\sm@phnum{#1}\hspace{7pt}\smtxt@phase\ #1\ \textperiodcentered\ #2},
+    boxrule=\sm@tk{B@base}{1pt},arc=\sm@tk{R@s}{3pt},borderline west={5pt}{0pt}{\sm@phcol!70!black},
+    left=\sm@tk{S@4}{12pt},right=\sm@tk{S@3}{10pt},top=\sm@sp{\sm@tk{S@2}{7pt}},bottom=\sm@sp{\sm@tk{S@3}{8pt}},toptitle=\sm@sp{\sm@tk{S@1}{3.5pt}},bottomtitle=\sm@sp{\sm@tk{S@1}{3.5pt}},
+    before skip=\sm@sp{\sm@tk{S@2}{7pt}},after skip=\sm@sp{0pt}]
+    \let\Needspace\@gobble \let\sm@need\@gobble
+    #3
+  \end{tcolorbox}%
+  \ifnum#1<3
+    \par\nointerlineskip\vskip1pt
+    \hbox to\linewidth{\hfil
+      \tikz[baseline=0pt,sharp corners]\fill[\sm@phcol] (-0.2,0) -- (0.2,0) -- (0,-0.24) -- cycle;%
+      \hfil}\vskip1pt
+  \fi}
+
+%% ----------------------------------------------------------------------
+%% 42. Hop kiem tra do hop ly cua ket qua thuc te
+%%        \smcheck{noi dung}      va dong tro giup
+%%        \smplaus{Dai luong}{Gia tri tinh duoc}{Cach uoc luong / khoang hop ly}{ok|no}
+%% ----------------------------------------------------------------------
+\newcommand{\sm@magnifier}{%
+  \tikz[baseline=-0.55ex,sharp corners]{%
+    \draw[white,line width=1pt] (-0.03,0.03) circle (0.1);
+    \draw[white,line width=1.4pt,line cap=round] (0.045,-0.045) -- (0.15,-0.15);
+    \draw[white,line width=0.7pt,line cap=round,line join=round]
+      (-0.075,0.03) -- (-0.04,-0.005) -- (0.015,0.07);}}
+
+% kieu container: headerbar
+\newcommand{\smcheck}[1]{%
+  \Needspace{6\baselineskip}%
+  \begin{tcolorbox}[enhanced,breakable,colframe=smPhC,colback=smPhC!\sm@tk{T@1}{5},
+    colbacktitle=smPhC,coltitle=white,fonttitle=\sm@sf\small,
+    title={\sm@magnifier\hspace{6pt}\smtxt@check},
+    boxrule=\sm@tk{B@base}{0.9pt},arc=\sm@tk{R@s}{3pt},left=\sm@tk{S@4}{11pt},right=\sm@tk{S@3}{10pt},top=\sm@sp{\sm@tk{S@2}{7pt}},bottom=\sm@sp{\sm@tk{S@3}{8pt}},
+    toptitle=\sm@sp{\sm@tk{S@1}{3.5pt}},bottomtitle=\sm@sp{\sm@tk{S@1}{3.5pt}},before skip=\sm@sp{\sm@tk{S@3}{10pt}},after skip=\sm@sp{\sm@tk{S@3}{8pt}},
+    fontupper=\sm@sfreg\small]
+    #1
+  \end{tcolorbox}}
+
+\newcommand{\smplaus}[4]{%
+  \par\vskip\sm@tk{S@1}{3pt}\noindent
+  \ifstrequal{#4}{ok}{\sm@check}{\sm@cross}\,%
+  {\sm@sf\small\color{smPhCText}#1:}\ #2\ {\itshape(#3)}\par}
+
+
+%% ======================================================================
+%%  LIEN KET HAI CHIEU (dap an nhanh <-> loi giai) va PHAN TICH DE (smexamreport)
+%% ======================================================================
+\endinput

@@ -1,0 +1,186 @@
+%% ol-exercises.sty -- topic-06-olympiad: bảng phương pháp, bài tập phân cấp, gợi ý và lời giải
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ol-exercises}[2026/11/16 v3.1.1 topic-06-olympiad: exercises]
+
+%% --------------------------------------------------------------------------
+%% 7G. [MODULE 4 - PHẦN 1] BẢNG TỔNG KẾT PHƯƠNG PHÁP & BÀI TẬP RÈN LUYỆN PHÂN CẤP
+%%     techniqueatlas : bảng 3 cột  Dấu hiệu -> Định lý phản xạ -> Kỹ thuật
+%%     \ol@exercises, olympex[level=1..4, source={...}] : bài tập phân cấp
+%% --------------------------------------------------------------------------
+\RequirePackage{colortbl}
+
+% --- 7G.1 Bảng hệ thống hoá dấu hiệu & kỹ thuật
+%  \begin{oltechniqueatlas}{Tên bảng}
+%    \olatlasrow{dấu hiệu}{định lý / bổ đề phản xạ}{kỹ thuật tương ứng}
+%  \end{oltechniqueatlas}
+\newcounter{olatlasrow}
+\newcommand{\ol@atlasH}[1]{{\bfseries\small\color{olTeal}#1}}
+\newcommand{\ol@atlasarrow}{\textcolor{olCrimson}{\small$\rightarrow$}}
+\newenvironment{oltechniqueatlas}[1]{%
+  \tcolorbox[enhanced,sharp corners,arc=0pt,outer arc=0pt,colback=white,
+    colframe=olNavy,boxrule=0.6pt,
+    colbacktitle=olBandBg,coltitle=olBandFg,fonttitle=\bfseries\small,
+    title={\ol@tx{atlas}{BẢNG TỔNG KẾT PHƯƠNG PHÁP}\ $\cdot$\ #1},
+    toptitle=3.5pt,bottomtitle=3.5pt,lefttitle=10pt,
+    left=0pt,right=0pt,top=0pt,bottom=3pt,
+    before skip=16pt plus 2pt minus 2pt,after skip=16pt plus 2pt minus 2pt]%
+  \setcounter{olatlasrow}{0}\renewcommand{\arraystretch}{1.45}\setlength{\tabcolsep}{5pt}\noindent
+  \begin{tabular}{@{}>{\raggedright\arraybackslash\small}p{0.28\linewidth}c%
+      >{\raggedright\arraybackslash\small}p{0.28\linewidth}c%
+      >{\raggedright\arraybackslash\small}p{0.28\linewidth}@{}}
+  \rowcolor{olBgHead}\ol@atlasH{\ol@tx{atlassign}{Dấu hiệu trong bài toán}}&&%
+    \ol@atlasH{\ol@tx{atlastool}{Định lý / Bổ đề phản xạ}}&&\ol@atlasH{\ol@tx{atlastech}{Kỹ thuật biến đổi tương ứng}}\\
+  \noalign{{\color{olSlate!45}\hrule height 0.4pt}}
+}{%
+  \end{tabular}\endtcolorbox
+}
+% Tô nền xen kẽ theo ô (\rowcolor phải đứng đầu hàng nên không dùng được cùng bộ đếm): bộ đếm tăng ở ô cuối.
+\newcommand{\ol@zebra}{\ifodd\value{olatlasrow}\else\cellcolor{olBgZebra}\fi}
+\newcommand{\olatlasrow}[3]{%
+  \ol@zebra #1&\ol@zebra\ol@atlasarrow&\ol@zebra #2&\ol@zebra\ol@atlasarrow&\ol@zebra #3\stepcounter{olatlasrow}\\
+}
+
+% --- 7G.2 Bài tập rèn luyện phân cấp
+%  level=1 [◦] Khởi động  | 2 [•] Quốc gia | 3 [★] Chọn đội tuyển | 4 [★★] Quốc tế (khung thử thách)
+\newcounter{olex}
+\renewcommand{\theolex}{\arabic{olex}}
+% [v2.1 · P0·D1] Khối bài tập: mỗi \ol@exercises tăng olexblk. Khoá neo/nhãn duy nhất = khối.số-thứ-tự,
+% nên các khối ở nhiều mục/chương không còn trùng nhãn olex@N / olhint@N / olsol@N.
+\newcounter{olexblk}
+\newcommand{\ol@exkey}{\arabic{olexblk}.\arabic{olex}}
+% Neo hyperref của \refstepcounter{olex} cũng phải duy nhất giữa các khối (tránh cảnh báo name{olex.1} trùng).
+\AtBeginDocument{\def\theHolex{\arabic{olexblk}.\arabic{olex}}}
+\def\ol@exlevel{1}\def\ol@exsrc{}
+\def\ol@excolor#1{\ifcase#1 olSlate\or olTeal\or olNavy\or olCrimson\or olCrimson!80!black\fi}
+\def\ol@exname#1{\ifcase#1 \or Khởi động\or Quốc gia\or Chọn đội tuyển\or Quốc tế\fi}
+\newcommand{\ol@exsym}[1]{%
+  \ifcase#1\or\textcolor{olTeal}{$\circ$}\or\textcolor{olNavy}{$\bullet$}%
+  \or\ol@starglyph{olCrimson}%
+  \or\ol@starglyph{olCrimson!80!black}\hspace{0.8pt}\ol@starglyph{olCrimson!80!black}\fi}
+\newcommand{\ol@exbadge}[1]{%
+  {\edef\ol@tmpc{\ol@excolor{#1}}\textcolor{\ol@tmpc}{\bfseries[}\,\ol@exsym{#1}\,\textcolor{\ol@tmpc}{\bfseries]}}}
+\newcommand{\ol@exhead}{%
+  \ol@exbadge{\ol@exlevel}\enspace{\bfseries Bài tập~\theolex}%
+  \ol@ifdefempty{\ol@exsrc}{}{\enspace{\small\itshape\color{olSlate}(\ol@exsrc)}}%
+  \hfill{\scriptsize\color{olSlate}\ol@exname{\ol@exlevel}}}
+
+\tcbset{
+  olexbase/.style={olymp box/minor,
+    left=11pt,right=6pt,top=5pt,bottom=5pt},
+  olex1/.style={frame hidden,interior hidden,borderline west={1.4pt}{0pt}{olTeal}},
+  olex2/.style={frame hidden,interior hidden,borderline west={1.4pt}{0pt}{olNavy}},
+  olex3/.style={frame hidden,interior hidden,borderline west={1.8pt}{0pt}{olCrimson}},
+  olex4/.style={colframe=olKeyFrame,colback=olBgCrimson,boxrule=1pt,
+    borderline west={2.6pt}{0pt}{olCrimson},
+    attach boxed title to top right={xshift=-10pt,yshift=-2.6mm},
+    boxed title style={colback=olKeyBg,colframe=olKeyFrame,boxrule=\ol@titlerule,sharp corners,
+      left=6pt,right=6pt,top=1.5pt,bottom=1.5pt},
+    title={THỬ THÁCH},coltitle=olKeyFg,fonttitle=\bfseries\scriptsize},
+}
+%  \ol@exercises[Tiêu đề]  -- tiêu đề khu vực, chú giải 4 mức, reset bộ đếm bài tập
+\NewDocumentCommand{\ol@exercises}{O{Bài tập rèn luyện}}{%
+  \stepcounter{olexblk}\setcounter{olex}{0}%
+  \par\penalty-300\addvspace{22pt plus 4pt minus 4pt}\noindent
+  \phantomsection\addcontentsline{toc}{subsection}{\protect\numberline{}#1}%
+  \ol@barline{olNavy}{\large}{#1}{Từ Khởi động đến Thách thức}%
+  \par\nopagebreak\vspace{5pt}\noindent
+  {\scriptsize\color{olSlate}%
+   \ol@exbadge{1}\ Khởi động / Vòng Tỉnh\quad
+   \ol@exbadge{2}\ Quốc gia (VMO, AIME)\quad
+   \ol@exbadge{3}\ Chọn đội tuyển (TST, USAMO)\quad
+   \ol@exbadge{4}\ Quốc tế (IMO, Putnam)}%
+  \par\nopagebreak\vspace{3pt}%
+}
+%  \begin{ol@ex}[level=3, source={IMO 2005 Problem 4}] ...đề... \end{ol@ex}
+%  Gợi ý ngắn đặt cuối đề bài tập
+\NewDocumentCommand{\ol@exhint}{+m}{\par\smallskip\noindent{\small\itshape\color{olTeal}Gợi ý.}\ {\small #1}\par}
+
+%% --------------------------------------------------------------------------
+%% 7H. [MODULE 4 - PHẦN 2] TÁCH ĐÔI "GỢI Ý" VÀ "LỜI GIẢI CHI TIẾT" TỰ ĐỘNG
+%%     Trong olympex:  \ol@hint{...}   \ol@sol{...}
+%%     Cuối tài liệu:  \ol@printolympguide
+%%     Liên kết 3 chiều (hyperref): Đề -> Gợi ý -> Lời giải -> Đề.
+%%     (Phần này ghi đè môi trường olympex của Bước 7G để thêm liên kết.)
+%% --------------------------------------------------------------------------
+% (Phase 1.D) Bộ đệm gợi ý/lời giải/inline nay là chuỗi expl3 (\g__ol_hints_seq, ...) - xem khối ở mục 7J.1.
+
+% Nút liên kết nhỏ dạng [Xem ... (tr. N)]
+% [v2.1] Tên đích được khai triển hoàn toàn trước khi đưa cho \hyperlink/\pageref.
+\newcommand{\ol@link}[2]{\edef\ol@lk{#1}\expandafter\ol@linkx\expandafter{\ol@lk}{#2}}
+\newcommand{\ol@linkx}[2]{\hyperlink{#1}{[#2~(tr.~\pageref{#1})]}}
+
+% Hai nút ở sát lề phải cuối đề bài tập
+\newcommand{\ol@exlinks}{%
+  \ol@ifhashint{\ol@exlinksdo}{\ol@ifhassolcur{\ol@exlinksdo}{}}%
+}
+\newcommand{\ol@exlinksdo}{%
+  \par\nopagebreak\smallskip\noindent\hfill{\scriptsize
+    \ol@ifhashint{\ol@link{olhint@\ol@exkey}{Xem Gợi ý $\rightarrow$}}{}%
+    \ol@ifhashint{\ol@ifhassolcur{\quad}{}}{}%
+    \ol@ifhassolcur{\ol@link{olsol@\ol@exkey}{Xem Lời giải $\Rightarrow$}}{}}\par
+}
+
+% olympex nâng cấp: có điểm đích (hypertarget + label) và hai nút liên kết
+\newenvironment{ol@ex}[1][]{%
+  \def\ol@exlevel{1}\def\ol@exsrc{}%
+  \ol@setexkeys{#1}%
+  \refstepcounter{olex}%
+  \ol@resetexflags
+  \edef\ol@exopts{olexbase,olex\ol@exlevel}%
+  \expandafter\tcolorbox\expandafter[\ol@exopts]%
+  \hypertarget{olex@\ol@exkey}{}\label{olex@\ol@exkey}%
+  \noindent\ol@exhead\par\nopagebreak\vspace{2pt}%
+  \normalfont\setlength{\parindent}{0pt}\setlength{\parskip}{3pt plus 1pt}%
+}{%
+  \ol@exlinks
+  \endtcolorbox
+}
+
+% --- In khu vực hướng dẫn
+\newcommand{\ol@guidebanner}[3]{% màu, tiêu đề, phụ đề
+  \par\penalty-300\addvspace{22pt plus 4pt minus 4pt}\noindent
+  \phantomsection\addcontentsline{toc}{subsection}{\protect\numberline{}#2}%
+  \ol@barline{#1}{\large}{#2}{#3}%
+  \par\nopagebreak\vspace{4pt}%
+}
+\newcommand{\ol@hintitem}[5]{% số, khoá, mức, nguồn, nội dung   [v2.1: thêm khoá duy nhất]
+  \par\addvspace{7pt plus 2pt}\noindent\hypertarget{olhint@#2}{}\label{olhint@#2}%
+  \ol@exbadge{#3}\enspace{\bfseries\hyperlink{olex@#2}{Bài tập~#1}}%
+  \ol@ifblank{#4}{}{\enspace{\small\itshape\color{olSlate}(#4)}}%
+  \hfill{\scriptsize\ol@ifhassol{#2}{\ol@link{olsol@#2}{Xem Lời giải chi tiết $\Rightarrow$}}{}}%
+  \par\nopagebreak\vspace{1pt}\noindent\small #5\par\vspace{2pt}%
+  {\color{olSlate!25}\hrule height 0.3pt}%
+}
+% [v2.1 · P0·D2] Lời giải được in ở cuối tài liệu nhưng phải mang đúng ngữ cảnh bộ đếm lúc khai báo.
+%   #1 = số mục (section) tại \ol@sol, #2 = khoá, #3 = nội dung. Phương trình đánh lại từ 1 trong
+%   từng lời giải; neo hyperref riêng (olsol.<khoá>.n) để không trùng neo phương trình ở thân văn bản.
+\newcommand{\ol@solcontext}[3]{%
+  \begingroup
+    \edef\ol@savsec{\the\c@section}\edef\ol@saveq{\the\c@equation}%
+    \setcounter{section}{#1}\setcounter{equation}{0}%
+    \def\theHequation{olsol.#2.\arabic{equation}}%
+    \ol@resetclaim\setcounter{olfeq}{0}%
+    \begin{ol@chungminh}[Lời giải]#3\end{ol@chungminh}%
+    \setcounter{section}{\ol@savsec}\setcounter{equation}{\ol@saveq}%
+  \endgroup
+}
+\newcommand{\ol@solitem}[6]{% số, khoá, mức, nguồn, số-mục, nội dung
+  \par\penalty-200\addvspace{14pt plus 3pt}\noindent\hypertarget{olsol@#2}{}\label{olsol@#2}%
+  \ol@tintbox{olBgTitle}{\strut
+    \ol@exbadge{#3}\enspace{\bfseries\color{olNavy}Lời giải Bài tập~#1}%
+    \ol@ifblank{#4}{}{\enspace{\small\itshape\color{olSlate}(#4)}}%
+    \hfill{\scriptsize\ol@link{olex@#2}{$\uparrow$ Quay lại Đề bài}}\strut}%
+  \par\nopagebreak\vspace{2pt}%
+  \ol@solcontext{#5}{#2}{#6}%
+}
+%  \ol@printolympguide  -- in Phân khu 1 (gợi ý) rồi Phân khu 2 (lời giải chi tiết)
+\NewDocumentCommand{\ol@printolympguide}{}{%
+  \ol@ifhintsempty{}{%
+    \ol@guidebanner{olTeal}{HƯỚNG DẪN \& GỢI Ý MỞ KHÓA}{Hints to selected problems}%
+    {\small\itshape\color{olSlate}Mỗi gợi ý chỉ mở khóa ý tưởng, chưa tiết lộ lời giải. Hãy tự suy nghĩ thêm trước khi sang lời giải chi tiết.}\par
+    \ol@usehints}%
+  \ol@ifsolsempty{}{%
+    \ol@guidebanner{olNavy}{LỜI GIẢI VÀ BÌNH LUẬN CHI TIẾT}{Detailed solutions}%
+    \ol@usesols}%
+}
+\endinput

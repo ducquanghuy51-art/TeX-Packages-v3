@@ -1,0 +1,34 @@
+% log has: THEME:default:
+% log has: THEME:xanh:
+% log has: MO:7:7:T:khong:
+% log has: DONG:7:T:
+% log has: CHU:canhbao:
+% log has: TEN:VÍ DỤ:
+% log has: THAMSO:7:T:
+% log has: CUA:example:
+% log has: CUA:question:
+% log has: XEP:2:
+\documentclass{tsbook}
+\newcounter{vidu}
+\BookOnOption{theme}{\typeout{THEME:#1:}}
+\BookDeclareText{vi}{example}{VÍ DỤ}
+\BookSyncCounter{example}{vidu}
+\BookDeclareRenderer{example}
+  {\stepcounter{vidu}\typeout{MO:\arabic{vidu}:\BookValue{number}:\BookValue{title}:\BookIfValueTF{label}{co}{khong}:}\typeout{TEN:\BookName:}}
+  {\typeout{DONG:\BookValue{number}:\BookValue{title}:}}
+\BookDeclareRenderer{note}{\typeout{CHU:\BookCase{kind}{{warning}{canhbao}}{khac}:}#1}
+\newcommand\thamso[2]{\typeout{THAMSO:\detokenize{#1}:\detokenize{#2}:}}
+\BookDeclareRenderer{definition}{\BookWithValue{title}{\BookWithValue{number}{\thamso}}}{}
+\BookDeclareRenderer{solution}{\typeout{CUA:\BookValue{owner}:}#1}
+\BookDeclareRenderer{choice}{\BookPlaceChoice{4}{\BookValue{number}. }{#1}}
+\begin{document}
+\BookSetup{theme=xanh}
+\begin{BookExample}[number=7, title=T]\BookNote[kind=warning, title=N]{a}\end{BookExample}
+\begin{BookDefinition}[number=7, title=T]\end{BookDefinition}
+\begin{BookExample}\begin{BookSolution}a\end{BookSolution}\end{BookExample}
+\begin{BookQuestion}[type=mcq]
+  \BookChoice{ngắn}\BookChoice{\rule{.3\linewidth}{1pt}}\BookChoice{ngắn}\BookChoice{ngắn}
+  \begin{BookSolution}[show=inline]b\end{BookSolution}
+  \ExplSyntaxOn \typeout{XEP:\int_use:N \g__tsbook_cell_columns_int :} \ExplSyntaxOff
+\end{BookQuestion}
+\end{document}

@@ -1,0 +1,95 @@
+%% calcet-helpers.sty -- L5 helpers (M1 skeleton): accent mechanism, draft flag.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{calcet-helpers}[2026/11/26 v0.1.0 calcet helpers (M1 skeleton)]
+\RequirePackage{etoolbox}
+\makeatletter
+%% GR-20 / \calcet@blockaccent: accent colour per component; rules, labels, markers inherit `calcet-accent'
+\colorlet{calcet-accent}{calcet-red}
+\newcommand\calcet@accentname{red}
+\@namedef{calcet@accent@red}{}\@namedef{calcet@accent@blue}{}
+\@namedef{calcet@accent@teal}{}\@namedef{calcet@accent@orange}{}
+\newcommand\calcet@blockaccent[1]{%
+  \ifcsname calcet@accent@#1\endcsname
+    \colorlet{calcet-accent}{calcet-#1}\def\calcet@accentname{#1}%
+  \else
+    \PackageError{calcet-helpers}{Unknown accent `#1'}{Use red, blue, teal or orange (GR-20).}%
+  \fi}
+\newcommand\calcet@do@accentname{\calcet@accentname}
+%% the triangles of figure captions and the end mark of a group description have their own aliases: in the body of the
+%% book they keep these colours (the body accent is red and must not reach them); a block re-points them locally
+\colorlet{calcet-figmark}{calcet-teal}
+\colorlet{calcet-endmark}{calcet-lightteal}
+%% #1 accent of an exercise block, #2 colour of its end mark.  All three aliases are local to the block's group.
+\newcommand\calcet@blockcolours[2]{\calcet@blockaccent{#1}\colorlet{calcet-figmark}{calcet-accent}\colorlet{calcet-endmark}{#2}}
+%% draft / grid flags readable by later modules
+\newcommand\calcet@ifcalcetdraft{\ifdefstring\calcet@opt@draft{on}}
+\newcommand\calcet@ifcalcetgrid{\ifdefstring\calcet@opt@grid{on}}
+\newcommand\calcet@ifcalcetsolutions{\ifdefstring\calcet@opt@solutions{on}}
+%% ---- M7 check API: log lines "CALCETCHECK <label>: ok|FAIL" that visual-qa greps (draft aid; no output change) ----
+\newcommand\calcet@checkdim[4]{% label, measured (dimen expr), expected (dimen expr), tolerance (dimen expr)
+  \ifdim\dimexpr#2-(#3)\relax>\dimexpr#4\relax\calcet@chk{#1}{FAIL}\else
+  \ifdim\dimexpr(#3)-(#2)\relax>\dimexpr#4\relax\calcet@chk{#1}{FAIL}\else\calcet@chk{#1}{ok}\fi\fi}
+\newcommand\calcet@chk[2]{\typeout{CALCETCHECK #1: #2}}
+\newcommand\calcet@checky[3]{\calcet@checkdim{#1}{\calcet@texttop+\pagetotal}{#2}{#3}}     % current y (page coords) vs expected
+%% ---------- labels the class prints (BUG-39) ----------
+%% One table per language (option lang=).  \calcet@setlabel{key}{text} changes one entry; \calcet@setlabelf{key}{text}
+%% does the same for an entry with an argument (#1 = chapter number or page).  \calcet@label{key} prints an entry.
+%% Headings and bar labels are stored in the case in which they are printed.
+\newcommand\calcet@label[1]{\csname calcet@str@#1\endcsname}
+\newcommand\calcet@setlabel[2]{\expandafter\def\csname calcet@str@#1\endcsname{#2}}
+\newcommand\calcet@setlabelf[2]{\expandafter\def\csname calcet@str@#1\endcsname##1{#2}}
+\calcet@setlabel{example}{Example}          \calcet@setlabel{solution}{Solution}
+\calcet@setlabel{definition}{definition}    \calcet@setlabel{theorem}{theorem}
+\calcet@setlabel{warning}{warning}          \calcet@setlabel{note}{note}
+\calcet@setlabel{proof}{proof}              \calcet@setlabel{figure}{Figure}
+\calcet@setlabel{table}{Table}              \calcet@setlabel{exerciseset}{EXERCISE SET}
+\calcet@setlabel{qcexercises}{QUICK CHECK EXERCISES}  \calcet@setlabel{qcanswers}{QUICK CHECK ANSWERS}
+\calcet@setlabelf{seepage}{(\textit{See page~#1 for answers.})}
+\calcet@setlabel{focus}{FOCUS ON CONCEPTS}
+\calcet@setlabelf{reviewhead}{CHAPTER #1 REVIEW EXERCISES}  \calcet@setlabelf{reviewmark}{Chapter #1 Review Exercises}
+\calcet@setlabelf{connecthead}{CHAPTER #1 MAKING CONNECTIONS} \calcet@setlabelf{connectmark}{Chapter #1 Making Connections}
+\calcet@setlabel{writing}{Writing}          \calcet@setlabel{techmastery}{TECHNOLOGY MASTERY}
+\calcet@setlabel{graphingutility}{Graphing Utility}   \calcet@setlabel{cas}{CAS}
+\calcet@setlabel{chapter}{Chapter}          \calcet@setlabel{placeholder}{image placeholder}
+\ifdefstring\calcet@opt@lang{vietnamese}{%
+  \calcet@setlabel{example}{Ví dụ}          \calcet@setlabel{solution}{Lời giải}
+  \calcet@setlabel{definition}{định nghĩa}  \calcet@setlabel{theorem}{định lý}
+  \calcet@setlabel{warning}{cảnh báo}       \calcet@setlabel{note}{chú ý}
+  \calcet@setlabel{proof}{chứng minh}       \calcet@setlabel{figure}{Hình}
+  \calcet@setlabel{table}{Bảng}             \calcet@setlabel{exerciseset}{BÀI TẬP}
+  \calcet@setlabel{qcexercises}{CÂU HỎI KIỂM TRA NHANH}  \calcet@setlabel{qcanswers}{ĐÁP ÁN KIỂM TRA NHANH}
+  \calcet@setlabelf{seepage}{(\textit{Xem đáp án ở trang~#1.})}
+  \calcet@setlabel{focus}{TRỌNG TÂM KHÁI NIỆM}
+  \calcet@setlabelf{reviewhead}{BÀI TẬP ÔN CHƯƠNG #1}   \calcet@setlabelf{reviewmark}{Ôn tập chương #1}
+  \calcet@setlabelf{connecthead}{LIÊN HỆ KIẾN THỨC CHƯƠNG #1} \calcet@setlabelf{connectmark}{Liên hệ kiến thức chương #1}
+  \calcet@setlabel{writing}{Viết}           \calcet@setlabel{techmastery}{LÀM CHỦ CÔNG NGHỆ}
+  \calcet@setlabel{graphingutility}{Công cụ vẽ đồ thị}  \calcet@setlabel{cas}{CAS}
+  \calcet@setlabel{chapter}{Chương}         \calcet@setlabel{placeholder}{chỗ đặt ảnh}
+}{}
+%% the running head of a chapter (calcet-pagestyles defines it with the English word)
+\renewcommand\chaptermark[1]{\if@mainmatter\markboth{\calcet@label{chapter} \thechapter\ / #1}{}\else\markboth{#1}{#1}\fi}
+%% cross-reference names in the other language (cleveref has no Vietnamese); calcet-compat sets the English ones
+% after cleveref has set up its own words
+\AddToHook{begindocument/end}{\ifdefstring\calcet@opt@lang{vietnamese}{%
+  \crefname{definition}{Định nghĩa}{Định nghĩa}\Crefname{definition}{Định nghĩa}{Định nghĩa}%
+  \crefname{theorem}{Định lý}{Định lý}\Crefname{theorem}{Định lý}{Định lý}%
+  \crefname{warning}{Cảnh báo}{Cảnh báo}\Crefname{warning}{Cảnh báo}{Cảnh báo}%
+  \crefname{note}{Chú ý}{Chú ý}\Crefname{note}{Chú ý}{Chú ý}%
+  \crefname{proof}{Chứng minh}{Chứng minh}\Crefname{proof}{Chứng minh}{Chứng minh}%
+  \crefname{calcetexample}{Ví dụ}{Ví dụ}\Crefname{calcetexample}{Ví dụ}{Ví dụ}%
+  \crefname{figure}{Hình}{Hình}\Crefname{figure}{Hình}{Hình}%
+  \crefname{table}{Bảng}{Bảng}\Crefname{table}{Bảng}{Bảng}%
+  \crefname{equation}{Công thức}{Công thức}\Crefname{equation}{Công thức}{Công thức}%
+  \crefname{section}{Mục}{Mục}\Crefname{section}{Mục}{Mục}%
+  \crefname{chapter}{Chương}{Chương}\Crefname{chapter}{Chương}{Chương}%
+  \def\crefpairconjunction{ và }\def\crefmiddleconjunction{, }\def\creflastconjunction{ và }%
+  \def\crefpairgroupconjunction{ và }\def\crefmiddlegroupconjunction{, }\def\creflastgroupconjunction{ và }%
+  \def\crefrangeconjunction{ đến }%
+}{}}
+
+%% draft: the status of every token goes to the log (BP II.3)
+\newcommand\calcet@tokrow[1]{\typeout{CALCETTOKEN #1 [\csname calcet@stat@#1\endcsname]
+  \expandafter\expandafter\expandafter\detokenize\expandafter\expandafter\expandafter{\csname calcet@tok@#1\endcsname}}}
+\AtBeginDocument{\calcet@ifcalcetdraft{\calcet@toklist}{}}
+\makeatother
+\endinput

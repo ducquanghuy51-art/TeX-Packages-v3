@@ -1,0 +1,63 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{school-02-pearson-pure}[2026/11/05 Pearson Edexcel Further Maths Core Pure 1 Style]
+
+% Package options: debug, nocalc, reviewcolor=...,
+% chapterimage=...  Compile with LuaLaTeX (or XeLaTeX), twice.
+
+% ---------------------------------------------------------------------------
+% Package options (kvoptions, section 4.8).
+% Processed before the remaining packages so draft can be forwarded to graphicx
+% (pgf/tikz loads graphicx) and so paper=a4 can select the page geometry.
+% ---------------------------------------------------------------------------
+\RequirePackage{tsoptions}   % bảy tùy chọn chung; giá trị đầu là mặc định
+\BookPackageOptions{mode={student}, output={screen}, theme={default},
+  locale={en}, paper={auto,a4}, fonts={free}, draft={false,true}}
+\RequirePackage{kvoptions}
+\SetupKeyvalOptions{family=cp, prefix=cp@}
+\DeclareBoolOption[false]{debug}
+\DeclareBoolOption[false]{nocalc}
+\DeclareStringOption[cpStructure]{reviewcolor}
+\DeclareStringOption[]{chapterimage}
+\DeclareStringOption[11]{fontsize}
+\ProcessKeyvalOptions*
+
+% Deliberately no bare 10pt/11pt/12pt PACKAGE options: those global book
+% options must not accidentally override our default. The companion class
+% translates its size options to the explicit fontsize key.
+\ExplSyntaxOn
+\clist_if_in:nVTF {10,10.5,11,12} \cp@fontsize {} {
+  \PackageError{school-02-pearson-pure}{Unsupported~fontsize~\cp@fontsize}
+    {Use~fontsize=10,~10.5,~11~or~12.~Falling~back~to~11.}
+  \cs_set:Npn \cp@fontsize {11}
+}
+\ExplSyntaxOff
+
+\newif\ifcp@draft
+\BookIfPackageOptionTF{draft}{true}{\cp@drafttrue}{}
+\ifcp@draft
+  \PassOptionsToPackage{draft}{graphicx}
+\fi
+
+% ---------------------------------------------------------------------------
+% Mô-đun, nạp đúng thứ tự này
+% ---------------------------------------------------------------------------
+\RequirePackage{cp-core}        % gói phụ thuộc, phông chữ, màu, số đo, bộ đếm
+\RequirePackage{cp-badges}      % huy hiệu, nhãn, tab trang
+\RequirePackage{cp-pagestyle}   % khổ giấy, đầu trang, tab
+\RequirePackage{cp-chapter}     % trang mở chương và các mục
+\RequirePackage{cp-boxes}       % KeyPoint, chú thích, Challenge
+\RequirePackage{cp-example}     % ví dụ có chú giải nối
+\RequirePackage{cp-exercise}    % bài tập, huy hiệu lề, điểm
+\RequirePackage{cp-review}      % ôn tập và tóm tắt
+
+% ===========================================================================
+% Document defaults
+% ===========================================================================
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{\cpparagraphsep}
+% Unbreakable worked examples and exercise rows would otherwise make the
+% two-sided \flushbottom default stretch the vertical glue on short pages.
+\raggedbottom
+
+\endinput

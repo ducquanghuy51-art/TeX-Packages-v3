@@ -1,0 +1,196 @@
+%% sm-links.sty -- solution-03-thpt: hyperref, liên kết đáp án, bảng phân tích ma trận
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{sm-links}[2026/11/16 v1.3 solution-03-thpt: links]
+
+%% ----------------------------------------------------------------------
+%% 43. hyperref (nap cuoi cung de khong xung dot voi cac goi o tren)
+%%     Dung hidelinks: thiet ke da co mau rieng, khong ve khung link mac dinh.
+%% ----------------------------------------------------------------------
+% resetpage: so trang lap lai -> dich page.N' trung ten; goi khong dung dich trang nen tat pageanchor
+\ifsm@resetpage\g@addto@macro\sm@hyperextra{,pageanchor=false}\fi
+% bookmark mo san cap 1 (dat TRUOC tuy chon nguoi dung de bi ghi de)
+\ifsm@bookmarks\xdef\sm@hyperextra{,bookmarksopen=true,bookmarksnumbered=false,bookmarksopenlevel=1\sm@hyperextra}\fi
+% Tieu de PDF mac dinh dat TRUOC tuy chon nguoi dung (hyperref={...}, pdftitle={...}) de bi ghi de.
+\@ifpackageloaded{hyperref}%
+  {\hypersetup{hidelinks,pdftitle={Master Solution Manual}\sm@hyperextra}}%
+  {\RequirePackage[hidelinks,unicode,pdfencoding=auto,pdftitle={Master Solution Manual}\sm@hyperextra]{hyperref}}
+
+%% ----------------------------------------------------------------------
+%% 44. Ma de hien tai va cong tat/bat lien ket
+%%     \sm@linksoff / \sm@linkson : tat/bat link tu o dap an (dung cho de khong co loi giai)
+%% ----------------------------------------------------------------------
+\def\sm@curexam{}
+\def\sm@phan{}
+\newif\ifsm@links
+\sm@linkstrue
+\newcommand{\sm@linksoff}{\sm@linksfalse}
+\newcommand{\sm@linkson}{\sm@linkstrue}
+
+% Kiem tra ma de (goi tu \sm@header): chi chu va so [EXAM-CODE]; khong trung nhau [EXAM-DUP]
+\newif\ifsm@codeok
+\def\sm@codeloop#1{%
+  \ifx#1\relax\else
+    \ifnum`#1<48 \sm@codeokfalse\fi
+    \ifnum`#1>122 \sm@codeokfalse\fi
+    \ifnum`#1>57 \ifnum`#1<65 \sm@codeokfalse\fi\fi
+    \ifnum`#1>90 \ifnum`#1<97 \sm@codeokfalse\fi\fi
+    \expandafter\sm@codeloop
+  \fi}
+\newcommand{\sm@codecheck}[1]{%
+  \ifblank{#1}%
+    {\sm@report{EXAM-CODE}{Ma de de trong}{Ma de chi gom chu va so, vi du 101}}%
+    {\edef\sm@codearg{\detokenize{#1}}%
+     \sm@codeoktrue
+     \expandafter\sm@codeloop\sm@codearg\relax
+     \ifsm@codeok\else
+       \sm@report{EXAM-CODE}{Ma de `#1' chua ky tu ngoai chu va so}%
+         {Ma de dung lam ten lien ket nen chi gom chu va so, vi du 101 hoac A2}%
+     \fi}%
+  \@ifundefined{smhdr@#1}%
+    {\expandafter\gdef\csname smhdr@#1\endcsname{}}%
+    {\sm@warn{EXAM-DUP}{Ma de `#1' da dung o \string\sm@header\space truoc do; dich lien ket bi trung}}}
+
+%% ----------------------------------------------------------------------
+%% 45. O dap an nhanh -> nhay toi loi giai chi tiet tuong ung
+%%     Muc tieu: smsol.<ma de>.<phan>-<so cau>   (phan 1 = TN, 2 = Dung/Sai, 3 = TLN)
+%% ----------------------------------------------------------------------
+% Moi khung loi giai ghi ten diem neo vao .aux; lan bien dich thu 2 moi gan link
+% cho cac o dap an co dich that (khong tao link chet).
+\newcommand{\sm@regtarget}[1]{\expandafter\gdef\csname smtgt@#1\endcsname{}}
+\newcommand{\sm@maybelink}[2]{%
+  \ifsm@links
+    \@ifundefined{smtgt@#1}{#2}{\hyperlink{#1}{#2}}%
+  \else#2\fi\ignorespaces}
+
+%% ----------------------------------------------------------------------
+%% 46. Bang phan tich ma tran do kho & chien luoc phan bo thoi gian:
+%%        \begin{smexamreport}[nb=6,th=6,vd=6,vdc=4,time=90]
+%%           \smstrategy{7.0+}{Loi khuyen}
+%%           \smstrategy{8.5+}{Loi khuyen}
+%%           \smstrategy{9.5+}{Loi khuyen}
+%%        \end{smexamreport}
+%%     Thanh tien trinh TikZ cho ti le NB - TH - VD - VDC; thoi gian goi y duoc chia
+%%     theo trong so thoi gian moi cau (co the \renewcommand \sm@wnb ... \sm@wvdc).
+%% ----------------------------------------------------------------------
+\newcommand{\smtxt@examreport}{PHÂN TÍCH MA TRẬN ĐỘ KHÓ \& CHIẾN LƯỢC PHÂN BỔ THỜI GIAN}
+\newcommand{\smtxt@exlevels}{TỈ LỆ CÂU HỎI THEO MỨC ĐỘ}
+\newcommand{\smtxt@extime}{THỜI GIAN:}
+\newcommand{\smtxt@exstrat}{CHIẾN LƯỢC ĐẠT ĐIỂM MỤC TIÊU}
+\newcommand{\smtxt@target}{MỤC TIÊU}
+\newcommand{\smtxt@exq}{câu}
+\newcommand{\smtxt@exmin}{phút}
+\newcommand{\smtxt@exweights}{Trọng số thời gian mỗi câu:}
+\newcommand{\smtxt@abNB}{NB}
+\newcommand{\smtxt@abTH}{TH}
+\newcommand{\smtxt@abVD}{VD}
+\newcommand{\smtxt@abVDC}{VDC}
+
+% Trong so thoi gian tren moi cau o tung muc do
+\newcommand{\sm@wnb}{1}
+\newcommand{\sm@wth}{1.5}
+\newcommand{\sm@wvd}{2.5}
+\newcommand{\sm@wvdc}{4}
+
+\pgfkeys{/smexam/.cd,
+  nb/.store in=\sm@ex@nb,
+  th/.store in=\sm@ex@th,
+  vd/.store in=\sm@ex@vd,
+  vdc/.store in=\sm@ex@vdc,
+  time/.store in=\sm@ex@time}
+
+\newcounter{smstrat}
+
+\newcommand{\sm@chartIcon}{%
+  \tikz[baseline=-0.55ex,sharp corners]{%
+    \fill[white] (-0.15,-0.14) rectangle (-0.07,0.0);
+    \fill[white] (-0.04,-0.14) rectangle (0.04,0.1);
+    \fill[white] (0.07,-0.14) rectangle (0.15,0.17);}}
+
+% Thanh tien trinh + thoi gian: so thu tu, nhan, so cau, mau, so phut
+\newcommand{\sm@exbar}[5]{%
+  \pgfmathsetmacro{\smexy}{-0.62-#1*0.64}%
+  \node[anchor=west,font=\sm@sf\sm@fs{\sm@tk{F@caption}{7}}{8},text=#4!85!black] at (0,\smexy) {#2};
+  \fill[#4!14,rounded corners=\sm@tk{R@s}{3pt}] (3.3,{\smexy-0.17}) rectangle ({3.3+\smexl},{\smexy+0.17});
+  \ifnum#3>0
+    \pgfmathsetmacro{\smexfw}{#3/\sm@ex@tot*\smexl}%
+    \fill[#4,rounded corners=\sm@tk{R@s}{3pt}] (3.3,{\smexy-0.17}) rectangle ({3.3+\smexfw},{\smexy+0.17});
+  \fi
+  \pgfmathtruncatemacro{\smexpc}{round(100*#3/\sm@ex@tot)}%
+  \node[anchor=west,font=\sm@sfreg\sm@fs{\sm@tk{F@caption}{7.5}}{8}] at ({3.3+\smexl+0.2},\smexy)
+    {{\sm@mono #3}\,{\sm@sf\smtxt@exq}\ \ {\sm@mono\smexpc\%}};
+  \draw[#4,line width=0.8pt,rounded corners=\sm@tk{R@s}{4pt},fill=#4!9]
+    ({\smexw-1.9},{\smexy-0.2}) rectangle (\smexw,{\smexy+0.2});
+  \node[text=#4!80!black,font=\sm@sf\sm@fs{\sm@tk{F@caption}{7.5}}{8}] at ({\smexw-0.95},\smexy)
+    {{\sm@mono #5}\,{\sm@sf\smtxt@exmin}};}
+
+% kieu container: headerbar
+\newenvironment{smexamreport}[1][]{%
+  \par\Needspace{10\baselineskip}%
+  \def\sm@ex@nb{0}\def\sm@ex@th{0}\def\sm@ex@vd{0}\def\sm@ex@vdc{0}\def\sm@ex@time{90}%
+  \pgfkeys{/smexam/.cd,#1}%
+  \pgfmathtruncatemacro{\sm@ex@tot}{\sm@ex@nb+\sm@ex@th+\sm@ex@vd+\sm@ex@vdc}%
+  \pgfmathsetmacro{\sm@ex@wsum}{\sm@wnb*\sm@ex@nb+\sm@wth*\sm@ex@th+\sm@wvd*\sm@ex@vd+\sm@wvdc*\sm@ex@vdc}%
+  \ifnum\sm@ex@tot<1
+    \sm@report{EXAM-ZERO}{smexamreport khong co cau hoi nao (nb, th, vd, vdc deu bang 0)}%
+      {Khai bao \string\begin{smexamreport}[nb=6,th=6,vd=6,vdc=4,time=90]}%
+    \def\sm@ex@tot{1}\def\sm@ex@wsum{1}%
+  \fi
+  \pgfmathtruncatemacro{\sm@ex@mNB}{round(\sm@ex@time*\sm@wnb*\sm@ex@nb/\sm@ex@wsum)}%
+  \pgfmathtruncatemacro{\sm@ex@mTH}{round(\sm@ex@time*\sm@wth*\sm@ex@th/\sm@ex@wsum)}%
+  \pgfmathtruncatemacro{\sm@ex@mVD}{round(\sm@ex@time*\sm@wvd*\sm@ex@vd/\sm@ex@wsum)}%
+  \pgfmathtruncatemacro{\sm@ex@mVDC}{round(\sm@ex@time*\sm@wvdc*\sm@ex@vdc/\sm@ex@wsum)}%
+  \setcounter{smstrat}{0}%
+  \tcolorbox[enhanced,breakable,colframe=smPrimary,colback=white,
+    colbacktitle=smPrimary,coltitle=white,fonttitle=\sm@sf\small,
+    title={\sm@chartIcon\hspace{6pt}\smtxt@examreport},
+    boxrule=\sm@tk{B@base}{0.9pt},arc=\sm@tk{R@s}{4pt},left=\sm@tk{S@3}{10pt},right=\sm@tk{S@3}{10pt},top=\sm@sp{\sm@tk{S@2}{6pt}},bottom=\sm@sp{\sm@tk{S@2}{6pt}},
+    toptitle=\sm@sp{\sm@tk{S@1}{3pt}},bottomtitle=\sm@sp{\sm@tk{S@1}{3pt}},before skip=\sm@sp{\sm@tk{S@3}{8pt}},after skip=\sm@sp{\sm@tk{S@3}{10pt}}]%
+  \noindent\begin{tikzpicture}[baseline=(current bounding box.north)]
+    \pgfmathsetmacro{\smexw}{\the\linewidth/1cm}%
+    \pgfmathsetmacro{\smexl}{\smexw-3.3-2.7-1.9}%
+    \node[anchor=west,font=\sm@sf\sm@fs{\sm@tk{F@caption}{6.5}}{7},text=smPrimary!75] at (0,-0.15)
+      {\smtxt@exlevels};
+    \node[anchor=west,font=\sm@sf\sm@fs{\sm@tk{F@caption}{6.5}}{7},text=smPrimary!75]
+      at ({3.3+\smexl+0.2},-0.15) {\sm@ex@tot\ \smtxt@exq};
+    \node[anchor=east,font=\sm@sf\sm@fs{\sm@tk{F@caption}{6.5}}{7},text=smPrimary!75]
+      at (\smexw,-0.15) {\smtxt@extime\ \sm@ex@time\ \smtxt@exmin};
+    \sm@exbar{0}{\smtxt@lvNB}{\sm@ex@nb}{smAnswer}{\sm@ex@mNB}
+    \sm@exbar{1}{\smtxt@lvTH}{\sm@ex@th}{smPhA}{\sm@ex@mTH}
+    \sm@exbar{2}{\smtxt@lvVD}{\sm@ex@vd}{smHack}{\sm@ex@mVD}
+    \sm@exbar{3}{\smtxt@lvVDC}{\sm@ex@vdc}{smScore}{\sm@ex@mVDC}
+  \end{tikzpicture}\par
+  \vspace{1pt}
+  {\sm@sfreg\sm@fs{\sm@tk{F@caption}{6.5}}{8}\color{smInkMuted}\itshape
+    \smtxt@exweights\ \smtxt@abNB\ \sm@wnb\ \textperiodcentered\ \smtxt@abTH\ \sm@wth\ \textperiodcentered\
+    \smtxt@abVD\ \sm@wvd\ \textperiodcentered\ \smtxt@abVDC\ \sm@wvdc.\par}
+  \vspace{\sm@tk{S@1}{4pt}}
+  {\sm@sf\sm@fs{\sm@tk{F@caption}{7}}{8}\color{smScore}\smtxt@exstrat\par}\vspace{0pt}
+  \sm@sfreg\footnotesize
+}{%
+  \endtcolorbox
+}
+
+\newcommand{\smstrategy}[2]{%
+  \ifnum\value{smstrat}>2
+    \sm@warn{STRATEGY}{Chi ho tro toi da 3 the \string\smstrategy; the `#1' bi bo qua}%
+  \else
+    \sm@strategy@do{#1}{#2}%
+  \fi}
+\newcommand{\sm@strategy@do}[2]{%
+  \stepcounter{smstrat}%
+  \ifcase\value{smstrat}\or\def\sm@stc{smAnswer}\or\def\sm@stc{smHack}\else\def\sm@stc{smScore}\fi
+  \ifnum\value{smstrat}=1 \par\vskip\sm@tk{S@1}{3pt}\noindent\fi
+  \begingroup\setlength{\fboxsep}{5pt}%
+  \colorbox{\sm@stc!8}{\parbox[t][3.0cm][t]{\dimexpr(\linewidth-2\sm@kgap)/3-2\fboxsep\relax}{%
+    \tikz[baseline=(smsb.base)]\node[fill=\sm@stc!85!black,text=white,rounded corners=\sm@tk{R@s}{4pt},
+      inner xsep=6pt,inner ysep=3pt,font=\sm@sf\sm@fs{\sm@tk{F@caption}{7}}{8}](smsb){%
+      \smtxt@target\ {\sm@mono #1}};\par\vskip\sm@tk{S@1}{4pt}
+    \raggedright #2}}%
+  \endgroup
+  \ifnum\value{smstrat}<3 \hfill\else\par\fi}
+
+
+%% ======================================================================
+%%  TUY CHON GOI (theme, style) va CHE DO IN
+%% ======================================================================
+\endinput

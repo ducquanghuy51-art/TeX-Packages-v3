@@ -1,0 +1,82 @@
+%% st-page.sty -- university-01-stewart: hình học trang và lề ngoài
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{st-page}[2026/11/04 v4.11 university-01-stewart: page]
+
+%% ============================================================================
+%% [M04] HÌNH HỌC TRANG VÀ LỀ NGOÀI
+%% Vai trò: Khung trang, trục thân bài, vùng trải rộng.
+%% Công khai: Các khóa lề M01 và tham số hình học hiện có.
+%% Sở hữu: st@fw, st@mpw, st@rule*; helper st@*widebox.
+%% Phụ thuộc: M01--M03; st@exfull khai báo M05, chỉ đọc khi dàn tài liệu.
+%% Kiểm chứng: Chẵn/lẻ, gáy, trục chữ, vùng full.
+%% ============================================================================
+
+% -- [04.01] Khung trang và helper
+\st@checkpositivedim{inner}{\st@print@inner}
+\st@ifinputvalid{}{\def\st@print@inner{2cm}}
+\st@checkpositivedim{outer}{\st@print@outer}
+\st@ifinputvalid{}{\def\st@print@outer{5.2cm}}
+\st@checknonnegdim{bindingoffset}{\st@print@bindingoffset}
+\st@ifinputvalid{}{\def\st@print@bindingoffset{0pt}}
+\ifdim\st@print@outer<4.4cm
+  \st@inputerror{STV-GRID}{Outer margin is smaller than the notes column plus gap}{Set outer to at least 4.4cm (3.8cm notes plus 0.6cm gap).}%
+  \def\st@print@outer{5.2cm}%
+\fi
+\ifdim\dimexpr\st@print@inner+\st@print@outer+\st@print@bindingoffset\relax<21cm\else
+  \st@inputerror{STV-GRID}{Margins leave no positive text width on A4}{Reduce inner, outer or bindingoffset.}%
+  \def\st@print@inner{2cm}\def\st@print@outer{5.2cm}\def\st@print@bindingoffset{0pt}%
+\fi
+\ifdim\dimexpr21cm-\st@print@inner-\st@print@outer-\st@print@bindingoffset\relax>2.15cm\else
+  \st@inputerror{STV-GRID}{Text width is too small for the section number and title}
+    {Leave more than 2.15cm of text width; reduce the margins or bindingoffset.}%
+  \def\st@print@inner{2cm}\def\st@print@outer{5.2cm}\def\st@print@bindingoffset{0pt}%
+\fi
+\geometry{a4paper,
+  inner=\st@print@inner, outer=\st@print@outer,
+  bindingoffset=\st@print@bindingoffset,
+  top=2.4cm,  bottom=2.4cm,
+  marginparwidth=3.8cm, marginparsep=0.6cm,
+  headheight=15pt, headsep=0.55cm, footskip=1.15cm}
+\setlength{\marginparpush}{6pt}
+\normalmarginpar % outer margin in twoside; right margin in oneside
+% Resolve the physical page after page breaking (requires repeated compilation).
+\newcommand*{\st@outershift}{%
+  \if@twoside\checkoddpage\ifoddpage\else
+    \hspace*{-\dimexpr\marginparsep+\marginparwidth\relax}%
+  \fi\fi}
+\newcommand{\st@widebox}[1]{\makebox[\textwidth][l]{\st@outershift#1}}
+% Reading headings stay on the body-text axis. Only their rules enter
+% the outer margin; overlay prevents a negative rule coordinate moving the text.
+\newlength{\st@ruleleft}
+\newlength{\st@ruleright}
+\newlength{\st@rulewidth}
+\newcommand*{\st@bodyrulebounds}{%
+  \setlength{\st@ruleleft}{0pt}\setlength{\st@ruleright}{\st@fw}%
+  \setlength{\st@rulewidth}{\textwidth}%
+  \if@twoside\checkoddpage\ifoddpage\else
+    \setlength{\st@ruleleft}{-\dimexpr\marginparsep+\marginparwidth\relax}%
+    \setlength{\st@ruleright}{\textwidth}%
+  \fi\fi}
+\newcommand{\st@bodywidebox}[1]{%
+  \makebox[\textwidth][l]{\st@bodyrulebounds #1}}
+\newcommand{\st@partwidebox}[1]{%
+  \ifst@exfull
+    \setlength{\st@ruleleft}{0pt}\setlength{\st@ruleright}{\st@fw}%
+    \setlength{\st@rulewidth}{\st@fw}%
+    \st@widebox{#1}%
+  \else\st@bodywidebox{#1}\fi}
+% Insert a completely blank verso when the next chapter must start on a recto.
+\newcommand*{\st@chapterclear}{%
+  \clearpage
+  \ifst@print@openright\if@twoside\ifodd\c@page\else
+    \hbox{}\thispagestyle{empty}\newpage
+  \fi\fi\fi}
+
+% Full width of text block + margin column (used by rules, bars, openers)
+\newlength{\st@fw}
+\newcommand*{\st@setfw}{%
+  \setlength{\st@fw}{\textwidth}%
+  \addtolength{\st@fw}{\marginparsep}%
+  \addtolength{\st@fw}{\marginparwidth}}
+\newlength{\st@mpw}
+\endinput

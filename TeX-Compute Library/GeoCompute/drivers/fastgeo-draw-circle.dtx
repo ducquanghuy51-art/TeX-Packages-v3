@@ -1,0 +1,123 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a Circle}
+%
+% \cs{GeoDrawCircle} draws the circle and its center.
+%
+% \begin{function}{\fastgeo_circle_draw:}
+%   \begin{syntax}
+%     \cs{fastgeo_circle_draw:}
+%   \end{syntax}
+%   Called inside a read-only transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a Circle}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+\fp_new:N \l_@@_cdr_x_fp
+\fp_new:N \l_@@_cdr_y_fp
+\fp_new:N \l_@@_cdr_r_fp
+\fp_new:N \l_@@_cdr_t_fp
+\fp_new:N \l_@@_cdr_a_fp
+\fp_new:N \l_@@_cdr_b_fp
+\bool_new:N \l_@@_cdr_free_bool
+\bool_new:N \l_@@_cdr_o_bool
+\cs_new_protected:Npn \fastgeo_circle_draw:
+  {
+    \@@_points:n { center }
+    \fp_set:Nn \l_@@_cdr_x_fp { \@@_px:n { 1 } }
+    \fp_set:Nn \l_@@_cdr_y_fp { \@@_py:n { 1 } }
+    \fp_set:Nn \l_@@_cdr_r_fp { \tc_object_item:n { radius } }
+    \bool_set:Nn \l_@@_cdr_o_bool
+      {
+        \fp_compare_p:nNn
+          { abs ( \l_@@_cdr_x_fp ) + abs ( \l_@@_cdr_y_fp ) } = { 0 }
+      }
+    \@@_view_start:
+    \@@_view_add:nn { \l_@@_cdr_x_fp - \l_@@_cdr_r_fp }
+      { \l_@@_cdr_y_fp - \l_@@_cdr_r_fp }
+    \@@_view_add:nn { \l_@@_cdr_x_fp + \l_@@_cdr_r_fp }
+      { \l_@@_cdr_y_fp + \l_@@_cdr_r_fp }
+    \@@_view_open:
+    \tc_draw_circle:nee { curve }
+      { \@@_pair:nn { \l_@@_cdr_x_fp } { \l_@@_cdr_y_fp } }
+      { \fp_use:N \l_@@_cdr_r_fp }
+    \@@_cdr_radius:
+    \@@_view_dot:nn { \l_@@_cdr_x_fp } { \l_@@_cdr_y_fp }
+    \@@_view_tag:nnnne { \l_@@_cdr_x_fp } { \l_@@_cdr_y_fp }
+      { - 0.7 } { - 0.8 }
+      { $ \bool_if:NTF \l_@@_cdr_o_bool { O } { I } $ }
+    \@@_cdr_points:
+    \tc_draw_end:
+  }
+% The radius takes the first direction that keeps its length, written
+% above it, off the axes.
+\cs_new_protected:Npn \@@_cdr_turn:n #1
+  {
+    \bool_if:NF \l_@@_cdr_free_bool
+      {
+        \fp_set:Nn \l_@@_cdr_t_fp {#1}
+        \fp_set:Nn \l_@@_cdr_a_fp
+          {
+            \l_@@_cdr_x_fp + \l_@@_cdr_r_fp * cosd ( #1 ) / 2
+            - 1.2 * sign ( sind ( #1 ) * cosd ( #1 ) ) * \l_@@_view_u_fp
+          }
+        \fp_set:Nn \l_@@_cdr_b_fp
+          {
+            \l_@@_cdr_y_fp + \l_@@_cdr_r_fp * sind ( #1 ) / 2
+            + 1.1 * \l_@@_view_u_fp
+          }
+        \bool_set:Nn \l_@@_cdr_free_bool
+          {
+            \fp_compare_p:n
+              {
+                abs ( \l_@@_cdr_a_fp ) > 1.4 * \l_@@_view_u_fp &&
+                abs ( \l_@@_cdr_b_fp ) > 0.7 * \l_@@_view_u_fp
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_cdr_radius:
+  {
+    \bool_set_false:N \l_@@_cdr_free_bool
+    \clist_map_function:nN { 35 , 145 , -35 , 35 } \@@_cdr_turn:n
+    \tc_draw_segment:nee { line }
+      { \@@_pair:nn { \l_@@_cdr_x_fp } { \l_@@_cdr_y_fp } }
+      {
+        \@@_pair:nn
+          { \l_@@_cdr_x_fp + \l_@@_cdr_r_fp * cosd ( \l_@@_cdr_t_fp ) }
+          { \l_@@_cdr_y_fp + \l_@@_cdr_r_fp * sind ( \l_@@_cdr_t_fp ) }
+      }
+    \@@_view_tag:nnnne
+      { \l_@@_cdr_a_fp } { \l_@@_cdr_b_fp } { 0 } { 0 }
+      { $ r = \fp_eval:n { round ( \l_@@_cdr_r_fp , 3 ) } $ }
+  }
+% The given points, each with its letter outside the circle.
+\cs_new_protected:Npn \@@_cdr_points:
+  {
+    \@@_points:n { points }
+    \int_step_function:nN { \int_min:nn { 3 } { \@@_ps_count: } }
+      \@@_cdr_point:n
+  }
+\cs_new_protected:Npn \@@_cdr_point:n #1
+  {
+    \@@_view_dot:nn { \@@_px:n {#1} } { \@@_py:n {#1} }
+    \@@_view_letter:nnnne { \@@_px:n {#1} } { \@@_py:n {#1} }
+      { ( \@@_px:n {#1} - \l_@@_cdr_x_fp ) / \l_@@_cdr_r_fp }
+      { ( \@@_py:n {#1} - \l_@@_cdr_y_fp ) / \l_@@_cdr_r_fp }
+      { $ \int_to_Alph:n {#1} $ }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

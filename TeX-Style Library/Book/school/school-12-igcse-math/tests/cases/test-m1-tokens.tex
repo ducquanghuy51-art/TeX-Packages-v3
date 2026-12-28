@@ -1,0 +1,80 @@
+% test-m1-tokens.tex -- dump token, 36 o mau, chu ky mau/ngu canh, mau chu moi TYP.
+% Dat $env:TEXINPUTS="..;" truoc khi chay.
+%   lualatex "\def\igcfontpath{D:/duong/dan/font/}\input{test-m1-tokens.tex}"
+\documentclass{school-12-igcse-math}
+\makeatletter
+\pagestyle{empty}
+\begin{document}
+\igc@dumptokens
+\setlength{\parindent}{0bp}
+
+% Ca 2: moi o mau la 1 rule 40bp x 14bp, ve dung thu tu igcCOL01..igcCOL36
+\makeatletter
+\ExplSyntaxOn
+\int_step_inline:nn { 36 }
+  {
+    \tl_set:Ne \l_tmpa_tl { igcCOL \int_compare:nNnT {#1} < { 10 } { 0 } #1 }
+    \mbox
+      {
+        \textcolor { \l_tmpa_tl } { \rule { 40bp } { 14bp } }
+        \c_space_tl \l_tmpa_tl
+      }
+    \int_compare:nNnTF { \int_mod:nn {#1} { 4 } } = { 0 } { \par } { \quad }
+  }
+% chu ky chuong / Unit / ngu canh
+\cs_new_protected:Npn \__test_check:nnn #1#2#3
+  {
+    \str_if_eq:eeTF {#2} {#3}
+      { \iow_term:e { IGC-CHECK|PASS|#1 } }
+      { \iow_term:e { IGC-CHECK|FAIL|#1|got~#2|want~#3 } }
+  }
+\cs_generate_variant:Nn \__test_check:nnn { nee , ne }
+\clist_map_inline:nn
+  { 1/igcCOL08, 2/igcCOL09, 3/igcCOL10, 4/igcCOL11, 5/igcCOL08, 10/igcCOL09, 24/igcCOL11 }
+  {
+    \seq_set_split:Nnn \l_tmpa_seq { / } {#1}
+    \__test_check:nee { chapter- \seq_item:Nn \l_tmpa_seq { 1 } }
+      { \igc@chaptercolor { \seq_item:Nn \l_tmpa_seq { 1 } } }
+      { \seq_item:Nn \l_tmpa_seq { 2 } }
+  }
+\__test_check:nee { unit-1 } { \igc@unitcolor { 1 } } { igcCOL02 }
+\__test_check:nee { unit-6 } { \igc@unitcolor { 6 } } { igcCOL07 }
+% igcAccent / igcRule phai bang mau mong doi (so thong so cmyk)
+\cs_new_protected:Npn \__test_color:nnn #1#2#3
+  {
+    \extractcolorspec {#2} \l__test_a_tl
+    \extractcolorspec {#3} \l__test_b_tl
+    \__test_check:nee {#1} { \l__test_a_tl } { \l__test_b_tl }
+  }
+\igc@setcontext{front}
+\__test_color:nnn { front-accent } { igcAccent } { igcCOL12 }
+\__test_color:nnn { front-rule } { igcRule } { igcCOL12 }
+\group_begin: \igc@setcontext[chapter=2]{chapter} \group_end:
+\__test_color:nnn { ch2-accent-global } { igcAccent } { igcCOL09 }
+\__test_color:nnn { ch2-rule-unit1 } { igcRule } { igcCOL02 }
+\igc@setcontext[chapter=13]{chapter}
+\__test_color:nnn { ch13-accent } { igcAccent } { igcCOL08 }
+\__test_color:nnn { ch13-rule-unit4 } { igcRule } { igcCOL05 }
+
+\newpage
+% mau chu cua moi TYP (kiem moi lenh chay duoc va dung co/leading)
+\cs_new_protected:Npn \__test_typ:n #1
+  {
+    \group_begin:
+    \igc@usetyp {#1}
+    \iow_term:e
+      {
+        IGC-TYP|#1|
+        \fp_eval:n { round ( \f@size * 72 / 72.27 , 2 ) }|
+        \fp_eval:n { round ( \dim_to_fp:n { \baselineskip } * 72 / 72.27 , 2 ) }
+      }
+    % rong 0 de co chu lon (NUM 113) khong gay overfull
+    \makebox [ 0bp ] [ l ] { #1:~Hamburgefons~0123~find~'x'~22\,000 }
+    \par
+    \group_end:
+  }
+\igc@maptyp { \__test_typ:n }
+\iow_term:e { IGC-TYPCOUNT|\igc@typcount }
+\ExplSyntaxOff
+\makeatother
+\end{document}

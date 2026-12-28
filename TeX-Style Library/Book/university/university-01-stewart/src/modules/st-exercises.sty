@@ -1,0 +1,459 @@
+%% st-exercises.sty -- university-01-stewart: bài tập và các dạng câu hỏi
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{st-exercises}[2026/11/04 v4.11 university-01-stewart: exercises]
+
+%% ============================================================================
+%% [M11] BÀI TẬP VÀ CÁC DẠNG CÂU HỎI
+%% Vai trò: Dựng đề, ghi kết quả qua giao thức M12.
+%% Công khai: stexercises, stexpart, stmcq, choices, sttfq, tfchoices, stsaq, stessay, True, sticon*.
+%% Sở hữu: st@exw, st@qlab*, st@ch*, st@tf* giao diện, tham số icon/OMR.
+%% Phụ thuộc: M03--M10; M12 định nghĩa st@recinit/st@storesol và kho dữ liệu.
+%% Kiểm chứng: Dàn một lần, full chẵn/lẻ, đáp án và chế độ.
+%% ============================================================================
+
+% -- [11.01] Bề rộng, kiểu lựa chọn
+\newlength{\st@exw}
+\newcommand*{\st@setexw}{\st@setfw
+  \ifst@exfull\setlength{\st@exw}{\st@fw}\else\setlength{\st@exw}{\textwidth}\fi}
+
+% \st@true : marks the correct choice (no effect on the typeset text)
+\newcommand*{\st@true}{}
+\newif\ifst@tflag
+\newcommand*{\st@trueflag}{\global\st@tflagtrue}
+
+% round "chip" used for A B C D and (D) (S)
+\tikzset{st chip/.style={circle,inner sep=0pt,minimum size=0.46cm,
+  line width=0.5pt,font=\sffamily\bfseries\st@labelfont}}
+
+% -- [11.02] Banner bài tập
+%% ---- 42. \st@exercises : exercise banner -------------------------------------
+\pgfkeys{/stexb/full/.code={\global\st@exfulltrue}}
+
+\NewDocumentCommand{\st@exercises}{O{} m}{%
+  \par\addvspace{1.6\baselineskip plus 0.5\baselineskip}%
+  \Needspace*{8\baselineskip}%
+  \global\st@exfullfalse
+  \pgfkeys{/stexb/.cd,#1}%
+  \setcounter{stq}{0}%
+  \global\advance\st@setid\@ne
+  \gdef\st@parttitle{}\global\advance\st@partserial\@ne\phantomsection
+  \expandafter\xdef\csname st@settl@\the\st@setid\endcsname{\unexpanded{#2}}%
+  \expandafter\protected@xdef\csname st@setchap@\the\st@setid\endcsname{\st@chapnum}%
+  \addcontentsline{toc}{stsub}{\st@lab{exercisestoc} #2}%
+  \st@setfw
+  \noindent\st@widebox{%
+    \begin{tikzpicture}[baseline=0pt,line cap=butt]
+      \fill[stCrimson] (0,0) rectangle (\st@fw,1.2cm);
+      \begin{scope}
+        \clip (0,0) rectangle (\st@fw,1.2cm);
+        % fine coordinate grid, stronger every 2 cm
+        \foreach \i in {0,0.4,...,19}{%
+          \draw[white,opacity=0.11,line width=0.3pt] (\i,0) -- (\i,1.2);}
+        \foreach \j in {0,0.4,...,1.2}{%
+          \draw[white,opacity=0.11,line width=0.3pt] (0,\j) -- (\st@fw,\j);}
+        \foreach \i in {2,4,...,18}{%
+          \draw[white,opacity=0.18,line width=0.5pt] (\i,0) -- (\i,1.2);}
+        % axes and a cubic with two turning points
+        \draw[-{Stealth[length=4pt]},white,opacity=0.55,line width=0.6pt] (6.7,0.6) -- (13.2,0.6);
+        \draw[-{Stealth[length=4pt]},white,opacity=0.55,line width=0.6pt] (9.75,0.05) -- (9.75,1.17);
+        \draw[white,opacity=0.85,line width=0.9pt,domain=-1.65:1.65,samples=60,smooth,
+              variable=\t] plot ({9.75+1.5*\t},{0.6+0.22*(\t^3-3*\t)});
+        \fill[stGold] (8.25,1.04) circle (0.07);
+        \fill[stGold] (11.25,0.16) circle (0.07);
+        % number block
+        \fill[stCrimson!62!black] (0,0) rectangle (2.2,1.2);
+      \end{scope}
+      \node[white,font=\sffamily\bfseries\fontsize{18}{20}\selectfont] at (1.1,0.6) {#2};
+      \node[anchor=west,white,font=\sffamily\bfseries\fontsize{16}{18}\selectfont]
+            at (2.55,0.6) {\st@ls{220}{\st@lab{exercises}}};
+      \node[anchor=east,font=\sffamily\bfseries\st@labelfont,
+            text=stGold!35!white] at ({\st@fw-0.35cm},0.6)
+            {\st@ls{200}{\st@lab{exercisestag}}};
+      \fill[stGold] (0,-0.07cm) rectangle (\st@fw,0);
+    \end{tikzpicture}}%
+  \par\nobreak\vspace{0.45cm}\noindent\ignorespaces}
+
+% -- [11.03] Phần bài tập
+%% ---- 43. \stexpart : part bar -----------------------------------------------
+\NewDocumentCommand{\stexpart}{m m +m}{%
+  \par\addvspace{1.3\baselineskip plus 0.4\baselineskip}%
+  \Needspace*{9\baselineskip}%
+  \gdef\st@parttitle{#1}\global\advance\st@partserial\@ne%
+  \st@bookmark{3}{#1: #2}%
+  \setcounter{stq}{0}%
+  \st@setfw\st@setexw
+  \noindent\st@partwidebox{%
+    \begin{tikzpicture}[baseline=0pt]
+      \path (0,0) rectangle (\st@rulewidth,0);
+      \node[anchor=south west,inner xsep=11pt,inner ysep=0pt,minimum height=0.78cm,
+            fill=stCrimson,text=white,font=\sffamily\bfseries\fontsize{9.5}{11}\selectfont]
+            (tab) at (0,0) {\st@ls{160}{#1}};
+      \begin{scope}[overlay]
+        \path let \p1=(tab.north east) in
+          [fill=stSlate] (tab.south east) rectangle (\st@ruleright,{\y1});
+        \path let \p1=(tab.north east) in
+          [fill=stSlate] (\st@ruleleft,0) rectangle (0,{\y1});
+        \fill[stGold] (\st@ruleleft,-0.05cm) rectangle (\st@ruleright,0);
+      \end{scope}
+      \node[anchor=west,text=white,font=\sffamily\bfseries\fontsize{11}{13}\selectfont]
+            at ([xshift=12pt]tab.east) {#2};
+    \end{tikzpicture}}%
+  \par\nobreak\vspace{6pt}%
+  \noindent\makebox[\textwidth][l]{\ifst@exfull\st@outershift\fi\parbox{\st@exw}{%
+    {\color{stGold}\rule[0.1ex]{0.45em}{0.45em}}\hspace{0.5em}%
+    {\sffamily\itshape\st@bodyfont\color{stSlate}#3}}}%
+  \par\nobreak\vspace{0.3cm}\noindent\ignorespaces}
+
+% -- [11.04] Nhãn câu
+%% ---- 44. Question frame (shared by stmcq and sttfq) -------------------------
+\newlength{\st@qlabw}\setlength{\st@qlabw}{1.9cm}
+
+\newcommand*{\st@qlabel}{%
+  \setbox\z@\hbox{\parbox[t]{\st@qlabw}{\raggedright\sffamily\bfseries\color{stCrimson}%
+    \fontsize{10.5}{12}\selectfont\st@qnumtxt\par\vspace{1.5pt}%
+    \st@labelfont\st@exstars{\st@exn}\hspace{3pt}%
+    \textcolor{stExCol}{\st@exlevel}}}%
+  \ht\z@=\z@ \dp\z@=\z@ \box\z@}
+
+% "Cau n." : diem neo (\hypertarget) + lien ket nhay xuong loi giai cua dung cau nay
+\newcommand*{\st@qnumtxt}{%
+  \raisebox{0.95\baselineskip}[0pt][0pt]{\hypertarget{stq:\the\st@sid}{\strut}}%
+  \st@qlink{Câu~\thestq.}}
+\newcommand*{\st@qlink}[1]{%
+  \ifst@keyonly
+    \edef\st@tmpt{\st@d{typ}{\the\st@sid}}%
+    \ifdefstring{\st@tmpt}{essay}{#1}{\hyperlink{stsol:\the\st@sid}{#1}}%
+  \else\hyperlink{stsol:\the\st@sid}{#1}\fi}
+
+\newlength{\st@qtmp}
+
+% -- [11.05] Luồng câu hỏi
+% A missing answer structure must not become an undefined answer later.
+\newcommand*{\st@validatequestion}{%
+  \ifdefstring{\st@curtype}{mcq}{%
+    \ifcsname st@ans@\the\st@sid\endcsname\else
+      \st@inputerror{STV-MCQ-MISSING}{Question \thestq: no choices command was supplied}
+        {Add one choices command with exactly one literal True marker.}%
+      \expandafter\gdef\csname st@ans@\the\st@sid\endcsname{?}%
+    \fi
+  }{}%
+  \ifdefstring{\st@curtype}{tf}{%
+    \ifcsname st@tf@\the\st@sid @d\endcsname\else
+      \st@inputerror{STV-TF-MISSING}{Question \thestq: no complete tfchoices block was supplied}
+        {Add one tfchoices command with four statements.}%
+    \fi
+  }{}}
+% Questions are captured once by tcolorbox. Its actual captured height
+% keeps short questions together; long boxes split without re-running content.
+\newcommand*{\st@questionbefore}{%
+  \par
+  \setlength{\st@qtmp}{\dimexpr\ht\tcb@upperbox+\dp\tcb@upperbox+1.5\baselineskip\relax}%
+  \ifdim\st@qtmp>0.65\textheight
+    \Needspace*{5\baselineskip}%
+  \else\Needspace*{\st@qtmp}\fi
+  \noindent}
+\newcommand{\st@qrun}[2]{%
+  \st@bodyfont
+  \def\st@exlevel{VD}\def\st@exid{}%
+  \pgfkeys{/stex/.cd,#1}\st@exsetlevel
+  \ifdefstring{\st@curtype}{essay}{%
+    \st@checknonnegative{stessay/diem}{\st@exdiem}\st@ifinputvalid{}{\def\st@exdiem{1.0}}%
+    \ifdefempty{\st@exicon}{}{\st@checkenum{stessay/icon}{\st@exicon}{cas,graph,real}\st@ifinputvalid{\st@normalizeenum\st@exicon}{\def\st@exicon{}}}%
+  }{}%
+  \global\advance\st@sid\@ne\st@recinit
+  \par\addvspace{0.9\baselineskip}%
+  \begingroup
+  \def\st@questiongrowth{}%
+  \ifst@exfull
+    \if@twoside
+      \def\st@questiongrowth{\tcbset{grow to right by=\st@mpw,toggle enlargement}}%
+    \else
+      \def\st@questiongrowth{\tcbset{grow to right by=\st@mpw}}%
+    \fi
+  \fi
+  \begin{tcolorbox}[enhanced,breakable,use color stack,blanker,
+    left=\st@qlabw,right=0pt,top=0pt,bottom=0pt,boxsep=0pt,
+    before={\st@questionbefore},after skip=0pt,
+    lines before break=4,pad at break*=4pt,
+    title after break={Câu \thestq\ (tiếp)},
+    fonttitle=\sffamily\bfseries\st@labelfont,coltitle=stCrimson,colbacktitle=white,
+    code={\st@questiongrowth}]
+    \st@bodyfont\parindent=0pt\parskip=2pt plus 1pt\relax
+    % Keep ordinary footnote numbering; notes travel with the question block.
+    \def\@mpfn{footnote}\def\thempfn{\thefootnote}%
+    \refstepcounter{stq}%
+    \expandafter\xdef\csname st@num@\the\st@sid\endcsname{\thestq}%
+    \protected@edef\@currentlabelname{\csname st@context@\the\st@sid\endcsname\space\textperiodcentered\space Câu \thestq}%
+    \label{stq:\the\st@sid}%
+    \ifdefempty{\st@exid}{}{\expandafter\label\expandafter{\st@exid}}%
+    \noindent\llap{\st@qlabel}\ignorespaces #2\par\st@validatequestion
+  \end{tcolorbox}
+  \endgroup
+  \ifst@teacher\st@teachersol\fi}
+
+% -- [11.06] Trắc nghiệm lựa chọn
+%% ---- 45. Multiple-choice question and \st@choices ------------------------------
+\NewDocumentEnvironment{st@mcq}{O{} +b}{\def\st@curtype{mcq}\st@qrun{#1}{#2}}{}
+
+\newlength{\st@chlab}\setlength{\st@chlab}{0.46cm}
+\newlength{\st@chgap}\setlength{\st@chgap}{0.22cm}
+\newlength{\st@chmax}\newlength{\st@chtmp}\newlength{\st@chcolw}
+
+\newcommand*{\st@chlabel}[2]{%   #1 = letter, #2 = 1 if correct
+  \tikzset{st cur/.style={draw=stBlue,text=stBlue}}%
+  \ifst@showans\ifnum#2=1
+    \ifst@teacher
+      \tikzset{st cur/.style={draw=stMark,fill=stMark!8,text=stMark,line width=1.5pt}}%
+    \else
+      \tikzset{st cur/.style={draw=stNB,fill=stNB,text=white}}%
+    \fi
+  \fi\fi
+  \begin{tikzpicture}[baseline=(char.base)]
+    \node[st chip,st cur] (char) {#1};
+  \end{tikzpicture}}
+
+% one cell: column width, letter, flag, content (parbox keeps long choices tidy)
+\newcommand*{\st@chcell}[4]{%
+  \hbox to #1{\st@chlabel{#2}{#3}\kern\st@chgap
+    \parbox[t]{\dimexpr#1-\st@chlab-\st@chgap-1em\relax}{%
+      \raggedright\parindent=0pt\ignorespaces #4\strut}\hss}}
+
+\ExplSyntaxOn
+\cs_new_protected:Npn \st@checktrue #1
+  { \tl_if_in:nnTF {#1} {\st@true} {\st@tflagtrue} {\st@tflagfalse} }
+\ExplSyntaxOff
+% measure one choice: sets \st@chmax and \st@chf<letter>
+\newcommand*{\st@chmeasure}[2]{%
+  \st@checkitemcontent{MCQ option}{#1}{#2}%
+  \st@checktrue{#2}%
+  \ifst@tflag\expandafter\def\csname st@chf#1\endcsname{1}%
+  \else\expandafter\def\csname st@chf#1\endcsname{0}\fi
+  \ifst@trialenabled
+    \st@trialhbox{\st@formulameasure}{#2}%
+    \setlength{\st@chtmp}{\wd\st@formulameasure}%
+  \else\setlength{\st@chtmp}{\linewidth}\fi
+  \ifdim\st@chtmp>\st@chmax\setlength{\st@chmax}{\st@chtmp}\fi}
+
+% dap an trac nghiem = cac chu cai co \st@true (vd. "B")
+\newcount\st@correctcount
+\newcommand*{\st@recmcq}{%
+  \st@correctcount=\numexpr\st@chfA+\st@chfB+\st@chfC+\st@chfD\relax
+  \ifnum\st@correctcount=1\relax\else
+    \st@inputerror{STV-MCQ-TRUE}{Question \thestq: expected exactly one correct option; found \the\st@correctcount}
+      {Place one literal \string\st@true\space before exactly one of the four choices.}%
+  \fi
+  \edef\st@tmpa{\ifnum\st@chfA=1 A\fi\ifnum\st@chfB=1 B\fi
+                \ifnum\st@chfC=1 C\fi\ifnum\st@chfD=1 D\fi}%
+  \ifnum\st@correctcount=1\relax\else\def\st@tmpa{?}\fi
+  \expandafter\xdef\csname st@ans@\the\st@sid\endcsname{\st@tmpa}}
+
+\NewDocumentCommand{\st@choices}{+m +m +m +m}{%
+  \ifcsname st@ans@\the\st@sid\endcsname
+    \st@inputerror{STV-MCQ-DUPLICATE}{Question \thestq: choices were supplied more than once}
+      {Use exactly one choices command in each stmcq environment.}%
+  \fi
+  \par\nopagebreak\vspace{3pt}%
+  \setlength{\st@chmax}{0pt}%
+  \st@chmeasure{A}{#1}\st@chmeasure{B}{#2}\st@chmeasure{C}{#3}\st@chmeasure{D}{#4}%
+  \st@recmcq
+  % natural width of the widest cell, then 4 / 2 / 1 columns
+  \setlength{\st@chtmp}{\dimexpr\st@chmax+\st@chlab+\st@chgap+1.2em\relax}%
+  \ifdim\dimexpr4\st@chtmp\relax<\linewidth
+    \def\st@chn{4}%
+  \else\ifdim\dimexpr2\st@chtmp\relax<\linewidth
+    \def\st@chn{2}%
+  \else\def\st@chn{1}\fi\fi
+  \setlength{\st@chcolw}{\dimexpr\linewidth/\st@chn\relax}%
+  \noindent
+  \ifnum\st@chn=4
+    \hbox to \linewidth{%
+      \st@chcell{\st@chcolw}{A}{\st@chfA}{#1}\st@chcell{\st@chcolw}{B}{\st@chfB}{#2}%
+      \st@chcell{\st@chcolw}{C}{\st@chfC}{#3}\st@chcell{\st@chcolw}{D}{\st@chfD}{#4}}%
+  \fi
+  \ifnum\st@chn=2
+    \hbox to \linewidth{\st@chcell{\st@chcolw}{A}{\st@chfA}{#1}\st@chcell{\st@chcolw}{B}{\st@chfB}{#2}}%
+    \par\nopagebreak\vspace{4pt}\noindent
+    \hbox to \linewidth{\st@chcell{\st@chcolw}{C}{\st@chfC}{#3}\st@chcell{\st@chcolw}{D}{\st@chfD}{#4}}%
+  \fi
+  \ifnum\st@chn=1
+    \hbox to \linewidth{\st@chcell{\st@chcolw}{A}{\st@chfA}{#1}\hss}\par\nopagebreak\vspace{4pt}\noindent
+    \hbox to \linewidth{\st@chcell{\st@chcolw}{B}{\st@chfB}{#2}\hss}\par\nopagebreak\vspace{4pt}\noindent
+    \hbox to \linewidth{\st@chcell{\st@chcolw}{C}{\st@chfC}{#3}\hss}\par\nopagebreak\vspace{4pt}\noindent
+    \hbox to \linewidth{\st@chcell{\st@chcolw}{D}{\st@chfD}{#4}\hss}%
+  \fi
+  \par}
+
+% -- [11.07] Đúng/Sai
+%% ---- 46. True/false question and \st@tfchoices ---------------------------------
+\newlength{\st@tfpad}\setlength{\st@tfpad}{2.55cm}
+
+\NewDocumentEnvironment{st@tfq}{O{} +b}{\def\st@curtype{tf}\st@qrun{#1}{#2}}{}
+
+\newcommand*{\st@tfbtns}{%
+  \tikzset{st curD/.style={draw=stNB!75,text=stNB},
+           st curS/.style={draw=stCrimson!75,text=stCrimson}}%
+  \ifst@showans
+    \ifnum\st@tfans=1 \tikzset{st curD/.style={draw=stNB,fill=stNB,text=white}}%
+    \else \tikzset{st curS/.style={draw=stCrimson,fill=stCrimson,text=white}}\fi
+  \fi
+  \node[st chip,st curD] at ([xshift=-1.75cm]frame.east) {\st@lab{truechip}};
+  \node[st chip,st curS] at ([xshift=-0.8cm]frame.east) {\st@lab{falsechip}};}
+
+\newcommand*{\st@tfhead}{%
+  \begin{tcolorbox}[enhanced,sharp corners,frame hidden,boxrule=0pt,
+      colback=stSlate!9,left=8pt,right=\st@tfpad,top=2.6pt,bottom=2.6pt,
+      before skip=0pt,after skip=0pt,
+      borderline north={0.9pt}{0pt}{stCrimson},
+      overlay={%
+        \node[font=\sffamily\bfseries\st@labelfont,text=stNB!80!black]
+          at ([xshift=-1.75cm]frame.east) {\st@lab{true}};
+        \node[font=\sffamily\bfseries\st@labelfont,text=stCrimson]
+          at ([xshift=-0.8cm]frame.east) {\st@lab{false}};}]
+    {\sffamily\bfseries\st@labelfont\color{stSlate}%
+     \st@ls{160}{\st@lab{truefalse}}}%
+  \end{tcolorbox}}
+
+% #1 letter, #2 background, #3 bottom rule (tcolorbox key), #4 statement
+\newcommand*{\st@tfrow}[4]{%
+  \st@checkitemcontent{True/false statement}{#1}{#4}%
+  \st@checktrue{#4}
+  \ifst@tflag\def\st@tfans{1}\else\def\st@tfans{0}\fi
+  \expandafter\xdef\csname st@tf@\the\st@sid @#1\endcsname{\st@tfans}%
+  \begin{tcolorbox}[enhanced,sharp corners,frame hidden,boxrule=0pt,
+      colback=#2,left=8pt,right=\st@tfpad,top=4.5pt,bottom=4.5pt,
+      before skip=0pt,after skip=0pt,#3,
+      overlay={\st@tfbtns}]
+    \st@bodyfont\parindent=0pt\raggedright\hangindent=1.5em\hangafter=1
+    \makebox[1.5em][l]{\sffamily\bfseries\color{stCrimson}#1)}\ignorespaces #4\par
+  \end{tcolorbox}}
+
+\NewDocumentCommand{\st@tfchoices}{+m +m +m +m}{%
+  \ifcsname st@tf@\the\st@sid @a\endcsname
+    \st@inputerror{STV-TF-DUPLICATE}{Question \thestq: tfchoices was supplied more than once}
+      {Use exactly one tfchoices command with four statements.}%
+  \fi
+  \par\nopagebreak\vspace{4pt}%
+  \noindent\vbox{\hsize=\linewidth\relax%   one unbreakable block: header + 4 rows never split
+    \st@tfhead
+    \st@tfrow{a}{stWarmBg}{borderline south={0.4pt}{0pt}{stSlate!18}}{#1}%
+    \st@tfrow{b}{white}{borderline south={0.4pt}{0pt}{stSlate!18}}{#2}%
+    \st@tfrow{c}{stWarmBg}{borderline south={0.4pt}{0pt}{stSlate!18}}{#3}%
+    \st@tfrow{d}{white}{borderline south={0.9pt}{0pt}{stCrimson}}{#4}}%
+  \par}
+
+% -- [11.08] Khóa tự luận
+%% ---- 47. New keys for exercises ---------------------------------------------
+\pgfkeys{/stex/diem/.store in=\st@exdiem,
+         /stex/icon/.store in=\st@exicon}
+\providecommand*{\st@exdiem}{1.0}
+\providecommand*{\st@exicon}{}
+
+% -- [11.09] Trả lời ngắn, OMR
+%% ---- 48. DANG 3: tra loi ngan 4 ky tu, phieu OMR -----------------------------
+\ExplSyntaxOn
+\cs_new:Npn \st@omrchar #1#2 { \str_item:nn {#1} {#2} }
+\ExplSyntaxOff
+
+\newcommand*{\st@omrcw}{0.74}     % do rong mot o (cm)
+
+\newcommand*{\st@omr}[1]{%
+  \expandafter\xdef\csname st@ans@\the\st@sid\endcsname{\unexpanded{#1}}%
+  \par\vspace{6pt}\nopagebreak\noindent\hfill
+  \begin{tikzpicture}[baseline=0pt,line cap=butt,line join=miter]
+    % --- nen: o nhan + 4 o + dai cham tron
+    \fill[white] (-2.05,-0.4) rectangle (4*\st@omrcw,\st@omrcw);
+    \fill[stCrimson!7] (-2.05,-0.4) rectangle (0,\st@omrcw);
+    \fill[stCrimson!5] (0,-0.4) rectangle (4*\st@omrcw,0);
+    % --- vach chia manh giua 4 o
+    \foreach \i in {1,2,3}{%
+      \draw[stCrimson!65,line width=0.35pt] ({\i*\st@omrcw},0) -- ({\i*\st@omrcw},\st@omrcw);}
+    % --- duong ngan cach o vuong / dai cham tron
+    \draw[stCrimson!65,line width=0.35pt] (0,0) -- (4*\st@omrcw,0);
+    % --- hang cham tron nho (nhu phieu OMR that)
+    \foreach \i in {1,...,4}{%
+      \foreach \k in {-2,...,2}{%
+        \draw[stCrimson!60,fill=white,line width=0.3pt]
+          ({(\i-0.5)*\st@omrcw+0.135*\k},-0.2) circle (0.043);}}
+    % --- nhan "DAP SO:" noi lien voi o
+    \node[text=stCrimson,font=\sffamily\bfseries\fontsize{9}{10}\selectfont]
+      at (-1.03,{0.5*\st@omrcw}) {\st@ls{120}{ĐÁP SỐ:}};
+    % --- dap an (chi khi bat \st@showanswers)
+    \ifst@showans
+      \foreach \i in {1,...,4}{%
+        \node[text=stNB!80!black,font=\sffamily\bfseries\large]
+          at ({(\i-0.5)*\st@omrcw},{0.5*\st@omrcw}) {\st@omrchar{#1}{\i}};}
+    \fi
+    % --- khung ngoai va vach noi nhan / o
+    \draw[stCrimson,line width=1pt] (-2.05,-0.4) rectangle (4*\st@omrcw,\st@omrcw);
+    \draw[stCrimson,line width=1pt] (0,-0.4) -- (0,\st@omrcw);
+  \end{tikzpicture}\par}
+
+\newcommand{\st@saqrun}[3]{\def\st@curtype{saq}\st@qrun{#2}{#3\st@omr{#1}}}
+\NewDocumentEnvironment{st@saq}{O{} m +b}{%
+  \st@validatesaq{#2}%
+  \expandafter\st@saqrun\expandafter{\st@saqanswer}{#1}{#3}}{}
+
+% -- [11.10] Tự luận, icon
+%% ---- 49. DANG 4: tu luan + he thong icon Stewart ------------------------------
+%  Icon ve bang TikZ trong o vuong bo goc 0.8 cm:  graph | cas | real
+\newcommand*{\st@iconpic}[1]{%
+  \edef\st@tmpicon{#1}%
+  \begin{tikzpicture}[baseline=-0.1cm,line cap=round,line join=round]
+    \ifdefstring{\st@tmpicon}{graph}{%
+      \fill[stBlue,rounded corners=3pt] (-0.4,-0.4) rectangle (0.4,0.4);
+      \draw[white!70!stBlue,line width=0.3pt] (-0.3,-0.3) grid[step=0.2] (0.3,0.3);
+      \draw[white,line width=0.7pt] (-0.31,0) -- (0.31,0) (0,-0.31) -- (0,0.31);
+      \draw[white,line width=1.2pt]
+        (-0.28,-0.2) .. controls (-0.1,0.5) and (0.1,-0.5) .. (0.28,0.2);
+      \fill[stGold,draw=white,line width=0.4pt]
+        (-0.1136,0.0628) circle (0.045) (0.1136,-0.0628) circle (0.045);
+    }{\ifdefstring{\st@tmpicon}{cas}{%
+      \fill[stSlate,rounded corners=3pt] (-0.4,-0.4) rectangle (0.4,0.4);
+      \fill[stWarmBg,rounded corners=1.2pt] (-0.27,0.1) rectangle (0.27,0.31);
+      \node[anchor=east,inner sep=0pt,text=stSlate,font=\sffamily\bfseries\fontsize{5.5}{6}\selectfont]
+        at (0.24,0.205) {0.347};
+      \foreach \cy in {-0.03,-0.16,-0.29}{%
+        \foreach \cx in {-0.2,-0.07,0.07,0.2}{%
+          \fill[white,rounded corners=0.8pt] (\cx-0.045,\cy-0.04) rectangle (\cx+0.045,\cy+0.04);}}
+      \fill[stCrimson,rounded corners=0.8pt] (0.155,-0.33) rectangle (0.245,-0.25);
+    }{\ifdefstring{\st@tmpicon}{real}{%
+      \fill[stNB,rounded corners=3pt] (-0.4,-0.4) rectangle (0.4,0.4);
+      \draw[white,line width=0.8pt] (0,0) circle (0.27);
+      \draw[white,line width=0.55pt] (0,0) ellipse (0.11 and 0.27);
+      \draw[white,line width=0.55pt] (-0.27,0) -- (0.27,0) (0,-0.27) -- (0,0.27);
+      \draw[white,line width=0.5pt] (-0.2366,0.13) -- (0.2366,0.13)
+                                    (-0.2366,-0.13) -- (0.2366,-0.13);
+      \fill[stGold,draw=white,line width=0.4pt] (0.15,0.12) circle (0.055);
+    }{}}}%
+  \end{tikzpicture}}
+
+% \sticon[scale]{graph|cas|real}  : icon dung trong dong chu
+\NewDocumentCommand{\sticon}{O{0.55} m}{%
+  \st@checkpositive{sticon/scale}{#1}%
+  \st@checkenum{sticon/name}{#2}{cas,graph,real}%
+  \raisebox{-0.12cm}{\scalebox{#1}{\st@iconpic{#2}}}}
+
+% \sticonlegend : chu giai ba icon
+\newcommand*{\sticonlegend}{%
+  \par\noindent{\sffamily\st@supportfont\color{stSlate}%
+    \sticon{graph}\ \st@lab{icongraph}\quad
+    \sticon{cas}\ \st@lab{iconcas}\quad
+    \sticon{real}\ \st@lab{iconreal}}\par}
+
+% nhan cau tu luan: icon treo ra le trai, so cau, sao + muc do, diem
+\newcommand*{\st@essaylabel}{%
+  \setbox\z@\hbox{%
+    \ifdefempty{\st@exicon}{}{\llap{\st@iconpic{\st@exicon}\kern0.3cm}}%
+    \parbox[t]{\st@qlabw}{\raggedright\sffamily\bfseries\color{stCrimson}%
+    \fontsize{10.5}{12}\selectfont\st@qnumtxt\par\vspace{1.5pt}%
+    \st@labelfont\st@exstars{\st@exn}\hspace{3pt}%
+    \textcolor{stExCol}{\st@exlevel}\par\vspace{1.5pt}%
+    {\st@labelfont\color{stSlate}[\st@exdiem\ điểm]}}}%
+  \ht\z@=\z@ \dp\z@=\z@ \box\z@}
+
+\NewDocumentEnvironment{st@essay}{O{} +b}{%
+  \def\st@curtype{essay}%
+  \def\st@exdiem{1.0}\def\st@exicon{}%
+  \let\st@qlabel\st@essaylabel
+  \st@qrun{#1}{#2}}{}
+\endinput

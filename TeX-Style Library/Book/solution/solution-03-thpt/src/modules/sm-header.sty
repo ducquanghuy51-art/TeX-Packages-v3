@@ -1,0 +1,251 @@
+%% sm-header.sty -- solution-03-thpt: banner mở đầu và ma trận đáp án nhanh
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{sm-header}[2026/11/16 v1.3 solution-03-thpt: header]
+
+%% ----------------------------------------------------------------------
+%% 8. Banner mo dau:  \sm@header{Ma de}{Ten de}{Thoi gian & quy cach}{Link QR}
+%% ----------------------------------------------------------------------
+\newlength{\sm@qrcardw}
+\setlength{\sm@qrcardw}{2.5cm}
+\newlength{\sm@leftw}
+
+\newcommand{\sm@header}[4]{%
+  \ifsm@resetpage\sm@do@resetpage\fi
+  \sm@codecheck{#1}%
+  \xdef\sm@curexam{#1}%   % ma de hien tai: dung cho lien ket, doi chieu dap an
+  \par
+  \marks\smcodemark{#1}%
+  \marks\smtitlemark{#2}%
+  \ifsm@classic\else\marks\smpartmark{SMNONE}\marks\smqmark{SMNONE}\fi%   % trang banner: chua co cau
+  \protected@write\@auxout{}{\string\sm@regexam{#1}{#2}{\thepage}}%   % \sm@tableofexams
+  \noindent
+  \begin{tcolorbox}[enhanced,sharp corners=all,boxrule=0pt,
+    colback=smPrimary,
+    interior style={left color=smPrimary!55!black,right color=smPrimary!92!white},
+    borderline west={6pt}{0pt}{smHack},
+    left=18pt,right=14pt,top=\sm@sp{\sm@tk{S@4}{13pt}},bottom=\sm@sp{\sm@tk{S@4}{13pt}},
+    before skip=\sm@sp{0pt},after skip=\sm@sp{\sm@tk{S@4}{12pt}}]
+    \sm@pdfbm{0}{\smtxt@code\ #1: #2}{smhdr.#1}%
+    \ifblank{#4}%
+      {\setlength{\sm@leftw}{\linewidth}}%
+      {\setlength{\sm@leftw}{\dimexpr\linewidth-\sm@qrcardw-52pt\relax}}%
+    \noindent
+    \begin{minipage}[c]{\sm@leftw}
+      {\sm@sf\scriptsize\color{smOnDarkAccent}\smtxt@eyebrow\par}
+      \vspace{\sm@tk{S@2}{7pt}}
+      {\tikz[baseline=(smbd.base)]\node[fill=smHackText,text=white,rounded corners=\sm@tk{R@s}{3pt},
+         inner xsep=7pt,inner ysep=3.2pt,font=\sm@sf\small](smbd){\smtxt@code\ {\sm@mono #1}};\par}
+      \vspace{\sm@tk{S@3}{8pt}}
+      {\raggedright\color{white}\sm@fBan\bfseries #2\par}
+      \vspace{\sm@tk{S@2}{7pt}}
+      {\sm@sfreg\small\color{smBg}#3\par}
+    \end{minipage}%
+    \ifblank{#4}{}{%
+      \hfill
+      \tikz[baseline=(smqr.center)]\node[fill=white,rounded corners=\sm@tk{R@m}{5pt},inner sep=7pt](smqr){%
+        \begin{minipage}[c]{\sm@qrcardw}
+          \centering
+          \qrcode[height=2.3cm]{#4}\par
+          \vspace{\sm@tk{S@2}{5pt}}
+          {\sm@sf\color{smPrimary}\sm@fs{\sm@tk{F@caption}{6.5}}{8}\smtxt@scan\par}
+        \end{minipage}};%
+    }%
+  \end{tcolorbox}%
+}
+
+%% ----------------------------------------------------------------------
+%% 9. Ma tran dap an nhanh
+%% ----------------------------------------------------------------------
+\newdimen\sm@w \newdimen\sm@s \newdimen\sm@sq \newdimen\sm@cell \newdimen\sm@cx
+\newdimen\sm@bw \newdimen\sm@bx \newdimen\sm@pitch
+\newdimen\sm@kgap \sm@kgap=6pt     % khoang cach ngang giua cac the
+\newdimen\sm@sg   \sm@sg=2.6pt     % khoang cach trong the
+
+% So the tren mot dong (co the \renewcommand)
+\newcommand{\sm@keymcqcols}{8}
+\newcommand{\sm@keytfcols}{4}
+\newcommand{\sm@keysaqcols}{4}
+
+% Bang dap an nhanh. Diem neo \hypertarget{smkey.<ma de>} la dich cua nut "VE BANG DAP AN"
+% trong khung loi giai (xem \sm@backbtn).
+% kieu container: headerbar
+\newenvironment{sm@quickkey}[1][\smtxt@quickkey]{%
+  \par
+  \ifdefempty{\sm@curexam}{%
+    \sm@warn{NO-HEADER}{smquickkey dat truoc \string\sm@header: khong co ma de de tao lien ket va doi chieu dap an}}{}%
+  \tcolorbox[enhanced,breakable,colback=smBg,colframe=smPrimary,
+    colbacktitle=smPrimary,coltitle=white,fonttitle=\sm@sf\small,
+    title={\hypertarget{smkey.\sm@curexam}{}#1\sm@quickhint},boxrule=\sm@tk{B@base}{0.7pt},arc=\sm@tk{R@s}{4pt},
+    left=\sm@tk{S@3}{9pt},right=\sm@tk{S@3}{9pt},top=\sm@sp{\sm@tk{S@3}{8pt}},bottom=\sm@sp{\sm@tk{S@2}{7pt}},toptitle=\sm@sp{\sm@tk{S@1}{3pt}},bottomtitle=\sm@sp{\sm@tk{S@1}{3pt}},
+    before skip=\sm@sp{\sm@tk{S@3}{8pt}},after skip=\sm@sp{\sm@tk{S@3}{10pt}}]%
+  \raggedright\parindent\z@
+
+  \baselineskip\z@ \lineskip5pt \lineskiplimit\z@
+}{%
+  \par
+  \endtcolorbox
+}
+
+% Tieu de phan trong ma tran:  \sm@keysection{PHAN I ...}
+\newcommand{\sm@keysection}[1]{%
+  \par\vskip\sm@tk{S@2}{5pt}
+  \noindent\hbox to\linewidth{\sm@sf\footnotesize\color{smPrimary}#1\hskip6pt
+    {\color{smPrimary!30}\leaders\hrule\@height0.5pt\hfill}}%
+  \par\vskip\sm@tk{S@1}{2pt}}
+
+%% ---- 9.1  Trac nghiem nhieu lua chon: o chia doi (split-cell) -------------
+% Moi o: doi chieu dap an voi hop chot (\sm@anscheck), roi boc lien ket toi loi giai
+% (\sm@maybelink: chi tao link khi dich ton tai o .aux).
+\newcommand{\sm@keymcq}[2]{%
+  \sm@anscheck{1}{#1}{\detokenize{#2}}%
+  \sm@maybelink{smsol.\sm@curexam.1-\number\numexpr#1\relax}{\sm@keymcqdraw{#1}{#2}}}
+\newcommand{\sm@keymcqdraw}[2]{%
+  \begingroup
+  \sm@w=\dimexpr(\linewidth-\numexpr\sm@keymcqcols-1\relax\sm@kgap-\sm@keymcqcols pt)/\sm@keymcqcols\relax
+  \sm@s=\dimexpr0.44\sm@w\relax
+  \begin{tikzpicture}[baseline=0pt]
+    \begin{scope}
+      \clip[rounded corners=\sm@tk{R@s}{3.2pt}] (0,-0.26) rectangle (\the\sm@w,0.50);
+      \fill[smPrimary] (0,-0.26) rectangle (\the\sm@s,0.50);
+      \fill[white] (\the\sm@s,-0.26) rectangle (\the\sm@w,0.50);
+    \end{scope}
+    \draw[smPrimary,line width=0.7pt,rounded corners=\sm@tk{R@s}{3.2pt}]
+      (0,-0.26) rectangle (\the\sm@w,0.50);
+    \node[text=white,font=\sm@mono\small] at (\the\dimexpr0.5\sm@s\relax,0.12) {#1};
+    \node[text=smAnswerText,font=\sm@sf\normalsize]
+      at (\the\dimexpr0.5\sm@s+0.5\sm@w\relax,0.12) {#2};
+  \end{tikzpicture}%
+  \hskip\sm@kgap
+  \endgroup\ignorespaces}
+
+%% ---- 9.2  Dung/Sai: the cau hoi + 4 badge --------------------------------
+% Chuan hoa gia tri Dung/Sai. Chap nhan CHINH XAC (khong chi ky tu dau):
+%   Dung: Đ đ D d T t 1 Đúng đúng Dung dung True true
+%   Sai : S s F f N n 0 Sai sai False false
+% Gia tri khac -> \sm@report [TF-VALUE] (truoc day im lang coi la Dung).
+% Dat: \sm@tfsym (Đ|S), \sm@tfcol, \sm@tfcode (T|F).
+\newif\ifsm@tfmatch
+\newif\ifsm@tfquiet          % true: khong bao loi (dung khi chi can doi chieu)
+\def\sm@tfTlist{Đ,đ,D,d,T,t,1,Đúng,đúng,Dung,dung,True,true}
+\def\sm@tfFlist{S,s,F,f,N,n,0,Sai,sai,False,false}
+\def\sm@tfcmp#1{\edef\sm@tfitem{\detokenize{#1}}\ifx\sm@tfarg\sm@tfitem\sm@tfmatchtrue\fi}
+\newcommand{\sm@tfnorm}[1]{%
+  \edef\sm@tfarg{\detokenize{#1}}%
+  \sm@tfmatchfalse
+  \expandafter\forcsvlist\expandafter\sm@tfcmp\expandafter{\sm@tfFlist}%
+  \ifsm@tfmatch
+    \def\sm@tfsym{S}\def\sm@tfcol{smScore}\def\sm@tfcoltxt{smScore}\def\sm@tfcode{F}%
+  \else
+    \def\sm@tfsym{Đ}\def\sm@tfcol{smAnswer}\def\sm@tfcoltxt{smAnswerText}\def\sm@tfcode{T}%
+    \expandafter\forcsvlist\expandafter\sm@tfcmp\expandafter{\sm@tfTlist}%
+    \ifsm@tfmatch\else
+      \ifsm@tfquiet\else
+        \sm@report{TF-VALUE}{Gia tri Dung/Sai khong hop le: `\sm@tfarg'}%
+          {Dung ky hieu D (co dau), T hoac 1 cho Dung; S, F hoac 0 cho Sai}%
+      \fi
+    \fi
+  \fi}
+
+\newcommand{\sm@tfbadge}[3]{%
+  \sm@tfnorm{#3}%
+  \sm@bx=\dimexpr\sm@sg+#1\sm@pitch\relax
+  \fill[fill=\sm@tfcol,rounded corners=\sm@tk{R@s}{2pt}]
+    (\the\sm@bx,-0.38) rectangle (\the\dimexpr\sm@bx+\sm@bw\relax,0.03);
+  \node[text=white,font=\sm@mono\sm@fs{\sm@tk{F@caption}{6.8}}{7}]
+    at (\the\dimexpr\sm@bx+0.5\sm@bw\relax,-0.175) {#2\,\sm@tfsym};}
+
+\newcommand{\sm@keytf}[5]{%
+  \sm@tfstr{#2}{#3}{#4}{#5}\sm@anscheck{2}{#1}{\sm@tfv}%
+  \sm@maybelink{smsol.\sm@curexam.2-\number\numexpr#1\relax}{\sm@keytfdraw{#1}{#2}{#3}{#4}{#5}}}
+\newcommand{\sm@keytfdraw}[5]{%
+  \begingroup
+  \sm@w=\dimexpr(\linewidth-\numexpr\sm@keytfcols-1\relax\sm@kgap-\sm@keytfcols pt)/\sm@keytfcols\relax
+  \sm@bw=\dimexpr(\sm@w-5\sm@sg)/4\relax
+  \sm@pitch=\dimexpr\sm@bw+\sm@sg\relax
+  \begin{tikzpicture}[baseline=0pt]
+    \begin{scope}
+      \clip[rounded corners=\sm@tk{R@s}{3.2pt}] (0,-0.52) rectangle (\the\sm@w,0.50);
+      \fill[white] (0,-0.52) rectangle (\the\sm@w,0.50);
+      \fill[smPrimary] (0,0.12) rectangle (\the\sm@w,0.50);
+    \end{scope}
+    \draw[smPrimary,line width=0.7pt,rounded corners=\sm@tk{R@s}{3.2pt}]
+      (0,-0.52) rectangle (\the\sm@w,0.50);
+    \node[text=white,font=\sm@sf\scriptsize]
+      at (\the\dimexpr0.5\sm@w\relax,0.31) {\smtxt@q\ #1};
+    \sm@tfbadge{0}{a}{#2}%
+    \sm@tfbadge{1}{b}{#3}%
+    \sm@tfbadge{2}{c}{#4}%
+    \sm@tfbadge{3}{d}{#5}%
+  \end{tikzpicture}%
+  \hskip\sm@kgap
+  \endgroup\ignorespaces}
+
+%% ---- 9.3  Tra loi ngan: 4 o vuong chuan phieu OMR ------------------------
+\newcommand{\sm@saqcell}[2]{%
+  \sm@cx=\dimexpr\sm@s+#1\sm@cell+0.5\sm@cell\relax
+  \ifx#2\relax
+    \draw[smPrimary!45,line width=0.6pt,rounded corners=\sm@tk{R@s}{1.5pt},fill=white]
+      (\the\dimexpr\sm@cx-0.5\sm@sq\relax,0.12cm-0.5*\sm@sq)
+      rectangle
+      (\the\dimexpr\sm@cx+0.5\sm@sq\relax,0.12cm+0.5*\sm@sq);
+  \else
+    \draw[smAnswer,line width=0.8pt,rounded corners=\sm@tk{R@s}{1.5pt},fill=smAnswer!\sm@tk{T@2}{10}]
+      (\the\dimexpr\sm@cx-0.5\sm@sq\relax,0.12cm-0.5*\sm@sq)
+      rectangle
+      (\the\dimexpr\sm@cx+0.5\sm@sq\relax,0.12cm+0.5*\sm@sq);
+    \node[text=smAnswerText,font=\sm@mono\normalsize,text height=1.55ex,text depth=0.3ex]
+      at (\the\sm@cx,0.12) {#2};
+  \fi}
+% Kiem tra dap so tra loi ngan (toi da 4 ky tu, tinh ca dau am va dau phay).
+% #5 chi rong (toan \relax pad) khi dap so <= 4 ky tu; neu khong, ky tu thua bi cat
+% im lang o ban cu -> nay bao [SAQ-LEN]. Dap so rong -> [SAQ-EMPTY].
+\def\sm@saqctx{}
+\def\sm@saqcheck#1#2\@nil{%
+  \ifx#1\relax\else
+    \sm@warn{SAQ-LEN}{Dap so tra loi ngan dai hon 4 ky tu (\sm@saqctx); chi 4 ky tu dau duoc hien thi}%
+  \fi}
+\def\sm@saqparse#1#2#3#4#5\@nil{%
+  \ifx#1\relax\sm@warn{SAQ-EMPTY}{Dap so tra loi ngan de trong (\sm@saqctx)}\fi
+  \sm@saqcell0{#1}\sm@saqcell1{#2}\sm@saqcell2{#3}\sm@saqcell3{#4}%
+  \sm@saqcheck#5\relax\@nil}
+% Chuan hoa dap so (bo khoang trang, cat 4 ky tu) vao \sm@vnorm de doi chieu
+\def\sm@saqmk#1#2#3#4#5\@nil{%
+  \edef\sm@vnorm{\ifx#1\relax\else\detokenize{#1}\fi\ifx#2\relax\else\detokenize{#2}\fi
+    \ifx#3\relax\else\detokenize{#3}\fi\ifx#4\relax\else\detokenize{#4}\fi}}
+
+\newcommand{\sm@keysaq}[2]{%
+  \sm@saqmk#2\relax\relax\relax\relax\@nil\sm@anscheck{3}{#1}{\sm@vnorm}%
+  \sm@maybelink{smsol.\sm@curexam.3-\number\numexpr#1\relax}{\sm@keysaqdraw{#1}{#2}}}
+\newcommand{\sm@keysaqdraw}[2]{%
+  \begingroup
+  \sm@w=\dimexpr(\linewidth-\numexpr\sm@keysaqcols-1\relax\sm@kgap-\sm@keysaqcols pt)/\sm@keysaqcols\relax
+  \sm@s=\dimexpr0.34\sm@w\relax
+  \sm@cell=\dimexpr(\sm@w-\sm@s)/4\relax
+  \sm@sq=\dimexpr\sm@cell-2\sm@sg\relax
+  \ifdim\sm@sq>0.58cm \sm@sq=0.58cm \fi
+  \begin{tikzpicture}[baseline=0pt]
+    \begin{scope}
+      \clip[rounded corners=\sm@tk{R@s}{3.2pt}] (0,-0.30) rectangle (\the\sm@w,0.54);
+      \fill[white] (0,-0.30) rectangle (\the\sm@w,0.54);
+      \fill[smPrimary] (0,-0.30) rectangle (\the\sm@s,0.54);
+    \end{scope}
+    \draw[smPrimary,line width=0.7pt,rounded corners=\sm@tk{R@s}{3.2pt}]
+      (0,-0.30) rectangle (\the\sm@w,0.54);
+    \node[text=white,font=\sm@sf\scriptsize]
+      at (\the\dimexpr0.5\sm@s\relax,0.12) {\smtxt@q\ #1};
+    \def\sm@saqctx{ma tran dap an nhanh, cau #1}%
+    \sm@saqparse#2\relax\relax\relax\relax\@nil
+  \end{tikzpicture}%
+  \hskip\sm@kgap
+  \endgroup\ignorespaces}
+
+%% ======================================================================
+%%  LOI GIAI TUNG BUOC (timeline) va HOP CHOT DAP AN CUOI CUNG
+%% ======================================================================
+
+\usetikzlibrary{shapes.geometric}
+% \mathbb: newtxmath da co san; neu chua co (nhanh xelatex / du phong) thi nap amssymb
+\@ifundefined{mathbb}{\RequirePackage{amssymb}}{}
+\IfFileExists{needspace.sty}{\RequirePackage{needspace}}{\providecommand{\Needspace}[1]{}}
+\definecolor{smIdeaBg}{RGB}{255,248,228}   % vang kem nhe cho hop y tuong
+\endinput

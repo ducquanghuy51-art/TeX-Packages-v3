@@ -1,0 +1,385 @@
+%% vnthpt-tsbook.sty -- cách vẽ các lệnh Book* bằng khối của exam-04-thpt; chỉ nạp qua tsbook (style=exam-04-thpt)
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{vnthpt-tsbook}[2026/12/26 v2.0 Adapter tsbook cua exam-04-thpt]
+\RequirePackage{enumitem}
+\colorlet{tsbook-primary}{vnthptmaincolor}
+\colorlet{tsbook-muted}{vnthptsubcolor}
+\ifdefstring\vnthpt@theme{monochrome}{\AddToHook{package/tccore/after}{\TCTheme{mode=bw}}}{}
+\BookOnOption{theme}{\vnthpt@settheme{#1}}
+\renewcommand\vnthpt@booktitle{\BookOption{title}}
+% Bìa, trang tên sách, trang xuất bản và bìa áo lấy thông tin từ \BookSetup.
+\newcommand\vnthpt@ts@sync{%
+  \protected@xdef\vnthpt@booksubtitle{\BookOption{subtitle}}\protected@xdef\vnthpt@bookyear{\BookOption{year}}%
+  \protected@xdef\vnthpt@coverauthor{\BookOption{author}}\protected@xdef\vnthpt@coverimprint{\BookOption{publisher}}}
+\AtBeginDocument{\vnthpt@ts@sync}
+\vnthptsetbookseries{}\vnthptsetbookpublication{notice={}}
+\hypersetup{pdftitle={\BookOption{title}},pdfauthor={\BookOption{author}}}
+
+%% --- nhãn của ô Đúng/Sai và mức độ ---
+\BookDeclareText{vi}{thpt.true}{Đ}
+\BookDeclareText{en}{thpt.true}{T}
+\BookDeclareText{vi}{thpt.false}{S}
+\BookDeclareText{en}{thpt.false}{F}
+
+\ExplSyntaxOn
+\cs_new:Npn \vnthpt@ts@loc #1#2 { \str_if_eq:eeTF { \BookOption { locale } } { en } {#2} {#1} }
+% đáp số dạng công thức thành chuỗi ký tự để ghi vào ô phiếu; còn lệnh TeX thì để ô trống
+\cs_new_protected:Npn \vnthpt@ts@keyans #1
+  {
+    \tl_set:Nn \l_tmpa_tl {#1}
+    \regex_replace_all:nnN { [\$\{\}\s] } { } \l_tmpa_tl
+    \regex_match:nVF { \c{.*} } \l_tmpa_tl { \tl_gset_eq:NN \vnthpt@ts@key \l_tmpa_tl }
+  }
+\ExplSyntaxOff
+\newcommand\vnthpt@ts@en[2]{\@namedef{vnthpt@text@#1}##1{\vnthpt@ts@loc{##1}{#2}}}
+\vnthpt@ts@en{item}{part}
+\vnthpt@ts@en{contd}{(continued)}
+\vnthpt@ts@en{true}{TRUE}
+\vnthpt@ts@en{false}{FALSE}
+\vnthpt@ts@en{casio}{CALCULATOR TIP}
+\vnthpt@ts@en{matrix}{Levels of difficulty}
+\vnthpt@ts@en{matrixbase}{Out of all \vnthpt@matrixtotal{\vnthpt@matrixexam} questions, including unclassified ones.}
+\vnthpt@ts@en{code1}{Code}
+\vnthpt@ts@en{level}{Level}
+\vnthpt@ts@en{count}{Questions}
+\vnthpt@ts@en{share}{Share}
+\vnthpt@ts@en{NB}{R}
+\vnthpt@ts@en{recall}{Recall}
+\vnthpt@ts@en{TH}{U}
+\vnthpt@ts@en{understand}{Understand}
+\vnthpt@ts@en{VD}{A}
+\vnthpt@ts@en{apply}{Apply}
+\vnthpt@ts@en{VDC}{A+}
+\vnthpt@ts@en{advanced}{Advanced}
+\vnthpt@ts@en{NONE}{--}
+\vnthpt@ts@en{none}{Unclassified}
+\vnthpt@ts@en{sum}{Total}
+\vnthpt@ts@en{matrixround}{Shares are rounded to 0.1\% and adjusted to add up to 100\%.}
+\vnthpt@ts@en{matrixnone}{No questions yet.}
+\vnthpt@ts@en{sc.head}{Result and self-assessment}
+\vnthpt@ts@en{sc.lead}{Check your answers, work out the score and write it down.}
+\vnthpt@ts@en{sc.rules}{MARKING RULES}
+\vnthpt@ts@en{sc.mark}{YOUR MARKS}
+\vnthpt@ts@en{part}{Part}
+\vnthpt@ts@en{sc.one}{0.25 marks for each correct answer.}
+\vnthpt@ts@en{sc.two}{Four true/false parts per question; 1, 2, 3, 4 correct parts score 0.1, 0.25, 0.5, 1.0 marks.}
+\vnthpt@ts@en{sc.three}{0.5 marks for each correct answer.}
+\vnthpt@ts@en{sc.markof}{Marks, part}
+\vnthpt@ts@en{sc.total}{TOTAL}
+\vnthpt@ts@en{sc.time}{Time taken}
+\vnthpt@ts@en{minutes}{minutes}
+\vnthpt@ts@en{sp.top}{SELF-ASSESSMENT SHEET}
+\vnthpt@ts@en{papercode}{Paper}
+\vnthpt@ts@en{sp.head}{After the test}
+\vnthpt@ts@en{sp.name}{Name}
+\vnthpt@ts@en{sp.date}{Date}
+\vnthpt@ts@en{sp.result}{This attempt}
+\vnthpt@ts@en{sp.marks}{Marks}
+\vnthpt@ts@en{sp.scale}{Sample scale: I — 0.25 marks each; III — 0.5 marks each. Part II with 1/2/3/4 correct parts: 0.1/0.25/0.5/1 marks.}
+\vnthpt@ts@en{sp.errors}{Look at your mistakes}
+\vnthpt@ts@en{sp.errlead}{Write the part and question, for example II.1b. Pick the mistakes that matter most and note why.}
+\vnthpt@ts@en{sp.c1}{Question}
+\vnthpt@ts@en{sp.c2}{What went wrong?}
+\vnthpt@ts@en{sp.c3}{Why?}
+\vnthpt@ts@en{sp.review}{What to review}
+\vnthpt@ts@en{sp.d1}{Topic}
+\vnthpt@ts@en{sp.d2}{Formula or step to remember}
+\vnthpt@ts@en{sp.d3}{Questions to redo}
+\vnthpt@ts@en{sp.plan}{Plan for next time}
+\vnthpt@ts@en{sp.todo}{One thing I will do}
+\vnthpt@ts@en{sp.redo}{Date to retry}
+\vnthpt@ts@en{sp.sign}{Sign of progress}
+\vnthpt@ts@en{sp.foot}{Redo each wrong question before reading its solution; review a few things well.}
+\vnthpt@ts@en{rf.head}{Look back}
+\vnthpt@ts@en{rf.lead}{Short notes help you pick what to review.}
+\vnthpt@ts@en{rf.a}{Questions to redo}
+\vnthpt@ts@en{rf.b}{Note the number and the main mistake.}
+\vnthpt@ts@en{rf.c}{To remember}
+\vnthpt@ts@en{rf.d}{A formula, a condition or a step.}
+\vnthpt@ts@en{rf.e}{Next practice}
+\vnthpt@ts@en{rf.f}{Pick one task and a time.}
+\vnthpt@ts@en{omr.q}{questions}
+\vnthpt@ts@en{omr}{Answer sheet}
+\vnthpt@ts@en{omr.next}{Continued on the next page}
+\vnthpt@ts@en{omr.kind}{PRACTICE}
+\vnthpt@ts@en{omr.code}{PAPER}
+\vnthpt@ts@en{omr.key}{Answer key}
+\vnthpt@ts@en{omr.own}{Individual work}
+\vnthpt@ts@en{omr.name}{NAME}
+\vnthpt@ts@en{omr.id}{CLASS / CANDIDATE NO.}
+\vnthpt@ts@en{mcq}{Multiple choice}
+\vnthpt@ts@en{tfq}{True / false}
+\vnthpt@ts@en{saq}{Short answer}
+\vnthpt@ts@en{omr.a}{Filled circles are the correct choices.}
+\vnthpt@ts@en{omr.b}{Fill one circle, A, B, C or D, for each question.}
+\vnthpt@ts@en{omr.c}{Filled circles are the answers.}
+\vnthpt@ts@en{omr.d}{Choose T or F for each of a, b, c, d.}
+\vnthpt@ts@en{omr.e}{Answers are written one character per box.}
+\vnthpt@ts@en{omr.f}{Write one character per box, including the minus sign and the decimal comma.}
+\vnthpt@ts@en{omr.foot}{Practice sheet, not for official machine marking.}
+\vnthpt@ts@en{T}{T}
+\vnthpt@ts@en{F}{F}
+\vnthpt@ts@en{omr.contd}{(continued)}
+\vnthpt@ts@en{pub.house}{Publisher}
+\vnthpt@ts@en{pub.editor}{Editor}
+\vnthpt@ts@en{pub.design}{Design}
+\vnthpt@ts@en{pub.print}{Printing}
+\vnthpt@ts@en{pub.geo}{The geometry of the cover}
+\vnthpt@ts@en{pub.geotext}{The graph of $f(x)=x^2$ and its tangents $y=2tx-t^2$. The accent line is $t=1$, touching at $T(1;1)$ with slope $f'(1)=2$.}
+\vnthpt@ts@en{volume}{VOLUME}
+\vnthpt@ts@en{back.head}{From right answers\par to sound reasoning.}
+\vnthpt@ts@en{back.text}{Read the hypotheses. Choose a method. Check every step. Practising this way shows learners how they think.}
+\vnthpt@ts@en{back.a}{Systematic practice}
+\vnthpt@ts@en{back.b}{Answers and methods to compare}
+\vnthpt@ts@en{back.c}{Mistakes analysed, review planned}
+\renewcommand\vnthpt@tfno{}
+
+%% --- số: lõi quyết định, gói chỉ in; bộ đếm của gói chạy theo để liên kết không trùng ---
+\newcounter{vnthpttschap}
+\renewcommand\thechapter{\BookNumber{chapter}}
+\renewcommand\thesection{\BookNumber{section}}
+\BookSyncCounter{chapter}{chapter}
+\BookSyncCounter{section}{section}
+\AtBeginDocument{%
+  \def\theHchapter{ts\arabic{vnthpttschap}}%
+  \def\theHsection{ts\arabic{vnthpttschap}.\arabic{section}}}
+
+%% --- mảnh dùng chung ---
+% Ngay dưới một đầu đề thì không mở chỗ ngắt trang, để đầu đề không nằm trơ ở cuối trang.
+\newcommand\vnthpt@ts@room[2]{\par\if@nobreak\else\addvspace{#1}\Needspace{#2\baselineskip}\fi}
+\newcommand\vnthpt@ts@stay{\nobreak\@afterindentfalse\@afterheading}
+\newcommand\vnthpt@ts@numbered{\BookName\BookIfValueTF{number}{ \BookValue{number}}{}}
+\newcommand\vnthpt@ts@set[2]{\gdef#1{#2}}
+\newcommand\vnthpt@ts@upper[1]{\MakeUppercase{#1}}
+\newcommand\vnthpt@ts@accent{\nobreak\vspace{\vnthpt@spaceinline}{\color{vnthptaccentcolor}\hrule height 1.2pt}\nobreak\addvspace{\vnthpt@spacesectionafter}}
+\newif\ifvnthpt@ts@front
+\newcommand\vnthpt@ts@tofront{\ifvnthpt@ts@front\else\global\vnthpt@ts@fronttrue\clearpage\pagenumbering{roman}\fi}
+\newcommand\vnthpt@ts@tomain{\ifvnthpt@ts@front\global\vnthpt@ts@frontfalse\clearpage\pagenumbering{arabic}\fi}
+% Chân trang của gói dẫn về đề, đáp án của từng đề; ở đây chỉ cần đường về mục lục.
+\renewcommand\vnthpt@navlinks[4]{\vnthpt@navitem{vnthpt.toc}{\BookText{toc}}}
+\setlist[enumerate]{topsep=\vnthpt@unit,itemsep=.5\vnthpt@unit,parsep=0pt,partopsep=0pt}
+\setlist[itemize]{topsep=\vnthpt@unit,itemsep=.5\vnthpt@unit,parsep=0pt,partopsep=0pt,leftmargin=1.4em}
+\setlist[itemize,1]{label={\color{vnthptaccentcolor}\raisebox{.25ex}{\rule{4pt}{4pt}}}}
+
+%% --- bìa, mục lục ---
+\BookDeclareRenderer{cover}{%
+  \clearpage\pagenumbering{alph}%
+  \BookWithValue{title}{\renewcommand\vnthpt@booktitle}%
+  \BookWithValue{subtitle}{\vnthpt@setbooksubtitle}\BookWithValue{author}{\gdef\vnthpt@coverauthor}%
+  \BookWithValue{year}{\vnthpt@setbookyear}\BookWithValue{publisher}{\vnthpt@setbookimprint}%
+  \vnthpt@makebookcover\vnthpt@ts@tofront}
+\titlecontents{chapter}[0pt]
+  {\addvspace{16pt}\sffamily\bfseries\large\color{vnthptmaincolor}}
+  {\thecontentslabel\quad}{}{\hfill\contentspage}
+  [{\color{vnthptaccentcolor}\titlerule[0.8pt]}\addvspace{3pt}]
+\titlecontents{section}[2.6em]
+  {\addvspace{4pt}\vnthpt@fontlabel\mdseries}
+  {\contentslabel{2.6em}}{\hspace*{-2.6em}}{\hfill\contentspage}
+\BookDeclareRenderer{toc}{%
+  \vnthpt@ts@tofront\protected@edef\contentsname{\vnthpt@ts@upper{\BookTitleOrName}}\tableofcontents\clearpage}
+
+%% --- mở chương: trang "Phần" của gói; chương không số dùng đầu đề kiểu biên tập ---
+\BookDeclareRenderer{chapter}{%
+  \vnthpt@ts@tomain\stepcounter{vnthpttschap}\clearpage
+  \BookIfValueTF{short}{\BookWithValue{short}{\vnthpt@ts@set\vnthpt@ts@short}}{\gdef\vnthpt@ts@short{#1}}%
+  \BookIfValueTF{number}{%
+    \refstepcounter{chapter}\addcontentsline{toc}{chapter}{\protect\numberline{\thechapter}\vnthpt@ts@short}%
+    \begingroup
+      \def\partname{\vnthpt@ts@upper{\BookText{chapter}}}%
+      \gdef\vnthpt@partdesc{\BookValue{intro}\BookIfValueTF{image}{\par\vspace{16pt}\vnthpt@ts@image}{}}%
+      \edef\vnthpt@ts@k{\expandafter\two@digits\expandafter{\thechapter}}%
+      \expandafter\vnthpt@partpage\expandafter{\vnthpt@ts@k}{\spaceskip\z@\xspaceskip\z@#1}\par
+    \endgroup\clearpage
+    \vnthpt@setbooknavigation{\textbf{\vnthpt@ts@numbered}\enspace/\enspace\vnthpt@ts@short}}
+   {\phantomsection\addcontentsline{toc}{chapter}{\vnthpt@ts@short}\vnthpt@setbooknavigation{\vnthpt@ts@short}%
+    \vnthpt@editorialbanner{\BookOption{title}}{#1}{\BookValue{intro}}{}%
+    \BookIfValueTF{image}{{\centering\vnthpt@ts@image\par}\vspace{\vnthpt@spacesectionafter}}{}}}
+\newcommand\vnthpt@ts@image{\includegraphics[width=0.7\linewidth,height=0.26\textheight,keepaspectratio]{\BookValue{image}}}
+
+%% --- tên mục ---
+\newcommand\vnthpt@ts@bar[2]{% tên, mô tả: thanh mục của gói khi không có số
+  \par\addvspace{\vnthpt@spacesectionbefore}\Needspace{6\baselineskip}\noindent
+  {\vnthpt@fontsection\color{vnthptmaincolor}#1\par}\nobreak\vspace{\vnthpt@unit}{\color{vnthptmaincolor!20}\hrule height\vnthpt@rule}%
+  \ifblank{#2}{}{\nobreak\vspace{\vnthpt@unit}{\raggedright\vnthpt@fontmeta\color{\vnthpt@secondaryink}#2\par}}%
+  \nobreak\vspace{\vnthpt@spacesectionafter}}
+\BookDeclareRenderer{section}{%
+  \addvspace{4\vnthpt@unit}%
+  \BookIfValueTF{short}{\BookWithValue{short}{\vnthpt@ts@set\vnthpt@ts@short}}{\gdef\vnthpt@ts@short{#1}}%
+  \BookIfValueTF{number}
+    {\par\Needspace{12\baselineskip}\refstepcounter{section}\addcontentsline{toc}{section}{\protect\numberline{\thesection}\vnthpt@ts@short}%
+     \BookWithValue{intro}{\vnthpt@partbar{\thesection}{#1}}\vnthpt@ts@stay}
+    {\par\Needspace{12\baselineskip}\phantomsection\addcontentsline{toc}{section}{\vnthpt@ts@short}%
+     \BookWithValue{intro}{\vnthpt@ts@bar{#1}}\vnthpt@ts@stay}}
+\BookDeclareRenderer[ignores={short,number}]{subsection}{%
+  \vnthpt@ts@room{\vnthpt@spacesectionbefore}{5}\noindent
+  {\vnthpt@fontlabel\color{vnthptmaincolor}#1\par}\nobreak\vspace{\vnthpt@unit}\vnthpt@ts@stay}
+
+%% --- lý thuyết: thẻ nền nhạt của bảng đáp án (nhãn nhỏ trên, nội dung dưới) và khối hỗ trợ của gói ---
+\tcbset{
+  tsth card/.style={enhanced,breakable,colback=vnthptbglight!55!white,colframe=\vnthpt@keyoutline,
+    boxrule=\vnthpt@hairline,arc=1pt,boxsep=0pt,left=3\vnthpt@unit,right=3\vnthpt@unit,
+    top=2\vnthpt@unit,bottom=2\vnthpt@unit,before skip=3\vnthpt@unit,after skip=3\vnthpt@unit},
+  tsth frame/.style={tsth card,colback=white,colframe=vnthptmaincolor!25,arc=2pt}}
+\newcommand\vnthpt@ts@open[1]{\edef\vnthpt@ts@parskip{\the\parskip}\begin{tcolorbox}[#1]\setlength\parskip{\vnthpt@ts@parskip}}
+\newcommand\vnthpt@ts@label[2]{\noindent{\vnthpt@fontmeta\bfseries\color{#1}#2\par}\nobreak\vspace{\vnthpt@spacelabel}}
+\newcommand\vnthpt@ts@title{\BookIfValueTF{title}{\noindent{\vnthpt@fontlabel\color{vnthptmaincolor}\raggedright\BookValue{title}\par}\nobreak\vspace{\vnthpt@spacelabel}}{}\noindent\ignorespaces}
+\BookDeclareRenderer{objectives}{\vnthpt@ts@open{tsth frame}{\vnthpt@fontlabel\color{vnthptmaincolor}\BookTitleOrName\par}\nobreak\begin{itemize}}{\end{itemize}\end{tcolorbox}}
+\BookDeclareRenderer{definition}{\vnthpt@ts@open{tsth card}\vnthpt@ts@label{\vnthpt@secondaryink}{\vnthpt@ts@upper{\vnthpt@ts@numbered}}\vnthpt@ts@title}{\end{tcolorbox}}
+\BookDeclareRenderer{theorem}
+  {\BookCase{kind}{{theorem}{\vnthpt@ts@open{tsth card,borderline west={\vnthpt@emphasis}{0pt}{vnthptaccentcolor}}}}
+     {\vnthpt@ts@open{vnthpt support,vnthpt support calculator,before skip=3\vnthpt@unit,after skip=3\vnthpt@unit}}%
+   \vnthpt@ts@label{\vnthpt@secondaryink}{\vnthpt@ts@upper{\vnthpt@ts@numbered}}\vnthpt@ts@title}
+  {\end{tcolorbox}}
+\newcommand\vnthpt@ts@begin[3]{% kiểu, màu, tên
+  \vnthpt@ts@open{vnthpt support,#1,lines before break=4}\vnthpt@ts@label{#2}{#3}\noindent\ignorespaces}
+\BookDeclareRenderer{proof}
+  {\par\addvspace{\vnthpt@spaceblockbefore}\noindent{\vnthpt@fontmeta\bfseries\color{\vnthpt@secondaryink}\BookTitleOrName.}\enspace\ignorespaces}
+  {\unskip\nobreak\hfill{\color{vnthptaccentcolor}\rule{5pt}{5pt}}\par\addvspace{\vnthpt@spaceblockbefore}}
+\BookDeclareRenderer{concept}
+  {\vnthpt@ts@open{tsth card,colback=vnthptbglight,frame hidden,borderline west={\vnthpt@emphasis}{0pt}{vnthptmaincolor}}%
+   {\vnthpt@fontlabel\color{vnthptmaincolor}\BookTitleOrName\par}\nobreak\vspace{\vnthpt@unit}\noindent\ignorespaces}
+  {\end{tcolorbox}}
+\BookDeclareRenderer{summary}
+  {\vnthpt@ts@open{tsth frame,borderline north={\vnthpt@emphasis}{0pt}{vnthptaccentcolor}}%
+   {\vnthpt@fontsection\color{vnthptmaincolor}\BookTitleOrName\par}\nobreak\vspace{\vnthpt@unit}\noindent\ignorespaces}
+  {\end{tcolorbox}}
+\BookDeclareRenderer{recall}
+  {\vnthpt@ts@open{tsth frame}{\vnthpt@fontlabel\color{vnthptmaincolor}\BookTitleOrName\par}\nobreak\vspace{\vnthpt@unit}\noindent\ignorespaces}
+  {\end{tcolorbox}}
+\newcommand\vnthpt@ts@arrow{\ensuremath{\rightarrow}\enspace\vnthpt@ts@upper{\BookTitleOrName}}
+\BookDeclareRenderer{cue}{\vnthpt@ts@begin{vnthpt support open}{vnthptmaincolor!75!black}{\vnthpt@ts@arrow}\itshape}{\end{tcolorbox}}
+\BookDeclareRenderer{hint}{\vnthpt@ts@begin{vnthpt support open}{vnthptmaincolor!75!black}{\vnthpt@ts@arrow}\itshape}{\end{tcolorbox}}
+\BookDeclareRenderer{note}{%
+  \BookCase{kind}{%
+    {tip}{\vnthpt@ts@begin{vnthpt support calculator}{vnthptmaincolor}{\vnthpt@ts@upper{\BookTitleOrName}}}%
+    {warning}{\vnthpt@ts@begin{vnthpt support warning}{vnthptprowarn}{\ensuremath{\triangle}\enspace\vnthpt@ts@upper{\BookTitleOrName}}}}
+    {\vnthpt@ts@begin{vnthpt support open}{vnthptmaincolor!75!black}{\vnthpt@ts@upper{\BookTitleOrName}}}%
+  #1\end{tcolorbox}}
+
+%% --- ví dụ: khung mảnh, nhãn đặc màu như đầu ô đáp án ---
+\newcommand\vnthpt@ts@chip[1]{{\fboxsep0pt\colorbox{vnthptmaincolor}{\hspace{1.5\vnthpt@unit}\rule[-.14cm]{0pt}{.46cm}\vnthpt@fontmeta\bfseries\color{white}#1\hspace{1.5\vnthpt@unit}}}}
+\BookDeclareRenderer{example}
+  {\vnthpt@ts@open{tsth frame}\noindent\vnthpt@ts@chip{\vnthpt@ts@numbered}%
+   \BookIfValueTF{title}{\enspace{\vnthpt@fontlabel\color{vnthptmaincolor}\BookValue{title}}}{}\par\nobreak\vspace{\vnthpt@unit}\noindent\ignorespaces}
+  {\end{tcolorbox}}
+
+%% --- hình ---
+\BookDeclareRenderer[ignores={place}]{figure}
+  {\par\addvspace{3\vnthpt@unit}\begingroup\centering}
+  {\par\nobreak\vspace{\vnthpt@unit}%
+   {\vnthpt@fontmeta\textbf{\vnthpt@ts@numbered.}\BookIfValueTF{caption}{\enspace\BookValue{caption}}{}\par}\endgroup\addvspace{3\vnthpt@unit}}
+
+%% --- số liệu của đề cho phiếu trả lời và ma trận: loại câu, mức độ, đáp án ---
+\newcommand\vnthpt@ts@key{}
+\newcommand\vnthpt@ts@beginexam{%
+  \vnthpt@inexamtrue\stepcounter{vnthptexamcount}\setcounter{vnthptpartinexam}{0}\setcounter{vnthptquestion}{0}%
+  \vnthpt@mx@init{\arabic{vnthptexamcount}}\vnthpt@omr@init{\arabic{vnthptexamcount}}%
+  \protected@csxdef{vnthpt@em@\arabic{vnthptexamcount}@name}{\BookIfValueTF{title}{\BookValue{title}}{\vnthpt@ts@numbered}}%
+  \protected@csxdef{vnthpt@em@\arabic{vnthptexamcount}@code}{\BookIfValueTF{code}{\BookValue{code}}{\vnthpt@padthree{\value{vnthptexamcount}}}}%
+  \protected@csxdef{vnthpt@em@\arabic{vnthptexamcount}@subject}{\BookOption{title}}}
+\newcommand\vnthpt@ts@omr[1]{%
+  \vnthpt@omr@store{live}{\arabic{vnthptexamcount}}{#1}{\arabic{vnthptpartinexam}}{\vnthpt@ts@no}%
+  \if@filesw\immediate\write\@auxout{\string\vnthpt@omr@auxitem{\arabic{vnthptexamcount}}{#1}{\arabic{vnthptpartinexam}}{\vnthpt@ts@no}}\fi}
+\newcommand\vnthpt@ts@beginq{%
+  \global\let\vnthpt@ts@key\@empty
+  \ifvnthpt@inexam\edef\vnthpt@ts@no{\BookValue{number}}\vnthpt@mx@record
+    \BookCase{type}{{mcq}{\vnthpt@ts@omr{mcq}}{tf}{\vnthpt@ts@omr{tfq}}{short}{\vnthpt@ts@omr{saq}}}{}\fi}
+\newcommand\vnthpt@ts@endq{%
+  \ifvnthpt@inexam\ifx\vnthpt@ts@key\@empty\else
+    \csxdef{vnthpt@key@\arabic{vnthptexamcount}@\arabic{vnthptpartinexam}@\vnthpt@ts@no}{\vnthpt@ts@key}%
+    \if@filesw\immediate\write\@auxout{\string\vnthpt@cachedkey{\arabic{vnthptexamcount}}{\arabic{vnthptpartinexam}}{\vnthpt@ts@no}{\vnthpt@ts@key}}\fi\fi\fi}
+\newcommand\vnthpt@ts@keytf[1]{\ifstrequal{#1}{true}{\g@addto@macro\vnthpt@ts@key D}{\ifstrequal{#1}{false}{\g@addto@macro\vnthpt@ts@key S}{}}}
+\newcommand\vnthpt@ts@keymcq{\BookIfTrueTF{state}{\xdef\vnthpt@ts@key{\vnthpt@ts@key\BookValue{number}}}{}}
+
+%% --- tập bài và câu hỏi ---
+\newcommand\vnthpt@ts@head[1]{\vnthpt@ts@room{4\vnthpt@unit}{8}\noindent
+  {\vnthpt@fontsection\color{vnthptmaincolor}#1\par}\vnthpt@ts@accent\vnthpt@ts@stay}
+\BookDeclareRenderer[ignores={resume}]{exercise}
+  {\ifvnthpt@inexam\stepcounter{vnthptpartinexam}\fi\vnthpt@ts@head{\vnthpt@ts@numbered\BookIfValueTF{title}{\enspace\ensuremath{\cdot}\enspace\BookValue{title}}{}}%
+   \BookIfValueTF{lead}{{\noindent\vnthpt@fontmeta\color{\vnthpt@secondaryink}\BookValue{lead}\par}\vnthpt@ts@stay}{}}
+  {\par}
+\newcommand\vnthpt@ts@level{\BookCase{level}{{recall}{NB}{understand}{TH}{apply}{VD}{advanced}{VDC}}{}}
+\newif\ifvnthpt@ts@teacher
+\BookOnOption{mode}{\ifstrequal{#1}{teacher}{\vnthpt@ts@teachertrue}{\vnthpt@ts@teacherfalse}}
+\newcommand\vnthpt@ts@qlabel[1]{{\vnthpt@fontlabel\color{vnthptmaincolor}#1.}}
+\BookDeclareRenderer{question}
+  {\vnthpt@semanticparagraphs\vnthpt@ts@room{\vnthpt@qskip}{4}\noindent
+   \vnthpt@ts@qlabel{\vnthpt@ts@numbered}%
+   \BookIfValueTF{marks}{\ {\vnthpt@fontmeta\bfseries\color{\vnthpt@secondaryink}[\BookValue{marks}~\BookText{marks}]}}{}%
+   \edef\vnthpt@q@mucdo{\vnthpt@ts@level}\vnthpt@ts@beginq
+   \ifvnthpt@ts@teacher\ifdefempty\vnthpt@q@mucdo{}{\ \vnthpt@leveltag}\fi % mức độ chỉ hiện ở bản giáo viên, như gói
+   \BookIfValueTF{title}{\ {\bfseries\BookValue{title}.}}{}\ \ignorespaces}
+  {\vnthpt@ts@endq\ifvnthpt@ts@teacher\else\BookCase{type}{{short}{\vnthpt@ts@cells}}{}\fi
+   \par\addvspace{\vnthpt@spacerelated}}
+\newcommand\vnthpt@ts@cells{% ô điền đáp số bốn ký tự của phiếu thi
+  \par\nobreak\addvspace{\vnthpt@spacerelated}\noindent\vnthpt@ts@run{\BookText{answer}}\hspace{.3em}\vnthptdrawsaqbox{}\par}
+\newcommand\vnthpt@ts@run[1]{{\sffamily\bfseries\color{vnthptmaincolor}#1:}\ }
+\BookDeclareRenderer{parts}
+  {\begin{enumerate}[label={\sffamily\bfseries\color{vnthptmaincolor}\alph*)},align=left,leftmargin=.7cm,labelwidth=.7cm,labelsep=0pt]}
+  {\end{enumerate}}
+\newcommand\vnthpt@ts@mcq[2]{%
+  \BookPlaceChoice{4}{\makebox[\vnthpt@lblw][l]{%
+    \BookIfTrueTF{state}
+      {\colorlet{vnthptbfill}{vnthptmaincolor}\colorlet{vnthptbdraw}{vnthptmaincolor}\colorlet{vnthptbtext}{white}}
+      {\colorlet{vnthptbfill}{white}\colorlet{vnthptbdraw}{\vnthpt@choiceoutline}\colorlet{vnthptbtext}{vnthptmaincolor}}%
+    \vnthpt@choicebadge{#1}}}{#2}}
+\newcommand\vnthpt@ts@marks[1]{% trạng thái: ô Đ, S của phiếu thi, tô ô đúng ở bản giáo viên
+  \vnthpt@tfstyle{D}{0}\vnthpt@tfstyle{S}{0}%
+  \ifstrequal{#1}{true}{\vnthpt@tfstyle{D}{1}}{\ifstrequal{#1}{false}{\vnthpt@tfstyle{S}{1}}{}}%
+  \begin{tikzpicture}[baseline=(vnthptD.base)]
+    \node[vnthpt tf box,draw=vnthptDdraw,fill=vnthptDfill,text=vnthptDtext] (vnthptD) {\BookText{thpt.true}};
+    \node[vnthpt tf box,draw=vnthptSdraw,fill=vnthptSfill,text=vnthptStext,right=3pt of vnthptD] (vnthptS) {\BookText{thpt.false}};
+  \end{tikzpicture}}
+\newcommand\vnthpt@ts@tf[3]{%
+  \BookPlaceChoice{1}{\makebox[\vnthpt@lblw][l]{\sffamily\bfseries\color{vnthptmaincolor}#1)}}{%
+    \begin{minipage}[t]{\dimexpr\linewidth-\vnthpt@lblw-\vnthpt@tfboxw-.6em\relax}\ignorespaces#3\strut\end{minipage}%
+    \hfill\vnthpt@ts@marks{#2}}}
+\BookDeclareRenderer{choice}{%
+  \BookCase{kind}{{tf}{\BookWithValue{state}{\vnthpt@ts@keytf}\BookWithValue{state}{\BookWithValue{number}{\vnthpt@ts@tf}}{#1}}}
+    {\vnthpt@ts@keymcq\BookWithValue{number}{\vnthpt@ts@mcq}{#1}}}
+
+%% --- đáp án, lời giải ---
+\newcommand\vnthpt@ts@soltitle{\BookName\BookIfValueTF{title}{ (\BookValue{title})}{}}
+\BookDeclareRenderer{answer}{\vnthpt@ts@keyans{#1}\par\nobreak\addvspace{\vnthpt@spacerelated}\noindent\vnthpt@ts@run{\BookName}\ignorespaces#1\par}
+\BookDeclareRenderer{solution}{\begin{vnthpt@feedback}{vnthptmaincolor}{\vnthpt@ts@soltitle}\ignorespaces#1\end{vnthpt@feedback}}
+
+%% --- đề thi, trang lời giải, thẻ đáp án ---
+\newcommand\vnthpt@ts@info[2]{\BookIfValueTF{#1}{\vnthpt@ts@sep\BookText{#2}: \BookValue{#1}\def\vnthpt@ts@sep{\quad\textbullet\quad}}{}}
+\BookDeclareRenderer{exam}
+  {\vnthpt@ts@tomain\vnthpt@examstart\vnthpt@ts@beginexam
+   \vnthpt@setbooknavigation{\rlap{\makebox[\headwidth][l]{\textbf{\vnthpt@ts@numbered}\BookIfValueTF{title}{\enspace/\enspace\BookValue{title}}{}%
+     \BookIfValueTF{code}{\hfill\BookText{code} \BookValue{code}}{}}}}%
+   \vnthpt@editorialbanner{\BookIfValueTF{title}{\vnthpt@ts@upper{\vnthpt@ts@numbered}}{\BookOption{title}}}%
+     {\BookIfValueTF{title}{\BookValue{title}}{\vnthpt@ts@numbered}}%
+     {\let\vnthpt@ts@sep\@empty\vnthpt@ts@info{time}{time}\vnthpt@ts@info{marks}{total}\vnthpt@ts@info{code}{code}}{}}
+  {\clearpage}
+\newcommand\vnthpt@ts@back{\vnthpt@ts@tomain\clearpage\vnthpt@setbooknavigation{\BookTitleOrName}%
+  \vnthpt@editorialbanner{\BookOption{title}}{\BookTitleOrName}{}{}}
+\BookDeclareRenderer{solutions}{%
+  \vnthpt@ts@back
+  \BookMapSolutions{%
+    \ifblank{##1}{}{\vnthpt@ts@head{##1}}%
+    \vnthpt@ts@room{\vnthpt@qskip}{4}\noindent\vnthpt@ts@qlabel{##2}%
+    \ifblank{##3}{}{\ {\vnthpt@fontmeta\color{\vnthpt@secondaryink}(##3)}}\enspace\ignorespaces##4\par}}
+% Thẻ đáp án chiếm một, hai, ba hay cả năm cột tùy bề rộng; các thẻ cùng tập cao bằng nhau.
+\newcounter{vnthpttsset}
+\newcommand\vnthpt@ts@cardwidth[1]{\dimexpr(\linewidth+\vnthpt@keygap)*#1/5-\vnthpt@keygap\relax}
+\newcommand\vnthpt@ts@keycard[2]{%
+  \sbox\vnthpt@kbox{\vnthpt@fontlabel#2\hspace{3.4\vnthpt@unit}}%
+  \def\vnthpt@ts@k{5}\@tfor\vnthpt@ts@n:=321\do{\ifdim\wd\vnthpt@kbox<\vnthpt@ts@cardwidth\vnthpt@ts@n\relax\let\vnthpt@ts@k\vnthpt@ts@n\fi}%
+  \begin{minipage}[t]{\vnthpt@ts@cardwidth\vnthpt@ts@k}\vspace{0pt}%
+    \begin{tcolorbox}[enhanced,colback=vnthptbglight!55!white,colframe=\vnthpt@keyoutline,
+      boxrule=\vnthpt@hairline,arc=1pt,boxsep=0pt,left=1.5\vnthpt@unit,right=1.5\vnthpt@unit,
+      top=.75\vnthpt@unit,bottom=.75\vnthpt@unit,before skip=0pt,after skip=0pt,
+      equal height group=tsth.\arabic{vnthpttsset},valign=top]
+      {\vnthpt@fontmeta\color{\vnthpt@secondaryink}\BookText{question}~#1\par}\nobreak\vspace{.25\vnthpt@unit}%
+      {\vnthpt@fontlabel\color{vnthptmaincolor}\raggedright#2\par}%
+    \end{tcolorbox}%
+  \end{minipage}\hspace{\vnthpt@keygap}\ignorespaces}
+\BookDeclareRenderer{answers}{%
+  \vnthpt@ts@back
+  \raggedright\hbadness\@M\lineskip\vnthpt@unit\parskip\z@
+  \BookMapAnswers{%
+    \ifblank{##1}{}{\vnthpt@ts@head{##1}\stepcounter{vnthpttsset}\noindent\ignorespaces}%
+    \vnthpt@ts@keycard{##2}{##3}}\par}
+\endinput

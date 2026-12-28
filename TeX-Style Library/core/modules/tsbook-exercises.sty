@@ -1,0 +1,296 @@
+%% tsbook-exercises.sty -- câu hỏi, phương án, kho lời giải và kho đáp án
+\ProvidesExplPackage {tsbook-exercises} {2026/12/26} {2.0} {Bai tap, loi giai va dap an}
+
+\msg_new:nnn { tsbook } { store-left }
+  { Con~#1~muc~chua~in:~thieu~\token_to_str:N #2~truoc~khi~het~tai~lieu. }
+
+% Khối đang chứa: ví dụ hay câu hỏi, số của nó, và tên tập bài hoặc đề.
+\tl_new:N \l__tsbook_owner_tl
+\tl_new:N \l__tsbook_owner_number_tl
+\tl_new:N \l__tsbook_owner_type_tl
+\tl_new:N \l__tsbook_set_tl
+\tl_new:N \l__tsbook_last_set_tl
+\bool_new:N \l__tsbook_in_solution_bool
+\int_new:N \g__tsbook_choice_int
+\seq_new:N \g__tsbook_correct_seq
+\seq_new:N \g__tsbook_solutions_seq
+\seq_new:N \g__tsbook_answers_seq
+
+% Nơi in lời giải (solutions) hay đáp án (answers): inline, end hoặc hide.
+\cs_new:Npn \__tsbook_policy:n #1
+  {
+    \str_if_eq:eeTF { \BookOption {#1} } { auto }
+      {
+        \str_case_e:nn { \BookOption {mode} }
+          {
+            { student } { hide }
+            { teacher } { inline }
+            { keyonly } { \str_if_eq:nnTF {#1} { answers } { end } { hide } }
+          }
+      }
+      { \BookOption {#1} }
+  }
+
+% --- việc phải làm khi mở từng loại khối ---
+\cs_new_protected:Npn \__tsbook_enter_example:
+  {
+    \tl_set:Nn \l__tsbook_owner_tl { example }
+    \tl_set_eq:NN \l__tsbook_owner_number_tl \l__tsbook_value_number_tl
+  }
+\cs_new_protected:Npn \__tsbook_enter_question:
+  {
+    \tl_set:Nn \l__tsbook_owner_tl { question }
+    \tl_set_eq:NN \l__tsbook_owner_number_tl \l__tsbook_value_number_tl
+    \tl_set_eq:NN \l__tsbook_owner_type_tl \l__tsbook_value_type_tl
+    \tl_set_eq:NN \l__tsbook_value_kind_tl \l__tsbook_value_type_tl
+    \int_gzero:N \g__tsbook_choice_int
+    \seq_gclear:N \g__tsbook_correct_seq
+  }
+\cs_new_protected:Npn \__tsbook_enter_set:
+  {
+    \tl_set:Ne \l__tsbook_set_tl
+      { \BookName \tl_if_empty:NF \l__tsbook_value_number_tl { ~ \l__tsbook_value_number_tl } }
+  }
+\cs_new_protected:Npn \__tsbook_enter_exercise:
+  {
+    \str_if_eq:VnF \l__tsbook_value_resume_tl { true } { \__tsbook_reset:n { set } }
+    \__tsbook_enter_set:
+  }
+\cs_new_protected:Npn \__tsbook_enter_exam: { \__tsbook_reset:n { set } \__tsbook_enter_set: }
+% Khối bài riêng của gói (ngoài BookExercise, BookExam): đếm câu lại từ đầu; #1 là tên khối trong kho lời giải.
+\NewDocumentCommand \BookOpenSet { m }
+  { \__tsbook_reset:n { set } \tl_set:Ne \l__tsbook_set_tl {#1} }
+\cs_new_protected:Npn \__tsbook_enter_solution:
+  {
+    \tl_set_eq:NN \l__tsbook_value_number_tl \l__tsbook_owner_number_tl
+    \tl_set_eq:NN \l__tsbook_value_owner_tl \l__tsbook_owner_tl
+  }
+
+% --- lời giải ---
+\tl_new:N \l__tsbook_place_tl
+\cs_new_protected:Npn \__tsbook_special_solution:n #1
+  {
+    \tl_set_eq:NN \l__tsbook_place_tl \l__tsbook_value_show_tl
+    \str_if_eq:VnT \l__tsbook_place_tl { auto }
+      {
+        \tl_set:Ne \l__tsbook_place_tl
+          { \str_if_eq:VnTF \l__tsbook_owner_tl { question } { \__tsbook_policy:n { solutions } } { inline } }
+      }
+    \str_case:Vn \l__tsbook_place_tl
+      {
+        { inline }
+          { \bool_set_true:N \l__tsbook_in_solution_bool \__tsbook_render:nn { solution } {#1} }
+        { end }
+          {
+            \seq_gput_right:Ne \g__tsbook_solutions_seq
+              {
+                { \exp_not:V \l__tsbook_set_tl } { \l__tsbook_owner_tl } { \l__tsbook_owner_number_tl }
+                { \exp_not:V \l__tsbook_value_title_tl } { \exp_not:n {#1} }
+              }
+          }
+      }
+  }
+% Mã của adapter nhận #1 tên tập bài (chỉ khi đổi tập), #2 "Câu 3", #3 tiêu đề, #4 lời giải.
+\NewDocumentCommand \BookMapSolutions { +m }
+  {
+    \cs_set_protected:Npn \__tsbook_solution_user:nnnn ##1##2##3##4 {#1}
+    \tl_clear:N \l__tsbook_last_set_tl
+    \seq_map_inline:Nn \g__tsbook_solutions_seq { \__tsbook_solution_item:nnnnn ##1 }
+  }
+\cs_new_protected:Npn \__tsbook_solution_item:nnnnn #1#2#3#4#5
+  {
+    \tl_set:Nn \l__tsbook_owner_tl {#2}
+    \tl_set:Nn \l__tsbook_owner_number_tl {#3}
+    \__tsbook_new_set:nTF {#1}
+      { \__tsbook_solution_user:nnnn {#1} } { \__tsbook_solution_user:nnnn { } }
+      { \tl_if_empty:nF {#2} { \BookText {#2} \nobreakspace } #3 } {#4} {#5}
+  }
+\prg_new_protected_conditional:Npnn \__tsbook_new_set:n #1 { TF }
+  {
+    \tl_if_eq:NnTF \l__tsbook_last_set_tl {#1}
+      { \prg_return_false: }
+      { \tl_set:Nn \l__tsbook_last_set_tl {#1} \prg_return_true: }
+  }
+\cs_new_protected:Npn \__tsbook_special_solutions:n #1
+  {
+    \seq_if_empty:NF \g__tsbook_solutions_seq
+      {
+        \group_begin:
+        \bool_set_true:N \l__tsbook_in_solution_bool
+        \__tsbook_render:nn { solutions } { }
+        \group_end:
+        \seq_gclear:N \g__tsbook_solutions_seq
+      }
+  }
+
+% --- đáp án ---
+\cs_new_protected:Npn \__tsbook_enter_answer:
+  {
+    \tl_set_eq:NN \l__tsbook_value_number_tl \l__tsbook_owner_number_tl
+    \bool_if:NT \l__tsbook_in_solution_bool { \bool_set_false:N \l__tsbook_sign_bool }
+  }
+\cs_new_protected:Npn \__tsbook_special_answer:n #1
+  {
+    \bool_if:NTF \l__tsbook_in_solution_bool
+      { \__tsbook_render:nn { answer } {#1} }
+      {
+        \str_case_e:nn { \__tsbook_policy:n { answers } }
+          { { inline } { \__tsbook_render:nn { answer } {#1} } { end } { \__tsbook_store_answer:n {#1} } }
+      }
+  }
+\cs_new_protected:Npn \__tsbook_store_answer:n #1
+  {
+    \seq_gput_right:Ne \g__tsbook_answers_seq
+      { { \exp_not:V \l__tsbook_set_tl } { \l__tsbook_owner_number_tl } { \exp_not:n {#1} } }
+  }
+\cs_generate_variant:Nn \__tsbook_store_answer:n { V }
+
+% Phương án: A, B, C...; câu đúng/sai: a, b, c... \BookValue{state} là true hoặc false khi được
+% phép lộ đáp án tại chỗ, bỏ trống khi không.
+\cs_new_protected:Npn \__tsbook_enter_choice:
+  {
+    \int_gincr:N \g__tsbook_choice_int
+    \tl_set_eq:NN \l__tsbook_value_kind_tl \l__tsbook_owner_type_tl
+    \str_if_eq:VnTF \l__tsbook_owner_type_tl { tf }
+      {
+        \tl_set:Ne \l__tsbook_value_number_tl { \int_to_alph:n { \g__tsbook_choice_int } }
+        \seq_gput_right:Ne \g__tsbook_correct_seq { \l__tsbook_value_number_tl \c_colon_str \l__tsbook_value_correct_tl }
+      }
+      {
+        \tl_set:Ne \l__tsbook_value_number_tl { \int_to_Alph:n { \g__tsbook_choice_int } }
+        \str_if_eq:VnT \l__tsbook_value_correct_tl { true }
+          { \seq_gput_right:NV \g__tsbook_correct_seq \l__tsbook_value_number_tl }
+      }
+    \str_if_eq:eeT { \__tsbook_policy:n { answers } } { inline }
+      { \tl_set_eq:NN \l__tsbook_value_state_tl \l__tsbook_value_correct_tl }
+  }
+% Đáp án của câu trắc nghiệm suy ra từ phương án đúng.
+\tl_new:N \l__tsbook_key_tl
+\cs_new_protected:Npn \__tsbook_leave_question:
+  {
+    \seq_if_empty:NF \g__tsbook_correct_seq
+      {
+        \tl_set:Ne \l__tsbook_key_tl { \seq_use:Nn \g__tsbook_correct_seq { ,~ } }
+        \__tsbook_sign:nVVn { answer } \l__tsbook_owner_number_tl \l__tsbook_key_tl { }
+        \str_if_eq:eeT { \__tsbook_policy:n { answers } } { end }
+          {
+            \str_if_eq:VnT \l__tsbook_owner_type_tl { tf }
+              {
+                \seq_set_map:NNn \l_tmpa_seq \g__tsbook_correct_seq { \__tsbook_mark:w ##1 \s_stop }
+                \tl_set:Ne \l__tsbook_key_tl { \seq_use:Nn \l_tmpa_seq { ,~ } }
+              }
+            \__tsbook_store_answer:V \l__tsbook_key_tl
+          }
+      }
+    \seq_gclear:N \g__tsbook_correct_seq
+  }
+\use:e { \cs_new:Npn \exp_not:N \__tsbook_mark:w #1 \c_colon_str #2 \exp_not:N \s_stop }
+  { #1)~\BookText {#2} }
+
+% Mã của adapter nhận #1 tên tập bài hoặc đề (chỉ khi đổi), #2 số câu, #3 đáp án.
+\NewDocumentCommand \BookMapAnswers { +m }
+  {
+    \cs_set_protected:Npn \__tsbook_answer_user:nnn ##1##2##3 {#1}
+    \tl_clear:N \l__tsbook_last_set_tl
+    \seq_map_inline:Nn \g__tsbook_answers_seq { \__tsbook_answer_item:nnn ##1 }
+  }
+\cs_new_protected:Npn \__tsbook_answer_item:nnn #1#2#3
+  {
+    \__tsbook_new_set:nTF {#1}
+      { \__tsbook_answer_user:nnn {#1} } { \__tsbook_answer_user:nnn { } } {#2} {#3}
+  }
+\cs_new_protected:Npn \__tsbook_special_answers:n #1
+  {
+    \seq_if_empty:NF \g__tsbook_answers_seq
+      { \__tsbook_render:nn { answers } { } \seq_gclear:N \g__tsbook_answers_seq }
+  }
+
+% Xếp phương án thành hàng: \BookPlaceChoice[<phần dòng gói đã thụt sẵn>]{<số cột tối đa>}{<nhãn, kể cả khoảng hở>}{<nội dung>}.
+% Phương án được giữ lại tới khi gặp thứ khác, rồi chia 4, 2 hay 1 cột theo phương án dài nhất.
+\int_new:N \g__tsbook_cell_int
+\int_new:N \g__tsbook_cell_max_int
+\int_new:N \g__tsbook_cell_level_int
+\int_new:N \l__tsbook_cell_count_int
+\int_new:N \g__tsbook_cell_columns_int
+\dim_new:N \g__tsbook_cell_indent_dim
+\dim_new:N \l__tsbook_cell_dim
+\cs_new:Npn \__tsbook_cell:nn #1#2 { g__tsbook_cell_ \int_eval:n {#1} _#2 }
+\NewDocumentCommand \BookPlaceChoice { O{0pt} m +m +m }
+  {
+    \par
+    \int_gincr:N \g__tsbook_cell_int
+    \int_gset:Nn \g__tsbook_cell_max_int {#2}
+    \int_gset:Nn \g__tsbook_cell_level_int { \tex_currentgrouplevel:D - 1 }
+    \dim_gset:Nn \g__tsbook_cell_indent_dim {#1}
+    \box_if_exist:cF { \__tsbook_cell:nn { \g__tsbook_cell_int } { box } }
+      { \box_new:c { \__tsbook_cell:nn { \g__tsbook_cell_int } { box } } }
+    \hbox_gset:cn { \__tsbook_cell:nn { \g__tsbook_cell_int } { box } } {#3}
+    \tl_gclear_new:c { \__tsbook_cell:nn { \g__tsbook_cell_int } { tl } }
+    \tl_gset:cn { \__tsbook_cell:nn { \g__tsbook_cell_int } { tl } } { \ignorespaces #4 \unskip }
+  }
+\cs_new_protected:Npn \__tsbook_flush_choices:
+  { \int_compare:nNnT \g__tsbook_cell_int > 0 { \par \group_begin: \__tsbook_print_choices: \group_end: } }
+\cs_new_protected:Npn \__tsbook_print_choices:
+  {
+    \int_set_eq:NN \l__tsbook_cell_count_int \g__tsbook_cell_int
+    \int_gzero:N \g__tsbook_cell_int
+    \dim_zero:N \l__tsbook_cell_dim
+    \int_step_inline:nn { \l__tsbook_cell_count_int }
+      {
+        \hbox_set:Nn \l_tmpa_box { \tl_use:c { \__tsbook_cell:nn {##1} { tl } } \hspace {1em} }
+        \dim_set:Nn \l__tsbook_cell_dim
+          { \dim_max:nn { \l__tsbook_cell_dim } { \box_wd:N \l_tmpa_box + \box_wd:c { \__tsbook_cell:nn {##1} { box } } } }
+      }
+    \int_gset:Nn \g__tsbook_cell_columns_int { 1 }
+    \clist_map_inline:nn { 2 , 4 }
+      {
+        \bool_lazy_and:nnT
+          { \int_compare_p:nNn {##1} < { \g__tsbook_cell_max_int + 1 } }
+          { \dim_compare_p:nNn { ##1 \l__tsbook_cell_dim } < { \linewidth - \g__tsbook_cell_indent_dim } }
+          { \int_gset:Nn \g__tsbook_cell_columns_int {##1} }
+      }
+    \dim_set:Nn \l__tsbook_cell_dim
+      { ( \linewidth - \g__tsbook_cell_indent_dim ) / \g__tsbook_cell_columns_int }
+    \nobreak \skip_vertical:n { 3pt }
+    \int_step_inline:nnnn { 1 } { \g__tsbook_cell_columns_int } { \l__tsbook_cell_count_int }
+      {
+        \int_compare:nNnT {##1} > { 1 } { \nobreak \skip_vertical:n { 4pt } }
+        \noindent
+        \int_step_function:nnN {##1}
+          { \int_min:nn { \l__tsbook_cell_count_int } { ##1 + \g__tsbook_cell_columns_int - 1 } }
+          \__tsbook_print_choice:n
+        \par
+      }
+    \nobreak \skip_vertical:n { 2pt }
+  }
+\cs_new_protected:Npn \__tsbook_print_choice:n #1
+  {
+    \hbox_to_wd:nn { \l__tsbook_cell_dim }
+      {
+        \strut
+        \int_compare:nNnTF \g__tsbook_cell_columns_int > { 1 }
+          { \box_use_drop:c { \__tsbook_cell:nn {#1} { box } } \tl_use:c { \__tsbook_cell:nn {#1} { tl } } }
+          {
+            \parbox [t] { \dim_eval:n { \l__tsbook_cell_dim } }
+              {
+                \raggedright \dim_set:Nn \hangindent { \box_wd:c { \__tsbook_cell:nn {#1} { box } } }
+                \noindent \box_use_drop:c { \__tsbook_cell:nn {#1} { box } }
+                \tl_use:c { \__tsbook_cell:nn {#1} { tl } } \strut
+              }
+          }
+        \hss
+      }
+  }
+% Chữ thường viết sau các phương án cũng phải đứng sau chúng. So mức nhóm để đoạn văn của đầu trang,
+% cột lề, hay của chính phương án không kích hoạt nhầm.
+\AddToHook { para/before }
+  { \int_compare:nNnT \tex_currentgrouplevel:D = \g__tsbook_cell_level_int { \__tsbook_flush_choices: } }
+
+% Lời giải đã gom mà quên in thì báo, không để mất im lặng.
+\AddToHook { enddocument }
+  {
+    \seq_if_empty:NF \g__tsbook_solutions_seq
+      { \msg_warning:nnen { tsbook } { store-left } { \seq_count:N \g__tsbook_solutions_seq } { \BookPrintSolutions } }
+    \seq_if_empty:NF \g__tsbook_answers_seq
+      { \msg_warning:nnen { tsbook } { store-left } { \seq_count:N \g__tsbook_answers_seq } { \BookPrintAnswers } }
+  }

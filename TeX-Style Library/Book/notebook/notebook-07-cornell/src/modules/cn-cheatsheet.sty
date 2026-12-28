@@ -1,0 +1,197 @@
+%% cn-cheatsheet.sty -- notebook-07-cornell: trang công thức tóm tắt và hộp nhỏ
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesExplPackage{cn-cheatsheet}{2026/11/17}{3.0}{notebook-07-cornell: cheatsheet}
+
+%% ----------------------------------------------------------------------
+%% 25. \begin{cncheatsheet}[cols=,title=,chapter-tag=,rule=,priority=]
+%% ----------------------------------------------------------------------
+
+\NewDocumentCommand \cn@cs@keys { m }
+  { \keys_set:nn { notebook-07-cornell/cs } { #1 } }
+
+% banner (drawn in the page background) + the chapter thumb marker
+\newcommand\cn@bg@cheat{%
+  \begin{tikzpicture}[overlay,cornell~artboard]~
+    % ---- Bento tile A: badge, title, exam priority
+    \path[cornell~panel=cnPrimary,rounded~corners=5pt]~(1.2cm,27.05cm)~rectangle~(11.35cm,29.3cm);~
+    \node[anchor=west,cornell~panel=cnAccent,text=cnPanelText,rounded~corners=3pt,inner~xsep=5pt,inner~ysep=2pt,~
+      font=\sffamily\bfseries\fontsize{6pt}{7pt}\selectfont]~at~(1.5cm,28.95cm)~
+      {\cn@tx{cskicker}{CHEAT-SHEET~/~BẢNG~TRA~CỨU~NHANH}};~
+    \node[anchor=east,inner~sep=0pt,text=cnPanelText,~
+      font=\sffamily\bfseries\fontsize{6pt}{7pt}\selectfont]~at~(11.05cm,28.95cm)~{\MakeUppercase{\l__cn_cs_chapter_tag_tl}};~
+    \node[anchor=north~west,text~width=9.4cm,align=left,inner~sep=0pt,text=cnPanelText,~
+      font=\sffamily\bfseries\fontsize{9.5pt}{11pt}\selectfont]~at~(1.5cm,28.6cm)~{\MakeUppercase{\l__cn_cs_title_tl}};~
+    \node[anchor=west,inner~sep=0pt,text=cnPanelWarn,font=\sffamily\bfseries\fontsize{5.5pt}{7pt}\selectfont]~
+      at~(1.5cm,27.35cm)~{\cn@tx{cspriority}{ƯU~TIÊN~ÔN~THI}};~
+    \foreach \cn@p in~{1,2,3}{%
+      \ifnum\cn@p>\int_use:N \l__cn_cs_priority_int
+        \draw[cnPanelWarn,line~width=0.6pt]~({(3.75+0.4*(\cn@p-1))*1cm},27.35cm)~circle~(0.12cm);~
+      \else
+        \fill[cnPanelWarn]~({(3.75+0.4*(\cn@p-1))*1cm},27.35cm)~circle~(0.12cm);~
+      \fi}%
+    % ---- Bento tile B: card id
+    \path[cornell~panel=cnAccent,rounded~corners=5pt]~(11.5cm,27.05cm)~rectangle~(14.3cm,29.3cm);~
+    \node[inner~sep=0pt,text=cnPanelText,font=\sffamily\bfseries\fontsize{6pt}{7pt}\selectfont]~
+      at~(12.9cm,28.95cm)~{CARD};~
+    \node[inner~sep=0pt,text=cnPanelText,font=\ttfamily\bfseries\fontsize{22pt}{24pt}\selectfont]~
+      at~(12.9cm,28.2cm)~{\#\l__cn_cs_card_tl};~
+    \node[text~width=2.4cm,align=center,inner~sep=0pt,text=cnPanelText,~
+      font=\sffamily\fontsize{5pt}{6pt}\selectfont]~
+      at~(12.9cm,27.4cm)~{\cn@tx{cscut}{TỜ~CẮT~RỜI\\COLLECTOR'S~EDITION}};~
+    % ---- Bento tile C: review time scale + colour legend (+ optional QR)
+    \fill[cnFaint,draw=cnGrid,line~width=0.5pt,rounded~corners=5pt]~(14.45cm,27.05cm)~rectangle~(19.6cm,29.3cm);~
+    \tl_if_empty:NTF \l__cn_cs_qr_url_tl
+      {
+        \begin{scope}[shift={(14.9cm,28.85cm)}]~
+          \draw[cnPrimary,line~width=0.7pt]~(0,0)~circle~(0.17cm);~
+          \draw[cnPrimary,line~width=0.7pt]~(-0.06cm,0.17cm)~--~(0.06cm,0.17cm)~(0,0.17cm)~--~(0,0.25cm);~
+          \draw[cnWarn,line~width=0.7pt,line~cap=round]~(0,0)~--~(0.09cm,0.07cm);~
+        \end{scope}~
+        \node[anchor=west,text~width=4.2cm,align=left,inner~sep=0pt,text=cnPrimary,~
+          font=\sffamily\bfseries\fontsize{6pt}{7pt}\selectfont]~at~(15.2cm,28.85cm)~
+          {\cn@tx{cscanbefore}{QUÉT~\MakeUppercase{\l__cn_cs_scan_tl}~TRƯỚC~GIỜ~THI}};~
+        \draw[cnGrid,line~width=2.5pt,line~cap=round]~(14.75cm,28.35cm)~--~(19.3cm,28.35cm);~
+        \draw[cnAccent,line~width=2.5pt,line~cap=round]~(14.75cm,28.35cm)~--~(16.3cm,28.35cm);~
+        \node[inner~sep=0pt,text=cnMuted,font=\sffamily\fontsize{4.5pt}{5pt}\selectfont]~at~(14.75cm,28.12cm)~{0};~
+        \node[inner~sep=0pt,text=cnMuted,font=\sffamily\fontsize{4.5pt}{5pt}\selectfont]~at~(16.3cm,28.12cm)~{\cn@tx{csmin1}{1~phút}};~
+        \node[inner~sep=0pt,text=cnMuted,font=\sffamily\fontsize{4.5pt}{5pt}\selectfont]~at~(19.3cm,28.12cm)~{\cn@tx{csmin3}{3~phút}};~
+        \node[anchor=west,inner~sep=0pt,text=cnMuted,font=\sffamily\bfseries\fontsize{4.5pt}{5pt}\selectfont]~
+          at~(14.75cm,27.62cm)~{LEGEND};~
+        \node[anchor=west,inner~sep=0pt]~at~(15.55cm,27.62cm)~
+          {\cn@badgedraw{cnEmerald}{\cn@tx{cscore}{CỐT~LÕI}}\,\cn@badgedraw{cnAccent}{\cn@tx{csfast}{GIẢI~NHANH}}\,\cn@badgedraw{cnWarn}{\cn@tx{cstrap}{BẪY}}};~
+      }
+      {
+        \node[anchor=west,text~width=2.8cm,align=left,inner~sep=0pt,text=cnPrimary,~
+          font=\sffamily\bfseries\fontsize{5.5pt}{6.5pt}\selectfont]~at~(14.65cm,28.85cm)~
+          {\cn@tx{cscan}{QUÉT~\MakeUppercase{\l__cn_cs_scan_tl}}};~
+        \draw[cnGrid,line~width=2.5pt,line~cap=round]~(14.65cm,28.35cm)~--~(17.35cm,28.35cm);~
+        \draw[cnAccent,line~width=2.5pt,line~cap=round]~(14.65cm,28.35cm)~--~(15.8cm,28.35cm);~
+        \node[anchor=west,inner~sep=0pt]~at~(14.65cm,27.62cm)~
+          {\cn@badgedraw{cnEmerald}{\cn@tx{cscore}{CỐT~LÕI}}\,\cn@badgedraw{cnAccent}{\cn@tx{csfastb}{NHANH}}};~
+        \node[anchor=east,fill=white,draw=cnGrid,line~width=0.4pt,inner~sep=2pt,rounded~corners=2pt]~
+          at~(19.45cm,28.175cm)~{\__cn_qr_render:nV {1.7cm} \l__cn_cs_qr_url_tl};~
+      }
+    % ---- tear-out edge: dashed cut line, scissors and caption
+    \draw[cnPrimary!45,line~width=0.5pt,dash~pattern=on~3pt~off~2.5pt]~(0.95cm,1.0cm)~--~(0.95cm,28.55cm);~
+    \begin{scope}[shift={(0.95cm,28.75cm)}]~
+      \draw[cnPrimary!60,line~width=0.5pt]~(-0.09cm,0.08cm)~--~(0.09cm,-0.28cm)~(0.09cm,0.08cm)~--~(-0.09cm,-0.28cm);~
+      \draw[cnPrimary!60,line~width=0.5pt]~(-0.09cm,0.14cm)~circle~(0.06cm)~(0.09cm,0.14cm)~circle~(0.06cm);~
+    \end{scope}~
+    \node[rotate=90,inner~sep=0pt,text=cnMuted,font=\sffamily\bfseries\fontsize{5.5pt}{6.5pt}\selectfont]~
+      at~(0.62cm,14.5cm)~{\cn@tx{csedge}{DETACHABLE~EXAM~CARD~---~CẮT~RỜI~HOẶC~LƯU~IPAD}};~
+    \node[anchor=east,inner~sep=0pt,text=cnMuted,font=\sffamily\fontsize{6pt}{7pt}\selectfont]~
+      at~(19.6cm,1.1cm)~{\g__cn_page_label_tl\nobreakspace{}\thepage};~
+    \if_bool:N \g__cn_tabs_bool\ifnum\int_use:N \g__cn_active_chapter_int >0~
+      \__cn_tabs_at_edge:nnn {\c__cn_art_width_dim}{\c__cn_art_height_dim}{\cn@tabs@marker}~
+    \fi\fi
+  \end{tikzpicture}}
+
+\cs_new_protected:Npn \__cn_special_geometry:nnnn #1#2#3#4
+  {
+    \exp_args:Ne \newgeometry {
+      twoside=\bool_if:NTF \g__cn_twoside_bool {true}{false},
+      top=\fp_eval:n { #1 * \g__cn_art_yscale_fp } cm,
+      bottom=\fp_eval:n { #2 * \g__cn_art_yscale_fp } cm,
+      left=\fp_eval:n { #3 * \g__cn_art_xscale_fp } cm,
+      right=\fp_eval:n { #4 * \g__cn_art_xscale_fp } cm
+    }
+  }
+\newcommand\cn@cs@begin[1]{%
+  \clearpage
+  \tl_clear:N \l__cn_cs_qr_url_tl
+  \int_set:Nn \l__cn_cs_cols_int {2}
+  \tl_set:Nn \l__cn_cs_title_tl {\cn@tx{cstitle}{BẢNG~TRA~CỨU~NHANH}}
+  \tl_clear:N \l__cn_cs_chapter_tag_tl %
+  \bool_set_true:N \l__cn_cs_rule_bool
+  \int_set:Nn \l__cn_cs_priority_int {3}
+  \tl_clear:N \l__cn_cs_card_tl
+  \tl_set:Nn \l__cn_cs_scan_tl {\cn@tx{csmin3}{3~phút}}%
+  \cn@cs@keys{#1}%
+  \if_predicate:w \tl_if_empty_p:N \l__cn_cs_card_tl \scan_stop:\ifnum\int_use:N \g__cn_active_chapter_int >0~\tl_set:Ne \l__cn_cs_card_tl {\two@digits{\int_use:N \g__cn_active_chapter_int}}\else\tl_set:Nn \l__cn_cs_card_tl {01}\fi\fi
+  \if_predicate:w \tl_if_empty_p:N \l__cn_cs_chapter_tag_tl \scan_stop:\ifnum\int_use:N \g__cn_active_chapter_int >0~
+    \tl_set:Ne \l__cn_cs_chapter_tag_tl {\cn@tx{idxchapter}{CHƯƠNG}~\two@digits{\int_use:N \g__cn_active_chapter_int}}\fi\fi
+  \bool_gset_false:N \g__cn_showframe_bool
+  \str_gset:Nn \g__cn_pagekind_str { cheat }%
+  \__cn_special_geometry:nnnn{2.8}{1.8}{1.2}{1.4}%
+  \__cn_pdf_bookmark:nn{\int_use:N \g__cn_bookmark_level_int}{Cheat-sheet:~\l__cn_cs_title_tl}%
+  % compact typesetting
+  \ifnum\int_use:N \l__cn_cs_cols_int=3~\fontsize{10pt}{12.6pt}\selectfont\else\fontsize{10.95pt}{14pt}\selectfont\fi
+  \abovedisplayskip=3pt~\belowdisplayskip=3pt~
+  \abovedisplayshortskip=0pt~\belowdisplayshortskip=2pt~
+  \setlength\columnsep{12pt}%
+  \if_bool:N \l__cn_cs_rule_bool
+    \setlength\columnseprule{0.4pt}\def\columnseprulecolor{\color{cnGrid}}%
+  \else
+    \setlength\columnseprule{0pt}%
+  \fi
+  \begin{multicols}{\int_use:N \l__cn_cs_cols_int}}
+
+\newcommand\cn@cs@end{%
+  \end{multicols}%
+  \normalsize
+  \setlength\columnseprule{0pt}\def\columnseprulecolor{}\setlength\columnsep{10pt}%
+  \par\clearpage
+  \restoregeometry
+  \bool_gset_true:N \g__cn_showframe_bool
+  \str_gset:Nn \g__cn_pagekind_str { notes }}
+
+\NewDocumentEnvironment{cncheatsheet}{~O{}~}~
+  {~\cn@cs@begin{#1}~}~
+  {~\cn@cs@end }
+
+%% ----------------------------------------------------------------------
+%% 26. Ultra-compact micro-boxes: CSBlock, \cncsitem, \cncstable, \cncsalert
+%% ----------------------------------------------------------------------
+\newtcolorbox{cncsblock}[3][cnAccent]{enhanced~jigsaw,breakable,~
+  colback=white,colframe=#1,boxrule=0.5pt,arc=2pt,~
+  boxsep=1.5pt,left=4pt,right=4pt,top=3pt,bottom=3pt,~
+  toptitle=1.5pt,bottomtitle=1.5pt,before~skip=3pt,after~skip=3pt,~
+  colbacktitle=#1,coltitle=white,~
+  fonttitle=\sffamily\bfseries\fontsize{6.8pt}{8.2pt}\selectfont,~
+  title={#2\enspace #3}}
+
+% one formula per line: name ..... formula (wraps to two lines when it does not fit)
+\newsavebox\cn@csa
+\newsavebox\cn@csb
+\newcommand\cncsitem[2]{%
+  \sbox\cn@csa{\sffamily\color{cnPrimary!80}#1}%
+  \sbox\cn@csb{\ensuremath{\displaystyle #2}}%
+  \par\noindent
+  \ifdim\dimexpr\wd\cn@csa+\wd\cn@csb+14pt\relax<\linewidth
+    \usebox\cn@csa\,\leaders\hbox to~4pt{\hss\textcolor{cnGridStrong}{.}\hss}\hfill\,\usebox\cn@csb\par
+  \else
+    \usebox\cn@csa\par\nobreak\noindent
+    \ifdim\wd\cn@csb>\linewidth
+      \resizebox{\linewidth}{!}{\usebox\cn@csb}%
+    \else
+      \hfill\usebox\cn@csb
+    \fi\par
+  \fi\vspace{1.5pt}}
+
+% compact look-up table with alternating light rows; shrinks itself if too wide
+\newsavebox\cn@tbx
+\newcommand\cncstable[2]{%
+  \par\addvspace{2pt}%
+  \sbox\cn@tbx{\setlength\tabcolsep{3pt}\renewcommand\arraystretch{1.25}%
+    \arrayrulecolor{cnGrid}\rowcolors{1}{cnAccent!7}{white}%
+    \begin{tabular}{#1}#2\end{tabular}}%
+  \noindent\hfil
+  \ifdim\wd\cn@tbx>\linewidth
+    \resizebox{\linewidth}{!}{\usebox\cn@tbx}%
+  \else
+    \usebox\cn@tbx
+  \fi
+  \hfil\par\addvspace{2pt}}
+
+% dashed amber alert box with a small warning icon at the top-left corner
+\newtcolorbox{cn@csalert}{enhanced,colback=cnWarnBg,colframe=white,boxrule=0pt,~
+  boxsep=1.5pt,left=17pt,right=4pt,top=3pt,bottom=3pt,before~skip=3pt,after~skip=3pt,~
+  overlay={\draw[cnWarn,dash~pattern=on~3pt~off~2pt,line~width=0.5pt,rounded~corners=2pt]~
+      (frame.south~west)~rectangle~(frame.north~east);~
+    \node[anchor=north~west,inner~sep=0pt]~at~([xshift=4pt,yshift=-4pt]frame.north~west)~{\cn@iconwarn};}}~
+\newcommand\cncsalert[1]{\begin{cn@csalert}#1\end{cn@csalert}}
+
+%% ======================================================================
+%%  PHASE 8 -- 10-minute quick check page with a mini bubble answer sheet
+%% ======================================================================
+\endinput

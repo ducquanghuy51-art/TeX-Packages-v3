@@ -1,0 +1,642 @@
+%% ======================================================================
+%%  notebook-07-cornell.sty  v3.0 (full, ultra-visual cheat-sheets)  --  Cornell Math & Science Notebook
+%%  Swiss-minimalist "Obsidian & Slate" notebook for A4 print and tablets.
+%%
+%%  Engines : XeLaTeX / LuaLaTeX (fontspec, Latin Modern)  -- recommended
+%%            pdfLaTeX (UTF-8 + T5 Vietnamese encoding when t5enc.def exists)
+%%  Font option \usepackage[fontsetup=none]{notebook-07-cornell} keeps Unicode-engine fonts.
+%%              The default fontsetup=auto selects Latin Modern.
+%%  Requires: geometry, eso-pic, marginnote, tikz, tcolorbox, xcolor,
+%%            amsmath, amssymb, needspace, iftex, hyperref
+%%
+%%  Setup     \cnsetup{grid=dot|squared|ruled|none, mode=student|teacher,
+%%                          header=, summary=, datelabel=, pagelabel=, level1-3=,
+%%                          kicker=, summarytitle=, handwritinglabel=,
+%%                          indexkicker=, namelabel=, schoollabel=, goallabel=,
+%%                          flashlabel=}        (all keys also work as options)
+%%  Page      \cn@do@header{topic}{lesson}   (also adds PDF bookmarks)
+%%            \cn@indexpage{title}{subtitle} + cnindextable / \cn@indexrow
+%%  Cue col.  \cn@cuequestion  \cncuetag  \cncueflashcard{front}{back}
+%%            Compile twice for Cue placement. cue-orphan-guard=true reserves
+%%            space for the following line in vertical mode.
+%%  Output   theme=obsidian|classicbw; output=print selects grayscale output.
+%%  Paper    paper=a4|a5|b5|letter, twoside=true|false (preamble only).
+%%  Spacing  grid-snap=true sets selected boxes' outer skips to 5 mm.
+%%  Main col. \cn@section  FormulaCard + \cnformulasplit  FormulaCompare
+%%            WatchOutBox  QuickTipBox  cnformula  cnwarn
+%%  Drawing   \cngraphsketchpad[...]  \cnhandwritingspace[h][style]
+%%  Handwrite \cnfillblank[width]{answer}   (student: dots / teacher: answer)
+%%  Covers    \cn@cover{style=swiss|obsidian|blueprint, subject=, title=,
+%%                          subtitle=, author=, edition=, badge=}  (compile twice)
+%%            \cnbackcover{brand=, tagline=, price=, isbn=, website=}
+%%            \cn@chapterdivider{number=, short-title=, title=, subtitle=,
+%%                          watermark-math=, topics={..}, goals={..}}
+%%  Cheat-sheet  \begin{cncheatsheet}[cols=2|3,title=,chapter-tag=,rule=,priority=]
+%%            with CSBlock[colour]{no.}{title}, \cncsitem{name}{math}, \cncstable{cols}{rows}, \cncsalert{text}
+%%  Quick check  \begin{cn@quickcheck}[title=,time=,target-score=,cols=1|2] with
+%%            \cn@qcchoice{q}{A}{B}{C}{D}[ans]  \cn@qctruefalse{q}{a}{b}{c}{d}[Đ-S-Đ-Đ]
+%%            \cn@qcshortanswer{q}[ans][scratch height]  \cn@qcfillbubble[zone]{no.}{ans}
+%%            (mini bubble sheet \cn@qcanswersheet is pinned to the page bottom; mode=teacher fills it)
+%%  Answer key   \begin{cn@qcexplanation}..\end{cn@qcexplanation} right after a question; student mode
+%%            shows a link button, \cn@printanswerkey[cols=1|2] collects all solutions per chapter
+%%            with two-way hyperlinks; \cn@qcsetnumber{n} sets the next question number.
+%%            Use cnqcexplanation* for verbatim, \verb or lstlisting (end on its own line).
+%%            Starred solutions are read back from <jobname>.cornell-<id>.cnk.
+%%  Cheat-sheet graphics  \cncsbadge{core|vdc|trap|fast} \cncspriority{1-3} \cn@csstar \cncskey{key}
+%%            \cncskeyseq{k1,k2,..} \cncsdecisiontree{root}{c1}{s1}{c2}{s2}
+%%            \cncsvisualpair{left}{right} \cncsmicrograph{tikz} \cncscubiccurve{+|-}{+|-}
+%%            (cncheatsheet also takes card= and scan= for the Bento header)
+%%  Edge tabs \cnsetup{tabs=true|false, total-chapters=, active-chapter=,
+%%                          tab-label=}   (divider = full tab strip, notes = thumb marker)
+%%
+%%  Sections: 0 defaults | 1 keys | 2 fonts | 3 palette | 4 geometry |
+%%            5 header | 6 background (grid, header, summary) | 7 cue column |
+%%            8 handwriting space | 9 basic boxes | 10-13 phase-2 widgets |
+%%            14-17 phase-3 (index, flashcard, compare, navigation) |
+%%            18-19 phase-4 (cover system: swiss / obsidian / blueprint) |
+%%            20-21 phase-5 (back cover: 3-step diagram, features, QR, barcode) |
+%%            22-24 phase-6 (edge index tabs, chapter divider pages) |
+%%            25-26 phase-7 (multi-column cheat-sheet pages, micro-boxes) |
+%%            27-29 phase-8 (quick-check page, question types, answer sheet) |
+%%            30-32 phase-9 (solution capture, bi-directional links, answer-key appendix) |
+%%            33-36 phase-10 (cheat-sheet graphics, Bento header, tear-out edge)
+%% ======================================================================
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+% TikZ libraries are plain TeX inputs and require standard catcodes.
+\PassOptionsToPackage{table}{xcolor}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,shapes.geometric,patterns.meta}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\IfFileExists{qrcode.sty}
+  {
+    \RequirePackage{qrcode}
+    \def\cn@hasqrcode{1}
+  }
+  { \def\cn@hasqrcode{0} }
+\ProvidesExplPackage{notebook-07-cornell}{2026/11/17}{3.0}
+  {Cornell Math & Science Notebook System (expl3 architecture)}
+\RequirePackage{tsoptions}   % bảy tùy chọn chung; giá trị đầu là mặc định
+\BookPackageOptions{mode={student,teacher}, output={screen,print}, theme={obsidian,classicbw},
+  locale={vi}, paper={a4,a5,b5,letter}, fonts={free}, draft={false}}
+
+%% ----------------------------------------------------------------------
+%% 0. Defaults (overridable through \cnsetup / package options)
+%% ----------------------------------------------------------------------
+\str_new:N \g__cn_grid_str
+\str_new:N \g__cn_mode_str
+\str_new:N \g__cn_pagekind_str
+\str_gset:Nn \g__cn_pagekind_str { notes }
+\str_new:N \g__cn_fontsetup_str
+
+\bool_new:N \g__cn_showheader_bool
+\bool_new:N \g__cn_showsummary_bool
+\bool_new:N \g__cn_showframe_bool
+\bool_gset_true:N \g__cn_showframe_bool
+\bool_new:N \g__cn_tabs_bool
+\str_new:N \g__cn_paper_str
+\bool_new:N \g__cn_twoside_bool
+\bool_new:N \g__cn_document_started_bool
+\bool_new:N \g__cn_grid_snap_bool
+\bool_new:N \g__cn_bw_bool
+\bool_new:N \g__cn_palette_ready_bool
+\tl_new:N \g__cn_screen_color_model_tl
+\bool_new:N \g__cn_cue_orphan_guard_bool
+\bool_new:N \l__cn_gsp_axis_bool
+\bool_new:N \l__cn_cs_rule_bool
+\bool_new:N \l__cn_qc_show_bool
+\bool_new:N \l__cn_qc_fill_bool
+\bool_new:N \l__cn_key_has_questions_bool
+
+\int_new:N \g__cn_total_chapters_int
+\int_new:N \g__cn_active_chapter_int
+\int_new:N \g__cn_question_id_int
+\int_new:N \l__cn_tmp_count_int
+\int_new:N \l__cn_chap_iter_int
+\int_new:N \l__cn_pos_int
+\prop_new:N \g__cn_chapter_tab_labels_prop
+\prop_new:N \g__cn_chapter_titles_prop
+\seq_new:N \g__cn_questions_seq
+\prop_new:N \g__cn_question_data_prop
+\prop_new:N \g__cn_qc_page_answers_prop
+\prop_new:N \g__cn_qc_page_forced_prop
+\seq_new:N \l__cn_tf_parts_seq
+\tl_new:N \l__cn_qc_answer_tl
+\tl_new:N \l__cn_tf_value_tl
+\tl_new:N \l__cn_short_answer_tl
+\tl_new:N \l__cn_question_uid_tl
+\tl_new:N \l__cn_solution_tl
+\int_new:N \l__cn_replay_equation_int
+\int_new:N \l__cn_replay_figure_int
+\int_new:N \l__cn_replay_table_int
+
+\bool_new:N \g__cn_index_formulas_bool
+\seq_new:N \g__cn_autoindex_seq
+\int_new:N \g__cn_idx_cnt_int
+\int_new:N \g__cn_lesson_int
+\seq_new:N \g__cn_tag_order_seq
+\prop_new:N \g__cn_tag_index_prop
+\bool_new:N \l__cn_header_index_bool
+\bool_new:N \g__cn_pending_header_index_bool
+\tl_new:N \g__cn_pending_header_code_tl
+\tl_new:N \l__cn_header_code_tl
+\bool_new:N \l__cn_index_auto_bool
+\str_new:N \l__cn_index_filter_str
+\tl_new:N \l__cn_idx_kind_tl
+\tl_new:N \l__cn_idx_chapter_tl
+\tl_new:N \l__cn_idx_code_tl
+\tl_new:N \l__cn_idx_title_tl
+\tl_new:N \l__cn_idx_page_tl
+\tl_new:N \l__cn_idx_target_tl
+\tl_new:N \l__cn_idx_last_chap_tl
+\int_new:N \l__cn_idx_printed_int
+\clist_new:N \l__cn_tag_pages_clist
+\tl_new:N \l__cn_tag_links_tl
+\seq_new:N \g__cn_qc_zone_c_seq
+\seq_new:N \g__cn_qc_zone_t_seq
+\seq_new:N \g__cn_qc_zone_s_seq
+\str_new:N \g__cn_qc_sheet_layout_str
+\str_gset:Nn \g__cn_qc_sheet_layout_str { auto }
+\bool_new:N \g__cn_qc_notes_box_bool
+\bool_gset_true:N \g__cn_qc_notes_box_bool
+\fp_new:N \l__cn_qc_sa_x_fp
+\fp_new:N \l__cn_qc_sa_dx_fp
+\fp_new:N \l__cn_qc_sa_y_fp
+
+\bool_new:N \g__cn_export_anki_bool
+\seq_new:N \g__cn_flashcards_seq
+\seq_new:N \l__cn_fc_filtered_seq
+\seq_new:N \l__cn_fc_page_seq
+\iow_new:N \g__cn_anki_iow
+\tl_new:N \l__cn_fc_tag_tl
+\tl_new:N \l__cn_fc_id_tl
+\tl_new:N \l__cn_fc_chapter_tl
+\tl_new:N \l__cn_fc_lesson_tl
+\tl_new:N \l__cn_fc_front_tl
+\tl_new:N \l__cn_fc_back_tl
+\tl_new:N \l__cn_fc_page_tl
+\str_new:N \l__cn_fc_chapter_filter_str
+\str_new:N \l__cn_fc_layout_str
+\tl_new:N \l__cn_anki_front_tl
+\tl_new:N \l__cn_anki_back_tl
+\tl_new:N \l__cn_anki_tags_tl
+\int_new:N \l__cn_fc_idx_int
+\int_new:N \l__cn_fc_row_int
+\int_new:N \l__cn_fc_col_int
+
+\tl_new:N \l__cn_var_title_tl
+\bool_new:N \l__cn_var_student_blank_bool
+\dim_new:N \l__cn_geo_width_dim
+\dim_new:N \l__cn_geo_height_dim
+\str_new:N \l__cn_geo_grid_str
+\tl_new:N \l__cn_geo_label_tl
+\tl_new:N \l__cn_back_qr_url_tl
+\tl_new:N \l__cn_cs_qr_url_tl
+\tl_new:N \g__cn_qc_qr_url_tl
+\tl_new:N \l__cn_geo_setup_tl
+\tl_new:N \l__cn_geo_teacher_overlay_tl
+\tl_new:N \l__cn_geo_student_overlay_tl
+
+\dim_new:N \l__cn_gsp_width_dim
+\dim_set:Nn \l__cn_gsp_width_dim { 6cm }
+\dim_new:N \l__cn_gsp_height_dim
+\dim_set:Nn \l__cn_gsp_height_dim { 5cm }
+\dim_new:N \l__cn_fill_width_dim
+\dim_set:Nn \l__cn_fill_width_dim { 3cm }
+\dim_new:N \l__cn_scratch_width_dim
+\dim_new:N \l__cn_row_height_dim
+\dim_set:Nn \l__cn_row_height_dim { 8mm }
+\dim_new:N \l__cn_barcode_x_dim
+\dim_set:Nn \l__cn_barcode_x_dim { 14.2cm }
+
+\tl_new:N \g__cn_date_label_tl
+\tl_new:N \g__cn_page_label_tl
+\tl_new:N \g__cn_level_a_tl
+\tl_new:N \g__cn_level_b_tl
+\tl_new:N \g__cn_level_c_tl
+\tl_new:N \g__cn_kicker_tl
+\tl_new:N \g__cn_summary_title_tl
+\tl_new:N \g__cn_hw_label_tl
+\tl_new:N \g__cn_tab_label_tl
+\tl_new:N \g__cn_index_kicker_tl
+\tl_new:N \g__cn_name_label_tl
+\tl_new:N \g__cn_school_label_tl
+\tl_new:N \g__cn_goal_label_tl
+\tl_new:N \g__cn_flash_label_tl
+\tl_new:N \g__cn_topic_tl
+\tl_new:N \g__cn_lesson_tl
+
+\tl_new:N \l__cn_gsp_label_tl
+\tl_new:N \l__cn_cover_subject_tl
+\tl_new:N \l__cn_cover_title_tl
+\tl_new:N \l__cn_cover_subtitle_tl
+\tl_new:N \l__cn_cover_author_tl
+\tl_new:N \l__cn_cover_edition_tl
+\tl_new:N \l__cn_cover_badge_tl
+\tl_new:N \l__cn_back_brand_tl
+\tl_new:N \l__cn_back_tagline_tl
+\tl_new:N \l__cn_back_price_tl
+\tl_new:N \l__cn_back_isbn_tl
+\tl_new:N \l__cn_back_website_tl
+\tl_new:N \l__cn_divider_number_tl
+\tl_new:N \l__cn_divider_short_title_tl
+\tl_new:N \l__cn_divider_title_tl
+\tl_new:N \l__cn_divider_subtitle_tl
+\tl_new:N \l__cn_divider_watermark_tl
+\tl_new:N \l__cn_divider_topics_tl
+\tl_new:N \l__cn_divider_goals_tl
+\tl_new:N \l__cn_divider_display_number_tl
+\tl_new:N \l__cn_cs_title_tl
+\tl_new:N \l__cn_cs_chapter_tag_tl
+\tl_new:N \l__cn_cs_card_tl
+\tl_new:N \l__cn_cs_scan_tl
+\tl_new:N \l__cn_qc_title_tl
+\tl_new:N \l__cn_qc_time_tl
+\tl_new:N \l__cn_qc_target_tl
+\int_new:N \g__cn_bookmark_level_int
+\int_gset:Nn \g__cn_bookmark_level_int { 0 }
+\int_new:N \g__cn_lesson_bookmark_level_int
+\int_gset:Nn \g__cn_lesson_bookmark_level_int { 1 }
+\int_new:N \g__cn_key_first_page_int
+\int_gset:Nn \g__cn_key_first_page_int { 0 }
+\int_new:N \l__cn_cs_cols_int
+\int_set:Nn \l__cn_cs_cols_int { 2 }
+\int_new:N \l__cn_cs_priority_int
+\int_set:Nn \l__cn_cs_priority_int { 3 }
+\int_new:N \l__cn_qc_cols_int
+\int_set:Nn \l__cn_qc_cols_int { 2 }
+\int_new:N \l__cn_key_cols_int
+\int_set:Nn \l__cn_key_cols_int { 2 }
+\tl_const:Nn \c__cn_index_table_label_tl { BẢNG~CHỈ~MỤC~CÔNG~THỨC }
+\tl_const:Nn \c__cn_index_legend_tl { Tô~kín~ô~tròn~sau~mỗi~lần~ôn~tập~·~Bấm~số~trang~để~nhảy~tới~trang~ghi~chép. }
+\str_new:N \l__cn_cover_style_str
+\str_set:Nn \l__cn_cover_style_str { swiss }
+
+% Nhãn cố định trên bìa, trang ngăn, trang kiểm tra và phụ lục: \cn@tx{<tên>}{<nhãn mặc định>}.
+% Lệnh \cn@text@<tên> nếu có sẽ nhận nhãn mặc định làm tham số và in nhãn thay thế.
+\cs_new:Npn \cn@tx #1#2
+  { \cs_if_exist:cTF { cn@text@#1 } { \use:c { cn@text@#1 } {#2} } {#2} }
+% Khoảng cách giữa hai mục tiêu trên trang ngăn chương (cm).
+\newcommand\cn@goalpitch{1.25}
+
+%% ----------------------------------------------------------------------
+%% 1. Package and component keys (\cnsetup and local options)
+%% ----------------------------------------------------------------------
+\msg_new:nnnn { notebook-07-cornell } { unknown-package-key }
+  { Unknown~package~option~'#1'. }
+  {
+    Valid~keys:~grid,~header,~summary,~mode,~tabs,~total-chapters,~active-chapter,
+    ~tab-label,~datelabel,~pagelabel,~level1,~level2,~level3,~kicker,~summarytitle,
+    ~handwritinglabel,~indexkicker,~namelabel,~schoollabel,~goallabel,~flashlabel,
+    ~fontsetup,~grid-snap,~cue-orphan-guard,~theme,~print,~paper,~twoside.
+  }
+\msg_new:nnnn { notebook-07-cornell } { unknown-local-key }
+  { Unknown~key~'#2'~for~#1. }
+  { Valid~keys~for~#1:~#3. }
+\msg_new:nnnn { notebook-07-cornell } { unknown-badge }
+  { Unknown~badge~'#1'. }
+  { Use~core,~vdc,~trap~or~fast. }
+
+\cs_new_protected:Npn \__cn_theme_set:n #1
+  {
+    \str_if_eq:eeF { \bool_if:NTF \g__cn_bw_bool {true}{false} } {#1}
+      {
+        \bool_if:NT \g__cn_palette_ready_bool
+          {
+            \bool_if:NT \g__cn_document_started_bool
+              {
+                \par
+                \dim_compare:nNnT { \pagegoal } < { \maxdimen } { \clearpage }
+              }
+          }
+        \str_if_eq:nnTF {#1} {true}
+          { \bool_gset_true:N \g__cn_bw_bool }
+          { \bool_gset_false:N \g__cn_bw_bool }
+        \bool_if:NT \g__cn_palette_ready_bool { \__cn_palette_apply: }
+      }
+  }
+
+\msg_new:nnn { notebook-07-cornell } { layout-preamble-only }
+  { Set~'#1'~in~the~preamble,~before~the~PDF~page~size~is~fixed. }
+
+\cs_new_protected:Npn \__cn_twoside_set:n #1
+  {
+    \bool_if:NTF \g__cn_document_started_bool
+      { \msg_error:nnn { notebook-07-cornell } { layout-preamble-only } { twoside } }
+      {
+        \str_if_eq:nnTF {#1} {true}
+          { \bool_gset_true:N \g__cn_twoside_bool }
+          { \bool_gset_false:N \g__cn_twoside_bool }
+      }
+  }
+
+\keys_define:nn { notebook-07-cornell }
+  {
+    grid .choices:nn = { dot , squared , ruled , none }
+      { \str_gset_eq:NN \g__cn_grid_str \l_keys_choice_tl } ,
+    grid .initial:n = { dot } ,
+    header .bool_gset:N = \g__cn_showheader_bool ,
+    header .initial:n = true ,
+    summary .bool_gset:N = \g__cn_showsummary_bool ,
+    summary .initial:n = true ,
+    mode .choices:nn = { student , teacher }
+      { \str_gset_eq:NN \g__cn_mode_str \l_keys_choice_tl } ,
+    datelabel .tl_gset:N = \g__cn_date_label_tl ,
+    datelabel .initial:n = { Ngày~ghi~chép: } ,
+    pagelabel .tl_gset:N = \g__cn_page_label_tl ,
+    pagelabel .initial:n = { Trang } ,
+    level1 .tl_gset:N = \g__cn_level_a_tl ,
+    level1 .initial:n = { Cần~ôn~lại } ,
+    level2 .tl_gset:N = \g__cn_level_b_tl ,
+    level2 .initial:n = { Đã~hiểu } ,
+    level3 .tl_gset:N = \g__cn_level_c_tl ,
+    level3 .initial:n = { Thành~thạo } ,
+    kicker .tl_gset:N = \g__cn_kicker_tl ,
+    kicker .initial:n = { CORNELL~NOTES~·~TOÁN~\&~KHOA~HỌC } ,
+    summarytitle .tl_gset:N = \g__cn_summary_title_tl ,
+    summarytitle .initial:n = { TÓM~TẮT~CỐT~LÕI~\&~GHI~NHỚ~(SUMMARY) } ,
+    handwritinglabel .tl_gset:N = \g__cn_hw_label_tl ,
+    handwritinglabel .initial:n = { KHÔNG~GIAN~VIẾT~TAY } ,
+    indexkicker .tl_gset:N = \g__cn_index_kicker_tl ,
+    indexkicker .initial:n = { MỤC~LỤC~\&~THEO~DÕI~TIẾN~ĐỘ~ÔN~TẬP } ,
+    namelabel .tl_gset:N = \g__cn_name_label_tl ,
+    namelabel .initial:n = { HỌ~VÀ~TÊN } ,
+    schoollabel .tl_gset:N = \g__cn_school_label_tl ,
+    schoollabel .initial:n = { LỚP~/~TRƯỜNG } ,
+    goallabel .tl_gset:N = \g__cn_goal_label_tl ,
+    goallabel .initial:n = { MỤC~TIÊU~ĐIỂM~SỐ } ,
+    flashlabel .tl_gset:N = \g__cn_flash_label_tl ,
+    flashlabel .initial:n = { THẺ~NHỚ } ,
+    tabs .bool_gset:N = \g__cn_tabs_bool ,
+    tabs .initial:n = true ,
+    total-chapters .int_gset:N = \g__cn_total_chapters_int ,
+    total-chapters .initial:n = 6 ,
+    active-chapter .int_gset:N = \g__cn_active_chapter_int ,
+    active-chapter .initial:n = 0 ,
+    tab-label .tl_gset:N = \g__cn_tab_label_tl ,
+    fontsetup .choices:nn = { auto , none }
+      { \str_gset_eq:NN \g__cn_fontsetup_str \l_keys_choice_tl } ,
+    fontsetup .initial:n = { auto } ,
+    grid-snap .bool_gset:N = \g__cn_grid_snap_bool ,
+    grid-snap .initial:n = false ,
+    cue-orphan-guard .bool_gset:N = \g__cn_cue_orphan_guard_bool ,
+    cue-orphan-guard .initial:n = true ,
+    theme .choices:nn = { obsidian , classicbw }
+      {
+        \str_if_eq:VnTF \l_keys_choice_tl { classicbw }
+          { \__cn_theme_set:n { true } }
+          { \__cn_theme_set:n { false } }
+      } ,
+    output .choice: ,
+    output / screen .code:n = { } ,
+    output / print .code:n = { \__cn_theme_set:n { true } } ,
+    paper .choices:nn = { a4 , a5 , b5 , letter }
+      {
+        \bool_if:NTF \g__cn_document_started_bool
+          { \msg_error:nnn { notebook-07-cornell } { layout-preamble-only } { paper } }
+          { \str_gset_eq:NN \g__cn_paper_str \l_keys_choice_tl }
+      } ,
+    twoside .choice: ,
+    twoside / true .code:n = { \__cn_twoside_set:n {true} } ,
+    twoside / false .code:n = { \__cn_twoside_set:n {false} } ,
+    twoside .default:n = true ,
+    index-formulas .bool_gset:N = \g__cn_index_formulas_bool ,
+    index-formulas .initial:n = false ,
+    export-anki .bool_gset:N = \g__cn_export_anki_bool ,
+    export-anki .initial:n = false ,
+    unknown .code:n =
+      { \msg_error:nnx { notebook-07-cornell } { unknown-package-key } { \l_keys_key_str } }
+  }
+
+\keys_define:nn { notebook-07-cornell / header-cmd }
+  {
+    code  .tl_set:N = \l__cn_header_code_tl ,
+    index .bool_set:N = \l__cn_header_index_bool ,
+    index .initial:n = true ,
+  }
+
+\keys_define:nn { notebook-07-cornell / indexpage }
+  {
+    auto   .bool_set:N = \l__cn_index_auto_bool ,
+    auto   .initial:n = false ,
+    filter .choices:nn = { all , lesson , formula }
+      { \str_set_eq:NN \l__cn_index_filter_str \l_keys_choice_tl } ,
+    filter .initial:n = all ,
+  }
+
+\keys_define:nn { notebook-07-cornell / autoindex }
+  {
+    filter .choices:nn = { all , lesson , formula }
+      { \str_set_eq:NN \l__cn_index_filter_str \l_keys_choice_tl } ,
+    filter .initial:n = all ,
+  }
+
+\keys_define:nn { notebook-07-cornell / idxentry }
+  {
+    kind    .tl_set:N = \l__cn_idx_kind_tl ,
+    chapter .tl_set:N = \l__cn_idx_chapter_tl ,
+    code    .tl_set:N = \l__cn_idx_code_tl ,
+    title   .tl_set:N = \l__cn_idx_title_tl ,
+    page    .tl_set:N = \l__cn_idx_page_tl ,
+    target  .tl_set:N = \l__cn_idx_target_tl ,
+  }
+
+\keys_define:nn { notebook-07-cornell / flashcard }
+  {
+    tag .tl_set:N = \l__cn_fc_tag_tl ,
+    id  .tl_set:N = \l__cn_fc_id_tl ,
+  }
+
+\keys_define:nn { notebook-07-cornell / fc-entry }
+  {
+    chapter .tl_set:N = \l__cn_fc_chapter_tl ,
+    lesson  .tl_set:N = \l__cn_fc_lesson_tl ,
+    tag     .tl_set:N = \l__cn_fc_tag_tl ,
+    id      .tl_set:N = \l__cn_fc_id_tl ,
+    front   .tl_set:N = \l__cn_fc_front_tl ,
+    back    .tl_set:N = \l__cn_fc_back_tl ,
+    page    .tl_set:N = \l__cn_fc_page_tl ,
+  }
+
+\keys_define:nn { notebook-07-cornell / printflashcards }
+  {
+    chapter .choices:nn = { all , current }
+      { \str_set_eq:NN \l__cn_fc_chapter_filter_str \l_keys_choice_tl } ,
+    chapter .initial:n = all ,
+    layout .choices:nn = { duplex , foldable }
+      { \str_set_eq:NN \l__cn_fc_layout_str \l_keys_choice_tl } ,
+    layout .initial:n = duplex ,
+  }
+
+\keys_define:nn { notebook-07-cornell/gsp }
+  {
+    width .dim_set:N = \l__cn_gsp_width_dim ,
+    height .dim_set:N = \l__cn_gsp_height_dim ,
+    axis .bool_set:N = \l__cn_gsp_axis_bool ,
+    label .tl_set:N = \l__cn_gsp_label_tl ,
+    unknown .code:n =
+      {
+        \msg_error:nnxxx { notebook-07-cornell } { unknown-local-key }
+          { cngraphsketchpad } { \l_keys_key_str }
+          { width,~height,~axis,~label }
+      }
+  }
+
+\keys_define:nn { notebook-07-cornell/variation }
+  {
+    title .tl_set:N = \l__cn_var_title_tl ,
+    x .code:n = { \seq_set_from_clist:Nn \l__cn_var_x_seq {#1} } ,
+    signs .code:n = { \seq_set_from_clist:Nn \l__cn_var_fp_seq {#1} } ,
+    values .code:n = { \seq_set_from_clist:Nn \l__cn_var_fx_seq {#1} } ,
+    student-blank .bool_set:N = \l__cn_var_student_blank_bool ,
+  }
+
+\keys_define:nn { notebook-07-cornell/geopad }
+  {
+    width .dim_set:N = \l__cn_geo_width_dim ,
+    height .dim_set:N = \l__cn_geo_height_dim ,
+    grid .choices:nn = { dot , none }
+      { \str_set_eq:NN \l__cn_geo_grid_str \l_keys_choice_tl } ,
+    label .tl_set:N = \l__cn_geo_label_tl ,
+    setup .tl_set:N = \l__cn_geo_setup_tl ,
+    teacher-overlay .tl_set:N = \l__cn_geo_teacher_overlay_tl ,
+    student-overlay .tl_set:N = \l__cn_geo_student_overlay_tl ,
+  }
+
+\keys_define:nn { notebook-07-cornell/cover }
+  {
+    style .choices:nn = { swiss , obsidian , blueprint }
+      { \str_set_eq:NN \l__cn_cover_style_str \l_keys_choice_tl } ,
+    subject .tl_set:N = \l__cn_cover_subject_tl ,
+    title .tl_set:N = \l__cn_cover_title_tl ,
+    subtitle .tl_set:N = \l__cn_cover_subtitle_tl ,
+    author .tl_set:N = \l__cn_cover_author_tl ,
+    edition .tl_set:N = \l__cn_cover_edition_tl ,
+    badge .tl_set:N = \l__cn_cover_badge_tl ,
+    unknown .code:n =
+      {
+        \msg_error:nnxxx { notebook-07-cornell } { unknown-local-key }
+          { cncover } { \l_keys_key_str }
+          { style,~subject,~title,~subtitle,~author,~edition,~badge }
+      }
+  }
+
+\keys_define:nn { notebook-07-cornell/back }
+  {
+    brand .tl_set:N = \l__cn_back_brand_tl ,
+    tagline .tl_set:N = \l__cn_back_tagline_tl ,
+    price .tl_set:N = \l__cn_back_price_tl ,
+    isbn .tl_set:N = \l__cn_back_isbn_tl ,
+    website .tl_set:N = \l__cn_back_website_tl ,
+    qr-url .tl_set:N = \l__cn_back_qr_url_tl ,
+    unknown .code:n =
+      {
+        \msg_error:nnxxx { notebook-07-cornell } { unknown-local-key }
+          { cnbackcover } { \l_keys_key_str }
+          { brand,~tagline,~price,~isbn,~website,~qr-url }
+      }
+  }
+
+\keys_define:nn { notebook-07-cornell/chap }
+  {
+    number .tl_set:N = \l__cn_divider_number_tl ,
+    short-title .tl_set:N = \l__cn_divider_short_title_tl ,
+    title .tl_set:N = \l__cn_divider_title_tl ,
+    subtitle .tl_set:N = \l__cn_divider_subtitle_tl ,
+    watermark-math .tl_set:N = \l__cn_divider_watermark_tl ,
+    topics .tl_set:N = \l__cn_divider_topics_tl ,
+    goals .tl_set:N = \l__cn_divider_goals_tl ,
+    unknown .code:n =
+      {
+        \msg_error:nnxxx { notebook-07-cornell } { unknown-local-key }
+          { cnchapterdivider } { \l_keys_key_str }
+          { number,~short-title,~title,~subtitle,~watermark-math,~topics,~goals }
+      }
+  }
+
+\keys_define:nn { notebook-07-cornell/cs }
+  {
+    cols .choices:nn = { 2 , 3 } { \int_set:Nn \l__cn_cs_cols_int { \l_keys_choice_tl } } ,
+    title .tl_set:N = \l__cn_cs_title_tl ,
+    chapter-tag .tl_set:N = \l__cn_cs_chapter_tag_tl ,
+    rule .bool_set:N = \l__cn_cs_rule_bool ,
+    priority .choices:nn = { 1 , 2 , 3 } { \int_set:Nn \l__cn_cs_priority_int { \l_keys_choice_tl } } ,
+
+    card .tl_set:N = \l__cn_cs_card_tl ,
+    scan .tl_set:N = \l__cn_cs_scan_tl ,
+    qr-url .tl_set:N = \l__cn_cs_qr_url_tl ,
+    unknown .code:n =
+      {
+        \msg_error:nnxxx { notebook-07-cornell } { unknown-local-key }
+          { cncheatsheet } { \l_keys_key_str }
+          { cols,~title,~chapter-tag,~rule,~priority,~card,~scan,~qr-url }
+      }
+  }
+
+\keys_define:nn { notebook-07-cornell/qc }
+  {
+    title .tl_set:N = \l__cn_qc_title_tl ,
+    time .tl_set:N = \l__cn_qc_time_tl ,
+    target-score .tl_set:N = \l__cn_qc_target_tl ,
+    cols .choices:nn = { 1 , 2 } { \int_set:Nn \l__cn_qc_cols_int { \l_keys_choice_tl } } ,
+    sheet-layout .choices:nn = { auto , standard , compact , none }
+      { \str_gset_eq:NN \g__cn_qc_sheet_layout_str \l_keys_choice_tl } ,
+    notes-box .bool_gset:N = \g__cn_qc_notes_box_bool ,
+    qr-url .tl_gset:N = \g__cn_qc_qr_url_tl ,
+    unknown .code:n =
+      {
+        \msg_error:nnxxx { notebook-07-cornell } { unknown-local-key }
+          { cnquickcheck } { \l_keys_key_str }
+          { title,~time,~target-score,~cols,~sheet-layout,~notes-box,~qr-url }
+      }
+  }
+
+\keys_define:nn { notebook-07-cornell/key }
+  {
+    cols .choices:nn = { 1 , 2 } { \int_set:Nn \l__cn_key_cols_int { \l_keys_choice_tl } } ,
+    unknown .code:n =
+      {
+        \msg_error:nnxxx { notebook-07-cornell } { unknown-local-key }
+          { cnprintanswerkey } { \l_keys_key_str }
+          { cols }
+      }
+  }
+
+\str_new:N \l__cn_previous_layout_str
+\cs_new:Npn \__cn_layout_selection:
+  { \g__cn_paper_str /\bool_if:NTF \g__cn_twoside_bool {true}{false} }
+
+\NewDocumentCommand \cnsetup { m }
+  {
+    \str_set:Ne \l__cn_previous_layout_str { \__cn_layout_selection: }
+    \keys_set:nn { notebook-07-cornell } {#1}
+    \bool_if:NF \g__cn_document_started_bool
+      {
+        \str_if_eq:eeF { \l__cn_previous_layout_str } { \__cn_layout_selection: }
+          { \__cn_layout_apply: }
+      }
+  }
+\keys_set:ne { notebook-07-cornell }
+  {
+    mode = \BookPackageOption { mode } , theme = \BookPackageOption { theme } ,
+    output = \BookPackageOption { output } , paper = \BookPackageOption { paper }
+  }
+\ProcessKeyOptions [ notebook-07-cornell ]
+
+%% ----------------------------------------------------------------------
+%% Mô-đun, nạp đúng thứ tự này
+%% ----------------------------------------------------------------------
+\RequirePackage{cn-design}       % phông chữ và bảng màu
+\RequirePackage{cn-page}         % hình học trang và thông tin đầu trang
+\RequirePackage{cn-frame}        % lưới, đầu trang, vạch ngăn, vùng tóm tắt
+\RequirePackage{cn-cue}          % cột gợi ý và chỗ viết tay
+\RequirePackage{cn-boxes}        % đề mục, hộp công thức, hộp cảnh báo
+\RequirePackage{cn-graphs}       % khung vẽ đồ thị, bảng biến thiên, hình học, chỗ trống
+\RequirePackage{cn-pages}        % loại trang, thẻ ghi nhớ, bảng so sánh, bookmark
+\RequirePackage{cn-covers}       % bìa trước và bìa sau
+\RequirePackage{cn-dividers}     % tab cạnh và trang ngăn chương
+\RequirePackage{cn-cheatsheet}   % trang công thức tóm tắt và hộp nhỏ
+\RequirePackage{cn-quickcheck}   % trang kiểm tra nhanh, phiếu trả lời, câu hỏi
+\RequirePackage{cn-answers}      % kho câu hỏi, lời giải, phụ lục đáp án
+\RequirePackage{cn-graphics}     % huy hiệu, phím máy tính, cây quyết định, đồ thị nhỏ
+\endinput

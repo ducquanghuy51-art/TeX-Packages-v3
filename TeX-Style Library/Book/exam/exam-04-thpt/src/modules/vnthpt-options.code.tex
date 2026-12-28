@@ -1,0 +1,26 @@
+% exam-04-thpt 3.1 — options
+\SetupKeyvalOptions{family=vnthpt, prefix=vnthpt@}
+\DeclareStringOption[auto]{bindingoffset}
+\DeclareStringOption[auto]{sides}
+\DeclareStringOption[auto]{openings}
+\DeclareStringOption[standard]{accessibility}
+% Inline mathematics should follow the surrounding text size.
+\DeclareBoolOption[false]{dispmath}
+\DeclareBoolOption[true]{legacyvec}
+\DeclareBoolOption[true]{autofont}
+\DeclareStringOption[auto]{mathfont}
+\ProcessKeyvalOptions*
+\edef\vnthpt@theme{\BookPackageOption{theme}}
+\edef\vnthpt@mode{\BookPackageOption{mode}}
+\edef\vnthpt@paper{\BookPackageOption{paper}}
+\newif\ifvnthpt@print
+\BookIfPackageOptionTF{output}{print}{\vnthpt@printtrue}{}
+% Output profiles own page geometry.
+\ifdefstring{\vnthpt@bindingoffset}{auto}{\ifvnthpt@print\def\vnthpt@bindingoffset{8mm}\else\def\vnthpt@bindingoffset{0mm}\fi}{}
+\ifdefstring{\vnthpt@sides}{auto}{\ifvnthpt@print\def\vnthpt@sides{two}\else\def\vnthpt@sides{one}\fi}{}
+\IfEqCase{\vnthpt@sides}{{one}{\@twosidefalse\@mparswitchfalse}{two}{\@twosidetrue\@mparswitchtrue}}[\PackageError{exam-04-thpt}{Invalid sides}{Use auto, one or two.}]
+\newif\ifvnthpt@recto
+\ifdefstring{\vnthpt@openings}{auto}{\ifvnthpt@print\if@twoside\def\vnthpt@openings{recto}\else\def\vnthpt@openings{any}\fi\else\def\vnthpt@openings{any}\fi}{}
+\IfEqCase{\vnthpt@openings}{{recto}{\vnthpt@rectotrue}{any}{\vnthpt@rectofalse}}[\PackageError{exam-04-thpt}{Invalid openings}{Use auto, recto or any.}]
+\ifvnthpt@recto\if@twoside\else\PackageError{exam-04-thpt}{Recto openings require sides=two}{Use openings=any for single-sided output.}\fi\fi
+\@ifundefined{if@openright}{}{\ifvnthpt@recto\@openrighttrue\else\@openrightfalse\fi}

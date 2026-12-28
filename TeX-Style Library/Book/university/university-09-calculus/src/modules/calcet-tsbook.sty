@@ -1,0 +1,194 @@
+%% calcet-tsbook.sty -- cách vẽ các lệnh Book* bằng khối của calcet; chỉ nạp qua tsbook (style=university-09-calculus)
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{calcet-tsbook}[2026/12/26 v2.0 Adapter tsbook cua calcet]
+\RequirePackage{varwidth}
+\colorlet{tsbook-primary}{calcet-red}
+\colorlet{tsbook-muted}{calcet-k50}
+
+%% --- số: lõi quyết định, gói chỉ in; bộ đếm của gói chạy theo để liên kết không trùng ---
+\renewcommand\thechapter{\BookNumber{chapter}}
+\renewcommand\thesection{\BookNumber{section}}
+\renewcommand\thecalcetdefn{\BookNumber{statement}}
+\renewcommand\thecalcetexample{\BookNumber{example}}
+\renewcommand\thefigure{\BookNumber{figure}}
+\BookSyncCounter{chapter}{chapter}
+\BookSyncCounter{section}{section}
+\BookSyncCounter{definition}{calcetdefn}
+\BookSyncCounter{theorem}{calcetdefn}
+\BookSyncCounter{example}{calcetexample}
+\BookSyncCounter{figure}{figure}
+\BookSyncCounter{question}{calcetexnum}
+
+%% --- nhãn theo ngôn ngữ của lõi ---
+\calcet@setlabel{chapter}{\BookText{chapter}}
+\calcet@setlabel{example}{\BookText{example}}
+\calcet@setlabel{figure}{\BookText{figure}}
+\calcet@setlabel{solution}{\BookName\BookIfValueTF{title}{ (\BookValue{title})}{}}
+\newcommand\calcet@ts@lower{\MakeLowercase{\BookName}}% nhãn trong khung in chữ hoa nhỏ
+
+%% --- bìa, mục lục, phân mục ---
+\newif\ifcalcet@ts@body
+% bìa, mục lục chạy trong nhóm nên cờ của lớp phải đặt lại toàn cục
+\newcommand\calcet@ts@front{\ifcalcet@ts@body\else\if@mainmatter\frontmatter\global\@mainmatterfalse\fi\fi}
+\newcommand\calcet@ts@main{\ifcalcet@ts@body\else\global\calcet@ts@bodytrue\if@mainmatter\else\mainmatter\fi\fi}
+\BookDeclareRenderer{cover}{%
+  \calcet@ts@front
+  \begin{titlepage}\parindent\z@
+    \null\vskip 96bp
+    \hbox{\hskip-\calcet@leftzone\vtop{\hsize=\calcet@blockwidth\relax
+      \hbox{\color{calcet-red}\vrule width 60bp height 60bp}%
+      \nointerlineskip\kern 16bp
+      \hbox{\color{calcet-black}\vrule width\hsize height\calcet@tok{STR-01/thickness}}%
+      \nointerlineskip\kern 26bp
+      {\raggedright\hyphenpenalty\@M\calcet@typ{OPEN}\fontsize{34}{40}\selectfont\MakeUppercase{\BookValue{title}}\par}%
+      \BookIfValueTF{subtitle}{\kern 14bp{\raggedright\calcet@typ{INTRO}\fontsize{15}{20}\selectfont\BookValue{subtitle}\par}}{}%
+      \BookIfValueTF{author}{\kern 40bp{\raggedright\calcet@typ{SUBSEC}\fontsize{13}{17}\selectfont\MakeUppercase{\BookValue{author}}\par}}{}}\hss}%
+    \vfill
+    \hbox{\hskip-\calcet@leftzone\vbox{\hsize=\calcet@blockwidth\relax\raggedright\calcet@typ{BI12}%
+      \BookValue{publisher}\BookIfValueTF{publisher}{\BookIfValueTF{year}{, }{}}{}\BookValue{year}\par}\hss}%
+  \end{titlepage}}
+\BookDeclareRenderer{toc}{\calcet@ts@front\def\contentsname{\BookTitleOrName}\tableofcontents}
+% Lời dẫn chương nằm trong khung vàng của trang mở chương; chương không số dùng trang mở của phần đầu sách.
+\newcommand\calcet@ts@chapter[2]{\chapter[{#1}]{#2}}
+\BookDeclareRenderer{chapter}{%
+  \calcet@ts@main
+  \BookIfValueTF{number}
+    {\BookIfValueTF{intro}{\BookWithValue{intro}{\calcet@chaptersummary}}{}%
+     \BookIfValueTF{image}{\BookWithValue{image}{\calcet@chapterimage}}{}%
+     \BookIfValueTF{short}{\BookWithValue{short}{\calcet@ts@chapter}{#1}}{\chapter{#1}}}
+    {\chapter*{#1}%
+     \addcontentsline{toc}{chapter}{\BookIfValueTF{short}{\BookValue{short}}{#1}}%
+     \BookIfValueTF{intro}{\noindent{\calcet@typ{INTRO}\BookValue{intro}\par}\@afterheading}{}}}
+% Hình lề không chiếm chỗ trong cột chính: phần tử rộng cả khổ phải đứng dưới hình lề gần nhất.
+\newdimen\calcet@ts@bottom
+\newcount\calcet@ts@bottompage \calcet@ts@bottompage\m@ne
+\newcommand\calcet@ts@clear{\par
+  \ifnum\calcet@ts@bottompage=\c@page\ifdim\pagetotal<\calcet@ts@bottom\vskip\dimexpr\calcet@ts@bottom-\pagetotal\relax\fi\fi
+  \global\calcet@ts@bottompage\m@ne}
+\newcommand\calcet@ts@section[2]{\section[{#1}]{#2}}
+\BookDeclareRenderer{section}{%
+  \calcet@ts@clear
+  \BookIfValueTF{number}
+    {\BookIfValueTF{short}{\BookWithValue{short}{\calcet@ts@section}{#1}}{\section{#1}}}
+    {\section*{#1}\addcontentsline{toc}{section}{\BookIfValueTF{short}{\BookValue{short}}{#1}}}%
+  \BookIfValueTF{intro}{\calcet@sectionintro{\BookValue{intro}}}{}}
+\newcommand\calcet@ts@subsection[2]{\subsection[{#1}]{#2}}
+\BookDeclareRenderer[ignores={number}]{subsection}{%
+  \BookIfValueTF{short}{\BookWithValue{short}{\calcet@ts@subsection}{#1}}{\subsection{#1}}}
+
+%% --- khối nội dung ---
+\newcommand\calcet@ts@title{\BookIfValueTF{title}{\calcetterm{\BookValue{title}.}\ }{}}% tên riêng in đậm nghiêng, ngay sau nhãn
+\BookDeclareRenderer{objectives}{\calcet@subheading{\BookTitleOrName}\begin{itemize}}{\end{itemize}}
+\BookDeclareRenderer{definition}
+  {\calcet@setlabel{definition}{\calcet@ts@lower}\begin{calcet@definition}\calcet@ts@title}{\end{calcet@definition}}
+\BookDeclareRenderer{theorem}
+  {\calcet@setlabel{theorem}{\calcet@ts@lower}\begin{calcet@theorem}\calcet@ts@title}{\end{calcet@theorem}}
+\BookDeclareRenderer{proof}
+  {\calcet@setlabel{proof}{\calcet@ts@lower}\begin{calcet@proof*}\calcet@ts@title}{\end{calcet@proof*}}
+\BookDeclareRenderer{concept}
+  {\calcet@setlabel{proof}{\calcet@ts@lower}\begin{calcet@proof*}[accent=blue]\calcet@ts@title}{\end{calcet@proof*}}
+\BookDeclareRenderer{recall}
+  {\calcet@setlabel{proof}{\calcet@ts@lower}\begin{calcet@proof*}[accent=orange]\calcet@ts@title}{\end{calcet@proof*}}
+% Tóm tắt: khung vàng nhạt như khung tóm tắt ở trang mở chương.
+\BookDeclareRenderer{summary}
+  {\par\calcet@vskipto{\calcet@tok{DEF/before}}%
+   \begin{tcolorbox}[calcetdef,colback=calcet-paleyellow,colframe=calcet-paleyellow,
+     before upper={\calcet@contentboxtrue\calcet@typ{BODY}\leavevmode\vrule width\z@ height\calcet@tok{DEF/strut-h} depth\z@
+       {\calcet@typ{BI12}\BookTitleOrName.}\kern\calcet@tok{DEF/lbl-gap}\ignorespaces}]}
+  {\calcet@defend}
+\BookDeclareRenderer{example}{\begin{calcet@example}\calcet@ts@title}{\end{calcet@example}}
+
+\BookDeclareRenderer{cue}{\begin{calcet@remark}\textbf{\BookTitleOrName.} }{\end{calcet@remark}}
+
+% Ghi chú: hộp xanh ở lề; mẹo: đoạn có vạch xanh; lưu ý: khung như định lý, nhãn đỏ.
+% Nội dung hộp lề được in lúc xuất trang, nên nhãn phải thành chữ trước.
+\newcommand\calcet@ts@margin[2]{\calcet@marginbox{\textbf{#1.} #2}}
+\BookDeclareRenderer{note}{%
+  \BookCase{kind}{%
+    {warning}{\calcet@setlabel{proof}{\calcet@ts@lower}\begin{calcet@proof*}[accent=red]\calcet@ts@title#1\end{calcet@proof*}}%
+    {tip}{\begin{calcet@remark}\textbf{\BookTitleOrName.} #1\end{calcet@remark}}}
+   {\BookIfValueTF{title}{\BookWithValue{title}{\calcet@ts@margin}}
+      {\expandafter\calcet@ts@margin\expandafter{\expanded{\BookName}}}{#1}}}
+
+%% --- hình: gom vào hộp rộng vừa nội dung rồi giao cho lệnh hình của gói ---
+\newsavebox\calcet@ts@box
+\BookDeclareRenderer{figure}
+  {\begin{lrbox}{\calcet@ts@box}\begin{varwidth}{\BookCase{place}{{margin}{\calcet@tok{MF/w}}{wide}{\calcet@blockwidth}}{\linewidth}}}
+  {\end{varwidth}\end{lrbox}%
+   \BookIfValueTF{caption}{\calcet@ts@figure{{\BookValue{caption}}}}{\calcet@ts@figure{}}}
+\newcommand\calcet@ts@figure[1]{%
+  \BookCase{place}{{margin}{\calcet@marginfigure{\usebox\calcet@ts@box}#1\par
+      \global\calcet@ts@bottom\dimexpr\pagetotal+\calcet@fh bp+\calcet@tok{FIG/cap-dy}+\calcet@fcd bp+\baselineskip\relax
+      \global\calcet@ts@bottompage\c@page}{wide}{\calcet@ts@clear\calcet@widefigure{\usebox\calcet@ts@box}#1}}
+    {\calcet@figure{\usebox\calcet@ts@box}#1}}
+
+%% --- tập bài và đề thi: khối hai cột của gói; chú giải biểu tượng máy tính không dùng nên bỏ ---
+\newcommand\calcet@ts@blocktitle{\MakeUppercase{\BookName}\BookIfValueTF{number}{ \BookValue{number}}{}%
+  \BookIfValueTF{title}{\kern\calcet@tok{XS/legend-gap}{\calcet@typ{BI12}\BookValue{title}}}{}}
+\BookDeclareRenderer[ignores={resume}]{exercise}
+  {\calcet@ts@clear\let\calcet@exlegend\relax
+   \begin{calcet@exerciseset}[title=\calcet@ts@blocktitle]%
+   \BookIfValueTF{lead}{\calcet@ts@lead{\BookValue{lead}}}{}}
+  {\end{calcet@exerciseset}}
+\newcommand\calcet@ts@item[2]{\BookIfValueTF{#1}{\BookText{#2}: \BookValue{#1}\quad}{}}
+\BookDeclareRenderer{exam}
+  {\calcet@ts@clear\let\calcet@exlegend\relax
+   \begin{calcet@chapterreview}[title=\calcet@ts@blocktitle]%
+   \BookIfValueTF{code}{\calcet@ts@examinfo}{\BookIfValueTF{time}{\calcet@ts@examinfo}{\BookIfValueTF{marks}{\calcet@ts@examinfo}{}}}}
+  {\end{calcet@chapterreview}}
+\newcommand\calcet@ts@examinfo{\calcet@ts@lead{\calcet@ts@item{code}{code}\calcet@ts@item{time}{time}\calcet@ts@item{marks}{total}\unskip}}
+
+% dòng dẫn như \calcetexgroup nhưng không rời câu đầu tiên, và không có dấu kết nhóm
+\newcommand\calcet@ts@lead[1]{\calcet@exdone\noindent{\calcet@typ{EXRANGE}\color{calcet-accent}#1}\par
+  \nobreak\vskip\dimexpr-\prevdepth+\calcet@tok{XS/grp-after}-\parskip-\baselineskip\relax\prevdepth\z@\nobreak}
+
+% Như \calcet@exercise của gói: mỗi câu là một hộp không gãy giữa hai cột, nhưng số do lõi cấp.
+\BookDeclareRenderer[ignores={level}]{question}
+  {\calcet@exclose\par\calcet@exopen
+   \leavevmode\refstepcounter{calcetexnum}\hangindent=\calcet@tok{XS/text-x}\hangafter=-100000 \hskip-\calcet@tok{XS/text-x}\relax
+   \hbox to\calcet@tok{XS/num-right}{\hss\calcet@typ{EXNUM}\BookIfValueTF{number}{\BookValue{number}.}{}}%
+   \kern\dimexpr\calcet@tok{XS/text-x}-\calcet@tok{XS/num-right}\relax
+   \BookIfValueTF{marks}{(\BookValue{marks} \BookText{marks})\ }{}\calcet@ts@title}
+  {\calcet@exclose}
+\BookDeclareRenderer{parts}{\begin{enumerate}[label=(\alph*)]}{\end{enumerate}}
+
+% phương án đúng (khi được lộ) có tam giác đỏ của gói; ý đúng/sai ghi chữ sau câu
+\newcommand\calcet@ts@mcq[2]{%
+  \BookPlaceChoice[\calcet@tok{XS/text-x}]{2}%
+    {\BookIfTrueTF{state}{\calcet@tri{r}\kern2bp\calcet@typ{EXNUM}\color{calcet-red}}{\calcet@typ{EXNUM}}#1.\kern\calcet@tok{XS/part-gap}}{#2}}
+\newcommand\calcet@ts@tf[3]{%
+  \BookPlaceChoice[\calcet@tok{XS/text-x}]{1}{(#1)\kern\calcet@tok{XS/part-gap}}%
+    {#3\ifblank{#2}{}{ {\calcet@typ{EXNUM}\color{calcet-red}(\BookText{#2})}}}}
+\BookDeclareRenderer{choice}{%
+  \BookCase{kind}{{tf}{\BookWithValue{state}{\BookWithValue{number}{\calcet@ts@tf}}{#1}}}
+    {\BookWithValue{number}{\calcet@ts@mcq}{#1}}}
+
+%% --- khối bài riêng của gói: câu hỏi bên trong vẫn viết bằng BookQuestion ---
+\BookOnOption{mode}{\ifstrequal{#1}{teacher}{\def\calcet@opt@solutions{on}}{\def\calcet@opt@solutions{off}}}
+\AddToHook{env/calcetquickcheck/before}{\calcet@ts@clear}
+\AddToHook{env/calcetquickcheck/begin}{\BookOpenSet{\calcet@label{qcexercises} \thesection}}
+\AddToHook{env/calcetmakingconnections/begin}{\BookOpenSet{\calcet@label{connecthead}{\thechapter}}}
+\AddToHook{env/calcetbiography/before}{\calcet@ts@clear}
+
+%% --- gợi ý, đáp án, lời giải ---
+\newcommand\calcet@ts@runin[1]{\par\leavevmode{\calcet@typ{WRITING}\color{calcet-accent}#1}\kern\calcet@tok{XS/grp-gap}\ignorespaces}
+\BookDeclareRenderer{hint}{\calcet@ts@runin{\BookTitleOrName}}{\par}
+\BookDeclareRenderer{answer}{\calcet@ts@runin{\BookName:}#1\par}
+\BookDeclareRenderer{solution}{%
+  \BookCase{owner}{{question}{\par\leavevmode{\calcet@typ{SOL}\calcet@label{solution}.}\kern\calcet@tok{XS/grp-gap}\ignorespaces #1\par}}
+    {\calcet@solution\relax\ignorespaces #1}}
+\newcommand\calcet@ts@endblock{\MakeUppercase{\BookTitleOrName}}
+\BookDeclareRenderer{solutions}{%
+  \calcet@ts@clear\let\calcet@exlegend\relax
+  \begin{calcet@chapterreview}[accent=teal,title=\calcet@ts@endblock]%
+  \BookMapSolutions{%
+    \ifblank{##1}{}{\calcet@ts@lead{##1}}%
+    \par\noindent{\calcet@typ{EXNUM}##2.}\kern\calcet@tok{XS/ans-num-gap}%
+    \ifblank{##3}{}{\textit{(##3)}\ }\ignorespaces ##4\par}%
+  \end{calcet@chapterreview}}
+\BookDeclareRenderer{answers}{%
+  \calcet@ts@clear\let\calcet@exlegend\relax
+  \begin{calcet@chapterreview}[accent=blue,title=\calcet@ts@endblock]%
+  \BookMapAnswers{\ifblank{##1}{}{\calcet@ts@lead{##1}\noindent}\calcetqcanswer{##2}{##3}}%
+  \par\end{calcet@chapterreview}}
+\endinput

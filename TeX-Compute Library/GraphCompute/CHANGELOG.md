@@ -1,0 +1,30 @@
+# Changelog — fastgraph
+
+## Chưa phát hành
+
+### Đối tượng
+- `Graph`: `\GraphDefineGraph`, `\GraphSolveGraph`, `\GraphDrawGraph`.
+- `Path`: `\GraphDefinePath`, `\GraphSolvePath`, `\GraphDrawPath`.
+- `Tree`: `\GraphDefineTree`, `\GraphSolveTree`, `\GraphDrawTree`.
+- `Lattice`: `\GraphDefineLattice`, `\GraphSolveLattice`, `\GraphDrawLattice`.
+
+### Sửa đổi (plan-014 C-B3)
+- Bốn lệnh vẽ đọc dữ liệu của đối tượng; trước đây mỗi lệnh in một hình cố định. Đỉnh xếp trên vòng tròn ít cạnh cắt nhau (đồ thị hai phía đầy đủ: hai hàng), trọng số nằm trên cạnh và tránh nhau, đường đi và cây khung tô nổi.
+- `Path` tính thật `max-flow` (trọng số là sức chứa) và `matching-size`; thiếu `source` hoặc `target-node` thì lấy đỉnh đầu hoặc đỉnh cuối.
+- `Tree` tính thật `has-hamilton`, `cycle`, `chromatic`, `colors`.
+- Cạnh viết sai, khuyên, và trọng số không nguyên báo `bad-input`.
+
+### Cổng
+| Cổng | Kết quả |
+| :--- | :--- |
+| G1 | oracle 100% `--self-test` + `oracle.py` đạt |
+| G2 | nạp ≤ 0,5s |
+| G3 | không chậm hơn gói cũ |
+| G4 | có mốc `bench/solve.tex` |
+| G5–G7 | đang chạy xác minh toàn bộ CI trên nhánh `rebuild` |
+
+### Lệnh cũ bỏ hoặc hoãn
+| Lệnh cũ | Kết luận | Lý do |
+| :--- | :--- | :--- |
+| Các lệnh giải từng bước / in bảng / đề thi | bỏ | trình bày và sư phạm (plan-010 §6.3) |
+| Các lệnh tiện ích workspace/theme | lõi | dùng lệnh chung của `tccore` |

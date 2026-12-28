@@ -1,0 +1,136 @@
+%% tsbook-keys.sty -- đọc khóa theo contract.toml: kiểm tên, kiểm giá trị, đặt mặc định
+\ProvidesExplPackage {tsbook-keys} {2026/12/26} {2.0} {Khoa cua lenh Book*}
+
+\msg_new:nnn { tsbook } { key-unknown } { Khoa~'#1'~khong~co~trong~#2.~Khoa~dung:~#3. }
+\msg_new:nnn { tsbook } { key-value } { Khoa~'#1'~khong~nhan~gia~tri~'#2'.~Gia~tri~dung:~#3. }
+\msg_new:nnn { tsbook } { key-load } { Khoa~'#1'~chi~dat~duoc~o~\token_to_str:N \documentclass. }
+\msg_new:nnn { tsbook } { key-ignored } { Style~dang~dung~bo~qua~khoa~'#1'~cua~#2. }
+
+\seq_new:N \g__tsbook_options_seq
+\seq_new:N \g__tsbook_components_seq
+\bool_new:N \g__tsbook_loaded_bool
+\tl_new:N \l__tsbook_component_tl
+\bool_new:N \l__tsbook_sign_bool
+% Giá trị mà mọi thành phần đều có, kể cả khi hợp đồng không khai khóa đó.
+\clist_const:Nn \c__tsbook_common_clist { title , kind , number , index , label , state , owner }
+\clist_map_inline:Nn \c__tsbook_common_clist { \tl_new:c { l__tsbook_value_#1_tl } }
+
+\prg_new_protected_conditional:Npnn \__tsbook_if_valid:nnn #1#2#3 { TF }
+  {
+    \str_case:nnF {#1}
+      {
+        { choice } { \clist_if_in:nnTF {#2} {#3} { \prg_return_true: } { \prg_return_false: } }
+        { bool }   { \clist_if_in:nnTF {#2} {#3} { \prg_return_true: } { \prg_return_false: } }
+        { number }
+          { \regex_match:nnTF { \A (auto|none|[0-9]+) \Z } {#3} { \prg_return_true: } { \prg_return_false: } }
+      }
+      { \prg_return_true: }
+  }
+\cs_new_protected:Npn \__tsbook_bad_value:nnnn #1#2#3#4
+  {
+    \msg_error:nneee { tsbook } { key-value } { \tl_to_str:n {#1} } { \tl_to_str:n {#4} }
+      { \str_if_eq:nnTF {#2} { number } { auto,~none,~so~nguyen } { \clist_use:nn {#3} { ,~ } } }
+  }
+\cs_generate_variant:Nn \msg_error:nnnnn { nneee , nnnee }
+\cs_generate_variant:Nn \msg_warning:nnnn { nnee , nnen }
+\cs_generate_variant:Nn \msg_info:nnnn { nnee }
+\cs_generate_variant:Nn \msg_info:nnn { nne }
+\cs_generate_variant:Nn \msg_fatal:nnn { nne }
+
+% --- tùy chọn chung ---
+\cs_new_protected:Npn \__tsbook_contract_option:nnnnn #1#2#3#4#5
+  {
+    \seq_gput_right:Nn \g__tsbook_options_seq {#1}
+    \tl_new:c { g__tsbook_option_#1_tl }
+    \tl_gset:cn { g__tsbook_option_#1_tl } {#3}
+    \tl_const:cn { c__tsbook_when_#1_tl } {#5}
+    \keys_define:nn { tsbook/options }
+      { #1 .code:n = { \__tsbook_option_set:nnnn {#1} {#2} {#4} {##1} } }
+    \str_if_eq:nnTF {#2} { bool }
+      { \keys_define:nn { tsbook/options } { #1 .default:n = true } }
+      { \keys_define:nn { tsbook/options } { #1 .value_required:n = true } }
+  }
+\cs_new_protected:Npn \__tsbook_option_set:nnnn #1#2#3#4
+  {
+    \bool_lazy_and:nnTF
+      { \g__tsbook_loaded_bool } { \str_if_eq_p:ee { \tl_use:c { c__tsbook_when_#1_tl } } { load } }
+      { \msg_error:nnn { tsbook } { key-load } {#1} }
+      {
+        \__tsbook_if_valid:nnnTF {#2} {#3} {#4}
+          {
+            \tl_gset:cn { g__tsbook_option_#1_tl } {#4}
+            \cs_if_exist_use:cT { __tsbook_on_#1:n } { {#4} }
+          }
+          { \__tsbook_bad_value:nnnn {#1} {#2} {#3} {#4} }
+      }
+  }
+\keys_define:nn { tsbook/options }
+  {
+    unknown .code:n =
+      {
+        \msg_error:nneee { tsbook } { key-unknown } { \l_keys_key_str }
+          { \token_to_str:N \BookSetup } { \seq_use:Nn \g__tsbook_options_seq { ,~ } }
+      }
+  }
+\NewDocumentCommand \BookSetup { m } { \keys_set:nn { tsbook/options } {#1} }
+\NewExpandableDocumentCommand \BookOption { m } { \tl_use:c { g__tsbook_option_#1_tl } }
+% Adapter: chạy mã với giá trị hiện tại của một tùy chọn (#1), và chạy lại mỗi khi nó đổi.
+\NewDocumentCommand \BookOnOption { m +m }
+  {
+    \cs_gset_protected:cpn { __tsbook_on_#1:n } ##1 {#2}
+    \__tsbook_call:cv { __tsbook_on_#1:n } { g__tsbook_option_#1_tl }
+  }
+\cs_new_protected:Npn \__tsbook_call:Nn #1#2 { #1 {#2} }
+\cs_generate_variant:Nn \__tsbook_call:Nn { cv }
+
+% --- khóa của từng thành phần ---
+\cs_new_protected:Npn \__tsbook_contract_key:nnnnn #1#2#3#4#5
+  {
+    \seq_gput_right:cn { g__tsbook_keys_#1_seq } {#2}
+    \tl_if_exist:cF { l__tsbook_value_#2_tl } { \tl_new:c { l__tsbook_value_#2_tl } }
+    \tl_const:cn { c__tsbook_default_#1_#2_tl } {#4}
+    \keys_define:nn { tsbook/component/#1 }
+      { #2 .code:n = { \__tsbook_key_set:nnnnn {#1} {#2} {#3} {#5} {##1} } }
+    \str_if_eq:nnTF {#3} { bool }
+      { \keys_define:nn { tsbook/component/#1 } { #2 .default:n = true } }
+      { \keys_define:nn { tsbook/component/#1 } { #2 .value_required:n = true } }
+  }
+\cs_new_protected:Npn \__tsbook_key_set:nnnnn #1#2#3#4#5
+  {
+    \__tsbook_if_valid:nnnTF {#3} {#4} {#5}
+      {
+        \tl_set:cn { l__tsbook_value_#2_tl } {#5}
+        \clist_if_in:cnT { g__tsbook_ignores_#1_clist } {#2}
+          { \msg_info:nnee { tsbook } { key-ignored } {#2} { \__tsbook_command:n {#1} } }
+      }
+      { \__tsbook_bad_value:nnnn {#2} {#3} {#4} {#5} }
+  }
+\cs_new:Npn \__tsbook_command:n #1 { \tl_use:c { c__tsbook_command_#1_tl } }
+\cs_new_protected:Npn \__tsbook_unknown_key:n #1
+  {
+    \msg_error:nneee { tsbook } { key-unknown } { \l_keys_key_str } { \__tsbook_command:n {#1} }
+      { \seq_use:cn { g__tsbook_keys_#1_seq } { ,~ } }
+  }
+% Đặt lại mọi khóa của thành phần về mặc định rồi đọc khóa tại chỗ: không rò từ khối trước.
+\cs_new_protected:Npn \__tsbook_read:nn #1#2
+  {
+    \tl_set:Nn \l__tsbook_component_tl {#1}
+    \bool_set_true:N \l__tsbook_sign_bool
+    \clist_map_inline:Nn \c__tsbook_common_clist { \tl_clear:c { l__tsbook_value_##1_tl } }
+    \seq_map_inline:cn { g__tsbook_keys_#1_seq }
+      { \tl_set_eq:cc { l__tsbook_value_##1_tl } { c__tsbook_default_#1_##1_tl } }
+    \tl_if_blank:nF {#2} { \keys_set:nn { tsbook/component/#1 } {#2} }
+  }
+
+% --- adapter đọc giá trị (khai triển được) ---
+\NewExpandableDocumentCommand \BookValue { m } { \tl_use:c { l__tsbook_value_#1_tl } }
+\NewExpandableDocumentCommand \BookIfValueTF { m +m +m } { \tl_if_empty:cTF { l__tsbook_value_#1_tl } {#3} {#2} }
+\NewExpandableDocumentCommand \BookIfTrueTF { m +m +m }
+  { \str_if_eq:eeTF { \tl_use:c { l__tsbook_value_#1_tl } } { true } {#2} {#3} }
+\NewExpandableDocumentCommand \BookCase { m +m +m }
+  { \str_case_e:nnF { \tl_use:c { l__tsbook_value_#1_tl } } {#2} {#3} }
+% Gọi mã với giá trị của khóa làm tham số cuối, cho lệnh của gói lưu hay so tham số trước khi in:
+% \BookWithValue{title}{\begin{demo}} thành \begin{demo}{<tiêu đề>}.
+\cs_new_protected:Npn \__tsbook_with:nn #1#2 { #2 {#1} }
+\cs_generate_variant:Nn \__tsbook_with:nn { vn }
+\NewDocumentCommand \BookWithValue { m +m } { \__tsbook_with:vn { l__tsbook_value_#1_tl } {#2} }

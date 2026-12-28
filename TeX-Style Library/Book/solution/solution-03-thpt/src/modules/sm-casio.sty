@@ -1,0 +1,178 @@
+%% sm-casio.sty -- solution-03-thpt: mẹo giải nhanh và quy trình bấm máy
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{sm-casio}[2026/11/16 v1.3 solution-03-thpt: casio]
+
+%% ----------------------------------------------------------------------
+%% 20. Ky tu Unicode thuong dung trong nhan phim / mo ta (nhanh pdflatex)
+%%     (xelatex/lualatex dung truc tiep font nen khong can khai bao)
+%% ----------------------------------------------------------------------
+\ifsm@unicode\else
+  \DeclareUnicodeCharacter{222B}{\ensuremath{\int}}
+  \DeclareUnicodeCharacter{21D4}{\ensuremath{\Leftrightarrow}}
+  \DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+  \DeclareUnicodeCharacter{221A}{\ensuremath{\sqrt{\phantom{x}}}}
+  \DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+  \DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}
+  \DeclareUnicodeCharacter{2260}{\ensuremath{\neq}}
+  \DeclareUnicodeCharacter{2248}{\ensuremath{\approx}}
+  \DeclareUnicodeCharacter{221E}{\ensuremath{\infty}}
+  \DeclareUnicodeCharacter{03C0}{\ensuremath{\pi}}
+  \DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+  \DeclareUnicodeCharacter{00B2}{\ensuremath{{}^{2}}}
+\fi
+
+%% ----------------------------------------------------------------------
+%% 21. Mau cho Meo giai nhanh va Casio
+%% ----------------------------------------------------------------------
+\definecolor{smTipBg}{RGB}{255,243,214}     % kem vang am ap
+\definecolor{smCasioDark}{RGB}{36,41,53}    % than may / thanh tieu de Casio
+\definecolor{smCasioKey}{RGB}{62,68,82}     % phim bam
+\definecolor{smLcd}{RGB}{205,216,192}       % nen man hinh LCD
+\definecolor{smLcdText}{RGB}{28,34,26}      % chu tren man hinh LCD
+
+%% ----------------------------------------------------------------------
+%% 22. Van ban nhan (co the \renewcommand de doi)
+%% ----------------------------------------------------------------------
+\newcommand{\smtxt@fasttip}{MẸO GIẢI NHANH}
+\newcommand{\smtxt@fasttipin}{TRONG}
+\newcommand{\smtxt@lcdlabel}{Math}
+
+%% ----------------------------------------------------------------------
+%% 23. Icon tia chop (TikZ)
+%% ----------------------------------------------------------------------
+\newcommand{\sm@bolt}[1]{%
+  \tikz[baseline=-0.5ex,sharp corners]
+    \fill[#1] (0.06,0.19) -- (-0.08,-0.01) -- (0.0,-0.01) -- (-0.06,-0.20)
+              -- (0.09,0.03) -- (0.01,0.03) -- cycle;}
+
+%% ----------------------------------------------------------------------
+%% 24. Khung meo giai nhanh:
+%%        \begin{smfasttip}[time=15 giay]{Ten meo}
+%%     Toan bo chu ben trong dung Sans-Serif (khac voi loi giai chinh dung Serif),
+%%     vien trai day mau smHack, nen kem vang am ap.
+%%     Tro giup: \smformula{...}  \smopt{A}{noi dung}{ok|no}
+%% ----------------------------------------------------------------------
+\pgfkeys{/smtip/.cd,time/.store in=\sm@tiptime}
+
+% kieu container: flat tint (modern) / headerbar nau (classic)
+\newenvironment{smfasttip}[2][]{%
+  \par\Needspace{7\baselineskip}%
+  \def\sm@tiptime{}\pgfkeys{/smtip/.cd,#1}%
+  \tcolorbox[enhanced,breakable,sharp corners=all,frame hidden,
+    colback=smTipBg,sm tip title,
+    fonttitle=\sm@sf\small,
+    title={\tikz[baseline=(smtc.base)]\node[sm tip chip,line width=0.7pt,
+        rounded corners=\sm@tk{R@m}{5pt},inner xsep=6pt,inner ysep=1.8pt,
+        font=\sm@sf\sm@fs{\sm@tk{F@caption}{7.5}}{8}](smtc){%
+        \sm@bolt{\sm@tipboltcol}\,\smtxt@fasttip
+        \ifdefempty{\sm@tiptime}{}{\ \smtxt@fasttipin\ \MakeUppercase{\sm@tiptime}}};},
+    borderline west={6pt}{0pt}{smHack},
+    left=15pt,right=\sm@tk{S@4}{11pt},top=\sm@sp{\sm@tk{S@2}{7pt}},bottom=\sm@sp{\sm@tk{S@3}{8pt}},toptitle=\sm@sp{\sm@tk{S@1}{0.8pt}},bottomtitle=\sm@sp{\sm@tk{S@1}{0.8pt}},
+    fontupper=\sm@sfreg\small,
+    before skip=\sm@sp{\sm@tk{S@3}{10pt}},after skip=\sm@sp{\sm@tk{S@3}{8pt}}]%
+  {\sm@sf\color{smHack!55!black}\normalsize #2\par}\vspace{\sm@tk{S@1}{3pt}}%
+}{%
+  \endtcolorbox
+}
+
+% Cong thuc nhanh trong vien tron (inline, can theo baseline)
+\newcommand{\smformula}[1]{%
+  \tcbox[enhanced,on line,colback=white,colframe=smHack!75,boxrule=\sm@tk{B@hair}{0.6pt},arc=\sm@tk{R@s}{3pt},
+    left=5pt,right=5pt,top=\sm@sp{\sm@tk{S@1}{2pt}},bottom=\sm@sp{\sm@tk{S@1}{2pt}}]{$\displaystyle #1$}}
+
+% Phuong an thu nguoc: [A] noi dung  (v) / (x)
+\newcommand{\sm@optletter}[1]{%
+  \tikz[baseline=(smo.base)]\node[circle,fill=smHackText,text=white,inner sep=0.8pt,
+    minimum size=11pt,font=\sm@sf\sm@fs{\sm@tk{F@caption}{7}}{7}](smo){#1};}
+\newcommand{\sm@cross}{%
+  \tikz[baseline=-0.55ex,sharp corners]{\fill[smScore] (0,0) circle (0.125);
+    \draw[white,line width=0.75pt,line cap=round]
+      (-0.05,-0.05) -- (0.05,0.05) (-0.05,0.05) -- (0.05,-0.05);}}
+\newcommand{\smopt}[3]{%
+  \mbox{\sm@optletter{#1}\,#2\,\ifstrequal{#3}{ok}{\sm@check}{\sm@cross}}}
+
+%% ----------------------------------------------------------------------
+%% 25. Phim bam may tinh Casio (TikZ inline, can chuan baseline)
+%%     \smkey{CALC}  \smkey{d/dx}  \smkey{∫dx}  \smkey{SOLVE}
+%%     \smshift{...}  = phim SHIFT (vang) roi phim chuc nang (chu vang)
+%%     \smalpha{...}  = phim ALPHA (do)   roi phim chuc nang (chu do)
+%%     \smthen        = mui ten noi giua cac buoc
+%% ----------------------------------------------------------------------
+\newcommand{\sm@keyraw}[3]{%
+  \tikz[baseline=(smk.base),sharp corners]\node[sm key fill=#2,rounded corners=\sm@tk{R@s}{2.6pt},
+    inner xsep=4.5pt,minimum width=0.58cm,text=#3,
+    font=\sm@keysf\sm@fs{\sm@tk{F@caption}{7}}{8},
+    text height=1.5ex,text depth=0.35ex](smk){#1};\hspace{1.4pt}}
+
+\newcommand{\smkey}[1]{\sm@keyraw{#1}{smCasioKey}{white}}
+% modern: SHIFT/ALPHA la phim vien mau + chu mau (khong dac), bot `dai nut do vang` giua dong chu
+\newcommand{\smshift}[1]{%
+  \ifsm@classic\sm@keyraw{SHIFT}{smHack}{smCasioDark}\else\sm@keyraw{SHIFT}{smKeyShiftBg}{smHackText}\fi
+  \sm@keyraw{#1}{smCasioKey}{smKeyShift}}
+\newcommand{\smalpha}[1]{%
+  \ifsm@classic\sm@keyraw{ALPHA}{smScore}{white}\else\sm@keyraw{ALPHA}{smKeyAlphaBg}{smScore}\fi
+  \sm@keyraw{#1}{smCasioKey}{smKeyAlpha}}
+\newcommand{\smthen}{%
+  \hspace{1pt}\tikz[baseline=-0.5ex]\fill[smHack] (0,-0.075) -- (0.12,0) -- (0,0.075) -- cycle;\hspace{2pt}}
+
+%% ----------------------------------------------------------------------
+%% 26. Man hinh LCD:  \smscreen{Bieu thuc nhap vao may}{Ket qua hien thi}
+%%     Chi dung duoc ben trong smcasio; nam gon ben phai quy trinh bam phim.
+%%     Goi nhieu lan -> cac man hinh xep doc theo cot phai.
+%%     Noi dung man hinh viet bang ky tu ASCII (X^2, sqrt(3), int(...)) nhu may that.
+%% ----------------------------------------------------------------------
+\newif\ifsm@lcdlow
+
+\newcommand{\sm@lcd}[2]{%
+  \begin{tcolorbox}[enhanced,colback=smLcd,colframe=smCasioDark,boxrule=2.6pt,arc=\sm@tk{R@s}{4pt},
+    left=6pt,right=6pt,top=\sm@sp{\sm@tk{S@1}{3pt}},bottom=\sm@sp{\sm@tk{S@1}{4pt}},before skip=\sm@sp{\sm@tk{S@1}{2pt}},after skip=\sm@sp{\sm@tk{S@2}{5pt}},
+    fontupper=\ttfamily\small\color{smLcdText}]
+    {\fontsize{5.5}{6}\selectfont\color{smLcdText!75}\smtxt@lcdlabel\par}
+    \raggedright\detokenize{#1}\par
+    \vspace{\sm@tk{S@1}{3pt}}
+    {\raggedleft\bfseries\large\detokenize{#2}\par}
+  \end{tcolorbox}}
+
+\newcommand{\smscreen}[2]{%
+  \ifsm@lcdlow\else\tcblower\sm@lcdlowtrue\fi
+  \sm@lcd{#1}{#2}}
+
+%% ----------------------------------------------------------------------
+%% 27. Quy trinh bam may:  \begin{smcasio}{Ten quy trinh fx-580VN X / fx-880BTG}
+%%        \smcstep{1}{Mo ta buoc co \smkey{...}}
+%%        \smscreen{..}{..}
+%%     \end{smcasio}
+%% ----------------------------------------------------------------------
+\newcommand{\sm@calcicon}{%
+  \tikz[baseline=-0.5ex,sharp corners]{%
+    \draw[white,line width=0.6pt,rounded corners=\sm@tk{R@s}{1.5pt}] (-0.13,-0.19) rectangle (0.13,0.19);
+    \fill[smLcd] (-0.095,0.08) rectangle (0.095,0.155);
+    \foreach \cx in {-0.06,0,0.06}{\foreach \cy in {-0.13,-0.06,0.01}{%
+      \fill[white] (\cx,\cy) circle (0.014);}}}}
+
+% kieu container: headerbar
+\newenvironment{smcasio}[1]{%
+  \par\Needspace{8\baselineskip}\sm@lcdlowfalse
+  \tcolorbox[enhanced,sidebyside,sidebyside gap=14pt,lefthand ratio=0.60,
+    colback=smCasioDark!\sm@tk{T@1}{5},colframe=smCasioDark,colbacktitle=smCasioDark,
+    coltitle=white,fonttitle=\sm@sf\small,
+    title={\sm@calcicon\hspace{5pt}#1\hfill{\sm@mono\scriptsize\color{smOnDarkAccent}CASIO}},
+    boxrule=\sm@tk{B@base}{0.8pt},arc=\sm@tk{R@s}{3pt},left=\sm@tk{S@3}{10pt},right=\sm@tk{S@3}{10pt},top=\sm@sp{\sm@tk{S@3}{8pt}},bottom=\sm@sp{\sm@tk{S@2}{6pt}},
+    toptitle=\sm@sp{\sm@tk{S@1}{3pt}},bottomtitle=\sm@sp{\sm@tk{S@1}{3pt}},before skip=\sm@sp{\sm@tk{S@3}{10pt}},after skip=\sm@sp{\sm@tk{S@3}{8pt}},
+    fontupper=\sm@sfreg\small,fontlower=\sm@sfreg\small]%
+}{%
+  \endtcolorbox
+}
+
+% Buoc danh so trong quy trinh bam may
+\newcommand{\smcstep}[2]{%
+  \par\noindent\hangindent17pt\hangafter1\relax
+  \tikz[baseline=(smn.base)]\node[circle,fill=smCasioDark,text=white,inner sep=1.4pt,
+    minimum size=11pt,font=\sm@mono\sm@fs{\sm@tk{F@caption}{7}}{7}](smn){#1};\hspace{6pt}#2\par
+  \vskip\sm@tk{S@1}{3pt}}
+
+
+%% ======================================================================
+%%  KHUNG LOI GIAI CAU DUNG / SAI TUNG Y
+%% ======================================================================
+\endinput

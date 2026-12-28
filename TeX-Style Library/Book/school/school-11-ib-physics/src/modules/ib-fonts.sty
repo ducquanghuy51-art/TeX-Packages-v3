@@ -1,0 +1,123 @@
+% ib-fonts.sty -- FAM-*, TYP-* (Blueprint 2.2). Font toan thuoc Giai doan 6.
+% Co chu la co cua font THAY THE, khop do rong dong; deu la ESTIMATED.
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{ib-fonts}[2026-11-28 v0.1 IB Physics: fonts]
+\RequirePackage{ib-core}
+\RequirePackage{ib-colors}
+\RequirePackage{ib-spacing}
+\RequirePackage{iftex}
+\ifPDFTeX
+  \PackageError{ib-fonts}{Can LuaLaTeX hoac XeLaTeX}{}
+\fi
+\RequirePackage{fontspec}
+
+% Nap theo TEN FILE de ket qua giong nhau tren LuaLaTeX va XeLaTeX.
+\defaultfontfeatures{Ligatures=TeX}
+% FAM-SERIF. Dam = SemiBold (R-32, HYPOTHESIS)
+\setmainfont{EBGaramond-Regular.otf}[
+  ItalicFont     = EBGaramond-Italic.otf,
+  BoldFont       = EBGaramond-SemiBold.otf,
+  BoldItalicFont = EBGaramond-SemiBoldItalic.otf,
+  Numbers        = Lining]
+% FAM-SANS
+\setsansfont{SourceSansPro-Regular.otf}[
+  ItalicFont     = SourceSansPro-RegularIt.otf,
+  BoldFont       = SourceSansPro-Bold.otf,
+  BoldItalicFont = SourceSansPro-BoldIt.otf,
+  Numbers        = Lining]
+\newfontfamily\ibsanslight{SourceSansPro-LightIt.otf}[Numbers=Lining]
+\newfontfamily\ibsansblack{SourceSansPro-Black.otf}[Numbers=Lining]
+
+% \ib@declaretype{NAME}{co bp}{leading bp}{lenh chon kieu}{mau}
+% mau rong ({}) = giu mau hien hanh (vd. tieu de theo mau chuong dat ben ngoai)
+\newcommand*\ib@declaretype[5]{%
+  \@namedef{ib@typ@#1}{%
+    \fontsize{\ib@ptnum{#2}}{\ib@ptnum{#3}}#4\selectfont
+    \ifx\relax#5\relax\else\color{#5}\fi}}
+\newcommand*\ib@type[1]{%
+  \ifcsname ib@typ@#1\endcsname
+    \csname ib@typ@#1\expandafter\endcsname
+  \else
+    \PackageError{ib-fonts}{Khong co token TYP-#1}{}%
+  \fi}
+
+\def\ib@R{\rmfamily\mdseries\upshape}  \def\ib@RI{\rmfamily\mdseries\itshape}
+\def\ib@RB{\rmfamily\bfseries\upshape}
+\def\ib@S{\sffamily\mdseries\upshape}  \def\ib@SI{\sffamily\mdseries\itshape}
+\def\ib@SB{\sffamily\bfseries\upshape}
+\def\ib@SL{\ibsanslight}               \def\ib@SK{\ibsansblack}
+
+% --- ToC, header, URL
+\ib@declaretype{TOC-TITLE}{24.3}{28.5}{\ib@SB}{ibGray}
+\ib@declaretype{TOC-L1}{14.8}{18}{\ib@SB}{ibGray}
+\ib@declaretype{TOC-CH}{12.8}{15}{\ib@SB}{}
+\ib@declaretype{TOC-SEC}{10.5}{15}{\ib@R}{ibBlack}
+\ib@declaretype{TOC-PG}{10.5}{15}{\ib@R}{ibBlack}
+\ib@declaretype{TOC-PG1}{12}{15}{\ib@R}{ibBlack}
+\ib@declaretype{TOC-NOTE}{10.7}{\ib@leadvalue}{\ib@R}{ibBlack}   % = TYP-BODY
+\ib@declaretype{TAB}{12.5}{15}{\ib@SB}{ibWhite}
+% Italic THUONG (dac ta cu ghi Light Italic: qua nhat so voi ban goc)
+\ib@declaretype{HDR}{10.8}{12}{\ib@SI}{ibBlack}
+\ib@declaretype{HDR-FOLIO}{11}{12}{\ib@SB}{}
+\ib@declaretype{URL}{10}{12}{\ib@S}{ibURL}
+% --- than bai va tieu de
+\ib@declaretype{BODY}{10.7}{\ib@leadvalue}{\ib@R}{ibBlack}
+\ib@declaretype{BODY-IT}{10.7}{\ib@leadvalue}{\ib@RI}{ibBlack}
+\ib@declaretype{BODY-KEY}{10.7}{\ib@leadvalue}{\ib@RB}{ibBlack}
+\ib@declaretype{KEYTERM}{10.7}{\ib@leadvalue}{\ib@RB}{ibKey}
+% CH-NUM, CH: hieu chuan GD8 theo chieu cao chu so (109 px) va be rong dong (927 px)
+\ib@declaretype{CH-NUM}{67.1}{67.1}{\ib@SB}{ibWhite}
+\ib@declaretype{CH}{25.15}{28.5}{\ib@SB}{ibChapter}
+\ib@declaretype{SEC}{18.2}{22}{\ib@S}{ibChapter}
+\ib@declaretype{SEC-SUB}{10.9}{13.3}{\ib@SI}{ibBlack}
+\ib@declaretype{H-FM}{14}{12}{\ib@S}{ibBlack}          % H2 chung
+\ib@declaretype{H-NAME}{12.3}{12}{\ib@S}{ibNameGray}   % H3 chung
+\ib@declaretype{H4}{11.4}{\ib@leadvalue}{\ib@RB}{ibBlack}
+\ib@declaretype{H-NOS}{10.6}{12}{\ib@SB}{ibNoS}
+\ib@declaretype{MARGIN-LABEL}{10.4}{12}{\ib@SB}{ibWhite}
+% --- hop, bang, caption
+\ib@declaretype{ESS-LABEL}{16.7}{18}{\ib@SK}{ibWhite}
+\ib@declaretype{ESS-BODY}{10.3}{11.15}{\ib@S}{ibBlack}
+\ib@declaretype{BOX}{8.4}{\ib@boxleadvalue}{\ib@S}{ibBlack}
+\ib@declaretype{BOX-IT}{8.4}{\ib@boxleadvalue}{\ib@SI}{ibBlack}
+\ib@declaretype{TAB-BODY}{8.4}{\ib@boxleadvalue}{\ib@S}{ibBlack}     % = BOX
+\ib@declaretype{TAB-HEAD}{8.5}{10}{\ib@SB}{ibBlack}
+\ib@declaretype{CAP-LABEL}{8.8}{12}{\ib@SB}{ibBlack}
+\ib@declaretype{CAP-DESC}{8.9}{12}{\ib@S}{ibBlack}
+\ib@declaretype{WE-LABEL}{10.4}{12}{\ib@SB}{ibWhite}
+\ib@declaretype{TOK-TITLE}{11.2}{13}{\ib@SB}{ibToK}
+\ib@declaretype{TOK-SUB}{8.4}{\ib@boxleadvalue}{\ib@SB}{ibToK}
+\ib@declaretype{PANEL-LABEL}{10}{10}{\ib@SB}{ibWhite}
+\ib@declaretype{PANEL-TITLE}{14}{16}{\ib@S}{ibPanel}
+% --- cau hoi thi
+\ib@declaretype{EXAM-TITLE}{20.5}{22}{\ib@SI}{ibChapter}
+\ib@declaretype{EXAM-SUB}{10.8}{12.09}{\ib@SB}{ibBlack}
+\ib@declaretype{EXAM-BODY}{10.6}{12.09}{\ib@S}{ibBlack}
+\ib@declaretype{EXAM-LABEL}{10.6}{12.09}{\ib@SB}{ibBlack}
+\ib@declaretype{EXAM-TAB}{8.7}{10}{\ib@S}{ibBlack}
+\ib@declaretype{EXAM-TABH}{8.7}{10}{\ib@SB}{ibBlack}
+\ib@declaretype{CREDIT}{8.6}{10}{\ib@SI}{ibBlack}
+% --- backmatter
+\ib@declaretype{BM-TITLE}{25}{28.5}{\ib@SB}{ibGray}
+\ib@declaretype{ANS-CH}{17}{18.3}{\ib@SB}{ibBlack}
+\ib@declaretype{ANS-PAPER}{14.4}{16}{\ib@S}{ibBlack}
+\ib@declaretype{ANS-BODY}{9.75}{11.12}{\ib@R}{ibBlack}
+\ib@declaretype{REF-BODY}{9.75}{11.12}{\ib@R}{ibBlack}
+\ib@declaretype{GL-TERM}{9.75}{11.12}{\ib@RB}{ibBlack}
+\ib@declaretype{GL-LEVEL}{20.1}{24}{\ib@SB}{ibGray}
+\ib@declaretype{GL-LETTER}{10}{11.12}{\ib@SB}{ibBlack}
+\ib@declaretype{IDX}{8.2}{11.12}{\ib@S}{ibBlack}
+\ib@declaretype{IDX-LETTER}{11.8}{11.12}{\ib@S}{ibGray}
+\ib@declaretype{BM-SUB}{14}{16}{\ib@SB}{ibBlack}
+
+% CF-30: tracking theo doan, don vi phan nghin em. Dung trong mot nhom.
+% fontspec LetterSpace tinh theo % co chu, nen chia 10.
+\ExplSyntaxOn
+\NewDocumentCommand \ib@track { m }
+  { \addfontfeatures { LetterSpace = \fp_eval:n { (#1) / 10 } } }
+\ExplSyntaxOff
+
+% co chu than mac dinh (GR-10)
+\renewcommand\normalsize{\fontsize{\ib@ptnum{10.7}}{\ib@ptnum{\ib@leadvalue}}\selectfont}
+\renewcommand\familydefault{\rmdefault}
+\endinput

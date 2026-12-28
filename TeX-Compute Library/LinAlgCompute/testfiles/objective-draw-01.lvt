@@ -1,0 +1,22 @@
+% T1: Objective draw with solved Region and tc_draw_trace enabled
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage[draw]{fastlinalg}
+\ExplSyntaxOn
+\tc_draw_trace:n { on }
+\ExplSyntaxOff
+\LPSetup{ locale = en, on-error = warning }
+\begin{document}
+\START
+\TEST{objective-draw-bounded}{
+  \par
+  \LPSolveRegion{ id = dr1, ineq = {x >= 0, y >= 0, x + y <= 4} }
+  \LPSolveObjective{ id = d1, region = dr1, expr = {3x + 2y} }
+  \LPDrawObjective{ id = d1, window = {-1, 5, -1, 5} }
+  \par
+}
+\END

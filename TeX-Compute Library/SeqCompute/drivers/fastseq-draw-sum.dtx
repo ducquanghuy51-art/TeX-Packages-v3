@@ -1,0 +1,41 @@
+% \iffalse meta-comment
+% Part of fastseq. Typeset through fastseq.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a Sum}
+%
+% \cs{SeqDrawSum} draws a bar diagram illustrating partial sums.
+%
+% \begin{function}{\fastseq_sum_draw:}
+%   \begin{syntax}
+%     \cs{fastseq_sum_draw:}
+%   \end{syntax}
+%   Called inside a read-only transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a Sum}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastseq>
+\cs_new_protected:Npn \fastseq_sum_draw:
+  {
+    \tl_set:Ne \l_@@_sm_lo_tl { \tc_object_item:n { lo } }
+    \@@_view_reset:n
+      { \tl_if_blank:VTF \l_@@_sm_lo_tl { 1 } { \l_@@_sm_lo_tl } }
+    \@@_ls_read:nN { partials } \l_@@_sm_ps_seq
+    \seq_map_function:NN \l_@@_sm_ps_seq \@@_view_add_pair:n
+    \@@_view_open:nn { $n$ } { $S \sb n$ }
+    \@@_view_bars:
+    \tc_draw_end:
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

@@ -1,0 +1,10 @@
+# Quy tắc Workspace `TeX-Packages-v3`
+
+Kho độc lập gồm `TeX-Compute Library/` và `TeX-Style Library/`. Ưu tiên chuẩn chung hơn tương thích với bản cũ, nhưng không được làm đổi thẩm mỹ của các gói.
+
+- Khi làm việc trong `TeX-Compute Library/`, tuân thủ thêm [`TeX-Compute Library/AGENTS.md`](TeX-Compute%20Library/AGENTS.md).
+- Tiến độ nền kiểm định `TeX-Compute Library`: [`docs/reviews/review-014_compute-audit-baseline.md`](docs/reviews/review-014_compute-audit-baseline.md) và [`docs/plans/plan-014_compute-full-audit.md`](docs/plans/plan-014_compute-full-audit.md).
+- PDF duyệt lệnh vẽ (Atlas): đặc tả ở `docs/draw-atlas/scenarios.py`, bộ chấm `scripts/draw_atlas.py`, kết quả trên nhánh `ci-report` thư mục `previews/`.
+- Khi làm việc trong `TeX-Style Library/`: theo [`docs/plans/plan-016_clean-standard.md`](docs/plans/plan-016_clean-standard.md); giữ nguyên thiết kế riêng của từng gói. Trang chuẩn ở `tests/expected/baseline/` của mỗi gói khóa hình thức: thêm bản mới thì xem ảnh trước, thay bản cũ thì phải được người dùng duyệt. Tra lệnh ở `docs/api-map.json` của gói trước khi đọc mã; sửa `src/` xong thì chạy `python "TeX-Style Library/tools/check.py" api-map` rồi `fast`. Lệnh `Book*` chung: khai ở `contract.toml`, xem `core/README.md`; sửa xong chạy `check.py contract`. Tùy chọn chung của gói: `\BookPackageOptions` trong tệp điểm vào. Tạo gói mới: `tools/new_style.py`, xem [`TeX-Style Library/README.md`](TeX-Style%20Library/README.md).
+- **Không** chạy biên dịch TeX/test nặng cục bộ: mọi bài test TeX và kiểm định PDF/PNG chạy trên GitHub Actions (`ts-style.yml`, `tc-library.yml`, `tc-audit.yml` trong `.github/workflows/`).
+- Trả lời người dùng bằng tiếng Việt ngắn gọn, trực diện.

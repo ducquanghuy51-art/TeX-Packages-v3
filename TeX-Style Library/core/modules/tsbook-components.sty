@@ -1,0 +1,148 @@
+%% tsbook-components.sty -- sinh các lệnh Book* từ hợp đồng và nối với cách vẽ của gói style
+\ProvidesExplPackage {tsbook-components} {2026/12/26} {2.0} {Lenh Book* va cach ve}
+
+\msg_new:nnn { tsbook } { component-unknown } { Khong~co~thanh~phan~'#1'.~Thanh~phan~dung:~#2. }
+\msg_new:nnn { tsbook } { fallback-list } { Dang~dung~ban~ve~du~phong~cho:~#1. }
+
+% --- khai báo cách vẽ ---
+% Môi trường:       \BookDeclareRenderer{example}{<mở>}{<đóng>}
+% Lệnh, lời giải:   \BookDeclareRenderer{note}{<mã, nội dung là #1>}
+% Khóa mà gói không dùng khai ở ignores để ghi vào log: \BookDeclareRenderer[ignores={image}]{...}
+\seq_new:N \g__tsbook_fallback_seq
+\bool_new:N \g__tsbook_fallback_bool
+\clist_new:N \l__tsbook_ignores_clist
+\keys_define:nn { tsbook/renderer } { ignores .clist_set:N = \l__tsbook_ignores_clist }
+\NewDocumentCommand \BookDeclareRenderer { O{} m }
+  {
+    \clist_clear:N \l__tsbook_ignores_clist
+    \keys_set:nn { tsbook/renderer } {#1}
+    \tl_if_exist:cTF { c__tsbook_form_#2_tl }
+      {
+        \clist_gset_eq:cN { g__tsbook_ignores_#2_clist } \l__tsbook_ignores_clist
+        \seq_gremove_all:Nn \g__tsbook_fallback_seq {#2}
+        \bool_if:NT \g__tsbook_fallback_bool { \seq_gput_right:Nn \g__tsbook_fallback_seq {#2} }
+        \str_if_eq:eeTF { \tl_use:c { c__tsbook_form_#2_tl } } { environment }
+          { \__tsbook_declare:nnn {#2} } { \__tsbook_declare:nn {#2} }
+      }
+      {
+        \msg_error:nnnee { tsbook } { component-unknown } {#2} { \seq_use:Nn \g__tsbook_components_seq { ,~ } } { }
+      }
+  }
+\cs_new_protected:Npn \__tsbook_declare:nnn #1#2#3
+  {
+    \cs_gset_protected:cpn { __tsbook_render_#1_begin: } {#2}
+    \cs_gset_protected:cpn { __tsbook_render_#1_end: } {#3}
+  }
+\cs_new_protected:Npn \__tsbook_declare:nn #1#2
+  { \cs_gset_protected:cpn { __tsbook_render_#1:n } ##1 {#2} }
+\cs_new_protected:Npn \__tsbook_render:nn #1#2 { \use:c { __tsbook_render_#1:n } {#2} }
+
+% --- thứ tự chung: đọc khóa, đánh số, việc riêng, ghi chữ ký, đồng bộ bộ đếm, vẽ, đặt nhãn ---
+\cs_new_protected:Npn \__tsbook_open:nn #1#2
+  {
+    \__tsbook_read:nn {#1} {#2}
+    \__tsbook_number:n {#1}
+  }
+\cs_new_protected:Npn \__tsbook_ready:n #1
+  {
+    \clist_if_in:nnF { choice , ref } {#1} { \__tsbook_flush_choices: }
+    \cs_if_exist_use:c { __tsbook_enter_#1: }
+    \__tsbook_sign:
+    \__tsbook_sync:n {#1}
+  }
+\cs_new_protected:Npn \__tsbook_begin:nn #1#2
+  {
+    \__tsbook_open:nn {#1} {#2}
+    \__tsbook_ready:n {#1}
+    \use:c { __tsbook_render_#1_begin: }
+    \__tsbook_label:
+    \ignorespaces
+  }
+\cs_new_protected:Npn \__tsbook_end:n #1
+  {
+    \__tsbook_flush_choices:
+    \cs_if_exist_use:c { __tsbook_leave_#1: }
+    \use:c { __tsbook_render_#1_end: }
+    \ignorespacesafterend
+  }
+\cs_new_protected:Npn \__tsbook_run:nnn #1#2#3
+  {
+    \__tsbook_open:nn {#1} {#2}
+    \clist_if_in:NnT \c__tsbook_titled_clist {#1} { \tl_set:Nn \l__tsbook_value_title_tl {#3} }
+    \__tsbook_ready:n {#1}
+    \cs_if_exist_use:cF { __tsbook_special_#1:n } { \__tsbook_render:nn {#1} } {#3}
+    \__tsbook_label:
+    \tl_if_empty:NF \g__tsbook_await_tl { \__tsbook_await: }
+  }
+
+% Trang mở chương có khung mục tiêu: cách vẽ chapter gọi \BookAwaitObjectives{<mã vẽ trang>}. Mã chạy sau
+% môi trường BookObjectives nếu nó đứng ngay sau \BookChapter, còn không thì chạy ngay.
+\tl_new:N \g__tsbook_await_tl
+\NewDocumentCommand \BookAwaitObjectives { +m } { \tl_gset:Nn \g__tsbook_await_tl {#1} }
+\NewExpandableDocumentCommand \BookIfAwaitingTF { +m +m } { \tl_if_empty:NTF \g__tsbook_await_tl {#2} {#1} }
+\cs_new_protected:Npn \__tsbook_await:
+  {
+    \peek_remove_spaces:n
+      {
+        \peek_meaning_remove:NTF \par
+          { \__tsbook_await: }
+          { \peek_meaning:NTF \begin { \__tsbook_await_begin:Nn } { \__tsbook_await_end: } }
+      }
+  }
+\cs_new_protected:Npn \__tsbook_await_begin:Nn #1#2
+  { \str_if_eq:nnF {#2} { BookObjectives } { \__tsbook_await_end: } #1 {#2} }
+\cs_new_protected:Npn \__tsbook_await_end:
+  {
+    \tl_set_eq:NN \l__tsbook_await_tl \g__tsbook_await_tl
+    \tl_gclear:N \g__tsbook_await_tl
+    \tl_use:N \l__tsbook_await_tl
+  }
+\tl_new:N \l__tsbook_await_tl
+\AddToHook { env/BookObjectives/after } { \tl_if_empty:NF \g__tsbook_await_tl { \__tsbook_await_end: } }
+% Nội dung của các lệnh này là tiêu đề hoặc đáp án, nên đi vào chữ ký.
+\clist_const:Nn \c__tsbook_titled_clist { chapter , section , subsection , answer }
+% Mở chương, mục chạy ngoài nhóm vì gói style có thể đặt lại thông số cho phần sau.
+\clist_const:Nn \c__tsbook_ungrouped_clist { chapter , section , subsection }
+\cs_new_protected:Npn \__tsbook_content:nnn #1#2#3
+  {
+    \clist_if_in:NnTF \c__tsbook_ungrouped_clist {#1}
+      { \__tsbook_run:nnn {#1} {#2} {#3} }
+      { \group_begin: \__tsbook_run:nnn {#1} {#2} {#3} \group_end: }
+  }
+\cs_new_protected:Npn \__tsbook_enter_ref: { \bool_set_false:N \l__tsbook_sign_bool }
+\cs_new_protected:Npn \__tsbook_enter_cover:
+  {
+    \clist_map_inline:nn { title , subtitle , author , publisher , year }
+      { \tl_if_empty:cT { l__tsbook_value_##1_tl } { \tl_set_eq:cc { l__tsbook_value_##1_tl } { g__tsbook_option_##1_tl } } }
+  }
+
+% --- sinh lệnh từ hợp đồng ---
+\cs_new_protected:Npn \__tsbook_contract_component:nnnnnn #1#2#3#4#5#6
+  {
+    \seq_gput_right:Nn \g__tsbook_components_seq {#1}
+    \seq_new:c { g__tsbook_keys_#1_seq }
+    \clist_new:c { g__tsbook_ignores_#1_clist }
+    \tl_const:cn { c__tsbook_command_#1_tl } {#2}
+    \tl_const:cn { c__tsbook_form_#1_tl } {#3}
+    \tl_const:cn { c__tsbook_counter_#1_tl } {#5}
+    \tl_if_empty:nF {#5} { \__tsbook_counter_new:nn {#5} {#6} }
+    \keys_define:nn { tsbook/component/#1 } { unknown .code:n = { \__tsbook_unknown_key:n {#1} } }
+    \str_case:nn {#3}
+      {
+        { environment }
+          { \NewDocumentEnvironment {#2} { O{} } { \__tsbook_begin:nn {#1} {##1} } { \__tsbook_end:n {#1} } }
+        { body }
+          { \NewDocumentEnvironment {#2} { O{} +b } { \__tsbook_run:nnn {#1} {##1} {##2} } { \ignorespacesafterend } }
+        { content }
+          { \exp_args:Nc \NewDocumentCommand {#2} { O{} +m } { \__tsbook_content:nnn {#1} {##1} {##2} } }
+        { command }
+          { \exp_args:Nc \NewDocumentCommand {#2} { O{} } { \__tsbook_content:nnn {#1} {##1} { } } }
+      }
+  }
+\file_input:n { tsbook-contract.def }
+
+\AddToHook { enddocument }
+  {
+    \seq_if_empty:NF \g__tsbook_fallback_seq
+      { \msg_info:nne { tsbook } { fallback-list } { \seq_use:Nn \g__tsbook_fallback_seq { ,~ } } }
+  }

@@ -1,0 +1,191 @@
+% \iffalse meta-comment
+% Part of faststat. Typeset through faststat.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a Dataset}
+%
+% \cs{StatDrawDataset} draws a dot plot of the dataset summary.
+%
+% \begin{function}{\faststat_dataset_draw:}
+%   \begin{syntax}
+%     \cs{faststat_dataset_draw:}
+%   \end{syntax}
+%   Called inside a read-only transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a Dataset}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=faststat>
+\clist_map_inline:nn { xa , xb , ya , yb , u , v }
+  { \fp_new:c { l_@@_view_ #1 _fp } }
+\cs_new_protected:Npn \@@_view_text:nnn #1#2#3
+  { \tc_draw_label:nnnn { axis.label } {#1} {#2} {#3} }
+\cs_generate_variant:Nn \@@_view_text:nnn { ene }
+% The number on a bar hides the line behind it.
+\cs_new_protected:Npn \@@_view_count:nn #1#2
+  { \tc_draw_label:nnnn { graph.label } {#1} { above } {#2} }
+\cs_generate_variant:Nn \@@_view_count:nn { ee }
+\cs_new:Npn \@@_view_num:n #1
+  {
+    \fp_eval:n
+      {
+        round ( #1 , abs ( #1 ) >= 100 ? 1 : abs ( #1 ) >= 0.1 ? 2 : 4 )
+      }
+  }
+\cs_generate_variant:Nn \@@_view_num:n { e }
+% The smallest and the greatest item of a list.
+\cs_new_protected:Npn \@@_view_range:NNN #1#2#3
+  {
+    \fp_set:Nn #2 { inf }
+    \fp_set:Nn #3 { -inf }
+    \seq_map_inline:Nn #1
+      {
+        \fp_set:Nn #2 { min ( #2 , ##1 ) }
+        \fp_set:Nn #3 { max ( #3 , ##1 ) }
+      }
+  }
+% A margin round a range. Zero comes into view when it is close.
+\cs_new_protected:Npn \@@_view_margin:NN #1#2
+  {
+    \fp_set:Nn \l_@@_view_u_fp { #2 - #1 }
+    \fp_compare:nNnT \l_@@_view_u_fp = { 0 }
+      { \fp_set:Nn \l_@@_view_u_fp { max ( 1 , abs ( #1 ) ) } }
+    \bool_lazy_and:nnT
+      { \fp_compare_p:nNn #1 > { 0 } }
+      { \fp_compare_p:n { #1 < 0.5 * \l_@@_view_u_fp } }
+      { \fp_zero:N #1 }
+    \bool_lazy_and:nnT
+      { \fp_compare_p:nNn #2 < { 0 } }
+      { \fp_compare_p:n { - #2 < 0.5 * \l_@@_view_u_fp } }
+      { \fp_zero:N #2 }
+    \fp_sub:Nn #1 { 0.1 * \l_@@_view_u_fp }
+    \fp_add:Nn #2 { 0.1 * \l_@@_view_u_fp }
+  }
+%    \end{macrocode}
+%
+% \subsection{Dataset}
+%
+% One dot for each number, stacked on the axis, and the box plot above.
+% The whiskers stop at the last number that is not an outlier.
+%    \begin{macrocode}
+\int_new:N \l_@@_dsd_k_int
+\int_new:N \l_@@_dsd_top_int
+\tl_new:N \l_@@_dsd_tl
+\fp_new:N \l_@@_dsd_y_fp
+\fp_new:N \l_@@_dsd_h_fp
+\fp_new:N \l_@@_dsd_a_fp
+\fp_new:N \l_@@_dsd_b_fp
+\cs_new_protected:Npn \faststat_dataset_draw:
+  {
+    \@@_ds_read:
+    \@@_ds_modes:
+    \int_set_eq:NN \l_@@_dsd_top_int \l_@@_ds_mf_int
+    \@@_view_range:NNN \l_@@_ds_xs_seq \l_@@_view_xa_fp \l_@@_view_xb_fp
+    \@@_view_margin:NN \l_@@_view_xa_fp \l_@@_view_xb_fp
+    \fp_set:Nn \l_@@_dsd_h_fp { max ( 1 , \l_@@_dsd_top_int / 12 ) }
+    \fp_set:Nn \l_@@_dsd_y_fp
+      { \l_@@_dsd_top_int + 2.9 * \l_@@_dsd_h_fp }
+    \tc_draw_aspect:n
+      {
+        min ( 0.7 , 0.045 * ( \l_@@_dsd_top_int + 5 * \l_@@_dsd_h_fp ) )
+      }
+    \tc_draw_begin:e
+      {
+        \fp_use:N \l_@@_view_xa_fp , \fp_use:N \l_@@_view_xb_fp , 0 ,
+        \fp_eval:n { \l_@@_dsd_y_fp + 2.1 * \l_@@_dsd_h_fp }
+      }
+    \tc_draw_axes:n { x }
+    \tl_clear:N \l_@@_dsd_tl
+    \seq_map_function:NN \l_@@_ds_xs_seq \@@_dsd_dot:n
+    \@@_dsd_box:
+    \tc_draw_end:
+  }
+\cs_new_protected:Npn \@@_dsd_dot:n #1
+  {
+    \str_if_eq:eeF { \l_@@_dsd_tl } { \fp_eval:n {#1} }
+      { \int_zero:N \l_@@_dsd_k_int }
+    \int_incr:N \l_@@_dsd_k_int
+    \tl_set:Ne \l_@@_dsd_tl { \fp_eval:n {#1} }
+    \tc_draw_point:nen { point }
+      { ( \l_@@_dsd_tl , \fp_eval:n { \l_@@_dsd_k_int - 0.35 } ) } { }
+  }
+\cs_new:Npn \@@_dsd_quart:n #1
+  { \clist_item:en { \tc_object_item:n { quartiles } } {#1} }
+\cs_generate_variant:Nn \clist_item:nn { e }
+\cs_generate_variant:Nn \seq_set_split:Nnn { Nne }
+\cs_new_protected:Npn \@@_dsd_box:
+  {
+    \seq_set_split:Nne \l_@@_ds_out_seq { , }
+      { \tc_object_item:n { outliers } }
+    \seq_remove_all:Nn \l_@@_ds_out_seq { }
+    \seq_clear:N \l_@@_ds_tmp_seq
+    \seq_map_inline:Nn \l_@@_ds_xs_seq
+      {
+        \tl_set:Ne \l_@@_dsd_tl { \fp_eval:n { round ( ##1 , 6 ) } }
+        \seq_if_in:NVF \l_@@_ds_out_seq \l_@@_dsd_tl
+          { \seq_put_right:NV \l_@@_ds_tmp_seq \l_@@_dsd_tl }
+      }
+    \@@_view_range:NNN \l_@@_ds_tmp_seq \l_@@_dsd_a_fp \l_@@_dsd_b_fp
+    \fp_set:Nn \l_@@_view_ya_fp
+      { \l_@@_dsd_y_fp - 0.7 * \l_@@_dsd_h_fp }
+    \fp_set:Nn \l_@@_view_yb_fp
+      { \l_@@_dsd_y_fp + 0.7 * \l_@@_dsd_h_fp }
+    \tc_draw_polygon:ne { bar }
+      {
+        ( \@@_dsd_quart:n { 1 } , \fp_use:N \l_@@_view_ya_fp ) ;
+        ( \@@_dsd_quart:n { 3 } , \fp_use:N \l_@@_view_ya_fp ) ;
+        ( \@@_dsd_quart:n { 3 } , \fp_use:N \l_@@_view_yb_fp ) ;
+        ( \@@_dsd_quart:n { 1 } , \fp_use:N \l_@@_view_yb_fp )
+      }
+    \@@_dsd_across:ee { \fp_use:N \l_@@_dsd_a_fp } { \@@_dsd_quart:n { 1 } }
+    \@@_dsd_across:ee { \@@_dsd_quart:n { 3 } } { \fp_use:N \l_@@_dsd_b_fp }
+    \@@_dsd_upright:en { \fp_use:N \l_@@_dsd_a_fp } { 0.35 }
+    \@@_dsd_upright:en { \fp_use:N \l_@@_dsd_b_fp } { 0.35 }
+    \@@_dsd_upright:en { \@@_dsd_quart:n { 2 } } { 0.7 }
+    \seq_map_inline:Nn \l_@@_ds_out_seq
+      {
+        \tc_draw_point:nen { vertex }
+          { ( ##1 , \fp_use:N \l_@@_dsd_y_fp ) } { }
+      }
+    \@@_dsd_names:
+  }
+\cs_new_protected:Npn \@@_dsd_across:nn #1#2
+  {
+    \tc_draw_segment:nee { line } { ( #1 , \fp_use:N \l_@@_dsd_y_fp ) }
+      { ( #2 , \fp_use:N \l_@@_dsd_y_fp ) }
+  }
+\cs_generate_variant:Nn \@@_dsd_across:nn { ee }
+\cs_new_protected:Npn \@@_dsd_upright:nn #1#2
+  {
+    \tc_draw_segment:nee { line }
+      { ( #1 , \fp_eval:n { \l_@@_dsd_y_fp - #2 * \l_@@_dsd_h_fp } ) }
+      { ( #1 , \fp_eval:n { \l_@@_dsd_y_fp + #2 * \l_@@_dsd_h_fp } ) }
+  }
+\cs_generate_variant:Nn \@@_dsd_upright:nn { e }
+% The quartiles lean outwards above the box, the median stands below it.
+\cs_new_protected:Npn \@@_dsd_names:
+  {
+    \@@_view_text:ene
+      { ( \@@_dsd_quart:n { 1 } , \fp_use:N \l_@@_view_yb_fp ) }
+      { anchor=south~east }
+      { $ Q \sb 1 = \@@_view_num:e { \@@_dsd_quart:n { 1 } } $ }
+    \@@_view_text:ene
+      { ( \@@_dsd_quart:n { 3 } , \fp_use:N \l_@@_view_yb_fp ) }
+      { anchor=south~west }
+      { $ Q \sb 3 = \@@_view_num:e { \@@_dsd_quart:n { 3 } } $ }
+    \@@_view_text:ene
+      { ( \@@_dsd_quart:n { 2 } , \fp_use:N \l_@@_view_ya_fp ) }
+      { below } { $ Q \sb 2 = \@@_view_num:e { \@@_dsd_quart:n { 2 } } $ }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

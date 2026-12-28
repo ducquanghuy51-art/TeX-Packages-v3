@@ -1,0 +1,27 @@
+%% tsbook-locale.sty -- nhãn theo ngôn ngữ; gói style đổi được cách viết bằng \BookDeclareText
+\ProvidesPackage{tsbook-locale}[2026/12/26 v2.0 Nhan theo ngon ngu]
+\ExplSyntaxOn
+\tl_new:N \g__tsbook_reading_tl
+\NewDocumentCommand \BookDeclareText { m m +m }
+  {
+    \tl_clear_new:c { g__tsbook_text_#1_#2_tl }
+    \tl_gset:cn { g__tsbook_text_#1_#2_tl } {#3}
+  }
+\NewDocumentCommand \BookLocaleString { m +m }
+  { \exp_args:NV \BookDeclareText \g__tsbook_reading_tl {#1} {#2} }
+\cs_new_protected:Npn \tsbook@readlocale #1
+  { \tl_gset:Nn \g__tsbook_reading_tl {#1} \file_input:n { tslocale-#1.def } }
+
+\cs_new:Npn \__tsbook_text_name:n #1 { g__tsbook_text_ \g__tsbook_option_locale_tl _#1_tl }
+\NewExpandableDocumentCommand \BookText { m } { \tl_use:c { \__tsbook_text_name:n {#1} } }
+% Tên của một loại: "theorem.lemma" nếu có, không thì "theorem".
+\cs_new:Npn \__tsbook_name:nn #1#2
+  { \tl_if_exist:cTF { \__tsbook_text_name:n {#1.#2} } { \BookText {#1.#2} } { \BookText {#1} } }
+\NewExpandableDocumentCommand \BookName { }
+  { \exp_args:Nee \__tsbook_name:nn { \l__tsbook_component_tl } { \l__tsbook_value_kind_tl } }
+\NewExpandableDocumentCommand \BookTitleOrName { }
+  { \tl_if_empty:NTF \l__tsbook_value_title_tl { \BookName } { \l__tsbook_value_title_tl } }
+\ExplSyntaxOff
+\tsbook@readlocale{vi}
+\tsbook@readlocale{en}
+\endinput

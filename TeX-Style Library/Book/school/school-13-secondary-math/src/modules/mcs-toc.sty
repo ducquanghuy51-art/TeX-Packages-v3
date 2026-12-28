@@ -1,0 +1,94 @@
+% mcs-toc.sty — mục lục: CMP-04 (lưới hai cột) và CMP-05…09 (các loại mục).
+% Ngắt cột là việc của tác giả (GR-12): không tách một khối chương, không cân cột.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{mcs-toc}[2026/11/29 v0.1 mcs table of contents]
+
+\RequirePackage{mcs-core}
+
+\newif\ifmcs@intoc
+\newbox\mcs@tocleft
+\newbox\mcs@tocright
+
+% ---------------------------------------------------------------- lưới
+% \mcs@tocpage[<baseline dòng đầu, U>]{<cột trái>}{<cột phải>}
+% Mặc định là trang tiếp (113). Trang đầu, dưới tiêu đề lớn: 205.
+\newcommand\mcs@tocpage[3][\mcs@m{toc/first-cont}]{%
+  \par
+  \setbox\mcs@tocleft=\mcs@tocbuildcolumn{#2}%
+  \setbox\mcs@tocright=\mcs@tocbuildcolumn{#3}%
+  \mcs@toccheck{\mcs@tocleft}{#1}{trái}%
+  \mcs@toccheck{\mcs@tocright}{#1}{phải}%
+  % Hộp cao 0: điểm tham chiếu nằm ở baseline đầu của khối chữ.
+  \noindent\vbox to 0pt{%
+    \kern\dimexpr#1\mcsu-\mcs@d{geo/first-baseline}-\mcs@d{vr/toc}\relax
+    \hbox{\box\mcs@tocleft\kern\mcs@d{toc/gutter}\box\mcs@tocright}%
+    \vss}%
+  \par}
+
+% Mỗi cột mở đầu bằng một hộp rỗng, nên baseline dòng đầu thấp hơn điểm tham chiếu đúng một bước lưới.
+\newcommand\mcs@tocbuildcolumn[1]{%
+  \vtop{%
+    \hsize=\mcs@d{toc/column}\relax
+    \linewidth=\hsize
+    \parskip=0pt \parindent=0pt \lineskiplimit=-\maxdimen
+    \mcs@type{toc-sec}%
+    \mcs@intoctrue
+    \hbox{}%
+    #1\par}}
+
+\newcommand\mcs@toccheck[3]{%
+  \ifdim\dimexpr#2\mcsu-\mcs@d{vr/toc}+\dp#1\relax>\mcs@d{geo/body-bottom}
+    \ClassWarning{school-13-secondary-math}{Cột #3 của mục lục tràn quá vùng thân (trang \thepage)}%
+  \fi}
+
+% Một dòng trống giữa hai khối.
+\newcommand\mcs@tocgap{\par\vskip\mcs@d{vr/toc}}
+
+% ---------------------------------------------------------------- khung của một mục
+% \mcs@tocentry{kiểu chữ}{lề dòng nối}{nhãn số}{tên}{số trang}
+% Số trang dùng kiểu riêng: toc-pnum-ch cho mục đậm, toc-pnum cho mục thường.
+% Dòng đầu bắt đầu ở mép cột; nhãn (nếu có) chiếm ô toc/label; dòng nối thụt "lề dòng nối".
+% Số trang căn phải sát mép cột, nằm ở dòng cuối của mục.
+\newcommand\mcs@tocentry[5]{%
+  \ifmcs@intoc\else
+    \PackageError{mcs-toc}{Mục của mục lục phải nằm trong \string\mcs@tocpage}{}%
+  \fi
+  \par
+  \begingroup
+    \mcs@type{#1}%
+    \leftskip=#2\relax
+    \parindent=-\leftskip
+    \rightskip=\mcs@d{toc/number} plus 1fil
+    \parfillskip=-\mcs@d{toc/number}
+    \hyphenpenalty=10000 \exhyphenpenalty=10000
+    \def\\{\unskip\hfil\break}%
+    \indent
+    \ifx\relax#3\relax\else
+      \hbox to \mcs@d{toc/label}{#3\hss}%
+    \fi
+    #4\unskip\nobreak\hfill
+    \hbox to \mcs@d{toc/number}{\hss\mcs@type{\ifcsname mcs@pnum@#1\endcsname\csname mcs@pnum@#1\endcsname\fi}#5}%
+    \par
+  \endgroup}
+
+\expandafter\def\csname mcs@pnum@toc-ch\endcsname{toc-pnum-ch}
+\expandafter\def\csname mcs@pnum@toc-sec\endcsname{toc-pnum}
+
+% CMP-05 — chương: nhãn "N.", dòng nối thẳng tên.
+\newcommand\mcs@tocchapter[3]{%
+  \mcs@tocentry{toc-ch}{\mcs@d{toc/label}}{#1.}{#2}{#3}}
+% CMP-06 — mục: nhãn "C.S", dòng nối thụt thêm so với tên.
+\newcommand\mcs@tocsection[3]{%
+  \mcs@tocentry{toc-sec}{\dimexpr\mcs@d{toc/label}+\mcs@d{toc/hang}\relax}{#1}{#2}{#3}}
+% CMP-07 — mục đóng chương, không số, thẳng cột tên.
+\newcommand\mcs@tocclosing[2]{%
+  \mcs@tocentry{toc-sec}{\mcs@d{toc/label}}{\strut@zero}{#1}{#2}}
+% CMP-08 — mục đậm không số, sát lề cột.
+\newcommand\mcs@tocunit[2]{%
+  \mcs@tocentry{toc-ch}{0pt}{}{#1}{#2}}
+% CMP-09 — mục hậu phần, chữ thường, sát lề cột.
+\newcommand\mcs@tocback[2]{%
+  \mcs@tocentry{toc-sec}{0pt}{}{#1}{#2}}
+\def\strut@zero{\vrule width0pt height0pt depth0pt}
+
+\endinput

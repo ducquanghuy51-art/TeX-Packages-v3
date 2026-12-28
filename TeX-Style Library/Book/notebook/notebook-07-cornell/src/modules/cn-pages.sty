@@ -1,0 +1,461 @@
+%% cn-pages.sty -- notebook-07-cornell: loại trang, thẻ ghi nhớ, bảng so sánh, bookmark
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesExplPackage{cn-pages}{2026/11/17}{3.0}{notebook-07-cornell: pages}
+
+%% ----------------------------------------------------------------------
+%% 14. Page kinds: "notes" (Cornell frame) or "index" (dashboard cover)
+%% ----------------------------------------------------------------------
+
+\newcommand\cn@bg@index{%
+  \begin{tikzpicture}[overlay]~
+    \__cn_frame_for_page:
+    \node[anchor=west,inner~sep=0pt]~at~(\l__cn_frame_left_dim,{\paperheight-.35cm})~
+      {\sffamily\fontsize{6.5pt}{8pt}\selectfont\bfseries\color{cnAccent}\g__cn_index_kicker_tl};~
+    \draw[cnAccent,line~width=2.4pt]~(\l__cn_frame_left_dim,{\paperheight-.85cm})~--~({\l__cn_frame_left_dim+2.4cm},{\paperheight-.85cm});~
+    \draw[cnGrid,line~width=0.6pt]~(\l__cn_frame_left_dim,1.7cm)~--~(\l__cn_frame_right_dim,1.7cm);~
+    \node[anchor=west,inner~sep=0pt]~at~(\l__cn_frame_left_dim,1.2cm)~
+      {\sffamily\fontsize{6.5pt}{8pt}\selectfont\color{cnMuted}\g__cn_kicker_tl};~
+    \node[anchor=east,inner~sep=0pt]~at~(\l__cn_frame_right_dim,1.2cm)~
+      {\sffamily\fontsize{6.5pt}{8pt}\selectfont\bfseries\color{cnAccent}\g__cn_page_label_tl\nobreakspace{}\thepage};~
+  \end{tikzpicture}}
+
+\cs_new_protected:Npn \cn@background
+  {
+    \str_case:Vn \g__cn_pagekind_str
+      {
+        { index } { \bool_if:NT \g__cn_showframe_bool { \cn@bg@index } }
+        { notes } { \bool_if:NT \g__cn_showframe_bool { \cn@bg@notes } }
+        { cheat } { \cn@bg@cheat }
+        { quick } { \cn@bg@quick }
+        { key }   { \cn@bg@key }
+      }
+  }
+
+% A full-width box extends into the Cue gutter on the current side.
+\box_new:N \l__cn_wide_box
+\cs_new_protected:Npn \cn@wide #1
+  {
+    \par
+    \group_begin:
+      \hbox_set:Nn \l__cn_wide_box
+        { \begin{minipage}{\g__cn_full_width_dim}#1\end{minipage} }
+      % Make the page-break decision before choosing the side for this box.
+      \mode_if_inner:F
+        { \Needspace*{\dim_eval:n { \box_ht:N \l__cn_wide_box + \box_dp:N \l__cn_wide_box + \baselineskip }} }
+      \noindent
+      \hbox_to_wd:nn { \linewidth }
+        {
+          \__cn_cue_on_right:F
+            { \kern -\dim_eval:n { \g__cn_cue_width_dim + \g__cn_gutter_dim } }
+          \box_use_drop:N \l__cn_wide_box \hss
+        }\par
+    \group_end:
+  }
+
+\newcommand\cn@field[2]{%
+  \begin{minipage}[t]{#1}\vspace{8mm}%
+    {\color{cnPrimary!55}\rule{\linewidth}{0.5pt}}\par\vspace{2pt}%
+    {\sffamily\fontsize{6.5pt}{8pt}\selectfont\bfseries\color{cnAccent}#2}%
+  \end{minipage}}
+
+% \cn@indexpage must start the first (cover) page; the page ends with
+% \end{cnindextable}, after which normal Cornell pages resume.
+\NewDocumentCommand\cn@indexpage{O{} m m}{%
+  \par\clearpage\str_gset:Nn \g__cn_pagekind_str { index }%
+  \keys_set:nn { notebook-07-cornell / indexpage } {#1}%
+  \__cn_pdf_bookmark:nn{0}{Mục~lục~\&~Tiến~độ~ôn~tập}%
+  \__cn_pdf_title:n {#2}%
+  \cn@wide{{\sffamily\bfseries\fontsize{30pt}{34pt}\selectfont\color{cnPrimary}#2\par}%
+    \vspace{4pt}{\sffamily\fontsize{12pt}{15pt}\selectfont\color{cnPrimary!65}#3\par}}%
+  \vspace{16pt}%
+  \cn@wide{\begin{tcolorbox}[enhanced,sharp~corners,width=\linewidth,~
+      colback=cnFaint,colframe=cnGrid,boxrule=0.6pt,~
+      borderline~west={2.5pt}{0pt}{cnAccent},~
+      left=12pt,right=12pt,top=4pt,bottom=8pt,before~skip=0pt,after~skip=0pt]~
+    \cn@field{.425\linewidth}{\g__cn_name_label_tl}\hfill
+    \cn@field{.355\linewidth}{\g__cn_school_label_tl}\hfill
+    \cn@field{.18\linewidth}{\g__cn_goal_label_tl}~
+  \end{tcolorbox}}\vspace{16pt}%
+  \bool_if:NT \l__cn_index_auto_bool
+    {
+      \begin{cnindextable}
+        \exp_args:Nx \__cn_print_autoindex:n { filter = \l__cn_index_filter_str }
+      \end{cnindextable}
+    }}
+
+\dim_set:Nn \l__cn_row_height_dim {8mm}
+\newcommand\cn@cl[2]{\parbox[c][\l__cn_row_height_dim][c]{#1}{\raggedright #2}}~
+\newcommand\cn@cc[2]{\parbox[c][\l__cn_row_height_dim][c]{#1}{\centering #2}}~
+\newcommand\cn@circ{\tikz[baseline=0pt]\draw[cnPrimary!45,line~width=0.6pt]~(0,0)~circle~(2.7mm);}
+
+\newcommand\cn@indexhead{%
+  \begingroup\dim_set:Nn \l__cn_row_height_dim {7mm}%
+  \sffamily\fontsize{6.5pt}{8pt}\selectfont\bfseries\color{cnPrimary!75}%
+  \cn@wide{\vbox{\hbox to~\g__cn_full_width_dim{%
+      \cn@cl{2.0cm}{\cn@tx{idxcode}{MÃ~BÀI}}\cn@cl{\g__cn_index_topic_width_dim}{\cn@tx{idxname}{TÊN~CHUYÊN~ĐỀ~/~CÔNG~THỨC}}%
+      \cn@cc{1.5cm}{\cn@tx{idxpage}{TRANG}}\cn@cc{2.0cm}{\cn@tx{idxone}{LẦN~1}}\cn@cc{2.0cm}{\cn@tx{idxtwo}{LẦN~2}}\cn@cc{2.0cm}{\cn@tx{idxthree}{LẦN~3}}\hfil}%
+    \nointerlineskip{\color{cnPrimary}\hrule height~0.8pt~width~\g__cn_full_width_dim}}}
+  \endgroup}
+
+\cs_new_protected:Npn \__cn_index_row:nnnn #1#2#3#4
+  {
+    \cn@wide{\vbox{\hbox to~\g__cn_full_width_dim{%
+        \cn@cl{2.0cm}{\sffamily\footnotesize\bfseries\color{cnAccent}#1}%
+        \parbox[c]{\g__cn_index_topic_width_dim}{\raggedright\small #2}%
+        \cn@cc{1.5cm}{\sffamily\small\textcolor{cnAccent}{\hyperlink{#4}{#3}}}%
+        \cn@cc{2.0cm}{\cn@circ}\cn@cc{2.0cm}{\cn@circ}\cn@cc{2.0cm}{\cn@circ}\hfil}%
+      \nointerlineskip{\color{cnGrid}\hrule height~0.5pt~width~\g__cn_full_width_dim}}}
+  }
+\cs_generate_variant:Nn \__cn_index_row:nnnn { VVVV }
+
+\cs_new_protected:Npn \__cn_index_group_header:n #1
+  {
+    \cn@wide{\vbox{\hbox to~\g__cn_full_width_dim{%
+        \parbox[c][6.5mm][c]{\g__cn_full_width_dim}{\raggedright\sffamily\fontsize{7pt}{9pt}\selectfont\bfseries\color{cnPrimary}
+          \cn@tx{idxchapter}{CHƯƠNG}~#1}}%
+      \nointerlineskip{\color{cnPrimary!40}\hrule height~0.6pt~width~\g__cn_full_width_dim}}}
+  }
+\cs_generate_variant:Nn \__cn_index_group_header:n { V }
+
+% \cn@indexrow{code}{title}{page}: one row; the page number is a tappable link
+\newcommand\cn@indexrow[3]{%
+  \__cn_index_row:nnnn {#1} {#2} {#3} {page.#3}}
+
+\cs_new_protected:Npn \__cn_print_autoindex:n #1
+  {
+    \group_begin:
+      \keys_set:nn { notebook-07-cornell / autoindex } {#1}
+      \int_zero:N \l__cn_idx_printed_int
+      \tl_set:Nn \l__cn_idx_last_chap_tl { __unset__ }
+      \seq_map_inline:Nn \g__cn_autoindex_seq
+        {
+          \keys_set:nn { notebook-07-cornell / idxentry } {##1}
+          \bool_if:nT
+            {
+              \str_if_eq_p:Vn \l__cn_index_filter_str { all } ||
+              \str_if_eq_p:VV \l__cn_index_filter_str \l__cn_idx_kind_tl
+            }
+            {
+              \tl_if_eq:NNF \l__cn_idx_chapter_tl \l__cn_idx_last_chap_tl
+                {
+                  \tl_set_eq:NN \l__cn_idx_last_chap_tl \l__cn_idx_chapter_tl
+                  \__cn_index_group_header:V \l__cn_idx_chapter_tl
+                }
+              \__cn_index_row:VVVV
+                \l__cn_idx_code_tl
+                \l__cn_idx_title_tl
+                \l__cn_idx_page_tl
+                \l__cn_idx_target_tl
+              \int_incr:N \l__cn_idx_printed_int
+            }
+        }
+      \int_compare:nNnT { \l__cn_idx_printed_int } = { 0 }
+        {
+          \cn@wide{\vspace{6pt}\sffamily\footnotesize\itshape\color{cnMuted}%
+            \cn@tx{idxempty}{Chưa~có~dữ~liệu~mục~lục~tự~động~---~vui~lòng~biên~dịch~lần~thứ~hai~để~cập~nhật~bảng~chỉ~mục.}}
+        }
+    \group_end:
+  }
+
+\NewDocumentCommand \cnprintautoindex { O{} }
+  { \__cn_print_autoindex:n {#1} }
+
+\NewDocumentCommand \cnprinttagindex { }
+  {
+    \group_begin:
+      \cn@wide{\sffamily\fontsize{7pt}{9pt}\selectfont\bfseries\color{cnAccent}\cn@tx{tagindex}{CHỈ~MỤC~TỪ~KHÓA~PHẢN~XẠ}\par\vspace{4pt}%
+        {\color{cnPrimary}\hrule height~0.8pt~width~\g__cn_full_width_dim}}
+      \seq_if_empty:NTF \g__cn_tag_order_seq
+        {
+          \cn@wide{\vspace{6pt}\sffamily\footnotesize\itshape\color{cnMuted}%
+            \cn@tx{tagempty}{Chưa~có~dữ~liệu~từ~khóa~---~vui~lòng~biên~dịch~lần~thứ~hai~hoặc~thêm~\texttt{\string\cncuetag}.}}
+        }
+        {
+          \seq_map_inline:Nn \g__cn_tag_order_seq
+            {
+              \prop_get:NnNT \g__cn_tag_index_prop {##1} \l__cn_tag_pages_clist
+                {
+                  \tl_clear:N \l__cn_tag_links_tl
+                  \clist_map_inline:Nn \l__cn_tag_pages_clist
+                    {
+                      \tl_if_empty:NF \l__cn_tag_links_tl { \tl_put_right:Nn \l__cn_tag_links_tl { ,~ } }
+                      \tl_put_right:Nn \l__cn_tag_links_tl { \hyperlink{page.####1}{####1} }
+                    }
+                  \cn@wide{\vbox{\hbox to~\g__cn_full_width_dim{%
+                      \cn@cl{5.5cm}{\sffamily\footnotesize\bfseries\color{cnAccent}\MakeUppercase{##1}}%
+                      \parbox[c]{\dim_eval:n {\g__cn_full_width_dim - 5.5cm}}{\raggedright\sffamily\small\color{cnPrimary}\cn@tx{pageabbr}{tr.}~\l__cn_tag_links_tl}\hfil}%
+                    \nointerlineskip{\color{cnGrid}\hrule height~0.5pt~width~\g__cn_full_width_dim}}}
+                }
+            }
+        }
+    \group_end:
+  }
+
+\newenvironment{cnindextable}~
+  {\cn@wide{\sffamily\fontsize{7pt}{9pt}\selectfont\bfseries\color{cnAccent}\cn@tx{idxlabel}{\c__cn_index_table_label_tl}}%
+   \vspace{4pt}\cn@indexhead}~
+  {\par\vspace{10pt}%
+   \cn@wide{\sffamily\fontsize{7pt}{9pt}\selectfont\color{cnMuted}\cn@tx{idxlegend}{\c__cn_index_legend_tl}}%
+   \clearpage\str_gset:Nn \g__cn_pagekind_str { notes }}
+
+%% ----------------------------------------------------------------------
+%% 15. \cncueflashcard{front}{back}  -- dashed mini flashcard in the cue column
+%% ----------------------------------------------------------------------
+\newtcolorbox{cn@flashbox}{enhanced,colback=white,colframe=white,boxrule=0pt,~
+  left=5pt,right=5pt,top=4pt,bottom=4pt,before~skip=0pt,after~skip=0pt,~
+  overlay={\draw[cnAccent!70,dash~pattern=on~3pt~off~2pt,line~width=0.6pt,rounded~corners=3pt]~
+    (frame.south~west)~rectangle~(frame.north~east);}}
+
+\NewDocumentCommand\cncueflashcard{O{} m m}{%
+  \group_begin:
+    \tl_clear:N \l__cn_fc_tag_tl
+    \tl_clear:N \l__cn_fc_id_tl
+    \keys_set:nn { notebook-07-cornell / flashcard } {#1}
+    \seq_gput_right:Nx \g__cn_flashcards_seq
+      {
+        {
+          chapter = { \two@digits{\int_use:N \g__cn_active_chapter_int} },
+          lesson  = { \two@digits{\int_use:N \g__cn_lesson_int} },
+          tag     = { \exp_not:V \l__cn_fc_tag_tl },
+          id      = { \exp_not:V \l__cn_fc_id_tl },
+          front   = { \exp_not:n {#2} },
+          back    = { \exp_not:n {#3} },
+          page    = { \thepage }
+        }
+      }
+  \group_end:
+  \__cn_cue_emit:n{\begin{cn@flashbox}\raggedright\sffamily
+    {\fontsize{5.5pt}{7pt}\selectfont\bfseries\color{cnAccent}\g__cn_flash_label_tl\par}\vspace{2pt}%
+    {\footnotesize\bfseries\color{cnPrimary}#2\par}\vspace{3pt}%
+    \noindent{\color{cnAccent!60}\dotfill}\par\vspace{2pt}%
+    {\scriptsize\itshape\color{cnAccent}#3\par}%
+  \end{cn@flashbox}}}
+
+\cs_new_protected:Npn \__cn_anki_sanitize:Nn #1#2
+  {
+    \tl_set:Ne #1 { \tl_to_str:V #2 }
+    \regex_replace_all:nnN { " } { "" } #1
+    \regex_replace_all:nnN { \$\$([^$]*)\$\$ } { \x5C[\1\x5C] } #1
+    \regex_replace_all:nnN { \$([^$]*)\$ } { \x5C(\1\x5C) } #1
+  }
+
+\cs_new_protected:Npn \__cn_anki_export:
+  {
+    \bool_if:NT \g__cn_export_anki_bool
+      {
+        \seq_if_empty:NF \g__cn_flashcards_seq
+          {
+            \iow_open:Nn \g__cn_anki_iow { \c_sys_jobname_str -anki.csv }
+            \seq_map_inline:Nn \g__cn_flashcards_seq
+              {
+                \group_begin:
+                  \tl_clear:N \l__cn_fc_tag_tl
+                  \tl_clear:N \l__cn_fc_id_tl
+                  \keys_set:nn { notebook-07-cornell / fc-entry } ##1
+                  \__cn_anki_sanitize:Nn \l__cn_anki_front_tl \l__cn_fc_front_tl
+                  \__cn_anki_sanitize:Nn \l__cn_anki_back_tl \l__cn_fc_back_tl
+                  \tl_set:Ne \l__cn_anki_tags_tl
+                    {
+                      cornell::ch\tl_use:N \l__cn_fc_chapter_tl
+                      \tl_if_empty:NF \l__cn_fc_tag_tl { \c_space_tl \tl_to_str:V \l__cn_fc_tag_tl }
+                      \c_space_tl page_\tl_use:N \l__cn_fc_page_tl
+                    }
+                  \iow_now:Nx \g__cn_anki_iow
+                    {
+                      "\l__cn_anki_front_tl";"\l__cn_anki_back_tl";"\l__cn_anki_tags_tl"
+                    }
+                \group_end:
+              }
+            \iow_close:N \g__cn_anki_iow
+          }
+      }
+  }
+\AtEndDocument{ \__cn_anki_export: }
+
+\cs_new_protected:Npn \__cn_fc_draw_card:nnnnn #1#2#3#4#5
+  % #1 = x (cm), #2 = y (cm), #3 = side label (FRONT/BACK), #4 = content, #5 = meta
+  {
+    \draw[cnGrid,dash~pattern=on~3pt~off~2pt,line~width=0.5pt]~({(#1)*1cm},{(#2)*1cm})~rectangle~++(9.0cm,6.4cm);
+    \draw[cnAccent!45,line~width=0.6pt,rounded~corners=3pt]~({(#1+0.35)*1cm},{(#2+0.35)*1cm})~rectangle~++(8.3cm,5.7cm);
+    \node[anchor=north~west,inner~sep=0pt,text=cnAccent,font=\sffamily\bfseries\fontsize{6.5pt}{8pt}\selectfont]~
+      at~({(#1+0.65)*1cm},{(#2+5.75)*1cm})~{#3};
+    \node[anchor=north~east,inner~sep=0pt,text=cnMuted,font=\sffamily\fontsize{6pt}{7pt}\selectfont]~
+      at~({(#1+8.35)*1cm},{(#2+5.75)*1cm})~{#5};
+    \draw[cnGrid,line~width=0.4pt]~({(#1+0.6)*1cm},{(#2+5.42)*1cm})~--~({(#1+8.4)*1cm},{(#2+5.42)*1cm});
+    \node[anchor=center,text~width=7.5cm,align=center,inner~sep=0pt,text=cnPrimary,font=\sffamily\small]~
+      at~({(#1+4.5)*1cm},{(#2+2.85)*1cm})~{#4};
+  }
+
+\cs_new_protected:Npn \__cn_fc_emit_duplex_pair:N #1
+  {
+    \clearpage
+    \noindent\hbox_to_wd:nn { \linewidth }
+      {
+        \hss
+        \begin{tikzpicture}
+          \useasboundingbox (0,0)~rectangle~(18.0cm,25.6cm);
+          \int_zero:N \l__cn_fc_idx_int
+          \seq_map_inline:Nn #1
+            {
+              \group_begin:
+                \tl_clear:N \l__cn_fc_tag_tl
+                \keys_set:nn { notebook-07-cornell / fc-entry } ##1
+                \int_set:Nn \l__cn_fc_row_int { \int_div_truncate:nn { \l__cn_fc_idx_int } { 2 } }
+                \int_set:Nn \l__cn_fc_col_int { \int_mod:nn { \l__cn_fc_idx_int } { 2 } }
+                \__cn_fc_draw_card:nnnnn
+                  { \fp_eval:n { \l__cn_fc_col_int * 9.0 } }
+                  { \fp_eval:n { (3 - \l__cn_fc_row_int) * 6.4 } }
+                  { \cn@tx{fcfront}{MẶT~TRƯỚC} \tl_if_empty:NF \l__cn_fc_tag_tl { ~·~\MakeUppercase{\l__cn_fc_tag_tl} } }
+                  { \bfseries \l__cn_fc_front_tl }
+                  { CH\l__cn_fc_chapter_tl ~·~\cn@tx{pageabbr}{tr.}\,\l__cn_fc_page_tl }
+              \group_end:
+              \int_incr:N \l__cn_fc_idx_int
+            }
+        \end{tikzpicture}
+        \hss
+      }
+    \clearpage
+    \noindent\hbox_to_wd:nn { \linewidth }
+      {
+        \hss
+        \begin{tikzpicture}
+          \useasboundingbox (0,0)~rectangle~(18.0cm,25.6cm);
+          \int_zero:N \l__cn_fc_idx_int
+          \seq_map_inline:Nn #1
+            {
+              \group_begin:
+                \tl_clear:N \l__cn_fc_tag_tl
+                \keys_set:nn { notebook-07-cornell / fc-entry } ##1
+                \int_set:Nn \l__cn_fc_row_int { \int_div_truncate:nn { \l__cn_fc_idx_int } { 2 } }
+                \int_set:Nn \l__cn_fc_col_int { 1 - \int_mod:nn { \l__cn_fc_idx_int } { 2 } }
+                \__cn_fc_draw_card:nnnnn
+                  { \fp_eval:n { \l__cn_fc_col_int * 9.0 } }
+                  { \fp_eval:n { (3 - \l__cn_fc_row_int) * 6.4 } }
+                  { \cn@tx{fcback}{MẶT~SAU~(ĐÁP~ÁN)} }
+                  { \l__cn_fc_back_tl }
+                  { CH\l__cn_fc_chapter_tl ~·~\cn@tx{pageabbr}{tr.}\,\l__cn_fc_page_tl }
+              \group_end:
+              \int_incr:N \l__cn_fc_idx_int
+            }
+        \end{tikzpicture}
+        \hss
+      }
+  }
+
+\cs_new_protected:Npn \__cn_fc_emit_foldable_page:N #1
+  {
+    \clearpage
+    \noindent\hbox_to_wd:nn { \linewidth }
+      {
+        \hss
+        \begin{tikzpicture}
+          \useasboundingbox (0,0)~rectangle~(18.0cm,25.6cm);
+          \draw[cnAccent!70,dash~pattern=on~4pt~off~3pt,line~width=0.7pt]~(9.0cm,0)~--~(9.0cm,25.6cm);
+          \int_zero:N \l__cn_fc_idx_int
+          \seq_map_inline:Nn #1
+            {
+              \group_begin:
+                \tl_clear:N \l__cn_fc_tag_tl
+                \keys_set:nn { notebook-07-cornell / fc-entry } ##1
+                \__cn_fc_draw_card:nnnnn
+                  { 0 }
+                  { \fp_eval:n { (3 - \l__cn_fc_idx_int) * 6.4 } }
+                  { \cn@tx{fcfront}{MẶT~TRƯỚC} \tl_if_empty:NF \l__cn_fc_tag_tl { ~·~\MakeUppercase{\l__cn_fc_tag_tl} } }
+                  { \bfseries \l__cn_fc_front_tl }
+                  { CH\l__cn_fc_chapter_tl ~·~\cn@tx{pageabbr}{tr.}\,\l__cn_fc_page_tl }
+                \__cn_fc_draw_card:nnnnn
+                  { 9.0 }
+                  { \fp_eval:n { (3 - \l__cn_fc_idx_int) * 6.4 } }
+                  { \cn@tx{fcback}{MẶT~SAU~(ĐÁP~ÁN)} }
+                  { \l__cn_fc_back_tl }
+                  { CH\l__cn_fc_chapter_tl ~·~\cn@tx{pageabbr}{tr.}\,\l__cn_fc_page_tl }
+              \group_end:
+              \int_incr:N \l__cn_fc_idx_int
+            }
+        \end{tikzpicture}
+        \hss
+      }
+  }
+
+\NewDocumentCommand \cnprintflashcards { O{} }
+  {
+    \par\clearpage
+    \group_begin:
+      \keys_set:nn { notebook-07-cornell / printflashcards } {#1}
+      \seq_clear:N \l__cn_fc_filtered_seq
+      \tl_set:Ne \l__cn_idx_chapter_tl { \two@digits{\int_use:N \g__cn_active_chapter_int} }
+      \seq_map_inline:Nn \g__cn_flashcards_seq
+        {
+          \str_if_eq:VnTF \l__cn_fc_chapter_filter_str { current }
+            {
+              \group_begin:
+                \keys_set:nn { notebook-07-cornell / fc-entry } ##1
+                \tl_if_eq:NNT \l__cn_fc_chapter_tl \l__cn_idx_chapter_tl
+                  { \seq_gput_right:Nn \l__cn_fc_filtered_seq {##1} }
+              \group_end:
+            }
+            { \seq_put_right:Nn \l__cn_fc_filtered_seq {##1} }
+        }
+      \seq_if_empty:NF \l__cn_fc_filtered_seq
+        {
+          \bool_gset_false:N \g__cn_showframe_bool
+          \str_gset:Nn \g__cn_pagekind_str { flashcards }
+          \__cn_special_geometry:nnnn{1.0}{1.0}{1.0}{1.0}
+          \int_set:Nn \l__cn_tmp_count_int
+            { \str_if_eq:VnTF \l__cn_fc_layout_str { duplex } { 8 } { 4 } }
+          \seq_clear:N \l__cn_fc_page_seq
+          \seq_map_inline:Nn \l__cn_fc_filtered_seq
+            {
+              \seq_put_right:Nn \l__cn_fc_page_seq {##1}
+              \int_compare:nNnT { \seq_count:N \l__cn_fc_page_seq } = { \l__cn_tmp_count_int }
+                {
+                  \str_if_eq:VnTF \l__cn_fc_layout_str { duplex }
+                    { \__cn_fc_emit_duplex_pair:N \l__cn_fc_page_seq }
+                    { \__cn_fc_emit_foldable_page:N \l__cn_fc_page_seq }
+                  \seq_clear:N \l__cn_fc_page_seq
+                }
+            }
+          \seq_if_empty:NF \l__cn_fc_page_seq
+            {
+              \str_if_eq:VnTF \l__cn_fc_layout_str { duplex }
+                { \__cn_fc_emit_duplex_pair:N \l__cn_fc_page_seq }
+                { \__cn_fc_emit_foldable_page:N \l__cn_fc_page_seq }
+            }
+          \clearpage
+          \restoregeometry
+          \bool_gset_true:N \g__cn_showframe_bool
+          \str_gset:Nn \g__cn_pagekind_str { notes }
+        }
+    \group_end:
+  }
+
+%% ----------------------------------------------------------------------
+%% 16. \begin{cnformulacompare}[sidebyside|stack-on-narrow]{title}{left}{right}  ...  \tcblower  ...
+%% ----------------------------------------------------------------------
+\newcommand\cn@cmplabel[1]{{\sffamily\fontsize{7pt}{9pt}\selectfont\bfseries
+  \color{cnAccent}\MakeUppercase{#1}\par}\vspace{3pt}}~
+\newtcolorbox{cnformulacompare}[4][]{enhanced,breakable,sharp~corners,~
+  colback=white,colframe=cnGrid,boxrule=0.6pt,~
+  colbacktitle=cnFaint,coltitle=cnPrimary,fonttitle=\sffamily\bfseries\small,~
+  titlerule=0pt,~
+  borderline~west={2.5pt}{0pt}{cnAccent},~
+  sidebyside~gap=10pt,lefthand~ratio=0.5,sidebyside~align=top,~
+  segmentation~style={solid,cnGrid,line~width=0.6pt},~
+  left=11pt,right=8pt,top=6pt,bottom=6pt,before~skip=8pt,after~skip=8pt,~
+  title={#2},before~upper={\cn@cmplabel{#3}},before~lower={\cn@cmplabel{#4}},#1}
+
+%% ----------------------------------------------------------------------
+%% 17. PDF navigation for tablets (GoodNotes / PDF Expert outline)
+%% ----------------------------------------------------------------------
+\@ifpackageloaded{hyperref}
+  { }
+  {
+    \RequirePackage[hidelinks,unicode,pdfpagemode=UseOutlines,
+      bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+  }
+\hypersetup{pdfcreator={notebook-07-cornell.sty}}
+
+%% ======================================================================
+%%  PHASE 4 -- vector cover system  \cn@cover{...}
+%% ======================================================================
+\endinput

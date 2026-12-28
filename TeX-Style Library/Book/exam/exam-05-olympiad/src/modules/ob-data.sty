@@ -1,0 +1,271 @@
+%% ob-data.sty -- exam-05-olympiad: ngôn ngữ, thông tin sách, hyperref, bộ đếm, kho dữ liệu
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ob-data}[2026/11/09 v2.1 exam-05-olympiad: data]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 5. NGÔN NGỮ (nhãn tự đặt, không phụ thuộc babel)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\def\ob@lang@vi{%
+  \def\ob@partlabel{Phần}\def\ob@examlabel{Đề số}\def\ob@problemlabel{Bài}%
+  \def\ob@pointslabel{điểm}\def\ob@hintlabel{Hướng dẫn}\def\ob@sollabel{Lời giải}%
+  \def\ob@wayname{Cách}\def\ob@hintauto{Gợi ý}\def\ob@remarklabel{Nhận xét}%
+  \def\ob@extlabel{Mở rộng}\def\ob@commentlabel{Bình luận}\def\ob@lemmalabel{Bổ đề}%
+  \def\ob@proofname{Chứng minh}\def\ob@tocname{Mục lục}\def\ob@contestlabel{Kỳ thi}%
+  \def\ob@yearlabel{Năm}\def\ob@timelabel{Thời gian}\def\ob@sourcelabel{Nguồn}%
+  \def\ob@totalptslabel{Tổng điểm}\def\ob@gotosol{Xem lời giải tại trang}%
+  \def\ob@gotoexam{Xem đề gốc tại trang}\def\ob@gotosolshort{Lời giải: tr.}%
+  \def\ob@gotoprobshort{Xem đề: tr.}\def\ob@tocexamtag{Đề}\def\ob@tocsoltag{Giải}%
+  \def\ob@claimlabel{Khẳng định}\def\ob@claimproofname{Chứng minh khẳng định}%
+  \def\ob@genlabel{Bài toán tổng quát}\def\ob@simlabel{Bài toán tương tự}%
+  \def\ob@answerlabel{Đáp số}\def\ob@scoreunit{đ}\def\ob@markschemelabel{Thang điểm}%
+  \def\ob@topiclabel{Chuyên đề}\def\ob@topicindexname{Bảng tra cứu theo chuyên đề}%
+  \def\ob@statsname{Thống kê cấu trúc các đề thi}\def\ob@numprobslabel{Số bài}%
+  \def\ob@totalshort{Tổng}\def\ob@avgdifflabel{Độ khó TB}\def\ob@pageabbr{tr.}%
+  \def\ob@examcolhead{Đề thi}\def\ob@pagescol{Trang}\def\ob@grandtotal{Toàn sách}%
+  \def\ob@probunit{bài}}
+\def\ob@lang@en{%
+  \def\ob@partlabel{Part}\def\ob@examlabel{Exam}\def\ob@problemlabel{Problem}%
+  \def\ob@pointslabel{pts}\def\ob@hintlabel{Hint}\def\ob@sollabel{Solution}%
+  \def\ob@wayname{Method}\def\ob@hintauto{Hint}\def\ob@remarklabel{Remark}%
+  \def\ob@extlabel{Extension}\def\ob@commentlabel{Comment}\def\ob@lemmalabel{Lemma}%
+  \def\ob@proofname{Proof}\def\ob@tocname{Contents}\def\ob@contestlabel{Contest}%
+  \def\ob@yearlabel{Year}\def\ob@timelabel{Time}\def\ob@sourcelabel{Source}%
+  \def\ob@totalptslabel{Total}\def\ob@gotosol{See solutions on page}%
+  \def\ob@gotoexam{See the exam on page}\def\ob@gotosolshort{Solution: p.}%
+  \def\ob@gotoprobshort{Problem: p.}\def\ob@tocexamtag{Exam}\def\ob@tocsoltag{Sol.}%
+  \def\ob@claimlabel{Claim}\def\ob@claimproofname{Proof of claim}%
+  \def\ob@genlabel{Generalization}\def\ob@simlabel{Similar problem}%
+  \def\ob@answerlabel{Answer}\def\ob@scoreunit{\,pt}\def\ob@markschemelabel{Marking scheme}%
+  \def\ob@topiclabel{Topics}\def\ob@topicindexname{Index by topic}%
+  \def\ob@statsname{Exam structure statistics}\def\ob@numprobslabel{Problems}%
+  \def\ob@totalshort{Total}\def\ob@avgdifflabel{Avg.\ difficulty}\def\ob@pageabbr{p.}%
+  \def\ob@examcolhead{Exam}\def\ob@pagescol{Pages}\def\ob@grandtotal{Whole book}%
+  \def\ob@probunit{problems}}
+\csname ob@lang@\ob@opt@locale\endcsname
+\ifx\ob@opt@problemlabel\@empty\else\let\ob@problemlabel\ob@opt@problemlabel\fi
+\def\ob@examsep{: }
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 6. THÔNG TIN SÁCH
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\def\ob@booktitle{}\def\ob@bookshort{}\def\ob@booksubtitle{}\def\ob@bookauthor{}%
+\def\ob@bookedition{}\def\ob@bookpublisher{}%
+\newcommand\ob@do@booktitle[1]{\gdef\ob@booktitle{#1}}
+\newcommand\ob@bookshorttitle[1]{\gdef\ob@bookshort{#1}}
+\newcommand\ob@do@booksubtitle[1]{\gdef\ob@booksubtitle{#1}}
+\newcommand\ob@do@bookauthor[1]{\gdef\ob@bookauthor{#1}}
+\newcommand\ob@do@bookedition[1]{\gdef\ob@bookedition{#1}}
+\newcommand\ob@do@bookpublisher[1]{\gdef\ob@bookpublisher{#1}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 7. HYPERREF
+%%    output=print : tắt hoàn toàn khung/màu link (máy in công nghiệp).
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\ifob@opt@print
+  \hypersetup{hidelinks,unicode=true,bookmarksnumbered=false,bookmarksopen=true,%
+    bookmarksopenlevel=1}
+\else
+  \hypersetup{colorlinks=true,linkcolor=ob@main,urlcolor=ob@accent,citecolor=ob@main,%
+    unicode=true,bookmarksnumbered=false,bookmarksopen=true,bookmarksopenlevel=1}
+\fi
+\hypersetup{pdflang=\ob@opt@locale}
+\pdfstringdefDisableCommands{\let\ob@tocmeta\@gobbletwo}
+\def\toclevel@exam{0}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 8. BỘ ĐẾM, NEO HYPERREF DUY NHẤT, KHO DỮ LIỆU, SỐ HỌC (expl3)
+%%    Dữ liệu được lưu trong các macro toàn cục ob@d@<khoá>@<chỉ số>.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcounter{obexam}
+\newcounter{obproblem}[obexam]
+\ifob@opt@fullref\def\p@obproblem{\arabic{ob@e}.}\fi
+\renewcommand\thepart{\arabic{part}}
+\newcounter{ob@e}\newcounter{ob@p}\newcounter{ob@k}\newcounter{ob@uid}
+\newcounter{obans}\newcounter{obansexam}
+\newcounter{ob@ie}\newcounter{ob@ip}\newcounter{ob@tc}
+
+% Neo hyperref định danh tuyệt đối: mỗi bài/đề có tên neo riêng, không bao giờ
+% trùng giữa các đề (khắc phục "Bài 1 của Đề 1" nuốt mọi liên kết).
+\def\theHobexam{exam.\arabic{obexam}}
+\def\theHobproblem{exam.\arabic{obexam}.prob.\arabic{obproblem}}
+\def\theHobans{ans.exam.\arabic{ob@e}.prob.\arabic{ob@p}}
+\def\theHobansexam{ans.exam.\arabic{ob@e}}
+
+\def\ob@sd#1#2#3{\global\expandafter\let\csname ob@d@#1@#2\endcsname#3}
+\def\ob@gd#1#2{\csname ob@d@#1@#2\endcsname}
+\def\ob@inc#1{%
+  \ifcsname ob@n@#1\endcsname\else\expandafter\gdef\csname ob@n@#1\endcsname{0}\fi
+  \expandafter\xdef\csname ob@n@#1\endcsname{\the\numexpr\csname ob@n@#1\endcsname+1\relax}}
+\def\ob@cnt#1{\ifcsname ob@n@#1\endcsname\csname ob@n@#1\endcsname\else0\fi}
+\def\ob@ep{\the\c@obexam.\the\c@obproblem}
+
+% Số trang của một nhãn (hiện dấu ? nếu chưa biên dịch lần 2)
+\def\ob@pagenum#1{\ifcsname r@#1\endcsname\pageref*{#1}\else ?\fi}
+\def\ob@pagelink#1{\ifcsname r@#1\endcsname\hyperref[#1]{\pageref*{#1}}\else ?\fi}
+
+% Quy ước: biến và hàm chỉ dùng trong expl3 mang tiền tố __ob_;
+% hàm \ob@... là giao diện được mã LaTeX2e của gói gọi.
+\ExplSyntaxOn
+\fp_new:N \g__ob_scoresum_fp
+\fp_new:N \g__ob_ms_fp
+\fp_new:N \g__ob_mssum_fp
+\fp_new:N \g__ob_exampts_fp
+\seq_new:N \l__ob_tmp_seq
+\fp_new:N \g__ob_sum_fp
+\fp_new:N \g__ob_tot_fp
+\fp_new:N \g__ob_dsum_fp
+\fp_new:N \g__ob_tdsum_fp
+\int_new:N \g__ob_dn_int
+\int_new:N \g__ob_tdn_int
+\int_new:N \g__ob_tn_int
+\tl_new:N \l__ob_tmp_tl
+
+\cs_new_protected:Npn \__ob_if_num:nnn #1 #2 #3
+  { \regex_match:nnTF { \A \s* [0-9]+ ( [.,] [0-9]+ )? \s* \Z } {#1} {#2} {#3} }
+\cs_new_protected:Npn \__ob_normnum:Nn #1 #2
+  { \tl_set:Nn #1 {#2} \tl_replace_all:Nnn #1 { , } { . } }
+
+% -- cộng dồn mốc điểm \obscore trong một lời giải ----------------------------
+\cs_new_protected:Npn \ob@scorereset { \fp_gzero:N \g__ob_scoresum_fp \fp_gzero:N \g__ob_mssum_fp }
+\cs_new_protected:Npn \ob@scoreadd #1
+  {
+    \__ob_if_num:nnn {#1}
+      {
+        \__ob_normnum:Nn \l__ob_tmp_tl {#1}
+        \fp_gadd:Nn \g__ob_scoresum_fp { \l__ob_tmp_tl }
+      }
+      { \ob@warn {badscore} {#1} {} }
+  }
+% -- kiểm tra tổng các mốc điểm có bằng điểm của bài hay không ---------------
+\cs_new_protected:Npn \ob@checkscores
+  {
+    \__ob_check_one_sum:N \g__ob_scoresum_fp
+    \__ob_check_one_sum:N \g__ob_mssum_fp
+  }
+\cs_new_protected:Npn \__ob_check_one_sum:N #1
+  {
+    \cs_if_exist:cT { ob@d@ppts@ \ob@curkey }
+      {
+        \tl_set_eq:Nc \l__ob_tmp_tl { ob@d@ppts@ \ob@curkey }
+        \fp_compare:nNnF {#1} = { 0 }
+          {
+            \exp_args:NV \__ob_if_num:nnn \l__ob_tmp_tl
+              {
+                \tl_replace_all:Nnn \l__ob_tmp_tl { , } { . }
+                \fp_compare:nNnF
+                  { abs ( #1 - \l__ob_tmp_tl ) } < { 0.0005 }
+                  {
+                    \ob@warn {sum} { \fp_to_decimal:N #1 } { \l__ob_tmp_tl }
+                  }
+              }
+              { }
+          }
+      }
+  }
+% -- thang điểm (markscheme) -----------------------------------------------
+\cs_new_protected:Npn \ob@msreset { \fp_gzero:N \g__ob_ms_fp }
+\cs_new_protected:Npn \ob@msadd #1
+  {
+    \__ob_if_num:nnn {#1}
+      {
+        \__ob_normnum:Nn \l__ob_tmp_tl {#1}
+        \fp_gadd:Nn \g__ob_ms_fp { \l__ob_tmp_tl }
+        \fp_gadd:Nn \g__ob_mssum_fp { \l__ob_tmp_tl }
+      }
+      { \ob@warn {badmark} {#1} {} }
+  }
+% -- doi chieu diem cua bai va cua de ----------------------------------------
+\cs_new_protected:Npn \ob@ptscheck
+  {
+    \tl_if_empty:NF \ob@q@pts
+      {
+        \exp_args:NV \__ob_if_num:nnn \ob@q@pts
+          {
+            \tl_set_eq:NN \l__ob_tmp_tl \ob@q@pts
+            \tl_replace_all:Nnn \l__ob_tmp_tl { , } { . }
+            \fp_gadd:Nn \g__ob_exampts_fp { \l__ob_tmp_tl }
+          }
+          {
+            \ob@warn {badpts} { \ob@q@pts } {}
+          }
+      }
+  }
+\cs_new_protected:Npn \ob@examptsreset { \fp_gzero:N \g__ob_exampts_fp }
+\cs_new_protected:Npn \ob@examptscheck
+  {
+    \tl_if_empty:NF \ob@x@pts
+      {
+        \exp_args:NnV \regex_extract_once:nnNTF
+          { \A \s* ( [0-9]+ (?: [.,] [0-9]+ )? ) } \ob@x@pts \l__ob_tmp_seq
+          {
+            \tl_set:Ne \l__ob_tmp_tl { \seq_item:Nn \l__ob_tmp_seq { 2 } }
+            \tl_replace_all:Nnn \l__ob_tmp_tl { , } { . }
+            \fp_compare:nNnF { \g__ob_exampts_fp } = { 0 }
+              {
+                \fp_compare:nNnF
+                  { abs ( \g__ob_exampts_fp - \l__ob_tmp_tl ) } < { 0.0005 }
+                  {
+                    \ob@warn {examtotal} { \l__ob_tmp_tl } { \fp_to_decimal:N \g__ob_exampts_fp }
+                  }
+              }
+          }
+          {
+            \ob@warn {examtotaltext} {} {}
+          }
+      }
+  }
+\cs_new_protected:Npn \ob@showdec #1
+  {
+    \tl_set:Ne \l__ob_tmp_tl { \fp_eval:n {#1} }
+    \str_if_eq:eeT { \ob@opt@locale } { vi } { \tl_replace_all:Nnn \l__ob_tmp_tl { . } { , } }
+    \l__ob_tmp_tl
+  }
+\cs_new_protected:Npn \ob@msshow { \ob@showdec { round ( \g__ob_ms_fp , 2 ) } }
+% -- thống kê cấu trúc đề thi ------------------------------------------------
+\cs_new_protected:Npn \ob@sumreset
+  { \fp_gzero:N \g__ob_sum_fp \fp_gzero:N \g__ob_dsum_fp \int_gzero:N \g__ob_dn_int }
+\cs_new_protected:Npn \ob@totreset
+  {
+    \fp_gzero:N \g__ob_tot_fp \fp_gzero:N \g__ob_tdsum_fp
+    \int_gzero:N \g__ob_tdn_int \int_gzero:N \g__ob_tn_int
+  }
+\cs_new_protected:Npn \ob@sumadd #1
+  {
+    \__ob_if_num:nnn {#1}
+      {
+        \__ob_normnum:Nn \l__ob_tmp_tl {#1}
+        \fp_gadd:Nn \g__ob_sum_fp { \l__ob_tmp_tl }
+        \fp_gadd:Nn \g__ob_tot_fp { \l__ob_tmp_tl }
+      }
+      { }
+  }
+\cs_new_protected:Npn \ob@dadd #1
+  {
+    \__ob_if_num:nnn {#1}
+      {
+        \fp_compare:nNnT {#1} > { 0 }
+          {
+            \fp_gadd:Nn \g__ob_dsum_fp {#1} \int_gincr:N \g__ob_dn_int
+            \fp_gadd:Nn \g__ob_tdsum_fp {#1} \int_gincr:N \g__ob_tdn_int
+          }
+      }
+      { }
+  }
+\cs_new_protected:Npn \ob@nadd #1 { \int_gadd:Nn \g__ob_tn_int {#1} }
+\cs_new_protected:Npn \ob@sumshow { \ob@showdec { round ( \g__ob_sum_fp , 2 ) } }
+\cs_new_protected:Npn \ob@totshow { \ob@showdec { round ( \g__ob_tot_fp , 2 ) } }
+\cs_new:Npn \ob@tnshow { \int_use:N \g__ob_tn_int }
+\cs_new_protected:Npn \ob@davgshow
+  {
+    \int_compare:nNnTF \g__ob_dn_int > { 0 }
+      { \ob@showdec { round ( \g__ob_dsum_fp / \g__ob_dn_int , 1 ) } }
+      { \textendash }
+  }
+\cs_new_protected:Npn \ob@tdavgshow
+  {
+    \int_compare:nNnTF \g__ob_tdn_int > { 0 }
+      { \ob@showdec { round ( \g__ob_tdsum_fp / \g__ob_tdn_int , 1 ) } }
+      { \textendash }
+  }
+\ExplSyntaxOff
+\endinput

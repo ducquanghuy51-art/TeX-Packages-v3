@@ -1,0 +1,140 @@
+%% ob-solutions.sty -- exam-05-olympiad: in hướng dẫn và lời giải ở Phần 2
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ob-solutions}[2026/11/09 v2.1 exam-05-olympiad: solutions]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 23. IN HƯỚNG DẪN / LỜI GIẢI (đặt ở Phần 2)
+%%     \ob@printallanswers     : hướng dẫn + lời giải + ghi chú (theo từng bài)
+%%     \ob@printallsolutions   : chỉ lời giải (+ ghi chú)
+%%     \ob@printallhints       : chỉ hướng dẫn
+%%     (mode=student / inline: các lệnh này không in gì cả.)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% In lại cùng một bản ghi: nhãn của người dùng chỉ được đặt ở lần in đầu.
+\newcommand\ob@inputonce{%
+  \ifcsname ob@rdone@\ob@curfile\endcsname
+    \begingroup
+    \let\label\@gobble
+    \let\ltx@label\@gobble
+    \input{\ob@curfile}%
+    \endgroup
+  \else
+    \global\expandafter\let\csname ob@rdone@\ob@curfile\endcsname\@empty
+    \input{\ob@curfile}%
+  \fi}
+\newcommand\ob@inputrec[1]{%
+  \edef\ob@curfile{\ob@fname{#1}{\ob@E}{\ob@P}{\arabic{ob@k}}}%
+  \IfFileExists{\ob@curfile}{\ob@inputonce}{%
+    \ob@warn{nofile}{\ob@curfile}{}}}
+
+\newcommand\ob@printhintitem{%
+  \expandafter\let\expandafter\ob@ttl
+    \csname ob@d@hinttitle@\ob@EP.\arabic{ob@k}\endcsname
+  \ifx\ob@ttl\@empty
+    \ifnum\ob@cnt{nhint@\ob@EP}>1
+      \edef\ob@ttl{\ob@hintauto\space\arabic{ob@k}}%
+    \fi
+  \fi
+  \ob@hint@open\ob@ttl
+  \ob@inputrec{hint}%
+  \ob@hint@close}
+\newcommand\ob@printsolitem{%
+  \expandafter\let\expandafter\ob@ttl
+    \csname ob@d@soltitle@\ob@EP.\arabic{ob@k}\endcsname
+  \ifx\ob@ttl\@empty
+    \ifnum\ob@cnt{nsol@\ob@EP}>1
+      \edef\ob@ttl{\ob@wayname\space\arabic{ob@k}}%
+    \fi
+  \fi
+  \ob@sol@open\ob@ttl
+  \ob@inputrec{sol}%
+  \ob@sol@close}
+\newcommand\ob@printnoteitem{\ob@inputrec{note}}
+
+% Dòng đầu của mỗi bài trong phần lời giải
+\newcommand\ob@ansprobhead{%
+  \par\addvspace{14pt plus 3pt}\Needspace{6\baselineskip}\noindent
+  \ifcsname ob@pansdone@\ob@EP\endcsname\else
+    \global\expandafter\let\csname ob@pansdone@\ob@EP\endcsname\@empty
+    \refstepcounter{obans}%
+    \edef\ob@lab{ob@pans@\ob@EP}\expandafter\label\expandafter{\ob@lab}%
+  \fi
+  {\small\ob@badge{ob@main}{\MakeUppercase{\ob@problemlabel\ \arabic{ob@p}}}}%
+  \expandafter\ifx\csname ob@d@ppts@\ob@EP\endcsname\@empty\else
+    \hspace{6pt}{\scriptsize\ob@badge{ob@accent}{\csname ob@d@ppts@\ob@EP\endcsname\ \ob@pointslabel}}%
+  \fi
+  \expandafter\ifx\csname ob@d@psrc@\ob@EP\endcsname\@empty\else
+    \hspace{8pt}{\footnotesize\itshape\color{ob@gray}\csname ob@d@psrc@\ob@EP\endcsname}%
+  \fi
+  \edef\ob@lkey{ob@prob@\ob@EP}%
+  \hfill{\ob@button{\ob@gotoprobshort}{\ob@lkey}}%
+  \par\nobreak\vspace{2pt}}
+
+\newcommand\ob@printproblem[2]{%
+  \edef\ob@P{\arabic{ob@p}}%
+  \edef\ob@EP{\ob@E.\ob@P}%
+  \xdef\ob@curkey{\ob@EP}%
+  \setcounter{obproblem}{\ob@P}\ob@zerocnt{ob@lemma}%
+  \ifnum\numexpr#1*\ob@cnt{nhint@\ob@EP}+#2*\ob@cnt{nsol@\ob@EP}+#2*\ob@cnt{nnote@\ob@EP}\relax>0
+    \ob@ansprobhead
+    \setcounter{ob@k}{0}%
+    \ifnum#1>0
+      \@whilenum\value{ob@k}<\ob@cnt{nhint@\ob@EP}\do{\stepcounter{ob@k}\ob@printhintitem}%
+    \fi
+    \setcounter{ob@k}{0}%
+    \ifnum#2>0
+      \@whilenum\value{ob@k}<\ob@cnt{nsol@\ob@EP}\do{\stepcounter{ob@k}\ob@printsolitem}%
+      \setcounter{ob@k}{0}%
+      \@whilenum\value{ob@k}<\ob@cnt{nnote@\ob@EP}\do{\stepcounter{ob@k}\ob@printnoteitem}%
+    \fi
+  \fi}
+
+\newif\ifob@hascontent
+\newcommand\ob@printexam[2]{%
+  \edef\ob@E{\arabic{ob@e}}%
+  \ob@hascontentfalse
+  \setcounter{ob@ip}{0}%
+  \@whilenum\value{ob@ip}<\ob@cnt{nprob@\ob@E}\do{%
+    \stepcounter{ob@ip}%
+    \ifnum\numexpr#1*\ob@cnt{nhint@\ob@E.\arabic{ob@ip}}%
+      +#2*\ob@cnt{nsol@\ob@E.\arabic{ob@ip}}%
+      +#2*\ob@cnt{nnote@\ob@E.\arabic{ob@ip}}\relax>0
+      \ob@hascontenttrue
+    \fi}%
+  \ifob@hascontent
+    \expandafter\@firstofone
+  \else
+    \expandafter\@gobble
+  \fi
+  {\ob@printexam@body{#1}{#2}}}
+\newcommand\ob@printexam@body[2]{%
+  \ifdefstring{\ob@opt@examstart}{right}{\cleardoublepage}{\clearpage}%
+  \edef\ob@E{\arabic{ob@e}}%
+  \ob@setexammark{\ob@E}%
+  \ifcsname ob@ansdone@\ob@E\endcsname\else
+    \global\expandafter\let\csname ob@ansdone@\ob@E\endcsname\@empty
+    \refstepcounter{obansexam}%
+    \edef\ob@lab{ob@ans@\ob@E}\expandafter\label\expandafter{\ob@lab}%
+    % Mục lục đã có cặp số trang ở dòng Phần 1; ở đây chỉ giữ dấu trang PDF.
+    \pdfbookmark[0]{\ob@gd{etitle}{\ob@E}}{ob@ansbm@\ob@E}%
+  \fi
+  \ob@exambanner{\ob@E}{2}%
+  \setcounter{ob@p}{0}%
+  \@whilenum\value{ob@p}<\ob@cnt{nprob@\ob@E}\do{\stepcounter{ob@p}\ob@printproblem{#1}{#2}}%
+  \par}
+\newcommand\ob@printall[2]{%
+  \ifob@answers\global\ob@printedtrue\fi
+  \ifnum\value{obexam}=0
+    \ob@warn{noexams}{}{}%
+  \fi
+  \ifob@answers
+    \begingroup
+    \setcounter{ob@e}{0}%
+    \@whilenum\value{ob@e}<\value{obexam}\do{\stepcounter{ob@e}\ob@printexam{#1}{#2}}%
+    \endgroup
+  \else
+    \ob@info{skipans}{}{}%
+  \fi}
+\newcommand\ob@printallanswers{\ob@printall{1}{1}}
+\newcommand\ob@printallsolutions{\ob@printall{0}{1}}
+\newcommand\ob@printallhints{\ob@printall{1}{0}}
+\endinput

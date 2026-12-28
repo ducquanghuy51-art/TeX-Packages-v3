@@ -1,0 +1,23 @@
+%% @px@-tsbook.sty -- cách vẽ các lệnh Book* bằng khối của @id@; chỉ nạp qua tsbook (style=@id@)
+%% Thành phần không khai ở đây dùng bản dự phòng của lõi; thêm dần theo thiết kế của gói.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{@px@-tsbook}[@date@ v0.1 Adapter tsbook cua @id@]
+\colorlet{tsbook-primary}{@px@Main}
+\colorlet{tsbook-muted}{black!60}
+
+%% --- số và nhãn: lõi quyết định, gói chỉ in ---
+\renewcommand\chaptername{\BookText{chapter}}
+\renewcommand\thechapter{\BookNumber{chapter}}
+\renewcommand\thesection{\BookNumber{section}}
+\renewcommand\thesubsection{\BookNumber{subsection}}
+\BookSyncCounter{chapter}{chapter}
+\BookSyncCounter{section}{section}
+\BookSyncCounter{subsection}{subsection}
+
+%% --- khối ---
+\newcommand\@px@@head{\BookName\BookIfValueTF{number}{ \BookValue{number}}{}\BookIfValueTF{title}{ (\BookValue{title})}{}}
+\BookDeclareRenderer{definition}{\begin{@px@panel}{\@px@@head}}{\end{@px@panel}}
+\BookDeclareRenderer{theorem}{\begin{@px@panel}{\@px@@head}}{\end{@px@panel}}
+\BookDeclareRenderer{example}{\begin{@px@panel}{\@px@@head}}{\end{@px@panel}}
+\BookDeclareRenderer{note}{\begin{@px@panel}{\BookTitleOrName}#1\end{@px@panel}}
+\endinput

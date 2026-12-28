@@ -1,0 +1,96 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a Lattice}
+%
+% \cs{GraphDrawLattice} draws integer grid points and the lattice polygon.
+%
+% \begin{function}{\fastgraph_lattice_draw:}
+%   \begin{syntax}
+%     \cs{fastgraph_lattice_draw:}
+%   \end{syntax}
+%   Called inside a read-only transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a Lattice}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\tl_new:N \l_@@_ld_tl
+\seq_new:N \l_@@_ld_seq
+\clist_map_inline:nn { xa , xb , ya , yb , gap }
+  { \fp_new:c { l_@@_ld_ #1 _fp } }
+\cs_new_protected:Npn \fastgraph_lattice_draw:
+  {
+    \clist_map_inline:nn { xa , xb , ya , yb }
+      { \fp_zero:c { l_@@_ld_ ##1 _fp } }
+    \@@_ld_points:n { points }
+    \seq_map_inline:Nn \l_@@_ld_seq { \@@_ld_fit:nn ##1 }
+    \@@_ld_window:
+    \tc_draw_grid:n { 1 }
+    \@@_ld_points:n { hull }
+    \tl_clear:N \l_@@_ld_tl
+    \seq_map_inline:Nn \l_@@_ld_seq { \@@_ld_corner:nn ##1 }
+    \tc_draw_polygon:ne { plot.region } { \l_@@_ld_tl }
+    \tc_draw_axes:n { xy }
+    \tc_draw_polygon:ne { curve } { \l_@@_ld_tl }
+    \@@_ld_points:n { points }
+    \seq_map_inline:Nn \l_@@_ld_seq { \@@_ld_dot:nn ##1 }
+    \tc_draw_end:
+  }
+\cs_new_protected:Npn \@@_ld_corner:nn #1#2
+  { \tl_put_right:Nn \l_@@_ld_tl { ( #1 , #2 ) ; } }
+\cs_new_protected:Npn \@@_ld_dot:nn #1#2
+  { \tc_draw_point:nnn { point } { ( #1 , #2 ) } { } }
+\cs_new_protected:Npn \@@_ld_points:n #1
+  {
+    \seq_clear:N \l_@@_ld_seq
+    \tl_set:Ne \l_@@_ld_tl { \tc_object_item:n {#1} }
+    \tl_set:Ne \l_@@_ld_tl { \tl_to_str:V \l_@@_ld_tl }
+    \regex_replace_all:nnN { [\{\}\s+] } { } \l_@@_ld_tl
+    \regex_extract_all:NVN \c_@@_lt_pair_regex \l_@@_ld_tl
+      \l_@@_g_mt_seq
+    \int_step_inline:nnnn { 1 } { 3 } { \seq_count:N \l_@@_g_mt_seq }
+      {
+        \seq_put_right:Ne \l_@@_ld_seq
+          {
+            { \seq_item:Nn \l_@@_g_mt_seq { ##1 + 1 } }
+            { \seq_item:Nn \l_@@_g_mt_seq { ##1 + 2 } }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ld_fit:nn #1#2
+  {
+    \fp_set:Nn \l_@@_ld_xa_fp { min ( \l_@@_ld_xa_fp , #1 ) }
+    \fp_set:Nn \l_@@_ld_xb_fp { max ( \l_@@_ld_xb_fp , #1 ) }
+    \fp_set:Nn \l_@@_ld_ya_fp { min ( \l_@@_ld_ya_fp , #2 ) }
+    \fp_set:Nn \l_@@_ld_yb_fp { max ( \l_@@_ld_yb_fp , #2 ) }
+  }
+% The window is never higher than wide.
+\cs_new_protected:Npn \@@_ld_window:
+  {
+    \fp_set:Nn \l_@@_ld_gap_fp
+      {
+        max ( 0 , ( \l_@@_ld_yb_fp - \l_@@_ld_ya_fp
+          - \l_@@_ld_xb_fp + \l_@@_ld_xa_fp ) / 2 )
+      }
+    \tc_draw_begin:e
+      {
+        \fp_eval:n { \l_@@_ld_xa_fp - \l_@@_ld_gap_fp - 0.7 } ,
+        \fp_eval:n { \l_@@_ld_xb_fp + \l_@@_ld_gap_fp + 0.7 } ,
+        \fp_eval:n { \l_@@_ld_ya_fp - 0.7 } ,
+        \fp_eval:n { \l_@@_ld_yb_fp + 0.7 }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

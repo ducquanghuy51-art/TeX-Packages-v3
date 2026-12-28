@@ -1,0 +1,250 @@
+% Bản mẫu đầy đủ của school-11-ib-physics: văn bản viết bằng Book*, xen các thành phần chỉ gói này có.
+% modes: teacher
+\documentclass[style=school-11-ib-physics,mode=teacher]{tsbook}
+\BookSetup{
+  title={Vật lý IB},
+  subtitle={Đo lường và chuyển động},
+  author={Nhóm Biên soạn},
+  year=2026
+}
+\begin{document}
+\BookCover
+\BookToc
+
+\ibtocgroup{Phần chung}
+\BookChapter[short={Đo lường}, intro={Mọi kết luận trong vật lý dựa trên phép đo, và phép đo nào cũng có sai số.}]{Đo lường và sai số}
+
+\begin{BookObjectives}
+  \item Viết được đơn vị dẫn xuất theo các đơn vị cơ bản.
+  \item Ghi kết quả đo kèm sai số tuyệt đối và sai số tương đối.
+  \item Đọc được sai số từ đồ thị thực nghiệm.
+\end{BookObjectives}
+
+\BookSection[intro={một con số chỉ có nghĩa khi đi cùng đơn vị}]{Đại lượng và đơn vị}
+Một phép đo so sánh đại lượng cần đo với một \ibkey{đơn vị}. Hệ SI chọn bảy đơn vị cơ bản; mọi đơn vị khác là \ibkey{đơn vị dẫn xuất}.
+
+\BookSubsection{Đơn vị dẫn xuất}
+Đơn vị của lực suy ra từ định luật thứ hai của Newton:
+\ibeq{\ibvec{F} = m\ibvec{a}}
+Vì vậy một newton bằng $1~\mathrm{kg\,m\,s^{-2}}$. Ba quy tắc khi viết đơn vị:
+\begin{ibbullets}
+  \item \textbf{Chữ đứng:} ký hiệu đơn vị luôn in đứng, ký hiệu đại lượng in nghiêng.
+  \item \textbf{Khoảng cách:} giữa số và đơn vị có một khoảng trắng.
+  \item \textbf{Lũy thừa âm:} viết $\mathrm{m\,s^{-1}}$ thay cho nhiều dấu gạch chéo.
+\end{ibbullets}
+
+\ibtablefloat{Một số đơn vị dẫn xuất thường gặp}{%
+\begin{ibtable}[dense=relaxed,width=column]{L{340}L{273}L{400}}%
+  {Đại lượng & Đơn vị & Theo đơn vị cơ bản}
+Lực & N & $\mathrm{kg\,m\,s^{-2}}$ \\
+Năng lượng & J & $\mathrm{kg\,m^{2}\,s^{-2}}$ \\
+Công suất & W & $\mathrm{kg\,m^{2}\,s^{-3}}$ \\
+\end{ibtable}}
+
+\ibhthree{Bậc độ lớn}
+Bậc độ lớn là lũy thừa của 10 gần nhất với giá trị. Bán kính nguyên tử cỡ $10^{-10}~\mathrm{m}$, bán kính Trái Đất cỡ $10^{7}~\mathrm{m}$.
+
+\ibhfour{Ước lượng nhanh}
+Làm tròn từng thừa số về một chữ số có nghĩa rồi mới nhân. Cách này đủ để phát hiện một phép tính sai hàng chục lần.
+
+\BookNote[kind=warning]{Đổi hết về đơn vị cơ bản trước khi thay số vào công thức.}
+
+\BookSection[intro={sai số cho biết có thể tin con số tới đâu}]{Sai số của phép đo}
+\begin{BookDefinition}[title={Sai số tương đối}]
+  Nếu kết quả đo là $x \pm \Delta x$ thì $\Delta x$ là sai số tuyệt đối và $\Delta x / x$ là sai số tương đối.
+\end{BookDefinition}
+
+Khi nhân hoặc chia hai đại lượng, các sai số tương đối cộng lại:
+\begin{ibbandbox}
+  \ibbandeq{y = \frac{ab}{c} \quad\Rightarrow\quad \frac{\Delta y}{y} = \frac{\Delta a}{a} + \frac{\Delta b}{b} + \frac{\Delta c}{c}}
+\end{ibbandbox}
+
+\begin{BookExample}[title={Sai số của vận tốc}]
+  Một xe đi quãng đường $s = 2{,}00 \pm 0{,}02~\mathrm{m}$ trong thời gian $t = 4{,}0 \pm 0{,}1~\mathrm{s}$. Tính vận tốc kèm sai số.
+  \begin{BookSolution}
+    Vận tốc trung bình của xe là
+    \ibboxeq{v = \frac{s}{t} = \frac{2{,}00}{4{,}0} = 0{,}50~\mathrm{m\,s^{-1}}}
+    Sai số tương đối bằng tổng hai sai số tương đối:
+    \ibboxeq{\frac{\Delta v}{v} = 0{,}01 + 0{,}025 = 0{,}035}
+    Vậy $v = 0{,}50 \pm 0{,}02~\mathrm{m\,s^{-1}}$.
+  \end{BookSolution}
+\end{BookExample}
+
+\begin{BookFigure}[caption={Vận tốc của xe theo thời gian. Ô xám là vùng sai số của từng điểm đo.}]
+  \begin{tikzpicture}
+    \begin{axis}[ibplot, ibsize={620}{400}, xmin=0, xmax=5, ymin=0, ymax=10,
+      xtick={0,1,2,3,4,5}, ytick={0,2,4,6,8,10}, minor tick num=1,
+      xlabel={$t$/s}, ylabel={$v$/m\,s$^{-1}$}]
+      \iberrorpoint{1}{2}{0.12}{0.4}
+      \iberrorpoint{2}{4.1}{0.12}{0.4}
+      \iberrorpoint{3}{5.8}{0.12}{0.4}
+      \iberrorpoint{4}{8.1}{0.12}{0.4}
+      \addplot[ibfit, domain=0:4.8] {2*x};
+    \end{axis}
+  \end{tikzpicture}
+\end{BookFigure}
+
+Đường thẳng tốt nhất đi qua mọi ô sai số. Độ dốc của nó là gia tốc của xe.
+
+\ibfigurepair{Kết quả chụm nhưng lệch: sai số hệ thống}{%
+  \ibpart{a}{\begin{tikzpicture}[x=1bp,y=1bp]
+    \fill[ibC2!12] (0,0) rectangle (190,110);
+    \foreach \r in {15,30,45} \draw[ibC2, line width=0.8pt] (95,55) circle (\r);
+    \foreach \x/\y in {118/78,122/74,116/72,121/80} \fill[ibC4] (\x,\y) circle (2.4);
+  \end{tikzpicture}}}%
+  {Kết quả tản quanh tâm: sai số ngẫu nhiên}{%
+  \ibpart{b}{\begin{tikzpicture}[x=1bp,y=1bp]
+    \fill[ibC2!12] (0,0) rectangle (190,110);
+    \foreach \r in {15,30,45} \draw[ibC2, line width=0.8pt] (95,55) circle (\r);
+    \foreach \x/\y in {70/70,112/38,118/76,82/28} \fill[ibC4] (\x,\y) circle (2.4);
+  \end{tikzpicture}}}
+
+\begin{ibnos}{Đơn vị thay đổi theo hiểu biết}
+  Mét từng được định nghĩa bằng một thanh kim loại, rồi bằng bước sóng ánh sáng, nay bằng tốc độ ánh sáng trong chân không. Mỗi lần đổi, phép đo lặp lại được ở nhiều nơi hơn.
+
+  Từ năm 2019, mọi đơn vị cơ bản đều dựa trên các hằng số tự nhiên.
+\end{ibnos}
+
+\begin{ibtok}{Phép đo và sự thật}
+  \ibtoklead{Có giá trị thật của một đại lượng hay không nếu không phép đo nào chạm tới được?}
+  Người làm thí nghiệm chỉ nêu một khoảng giá trị và mức tin cậy. Hãy bàn xem điều đó làm kiến thức khoa học yếu đi hay mạnh lên.
+\end{ibtok}
+
+\begin{BookExercise}[title={Đo lường và sai số}]
+  \begin{BookQuestion}
+    Viết đơn vị của áp suất theo các đơn vị cơ bản.
+    \BookAnswer{$\mathrm{kg\,m^{-1}\,s^{-2}}$}
+  \end{BookQuestion}
+  \begin{BookQuestion}
+    Cạnh của một khối lập phương đo được $20{,}0 \pm 0{,}1~\mathrm{mm}$.
+    \begin{BookParts}
+      \item Tính sai số tương đối của cạnh.
+      \item Tính sai số tương đối của thể tích.
+    \end{BookParts}
+    \begin{BookSolution}
+      Sai số tương đối của cạnh là $0{,}5\,\%$; của thể tích là $3 \times 0{,}5\,\% = 1{,}5\,\%$.
+    \end{BookSolution}
+  \end{BookQuestion}
+\end{BookExercise}
+
+\begin{ibpanel}{Góc nhìn\\mở rộng}{Đo thời gian}
+  Đồng hồ quả lắc dựa trên dao động đều đặn của con lắc. Đồng hồ nguyên tử dựa trên bức xạ của nguyên tử xesi.
+  \begin{ibpanelq}
+    \item Nêu một nguyên nhân làm đồng hồ quả lắc chạy sai.
+    \item So sánh đồng hồ quả lắc với đồng hồ thạch anh:
+      \begin{ibpanelparts}
+        \item về độ chính xác
+        \item về giá thành.
+      \end{ibpanelparts}
+  \end{ibpanelq}
+\end{ibpanel}
+
+\begin{BookSummary}
+  Kết quả đo gồm giá trị, sai số và đơn vị. Khi nhân chia, cộng các sai số tương đối; khi cộng trừ, cộng các sai số tuyệt đối.
+\end{BookSummary}
+
+\ibtocgroup{Phần tự chọn}
+\ibtocoption{A}
+\BookChapter[short={Chuyển động}, intro={Từ đồ thị vận tốc đọc được cả gia tốc lẫn quãng đường.}]{Chuyển động thẳng}
+
+\BookSection[intro={diện tích dưới đồ thị là độ dời}]{Đồ thị chuyển động}
+
+\begin{ibfigureside}[mode=M5]{Đồ thị vận tốc của chuyển động nhanh dần đều}{%
+  \begin{tikzpicture}[x=1bp,y=1bp]
+    \fill[ibC2!12] (0,0) rectangle (165,105);
+    \fill[ibCyan!35] (25,20) -- (135,80) -- (135,20) -- cycle;
+    \draw[-latex] (25,20) -- (155,20) node[below left] {$t$};
+    \draw[-latex] (25,20) -- (25,98) node[below right] {$v$};
+    \draw[ibC4, line width=1.2pt] (25,20) -- (135,80);
+  \end{tikzpicture}}
+  Khi gia tốc không đổi, đồ thị vận tốc theo thời gian là một đường thẳng. Độ dốc của đường thẳng là gia tốc.
+
+  Phần diện tích giữa đường thẳng và trục thời gian là độ dời. Với vật xuất phát từ trạng thái nghỉ, đó là diện tích một tam giác.
+\end{ibfigureside}
+
+\begin{BookTheorem}[title={Độ dời khi gia tốc không đổi}]
+  Vật có vận tốc đầu $u$ và gia tốc không đổi $a$ thì sau thời gian $t$ có độ dời $s = ut + \tfrac12 at^{2}$.
+\end{BookTheorem}
+
+\ibtablepair{Xe thứ nhất}{%
+\begin{ibtable}[dense=compact,width=natural]{kkkk}{$t$/s & 0 & 1 & 2}
+$s$/m & 0 & 1 & 4 \\
+\end{ibtable}}{Xe thứ hai}{%
+\begin{ibtable}[dense=compact,width=natural]{kkkk}{$t$/s & 0 & 1 & 2}
+$s$/m & 0 & 2 & 4 \\
+\end{ibtable}}
+
+Hai xe cùng đi được 4~m sau 2~s, nhưng chỉ xe thứ hai chuyển động đều.
+
+\begin{BookExam}[title={Câu hỏi kiểu đề thi}]
+  \ibexampaper{Đề 1}
+  \begin{BookQuestion}[type=mcq]
+    Đồ thị cho biết trọng lượng $P$ của các vật có khối lượng $m$. Độ dốc của đồ thị là
+    \begin{center}
+      \begin{tikzpicture}
+        \begin{axis}[ibplot exam, xmin=0, xmax=5, ymin=0, ymax=50,
+          xtick={0,1,2,3,4,5}, ytick={0,10,...,50}, xlabel={$m$/kg}, ylabel={$P$/N}]
+          \addplot[domain=0:4.6] {10*x};
+          \iberrorcross{1}{10}{0.15}{2}
+          \iberrorcross{2}{20}{0.15}{2}
+          \iberrorcross{4}{40}{0.15}{2}
+        \end{axis}
+      \end{tikzpicture}
+    \end{center}
+    \BookChoice{khối lượng của Trái Đất}
+    \BookChoice[correct]{gia tốc rơi tự do}
+    \BookChoice{công của trọng lực}
+    \BookChoice{thế năng của vật}
+  \end{BookQuestion}
+  \begin{BookQuestion}[type=mcq]
+    Một xe tăng tốc đều từ trạng thái nghỉ với gia tốc $2~\mathrm{m\,s^{-2}}$. Độ dời sau 3~s là
+    \BookChoice{3 m}
+    \BookChoice{6 m}
+    \BookChoice[correct]{9 m}
+    \BookChoice{18 m}
+  \end{BookQuestion}
+  \ibcredit{Nhóm Biên soạn}
+\end{BookExam}
+
+\ibtocgroup{Phần cuối sách}
+\ibtocnote{Bài làm thêm và dữ liệu thí nghiệm: \iburl{www.example.org/vat-ly}.}
+\BookPrintAnswers
+
+\ibbackmattertitle{Thuật ngữ}
+\begin{ibbackcolumns}{2}
+  \ibglnote{Từ in đậm trong bài được giải nghĩa ở đây}
+  \ibglletter{B}
+  \ibgl{Bậc độ lớn}{Lũy thừa của 10 gần nhất với một giá trị.}
+  \ibglletter{G}
+  \ibgl{Gia tốc}{Độ biến thiên vận tốc trong một đơn vị thời gian.}
+  \ibglsub{Đơn vị: $\mathrm{m\,s^{-2}}$.}
+  \columnbreak
+  \ibgllevel{Phần nâng cao}
+  \ibglletter{S}
+  \ibgl{Sai số hệ thống}{Sai số lệch về một phía, không giảm khi đo nhiều lần.}
+  \ibgl{Sai số ngẫu nhiên}{Sai số tản về hai phía, giảm khi lấy trung bình.}
+\end{ibbackcolumns}
+
+\ibbackmattertitle[origin=text]{Nguồn tư liệu}
+\begin{ibcredits}
+  \ibcreditentry{4}{trái}{Nhóm Biên soạn}
+  \ibcreditalso{phải}{Phòng thí nghiệm của trường}
+  \ibcreditentry{8}{}{Dữ liệu đo của học sinh}
+\end{ibcredits}
+
+\ibbackmattertitle{Chỉ mục}
+\begin{ibbackcolumns}{3}
+  \ibindexstyle
+  \ibixletter{Đ}
+  \ibix{đơn vị}{4}
+  \ibixsub{cơ bản}{4}
+  \ibixsub{dẫn xuất}{4, 5}
+  \columnbreak
+  \ibixletter{G}
+  \ibix{gia tốc}{6, 8}
+  \columnbreak
+  \ibixletter{S}
+  \ibix{sai số}{5--6}
+  \ibixsee{sai lệch}{sai số}
+\end{ibbackcolumns}
+\end{document}

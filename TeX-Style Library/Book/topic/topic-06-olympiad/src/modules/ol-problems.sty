@@ -1,0 +1,161 @@
+%% ol-problems.sty -- topic-06-olympiad: bài toán mẫu, động cơ, trình bày đặc thù
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ol-problems}[2026/11/16 v3.1.1 topic-06-olympiad: problems]
+
+%% --------------------------------------------------------------------------
+%% 7E. [MODULE 3 - PHẦN 1] BÀI TOÁN OLYMPIC MẪU & PHÂN TÍCH ĐỘNG CƠ TƯ DUY
+%%     olympproblem  : đề bài có huy hiệu, nguồn đề, độ khó MOHS / sao
+%%     motivation    : khung phân tích ý tưởng, dùng cùng \olwalkstep
+%%     postmortem    : bình luận mở rộng sau lời giải
+%%     Bài toán dùng chung bộ đếm olthm (đánh số liên thông 1.1, 1.2, ...).
+%% --------------------------------------------------------------------------
+
+% --- 7E.1 Bài toán trọng tâm
+\def\ol@pmohs{}\def\ol@pstars{}\def\ol@ptag{}\def\ol@psrc{}
+\newcommand{\ol@pips}[1]{%
+  \pgfmathtruncatemacro{\ol@pn}{min(10,ceil(#1/5))}%
+  \foreach \ol@pi in {1,...,10}{%
+    \ifnum\ol@pi>\ol@pn\textcolor{olSlate!30}{\rule{1.3mm}{1.3mm}}%
+    \else\textcolor{olCrimson}{\rule{1.3mm}{1.3mm}}\fi
+    \ifnum\ol@pi<10\hspace{0.5pt}\fi}%
+}
+\newcommand{\ol@stars}[1]{%
+  \foreach \ol@pi in {1,...,5}{%
+    \ifnum\ol@pi>#1\textcolor{olSlate!35}{$\bigstar$}\else\textcolor{olCrimson}{$\bigstar$}\fi}%
+}
+\newcommand{\ol@difficulty}{%
+  \ol@ifdefempty{\ol@pmohs}{%
+    \ol@ifdefempty{\ol@pstars}{}{\ol@stars{\ol@pstars}}%
+  }{%
+    {\scriptsize\bfseries\color{olSlate}MOHS}\,{\small\bfseries\color{olCrimson}\ol@pmohs M}\;\ol@pips{\ol@pmohs}%
+  }%
+}
+\newcommand{\ol@probheader}{%
+  {\bfseries\color{olNavy}BÀI TOÁN~\theolthm}\enspace
+  {\setlength{\fboxrule}{0.7pt}\setlength{\fboxsep}{2.5pt}%
+   \fcolorbox{olCrimson}{white}{\textcolor{olCrimson}{\bfseries\footnotesize\strut\ol@psrc}}}%
+  \ol@ifdefempty{\ol@ptag}{}{\enspace{\itshape\small\color{olSlate}\ol@ptag}}%
+  \hfill\ol@difficulty
+}
+%  \begin{ol@problem}[mohs=25, tag={Hình học}]{IMO 2008 Problem 1}  ...đề bài...  \end{ol@problem}
+%  (có thể dùng stars=3 thay cho mohs)
+\newenvironment{ol@problem}[2][]{%
+  \def\ol@pmohs{}\def\ol@pstars{}\def\ol@ptag{}%
+  \ol@setprobkeys{#1}%
+  \def\ol@psrc{#2}%
+  \refstepcounter{olthm}%
+  \tcolorbox[olymp box/base, olymp box/framed, olymp box/head,
+    left=10pt,right=10pt,top=7pt,bottom=7pt,
+    before skip=\ol@boxskip, after skip=\ol@boxskipminor,
+    title={\ol@probheader}]%
+  \normalfont\setlength{\parindent}{0pt}\setlength{\parskip}{3pt plus 1pt}%
+}{%
+  \endtcolorbox
+}
+
+% --- 7E.2 Khung phân tích động cơ tư duy
+\newtcolorbox{olmotivation}[1][\ol@tx{motivation}{Phân tích \& Động cơ tư duy}]{%
+  olymp box/minor,
+  frame hidden, boxrule=0pt, colback=olCream,
+  borderline west={0.5pt}{0pt}{olTeal},
+  borderline west={0.5pt}{2.6pt}{olTeal},
+  left=15pt, right=10pt, top=7pt, bottom=7pt,
+  before upper={\small\linespread{1.22}\selectfont\setlength{\parindent}{0pt}%
+    \setlength{\parskip}{4pt plus 1pt}%
+    {\bfseries\color{olTeal}$\lozenge$\ #1}\par\vspace{1pt}},
+}
+%  \olwalkstep{số}{tiêu đề bước}  -- đặt trong motivation
+\NewDocumentCommand{\olwalkstep}{+m +m}{%
+  \par\addvspace{5pt plus 2pt}\noindent
+  \tikz[baseline=(olws.base)]\node[circle,fill=olTeal,text=white,inner sep=1pt,
+    minimum size=4.2mm,font=\scriptsize\bfseries] (olws) {#1};%
+  \enspace{\bfseries\color{olTeal}#2}\par\nopagebreak[3]\vspace{1pt}%
+}
+
+% --- 7E.3 Bình luận mở rộng sau lời giải
+\newtcolorbox{olpostmortem}[1][\ol@tx{postmortem}{Bình luận mở rộng \& Lịch sử bài toán}]{%
+  olymp box/major, olymp box/label,
+  colback=olBgPost, colframe=olFramePost, boxrule=0.45pt,
+  attach boxed title to top left={xshift=10pt,yshift=-2.6mm},
+  title={#1},
+  left=11pt, right=10pt, top=11pt, bottom=7pt,
+  before upper={\small\linespread{1.15}\selectfont\setlength{\parindent}{0pt}%
+    \setlength{\parskip}{3pt plus 1pt}},
+}
+
+%% --------------------------------------------------------------------------
+%% 7F. [MODULE 3 - PHẦN 2] CẤU TRÚC TRÌNH BÀY ĐẶC THÙ: PHƯƠNG TRÌNH HÀM,
+%%     ĐÁNH GIÁ MẤU CHỐT, XÂY DỰNG CẤU HÌNH CỰC TRỊ TỔ HỢP
+%% --------------------------------------------------------------------------
+
+% Sao độ khó vẽ bằng TikZ (Latin Modern Math không có glyph U+2605): ghi đè \ol@stars của mục 7E.
+\usetikzlibrary{shapes.geometric}
+\newcommand{\ol@starglyph}[1]{%
+  \tikz[baseline=-0.55ex]\node[star,star points=5,star point ratio=2.3,inner sep=0pt,
+    minimum size=2.7mm,fill=#1,draw=none]{};}
+\renewcommand{\ol@stars}[1]{%
+  \foreach \ol@pi in {1,...,5}{%
+    \ifnum\ol@pi>#1\ol@starglyph{olSlate!30}\else\ol@starglyph{olCrimson}\fi
+    \ifnum\ol@pi<5\hspace{0.8pt}\fi}%
+}
+
+% --- 7F.1 Phương trình hàm: bảng phép thế thẳng cột
+%  \begin{olfeqlist}[P(x,y)]
+%    \olfeqsub{x \gets 0, y \gets f(x)}{f(f(x)) = x^2}
+%    \olfeqsub[nhãn]{...}{...}          % nhãn tuỳ chọn để \ref
+%  \end{olfeqlist}
+%  Cột 1: số thứ tự (reset theo từng bài toán/định lý); cột 2: phép thế (căn phải);
+%  mũi tên thẳng hàng; cột 4: hệ quả (căn trái).
+\newcounter{olfeq}[olthm]
+\renewcommand{\theolfeq}{\arabic{olfeq}}
+\newenvironment{olfeqlist}[1][P(x,y)]{%
+  \par\addvspace{6pt plus 2pt}\noindent
+  \renewcommand{\arraystretch}{1.4}%
+  \def\ol@feqname{#1}%
+  \begin{tabular}{@{}l r c l@{}}
+  & {\scriptsize\itshape\color{olSlate}\ol@tx{feqsub}{Phép thế trong} $\ol@feqname$} &
+  & {\scriptsize\itshape\color{olSlate}\ol@tx{feqthen}{Hệ quả suy ra}}\\
+  \noalign{{\color{olSlate!45}\hrule height 0.4pt}}
+}{%
+  \end{tabular}\par\addvspace{6pt plus 2pt}%
+}
+\newcommand{\olfeqsub}[3][]{%
+  \refstepcounter{olfeq}\ol@ifblank{#1}{}{\label{#1}}%
+  \textcolor{olTeal}{\bfseries(\theolfeq)}\ \ & $#2$ & $\Longrightarrow$\quad & $#3$ \\
+}
+
+% --- 7F.2 Khung đánh giá mấu chốt
+\newtcolorbox{ol@keyestimate}[1]{%
+  olymp box/major, olymp keyeffect,
+  colback=white, colframe=olKeyFrame, boxrule=1pt,
+  attach boxed title to top left={xshift=12pt,yshift=-2.7mm},
+  boxed title style={colback=olKeyBg,colframe=olKeyFrame,boxrule=\ol@titlerule,sharp corners,
+    left=7pt,right=7pt,top=2pt,bottom=2pt},
+  title={ĐÁNH GIÁ MẤU CHỐT\ $\cdot$\ #1}, coltitle=olKeyFg, fonttitle=\bfseries\footnotesize,
+  left=12pt, right=12pt, top=12pt, bottom=7pt,
+  before upper={\setlength{\parindent}{0pt}\setlength{\parskip}{3pt plus 1pt}},
+}
+
+% --- 7F.3 Xây dựng cấu hình cực trị tổ hợp: Phần 1 (chặn) và Phần 2 (đạt dấu bằng)
+%  \begin{olconstruction}{mục tiêu}
+%    \olconbound{$\ge k$}   ... chứng minh chặn ...
+%    \olconattain{$= k$}    ... chỉ ra cấu hình ...
+%    \olconconclude{kết luận}
+%  \end{olconstruction}
+\newtcolorbox{olconstruction}[1]{%
+  olymp box/major, olymp box/head,
+  colback=white, colframe=olNavy!55, boxrule=0.5pt,
+  title={\bfseries \ol@tx{construction}{XÂY DỰNG CẤU HÌNH}\ $\cdot$\ \normalfont #1},
+  left=10pt, right=10pt, top=7pt, bottom=7pt,
+  before upper={\setlength{\parindent}{0pt}\setlength{\parskip}{3pt plus 1pt}},
+}
+\newcommand{\ol@conband}[4]{%
+  \par\addvspace{8pt plus 2pt}\noindent
+  \ol@tintbox{#1!13}{%
+    \strut\textcolor{#1}{\bfseries\footnotesize #2}\enspace{\bfseries\small #3}\hfill{\small #4}\strut}%
+  \par\nopagebreak[4]\vspace{4pt}%
+}
+\NewDocumentCommand{\olconbound}{O{\ol@tx{bound}{Chứng minh chặn}} +m}{\ol@conband{olTeal}{\ol@tx{partone}{PHẦN 1}}{#1}{#2}}
+\NewDocumentCommand{\olconattain}{O{\ol@tx{attain}{Cấu hình đạt dấu bằng}} +m}{\ol@conband{olCrimson}{\ol@tx{parttwo}{PHẦN 2}}{#1}{#2}}
+\NewDocumentCommand{\olconconclude}{+m}{\ol@conband{olNavy}{\ol@tx{conclusion}{KẾT LUẬN}}{#1}{}}
+\endinput

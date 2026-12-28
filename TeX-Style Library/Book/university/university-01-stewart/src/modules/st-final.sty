@@ -1,0 +1,61 @@
+%% st-final.sty -- university-01-stewart: hook và tích hợp cuối gói
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{st-final}[2026/11/04 v4.11 university-01-stewart: final]
+
+%% ============================================================================
+%% [M14] KHỞI TẠO, HOOK VÀ TÍCH HỢP CUỐI GÓI
+%% Vai trò: Đăng ký hook/lệnh vá, hoàn tất PDF.
+%% Công khai: Không thêm giao diện soạn nội dung.
+%% Sở hữu: Hook phông, reset số câu, kiểu trang; metadata hyperref.
+%% Phụ thuộc: M01--M13 đã định nghĩa; marginfix vẫn nạp AtEndOfPackage theo M01.
+%% Kiểm chứng: Đối chiếu hình, chữ, số, mục lục, liên kết trước/sau.
+%% ============================================================================
+
+% -- [14.01] Hook và lệnh vá tập trung
+\AddToHook{cmd/fontsize/before}{\let\st@activerole\@empty}
+\AddToHook{cmd/rmfamily/after}{\st@reapplyreading}
+\AddToHook{cmd/sffamily/after}{\st@reapplyreading}
+\AddToHook{cmd/ttfamily/after}{\st@reapplyreading}
+\AddToHook{cmd/normalfont/after}{\st@reapplyreading}
+\pretocmd{\st@do@section}{\setcounter{stq}{0}}{}{}   % each lesson restarts at Cau 1
+\AtBeginEnvironment{stmodeling}{\par\Needspace*{5\baselineskip}}
+\AtBeginEnvironment{stproject}{\par\Needspace*{5\baselineskip}}
+\AtBeginEnvironment{stdiscovery}{\par\Needspace*{5\baselineskip}}
+% Extend header and footer rules across the margin column
+\AtBeginDocument{%
+  \setlength{\st@mpw}{\marginparsep}%
+  \addtolength{\st@mpw}{\marginparwidth}%
+  \if@twoside
+    \fancyhfoffset[LE,RO]{\st@mpw}%
+  \else
+    \fancyhfoffset[R]{\st@mpw}%
+  \fi
+  \pagestyle{stewart}%
+}
+
+% -- [14.02] hyperref và tên tham chiếu
+%% ---- 56. hyperref (tai cuoi cung; bo qua neu nguoi dung da tai) --------------
+%  hidelinks : khong ve khung/mau quanh lien ket (giu nguyen thiet ke Stewart)
+\@ifpackageloaded{hyperref}{}{%
+  \RequirePackage[hidelinks,unicode,pdfpagelabels,plainpages=false]{hyperref}}
+
+
+\providecommand*{\toclevel@stchapter}{0}
+\providecommand*{\toclevel@stsec}{1}
+\providecommand*{\toclevel@stsub}{2}
+\providecommand*{\theHstex}{}
+\renewcommand*{\theHstex}{\arabic{stanchor}}
+\providecommand*{\theHstthm}{}
+\renewcommand*{\theHstthm}{\arabic{stanchor}}
+\providecommand*{\theHstformula}{}
+\renewcommand*{\theHstformula}{\arabic{stanchor}}
+\providecommand*{\theHequation}{}
+\renewcommand*{\theHequation}{\arabic{stchapterid}.\arabic{stsectionid}.\arabic{equation}}
+\providecommand*{\theHstq}{}
+\renewcommand*{\theHstq}{\the\st@sid}
+\providecommand*{\st@exautorefname}{Ví dụ}
+\providecommand*{\st@thmautorefname}{Mục lý thuyết}
+\providecommand*{\st@chapteridautorefname}{Chương}
+\providecommand*{\st@sectionidautorefname}{Bài}
+\providecommand*{\st@qautorefname}{Câu}
+\endinput

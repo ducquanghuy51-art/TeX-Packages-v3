@@ -1,0 +1,150 @@
+%% cn-boxes.sty -- notebook-07-cornell: đề mục, hộp công thức, hộp cảnh báo
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesExplPackage{cn-boxes}{2026/11/17}{3.0}{notebook-07-cornell: boxes}
+
+%% ----------------------------------------------------------------------
+%% 9. Content helpers: section heading, formula box, caution box
+%% ----------------------------------------------------------------------
+\dim_const:Nn \c__cn_grid_step_dim { 5mm }
+\box_new:N \l__cn_section_box
+\dim_new:N \l__cn_section_height_dim
+\NewDocumentCommand \cn@section { m }
+  {
+    \par
+    \group_begin:
+      \vbox_set:Nn \l__cn_section_box
+        {
+          \dim_set:Nn \hsize { \linewidth }
+          \@parboxrestore
+          \noindent {\sffamily\bfseries\large\color{cnPrimary}#1}\par
+          \nointerlineskip
+          \hbox{\textcolor{cnAccent}{\rule[2pt]{1.1cm}{1.6pt}}}
+        }
+      % One-line headings take 10 mm; longer ones take whole grid steps.
+      \dim_set:Nn \l__cn_section_height_dim
+        {
+          \c__cn_grid_step_dim *
+            \int_max:nn {2}
+              {
+                \int_div_truncate:nn
+                  {
+                    \dim_to_decimal_in_sp:n
+                      {
+                        \box_ht:N \l__cn_section_box + \box_dp:N \l__cn_section_box
+                        + \c__cn_grid_step_dim - 1sp
+                      }
+                  }
+                  { \dim_to_decimal_in_sp:n { \c__cn_grid_step_dim } }
+              }
+        }
+      \mode_if_inner:F
+        { \Needspace*{\dim_eval:n { \l__cn_section_height_dim + \baselineskip }} }
+      \nointerlineskip
+      \tex_moveright:D \@totalleftmargin
+      \vbox_to_ht:nn { \l__cn_section_height_dim }
+        { \vfil \box_use_drop:N \l__cn_section_box \vfil }
+      \nobreak
+    \group_end:
+  }
+
+\tcbset{
+  cornell~grid~snap/.code={
+    \bool_if:NT \g__cn_grid_snap_bool
+      { \pgfkeysalso{beforeafter~skip=5mm} }
+  },
+  stack-on-narrow/.code={
+    \dim_compare:nNnTF { \linewidth } < {10cm}
+      { \pgfkeysalso{sidebyside=false,breakable} }
+      { \pgfkeysalso{sidebyside} }
+  }
+}
+
+\tcbset{
+  cornell~formula~rail/.code={
+    \bool_if:NTF \g__cn_bw_bool
+      { \pgfkeysalso{borderline~west={2.5pt}{0pt}{black}} }
+      { \pgfkeysalso{borderline~west={#1}{0pt}{cnAccent}} }
+  },
+  cornell~warning~rail/.code={
+    \bool_if:NTF \g__cn_bw_bool
+      { \pgfkeysalso{borderline~west={1.2pt}{0pt}{black},borderline~west={1.2pt}{2.4pt}{black}} }
+      { \pgfkeysalso{borderline~west={#1}{0pt}{cnWarn}} }
+  },
+  cornell~tip~rail/.code={
+    \bool_if:NTF \g__cn_bw_bool
+      { \pgfkeysalso{borderline~west={2.2pt}{0pt}{black,dashed}} }
+      { \pgfkeysalso{borderline~west={2.5pt}{0pt}{cnPrimary}} }
+  }
+}
+\cs_new:Npn \__cn_warn_icon_if_print:
+  { \bool_if:NT \g__cn_bw_bool { \cn@iconwarn\enspace } }
+
+\newtcolorbox{cn@formula}[1][]{enhanced,breakable,sharp~corners,~
+  colback=cnAccent!4!white,colframe=cnAccent,boxrule=0pt,frame~hidden,~
+  cornell~formula~rail=2.4pt,~
+  left=9pt,right=6pt,top=5pt,bottom=5pt,before~skip=7pt,after~skip=7pt,~cornell~grid~snap,~
+  fonttitle=\sffamily\bfseries\small,coltitle=cnAccent,~
+  attach~title~to~upper={\par\vspace{2pt}},#1}~
+\newtcolorbox{cn@warn}[1][]{enhanced,breakable,sharp~corners,~
+  colback=cnWarnBg,colframe=cnWarn,boxrule=0pt,frame~hidden,~
+  cornell~warning~rail=2.4pt,~
+  left=9pt,right=6pt,top=5pt,bottom=5pt,before~skip=7pt,after~skip=7pt,~cornell~grid~snap,~
+  fonttitle=\sffamily\bfseries\small,coltitle=cnWarn,~
+  title={\__cn_warn_icon_if_print: LƯU~Ý},attach~title~to~upper={\par\vspace{2pt}},#1}
+
+%% ======================================================================
+%%  PHASE 2 -- formula cards, warning / tip boxes, graph pad, fill-blank
+%% ======================================================================
+
+%% ----------------------------------------------------------------------
+%% 10. FormulaCard[<code>]{<name>}  +  \cnformulasplit{<math>}{<notes>}
+%% ----------------------------------------------------------------------
+\newtcolorbox{cnformulacard}[2][CT]{enhanced,breakable,sharp~corners,~
+  colback=cnFaint,colframe=cnGrid,boxrule=0.6pt,~
+  cornell~formula~rail=2.5pt,~
+  left=11pt,right=8pt,top=6pt,bottom=6pt,before~skip=8pt,after~skip=8pt,~cornell~grid~snap,~
+  title={#2},fonttitle=\sffamily\bfseries\small,coltitle=cnPrimary,~
+  attach~title~to~upper={\par\vspace{3pt}},~
+  before~upper={\bool_if:NT \g__cn_index_formulas_bool
+    {\tl_set:Ne \l__cn_idx_chapter_tl {\two@digits{\int_use:N \g__cn_active_chapter_int}}%
+     \__cn_index_record:nVnn {formula} \l__cn_idx_chapter_tl {#1} {#2}}},~
+  overlay~unbroken~and~first={%
+    \node[anchor=north~east,xshift=-7pt,yshift=-5pt,fill=cnAccent,text=white,~
+      rounded~corners=4pt,inner~xsep=5pt,inner~ysep=2pt,~
+      font=\sffamily\fontsize{6.5pt}{8pt}\selectfont\bfseries]~
+      at~(frame.north~east)~{#1};}}
+
+\newcommand\cnformulasplit[2]{%
+  \par\noindent
+  \begin{minipage}[c]{0.57\linewidth}\centering #1\end{minipage}%
+  \hfill
+  \begin{minipage}[c]{0.38\linewidth}\raggedright\sffamily\footnotesize
+    \color{cnPrimary!80}#2\end{minipage}\par}
+
+%% ----------------------------------------------------------------------
+%% 11. WatchOutBox[<title>]  /  QuickTipBox[<title>]
+%% ----------------------------------------------------------------------
+\newcommand\cn@iconwarn{%
+  \tikz[baseline=0pt]{%
+    \draw[cnWarn,line~width=0.8pt,line~join=round]~(0,0)~--~(0.4,0)~--~(0.2,0.35)~--~cycle;~
+    \draw[cnWarn,line~width=0.8pt,line~cap=round]~(0.2,0.12)~--~(0.2,0.22);~
+    \fill[cnWarn]~(0.2,0.06)~circle~(0.45pt);}}~
+\newcommand\cn@iconbolt{%
+  \tikz[baseline=0pt]{%
+    \fill[cnAccent]~(0.2,0.36)~--~(0.02,0.14)~--~(0.11,0.14)~--~(0.06,-0.04)~
+      --~(0.26,0.2)~--~(0.15,0.2)~--~cycle;}}
+
+\newtcolorbox{cn@watchoutbox}[1][Bẫy~thường~gặp]{enhanced,breakable,sharp~corners,~
+  colback=cnWarnBg,colframe=cnWarn!35,boxrule=0.6pt,~
+  cornell~warning~rail=2.5pt,~
+  left=11pt,right=8pt,top=6pt,bottom=6pt,before~skip=8pt,after~skip=8pt,~cornell~grid~snap,~
+  title={\cn@iconwarn\enspace #1},fonttitle=\sffamily\bfseries\small,coltitle=cnWarn,~
+  attach~title~to~upper={\par\vspace{3pt}}}
+
+\newtcolorbox{cn@quicktipbox}[1][Mẹo~nhẩm~nhanh]{enhanced,breakable,sharp~corners,~
+  colback=white,colframe=cnGrid,boxrule=0.6pt,~
+  cornell~tip~rail,~
+  left=11pt,right=8pt,top=6pt,bottom=6pt,before~skip=8pt,after~skip=8pt,~cornell~grid~snap,~
+  title={\cn@iconbolt\enspace #1},fonttitle=\sffamily\bfseries\small,coltitle=cnPrimary,~
+  attach~title~to~upper={\par\vspace{3pt}}}
+\endinput

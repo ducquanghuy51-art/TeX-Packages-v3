@@ -1,0 +1,73 @@
+% \iffalse meta-comment
+% Part of fastfunc. Typeset through fastfunc.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a Curve}
+%
+% \cs{CalcDrawCurve} draws a curve sketch on the plane.
+%
+% \begin{function}{\fastfunc_curve_draw:}
+%   \begin{syntax}
+%     \cs{fastfunc_curve_draw:}
+%   \end{syntax}
+%   Called inside a read-only transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a Curve}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastfunc>
+% Both axes keep the same unit, so a circle stays round.
+\cs_new_protected:Npn \fastfunc_curve_draw:
+  {
+    \@@_cv_build:
+    \clist_map_inline:nn { x , y }
+      {
+        \fp_set_eq:cc { l_@@_view_ ##1 a_fp } { l_@@_cv_ ##1 min_fp }
+        \fp_set_eq:cc { l_@@_view_ ##1 b_fp } { l_@@_cv_ ##1 max_fp }
+      }
+    \@@_view_margin:NN \l_@@_view_xa_fp \l_@@_view_xb_fp
+    \@@_view_margin:NN \l_@@_view_ya_fp \l_@@_view_yb_fp
+    \@@_curve_widen:
+    \@@_view_begin:
+    \seq_map_inline:Nn \l_@@_cv_asym_seq
+      { \tc_draw_line:nn { plot.asymptote } {##1} }
+    \seq_map_inline:Nn \l_@@_cv_branch_seq
+      { \tc_draw_path:nn { curve } {##1} }
+    \tc_draw_end:
+  }
+% The figure is never higher than wide, nor flatter than one to three.
+\cs_new_protected:Npn \@@_curve_widen:
+  {
+    \fp_set:Nn \l_@@_view_gap_fp
+      {
+        ( \l_@@_view_yb_fp - \l_@@_view_ya_fp
+          - \l_@@_view_xb_fp + \l_@@_view_xa_fp ) / 2
+      }
+    \fp_compare:nNnT \l_@@_view_gap_fp > { 0 }
+      {
+        \fp_sub:Nn \l_@@_view_xa_fp { \l_@@_view_gap_fp }
+        \fp_add:Nn \l_@@_view_xb_fp { \l_@@_view_gap_fp }
+      }
+    \fp_set:Nn \l_@@_view_gap_fp
+      {
+        ( ( \l_@@_view_xb_fp - \l_@@_view_xa_fp ) / 3
+          - \l_@@_view_yb_fp + \l_@@_view_ya_fp ) / 2
+      }
+    \fp_compare:nNnT \l_@@_view_gap_fp > { 0 }
+      {
+        \fp_sub:Nn \l_@@_view_ya_fp { \l_@@_view_gap_fp }
+        \fp_add:Nn \l_@@_view_yb_fp { \l_@@_view_gap_fp }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

@@ -1,0 +1,207 @@
+%% ob-structure.sty -- exam-05-olympiad: tiêu đề chương, trang phần, bìa, mục lục
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ob-structure}[2026/11/09 v2.1 exam-05-olympiad: structure]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 11. TIÊU ĐỀ CHƯƠNG / MỤC (dùng cho phần mở đầu và phần tra cứu cuối sách)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\titleformat{\chapter}[block]
+  {\normalfont\sffamily\bfseries\huge\color{ob@main}}
+  {\thechapter\hspace{0.5em}}{0pt}{}
+  [\vspace{6pt}{\color{ob@accent}\titlerule[1.6pt]}]
+\titlespacing*{\chapter}{0pt}{0pt}{26pt}
+\titleformat{\section}
+  {\normalfont\sffamily\bfseries\Large\color{ob@main}}{\thesection}{0.7em}{}
+\titleformat{\subsection}
+  {\normalfont\sffamily\bfseries\large\color{ob@main}}{\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{20pt plus 4pt minus 2pt}{9pt plus 2pt}
+\titlespacing*{\subsection}{0pt}{14pt plus 3pt minus 2pt}{6pt plus 2pt}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 12. TRANG PHẦN (\part): đồ hoạ vector, số Phần in chìm cỡ lớn
+%%     Dùng \ob@partdescription{...} (trước \part) để thêm câu trích/mô tả ngắn.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\def\ob@partdesc{}
+\newcommand\ob@partdescription[1]{\gdef\ob@partdesc{#1}}
+\newcommand\ob@trimcoords{%
+  \coordinate (obNW) at ([shift={(\ob@moff,-\ob@moff)}]current page.north west);
+  \coordinate (obNE) at ([shift={(-\ob@moff,-\ob@moff)}]current page.north east);
+  \coordinate (obSW) at ([shift={(\ob@moff,\ob@moff)}]current page.south west);
+  \coordinate (obSE) at ([shift={(-\ob@moff,\ob@moff)}]current page.south east);
+  \coordinate (obBNW) at ([shift={(\ob@slug,-\ob@slug)}]current page.north west);
+  \coordinate (obBNE) at ([shift={(-\ob@slug,-\ob@slug)}]current page.north east);
+  \coordinate (obBSW) at ([shift={(\ob@slug,\ob@slug)}]current page.south west);
+  \coordinate (obBSE) at ([shift={(-\ob@slug,\ob@slug)}]current page.south east);}
+% Tên Phần dài hơn một dòng: thu hẹp cột để hai dòng cân nhau, tránh một từ lẻ.
+% Có \\ trong tên thì tôn trọng cách ngắt của người dùng.
+\newcommand\ob@balancetitle[1]{%
+  \in@{\\}{#1}%
+  \ifin@\else
+    \sbox\@tempboxa{\MakeUppercase{#1}}%
+    \ifdim\wd\@tempboxa>\hsize
+      \ifdim\wd\@tempboxa<2\hsize \hsize=.6\wd\@tempboxa\fi
+    \fi
+  \fi
+  \MakeUppercase{#1}}
+\newcommand\ob@drawpart[2]{%
+  \null
+  \begin{tikzpicture}[remember picture,overlay]
+    \ob@trimcoords
+    \clip (obBSW) rectangle (obBNE);
+    \foreach \r in {2,3,...,12}{%
+      \draw[ob@accent!45,line width=0.25pt] (obNW) circle (\r cm);}
+    \begin{scope}[shift={($(obNE)+(-4.7cm,-4.3cm)$)}]
+      \foreach \i in {0,1,...,8}{%
+        \draw[ob@main!35,line width=0.3pt,rotate=\i*10] (-1.9cm,-1.9cm) rectangle (1.9cm,1.9cm);}
+    \end{scope}
+    \ifx\ob@pnum\@empty\else
+      \node[anchor=south east,inner sep=0pt,text=ob@main!8!white,%
+        font=\fontsize{360}{360}\sffamily\bfseries\selectfont]
+        at ($(obSE)+(-2.2cm,1.0cm)$) {\ob@pnum};
+    \fi
+    \fill[ob@main] ($(obSE |- obBSE)+(-1.1cm,0)$) rectangle (obBNE);
+    \fill[ob@accent] ($(obSE |- obBSE)+(-1.4cm,0)$)
+      rectangle ($(obNE |- obBNE)+(-1.25cm,0)$);
+    \node[anchor=north west,inner sep=0pt,text width=0.62\ob@trimw,align=left]
+      at ($(obNW)+(0.13\ob@trimw,-0.30\ob@trimh)$) {%
+      \ifx\ob@pnum\@empty\else
+        {\sffamily\bfseries\Large\color{ob@accent}\MakeUppercase{\ob@partlabel}\ \ob@pnum\par}%
+        \vspace{8pt}{\color{ob@main}\rule{2.4cm}{1.8pt}}\par\vspace{14pt}%
+      \fi
+      {\spaceskip\z@\xspaceskip\z@\sffamily\bfseries\fontsize{28}{34}\selectfont\color{ob@main}\ob@balancetitle{#1}\par}%
+      \vspace{14pt}{\color{ob@rule}\rule{\linewidth}{0.4pt}}\par\vspace{10pt}%
+      {\itshape\large\color{ob@gray}#2\par}};
+  \end{tikzpicture}}
+\RenewDocumentCommand\part{s o m}{%
+  \cleardoublepage
+  \thispagestyle{empty}%
+  \IfNoValueTF{#2}{\def\ob@ptoc{#3}}{\def\ob@ptoc{#2}}%
+  \IfBooleanTF{#1}{%
+    \def\ob@pnum{}%
+    \markboth{\ob@ptoc}{}%
+    \phantomsection
+  }{%
+    \refstepcounter{part}%
+    \edef\ob@pnum{\thepart}%
+    \markboth{\ob@partlabel\space\thepart\ob@examsep\ob@ptoc}{}%
+    \phantomsection
+    \addcontentsline{toc}{part}{\protect\numberline{\thepart}\ob@ptoc}%
+  }%
+  \ob@drawpart{#3}{\ob@partdesc}%
+  \gdef\ob@partdesc{}%
+  \cleardoublepage}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 13. TRANG BÌA VÀ TRANG BÌA PHỤ
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Khối chữ trên bìa; cỡ tên sách tự giảm cho vừa vùng màu.
+\def\ob@cfs{34}
+\newsavebox\ob@coverbx
+\newif\ifob@coverfit
+\newcommand\ob@coverblock{%
+  {\sffamily\bfseries\footnotesize\color{ob@accent!70!white}\MakeUppercase{\ob@bookedition}\par}%
+  \vspace{14pt}%
+  {\spaceskip\z@\xspaceskip\z@\sffamily\bfseries\fontsize{\ob@cfs}{\the\numexpr\ob@cfs+6\relax}\selectfont\ob@booktitle\par}%
+  \vspace{14pt}{\color{ob@accent}\rule{3cm}{2pt}}\par\vspace{12pt}%
+  {\large\itshape\ob@booksubtitle\par}}
+\newcommand\ob@fitcover{%
+  \ob@coverfitfalse
+  \@for\ob@s:=34,30,26,22,18\do{%
+    \ifob@coverfit\else
+      \let\ob@cfs\ob@s
+      \sbox\ob@coverbx{\parbox[t]{0.78\ob@trimw}{\raggedright\ob@coverblock}}%
+      \ifdim\dimexpr\ht\ob@coverbx+\dp\ob@coverbx\relax<\dimexpr0.53\ob@trimh-12pt\relax
+        \ob@coverfittrue
+      \fi
+    \fi}%
+  \ifob@coverfit\else\ob@warn{longcover}{}{}\fi}
+\newcommand\ob@makecover{%
+  \cleardoublepage
+  \ob@fitcover
+  \thispagestyle{empty}%
+  \null
+  \begin{tikzpicture}[remember picture,overlay]
+    \ob@trimcoords
+    \clip (obBSW) rectangle (obBNE);
+    \coordinate (obCut) at ($(obSW)+(0,0.30\ob@trimh)$);
+    \fill[ob@main] (obBNW) rectangle (obBSE |- obCut);
+    \foreach \r in {2,3,...,14}{%
+      \draw[white!14!ob@main,line width=0.3pt] (obNE) circle (\r cm);}
+    \fill[ob@accent] (obBSW |- obCut)
+      rectangle ($(obBSE |- obCut)+(0,-7pt)$);
+    \node[anchor=north west,inner sep=0pt,text width=0.78\ob@trimw,align=left,text=white]
+      at ($(obNW)+(0.11\ob@trimw,-0.17\ob@trimh)$) {%
+      \ob@coverblock};
+    \node[anchor=south west,inner sep=0pt,text width=0.78\ob@trimw,align=left]
+      at ($(obSW)+(0.11\ob@trimw,0.08\ob@trimh)$) {%
+      {\sffamily\bfseries\Large\color{ob@main}\ob@bookauthor\par}%
+      \vspace{4pt}{\sffamily\small\color{ob@gray}\ob@bookpublisher\par}};
+  \end{tikzpicture}%
+  \clearpage}
+\newcommand\ob@maketitlepage{%
+  \cleardoublepage
+  \thispagestyle{empty}%
+  \begin{center}
+    \vspace*{0.17\textheight}
+    {\sffamily\bfseries\fontsize{28}{34}\selectfont\color{ob@main}\ob@booktitle\par}%
+    \vspace{12pt}{\color{ob@accent}\rule{3cm}{1.8pt}}\par\vspace{12pt}%
+    {\large\itshape\color{ob@gray}\ob@booksubtitle\par}%
+    \vfill
+    {\sffamily\bfseries\Large\color{ob@main}\ob@bookauthor\par}%
+    \vspace{6pt}{\sffamily\small\color{ob@gray}\ob@bookedition\par}%
+    \vspace{2pt}{\sffamily\small\color{ob@gray}\ob@bookpublisher\par}%
+    \vspace*{0.06\textheight}
+  \end{center}
+  \clearpage}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 14. MỤC LỤC
+%%     Mỗi Đề thi hiện cả hai số trang: [Đề: x | Giải: y], bấm được.
+%%     (mode=student / inline: chỉ còn số trang của đề.)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newlength\ob@tocpw\setlength\ob@tocpw{3.7cm}
+\newcommand\ob@tocmeta[2]{%
+  \ifx\relax#1#2\relax\else
+    \space{\footnotesize\color{ob@gray}\textendash\ #1\ifx\relax#1\relax\else\ifx\relax#2\relax\else\ \fi\fi#2}%
+  \fi}
+\newcommand\ob@tocpages[1]{%
+  {\sffamily\footnotesize\color{ob@gray}%
+   \ob@tocexamtag:\,\ob@pagelink{ob@exam@#1}%
+   \ifob@answers\ifcsname r@ob@ans@#1\endcsname
+     \,{\color{ob@accent}\textbar}\,%
+     \ob@tocsoltag:\,\ob@pagelink{ob@ans@#1}%
+   \fi\fi}}
+\renewcommand\l@part[2]{%
+  \par\addpenalty{-\@highpenalty}\addvspace{20pt plus 3pt}%
+  \begingroup\setlength\fboxsep{6pt}%
+  \noindent\colorbox{ob@tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \def\numberline##1{{\sffamily\bfseries\color{ob@accent}%
+      \MakeUppercase{\ob@partlabel}\ ##1}\hspace{0.9em}}%
+    \normalfont\large\sffamily\bfseries\color{ob@main}#1\hfill\normalfont\sffamily\normalsize #2}}%
+  \endgroup\par\nobreak\vskip4pt}
+\newcommand\l@exam[2]{%
+  \par\addpenalty\@secpenalty\addvspace{3pt plus 1pt}%
+  \begingroup
+    \gdef\ob@toc@n{0}%
+    \def\numberline##1{\gdef\ob@toc@n{##1}%
+      {\sffamily\bfseries\color{ob@accent}\ob@examlabel\ ##1\ob@examsep}\enspace}%
+    \parindent\z@ \leftskip1.6em \rightskip\ob@tocpw \parfillskip-\rightskip
+    \interlinepenalty\@M \leavevmode
+    {\normalfont #1}\nobreak
+    \leaders\hbox{\textcolor{ob@rule}{\normalfont$\m@th\mkern3mu.\mkern3mu$}}\hfill\nobreak
+    \hb@xt@\ob@tocpw{\hfill\ob@tocpages{\ob@toc@n}}\par
+  \endgroup}
+\titlecontents{chapter}[0pt]{\addvspace{8pt}\sffamily\bfseries\color{ob@main}}%
+  {\contentslabel{1.8em}}{}{\hfill\contentspage}
+\titlecontents{section}[1.8em]{}{\contentslabel{2.2em}}{}%
+  {\titlerule*[0.4em]{.}\contentspage}
+\renewcommand\tableofcontents{%
+  \cleardoublepage
+  \phantomsection
+  \pdfbookmark[0]{\ob@tocname}{ob@toc}%
+  \markboth{\ob@tocname}{\ob@tocname}%
+  {\sffamily\bfseries\huge\color{ob@main}\ob@tocname\par}%
+  \vspace{6pt}{\color{ob@accent}\rule{2.4cm}{1.8pt}}\par\vspace{18pt}%
+  \@starttoc{toc}%
+  \clearpage}
+\endinput

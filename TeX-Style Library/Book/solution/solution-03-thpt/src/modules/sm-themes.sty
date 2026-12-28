@@ -1,0 +1,212 @@
+%% sm-themes.sty -- solution-03-thpt: giao diện, diện mạo, chế độ in
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{sm-themes}[2026/11/16 v1.3 solution-03-thpt: themes]
+
+%% ----------------------------------------------------------------------
+%% 48. Giao dien (theme): dinh nghia lai bang mau theo ten
+%%     aops (mac dinh) giu nguyen bang mau goc.
+%% ----------------------------------------------------------------------
+\newcommand{\sm@themezkai}{%
+  \definecolor{smRolePrimary}{RGB}{44,48,56}      % Xam than
+  \definecolor{smRoleSuccess}{RGB}{160,122,20}     % Vang gold sam
+  \definecolor{smRoleDanger}{RGB}{200,28,46}       % Do Nhat Ban
+  \definecolor{smRoleAccent}{RGB}{212,120,20}       % Vang cam
+  \definecolor{smHackText}{RGB}{160,84,0}
+  \definecolor{smBg}{RGB}{250,248,245}
+  \definecolor{smIdeaBg}{RGB}{253,246,225}
+  \definecolor{smTipBg}{RGB}{254,240,210}
+  \definecolor{smCasioDark}{RGB}{36,38,44}
+  \definecolor{smCasioKey}{RGB}{66,68,76}
+  \definecolor{smLcd}{RGB}{208,214,196}
+  \definecolor{smLcdText}{RGB}{30,32,26}
+  \definecolor{smPhA}{RGB}{58,72,92}
+  \definecolor{smPhB}{RGB}{120,36,52}
+  \definecolor{smPhC}{RGB}{120,96,30}}
+
+\newcommand{\sm@themecambridge}{%
+  \definecolor{smRolePrimary}{RGB}{0,84,94}       % Xanh co vit (deep teal)
+  \definecolor{smRoleSuccess}{RGB}{26,112,80}
+  \definecolor{smRoleDanger}{RGB}{160,44,44}
+  \definecolor{smRoleAccent}{RGB}{176,104,18}       % Nau ho phach
+  \definecolor{smHackText}{RGB}{140,78,0}
+  \definecolor{smBg}{RGB}{246,250,250}
+  \definecolor{smIdeaBg}{RGB}{252,246,230}
+  \definecolor{smTipBg}{RGB}{250,240,218}
+  \definecolor{smCasioDark}{RGB}{22,52,58}
+  \definecolor{smCasioKey}{RGB}{50,80,86}
+  \definecolor{smLcd}{RGB}{206,218,200}
+  \definecolor{smLcdText}{RGB}{24,34,28}
+  \definecolor{smPhA}{RGB}{24,92,130}
+  \definecolor{smPhB}{RGB}{92,66,120}
+  \definecolor{smPhC}{RGB}{0,112,110}}
+
+% Thang do xam tuong phan cao cho in den trang offset: cac vai tro mau khac nhau
+% bang DO SANG (den > xam dam > xam trung), con nhan dien them bang bieu tuong
+% (dau tich / dau x), net dut (do thi) va dau +/- tren bang bien thien.
+\newcommand{\sm@thememono}{%
+  \definecolor{smRolePrimary}{gray}{0.14}
+  \definecolor{smRoleSuccess}{gray}{0.36}
+  \definecolor{smRoleDanger}{gray}{0}
+  \definecolor{smRoleInfo}{gray}{0.30}
+  \definecolor{smRoleAccent}{gray}{0.46}
+  \definecolor{smHackText}{gray}{0.36}
+  \definecolor{smBg}{gray}{0.97}
+  \definecolor{smIdeaBg}{gray}{0.93}
+  \definecolor{smTipBg}{gray}{0.90}
+  \definecolor{smCasioDark}{gray}{0.12}
+  \definecolor{smCasioKey}{gray}{0.28}
+  \definecolor{smLcd}{gray}{0.82}
+  \definecolor{smLcdText}{gray}{0.08}
+  \definecolor{smPhA}{gray}{0.20}
+  \definecolor{smPhB}{gray}{0.36}
+  \definecolor{smPhC}{gray}{0.50}
+  % duong cong giam (smScore) ve net dut de tach khoi duong cong tang
+  \renewcommand{\smplot}[4][smPrimary]{%
+    \ifdefstring{##1}{smScore}{\def\sm@dash{dash pattern=on 5pt off 3pt}}{\ifdefstring{##1}{smRoleDanger}{\def\sm@dash{dash pattern=on 5pt off 3pt}}{\def\sm@dash{}}}%
+    \draw[sm curve,color=##1,domain=##2:##3,samples=60,
+      variable=\x,\sm@dash] plot ({\x},{##4});}}
+
+%% ----------------------------------------------------------------------
+%% 48b. Dien mao (look): classic = v1.2, modern = mac dinh v1.3.
+%%      Dat cac mau VAI TRO cho CHU VAN BAN (khong doi mau nen/vien). Chay sau theme, truoc \sm@setcolor.
+%%      smAnswerText  chu xanh tren nen xanh nhat   smInkMuted   chu navy nhat (nhan nho)
+%%      smHackLabel   nhan cam tren nen kem         smOnDarkAccent chu cam tren nen toi
+%%      smKeyShift/smKeyAlpha nhan phim may tinh   smPhCText    nhan xanh ngoc tren trang
+%%      smInk         chu "den" cua bang bien thien smPlusText/Line/Bg  huy hieu diem CONG
+%% ----------------------------------------------------------------------
+\newcommand{\sm@look@classic}{%
+  \colorlet{smAnswerText}{smAnswer}%
+  \colorlet{smInkMuted}{smPrimary!65}%
+  \colorlet{smHackLabel}{smHack!80!black}%
+  \colorlet{smOnDarkAccent}{smHack}%
+  \colorlet{smKeyShift}{smHack!80!white}%
+  \colorlet{smKeyAlpha}{smScore!55!white}%
+  \colorlet{smPhCText}{smPhC}%
+  \colorlet{smInk}{black}%
+  \colorlet{smPlusText}{smScore}\colorlet{smPlusLine}{smScore}\colorlet{smPlusBg}{smScore!9}%
+  % --- P3: thanh phan ---
+  \colorlet{smPointFill}{smHack!20}%
+  \def\sm@thumbdefault{0cm}%
+  \def\sm@fLbl{\scriptsize}\def\sm@fQ{\normalsize}\def\sm@fStep{\small}\def\sm@fBan{\fontsize{19}{23}\selectfont}%
+  \colorlet{smStepBg}{smBg}%
+  \colorlet{smTrapRowW}{smScore!8}\colorlet{smTrapRowR}{smAnswer!8}%
+  \def\sm@tipboltcol{white}%
+  \def\sm@immini@ratio{0.40}%
+  \tcbset{sm tip title/.style={colbacktitle=smHackText,coltitle=white},
+    sm trap look/.style={sharp corners=all,frame hidden,
+      overlay={%
+        \fill[white] (frame.north west) -- ([xshift=9pt]frame.north west)
+          -- ([yshift=-9pt]frame.north west) -- cycle;
+        \fill[white] (frame.south east) -- ([xshift=-9pt]frame.south east)
+          -- ([yshift=9pt]frame.south east) -- cycle;
+        \draw[smScore,line width=1.2pt,dash pattern=on 5pt off 3pt]
+          ([xshift=9pt]frame.north west) -- (frame.north east)
+          -- ([yshift=9pt]frame.south east) -- ([xshift=-9pt]frame.south east)
+          -- (frame.south west) -- ([yshift=-9pt]frame.north west) -- cycle;}}}%
+  \tikzset{sm tip chip/.style={draw=white,text=white},
+    sm note look/.style={fill=smTipBg},
+    sm key fill/.style={top color=##1!72!white,bottom color=##1,draw=black!70,line width=0.4pt,inner ysep=2pt}}}
+\newcommand{\sm@look@modern}{%
+  % chinh theo theme de chu trang tren nen dat 4.5:1 (xem tests\contrast.py)
+  \ifdefstring{\sm@theme}{zkai}{\definecolor{smRoleSuccess}{RGB}{24,110,72}\colorlet{smAnswer}{smRoleSuccess}}{}%   % D6: zkai tra lai nghia "xanh = dung" (xanh luc toi thay vang gold)
+  \ifdefstring{\sm@theme}{monochrome}{\definecolor{smPhC}{gray}{0.44}}{}%
+  \colorlet{smHackText}{smHackText!94!black}%
+  \colorlet{smAnswerText}{smAnswer!72!black}%
+  \colorlet{smInkMuted}{smPrimary!78}%
+  \colorlet{smHackLabel}{smHackText!85!black}%
+  \colorlet{smOnDarkAccent}{smHack!60!white}%
+  \colorlet{smKeyShift}{smHack!40!white}%
+  \colorlet{smKeyAlpha}{smScore!25!white}%
+  \colorlet{smPhCText}{smPhC!85!black}%
+  \colorlet{smInk}{smPrimary!92!black}%
+  \colorlet{smPlusText}{smPrimary}\colorlet{smPlusLine}{smPrimary!35}\colorlet{smPlusBg}{smPrimary!6}%
+  % --- P3: thanh phan ---
+  \colorlet{smKeyShiftBg}{smHackText!12}\colorlet{smKeyAlphaBg}{smScore!12}%
+  \ifsm@minfsuser\else\def\sm@minfs{8}\fi%
+  \def\sm@fLbl{\sm@fs{\sm@tk{F@label}{9}}{11}}\def\sm@fQ{\sm@fs{\sm@tk{F@h2}{13}}{16}}\def\sm@fStep{\small}\def\sm@fBan{\fontsize{\sm@tk{F@h1}{24}}{\fpeval{\sm@tk{F@h1}{24}+3}}\selectfont}%
+  \colorlet{smPointFill}{smHack!20}%
+  \def\sm@axlw{0.75pt}\def\sm@curvelw{1.25pt}%
+  \def\sm@thumbdefault{0.25cm}%   % chu tab cach mep >= 6mm (may in van phong khong in 4-5mm sat mep)
+  \colorlet{smStepBg}{smPrimary!6}%                      nen buoc giai: chenh 10-14/255 so voi trang (smBg chi 3-7)
+  \colorlet{smTrapRowW}{smScore!6}\colorlet{smTrapRowR}{smScore!6}%   dong con smtrap khong con nen rieng (= nen hop)
+  \def\sm@tipboltcol{smHackText}%
+  \def\sm@immini@ratio{0.46}%
+  \tcbset{sm tip title/.style={colbacktitle=smTipBg,coltitle=smHackText},%   bo thanh tieu de nau dac
+    sm trap look/.style={colframe=smScore!55,boxrule=\smT@B@base,arc=\smT@R@m}}%  mot lop: vien dac 1pt, bo goc 6pt
+  \tikzset{sm tip chip/.style={draw=smHackText,fill=white,text=smHackText},
+    sm note look/.style={fill=white,fill opacity=0.92,text opacity=1},
+    sm key fill/.style={fill=##1,draw=##1!60!black,line width=0.5pt,inner ysep=1pt}}}
+
+\newcommand{\sm@applytheme}{%
+  \ifdefstring{\sm@theme}{aops}{}{%
+  \ifdefstring{\sm@theme}{zkai}{\sm@themezkai}{%
+  \ifdefstring{\sm@theme}{cambridge}{\sm@themecambridge}{%
+  \ifdefstring{\sm@theme}{monochrome}{\sm@thememono}{%
+    \PackageWarning{solution-03-thpt}{Khong biet theme `\sm@theme' (dung aops, zkai, cambridge hoac monochrome)}}}}}}
+
+%% ----------------------------------------------------------------------
+%% 49. Che do in (style): full | compact | rubriconly
+%% ----------------------------------------------------------------------
+\newbox\sm@trashbox
+\newcommand{\sm@hideopen}{\setbox\sm@trashbox\vbox\bgroup\let\Needspace\@gobble\let\sm@need\@gobble
+  \hfuzz\maxdimen\hbadness\@M\vbadness\@M}
+\newcommand{\sm@hideclose}{\egroup}
+
+% An mot so hop: noi dung duoc xep vao hop bo di, khong in ra trang
+\newcommand{\sm@hideextend}{%
+  \renewenvironment{smextend}[1]{\sm@hideopen}{\sm@hideclose}}
+\newcommand{\sm@hidetips}{%
+  \renewenvironment{smfasttip}[2][]{\sm@hideopen}{\sm@hideclose}%
+  \renewenvironment{smcasio}[1]{\sm@hideopen\let\smscreen\@gobbletwo}{\sm@hideclose}}
+\newcommand{\sm@hidestudent}{%
+  \renewcommand{\sm@idea}[1]{}%
+  \renewenvironment{smexamreport}[1][]{\sm@hideopen\let\smstrategy\@gobbletwo}{\sm@hideclose}}
+
+% compact: an smextend, thu gon khoang cach doc (dem va khoang cach ngoai cua moi hop
+% tcolorbox nhan 3/5), giam gian dong va khoang cach doan van
+\newcommand{\sm@compact}{%
+  \sm@hideextend
+  \renewenvironment{sm@solution}[3][]{\sm@solbegin@flat[##1]{##2}{##3}}{\sm@solend@flat}%
+  \def\sm@spn{1}\def\sm@spd{2}%   % khoang cach doc cua moi hop tcolorbox nhan 1/2 (xem \sm@sp)
+  \renewcommand{\normalsize}{\@setfontsize\normalsize{9.5}{11.2}%
+    \abovedisplayskip 7\p@ \@plus2\p@ \@minus3\p@
+    \abovedisplayshortskip \z@ \@plus3\p@
+    \belowdisplayshortskip 4\p@ \@plus2\p@ \@minus2\p@
+    \belowdisplayskip \abovedisplayskip
+    \let\@listi\@listI}%
+  \renewcommand{\small}{\@setfontsize\small{8.5}{10}%
+    \abovedisplayskip 6\p@ \@plus2\p@ \@minus2\p@
+    \abovedisplayshortskip \z@ \@plus2\p@
+    \belowdisplayshortskip 3\p@ \@plus1\p@ \@minus1\p@
+    \belowdisplayskip \abovedisplayskip}%
+  % Thang co chu phai giu dung thu tu tiny < scriptsize < footnotesize < small < normalsize
+  % (truoc day footnotesize cua lop 11pt = 9pt lon hon small = 8.5pt cua compact).
+  \renewcommand{\footnotesize}{\@setfontsize\footnotesize{8}{9.5}}%
+  \renewcommand{\scriptsize}{\@setfontsize\scriptsize{7}{8.5}}%
+  \renewcommand{\tiny}{\@setfontsize\tiny{5.5}{6.5}}%
+  \newgeometry{left=1.4cm,right=1.4cm,top=1.6cm,bottom=1.6cm,
+    includehead,includefoot,headheight=14pt,headsep=0.35cm,footskip=0.6cm}%
+  \linespread{0.94}%
+  \setlength{\parskip}{2pt plus 1pt minus 1pt}%
+  \normalsize}
+
+% rubriconly: ban huong dan cham cho Hoi dong cham thi. Chi giu bang dap an nhanh,
+% cac buoc giai kem barem (\smscore, smrubric) va cac hop chot dap an; an cac hop
+% Meo trac nghiem / Casio / Mo rong / Dinh huong tu duy / Bang chien luoc.
+\newcommand{\sm@rubriconly}{%
+  \sm@hideextend \sm@hidetips \sm@hidestudent}
+
+\newcommand{\sm@applystyle}{%
+  \ifdefstring{\sm@style}{full}{}{%
+  \ifdefstring{\sm@style}{compact}{\sm@compact}{%
+  \ifdefstring{\sm@style}{rubriconly}{\sm@rubriconly}{%
+    \PackageWarning{solution-03-thpt}{Khong biet style `\sm@style' (dung full, compact hoac rubriconly)}}}}}
+
+\AtBeginDocument{\sm@applytheme\sm@rolesync\ifsm@classic\sm@look@classic\else\sm@look@modern\fi\sm@coloroverrides\sm@applystyle}
+
+%% ----------------------------------------------------------------------
+%% 50. \sm@noheader{Tieu de}: trang khong thuoc de nao (muc luc, trang tra cuu...):
+%%     an thanh tab va ma de o footer, header hien Tieu de.
+%% ----------------------------------------------------------------------
+\newcommand{\sm@noheader}[1]{\par\marks\smcodemark{SMNONE}\marks\smtitlemark{#1}}
+\endinput

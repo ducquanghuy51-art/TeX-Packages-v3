@@ -1,0 +1,61 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a shortest Path}
+%
+% \cs{GraphDrawPath} draws the path vertices connected in order.
+%
+% \begin{function}{\fastgraph_path_draw:}
+%   \begin{syntax}
+%     \cs{fastgraph_path_draw:}
+%   \end{syntax}
+%   Called inside a read-only transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a shortest Path}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\tl_new:N \l_@@_pd_last_tl
+\tl_new:N \l_@@_pd_first_tl
+\seq_new:N \l_@@_pd_seq
+\cs_new:Npn \@@_pd_rat:nn #1#2 {#1}
+\cs_new_protected:Npn \fastgraph_path_draw:
+  {
+    \@@_g_items:n { path }
+    \seq_set_eq:NN \l_@@_pd_seq \l_@@_g_item_seq
+    \@@_g_read:nn { } { graph }
+    \bool_set_false:N \l_@@_gd_dir_bool
+    \@@_gd_layout:
+    \prop_clear:N \l_@@_gd_hot_prop
+    \tl_clear:N \l_@@_pd_last_tl
+    \seq_map_inline:Nn \l_@@_pd_seq
+      {
+        \tl_if_empty:NTF \l_@@_pd_last_tl
+          { \tl_set:Nn \l_@@_pd_first_tl {##1} }
+          { \@@_gd_hot:Vn \l_@@_pd_last_tl {##1} }
+        \tl_set:Nn \l_@@_pd_last_tl {##1}
+      }
+    \tl_if_empty:NTF \l_@@_pd_last_tl
+      { \@@_gd_draw:n { } }
+      {
+        \@@_gd_draw:e
+          {
+            $ d ( \l_@@_pd_first_tl , \l_@@_pd_last_tl ) =
+            \exp_last_unbraced:Ne \@@_pd_rat:nn
+              { \tc_object_item:n { distance } } $
+          }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

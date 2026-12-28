@@ -1,0 +1,575 @@
+% =============================================================================
+%  pt-tokens.sty
+%  Phase 1 — Step 1.1 (design tokens) + Step 1.2 (mirrored page grid engine)
+%  Single source of truth for University Physics (Pearson edition) layout.
+%  Engines: XeLaTeX or LuaLaTeX (EB Garamond, Source Sans Pro, Libertinus Math;
+%  Vietnamese supported). pdfLaTeX stops with an error unless the option
+%  allowpdftex is given, and is then only for documents without accents.
+% =============================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{pt-tokens}[2026/11/27 v1.1 design tokens and page engine]
+
+% -----------------------------------------------------------------------------
+% Package options (plan-004 task 4.3). By default the package sets up the whole
+% page; each of these switches one global setting off. They can be given to any
+% of the four packages, on the FIRST one that is loaded.
+%   nobodydefaults  do not set the body font family, ink colour and 10/13.5pt size
+%   nopagestyle     do not set the fancy page style (running head, folio, copyright)
+%   nomathsizes     do not declare the script sizes for the 8.5pt figure labels
+% Always applied, because the layout depends on them: page geometry, fonts,
+% paracol (mirrored columns) and the running-mark record.
+% -----------------------------------------------------------------------------
+\newif\ifpt@bodydefaults \pt@bodydefaultstrue
+\newif\ifpt@pagestyle \pt@pagestyletrue
+\newif\ifpt@mathsizes \pt@mathsizestrue
+\DeclareOption{nobodydefaults}{\pt@bodydefaultsfalse}
+\DeclareOption{nopagestyle}{\pt@pagestylefalse}
+\DeclareOption{nomathsizes}{\pt@mathsizesfalse}
+%   allowpdftex     let pdfLaTeX use the fallback fonts (documents without accents only)
+\newif\ifpt@allowpdftex \pt@allowpdftexfalse
+\DeclareOption{allowpdftex}{\pt@allowpdftextrue}
+\ProcessOptions\relax
+
+% Nhãn cố định: \pt@tx{<tên>}{<nhãn mặc định>}; \pt@text@<tên> nếu có thì in nhãn thay thế.
+\newcommand\pt@tx[2]{\ifcsname pt@text@#1\endcsname\csname pt@text@#1\endcsname\else#2\fi}
+
+\RequirePackage{iftex}
+\RequirePackage{xcolor}
+\RequirePackage{geometry}
+\RequirePackage[strict]{changepage}   % \checkoddpage / \ifoddpage (strict: đọc tính chẵn lẻ qua nhãn, đúng cả khi khối bị đẩy trang)
+% ADR-013: oneside chỉ khi tuỳ chọn lớp ghi rõ; mặc định là sách hai mặt phản chiếu.
+\newif\ifpt@oneside
+\@for\pt@opt:=\@classoptionslist\do{%
+  \def\pt@one{oneside}\ifx\pt@opt\pt@one\pt@onesidetrue\fi}
+\RequirePackage{fancyhdr}
+\RequirePackage{graphicx}
+\RequirePackage{setspace}
+
+% -----------------------------------------------------------------------------
+% 0. FONT INFRASTRUCTURE (plan-002 Phase 2) — hai nhánh theo engine
+%    * pdfTeX   : Times/Helvetica (psnfss) — nhánh dự phòng, KHÔNG có glyph tiếng Việt.
+%    * XeTeX/LuaTeX: EB Garamond (thân) + Source Sans Pro (sans) + Libertinus Math (toán),
+%      đủ glyph tiếng Việt. Đây là nhánh dùng để xuất bản.
+%    Điểm thay thế phông duy nhất: \ptseriffile... bên dưới (nhánh Unicode) hoặc mathptmx/helvet (pdfTeX).
+% -----------------------------------------------------------------------------
+% ADR-023: pdfLaTeX cannot set accented text with these fonts. Stop with ONE
+% clear error instead of hundreds, unless the document asks for the fallback.
+\ifPDFTeX
+  \ifpt@allowpdftex\else
+    \PackageError{pt-tokens}%
+      {This package needs XeLaTeX or LuaLaTeX, not pdfLaTeX}%
+      {Compile with xelatex or lualatex. For a document WITHOUT accented letters you may instead\MessageBreak
+       load the package with the option [allowpdftex] (Times and Helvetica; not for publishing).\MessageBreak
+       The run stops here.}%
+    \csname @@end\expandafter\endcsname
+  \fi
+\fi
+
+\ifPDFTeX
+  \RequirePackage[T1]{fontenc}
+  \RequirePackage[utf8]{inputenc}
+  \RequirePackage{mathptmx}            % Serif dự phòng (Times)
+  \RequirePackage[scaled=0.92]{helvet} % Sans dự phòng (Helvetica)
+  \RequirePackage{microtype}
+  \newcommand{\pt@track}[1]{\textls[30]{#1}}   % +30/1000 em cho nhãn in hoa (plan-002 Step 4.3)
+  \newcommand{\pt@enginefonts}{pdfTeX fallback: Times + Helvetica}
+\else
+  \RequirePackage{fontspec}
+  \RequirePackage{unicode-math}
+  % Scale=1.1: EB Garamond có x-height nhỏ (~0.40 em) so với Times (~0.45 em); 1.1 làm thân 10pt
+  % đọc tương đương Times ~10pt mà không phải đổi mọi cỡ chữ khác trong gói (hộp 9.2pt, v.v.).
+  \setmainfont{EBGaramond-Regular.otf}[
+    Scale          = 1.1,
+    BoldFont       = EBGaramond-Bold.otf,
+    ItalicFont     = EBGaramond-Italic.otf,
+    BoldItalicFont = EBGaramond-BoldItalic.otf,
+    Ligatures      = TeX]
+  \setsansfont{SourceSansPro-Regular.otf}[
+    BoldFont       = SourceSansPro-Bold.otf,
+    ItalicFont     = SourceSansPro-RegularIt.otf,
+    BoldItalicFont = SourceSansPro-BoldIt.otf,
+    Ligatures      = TeX]
+  \setmathfont{LibertinusMath-Regular.otf}
+  \newcommand{\pt@track}[1]{{\addfontfeature{LetterSpace=3.0}#1}}   % tương đương +30/1000 em
+  \newcommand{\pt@enginefonts}{Unicode: EB Garamond + Source Sans Pro + Libertinus Math}
+\fi
+
+% -----------------------------------------------------------------------------
+% 1. PAGE FORMAT & MARGINS (Step 1.1)
+%    plan-001: top 38, bottom 40, inner 36, outer 38 pt  -> bề rộng văn bản 184 mm.
+%    plan-002 Step 2.3: ĐỔI inner 48pt / outer 52pt -> bề rộng văn bản 175 mm, vì:
+%      (a) hình Figure 1.13/1.14 rộng 174 mm và hình bài tập rộng 54 mm = 31.2% của ~174 mm
+%          (với 184 mm thì cột 3 là 57 mm, lệch hình 54 mm);
+%      (b) cột chính 65.5% của 184 mm (~120 mm) cho ~91 ký tự/dòng, dài hơn đặc tả (~110 mm).
+%    Các token \ptmargin* nay là nguồn duy nhất của geometry (trước đây là hằng số rời).
+% -----------------------------------------------------------------------------
+\newcommand{\pt@margintop}{38pt}
+\newcommand{\pt@marginbottom}{40pt}
+\newcommand{\pt@margininner}{48pt}
+\newcommand{\pt@marginouter}{52pt}
+\geometry{
+  paperwidth=210mm,
+  paperheight=275mm,
+  top=\pt@margintop,
+  bottom=\pt@marginbottom,
+  inner=\pt@margininner,
+  outer=\pt@marginouter,
+  includehead,
+  includefoot,
+  headheight=12pt,
+  headsep=10pt,
+  footskip=18pt
+}
+\ifpt@oneside\else\geometry{twoside}\fi
+
+% -----------------------------------------------------------------------------
+% 2. SEMANTIC COLOUR TOKENS (Step 1.1) — all HEX values from the plan
+% -----------------------------------------------------------------------------
+\definecolor{ptSummaryCream}{HTML}{FDF7D5} % Nền Summary & Key Terms
+\definecolor{ptNavy}{HTML}{0F3D5E}        % Xanh chủ đạo (Pearson Navy)
+\definecolor{ptSlateBlue}{HTML}{1B5E80}   % Thanh tiêu đề hộp
+\definecolor{ptIceCyan}{HTML}{EBF5F8}     % Nền hộp chiến lược / kiểm tra
+\definecolor{ptBoxBorder}{HTML}{8FBED1}   % Viền hộp xanh
+\definecolor{ptFrontierBg}{HTML}{EEF3F6}  % Nền Frontiers of Research
+\definecolor{ptZebraEven}{HTML}{F5FAFC}   % Nền hàng chẵn bảng
+\definecolor{ptVermilion}{HTML}{E03C1F}   % Đỏ cam nhấn (vạch, nét, vectơ, chữ rất lớn)
+\definecolor{ptVermilionText}{HTML}{C8321A} % Đỏ cam cho CHỮ NHỎ (<=10pt): >= 4.5:1 trên trắng/FDF2F0/EBF5F8/FDF7D5 (plan-002 3.1)
+\definecolor{ptCautionBg}{HTML}{FDF2F0}   % Nền hộp Caution
+\definecolor{ptMagenta}{HTML}{C81E78}     % Hồng nhấn chữ số có nghĩa (Summary)
+\definecolor{ptVecBase}{HTML}{7F520F}     % Vectơ cơ sở A (ochre đậm; 6.7:1 trên trắng; spec gốc B57C2A chỉ 3.6:1)
+\definecolor{ptVecAux}{HTML}{0077B6}      % Vectơ phụ D, E, -B
+\colorlet{ptVecResult}{ptVermilion}       % Vectơ kết quả R, C (bí danh, không thêm mã HEX)
+\definecolor{ptVecOrange}{HTML}{DB7B26}   % Vectơ cam phụ B (3.1:1 trên trắng, 2.2:1 so với ptVecBase; spec gốc E68A3E chỉ 2.6:1)
+\definecolor{ptInk}{HTML}{1A1A1A}         % Màu chữ chính
+\definecolor{ptInkMuted}{HTML}{475569}    % Màu chữ phụ / header
+\definecolor{ptRule}{HTML}{B8C2CC}        % Đường kẻ mảnh
+\definecolor{ptRuleLight}{HTML}{CBD5E1}   % Đường kẻ mảnh nhạt
+\definecolor{ptRuleSummary}{HTML}{C8BFA8} % Kẻ hàng Summary
+\definecolor{ptTocAccent}{HTML}{1E7898}   % Contents: chapter names and page numbers (D01, D02; ADR-019)
+\definecolor{ptTocInk}{HTML}{1E293B}      % Contents: sections (D02:63; ADR-019)
+\definecolor{ptVecSummary}{HTML}{3B82B6}  % Result vector in summary figures (D11:49; ADR-019)
+\definecolor{ptHeroGrey}{HTML}{EEF1F4}    % Khối số chương (spec CCCCCC chìm vào hero; 1.31:1 so với hero #CBD5E1; số đỏ 3.8:1; plan-002 3.4)
+
+% Figure-only colours (design specs, Figures 1.2, 1.8, 1.33)
+\definecolor{ptCricket}{HTML}{B91C1C}   % cricket ball body (Figure 1.2)
+\definecolor{ptBrick}{HTML}{D69E8E}     % cylinder body (Figure 1.8)
+\definecolor{ptTape}{HTML}{F6C884}      % measuring tape (Figure 1.8)
+\definecolor{ptMapGreen}{HTML}{D8E8D2} % map ground (Figure 1.33)
+\definecolor{ptBuilding}{HTML}{E2B96F} % building block (Figure 1.33)
+\definecolor{ptTree}{HTML}{7CA678}     % tree canopy (Figure 1.33)
+
+% -----------------------------------------------------------------------------
+% 3. TYPE SCALE (Step 1.1) — base 1.0x = 10pt, leading 1.35
+% -----------------------------------------------------------------------------
+\newcommand{\pt@base}{10pt}
+\newcommand{\pt@sizechapternum}{70pt}   % 7.0x  số chương khổng lồ
+% --- Thang tiêu đề tỷ lệ 1.25 (plan-002 Step 4.1): 10 / 12.5 / 15.5 / 19.5 / 24 pt, leading là bội của 4.5 pt
+\newcommand{\pt@sizechaptertitle}{24pt}   % tiêu đề chương, CHAPTER n / SUMMARY, DETAILED CONTENTS
+\newcommand{\pt@leadchaptertitle}{27pt}
+\newcommand{\pt@sizeproblems}{19.5pt}     % PROBLEMS
+\newcommand{\pt@leadproblems}{22.5pt}
+\newcommand{\pt@sizesection}{15.5pt}      % tiêu đề mục 1.1
+\newcommand{\pt@leadsection}{18pt}
+\newcommand{\pt@sizegroup}{12.5pt}        % Exercises / Problems / LEARNING GOALS
+\newcommand{\pt@leadgroup}{13.5pt}
+\newcommand{\pt@sizeboxtitle}{9.5pt}    % 0.95x tiêu đề hộp
+\newcommand{\pt@sizeboxbody}{9.2pt}     % 0.92x văn bản trong hộp
+\newcommand{\pt@sizecaption}{8.5pt}     % 0.85x chú thích hình
+\newcommand{\pt@sizerunninghead}{8.2pt} % 0.82x running header
+\newcommand{\pt@sizecopyright}{6.8pt}   % 0.68x chân trang bản quyền
+\newcommand{\pt@sizetablehead}{8.8pt}   % hàng tiêu đề bảng zebra
+\newcommand{\pt@sizenote}{8.2pt}        % dòng Note: dưới bảng
+
+% Lưới đường cơ sở (plan-002 Step 4.2): mọi khoảng cách đứng là bội của \pt@grid = 4.5 pt; dòng thân = 3 x 4.5 = 13.5 pt
+\newcommand{\pt@grid}{4.5pt}
+\newcommand{\pt@gridline}{13.5pt}
+
+% -----------------------------------------------------------------------------
+% 3b. LEADING, STROKES, PADDING, CHAPTER TAB, FIGURE KIT (plan-004 task 4.1)
+%     Single source for every rule width, box padding, leading and arrow head.
+% -----------------------------------------------------------------------------
+\newcommand{\pt@leadcopyright}{8pt}
+\newcommand{\pt@leadtight}{10pt}
+\newcommand{\pt@leadcaption}{10.5pt}
+\newcommand{\pt@leadnote}{11pt}
+\newcommand{\pt@leadbox}{12pt}
+\newcommand{\pt@leadbody}{13.5pt}
+
+\newcommand{\pt@strokehair}{0.5pt}     % header rule, dividers, axes, leaders
+\newcommand{\pt@strokefine}{0.6pt}     % table rows, sidebar rule, unit cancel
+\newcommand{\pt@strokebox}{0.75pt}     % box frames, band rules
+\newcommand{\pt@strokeclose}{1.0pt}    % closing rule of a table
+\newcommand{\pt@strokeheading}{1.2pt}  % example and problem-section rules
+\newcommand{\pt@strokecaution}{1.5pt}  % CAUTION rules (ADR-009)
+
+\newcommand{\pt@padx}{10pt}            % side padding inside boxes
+\newcommand{\pt@pady}{9pt}             % top/bottom padding inside boxes
+\newcommand{\pt@padkeyx}{8pt}          % side padding of the Key Terms box
+\newcommand{\pt@padtitley}{4.5pt}      % title bar padding
+\newcommand{\pt@padcellx}{8pt}         % table cell side padding (D08:116)
+\newcommand{\pt@padbary}{1.15pt}        % extra space above and below a box title bar (bar about 20pt)
+\newcommand{\pt@headstruth}{13.2pt}    % table header row: height + depth = 20pt (D08:115)
+\newcommand{\pt@headstrutd}{6.8pt}
+\newcommand{\pt@cellstruth}{13.2pt}    % table cell: 7pt above the capitals of the first line
+\newcommand{\pt@cellstrutd}{9.2pt}     % and 7pt under the descenders of the last line
+
+\newcommand{\pt@sizefolio}{10.5pt}       % page number, head and foot (D04:88, D11 level 7)
+\newcommand{\pt@headgap}{10pt}            % between folio and running title (D04:122)
+\newcommand{\pt@leadopenertitle}{26pt}    % chapter title on the opener, leading 1.08 (D03)
+\newcommand{\pt@dotradius}{1.75pt}        % round bullet, 3.5pt across (D03:106)
+\newcommand{\pt@sizekicker}{10pt}         % "CHAPTER n" above SUMMARY (D11)
+\newcommand{\pt@sizekeyhead}{10.5pt}      % Key Terms and answer headings (D12)
+\newcommand{\pt@sizekeyterm}{8pt}         % key term list (D12 level 7)
+\newcommand{\pt@leadkeyterm}{9.8pt}
+\newcommand{\pt@sizeproblem}{8.8pt}       % problem and answer text (D12 level 6)
+\newcommand{\pt@leadproblem}{11pt}
+\newcommand{\pt@sizeanswermark}{18pt}     % red "?" beside the opening answer (D12)
+
+\newcommand{\pt@sizesubhead}{11.2pt}   % sub-section heading (D06:71)
+\newcommand{\pt@sizesidebarname}{10.5pt} % researcher name in the sidebar (D06:111)
+\newcommand{\pt@sizesidebarbody}{8.6pt}  % sidebar body (D06:121)
+\newcommand{\pt@leadsidebarbody}{10.8pt} % leading 1.26 (D06:73)
+
+\newcommand{\pt@tabwidth}{125pt}       % chapter number tab (ADR-006)
+\newcommand{\pt@tabheight}{150pt}
+\newcommand{\pt@tabradius}{110pt}
+
+\newcommand{\pt@sizefiglabel}{8.5pt}   % figure labels (ADR-007)
+\newcommand{\pt@leadfiglabel}{10.5pt}
+\newcommand{\pt@sizefigscript}{6.5pt}
+\newcommand{\pt@sizefigscriptscript}{5.5pt}
+\newcommand{\pt@vecwidth}{1.8pt}
+\newcommand{\pt@vecresultwidth}{2.1pt}
+\newcommand{\pt@vecforcewidth}{1.6pt}
+\newcommand{\pt@dotwidth}{1.0pt}
+\newcommand{\pt@arrowlength}{6pt}
+\newcommand{\pt@arrowwidth}{4.6pt}
+\newcommand{\pt@arrowresultlength}{6.5pt}
+\newcommand{\pt@arrowresultwidth}{5pt}
+\newcommand{\pt@arrowsmalllength}{3pt}
+\newcommand{\pt@arrowsmallwidth}{2pt}
+
+% Helper: set a size token with its leading (leading = size * 1.35 for body)
+\newcommand{\pt@setsize}[2]{\fontsize{#1}{#2}\selectfont}
+
+% Font family tokens (swap here only)
+\newcommand{\pt@fontserif}{\rmfamily}   % Minion Pro / Garamond / Times
+\newcommand{\pt@fontsans}{\sffamily}    % Helvetica Neue / Frutiger / Arial
+
+% Body defaults
+\AtBeginDocument{%
+  \ifpt@bodydefaults
+  \normalfont\pt@fontserif
+  \color{ptInk}
+  \pt@setsize{\pt@base}{\pt@leadbody}          % 10pt / leading 1.35
+  \raggedbottom
+  \fi
+}
+
+% -----------------------------------------------------------------------------
+% 4. MIRRORED PAGE GRID ENGINE (Step 1.2)
+%    Column ratios are fractions of \textwidth:
+%      main 65.5% | gutter 3.5% | margin 31.0%   (sum = 100%)
+%    Odd (recto)  : main LEFT,  margin RIGHT; folio top-RIGHT
+%    Even (verso) : margin LEFT, main RIGHT;  folio top-LEFT
+%    3-column grid: 31.2% | 3.2% | 31.2% | 3.2% | 31.2%
+% -----------------------------------------------------------------------------
+\newlength{\ptmainw}
+\newlength{\ptmarginw}
+\newlength{\ptgutterw}
+\newlength{\ptcolthreew}
+\newlength{\ptgutterthreew}
+\newlength{\ptfullw}
+
+\newcommand{\pt@ratiomain}{0.655}
+\newcommand{\pt@ratiogutter}{0.035}
+\newcommand{\pt@ratiomargin}{0.310}
+\newcommand{\pt@ratiothree}{0.312}
+\newcommand{\pt@ratiothreegutter}{0.032}
+
+\AtBeginDocument{%
+  \setlength{\ptfullw}{\textwidth}
+  \setlength{\ptmainw}{\pt@ratiomain\textwidth}
+  \setlength{\ptgutterw}{\pt@ratiogutter\textwidth}
+  \setlength{\ptmarginw}{\pt@ratiomargin\textwidth}
+  \setlength{\ptcolthreew}{\pt@ratiothree\textwidth}
+  \setlength{\ptgutterthreew}{\pt@ratiothreegutter\textwidth}
+}
+
+% -----------------------------------------------------------------------------
+% Page flow (ADR-014): paracol keeps both columns breakable and mirrors them at
+% shipout time, so the margin column stays on the outer side after a page break.
+% [p] mirrors the page margins, [c] swaps the columns on even pages.
+% -----------------------------------------------------------------------------
+\RequirePackage{paracol}
+\ifpt@oneside\else\twosided[pc]\fi
+
+% -----------------------------------------------------------------------------
+% Running-head marks. paracol builds pages itself and drops TeX marks, so
+% \leftmark / \rightmark would stay empty. Every \markboth / \markright is
+% therefore also written to the .aux file with the physical (shipout) page it
+% lands on, and the two commands read that record. Same page rules as LaTeX:
+% left = last mark up to this page; right = first mark on this page, otherwise
+% the last one before it. Needs two runs.
+% -----------------------------------------------------------------------------
+\def\pt@runboth#1#2#3{%
+  \expandafter\gdef\csname pt@ml@#1\endcsname{#2}%
+  \pt@runright{#1}{#3}%
+}
+\def\pt@runright#1#2{%
+  \ifcsname pt@mrf@#1\endcsname\else\expandafter\gdef\csname pt@mrf@#1\endcsname{#2}\fi
+  \expandafter\gdef\csname pt@mrl@#1\endcsname{#2}%
+}
+% expandable look-up: the value stored for page #2 or the nearest earlier page
+\def\pt@back#1#2{%
+  \ifnum#2<1 \expandafter\@gobble\else\expandafter\@firstofone\fi
+  {\ifcsname pt@#1@#2\endcsname
+     \expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+   {\csname pt@#1@#2\endcsname}%
+   {\expandafter\pt@backnext\expandafter{\the\numexpr#2-1\relax}{#1}}}%
+}
+\def\pt@backnext#1#2{\pt@back{#2}{#1}}
+\def\pt@leftnow{\pt@back{ml}{\the\numexpr\pt@herepage\relax}}
+\def\pt@rightnow{%
+  \ifcsname pt@mrf@\the\numexpr\pt@herepage\relax\endcsname
+    \expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+  {\csname pt@mrf@\the\numexpr\pt@herepage\relax\endcsname}%
+  {\pt@back{mrl}{\the\numexpr\pt@herepage-1\relax}}%
+}
+% number of the page being assembled: pages already shipped + 1
+\def\pt@herepage{\ReadonlyShipoutCounter+1}
+\newcommand{\pt@recordboth}[2]{%
+  \if@filesw\protected@write\@auxout{}{\string\pt@runboth{\noexpand\the\numexpr\noexpand\ReadonlyShipoutCounter\noexpand\relax}{#1}{#2}}\fi
+}
+\newcommand{\pt@recordright}[1]{%
+  \if@filesw\protected@write\@auxout{}{\string\pt@runright{\noexpand\the\numexpr\noexpand\ReadonlyShipoutCounter\noexpand\relax}{#1}}\fi
+}
+\AtBeginDocument{%
+  \NewCommandCopy\pt@kernelmarkboth\markboth
+  \NewCommandCopy\pt@kernelmarkright\markright
+  \DeclareRobustCommand*\markboth[2]{\pt@kernelmarkboth{#1}{#2}\pt@recordboth{#1}{#2}}%
+  \DeclareRobustCommand*\markright[1]{\pt@kernelmarkright{#1}\pt@recordright{#1}}%
+  \def\leftmark{\pt@leftnow}%
+  \def\rightmark{\pt@rightnow}%
+}
+
+% Page parity for single blocks: oneside always behaves as a recto page.
+\newcommand{\pt@checkoddpage}{\checkoddpage\ifpt@oneside\oddpagetrue\fi}
+
+% True while typesetting inside one of our paracol columns.
+\newif\ifpt@incolumns
+
+% \pt@gutterrule: width of a vertical rule in the gutter (0pt = none)
+\newdimen\pt@gutterrule
+% \pt@twocolumnflow{width0}{width1}{gap}{content0}{content1}
+\long\def\pt@twocolumnflow#1#2#3#4#5{%
+  \par
+  \begingroup
+    \pt@incolumnstrue
+    \setlength{\columnsep}{#3}\setlength{\columnseprule}{\pt@gutterrule}%
+    \ifdim\pt@gutterrule>0pt \colseprulecolor{ptRuleLight}\fi
+    \setcolumnwidth{#1,#2}%
+    \begin{paracol}{2}%
+      \setlength{\parindent}{0pt}\setlength{\emergencystretch}{1em}#4\par
+    \switchcolumn
+      \setlength{\parindent}{0pt}\setlength{\emergencystretch}{1em}#5\par
+    \end{paracol}%
+    % BUG-64: paracol leaves no legal page break after the row. Without this one an
+    % unbreakable block that follows runs off the bottom of the page.
+    \par\penalty0
+  \endgroup
+  \par
+}
+
+% Fallback where paracol cannot run (inside a box or inside another row):
+% the old pair of minipages. It does NOT break across pages.
+\long\def\pt@boxedrow#1#2{%
+  \par
+  \pt@checkoddpage
+  \noindent
+  \ifoddpage
+    \begin{minipage}[t]{0.655\linewidth}#1\end{minipage}\hspace*{0.035\linewidth}%
+    \begin{minipage}[t]{0.310\linewidth}#2\end{minipage}%
+  \else
+    \begin{minipage}[t]{0.310\linewidth}#2\end{minipage}\hspace*{0.035\linewidth}%
+    \begin{minipage}[t]{0.655\linewidth}#1\end{minipage}%
+  \fi
+  \par
+}
+
+% Parity-aware two-column row. Argument 1: main-column content, argument 2: margin-column content.
+\long\def\pt@row#1#2{%
+  \par
+  \ifinner
+    \expandafter\@firstoftwo
+  \else
+    \ifpt@incolumns\expandafter\expandafter\expandafter\@firstoftwo
+    \else\expandafter\expandafter\expandafter\@secondoftwo\fi
+  \fi
+  {\pt@boxedrow{#1}{#2}}%
+  {\pt@twocolumnflow{\ptmainw}{\ptmarginw}{\ptgutterw}{#1}{#2}}%
+}
+
+% Full-width span (100%) — Problem-Solving Strategy 2-col, Example 2-col, Figures 1.13/1.14
+\newenvironment{pt@fullwidth}{\par\begingroup\setlength{\parindent}{0pt}}{\par\endgroup}
+
+% -----------------------------------------------------------------------------
+% Independent side-by-side columns that may be taller than a page (BUG-58, 59).
+% Each column is set into its own vertical galley. If every galley fits on one
+% page the block is emitted whole, exactly as before. Otherwise the galleys are
+% cut in parallel, one page-high slice at a time, so every column keeps its
+% place and its order on every page.
+% -----------------------------------------------------------------------------
+\newbox\pt@colA \newbox\pt@colB \newbox\pt@colC
+\newbox\pt@sliceA \newbox\pt@sliceB \newbox\pt@sliceC
+\newdimen\pt@room
+\newdimen\pt@tallest
+\newdimen\pt@overhead
+\newif\ifpt@more
+
+% \pt@galley{box}{width}{content}
+\long\def\pt@galley#1#2#3{%
+  \setbox#1=\vbox{\hsize=#2\relax\@parboxrestore#3\par}%
+}
+\def\pt@measure#1{%
+  \ifvoid#1\else
+    \ifdim\dimexpr\ht#1+\dp#1\relax>\pt@tallest \pt@tallest=\dimexpr\ht#1+\dp#1\relax\fi
+  \fi
+}
+% \pt@slice{galley}{slice}: move at most \pt@room of the galley into the slice
+\def\pt@slice#1#2{%
+  \ifvoid#1%
+    \setbox#2=\box\voidb@x
+  \else
+    \ifdim\dimexpr\ht#1+\dp#1\relax>\pt@room
+      \begingroup
+        \vbadness=\@M \splittopskip=\ht\strutbox \splitmaxdepth=\maxdepth
+        \global\setbox#2=\vsplit#1 to\pt@room
+      \endgroup
+      \setbox#2=\vbox{\unvbox#2}%
+      \ifdim\ht#2>\dimexpr\pt@room+3pt\relax
+        \PackageError{pt-tokens}{A column holds unbreakable material taller than the page}%
+          {Split the large item (figure, table or box) into smaller parts.}%
+      \fi
+    \else
+      \setbox#2=\box#1%
+    \fi
+  \fi
+}
+\def\pt@spaceleft{%
+  \ifdim\pagegoal=\maxdimen \pt@room=\textheight
+  \else \pt@room=\dimexpr\pagegoal-\pagetotal\relax \fi
+  \advance\pt@room-\pt@overhead
+}
+% \pt@flowcolumns{emit}: galleys in \pt@colA..C, \pt@overhead set by the caller.
+% "emit" typesets the three slices (\pt@sliceA..C) once.
+\def\pt@flowcolumns#1{%
+  \par
+  \pt@tallest=\z@
+  \pt@measure\pt@colA \pt@measure\pt@colB \pt@measure\pt@colC
+  \pt@moretrue
+  \ifdim\pt@tallest>\dimexpr\textheight-\pt@overhead\relax\else\pt@morefalse\fi
+  \ifinner\pt@morefalse\fi
+  \ifpt@incolumns\pt@morefalse\fi
+  \ifpt@more
+    \pt@spaceleft
+    \ifdim\pt@room<6\baselineskip \newpage \pt@room=\dimexpr\textheight-\pt@overhead\relax \fi
+    \def\pt@next{\pt@sliceloop{#1}}%
+  \else
+    \def\pt@next{%
+      \setbox\pt@sliceA=\box\pt@colA \setbox\pt@sliceB=\box\pt@colB \setbox\pt@sliceC=\box\pt@colC
+      #1}%
+  \fi
+  \pt@next
+}
+\def\pt@sliceloop#1{%
+  \pt@slice\pt@colA\pt@sliceA \pt@slice\pt@colB\pt@sliceB \pt@slice\pt@colC\pt@sliceC
+  #1\par
+  \pt@morefalse
+  \ifvoid\pt@colA\else\pt@moretrue\fi
+  \ifvoid\pt@colB\else\pt@moretrue\fi
+  \ifvoid\pt@colC\else\pt@moretrue\fi
+  \ifpt@more
+    \newpage
+    \pt@room=\dimexpr\textheight-\pt@overhead\relax
+    \def\pt@again{\pt@sliceloop{#1}}%
+  \else
+    \let\pt@again\relax
+  \fi
+  \pt@again
+}
+% one slice as a top-aligned column of the given width
+\def\pt@column#1#2{\hb@xt@#2{\vtop{\ifvoid#1\else\unvbox#1\fi}\hss}}
+
+% 3-column problem grid (three independent columns; breaks across pages when long)
+\def\pt@emitthree{%
+  \noindent
+  \pt@column\pt@sliceA\ptcolthreew \hspace*{\ptgutterthreew}%
+  \pt@column\pt@sliceB\ptcolthreew \hspace*{\ptgutterthreew}%
+  \pt@column\pt@sliceC\ptcolthreew
+}
+\long\def\pt@threecol#1#2#3{%
+  \par
+  \pt@galley\pt@colA\ptcolthreew{#1}%
+  \pt@galley\pt@colB\ptcolthreew{#2}%
+  \pt@galley\pt@colC\ptcolthreew{#3}%
+  \pt@overhead=\baselineskip % one spare line per slice
+  \pt@flowcolumns\pt@emitthree
+  \par
+}
+
+% -----------------------------------------------------------------------------
+% 5. RUNNING HEADER & COPYRIGHT FOOTER (Step 1.2)
+%    Header rule 0.5pt #B8C2CC; folio bold; copyright 6.8pt at bottom edge.
+% -----------------------------------------------------------------------------
+\newcommand{\pt@copyrightline}{%
+  \pt@setsize{\pt@sizecopyright}{\pt@leadcopyright}\pt@fontsans\color{ptInkMuted}%
+  Copyright \copyright\ 2026 Pearson Education. All rights reserved.%
+}
+% -----------------------------------------------------------------------------
+% Page styles (plan-004 tasks 6.1, 6.2).
+%  fancy     normal page: running title and folio together at the OUTER edge
+%            (even: "folio  left-mark", odd: "right-mark  folio"), 0.5pt rule.
+%  PTspecial chapter opener, contents first page, summary: no running head,
+%            bold folio at the foot on the outer side.
+% -----------------------------------------------------------------------------
+\newcommand{\pt@chapterlabel}{CHAPTER}% redefine for another language or for appendices
+% set the two running titles yourself, e.g. in an appendix
+\newcommand{\pt@runninghead}[2]{\markboth{#1}{#2}}
+\newcommand{\pt@folio}{{\pt@setsize{\pt@sizefolio}{\pt@leadnote}\pt@fontsans\bfseries\color{ptInk}\thepage}}
+% a running title always stays on ONE line: if it is too long it is scaled down
+\newsavebox{\pt@headbox}
+\newsavebox{\pt@foliobox}
+\newcommand{\pt@headline}[2]{% #1 mark, #2 o or e
+  \sbox{\pt@foliobox}{\pt@folio}%
+  \sbox{\pt@headbox}{\pt@setsize{\pt@sizerunninghead}{\pt@leadtight}\pt@fontsans\color{ptInkMuted}\nouppercase{#1}}%
+  \@tempdima=\dimexpr\headwidth-\wd\pt@foliobox-\pt@headgap-0.5pt\relax
+  \ifdim\wd\pt@headbox>\@tempdima
+    \sbox{\pt@headbox}{\resizebox{\@tempdima}{!}{\usebox{\pt@headbox}}}%
+  \fi
+  \mbox{%
+    \if o#2%
+      \ifdim\wd\pt@headbox>0pt \usebox{\pt@headbox}\hskip\pt@headgap\relax\fi\usebox{\pt@foliobox}%
+    \else
+      \usebox{\pt@foliobox}\ifdim\wd\pt@headbox>0pt \hskip\pt@headgap\relax\usebox{\pt@headbox}\fi
+    \fi}}
+\ifpt@pagestyle
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{\pt@strokehair}
+\renewcommand{\headrule}{{\color{ptRule}\hrule height \headrulewidth}}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancyhead[RO]{\pt@headline{\rightmark}{o}}
+\fancyhead[LE]{\pt@headline{\leftmark}{e}}
+
+\fancyfoot[C]{\pt@copyrightline}
+\fancypagestyle{PTspecial}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[RO,LE]{\pt@folio}%
+  \fancyfoot[C]{\pt@copyrightline}%
+}
+\fi
+
+\endinput

@@ -1,0 +1,143 @@
+% Bản mẫu của gói: nội dung viết bằng lệnh chung Book*, thêm các thành phần chỉ gói này có.
+\documentclass[style=university-09-calculus, mode=teacher]{tsbook}
+\newcommand\Hinh{examples/example-01_2026-11-27_full-feature-demo/figures}
+\BookSetup{
+  title={Giải tích một biến},
+  subtitle={Bản mẫu của gói university-09-calculus},
+  author={Nhóm Biên soạn},
+  year=2026
+}
+\begin{document}
+\BookCover
+\BookToc
+
+\BookChapter[number=none]{Lời nói đầu}
+\calcetrunin{Cách đọc phần lề.}Cột hẹp bên cạnh cột chữ dành cho ghi chú, hình nhỏ và lời nhắc về công cụ tính.
+Lần đọc đầu có thể bỏ qua phần này. Danh sách dưới đây chỉ là tên minh họa.
+\begin{calcetreviewers}
+  \calcetreviewer{Người đọc A}[Trường Đại học Minh họa]
+  \calcetreviewer{Người đọc B}[Viện Toán học Thử nghiệm]
+  \calcetreviewer{Người đọc C}[Trường Cao đẳng Ví dụ]
+\end{calcetreviewers}
+\begin{calcetwidepar}
+  Chúng tôi cảm ơn mọi bạn đọc đã góp ý. Đoạn này rộng hết khối chữ, từ mép trái của phần lề tới mép phải của cột chữ.
+\end{calcetwidepar}
+
+\calcetchapternote{Giới hạn là nền tảng của phép tính vi phân và tích phân.}
+\BookChapter[intro={Chương này trình bày giới hạn của hàm số và tính liên tục.},
+  image={\Hinh/chapter-limits.png}]{Giới hạn và liên tục}
+
+\BookSection[intro={Ta khảo sát giá trị của $f(x)$ khi $x$ tiến dần tới $a$.}]{Giới hạn của hàm số}
+\begin{BookDefinition}[title={Giới hạn}, label=def:lim]
+  Ta viết $\lim_{x \to a} f(x) = L$ nếu $f(x)$ gần $L$ tùy ý khi $x$ đủ gần $a$ và $x \neq a$.
+\end{BookDefinition}
+
+\calcettechmastery{Vẽ đồ thị $\frac{x^2-1}{x-1}$ bằng máy rồi phóng to quanh $x = 1$. Máy có cho thấy điểm bị thiếu không?}
+Giá trị của hàm số \calcetterm{tại} $a$ không ảnh hưởng tới giới hạn: chỉ các giá trị \calcetterm{gần} $a$ là có ý nghĩa.
+Bảng dưới đây lấy mẫu hàm số $\frac{\sin x}{x}$ quanh gốc tọa độ.
+
+\begin{calcettable}[align=center]{|c|c|c|c|c|}
+  \hline
+  $x$ & $1$ & $0.5$ & $0.1$ & $0.01$ \\ \hline
+  $\sin x / x$ & $0.8415$ & $0.9589$ & $0.9983$ & $1.0000$ \\ \hline
+\end{calcettable}
+
+Bảng không khung dùng cho dãy giá trị kéo dài:
+\begin{calcetopentable}[align=center]{cc}
+  \toprule
+  $n$ & $1/n$ \\
+  \midrule
+  $1$ & $1$ \\
+  $10$ & $0.1$ \\
+  \calcetvdots & \calcetvdots \\
+  \bottomrule
+\end{calcetopentable}
+
+\begin{BookExample}[title={Dạng $0/0$}]
+  Tính $\lim_{x \to 0} \frac{1 - \cos x}{x}$.
+  \begin{BookSolution}
+    Nhân tử và mẫu với $1 + \cos x$:
+    \[ \frac{1 - \cos x}{x} = \calcetann{\frac{\sin x}{x}}{tiến tới 1} \cdot \calcetann{\frac{\sin x}{1 + \cos x}}{tiến tới 0}. \]
+    Vậy giới hạn bằng $0$.
+  \end{BookSolution}
+\end{BookExample}
+
+\BookSection{Tính liên tục}
+\calcetmarginphotoimage{\Hinh/margin-bridge.png}
+\calcetmarginphoto{Hình vẽ minh họa}{Độ cao của mặt cầu thay đổi liên tục, không có bước nhảy.}
+Hàm số liên tục tại $a$ nếu giới hạn tại $a$ bằng đúng giá trị tại $a$. Có hai kiểu gián đoạn thường gặp.
+Ở kiểu thứ nhất, giới hạn tồn tại nhưng khác giá trị của hàm số, hoặc hàm số không xác định tại điểm đó. Ở kiểu thứ hai,
+hai giới hạn một phía khác nhau nên đồ thị có bước nhảy.
+
+\begin{BookFigure}[caption={Hai kiểu gián đoạn: (a) bỏ được, (b) bước nhảy.}]
+  \calcetsubfig{(a)}{\begin{calcetgraphpanel}[width=120, height=84, step=6, ox=18, oy=18]
+    \draw[calcet curve] (24,30) -- (108,72);
+    \node[calcet open dot] at (66,51) {};
+  \end{calcetgraphpanel}}\quad
+  \calcetsubfig{(b)}{\begin{calcetgraphpanel}[width=120, height=84, step=6, ox=18, oy=18]
+    \draw[calcet curve] (24,30) -- (66,36) (66,60) -- (108,66);
+    \node[calcet open dot] at (66,36) {}; \node[calcet dot] at (66,60) {};
+  \end{calcetgraphpanel}}
+\end{BookFigure}
+
+\begin{BookTheorem}[title={Giá trị trung gian}]
+  Nếu $f$ liên tục trên $[a, b]$ và $k$ nằm giữa $f(a)$ và $f(b)$ thì có $c$ thuộc $[a, b]$ để $f(c) = k$.
+\end{BookTheorem}
+
+\calcetbiographyimage{\Hinh/portrait.png}
+\calcetbiographycredit{Hình minh họa}
+\begin{calcetbiography}
+  \calcetbioname{Augustin-Louis Cauchy} \calcetbioyears{(1789--1857)} Nhà toán học Pháp, sinh ở Paris đúng năm cách mạng
+  nổ ra. Ông học làm kỹ sư và từng tham gia xây cảng Cherbourg trước khi dành trọn thời gian cho toán học. Giáo trình
+  giải tích năm 1821 của ông lấy khái niệm giới hạn làm điểm xuất phát cho tính liên tục và sự hội tụ của chuỗi.
+
+  Công trình của Cauchy trải từ giải tích phức, phương trình vi phân tới lý thuyết đàn hồi, quang học và lý thuyết hoán vị.
+\end{calcetbiography}
+
+% Kiểm tra nhanh cuối mục: câu hỏi vẫn viết bằng BookQuestion
+\begin{calcetquickcheck}
+  \begin{BookQuestion} Hàm số $f$ liên tục tại $c$ nếu $\lim_{x \to c} f(x) =$ \calcetexblank. \end{BookQuestion}
+  \begin{BookQuestion} Hàm số $\frac{1}{x - 5}$ gián đoạn tại $x =$ \calcetexblank. \end{BookQuestion}
+\end{calcetquickcheck}
+\begin{calcetquickcheckanswers}
+  \calcetqcanswer{1}{$f(c)$} \calcetqcanswer{2}{$5$}
+\end{calcetquickcheckanswers}
+
+\begin{BookExercise}
+  \calcetexgroup{1--2}{Tính giới hạn.}
+  \begin{BookQuestion} $\lim_{x \to 2} (3x^2 - 5x + 4)$ \BookAnswer{$6$} \end{BookQuestion}
+  \begin{BookQuestion} $\lim_{x \to -1} \frac{x^2 - 1}{x + 1}$ \BookAnswer{$-2$} \end{BookQuestion}
+  \calcetexgroup[graph]{3--4}{Dùng công cụ vẽ đồ thị để dự đoán, rồi chứng minh.}
+  \begin{BookQuestion} $\lim_{x \to 0} \frac{\sin 3x}{x}$ \BookAnswer{$3$} \end{BookQuestion}
+  \begin{BookQuestion} $\lim_{x \to 0} \frac{x}{|x|}$ \BookAnswer{không tồn tại} \end{BookQuestion}
+  \begin{calcetfocusonconcepts}
+    \begin{BookQuestion}
+      Cho ví dụ một hàm số có giới hạn tại $0$ nhưng không liên tục tại $0$.
+    \end{BookQuestion}
+    \begin{BookQuestion}
+      \calcetexwriting Giải thích bằng lời vì sao một bảng giá trị không chứng minh được giới hạn.
+    \end{BookQuestion}
+  \end{calcetfocusonconcepts}
+\end{BookExercise}
+
+\begin{calcetmakingconnections}
+  \begin{BookQuestion}
+    Một thanh kim loại dài $1$ m có nhiệt độ hai đầu là $20$ và $80$ độ. Chứng minh có điểm trên thanh đúng $50$ độ.
+  \end{BookQuestion}
+  \begin{BookQuestion}
+    Câu có dấu \calcettechicon{cas} cần máy tính có đại số ký hiệu. Dùng nó để tìm nghiệm của $x^3 + x - 1 = 0$ chính xác tới bốn chữ số.
+  \end{BookQuestion}
+\end{calcetmakingconnections}
+
+\BookChapter[intro={Đạo hàm đo tốc độ biến thiên tức thời.}]{Đạo hàm}
+\BookSection{Định nghĩa đạo hàm}
+\begin{BookExample}
+  Tính đạo hàm của $f(x) = x^2$ theo định nghĩa.
+  \begin{BookSolution}
+    Theo \BookRef{def:lim}, ta cần giới hạn
+    \[ f'(x) = \lim_{h \to 0} \frac{(x + h)^2 - x^2}{h} = \lim_{h \to 0} (2x + h) = 2x. \]
+    \calcetexampledisplayend
+  \end{BookSolution}
+\end{BookExample}
+Đạo hàm tại một điểm là hệ số góc của tiếp tuyến tại điểm đó.
+\end{document}

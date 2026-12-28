@@ -1,0 +1,285 @@
+% =============================================================================
+%  demo_01_2026-11-22_full-package-commands.tex
+%  Demo tổng hợp: trình diễn mọi lệnh, môi trường và biến thể của bộ gói
+%  Pearson University Physics Design System (src/modules/pt-*.sty).
+%
+%  Biên dịch (hai lần, từ thư mục demos/):
+%    xelatex -include-directory=../src -interaction=nonstopmode demo_01_2026-11-22_full-package-commands.tex
+%    xelatex -include-directory=../src -interaction=nonstopmode demo_01_2026-11-22_full-package-commands.tex
+%  Hai lần là bắt buộc: \checkoddpage (changepage) cần lần thứ hai để xác định trang lẻ/chẵn.
+% =============================================================================
+\documentclass[10pt,twoside]{article}
+\makeatletter
+
+% 1. Nạp gói: kéo theo tokens -> components -> vectors -> pages
+\usepackage{university-08-physics}
+
+\setlength{\parindent}{0pt}
+\newcommand{\Lbl}[1]{\par\medskip{\pt@setsize{8pt}{10pt}\pt@fontsans\bfseries\color{ptInkMuted}[#1]}\par}
+
+\begin{document}
+
+% =============================================================================
+% PHẦN A — DESIGN TOKENS (pt-tokens)
+% =============================================================================
+\section*{A. Design tokens}
+\Lbl{Khổ trang 0.77:1 = 210 × 275 mm; lề top 38pt, bottom 40pt, inner 48pt, outer 52pt (\texttt{geometry}, \texttt{twoside}). Hệ màu ngữ nghĩa và thang cỡ chữ \pt@base = 10pt.}
+
+\subsection*{A.1 Thang cỡ chữ (\texttt{\textbackslash ptsetsize}, \texttt{\textbackslash ptsize...})}
+\Lbl{\textbackslash ptsetsize\{size\}\{leading\}; token cỡ là hằng số}
+{\pt@setsize{\pt@sizechapternum}{\pt@sizechapternum}\pt@fontserif 7.0x} \texttt{ptsizechapternum}\par
+{\pt@setsize{\pt@sizechaptertitle}{28pt}\pt@fontsans\bfseries 2.35x — Tiêu đề chương \texttt{ptsizechaptertitle}}\par
+{\pt@setsize{\pt@sizesection}{17pt}\pt@fontsans\bfseries 1.4x — Tiêu đề mục \texttt{ptsizesection}}\par
+{\pt@setsize{\pt@sizeboxtitle}{12pt}\pt@fontsans\bfseries 0.95x — Tiêu đề hộp \texttt{ptsizeboxtitle}}\par
+{\pt@setsize{\pt@sizeboxbody}{12pt}\pt@fontserif 0.92x — Văn bản trong hộp \texttt{ptsizeboxbody}}\par
+{\pt@setsize{\pt@sizecaption}{10pt}\pt@fontsans 0.85x — Chú thích hình \texttt{ptsizecaption}}\par
+{\pt@setsize{\pt@sizerunninghead}{10pt}\pt@fontsans 0.82x — Running header \texttt{ptsizerunninghead}}\par
+{\pt@setsize{\pt@sizecopyright}{8pt}\pt@fontsans 0.68x — Bản quyền \texttt{ptsizecopyright}}\par
+{\pt@setsize{\pt@base}{13.5pt}\pt@fontserif 1.0x — Thân văn bản \texttt{ptbase}, leading 1.35}\par
+
+\subsection*{A.2 Bảng màu ngữ nghĩa (một phần; đủ 29 màu ở tài liệu API §9)}
+\Lbl{Mỗi ô: tên token và mã HEX. Chữ trắng trên nền đậm, chữ đen trên nền nhạt.}
+\newcommand{\Sw}[3]{\colorbox{#1}{\parbox[c][9mm][c]{30mm}{\centering\pt@setsize{7pt}{8pt}\pt@fontsans\color{#3}\texttt{#2}}}}
+\noindent
+\Sw{ptSummaryCream}{ptSummaryCream}{ptInk}\ \Sw{ptNavy}{ptNavy}{white}\ \Sw{ptSlateBlue}{ptSlateBlue}{white}\par\smallskip
+\Sw{ptIceCyan}{ptIceCyan}{ptInk}\ \Sw{ptBoxBorder}{ptBoxBorder}{ptInk}\ \Sw{ptFrontierBg}{ptFrontierBg}{ptInk}\ \Sw{ptZebraEven}{ptZebraEven}{ptInk}\par\smallskip
+\Sw{ptVermilion}{ptVermilion}{white}\ \Sw{ptVermilionText}{ptVermilionText}{white}\ \Sw{ptCautionBg}{ptCautionBg}{ptInk}\ \Sw{ptMagenta}{ptMagenta}{white}\ \Sw{ptVecBase}{ptVecBase}{white}\par\smallskip
+\Sw{ptVecAux}{ptVecAux}{white}\ \Sw{ptVecResult}{ptVecResult}{white}\ \Sw{ptVecOrange}{ptVecOrange}{ptInk}\ \Sw{ptInk}{ptInk}{white}\par\smallskip
+\Sw{ptInkMuted}{ptInkMuted}{white}\ \Sw{ptRule}{ptRule}{ptInk}\ \Sw{ptRuleLight}{ptRuleLight}{ptInk}\ \Sw{ptRuleSummary}{ptRuleSummary}{ptInk}\ \Sw{ptHeroGrey}{ptHeroGrey}{ptInk}\par
+
+\subsection*{A.3 Token lề \& tỷ lệ lưới (không có lệnh; chỉ đọc)}
+\Lbl{\texttt{\textbackslash ptfullw}, \texttt{\textbackslash ptmainw}, \texttt{\textbackslash ptmarginw}, \texttt{\textbackslash ptgutterw}: đo được trong demo \S{}D.}
+\noindent\texttt{ptratiomain} = 0.655, \texttt{ptratiogutter} = 0.035, \texttt{ptratiomargin} = 0.310 \\
+\texttt{ptratiothree} = 0.312, \texttt{ptratiothreegutter} = 0.032. Tổng 1.000 cho cả hai lưới.
+
+\subsection*{A.4 Lệnh \texttt{\textbackslash ptfontserif}, \texttt{\textbackslash ptfontsans}, \texttt{\textbackslash ptcopyrightline}}
+\noindent{\pt@fontserif Serif (EB Garamond) — ví dụ văn bản chính.}\par
+\noindent{\pt@fontsans Sans (Source Sans Pro) — ví dụ tiêu đề và nhãn.}\par
+\noindent\Lbl{\textbackslash ptcopyrightline: dòng bản quyền 6.8pt, xuất hiện ở chân trang mọi trang (demo này).}
+
+\newpage
+% =============================================================================
+% PHẦN B — MỤC LỤC (DetailedContents, TOCPart, TOCChapter, TOCSection, TOCRow)
+% =============================================================================
+\section*{B. Mục lục}
+\Lbl{\textbackslash begin\{ptdetailedcontents\}[\textbackslash pttocfront\{tên\}\{trang\}]\{vi\} — trang riêng, 2 cột ~47\%, vạch giữa 0.5pt, số trang căn phải 14\%. Dùng \textbackslash pttocpart, \textbackslash pttocchapter, \textbackslash pttocsection. \textbackslash pttocrow là trợ giúp nội bộ.}
+\begin{pt@detailedcontents}{vi}
+  \pt@tocpart{MECHANICS}                               % %% \pt@tocpart{tên phần}
+  \pt@tocchapter{1}{Units, Physical Quantities and Vectors}{1}  % %% \pt@tocchapter{mã}{tên}{trang}
+  \pt@tocsection{1.1}{The Nature of Physics}{2}       % %% \pt@tocsection{mã}{tên}{trang}
+  \pt@tocsection{1.2}{Solving Physics Problems}{3}
+  \pt@tocsection{*1.3}{Idealised Models}{4}           % mã có dấu * vẫn căn đúng
+  \pt@tocsection{1.4}{Standards and Units}{5}
+  \pt@tocsection{1.5}{Uncertainty and Significant Figures}{9}
+  \pt@tocchapter{2}{Motion Along a Straight Line}{35}
+  \pt@tocsection{2.1}{Displacement, Time and Average Velocity}{36}
+  \pt@tocpart{OPTICS}
+  \pt@tocchapter{3}{Sample Chapter Title}{99}
+  \pt@tocsection{3.1}{Sample Section}{100}
+  \pt@do@tocrow{Demo}{Lệnh \texttt{pttocrow} gọi trực tiếp (\texttt{mã}, \texttt{tên}, \texttt{trang})}{0}
+\end{pt@detailedcontents}
+\par\smallskip
+\begin{pt@briefcontents}[\pt@tocfront{Preface}{xiii}]   % %% ptbriefcontents: mục lục rút gọn (design_01)
+  \pt@briefpart{Mechanics}
+  \pt@briefchapter{1}{Units, Physical Quantities and Vectors}{1}
+  \pt@briefchapter{2}{Motion Along a Straight Line}{35}
+  \pt@briefpart{Optics}
+  \pt@briefchapter{33}{The Nature and Propagation of Light}{1075}
+\end{pt@briefcontents}
+
+\newpage
+% =============================================================================
+% PHẦN C — MỞ ĐẦU CHƯƠNG (ChapterOpenerKit, ChapterOpenerPage)
+% =============================================================================
+\section*{C. Mở đầu chương}
+\Lbl{\textbackslash ptchapteropenerkit[tên chương]\{số\}\{hero\}\{đoạn dẫn\}\{câu hỏi\}\{goals\}: hero 42\% chiều cao trang; ô số chương 70pt có góc trong bo; drop cap 3 dòng 34pt; hàng LEARNING GOALS. Trang lẻ: ô số bên phải; trang chẵn: ô số bên trái. Trang mở chương tự sang trang mới và không có running head.}
+\pt@chapteropenerkit[Units, Physical Quantities and Vectors]{1}{none}%   % hero: none = khối xám (thay ảnh thật nếu có)
+  {\lettrine[lines=3]{V}{ật} lý là một ngành khoa học thực nghiệm. Các nhà vật lý quan sát hiện tượng tự nhiên và tìm quy luật liên hệ chúng với nhau. Các quy luật này được gọi là lý thuyết vật lý, hoặc định luật khi đã được kiểm chứng rộng rãi. Sự phát triển của lý thuyết vật lý đòi hỏi tính sáng tạo ở mọi giai đoạn, và đoạn dẫn này đủ dài để kiểm tra chữ cái lớn cao đúng ba dòng.}%
+  {Câu hỏi mở đầu chương?}%
+  {\item Mục tiêu học tập thứ nhất.\item Mục tiêu học tập thứ hai.}
+\newpage
+\Lbl{\textbackslash ptchapteropenerpage — cùng đối số, gọi trực tiếp \textbackslash ptchapteropenerkit (trang chẵn/lẻ kế tiếp).}
+\pt@chapteropenerpage[Motion Along a Straight Line]{2}{none}%
+  {\lettrine[lines=3]{M}{irror} đoạn dẫn của chương hai, để so sánh vị trí ô số trên trang kế tiếp.}%
+  {Câu hỏi thứ hai?}%
+  {\item Mục tiêu một.}
+
+\newpage
+% =============================================================================
+% PHẦN D — LƯỚI PHẢN CHIẾU & TIÊU ĐỀ MỤC & LƯỚI CƠ BẢN (ptrow, BodyRow, ptthreecol, ptfullwidth, FullSpan, SectionHead, SigFig)
+% =============================================================================
+\section*{D. Lưới phản chiếu \& tiêu đề mục}
+\Lbl{Trang này in hai dòng lưới. Trang lẻ: cột chính bên trái, cột lề bên phải; trang chẵn ngược lại. Số trang đặt trong header. \textbackslash ptrow và \textbackslash ptbodyrow dùng cùng cơ chế.}
+
+\pt@sectionhead{1.2}{Solving Physics Problems}   % %% \pt@sectionhead{số}{tên}
+\pt@subsection{Idealised Models}
+\pt@bodyrow{%                                    % %% \pt@bodyrow{cột chính}{cột lề}
+  Đoạn văn cột chính. Trang lẻ đặt cột này ở bên trái; trang chẵn đặt ở bên phải. Số trang nằm trên góc ngoài của header.
+}{%
+  \noindent\Lbl{Cột lề (31\%)}
+}
+\pt@row{%                                      % %% \pt@row{cột chính}{cột lề} (cùng cơ chế)
+  Đoạn văn dùng \textbackslash ptrow trực tiếp, cũng phản chiếu theo trang.
+}{%
+  \noindent\pt@setsize{8.5pt}{11pt}\pt@fontsans Chú thích lề dùng \texttt{\textbackslash ptrow}.
+}
+\pt@threecol{%                                 % %% \pt@threecol{c1}{c2}{c3}
+  \pt@setsize{9pt}{12pt}\pt@fontserif Bài 1.1. Cột một của lưới ba cột (31.2\%).
+}{%
+  \pt@setsize{9pt}{12pt}\pt@fontserif Bài 1.2. Cột hai.
+}{%
+  \pt@setsize{9pt}{12pt}\pt@fontserif Bài 1.3. Cột ba.
+}
+\par\medskip
+\begin{pt@fullwidth}                            % %% môi trường ptfullwidth (không tham số)
+  \pt@setsize{9pt}{12pt}\pt@fontsans Khối toàn chiều rộng \texttt{ptfullwidth} (100\% chiều rộng văn bản).
+\end{pt@fullwidth}
+\par\medskip
+\pt@fullspan{\pt@setsize{9pt}{12pt}\pt@fontserif Khối toàn chiều rộng \texttt{\textbackslash ptfullspan\{\ldots\}}, cùng hành vi \texttt{ptfullwidth}.}
+\par\medskip
+\noindent Số chữ số có nghĩa trong câu: \ptsigfig{424}, \ptsigfig{6750} (\texttt{\textbackslash ptsigfig}, màu \texttt{ptMagenta}).\par
+\noindent\pt@fignumber{1.2} \Lbl{\textbackslash ptfignumber\{số\}: nhãn hình đậm navy. Ở đây hiển thị \texttt{Figure 1.2}.}
+\pt@figcaption{}{Chú thích hình: \textbackslash ptfigcaption\{số\}\{mô tả\}; để trống số thì tự đánh.}
+
+\newpage
+% =============================================================================
+% PHẦN E — HỘP SƯ PHẠM (ptlabel, CautionBox, StrategyBox, WorkedExample, cancelunit)
+% =============================================================================
+\section*{E. Hộp sư phạm}
+\Lbl{\textbackslash ptlabel[màu]\{cỡ\}\{văn bản\}: nhãn in hoa đậm; màu mặc định ptVermilion.}
+\noindent\pt@label{\pt@sizeboxtitle}{Nhãn mặc định (vermilion)}\quad\pt@label[ptNavy]{\pt@sizeboxtitle}{Nhãn navy}\par
+
+\Lbl{\textbackslash ptcautionbox\{tiêu đề\}\{nội dung\}: nền FDF2F0, hai vạch 1.5pt E03C1F, không viền trái/phải.}
+\pt@cautionbox{The meaning of the word `theory'}{Trong vật lý, \emph{lý thuyết} là một mô hình đã được kiểm chứng nhiều lần.}
+
+\Lbl{\textbackslash ptstrategybox[1]\{số\}\{chủ đề\}\{IDENTIFY\}\{SET UP\}\{EXECUTE\}\{EVALUATE\}: biến thể 1 cột (65.5\%).}
+\pt@strategybox[1]{1.1}{Solving Physics Problems}%
+  {Xác định khái niệm, đại lượng cần tìm và dữ kiện đề bài.}%
+  {Vẽ sơ đồ, liệt kê đại lượng đã biết và chọn phương trình.}%
+  {Thay số, mang đơn vị theo suốt phép tính.}%
+  {Kiểm tra đơn vị, dấu và độ lớn của đáp số.}
+
+\Lbl{\textbackslash ptstrategybox[2]: biến thể 2 cột (100\%), chia 48.5\% | 3\% | 48.5\%.}
+\pt@strategybox[2]{1.2}{Two-Column Strategy}%
+  {Xác định lực tác dụng lên vật.}%
+  {Vẽ giản đồ lực tự do.}%
+  {Áp dụng định luật II Newton theo từng thành phần.}%
+  {Kiểm tra dấu và độ lớn.}
+
+\Lbl{\textbackslash ptworkedexample\{số\}\{tên\}\{đề\}\{IDENTIFY AND SET UP\}\{EXECUTE\}\{EVALUATE\}[continued]: hai cột, huy hiệu (MP), vạch 1.2pt; đối số thứ 7 để trống = vạch đáy, có nội dung = nhãn Continued.}
+\pt@workedexample{1.1}{Adding Vectors}%
+  {Ô tô chạy $3\,\text{km}$ về phía Đông rồi $4\,\text{km}$ về phía Bắc. Tìm độ dời.}%
+  {Dùng định lý Pythagoras vì hai cạnh vuông góc nhau.}%
+  {$R=\sqrt{3^2+4^2}=5\,\ptcancelunit{km}$}%
+  {Kiểm tra: $5>4$, phù hợp bất đẳng thức tam giác.}%
+  {}  % đối số thứ 7 rỗng -> vạch đáy
+\pt@workedexample{1.2}{Continued Example}%
+  {Ví dụ này bị ngắt sang trang sau.}%
+  {Tiếp tục lập luận.}%
+  {$v=\ptcancelunit{m/s}\,10$}%
+  {Kiểm tra đơn vị.}%
+  {Tiếp tục ở trang sau}  % đối số thứ 7 có nội dung -> nhãn Continued
+
+\Lbl{\textbackslash ptcancelunit\{nội dung\}: vạch 0.6pt, 50°, đỏ cam, qua đơn vị (đã dùng trong ví dụ trên).}
+
+\Lbl{\textbackslash pttestyourunderstanding\{tiết\}\{nội dung\}: dải toàn chiều rộng, nền ICE CYAN, hai vạch 0.75pt 8FBED1.}
+\pt@testyourunderstanding{1.2}{(i) Đại lượng nào là vectơ? (ii) Khối lượng có hướng không? (iii) Tốc độ là vectơ không? (iv) Vectơ vận tốc có hướng không? (v) Đại lượng nào là vô hướng?}
+
+\newpage
+% =============================================================================
+% PHẦN F — BẢNG & SIDEBAR (AcademicZebraTable, ZebraRow, ZebraTableNote, FrontiersSidebar)
+% =============================================================================
+\section*{F. Bảng \& sidebar}
+\Lbl{AcademicZebraTable[tên bảng][số]\{tiêu đề A\}\{tiêu đề B\} (hai đối số trong ngoặc vuông là tuỳ chọn; để trống số thì tự đánh; chữ “Note:” tự in đậm): hàng đầu nền 1B5E80; hàng lẻ EBF5F8, chẵn F5FAFC; không vạch dọc; kết thúc vạch 1.0pt. \textbackslash ptzebrarow\{A\}\{B\}; \textbackslash ptzebratablenote\{ghi chú\}.}
+\begin{ptacademiczebratable}[Units of Measure]{Quantity}{Unit}
+  \ptzebrarow{Length}{metre (m)}
+  \ptzebrarow{Mass}{kilogram (kg)}
+  \ptzebrarow{Time}{second (s)}
+  \ptzebrarow{Speed}{metre per second (m/s)}
+  \ptzebratablenote{In this book we usually give values with three significant figures.}
+\end{ptacademiczebratable}\label{tab:units}
+\Lbl{Tham chiếu: \textbackslash label đặt ngay sau khối; đây là Table\\\ref{tab:units}. \textbackslash ptsetchapter\{n\} đặt số chương cho các bộ đếm.}
+
+\Lbl{FrontiersSidebar\{tiêu đề\}\{tên\}\{đơn vị\}\{ảnh (none = khối xám)\}\{nội dung\}: đặt trong cột lề (31\%).}
+\noindent\hfill\begin{minipage}[t]{\ptmarginw}
+  \ptfrontierssidebar{Frontiers of Research}{Tên Nhà Nghiên Cứu}%
+    {Đơn vị công tác, Quốc gia}{none}%
+    {Nội dung minh hoạ của chuyên đề, 8.6pt sans, trải toàn bộ chiều rộng khung.}
+\end{minipage}
+\par\medskip
+\Lbl{Thêm \texttt{ptfrontierssidebar} với \texttt{\textbackslash IfFileExists}: thay \texttt{none} bằng tên tệp ảnh để hiển thị chân dung.}
+
+\newpage
+% =============================================================================
+% PHẦN G — SƠ ĐỒ VECTƠ (pt-vectors: styles + figures)
+% =============================================================================
+\section*{G. Sơ đồ vectơ}
+\Lbl{Style TikZ: \texttt{vbase} (1.8pt, 7F520F), \texttt{vaux} (1.8pt, 0077B6), \texttt{vorange} (1.8pt, DB7B26), \texttt{vres} (2.1pt, E03C1F), \texttt{vred} (1.8pt, C81E78), \texttt{vforce} (1.6pt), \texttt{vsum} (1.8pt, 3B82B6), \texttt{leader}, \texttt{axis}, \texttt{refdash} (3pt/2pt), \texttt{angarc}, \texttt{dotcallout} (chấm tròn 1pt), \texttt{labelsans}.}
+\noindent\begin{tikzpicture}[x=1mm,y=1mm]
+  \useasboundingbox (0,0) rectangle (100,22);
+  \node[labelsans, anchor=west] at (0,20) {\scriptsize\bfseries Ví dụ style:};
+  \draw[vbase] (2,8) -- (30,8);   \node[labelsans] at (16,11) {\scriptsize $\vec A$};
+  \draw[vaux]  (2,4) -- (30,4);   \node[labelsans] at (16,1)  {\scriptsize $\vec B$};
+  \draw[vres]  (40,8) -- (68,14); \node[labelsans] at (54,17) {\scriptsize $\vec R$};
+  \draw[refdash] (40,4) -- (68,4) -- (68,14);
+  \draw[dotcallout] (80,6) .. controls (88,12) and (92,12) .. (96,16);
+  \draw[decorate, decoration={brace, amplitude=2pt}, draw=ptMagenta] (40,1) -- (68,1);
+  \draw[angarc] (76,2) arc (0:60:6);
+\end{tikzpicture}\par
+\Lbl{Hình thật: \texttt{\textbackslash input\{figures/fig\_1\_12.tikz\}} — biên dịch với \texttt{-include-directory=../src}. Dưới đây là 11 hình cột lề và bài tập; năm sơ đồ còn lại nằm ở trang Summary.}
+\noindent\ptfigin{figures/fig_1_12.tikz}\hfill\ptfigin{figures/fig_1_8.tikz}\hfill\ptfigin{figures/fig_1_2.tikz}\par\vspace{9pt}
+\noindent\ptfigin{figures/fig_1_14.tikz}\par\vspace{9pt}
+\noindent\ptfigin{figures/fig_1_13.tikz}\par\vspace{9pt}
+\noindent\ptfigin{figures/fig_1_33.tikz}\hfill\ptfigin{figures/fig_1_34.tikz}\hfill\ptfigin{figures/fig_1_35.tikz}\par\vspace{9pt}
+\noindent\ptfigin{figures/fig_1_36.tikz}\hfill\ptfigin{figures/fig_1_37.tikz}\hfill\ptfigin{figures/fig_1_38.tikz}\par\vspace{9pt}
+
+\newpage
+% =============================================================================
+% PHẦN H — TRANG TỔNG KẾT (ChapterSummary, SummaryRow, SummaryFig, SigFig)
+% =============================================================================
+\section*{H. Trang tổng kết}
+\Lbl{\textbackslash begin\{ptchaptersummary\}\{n\}: nền kem toàn trang, tiêu đề hai tầng CHAPTER n và SUMMARY; \textbackslash ptequation\{công thức\}\{số\} đặt số sát mép phải, kết thúc bằng ngắt trang. \textbackslash ptsummaryrow\{lý thuyết\}\{công thức/sơ đồ\}; \textbackslash ptsummaryfig\{tệp\}: hình vẽ sẵn đúng kích thước in (nhãn ≥ 6pt).}
+\begin{pt@chaptersummary}{1}
+  \ptsummaryrow{Physical quantities and units: đại lượng cơ bản và dẫn xuất.}{\ptequation{a+b=c}{1.10}}
+  \ptsummaryrow{Significant figures: các chữ số \ptsigfig{424} và \ptsigfig{6750} được tô hồng.}{$\displaystyle x=\ptsigfig{3.14}\,r \quad (1.16)$}
+  \ptsummaryrow{Vector components: phân tích thành phần trên hệ $Oxy$.}{\pt@summaryfig{figures/fig_sum_2_components.tikz} \quad (1.18)}
+  \ptsummaryrow{Unit vectors: $\vec A = A_x\hat{\imath} + A_y\hat{j}$.}{\pt@summaryfig{figures/fig_sum_3_unit_vectors.tikz} \quad (1.21)}
+  \ptsummaryrow{Dot product: $\vec A\cdot\vec B = AB\cos\varphi$.}{\pt@summaryfig{figures/fig_sum_4_dot_product.tikz} \quad (1.22)}
+  \ptsummaryrow{Cross product: $\vec A\times\vec B$ theo quy tắc bàn tay phải.}{\pt@summaryfig{figures/fig_sum_5_cross_product.tikz} \quad (1.27)}
+  \ptsummaryrow{Parallelogram rule: $\vec A+\vec B=\vec B+\vec A$.}{\pt@summaryfig{figures/fig_sum_1_parallelogram.tikz} \quad (1.10)}
+\end{pt@chaptersummary}
+
+\newpage
+% =============================================================================
+% PHẦN I — KEY TERMS, ĐÁP ÁN & LƯỚI BÀI TẬP (KeyTermsBlock, ProblemsGrid, ProblemSection, ProblemItem)
+% =============================================================================
+\section*{I. Thuật ngữ, đáp án \& bài tập}
+\Lbl{\textbackslash ptkeytermsblock\{thuật ngữ\}\{đáp án\}: hộp Key Terms nền FDF7D5 bên trái; đáp án bên phải.}
+\ptkeytermsblock{%
+  \textbf{Term one:} định nghĩa mẫu.\par
+  \textbf{Term two:} định nghĩa mẫu.\par
+  \textbf{Term three:} định nghĩa mẫu.%
+}{%
+  \ptopeninganswer{Answer to Chapter Opening Question}{Đáp án mẫu cho câu hỏi mở đầu chương.}%
+  \pt@answerhead{Answers to Test Your Understanding Questions}%
+  Đáp án trắc nghiệm mẫu: (a) một, (b) hai, (c) ba.%
+}
+
+\Lbl{\textbackslash begin\{ptproblemsgrid\} ... \textbackslash end\{ptproblemsgrid\} với \textbackslash ptproblemsection\{tên nhóm\} và \textbackslash ptproblemitem\{số\}\{nội dung\}: ba cột đều.}
+\pt@problemstitle{PROBLEMS}
+\Lbl{\textbackslash begin\{ptproblemsgrid\}[\textbackslash ptproblemsectionspan\{tên nhóm\}]: tiêu đề nhóm trải cả ba cột (tham số tuỳ chọn); \textbackslash ptfigin\{tệp\} nhập hình và thu nhỏ vừa dòng nếu cần (xem phần G).}
+\begin{pt@problemsgrid}[\pt@problemsectionspan{Exercises}]
+\pt@problemitem{1.1}{Nội dung bài tập mẫu 1.}
+\pt@problemitem{1.2}{Nội dung bài tập mẫu 2.}
+\pt@problemitem{1.3}{Nội dung bài tập mẫu 3.}
+\pt@problemitem{1.4}{Nội dung bài tập mẫu 4.}
+\pt@problemitem{1.5}{Nội dung bài tập mẫu 5.}
+\pt@problemitem{1.6}{Nội dung bài tập mẫu 6.}
+\end{pt@problemsgrid}
+\begin{pt@problemsgrid}[\pt@problemsectionspan{Problems}]
+\pt@problemitem{1.10}{Nội dung bài tập nâng cao 10.}
+\pt@problemitem{1.11}{Nội dung bài tập nâng cao 11.}
+\pt@problemitem{1.12}{Nội dung bài tập nâng cao 12.}
+\end{pt@problemsgrid}
+
+\end{document}

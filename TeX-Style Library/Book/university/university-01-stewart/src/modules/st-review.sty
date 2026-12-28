@@ -1,0 +1,140 @@
+%% st-review.sty -- university-01-stewart: tổng kết chương và hướng dẫn
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{st-review}[2026/11/04 v4.11 university-01-stewart: review]
+
+%% ============================================================================
+%% [M13] TỔNG KẾT CHƯƠNG VÀ HƯỚNG DẪN
+%% Vai trò: Trang tổng kết và bảng tra lệnh.
+%% Công khai: stchapterreview, stconcept, stcformula, stmindmap, stmmitem; stcs*, stcmd, starg, stopt.
+%% Sở hữu: st@mmw; helper tổng kết/bảng tra.
+%% Phụ thuộc: M03--M12.
+%% Kiểm chứng: Tổng kết, sơ đồ, bảng tra, ngắt tùy chọn.
+%% ============================================================================
+
+% -- [13.01] Tổng kết chương
+%% ---- 50. KHUNG TONG KET CHUONG KIEU STEWART -----------------------------------
+% \stconcept{Khai niem hoac cau hoi}{Tra loi}
+\NewDocumentCommand{\stconcept}{+m +m}{%
+  \par\vspace{2pt}\noindent
+  \parbox[t]{0.27\linewidth}{\raggedright\sffamily\bfseries\st@bodyfont\color{stCrimson}#1}%
+  \hfill
+  \parbox[t]{0.70\linewidth}{\st@bodyfont\parindent=0pt #2}%
+  \par\vspace{3pt}{\color{stGold!55}\hrule height0.4pt}\vspace{2pt}}
+
+% \stcformula{Ten cong thuc}{cong thuc toan hoc}
+\NewDocumentCommand{\stcformula}{+m +m}{%
+  \par\vspace{2pt}\noindent
+  \parbox[c]{0.27\linewidth}{\raggedright\sffamily\bfseries\st@bodyfont\color{stBlue}#1}%
+  \hfill
+  \colorbox{stWarmBg}{\parbox[c]{\dimexpr0.70\linewidth-2\fboxsep\relax}{%
+    \centering\vphantom{$\dfrac{A}{B}$}$\displaystyle #2$}}%
+  \par\vspace{3pt}{\color{stGold!55}\hrule height0.4pt}\vspace{2pt}}
+
+% dong gach dau dong trong nhanh so do tu duy
+\NewDocumentCommand{\stmmitem}{+m}{%
+  \par\noindent\hangindent=0.9em\hangafter=1\relax
+  \makebox[0.9em][l]{\textcolor{stCrimson}{\rule[0.2ex]{0.38em}{0.38em}}}#1}
+
+\newlength{\st@mmw}
+\newcommand*{\st@mmbranch}[3]{%   #1 mau, #2 tieu de, #3 noi dung
+  \begingroup\setlength{\fboxsep}{5pt}\setlength{\fboxrule}{0.8pt}%
+  \parbox[t]{\st@mmw}{\parindent=0pt\relax
+    \colorbox{#1}{\parbox[t]{\dimexpr\st@mmw-2\fboxsep\relax}{%
+      \raggedright\sffamily\bfseries\fontsize{9.5}{12}\selectfont\color{white}\strut#2\strut}}%
+    \par\nointerlineskip
+    \fcolorbox{#1}{stWarmBg}{\parbox[t]{\dimexpr\st@mmw-2\fboxsep-2\fboxrule\relax}{%
+      \raggedright\parindent=0pt\st@supportfont #3\strut}}}%
+  \endgroup}
+
+% \stmindmap{Trung tam}{T1}{N1}{T2}{N2}{T3}{N3}{T4}{N4}
+\NewDocumentCommand{\stmindmap}{m m +m m +m m +m m +m}{%
+  \par\Needspace*{14cm}%
+  \st@blockhead{2}{\st@lab{mindmap}}{\st@lab{mindmaptag}}%
+  \setlength{\st@mmw}{\dimexpr(\linewidth-0.4cm)/2\relax}%
+  \noindent\makebox[\linewidth][c]{%
+    \begin{tikzpicture}[baseline=0pt,line cap=round]
+      \node[anchor=south east,inner sep=0pt] (mb1) at (-0.2cm,1.25cm) {\st@mmbranch{stBlue}{#2}{#3}};
+      \node[anchor=south west,inner sep=0pt] (mb2) at (0.2cm,1.25cm)  {\st@mmbranch{stNB}{#4}{#5}};
+      \node[anchor=north east,inner sep=0pt] (mb3) at (-0.2cm,-1.25cm) {\st@mmbranch{stVD}{#6}{#7}};
+      \node[anchor=north west,inner sep=0pt] (mb4) at (0.2cm,-1.25cm)  {\st@mmbranch{stSlate}{#8}{#9}};
+      \node[ellipse,fill=stCrimson,draw=stGold,line width=1.4pt,minimum width=3.4cm,
+            minimum height=1.35cm,text width=2.8cm,align=center,text=white,inner sep=2pt,
+            font=\sffamily\bfseries\fontsize{10}{12}\selectfont] (mctr) at (0,0) {#1};
+      \begin{scope}[on background layer]
+        \draw[stBlue!75,line width=2.6pt]  (mctr.west) to[out=180,in=270] (mb1.south);
+        \draw[stNB!75,line width=2.6pt]    (mctr.east) to[out=0,in=270]   (mb2.south);
+        \draw[stVD!75,line width=2.6pt]    (mctr.west) to[out=180,in=90]  (mb3.north);
+        \draw[stSlate!75,line width=2.6pt] (mctr.east) to[out=0,in=90]    (mb4.north);
+      \end{scope}
+    \end{tikzpicture}}\par}
+
+\NewDocumentEnvironment{stchapterreview}{O{}}{%
+  \clearpage
+  \st@do@section{\st@lab{reviewnum}}{\st@lab{review}}%
+  \IfBlankTF{#1}%
+    {{\sffamily\itshape\st@supportfont\color{stSlate}\st@lab{reviewlead}\par}}%
+    {{\sffamily\itshape\st@supportfont\color{stSlate}#1\par}}%
+  \st@blockhead{1}{\st@lab{concepts}}{\st@lab{conceptstag}}%
+  }{%
+  \par\vspace{10pt}\noindent{\color{stGold}\rule{\linewidth}{1.2pt}}\par\vspace{2pt}%
+  {\sffamily\st@supportfont\itshape\color{stSlate}\st@lab{reviewend}\par}}
+
+% -- [13.02] Hướng dẫn và bảng tra
+%% ---- 55c. CHEAT SHEET helpers --------------------------------------------------
+%  Dung de trinh bay trang tra cuu nhanh (xem cuoi demo.tex):
+%    \st@csgroup{Nhan}{Ten nhom}      thanh tieu de nhom lenh
+%    \st@csrow{Cu phap}{Mo ta}        mot dong: cu phap (trai) | mo ta (phai)
+%    \st@cmd{ten}  \st@arg{doi so}  \st@opt{tuy chon}   dinh dang cu phap
+%    \st@cstheme{Ten}{o mau}  \st@swatch{model}{gia tri}   o mau minh hoa chu de
+%    \st@curmode / \st@curtheme   in che do va chu de dang bat
+\newcommand*{\st@curmode}{\st@mode}
+\newcommand*{\st@curtheme}{\st@theme}
+\newcommand*{\st@cmd}[1]{{\bfseries\color{stBlue}\textbackslash #1}}
+\newcommand*{\st@arg}[1]{\textrm{\{}\textit{#1}\textrm{\}}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \st@breakoptions #1
+  {
+    \tl_set:Nn \l_tmpa_tl {#1}
+    \tl_replace_all:Nnn \l_tmpa_tl {,} {,\allowbreak}
+    \tl_replace_all:Nnn \l_tmpa_tl {|} {|\allowbreak}
+    \tl_use:N \l_tmpa_tl
+  }
+\ExplSyntaxOff
+\newcommand*{\st@opt}[1]{\textrm{[}\textit{\st@breakoptions{#1}}\textrm{]}}
+
+\newcommand*{\st@csgroup}[2]{%
+  \par\vspace{0.9\baselineskip plus 0.3\baselineskip minus 0.2\baselineskip}%
+  \Needspace*{7\baselineskip}%
+  \noindent\begingroup\setlength{\fboxsep}{0pt}%
+  \colorbox{stCrimson}{\parbox[c][0.64cm][c]{1.5cm}{\centering\sffamily\bfseries
+    \color{white}\st@labelfont #1}}%
+  \colorbox{stSlate}{\parbox[c][0.64cm][c]{\dimexpr\linewidth-1.5cm\relax}{\hspace{9pt}%
+    \sffamily\bfseries\color{white}\fontsize{9.5}{11}\selectfont #2}}%
+  \endgroup\par\nobreak\vspace{3pt}\nointerlineskip}
+
+\newcommand*{\st@csrow}[2]{%
+  \par\Needspace*{3\baselineskip}\noindent
+  \parbox[t]{0.49\linewidth}{\raggedright\sffamily\bfseries\st@supportfont
+    \color{stBlue}#1}\hfill
+  \parbox[t]{0.48\linewidth}{\raggedright\sffamily\st@supportfont
+    \color{stSlate}#2}%
+  \par\vspace{1.5pt}{\color{stGold!45}\hrule height0.3pt}\vspace{2.5pt}}
+
+% o mau co dinh (khong phu thuoc chu de dang bat) de so sanh cac chu de
+\newcommand*{\st@swatch}[2]{%
+  {\definecolor{stswtmp}{#1}{#2}\setlength{\fboxsep}{0pt}%
+   \colorbox{stswtmp}{\rule{0pt}{0.45cm}\rule{0.62cm}{0pt}}\hspace{2pt}}}
+\newcommand*{\st@cstheme}[2]{%
+  \par\Needspace*{3\baselineskip}\noindent
+  \parbox[c]{0.49\linewidth}{\raggedright\sffamily\bfseries\st@supportfont
+    \color{stBlue}#1}\hfill
+  \parbox[c]{0.48\linewidth}{#2}%
+  \par\vspace{2pt}{\color{stGold!45}\hrule height0.3pt}\vspace{2.5pt}}
+
+\newtcolorbox{st@csbox}[1]{enhanced,breakable,colback=stWarmBg,colframe=stGold,
+  boxrule=0.5pt,sharp corners,left=9pt,right=9pt,top=6pt,bottom=6pt,
+  before skip=8pt,after skip=8pt,
+  title={#1},fonttitle=\sffamily\bfseries\small,coltitle=white,colbacktitle=stCrimson,
+  attach boxed title to top left={yshift=-2.5mm,xshift=8pt},
+  boxed title style={sharp corners,boxrule=0pt,top=2pt,bottom=2pt}}
+\endinput

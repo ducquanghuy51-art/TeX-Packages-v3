@@ -1,0 +1,221 @@
+%% cn-dividers.sty -- notebook-07-cornell: tab cạnh và trang ngăn chương
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesExplPackage{cn-dividers}{2026/11/17}{3.0}{notebook-07-cornell: dividers}
+
+%% ----------------------------------------------------------------------
+%% 22. Edge-tab settings:  \cnsetup{tabs=,total-chapters=,active-chapter=,tab-label=}
+%% ----------------------------------------------------------------------
+
+%% ----------------------------------------------------------------------
+%% 23. Tab drawing (origin = top-right corner of the sheet, y grows downward)
+%%     strip: 3.5cm below the top edge to 4.5cm above the bottom edge
+%% ----------------------------------------------------------------------
+% rounded-on-the-inside tab outline: #1 width, #2 radius, #3 top y, #4 bottom y
+\newcommand\cn@tabpath[4]{%
+  (0,{#3})~--~({-#1+#2},{#3})~arc[start~angle=90,end~angle=180,radius=#2~cm]~
+  --~({-#1},{#4+#2})~arc[start~angle=180,end~angle=270,radius=#2~cm]~--~(0,{#4})~--~cycle}
+
+\newcommand\cn@tablabelfor[1]{%
+  \ifnum#1>\int_use:N \g__cn_total_chapters_int\relax \cn@tx{appendix}{PHỤ~LỤC~ĐÁP~ÁN}%
+  \else
+    \exp_args:NNe \prop_if_in:NnTF \g__cn_chapter_tab_labels_prop {#1}
+      { \exp_args:NNe \prop_item:Nn \g__cn_chapter_tab_labels_prop {#1} }
+      { CH.\two@digits{#1} }
+  \fi}
+
+% The appendix gets one extra slot while chapter state stays intact.
+\cs_new:Npn \cn@tabcount
+  {
+    \int_eval:n
+      {
+        \g__cn_total_chapters_int
+        + \str_if_eq:VnTF \g__cn_pagekind_str { key } { 1 } { 0 }
+      }
+  }
+\cs_new:Npn \cn@tabactive
+  {
+    \str_if_eq:VnTF \g__cn_pagekind_str { key }
+      { \cn@tabcount }
+      { \int_use:N \g__cn_active_chapter_int }
+  }
+
+% geometry of slot #1 -> \cn@yc, \cn@yt, \cn@yb
+\cs_new_protected:Npn \__cn_tabs_at_edge:nnn #1#2#3
+  {
+    \bool_lazy_and:nnTF
+      { \g__cn_twoside_bool }
+      { ! \int_if_odd_p:n { \c@page } }
+      { \begin{scope}[shift={(0,#2)},xscale=-1]#3\end{scope} }
+      { \begin{scope}[shift={(#1,#2)}]#3\end{scope} }
+  }
+
+\newcommand\cn@tabgeom[1]{%
+  \pgfmathsetmacro\cn@slot{21.7/\cn@tabcount}%
+  \pgfmathsetmacro\cn@th{min(2.6,\cn@slot-0.2)}%
+  \pgfmathsetmacro\cn@yc{-3.5-(#1-0.5)*\cn@slot}%
+  \pgfmathsetmacro\cn@yt{\cn@yc+\cn@th/2}%
+  \pgfmathsetmacro\cn@yb{\cn@yc-\cn@th/2}}
+
+% full strip (chapter divider pages): idle tabs grey, active tab highlighted
+\newcommand\cn@tabs@full{%
+  \foreach \cn@t in~{1,...,\cn@tabcount}{%
+    \cn@tabgeom{\cn@t}%
+    \ifnum\cn@t=\cn@tabactive\relax
+      \path[fill=cnAccent]~\cn@tabpath{0.85}{0.25}{\cn@yt}{\cn@yb};~
+      \node[rotate=-90,text=white,text~width=2.5cm,align=center,inner~sep=0pt,~
+        font=\sffamily\bfseries\fontsize{5pt}{6pt}\selectfont]~
+        at~(-0.425,\cn@yc)~{\cn@tablabelfor{\cn@t}};~
+    \else
+      \path[fill=cnTabIdle,draw=cnGrid,line~width=0.4pt]~\cn@tabpath{0.85}{0.25}{\cn@yt}{\cn@yb};~
+      \node[rotate=90,text=cnPrimary!68,text~width=2.5cm,align=center,inner~sep=0pt,~
+        font=\sffamily\fontsize{5pt}{6pt}\selectfont]~
+        at~(-0.425,\cn@yc)~{\cn@tablabelfor{\cn@t}};~
+    \fi}}
+
+% thumb-index marker (ordinary Cornell pages): 0.45cm at the active slot
+\newcommand\cn@tabs@marker{%
+  \cn@tabgeom{\int_use:N \g__cn_active_chapter_int}%
+  \path[fill=cnAccent]~\cn@tabpath{0.45}{0.15}{\cn@yt}{\cn@yb};~
+  \node[rotate=-90,text=white,inner~sep=0pt,font=\sffamily\bfseries\fontsize{5.5pt}{6pt}\selectfont]~
+    at~(-0.225,\cn@yc)~{\two@digits{\int_use:N \g__cn_active_chapter_int}};}
+
+%% ----------------------------------------------------------------------
+%% 24. \cn@chapterdivider{number=,short-title=,title=,subtitle=,
+%%                            watermark-math=,topics={...},goals={...}}
+%% ----------------------------------------------------------------------
+
+% giant outlined chapter number (outline = ring of offset copies)
+\newcommand\cn@bignum[1]{%
+  \node[anchor=base~west,inner~sep=0pt,text=cnMuted,~
+    font=\sffamily\bfseries\fontsize{136pt}{136pt}\selectfont]~at~(1.4,24.9)~{#1};}
+
+\newcommand\cn@cover@chapter{%
+  \begin{tikzpicture}[remember~picture,overlay,transform~canvas={shift={(current~page.south~west)}},cornell~artboard]~
+    \fill[white]~(0,0)~rectangle~(\c__cn_art_width_dim,\c__cn_art_height_dim);~
+    \node[anchor=west,inner~sep=0pt,text=cnMuted,font=\sffamily\bfseries\fontsize{6.5pt}{8pt}\selectfont]~
+      at~(1.5cm,29.15cm)~{\g__cn_kicker_tl};~
+    % hero: watermark formula, giant number, label, title
+    \if_predicate:w \tl_if_empty_p:N \l__cn_divider_watermark_tl \scan_stop:\else
+      \node[text=cnGrid!65,inner~sep=0pt,font=\fontsize{34pt}{40pt}\selectfont]~at~(12.2cm,25.4cm)~
+        {$\displaystyle\l__cn_divider_watermark_tl$};~
+    \fi
+    \cn@bignum{\l__cn_divider_display_number_tl}~
+    \draw[cnAccent,line~width=3pt]~(1.5cm,24.35cm)~--~(3.7cm,24.35cm);~
+    \node[anchor=west,inner~sep=0pt,text=cnAccent,font=\sffamily\bfseries\fontsize{8pt}{10pt}\selectfont]~
+      at~(4.0cm,24.35cm)~{\cn@tx{chapter}{CHAPTER~/~CHUYÊN~ĐỀ~\l__cn_divider_display_number_tl}};~
+    \node[anchor=north~west,text~width=16.5cm,align=left,inner~sep=0pt,text=cnPrimary,~
+      font=\sffamily\bfseries\fontsize{24pt}{28pt}\selectfont]~at~(1.5cm,23.8cm)~
+      {\MakeUppercase{\l__cn_divider_title_tl}\par\vspace{6pt}%
+       {\raggedright\mdseries\fontsize{10.5pt}{14pt}\selectfont\color{cnPrimary!70}\l__cn_divider_subtitle_tl\par}};~
+    % roadmap (left) and mastery checklist (right)
+    \node[anchor=north~west,inner~sep=0pt,text=cnAccent,font=\sffamily\bfseries\fontsize{7.5pt}{9pt}\selectfont]~
+      at~(1.5cm,18.8cm)~{\cn@tx{roadmap}{CẤU~TRÚC~CHUYÊN~ĐỀ~(CHAPTER~ROADMAP)}};~
+    \draw[cnPrimary,line~width=0.6pt]~(1.5cm,18.0cm)~--~(11.4cm,18.0cm);~
+    \node[anchor=north~west,text~width=7.2cm,align=left,inner~sep=0pt,text=cnAccent,~
+      font=\sffamily\bfseries\fontsize{7.5pt}{9pt}\selectfont]~
+      at~(12.3cm,18.8cm)~{\cn@tx{mastery}{MỤC~TIÊU~TỰ~ĐÁNH~GIÁ~(MASTERY~CHECKLIST)}};~
+    \draw[cnPrimary,line~width=0.6pt]~(12.3cm,18.0cm)~--~(19.5cm,18.0cm);~
+    \draw[cnGrid,line~width=0.6pt]~(11.85cm,18.8cm)~--~(11.85cm,10.0cm);~
+    \if_predicate:w \tl_if_empty_p:N \l__cn_divider_topics_tl \scan_stop:\else
+      \int_set:Nn \l__cn_tmp_count_int { \exp_args:No \clist_count:n { \l__cn_divider_topics_tl } }
+      \pgfmathsetmacro\cn@sp{ifthenelse(\int_use:N \l__cn_tmp_count_int>1,min(1.4,6.6/max(1,\int_use:N \l__cn_tmp_count_int-1)),1.4)}%
+      \draw[cnGridStrong,line~width=0.8pt]~(2.1cm,17.2cm)~--~(2.1cm,{(17.2-(\int_use:N \l__cn_tmp_count_int-1)*\cn@sp)*1cm});~
+      \foreach \cn@x [count=\cn@k]~in~\l__cn_divider_topics_tl{%
+        \node[circle,fill=cnAccent,text=white,inner~sep=0pt,minimum~size=0.62cm,~
+          font=\sffamily\bfseries\fontsize{6.5pt}{8pt}\selectfont]~
+          at~(2.1cm,{(17.2-(\cn@k-1)*\cn@sp)*1cm})~{\two@digits{\cn@k}};~
+        \node[anchor=west,text~width=6.3cm,align=left,inner~sep=0pt,text=cnPrimary,~
+          font=\sffamily\fontsize{9.5pt}{11.5pt}\selectfont]~
+          at~(2.75cm,{(17.2-(\cn@k-1)*\cn@sp)*1cm})~{\cn@x};~
+        \node[anchor=east,inner~sep=0pt,text=cnMuted,font=\sffamily\fontsize{7pt}{8pt}\selectfont]~
+          at~(11.4cm,{(17.2-(\cn@k-1)*\cn@sp)*1cm})~{\cn@tx{page}{Trang}\nobreakspace{}\rule[-1.5pt]{0.9cm}{0.4pt}};}%
+    \fi
+    \if_predicate:w \tl_if_empty_p:N \l__cn_divider_goals_tl \scan_stop:\else
+      \node[text=cnMuted,inner~sep=0pt,font=\sffamily\bfseries\fontsize{5.5pt}{6.5pt}\selectfont]~
+        at~(16.68cm,17.7cm)~{\cn@tx{before}{TRƯỚC}};~
+      \node[text=cnMuted,inner~sep=0pt,font=\sffamily\bfseries\fontsize{5.5pt}{6.5pt}\selectfont]~
+        at~(18.38cm,17.7cm)~{\cn@tx{after}{SAU}};~
+      \foreach \cn@x [count=\cn@k]~in~\l__cn_divider_goals_tl{%
+        \node[anchor=west,inner~sep=0pt,text=cnPrimary,font=\fontsize{11pt}{12pt}\selectfont]~
+          at~(12.35cm,{(17.0-(\cn@k-1)*\cn@goalpitch)*1cm})~{$\square$};~
+        \node[anchor=west,text~width=3.0cm,align=left,inner~sep=0pt,text=cnPrimary,~
+          font=\sffamily\fontsize{8.5pt}{10pt}\selectfont]~
+          at~(13.0cm,{(17.0-(\cn@k-1)*\cn@goalpitch)*1cm})~{\cn@x};~
+        \foreach \cn@c in~{0,1,2}{%
+          \draw[cnPrimary!50,line~width=0.5pt]~({(16.3+0.38*\cn@c)*1cm},{(17.0-(\cn@k-1)*\cn@goalpitch)*1cm})~circle~(0.15cm);~
+          \draw[cnPrimary!50,line~width=0.5pt]~({(18.0+0.38*\cn@c)*1cm},{(17.0-(\cn@k-1)*\cn@goalpitch)*1cm})~circle~(0.15cm);}}%
+      \node[anchor=north~west,text~width=7.2cm,align=left,inner~sep=0pt,text=cnMuted,~
+        font=\sffamily\fontsize{6pt}{7.5pt}\selectfont]~at~(12.3cm,10.2cm)~
+        {\cn@tx{masteryhelp}{Tô~1--3~ô:~1~=~chưa~chắc,~3~=~thành~thạo.~Đánh~giá~trước~và~sau~khi~ôn~tập.}};~
+    \fi
+    % mindmap box with dot grid
+    \node[anchor=west,inner~sep=0pt,text=cnAccent,font=\sffamily\bfseries\fontsize{7.5pt}{9pt}\selectfont]~
+      at~(1.5cm,9.6cm)~{\cn@tx{mindmap}{SƠ~ĐỒ~TƯ~DUY~\&~CÔNG~THỨC~XƯƠNG~SỐNG~TOÀN~CHƯƠNG~(MINDMAP)}};~
+    \draw[cnPrimary,line~width=0.6pt]~(1.5cm,9.2cm)~--~(19.5cm,9.2cm);~
+    \begin{scope}~
+      \clip[rounded~corners=4pt]~(1.5cm,2.2cm)~rectangle~(19.5cm,8.7cm);~
+      \begin{scope}[shift={(1.5cm,2.2cm)}]\__cn_grid_fill:nnn{dot}{18cm}{6.5cm}\end{scope}~
+    \end{scope}~
+    \draw[cnAccent!45,line~width=0.6pt,rounded~corners=4pt]~(1.5cm,2.2cm)~rectangle~(19.5cm,8.7cm);~
+    % footer
+    \node[anchor=west,inner~sep=0pt,text=cnMuted,font=\sffamily\fontsize{6.5pt}{8pt}\selectfont]~
+      at~(1.5cm,1.4cm)~{\cn@tx{chapterfoot}{CHƯƠNG~\l__cn_divider_display_number_tl\ ·~\l__cn_divider_short_title_tl}};~
+    \node[anchor=east,inner~sep=0pt,text=cnAccent,font=\sffamily\bfseries\fontsize{6.5pt}{8pt}\selectfont]~
+      at~(19.5cm,1.4cm)~{\g__cn_page_label_tl\nobreakspace{}\thepage};~
+    % edge tabs: full strip anchored to the top-right corner of the sheet
+    \if_bool:N \g__cn_tabs_bool
+      \__cn_tabs_at_edge:nnn {\c__cn_art_width_dim}{\c__cn_art_height_dim}{\cn@tabs@full}~
+    \fi
+  \end{tikzpicture}}
+
+\NewDocumentCommand \cn@chapterdivider { m }
+  {
+    \tl_clear:N \l__cn_divider_number_tl
+    \tl_clear:N \l__cn_divider_short_title_tl
+    \tl_clear:N \l__cn_divider_title_tl
+    \tl_clear:N \l__cn_divider_subtitle_tl
+    \tl_clear:N \l__cn_divider_watermark_tl
+    \tl_clear:N \l__cn_divider_topics_tl
+    \tl_clear:N \l__cn_divider_goals_tl
+    \keys_set:nn { notebook-07-cornell/chap } { #1 }
+    \cn@chapter@build
+  }
+
+% flush, hide the Cornell frame, update the active chapter (explicit number or +1),
+% record the tab label, add PDF bookmarks, draw the page, restore the frame.
+\newcommand\cn@chapter@build{%
+  \clearpage
+  \thispagestyle{empty}%
+  \bool_gset_false:N \g__cn_showframe_bool
+  \if_predicate:w \tl_if_empty_p:N \l__cn_divider_number_tl \scan_stop:
+    \int_gincr:N \g__cn_active_chapter_int%
+  \else
+    \int_gset:Nn \g__cn_active_chapter_int { \l__cn_divider_number_tl }%
+  \fi
+  \int_compare:nNnT { \g__cn_active_chapter_int } > { \g__cn_total_chapters_int }
+    { \int_gset_eq:NN \g__cn_total_chapters_int \g__cn_active_chapter_int }
+  \tl_set:Ne \l__cn_divider_display_number_tl {\two@digits{\int_use:N \g__cn_active_chapter_int}}%
+  \tl_if_empty:NT \g__cn_tab_label_tl
+    {
+      \tl_gset:Ne \g__cn_tab_label_tl
+        { CH.\l__cn_divider_display_number_tl \exp_not:n {\ -\ } \exp_not:V \l__cn_divider_short_title_tl }
+    }
+  \prop_gput:NxV \g__cn_chapter_tab_labels_prop
+    { \int_use:N \g__cn_active_chapter_int } \g__cn_tab_label_tl
+  \tl_gclear:N \g__cn_tab_label_tl
+  \int_gset:Nn \g__cn_bookmark_level_int {1}
+  \int_gset:Nn \g__cn_lesson_bookmark_level_int {2}
+  \setcounter{cn@qcset}{0}
+  \int_gzero:N \g__cn_lesson_int
+  \prop_gput:NxV \g__cn_chapter_titles_prop
+    { \int_use:N \g__cn_active_chapter_int } \l__cn_divider_short_title_tl
+  \__cn_pdf_bookmark:nn{0}{Chương~\l__cn_divider_display_number_tl\c_colon_str~\l__cn_divider_short_title_tl}%
+  \__cn_full_page_art:n { \cn@cover@chapter }
+  \bool_gset_true:N \g__cn_showframe_bool}
+
+%% ======================================================================
+%%  PHASE 7 -- exam cheat-sheet pages (2-3 columns) and micro-boxes
+%% ======================================================================
+\RequirePackage{multicol}
+\RequirePackage{graphicx}
+\endinput

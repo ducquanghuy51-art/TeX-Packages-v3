@@ -1,0 +1,390 @@
+% Bản mẫu cũ, viết bằng lệnh nội bộ của gói; khóa hình thức của cả bốn theme.
+\documentclass[12pt,a4paper]{article}
+\makeatletter
+\usepackage{topic-06-olympiad}
+\ol@shorttitle{Toán Olympic -- Bản minh hoạ topic-06-olympiad}
+
+\begin{document}
+
+%% ==========================================================================
+%%  TRANG BÌA, PHẦN ĐẦU SÁCH
+%% ==========================================================================
+\ol@do@titlepage[pdftitle={Chuyên đề Toán Olympic -- Bản minh hoạ topic-06-olympiad}]
+  {Chuyên đề Toán Olympic}
+  {Bất đẳng thức, Số học, Hình học, Phương trình hàm và Tổ hợp\\[3pt]\normalsize Selected Topics in Olympiad Mathematics}
+  {Nguyễn Minh Anh}
+  {Tài liệu bồi dưỡng VMO $\cdot$ TST $\cdot$ IMO}
+  {%
+  \begin{tikzpicture}[olympscale=0.62cm]
+    \coordinate (A) at (2.2,5.2);
+    \coordinate (B) at (0,0);
+    \coordinate (C) at (7,0);
+    \olcircumcenter{O}{A}{B}{C}
+    \olorthocenter{H}{A}{B}{C}
+    \begin{scope}[on background layer]
+      \fill[olymppolygon] (A)--(B)--(C)--cycle;
+    \end{scope}
+    \olcircumcircle{A}{B}{C}
+    \draw[olympline] (A)--(B)--(C)--cycle;
+    \draw[olympaux] (A)--(H) (B)--(H) (C)--(H);
+    \olpoint{A}{A}{above}
+    \olpoint{B}{B}{below left}
+    \olpoint{C}{C}{below right}
+    \olpoint{O}{O}{below}
+    \olpoint{H}{H}{right}
+  \end{tikzpicture}}
+
+\ol@frontmatter
+\ol@tableofcontents
+\ollistoftheorems
+
+\begin{olnotationtable}
+  \olnotationgroup{Số học}
+  \olnotation{\olord_p(a)}{cấp của $a$ theo modulo $p$: số nguyên dương nhỏ nhất $d$ sao cho $a^d\equiv1\pmod p$}
+  \olnotation{\olvp(n)}{số mũ của số nguyên tố $p$ trong phân tích của $n$}
+  \olnotation{\ollegendre{a}{p}}{ký hiệu Legendre}
+  \olnotation{\ollcm(a,b)}{bội chung nhỏ nhất của $a$ và $b$}
+  \olnotationgroup{Hình học}
+  \olnotation{(ABC)}{đường tròn ngoại tiếp tam giác $ABC$}
+  \olnotation{\olpow_{P/(O)}}{phương tích của điểm $P$ đối với đường tròn $(O)$}
+  \olnotation{\olcrossratio{A}{B}{C}{D}}{tỉ số kép của bốn điểm thẳng hàng}
+  \olnotation{\oldirectedangle(\ell_1,\ell_2)}{góc định hướng giữa hai đường thẳng (mod $180^\circ$)}
+  \olnotationgroup{Đại số \& Tổ hợp}
+  \olnotation{\olcyc f(a,b,c)}{tổng hoán vị vòng quanh $f(a,b,c)+f(b,c,a)+f(c,a,b)$}
+  \olnotation{\olsym f(a,b,c)}{tổng trên mọi hoán vị của $(a,b,c)$}
+\end{olnotationtable}
+
+\ol@mainmatter
+
+%% ==========================================================================
+%%  CHUYÊN ĐỀ
+%% ==========================================================================
+\ol@monograph[pdftitle={Chuyên đề Toán Olympic -- Bản minh hoạ}]
+  {1}
+  {Các phương pháp cơ bản trong Toán Olympic}
+  {Nguyễn Minh Anh -- Trường THPT Chuyên Khoa học Tự nhiên}
+  {Tổng hợp}
+  {Chuyên đề minh hoạ toàn bộ tính năng của gói \texttt{topic-06-olympiad}: hệ thống định lý, chứng minh lồng nhau,
+   bài toán Olympic có nguồn đề và độ khó, phân tích động cơ tư duy, hình vẽ hình học bằng TikZ, đồ thị hàm số,
+   lưới tổ hợp và hệ thống bài tập phân cấp có Gợi ý và Lời giải chi tiết.
+
+   Mỗi mục dưới đây đi kèm ví dụ thật, có thể biên dịch và dùng làm khuôn mẫu cho tài liệu của riêng bạn.}
+
+%% --------------------------------------------------------------------------
+\ol@section{Ký hiệu và kiến thức nền tảng}
+
+\ol@subsection{Ký hiệu số học và hình học}
+
+Gói cung cấp các ký hiệu quen thuộc của Toán Olympic. Với số nguyên tố $p$ và số nguyên $a$ không chia hết cho $p$,
+cấp $\olord_p(a)$ luôn là ước của $p-1$. Tiêu chuẩn Euler phát biểu $\ollegendre{a}{p}\equiv a^{(p-1)/2}\pmod p$.
+Bổ đề nâng số mũ (LTE) viết gọn là $\olvp(x^n-y^n)=\olvp(x-y)+\olvp(n)$ khi $p$ lẻ, $p\mid x-y$ và $p\nmid xy$;
+còn công thức Legendre cho số nguyên tố $2$ viết $\olvp[2](n!)=n-s_2(n)$ với $s_2(n)$ là tổng các chữ số nhị phân của $n$ (tham số tuỳ chọn đổi số nguyên tố). Ta có $\ollcm(a,b)\cdot\gcd(a,b)=ab$.
+
+Trong hình học, $\olpow_{P/(O)}=OP^2-R^2$ là phương tích; trục đẳng phương của $(O_1),(O_2)$ ký hiệu
+$\olradaxis(O_1,O_2)$; tỉ số kép là $\olcrossratio{A}{B}{C}{D}=\dfrac{\overline{CA}}{\overline{CB}}:\dfrac{\overline{DA}}{\overline{DB}}$;
+và $\oldirectedangle(\ell_1,\ell_2)$ là góc định hướng. Trong đại số, với $a,b,c>0$ ta có
+$\olcyc a^2\ge\olcyc ab$ và $\olsym a^2b\ge 6abc$.
+
+\ol@subsection{Định nghĩa, định lý và hệ quả}
+
+\begin{ol@dinhnghia}[Cấp của một số]
+  Cho số nguyên tố $p$ và $\gcd(a,p)=1$. \emph{Cấp} của $a$ theo modulo $p$, ký hiệu $\olord_p(a)$, là số nguyên dương $d$
+  nhỏ nhất sao cho $a^d\equiv1\pmod p$.
+\end{ol@dinhnghia}
+
+\begin{ol@dinhly}[Fermat nhỏ]\label{thm:fermat}
+  Nếu $p$ là số nguyên tố và $p\nmid a$ thì $a^{p-1}\equiv1\pmod p$.
+\end{ol@dinhly}
+
+\begin{ol@bode}[Bézout]\label{lem:bezout}
+  Với mọi số nguyên $a,b$ không đồng thời bằng $0$, tồn tại $x,y\in\mathbb Z$ sao cho $ax+by=\gcd(a,b)$.
+\end{ol@bode}
+
+\begin{ol@menhde}\label{prop:ord}
+  Nếu $a^n\equiv1\pmod p$ thì $\olord_p(a)\mid n$. Đặc biệt $\olord_p(a)\mid p-1$.
+\end{ol@menhde}
+
+\begin{ol@chungminh}
+  Gọi $d=\olord_p(a)$ và viết $n=qd+r$ với $0\le r<d$. Khi đó $1\equiv a^n=(a^d)^q a^r\equiv a^r\pmod p$.
+  Vì $d$ là số nguyên dương nhỏ nhất thoả mãn $a^d\equiv1$ nên $r=0$, tức $d\mid n$.
+  Áp dụng cho $n=p-1$ (định lý Fermat nhỏ, Định lý~\ref{thm:fermat}) ta được $d\mid p-1$.
+\end{ol@chungminh}
+
+\begin{ol@hequa}
+  Với số nguyên tố $p$ và $a$ nguyên thì $a^p\equiv a\pmod p$.
+\end{ol@hequa}
+
+\begin{ol@nhanxet}
+  Chiều đảo của định lý Fermat nhỏ không đúng: các \emph{số giả nguyên tố} như $341=11\cdot31$ thoả $2^{340}\equiv1\pmod{341}$.
+\end{ol@nhanxet}
+
+\ol@subsection{Chứng minh lồng nhau: khẳng định trung gian}
+
+\begin{ol@dinhly}[Bất đẳng thức Cauchy--Schwarz]\label{thm:cs}
+  Với mọi số thực $a_1,\dots,a_n,b_1,\dots,b_n$ ta có
+  \[\Bigl(\sum_{i=1}^n a_ib_i\Bigr)^2\le\Bigl(\sum_{i=1}^n a_i^2\Bigr)\Bigl(\sum_{i=1}^n b_i^2\Bigr).\]
+\end{ol@dinhly}
+
+\begin{ol@chungminh}
+  Đặt $A=\sum a_i^2$, $B=\sum b_i^2$, $C=\sum a_ib_i$. Nếu $A=0$ thì mọi $a_i=0$ và bất đẳng thức hiển nhiên.
+  Ta xét $A>0$.
+  \begin{olclaim}\label{cl:quad}
+    Với mọi $t\in\mathbb R$ ta có $(At-C)^2+(AB-C^2)\ge0$.
+  \end{olclaim}
+  \begin{olsubproof}
+    Ta có $\sum(a_it-b_i)^2=At^2-2Ct+B\ge0$ với mọi $t$. Nhân hai vế với $A>0$:
+    $A\sum(a_it-b_i)^2=A^2t^2-2ACt+AB=(At-C)^2+(AB-C^2)\ge0$.
+  \end{olsubproof}
+  \begin{olclaim}
+    $AB-C^2\ge0$.
+  \end{olclaim}
+  \begin{olsubproof}
+    Chọn $t=C/A$ trong Khẳng định~\ref{cl:quad}: số hạng $(At-C)^2$ triệt tiêu, còn lại $AB-C^2\ge0$.
+  \end{olsubproof}
+  Khẳng định thứ hai chính là bất đẳng thức cần chứng minh.
+\end{ol@chungminh}
+
+%% --------------------------------------------------------------------------
+\ol@section{Bài toán Olympic mẫu}
+
+\ol@subsection{Một bài bất đẳng thức kinh điển}
+
+\begin{ol@problem}[mohs=30, tag={Bất đẳng thức}]{IMO 2001 -- Bài 2}
+  Cho $a,b,c$ là các số thực dương. Chứng minh rằng
+  \[\frac{a}{\sqrt{a^2+8bc}}+\frac{b}{\sqrt{b^2+8ca}}+\frac{c}{\sqrt{c^2+8ab}}\ge1.\]
+\end{ol@problem}
+
+\begin{olmotivation}
+  \olwalkstep{1}{Nhận diện cấu trúc}
+  Bất đẳng thức thuần nhất bậc $0$, đối xứng và dấu bằng đạt tại $a=b=c$ (khi đó mỗi số hạng bằng $\frac13$).
+  Căn thức ở mẫu gợi ý dùng bất đẳng thức Hölder hoặc một đánh giá tiếp tuyến.
+
+  \olwalkstep{2}{Tìm đánh giá từng số hạng}
+  Ta tìm $r$ sao cho $\dfrac{a}{\sqrt{a^2+8bc}}\ge\dfrac{a^r}{a^r+b^r+c^r}$ và dấu bằng tại $a=b=c$.
+  Thử nghiệm cho thấy $r=\frac43$ là giá trị duy nhất khả dĩ.
+
+  \olwalkstep{3}{Hoàn tất}
+  Cộng ba đánh giá cùng dạng, vế phải có tổng bằng đúng $1$.
+\end{olmotivation}
+
+\begin{ol@keyestimate}{Đánh giá tiếp tuyến}
+  Với mọi $a,b,c>0$:
+  \[\frac{a}{\sqrt{a^2+8bc}}\;\ge\;\frac{a^{4/3}}{a^{4/3}+b^{4/3}+c^{4/3}}.\]
+  Thật vậy, đặt $S=a^{4/3}+b^{4/3}+c^{4/3}$; bất đẳng thức tương đương $S^2\ge a^{2/3}(a^2+8bc)=a^{8/3}+8a^{2/3}bc$.
+  Khai triển $S^2=a^{8/3}+2a^{4/3}(b^{4/3}+c^{4/3})+(b^{4/3}+c^{4/3})^2$ và dùng $b^{4/3}+c^{4/3}\ge2(bc)^{2/3}$ ta có
+  $S^2-a^{8/3}\ge4\bigl(a^{4/3}(bc)^{2/3}+(bc)^{4/3}\bigr)\ge8a^{2/3}bc$, trong đó bước cuối là AM--GM cho hai số hạng.
+\end{ol@keyestimate}
+
+\begin{olpostmortem}
+  Bài toán xuất hiện tại kỳ thi IMO năm 2001 và nổi tiếng vì có nhiều lời giải: dùng bất đẳng thức Hölder,
+  dùng đánh giá tiếp tuyến như trên, hoặc phản chứng với phép thế $x=\frac{a}{\sqrt{a^2+8bc}}$.
+  Mở rộng tự nhiên: thay hằng số $8$ bằng $k$; bất đẳng thức giữ nguyên khi $k\ge8$ và \emph{sai} khi $k<8$.
+\end{olpostmortem}
+
+\ol@subsection{Xây dựng cấu hình cực trị tổ hợp}
+
+\begin{olconstruction}{Số quân xe tối đa trên bàn cờ $8\times8$}
+  \olconbound[Chứng minh chặn trên]{$\le8$}
+  Mỗi hàng chứa nhiều nhất một quân xe (nếu không hai quân cùng hàng sẽ ăn nhau), mà bàn cờ chỉ có $8$ hàng.
+
+  \olconattain[Cấu hình đạt dấu bằng]{$=8$}
+  Đặt các quân xe tại các ô $(i,i)$ trên đường chéo chính, $i=1,2,\dots,8$: không hai quân nào cùng hàng hay cùng cột.
+
+  \olconconclude{Số quân xe lớn nhất đôi một không ăn nhau là $8$.}
+\end{olconstruction}
+
+\ol@subsection{Bảng tổng kết phương pháp}
+
+\begin{oltechniqueatlas}{Bất đẳng thức và phương trình hàm}
+  \olatlasrow{Căn thức ở mẫu, dấu bằng tại điểm đối xứng}{Hölder, tiếp tuyến}{Đánh giá từng số hạng theo hàm luỹ thừa}
+  \olatlasrow{Tổng dạng $\dfrac{a^2}{x}$}{Cauchy--Schwarz dạng Engel}{Nhân thêm để đưa về $\dfrac{(\sum a)^2}{\sum x}$}
+  \olatlasrow{$f(f(x))=x+c$}{Tính đơn ánh, toàn ánh}{Thay biến để chứng minh $f$ cộng tính}
+  \olatlasrow{Bàn cờ, lát gạch}{Tô màu, bất biến}{Đếm số ô mỗi màu}
+\end{oltechniqueatlas}
+
+%% --------------------------------------------------------------------------
+\ol@section{Phương trình hàm}
+
+\begin{ol@problem}[stars=3, tag={Phương trình hàm}]{Bài tự soạn}
+  Tìm tất cả hàm liên tục $f:\mathbb R\to\mathbb R$ thoả mãn $f\bigl(x+f(y)\bigr)=f(x)+y$ với mọi $x,y\in\mathbb R$.
+\end{ol@problem}
+
+Ký hiệu $P(x,y)$ là phép khẳng định của đề bài. Ta thực hiện các phép thế sau.
+
+\begin{olfeqlist}[P(x,y)]
+  \olfeqsub[eq:inj]{x\gets0}{f\bigl(f(y)\bigr)=f(0)+y}
+  \olfeqsub[eq:zero]{y\gets0}{f\bigl(x+f(0)\bigr)=f(x)}
+  \olfeqsub[eq:f0]{\text{(đơn ánh)}}{f(0)=0\ \text{và}\ f\bigl(f(y)\bigr)=y}
+  \olfeqsub[eq:add]{y\gets f(y)}{f(x+y)=f(x)+f(y)}
+\end{olfeqlist}
+
+\begin{ol@chungminh}
+  Từ (\ref{eq:inj}) suy ra $f$ đơn ánh; so với (\ref{eq:zero}) ta được $x+f(0)=x$, tức $f(0)=0$ (\ref{eq:f0}).
+  Hệ thức (\ref{eq:add}) cho thấy $f$ cộng tính; kết hợp tính liên tục, $f(x)=kx$ với $k$ hằng.
+  Thay vào đề: $k(x+ky)=kx+y\Rightarrow k^2=1$. Vậy $f(x)=x$ hoặc $f(x)=-x$, cả hai đều thoả mãn.
+\end{ol@chungminh}
+
+%% --------------------------------------------------------------------------
+\ol@section{Hình học phẳng với TikZ}
+
+\ol@subsection{Tam giác, tâm ngoại tiếp và trực tâm}
+
+\olimmini[0.46]{%
+  \textbf{Khoảng cách từ trực tâm.} Trong tam giác nhọn $ABC$ nội tiếp đường tròn bán kính $R$ với trực tâm $H$
+  và tâm ngoại tiếp $O$, ta có $AH=2R\cos A$ và $AH=2\,d(O,BC)$.
+
+  Hình bên minh hoạ tam giác $ABC$ với chân đường cao $D$, các điểm $O,H$ và góc $\angle BAC$ được đánh dấu bằng hai cung.
+}{%
+  \begin{tikzpicture}[olympscale=0.66cm]
+    \coordinate (A) at (1.5,4.6);
+    \coordinate (B) at (0,0);
+    \coordinate (C) at (6,0);
+    \olcircumcenter{O}{A}{B}{C}
+    \olorthocenter{H}{A}{B}{C}
+    \olfoot{D}{A}{B}{C}
+    \olcircumcircle{A}{B}{C}
+    \draw[olympline] (A)--(B)--(C)--cycle;
+    \draw[olympaux] (A)--(D);
+    \draw[olympaux] (O)--(A);
+    \olright{A}{D}{C}
+    \olangle[2]{B}{A}{C}{5mm}
+    \olpoint{A}{A}{above}
+    \olpoint{B}{B}{below left}
+    \olpoint{C}{C}{below right}
+    \olpoint{D}{D}{below}
+    \olpoint{O}{O}{right}
+    \olpoint{H}{H}{left}
+  \end{tikzpicture}%
+  \ol@caption{Tam giác $ABC$, tâm ngoại tiếp $O$, trực tâm $H$.}%
+}
+
+\ol@subsection{Hình có chú thích chuẩn học thuật}
+
+\begin{ol@figure}{Ba đường tròn và trục đẳng phương}
+  \begin{tikzpicture}[olympscale=0.9cm]
+    \coordinate (O1) at (0,0);
+    \coordinate (O2) at (4,0);
+    \draw[olympcircle] (O1) circle (2.2);
+    \draw[olympcircle,color=olTeal] (O2) circle (1.8);
+    \draw[olympradaxis] (1.75,-2.2)--(1.75,2.2);
+    \draw[olympconcyclic] (O1)--(O2);
+    \olpoint{O1}{O_1}{below left}
+    \olpoint{O2}{O_2}{below right}
+  \end{tikzpicture}
+\end{ol@figure}
+
+%% --------------------------------------------------------------------------
+\ol@section{Đồ thị hàm số và dãy lặp}
+
+Xét dãy $x_{n+1}=f(x_n)$ với $f(x)=2{,}8\,x(1-x)$. Đồ thị $y=f(x)$, đường thẳng $y=x$, tiếp tuyến tại $x_0=0{,}3$
+và đường mạng nhện xuất phát từ $x_0=0{,}2$ cho thấy dãy hội tụ về điểm bất động $x^*=1-\frac1{2{,}8}\approx0{,}643$.
+
+\begin{center}
+\begin{olplot}[xmin=0,xmax=1,ymin=0,ymax=0.8,xlabel={$x$},ylabel={$y$},
+    declare function={f(\x)=2.8*\x*(1-\x); df(\x)=2.8*(1-2*\x);}]
+  \addplot[olympcurve,domain=0:1,samples=80]{f(x)};
+  \addplot[olympidentity,domain=0:1,samples=2]{x};
+  \oltangent{f}{df}{0.3}{0.05}{0.55}
+  \olcobweb{f}{0.2}{7}
+\end{olplot}
+\end{center}
+
+%% --------------------------------------------------------------------------
+\ol@section{Tổ hợp: lưới ô vuông và đồ thị}
+
+\ol@subsection{Tô màu bàn cờ và lát domino}
+
+Bỏ hai ô ở hai góc đối của bàn cờ $8\times8$ thì không thể lát kín bằng các quân domino $1\times2$: hai ô góc cùng màu
+nên còn $32$ ô một màu và $30$ ô màu kia, trong khi mỗi domino phủ đúng một ô mỗi màu.
+
+\begin{center}
+\begin{tikzpicture}
+  \olgrid[chess,cell=6.5mm]{8}{8}{1/1/olCrimson!30/$\times$,8/8/olCrimson!30/$\times$}
+  \olbrick{1}{2}{1}{3}
+  \olbrick{2}{1}{3}{1}
+\end{tikzpicture}
+\qquad
+\begin{tikzpicture}
+  \olgridmod[cell=7mm]{5}{5}{3}
+\end{tikzpicture}
+\end{center}
+
+\ol@subsection{Lý thuyết đồ thị}
+
+\begin{center}
+\begin{tikzpicture}
+  \olngon{6}{1.5}{v}
+  \foreach \i/\j in {1/2,2/3,3/4,4/5,5/6,6/1}{\draw[gedge] (v\i)--(v\j);}
+  \draw[gedge,ghighlight] (v1)--(v3) (v3)--(v5) (v5)--(v1);
+  \draw[gweak] (v2)--(v5);
+\end{tikzpicture}
+\qquad
+\begin{tikzpicture}
+  \olngonat[gvertex B]{210}{3}{1.2}{w}
+  \draw[gedge] (w1)--(w2)--(w3)--cycle;
+\end{tikzpicture}
+\end{center}
+
+%% --------------------------------------------------------------------------
+\clearpage
+\ol@section{Bài tập rèn luyện}
+
+\ol@exercises[Bài tập rèn luyện phân cấp]
+
+\begin{ol@ex}[level=1, source={Khởi động}]
+  Chứng minh rằng $n^2+n$ là số chẵn với mọi số nguyên $n$.
+  \ol@exhint{Hai số nguyên liên tiếp luôn có một số chẵn.}
+  \ol@hint{Phân tích $n^2+n=n(n+1)$ thành tích của hai số nguyên liên tiếp.}
+  \ol@sol{Ta có $n^2+n=n(n+1)$. Trong hai số nguyên liên tiếp $n$ và $n+1$ có đúng một số chẵn, nên tích chia hết
+    cho $2$. Vậy $n^2+n$ chẵn.}
+\end{ol@ex}
+
+\begin{ol@ex}[level=2, source={Vòng Quốc gia}]
+  Tìm tất cả số nguyên dương $n$ sao cho $n+1$ là ước của $n^2+1$.
+  \ol@hint{Viết $n^2+1=(n+1)(n-1)+2$.}
+  \ol@sol{Vì $n^2+1=(n+1)(n-1)+2$ nên $n+1\mid n^2+1$ khi và chỉ khi $n+1\mid2$. Do $n+1\ge2$ nên $n+1=2$,
+    tức $n=1$. Thử lại: $n=1$ cho $2\mid2$.}
+\end{ol@ex}
+
+\begin{ol@ex}[level=3, source={Chọn đội tuyển}]
+  Chứng minh bất đẳng thức Nesbitt: với $a,b,c>0$,
+  $\dfrac{a}{b+c}+\dfrac{b}{c+a}+\dfrac{c}{a+b}\ge\dfrac32$.
+  \ol@hint{Viết $\dfrac{a}{b+c}=\dfrac{a^2}{a(b+c)}$ rồi áp dụng bất đẳng thức Cauchy--Schwarz dạng Engel.}
+  \ol@sol{Theo Cauchy--Schwarz dạng Engel,
+    \[\sum\frac{a}{b+c}=\sum\frac{a^2}{a(b+c)}\ge\frac{(a+b+c)^2}{2(ab+bc+ca)}.\]
+    Mặt khác $(a+b+c)^2\ge3(ab+bc+ca)$, do đó vế phải không nhỏ hơn $\frac32$. Dấu bằng đạt khi $a=b=c$.}
+\end{ol@ex}
+
+\begin{ol@ex}[level=4, source={Thử thách quốc tế}]
+  Chứng minh rằng có vô hạn số nguyên tố dạng $4k+3$.
+  \ol@hint{Giả sử chỉ có hữu hạn; xét $N=4p_1p_2\cdots p_k-1$ và để ý $N\equiv3\pmod4$.}
+  \ol@sol{Giả sử chỉ có hữu hạn số nguyên tố dạng $4k+3$ là $p_1=3,p_2,\dots,p_k$. Đặt $N=4p_1p_2\cdots p_k-1$.
+    Khi đó $N$ lẻ và $N\equiv3\pmod4$. Tích của các số nguyên tố dạng $4k+1$ đồng dư $1$ theo modulo $4$, nên $N$
+    phải có một ước nguyên tố $q\equiv3\pmod4$. Nhưng $q\ne p_i$ với mọi $i$, vì $N\equiv-1\pmod{p_i}$.
+    Mâu thuẫn với giả thiết hữu hạn.}
+\end{ol@ex}
+
+%% ==========================================================================
+%%  HƯỚNG DẪN, LỜI GIẢI, PHỤ LỤC, TÀI LIỆU THAM KHẢO
+%% ==========================================================================
+\ol@printolympguide
+
+\ol@section{Phụ lục: tra cứu nhanh}
+
+\begin{ol@quickref}
+  \olnotationgroup{Bố cục}
+  \ol@qz\texttt{\textbackslash olsection}&\ol@qz mục lớn có huy hiệu đánh số\ol@qend\\
+  \ol@qz\texttt{\textbackslash olsubsection}&\ol@qz mục con đánh số 1.A, 1.B\ol@qend\\
+  \ol@qz\texttt{\textbackslash olmonograph}&\ol@qz đầu chuyên đề: dải tiêu đề, tên, tóm tắt\ol@qend\\
+  \olnotationgroup{Môi trường}
+  \ol@qz\texttt{olproblem}&\ol@qz đề bài có nguồn, độ khó MOHS hoặc sao\ol@qend\\
+  \ol@qz\texttt{olex}&\ol@qz bài tập phân cấp, hỗ trợ \texttt{\textbackslash olhint}, \texttt{\textbackslash olsol}\ol@qend\\
+\end{ol@quickref}
+
+\begin{olbib}
+  \olbibitem{hardy}{G. H. Hardy, E. M. Wright}{An Introduction to the Theory of Numbers}{Oxford University Press, 2008}
+  \olbibitem{engel}{Arthur Engel}{Problem-Solving Strategies}{Springer, 1998}
+  \olbibitem{evan}{Evan Chen}{Euclidean Geometry in Mathematical Olympiads}{MAA Press, 2016}
+\end{olbib}
+
+\end{document}

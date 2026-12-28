@@ -1,0 +1,217 @@
+%% ob-tsbook.sty -- cách vẽ các lệnh Book* bằng khối của exam-05-olympiad; chỉ nạp qua tsbook (style=exam-05-olympiad)
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ob-tsbook}[2026/12/26 v2.0 Adapter tsbook cua exam-05-olympiad]
+\usetikzlibrary{arrows.meta}   % đầu mũi tên trong hình của TeX-Compute
+\RequirePackage{multicol}
+\colorlet{tsbook-primary}{ob@main}
+\colorlet{tsbook-muted}{ob@gray}
+\ifdefstring\ob@opt@theme{monochrome}{\AddToHook{package/tccore/after}{\TCTheme{mode=bw}}}{}
+\hypersetup{pdftitle={\BookOption{title}},pdfauthor={\BookOption{author}}}
+
+%% --- số: lõi quyết định, gói chỉ in; bộ đếm của gói chạy theo để liên kết không trùng ---
+\newcounter{obtschap}
+\renewcommand\thechapter{\BookNumber{chapter}}
+\renewcommand\thesection{\BookNumber{section}}
+\BookSyncCounter{chapter}{chapter}
+\BookSyncCounter{section}{section}
+\AtBeginDocument{%
+  \def\theHchapter{ts\arabic{obtschap}}%
+  \def\theHsection{ts\arabic{obtschap}.\arabic{section}}}
+
+%% --- mảnh dùng chung ---
+\newcommand\ob@ts@numbered{\BookName\BookIfValueTF{number}{ \BookValue{number}}{}}
+\newcommand\ob@ts@set[2]{\gdef#1{#2}}
+\newcommand\ob@ts@upper[1]{\MakeUppercase{#1}}
+\def\ob@bookshort{\BookOption{title}}% chân trang của gói in tên sách ngắn
+\def\ob@curkey{}
+\newif\ifob@ts@front
+\newcommand\ob@ts@tofront{\ifob@ts@front\else\global\ob@ts@fronttrue\frontmatter\fi}
+\newcommand\ob@ts@tomain{\ifob@ts@front\global\ob@ts@frontfalse\mainmatter\fi}
+\newcommand\ob@ts@tag[1]{{\small\ob@badge{ob@main}{\ob@ts@upper{#1}}}}
+\newcommand\ob@ts@source{\BookIfValueTF{title}{\hspace{8pt}{\itshape\color{ob@gray}\BookValue{title}}}{}}
+\newcommand\ob@ts@rowend{\par\nobreak\vspace{5pt}\noindent\ignorespaces}
+\newcommand\ob@ts@band[1]{% dải nền nhạt của bảng tra cứu, làm đầu cho mục tiêu, tập bài, tên đề
+  \par\if@nobreak\nobreak\vskip5pt\else\addvspace{14pt plus 3pt}\ob@needspace{10\baselineskip}\fi % dưới đầu đề thì không ngắt trang
+  \begingroup\setlength\fboxsep{5pt}\noindent
+  \colorbox{ob@tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\raggedright\sffamily\bfseries\large\color{ob@main}#1}}%
+  \endgroup\par\nobreak\vskip4pt}
+
+%% --- sổ dữ liệu của bảng thống kê và bảng tra cứu: đề và câu Book* ghi vào đúng sổ của gói ---
+\def\ob@examlabel{\BookText{exam}}\def\ob@problemlabel{\BookText{question}}
+\newcommand\ob@ts@topics{}
+\newcommand\obtopics[1]{\gdef\ob@ts@topics{#1}}   % đặt ngay trước BookQuestion
+\newif\ifob@ts@exam
+\newcommand\ob@ts@mark[1]{\phantomsection\label{#1}}
+\newcommand\ob@ts@regexam{%
+  \ob@ts@examtrue\stepcounter{obexam}%
+  \BookIfValueTF{title}{\BookWithValue{title}{\ob@ts@set\ob@ts@ttl}}{\protected@xdef\ob@ts@ttl{\ob@ts@numbered}}%
+  \ob@sd{etitle}{\the\c@obexam}\ob@ts@ttl
+  \expandafter\ob@ts@mark\expandafter{\expanded{ob@exam@\the\c@obexam}}}
+\newcommand\ob@ts@regquestion{%
+  \edef\ob@curkey{ts}\BookIfValueTF{marks}{\BookWithValue{marks}{\ob@ts@set\ob@ts@pts}}{\global\let\ob@ts@pts\@empty}%
+  \ifob@ts@exam
+    \stepcounter{obproblem}\edef\ob@curkey{\ob@ep}\ob@inc{nprob@\the\c@obexam}%
+    \edef\ob@ts@diff{\BookCase{level}{{recall}{1}{understand}{2}{apply}{3}{advanced}{5}}{0}}%
+    \ob@sd{pdiff}{\ob@ep}\ob@ts@diff
+    \expandafter\ob@parsetopics\expandafter{\ob@ts@topics}\ob@sd{ptopics}{\ob@ep}\ob@curtopics
+    \expandafter\ob@ts@mark\expandafter{\expanded{ob@prob@\ob@ep}}%
+  \fi
+  \ob@sd{ppts}{\ob@curkey}\ob@ts@pts\global\let\ob@ts@topics\@empty}
+
+%% --- bìa, mục lục ---
+\BookDeclareRenderer{cover}{%
+  \ob@ts@tofront
+  \BookWithValue{title}{\ob@do@booktitle}\BookWithValue{subtitle}{\ob@do@booksubtitle}\BookWithValue{author}{\ob@do@bookauthor}%
+  \BookWithValue{publisher}{\ob@do@bookpublisher}\BookWithValue{year}{\ob@do@bookedition}%
+  \ob@makecover}
+% Dòng chương là dải "Phần" của gói; nhãn dài hơn nên mục thụt vào thêm.
+\titlecontents{section}[2.9em]{}{\contentslabel{2.5em}}{}{\titlerule*[0.4em]{.}\contentspage}
+\BookDeclareRenderer{toc}{%
+  \ob@ts@tofront
+  \protected@edef\ob@tocname{\BookTitleOrName}\def\ob@partlabel{\BookText{chapter}}%
+  \tableofcontents}
+
+%% --- mở chương: trang "Phần" của gói (vòng tròn, số khổng lồ, vạch gáy); chương không số dùng tên chương thường ---
+\BookDeclareRenderer{chapter}{%
+  \ob@ts@tomain\stepcounter{obtschap}%
+  \BookIfValueTF{short}{\BookWithValue{short}{\ob@ts@set\ob@ts@short}}{\gdef\ob@ts@short{#1}}%
+  \gdef\ob@ts@chaptitle{#1}%
+  \BookIfValueTF{number}{%
+    \cleardoublepage\thispagestyle{empty}\refstepcounter{chapter}%
+    \addcontentsline{toc}{part}{\protect\numberline{\thechapter}\ob@ts@short}%
+    \markboth{\ob@ts@numbered\ob@examsep\ob@ts@short}{\ob@ts@numbered\ob@examsep\ob@ts@short}%
+    \begingroup
+      \def\ob@partlabel{\BookText{chapter}}\edef\ob@pnum{\thechapter}%
+      \expandafter\ob@drawpart\expandafter{\ob@ts@chaptitle}{\ob@ts@desc}%
+    \endgroup
+    \clearpage}
+   {\expandafter\ob@ts@plain\expandafter{\ob@ts@chaptitle}%
+    \phantomsection\addcontentsline{toc}{chapter}{\ob@ts@short}\markboth{\ob@ts@short}{\ob@ts@short}%
+    \BookIfValueTF{intro}{{\noindent\itshape\large\color{ob@gray}\BookValue{intro}\par}\addvspace{10pt}}{}%
+    \BookIfValueTF{image}{{\centering\ob@ts@image\par}\addvspace{10pt}}{}}}
+\newcommand\ob@ts@plain[1]{\chapter*{#1}\thispagestyle{plain}}
+\newcommand\ob@ts@image{\includegraphics[width=0.8\linewidth,height=0.24\textheight,keepaspectratio]{\BookValue{image}}}
+\newcommand\ob@ts@desc{\BookValue{intro}\BookIfValueTF{image}{\par\vspace{16pt}\ob@ts@image}{}}
+
+%% --- tên mục ---
+\newcommand\ob@ts@section[2]{\section[#1]{#2}\markright{\thesection\ #1}}
+\BookDeclareRenderer{section}{%
+  \BookIfValueTF{short}{\BookWithValue{short}{\ob@ts@set\ob@ts@short}}{\gdef\ob@ts@short{#1}}%
+  \BookIfValueTF{number}
+    {\expandafter\ob@ts@section\expandafter{\ob@ts@short}{#1}}
+    {\section*{#1}\phantomsection\addcontentsline{toc}{section}{\ob@ts@short}}%
+  \BookIfValueTF{intro}{{\noindent\itshape\color{ob@gray}\BookValue{intro}\par}\nobreak\addvspace{4pt}\@afterheading}{}}
+\BookDeclareRenderer[ignores={short,number}]{subsection}{\subsection*{#1}}
+
+%% --- mục tiêu, lý thuyết ---
+\BookDeclareRenderer{objectives}{\ob@ts@band{\BookTitleOrName}\begin{itemize}}{\end{itemize}\addvspace{8pt}}
+\newcommand\ob@ts@icon@alert{%
+  \tikz[x=0.065cm,y=0.065cm,baseline=-5pt]{%
+    \fill[ob@accent,rounded corners=0.6pt] (-5,-3.8)--(5,-3.8)--(0,5)--cycle;%
+    \draw[white,line width=0.9pt] (0,1.9)--(0,-1);\fill[white] (0,-2.4) circle (0.55);}}
+\newcommand\ob@ts@box[3]{% khóa tcolorbox, biểu tượng, tên
+  \begin{ob@remarkbox}[#1]\noindent#2\enspace{\sffamily\bfseries\color{ob@main}#3}}
+\newcommand\ob@ts@boxhead{\ob@ts@numbered\BookIfValueTF{title}{\hspace{8pt}{\normalfont\itshape\color{ob@gray}\BookValue{title}}}{}}
+\tcbset{
+  tsob main/.style={colback=ob@tint,colframe=ob@main!45,borderline west={2pt}{0pt}{ob@main}},
+  tsob plain/.style={colback=white,colframe=ob@accent,borderline west={2pt}{0pt}{ob@accent}}}
+\BookDeclareRenderer{definition}{\ob@ts@box{tsob plain}{\ob@icon@target}{\ob@ts@boxhead}\ob@ts@rowend}{\end{ob@remarkbox}}
+% Định lý dùng hộp "Bài toán tổng quát"; các mệnh đề phụ dùng dòng chữ "Bổ đề" của gói.
+\BookDeclareRenderer{theorem}
+  {\BookCase{kind}{{theorem}{\let\ob@ts@end\ob@ts@boxend\ob@ts@box{tsob main}{\ob@icon@spark}{\ob@ts@boxhead}\ob@ts@rowend}}
+     {\let\ob@ts@end\ob@ts@lineend\par\addvspace{8pt plus 2pt minus 2pt}\noindent
+      {\bfseries\color{ob@main}\ob@ts@numbered}\BookIfValueTF{title}{ {\color{ob@gray}(\BookValue{title})}}{}%
+      {\bfseries\color{ob@main}.}\hspace{0.6em}\itshape\ignorespaces}}
+  {\ob@ts@end}
+\newcommand\ob@ts@boxend{\end{ob@remarkbox}}
+\newcommand\ob@ts@lineend{\par\addvspace{8pt plus 2pt minus 2pt}}
+\BookDeclareRenderer{proof}{\begin{proof}[\BookTitleOrName]}{\end{proof}}
+\BookDeclareRenderer{concept}{\ob@ts@box{tsob main}{\ob@icon@target}{\BookTitleOrName}\ob@ts@rowend}{\end{ob@remarkbox}}
+\BookDeclareRenderer{summary}{\ob@ts@box{tsob main}{\ob@icon@spark}{\BookTitleOrName}\ob@ts@rowend}{\end{ob@remarkbox}}
+\BookDeclareRenderer{recall}{\ob@ts@box{}{\ob@icon@pencil}{\BookTitleOrName}\ob@ts@rowend}{\end{ob@remarkbox}}
+\BookDeclareRenderer{cue}{\ob@ts@box{tsob plain}{\ob@icon@comment}{\BookTitleOrName}\ob@ts@rowend}{\end{ob@remarkbox}}
+\BookDeclareRenderer{note}{%
+  \ob@ts@box{}{\BookCase{kind}{{tip}{\ob@icon@bulb}{warning}{\ob@ts@icon@alert}}{\ob@icon@comment}}{\BookTitleOrName}%
+  \ob@ts@rowend#1\end{ob@remarkbox}}
+
+%% --- ví dụ và câu hỏi: thẻ "Bài" của gói, vạch dọc trái, sao độ khó ---
+\newcommand\ob@ts@openprob{\par\if@nobreak\else\ob@needspace{6\baselineskip}\fi\begin{ob@pbox}\noindent\ob@ts@tag{\ob@ts@numbered}}
+\BookDeclareRenderer{example}{\ob@ts@openprob\ob@ts@source\ob@ts@rowend}{\end{ob@pbox}}
+\BookDeclareRenderer{question}
+  {\ob@ts@openprob\ob@ts@regquestion
+   \BookIfValueTF{marks}{\hspace{6pt}{\scriptsize\ob@badge{ob@accent}{\BookValue{marks} \BookText{marks}}}}{}%
+   \ob@ts@source
+   \BookCase{level}{{recall}{\hfill\ob@stars{1}}{understand}{\hfill\ob@stars{2}}{apply}{\hfill\ob@stars{3}}{advanced}{\hfill\ob@stars{5}}}{}%
+   \ob@ts@rowend}
+  {\end{ob@pbox}}
+\BookDeclareRenderer{parts}{\begin{enumerate}}{\end{enumerate}}
+\newcommand\ob@ts@mcq[2]{%
+  \BookPlaceChoice{4}{\makebox[1.9em][l]{\BookIfTrueTF{state}{\kern-3pt\tikz[baseline=(ob@n.base)]\node[fill=ob@main,
+      text=white,inner sep=2.6pt,rounded corners=1.5pt,font=\sffamily\bfseries\footnotesize](ob@n){#1};}%
+    {{\sffamily\bfseries\color{ob@main}#1.}}}}{#2}}
+\newcommand\ob@ts@tf[3]{%
+  \BookPlaceChoice{1}{\makebox[1.9em][l]{{\sffamily\bfseries\color{ob@main}#1)}}}%
+    {#3\ifblank{#2}{}{ {\sffamily\bfseries\small\color{ob@accent}(\BookText{#2})}}}}
+\BookDeclareRenderer{choice}{%
+  \BookCase{kind}{{tf}{\BookWithValue{state}{\BookWithValue{number}{\ob@ts@tf}}{#1}}}
+    {\BookWithValue{number}{\ob@ts@mcq}{#1}}}
+
+%% --- hình ---
+\BookDeclareRenderer[ignores={place}]{figure}
+  {\par\addvspace{8pt}\begingroup\centering}
+  {\par\nobreak\vspace{6pt}%
+   {\small{\sffamily\bfseries\color{ob@main}\ob@ts@numbered}\BookIfValueTF{caption}{\enspace\BookValue{caption}}{}\par}%
+   \endgroup\addvspace{8pt}}
+
+%% --- tập bài, gợi ý, đáp án, lời giải ---
+\BookDeclareRenderer[ignores={resume}]{exercise}
+  {\ob@ts@band{\ob@ts@numbered\BookIfValueTF{title}{\ob@examsep\BookValue{title}}{}}%
+   \BookIfValueTF{lead}{{\noindent\itshape\color{ob@gray}\BookValue{lead}\par}\nobreak\vskip5pt}{}\nobreak\@afterindentfalse\@afterheading}
+  {\par}
+\newcommand\ob@ts@way{}
+\newcommand\ob@ts@head[2]{% tên khối, màu
+  \BookIfValueTF{title}{\def\ob@ts@way{\BookValue{title}}}{\let\ob@ts@way\@empty}\ob@anshead{#1}{\ob@ts@way}{#2}}
+\BookDeclareRenderer{hint}{\ob@ts@head{\BookName}{ob@accent}\begin{ob@hintbox}\ignorespaces}{\end{ob@hintbox}}
+% Khẳng định đánh số lại ở mỗi lời giải; tổng các mốc \obscore được so với điểm của câu.
+\BookDeclareRenderer{solution}{\ob@ans@reset\ob@ts@head{\BookName}{ob@main}\pushQED{\qed}\ignorespaces#1\popQED\par\ob@checkscores}
+\BookDeclareRenderer{answer}{%
+  \par\nobreak\vspace{4pt}\noindent{\sffamily\small\bfseries\color{ob@accent}\BookName:}\enspace\ignorespaces#1\par}
+
+%% --- đề thi: khung đầu đề của gói ---
+\newcommand\ob@ts@sep{}
+\newcommand\ob@ts@info[2]{\BookIfValueTF{#1}{\ob@ts@sep
+  \mbox{{\sffamily\scriptsize\bfseries\color{ob@accent}\ob@ts@upper{\BookText{#2}}}\enspace{\sffamily\small\BookValue{#1}}}%
+  \def\ob@ts@sep{\hspace{0.8em plus 0.5em}{\color{ob@rule}\vrule\@width0.5pt\@height1.1ex\@depth0.3ex}\hspace{0.8em plus 0.5em}}}{}}
+\newcommand\ob@ts@rule{\vspace{5pt}{\color{ob@rule}\hrule height0.4pt}\vspace{6pt}}
+\newcommand\ob@ts@meta{\ob@ts@info{code}{code}\ob@ts@info{time}{time}\ob@ts@info{marks}{total}}
+\BookDeclareRenderer{exam}
+  {\ob@ts@tomain\clearpage\ob@ts@regexam
+   \markboth{\BookOption{title}}{\ob@ts@numbered\BookIfValueTF{title}{\ob@examsep\BookValue{title}}{}}%
+   \begin{tcolorbox}[enhanced,colback=ob@tint,colframe=ob@tint,boxrule=0pt,sharp corners,
+      borderline west={4pt}{0pt}{ob@main},left=14pt,right=12pt,top=9pt,bottom=9pt,
+      before skip=0pt,after skip=0pt,parbox=false]
+     \BookIfValueTF{title}{\noindent{\sffamily\bfseries\small\color{ob@accent}\ob@ts@upper{\ob@ts@numbered}\par}\vspace{3pt}}{}%
+     {\raggedright\sffamily\bfseries\LARGE\color{ob@main}\noindent\BookIfValueTF{title}{\BookValue{title}}{\ob@ts@numbered}\par}%
+     \sbox\@tempboxa{\ob@ts@meta}%
+     \ifdim\wd\@tempboxa>\z@\ob@ts@rule{\raggedright\noindent\ob@ts@meta\par}\fi
+   \end{tcolorbox}\nobreak\vskip16pt\nobreak}
+  {\clearpage}
+
+%% --- trang lời giải và bảng đáp án ---
+\newcommand\ob@ts@back{%
+  \ob@ts@tomain\expandafter\ob@ts@plain\expandafter{\expanded{\BookTitleOrName}}\markboth{\BookTitleOrName}{\BookTitleOrName}}
+\BookDeclareRenderer{solutions}{%
+  \ob@ts@back
+  \BookMapSolutions{%
+    \ifblank{##1}{}{\ob@ts@band{##1}}%
+    \par\addvspace{14pt plus 3pt}\ob@needspace{6\baselineskip}\noindent\ob@ts@tag{##2}\par\nobreak\vspace{2pt}%
+    \def\ob@ts@way{##3}\ob@anshead{\BookText{solution}}{\ob@ts@way}{ob@main}%
+    \ob@ans@reset\pushQED{\qed}\ignorespaces##4\popQED\par}}
+\BookDeclareRenderer{answers}{%
+  \ob@ts@back\multicolsep4pt\columnsep2em
+  \begin{multicols}{2}\raggedcolumns
+  \BookMapAnswers{%
+    \ifblank{##1}{}{\ob@ts@band{##1}}%
+    \par\noindent\hangindent2.4em\hb@xt@2.4em{\sffamily\bfseries\color{ob@main}##2\hss}##3\par}%
+  \end{multicols}}
+\endinput

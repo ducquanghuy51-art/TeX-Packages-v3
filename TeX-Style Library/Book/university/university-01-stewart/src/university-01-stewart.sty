@@ -1,0 +1,96 @@
+%% ============================================================================
+%% university-01-stewart.sty -- Điểm vào: khối M01; các khối M02--M14 nằm ở modules/st-*.sty
+%% Engine: pdfLaTeX; UTF-8, mã phông T5 cho tiếng Việt.
+%%
+%% MỤC LỤC MÃ: tìm [Mxx] tới khối, [xx.yy] tới thành phần.
+%% M01 Cấu hình                     M08 Lý thuyết
+%% M02 Nền tảng                     M09 Ví dụ, lời giải, đo thử
+%% M03 Phông và màu                 M10 Ghi chú, công cụ hỗ trợ
+%% M04 Hình học trang               M11 Bài tập, dạng câu hỏi
+%% M05 Trạng thái, số, tham chiếu    M12 Kho đáp án, xuất lời giải
+%% M06 Điều hướng                   M13 Tổng kết, hướng dẫn
+%% M07 Cấu trúc sách                M14 Khởi tạo, hook, tích hợp
+%%
+%% QUY ƯỚC BẢO TRÌ
+%% - Lệnh có @ là nội bộ; giao diện người soạn giữ nguyên tên/cú pháp.
+%% - Mỗi khối ghi vai trò, giao diện, trạng thái sở hữu, phụ thuộc, kiểm chứng.
+%% - Phụ thuộc định nghĩa sau chỉ gọi khi dàn tài liệu, không chạy lúc nạp.
+%%   M11/M12 hợp tác qua kho dữ liệu; khai báo trước và gọi sau là có chủ ý.
+%% - Hook/lệnh vá tập trung tại M14. M01 đăng ký marginfix nạp cuối gói
+%%   bằng AtEndOfPackage để giữ đúng thứ tự nạp thư viện đã có.
+%% - M05 khai báo trạng thái sách/số; M07 cập nhật chương/bài, M06 xóa
+%%   tiêu đề khi mở mục lục; M08/M09/M11 tăng bộ đếm đối tượng tương ứng.
+%% - M12 sở hữu kho st@<field>@<id>; M11 ghi num/ans/tf và gọi API thu thập
+%%   M12. Chỉ đọc ngữ cảnh đã lưu khi in đáp án, không dùng tiêu đề hiện tại.
+%% - M09 được khôi phục bộ đếm và trạng thái đã đăng ký trong phạm vi đo thử.
+%% - Các khối là ranh giới tổ chức, không tạo phạm vi TeX riêng cho từng khối.
+%% - Đợt tái tổ chức này không sửa lỗi chức năng hoặc thay đổi thiết kế.
+%% ============================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{university-01-stewart}[2026/11/04 v4.11 Stewart-style grid, chapter opener, marginalia, exercises, answer streaming, modes and themes for Vietnamese mathematics]
+
+%% ============================================================================
+%% [M01] CẤU HÌNH VÀ TÙY CHỌN
+%% Vai trò: Phân tích tùy chọn, giữ nguyên mặc định.
+%% Công khai: Các khóa mode/theme, hai mặt, mở chương, lề.
+%% Sở hữu: st@mode, st@theme, st@print@*.
+%% Phụ thuộc: kvoptions nạp tại đây để khởi động bộ phân tích.
+%% Kiểm chứng: Các chế độ và tùy chọn cũ.
+%% ============================================================================
+
+% -- [01.01] Bộ phân tích và mặc định
+%%     \usepackage[mode=student|teacher|keyonly, theme=stewart|cambridge|oxford|monochrome,
+%%                 marginfix]{university-01-stewart}
+%%
+%%     mode=student  (default) hides every answer in the exercises; the answer matrix and
+%%                   the worked solutions appear only where \st@printsolutions is called.
+%%     mode=teacher  circles the correct choice in red, fills the correct (D)/(S) buttons,
+%%                   pre-fills the OMR boxes and prints the worked solution right under
+%%                   every question.
+%%     mode=keyonly  \st@printsolutions prints only the quick answer matrix (saves pages).
+%%
+%%     theme=stewart (default) crimson + blue | cambridge  emerald + gold
+%%           oxford  navy + wine red          | monochrome  high-contrast grayscale (K only)
+% Printing options: twoside / oneside (default: inherit document class),
+% openright / openany (default), inner=<length>, outer=<length>,
+% bindingoffset=<length>. Outer includes the 3.8 cm notes + 0.6 cm gap.
+\RequirePackage{tsoptions}   % bảy tùy chọn chung; giá trị đầu là mặc định
+\BookPackageOptions{mode={student,teacher,keyonly}, output={screen}, theme={stewart,cambridge,oxford,monochrome},
+  locale={vi}, paper={a4}, fonts={free}, draft={false}}
+\edef\st@mode{\BookPackageOption{mode}}
+\edef\st@theme{\BookPackageOption{theme}}
+\RequirePackage{kvoptions}
+\SetupKeyvalOptions{family=stprint,prefix=st@print@}
+\DeclareStringOption[2.0cm]{inner}
+\DeclareStringOption[5.2cm]{outer}
+\DeclareStringOption[0pt]{bindingoffset}
+\DeclareBoolOption[false]{openright}
+\DeclareVoidOption{openany}{\st@print@openrightfalse}
+\DeclareVoidOption{twoside}{\@twosidetrue\@mparswitchtrue}
+\DeclareVoidOption{oneside}{\@twosidefalse\@mparswitchfalse}
+\DeclareDefaultOption{}
+\ProcessKeyvalOptions*\relax
+\DeclareOption{marginfix}{\AtEndOfPackage{\RequirePackage{marginfix}}}
+\DeclareOption*{%
+  \expandafter\st@printoption\CurrentOption=\@nil}
+\def\st@printoption#1=#2\@nil{%
+  \@ifundefined{KV@stprint@#1}{\PackageWarning{university-01-stewart}{Unknown option `\CurrentOption'}}{}}
+\ProcessOptions\relax
+
+%% ----------------------------------------------------------------------
+%% Mô-đun, nạp đúng thứ tự này
+%% ----------------------------------------------------------------------
+\RequirePackage{st-base}         % nền, gói phụ thuộc, kiểm đầu vào
+\RequirePackage{st-identity}     % phông chữ và bảng màu
+\RequirePackage{st-page}         % hình học trang và lề ngoài
+\RequirePackage{st-state}        % trạng thái sách, đánh số, tham chiếu
+\RequirePackage{st-navigation}   % đầu trang, chân trang, mục lục
+\RequirePackage{st-structure}    % bìa, chương, bài, mục
+\RequirePackage{st-theory}       % nội dung lý thuyết
+\RequirePackage{st-examples}     % ví dụ, lời giải, đo thử
+\RequirePackage{st-components}   % thành phần hỗ trợ và công cụ trực quan
+\RequirePackage{st-exercises}    % bài tập và các dạng câu hỏi
+\RequirePackage{st-answers}      % kho đáp án và xuất lời giải
+\RequirePackage{st-review}       % tổng kết chương và hướng dẫn
+\RequirePackage{st-final}        % hook và tích hợp cuối gói
+\endinput

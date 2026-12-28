@@ -1,0 +1,306 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Tree: Kruskal MST and Eulerian check}
+%
+% A |Tree| computes the minimum spanning tree using Kruskal's algorithm
+% with union-find and checks whether the graph has an Eulerian trail.
+%
+% \begin{function}{\fastgraph_tree_define:}
+%   \begin{syntax}
+%     \cs{fastgraph_tree_define:}
+%   \end{syntax}
+%   Stores |graph|. Not expandable.
+% \end{function}
+%
+% \begin{function}{\fastgraph_tree_solve:}
+%   \begin{syntax}
+%     \cs{fastgraph_tree_solve:}
+%   \end{syntax}
+%   Computes |weight|, |edges|, |has-euler|, |has-hamilton|, |cycle|,
+%   |chromatic|, and |colors|. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Tree}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\tl_new:N \l_@@_tr_tl
+\tl_new:N \l_@@_tr_cu_tl
+\tl_new:N \l_@@_tr_cv_tl
+\int_new:N \l_@@_tr_weight_int
+\int_new:N \l_@@_tr_odd_int
+\int_new:N \l_@@_tr_low_int
+\int_new:N \l_@@_tr_kinds_int
+\bool_new:N \l_@@_tr_done_bool
+\bool_new:N \l_@@_tr_free_bool
+\seq_new:N \l_@@_tr_sort_seq
+\seq_new:N \l_@@_tr_mst_seq
+\seq_new:N \l_@@_tr_walk_seq
+\seq_new:N \l_@@_tr_out_seq
+\prop_new:N \l_@@_tr_adj_prop
+\cs_new_protected:Npn \fastgraph_tree_define:
+  { \@@_g_copy:nN { graph } \l_@@_tr_tl }
+\cs_new_protected:Npn \fastgraph_tree_solve:
+  {
+    \@@_g_read:nn { } { graph }
+    \@@_g_weights:N \c_@@_g_int_regex
+    \bool_lazy_and:nnTF
+      { \tl_if_empty_p:N \l_@@_g_bad_tl }
+      { \int_compare_p:nNn \l_@@_g_n_int = { 0 } }
+      { \tc_object_fail:nnn { missing-key } { graph } { } }
+      {
+        \tl_if_empty:NTF \l_@@_g_bad_tl
+          {
+            \@@_tr_kruskal:
+            \@@_tr_euler:
+            \@@_tr_hamilton:
+            \@@_tr_colour:
+          }
+          { \@@_g_fail: }
+      }
+  }
+\cs_new:Npn \@@_tr_int:nn #1#2 { \int_use:c { l_@@_tr_ #1 _ #2 _int } }
+\cs_new_protected:Npn \@@_tr_put:nnn #1#2#3
+  {
+    \int_zero_new:c { l_@@_tr_ #1 _ #2 _int }
+    \int_set:cn { l_@@_tr_ #1 _ #2 _int } {#3}
+  }
+%    \end{macrocode}
+%
+% \subsection{Minimum spanning tree}
+%
+% Kruskal. The number |c| of a vertex names its part, and an edge that
+% joins two parts gives both the same number.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_tr_kruskal:
+  {
+    \int_step_inline:nn { \l_@@_g_n_int }
+      { \@@_tr_put:nnn { c } {##1} {##1} }
+    \int_zero:N \l_@@_tr_weight_int
+    \seq_clear:N \l_@@_tr_mst_seq
+    \seq_set_eq:NN \l_@@_tr_sort_seq \l_@@_g_es_seq
+    \seq_sort:Nn \l_@@_tr_sort_seq { \@@_tr_compare:nnnnnn ##1 ##2 }
+    \seq_map_inline:Nn \l_@@_tr_sort_seq { \@@_tr_join:nnn ##1 }
+    \tc_object_put:ne { weight }
+      { \tc_rat_norm:ee { \int_use:N \l_@@_tr_weight_int } { 1 } }
+    \tc_object_put:ne { edges } { \seq_use:Nn \l_@@_tr_mst_seq { , } }
+  }
+% By weight, then by the names of the two ends.
+\cs_new_protected:Npn \@@_tr_compare:nnnnnn #1#2#3#4#5#6
+  {
+    \int_compare:nNnTF {#3} = {#6}
+      {
+        \str_if_eq:eeTF { \@@_g_name:n {#1} } { \@@_g_name:n {#4} }
+          { \@@_tr_compare:nn {#2} {#5} }
+          { \@@_tr_compare:nn {#1} {#4} }
+      }
+      {
+        \int_compare:nNnTF {#3} > {#6}
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+  }
+\cs_new_protected:Npn \@@_tr_compare:nn #1#2
+  {
+    \str_compare:eNeTF { \@@_g_name:n {#1} } > { \@@_g_name:n {#2} }
+      { \sort_return_swapped: } { \sort_return_same: }
+  }
+\cs_new_protected:Npn \@@_tr_join:nnn #1#2#3
+  {
+    \tl_set:Ne \l_@@_tr_cu_tl { \@@_tr_int:nn { c } {#1} }
+    \tl_set:Ne \l_@@_tr_cv_tl { \@@_tr_int:nn { c } {#2} }
+    \int_compare:nNnF { \l_@@_tr_cu_tl } = { \l_@@_tr_cv_tl }
+      {
+        \int_step_inline:nn { \l_@@_g_n_int }
+          {
+            \int_compare:nNnT
+              { \@@_tr_int:nn { c } {##1} } = { \l_@@_tr_cu_tl }
+              { \@@_tr_put:nnn { c } {##1} { \l_@@_tr_cv_tl } }
+          }
+        \int_add:Nn \l_@@_tr_weight_int {#3}
+        \seq_put_right:Ne \l_@@_tr_mst_seq
+          {
+            \@@_g_name:n {#1} - \@@_g_name:n {#2} \c_colon_str
+            \int_eval:n {#3}
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Euler and Hamilton}
+%
+% An open or closed Euler trail needs one part and at most two vertices
+% of odd degree. A Hamilton cycle is looked for from the first vertex,
+% always with the lowest number first.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_tr_euler:
+  {
+    \prop_clear:N \l_@@_tr_adj_prop
+    \int_step_inline:nn { \l_@@_g_n_int }
+      { \@@_tr_put:nnn { d } {##1} { 0 } }
+    \seq_map_inline:Nn \l_@@_g_es_seq { \@@_tr_degree:nnn ##1 }
+    \int_zero:N \l_@@_tr_odd_int
+    \int_set:Nn \l_@@_tr_low_int { \c_max_int }
+    \int_step_inline:nn { \l_@@_g_n_int }
+      {
+        \int_if_odd:nT { \@@_tr_int:nn { d } {##1} }
+          { \int_incr:N \l_@@_tr_odd_int }
+        \int_set:Nn \l_@@_tr_low_int
+          {
+            \int_min:nn \l_@@_tr_low_int { \@@_tr_int:nn { d } {##1} }
+          }
+      }
+    \tc_object_put:ne { has-euler }
+      {
+        \bool_lazy_and:nnTF
+          {
+            \int_compare_p:nNn
+              { \seq_count:N \l_@@_tr_mst_seq + 1 } = \l_@@_g_n_int
+          }
+          { \int_compare_p:nNn \l_@@_tr_odd_int < { 3 } }
+          { true } { false }
+      }
+  }
+\cs_new_protected:Npn \@@_tr_degree:nnn #1#2#3
+  {
+    \int_incr:c { l_@@_tr_d_ #1 _int }
+    \int_incr:c { l_@@_tr_d_ #2 _int }
+    \prop_put:Nnn \l_@@_tr_adj_prop { #1 - #2 } { }
+    \prop_put:Nnn \l_@@_tr_adj_prop { #2 - #1 } { }
+  }
+\cs_new_protected:Npn \@@_tr_hamilton:
+  {
+    \bool_set_false:N \l_@@_tr_done_bool
+    \seq_clear:N \l_@@_tr_walk_seq
+    \seq_put_right:Nn \l_@@_tr_walk_seq { 1 }
+    \int_step_inline:nn { \l_@@_g_n_int }
+      { \@@_tr_put:nnn { u } {##1} { 0 } }
+    \bool_lazy_and:nnT
+      { \int_compare_p:nNn \l_@@_g_n_int > { 2 } }
+      { \int_compare_p:nNn \l_@@_tr_low_int > { 1 } }
+      { \@@_tr_step:n { 1 } }
+    \bool_if:NTF \l_@@_tr_done_bool
+      {
+        \seq_put_right:Nn \l_@@_tr_walk_seq { 1 }
+        \seq_clear:N \l_@@_tr_out_seq
+        \seq_map_inline:Nn \l_@@_tr_walk_seq
+          { \seq_put_right:Ne \l_@@_tr_out_seq { \@@_g_name:n {##1} } }
+        \tc_object_put:nn { has-hamilton } { true }
+        \tc_object_put:ne { cycle } { \seq_use:Nn \l_@@_tr_out_seq { , } }
+      }
+      {
+        \tc_object_put:nn { has-hamilton } { false }
+        \tc_object_put:nn { cycle } { }
+      }
+  }
+\cs_new_protected:Npn \@@_tr_step:n #1
+  {
+    \int_compare:nNnTF
+      { \seq_count:N \l_@@_tr_walk_seq } = \l_@@_g_n_int
+      {
+        \prop_if_in:NnT \l_@@_tr_adj_prop { #1 - 1 }
+          { \bool_set_true:N \l_@@_tr_done_bool }
+      }
+      {
+        \int_step_inline:nnn { 2 } { \l_@@_g_n_int }
+          {
+            \bool_lazy_all:nT
+              {
+                { ! \l_@@_tr_done_bool }
+                { \int_compare_p:nNn { \@@_tr_int:nn { u } {##1} } = { 0 } }
+                { \prop_if_in_p:Nn \l_@@_tr_adj_prop { #1 - ##1 } }
+              }
+              { \@@_tr_go:n {##1} }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_tr_go:n #1
+  {
+    \@@_tr_put:nnn { u } {#1} { 1 }
+    \seq_put_right:Nn \l_@@_tr_walk_seq {#1}
+    \@@_tr_step:n {#1}
+    \bool_if:NF \l_@@_tr_done_bool
+      {
+        \seq_pop_right:NN \l_@@_tr_walk_seq \l_@@_tr_tl
+        \@@_tr_put:nnn { u } {#1} { 0 }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Colouring}
+%
+% The number of colours grows until a colouring exists. A vertex may only
+% use the colours before it and the next one, so equal colourings are not
+% tried twice.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_tr_colour:
+  {
+    \int_step_inline:nn { \l_@@_g_n_int }
+      { \@@_tr_put:nnn { k } {##1} { 0 } }
+    \int_set:Nn \l_@@_tr_kinds_int { 1 }
+    \bool_set_false:N \l_@@_tr_done_bool
+    \bool_until_do:Nn \l_@@_tr_done_bool
+      {
+        \int_incr:N \l_@@_tr_kinds_int
+        \@@_tr_paint:nn { 1 } { 0 }
+      }
+    \tc_object_put:ne { chromatic } { \int_use:N \l_@@_tr_kinds_int }
+    \seq_clear:N \l_@@_tr_out_seq
+    \int_step_inline:nn { \l_@@_g_n_int }
+      {
+        \seq_put_right:Ne \l_@@_tr_out_seq { \@@_tr_int:nn { k } {##1} }
+      }
+    \tc_object_put:ne { colors } { \seq_use:Nn \l_@@_tr_out_seq { , } }
+  }
+\cs_new_protected:Npn \@@_tr_paint:nn #1#2
+  {
+    \int_compare:nNnTF {#1} > \l_@@_g_n_int
+      { \bool_set_true:N \l_@@_tr_done_bool }
+      {
+        \int_step_inline:nn
+          { \int_min:nn \l_@@_tr_kinds_int { #2 + 1 } }
+          {
+            \bool_if:NF \l_@@_tr_done_bool
+              { \@@_tr_try:nnn {#1} {#2} {##1} }
+          }
+      }
+  }
+\cs_generate_variant:Nn \@@_tr_paint:nn { ee }
+\cs_new_protected:Npn \@@_tr_try:nnn #1#2#3
+  {
+    \bool_set_true:N \l_@@_tr_free_bool
+    \seq_map_inline:Nn \l_@@_g_es_seq { \@@_tr_clash:nnnnn {#1} {#3} ##1 }
+    \bool_if:NT \l_@@_tr_free_bool
+      {
+        \@@_tr_put:nnn { k } {#1} {#3}
+        \@@_tr_paint:ee { \int_eval:n { #1 + 1 } }
+          { \int_max:nn {#2} {#3} }
+        \bool_if:NF \l_@@_tr_done_bool
+          { \@@_tr_put:nnn { k } {#1} { 0 } }
+      }
+  }
+\cs_new_protected:Npn \@@_tr_clash:nnnnn #1#2#3#4#5
+  {
+    \bool_lazy_or:nnT
+      {
+        \bool_lazy_and_p:nn { \int_compare_p:nNn {#3} = {#1} }
+          { \int_compare_p:nNn { \@@_tr_int:nn { k } {#4} } = {#2} }
+      }
+      {
+        \bool_lazy_and_p:nn { \int_compare_p:nNn {#4} = {#1} }
+          { \int_compare_p:nNn { \@@_tr_int:nn { k } {#3} } = {#2} }
+      }
+      { \bool_set_false:N \l_@@_tr_free_bool }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

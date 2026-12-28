@@ -1,0 +1,145 @@
+%% ob-graphics.sty -- exam-05-olympiad: thành phần đồ họa nhỏ, đầu trang, chân trang
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ob-graphics}[2026/11/09 v2.1 exam-05-olympiad: graphics]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 9. THÀNH PHẦN ĐỒ HOẠ NHỎ (TikZ): huy hiệu, sao, nút, biểu tượng, nhãn lề
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand\ob@badge[2]{%
+  \tikz[baseline=(ob@n.base)]\node[fill=#1,text=white,inner xsep=6pt,inner ysep=3pt,%
+    rounded corners=1.5pt,font=\sffamily\bfseries](ob@n){#2};}
+
+% Độ khó: 1..5 sao
+\newcommand\ob@stars[1]{%
+  \begingroup\def\ob@dn{#1}%
+  \tikz[baseline=-0.6ex]{%
+    \foreach \i in {1,...,5}{%
+      \ifnum\i>\ob@dn
+        \node[star,star points=5,star point ratio=2.3,minimum size=7.5pt,inner sep=0pt,%
+          draw=ob@accent!75,line width=0.35pt] at (\i*9pt,0) {};%
+      \else
+        \node[star,star points=5,star point ratio=2.3,minimum size=7.5pt,inner sep=0pt,%
+          draw=ob@accent,fill=ob@accent,line width=0.35pt] at (\i*9pt,0) {};%
+      \fi}}%
+  \endgroup}
+
+% Nút liên kết nhỏ: #1 nhãn, #2 khoá nhãn đích
+\newcommand\ob@button[2]{%
+  \hyperref[#2]{\tikz[baseline=(ob@n.base)]\node[draw=ob@main,fill=white,rounded corners=2pt,%
+    line width=0.5pt,inner xsep=6pt,inner ysep=2.5pt,%
+    font=\sffamily\scriptsize,text=ob@main](ob@n){#1~\ob@pagenum{#2}};}}
+
+% Ký hiệu kết thúc lời giải (hình vuông đặc có viền lệch) -- khác ký hiệu của
+% khẳng định ($\diamondsuit$) để không nhầm lẫn.
+\newcommand\ob@qedsymbol{%
+  \tikz[baseline=0pt]{\fill[ob@main] (0,0) rectangle (5pt,5pt);%
+    \draw[ob@accent,line width=0.6pt] (2.4pt,-2.2pt) rectangle (7.4pt,2.8pt);}}
+\renewcommand\qedsymbol{\ob@qedsymbol}
+\newcommand\ob@claimqed{\textcolor{ob@accent}{\ensuremath{\diamondsuit}}}
+
+% Biểu tượng: bóng đèn, bút chì, bong bóng thoại, tia sáng, hồng tâm
+\newcommand\ob@icon@bulb{%
+  \tikz[x=0.065cm,y=0.065cm,baseline=-6.5pt]{%
+    \fill[ob@accent] (0,2) circle (3.1);%
+    \fill[ob@accent] (-1.7,-0.5)--(1.7,-0.5)--(1.2,-2)--(-1.2,-2)--cycle;%
+    \draw[ob@main,line width=0.6pt] (-1.2,-2.9)--(1.2,-2.9);%
+    \draw[ob@main,line width=0.6pt] (-0.7,-3.7)--(0.7,-3.7);%
+    \draw[ob@accent,line width=0.5pt] (0,5.7)--(0,7);%
+    \draw[ob@accent,line width=0.5pt] (-3.7,4.7)--(-4.7,5.7);%
+    \draw[ob@accent,line width=0.5pt] (3.7,4.7)--(4.7,5.7);%
+    \draw[white,line width=0.5pt] (-1.6,2.4) arc (190:260:1.7);}}
+\newcommand\ob@icon@pencil{%
+  \tikz[x=0.065cm,y=0.065cm,baseline=-6.5pt]{%
+    \begin{scope}[rotate=45,shift={(0,1)}]
+      \fill[ob@accent] (-1.1,-2.6) rectangle (1.1,3.2);%
+      \fill[ob@main] (-1.1,3.2) rectangle (1.1,4.6);%
+      \fill[ob@accent!35!white] (-1.1,-2.6)--(1.1,-2.6)--(0,-5)--cycle;%
+      \fill[ob@main] (-0.4,-4.1)--(0.4,-4.1)--(0,-5)--cycle;%
+    \end{scope}}}
+\newcommand\ob@icon@comment{%
+  \tikz[x=0.065cm,y=0.065cm,baseline=-6.5pt]{%
+    \fill[ob@accent,rounded corners=1.2pt] (-4.4,-2.2) rectangle (4.4,4.6);%
+    \fill[ob@accent] (-2.6,-2.2)--(-2.6,-4.8)--(0.6,-2.2)--cycle;%
+    \fill[white] (-2.2,1.2) circle (0.7) (0,1.2) circle (0.7) (2.2,1.2) circle (0.7);}}
+\newcommand\ob@icon@spark{%
+  \tikz[x=0.065cm,y=0.065cm,baseline=-4.5pt]{%
+    \fill[ob@accent] (0,5.2)--(1.2,1.2)--(5.2,0)--(1.2,-1.2)--(0,-5.2)--(-1.2,-1.2)%
+      --(-5.2,0)--(-1.2,1.2)--cycle;%
+    \fill[ob@main] (4.2,4.2) circle (0.9) (-4.4,-4.2) circle (0.6);}}
+\newcommand\ob@icon@target{%
+  \tikz[x=0.065cm,y=0.065cm,baseline=-4.5pt]{%
+    \draw[ob@accent,line width=0.7pt] (0,0) circle (4.6);%
+    \draw[ob@accent,line width=0.7pt] (0,0) circle (2.6);%
+    \fill[ob@main] (0,0) circle (1.1);%
+    \draw[ob@main,line width=0.6pt] (0,0)--(5.4,5.4);}}
+
+% Nhãn bên lề (mốc điểm): luôn nằm ở LỀ NGOÀI; tự đổi bên theo trang chẵn/lẻ
+% (\checkoddpage cho kết quả chính xác sau lần biên dịch thứ hai).
+\tikzset{ob@mtag/.style={font=\sffamily\bfseries\scriptsize,text=ob@main,%
+  fill=ob@tinta,draw=ob@accent!60,line width=0.3pt,rounded corners=1.5pt,%
+  inner xsep=3pt,inner ysep=1.8pt}}
+\newlength\ob@mtx
+\newlength\ob@tw
+\AtBeginDocument{\setlength\ob@tw{\textwidth}}
+\newcommand\ob@margintag[1]{%
+  \if@twoside\checkoddpage\else\oddpagetrue\fi
+  \ifoddpage
+    \setlength\ob@mtx{\dimexpr\hoffset+1in+\oddsidemargin+\ob@tw+0.25cm\relax}%
+    \def\ob@manchor{base west}%
+  \else
+    \setlength\ob@mtx{\dimexpr\hoffset+1in+\evensidemargin-0.25cm\relax}%
+    \def\ob@manchor{base east}%
+  \fi
+  \tikz[remember picture,overlay]{%
+    \path (0,0) coordinate (ob@mh);%
+    \node[ob@mtag,anchor=\ob@manchor,xshift=\ob@mtx] at (current page.west |- ob@mh) {#1};}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 10. HEADER / FOOTER
+%%     Trang chẵn: tên Phần ; trang lẻ: tên Đề thi đang mở.
+%%     Đường kẻ mảnh + vạch nhấn màu ở góc ngoài; số trang trong hình lục giác.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand\ob@hdrfmt[1]{{\sffamily\footnotesize\bfseries\color{ob@main}#1}}
+\newcommand\ob@footfmt{{\footnotesize\itshape\color{ob@gray!70!white}%
+  \ifx\ob@bookshort\@empty{\let\\\space\ob@booktitle}\else\ob@bookshort\fi}}
+\newcommand\ob@pagebadge{%
+  \tikz[baseline=(ob@n.base)]\node[regular polygon,regular polygon sides=6,fill=ob@main,%
+    text=white,inner sep=0pt,minimum size=17pt,font=\sffamily\bfseries\scriptsize](ob@n){\thepage};}
+\newlength\ob@accentw\setlength\ob@accentw{2.2cm}
+\newcommand\ob@headrule{%
+  \ifodd\numexpr\c@page\if@twoside\else*2+1\fi\relax
+    \hbox to\headwidth{{\color{ob@rule}\vrule\@width\dimexpr\headwidth-\ob@accentw\relax\@height0.4pt\@depth0pt}%
+      {\color{ob@accent}\vrule\@width\ob@accentw\@height1.2pt\@depth0pt}}%
+  \else
+    \hbox to\headwidth{{\color{ob@accent}\vrule\@width\ob@accentw\@height1.2pt\@depth0pt}%
+      {\color{ob@rule}\vrule\@width\dimexpr\headwidth-\ob@accentw\relax\@height0.4pt\@depth0pt}}%
+  \fi
+  \vskip-\headrulewidth}
+\newcommand\ob@setfoot{%
+  \if@twoside
+    \fancyfoot[LE]{\ob@pagebadge\hspace{10pt}\ob@footfmt}%
+    \fancyfoot[RO]{\ob@footfmt\hspace{10pt}\ob@pagebadge}%
+  \else
+    \fancyfoot[R]{\ob@footfmt\hspace{10pt}\ob@pagebadge}%
+  \fi}
+\fancypagestyle{ob@main}{%
+  \fancyhf{}%
+  \if@twoside
+    \fancyhead[LE]{\ob@hdrfmt{\leftmark}}%
+    \fancyhead[RO]{\ob@hdrfmt{\rightmark}}%
+  \else
+    \fancyhead[R]{\ob@hdrfmt{\rightmark}}%
+  \fi
+  \ob@setfoot
+  \renewcommand\headrulewidth{1.2pt}%
+  \renewcommand\footrulewidth{0pt}%
+  \let\headrule\ob@headrule}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \ob@setfoot
+  \renewcommand\headrulewidth{0pt}%
+  \renewcommand\footrulewidth{0pt}}
+\pagestyle{ob@main}
+\def\chaptermark#1{\markboth{#1}{#1}}
+\def\sectionmark#1{}
+\endinput

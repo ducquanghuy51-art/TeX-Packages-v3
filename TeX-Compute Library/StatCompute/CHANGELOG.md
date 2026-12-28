@@ -1,0 +1,31 @@
+# Changelog — faststat
+
+## Chưa phát hành
+
+### Đối tượng
+- `Dataset`: `\StatDefineDataset`, `\StatSolveDataset`, `\StatDrawDataset`.
+- `Grouped`: `\StatDefineGrouped`, `\StatSolveGrouped`, `\StatDrawGrouped`.
+- `Contingency`: `\StatDefineContingency`, `\StatSolveContingency`, `\StatDrawContingency`.
+- `RV`: `\StatDefineRV`, `\StatSolveRV`, `\StatDrawRV`.
+
+### Sửa đổi (plan-014 C-B4)
+- Bốn lệnh vẽ đọc dữ liệu của đối tượng; trước đây mỗi lệnh in một hình cố định.
+- `Dataset` nhận `weights` (tần số nguyên); hình là chấm chồng và biểu đồ hộp, ngoại lệ là chấm rỗng.
+- `Grouped`: `modal-class` theo mật độ khi lớp không đều; histogram dùng tần số khi lớp đều, mật độ khi không đều. Lớp chồng nhau hoặc tổng tần số bằng 0 báo `bad-input`.
+- `Contingency` nhận `counts`, tính `row-totals`, `col-totals` và thống kê theo bảng; đại lượng không xác định là `undefined` (trước là `0`).
+- `RV`: thêm `kind=discrete` với bảng phân phối; `query-prob` tính P(X=a) hoặc P(a≤X≤b) theo `x-vals`, là `undefined` khi không hỏi (trước luôn là `0`).
+
+### Cổng
+| Cổng | Kết quả |
+| :--- | :--- |
+| G1 | oracle 100% `--self-test` + `oracle.py` đạt |
+| G2 | nạp ≤ 0,5s |
+| G3 | không chậm hơn gói cũ |
+| G4 | có mốc `bench/solve.tex` |
+| G5–G7 | đang chạy xác minh toàn bộ CI trên nhánh `rebuild` |
+
+### Lệnh cũ bỏ hoặc hoãn
+| Lệnh cũ | Kết luận | Lý do |
+| :--- | :--- | :--- |
+| Các lệnh giải từng bước / in bảng / đề thi | bỏ | trình bày và sư phạm (plan-010 §6.3) |
+| Các lệnh tiện ích workspace/theme | lõi | dùng lệnh chung của `tccore` |

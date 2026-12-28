@@ -1,0 +1,378 @@
+%% st-answers.sty -- university-01-stewart: kho đáp án và xuất lời giải
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{st-answers}[2026/11/04 v4.11 university-01-stewart: answers]
+
+%% ============================================================================
+%% [M12] KHO ĐÁP ÁN VÀ XUẤT LỜI GIẢI
+%% Vai trò: Sở hữu dữ liệu M11, dựng đáp án và lời giải.
+%% Công khai: loigiai, stprintsolutions, stdung, stsai.
+%% Sở hữu: st@sid, st@partserial, st@setid, st@pfirst; st@<field>@<id>; kho thẻ.
+%% Phụ thuộc: M03--M11; ngữ cảnh nguồn lấy từ dữ liệu đã lưu.
+%% Kiểm chứng: Chương/Bài/Phần/Câu, liên kết hai chiều, keyonly/teacher.
+%% ============================================================================
+
+% -- [12.01] Thanh ghi kho dữ liệu
+%% ---- single-source answer streaming: global registers -----------------------
+\newcount\st@sid        % id toan cuc cua cau hoi (1,2,3,...)
+\newcount\st@partserial
+\newcount\st@setid      % so thu tu cua nhom bai tap (\st@exercises)
+\newcount\st@pfirst     \st@pfirst=1   % id dau tien chua in dap an
+\newcount\st@lc         % bo dem vong lap rieng (khong dung \@tempcnta)
+\newcount\st@col        % so the dang co trong hang hien tai
+\providecommand*{\st@curtype}{mcq}
+
+% -- [12.02] Ghi ngữ cảnh
+% ghi lai loai cau, nhom bai tap, diem, muc do cua cau hien tai (id = \st@sid).
+% Moi ham ghi bang \xdef (toan cuc) nen idempotent: chay lai khi do va khi in van dung.
+\newcommand*{\st@recinit}{%
+  \expandafter\xdef\csname st@partgroup@\the\st@sid\endcsname{\the\st@partserial}%
+  \expandafter\protected@xdef\csname st@part@\the\st@sid\endcsname{\st@parttitle}%
+  \def\st@contextprefix{}\def\st@contextsuffix{}%
+  \ifdefempty{\st@chapnum}{}{\protected@edef\st@contextprefix{Chương \st@chapnum\space\textperiodcentered\space}}%
+  \ifdefempty{\st@parttitle}{}{\protected@edef\st@contextsuffix{\space\textperiodcentered\space\st@parttitle}}%
+  \expandafter\protected@xdef\csname st@context@\the\st@sid\endcsname{%
+    \st@contextprefix Bài tập \ifcsname st@settl@\the\st@setid\endcsname
+      \csname st@settl@\the\st@setid\endcsname\else\st@secnum\fi
+    \st@contextsuffix}%
+  \expandafter\xdef\csname st@typ@\the\st@sid\endcsname{\st@curtype}%
+  \expandafter\xdef\csname st@set@\the\st@sid\endcsname{\the\st@setid}%
+  \expandafter\xdef\csname st@pt@\the\st@sid\endcsname{\st@exdiem}%
+  \ifcsname st@sf@\the\st@setid\endcsname\else
+    \expandafter\xdef\csname st@sf@\the\st@setid\endcsname{\the\st@sid}\fi
+  \expandafter\xdef\csname st@sl@\the\st@setid\endcsname{\the\st@sid}}
+
+% -- [12.03] Lưu token lời giải
+% \st@loigiai{...} : cat TOKEN (khong khai trien) vao macro toan cuc st@sol@<id>.
+% \unexpanded giu nguyen align, tikzpicture, bang bien thien, dau # ...
+\long\def\st@storesol#1{%
+  \expandafter\long\expandafter\xdef\csname st@sol@\the\st@sid\endcsname{\unexpanded{#1}}}
+\NewDocumentCommand{\st@loigiai}{+m}{\st@storesol{#1}}
+
+% -- [12.04] Truy cập và duyệt dữ liệu
+% (stOK / stNO are defined with the theme palette in M03)
+
+% truy cap du lieu:  \st@d{truong}{id}  (typ, set, num, ans, pt, sol, settl, sf, sl)
+\newcommand*{\st@d}[2]{\csname st@#1@#2\endcsname}
+\newcommand*{\st@tfv}[2]{\csname st@tf@#1@#2\endcsname}
+
+% vong lap dai (chap nhan \par, khong dung \@tempcnta vi noi dung loi giai co the
+% dung no):  \st@forids{tu}{den}{ma}   -- trong ma co \st@cid
+\long\def\st@forids#1#2#3{%
+  \ifnum#1>#2\relax\expandafter\@gobblethree\else\expandafter\st@forids@do\fi{#1}{#2}{#3}}
+\long\def\st@forids@do#1#2#3{%
+  \def\st@cid{#1}#3%
+  \expandafter\st@forids\expandafter{\number\numexpr#1+1\relax}{#2}{#3}}
+
+\newcommand*{\st@iftype}[2]{%
+  \edef\st@tmpt{\st@d{typ}{#1}}%
+  \ifdefstring{\st@tmpt}{#2}{\@firstoftwo}{\@secondoftwo}}
+
+% dem so cau thuoc mot loai trong khoang id:  \st@count{loai}{tu}{den}  -> \st@cnt
+\newcommand*{\st@count}[3]{%
+  \gdef\st@cnt{0}%
+  \st@forids{#2}{#3}{\st@iftype{\st@cid}{#1}%
+    {\xdef\st@cnt{\the\numexpr\st@cnt+1\relax}}{}}}
+
+% -- [12.05] Thẻ đáp án
+%% ---- 51. Hang the dap an (chia deu chieu rong dong) ---------------------------
+\newlength{\st@cellw}
+\gdef\st@rowbuf{}\gdef\st@ncols{1}
+\newcommand*{\st@cardsbegin}[1]{%
+  \gdef\st@ncols{#1}\global\st@col=\z@\gdef\st@rowbuf{}%
+  \setlength{\st@cellw}{\dimexpr\linewidth/#1\relax}}
+\newcommand*{\st@cardsflush}{%
+  \ifnum\st@col>\z@
+    \par\noindent\hbox to\linewidth{\st@rowbuf\hss}\par\vspace{5pt}%
+  \fi
+  \gdef\st@rowbuf{}\global\st@col=\z@}
+\newcommand*{\st@cardadd}[1]{%
+  \gappto\st@rowbuf{\hbox to \st@cellw{#1\hss}}%
+  \global\advance\st@col\@ne
+  \ifnum\st@col=\st@ncols\relax\st@cardsflush\fi}
+
+% the card links to the worked solution; with mode=keyonly it is the anchor itself
+\newcommand*{\st@cardlink}[2]{%
+  \ifst@keyonly\hypertarget{stsol:#1}{#2}\else\hyperlink{stsol:#1}{#2}\fi}
+
+% o so cau (nen stCrimson, chu trang)
+\newcommand*{\st@cardnum}[2]{%
+  \colorbox{stCrimson}{\makebox[#1][c]{\rule[-0.22cm]{0pt}{0.68cm}%
+    \sffamily\bfseries\color{white}\fontsize{10.5}{12}\selectfont #2}}}
+
+% PHAN I : the Split-Cell  [ so cau | A/B/C/D ]
+\newcommand*{\st@cardmcq}[3]{%   id, so cau, dap an
+  \st@cardlink{#1}{\begingroup\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.7pt}%
+    \fcolorbox{stCrimson}{stWarmBg}{\st@cardnum{1.0cm}{#2}%
+      \makebox[1.15cm][c]{\sffamily\bfseries\color{stCrimson}\fontsize{12}{14}\selectfont #3}}%
+  \endgroup}}
+
+% PHAN II : badge  a) Đ (xanh la dam, chu trang) / b) S (do, chu trang)
+\newcommand*{\st@tfbadge}[3]{%   co (1/0), chu cai, rong
+  \begingroup\setlength{\fboxsep}{0pt}%
+  \ifnum#1=1
+    \colorbox{stOK}{\makebox[#3][c]{\rule[-0.22cm]{0pt}{0.68cm}%
+      \sffamily\bfseries\color{white}\st@labelfont #2)~Đ}}%
+  \else
+    \colorbox{stNO}{\makebox[#3][c]{\rule[-0.22cm]{0pt}{0.68cm}%
+      \sffamily\bfseries\color{white}\st@labelfont #2)~S}}%
+  \fi
+  \endgroup}
+
+\newcommand*{\st@cardtf}[2]{%   id, so cau
+  \st@cardlink{#1}{\begingroup\setlength{\fboxsep}{0pt}%
+    \st@cardnum{1.0cm}{#2}\hspace{0.06cm}%
+    \st@tfbadge{\st@tfv{#1}{a}}{a}{1.08cm}\hspace{0.05cm}%
+    \st@tfbadge{\st@tfv{#1}{b}}{b}{1.08cm}\hspace{0.05cm}%
+    \st@tfbadge{\st@tfv{#1}{c}}{c}{1.08cm}\hspace{0.05cm}%
+    \st@tfbadge{\st@tfv{#1}{d}}{d}{1.08cm}%
+  \endgroup}}
+
+% PHAN III : so cau + 4 o vuong TikZ da dien san tung ky tu
+\newcommand*{\st@omrdisp}[2]{%
+  \ifstrequal{\st@omrchar{#1}{#2}}{-}{\textendash}{\st@omrchar{#1}{#2}}}
+
+\newcommand*{\st@cardsaq}[3]{%   id, so cau, dap so
+  \st@cardlink{#1}{\begin{tikzpicture}[baseline=-0.35cm,line cap=butt]
+    \node[anchor=west,fill=stCrimson,text=white,minimum width=0.95cm,minimum height=0.7cm,
+          inner sep=0pt,font=\sffamily\bfseries\fontsize{10.5}{12}\selectfont] at (0,0) {#2};
+    \foreach \i in {1,...,4}{%
+      \node[anchor=west,draw=stCrimson,fill=stWarmBg,line width=0.6pt,minimum size=0.7cm,
+            inner sep=0pt,text=stCrimson,font=\sffamily\bfseries\fontsize{12}{14}\selectfont]
+        at ({1.02+(\i-1)*0.72},0) {\vphantom{0}\st@omrdisp{#3}{\i}};}
+  \end{tikzpicture}}}
+
+% danh dau tung y trong loi giai:  \st@dung  /  \st@sai
+\newcommand*{\st@dung}{\textcolor{stOK}{\bfseries Đúng.}}
+\newcommand*{\st@sai}{\textcolor{stNO}{\bfseries Sai.}}
+
+% -- [12.06] Tiêu đề nhóm
+%% ---- 52. Tieu de nho dung chung ---------------------------------------------
+\newcommand*{\st@qmhead}[2]{%   nhan phan, ten phan
+  \par\vspace{0.5\baselineskip plus 0.2\baselineskip}\Needspace*{9\baselineskip}%
+  \st@bookmark{3}{#1: #2}%
+  \noindent{\sffamily\bfseries\small\color{stCrimson}\st@ls{120}{#1}}\hspace{0.7em}%
+  {\sffamily\small\color{stSlate}#2}\par\nobreak\vspace{2pt}%
+  {\color{stGold!70}\hrule height0.5pt}\par\nobreak\vspace{5pt}}
+
+\newcommand*{\st@setmark}[1]{%
+  \par\vspace{0.8\baselineskip plus 0.2\baselineskip}\Needspace*{5\baselineskip}%
+  \noindent{\color{stBlue}\rule[-0.1ex]{0.55em}{0.55em}}\hspace{0.5em}%
+  \def\st@setchapterprefix{}%
+  \ifcsname st@setchap@\st@cset\endcsname
+    \edef\st@savedchapter{\st@d{setchap}{\st@cset}}%
+    \ifdefempty{\st@savedchapter}{}{\protected@edef\st@setchapterprefix{Chương \st@savedchapter\space\textperiodcentered\space}}%
+  \fi
+  \st@bookmark{2}{\st@setchapterprefix Bài tập #1}%
+  {\sffamily\bfseries\fontsize{11}{13}\selectfont\color{stBlue}\st@setchapterprefix BÀI TẬP~#1}%
+  \par\nobreak\vspace{4pt}}
+
+% -- [12.07] Bảng đáp án nhanh
+%% ---- 53. KHOI 1 : bang dap an tra cuu nhanh ----------------------------------
+\newcommand*{\st@matrixrange}[2]{%   id dau, id cuoi cua mot nhom bai tap
+  \st@count{mcq}{#1}{#2}%
+  \ifnum\st@cnt>\z@
+    \st@qmhead{\st@partname{PHẦN I}}{Trắc nghiệm nhiều phương án lựa chọn}%
+    \st@cardsbegin{5}%
+    \st@forids{#1}{#2}{\st@iftype{\st@cid}{mcq}{%
+      \edef\st@tmpc{\noexpand\st@cardmcq{\st@cid}{\st@d{num}{\st@cid}}{\st@d{ans}{\st@cid}}}%
+      \expandafter\st@cardadd\expandafter{\st@tmpc}}{}}%
+    \st@cardsflush
+  \fi
+  \st@count{tf}{#1}{#2}%
+  \ifnum\st@cnt>\z@
+    \st@qmhead{\st@partname{PHẦN II}}{Trắc nghiệm đúng sai \textperiodcentered\ ý đúng: xanh \textperiodcentered\ ý sai: đỏ}%
+    \st@cardsbegin{2}%
+    \st@forids{#1}{#2}{\st@iftype{\st@cid}{tf}{%
+      \edef\st@tmpc{\noexpand\st@cardtf{\st@cid}{\st@d{num}{\st@cid}}}%
+      \expandafter\st@cardadd\expandafter{\st@tmpc}}{}}%
+    \st@cardsflush
+  \fi
+  \st@count{saq}{#1}{#2}%
+  \ifnum\st@cnt>\z@
+    \st@qmhead{\st@partname{PHẦN III}}{Trắc nghiệm trả lời ngắn}%
+    \st@cardsbegin{3}%
+    \st@forids{#1}{#2}{\st@iftype{\st@cid}{saq}{%
+      \edef\st@tmpc{\noexpand\st@cardsaq{\st@cid}{\st@d{num}{\st@cid}}{\st@d{ans}{\st@cid}}}%
+      \expandafter\st@cardadd\expandafter{\st@tmpc}}{}}%
+    \st@cardsflush
+  \fi}
+
+% -- [12.08] Chi tiết và nhóm phần nguồn
+%% ---- 54. KHOI 2 : huong dan giai chi tiet ------------------------------------
+\ExplSyntaxOn
+\cs_new_protected:Npn \st@showans@aux #1
+  { \str_map_inline:nn {#1} { \str_if_eq:nnTF {##1} {-} { \ensuremath{-} } {##1} } }
+\ExplSyntaxOff
+\ExplSyntaxOn
+\cs_new_protected:Npn \st@commafy@aux #1
+  { \str_map_inline:nn {#1} { \str_if_eq:nnTF {##1} {.} { , } {##1} } }
+\ExplSyntaxOff
+\newcommand*{\st@commafy}[1]{%
+  \edef\st@tmpa{#1}\expandafter\st@commafy@aux\expandafter{\st@tmpa}}
+\newcommand*{\st@showans}[1]{%
+  \edef\st@tmpa{#1}\expandafter\st@showans@aux\expandafter{\st@tmpa}}
+
+\newcommand*{\st@anschip}[1]{%
+  \begin{tikzpicture}[baseline=(c.base)]
+    \node[st chip,draw=stOK,fill=stOK,text=white,minimum size=0.5cm] (c) {#1};
+  \end{tikzpicture}}
+
+\newcommand*{\st@tfch}[2]{\ifnum\st@tfv{#1}{#2}=1\relax Đ\else S\fi}
+\newcommand*{\st@tfstr}[1]{%
+  \st@tfch{#1}{a}-\st@tfch{#1}{b}-\st@tfch{#1}{c}-\st@tfch{#1}{d}}
+
+% dong "Dap an" duoi so cau
+\newcommand*{\st@solans}[1]{%
+  \edef\st@tmpt{\st@d{typ}{#1}}%
+  \sffamily\bfseries\small\color{stSlate}%
+  \ifdefstring{\st@tmpt}{mcq}{%
+    Đáp án:\enspace\st@anschip{\st@d{ans}{#1}}}{%
+  \ifdefstring{\st@tmpt}{tf}{%
+    Đáp án:\enspace\st@tfstr{#1}\enspace
+    \st@tfbadge{\st@tfv{#1}{a}}{a}{1.0cm}\hspace{0.04cm}%
+    \st@tfbadge{\st@tfv{#1}{b}}{b}{1.0cm}\hspace{0.04cm}%
+    \st@tfbadge{\st@tfv{#1}{c}}{c}{1.0cm}\hspace{0.04cm}%
+    \st@tfbadge{\st@tfv{#1}{d}}{d}{1.0cm}}{%
+  \ifdefstring{\st@tmpt}{saq}{%
+    Đáp số:\enspace{\setlength{\fboxsep}{3pt}\fboxrule0.6pt
+      \fcolorbox{stCrimson}{stWarmBg}{\color{stCrimson}\st@showans{\st@d{ans}{#1}}}}}{%
+    Thang điểm:\enspace\st@commafy{\st@d{pt}{#1}}\ điểm}}}}
+
+% nhan ben trai: "Cau n" (nhay ve de bai) + "de: tr. N"; neo cua loi giai
+\newcommand*{\st@sollabel}[1]{%
+  \setbox\z@\hbox{\parbox[t]{\st@qlabw}{\raggedright\sffamily\bfseries\color{stCrimson}%
+    \fontsize{10.5}{12}\selectfont
+    \raisebox{0.95\baselineskip}[0pt][0pt]{\hypertarget{stsol:#1}{\strut}}%
+    \hyperlink{stq:#1}{Câu~\st@d{num}{#1}.}\par\vspace{1.5pt}%
+    \st@labelfont\color{stSlate}%
+    \hyperlink{stq:#1}{$\uparrow$\,đề: tr.~\pageref*{stq:#1}}}}%
+  \ht\z@=\z@ \dp\z@=\z@ \box\z@}
+
+\newcommand*{\st@solentry}[1]{%
+  \par\vspace{0.75\baselineskip plus 0.3\baselineskip minus 0.2\baselineskip}%
+  \Needspace*{4\baselineskip}%
+  \begingroup
+  \list{}{%
+    \setlength{\leftmargin}{\st@qlabw}\setlength{\labelwidth}{\st@qlabw}%
+    \setlength{\labelsep}{0pt}\setlength{\itemindent}{0pt}%
+    \setlength{\listparindent}{0pt}\setlength{\rightmargin}{0pt}%
+    \setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}%
+    \setlength{\parsep}{3pt plus 1pt}\setlength{\itemsep}{0pt}%
+    \def\makelabel##1{##1\hfil}}%
+  \item[\st@sollabel{#1}]\parindent=0pt\relax
+    {\sffamily\st@supportfont\color{stSlate}\st@d{context}{#1}\par}\nobreak
+    {\st@solans{#1}}\par\vspace{1pt}%
+    \begin{tcolorbox}[st solution flow,
+      title after break={Lời giải tiếp -- \st@d{context}{#1} -- Câu \st@d{num}{#1}}]
+    \allowdisplaybreaks[1]%
+    \ifcsname st@sol@#1\endcsname
+      \csname st@sol@#1\endcsname
+    \else
+      {\sffamily\itshape\st@supportfont\color{stSlate!70}Chưa có lời giải chi tiết.}%
+    \fi
+    \par\end{tcolorbox}
+  \endlist
+  \endgroup}
+
+\newcommand*{\st@dpart}[5]{%   loai, nhan phan, ten phan, id dau, id cuoi
+  \st@count{#1}{#4}{#5}%
+  \ifnum\st@cnt>\z@
+    \st@qmhead{\st@partname{#2}}{#3}%
+    \st@forids{#4}{#5}{\st@iftype{\st@cid}{#1}%
+      {\expandafter\st@solentry\expandafter{\st@cid}}{}}%
+  \fi}
+
+\newcommand*{\st@detailrange}[2]{%
+  \st@dpart{mcq}{PHẦN I}{Trắc nghiệm nhiều phương án lựa chọn}{#1}{#2}%
+  \st@dpart{tf}{PHẦN II}{Trắc nghiệm đúng sai}{#1}{#2}%
+  \st@dpart{saq}{PHẦN III}{Trắc nghiệm trả lời ngắn}{#1}{#2}%
+  \st@dpart{essay}{PHẦN IV}{Tự luận}{#1}{#2}}
+
+% Iterate contiguous source parts, preserving repeated question numbers.
+\newcount\st@runend
+\newif\ifst@runmore
+\newcommand*{\st@partname}[1]{\ifx\st@sourcepart\@empty #1\else\st@sourcepart\fi}
+\newcommand*{\st@partgroups}[3]{%
+  \ifnum#2>#3\relax\else
+    \begingroup
+    \protected@edef\st@sourcepart{\st@d{part}{#2}}%
+    \edef\st@sourcegroup{\st@d{partgroup}{#2}}%
+    \st@runend=#2\relax\st@runmoretrue
+    \loop\ifnum\st@runend<#3\relax
+      \edef\st@nextgroup{\st@d{partgroup}{\number\numexpr\st@runend+1\relax}}%
+      \ifx\st@sourcegroup\st@nextgroup\advance\st@runend\@ne
+      \else\st@runmorefalse\fi
+    \else\st@runmorefalse\fi
+    \ifst@runmore\repeat
+    \edef\st@nextpart{\noexpand\csname st@#1range\noexpand\endcsname{#2}{\the\st@runend}}%
+    \st@nextpart
+    \edef\st@nextpart{\endgroup\noexpand\st@partgroups{#1}{\number\numexpr\st@runend+1\relax}{#3}}%
+    \st@nextpart
+  \fi}
+\newcommand*{\st@matrixset}[2]{\st@partgroups{matrix}{#1}{#2}}
+\newcommand*{\st@detailset}[2]{\st@partgroups{detail}{#1}{#2}}
+
+% -- [12.09] Lời giải giáo viên
+%% ---- 54b. mode=teacher : hop loi giai ngay duoi moi cau ------------------------
+\newcommand*{\st@teachergeometry}{%
+  \tcbset{width=\dimexpr\linewidth-\st@qlabw\relax,
+    enlarge left by=\st@qlabw,enlarge right by=0pt}%
+  \ifst@exfull
+    \tcbset{width=\dimexpr\linewidth+\st@mpw-\st@qlabw\relax}%
+    \if@twoside
+      \tcbset{if odd page*={enlarge left by=\st@qlabw,enlarge right by=-\st@mpw}%
+        {enlarge left by=\dimexpr\st@qlabw-\st@mpw\relax,enlarge right by=0pt}}%
+    \else\tcbset{enlarge right by=-\st@mpw}\fi
+  \fi}
+\newcommand*{\st@teachersol}{%
+  \ifcsname st@sol@\the\st@sid\endcsname
+    \begingroup\par\addvspace{5pt}%
+    \begin{tcolorbox}[enhanced,breakable,use color stack,sharp corners,frame hidden,boxrule=0pt,
+      colback=stPastel,left=9pt,right=8pt,top=5pt,bottom=5pt,
+      before skip=0pt,after skip=2pt,borderline west={2.4pt}{0pt}{stBlue},
+      lines before break=3,title after break={\st@lab{solutioncont}},
+      fonttitle=\sffamily\bfseries\st@labelfont,coltitle=stBlue,colbacktitle=stPastel,
+      code={\st@teachergeometry}]
+      \parindent=0pt
+      {\sffamily\bfseries\st@labelfont\color{stBlue}%
+       \st@ls{200}{LỜI GIẢI CHI TIẾT \textperiodcentered\ BẢN GIÁO VIÊN}\par}\nobreak\vspace{3pt}%
+      {\st@solans{\the\st@sid}}\par\nobreak\vspace{1pt}%
+      \allowdisplaybreaks[1]%
+      \csname st@sol@\the\st@sid\endcsname\par
+    \end{tcolorbox}\endgroup
+  \fi}
+
+% -- [12.10] Xuất phần chưa in
+%% ---- 55. \st@printsolutions ---------------------------------------------------
+\newcommand*{\st@doset}[1]{%   #1 = matrix | detail
+  \edef\st@rfirst{\st@d{sf}{\st@cset}}%
+  \edef\st@rlast{\st@d{sl}{\st@cset}}%
+  \ifnum\st@rfirst<\st@pfirst\relax\edef\st@rfirst{\the\st@pfirst}\fi
+  \ifcsname st@settl@\st@cset\endcsname\st@setmark{\st@d{settl}{\st@cset}}\fi
+  \csname st@#1set\endcsname{\st@rfirst}{\st@rlast}}
+
+\newcommand*{\st@forsets}[1]{%
+  \edef\st@slo{\st@d{set}{\the\st@pfirst}}%
+  \edef\st@shi{\st@d{set}{\st@plast}}%
+  \st@forids{\st@slo}{\st@shi}{%
+    \edef\st@cset{\st@cid}%
+    \ifcsname st@sf@\st@cset\endcsname\st@doset{#1}\fi}}
+
+\NewDocumentCommand{\st@printsolutions}{O{Đáp án \& Lời giải chi tiết}}{%
+  \clearpage
+  \st@do@section{ĐA}{#1}%
+  \xdef\st@plast{\the\st@sid}%
+  \ifnum\st@plast<\st@pfirst\relax
+    {\sffamily\itshape\color{stSlate}Chưa có câu hỏi nào để tổng hợp đáp án.\par}%
+  \else
+    \st@blockhead{1}{Bảng đáp án tra cứu nhanh}%
+      {KHỐI 1 \textperiodcentered\ QUICK ANSWER MATRIX}%
+    \st@forsets{matrix}%
+    \ifst@keyonly\else
+      \st@blockhead{2}{Hướng dẫn giải chi tiết}%
+        {KHỐI 2 \textperiodcentered\ LỜI GIẢI TỪNG CÂU}%
+      \st@forsets{detail}%
+    \fi
+    \global\st@pfirst=\numexpr\st@sid+1\relax
+  \fi}
+\endinput

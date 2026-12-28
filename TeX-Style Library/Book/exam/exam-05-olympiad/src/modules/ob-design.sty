@@ -1,0 +1,142 @@
+%% ob-design.sty -- exam-05-olympiad: bảng màu, khổ giấy, khoảng cách
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ob-design}[2026/11/09 v2.1 exam-05-olympiad: design]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 3. BẢNG MÀU (4 THEME)
+%%    ob@main  : màu chủ đạo        ob@accent : màu nhấn
+%%    ob@gray  : chữ phụ            ob@rule   : đường kẻ mảnh
+%%    ob@tint  : nền nhạt (chủ đạo) ob@tinta  : nền nhạt (màu nhấn)
+%%    (khi output=print, xcolor tự quy đổi tất cả sang xám/CMYK)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\def\ob@theme@navy{%
+  \definecolor{ob@main}{HTML}{14274E}%
+  \definecolor{ob@accent}{HTML}{B5883E}%
+  \definecolor{ob@gray}{HTML}{5C6370}%
+  \definecolor{ob@rule}{HTML}{B7BDCA}%
+  \colorlet{ob@tint}{ob@main!7!white}%
+  \colorlet{ob@tinta}{ob@accent!14!white}}
+\def\ob@theme@crimson{%
+  \definecolor{ob@main}{HTML}{7B1E2B}%
+  \definecolor{ob@accent}{HTML}{8C9096}%
+  \definecolor{ob@gray}{HTML}{5E5E63}%
+  \definecolor{ob@rule}{HTML}{C9C3C4}%
+  \colorlet{ob@tint}{ob@main!7!white}%
+  \colorlet{ob@tinta}{ob@accent!16!white}}
+\def\ob@theme@emerald{%
+  \definecolor{ob@main}{HTML}{0B5D4B}%
+  \definecolor{ob@accent}{HTML}{C8702E}%
+  \definecolor{ob@gray}{HTML}{57625E}%
+  \definecolor{ob@rule}{HTML}{B5C7C1}%
+  \colorlet{ob@tint}{ob@main!8!white}%
+  \colorlet{ob@tinta}{ob@accent!13!white}}
+\def\ob@theme@monochrome{%
+  \definecolor{ob@main}{HTML}{111111}%
+  \definecolor{ob@accent}{HTML}{6B6B6B}%
+  \definecolor{ob@gray}{HTML}{4D4D4D}%
+  \definecolor{ob@rule}{HTML}{BDBDBD}%
+  \colorlet{ob@tint}{black!6!white}%
+  \colorlet{ob@tinta}{black!9!white}}
+\csname ob@theme@\ob@opt@theme\endcsname
+% In xám: màu nhấn của các theme quy đổi quá nhạt cho nhãn chữ nhỏ; đặt lại theo độ tương phản.
+\ifob@opt@print
+  \ifdefstring{\ob@opt@printmodel}{cmyk}{}{%
+    \definecolor{ob@accent}{gray}{0.40}%
+    \definecolor{ob@gray}{gray}{0.33}%
+    \colorlet{ob@tinta}{ob@accent!14!white}}%
+\fi
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 4. KHỔ GIẤY, LỀ (LỀ GÁY bindingoffset), KHOẢNG CÁCH, NGẮT TRANG
+%%    Lề gáy được cộng vào lề trong của CẢ HAI mặt giấy; geometry tự đổi
+%%    bên theo trang chẵn/lẻ khi lớp tài liệu có tuỳ chọn twoside.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newlength\ob@trimw \newlength\ob@trimh \newlength\ob@bleed \newlength\ob@slug
+\newlength\ob@moff \newlength\ob@mediaw \newlength\ob@mediah
+\setlength\ob@bleed{\ob@opt@bleed}
+\ifob@opt@cropmarks\setlength\ob@slug{7mm}\else\setlength\ob@slug{0pt}\fi
+\setlength\ob@moff{\dimexpr\ob@bleed+\ob@slug\relax}
+\newcommand\ob@settrim[2]{%
+  \setlength\ob@trimw{#1}\setlength\ob@trimh{#2}%
+  \setlength\ob@mediaw{\dimexpr\ob@trimw+2\ob@moff\relax}%
+  \setlength\ob@mediah{\dimexpr\ob@trimh+2\ob@moff\relax}}
+\expandafter\def\csname ob@paper@17x24\endcsname{\ob@settrim{17cm}{24cm}\geometry{paperwidth=\the\ob@mediaw,paperheight=\the\ob@mediah,%
+  layoutwidth=\the\ob@trimw,layoutheight=\the\ob@trimh,layouthoffset=\the\ob@moff,layoutvoffset=\the\ob@moff,%
+  inner=1.9cm,outer=2.1cm,bindingoffset=\ob@opt@binding,top=2.4cm,bottom=2.5cm,%
+  marginparwidth=1.5cm,marginparsep=0.3cm,%
+  headheight=22pt,headsep=0.75cm,footskip=1.1cm}}
+\expandafter\def\csname ob@paper@b5\endcsname{\ob@settrim{17.6cm}{25cm}\geometry{paperwidth=\the\ob@mediaw,paperheight=\the\ob@mediah,%
+  layoutwidth=\the\ob@trimw,layoutheight=\the\ob@trimh,layouthoffset=\the\ob@moff,layoutvoffset=\the\ob@moff,%
+  inner=2.1cm,outer=2.3cm,bindingoffset=\ob@opt@binding,top=2.6cm,bottom=2.7cm,%
+  marginparwidth=1.6cm,marginparsep=0.3cm,%
+  headheight=22pt,headsep=0.8cm,footskip=1.2cm}}
+\expandafter\def\csname ob@paper@a4\endcsname{\ob@settrim{210mm}{297mm}\geometry{paperwidth=\the\ob@mediaw,paperheight=\the\ob@mediah,%
+  layoutwidth=\the\ob@trimw,layoutheight=\the\ob@trimh,layouthoffset=\the\ob@moff,layoutvoffset=\the\ob@moff,%
+  inner=2.6cm,outer=2.8cm,bindingoffset=\ob@opt@binding,top=2.8cm,bottom=3cm,%
+  marginparwidth=1.8cm,marginparsep=0.3cm,%
+  headheight=22pt,headsep=0.9cm,footskip=1.3cm}}
+\csname ob@paper@\ob@opt@paper\endcsname
+
+% TrimBox/BleedBox cho nhà in; dấu xén nằm ngoài vùng tràn lề
+\newif\ifob@boxes
+\ifob@opt@print\ob@boxestrue\fi
+\ifob@opt@cropmarks\ob@boxestrue\fi
+\ifdim\ob@bleed>\z@\ob@boxestrue\fi
+\ExplSyntaxOn
+\cs_new:Npn \ob@bp #1 { \dim_to_decimal_in_bp:n {#1} }
+\ExplSyntaxOff
+\ifob@boxes
+  \edef\ob@boxspec{/TrimBox [\ob@bp{\ob@moff} \ob@bp{\ob@moff} \ob@bp{\ob@moff+\ob@trimw} \ob@bp{\ob@moff+\ob@trimh}]
+    /BleedBox [\ob@bp{\ob@slug} \ob@bp{\ob@slug} \ob@bp{\ob@mediaw-\ob@slug} \ob@bp{\ob@mediah-\ob@slug}]}
+  \ifXeTeX
+    \AddToHook{shipout/background}{\put(0,0){\special{pdf: put @thispage << \ob@boxspec\space >>}}}
+  \else\ifLuaTeX
+    \pdfvariable pageattr\expandafter{\ob@boxspec}
+  \else
+    \pdfpageattr\expandafter{\ob@boxspec}
+  \fi\fi
+\fi
+\ifob@opt@cropmarks
+  \newlength\ob@cxa \newlength\ob@cxb \newlength\ob@cya \newlength\ob@cyb
+  \newlength\ob@cL \newlength\ob@cR \newlength\ob@cT \newlength\ob@cB
+  \setlength\ob@cxa{1mm}\setlength\ob@cxb{\dimexpr\ob@mediaw-6mm\relax}
+  \setlength\ob@cya{-6mm}\setlength\ob@cyb{\dimexpr-\ob@mediah+1mm\relax}
+  \setlength\ob@cL{\ob@moff}\setlength\ob@cR{\dimexpr\ob@moff+\ob@trimw\relax}
+  \setlength\ob@cT{-\ob@moff}\setlength\ob@cB{\dimexpr-\ob@moff-\ob@trimh\relax}
+  \AddToHook{shipout/foreground}{%
+    \color{black}%
+    \put(\ob@cxa,\ob@cT){\rule{5mm}{0.25pt}}\put(\ob@cxb,\ob@cT){\rule{5mm}{0.25pt}}%
+    \put(\ob@cxa,\ob@cB){\rule{5mm}{0.25pt}}\put(\ob@cxb,\ob@cB){\rule{5mm}{0.25pt}}%
+    \put(\ob@cL,\ob@cya){\rule{0.25pt}{5mm}}\put(\ob@cR,\ob@cya){\rule{0.25pt}{5mm}}%
+    \put(\ob@cL,\ob@cyb){\rule{0.25pt}{5mm}}\put(\ob@cR,\ob@cyb){\rule{0.25pt}{5mm}}}
+\fi
+
+\linespread{1.1}
+\ifob@opt@screen\AtBeginDocument{\let\cleardoublepage\clearpage}\fi
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{0pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\predisplaypenalty=10000     % tránh để dòng lẻ trước công thức ở cuối trang
+\setlength{\emergencystretch}{2em}
+\setlength{\jot}{4pt}
+\raggedbottom                % hộp tcolorbox ngắt trang không bị giãn dòng
+\apptocmd{\normalsize}{%
+  \abovedisplayskip=10pt plus 3pt minus 6pt
+  \belowdisplayskip=10pt plus 3pt minus 6pt
+  \abovedisplayshortskip=3pt plus 3pt minus 2pt
+  \belowdisplayshortskip=7pt plus 3pt minus 4pt}{}{}
+
+\setlist[enumerate,1]{label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt,topsep=4pt}
+\setlist[enumerate,2]{label=\textup{(\roman*)},leftmargin=2em,itemsep=1pt}
+\setlist[itemize,1]{label=\textcolor{ob@accent}{\raisebox{0.1ex}{\scriptsize$\blacksquare$}},%
+  leftmargin=2em,itemsep=2pt,topsep=4pt}
+\setlist[itemize,2]{label=\textcolor{ob@accent}{$\circ$},leftmargin=1.6em}
+
+% Cách bắt đầu một đề thi: new = trang mới ; right = trang lẻ ; flow = nối tiếp
+\ifdefstring{\ob@opt@examstart}{right}{\let\ob@exampagebreak\cleardoublepage}{%
+  \ifdefstring{\ob@opt@examstart}{flow}{%
+    \def\ob@exampagebreak{\par\addvspace{22pt plus 8pt}\Needspace{16\baselineskip}}}{%
+    \let\ob@exampagebreak\clearpage}}
+\endinput

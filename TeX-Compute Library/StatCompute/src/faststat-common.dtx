@@ -1,0 +1,59 @@
+% \iffalse meta-comment
+% Part of faststat. Typeset through faststat.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Common helpers}
+%
+% Reading a list of decimal numbers from a field. An entry that is not a
+% number raises |bad-input| and clears the flag.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Common helpers}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=faststat>
+\seq_new:N \l_@@_rd_item_seq
+\tl_new:N \l_@@_rd_tl
+\bool_new:N \l_@@_rd_ok_bool
+\regex_const:Nn \c_@@_rd_real_regex { \A [+\-]? \d+ (?: \. \d+ )? \Z }
+\regex_const:Nn \c_@@_rd_int_regex { \A \d+ \Z }
+\cs_new_protected:Npn \@@_rd_list:nN #1#2
+  {
+    \tl_set:Ne \l_@@_rd_tl { \tc_object_item:n {#1} }
+    \@@_rd_split:nNVN {#1} \c_@@_rd_real_regex \l_@@_rd_tl #2
+  }
+\cs_new_protected:Npn \@@_rd_ints:nN #1#2
+  {
+    \tl_set:Ne \l_@@_rd_tl { \tc_object_item:n {#1} }
+    \@@_rd_split:nNVN {#1} \c_@@_rd_int_regex \l_@@_rd_tl #2
+  }
+\cs_new_protected:Npn \@@_rd_split:nNnN #1#2#3#4
+  {
+    \seq_clear:N #4
+    \seq_set_split:Nnn \l_@@_rd_item_seq { , } {#3}
+    \seq_map_inline:Nn \l_@@_rd_item_seq
+      {
+        \tl_if_blank:nF {##1}
+          {
+            \regex_match:NnTF #2 {##1}
+              { \seq_put_right:Nn #4 {##1} }
+              { \@@_rd_fail:nn {##1} {#1} }
+          }
+      }
+  }
+\cs_generate_variant:Nn \@@_rd_split:nNnN { nNV }
+\cs_new_protected:Npn \@@_rd_fail:nn #1#2
+  {
+    \bool_set_false:N \l_@@_rd_ok_bool
+    \tc_object_fail:nnn { bad-input } {#1} {#2}
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

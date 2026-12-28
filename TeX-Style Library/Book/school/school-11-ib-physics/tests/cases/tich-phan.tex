@@ -1,0 +1,325 @@
+% example-01-20261129-tich-phan.tex
+% Vi du dung class school-11-ib-physics voi noi dung THAT ve tich phan (viet moi, khong lay
+% tu sach nguon). Noi dung tieng Anh vi class gan cung cac nhan tieng Anh.
+%
+% Bien dich (tu thu muc nay; latexmkrc da tro TEXINPUTS toi ../../tex):
+%   latexmk -lualatex example-01-20261129-tich-phan.tex
+\documentclass{school-11-ib-physics}
+\makeatletter
+
+\newcommand\dd{\,\mathrm{d}}   % vi phan dung dung
+
+\begin{document}
+% ============================ phan dau sach ============================
+\pagenumbering{roman}
+\tableofcontents
+
+% ============================ chuong tich phan =========================
+\clearpage
+\pagenumbering{arabic}
+\ibtocgroup{Calculus}
+\chapter{Integration}
+\begin{ib@essential}
+\item Integration reverses differentiation: it recovers a quantity from its
+rate of change.
+\item A definite integral measures an accumulated total, shown on a graph as
+the signed area under a curve.
+\item When an exact antiderivative is hard to find, the area can be estimated
+numerically.
+\end{ib@essential}
+
+\ib@section{Antiderivatives}{undoing differentiation leaves one constant
+undetermined}
+\ib@htwo{The indefinite integral}
+A function $F$ is called an \textbf{antiderivative} of $f$ if $F'(x)=f(x)$.
+Since the derivative of a constant is zero, $F(x)+C$ is also an antiderivative
+for every constant $C$. The whole family is written as the \textbf{indefinite
+integral} of $f$:
+\ibeq{\int f(x)\dd x = F(x)+C}
+Here $f(x)$ is the \textbf{integrand} and $C$ is the \textbf{constant of
+integration}. The symbol $\dd x$ names the variable with respect to which we
+integrate.
+
+\ib@htwo{The power rule}
+Differentiating $x^{n+1}$ gives $(n+1)x^{n}$. Reading this backwards gives the
+most frequently used rule of integration:
+\begin{ibbandbox}
+\ibbandeq{\int x^{n}\dd x = \frac{x^{n+1}}{n+1}+C \qquad (n\neq -1)}
+\end{ibbandbox}
+Integration is \textbf{linear}: constant factors can be taken outside the
+integral, and a sum can be integrated term by term. The case $n=-1$ is special,
+because the formula above would require division by zero.
+
+\ibtablefloat{Some standard integrals\label{tab:standard}}{%
+\begin{ibtable}[dense=relaxed,width=column]{L{300}L{360}L{353}}%
+  {Function $f(x)$ & Integral $\int f(x)\dd x$ & Condition}
+$x^{n}$ & $x^{n+1}/(n+1)+C$ & $n\neq -1$ \\
+$1/x$ & $\ln |x|+C$ & $x\neq 0$ \\
+$\mathrm{e}^{x}$ & $\mathrm{e}^{x}+C$ & all $x$ \\
+$\sin x$ & $-\cos x+C$ & $x$ in radians \\
+$\cos x$ & $\sin x+C$ & $x$ in radians \\
+\end{ibtable}}
+Table~\ref{tab:standard} collects the results needed in this chapter. Each line
+can be checked by differentiating the middle column.
+
+\begin{ib@example}{Find the indefinite integral of $6x^{2}-4x+5$.}
+\begin{ib@solution}
+Integrate term by term, using the power rule for each term:
+\ibboxeq{\int (6x^{2}-4x+5)\dd x = 2x^{3}-2x^{2}+5x+C}
+Check: differentiating the right-hand side gives back the integrand.
+\end{ib@solution}
+\end{ib@example}
+
+\begin{ib@example}{A function satisfies $f'(x)=3x^{2}-2$ and $f(2)=7$. Find
+$f(x)$.}
+\begin{ib@solution}
+First integrate the derivative:
+\ibboxeq{f(x)=x^{3}-2x+C}
+The condition $f(2)=7$ fixes the constant:
+\ibboxeq{8-4+C=7 \quad\text{so}\quad C=3}
+\ibboxeq{f(x)=x^{3}-2x+3}
+\end{ib@solution}
+\end{ib@example}
+
+\begin{ib@questions}
+\item Find $\int (4x^{3}+2x)\dd x$.\label{q:poly}
+\item Find the function $g$ for which $g'(x)=\cos x$ and $g(0)=2$.
+\end{ib@questions}
+
+\ib@section{The definite integral}{an accumulated total equals the change in any
+antiderivative}
+\ib@htwo{Area under a curve}
+Divide the interval from $a$ to $b$ into $N$ strips of width $\Delta x$. The sum
+of the strip areas $f(x_i)\,\Delta x$ approaches a limit as the strips become
+narrower. That limit is the \textbf{definite integral}:
+\ibeq{\int_{a}^{b} f(x)\dd x = \lim_{N\to\infty}\sum_{i=1}^{N} f(x_i)\,\Delta x}
+The numbers $a$ and $b$ are the \textbf{limits of integration}. Where the curve
+lies below the horizontal axis, the strips count as negative.
+
+\ib@figure{The shaded area is the integral of $f(x)$ from 1 to
+3\label{fig:area}}{%
+\begin{tikzpicture}
+\begin{axis}[ibplot, ibsize={580}{380}, xmin=0, xmax=4, ymin=0, ymax=5,
+  xtick={0,1,2,3,4}, ytick={0,1,2,3,4,5}, minor tick num=4,
+  xlabel={$x$}, ylabel={$y$}]
+\addplot[draw=none, fill=ibCyan, fill opacity=0.28, domain=1:3, samples=60]
+  {x^2/4+1} \closedcycle;
+\addplot[ibdata, domain=0:3.8, samples=60] {x^2/4+1};
+\node[anchor=south east] at (axis cs:3.55,4.1) {$y=\frac{x^{2}}{4}+1$};
+\end{axis}
+\end{tikzpicture}}
+Figure~\ref{fig:area} shows an area that cannot be found by counting rectangles
+and triangles alone.
+
+\ib@htwo{The fundamental theorem of calculus}
+The central result of calculus links the area to the antiderivative. If $F$ is
+any antiderivative of a continuous function $f$, then
+\begin{ibbandbox}
+\ibbandeq{\int_{a}^{b} f(x)\dd x = F(b)-F(a)}
+\end{ibbandbox}
+The constant of integration cancels in the subtraction, so it can be left out.
+
+\begin{ib@example}{Calculate the shaded area in Figure~\ref{fig:area}.}
+\begin{ib@solution}
+\ibboxeq{A=\int_{1}^{3}\left(\frac{x^{2}}{4}+1\right)\!\dd x
+  =\left[\frac{x^{3}}{12}+x\right]_{1}^{3}}
+\ibboxeq{A=\frac{21}{4}-\frac{13}{12}=\frac{25}{6}}
+The area is about 4.17 square units.
+\end{ib@solution}
+\end{ib@example}
+
+\begin{ibnos}{A theorem that connects two problems}
+\ib@do@globe Finding tangents and finding areas were studied for centuries as
+separate problems. In the seventeenth century Newton and Leibniz, working
+independently, set out general methods built on the fact that each problem
+reverses the other.
+
+The notation used today is largely due to Leibniz. The sign $\int$ is a
+stretched letter S, standing for a sum.
+\end{ibnos}
+
+\ib@htwo{Area between two curves}
+If $f(x)\geq g(x)$ on the interval, the area enclosed between the two graphs is
+the integral of their difference:
+\ibeq{A=\int_{a}^{b}\bigl(f(x)-g(x)\bigr)\dd x}
+
+\ib@figure{The region between $y=x$ and $y=x^{2}$\label{fig:between}}{%
+\begin{tikzpicture}
+\begin{axis}[ibplot, ibsize={460}{380}, xmin=0, xmax=1.2, ymin=0, ymax=1.2,
+  xtick={0,0.2,0.4,0.6,0.8,1,1.2}, ytick={0,0.2,0.4,0.6,0.8,1,1.2},
+  minor tick num=1, xlabel={$x$}, ylabel={$y$}]
+\addplot[draw=none, fill=ibCyan, fill opacity=0.28, domain=0:1, samples=60]
+  {x} -- (axis cs:1,1) plot[domain=1:0] (axis cs:\x,{\x*\x}) -- cycle;
+\addplot[ibdata, domain=0:1.15, samples=40] {x};
+\addplot[ibdata, domain=0:1.09, samples=40] {x^2};
+\end{axis}
+\end{tikzpicture}}
+
+\begin{ib@example}{Find the area enclosed by the graphs in
+Figure~\ref{fig:between}.}
+\begin{ib@solution}
+The graphs meet where $x=x^{2}$, that is, at $x=0$ and $x=1$.
+\ibboxeq{A=\int_{0}^{1}(x-x^{2})\dd x
+  =\left[\frac{x^{2}}{2}-\frac{x^{3}}{3}\right]_{0}^{1}}
+\ibboxeq{A=\frac{1}{2}-\frac{1}{3}=\frac{1}{6}}
+\end{ib@solution}
+\end{ib@example}
+
+\begin{ib@questions}
+\item Evaluate $\int_{1}^{4}\sqrt{x}\dd x$.
+\item Evaluate $\int_{0}^{\pi/2}\cos x\dd x$.
+\item Evaluate $\int_{1}^{\mathrm{e}}x^{-1}\dd x$.
+\item Find the area enclosed by $y=4-x^{2}$ and the $x$-axis.\label{q:parabola}
+\end{ib@questions}
+
+\ib@section{Techniques and applications}{a change of variable can turn an
+unfamiliar integral into a standard one}
+\ib@htwo{Integration by substitution}
+Substitution reverses the chain rule. It works when the integrand contains a
+function together with its derivative. With $u=u(x)$,
+\ibeq{\int f\bigl(u(x)\bigr)\,u'(x)\dd x = \int f(u)\dd u}
+
+\begin{ib@example}{Find $\int 2x\,(x^{2}+1)^{4}\dd x$.}
+\begin{ib@solution}
+Let $u=x^{2}+1$, so that $\dd u = 2x\dd x$.
+\ibboxeq{\int u^{4}\dd u = \frac{u^{5}}{5}+C}
+\ibboxeq{\int 2x\,(x^{2}+1)^{4}\dd x = \frac{(x^{2}+1)^{5}}{5}+C}
+\end{ib@solution}
+\end{ib@example}
+
+\ib@htwo{Integration by parts}
+Integration by parts reverses the product rule:
+\begin{ibbandbox}
+\ibbandeq{\int u\,v'\dd x = u\,v-\int u'\,v\dd x}
+\end{ibbandbox}
+For example, taking $u=x$ and $v'=\mathrm{e}^{x}$ gives
+\ibeq{\int x\,\mathrm{e}^{x}\dd x = x\,\mathrm{e}^{x}-\mathrm{e}^{x}+C}
+
+\ib@htwo{Motion with changing velocity}
+Velocity is the rate of change of displacement, so the displacement between two
+times is the definite integral of the velocity:
+\ibeq{s=\int_{t_1}^{t_2} v(t)\dd t}
+
+\begin{ib@example}{A trolley has velocity $v=4t-t^{2}$ in
+\unit{\metre\per\second}, with $t$ in seconds. Find its displacement during the
+first \qty{3.0}{\second}.}
+\begin{ib@solution}
+\ibboxeq{s=\int_{0}^{3}(4t-t^{2})\dd t
+  =\left[2t^{2}-\frac{t^{3}}{3}\right]_{0}^{3}}
+\ibboxeq{s=18-9=\qty{9.0}{\metre}}
+\end{ib@solution}
+\end{ib@example}
+
+\ib@htwo{The trapezium rule}
+Many functions have no antiderivative that can be written using elementary
+functions. The \textbf{trapezium rule} estimates the area using $N$ strips of
+equal width $h$, where $y_0, y_1, \ldots, y_N$ are the values of the function at
+the ends of the strips:
+\ibeq{\int_{a}^{b} y\dd x \approx \frac{h}{2}\bigl[y_0+y_N
+  +2(y_1+y_2+\cdots+y_{N-1})\bigr]}
+Table~\ref{tab:trapezium} applies the rule to $y=x^{2}$ from 0 to 2 with four
+strips.
+\ibtablefloat{Values used in the trapezium rule\label{tab:trapezium}}{%
+\begin{ibtable}[dense=compact,width=column]{L{213}C{160}C{160}C{160}C{160}C{160}}%
+  {$x$ & 0 & 0.5 & 1.0 & 1.5 & 2.0}
+$y=x^{2}$ & 0 & 0.25 & 1.00 & 2.25 & 4.00 \\
+\end{ibtable}}
+The estimate is 2.75, while the exact value is $8/3\approx 2.67$. The estimate
+is about 3\% too large because each straight chord lies above this curve.
+
+\begin{ibtok}{Mathematics and the natural world}
+\ibtoklead{Why should a method invented for areas also describe motion?}
+The same integral gives an area, a displacement or the work done by a force.
+Discuss whether this shows something about the world, or about the way we choose
+to describe it.
+\end{ibtok}
+
+\begin{ib@questions}
+\item Find $\int 3x^{2}(x^{3}+2)^{3}\dd x$.
+\item A car starts from rest with acceleration $a=6t$ in
+\unit{\metre\per\second\squared}.
+\begin{ib@parts}
+\item Find its velocity after \qty{2.0}{\second}.
+\item Find the distance it travels in that time.\label{q:car}
+\end{ib@parts}
+\end{ib@questions}
+
+% ============================ cau hoi thi ==============================
+\begin{ib@examsection}
+\ibexampaper{Paper 1 style questions}
+\begin{ib@exam}
+\item What is the value of $\int_{0}^{1}2x\dd x$?
+\begin{ib@opts}
+\item 0.5
+\item 1
+\item 2
+\item 4
+\end{ib@opts}
+\item The velocity of an object is $v(t)$. Which expression gives its change in
+displacement between $t=0$ and $t=T$?
+\begin{ib@opts}
+\item $\int_{0}^{T}v\dd t$
+\item $v(T)-v(0)$
+\item $v(T)\,T$
+\item the gradient of the graph of $v$ against $t$
+\end{ib@opts}
+\item The graph shows how a force $F$ on an object varies with its position $x$.
+What is the work done by the force from $x=0$ to \qty{3}{\metre}?
+\ib@examfigure{%
+\begin{tikzpicture}\begin{axis}[ibplot exam, xmin=0, xmax=4, ymin=0, ymax=8,
+  xtick={0,1,2,3,4}, ytick={0,2,...,8}, xlabel={$x$/m}, ylabel={$F$/N}]
+\addplot[black, thick, domain=0:3] {2*x};
+\end{axis}\end{tikzpicture}}
+\begin{ib@opts}
+\item \qty{3}{\joule}
+\item \qty{6}{\joule}
+\item \qty{9}{\joule}
+\item \qty{18}{\joule}
+\end{ib@opts}
+\end{ib@exam}
+\end{ib@examsection}
+
+% ============================ phan cuoi sach ===========================
+\clearpage
+\ibtocgroup[68]{Answers and glossary}
+\ib@backmatterheads{Answers}{Answers to questions}
+\ibbackmattertitle[toc={Answers to questions}]{Answers to questions}
+\begin{ibbackcolumns}{2}
+\ib@anschapter{1}{Integration}
+\ib@ansline[A]{\textbf{Self-assessment questions}}
+\ib@ans{1}{}{$x^{4}+x^{2}+C$}
+\ib@ans{2}{}{$g(x)=\sin x+2$}
+\ib@ans{3}{}{$\frac{2}{3}(8-1)=14/3$}
+\ib@ans{4}{}{1}
+\ib@ans{5}{}{1}
+\ib@ans{6}{}{The curve meets the axis at $x=\pm 2$, and the area is $32/3$.}
+\ib@ans{7}{}{$\frac{1}{4}(x^{3}+2)^{4}+C$}
+\ib@ans{8}{a}{$v=3t^{2}$, so $v=\qty{12}{\metre\per\second}$.}
+\ib@ans{}{b}{$s=t^{3}$, so $s=\qty{8.0}{\metre}$.}
+\ib@paper{1}
+\ib@keygrid{B,A,C}
+\end{ibbackcolumns}
+
+\ib@backmatterheads{Glossary}{Glossary}
+\ibbackmattertitle[toc=Glossary]{Glossary}
+\begin{ibbackcolumns}{2}
+\ibglletter{A}
+\ibgl{Antiderivative}{A function whose derivative is the given function.}
+\ibglletter{C}
+\ibgl{Constant of integration}{The arbitrary constant added to an indefinite
+integral.}
+\ibglletter{D}
+\ibgl{Definite integral}{The limit of a sum of strip areas between two limits.}
+\ibglletter{I}
+\ibgl{Indefinite integral}{The family of all antiderivatives of a function.}
+\ibgl{Integrand}{The function that is being integrated.}
+\columnbreak
+\ibglletter{L}
+\ibgl{Limits of integration}{The two end values of the interval in a definite
+integral.}
+\ibglletter{S}
+\ibgl{Substitution}{A change of variable that reverses the chain rule.}
+\ibglletter{T}
+\ibgl{Trapezium rule}{A numerical estimate of an area using straight chords.}
+\end{ibbackcolumns}
+\end{document}

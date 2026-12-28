@@ -1,0 +1,432 @@
+%% sm-solutions.sty -- solution-03-thpt: khung câu hỏi, định hướng, từng bước, hộp chốt đáp án
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{sm-solutions}[2026/11/16 v1.3 solution-03-thpt: solutions]
+
+%% ----------------------------------------------------------------------
+%% 10. Van ban nhan loi giai tung buoc (co the \renewcommand de doi)
+%% ----------------------------------------------------------------------
+\newcommand{\smtxt@qbig}{CÂU}
+\newcommand{\smtxt@statement}{ĐỀ BÀI}
+\newcommand{\smtxt@dang}{Dạng:}
+\newcommand{\smtxt@lvNB}{NHẬN BIẾT}
+\newcommand{\smtxt@lvTH}{THÔNG HIỂU}
+\newcommand{\smtxt@lvVD}{VẬN DỤNG}
+\newcommand{\smtxt@lvVDC}{VẬN DỤNG CAO}
+\newcommand{\smtxt@idea}{ĐỊNH HƯỚNG TƯ DUY}
+\newcommand{\smtxt@step}{BƯỚC}
+\newcommand{\smtxt@answer}{ĐÁP ÁN}
+\newcommand{\smtxt@tfresult}{KẾT QUẢ ĐÚNG / SAI}
+\newcommand{\smtxt@saqresult}{ĐÁP SỐ ĐIỀN VÀO PHIẾU}
+\newcommand{\smtxt@essay}{KẾT LUẬN}
+\newcommand{\smtxt@true}{ĐÚNG}
+\newcommand{\smtxt@false}{SAI}
+
+%% ----------------------------------------------------------------------
+%% 11. Khung cau hoi:  \begin{sm@solution}[mucdo=VD,id=Q1,dang={...}]{So cau}{De bai}
+%%     mucdo = NB | TH | VD | VDC   (1 - 4 sao)
+%% ----------------------------------------------------------------------
+% phan = phan cua cau (1 = Phan I, 2 = Phan II, 3 = Phan III, 4 = Tu luan)
+\def\sm@phan{}
+\pgfkeys{/smsol/.cd,
+  mucdo/.store in=\sm@mucdo,
+  id/.store in=\sm@id,
+  dang/.store in=\sm@dang,
+  phan/.store in=\sm@phan}
+
+\tikzset{sm star/.style={star,star points=5,star point ratio=2.3,
+  inner sep=0pt,minimum size=8.5pt,draw=smHack,line width=0.5pt}}
+
+\newcommand{\sm@stars}[1]{%
+  \tikz[baseline=-0.55ex]{%
+    \foreach \smi in {1,2,3,4}{%
+      \ifnum\smi>#1
+        \node[sm star,fill=white] at (\smi*0.36,0) {};%
+      \else
+        \node[sm star,fill=smHack] at (\smi*0.36,0) {};%
+      \fi}}}
+
+\newcommand{\sm@setlevel}{%
+  \def\sm@nstar{2}\def\sm@lvname{\sm@mucdo}\def\sm@lvok{0}%
+  \ifdefstring{\sm@mucdo}{NB}{\def\sm@nstar{1}\def\sm@lvname{\smtxt@lvNB}\def\sm@lvok{1}}{}%
+  \ifdefstring{\sm@mucdo}{TH}{\def\sm@nstar{2}\def\sm@lvname{\smtxt@lvTH}\def\sm@lvok{1}}{}%
+  \ifdefstring{\sm@mucdo}{VD}{\def\sm@nstar{3}\def\sm@lvname{\smtxt@lvVD}\def\sm@lvok{1}}{}%
+  \ifdefstring{\sm@mucdo}{VDC}{\def\sm@nstar{4}\def\sm@lvname{\smtxt@lvVDC}\def\sm@lvok{1}}{}%
+  \ifnum\sm@lvok=0
+    \sm@warn{LEVEL}{Muc do `\sm@mucdo' khong hop le (dung NB, TH, VD hoac VDC); tam dung 2 sao}%
+  \fi}
+
+% Kiem tra chung dau moi khung loi giai (smsolution ca ban day du lan ban compact):
+%   [QNUM] so cau khong phai so nguyen duong ; [NO-PHAN] thieu khoa phan
+\newcommand{\sm@solcheck}[1]{%
+  \sm@isint{#1}{}{%
+    \sm@report{QNUM}{So cau `#1' khong phai so nguyen}%
+      {So cau chi gom chu so (vi du 5); dung khoa dang=... de ghi chu them}}%
+  \ifx\sm@phan\@empty
+    \ifsm@links
+      \sm@warn{NO-PHAN}{Cau #1 khong khai bao phan=1|2|3|4; o dap an nhanh se khong nhay duoc toi loi giai nay}%
+    \fi
+  \fi}
+
+% --- Ten phan cua cau (chip tren dong tieu de) va nut quay ve bang dap an ---------
+\newcommand{\smtxt@back}{VỀ BẢNG ĐÁP ÁN}
+\newcommand{\smtxt@partI}{PHẦN I}
+\newcommand{\smtxt@partII}{PHẦN II}
+\newcommand{\smtxt@partIII}{PHẦN III}
+\newcommand{\smtxt@partIV}{TỰ LUẬN}
+\newcommand{\smtxt@cont}{Tiếp theo trang trước}
+
+\newcommand{\sm@partname}{%
+  \ifdefstring{\sm@phan}{1}{\smtxt@partI}{%
+  \ifdefstring{\sm@phan}{2}{\smtxt@partII}{%
+  \ifdefstring{\sm@phan}{3}{\smtxt@partIII}{%
+  \ifdefstring{\sm@phan}{4}{\smtxt@partIV}{\sm@phan}}}}}
+
+\newcommand{\sm@backbtn}{%
+  \ifdefempty{\sm@curexam}{}{%
+    \hyperlink{smkey.\sm@curexam}{%
+      \tikz[baseline=(smbk.base)]\node[fill=smPrimary!\sm@tk{T@1}{8},draw=smPrimary!45,line width=0.5pt,
+        text=smPrimary,rounded corners=\sm@tk{R@m}{5pt},inner xsep=6pt,inner ysep=2pt,
+        font=\sm@sf\sm@fs{\sm@tk{F@caption}{6.5}}{7}](smbk){%
+        \tikz[baseline=-0.5ex,sharp corners]{\draw[smPrimary,line width=0.8pt,line cap=round,line join=round]
+          (0,-0.07) -- (0,0.07) (-0.055,0.02) -- (0,0.075) -- (0.055,0.02);}\,\smtxt@back};}}}
+
+% --- Dong tieu de cau hoi (huy hieu CAU + chip phan [+ sao, muc do, dang] + nut ve bang) --
+\newcommand{\sm@solbadges}{%
+  \tikz[baseline=(smqb.base)]\node[fill=smPrimary,text=white,rounded corners=\sm@tk{R@s}{3pt},
+    inner xsep=9pt,inner ysep=4pt,font=\sm@sf\sm@fQ](smqb){\smtxt@qbig\ \sm@qnum};%
+  \ifx\sm@phan\@empty\else
+    \hskip6pt\tikz[baseline=(smpt.base)]\node[fill=smPrimary!\sm@tk{T@2}{10},text=smPrimary,
+      rounded corners=\sm@tk{R@s}{4pt},inner xsep=5pt,inner ysep=2.4pt,
+      font=\sm@sf\sm@fs{\sm@tk{F@caption}{6.5}}{7}](smpt){\sm@partname};%
+  \fi}
+
+% Tieu de trang dau (co diem neo \hypertarget cho o dap an nhanh)
+\newcommand{\sm@solhead}{%
+  \hbox to\linewidth{%
+    \sm@pdfbm{\ifdefempty{\sm@curexam}{0}{1}}{\smtxt@qbig\ \sm@qnum\ifx\sm@partstr\@empty\else\ (\sm@partstr)\fi}{smsol.\sm@curexam.\sm@lkey}%
+    \sm@solbadges
+    \hskip8pt\sm@stars{\sm@nstar}\hskip6pt
+    {\sm@sf\sm@fLbl\color{smHackText}\sm@lvname}%
+    \ifdefempty{\sm@dang}{}{%
+      \hskip10pt
+      \tikz[baseline=(smdg.base)]\node[draw=smPrimary!45,text=smPrimary,rounded corners=\sm@tk{R@m}{6pt},
+        inner xsep=7pt,inner ysep=2.6pt,font=\sm@sfreg\sm@fLbl](smdg){\smtxt@dang\ \sm@dang};}%
+    \hskip8pt
+    {\color{smPrimary!30}\leaders\hrule\@height0.5pt\hfill}%
+    \hskip6pt\sm@backbtn}}
+
+% Tieu de sau khi ngat trang: ban rut gon co chu "(Tiep theo trang truoc)"
+\newcommand{\sm@solheadcont}{%
+  \hbox to\linewidth{%
+    \sm@solbadges
+    \hskip8pt{\sm@sfreg\itshape\small\color{smPrimary!80}(\smtxt@cont)}%
+    \hskip8pt
+    {\color{smPrimary!30}\leaders\hrule\@height0.5pt\hfill}%
+    \hskip6pt\sm@backbtn}}
+
+% --- Phan chung dau moi khung loi giai ---------------------------------------------
+%   #1 = khoa tuy chon, #2 = so cau. Phai goi TRONG nhom cua moi truong (cac \def la cuc bo).
+%   Dang ky diem neo smsol.<ma de>.<phan>-<so cau> vao .aux (de o dap an nhanh gan link).
+\newcommand{\sm@solprelude}[2]{%
+  \def\sm@mucdo{TH}\def\sm@id{}\def\sm@dang{}%
+  \pgfkeys{/smsol/.cd,#1}%
+  \sm@setlevel
+  \sm@solcheck{#2}%
+  \gdef\sm@rubpend{}%
+  \edef\sm@qnum{\two@digits{#2}}%
+  \sm@partstr@set%
+  \edef\sm@lkey{\ifx\sm@phan\@empty\else\sm@phan-\fi\number\numexpr#2\relax}%
+  \protected@write\@auxout{}{\string\sm@regtarget{smsol.\sm@curexam.\sm@lkey}}%
+  \ifdefempty{\sm@id}{}{%
+    \begingroup\def\@currentlabel{#2}\label{sm:\sm@id}\endgroup}%
+  \ifsm@classic\else\expandafter\marks\expandafter\smpartmark\expandafter{\sm@partstr}\marks\smqmark{\sm@qnum}\fi}   % breadcrumb
+
+% Khung "DE BAI" (#1 = noi dung, #2 = them khoa tcolorbox, vd `breakable,')
+\newcommand{\sm@solstatement}[2]{%
+  \ifblank{#1}{\vskip\sm@tk{S@2}{6pt}}{%
+    \begin{tcolorbox}[enhanced,#2frame hidden,sharp corners=all,colback=white,
+      borderline west={2pt}{0pt}{smPrimary!35},
+      left=\sm@tk{S@4}{11pt},right=4pt,top=\sm@sp{\sm@tk{S@1}{4pt}},bottom=\sm@sp{\sm@tk{S@1}{4pt}},before skip=\sm@sp{\sm@tk{S@2}{6pt}},after skip=\sm@sp{\sm@tk{S@3}{8pt}}]
+      {\sm@sf\sm@fs{\sm@tk{F@caption}{7}}{8}\color{smInkMuted}\smtxt@statement\par}%
+      \vspace{\sm@tk{S@1}{3pt}}#1
+    \end{tcolorbox}}}
+
+% --- smsolution: tcolorbox breakable khong vien; tieu de = dong huy hieu, sau khi ngat la
+%     ban rut gon. Hop con ben trong bi ep thanh khong ngat de do dung kich thuoc
+%     (khoa `breakable' thanh no-op, chi trong pham vi hop nay; dung API cong khai cua tcolorbox).
+% kieu container: flat (khung ngoai khong vien)
+\newenvironment{sm@solution}[3][]{%
+  \par\Needspace{9\baselineskip}%
+  \sm@solprelude{#1}{#2}%
+  \tcolorbox[enhanced,breakable,frame hidden,sharp corners=all,boxrule=0pt,
+    colback=white,colbacktitle=white,coltitle=smPrimary,fonttitle=\normalfont,
+    titlerule=0pt,boxsep=0pt,left=0pt,right=0pt,top=\sm@sp{0pt},bottom=\sm@sp{0pt},
+    toptitle=\sm@sp{0pt},bottomtitle=\sm@sp{\sm@tk{S@1}{3pt}},before skip=\sm@sp{0pt},after skip=\sm@sp{0pt},
+    lines before break=3,
+    title={\sm@solhead},title after break={\sm@solheadcont},
+    before upper={\let\Needspace\@gobble\let\sm@need\@gobble
+      \tcbset{breakable/.style={}}}]%
+  \sm@solstatement{#3}{}%
+}{%
+  \endtcolorbox
+  \par\vskip\sm@tk{S@3}{8pt}
+}
+
+% Ban "phang" cho style=compact: khong boc tcolorbox, hop de bai tu ngat trang
+% (khong co tieu de "Tiep theo trang truoc"). Dung cung \sm@solprelude va \sm@solhead.
+\newcommand{\sm@solbegin@flat}[3][]{%
+  \par\Needspace{9\baselineskip}%
+  \sm@solprelude{#1}{#2}%
+  \noindent\sm@solhead
+  \par\nobreak
+  \sm@solstatement{#3}{breakable,}}
+\newcommand{\sm@solend@flat}{\par\vskip\sm@tk{S@3}{8pt}}
+
+%% ----------------------------------------------------------------------
+%% 12. \sm@idea : hop dinh huong tu duy (vang kem + bong den TikZ)
+%% ----------------------------------------------------------------------
+\newcommand{\sm@bulb}{%
+  \begin{tikzpicture}[line cap=round,line join=round]
+    % rays
+    \foreach \a in {0,45,90,135,180}{%
+      \draw[smHack,line width=0.7pt]
+        ($(0,0.46)+(\a:0.30)$) -- ($(0,0.46)+(\a:0.40)$);}
+    % glass
+    \fill[smHack] (0,0.46) circle (0.21);
+    \fill[smHack] (-0.11,0.30) -- (0.11,0.30) -- (0.08,0.14) -- (-0.08,0.14) -- cycle;
+    % filament
+    \draw[white,line width=0.6pt] (-0.07,0.39) -- (0,0.50) -- (0.07,0.39);
+    \draw[white,line width=0.6pt] (0,0.50) -- (0,0.30);
+    % screw base
+    \draw[smHack!65!black,line width=0.9pt] (-0.09,0.09) -- (0.09,0.09);
+    \draw[smHack!65!black,line width=0.9pt] (-0.07,0.02) -- (0.07,0.02);
+    \draw[smHack!65!black,line width=0.9pt] (-0.04,-0.05) -- (0.04,-0.05);
+  \end{tikzpicture}}
+
+% kieu container: flat tint
+\newcommand{\sm@idea}[1]{%
+  \begin{tcolorbox}[enhanced,frame hidden,arc=\sm@tk{R@s}{3pt},colback=smIdeaBg,
+    borderline west={3.5pt}{0pt}{smHack},
+    left=42pt,right=\sm@tk{S@3}{10pt},top=\sm@sp{\sm@tk{S@2}{7pt}},bottom=\sm@sp{\sm@tk{S@3}{8pt}},height from=1.35cm to 25cm,
+    before skip=\sm@sp{\sm@tk{S@1}{3pt}},after skip=\sm@sp{\sm@tk{S@3}{10pt}},
+    overlay={\node[anchor=north west,inner sep=0pt]
+      at ([xshift=14pt,yshift=-8pt]frame.north west){\sm@bulb};}]
+    {\sm@sf\sm@fs{\sm@tk{F@caption}{7.5}}{9}\color{smHackLabel}\smtxt@idea\par}%
+    \vspace{\sm@tk{S@1}{2pt}}#1
+  \end{tcolorbox}}
+
+%% ----------------------------------------------------------------------
+%% 13. \smstep{So buoc}{Tieu de}{Noi dung}  -- Timeline Flow
+%%     Duong ke doc mong noi lien cac buoc; moi buoc co cham tron tren duong.
+%% ----------------------------------------------------------------------
+\newcommand{\sm@stepbadge}[1]{%
+  \tikz[baseline=(smsb.base)]\node[fill=smPrimary,text=white,rounded corners=\sm@tk{R@s}{2.5pt},
+    inner xsep=6pt,inner ysep=2.6pt,font=\sm@sf\sm@fLbl](smsb){\smtxt@step\ #1};}
+
+% kieu container: flat tint (the buoc giai)
+\newcommand{\smstep}[3]{%
+  \Needspace{5\baselineskip}%
+  \begin{tcolorbox}[enhanced,breakable,frame hidden,sharp corners=all,
+    colback=smStepBg,boxrule=0pt,
+    left=34pt,right=\sm@tk{S@3}{10pt},top=\sm@sp{\sm@tk{S@3}{9pt}},bottom=\sm@sp{\sm@tk{S@3}{10pt}},
+    before skip=\sm@sp{0pt},after skip=\sm@sp{\sm@tk{S@2}{0pt}},
+    borderline west={1.2pt}{13pt}{smPrimary!45},
+    overlay unbroken and first={%
+      \fill[smPrimary]([xshift=13pt,yshift=-17.5pt]frame.north west) circle (4pt);
+      \fill[white]([xshift=13pt,yshift=-17.5pt]frame.north west) circle (1.5pt);}]
+    \noindent\sm@stepbadge{#1}\hspace{7pt}{\sm@sf\color{smPrimary}\sm@fStep #2}\par
+    \vspace{\sm@tk{S@2}{5pt}}#3
+  \end{tcolorbox}}
+
+%% ----------------------------------------------------------------------
+%% 14. \smexplain{Bieu thuc toan}{Giai thich ngan} -- chu thich dong bien doi
+%% ----------------------------------------------------------------------
+\newcommand{\smexplain}[2]{%
+  \par\vskip\sm@tk{S@1}{2pt}\noindent
+  \begin{minipage}[c]{0.585\linewidth}\raggedright
+    $\displaystyle #1$%
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.385\linewidth}\raggedright
+    {\color{smPrimary!70}$\triangleright$}\,%
+    {\sm@sfreg\small\color{smPrimary}#2}%
+  \end{minipage}\par\vskip\sm@tk{S@1}{2pt}}
+
+% \smexplainwide{biểu thức}{giải thích}: biểu thức NHIỀU DÒNG (dùng aligned/cases bên trong) ở
+% hàng trên, lời giải thích ở hàng dưới. Dùng khi \smexplain (một dòng, cột 58,5%) không đủ chỗ.
+\newcommand{\smexplainwide}[2]{%
+  \par\vskip\sm@tk{S@1}{2pt}\noindent
+  $\displaystyle #1$\par\vskip1pt\noindent
+  {\color{smPrimary!70}$\triangleright$}\,{\sm@sfreg\small\color{smPrimary}#2}%
+  \par\vskip\sm@tk{S@1}{2pt}}
+
+% \smconc{a)}{Đ}{lý do}: dòng kết luận từng ý Đúng/Sai (thay cho \smexplain{\text{a) Đúng}}{...}).
+\newcommand{\smtxt@concT}{Đúng}
+\newcommand{\smtxt@concF}{Sai}
+\newcommand{\smconc}[3]{%
+  \begingroup
+  \sm@tfnorm{#2}%
+  \smexplain{\text{#1\ \ifdefstring{\sm@tfsym}{S}{\smtxt@concF}{\smtxt@concT}}}{#3}%
+  \endgroup}
+%% ----------------------------------------------------------------------
+%% 15. Bon hop chot dap an cuoi cung (khung mau smAnswer)
+%% ----------------------------------------------------------------------
+\newcommand{\sm@check}{%
+  \tikz[baseline=-0.55ex]{\fill[smAnswer] (0,0) circle (0.125);
+    \draw[white,line width=0.75pt,line cap=round,line join=round]
+      (-0.06,0.005) -- (-0.02,-0.05) -- (0.07,0.06);}}
+
+\tcbset{sm@final/.style={enhanced,colframe=smAnswer,colback=smAnswer!\sm@tk{T@1}{7},
+  boxrule=\sm@tk{B@strong}{1.3pt},arc=\sm@tk{R@m}{5pt},left=\sm@tk{S@4}{11pt},right=\sm@tk{S@4}{11pt},top=\sm@sp{\sm@tk{S@3}{8pt}},bottom=\sm@sp{\sm@tk{S@3}{9pt}},
+  before skip=\sm@sp{\sm@tk{S@4}{10pt}},after skip=\sm@sp{\sm@tk{S@2}{6pt}}}}
+
+%% ---- 15.0 So dang ky dap an (doi chieu ma tran nhanh <-> hop chot) -----------
+%%  Moi hop chot (\sm@finalmcq/\sm@finaltf/\sm@finalsaq, hoac cuoi smtfsolution) ghi vao
+%%  .aux:  \sm@ansreg{<ma de>}{<phan>-<so cau>}{<gia tri chuan hoa>}
+%%  O luot sau, moi o cua ma tran nhanh doi chieu voi gia tri da dang ky:
+%%     [ANS-MISMATCH] hai ben ghi khac nhau
+%%     [ANS-MISSING]  ma tran co cau nhung loi giai khong co hop chot (chi khi lien ket bat)
+%%     [ANS-DUP]      mot cau co hai hop chot ghi khac nhau
+%%  Luot dau (chua co .aux) va de khong co loi giai (\sm@linksoff) khong bao gi.
+%%  Gia tri chuan hoa: TN = chu cai; D/S = 4 ky tu T/F (a,b,c,d); TLN = toi da 4 ky tu.
+\def\sm@lkey{}
+% [ANS-MISSING] mac dinh TAT (de dang viet loi giai dan); bat bang \sm@setup{checkmissing=true}
+\newcommand{\sm@ansreg}[3]{%
+  \expandafter\gdef\csname smans@x@#1\endcsname{}%
+  \@ifundefined{smans@v@#1.#2}%
+    {\expandafter\gdef\csname smans@v@#1.#2\endcsname{#3}}%
+    {\edef\sm@a{\csname smans@v@#1.#2\endcsname}\edef\sm@b{#3}%
+     \ifx\sm@a\sm@b\else
+       \sm@warn{ANS-DUP}{De #1, cau #2 co hai hop chot dap an ghi khac nhau (`\sm@a' va `\sm@b')}%
+     \fi}}
+\newcommand{\sm@regans}[1]{%
+  % \immediate: khong sinh nut whatsit trong danh sach doc (nut nay lam doi cho ngat
+  % trang vi chan viec bo glue dau trang)
+  \ifx\sm@lkey\@empty\else
+    \begingroup\let\protect\@unexpandable@protect
+    \immediate\write\@auxout{\string\sm@ansreg{\sm@curexam}{\sm@lkey}{#1}}%
+    \endgroup
+  \fi}
+\newcommand{\sm@anscheck}[3]{%
+  \edef\sm@ack{\sm@curexam.#1-\number\numexpr#2\relax}%
+  \@ifundefined{smans@x@\sm@curexam}{}{%
+    \@ifundefined{smans@v@\sm@ack}%
+      {\ifsm@links\ifsm@checkmissing
+         \@ifundefined{smans@w@\sm@ack}%
+           {\expandafter\gdef\csname smans@w@\sm@ack\endcsname{}%
+            \sm@warn{ANS-MISSING}{De \sm@curexam, cau \number\numexpr#2\relax (phan #1) co trong ma tran nhung loi giai khong co hop chot dap an}}%
+           {}%
+       \fi\fi}%
+      {% so sanh sau khi detokenize 2 ben (chu cai doc tu .aux co catcode khac)
+       \edef\sm@acv{\csname smans@v@\sm@ack\endcsname}%
+       \edef\sm@acv{\detokenize\expandafter{\sm@acv}}%
+       \edef\sm@acm{#3}\edef\sm@acm{\detokenize\expandafter{\sm@acm}}%
+       \ifx\sm@acv\sm@acm\else
+         \@ifundefined{smans@w@\sm@ack}%
+           {\expandafter\gdef\csname smans@w@\sm@ack\endcsname{}%
+            \sm@warn{ANS-MISMATCH}{De \sm@curexam, cau \number\numexpr#2\relax (phan #1): ma tran ghi `\sm@acm' nhung hop chot trong loi giai ghi `\sm@acv'}}%
+           {}%
+       \fi}}}
+% Chuoi T/F cho 4 y a,b,c,d (khong bao loi gia tri; viec bao loi do \smtfnorm lo)
+\newcommand{\sm@tfstr}[4]{%
+  \begingroup\sm@tfquiettrue
+  \sm@tfnorm{#1}\edef\sm@tfa{\sm@tfcode}%
+  \sm@tfnorm{#2}\edef\sm@tfb{\sm@tfcode}%
+  \sm@tfnorm{#3}\edef\sm@tfc{\sm@tfcode}%
+  \sm@tfnorm{#4}\edef\sm@tfd{\sm@tfcode}%
+  \xdef\sm@tfv{\sm@tfa\sm@tfb\sm@tfc\sm@tfd}%
+  \endgroup}
+
+%% ---- 15.1 Trac nghiem: vong tron chu cai lon ---------------------------
+% kieu container: outlined (hop chot dap an)
+\newcommand{\sm@finalmcq}[2]{%
+  \sm@regans{\detokenize{#1}}%
+  \Needspace{4\baselineskip}%
+  \begin{tcolorbox}[sm@final,left=2.7cm,height from=2.1cm to 25cm,valign=center,
+    overlay={%
+      \fill[smAnswer]([xshift=1.4cm]frame.west) circle (0.74cm);
+      \draw[white,line width=1.2pt]([xshift=1.4cm]frame.west) circle (0.63cm);
+      \node[text=white,font=\sm@sf\fontsize{28}{28}\selectfont]
+        at ([xshift=1.4cm]frame.west) {#1};}]
+    {\sm@sf\small\color{smAnswerText}\sm@check\ \smtxt@answer\ #1\par}%
+    \vspace{\sm@tk{S@1}{3pt}}#2
+  \end{tcolorbox}}
+
+%% ---- 15.2 Dung/Sai: 4 menh de a, b, c, d -------------------------------
+\newcommand{\sm@ftfcell}[3]{%
+  \sm@tfnorm{#3}%
+  \edef\sm@tfcold{\sm@tfcol!70!black}%
+  \ifdefstring{\sm@tfsym}{S}{\def\sm@tfword{\smtxt@false}}{\def\sm@tfword{\smtxt@true}}%
+  \sm@bx=#1\sm@pitch
+  \begin{scope}
+    \clip[rounded corners=\sm@tk{R@s}{4pt}] (\the\sm@bx,0) rectangle (\the\dimexpr\sm@bx+\sm@w\relax,1.0);
+    \fill[fill=\sm@tfcol] (\the\sm@bx,0) rectangle (\the\dimexpr\sm@bx+\sm@w\relax,1.0);
+    \fill[fill=\sm@tfcold] (\the\sm@bx,0) rectangle (\the\dimexpr\sm@bx+0.95cm\relax,1.0);
+  \end{scope}
+  \node[text=white,font=\sm@mono\Large,text height=1.5ex,text depth=0.3ex]
+    at (\the\dimexpr\sm@bx+0.475cm\relax,0.5) {#2};
+  \node[text=white,font=\sm@sf\normalsize,text height=1.5ex,text depth=0.3ex]
+    at (\the\dimexpr\sm@bx+0.95cm+0.5\dimexpr\sm@w-0.95cm\relax\relax,0.5) {\sm@tfword};}
+
+\newcommand{\sm@finaltf}[4]{%
+  \sm@tfstr{#1}{#2}{#3}{#4}\sm@regans{\sm@tfv}%
+  \Needspace{5\baselineskip}%
+  \begin{tcolorbox}[sm@final]
+    {\sm@sf\small\color{smAnswerText}\sm@check\ \smtxt@tfresult\par}%
+    \vspace{\sm@tk{S@2}{6pt}}
+    \begingroup
+    \sm@w=\dimexpr(\linewidth-3\sm@kgap-4pt)/4\relax
+    \sm@pitch=\dimexpr\sm@w+\sm@kgap\relax
+    \noindent\begin{tikzpicture}[baseline=0pt]
+      \sm@ftfcell{0}{a}{#1}%
+      \sm@ftfcell{1}{b}{#2}%
+      \sm@ftfcell{2}{c}{#3}%
+      \sm@ftfcell{3}{d}{#4}%
+    \end{tikzpicture}\par
+    \endgroup
+  \end{tcolorbox}}
+
+%% ---- 15.3 Tra loi ngan: 4 o vuong OMR lon ------------------------------
+\newcommand{\sm@fsaqcell}[2]{%
+  \ifx#2\relax
+    \draw[smAnswer!40,line width=0.9pt,rounded corners=\sm@tk{R@s}{3pt},fill=white]
+      (#1*1.3,0) rectangle (#1*1.3+1.0,1.0);
+  \else
+    \draw[smAnswer,line width=1.3pt,rounded corners=\sm@tk{R@s}{3pt},fill=smAnswer!\sm@tk{T@2}{12}]
+      (#1*1.3,0) rectangle (#1*1.3+1.0,1.0);
+    \node[text=smAnswerText,font=\sm@mono\fontsize{22}{22}\selectfont,
+      text height=1.55ex,text depth=0.3ex] at (#1*1.3+0.5,0.5) {#2};
+  \fi}
+\def\sm@fsaqparse#1#2#3#4#5\@nil{%
+  \ifx#1\relax\sm@warn{SAQ-EMPTY}{Dap so tra loi ngan de trong (\sm@saqctx)}\fi
+  \sm@fsaqcell0{#1}\sm@fsaqcell1{#2}\sm@fsaqcell2{#3}\sm@fsaqcell3{#4}%
+  \sm@saqcheck#5\relax\@nil}
+
+\newcommand{\sm@finalsaq}[1]{%
+  \def\sm@saqctx{hop chot dap an \sm@lkey}%
+  \sm@saqmk#1\relax\relax\relax\relax\@nil\sm@regans{\sm@vnorm}%
+  \Needspace{5\baselineskip}%
+  \begin{tcolorbox}[sm@final]
+    \centering
+    {\sm@sf\small\color{smAnswerText}\sm@check\ \smtxt@saqresult\par}%
+    \vspace{\sm@tk{S@2}{7pt}}
+    \begin{tikzpicture}[baseline=0pt]
+      \sm@fsaqparse#1\relax\relax\relax\relax\@nil
+    \end{tikzpicture}\par
+  \end{tcolorbox}}
+
+%% ---- 15.4 Tu luan: khung vien doi, nen xanh ngoc nhat -------------------
+\newcommand{\sm@finalessay}[1]{%
+  \Needspace{4\baselineskip}%
+  \begin{tcolorbox}[sm@final,colback=smAnswer!\sm@tk{T@1}{8},boxrule=\sm@tk{B@strong}{1.6pt},
+    borderline={0.8pt}{2.8pt}{smAnswer}]
+    \centering
+    {\sm@sf\small\color{smAnswerText}\sm@check\ \smtxt@essay\par}%
+    \vspace{\sm@tk{S@2}{5pt}}
+    {\large $\displaystyle #1$\par}
+  \end{tcolorbox}}
+
+
+%% ======================================================================
+%%  BAREM DIEM CHI TIET va GIAI HAI CACH SONG SONG
+%% ======================================================================
+\endinput

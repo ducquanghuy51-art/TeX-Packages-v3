@@ -1,0 +1,55 @@
+\documentclass{article}
+\providecommand\CornellThemeOptions{output=print}
+\edef\LoadCornell{\noexpand\usepackage[\CornellThemeOptions,mode=teacher,total-chapters=3]{notebook-07-cornell}}
+\LoadCornell
+\ExplSyntaxOn
+\cs_new_protected:Npn \CheckScreenTheme
+  {
+    \bool_if:NT \g__cn_bw_bool
+      { \PackageError{cornellnote-test}{Expected~obsidian~theme}{} }
+  }
+\cs_new_protected:Npn \CheckPrintTheme
+  {
+    \bool_if:NF \g__cn_bw_bool
+      { \PackageError{cornellnote-test}{Expected~classicbw~theme}{} }
+  }
+\cs_new_protected:Npn \CheckSelectedTheme
+  {
+    \str_if_eq:eeTF {\CornellThemeOptions} { theme=obsidian }
+      { \CheckScreenTheme } { \CheckPrintTheme }
+  }
+\ExplSyntaxOff
+\CheckSelectedTheme
+\cnsetup{theme=obsidian}
+\CheckScreenTheme
+{\cnsetup{theme=classicbw}}
+\CheckPrintTheme
+\makeatletter
+\edef\ActualModel{\XC@tgt@mod{natural}}\def\ExpectedModel{gray}
+\ifx\ActualModel\ExpectedModel\else
+  \PackageError{cornellnote-test}{Expected a document-wide grayscale model}{}%
+\fi
+\cnsetup{theme=obsidian}
+\CheckScreenTheme
+\edef\SetTheme{\noexpand\cnsetup{\CornellThemeOptions}}
+\SetTheme
+\CheckSelectedTheme
+\begin{document}
+\cn@cover{style=obsidian,subject={Giải tích},title={Bìa Obsidian},subtitle={Bản thử tương phản},badge={CORNELL},edition={Ấn bản thử},author={Tác giả}}
+\cn@cover{style=blueprint,subject={Hình học},title={Bìa Blueprint},subtitle={Bản thử hình học},badge={CORNELL},edition={Ấn bản thử},author={Tác giả}}
+\cn@chapterdivider{number=1,short-title={Tương phản},title={Tương phản}}
+\cn@do@header{Hộp hỗ trợ}{Phím máy tính}
+\begin{cn@formula}[title=Công thức] $a^2+b^2=c^2$.\end{cn@formula}
+\begin{cnformulacard}{Công thức thẻ} $2+2=4$.\end{cnformulacard}
+\begin{cn@warn}Chú ý.\end{cn@warn}
+\begin{cn@watchoutbox}Cẩn thận.\end{cn@watchoutbox}
+\begin{cn@quicktipbox}Mẹo nhanh.\end{cn@quicktipbox}
+\cncskey{MENU}\quad\cncsbadge{core}\quad\cncsbadge{vdc}
+\begin{cncheatsheet}[title={Tiêu đề Bento}]
+  \begin{cncsblock}{01}{Mục tra cứu} Nội dung tra cứu.\end{cncsblock}
+\end{cncheatsheet}
+\begin{cn@quickcheck}[cols=1,title={Kiểm thử nhanh}]
+  \cn@qcchoice{Chọn đáp án.}{Một}{Hai}{Ba}{Bốn}[A]
+\end{cn@quickcheck}
+\cn@printanswerkey[cols=1]
+\end{document}

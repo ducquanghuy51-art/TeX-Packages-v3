@@ -1,0 +1,324 @@
+% \iffalse meta-comment
+% Part of fastfunc. Typeset through fastfunc.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a Function}
+%
+% \cs{CalcDrawFunction} plots a curve sketch of the function.
+%
+% \begin{function}{\fastfunc_function_draw:}
+%   \begin{syntax}
+%     \cs{fastfunc_function_draw:}
+%   \end{syntax}
+%   Called inside a read-only transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a Function}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastfunc>
+\fp_new:N \l_@@_view_xa_fp
+\fp_new:N \l_@@_view_xb_fp
+\fp_new:N \l_@@_view_ya_fp
+\fp_new:N \l_@@_view_yb_fp
+\fp_new:N \l_@@_view_fa_fp
+\fp_new:N \l_@@_view_fb_fp
+\fp_new:N \l_@@_view_room_fp
+\fp_new:N \l_@@_view_gap_fp
+\fp_new:N \l_@@_view_from_fp
+\int_new:N \l_@@_view_n_int
+\tl_new:N \l_@@_view_expr_tl
+\tl_new:N \l_@@_view_text_tl
+\tl_new:N \l_@@_view_m_tl
+\tl_new:N \l_@@_view_b_tl
+\seq_new:N \l_@@_view_vals_seq
+\seq_new:N \l_@@_view_cuts_seq
+\seq_new:N \l_@@_view_xs_seq
+\seq_new:N \l_@@_view_pts_seq
+\seq_new:N \l_@@_view_lines_seq
+\cs_generate_variant:Nn \tc_expr_table:nnnnN { VnenN }
+\cs_generate_variant:Nn \tc_draw_curve:nnnn { nVne }
+%    \end{macrocode}
+%
+% \subsection{Window}
+%
+% The features are the heights that must be seen. The window also follows
+% the bulk of the curve, but not further from the features than |room|
+% times their spread, so that a steep end does not flatten the rest.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_view_reset:
+  {
+    \fp_set:Nn \l_@@_view_fa_fp { inf }
+    \fp_set:Nn \l_@@_view_fb_fp { -inf }
+    \fp_set:Nn \l_@@_view_room_fp { 0.8 }
+    \seq_clear:N \l_@@_view_cuts_seq
+  }
+\cs_new_protected:Npn \@@_view_feature:n #1
+  {
+    \fp_set:Nn \l_@@_view_fa_fp { min( \l_@@_view_fa_fp , #1 ) }
+    \fp_set:Nn \l_@@_view_fb_fp { max( \l_@@_view_fb_fp , #1 ) }
+  }
+\cs_new_protected:Npn \@@_view_bulk:
+  {
+    \tc_expr_table:VnenN \l_@@_view_expr_tl { x }
+      { \fp_use:N \l_@@_view_xa_fp , \fp_use:N \l_@@_view_xb_fp }
+      { 61 } \l_@@_view_vals_seq
+    \seq_remove_all:Nn \l_@@_view_vals_seq { nan }
+    \seq_sort:Nn \l_@@_view_vals_seq
+      {
+        \fp_compare:nNnTF {##1} > {##2}
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+    \int_set:Nn \l_@@_view_n_int { \seq_count:N \l_@@_view_vals_seq }
+    \int_compare:nNnTF \l_@@_view_n_int > { 10 }
+      {
+        \fp_set:Nn \l_@@_view_ya_fp
+          {
+            \seq_item:Nn \l_@@_view_vals_seq
+              { \int_div_truncate:nn { \l_@@_view_n_int } { 10 } }
+          }
+        \fp_set:Nn \l_@@_view_yb_fp
+          {
+            \seq_item:Nn \l_@@_view_vals_seq
+              { - \int_div_truncate:nn { \l_@@_view_n_int } { 10 } }
+          }
+      }
+      {
+        \fp_set:Nn \l_@@_view_ya_fp { -1 }
+        \fp_set:Nn \l_@@_view_yb_fp { 1 }
+      }
+  }
+\cs_new_protected:Npn \@@_view_fit:
+  {
+    \@@_view_bulk:
+    \fp_compare:nNnF \l_@@_view_fa_fp > \l_@@_view_fb_fp
+      {
+        \fp_set:Nn \l_@@_view_gap_fp
+          { \l_@@_view_fb_fp - \l_@@_view_fa_fp }
+        \fp_compare:nNnT \l_@@_view_gap_fp > { 0 }
+          {
+            \fp_set:Nn \l_@@_view_ya_fp
+              {
+                max( \l_@@_view_ya_fp , \l_@@_view_fa_fp
+                  - \l_@@_view_room_fp * \l_@@_view_gap_fp )
+              }
+            \fp_set:Nn \l_@@_view_yb_fp
+              {
+                min( \l_@@_view_yb_fp , \l_@@_view_fb_fp
+                  + \l_@@_view_room_fp * \l_@@_view_gap_fp )
+              }
+          }
+        \fp_set:Nn \l_@@_view_ya_fp
+          { min( \l_@@_view_ya_fp , \l_@@_view_fa_fp ) }
+        \fp_set:Nn \l_@@_view_yb_fp
+          { max( \l_@@_view_yb_fp , \l_@@_view_fb_fp ) }
+      }
+    \@@_view_open:
+  }
+% Opens the drawing with a margin; the horizontal axis is kept in view
+% when it is close.
+\cs_new_protected:Npn \@@_view_margin:NN #1#2
+  {
+    \fp_set:Nn \l_@@_view_gap_fp { #2 - #1 }
+    \fp_compare:nNnT \l_@@_view_gap_fp < { 1e-6 }
+      {
+        \fp_set:Nn \l_@@_view_gap_fp { max( 1 , abs( #1 ) ) }
+        \fp_sub:Nn #1 { \l_@@_view_gap_fp }
+        \fp_add:Nn #2 { \l_@@_view_gap_fp }
+        \fp_set:Nn \l_@@_view_gap_fp { #2 - #1 }
+      }
+    \fp_compare:nNnT { #1 * ( 0.5 * \l_@@_view_gap_fp - #1 ) } > { 0 }
+      { \fp_zero:N #1 }
+    \fp_compare:nNnT { #2 * ( - 0.5 * \l_@@_view_gap_fp - #2 ) } > { 0 }
+      { \fp_zero:N #2 }
+    \fp_set:Nn \l_@@_view_gap_fp { 0.08 * ( #2 - #1 ) }
+    \fp_sub:Nn #1 { \l_@@_view_gap_fp }
+    \fp_add:Nn #2 { \l_@@_view_gap_fp }
+  }
+\cs_new_protected:Npn \@@_view_open:
+  {
+    \@@_view_margin:NN \l_@@_view_ya_fp \l_@@_view_yb_fp
+    \tc_draw_aspect:n { 0.75 }
+    \@@_view_begin:
+  }
+\cs_new_protected:Npn \@@_view_begin:
+  {
+    \tc_draw_begin:e
+      {
+        \fp_use:N \l_@@_view_xa_fp , \fp_use:N \l_@@_view_xb_fp ,
+        \fp_use:N \l_@@_view_ya_fp , \fp_use:N \l_@@_view_yb_fp
+      }
+    \tc_draw_grid:n { auto }
+    \tc_draw_axes:n { xy }
+  }
+%    \end{macrocode}
+%
+% \subsection{Curve and lines}
+%
+% The curve is cut just before and after each point of |cuts|, given from
+% left to right.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_view_curve:
+  {
+    \fp_set_eq:NN \l_@@_view_from_fp \l_@@_view_xa_fp
+    \fp_set:Nn \l_@@_view_gap_fp
+      { ( \l_@@_view_xb_fp - \l_@@_view_xa_fp ) / 1000 }
+    \seq_map_inline:Nn \l_@@_view_cuts_seq
+      {
+        \@@_view_piece:n { ##1 - \l_@@_view_gap_fp }
+        \fp_set:Nn \l_@@_view_from_fp
+          { max( \l_@@_view_xa_fp , ##1 + \l_@@_view_gap_fp ) }
+      }
+    \@@_view_piece:n { \l_@@_view_xb_fp }
+  }
+\cs_new_protected:Npn \@@_view_piece:n #1
+  {
+    \fp_compare:nNnT
+      { min( \l_@@_view_xb_fp , #1 ) } > { \l_@@_view_from_fp }
+      {
+        \tc_draw_curve:nVne { curve } \l_@@_view_expr_tl { x }
+          {
+            \fp_use:N \l_@@_view_from_fp ,
+            \fp_eval:n { min( \l_@@_view_xb_fp , #1 ) }
+          }
+      }
+  }
+% Slope and offset of a text |y = m*x + b|.
+\cs_new_protected:Npn \@@_view_read_line:n #1
+  {
+    \tl_set:Ne \l_@@_view_text_tl { \tl_to_str:n {#1} }
+    \regex_replace_once:nnN { \A \s* y \s* = } { } \l_@@_view_text_tl
+    \tc_expr_table:VnenN \l_@@_view_text_tl { x } { 0 , 1 } { 2 }
+      \l_@@_view_vals_seq
+    \tl_set:Ne \l_@@_view_b_tl { \seq_item:Nn \l_@@_view_vals_seq { 1 } }
+    \tl_set:Ne \l_@@_view_m_tl
+      {
+        \fp_eval:n
+          { \seq_item:Nn \l_@@_view_vals_seq { 2 } - \l_@@_view_b_tl }
+      }
+  }
+\cs_generate_variant:Nn \@@_view_read_line:n { e }
+\cs_new_protected:Npn \@@_view_draw_line:n #1
+  {
+    \tc_draw_line:ne {#1}
+      { \l_@@_view_m_tl , -1 , \fp_eval:n { - ( \l_@@_view_b_tl ) } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Function}
+%
+%    \begin{macrocode}
+\regex_const:Nn \c_@@_view_pair_regex
+  { \( \s* ([^,()]+) , \s* ([^,()]+) \) }
+\cs_new_protected:Npn \@@_view_read_points:n #1
+  {
+    \seq_clear:N \l_@@_view_pts_seq
+    \regex_extract_all:NnN \c_@@_view_pair_regex {#1}
+      \l_@@_view_vals_seq
+    \int_step_inline:nnnn { 1 } { 3 } { \seq_count:N \l_@@_view_vals_seq }
+      {
+        \seq_put_right:Ne \l_@@_view_pts_seq
+          {
+            { \seq_item:Nn \l_@@_view_vals_seq { ##1 + 1 } }
+            { \seq_item:Nn \l_@@_view_vals_seq { ##1 + 2 } }
+          }
+      }
+  }
+\cs_generate_variant:Nn \@@_view_read_points:n { e }
+\cs_new_protected:Npn \@@_view_mark:nn #1#2
+  {
+    \seq_put_right:Nn \l_@@_view_xs_seq {#1}
+    \@@_view_feature:n {#2}
+  }
+\cs_new_protected:Npn \@@_view_asymptote:n #1
+  {
+    \str_if_eq:eeTF { \str_range:nnn {#1} { 1 } { 1 } } { x }
+      {
+        \tl_set:Nn \l_@@_view_text_tl {#1}
+        \regex_replace_once:nnN { \A [^=]* = \s* } { }
+          \l_@@_view_text_tl
+        \seq_put_right:NV \l_@@_view_cuts_seq \l_@@_view_text_tl
+        \seq_put_right:NV \l_@@_view_xs_seq \l_@@_view_text_tl
+      }
+      {
+        \@@_view_read_line:n {#1}
+        \fp_compare:nNnT { \l_@@_view_m_tl } = { 0 }
+          { \@@_view_feature:n { \l_@@_view_b_tl } }
+        \seq_put_right:Nn \l_@@_view_lines_seq {#1}
+      }
+  }
+% Horizontal window around the marked points.
+\cs_new_protected:Npn \@@_view_span:
+  {
+    \fp_set:Nn \l_@@_view_xa_fp { inf }
+    \fp_set:Nn \l_@@_view_xb_fp { -inf }
+    \seq_map_inline:Nn \l_@@_view_xs_seq
+      {
+        \fp_set:Nn \l_@@_view_xa_fp { min( \l_@@_view_xa_fp , ##1 ) }
+        \fp_set:Nn \l_@@_view_xb_fp { max( \l_@@_view_xb_fp , ##1 ) }
+      }
+    \seq_if_empty:NT \l_@@_view_xs_seq
+      {
+        \fp_set:Nn \l_@@_view_xa_fp { -2.5 }
+        \fp_set:Nn \l_@@_view_xb_fp { 2.5 }
+      }
+    \fp_set:Nn \l_@@_view_gap_fp
+      {
+        max( 1.5 , 0.35 * ( \l_@@_view_xb_fp - \l_@@_view_xa_fp ) ,
+          \seq_if_empty:NTF \l_@@_view_cuts_seq { 2 } { 4 }
+          - ( \l_@@_view_xb_fp - \l_@@_view_xa_fp ) / 2 )
+      }
+    \fp_sub:Nn \l_@@_view_xa_fp { \l_@@_view_gap_fp }
+    \fp_add:Nn \l_@@_view_xb_fp { \l_@@_view_gap_fp }
+  }
+\cs_new_protected:Npn \@@_view_dots:
+  {
+    \seq_map_inline:Nn \l_@@_view_pts_seq { \@@_view_dot:nn ##1 }
+  }
+\cs_new_protected:Npn \@@_view_dot:nn #1#2
+  { \tc_draw_point:nnn { point } { ( #1 , #2 ) } { } }
+\cs_new_protected:Npn \fastfunc_function_draw:
+  {
+    \@@_view_reset:
+    \seq_clear:N \l_@@_view_xs_seq
+    \seq_clear:N \l_@@_view_lines_seq
+    \tl_set:Ne \l_@@_view_expr_tl { \tc_object_item:n { expr } }
+    \@@_view_read_points:e { \tc_object_item:n { extrema } }
+    \clist_map_inline:en { \tc_object_item:n { roots } }
+      { \seq_put_right:Nn \l_@@_view_pts_seq { {##1} { 0 } } }
+    \seq_map_inline:Nn \l_@@_view_pts_seq { \@@_view_mark:nn ##1 }
+    \clist_map_inline:en { \tc_object_item:n { asymptotes } }
+      { \@@_view_asymptote:n {##1} }
+    \seq_if_empty:NF \l_@@_view_cuts_seq
+      { \fp_set:Nn \l_@@_view_room_fp { 2.5 } }
+    \@@_view_span:
+    \tl_set:Ne \l_@@_view_text_tl { \tc_object_item:n { range-spec } }
+    \tl_if_blank:VF \l_@@_view_text_tl
+      {
+        \@@_range:eNN { \l_@@_view_text_tl }
+          \l_@@_view_xa_fp \l_@@_view_xb_fp
+      }
+    \@@_view_fit:
+    \seq_map_inline:Nn \l_@@_view_cuts_seq
+      { \tc_draw_line:nn { plot.asymptote } { 1 , 0 , ##1 } }
+    \seq_map_inline:Nn \l_@@_view_lines_seq
+      {
+        \@@_view_read_line:n {##1}
+        \@@_view_draw_line:n { plot.asymptote }
+      }
+    \@@_view_curve:
+    \@@_view_dots:
+    \tc_draw_end:
+  }
+\cs_generate_variant:Nn \clist_map_inline:nn { e }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

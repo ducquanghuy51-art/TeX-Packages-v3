@@ -1,0 +1,141 @@
+%% ol-matter.sty -- topic-06-olympiad: bìa, mục lục, ký hiệu, danh mục định lý, tài liệu tham khảo
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ol-matter}[2026/11/16 v3.1.1 topic-06-olympiad: matter]
+
+%% --------------------------------------------------------------------------
+%% 7I. [GIAI ĐOẠN HOÀN THIỆN - PHẦN 1] CÁC THÀNH PHẦN HÀN LÂM CỦA ẤN PHẨM CHUYÊN KHẢO
+%%     \ol@do@titlepage, \ol@frontmatter / \ol@mainmatter, \ol@tableofcontents,
+%%     olympnotation, \listoftheorems, olympbib (\olbibitem + \cite)
+%% --------------------------------------------------------------------------
+% Trang bìa (a), phần đầu sách (i, ii, ...) và phần chính (1, 2, ...) dùng dạng số trang khác nhau:
+% hyperref phải đặt tên điểm đích theo dạng đã định dạng để các trang không trùng tên.
+\PassOptionsToPackage{plainpages=false}{hyperref}
+
+% --- 7I.1 Đường kẻ tỉ lệ vàng và trang bìa
+\newcommand{\ol@goldrules}{%
+  \par\noindent\makebox[\linewidth][c]{\color{olNavy}\rule{\linewidth}{1.8pt}}\par\nointerlineskip\vspace{2.5pt}%
+  \noindent\makebox[\linewidth][c]{\color{olCrimson}\rule{0.618\linewidth}{1.1pt}}\par\nointerlineskip\vspace{2.5pt}%
+  \noindent\makebox[\linewidth][c]{\color{olNavy}\rule{0.382\linewidth}{0.6pt}}\par
+}
+%  \ol@do@titlepage{Tên chuyên đề}{Phụ đề}{Tác giả}{Đơn vị / Kỳ thi mục tiêu}{hình TikZ trung tâm}
+%  [v2.1] \ol@do@titlepage[tiêu đề PDF]{...}: tham số tuỳ chọn như \ol@monograph (xem \ol@setpdfinfo).
+\NewDocumentCommand{\ol@do@titlepage}{O{}}{\def\ol@tpdf{#1}\ol@titlepage}
+\newcommand{\ol@titlepage}[5]{%
+  \ol@setpdfinfo{\ol@tpdf}{#1}{#3}%
+  \clearpage\pagenumbering{alph}\thispagestyle{empty}%
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[olNavy!75,line width=0.9pt]
+      ([shift={(1.1cm,1.1cm)}]current page.south west) rectangle
+      ([shift={(-1.1cm,-1.1cm)}]current page.north east);
+    \draw[olNavy!40,line width=0.35pt]
+      ([shift={(1.78cm,1.78cm)}]current page.south west) rectangle
+      ([shift={(-1.78cm,-1.78cm)}]current page.north east);
+  \end{tikzpicture}%
+  \begingroup\setlength{\parindent}{0pt}\centering
+  \vspace*{0.012\textheight}%
+  \ol@goldrules
+  \vspace{0.045\textheight}%
+  {\fontsize{31}{37}\selectfont\bfseries\color{olNavy}\MakeUppercase{#1}\par}%
+  \vspace{10pt}%
+  {\color{olCrimson}\rule[0.35ex]{2.6cm}{0.6pt}\hspace{8pt}\ol@diamond\hspace{8pt}\rule[0.35ex]{2.6cm}{0.6pt}\par}%
+  \vspace{10pt}%
+  {\Large\itshape\color{olSlate}#2\par}%
+  \vspace*{\stretch{0.618}}%
+  {#5\par}%
+  \vspace*{\stretch{1}}%
+  {\LARGE\color{olNavy}#3\par}%
+  \vspace{8pt}%
+  {\color{olSlate!50}\rule{0.382\linewidth}{0.5pt}\par}%
+  \vspace{8pt}%
+  {\normalsize\color{olSlate}\ol@track{\MakeUppercase{#4}}\par}%
+  \vspace{0.04\textheight}%
+  \ol@goldrules
+  \vspace*{0.012\textheight}%
+  \endgroup\clearpage
+}
+\NewDocumentCommand{\ol@frontmatter}{}{\clearpage\pagenumbering{roman}\pagestyle{olfirst}}
+\NewDocumentCommand{\ol@mainmatter}{}{\clearpage\pagenumbering{arabic}\pagestyle{olymp}}
+
+% --- 7I.2 Mục lục
+\newcommand{\ol@frontbanner}[2]{%
+  \par\penalty-300\addvspace{12pt plus 4pt}\noindent
+  \ol@barline{olNavy}{\Large}{#1}{#2}%
+  \par\nopagebreak\vspace{8pt}%
+}
+% [Phase 1.F.3] Kiểu mục lục chỉ áp dụng trong \ol@tableofcontents (nhóm cục bộ), không ghi đè \l@section
+% của lớp văn bản ở mức toàn cục: \tableofcontents chuẩn vẫn dùng kiểu của lớp.
+\newcommand*\ol@tocstyle{%
+  \renewcommand*\l@section[2]{%
+    \ifnum\c@tocdepth>\z@
+      \addpenalty\@secpenalty\addvspace{7pt \@plus\p@}%
+      \setlength\@tempdima{1.5em}%
+      \begingroup
+        \parindent\z@ \rightskip\@pnumwidth \parfillskip-\@pnumwidth
+        \leavevmode\bfseries\color{olNavy}\advance\leftskip\@tempdima \hskip-\leftskip
+        ##1\nobreak\hfil\nobreak\hb@xt@\@pnumwidth{\hss ##2}\par
+      \endgroup
+    \fi}%
+  % mục con: giữ bố cục của lớp, chỉ đổi màu chữ cho thống nhất với bảng màu
+  \let\ol@lsubsectionorig\l@subsection
+  \renewcommand*\l@subsection[2]{{\color{olSlate}\ol@lsubsectionorig{##1}{##2}}}%
+}
+\NewDocumentCommand{\ol@tableofcontents}{}{%
+  \ol@frontbanner{MỤC LỤC}{Contents}%
+  \begingroup\ol@tocstyle\@starttoc{toc}\endgroup}
+
+\newcommand\ol@mattertoc[1]{\addcontentsline{toc}{section}{\protect\numberline{}#1}}
+% --- 7I.3 Bảng quy ước ký hiệu
+%  \begin{olnotationtable}
+%    \olnotationgroup{Hình học}  \olnotation{(ABC)}{đường tròn ngoại tiếp ...}  ...
+%  \end{olnotationtable}
+\RequirePackage{longtable}
+\newcounter{olnotrow}
+\newcommand{\ol@nzebra}{\ifodd\value{olnotrow}\else\cellcolor{olBgZebra}\fi}
+\newcommand{\olnotation}[2]{\ol@nzebra\ensuremath{#1}&\ol@nzebra #2\stepcounter{olnotrow}\\}
+\newcommand{\olnotationgroup}[1]{%
+  \multicolumn{2}{@{}l}{\strut\bfseries\small\color{olTeal}#1}\\
+  \noalign{{\color{olTeal!50}\hrule height 0.5pt}}%
+  \setcounter{olnotrow}{0}}
+\newenvironment{olnotationtable}{%
+  \ol@frontbanner{\ol@tx{notation}{BẢNG QUY ƯỚC KÝ HIỆU}}{\ol@tx{notationsub}{Notation}}%
+  \phantomsection\ol@mattertoc{\ol@tx{notationtoc}{Bảng quy ước ký hiệu}}%
+  \setcounter{olnotrow}{0}\renewcommand{\arraystretch}{1.5}\setlength{\tabcolsep}{6pt}%
+  \begin{longtable}{@{}>{\centering\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash\small}p{0.64\linewidth}@{}}%
+}{%
+  \end{longtable}%
+}
+
+% --- 7I.4 Danh mục định lý (tự động thu thập từ mọi môi trường amsthm có đánh số)
+\newcommand*\l@olthm{\@dottedtocline{1}{0em}{7.6em}}
+\newcommand{\ol@lotentry}[3]{%
+  \ol@ifstreq{#1}{Nhận xét}{}{\ol@ifstreq{#1}{Khẳng định}{}{%
+    \ol@ifblank{#3}%
+      {\addcontentsline{olt}{olthm}{\protect\numberline{#1~#2}}}%
+      {\addcontentsline{olt}{olthm}{\protect\numberline{#1~#2}#3}}}}%
+}
+% [Phase 1.F] Không còn ghi đè \@begintheorem của amsthm: \ol@lotentry được gọi từ đặc tả tiêu đề
+% (head spec) của các kiểu định lý olcrimson/olteal/olnavy/olslate/oldefn (xem mục 6).
+\NewDocumentCommand{\ollistoftheorems}{}{%
+  \ol@frontbanner{\ol@tx{theorems}{DANH MỤC ĐỊNH LÝ}}{\ol@tx{theoremssub}{List of theorems}}%
+  \phantomsection\ol@mattertoc{\ol@tx{theoremstoc}{Danh mục định lý}}%
+  \@starttoc{olt}}
+
+% --- 7I.5 Tài liệu tham khảo
+%  \begin{olbib}
+%    \olbibitem{khoá}{Tác giả}{Tên sách / bài báo}{Nhà xuất bản, năm}
+%  \end{olbib}      Trích dẫn trong bài: \cite{khoá}
+\newenvironment{olbib}{%
+  \renewcommand{\section}[2]{\ol@frontbanner{\ol@tx{references}{TÀI LIỆU THAM KHẢO}}{\ol@tx{referencessub}{References}}%
+    \phantomsection\ol@mattertoc{\refname}}%
+  % [Phase 1.F] Lớp book/report gọi \chapter*{\bibname}: cùng cách xử lý.
+  \ifdefined\chapter
+    \renewcommand{\chapter}[2]{\ol@frontbanner{\ol@tx{references}{TÀI LIỆU THAM KHẢO}}{\ol@tx{referencessub}{References}}%
+      \phantomsection\ol@mattertoc{\refname}}%
+  \fi
+  \renewcommand{\@biblabel}[1]{\textcolor{olTeal}{\bfseries[##1]}}%
+  \begin{thebibliography}{99}\small
+}{%
+  \end{thebibliography}%
+}
+\NewDocumentCommand{\olbibitem}{+m +m +m +m}{\bibitem{#1}\textbf{#2}, \textit{#3}, #4.}
+\endinput

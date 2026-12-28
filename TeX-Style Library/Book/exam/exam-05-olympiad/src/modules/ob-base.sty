@@ -1,0 +1,70 @@
+%% ob-base.sty -- exam-05-olympiad: mã hóa, phông chữ, gói phụ thuộc
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ob-base}[2026/11/09 v2.1 exam-05-olympiad: base]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 1. MÃ HOÁ, TIẾNG VIỆT VÀ FONT CHỮ
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\ifPDFTeX
+  \ifdefstring{\ob@opt@locale}{vi}{%
+    \IfFileExists{t5enc.def}{%
+      \RequirePackage[T1,T5]{fontenc}%
+    }{%
+      \ob@warnnl{not5}{}{}%
+      \RequirePackage[T1]{fontenc}%
+    }%
+  }{\RequirePackage[T1]{fontenc}}%
+  \RequirePackage[utf8]{inputenc}%
+  \ifdefstring{\ob@opt@font}{lm}{\IfFileExists{lmodern.sty}{\RequirePackage{lmodern}}{}}{}%
+  \ifdefstring{\ob@opt@font}{pagella}{%
+    \IfFileExists{tgpagella.sty}{%
+      \RequirePackage{tgpagella}%
+      \IfFileExists{newpxmath.sty}{\RequirePackage{newpxmath}}{}%
+    }{\IfFileExists{lmodern.sty}{\RequirePackage{lmodern}}{}}%
+  }{}%
+\else
+  \RequirePackage{fontspec}%
+  \defaultfontfeatures{Ligatures=TeX}%
+  \ifdefstring{\ob@opt@font}{pagella}{%
+    \IfFontExistsTF{TeX Gyre Heros}{\setsansfont{TeX Gyre Heros}[Scale=MatchLowercase]}{}%
+    \IfFontExistsTF{TeX Gyre Pagella}{\setmainfont{TeX Gyre Pagella}}{%
+      \ob@warnnl{nofont}{TeX Gyre Pagella}{}}%
+  }{}%
+\fi
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 2. CÁC GÓI PHỤ THUỘC
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\RequirePackage{geometry}
+\RequirePackage{xcolor}
+% xcolor có thể đã được nạp trước gói, khi đó tuỳ chọn truyền ở đầu tệp không còn tác dụng
+\ifob@opt@print
+  \ifdefstring{\ob@opt@printmodel}{cmyk}{\selectcolormodel{cmyk}}{\selectcolormodel{gray}}%
+\fi
+\RequirePackage{amsmath,amssymb,mathtools,amsthm}
+\ifPDFTeX\else
+  \ifdefstring{\ob@opt@font}{pagella}{%
+    \IfFontExistsTF{TeX Gyre Pagella Math}{%
+      \RequirePackage{unicode-math}%
+      \setmathfont{TeX Gyre Pagella Math}%
+    }{\ob@warnnl{nofont}{TeX Gyre Pagella Math}{}}%
+  }{}%
+\fi
+\RequirePackage{enumitem}
+\RequirePackage{verbatim}   % cung cấp \verbatim@start, \verbatim@line (ghi nguyên văn)
+\RequirePackage{graphicx}
+\RequirePackage{array,booktabs,longtable,colortbl}
+\RequirePackage{needspace}
+\RequirePackage{changepage} % \checkoddpage chính xác cho nhãn lề (twoside)
+\strictpagecheck % không dùng tuỳ chọn [strict]: memoir đã giả lập changepage
+\RequirePackage{tikz}
+\usetikzlibrary{calc,shapes.geometric}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
+\RequirePackage{titletoc}
+\RequirePackage{emptypage}
+\RequirePackage{microtype}
+\RequirePackage{hyperref}
+\endinput

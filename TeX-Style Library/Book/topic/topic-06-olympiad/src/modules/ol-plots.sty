@@ -1,0 +1,154 @@
+%% ol-plots.sty -- topic-06-olympiad: đồ thị hàm số, lưới ô vuông, đồ thị tổ hợp
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ol-plots}[2026/11/16 v3.1.1 topic-06-olympiad: plots]
+
+%% --------------------------------------------------------------------------
+%% 7D. [MODULE 2 - PHẦN 2] ĐỒ THỊ HÀM SỐ, LƯỚI Ô VUÔNG TỔ HỢP, LÝ THUYẾT ĐỒ THỊ
+%% --------------------------------------------------------------------------
+\usetikzlibrary{decorations.markings}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=newest}
+
+% ---- 7D.1 Đồ thị hàm số: hệ trục, tiếp tuyến, đồ thị mạng nhện -----------
+\tikzset{
+  olympcurve/.style={color=olNavy,line width=1pt,smooth},
+  olymp tangent/.style={color=olCrimson,line width=0.8pt},
+  olympidentity/.style={color=olSlate!80,dashed,line width=0.55pt},
+  olympcobweb/.style={color=olTeal,line width=0.6pt,
+    decoration={markings,mark=at position 0.55 with {\arrow{Stealth[length=1.5mm]}}},
+    postaction={decorate}},
+}
+\pgfplotsset{
+  olympaxis/.style={
+    width=7cm,height=6cm,
+    axis lines=middle,
+    axis line style={olSlate,line width=0.6pt,-{Stealth[length=2.2mm,width=1.8mm]}},
+    tick style={olSlate,line width=0.4pt},
+    tick label style={font=\scriptsize},
+    xlabel={$x$},ylabel={$y$},
+    xlabel style={at={(current axis.right of origin)},anchor=west,font=\small},
+    ylabel style={at={(current axis.above origin)},anchor=south,font=\small},
+    grid=major,grid style={line width=0.3pt,color=olSlate!14},
+    samples=120,
+    every axis plot/.append style={line width=0.9pt},
+  }
+}
+%  \begin{olplot}[xmin=..,xmax=..,ymin=..,ymax=..,declare function={f(\x)=...;}]
+\newenvironment{olplot}[1][]{%
+  \begin{tikzpicture}\begin{axis}[olympaxis,#1]%
+}{%
+  \end{axis}\end{tikzpicture}%
+}
+%  Tiếp tuyến tại x0 của hàm f với đạo hàm df:  \oltangent[tuỳ chọn]{f}{df}{x0}{a}{b}
+\NewDocumentCommand{\oltangent}{O{} +m +m +m +m +m}{%
+  \addplot[olymp tangent,domain=#5:#6,samples=2,#1] {#2(#4)+#3(#4)*(x-#4)};
+  \addplot[only marks,mark=*,mark size=1.1pt,color=olNavy,
+    mark options={fill=olNavy,draw=white,line width=0.3pt}] coordinates {(#4,{#2(#4)})};%
+}
+%  Đồ thị mạng nhện của x_{n+1}=f(x_n):  \olcobweb[tuỳ chọn]{f}{x0}{số bước}
+\NewDocumentCommand{\olcobweb}{O{} +m +m +m}{%
+  % Dùng \addplot (đọc dữ liệu ngay) thay cho \draw, vì pgfplots trì hoãn các lệnh \draw trong axis.
+  % [v2.1 · P0·D5] Biến tạm cục bộ (\ol@cobx, \ol@coby) trong nhóm; vòng \@whilenum không tạo nhóm
+  % nên \def/\let cục bộ vẫn giữ giá trị giữa các bước. Không còn \xdef toàn cục \olcx/\olcy.
+  \begingroup
+    \ifnum#4<\@ne
+      \PackageError{topic-06-olympiad}{\string\olcobweb: so buoc phai >= 1 (nhan #4)}%
+        {Tham so thu tu la so nguyen duong.}%
+    \fi
+    \pgfmathparse{#3}\edef\ol@cobx{\pgfmathresult}%
+    \pgfmathparse{#2(\ol@cobx)}\edef\ol@coby{\pgfmathresult}%
+    \addplot[olympcobweb,mark=none,#1] coordinates {(\ol@cobx,0) (\ol@cobx,\ol@coby)};
+    \@tempcnta=\z@
+    \@whilenum\@tempcnta<#4\do{%
+      \advance\@tempcnta\@ne
+      \addplot[olympcobweb,mark=none,#1] coordinates {(\ol@cobx,\ol@coby) (\ol@coby,\ol@coby)};
+      \let\ol@cobx\ol@coby
+      \pgfmathparse{#2(\ol@cobx)}\edef\ol@coby{\pgfmathresult}%
+      \addplot[olympcobweb,mark=none,#1] coordinates {(\ol@cobx,\ol@cobx) (\ol@cobx,\ol@coby)};
+    }%
+  \endgroup
+}
+
+% ---- 7D.2 Lưới ô vuông tổ hợp: tô màu bàn cờ, điền trọng số, lát domino ---
+%  Gốc toạ độ là góc trên bên trái của bảng; ô (hàng r, cột c) nằm ở hàng r từ trên xuống.
+\tikzset{
+  olympgridline/.style={line width=0.5pt,color=olSlate},
+  olympgridborder/.style={line width=1pt,color=olNavy},
+  olymp brick/.style={draw=olCrimson,fill=olCrimson!14,line width=0.9pt,rounded corners=1.4pt},
+}
+\newcommand{\ol@gridsetup}[1]{%
+  \def\ol@gcell{7mm}\ol@gridflagsreset
+  \def\ol@gdark{olNavy!16}\def\ol@glight{white}\def\ol@gfont{\small}%
+  \ol@setgridkeys{#1}%
+}
+\newcommand{\ol@gridlines}[2]{%
+  \draw[olympgridline,step=1] (0,-#1) grid (#2,0);
+  \draw[olympgridborder] (0,-#1) rectangle (#2,0);%
+}
+\def\ol@parsecell#1/#2/#3/#4/#5\relax{%
+  \ol@ifblank{#3}{}{\ol@ifstreq{#3}{-}{}{%
+    \fill[#3] ({#2-1},{-#1}) rectangle ({#2},{-#1+1});}}%
+  \ol@ifblank{#4}{}{\node[font=\ol@gfont] at ({#2-0.5},{-#1+0.5}) {#4};}%
+}
+%  \olgrid[cell=7mm,chess,swap,dark=..,light=..]{số hàng}{số cột}{r/c/màu/chữ, ...}
+%  Dùng "-" nếu không tô màu, để trống phần chữ nếu không điền số.
+\NewDocumentCommand{\olgrid}{O{} +m +m +m}{%
+  \ol@gridsetup{#1}%
+  \begin{scope}[x=\ol@gcell,y=\ol@gcell]
+    \ol@ifgchess{%
+      \foreach \ol@gr in {1,...,#2}{\foreach \ol@gc in {1,...,#3}{%
+        \ifodd\numexpr\ol@gr+\ol@gc\relax
+          \ol@ifgswap{\edef\ol@gfillc{\ol@gdark}}{\edef\ol@gfillc{\ol@glight}}%
+        \else
+          \ol@ifgswap{\edef\ol@gfillc{\ol@glight}}{\edef\ol@gfillc{\ol@gdark}}%
+        \fi
+        \fill[\ol@gfillc] ({\ol@gc-1},{-\ol@gr}) rectangle ({\ol@gc},{-\ol@gr+1});%
+      }}%
+    }{}%
+    \ol@ifblank{#4}{}{%
+      \foreach \ol@ge in {#4}{\expandafter\ol@parsecell\ol@ge///\relax}}%
+    \ol@gridlines{#2}{#3}
+  \end{scope}%
+}
+%  Tô (r+c) mod k bằng k màu và ghi chỉ số:  \olgridmod[tuỳ chọn]{hàng}{cột}{k}  (k <= 4)
+\def\ol@modcolor#1{\ifcase#1 olNavy!14\or olTeal!30\or olCrimson!22\or olSlate!22\else white\fi}
+\NewDocumentCommand{\olgridmod}{O{} +m +m +m}{%
+  \ol@gridsetup{#1}%
+  \begin{scope}[x=\ol@gcell,y=\ol@gcell]
+    \foreach \ol@gr in {1,...,#2}{\foreach \ol@gc in {1,...,#3}{%
+      \pgfmathtruncatemacro{\ol@gidx}{mod(\ol@gr+\ol@gc,#4)}%
+      \edef\ol@gfillc{\ol@modcolor{\ol@gidx}}%
+      \fill[\ol@gfillc] ({\ol@gc-1},{-\ol@gr}) rectangle ({\ol@gc},{-\ol@gr+1});
+      \node[font=\ol@gfont] at ({\ol@gc-0.5},{-\ol@gr+0.5}) {\ol@gidx};%
+    }}%
+    \ol@gridlines{#2}{#3}
+  \end{scope}%
+}
+%  Domino / viên gạch phủ các ô từ (r1,c1) đến (r2,c2):  \olbrick[kiểu]{r1}{c1}{r2}{c2}
+\NewDocumentCommand{\olbrick}{O{} +m +m +m +m}{%
+  \begin{scope}[x=\ol@gcell,y=\ol@gcell]
+    \draw[olymp brick,#1] ({#3-1+0.08},{-#4+0.08}) rectangle ({#5-0.08},{-#2+1-0.08});
+  \end{scope}%
+}
+
+% ---- 7D.3 Lý thuyết đồ thị -------------------------------------------------
+\tikzset{
+  gvertex/.style={circle,draw=olNavy,fill=white,line width=0.8pt,inner sep=0pt,
+    minimum size=6.4mm,font=\small,text=olNavy},
+  gvertex A/.style={gvertex,draw=olTeal,fill=olTeal!22,text=olNavy},
+  gvertex B/.style={gvertex,draw=olCrimson,fill=olCrimson!16,text=olNavy},
+  gedge/.style={line width=0.8pt,color=olNavy},
+  garc/.style={line width=0.8pt,color=olSlate,-{Stealth[length=2.4mm,width=1.9mm]}},
+  ghighlight/.style={color=olCrimson,line width=1.5pt},
+  gweak/.style={color=olSlate!55,dashed,line width=0.55pt},
+}
+%  n đỉnh đều trên đường tròn bán kính R, đặt tên name1..namen, đánh số 1..n theo chiều kim đồng hồ
+%  \olngonat[kiểu đỉnh]{góc bắt đầu}{n}{R}{tên}   và   \olngon[kiểu]{n}{R}{tên} (bắt đầu từ 90 độ)
+\newcommand{\olngonlabel}[1]{#1}
+\NewDocumentCommand{\olngonat}{O{gvertex} +m +m +m +m}{%
+  \foreach \ol@angi in {1,...,#3}{%
+    \node[#1] (#5\ol@angi) at ({#2-360*(\ol@angi-1)/#3}:#4) {\olngonlabel{\ol@angi}};
+  }%
+}
+\NewDocumentCommand{\olngon}{O{gvertex} +m +m +m}{\olngonat[#1]{90}{#2}{#3}{#4}}
+\endinput

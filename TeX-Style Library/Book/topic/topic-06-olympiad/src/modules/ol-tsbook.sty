@@ -1,0 +1,313 @@
+%% ol-tsbook.sty -- cách vẽ các lệnh Book* bằng khối của topic-06-olympiad; chỉ nạp qua tsbook (style=topic-06-olympiad)
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ol-tsbook}[2026/12/26 v2.0 Adapter tsbook cua topic-06-olympiad]
+\RequirePackage{etoolbox}
+\RequirePackage{enumitem}
+\RequirePackage{needspace}
+\RequirePackage{multicol}
+\colorlet{tsbook-primary}{olNavy}
+\colorlet{tsbook-muted}{olSlate}
+\edef\ol@ts@theme{\BookOption{theme}}
+\ifdefstring\ol@ts@theme{classicbw}{\AddToHook{package/tccore/after}{\TCTheme{mode=bw}}}{}
+\hypersetup{pdftitle={\BookOption{title}},pdfauthor={\BookOption{author}}}
+
+%% --- nhãn: mỗi chương là một chuyên đề, đúng loại sách của gói ---
+\BookDeclareText{vi}{chapter}{Chuyên đề}
+\BookDeclareText{en}{chapter}{Topic}
+\BookDeclareText{vi}{ol.abstract}{Tóm tắt chuyên đề}
+\BookDeclareText{en}{ol.abstract}{Abstract}
+\BookDeclareText{vi}{ol.level1}{Nhận biết}
+\BookDeclareText{en}{ol.level1}{Recall}
+\BookDeclareText{vi}{ol.level2}{Thông hiểu}
+\BookDeclareText{en}{ol.level2}{Understanding}
+\BookDeclareText{vi}{ol.level3}{Vận dụng}
+\BookDeclareText{en}{ol.level3}{Application}
+\BookDeclareText{vi}{ol.level4}{Vận dụng cao}
+\BookDeclareText{en}{ol.level4}{Challenge}
+
+\ExplSyntaxOn
+\cs_new:Npn \ol@ts@loc #1#2 { \str_if_eq:eeTF { \BookOption { locale } } { en } {#2} {#1} }
+\ExplSyntaxOff
+\newcommand\ol@ts@en[2]{\@namedef{ol@text@#1}##1{\ol@ts@loc{##1}{#2}}}
+\ol@ts@en{refname}{References}
+\ol@ts@en{claim}{Claim}
+\ol@ts@en{claimproof}{Proof of the claim}
+\ol@ts@en{motivation}{Motivation}
+\ol@ts@en{postmortem}{Remarks \& history}
+\ol@ts@en{feqsub}{Substitution in}
+\ol@ts@en{feqthen}{Consequence}
+\ol@ts@en{construction}{CONSTRUCTION}
+\ol@ts@en{bound}{Proof of the bound}
+\ol@ts@en{attain}{Equality case}
+\ol@ts@en{partone}{PART 1}
+\ol@ts@en{parttwo}{PART 2}
+\ol@ts@en{conclusion}{CONCLUSION}
+\ol@ts@en{atlas}{TECHNIQUE ATLAS}
+\ol@ts@en{atlassign}{Signs in the problem}
+\ol@ts@en{atlastool}{Theorem or lemma}
+\ol@ts@en{atlastech}{Technique}
+\ol@ts@en{notation}{NOTATION}
+\ol@ts@en{theorems}{LIST OF THEOREMS}
+\ol@ts@en{references}{REFERENCES}
+\ol@ts@en{notationsub}{}
+\ol@ts@en{theoremssub}{}
+\ol@ts@en{referencessub}{}
+\ol@ts@en{notationtoc}{Notation}
+\ol@ts@en{theoremstoc}{List of theorems}
+
+%% --- số: lõi quyết định, gói chỉ in; bộ đếm của gói chạy theo để liên kết không trùng ---
+\newcounter{oltschap}
+\newcommand\ol@ts@dot[1]{\expandafter\ifblank\expandafter{\expanded{\BookNumber{#1}}}{}{\BookNumber{#1}.}}
+\renewcommand\thesection{\BookNumber{section}}
+\renewcommand\thesubsection{\ol@ts@dot{section}\Alph{subsection}}
+\counterwithout*{equation}{section}
+\renewcommand\theequation{\ol@ts@dot{chapter}\arabic{equation}}
+\BookSyncCounter{section}{section}
+\AtBeginDocument{%
+  \def\theHsection{ts\arabic{oltschap}.\arabic{section}}%
+  \def\theHequation{ts\arabic{oltschap}.\arabic{equation}}%
+  \def\theHolclaim{ts\arabic{oltsproof}.\arabic{olclaim}}%
+  \def\theHolfeq{ts\arabic{oltsproof}.\arabic{olfeq}}}
+% Khẳng định đếm lại ở mỗi chứng minh, bảng phép thế đếm lại ở mỗi bài.
+\newcounter{oltsproof}
+\newcommand\ol@ts@newproof{\stepcounter{oltsproof}\setcounter{olclaim}{0}}
+\newcommand\ol@ts@newproblem{\stepcounter{oltsproof}\setcounter{olfeq}{0}}
+
+%% --- mảnh dùng chung ---
+\newcommand\ol@ts@numbered{\BookName\BookIfValueTF{number}{ \BookValue{number}}{}}
+\newcommand\ol@ts@set[2]{\gdef#1{#2}}
+\newcommand\ol@ts@upper[1]{\MakeUppercase{#1}}
+\newcommand\ol@ts@info[2]{\BookIfValueTF{#1}{\ol@ts@sep\BookText{#2}: \BookValue{#1}\def\ol@ts@sep{\enspace\textcolor{olCrimson}{$\cdot$}\enspace}}{}}
+\newif\ifol@ts@front
+\newcommand\ol@ts@tofront{\ifol@ts@front\else\global\ol@ts@fronttrue\ol@frontmatter\fi}
+\newcommand\ol@ts@tomain{\ifol@ts@front\global\ol@ts@frontfalse\ol@mainmatter\else\clearpage\fi}
+\newcommand\ol@ts@runleft{\BookOption{title}}
+\fancypagestyle{olymp}{%
+  \fancyhf{}\renewcommand{\headrulewidth}{0.5pt}%
+  \fancyhead[L]{\small\bfseries\color{olNavy}\ol@ts@runleft}%
+  \fancyhead[R]{\small\itshape\color{olSlate}\ol@monoshort}%
+  \fancyfoot[C]{\ol@footer}}
+\newcommand\ol@ts@run[1]{% phần đầu của đầu trang trái; tên sách theo sau
+  \protected@xdef\ol@ts@runleft{#1\expandafter\ifblank\expandafter{\expanded{\BookOption{title}}}{}{%
+    \ifblank{#1}{}{ \protect\textcolor{olCrimson}{$\cdot$} }\BookOption{title}}}}
+
+%% --- bìa, mục lục ---
+\newcommand\ol@ts@coverfig{}
+\newcommand\olcoverfigure[1]{\long\gdef\ol@ts@coverfig{#1}}   % hình giữa bìa; đặt trước BookCover
+\renewcommand\ol@mattertoc[1]{\addcontentsline{toc}{chapter}{#1}}
+\BookDeclareRenderer{cover}{%
+  \ol@do@titlepage{\BookValue{title}}{\BookValue{subtitle}}{\BookValue{author}}%
+    {\BookValue{publisher}\BookIfValueTF{publisher}{\BookIfValueTF{year}{\ $\cdot$\ }{}}{}\BookValue{year}}{\ol@ts@coverfig}%
+  \ol@ts@tofront}
+\BookDeclareRenderer{toc}{%
+  \ol@ts@tofront\pagestyle{olfirst}%
+  \ol@frontbanner{\ol@ts@upper{\BookTitleOrName}}{\BookOption{title}}%
+  \ol@tocstyle
+  \let\l@chapter\l@section
+  \renewcommand*\l@section[2]{{\color{olSlate}\@dottedtocline{1}{1.5em}{2.6em}{##1}{##2}}}%
+  \@starttoc{toc}\clearpage}
+\providecommand*\toclevel@chapter{0}
+
+%% --- trang mở chuyên đề: dải tên, vạch đỏ, tên lớn, thoi ngăn, dòng tác giả; đề thi dùng lại trang này ---
+\newcommand\ol@ts@mono[4]{% trái và phải của dải, tên lớn, dòng dưới tên
+  \thispagestyle{olfirst}\par\noindent
+  \begin{tcolorbox}[enhanced,colback=olBandBg,colframe=olNavy,boxrule=\ol@titlerule,sharp corners,
+      left=11pt,right=11pt,top=5pt,bottom=5pt,before skip=0pt,after skip=0pt]
+    \color{olBandFg}\small\bfseries\ol@track{\MakeUppercase{#1}}\hfill\ol@track{\MakeUppercase{#2}}%
+  \end{tcolorbox}%
+  {\color{olCrimson}\hrule height 1.6pt}\par\vspace{26pt}%
+  \begingroup\centering\fontsize{22}{27}\selectfont\bfseries\color{olNavy}\MakeUppercase{#3}\par\endgroup
+  \vspace{10pt}%
+  \begingroup\centering
+    \color{olCrimson}\rule[0.35ex]{2.6cm}{0.6pt}\hspace{8pt}\ol@diamond\hspace{8pt}\rule[0.35ex]{2.6cm}{0.6pt}\par
+  \endgroup
+  \vspace{10pt}\begingroup\centering\large\color{olSlate}#4\par\endgroup}
+\newcommand\ol@ts@monoend{\par\vspace{16pt}{\color{olNavy}\hrule height 0.4pt}\par\vspace{10pt}\@afterindentfalse\@afterheading}
+\BookDeclareRenderer{chapter}{%
+  \ol@ts@tomain\stepcounter{oltschap}\setcounter{section}{0}\setcounter{equation}{0}\phantomsection
+  \BookIfValueTF{short}{\BookWithValue{short}{\ol@ts@set\ol@monoshort}}{\gdef\ol@monoshort{#1}}%
+  \BookIfValueTF{number}
+    {\addcontentsline{toc}{chapter}{\protect\numberline{\BookNumber{chapter}}\ol@monoshort}\ol@ts@run{\ol@ts@numbered}%
+     \ol@ts@mono{\ol@ts@numbered}{\BookOption{title}}{#1}{\BookOption{author}}}
+    {\addcontentsline{toc}{chapter}{\ol@monoshort}\ol@ts@run{}%
+     \ol@ts@mono{\BookOption{title}}{}{#1}{\BookOption{author}}}%
+  \BookIfValueTF{image}{\par\vspace{14pt}{\centering
+    \includegraphics[width=0.62\linewidth,height=6cm,keepaspectratio]{\BookValue{image}}\par}}{}%
+  \BookIfValueTF{intro}{\par\vspace{22pt}%
+    \begin{tcolorbox}[olabstract,title={\ol@ts@upper{\BookText{ol.abstract}}}]
+      \small\setlength{\parindent}{0pt}\linespread{1.12}\selectfont\BookValue{intro}
+    \end{tcolorbox}}{}%
+  \ol@ts@monoend}
+
+%% --- tên mục: ô số xanh có góc đỏ của gói, rộng theo số ---
+% Ngay dưới một đầu đề thì không mở chỗ ngắt trang, để đầu đề không nằm trơ ở cuối trang.
+\newcommand\ol@ts@room[2]{\par\if@nobreak\else\penalty-#1\needspace{#2\baselineskip}\fi}
+\newcommand\ol@ts@heading[2]{% ô số (có thể rỗng), tên
+  \begingroup
+    \sbox\@tempboxa{#1}\@tempdima=\wd\@tempboxa
+    \noindent\ifdim\@tempdima>\z@\advance\@tempdima3.6mm\relax\hangindent=\@tempdima\hangafter=1\fi
+    \raggedright\ifdim\@tempdima>\z@\usebox\@tempboxa\hspace{3.6mm}\fi#2\par}
+\BookDeclareRenderer{section}{%
+  \ol@ts@room{300}{12}\addvspace{20pt plus 4pt minus 4pt}%
+  \BookIfValueTF{short}{\BookWithValue{short}{\ol@ts@set\ol@ts@short}}{\gdef\ol@ts@short{#1}}%
+  \BookIfValueTF{number}
+    {\refstepcounter{section}\addcontentsline{toc}{section}{\protect\numberline{\thesection}\ol@ts@short}%
+     \ol@ts@heading{\ol@secbadge{\kern3pt\thesection\kern3pt}}{\Large\bfseries\color{olNavy}#1}}
+    {\setcounter{subsection}{0}\phantomsection\addcontentsline{toc}{section}{\ol@ts@short}%
+     \ol@ts@heading{}{\Large\bfseries\color{olNavy}#1}}%
+    \nobreak\vspace{3pt}{\color{olNavy!35}\hrule height 0.4pt}%
+  \endgroup\nobreak\addvspace{9pt}\@afterindentfalse\@afterheading
+  \BookIfValueTF{intro}{{\noindent\itshape\color{olSlate}\BookValue{intro}\par}\nobreak\addvspace{4pt}\@afterheading}{}}
+\BookDeclareRenderer[ignores={short,number}]{subsection}{%
+  \ol@ts@room{150}{5}\addvspace{12pt plus 3pt minus 3pt}\stepcounter{subsection}%
+  \ol@ts@heading{\ol@subbadge{\kern2pt\thesubsection\kern2pt}}{\large\bfseries\color{olNavy}#1}%
+  \endgroup\nobreak\addvspace{4pt}\@afterindentfalse\@afterheading}
+
+%% --- định lý và định nghĩa: nền nhạt, vạch trái theo loại của gói ---
+\newcommand\ol@ts@inbox{\setlength\parindent{0pt}\setlength\parskip{3pt plus 1pt}}
+\newcommand\ol@ts@thm[5]{% màu, dấu của bản đen trắng, vạch, nền, kiểu chữ
+  \begin{tcolorbox}[olthmbase,colback=#4,olymp bar/#3]\ol@ts@inbox
+  {\bfseries\color{#1}\ol@mk{#2}\ol@ts@numbered\BookIfValueTF{title}{ (\BookValue{title})}{}.}\hspace{0.55em}#5%
+  \BookIfValueTF{number}{\protected@edef\ol@ts@lot{\protect\numberline{\ol@ts@numbered}\BookValue{title}}\addcontentsline{olt}{olthm}{\ol@ts@lot}}{}\ignorespaces}
+\BookDeclareRenderer{theorem}
+  {\BookCase{kind}{%
+     {lemma}{\ol@ts@thm{olTeal}{\lozenge}{bode}{olBgTeal}\itshape}%
+     {corollary}{\ol@ts@thm{olSlate}{\circ}{hequa}{olBgSlate}\itshape}%
+     {proposition}{\ol@ts@thm{olNavy}{\triangle}{menhde}{olBgNavy}\itshape}%
+     {property}{\ol@ts@thm{olNavy}{\triangle}{menhde}{olBgNavy}\itshape}%
+     {rule}{\ol@ts@thm{olNavy}{\triangle}{menhde}{olBgNavy}\itshape}}
+     {\ol@ts@thm{olCrimson}{\blacksquare}{dinhly}{olBgCrimson}\itshape}}
+  {\end{tcolorbox}}
+\BookDeclareRenderer{definition}
+  {\begin{tcolorbox}[olymp box/major,olymp box/pad,colback=white,colframe=olNavy!40,boxrule=0.5pt]\ol@ts@inbox
+   {\bfseries\color{olNavy}\ol@ts@numbered\BookIfValueTF{title}{ (\BookValue{title})}{}.}\hspace{0.55em}\ignorespaces}
+  {\end{tcolorbox}}
+\BookDeclareRenderer{proof}{\ol@ts@newproof\begin{ol@chungminh}[\BookTitleOrName]}{\end{ol@chungminh}}
+
+%% --- hộp nhấn: thẻ tên đỏ (mấu chốt), dải tên nhạt (dựng hình), thẻ xám (bình luận), vạch đôi (động cơ) ---
+\newtcolorbox{ol@ts@key}[1]{olymp box/major,olymp keyeffect,
+  colback=white,colframe=olKeyFrame,boxrule=1pt,
+  attach boxed title to top left={xshift=12pt,yshift=-2.7mm},
+  boxed title style={colback=olKeyBg,colframe=olKeyFrame,boxrule=\ol@titlerule,sharp corners,
+    left=7pt,right=7pt,top=2pt,bottom=2pt},
+  title={\ol@ts@upper{#1}},coltitle=olKeyFg,fonttitle=\bfseries\footnotesize,
+  left=12pt,right=12pt,top=12pt,bottom=7pt,before upper={\ol@ts@inbox}}
+\newtcolorbox{ol@ts@head}[1]{olymp box/major,olymp box/head,
+  colback=white,colframe=olNavy!55,boxrule=0.5pt,title={\bfseries\ol@ts@upper{#1}},
+  left=10pt,right=10pt,top=7pt,bottom=7pt,before upper={\ol@ts@inbox}}
+\newtcolorbox{ol@ts@alert}[1]{olymp box/major,
+  colframe=olKeyFrame,colback=olBgCrimson,boxrule=0.6pt,borderline west={2.6pt}{0pt}{olCrimson},
+  attach boxed title to top left={xshift=12pt,yshift=-2.6mm},
+  boxed title style={colback=olKeyBg,colframe=olKeyFrame,boxrule=\ol@titlerule,sharp corners,
+    left=6pt,right=6pt,top=1.5pt,bottom=1.5pt},
+  title={#1},coltitle=olKeyFg,fonttitle=\bfseries\footnotesize,
+  left=12pt,right=10pt,top=10pt,bottom=6pt,before upper={\ol@ts@inbox}}
+\BookDeclareRenderer{concept}{\begin{ol@ts@key}{\BookTitleOrName}\ignorespaces}{\end{ol@ts@key}}
+\BookDeclareRenderer{objectives}{\begin{ol@ts@head}{\BookTitleOrName}\begin{itemize}[topsep=0pt]}{\end{itemize}\end{ol@ts@head}}
+\BookDeclareRenderer{summary}{\begin{olpostmortem}[\BookTitleOrName]\ignorespaces}{\end{olpostmortem}}
+\BookDeclareRenderer{recall}{\begin{olpostmortem}[\BookTitleOrName]\ignorespaces}{\end{olpostmortem}}
+\BookDeclareRenderer{cue}{\begin{olmotivation}[\BookTitleOrName]\ignorespaces}{\end{olmotivation}}
+\BookDeclareRenderer{note}{%
+  \BookCase{kind}{%
+    {tip}{\begin{olmotivation}[\BookTitleOrName]\ignorespaces#1\end{olmotivation}}%
+    {warning}{\begin{ol@ts@alert}{\BookTitleOrName}\ignorespaces#1\end{ol@ts@alert}}}
+    {\par\addvspace{8pt}\noindent{\bfseries\itshape\color{olSlate}\textcolor{olTeal}{\ensuremath{\triangleright}}\,\BookTitleOrName.}\hspace{0.55em}\ignorespaces#1\par\addvspace{8pt}}}
+
+%% --- ví dụ: khung bài toán của gói; tên ngắn nằm trong ô viền đỏ, tên dài in thường ---
+\newcommand\ol@ts@extitle{%
+  \sbox\@tempboxa{\setlength\fboxrule{0.7pt}\setlength\fboxsep{2.5pt}%
+    \fcolorbox{olCrimson}{white}{\textcolor{olCrimson}{\bfseries\footnotesize\strut\BookValue{title}}}}%
+  \ifdim\wd\@tempboxa>0.66\linewidth{\bfseries\color{olCrimson}\BookValue{title}}\else\usebox\@tempboxa\fi}
+% Độ khó và phân môn, đặt ngay trước BookExample hoặc BookQuestion; dùng một lần.
+\let\ol@ts@mohs\@empty \let\ol@ts@stars\@empty \let\ol@ts@tag\@empty
+\newcommand\olrating[1]{\begingroup\let\ol@pmohs\@empty\let\ol@pstars\@empty\let\ol@ptag\@empty\ol@setprobkeys{#1}%
+  \global\let\ol@ts@mohs\ol@pmohs\global\let\ol@ts@stars\ol@pstars\global\let\ol@ts@tag\ol@ptag\endgroup\ignorespaces}
+\newcommand\ol@ts@take{\ol@ts@newproblem\let\ol@pmohs\ol@ts@mohs\let\ol@pstars\ol@ts@stars\let\ol@ptag\ol@ts@tag
+  \global\let\ol@ts@mohs\@empty\global\let\ol@ts@stars\@empty\global\let\ol@ts@tag\@empty}
+\newcommand\ol@ts@showtag{\ifx\ol@ptag\@empty\else\enspace{\itshape\small\color{olSlate}\ol@ptag}\fi}
+\BookDeclareRenderer{example}
+  {\ol@ts@take\begin{tcolorbox}[olymp box/base,olymp box/framed,olymp box/head,left=10pt,right=10pt,top=7pt,bottom=7pt,
+     before skip=\ol@boxskip,after skip=\ol@boxskipminor,
+     title={{\bfseries\color{olNavy}\ol@ts@upper{\ol@ts@numbered}}\BookIfValueTF{title}{\enspace\ol@ts@extitle}{}\ol@ts@showtag\hfill\ol@difficulty}]%
+   \ol@ts@inbox\ignorespaces}
+  {\end{tcolorbox}}
+
+%% --- hình ---
+\BookDeclareRenderer[ignores={place}]{figure}
+  {\def\figurename{\BookName}\def\theolfig{\BookValue{number}}%
+   \begin{ol@figure}{\BookValue{caption}}\ignorespaces}
+  {\end{ol@figure}}
+
+%% --- tập bài: dải xanh của gói; mức câu hỏi dùng đúng bốn kiểu bài tập phân cấp ---
+\newcommand\ol@ts@bar[2]{\ol@ts@room{300}{11}\addvspace{22pt plus 4pt minus 4pt}\noindent
+  \ol@barline{olNavy}{\large}{#1}{#2}\par\nopagebreak\vspace{5pt}}
+\BookDeclareRenderer[ignores={resume}]{exercise}
+  {\ol@ts@bar{\ol@ts@numbered\BookIfValueTF{title}{: \BookValue{title}}{}}{}%
+   \BookIfValueTF{lead}{{\noindent\small\itshape\color{olSlate}\BookValue{lead}\par}\nobreak\vspace{2pt}}{}\nobreak\@afterindentfalse\@afterheading}
+  {\par}
+\newcommand\ol@ts@level{\BookCase{level}{{recall}{1}{understand}{2}{apply}{3}{advanced}{4}}{0}}
+\newcommand\ol@ts@qhead{%
+  \ifnum\ol@ts@lv>\z@\ol@exbadge{\ol@ts@lv}\enspace\fi{\bfseries\ol@ts@numbered}%
+  \BookIfValueTF{title}{\enspace{\small\itshape\color{olSlate}(\BookValue{title})}}{}\ol@ts@showtag
+  \hfill\ol@difficulty\enspace{\scriptsize\color{olSlate}\ifnum\ol@ts@lv>\z@\BookText{ol.level\ol@ts@lv}\fi
+    \BookIfValueTF{marks}{\ifnum\ol@ts@lv>\z@\enspace$\cdot$\enspace\fi\BookValue{marks} \BookText{marks}}{}}}
+\BookDeclareRenderer{question}
+  {\ol@ts@take\ol@ts@room{100}{7}\edef\ol@ts@lv{\ol@ts@level}%
+   \edef\ol@ts@opts{olexbase,olex\ifnum\ol@ts@lv=\z@ 2\else\ol@ts@lv\fi
+     \ifnum\ol@ts@lv=4 ,title={\noexpand\ol@ts@upper{\noexpand\BookText{ol.level4}}}\fi}%
+   \expandafter\tcolorbox\expandafter[\ol@ts@opts]\normalfont\ol@ts@inbox
+   \noindent\ol@ts@qhead\par\nopagebreak\vspace{2pt}\ignorespaces}
+  {\endtcolorbox}
+\BookDeclareRenderer{parts}
+  {\begin{enumerate}[label=\textcolor{olNavy}{(\alph*)},leftmargin=2.2em,topsep=2pt,itemsep=1pt]}
+  {\end{enumerate}}
+\newcommand\ol@ts@keybox[1]{{\setlength\fboxsep{2pt}\setlength\fboxrule{0.5pt}%
+  \fcolorbox{olKeyFrame}{olKeyBg}{\bfseries\footnotesize\color{olKeyFg}#1}}}
+\newcommand\ol@ts@mcq[2]{%
+  \BookPlaceChoice{4}{\makebox[1.7em][l]{\BookIfTrueTF{state}{\ol@ts@keybox{#1}}{{\bfseries\color{olNavy}#1.}}}}{#2}}
+\newcommand\ol@ts@tf[3]{%
+  \BookPlaceChoice{1}{\makebox[1.7em][l]{\color{olNavy}#1)}}{#3\ifblank{#2}{}{ {\bfseries\color{olCrimson}(\BookText{#2})}}}}
+\BookDeclareRenderer{choice}{%
+  \BookCase{kind}{{tf}{\BookWithValue{state}{\BookWithValue{number}{\ol@ts@tf}}{#1}}}
+    {\BookWithValue{number}{\ol@ts@mcq}{#1}}}
+
+%% --- gợi ý, đáp án, lời giải ---
+\newcommand\ol@ts@soltitle{\BookName\BookIfValueTF{title}{ (\BookValue{title})}{}}
+\BookDeclareRenderer{hint}
+  {\par\begin{tcolorbox}[enhanced,breakable,sharp corners,arc=0pt,outer arc=0pt,frame hidden,
+      colback=olCream,borderline west={1.2pt}{0pt}{olTeal},
+      left=10pt,right=8pt,top=4pt,bottom=4pt,before skip=4pt,after skip=4pt]
+    \small\setlength{\parindent}{0pt}{\bfseries\color{olTeal}\BookTitleOrName.}\ \ignorespaces}
+  {\end{tcolorbox}}
+\BookDeclareRenderer{answer}{\par\smallskip\noindent{\bfseries\color{olCrimson}\BookName:}\ \ignorespaces#1\par}
+\BookDeclareRenderer{solution}{\ol@ts@newproof\begin{ol@chungminh}[\ol@ts@soltitle]\ol@ts@inbox#1\end{ol@chungminh}}
+
+%% --- đề thi, trang lời giải, bảng đáp án ---
+\BookDeclareRenderer{exam}
+  {\ol@ts@tomain
+   \BookIfValueTF{title}{\protected@xdef\ol@monoshort{\BookValue{title}}}{\protected@xdef\ol@monoshort{\BookName}}%
+   \ol@ts@run{\ol@ts@numbered}%
+   \ol@ts@mono{\ol@ts@numbered}{\BookIfValueTF{code}{\BookText{code}: \BookValue{code}}{}}{\BookTitleOrName}%
+     {\let\ol@ts@sep\@empty\ol@ts@info{time}{time}\ol@ts@info{marks}{total}}%
+   \ol@ts@monoend}
+  {\clearpage}
+\newcommand\ol@ts@back{\ol@ts@tomain\protected@xdef\ol@monoshort{\BookTitleOrName}\ol@ts@run{}%
+  \noindent\ol@barline{olNavy}{\Large}{\ol@ts@upper{\BookTitleOrName}}{\BookOption{title}}\par\nopagebreak\vspace{8pt}}
+\newcommand\ol@ts@setname[1]{\par\penalty-200\needspace{6\baselineskip}\addvspace{12pt}%
+  {\noindent\large\bfseries\color{olNavy}\ol@diamond\enspace#1\par}\nobreak\vspace{3pt}}
+\BookDeclareRenderer{solutions}{%
+  \ol@ts@back
+  \BookMapSolutions{%
+    \ifblank{##1}{}{\ol@ts@setname{##1}}%
+    \par\penalty-100\needspace{4\baselineskip}\addvspace{10pt plus 3pt}\noindent
+    \ol@tintbox{olBgTitle}{\strut{\bfseries\color{olNavy}##2}\ifblank{##3}{}{\enspace{\small\itshape\color{olSlate}(##3)}}\strut}%
+    \par\nopagebreak\vspace{2pt}%
+    \ol@ts@newproof\begin{ol@chungminh}[\BookText{solution}]\ol@ts@inbox##4\end{ol@chungminh}}}
+\BookDeclareRenderer{answers}{%
+  \ol@ts@back\multicolsep2pt\columnsep2em
+  \begin{multicols}{2}\raggedcolumns
+  \BookMapAnswers{%
+    \ifblank{##1}{}{\ol@ts@setname{##1}}%
+    \par\noindent\hangindent2.4em\hb@xt@2.4em{\bfseries\color{olCrimson}##2\hss}##3\par}%
+  \end{multicols}}
+\endinput

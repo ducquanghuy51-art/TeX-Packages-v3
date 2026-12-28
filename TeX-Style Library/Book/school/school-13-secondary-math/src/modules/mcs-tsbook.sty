@@ -1,0 +1,361 @@
+%% mcs-tsbook.sty -- cách vẽ các lệnh Book* bằng khối của mcs; chỉ nạp qua tsbook (style=school-13-secondary-math)
+%% Gói gốc dàn trang tay theo tọa độ; ở đây chữ tự chảy trong hai cột cùng lưới của gói.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{mcs-tsbook}[2026/12/26 v2.0 Adapter tsbook cua mcs]
+\RequirePackage{etoolbox}
+\RequirePackage{enumitem}
+\colorlet{tsbook-primary}{mcs-col-02}
+\colorlet{tsbook-muted}{black!55}
+
+%% --- số: lõi quyết định, gói chỉ in; bộ đếm của gói chạy theo để liên kết không trùng ---
+\renewcommand\thechapter{\BookNumber{chapter}}
+\renewcommand\thesection{\BookNumber{section}}
+\BookSyncCounter{chapter}{chapter}
+\BookSyncCounter{section}{section}
+
+%% --- hai cột chữ của gói ---
+\setlength\columnsep{\mcs@d{geo/gutter}}
+\newcommand\mcs@ts@tab{\BookOption{title}}
+\AddToHook{begindocument/end}{%
+  \edef\mcs@ts@k{\mcs@ts@tab}\ifdefempty\mcs@ts@k{\pagestyle{mcs-index}}{\gdef\mcs@tabfront{\mcs@ts@tab}}%
+  \twocolumn\relax}
+
+%% --- mảnh dùng chung ---
+\newcommand\mcs@ts@numbered{\BookName\BookIfValueTF{number}{ \BookValue{number}}{}}
+\newcommand\mcs@ts@loose{\lineskiplimit\z@\lineskip\mcsu\relax}
+\newcommand\mcs@ts@set[2]{\gdef#1{#2}}
+\newcommand\mcs@ts@fit[2]{% rộng tối đa, nội dung: dài quá thì thu lại
+  \sbox\@tempboxa{#2}\ifdim\wd\@tempboxa>\dimexpr#1\relax\resizebox{\dimexpr#1\relax}{\height}{\usebox\@tempboxa}\else\usebox\@tempboxa\fi}
+\newcommand\mcs@ts@units[1]{\fpeval{round((#1)/\mcsu,2)}}% độ dài -> số đơn vị U
+\newcommand\mcs@ts@run[1]{\par\noindent\mcs@runin{#1}\enspace\ignorespaces}
+\setlist[itemize,1]{label=\mcs@ring,leftmargin=\mcs@d{list/indent1},labelsep=0pt,labelwidth=0pt,
+  topsep=\mcs@d{vr/item},partopsep=0pt,itemsep=0pt,parsep=\mcs@d{vr/item}}
+\setlist[enumerate]{topsep=\mcs@d{vr/item},partopsep=0pt,itemsep=0pt,parsep=\mcs@d{vr/item}}
+% Tab chạy có bề rộng cố định: tên dài thì thu lại cho vừa.
+\patchcmd\mcs@preparetab{\ifdim\wd\mcs@tabbox}{%
+  \@tempdima=\dimexpr\mcs@d{\mcs@preset/x1}-\mcs@d{\mcs@preset/x0}-2\dimexpr\mcs@d{\mcs@preset/pad}\relax-1sp\relax
+  \ifdim\wd\mcs@tabbox>\@tempdima \sbox\mcs@tabbox{\resizebox{\@tempdima}{\height}{\copy\mcs@tabbox}}\fi
+  \ifdim\wd\mcs@tabbox}{}{\PackageError{mcs-tsbook}{Khong va duoc tab chay}{}}
+
+%% --- nền họa tiết và thẻ trắng của trang mở chương, dùng cho bìa và chương không số ---
+\newbox\mcs@ts@card
+\newcommand\mcs@ts@drawcard{%
+  \fill[mcsBase] (-10,-10) rectangle (1114,1454);
+  \foreach \mcs@ox in {-60,225,510,795,1080}{%
+    \foreach \mcs@oy in {-40,330,700,1070,1440}{%
+      \draw[mcsPattern,line width=\dimexpr 26\mcsu\relax,rounded corners=\dimexpr 70\mcsu\relax]
+        (\mcs@ox,\mcs@oy) rectangle ++(190,290);
+      \draw[mcsPattern,line width=\dimexpr 14\mcsu\relax,rounded corners=\dimexpr 36\mcsu\relax]
+        (\mcs@ox+55,\mcs@oy+55) rectangle ++(80,180);}}
+  \foreach \k in {0,1.5,3,4.5}{%
+    \fill[black,opacity=0.05,rounded corners=\mcs@d{rad/card}]
+      (\mcs@m{open/card-left}+4-\k,\mcs@m{open/card-top}+6-\k)
+      rectangle (\mcs@m{open/card-right}+2+\k,\mcs@m{open/card-bottom}+3+\k);}
+  \fill[white,rounded corners=\mcs@d{rad/card}]
+    (\mcs@m{open/card-left},\mcs@m{open/card-top}) rectangle (\mcs@m{open/card-right},\mcs@m{open/card-bottom});}
+\newcommand\mcs@ts@drawbody[2]{% x, y đỉnh
+  \node[anchor=north west,inner sep=0pt,outer sep=0pt] at (#1,#2) {\box\mcs@ts@card};}
+\newcommand\mcs@ts@cardbox[1]{% rộng (U)
+  \global\setbox\mcs@ts@card\vbox\bgroup\hsize=#1\mcsu\relax\linewidth\hsize\columnwidth\hsize
+    \parindent\z@\parskip\z@\raggedright\mcs@ts@loose\color@begingroup}
+\newcommand\mcs@ts@endcard{\par\color@endgroup\egroup}
+\newcommand\mcs@ts@emptypage{\leavevmode\hbox{}\clearpage}
+
+%% --- bìa ---
+\BookDeclareRenderer{cover}{%
+  \mcstheme{ch1}\pagestyle{mcs-blank}%
+  \mcs@ts@cardbox{815}%
+    {\mcs@type{ch}\fontsize{70\mcsu}{84\mcsu}\selectfont\color{mcsAccent}\BookValue{title}\par}%
+    \BookIfValueTF{subtitle}{\vskip26\mcsu{\mcs@type{hero}\color{black!75}\BookValue{subtitle}\par}}{}%
+    \BookIfValueTF{author}{\vskip70\mcsu{\mcs@type{panel-h}\color{black}\BookValue{author}\par}}{}%
+    \vskip26\mcsu
+    {\mcs@type{boxsans}\color{black}\BookValue{publisher}\BookIfValueTF{publisher}{\BookIfValueTF{year}{, }{}}{}\BookValue{year}\par}%
+  \mcs@ts@endcard
+  \gdef\mcs@underlay{\mcs@ts@drawcard\mcs@ts@drawbody{145}{420}}%
+  \mcs@ts@emptypage\mcstheme{front}\pagestyle{mcs-front}}
+
+%% --- trang có tiêu đề lớn: mục lục, đề thi, lời giải, đáp án ---
+\newcommand\mcs@ts@hero[3]{% kiểu, bộ màu (có thể rỗng), tên
+  \ifblank{#2}{\clearpage}{\mcstheme{#2}}%
+  \mcs@runningtitle{#3}\pagestyle{mcs-front}%
+  \mcshero[#1]{\mcs@ts@fit{\dimexpr\mcs@d{geo/column}-2\dimexpr\mcs@d{hero/pad}\relax-1sp\relax}{#3}}%
+  \twocolumn[{\vbox to\dimexpr\mcs@d{toc/first-hero}-\mcs@d{geo/first-baseline}\relax{}}]}
+\newcommand\mcs@ts@herotitled[2]{% bung tên tại đây vì tiêu đề chỉ vẽ lúc xuất trang
+  \protected@edef\mcs@ts@name{\BookTitleOrName}\global\let\mcs@ts@name\mcs@ts@name
+  \expandafter\mcs@ts@hero@\expandafter{\mcs@ts@name}{#1}{#2}}
+\newcommand\mcs@ts@hero@[3]{\mcs@ts@hero{#2}{#3}{#1}}
+
+\newcommand\mcs@ts@split[1]{% tách số và tên của một dòng mục lục
+  \gdef\mcs@ts@n{}\begingroup\def\numberline##1{\gdef\mcs@ts@n{##1}}\setbox\z@\hbox{#1}\endgroup}
+\newcommand\mcs@ts@toc{%
+  \mcs@intoctrue\parskip\z@\lineskiplimit=-\maxdimen
+  \renewcommand*\l@chapter[2]{\mcs@ts@split{##1}\let\numberline\@gobble
+    \par\penalty-200\mcs@tocgap
+    \ifdefempty\mcs@ts@n{\mcs@tocunit{##1}{##2}}{\mcs@tocchapter{\mcs@ts@n}{##1}{##2}}\nobreak}%
+  \renewcommand*\l@section[2]{\mcs@ts@split{##1}\let\numberline\@gobble
+    \ifdefempty\mcs@ts@n{\mcs@tocclosing{##1}{##2}}{\mcs@tocsection{\mcs@ts@n}{##1}{##2}}}%
+  \@starttoc{toc}}
+\BookDeclareRenderer{toc}{{\mcs@ts@herotitled{outline}{front}\mcs@ts@toc\clearpage}}
+
+%% --- mở chương: trang riêng với nền họa tiết, thẻ trắng, số và tên chương của gói ---
+\newcommand\mcs@ts@theme{% ba bộ màu chương của gói dùng xoay vòng
+  \BookIfValueTF{number}
+    {\edef\mcs@ts@k{\BookValue{number}}%
+     \ifnum9<1\expandafter\mcs@ts@digits\mcs@ts@k\relax\relax
+       \edef\mcs@ts@k{ch\the\numexpr\mcs@ts@k-3*((\mcs@ts@k+1)/3-1)\relax}\else\def\mcs@ts@k{ch1}\fi}
+    {\def\mcs@ts@k{front}}%
+  \expandafter\mcstheme\expandafter{\mcs@ts@k}}
+\def\mcs@ts@digits#1#2\relax{\ifnum`#1>47 \ifnum`#1<58 #1\else\space\fi\else\space\fi}
+\newcommand\mcs@ts@titlebox[2]{% x tên chương (U), tên
+  \global\setbox\mcs@chnamebox\hbox{\vbox{\hsize=\dimexpr\mcs@d{open/title-right}-#1\mcsu\relax
+    \parindent\z@\parskip\z@\raggedright\normalfont\mcs@type{ch}\color@begingroup\leavevmode\color{mcsAccent}#2\par
+    \xdef\mcs@ts@lines{\the\prevgraf}\color@endgroup}}%
+  \xdef\mcs@ts@base{\the\numexpr227+\ifnum\mcs@ts@lines>2 60*(\mcs@ts@lines-2)\else0\fi\relax}%
+  \mcssetmetric{open/title-base}{\mcs@ts@base}}
+\BookDeclareRenderer{chapter}{%
+  \mcs@ts@theme
+  \BookIfValueTF{short}{\BookWithValue{short}{\mcs@ts@set\mcs@ts@short}}{\gdef\mcs@ts@short{#1}}%
+  \BookIfValueTF{number}
+    {\refstepcounter{chapter}\addcontentsline{toc}{chapter}{\protect\numberline{\thechapter}\mcs@ts@short}%
+     \edef\mcs@ts@k{\BookValue{number}}%
+     \sbox\@tempboxa{\normalfont\mcs@type{ch-badge}\mcs@ts@k}%
+     \edef\mcs@ts@w{\fpeval{max(\mcs@m{open/num-width},round(\wd\@tempboxa/\mcsu+17,1))}}%
+     \edef\mcs@ts@k{\noexpand\mcs@chapteropener[\mcs@ts@w]{\mcs@ts@k}{}}\mcs@ts@k
+     \mcs@ts@titlebox{\mcs@opentitlex}{#1}}
+    {\phantomsection\addcontentsline{toc}{chapter}{\mcs@ts@short}%
+     \mcs@runningchapter{}{}\pagestyle{mcs-opener}%
+     \xdef\mcs@opentitlex{145}\mcs@ts@titlebox{145}{#1}%
+     \gdef\mcs@underlay{\mcs@ts@drawcard
+       \node[anchor=base west,inner sep=0pt,outer sep=0pt] at (\mcs@opentitlex,\mcs@m{open/title-base}) {\usebox\mcs@chnamebox};}}%
+  \gdef\mcs@ts@intro{}\BookWithValue{intro}{\mcs@ts@set\mcs@ts@intro}%
+  \gdef\mcs@ts@photo{}\BookIfValueTF{image}{\BookWithValue{image}{\mcs@ts@set\mcs@ts@photo}}{}%
+  \global\setbox\mcs@ts@goals\box\voidb@x
+  \BookAwaitObjectives{\mcs@ts@opening}}
+\providecommand\phantomsection{}
+\newbox\mcs@ts@goals
+\newcommand\mcs@ts@opening{%
+  \mcs@ts@cardbox{845}%
+    \ifdefempty\mcs@ts@intro{}{{\leftskip15\mcsu\rightskip30\mcsu\@plus1fil\mcs@type{boxsans}\noindent\mcs@ts@intro\par}\vskip40\mcsu}%
+    \ifvoid\mcs@ts@goals\else\box\mcs@ts@goals\vskip40\mcsu\fi
+    \ifdefempty\mcs@ts@photo{}{%
+      \sbox\@tempboxa{\includegraphics[width=560\mcsu]{\mcs@ts@photo}}%
+      \ifdim\ht\@tempboxa>380\mcsu \sbox\@tempboxa{\includegraphics[height=380\mcsu]{\mcs@ts@photo}}\fi
+      \hbox to\hsize{\hss\usebox\@tempboxa\hss}}%
+  \mcs@ts@endcard
+  \expandafter\g@addto@macro\expandafter\mcs@underlay\expandafter{%
+    \expanded{\noexpand\mcs@ts@drawbody{130}{\the\numexpr\mcs@ts@base+45\relax}}}%
+  \mcs@ts@emptypage
+  \expandafter\gdef\expandafter\mcs@tabtitle\expandafter{\mcs@ts@short}%
+  \pagestyle{mcs-chapter}}
+
+%% --- tên mục ---
+\newcommand\mcs@ts@section[1]{%
+  \par\addvspace{16\mcsu}%
+  \begingroup
+    \mcs@type{sec}\color{mcsAccent}\parskip\z@
+    \BookIfValueTF{number}{\sbox\@tempboxa{\thesection\kern14\mcsu}}{\sbox\@tempboxa{}}%
+    \@tempdima=\wd\@tempboxa
+    \ifdim\@tempdima>\z@\ifdim\@tempdima<\mcs@d{sec/label}\relax\@tempdima=\mcs@d{sec/label}\relax\fi\fi
+    \leftskip\@tempdima\parindent-\leftskip\interlinepenalty\@M
+    \indent\hbox to\@tempdima{\unhbox\@tempboxa\hss}#1\par
+  \endgroup\nobreak\mcs@headingafter}
+\BookDeclareRenderer{section}{%
+  \BookIfValueTF{short}{\BookWithValue{short}{\mcs@ts@set\mcs@ts@short}}{\gdef\mcs@ts@short{#1}}%
+  \BookIfValueTF{number}{\refstepcounter{section}\def\mcs@ts@k{\protect\numberline{\thesection}\mcs@ts@short}}
+    {\phantomsection\def\mcs@ts@k{\mcs@ts@short}}%
+  \addcontentsline{toc}{section}{\mcs@ts@k}%
+  \mcs@ts@section{#1}%
+  \BookIfValueTF{intro}{{\noindent\itshape\BookValue{intro}\par}}{}}
+\BookDeclareRenderer[ignores={short,number}]{subsection}{%
+  \par\addvspace{8\mcsu}{\mcs@type{h-sans}\color{mcsAccent}\parskip\z@\interlinepenalty\@M\noindent#1\par}\nobreak\mcs@headingafter}
+
+%% --- khối đứng liền: gom nội dung rồi vẽ khung. Khối cao hơn một cột thì tách thành nhiều khung ---
+\newbox\mcs@ts@body \newbox\mcs@ts@part
+\newif\ifmcs@ts@boxed
+\newcommand\mcs@ts@limit{1150\mcsu}
+\newcommand\mcs@ts@open[1]{% rộng phần chữ
+  \par\setbox\mcs@ts@body\vbox\bgroup\hsize=\dimexpr#1\relax\linewidth\hsize\columnwidth\hsize
+    \parindent\z@\leftskip\z@skip\parskip\mcs@d{vr/item}\relax\mcs@ts@boxedtrue\mcs@ts@loose
+    \mcs@type{body}\color@begingroup\color{black}}
+\newcommand\mcs@ts@close[1]{% lệnh vẽ một khung quanh \mcs@ts@part
+    \par\color@endgroup\egroup
+  \@tempdima=\dimexpr\mcs@ts@limit\relax\mcs@ts@pieces{#1}}
+\newcommand\mcs@ts@pieces[1]{%
+  \splittopskip17\mcsu\splitmaxdepth6\mcsu\vbadness\@M
+  \@whiledim\dimexpr\ht\mcs@ts@body+\dp\mcs@ts@body\relax>\@tempdima\do{%
+    \setbox\mcs@ts@part\vsplit\mcs@ts@body to\@tempdima \setbox\mcs@ts@part\vbox{\unvbox\mcs@ts@part}#1%
+    \@tempdima=\dimexpr\mcs@ts@limit\relax}%
+  \setbox\mcs@ts@part\box\mcs@ts@body #1}
+% Gói trừ sẵn khoảng cách đoạn sau tên mục; khối không có khoảng ấy nên bù lại.
+\newcommand\mcs@ts@afterhead{\par\ifdim\lastskip<\z@\vskip-\lastskip\fi}
+\newcommand\mcs@ts@place[1]{\mcs@ts@afterhead\vskip24\mcsu\mcs@placeblock{#1}\vskip8\mcsu}
+
+% khung viền màu nhấn với thẻ tên đặc, như hộp "Before you start" và mục tiêu của gói
+\newcommand\mcs@ts@tabtype{extab}
+\newcommand\mcs@ts@tabh{33}\newcommand\mcs@ts@tabbase{23}\newcommand\mcs@ts@tabout{9}\newcommand\mcs@ts@radius{26}
+\newcommand\mcs@ts@pad{\mcs@d{ex/pad}}
+\newcommand\mcs@ts@draw[2]{% nền, tên trên thẻ
+  \edef\mcs@ts@W{\mcs@ts@units{\linewidth}}%
+  \edef\mcs@ts@top{\the\numexpr\mcs@ts@tabh+4\relax}%
+  \edef\mcs@ts@H{\mcs@ts@units{\ht\mcs@ts@part+\dp\mcs@ts@part+(\mcs@ts@top+15)*\mcsu}}%
+  \sbox\mcs@extab{\normalfont\mcs@ts@fit{\linewidth-60\mcsu}{\mcs@type{\mcs@ts@tabtype}\color{white}#2}}%
+  \edef\mcs@ts@tabw{\fpeval{max(150,\mcs@ts@units{\wd\mcs@extab}+2*\mcs@m{ex/tab-pad})}}%
+  \hbox to\linewidth{%
+    \rlap{\smash{\hbox{%
+      \begin{tikzpicture}[x=\mcsu,y=\mcsu,baseline=0pt]
+        \useasboundingbox (0,0) rectangle (0,0);
+        \draw[mcsAccent,fill=#1,line width=\mcs@d{str/frame},rounded corners=\dimexpr\mcs@ts@radius\mcsu\relax]
+          (\mcs@m{str/frame}/2,\mcs@m{str/frame}/2) rectangle (\mcs@ts@W-\mcs@m{str/frame}/2,\mcs@ts@H-\mcs@m{str/frame}/2);
+        \begin{scope}[shift={(-\mcs@ts@tabout,\mcs@ts@H+\mcs@m{ex/tab-up})}]
+          \fill[white,rounded corners=\dimexpr\mcs@d{rad/extab}+\mcs@d{str/halo}\relax]
+            (-\mcs@m{str/halo},\mcs@m{str/halo}) rectangle (\mcs@ts@tabw+\mcs@m{str/halo},-\mcs@ts@tabh-\mcs@m{str/halo});
+          \fill[mcsAccent,rounded corners=\mcs@d{rad/extab}] (0,0) rectangle (\mcs@ts@tabw,-\mcs@ts@tabh);
+          \node[anchor=base west,inner sep=0pt,outer sep=0pt] at (\mcs@m{ex/tab-pad},-\mcs@ts@tabbase) {\usebox\mcs@extab};
+        \end{scope}
+      \end{tikzpicture}}}}%
+    \kern\mcs@ts@pad
+    \vbox to\mcs@ts@H\mcsu{\kern\mcs@ts@top\mcsu\box\mcs@ts@part\vss}\hss}}
+\newcommand\mcs@ts@panel[2]{\mcs@ts@close{\mcs@ts@place{\mcs@ts@draw{#1}{#2}}}}
+\newcommand\mcs@ts@openpanel{\mcs@ts@open{\linewidth-2\dimexpr\mcs@ts@pad\relax}}
+\newcommand\mcs@ts@head{\BookIfValueTF{title}{{\bfseries\BookValue{title}\par}}{}\ignorespaces}
+\newcommand\mcs@ts@upper[1]{\MakeUppercase{#1}}
+
+\BookDeclareRenderer{objectives}
+  {\BookIfAwaitingTF{% khung lớn trên thẻ trắng của trang mở chương, một cột rộng
+      \hsize845\mcsu\linewidth\hsize\columnwidth\hsize
+      \def\mcs@ts@tabtype{boxtab}\def\mcs@ts@tabh{50}\def\mcs@ts@tabbase{36}\def\mcs@ts@tabout{13}\def\mcs@ts@radius{33}\def\mcs@ts@pad{30\mcsu}%
+      \def\mcs@ts@place##1{\global\setbox\mcs@ts@goals\vbox{\kern7\mcsu##1}}%
+      \mcs@ts@openpanel\mcs@type{boxsans}}
+     {\mcs@ts@openpanel}%
+   \global\mcs@colstartfalse\kern-\mcs@d{vr/prelist}\mcs@bullets}
+  {\endmcs@bullets\mcs@ts@panel{mcsPanel}{\BookTitleOrName}}
+\BookDeclareRenderer{definition}{\mcs@ts@openpanel\mcs@ts@head}{\mcs@ts@panel{mcsCheck}{\mcs@ts@upper{\mcs@ts@numbered}}}
+\BookDeclareRenderer{theorem}{\mcs@ts@openpanel\mcs@ts@head}{\mcs@ts@panel{mcsCheck}{\mcs@ts@upper{\mcs@ts@numbered}}}
+\BookDeclareRenderer{concept}{\mcs@ts@openpanel}{\mcs@ts@panel{mcsPanel}{\BookTitleOrName}}
+\BookDeclareRenderer{recall}{\mcs@ts@openpanel}{\mcs@ts@panel{mcsPanel}{\BookTitleOrName}}
+\BookDeclareRenderer{summary}{\mcs@ts@openpanel}{\mcs@ts@panel{mcsPanel}{\BookTitleOrName}}
+\BookDeclareRenderer{proof}
+  {\mcs@ts@run{\BookTitleOrName.}}
+  {\unskip\nobreak\hfill{\color{mcsAccent}\vrule\@width12\mcsu\@height12\mcsu\@depth\z@}\par}
+
+%% --- ví dụ: khung trắng và thẻ viền của gói, đường chấm trước lời giải ---
+\patchcmd\mcs@drawexample{EXAMPLE\kern\mcs@d{ex/tab-space}\themcsexample}
+  {\mcs@ts@fit{\mcs@d{ex/tab-width}-2\dimexpr\mcs@d{ex/tab-pad}\relax+4\mcsu}{\mcs@ts@upper{\mcs@ts@numbered}}}{}
+  {\PackageError{mcs-tsbook}{Khong va duoc the vi du}{}}
+\BookDeclareRenderer{example}
+  {\mcs@ts@open{\mcs@d{geo/column}-2\dimexpr\mcs@d{ex/pad}\relax}\mcs@insideexampletrue\mcs@ts@head}
+  {\mcs@ts@close{\mcs@ts@example}}
+\newcommand\mcs@ts@example{%
+  \setbox\mcs@exbody\vbox{\kern36\mcsu\box\mcs@ts@part}%
+  \mcs@ts@afterhead\vskip22\mcsu\mcs@drawexample{\dimexpr\ht\mcs@exbody+\dp\mcs@exbody+16\mcsu\relax}\vskip8\mcsu}
+
+%% --- ghi chú: ba loại hộp chức năng của gói, tên và biểu tượng theo loại ghi chú ---
+\def\mcs@icon@tsinfo{\fill[white] (0,11) circle [radius=3.4\mcsu] (-3,-13) rectangle (3,5);}
+\def\mcs@icon@tsalert{\fill[white] (0,-11) circle [radius=3.4\mcsu] (-3,-4) rectangle (3,14);}
+\def\mcs@icon@tsbulb{\fill[white] (0,4) circle [radius=9\mcsu] (-4,-10) rectangle (4,-3) (-3,-14) rectangle (3,-11.5);}
+\newcommand\mcs@ts@callname{\mcs@ts@fit{190\mcsu}{\mcs@ts@upper{\BookTitleOrName}}}
+\def\mcs@call@tsnote{{mcs-col-15}{mcs-col-16}{\mcs@ts@callname}{tsinfo}}
+\def\mcs@call@tstip{{mcs-col-17}{mcs-col-18}{\mcs@ts@callname}{tsbulb}}
+\def\mcs@call@tswarning{{mcs-col-19}{mcs-col-20}{\mcs@ts@callname}{tsalert}}
+\def\mcs@callwidth@ts{ts/call}
+% Hộp riêng của gói đặt giữa văn bản Book*: tự cách khối bên cạnh; nhãn theo locale.
+\newif\ifmcs@ts@own
+\newcommand\mcs@ts@gap{\ifmcs@ts@own\else\par\ifdim\lastskip<\z@\vskip-\lastskip\vskip16\mcsu\relax\else\addvspace{16\mcsu}\fi\fi}
+\AddToHook{env/mcscallout/before}{\mcs@ts@gap}\AddToHook{env/mcscallout/after}{\mcs@ts@gap}
+\AddToHook{env/mcsclipping/before}{\mcs@ts@gap}\AddToHook{env/mcsclipping/after}{\mcs@ts@gap}
+\newcommand\mcs@ts@vi[2]{\edef\mcs@ts@k{\BookOption{locale}}\ifdefstring\mcs@ts@k{vi}{#2}{#1}}
+\def\mcs@name@tech{\mcs@ts@vi{TECHNOLOGY}{CÔNG NGHỆ}}
+\def\mcs@name@invest{\mcs@ts@vi{INVESTIGATION}{KHÁM PHÁ}}
+\def\mcs@name@activity{\mcs@ts@vi{ACTIVITY}{HOẠT ĐỘNG}}
+\renewcommand\mcs@name@seealso{\mcs@ts@vi{see also}{xem thêm}}
+\newcommand\mcs@ts@call[2]{%
+  \expandafter\mcssetmetric\expandafter{\expandafter t\expandafter s\expandafter/\expandafter c\expandafter a\expandafter l\expandafter l\expandafter}%
+    \expandafter{\expanded{\mcs@ts@units{\linewidth}}}%
+  \par\vskip8\mcsu\mcs@ts@owntrue
+  \begin{mcscallout}[ts]{ts#1}\mcs@ts@boxedtrue\mcs@ts@loose#2\end{mcscallout}\vskip8\mcsu}
+\BookDeclareRenderer{note}{%
+  \BookCase{kind}{{tip}{\mcs@ts@call{tip}{#1}}{warning}{\mcs@ts@call{warning}{#1}}}{\mcs@ts@call{note}{#1}}}
+\BookDeclareRenderer{cue}
+  {\par\begingroup\mcs@type{call}\color{black}{\mcs@type{call-label}\color{mcsAccent}\BookTitleOrName}\par\nobreak\vskip-\parskip\ignorespaces}
+  {\par\endgroup}
+
+%% --- hình: hình rộng chiếm cả hai cột ở đầu trang ---
+\newcommand\mcs@ts@caption{%
+  {\mcs@type{call}\leavevmode{\mcs@type{call-label}\color{mcsAccent}\mcs@ts@numbered}\BookIfValueTF{caption}{\enspace\BookValue{caption}}{}\par}}
+\newcommand\mcs@ts@center{\parskip\z@\leftskip\z@\@plus1fil\rightskip\z@\@plus1fil\parfillskip\z@\mcs@ts@loose}
+\newif\ifmcs@ts@wide
+\BookDeclareRenderer{figure}
+  {\BookCase{place}{{wide}{\ifmcs@ts@boxed\mcs@ts@widefalse\else\mcs@ts@widetrue\fi}}{\mcs@ts@widefalse}%
+   \ifmcs@ts@wide\@dblfloat{figure}[t]\normalsize\else\par\addvspace{10\mcsu}\begingroup\fi\mcs@ts@center\ignorespaces}
+  {\par\nobreak\vskip8\mcsu\mcs@ts@caption\ifmcs@ts@wide\end@dblfloat\else\endgroup\addvspace{10\mcsu}\fi}
+
+%% --- tập bài: khối nền xám; khối dài tự chia theo chỗ còn lại của cột, như mảnh "continued" của gói ---
+\newcommand\mcs@ts@gray{%
+  \mcs@ts@place{\fboxsep\z@\colorbox{mcs-col-10}{%
+    \vbox{\hsize\linewidth\kern\mcs@d{ex-block/pad}\box\mcs@ts@part\kern\mcs@d{ex-block/pad}}}}}
+\newif\ifmcs@ts@first
+\newcommand\mcs@ts@blocktitle[1]{{\leftskip\mcs@d{ex-block/pad}\relax\noindent#1\par}\nobreak}
+\BookDeclareRenderer[ignores={resume}]{exercise}
+  {\mcs@ts@open{\linewidth}\parskip\z@\rightskip\mcs@d{ex-block/pad}\@plus1fil\relax
+   \mcs@ts@blocktitle{\mcs@type{h-sans}\color{mcsAccent}\mcs@ts@numbered\BookIfValueTF{title}{: \BookValue{title}}{}}%
+   \BookIfValueTF{lead}{\vskip4\mcsu\mcs@ts@blocktitle{\BookValue{lead}}}{}}
+  {\par\color@endgroup\egroup
+   \@tempdima=\ifdim\pagegoal=\maxdimen\textheight\else\dimexpr\pagegoal-\pagetotal\relax\fi
+   \advance\@tempdima-64\mcsu
+   \ifdim\@tempdima<220\mcsu \@tempdima=\dimexpr\mcs@ts@limit\relax\fi
+   \ifdim\@tempdima>\dimexpr\mcs@ts@limit\relax \@tempdima=\dimexpr\mcs@ts@limit\relax\fi
+   \mcs@ts@pieces{\mcs@ts@gray}}
+
+%% --- đề thi: trang có tiêu đề lớn đặc màu ---
+\newcommand\mcs@ts@info[2]{\BookIfValueTF{#1}{\mcs@ts@sep\BookText{#2}: \BookValue{#1}\def\mcs@ts@sep{\quad}}{}}
+\newcommand\mcs@ts@examinfo{{\let\mcs@ts@sep\@empty\noindent\mcs@type{call-label}%
+  \mcs@ts@info{code}{code}\mcs@ts@info{time}{time}\mcs@ts@info{marks}{total}\par}\nobreak}
+\BookDeclareRenderer{exam}
+  {\protected@xdef\mcs@ts@name{\mcs@ts@numbered}\expandafter\mcs@ts@hero@\expandafter{\mcs@ts@name}{filled}{}%
+   \BookIfValueTF{title}{{\mcs@type{h-sans}\color{mcsAccent}\noindent\BookValue{title}\par}\nobreak}{}%
+   \BookIfValueTF{code}{\mcs@ts@examinfo}{\BookIfValueTF{time}{\mcs@ts@examinfo}{\BookIfValueTF{marks}{\mcs@ts@examinfo}{}}}}
+  {\clearpage}
+
+%% --- câu hỏi: số màu nhấn căn phải; câu khó dùng số đóng khung của gói (viền, rồi đặc) ---
+\newcommand\mcs@ts@qnum{\hbox to\mcs@d{q/number-right}{\hss\mcs@type{q-number}\color{mcsAccent}\BookWithValue{number}{\mcs@evendigits}}\hss}
+\newcommand\mcs@ts@qmark{\hbox to\mcs@d{q/stem}{%
+  \BookCase{level}{%
+    {apply}{\kern\mcs@d{q/box-left}\BookWithValue{number}{\mcsqbox}\hss}%
+    {advanced}{\kern\mcs@d{q/box-left}\BookWithValue{number}{\mcsqbox*}\hss}}{\mcs@ts@qnum}}}
+\BookDeclareRenderer{question}
+  {\par\addvspace{\mcs@d{vr/question}}%
+   \begin{list}{}{\leftmargin\mcs@d{q/stem}\labelwidth\mcs@d{q/stem}\labelsep\z@\topsep\z@\partopsep\z@\parsep\z@\itemsep\z@
+     \itemindent\z@\listparindent\z@\let\makelabel\@firstofone}\item[\mcs@ts@qmark]%
+   \BookIfValueTF{marks}{[\BookValue{marks}]\enspace}{}\BookIfValueTF{title}{{\bfseries\BookValue{title}.}\ }{}\ignorespaces}
+  {\end{list}}
+\BookDeclareRenderer{parts}
+  {\begin{enumerate}[label={\mcs@type{q-label}\alph*},align=left,leftmargin=34\mcsu,labelwidth=34\mcsu,labelsep=0pt,labelindent=0pt]}
+  {\end{enumerate}}
+\newcommand\mcs@ts@key[1]{{\fboxsep3\mcsu\colorbox{mcsAccent}{\mcs@type{q-label}\color{white}#1}}}
+\newcommand\mcs@ts@mcq[2]{%
+  \BookPlaceChoice{4}{\makebox[34\mcsu][l]{\BookIfTrueTF{state}{\mcs@ts@key{#1}}{{\mcs@type{q-label}#1}}}}{#2}}
+\newcommand\mcs@ts@tf[3]{%
+  \BookPlaceChoice{1}{\makebox[34\mcsu][l]{{\mcs@type{q-label}#1}}}{#3\ifblank{#2}{}{ {\mcs@type{q-label}\color{mcsAccent}(\BookText{#2})}}}}
+\BookDeclareRenderer{choice}{%
+  \BookCase{kind}{{tf}{\BookWithValue{state}{\BookWithValue{number}{\mcs@ts@tf}}{#1}}}
+    {\BookWithValue{number}{\mcs@ts@mcq}{#1}}}
+
+%% --- gợi ý, đáp án, lời giải ---
+\newcommand\mcs@ts@small[1]{\par\vskip4\mcsu\noindent{\mcs@type{q-label}\color{mcsAccent}#1}\enspace\ignorespaces}
+\newcommand\mcs@ts@soltitle{\BookName\BookIfValueTF{title}{ (\BookValue{title})}{}}
+\BookDeclareRenderer{hint}{\mcs@ts@small{\BookTitleOrName}\itshape}{\par}
+\BookDeclareRenderer{answer}{\mcs@ts@small{\BookName}#1\par}
+\BookDeclareRenderer{solution}{%
+  \BookCase{owner}{{question}{\mcs@ts@small{\mcs@ts@soltitle}#1\par}}
+    {\mcs@solution\mcs@runin{\mcs@ts@soltitle.}\ \ignorespaces#1\par}}
+\newcommand\mcs@ts@setname[1]{\par\addvspace{12\mcsu}{\mcs@type{h-sans}\color{mcsAccent}\noindent#1\par}\nobreak}
+\newcommand\mcs@ts@back[1]{{\mcs@ts@herotitled{filled}{back}\parskip\mcs@d{vr/item}\relax#1\clearpage}}
+\BookDeclareRenderer{solutions}{%
+  \mcs@ts@back{\BookMapSolutions{%
+    \ifblank{##1}{}{\mcs@ts@setname{##1}}%
+    \par\noindent{\mcs@type{q-label}\color{mcsAccent}##2.}\enspace\ifblank{##3}{}{\textit{(##3)}\ }\ignorespaces##4\par}}}
+\BookDeclareRenderer{answers}{%
+  \mcs@ts@back{\BookMapAnswers{%
+    \ifblank{##1}{}{\mcs@ts@setname{##1}}%
+    \par\noindent\hangindent40\mcsu\hb@xt@40\mcsu{\mcs@type{q-label}\color{mcsAccent}##2\hss}##3\par}}}
+\endinput

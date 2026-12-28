@@ -1,0 +1,92 @@
+%% cn-design.sty -- notebook-07-cornell: phông chữ và bảng màu
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesExplPackage{cn-design}{2026/11/17}{3.0}{notebook-07-cornell: design}
+
+%% ----------------------------------------------------------------------
+%% 2. Engine / fonts
+%% ----------------------------------------------------------------------
+\RequirePackage{iftex}
+\sys_if_engine_pdftex:TF
+  {
+    \file_if_exist:nTF { t5enc.def }
+      { \RequirePackage[T5]{fontenc} }
+      {
+        \RequirePackage[T1]{fontenc}
+        \PackageWarning{notebook-07-cornell}
+          { T5~encoding~not~found;~Vietnamese~needs~XeLaTeX/LuaLaTeX~here }
+      }
+    \file_if_exist:nT { lmodern.sty } { \RequirePackage{lmodern} }
+  }
+  {
+    \RequirePackage{fontspec}
+    \str_if_eq:VnT \g__cn_fontsetup_str { auto }
+      {
+        \setmainfont{Latin~Modern~Roman}
+        \setsansfont{Latin~Modern~Sans}
+        \setmonofont{Latin~Modern~Mono}
+      }
+  }
+\RequirePackage{amsmath,fancyvrb}
+\@ifpackageloaded{unicode-math}{}{\RequirePackage{amssymb}}
+
+%% ----------------------------------------------------------------------
+%% 3. Obsidian & Slate palette
+%% ----------------------------------------------------------------------
+\RequirePackage{xcolor,colortbl}
+\tl_gset:Ne \g__cn_screen_color_model_tl { \XC@tgt@mod{natural} }
+\cs_new_protected:Npn \__cn_theme_color:nnn #1#2#3
+  {
+    \bool_if:NTF \g__cn_bw_bool
+      { \definecolor{cn#1}{HTML}{#3} }
+      { \definecolor{cn#1}{HTML}{#2} }
+  }
+\cs_new_protected:Npn \__cn_palette_apply:
+  {
+    \group_begin:
+      \globalcolorstrue
+      \selectcolormodel{natural}
+      \__cn_theme_color:nnn { Primary } { 18181B } { 000000 }
+      \__cn_theme_color:nnn { Accent } { 4F46E5 } { 1F2937 }
+      \__cn_theme_color:nnn { Warn } { B45309 } { 374151 }
+      \__cn_theme_color:nnn { WarnBg } { FFFBEB } { F7F7F7 }
+      \__cn_theme_color:nnn { Grid } { E4E4E7 } { D1D5DB }
+      \__cn_theme_color:nnn { Faint } { FAFAFA } { FAFAFA }
+      \__cn_theme_color:nnn { Muted } { 52525B } { 414141 }
+      \__cn_theme_color:nnn { Cream } { FAF8F5 } { FFFFFF }
+      \__cn_theme_color:nnn { Ink } { 0B0C10 } { 000000 }
+      \__cn_theme_color:nnn { Ivory } { F4F4F6 } { 000000 }
+      \__cn_theme_color:nnn { Gold } { D4AF37 } { 000000 }
+      \__cn_theme_color:nnn { Navy } { 0F172A } { FFFFFF }
+      \__cn_theme_color:nnn { Cyan } { 38BDF8 } { 686868 }
+      \__cn_theme_color:nnn { Amber } { F59E0B } { 000000 }
+      \__cn_theme_color:nnn { TabIdle } { F4F4F5 } { F4F4F4 }
+      \__cn_theme_color:nnn { Emerald } { 047857 } { 3A3A3A }
+      \__cn_theme_color:nnn { Crimson } { BE123C } { 2B2B2B }
+      \__cn_theme_color:nnn { Keycap } { 27272A } { FFFFFF }
+      \__cn_theme_color:nnn { PanelText } { FFFFFF } { 000000 }
+      \__cn_theme_color:nnn { PanelWarn } { FBBF24 } { 000000 }
+      \__cn_theme_color:nnn { CoverMuted } { C6C8D0 } { 414141 }
+      \__cn_theme_color:nnn { BlueprintLine } { FFFFFF } { 000000 }
+      \__cn_theme_color:nnn { BlueprintMuted } { B9BDCB } { 414141 }
+      \__cn_theme_color:nnn { BlueprintDetail } { 959BA7 } { 414141 }
+      \colorlet{cnGridStrong}{cnGrid!72!cnPrimary}
+    \group_end:
+    \bool_if:NTF \g__cn_bw_bool
+      { \selectcolormodel{gray} }
+      { \exp_args:NV \selectcolormodel \g__cn_screen_color_model_tl }
+    % cnsetup changes document-wide state even when called in a group.
+    \cs_gset_eq:NN \XC@tgt@mod \XC@tgt@mod
+    \cs_gset_eq:NN \ifconvertcolorsD \ifconvertcolorsD
+    \cs_gset_eq:NN \ifconvertcolorsU \ifconvertcolorsU
+  }
+\bool_gset_true:N \g__cn_palette_ready_bool
+\__cn_palette_apply:
+
+\tikzset{
+  cornell~panel/.code={
+    \bool_if:NTF \g__cn_bw_bool
+      { \pgfkeysalso{fill=white,draw=cnPrimary,line~width=0.9pt} }
+      { \pgfkeysalso{fill=#1} }
+  }
+}
+\endinput

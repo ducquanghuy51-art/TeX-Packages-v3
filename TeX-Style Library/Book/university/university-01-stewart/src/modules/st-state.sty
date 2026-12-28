@@ -1,0 +1,151 @@
+%% st-state.sty -- university-01-stewart: trạng thái sách, đánh số, tham chiếu
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{st-state}[2026/11/04 v4.11 university-01-stewart: state]
+
+%% ============================================================================
+%% [M05] TRẠNG THÁI SÁCH, ĐÁNH SỐ VÀ THAM CHIẾU
+%% Vai trò: Trạng thái dùng chung và chính sách số.
+%% Công khai: stsetbook, stnumbering, stresetex, stresethm, stthm*; stqref; công tắc đáp án/full.
+%% Sở hữu: Tiêu đề sách/chương/bài; stex, stthm, stq, stanchor; công tắc chế độ.
+%% Phụ thuộc: M01--M04; định danh PDF hoàn tất M14.
+%% Kiểm chứng: Ba chính sách số, đặt lại số, tham chiếu duy nhất.
+%% ============================================================================
+
+% -- [05.01] Trạng thái sách
+\newif\ifst@frontmatter
+\newif\ifst@mainmatter
+\gdef\st@booktitle{Toán học THPT\ \textperiodcentered\ Chương trình 2025+}
+\gdef\st@chapnum{}
+\gdef\st@chaptitle{}
+\gdef\st@secnum{}
+\gdef\st@sectitle{}
+\newcommand*{\st@setbook}[1]{\gdef\st@booktitle{#1}}
+
+% -- [05.01b] Bảng nhãn in sẵn
+% \st@setlabel{khoa}{chu} doi mot nhan; chu viet dung nhu khi in ra. Adapter tsbook dung bang nay de doi ngon ngu.
+\newcommand*{\st@setlabel}[2]{\expandafter\def\csname st@lab@#1\endcsname{#2}}
+\newcommand*{\st@lab}[1]{\csname st@lab@#1\endcsname}
+\st@setlabel{chapter}{CHƯƠNG}            \st@setlabel{application}{ỨNG DỤNG THỰC TẾ}
+\st@setlabel{contents}{Mục lục}          \st@setlabel{contentstop}{NỘI DUNG SÁCH}
+\st@setlabel{author}{TÁC GIẢ}            \st@setlabel{objectives}{MỤC TIÊU BÀI HỌC}
+\st@setlabel{definition}{ĐỊNH NGHĨA}     \st@setlabel{theorem}{ĐỊNH LÝ}
+\st@setlabel{corollary}{HỆ QUẢ}          \st@setlabel{property}{TÍNH CHẤT}
+\st@setlabel{proof}{CHỨNG MINH}          \st@setlabel{discovery}{KHÁM PHÁ}
+\st@setlabel{example}{VÍ DỤ}             \st@setlabel{solution}{LỜI GIẢI}
+\st@setlabel{solutioncont}{Lời giải tiếp}
+\st@setlabel{exercises}{BÀI TẬP}         \st@setlabel{exercisestoc}{Bài tập}
+\st@setlabel{exercisestag}{RÈN LUYỆN \textperiodcentered\ CẤU TRÚC ĐỀ 2025+}
+\st@setlabel{true}{ĐÚNG}                 \st@setlabel{false}{SAI}
+\st@setlabel{truechip}{Đ}                \st@setlabel{falsechip}{S}
+\st@setlabel{truefalse}{CHỌN ĐÚNG HOẶC SAI CHO MỖI Ý}
+% nhãn của các thành phần riêng
+\st@setlabel{figure}{Hình}
+\st@setlabel{bio}{TIỂU SỬ}
+\st@setlabel{modeling}{MÔ HÌNH HÓA}
+\st@setlabel{fieldVL}{VẬT LÝ HỌC}
+\st@setlabel{fieldSH}{SINH HỌC}
+\st@setlabel{fieldKY}{KỸ THUẬT}
+\st@setlabel{fieldKT}{KINH TẾ HỌC}
+\st@setlabel{phase}{GIAI ĐOẠN}
+\st@setlabel{project}{DỰ ÁN ỨNG DỤNG}
+\st@setlabel{strategy}{PHƯƠNG PHÁP GIẢI TỪNG BƯỚC}
+\st@setlabel{wrong}{CÁCH HIỂU SAI}
+\st@setlabel{right}{CÁCH HIỂU ĐÚNG}
+\st@setlabel{why}{VÌ SAO?}
+\st@setlabel{pitfall}{SAI LẦM THƯỜNG GẶP}
+\st@setlabel{casio}{BẤM MÁY CASIO}
+\st@setlabel{quicktip}{MẸO GIẢI NHANH \textperiodcentered\ TRẮC NGHIỆM / CASIO}
+\st@setlabel{mindmap}{Sơ đồ tư duy tổng kết chương}
+\st@setlabel{mindmaptag}{KHỐI 2 \textperiodcentered\ HỆ THỐNG HÓA KIẾN THỨC}
+\st@setlabel{concepts}{Khái niệm \& Công thức cốt lõi (Concept Check)}
+\st@setlabel{conceptstag}{KHỐI 1 \textperiodcentered\ TỰ KIỂM TRA}
+\st@setlabel{conclusion}{Kết luận}
+\st@setlabel{thinkingcaps}{TƯ DUY}
+\st@setlabel{thinking}{Tư duy}
+\st@setlabel{practice}{LUYỆN TẬP}
+\st@setlabel{practiceanswer}{ĐÁP SỐ}
+\st@setlabel{formula}{Công thức}
+\st@setlabel{icongraph}{Vẽ hoặc đọc đồ thị}
+\st@setlabel{iconcas}{Dùng máy tính cầm tay}
+\st@setlabel{iconreal}{Ứng dụng thực tế}
+\st@setlabel{review}{Tổng kết chương}
+\st@setlabel{reviewnum}{TK}
+\st@setlabel{reviewlead}{Hãy tự trả lời mọi câu hỏi và hoàn thiện hai khối dưới đây trước khi tra cứu đáp án.}
+\st@setlabel{reviewend}{Hoàn thành hai khối trên rồi mới đối chiếu đáp án.}
+
+% -- [05.02] Chính sách số
+% Shared numbering policy. User labels remain semantic keys independent of order.
+\def\st@numbering{section}
+\def\st@thmpolicy{}% empty = inherit shared policy
+\newcounter{stanchor}
+\newcounter{stchapterid}
+\newcounter{stsectionid}
+\newcounter{stformula}
+\renewcommand*{\thestchapterid}{\st@chapnum}
+\renewcommand*{\thestsectionid}{\st@secnum}
+\def\st@numbersection{section}
+\def\st@numberchapter{chapter}
+\newcommand*{\st@numberprefix}{%
+  \ifx\st@numbering\st@numbersection
+    \ifx\st@secnum\@empty
+      \ifx\st@chapnum\@empty\else\st@chapnum.\fi
+    \else\st@secnum.\fi
+  \else\ifx\st@numbering\st@numberchapter
+    \ifx\st@chapnum\@empty\else\st@chapnum.\fi
+  \fi\fi}
+\renewcommand*{\theequation}{\st@numberprefix\arabic{equation}}
+\renewcommand*{\thestformula}{\theequation}
+\newcommand*{\st@do@numbering}[1]{%
+  \ifstrequal{#1}{section}{\gdef\st@numbering{section}}{%
+  \ifstrequal{#1}{chapter}{\gdef\st@numbering{chapter}}{%
+  \ifstrequal{#1}{continuous}{\gdef\st@numbering{continuous}}{%
+    \PackageError{university-01-stewart}{Unknown numbering policy #1}{Use section, chapter or continuous.}}}}}
+\newcommand*{\st@resetnumbers}[1]{%
+  \ifdefstring{\st@numbering}{#1}{\setcounter{stex}{0}\setcounter{stformula}{0}\setcounter{equation}{0}}{}%
+  \ifdefempty{\st@thmpolicy}{%
+    \ifdefstring{\st@numbering}{#1}{\setcounter{stthm}{0}}{}%
+  }{\ifdefstring{\st@thmpolicy}{#1}{\setcounter{stthm}{0}}{}}}
+\gdef\st@parttitle{}
+\newcommand*{\st@qref}[1]{\hyperref[#1]{\nameref*{#1}}}
+
+% -- [05.03] Bộ đếm ví dụ
+\newcounter{stex}
+\renewcommand*{\thestex}{\st@numberprefix\arabic{stex}}
+\newcommand*{\st@resetex}{\setcounter{stex}{0}}
+\newif\ifst@solended
+
+% -- [05.04] Bộ đếm lý thuyết
+%% ---- 27. Counter, numbering style -------------------------------------------
+\newcounter{stthm}
+\newcommand*{\st@thmsectionnumbers}{\gdef\st@thmpolicy{section}}
+\newcommand*{\st@thmplainnumbers}{\gdef\st@thmpolicy{continuous}}
+\renewcommand{\thestthm}{%
+  \ifx\st@thmpolicy\@empty\st@numberprefix
+  \else\ifx\st@thmpolicy\st@numbersection
+    \ifx\st@secnum\@empty\else\st@secnum.\fi
+  \fi\fi\arabic{stthm}}
+\newcommand*{\st@resethm}{\setcounter{stthm}{0}}
+
+% -- [05.05] Bộ đếm câu và dấu trang
+%% ---- 41. Counters, switches -------------------------------------------------
+\newcounter{stbookmarkid}
+\newcommand*{\st@bookmark}[2]{%
+  \stepcounter{stbookmarkid}\pdfbookmark[#1]{#2}{stnav:\arabic{stbookmarkid}}}
+\newcounter{stq}
+\renewcommand{\thestq}{\arabic{stq}}
+
+% -- [05.06] Công tắc chế độ
+\newif\ifst@showans
+\newcommand*{\st@showanswers}{\global\st@showanstrue}
+\newcommand*{\st@hideanswers}{\global\st@showansfalse}
+
+% package option mode=teacher|keyonly  (see M01)
+\newif\ifst@teacher
+\newif\ifst@keyonly
+\ifdefstring{\st@mode}{teacher}{\st@teachertrue\st@showanswers}{}
+\ifdefstring{\st@mode}{keyonly}{\st@keyonlytrue}{}
+
+\newif\ifst@exfull
+\newcommand*{\st@exfullon}{\global\st@exfulltrue}
+\newcommand*{\st@exfulloff}{\global\st@exfullfalse}
+\endinput

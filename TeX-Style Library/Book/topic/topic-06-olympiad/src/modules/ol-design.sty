@@ -1,0 +1,122 @@
+%% ol-design.sty -- topic-06-olympiad: phông chữ, bảng màu, khổ giấy
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ol-design}[2026/11/16 v3.1.1 topic-06-olympiad: design]
+
+%% --------------------------------------------------------------------------
+%% 1. FONT: COMPUTER MODERN / LATIN MODERN + T5 (tiếng Việt)
+%% --------------------------------------------------------------------------
+% [Phase 1.E] Ba nhánh theo engine (module sys): pdfTeX = T5 + Latin Modern Type 1;
+% XeTeX / LuaTeX = Latin Modern OpenType + unicode-math.
+\ol@ifpdftex{%
+  \RequirePackage[T5]{fontenc}
+  \RequirePackage{lmodern}
+  \RequirePackage{amsmath,amssymb,mathtools,bm,mathrsfs}
+  % [v2.1 · P0·U14] ursfs.fd chỉ có cỡ 5-10 pt nên cỡ lớn (tiêu đề 22 pt) báo "Font shape ... not available".
+  % Nạp sẵn .fd rồi khai báo lại: cỡ >= 10 pt dùng rsfs10 phóng theo cỡ.
+  \input{ursfs.fd}
+  \DeclareFontShape{U}{rsfs}{m}{n}{<5><6>rsfs5<7>rsfs7<8->rsfs10}{}
+  \RequirePackage[tracking=true]{microtype}
+  \newcommand{\ol@track}[1]{\textls[60]{#1}}
+}{%
+  % XeTeX và LuaTeX: Latin Modern dạng OpenType.
+  \RequirePackage{amsmath,mathtools}
+  \RequirePackage{unicode-math}
+  \setmainfont{Latin Modern Roman}
+  \setsansfont{Latin Modern Sans}
+  \setmonofont{Latin Modern Mono}
+  \setmathfont{Latin Modern Math}
+  % [Phase 1.E] \bm = chữ đậm NGHIÊNG (như gói bm ở pdfTeX), không phải \mathbf đứng.
+  \providecommand{\bm}[1]{\mathbfit{#1}}
+  \ol@ifluatex{%
+    \RequirePackage[tracking=true]{microtype}
+    \newcommand{\ol@track}[1]{\textls[60]{#1}}
+  }{%
+    \RequirePackage{microtype}
+    \newcommand{\ol@track}[1]{#1}
+  }%
+}
+\RequirePackage{amsthm}
+
+%% --------------------------------------------------------------------------
+%% 2. BẢNG MÀU HỌC THUẬT (Academic Palette)
+%% --------------------------------------------------------------------------
+\RequirePackage{xcolor}
+% [Phase 2.A.1] Bảng màu được định nghĩa MỘT lần, SAU khi đã biết theme; không còn định nghĩa lại ở cuối tệp.
+%   4 màu "mực": olNavy (cấu trúc), olCrimson (nhấn/Định lý), olTeal (hỗ trợ/Bổ đề), olSlate (phụ).
+%   Giá trị 6 màu gốc nằm ở khoá l3keys module `topic-06-olympiad / palette` (đầu tệp).
+%   Màu nền ngữ nghĩa olBg*, olTint*, olKey*, olTitleBox*: ở theme classicbw đều trắng/đen để không còn mảng xám.
+\newcommand{\ol@definepalette}{%
+  \ol@applypalettekeys% [Phase 2.A.2] 6 màu gốc đặt qua khoá l3keys (theme + palette={...} của người dùng)
+  \ol@ifpagecolor{\colorlet{olPaper}{olIvory}\pagecolor{olIvory}}{\colorlet{olPaper}{white}}%
+  % --- màu nền/khung ngữ nghĩa (theme màu: tint của màu mực; classicbw: trắng hoặc mực) ---
+  \ol@ifbw{%
+    \colorlet{olBgCrimson}{white}\colorlet{olBgTeal}{white}\colorlet{olBgNavy}{white}\colorlet{olBgSlate}{white}%
+    \colorlet{olBgTitle}{white}\colorlet{olBgPost}{white}\colorlet{olClaimBg}{white}%
+    \colorlet{olBgZebra}{white}\colorlet{olBgHead}{white}%
+    \colorlet{olFramePost}{olNavy}\colorlet{olTitleBoxBg}{white}\colorlet{olTitleBoxFg}{olNavy}\colorlet{olTitleBoxFrame}{olNavy}%
+    \colorlet{olKeyBg}{white}\colorlet{olKeyFg}{olNavy}\colorlet{olKeyFrame}{olNavy}%
+    \colorlet{olBandBg}{white}\colorlet{olBandFg}{olNavy}\colorlet{olFillPoly}{white}%
+  }{%
+    \colorlet{olBgCrimson}{olCrimson!3!olIvory}\colorlet{olBgTeal}{olTeal!3!white}%
+    \colorlet{olBgNavy}{olNavy!3!white}\colorlet{olBgSlate}{olSlate!3!white}%
+    \colorlet{olBgTitle}{olNavy!8}\colorlet{olBgPost}{olSlate!4!white}\colorlet{olClaimBg}{olSlate!6!white}%
+    \colorlet{olBgZebra}{olNavy!4}\colorlet{olBgHead}{olSlate!10}%
+    \colorlet{olFramePost}{olSlate!50}\colorlet{olTitleBoxBg}{olSlate}\colorlet{olTitleBoxFg}{white}\colorlet{olTitleBoxFrame}{olSlate}%
+    \colorlet{olKeyBg}{olCrimson}\colorlet{olKeyFg}{white}\colorlet{olKeyFrame}{olCrimson}%
+    \colorlet{olBandBg}{olNavy}\colorlet{olBandFg}{white}\colorlet{olFillPoly}{olNavy!7}%
+  }%
+}
+\ol@definepalette
+% Độ dày viền tiêu đề nổi: theme màu = 0 (tô nền), classicbw = viền mảnh.
+\newcommand{\ol@titlerule}{\ol@ifbw{0.5pt}{0pt}}
+
+%% --------------------------------------------------------------------------
+%% 3. KHỔ GIẤY, GIÃN DÒNG, KHOẢNG CÁCH CÔNG THỨC
+%% --------------------------------------------------------------------------
+\RequirePackage[a4paper,left=2.5cm,right=2.5cm,top=2.6cm,bottom=2.6cm,%
+  headheight=14pt,headsep=0.55cm,footskip=1.1cm]{geometry}
+\ExplSyntaxOn
+\str_case:VnT \l__ol_paper_str
+  {
+    { a5 } { \tl_set:Nn \l_tmpa_tl { a5paper,left=1.6cm,right=1.6cm,top=2cm,bottom=1.9cm,footskip=0.9cm } }
+    { b5 } { \tl_set:Nn \l_tmpa_tl { b5paper,left=2cm,right=2cm,top=2.2cm,bottom=2.2cm } }
+    { letter } { \tl_set:Nn \l_tmpa_tl { letterpaper } }
+  }
+  { \exp_args:NV \geometry \l_tmpa_tl }
+\ExplSyntaxOff
+\linespread{1.18}
+\setlength{\parindent}{1.4em}
+\setlength{\parskip}{0pt plus 0.4pt}
+\setlength{\jot}{4pt}
+\allowdisplaybreaks[1]
+\widowpenalty=10000
+\clubpenalty=10000
+\hyphenpenalty=10000      % tiếng Việt đơn âm tiết: không ngắt từ
+\exhyphenpenalty=10000
+\emergencystretch=2em
+\newcommand{\ol@setdispskips}{%
+  \setlength{\abovedisplayskip}{10pt plus 3pt minus 5pt}%
+  \setlength{\belowdisplayskip}{10pt plus 3pt minus 5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayshortskip}{8pt plus 2pt minus 3pt}%
+}
+% Hook cmd/ chỉ có hiệu lực từ \begin{document}; lần \normalsize đầu tiên cần đặt tay.
+\AddToHook{cmd/normalsize/after}{\ol@setdispskips}
+\AtBeginDocument{\ol@setdispskips}
+\numberwithin{equation}{section}
+
+%% Tên gọi tiếng Việt
+\renewcommand{\proofname}{Chứng minh}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\providecommand{\refname}{}% [Phase 1.F] lớp book/report không có \refname (dùng \bibname)
+\renewcommand{\refname}{\ol@tx{refname}{Tài liệu tham khảo}}
+\ifdefined\bibname\renewcommand{\bibname}{Tài liệu tham khảo}\fi
+
+%% Danh sách
+\RequirePackage{enumitem}
+\setlist[enumerate,1]{label=\textcolor{olNavy}{\textbf{(\arabic*)}},leftmargin=2.4em,itemsep=2pt,topsep=4pt}
+\setlist[enumerate,2]{label=\textcolor{olNavy}{(\alph*)},leftmargin=2.2em,itemsep=1pt,topsep=2pt}
+\setlist[itemize,1]{label=\textcolor{olCrimson}{$\bullet$},leftmargin=2em,itemsep=2pt,topsep=4pt}
+\endinput

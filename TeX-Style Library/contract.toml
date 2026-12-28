@@ -1,0 +1,310 @@
+# Hợp đồng lệnh Book* v2: nơi DUY NHẤT khai báo lệnh, khóa, mặc định (plan-015, mục 4 và 7).
+# Sửa xong chạy: python tools/check.py contract   (sinh lại core/def/tsbook-contract.def và core/docs/contract.md)
+#
+# Kiểu khóa: text · label · bool · choice (kèm values) · number (auto | none | số nguyên) · dim
+# counter: bộ đếm của lõi; scope: phạm vi đánh số lại (book · chapter · section · set = trong một tập bài hoặc một đề)
+
+version = "2.0"
+
+# --- tùy chọn chung -------------------------------------------------------------------------------
+# when = "load": chỉ đặt ở \documentclass; when = "any": đặt được cả bằng \BookSetup.
+
+[options]
+style     = { type = "text", default = "none", when = "load", about = "định danh gói style; none là bản dự phòng của lõi" }
+theme     = { type = "text", default = "default", when = "any", about = "bảng màu của gói" }
+mode      = { type = "choice", values = ["student", "teacher", "keyonly"], default = "student", when = "any", about = "bản cho học sinh, bản giáo viên, bản chỉ kèm đáp án" }
+solutions = { type = "choice", values = ["auto", "inline", "end", "hide"], default = "auto", when = "any", about = "lời giải của câu hỏi; auto: theo mode" }
+answers   = { type = "choice", values = ["auto", "inline", "end", "hide"], default = "auto", when = "any", about = "đáp án ngắn; auto: theo mode" }
+output    = { type = "choice", values = ["screen", "print"], default = "screen", when = "load", about = "đọc trên màn hình hay in" }
+locale    = { type = "choice", values = ["vi", "en"], default = "vi", when = "any", about = "ngôn ngữ của các nhãn" }
+paper     = { type = "text", default = "auto", when = "load", about = "khổ giấy: auto (theo gói), a4, a5, b5, letter hoặc khổ riêng của gói" }
+fonts     = { type = "choice", values = ["free", "licensed"], default = "free", when = "load", about = "phông tự do hay phông bản quyền" }
+draft     = { type = "bool", default = "false", when = "load", about = "tắt trang trí nặng" }
+title     = { type = "text", default = "", when = "any", about = "tên sách" }
+subtitle  = { type = "text", default = "", when = "any", about = "tên phụ" }
+author    = { type = "text", default = "", when = "any", about = "tác giả" }
+publisher = { type = "text", default = "", when = "any", about = "nơi phát hành" }
+year      = { type = "text", default = "", when = "any", about = "năm" }
+
+# --- tài liệu và phân mục -------------------------------------------------------------------------
+
+[component.cover]
+command = "BookCover"
+form = "command"
+level = "core"
+about = "bìa; khóa bỏ trống lấy từ \\BookSetup"
+[component.cover.keys]
+title     = { type = "text" }
+subtitle  = { type = "text" }
+author    = { type = "text" }
+publisher = { type = "text" }
+year      = { type = "text" }
+
+[component.toc]
+command = "BookToc"
+form = "command"
+level = "core"
+about = "mục lục"
+[component.toc.keys]
+title = { type = "text" }
+
+[component.chapter]
+command = "BookChapter"
+form = "content"
+level = "core"
+counter = "chapter"
+scope = "book"
+about = "mở chương; nội dung là tên chương"
+[component.chapter.keys]
+short  = { type = "text", about = "tên ngắn cho đầu trang và mục lục" }
+number = { type = "number", default = "auto" }
+label  = { type = "label" }
+intro  = { type = "text", about = "lời dẫn" }
+image  = { type = "text", about = "tệp ảnh mở chương" }
+
+[component.section]
+command = "BookSection"
+form = "content"
+level = "core"
+counter = "section"
+scope = "chapter"
+about = "mục"
+[component.section.keys]
+short  = { type = "text" }
+number = { type = "number", default = "auto" }
+label  = { type = "label" }
+intro  = { type = "text", about = "lời dẫn" }
+
+[component.subsection]
+command = "BookSubsection"
+form = "content"
+level = "core"
+counter = "subsection"
+scope = "section"
+about = "tiểu mục"
+[component.subsection.keys]
+short  = { type = "text" }
+number = { type = "number", default = "auto" }
+label  = { type = "label" }
+
+[component.ref]
+command = "BookRef"
+form = "content"
+level = "core"
+about = "tham chiếu theo nhãn, ví dụ: Ví dụ 1.2"
+[component.ref.keys]
+form = { type = "choice", values = ["full", "number", "page"], default = "full" }
+
+# --- khối nội dung --------------------------------------------------------------------------------
+
+[component.objectives]
+command = "BookObjectives"
+form = "environment"
+level = "core"
+about = "mục tiêu; mỗi mục tiêu là một \\item"
+[component.objectives.keys]
+title = { type = "text" }
+
+[component.summary]
+command = "BookSummary"
+form = "environment"
+level = "core"
+about = "tóm tắt cuối chương"
+[component.summary.keys]
+title = { type = "text" }
+
+[component.definition]
+command = "BookDefinition"
+form = "environment"
+level = "core"
+counter = "statement"
+scope = "chapter"
+about = "định nghĩa; đếm chung với BookTheorem"
+[component.definition.keys]
+title  = { type = "text" }
+number = { type = "number", default = "auto" }
+label  = { type = "label" }
+
+[component.theorem]
+command = "BookTheorem"
+form = "environment"
+level = "core"
+counter = "statement"
+scope = "chapter"
+about = "định lý và các mệnh đề cùng loại"
+[component.theorem.keys]
+kind   = { type = "choice", values = ["theorem", "lemma", "proposition", "corollary", "property", "rule"], default = "theorem" }
+title  = { type = "text" }
+number = { type = "number", default = "auto" }
+label  = { type = "label" }
+
+[component.proof]
+command = "BookProof"
+form = "environment"
+level = "core"
+about = "chứng minh"
+[component.proof.keys]
+title = { type = "text" }
+
+[component.concept]
+command = "BookConcept"
+form = "environment"
+level = "core"
+about = "kiến thức trọng tâm, không đánh số"
+[component.concept.keys]
+title = { type = "text" }
+
+[component.example]
+command = "BookExample"
+form = "environment"
+level = "core"
+counter = "example"
+scope = "chapter"
+about = "ví dụ có lời giải"
+[component.example.keys]
+title  = { type = "text" }
+number = { type = "number", default = "auto" }
+label  = { type = "label" }
+
+[component.note]
+command = "BookNote"
+form = "content"
+level = "core"
+about = "ghi chú ngắn"
+[component.note.keys]
+kind  = { type = "choice", values = ["note", "tip", "warning"], default = "note" }
+title = { type = "text" }
+
+[component.figure]
+command = "BookFigure"
+form = "environment"
+level = "core"
+counter = "figure"
+scope = "chapter"
+about = "hình"
+[component.figure.keys]
+caption = { type = "text" }
+place   = { type = "choice", values = ["text", "margin", "wide"], default = "text" }
+number  = { type = "number", default = "auto" }
+label   = { type = "label" }
+
+# --- bài tập và lời giải --------------------------------------------------------------------------
+
+[component.exercise]
+command = "BookExercise"
+form = "environment"
+level = "core"
+counter = "exercise"
+scope = "chapter"
+about = "tập bài; câu hỏi bên trong đếm lại từ 1"
+[component.exercise.keys]
+title  = { type = "text" }
+lead   = { type = "text", about = "lời dẫn chung cho các câu" }
+resume = { type = "bool", default = "false", about = "đếm câu tiếp theo tập bài trước" }
+number = { type = "number", default = "auto" }
+label  = { type = "label" }
+
+[component.question]
+command = "BookQuestion"
+form = "environment"
+level = "core"
+counter = "question"
+scope = "set"
+about = "một câu hỏi"
+[component.question.keys]
+type   = { type = "choice", values = ["open", "mcq", "tf", "short", "essay"], default = "open" }
+title  = { type = "text" }
+marks  = { type = "text", about = "điểm" }
+level  = { type = "choice", values = ["none", "recall", "understand", "apply", "advanced"], default = "none", about = "mức độ" }
+number = { type = "number", default = "auto" }
+label  = { type = "label" }
+
+[component.parts]
+command = "BookParts"
+form = "environment"
+level = "core"
+about = "các ý a, b, c; mỗi ý là một \\item"
+[component.parts.keys]
+
+[component.solution]
+command = "BookSolution"
+form = "body"
+level = "core"
+about = "lời giải của ví dụ hoặc câu hỏi chứa nó; không chứa được mã nguyên văn"
+[component.solution.keys]
+title = { type = "text" }
+show  = { type = "choice", values = ["auto", "inline", "end", "hide"], default = "auto", about = "auto: ví dụ luôn in tại chỗ, câu hỏi theo tùy chọn solutions" }
+
+[component.hint]
+command = "BookHint"
+form = "environment"
+level = "core"
+about = "gợi ý"
+[component.hint.keys]
+title = { type = "text" }
+
+[component.answer]
+command = "BookAnswer"
+form = "content"
+level = "core"
+about = "đáp án ngắn của câu hỏi; đặt trong BookQuestion, ngoài BookSolution"
+[component.answer.keys]
+
+[component.solutions]
+command = "BookPrintSolutions"
+form = "command"
+level = "core"
+about = "in các lời giải đã gom, rồi xóa kho"
+[component.solutions.keys]
+title = { type = "text" }
+
+# --- đề thi ---------------------------------------------------------------------------------------
+
+[component.exam]
+command = "BookExam"
+form = "environment"
+level = "exam"
+counter = "exam"
+scope = "book"
+about = "một đề thi; câu hỏi bên trong đếm lại từ 1"
+[component.exam.keys]
+title  = { type = "text" }
+code   = { type = "text", about = "mã đề" }
+time   = { type = "text", about = "thời gian làm bài" }
+marks  = { type = "text", about = "tổng điểm" }
+number = { type = "number", default = "auto" }
+label  = { type = "label" }
+
+[component.choice]
+command = "BookChoice"
+form = "content"
+level = "exam"
+about = "phương án A, B, C... hoặc ý đúng/sai"
+[component.choice.keys]
+correct = { type = "bool", default = "false" }
+
+[component.answers]
+command = "BookPrintAnswers"
+form = "command"
+level = "exam"
+about = "in bảng đáp án đã gom, rồi xóa kho"
+[component.answers.keys]
+title = { type = "text" }
+
+# --- sổ ghi chép ----------------------------------------------------------------------------------
+
+[component.cue]
+command = "BookCue"
+form = "environment"
+level = "notebook"
+about = "câu hỏi gợi nhớ ở cột lề"
+[component.cue.keys]
+title = { type = "text" }
+
+[component.recall]
+command = "BookRecall"
+form = "environment"
+level = "notebook"
+about = "phần tự nhắc lại"
+[component.recall.keys]
+title = { type = "text" }

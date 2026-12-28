@@ -1,0 +1,93 @@
+% =============================================================================
+%  pt-vectors.sty
+%  Phase 3 — Vector illustration pipeline (Steps 3.1 & 3.2)
+%  Shared TikZ arrow styles and helpers for every figure in figures/*.tikz.
+%  Each figure file is a single tikzpicture drawn in millimetres (x=1mm,
+%  y=1mm) with an explicit bounding box, so its width is exact.
+% =============================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{pt-vectors}[2026/11/27 v1.1 vector figure kit]
+
+% package options are handled by pt-tokens (see the list there)
+\DeclareOption*{%
+  \@ifpackageloaded{pt-tokens}%
+    {\PackageWarning{pt-vectors}{Option `\CurrentOption' ignored: pt-tokens is already loaded}}%
+    {\expandafter\PassOptionsToPackage\expandafter{\CurrentOption}{pt-tokens}}%
+}
+\ProcessOptions\relax
+
+\RequirePackage{pt-tokens}
+\RequirePackage{tikz}
+\RequirePackage{graphicx}
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing,shapes.geometric,shapes.misc}
+
+% Figure colours are defined with the other colour tokens in pt-tokens.sty
+
+% -----------------------------------------------------------------------------
+% Arrow styles. Shaft widths follow the plan: base/aux 1.8pt, results 2.1pt.
+% Stealth heads: filled, thin; shown in plan as "filled stealth head".
+% -----------------------------------------------------------------------------
+\tikzset{
+  vbase/.style={-{Stealth[length=\pt@arrowlength,width=\pt@arrowwidth]}, line width=\pt@vecwidth, draw=ptVecBase, line cap=butt},
+  vsum/.style={vbase, draw=ptVecSummary},% result vector in summary figures (D11)
+  vaux/.style={-{Stealth[length=\pt@arrowlength,width=\pt@arrowwidth]}, line width=\pt@vecwidth, draw=ptVecAux, line cap=butt},
+  vorange/.style={-{Stealth[length=\pt@arrowlength,width=\pt@arrowwidth]}, line width=\pt@vecwidth, draw=ptVecOrange, line cap=butt},
+  vres/.style={-{Stealth[length=\pt@arrowresultlength,width=\pt@arrowresultwidth]}, line width=\pt@vecresultwidth, draw=ptVecResult, line cap=butt},
+  vred/.style={-{Stealth[length=\pt@arrowlength,width=\pt@arrowwidth]}, line width=\pt@vecwidth, draw=ptMagenta, line cap=butt},
+  vforce/.style={-{Stealth[length=\pt@arrowlength,width=\pt@arrowwidth]}, line width=\pt@vecforcewidth, draw=ptVecAux, line cap=butt},
+  % annotation styles
+  leader/.style={line width=\pt@strokehair, draw=ptInk},
+  axis/.style={line width=\pt@strokehair, draw=ptInk},
+  refdash/.style={line width=\pt@strokehair, draw=ptInk, dash pattern=on 3pt off 2pt},
+  angarc/.style={line width=\pt@strokehair, draw=ptInk, -{Stealth[length=\pt@arrowsmalllength,width=\pt@arrowsmallwidth]}},
+  % round dots of 1pt with 2pt between them (D08:106)
+  dotcallout/.style={line width=\pt@dotwidth, draw=ptVecAux, line cap=round, dash pattern=on 0.01pt off 2.99pt, -{Stealth[length=\pt@arrowsmalllength,width=\pt@arrowsmallwidth]}},
+  labelserif/.style={font=\pt@setsizetikz},% chữ công thức trong hình
+  labelsans/.style={font=\pt@setsizetikz\pt@fontsans, text=ptInk},
+}
+
+% Helper to set a size inside tikz labels (7.8–8.5pt targets).
+% Nhãn trong hình: 8.5pt; chỉ số trên/dưới 6.5pt, 5.5pt (plan-002 Step 6.1).
+\newcommand{\pt@setsizetikz}{\fontsize{\pt@sizefiglabel}{\pt@leadfiglabel}\selectfont}
+\AtBeginDocument{% read at begin document so that token overrides apply
+\ifpt@mathsizes
+  \DeclareMathSizes{\pt@sizefiglabel}{\pt@sizefiglabel}{\pt@sizefigscript}{\pt@sizefigscriptscript}
+\fi
+}
+
+% \ptfigin{tệp}: nhập hình; nếu rộng hơn dòng thì thu nhỏ vừa dòng (plan-002 Step 6.4).
+\newsavebox{\ptfigbox}
+\newcommand{\ptfigin}[1]{%
+  \sbox{\ptfigbox}{\input{#1}}%
+  \ifdim\wd\ptfigbox>\dimexpr\linewidth+0.05pt\relax
+    % shrinking changes line widths and label sizes: say so
+    \PackageWarning{pt-vectors}{\string\ptfigin: `#1' shrunk to fit}%
+    \resizebox{\linewidth}{!}{\usebox{\ptfigbox}}%
+  \else\usebox{\ptfigbox}\fi
+}
+
+% Figure caption (D04:86, D12 level 8): bold navy number, then the description
+% in regular sans 8.5pt. An empty number is automatic; \label works after it.
+% Usage: \pt@figcaption[prefix, e.g. Figure~]{number}{description}
+\NewDocumentCommand{\pt@figcaption}{O{} m +m}{%
+  \par
+  \ifdefined\pt@number
+    \pt@number{ptfigurenum}{#2}%
+  \else
+    \def\pt@num{#2}%
+  \fi
+  {\pt@setsize{\pt@sizecaption}{\pt@leadcaption}\pt@fontsans\color{ptInk}\raggedright\noindent
+   {\bfseries\color{ptNavy}#1\pt@num}\hspace{5pt}#3\par}%
+}
+
+% Figure caption label: Bold navy number, e.g. \pt@fignumber{1.2}
+% Empty argument: automatic number (needs pt-components).
+\newcommand{\pt@fignumber}[1]{%
+  \ifdefined\pt@number
+    \pt@number{ptfigurenum}{#1}{\pt@fontsans\bfseries\color{ptNavy}Figure \pt@num}%
+  \else
+    {\pt@fontsans\bfseries\color{ptNavy}Figure #1}%
+  \fi
+}
+
+\endinput

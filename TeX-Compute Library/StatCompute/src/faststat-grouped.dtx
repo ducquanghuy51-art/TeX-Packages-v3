@@ -1,0 +1,192 @@
+% \iffalse meta-comment
+% Part of faststat. Typeset through faststat.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Grouped: grouped frequency data}
+%
+% A |Grouped| computes midpoints, widths, total count, mean, interpolated
+% median, modal class, variance, and standard deviation for binned data.
+%
+% \begin{function}{\faststat_grouped_define:}
+%   \begin{syntax}
+%     \cs{faststat_grouped_define:}
+%   \end{syntax}
+%   Stores |bins| and |freqs|. Not expandable.
+% \end{function}
+%
+% \begin{function}{\faststat_grouped_solve:}
+%   \begin{syntax}
+%     \cs{faststat_grouped_solve:}
+%   \end{syntax}
+%   Computes |n|, |midpoints|, |widths|, |mean|, |median|,
+%   |modal-class|, |variance|, and |sd|. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Grouped}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=faststat>
+\tl_new:N \l_@@_gp_bs_tl
+\tl_new:N \l_@@_gp_fs_tl
+\tl_new:N \l_@@_gp_tmp_tl
+\tl_new:N \l_@@_gp_mc_tl
+\seq_new:N \l_@@_gp_bs_seq
+\seq_new:N \l_@@_gp_fs_seq
+\seq_new:N \l_@@_gp_lo_seq
+\seq_new:N \l_@@_gp_md_seq
+\seq_new:N \l_@@_gp_wd_seq
+\seq_new:N \l_@@_gp_dn_seq
+\seq_new:N \l_@@_gp_mt_seq
+\fp_new:N \l_@@_gp_n_fp
+\fp_new:N \l_@@_gp_lo_fp
+\fp_new:N \l_@@_gp_hi_fp
+\fp_new:N \l_@@_gp_sum_fp
+\fp_new:N \l_@@_gp_mn_fp
+\fp_new:N \l_@@_gp_var_fp
+\fp_new:N \l_@@_gp_sd_fp
+\fp_new:N \l_@@_gp_med_fp
+\fp_new:N \l_@@_gp_cum_fp
+\fp_new:N \l_@@_gp_mf_fp
+\fp_new:N \l_@@_gp_f_fp
+\bool_new:N \l_@@_gp_done_bool
+\regex_const:Nn \c_@@_gp_bin_regex
+  { \A (?: \[ | \( ) ( [+\-]? \d+ (?: \. \d+ )? ) [,;]
+    ( [+\-]? \d+ (?: \. \d+ )? ) (?: \] | \) ) \Z }
+\regex_const:Nn \c_@@_gp_all_regex
+  { (?: \[ | \( ) [^\]\)]+ (?: \] | \) ) }
+\cs_new_protected:Npn \faststat_grouped_define:
+  {
+    \tc_key_get:nN { bins } \l_@@_gp_bs_tl
+    \tc_object_put:nV { bins } \l_@@_gp_bs_tl
+    \tc_key_get:nN { freqs } \l_@@_gp_fs_tl
+    \tc_object_put:nV { freqs } \l_@@_gp_fs_tl
+  }
+\cs_new_protected:Npn \faststat_grouped_solve:
+  {
+    \@@_gp_read:
+    \bool_if:NT \l_@@_rd_ok_bool { \@@_gp_finish: }
+  }
+% The classes: lower ends, widths, midpoints and frequencies. They must
+% follow each other without overlap, and hold some data.
+\cs_new_protected:Npn \@@_gp_read:
+  {
+    \bool_set_true:N \l_@@_rd_ok_bool
+    \tl_set:Ne \l_@@_gp_bs_tl { \tc_object_item:n { bins } }
+    \regex_extract_all:NVN \c_@@_gp_all_regex
+      \l_@@_gp_bs_tl \l_@@_gp_bs_seq
+    \@@_rd_list:nN { freqs } \l_@@_gp_fs_seq
+    \clist_map_inline:nn { lo , md , wd , dn }
+      { \seq_clear:c { l_@@_gp_ ##1 _seq } }
+    \fp_zero:N \l_@@_gp_n_fp
+    \fp_zero:N \l_@@_gp_sum_fp
+    \fp_set:Nn \l_@@_gp_mf_fp { -1 }
+    \fp_set:Nn \l_@@_gp_hi_fp { -inf }
+    \int_compare:nNnTF { \seq_count:N \l_@@_gp_bs_seq }
+      = { \seq_count:N \l_@@_gp_fs_seq }
+      {
+        \seq_map_pairwise_function:NNN \l_@@_gp_bs_seq \l_@@_gp_fs_seq
+          \@@_gp_class:nn
+        \fp_compare:nNnF \l_@@_gp_n_fp > { 0 }
+          { \@@_rd_fail:nn { } { freqs } }
+      }
+      { \@@_rd_fail:nn { } { bins } }
+  }
+\cs_new_protected:Npn \@@_gp_class:nn #1#2
+  {
+    \tl_set:Nn \l_@@_gp_tmp_tl {#1}
+    \regex_replace_all:nnN { \s+ } { } \l_@@_gp_tmp_tl
+    \regex_extract_once:NVNTF \c_@@_gp_bin_regex
+      \l_@@_gp_tmp_tl \l_@@_gp_mt_seq
+      {
+        \fp_set:Nn \l_@@_gp_lo_fp { \seq_item:Nn \l_@@_gp_mt_seq { 2 } }
+        \fp_set:Nn \l_@@_gp_f_fp {#2}
+        \bool_lazy_or:nnT
+          { \fp_compare_p:nNn \l_@@_gp_lo_fp < \l_@@_gp_hi_fp }
+          { \fp_compare_p:nNn \l_@@_gp_f_fp < { 0 } }
+          { \@@_rd_fail:nn {#1} { bins } }
+        \fp_set:Nn \l_@@_gp_hi_fp { \seq_item:Nn \l_@@_gp_mt_seq { 3 } }
+        \fp_compare:nNnTF \l_@@_gp_hi_fp > \l_@@_gp_lo_fp
+          { \@@_gp_class: }
+          { \@@_rd_fail:nn {#1} { bins } }
+      }
+      { \@@_rd_fail:nn {#1} { bins } }
+  }
+% The modal class has the greatest density, which is the tallest bar of
+% the histogram.
+\cs_new_protected:Npn \@@_gp_class:
+  {
+    \seq_put_right:Ne \l_@@_gp_lo_seq { \fp_use:N \l_@@_gp_lo_fp }
+    \seq_put_right:Ne \l_@@_gp_md_seq
+      { \fp_eval:n { round ( ( \l_@@_gp_lo_fp + \l_@@_gp_hi_fp ) / 2 , 6 ) } }
+    \seq_put_right:Ne \l_@@_gp_wd_seq
+      { \fp_eval:n { round ( \l_@@_gp_hi_fp - \l_@@_gp_lo_fp , 6 ) } }
+    \fp_add:Nn \l_@@_gp_n_fp { \l_@@_gp_f_fp }
+    \fp_add:Nn \l_@@_gp_sum_fp
+      { \l_@@_gp_f_fp * ( \l_@@_gp_lo_fp + \l_@@_gp_hi_fp ) / 2 }
+    \fp_set:Nn \l_@@_gp_f_fp
+      { \l_@@_gp_f_fp / ( \l_@@_gp_hi_fp - \l_@@_gp_lo_fp ) }
+    \seq_put_right:Ne \l_@@_gp_dn_seq { \fp_use:N \l_@@_gp_f_fp }
+    \fp_compare:nNnT \l_@@_gp_f_fp > \l_@@_gp_mf_fp
+      {
+        \fp_set_eq:NN \l_@@_gp_mf_fp \l_@@_gp_f_fp
+        \tl_set_eq:NN \l_@@_gp_mc_tl \l_@@_gp_tmp_tl
+      }
+  }
+\cs_new_protected:Npn \@@_gp_finish:
+  {
+    \fp_set:Nn \l_@@_gp_mn_fp { \l_@@_gp_sum_fp / \l_@@_gp_n_fp }
+    \fp_zero:N \l_@@_gp_var_fp
+    \fp_zero:N \l_@@_gp_cum_fp
+    \bool_set_false:N \l_@@_gp_done_bool
+    \int_step_inline:nn { \seq_count:N \l_@@_gp_bs_seq }
+      {
+        \fp_set:Nn \l_@@_gp_f_fp { \seq_item:Nn \l_@@_gp_fs_seq {##1} }
+        \fp_set:Nn \l_@@_gp_hi_fp { \seq_item:Nn \l_@@_gp_md_seq {##1} }
+        \fp_add:Nn \l_@@_gp_var_fp
+          { \l_@@_gp_f_fp * ( \l_@@_gp_hi_fp - \l_@@_gp_mn_fp )^2 }
+        \bool_if:NF \l_@@_gp_done_bool
+          {
+            \fp_compare:nT
+              { \l_@@_gp_cum_fp + \l_@@_gp_f_fp >= \l_@@_gp_n_fp / 2 }
+              {
+                \fp_set:Nn \l_@@_gp_med_fp
+                  {
+                    \seq_item:Nn \l_@@_gp_lo_seq {##1}
+                    + ( ( \l_@@_gp_n_fp / 2 - \l_@@_gp_cum_fp )
+                        / \l_@@_gp_f_fp )
+                      * \seq_item:Nn \l_@@_gp_wd_seq {##1}
+                  }
+                \bool_set_true:N \l_@@_gp_done_bool
+              }
+          }
+        \fp_add:Nn \l_@@_gp_cum_fp { \l_@@_gp_f_fp }
+      }
+    \fp_set:Nn \l_@@_gp_var_fp { \l_@@_gp_var_fp / \l_@@_gp_n_fp }
+    \fp_set:Nn \l_@@_gp_sd_fp { sqrt ( \l_@@_gp_var_fp ) }
+    \tc_object_put:ne { n }
+      { \fp_eval:n { round ( \l_@@_gp_n_fp , 6 ) } }
+    \tc_object_put:ne { midpoints }
+      { \seq_use:Nn \l_@@_gp_md_seq { , } }
+    \tc_object_put:ne { widths }
+      { \seq_use:Nn \l_@@_gp_wd_seq { , } }
+    \tc_object_put:ne { mean }
+      { \fp_eval:n { round ( \l_@@_gp_mn_fp , 6 ) } }
+    \tc_object_put:ne { median }
+      { \fp_eval:n { round ( \l_@@_gp_med_fp , 6 ) } }
+    \tc_object_put:nV { modal-class } \l_@@_gp_mc_tl
+    \tc_object_put:ne { variance }
+      { \fp_eval:n { round ( \l_@@_gp_var_fp , 6 ) } }
+    \tc_object_put:ne { sd }
+      { \fp_eval:n { round ( \l_@@_gp_sd_fp , 6 ) } }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

@@ -1,0 +1,123 @@
+% \iffalse meta-comment
+% Part of fastseq. Typeset through fastseq.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Formula: general sequences and finite differences}
+%
+% A |Formula| generates exact terms $u_1, \dots, u_n$ and first
+% forward differences using \pkg{tccore} expressions.
+%
+% \begin{function}{\fastseq_formula_define:}
+%   \begin{syntax}
+%     \cs{fastseq_formula_define:}
+%   \end{syntax}
+%   Stores |expr|, |init|, |n|, and |op|. Not expandable.
+% \end{function}
+%
+% \begin{function}{\fastseq_formula_solve:}
+%   \begin{syntax}
+%     \cs{fastseq_formula_solve:}
+%   \end{syntax}
+%   Computes |terms|, |diffs|, |limit|, |converges|, and |closed-form|.
+%   Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Formula}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastseq>
+\tl_new:N \l_@@_fm_expr_tl
+\tl_new:N \l_@@_fm_n_tl
+\tl_new:N \l_@@_fm_val_tl
+\tl_new:N \l_@@_fm_u_tl
+\tl_new:N \l_@@_fm_v_tl
+\seq_new:N \l_@@_fm_init_seq
+\seq_new:N \l_@@_fm_ts_seq
+\seq_new:N \l_@@_fm_df_seq
+\int_new:N \l_@@_fm_n_int
+\cs_generate_variant:Nn \tc_expr_rat:nnN { VeN }
+\cs_new_protected:Npn \fastseq_formula_define:
+  {
+    \clist_map_inline:nn { expr , init , n }
+      {
+        \tc_key_if_given:nT {##1}
+          {
+            \tc_key_get:nN {##1} \l_@@_fm_val_tl
+            \tc_object_put:nV {##1} \l_@@_fm_val_tl
+          }
+      }
+  }
+\cs_new_protected:Npn \fastseq_formula_solve:
+  {
+    \tl_set:Ne \l_@@_fm_expr_tl { \tc_object_item:n { expr } }
+    \@@_ls_count:nnN { n } { 5 } \l_@@_fm_n_int
+    \@@_ls_read:nN { init } \l_@@_fm_init_seq
+    \tl_if_blank:VTF \l_@@_fm_expr_tl
+      { \tc_object_fail:nnn { missing-key } { } { expr } }
+      { \@@_fm_compute: }
+  }
+\cs_new_protected:Npn \@@_fm_compute:
+  {
+    \seq_clear:N \l_@@_fm_ts_seq
+    \seq_clear:N \l_@@_fm_df_seq
+    \int_step_function:nN { \l_@@_fm_n_int } \@@_fm_term:n
+    \@@_ls_put:nN { terms } \l_@@_fm_ts_seq
+    \@@_ls_put:nN { diffs } \l_@@_fm_df_seq
+    \seq_if_empty:NTF \l_@@_fm_init_seq
+      {
+        \@@_lm_find:N \l_@@_fm_expr_tl
+        \tc_object_put:nV { closed-form } \l_@@_fm_expr_tl
+      }
+      {
+        \tc_object_put:nn { limit } { undefined }
+        \tc_object_put:nn { converges } { undefined }
+        \tc_object_put:nn { closed-form } { undefined }
+      }
+  }
+% With initial values the expression is a recurrence: |u| is the term
+% before, |v| the one before that.
+\cs_new_protected:Npn \@@_fm_term:n #1
+  {
+    \int_compare:nNnTF {#1} > { \seq_count:N \l_@@_fm_init_seq }
+      {
+        \seq_if_empty:NTF \l_@@_fm_init_seq
+          {
+            \tc_expr_rat:VeN \l_@@_fm_expr_tl { n = #1 } \l_@@_fm_val_tl
+          }
+          { \@@_fm_next:n {#1} }
+      }
+      {
+        \tl_set:Ne \l_@@_fm_val_tl
+          { \seq_item:Nn \l_@@_fm_init_seq {#1} }
+      }
+    \int_compare:nNnT {#1} > { 1 }
+      {
+        \seq_put_right:Ne \l_@@_fm_df_seq
+          { \tc_rat_sub:VV \l_@@_fm_val_tl \l_@@_fm_u_tl }
+      }
+    \seq_put_right:NV \l_@@_fm_ts_seq \l_@@_fm_val_tl
+    \tl_set_eq:NN \l_@@_fm_v_tl \l_@@_fm_u_tl
+    \tl_set_eq:NN \l_@@_fm_u_tl \l_@@_fm_val_tl
+  }
+\cs_new_protected:Npn \@@_fm_next:n #1
+  {
+    \tc_expr_rat:VeN \l_@@_fm_expr_tl
+      {
+        n = #1 ,
+        u = \tc_value_val:nV { rat } \l_@@_fm_u_tl
+        \int_compare:nNnT {#1} > { 2 }
+          { , v = \tc_value_val:nV { rat } \l_@@_fm_v_tl }
+      }
+      \l_@@_fm_val_tl
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

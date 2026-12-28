@@ -1,0 +1,144 @@
+%% tsbook-fallback.sty -- bản vẽ dự phòng: đơn giản, dùng phông của gói và hai màu tsbook-primary, tsbook-muted
+\ProvidesExplPackage {tsbook-fallback} {2026/12/26} {2.0} {Ban ve du phong}
+\bool_gset_true:N \g__tsbook_fallback_bool
+
+\cs_new_protected:Npn \__tsbook_strong:n #1 { { \bfseries \color { tsbook-primary } #1 } }
+% "Ví dụ 1.2 (Tiêu đề)."
+\cs_new_protected:Npn \__tsbook_headline:
+  {
+    \__tsbook_strong:n
+      {
+        \BookName
+        \BookIfValueTF {number} { \nobreakspace \BookValue {number} } { }
+        \BookIfValueTF {title} { \c_space_tl ( \BookValue {title} ) } { } .
+      }
+    \c_space_tl
+  }
+\cs_new_protected:Npn \__tsbook_block: { \par \addvspace { \medskipamount } \noindent }
+\cs_new_protected:Npn \__tsbook_unblock: { \par \addvspace { \medskipamount } }
+\cs_new_protected:Npn \__tsbook_intro:
+  { \BookIfValueTF {intro} { { \noindent \itshape \BookValue {intro} \par } \medskip } { } }
+
+% --- tài liệu và phân mục ---
+\BookDeclareRenderer {cover}
+  {
+    \begin {titlepage}
+      \centering \vspace* { \stretch {1} }
+      { \Huge \__tsbook_strong:n { \BookValue {title} } \par }
+      \BookIfValueTF {subtitle} { \bigskip { \Large \BookValue {subtitle} \par } } { }
+      \BookIfValueTF {author} { \bigskip \bigskip { \large \BookValue {author} \par } } { }
+      \vspace { \stretch {2} }
+      \BookValue {publisher} \par \BookValue {year} \par
+    \end {titlepage}
+  }
+\BookDeclareRenderer {toc}
+  { \group_begin: \cs_set_nopar:Npn \contentsname { \BookTitleOrName } \tableofcontents \group_end: }
+\cs_new_protected:Npn \__tsbook_native:Nnn #1#2#3
+  {
+    \BookIfValueTF {number}
+      { \BookIfValueTF {short} { #1 [ \BookValue {short} ] {#3} } { #1 {#3} } }
+      {
+        #1 * {#3}
+        \str_if_eq:nnT {#2} { chapter } { \markboth { \MakeUppercase {#3} } { \MakeUppercase {#3} } }
+        \addcontentsline {toc} {#2} { \BookIfValueTF {short} { \BookValue {short} } {#3} }
+      }
+  }
+\BookDeclareRenderer [ignores={image}] {chapter} { \__tsbook_native:Nnn \chapter {chapter} {#1} \__tsbook_intro: }
+\BookDeclareRenderer {section} { \__tsbook_native:Nnn \section {section} {#1} \__tsbook_intro: }
+\BookDeclareRenderer {subsection} { \__tsbook_native:Nnn \subsection {subsection} {#1} }
+\BookDeclareRenderer {ref} { \__tsbook_ref:n {#1} }
+
+% --- khối nội dung ---
+\BookDeclareRenderer {objectives}
+  { \__tsbook_block: \__tsbook_strong:n { \BookTitleOrName } \begin {itemize} }
+  { \end {itemize} \__tsbook_unblock: }
+\clist_map_inline:nn { summary , concept , hint , cue , recall }
+  {
+    \BookDeclareRenderer {#1}
+      { \__tsbook_block: \__tsbook_strong:n { \BookTitleOrName . } \c_space_tl } { \__tsbook_unblock: }
+  }
+\clist_map_inline:nn { definition , theorem , example }
+  { \BookDeclareRenderer {#1} { \__tsbook_block: \__tsbook_headline: } { \__tsbook_unblock: } }
+\BookDeclareRenderer {proof}
+  { \__tsbook_block: { \itshape \BookTitleOrName . } \c_space_tl }
+  { \unskip \nobreak \hfill \rule {1ex} {1ex} \__tsbook_unblock: }
+\BookDeclareRenderer {note}
+  { \__tsbook_block: \__tsbook_strong:n { \BookTitleOrName . } \c_space_tl #1 \__tsbook_unblock: }
+\BookDeclareRenderer [ignores={place}] {figure}
+  { \begin {center} }
+  {
+    \par \smallskip
+    { \small \__tsbook_strong:n { \BookName \BookIfValueTF {number} { \nobreakspace \BookValue {number} } { } . } \c_space_tl \BookValue {caption} \par }
+    \end {center}
+  }
+
+% --- bài tập, đề thi, lời giải ---
+\BookDeclareRenderer {exercise}
+  {
+    \__tsbook_block: \__tsbook_headline: \par
+    \BookIfValueTF {lead} { \noindent \BookValue {lead} \par } { }
+  }
+  { \__tsbook_unblock: }
+\BookDeclareRenderer [ignores={level}] {question}
+  {
+    \__tsbook_block:
+    \__tsbook_strong:n
+      {
+        \BookName \BookIfValueTF {number} { \nobreakspace \BookValue {number} } { }
+        \BookIfValueTF {marks} { \c_space_tl ( \BookValue {marks} \nobreakspace \BookText {marks} ) } { } .
+      }
+    \c_space_tl
+    \BookIfValueTF {title} { \emph { \BookValue {title} . } \c_space_tl } { }
+  }
+  { \__tsbook_unblock: }
+\BookDeclareRenderer {parts}
+  {
+    \cs_set:Npn \labelenumi { \alph {enumi}) }
+    \cs_set:Npn \labelenumii { \alph {enumii}) }
+    \begin {enumerate}
+  }
+  { \end {enumerate} }
+\BookDeclareRenderer {solution}
+  { \__tsbook_block: \__tsbook_strong:n { \BookTitleOrName . } \c_space_tl #1 \__tsbook_unblock: }
+\BookDeclareRenderer {answer}
+  { \__tsbook_strong:n { \BookName : } \nobreakspace #1 }
+\BookDeclareRenderer {solutions}
+  {
+    \section * { \BookTitleOrName }
+    \BookMapSolutions
+      {
+        \tl_if_empty:nF {##1} { \__tsbook_block: { \bfseries ##1 } \par }
+        \__tsbook_block: \__tsbook_strong:n { ##2 \tl_if_empty:nF {##3} { \c_space_tl (##3) } . } \c_space_tl ##4 \par
+      }
+  }
+\BookDeclareRenderer {answers}
+  {
+    \section * { \BookTitleOrName }
+    \BookMapAnswers
+      {
+        \tl_if_empty:nF {##1} { \__tsbook_block: { \bfseries ##1 } \par \noindent }
+        \__tsbook_strong:n {##2} \nobreakspace ##3 \quad
+      }
+    \par
+  }
+\BookDeclareRenderer {exam}
+  {
+    \par
+    \begin {center}
+      { \Large \__tsbook_strong:n { \BookTitleOrName } \par }
+      \BookIfValueTF {code} { \BookText {code} : ~ \BookValue {code} \par } { }
+      \BookIfValueTF {time} { \BookText {time} : ~ \BookValue {time} \par } { }
+      \BookIfValueTF {marks} { \BookText {total} : ~ \BookValue {marks} \par } { }
+    \end {center}
+  }
+  { \__tsbook_unblock: }
+\BookDeclareRenderer {choice}
+  {
+    \par \noindent \hspace* {1.5em}
+    \BookIfTrueTF {state} { \__tsbook_strong:n { \BookValue {number} } } { \BookValue {number} }
+    \BookCase {kind} { {tf} { ) } } { . }
+    \c_space_tl #1
+    \BookCase {kind} { {tf} { \BookIfValueTF {state} { \c_space_tl \__tsbook_strong:n { ( \BookText { \BookValue {state} } ) } } { } } } { }
+    \par
+  }
+\bool_gset_false:N \g__tsbook_fallback_bool

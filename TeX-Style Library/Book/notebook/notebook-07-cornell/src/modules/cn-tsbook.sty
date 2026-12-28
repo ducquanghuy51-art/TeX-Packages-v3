@@ -1,0 +1,567 @@
+%% cn-tsbook.sty -- cách vẽ các lệnh Book* bằng trang của notebook-07-cornell; chỉ nạp qua tsbook (style=notebook-07-cornell)
+%% Trang Cornell có ba vùng: cột gợi nhớ (câu hỏi gợi nhớ, mức độ, hình lề), cột ghi chép, vùng tóm tắt (BookSummary).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{cn-tsbook}[2026/12/27 v2.0 Adapter tsbook cua notebook-07-cornell]
+\RequirePackage{etoolbox}
+\RequirePackage{enumitem}
+\RequirePackage{needspace}
+\RequirePackage{multicol}
+\colorlet{tsbook-primary}{cnAccent}
+\colorlet{tsbook-muted}{cnMuted}
+\ExplSyntaxOn \cs_new_eq:NN \cn@ts@ifbw \g__cn_bw_bool \ExplSyntaxOff
+\ifodd\cn@ts@ifbw\AddToHook{package/tccore/after}{\TCTheme{mode=bw}}\fi
+\hypersetup{pdftitle={\BookOption{title}},pdfauthor={\BookOption{author}}}
+\BookOnOption{mode}{\ifstrequal{#1}{teacher}{\cnsetup{mode=teacher}}{\cnsetup{mode=student}}}
+
+%% --- cầu nối tới phần trong của gói ---
+\ExplSyntaxOn
+\cs_new_eq:NN \cn@ts@cue \__cn_cue_emit:n
+\cs_new:Npn \cn@ts@full { \g__cn_full_width_dim }
+\cs_new:Npn \cn@ts@left { \g__cn_outer_left_dim }
+\cs_new:Npn \cn@ts@right { \g__cn_frame_right_dim }
+\cs_new:Npn \cn@ts@head { \g__cn_header_depth_dim }
+\cs_new:Npn \cn@ts@bottom { \g__cn_body_bottom_dim }
+\cs_new_protected:Npn \cn@ts@nobookmarks % mục lục của lõi đã sinh dấu trang PDF
+  {
+    \cs_set_eq:NN \__cn_pdf_bookmark:nn \use_none:nn
+    \cs_set_eq:NN \__cn_pdf_title:n \use_none:n
+  }
+\cs_new_protected:Npn \cn@ts@settotal #1 { \int_gset:Nn \g__cn_total_chapters_int {#1} }
+\cs_new_protected:Npn \cn@ts@setactive #1 { \int_gset:Nn \g__cn_active_chapter_int {#1} }
+\cs_new_protected:Npn \cn@ts@sethead % đầu trang: tên chương; dòng dưới là số chương và mục đang học
+  {
+    \tl_gset_eq:NN \g__cn_topic_tl \cn@ts@short
+    \tl_gset:Nn \g__cn_lesson_tl { \cn@ts@lesson }
+  }
+\cs_new_protected:Npn \cn@ts@ifnotes #1#2 { \str_if_eq:VnTF \g__cn_pagekind_str { notes } {#1} {#2} }
+\cs_new_protected:Npn \cn@ts@pagekind #1 { \str_gset:Nn \g__cn_pagekind_str {#1} }
+\cs_new_protected:Npn \cn@ts@makedivider
+  {
+    \use:e
+      {
+        \exp_not:N \cn@chapterdivider
+          {
+            number = { \cn@ts@chapnum } ,
+            short-title = { \exp_not:V \cn@ts@short } ,
+            title = { \exp_not:V \cn@ts@title } ,
+            subtitle = { \tl_if_empty:NF \cn@ts@intro { \exp_not:n { \spaceskip\z@skip \xspaceskip\z@skip } \exp_not:V \cn@ts@intro } } ,
+            topics = { \exp_not:V \cn@ts@topics } ,
+            goals = { \exp_not:V \cn@ts@goals }
+          }
+      }
+  }
+% Phiếu trả lời của trang kiểm tra: ghi câu theo vùng C (trắc nghiệm), T (đúng sai), S (trả lời ngắn).
+\cs_new_protected:Npn \cn@ts@sheetadd #1#2
+  { \seq_gput_right:ce { g__cn_qc_zone_#1_seq } {#2} }
+\cs_new_protected:Npn \cn@ts@sheetanswer #1#2
+  { \exp_args:NNee \prop_gput:Nnn \g__cn_qc_page_answers_prop {#1} { \exp_not:V #2 } }
+\cs_new:Npn \cn@ts@sheetfits % phiếu của gói chứa rõ được 10 câu chọn, 2 câu đúng sai, 4 câu ngắn
+  {
+    \int_eval:n
+      {
+        \bool_lazy_all:nTF
+          {
+            { \int_compare_p:n { \seq_count:N \g__cn_qc_zone_c_seq <= 10 } }
+            { \int_compare_p:n { \seq_count:N \g__cn_qc_zone_t_seq <= 2 } }
+            { \int_compare_p:n { \seq_count:N \g__cn_qc_zone_s_seq <= 4 } }
+            {
+              \int_compare_p:n
+                {
+                  \seq_count:N \g__cn_qc_zone_c_seq + \seq_count:N \g__cn_qc_zone_t_seq
+                  + \seq_count:N \g__cn_qc_zone_s_seq > 0
+                }
+            }
+          }
+          { 1 } { 0 }
+      }
+  }
+\cs_new_protected:Npn \cn@ts@sheetlayout #1 { \str_gset:Nn \g__cn_qc_sheet_layout_str {#1} }
+\cs_new_protected:Npn \cn@ts@keyopen
+  {
+    \bool_gset_false:N \g__cn_showframe_bool
+    \cn@ts@pagekind { key }
+    \__cn_special_geometry:nnnn {4.1}{1.8}{1.4}{1.5}
+    \int_gset:Nn \g__cn_key_first_page_int { \value{page} }
+  }
+\cs_new_protected:Npn \cn@ts@keyclose
+  { \bool_gset_true:N \g__cn_showframe_bool \cn@ts@pagekind { notes } }
+\ExplSyntaxOff
+
+%% --- nhãn ---
+\BookDeclareText{vi}{cn.kind}{Sổ ghi chép Cornell}
+\BookDeclareText{en}{cn.kind}{Cornell notebook}
+\BookDeclareText{vi}{cn.true}{Đ}
+\BookDeclareText{en}{cn.true}{T}
+\BookDeclareText{vi}{cn.false}{S}
+\BookDeclareText{en}{cn.false}{F}
+\BookDeclareText{vi}{cn.level1}{Nhận biết}
+\BookDeclareText{en}{cn.level1}{Recall}
+\BookDeclareText{vi}{cn.level2}{Thông hiểu}
+\BookDeclareText{en}{cn.level2}{Understanding}
+\BookDeclareText{vi}{cn.level3}{Vận dụng}
+\BookDeclareText{en}{cn.level3}{Application}
+\BookDeclareText{vi}{cn.level4}{Vận dụng cao}
+\BookDeclareText{en}{cn.level4}{Challenge}
+\ExplSyntaxOn
+\cs_new:Npn \cn@ts@loc #1#2 { \str_if_eq:eeTF { \BookOption { locale } } { en } {#2} {#1} }
+\cs_new:Npn \cn@scan { \l__cn_cs_scan_tl }
+\ExplSyntaxOff
+\newcommand\cn@ts@en[2]{\@namedef{cn@text@#1}##1{\cn@ts@loc{##1}{#2}}}
+\cn@ts@en{owner}{BELONGS TO}
+\cn@ts@en{ownerfields}{NAME · CLASS · SCHOOL}
+\cn@ts@en{author}{AUTHOR}
+\cn@ts@en{roadmap}{CHAPTER ROADMAP}
+\cn@ts@en{mastery}{MASTERY CHECKLIST}
+\cn@ts@en{before}{BEFORE}
+\cn@ts@en{after}{AFTER}
+\cn@ts@en{page}{Page}
+\cn@ts@en{masteryhelp}{Fill 1--3 circles: 1 = unsure, 3 = confident. Rate yourself before and after revision.}
+\cn@ts@en{mindmap}{MIND MAP \& KEY FORMULAS OF THE CHAPTER}
+\cn@ts@en{appendix}{ANSWERS}
+\cn@ts@en{question}{Q\cn@q}
+\cn@ts@en{QUESTION}{Q\cn@q}
+\cn@ts@en{sheetmcq}{I · MULTIPLE CHOICE}
+\cn@ts@en{sheettf}{II · TRUE / FALSE}
+\cn@ts@en{sheetshort}{III · SHORT ANSWER}
+\cn@ts@en{sheetfill}{Fill the bubbles completely.}
+\cn@ts@en{sheetcell}{One character per cell.}
+\cn@ts@en{sheetnotes}{NOTES / MISTAKES TO AVOID}
+\cn@ts@en{shortanswer}{ANSWER}
+\cn@ts@en{idxcode}{CODE}
+\cn@ts@en{idxname}{TOPIC / FORMULA}
+\cn@ts@en{idxpage}{PAGE}
+\cn@ts@en{idxone}{1ST}
+\cn@ts@en{idxtwo}{2ND}
+\cn@ts@en{idxthree}{3RD}
+\cn@ts@en{idxlabel}{INDEX}
+\cn@ts@en{idxlegend}{Fill a circle after each revision. Tap a page number to jump to it.}
+\cn@ts@en{idxempty}{No entries yet: compile again.}
+\cn@ts@en{tagempty}{No keywords yet: compile again or add \texttt{\string\cncuetag}.}
+\cn@ts@en{bcore}{CORE}
+\cn@ts@en{bvdc}{CHALLENGE}
+\cn@ts@en{btrap}{TRAP!}
+\cn@ts@en{bfast}{QUICK}
+\cn@ts@en{vartitle}{Variation table}
+\cn@ts@en{idxchapter}{CHAPTER}
+\cn@ts@en{tagindex}{KEYWORD INDEX}
+\cn@ts@en{fcfront}{FRONT}
+\cn@ts@en{fcback}{BACK (ANSWER)}
+\cn@ts@en{pageabbr}{p.}
+\cn@ts@en{bksteps}{THREE STEPS WITH A CORNELL NOTEBOOK}
+\cn@ts@en{bks1}{Take notes}
+\cn@ts@en{bkd1}{Right column: formulas, examples and solutions.}
+\cn@ts@en{bks2}{Ask questions}
+\cn@ts@en{bkd2}{Left column: questions, keywords and flashcards.}
+\cn@ts@en{bks3}{Summarise}
+\cn@ts@en{bkd3}{Page foot: a summary in your own words.}
+\cn@ts@en{bkfeat}{HIGHLIGHTS}
+\cn@ts@en{bkf1}{Three-zone Cornell layout}
+\cn@ts@en{bkg1}{Cue column, notes column and a summary area on every page.}
+\cn@ts@en{bkf2}{Formulas \& common traps}
+\cn@ts@en{bkg2}{Formula cards, warnings, quick methods and comparisons.}
+\cn@ts@en{bkf3}{Sketch pads with grids}
+\cn@ts@en{bkg3}{Dot grid, squared grid and axes for pen or tablet.}
+\cn@ts@en{bkf4}{Tablet friendly}
+\cn@ts@en{bkg4}{Bookmarks and links work in GoodNotes and PDF Expert.}
+\cn@ts@en{bkprice}{PRICE}
+\cn@ts@en{cskicker}{CHEAT SHEET}
+\cn@ts@en{cspriority}{EXAM PRIORITY}
+\cn@ts@en{cscut}{TEAR-OUT\\SHEET}
+\cn@ts@en{csmin1}{1 min}
+\cn@ts@en{csmin3}{3 min}
+\cn@ts@en{cscore}{CORE}
+\cn@ts@en{csfast}{QUICK}
+\cn@ts@en{csfastb}{QUICK}
+\cn@ts@en{cstrap}{TRAP}
+\cn@ts@en{csedge}{DETACHABLE EXAM CARD}
+\cn@ts@en{cstitle}{QUICK REFERENCE}
+\cn@ts@en{cscanbefore}{SCAN \cn@ts@upper{\cn@scan} BEFORE THE EXAM}
+\cn@ts@en{cscan}{SCAN \cn@ts@upper{\cn@scan}}
+\def\cn@text@T#1{\BookText{cn.true}}
+\def\cn@text@F#1{\BookText{cn.false}}
+\def\cn@text@chapter#1{\cn@ts@upper{\cn@ts@chapname} \cn@ts@two\cn@ts@chapnum}
+\def\cn@text@chapterfoot#1{\cn@ts@upper{\cn@ts@chapline}\ · \cn@ts@short}
+\newcommand\cn@ts@two[1]{\two@digits{#1}}
+\newcommand\cn@ts@upper[1]{\MakeUppercase{#1}}
+\newcommand\cn@ts@ifblank[1]{\expandafter\ifblank\expandafter{\expanded{#1}}}
+\newcommand\cn@ts@book[1]{\cn@ts@ifblank{\BookOption{title}}{#1}{\BookOption{title}}}
+\cnsetup{
+  kicker={\cn@ts@book{\cn@ts@loc{CORNELL NOTES · TOÁN \& KHOA HỌC}{CORNELL NOTES}}},
+  datelabel={\cn@ts@loc{Ngày ghi chép:}{Date:}},
+  pagelabel={\cn@ts@loc{Trang}{Page}},
+  level1={\cn@ts@loc{Cần ôn lại}{Review}},
+  level2={\cn@ts@loc{Đã hiểu}{Understood}},
+  level3={\cn@ts@loc{Thành thạo}{Mastered}},
+  summarytitle={\cn@ts@loc{TÓM TẮT CỐT LÕI \& GHI NHỚ (SUMMARY)}{SUMMARY}},
+  indexkicker={\cn@ts@loc{MỤC LỤC \& THEO DÕI TIẾN ĐỘ ÔN TẬP}{CONTENTS \& REVISION TRACKER}},
+  namelabel={\cn@ts@loc{HỌ VÀ TÊN}{NAME}},
+  schoollabel={\cn@ts@loc{LỚP / TRƯỜNG}{CLASS / SCHOOL}},
+  handwritinglabel={\cn@ts@loc{KHÔNG GIAN VIẾT TAY}{YOUR NOTES}},
+  flashlabel={\cn@ts@loc{THẺ NHỚ}{FLASHCARD}},
+  goallabel={\cn@ts@loc{MỤC TIÊU ĐIỂM SỐ}{TARGET SCORE}},
+  total-chapters=1}
+
+% Khung cao hơn \topskip nên chạm vạch đầu trang: lùi vùng chữ xuống 2 mm, chân vùng chữ giữ nguyên.
+\geometry{top=\the\dimexpr\cn@ts@head+3.5mm\relax}
+
+%% --- số: lõi quyết định, gói chỉ in; bộ đếm của gói chạy theo để liên kết không trùng ---
+\newcounter{cntschap}
+\newcommand\cn@ts@dot[1]{\cn@ts@ifblank{\BookNumber{#1}}{}{\BookNumber{#1}.}}
+\renewcommand\thesection{\BookNumber{section}}
+\renewcommand\theequation{\cn@ts@dot{chapter}\arabic{equation}}
+\BookSyncCounter{section}{section}
+\AtBeginDocument{%
+  \def\theHsection{ts\arabic{cntschap}.\arabic{section}}%
+  \def\theHequation{ts\arabic{cntschap}.\arabic{equation}}}
+
+%% --- mảnh dùng chung ---
+\newcommand\cn@ts@numbered{\BookName\BookIfValueTF{number}{ \BookValue{number}}{}}
+\newcommand\cn@ts@set[2]{\gdef#1{#2}}
+% Ngay dưới một đầu đề thì không mở chỗ ngắt trang, để đầu đề không nằm trơ ở cuối trang.
+\newcommand\cn@ts@room[2]{\par\if@nobreak\else\penalty-#1\Needspace{#2\baselineskip}\fi}
+\newcommand\cn@ts@stay{\nobreak\@afterindentfalse\@afterheading}
+\newcommand\cn@ts@pill[2]{% thẻ mã của gói, nằm ngay đầu dòng
+  \tikz[baseline=(cn@ts@t.base)]\node[cornell panel=#1,text=cnPanelText,rounded corners=4pt,
+    inner xsep=5pt,inner ysep=2.5pt,font=\sffamily\bfseries\fontsize{8pt}{9pt}\selectfont] (cn@ts@t) {#2};}
+\newcommand\cn@ts@headline[1]{% thẻ số rồi tên
+  \noindent\cn@ts@pill{#1}{\cn@ts@numbered}%
+  \BookIfValueTF{title}{\enspace{\sffamily\bfseries\small\color{cnPrimary}\BookValue{title}}}{}\par\nobreak\vspace{4pt}}
+\newtcolorbox{cn@ts@card}[1][]{enhanced,breakable,sharp corners,
+  colback=cnFaint,colframe=cnGrid,boxrule=0.6pt,cornell formula rail=2.5pt,
+  left=11pt,right=8pt,top=6pt,bottom=6pt,before skip=8pt,after skip=8pt,cornell grid snap,
+  fonttitle=\sffamily\bfseries\small,coltitle=cnPrimary,attach title to upper={\par\vspace{3pt}},#1}
+\newtcolorbox{cn@ts@sol}{enhanced,breakable,sharp corners,colback=cnFaint,colframe=cnGrid,boxrule=0.5pt,
+  borderline west={2pt}{0pt}{cnAccent},left=7pt,right=5pt,top=4pt,bottom=4pt,before skip=5pt,after skip=6pt}
+\newtcolorbox{cn@ts@flash}[1]{enhanced,breakable,colback=white,colframe=white,boxrule=0pt,
+  left=7pt,right=7pt,top=5pt,bottom=5pt,before skip=6pt,after skip=6pt,
+  overlay={\draw[cnAccent!70,dash pattern=on 3pt off 2pt,line width=0.6pt,rounded corners=3pt]
+    (frame.south west) rectangle (frame.north east);},
+  title={\cn@ts@upper{#1}},coltitle=cnAccent,fonttitle=\sffamily\bfseries\fontsize{7pt}{9pt}\selectfont,
+  attach title to upper={\par\vspace{2pt}}}
+
+%% --- bìa: trang đen vàng của gói ---
+\BookDeclareRenderer{cover}{{\cn@ts@nobookmarks
+  \BookIfValueTF{publisher}{\def\cn@ts@k{\BookValue{publisher}}}{\def\cn@ts@k{\BookText{cn.kind}}}%
+  \BookIfValueTF{year}{\def\cn@ts@m{\BookValue{year}}}{\def\cn@ts@m{Cornell Notes}}%
+  \cn@cover{style=obsidian,title={\BookValue{title}},subtitle={\BookValue{subtitle}},author={\BookValue{author}},
+    subject={\cn@ts@k},edition={\cn@ts@m}}}}
+
+%% --- mục lục: trang theo dõi tiến độ của gói, mỗi mục ba ô ôn tập ---
+\newlength\cn@ts@cw
+\newcommand\cn@ts@tocline[3]{% phần trái, số trang, màu vạch
+  \cn@wide{\vbox{\hbox to\cn@ts@full{#1\cn@cc{1.4cm}{\sffamily\small\color{cnAccent}#2}\hfil}%
+    \nointerlineskip{\color{#3}\hrule height0.5pt width\cn@ts@full}}}}
+\newcommand\cn@ts@circles{\cn@cc{\cn@ts@cw}{\cn@circ}\cn@cc{\cn@ts@cw}{\cn@circ}\cn@cc{\cn@ts@cw}{\cn@circ}}
+\newcommand\cn@ts@split[1]{% tách số và tên của một dòng mục lục
+  \begingroup\gdef\cn@ts@num{}\def\numberline##1{\gdef\cn@ts@num{##1}}\setbox\z@\hbox{#1}\endgroup}
+\newcommand\cn@ts@toc@chapter[3]{\cn@ts@split{#1}\addvspace{6pt}%
+  \cn@wide{\vbox{\hbox to\cn@ts@full{%
+      \parbox[c][8mm][c]{1.6cm}{\leavevmode\sffamily\bfseries\color{cnAccent}\cn@ts@num}%
+      \parbox[c]{\dimexpr\cn@ts@full-3cm-3\cn@ts@cw\relax}{\raggedright\sffamily\bfseries\color{cnPrimary}\def\numberline##1{}#1}%
+      \cn@cc{1.4cm}{\sffamily\bfseries\small\color{cnAccent}\hyperlink{#3}{#2}}\hfil}%
+    \nointerlineskip{\color{cnPrimary}\hrule height0.6pt width\cn@ts@full}}}}
+\newcommand\cn@ts@toc@section[3]{\cn@ts@split{#1}%
+  \cn@wide{\vbox{\hbox to\cn@ts@full{%
+      \parbox[c][8mm][c]{1.6cm}{\leavevmode\sffamily\footnotesize\bfseries\color{cnAccent}\cn@ts@num}%
+      \parbox[c]{\dimexpr\cn@ts@full-3cm-3\cn@ts@cw\relax}{\raggedright\small\def\numberline##1{}#1}%
+      \cn@cc{1.4cm}{\sffamily\small\color{cnAccent}\hyperlink{#3}{#2}}\cn@ts@circles\hfil}%
+    \nointerlineskip{\color{cnGrid}\hrule height0.5pt width\cn@ts@full}}}}
+\newcommand\cn@ts@tocentry[4]{\ifcsname cn@ts@toc@#1\endcsname\csname cn@ts@toc@#1\endcsname{#2}{#3}{#4}\fi}
+\BookDeclareRenderer{toc}{{\cn@ts@nobookmarks
+  \setlength\cn@ts@cw{2cm}\ifdim\cn@ts@full<15cm\setlength\cn@ts@cw{1.1cm}\fi
+  \cn@indexpage{\BookTitleOrName}{\BookOption{title}}%
+  \cn@wide{\sffamily\fontsize{6.5pt}{8pt}\selectfont\bfseries\color{cnPrimary!75}%
+    \hbox to\linewidth{\hfil\cn@cc{1.4cm}{\cn@ts@loc{TRANG}{PAGE}}%
+      \cn@cc{\cn@ts@cw}{\cn@ts@loc{LẦN}{REV.} 1}\cn@cc{\cn@ts@cw}{\cn@ts@loc{LẦN}{REV.} 2}\cn@cc{\cn@ts@cw}{\cn@ts@loc{LẦN}{REV.} 3}}}%
+  \let\contentsline\cn@ts@tocentry
+  \@starttoc{toc}\par\clearpage\cn@ts@pagekind{notes}}}
+\providecommand*\toclevel@chapter{0}
+
+%% --- trang ngăn chương: lộ trình lấy từ các mục, bảng tự đánh giá lấy từ mục tiêu đứng ngay sau tên chương ---
+\newcommand\cn@ts@topic[2]{% đọc từ .aux: số chương, tên mục
+  \ifcsundef{cn@ts@topics@#1}{\csgdef{cn@ts@topics@#1}{{#2}}\csgdef{cn@ts@ntopics@#1}{1}}{%
+    \ifnum\csname cn@ts@ntopics@#1\endcsname<12
+      \csxdef{cn@ts@ntopics@#1}{\the\numexpr\csname cn@ts@ntopics@#1\endcsname+1}%
+      \csgappto{cn@ts@topics@#1}{,{#2}}\fi}}
+\newcommand\cn@ts@sheet[2]{\csgdef{cn@ts@sheet@#1}{#2}}
+\newcommand\cn@ts@max{1}
+\AtBeginDocument{\if@filesw\immediate\write\@auxout{%
+  \string\providecommand\string\cn@ts@topic[2]{}\string\providecommand\string\cn@ts@sheet[2]{}%
+  \string\providecommand\string\cn@ts@settotal[1]{}}\fi}
+\AtEndDocument{\if@filesw\immediate\write\@auxout{\string\cn@ts@settotal{\cn@ts@max}}\fi}
+\newcommand\cn@ts@emptytopics{{\cn@blank{5cm}},{\cn@blank{5cm}},{\cn@blank{5cm}},{\cn@blank{5cm}}}
+\newcommand\cn@ts@emptygoals{{\cn@blank{2.8cm}},{\cn@blank{2.8cm}},{\cn@blank{2.8cm}},{\cn@blank{2.8cm}}}
+\newcommand\cn@ts@chapname{}
+\newcommand\cn@ts@chapline{}
+\newcommand\cn@ts@title{}
+\newcommand\cn@ts@short{}
+\newcommand\cn@ts@lesson{% dòng thứ hai của đầu trang
+  \protected@edef\cn@ts@k{\rightmark}\cn@ts@chapline
+  \ifx\cn@ts@k\@empty\else\ifx\cn@ts@chapline\@empty\else\enspace·\enspace\fi\cn@ts@k\fi}
+\newif\ifcn@ts@zone % vùng tóm tắt của chương đã có chữ
+\newcommand\cn@ts@newchapter{\clearpage\stepcounter{cntschap}\setcounter{section}{0}\setcounter{equation}{0}\global\cn@ts@zonefalse\markright{}}
+\newcommand\cn@ts@image{}
+\BookDeclareRenderer{chapter}{%
+  \cn@ts@newchapter\gdef\cn@ts@title{#1}%
+  \BookIfValueTF{short}{\BookWithValue{short}{\cn@ts@set\cn@ts@short}}{\gdef\cn@ts@short{#1}}%
+  \BookIfValueTF{intro}{\BookWithValue{intro}{\cn@ts@set\cn@ts@intro}}{\global\let\cn@ts@intro\@empty}%
+  \BookIfValueTF{image}{\BookWithValue{image}{\cn@ts@set\cn@ts@image}}{\global\let\cn@ts@image\@empty}%
+  \global\cn@ts@goalcount\z@\global\let\cn@ts@goals\cn@ts@emptygoals\gdef\cn@ts@pitch{0}\global\let\cn@ts@leftgoals\@empty
+  \BookIfValueTF{number}
+    {\protected@xdef\cn@ts@chapname{\BookName}\protected@xdef\cn@ts@chapline{\cn@ts@numbered}%
+     \xdef\cn@ts@chapnum{\BookNumber{chapter}}%
+     \ifnum\cn@ts@chapnum>\cn@ts@max\relax\global\let\cn@ts@max\cn@ts@chapnum\fi
+     \BookAwaitObjectives{\cn@ts@divider}}
+    {\global\let\cn@ts@chapline\@empty\cn@ts@setactive{0}\phantomsection\addcontentsline{toc}{chapter}{\cn@ts@short}%
+     \cn@ts@sethead
+     \ifx\cn@ts@intro\@empty\else{\noindent\itshape\color{cnMuted}\cn@ts@intro\par}\addvspace{8pt}\fi
+     \cn@ts@putimage}}
+\newcommand\cn@ts@putimage{\ifx\cn@ts@image\@empty\else
+  {\centering\includegraphics[width=.9\linewidth,height=7cm,keepaspectratio]{\cn@ts@image}\par}\addvspace{8pt}\fi}
+\newcommand\cn@ts@divider{%
+  \begingroup
+    \cn@ts@nobookmarks
+    \let\cn@ts@art\cn@cover@chapter
+    \def\cn@cover@chapter{\phantomsection
+      \addcontentsline{toc}{chapter}{\protect\numberline{\cn@ts@chapnum}\cn@ts@short}\cn@ts@art}%
+    \ifcsundef{cn@ts@topics@\cn@ts@chapnum}{\let\cn@ts@topics\cn@ts@emptytopics}{\letcs\cn@ts@topics{cn@ts@topics@\cn@ts@chapnum}}%
+    \ifdim\cn@ts@pitch\p@>\z@\let\cn@goalpitch\cn@ts@pitch\fi
+    \cn@ts@makedivider
+  \endgroup
+  \cn@ts@sethead\cn@ts@putimage\cn@ts@leftgoals}
+
+% Mỗi mục tiêu thành một hộp hẹp. Bảng tự đánh giá đủ chỗ thì đặt vào trang ngăn, không thì xếp ở trang ghi chép.
+\newcount\cn@ts@goalcount
+\newdimen\cn@ts@goalmax
+\newcommand\cn@ts@pitch{0}
+\newcommand\cn@ts@leftgoals{}
+\newcommand\cn@ts@goalbox[1]{\ifcsundef{cn@ts@goal@#1}{\expandafter\newsavebox\csname cn@ts@goal@#1\endcsname}{}\csname cn@ts@goal@#1\endcsname}
+\newcommand\cn@ts@goalend{\ifnum\cn@ts@goalcount>\z@\par\egroup
+  \@tempdima=\dimexpr\ht\cn@ts@goalbox{\the\cn@ts@goalcount}+\dp\cn@ts@goalbox{\the\cn@ts@goalcount}\relax
+  \ifdim\@tempdima>\cn@ts@goalmax\global\cn@ts@goalmax\@tempdima\fi\fi}
+\newcommand\cn@ts@goalitem[1][]{\cn@ts@goalend\global\advance\cn@ts@goalcount\@ne
+  \ifcsundef{cn@ts@goal@\the\cn@ts@goalcount}{\expandafter\newsavebox\csname cn@ts@goal@\the\cn@ts@goalcount\endcsname}{}%
+  \global\setbox\csname cn@ts@goal@\the\cn@ts@goalcount\endcsname\vbox\bgroup
+    \hsize3cm\linewidth\hsize\columnwidth\hsize\@parboxrestore
+    \raggedright\sffamily\fontsize{8.5pt}{10pt}\selectfont\color{cnPrimary}\ignorespaces}
+\newcommand\cn@ts@goalcheck{%
+  \@tempcnta\z@\global\let\cn@ts@goals\@empty
+  \@whilenum\@tempcnta<\cn@ts@goalcount\do{\advance\@tempcnta\@ne
+    \xdef\cn@ts@goals{\ifx\cn@ts@goals\@empty\else\cn@ts@goals,\fi{\noexpand\cn@ts@goaluse{\the\@tempcnta}}}}%
+  \@tempdima\dimexpr\cn@ts@goalmax+2mm\relax
+  \ifdim\@tempdima<12.5mm\@tempdima12.5mm\fi
+  \xdef\cn@ts@pitch{\strip@pt\dimexpr\@tempdima*100/2845\relax}% cm
+  \global\let\cn@ts@leftgoals\@empty
+  \ifdim\cn@ts@goalcount\@tempdima>75mm
+    \global\let\cn@ts@leftgoals\cn@ts@goalgrid
+    \gdef\cn@ts@pitch{0}\global\let\cn@ts@goals\cn@ts@emptygoals
+  \fi}
+\protected\def\cn@ts@goaluse#1{\leavevmode\copy\csname cn@ts@goal@#1\endcsname}
+\newcommand\cn@ts@goalgrid{%
+  \begin{cn@ts@card}[title={\BookText{objectives}}]\raggedright\sffamily\small\lineskip5pt
+    \@tempcnta\z@
+    \@whilenum\@tempcnta<\cn@ts@goalcount\do{\advance\@tempcnta\@ne
+      \mbox{$\square$\enspace$\vcenter{\copy\csname cn@ts@goal@\the\@tempcnta\endcsname}$}\hskip1em plus1em\relax}\par
+  \end{cn@ts@card}\global\let\cn@ts@leftgoals\@empty}
+\BookDeclareRenderer{objectives}
+  {\BookIfAwaitingTF
+    {\global\cn@ts@goalcount\z@\global\cn@ts@goalmax\z@\setbox\z@\vbox\bgroup\let\item\cn@ts@goalitem}
+    {\begin{cn@ts@card}[title={\BookTitleOrName}]\begin{itemize}[label=$\square$,leftmargin=1.6em,topsep=0pt,itemsep=2pt]}}
+  {\BookIfAwaitingTF
+    {\cn@ts@goalend\egroup\cn@ts@goalcheck}
+    {\end{itemize}\end{cn@ts@card}}}
+
+%% --- mục ---
+\BookDeclareRenderer{section}{%
+  \cn@ts@room{300}{11}\addvspace{5mm}%
+  \BookIfValueTF{short}{\BookWithValue{short}{\cn@ts@set\cn@ts@secshort}}{\gdef\cn@ts@secshort{#1}}%
+  \BookIfValueTF{number}
+    {\refstepcounter{section}\addcontentsline{toc}{section}{\protect\numberline{\thesection}\cn@ts@secshort}%
+     \markright{\thesection\enspace\cn@ts@secshort}\cn@section{\thesection\enspace#1}}
+    {\phantomsection\addcontentsline{toc}{section}{\cn@ts@secshort}\markright{\cn@ts@secshort}\cn@section{#1}}%
+  \ifx\cn@ts@chapline\@empty\else
+    \protected@write\@auxout{}{\string\cn@ts@topic{\cn@ts@chapnum}{\unexpanded\expandafter{\cn@ts@secshort}}}\fi
+  \cn@ts@stay
+  \BookIfValueTF{intro}{{\noindent\itshape\color{cnMuted}\BookValue{intro}\par}\nobreak\addvspace{4pt}\cn@ts@stay}{}}
+\BookDeclareRenderer[ignores={short,number}]{subsection}{%
+  \cn@ts@room{150}{5}\addvspace{9pt plus 2pt}%
+  {\noindent\raggedright\sffamily\bfseries\color{cnPrimary}\textcolor{cnAccent}{\rule[.1ex]{3pt}{1.6ex}}\enspace#1\par}%
+  \nobreak\vspace{3pt}\cn@ts@stay}
+
+%% --- định nghĩa, định lý, kiến thức trọng tâm ---
+\BookDeclareRenderer{definition}{\begin{cn@ts@card}\cn@ts@headline{cnAccent}\ignorespaces}{\end{cn@ts@card}}
+\BookDeclareRenderer{theorem}{\begin{cn@formula}\cn@ts@headline{cnAccent}\ignorespaces}{\end{cn@formula}}
+\BookDeclareRenderer{concept}{\begin{cn@ts@card}[title={\BookTitleOrName}]\ignorespaces}{\end{cn@ts@card}}
+\BookDeclareRenderer{proof}
+  {\par\addvspace{4pt}\noindent{\sffamily\bfseries\small\color{cnAccent}\BookTitleOrName.}\enspace\ignorespaces}
+  {\unskip\nobreak\hfill\textcolor{cnAccent}{\rule{1ex}{1ex}}\par\addvspace{8pt}}
+\BookDeclareRenderer{note}{%
+  \BookCase{kind}{%
+    {tip}{\begin{cn@quicktipbox}[{\BookTitleOrName}]\ignorespaces#1\end{cn@quicktipbox}}%
+    {warning}{\begin{cn@watchoutbox}[{\BookTitleOrName}]\ignorespaces#1\end{cn@watchoutbox}}}
+    {\par\addvspace{6pt}\noindent{\sffamily\bfseries\small\color{cnAccent}\BookTitleOrName.}\enspace\ignorespaces#1\par\addvspace{6pt}}}
+
+%% --- vùng tóm tắt ở chân trang: lần đầu trong chương, vừa chỗ thì in vào đó; còn lại in thành khung rộng cả trang ---
+\newsavebox\cn@ts@sumbox
+\newcommand\cn@ts@sumzone{\par\nobreak\nointerlineskip
+  \vbox to\z@{\vss\hbox{\begin{tikzpicture}[remember picture,overlay,shift={(current page.south west)}]
+    \fill[white] (\the\dimexpr\cn@ts@left+1.5mm\relax,8mm) rectangle (\the\dimexpr\cn@ts@right-1.5mm\relax,\the\dimexpr\cn@ts@bottom-4mm\relax);
+    \node[anchor=west,inner sep=0pt] at (\the\dimexpr\cn@ts@left+4mm\relax,\the\dimexpr\cn@ts@bottom-7mm\relax)
+      {\sffamily\fontsize{7.5pt}{9pt}\selectfont\bfseries\color{cnAccent}\cn@ts@upper{\BookTitleOrName}};
+    \node[anchor=north west,inner sep=0pt] at (\the\dimexpr\cn@ts@left+4mm\relax,\the\dimexpr\cn@ts@bottom-10.5mm\relax)
+      {\usebox\cn@ts@sumbox};
+  \end{tikzpicture}}}\nointerlineskip}
+\newcommand\cn@ts@sumput{%
+  \@tempswafalse
+  \ifcn@ts@zone\else\ifdim\dimexpr\ht\cn@ts@sumbox+\dp\cn@ts@sumbox\relax<\dimexpr\cn@ts@bottom-19mm\relax
+    \cn@ts@ifnotes{\@tempswatrue}{}\fi\fi
+  \if@tempswa\global\cn@ts@zonetrue\cn@ts@sumzone
+  \else\addvspace{8pt}%
+    \cn@wide{\begin{cn@ts@card}[left=4mm,right=2mm,before skip=0pt,after skip=0pt,title={\BookTitleOrName}]%
+      \noindent\usebox\cn@ts@sumbox\end{cn@ts@card}}\addvspace{8pt}\fi}
+\BookDeclareRenderer{summary}
+  {\par\begin{lrbox}{\cn@ts@sumbox}\begin{minipage}[t]{\dimexpr\cn@ts@full-8mm\relax}\small\ignorespaces}
+  {\par\end{minipage}\end{lrbox}\cn@ts@sumput}
+
+%% --- cột gợi nhớ ---
+\newsavebox\cn@ts@cuebox
+\newcommand\cn@ts@toright{\par\Needspace{\dimexpr\ht\cn@ts@cuebox+\dp\cn@ts@cuebox+\baselineskip\relax}\cn@ts@cue{\usebox\cn@ts@cuebox}}
+\BookDeclareRenderer{cue}
+  {\begin{lrbox}{\cn@ts@cuebox}\begin{minipage}[t]{\marginparwidth}\raggedright\sffamily\footnotesize\color{cnPrimary}%
+   \textcolor{cnAccent}{\textbf{?}}\enspace\BookIfValueTF{title}{\textbf{\BookValue{title}}\par}{}\ignorespaces}
+  {\par\end{minipage}\end{lrbox}\cn@ts@toright}
+\BookDeclareRenderer{recall}{\begin{cn@ts@flash}{\BookTitleOrName}\ignorespaces}{\end{cn@ts@flash}}
+
+%% --- ví dụ, hình ---
+\BookDeclareRenderer{example}
+  {\cn@ts@room{100}{5}\addvspace{8pt plus 2pt}\cn@ts@headline{cnPrimary}\ignorespaces}
+  {\par\addvspace{8pt plus 2pt}}
+\newcommand\cn@ts@caption{{\sffamily\footnotesize\color{cnMuted}\textcolor{cnAccent}{\bfseries\cn@ts@numbered.}%
+  \BookIfValueTF{caption}{\enspace\BookValue{caption}}{}\par}}
+\newtcolorbox{cn@ts@figure}{enhanced,colback=white,colframe=cnAccent!45,boxrule=0.6pt,arc=4pt,
+  left=6pt,right=6pt,top=6pt,bottom=5pt,before skip=8pt,after skip=8pt,halign=center}
+\newif\ifcn@ts@exam
+\newcommand\cn@ts@ifmargin[2]{\ifcn@ts@exam#2\else\BookCase{place}{{margin}{#1}}{#2}\fi}
+\BookDeclareRenderer{figure}
+  {\cn@ts@ifmargin
+    {\begin{lrbox}{\cn@ts@cuebox}\begin{minipage}[t]{\marginparwidth}\vspace{0pt}\centering}
+    {\begin{cn@ts@figure}}\ignorespaces}
+  {\par\nobreak\vspace{4pt}\cn@ts@caption
+   \cn@ts@ifmargin{\end{minipage}\end{lrbox}\cn@ts@toright}{\end{cn@ts@figure}}}
+
+%% --- tập bài và câu hỏi ---
+\BookDeclareRenderer[ignores={resume}]{exercise}
+  {\cn@ts@room{300}{9}\addvspace{12pt plus 3pt}\noindent
+   \begin{tikzpicture}[baseline]
+     \node[cornell panel=cnPrimary,text=cnPanelText,rounded corners=4pt,text width=\the\dimexpr\linewidth-16pt\relax,
+       inner xsep=8pt,inner ysep=4pt,outer sep=0pt,font=\sffamily\bfseries\small]
+       {\raggedright\spaceskip\z@\xspaceskip\z@\cn@ts@upper{\cn@ts@numbered}\BookIfValueTF{title}{\enspace·\enspace\BookValue{title}}{}};
+   \end{tikzpicture}\par\nobreak\vspace{4pt}%
+   \BookIfValueTF{lead}{{\noindent\itshape\color{cnMuted}\BookValue{lead}\par}\nobreak}{}\cn@ts@stay}
+  {\par\addvspace{8pt}}
+\newcommand\cn@ts@level{\BookCase{level}{{recall}{1}{understand}{2}{apply}{3}{advanced}{4}}{0}}
+\newif\ifcn@ts@teacher
+\BookOnOption{mode}{\ifstrequal{#1}{teacher}{\cn@ts@teachertrue}{\cn@ts@teacherfalse}}
+\newcommand\cn@ts@qa{}
+\BookDeclareRenderer{question}
+  {\cn@ts@room{100}{4}\addvspace{7pt plus 2pt}\noindent
+   \edef\cn@ts@lv{\cn@ts@level}\xdef\cn@ts@qn{\BookValue{number}}\global\let\cn@ts@qa\@empty
+   \ifcn@ts@exam\BookCase{type}{{mcq}{\cn@ts@sheetadd{c}{\cn@ts@qn}}{tf}{\cn@ts@sheetadd{t}{\cn@ts@qn}}{short}{\cn@ts@sheetadd{s}{\cn@ts@qn}}}{}%
+   \else\ifnum\cn@ts@lv>\z@\leavevmode\cn@ts@cue{\raggedright\cn@tag{\BookText{cn.level\cn@ts@lv}}}\fi\fi
+   {\sffamily\bfseries\color{cnAccent}\cn@ts@numbered.}\enspace
+   \BookIfValueTF{title}{{\sffamily\bfseries\small\color{cnPrimary}\BookValue{title}}\enspace}{}%
+   \BookIfValueTF{marks}{{\sffamily\footnotesize\color{cnMuted}(\BookValue{marks} \BookText{marks})}\enspace}{}%
+   \ifcn@ts@exam\ifnum\cn@ts@lv>\z@{\sffamily\footnotesize\color{cnMuted}[\BookText{cn.level\cn@ts@lv}]}\enspace\fi\fi
+   \ignorespaces}
+  {\par\BookCase{type}{{short}{\ifcn@ts@teacher\else\nobreak\vspace{10pt}\noindent\cn@sabox\par\vspace{2pt}\fi}}{}%
+   \ifcn@ts@exam\ifx\cn@ts@qa\@empty\else\cn@ts@sheetanswer{\cn@ts@qn}{\cn@ts@qa}\fi\fi}
+\BookDeclareRenderer{parts}
+  {\begin{enumerate}[label={\sffamily\bfseries\color{cnAccent}\alph*)},leftmargin=1.8em,topsep=2pt,itemsep=1pt]}
+  {\end{enumerate}}
+\newcommand\cn@ts@mark[4]{% hình tròn hay ô vuông của gói; 1 = tô: kiểu, tô, chữ
+  \ifnum#2=\@ne\def\cn@ts@ink{white}\else\def\cn@ts@ink{cnMuted}\fi
+  \tikz[baseline=-0.5ex]{%
+    \ifnum#2=\@ne\filldraw[fill=cnAccent,draw=cnAccent,line width=0.5pt] #1;\else\draw[cnPrimary!65,line width=0.5pt] #1;\fi
+    \node[text=\cn@ts@ink,inner sep=0pt,font=\sffamily\bfseries\fontsize{6.5pt}{7pt}\selectfont] at (0,0) {#3};}#4}
+\newcommand\cn@ts@mcq[2]{%
+  \BookIfTrueTF{state}{\gdef\cn@ts@qa{#1}\def\cn@ts@k{1}}{\def\cn@ts@k{0}}%
+  \edef\cn@ts@k{\noexpand\BookPlaceChoice{4}{\noexpand\makebox[1.7em][l]{\noexpand\cn@ts@mark{(0,0) circle (0.2cm)}{\cn@ts@k}{#1}{}}}}%
+  \cn@ts@k{#2}}
+\newcommand\cn@ts@tf[3]{%
+  \ifstrequal{#2}{true}{\def\cn@ts@k{{1}{0}}\cn@ts@tfadd{Đ}}{\ifstrequal{#2}{false}{\def\cn@ts@k{{0}{1}}\cn@ts@tfadd{S}}{\def\cn@ts@k{{0}{0}}}}%
+  \expandafter\cn@ts@tfrow\cn@ts@k{#1}{#3}}
+\newcommand\cn@ts@tfadd[1]{\xdef\cn@ts@qa{\ifx\cn@ts@qa\@empty\else\unexpanded\expandafter{\cn@ts@qa}-\fi\unexpanded{#1}}}
+\newcommand\cn@ts@tfrow[4]{%
+  \BookPlaceChoice{1}{\makebox[1.7em][l]{\sffamily\bfseries\color{cnPrimary}#3)}}{%
+    \begin{minipage}[t]{\dimexpr\linewidth-1.7em-1.6cm\relax}\raggedright\ignorespaces#4\strut\end{minipage}\hfill
+    \cn@ts@mark{[rounded corners=1.5pt] (-0.23,-0.23) rectangle (0.23,0.23)}{#1}{\BookText{cn.true}}{\kern4pt}%
+    \cn@ts@mark{[rounded corners=1.5pt] (-0.23,-0.23) rectangle (0.23,0.23)}{#2}{\BookText{cn.false}}{}}}
+\BookDeclareRenderer{choice}{%
+  \BookCase{kind}{{tf}{\BookWithValue{state}{\BookWithValue{number}{\cn@ts@tf}}{#1}}}
+    {\BookWithValue{number}{\cn@ts@mcq}{#1}}}
+
+%% --- gợi ý, đáp án, lời giải ---
+\newcommand\cn@ts@soltitle{\BookName\BookIfValueTF{title}{ (\BookValue{title})}{}}
+\BookDeclareRenderer{hint}{\begin{cn@ts@flash}{\BookTitleOrName}\small\ignorespaces}{\end{cn@ts@flash}}
+\BookDeclareRenderer{answer}{\gdef\cn@ts@qa{#1}%
+  \par\nobreak\vspace{3pt}\noindent{\sffamily\bfseries\footnotesize\color{cnPrimary}\BookName:}\enspace{\bfseries\color{cnAccent}#1}\par}
+\BookDeclareRenderer{solution}{\begin{cn@ts@sol}{\sffamily\bfseries\color{cnAccent}\cn@ts@soltitle.}\enspace\ignorespaces#1\end{cn@ts@sol}}
+
+%% --- đề thi: trang kiểm tra nhanh của gói; phiếu trả lời ở chân trang cuối khi số câu vừa phiếu ---
+\newcounter{cntsexam}
+\newcommand\cn@ts@exbadge{}
+\newcommand\cn@ts@extitle{}
+\newcommand\cn@ts@extime{}
+\newcommand\cn@ts@exmarks{}
+\def\cn@text@quickbadge#1{\ifcn@ts@exam\cn@ts@upper{\cn@ts@exbadge}\else#1\fi}
+\def\cn@text@quickresult#1{\ifcn@ts@exam
+  \cn@ts@loc{ĐIỂM}{SCORE}: \rule[-1pt]{0.9cm}{0.4pt}\ifx\cn@ts@exmarks\@empty\else\,/\,\cn@ts@exmarks\fi\else#1\fi}
+\def\cn@text@quicktime#1{\ifcn@ts@exam
+  \ifx\cn@ts@extime\@empty\else\cn@ts@upper{\BookText{time}: \cn@ts@extime}\fi\else#1\fi}
+\newcommand\cn@ts@take[2]{\BookIfValueTF{#1}{\BookWithValue{#1}{\cn@ts@set#2}}{\global\let#2\@empty}}
+\BookDeclareRenderer{exam}
+  {\stepcounter{cntsexam}\cn@ts@examtrue\cn@ts@nobookmarks
+   \cn@ts@take{time}\cn@ts@extime\cn@ts@take{marks}\cn@ts@exmarks
+   \protected@xdef\cn@ts@exbadge{\cn@ts@numbered\BookIfValueTF{code}{ · \BookText{code} \BookValue{code}}{}}%
+   \BookIfValueTF{title}{\BookWithValue{title}{\cn@ts@set\cn@ts@extitle}}{\protected@xdef\cn@ts@extitle{\cn@ts@numbered}}%
+   \def\cn@ts@k{none}%
+   \ifcsundef{cn@ts@sheet@\arabic{cntsexam}}{}{\ifnum\csname cn@ts@sheet@\arabic{cntsexam}\endcsname=\@ne\def\cn@ts@k{auto}\fi}%
+   \edef\cn@ts@k{\noexpand\cn@qc@begin{title={\noexpand\cn@ts@extitle},cols=2,sheet-layout=\cn@ts@k}}\cn@ts@k
+   \cn@ts@sheetlayout{none}\raggedcolumns}
+  {\par\if@filesw\immediate\write\@auxout{\string\cn@ts@sheet{\arabic{cntsexam}}{\cn@ts@sheetfits}}\fi
+   \ifcsundef{cn@ts@sheet@\arabic{cntsexam}}{}{\ifnum\csname cn@ts@sheet@\arabic{cntsexam}\endcsname=\@ne\gdef\cn@ts@lastpage{\cn@ts@sheetlayout{auto}}\fi}%
+   \cn@ts@examend}
+\let\cn@ts@lastpage\relax
+\newcommand\cn@ts@examend{% như \cn@qc@end, thêm phiếu trả lời ngay trước khi in trang cuối
+  \end{multicols}\cn@ts@lastpage\normalsize
+  \setlength\columnseprule{0pt}\def\columnseprulecolor{}\setlength\columnsep{10pt}%
+  \par\clearpage\global\let\cn@ts@lastpage\relax\restoregeometry\cn@ts@keyclose}
+
+%% --- trang lời giải và đáp án: phụ lục của gói ---
+\newif\ifcn@ts@back
+\newcommand\cn@ts@backtitle{}
+\def\cn@text@keykicker#1{\ifcn@ts@back\cn@ts@upper{\cn@ts@book{\BookText{cn.kind}}}\else#1\fi}
+\def\cn@text@keytitle#1{\ifcn@ts@back\cn@ts@upper{\cn@ts@backtitle}\else#1\fi}
+\def\cn@text@keycont#1{\ifcn@ts@back\cn@ts@upper{\cn@ts@backtitle} (\cn@ts@loc{TIẾP}{CONT.})\else#1\fi}
+\def\cn@text@keyhelp#1{\ifcn@ts@back\else#1\fi}
+\newcommand\cn@ts@backbegin[1]{\clearpage\begingroup\cn@ts@backtrue\protected@xdef\cn@ts@backtitle{\BookTitleOrName}%
+  \cn@ts@keyopen\fontsize{10pt}{13pt}\selectfont
+  \abovedisplayskip3pt\belowdisplayskip3pt\abovedisplayshortskip\z@\belowdisplayshortskip2pt
+  \setlength\columnsep{14pt}\setlength\columnseprule{0.4pt}\def\columnseprulecolor{\color{cnGrid}}%
+  \begin{multicols}{#1}\raggedcolumns}
+\newcommand\cn@ts@backend{\end{multicols}\par\clearpage\restoregeometry\cn@ts@keyclose\endgroup}
+\newcommand\cn@ts@setname[1]{\par\penalty-200\addvspace{8pt}\Needspace{5\baselineskip}\noindent
+  {\sffamily\bfseries\color{cnAccent}\cn@ts@upper{#1}\par}\nobreak\vspace{1pt}%
+  \noindent\textcolor{cnPrimary}{\rule{\linewidth}{0.6pt}}\par\nobreak\vspace{3pt}}
+\BookDeclareRenderer{solutions}{%
+  \cn@ts@backbegin{2}%
+  \BookMapSolutions{\ifblank{##1}{}{\cn@ts@setname{##1}}%
+    \begin{cn@keybox}{\cn@ts@upper{\BookText{solution} -- ##2}\ifblank{##3}{}{\enspace(##3)}}\ignorespaces##4\end{cn@keybox}}%
+  \cn@ts@backend}
+\BookDeclareRenderer{answers}{%
+  \cn@ts@backbegin{3}%
+  \BookMapAnswers{\ifblank{##1}{}{\cn@ts@setname{##1}}%
+    \par\noindent\hangindent2.2em\hb@xt@2.2em{\sffamily\bfseries\color{cnAccent}##2\hss}{\raggedright##3\par}\nobreak
+    \vspace{1pt}\noindent\textcolor{cnGrid}{\rule{\linewidth}{0.4pt}}\par\vspace{2pt}}%
+  \cn@ts@backend}
+\endinput

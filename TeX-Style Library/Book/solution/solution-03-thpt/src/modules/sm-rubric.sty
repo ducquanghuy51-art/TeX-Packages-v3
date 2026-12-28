@@ -1,0 +1,161 @@
+%% sm-rubric.sty -- solution-03-thpt: nhãn barem, bảng chấm, đối chiếu hai cách giải
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{sm-rubric}[2026/11/16 v1.3 solution-03-thpt: rubric]
+
+%% ----------------------------------------------------------------------
+%% 16. Van ban nhan barem (co the \renewcommand de doi)
+%% ----------------------------------------------------------------------
+\newcommand{\smtxt@pt}{đ}
+\newcommand{\smtxt@totalscore}{TỔNG ĐIỂM}
+\newcommand{\smtxt@rubric}{BAREM CHẤM ĐIỂM (THEO HƯỚNG DẪN CHẤM CỦA BỘ GD\&ĐT)}
+\newcommand{\smtxt@rubrictotal}{TỔNG ĐIỂM TỐI ĐA:}
+\newcommand{\smtxt@deduct}{TRỪ}
+
+%% ----------------------------------------------------------------------
+%% 17. Nhan barem dong / buoc:  \smscore{0.25}  \smtotalscore{2.0}
+%%     Huy hieu (pill-badge) mau smScore, day sat le phai cua dong hien tai.
+%%     Diem duong : nen hong nhat + vien do + dau tich   [ v +0.25 d ]
+%%     Diem tru   : \smscore{-0.25} -> nen do dac + dau x [ x -0.25 d ]
+%% ----------------------------------------------------------------------
+\newif\ifsm@scneg
+\def\sm@sc@chk#1#2\relax{%
+  \if#1-\sm@scnegtrue\def\sm@scval{#2}%
+  \else\sm@scnegfalse\def\sm@scval{#1#2}\fi}
+
+\newcommand{\sm@scoretick}{%
+  \tikz[baseline=-0.5ex,sharp corners]{\draw[smPlusText,line width=0.8pt,line cap=round,line join=round]
+    (-0.075,0.005) -- (-0.02,-0.06) -- (0.085,0.075);}}
+\newcommand{\sm@scorecross}{%
+  \tikz[baseline=-0.5ex,sharp corners]{\draw[white,line width=0.8pt,line cap=round]
+    (-0.06,-0.06) -- (0.06,0.06) (-0.06,0.06) -- (0.06,-0.06);}}
+
+\newcommand{\sm@scorepill}[1]{%
+  \sm@sc@chk#1\relax
+  \ifsm@scneg
+    \tikz[baseline=(smsp.base)]\node[fill=smScore,text=white,rounded corners=\sm@tk{R@m}{5pt},
+      inner xsep=6pt,inner ysep=1.7pt,font=\sm@sf\sm@fs{\sm@tk{F@caption}{7.5}}{8}](smsp){%
+      \sm@scorecross\,{\sm@mono$-$\sm@scval}\,\smtxt@pt};%
+  \else
+    \tikz[baseline=(smsp.base)]\node[fill=smPlusBg,draw=smPlusLine,line width=0.7pt,
+      text=smPlusText,rounded corners=\sm@tk{R@m}{5pt},
+      inner xsep=6pt,inner ysep=1.7pt,font=\sm@sf\sm@fs{\sm@tk{F@caption}{7.5}}{8}](smsp){%
+      \sm@scoretick\,{\sm@mono +\sm@scval}\,\smtxt@pt};%
+  \fi}
+
+% khoang dem toi thieu 3pt truoc huy hieu (tranh tran le 0.9pt)
+\newcommand{\smscore}[1]{\leavevmode\unskip\nobreak\hskip3pt plus 1fill\relax\sm@scorepill{#1}}
+
+% Diem tong ngay sau smrubric cung gia tri: o look modern chi in o thanh tieu de cua barem (tranh trung lap)
+\def\sm@rubpend{}
+\newcommand{\sm@totalpill}[1]{%
+  \tikz[baseline=(smtp.base)]\node[fill=smScore!85!black,text=white,rounded corners=\sm@tk{R@m}{7pt},
+    inner xsep=9pt,inner ysep=2.8pt,font=\sm@sf\fontsize{8.5}{9}\selectfont](smtp){%
+    \smtxt@totalscore\ {\sm@mono #1}\,\smtxt@pt};}
+\newcommand{\sm@totalprint}[1]{\leavevmode\unskip\nobreak\hskip3pt plus 1fill\relax\sm@totalpill{#1}}
+\newcommand{\smtotalscore}[1]{%
+  \ifsm@classic
+    \sm@totalprint{#1}%
+  \else
+    \edef\sm@tsarg{#1}%
+    \ifx\sm@rubpend\@empty
+      \sm@totalprint{#1}%
+    \else
+      \ifx\sm@tsarg\sm@rubpend\gdef\sm@rubpend{}\else\sm@totalprint{#1}\fi
+    \fi
+  \fi}
+
+%% ----------------------------------------------------------------------
+%% 18. Bang barem cham tu luan:  \begin{smrubric}[Tieu de]{Tong diem}
+%%        \smrubrichead{Nhom moc}
+%%        \smrubricitem{0.25}{Mo ta moc cham}
+%%        \smrubricdeduct{0.25}{Dieu kien bi thieu}
+%%     \end{smrubric}
+%%     Khung do smScore + font sans-serif: khac hoan toan voi loi giai (xanh navy, serif).
+%%     Cuoi bang tu kiem tra tong cac moc == tong khai bao (canh bao trong .log).
+%% ----------------------------------------------------------------------
+% kieu container: headerbar
+\newenvironment{smrubric}[2][\smtxt@rubric]{%
+  \par\Needspace{8\baselineskip}%
+  \tcolorbox[enhanced,breakable,colframe=smScore,colback=white,
+    colbacktitle=smScore,coltitle=white,fonttitle=\sm@sf\small,
+    title={#1\hfill\smtxt@rubrictotal\ {\sm@mono #2}\,{\sm@sf\smtxt@pt}},
+    boxrule=\sm@tk{B@base}{1pt},arc=\sm@tk{R@s}{3pt},left=\sm@tk{S@3}{8pt},right=\sm@tk{S@3}{8pt},top=\sm@sp{\sm@tk{S@2}{5pt}},bottom=\sm@sp{\sm@tk{S@1}{4pt}},
+    toptitle=\sm@sp{\sm@tk{S@1}{3pt}},bottomtitle=\sm@sp{\sm@tk{S@1}{3pt}},before skip=\sm@sp{\sm@tk{S@3}{10pt}},after skip=\sm@sp{\sm@tk{S@3}{8pt}}]%
+  \def\sm@rubsum{0}\edef\sm@rubtotal{#2}%
+  \sm@sfreg\small\parindent\z@
+}{%
+  \pgfmathparse{abs(\sm@rubsum-\sm@rubtotal)<0.0001?1:0}%
+  \ifnum\pgfmathresult=1 \else
+    \PackageWarning{solution-03-thpt}{Tong cac moc barem (\sm@rubsum) khac tong khai bao (\sm@rubtotal)}%
+  \fi
+  \xdef\sm@rubpend{\sm@rubtotal}%   % \smtotalscore ngay sau co cung gia tri se khong in lai (look modern)
+  \endtcolorbox
+}
+
+\newlength{\sm@rubcol}
+\setlength{\sm@rubcol}{2.25cm}
+
+\newcommand{\smrubrichead}[1]{%
+  \par\vskip\sm@tk{S@1}{2pt}\noindent
+  \colorbox{smScore!\sm@tk{T@1}{8}}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \sm@sf\sm@fs{\sm@tk{F@caption}{7}}{9}\color{smScore}#1}}%
+  \par\vskip\sm@tk{S@1}{4pt}}
+
+\newcommand{\sm@rubrow}[2]{%
+  \par\noindent
+  \begin{minipage}[c]{\sm@rubcol}\centering\sm@scorepill{#1}\end{minipage}%
+  \hspace{6pt}%
+  \begin{minipage}[c]{\dimexpr\linewidth-\sm@rubcol-6pt\relax}\raggedright #2\end{minipage}%
+  \par\vskip\sm@tk{S@1}{3pt}{\color{smScore!22}\hrule\@height0.4pt}\vskip\sm@tk{S@1}{3pt}}
+
+\newcommand{\smrubricitem}[2]{%
+  \pgfmathsetmacro{\sm@rubsum}{\sm@rubsum+#1}%
+  \sm@rubrow{#1}{#2}}
+
+\newcommand{\smrubricdeduct}[2]{%
+  \sm@rubrow{-#1}{{\sm@sf\color{smScore}\smtxt@deduct\ }#2}}
+
+%% ----------------------------------------------------------------------
+%% 19. Khung doi chieu 2 cach giai song song:
+%%        \begin{smtwoways}{Cach 1: ...}{Cach 2: ...}
+%%           noi dung cach 1
+%%           \smwaybreak
+%%           noi dung cach 2
+%%        \end{smtwoways}
+%%     Thanh tieu de: smPrimary (Cach 1) va smAnswer (Cach 2).
+%%     (cung dung duoc dang \smtwoways{..}{..} ... \endsmtwoways)
+%% ----------------------------------------------------------------------
+\newcommand{\smwaybreak}{\tcblower}
+
+% kieu container: headerbar
+\newenvironment{smtwoways}[2]{%
+  \par\Needspace{12\baselineskip}%
+  \tcolorbox[enhanced,sidebyside,sidebyside gap=12pt,lefthand ratio=0.5,
+    sidebyside align=top,colframe=smPrimary!25,colback=white,boxrule=\sm@tk{B@base}{0.8pt},arc=\sm@tk{R@s}{4pt},
+    left=\sm@tk{S@3}{8pt},right=\sm@tk{S@3}{8pt},top=1.1cm,bottom=\sm@sp{\sm@tk{S@3}{8pt}},before skip=\sm@sp{\sm@tk{S@3}{10pt}},after skip=\sm@sp{\sm@tk{S@3}{8pt}},
+    % top=1.1cm chua cho thanh tieu de 0.85cm nen KHONG nhan he so (bug compact cu: noi dung bi de)
+    fontupper=\small\raggedright,fontlower=\small\raggedright,
+    before upper={\setlength{\parskip}{5pt plus 1pt}},
+    before lower={\setlength{\parskip}{5pt plus 1pt}},
+    underlay={%
+      \begin{scope}
+      \clip[rounded corners=\sm@tk{R@s}{4pt}] (frame.south west) rectangle (frame.north east);
+      \fill[smPrimary!\sm@tk{T@1}{5}] (frame.south west) rectangle (frame.north);
+      \fill[smAnswer!\sm@tk{T@1}{5}] (frame.south) rectangle (frame.north east);
+      \fill[smPrimary] (frame.north west) rectangle ([yshift=-0.85cm]frame.north);
+      \fill[smAnswer] (frame.north) rectangle ([yshift=-0.85cm]frame.north east);
+      \draw[smPrimary!30,dashed] ([yshift=-0.85cm]frame.north) -- (frame.south);
+      \node[anchor=west,text=white,font=\sm@sf\small]
+        at ([xshift=10pt,yshift=-0.425cm]frame.north west) {#1};
+      \node[anchor=west,text=white,font=\sm@sf\small]
+        at ([xshift=10pt,yshift=-0.425cm]frame.north) {#2};
+      \end{scope}}]%
+}{%
+  \endtcolorbox
+}
+
+
+%% ======================================================================
+%%  MEO GIAI NHANH va MAY TINH CASIO
+%% ======================================================================
+\endinput

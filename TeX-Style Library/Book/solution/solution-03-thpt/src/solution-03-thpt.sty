@@ -1,0 +1,139 @@
+%% ======================================================================
+%%  solution-03-thpt.sty  --  Vietnamese Master Solution Manual
+%%
+%%  Thanh phan: kien truc trang va tab le . banner de thi (QR vector) .
+%%  ma tran dap an nhanh (lien ket hai chieu) . loi giai tung buoc .
+%%  hop chot dap an . barem va giai hai cach . meo giai nhanh va Casio .
+%%  cau Dung/Sai tung y . bang bien thien va hinh ve . bay mat diem va mo rong .
+%%  bai toan thuc te 3 giai doan . phan tich ma tran do kho .
+%%  tuy chon theme (aops|zkai|cambridge|monochrome) va style (full|compact|rubriconly).
+%%
+%%  Engine chinh : pdflatex  (UTF-8, T5). Chu than: TeX Gyre Termes (hoac newtxtext
+%%                 khi ma hoa co t5ntxtlf.fd), toan newtxmath; sans/mono Nimbus Vn.
+%%  Engine phu   : lualatex / xelatex (fontspec + unicode-math, TeX Gyre) --
+%%                 cho ket qua gan tuong duong, bien dich cham hon.
+%%
+%%  Cac goi can co (TeX Live day du):
+%%     vntex (T5), tex-gyre, newtx, tcolorbox, tikz/pgf, qrcode, fancyhdr, geometry,
+%%     xcolor, etoolbox, amsmath, needspace, graphicx, hyperref, psnfss (helvet, courier);
+%%     lualatex/xelatex: fontspec, unicode-math.
+%%  Bien dich it nhat 2 luot (tab le, lien ket, target dap an).
+%%
+%%  Copyright (C) 2026 the solution-03-thpt authors.
+%%
+%%  This work may be distributed and/or modified under the conditions of the
+%%  LaTeX Project Public License, either version 1.3c of this license or (at
+%%  your option) any later version. The latest version of this license is in
+%%  https://www.latex-project.org/lppl.txt and version 1.3c or later is part of
+%%  all distributions of LaTeX version 2005/12/01 or later.
+%%
+%%  This work has the LPPL maintenance status `maintained'.
+%% ======================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{solution-03-thpt}[2026/11/16 v1.3 Vietnamese Master Solution Manual]
+
+\RequirePackage{tsoptions}   % bảy tùy chọn chung; giá trị đầu là mặc định
+\BookPackageOptions{mode={teacher}, output={screen}, theme={aops,zkai,cambridge,monochrome},
+  locale={vi}, paper={a4,a5,b5,letter}, fonts={free}, draft={false}}
+\RequirePackage{etoolbox}
+\RequirePackage{amsmath}
+
+%% ----------------------------------------------------------------------
+%% 0. Phat hien engine
+%% ----------------------------------------------------------------------
+\newif\ifsm@unicode
+\sm@unicodefalse
+\ifdefined\directlua\sm@unicodetrue\fi
+\ifdefined\XeTeXversion\sm@unicodetrue\fi
+
+%% ----------------------------------------------------------------------
+%% 0b. Bao loi dau vao thong nhat
+%%     Moi thong bao co dang "[MA] noi dung" de bo test (tests/cases/neg) tim theo MA.
+%%     \sm@report : loi dau vao nghiem trong (dap an sai, hop tran khung). Mac dinh
+%%                  la \PackageError; tuy chon strict=false ha xuong canh bao.
+%%     \sm@warn   : luon la canh bao.
+%% ----------------------------------------------------------------------
+\newif\ifsm@strict
+\sm@stricttrue
+\newcommand{\sm@report}[3]{%
+  \ifsm@strict
+    \PackageError{solution-03-thpt}{[#1] #2}{#3}%
+  \else
+    \PackageWarning{solution-03-thpt}{[#1] #2 (#3)}%
+  \fi}
+\newcommand{\sm@warn}[2]{\PackageWarning{solution-03-thpt}{[#1] #2}}
+
+%% ----------------------------------------------------------------------
+%% 0c. He so khoang cach doc cua moi hop tcolorbox: \sm@sp{<do dai>}
+%%     Moi gia tri top=, bottom=, toptitle=, bottomtitle=, before skip=, after skip= cua cac hop
+%%     deu viet qua \sm@sp. Mac dinh he so 1/1; style=compact dat 1/2 (xem \sm@compact).
+%%     Day la cach lam bang API cong khai thay cho viec ghi de cac phim cua tcolorbox.
+%% ----------------------------------------------------------------------
+\def\sm@spn{1}\def\sm@spd{1}
+\newcommand{\sm@sp}[1]{\dimexpr(#1)*\sm@spn/\sm@spd\relax}
+
+%% ----------------------------------------------------------------------
+%% 0d. Tuy chon goi va \sm@setup{...}  (xu ly som de geometry/hyperref nhan duoc tuy chon)
+%%     \usepackage[theme=zkai,style=compact,look=classic,strict=false,checkmissing=true,
+%%                 resetpage=true,thumbinset=0.3cm,minfontsize=8,
+%%                 geometry={...},hyperref={...},pdftitle={...}]{solution-03-thpt}
+%%     Co the doi bang \sm@setup{...} trong preamble. geometry= va hyperref= duoc chuyen cho
+%%     \geometry / \hypersetup (hoac them vao tuy chon luc nap neu goi chua nap).
+%% ----------------------------------------------------------------------
+\RequirePackage{pgfkeys}
+\edef\sm@theme{\BookPackageOption{theme}}
+\def\sm@style{full}
+\def\sm@geoextra{}
+\def\sm@hyperextra{}
+\newif\ifsm@checkmissing       % [ANS-MISSING] mac dinh tat
+\newif\ifsm@resetpage          % dat lai so trang 1 o moi \sm@header
+\newif\ifsm@classic            % look=classic: giu dien mao v1.2 (xem \sm@look@classic)
+\newif\ifsm@bookmarks          % bookmark PDF (de + cau); tat bang bookmarks=false
+\sm@bookmarkstrue
+\newcommand{\sm@thumbinset}{\sm@thumbdefault}   % day tam chu cua tab le vao trong (classic 0cm, modern 0.25cm; doi bang thumbinset=)
+\newcommand{\sm@minfs}{7.5}         % co chu toi thieu cua nhan nho (pt); look=modern mac dinh 8 (D2), classic 7.5
+\newif\ifsm@minfsuser
+% \sm@fs{<co>}{<gian dong>} = \fontsize co khong nho hon \sm@minfs (gian dong tang them cung luong do)
+\newcommand{\sm@fs}[2]{%
+  \edef\sm@fsz{\fpeval{max(#1,\sm@minfs)}}%
+  \edef\sm@fsb{\fpeval{#2+\sm@fsz-(#1)}}%
+  \fontsize{\sm@fsz}{\sm@fsb}\selectfont}
+\newcommand{\sm@geokey}[1]{\@ifundefined{geometry}{\g@addto@macro\sm@geoextra{,#1}}{\geometry{#1}}}
+\newcommand{\sm@hyperkey}[1]{\@ifundefined{hypersetup}{\g@addto@macro\sm@hyperextra{,#1}}{\hypersetup{#1}}}
+\pgfkeys{/smopt/.cd,
+  theme/.store in=\sm@theme,
+  style/.store in=\sm@style,
+  strict/.is if=sm@strict,
+  checkmissing/.is if=sm@checkmissing,
+  resetpage/.is if=sm@resetpage,
+  bookmarks/.is if=sm@bookmarks,
+  look/.code={\ifstrequal{#1}{classic}{\sm@classictrue}{\sm@classicfalse}},
+  thumbinset/.store in=\sm@thumbinset,
+  minfontsize/.code={\def\sm@minfs{#1}\sm@minfsusertrue},
+  measure/.code={\ifstrequal{#1}{narrow}{\sm@geokey{left=2.9cm,right=2.9cm}}{\ifstrequal{#1}{wide}{}{\PackageWarning{solution-03-thpt}{[MEASURE] measure=#1' khong hop le (narrow hoac wide)}}}},
+  geometry/.code={\sm@geokey{#1}},
+  hyperref/.code={\sm@hyperkey{#1}},
+  pdftitle/.code={\sm@hyperkey{pdftitle={#1}}}}
+\BookIfPackageOptionTF{paper}{a5}{\sm@geokey{a5paper,left=1.4cm,right=1.4cm,top=1.4cm,bottom=1.4cm}}{}
+\BookIfPackageOptionTF{paper}{b5}{\sm@geokey{b5paper,left=1.7cm,right=1.7cm}}{}
+\BookIfPackageOptionTF{paper}{letter}{\sm@geokey{letterpaper}}{}
+\DeclareOption*{\edef\sm@optcmd{\noexpand\pgfkeys{/smopt/.cd,\CurrentOption}}\sm@optcmd}
+\ProcessOptions\relax
+\newcommand{\sm@setup}[1]{\pgfkeys{/smopt/.cd,#1}}
+
+%% ----------------------------------------------------------------------
+%% Mô-đun, nạp đúng thứ tự này
+%% ----------------------------------------------------------------------
+\RequirePackage{sm-tokens}       % token thiết kế, phông, bảng màu, khổ giấy, gói đồ họa, nhãn
+\RequirePackage{sm-navigation}   % mã đề, đầu trang, chân trang, thanh tab, bookmark, mục lục đề
+\RequirePackage{sm-header}       % banner mở đầu và ma trận đáp án nhanh
+\RequirePackage{sm-solutions}    % khung câu hỏi, định hướng, từng bước, hộp chốt đáp án
+\RequirePackage{sm-rubric}       % nhãn barem, bảng chấm, đối chiếu hai cách giải
+\RequirePackage{sm-casio}        % mẹo giải nhanh và quy trình bấm máy
+\RequirePackage{sm-truefalse}    % câu đúng/sai và bố cục lời giải cạnh hình
+\RequirePackage{sm-figures}      % khung hình, trợ giúp đồ thị, bảng biến thiên
+\RequirePackage{sm-examiner}     % góc giám khảo, cảnh báo, mở rộng
+\RequirePackage{sm-realworld}    % bài toán thực tế ba giai đoạn
+\RequirePackage{sm-links}        % hyperref, liên kết đáp án, bảng phân tích ma trận
+\RequirePackage{sm-themes}       % giao diện, diện mạo, chế độ in
+\endinput

@@ -1,0 +1,206 @@
+%% st-theory.sty -- university-01-stewart: nội dung lý thuyết
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{st-theory}[2026/11/04 v4.11 university-01-stewart: theory]
+
+%% ============================================================================
+%% [M08] NỘI DUNG LÝ THUYẾT
+%% Vai trò: Dựng đối tượng lý thuyết và chứng minh.
+%% Công khai: stdefinition, sttheorem, stcorollary, stproperty, stformula, stproof, stdiscovery.
+%% Sở hữu: Nhịp khối lý thuyết; st@qed; đọc bộ đếm/chính sách M05.
+%% Phụ thuộc: M03--M07; không ghi kho đáp án M12.
+%% Kiểm chứng: Khung, số, chứng minh, nhãn, ngắt trang.
+%% ============================================================================
+
+% -- [08.01] Helper lý thuyết
+% vertical rhythm shared by all theory boxes
+\newcommand*{\st@thmstart}{%
+  \par\vspace{1.2\baselineskip plus 0.4\baselineskip minus 0.2\baselineskip}}
+\newcommand*{\st@thmend}{%
+  \par\vspace{1.2\baselineskip plus 0.4\baselineskip minus 0.2\baselineskip}}
+
+% text settings inside a theory box
+\newcommand*{\st@thminside}{\st@bodyfont\parindent=0pt\parskip=3pt plus 1pt\relax}
+
+% -- [08.02] Định nghĩa
+%% ---- 28. Definition (cream background, thin gold frame) --------------------
+\NewDocumentEnvironment{st@definition}{o}{%
+  \st@thmstart
+  \stepcounter{stanchor}\refstepcounter{stthm}%
+  \def\@currentlabelname{Định nghĩa}\IfValueT{#1}{\def\@currentlabelname{Định nghĩa: #1}}%
+  \begin{tcolorbox}[enhanced,breakable,lines before break=3,sharp corners,
+      colback=stWarmBg,colframe=stGold,boxrule=0.8pt,
+      left=12pt,right=12pt,top=9pt,bottom=8pt,
+      before skip=0pt,after skip=0pt,
+      overlay unbroken and first={%
+        \fill[stCrimson] ([xshift=12pt]frame.north west)
+          rectangle ++(1.5cm,-2.6pt);}]
+    \st@thminside
+    {\sffamily\bfseries\st@labelfont\color{stCrimson}%
+     \st@ls{160}{\st@lab{definition} \thestthm}}%
+    \IfValueT{#1}{%
+      \hspace{7pt}{\color{stGold}\rule[-0.4ex]{0.7pt}{1.35em}}\hspace{7pt}%
+      {\sffamily\bfseries\fontsize{10.5}{13}\selectfont\color{stSlate}#1}}%
+    \par\nobreak\vspace{3pt}{\color{stGold!55}\hrule height0.4pt}\nobreak\vspace{5pt}%
+    \noindent\ignorespaces}{%
+  \par
+  \end{tcolorbox}%
+  \st@thmend}
+
+% -- [08.03] Định lý
+%% ---- 29. Theorem (most prominent box: thick crimson left bar + frame) ------
+\NewDocumentEnvironment{st@theorem}{o}{%
+  \st@thmstart
+  \stepcounter{stanchor}\refstepcounter{stthm}%
+  \def\@currentlabelname{Định lý}\IfValueT{#1}{\def\@currentlabelname{Định lý: #1}}%
+  \begin{tcolorbox}[enhanced,breakable,lines before break=3,sharp corners,
+      colback=stCrimson!4!stWarmBg,colframe=stCrimson,boxrule=0.8pt,
+      borderline west={3.5pt}{0pt}{stCrimson},
+      left=15pt,right=12pt,top=9pt,bottom=8pt,
+      before skip=0pt,after skip=0pt]
+    \st@thminside
+    \tcbox[on line,enhanced,sharp corners,colback=stCrimson,colframe=stCrimson,
+           boxrule=0pt,left=6pt,right=6pt,top=2.8pt,bottom=2.8pt,boxsep=0pt]{%
+      \sffamily\bfseries\st@labelfont\color{white}%
+      \st@ls{160}{\st@lab{theorem} \thestthm}}%
+    \IfValueT{#1}{%
+      \hspace{9pt}{\sffamily\bfseries\fontsize{10.5}{13}\selectfont\color{stCrimson}#1}}%
+    \par\nobreak\vspace{3pt}{\color{stCrimson!35}\hrule height0.4pt}\nobreak\vspace{5pt}%
+    \noindent\ignorespaces}{%
+  \par
+  \end{tcolorbox}%
+  \st@thmend}
+
+% -- [08.04] Hệ quả và tính chất
+%% ---- 30. Corollary and property (lighter, blue) -----------------------------
+% \st@lightbox{LABEL}  -- shared by stcorollary and stproperty
+\NewDocumentEnvironment{st@corollary}{o}{%
+  \st@thmstart
+  \stepcounter{stanchor}\refstepcounter{stthm}%
+  \def\@currentlabelname{Hệ quả}\IfValueT{#1}{\def\@currentlabelname{Hệ quả: #1}}%
+  \begin{tcolorbox}[enhanced,breakable,lines before break=3,sharp corners,
+      colback=stBlue!4!white,colframe=stBlue!70,boxrule=0.5pt,
+      borderline west={2.2pt}{0pt}{stBlue},
+      left=13pt,right=11pt,top=7pt,bottom=7pt,
+      before skip=0pt,after skip=0pt]
+    \st@thminside
+    {\sffamily\bfseries\st@labelfont\color{stBlue}%
+     \st@ls{160}{\st@lab{corollary} \thestthm}}%
+    \IfValueT{#1}{%
+      \hspace{7pt}{\color{stBlue!60}\rule[-0.4ex]{0.6pt}{1.3em}}\hspace{7pt}%
+      {\sffamily\bfseries\fontsize{10}{12.5}\selectfont\color{stSlate}#1}}%
+    \par\nobreak\vspace{2pt}\noindent\ignorespaces}{%
+  \par
+  \end{tcolorbox}%
+  \st@thmend}
+
+\NewDocumentEnvironment{st@property}{o}{%
+  \st@thmstart
+  \stepcounter{stanchor}\refstepcounter{stthm}%
+  \def\@currentlabelname{Tính chất}\IfValueT{#1}{\def\@currentlabelname{Tính chất: #1}}%
+  \begin{tcolorbox}[enhanced,breakable,lines before break=3,sharp corners,
+      colback=stBlue!4!white,colframe=stBlue!70,boxrule=0.5pt,
+      borderline west={2.2pt}{0pt}{stBlue},
+      left=13pt,right=11pt,top=7pt,bottom=7pt,
+      before skip=0pt,after skip=0pt]
+    \st@thminside
+    {\sffamily\bfseries\st@labelfont\color{stBlue}%
+     \st@ls{160}{\st@lab{property} \thestthm}}%
+    \IfValueT{#1}{%
+      \hspace{7pt}{\color{stBlue!60}\rule[-0.4ex]{0.6pt}{1.3em}}\hspace{7pt}%
+      {\sffamily\bfseries\fontsize{10}{12.5}\selectfont\color{stSlate}#1}}%
+    \par\nobreak\vspace{2pt}\noindent\ignorespaces}{%
+  \par
+  \end{tcolorbox}%
+  \st@thmend}
+
+% -- [08.05] Công thức
+%% ---- 31. \stformula{number}{formula} ----------------------------------------
+%  Framed, centred display formula; crimson number flush with the right edge,
+%  separated from the formula by a hairline.
+\NewDocumentCommand{\stformula}{O{} m +m}{%
+  \par\Needspace*{4\baselineskip}%
+  \stepcounter{stanchor}\refstepcounter{equation}%
+  \ifstrequal{#2}{auto}{\edef\st@formulanumber{\thestformula}}{\def\st@formulanumber{#2}}%
+  \protected@edef\@currentlabel{\st@formulanumber}%
+  \protected@edef\@currentlabelname{\st@lab{formula} \st@formulanumber}%
+  \ifblank{#1}{}{\label{#1}}%
+  \par\vspace{0.7\baselineskip plus 0.3\baselineskip minus 0.1\baselineskip}%
+  \noindent
+  \begin{tcolorbox}[enhanced,sharp corners,
+      colback=stWarmBg,colframe=stCrimson,boxrule=0.8pt,
+      left=1.7cm,right=1.7cm,top=8pt,bottom=8pt,
+      before skip=0pt,after skip=0pt,
+      overlay={%
+        \draw[stCrimson!45,line width=0.4pt]
+          ([xshift=-1.45cm,yshift=-4pt]frame.north east) --
+          ([xshift=-1.45cm,yshift=4pt]frame.south east);
+        \node[anchor=east,inner sep=0pt,text=stCrimson,
+              font=\sffamily\bfseries\fontsize{10}{12}\selectfont]
+          at ([xshift=-0.28cm]frame.east) {(\st@formulanumber)};}]
+    \parindent=0pt\centering
+    $\displaystyle #3$\par
+  \end{tcolorbox}%
+  \par\vspace{0.7\baselineskip plus 0.3\baselineskip minus 0.1\baselineskip}%
+  \noindent\ignorespaces}
+
+% -- [08.06] Chứng minh
+%% ---- 32. Proof ---------------------------------------------------------------
+\newif\ifst@qed
+\newcommand*{\st@qedsym}{{\color{stCrimson}$\blacksquare$}}
+% \st@qedhere : use inside the last display formula of a proof
+\newcommand*{\st@qedhere}{\tag*{\st@qedsym}\global\st@qedtrue}
+
+\NewDocumentEnvironment{st@proof}{o}{%
+  \global\st@qedfalse
+  \par\vspace{0.7\baselineskip plus 0.3\baselineskip minus 0.1\baselineskip}%
+  \begin{tcolorbox}[enhanced,breakable,blank,
+      borderline west={0.9pt}{0pt}{stCrimson!50},
+      left=11pt,right=0pt,top=1pt,bottom=1pt,
+      before skip=0pt,after skip=0pt]
+    \st@thminside
+    {\sffamily\bfseries\st@labelfont\color{stCrimson}%
+     \st@ls{200}{\st@lab{proof}}}%
+    \IfValueT{#1}{%
+      \hspace{7pt}{\sffamily\fontsize{9}{11}\selectfont\color{stSlate}#1}}%
+    \par\vspace{2pt}\noindent\ignorespaces}{%
+  \ifst@qed\else
+    \ifhmode\unskip\nobreak\hfill\else\noindent\hfill\fi
+    \st@qedsym
+  \fi
+  \par
+  \end{tcolorbox}%
+  \par\vspace{0.9\baselineskip plus 0.3\baselineskip minus 0.1\baselineskip}}
+
+% -- [08.07] Khám phá
+%% ---- 33. Discovery box -------------------------------------------------------
+\newcommand*{\st@discicon}{%
+  % magnifying glass in a gold disc, drawn around the origin (1 cm diameter)
+  \fill[stGold] (0,0) circle (0.5);
+  \draw[white,line width=1.5pt] (-0.07,0.07) circle (0.19);
+  \draw[white,line width=0.7pt,domain=-0.2:0.06,samples=14,smooth,variable=\t]
+    plot ({\t},{0.07+0.06*sin(\t*1400)});
+  \draw[white,line width=2.4pt,line cap=round] (0.075,-0.075) -- (0.27,-0.27);}
+
+\NewDocumentEnvironment{stdiscovery}{m}{%
+  \st@thmstart
+  \begin{tcolorbox}[enhanced,sharp corners,
+      colback=white,colframe=stSlate,boxrule=0.6pt,
+      colbacktitle=stSlate,coltitle=white,
+      left=12pt,right=12pt,top=9pt,bottom=9pt,
+      toptitle=7pt,bottomtitle=7pt,lefttitle=1.9cm,righttitle=12pt,
+      before skip=0pt,after skip=0pt,
+      title={{\sffamily\bfseries\st@labelfont\color{stGold}%
+              \st@ls{240}{\st@lab{discovery}}}\par\vspace{1pt}%
+             {\sffamily\bfseries\fontsize{12.5}{15}\selectfont\color{white}#1}},
+      overlay unbroken={%
+        \fill[stGold] ([yshift=-0.5mm]title.south west)
+          rectangle ([yshift=-1.3mm]title.south east);
+        \begin{scope}[shift={([xshift=0.95cm]title.west)}]
+          \st@discicon
+        \end{scope}}]
+    \st@thminside
+    \vspace{3pt}\noindent\ignorespaces}{%
+  \par
+  \end{tcolorbox}%
+  \st@thmend}
+\endinput

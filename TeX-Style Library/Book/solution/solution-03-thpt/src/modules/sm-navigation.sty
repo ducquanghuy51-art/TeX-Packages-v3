@@ -1,0 +1,163 @@
+%% sm-navigation.sty -- solution-03-thpt: mã đề, đầu trang, chân trang, thanh tab, bookmark, mục lục đề
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{sm-navigation}[2026/11/16 v1.3 solution-03-thpt: navigation]
+
+%% ----------------------------------------------------------------------
+%% 6. Marks (ma de + ten de) cho header / footer / thumb-tab
+%% ----------------------------------------------------------------------
+\@ifundefined{newmarks}%
+  {\def\smcodemark{9871}\def\smtitlemark{9872}}%
+  {\newmarks\smcodemark \newmarks\smtitlemark}
+\@ifundefined{newmarks}%
+  {\def\smpartmark{9873}\def\smqmark{9874}}%
+  {\newmarks\smpartmark \newmarks\smqmark}
+\def\sm@code{}
+\def\sm@title{}
+% \sm@noheader{Tieu de} (cuoi tep) danh dau trang khong thuoc de nao bang ma SMNONE:
+% thanh tab va ma de o footer bi an, header hien Tieu de.
+\def\sm@nonestr{SMNONE}
+\newcommand{\sm@refresh}{%
+  \xdef\sm@code{\firstmarks\smcodemark}%
+  \ifx\sm@code\@empty\xdef\sm@code{\topmarks\smcodemark}\fi
+  \xdef\sm@title{\firstmarks\smtitlemark}%
+  \ifx\sm@title\@empty\xdef\sm@title{\topmarks\smtitlemark}\fi
+  \ifx\sm@code\sm@nonestr\gdef\sm@code{}\fi
+  % breadcrumb (look modern): phan va so cau dau tien tren trang, hoac cua trang truoc
+  \xdef\sm@part{\firstmarks\smpartmark}\ifx\sm@part\@empty\xdef\sm@part{\topmarks\smpartmark}\fi
+  \xdef\sm@qn{\firstmarks\smqmark}\ifx\sm@qn\@empty\xdef\sm@qn{\topmarks\smqmark}\fi
+  \ifx\sm@part\sm@nonestr\gdef\sm@part{}\gdef\sm@qn{}\fi
+  \ifx\sm@qn\sm@nonestr\gdef\sm@part{}\gdef\sm@qn{}\fi}
+
+%% ----------------------------------------------------------------------
+%% 7. Header, Footer va Thanh Tab le trang (Margin Thumb-tab)
+%% ----------------------------------------------------------------------
+\RequirePackage{fancyhdr}
+\newcommand{\sm@thumbtop}{3.3cm}      % khoang cach tu mep tren trang den dinh tab
+\newcommand{\sm@thumbheight}{4.8cm}   % chieu cao tab
+\newcommand{\sm@thumbwidth}{0.85cm}   % phan tab nhin thay duoc ngoai le
+
+\newcommand{\sm@thumbtab}{%
+  \ifx\sm@code\@empty\else
+  \begin{tikzpicture}[remember picture,overlay]
+    \ifodd\value{page}
+      % Trang le -> tab o le phai, chu doc tu tren xuong
+      \fill[smHack,rounded corners=\sm@tk{R@m}{7pt}]
+        ([xshift=-\sm@thumbwidth,yshift=-\sm@thumbtop]current page.north east)
+        rectangle
+        ([xshift=0.5cm,yshift=-\sm@thumbtop-\sm@thumbheight]current page.north east);
+      \fill[smPrimary,rounded corners=\sm@tk{R@m}{7pt}]
+        ([xshift=-\sm@thumbwidth+0.1cm,yshift=-\sm@thumbtop]current page.north east)
+        rectangle
+        ([xshift=0.5cm,yshift=-\sm@thumbtop-\sm@thumbheight]current page.north east);
+      \node[rotate=-90,text=white,font=\sm@sf\small,anchor=center]
+        at ([xshift={-0.37cm-\sm@thumbinset},yshift=-\sm@thumbtop-0.5*\sm@thumbheight]current page.north east)
+        {\smtxt@code\ \sm@code};
+    \else
+      % Trang chan -> tab o le trai, chu doc tu duoi len
+      \fill[smHack,rounded corners=\sm@tk{R@m}{7pt}]
+        ([xshift=-0.5cm,yshift=-\sm@thumbtop]current page.north west)
+        rectangle
+        ([xshift=\sm@thumbwidth,yshift=-\sm@thumbtop-\sm@thumbheight]current page.north west);
+      \fill[smPrimary,rounded corners=\sm@tk{R@m}{7pt}]
+        ([xshift=-0.5cm,yshift=-\sm@thumbtop]current page.north west)
+        rectangle
+        ([xshift=\sm@thumbwidth-0.1cm,yshift=-\sm@thumbtop-\sm@thumbheight]current page.north west);
+      \node[rotate=90,text=white,font=\sm@sf\small,anchor=center]
+        at ([xshift={0.37cm+\sm@thumbinset},yshift=-\sm@thumbtop-0.5*\sm@thumbheight]current page.north west)
+        {\smtxt@code\ \sm@code};
+    \fi
+  \end{tikzpicture}%
+  \fi}
+
+\renewcommand{\headrulewidth}{0.9pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\headrule}{%
+  {\color{smPrimary}\hrule\@height\headrulewidth\@width\headwidth}%
+  \vskip-\headrulewidth}
+\renewcommand{\footrule}{%
+  \vskip-\footrulewidth
+  {\color{smPrimary!35}\hrule\@height\footrulewidth\@width\headwidth}}
+
+\newcommand{\sm@pagepill}{%
+  \tikz[baseline=(smpg.base)]\node[fill=smPrimary,text=white,rounded corners=\sm@tk{R@s}{4pt},
+    inner xsep=9pt,inner ysep=2.6pt,font=\sm@mono\scriptsize](smpg){\thepage};}
+
+%% ----------------------------------------------------------------------
+%% 6b. Dieu huong: bookmark PDF, muc luc de, breadcrumb (ke hoach 02, P4)
+%%     \sm@pdfbm{cap}{van ban}{ten dich}: dich \hypertarget{ten dich} + (neu bookmarks=true) \pdfbookmark ten rieng bm.<ten dich>.
+%%     \sm@header ghi \sm@regexam{ma}{ten}{trang} vao .aux; \sm@tableofexams in danh sach (luot 2 tro di).
+%%     Breadcrumb dau trang: look modern, dung marks \smpartmark / \smqmark (do \sm@solprelude dat).
+%% ----------------------------------------------------------------------
+\newcommand{\sm@pdfbm}[3]{%
+  \hypertarget{#3}{}%
+  \ifsm@bookmarks\pdfbookmark[#1]{#2}{bm.#3}\fi}
+
+\newcommand{\smtxt@toc}{DANH SÁCH ĐỀ}
+\newcommand{\smtxt@tocempty}{(Biên dịch thêm một lượt để hiện danh sách đề)}
+\newcommand{\smtxt@clickhint}{Bấm vào ô để xem lời giải}
+\def\sm@examlist{}
+\newcommand{\sm@regexam}[3]{\g@addto@macro\sm@examlist{\sm@tocrow{#1}{#2}{#3}}}
+\newcommand{\sm@tocbadge}[1]{%
+  \tikz[baseline=(smtb.base)]\node[fill=smHackText,text=white,rounded corners=\sm@tk{R@s}{3pt},
+    inner xsep=6pt,inner ysep=2.4pt,font=\sm@mono\sm@fs{\sm@tk{F@label}{7.5}}{9}](smtb){#1};}
+\newcommand{\sm@tocrow}[3]{%
+  \par\noindent\hangindent=2.2cm\hangafter=1
+  \hyperlink{smhdr.#1}{\sm@tocbadge{#1}\hspace{8pt}{\sm@sfreg\small\color{smPrimary}#2}\nobreak
+    \leaders\hbox to 0.8em{\hss.\hss}\hskip 1.5em plus 1fill\nobreak\hskip3pt{\sm@mono\small\color{smPrimary}#3}}%
+  \par\vskip\sm@tk{S@1}{3pt}}
+% \sm@tableofexams[tieu de] : bang danh sach cac de (ma, ten, trang), co lien ket toi banner
+\newcommand{\sm@tableofexams}[1][\smtxt@toc]{%
+  \par\Needspace{6\baselineskip}%
+  \begin{tcolorbox}[enhanced,breakable,colframe=smPrimary,colback=white,
+    colbacktitle=smPrimary,coltitle=white,fonttitle=\sm@sf\small,title={#1},
+    boxrule=\sm@tk{B@base}{0.9pt},arc=\sm@tk{R@s}{3pt},left=\sm@tk{S@4}{11pt},right=\sm@tk{S@4}{11pt},
+    top=\sm@sp{\sm@tk{S@3}{8pt}},bottom=\sm@sp{\sm@tk{S@3}{8pt}},toptitle=\sm@sp{\sm@tk{S@1}{3pt}},bottomtitle=\sm@sp{\sm@tk{S@1}{3pt}},
+    before skip=\sm@sp{\sm@tk{S@3}{10pt}},after skip=\sm@sp{\sm@tk{S@3}{8pt}}]
+    \ifx\sm@examlist\@empty
+      {\sm@sfreg\small\color{smInkMuted}\smtxt@tocempty\par}%
+    \else
+      \sm@examlist
+    \fi
+  \end{tcolorbox}}
+
+% Goi y "bam duoc" ben phai thanh tieu de smquickkey (look modern, khi lien ket bat): khong them chieu cao
+\newcommand{\sm@quickhint}{\ifsm@classic\else\ifsm@links\hfill{\sm@sfreg\sm@fs{\sm@tk{F@label}{8}}{9}\color{white}\smash{\sm@cursor}\ \smtxt@clickhint}\fi\fi}
+% bieu tuong con tro (mui ten nghieng, mau chu ben canh)
+\newcommand{\sm@cursor}{\tikz[baseline=-0.4ex,sharp corners]\fill[white] (0,0.12) -- (0,-0.12) -- (0.045,-0.065) -- (0.085,-0.15) -- (0.115,-0.135) -- (0.075,-0.05) -- (0.14,-0.05) -- cycle;}
+
+% Chuoi ten phan (van ban thuan, khong dieu kien) cho breadcrumb va bookmark
+\newcommand{\sm@partstr@set}{%
+  \ifdefstring{\sm@phan}{1}{\edef\sm@partstr{\smtxt@partI}}{%
+  \ifdefstring{\sm@phan}{2}{\edef\sm@partstr{\smtxt@partII}}{%
+  \ifdefstring{\sm@phan}{3}{\edef\sm@partstr{\smtxt@partIII}}{%
+  \ifdefstring{\sm@phan}{4}{\edef\sm@partstr{\smtxt@partIV}}{\edef\sm@partstr{\sm@phan}}}}}}
+
+% Breadcrumb dau trang (look modern): [o hoi phach] MA DE 101 . PHAN II . CAU 03
+\newcommand{\sm@crumb}{%
+  \ifx\sm@code\@empty\else
+    \tikz[baseline=-0.5ex]\fill[smHack] (0,0) rectangle (0.17,0.17);\ %
+    {\sm@sf\scriptsize\color{smPrimary}\smtxt@code\ \sm@code
+     \ifx\sm@part\@empty\else\ \textperiodcentered\ \sm@part\fi
+     \ifx\sm@qn\@empty\else\ \textperiodcentered\ \smtxt@qbig\ \sm@qn\fi}%
+  \fi}
+
+\newcommand{\sm@hf}{%
+  \fancyhf{}%
+  \fancyhead[L]{\sm@refresh
+    \ifsm@classic
+      \tikz[baseline=-0.5ex]\fill[smHack] (0,0) rectangle (0.17,0.17);\ %
+      {\sm@sf\scriptsize\color{smPrimary}\smtxt@brand}%
+    \else\sm@crumb\fi}%
+  \fancyhead[C]{\sm@thumbtab}%
+  \fancyhead[R]{{\sm@sfreg\scriptsize\color{smPrimary!80}\sm@title}}%
+  \fancyfoot[L]{\ifsm@classic\ifx\sm@code\@empty\else
+    {\sm@sfreg\scriptsize\color{smPrimary!80}\smtxt@code\ }{\sm@mono\scriptsize\color{smPrimary}\sm@code}\fi
+    \else\tikz[baseline=-0.5ex]\fill[smHack] (0,0) rectangle (0.17,0.17);\ {\sm@sf\scriptsize\color{smPrimary}\smtxt@brand}\fi}%   % modern: ma de o tab le + breadcrumb; thuong hieu xuong chan trang
+  \fancyfoot[C]{\sm@pagepill}%
+  \fancyfoot[R]{{\sm@sfreg\scriptsize\color{smPrimary!80}\smtxt@footr}}}
+
+\fancypagestyle{smstyle}{\sm@hf}
+\fancypagestyle{plain}{\sm@hf}
+\pagestyle{smstyle}
+\AtBeginDocument{\let\sectionmark\@gobble \let\subsectionmark\@gobble}
+\endinput

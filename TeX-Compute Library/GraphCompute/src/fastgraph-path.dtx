@@ -1,0 +1,354 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Path: shortest paths via Dijkstra}
+%
+% A |Path| computes the shortest path and distance between |source|
+% and |target-node| in an undirected graph with non-negative integer weights.
+%
+% \begin{function}{\fastgraph_path_define:}
+%   \begin{syntax}
+%     \cs{fastgraph_path_define:}
+%   \end{syntax}
+%   Stores |graph|, |source|, and |target-node|. Not expandable.
+% \end{function}
+%
+% \begin{function}{\fastgraph_path_solve:}
+%   \begin{syntax}
+%     \cs{fastgraph_path_solve:}
+%   \end{syntax}
+%   Computes |distance|, |path|, |max-flow|, and |matching-size|.
+%   Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Path}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\tl_new:N \l_@@_pt_tl
+\tl_new:N \l_@@_pt_a_tl
+\tl_new:N \l_@@_pt_b_tl
+\int_new:N \l_@@_pt_src_int
+\int_new:N \l_@@_pt_dst_int
+\int_new:N \l_@@_pt_best_int
+\int_new:N \l_@@_pt_cur_int
+\int_new:N \l_@@_pt_flow_int
+\int_new:N \l_@@_pt_push_int
+\int_new:N \l_@@_pt_match_int
+\int_new:N \l_@@_pt_k_int
+\bool_new:N \l_@@_pt_go_bool
+\seq_new:N \l_@@_pt_out_seq
+\seq_new:N \l_@@_pt_arc_seq
+\cs_new_protected:Npn \fastgraph_path_define:
+  {
+    \@@_g_copy:nN { graph } \l_@@_pt_tl
+    \@@_g_copy:nN { source } \l_@@_pt_tl
+    \@@_g_copy:nN { target-node } \l_@@_pt_tl
+  }
+% An end that is not given is the first or the last vertex.
+\cs_new_protected:Npn \@@_pt_end:nnN #1#2#3
+  {
+    \tl_set:Ne \l_@@_pt_tl { \tc_object_item:n {#1} }
+    \tl_set:Ne \l_@@_pt_tl { \tl_to_str:V \l_@@_pt_tl }
+    \tl_trim_spaces:N \l_@@_pt_tl
+    \tl_if_empty:NTF \l_@@_pt_tl
+      { \int_set:Nn #3 {#2} }
+      {
+        \int_set:Nn #3
+          { 0 \prop_item:NV \l_@@_g_ix_prop \l_@@_pt_tl }
+      }
+  }
+\cs_new_protected:Npn \fastgraph_path_solve:
+  {
+    \@@_g_read:nn { } { graph }
+    \@@_g_weights:N \c_@@_g_nat_regex
+    \tl_if_empty:NTF \l_@@_g_bad_tl
+      {
+        \@@_pt_end:nnN { source } { 1 } \l_@@_pt_src_int
+        \@@_pt_end:nnN { target-node } { \l_@@_g_n_int } \l_@@_pt_dst_int
+        \int_zero:N \l_@@_pt_flow_int
+        \int_compare:nNnTF { \l_@@_pt_src_int * \l_@@_pt_dst_int } = { 0 }
+          { \@@_pt_emit_none: }
+          {
+            \@@_pt_dijkstra:
+            \@@_pt_emit:
+            \int_compare:nNnF \l_@@_pt_src_int = \l_@@_pt_dst_int
+              { \@@_pt_flow: }
+          }
+        \tc_object_put:ne { max-flow }
+          { \tc_rat_norm:ee { \int_use:N \l_@@_pt_flow_int } { 1 } }
+        \@@_pt_matching:
+        \tc_object_put:ne { matching-size }
+          { \int_use:N \l_@@_pt_match_int }
+      }
+      { \@@_g_fail: }
+  }
+\cs_new_protected:Npn \@@_pt_emit_none:
+  {
+    \tc_object_put:nn { distance } { { -1 } { 1 } }
+    \tc_object_put:nn { path } { }
+  }
+%    \end{macrocode}
+%
+% \subsection{Shortest path}
+%
+% Dijkstra. For each vertex |d| is the distance, |p| the vertex before it
+% and |s| is $1$ once it is settled. Equal distances settle in the order
+% of names.
+%    \begin{macrocode}
+\cs_new:Npn \@@_pt_int:nn #1#2 { \int_use:c { l_@@_pt_ #1 _ #2 _int } }
+\cs_new_protected:Npn \@@_pt_put:nnn #1#2#3
+  {
+    \int_zero_new:c { l_@@_pt_ #1 _ #2 _int }
+    \int_set:cn { l_@@_pt_ #1 _ #2 _int } {#3}
+  }
+\cs_new_protected:Npn \@@_pt_dijkstra:
+  {
+    \int_step_inline:nn { \l_@@_g_n_int }
+      {
+        \@@_pt_put:nnn { d } {##1} { \c_max_int }
+        \@@_pt_put:nnn { p } {##1} { 0 }
+        \@@_pt_put:nnn { s } {##1} { 0 }
+      }
+    \@@_pt_put:nnn { d } { \int_use:N \l_@@_pt_src_int } { 0 }
+    \bool_set_true:N \l_@@_pt_go_bool
+    \bool_while_do:Nn \l_@@_pt_go_bool
+      {
+        \int_zero:N \l_@@_pt_best_int
+        \int_step_function:nN { \l_@@_g_n_int } \@@_pt_pick:n
+        \int_compare:nNnTF \l_@@_pt_best_int = { 0 }
+          { \bool_set_false:N \l_@@_pt_go_bool }
+          {
+            \@@_pt_put:nnn { s } { \int_use:N \l_@@_pt_best_int } { 1 }
+            \seq_map_inline:Nn \l_@@_g_es_seq { \@@_pt_relax:nnn ##1 }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_pt_pick:n #1
+  {
+    \bool_lazy_and:nnT
+      { \int_compare_p:nNn { \@@_pt_int:nn { s } {#1} } = { 0 } }
+      { \int_compare_p:nNn { \@@_pt_int:nn { d } {#1} } < \c_max_int }
+      {
+        \int_compare:nNnTF \l_@@_pt_best_int = { 0 }
+          { \int_set:Nn \l_@@_pt_best_int {#1} }
+          { \@@_pt_better:nV {#1} \l_@@_pt_best_int }
+      }
+  }
+\cs_new_protected:Npn \@@_pt_better:nn #1#2
+  {
+    \bool_lazy_or:nnT
+      {
+        \int_compare_p:nNn
+          { \@@_pt_int:nn { d } {#1} } < { \@@_pt_int:nn { d } {#2} }
+      }
+      {
+        \bool_lazy_and_p:nn
+          {
+            \int_compare_p:nNn
+              { \@@_pt_int:nn { d } {#1} } = { \@@_pt_int:nn { d } {#2} }
+          }
+          {
+            \str_compare_p:eNe
+              { \@@_g_name:n {#1} } < { \@@_g_name:n {#2} }
+          }
+      }
+      { \int_set:Nn \l_@@_pt_best_int {#1} }
+  }
+\cs_generate_variant:Nn \@@_pt_better:nn { nV }
+\cs_new_protected:Npn \@@_pt_relax:nnn #1#2#3
+  {
+    \int_compare:nNnT {#1} = \l_@@_pt_best_int { \@@_pt_reach:nn {#2} {#3} }
+    \int_compare:nNnT {#2} = \l_@@_pt_best_int { \@@_pt_reach:nn {#1} {#3} }
+  }
+\cs_new_protected:Npn \@@_pt_reach:nn #1#2
+  {
+    \int_set:Nn \l_@@_pt_cur_int
+      { \@@_pt_int:nn { d } { \int_use:N \l_@@_pt_best_int } + #2 }
+    \int_compare:nNnT
+      \l_@@_pt_cur_int < { \@@_pt_int:nn { d } {#1} }
+      {
+        \@@_pt_put:nnn { d } {#1} { \l_@@_pt_cur_int }
+        \@@_pt_put:nnn { p } {#1} { \l_@@_pt_best_int }
+      }
+  }
+\cs_new_protected:Npn \@@_pt_emit:
+  {
+    \tl_set:Ne \l_@@_pt_tl
+      { \@@_pt_int:nn { d } { \int_use:N \l_@@_pt_dst_int } }
+    \int_compare:nNnTF { \l_@@_pt_tl } = \c_max_int
+      { \@@_pt_emit_none: }
+      {
+        \tc_object_put:ne { distance }
+          { \tc_rat_norm:ee { \l_@@_pt_tl } { 1 } }
+        \seq_clear:N \l_@@_pt_out_seq
+        \int_set_eq:NN \l_@@_pt_cur_int \l_@@_pt_dst_int
+        \int_until_do:nNnn \l_@@_pt_cur_int = { 0 }
+          {
+            \seq_put_left:Ne \l_@@_pt_out_seq
+              { \@@_g_name:n { \l_@@_pt_cur_int } }
+            \int_set:Nn \l_@@_pt_cur_int
+              { \@@_pt_int:nn { p } { \int_use:N \l_@@_pt_cur_int } }
+          }
+        \tc_object_put:ne { path } { \seq_use:Nn \l_@@_pt_out_seq { , } }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Maximum flow}
+%
+% The weights are capacities, in both directions. Each edge gives two
+% arcs with four items: the two ends, the number of its own free capacity
+% |f|, and that of the arc back. The flow grows along shortest paths; |a|
+% holds the arc that reached a vertex.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_pt_flow:
+  {
+    \seq_clear:N \l_@@_pt_arc_seq
+    \int_zero:N \l_@@_pt_k_int
+    \seq_map_inline:Nn \l_@@_g_es_seq { \@@_pt_arcs:nnn ##1 }
+    \bool_set_true:N \l_@@_pt_go_bool
+    \bool_while_do:Nn \l_@@_pt_go_bool
+      {
+        \@@_pt_scan:
+        \int_compare:nNnTF
+          { \@@_pt_int:nn { s } { \int_use:N \l_@@_pt_dst_int } } = { 0 }
+          { \bool_set_false:N \l_@@_pt_go_bool }
+          {
+            \int_set_eq:NN \l_@@_pt_push_int \c_max_int
+            \@@_pt_walk:N \@@_pt_least:nnnn
+            \@@_pt_walk:N \@@_pt_push:nnnn
+            \int_add:Nn \l_@@_pt_flow_int { \l_@@_pt_push_int }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_pt_arcs:nnn #1#2#3
+  {
+    \int_add:Nn \l_@@_pt_k_int { 2 }
+    \tl_set:Ne \l_@@_pt_a_tl { \int_eval:n { \l_@@_pt_k_int - 1 } }
+    \tl_set:Ne \l_@@_pt_b_tl { \int_use:N \l_@@_pt_k_int }
+    \@@_pt_put:nnn { f } { \l_@@_pt_a_tl } {#3}
+    \@@_pt_put:nnn { f } { \l_@@_pt_b_tl } {#3}
+    \seq_put_right:Ne \l_@@_pt_arc_seq
+      { {#1} {#2} { \l_@@_pt_a_tl } { \l_@@_pt_b_tl } }
+    \seq_put_right:Ne \l_@@_pt_arc_seq
+      { {#2} {#1} { \l_@@_pt_b_tl } { \l_@@_pt_a_tl } }
+  }
+\cs_new_protected:Npn \@@_pt_scan:
+  {
+    \int_step_inline:nn { \l_@@_g_n_int }
+      { \@@_pt_put:nnn { s } {##1} { 0 } }
+    \@@_pt_put:nnn { s } { \int_use:N \l_@@_pt_src_int } { 1 }
+    \seq_clear:N \l_@@_pt_out_seq
+    \seq_put_right:NV \l_@@_pt_out_seq \l_@@_pt_src_int
+    \bool_until_do:nn { \seq_if_empty_p:N \l_@@_pt_out_seq }
+      {
+        \seq_pop_left:NN \l_@@_pt_out_seq \l_@@_pt_tl
+        \int_set:Nn \l_@@_pt_cur_int { \l_@@_pt_tl }
+        \seq_map_inline:Nn \l_@@_pt_arc_seq { \@@_pt_see:nnnn ##1 }
+      }
+  }
+\cs_new_protected:Npn \@@_pt_see:nnnn #1#2#3#4
+  {
+    \bool_lazy_all:nT
+      {
+        { \int_compare_p:nNn {#1} = \l_@@_pt_cur_int }
+        { \int_compare_p:nNn { \@@_pt_int:nn { s } {#2} } = { 0 } }
+        { \int_compare_p:nNn { \@@_pt_int:nn { f } {#3} } > { 0 } }
+      }
+      {
+        \@@_pt_put:nnn { s } {#2} { 1 }
+        \tl_clear_new:c { l_@@_pt_a_ #2 _tl }
+        \tl_set:cn { l_@@_pt_a_ #2 _tl } { {#1} {#2} {#3} {#4} }
+        \seq_put_right:Nn \l_@@_pt_out_seq {#2}
+      }
+  }
+\cs_new_protected:Npn \@@_pt_walk:N #1
+  {
+    \int_set_eq:NN \l_@@_pt_cur_int \l_@@_pt_dst_int
+    \int_until_do:nNnn \l_@@_pt_cur_int = \l_@@_pt_src_int
+      {
+        \tl_set_eq:Nc \l_@@_pt_tl
+          { l_@@_pt_a_ \int_use:N \l_@@_pt_cur_int _tl }
+        \exp_after:wN #1 \l_@@_pt_tl
+      }
+  }
+\cs_new_protected:Npn \@@_pt_least:nnnn #1#2#3#4
+  {
+    \int_set:Nn \l_@@_pt_push_int
+      { \int_min:nn \l_@@_pt_push_int { \@@_pt_int:nn { f } {#3} } }
+    \int_set:Nn \l_@@_pt_cur_int {#1}
+  }
+\cs_new_protected:Npn \@@_pt_push:nnnn #1#2#3#4
+  {
+    \int_sub:cn { l_@@_pt_f_ #3 _int } { \l_@@_pt_push_int }
+    \int_add:cn { l_@@_pt_f_ #4 _int } { \l_@@_pt_push_int }
+    \int_set:Nn \l_@@_pt_cur_int {#1}
+  }
+%    \end{macrocode}
+%
+% \subsection{Largest matching}
+%
+% Each vertex in turn stays alone or takes a free neighbour with a higher
+% number. The search stops at $\lfloor n/2\rfloor$ pairs, and leaves a
+% branch that cannot do better.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_pt_matching:
+  {
+    \int_zero:N \l_@@_pt_match_int
+    \int_step_inline:nn { \l_@@_g_n_int }
+      { \@@_pt_put:nnn { m } {##1} { 0 } }
+    \@@_pt_match:nn { 1 } { 0 }
+  }
+\cs_new_protected:Npn \@@_pt_match:nn #1#2
+  {
+    \int_compare:nNnT {#2} > \l_@@_pt_match_int
+      { \int_set:Nn \l_@@_pt_match_int {#2} }
+    \bool_lazy_and:nnT
+      { \int_compare_p:n { #1 < \l_@@_g_n_int } }
+      {
+        \int_compare_p:nNn \l_@@_pt_match_int <
+          {
+            \int_min:nn { \int_div_truncate:nn { \l_@@_g_n_int } { 2 } }
+              { #2 + \l_@@_g_n_int - #1 }
+          }
+      }
+      {
+        \int_compare:nNnT { \@@_pt_int:nn { m } {#1} } = { 0 }
+          {
+            \seq_map_inline:Nn \l_@@_g_es_seq
+              { \@@_pt_pair:nnnnn {#1} {#2} ##1 }
+          }
+        \@@_pt_match:en { \int_eval:n { #1 + 1 } } {#2}
+      }
+  }
+\cs_generate_variant:Nn \@@_pt_match:nn { en , ee }
+\cs_new_protected:Npn \@@_pt_pair:nnnnn #1#2#3#4#5
+  {
+    \int_compare:nNnT {#3} = {#1} { \@@_pt_take:nnn {#1} {#2} {#4} }
+    \int_compare:nNnT {#4} = {#1} { \@@_pt_take:nnn {#1} {#2} {#3} }
+  }
+\cs_new_protected:Npn \@@_pt_take:nnn #1#2#3
+  {
+    \bool_lazy_and:nnT
+      { \int_compare_p:nNn {#3} > {#1} }
+      { \int_compare_p:nNn { \@@_pt_int:nn { m } {#3} } = { 0 } }
+      {
+        \@@_pt_put:nnn { m } {#3} { 1 }
+        \@@_pt_match:ee { \int_eval:n { #1 + 1 } }
+          { \int_eval:n { #2 + 1 } }
+        \@@_pt_put:nnn { m } {#3} { 0 }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

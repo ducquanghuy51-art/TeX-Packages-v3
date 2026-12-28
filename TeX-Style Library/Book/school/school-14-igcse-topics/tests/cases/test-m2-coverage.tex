@@ -1,0 +1,99 @@
+%% test-m2-coverage.tex -- M2-B: the coverage margin rule. All text is made up for the test.
+%% Each line that a check refers to starts with a unique key (letters-digits).
+\documentclass{school-14-igcse-topics}
+\makeatletter
+\newtcolorbox{testbox}{igm block,breakable,colback=white,colframe=red,boxrule=3bp,arc=0mm,
+  left=4bp,right=4bp,top=4bp,bottom=4bp,title=Test assessment,width=312bp}
+%% one body line, optionally with extra material after the key
+\newcommand\K[2][with gypsy descenders]{\par\noindent{\igm@font{body}#2 #1\par}}
+\newcount\fillcount
+\newcommand\fillkeys[3]{\fillcount=#2\relax
+  \loop\K{#1-\the\fillcount}\ifnum\fillcount<#3\relax\advance\fillcount1\repeat}
+%% cap heights of the loaded fonts, for the checker
+\newcommand\reportcap[1]{{\igm@font{#1}\dimen0=\fontcharht\font`H
+  \typeout{CAP|#1|\the\dimexpr\dimen0\relax}}}
+\begin{document}
+%% this test measures the 12 bp grid with one paragraph per line (body parskip is M3-A)
+\parskip=0mm\relax
+\reportcap{body}
+\mainmatter
+% ================ three changes on one page
+\K{aa-1}\K{aa-2}
+\begin{igmextended}\K{ab-1}\K{ab-2}\end{igmextended}
+\K{ac-1}
+\begin{igmextended}\K{ad-1}\K{ad-2}\end{igmextended}
+\clearpage
+% ================ extended across three pages: breakable box with tasks
+\K{ba-1}\K{ba-2}
+\begin{igmextended}
+\begin{testbox}
+\fillkeys{bb}{1}{40}
+\begin{tasks}(3)\task one \task two \task three \task four \task five \task six\end{tasks}
+\fillkeys{bc}{1}{66}
+\end{testbox}
+\end{igmextended}
+\K{bz-1}
+\clearpage
+% ================ core nested inside extended, close to the top and to the foot
+\begin{igmextended}
+\K{ca-1}
+\begin{igmcore}\K{cb-1}\end{igmcore}
+\fillkeys{cc}{1}{40}
+\begin{igmcore}\K{cd-1}\end{igmcore}
+\K{ce-1}
+\end{igmextended}
+\clearpage
+% ================ the chapter ends in the middle of the page
+\fillkeys{da}{1}{9}
+\begin{igmextended}\fillkeys{db}{1}{6}\end{igmextended}
+\igm@coverageend
+\clearpage
+% ================ chapter opener, and a chapter that is Extended by default
+\thispagestyle{igmchapopen}\igm@setcoverage{extended}
+\vspace*{60bp}
+\K{ea-1}\K{ea-2}
+\begin{igmcore}\K{eb-1}\K{eb-2}\end{igmcore}
+\K{ec-1}
+\igm@coverageend
+\clearpage
+\igm@setcoverage{core}
+% ================ coverage changes between questions inside one box
+\K{fa-1}\K{fa-2}
+\begin{testbox}
+\begin{igmextended}\K{fb-1}\K{fb-2}\end{igmextended}
+\K{fc-1}\K{fc-2}
+\begin{igmextended}\K{fd-1}\K{fd-2}\end{igmextended}
+\end{testbox}
+\K{fz-1}
+\clearpage
+% ================ the same inside a box that breaks across the page
+\K{ga-1}
+\vspace{360bp}
+\begin{testbox}
+\fillkeys{gb}{1}{4}
+\begin{igmextended}\fillkeys{gc}{1}{24}\end{igmextended}
+\fillkeys{gd}{1}{4}
+\end{testbox}
+\K{gz-1}
+\clearpage
+% ================ footnote, fraction, superscript, excluded overlay, declared art
+\K{ha-1}\K{ha-2}
+\begin{igmextended}\K[note\footnote{hf a footnote written inside extended}]{hb-1}\K{hb-2}\end{igmextended}
+\K[$x^{2}+\frac{a}{b}$ and more]{hc-1}\K{hc-2}
+\par\igm@nocoverage{\begin{tikzpicture}[overlay]\node at (200bp,-300bp) {hx overlay};\end{tikzpicture}}%
+\begin{igmextended}\noindent\igm@blockbox{\vrule width 150bp height 40bp depth 12bp}\par\end{igmextended}
+\K{hd-1}\K{hd-2}
+\clearpage
+% ================ a table without declaration: its rows are the content
+\K{ia-1}
+\begin{igmextended}\par\noindent{\igm@font{body}\begin{tabular}{ll}ib-1 & cell\\ib-2 & cell\\ib-3 & cell\end{tabular}\par}\end{igmextended}
+\K{ic-1}\K{ic-2}
+\clearpage
+% ================ page styles and matter without a rule
+\thispagestyle{igmtoc}\begin{igmextended}\K{nr-toc}\end{igmextended}\clearpage
+\thispagestyle{igmindex}\begin{igmextended}\K{nr-index}\end{igmextended}\clearpage
+\thispagestyle{igmtopic}\begin{igmextended}\K{nr-topic}\end{igmextended}\clearpage
+\thispagestyle{igmempty}\begin{igmextended}\K{nr-empty}\end{igmextended}\clearpage
+\frontmatter\pagestyle{igmmain}
+\begin{igmextended}\K{nr-front}\end{igmextended}
+\end{document}

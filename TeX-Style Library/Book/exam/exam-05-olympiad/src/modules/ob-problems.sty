@@ -1,0 +1,276 @@
+%% ob-problems.sty -- exam-05-olympiad: đề thi và bài toán
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ob-problems}[2026/11/09 v2.1 exam-05-olympiad: problems]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 15. ĐỀ THI: examset
+%%     \begin{ob@examset}[nam=2025, kythi=VMO, thoigian={180 phút}, nguon=..., mota=...]{Tên}
+%%     (alias tiếng Anh: year, contest, time, source, desc; tongdiem/points)
+%%     Banner + Bài 1 được giữ liền nhau: \Needspace, \nobreak, club/widow penalty.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand\ob@xkey[2]{\pgfkeys{/ob/exam/#1/.code={\def#2{##1}\let\ob@x@last\@empty}}}
+\ob@xkey{nam}{\ob@x@year}\ob@xkey{year}{\ob@x@year}
+\ob@xkey{kythi}{\ob@x@contest}\ob@xkey{contest}{\ob@x@contest}
+\ob@xkey{thoigian}{\ob@x@time}\ob@xkey{time}{\ob@x@time}
+\ob@xkey{nguon}{\ob@x@src}\ob@xkey{source}{\ob@x@src}
+\ob@xkey{mota}{\ob@x@desc}\ob@xkey{desc}{\ob@x@desc}
+\ob@xkey{tenngan}{\ob@x@short}\ob@xkey{shorttitle}{\ob@x@short}
+\pgfkeys{%
+  /ob/exam/tongdiem/.code={\def\ob@x@pts{#1}\let\ob@x@last\ob@str@pts},
+  /ob/exam/points/.code={\def\ob@x@pts{#1}\let\ob@x@last\ob@str@pts},
+  /ob/exam/.unknown/.code={\ob@exam@unknown}}
+% tongdiem=20,5 khong co ngoac: ghep phan "5" vao tong diem, nhu voi diem cua bai.
+\newcommand\ob@exam@unknown{%
+  \ifx\ob@x@last\ob@str@pts
+    \expandafter\ob@isdigits\expandafter{\pgfkeyscurrentname}%
+      {\protected@edef\ob@x@pts{\ob@x@pts,\pgfkeyscurrentname}\let\ob@x@last\@empty}%
+      {\ob@err{badexamkey}{\pgfkeyscurrentname}{}}%
+  \else
+    \ob@err{badexamkey}{\pgfkeyscurrentname}{}%
+  \fi}
+\def\ob@resetexamkeys{\let\ob@x@last\@empty\def\ob@x@short{}\def\ob@x@year{}\def\ob@x@contest{}\def\ob@x@time{}%
+  \def\ob@x@src{}\def\ob@x@desc{}\def\ob@x@pts{}}
+
+% Đầu trang lẻ: ưu tiên tên ngắn; tên quá dài thì chỉ in "Đề số N" và cảnh báo một lần.
+\newsavebox\ob@hdrbox
+\newcommand\ob@setexammark[1]{%
+  \expandafter\ifx\csname ob@d@eshort@#1\endcsname\@empty
+    \expandafter\let\expandafter\ob@hdrttl\csname ob@d@etitle@#1\endcsname
+  \else
+    \expandafter\let\expandafter\ob@hdrttl\csname ob@d@eshort@#1\endcsname
+  \fi
+  \sbox\ob@hdrbox{\def\\{\space}\ob@hdrfmt{\ob@examlabel\space#1\ob@examsep\ob@hdrttl}}%
+  \ifdim\wd\ob@hdrbox>\textwidth
+    \ifcsname ob@hdrw@#1\endcsname\else
+      \global\expandafter\let\csname ob@hdrw@#1\endcsname\@empty
+      \ob@warn{longtitle}{#1}{}%
+    \fi
+    \markright{\ob@examlabel\space#1}%
+  \else
+    \markright{\ob@examlabel\space#1\ob@examsep\ob@hdrttl}%
+  \fi}
+
+% Một cặp "nhãn  giá trị" trong dải thông tin của đề thi
+\def\ob@metasep{}
+\newsavebox\ob@metabx
+\newcommand\ob@metabody[2]{%
+  {\sffamily\scriptsize\bfseries\color{ob@accent}\MakeUppercase{#1}}\enspace
+  {\sffamily\small\csname ob@d@#2@\ob@bn\endcsname}}
+\newcommand\ob@metaitem[2]{%
+  \expandafter\ifx\csname ob@d@#2@\ob@bn\endcsname\@empty\else
+    \ob@metasep
+    \sbox\ob@metabx{\ob@metabody{#1}{#2}}%
+    \ifdim\wd\ob@metabx>\linewidth
+      \ob@metabody{#1}{#2}% quá dài: cho phép xuống dòng
+    \else
+      \usebox\ob@metabx
+    \fi
+    \gdef\ob@metasep{\hspace{0.8em plus 0.5em}{\color{ob@rule}\vrule\@width0.5pt\@height1.1ex\@depth0.3ex}\hspace{0.8em plus 0.5em}}%
+  \fi}
+
+% Banner đề thi.  #1: số thứ tự đề ; #2: 1 = trang đề (nút tới lời giải),
+% 2 = trang lời giải (nút về đề gốc)
+\newcommand\ob@exambanner[2]{%
+  \begingroup
+  \def\ob@bn{#1}\gdef\ob@metasep{}%
+  \begin{tcolorbox}[enhanced,colback=ob@tint,colframe=ob@tint,boxrule=0pt,sharp corners,%
+      borderline west={4pt}{0pt}{ob@main},left=14pt,right=12pt,top=9pt,bottom=9pt,%
+      before skip=0pt,after skip=0pt,parbox=false]
+    \ifnum#2=2 \def\ob@bantag{\ob@sollabel\ \textbar\ \ob@examlabel\ #1}%
+    \else\def\ob@bantag{\ob@examlabel\ #1}\fi
+    \noindent{\sffamily\bfseries\small\color{ob@accent}\MakeUppercase{\ob@bantag}}%
+    \hfill
+    \ifnum#2=1
+      \ifob@answers\ifcsname r@ob@ans@#1\endcsname\ob@button{\ob@gotosol}{ob@ans@#1}\fi\fi
+    \else
+      \ob@button{\ob@gotoexam}{ob@exam@#1}%
+    \fi
+    \par\vspace{3pt}
+    {\raggedright\sffamily\bfseries\LARGE\color{ob@main}\ob@gd{etitle}{#1}\par}%
+    \vspace{5pt}{\color{ob@rule}\hrule height0.4pt}\vspace{6pt}%
+    \raggedright\noindent
+    \ob@metaitem{\ob@contestlabel}{econtest}%
+    \ob@metaitem{\ob@yearlabel}{eyear}%
+    \ob@metaitem{\ob@timelabel}{etime}%
+    \ob@metaitem{\ob@totalptslabel}{epts}%
+    \ob@metaitem{\ob@sourcelabel}{esrc}%
+    \par
+    \expandafter\ifx\csname ob@d@edesc@#1\endcsname\@empty\else
+      \vspace{5pt}\noindent{\small\itshape\color{ob@gray}\csname ob@d@edesc@#1\endcsname\par}%
+    \fi
+  \end{tcolorbox}%
+  \nobreak\vskip16pt\nobreak
+  \endgroup}
+
+\NewDocumentEnvironment{ob@examset}{O{} m}{\ob@exam@begin{#1}{#2}}{\ob@exam@end}
+\newif\ifob@inexam
+\newif\ifob@printed
+\newcommand\ob@exam@begin[2]{%
+  \ifob@inexam\ob@err{nestexam}{}{}\fi
+  \ob@inexamtrue
+  \ob@exampagebreak
+  % flow: banner giữa trang thì trang đó mở đầu bằng đề cũ; đặt lại mark đề cũ để là mark đầu tiên
+  \ifdefstring{\ob@opt@examstart}{flow}{%
+    \ifnum\c@obexam>0 \ifdim\pagetotal>\z@ \ob@setexammark{\the\c@obexam}\fi\fi}{}%
+  \ob@resetexamkeys
+  \pgfkeys{/ob/exam/.cd,#1}%
+  \ob@examptsreset
+  \refstepcounter{obexam}%
+  \ifob@printed\ob@warn{afterprint}{}{}\fi
+  \edef\ob@lab{ob@exam@\the\c@obexam}\expandafter\label\expandafter{\ob@lab}%
+  \setcounter{ob@e}{\value{obexam}}\setcounter{ob@p}{0}%
+  \def\ob@ttl{#2}%
+  \ob@sd{etitle}{\the\c@obexam}\ob@ttl
+  \ob@sd{eyear}{\the\c@obexam}\ob@x@year
+  \ob@sd{econtest}{\the\c@obexam}\ob@x@contest
+  \ob@sd{etime}{\the\c@obexam}\ob@x@time
+  \ob@sd{esrc}{\the\c@obexam}\ob@x@src
+  \ob@sd{edesc}{\the\c@obexam}\ob@x@desc
+  \ob@sd{epts}{\the\c@obexam}\ob@x@pts
+  \ob@sd{eshort}{\the\c@obexam}\ob@x@short
+  \ob@setexammark{\the\c@obexam}%
+  \addcontentsline{toc}{exam}{\protect\numberline{\theobexam}\ob@ttl
+    \protect\ob@tocmeta{\ob@x@contest}{\ob@x@year}}%
+  \ob@exambanner{\the\c@obexam}{1}}
+\newcommand\ob@exam@end{\par\ob@examptscheck}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 16. BÀI TOÁN: problem
+%%     \begin{ob@problem}[diem=7, dokho=4, chuyende={Số học, Đa thức}, nguon={IMO SL}]
+%%     (alias: points, difficulty, topics, source)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\def\ob@str@pts{pts}
+\pgfkeys{%
+  /ob/prob/diem/.code={\def\ob@q@pts{#1}\let\ob@q@last\ob@str@pts},
+  /ob/prob/points/.code={\def\ob@q@pts{#1}\let\ob@q@last\ob@str@pts},
+  /ob/prob/nguon/.code={\def\ob@q@src{#1}\let\ob@q@last\@empty},
+  /ob/prob/source/.code={\def\ob@q@src{#1}\let\ob@q@last\@empty},
+  /ob/prob/dokho/.code={\def\ob@q@diff{#1}\let\ob@q@last\@empty},
+  /ob/prob/difficulty/.code={\def\ob@q@diff{#1}\let\ob@q@last\@empty},
+  /ob/prob/chuyende/.code={\def\ob@q@topics{#1}\let\ob@q@last\@empty},
+  /ob/prob/topics/.code={\def\ob@q@topics{#1}\let\ob@q@last\@empty},
+  /ob/prob/.unknown/.code={\ob@prob@unknown}}
+% diem=1,5 khong co ngoac: dau phay tach khoa, phan "5" duoc ghep lai vao diem.
+% Chi ghep khi khoa ngay truoc do la diem, nen dokho=2,5 van bao loi.
+\ExplSyntaxOn
+\cs_new_protected:Npn \ob@isdigits #1 #2 #3
+  { \regex_match:nnTF { \A [0-9]+ \Z } {#1} {#2} {#3} }
+\ExplSyntaxOff
+\newcommand\ob@prob@badkey{%
+  \ob@err{badkey}{\pgfkeyscurrentname}{}}
+\newcommand\ob@prob@unknown{%
+  \ifx\ob@q@last\ob@str@pts
+    \expandafter\ob@isdigits\expandafter{\pgfkeyscurrentname}%
+      {\edef\ob@q@pts{\ob@q@pts,\pgfkeyscurrentname}\let\ob@q@last\@empty}%
+      {\ob@prob@badkey}%
+  \else
+    \ob@prob@badkey
+  \fi}
+\ExplSyntaxOn
+\cs_new_protected:Npn \ob@checkdiff
+  {
+    \exp_args:NnV \regex_match:nnF { \A [0-5] \Z } \ob@q@diff
+      {
+        \ob@warn {baddiff} { \ob@q@diff } {}
+        \def \ob@q@diff {0}
+      }
+  }
+\ExplSyntaxOff
+\def\ob@resetprobkeys{\let\ob@q@last\@empty\def\ob@q@pts{}\def\ob@q@src{}\def\ob@q@diff{0}\def\ob@q@topics{}}
+
+\newif\ifob@inprob   % đúng khi đang ở bên trong một bài toán của Phần 1
+
+% Trong hộp và minipage không thể có float: table/figure được đặt ngay tại chỗ, vẫn có \caption.
+\def\ob@infloat#1[#2]{\par\addvspace{8pt}\noindent\begin{minipage}{\linewidth}\def\@captype{#1}\ignorespaces}
+\newcommand\ob@nofloats{%
+  \def\@float##1{\@ifnextchar[{\ob@infloat{##1}}{\ob@infloat{##1}[]}}%
+  \def\end@float{\end{minipage}\par\addvspace{8pt}}%
+  \let\@dblfloat\@float
+  \let\end@dblfloat\end@float}
+\AtBeginEnvironment{ob@pbox}{\ob@nofloats}
+\AtBeginEnvironment{ob@hintbox}{\ob@nofloats}
+\AtBeginEnvironment{ob@remarkbox}{\ob@nofloats}
+\AtBeginEnvironment{ob@markbox}{\ob@nofloats}
+% mode=inline: lời giải nằm trong hộp này nên giữ đủ bề rộng chữ; vạch đặt ra ngoài.
+\ifob@inline
+  \tcbset{ob@pboxmode/.style={boxsep=0pt,boxrule=0pt,left=0pt,%
+    borderline west={1.2pt}{-5pt}{ob@main}}}
+\else
+  \tcbset{ob@pboxmode/.style={left=12pt,borderline west={1.2pt}{0pt}{ob@main}}}
+\fi
+\ifdefstring{\ob@opt@examstart}{flow}%
+  {\tcbset{ob@pboxflow/.style={before skip=0pt}}}%
+  {\tcbset{ob@pboxflow/.style={}}}
+\newtcolorbox{ob@pbox}{enhanced,breakable,interior hidden,frame hidden,sharp corners,%
+  ob@pboxmode,right=0pt,top=2pt,bottom=3pt,%
+  before skip=14pt plus 4pt minus 2pt,after skip=12pt plus 4pt minus 2pt,parbox=false,ob@pboxflow}
+
+% ---- danh sách chuyên đề: chuẩn hoá, khử trùng, đưa vào danh sách toàn cục ----
+\def\ob@alltopics{}
+\newcommand\ob@addtopic[1]{%
+  \ifblank{#1}{}{%
+    \listgadd\ob@curtopics{#1}%
+    \ifinlist{#1}{\ob@alltopics}{}{\listgadd\ob@alltopics{#1}}}}
+\newcommand\ob@parsetopics[1]{%
+  \global\let\ob@curtopics\@empty
+  \forcsvlist{\ob@addtopic}{#1}}
+% \obsettopicorder{Đại số, Số học, Hình học, Tổ hợp}: ấn định thứ tự trong bảng tra cứu
+\newcommand\obsettopicorder[1]{%
+  \forcsvlist{\ob@orderadd}{#1}}
+\newcommand\ob@orderadd[1]{%
+  \ifblank{#1}{}{\ifinlist{#1}{\ob@alltopics}{}{\listgadd\ob@alltopics{#1}}}}
+
+\newcommand\ob@probhead{%
+  \noindent
+  {\small\ob@badge{ob@main}{\MakeUppercase{\ob@problemlabel\ \theobproblem}}}%
+  \ifx\ob@q@pts\@empty\else
+    \hspace{6pt}{\scriptsize\ob@badge{ob@accent}{\ob@q@pts\ \ob@pointslabel}}%
+  \fi
+  \ifx\ob@q@src\@empty\else
+    \hspace{8pt}{\footnotesize\itshape\color{ob@gray}\ob@q@src}%
+  \fi
+  \hfill
+  \ifob@answers
+    \edef\ob@lkey{ob@pans@\ob@ep}%
+    \ifcsname r@\ob@lkey\endcsname
+      {\ob@button{\ob@gotosolshort}{\ob@lkey}}\hspace{8pt}%
+    \fi
+  \fi
+  \ifnum\ob@q@diff>0\relax\ob@stars{\ob@q@diff}\fi
+  \par\nobreak
+  \ifob@opt@tags\ifx\ob@q@topics\@empty\else
+    \vspace{3pt}\noindent{\sffamily\scriptsize\color{ob@gray}%
+      {\bfseries\ob@topiclabel:}\enspace\ob@q@topics\par}\nobreak
+  \fi\fi
+  \vspace{5pt}\noindent\ignorespaces}
+
+\NewDocumentEnvironment{ob@problem}{O{}}{\ob@problem@begin{#1}}{\ob@problem@end}
+\newcommand\ob@problem@begin[1]{%
+  \ifob@inexam\else\ob@err{noexam}{}{}\fi
+  \ifob@inprob\ob@err{nestprob}{}{}\fi
+  \ob@resetprobkeys
+  \pgfkeys{/ob/prob/.cd,#1}%
+  \ob@checkdiff
+  \ob@ptscheck
+  \ifnum\ob@q@diff>5 \def\ob@q@diff{5}\fi
+  \Needspace{6\baselineskip}%
+  \ifdefstring{\ob@opt@examstart}{flow}{% đầu trang đúng đề khi nối tiếp; mark đặt SAU khoảng cách
+    \par\addvspace{14pt plus 4pt minus 2pt}\ob@setexammark{\the\c@obexam}\nobreak}{}%
+  \begin{ob@pbox}%
+  \refstepcounter{obproblem}%
+  \setcounter{ob@p}{\value{obproblem}}%
+  \ob@zerocnt{ob@lemma}%
+  \ob@ans@reset % ma dinh danh rieng cho lemma/claim trong de bai
+  \ob@inc{nprob@\the\c@obexam}%
+  \ob@sd{ppts}{\ob@ep}\ob@q@pts
+  \ob@sd{psrc}{\ob@ep}\ob@q@src
+  \ob@sd{pdiff}{\ob@ep}\ob@q@diff
+  \expandafter\ob@parsetopics\expandafter{\ob@q@topics}%
+  \ob@sd{ptopics}{\ob@ep}\ob@curtopics
+  \xdef\ob@curkey{\the\c@obexam.\the\c@obproblem}%
+  \ob@inprobtrue
+  \leavevmode
+  \edef\ob@lab{ob@prob@\ob@ep}\expandafter\label\expandafter{\ob@lab}%
+  \ob@probhead}
+\newcommand\ob@problem@end{\end{ob@pbox}}
+\endinput

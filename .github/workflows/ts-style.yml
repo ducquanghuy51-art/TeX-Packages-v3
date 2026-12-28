@@ -1,0 +1,188 @@
+name: TeX-Style Library
+
+on:
+  push:
+    paths: &paths
+      - "TeX-Style Library/**"
+      - "TeX-Compute Library/core/src/**"   # conform dựng hình bằng gói compute
+      - ".github/workflows/ts-style.yml"
+      - ".github/scripts/**"
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+  schedule:
+    - cron: "23 19 * * 6"   # hằng tuần dựng lại đủ 14 gói, bỏ kết quả nhớ, để đối chứng bộ nhớ
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ts-style-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  LIBRARY: TeX-Style Library
+
+jobs:
+  # Tầng T0 (plan-015, mục 9): kiểm tĩnh, không cần TeX.
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write   # report.sh đẩy báo cáo lỗi lên nhánh ci-report
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q numpy pillow
+      - name: Unit test bộ kiểm
+        run: |
+          set -o pipefail
+          python -m unittest discover -s "$LIBRARY/tools" 2>&1 | tee "$RUNNER_TEMP/static.txt"
+      - name: Kiểm 14 gói
+        run: |
+          set -o pipefail
+          python "$LIBRARY/tools/check.py" fast 2>&1 | tee -a "$RUNNER_TEMP/static.txt" "$GITHUB_STEP_SUMMARY"
+      - name: Báo cáo khi lỗi
+        if: failure() && github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/report.sh style-static "$RUNNER_TEMP/static.txt" "${{ job.status }}"
+
+  # Kho TeX Live 2025 tải chậm (khoảng 12 phút): một job tải và lưu cache, các job sau chỉ giải nén.
+  texlive:
+    needs: static
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: TeX-Live/setup-texlive-action@v3
+        with: &texlive
+          version: 2025   # bản đã dựng PDF gốc của 14 gói; kho đã đóng băng nên ảnh không trôi
+          package-file: TeX-Style Library/tools/texlive.txt
+
+  # Tầng T1/T2: dựng tài liệu chuẩn, so ảnh từng trang. Gói không đổi thì dùng lại kết quả xanh.
+  # Thẻ trong lời commit: [engines] thử mọi engine đã khai, [fresh] bỏ kết quả nhớ, [bench] đo tốc độ.
+  build:
+    needs: texlive
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5]
+    env:
+      MESSAGE: ${{ github.event.head_commit.message }}
+    steps: &setup
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q numpy pillow
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends poppler-utils
+      - uses: TeX-Live/setup-texlive-action@v3
+        with: *texlive
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/results
+          key: ts-results-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ts-results-${{ matrix.shard }}-
+      - name: Cho XeTeX thấy phông của TeX Live theo tên
+        run: |
+          mkdir -p ~/.config/fontconfig
+          cp "$(kpsewhich -var-value TEXMFSYSVAR)/fonts/conf/texlive-fontconfig.conf" ~/.config/fontconfig/fonts.conf
+          luaotfload-tool --update --quiet   # dựng trước, tránh nhiều tiến trình cùng ghi
+      - name: Chạy
+        run: |
+          flags=()
+          [ "$GITHUB_EVENT_NAME" = schedule ] && flags+=(--fresh)
+          case "$MESSAGE" in *"[engines]"*) flags+=(--engines --fresh);; *"[fresh]"*) flags+=(--fresh);; esac
+          if [ "$GITHUB_JOB" = bench ]; then
+            python "$LIBRARY/tools/build.py" bench --out "$RUNNER_TEMP/out" --shard "${{ matrix.shard }}/5"
+          else
+            python "$LIBRARY/tools/build.py" run --out "$RUNNER_TEMP/out" --cache "$RUNNER_TEMP/results" --shard "${{ matrix.shard }}/5" "${flags[@]}"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ github.job }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/out
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # Lõi tsbook: cùng văn bản, mọi style phải cho cùng chữ ký ngữ nghĩa (plan-015, mục 6).
+  conform:
+    needs: texlive
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5]
+    env:
+      MESSAGE: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends poppler-utils
+      - uses: TeX-Live/setup-texlive-action@v3
+        with: *texlive
+      - name: Chạy
+        run: |
+          luaotfload-tool --update --quiet
+          python "$LIBRARY/tools/conform.py" run --out "$RUNNER_TEMP/out" --shard "${{ matrix.shard }}/5"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: conform-${{ matrix.shard }}
+          path: ${{ runner.temp }}/out
+          retention-days: 14
+          if-no-files-found: ignore
+
+  bench:
+    needs: texlive
+    if: contains(github.event.head_commit.message, '[bench]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5]
+    env:
+      MESSAGE: ""
+    steps: *setup
+
+  report:
+    needs: [build, conform, bench]
+    if: always() && needs.build.result != 'skipped' && needs.build.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/preview/style
+      - name: Tổng kết
+        run: |
+          set -o pipefail
+          {
+            for i in 1 2 3 4 5; do
+              part="$RUNNER_TEMP/preview/style/conform-$i"
+              cat "$part/conform.txt" || { echo "LỖI không có kết quả kiểm lõi, phần $i"; lost=1; continue; }
+              rm "$part/conform.txt"; mkdir -p "$part/../conform"; mv "$part"/* "$part/../conform/"; rmdir "$part"
+            done
+            python3 "$LIBRARY/tools/build.py" report "$RUNNER_TEMP/preview/style" || lost=1
+            [ -z "${lost:-}" ] && [ "${{ needs.conform.result }}" = success ]
+          } 2>&1 | tee "$RUNNER_TEMP/build.txt" "$GITHUB_STEP_SUMMARY"
+      - name: Đẩy báo cáo, PDF và ảnh khác nhau lên ci-report
+        if: always() && github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PREVIEW_DIR: ${{ runner.temp }}/preview
+          PREVIEW_REPLACE: style
+        run: bash .github/scripts/report.sh style-build "$RUNNER_TEMP/build.txt" "${{ job.status }}"

@@ -1,0 +1,265 @@
+%% igc-figures.sty -- CMP-26 hinh mo dau chuong + bong + chu thich,
+%% ART-SH, ART-FIG (cho giu cho) (M5); CMP-37 chu thich, CMP-39 BODMAS,
+%% CMP-42 sang so va do thi duong bang TikZ, khong pgfplots (M7).
+%% Khong tai tao noi dung hinh cua mau: tep trong -> o giu cho cung kich thuoc.
+%% Gia dinh: bong ART-SH dung bang cac lop xam chong nhau (vector, khong can
+%% trong suot); chu thich cach doan mo dau 35.26 neu tu hai dong, 32.27 neu
+%% mot dong (hai gia tri do tren p.1 va p.22).
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{igc-figures}[2026-11-27 v0.1 IGCSE figures (M5)]
+
+\RequirePackage{igc-tokens}
+\RequirePackage{igc-colors}
+\RequirePackage{igc-fonts}
+\RequirePackage{igc-headings}
+\RequirePackage{graphicx}
+\RequirePackage{tikz}
+
+\providecommand\igc@len[1]{\the\dimexpr#1\relax}
+
+% \igc@softshadow{rong}{cao}: goc = goc duoi-trai cua hinh. Bong toa ra
+% phai/duoi, dau mut tren va trai nhat dan. 12 lop, moi lop rong 1/12 do toa;
+% % muc den tung lop (tu ngoai vao) khop do sang do tren p.22: dam nhat 60 trong
+% 3 bp sat hinh roi nhat dan den het o ~11 bp.
+\newcommand\igc@softshadow[2]{%
+  \edef\igc@W{\igc@len{#1}}\edef\igc@H{\igc@len{#2}}%
+  \edef\igc@Sp{\igc@len{\igc@dim{art.sh.spread}}}%
+  \begin{tikzpicture}[baseline=0bp]
+    \useasboundingbox (0bp,0bp) rectangle (0bp,0bp);
+    \foreach \i/\k in {11/1,10/6,9/11,8/18,7/26,6/35,5/44,4/51,3/55,2/58,
+                       1/60,0/60}{%
+      \pgfmathsetmacro\igct{\igc@Sp*(\i+1)/12}% mep ngoai cua lop
+      % ket qua pgfmath la so tran tinh bang pt: phai ghi don vi, neu khong
+      % TikZ hieu la cm
+      % goc bo tang dan ra ngoai nhu bong mo
+      \fill[black!\k, rounded corners=\igct pt*0.7]
+        (\igc@Sp-\igct pt, -\igct pt) rectangle
+        (\igc@W+\igct pt, \igc@H-\igc@Sp+\igct pt-\igc@dim{art.sh.off});}
+  \end{tikzpicture}}
+
+\newdimen\igc@figw \newdimen\igc@figh \newdimen\igc@figx \newdimen\igc@figtop
+\newif\ifigc@figxset
+\pgfqkeys{/igc/fig}{
+  w/.code={\global\igc@figw=\dimexpr#1\relax},
+  h/.code={\global\igc@figh=\dimexpr#1\relax},
+  x/.code={\global\igc@figx=\dimexpr#1\relax\global\igc@figxsettrue},
+  top/.code={\global\igc@figtop=\dimexpr#1\relax},
+  introbase/.code={\def\igc@introbase{#1}},
+  capgap/.code={\def\igc@capgap{#1}}}
+\newbox\igc@capbox
+\newdimen\igc@caplast
+
+% \igc@chapterfigure[w=,h=,x=,top=,capgap=,introbase=]{tep anh hoac rong}{chu thich}
+% Lenh CUOI CUNG truoc doan mo dau: no dat baseline cho doan do.
+\NewDocumentCommand\igc@chapterfigure{O{}m+m}{%
+  \global\igc@figw=\igc@dim{main.w}\relax
+  \global\igc@figh=\igc@dim{main.w}\relax
+  \global\igc@figxsetfalse
+  % dinh hinh = baseline dong tieu de cuoi + 29.27
+  \global\igc@figtop=\dimexpr\igc@titlelast+\igc@dim{fig.top.gap}\relax
+  \def\igc@introbase{}%
+  % K-6: 21.70 duoi anh chup, 19.58 duoi hinh vector (capgap=)
+  \def\igc@capgap{\igc@dim{chfig.cap.photo}}%
+  \pgfqkeys{/igc/fig}{#1}%
+  \ifigc@figxset\else % canh giua cot chinh
+    \global\igc@figx=\dimexpr\igc@mnx+(\dimexpr\igc@dim{main.w}\relax
+      -\igc@figw)/2\relax
+  \fi
+  % chu thich: dong dau cach day hinh 21.70
+  \setbox\igc@capbox\vtop{%
+    \hsize=\dimexpr\igc@dim{main.w}\relax\linewidth=\hsize
+    \parindent=\z@ \parskip=\z@ \igc@ragged
+    \color@begingroup
+    \leavevmode\color{igcCOL01}\igc@TYPCAP\strut\ignorespaces#3\unskip\par
+    \xdef\igc@caplines{\the\prevgraf}%
+    \color@endgroup}%
+  \global\igc@caplast=\dimexpr\igc@figtop+\igc@figh
+    +\igc@capgap
+    +\numexpr\igc@caplines-1\relax\dimexpr\igc@dim{typ.CAP.lead}\relax\relax
+  \igc@absblock{%
+    \igc@abs{\igc@figx}{\dimexpr\igc@figtop+\igc@figh\relax}
+      {\igc@softshadow{\igc@figw}{\igc@figh}}%
+    \igc@abs{\igc@figx}{\dimexpr\igc@figtop+\igc@figh\relax}
+      {\igc@figcontent{#2}}%
+    \igc@abs{\igc@mnx}
+      {\dimexpr\igc@figtop+\igc@figh+\igc@capgap\relax}
+      {\box\igc@capbox}}%
+  \ifdefempty\igc@introbase
+    {\edef\igc@introbase{\the\dimexpr\igc@caplast+\ifnum\igc@caplines>1
+       \igc@dim{chfig.cap.to.text.3}\else\igc@dim{chfig.cap.to.text.1}\fi
+       \relax}}{}%
+  \igc@nextbaseline{\igc@introbase}%
+  \ignorespaces}
+\newcommand\igc@figcontent[1]{%
+  \ifblank{#1}
+    {\hbox{\color{black!12}\vrule
+       \@width\igc@figw\@height\igc@figh\@depth\z@}}
+    {\includegraphics[width=\igc@figw,height=\igc@figh]{#1}}}
+
+% ---------------- CMP-37: chu thich hinh (khong float, khong caption) -------
+% \igc@figcaption[rong]{chu}: Minion Bold 8.5, cach hinh ~13 (baseline)
+\NewDocumentCommand\igc@figcaption{O{\linewidth}m}{%
+  \par\nointerlineskip
+  \vtop{\hsize=#1\relax\linewidth=\hsize\parindent=\z@\parskip=\z@
+    \igc@ragged
+    \hbox{\vrule\@width\z@\@height\igc@dim{caption.gap}\@depth\z@}%
+    \nointerlineskip\vskip-\igc@dim{typ.CAP.size}\relax
+    \color@begingroup\color{igcCOL01}\igc@TYPCAP
+    \noindent\vrule\@width\z@\@height\igc@dim{typ.CAP.size}\@depth\z@
+    #2\par\color@endgroup}\par}
+
+% ---------------- CMP-39: BODMAS (WL-27) -----------------------------------
+% \igcbodmasword[mau]{B}{rackets}: chu dau Times 24 co mau, phan con lai 18
+\newcommand\igcbodmasword[3][igcBodmasB]{%
+  \leavevmode{\igc@TYPFIG
+    {\color{#1}\fontsize{\igc@dim{typ.BODMAS.cap}}{\igc@dim{bodmas.pitch}}%
+      \selectfont#2}%
+    {\fontsize{\igc@dim{typ.BODMAS.rest}}{\igc@dim{bodmas.pitch}}%
+      \selectfont#3}}}
+
+% moi dong cua khoi BODMAS cach nhau bodmas.pitch (36)
+\newcommand\igcbodmasline[1]{%
+  \par\vskip\dimexpr\igc@dim{bodmas.pitch}-\igc@dim{base}-\parskip\relax
+  \noindent#1\par}
+
+% ---------------- CMP-42: sang Eratosthenes 10 x 10 -------------------------
+% \igcsieve{danh sach khoanh}{danh sach gach}  (so tu 1..100)
+\newcommand\igc@sievexy[1]{%
+  \pgfmathtruncatemacro\igc@sc{mod(#1-1,10)}%
+  \pgfmathtruncatemacro\igc@sr{(#1-1)/10}}
+\newcommand\igc@graphfont{\igc@TYPFIG
+  \fontsize{\igc@dim{graph.label.size}}{\igc@dim{graph.label.size}}\selectfont}
+% sang va do thi la KHOI: chiem dung chieu cao (lineskiplimit am nen hop cao
+% dat trong dong chu se de len dong tren)
+% graph.before: tu baseline dong truoc den dinh khoi (ke ca nhan truc);
+% \nobreak: khong tach khoi khoi cau dan ngay tren no
+\newif\ifigc@gfxinline % bật thì sàng và đồ thị nằm trong dòng, không tự chừa khoảng
+\newcommand\igc@gfxblock{\par\nointerlineskip\nobreak
+  \vskip\igc@dim{graph.before}\relax\moveright\leftskip\hbox}
+% \igcsieve[cellw=,cellh=,size=,inline]{khoanh}{gach}
+\pgfqkeys{/igc/sieve}{
+  cellw/.store in=\igc@svw, cellh/.store in=\igc@svh,
+  size/.store in=\igc@svs,
+  inline/.code={\let\igc@sieveblock\hbox \let\igc@sieveend\relax}}
+\NewDocumentCommand\igcsieve{O{}mm}{%
+  \begingroup
+  \def\igc@svw{\igc@dim{sieve.cell}}\def\igc@svh{\igc@dim{sieve.cell}}%
+  \def\igc@svs{\igc@dim{sieve.size}}%
+  \def\igc@sieveblock{\igc@gfxblock}%
+  \def\igc@sieveend{\par\prevdepth=\z@}%
+  \ifigc@gfxinline\leavevmode\pgfqkeys{/igc/sieve}{inline}\fi
+  \pgfqkeys{/igc/sieve}{#1}%
+  \edef\igc@svx{\the\dimexpr\igc@svw\relax}%
+  \edef\igc@svy{\the\dimexpr\igc@svh\relax}%
+  \igc@sieveblock{\begin{tikzpicture}[x=\igc@svx,y=-\igc@svy,
+      baseline=(current bounding box.north),line width=\igc@dim{graph.rul}]
+    \draw[igcCOL01] (0,0) grid[xstep=\igc@svx,ystep=\igc@svy] (10,10);
+    \foreach \n in {1,...,100}{%
+      \igc@sievexy{\n}%
+      \node[inner sep=0bp,text=igcCOL01,font=\igc@TYPFIG
+          \fontsize{\igc@svs}{\igc@svs}\selectfont]
+        at (\igc@sc+0.5,\igc@sr+0.5) {\n};}
+    \foreach \n in {#2}{%
+      \igc@sievexy{\n}%
+      \draw[igcCOL01] (\igc@sc+0.5,\igc@sr+0.5)
+        circle[radius=0.4*\igc@svy];}
+    \foreach \n in {#3}{%
+      \igc@sievexy{\n}%
+      \draw[igcCOL01] (\igc@sc+0.04,\igc@sr+0.96) -- (\igc@sc+0.96,\igc@sr+0.04);}
+  \end{tikzpicture}}\igc@sieveend
+  \endgroup}
+
+% \igcnumberline{tu}{den}{buoc}: nhan tren baseline, vach va truc ben duoi;
+% diem goc = tam vach dau tien, tai baseline nhan
+\newcommand\igcnumberline[3]{%
+  \leavevmode\rlap{\begin{tikzpicture}[baseline=0bp,
+      line width=\igc@dim{graph.rul}]
+    \useasboundingbox (0bp,0bp) rectangle (0bp,0bp);
+    \edef\igc@np{\the\dimexpr#3\relax}%
+    \foreach \n [count=\i from 0] in {#1,...,#2}{%
+      \node[inner sep=0bp,anchor=base,text=igcCOL01,font=\igc@TYPFIG]
+        at (\i*\igc@np,0bp) {\ifnum\n<0 \textendash\the\numexpr-\n\relax
+          \else\n\fi};
+      \draw[igcCOL01] (\i*\igc@np,-\igc@dim{nline.tick.top})
+        -- (\i*\igc@np,-\igc@dim{nline.axis});}
+    \pgfmathtruncatemacro\igc@nspan{#2-(#1)}%
+    \draw[igcCOL01] (-\igc@dim{nline.pad},-\igc@dim{nline.axis}) --
+      ([xshift=\igc@dim{nline.pad}]\igc@nspan*\igc@np,-\igc@dim{nline.axis});
+  \end{tikzpicture}}}
+
+% \igc@vector{lenh TikZ}: ve trong he toa do bp, y HUONG XUONG, goc tai diem
+% hien tai; khong chiem cho (dat bang \rlap / \igc@weat / \smash)
+\newcommand\igc@vector[1]{%
+  \leavevmode\rlap{\begin{tikzpicture}[baseline=0bp,
+      x=\igc@dim{vector.unit},y=-\igc@dim{vector.unit}]
+    \useasboundingbox (0,0) rectangle (0,0);
+    #1
+  \end{tikzpicture}}}
+
+% \igc@underbrace{rong}: ngoac nhon nam duoi, goc o dau trai; net 0.5
+% (tu ve bang duong cong, khong dung thu vien decorations)
+\newcommand\igc@underbrace[1]{%
+  \leavevmode\rlap{\begin{tikzpicture}[baseline=0bp,
+      line width=\igc@dim{rul.frac}]
+    \useasboundingbox (0bp,0bp) rectangle (0bp,0bp);
+    \edef\igc@bx{\the\dimexpr#1\relax}%
+    \edef\igc@by{\the\dimexpr\igc@dim{ubrace.h}\relax}%
+    \draw[igcCOL01] (0bp,0bp)
+      .. controls (0bp,-\igc@by) and (0.12*\igc@bx,-0.4*\igc@by)
+      .. (0.5*\igc@bx-0.5*\igc@by,-0.5*\igc@by)
+      .. controls (0.5*\igc@bx,-0.5*\igc@by) and (0.5*\igc@bx,-\igc@by)
+      .. (0.5*\igc@bx,-1.3*\igc@by)
+      .. controls (0.5*\igc@bx,-\igc@by) and (0.5*\igc@bx,-0.5*\igc@by)
+      .. (0.5*\igc@bx+0.5*\igc@by,-0.5*\igc@by)
+      .. controls (0.88*\igc@bx,-0.4*\igc@by) and (\igc@bx,-\igc@by)
+      .. (\igc@bx,0bp);
+  \end{tikzpicture}}}
+
+% ---------------- CMP-42: do thi duong ---------------------------------------
+% \begin{igcgraph}[w=,h=,xmax=,ymin=,ymax=,xfine=,yfine=] ... \end{igcgraph}
+%   toa do ben trong la don vi du lieu; \igcgridlines ve luoi,
+%   \igcxtick{x}{nhan}, \igcytick{y}{nhan}, \igcpolyline{x/y,...},
+%   \igcdots{x/y,...}. Truc log: tu doi gia tri sang log10 (ymin, ymax la so mu)
+\pgfqkeys{/igc/graph}{
+  w/.store in=\igc@gw, h/.store in=\igc@gh,
+  xmax/.store in=\igc@gxmax, ymin/.store in=\igc@gymin,
+  ymax/.store in=\igc@gymax, xfine/.store in=\igc@gxfine,
+  yfine/.store in=\igc@gyfine,
+  % inline: không tạo khối riêng, để tự đặt (ví dụ theo toạ độ trang)
+  inline/.code={\let\igc@graphblock\relax}}
+\newenvironment{igcgraph}[1][]
+  {\def\igc@gw{\igc@dim{main.w}}\def\igc@gh{\igc@dim{sidebar.w}}%
+   \def\igc@gxmax{10}\def\igc@gymin{0}\def\igc@gymax{10}%
+   \def\igc@gxfine{1}\def\igc@gyfine{1}%
+   \def\igc@graphblock{\igc@gfxblock}%
+   \def\igc@graphend{\par\prevdepth=\z@}%
+   \ifigc@gfxinline\leavevmode\pgfqkeys{/igc/graph}{inline}\fi
+   \pgfqkeys{/igc/graph}{#1}%
+   \ifx\igc@graphblock\relax \let\igc@graphblock\hbox
+     \let\igc@graphend\relax \fi
+   \pgfmathsetlengthmacro\igc@gux{(\igc@gw)/\igc@gxmax}%
+   \pgfmathsetlengthmacro\igc@guy{(\igc@gh)/(\igc@gymax-(\igc@gymin))}%
+   \igc@graphblock\bgroup\tikzpicture[x=\igc@gux,y=\igc@guy,
+     line width=\igc@dim{graph.rul}]}
+  {\endtikzpicture\egroup\igc@graphend}
+% luoi min va luoi chinh la hai duong rieng (tranh mot path qua dai)
+\newcommand\igcgridlines{%
+  \draw[igcGraphGrid,line width=\igc@dim{graph.rul.fine}]
+    (0,\igc@gymin) grid[xstep=\igc@gxfine*\igc@gux,ystep=\igc@gyfine*\igc@guy]
+    (\igc@gxmax,\igc@gymax);
+  \draw[igcCOL01] (0,\igc@gymax) |- (\igc@gxmax,\igc@gymin);}
+\newcommand\igcxtick[2]{%
+  \node[below=\igc@dim{graph.label.sep},inner sep=0bp,font=\igc@graphfont,
+    text=igcCOL01,align=center] at (#1,\igc@gymin) {#2};}
+\newcommand\igcytick[2]{%
+  \node[left=\igc@dim{graph.label.sep},inner sep=0bp,font=\igc@graphfont,
+    text=igcCOL01] at (0,#1) {#2};}
+\newcommand\igcpolyline[1]{%
+  \foreach \px/\py [count=\k, remember=\px as \lx, remember=\py as \ly] in {#1}{%
+    \ifnum\k>1 \draw[igcGraphLine,line width=\igc@dim{graph.line}]
+      (\lx,\ly) -- (\px,\py);\fi}}
+\newcommand\igcdots[2][igcGraphDot]{%
+  \foreach \px/\py in {#2}{%
+    \fill[#1] (\px,\py) circle[radius=\igc@dim{graph.dot}];}}
+
+\endinput

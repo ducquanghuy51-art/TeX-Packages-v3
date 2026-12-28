@@ -1,0 +1,52 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a Tree}
+%
+% \cs{GraphDrawTree} draws a rooted spanning tree sketch.
+%
+% \begin{function}{\fastgraph_tree_draw:}
+%   \begin{syntax}
+%     \cs{fastgraph_tree_draw:}
+%   \end{syntax}
+%   Called inside a read-only transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a Tree}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\seq_new:N \l_@@_td_seq
+\cs_new:Npn \@@_td_rat:nn #1#2 {#1}
+\cs_new_protected:Npn \fastgraph_tree_draw:
+  {
+    \@@_g_items:n { edges }
+    \seq_set_eq:NN \l_@@_td_seq \l_@@_g_item_seq
+    \@@_g_read:nn { } { graph }
+    \bool_set_false:N \l_@@_gd_dir_bool
+    \@@_gd_layout:
+    \prop_clear:N \l_@@_gd_hot_prop
+    \seq_map_inline:Nn \l_@@_td_seq
+      {
+        \@@_g_split:nTF {##1}
+          { \@@_gd_hot:VV \l_@@_g_u_tl \l_@@_g_v_tl } { }
+      }
+    \@@_gd_draw:e
+      {
+        $ w =
+        \exp_last_unbraced:Ne \@@_td_rat:nn
+          { \tc_object_item:n { weight } } $
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

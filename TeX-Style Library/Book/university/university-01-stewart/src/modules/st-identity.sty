@@ -1,0 +1,127 @@
+%% st-identity.sty -- university-01-stewart: phông chữ và bảng màu
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{st-identity}[2026/11/04 v4.11 university-01-stewart: identity]
+
+%% ============================================================================
+%% [M03] NHẬN DIỆN: PHÔNG CHỮ VÀ BẢNG MÀU
+%% Vai trò: Định nghĩa vai trò chữ và màu ngữ nghĩa.
+%% Công khai: stbodyfont, stsupportfont, stlabelfont; các lệnh stset*font.
+%% Sở hữu: st@support*, st@label*, st@activerole; màu stCrimson/stBlue/...
+%% Phụ thuộc: M01--M02; đăng ký hook phông tại M14.
+%% Kiểm chứng: Cỡ chữ, đổi họ phông, bảng màu.
+%% ============================================================================
+
+% -- [03.01] Chữ và cấu hình theo phông
+\renewcommand{\baselinestretch}{1.08}
+\setlength{\parindent}{1.4em}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000   % no widows / orphans
+% Reading roles use effective text sizes. Helvetica's 0.92 NFSS scale
+% is compensated only for reading-role text, preserving title/diagram styles.
+\ExplSyntaxOn
+\cs_new:Npn \st@helvsize #1 { \fp_eval:n { round((#1)/0.92,5) } }
+\ExplSyntaxOff
+\def\st@supportserifsize{9.5}\def\st@supportserifleading{12.5}
+\def\st@supportsanssize{9.5}\def\st@supportsansleading{12.5}
+\def\st@labelserifsize{8}\def\st@labelserifleading{10}
+\def\st@labelsanssize{8}\def\st@labelsansleading{10}
+\def\st@helvetfamily{phv}
+\newcommand*{\st@readingfont}[1]{%
+  \linespread{1}% leading is explicit, never multiplied by baselinestretch
+  \ifx\f@family\st@helvetfamily
+    \fontsize{\st@helvsize{\csname st@#1sanssize\endcsname}}%
+      {\csname st@#1sansleading\endcsname}%
+  \else
+    \fontsize{\csname st@#1serifsize\endcsname}%
+      {\csname st@#1serifleading\endcsname}%
+  \fi\selectfont\def\st@activerole{#1}}
+% A mixed-font phrase must retain the effective role size when changing family.
+% Explicit size changes end the role, so large headings keep their own sizes.
+\let\st@activerole\@empty
+\newcommand*{\st@reapplyreading}{%
+  \ifx\st@activerole\@empty\else
+    \edef\st@nextfont{\noexpand\st@readingfont{\st@activerole}}\st@nextfont
+  \fi}
+\newcommand*{\st@bodyfont}{\normalsize}
+\newcommand*{\st@supportfont}{\st@readingfont{support}}
+\newcommand*{\st@labelfont}{\st@readingfont{label}}
+\newcommand*{\st@setsupportserif}[2]{\st@fontpair{stsetsupportserif}{#1}{#2}{\def\st@supportserifsize{#1}\def\st@supportserifleading{#2}}}
+\newcommand*{\st@setsupportsans}[2]{\st@fontpair{stsetsupportsans}{#1}{#2}{\def\st@supportsanssize{#1}\def\st@supportsansleading{#2}}}
+\newcommand*{\st@setlabelserif}[2]{\st@fontpair{stsetlabelserif}{#1}{#2}{\def\st@labelserifsize{#1}\def\st@labelserifleading{#2}}}
+\newcommand*{\st@setlabelsans}[2]{\st@fontpair{stsetlabelsans}{#1}{#2}{\def\st@labelsanssize{#1}\def\st@labelsansleading{#2}}}
+\newcommand*{\st@setsupportfont}[2]{\st@setsupportserif{#1}{#2}\st@setsupportsans{#1}{#2}}
+\newcommand*{\st@setlabelfont}[2]{\st@setlabelserif{#1}{#2}\st@setlabelsans{#1}{#2}}
+
+% -- [03.02] Bảng màu chủ đề
+%  Roles:  stCrimson = titles, theorems, page box      stBlue = examples, methods, graphs
+%          stGold = definition frames, rules            stWarmBg = warm background of boxes
+%          stSlate = header / section bars              stNB = "Nhan biet" level
+%          stPastel = thinking column                   stOK / stNO = true / false, correct
+%          stMark = teacher's pen (circle round the correct choice)
+\ifdefstring{\st@theme}{cambridge}{%
+  \definecolor{stCrimson}{RGB}{0,112,82}%      emerald
+  \definecolor{stBlue}{RGB}{0,120,138}%        deep teal
+  \definecolor{stGold}{RGB}{201,153,17}%       gold
+  \definecolor{stWarmBg}{RGB}{250,249,238}%    ivory
+  \definecolor{stSlate}{RGB}{28,58,52}%
+  \definecolor{stNB}{RGB}{110,158,40}%
+  \definecolor{stPastel}{RGB}{228,244,240}%
+  \definecolor{stOK}{RGB}{0,110,70}%
+  \definecolor{stNO}{RGB}{176,48,40}%
+  \definecolor{stMark}{RGB}{204,32,32}%
+}{\ifdefstring{\st@theme}{oxford}{%
+  \definecolor{stCrimson}{RGB}{14,40,100}%     navy
+  \definecolor{stBlue}{RGB}{125,22,48}%        wine red
+  \definecolor{stGold}{RGB}{190,150,60}%       old gold
+  \definecolor{stWarmBg}{RGB}{249,248,244}%
+  \definecolor{stSlate}{RGB}{28,36,58}%
+  \definecolor{stNB}{RGB}{46,125,80}%
+  \definecolor{stPastel}{RGB}{232,236,246}%
+  \definecolor{stOK}{RGB}{22,110,60}%
+  \definecolor{stNO}{RGB}{170,25,45}%
+  \definecolor{stMark}{RGB}{204,32,32}%
+}{\ifdefstring{\st@theme}{monochrome}{%
+  \definecolor{stCrimson}{gray}{0.12}%         pure K: safe for one-colour offset
+  \definecolor{stBlue}{gray}{0.30}%
+  \definecolor{stGold}{gray}{0.55}%
+  \definecolor{stWarmBg}{gray}{0.96}%
+  \definecolor{stSlate}{gray}{0.18}%
+  \definecolor{stNB}{gray}{0.40}%
+  \definecolor{stPastel}{gray}{0.92}%
+  \definecolor{stOK}{gray}{0.08}%
+  \definecolor{stNO}{gray}{0.45}%
+  \definecolor{stMark}{gray}{0}%
+}{%                                            stewart (default)
+  \definecolor{stCrimson}{RGB}{165,28,48}%
+  \definecolor{stBlue}{RGB}{0,114,178}%
+  \definecolor{stGold}{RGB}{218,155,40}%
+  \definecolor{stWarmBg}{RGB}{252,249,242}%
+  \definecolor{stSlate}{RGB}{45,55,72}%
+  \definecolor{stNB}{RGB}{46,139,87}%
+  \definecolor{stPastel}{RGB}{236,245,251}%
+  \definecolor{stOK}{RGB}{26,115,60}%
+  \definecolor{stNO}{RGB}{196,40,40}%
+  \definecolor{stMark}{RGB}{214,32,39}%
+}}}
+
+% -- [03.03] Màu mức độ
+%% ---- 17. Difficulty colours (one per level) ---------------------------------
+% (stNB is defined with the theme palette in M03)
+\colorlet{stTH}{stBlue}                  % Thong hieu    : blue
+\colorlet{stVD}{stGold!90!black}         % Van dung      : amber
+\colorlet{stVDC}{stCrimson}              % Van dung cao  : crimson
+
+% (stPastel is defined with the theme palette in M03)
+
+% -- [03.04] Màu lĩnh vực
+%% ---- 23. Field colours ------------------------------------------------------
+\colorlet{stFieldKT}{stGold!90!black}    % Kinh te
+\colorlet{stFieldVL}{stBlue}             % Vat ly
+\colorlet{stFieldSH}{stNB}               % Sinh hoc
+\colorlet{stFieldKY}{stSlate}            % Ky thuat
+
+% -- [03.05] Giãn chữ dùng chung
+% Letter-spaced text (microtype); degrades gracefully if tracking is missing
+\newcommand*{\st@ls}[2]{\textls[#1]{#2}}
+\endinput

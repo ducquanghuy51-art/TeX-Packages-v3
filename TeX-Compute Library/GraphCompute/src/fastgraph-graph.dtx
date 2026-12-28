@@ -1,0 +1,146 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Graph: basic graph analysis and BFS traversal}
+%
+% A |Graph| computes vertex and edge counts, vertex degrees, connected
+% components, connectivity, and BFS traversal order from the first vertex.
+%
+% \begin{function}{\fastgraph_graph_define:}
+%   \begin{syntax}
+%     \cs{fastgraph_graph_define:}
+%   \end{syntax}
+%   Stores |vertices|, |edges|, and |directed|. Not expandable.
+% \end{function}
+%
+% \begin{function}{\fastgraph_graph_solve:}
+%   \begin{syntax}
+%     \cs{fastgraph_graph_solve:}
+%   \end{syntax}
+%   Computes |num-v|, |num-e|, |degrees|, |components|,
+%   |is-connected|, and |order|. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Graph}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\tl_new:N \l_@@_gr_tl
+\int_new:N \l_@@_gr_cur_int
+\int_new:N \l_@@_gr_cmp_int
+\int_new:N \l_@@_gr_deg_int
+\bool_new:N \l_@@_gr_dir_bool
+\seq_new:N \l_@@_gr_queue_seq
+\seq_new:N \l_@@_gr_next_seq
+\seq_new:N \l_@@_gr_seen_seq
+\seq_new:N \l_@@_gr_order_seq
+\seq_new:N \l_@@_gr_deg_seq
+\cs_new_protected:Npn \fastgraph_graph_define:
+  {
+    \@@_g_copy:nN { vertices } \l_@@_gr_tl
+    \@@_g_copy:nN { edges } \l_@@_gr_tl
+    \@@_g_copy:nN { directed } \l_@@_gr_tl
+  }
+\cs_new_protected:Npn \fastgraph_graph_solve:
+  {
+    \@@_g_read:nn { vertices } { edges }
+    \tl_if_empty:NTF \l_@@_g_bad_tl
+      { \@@_gr_compute: }
+      { \@@_g_fail: }
+  }
+% The components ignore the direction; the order and the degrees do not.
+\cs_new_protected:Npn \@@_gr_compute:
+  {
+    \int_zero:N \l_@@_gr_cmp_int
+    \seq_clear:N \l_@@_gr_seen_seq
+    \bool_set_false:N \l_@@_gr_dir_bool
+    \int_step_inline:nn { \l_@@_g_n_int }
+      {
+        \seq_if_in:NnF \l_@@_gr_seen_seq {##1}
+          {
+            \int_incr:N \l_@@_gr_cmp_int
+            \@@_gr_search:nN {##1} \l_@@_gr_seen_seq
+          }
+      }
+    \tl_set:Ne \l_@@_gr_tl { \tc_object_item:n { directed } }
+    \str_if_eq:VnT \l_@@_gr_tl { true }
+      { \bool_set_true:N \l_@@_gr_dir_bool }
+    \seq_clear:N \l_@@_gr_order_seq
+    \int_compare:nNnT \l_@@_g_n_int > { 0 }
+      { \@@_gr_search:nN { 1 } \l_@@_gr_order_seq }
+    \seq_clear:N \l_@@_gr_deg_seq
+    \int_step_function:nN { \l_@@_g_n_int } \@@_gr_degree:n
+    \@@_gr_emit:
+  }
+\cs_new_protected:Npn \@@_gr_emit:
+  {
+    \tc_object_put:ne { num-v } { \int_use:N \l_@@_g_n_int }
+    \tc_object_put:ne { num-e } { \seq_count:N \l_@@_g_es_seq }
+    \tc_object_put:ne { degrees } { \seq_use:Nn \l_@@_gr_deg_seq { , } }
+    \tc_object_put:ne { components } { \int_use:N \l_@@_gr_cmp_int }
+    \tc_object_put:ne { is-connected }
+      { \int_compare:nNnTF \l_@@_gr_cmp_int > { 1 } { false } { true } }
+    \seq_clear:N \l_@@_gr_seen_seq
+    \seq_map_inline:Nn \l_@@_gr_order_seq
+      { \seq_put_right:Ne \l_@@_gr_seen_seq { \@@_g_name:n {##1} } }
+    \tc_object_put:ne { order } { \seq_use:Nn \l_@@_gr_seen_seq { , } }
+  }
+%    \end{macrocode}
+%
+% Breadth first; the neighbours of a vertex come in the order of names.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_gr_search:nN #1#2
+  {
+    \seq_set_from_clist:Nn \l_@@_gr_queue_seq {#1}
+    \seq_put_right:Nn #2 {#1}
+    \bool_until_do:nn { \seq_if_empty_p:N \l_@@_gr_queue_seq }
+      {
+        \seq_pop_left:NN \l_@@_gr_queue_seq \l_@@_gr_tl
+        \int_set:Nn \l_@@_gr_cur_int { \l_@@_gr_tl }
+        \seq_clear:N \l_@@_gr_next_seq
+        \seq_map_inline:Nn \l_@@_g_es_seq { \@@_gr_near:nnn ##1 }
+        \seq_sort:Nn \l_@@_gr_next_seq
+          {
+            \str_compare:eNeTF { \@@_g_name:n {##1} } >
+              { \@@_g_name:n {##2} }
+              { \sort_return_swapped: } { \sort_return_same: }
+          }
+        \seq_map_inline:Nn \l_@@_gr_next_seq
+          {
+            \seq_if_in:NnF #2 {##1}
+              {
+                \seq_put_right:Nn #2 {##1}
+                \seq_put_right:Nn \l_@@_gr_queue_seq {##1}
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_gr_near:nnn #1#2#3
+  {
+    \int_compare:nNnT {#1} = \l_@@_gr_cur_int
+      { \seq_put_right:Nn \l_@@_gr_next_seq {#2} }
+    \bool_if:NF \l_@@_gr_dir_bool
+      {
+        \int_compare:nNnT {#2} = \l_@@_gr_cur_int
+          { \seq_put_right:Nn \l_@@_gr_next_seq {#1} }
+      }
+  }
+\cs_new_protected:Npn \@@_gr_degree:n #1
+  {
+    \int_set:Nn \l_@@_gr_cur_int {#1}
+    \seq_clear:N \l_@@_gr_next_seq
+    \seq_map_inline:Nn \l_@@_g_es_seq { \@@_gr_near:nnn ##1 }
+    \seq_put_right:Ne \l_@@_gr_deg_seq { \seq_count:N \l_@@_gr_next_seq }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

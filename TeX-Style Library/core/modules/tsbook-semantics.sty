@@ -1,0 +1,136 @@
+%% tsbook-semantics.sty -- đếm số, nhãn, tham chiếu và chữ ký ngữ nghĩa
+\ProvidesExplPackage {tsbook-semantics} {2026/12/26} {2.0} {So, nhan va chu ky ngu nghia}
+
+% --- bộ đếm: tên và phạm vi lấy từ contract.toml; không phụ thuộc bộ đếm của gói style ---
+\tl_new:N \l__tsbook_counter_tl
+\seq_new:N \g__tsbook_children_set_seq
+\cs_new_protected:Npn \__tsbook_counter_new:nn #1#2
+  {
+    \int_if_exist:cF { g__tsbook_count_#1_int }
+      {
+        \int_new:c { g__tsbook_count_#1_int }
+        \tl_new:c { g__tsbook_full_#1_tl }
+        \tl_const:cn { c__tsbook_scope_#1_tl } {#2}
+        \clist_map_inline:nn { #1 , #2 }
+          { \seq_if_exist:cF { g__tsbook_children_##1_seq } { \seq_new:c { g__tsbook_children_##1_seq } } }
+        \seq_gput_right:cn { g__tsbook_children_#2_seq } {#1}
+      }
+  }
+\cs_new_protected:Npn \__tsbook_reset:n #1
+  {
+    \seq_map_inline:cn { g__tsbook_children_#1_seq }
+      {
+        \int_gzero:c { g__tsbook_count_##1_int }
+        \tl_gclear:c { g__tsbook_full_##1_tl }
+        \__tsbook_reset:n {##1}
+      }
+  }
+\cs_new:Npn \__tsbook_dot:n #1
+  { \tl_if_empty:cF { g__tsbook_full_#1_tl } { \tl_use:c { g__tsbook_full_#1_tl } . } }
+\cs_new:Npn \__tsbook_prefix:n #1
+  {
+    \str_case:nn {#1}
+      {
+        { chapter } { \__tsbook_dot:n { chapter } }
+        { section }
+          {
+            \tl_if_empty:cTF { g__tsbook_full_section_tl }
+              { \__tsbook_dot:n { chapter } } { \__tsbook_dot:n { section } }
+          }
+      }
+  }
+\cs_new_protected:Npn \__tsbook_number:n #1
+  {
+    \tl_set_eq:Nc \l__tsbook_counter_tl { c__tsbook_counter_#1_tl }
+    \tl_if_empty:NF \l__tsbook_counter_tl { \exp_args:NV \__tsbook_step:n \l__tsbook_counter_tl }
+  }
+\cs_new_protected:Npn \__tsbook_step:n #1
+  {
+    \str_case:VnF \l__tsbook_value_number_tl
+      {
+        { none } { \tl_clear:N \l__tsbook_value_number_tl \tl_gclear:c { g__tsbook_full_#1_tl } }
+        { auto } { \int_gincr:c { g__tsbook_count_#1_int } \__tsbook_format:n {#1} }
+      }
+      { \int_gset:cn { g__tsbook_count_#1_int } { \l__tsbook_value_number_tl } \__tsbook_format:n {#1} }
+    \__tsbook_reset:n {#1}
+  }
+\cs_new_protected:Npn \__tsbook_format:n #1
+  {
+    \tl_set:Ne \l__tsbook_value_index_tl { \int_use:c { g__tsbook_count_#1_int } }
+    \tl_gset:ce { g__tsbook_full_#1_tl }
+      { \exp_args:Nv \__tsbook_prefix:n { c__tsbook_scope_#1_tl } \l__tsbook_value_index_tl }
+    \tl_set_eq:Nc \l__tsbook_value_number_tl { g__tsbook_full_#1_tl }
+  }
+\NewExpandableDocumentCommand \BookNumber { m } { \tl_use:c { g__tsbook_full_#1_tl } }
+
+% Adapter: gói tự đếm bằng bộ đếm riêng thì cho bộ đếm đó theo số của lõi.
+% step: gói tự cộng một khi vẽ (mặc định); exact: gói không tự cộng.
+\prop_new:N \g__tsbook_sync_prop
+\tl_new:N \l__tsbook_sync_tl
+\NewDocumentCommand \BookSyncCounter { O{step} m m }
+  { \prop_gput:Nnn \g__tsbook_sync_prop {#2} { {#3} { \str_if_eq:nnTF {#1} { exact } { 0 } { 1 } } } }
+\cs_new_protected:Npn \__tsbook_sync:n #1
+  {
+    \tl_if_empty:NF \l__tsbook_value_index_tl
+      {
+        \prop_get:NnNT \g__tsbook_sync_prop {#1} \l__tsbook_sync_tl
+          { \exp_after:wN \__tsbook_sync:nn \l__tsbook_sync_tl }
+      }
+  }
+\cs_new_protected:Npn \__tsbook_sync:nn #1#2
+  { \setcounter {#1} { \int_eval:n { \l__tsbook_value_index_tl - #2 } } }
+
+% --- nhãn: dùng \label của LaTeX, ghi thêm loại để \BookRef in được "Ví dụ 1.2" ---
+\prop_new:N \g__tsbook_label_prop
+\tl_new:N \l__tsbook_target_tl
+\NewDocumentCommand \BookLabelKind { m m m } { \prop_gput:Nnn \g__tsbook_label_prop {#1} { {#2} {#3} } }
+\cs_new_protected:Npn \__tsbook_label:
+  {
+    \tl_if_empty:NF \l__tsbook_value_label_tl
+      {
+        \MakeLinkTarget* { tsbook. \l__tsbook_value_label_tl }
+        \tl_set_eq:NN \@currentlabel \l__tsbook_value_number_tl
+        \tl_set_eq:NN \@currentlabelname \l__tsbook_value_title_tl
+        \exp_args:NV \label \l__tsbook_value_label_tl
+        \iow_now:Ne \@auxout
+          {
+            \token_to_str:N \BookLabelKind
+            { \l__tsbook_value_label_tl } { \l__tsbook_component_tl } { \l__tsbook_value_kind_tl }
+          }
+      }
+  }
+\cs_new:Npn \__tsbook_target_name:nn #1#2 { \__tsbook_name:nn {#1} {#2} }
+\cs_new_protected:Npn \__tsbook_ref:n #1
+  {
+    \str_case:Vn \l__tsbook_value_form_tl
+      {
+        { number } { \ref {#1} }
+        { page } { \pageref {#1} }
+        { full }
+          {
+            \prop_get:NnNTF \g__tsbook_label_prop {#1} \l__tsbook_target_tl
+              {
+                \cs_if_exist:NTF \hyperref
+                  { \hyperref [#1] { \exp_after:wN \__tsbook_target_name:nn \l__tsbook_target_tl \nobreakspace \ref* {#1} } }
+                  { \exp_after:wN \__tsbook_target_name:nn \l__tsbook_target_tl \nobreakspace \ref {#1} }
+              }
+              { \ref {#1} }
+          }
+      }
+  }
+
+% --- chữ ký ngữ nghĩa: <tên tài liệu>.sig, mỗi thành phần một dòng "loại | số | tiêu đề | nhãn" ---
+\iow_new:N \g__tsbook_sig_iow
+\iow_open:Nn \g__tsbook_sig_iow { \c_sys_jobname_str .sig }
+\cs_new_protected:Npn \__tsbook_sign:nnnn #1#2#3#4
+  { \iow_now:Ne \g__tsbook_sig_iow { #1 ~|~ #2 ~|~ \tl_to_str:n {#3} ~|~ \tl_to_str:n {#4} } }
+\cs_generate_variant:Nn \__tsbook_sign:nnnn { eVVV , nVVn }
+\cs_new_protected:Npn \__tsbook_sign:
+  {
+    \bool_if:NT \l__tsbook_sign_bool
+      {
+        \__tsbook_sign:eVVV
+          { \l__tsbook_component_tl \tl_if_empty:NF \l__tsbook_value_kind_tl { . \l__tsbook_value_kind_tl } }
+          \l__tsbook_value_number_tl \l__tsbook_value_title_tl \l__tsbook_value_label_tl
+      }
+  }

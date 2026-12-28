@@ -1,0 +1,294 @@
+%% apm-tsbook.sty -- cách vẽ các lệnh Book* bằng khối của school-10-alevel-pure; chỉ nạp qua tsbook (style=school-10-alevel-pure)
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{apm-tsbook}[2026/12/26 v2.0 Adapter tsbook cua school-10-alevel-pure]
+\colorlet{tsbook-primary}{apmCOL01}
+\colorlet{tsbook-muted}{apmCOL19}
+\apm@setup{chapterimage=chapter-placeholder.jpg}
+
+%% --- số: lõi quyết định, gói chỉ in; bộ đếm của gói chạy theo để liên kết không trùng ---
+\renewcommand\thechapter{\BookNumber{chapter}}
+\renewcommand\thesection{\BookNumber{section}}
+\renewcommand\theapmworked{\BookNumber{example}}
+\renewcommand\theapmkeypoint{\BookNumber{statement}}
+\BookSyncCounter{chapter}{chapter}
+\BookSyncCounter{section}{section}
+\BookSyncCounter{example}{apmworked}
+\BookSyncCounter{definition}{apmkeypoint}
+\BookSyncCounter{theorem}{apmkeypoint}
+
+%% --- mảnh dùng chung ---
+\newcommand\apm@ts@upper[1]{\MakeUppercase{#1}}
+\newcommand\apm@ts@numbered{\BookName\BookIfValueTF{number}{ \BookValue{number}}{}}
+% Nội dung người viết có phân số giữa dòng: cho dòng tự giãn khi chạm nhau (gói vốn khóa cứng nhịp dòng).
+\newcommand\apm@ts@loose{\lineskiplimit\z@\lineskip1bp\relax}
+\newcommand\apm@ts@title{\BookIfValueTF{title}{{\apm@TYPans\BookValue{title}\par}}{}}
+\newcommand\apm@ts@runin[1]{\par{\apm@TYPans#1}\enspace\ignorespaces}
+
+%% --- chữ in sẵn của thành phần riêng, theo ngôn ngữ của lõi ---
+\newcommand\apm@ts@vi[3]{% tên, tiếng Anh, tiếng Việt
+  \BookDeclareText{en}{apm-#1}{#2}\BookDeclareText{vi}{apm-#1}{#3}%
+  \expandafter\def\csname apm@name@#1\endcsname{\BookText{apm-#1}}}
+\apm@ts@vi{prereq}{PREREQUISITE KNOWLEDGE}{KIẾN THỨC CẦN CÓ}
+\apm@ts@vi{prefrom}{Where it comes from}{Đã học ở đâu}
+\apm@ts@vi{preskill}{What you should be able to do}{Bạn cần làm được gì}
+\apm@ts@vi{precheck}{Check your skills}{Tự kiểm tra}
+\apm@ts@vi{explore}{EXPLORE}{KHÁM PHÁ}
+\apm@ts@vi{cross}{CROSS-TOPIC REVIEW EXERCISE}{ÔN TẬP LIÊN CHỦ ĐỀ}
+\apm@ts@vi{crosstoc}{Cross-topic review exercise}{Ôn tập liên chủ đề}
+% Khối liên chủ đề tự sang trang mới và nằm trong thân sách.
+\AddToHook{env/apmcrosstopic/before}{\apm@ts@main}
+
+%% --- bìa, mục lục: ảnh và dải tối của trang mở chương ---
+\newif\ifapm@ts@body
+\newcommand\apm@ts@front{\ifapm@ts@body\else\if@mainmatter\frontmatter\global\@mainmatterfalse\fi\fi}
+\newcommand\apm@ts@main{\ifapm@ts@body\else\global\apm@ts@bodytrue\if@mainmatter\else\mainmatter\fi\fi}
+\newif\ifapm@ts@cover
+\newsavebox\apm@ts@coverbox
+\newlength\apm@ts@covertop
+\g@addto@macro\apm@page@underlay{\ifapm@ts@cover\apm@ts@drawcover\global\apm@ts@coverfalse\fi}
+\newcommand\apm@ts@drawcover{%
+  \xdef\apm@op@image{\apm@chapterimagefile}%
+  \apm@opener@drawimage
+  \setlength\apm@ts@covertop{\dimexpr\apm@GEOonetrimH-\ht\apm@ts@coverbox-\dp\apm@ts@coverbox-150bp\relax}%
+  \apm@rect{\apm@xmin}{\apm@ts@covertop}{\apm@xmax}{\apm@GEOonetrimH-90bp}{apmCOL02}%
+  \apm@rect{\apm@xmin}{\apm@ts@covertop-6bp}{\apm@xmax}{\apm@ts@covertop}{apmCOL01}%
+  \apm@at{\apm@GEOtwoaxis}{\apm@ts@covertop+30bp}{\usebox\apm@ts@coverbox}}
+\BookDeclareRenderer{cover}{%
+  \apm@ts@front
+  \global\setbox\apm@ts@coverbox\vtop{\hsize=\dimexpr\apm@GEOonetrimW-2\apm@GEOtwoaxis\relax\linewidth\hsize
+    \parindent\z@\parskip\z@\raggedright\apm@nohyphens
+    \kern\z@
+    {\apm@TYPchtitle\fontsize{38bp}{45bp}\selectfont\BookValue{title}\par}%
+    \BookIfValueTF{subtitle}{\kern12bp{\apm@TYPchtitle\fontsize{17bp}{22bp}\selectfont\color{apmCOL20}\BookValue{subtitle}\par}}{}%
+    \BookIfValueTF{author}{\kern26bp{\apm@TYPlohead\color{apmCOL03}\BookValue{author}\par}}{}%
+    \BookIfValueTF{publisher}{\kern8bp{\apm@TYPhdr\BookValue{publisher}\BookIfValueTF{year}{, \BookValue{year}}{}\par}}
+      {\BookIfValueTF{year}{\kern8bp{\apm@TYPhdr\BookValue{year}\par}}{}}}%
+  \clearpage\global\apm@ts@covertrue\apm@setopener\null\clearpage}
+\apm@setup{booktitle={\BookOption{title}}}
+\BookDeclareRenderer{toc}{\apm@ts@front\protected@edef\apm@contentsname{\BookTitleOrName}\tableofcontents}
+
+%% --- mở chương: ảnh, dải tên chương và khung mục tiêu của gói; lời dẫn mở đầu trang sau ---
+\newcommand\apm@ts@set[2]{\gdef#1{#2}}
+\newcommand\apm@ts@chapterintro{%
+  \ifdefempty\apm@ts@intro{}{\noindent{\apm@TYPbody\apm@ts@intro\par}}}
+\BookDeclareRenderer{chapter}{%
+  \apm@ts@main\apm@flushopener\clearpage
+  \BookWithValue{intro}{\apm@ts@set\apm@ts@intro}%
+  \BookIfValueTF{image}{\BookWithValue{image}{\apm@chapterimage}}{}%
+  \BookIfValueTF{short}{\BookWithValue{short}{\apm@ts@set\apm@ts@short}}{\gdef\apm@ts@short{#1}}%
+  \BookIfValueTF{number}
+    {\refstepcounter{chapter}%
+     \addcontentsline{toc}{chapter}{\protect\numberline{\thechapter}\apm@ts@short}%
+     \xdef\apm@op@label{\BookText{chapter}\ \thechapter}%
+     \expandafter\apm@schapter@set\expandafter{\expanded{\apm@op@label: \unexpanded\expandafter{\apm@ts@short}}}{#1}}
+    {\phantomsection\addcontentsline{toc}{chapter}{\apm@ts@short}%
+     \gdef\apm@op@label{}%
+     \expandafter\apm@schapter@set\expandafter{\apm@ts@short}{#1}}%
+  \BookAwaitObjectives{\apm@flushopener\apm@ts@chapterintro}}
+\newcommand\apm@ts@section[2]{\section[{#1}]{#2}}
+\BookDeclareRenderer{section}{%
+  \BookIfValueTF{number}
+    {\BookIfValueTF{short}{\BookWithValue{short}{\apm@ts@section}{#1}}{\section{#1}}}
+    {\section*{#1}\addcontentsline{toc}{section}{\BookIfValueTF{short}{\BookValue{short}}{#1}}}%
+  \BookIfValueTF{intro}{\noindent{\itshape\BookValue{intro}\par}}{}}
+\newcommand\apm@ts@subsection[2]{\subsection[{#1}]{#2}}
+\BookDeclareRenderer[ignores={number}]{subsection}{%
+  \BookIfValueTF{short}{\BookWithValue{short}{\apm@ts@subsection}{#1}}{\subsection{#1}}}
+\BookDeclareRenderer{objectives}
+  {\BookIfAwaitingTF
+    {\protected@xdef\apm@objectiveshead{\BookTitleOrName}\def\apm@ts@objend{\end{apm@objectives}}\begin{apm@objectives}}
+    {\par\def\apm@ts@objend{\end{itemize}}{\apm@TYPlohead\BookTitleOrName\par}\nobreak
+     \begin{itemize}[label=\apm@squarebullet,leftmargin=\apm@GEOthreehang,labelwidth=\apm@GEOthreehang]}}
+  {\apm@ts@objend}
+
+%% --- hộp: khung và nhãn của gói, chữ trên nhãn theo ngôn ngữ của lõi ---
+% Hộp của gói không ngắt trang; hộp cao hơn một trang thì gói báo lỗi APM-E05.
+\tcbset{
+  tsap keypoint/.style={apm base, width=\apm@boxW, left=\apm@BOXkpindent, right=\apm@SPCnineright, top=\apm@BOXkphdr,
+    underlay={%
+      \filldraw[fill=apmCOL14, draw=apmCOL13, line width=\apm@STRfiverule]
+        ([xshift=.5\apm@STRfiverule, yshift=-\apm@BOXkphdr+\apm@BOXkpoverlap]frame.north west) rectangle
+        ([xshift=-.5\apm@STRfiverule, yshift=.5\apm@STRfiverule]frame.south east);
+      \fill[apmCOL13] (frame.north west) rectangle ([yshift=-\apm@BOXkphdr]frame.north east);
+      \node[anchor=base west, inner sep=0bp] at ([xshift=\apm@BOXkplabelx, yshift=-\apm@BOXkplabelbase]frame.north west)
+        {\apm@TYPlabel\frenchspacing\apm@ts@upper{\apm@ts@numbered}};
+      \begin{scope}[shift={([yshift=-.5\apm@BOXkphdr]frame.north west)}]\apm@iconpaths{lens}{apmCOL13}\end{scope}},
+    before upper={\apm@boxreset\apm@TYPkp\apm@ts@loose\apm@firstH=\apm@BOXkpfirst\global\apm@boxfirsttrue},
+    after upper={\apm@boxclose{\apm@BOXkplast}}},
+  tsap framed/.style n args={2}{apm base, width=\apm@boxW, left=\apm@SPCnineleft, right=\apm@SPCnineright, top=\apm@labelH,
+    underlay={\apm@framedunderlay{#1}{#2}},
+    before upper={\apm@boxreset\apm@ts@loose\parskip=\apmgap\apm@firstH=\apm@BOXfirstbase\global\apm@boxfirsttrue},
+    after upper={\apm@boxclose{\apm@BOXlastbase}}}}
+\newcommand\apm@ts@keypoint{\apm@boxbegin\apm@boxkeys{}\apm@setwidth\begin{tcolorbox}[tsap keypoint]\apm@ts@title}
+\newcommand\apm@ts@endbox{\end{tcolorbox}\apm@boxend}
+\newcommand\apm@ts@framed[2]{% màu, nhãn
+  \apm@boxbegin\apm@boxkeys{}\apm@setwidth
+  \setlength\apm@labelH{\apm@BOXwelabelH}\apm@fitlabel{\apm@ts@upper{#2}}%
+  \begin{tcolorbox}[tsap framed={#1}{\apm@ts@upper{#2}}]}
+\BookDeclareRenderer{definition}{\refstepcounter{apmkeypoint}\apm@ts@keypoint}{\apm@ts@endbox}
+\BookDeclareRenderer{theorem}{\refstepcounter{apmkeypoint}\apm@ts@keypoint}{\apm@ts@endbox}
+\BookDeclareRenderer{concept}{\apm@ts@keypoint}{\apm@ts@endbox}
+\BookDeclareRenderer{proof}
+  {\apm@ts@runin{\BookTitleOrName.}}{\unskip\nobreak\hfill{\color{apmCOL13}\rule{5bp}{5bp}}\par}
+\BookDeclareRenderer{example}
+  {\refstepcounter{apmworked}\apm@ts@framed{apmCOL07}{\apm@ts@numbered}\apm@ts@title}{\apm@ts@endbox}
+\BookDeclareRenderer{recall}{\apm@ts@framed{apmCOL10}{\BookTitleOrName}}{\apm@ts@endbox}
+% Tóm tắt: trang Checklist của gói, chiếm trọn một trang; dài hơn một trang thì gói báo lỗi APM-E06.
+\BookDeclareRenderer{summary}
+  {\begin{apm@checklist}[\BookTitleOrName]\apm@ckline{0bp}\apm@ts@loose\ignorespaces}{\end{apm@checklist}}
+
+%% --- ghi chú ở cột phải ---
+% Lệnh ghi chú cần một dòng để neo. Đứng riêng giữa hai đoạn thì trả lại chỗ của dòng đó.
+% Nhiều ghi chú dồn ở đáy trang sẽ đè nhau, nên khi cột phải không còn đủ chỗ thì sang trang trước khi đặt.
+\newdimen\apm@ts@mbottom \newdimen\apm@ts@mshift
+\gdef\apm@ts@mpage{}
+\newcommand\apm@ts@room[1]{% cao
+  \edef\apm@ts@k{\the\value{page}}\ifx\apm@ts@k\apm@ts@mpage\else\global\apm@ts@mbottom\z@\fi
+  \ifdim\apm@ts@mbottom<\pagetotal \global\apm@ts@mbottom\pagetotal\fi
+  \ifdim\pagegoal<\maxdimen\ifdim\dimexpr\apm@ts@mbottom+#1\relax>\pagegoal \newpage\global\apm@ts@mbottom\z@\fi\fi
+  \setlength\apm@ts@mshift{\dimexpr\apm@ts@mbottom-\pagetotal\relax}%
+  \xdef\apm@ts@mpage{\the\value{page}}%
+  \global\apm@ts@mbottom=\dimexpr\apm@ts@mbottom+#1+\apm@SPCeightstack\relax}
+\newcommand\apm@ts@margin[4]{% biểu tượng, màu, nhãn, nội dung
+  \ifvmode
+    \apm@buildnote{#1}{#2}{#3}{#4}\apm@ts@room{\apm@noteH}%
+    \apm@marginbox{0bp}{#1}{#2}{#3}{#4}\par\nobreak\vskip-\dimexpr\baselineskip+\parskip\relax
+  \else\apm@marginbox{0bp}{#1}{#2}{#3}{#4}\fi}
+\newcommand\apm@ts@label{\apm@ts@upper{\BookName}}
+\newcommand\apm@ts@notetitle{\BookIfValueTF{title}{{\bfseries\BookValue{title}.}\ }{}}
+\BookDeclareRenderer{note}{%
+  \BookCase{kind}{%
+    {tip}{\apm@ts@margin{bulb}{apmCOL11}{\apm@ts@label}{\apm@ts@notetitle#1}}%
+    {warning}{\apm@ts@margin{lens}{apmCOL17}{\apm@ts@label}{\apm@ts@notetitle#1}}}
+   {\apm@ts@margin{globe}{apmCOL12}{\apm@ts@label}{\apm@ts@notetitle#1}}}
+\newsavebox\apm@ts@box
+\newlength\apm@ts@notew
+\setlength\apm@ts@notew{\dimexpr\apm@GEOeightnote-\apm@BOXnoteindent-\apm@BOXnoterpad\relax}
+\BookDeclareRenderer{cue}
+  {\begin{lrbox}{\apm@ts@box}\begin{minipage}[b]{\apm@ts@notew}\apm@boxreset\apm@TYPnote\apm@ts@loose\apm@ts@notetitle\ignorespaces}
+  {\end{minipage}\end{lrbox}\apm@ts@margin{globe}{apmCOL12}{\apm@ts@label}{\usebox\apm@ts@box}}
+
+%% --- hình: gói gốc không in chú thích hình; ở đây chú thích dùng cỡ chữ nhãn hình ---
+\newcommand\apm@ts@caption{%
+  {\raggedright\noindent\apm@TYPfig{\apm@fam@semi\color{apmCOL01}\apm@ts@numbered}%
+   \BookIfValueTF{caption}{\enspace\BookValue{caption}}{}\par}}
+\newif\ifapm@ts@aside
+\BookDeclareRenderer{figure}
+  {\BookCase{place}{{margin}{\apm@ts@asidetrue}}{\apm@ts@asidefalse}%
+   \ifapm@ts@aside\begin{lrbox}{\apm@ts@box}\begin{minipage}[t]{\apm@GEOeightnote}\parskip\z@\kern\z@\noindent\ignorespaces
+   \else\par\addvspace{\apmgap}%
+     \BookCase{place}{{wide}{\hsize\apmfullwidth\linewidth\hsize\columnwidth\hsize}}{}%
+     \begingroup\centering\fi}
+  {\ifapm@ts@aside\par\kern3bp\apm@ts@caption\end{minipage}\end{lrbox}%
+     \ifvmode\apm@ts@room{\ht\apm@ts@box+\dp\apm@ts@box}%
+       \leavevmode\marginnote{\usebox\apm@ts@box}[\dimexpr\apm@ts@mshift-\apm@BOXnotelift\relax]%
+       \xdef\apm@stackpage{\the\ReadonlyShipoutCounter}%
+       \global\apm@prevbottom=\dimexpr\apm@ts@mbottom-\apm@SPCeightstack+\apmbleed+\apm@GEOseventop\relax\par\nobreak\vskip-\dimexpr\baselineskip+\parskip\relax
+     \else\marginnote{\usebox\apm@ts@box}[-\apm@BOXnotelift]\fi
+   \else\par\nobreak\kern3bp\apm@ts@centercaption\endgroup\addvspace{\apmgap}\fi}
+\newcommand\apm@ts@centercaption{%
+  {\noindent\apm@TYPfig{\apm@fam@semi\color{apmCOL01}\apm@ts@numbered}\BookIfValueTF{caption}{\enspace\BookValue{caption}}{}\par}}
+
+%% --- tập bài: nhãn và hai vạch của gói; mỗi câu là một danh sách riêng nên ngắt trang được giữa các câu ---
+\patchcmd\apm@exhead{EXERCISE}{\ignorespaces}{}{\PackageError{apm-tsbook}{Khong va duoc nhan tap bai}{}}
+\newcommand\apm@ts@qlist{apm@exlist}
+\newcommand\apm@ts@openset{% trạng thái chung của khối bài tập
+  \global\apm@prevtallfalse\global\apm@prevcitefalse\global\apm@override\z@\global\apm@firstitemtrue
+  \begingroup\apm@exreset\apm@ts@loose\parskip\z@\apm@partno\z@}
+\newcommand\apm@ts@lead[1]{\noindent{\itshape#1\par}\global\apm@firstitemfalse}
+\newcommand\apm@ts@bold[1]{\noindent{\apm@TYPans#1\par}\global\apm@firstitemfalse}
+\newcommand\apm@ts@exstart[1]{% nhãn
+  \par
+  \ifdim\prevdepth>-1000pt \addpenalty{-\@medpenalty}\vskip\dimexpr\apm@BOXskip-\prevdepth\relax\fi
+  \nointerlineskip
+  \setlength\apm@markrise{\apm@EXEmarkrise}\setlength\apm@textx{\apm@GEOeleventxt}\setlength\apm@subfirst{\apm@EXEsubwidth}\setlength\apm@subhang{\apm@EXEsubwidth}%
+  \apm@exhead{#1}%
+  \kern\dimexpr\apm@EXEfirst-\apm@EXErulebelow-.5\apm@STReightrule-\apm@LEADex\relax
+  \prevdepth\z@\apm@ts@openset}
+\newcommand\apm@ts@exstop{%
+  \par\xdef\apm@tmpgap{\the\dimexpr\apm@EXEclose-.5\apm@STReightrule-\prevdepth\relax}\endgroup
+  \apm@rulegap\apm@tmpgap\relax\apm@inexfalse
+  \nobreak\nointerlineskip\kern\apm@rulegap\apm@exrule\prevdepth\z@
+  \apm@sectionbefore{\apm@SPCsixbeforerule}\par}
+\BookDeclareRenderer[ignores={resume}]{exercise}
+  {\apm@ts@exstart{\apm@ts@upper{\apm@ts@numbered}}%
+   \BookIfValueTF{title}{\apm@ts@bold{\BookValue{title}}}{}%
+   \BookIfValueTF{lead}{\apm@ts@lead{\BookValue{lead}}}{}}
+  {\apm@ts@exstop}
+
+%% --- đề thi, lời giải và đáp án cuối: trang ôn tập của gói, vạch màu lặp lại ở đầu mỗi trang ---
+\newcommand\apm@ts@reviewstart[2]{% màu, nhãn
+  \clearpage
+  \gdef\apm@reviewcolor{#1}\global\apm@reviewruletrue\global\apm@savedtopskip=\topskip
+  \setlength\apm@markrise{\apm@REVmarkrise}\setlength\apm@textx{\apm@GEOthirteentxt}%
+  \setlength\apm@subfirst{\dimexpr\apm@GEOthirteenfirst-\apm@GEOthirteentxt\relax}%
+  \setlength\apm@subhang{\dimexpr\apm@GEOthirteenhang-\apm@GEOthirteentxt\relax}%
+  \def\apm@ts@qlist{apm@revlist}%
+  \sbox\apm@exlabel{\apm@TYPlabel\frenchspacing#2}%
+  \setlength\apm@exlabelW{\dimexpr\wd\apm@exlabel+2\dimexpr\apm@REVlabelx\relax\relax}%
+  \hbox{\rlap{\color{#1}\vrule width\apm@exlabelW height\apm@REVlabelbase depth\dimexpr\apm@REVlabelH-\apm@REVlabelbase\relax}%
+    \vrule width\z@ height\apm@REVlabelbase depth\dimexpr\apm@REVlabelH-\apm@REVlabelbase\relax
+    \kern\apm@REVlabelx\usebox\apm@exlabel}%
+  \nobreak\nointerlineskip
+  \kern\dimexpr\apm@STRfifteenY-\apm@GEOseventop+\apm@SPCtwelvefirst-\apm@REVlabelH-\apm@LEADex\relax
+  \prevdepth\z@
+  \global\topskip=\dimexpr\apm@STRfifteenY-\apm@GEOseventop+\apm@SPCtwelvecont\relax
+  \apm@ts@openset}
+\newcommand\apm@ts@reviewstop{\clearpage\endgroup\apm@inexfalse\global\apm@reviewrulefalse\global\topskip=\apm@savedtopskip}
+\newcommand\apm@ts@item[2]{\BookIfValueTF{#1}{\apm@ts@sep\BookText{#2}: \BookValue{#1}\def\apm@ts@sep{\enspace\textperiodcentered\enspace}}{}}
+\newcommand\apm@ts@examinfo{\apm@ts@lead{\let\apm@ts@sep\@empty\apm@ts@item{code}{code}\apm@ts@item{time}{time}\apm@ts@item{marks}{total}}}
+\BookDeclareRenderer{exam}
+  {\apm@ts@reviewstart{apmCOL15}{\apm@ts@upper{\apm@ts@numbered}}%
+   \BookIfValueTF{title}{\apm@ts@bold{\BookValue{title}}}{}%
+   \BookIfValueTF{code}{\apm@ts@examinfo}{\BookIfValueTF{time}{\apm@ts@examinfo}{\BookIfValueTF{marks}{\apm@ts@examinfo}{}}}}
+  {\apm@ts@reviewstop}
+
+%% --- câu hỏi: điểm trong ngoặc vuông ở mép phải, ngang dòng đầu ---
+\newcommand\apm@ts@mark{%
+  \rlap{\hbox to\dimexpr\linewidth+\apmfullwidth-\apmmaincol\relax{\hss\apm@TYPmark[\BookValue{marks}]}}}
+% Cột phải ở dòng này đang có ghi chú thì điểm đứng đầu câu, không đè lên ghi chú.
+\newcommand\apm@ts@marks{\edef\apm@ts@k{\the\value{page}}%
+  \ifx\apm@ts@k\apm@ts@mpage\ifdim\apm@ts@mbottom>\pagetotal{\apm@TYPmark[\BookValue{marks}]}\ \else\apm@ts@mark\fi\else\apm@ts@mark\fi}
+\BookDeclareRenderer[ignores={level}]{question}
+  {\begin{\apm@ts@qlist}[label=\apm@TYPitem\BookValue{number}]\item
+   \apm@inexfalse\interlinepenalty150\relax
+   \leavevmode\BookIfValueTF{marks}{\apm@ts@marks}{}\BookIfValueTF{title}{{\apm@TYPans\BookValue{title}.}\ }{}\ignorespaces}
+  {\end{\apm@ts@qlist}}
+\BookDeclareRenderer{parts}
+  {\begin{enumerate}[label=\apm@TYPitem\alph*,align=left,labelindent=0bp,leftmargin=\apm@subhang,labelwidth=\apm@subhang,
+     labelsep=0bp,itemsep=0bp,parsep=0bp,topsep=0bp]}
+  {\end{enumerate}}
+\newcommand\apm@ts@key[1]{\tikz[baseline=(k.base)]\node[circle,fill=apmCOL08,inner sep=0bp,minimum size=13bp] (k)
+  {\apm@TYPlabel#1};}
+\newcommand\apm@ts@mcq[2]{%
+  \BookPlaceChoice{4}{\makebox[18bp][l]{\BookIfTrueTF{state}{\apm@ts@key{#1}}{\apm@TYPitem#1}}}{#2}}
+\newcommand\apm@ts@tf[3]{%
+  \BookPlaceChoice{1}{\makebox[18bp][l]{\apm@TYPitem#1}}{#3\ifblank{#2}{}{ {\apm@TYPitem\color{apmCOL08}(\BookText{#2})}}}}
+\BookDeclareRenderer{choice}{%
+  \BookCase{kind}{{tf}{\BookWithValue{state}{\BookWithValue{number}{\apm@ts@tf}}{#1}}}
+    {\BookWithValue{number}{\apm@ts@mcq}{#1}}}
+
+%% --- gợi ý, đáp án, lời giải: chữ "Answer" đậm và chữ lời giải màu xanh của gói ---
+\BookDeclareRenderer{hint}{\apm@ts@runin{\BookTitleOrName:}}{\par}
+\BookDeclareRenderer{answer}{\apm@ts@runin{\BookName:}{\color{apmCOL08}#1}\par}
+\newcommand\apm@ts@soltitle{\BookName\BookIfValueTF{title}{ (\BookValue{title})}{}}
+\BookDeclareRenderer{solution}{%
+  \BookCase{owner}{{question}{\apm@ts@runin{\apm@ts@soltitle}{\color{apmCOL08}#1\par}}}
+    {\par{\apm@TYPans\apm@ts@soltitle\par}\nobreak{\color{apmCOL08}\ignorespaces#1\par}}}
+\newcommand\apm@ts@setname[1]{\par\ifapm@firstitem\global\apm@firstitemfalse\else\vskip\apm@BOXskip\fi
+  \noindent{\apm@TYPans#1\par}\nobreak}
+\BookDeclareRenderer{solutions}{%
+  \apm@ts@reviewstart{apmCOL21}{\apm@ts@upper{\BookTitleOrName}}\apm@inexfalse\interlinepenalty150\relax
+  \BookMapSolutions{%
+    \ifblank{##1}{}{\apm@ts@setname{##1}}%
+    \par\vskip\apmgap\noindent{\apm@TYPitem##2}\enspace\ifblank{##3}{}{{\bfseries(##3)}\ }\ignorespaces##4\par}%
+  \apm@ts@reviewstop}
+\BookDeclareRenderer{answers}{%
+  \apm@ts@reviewstart{apmCOL21}{\apm@ts@upper{\BookTitleOrName}}\apm@inexfalse\interlinepenalty150\relax
+  \BookMapAnswers{%
+    \ifblank{##1}{}{\apm@ts@setname{##1}}%
+    \par\noindent\hangindent\apm@GEOthirteentxt\makebox[\apm@GEOthirteentxt][l]{\apm@TYPitem##2}##3\par}%
+  \apm@ts@reviewstop}
+% \apmsolrow: dấu & đứng cách mép 48bp, vừa vế trái ngắn và còn chỗ cho lời bình
+\renewcommand\apm@seteqx{\setlength\apm@eqx{48bp}}
+\endinput

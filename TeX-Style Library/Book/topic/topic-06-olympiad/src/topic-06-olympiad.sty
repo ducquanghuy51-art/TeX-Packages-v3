@@ -1,0 +1,232 @@
+%% ==========================================================================
+%%  topic-06-olympiad.sty  --  Package soạn "Chuyên đề Toán Olympic & Học thuật"
+%%  Bước 1: Typography Computer Modern, header chuyên đề, hệ thống
+%%          Định lý - Bổ đề - Mệnh đề - Hệ quả - Định nghĩa.
+%%
+%%  Engine chính : pdflatex (UTF-8, T5, Latin Modern).
+%%  Engine dự phòng (chỉ để xem thử): xelatex / lualatex với Latin Modern OTF.
+%%
+%%  Tuỳ chọn     : nopagecolor  -- bỏ nền kem ngà (dùng khi in ấn).
+%% ==========================================================================
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{topic-06-olympiad}[2026/11/16 v3.1.1 expl3 core: typography, header va he thong dinh ly cho chuyen de Olympic]
+
+\RequirePackage{expl3}
+\RequirePackage{l3keys2e}
+
+%% --------------------------------------------------------------------------
+%% 0. TUỲ CHỌN (expl3 / l3keys)  --  theme=egmo|springer|aops|classicbw
+%%                                   mode=teacher|student|hintsonly|inline
+%%                                   paper=a4|a5|b5|letter (mặc định a4)
+%%                                   pagecolor=true|false  (mặc định false = nền trắng; true = nền kem ngà; nopagecolor = pagecolor=false)
+%%                                   thmbody=italic|upright  (chữ nội dung định lý)
+%%    Cũng nhận qua \ol@setup{...}: mode đổi được bất cứ lúc nào; theme/pagecolor bị khoá sau khi nạp gói.
+%%    Quy ước tên: __ol_… nội bộ (expl3), \ol@if…{đúng}{sai} là cầu nối cho mã LaTeX2e cũ.
+%% --------------------------------------------------------------------------
+\RequirePackage{tsoptions}   % bảy tùy chọn chung; giá trị đầu là mặc định
+\BookPackageOptions{mode={teacher,student,hintsonly,inline}, output={screen}, theme={egmo,springer,aops,classicbw},
+  locale={vi}, paper={a4,a5,b5,letter}, fonts={free}, draft={false}}
+\ExplSyntaxOn
+\str_new:N  \l__ol_theme_str
+\str_new:N  \l__ol_paper_str
+\str_new:N  \l__ol_mode_str
+\bool_new:N \l__ol_pagecolor_bool
+\bool_new:N \l__ol_thmupright_bool
+\bool_new:N \l__ol_showhint_bool
+\bool_new:N \l__ol_showsol_bool
+\bool_new:N \l__ol_inline_bool
+\bool_new:N \l__ol_bw_bool
+\bool_new:N \g__ol_locked_bool        % true sau khi theme đã được áp dụng
+\bool_new:N \l__ol_grid_chess_bool
+\bool_new:N \l__ol_grid_swap_bool
+
+\msg_new:nnn { topic-06-olympiad } { unknown-key } { Unknown~option~`#1'. }
+\msg_new:nnn { topic-06-olympiad } { bad-value }   { Unknown~#1~`#2';~using~`#3'. }
+\msg_new:nnn { topic-06-olympiad } { locked }
+  { Option~`#1'~cannot~be~changed~after~the~package~has~been~loaded;~ignored. }
+
+\cs_new_protected:Npn \__ol_apply_mode:
+  {
+    \bool_set_true:N  \l__ol_showhint_bool
+    \bool_set_true:N  \l__ol_showsol_bool
+    \bool_set_false:N \l__ol_inline_bool
+    \str_case:onF \l__ol_mode_str
+      {
+        { hintsonly }    { \bool_set_false:N \l__ol_showsol_bool }
+        { student }      { \bool_set_false:N \l__ol_showhint_bool \bool_set_false:N \l__ol_showsol_bool }
+        { inline }       { \bool_set_true:N  \l__ol_inline_bool }
+      }
+      { }
+  }
+\cs_new_protected:Npn \__ol_set_mode:n #1
+  {
+    \clist_if_in:nnTF { teacher , student , hintsonly , inline } {#1}
+      { \str_set:Nn \l__ol_mode_str {#1} }
+      {
+        \msg_warning:nnnnn { topic-06-olympiad } { bad-value } { mode } {#1} { teacher }
+        \str_set:Nn \l__ol_mode_str { teacher }
+      }
+    \__ol_apply_mode:
+  }
+\cs_new_protected:Npn \__ol_set_theme:n #1
+  {
+    \bool_if:NTF \g__ol_locked_bool
+      { \msg_warning:nnn { topic-06-olympiad } { locked } { theme } }
+      {
+        \clist_if_in:nnTF { egmo , springer , aops , classicbw } {#1}
+          { \str_set:Nn \l__ol_theme_str {#1} }
+          {
+            \msg_warning:nnnnn { topic-06-olympiad } { bad-value } { theme } {#1} { egmo }
+            \str_set:Nn \l__ol_theme_str { egmo }
+          }
+      }
+  }
+\cs_new_protected:Npn \__ol_set_pagecolor:n #1
+  {
+    \bool_if:NTF \g__ol_locked_bool
+      { \msg_warning:nnn { topic-06-olympiad } { locked } { pagecolor } }
+      { \bool_set:Nn \l__ol_pagecolor_bool { \str_if_eq_p:nn {#1} { true } } }
+  }
+% ---- [Phase 2.A.2] Bảng màu theo khoá l3keys: theme chỉ là một BỘ giá trị của các khoá navy/crimson/teal/slate/ivory/cream.
+%      Giá trị: <mô-hình>:<giá-trị>, ví dụ RGB:18,42,78 hoặc gray:0.22 (đối số của \definecolor).
+%      Người dùng ghi đè từng màu:  \usepackage[theme=aops, palette={crimson={RGB:200,0,60}}]{topic-06-olympiad}
+\tl_new:N \l__ol_userpalette_tl
+\msg_new:nnn { topic-06-olympiad } { bad-color } { Colour~`#1':~expected~<model>:<value>,~e.g.~RGB:18,42,78~or~gray:0.3. }
+% Chú ý: trong tệp .sty ký tự ':' có catcode 11 (expl3) còn trong tuỳ chọn của người dùng là catcode 12;
+% nên đưa giá trị về chuỗi (\tl_to_str:n) và tách bằng \c_colon_str.
+\cs_generate_variant:Nn \seq_set_split:Nnn { NVV }
+\cs_new_protected:Npn \__ol_def_color:nn #1#2
+  {
+    \tl_set:Nx \l_tmpa_tl { \tl_to_str:n {#2} }
+    \seq_set_split:NVV \l_tmpa_seq \c_colon_str \l_tmpa_tl
+    \int_compare:nNnTF { \seq_count:N \l_tmpa_seq } = { 2 }
+      {
+        \use:x
+          {
+            \exp_not:N \definecolor { \exp_not:n {#1} }
+              { \seq_item:Nn \l_tmpa_seq { 1 } } { \seq_item:Nn \l_tmpa_seq { 2 } }
+          }
+      }
+      { \msg_warning:nnn { topic-06-olympiad } { bad-color } {#2} }
+  }
+\keys_define:nn { topic-06-olympiad / palette }
+  {
+    navy    .code:n = { \__ol_def_color:nn { olNavy }    {#1} } ,
+    crimson .code:n = { \__ol_def_color:nn { olCrimson } {#1} } ,
+    teal    .code:n = { \__ol_def_color:nn { olTeal }    {#1} } ,
+    slate   .code:n = { \__ol_def_color:nn { olSlate }   {#1} } ,
+    ivory   .code:n = { \__ol_def_color:nn { olIvory }   {#1} } ,
+    cream   .code:n = { \__ol_def_color:nn { olCream }   {#1} } ,
+    % --- 4 bộ giá trị (theme) ---
+    egmo .meta:n =
+      { navy = {RGB:18,42,78} , crimson = {RGB:155,25,40} , teal = {RGB:0,105,110} ,
+        slate = {RGB:55,65,81} , ivory = {RGB:252,251,247} , cream = {RGB:250,245,232} } ,
+    springer .meta:n =   % Springer GTM: xanh navy trầm và vàng gold cổ điển
+      { navy = {RGB:18,36,66} , crimson = {RGB:140,100,10} , teal = {RGB:66,92,120} ,
+        slate = {RGB:58,58,66} , ivory = {RGB:255,254,250} , cream = {RGB:250,246,234} } ,
+    aops .meta:n =       % Art of Problem Solving: xanh đậm, cam đỏ, lục lam
+      { navy = {RGB:0,60,110} , crimson = {RGB:214,64,20} , teal = {RGB:0,120,108} ,
+        slate = {RGB:38,50,68} , ivory = {RGB:255,255,255} , cream = {RGB:238,247,252} } ,
+    classicbw .meta:n =  % 4 mức xám, tương phản chữ >= 4,5:1 trên nền trắng
+      { navy = {gray:0} , crimson = {gray:0.33} , teal = {gray:0.45} ,
+        slate = {gray:0.22} , ivory = {gray:1} , cream = {gray:1} } ,
+    unknown .code:n = { \msg_warning:nnx { topic-06-olympiad } { unknown-key } { \l_keys_key_str } } ,
+  }
+\cs_new_protected:Npn \__ol_set_palette:n #1
+  {
+    \bool_if:NTF \g__ol_locked_bool
+      { \msg_warning:nnn { topic-06-olympiad } { locked } { palette } }
+      { \tl_set:Nn \l__ol_userpalette_tl {#1} }
+  }
+\newcommand \ol@applypalettekeys
+  {
+    \keys_set:nV { topic-06-olympiad / palette } \l__ol_theme_str
+    \keys_set:nV { topic-06-olympiad / palette } \l__ol_userpalette_tl
+  }
+\keys_define:nn { topic-06-olympiad }
+  {
+    palette     .code:n  = { \__ol_set_palette:n {#1} } ,
+    thmbody .choices:nn = { italic , upright }
+      { \bool_set:Nn \l__ol_thmupright_bool { \int_compare_p:nNn { \l_keys_choice_int } = { 2 } } } ,
+    theme       .code:n  = { \__ol_set_theme:n {#1} } ,
+    mode        .code:n  = { \__ol_set_mode:n {#1} } ,
+    pagecolor   .code:n  = { \__ol_set_pagecolor:n {#1} } ,
+    pagecolor   .default:n = { true } ,
+    nopagecolor .meta:n  = { pagecolor = false } ,
+    unknown     .code:n  = { \msg_warning:nnx { topic-06-olympiad } { unknown-key } { \l_keys_key_str } } ,
+  }
+\keys_set:nn { topic-06-olympiad } { pagecolor = false , thmbody = italic }
+\str_set:Ne \l__ol_paper_str { \BookPackageOption { paper } }
+\keys_set:ne { topic-06-olympiad } { theme = \BookPackageOption { theme } , mode = \BookPackageOption { mode } }
+\ProcessKeyOptions [ topic-06-olympiad ]
+\cs_new_protected:Npn \__ol_apply_theme:
+  {
+    \str_if_eq:VnT \l__ol_theme_str { classicbw }
+      { \bool_set_true:N \l__ol_bw_bool \bool_set_false:N \l__ol_pagecolor_bool }
+  }
+\__ol_apply_theme:
+\bool_gset_true:N \g__ol_locked_bool
+\NewDocumentCommand \ol@setup { m } { \keys_set:nn { topic-06-olympiad } {#1} }
+
+% ---- Cầu nối cho mã LaTeX2e cũ (thay các \newif / etoolbox): \ol@ifXXX{đúng}{sai} ----
+\newcommand \ol@ifthmupright[2] { \bool_if:NTF \l__ol_thmupright_bool {#1} {#2} }
+\newcommand \ol@ifbw[2]        { \bool_if:NTF \l__ol_bw_bool {#1} {#2} }
+\newcommand \ol@ifpagecolor[2] { \bool_if:NTF \l__ol_pagecolor_bool {#1} {#2} }
+\newcommand \ol@ifshowhint[2]  { \bool_if:NTF \l__ol_showhint_bool {#1} {#2} }
+\newcommand \ol@ifshowsol[2]   { \bool_if:NTF \l__ol_showsol_bool {#1} {#2} }
+\newcommand \ol@ifinline[2]    { \bool_if:NTF \l__ol_inline_bool {#1} {#2} }
+\newcommand \ol@ifgchess[2]    { \bool_if:NTF \l__ol_grid_chess_bool {#1} {#2} }
+\newcommand \ol@ifgswap[2]     { \bool_if:NTF \l__ol_grid_swap_bool {#1} {#2} }
+\newcommand \ol@iftheme[3]     { \str_if_eq:VnTF \l__ol_theme_str {#1} {#2} {#3} }
+\newcommand \ol@ifblank[3]     { \tl_if_blank:nTF {#1} {#2} {#3} }
+\newcommand \ol@ifdefempty[3]  { \tl_if_empty:NTF #1 {#2} {#3} }
+\newcommand \ol@ifstreq[4]     { \str_if_eq:nnTF {#1} {#2} {#3} {#4} }
+\newcommand \ol@gridflagsreset { \bool_set_false:N \l__ol_grid_chess_bool \bool_set_false:N \l__ol_grid_swap_bool }
+% ---- [Phase 1.A.7] Hệ khoá l3keys cho lưới, bài toán, bài tập (thay pgfkeys /olymp/...). Cú pháp người dùng giữ nguyên. ----
+\keys_define:nn { topic-06-olympiad / grid }
+  {
+    cell  .tl_set:N   = \ol@gcell ,
+    chess .bool_set:N = \l__ol_grid_chess_bool ,
+    chess .default:n  = { true } ,
+    swap  .bool_set:N = \l__ol_grid_swap_bool ,
+    swap  .default:n  = { true } ,
+    dark  .tl_set:N   = \ol@gdark ,
+    light .tl_set:N   = \ol@glight ,
+    font  .tl_set:N   = \ol@gfont ,
+  }
+\keys_define:nn { topic-06-olympiad / prob }
+  {
+    mohs  .tl_set:N = \ol@pmohs ,
+    stars .tl_set:N = \ol@pstars ,
+    tag   .tl_set:N = \ol@ptag ,
+  }
+\keys_define:nn { topic-06-olympiad / ex }
+  {
+    level  .tl_set:N = \ol@exlevel ,
+    source .tl_set:N = \ol@exsrc ,
+  }
+\newcommand \ol@setgridkeys[1] { \keys_set:nn { topic-06-olympiad / grid } {#1} }
+\newcommand \ol@setprobkeys[1] { \keys_set:nn { topic-06-olympiad / prob } {#1} }
+\newcommand \ol@setexkeys[1]   { \keys_set:nn { topic-06-olympiad / ex } {#1} }
+% ---- Phát hiện engine bằng module sys: \ol@ifpdftex / \ol@ifxetex / \ol@ifluatex {đúng}{sai} ----
+\newcommand \ol@ifpdftex[2] { \sys_if_engine_pdftex:TF {#1} {#2} }
+\newcommand \ol@ifxetex[2]  { \sys_if_engine_xetex:TF  {#1} {#2} }
+\newcommand \ol@ifluatex[2] { \sys_if_engine_luatex:TF {#1} {#2} }
+\ExplSyntaxOff
+
+%% ----------------------------------------------------------------------
+%% Mô-đun, nạp đúng thứ tự này
+%% ----------------------------------------------------------------------
+% Nhãn cố định: \ol@tx{<tên>}{<nhãn mặc định>}; \ol@text@<tên> nếu có thì nhận nhãn mặc định và in nhãn thay thế.
+\newcommand\ol@tx[2]{\ifcsname ol@text@#1\endcsname\csname ol@text@#1\endcsname{#2}\else#2\fi}
+\RequirePackage{ol-design}      % phông chữ, bảng màu, khổ giấy
+\RequirePackage{ol-headings}    % hộp, phân mục
+\RequirePackage{ol-theorems}    % hệ thống định lý, đầu chuyên đề, tóm tắt
+\RequirePackage{ol-proofs}      % chứng minh lồng nhau, ký hiệu Olympic
+\RequirePackage{ol-geometry}    % hình học phẳng
+\RequirePackage{ol-plots}       % đồ thị hàm số, lưới ô vuông, đồ thị tổ hợp
+\RequirePackage{ol-problems}    % bài toán mẫu, động cơ, trình bày đặc thù
+\RequirePackage{ol-exercises}   % bảng phương pháp, bài tập phân cấp, gợi ý và lời giải
+\RequirePackage{ol-matter}      % bìa, mục lục, ký hiệu, danh mục định lý, tài liệu tham khảo
+\RequirePackage{ol-modes}       % chế độ hiển thị, giao diện, liên kết
+\endinput

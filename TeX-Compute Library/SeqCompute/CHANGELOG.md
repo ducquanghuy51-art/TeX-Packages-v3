@@ -1,0 +1,30 @@
+# Changelog — fastseq
+
+## Chưa phát hành
+
+### Đối tượng
+- `Progression`: `\SeqDefineProgression`, `\SeqSolveProgression`, `\SeqDrawProgression`.
+- `Formula`: `\SeqDefineFormula`, `\SeqSolveFormula`, `\SeqDrawFormula`.
+- `Sum`: `\SeqDefineSum`, `\SeqSolveSum`, `\SeqDrawSum`.
+- `Finance`: `\SeqDefineFinance`, `\SeqSolveFinance`, `\SeqDrawFinance`.
+
+### Sửa đổi (plan-014 C-B4)
+- Bốn lệnh vẽ đọc dữ liệu của đối tượng; trước đây mỗi lệnh in một hình cố định. Dãy là các điểm có đường gióng; tổng riêng và tài chính là các cột, vạch ngang trên cột là tiền gốc hoặc tiền đã nộp.
+- `Progression` nhận `terms`: suy số hạng đầu, công sai hoặc công bội, `n`. Dãy không đúng loại cho `undefined`. `fraction` là tổng vô hạn của cấp số nhân khi |q| < 1, ngược lại `undefined` (trước luôn là `0`).
+- `Formula`: `init` cho dãy truy hồi (biến `u` là số hạng trước, `v` là số hạng trước nữa); `limit` và `converges` tính thật bằng số (trước luôn là `0`, `false`).
+- `n` và `periods` nhỏ hơn 1 báo `bad-input`.
+
+### Cổng
+| Cổng | Kết quả |
+| :--- | :--- |
+| G1 | oracle 100% `--self-test` + `oracle.py` đạt |
+| G2 | nạp ≤ 0,5s |
+| G3 | không chậm hơn gói cũ |
+| G4 | có mốc `bench/solve.tex` |
+| G5–G7 | đang chạy xác minh toàn bộ CI trên nhánh `rebuild` |
+
+### Lệnh cũ bỏ hoặc hoãn
+| Lệnh cũ | Kết luận | Lý do |
+| :--- | :--- | :--- |
+| Các lệnh giải từng bước / in bảng / đề thi | bỏ | trình bày và sư phạm (plan-010 §6.3) |
+| Các lệnh tiện ích workspace/theme | lõi | dùng lệnh chung của `tccore` |

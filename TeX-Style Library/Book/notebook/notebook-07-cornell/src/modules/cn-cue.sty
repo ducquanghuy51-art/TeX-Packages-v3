@@ -1,0 +1,119 @@
+%% cn-cue.sty -- notebook-07-cornell: cột gợi ý và chỗ viết tay
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesExplPackage{cn-cue}{2026/11/17}{3.0}{notebook-07-cornell: cue}
+
+%% ----------------------------------------------------------------------
+%% 7. Cue column commands (left margin, aligned with the current line)
+%% ----------------------------------------------------------------------
+\int_new:N \g__cn_cue_id_int
+\int_new:N \g__cn_cue_last_page_int
+\dim_new:N \g__cn_cue_lowest_y_dim
+\dim_const:Nn \c__cn_cue_min_gap_dim { 3.5mm }
+\box_new:N \l__cn_cue_box
+\dim_new:N \l__cn_cue_height_dim
+\dim_new:N \l__cn_cue_shift_dim
+\prop_new:N \g__cn_cue_positions_prop
+\bool_new:N \g__cn_cue_check_aux_bool
+
+\cs_new_protected:Npn \@cornell@cue@record #1#2#3
+  {
+    \bool_if:NTF \g__cn_cue_check_aux_bool
+      {
+        \str_if_eq:eeF { \prop_item:Nn \g__cn_cue_positions_prop {#1} } { {#2}{#3} }
+          { \@tempswatrue }
+      }
+      { \prop_gput:Nnn \g__cn_cue_positions_prop {#1} { {#2}{#3} } }
+  }
+\AddToHook{enddocument/afterlastpage}{\bool_gset_true:N \g__cn_cue_check_aux_bool}
+
+\cs_new_protected:Npn \__cn_cue_place:nn #1#2
+  {
+    \int_compare:nNnT {#1} = { \g__cn_cue_last_page_int }
+      {
+        \dim_set:Nn \l__cn_cue_shift_dim
+          {
+            \dim_max:nn { 0pt }
+              { #2sp - \g__cn_cue_lowest_y_dim + \c__cn_cue_min_gap_dim }
+          }
+      }
+    \int_gset:Nn \g__cn_cue_last_page_int {#1}
+    \dim_gset:Nn \g__cn_cue_lowest_y_dim
+      { #2sp - \l__cn_cue_shift_dim - \l__cn_cue_height_dim }
+  }
+
+\cs_new_protected:Npn \__cn_cue_note:nn #1#2
+  {
+    \marginnote
+      {
+        \if@filesw
+          \tex_savepos:D
+          % Record the top of the card at shipout and undo this run's offset.
+          % An absolute page index also works after \pagenumbering resets.
+          \tex_write:D \@auxout
+            {
+              \token_to_str:N \@cornell@cue@record {#1}
+                { \int_use:N \ReadonlyShipoutCounter }
+                { \dim_to_decimal_in_sp:n { \tex_lastypos:D sp + #2 } }
+            }
+        \fi
+        \raisebox{\dim_eval:n {0pt-\box_ht:N \l__cn_cue_box}}
+          {\box_use:N \l__cn_cue_box}
+      }[#2]
+  }
+
+\cs_new_protected:Npn \__cn_cue_emit:n #1
+  {
+    \group_begin:
+      \mode_if_vertical:T
+        {
+          \mode_if_inner:F
+            {
+              \bool_if:NT \g__cn_cue_orphan_guard_bool
+                { \Needspace*{\dim_eval:n {18\baselineskip/10}} }
+            }
+        }
+      \int_gincr:N \g__cn_cue_id_int
+      \hbox_set:Nn \l__cn_cue_box
+        { \parbox[t]{\marginparwidth}{\marginfont #1} }
+      \dim_set:Nn \l__cn_cue_height_dim
+        { \box_ht:N \l__cn_cue_box + \box_dp:N \l__cn_cue_box }
+      \dim_zero:N \l__cn_cue_shift_dim
+      \exp_args:NNe \prop_get:NnNTF \g__cn_cue_positions_prop
+        { \int_use:N \g__cn_cue_id_int } \l_tmpa_tl
+        { \exp_after:wN \__cn_cue_place:nn \l_tmpa_tl }
+        { \int_gzero:N \g__cn_cue_last_page_int }
+      \exp_args:Nee \__cn_cue_note:nn
+        { \int_use:N \g__cn_cue_id_int }
+        { \dim_use:N \l__cn_cue_shift_dim }
+    \group_end:
+  }
+
+\newcommand\cn@cuequestion[1]{%
+  \__cn_cue_emit:n{\raggedright\sffamily\footnotesize\color{cnPrimary}%
+    \textcolor{cnAccent}{\textbf{?}}\enspace #1}}
+
+\newcommand\cn@tag[1]{%
+  \tikz[baseline=(cn@t.base)]\node[fill=cnAccent,text=white,rounded~corners=2pt,~
+    inner~xsep=4pt,inner~ysep=2.5pt,font=\sffamily\fontsize{6.5pt}{8pt}\selectfont\bfseries]~
+    (cn@t){\MakeUppercase{#1}};}~
+\newcommand\cncuetag[1]{%
+  \__cn_cue_emit:n{\raggedright\cn@tag{#1}\__cn_tag_write_entry:n{#1}}}
+
+%% ----------------------------------------------------------------------
+%% 8. Hand-writing space  \cnhandwritingspace[height][dot|squared|ruled]
+%% ----------------------------------------------------------------------
+\NewDocumentCommand\cnhandwritingspace{O{4cm}~O{dot}}{%
+  \par\Needspace*{\dimexpr#1+1cm\relax}\addvspace{4pt}%
+  \noindent\begin{tikzpicture}~
+    \useasboundingbox (0,0)~rectangle~(\linewidth,#1);~
+    \path[fill=white,draw=cnAccent!45,line~width=0.6pt,rounded~corners=4pt]~
+      (0,0)~rectangle~(\linewidth,#1);~
+    \begin{scope}~
+      \clip[rounded~corners=4pt]~(0,0)~rectangle~(\linewidth,#1);~
+      \__cn_grid_fill:nnn{#2}{\linewidth}{#1}~
+    \end{scope}~
+    \node[anchor=north~west,fill=white,inner~sep=2pt,rounded~corners=1pt]~
+      at~(6pt,{(#1)-1.5pt})~
+      {\sffamily\fontsize{6pt}{7pt}\selectfont\bfseries\color{cnMuted}\g__cn_hw_label_tl};~
+  \end{tikzpicture}\par\addvspace{4pt}}
+\endinput

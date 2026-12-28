@@ -1,0 +1,314 @@
+%% cn-page.sty -- notebook-07-cornell: hình học trang và thông tin đầu trang
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesExplPackage{cn-page}{2026/11/17}{3.0}{notebook-07-cornell: page}
+
+%% ----------------------------------------------------------------------
+%% 4. Page geometry  (A4; cue column 4.4cm | main column 13.3cm)
+%% ----------------------------------------------------------------------
+\RequirePackage{geometry}
+\RequirePackage{marginnote,needspace}
+\dim_const:Nn \c__cn_art_width_dim { 210mm }
+\dim_const:Nn \c__cn_art_height_dim { 297mm }
+\dim_const:Nn \c__cn_grid_pitch_dim { 5mm }
+\dim_new:N \g__cn_outer_left_dim
+\dim_new:N \g__cn_outer_right_dim
+\dim_new:N \g__cn_cue_width_dim
+\dim_new:N \g__cn_gutter_dim
+\dim_new:N \g__cn_text_left_dim
+\dim_new:N \g__cn_divider_x_dim
+\dim_new:N \g__cn_frame_right_dim
+\dim_new:N \g__cn_full_width_dim
+\dim_new:N \g__cn_header_y_dim
+\dim_new:N \g__cn_header_depth_dim
+\dim_new:N \g__cn_body_bottom_dim
+\dim_new:N \g__cn_grid_height_dim
+\dim_new:N \g__cn_index_topic_width_dim
+\fp_new:N \g__cn_art_xscale_fp
+\fp_new:N \g__cn_art_yscale_fp
+\dim_new:N \l__cn_frame_left_dim
+\dim_new:N \l__cn_frame_right_dim
+\dim_new:N \l__cn_divider_x_dim
+
+\cs_new_protected:Npn \__cn_compute_layout_dims:
+  {
+    \bool_lazy_or:nnTF
+      { \str_if_eq_p:Vn \g__cn_paper_str { a5 } }
+      { \str_if_eq_p:Vn \g__cn_paper_str { b5 } }
+      {
+        \dim_gset:Nn \g__cn_outer_left_dim { 10mm }
+        \dim_gset:Nn \g__cn_outer_right_dim { 13mm }
+        \dim_gset:Nn \g__cn_gutter_dim { 5mm }
+        \dim_gset:Nn \g__cn_header_depth_dim { 21mm }
+        \dim_gset:Nn \g__cn_body_bottom_dim { 42mm }
+      }
+      {
+        \dim_gset:Nn \g__cn_outer_left_dim { 12mm }
+        \dim_gset:Nn \g__cn_outer_right_dim { 15mm }
+        \dim_gset:Nn \g__cn_gutter_dim { 6mm }
+        \dim_gset:Nn \g__cn_header_depth_dim { 24mm }
+        \dim_gset:Nn \g__cn_body_bottom_dim { 48mm }
+      }
+    \dim_gset:Nn \g__cn_full_width_dim
+      { \paperwidth - \g__cn_outer_left_dim - \g__cn_outer_right_dim }
+    % Round the 24 percent allocation to an even millimetre for this stock.
+    \dim_gset:Nn \g__cn_cue_width_dim
+      { \fp_eval:n { round(\g__cn_full_width_dim / 1mm * .12,0) * 2 } mm }
+    \dim_gset:Nn \g__cn_text_left_dim
+      { \g__cn_outer_left_dim + \g__cn_cue_width_dim + \g__cn_gutter_dim }
+    \dim_gset:Nn \g__cn_divider_x_dim
+      { \g__cn_text_left_dim - \g__cn_gutter_dim / 2 }
+    \dim_gset:Nn \g__cn_frame_right_dim { \paperwidth - \g__cn_outer_right_dim }
+    \dim_gset:Nn \g__cn_header_y_dim { \paperheight - \g__cn_header_depth_dim }
+    % Floor to a complete grid step and leave the remainder below the grid.
+    \dim_gset:Nn \g__cn_grid_height_dim
+      {
+        \c__cn_grid_pitch_dim *
+          \int_div_truncate:nn
+            { \dim_to_decimal_in_sp:n { \g__cn_header_y_dim - \g__cn_body_bottom_dim + .001pt } }
+            { \dim_to_decimal_in_sp:n { \c__cn_grid_pitch_dim } }
+      }
+    \dim_gset:Nn \g__cn_index_topic_width_dim { \g__cn_full_width_dim - 95mm }
+    \fp_gset:Nn \g__cn_art_xscale_fp { \paperwidth / \c__cn_art_width_dim }
+    \fp_gset:Nn \g__cn_art_yscale_fp { \paperheight / \c__cn_art_height_dim }
+  }
+
+\cs_new_protected:Npn \__cn_layout_apply:
+  {
+    \str_case:Vn \g__cn_paper_str
+      {
+        {a4}{ \geometry{a4paper} }
+        {a5}{ \geometry{a5paper} }
+        {b5}{ \geometry{b5paper} }
+        {letter}{ \geometry{letterpaper} }
+      }
+    \__cn_compute_layout_dims:
+    \bool_if:NTF \g__cn_twoside_bool
+      {
+        % Recto: main text next to the spine, Cue in the right outer margin.
+        \geometry{twoside=true,inner=\g__cn_outer_right_dim,outer=\g__cn_text_left_dim}
+        \normalmarginpar
+      }
+      {
+        \geometry{twoside=false,left=\g__cn_text_left_dim,right=\g__cn_outer_right_dim}
+        \reversemarginpar
+      }
+    \geometry{
+      top=\dim_eval:n { \g__cn_header_depth_dim + 1.5mm },
+      bottom=\g__cn_body_bottom_dim,
+      marginparwidth=\g__cn_cue_width_dim,marginparsep=\g__cn_gutter_dim
+    }
+  }
+\__cn_layout_apply:
+
+\prg_new_conditional:Npnn \__cn_cue_on_right: { p,T,F,TF }
+  {
+    \bool_lazy_and:nnTF
+      { \g__cn_twoside_bool }
+      { \int_if_odd_p:n { \c@page } }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_new_protected:Npn \__cn_frame_for_page:
+  {
+    \__cn_cue_on_right:TF
+      {
+        \dim_set_eq:NN \l__cn_frame_left_dim \g__cn_outer_right_dim
+        \dim_set:Nn \l__cn_frame_right_dim { \paperwidth - \g__cn_outer_left_dim }
+        \dim_set:Nn \l__cn_divider_x_dim { \paperwidth - \g__cn_divider_x_dim }
+      }
+      {
+        \dim_set_eq:NN \l__cn_frame_left_dim \g__cn_outer_left_dim
+        \dim_set_eq:NN \l__cn_frame_right_dim \g__cn_frame_right_dim
+        \dim_set_eq:NN \l__cn_divider_x_dim \g__cn_divider_x_dim
+      }
+  }
+\tikzset{
+  cornell~artboard/.style={
+    transform~canvas={
+      xscale=\fp_use:N \g__cn_art_xscale_fp,
+      yscale=\fp_use:N \g__cn_art_yscale_fp
+    }
+  }
+}
+
+\pagestyle{empty}~
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\topskip}{5mm}% first baseline sits on the first grid row
+
+% 10.95pt text on an exact 5mm baseline grid -> text lines up with dots/squares
+\renewcommand\normalsize{%
+  \@setfontsize\normalsize{10.95pt}{14.2264pt}%
+  \abovedisplayskip 7pt~\belowdisplayskip \abovedisplayskip
+  \abovedisplayshortskip 0pt~\belowdisplayshortskip 3pt~
+  \def\@listi{\leftmargin\leftmargini \topsep\z@ \parsep\z@ \itemsep\z@}%
+  \let\@listI\@listi}~
+\AtBeginDocument{\normalsize}
+
+%% ----------------------------------------------------------------------
+%% 5. Header information
+%% ----------------------------------------------------------------------
+\newcounter{cn@bm}
+\bool_new:N \g__cn_pending_header_bool
+\tl_new:N \l__cn_pdf_text_tl
+\cs_new_protected:Npn \__cn_pdf_text_set:n #1
+  {
+    \cs_set_eq:NN \texorpdfstring \use_ii:nn
+    \tl_set:Ne \l__cn_pdf_text_tl { \text_purify:n {#1} }
+    % Purification normalizes inline math to dollar delimiters. Remove it
+    % before hyperref converts the remaining text to a PDF string.
+    \regex_replace_all:nnN { \$ \$ [^$]* \$ \$ | \$ [^$]* \$ }
+      { } \l__cn_pdf_text_tl
+    \regex_replace_all:nnN { \s+ } { \x20 } \l__cn_pdf_text_tl
+    \tl_trim_spaces:N \l__cn_pdf_text_tl
+  }
+\cs_new_protected:Npn \__cn_pdf_bookmark:nn #1#2
+  {
+    \stepcounter{cn@bm}
+    \group_begin:
+      \__cn_pdf_text_set:n {#2}
+      \pdfbookmark[#1]{\l__cn_pdf_text_tl}{cn.bm.\arabic{cn@bm}}
+    \group_end:
+  }
+\cs_new_protected:Npn \__cn_pdf_title:n #1
+  {
+    \group_begin:
+      \__cn_pdf_text_set:n {#1}
+      \hypersetup{pdftitle={\l__cn_pdf_text_tl}}
+    \group_end:
+  }
+
+\cs_new_protected:Npn \__cn_header_bookmarks:
+  {
+    \__cn_pdf_bookmark:nn
+      { \int_use:N \g__cn_bookmark_level_int } { \g__cn_topic_tl }
+    \tl_if_empty:NF \g__cn_lesson_tl
+      {
+        \__cn_pdf_bookmark:nn
+          { \int_use:N \g__cn_lesson_bookmark_level_int } { \g__cn_lesson_tl }
+      }
+  }
+\NewDocumentCommand \cn@auxindexentry { m m m m m m }
+  {
+    \bool_if:NF \g__cn_document_started_bool
+      {
+        \seq_gput_right:Nn \g__cn_autoindex_seq
+          { kind = {#1}, chapter = {#2}, code = {#3}, title = {#4}, page = {#5}, target = {#6} }
+      }
+  }
+
+\NewDocumentCommand \cn@auxtagentry { m m }
+  {
+    \bool_if:NF \g__cn_document_started_bool
+      {
+        \prop_get:NnNTF \g__cn_tag_index_prop {#1} \l__cn_tag_pages_clist
+          {
+            \clist_if_in:NnF \l__cn_tag_pages_clist {#2}
+              {
+                \clist_put_right:Nn \l__cn_tag_pages_clist {#2}
+                \prop_gput:NnV \g__cn_tag_index_prop {#1} \l__cn_tag_pages_clist
+              }
+          }
+          {
+            \seq_gput_right:Nn \g__cn_tag_order_seq {#1}
+            \prop_gput:Nnn \g__cn_tag_index_prop {#1} {#2}
+          }
+      }
+  }
+
+\cs_new_protected:Npn \__cn_index_place_target:n #1
+  {
+    \mode_if_vertical:TF
+      { \nointerlineskip \vbox_to_zero:n { \hbox:n { \hypertarget{#1}{} } } \nointerlineskip }
+      { \hypertarget{#1}{} }
+  }
+
+\cs_new_protected:Npn \__cn_index_write_entry:nnnnn #1#2#3#4#5
+  {
+    \if@filesw
+      \iow_shipout_x:Nn \@auxout
+        {
+          \token_to_str:N \cn@auxindexentry
+            { \exp_not:n {#1} }
+            { \exp_not:n {#2} }
+            { \exp_not:n {#3} }
+            { \exp_not:n {#4} }
+            { \thepage }
+            { \exp_not:n {#5} }
+        }
+    \fi
+  }
+
+\cs_generate_variant:Nn \__cn_index_write_entry:nnnnn { nnnnV }
+
+\cs_new_protected:Npn \__cn_index_record:nnnn #1#2#3#4
+  {
+    \int_gincr:N \g__cn_idx_cnt_int
+    \tl_set:Ne \l__cn_idx_target_tl { cn.idx. \int_use:N \g__cn_idx_cnt_int }
+    \exp_args:NV \__cn_index_place_target:n \l__cn_idx_target_tl
+    \__cn_index_write_entry:nnnnV {#1} {#2} {#3} {#4} \l__cn_idx_target_tl
+  }
+\cs_generate_variant:Nn \__cn_index_record:nnnn { nVnn , nVVV , nVnV }
+
+\cs_new_protected:Npn \__cn_tag_write_entry:n #1
+  {
+    \if@filesw
+      \iow_shipout_x:Nn \@auxout
+        {
+          \token_to_str:N \cn@auxtagentry
+            { \exp_not:n {#1} }
+            { \thepage }
+        }
+    \fi
+  }
+
+\cs_new_protected:Npn \__cn_header_emit_index:
+  {
+    \tl_set:Ne \l__cn_idx_chapter_tl { \two@digits{\int_use:N \g__cn_active_chapter_int} }
+    \tl_if_empty:NTF \g__cn_lesson_tl
+      { \tl_set_eq:NN \l__cn_idx_title_tl \g__cn_topic_tl }
+      { \tl_set:Ne \l__cn_idx_title_tl { \exp_not:V \g__cn_topic_tl \exp_not:n { ~---~ } \exp_not:V \g__cn_lesson_tl } }
+    \__cn_index_record:nVVV
+      { lesson }
+      \l__cn_idx_chapter_tl
+      \g__cn_pending_header_code_tl
+      \l__cn_idx_title_tl
+  }
+
+\AtBeginDocument
+  {
+    \bool_gset_true:N \g__cn_document_started_bool
+    \bool_if:NT \g__cn_pending_header_bool
+      {
+        \__cn_header_bookmarks:
+        \bool_if:NT \g__cn_pending_header_index_bool { \__cn_header_emit_index: }
+      }
+  }
+% Ship the previous page before changing its header state.
+\NewDocumentCommand \cn@do@header { O{} m m }
+  {
+    \bool_if:NT \g__cn_document_started_bool
+      {
+        \par
+        \dim_compare:nNnT { \pagegoal } < { \maxdimen } { \clearpage }
+      }
+    \tl_clear:N \l__cn_header_code_tl
+    \bool_set_true:N \l__cn_header_index_bool
+    \keys_set:nn { notebook-07-cornell / header-cmd } {#1}
+    \int_gincr:N \g__cn_lesson_int
+    \tl_if_empty:NT \l__cn_header_code_tl
+      {
+        \tl_set:Ne \l__cn_header_code_tl
+          { CH \two@digits{\int_use:N \g__cn_active_chapter_int} . \two@digits{\int_use:N \g__cn_lesson_int} }
+      }
+    \tl_gset_eq:NN \g__cn_pending_header_code_tl \l__cn_header_code_tl
+    \bool_gset_eq:NN \g__cn_pending_header_index_bool \l__cn_header_index_bool
+    \tl_gset:Nn \g__cn_topic_tl {#2}
+    \tl_gset:Nn \g__cn_lesson_tl {#3}
+    \bool_if:NTF \g__cn_document_started_bool
+      {
+        \__cn_header_bookmarks:
+        \bool_if:NT \l__cn_header_index_bool { \__cn_header_emit_index: }
+      }
+      { \bool_gset_true:N \g__cn_pending_header_bool }
+  }
+\endinput

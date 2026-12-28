@@ -1,0 +1,96 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a Line}
+%
+% \cs{GeoDrawLine} draws the line passing through the defining points.
+%
+% \begin{function}{\fastgeo_line_draw:}
+%   \begin{syntax}
+%     \cs{fastgeo_line_draw:}
+%   \end{syntax}
+%   Called inside a read-only transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a Line}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+\fp_new:N \l_@@_ldr_a_fp
+\fp_new:N \l_@@_ldr_b_fp
+\fp_new:N \l_@@_ldr_c_fp
+\fp_new:N \l_@@_ldr_n_fp
+\cs_new_protected:Npn \fastgeo_line_draw:
+  {
+    \fp_set:Nn \l_@@_ldr_a_fp { \tc_object_item:n { a } }
+    \fp_set:Nn \l_@@_ldr_b_fp { \tc_object_item:n { b } }
+    \fp_set:Nn \l_@@_ldr_c_fp { \tc_object_item:n { c } }
+    \@@_points:n { points }
+    \int_compare:nNnT { \@@_ps_count: } < { 2 } { \@@_ldr_marks: }
+    \@@_view_start:
+    \@@_view_add_all:
+    \@@_view_open:
+    \tc_draw_line:ne { curve }
+      {
+        \fp_use:N \l_@@_ldr_a_fp , \fp_use:N \l_@@_ldr_b_fp ,
+        \fp_eval:n { - \l_@@_ldr_c_fp }
+      }
+    \fp_set:Nn \l_@@_ldr_n_fp
+      {
+        ( \l_@@_ldr_b_fp < 0 ? -1 : 1 )
+        / sqrt ( \l_@@_ldr_a_fp ^ 2 + \l_@@_ldr_b_fp ^ 2 )
+      }
+    \int_step_function:nN { \int_min:nn { 2 } { \@@_ps_count: } }
+      \@@_ldr_mark:n
+    \tc_draw_end:
+  }
+\cs_new_protected:Npn \@@_ldr_mark:n #1
+  {
+    \@@_view_dot:nn { \@@_px:n {#1} } { \@@_py:n {#1} }
+    \@@_view_letter:nnnne { \@@_px:n {#1} } { \@@_py:n {#1} }
+      { \l_@@_ldr_a_fp * \l_@@_ldr_n_fp }
+      { \l_@@_ldr_b_fp * \l_@@_ldr_n_fp }
+      { $ \int_to_Alph:n {#1} $ }
+  }
+% An equation has no points of its own, so the marks are where the line
+% meets the axes, or the origin and one more point.
+\cs_new_protected:Npn \@@_ldr_marks:
+  {
+    \seq_clear:N \l_@@_ps_seq
+    \fp_compare:nNnTF \l_@@_ldr_c_fp = { 0 }
+      {
+        \seq_put_right:Nn \l_@@_ps_seq { { 0 } { 0 } }
+        \@@_ldr_put:nn
+          {
+            \fp_compare:nNnTF \l_@@_ldr_b_fp = { 0 }
+              { 0 } { abs ( \l_@@_ldr_b_fp ) }
+          }
+          {
+            \fp_compare:nNnTF \l_@@_ldr_b_fp = { 0 }
+              { 1 } { - \l_@@_ldr_a_fp * sign ( \l_@@_ldr_b_fp ) }
+          }
+      }
+      {
+        \fp_compare:nNnF \l_@@_ldr_a_fp = { 0 }
+          { \@@_ldr_put:nn { - \l_@@_ldr_c_fp / \l_@@_ldr_a_fp } { 0 } }
+        \fp_compare:nNnF \l_@@_ldr_b_fp = { 0 }
+          { \@@_ldr_put:nn { 0 } { - \l_@@_ldr_c_fp / \l_@@_ldr_b_fp } }
+      }
+  }
+\cs_new_protected:Npn \@@_ldr_put:nn #1#2
+  {
+    \seq_put_right:Ne \l_@@_ps_seq
+      { { \@@_num:n {#1} } { \@@_num:n {#2} } }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

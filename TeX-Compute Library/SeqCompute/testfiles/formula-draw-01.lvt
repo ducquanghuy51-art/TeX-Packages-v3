@@ -1,0 +1,35 @@
+% T1: Formula draw; messages raised here: not-solved
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage[draw]{fastseq}
+\ExplSyntaxOn
+\tc_draw_trace:n { on }
+\ExplSyntaxOff
+\SeqSetup{ locale = en }
+\begin{document}
+\START
+\TEST{formula-draw-basic}{
+  \par
+  \SeqSolveFormula{id=f1, expr={2*n+1}, n=5}
+  \SeqDrawFormula{ id = f1 }
+  \par
+}
+\TEST{formula-draw-more}{
+  \par
+  \SeqSolveFormula{id=e1, expr={u+v}, init={1, 1}, n=8}
+  \SeqDrawFormula{ id = e1 }
+  \par
+  \SeqSolveFormula{id=e2, expr={0*n}, n=3}
+  \SeqDrawFormula{ id = e2 }
+  \par
+}
+\TEST{formula-draw-not-solved}{
+  \SeqSetup{ on-error = warning }
+  \SeqDefineFormula{id = p2, expr={2*n+1}, n=5}
+  \SeqDrawFormula{ id = p2 }
+}
+\END

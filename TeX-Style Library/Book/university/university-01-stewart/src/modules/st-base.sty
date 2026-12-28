@@ -1,0 +1,221 @@
+%% st-base.sty -- university-01-stewart: nền, gói phụ thuộc, kiểm đầu vào
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{st-base}[2026/11/04 v4.11 university-01-stewart: base]
+
+%% ============================================================================
+%% [M02] NỀN TẢNG VÀ GÓI PHỤ THUỘC
+%% Vai trò: Nạp thư viện theo thứ tự xác định; kiểm tra đầu vào dùng chung.
+%% Công khai: Không có lệnh soạn nội dung.
+%% Sở hữu: Phụ thuộc ngoài và biến kiểm tra cục bộ l__st_input*; không sở hữu dữ liệu sách.
+%% Phụ thuộc: M01; hyperref cố ý nạp muộn tại M14.
+%% Kiểm chứng: pdfLaTeX, TeX Live hiện dùng; lỗi STV-* và đầu vào hợp lệ.
+%% ============================================================================
+
+% -- [02.01] Thư viện nền
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T5]{fontenc}
+\RequirePackage[vietnamese]{babel}
+\RequirePackage{etoolbox}
+\RequirePackage{xparse}
+\RequirePackage{graphicx}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{mathptmx}                % Times text + Times-compatible math
+\RequirePackage[scaled=0.92]{helvet}     % sans-serif for labels / titles
+\RequirePackage[protrusion=false,expansion=true,tracking=true]{microtype}
+\RequirePackage{enumitem}
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,patterns,decorations.pathreplacing,positioning,backgrounds}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{geometry}
+\RequirePackage[strict]{changepage}
+\RequirePackage{fancyhdr}
+\RequirePackage{truncate}
+\RequirePackage{needspace}
+\usetikzlibrary{shapes.geometric}   % node shape `ellipse' (mind-map centre)
+
+
+% -- [02.02] Kiểm tra đầu vào dùng chung; không dàn hoặc thực thi nội dung đề
+% Invalid input raises PackageError with a stable STV-* code. Callers retain
+% existing values or use an explicitly reported fallback if compilation continues.
+\ExplSyntaxOn
+\bool_new:N \l__st_input_valid_bool
+\bool_new:N \l__st_pair_valid_bool
+\tl_new:N \l__st_input_tl
+\tl_new:N \l__st_input_string_tl
+\dim_new:N \l__st_input_dim
+\cs_generate_variant:Nn \regex_match:nnTF {nV}
+\cs_generate_variant:Nn \tl_if_single_token:nTF {V}
+\cs_generate_variant:Nn \str_count:n {V}
+\cs_new_protected:Npn \st@inputerror #1#2#3
+  { \PackageError{university-01-stewart}{#1:~#2}{#3} }
+\cs_new_protected:Npn \st@ifinputvalid #1#2
+  { \bool_if:NTF \l__st_input_valid_bool {#1}{#2} }
+\cs_new_protected:Npn \st@checkenum #1#2#3
+  {
+    \tl_set:No \l__st_input_tl {#2}
+    \tl_trim_spaces:N \l__st_input_tl
+    \bool_set_true:N \l__st_input_valid_bool
+    \exp_args:NnV \clist_if_in:nnTF {#3} \l__st_input_tl {} {
+      \bool_set_false:N \l__st_input_valid_bool
+      \st@inputerror{STV-CHOICE}{Invalid~#1:~\tl_to_str:V\l__st_input_tl}
+        {Allowed~values:~#3.}
+    }
+  }
+\cs_new_protected:Npn \st@normalizeenum #1
+  {\cs_set:Npx #1 {\exp_not:V\l__st_input_tl}}
+\cs_new_protected:Npn \st@checknumber #1#2
+  {
+    \bool_set_true:N \l__st_input_valid_bool
+    \tl_set:Nx \l__st_input_tl {#2}
+    \tl_trim_spaces:N \l__st_input_tl
+    \regex_match:nVTF {\A[+\-]?(?:\d+(?:\.\d*)?|\.\d+)\Z} \l__st_input_tl {} {
+      \bool_set_false:N \l__st_input_valid_bool
+      \st@inputerror{STV-NUMBER}{Invalid~number~for~#1:~\tl_to_str:V\l__st_input_tl}
+        {Use~a~finite~decimal~number,~without~a~unit.}
+    }
+  }
+\cs_new_protected:Npn \st@checkpositive #1#2
+  {
+    \st@checknumber{#1}{#2}
+    \bool_if:NT \l__st_input_valid_bool {
+      \fp_compare:nNnF {#2}>{0} {
+        \bool_set_false:N \l__st_input_valid_bool
+        \st@inputerror{STV-POSITIVE}{#1~must~be~greater~than~zero}{Use~a~positive~number.}
+      }
+    }
+  }
+\cs_new_protected:Npn \st@checknonnegative #1#2
+  {
+    \st@checknumber{#1}{#2}
+    \bool_if:NT \l__st_input_valid_bool {
+      \fp_compare:nNnT {#2}<{0} {
+        \bool_set_false:N \l__st_input_valid_bool
+        \st@inputerror{STV-NONNEGATIVE}{#1~must~not~be~negative}{Use~zero~or~a~positive~number.}
+      }
+    }
+  }
+\cs_new_protected:Npn \st@checkdim #1#2
+  {
+    \bool_set_false:N \l__st_input_valid_bool
+    \tl_set:Nx \l__st_input_tl {#2}
+    \tl_trim_spaces:N \l__st_input_tl
+    \tl_if_single_token:VTF \l__st_input_tl {
+      \exp_after:wN \token_if_dim_register:NTF \l__st_input_tl
+        {\bool_set_true:N\l__st_input_valid_bool}{
+          \exp_after:wN \token_if_skip_register:NTF \l__st_input_tl
+            {\bool_set_true:N\l__st_input_valid_bool}{}
+        }
+    }{}
+    \tl_set:Nx \l__st_input_string_tl {\tl_to_str:V\l__st_input_tl}
+    \regex_match:nVTF
+      {\A\s*[+\-]?(?:\d+(?:\.\d*)?|\.\d+)\s*(?:pt|mm|cm|in|bp|pc|dd|cc|sp|em|ex|\\(?:linewidth|textwidth|textheight|paperwidth|paperheight|columnwidth)\s*)\s*\Z}
+      \l__st_input_string_tl {\bool_set_true:N\l__st_input_valid_bool}{}
+    \bool_if:NTF \l__st_input_valid_bool {\dim_set:Nn\l__st_input_dim{#2}}{
+      \st@inputerror{STV-DIMENSION}{Invalid~dimension~for~#1:~\tl_to_str:V\l__st_input_tl}
+        {Use~a~number~with~a~TeX~unit,~a~length~register,~or~a~fraction~of~textwidth/linewidth.}
+    }
+  }
+\cs_new_protected:Npn \st@checkpositivedim #1#2
+  {
+    \st@checkdim{#1}{#2}
+    \bool_if:NT \l__st_input_valid_bool {
+      \dim_compare:nNnF {\l__st_input_dim}>{0pt} {
+        \bool_set_false:N\l__st_input_valid_bool
+        \st@inputerror{STV-DIMENSION}{#1~must~be~a~positive~dimension}{Use~a~length~greater~than~zero.}
+      }
+    }
+  }
+\cs_new_protected:Npn \st@checknonnegdim #1#2
+  {
+    \st@checkdim{#1}{#2}
+    \bool_if:NT \l__st_input_valid_bool {
+      \dim_compare:nNnT {\l__st_input_dim}<{0pt} {
+        \bool_set_false:N\l__st_input_valid_bool
+        \st@inputerror{STV-DIMENSION}{#1~must~not~be~negative}{Use~zero~or~a~positive~length.}
+      }
+    }
+  }
+\cs_new_protected:Npn \st@fontpair #1#2#3#4
+  {
+    \st@checkpositive{#1/font~size}{#2}
+    \bool_set_eq:NN \l__st_pair_valid_bool \l__st_input_valid_bool
+    \st@checkpositive{#1/line~spacing}{#3}
+    \bool_if:NF \l__st_input_valid_bool {\bool_set_false:N\l__st_pair_valid_bool}
+    \bool_if:NT \l__st_pair_valid_bool {
+      \fp_compare:nNnTF {#3}<{#2} {
+        \st@inputerror{STV-LEADING}{#1:~line~spacing~is~smaller~than~font~size}
+          {Set~line~spacing~greater~than~or~equal~to~the~target~font~size.}
+      }{#4}
+    }
+  }
+\cs_new_protected:Npn \st@checkitemcontent #1#2#3
+  {
+    \tl_set:Nn \l__st_input_tl {#3}
+    \tl_remove_all:Nn \l__st_input_tl {\st@true}
+    \tl_trim_spaces:N \l__st_input_tl
+    \tl_if_empty:NT \l__st_input_tl {
+      \st@inputerror{STV-EMPTY}{#1~#2~has~no~content}
+        {Supply~the~option~or~statement~text;~a~True~marker~alone~is~not~content.}
+    }
+  }
+\cs_new_protected:Npn \st@validatesaq #1
+  {
+    \tl_set:No \l__st_input_tl {#1}
+    \tl_trim_spaces:N \l__st_input_tl
+    \tl_set:Nx \l__st_input_string_tl {\tl_to_str:V\l__st_input_tl}
+    \cs_set:Npn \st@saqanswer {?}
+    \int_compare:nNnTF {\str_count:V\l__st_input_string_tl}>{4} {
+      \st@inputerror{STV-SAQ-LENGTH}{Short~answer~has~more~than~4~characters:~\tl_to_str:V\l__st_input_tl}
+        {Use~at~most~four~characters,~including~minus~and~decimal~comma.~No~truncation~is~performed.}
+    }{
+      \regex_match:nVTF {\A-?\d+(?:,\d+)?\Z} \l__st_input_string_tl {
+        \cs_set:Npx \st@saqanswer {\tl_use:N\l__st_input_tl}
+      }{
+        \st@inputerror{STV-SAQ-FORMAT}{Invalid~short~answer:~\tl_to_str:V\l__st_input_tl}
+          {Use~digits,~an~optional~leading~minus,~and~an~optional~decimal~comma.~Example:~-1,5.~Do~not~use~math~commands~or~a~decimal~point.}
+      }
+    }
+  }
+
+\cs_new_protected:Npn \st@checktickbounds #1
+  {
+    \clist_set:Nx \l_tmpa_clist {#1}
+    \clist_map_inline:Nn \l_tmpa_clist {
+      \regex_match:nnTF {\A[+\-]?\d+\Z}{##1}{}{
+        \st@inputerror{STV-TICKS}{stgraph:~ticks=true~requires~integer~bounds}
+          {Write~integer~bounds~or~set~ticks=false~for~fractional~bounds.}
+      }
+    }
+  }
+\clist_new:N \l__st_xlabels_clist
+\clist_new:N \l__st_signs_clist
+\clist_new:N \l__st_ylabels_clist
+\cs_new_protected:Npn \st@checkbbtlists #1#2#3
+  {
+    \clist_set:No \l__st_xlabels_clist {#1}
+    \clist_set:No \l__st_signs_clist {#2}
+    \clist_set:No \l__st_ylabels_clist {#3}
+    \int_set:Nn\l_tmpa_int{\clist_count:N\l__st_xlabels_clist}
+    \int_compare:nNnTF{\l_tmpa_int}<{2}{
+      \st@inputerror{STV-BBT-LIST}{stbbt:~at~least~two~x~labels~are~required}
+        {Supply~n~x~labels,~n-1~signs~and~n~y~values.}
+    }{
+      \int_compare:nNnF{\clist_count:N\l__st_signs_clist}={\l_tmpa_int-1}{
+        \st@inputerror{STV-BBT-LIST}{stbbt:~wrong~number~of~interval~signs}
+          {For~n~x~labels,~supply~exactly~n-1~signs.}
+      }
+      \int_compare:nNnF{\clist_count:N\l__st_ylabels_clist}={\l_tmpa_int}{
+        \st@inputerror{STV-BBT-LIST}{stbbt:~wrong~number~of~y~values}
+          {Supply~one~y~value~for~each~x~label.}
+      }
+    }
+    \clist_map_inline:Nn\l__st_signs_clist{
+      \str_if_eq:nnF{##1}{+}{\str_if_eq:nnF{##1}{-}{
+        \st@inputerror{STV-BBT-SIGN}{stbbt:~invalid~interval~sign}
+          {Use~only~+~or~-~for~interval~signs.}
+      }}
+    }
+  }
+\ExplSyntaxOff
+\endinput

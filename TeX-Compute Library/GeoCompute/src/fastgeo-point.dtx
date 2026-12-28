@@ -1,0 +1,57 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Point: planar coordinates}
+%
+% Computes coordinates, distance to origin, and midpoint to origin.
+%
+% \begin{function}{\fastgeo_point_define:}
+%   \begin{syntax}
+%     \cs{fastgeo_point_define:}
+%   \end{syntax}
+%   Stores |coords|. Not expandable.
+% \end{function}
+%
+% \begin{function}{\fastgeo_point_solve:}
+%   \begin{syntax}
+%     \cs{fastgeo_point_solve:}
+%   \end{syntax}
+%   Computes |x|, |y|, |distance|, |midpoint|, and |barycentric|.
+%   Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Point}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+\tl_new:N \l_@@_pt_tl
+\cs_new_protected:Npn \fastgeo_point_define:
+  { \@@_copy:nN { coords } \l_@@_pt_tl }
+\cs_new_protected:Npn \fastgeo_point_solve:
+  {
+    \@@_points:n { coords }
+    \int_compare:nNnTF { \@@_ps_count: } = { 1 }
+      {
+        \tc_object_put:ne { x } { \@@_num:n { \@@_px:n { 1 } } }
+        \tc_object_put:ne { y } { \@@_num:n { \@@_py:n { 1 } } }
+        \tc_object_put:ne { distance }
+          { \@@_num:n
+            { sqrt ( \@@_px:n { 1 } ^ 2 + \@@_py:n { 1 } ^ 2 ) } }
+        \tc_object_put:ne { midpoint }
+          { \@@_pair:nn { \@@_px:n { 1 } / 2 } { \@@_py:n { 1 } / 2 } }
+        \tc_object_put:nn { barycentric } { }
+      }
+      { \@@_bad:nn { coords } { point } }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

@@ -1,0 +1,303 @@
+%% cn-answers.sty -- notebook-07-cornell: kho câu hỏi, lời giải, phụ lục đáp án
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesExplPackage{cn-answers}{2026/11/17}{3.0}{notebook-07-cornell: answers}
+
+%% ----------------------------------------------------------------------
+%% 30. Question registry: every question gets a global id, a link target
+%%     q:<chapter>:<set>:<number> and (optionally) a solution sol:<same>
+%% ----------------------------------------------------------------------
+\cs_new:Npn \__cn_question_current_id:
+  { \int_use:N \g__cn_question_id_int }
+\cs_new:Npn \__cn_question_field:nn #1#2
+  { \exp_args:NNe \prop_item:Nn \g__cn_question_data_prop { #1/#2 } }
+\cs_new_protected:Npn \__cn_question_put:nn #1#2
+  {
+    \prop_gput:Nxn \g__cn_question_data_prop
+      { \__cn_question_current_id:/#1 } {#2}
+  }
+\cs_new_protected:Npn \__cn_question_put_expanded:nn #1#2
+  {
+    \prop_gput:Nxx \g__cn_question_data_prop
+      { \__cn_question_current_id:/#1 } {#2}
+  }
+
+\cs_new_protected:Npn \cn@qreg #1#2#3
+  {
+    \stepcounter{cn@qc}
+    \int_gincr:N \g__cn_question_id_int
+    \seq_gput_right:Ne \g__cn_questions_seq { \__cn_question_current_id: }
+    \str_case:nn {#1}
+      {
+        { C } { \seq_gput_right:Nx \g__cn_qc_zone_c_seq { \arabic{cn@qc} } }
+        { T } { \seq_gput_right:Nx \g__cn_qc_zone_t_seq { \arabic{cn@qc} } }
+        { S } { \seq_gput_right:Nx \g__cn_qc_zone_s_seq { \arabic{cn@qc} } }
+      }
+    \tl_set:Ne \l__cn_question_uid_tl
+      {
+        \int_use:N \g__cn_active_chapter_int \c_colon_str
+        \arabic{cn@qcset} \c_colon_str \arabic{cn@qc}
+      }
+    \__cn_question_put_expanded:nn { uid } { \l__cn_question_uid_tl }
+    \__cn_question_put_expanded:nn { chapter } { \int_use:N \g__cn_active_chapter_int }
+    \__cn_question_put_expanded:nn { number } { \arabic{cn@qc} }
+    \__cn_question_put:nn { type } {#1}
+    \__cn_question_put:nn { statement } {#2}
+    \__cn_question_put:nn { answer } {#3}
+    \exp_args:NNx \prop_if_in:NnF \g__cn_qc_page_forced_prop { \arabic{cn@qc} }
+      { \prop_gput:Nxn \g__cn_qc_page_answers_prop { \arabic{cn@qc} } {#3} }
+    \hypertarget{q:\l__cn_question_uid_tl}
+      {{\sffamily\bfseries\color{cnAccent}Câu\nobreakspace{}\arabic{cn@qc}.}}\enspace
+  }
+\cs_new_protected:Npn \cn@qstoreopts #1#2#3#4
+  {
+    \__cn_question_put:nn { optA } {#1}
+    \__cn_question_put:nn { optB } {#2}
+    \__cn_question_put:nn { optC } {#3}
+    \__cn_question_put:nn { optD } {#4}
+  }
+
+% force the number of the next question (the answer sheet maps numbers to zones)
+\newcommand\cn@qcsetnumber[1]{\setcounter{cn@qc}{\numexpr#1-1\relax}}
+
+%% ----------------------------------------------------------------------
+%% 31. \begin{cn@qcexplanation} ... \end{cn@qcexplanation}
+%%     student mode: link button to the appendix; teacher mode: solution inline
+%% ----------------------------------------------------------------------
+\newtcolorbox{cn@solinline}{enhanced,sharp~corners,colback=cnFaint,colframe=cnGrid,boxrule=0.5pt,~
+  borderline~west={2pt}{0pt}{cnAccent},left=7pt,right=5pt,top=3pt,bottom=3pt,~
+  before~skip=0pt,after~skip=6pt,fontupper=\fontsize{9pt}{11.5pt}\selectfont}~
+\msg_new:nnnn { notebook-07-cornell } { solution-without-question }
+  { QCExplanation~requires~a~preceding~question. }
+  { Add~a~QCChoice,~QCTrueFalse,~or~QCShortAnswer~before~the~solution. }
+
+\cs_new_protected:Npn \__cn_solution_snapshot:
+  {
+    \int_compare:nNnT { \g__cn_question_id_int } = { 0 }
+      { \msg_error:nn { notebook-07-cornell } { solution-without-question } }
+    \clist_map_inline:nn { equation, figure, table }
+      {
+        \__cn_question_put_expanded:nn { ##1_cnt }
+          { \int_eval:n { \value{##1} } }
+      }
+    \__cn_question_put_expanded:nn { solution_mode } { \g__cn_mode_str }
+  }
+
+\cs_new_protected:Npn \__cn_solution_inline_or_link:n #1
+  {
+    \str_if_eq:VnTF \g__cn_mode_str { teacher }
+      {
+        \par\nobreak\vspace{-6pt}~
+        \begin{cn@solinline}{\sffamily\bfseries\color{cnAccent}Lời~giải.}\enspace #1\end{cn@solinline}
+      }
+      {
+        \par\nobreak\vspace{-7pt}\noindent\hfill
+        \hyperlink
+          {sol:\__cn_question_field:nn {\__cn_question_current_id:} {uid}}
+          {\textcolor{cnAccent}{\sffamily\fontsize{7.5pt}{9pt}\selectfont\bfseries
+            [Xem~lời~giải~chi~tiết~$\rightarrow$]}}\par\vspace{8pt}
+      }
+  }
+
+\NewDocumentEnvironment{cn@qcexplanation}{+b}
+  {
+    \__cn_solution_snapshot:
+    \__cn_question_put:nn { solution } {#1}
+    \__cn_solution_inline_or_link:n {#1}
+  }
+  { }
+
+% VerbatimOut owns the write stream and preserves line endings and catcodes.
+% The question-specific path is written before either rendering reads it.
+\cs_new:Npn \__cn_solution_filename:
+  { \c_sys_jobname_str.cornell-\__cn_question_current_id:.cnk }
+\cs_new_protected:Npn \__cn_solution_capture:n #1
+  {
+    \__cn_question_put:nn { solution } { \file_input:n {#1} }
+    \begin{VerbatimOut}{#1}
+  }
+
+\NewDocumentEnvironment{cn@qcexplanation*}{}
+  {
+    \VerbatimEnvironment
+    \__cn_solution_snapshot:
+    \exp_args:Ne \__cn_solution_capture:n { \__cn_solution_filename: }
+  }
+  {
+    \end{VerbatimOut}
+    \__cn_solution_inline_or_link:n
+      { \file_input:n { \__cn_solution_filename: } }
+  }
+
+\cs_new_protected:Npn \__cn_solution_replay:n #1
+  {
+    \prop_get:NxNTF \g__cn_question_data_prop { #1/solution } \l__cn_solution_tl
+      {
+        \group_begin:
+          \clist_map_inline:nn { equation, figure, table }
+            {
+              % LaTeX increments these counters globally. Rebind the register
+              % locally so that only the replay register can change.
+              \cs_set_eq:cc { c@##1 } { l__cn_replay_##1_int }
+              \setcounter{##1}{\__cn_question_field:nn {#1} { ##1_cnt }}
+              \cs_if_exist:cT { theH##1 }
+                {
+                  \cs_set_eq:cc { __cn_original_theH_##1: } { theH##1 }
+                  \cs_set:cpx { theH##1 }
+                    { cornell.sol.#1.\exp_not:c { __cn_original_theH_##1: } }
+                }
+            }
+          \str_if_eq:eeT { \__cn_question_field:nn {#1} { solution_mode } } { teacher }
+            {
+              \cs_set_eq:NN \label \use_none:n
+              \cs_if_exist:NT \ltx@label { \cs_set_eq:NN \ltx@label \use_none:n }
+            }
+          \tl_use:N \l__cn_solution_tl \par
+        \group_end:
+      }
+      { }
+  }
+
+%% ----------------------------------------------------------------------
+%% 32. \cn@printanswerkey[cols=1|2]: appendix grouped by chapter
+%% ----------------------------------------------------------------------
+\NewDocumentCommand \cn@key@keys { m }
+  { \keys_set:nn { notebook-07-cornell/key } { #1 } }
+
+\newcommand\cn@iconkey{%
+  \tikz[baseline=-0.5ex]{%
+    \draw[white,line~width=0.7pt]~(-0.14,0)~circle~(0.07);~
+    \draw[white,line~width=0.7pt]~(-0.07,0)~--~(0.2,0)~(0.12,0)~--~(0.12,-0.08)~(0.19,0)~--~(0.19,-0.08);}}
+
+\newtcolorbox{cn@keybox}[1]{enhanced~jigsaw,breakable,~
+  colback=cnFaint,colframe=cnGrid,boxrule=0.5pt,arc=2pt,~
+  boxsep=1.5pt,left=5pt,right=5pt,top=3pt,bottom=3pt,toptitle=1.5pt,bottomtitle=1.5pt,~
+  before~skip=4pt,after~skip=4pt,colbacktitle=cnAccent,coltitle=white,~
+  fonttitle=\sffamily\bfseries\fontsize{6.8pt}{8.2pt}\selectfont,~
+  title={\cn@iconkey\enspace #1}}
+
+% Correct answer, rendered per question type.
+\cs_new_protected:Npn \cn@keyans #1
+  {
+    \prop_get:NxNTF \g__cn_question_data_prop { #1/answer } \l__cn_qc_answer_tl
+      { } { \tl_clear:N \l__cn_qc_answer_tl }
+    {\sffamily\bfseries\footnotesize\color{cnPrimary}Đáp~án~đúng:\ }%
+    {
+      \bfseries\color{cnAccent}%
+      \str_case_e:nnF { \__cn_question_field:nn {#1} { type } }
+        {
+          { C }
+            {
+              \tl_use:N \l__cn_qc_answer_tl .
+              \prop_get:NxNTF \g__cn_question_data_prop
+                { #1/opt\l__cn_qc_answer_tl } \l_tmpa_tl
+                { \ \tl_use:N \l_tmpa_tl } { }
+            }
+          { T }
+            {
+              \exp_args:NV \__cn_qc_tf_split:n \l__cn_qc_answer_tl
+              a)~\__cn_qc_tf_item:n {1}\ \,·\,~b)~\__cn_qc_tf_item:n {2}
+              \ \,·\,~c)~\__cn_qc_tf_item:n {3}\ \,·\,~d)~\__cn_qc_tf_item:n {4}
+            }
+        }
+        { \tl_use:N \l__cn_qc_answer_tl }
+    }\par
+  }
+
+\newcommand\cn@keyitem[1]{%
+  \hypertarget{sol:\__cn_question_field:nn {#1} {uid}}{}%
+  \begin{cn@keybox}{LỜI~GIẢI~CHI~TIẾT~--~CÂU~\__cn_question_field:nn {#1} {number}%
+    \ (CHƯƠNG~\two@digits{\__cn_question_field:nn {#1} {chapter}})}~
+    {\footnotesize\color{cnPrimary!80}\textbf{Đề:}~\__cn_question_field:nn {#1} {statement}\par}\vspace{2pt}~
+    \cn@keyans{#1}\vspace{2pt}~
+    \__cn_solution_replay:n {#1}
+    \vspace{1pt}\noindent\hfill
+    \hyperlink{q:\__cn_question_field:nn {#1} {uid}}{\textcolor{cnAccent}{\sffamily\fontsize{7.5pt}{9pt}\selectfont\bfseries
+      [$\leftarrow$~Quay~lại~câu~hỏi]}}\par
+  \end{cn@keybox}}
+
+\newcommand\cn@keychap[1]{%
+  \par\addvspace{6pt}\noindent
+  {\sffamily\bfseries\color{cnAccent}\fontsize{9.5pt}{11.5pt}\selectfont
+   \ifnum#1>0~CHƯƠNG~\two@digits{#1}%
+     \prop_get:NnNT \g__cn_chapter_titles_prop {#1} \l_tmpa_tl
+       { \ ·\ \tl_use:N \l_tmpa_tl }
+   \else NGOÀI~CHƯƠNG\fi}\par\nobreak
+  \noindent\textcolor{cnPrimary}{\rule{\linewidth}{0.6pt}}\par\nobreak\vspace{2pt}}
+
+% walk through the chapters, then through the questions that belong to each
+\newcommand\cn@keyall{%
+  \int_step_inline:nnn { 0 } { \g__cn_total_chapters_int }
+    {
+      \int_set:Nn \l__cn_chap_iter_int {##1}
+      \bool_set_false:N \l__cn_key_has_questions_bool
+      \seq_map_inline:Nn \g__cn_questions_seq
+        {
+          \int_compare:nNnT
+            { \__cn_question_field:nn {####1} {chapter} } = { \l__cn_chap_iter_int }
+            {
+              \bool_if:NF \l__cn_key_has_questions_bool
+                {
+                  \cn@keychap {##1}
+                  \bool_set_true:N \l__cn_key_has_questions_bool
+                }
+              \cn@keyitem {####1}
+            }
+        }
+    }}
+
+\newcommand\cn@bg@key{%
+  \begin{tikzpicture}[overlay,cornell~artboard]~
+    \ifnum\value{page}=\g__cn_key_first_page_int
+      \node[anchor=west,inner~sep=0pt,text=cnAccent,font=\sffamily\bfseries\fontsize{6.5pt}{8pt}\selectfont]~
+        at~(1.4cm,29.2cm)~{\cn@tx{keykicker}{PHỤ~LỤC~·~CORNELL~FORMULA~NOTEBOOK}};~
+      \draw[cnAccent,line~width=3pt]~(1.4cm,28.85cm)~--~(3.6cm,28.85cm);~
+      \node[anchor=north~west,text~width=18.1cm,align=left,inner~sep=0pt,text=cnPrimary,~
+        font=\sffamily\bfseries\fontsize{17pt}{20pt}\selectfont]~at~(1.4cm,28.6cm)~
+        {\cn@tx{keytitle}{APPENDIX:~HỆ~THỐNG~ĐÁP~ÁN~\&~LỜI~GIẢI~CHI~TIẾT}};~
+      \node[anchor=north~west,text~width=18.1cm,align=left,inner~sep=0pt,text=cnPrimary!70,~
+        font=\sffamily\fontsize{8.5pt}{11.5pt}\selectfont]~at~(1.4cm,27.55cm)~
+        {\cn@tx{keyhelp}{Cách~dùng~trên~iPad~(GoodNotes,~PDF~Expert):~chạm~\textbf{\textcolor{cnAccent}{[Xem~lời~giải~chi~tiết~$\rightarrow$]}}~
+         ở~trang~đề~để~nhảy~tới~lời~giải;~chạm~\textbf{\textcolor{cnAccent}{[$\leftarrow$~Quay~lại~câu~hỏi]}}~
+         ở~cuối~mỗi~lời~giải~để~trở~về~đúng~câu.~Lời~giải~được~gom~theo~chương.}};~
+      \draw[cnPrimary,line~width=0.6pt]~(1.4cm,25.85cm)~--~(19.5cm,25.85cm);~
+    \else
+      \node[anchor=west,inner~sep=0pt,text=cnAccent,font=\sffamily\bfseries\fontsize{6.5pt}{8pt}\selectfont]~
+        at~(1.4cm,28.9cm)~{\cn@tx{keycont}{APPENDIX~·~HỆ~THỐNG~ĐÁP~ÁN~\&~LỜI~GIẢI~CHI~TIẾT~(TIẾP)}};~
+      \draw[cnPrimary,line~width=0.6pt]~(1.4cm,28.55cm)~--~(19.5cm,28.55cm);~
+    \fi
+    \node[anchor=east,inner~sep=0pt,text=cnMuted,font=\sffamily\fontsize{6pt}{7pt}\selectfont]~
+      at~(19.5cm,1.1cm)~{\g__cn_page_label_tl\nobreakspace{}\thepage};~
+    \if_bool:N \g__cn_tabs_bool
+      \begin{scope}[shift={(\c__cn_art_width_dim,\c__cn_art_height_dim)}]~
+        \cn@tabs@full
+      \end{scope}~
+    \fi
+  \end{tikzpicture}}
+
+\NewDocumentCommand\cn@printanswerkey{~O{}~}{%
+  \clearpage
+  \int_set:Nn \l__cn_key_cols_int {2}\cn@key@keys{#1}%
+  \bool_gset_false:N \g__cn_showframe_bool
+  \str_gset:Nn \g__cn_pagekind_str { key }%
+  \__cn_special_geometry:nnnn{4.1}{1.8}{1.4}{1.5}%
+  \int_gset:Nn \g__cn_key_first_page_int { \value{page} }%
+  \__cn_pdf_bookmark:nn{0}{Phụ~lục:~hệ~thống~đáp~án~\&~lời~giải~chi~tiết}%
+  \ifnum\int_use:N \l__cn_key_cols_int=2~\fontsize{9pt}{11.5pt}\selectfont\else\fontsize{10pt}{13pt}\selectfont\fi
+  \abovedisplayskip=3pt~\belowdisplayskip=3pt~\abovedisplayshortskip=0pt~\belowdisplayshortskip=2pt~
+  \setlength\columnsep{14pt}\setlength\columnseprule{0.4pt}\def\columnseprulecolor{\color{cnGrid}}%
+  \ifnum\int_use:N \l__cn_key_cols_int=2~\begin{multicols}{2}\fi
+  \cn@keyall
+  \ifnum\int_use:N \l__cn_key_cols_int=2~\end{multicols}\fi
+  \normalsize
+  \setlength\columnseprule{0pt}\def\columnseprulecolor{}\setlength\columnsep{10pt}%
+  \par\clearpage
+  \restoregeometry
+  \bool_gset_true:N \g__cn_showframe_bool
+  \str_gset:Nn \g__cn_pagekind_str { notes }}
+
+%% ======================================================================
+%%  PHASE 10 -- ultra-visual cheat-sheet toolkit
+%% ======================================================================
+
+% extra keys of the cheat-sheet environment: card id and review time
+\endinput

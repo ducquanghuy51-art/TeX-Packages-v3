@@ -1,0 +1,504 @@
+%% cn-covers.sty -- notebook-07-cornell: bìa trước và bìa sau
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesExplPackage{cn-covers}{2026/11/17}{3.0}{notebook-07-cornell: covers}
+
+%% ----------------------------------------------------------------------
+%% 18. Cover palettes, shared math artwork, three cover styles
+%% ----------------------------------------------------------------------
+
+% Calculus + trigonometry artwork, origin at its centre (unit = 1cm).
+% #1 curve colour, #2 label/axis colour, #3 background colour (for hollow dots)
+\newcommand\cn@coverMath[3]{%
+  \draw[#2,line~width=0.3pt]~(-5.5,0)~--~(5.5,0);~
+  \draw[#2,line~width=0.3pt]~(0,-4.9)~--~(0,4.9);~
+  \foreach \cn@k in~{1,...,7}{%
+    \pgfmathsetmacro\cn@op{0.22+0.1*\cn@k}%
+    \draw[#1,line~width=0.45pt,opacity=\cn@op]~
+      plot[variable=\cn@plotx,domain/.expanded=-2.2\c_colon_str2.2,samples=70,smooth]~({2.4*\cn@plotx},{0.16*\cn@k*(\cn@plotx*\cn@plotx*\cn@plotx-3*\cn@plotx)});}%
+  \draw[#1,line~width=1pt]~(0,0)~circle~(3);~
+  \foreach \cn@a in~{0,30,...,330}{%
+    \draw[#2,line~width=0.35pt]~({2.85*cos(\cn@a)},{2.85*sin(\cn@a)})~--~({3.15*cos(\cn@a)},{3.15*sin(\cn@a)});}%
+  \filldraw[fill=#3,draw=#1,line~width=0.8pt]~(2.4,-2.24)~circle~(2.6pt)~(-2.4,2.24)~circle~(2.6pt);~
+  \node[text=#2,font=\small]~at~(0,3.5)~{$\pi/2$};~
+  \node[text=#2,font=\small]~at~(-3.6,0.28)~{$\pi$};~
+  \node[text=#2,font=\small]~at~(3.65,0.28)~{$2\pi$};~
+  \node[text=#2,font=\footnotesize,anchor=north~west]~at~(2.6,-2.4)~{$f'(x)=0$};~
+  \node[text=#2,font=\footnotesize,anchor=south~east]~at~(-2.6,2.4)~{$f'(x)=0$};~
+  \node[text=#2,font=\small,anchor=north~west]~at~(-5.2,-3.3)~{$\displaystyle\int _a^b~f(x)\,dx$};}
+
+%% ---- style 1: swiss -------------------------------------------------
+\newcommand\cn@cover@swiss{%
+  \begin{tikzpicture}[remember~picture,overlay,transform~canvas={shift={(current~page.south~west)}},cornell~artboard]~
+    \fill[cnCream]~(0,0)~rectangle~(\c__cn_art_width_dim,\c__cn_art_height_dim);~
+    % asymmetrical golden grid
+    \draw[cnPrimary,line~width=0.6pt]~(1.2cm,1.2cm)~rectangle~(19.8cm,28.5cm);~
+    \draw[cnPrimary,line~width=0.6pt]~(8.3cm,1.2cm)~--~(8.3cm,28.5cm);~
+    \draw[cnPrimary,line~width=0.6pt]~(1.2cm,25.9cm)~--~(19.8cm,25.9cm);~
+    \draw[cnPrimary,line~width=0.6pt]~(1.2cm,5.7cm)~--~(19.8cm,5.7cm);~
+    \draw[cnPrimary,line~width=0.6pt]~(8.3cm,11.2cm)~--~(19.8cm,11.2cm);~
+    \draw[cnPrimary,line~width=0.6pt]~(14.5cm,1.2cm)~--~(14.5cm,5.7cm);~
+    % ruler along the main column edge
+    \foreach \cn@j in~{0,1,...,40}{%
+      \draw[cnPrimary,line~width=0.4pt]~(8.3cm,{5.7cm+\cn@j*0.5cm})~--~++(-0.2cm,0);}%
+    \foreach \cn@j in~{0,5,...,40}{%
+      \draw[cnPrimary,line~width=0.5pt]~(8.3cm,{5.7cm+\cn@j*0.5cm})~--~++(-0.45cm,0);}%
+    % header row
+    \node[anchor=west,text~width=6.1cm,align=left,inner~sep=0pt,text=cnAccent,~
+      font=\sffamily\bfseries\fontsize{9pt}{11pt}\selectfont]~
+      at~(1.7cm,27.2cm)~{\MakeUppercase{\l__cn_cover_subject_tl}};~
+    \node[anchor=west,text~width=6.2cm,align=left,inner~sep=0pt,text=cnPrimary,~
+      font=\sffamily\bfseries\fontsize{8pt}{10pt}\selectfont]~
+      at~(8.8cm,27.2cm)~{\MakeUppercase{\l__cn_cover_edition_tl}};~
+    \if_predicate:w \tl_if_empty_p:N \l__cn_cover_badge_tl \scan_stop:\else
+      \node[anchor=east,fill=cnAccent,text=white,rounded~corners=6pt,inner~xsep=8pt,inner~ysep=4pt,~
+        font=\sffamily\bfseries\fontsize{7pt}{9pt}\selectfont]~
+        at~(19.3cm,27.2cm)~{\MakeUppercase{\l__cn_cover_badge_tl}};~
+    \fi
+    % title (left column) and subtitle (below the artwork)
+    \draw[cnAccent,line~width=3pt]~(1.7cm,25.45cm)~--~(3.9cm,25.45cm);~
+    \node[anchor=north~west,text~width=6.1cm,align=left,inner~sep=0pt,text=cnPrimary,~
+      font=\sffamily\bfseries\fontsize{27pt}{29pt}\selectfont]~
+      at~(1.7cm,25.1cm)~{\MakeUppercase{\l__cn_cover_title_tl}};~
+    \draw[cnAccent,line~width=3pt]~(8.8cm,10.75cm)~--~(11.0cm,10.75cm);~
+    \node[anchor=north~west,text~width=10.4cm,align=left,inner~sep=0pt,text=cnPrimary!80,~
+      font=\sffamily\fontsize{11.5pt}{15pt}\selectfont]~
+      at~(8.8cm,10.4cm)~{\l__cn_cover_subtitle_tl};~
+    % artwork cell
+    \begin{scope}~
+      \clip (8.4cm,11.3cm)~rectangle~(19.7cm,25.8cm);~
+      \begin{scope}[shift={(14.05cm,18.55cm)}]~
+        \cn@coverMath{cnAccent}{cnPrimary}{cnCream}~
+      \end{scope}~
+    \end{scope}~
+    % footer cell 1: name / class / school
+    \foreach \cn@j/\cn@lab in~{4.55/{HỌ~VÀ~TÊN},3.3/{LỚP},2.05/{TRƯỜNG}}{%
+      \draw[cnPrimary,line~width=0.4pt]~(1.7cm,{\cn@j*1cm})~--~(7.8cm,{\cn@j*1cm});~
+      \node[anchor=north~west,inner~sep=0pt,text=cnAccent,~
+        font=\sffamily\bfseries\fontsize{6pt}{7pt}\selectfont]~
+        at~(1.7cm,{\cn@j*1cm-0.1cm})~{\cn@lab};}%
+    % footer cell 2: author
+    \node[anchor=north~west,inner~sep=0pt,text=cnAccent,~
+      font=\sffamily\bfseries\fontsize{6pt}{7pt}\selectfont]~at~(8.8cm,5.25cm)~{TÁC~GIẢ~/~BIÊN~SOẠN};~
+    \node[anchor=north~west,text~width=5.2cm,align=left,inner~sep=0pt,text=cnPrimary,~
+      font=\sffamily\bfseries\fontsize{13pt}{16pt}\selectfont]~at~(8.8cm,4.6cm)~{\l__cn_cover_author_tl};~
+    % footer cell 3: geometric seal
+    \begin{scope}[shift={(17.15cm,3.45cm)}]~
+      \draw[cnPrimary,line~width=0.6pt]~(0,0)~circle~(1.8cm);~
+      \draw[cnPrimary,line~width=0.3pt]~(0,0)~circle~(1.5cm);~
+      \foreach \cn@a in~{0,15,...,345}{\draw[cnPrimary,line~width=0.3pt]~({1.5cm*cos(\cn@a)},{1.5cm*sin(\cn@a)})~--~({1.8cm*cos(\cn@a)},{1.8cm*sin(\cn@a)});}%
+      \draw[cnAccent,line~width=0.6pt,rotate=45]~(-0.85cm,-0.85cm)~rectangle~(0.85cm,0.85cm);~
+      \node[text=cnPrimary,font=\sffamily\bfseries\fontsize{6.5pt}{8pt}\selectfont]~at~(0,0.16cm)~{CORNELL};~
+      \node[text=cnPrimary,font=\sffamily\bfseries\fontsize{6.5pt}{8pt}\selectfont]~at~(0,-0.16cm)~{SYSTEM};~
+    \end{scope}~
+  \end{tikzpicture}}
+
+%% ---- style 2: obsidian ----------------------------------------------
+\newcommand\cn@cover@obsidian{%
+  \begin{tikzpicture}[remember~picture,overlay,transform~canvas={shift={(current~page.south~west)}},cornell~artboard]~
+    \bool_if:NF \g__cn_bw_bool
+      { \fill[cnInk]~(0,0)~rectangle~(\c__cn_art_width_dim,\c__cn_art_height_dim); }
+    % double rounded frame, 1.2cm from the edge
+    \draw[cnGold,line~width=0.8pt,rounded~corners=8pt]~(1.2cm,1.2cm)~rectangle~(19.8cm,28.5cm);~
+    \draw[cnGold,line~width=0.3pt,rounded~corners=6pt]~(1.45cm,1.45cm)~rectangle~(19.55cm,28.25cm);~
+    \if_predicate:w \tl_if_empty_p:N \l__cn_cover_badge_tl \scan_stop:\else
+      \node[anchor=north~east,cornell~panel=cnGold,text=cnInk,rounded~corners=8pt,inner~xsep=9pt,inner~ysep=4pt,~
+        font=\sffamily\bfseries\fontsize{7pt}{9pt}\selectfont]~
+        at~(19.1cm,28.0cm)~{\MakeUppercase{\l__cn_cover_badge_tl}};~
+    \fi
+    % subject with ornament rules, title, divider
+    \draw[cnGold,line~width=0.4pt]~(3.2cm,26.7cm)~--~(5.2cm,26.7cm);~
+    \draw[cnGold,line~width=0.4pt]~(15.8cm,26.7cm)~--~(17.8cm,26.7cm);~
+    \node[text=cnGold,text~width=9.6cm,align=center,inner~sep=0pt,~
+      font=\sffamily\bfseries\fontsize{10pt}{12pt}\selectfont]~
+      at~(10.5cm,26.7cm)~{\MakeUppercase{\l__cn_cover_subject_tl}};~
+    \node[anchor=north,text=cnIvory,text~width=15.2cm,align=center,inner~sep=0pt,~
+      font=\sffamily\bfseries\fontsize{30pt}{34pt}\selectfont]~
+      at~(10.5cm,25.6cm)~{\MakeUppercase{\l__cn_cover_title_tl}};~
+    \draw[cnGold,line~width=0.4pt]~(8cm,22.55cm)~--~(10.2cm,22.55cm);~
+    \draw[cnGold,line~width=0.4pt]~(10.8cm,22.55cm)~--~(13cm,22.55cm);~
+    \fill[cnGold]~(10.5cm,22.8cm)~--~(10.7cm,22.55cm)~--~(10.5cm,22.3cm)~--~(10.3cm,22.55cm)~--~cycle;~
+    % astroid envelope + polar rose artwork
+    \begin{scope}[shift={(10.5cm,14.4cm)}]~
+      \draw[cnGold,line~width=0.35pt,opacity=0.7]~(0,0)~circle~(6.15);~
+      \foreach \cn@t in~{0,3,...,357}{%
+        \draw[cnGold,line~width=0.25pt,opacity=0.85]~
+          ({6*cos(\cn@t)},0)~--~(0,{6*sin(\cn@t)});}%
+      \begin{scope}[rotate=45]~
+        \foreach \cn@t in~{0,4,...,356}{%
+          \draw[cnGold,line~width=0.25pt,opacity=0.6]~
+            ({4.3*cos(\cn@t)},0)~--~(0,{4.3*sin(\cn@t)});}%
+      \end{scope}~
+      \foreach \cn@t in~{0,10,...,350}{%
+        \draw[cnGold,line~width=0.25pt,opacity=0.5]~({3.4*cos(\cn@t)},{3.4*sin(\cn@t)})~--~({3.4*cos(\cn@t+137)},{3.4*sin(\cn@t+137)});}%
+      \draw[cnGold,line~width=0.5pt]~
+        plot[variable=\cn@plotx,domain/.expanded=0\c_colon_str360,samples=361]~({3.4*cos(5*\cn@plotx)*cos(\cn@plotx)},{3.4*cos(5*\cn@plotx)*sin(\cn@plotx)});~
+      \draw[cnGold,line~width=0.3pt,opacity=0.8]~
+        plot[variable=\cn@plotx,domain/.expanded=0\c_colon_str360,samples=361]~({2.1*cos(7*\cn@plotx)*cos(\cn@plotx)},{2.1*cos(7*\cn@plotx)*sin(\cn@plotx)});~
+    \end{scope}~
+    % subtitle, gold ribbon with edition, ownership panel
+    \node[anchor=north,text=cnCoverMuted,text~width=13cm,align=center,inner~sep=0pt,~
+      font=\sffamily\fontsize{11pt}{14pt}\selectfont]~at~(10.5cm,7.5cm)~{\l__cn_cover_subtitle_tl};~
+    \path[cornell~panel=cnGold]~(0.6cm,5.5cm)~--~(20.4cm,5.5cm)~--~(19.9cm,4.95cm)~--~(20.4cm,4.4cm)~
+      --~(0.6cm,4.4cm)~--~(1.1cm,4.95cm)~--~cycle;~
+    \node[text=cnInk,font=\sffamily\bfseries\fontsize{9pt}{11pt}\selectfont]~
+      at~(10.5cm,4.95cm)~{\MakeUppercase{\l__cn_cover_edition_tl}};~
+    \draw[cnGold,line~width=0.5pt,rounded~corners=4pt]~(3cm,1.9cm)~rectangle~(18cm,3.9cm);~
+    \draw[cnGold,line~width=0.3pt]~(11.2cm,2.15cm)~--~(11.2cm,3.65cm);~
+    \node[anchor=west,inner~sep=0pt,text=cnGold,font=\sffamily\bfseries\fontsize{6.5pt}{8pt}\selectfont]~
+      at~(3.4cm,3.45cm)~{\cn@tx{owner}{THUỘC~VỀ}};~
+    \draw[cnIvory!50,line~width=0.3pt]~(3.4cm,2.65cm)~--~(10.8cm,2.65cm);~
+    \node[anchor=west,inner~sep=0pt,text=cnCoverMuted,font=\sffamily\fontsize{6pt}{7pt}\selectfont]~
+      at~(3.4cm,2.33cm)~{\cn@tx{ownerfields}{HỌ~VÀ~TÊN~·~LỚP~·~TRƯỜNG}};~
+    \node[anchor=west,inner~sep=0pt,text=cnGold,font=\sffamily\bfseries\fontsize{6.5pt}{8pt}\selectfont]~
+      at~(11.6cm,3.45cm)~{\cn@tx{author}{BIÊN~SOẠN}};~
+    \node[anchor=north~west,text~width=6cm,align=left,inner~sep=0pt,text=cnIvory,~
+      font=\sffamily\bfseries\fontsize{11pt}{13pt}\selectfont]~at~(11.6cm,3.2cm)~{\l__cn_cover_author_tl};~
+  \end{tikzpicture}}
+
+%% ---- style 3: blueprint (architectural math blueprint) ---------------
+% isometric projection of model point (x,y,z); view direction (1,1,1)
+\newcommand\cn@iso[3]{({0.7071*((#2)-(#1))},{0.8165*(#3)-0.4082*((#1)+(#2))})}
+
+\newcommand\cn@cover@blueprint{%
+  \begin{tikzpicture}[remember~picture,overlay,transform~canvas={shift={(current~page.south~west)}},cornell~artboard]~
+    \bool_if:NF \g__cn_bw_bool
+      { \fill[cnNavy]~(0,0)~rectangle~(\c__cn_art_width_dim,\c__cn_art_height_dim); }
+    % Two engineering grids, expressed as native PGF paths.
+    \draw[cnCyan,opacity=0.18,line~width=0.2pt,step=5mm]
+      (0,0)~grid~(\c__cn_art_width_dim,\c__cn_art_height_dim);
+    \draw[cnCyan,opacity=0.18,line~width=0.5pt,step=25mm]
+      (0,0)~grid~(\c__cn_art_width_dim,\c__cn_art_height_dim);
+    % double frame
+    \draw[cnBlueprintLine,line~width=1pt]~(1cm,1cm)~rectangle~(20cm,28.7cm);~
+    \draw[cnBlueprintLine,line~width=0.35pt]~(1.25cm,1.25cm)~rectangle~(19.75cm,28.45cm);~
+    % coordinate rulers along the left and bottom edges
+    \foreach \cn@y in~{1,1.5,...,28.5}{\draw[cnBlueprintLine,line~width=0.3pt]~(0.78cm,\cn@y cm)~--~(1cm,\cn@y cm);}%
+    \foreach \cn@y in~{5,10,...,25}{%
+      \draw[cnAmber,line~width=0.5pt]~(0.55cm,\cn@y cm)~--~(1cm,\cn@y cm);~
+      \node[text=cnBlueprintLine,font=\sffamily\fontsize{5pt}{6pt}\selectfont,rotate=90]~at~(0.32cm,\cn@y cm)~{\cn@y};}%
+    \foreach \cn@x in~{1,1.5,...,19.5}{\draw[cnBlueprintLine,line~width=0.3pt]~(\cn@x cm,0.78cm)~--~(\cn@x cm,1cm);}%
+    \foreach \cn@x in~{5,10,...,20}{%
+      \draw[cnAmber,line~width=0.5pt]~(\cn@x cm,0.55cm)~--~(\cn@x cm,1cm);~
+      \node[text=cnBlueprintLine,font=\sffamily\fontsize{5pt}{6pt}\selectfont]~at~(\cn@x cm,0.32cm)~{\cn@x};}%
+    % heading block
+    \node[anchor=west,text=cnAmber,inner~sep=0pt,text~width=12cm,align=left,~
+      font=\sffamily\bfseries\fontsize{8pt}{10pt}\selectfont]~
+      at~(1.8cm,27.95cm)~{\MakeUppercase{\l__cn_cover_subject_tl}};~
+    \if_predicate:w \tl_if_empty_p:N \l__cn_cover_badge_tl \scan_stop:\else
+      \node[anchor=north~east,draw=cnAmber,line~width=0.6pt,text=cnAmber,inner~sep=4pt,~
+        text~width=3cm,align=center,font=\sffamily\bfseries\fontsize{6.5pt}{8pt}\selectfont]~
+        at~(19.2cm,28.2cm)~{\MakeUppercase{\l__cn_cover_badge_tl}};~
+    \fi
+    \draw[cnAmber,line~width=3pt]~(1.8cm,27.55cm)~--~(4cm,27.55cm);~
+    \node[anchor=north~west,text=cnBlueprintLine,text~width=14cm,align=left,inner~sep=0pt,~
+      font=\sffamily\bfseries\fontsize{26pt}{29pt}\selectfont]~
+      at~(1.8cm,27.25cm)~{\MakeUppercase{\l__cn_cover_title_tl}};~
+    \node[anchor=north~west,text=cnBlueprintMuted,text~width=14cm,align=left,inner~sep=0pt,~
+      font=\sffamily\fontsize{10.5pt}{14pt}\selectfont]~at~(1.8cm,24.85cm)~{\l__cn_cover_subtitle_tl};~
+    % ---- isometric cube inscribed in a sphere, with Oxyz, vectors and dimensions
+    \begin{scope}[shift={(10.5cm,16.2cm)},scale=1.25]~
+      \foreach \cn@sx/\cn@nx in~{-1/m,1/p}{\foreach \cn@sy/\cn@ny in~{-1/m,1/p}{%
+        \foreach \cn@sz/\cn@nz in~{-1/m,1/p}{%
+          \coordinate (V\cn@nx\cn@ny\cn@nz)~at~
+            ({0.7071*2.3094*((\cn@sy)-(\cn@sx))},{2.3094*(0.8165*(\cn@sz)-0.4082*((\cn@sx)+(\cn@sy)))});}}}%
+      \draw[cnBlueprintLine,line~width=0.6pt]~(0,0)~circle~(4);~
+      \draw[cnAmber,line~width=0.4pt]~(0,0)~ellipse~(4~and~2.3094);~
+      % axes Oxyz
+      \draw[-{Stealth[length=4pt]},cnAmber,line~width=0.6pt]~\cn@iso{0}{0}{0}~--~\cn@iso{4.9}{0}{0}~
+        node[anchor=north~east,font=\footnotesize,text=cnBlueprintLine]~{$x$};~
+      \draw[-{Stealth[length=4pt]},cnAmber,line~width=0.6pt]~\cn@iso{0}{0}{0}~--~\cn@iso{0}{4.9}{0}~
+        node[anchor=north~west,font=\footnotesize,text=cnBlueprintLine]~{$y$};~
+      \draw[-{Stealth[length=4pt]},cnAmber,line~width=0.6pt]~\cn@iso{0}{0}{0}~--~\cn@iso{0}{0}{4.9}~
+        node[anchor=south,font=\footnotesize,text=cnBlueprintLine]~{$z$};~
+      \node[anchor=north~east,font=\footnotesize,text=cnBlueprintLine,inner~sep=1pt]~at~(0,0)~{$O$};~
+      % hidden edges (dashed) and visible edges of the cube
+      \draw[cnBlueprintDetail,dashed,line~width=0.4pt]~(Vmmm)~--~(Vpmm)~(Vmmm)~--~(Vmpm)~(Vmmm)~--~(Vmmp);~
+      \draw[cnBlueprintLine,line~width=0.7pt]~(Vpmm)~--~(Vppm)~--~(Vppp)~--~(Vpmp)~--~cycle~
+        (Vmpm)~--~(Vppm)~(Vmpm)~--~(Vmpp)~--~(Vppp)~(Vmmp)~--~(Vpmp)~(Vmmp)~--~(Vmpp);~
+      \foreach \cn@v in~{Vpmm,Vppm,Vppp,Vpmp,Vmpm,Vmpp,Vmmp}{\fill[cnBlueprintLine]~(\cn@v)~circle~(1.8pt);}%
+      % right-angle mark at one vertex
+      \coordinate (RA)~at~($(Vpmp)!0.12!(Vpmm)$);~
+      \coordinate (RB)~at~($(Vpmp)!0.12!(Vppp)$);~
+      \draw[cnAmber,line~width=0.6pt]~(RA)~--~($(RA)+(RB)-(Vpmp)$)~--~(RB);~
+      % normal vector n, direction vector u, axis Delta
+      \draw[-{Stealth[length=5pt]},cnAmber,line~width=1.1pt]~
+        \cn@iso{0.8}{-0.8}{2.3094}~--~\cn@iso{0.8}{-0.8}{4.1}~
+        node[anchor=south~west,font=\footnotesize,text=cnBlueprintLine]~{$\vec n$};~
+      \draw[-{Stealth[length=5pt]},cnAmber,line~width=1.1pt]~
+        \cn@iso{2.3094}{-2.3094}{2.3094}~--~\cn@iso{3.9}{-2.3094}{2.3094}~
+        node[anchor=north~east,font=\footnotesize,text=cnBlueprintLine]~{$\vec u$};~
+      \draw[cnAmber,line~width=0.6pt,dash~pattern=on~6pt~off~2pt~on~1pt~off~2pt]~
+        \cn@iso{3.1}{-3.1}{2.3094}~--~\cn@iso{-3.1}{3.1}{2.3094}~
+        node[anchor=south~west,font=\footnotesize,text=cnAmber]~{$\Delta$};~
+      % dimension lines |<->|
+      \draw[cnBlueprintDetail,line~width=0.3pt]~(Vpmm)~--~++(0,-3.3)~(Vmpm)~--~++(0,-3.3)~
+        (-4,0)~--~(-4,-6.3)~(4,0)~--~(4,-6.3);~
+      \draw[<->,>={Stealth[length=3pt]},cnBlueprintLine,line~width=0.4pt]~
+        ($(Vpmm)+(0,-3.1)$)~--~($(Vmpm)+(0,-3.1)$)~
+        node[midway,fill=cnNavy,inner~sep=1.5pt,font=\scriptsize,text=cnBlueprintLine]~{$2a\sqrt{2}$};~
+      \draw[<->,>={Stealth[length=3pt]},cnBlueprintLine,line~width=0.4pt]~(-4,-6)~--~(4,-6)~
+        node[midway,fill=cnNavy,inner~sep=1.5pt,font=\scriptsize,text=cnBlueprintLine]~{$2R$};~
+      \foreach \cn@e in~{-4.2,-3.9,3.9,4.2}{\draw[cnBlueprintLine,line~width=0.4pt]~(\cn@e,-6.12)~--~(\cn@e,-5.88);}%
+    \end{scope}~
+    % ---- engineering title block (khung tên bản vẽ)
+    \filldraw[fill=cnNavy,draw=cnBlueprintLine,line~width=0.9pt]~(9cm,1.5cm)~rectangle~(19.7cm,6.3cm);~
+    \draw[cnBlueprintLine,line~width=0.5pt]~(9cm,3.1cm)~--~(19.7cm,3.1cm)~(9cm,4.7cm)~--~(19.7cm,4.7cm)~
+      (12.6cm,1.5cm)~--~(12.6cm,3.1cm)~(16.2cm,1.5cm)~--~(16.2cm,3.1cm);~
+    \foreach \cn@bx/\cn@by/\cn@lab in~{9.2/6.15/{CHUYÊN~ĐỀ},9.2/4.55/{NGƯỜI~SỞ~HỮU},~
+        9.2/2.95/{TỶ~LỆ},12.8/2.95/{MÃ~SỐ},16.4/2.95/{TÁC~GIẢ}}{%
+      \node[anchor=north~west,inner~sep=0pt,text=cnAmber,~
+        font=\sffamily\bfseries\fontsize{5.5pt}{7pt}\selectfont]~
+        at~(\cn@bx cm,\cn@by cm)~{\cn@lab};}%
+    \node[anchor=north~west,inner~sep=0pt,text=cnBlueprintLine,text~width=10.2cm,align=left,~
+      font=\sffamily\bfseries\fontsize{11pt}{13pt}\selectfont]~at~(9.2cm,5.75cm)~{\MakeUppercase{\l__cn_cover_subject_tl}};~
+    \draw[cnBlueprintDetail,line~width=0.3pt]~(9.2cm,3.45cm)~--~(19.5cm,3.45cm);~
+    \node[anchor=north~west,inner~sep=0pt,text=cnBlueprintMuted,~
+      font=\sffamily\fontsize{6pt}{7pt}\selectfont]~at~(9.2cm,3.38cm)~{Họ~và~tên~·~Lớp~·~Trường};~
+    \node[anchor=north~west,inner~sep=0pt,text=cnBlueprintLine,font=\sffamily\bfseries\fontsize{13pt}{15pt}\selectfont]~
+      at~(9.2cm,2.6cm)~{1:1};~
+    \node[anchor=north~west,inner~sep=0pt,text=cnBlueprintLine,text~width=3.2cm,align=left,~
+      font=\sffamily\bfseries\fontsize{8.5pt}{10pt}\selectfont]~at~(12.8cm,2.65cm)~{\MakeUppercase{\l__cn_cover_edition_tl}};~
+    \node[anchor=north~west,inner~sep=0pt,text=cnBlueprintLine,text~width=3.1cm,align=left,~
+      font=\sffamily\bfseries\fontsize{8.5pt}{10pt}\selectfont]~at~(16.4cm,2.65cm)~{\l__cn_cover_author_tl};~
+    \node[anchor=south~west,inner~sep=0pt,text=cnBlueprintMuted,~
+      font=\sffamily\fontsize{6pt}{7pt}\selectfont]~at~(1.8cm,1.6cm)~{BẢN~VẼ~01/01~·~CORNELL~SYSTEM};~
+  \end{tikzpicture}}
+
+%% ----------------------------------------------------------------------
+%% 19. \cn@cover{key=value,...}  (values with commas must be in braces)
+%% ----------------------------------------------------------------------
+\NewDocumentCommand \cn@cover { m }
+  {
+    \str_set:Nn \l__cn_cover_style_str {swiss}
+    \tl_clear:N \l__cn_cover_subject_tl
+    \tl_clear:N \l__cn_cover_title_tl
+    \tl_clear:N \l__cn_cover_subtitle_tl
+    \tl_clear:N \l__cn_cover_author_tl
+    \tl_clear:N \l__cn_cover_edition_tl
+    \tl_clear:N \l__cn_cover_badge_tl
+    \keys_set:nn { notebook-07-cornell/cover } { #1 }
+    \cn@cover@build
+  }
+
+% flush the previous page, hide the Cornell frame, draw the cover over the whole
+% sheet using the remembered page origin, then restore the frame.
+\cs_new_protected:Npn \__cn_full_page_art:n #1
+  {
+    \null
+    { \hyphenpenalty=10000\exhyphenpenalty=10000\hbadness=10000 #1 }
+    \clearpage
+  }
+
+\newcommand\cn@cover@build{%
+  \clearpage
+  \thispagestyle{empty}%
+  \bool_gset_false:N \g__cn_showframe_bool
+  \__cn_pdf_bookmark:nn{0}{Bìa:~\l__cn_cover_title_tl}%
+  \tl_if_empty:NF \l__cn_cover_title_tl
+    { \__cn_pdf_title:n { \l__cn_cover_title_tl } }
+  \__cn_full_page_art:n { \csname cn@cover@\l__cn_cover_style_str\endcsname }
+  \bool_gset_true:N \g__cn_showframe_bool}
+
+%% ======================================================================
+%%  PHASE 5 -- back cover  \cnbackcover{...}
+%% ======================================================================
+
+%% ----------------------------------------------------------------------
+%% 20. Back cover artwork: mini page icons, feature icons, QR matrix, barcode
+%% ----------------------------------------------------------------------
+
+% mini Cornell page; #1 = 1 (main column) | 2 (cue column) | 3 (summary zone) highlighted
+\newcommand\cn@mini[1]{%
+  \draw[cnPrimary,line~width=0.6pt,fill=white]~(-0.95,-1.3)~rectangle~(0.95,1.3);~
+  \ifcase#1~\or \fill[cnAccent,opacity=0.28]~(-0.3,-0.75)~rectangle~(0.95,1.0);~
+  \or \fill[cnAccent,opacity=0.28]~(-0.95,-0.75)~rectangle~(-0.3,1.0);~
+  \or \fill[cnAccent,opacity=0.28]~(-0.95,-1.3)~rectangle~(0.95,-0.75);\fi
+  \draw[cnPrimary,line~width=0.5pt]~(-0.95,1.0)~--~(0.95,1.0)~(-0.3,1.0)~--~(-0.3,-0.75)~
+    (-0.95,-0.75)~--~(0.95,-0.75);~
+  \draw[cnPrimary,line~width=0.8pt]~(-0.8,1.15)~--~(0.2,1.15);~
+  \foreach \cn@y in~{0.7,0.4,0.1,-0.2,-0.5}{\draw[cnPrimary!40,line~width=0.4pt]~(-0.15,\cn@y)~--~(0.8,\cn@y);}%
+  \foreach \cn@y in~{0.7,0.2,-0.3}{\draw[cnPrimary!40,line~width=0.4pt]~(-0.8,\cn@y)~--~(-0.45,\cn@y);}%
+  \foreach \cn@y in~{-1.0,-1.17}{\draw[cnPrimary!40,line~width=0.4pt]~(-0.8,\cn@y)~--~(0.8,\cn@y);}}
+
+% vector feature icons (centre at origin, about 1.2cm wide)
+\newcommand\cn@icon[1]{%
+  \draw[cnAccent,line~width=0.8pt]~(0,0)~circle~(0.62);~
+  \ifcase#1~\or
+    \draw[cnPrimary,line~width=0.7pt]~(-0.3,-0.4)~rectangle~(0.3,0.4)~
+      (-0.3,-0.18)~--~(0.3,-0.18)~(-0.1,-0.18)~--~(-0.1,0.4);~
+  \or
+    \draw[cnWarn,line~width=0.8pt,line~join=round]~(-0.38,-0.3)~--~(0.38,-0.3)~--~(0,0.38)~--~cycle;~
+    \draw[cnWarn,line~width=0.8pt,line~cap=round]~(0,-0.02)~--~(0,0.16);~
+    \fill[cnWarn]~(0,-0.17)~circle~(0.03);~
+  \or
+    \draw[cnPrimary,line~width=0.5pt]~(-0.4,0)~--~(0.4,0)~(0,-0.4)~--~(0,0.4);~
+    \draw[cnAccent,line~width=0.8pt,smooth]~plot[variable=\cn@plotx,domain/.expanded=-0.34\c_colon_str0.34,samples=20]~
+      ({\cn@plotx},{4*\cn@plotx*\cn@plotx*\cn@plotx-1.6*\cn@plotx});~
+  \or
+    \draw[cnPrimary,line~width=0.7pt,rounded~corners=2pt]~(-0.28,-0.4)~rectangle~(0.28,0.4);~
+    \draw[cnPrimary,line~width=0.5pt]~(0,-0.3)~circle~(0.03);~
+    \draw[cnAccent,line~width=0.7pt]~(-0.15,0.2)~--~(0.15,0.2)~(-0.15,0.05)~--~(0.1,0.05);~
+  \fi}
+
+% decorative QR-style module matrix (lower-left at origin, 25x25 modules of 1.1mm).
+% NOTE: this is vector artwork, not a scannable code - replace it with a real QR.
+\newcommand\cn@qr{%
+  \begin{scope}[x=0.11cm,y=0.11cm]~
+    \fill[white]~(-2,-2)~rectangle~(27,27);~
+    \foreach \cn@i in~{0,...,24}{\foreach \cn@j in~{0,...,24}{%
+      \pgfmathtruncatemacro\cn@z{ifthenelse(or(or(and(\cn@i<8,\cn@j<8),and(\cn@i>16,\cn@j<8)),and(\cn@i<8,\cn@j>16)),1,0)}%
+      \pgfmathtruncatemacro\cn@v{ifthenelse(mod(\cn@i*\cn@i*3+\cn@j*7+\cn@i*\cn@j,5)<2,1,0)}%
+      \ifnum\cn@z=0~\ifnum\cn@v=1~\fill[cnPrimary]~(\cn@i,\cn@j)~rectangle~+(1,1);\fi\fi}}%
+    \foreach \cn@fx/\cn@fy in~{0/0,18/0,0/18}{%
+      \fill[cnPrimary]~(\cn@fx,\cn@fy)~rectangle~+(7,7);~
+      \fill[white]~({\cn@fx+1},{\cn@fy+1})~rectangle~+(5,5);~
+      \fill[cnPrimary]~({\cn@fx+2},{\cn@fy+2})~rectangle~+(3,3);}%
+  \end{scope}}
+
+\msg_new:nnn { notebook-07-cornell } { qrcode-fallback }
+  { Package~'qrcode'~not~found;~rendering~decorative~QR~artwork~instead. }
+
+\cs_new_protected:Npn \__cn_qr_render:nn #1#2
+  {
+    \int_compare:nNnTF { \cn@hasqrcode } = { 1 }
+      {
+        \group_begin:
+          \color{cnPrimary}%
+          \qrcode[height=#1,level=M]{#2}%
+        \group_end:
+      }
+      {
+        \msg_warning:nn { notebook-07-cornell } { qrcode-fallback }
+        \begin{tikzpicture}[scale=\fp_eval:n {\dim_to_decimal_in_unit:nn {#1} {2.75cm}}]
+          \cn@qr
+        \end{tikzpicture}
+      }
+  }
+\cs_generate_variant:Nn \__cn_qr_render:nn { nV }
+
+% ISBN-style barcode from the digits of #1 (digits and hyphens only)
+\newcommand\cn@bits[1]{%
+  \tl_map_inline:nn {#1}{%
+    \if##11\fill[cnPrimary]~(\l__cn_barcode_x_dim,2.75cm)~rectangle~++(0.05cm,1.9cm);\fi
+    \dim_add:Nn \l__cn_barcode_x_dim { 0.05cm }~}}~
+% Retain the existing digit glyphs and use a distinct glyph for ISBN-10 X.
+\cs_new_protected:Npn \__cn_barcode_draw:n #1
+  {
+    \dim_set:Nn \l__cn_barcode_x_dim { 14.2cm }
+    \cn@bits{101}
+    \tl_map_inline:nn {#1}
+      {
+        \str_case:nn {##1}
+          {
+            {0}{\cn@bits{0001101}} {1}{\cn@bits{0011001}}
+            {2}{\cn@bits{0010011}} {3}{\cn@bits{0111101}}
+            {4}{\cn@bits{0100011}} {5}{\cn@bits{0110001}}
+            {6}{\cn@bits{0101111}} {7}{\cn@bits{0111011}}
+            {8}{\cn@bits{0110111}} {9}{\cn@bits{0001011}}
+            {X}{\cn@bits{0101011}}
+          }
+      }
+    \cn@bits{101}
+  }
+
+\newcommand\cn@cover@back{%
+  \begin{tikzpicture}[remember~picture,overlay,transform~canvas={shift={(current~page.south~west)}},cornell~artboard]~
+    \fill[cnCream]~(0,0)~rectangle~(\c__cn_art_width_dim,\c__cn_art_height_dim);~
+    \draw[cnPrimary,line~width=0.6pt]~(1.2cm,1.2cm)~rectangle~(19.8cm,28.5cm);~
+    % brand + tagline
+    \draw[cnAccent,line~width=3pt]~(1.7cm,27.9cm)~--~(3.9cm,27.9cm);~
+    \node[anchor=north~west,text=cnPrimary,text~width=17cm,align=left,inner~sep=0pt,~
+      font=\sffamily\bfseries\fontsize{26pt}{29pt}\selectfont]~at~(1.7cm,27.6cm)~{\MakeUppercase{\l__cn_back_brand_tl}};~
+    \node[anchor=north~west,text=cnPrimary!75,text~width=17cm,align=left,inner~sep=0pt,~
+      font=\sffamily\fontsize{11.5pt}{15pt}\selectfont]~at~(1.7cm,25.9cm)~{\l__cn_back_tagline_tl};~
+    \draw[cnPrimary,line~width=0.6pt]~(1.2cm,24.2cm)~--~(19.8cm,24.2cm);~
+    % 3-step method diagram
+    \node[anchor=west,text=cnAccent,inner~sep=0pt,font=\sffamily\bfseries\fontsize{8pt}{10pt}\selectfont]~
+      at~(1.7cm,23.5cm)~{\cn@tx{bksteps}{QUY~TRÌNH~3~BƯỚC~LÀM~CHỦ~KIẾN~THỨC~VỚI~SỔ~TAY~CORNELL}};~
+    \foreach \cn@cx/\cn@n/\cn@t/\cn@d in~{%
+        4.2/1/{\cn@tx{bks1}{Ghi~chép~hệ~thống}}/{\cn@tx{bkd1}{Cột~phải:~công~thức,~ví~dụ~và~bài~giải.}},~
+        10.5/2/{\cn@tx{bks2}{Đặt~câu~hỏi~phản~xạ}}/{\cn@tx{bkd2}{Cột~trái:~câu~hỏi,~từ~khóa~và~thẻ~nhớ.}},~
+        16.8/3/{\cn@tx{bks3}{Đúc~kết~cốt~lõi}}/{\cn@tx{bkd3}{Đáy~trang:~tóm~tắt~bằng~lời~của~chính~bạn.}}}{%
+      \draw[cnPrimary,line~width=0.6pt,fill=white,rounded~corners=4pt]~
+        ({\cn@cx*1cm-2.7cm},16.1cm)~rectangle~({\cn@cx*1cm+2.7cm},22.4cm);~
+      \node[circle,fill=cnPrimary,text=white,inner~sep=2.6pt,font=\sffamily\bfseries\footnotesize]~
+        at~({\cn@cx*1cm-2.15cm},21.7cm)~{\cn@n};~
+      \node[anchor=west,text~width=3.5cm,align=left,inner~sep=0pt,text=cnPrimary,~
+        font=\sffamily\bfseries\fontsize{9.5pt}{11pt}\selectfont]~at~({\cn@cx*1cm-1.7cm},21.7cm)~{\cn@t};~
+      \begin{scope}[shift={({\cn@cx*1cm},19.0cm)}]\cn@mini{\cn@n}\end{scope}~
+      \node[anchor=south,text~width=4.7cm,align=center,inner~sep=0pt,text=cnPrimary!80,~
+        font=\sffamily\fontsize{7.5pt}{9pt}\selectfont]~at~({\cn@cx*1cm},16.35cm)~{\cn@d};}%
+    \foreach \cn@ax in~{6.95,13.25}{%
+      \draw[cnAccent,line~width=1.2pt,-{Stealth[length=6pt]}]~(\cn@ax cm,19cm)~--~++(0.8cm,0);}%
+    % features
+    \node[anchor=west,text=cnAccent,inner~sep=0pt,font=\sffamily\bfseries\fontsize{8pt}{10pt}\selectfont]~
+      at~(1.7cm,15.4cm)~{\cn@tx{bkfeat}{ĐẶC~ĐIỂM~NỔI~BẬT}};~
+    \foreach \cn@fy/\cn@fi/\cn@ft/\cn@fd in~{%
+        13.8/1/{\cn@tx{bkf1}{Bố~cục~3~vùng~chuẩn~Cornell}}/{\cn@tx{bkg1}{Cột~gợi~nhớ,~cột~ghi~chép~và~khung~tóm~tắt~cố~định~cuối~mỗi~trang.}},~
+        11.8/2/{\cn@tx{bkf2}{Hệ~thống~công~thức~\&~bẫy~thường~gặp}}/{\cn@tx{bkg2}{Thẻ~công~thức,~hộp~cảnh~báo,~mẹo~nhẩm~nhanh~và~bảng~so~sánh.}},~
+        9.8/3/{\cn@tx{bkf3}{Khung~phác~thảo~có~lưới}}/{\cn@tx{bkg3}{Lưới~chấm,~ô~vuông~và~trục~tọa~độ~cho~bút~tay~hoặc~máy~tính~bảng.}},~
+        7.8/4/{\cn@tx{bkf4}{Tối~ưu~cho~iPad}}/{\cn@tx{bkg4}{Bookmark~và~mục~lục~bấm~được~trong~GoodNotes,~PDF~Expert.}}}{%
+      \begin{scope}[shift={(2.6cm,{\cn@fy*1cm})}]\cn@icon{\cn@fi}\end{scope}~
+      \node[anchor=south~west,text=cnPrimary,inner~sep=0pt,font=\sffamily\bfseries\fontsize{10.5pt}{12pt}\selectfont]~
+        at~(3.8cm,{\cn@fy*1cm+0.05cm})~{\cn@ft};~
+      \node[anchor=north~west,text=cnPrimary!75,text~width=14.5cm,align=left,inner~sep=0pt,~
+        font=\sffamily\fontsize{8.5pt}{11pt}\selectfont]~at~(3.8cm,{\cn@fy*1cm-0.1cm})~{\cn@fd};~
+      \draw[cnGrid,line~width=0.4pt]~(1.7cm,{\cn@fy*1cm-0.95cm})~--~(19.3cm,{\cn@fy*1cm-0.95cm});}%
+    % publishing strip: QR, website, price, barcode
+    \draw[cnPrimary,line~width=0.6pt]~(1.2cm,5.9cm)~--~(19.8cm,5.9cm);~
+    \tl_if_empty:NTF \l__cn_back_qr_url_tl
+      { \tl_set_eq:NN \l_tmpa_tl \l__cn_back_website_tl }
+      { \tl_set_eq:NN \l_tmpa_tl \l__cn_back_qr_url_tl }
+    \tl_if_empty:NF \l_tmpa_tl
+      {
+        \node[anchor=south~west,fill=white,inner~sep=3pt,rounded~corners=2pt]~
+          at~(1.7cm,1.8cm)~{\__cn_qr_render:nV {2.75cm} \l_tmpa_tl};~
+      }
+    \if_predicate:w \tl_if_empty_p:N \l__cn_back_website_tl \scan_stop:\else
+      \node[anchor=north~west,inner~sep=0pt,text=cnAccent,font=\sffamily\bfseries\fontsize{6pt}{7pt}\selectfont]~
+        at~(5.2cm,4.8cm)~{WEBSITE};~
+      \node[anchor=north~west,text~width=4.6cm,align=left,inner~sep=0pt,text=cnPrimary,~
+        font=\sffamily\bfseries\fontsize{10pt}{12pt}\selectfont]~at~(5.2cm,4.4cm)~{\l__cn_back_website_tl};~
+    \fi
+    \if_predicate:w \tl_if_empty_p:N \l__cn_back_price_tl \scan_stop:\else
+      \node[anchor=north~west,inner~sep=0pt,text=cnAccent,font=\sffamily\bfseries\fontsize{6pt}{7pt}\selectfont]~
+        at~(10.2cm,4.8cm)~{\cn@tx{bkprice}{GIÁ~BÌA}};~
+      \node[anchor=north~west,inner~sep=0pt,text=cnPrimary,font=\sffamily\bfseries\fontsize{15pt}{18pt}\selectfont]~
+        at~(10.2cm,4.4cm)~{\l__cn_back_price_tl};~
+    \fi
+    \if_predicate:w \tl_if_empty_p:N \l__cn_back_isbn_tl \scan_stop:\else
+      \fill[white]~(13.9cm,1.9cm)~rectangle~(19.3cm,5.0cm);~
+      \draw[cnPrimary,line~width=0.4pt]~(13.9cm,1.9cm)~rectangle~(19.3cm,5.0cm);~
+      \exp_args:NV \__cn_barcode_draw:n \l__cn_back_isbn_tl%
+      \node[inner~sep=0pt,text=cnPrimary,font=\sffamily\fontsize{6.5pt}{8pt}\selectfont]~
+        at~(16.6cm,2.35cm)~{ISBN~\l__cn_back_isbn_tl};~
+    \fi
+  \end{tikzpicture}}
+
+%% ----------------------------------------------------------------------
+%% 21. \cnbackcover{brand=,tagline=,price=,isbn=,website=}
+%% ----------------------------------------------------------------------
+\NewDocumentCommand \cnbackcover { m }
+  {
+    \tl_clear:N \l__cn_back_brand_tl
+    \tl_clear:N \l__cn_back_tagline_tl
+    \tl_clear:N \l__cn_back_price_tl
+    \tl_clear:N \l__cn_back_isbn_tl
+    \tl_clear:N \l__cn_back_website_tl
+    \tl_clear:N \l__cn_back_qr_url_tl
+    \keys_set:nn { notebook-07-cornell/back } { #1 }
+    \cn@backcover@build
+  }
+
+\newcommand\cn@backcover@build{%
+  \clearpage
+  \thispagestyle{empty}%
+  \bool_gset_false:N \g__cn_showframe_bool
+  \__cn_pdf_bookmark:nn{0}{Bìa~sau}%
+  \__cn_full_page_art:n { \cn@cover@back }
+  \bool_gset_true:N \g__cn_showframe_bool}
+
+%% ======================================================================
+%%  PHASE 6 -- edge index tabs and chapter divider pages
+%% ======================================================================
+\endinput

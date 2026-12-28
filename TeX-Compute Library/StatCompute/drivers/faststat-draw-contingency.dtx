@@ -1,0 +1,110 @@
+% \iffalse meta-comment
+% Part of faststat. Typeset through faststat.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a Contingency table}
+%
+% \cs{StatDrawContingency} draws a scatter plot sketch for paired data.
+%
+% \begin{function}{\faststat_contingency_draw:}
+%   \begin{syntax}
+%     \cs{faststat_contingency_draw:}
+%   \end{syntax}
+%   Called inside a read-only transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a Contingency table}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=faststat>
+\tl_new:N \l_@@_ctd_m_tl
+\tl_new:N \l_@@_ctd_b_tl
+\fp_new:N \l_@@_ctd_a_fp
+\fp_new:N \l_@@_ctd_z_fp
+\cs_new_protected:Npn \faststat_contingency_draw:
+  {
+    \@@_ct_read:
+    \tl_set:Ne \l_@@_ctd_m_tl { \tc_object_item:n { slope } }
+    \tl_set:Ne \l_@@_ctd_b_tl { \tc_object_item:n { intercept } }
+    \@@_view_range:NNN \l_@@_ct_x_seq \l_@@_ctd_a_fp \l_@@_ctd_z_fp
+    \fp_set_eq:NN \l_@@_view_xa_fp \l_@@_ctd_a_fp
+    \fp_set_eq:NN \l_@@_view_xb_fp \l_@@_ctd_z_fp
+    \seq_set_eq:NN \l_@@_ct_tmp_seq \l_@@_ct_y_seq
+    \str_if_eq:VnF \l_@@_ctd_m_tl { undefined }
+      {
+        \seq_put_right:Ne \l_@@_ct_tmp_seq { \@@_ctd_at:N \l_@@_ctd_a_fp }
+        \seq_put_right:Ne \l_@@_ct_tmp_seq { \@@_ctd_at:N \l_@@_ctd_z_fp }
+      }
+    \@@_view_range:NNN \l_@@_ct_tmp_seq \l_@@_view_ya_fp \l_@@_view_yb_fp
+    \@@_view_margin:NN \l_@@_view_xa_fp \l_@@_view_xb_fp
+    \@@_view_margin:NN \l_@@_view_ya_fp \l_@@_view_yb_fp
+    \tc_draw_aspect:n { 0.65 }
+    \tc_draw_begin:e
+      {
+        \fp_use:N \l_@@_view_xa_fp , \fp_use:N \l_@@_view_xb_fp ,
+        \fp_use:N \l_@@_view_ya_fp , \fp_use:N \l_@@_view_yb_fp
+      }
+    \tc_draw_axes:n { xy }
+    \str_if_eq:VnF \l_@@_ctd_m_tl { undefined } { \@@_ctd_line: }
+    \int_step_function:nN { \seq_count:N \l_@@_ct_w_seq } \@@_ctd_point:n
+    \tc_draw_end:
+  }
+\cs_new:Npn \@@_ctd_at:N #1
+  { \fp_eval:n { \l_@@_ctd_m_tl * #1 + \l_@@_ctd_b_tl } }
+\cs_new_protected:Npn \@@_ctd_line:
+  {
+    \tc_draw_segment:nee { curve }
+      {
+        ( \fp_use:N \l_@@_ctd_a_fp , \@@_ctd_at:N \l_@@_ctd_a_fp )
+      }
+      {
+        ( \fp_use:N \l_@@_ctd_z_fp , \@@_ctd_at:N \l_@@_ctd_z_fp )
+      }
+    \@@_view_text:ene
+      {
+        ( \fp_eval:n { ( \l_@@_view_xa_fp + \l_@@_view_xb_fp ) / 2 } ,
+          \fp_use:N \l_@@_view_yb_fp )
+      }
+      { above }
+      {
+        $ y = \@@_view_num:e { \l_@@_ctd_m_tl } x
+          \fp_compare:nNnF { \l_@@_ctd_b_tl } < { 0 } { + }
+          \@@_view_num:e { \l_@@_ctd_b_tl } $ ,
+        \c_space_tl $ r = \@@_ctd_corr: $
+      }
+  }
+\cs_new:Npn \@@_ctd_corr:
+  {
+    \str_if_eq:eeTF { \tc_object_item:n { corr } } { undefined }
+      { \exp_not:N \emptyset }
+      { \fp_eval:n { round ( \tc_object_item:n { corr } , 3 ) } }
+  }
+% A cell of the table is a point with its count.
+\cs_new_protected:Npn \@@_ctd_point:n #1
+  {
+    \int_compare:nNnT { \seq_item:Nn \l_@@_ct_w_seq {#1} } > { 0 }
+      {
+        \tc_draw_point:nen { point } { \@@_ctd_pair:n {#1} } { }
+        \seq_if_empty:NF \l_@@_ct_row_seq
+          {
+            \@@_view_text:ene { \@@_ctd_pair:n {#1} } { above~right }
+              { $ \seq_item:Nn \l_@@_ct_w_seq {#1} $ }
+          }
+      }
+  }
+\cs_new:Npn \@@_ctd_pair:n #1
+  {
+    ( \seq_item:Nn \l_@@_ct_x_seq {#1} ,
+      \seq_item:Nn \l_@@_ct_y_seq {#1} )
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

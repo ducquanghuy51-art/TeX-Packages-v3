@@ -1,0 +1,85 @@
+%% ol-proofs.sty -- topic-06-olympiad: chứng minh lồng nhau, ký hiệu Olympic
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ol-proofs}[2026/11/16 v3.1.1 topic-06-olympiad: proofs]
+
+%% --------------------------------------------------------------------------
+%% 7B. [BƯỚC 2] HỆ THỐNG CHỨNG MINH LỒNG NHAU: chungminh / claim / subproof
+%%     và bộ macro ký hiệu Olympic.
+%%     (Phần này ghi đè chungminh và nhanxet của Bước 1; mọi code khác giữ nguyên.)
+%% --------------------------------------------------------------------------
+
+% Tương thích ký hiệu cho nhánh XeLaTeX/LuaLaTeX (unicode-math thiếu một số tên của amssymb).
+\ol@ifpdftex{}{%
+  \providecommand{\blacksquare}{\mdlgblksquare}
+  \providecommand{\square}{\mdlgwhtsquare}
+  \providecommand{\lozenge}{\mdlgwhtlozenge}
+}
+
+% --- 7B.1 Chứng minh chính: vạch dọc 0.6pt chạy suốt, ngắt trang mượt, kết thúc bằng ■ crimson
+\newcommand{\ol@proofhead}[1]{{\itshape\bfseries\color{olSlate}#1\@addpunct{.}}\enspace}
+
+\newtcolorbox{ol@chungminh}[1][\proofname]{%
+  olymp box/minor,
+  frame hidden, interior hidden,
+  borderline west={0.6pt}{0pt}{olSlate!35},
+  left=11pt, right=0pt, top=3pt, bottom=3pt,
+  before upper={\par\noindent\renewcommand{\qedsymbol}{\textcolor{olCrimson}{\ensuremath{\blacksquare}}}%
+    \pushQED{\qed}\ol@proofhead{#1}\ignorespaces},
+  after upper={\popQED},
+}
+
+% [Phase 2.B] proof (amsthm) là bí danh của chungminh: cùng giao diện, \qedhere vẫn dùng được (\pushQED/\popQED).
+\renewenvironment{proof}[1][\proofname]{\ol@chungminh[#1]}{\endol@chungminh}
+
+% --- 7B.2 Khẳng định trung gian: tự đánh số, reset ở mỗi định lý/bổ đề/... mới
+\newtheoremstyle{olclaim}{0pt}{0pt}{\itshape}{0pt}%
+  {\bfseries\color{olNavy}}{.}{0.55em}{\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}
+\theoremstyle{olclaim}\newtheorem{olclaim}{\ol@tx{claim}{Khẳng định}}[olthm]
+\theoremstyle{plain}
+\renewcommand{\theolclaim}{\arabic{olclaim}}
+\NewDocumentCommand{\ol@resetclaim}{}{\setcounter{olclaim}{0}}
+
+\tcolorboxenvironment{olclaim}{
+  olymp box/minor, boxrule=0pt, frame hidden,
+  colback=olClaimBg,
+  enlarge left by=0.5cm, width=\linewidth-0.5cm,
+  left=9pt, right=8pt, top=5pt, bottom=5pt}
+
+% --- 7B.3 Chứng minh khẳng định: thụt lề 0.5cm, kết thúc bằng tam giác rỗng
+\newenvironment{olsubproof}[1][\ol@tx{claimproof}{Chứng minh khẳng định}]{%
+  \par\pushQED{\qed}%
+  \renewcommand{\qedsymbol}{\textcolor{olTeal}{\ensuremath{\triangle}}}%
+  \normalfont
+  \list{}{\setlength{\leftmargin}{0.5cm}\setlength{\rightmargin}{0pt}%
+          \setlength{\labelwidth}{0pt}\setlength{\labelsep}{0pt}%
+          \setlength{\itemindent}{0pt}\setlength{\listparindent}{0pt}%
+          \setlength{\parsep}{\parskip}\setlength{\itemsep}{0pt}%
+          \setlength{\topsep}{3pt plus 2pt minus 1pt}\setlength{\partopsep}{0pt}}%
+  \item[]\ol@subhead{#1}\ignorespaces
+}{%
+  \popQED\endlist\vspace{4pt plus 1pt}%
+}
+\newcommand{\ol@subhead}[1]{{\itshape\color{olTeal}#1\@addpunct{.}}\enspace}
+
+% --- 7B.4 Nhận xét (Remark): biểu tượng ▷ màu olTeal ở đầu đoạn
+\newtheoremstyle{olremarkB}{8pt}{8pt}{\upshape}{0pt}%
+  {\bfseries\itshape\color{olSlate}}{.}{0.55em}%
+  {\textcolor{olTeal}{\ensuremath{\triangleright}}\,\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}
+\theoremstyle{olremarkB}\newtheorem{ol@nhanxet}[olthm]{Nhận xét}
+\theoremstyle{plain}
+
+% --- 7B.5 Macro ký hiệu Olympic
+% Số học
+\newcommand{\olord}{\operatorname{ord}}            % \ord_p(a)
+\newcommand{\ollcm}{\operatorname{lcm}}            % \gcd, \pmod đã có sẵn từ LaTeX/amsmath
+\newcommand{\olvp}[1][p]{v_{#1}}                   % \vp(n) = v_p(n);  \vp[2](n) = v_2(n)
+\newcommand{\ollegendre}[2]{\left(\frac{#1}{#2}\right)}% ký hiệu Legendre
+% Hình học
+\newcommand{\olpow}{\mathcal{P}}                   % \pow_{K/(O)}: phương tích
+\newcommand{\olradaxis}{\operatorname{rad}}        % \radaxis(\omega_1,\omega_2): trục đẳng phương
+\newcommand{\olcrossratio}[4]{\left(#1,#2;#3,#4\right)}% tỉ số kép (A,B;C,D)
+\newcommand{\oldirectedangle}{\measuredangle}      % góc định hướng modulo \pi
+% Đại số & Tổ hợp (\deg đã có sẵn)
+\newcommand{\olcyc}{\sum_{\text{cyc}}}
+\newcommand{\olsym}{\sum_{\text{sym}}}
+\endinput

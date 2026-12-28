@@ -1,0 +1,578 @@
+%% cn-quickcheck.sty -- notebook-07-cornell: trang kiểm tra nhanh, phiếu trả lời, câu hỏi
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesExplPackage{cn-quickcheck}{2026/11/17}{3.0}{notebook-07-cornell: quickcheck}
+
+%% ----------------------------------------------------------------------
+%% 27. Settings, answer registry, helpers
+%% ----------------------------------------------------------------------
+
+\newcounter{cn@qc}
+\newsavebox\cn@oba \newsavebox\cn@obb \newsavebox\cn@obc \newsavebox\cn@obd
+
+\NewDocumentCommand \cn@qc@keys { m }
+  { \keys_set:nn { notebook-07-cornell/qc } { #1 } }
+
+% Keep the UTF-8 tokens intact until the selected cell is compared.
+\cs_new_protected:Npn \__cn_qc_tf_split:n #1
+  { \seq_set_split:Nnn \l__cn_tf_parts_seq { - } {#1} }
+
+\cs_new:Npn \__cn_qc_tf_item:n #1
+  { \seq_item:Nn \l__cn_tf_parts_seq {#1} }
+
+\cs_new:Npn \__cn_qc_tf_letter:n #1
+  {
+    \str_case:nnF {#1}
+      { {Đ}{D} {đ}{D} {D}{D} {d}{D} {S}{S} {s}{S} }
+      { }
+  }
+
+\cs_new_protected:Npn \__cn_qc_tf_code_to:Nn #1#2
+  {
+    \tl_set:Ne \l__cn_tf_value_tl { \__cn_qc_tf_item:n {#2} }
+    \tl_set:Ne #1
+      { \exp_args:NV \__cn_qc_tf_letter:n \l__cn_tf_value_tl }
+  }
+
+% Validate the entire response before filling the four numeric cells.
+% #2 receives the zero-based position and the printable token.
+\cs_new_protected:Npn \__cn_qc_render_short_ans:nn #1#2
+  {
+    \group_begin:
+      \tl_set:Ne \l__cn_short_answer_tl { \tl_to_str:n {#1} }
+      \regex_replace_all:nnN { \s+ } { } \l__cn_short_answer_tl
+      \regex_match:nVT { \A [-.,0-9]{1,4} \Z } \l__cn_short_answer_tl
+        {
+          \int_zero:N \l__cn_pos_int
+          \tl_map_inline:Nn \l__cn_short_answer_tl
+            {
+              #2 { \int_use:N \l__cn_pos_int }
+                { \str_if_eq:nnTF {##1} {-} {$-$} {##1} }
+              \int_incr:N \l__cn_pos_int
+            }
+        }
+    \group_end:
+  }
+\cs_generate_variant:Nn \regex_match:nnT { nV }
+
+\cs_generate_variant:Nn \prop_gput:Nnn { Nxn, Nxx, NxV }
+\cs_generate_variant:Nn \prop_get:NnNTF { Nx }
+\cs_new_protected:Npn \cn@qreset
+  {
+    \setcounter{cn@qc}{0}
+    \prop_gclear:N \g__cn_qc_page_answers_prop
+    \prop_gclear:N \g__cn_qc_page_forced_prop
+    \seq_gclear:N \g__cn_qc_zone_c_seq
+    \seq_gclear:N \g__cn_qc_zone_t_seq
+    \seq_gclear:N \g__cn_qc_zone_s_seq
+  }
+
+\cs_new_protected:Npn \__cn_qc_load_answer:n #1
+  {
+    \prop_get:NxNTF \g__cn_qc_page_answers_prop
+      {#1} \l__cn_qc_answer_tl { }
+      { \tl_clear:N \l__cn_qc_answer_tl }
+    \bool_set:Nn \l__cn_qc_show_bool
+      {
+        \str_if_eq_p:Vn \g__cn_mode_str { teacher }
+        || \exp_args:NNe \prop_if_in_p:Nn \g__cn_qc_page_forced_prop {#1}
+      }
+  }
+
+\cs_new_protected:Npn \__cn_qc_force_answer:nn #1#2
+  {
+    \prop_gput:Nxn \g__cn_qc_page_answers_prop {#1} {#2}
+    \prop_gput:Nxn \g__cn_qc_page_forced_prop {#1} { true }
+  }
+
+% The legacy zone argument is accepted as metadata. Bubble positions are
+% determined by the question number, including for calls without a zone.
+\cs_new_protected:Npn \__cn_qc_force_legacy:nnn #1#2#3
+  { \__cn_qc_force_answer:nn {#2} {#3} }
+
+\NewDocumentCommand \cn@qcfillbubble { o m m }
+  {
+    \IfNoValueTF {#1}
+      {
+        \regex_match:nnTF { \A \s* [0-9]+ \s* \Z } {#3}
+          {
+            \peek_meaning_ignore_spaces:NTF \c_group_begin_token
+              { \__cn_qc_force_legacy:nnn {#2} {#3} }
+              { \__cn_qc_force_answer:nn {#2} {#3} }
+          }
+          { \__cn_qc_force_answer:nn {#2} {#3} }
+      }
+      { \__cn_qc_force_answer:nn {#2} {#3} }
+  }
+
+%% ----------------------------------------------------------------------
+%% 28. \QCAnswerSheet: three-zone mini bubble sheet (origin = page lower-left)
+%% ----------------------------------------------------------------------
+\newcommand\cn@sbub[4]{% x, y (cm expressions), label, filled(0/1)
+  \ifnum#4=1~
+    \filldraw[fill=cnPrimary,draw=cnPrimary,line~width=0.5pt]~({(#1)*1cm},{(#2)*1cm})~circle~(0.2cm);~
+    \node[text=white,inner~sep=0pt,font=\sffamily\bfseries\fontsize{6pt}{7pt}\selectfont]~
+      at~({(#1)*1cm},{(#2)*1cm})~{#3};~
+  \else
+    \draw[cnPrimary!65,line~width=0.5pt]~({(#1)*1cm},{(#2)*1cm})~circle~(0.2cm);~
+    \node[text=cnMuted,inner~sep=0pt,font=\sffamily\bfseries\fontsize{6pt}{7pt}\selectfont]~
+      at~({(#1)*1cm},{(#2)*1cm})~{#3};~
+  \fi}
+
+\cs_new_protected:Npn \__cn_qc_sheet_cell:nn #1#2
+  {
+    \node[inner~sep=0pt,text=cnAccent,font=\sffamily\bfseries\fontsize{9pt}{10pt}\selectfont]
+      at~({\fp_eval:n {\l__cn_qc_sa_x_fp + \l__cn_qc_sa_dx_fp * (#1)}*1cm},{\fp_use:N \l__cn_qc_sa_y_fp*1cm})~{#2};
+  }
+
+\int_new:N \l__cn_qc_nc_int
+\int_new:N \l__cn_qc_nt_int
+\int_new:N \l__cn_qc_ns_int
+\int_new:N \l__cn_qc_cols_c_int
+\int_new:N \l__cn_qc_rows_c_int
+\int_new:N \l__cn_qc_cols_s_int
+\int_new:N \l__cn_qc_rows_s_int
+\fp_new:N \l__cn_qc_wavail_fp
+\fp_new:N \l__cn_qc_wc_fp
+\fp_new:N \l__cn_qc_wt_fp
+\fp_new:N \l__cn_qc_ws_fp
+\fp_new:N \l__cn_qc_wsum_fp
+\fp_new:N \l__cn_qc_xc_fp
+\fp_new:N \l__cn_qc_xt_fp
+\fp_new:N \l__cn_qc_xs_fp
+
+\cs_new_protected:Npn \__cn_qc_draw_standard_sheet:
+  {
+    \draw[cnPrimary,line~width=0.6pt,rounded~corners=4pt,fill=white]~(1.4cm,0.6cm)~rectangle~(19.5cm,4.4cm);~
+    \begin{scope}~
+      \clip[rounded~corners=4pt]~(1.4cm,0.6cm)~rectangle~(19.5cm,4.4cm);~
+      \fill[cnFaint]~(1.4cm,3.9cm)~rectangle~(19.5cm,4.4cm);~
+    \end{scope}~
+    \draw[cnPrimary,line~width=0.6pt,rounded~corners=4pt]~(1.4cm,0.6cm)~rectangle~(19.5cm,4.4cm);~
+    \draw[cnPrimary!50,line~width=0.4pt]~(1.4cm,3.9cm)~--~(19.5cm,3.9cm)~
+      (6.6cm,0.6cm)~--~(6.6cm,4.4cm)~(12.6cm,0.6cm)~--~(12.6cm,4.4cm);~
+    \foreach \cn@hx/\cn@ht in~{1.7/{I~·~TRẮC~NGHIỆM~ABCD~·~CÂU~1--4},~
+        6.9/{II~·~ĐÚNG~/~SAI~·~CÂU~5--6},~12.9/{III~·~TRẢ~LỜI~NGẮN~·~CÂU~7--8}}{%
+      \node[anchor=west,inner~sep=0pt,text=cnAccent,font=\sffamily\bfseries\fontsize{5.5pt}{6.5pt}\selectfont]~
+        at~({\cn@hx*1cm},4.15cm)~{\cn@ht};}%
+    \foreach \cn@q in~{1,2,3,4}{%
+      \__cn_qc_load_answer:n {\cn@q}%
+      \node[anchor=west,inner~sep=0pt,text=cnPrimary,font=\sffamily\bfseries\fontsize{6pt}{7pt}\selectfont]~
+        at~(1.7cm,{(3.4-(\cn@q-1)*0.72)*1cm})~{Câu~\cn@q};~
+      \foreach \cn@L [count=\cn@i from~0]~in~{A,B,C,D}{%
+        \def\cn@fill{0}%
+        \bool_if:NT \l__cn_qc_show_bool
+          { \str_if_eq:VVT \l__cn_qc_answer_tl \cn@L { \def\cn@fill{1} } }
+        \cn@sbub{3.1+0.8*\cn@i}{3.4-(\cn@q-1)*0.72}{\cn@L}{\cn@fill}}}%
+    \node[anchor=west,inner~sep=0pt,text=cnMuted,font=\sffamily\fontsize{4.5pt}{5.5pt}\selectfont]~
+      at~(1.7cm,0.82cm)~{Tô~kín~bóng~bằng~bút~chì~2B.};~
+    \foreach \cn@q/\cn@bx in~{5/7.5,6/10.3}{%
+      \__cn_qc_load_answer:n {\cn@q}
+      \exp_args:NV \__cn_qc_tf_split:n \l__cn_qc_answer_tl
+      \foreach \cn@c [count=\cn@j from~0]~in~{a,b,c,d}{%
+        \node[inner~sep=0pt,text=cnPrimary,font=\sffamily\bfseries\fontsize{6pt}{7pt}\selectfont]~
+          at~({(\cn@bx+0.62*\cn@j)*1cm},3.55cm)~{\cn@c};~
+        \__cn_qc_tf_code_to:Nn \cn@val { \cn@j + 1 }
+        \def\cn@fillD{0}\def\cn@fillS{0}%
+        \if_bool:N \l__cn_qc_show_bool
+          \if D\cn@val\relax\def\cn@fillD{1}\fi
+          \if S\cn@val\relax\def\cn@fillS{1}\fi
+        \fi
+        \cn@sbub{\cn@bx+0.62*\cn@j}{2.9}{Đ}{\cn@fillD}%
+        \cn@sbub{\cn@bx+0.62*\cn@j}{2.25}{S}{\cn@fillS}}%
+      \node[inner~sep=0pt,text=cnPrimary,font=\sffamily\bfseries\fontsize{6pt}{7pt}\selectfont]~
+        at~({(\cn@bx+0.93)*1cm},1.5cm)~{CÂU~\cn@q};}%
+    \foreach \cn@q/\cn@y in~{7/3.15,8/2.15}{%
+      \__cn_qc_load_answer:n {\cn@q}%
+      \node[anchor=west,inner~sep=0pt,text=cnPrimary,font=\sffamily\bfseries\fontsize{6pt}{7pt}\selectfont]~
+        at~(12.8cm,{\cn@y*1cm})~{Câu~\cn@q};~
+      \foreach \cn@k in~{0,1,2,3}{%
+        \draw[cnPrimary!65,line~width=0.5pt]~({(14.1+0.62*\cn@k)*1cm},{(\cn@y-0.25)*1cm})~rectangle~++(0.5cm,0.5cm);}%
+      \fp_set:Nn \l__cn_qc_sa_x_fp { 14.35 }
+      \fp_set:Nn \l__cn_qc_sa_dx_fp { 0.62 }
+      \fp_set:Nn \l__cn_qc_sa_y_fp { \cn@y }
+      \if_bool:N \l__cn_qc_show_bool
+        \exp_args:NV \__cn_qc_render_short_ans:nn \l__cn_qc_answer_tl
+          { \__cn_qc_sheet_cell:nn }%
+      \fi}%
+    \node[anchor=north~west,text~width=3.7cm,align=left,inner~sep=0pt,text=cnMuted,~
+      font=\sffamily\fontsize{4.5pt}{5.5pt}\selectfont]~at~(12.8cm,1.45cm)~
+      {Ô~đầu:~dấu~$-$~nếu~có~·~dấu~phẩy~chiếm~một~ô~·~còn~lại~là~chữ~số.};~
+    \bool_if:NT \g__cn_qc_notes_box_bool
+      {
+        \draw[cnWarn,dash~pattern=on~3pt~off~2pt,line~width=0.5pt,rounded~corners=3pt]~(16.75cm,0.8cm)~rectangle~(19.3cm,3.75cm);~
+        \node[text~width=2.3cm,align=center,inner~sep=0pt,text=cnWarn,font=\sffamily\bfseries\fontsize{5pt}{6pt}\selectfont]~
+          at~(18.03cm,3.45cm)~{TỰ~RÚT~KINH~NGHIỆM~/~LỖI~SAI~CẦN~TRÁNH};~
+        \foreach \cn@ly in~{2.75,2.25,1.75,1.25}{%
+          \draw[cnPrimary!40,line~width=0.5pt,dash~pattern=on~0.1pt~off~2.5pt,line~cap=round]~
+            (16.95cm,{\cn@ly*1cm})~--~(19.1cm,{\cn@ly*1cm});}
+      }
+  }
+
+\cs_new_protected:Npn \__cn_qc_draw_answersheet:
+  {
+    \int_set:Nn \l__cn_qc_nc_int { \seq_count:N \g__cn_qc_zone_c_seq }
+    \int_set:Nn \l__cn_qc_nt_int { \seq_count:N \g__cn_qc_zone_t_seq }
+    \int_set:Nn \l__cn_qc_ns_int { \seq_count:N \g__cn_qc_zone_s_seq }
+    \bool_if:nTF
+      {
+        \str_if_eq_p:Vn \g__cn_qc_sheet_layout_str { standard } ||
+        ( \int_compare_p:nNn { \l__cn_qc_nc_int + \l__cn_qc_nt_int + \l__cn_qc_ns_int } = { 0 } )
+      }
+      { \__cn_qc_draw_standard_sheet: }
+      {
+        \draw[cnPrimary,line~width=0.6pt,rounded~corners=4pt,fill=white]~(1.4cm,0.6cm)~rectangle~(19.5cm,4.4cm);~
+        \begin{scope}~
+          \clip[rounded~corners=4pt]~(1.4cm,0.6cm)~rectangle~(19.5cm,4.4cm);~
+          \fill[cnFaint]~(1.4cm,3.9cm)~rectangle~(19.5cm,4.4cm);~
+        \end{scope}~
+        \draw[cnPrimary,line~width=0.6pt,rounded~corners=4pt]~(1.4cm,0.6cm)~rectangle~(19.5cm,4.4cm);~
+        \draw[cnPrimary!50,line~width=0.4pt]~(1.4cm,3.9cm)~--~(19.5cm,3.9cm);~
+        % Available width for question zones (reserve 2.8cm if notes-box is shown)
+        \bool_if:NTF \g__cn_qc_notes_box_bool
+          { \fp_set:Nn \l__cn_qc_wavail_fp { 15.3 } }
+          { \fp_set:Nn \l__cn_qc_wavail_fp { 18.1 } }
+        % Desired nominal width per active zone
+        \int_compare:nNnTF { \l__cn_qc_nc_int } = { 0 }
+          { \fp_zero:N \l__cn_qc_wc_fp }
+          {
+            \int_compare:nNnTF { \l__cn_qc_nc_int } > { 5 }
+              { \fp_set:Nn \l__cn_qc_wc_fp { 7.6 } }
+              { \fp_set:Nn \l__cn_qc_wc_fp { 4.8 } }
+          }
+        \int_compare:nNnTF { \l__cn_qc_nt_int } = { 0 }
+          { \fp_zero:N \l__cn_qc_wt_fp }
+          { \fp_set:Nn \l__cn_qc_wt_fp { 0.4 + 2.5 * \l__cn_qc_nt_int } }
+        \int_compare:nNnTF { \l__cn_qc_ns_int } = { 0 }
+          { \fp_zero:N \l__cn_qc_ws_fp }
+          {
+            \int_compare:nNnTF { \l__cn_qc_ns_int } > { 4 }
+              { \fp_set:Nn \l__cn_qc_ws_fp { 6.6 } }
+              { \fp_set:Nn \l__cn_qc_ws_fp { 3.8 } }
+          }
+        \fp_set:Nn \l__cn_qc_wsum_fp { \l__cn_qc_wc_fp + \l__cn_qc_wt_fp + \l__cn_qc_ws_fp }
+        \fp_compare:nNnT { \l__cn_qc_wsum_fp } > { 0 }
+          {
+            \fp_set:Nn \l__cn_qc_wc_fp { \l__cn_qc_wc_fp * \l__cn_qc_wavail_fp / \l__cn_qc_wsum_fp }
+            \fp_set:Nn \l__cn_qc_wt_fp { \l__cn_qc_wt_fp * \l__cn_qc_wavail_fp / \l__cn_qc_wsum_fp }
+            \fp_set:Nn \l__cn_qc_ws_fp { \l__cn_qc_ws_fp * \l__cn_qc_wavail_fp / \l__cn_qc_wsum_fp }
+          }
+        \fp_set:Nn \l__cn_qc_xc_fp { 1.4 }
+        \fp_set:Nn \l__cn_qc_xt_fp { \l__cn_qc_xc_fp + \l__cn_qc_wc_fp }
+        \fp_set:Nn \l__cn_qc_xs_fp { \l__cn_qc_xt_fp + \l__cn_qc_wt_fp }
+        % Vertical dividers between active zones
+        \int_compare:nNnT { \l__cn_qc_nc_int } > { 0 }
+          {
+            \int_compare:nNnT { \l__cn_qc_nt_int + \l__cn_qc_ns_int } > { 0 }
+              { \draw[cnPrimary!50,line~width=0.4pt]~({\fp_use:N \l__cn_qc_xt_fp * 1cm},0.6cm)~--~({\fp_use:N \l__cn_qc_xt_fp * 1cm},4.4cm); }
+          }
+        \int_compare:nNnT { \l__cn_qc_nt_int } > { 0 }
+          {
+            \int_compare:nNnT { \l__cn_qc_ns_int } > { 0 }
+              { \draw[cnPrimary!50,line~width=0.4pt]~({\fp_use:N \l__cn_qc_xs_fp * 1cm},0.6cm)~--~({\fp_use:N \l__cn_qc_xs_fp * 1cm},4.4cm); }
+          }
+        % ---- Zone I: ABCD ----
+        \int_compare:nNnT { \l__cn_qc_nc_int } > { 0 }
+          {
+            \node[anchor=west,inner~sep=0pt,text=cnAccent,font=\sffamily\bfseries\fontsize{5.5pt}{6.5pt}\selectfont]~
+              at~({\fp_eval:n {\l__cn_qc_xc_fp + 0.25}*1cm},4.15cm)~
+              {\cn@tx{sheetmcq}{I~·~TRẮC~NGHIỆM~ABCD~(\int_use:N \l__cn_qc_nc_int~CÂU)}};~
+            \int_set:Nn \l__cn_qc_cols_c_int { \int_compare:nNnTF { \l__cn_qc_nc_int } > { 5 } { 2 } { 1 } }
+            \int_set:Nn \l__cn_qc_rows_c_int
+              { \int_div_truncate:nn { \l__cn_qc_nc_int + \l__cn_qc_cols_c_int - 1 } { \l__cn_qc_cols_c_int } }
+            \fp_set:Nn \l_tmpa_fp { min(0.72, 2.55 / \l__cn_qc_rows_c_int) } % dy_C
+            \fp_set:Nn \l_tmpb_fp { \l__cn_qc_wc_fp / \l__cn_qc_cols_c_int } % col_w
+            \seq_indexed_map_inline:Nn \g__cn_qc_zone_c_seq
+              {
+                \def\cn@q{##2}%
+                \int_set:Nn \l_tmpa_int { \int_div_truncate:nn { ##1 - 1 } { \l__cn_qc_rows_c_int } } % col
+                \int_set:Nn \l_tmpb_int { \int_mod:nn { ##1 - 1 } { \l__cn_qc_rows_c_int } } % row
+                \fp_set:Nn \l__cn_qc_sa_x_fp { \l__cn_qc_xc_fp + 0.22 + \l_tmpa_int * \l_tmpb_fp }
+                \fp_set:Nn \l__cn_qc_sa_y_fp { 3.55 - (0.35 * \l_tmpa_fp) - \l_tmpb_int * \l_tmpa_fp }
+                \__cn_qc_load_answer:n {##2}
+                \node[anchor=west,inner~sep=0pt,text=cnPrimary,font=\sffamily\bfseries\fontsize{6pt}{7pt}\selectfont]~
+                  at~({\fp_use:N \l__cn_qc_sa_x_fp * 1cm},{\fp_use:N \l__cn_qc_sa_y_fp * 1cm})~{\cn@tx{question}{Câu~##2}};~
+                \fp_set:Nn \l__cn_qc_sa_dx_fp
+                  { min(0.78, (\l_tmpb_fp - 1.45) / 3.4) }
+                \foreach \cn@L [count=\cn@i from~0]~in~{A,B,C,D}{%
+                  \def\cn@fill{0}%
+                  \bool_if:NT \l__cn_qc_show_bool
+                    { \str_if_eq:VVT \l__cn_qc_answer_tl \cn@L { \def\cn@fill{1} } }
+                  \cn@sbub{\fp_eval:n {\l__cn_qc_sa_x_fp + 1.18 + \cn@i * \l__cn_qc_sa_dx_fp}}{\fp_use:N \l__cn_qc_sa_y_fp}{\cn@L}{\cn@fill}}%
+              }
+            \node[anchor=west,inner~sep=0pt,text=cnMuted,font=\sffamily\fontsize{4.5pt}{5.5pt}\selectfont]~
+              at~({\fp_eval:n {\l__cn_qc_xc_fp + 0.22}*1cm},0.82cm)~{\cn@tx{sheetfill}{Tô~kín~bóng~bằng~bút~chì~2B.}};~
+          }
+        % ---- Zone II: Đúng / Sai ----
+        \int_compare:nNnT { \l__cn_qc_nt_int } > { 0 }
+          {
+            \node[anchor=west,inner~sep=0pt,text=cnAccent,font=\sffamily\bfseries\fontsize{5.5pt}{6.5pt}\selectfont]~
+              at~({\fp_eval:n {\l__cn_qc_xt_fp + 0.25}*1cm},4.15cm)~
+              {\cn@tx{sheettf}{II~·~ĐÚNG~/~SAI~(\int_use:N \l__cn_qc_nt_int~CÂU)}};~
+            \fp_set:Nn \l_tmpa_fp { \l__cn_qc_wt_fp / \l__cn_qc_nt_int } % block_w
+            \fp_set:Nn \l_tmpb_fp { min(0.62, (\l_tmpa_fp - 0.35) / 3.4) } % dx_t
+            \seq_indexed_map_inline:Nn \g__cn_qc_zone_t_seq
+              {
+                \def\cn@q{##2}%
+                \fp_set:Nn \l__cn_qc_sa_x_fp { \l__cn_qc_xt_fp + (##1 - 0.5) * \l_tmpa_fp - 1.5 * \l_tmpb_fp }
+                \__cn_qc_load_answer:n {##2}
+                \exp_args:NV \__cn_qc_tf_split:n \l__cn_qc_answer_tl
+                \foreach \cn@c [count=\cn@j from~0]~in~{a,b,c,d}{%
+                  \node[inner~sep=0pt,text=cnPrimary,font=\sffamily\bfseries\fontsize{6pt}{7pt}\selectfont]~
+                    at~({\fp_eval:n {\l__cn_qc_sa_x_fp + \l_tmpb_fp * \cn@j}*1cm},3.55cm)~{\cn@c};~
+                  \__cn_qc_tf_code_to:Nn \cn@val { \cn@j + 1 }
+                  \def\cn@fillD{0}\def\cn@fillS{0}%
+                  \if_bool:N \l__cn_qc_show_bool
+                    \if D\cn@val\relax\def\cn@fillD{1}\fi
+                    \if S\cn@val\relax\def\cn@fillS{1}\fi
+                  \fi
+                  \cn@sbub{\fp_eval:n {\l__cn_qc_sa_x_fp + \l_tmpb_fp * \cn@j}}{2.9}{\cn@tx{T}{Đ}}{\cn@fillD}%
+                  \cn@sbub{\fp_eval:n {\l__cn_qc_sa_x_fp + \l_tmpb_fp * \cn@j}}{2.25}{\cn@tx{F}{S}}{\cn@fillS}}%
+                \node[inner~sep=0pt,text=cnPrimary,font=\sffamily\bfseries\fontsize{6pt}{7pt}\selectfont]~
+                  at~({\fp_eval:n {\l__cn_qc_xt_fp + (##1 - 0.5) * \l_tmpa_fp}*1cm},1.5cm)~{\cn@tx{QUESTION}{CÂU~##2}};~
+              }
+          }
+        % ---- Zone III: Trả lời ngắn ----
+        \int_compare:nNnT { \l__cn_qc_ns_int } > { 0 }
+          {
+            \node[anchor=west,inner~sep=0pt,text=cnAccent,font=\sffamily\bfseries\fontsize{5.5pt}{6.5pt}\selectfont]~
+              at~({\fp_eval:n {\l__cn_qc_xs_fp + 0.22}*1cm},4.15cm)~
+              {\cn@tx{sheetshort}{III~·~TRẢ~LỜI~NGẮN~(\int_use:N \l__cn_qc_ns_int~CÂU)}};~
+            \int_set:Nn \l__cn_qc_cols_s_int { \int_compare:nNnTF { \l__cn_qc_ns_int } > { 4 } { 2 } { 1 } }
+            \int_set:Nn \l__cn_qc_rows_s_int
+              { \int_div_truncate:nn { \l__cn_qc_ns_int + \l__cn_qc_cols_s_int - 1 } { \l__cn_qc_cols_s_int } }
+            \fp_set:Nn \l_tmpa_fp { min(0.92, 2.30 / \l__cn_qc_rows_s_int) } % dy_S
+            \fp_set:Nn \l_tmpb_fp { \l__cn_qc_ws_fp / \l__cn_qc_cols_s_int } % col_w
+            \fp_set:Nn \l__cn_qc_sa_dx_fp { min(0.62, (\l_tmpb_fp - 1.45) / 3.85) }
+            \seq_indexed_map_inline:Nn \g__cn_qc_zone_s_seq
+              {
+                \int_set:Nn \l_tmpa_int { \int_div_truncate:nn { ##1 - 1 } { \l__cn_qc_rows_s_int } }
+                \int_set:Nn \l_tmpb_int { \int_mod:nn { ##1 - 1 } { \l__cn_qc_rows_s_int } }
+                \fp_set:Nn \l__cn_qc_sa_x_fp { \l__cn_qc_xs_fp + 0.20 + \l_tmpa_int * \l_tmpb_fp }
+                \fp_set:Nn \l__cn_qc_sa_y_fp { 3.55 - (0.38 * \l_tmpa_fp) - \l_tmpb_int * \l_tmpa_fp }
+                \__cn_qc_load_answer:n {##2}
+                \node[anchor=west,inner~sep=0pt,text=cnPrimary,font=\sffamily\bfseries\fontsize{6pt}{7pt}\selectfont]~
+                  at~({\fp_use:N \l__cn_qc_sa_x_fp * 1cm},{\fp_use:N \l__cn_qc_sa_y_fp * 1cm})~{\cn@tx{question}{Câu~##2}};~
+                \fp_set:Nn \l__cn_qc_sa_x_fp { \l__cn_qc_sa_x_fp + 1.15 }
+                \foreach \cn@k in~{0,1,2,3}{%
+                  \draw[cnPrimary!65,line~width=0.5pt]~
+                    ({\fp_eval:n {\l__cn_qc_sa_x_fp + \l__cn_qc_sa_dx_fp * \cn@k}*1cm},{\fp_eval:n {\l__cn_qc_sa_y_fp - 0.24}*1cm})~
+                    rectangle~++(0.48cm,0.48cm);}%
+                \fp_set:Nn \l__cn_qc_sa_x_fp { \l__cn_qc_sa_x_fp + 0.24 }
+                \if_bool:N \l__cn_qc_show_bool
+                  \exp_args:NV \__cn_qc_render_short_ans:nn \l__cn_qc_answer_tl
+                    { \__cn_qc_sheet_cell:nn }%
+                \fi
+              }
+            \node[anchor=west,inner~sep=0pt,text=cnMuted,font=\sffamily\fontsize{4.5pt}{5.5pt}\selectfont]~
+              at~({\fp_eval:n {\l__cn_qc_xs_fp + 0.20}*1cm},0.82cm)~
+              {\cn@tx{sheetcell}{Ô~đầu:~dấu~$-$~nếu~có~·~dấu~phẩy~chiếm~1~ô.}};~
+          }
+        % ---- Notes Box (optional) ----
+        \bool_if:NT \g__cn_qc_notes_box_bool
+          {
+            \draw[cnWarn,dash~pattern=on~3pt~off~2pt,line~width=0.5pt,rounded~corners=3pt]~(16.75cm,0.8cm)~rectangle~(19.3cm,3.75cm);~
+            \node[text~width=2.3cm,align=center,inner~sep=0pt,text=cnWarn,font=\sffamily\bfseries\fontsize{5pt}{6pt}\selectfont]~
+              at~(18.03cm,3.45cm)~{\cn@tx{sheetnotes}{TỰ~RÚT~KINH~NGHIỆM~/~LỖI~SAI~CẦN~TRÁNH}};~
+            \foreach \cn@ly in~{2.75,2.25,1.75,1.25}{%
+              \draw[cnPrimary!40,line~width=0.5pt,dash~pattern=on~0.1pt~off~2.5pt,line~cap=round]~
+                (16.95cm,{\cn@ly*1cm})~--~(19.1cm,{\cn@ly*1cm});}
+          }
+      }
+  }
+
+\newcommand\cn@qcanswersheet{%
+  \__cn_qc_draw_answersheet:}
+
+%% ----------------------------------------------------------------------
+%% 29. Page environment, banner, and the three question types
+%% ----------------------------------------------------------------------
+\newcommand\cn@bg@quick{%
+  \begin{tikzpicture}[overlay,cornell~artboard]~
+    \path[cornell~panel=cnPrimary,rounded~corners=4pt]~(1.4cm,27.65cm)~rectangle~(19.5cm,29.15cm);~
+    % stopwatch icon + badge with a vector bolt
+    \begin{scope}[shift={(1.8cm,28.78cm)}]~
+      \draw[cnPanelText,line~width=0.7pt]~(0,0)~circle~(0.17cm);~
+      \draw[cnPanelText,line~width=0.7pt]~(-0.06cm,0.17cm)~--~(0.06cm,0.17cm)~(0,0.17cm)~--~(0,0.25cm);~
+      \draw[cnWarn,line~width=0.7pt,line~cap=round]~(0,0)~--~(0.09cm,0.07cm);~
+    \end{scope}~
+    \node[anchor=west,cornell~panel=cnWarn,text=cnPanelText,rounded~corners=3pt,inner~xsep=5pt,inner~ysep=2pt,~
+      font=\sffamily\bfseries\fontsize{6pt}{7pt}\selectfont]~at~(2.25cm,28.8cm)~
+      {\hspace{9pt}\cn@tx{quickbadge}{10-MINUTE~QUICK~CHECK}};~
+    \fill[cnPanelText]~(2.48cm,28.92cm)~--~(2.40cm,28.78cm)~--~(2.46cm,28.78cm)~--~(2.43cm,28.68cm)~
+      --~(2.53cm,28.82cm)~--~(2.47cm,28.82cm)~--~cycle;~
+    \node[anchor=east,inner~sep=0pt,text=cnPanelText,font=\sffamily\bfseries\fontsize{6pt}{7pt}\selectfont]~
+      at~(\tl_if_empty:NTF \g__cn_qc_qr_url_tl {19.2cm} {17.85cm},28.8cm)~
+      {\cn@tx{quickresult}{THỰC~TẾ:~\rule[-1pt]{0.7cm}{0.4pt}\,phút~\rule[-1pt]{0.7cm}{0.4pt}\,giây\quad
+       ĐIỂM:~\rule[-1pt]{0.7cm}{0.4pt}\,/\,10}};~
+    \node[anchor=west,text~width=12.0cm,align=left,inner~sep=0pt,text=cnPanelText,~
+      font=\sffamily\bfseries\fontsize{9pt}{10.5pt}\selectfont]~at~(1.7cm,28.18cm)~
+      {\MakeUppercase{\l__cn_qc_title_tl}};~
+    \node[anchor=east,inner~sep=0pt,text=cnPanelWarn,font=\sffamily\bfseries\fontsize{6pt}{7pt}\selectfont]~
+      at~(\tl_if_empty:NTF \g__cn_qc_qr_url_tl {19.2cm} {17.85cm},28.18cm)~
+      {\cn@tx{quicktime}{THỜI~GIAN:~\l__cn_qc_time_tl\if_predicate:w \tl_if_empty_p:N \l__cn_qc_target_tl \scan_stop:\else\ \ ·~\ MỤC~TIÊU:~\l__cn_qc_target_tl\fi}};~
+    \tl_if_empty:NF \g__cn_qc_qr_url_tl
+      {
+        \node[anchor=east,fill=white,inner~sep=2pt,rounded~corners=2pt]~
+          at~(19.35cm,28.40cm)~{\__cn_qr_render:nV {1.15cm} \g__cn_qc_qr_url_tl};~
+      }
+    \str_if_eq:VnF \g__cn_qc_sheet_layout_str { none }
+      { \cn@qcanswersheet }
+    \if_bool:N \g__cn_tabs_bool\ifnum\int_use:N \g__cn_active_chapter_int >0~
+      \__cn_tabs_at_edge:nnn {\c__cn_art_width_dim}{\c__cn_art_height_dim}{\cn@tabs@marker}~
+    \fi\fi
+  \end{tikzpicture}}
+
+\newcommand\cn@qc@begin[1]{%
+  \clearpage
+  \tl_set:Nn \l__cn_qc_title_tl {KIỂM~TRA~NHANH}
+  \tl_set:Nn \l__cn_qc_time_tl {10~PHÚT}
+  \tl_clear:N \l__cn_qc_target_tl
+  \tl_gclear:N \g__cn_qc_qr_url_tl
+  \int_set:Nn \l__cn_qc_cols_int {2}%
+  \str_gset:Nn \g__cn_qc_sheet_layout_str { auto }%
+  \bool_gset_true:N \g__cn_qc_notes_box_bool
+  \cn@qc@keys{#1}%
+  \bool_gset_false:N \g__cn_showframe_bool
+  \str_gset:Nn \g__cn_pagekind_str { quick }%
+  \str_if_eq:VnTF \g__cn_qc_sheet_layout_str { none }
+    { \__cn_special_geometry:nnnn{2.2}{1.8}{1.4}{1.5} }
+    { \__cn_special_geometry:nnnn{2.2}{4.6}{1.4}{1.5} }%
+  \__cn_pdf_bookmark:nn{\int_use:N \g__cn_bookmark_level_int}{Quick~check:~\l__cn_qc_title_tl}%
+  \cn@qreset\stepcounter{cn@qcset}%
+  \ifnum\int_use:N \l__cn_qc_cols_int=2~\fontsize{10.95pt}{14.5pt}\selectfont\else\fontsize{10.95pt}{14.5pt}\selectfont\fi
+  \abovedisplayskip=3pt~\belowdisplayskip=3pt~
+  \abovedisplayshortskip=0pt~\belowdisplayshortskip=2pt~
+  \setlength\columnsep{14pt}\setlength\columnseprule{0.4pt}\def\columnseprulecolor{\color{cnGrid}}%
+  \ifnum\int_use:N \l__cn_qc_cols_int=2~\begin{multicols}{2}\fi}
+
+\newcommand\cn@qc@end{%
+  \ifnum\int_use:N \l__cn_qc_cols_int=2~\end{multicols}\fi
+  \normalsize
+  \setlength\columnseprule{0pt}\def\columnseprulecolor{}\setlength\columnsep{10pt}%
+  \par\clearpage
+  \restoregeometry
+  \bool_gset_true:N \g__cn_showframe_bool
+  \str_gset:Nn \g__cn_pagekind_str { notes }}
+
+\NewDocumentEnvironment{cn@quickcheck}{~O{}~}~
+  {~\cn@qc@begin{#1}~}~
+  {~\cn@qc@end }
+
+% (the question label is produced by \cn@qreg, see section 30)
+
+% (A) (B) (C) (D) vector bubbles; the correct one turns accent-coloured in teacher mode
+\newcommand\cn@qbubble[1]{%
+  \def\cn@tmp{#1}\bool_set_false:N \l__cn_qc_fill_bool
+  \if_predicate:w \str_if_eq_p:Vn \g__cn_mode_str { teacher } \scan_stop:\ifx\cn@curans\cn@tmp\bool_set_true:N \l__cn_qc_fill_bool\fi\fi
+  \tikz[baseline=-0.5ex]{%
+    \if_bool:N \l__cn_qc_fill_bool
+      \filldraw[fill=cnAccent,draw=cnAccent,line~width=0.5pt]~(0,0)~circle~(0.2cm);~
+      \node[text=white,inner~sep=0pt,font=\sffamily\bfseries\fontsize{6.5pt}{7pt}\selectfont]~at~(0,0)~{#1};~
+    \else
+      \draw[cnPrimary!65,line~width=0.5pt]~(0,0)~circle~(0.2cm);~
+      \node[text=cnPrimary!70,inner~sep=0pt,font=\sffamily\bfseries\fontsize{6.5pt}{7pt}\selectfont]~at~(0,0)~{#1};~
+    \fi}}~
+\newcommand\cn@qopt[2]{\cn@qbubble{#1}\,#2}
+
+% choose 4 / 2 / 1 columns from the widest option
+\newcommand\cn@qopts[4]{%
+  \sbox\cn@oba{\cn@qopt{A}{#1}}\sbox\cn@obb{\cn@qopt{B}{#2}}%
+  \sbox\cn@obc{\cn@qopt{C}{#3}}\sbox\cn@obd{\cn@qopt{D}{#4}}%
+  \dimen@=\wd\cn@oba
+  \ifdim\wd\cn@obb>\dimen@ \dimen@=\wd\cn@obb\fi
+  \ifdim\wd\cn@obc>\dimen@ \dimen@=\wd\cn@obc\fi
+  \ifdim\wd\cn@obd>\dimen@ \dimen@=\wd\cn@obd\fi
+  \ifdim\dimexpr4\dimen@+16pt\relax<\linewidth
+    \noindent\hbox to\linewidth{%
+      \hbox to~0.25\linewidth{\usebox\cn@oba\hss}\hbox to~0.25\linewidth{\usebox\cn@obb\hss}%
+      \hbox to~0.25\linewidth{\usebox\cn@obc\hss}\hbox to~0.25\linewidth{\usebox\cn@obd\hss}\hfil}\par
+  \else\ifdim\dimexpr2\dimen@+8pt\relax<\linewidth
+    \noindent\hbox to\linewidth{\hbox to~0.5\linewidth{\usebox\cn@oba\hss}%
+      \hbox to~0.5\linewidth{\usebox\cn@obb\hss}\hfil}\par\vspace{1pt}~
+    \noindent\hbox to\linewidth{\hbox to~0.5\linewidth{\usebox\cn@obc\hss}%
+      \hbox to~0.5\linewidth{\usebox\cn@obd\hss}\hfil}\par
+  \else
+    \noindent\parbox[t]{\linewidth}{\cn@qopt{A}{#1}}\par
+    \noindent\parbox[t]{\linewidth}{\cn@qopt{B}{#2}}\par
+    \noindent\parbox[t]{\linewidth}{\cn@qopt{C}{#3}}\par
+    \noindent\parbox[t]{\linewidth}{\cn@qopt{D}{#4}}\par
+  \fi\fi}
+
+% type 1: four-option multiple choice
+\NewDocumentCommand\cn@qcchoice{m~m~m~m~m~O{}}{%
+  \par\noindent\begin{minipage}{\linewidth}%
+    \cn@qreg{C}{#1}{#6}\cn@qstoreopts{#2}{#3}{#4}{#5}\def\cn@curans{#6}%
+    #1\par\vspace{2pt}%
+    \cn@qopts{#2}{#3}{#4}{#5}%
+  \end{minipage}\par\vspace{9pt}}
+
+% type 2: four true / false statements
+\newcommand\cn@tfbox[3]{%
+  \__cn_qc_tf_code_to:Nn \cn@vv {#3}
+  \bool_set_false:N \l__cn_qc_fill_bool
+  \if_predicate:w \str_if_eq_p:Vn \g__cn_mode_str { teacher } \scan_stop:\if#2\cn@vv\relax\bool_set_true:N \l__cn_qc_fill_bool\fi\fi
+  \tikz[baseline=-0.5ex]{%
+    \if_bool:N \l__cn_qc_fill_bool
+      \filldraw[fill=cnAccent,draw=cnAccent,line~width=0.5pt,rounded~corners=1.5pt]~(-0.23,-0.23)~rectangle~(0.23,0.23);~
+      \node[text=white,inner~sep=0pt,font=\sffamily\bfseries\fontsize{6.5pt}{7pt}\selectfont]~at~(0,0)~{#1};~
+    \else
+      \draw[cnPrimary!65,line~width=0.5pt,rounded~corners=1.5pt]~(-0.23,-0.23)~rectangle~(0.23,0.23);~
+      \node[text=cnPrimary!70,inner~sep=0pt,font=\sffamily\bfseries\fontsize{6.5pt}{7pt}\selectfont]~at~(0,0)~{#1};~
+    \fi}}~
+\newcommand\cn@tfrow[3]{%
+  \noindent\hbox to\linewidth{%
+    \parbox[t]{\dimexpr\linewidth-1.5cm\relax}{\raggedright\textbf{#1)}\enspace #2}\hfil
+    \cn@tfbox{Đ}{D}{#3}\kern4pt\cn@tfbox{S}{S}{#3}}\par\vspace{1pt}}~
+\NewDocumentCommand\cn@qctruefalse{m~m~m~m~m~O{}}{%
+  \par\noindent\begin{minipage}{\linewidth}%
+    \cn@qreg{T}{#1}{#6}\cn@qstoreopts{#2}{#3}{#4}{#5}%
+    \__cn_qc_tf_split:n {#6}
+    #1\par\vspace{2pt}%
+    \cn@tfrow{a}{#2}{1}\cn@tfrow{b}{#3}{2}%
+    \cn@tfrow{c}{#4}{3}\cn@tfrow{d}{#5}{4}%
+  \end{minipage}\par\vspace{9pt}}
+
+% type 3: short numeric answer with a dot-grid scratchpad and four answer squares
+\newcommand\cn@scratch[2]{%
+  \dim_set:Nn \l__cn_scratch_width_dim {#1}%
+  \begin{tikzpicture}~
+    \useasboundingbox (0,0)~rectangle~(\l__cn_scratch_width_dim,#2);~
+    \path[fill=white,draw=cnPrimary!35,line~width=0.5pt,rounded~corners=3pt]~(0,0)~rectangle~(\l__cn_scratch_width_dim,#2);~
+    \begin{scope}~
+      \clip[rounded~corners=3pt]~(0,0)~rectangle~(\l__cn_scratch_width_dim,#2);~
+      \__cn_grid_fill:nnn{dot}{\l__cn_scratch_width_dim}{#2}~
+    \end{scope}~
+    \node[anchor=north~west,fill=white,inner~sep=1.5pt,text=cnMuted,~
+      font=\sffamily\bfseries\fontsize{5pt}{6pt}\selectfont]~at~(4pt,{(#2)-1pt})~{NHÁP~NHANH};~
+  \end{tikzpicture}}~
+\cs_new_protected:Npn \__cn_qc_inline_cell:nn #1#2
+  {
+    \node[inner~sep=0pt,text=cnAccent,font=\sffamily\bfseries\fontsize{10pt}{11pt}\selectfont]
+      at~({(0.3+0.66*#1)*1cm},0.3cm)~{#2};
+  }
+
+\newcommand\cn@sabox{%
+  \begin{tikzpicture}~
+    \useasboundingbox (0,0)~rectangle~(2.58cm,0.6cm);~
+    \foreach \cn@k in~{0,1,2,3}{%
+      \draw[cnPrimary!70,line~width=0.6pt,rounded~corners=1.5pt]~({\cn@k*0.66cm},0)~rectangle~++(0.6cm,0.6cm);}%
+    \node[anchor=south~west,inner~sep=0pt,text=cnAccent,font=\sffamily\bfseries\fontsize{5pt}{6pt}\selectfont]~
+      at~(0,0.68cm)~{\cn@tx{shortanswer}{ĐÁP~SỐ}};~
+    \if_predicate:w \str_if_eq_p:Vn \g__cn_mode_str { teacher } \scan_stop:
+      \exp_args:NV \__cn_qc_render_short_ans:nn \cn@curans
+        { \__cn_qc_inline_cell:nn }%
+    \fi
+  \end{tikzpicture}}~
+\NewDocumentCommand\cn@qcshortanswer{m~O{}~O{2.2cm}}{%
+  \par\noindent\begin{minipage}{\linewidth}%
+    \cn@qreg{S}{#1}{#2}\def\cn@curans{#2}%
+    #1\par\vspace{3pt}%
+    \noindent\hbox to\linewidth{\cn@scratch{\dimexpr\linewidth-3.0cm\relax}{#3}\hfil\cn@sabox}%
+  \end{minipage}\par\vspace{9pt}}
+
+%% ======================================================================
+%%  PHASE 9 -- solutions captured into an answer-key appendix, two-way links
+%% ======================================================================
+
+\newcounter{cn@qcset}
+\endinput

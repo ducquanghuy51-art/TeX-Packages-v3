@@ -1,0 +1,218 @@
+%% cn-graphs.sty -- notebook-07-cornell: khung vẽ đồ thị, bảng biến thiên, hình học, chỗ trống
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesExplPackage{cn-graphs}{2026/11/17}{3.0}{notebook-07-cornell: graphs}
+
+%% ----------------------------------------------------------------------
+%% 12. \cngraphsketchpad[width=,height=,axis=true|false,label=]
+%% ----------------------------------------------------------------------
+
+\NewDocumentCommand \cngraphsketchpad { O{} }
+  {
+    \group_begin:
+      \dim_set:Nn \l__cn_gsp_width_dim {6cm} \dim_set:Nn \l__cn_gsp_height_dim {5cm}
+      \bool_set_true:N \l__cn_gsp_axis_bool
+      \tl_clear:N \l__cn_gsp_label_tl
+      \keys_set:nn { notebook-07-cornell/gsp } { #1 }
+      \dim_set:Nn \l__cn_gsp_width_dim
+        { \dim_min:nn { \l__cn_gsp_width_dim } { \linewidth - 4pt } }
+      \cn@gsp@draw
+    \group_end:
+  }
+
+\newcommand\cn@gsp@draw{%
+  \begin{tikzpicture}[baseline={(0,{-\l__cn_gsp_height_dim/2})}]~
+    \path[fill=white,draw=cnGrid!80!cnPrimary,line~width=0.6pt,rounded~corners=3pt]~
+      ({-\l__cn_gsp_width_dim/2},{-\l__cn_gsp_height_dim/2})~rectangle~({\l__cn_gsp_width_dim/2},{\l__cn_gsp_height_dim/2});~
+    \begin{scope}~
+      \clip[rounded~corners=3pt]~
+        ({-\l__cn_gsp_width_dim/2},{-\l__cn_gsp_height_dim/2})~rectangle~({\l__cn_gsp_width_dim/2},{\l__cn_gsp_height_dim/2});~
+      \draw[cnGrid!50,line~width=0.15pt,step=1mm]
+        ({-\l__cn_gsp_width_dim/2},{-\l__cn_gsp_height_dim/2})~grid~
+        ({\l__cn_gsp_width_dim/2},{\l__cn_gsp_height_dim/2});
+      \draw[cnGrid,line~width=0.3pt,step=5mm]
+        ({-\l__cn_gsp_width_dim/2},{-\l__cn_gsp_height_dim/2})~grid~
+        ({\l__cn_gsp_width_dim/2},{\l__cn_gsp_height_dim/2});
+      \draw[cnGridStrong,line~width=0.3pt,step=10mm]
+        ({-\l__cn_gsp_width_dim/2},{-\l__cn_gsp_height_dim/2})~grid~
+        ({\l__cn_gsp_width_dim/2},{\l__cn_gsp_height_dim/2});
+    \end{scope}~
+    % Oxy axes
+    \if_bool:N \l__cn_gsp_axis_bool
+      \pgfmathtruncatemacro\cn@gnxd{floor(\l__cn_gsp_width_dim/2/1cm+0.001)}%
+      \pgfmathtruncatemacro\cn@gnyd{floor(\l__cn_gsp_height_dim/2/1cm+0.001)}%
+      \draw[cnPrimary,line~width=0.6pt,-{Stealth[length=4pt,width=3.5pt]}]~
+        ({-\l__cn_gsp_width_dim/2+3pt},0)~--~({\l__cn_gsp_width_dim/2-3pt},0)~
+        node[anchor=north~east,inner~sep=2pt,font=\scriptsize]~{$x$};~
+      \draw[cnPrimary,line~width=0.6pt,-{Stealth[length=4pt,width=3.5pt]}]~
+        (0,{-\l__cn_gsp_height_dim/2+3pt})~--~(0,{\l__cn_gsp_height_dim/2-3pt})~
+        node[anchor=east,inner~sep=2pt,font=\scriptsize]~{$y$};~
+      \node[anchor=north~east,inner~sep=1.5pt,font=\scriptsize]~at~(0,0)~{$O$};~
+      \ifnum\cn@gnxd>0~
+        \foreach \cn@i in~{1,...,\cn@gnxd}{%
+          \draw[cnPrimary,line~width=0.4pt]~({\cn@i*1cm},-1.6pt)~--~({\cn@i*1cm},1.6pt);~
+          \draw[cnPrimary,line~width=0.4pt]~({-\cn@i*1cm},-1.6pt)~--~({-\cn@i*1cm},1.6pt);}%
+      \fi
+      \ifnum\cn@gnyd>0~
+        \foreach \cn@j in~{1,...,\cn@gnyd}{%
+          \draw[cnPrimary,line~width=0.4pt]~(-1.6pt,{\cn@j*1cm})~--~(1.6pt,{\cn@j*1cm});~
+          \draw[cnPrimary,line~width=0.4pt]~(-1.6pt,{-\cn@j*1cm})~--~(1.6pt,{-\cn@j*1cm});}%
+      \fi
+    \fi
+    \if_predicate:w \tl_if_empty_p:N \l__cn_gsp_label_tl \scan_stop:\else
+      \node[anchor=north~west,inner~sep=2pt,fill=white,~
+        font=\sffamily\fontsize{6.5pt}{8pt}\selectfont\bfseries,text=cnAccent]~
+        at~({-\l__cn_gsp_width_dim/2+4pt},{\l__cn_gsp_height_dim/2-3pt})~{\l__cn_gsp_label_tl};~
+    \fi
+  \end{tikzpicture}}
+
+%% ----------------------------------------------------------------------
+%% 12b. \cnvariationcard[title=,x=,signs=,values=,student-blank=true|false]
+%% ----------------------------------------------------------------------
+\seq_new:N \l__cn_var_x_seq
+\seq_new:N \l__cn_var_fp_seq
+\seq_new:N \l__cn_var_fx_seq
+\NewDocumentCommand \cnvariationcard { O{} }
+  {
+    \group_begin:
+      \tl_set:Nn \l__cn_var_title_tl { \cn@tx{vartitle}{Bảng~biến~thiên} }
+      \seq_clear:N \l__cn_var_x_seq
+      \seq_clear:N \l__cn_var_fp_seq
+      \seq_clear:N \l__cn_var_fx_seq
+      \bool_set_true:N \l__cn_var_student_blank_bool
+      \keys_set:nn { notebook-07-cornell/variation } { #1 }
+      \begin{tcolorbox}[enhanced,sharp~corners,colback=white,colframe=cnGrid,boxrule=0.6pt,
+        cornell~formula~rail=2.5pt,left=10pt,right=8pt,top=6pt,bottom=6pt,before~skip=6pt,after~skip=6pt,
+        title={\l__cn_var_title_tl},fonttitle=\sffamily\bfseries\small,coltitle=cnPrimary,
+        colbacktitle=cnFaint,titlerule=0.4pt]
+        \bool_set:Nn \l_tmpa_bool
+          {
+            \str_if_eq_p:Vn \g__cn_mode_str { student } &&
+            \l__cn_var_student_blank_bool
+          }
+        \int_set:Nn \l_tmpa_int { \seq_count:N \l__cn_var_x_seq }
+        \fp_set:Nn \l_tmpa_fp { \dim_to_decimal_in_unit:nn { \linewidth - 4pt } { 1cm } }
+        \fp_set:Nn \l_tmpb_fp { (\l_tmpa_fp - 1.5) / max(\l_tmpa_int - 1, 1) }
+        \noindent\begin{tikzpicture}
+          \draw[cnPrimary,line~width=0.6pt]~(0,0)~rectangle~(\fp_use:N \l_tmpa_fp*1cm,3.0cm);
+          \draw[cnPrimary!60,line~width=0.4pt]~(1.5cm,0)~--~(1.5cm,3.0cm)
+            (0,2.3cm)~--~(\fp_use:N \l_tmpa_fp*1cm,2.3cm)
+            (0,1.6cm)~--~(\fp_use:N \l_tmpa_fp*1cm,1.6cm);
+          \node[font=\small] at (0.75cm,2.65cm) {$x$};
+          \node[font=\small] at (0.75cm,1.95cm) {$f'(x)$};
+          \node[font=\small] at (0.75cm,0.80cm) {$f(x)$};
+          \seq_indexed_map_inline:Nn \l__cn_var_x_seq
+            {
+              \fp_set:Nn \l_tmpc_fp { 1.5 + (##1 - 1) * \l_tmpb_fp }
+              \int_compare:nNnTF { ##1 } = { 1 }
+                { \node[anchor=west,font=\scriptsize] at ({\fp_eval:n {\l_tmpc_fp+0.12}*1cm},2.65cm) {$##2$}; }
+                {
+                  \int_compare:nNnTF { ##1 } = { \l_tmpa_int }
+                    { \node[anchor=east,font=\scriptsize] at ({\fp_eval:n {\l_tmpc_fp-0.12}*1cm},2.65cm) {$##2$}; }
+                    {
+                      \node[font=\scriptsize] at ({\fp_use:N \l_tmpc_fp*1cm},2.65cm) {$##2$};
+                      \node[font=\scriptsize] at ({\fp_use:N \l_tmpc_fp*1cm},1.95cm) { \bool_if:NTF \l_tmpa_bool { \dots } { $0$ } };
+                    }
+                }
+            }
+          \seq_indexed_map_inline:Nn \l__cn_var_fp_seq
+            {
+              \fp_set:Nn \l_tmpc_fp { 1.5 + (##1 - 0.5) * \l_tmpb_fp }
+              \node[font=\small\bfseries,text=cnAccent] at ({\fp_use:N \l_tmpc_fp*1cm},1.95cm)
+                { \bool_if:NTF \l_tmpa_bool { \dots } { $##2$ } };
+            }
+          \seq_indexed_map_inline:Nn \l__cn_var_fx_seq
+            {
+              \fp_set:Nn \l_tmpc_fp { 1.5 + (##1 - 1) * \l_tmpb_fp }
+              \bool_if:NTF \l_tmpa_bool
+                {
+                  \node[font=\scriptsize,text=cnMuted] at
+                    ({\fp_eval:n {\int_compare:nNnTF {##1}={1} {\l_tmpc_fp+0.35} {\int_compare:nNnTF {##1}={\l_tmpa_int} {\l_tmpc_fp-0.35} {\l_tmpc_fp}}}*1cm},0.80cm)
+                    {\dots};
+                }
+                {
+                  \node[font=\scriptsize] at
+                    ({\fp_eval:n {\int_compare:nNnTF {##1}={1} {\l_tmpc_fp+0.35} {\int_compare:nNnTF {##1}={\l_tmpa_int} {\l_tmpc_fp-0.35} {\l_tmpc_fp}}}*1cm},0.80cm)
+                    {$##2$};
+                }
+            }
+        \end{tikzpicture}
+      \end{tcolorbox}
+    \group_end:
+  }
+
+%% ----------------------------------------------------------------------
+%% 12c. \cngeopad & \cngeosplit: khung vẽ hình, và khung vẽ cạnh lời
+%% ----------------------------------------------------------------------
+\NewDocumentCommand \cngeopad { O{} +m }
+  {
+    \group_begin:
+      \dim_set:Nn \l__cn_geo_width_dim { 5.5cm }
+      \dim_set:Nn \l__cn_geo_height_dim { 5cm }
+      \str_set:Nn \l__cn_geo_grid_str { dot }
+      \tl_clear:N \l__cn_geo_label_tl
+      \tl_clear:N \l__cn_geo_setup_tl
+      \tl_clear:N \l__cn_geo_teacher_overlay_tl
+      \tl_clear:N \l__cn_geo_student_overlay_tl
+      \keys_set:nn { notebook-07-cornell/geopad } { #1 }
+      \dim_set:Nn \l__cn_geo_width_dim
+        { \dim_min:nn { \l__cn_geo_width_dim } { \linewidth - 4pt } }
+      \tl_if_empty:NF \l__cn_geo_setup_tl { \tl_use:N \l__cn_geo_setup_tl }
+      \begin{tikzpicture}[baseline={(0,{-\l__cn_geo_height_dim/2})}]
+        \path[fill=white,draw=cnGrid!80!cnPrimary,line~width=0.6pt,rounded~corners=3pt]~
+          (0,0)~rectangle~(\l__cn_geo_width_dim,\l__cn_geo_height_dim);
+        \begin{scope}
+          \clip[rounded~corners=3pt]~(0,0)~rectangle~(\l__cn_geo_width_dim,\l__cn_geo_height_dim);
+          \str_if_eq:VnT \l__cn_geo_grid_str { dot }
+            { \__cn_grid_fill:nnn { dot } { \l__cn_geo_width_dim } { \l__cn_geo_height_dim } }
+          \begin{scope}[shift={({\l__cn_geo_width_dim/2},{\l__cn_geo_height_dim/2})}]
+            #2
+            \str_if_eq:VnTF \g__cn_mode_str { teacher }
+              { \tl_if_empty:NF \l__cn_geo_teacher_overlay_tl { \tl_use:N \l__cn_geo_teacher_overlay_tl } }
+              { \tl_if_empty:NF \l__cn_geo_student_overlay_tl { \tl_use:N \l__cn_geo_student_overlay_tl } }
+          \end{scope}
+        \end{scope}
+        \tl_if_empty:NF \l__cn_geo_label_tl
+          {
+            \node[anchor=north~west,inner~sep=2pt,fill=white,
+              font=\sffamily\fontsize{6.5pt}{8pt}\selectfont\bfseries,text=cnAccent]
+              at~(4pt,{\l__cn_geo_height_dim-3pt})~{\l__cn_geo_label_tl};
+          }
+      \end{tikzpicture}
+    \group_end:
+  }
+
+\NewDocumentCommand \cngeosplit { O{} +m +m }
+  {
+    \group_begin:
+      \par\noindent
+      \begin{minipage}[c]{0.47\linewidth}\centering
+        \cngeopad[width=\linewidth,#1]{#2}
+      \end{minipage}\hfill
+      \begin{minipage}[c]{0.50\linewidth}\raggedright
+        #3
+      \end{minipage}\par
+    \group_end:
+  }
+
+%% ----------------------------------------------------------------------
+%% 13. \cnfillblank[<width>]{<hidden answer>}   (mode = student | teacher)
+%% ----------------------------------------------------------------------
+\newsavebox\cn@bx
+\NewDocumentCommand\cnfillblank{O{3cm}~m}{%
+  \leavevmode
+  \dim_set:Nn \l__cn_fill_width_dim {#1}%
+  \if_predicate:w \str_if_eq_p:Vn \g__cn_mode_str { teacher } \scan_stop:
+    \sbox\cn@bx{\color{cnAccent}\itshape #2\/}%
+    \ifdim\wd\cn@bx>\dimexpr\l__cn_fill_width_dim-8pt\relax
+      \dim_set:Nn \l__cn_fill_width_dim {\dimexpr\wd\cn@bx+8pt\relax}%
+    \fi
+    \rlap{\hbox to\l__cn_fill_width_dim{\color{cnPrimary!45}\dotfill}}%
+    \hbox to\l__cn_fill_width_dim{\hss\raisebox{\dimexpr\dp\cn@bx+2.5pt\relax}{\usebox\cn@bx}\hss}%
+  \else
+    \hbox to\l__cn_fill_width_dim{\color{cnPrimary!45}\dotfill}%
+  \fi}
+
+%% ======================================================================
+%%  PHASE 3 -- index / progress page, flashcards, comparison tables, PDF
+%% ======================================================================
+\endinput

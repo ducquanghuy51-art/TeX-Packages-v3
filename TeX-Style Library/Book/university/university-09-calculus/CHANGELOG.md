@@ -1,0 +1,15 @@
+# Changelog
+
+Tất cả các thay đổi đáng chú ý của dự án được ghi nhận tại đây.
+
+## [Unreleased]
+- Người viết chỉ dùng `Book*` và thành phần riêng của gói. Lệnh trùng `Book*` hoặc chỉ phục vụ dàn trang thành nội bộ (`\calcet@…`); danh sách công khai còn lại ở `docs/api-reference.md`.
+- `examples/showcase.tex` viết lại bằng `Book*`; bản cũ thành bài thử `tests/cases/native.tex`, trang in không đổi.
+- Khối bài riêng của gói nhận `BookQuestion`; đáp án kiểm tra nhanh theo `mode` của `tsbook`.
+- Xóa hồ sơ duyệt cũ, bộ kiểm riêng và kế hoạch cũ của gói; bản in không đổi. README theo mẫu chung của thư viện.
+- Tên style và thư mục đổi thành `university-09-calculus`; `tsstyle` và `tctheme` đổi theo. Tên cũ trong `style=` không còn nhận; tên gói LaTeX không đổi.
+- Bảy tùy chọn chung `mode`, `output`, `theme`, `locale`, `paper`, `fonts`, `draft` đọc thẳng qua `tsoptions` của lõi; chép gói sang máy khác thì chép kèm `core/modules/tsoptions.sty`. Tên cũ không còn nhận: `print`/`screen` → `output=`, `solutions=on/off` → `mode=teacher/student`, `lang=english/vietnamese` → `locale=en/vi`, `fonts=libre` → `free`, bỏ `final`.
+- Tên gói LaTeX trùng tên style: `\documentclass{university-09-calculus}` thay cho `calcet`. Mọi tệp mô-đun, lệnh, môi trường, bộ đếm, màu bắt đầu bằng tiền tố `calcet`, sau tiền tố viết chữ thường (`\biography` → `\calcetbiography`, `\biographycredit` → `\calcetbiographycredit`). Tên cũ không còn nhận; bảng tên hiện hành ở `docs/api-map.json`.
+- Khởi tạo từ `_template-book-project`.
+- Nối với lõi `tsbook` 2.0: `\documentclass[style=calcet]{tsbook}`. Thay adapter v1: bỏ `\BookTitlePage`, `\BookItem`; `\BookQuestion{...}` thành môi trường `BookQuestion`.
+- Thêm theme `calcet` cho hình của TeX-Compute (`src/def/tctheme-calcet.code.tex`): màu và nét hình của gói.
