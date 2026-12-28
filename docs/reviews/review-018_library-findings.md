@@ -45,7 +45,7 @@ Gặp khi dựng 27 lệnh `Book*` và demo đề thi ở cả 14 kiểu sách.
 | S-01 | A | school-12-igcse-math | `BookObjectives` và `BookNote` đặt ở lề và đợi đoạn văn kế tiếp. Nếu sang trang mà chưa có đoạn văn nào thì khung trôi sang chỗ khác: trong lần thử, khung mục tiêu hiện sau 3 trang, cạnh một định nghĩa không liên quan | chạy | `igc-sidenotes.sty:92`–`:103`: trước khi sang trang, nếu còn khung đang đợi thì in ra ngay | |
 | S-02 | C | school-13-secondary-math | Trong khung bài tập, chữ của câu hỏi có điểm chạy sát mép phải khung, trong khi mép trái có khoảng đệm | chạy | Đối chiếu thiết kế gốc; nếu không cố ý thì thêm đệm phải | |
 | S-03 | C | exam-04-thpt, notebook-07-cornell | Câu `type=short` khi bật in đáp án vẫn in thêm hàng ô trống để điền | chạy | Đã in đáp án thì bỏ hàng ô, hoặc điền đáp án vào ô | |
-| S-04 | B | school-12-igcse-math | Không có `\mathbb`: viết $\mathbb R$ là lỗi biên dịch. 13 kiểu kia đều có, nên đổi sang kiểu này thì tài liệu hỏng | chạy | Nạp `amssymb`, hoặc để lõi `tsbook` bảo đảm bộ ký hiệu toán chung cho mọi kiểu | |
+| S-04 | B | school-12-igcse-math | Không nạp `amsmath` và `amssymb`: `\mathbb`, `\dfrac` là lỗi biên dịch, và mọi lệnh khác của hai gói này cũng thiếu. Demo đề thi dựng được ở 13 kiểu kia, nên đổi sang kiểu này thì tài liệu hỏng | chạy, mã | Nạp hai gói đó, hoặc để lõi `tsbook` bảo đảm bộ lệnh toán chung cho mọi kiểu | |
 | S-05 | C | university-01-stewart | Câu hỏi có cả `level` và `marks` mà lời chỉ một dòng: nhãn ở lề của câu sau đè lên số điểm của câu trước | chạy | Giữ chiều cao tối thiểu của câu bằng nhãn ở lề | |
 
 ## 3. Tài liệu
