@@ -34,7 +34,9 @@ function side(area, here) {
   const posts = group("Đọc trước", index.pages.filter((p) => p.area === area).map((p) => item(`/${area}/${p.id}`, p.title, here)));
   let body = posts;
   if (area === "tinh-toan") {
-    body += index.compute.filter((p) => p.ready).map((p) => group(p.meaning, p.objects.map((o) => item(`/tinh-toan/${p.name}/${o.name}`, o.meaning, here)))).join("");
+    const now = index.compute.find((p) => p.name === here.split("/")[2]);
+    if (now) body += group(now.meaning, now.objects.map((o, i) => item(`/tinh-toan/${now.name}/${o.name}`, o.meaning, here === `/tinh-toan/${now.name}` && !i ? `/tinh-toan/${now.name}/${o.name}` : here)));
+    body += group(now ? "Gói khác" : "Các gói", index.compute.filter((p) => p.ready && p !== now).map((p) => item(`/tinh-toan/${p.name}/${p.objects[0].name}`, p.meaning, here)));
     body += group("Tất cả", [item("/tinh-toan", "Danh sách các gói", here)]);
   }
   if (area === "kieu-sach") {
@@ -93,7 +95,7 @@ ${GUIDE.data.index.compute.map((p) => `<li><div><h2>${esc(p.meaning)}</h2><p><co
 function figure(name, x, theme = "page") {
   const image = x.images[theme];
   if (!image) return '<p class="none">Chưa có kết quả: bản này dựng không qua TeX.</p>';
-  return `<img src="img/${name}/${image[0]}" width="${Math.round(image[1] * 1.45)}" height="${Math.round(image[2] * 1.45)}" alt="Kết quả: ${esc(x.title)}">`;
+  return `<img src="img/${name}/${image[0]}" width="${Math.round(image[1] * 1.45)}" height="${Math.round(image[2] * 1.45)}" alt="Kết quả: ${esc(x.title)}" loading="lazy">`;
 }
 function example(name, x) {
   const themes = Object.keys(x.images).filter((t) => t !== "page");
@@ -103,6 +105,12 @@ function example(name, x) {
 <div><div class="cap"><span>Kết quả</span>${themes.length ? `<label>Màu hình <select data-theme><option value="page">như tài liệu</option>${themes.map((t) => `<option value="${t}">${labels[t] || t}</option>`).join("")}</select></label>` : ""}</div>
 <div class="out">${figure(name, x)}</div></div></div></section>`;
 }
+function scenes(name, list) {
+  if (!list.length) return "";
+  const checked = list.every((x) => x.passed);
+  return `<h2>Thêm trường hợp</h2>${checked ? "<p>Các hình này thuộc bộ kiểm tự động và đều đạt ở lần chấm toán học gần nhất trên nhánh main.</p>" : ""}<div class="scenes">
+${list.map((x) => `<figure><div class="out">${figure(name, x)}</div><figcaption>${esc(x.title)}</figcaption><details><summary>Xem mã</summary><div class="cap"><span>Mã bạn viết</span><button type="button" data-copy>Sao chép</button></div><pre>${tex(x.code)}</pre></details></figure>`).join("")}</div>`;
+}
 async function computeObject(name, id) {
   const data = await load(`compute-${name}`), thing = data.objects.find((o) => o.name === id);
   if (!thing) return missing();
@@ -110,12 +118,12 @@ async function computeObject(name, id) {
   const values = (k) => k.values ? k.values.map((v) => `<code>${esc(v)}</code>`).join(", ") : k.type === "true, false" ? "<code>true</code>, <code>false</code>" : esc(k.type);
   return `<h1>${esc(thing.meaning)}</h1><p class="lead">${esc(thing.intro)}</p>
 <p>Lệnh: <code>\\${p}Solve${id}</code>${thing.draw ? `, <code>\\${p}Draw${id}</code>` : ""}. Nạp gói: <code>\\usepackage[draw]{${name}}</code></p>
-${thing.examples.map((e) => example(name, e)).join("")}
+${thing.examples.map((e) => example(name, e)).join("")}${scenes(name, thing.scenes)}
 <h2>Bạn khai gì</h2><div class="scroll"><table><tr><th>Khóa</th><th>Ý nghĩa</th><th>Nhận</th><th>Ví dụ</th></tr>
-${thing.keys.map((k) => `<tr><td class="key"><code>${k.key}</code>${k.need ? '<span class="need">bắt buộc</span>' : ""}</td><td>${first(k.about)}</td><td class="opt">${values(k)}${k.default !== undefined && k.default !== null ? `; mặc định <code>${esc(k.default)}</code>` : ""}</td><td><code>${k.values && !k.values.includes(k.example) ? esc(k.values[0]) : esc(k.example)}</code></td></tr>`).join("")}</table></div>
+${thing.keys.map((k) => `<tr><td class="key"><code>${k.key}</code>${k.need ? '<span class="need">bắt buộc</span>' : ""}</td><td>${first(k.about)}${k.idle ? '<span class="need">Thư viện nhận khóa này nhưng chưa dùng tới.</span>' : ""}</td><td class="opt">${values(k)}${k.default !== undefined && k.default !== null ? `; mặc định <code>${esc(k.default)}</code>` : ""}</td><td>${k.idle ? "" : `<code>${k.values && !k.values.includes(k.example) ? esc(k.values[0]) : esc(k.example)}</code>`}</td></tr>`).join("")}</table></div>
 <h2>Bạn lấy được gì</h2><p>In bằng <code>\\${p}Print{from=${esc(x.ids[0])}.tên-trường}</code>. Cột cuối là giá trị của ví dụ “${esc(x.title)}”.</p>
 <div class="scroll"><table class="fields"><tr><th>Trường</th><th>Ý nghĩa</th><th>Giá trị</th></tr>
-${thing.fields.map((f) => `<tr><td class="key"><code>${f.name}</code></td><td>${first(f.about)}</td><td>${spoken(x.values[f.name]) || '<span class="opt">trống</span>'}</td></tr>`).join("")}</table></div>
+${thing.fields.map((f) => `<tr><td class="key"><code>${f.name}</code></td><td>${first(f.about)}${f.fixed ? '<span class="need">Thư viện chưa tính trường này: giá trị luôn như vậy.</span>' : ""}</td><td>${spoken(x.values[f.name]) || '<span class="opt">trống</span>'}</td></tr>`).join("")}</table></div>
 <p class="opt">Mã nguồn: ${thing.sources.map((s) => `<a class="src" href="${s.url}">${esc(s.label)}</a>`).join(", ")}</p>`;
 }
 

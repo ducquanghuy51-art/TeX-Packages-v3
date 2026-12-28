@@ -10,6 +10,7 @@ import json
 import shutil
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -68,7 +69,8 @@ def write(out, name, value):
 
 def command_check(_):
     data = collect()
-    print(f"ĐẠT: {len(data['compute'])} gói, {len(data['styles'])} kiểu sách, {len(data['demos'])} demo, "
+    things = [t for p in data["compute"].values() for t in p["objects"]]
+    print(f"ĐẠT: {len(data['compute'])} gói, {len(things)} đối tượng, {sum(len(t['examples']) for t in things)} ví dụ, {sum(len(t['scenes']) for t in things)} hình Atlas, {len(data['styles'])} kiểu sách, {len(data['demos'])} demo, "
           f"{len(data['pages'])} bài, {len(data['index']['search'])} mục tìm kiếm")
 
 
@@ -81,11 +83,17 @@ def command_build(args):
     compute = None if args.draft else render.compute_library(work / "tc")
     for style, (root, _) in found.items():
         render.pdf_pages(root / "examples" / "unified-demo.pdf", images / "cover", style, render.COVER_DPI, last=1)
+    with ThreadPoolExecutor(render.JOBS) as pool:
+        jobs = {} if args.draft else {n: pool.submit(render.compile_examples, p, compute, work / n, images / n) for n, p in data["compute"].items()}
+        results_of = {n: job.result() for n, job in jobs.items()}
     for name, package in data["compute"].items():
-        results = {} if args.draft else render.compile_examples(package, compute, work / name, images / name)
+        results = results_of.get(name, {})
         for thing in package["objects"]:
             for x in thing["examples"]:
                 x.update(results.get(x["key"], {"values": {}, "images": {}}))
+            for x in thing["scenes"]:
+                x["images"] = results.get(x["key"], {"images": {}})["images"]
+                del x["solve"], x["draw"]
         write(out, f"compute-{name}", package)
     for style, page in data["styles"].items():
         page["showcase"] = render.pdf_pages(found[style][0] / "examples" / "showcase.pdf", images / style, "mau")

@@ -50,6 +50,9 @@ def example_document(data, themes):
                 figure = "\n".join(x["draws"])
                 lines += [f"\\begingroup\\TCTheme{{{pick}}}", "\\setbox\\GuideBox\\hbox{%", figure + "%", "}\\GuideShip\\endgroup"]
                 pages.append((x["key"], theme))
+        for x in thing["scenes"]:
+            lines += [*x["solve"], "\\setbox\\GuideBox\\hbox{%", x["draw"] + "%", "}\\GuideShip"]
+            pages.append((x["key"], ""))
     return "\n".join([*lines, "\\end{document}", ""]), pages
 
 

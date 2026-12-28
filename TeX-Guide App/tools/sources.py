@@ -12,8 +12,9 @@ from urllib.parse import quote
 APP = Path(__file__).resolve().parent.parent
 ROOT = APP.parent
 COMPUTE, STYLE, CONTENT = ROOT / "TeX-Compute Library", ROOT / "TeX-Style Library", APP / "content"
-sys.path.insert(0, str(STYLE / "tools"))
+sys.path[:0] = [str(STYLE / "tools"), str(ROOT / "scripts")]
 import check as style_check  # noqa: E402
+import draw_atlas  # noqa: E402  đặc tả và cách ghép lệnh của bộ hình Atlas
 
 TYPES = {"int": "số nguyên", "nonneg": "số không âm", "rat": "phân số", "real": "số thực", "bool": "true, false", "text": "chữ",
          "expr": "biểu thức", "choice": "chọn một", "id": "tên", "point": "điểm", "macro": "macro", "ref": "tên.trường"}
@@ -70,6 +71,14 @@ def source_url(path, find=""):
     return f"https://github.com/{REPO}/{kind}/{SHA}/{quote(path)}" + (f"#L{line_of(path, find)}" if find else "")
 
 
+def git_show(ref, path):
+    done = subprocess.run(["git", "show", f"{ref}:{path}"], cwd=ROOT, capture_output=True, text=True)
+    return done.stdout if done.returncode == 0 else ""
+
+
+VERDICTS = json.loads(git_show("origin/ci-report", "previews/main/verdicts.json") or "{}")
+
+
 # --- gói tính toán --------------------------------------------------------------------------------
 
 def packages():
@@ -107,9 +116,66 @@ def calls(code, prefix, verb):
     return re.findall(rf"\\{prefix}{verb}([A-Za-z]+)\{{\s*id\s*=\s*([\w-]+)", code)
 
 
-def key_rows(package, name, spec):
+def options(code, command):
+    """{khóa: giá trị} của lần gọi đầu \\<command>{...}; giá trị giữ nguyên ngoặc."""
+    start = code.find(f"\\{command}{{")
+    if start < 0:
+        return {}
+    parts, depth = [""], 0
+    for char in code[start + len(command) + 2:]:
+        depth += (char == "{") - (char == "}")
+        if depth < 0:
+            break
+        if char == "," and not depth:
+            parts.append("")
+        else:
+            parts[-1] += char
+    pairs = (x.partition("=") for x in parts)
+    return {k.strip(): re.sub(r"\s+", " ", v.strip()) for k, eq, v in pairs if eq}
+
+
+def module_code(folder, package, module, others):
+    """Mã liên quan tới một đối tượng, bỏ chú thích: bộ giải, lệnh vẽ và các tệp dùng chung của gói. Tệp api chỉ khai báo khóa nên không tính."""
+    text, skip = "", {f"{package}-api.dtx"} | {f"{package}-{lead}{x}.dtx" for x in others if x != module for lead in ("", "draw-")}
+    for path in sorted((COMPUTE / folder).glob("*/*.dtx")):
+        if path.parent.name in ("src", "drivers") and path.name not in skip:
+            text += "\n".join(x for x in path.read_text(encoding="utf-8").splitlines() if not x.startswith("%"))
+    return text
+
+
+def key_is_idle(code, key):
+    """Khóa được khai trong package.toml nhưng mã không đọc: không có '{ khóa }' và không nằm trong danh sách nào."""
+    return not re.search(rf"[{{,]\s*{re.escape(key)}\s*[,}}]", code)
+
+
+def field_is_fixed(code, field):
+    """Trường chỉ được ghi một lần, bằng một chữ có sẵn: không phụ thuộc đề bài."""
+    puts = re.findall(rf"\\tc_object_put:n(\w)\s*\{{\s*{re.escape(field)}\s*\}}\s*\{{([^{{}}#]*)\}}", code)
+    return len(re.findall(rf"\{{\s*{re.escape(field)}\s*\}}", code)) == 1 and len(puts) == 1 and puts[0][0] == "n"
+
+
+def scenes(package, prefix, name, codes):
+    """Hình của bộ Atlas cho một đối tượng, bỏ hình trùng với ví dụ; 'passed' lấy từ lần chấm gần nhất trên main."""
+    squeeze = lambda text: re.sub(r"\s+", "", text)  # noqa: E731
+    shown, rows = [squeeze(c) for c in codes], []
+    for pkg, pre, obj, sheet, _, listed in draw_atlas.commands():
+        if (pkg, obj) != (package, name):
+            continue
+        for number, scene in enumerate(listed):
+            if any(squeeze(scene[1]) in c for c in shown) and len(scene) < 4:
+                continue
+            lines, draw = draw_atlas.tex_code(pre, obj, "h", scene)
+            mark = VERDICTS.get(f"{sheet}-{chr(65 + number)}", {}).get("status")
+            rows.append({"key": f"{name}-hinh-{number}", "title": scene[0], "code": "\n".join([*lines, draw]), "solve": lines, "draw": draw,
+                         "passed": mark == "DAT"})
+    return rows
+
+
+def key_rows(package, name, spec, codes, code, prefix):
     notes = NOTES.get(package, {}).get(name, {})
-    rows = []
+    rows, given = [], {}
+    for source in reversed(codes):
+        given |= options(source, f"{prefix}Solve{name}") | options(source, f"{prefix}Draw{name}")
     groups = (("Solve", spec["input"] + spec["solve"]["keys"]), ("Draw", spec.get("draw", {}).get("keys", [])))
     for command, keys in groups:
         for key in keys:
@@ -117,7 +183,8 @@ def key_rows(package, name, spec):
             info = KEYS[bare]
             values = notes.get("choices", {}).get(bare) or info.get("choices")
             rows.append({"key": bare, "need": key.endswith("!"), "command": command, "type": type_name(info["type"]),
-                         "values": values, "default": info.get("default"), "example": notes.get("examples", {}).get(bare) or info.get("example"),
+                         "values": values, "default": info.get("default"), "example": notes.get("examples", {}).get(bare) or given.get(bare) or info.get("example"),
+                         "idle": key_is_idle(code, bare),
                          "about": notes.get("keys", {}).get(bare) or info["meaning"]})
     return rows
 
@@ -128,9 +195,12 @@ def compute_object(package, folder, data, name, intro, examples):
     driver = f"TeX-Compute Library/{folder}/drivers/{package}-draw-{spec['module']}.dtx"
     if missing := [f for f in spec["solve"]["fields"] if f not in fields]:
         raise Problem(f"notes.toml thiếu nghĩa của trường {package}.{name}: {', '.join(missing)}")
-    return {"name": name, "meaning": spec["meaning"], "intro": intro, "draw": "draw" in spec, "keys": key_rows(package, name, spec),
-            "fields": [{"name": f, "type": type_name(t), "about": fields[f]} for f, t in spec["solve"]["fields"].items()],
-            "examples": examples,
+    others = [x["module"] for x in data["objects"].values()]
+    code, more = module_code(folder, package, spec["module"], others), scenes(package, data["prefix"], name, [x["code"] for x in examples])
+    codes = [x["code"] for x in examples + more]
+    return {"name": name, "meaning": spec["meaning"], "intro": intro, "draw": "draw" in spec, "keys": key_rows(package, name, spec, codes, code, data["prefix"]),
+            "fields": [{"name": f, "type": type_name(t), "about": fields[f], "fixed": field_is_fixed(code, f)} for f, t in spec["solve"]["fields"].items()],
+            "examples": examples, "scenes": more,
             "sources": [{"label": Path(p).name, "url": source_url(p)} for p in (module, driver) if (ROOT / p).is_file()]}
 
 
@@ -245,11 +315,6 @@ def demo(name):
 
 
 # --- tình trạng dự án -----------------------------------------------------------------------------
-
-def git_show(ref, path):
-    done = subprocess.run(["git", "show", f"{ref}:{path}"], cwd=ROOT, capture_output=True, text=True)
-    return done.stdout if done.returncode == 0 else ""
-
 
 def ci_status(ref="origin/ci-report", branch="main"):
     """Báo cáo CI gần nhất của nhánh main; không có thì trả None và app nói rõ là chưa có."""

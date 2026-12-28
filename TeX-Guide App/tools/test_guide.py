@@ -22,6 +22,22 @@ class Examples(unittest.TestCase):
     def test_calls_find_object_and_id(self):
         self.assertEqual(sources.calls("\\ProbSolveRV{ id = x1, dist={}}", "Prob", "Solve"), [("RV", "x1")])
 
+    def test_options_keep_nested_braces_and_commas(self):
+        code = "\\ASolveB{id=x, sets={A={1,2}, B={3}},\n  op=union} chữ, op=khác"
+        self.assertEqual(sources.options(code, "ASolveB"), {"id": "x", "sets": "{A={1,2}, B={3}}", "op": "union"})
+        self.assertEqual(sources.options(code, "ADrawB"), {})
+
+    def test_idle_keys_and_fixed_fields(self):
+        code = "\\clist_map_inline:nn { eq , t-range } \\tc_object_put:nn { inverse } { } \\tc_object_put:nn { status } { ok } \\tc_object_put:nn { status } { none } \\tc_object_put:nV { area } \\l_x_tl"
+        self.assertEqual([k for k in ("eq", "t-range", "range", "op") if sources.key_is_idle(code, k)], ["range", "op"])
+        self.assertEqual([f for f in ("inverse", "status", "area") if sources.field_is_fixed(code, f)], ["inverse"])
+
+    def test_scenes_repeat_no_example(self):
+        for thing in sources.compute_package("fastprob")["objects"]:
+            for x in thing["scenes"]:
+                self.assertNotIn(x["title"], [y["title"] for y in thing["examples"]])
+                self.assertNotIn("%ID%", x["code"])
+
     def test_drafts_of_every_package_name_real_objects(self):
         """Ví dụ nháp của gói chưa đưa vào app vẫn phải phủ đủ đối tượng."""
         for name, (_, data) in sources.packages().items():
@@ -35,7 +51,7 @@ class Document(unittest.TestCase):
     def test_each_page_has_a_role(self):
         data = sources.compute_package("fastprob")
         text, pages = render.example_document(data, ["default"])
-        self.assertEqual(len(pages), text.count("\\begin{GuidePage}") + text.count("\\begingroup\\TCTheme"))
+        self.assertEqual(len(pages), text.count("\\begin{GuidePage}") + text.count("\n}\\GuideShip"))
         self.assertEqual(len(pages), len(set(pages)))
 
     def test_values_keep_bars_inside_the_value(self):
