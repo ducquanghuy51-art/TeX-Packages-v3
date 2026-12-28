@@ -9,22 +9,20 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastgeo>
-\tc_object_declare:nnn { Point }
-  { x, y, distance, midpoint, barycentric }
-  { x, y }
+\tc_object_declare:nnn { Point } { x, y, distance, midpoint } { x, y }
 \tc_command_new:nnn { GeoDefinePoint }
-  { id!, coords!, refs, locale, on-error, preset }
+  { id!, coords!, locale, on-error, preset }
   {
     \tc_object_begin:nnnn { Point } { define }
-      { GeoDefinePoint } { coords, refs }
+      { GeoDefinePoint } { coords }
     \fastgeo_point_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { GeoSolvePoint }
-  { id!, coords, refs, limit, locale, on-error, preset }
+  { id!, coords, limit, locale, on-error, preset }
   {
     \tc_object_begin:nnnn { Point } { solve }
-      { GeoSolvePoint } { coords, refs }
+      { GeoSolvePoint } { coords }
     \tc_object_if_input:T
       {
         \tc_object_require:n { coords }
@@ -208,23 +206,23 @@
 \tc_object_declare:nnn { Transform } { image, matrix } { image }
 \tc_command_new:nnn { GeoDefineTransform }
   {
-    id!, target-obj!, geo-params, center, locale,
+    id!, target-obj!, kind, geo-params, center, locale,
     on-error, preset
    }
   {
     \tc_object_begin:nnnn { Transform } { define }
-      { GeoDefineTransform } { target-obj, geo-params, center }
+      { GeoDefineTransform } { target-obj, kind, geo-params, center }
     \fastgeo_transform_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { GeoSolveTransform }
   {
-    id!, target-obj, geo-params, center, limit, locale,
-    on-error, preset
+    id!, target-obj, kind, geo-params, center, limit,
+    locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { Transform } { solve }
-      { GeoSolveTransform } { target-obj, geo-params, center }
+      { GeoSolveTransform } { target-obj, kind, geo-params, center }
     \tc_object_if_input:T
       {
         \tc_object_require:n { target-obj }

@@ -7,13 +7,16 @@
 % \section{Equation: basic trigonometric equations}
 %
 % An |Equation| solves $\sin(x)=c$, $\cos(x)=c$, and $\tan(x)=c$
-% over $[0, 2\pi)$.
+% over |range-spec|, which is $[0, 2\pi)$ when it is not given. A square
+% bracket keeps the end of the range and a round one leaves it out, as in
+% |[-pi, pi)|. The equation has |status| $=$ |ok| when it can be solved at
+% all, even if no root lies in the range.
 %
 % \begin{function}{\fasttrig_equation_define:}
 %   \begin{syntax}
 %     \cs{fasttrig_equation_define:}
 %   \end{syntax}
-%   Stores |eq|. Not expandable.
+%   Stores |eq| and optional |range-spec|. Not expandable.
 % \end{function}
 %
 % \begin{function}{\fasttrig_equation_solve:}
@@ -38,27 +41,75 @@
 \seq_new:N \l_@@_eq_mt_seq
 \seq_new:N \l_@@_eq_rs_seq
 \fp_new:N \l_@@_eq_v_fp
-\fp_new:N \l_@@_eq_ra_fp
 \fp_new:N \l_@@_eq_rb_fp
-\fp_new:N \l_@@_eq_tp_fp
+\fp_new:N \l_@@_eq_lo_fp
+\fp_new:N \l_@@_eq_hi_fp
+\bool_new:N \l_@@_eq_ok_bool
+\cs_generate_variant:Nn \tc_expr_fp:nnN { enN }
+\cs_generate_variant:Nn \tc_object_fail:nnn { nen }
 \regex_const:Nn \c_@@_eq_regex
   { \A ( sin | cos | tan ) \( x \) = ( [+\-]? \d+ (?: / \d+ )? ) \Z }
-\cs_new_protected:Npn \@@_eq_norm_add:n #1
+\regex_const:Nn \c_@@_eq_range_regex
+  { \A ( [\[\(] ) ( [^,;]+ ) [,;] ( [^,;]+ ) ( [\]\)] ) \Z }
+% An end that is left out moves inwards by more than the tolerance with
+% which the other ends are kept.
+\cs_new_protected:Npn \@@_eq_range:
   {
-    \fp_set:Nn \l_@@_eq_ra_fp {#1}
-    \fp_compare:nNnT { \l_@@_eq_ra_fp } < { 0 }
-      { \fp_add:Nn \l_@@_eq_ra_fp { \l_@@_eq_tp_fp } }
-    \fp_compare:nT { \l_@@_eq_ra_fp >= \l_@@_eq_tp_fp }
-      { \fp_sub:Nn \l_@@_eq_ra_fp { \l_@@_eq_tp_fp } }
-    \tl_set:Ne \l_@@_eq_val_tl
-      { \fp_eval:n { round ( \l_@@_eq_ra_fp , 6 ) + 0 } }
-    \seq_if_in:NVF \l_@@_eq_rs_seq \l_@@_eq_val_tl
-      { \seq_put_right:NV \l_@@_eq_rs_seq \l_@@_eq_val_tl }
+    \bool_set_true:N \l_@@_eq_ok_bool
+    \tl_set:Ne \l_@@_eq_val_tl { \tc_object_item:n { range-spec } }
+    \tl_if_blank:VT \l_@@_eq_val_tl
+      { \tl_set:Nn \l_@@_eq_val_tl { [0,2pi) } }
+    \tl_set:Ne \l_@@_eq_val_tl { \tl_to_str:V \l_@@_eq_val_tl }
+    \regex_replace_all:nnN { [\{\}\s] } { } \l_@@_eq_val_tl
+    \regex_extract_once:NVNTF \c_@@_eq_range_regex
+      \l_@@_eq_val_tl \l_@@_eq_mt_seq
+      {
+        \@@_eq_bound:nN { 3 } \l_@@_eq_lo_fp
+        \@@_eq_bound:nN { 4 } \l_@@_eq_hi_fp
+        \fp_compare:nF
+          { 0 <= \l_@@_eq_hi_fp - \l_@@_eq_lo_fp <= 2000 * pi }
+          { \bool_set_false:N \l_@@_eq_ok_bool }
+        \str_if_eq:eeT { \seq_item:Nn \l_@@_eq_mt_seq { 2 } } { ( }
+          { \fp_add:Nn \l_@@_eq_lo_fp { 2e-9 } }
+        \str_if_eq:eeT { \seq_item:Nn \l_@@_eq_mt_seq { 5 } } { ) }
+          { \fp_sub:Nn \l_@@_eq_hi_fp { 2e-9 } }
+      }
+      { \bool_set_false:N \l_@@_eq_ok_bool }
+  }
+\cs_new_protected:Npn \@@_eq_bound:nN #1#2
+  {
+    \tc_expr_fp:enN { \seq_item:Nn \l_@@_eq_mt_seq {#1} } { }
+      \l_@@_eq_val_tl
+    \fp_set:Nn #2 { \l_@@_eq_val_tl }
+  }
+% The roots |#1| $+k\cdot{}$|#2| inside the range.
+\cs_new_protected:Npn \@@_eq_family:nn #1#2
+  {
+    \int_step_inline:nnn
+      {
+        \fp_to_int:n
+          { ceil ( ( \l_@@_eq_lo_fp - 1e-9 - ( #1 ) ) / ( #2 ) ) }
+      }
+      {
+        \fp_to_int:n
+          { floor ( ( \l_@@_eq_hi_fp + 1e-9 - ( #1 ) ) / ( #2 ) ) }
+      }
+      {
+        \tl_set:Ne \l_@@_eq_val_tl
+          { \fp_eval:n { round ( #1 + ##1 * #2 , 6 ) + 0 } }
+        \seq_if_in:NVF \l_@@_eq_rs_seq \l_@@_eq_val_tl
+          { \seq_put_right:NV \l_@@_eq_rs_seq \l_@@_eq_val_tl }
+      }
   }
 \cs_new_protected:Npn \fasttrig_equation_define:
   {
     \tc_key_get:nN { eq } \l_@@_eq_tl
     \tc_object_put:nV { eq } \l_@@_eq_tl
+    \tc_key_if_given:nT { range-spec }
+      {
+        \tc_key_get:nN { range-spec } \l_@@_eq_val_tl
+        \tc_object_put:nV { range-spec } \l_@@_eq_val_tl
+      }
   }
 \cs_new_protected:Npn \fasttrig_equation_solve:
   {
@@ -69,9 +120,14 @@
       {
         \tl_set:Ne \l_@@_eq_fn_tl { \seq_item:Nn \l_@@_eq_mt_seq { 2 } }
         \fp_set:Nn \l_@@_eq_v_fp { \seq_item:Nn \l_@@_eq_mt_seq { 3 } }
-        \fp_set:Nn \l_@@_eq_tp_fp { 2 * pi }
         \seq_clear:N \l_@@_eq_rs_seq
-        \@@_eq_dispatch:
+        \@@_eq_range:
+        \bool_if:NTF \l_@@_eq_ok_bool
+          { \@@_eq_dispatch: }
+          {
+            \tc_object_fail:nen { bad-input }
+              { \tc_object_item:n { range-spec } } { range-spec }
+          }
       }
       { \tc_object_fail:nnn { bad-input } { } { eq } }
   }
@@ -80,8 +136,7 @@
     \str_if_eq:VnTF \l_@@_eq_fn_tl { tan }
       {
         \fp_set:Nn \l_@@_eq_rb_fp { atan ( \l_@@_eq_v_fp ) }
-        \@@_eq_norm_add:n { \l_@@_eq_rb_fp }
-        \@@_eq_norm_add:n { \l_@@_eq_rb_fp + pi }
+        \@@_eq_family:nn { \l_@@_eq_rb_fp } { pi }
         \@@_eq_put:ne { ok }
           { x = \fp_eval:n { round ( \l_@@_eq_rb_fp , 6 ) } + k*pi }
       }
@@ -97,16 +152,16 @@
             \str_if_eq:VnTF \l_@@_eq_fn_tl { sin }
               {
                 \fp_set:Nn \l_@@_eq_rb_fp { asin ( \l_@@_eq_v_fp ) }
-                \@@_eq_norm_add:n { \l_@@_eq_rb_fp }
-                \@@_eq_norm_add:n { pi - \l_@@_eq_rb_fp }
+                \@@_eq_family:nn { \l_@@_eq_rb_fp } { 2 * pi }
+                \@@_eq_family:nn { pi - \l_@@_eq_rb_fp } { 2 * pi }
                 \@@_eq_put:ne { ok }
                   { x = \fp_eval:n { round ( \l_@@_eq_rb_fp , 6 ) }
                     + 2k*pi }
               }
               {
                 \fp_set:Nn \l_@@_eq_rb_fp { acos ( \l_@@_eq_v_fp ) }
-                \@@_eq_norm_add:n { \l_@@_eq_rb_fp }
-                \@@_eq_norm_add:n { -\l_@@_eq_rb_fp }
+                \@@_eq_family:nn { \l_@@_eq_rb_fp } { 2 * pi }
+                \@@_eq_family:nn { -\l_@@_eq_rb_fp } { 2 * pi }
                 \@@_eq_put:ne { ok }
                   { x = +- \fp_eval:n { round ( \l_@@_eq_rb_fp , 6 ) }
                     + 2k*pi }

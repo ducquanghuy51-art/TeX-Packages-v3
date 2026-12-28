@@ -13,8 +13,8 @@ from oracle import Fail, cli  # noqa: E402
 OBJECT = "Function"
 COMMAND = "CalcSolveFunction"
 FIELDS = [
-    "value", "domain", "symmetry", "inverse", "continuity",
-    "roots", "extrema", "asymptotes", "param-condition",
+    "value", "domain", "symmetry", "continuity",
+    "roots", "extrema", "asymptotes",
 ]
 
 
@@ -194,12 +194,10 @@ def solve(expr, range_spec=None, param=None):
         "value": _fmt(_at(f.num, x0) / den0) if den0 else "undefined",
         "domain": ", ".join(f"x != {_fmt(g)}" for g in gaps) or "R",
         "symmetry": "even" if mirror(1) else "odd" if mirror(-1) else "none",
-        "inverse": "",
         "continuity": "discontinuous" if gaps else "continuous",
         "roots": ", ".join(_fmt(r) for r in _zeros(num) if r not in gaps),
         "extrema": ", ".join(extrema),
         "asymptotes": ", ".join(asym),
-        "param-condition": "",
     }
 
 
@@ -232,12 +230,10 @@ EXAMPLES = [
             "value": "3",
             "domain": "R",
             "symmetry": "none",
-            "inverse": "",
             "continuity": "continuous",
                 "roots": "0, 2",
             "extrema": "(1, -1)",
             "asymptotes": "",
-            "param-condition": "",
         },
     ),
     (
@@ -246,12 +242,10 @@ EXAMPLES = [
             "value": "-1",
             "domain": "x != -1",
             "symmetry": "none",
-            "inverse": "",
             "continuity": "discontinuous",
                 "roots": "0.5",
             "extrema": "",
             "asymptotes": "x = -1, y = 2",
-            "param-condition": "",
         },
     ),
 ]

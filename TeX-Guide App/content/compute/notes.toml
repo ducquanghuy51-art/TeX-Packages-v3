@@ -133,30 +133,28 @@ range-spec = "[-3, 4]"
 value = "giá trị hàm số tại param"
 domain = "tập xác định; R là mọi số thực"
 symmetry = "chẵn (even), lẻ (odd) hoặc không (none)"
-inverse = "hàm số ngược"
 continuity = "liên tục (continuous) hoặc có điểm gián đoạn (discontinuous) trên khoảng khảo sát"
 roots = "các nghiệm trên khoảng khảo sát"
 extrema = "các điểm cực trị"
 asymptotes = "các đường tiệm cận"
-param-condition = "điều kiện của tham số"
 
 [fastfunc.Calculus.keys]
 func = "công thức của hàm số theo x"
 eval-at = "điểm cần tính đạo hàm, giới hạn hoặc khai triển"
-lower-bound = "cận dưới của diện tích"
-upper-bound = "cận trên của diện tích"
+lower-bound = "cận dưới của diện tích, hoặc đầu trái của khoảng tìm điểm uốn (mặc định -5)"
+upper-bound = "cận trên của diện tích, hoặc đầu phải của khoảng tìm điểm uốn (mặc định 5)"
 order = "bậc của khai triển Taylor, dùng với op=taylor"
 [fastfunc.Calculus.examples]
 order = "4"
 [fastfunc.Calculus.choices]
-op = ["deriv", "tangent", "limit", "taylor", "area"]
+op = ["deriv", "tangent", "limit", "taylor", "area", "concavity"]
 order = ["1", "2", "3", "4", "5", "6", "7", "8"]
 [fastfunc.Calculus.fields]
-result = "kết quả của phép tính: hệ số góc, giới hạn, giá trị hoặc tích phân"
+result = "kết quả của phép tính: hệ số góc, giới hạn, giá trị, tích phân hoặc số điểm uốn"
 expr = "đa thức Taylor khi op=taylor; các phép khác trả lại công thức đã cho"
-points = "điểm trên đồ thị ứng với eval-at"
+points = "điểm trên đồ thị ứng với eval-at, hoặc các điểm uốn"
 line = "phương trình tiếp tuyến"
-inflections = "các điểm uốn"
+inflections = "các điểm uốn, có khi op=concavity"
 
 [fastfunc.Curve.keys]
 eq = "phương trình đường cong bậc hai theo x và y"
@@ -165,8 +163,6 @@ y-expr = "tung độ y(t), dùng cho đường tham số"
 [fastfunc.Curve.fields]
 path = "các điểm dùng để vẽ"
 conic-type = "loại đường: ellipse, hyperbola, parabola, line hoặc parametric"
-intersections = "giao điểm với đường thẳng"
-line-relation = "vị trí tương đối với đường thẳng"
 analysis = "tâm và bán trục, hoặc đỉnh của parabol"
 
 [fastfunc.ODE.keys]
@@ -176,14 +172,13 @@ upper-bound = "x kết thúc"
 [fastfunc.ODE.fields]
 points = "các điểm của đường nghiệm số"
 final-value = "giá trị y tại x cuối"
-status = "trạng thái lời giải"
+status = "luôn là ok; bài không giải được thì báo lỗi và không có kết quả"
 
 [fastgeo.Point.fields]
 x = "hoành độ"
 y = "tung độ"
 distance = "khoảng cách tới gốc tọa độ"
 midpoint = "trung điểm của đoạn nối với gốc tọa độ"
-barycentric = "tọa độ barycentric"
 [fastgeo.Line.keys]
 points = "hai điểm của đường thẳng"
 eq = "phương trình đường thẳng, dùng thay cho hai điểm"
@@ -233,12 +228,18 @@ foci = "hai tiêu điểm"
 area = "diện tích"
 arc-length = "chu vi"
 [fastgeo.Transform.keys]
-target-obj = "điểm cần tịnh tiến"
-geo-params = "vectơ tịnh tiến"
-center = "tâm của phép biến hình"
+target-obj = "điểm cần biến hình"
+kind = "phép biến hình: tịnh tiến (translate, mặc định), quay (rotate), đối xứng (reflect) hoặc vị tự (homothety)"
+geo-params = "vectơ tịnh tiến; góc quay tính bằng độ; tỉ số vị tự; hoặc ba hệ số a, b, c của trục đối xứng ax + by + c = 0. Đối xứng tâm thì bỏ trống"
+center = "tâm quay, tâm vị tự hoặc tâm đối xứng, mặc định gốc tọa độ"
+[fastgeo.Transform.examples]
+kind = "rotate"
+geo-params = "60"
+[fastgeo.Transform.choices]
+kind = ["translate", "rotate", "reflect", "homothety"]
 [fastgeo.Transform.fields]
 image = "điểm ảnh"
-matrix = "ma trận của phép biến hình"
+matrix = "phần tuyến tính của phép biến hình: bốn phần tử của ma trận 2×2, theo hàng"
 [fastgeo.Solid.fields]
 volume = "thể tích khối cầu"
 surface-area = "diện tích mặt cầu"
@@ -271,7 +272,6 @@ chromatic = "số màu ít nhất để tô các đỉnh"
 colors = "màu của từng đỉnh"
 [fastgraph.Lattice.keys]
 points = "các điểm có tọa độ nguyên"
-n = "bậc của bài toán lưới"
 [fastgraph.Lattice.fields]
 hull = "các đỉnh của bao lồi"
 area = "diện tích bao lồi"
@@ -500,10 +500,13 @@ cot = "cot"
 quadrant = "góc phần tư"
 [fasttrig.Equation.keys]
 eq = "phương trình dạng sin(x) = a, cos(x) = a hoặc tan(x) = a"
+range-spec = "khoảng cần tìm nghiệm, mặc định [0, 2pi). Ngoặc vuông là lấy đầu mút, ngoặc tròn là không lấy"
+[fasttrig.Equation.examples]
+range-spec = "{[-pi, pi)}"
 [fasttrig.Equation.fields]
 status = "có nghiệm (ok) hoặc vô nghiệm (none)"
-roots = "các nghiệm trong một vòng, tính bằng radian"
-count = "số nghiệm trong một vòng"
+roots = "các nghiệm trong khoảng, tính bằng radian"
+count = "số nghiệm trong khoảng"
 general = "họ nghiệm"
 [fasttrig.Transform.keys]
 expr = "biểu thức theo x"
@@ -519,6 +522,12 @@ period = "chu kỳ"
 phase = "pha"
 min-val = "giá trị nhỏ nhất"
 max-val = "giá trị lớn nhất"
+[fasttrig.Triangle.keys]
+sides = "ba cạnh a, b, c; cạnh chưa biết để trống"
+angles = "ba góc A, B, C đối diện với a, b, c, tính bằng độ; góc chưa biết để trống. Cần đúng ba dữ kiện, và hai cạnh thì phải kèm góc xen giữa"
+[fasttrig.Triangle.examples]
+sides = "{5, 8, }"
+angles = "{ , , 60}"
 [fasttrig.Triangle.fields]
 a = "cạnh a"
 b = "cạnh b"

@@ -6,7 +6,9 @@
 %
 % \section{Drawing a Transform}
 %
-% \cs{GeoDrawTransform} draws the original point, image point, and displacement vector.
+% \cs{GeoDrawTransform} draws the point $M$, its image $M'$ and what defines the
+% map: the vector, the centre with the angle, the centre with the ray, or
+% the line of reflection.
 %
 % \begin{function}{\fastgeo_transform_draw:}
 %   \begin{syntax}
@@ -29,7 +31,26 @@
 \fp_new:N \l_@@_tdr_ux_fp
 \fp_new:N \l_@@_tdr_uy_fp
 \fp_new:N \l_@@_tdr_len_fp
+\fp_new:N \l_@@_tdr_r_fp
+\fp_new:N \l_@@_tdr_t_fp
 \cs_new_protected:Npn \fastgeo_transform_draw:
+  {
+    \@@_tf_read:
+    \str_case:VnF \l_@@_tf_kind_tl
+      {
+        { rotate } { \@@_tdr_rotate: }
+        { homothety } { \@@_tdr_central: }
+        { reflect }
+          {
+            \seq_if_empty:NTF \l_@@_tf_seq
+              { \@@_tdr_central: } { \@@_tdr_mirror: }
+          }
+      }
+      { \@@_tdr_translate: }
+    \tc_draw_end:
+  }
+% Leaves $M$ in |x| and |y| and its image as the first point of the list.
+\cs_new_protected:Npn \@@_tdr_points:
   {
     \@@_points:n { target-obj }
     \tl_set:Ne \l_@@_tdr_x_tl { \@@_px:n { 1 } }
@@ -38,11 +59,21 @@
     \@@_view_start:
     \@@_view_add_all:
     \@@_view_add:nn { \l_@@_tdr_x_tl } { \l_@@_tdr_y_tl }
-    \@@_view_open:
-    \fp_set:Nn \l_@@_tdr_ux_fp { \@@_px:n { 1 } - \l_@@_tdr_x_tl }
-    \fp_set:Nn \l_@@_tdr_uy_fp { \@@_py:n { 1 } - \l_@@_tdr_y_tl }
+  }
+\cs_new_protected:Npn \@@_tdr_direction:nn #1#2
+  {
+    \fp_set:Nn \l_@@_tdr_ux_fp {#1}
+    \fp_set:Nn \l_@@_tdr_uy_fp {#2}
     \fp_set:Nn \l_@@_tdr_len_fp
       { sqrt ( \l_@@_tdr_ux_fp ^ 2 + \l_@@_tdr_uy_fp ^ 2 ) }
+  }
+\cs_new_protected:Npn \@@_tdr_translate:
+  {
+    \@@_tdr_points:
+    \@@_view_open:
+    \@@_tdr_direction:nn
+      { \@@_px:n { 1 } - \l_@@_tdr_x_tl }
+      { \@@_py:n { 1 } - \l_@@_tdr_y_tl }
     \fp_compare:nNnTF \l_@@_tdr_len_fp > { 0 }
       { \@@_tdr_vector: }
       { \fp_set:Nn \l_@@_tdr_uy_fp { 1 } }
@@ -52,7 +83,6 @@
       { - \l_@@_tdr_ux_fp } { - \l_@@_tdr_uy_fp } { $M$ }
     \@@_view_tag:nnnnn { \@@_px:n { 1 } } { \@@_py:n { 1 } }
       { \l_@@_tdr_ux_fp } { \l_@@_tdr_uy_fp } { $M'$ }
-    \tc_draw_end:
   }
 % The vector from the point to its image, with its name beside it.
 \cs_new_protected:Npn \@@_tdr_vector:
@@ -66,6 +96,131 @@
       { ( \@@_px:n { 1 } + \l_@@_tdr_x_tl ) / 2 }
       { ( \@@_py:n { 1 } + \l_@@_tdr_y_tl ) / 2 }
       { - \l_@@_tdr_uy_fp } { \l_@@_tdr_ux_fp } { $\vec{v}$ }
+  }
+\cs_new_protected:Npn \@@_tdr_unit:
+  {
+    \fp_compare:nNnTF \l_@@_tdr_len_fp > { 0 }
+      {
+        \fp_set:Nn \l_@@_tdr_ux_fp { \l_@@_tdr_ux_fp / \l_@@_tdr_len_fp }
+        \fp_set:Nn \l_@@_tdr_uy_fp { \l_@@_tdr_uy_fp / \l_@@_tdr_len_fp }
+      }
+      { \fp_set:Nn \l_@@_tdr_uy_fp { 1 } }
+  }
+% A dot with the letter |#5| in the direction |#3|, |#4|.
+\cs_new_protected:Npn \@@_tdr_mark:nnnnn #1#2#3#4#5
+  {
+    \@@_view_dot:nn {#1} {#2}
+    \@@_view_letter:nnnnn {#1} {#2} {#3} {#4} {#5}
+  }
+% Rotation. Both letters stand away from the centre, and the arc goes
+% from the first ray to the second, on the side of the sign.
+\cs_new_protected:Npn \@@_tdr_rotate:
+  {
+    \@@_tdr_points:
+    \@@_view_add:nn { \l_@@_tf_cx_fp } { \l_@@_tf_cy_fp }
+    \@@_view_open:
+    \@@_tdr_direction:nn
+      { \l_@@_tdr_x_tl - \l_@@_tf_cx_fp }
+      { \l_@@_tdr_y_tl - \l_@@_tf_cy_fp }
+    \@@_tdr_segment:nn { \l_@@_tdr_x_tl } { \l_@@_tdr_y_tl }
+    \@@_tdr_segment:nn { \@@_px:n { 1 } } { \@@_py:n { 1 } }
+    \fp_compare:nNnT \l_@@_tdr_len_fp > { 0 } { \@@_tdr_angle: }
+    \@@_tdr_unit:
+    \@@_tdr_mark:nnnnn { \l_@@_tdr_x_tl } { \l_@@_tdr_y_tl }
+      { \l_@@_tdr_ux_fp } { \l_@@_tdr_uy_fp } { $M$ }
+    \@@_tdr_mark:nnnnn { \@@_px:n { 1 } } { \@@_py:n { 1 } }
+      {
+        \l_@@_tdr_ux_fp * cosd ( \l_@@_tf_a_fp )
+        - \l_@@_tdr_uy_fp * sind ( \l_@@_tf_a_fp )
+      }
+      {
+        \l_@@_tdr_ux_fp * sind ( \l_@@_tf_a_fp )
+        + \l_@@_tdr_uy_fp * cosd ( \l_@@_tf_a_fp )
+      }
+      { $M'$ }
+    \@@_tdr_mark:nnnnn { \l_@@_tf_cx_fp } { \l_@@_tf_cy_fp }
+      {
+        - \l_@@_tdr_ux_fp * cosd ( \l_@@_tdr_t_fp )
+        + \l_@@_tdr_uy_fp * sind ( \l_@@_tdr_t_fp )
+      }
+      {
+        - \l_@@_tdr_ux_fp * sind ( \l_@@_tdr_t_fp )
+        - \l_@@_tdr_uy_fp * cosd ( \l_@@_tdr_t_fp )
+      }
+      { $I$ }
+  }
+\cs_new_protected:Npn \@@_tdr_segment:nn #1#2
+  {
+    \tc_draw_segment:nee { line }
+      { \@@_pair:nn { \l_@@_tf_cx_fp } { \l_@@_tf_cy_fp } }
+      { \@@_pair:nn {#1} {#2} }
+  }
+\cs_new_protected:Npn \@@_tdr_angle:
+  {
+    \fp_set:Nn \l_@@_tdr_r_fp
+      { min ( 0.4 * \l_@@_tdr_len_fp , 3 * \l_@@_view_u_fp ) }
+    \fp_set:Nn \l_@@_tdr_t_fp
+      { atand ( \l_@@_tdr_uy_fp , \l_@@_tdr_ux_fp ) }
+    \tc_draw_arc:neeee { vector }
+      { \@@_pair:nn { \l_@@_tf_cx_fp } { \l_@@_tf_cy_fp } }
+      { \@@_num:n { \l_@@_tdr_r_fp } }
+      { \@@_num:n { \l_@@_tdr_t_fp } }
+      { \@@_num:n { \l_@@_tdr_t_fp + \l_@@_tf_a_fp } }
+    \fp_add:Nn \l_@@_tdr_t_fp { \l_@@_tf_a_fp / 2 }
+    \@@_view_tag:nnnne
+      { \l_@@_tf_cx_fp + \l_@@_tdr_r_fp * cosd ( \l_@@_tdr_t_fp ) }
+      { \l_@@_tf_cy_fp + \l_@@_tdr_r_fp * sind ( \l_@@_tdr_t_fp ) }
+      { 1.5 * cosd ( \l_@@_tdr_t_fp ) }
+      { 1.1 * sind ( \l_@@_tdr_t_fp ) }
+      { $ \@@_num:n { \l_@@_tf_a_fp } ^ \exp_not:N \circ $ }
+    \fp_set:Nn \l_@@_tdr_t_fp { \l_@@_tf_a_fp / 2 }
+  }
+% Homothety and reflection in a point: the three points are in line, and
+% their letters stand on one side of it.
+\cs_new_protected:Npn \@@_tdr_central:
+  {
+    \@@_tdr_points:
+    \@@_view_add:nn { \l_@@_tf_cx_fp } { \l_@@_tf_cy_fp }
+    \@@_view_open:
+    \@@_tdr_direction:nn
+      { \l_@@_tdr_x_tl - \l_@@_tf_cx_fp }
+      { \l_@@_tdr_y_tl - \l_@@_tf_cy_fp }
+    \@@_tdr_unit:
+    \@@_tdr_segment:nn { \l_@@_tdr_x_tl } { \l_@@_tdr_y_tl }
+    \@@_tdr_segment:nn { \@@_px:n { 1 } } { \@@_py:n { 1 } }
+    \fp_compare:nNnT \l_@@_tdr_ux_fp < { 0 }
+      {
+        \fp_set:Nn \l_@@_tdr_ux_fp { - \l_@@_tdr_ux_fp }
+        \fp_set:Nn \l_@@_tdr_uy_fp { - \l_@@_tdr_uy_fp }
+      }
+    \@@_tdr_mark:nnnnn { \l_@@_tf_cx_fp } { \l_@@_tf_cy_fp }
+      { - \l_@@_tdr_uy_fp } { \l_@@_tdr_ux_fp } { $I$ }
+    \@@_tdr_mark:nnnnn { \l_@@_tdr_x_tl } { \l_@@_tdr_y_tl }
+      { - \l_@@_tdr_uy_fp } { \l_@@_tdr_ux_fp } { $M$ }
+    \@@_tdr_mark:nnnnn { \@@_px:n { 1 } } { \@@_py:n { 1 } }
+      { - \l_@@_tdr_uy_fp } { \l_@@_tdr_ux_fp } { $M'$ }
+  }
+% Reflection in a line: the line, and the dashed segment across it.
+\cs_new_protected:Npn \@@_tdr_mirror:
+  {
+    \@@_tdr_points:
+    \@@_view_open:
+    \tc_draw_line:ne { curve }
+      {
+        \fp_use:N \l_@@_tf_a_fp , \fp_use:N \l_@@_tf_b_fp ,
+        \fp_eval:n { - \l_@@_tf_c_fp }
+      }
+    \@@_tdr_direction:nn
+      { \@@_px:n { 1 } - \l_@@_tdr_x_tl }
+      { \@@_py:n { 1 } - \l_@@_tdr_y_tl }
+    \@@_tdr_unit:
+    \tc_draw_segment:nee { plot.asymptote }
+      { \@@_pair:nn { \l_@@_tdr_x_tl } { \l_@@_tdr_y_tl } }
+      { \@@_pair:nn { \@@_px:n { 1 } } { \@@_py:n { 1 } } }
+    \@@_tdr_mark:nnnnn { \l_@@_tdr_x_tl } { \l_@@_tdr_y_tl }
+      { - \l_@@_tdr_ux_fp } { - \l_@@_tdr_uy_fp } { $M$ }
+    \@@_tdr_mark:nnnnn { \@@_px:n { 1 } } { \@@_py:n { 1 } }
+      { \l_@@_tdr_ux_fp } { \l_@@_tdr_uy_fp } { $M'$ }
   }
 %</code>
 %    \end{macrocode}

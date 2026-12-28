@@ -45,7 +45,7 @@ def _parse_pi_mult(text):
     raise Fail("bad-input")
 
 
-def solve(angle, unit="rad", op=None):
+def solve(angle, unit="rad"):
     u = str(unit).strip().lower() if unit else "rad"
     if u == "deg":
         deg_f = Fraction(str(angle).strip())

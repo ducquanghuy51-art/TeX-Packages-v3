@@ -19,7 +19,7 @@ def _parse_list(raw):
     return [x.strip() for x in str(raw).split(",") if x.strip()]
 
 
-def solve(vertices=None, edges=None, directed=False, op=None):
+def solve(vertices=None, edges=None, directed=False):
     vs = []
     for v in _parse_list(vertices):
         if v not in vs:

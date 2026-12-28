@@ -10,6 +10,10 @@
 
 ### Trường bị bỏ
 - `Function`: bỏ `differentiability`. Trường này luôn trả `smooth`, kể cả với hàm có góc như |x|.
+- `Function`: bỏ `inverse`, `param-condition`; `Curve`: bỏ `intersections`, `line-relation`. Bốn trường này luôn trống hoặc luôn là `none`.
+
+### Thêm mới (review-018 đợt 2)
+- `Calculus`: `op=concavity` tìm điểm uốn nằm giữa `lower-bound` và `upper-bound` (mặc định −5 và 5), trả ở `inflections`; hình đánh dấu các điểm đó.
 
 ### Đối tượng
 - `Function`: `\CalcDefineFunction`, `\CalcSolveFunction`, `\CalcDrawFunction`.

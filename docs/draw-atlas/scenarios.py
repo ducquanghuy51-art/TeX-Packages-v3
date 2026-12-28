@@ -65,6 +65,8 @@ SC["fastfunc", "Calc", "Calculus"] = [
     ("Diện tích dưới x^3-2x trên [-2; 3]", "func={x^3 - 2*x}, op=area, lower-bound=-2, upper-bound=3", [F("x**3-2*x", -2, 3), ROLE("area"), AX]),
     ("Giới hạn (x^2-1)/(x-1) khi x tới 1: điểm rỗng (1; 2)", "func={(x^2-1)/(x-1)}, op=limit, eval-at=1", [F("x+1", -1, 3), P(1, 2), AX]),
     ("Taylor bậc 4 của sin tại 0", "func={sin(x)}, op=taylor, eval-at=0, order=4", [F("sin(x)", -3, 3), F("x-x**3/6", -2.4, 2.4), AX]),
+    ("Điểm uốn của x^3-3x^2-x+3: (1; 0)", "func={x^3 - 3*x^2 - x + 3}, op=concavity", [F("x**3-3*x**2-x+3", -.4, 2.4), P(1, 0), AX]),
+    ("Hai điểm uốn của x^4/4-3x^2/2: (-1; -5/4) và (1; -5/4)", "func={x^4/4 - 3*x^2/2}, op=concavity", [F("x**4/4-1.5*x**2", -2.4, 2.4), P(-1, -1.25), P(1, -1.25), AX]),
 ]
 SC["fastfunc", "Calc", "Curve"] = [
     ("Elip lệch tâm (1; -2), a=3, b=2", "eq={(x-1)^2/9 + (y+2)^2/4 = 1}", [PF("1+3*cos(t)", "-2+2*sin(t)"), AX]),
@@ -110,7 +112,12 @@ SC["fastgeo", "Geo", "Conic"] = [
     for h, k, a, b in [(1, -1, 5, 3), (-2, 1, 4, 1.5), (0, 0, 3, 3), (0, 1, 1.5, 4)]]
 SC["fastgeo", "Geo", "Transform"] = [
     (f"Tịnh tiến ({x};{y}) theo ({u};{v})", f"target-obj={{({x}, {y})}}, geo-params={{{u}, {v}}}", [P(x, y, "M"), P(x + u, y + v, "M'"), S((x, y), (x + u, y + v)), AX])
-    for x, y, u, v in [(2, -1, 3, 4), (-1, 3, 2, -2), (1, 1, -3, 1), (-2, -2, 0, 5)]]
+    for x, y, u, v in [(2, -1, 3, 4), (-1, 3, 2, -2), (1, 1, -3, 1), (-2, -2, 0, 5)]] + [
+    ("Quay (4;1) quanh (1;1) góc 60 độ", "kind=rotate, target-obj={(4, 1)}, center={(1, 1)}, geo-params=60", [P(4, 1, "M"), P(2.5, 3.598, "M'"), P(1, 1, "I"), S((1, 1), (4, 1)), S((1, 1), (2.5, 3.598)), T("60"), AX]),
+    ("Quay (0;4) quanh O góc -135 độ", "kind=rotate, target-obj={(0, 4)}, geo-params=-135", [P(0, 4, "M"), P(2.828, -2.828, "M'"), P(0, 0, "I"), S((0, 0), (0, 4)), S((0, 0), (2.828, -2.828)), T("-135"), AX]),
+    ("Vị tự tâm (-1;0), tỉ số 5/2, điểm (1;1)", "kind=homothety, target-obj={(1, 1)}, center={(-1, 0)}, geo-params=5/2", [P(1, 1, "M"), P(4, 2.5, "M'"), P(-1, 0, "I"), S((-1, 0), (4, 2.5)), AX]),
+    ("Đối xứng tâm (1;2), điểm (3;-1)", "kind=reflect, target-obj={(3, -1)}, center={(1, 2)}", [P(3, -1, "M"), P(-1, 5, "M'"), P(1, 2, "I"), S((3, -1), (-1, 5)), AX]),
+    ("Đối xứng trục x-2y+2=0, điểm (3;0)", "kind=reflect, target-obj={(3, 0)}, geo-params={1, -2, 2}", [P(3, 0, "M"), P(1, 4, "M'"), S((3, 0), (1, 4)), S((0, 1), (4, 3)), AX])]
 SC["fastgeo", "Geo", "Solid"] = [
     (f"Mặt cầu tâm ({c}), R={r}", f"center-3d={{{{{c}}}}}, radius={r}", [C(None, None, r), T(f"{r}")])
     for c, r in [("0, 0, 0", 2.5), ("1, -2, 3", 4), ("-1, 1, 0", 1.2), ("0, 0, 5", 6)]]

@@ -2,6 +2,11 @@
 
 ## Chưa phát hành
 
+### Sửa đổi (review-018 đợt 2)
+- `Equation`: `range-spec` chọn khoảng cần tìm nghiệm, ví dụ `[-pi, pi)`; không khai thì vẫn là `[0, 2pi)`.
+- `Triangle`: `angles` có tác dụng. Giải được cạnh–góc–cạnh và một cạnh với hai góc; chỗ chưa biết để trống.
+- Bỏ khóa không có tác dụng: `op` ở `Angle`, `Equation`, `Transform`; `param` ở `Equation`.
+
 ### C-B2: vẽ đúng bài được nhập
 - `Wave`: nhận `pi` và phân số trong biên độ, tần số, pha; vẽ đúng biểu thức trên một chu kỳ hoặc trên `range-spec`.
 - `Triangle`: vẽ đúng ba cạnh, ghi độ dài và dấu góc vuông; kiểm đủ ba bất đẳng thức tam giác.

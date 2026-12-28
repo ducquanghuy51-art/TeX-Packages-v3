@@ -23,43 +23,62 @@ def _fmt(x):
     return "0" if s in ("", "-0") else s
 
 
-def solve(eq, range_spec=None, param=None, op=None, **kwargs):
-    m = _EQ_RE.match(str(eq))
+def _end(text):
+    """Đầu mút như 2pi, -pi/2, 3*pi/4."""
+    t = text.replace(" ", "").replace("*", "")
+    t = re.sub(r"(?<=\d)pi", "*pi", t)
+    if not re.fullmatch(r"[-+*/().\dpi]+", t):
+        raise Fail("bad-input")
+    return float(eval(t, {"pi": math.pi, "__builtins__": {}}))
+
+
+def _range(spec):
+    m = re.fullmatch(r"\s*([\[(])([^,;]+)[,;]([^,;]+)([\])])\s*", spec)
     if not m:
         raise Fail("bad-input")
+    lo, hi = _end(m[2]), _end(m[3])
+    if lo > hi:
+        raise Fail("bad-input")
+    return lo, hi, m[1] == "[", m[4] == "]"
+
+
+def solve(**inputs):
+    m = _EQ_RE.match(str(inputs["eq"]))
+    if not m:
+        raise Fail("bad-input")
+    lo, hi, with_lo, with_hi = _range(str(inputs.get("range-spec") or "[0, 2pi)"))
     fn, val_s = m.groups()
     v = float(Fraction(val_s))
-    roots = []
+    if fn != "tan" and abs(v) > 1.0:
+        return {"status": "none", "roots": "", "count": "0", "general": "none"}
+    base = {"sin": math.asin, "cos": math.acos, "tan": math.atan}[fn](v)
     if fn == "sin":
-        if abs(v) > 1.0:
-            return {"status": "none", "roots": "", "count": "0", "general": "none"}
-        r1 = math.asin(v) % (2 * math.pi)
-        r2 = (math.pi - math.asin(v)) % (2 * math.pi)
-        roots = sorted({round(r1, 6), round(r2, 6)})
-        gen = f"x={_fmt(math.asin(v))}+2k*pi"
+        starts, gen = (base, math.pi - base), f"x={_fmt(base)}+2k*pi"
     elif fn == "cos":
-        if abs(v) > 1.0:
-            return {"status": "none", "roots": "", "count": "0", "general": "none"}
-        r1 = math.acos(v) % (2 * math.pi)
-        r2 = (-math.acos(v)) % (2 * math.pi)
-        roots = sorted({round(r1, 6), round(r2, 6)})
-        gen = f"x=+-{_fmt(math.acos(v))}+2k*pi"
+        starts, gen = (base, -base), f"x=+-{_fmt(base)}+2k*pi"
     else:
-        r1 = math.atan(v) % math.pi
-        r2 = r1 + math.pi
-        roots = sorted({round(r1, 6), round(r2, 6)})
-        gen = f"x={_fmt(math.atan(v))}+k*pi"
+        starts, gen = (base, base + math.pi), f"x={_fmt(base)}+k*pi"
 
+    def inside(x):
+        if abs(x - lo) < 1e-9:
+            return with_lo and (with_hi or hi - lo > 1e-8)
+        if abs(x - hi) < 1e-9:
+            return with_hi
+        return lo < x < hi
+
+    turns = int(max(abs(lo), abs(hi)) / (2 * math.pi)) + 3
+    roots = {round(s + 2 * math.pi * k, 6) + 0.0 for s in starts for k in range(-turns, turns + 1)
+             if inside(s + 2 * math.pi * k)}
     return {
         "status": "ok",
-        "roots": ",".join(_fmt(r) for r in roots),
+        "roots": ",".join(_fmt(r) for r in sorted(roots)),
         "count": str(len(roots)),
         "general": gen,
     }
 
 
 def keys(inputs):
-    return f"eq = {{{inputs['eq']}}}"
+    return ", ".join(f"{k} = {{{v}}}" for k, v in inputs.items())
 
 
 EDGE = [
@@ -67,12 +86,24 @@ EDGE = [
     {"eq": "cos(x) = 1"},
     {"eq": "sin(x) = 2"},
     {"eq": "tan(x) = 1"},
+    {"eq": "sin(x) = 0", "range-spec": "[0, 2pi]"},
+    {"eq": "sin(x) = 0", "range-spec": "(0, 2pi)"},
+    {"eq": "cos(x) = 1/2", "range-spec": "[-pi; 3*pi]"},
+    {"eq": "sin(x) = 1", "range-spec": "[0, 1]"},
+    {"eq": "tan(x) = -1", "range-spec": "(-pi/4, 7pi/4]"},
+    {"eq": "sin(x) = 0", "range-spec": "[pi, pi]"},
+    {"eq": "sin(x) = 0", "range-spec": "[2pi, 0]"},
+    {"eq": "sin(x) = 0", "range-spec": "0..pi"},
 ]
 
 EXAMPLES = [
     (
         {"eq": "sin(x) = 1/2"},
         {"status": "ok", "roots": "0.523599,2.617994", "count": "2", "general": "x=0.523599+2k*pi"},
+    ),
+    (
+        {"eq": "sin(x) = 0", "range-spec": "[-pi, pi)"},
+        {"status": "ok", "roots": "-3.141593,0", "count": "2", "general": "x=0+2k*pi"},
     ),
 ]
 
@@ -85,7 +116,12 @@ def cases(rng, count):
         den = rng.choice([1, 2, 4])
         f = Fraction(num, den)
         v_s = str(f.numerator) if f.denominator == 1 else f"{f.numerator}/{f.denominator}"
-        out.append({"eq": f"{fn}(x) = {v_s}"})
+        case = {"eq": f"{fn}(x) = {v_s}"}
+        if rng.random() < 0.7:
+            lo = rng.randint(-6, 4)
+            hi = lo + rng.randint(1, 8)
+            case["range-spec"] = f"{rng.choice('[(')}{lo}pi/2, {hi}pi/2{rng.choice('])')}"
+        out.append(case)
     return out
 
 

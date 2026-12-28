@@ -10,7 +10,7 @@ from oracle import Fail, cli  # noqa: E402
 
 OBJECT = "Point"
 COMMAND = "GeoSolvePoint"
-FIELDS = ["x", "y", "distance", "midpoint", "barycentric"]
+FIELDS = ["x", "y", "distance", "midpoint"]
 _PT = re.compile(r"\(([^(),]+),([^(),]+)\)")
 
 def _fmt(x):
@@ -30,7 +30,7 @@ def _num(t):
 def _pts(raw):
     return [(_num(x), _num(y)) for x, y in _PT.findall(str(raw or ""))]
 
-def solve(coords, refs=None):
+def solve(coords):
     pts = _pts(coords)
     if len(pts) != 1:
         raise Fail("bad-input")
@@ -40,7 +40,6 @@ def solve(coords, refs=None):
         "y": _fmt(y),
         "distance": _fmt(math.hypot(x, y)),
         "midpoint": f"({_fmt(x / 2)},{_fmt(y / 2)})",
-        "barycentric": "",
     }
 
 
@@ -49,7 +48,7 @@ def keys(inputs):
 
 
 EDGE = [{"coords": "(0, 0)"}, {"coords": "(3, 4)"}, {"coords": "(-6, 8)"}, {"coords": "(1/2, -3/4)"}]
-EXAMPLES = [({"coords": "(3, 4)"}, {"x": "3", "y": "4", "distance": "5", "midpoint": "(1.5,2)", "barycentric": ""})]
+EXAMPLES = [({"coords": "(3, 4)"}, {"x": "3", "y": "4", "distance": "5", "midpoint": "(1.5,2)"})]
 
 
 def cases(rng, count):

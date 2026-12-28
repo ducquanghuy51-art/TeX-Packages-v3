@@ -26,7 +26,7 @@ def _parse_bound(s):
         raise Fail("bad-input") from exc
 
 
-def solve(expr, param=None, op=None):
+def solve(expr, param=None):
     m = _INT_RE.match(str(expr))
     if not m:
         raise Fail("bad-input")

@@ -23,7 +23,7 @@ _IDENTITIES = {
 }
 
 
-def solve(expr, op="simplify"):
+def solve(expr):
     key = str(expr).replace(" ", "").lower()
     if key in _IDENTITIES:
         return {"result": _IDENTITIES[key], "is-valid": "true"}
@@ -32,21 +32,19 @@ def solve(expr, op="simplify"):
 
 def keys(inputs):
     parts = [f"expr = {{{inputs['expr']}}}"]
-    if inputs.get("op"):
-        parts.append(f"op = {inputs['op']}")
     return ", ".join(parts)
 
 
 EDGE = [
-    {"expr": "sin(x)^2 + cos(x)^2", "op": "simplify"},
-    {"expr": "1 - sin(x)^2", "op": "simplify"},
-    {"expr": "2*sin(x)*cos(x)", "op": "simplify"},
-    {"expr": "sin(x)", "op": "simplify"},
+    {"expr": "sin(x)^2 + cos(x)^2"},
+    {"expr": "1 - sin(x)^2"},
+    {"expr": "2*sin(x)*cos(x)"},
+    {"expr": "sin(x)"},
 ]
 
 EXAMPLES = [
     (
-        {"expr": "sin(x)^2 + cos(x)^2", "op": "simplify"},
+        {"expr": "sin(x)^2 + cos(x)^2"},
         {"result": "1", "is-valid": "true"},
     ),
 ]
@@ -56,7 +54,7 @@ def cases(rng, count):
     items = list(_IDENTITIES.keys()) + ["sin(x)", "cos(x)", "tan(x)"]
     out = list(EDGE)
     while len(out) < count:
-        out.append({"expr": rng.choice(items), "op": "simplify"})
+        out.append({"expr": rng.choice(items)})
     return out
 
 

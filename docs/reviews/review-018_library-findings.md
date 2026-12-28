@@ -1,6 +1,6 @@
 # Review 018: lỗi thư viện gặp khi dựng TeX Guide
 
-> **Ngày mở:** 2026-12-28 · **Trạng thái:** đang ghi thêm; chưa sửa lỗi nào, chờ thảo luận.
+> **Ngày mở:** 2026-12-28 · **Trạng thái:** đã sửa mức A và B ở đợt 1, 2, trừ C-23 mới ghi; mức C, D chờ thảo luận.
 > **Phạm vi:** những gì lộ ra khi viết ví dụ và chạy thật cho app (plan-018). Đây không phải một đợt kiểm định đủ.
 
 Cách dùng: gặp lỗi thì thêm một dòng vào bảng, không sửa thư viện trong lúc làm app. Khi thảo luận xong, ghi quyết định vào cột cuối.
@@ -14,17 +14,17 @@ Cách biết: **chạy** là đã thấy ở kết quả biên dịch trên CI; 
 | Mã | Mức | Gói, đối tượng | Hiện tượng | Cách biết | Hướng sửa gợi ý | Quyết định |
 | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
 | C-01 | A | fastfunc Function | `differentiability` luôn là `smooth`, kể cả với \|x\| (`fastfunc-function.dtx:515`) | mã | Tính thật, hoặc bỏ trường | Đã sửa đợt 1: bỏ trường |
-| C-02 | B | fastgeo Transform | `matrix` luôn là `1,0,0,1` (`fastgeo-transform.dtx:59`); `center` nhận nhưng không dùng. Đối tượng mới chỉ làm phép tịnh tiến | mã, chạy | Làm thêm quay, đối xứng, vị tự; hoặc ghi rõ chỉ tịnh tiến và bỏ hai mục này | |
-| C-03 | B | fastfunc Function | `inverse`, `param-condition` luôn trống (`fastfunc-function.dtx:509`, `:520`) | mã, chạy | Tính, hoặc bỏ trường | |
-| C-04 | B | fastfunc Calculus | `inflections` luôn trống (`fastfunc-calculus.dtx:296`) | mã, chạy | Tính điểm uốn: dùng nhiều ở phổ thông, nên làm | |
-| C-05 | B | fastfunc Curve | `intersections` luôn trống, `line-relation` luôn `none` (`fastfunc-curve.dtx:69`, `:70`) | mã | Tính, hoặc bỏ trường | |
-| C-06 | B | fastgeo Point | `barycentric` luôn trống (`fastgeo-point.dtx:50`); `refs` nhận nhưng không dùng | mã, chạy | Hai mục này đi cùng nhau: làm cả hai hoặc bỏ cả hai | |
-| C-07 | B | fastfunc ODE | `status` luôn là `ok` (`fastfunc-ode.dtx:164`) | mã, chạy | Có thể chấp nhận nếu lỗi đã báo bằng thông báo; cần xem lại nghĩa của trường | |
-| C-08 | B | 11 đối tượng | `op` nhận nhưng không dùng: Dataset, Formula, Angle, Equation, Transform (lượng giác), RealSet, Logic, Graph, Path, Tree và Lattice (đồ thị) | mã | Bỏ khóa khỏi `package.toml`, hoặc cho nó chọn phần cần tính | |
-| C-09 | B | fasttrig Equation | `range-spec` và `param` không có tác dụng: luôn giải trên [0; 2π) | mã | Nên làm `range-spec`: đề thi hay cho khoảng nghiệm | |
-| C-10 | B | fasttrig Triangle | `angles` không có tác dụng: chỉ giải được khi biết ba cạnh | mã | Làm các trường hợp g-c-g, c-g-c; hoặc bỏ khóa | |
-| C-11 | B | fastgraph Tree, Lattice | `prufer` (Tree), `n` (Lattice) không có tác dụng | mã | Bỏ khóa, hoặc làm | |
-| C-12 | B | fasttrig Transform | Chỉ tra bảng đồng nhất thức có sẵn; biểu thức khác trả lại nguyên vẹn, `is-valid=false` | mã | Ghi rõ giới hạn trong tài liệu | |
+| C-02 | B | fastgeo Transform | `matrix` luôn là `1,0,0,1` (`fastgeo-transform.dtx:59`); `center` nhận nhưng không dùng. Đối tượng mới chỉ làm phép tịnh tiến | mã, chạy | Làm thêm quay, đối xứng, vị tự; hoặc ghi rõ chỉ tịnh tiến và bỏ hai mục này | Đã sửa đợt 2: thêm `kind` (tịnh tiến, quay, đối xứng, vị tự), `center` và `matrix` tính thật |
+| C-03 | B | fastfunc Function | `inverse`, `param-condition` luôn trống (`fastfunc-function.dtx:509`, `:520`) | mã, chạy | Tính, hoặc bỏ trường | Đã sửa đợt 2: bỏ hai trường |
+| C-04 | B | fastfunc Calculus | `inflections` luôn trống (`fastfunc-calculus.dtx:296`) | mã, chạy | Tính điểm uốn: dùng nhiều ở phổ thông, nên làm | Đã sửa đợt 2: thêm `op=concavity`, tính điểm uốn thật |
+| C-05 | B | fastfunc Curve | `intersections` luôn trống, `line-relation` luôn `none` (`fastfunc-curve.dtx:69`, `:70`) | mã | Tính, hoặc bỏ trường | Đã sửa đợt 2: bỏ hai trường |
+| C-06 | B | fastgeo Point | `barycentric` luôn trống (`fastgeo-point.dtx:50`); `refs` nhận nhưng không dùng | mã, chạy | Hai mục này đi cùng nhau: làm cả hai hoặc bỏ cả hai | Đã sửa đợt 2: bỏ cả hai |
+| C-07 | B | fastfunc ODE | `status` luôn là `ok` (`fastfunc-ode.dtx:164`) | mã, chạy | Có thể chấp nhận nếu lỗi đã báo bằng thông báo; cần xem lại nghĩa của trường | Đã sửa đợt 2: giữ trường, ghi rõ nghĩa trong tài liệu |
+| C-08 | B | 11 đối tượng | `op` nhận nhưng không dùng: Dataset, Formula, Angle, Equation, Transform (lượng giác), RealSet, Logic, Graph, Path, Tree và Lattice (đồ thị) | mã | Bỏ khóa khỏi `package.toml`, hoặc cho nó chọn phần cần tính | Đã sửa đợt 2: bỏ khóa ở cả 11 đối tượng |
+| C-09 | B | fasttrig Equation | `range-spec` và `param` không có tác dụng: luôn giải trên [0; 2π) | mã | Nên làm `range-spec`: đề thi hay cho khoảng nghiệm | Đã sửa đợt 2: làm `range-spec`; bỏ `param` |
+| C-10 | B | fasttrig Triangle | `angles` không có tác dụng: chỉ giải được khi biết ba cạnh | mã | Làm các trường hợp g-c-g, c-g-c; hoặc bỏ khóa | Đã sửa đợt 2: giải cạnh–góc–cạnh và một cạnh hai góc |
+| C-11 | B | fastgraph Tree, Lattice | `prufer` (Tree), `n` (Lattice) không có tác dụng | mã | Bỏ khóa, hoặc làm | Đã sửa đợt 2: bỏ hai khóa |
+| C-12 | B | fasttrig Transform | Chỉ tra bảng đồng nhất thức có sẵn; biểu thức khác trả lại nguyên vẹn, `is-valid=false` | mã | Ghi rõ giới hạn trong tài liệu | Đã sửa đợt 2: ghi rõ giới hạn trong tài liệu |
 | C-13 | C | fasttrig Angle | Giá trị căn là chữ `sqrt(3)/2`, in bằng `\TrigPrint` ra *sqrt(3)/2* thay vì √3/2 | chạy | Cho lệnh in chung nhận dạng căn (lõi đã có `tccore-surd`) | |
 | C-14 | C | fastlinalg Reaction | `coefficients` in dính nhau: `2162285`; không có lệnh in cả phương trình | chạy | Thêm dấu ngăn; thêm trường phương trình đã cân bằng | |
 | C-15 | C | fastprob Distribution | `support` lưu dạng `{0}{1}{2}…`, in ra sẽ dính nhau như C-14 | mã | Sửa cùng C-14 | |
@@ -35,6 +35,7 @@ Cách biết: **chạy** là đã thấy ở kết quả biên dịch trên CI; 
 | C-20 | C | fastfunc, fastgeo | Đồ thị đi qua số trên trục hoặc nhãn điểm nằm sát số trên trục, ví dụ Circle qua (0; 2) | chạy | Dời số trên trục khi có điểm hay đường đi qua | |
 | C-21 | C | fastlinalg Objective | Không khai `window` thì khung luôn là từ −5 đến 5 (`fastlinalg-draw-objective.dtx:151`). Miền có đỉnh (2; 6) vẽ tràn ra ngoài lưới | chạy, mã | Lấy khung theo các đỉnh của miền | |
 | C-22 | C | mọi hình, thấy ở fastprob Tree | Hình có nền trắng riêng, nên trong hộp có màu nó thành một ô trắng; hình cây còn thừa nhiều chỗ trống trên và dưới | chạy | Để nền trong suốt khi theme không yêu cầu; khung cây ôm sát các nút | |
+| C-23 | B | fastfunc ODE | `lower-bound` nhận nhưng không dùng: x luôn bắt đầu từ hoành độ của `init-point` (`fastfunc-ode.dtx`) | mã | Bỏ khóa, hoặc báo lỗi khi hai giá trị khác nhau | |
 
 ## 2. TeX-Style
 

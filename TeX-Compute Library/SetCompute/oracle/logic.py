@@ -145,7 +145,7 @@ def _collect_vars(ast, out):
         _collect_vars(ast[2], out)
 
 
-def solve(expr, vars=None, op=None):
+def solve(expr, vars=None):
     tokens = _tokenize(str(expr))
     ast = _parse_expr(tokens)
     if vars is None or str(vars).strip() == "":
@@ -185,8 +185,6 @@ def keys(inputs):
     parts = [f"expr = {{{inputs['expr']}}}"]
     if inputs.get("vars"):
         parts.append(f"vars = {{{inputs['vars']}}}")
-    if inputs.get("op"):
-        parts.append(f"op = {inputs['op']}")
     return ", ".join(parts)
 
 

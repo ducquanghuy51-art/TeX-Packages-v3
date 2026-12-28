@@ -14,7 +14,7 @@ from oracle import Fail, cli  # noqa: E402
 
 OBJECT = "Curve"
 COMMAND = "CalcSolveCurve"
-FIELDS = ["conic-type", "intersections", "line-relation", "analysis"]
+FIELDS = ["conic-type", "analysis"]
 
 
 def _fmt(x):
@@ -123,7 +123,7 @@ def solve(eq, **kwargs):
         kind, text = "parametric", "ok"
     else:
         kind, text = _analyse(eq)
-    return {"conic-type": kind, "intersections": "", "line-relation": "none", "analysis": text}
+    return {"conic-type": kind, "analysis": text}
 
 
 def keys(inputs):
@@ -152,8 +152,6 @@ EXAMPLES = [
         {"eq": "(x-1)^2/9 + (y+2)^2/4 = 1"},
         {
             "conic-type": "ellipse",
-            "intersections": "",
-            "line-relation": "none",
             "analysis": "center = (1, -2); a = 3; b = 2",
         },
     ),

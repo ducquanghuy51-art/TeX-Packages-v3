@@ -2,6 +2,9 @@
 
 ## Chưa phát hành
 
+### Khóa bị bỏ (review-018 đợt 2)
+- `Formula`: bỏ `op`, vốn không có tác dụng.
+
 ### Đối tượng
 - `Progression`: `\SeqDefineProgression`, `\SeqSolveProgression`, `\SeqDrawProgression`.
 - `Formula`: `\SeqDefineFormula`, `\SeqSolveFormula`, `\SeqDrawFormula`.

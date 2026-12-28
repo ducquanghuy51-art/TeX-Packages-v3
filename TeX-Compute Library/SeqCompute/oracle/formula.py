@@ -34,7 +34,7 @@ def _eval_expr(expr, n, **more):
         raise Fail("bad-input") from exc
 
 
-def solve(expr=None, init=None, n=None, op=None):
+def solve(expr=None, init=None, n=None):
     nn = int(str(n).strip()) if (n is not None and str(n).strip() != "") else 5
     if nn < 1:
         raise Fail("bad-input")

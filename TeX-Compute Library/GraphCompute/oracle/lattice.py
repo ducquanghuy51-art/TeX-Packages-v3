@@ -19,7 +19,7 @@ def _cross(o, a, b):
     return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
 
 
-def solve(points=None, n=None, op=None):
+def solve(points=None):
     pts = [(int(x), int(y)) for x, y in _PT_RE.findall(str(points or ""))]
     if len(pts) < 3:
         raise Fail("bad-input")

@@ -2,6 +2,9 @@
 
 ## Chưa phát hành
 
+### Khóa bị bỏ (review-018 đợt 2)
+- Bỏ các khóa không có tác dụng: `op` ở cả bốn đối tượng, `prufer` ở `Tree`, `n` ở `Lattice`.
+
 ### Đối tượng
 - `Graph`: `\GraphDefineGraph`, `\GraphSolveGraph`, `\GraphDrawGraph`.
 - `Path`: `\GraphDefinePath`, `\GraphSolvePath`, `\GraphDrawPath`.

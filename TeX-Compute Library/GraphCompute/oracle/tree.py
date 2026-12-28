@@ -61,7 +61,7 @@ def _colouring(vs, es):
     raise AssertionError
 
 
-def solve(graph=None, prufer=None, op=None):
+def solve(graph=None):
     if not graph or str(graph).strip() == "":
         raise Fail("missing-key")
     vs, es = _parse_graph(graph)

@@ -6,14 +6,18 @@
 %
 % \section{Triangle: solving triangles}
 %
-% A |Triangle| solves SSS triangles using the law of cosines and
-% Heron's formula, computing angles, area, and radii $R$, $r$.
+% A |Triangle| needs exactly three data: three sides, two sides and the
+% angle between them, or one side and two angles. The sides $a$, $b$, $c$
+% and the opposite angles $A$, $B$, $C$ in degrees keep their places in
+% |sides| and |angles|, and an unknown one is left blank, as in
+% |sides={5, 7, }, angles={ , , 60}|. Two sides and an angle that is not
+% between them may fit two triangles and are refused.
 %
 % \begin{function}{\fasttrig_triangle_define:}
 %   \begin{syntax}
 %     \cs{fasttrig_triangle_define:}
 %   \end{syntax}
-%   Stores |sides| and optional |angles|. Not expandable.
+%   Stores |sides| and |angles|. Not expandable.
 % \end{function}
 %
 % \begin{function}{\fasttrig_triangle_solve:}
@@ -33,7 +37,10 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fasttrig>
-\tl_new:N \l_@@_tr_sides_tl
+\tl_new:N \l_@@_tr_tl
+\int_new:N \l_@@_tr_n_int
+\int_new:N \l_@@_tr_ns_int
+\int_new:N \l_@@_tr_na_int
 \seq_new:N \l_@@_tr_seq
 \fp_new:N \l_@@_tr_a_fp
 \fp_new:N \l_@@_tr_b_fp
@@ -42,35 +49,124 @@
 \fp_new:N \l_@@_tr_ab_fp
 \fp_new:N \l_@@_tr_ac_fp
 \fp_new:N \l_@@_tr_s_fp
+\fp_new:N \l_@@_tr_q_fp
 \fp_new:N \l_@@_tr_area_fp
 \cs_new_protected:Npn \fasttrig_triangle_define:
   {
-    \tc_key_if_given:nT { sides }
+    \clist_map_inline:nn { sides , angles }
       {
-        \tc_key_get:nN { sides } \l_@@_tr_sides_tl
-        \tc_object_put:nV { sides } \l_@@_tr_sides_tl
+        \tc_key_if_given:nT {##1}
+          {
+            \tc_key_get:nN {##1} \l_@@_tr_tl
+            \tc_object_put:nV {##1} \l_@@_tr_tl
+          }
       }
   }
+% The three data of the key |#1|, with $0$ for a blank one. They go to the
+% variables whose names start with |#2|, and their number to |#3|; a list
+% that cannot be used counts as ninety-nine.
+\cs_new_protected:Npn \@@_tr_read:nnN #1#2#3
+  {
+    \int_zero:N \l_@@_tr_n_int
+    \tl_set:Ne \l_@@_tr_tl { \tc_object_item:n {#1} }
+    \tl_if_blank:VT \l_@@_tr_tl { \tl_set:Nn \l_@@_tr_tl { , , } }
+    \seq_set_split:NnV \l_@@_tr_seq { , } \l_@@_tr_tl
+    \int_step_inline:nn { 3 }
+      { \@@_tr_item:nc {##1} { l_@@_tr_ #2 \int_to_alph:n {##1} _fp } }
+    \int_compare:nNnF { \seq_count:N \l_@@_tr_seq } = { 3 }
+      { \int_set:Nn \l_@@_tr_n_int { 99 } }
+    \int_set_eq:NN #3 \l_@@_tr_n_int
+  }
+\cs_new_protected:Npn \@@_tr_item:nN #1#2
+  {
+    \fp_zero:N #2
+    \tl_set:Ne \l_@@_tr_tl { \seq_item:Nn \l_@@_tr_seq {#1} }
+    \tl_if_blank:VF \l_@@_tr_tl
+      {
+        \fp_set:Nn #2 { \l_@@_tr_tl }
+        \int_add:Nn \l_@@_tr_n_int
+          { \fp_compare:nNnTF #2 > { 0 } { 1 } { 99 } }
+      }
+  }
+\cs_generate_variant:Nn \@@_tr_item:nN { nc }
 \cs_new_protected:Npn \fasttrig_triangle_solve:
   {
-    \tl_set:Ne \l_@@_tr_sides_tl { \tc_object_item:n { sides } }
-    \seq_set_split:NnV \l_@@_tr_seq { , } \l_@@_tr_sides_tl
-    \int_compare:nNnTF { \seq_count:N \l_@@_tr_seq } = { 3 }
+    \@@_tr_read:nnN { sides } { } \l_@@_tr_ns_int
+    \@@_tr_read:nnN { angles } { a } \l_@@_tr_na_int
+    \int_case:nnF { 10 * \l_@@_tr_ns_int + \l_@@_tr_na_int }
       {
-        \fp_set:Nn \l_@@_tr_a_fp { \seq_item:Nn \l_@@_tr_seq { 1 } }
-        \fp_set:Nn \l_@@_tr_b_fp { \seq_item:Nn \l_@@_tr_seq { 2 } }
-        \fp_set:Nn \l_@@_tr_c_fp { \seq_item:Nn \l_@@_tr_seq { 3 } }
-        \fp_compare:nNnTF
-          {
-            min( \l_@@_tr_a_fp + \l_@@_tr_b_fp - \l_@@_tr_c_fp ,
-                 \l_@@_tr_b_fp + \l_@@_tr_c_fp - \l_@@_tr_a_fp ,
-                 \l_@@_tr_c_fp + \l_@@_tr_a_fp - \l_@@_tr_b_fp )
-          } > { 0 }
-          { \@@_tr_compute: }
-          { \tc_object_fail:nnn { bad-input } { } { sides } }
+        { 30 } { \@@_tr_check:n { sides } }
+        { 21 } { \@@_tr_cosines: \@@_tr_check:n { angles } }
+        { 12 } { \@@_tr_sines: \@@_tr_check:n { angles } }
       }
-      { \tc_object_fail:nnn { bad-input } { } { sides } }
+      {
+        \int_compare:nNnTF \l_@@_tr_na_int = { 0 }
+          { \tc_object_fail:nnn { bad-input } { } { sides } }
+          { \tc_object_fail:nnn { bad-input } { } { angles } }
+      }
   }
+\cs_new_protected:Npn \@@_tr_check:n #1
+  {
+    \fp_compare:nNnTF
+      {
+        min( \l_@@_tr_a_fp + \l_@@_tr_b_fp - \l_@@_tr_c_fp ,
+             \l_@@_tr_b_fp + \l_@@_tr_c_fp - \l_@@_tr_a_fp ,
+             \l_@@_tr_c_fp + \l_@@_tr_a_fp - \l_@@_tr_b_fp )
+      } > { 0 }
+      { \@@_tr_compute: }
+      { \tc_object_fail:nnn { bad-input } { } {#1} }
+  }
+% Law of cosines. The unknown side is $0$ and its angle must be the known
+% one. The square of the sum of the two sides gives twice their product.
+% A side left at $0$ is refused by the check that follows.
+\cs_new_protected:Npn \@@_tr_cosines:
+  {
+    \fp_set:Nn \l_@@_tr_s_fp
+      { \l_@@_tr_a_fp + \l_@@_tr_b_fp + \l_@@_tr_c_fp }
+    \fp_set:Nn \l_@@_tr_q_fp
+      { \l_@@_tr_a_fp^2 + \l_@@_tr_b_fp^2 + \l_@@_tr_c_fp^2 }
+    \clist_map_inline:nn { a , b , c }
+      { \@@_tr_side:cc { l_@@_tr_ ##1 _fp } { l_@@_tr_a ##1 _fp } }
+  }
+\cs_new_protected:Npn \@@_tr_side:NN #1#2
+  {
+    \fp_compare:nT { #1 = 0 && 0 < #2 < 180 }
+      {
+        \fp_set:Nn #1
+          {
+            sqrt( \l_@@_tr_q_fp
+              - ( \l_@@_tr_s_fp^2 - \l_@@_tr_q_fp ) * cosd( #2 ) )
+          }
+      }
+  }
+\cs_generate_variant:Nn \@@_tr_side:NN { cc }
+% Law of sines, with $2R$ from the only known side.
+\cs_new_protected:Npn \@@_tr_sines:
+  {
+    \fp_set:Nn \l_@@_tr_s_fp
+      { 180 - \l_@@_tr_aa_fp - \l_@@_tr_ab_fp - \l_@@_tr_ac_fp }
+    \fp_compare:nNnT \l_@@_tr_s_fp > { 0 }
+      {
+        \fp_zero:N \l_@@_tr_q_fp
+        \clist_map_inline:nn { a , b , c }
+          { \@@_tr_angle:cc { l_@@_tr_ ##1 _fp } { l_@@_tr_a ##1 _fp } }
+        \clist_map_inline:nn { a , b , c }
+          {
+            \fp_set:cn { l_@@_tr_ ##1 _fp }
+              {
+                \l_@@_tr_q_fp
+                * sind( \fp_use:c { l_@@_tr_a ##1 _fp } )
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_tr_angle:NN #1#2
+  {
+    \fp_compare:nNnT #2 = { 0 } { \fp_set_eq:NN #2 \l_@@_tr_s_fp }
+    \fp_compare:nNnT #1 > { 0 }
+      { \fp_set:Nn \l_@@_tr_q_fp { #1 / sind( #2 ) } }
+  }
+\cs_generate_variant:Nn \@@_tr_angle:NN { cc }
 \cs_new_protected:Npn \@@_tr_compute:
   {
     \fp_set:Nn \l_@@_tr_aa_fp

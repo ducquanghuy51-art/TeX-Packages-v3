@@ -8,6 +8,8 @@
 %
 % A |Calculus| computes numerical derivatives (central difference),
 % definite integrals (Simpson's rule via \pkg{tccore}), and point limits.
+% With |op| $=$ |concavity| it finds the inflection points strictly between
+% |lower-bound| and |upper-bound|, $-5$ and $5$ when they are not given.
 %
 % \begin{function}{\fastfunc_calculus_define:}
 %   \begin{syntax}
@@ -21,8 +23,9 @@
 %   \begin{syntax}
 %     \cs{fastfunc_calculus_solve:}
 %   \end{syntax}
-%   Computes |result|, |expr|, |points|, |line|, and |inflections|.
-%   Not expandable.
+%   Computes |result|, |expr|, |points|, |line|, and |inflections|. The
+%   last one is empty unless |op| is |concavity|; then |result| is the
+%   number of the points. Not expandable.
 % \end{function}
 %
 % \end{documentation}
@@ -55,6 +58,13 @@
 \fp_new:N \l_@@_cl_db_fp
 \fp_new:N \l_@@_cl_dc_fp
 \int_new:N \l_@@_cl_ord_int
+\int_new:N \l_@@_cl_idx_int
+\int_new:N \l_@@_cl_from_int
+\tl_new:N \l_@@_cl_sec_tl
+\tl_new:N \l_@@_cl_near_tl
+\tl_new:N \l_@@_cl_infl_tl
+\seq_new:N \l_@@_cl_vals_seq
+\seq_new:N \l_@@_cl_infl_seq
 \cs_generate_variant:Nn \tc_expr_fp:nnN { VeN }
 \cs_generate_variant:Nn \tc_expr_table:nnnnN { VnenN }
 \cs_new_protected:Npn \fastfunc_calculus_define:
@@ -262,6 +272,134 @@
   }
 %    \end{macrocode}
 %
+% \subsection{Inflection points}
+%
+% The function with |x| moved by |#1|.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_cl_shift:nN #1#2
+  {
+    \tl_set:Ne #2 { \tl_to_str:V \l_@@_cl_fn_tl }
+    \regex_replace_all:nnN { exp } { @ } #2
+    \regex_replace_all:nnN { x } { (x+#1) } #2
+    \regex_replace_all:nnN { @ } { exp } #2
+    \tl_set:Ne #2 { ( #2 ) }
+  }
+\cs_generate_variant:Nn \tc_expr_root:nnnnN { VnenN }
+% The second derivative comes from five values with the step 0.01. The
+% check near a root takes three values with the step 0.001.
+\cs_new_protected:Npn \@@_cl_make_second:
+  {
+    \tl_set:Ne \l_@@_cl_sec_tl { -30* ( \tl_to_str:V \l_@@_cl_fn_tl ) }
+    \tl_set:Ne \l_@@_cl_near_tl { -2* ( \tl_to_str:V \l_@@_cl_fn_tl ) }
+    \clist_map_inline:nn { 0.01 , -0.01 }
+      {
+        \@@_cl_shift:nN {##1} \l_@@_cl_tmp_tl
+        \tl_put_right:Ne \l_@@_cl_sec_tl { +16* \l_@@_cl_tmp_tl }
+      }
+    \clist_map_inline:nn { 0.02 , -0.02 }
+      {
+        \@@_cl_shift:nN {##1} \l_@@_cl_tmp_tl
+        \tl_put_right:Ne \l_@@_cl_sec_tl { - \l_@@_cl_tmp_tl }
+      }
+    \clist_map_inline:nn { 0.001 , -0.001 }
+      {
+        \@@_cl_shift:nN {##1} \l_@@_cl_tmp_tl
+        \tl_put_right:Ne \l_@@_cl_near_tl { + \l_@@_cl_tmp_tl }
+      }
+    \tl_set:Ne \l_@@_cl_sec_tl { ( \l_@@_cl_sec_tl ) *2500/3 }
+    \tl_set:Ne \l_@@_cl_near_tl { ( \l_@@_cl_near_tl ) *1000000 }
+  }
+% The value of the expression |#1| at |x|, or |nan|.
+\cs_new_protected:Npn \@@_cl_probe:NN #1#2
+  {
+    \tc_expr_table:VnenN #1 { x }
+      { \fp_use:N \l_@@_cl_x_fp , \fp_use:N \l_@@_cl_x_fp } { 1 }
+      \l_@@_fn_one_seq
+    \tl_set:Ne #2 { \seq_item:Nn \l_@@_fn_one_seq { 1 } }
+  }
+% The second derivative is tabulated once. Two values of opposite signs
+% that follow each other, with at most two zeros between them, bracket an
+% inflection point. A missing value starts the search again.
+\cs_new_protected:Npn \@@_cl_concavity:
+  {
+    \@@_cl_input:nnN { lower-bound } { -5 } \l_@@_cl_a_fp
+    \@@_cl_input:nnN { upper-bound } { 5 } \l_@@_cl_b_fp
+    \seq_clear:N \l_@@_cl_infl_seq
+    \fp_compare:nNnTF \l_@@_cl_a_fp < \l_@@_cl_b_fp
+      {
+        \@@_cl_make_second:
+        \fp_set:Nn \l_@@_cl_h_fp
+          { ( \l_@@_cl_b_fp - \l_@@_cl_a_fp ) / 100 }
+        \tc_expr_table:VnenN \l_@@_cl_sec_tl { x }
+          { \fp_use:N \l_@@_cl_a_fp , \fp_use:N \l_@@_cl_b_fp } { 101 }
+          \l_@@_cl_vals_seq
+        \int_zero:N \l_@@_cl_idx_int
+        \fp_zero:N \l_@@_cl_s_fp
+        \seq_map_inline:Nn \l_@@_cl_vals_seq { \@@_cl_visit:n {##1} }
+        \tl_set:Ne \l_@@_cl_pts_tl
+          { \seq_use:Nn \l_@@_cl_infl_seq { ,~ } }
+        \tl_set_eq:NN \l_@@_cl_infl_tl \l_@@_cl_pts_tl
+        \tl_set:Ne \l_@@_cl_res_tl { \seq_count:N \l_@@_cl_infl_seq }
+      }
+      {
+        \tc_object_fail:nen { bad-input }
+          { \tc_object_item:n { upper-bound } } { upper-bound }
+      }
+  }
+\cs_new_protected:Npn \@@_cl_visit:n #1
+  {
+    \str_if_eq:nnTF {#1} { nan }
+      { \fp_zero:N \l_@@_cl_s_fp }
+      {
+        \fp_compare:nNnF {#1} = { 0 }
+          {
+            \fp_compare:nNnT { \l_@@_cl_s_fp * sign( #1 ) } < { 0 }
+              { \@@_cl_bracket: }
+            \fp_set:Nn \l_@@_cl_s_fp { sign( #1 ) }
+            \int_set_eq:NN \l_@@_cl_from_int \l_@@_cl_idx_int
+          }
+      }
+    \int_incr:N \l_@@_cl_idx_int
+  }
+\cs_new_protected:Npn \@@_cl_bracket:
+  {
+    \int_compare:nNnT { \l_@@_cl_idx_int - \l_@@_cl_from_int } < { 4 }
+      {
+        \tc_expr_root:VnenN \l_@@_cl_sec_tl { x }
+          {
+            \fp_eval:n
+              { \l_@@_cl_a_fp + \l_@@_cl_from_int * \l_@@_cl_h_fp } ,
+            \fp_eval:n
+              { \l_@@_cl_a_fp + \l_@@_cl_idx_int * \l_@@_cl_h_fp }
+          }
+          { 1e-10 } \l_@@_cl_va_tl
+        \tl_if_empty:NF \l_@@_cl_va_tl { \@@_cl_inflection: }
+      }
+  }
+% At a pole or a corner the values also change their sign, but there the
+% curvature close to the root does not vanish.
+\cs_new_protected:Npn \@@_cl_inflection:
+  {
+    \fp_set:Nn \l_@@_cl_x_fp { \l_@@_cl_va_tl }
+    \@@_cl_probe:NN \l_@@_cl_fn_tl \l_@@_cl_va_tl
+    \@@_cl_probe:NN \l_@@_cl_near_tl \l_@@_cl_vb_tl
+    \bool_lazy_or:nnF
+      { \str_if_eq_p:Vn \l_@@_cl_va_tl { nan } }
+      { \str_if_eq_p:Vn \l_@@_cl_vb_tl { nan } }
+      {
+        \fp_compare:nNnT { abs( \l_@@_cl_vb_tl ) }
+          < { 0.001 * ( 1 + abs( \l_@@_cl_va_tl ) ) }
+          {
+            \seq_put_right:Ne \l_@@_cl_infl_seq
+              {
+                ( \@@_num:n { \l_@@_cl_x_fp } , ~
+                  \@@_num:n { \l_@@_cl_va_tl } )
+              }
+          }
+      }
+  }
+%    \end{macrocode}
+%
 % \subsection{Solver}
 %
 %    \begin{macrocode}
@@ -273,6 +411,7 @@
     \tl_set_eq:NN \l_@@_cl_expr_tl \l_@@_cl_fn_tl
     \tl_clear:N \l_@@_cl_line_tl
     \tl_clear:N \l_@@_cl_pts_tl
+    \tl_clear:N \l_@@_cl_infl_tl
     \tc_expr_table:VnenN \l_@@_cl_fn_tl { x } { 0 , 0 } { 1 }
       \l_@@_fn_one_seq
     \seq_if_empty:NTF \l_@@_fn_one_seq
@@ -285,6 +424,7 @@
             { area } { \@@_cl_area: }
             { limit } { \@@_cl_limit: }
             { taylor } { \@@_cl_taylor: }
+            { concavity } { \@@_cl_concavity: }
           }
           { \tc_object_fail:nVn { bad-input } \l_@@_cl_op_tl { op } }
         \tc_object_if_ok:T
@@ -293,7 +433,7 @@
             \tc_object_put:nV { expr } \l_@@_cl_expr_tl
             \tc_object_put:nV { points } \l_@@_cl_pts_tl
             \tc_object_put:nV { line } \l_@@_cl_line_tl
-            \tc_object_put:nn { inflections } { }
+            \tc_object_put:nV { inflections } \l_@@_cl_infl_tl
           }
       }
   }

@@ -39,6 +39,7 @@
         { area } { \@@_cdraw_area: }
         { limit } { \@@_cdraw_limit: }
         { taylor } { \@@_cdraw_taylor: }
+        { concavity } { \@@_cdraw_concavity: }
       }
       { \@@_cdraw_tangent: }
     \tc_draw_end:
@@ -89,6 +90,32 @@
     \tc_draw_curve:nVne { curve.secondary } \l_@@_view_text_tl { x }
       { \fp_use:N \l_@@_view_xa_fp , \fp_use:N \l_@@_view_xb_fp }
     \@@_view_dots:
+  }
+% The inflection points and 1.7 units on each side, or the whole range
+% when there are none.
+\cs_new_protected:Npn \@@_cdraw_concavity:
+  {
+    \@@_cl_input:nnN { lower-bound } { -5 } \l_@@_view_xa_fp
+    \@@_cl_input:nnN { upper-bound } { 5 } \l_@@_view_xb_fp
+    \seq_if_empty:NF \l_@@_view_pts_seq
+      {
+        \fp_set:Nn \l_@@_cdraw_a_fp { inf }
+        \fp_set:Nn \l_@@_cdraw_b_fp { -inf }
+        \seq_map_inline:Nn \l_@@_view_pts_seq { \@@_cdraw_reach:nn ##1 }
+        \fp_set:Nn \l_@@_view_xa_fp
+          { max( \l_@@_view_xa_fp , \l_@@_cdraw_a_fp - 1.7 ) }
+        \fp_set:Nn \l_@@_view_xb_fp
+          { min( \l_@@_view_xb_fp , \l_@@_cdraw_b_fp + 1.7 ) }
+      }
+    \@@_view_fit:
+    \@@_view_curve:
+    \@@_view_dots:
+  }
+\cs_new_protected:Npn \@@_cdraw_reach:nn #1#2
+  {
+    \fp_set:Nn \l_@@_cdraw_a_fp { min( \l_@@_cdraw_a_fp , #1 ) }
+    \fp_set:Nn \l_@@_cdraw_b_fp { max( \l_@@_cdraw_b_fp , #1 ) }
+    \@@_view_feature:n {#2}
   }
 \cs_new_protected:Npn \@@_cdraw_area:
   {

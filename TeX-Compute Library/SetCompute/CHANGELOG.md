@@ -2,6 +2,9 @@
 
 ## Chưa phát hành
 
+### Khóa bị bỏ (review-018 đợt 2)
+- `RealSet`, `Logic`: bỏ `op`, vốn không có tác dụng. `Finite` vẫn dùng `op`.
+
 ### Đối tượng
 - `Finite`: `\SetDefineFinite`, `\SetSolveFinite`, `\SetDrawFinite`.
 - `RealSet`: `\SetDefineRealSet`, `\SetSolveRealSet`, `\SetDrawRealSet`.

@@ -26,7 +26,7 @@ def _median(vals):
     return (vals[m // 2 - 1] + vals[m // 2]) / 2.0
 
 
-def solve(data, weights=None, op=None):
+def solve(data, weights=None):
     if isinstance(data, (list, tuple)):
         xs = [float(v) for v in data]
     else:

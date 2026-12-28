@@ -2,6 +2,10 @@
 
 ## Chưa phát hành
 
+### Sửa đổi (review-018 đợt 2)
+- `Transform`: thêm khóa `kind` với bốn phép `translate` (mặc định), `rotate`, `reflect`, `homothety`; `center` và `matrix` nay có tác dụng thật; mỗi phép có hình riêng.
+- `Point`: bỏ khóa `refs` và trường `barycentric`. Khóa không có tác dụng, trường luôn trống.
+
 ### Đối tượng
 - `Point`: `\GeoDefinePoint`, `\GeoSolvePoint`, `\GeoDrawPoint`.
 - `Line`: `\GeoDefineLine`, `\GeoSolveLine`, `\GeoDrawLine`.

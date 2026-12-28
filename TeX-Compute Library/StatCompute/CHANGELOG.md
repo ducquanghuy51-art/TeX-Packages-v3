@@ -2,6 +2,9 @@
 
 ## Chưa phát hành
 
+### Khóa bị bỏ (review-018 đợt 2)
+- `Dataset`: bỏ `op`, vốn không có tác dụng.
+
 ### Đối tượng
 - `Dataset`: `\StatDefineDataset`, `\StatSolveDataset`, `\StatDrawDataset`.
 - `Grouped`: `\StatDefineGrouped`, `\StatSolveGrouped`, `\StatDrawGrouped`.

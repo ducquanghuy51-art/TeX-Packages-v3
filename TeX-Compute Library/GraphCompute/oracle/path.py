@@ -59,7 +59,7 @@ def _matching(adj):
     return 0
 
 
-def solve(graph, source=None, target_node=None, op=None, **kwargs):
+def solve(graph, source=None, target_node=None, **kwargs):
     if target_node is None:
         target_node = kwargs.get("target-node")
     adj = _parse_graph(graph)
