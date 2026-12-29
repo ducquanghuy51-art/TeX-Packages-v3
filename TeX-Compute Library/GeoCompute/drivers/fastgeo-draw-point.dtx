@@ -140,8 +140,18 @@
 \cs_generate_variant:Nn \@@_view_tag:nnnnn { nnnne , nnnnV }
 % The letter of a point, in the direction of a unit vector. The numbers of
 % the axes stand below and to the left, so the letter of a point on an
-% axis goes to the other side, or further out if it has to stay there.
+% axis goes to the other side, or further out if it has to stay there. In
+% a figure with several objects, the figure looks for a free side.
 \cs_new_protected:Npn \@@_view_letter:nnnnn #1#2#3#4#5
+  {
+    \tc_draw_if_figure:TF
+      {
+        \tc_draw_letter:nnnnn {#1} {#2} { atand ( #4 , #3 ) }
+          { \l_@@_view_u_fp } {#5}
+      }
+      { \@@_view_letter_alone:nnnnn {#1} {#2} {#3} {#4} {#5} }
+  }
+\cs_new_protected:Npn \@@_view_letter_alone:nnnnn #1#2#3#4#5
   {
     \fp_set:Nn \l_@@_view_vx_fp {#3}
     \fp_set:Nn \l_@@_view_vy_fp {#4}
@@ -362,6 +372,17 @@
 \cs_new_protected:Npn \@@_point_label:
   {
     \tc_key_get:nN { label-position } \l_@@_view_tl
+    \bool_lazy_and:nnTF
+      { \tc_draw_if_figure_p: } { \tl_if_empty_p:N \l_@@_view_tl }
+      {
+        \@@_view_name:nn { 1 } { M }
+        \@@_view_letter:nnnnV { \@@_px:n { 1 } } { \@@_py:n { 1 } }
+          { 1 } { 1 } \l_@@_view_name_tl
+      }
+      { \@@_point_label_at: }
+  }
+\cs_new_protected:Npn \@@_point_label_at:
+  {
     \tl_if_empty:NT \l_@@_view_tl
       {
         \tl_set:Ne \l_@@_view_tl

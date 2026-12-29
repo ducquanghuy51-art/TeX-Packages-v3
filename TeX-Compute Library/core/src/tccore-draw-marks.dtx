@@ -118,18 +118,23 @@
 % keeps its bounding box first, since most of them fail there.
 \cs_new_protected:Npn \@@_draw_place_ticks:
   {
+    \@@_fig_letters:
     \tl_if_empty:NF \g_@@_draw_tick_tl
       {
-        \dim_set:Nn \l_@@_draw_ux_dim
-          { \@@_draw_fmt:N \l_@@_draw_scale_fp cm }
-        \dim_set:Nn \l_@@_draw_uy_dim
-          { \@@_draw_fmt:N \l_@@_draw_yscale_fp cm }
-        \tl_clear:N \l_@@_draw_hit_tl
-        \tl_use:N \g_@@_draw_mark_tl
+        \@@_draw_hits:
         \tc_theme_role:nN { axis.label } \l_@@_draw_tick_tl
         \tl_use:N \g_@@_draw_tick_tl
         \tl_gclear:N \g_@@_draw_tick_tl
       }
+  }
+\cs_new_protected:Npn \@@_draw_hits:
+  {
+    \dim_set:Nn \l_@@_draw_ux_dim
+      { \@@_draw_fmt:N \l_@@_draw_scale_fp cm }
+    \dim_set:Nn \l_@@_draw_uy_dim
+      { \@@_draw_fmt:N \l_@@_draw_yscale_fp cm }
+    \tl_clear:N \l_@@_draw_hit_tl
+    \tl_use:N \g_@@_draw_mark_tl
   }
 \cs_new_protected:Npn \@@_draw_mark:nnnn #1#2#3#4
   {
