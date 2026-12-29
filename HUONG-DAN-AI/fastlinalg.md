@@ -82,7 +82,7 @@ Ví dụ: Quy tắc Cramer
 
 ```latex
 \LPSolveSystem{id=c, eq={2x + y = 5, x - y = 1}, method=cramer}
-\LPPrint{from=c.steps.D}
+\scalebox{0.8}{\LPPrint{from=c.steps}}
 
 Nghiệm $(\LPPrint{from=c.solution})$, các định thức $\LPPrint{from=c.cramer-dets}$.
 ```

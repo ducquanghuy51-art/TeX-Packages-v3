@@ -1,0 +1,483 @@
+% \iffalse meta-comment
+% Part of fastseq. Typeset through fastseq.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Powers, functions and the limit}
+%
+% The sums of leading terms of a power, a logarithm, an exponential and a
+% wave, and the limit that is read off such a sum.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Powers, functions and the limit}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastseq>
+%    \end{macrocode}
+%
+% The sum is $L(1+x)$ with its first term $L$; $x$ goes to
+% \cs[no-index]{l_@@_se_x_tl} and must tend to $0$.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_se_split:
+  {
+    \tl_if_empty:eTF { \@@_se_terms:N \l_@@_se_tl }
+      { \@@_se_fail: }
+      {
+        \tl_set:Ne \l_@@_se_head_tl
+          { \exp_last_unbraced:Ne \use_i:nn { \@@_se_top:N \l_@@_se_tl } }
+        \seq_push:NV \l_@@_se_stack_seq \l_@@_se_head_tl
+        \tl_set:Ne \l_@@_se_a_tl
+          {
+            { \exp_args:Ne \tl_tail:n { \@@_se_terms:N \l_@@_se_tl } }
+            { \@@_se_left:N \l_@@_se_tl }
+          }
+        \tl_set:Ne \l_@@_se_b_tl
+          {
+            { { \exp_after:wN \@@_se_inverse:nnnn \l_@@_se_head_tl } } { }
+          }
+        \@@_se_mul:
+        \tl_set_eq:NN \l_@@_se_x_tl \l_@@_se_tl
+        \seq_pop:NN \l_@@_se_stack_seq \l_@@_se_head_tl
+        \@@_se_small:NF \l_@@_se_x_tl { \@@_se_fail: }
+      }
+  }
+\cs_new:Npn \@@_se_inverse:nnnn #1#2#3#4
+  {
+    \@@_se_term:eeee
+      { \tc_x_div:nn { {n}{1}{1} } {#1} }
+      { \tc_x_div:nn { {n}{1}{1} } {#2} }
+      { \tc_x_sub:nn { {n}{0}{1} } {#3} }
+      { \tc_x_sub:nn { {n}{0}{1} } {#4} }
+  }
+\prg_new_protected_conditional:Npnn \@@_se_small:N #1 { T , F , TF }
+  {
+    \tl_set:Ne \l_@@_se_key_tl { \@@_se_top_key:N #1 }
+    \bool_lazy_or:nnTF
+      { \tl_if_empty_p:N \l_@@_se_key_tl }
+      {
+        \int_compare_p:nNn
+          { \@@_se_cmp:VV \l_@@_se_key_tl \c_@@_se_flat_tl } < { 0 }
+      }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_generate_variant:Nn \@@_se_cmp:nn { VV }
+%    \end{macrocode}
+%
+% $t_0+t_1x+t_2x^2+t_3x^3+t_4x^4$ with the trees |#1|, highest first.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_se_taylor:n #1
+  {
+    \tl_set_eq:NN \l_@@_se_key_tl \l_@@_se_x_tl
+    \seq_push:NV \l_@@_se_stack_seq \l_@@_se_key_tl
+    \tl_set:Nn \l_@@_se_tl { { } { } }
+    \tl_map_inline:nn {#1}
+      {
+        \seq_get:NN \l_@@_se_stack_seq \l_@@_se_b_tl
+        \tl_set_eq:NN \l_@@_se_a_tl \l_@@_se_tl
+        \@@_se_mul:
+        \tl_set_eq:NN \l_@@_se_a_tl \l_@@_se_tl
+        \@@_se_const:e {##1}
+        \tl_set_eq:NN \l_@@_se_b_tl \l_@@_se_tl
+        \@@_se_add:
+      }
+    \@@_se_rest_error:
+  }
+%    \end{macrocode}
+%
+% What the fifth power leaves out.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_se_rest_error:
+  {
+    \seq_pop:NN \l_@@_se_stack_seq \l_@@_se_b_tl
+    \tl_set:Ne \l_@@_se_key_tl { \@@_se_top_key:N \l_@@_se_b_tl }
+    \tl_if_empty:NF \l_@@_se_key_tl
+      {
+        \tl_set_eq:NN \l_@@_se_a_tl \l_@@_se_tl
+        \tl_set:Ne \l_@@_se_b_tl
+          { { } { \exp_after:wN \@@_se_fifth:nnn \l_@@_se_key_tl } }
+        \@@_se_add:
+      }
+  }
+\cs_new:Npn \@@_se_fifth:nnn #1#2#3
+  {
+    { \fp_to_tl:n { (#1) ^ 5 } } { \fp_to_tl:n { 5 * (#2) } }
+    { \fp_to_tl:n { 5 * (#3) } }
+  }
+%    \end{macrocode}
+%
+% The power |#1|, a number: $L^a(1+ax+\dots)$.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_se_power:n #1
+  {
+    \bool_if:NT \l_@@_se_ok_bool { \@@_se_split: }
+    \bool_if:NT \l_@@_se_ok_bool
+      {
+        \bool_lazy_or:nnTF
+          { \@@_if_whole_p:n {#1} }
+          { \exp_after:wN \@@_se_positive_p:nnnn \l_@@_se_head_tl }
+          { \@@_se_power_of:n {#1} }
+          { \@@_se_fail: }
+      }
+  }
+\prg_new_conditional:Npnn \@@_se_positive:nnnn #1#2#3#4 { p , TF }
+  {
+    \bool_lazy_and:nnTF
+      { \int_compare_p:nNn { \tc_x_sign:n {#1} } > { 0 } }
+      { \int_compare_p:nNn { \tc_x_sign:n {#2} } > { 0 } }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_new_protected:Npn \@@_se_power_of:n #1
+  {
+    \seq_push:NV \l_@@_se_stack_seq \l_@@_se_head_tl
+    \tl_set:Ne \l_@@_se_c_tl
+      {
+        { \@@_se_binomial:nn {#1} { 4 } } { \@@_se_binomial:nn {#1} { 3 } }
+        { \@@_se_binomial:nn {#1} { 2 } } { \exp_not:n {#1} }
+        { {n}{1}{1} }
+      }
+    \exp_args:NV \@@_se_taylor:n \l_@@_se_c_tl
+    \seq_pop:NN \l_@@_se_stack_seq \l_@@_se_head_tl
+    \tl_set_eq:NN \l_@@_se_a_tl \l_@@_se_tl
+    \tl_set:Ne \l_@@_se_b_tl
+      { { { \exp_after:wN \@@_se_lift:nnnnn \l_@@_se_head_tl {#1} } } { } }
+    \@@_se_mul:
+  }
+\cs_new:Npn \@@_se_binomial:nn #1#2
+  {
+    \int_compare:nNnTF {#2} = { 0 } { {n}{1}{1} }
+      {
+        \tc_x_mul:nn { \@@_se_binomial:nn {#1} { #2 - 1 } }
+          {
+            \tc_x_div:nn
+              { \tc_x_sub:nn {#1} { \tc_x_int:n { #2 - 1 } } }
+              { \tc_x_int:n {#2} }
+          }
+      }
+  }
+\cs_new:Npn \@@_se_lift:nnnnn #1#2#3#4#5
+  {
+    \@@_se_term:eeee
+      { \tc_tree_pow:nn {#1} {#5} } { \tc_tree_pow:nn {#2} {#5} }
+      { \tc_x_mul:nn {#3} {#5} } { \tc_x_mul:nn {#4} {#5} }
+  }
+\cs_new_protected:Npn \@@_se_call:n #1
+  {
+    \bool_if:NT \l_@@_se_ok_bool
+      {
+        \str_case:nnF {#1}
+          {
+            { sqrt } { \@@_se_power:n { {n}{1}{2} } }
+            { ln } { \@@_se_ln: }
+            { exp } { \@@_se_exp: }
+            { abs } { \@@_se_abs: }
+            { sin } { \@@_se_wave:nnnn { sin } { cos } { 1 } { -1 } }
+            { cos } { \@@_se_wave:nnnn { cos } { sin } { -1 } { 1 } }
+          }
+          { \@@_se_fail: }
+      }
+  }
+%    \end{macrocode}
+%
+% $\ln\bigl(cb^nn^p(1+x)\bigr)$.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_se_ln:
+  {
+    \@@_se_split:
+    \bool_if:NT \l_@@_se_ok_bool
+      { \exp_after:wN \@@_se_ln:nnnn \l_@@_se_head_tl }
+  }
+\cs_new_protected:Npn \@@_se_ln:nnnn #1#2#3#4
+  {
+    \bool_lazy_and:nnTF
+      { \@@_se_positive_p:nnnn {#1} {#2} {#3} {#4} }
+      { \@@_if_zero_p:n {#4} }
+      {
+        \@@_se_taylor:n
+          { { {n}{-1}{4} } { {n}{1}{3} } { {n}{-1}{2} } { {n}{1}{1} }
+            { {n}{0}{1} } }
+        \tl_set_eq:NN \l_@@_se_a_tl \l_@@_se_tl
+        \tl_set:Ne \l_@@_se_b_tl
+          {
+            {
+              \@@_se_ln_term:en { \tc_tree_fn:nn { ln } {#2} }
+                { {{n}{1}{1}} {{n}{0}{1}} {1}{1}{0} }
+              \@@_se_ln_term:nn {#3} { {{n}{0}{1}} {{n}{1}{1}} {1}{0}{1} }
+              \@@_se_ln_term:en { \tc_tree_fn:nn { ln } {#1} }
+                { {{n}{0}{1}} {{n}{0}{1}} {1}{0}{0} }
+            }
+            { }
+          }
+        \@@_se_add:
+      }
+      { \@@_se_fail: }
+  }
+\cs_new:Npn \@@_se_ln_term:nn #1#2
+  { \@@_if_zero:nF {#1} { { \@@_se_ln_term:nnnnnn {#1} #2 } } }
+\cs_generate_variant:Nn \@@_se_ln_term:nn { e }
+\cs_new:Npn \@@_se_ln_term:nnnnnn #1#2#3#4#5#6
+  { { \exp_not:n { {#1} {{n}{1}{1}} {#2} {#3} } } { {#4}{#5}{#6} } }
+%    \end{macrocode}
+%
+% $e^{\alpha n+\beta\ln n+\gamma+x}=(e^\alpha)^nn^\beta e^\gamma e^x$.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_se_exp:
+  {
+    \tl_set:Nn \l_@@_se_head_tl { {{n}{1}{1}}{{n}{1}{1}}{{n}{0}{1}} }
+    \tl_clear:N \l_@@_se_x_tl
+    \tl_set:Ne \l_@@_se_rest_tl { \@@_se_terms:N \l_@@_se_tl }
+    \tl_map_inline:Nn \l_@@_se_rest_tl { \@@_se_exp:nn ##1 }
+    \tl_set:Ne \l_@@_se_x_tl
+      { { \l_@@_se_x_tl } { \@@_se_left:N \l_@@_se_tl } }
+    \@@_se_small:NF \l_@@_se_x_tl { \@@_se_fail: }
+    \bool_if:NT \l_@@_se_ok_bool
+      {
+        \seq_push:NV \l_@@_se_stack_seq \l_@@_se_head_tl
+        \@@_se_taylor:n
+          { { {n}{1}{24} } { {n}{1}{6} } { {n}{1}{2} } { {n}{1}{1} }
+            { {n}{1}{1} } }
+        \seq_pop:NN \l_@@_se_stack_seq \l_@@_se_head_tl
+        \tl_set_eq:NN \l_@@_se_a_tl \l_@@_se_tl
+        \tl_set:Ne \l_@@_se_b_tl
+          { { { \exp_after:wN \@@_se_exp:nnn \l_@@_se_head_tl } } { } }
+        \@@_se_mul:
+      }
+  }
+\cs_new:Npn \@@_se_exp:nnn #1#2#3
+  { \@@_se_term:nnnn {#1} {#2} {#3} { {n}{0}{1} } }
+%    \end{macrocode}
+%
+% A term of the exponent: |#1| is the term and |#2| its size.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_se_exp:nn #1#2
+  {
+    \int_compare:nNnTF { \@@_se_cmp:nV {#2} \c_@@_se_flat_tl } < { 0 }
+      { \tl_put_right:Nn \l_@@_se_x_tl { { {#1} {#2} } } }
+      {
+        \exp_after:wN \@@_se_exp:nnnnnnnn \l_@@_se_head_tl {#2} #1
+      }
+  }
+\cs_new_protected:Npn \@@_se_exp:nnnnnnnn #1#2#3#4#5#6#7#8
+  {
+    \int_compare:nNnTF { \tc_x_sign:n {#6} } < { 0 }
+      { \@@_se_fail: }
+      {
+        \tl_set:Ne \l_@@_se_c_tl { \tc_tree_fn:nn { exp } {#5} }
+        \str_case_e:nnF { \@@_se_whole_key:nnn #4 }
+          {
+            { 1,1,0 }
+              { \tl_set:Ne \l_@@_se_head_tl { {#1}{ \l_@@_se_c_tl }{#3} } }
+            { 1,0,1 } { \tl_set:Nn \l_@@_se_head_tl { {#1} {#2} {#5} } }
+            { 1,0,0 }
+              { \tl_set:Ne \l_@@_se_head_tl { { \l_@@_se_c_tl }{#2}{#3} } }
+          }
+          { \@@_se_fail: }
+      }
+  }
+\cs_new:Npn \@@_se_whole_key:nnn #1#2#3
+  {
+    \fp_eval:n { round( #1 , 11 ) } , \fp_eval:n { round( #2 , 11 ) } ,
+    \fp_eval:n { round( #3 , 11 ) }
+  }
+\cs_new_protected:Npn \@@_se_abs:
+  {
+    \tl_if_empty:eF { \@@_se_terms:N \l_@@_se_tl }
+      {
+        \tl_set_eq:NN \l_@@_se_a_tl \l_@@_se_tl
+        \@@_se_split:
+        \bool_if:NT \l_@@_se_ok_bool
+          { \exp_after:wN \@@_se_abs:nnnn \l_@@_se_head_tl }
+      }
+  }
+%    \end{macrocode}
+%
+% The size is lost by splitting, so the sum is built again.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_se_abs:nnnn #1#2#3#4
+  {
+    \tl_set_eq:NN \l_@@_se_a_tl \l_@@_se_x_tl
+    \@@_se_const:n { {n}{1}{1} }
+    \tl_set_eq:NN \l_@@_se_b_tl \l_@@_se_tl
+    \@@_se_add:
+    \tl_set_eq:NN \l_@@_se_a_tl \l_@@_se_tl
+    \tl_set:Ne \l_@@_se_b_tl
+      {
+        {
+          {
+            \@@_se_term:eeee { \tc_x_abs:n {#1} } { \tc_x_abs:n {#2} }
+              { \exp_not:n {#3} } { \exp_not:n {#4} }
+          }
+        }
+        { }
+      }
+    \@@_se_mul:
+  }
+%    \end{macrocode}
+%
+% Sine and cosine: |#1| is the function, |#3| times |#2| its derivative.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_se_wave:nnnn #1#2#3#4
+  {
+    \tl_set:Ne \l_@@_se_key_tl { \@@_se_top_key:N \l_@@_se_tl }
+    \bool_lazy_and:nnTF
+      { ! \tl_if_empty_p:N \l_@@_se_key_tl }
+      {
+        \int_compare_p:nNn
+          { \@@_se_cmp:VV \l_@@_se_key_tl \c_@@_se_flat_tl } > { 0 }
+      }
+      { \tl_set:Nn \l_@@_se_tl { { } { {1}{0}{0} } } }
+      {
+        \@@_se_center:
+        \bool_if:NT \l_@@_se_ok_bool
+          {
+            \tl_set:Ne \l_@@_se_head_tl
+              { \tc_tree_fn:nn {#1} { \l_@@_se_c_tl } }
+            \tl_set:Ne \l_@@_se_rest_tl
+              {
+                \tc_x_mul:nn { {n}{#3}{1} }
+                  { \tc_tree_fn:nn {#2} { \l_@@_se_c_tl } }
+              }
+            \tl_set:Ne \l_@@_se_c_tl
+              {
+                { \tc_x_div:nn \l_@@_se_head_tl { {n}{24}{1} } }
+                { \tc_x_div:nn \l_@@_se_rest_tl { {n}{-6}{1} } }
+                { \tc_x_div:nn \l_@@_se_head_tl { {n}{-2}{1} } }
+                { \l_@@_se_rest_tl } { \l_@@_se_head_tl }
+              }
+            \exp_args:NV \@@_se_taylor:n \l_@@_se_c_tl
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% The constant part goes to \cs[no-index]{l_@@_se_c_tl}, the rest to
+% \cs[no-index]{l_@@_se_x_tl}.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_se_center:
+  {
+    \tl_set:Nn \l_@@_se_c_tl { {n}{0}{1} }
+    \tl_set:Ne \l_@@_se_head_tl { \@@_se_top_key:N \l_@@_se_tl }
+    \tl_set_eq:NN \l_@@_se_x_tl \l_@@_se_tl
+    \@@_se_small:NF \l_@@_se_x_tl
+      {
+        \tl_set:Ne \l_@@_se_head_tl { \@@_se_top:N \l_@@_se_tl }
+        \tl_set:Ne \l_@@_se_c_tl
+          { \exp_last_unbraced:Ne \use_i:nn { \l_@@_se_head_tl } }
+        \tl_set:Ne \l_@@_se_c_tl
+          { \exp_last_unbraced:NV \use_i:nnnn \l_@@_se_c_tl }
+        \tl_set:Ne \l_@@_se_x_tl
+          {
+            { \exp_args:Ne \tl_tail:n { \@@_se_terms:N \l_@@_se_tl } }
+            { \@@_se_left:N \l_@@_se_tl }
+          }
+        \@@_se_small:NF \l_@@_se_x_tl { \@@_se_fail: }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{The limit}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_limit:n #1
+  {
+    \tl_clear:N \l_@@_se_limit_tl
+    \str_set:Nn \l_@@_se_status_str { unknown }
+    \bool_set_true:N \l_@@_se_ok_bool
+    \seq_clear:N \l_@@_se_stack_seq
+    \@@_se:n {#1}
+    \bool_if:NT \l_@@_se_ok_bool { \@@_limit_read:n {#1} }
+  }
+\cs_generate_variant:Nn \@@_limit:n { V }
+\cs_new_protected:Npn \@@_limit_is:nn #1#2
+  {
+    \str_set:Nn \l_@@_se_status_str {#1}
+    \tl_set:Nn \l_@@_se_limit_tl {#2}
+  }
+\cs_new_protected:Npn \@@_limit_read:n #1
+  {
+    \@@_se_small:NTF \l_@@_se_tl
+      { \@@_limit_is:nn { finite } { {n}{0}{1} } }
+      {
+        \tl_if_empty:eTF { \@@_se_terms:N \l_@@_se_tl }
+          { \@@_limit_wave:n {#1} }
+          {
+            \tl_set:Ne \l_@@_se_rest_tl { \@@_se_terms:N \l_@@_se_tl }
+            \tl_set_eq:NN \l_@@_se_c_tl \c_empty_tl
+            \tl_set:Nn \l_@@_se_a_tl { {n}{0}{1} }
+            \tl_set:Nn \l_@@_se_b_tl { {n}{0}{1} }
+            \tl_map_inline:Nn \l_@@_se_rest_tl { \@@_limit_top:nn ##1 }
+            \@@_limit_end:
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% The terms as large as the first: with a positive base, and with a
+% negative one, which changes sign at each step.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_limit_top:nn #1#2
+  {
+    \int_compare:nNnT
+      { \@@_se_cmp:nV {#2} \l_@@_se_key_tl } = { 0 }
+      { \@@_limit_top:nnnn #1 }
+  }
+\cs_new_protected:Npn \@@_limit_top:nnnn #1#2#3#4
+  {
+    \int_compare:nNnTF { \tc_x_sign:n {#2} } > { 0 }
+      { \tl_set:Nn \l_@@_se_a_tl {#1} } { \tl_set:Nn \l_@@_se_b_tl {#1} }
+  }
+\cs_new_protected:Npn \@@_limit_end:
+  {
+    \int_compare:nNnTF
+      { \@@_se_cmp:VV \l_@@_se_key_tl \c_@@_se_flat_tl } = { 0 }
+      {
+        \@@_if_zero:VTF \l_@@_se_b_tl
+          { \exp_args:NnV \@@_limit_is:nn { finite } \l_@@_se_a_tl }
+          { \@@_limit_is:nn { none } { } }
+      }
+      {
+        \int_case:nnF
+          {
+            \fp_eval:n
+              {
+                sign( \tc_x_fp:V \l_@@_se_a_tl + \tc_x_fp:V \l_@@_se_b_tl )
+                + sign( \tc_x_fp:V \l_@@_se_a_tl - \tc_x_fp:V \l_@@_se_b_tl )
+              }
+          }
+          {
+            { 2 } { \@@_limit_is:nn { infinite } { {t}{infinity}{ } } }
+            { -2 } { \@@_limit_is:nn { infinite } { {t}{-infinity}{ } } }
+          }
+          { \@@_limit_is:nn { none } { } }
+      }
+  }
+%    \end{macrocode}
+%
+% A bounded formula without a leading term: a sine or a cosine. It has no
+% limit if the values far out still differ.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_limit_wave:n #1
+  {
+    \int_compare:nNnT
+      { \@@_se_cmp:VV \l_@@_se_key_tl \c_@@_se_flat_tl } = { 0 }
+      {
+        \fp_set:Nn \l_tmpa_fp { inf }
+        \fp_set:Nn \l_tmpb_fp { -inf }
+        \int_step_inline:nnn { 1000000 } { 1000030 }
+          {
+            \tl_set:Ne \l_@@_se_c_tl
+              { \fp_to_tl:n { \tc_tree_fp:nnn {#1} { n } {##1} } }
+            \fp_set:Nn \l_tmpa_fp { min( \l_tmpa_fp , \l_@@_se_c_tl ) }
+            \fp_set:Nn \l_tmpb_fp { max( \l_tmpb_fp , \l_@@_se_c_tl ) }
+          }
+        \fp_compare:nNnT { \l_tmpb_fp - \l_tmpa_fp } > { 0.001 }
+          { \@@_limit_is:nn { none } { } }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

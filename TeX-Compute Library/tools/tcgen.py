@@ -112,7 +112,18 @@ def _key_example(keys, key):
 
 
 def _join_keys(items):
-    return " , ".join(items)
+    """Danh sách khóa; dài hơn một dòng thì xuống dòng."""
+    line = " , ".join(items)
+    if len(line) <= 90:
+        return line
+    rows, cur = [], ""
+    for item in items:
+        piece = f"{cur} , {item}" if cur else item
+        if len(piece) > 68:
+            rows.append(cur + " ,")
+            piece = item
+        cur = piece
+    return "\n    ".join([*rows, cur])
 
 
 def render_entry_dtx(root, manifest, keys):
