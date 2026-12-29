@@ -72,7 +72,7 @@
       \l_@@_grid_text_tl
     \regex_replace_all:nnN { (\d+) \/ (\d+) }
       { \c{frac} \cB\{ \1 \cE\} \cB\{ \2 \cE\} } \l_@@_grid_text_tl
-    \regex_replace_all:nnN { R (\d+) } { \cL{R} \cD\_ \cB\{ \1 \cE\} }
+    \regex_replace_all:nnN { R (\d+) } { R \cD\_ \cB\{ \1 \cE\} }
       \l_@@_grid_text_tl
     \regex_replace_all:nnN { \, } { , \c{;} } \l_@@_grid_text_tl
     \tl_put_right:Ne \l_@@_grid_out_tl
@@ -122,6 +122,8 @@
     \seq_map_inline:Nn \l_@@_grid_line_seq { \@@_grid_line:n {##1} }
     \str_if_eq:VnT \l_@@_command_form_tl { table }
       { \tl_put_left:Nn \l_@@_grid_body_tl { \hline } }
+    \str_if_eq:VnT \l_@@_command_form_tl { table }
+      { \tl_put_right:Nn \l_@@_grid_body_tl { \\ \hline } }
     \tl_put_right:Ne \l_@@_grid_out_tl
       {
         \@@_grid_edge:n { left }
@@ -209,7 +211,9 @@
       {
         \tl_if_empty:NF \l_@@_grid_body_tl
           { \tl_put_right:Nn \l_@@_grid_body_tl { \\ } }
-        \@@_command_format_value:nN {##1} \l_@@_grid_text_tl
+        \regex_match:nnTF { \A [^\:]* [=<>] [^\:]* \Z } {##1}
+          { \tc_math_text:nN {##1} \l_@@_grid_text_tl }
+          { \@@_command_format_value:nN {##1} \l_@@_grid_text_tl }
         \tl_put_right:NV \l_@@_grid_body_tl \l_@@_grid_text_tl
       }
     \tl_set:Ne #2
