@@ -123,7 +123,7 @@ SC["fastgeo", "Geo", "Transform"] = [
     ("Đối xứng trục x-2y+2=0, điểm (3;0)", "kind=line-reflection, object={(3, 0)}, axis={x - 2y + 2 = 0}", [P(3, 0, "M"), P(1, 4, "M'"), S((3, 0), (1, 4)), S((0, 1), (4, 3)), AX]),
     ("Đối xứng tam giác qua trục Oy", "kind=line-reflection, object={(1, 0), (4, 0), (1, 3)}, axis={x = 0}", [*poly((1, 0), (4, 0), (1, 3)), *poly((-1, 0), (-4, 0), (-1, 3)), AX])]
 SC["fastgeo", "Geo", "Mark"] = [
-    ("Góc 60 độ có tên", "kind=angle, points={(3, 0), (0, 0), (1, 1.7320508)}, label={$60$}", [S((0, 0), (3, 0)), S((0, 0), (1, 1.7320508)), T("60")]),
+    ("Góc 60 độ có tên", "kind=angle, points={(3, 0), (0, 0), (1, 1.7320508)}, label={$60^\\circ$}", [S((0, 0), (3, 0)), S((0, 0), (1, 1.7320508)), T("60")]),
     ("Góc vuông tại (0;0)", "kind=right-angle, points={(3, 0), (0, 0), (0, 2)}", [S((0, 0), (3, 0)), S((0, 0), (0, 2))]),
     ("Hai đoạn bằng nhau", "kind=equal, segments={M-N, P-Q}, count=2", [S((0, 0), (3, 0)), S((0, 2), (0, 5))], "",
      "".join(rf"\GeoSolvePoint{{id={n}, coords={{{c}}}}}" for n, c in [("M", "(0, 0)"), ("N", "(3, 0)"), ("P", "(0, 2)"), ("Q", "(0, 5)")])),
