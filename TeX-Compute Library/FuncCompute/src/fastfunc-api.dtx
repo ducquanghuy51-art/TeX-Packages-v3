@@ -9,46 +9,99 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastfunc>
+\tc_object_forms:nnn { Function } {  }
+  {
+    { {formula} {expr} {var,params,domain,at} }
+    { {pieces} {pieces} {var,params,domain,at} }
+    { {compose} {compose} {var,params,domain,at} }
+    { {shift} {function,change} {var,params,domain,at} }
+    { {inverse} {inverse-of} {var,params,domain,at} }
+    { {accumulation} {integral-of,lower} {start-value,var,params,domain,at} }
+    { {spline} {points} {interpolation,slopes,var,params,domain,at} }
+  }
+\tc_object_choices:nnn { Function } { interpolation }
+  {
+    linear, cubic
+  }
 \tc_object_declare:nnn { Function }
   {
-    value, domain, symmetry, continuity, roots, extrema,
-    asymptotes
+    expr, value, domain, range, symmetry, continuity,
+    differentiability, roots, extrema, inflections,
+    asymptotes, monotonic, concavity, signs, values,
+    derivative, func-class, excluded, period, center,
+    intercept, root-count, turning-count
    }
   { domain, roots, extrema }
 \tc_command_new:nnn { CalcDefineFunction }
   {
-    id!, expr!, range-spec, param, locale, on-error,
-    preset
+    id!, expr, pieces, compose, function, change,
+    inverse-of, integral-of, lower, start-value, points,
+    interpolation, slopes, var, params, domain, at,
+    locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { Function } { define }
-      { CalcDefineFunction } { expr, range-spec, param }
+      { CalcDefineFunction }
+      {
+        expr, pieces, compose, function, change,
+        inverse-of, integral-of, lower, start-value,
+        points, interpolation, slopes, var, params,
+        domain, at
+   }
     \fastfunc_function_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { CalcSolveFunction }
   {
-    id!, expr, range-spec, param, limit, locale,
-    on-error, preset
+    id!, expr, pieces, compose, function, change,
+    inverse-of, integral-of, lower, start-value, points,
+    interpolation, slopes, var, params, domain, at,
+    limit, locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { Function } { solve }
-      { CalcSolveFunction } { expr, range-spec, param }
+      { CalcSolveFunction }
+      {
+        expr, pieces, compose, function, change,
+        inverse-of, integral-of, lower, start-value,
+        points, interpolation, slopes, var, params,
+        domain, at
+   }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { expr }
+        \tc_object_require:n {  }
         \tc_object_if_ok:T { \fastfunc_function_define: }
       }
     \tc_object_if_ok:T { \fastfunc_function_solve: }
     \tc_object_commit:
   }
 \tc_command_new:nnn { CalcDrawFunction }
-  { id! , theme , style , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { Function } { draw } { CalcDrawFunction } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \fastfunc_function_draw: } }
-    \tc_object_commit:
+    id, expr, pieces, compose, function, change,
+    inverse-of, integral-of, lower, start-value, points,
+    interpolation, slopes, var, params, domain, at,
+    theme, style, locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Function } { CalcDrawFunction }
+      {
+        expr, pieces, compose, function, change,
+        inverse-of, integral-of, lower, start-value,
+        points, interpolation, slopes, var, params,
+        domain, at
+   }
+      {
+        \fastfunc_function_define:
+        \tc_object_if_ok:T { \fastfunc_function_solve: }
+      }
+      { \tc_draw_scope:n { \fastfunc_function_draw: } }
   }
+\tc_command_own:nn { CalcDefineFunction }
+  { interpolation, at, domain, expr, points }
+\tc_command_own:nn { CalcSolveFunction }
+  { interpolation, at, domain, expr, points }
+\tc_command_own:nn { CalcDrawFunction }
+  { interpolation, at, domain, expr, points }
 \tc_object_declare:nnn { Calculus }
   { result, expr, points, line, inflections }
   { result, points }

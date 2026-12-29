@@ -22,9 +22,15 @@
 %<*code>
 %<@@=fastfunc>
 \seq_new:N \l_@@_fun_seq
+\seq_new:N \l_@@_split_seq
+\seq_new:N \l_@@_items_seq
+\tl_new:N \l_@@_split_tl
+\tl_new:N \l_@@_items_tl
+\int_new:N \l_@@_split_int
 \tl_new:N \l_@@_fun_var_tl
 \tl_new:N \l_@@_fun_keep_tl
 \tl_new:N \l_@@_fun_tl
+\tl_new:N \l_@@_alias_tl
 \prop_new:N \l_@@_params_prop
 \tl_new:N \l_@@_params_tl
 \tl_new:N \g_@@_raw_tl
@@ -46,9 +52,18 @@
   { \A [A-Za-z] [A-Za-z0-9\'\-]* \Z }
 \regex_const:Nn \c_@@_field_regex
   { ( [A-Za-z] [A-Za-z0-9\'\-]* ) \. ( [a-z] [a-z\-]* ) }
+\regex_const:Nn \c_@@_only_field_regex
+  { \A [A-Za-z] [A-Za-z0-9\'\-]* \. [a-z] [a-z\-]* \Z }
 \cs_new_protected:Npn \@@_bad:nn #1#2
   { \tc_object_if_ok:T { \tc_object_fail:nnn { bad-input } {#1} {#2} } }
 \cs_generate_variant:Nn \@@_bad:nn { V , e }
+% The pieces of a stored function. The letter |f| may stand for another one.
+\cs_new:Npn \@@_fun_of:n #1
+  {
+    \bool_lazy_and:nnTF
+      { ! \tl_if_empty_p:N \l_@@_alias_tl } { \str_if_eq_p:nn {#1} { f } }
+      { \exp_not:V \l_@@_alias_tl } { \tc_store_item:nn {#1} { _fun } }
+  }
 % The text of a key without its outer braces.
 \cs_new_protected:Npn \@@_item:nN #1#2
   {
@@ -56,6 +71,61 @@
     \tl_set:Ne #2 { \tl_to_str:V #2 }
     \regex_replace_all:nnN { [\{\}] } { } #2
     \tl_trim_spaces:N #2
+  }
+% Splits a text at the commas outside parentheses. A field such as
+% |f.roots| stands for the items it has.
+\cs_new_protected:Npn \@@_split:nN #1#2
+  {
+    \seq_clear:N \l_@@_split_seq
+    \tl_clear:N \l_@@_split_tl
+    \int_zero:N \l_@@_split_int
+    \str_map_inline:nn { #1 , } { \@@_split_char:n {##1} }
+    \seq_set_eq:NN #2 \l_@@_split_seq
+  }
+\cs_generate_variant:Nn \@@_split:nN { V , e }
+\cs_new_protected:Npn \@@_split_char:n #1
+  {
+    \str_case:nn {#1}
+      {
+        { ( } { \int_incr:N \l_@@_split_int }
+        { ) } { \int_decr:N \l_@@_split_int }
+      }
+    \bool_lazy_and:nnTF
+      { \str_if_eq_p:nn {#1} { , } }
+      { \int_compare_p:nNn \l_@@_split_int = { 0 } }
+      {
+        \tl_trim_spaces:N \l_@@_split_tl
+        \tl_if_empty:NF \l_@@_split_tl
+          { \seq_put_right:NV \l_@@_split_seq \l_@@_split_tl }
+        \tl_clear:N \l_@@_split_tl
+      }
+      { \tl_put_right:Nn \l_@@_split_tl {#1} }
+  }
+\cs_new_protected:Npn \@@_items:nN #1#2
+  {
+    \@@_item:nN {#1} \l_@@_items_tl
+    \@@_split:VN \l_@@_items_tl \l_@@_items_seq
+    \seq_clear:N #2
+    \seq_map_inline:Nn \l_@@_items_seq
+      {
+        \regex_match:NnTF \c_@@_only_field_regex {##1}
+          { \@@_items_field:w ##1 \q_stop #2 }
+          { \seq_put_right:Nn #2 {##1} }
+      }
+  }
+\use:e
+  {
+    \cs_new_protected:Npn \exp_not:N \@@_items_field:w
+      ##1 \tl_to_str:n { . } ##2 \exp_not:N \q_stop ##3
+  }
+  {
+    \tl_set:Ne \l_@@_items_tl { \tc_store_item:nn {#1} {#2} }
+    \tl_if_empty:NTF \l_@@_items_tl
+      { \seq_put_right:Nn #3 { #1.#2 } }
+      {
+        \@@_split:eN { \tl_to_str:V \l_@@_items_tl } \l_@@_split_seq
+        \seq_concat:NNN #3 #3 \l_@@_split_seq
+      }
   }
 %    \end{macrocode}
 %
@@ -163,9 +233,11 @@
 \cs_new_protected:Npn \@@_raw_names:
   {
     \tc_store_ids:N \l_@@_raw_part_seq
+    \tl_if_empty:NF \l_@@_alias_tl
+      { \seq_put_left:Nn \l_@@_raw_part_seq { f } }
     \seq_map_inline:Nn \l_@@_raw_part_seq
       {
-        \tl_if_empty:eF { \tc_store_item:nn {##1} { _fun } }
+        \tl_if_empty:eF { \@@_fun_of:n {##1} }
           { \@@_raw_name:n {##1} }
       }
   }
@@ -241,7 +313,7 @@
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_raw_body:n #1
   {
-    \tl_set:Ne \l_@@_raw_inner_tl { \tc_store_item:nn {#1} { _fun } }
+    \tl_set:Ne \l_@@_raw_inner_tl { \@@_fun_of:n {#1} }
     \int_compare:nNnTF { \tl_count:N \l_@@_raw_inner_tl } = { 1 }
       {
         \tl_set:Ne \l_@@_raw_inner_tl
@@ -376,7 +448,7 @@
   {
     \seq_clear:N \l_@@_fun_seq
     \bool_gset_false:N \g_@@_raw_bad_bool
-    \tl_if_empty:eTF { \tc_store_item:nn {#1} { _fun } }
+    \tl_if_empty:eTF { \@@_fun_of:n {#1} }
       {
         \bool_lazy_and:nnTF
           { \tc_store_if_exist_p:n {#1} }
@@ -385,7 +457,7 @@
           { \@@_fun_expression:n {#1} }
       }
       {
-        \exp_args:Ne \tl_map_inline:nn { \tc_store_item:nn {#1} { _fun } }
+        \exp_args:Ne \tl_map_inline:nn { \@@_fun_of:n {#1} }
           { \seq_put_right:Nn \l_@@_fun_seq {##1} }
         \tl_if_empty:NT \l_@@_fun_var_tl
           { \tl_set:Ne \l_@@_fun_var_tl { \tc_store_item:nn {#1} { _var } } }
@@ -422,9 +494,7 @@
     \tl_set:Ne \l_@@_raw_inner_tl
       {
         \exp_args:Ne \tl_item:nn
-          {
-            \exp_args:NV \tc_store_item:nn \g_@@_raw_name_tl { _fun }
-          }
+          { \exp_args:NV \@@_fun_of:n \g_@@_raw_name_tl }
           { \l_@@_raw_piece_int }
       }
     \tl_set_eq:NN \l_@@_fun_tl \g_@@_raw_tl

@@ -14,6 +14,12 @@
 \DocInput{fastfunc-zeros.dtx}
 \DocInput{fastfunc-domain.dtx}
 \DocInput{fastfunc-limit.dtx}
+\DocInput{fastfunc-read.dtx}
+\DocInput{fastfunc-study.dtx}
+\DocInput{fastfunc-traits.dtx}
+\DocInput{fastfunc-fields.dtx}
+\DocInput{fastfunc-build.dtx}
+\DocInput{fastfunc-points.dtx}
 \DocInput{fastfunc-function.dtx}
 \DocInput{fastfunc-calculus.dtx}
 \DocInput{fastfunc-curve.dtx}
@@ -40,9 +46,9 @@
 % \section{Commands}
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{4.0cm}@{}}
 % Command & Group & Keys \\
-% \cs{CalcDefineFunction} & N2 & id!, expr!, range-spec, param, locale, on-error, preset \\
-% \cs{CalcSolveFunction} & N3 & id!, expr, range-spec, param, limit, locale, on-error, preset \\
-% \cs{CalcDrawFunction} & N5 & id!, theme, style, locale, on-error, preset \\
+% \cs{CalcDefineFunction} & N2 & id!, expr, pieces, compose, function, change, inverse-of, integral-of, lower, start-value, points, interpolation, slopes, var, params, domain, at, locale, on-error, preset \\
+% \cs{CalcSolveFunction} & N3 & id!, expr, pieces, compose, function, change, inverse-of, integral-of, lower, start-value, points, interpolation, slopes, var, params, domain, at, limit, locale, on-error, preset \\
+% \cs{CalcDrawFunction} & N5 & id, expr, pieces, compose, function, change, inverse-of, integral-of, lower, start-value, points, interpolation, slopes, var, params, domain, at, theme, style, locale, on-error, preset \\
 % \cs{CalcDefineCalculus} & N2 & id!, func!, op, eval-at, lower-bound, upper-bound, order, locale, on-error, preset \\
 % \cs{CalcSolveCalculus} & N3 & id!, func, op, eval-at, lower-bound, upper-bound, order, limit, locale, on-error, preset \\
 % \cs{CalcDrawCalculus} & N5 & id!, theme, style, locale, on-error, preset \\
@@ -57,30 +63,43 @@
 % \section{Keys}
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
 % Key & Type & Default & Meaning \\
+% at & int &  & Chỗ đang xét: giá trị cần tính pmf, cdf, sf; đỉnh của tam giác; hoặc điểm đặt nhãn \\
+% change & text &  & Đồ thị mới viết theo f, ví dụ f(x-1)+2 \\
+% compose & text &  & Các hàm lồng nhau, hàm ngoài viết trước \\
+% domain & choice & real & Miền giá trị của biến tối ưu \\
 % eq & list<text> &  & Danh sách phương trình tuyến tính \\
 % eval-at & real &  & Điểm thực cần đánh giá đạo hàm/giới hạn/tiếp tuyến \\
 % expr & text &  & Biểu thức đại số \\
 % func & text &  & Tên hoặc biểu thức hàm số cần khảo sát \\
+% function & text &  & Hàm số: tên một hàm đã khai, hoặc biểu thức viết thẳng \\
 % id & id &  & Tên đối tượng \\
 % init-point & point &  & Điểm điều kiện ban đầu (x0, y0) cho PTVP \\
+% integral-of & text &  & Hàm dưới dấu tích phân, cận trên là biến \\
+% interpolation & choice &  & Cách nối các điểm: đoạn thẳng hoặc đường bậc ba trơn \\
+% inverse-of & text &  & Hàm cần lấy hàm ngược \\
 % limit & int &  & Nâng giới hạn đầu vào có chủ ý (theo đối tượng) \\
 % locale & choice & vi & Ngôn ngữ hiển thị và thông báo \\
+% lower & text &  & Cận dưới \\
 % lower-bound & real &  & Cận dưới thực \\
 % on-error & choice & error & Cách xử lý khi gặp lỗi \\
 % op & choice &  & Phép toán cần thực hiện \\
+% \end{tabular}}\par\medskip
+%
+% {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
+% Key & Type & Default & Meaning \\
 % order & choice & desc & Thứ tự sắp xếp các hạng tử, hoặc bậc của đa thức Taylor \\
-% param & text &  & Tên tham số \\
+% params & text &  & Giá trị của các chữ khác biến, dạng tên: giá trị \\
+% pieces & text &  & Các khúc của hàm, mỗi khúc là biểu thức: điều kiện \\
+% points & list<point> &  & Danh sách điểm cần kiểm tra \\
 % preset & text &  & Tên bộ thiết lập khóa đặt trước \\
-% range-spec & text &  & Miền giá trị hoặc khoảng nghiệm (ví dụ [0, 2pi]) \\
+% slopes & text &  & Hệ số góc ở điểm đầu và điểm cuối \\
+% start-value & text &  & Giá trị tại cận dưới \\
 % step-size & real &  & Bước tính số cho PTVP \\
 % style & map<text> &  & Ghi đè kiểu theo vai trò: {vai-trò = {khóa TikZ}} \\
 % t-range & text &  & Khoảng tham số t \\
 % theme & text &  & Tên theme dùng khi vẽ \\
 % upper-bound & real &  & Cận trên thực \\
-% \end{tabular}}\par\medskip
-%
-% {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
-% Key & Type & Default & Meaning \\
+% var & text & X & Tên biến hoặc biến ngẫu nhiên \\
 % x-expr & expr &  & Biểu thức tọa độ x(t) \\
 % y-expr & expr &  & Biểu thức tọa độ y(t) \\
 % \end{tabular}}\par\medskip
@@ -89,13 +108,29 @@
 % \subsection*{Function}
 % {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
 % Field & Type & Written by \\
+% expr & text & \cs{CalcSolveFunction} \\
 % value & real & \cs{CalcSolveFunction} \\
 % domain & text & \cs{CalcSolveFunction} \\
+% range & text & \cs{CalcSolveFunction} \\
 % symmetry & text & \cs{CalcSolveFunction} \\
 % continuity & text & \cs{CalcSolveFunction} \\
+% differentiability & text & \cs{CalcSolveFunction} \\
 % roots & list<real> & \cs{CalcSolveFunction} \\
 % extrema & list<point> & \cs{CalcSolveFunction} \\
+% inflections & list<point> & \cs{CalcSolveFunction} \\
 % asymptotes & list<text> & \cs{CalcSolveFunction} \\
+% monotonic & text & \cs{CalcSolveFunction} \\
+% concavity & text & \cs{CalcSolveFunction} \\
+% signs & text & \cs{CalcSolveFunction} \\
+% values & list<point> & \cs{CalcSolveFunction} \\
+% derivative & text & \cs{CalcSolveFunction} \\
+% func-class & text & \cs{CalcSolveFunction} \\
+% excluded & list<text> & \cs{CalcSolveFunction} \\
+% period & real & \cs{CalcSolveFunction} \\
+% center & text & \cs{CalcSolveFunction} \\
+% intercept & point & \cs{CalcSolveFunction} \\
+% root-count & text & \cs{CalcSolveFunction} \\
+% turning-count & text & \cs{CalcSolveFunction} \\
 % \end{tabular}}
 %
 % \subsection*{Calculus}
@@ -160,6 +195,12 @@
 \file_input:n { fastfunc-zeros.code.tex }
 \file_input:n { fastfunc-domain.code.tex }
 \file_input:n { fastfunc-limit.code.tex }
+\file_input:n { fastfunc-read.code.tex }
+\file_input:n { fastfunc-study.code.tex }
+\file_input:n { fastfunc-traits.code.tex }
+\file_input:n { fastfunc-fields.code.tex }
+\file_input:n { fastfunc-build.code.tex }
+\file_input:n { fastfunc-points.code.tex }
 \file_input:n { fastfunc-function.code.tex }
 \file_input:n { fastfunc-calculus.code.tex }
 \file_input:n { fastfunc-curve.code.tex }

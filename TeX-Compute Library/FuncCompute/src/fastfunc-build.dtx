@@ -1,0 +1,464 @@
+% \iffalse meta-comment
+% Part of fastfunc. Typeset through fastfunc.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Functions made from others}
+%
+% The inverse of a function, the integral up to $x$ and the curve through
+% points.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Functions made from others}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastfunc>
+\tl_new:N \l_@@_bu_tl
+\tl_new:N \l_@@_bu_in_tl
+\tl_new:N \l_@@_bu_low_tl
+\tl_new:N \l_@@_bu_a_tl
+\tl_new:N \l_@@_bu_b_tl
+\seq_new:N \l_@@_bu_seq
+\seq_new:N \l_@@_bu_x_seq
+\seq_new:N \l_@@_bu_y_seq
+\seq_new:N \l_@@_bu_m_seq
+\int_new:N \l_@@_bu_int
+%    \end{macrocode}
+%
+% \subsection{Inverse}
+%
+% The function is studied first: it needs one formula and one direction,
+% and its range becomes the domain.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fn_inverse:
+  {
+    \@@_fn_read:n { inverse-of }
+    \tc_object_if_ok:T
+      {
+        \@@_study:
+        \@@_group:Nn \l_@@_slope_seq { 1 }
+        \seq_set_eq:NN \l_@@_bu_seq \l_@@_group_seq
+        \@@_group:Nn \l_@@_slope_seq { -1 }
+        \seq_concat:NNN \l_@@_bu_seq \l_@@_bu_seq \l_@@_group_seq
+        \bool_lazy_all:nTF
+          {
+            { \int_compare_p:nNn { \seq_count:N \l_@@_fun_seq } = { 1 } }
+            { ! \seq_if_empty_p:N \l_@@_range_seq }
+            {
+              \int_compare_p:nNn
+                { \seq_count:N \l_@@_bu_seq } = { \seq_count:N \l_@@_where_seq }
+            }
+          }
+          { \@@_fn_invert: }
+          { \@@_bad:Vn \l_@@_fn_text_tl { one-to-one } }
+      }
+  }
+\cs_new_protected:Npn \@@_fn_invert:
+  {
+    \tl_set:Ne \l_@@_bu_tl { \@@_fn_tree:n { 1 } }
+    \tl_set:Ne \l_@@_bu_in_tl
+      {
+        {x}
+        {
+          \exp_last_unbraced:Ne \@@_part_middle:nnnn
+            { \seq_item:Nn \l_@@_where_seq { 1 } }
+        }
+        { }
+      }
+    \@@_invert:VnN \l_@@_bu_tl { {v}{x}{ } } \l_@@_bu_a_tl
+    \tl_if_empty:NTF \l_@@_bu_a_tl
+      { \@@_bad:Vn \l_@@_fn_text_tl { invertible } }
+      {
+        \seq_clear:N \l_@@_fun_seq
+        \seq_map_inline:Nn \l_@@_range_seq
+          { \@@_fun_put:Vnnnn \l_@@_bu_a_tl ##1 }
+        \seq_clear:N \l_@@_dom_seq
+        \bool_set_true:N \l_@@_given_bool
+        \seq_set_eq:NN \l_@@_dom_seq \l_@@_range_seq
+      }
+  }
+\cs_generate_variant:Nn \@@_fun_put:nnnnn { Vnnnn }
+\cs_new:Npn \@@_part_middle:nnnn #1#2#3#4
+  { \@@_middle:ee { \@@_const:n {#1} } { \@@_const:n {#2} } }
+% Solves |#1 = #2| for the variable of |#1|.
+\cs_new_protected:Npn \@@_invert:nnN #1#2#3
+  {
+    \tl_clear:N #3
+    \@@_rf_set:nNN {#1} \l_@@_ze_top_tl \l_@@_ze_low_tl
+    \str_case:enF
+      { \tl_count:N \l_@@_ze_top_tl , \tl_count:N \l_@@_ze_low_tl }
+      {
+        { 2,1 } { \@@_invert_fraction:nN {#2} #3 }
+        { 1,2 } { \@@_invert_fraction:nN {#2} #3 }
+        { 2,2 } { \@@_invert_fraction:nN {#2} #3 }
+        { 3,1 } { \@@_invert_square:nN {#2} #3 }
+      }
+      { \@@_invert:nnnnN #1 {#2} #3 }
+  }
+\cs_generate_variant:Nn \@@_invert:nnN { Vn , ne }
+% $(a+bx)/(c+dx)=y$ gives $(cy-a)/(b-dy)$.
+\cs_new_protected:Npn \@@_invert_fraction:nN #1#2
+  {
+    \tl_set:Ne #2
+      {
+        \exp_args:Nee \tc_tree_div:nn
+          {
+            \exp_args:Nee \tc_tree_sub:nn
+              {
+                \exp_args:Ne \tc_tree_mul:nn
+                  { \@@_bu_part:Nn \l_@@_ze_low_tl {1} } {#1}
+              }
+              { \@@_bu_part:Nn \l_@@_ze_top_tl {1} }
+          }
+          {
+            \exp_args:Nee \tc_tree_sub:nn
+              { \@@_bu_part:Nn \l_@@_ze_top_tl {2} }
+              {
+                \exp_args:Ne \tc_tree_mul:nn
+                  { \@@_bu_part:Nn \l_@@_ze_low_tl {2} } {#1}
+              }
+          }
+      }
+  }
+\cs_new:Npn \@@_bu_part:Nn #1#2
+  {
+    {n}
+    \int_compare:nNnTF { \tl_count:N #1 } < {#2}
+      { {0}{1} } { \tl_item:Nn #1 {#2} }
+  }
+% $ax^2+bx+c=y$: with $h=-b/2a$, $x=h\pm\sqrt{(y-c)/a+h^2}$.
+\cs_new_protected:Npn \@@_invert_square:nN #1#2
+  {
+    \tl_set:Ne \l_@@_bu_b_tl
+      {
+        \exp_args:Nee \tc_tree_div:nn
+          { \@@_bu_part:Nn \l_@@_ze_top_tl { 2 } }
+          {
+            \exp_args:Ne \tc_tree_mul:nn
+              { \@@_bu_part:Nn \l_@@_ze_top_tl { 3 } } { {n}{-2}{1} }
+          }
+      }
+    \tl_set:Ne #2
+      {
+        \exp_args:Nne \tc_tree_fn:nn { sqrt }
+          {
+            \exp_args:Nee \tc_tree_add:nn
+              {
+                \exp_args:Nee \tc_tree_div:nn
+                  {
+                    \exp_args:Nne \tc_tree_sub:nn {#1}
+                      { \@@_bu_part:Nn \l_@@_ze_top_tl { 1 } }
+                  }
+                  { \@@_bu_part:Nn \l_@@_ze_top_tl { 3 } }
+              }
+              {
+                \exp_args:NVV \tc_tree_mul:nn \l_@@_bu_b_tl \l_@@_bu_b_tl
+              }
+          }
+      }
+    \fp_compare:nNnT
+      { \@@_const:V \l_@@_bu_in_tl } < { \@@_const:V \l_@@_bu_b_tl }
+      { \tl_set:Ne #2 { \exp_args:NV \tc_tree_neg:n #2 } }
+    \tl_set:Ne #2 { \exp_args:NVV \tc_tree_add:nn \l_@@_bu_b_tl #2 }
+  }
+\cs_new_protected:Npn \@@_invert:nnnnN #1#2#3#4#5
+  {
+    \str_case:nn {#1}
+      {
+        { v } { \tl_set:Nn #5 {#4} }
+        { a } { \@@_invert_part:nnnnN { sub } {#3} {#2} {#4} #5 }
+        { m } { \@@_invert_part:nnnnN { div } {#2} {#3} {#4} #5 }
+        { d }
+          {
+            \tc_tree_if_has:nnF {#2} { x }
+              { \@@_invert:neN {#3} { \tc_tree_div:nn {#2} {#4} } #5 }
+          }
+        { p } { \@@_invert_power:nnnN {#2} {#3} {#4} #5 }
+        { f } { \@@_invert_fn:nnnN {#2} {#3} {#4} #5 }
+      }
+  }
+\cs_new_protected:Npn \@@_invert_part:nnnnN #1#2#3#4#5
+  {
+    \tc_tree_if_has:nnF {#2} { x }
+      { \@@_invert:neN {#3} { \use:c { tc_tree_ #1 :nn } {#4} {#2} } #5 }
+  }
+\cs_new_protected:Npn \@@_invert_power:nnnN #1#2#3#4
+  {
+    \tc_tree_if_has:nnTF {#2} { x }
+      {
+        \tc_tree_if_has:nnF {#1} { x }
+          {
+            \@@_invert:neN {#2}
+              {
+                \exp_args:Nee \tc_tree_div:nn
+                  { \tc_tree_fn:nn { ln } {#3} } { \tc_tree_fn:nn { ln } {#1} }
+              }
+              #4
+          }
+      }
+      {
+        \tl_set:Ne \l_@@_bu_low_tl
+          {
+            \exp_args:Nne \tc_tree_pow:nn {#3}
+              { \tc_tree_div:nn { {n}{1}{1} } {#2} }
+          }
+        \fp_compare:nNnT { \@@_at:ne {#1} { \@@_const:V \l_@@_bu_in_tl } }
+          < { 0 }
+          {
+            \tl_set:Ne \l_@@_bu_low_tl
+              { \exp_args:NV \tc_tree_neg:n \l_@@_bu_low_tl }
+          }
+        \@@_invert:neN {#1} { \exp_not:V \l_@@_bu_low_tl } #4
+      }
+  }
+\cs_new_protected:Npn \@@_invert_fn:nnnN #1#2#3#4
+  {
+    \str_case:nn {#1}
+      {
+        { exp } { \@@_invert:neN {#2} { \tc_tree_fn:nn { ln } {#3} } #4 }
+        { ln } { \@@_invert:neN {#2} { \tc_tree_fn:nn { exp } {#3} } #4 }
+        { log }
+          { \@@_invert:neN {#2} { \tc_tree_pow:nn { {n}{10}{1} } {#3} } #4 }
+        { sqrt }
+          { \@@_invert:neN {#2} { \tc_tree_pow:nn {#3} { {n}{2}{1} } } #4 }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Integral up to the variable}
+%
+% A primitive of |#1|, empty if the rules do not find one: sums, constant
+% factors, powers, and functions of $ax+b$.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_primitive:nN #1#2
+  {
+    \tc_tree_if_has:nnTF {#1} { x }
+      { \@@_primitive:nnnN #1 #2 }
+      { \tl_set:Ne #2 { \tc_tree_mul:nn {#1} { {v}{x}{ } } } }
+  }
+\cs_generate_variant:Nn \@@_primitive:nN { V , e }
+\cs_new_protected:Npn \@@_primitive:nnnN #1#2#3#4
+  {
+    \tl_clear:N #4
+    \str_case:nn {#1}
+      {
+        { v } { \@@_primitive_power:nnN { {#1}{#2}{#3} } { {n}{1}{1} } #4 }
+        { a } { \@@_primitive_sum:nnN {#2} {#3} #4 }
+        { m } { \@@_primitive_product:nnN {#2} {#3} #4 }
+        { d } { \@@_primitive_quotient:nnN {#2} {#3} #4 }
+        { p } { \@@_primitive_power:nnN {#2} {#3} #4 }
+        { f } { \@@_primitive_fn:nnN {#2} {#3} #4 }
+      }
+  }
+\seq_new:N \l_@@_bu_stack_seq
+\cs_new_protected:Npn \@@_primitive_sum:nnN #1#2#3
+  {
+    \@@_primitive:nN {#1} #3
+    \seq_push:NV \l_@@_bu_stack_seq #3
+    \@@_primitive:nN {#2} #3
+    \seq_pop:NN \l_@@_bu_stack_seq \l_@@_bu_b_tl
+    \bool_lazy_or:nnTF
+      { \tl_if_empty_p:N \l_@@_bu_b_tl } { \tl_if_empty_p:N #3 }
+      { \tl_clear:N #3 }
+      { \tl_set:Ne #3 { \exp_args:NVV \tc_tree_add:nn \l_@@_bu_b_tl #3 } }
+  }
+% A constant factor goes in front; a product of sums is multiplied out.
+\cs_new_protected:Npn \@@_primitive_product:nnN #1#2#3
+  {
+    \tc_tree_if_has:nnTF {#1} { x }
+      { \@@_primitive_polynomial:nN { {m}{#1}{#2} } #3 }
+      { \@@_primitive_times:nnN {#1} {#2} #3 }
+  }
+\cs_new_protected:Npn \@@_primitive_times:nnN #1#2#3
+  {
+    \@@_primitive:nN {#2} #3
+    \tl_if_empty:NF #3
+      { \tl_set:Ne #3 { \exp_args:NnV \tc_tree_mul:nn {#1} #3 } }
+  }
+\cs_new_protected:Npn \@@_primitive_polynomial:nN #1#2
+  {
+    \@@_rf_set:nNN {#1} \l_@@_ze_top_tl \l_@@_ze_low_tl
+    \int_compare:nNnTF { \tl_count:N \l_@@_ze_low_tl } = { 1 }
+      {
+        \@@_primitive:eN
+          {
+            \exp_args:Nee \tc_tree_div:nn
+              { \exp_args:NV \@@_po_tree:n \l_@@_ze_top_tl }
+              { \exp_args:NV \@@_po_tree:n \l_@@_ze_low_tl }
+          }
+          #2
+      }
+      { \tl_clear:N #2 }
+  }
+% A quotient of polynomials: divide, then $r/(ax+b)$ and $1/\cos^2$.
+\cs_new_protected:Npn \@@_primitive_quotient:nnN #1#2#3
+  {
+    \tc_tree_if_has:nnTF {#1} { x }
+      { \@@_primitive_divide:nnN {#1} {#2} #3 }
+      {
+        \str_if_eq:eeTF { \use_i:nnn #2 } { p }
+          { \@@_primitive_inverse:nnnnN {#1} #2 #3 }
+          {
+            \@@_primitive_inverse:nnnnN {#1} { } {#2} { {n}{1}{1} } #3
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_primitive_inverse:nnnnN #1#2#3#4#5
+  {
+    \str_case:enF
+      { \use_i:nnn #3 \use_ii:nnn #3 \use_i:nnn #4 \use_ii:nnn #4 }
+      {
+        { fcosn2 }
+          { \@@_primitive_inner:nnnN { tan } {#1} { \use_iii:nnn #3 } #5 }
+        { fsinn2 }
+          {
+            \@@_primitive_inner:nenN { cot } { \tc_tree_neg:n {#1} }
+              { \use_iii:nnn #3 } #5
+          }
+      }
+      {
+        \@@_primitive_power:neN {#3} { \tc_tree_neg:n {#4} } #5
+        \tl_if_empty:NF #5
+          { \tl_set:Ne #5 { \exp_args:NnV \tc_tree_mul:nn {#1} #5 } }
+      }
+  }
+\cs_new_protected:Npn \@@_primitive_divide:nnN #1#2#3
+  {
+    \tl_clear:N #3
+    \@@_rf_set:nNN { {d}{#1}{#2} } \l_@@_ze_top_tl \l_@@_ze_low_tl
+    \bool_lazy_and:nnT
+      { ! \tl_if_empty_p:N \l_@@_ze_low_tl }
+      {
+        \int_compare_p:nNn { \tl_count:N \l_@@_ze_low_tl }
+          < { \tl_count:N \l_@@_ze_top_tl + 1 }
+      }
+      {
+        \@@_po_divide:VV \l_@@_ze_top_tl \l_@@_ze_low_tl
+        \@@_primitive:eN
+          {
+            \exp_args:Nee \tc_tree_add:nn
+              { \exp_args:NV \@@_po_tree:n \l_@@_po_quot_tl }
+              {
+                \exp_args:Nee \tc_tree_div:nn
+                  { \exp_args:NV \@@_po_tree:n \l_@@_po_rest_tl }
+                  { \exp_args:NV \@@_po_tree:n \l_@@_ze_low_tl }
+              }
+          }
+          #3
+      }
+  }
+% $(ax+b)^n$ and $c^{ax+b}$.
+\cs_new_protected:Npn \@@_primitive_power:nnN #1#2#3
+  {
+    \tl_clear:N #3
+    \tc_tree_if_has:nnTF {#2} { x }
+      {
+        \tc_tree_if_has:nnF {#1} { x }
+          {
+            \@@_primitive_scale:neN {#2}
+              {
+                \exp_args:Nne \tc_tree_div:nn { {p}{#1}{#2} }
+                  { \tc_tree_fn:nn { ln } {#1} }
+              }
+              #3
+          }
+      }
+      {
+        \str_if_eq:nnTF {#2} { {n}{-1}{1} }
+          {
+            \@@_primitive_scale:neN {#1}
+              {
+                \exp_args:Nne \tc_tree_fn:nn { ln }
+                  { \tc_tree_fn:nn { abs } {#1} }
+              }
+              #3
+          }
+          {
+            \@@_primitive_scale:neN {#1}
+              {
+                \exp_args:Ne \@@_primitive_raise:nn
+                  { \tc_tree_add:nn {#2} { {n}{1}{1} } } {#1}
+              }
+              #3
+          }
+        \tl_if_empty:NT #3
+          { \@@_primitive_again:nnN {#1} {#2} #3 }
+      }
+  }
+\cs_generate_variant:Nn \@@_primitive_power:nnN { ne }
+\cs_new:Npn \@@_primitive_raise:nn #1#2
+  { \exp_args:Ne \tc_tree_div:nn { \tc_tree_pow:nn {#2} {#1} } {#1} }
+% A whole power of a sum is multiplied out.
+\cs_new_protected:Npn \@@_primitive_again:nnN #1#2#3
+  {
+    \str_if_eq:eeT { \use_i:nnn #1 } { a }
+      { \@@_primitive_polynomial:nN { {p}{#1}{#2} } #3 }
+  }
+% |#2| divided by the slope of the linear |#1|; empty if it is not linear.
+\cs_new_protected:Npn \@@_primitive_scale:nnN #1#2#3
+  {
+    \tl_set:Ne \l_@@_bu_a_tl { \tc_tree_diff:nn {#1} { x } }
+    \exp_args:NV \tc_tree_if_has:nnTF \l_@@_bu_a_tl { x }
+      { \tl_clear:N #3 }
+      { \tl_set:Ne #3 { \exp_args:NnV \tc_tree_div:nn {#2} \l_@@_bu_a_tl } }
+  }
+\cs_generate_variant:Nn \@@_primitive_scale:nnN { ne , ee }
+% |#2| times the function |#1| of |#3|, over the slope.
+\cs_new_protected:Npn \@@_primitive_inner:nnnN #1#2#3#4
+  {
+    \@@_primitive_scale:eeN {#3}
+      {
+        \exp_args:Nne \tc_tree_mul:nn {#2}
+          { \exp_args:Nne \tc_tree_fn:nn {#1} {#3} }
+      }
+      #4
+  }
+\cs_generate_variant:Nn \@@_primitive_inner:nnnN { nen }
+\cs_new_protected:Npn \@@_primitive_fn:nnN #1#2#3
+  {
+    \str_case:nn {#1}
+      {
+        { exp } { \@@_primitive_inner:nnnN { exp } { {n}{1}{1} } {#2} #3 }
+        { cos } { \@@_primitive_inner:nnnN { sin } { {n}{1}{1} } {#2} #3 }
+        { sin } { \@@_primitive_inner:nnnN { cos } { {n}{-1}{1} } {#2} #3 }
+        { tan } { \@@_primitive_log:nnnN { cos } { {n}{-1}{1} } {#2} #3 }
+        { cot } { \@@_primitive_log:nnnN { sin } { {n}{1}{1} } {#2} #3 }
+        { sqrt } { \@@_primitive_power:nnN {#2} { {n}{1}{2} } #3 }
+        { ln }
+          {
+            \@@_primitive_scale:neN {#2}
+              {
+                \exp_args:Nne \tc_tree_mul:nn {#2}
+                  {
+                    \exp_args:Ne \tc_tree_sub:nn { \tc_tree_fn:nn { ln } {#2} }
+                      { {n}{1}{1} }
+                  }
+              }
+              #3
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_primitive_log:nnnN #1#2#3#4
+  {
+    \@@_primitive_scale:neN {#3}
+      {
+        \exp_args:Nne \tc_tree_mul:nn {#2}
+          {
+            \exp_args:Nne \tc_tree_fn:nn { ln }
+              {
+                \exp_args:Nne \tc_tree_fn:nn { abs }
+                  { \tc_tree_fn:nn {#1} {#3} }
+              }
+          }
+      }
+      #4
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

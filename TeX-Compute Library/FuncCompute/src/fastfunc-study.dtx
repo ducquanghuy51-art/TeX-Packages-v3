@@ -1,0 +1,612 @@
+% \iffalse meta-comment
+% Part of fastfunc. Typeset through fastfunc.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Studying a function}
+%
+% The pieces of a function are cut to the parts where they have a value.
+% A band is a part with its tree. The zeros of the function, of its first
+% and of its second derivative cut every band into cells
+% \Arg{sign}\Arg{lo}\Arg{hi}\Arg{c}\Arg{d}\Arg{tree}. Everything else is
+% read from the cells: extrema, inflections, the range and the tables.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Studying a function}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastfunc>
+\seq_new:N \l_@@_dom_seq
+\seq_new:N \l_@@_band_seq
+\seq_new:N \l_@@_where_seq
+\seq_new:N \l_@@_holes_seq
+\seq_new:N \l_@@_jumps_seq
+\seq_new:N \l_@@_roots_seq
+\seq_new:N \l_@@_sign_seq
+\seq_new:N \l_@@_slope_seq
+\seq_new:N \l_@@_bend_seq
+\seq_new:N \l_@@_tops_seq
+\seq_new:N \l_@@_flex_seq
+\seq_new:N \l_@@_range_seq
+\seq_new:N \l_@@_lines_seq
+\tl_new:N \l_@@_period_tl
+\tl_new:N \l_@@_st_tl
+\tl_new:N \l_@@_st_a_tl
+\tl_new:N \l_@@_st_b_tl
+\tl_new:N \l_@@_st_last_tl
+\tl_new:N \l_@@_value_tl
+\bool_new:N \l_@@_st_bool
+\bool_new:N \l_@@_given_bool
+\fp_new:N \l_@@_base_lo_fp
+\fp_new:N \l_@@_base_hi_fp
+%    \end{macrocode}
+%
+% \subsection{Domains that are written}
+%
+%    \begin{macrocode}
+\regex_const:Nn \c_@@_part_regex
+  { \A \s* ([\(\[]?) (.*) [\,\;] (.*?) ([\)\]]?) \s* \Z }
+\cs_new_protected:Npn \@@_domain_read:n #1
+  {
+    \seq_clear:N \l_@@_dom_seq
+    \@@_item:nN {#1} \l_@@_st_tl
+    \tl_if_empty:NF \l_@@_st_tl
+      {
+        \regex_split:nVN { \s U \s } \l_@@_st_tl \l_tmpa_seq
+        \seq_map_inline:Nn \l_tmpa_seq { \@@_domain_part:n {##1} }
+      }
+  }
+\cs_new_protected:Npn \@@_domain_part:n #1
+  {
+    \regex_extract_once:NnNTF \c_@@_part_regex {#1} \l_tmpb_seq
+      {
+        \@@_domain_end:eN { \seq_item:Nn \l_tmpb_seq { 3 } } \l_@@_st_a_tl
+        \@@_domain_end:eN { \seq_item:Nn \l_tmpb_seq { 4 } } \l_@@_st_b_tl
+        \bool_lazy_or:nnTF
+          { \tl_if_empty_p:N \l_@@_st_a_tl }
+          { \tl_if_empty_p:N \l_@@_st_b_tl }
+          { \@@_bad:nn {#1} { interval } }
+          {
+            \fp_compare:nNnTF
+              { \@@_const:V \l_@@_st_a_tl } < { \@@_const:V \l_@@_st_b_tl }
+              { \@@_domain_put: } { \@@_bad:nn {#1} { interval } }
+          }
+      }
+      { \@@_bad:nn {#1} { interval } }
+  }
+\cs_new_protected:Npn \@@_domain_put:
+  {
+    \seq_put_right:Ne \l_@@_dom_seq
+      {
+        { \exp_not:V \l_@@_st_a_tl } { \exp_not:V \l_@@_st_b_tl }
+        {
+          \@@_domain_flag:enn { \seq_item:Nn \l_tmpb_seq { 2 } } { ( }
+            \l_@@_st_a_tl
+        }
+        {
+          \@@_domain_flag:enn { \seq_item:Nn \l_tmpb_seq { 5 } } { ) }
+            \l_@@_st_b_tl
+        }
+      }
+  }
+\cs_new:Npn \@@_domain_flag:nnn #1#2#3
+  {
+    \str_if_eq:nnTF {#1} {#2} { 0 }
+      { \@@_if_finite:eTF { \@@_const:V #3 } { 1 } { 0 } }
+  }
+\cs_generate_variant:Nn \@@_domain_flag:nnn { e }
+\cs_new_protected:Npn \@@_domain_end:nN #1#2
+  {
+    \tl_set:Ne #2 { \tl_trim_spaces:n {#1} }
+    \regex_replace_once:nnN { \A \+? \s* (infinity|inf|oo) \Z } { inf } #2
+    \regex_replace_once:nnN { \A \- \s* (infinity|inf|oo) \Z } { -inf } #2
+    \str_case:VnF #2
+      {
+        { inf } { \tl_set_eq:NN #2 \c_@@_inf_tl }
+        { -inf } { \tl_set_eq:NN #2 \c_@@_minus_inf_tl }
+      }
+      { \@@_number:VN #2 #2 }
+  }
+\cs_generate_variant:Nn \@@_domain_end:nN { e }
+% A number written as an expression, with the parameters put in.
+\cs_new_protected:Npn \@@_number:nN #1#2
+  {
+    \bool_gset_false:N \g_@@_raw_bad_bool
+    \@@_raw:n {#1}
+    \prop_map_inline:Nn \l_@@_params_prop
+      {
+        \tl_gset:Ne \g_@@_raw_tl
+          { \@@_raw_put:Vnn \g_@@_raw_tl {##1} {##2} }
+      }
+    \tl_clear:N #2
+    \bool_if:NF \g_@@_raw_bad_bool
+      {
+        \tl_if_empty:eTF { \exp_args:NV \@@_vars:n \g_@@_raw_tl }
+          {
+            \tl_set:Ne #2 { \exp_args:NV \tc_tree_simplify:n \g_@@_raw_tl }
+            \@@_if_finite:eF { \@@_const:V #2 }
+              { \tl_clear:N #2 \@@_bad:nn {#1} { amount } }
+          }
+          { \@@_bad:nn {#1} { amount } }
+      }
+  }
+\cs_generate_variant:Nn \@@_number:nN { V , e }
+%    \end{macrocode}
+%
+% \subsection{Bands}
+%
+% The common part of two parts goes to |st|, empty without one.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_part_meet:nnnnnnnn #1#2#3#4#5#6#7#8
+  {
+    \@@_part_end:nnnnnN { > } {#1} {#3} {#5} {#7} \l_@@_st_a_tl
+    \@@_part_end:nnnnnN { < } {#2} {#4} {#6} {#8} \l_@@_st_b_tl
+    \tl_clear:N \l_@@_st_tl
+    \fp_compare:nNnTF
+      { \exp_last_unbraced:NV \@@_part_size:nn \l_@@_st_a_tl }
+      < { \exp_last_unbraced:NV \@@_part_size:nn \l_@@_st_b_tl }
+      { \@@_part_met: }
+      {
+        \fp_compare:nNnT
+          { \exp_last_unbraced:NV \@@_part_size:nn \l_@@_st_a_tl }
+          = { \exp_last_unbraced:NV \@@_part_size:nn \l_@@_st_b_tl }
+          {
+            \str_if_eq:eeT
+              {
+                \exp_last_unbraced:NV \use_ii:nn \l_@@_st_a_tl
+                \exp_last_unbraced:NV \use_ii:nn \l_@@_st_b_tl
+              }
+              { 11 } { \@@_part_met: }
+          }
+      }
+  }
+\cs_new:Npn \@@_part_size:nn #1#2 { \@@_const:n {#1} }
+\cs_new_protected:Npn \@@_part_met:
+  {
+    \tl_set:Ne \l_@@_st_tl
+      {
+        { \exp_last_unbraced:NV \use_i:nn \l_@@_st_a_tl }
+        { \exp_last_unbraced:NV \use_i:nn \l_@@_st_b_tl }
+        { \exp_last_unbraced:NV \use_ii:nn \l_@@_st_a_tl }
+        { \exp_last_unbraced:NV \use_ii:nn \l_@@_st_b_tl }
+      }
+  }
+% Of two ends the inner one, open if one of two equal ends is open.
+\cs_new_protected:Npn \@@_part_end:nnnnnN #1#2#3#4#5#6
+  {
+    \fp_compare:nNnTF { \@@_const:n {#2} } = { \@@_const:n {#4} }
+      { \tl_set:Ne #6 { \exp_not:n { {#2} } { \int_min:nn {#3} {#5} } } }
+      {
+        \fp_compare:nNnTF { \@@_const:n {#2} } #1 { \@@_const:n {#4} }
+          { \tl_set:Nn #6 { {#2} {#3} } } { \tl_set:Nn #6 { {#4} {#5} } }
+      }
+  }
+\cs_new_protected:Npn \@@_bands:
+  {
+    \seq_clear:N \l_@@_band_seq
+    \seq_clear:N \l_@@_holes_seq
+    \seq_if_empty:NT \l_@@_dom_seq
+      {
+        \seq_put_right:Nn \l_@@_dom_seq
+          { { {x}{-inf}{ } } { {x}{inf}{ } } { 0 } { 0 } }
+      }
+    \seq_map_inline:Nn \l_@@_fun_seq { \@@_bands:nnnnnn ##1 }
+    \seq_sort:Nn \l_@@_band_seq
+      {
+        \fp_compare:nNnTF
+          { \@@_const:e { \use_ii:nnnnn ##1 } }
+          > { \@@_const:e { \use_ii:nnnnn ##2 } }
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+    \seq_clear:N \l_@@_where_seq
+    \seq_map_inline:Nn \l_@@_band_seq
+      { \seq_put_right:No \l_@@_where_seq { \use_none:n ##1 } }
+    \@@_set_join:N \l_@@_where_seq
+    \@@_band_joints:
+  }
+\cs_generate_variant:Nn \seq_put_right:Nn { No }
+\cs_new_protected:Npn \@@_bands:nnnnnn #1#2#3#4#5#6
+  {
+    \seq_map_inline:Nn \l_@@_dom_seq
+      {
+        \@@_part_meet:nnnnnnnn {#3}{#4}{#5}{#6} ##1
+        \tl_if_empty:NF \l_@@_st_tl
+          {
+            \exp_args:NnV \@@_set_of:nn {#1} \l_@@_st_tl
+            \seq_concat:NNN \l_@@_holes_seq \l_@@_holes_seq \l_@@_hole_seq
+            \seq_map_inline:Nn \l_@@_set_seq
+              { \seq_put_right:Nn \l_@@_band_seq { {#2} ####1 } }
+          }
+      }
+  }
+% Two neighbours that meet: a point that neither has is a hole, and
+% different limits make a jump.
+\cs_new_protected:Npn \@@_band_joints:
+  {
+    \seq_clear:N \l_@@_jumps_seq
+    \tl_clear:N \l_@@_st_last_tl
+    \seq_map_inline:Nn \l_@@_band_seq
+      {
+        \tl_if_empty:NF \l_@@_st_last_tl
+          { \exp_last_unbraced:NV \@@_band_joint:nnnnnn \l_@@_st_last_tl {##1} }
+        \tl_set:Nn \l_@@_st_last_tl {##1}
+      }
+  }
+\cs_new_protected:Npn \@@_band_joint:nnnnnn #1#2#3#4#5#6
+  { \@@_band_joint:nnnnnnnn {#1} {#3} {#5} #6 }
+\cs_new_protected:Npn \@@_band_joint:nnnnnnnn #1#2#3#4#5#6#7#8
+  {
+    \fp_compare:nNnT { \@@_const:n {#2} } = { \@@_const:n {#5} }
+      {
+        \int_compare:nNnTF { #3 + #7 } = { 0 }
+          {
+            \seq_if_in:NnF \l_@@_holes_seq {#2}
+              { \seq_put_right:Nn \l_@@_holes_seq {#2} }
+          }
+          {
+            \@@_limit:nnnN {#1} {#2} { -1 } \l_@@_st_a_tl
+            \@@_limit:nnnN {#4} {#2} { 1 } \l_@@_st_b_tl
+            \@@_if_same:VVF \l_@@_st_a_tl \l_@@_st_b_tl
+              { \seq_put_right:Nn \l_@@_jumps_seq {#2} }
+          }
+      }
+  }
+\prg_new_protected_conditional:Npnn \@@_if_same:nn #1#2 { T , F , TF }
+  {
+    \bool_lazy_or:nnTF { \tl_if_empty_p:n {#1} } { \tl_if_empty_p:n {#2} }
+      { \prg_return_false: }
+      {
+        \fp_compare:nNnTF { \@@_const:n {#1} } = { \@@_const:n {#2} }
+          { \prg_return_true: }
+          {
+            \fp_compare:nNnTF
+              { abs( \@@_const:n {#1} - ( \@@_const:n {#2} ) ) } < { 1e-9 }
+              { \prg_return_true: } { \prg_return_false: }
+          }
+      }
+  }
+\prg_generate_conditional_variant:Nnn \@@_if_same:nn { VV , Vn }
+  { T , F , TF }
+%    \end{macrocode}
+%
+% \subsection{Values}
+%
+% The value at a tree, from the band that has it; empty without one.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_value:nN #1#2
+  {
+    \tl_clear:N \l_@@_value_tl
+    \tl_set:Ne \l_@@_st_tl { \@@_const:n {#1} }
+    \tl_if_empty:NTF \l_@@_free_tl
+      { \seq_map_inline:Nn \l_@@_band_seq { \@@_value:nnnnnn {#1} ##1 } }
+      { \exp_args:NV \@@_put_in:nnN \l_@@_free_tl {#1} \l_@@_value_tl }
+    \tl_set_eq:NN #2 \l_@@_value_tl
+  }
+\cs_generate_variant:Nn \@@_value:nN { V , e }
+\cs_new_protected:Npn \@@_value:nnnnnn #1#2#3#4#5#6
+  {
+    \@@_if_in_part:nnnnnT { \l_@@_st_tl } {#3} {#4} {#5} {#6}
+      {
+        \@@_put_in:nnN {#2} {#1} \l_@@_value_tl
+        \seq_map_break:
+      }
+  }
+% The tree |#1| with |#2| for the variable. Decimals and long results
+% become one decimal.
+\cs_new_protected:Npn \@@_put_in:nnN #1#2#3
+  {
+    \tl_set:Ne #3 { \tc_tree_subst:nnn {#1} { x } {#2} }
+    \tl_set:Ne \l_@@_st_b_tl { \@@_const:V #3 }
+    \@@_if_finite:VTF \l_@@_st_b_tl
+      {
+        \str_if_in:VnT #3 { {x} }
+          { \tl_set:Ne #3 { {x} { \l_@@_st_b_tl } { } } }
+        \str_if_in:VnT #3 { {f} } { \@@_plain:N #3 }
+      }
+      { \tl_clear:N #3 }
+  }
+% A fraction that hides behind a logarithm or an angle.
+\cs_new_protected:Npn \@@_plain:N #1
+  {
+    \@@_kn_fraction:nn { \l_@@_st_b_tl } { 60 }
+    \bool_if:NT \l_@@_kn_bool { \tl_set:Ne #1 { {n} \@@_kn_pair: } }
+  }
+\prg_new_conditional:Npnn \@@_if_in_part:nnnnn #1#2#3#4#5 { T , TF }
+  {
+    \bool_lazy_and:nnTF
+      { \@@_if_after_p:nnn {#1} { \@@_const:n {#2} } {#4} }
+      { \@@_if_after_p:nnn { -(#1) } { -\@@_const:n {#3} } {#5} }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+% |#1| lies beyond |#2|, or on it if |#3| is |1|.
+\prg_new_conditional:Npnn \@@_if_after:nnn #1#2#3 { p }
+  {
+    \fp_compare:nNnTF { (#1) - (#2) } > { 1e-9 }
+      { \prg_return_true: }
+      {
+        \bool_lazy_and:nnTF
+          { \str_if_eq_p:nn {#3} { 1 } }
+          { \fp_compare_p:nNn { abs( (#1) - (#2) ) } < { 1e-9 } }
+          { \prg_return_true: } { \prg_return_false: }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Cells}
+%
+%    \begin{macrocode}
+\seq_new:N \l_@@_cell_seq
+\seq_new:N \l_@@_cell_cut_seq
+\tl_new:N \l_@@_cell_tl
+\tl_new:N \l_@@_cell_from_tl
+\tl_new:N \l_@@_cell_flag_tl
+% The window for searching: the usual one, inside the band.
+\cs_new_protected:Npn \@@_band_window:nn #1#2
+  {
+    \fp_set:Nn \l_@@_win_lo_fp { max( \l_@@_base_lo_fp , \@@_const:n {#1} ) }
+    \fp_set:Nn \l_@@_win_hi_fp { min( \l_@@_base_hi_fp , \@@_const:n {#2} ) }
+    \fp_compare:nNnF \l_@@_win_lo_fp < \l_@@_win_hi_fp
+      {
+        \fp_set:Nn \l_@@_win_lo_fp
+          { max( \@@_const:n {#1} , \@@_const:n {#2} - 20 ) }
+        \fp_set:Nn \l_@@_win_hi_fp
+          { min( \@@_const:n {#2} , \@@_const:n {#1} + 20 ) }
+      }
+  }
+% Cells for the derivative of order |#1|.
+\cs_new_protected:Npn \@@_cells:nN #1#2
+  {
+    \seq_clear:N \l_@@_cell_seq
+    \seq_map_inline:Nn \l_@@_band_seq { \@@_cells:nnnnnn {#1} ##1 }
+    \seq_set_eq:NN #2 \l_@@_cell_seq
+  }
+\cs_new_protected:Npn \@@_cells:nnnnnn #1#2#3#4#5#6
+  {
+    \str_if_eq:nnF {#3} {#4}
+      {
+        \tl_set:Nn \l_@@_cell_tl {#2}
+        \prg_replicate:nn {#1}
+          {
+            \tl_set:Ne \l_@@_cell_tl
+              { \exp_args:NV \tc_tree_diff:nn \l_@@_cell_tl { x } }
+          }
+        \@@_band_window:nn {#3} {#4}
+        \@@_cell_cuts:nn {#3} {#4}
+        \tl_set:Nn \l_@@_cell_from_tl {#3}
+        \tl_set:Nn \l_@@_cell_flag_tl {#5}
+        \seq_map_inline:Nn \l_@@_cell_cut_seq
+          { \@@_cell_put:nnn ##1 {#2} }
+        \@@_cell_end:nnn {#4} {#6} {#2}
+      }
+  }
+\cs_new_protected:Npn \@@_cell_cuts:nn #1#2
+  {
+    \seq_clear:N \l_@@_cond_seq
+    \exp_args:NV \@@_conditions:n \l_@@_cell_tl
+    \seq_remove_duplicates:N \l_@@_cond_seq
+    \@@_zeros:V \l_@@_cell_tl
+    \seq_set_eq:NN \l_@@_cell_cut_seq \l_@@_zeros_seq
+    \seq_map_inline:Nn \l_@@_cond_seq
+      {
+        \@@_zeros:e { \use_ii:nn ##1 }
+        \seq_concat:NNN \l_@@_cell_cut_seq \l_@@_cell_cut_seq \l_@@_zeros_seq
+      }
+    \@@_mark_sort:N \l_@@_cell_cut_seq
+    \exp_args:NNNe \seq_set_filter:NNn \l_@@_cell_cut_seq \l_@@_cell_cut_seq
+      {
+        \exp_not:N \@@_if_between_p:nnnn
+          { \@@_const:n {#1} } { \@@_const:n {#2} } ##1
+      }
+  }
+\cs_new_protected:Npn \@@_cell_put:nnn #1#2#3
+  {
+    \@@_cell_end:nnn {#2} { 1 } {#3}
+    \tl_set:Nn \l_@@_cell_from_tl {#2}
+    \tl_set:Nn \l_@@_cell_flag_tl { 1 }
+  }
+\cs_new_protected:Npn \@@_cell_end:nnn #1#2#3
+  {
+    \seq_put_right:Ne \l_@@_cell_seq
+      {
+        {
+          \exp_args:Ne \@@_sign:n
+            {
+              \@@_at:Ve \l_@@_cell_tl
+                {
+                  \@@_middle:ee
+                    { \@@_const:V \l_@@_cell_from_tl } { \@@_const:n {#1} }
+                }
+            }
+        }
+        { \exp_not:V \l_@@_cell_from_tl } { \exp_not:n {#1} }
+        { \l_@@_cell_flag_tl } {#2} { \exp_not:n {#3} }
+      }
+  }
+\cs_new:Npn \@@_sign:n #1
+  {
+    \fp_compare:nNnTF { abs(#1) } < { 1e-12 }
+      { 0 } { \fp_eval:n { sign(#1) } }
+  }
+% Two cells side by side join where the function is continuous.
+\prg_new_protected_conditional:Npnn \@@_if_joined:nn #1#2 { T , F , TF }
+  {
+    \bool_set_false:N \l_@@_st_bool
+    \fp_compare:nNnT { \@@_const:n {#1} } = { \@@_const:n {#2} }
+      {
+        \bool_set_true:N \l_@@_st_bool
+        \seq_if_in:NnT \l_@@_holes_seq {#1}
+          { \bool_set_false:N \l_@@_st_bool }
+        \seq_if_in:NnT \l_@@_jumps_seq {#1}
+          { \bool_set_false:N \l_@@_st_bool }
+      }
+    \bool_if:NTF \l_@@_st_bool { \prg_return_true: } { \prg_return_false: }
+  }
+% A mark for each place where the sign changes: |x|, |y| and the sign
+% before it.
+\seq_new:N \l_@@_turn_seq
+\cs_new_protected:Npn \@@_turns:NN #1#2
+  {
+    \seq_clear:N \l_@@_turn_seq
+    \tl_clear:N \l_@@_st_last_tl
+    \seq_map_inline:Nn #1
+      {
+        \tl_if_empty:NF \l_@@_st_last_tl
+          { \exp_last_unbraced:NV \@@_turn:nnnn \l_@@_st_last_tl ##1 }
+        \tl_set:No \l_@@_st_last_tl { \@@_turn_keep:nnnnnn ##1 }
+      }
+    \seq_set_eq:NN #2 \l_@@_turn_seq
+  }
+\cs_new:Npn \@@_turn_keep:nnnnnn #1#2#3#4#5#6 { {#1} {#3} }
+\cs_new_protected:Npn \@@_turn:nnnn #1#2#3#4
+  {
+    \int_compare:nNnT { #1 * #3 } < { 0 }
+      {
+        \@@_if_joined:nnT {#2} {#4}
+          {
+            \@@_value:nN {#2} \l_@@_value_tl
+            \tl_if_empty:NF \l_@@_value_tl
+              {
+                \seq_put_right:Ne \l_@@_turn_seq
+                  { \exp_not:n { {#2} } { \exp_not:V \l_@@_value_tl } {#1} }
+              }
+          }
+      }
+    \use_none:nnnn
+  }
+%    \end{macrocode}
+%
+% \subsection{Roots and range}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_roots:
+  {
+    \seq_clear:N \l_@@_roots_seq
+    \seq_map_inline:Nn \l_@@_band_seq { \@@_roots:nnnnn ##1 }
+    \@@_mark_sort:N \l_@@_roots_seq
+  }
+\cs_new_protected:Npn \@@_roots:nnnnn #1#2#3#4#5
+  {
+    \@@_band_window:nn {#2} {#3}
+    \@@_zeros:n {#1}
+    \str_if_eq:nnT {#4} { 1 } { \@@_root_end:nn {#1} {#2} }
+    \str_if_eq:nnT {#5} { 1 } { \@@_root_end:nn {#1} {#3} }
+    \seq_map_inline:Nn \l_@@_zeros_seq
+      { \@@_root_keep:nnnnnn ##1 {#2} {#3} {#4} {#5} }
+  }
+\cs_new_protected:Npn \@@_root_end:nn #1#2
+  {
+    \fp_compare:nNnT { abs( \@@_at:ne {#1} { \@@_const:n {#2} } ) } < { 1e-10 }
+      { \@@_mark_put:Nn \l_@@_zeros_seq {#2} }
+  }
+\cs_new_protected:Npn \@@_root_keep:nnnnnn #1#2#3#4#5#6
+  {
+    \@@_if_in_part:nnnnnT {#1} {#3} {#4} {#5} {#6}
+      { \seq_put_right:Nn \l_@@_roots_seq { {#1} {#2} } }
+  }
+% On a cell of the first derivative the values fill the space between the
+% two limits.
+\cs_new_protected:Npn \@@_range:
+  {
+    \seq_clear:N \l_@@_range_seq
+    \seq_map_inline:Nn \l_@@_slope_seq { \@@_range:nnnnnn ##1 }
+    \seq_map_inline:Nn \l_@@_band_seq { \@@_range_point:nnnnn ##1 }
+    \seq_sort:Nn \l_@@_range_seq
+      {
+        \fp_compare:nNnTF
+          { \@@_const:e { \use_i:nnnn ##1 } }
+          > { \@@_const:e { \use_i:nnnn ##2 } }
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+    \@@_set_unite:N \l_@@_range_seq
+  }
+\cs_new_protected:Npn \@@_range:nnnnnn #1#2#3#4#5#6
+  {
+    \@@_limit:nnnN {#6} {#2} { 1 } \l_@@_st_a_tl
+    \@@_limit:nnnN {#6} {#3} { -1 } \l_@@_st_b_tl
+    \bool_lazy_or:nnTF
+      { \tl_if_empty_p:N \l_@@_st_a_tl } { \tl_if_empty_p:N \l_@@_st_b_tl }
+      { \seq_map_break:n { \seq_clear:N \l_@@_range_seq } }
+      {
+        \fp_compare:nNnTF
+          { \@@_const:V \l_@@_st_a_tl } > { \@@_const:V \l_@@_st_b_tl }
+          { \@@_range_put:NNnn \l_@@_st_b_tl \l_@@_st_a_tl {#5} {#4} }
+          {
+            \fp_compare:nNnTF
+              { \@@_const:V \l_@@_st_a_tl } = { \@@_const:V \l_@@_st_b_tl }
+              { \@@_range_put:NNnn \l_@@_st_a_tl \l_@@_st_b_tl { 1 } { 1 } }
+              { \@@_range_put:NNnn \l_@@_st_a_tl \l_@@_st_b_tl {#4} {#5} }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_range_put:NNnn #1#2#3#4
+  {
+    \seq_put_right:Ne \l_@@_range_seq
+      {
+        { \exp_not:V #1 } { \exp_not:V #2 }
+        { \@@_if_finite:eTF { \@@_const:V #1 } {#3} { 0 } }
+        { \@@_if_finite:eTF { \@@_const:V #2 } {#4} { 0 } }
+      }
+  }
+\cs_new_protected:Npn \@@_range_point:nnnnn #1#2#3#4#5
+  {
+    \str_if_eq:nnT {#2} {#3}
+      {
+        \@@_put_in:nnN {#1} {#2} \l_@@_st_a_tl
+        \@@_range_put:NNnn \l_@@_st_a_tl \l_@@_st_a_tl { 1 } { 1 }
+      }
+  }
+% Sorted parts that overlap become one.
+\cs_new_protected:Npn \@@_set_unite:N #1
+  {
+    \seq_clear:N \l_@@_join_seq
+    \tl_clear:N \l_@@_join_tl
+    \seq_map_inline:Nn #1
+      {
+        \tl_if_empty:NTF \l_@@_join_tl
+          { \tl_set:Nn \l_@@_join_tl {##1} }
+          { \exp_last_unbraced:NV \@@_set_unite:nnnnnnnn \l_@@_join_tl ##1 }
+      }
+    \tl_if_empty:NF \l_@@_join_tl
+      { \seq_put_right:NV \l_@@_join_seq \l_@@_join_tl }
+    \seq_set_eq:NN #1 \l_@@_join_seq
+  }
+\cs_new_protected:Npn \@@_set_unite:nnnnnnnn #1#2#3#4#5#6#7#8
+  {
+    \bool_lazy_or:nnTF
+      { \fp_compare_p:nNn { \@@_const:n {#5} } < { \@@_const:n {#2} } }
+      {
+        \bool_lazy_and_p:nn
+          { \fp_compare_p:nNn { \@@_const:n {#5} } = { \@@_const:n {#2} } }
+          { \int_compare_p:nNn { #4 + #7 } > { 0 } }
+      }
+      {
+        \@@_part_end:nnnnnN { > } {#2} { 1 - #4 } {#6} { 1 - #8 }
+          \l_@@_st_b_tl
+        \tl_set:Ne \l_@@_join_tl
+          {
+            \exp_not:n { {#1} }
+            { \exp_last_unbraced:NV \use_i:nn \l_@@_st_b_tl }
+            {
+              \fp_compare:nNnTF { \@@_const:n {#1} } = { \@@_const:n {#5} }
+                { \int_max:nn {#3} {#7} } {#3}
+            }
+            {
+              \int_eval:n
+                { 1 - ( \exp_last_unbraced:NV \use_ii:nn \l_@@_st_b_tl ) }
+            }
+          }
+      }
+      {
+        \seq_put_right:Nn \l_@@_join_seq { {#1}{#2}{#3}{#4} }
+        \tl_set:Nn \l_@@_join_tl { {#5}{#6}{#7}{#8} }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

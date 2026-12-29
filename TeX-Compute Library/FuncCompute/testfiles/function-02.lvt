@@ -1,0 +1,55 @@
+% Function: pieces, composition, change, inverse, integral, points
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage{fastfunc}
+\CalcSetup{ locale = en , on-error = warning }
+\ExplSyntaxOn
+\cs_new_protected:Npn \show_some:n #1
+  {
+    \clist_map_inline:nn
+      {
+        expr , domain , range , continuity , differentiability ,
+        roots , extrema , monotonic , values
+      }
+      { \TYPE { \prg_replicate:nn { 2 } { ~ } ##1 :~ \tc_store_item:nn {#1} {##1} } }
+  }
+\NewDocumentCommand \study { m m }
+  { \CalcSolveFunction { id = #1 , #2 } \show_some:n {#1} }
+\ExplSyntaxOff
+\begin{document}
+\START
+\TEST{Pieces}{
+  \study{p}{ pieces = {-x : x < 0, x^2 : x >= 0} }
+  \study{q}{ pieces = {x + 1 : 0 <= x < 1, 3 - x : 1 <= x <= 3} }
+  \study{r}{ pieces = {(x^2 - 1)/(x - 1) : x != 1, 2 : x = 1} }
+  \study{s}{ pieces = {1 : x < 1, x : x > 1} }
+}
+\TEST{Names}{
+  \CalcSolveFunction{ id = f , expr = x^2 - 2x }
+  \CalcSolveFunction{ id = g , expr = sqrt(x) }
+  \study{h}{ compose = {g, f} }
+  \study{k}{ function = f , change = 2f(x - 1) + 1 }
+  \study{u}{ function = q , change = f(-x) }
+  \study{v}{ expr = f(x) - f'(x) , at = f.roots }
+}
+\TEST{Inverses}{
+  \study{a}{ inverse-of = (2x + 1)/(x - 1) }
+  \study{b}{ inverse-of = f , domain = {[1, +infinity)} }
+  \study{c}{ inverse-of = 2^x - 1 }
+  \study{d}{ inverse-of = f }
+}
+\TEST{Integrals}{
+  \study{a}{ integral-of = f , lower = 0 }
+  \study{b}{ integral-of = 1/t , lower = 1 , start-value = 2 }
+  \study{c}{ integral-of = q , lower = 0 }
+  \study{d}{ integral-of = cos(2t) , lower = 0 }
+  \study{e}{ integral-of = (t^2 + 1)/(t + 1) , lower = 0 }
+  \study{e}{ integral-of = exp(t^2) , lower = 0 }
+}
+\TEST{Points}{
+  \study{a}{ points = {(0, 0), (1, 2), (3, 1)} }
+  \study{b}{ points = {(0, 0), (1, 2), (3, 1)} , interpolation = cubic }
+  \study{c}{ points = {(0, 0), (2, 4)} , interpolation = cubic , slopes = {0, 4} }
+  \study{e}{ points = {(0, 0), (0, 4)} }
+}
+\END

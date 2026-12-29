@@ -242,7 +242,7 @@
         \bool_lazy_or:nnTF
           { \tl_if_empty_p:N \l_@@_li_a_tl }
           { \tl_if_empty_p:N \l_@@_li_b_tl }
-          { \@@_li_follow:n { {d}{#1}{#2} } }
+          { \@@_li_bounded:nn {#1} {#2} }
           { \@@_li_hospital:nn {#1} {#2} }
       }
       {
@@ -250,6 +250,23 @@
           { \@@_li_combine:nn { / } \tc_tree_div:nn }
           { \tl_set:Nn \l_@@_li_tl { {n}{0}{1} } }
       }
+  }
+% Something that swings between two bounds over something without bound.
+\cs_new_protected:Npn \@@_li_bounded:nn #1#2
+  {
+    \fp_set:Nn \l_tmpa_fp { inf }
+    \tl_if_empty:NT \l_@@_li_a_tl
+      {
+        \fp_set:Nn \l_tmpa_fp
+          {
+            max( \int_step_tokens:nn { 6 } { \@@_li_near_size:nn {#1} } 0 )
+          }
+      }
+    \bool_lazy_and:nnTF
+      { \fp_compare_p:nNn { abs( \@@_li_size:N \l_@@_li_b_tl ) } = { inf } }
+      { \fp_compare_p:nNn { \l_tmpa_fp } < { 100 } }
+      { \tl_set:Nn \l_@@_li_tl { {n}{0}{1} } }
+      { \@@_li_follow:n { {d}{#1}{#2} } }
   }
 % A variable power is read as $e^{b\ln a}$.
 \cs_new_protected:Npn \@@_li_power:nn #1#2
@@ -295,6 +312,8 @@
           }
       }
   }
+\cs_new:Npn \@@_li_near_size:nn #1#2
+  { abs( \@@_at:nn {#1} { \@@_li_near:n {#2} } ) , }
 % The place |10^-k| from the point, or |10^k| far away.
 \cs_new:Npn \@@_li_near:n #1
   {

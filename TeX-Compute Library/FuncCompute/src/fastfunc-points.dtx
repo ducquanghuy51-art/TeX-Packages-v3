@@ -1,0 +1,485 @@
+% \iffalse meta-comment
+% Part of fastfunc. Typeset through fastfunc.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Integrals up to $x$ and curves through points}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Integrals up to $x$ and curves through points}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastfunc>
+\cs_new:Npn \@@_t_add:nn #1#2 { \exp_args:Nee \tc_tree_add:nn {#1} {#2} }
+\cs_new:Npn \@@_t_sub:nn #1#2 { \exp_args:Nee \tc_tree_sub:nn {#1} {#2} }
+\cs_new:Npn \@@_t_mul:nn #1#2 { \exp_args:Nee \tc_tree_mul:nn {#1} {#2} }
+\cs_new:Npn \@@_t_div:nn #1#2 { \exp_args:Nee \tc_tree_div:nn {#1} {#2} }
+\cs_new:Npn \@@_t_int:n #1 { {n}{#1}{1} }
+\exp_args_generate:n { ene }
+\cs_new:Npn \@@_t_put:nn #1#2
+  { \exp_args:Nene \tc_tree_subst:nnn {#1} { x } {#2} }
+%    \end{macrocode}
+%
+% \subsection{Points}
+%
+% The points of a key go to a sequence of two trees each. A point is
+% written with coordinates or with a name.
+%    \begin{macrocode}
+\seq_new:N \l_@@_pt_seq
+\seq_new:N \l_@@_pt_part_seq
+\tl_new:N \l_@@_pt_x_tl
+\tl_new:N \l_@@_pt_y_tl
+\cs_new_protected:Npn \@@_points_read:nN #1#2
+  {
+    \@@_items:nN {#1} \l_@@_pt_seq
+    \seq_clear:N #2
+    \seq_map_inline:Nn \l_@@_pt_seq
+      {
+        \@@_point_read:n {##1}
+        \tl_if_empty:NF \l_@@_pt_x_tl
+          {
+            \seq_put_right:Ne #2
+              { { \exp_not:V \l_@@_pt_x_tl } { \exp_not:V \l_@@_pt_y_tl } }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_point_read:n #1
+  {
+    \tl_clear:N \l_@@_pt_x_tl
+    \tl_clear:N \l_@@_pt_y_tl
+    \str_if_eq:eeTF { \str_head:n {#1} } { ( }
+      { \@@_split:eN { \str_range:nnn {#1} { 2 } { -2 } } \l_@@_pt_part_seq }
+      {
+        \seq_set_from_clist:Nn \l_@@_pt_part_seq
+          { \tl_to_str:n { #1.x } , \tl_to_str:n { #1.y } }
+      }
+    \int_compare:nNnTF { \seq_count:N \l_@@_pt_part_seq } = { 2 }
+      {
+        \@@_number:eN { \seq_item:Nn \l_@@_pt_part_seq { 1 } } \l_@@_pt_x_tl
+        \@@_number:eN { \seq_item:Nn \l_@@_pt_part_seq { 2 } } \l_@@_pt_y_tl
+      }
+      { \@@_bad:nn {#1} { point } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Curves through points}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fn_spline:
+  {
+    \@@_points_read:nN { points } \l_@@_bu_seq
+    \seq_sort:Nn \l_@@_bu_seq
+      {
+        \fp_compare:nNnTF
+          { \@@_const:e { \use_i:nn ##1 } } > { \@@_const:e { \use_i:nn ##2 } }
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+    \seq_clear:N \l_@@_bu_x_seq
+    \seq_clear:N \l_@@_bu_y_seq
+    \seq_map_inline:Nn \l_@@_bu_seq { \@@_spline_point:nn ##1 }
+    \int_set:Nn \l_@@_bu_int { \seq_count:N \l_@@_bu_x_seq - 1 }
+    \int_compare:nNnTF \l_@@_bu_int < { 1 }
+      { \@@_bad:en { \tc_object_item:n { points } } { points } }
+      {
+        \tc_object_if_ok:T
+          {
+            \str_if_eq:eeTF { \tc_object_item:n { interpolation } } { cubic }
+              { \@@_spline_cubic: }
+              {
+                \seq_clear:N \l_@@_bu_m_seq
+                \prg_replicate:nn { \l_@@_bu_int + 1 }
+                  { \seq_put_right:Nn \l_@@_bu_m_seq { {n}{0}{1} } }
+              }
+          }
+        \seq_clear:N \l_@@_fun_seq
+        \tc_object_if_ok:T
+          {
+            \int_step_inline:nn { \l_@@_bu_int } { \@@_spline_piece:n {##1} }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_spline_point:nn #1#2
+  {
+    \seq_if_in:NnTF \l_@@_bu_x_seq {#1}
+      { \@@_bad:en { \@@_point_text:nnn {#1} {#2} { } } { distinct } }
+      {
+        \seq_put_right:Nn \l_@@_bu_x_seq {#1}
+        \seq_put_right:Nn \l_@@_bu_y_seq {#2}
+      }
+  }
+% Width and slope of the segment |#1|.
+\cs_new:Npn \@@_sp_width:n #1
+  {
+    \@@_t_sub:nn { \seq_item:Nn \l_@@_bu_x_seq { #1 + 1 } }
+      { \seq_item:Nn \l_@@_bu_x_seq {#1} }
+  }
+\cs_new:Npn \@@_sp_slope:n #1
+  {
+    \@@_t_div:nn
+      {
+        \@@_t_sub:nn { \seq_item:Nn \l_@@_bu_y_seq { #1 + 1 } }
+          { \seq_item:Nn \l_@@_bu_y_seq {#1} }
+      }
+      { \@@_sp_width:n {#1} }
+  }
+% $y_i+b(x-x_i)+\frac{M_i}2(x-x_i)^2+\frac{M_{i+1}-M_i}{6h}(x-x_i)^3$,
+% multiplied out.
+\cs_new_protected:Npn \@@_spline_piece:n #1
+  {
+    \tl_set:Ne \l_@@_bu_a_tl { \seq_item:Nn \l_@@_bu_m_seq {#1} }
+    \tl_set:Ne \l_@@_bu_b_tl { \seq_item:Nn \l_@@_bu_m_seq { #1 + 1 } }
+    \tl_set:Ne \l_@@_bu_low_tl
+      { \@@_t_sub:nn { {v}{x}{ } } { \seq_item:Nn \l_@@_bu_x_seq {#1} } }
+    \tl_set:Ne \l_@@_bu_tl
+      {
+        \@@_t_add:nn { \seq_item:Nn \l_@@_bu_y_seq {#1} }
+          {
+            \@@_t_mul:nn { \exp_not:V \l_@@_bu_low_tl }
+              { \@@_spline_inner:n {#1} }
+          }
+      }
+    \@@_expand:N \l_@@_bu_tl
+    \seq_put_right:Ne \l_@@_fun_seq
+      {
+        { \exp_not:V \l_@@_bu_tl } { \exp_not:V \l_@@_bu_tl }
+        { \seq_item:Nn \l_@@_bu_x_seq {#1} }
+        { \seq_item:Nn \l_@@_bu_x_seq { #1 + 1 } }
+        { 1 } { \int_compare:nNnTF {#1} = \l_@@_bu_int { 1 } { 0 } }
+      }
+  }
+\cs_new:Npn \@@_spline_inner:n #1
+  {
+    \@@_t_add:nn
+      {
+        \@@_t_sub:nn { \@@_sp_slope:n {#1} }
+          {
+            \@@_t_mul:nn { \@@_sp_width:n {#1} }
+              {
+                \@@_t_add:nn
+                  { \@@_t_div:nn { \exp_not:V \l_@@_bu_a_tl } { {n}{3}{1} } }
+                  { \@@_t_div:nn { \exp_not:V \l_@@_bu_b_tl } { {n}{6}{1} } }
+              }
+          }
+      }
+      {
+        \@@_t_mul:nn { \exp_not:V \l_@@_bu_low_tl }
+          {
+            \@@_t_add:nn
+              { \@@_t_div:nn { \exp_not:V \l_@@_bu_a_tl } { {n}{2}{1} } }
+              {
+                \@@_t_mul:nn { \exp_not:V \l_@@_bu_low_tl }
+                  {
+                    \@@_t_div:nn
+                      {
+                        \@@_t_sub:nn { \exp_not:V \l_@@_bu_b_tl }
+                          { \exp_not:V \l_@@_bu_a_tl }
+                      }
+                      { \@@_t_mul:nn { {n}{6}{1} } { \@@_sp_width:n {#1} } }
+                  }
+              }
+          }
+      }
+  }
+% Multiplies out a polynomial; other trees stay as they are.
+\cs_new_protected:Npn \@@_expand:N #1
+  {
+    \@@_rf_set:VNN #1 \l_@@_ze_top_tl \l_@@_ze_low_tl
+    \int_compare:nNnT { \tl_count:N \l_@@_ze_low_tl } = { 1 }
+      {
+        \tl_set:Ne #1
+          {
+            \@@_t_div:nn { \exp_args:NV \@@_po_tree:n \l_@@_ze_top_tl }
+              { \exp_args:NV \@@_po_tree:n \l_@@_ze_low_tl }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% The second derivatives $M_i$ solve a system with three diagonals. The
+% ends are zero, or fit the two |slopes|.
+%    \begin{macrocode}
+\seq_new:N \l_@@_sp_up_seq
+\seq_new:N \l_@@_sp_right_seq
+\tl_new:N \l_@@_sp_up_tl
+\tl_new:N \l_@@_sp_right_tl
+\cs_new_protected:Npn \@@_spline_cubic:
+  {
+    \seq_clear:N \l_@@_sp_up_seq
+    \seq_clear:N \l_@@_sp_right_seq
+    \@@_items:nN { slopes } \l_@@_pt_seq
+    \int_case:nnF { \seq_count:N \l_@@_pt_seq }
+      {
+        { 0 }
+          {
+            \tl_set:Nn \l_@@_pt_x_tl { {n}{0}{1} }
+            \tl_set:Nn \l_@@_pt_y_tl { {n}{0}{1} }
+            \@@_spline_solve:n { 0 }
+          }
+        { 2 }
+          {
+            \@@_number:eN { \seq_item:Nn \l_@@_pt_seq { 1 } } \l_@@_pt_x_tl
+            \@@_number:eN { \seq_item:Nn \l_@@_pt_seq { 2 } } \l_@@_pt_y_tl
+            \tc_object_if_ok:T { \@@_spline_solve:n { 1 } }
+          }
+      }
+      { \@@_bad:en { \tc_object_item:n { slopes } } { two-numbers } }
+  }
+\cs_new_protected:Npn \@@_spline_solve:n #1
+  {
+    \int_if_zero:nTF {#1}
+      {
+        \@@_spline_row:nnnn { {n}{0}{1} } { {n}{1}{1} }
+          { {n}{0}{1} } { {n}{0}{1} }
+      }
+      {
+        \@@_spline_row:eeee { {n}{0}{1} }
+          { \@@_t_mul:nn { {n}{2}{1} } { \@@_sp_width:n { 1 } } }
+          { \@@_sp_width:n { 1 } }
+          {
+            \@@_t_mul:nn { {n}{6}{1} }
+              {
+                \@@_t_sub:nn { \@@_sp_slope:n { 1 } }
+                  { \exp_not:V \l_@@_pt_x_tl }
+              }
+          }
+      }
+    \int_step_inline:nnn { 2 } \l_@@_bu_int { \@@_spline_middle:n {##1} }
+    \int_if_zero:nTF {#1}
+      {
+        \@@_spline_row:nnnn { {n}{0}{1} } { {n}{1}{1} }
+          { {n}{0}{1} } { {n}{0}{1} }
+      }
+      {
+        \@@_spline_row:eeee { \@@_sp_width:n { \l_@@_bu_int } }
+          { \@@_t_mul:nn { {n}{2}{1} } { \@@_sp_width:n { \l_@@_bu_int } } }
+          { {n}{0}{1} }
+          {
+            \@@_t_mul:nn { {n}{6}{1} }
+              {
+                \@@_t_sub:nn { \exp_not:V \l_@@_pt_y_tl }
+                  { \@@_sp_slope:n { \l_@@_bu_int } }
+              }
+          }
+      }
+    \@@_spline_back:
+  }
+\cs_new_protected:Npn \@@_spline_middle:n #1
+  {
+    \@@_spline_row:eeee { \@@_sp_width:n { #1 - 1 } }
+      {
+        \@@_t_mul:nn { {n}{2}{1} }
+          {
+            \@@_t_sub:nn { \seq_item:Nn \l_@@_bu_x_seq { #1 + 1 } }
+              { \seq_item:Nn \l_@@_bu_x_seq { #1 - 1 } }
+          }
+      }
+      { \@@_sp_width:n {#1} }
+      {
+        \@@_t_mul:nn { {n}{6}{1} }
+          { \@@_t_sub:nn { \@@_sp_slope:n {#1} } { \@@_sp_slope:n { #1 - 1 } } }
+      }
+  }
+% One row $aM_{i-1}+bM_i+cM_{i+1}=r$, with $M_{i-1}$ taken out.
+\cs_new_protected:Npn \@@_spline_row:nnnn #1#2#3#4
+  {
+    \seq_if_empty:NTF \l_@@_sp_up_seq
+      {
+        \tl_set:Nn \l_@@_sp_up_tl { {n}{0}{1} }
+        \tl_set:Nn \l_@@_sp_right_tl { {n}{0}{1} }
+      }
+      {
+        \tl_set:Ne \l_@@_sp_up_tl { \seq_item:Nn \l_@@_sp_up_seq { -1 } }
+        \tl_set:Ne \l_@@_sp_right_tl { \seq_item:Nn \l_@@_sp_right_seq { -1 } }
+      }
+    \tl_set:Ne \l_@@_bu_low_tl
+      { \@@_t_sub:nn {#2} { \@@_t_mul:nn {#1} { \exp_not:V \l_@@_sp_up_tl } } }
+    \seq_put_right:Ne \l_@@_sp_up_seq
+      { \@@_t_div:nn {#3} { \exp_not:V \l_@@_bu_low_tl } }
+    \seq_put_right:Ne \l_@@_sp_right_seq
+      {
+        \@@_t_div:nn
+          {
+            \@@_t_sub:nn {#4}
+              { \@@_t_mul:nn {#1} { \exp_not:V \l_@@_sp_right_tl } }
+          }
+          { \exp_not:V \l_@@_bu_low_tl }
+      }
+  }
+\cs_generate_variant:Nn \@@_spline_row:nnnn { eeee }
+\cs_new_protected:Npn \@@_spline_back:
+  {
+    \seq_clear:N \l_@@_bu_m_seq
+    \int_step_inline:nnnn { \l_@@_bu_int + 1 } { -1 } { 1 }
+      {
+        \seq_put_left:Ne \l_@@_bu_m_seq
+          {
+            \seq_if_empty:NTF \l_@@_bu_m_seq
+              { \seq_item:Nn \l_@@_sp_right_seq {##1} }
+              {
+                \@@_t_sub:nn { \seq_item:Nn \l_@@_sp_right_seq {##1} }
+                  {
+                    \@@_t_mul:nn { \seq_item:Nn \l_@@_sp_up_seq {##1} }
+                      { \seq_item:Nn \l_@@_bu_m_seq { 1 } }
+                  }
+              }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Integrals up to $x$}
+%
+% The integral is taken over the part of the domain that has the lower
+% end. The primitives of the pieces are shifted to meet.
+%    \begin{macrocode}
+\tl_new:N \l_@@_ac_low_tl
+\tl_new:N \l_@@_ac_tl
+\tl_new:N \l_@@_ac_part_tl
+\seq_new:N \l_@@_ac_seq
+\seq_new:N \l_@@_ac_dom_seq
+\cs_new_protected:Npn \@@_fn_accumulate:
+  {
+    \seq_set_eq:NN \l_@@_ac_dom_seq \l_@@_dom_seq
+    \seq_clear:N \l_@@_dom_seq
+    \@@_fn_read:n { integral-of }
+    \@@_item:nN { lower } \l_@@_fn_text_tl
+    \@@_number:VN \l_@@_fn_text_tl \l_@@_ac_low_tl
+    \@@_item:nN { start-value } \l_@@_fn_text_tl
+    \tl_if_empty:NT \l_@@_fn_text_tl { \tl_set:Nn \l_@@_fn_text_tl { 0 } }
+    \@@_number:VN \l_@@_fn_text_tl \l_@@_ac_tl
+    \tc_object_if_ok:T
+      {
+        \@@_fn_window:
+        \@@_bands:
+        \@@_accumulate:
+        \@@_item:nN { var } \l_@@_fun_var_tl
+      }
+  }
+\cs_new_protected:Npn \@@_accumulate:
+  {
+    \tl_clear:N \l_@@_ac_part_tl
+    \seq_map_inline:Nn \l_@@_where_seq { \@@_accumulate_part:nnnn ##1 }
+    \tl_if_empty:NTF \l_@@_ac_part_tl
+      { \@@_bad:en { \tc_object_item:n { lower } } { in-domain } }
+      {
+        \seq_clear:N \l_@@_dom_seq
+        \seq_put_right:NV \l_@@_dom_seq \l_@@_ac_part_tl
+        \@@_fn_cut:
+        \seq_clear:N \l_@@_ac_seq
+        \seq_map_inline:Nn \l_@@_fun_seq { \@@_accumulate_read:nnnnnn ##1 }
+        \tc_object_if_ok:T { \@@_accumulate_join: }
+      }
+  }
+\cs_new_protected:Npn \@@_accumulate_part:nnnn #1#2#3#4
+  {
+    \@@_if_in_part:nnnnnT { \@@_const:V \l_@@_ac_low_tl } {#1}{#2}{#3}{#4}
+      { \tl_set:Nn \l_@@_ac_part_tl { {#1}{#2}{#3}{#4} } }
+  }
+\cs_new_protected:Npn \@@_accumulate_read:nnnnnn #1#2#3#4#5#6
+  {
+    \@@_primitive:nN {#2} \l_@@_bu_tl
+    \tl_if_empty:NTF \l_@@_bu_tl
+      { \@@_bad:en { \@@_text:n {#2} } { primitive } }
+      {
+        \seq_put_right:Ne \l_@@_ac_seq
+          {
+            {
+              \exp_args:NV \@@_no_abs:nn \l_@@_bu_tl
+                { \@@_middle:ee { \@@_const:n {#3} } { \@@_const:n {#4} } }
+            }
+            \exp_not:n { {#3} {#4} {#5} {#6} }
+          }
+      }
+  }
+% |abs(u)| is |u| or |-u| on a part where |u| keeps its sign.
+\cs_new:Npn \@@_no_abs:nn #1#2 { \@@_no_abs:nnnn #1 {#2} }
+\cs_new:Npn \@@_no_abs:nnnn #1#2#3#4
+  {
+    \str_case:nnF {#1}
+      {
+        { n } { \exp_not:n { {#1}{#2}{#3} } }
+        { s } { \exp_not:n { {#1}{#2}{#3} } }
+        { v } { \exp_not:n { {#1}{#2}{#3} } }
+        { k } { \exp_not:n { {#1}{#2}{#3} } }
+        { x } { \exp_not:n { {#1}{#2}{#3} } }
+        { f }
+          {
+            \str_if_eq:nnTF {#2} { abs }
+              {
+                \fp_compare:nNnTF { \@@_at:nn {#3} {#4} } < { 0 }
+                  { \tc_tree_neg:n {#3} } { \exp_not:n {#3} }
+              }
+              { {f} {#2} { \@@_no_abs:nn {#3} {#4} } }
+          }
+      }
+      { {#1} { \@@_no_abs:nn {#2} {#4} } { \@@_no_abs:nn {#3} {#4} } }
+  }
+% From the piece with the lower end to the right, then to the left.
+\cs_new_protected:Npn \@@_accumulate_join:
+  {
+    \seq_clear:N \l_@@_fun_seq
+    \seq_clear:N \l_@@_bu_seq
+    \tl_clear:N \l_@@_bu_tl
+    \seq_map_inline:Nn \l_@@_ac_seq { \@@_accumulate_right:nnnnn ##1 }
+    \seq_reverse:N \l_@@_bu_seq
+    \tl_set:Ne \l_@@_bu_tl { \@@_fn_tree:n { 1 } }
+    \seq_map_inline:Nn \l_@@_bu_seq { \@@_accumulate_left:nnnnn ##1 }
+    \bool_set_true:N \l_@@_given_bool
+    \seq_if_empty:NF \l_@@_ac_dom_seq
+      {
+        \seq_set_eq:NN \l_@@_dom_seq \l_@@_ac_dom_seq
+        \@@_fn_cut:
+      }
+  }
+\cs_new_protected:Npn \@@_accumulate_right:nnnnn #1#2#3#4#5
+  {
+    \tl_if_empty:NTF \l_@@_bu_tl
+      {
+        \@@_if_in_part:nnnnnTF { \@@_const:V \l_@@_ac_low_tl } {#2}{#3}{#4}{#5}
+          {
+            \@@_accumulate_shift:nnn {#1} { \exp_not:V \l_@@_ac_tl }
+              { \exp_not:V \l_@@_ac_low_tl }
+            \@@_accumulate_put:Nnnnn \seq_put_right:Ne {#2}{#3}{#4}{#5}
+          }
+          { \seq_put_right:Nn \l_@@_bu_seq { {#1}{#2}{#3}{#4}{#5} } }
+      }
+      {
+        \@@_accumulate_shift:nnn {#1}
+          { \@@_t_put:nn { \exp_not:V \l_@@_bu_tl } { \exp_not:n {#2} } }
+          { \exp_not:n {#2} }
+        \@@_accumulate_put:Nnnnn \seq_put_right:Ne {#2}{#3}{#4}{#5}
+      }
+  }
+\cs_new_protected:Npn \@@_accumulate_left:nnnnn #1#2#3#4#5
+  {
+    \@@_accumulate_shift:nnn {#1}
+      { \@@_t_put:nn { \exp_not:V \l_@@_bu_tl } { \exp_not:n {#3} } }
+      { \exp_not:n {#3} }
+    \@@_accumulate_put:Nnnnn \seq_put_left:Ne {#2}{#3}{#4}{#5}
+  }
+% $G(x)+v-G(a)$ for the primitive |#1|, the value |#2| and the place |#3|.
+\cs_new_protected:Npn \@@_accumulate_shift:nnn #1#2#3
+  {
+    \tl_set:Ne \l_@@_bu_tl
+      {
+        \@@_t_add:nn { \exp_not:n {#1} }
+          { \@@_t_sub:nn {#2} { \@@_t_put:nn { \exp_not:n {#1} } {#3} } }
+      }
+  }
+\cs_new_protected:Npn \@@_accumulate_put:Nnnnn #1#2#3#4#5
+  {
+    #1 \l_@@_fun_seq
+      {
+        { \exp_not:V \l_@@_bu_tl } { \exp_not:V \l_@@_bu_tl }
+        \exp_not:n { {#2}{#3}{#4}{#5} }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

@@ -1,16 +1,43 @@
+% Function: the study of one formula, periods, domains, given values
 \input{regression-test.tex}
 \documentclass{article}
 \usepackage{fastfunc}
+\CalcSetup{ locale = en }
+\ExplSyntaxOn
+\cs_new_protected:Npn \show_all:n #1
+  {
+    \clist_map_inline:nn
+      {
+        expr , derivative , domain , excluded , range , symmetry , period ,
+        continuity , differentiability , roots , root-count , extrema ,
+        turning-count , inflections , asymptotes , monotonic , concavity ,
+        signs , center , intercept , func-class , value , values
+      }
+      { \TYPE { \prg_replicate:nn { 2 } { ~ } ##1 :~ \tc_store_item:nn {#1} {##1} } }
+  }
+\NewDocumentCommand \study { m } { \CalcSolveFunction { id = f , #1 } \show_all:n { f } }
+\ExplSyntaxOff
 \begin{document}
 \START
-\TEST{Function stub}{
-  \CalcSolveFunction{id=f1, expr={x^2 - 2*x}}
-  \TYPE{\CalcVal{f1.value}}
-  \TYPE{\CalcVal{f1.domain}}
-  \TYPE{\CalcVal{f1.symmetry}}
-  \TYPE{\CalcVal{f1.continuity}}
-  \TYPE{\CalcVal{f1.roots}}
-  \TYPE{\CalcVal{f1.extrema}}
-  \TYPE{\CalcVal{f1.asymptotes}}
+\TEST{Polynomials}{
+  \study{ expr = x^3 - 3x + 2 }
+  \study{ expr = x^4 - 2x^2 , at = {0, sqrt(2), 1/2} }
+  \study{ expr = x^2 - m*x + 1 , params = {m: 3} , domain = {[0, 4]} }
+}
+\TEST{Quotients}{
+  \study{ expr = (2x + 1)/(x - 1) }
+  \study{ expr = (x^2 - x + 1)/(x - 1) }
+  \study{ expr = (x^2 - 1)/(x - 1) }
+}
+\TEST{Others}{
+  \study{ expr = x*ln(x) }
+  \study{ expr = x*exp(-x) }
+  \study{ expr = sqrt(4 - x^2) }
+  \study{ expr = abs(x^2 - 1) }
+}
+\TEST{Angles}{
+  \study{ expr = 2*sin(2x) + 1 }
+  \study{ expr = tan(x) }
+  \study{ expr = cos(t) , domain = {[-pi, pi]} }
 }
 \END

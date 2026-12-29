@@ -2,18 +2,31 @@ name      = "fastfunc"
 prefix    = "Calc"
 meaning   = "Hàm số, giải tích, đường cong và phương trình vi phân thường"
 draw      = true
-shared    = ["poly", "solve", "zeros", "domain", "limit"]
+shared    = ["poly", "solve", "zeros", "domain", "limit", "read", "study", "traits", "fields", "build", "points"]
 tolerance = 1e-6
 
 [objects.Function]
 module  = "function"
-meaning = "Hàm số một biến, miền xác định, đối xứng, tiệm cận và cực trị"
-input   = ["expr!", "range-spec", "param"]
-solve   = { keys = [], fields = { value = "real", domain = "text", symmetry = "text", continuity = "text", roots = "list<real>", extrema = "list<point>", asymptotes = "list<text>" } }
+meaning = "Hàm số một biến và khảo sát hàm số"
+own     = ["at", "domain", "expr", "points"]
+input   = ["expr", "pieces", "compose", "function", "change", "inverse-of", "integral-of", "lower", "start-value", "points", "interpolation", "slopes", "var", "params", "domain", "at"]
+solve   = { keys = [], fields = { expr = "text", value = "real", domain = "text", range = "text", symmetry = "text", continuity = "text", differentiability = "text", roots = "list<real>", extrema = "list<point>", inflections = "list<point>", asymptotes = "list<text>", monotonic = "text", concavity = "text", signs = "text", values = "list<point>", derivative = "text", func-class = "text", excluded = "list<text>", period = "real", center = "text", intercept = "point", root-count = "text", turning-count = "text" } }
 draw    = { keys = [], reads = ["domain", "roots", "extrema"] }
 limits  = {}
 uses    = []
 order_example = { expr = "x^2 - 2*x" }
+
+[objects.Function.choices]
+interpolation = ["linear", "cubic"]
+
+[objects.Function.forms]
+formula = "expr ; var, params, domain, at"
+pieces = "pieces ; var, params, domain, at"
+compose = "compose ; var, params, domain, at"
+shift = "function, change ; var, params, domain, at"
+inverse = "inverse-of ; var, params, domain, at"
+accumulation = "integral-of, lower ; start-value, var, params, domain, at"
+spline = "points ; interpolation, slopes, var, params, domain, at"
 
 [objects.Calculus]
 module  = "calculus"
