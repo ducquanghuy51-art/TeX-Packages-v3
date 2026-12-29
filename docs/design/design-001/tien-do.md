@@ -11,7 +11,7 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | fastfunc | xong, đã duyệt và gộp vào main |
 | faststat | xong, đã duyệt và gộp vào main |
 | fastprob | xong, đã duyệt và gộp vào main |
-| fastgraph | đang viết 13 đối tượng: xong Farey, Lattice, Hull, Tiling; đang kiểm Graph, Path, Tree, Circuit, Flow, Matching, Coloring, Extremal, Tournament |
+| fastgraph | đang viết 13 đối tượng: xong Farey, Lattice, Hull, Tiling; 13 đối tượng đã đúng trên TeX; đang kiểm hình |
 | fastlinalg | chưa bắt đầu |
 | fastseq | chưa bắt đầu |
 | fastset | chưa bắt đầu |
@@ -208,9 +208,9 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 
 | Nhóm | Đã có | Chưa có |
 | :--- | :--- | :--- |
-| Kiểu nhập (6/7) | `edges`, `matrix`, `prufer`, `points`, `derive`, `degrees` | `preset` |
-| Trường kết quả (36/37) | `num-v`, `num-e`, `degrees`, `components`, `is-connected`, `is-bipartite`, `bridges`, `adjacency`, `incidence`, `laplacian`, `spectrum`, `prufer`, `triangles`, `vertices`, `edges`, `weight-matrix`, `walks`, `distance-matrix`, `diameter`, `radius`, `centers`, `articulation-points`, `vertex-connectivity`, `edge-connectivity`, `is-strongly-connected`, `strong-components`, `odd-vertices`, `odd-cycle`, `is-planar`, `faces`, `kuratowski`, `is-tree`, `has-cycle`, `spanning-trees`, `is-graphical`, `is-friendship` | `size` |
-| Giá trị của preset (0/12) | không | `complete`, `bipartite`, `cycle`, `path`, `wheel`, `star`, `grid`, `regular`, `turan`, `petersen`, `windmill`, `tournament` |
+| Kiểu nhập (7/7) | `edges`, `matrix`, `family`, `prufer`, `points`, `derive`, `degrees` | không |
+| Trường kết quả (36/36) | `num-v`, `num-e`, `degrees`, `components`, `is-connected`, `is-bipartite`, `bridges`, `adjacency`, `incidence`, `laplacian`, `spectrum`, `prufer`, `triangles`, `vertices`, `edges`, `weight-matrix`, `walks`, `distance-matrix`, `diameter`, `radius`, `centers`, `articulation-points`, `vertex-connectivity`, `edge-connectivity`, `is-strongly-connected`, `strong-components`, `odd-vertices`, `odd-cycle`, `is-planar`, `faces`, `kuratowski`, `is-tree`, `has-cycle`, `spanning-trees`, `is-graphical`, `is-friendship` | không |
+| Giá trị của family (12/12) | `complete`, `bipartite`, `cycle`, `path`, `wheel`, `star`, `grid`, `regular`, `turan`, `petersen`, `windmill`, `tournament` | không |
 | Giá trị của op (8/8) | `complement`, `line-graph`, `subgraph`, `remove`, `contract`, `subdivide`, `closure`, `dual` | không |
 | Giá trị của layout (8/8) | `circle`, `grid`, `tree`, `spring`, `bipartite`, `planar`, `polygon`, `line` | không |
 | Giá trị của orientation (4/4) | `down`, `right`, `up`, `left` | không |
@@ -279,7 +279,7 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 
 | Nhóm | Đã có | Chưa có |
 | :--- | :--- | :--- |
-| Kiểu nhập (2/2) | `edges`, `scores` | không |
+| Kiểu nhập (3/3) | `edges`, `scores`, `graph` | không |
 | Trường kết quả (7/7) | `scores`, `kings`, `cyclic-triples`, `path`, `max-cyclic-triples`, `is-valid-scores`, `circuit` | không |
 
 ## `Graph…Hull`

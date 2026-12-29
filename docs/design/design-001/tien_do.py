@@ -18,7 +18,7 @@ BUOC = [
     ("fastfunc", "xong, đã duyệt và gộp vào main"),
     ("faststat", "xong, đã duyệt và gộp vào main"),
     ("fastprob", "xong, đã duyệt và gộp vào main"),
-    ("fastgraph", "đang viết 13 đối tượng: xong Farey, Lattice, Hull, Tiling; đang kiểm Graph, Path, Tree, Circuit, Flow, Matching, Coloring, Extremal, Tournament"),
+    ("fastgraph", "đang viết 13 đối tượng: xong Farey, Lattice, Hull, Tiling; 13 đối tượng đã đúng trên TeX; đang kiểm hình"),
     ("fastlinalg", "chưa bắt đầu"),
     ("fastseq", "chưa bắt đầu"),
     ("fastset", "chưa bắt đầu"),
