@@ -1,13 +1,41 @@
+% T1: Path; messages raised here: bad-input
 \input{regression-test.tex}
 \documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
 \usepackage{fastgraph}
+\GraphSetup{ locale = en }
 \begin{document}
 \START
-\TEST{Path stub}{
-  \GraphSolvePath{id=p1, graph={A-B:2, B-C:3}, source=A, target-node=C}
-  \TYPE{\GraphVal{p1.distance}}
-  \TYPE{\GraphVal{p1.path}}
-  \TYPE{\GraphVal{p1.max-flow}}
-  \TYPE{\GraphVal{p1.matching-size}}
+\TEST{path-fields}{
+  \GraphDefinePath{ id = s1, graph = {A-B:4, A-C:1, C-B:2, B-D:5, C-D:8}, source = A, target = D }
+  \GraphSolvePath{ id = s1 }
+  \TYPE{distance=\GraphVal{s1.distance}}
+  \TYPE{path=\GraphVal{s1.path}}
+  \TYPE{distances=\GraphVal{s1.distances}}
+  \TYPE{order=\GraphVal{s1.order}}
+  \TYPE{parents=\GraphVal{s1.parents}}
+  \TYPE{steps=\GraphVal{s1.steps}}
+  \TYPE{has-negative-cycle=\GraphVal{s1.has-negative-cycle}}
+  \TYPE{diameter=\GraphVal{s1.diameter}}
+  \TYPE{radius=\GraphVal{s1.radius}}
+  \TYPE{centers=\GraphVal{s1.centers}}
+}
+\TEST{path-methods}{
+  \GraphSolveGraph{ id = g, edges = {A-B:3, B-C:-2, C-D:1, A-D:4}, directed = true }
+  \GraphSolvePath{ id = s2, graph = g }
+  \GraphShow{ id = s2 }
+  \GraphSolvePath{ id = s3, graph = {A-B:4, A-C:1, C-B:2, B-D:5, C-D:8}, method = bfs, source = C }
+  \GraphShow{ id = s3 }
+  \GraphSolvePath{ id = s4, graph = {A-B:4, A-C:1, C-B:2, B-D:5, C-D:8}, method = dfs }
+  \GraphShow{ id = s4 }
+}
+\TEST{path-errors}{
+  \GraphSetup{ on-error = warning }
+  \GraphSolvePath{ id = e1, graph = g, method = dijkstra }
+  \GraphSolvePath{ id = e2, graph = g, source = Z }
+  \GraphSolvePath{ id = e3, graph = nothing }
 }
 \END

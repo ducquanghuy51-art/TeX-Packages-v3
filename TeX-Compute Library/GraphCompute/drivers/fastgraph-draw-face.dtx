@@ -1,0 +1,205 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Plane drawings}
+%
+% A drawing without crossings after Tutte: the vertices of one face stand on a
+% circle, and each other vertex is the mean of its neighbours. A new point in
+% every face with more than three edges keeps the parts of the graph apart;
+% these points are not drawn. The sums are whole numbers, $10^6$ for 1.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Plane drawings}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\intarray_new:Nn \g_@@_gf_x_intarray { 400 }
+\intarray_new:Nn \g_@@_gf_y_intarray { 400 }
+\intarray_new:Nn \g_@@_gf_fixed_intarray { 400 }
+\int_new:N \l_@@_gf_n_int
+\int_new:N \l_@@_gf_from_int
+\int_new:N \l_@@_gf_size_int
+\int_new:N \l_@@_gf_outer_int
+\int_new:N \l_@@_gf_best_int
+\int_new:N \l_@@_gf_x_int
+\int_new:N \l_@@_gf_y_int
+\bool_new:N \l_@@_gf_simple_bool
+\seq_new:N \l_@@_gf_walk_seq
+\cs_new_protected:Npn \@@_gd_planar:
+  {
+    \@@_pl_simple:
+    \@@_pl_test:N \l_@@_pl_left_seq
+    \bool_lazy_and:nnTF \l_@@_pl_ok_bool
+      { \int_compare_p:nNn \l_@@_pl_root_int = { 1 } }
+      {
+        \int_compare:nNnTF \l_@@_nt_n_int < { 4 }
+          { \@@_gd_polygon: } { \@@_gf_draw: }
+      }
+      { \@@_gd_bad: }
+  }
+\cs_new_protected:Npn \@@_gf_draw:
+  {
+    \@@_pl_faces:
+    \intarray_gzero:N \g_@@_gf_x_intarray
+    \intarray_gzero:N \g_@@_gf_y_intarray
+    \intarray_gzero:N \g_@@_gf_fixed_intarray
+    \int_set_eq:NN \l_@@_gf_n_int \l_@@_nt_n_int
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \seq_clear_new:c { l_@@_gf_near_ ##1 _seq }
+        \seq_set_eq:cc { l_@@_gf_near_ ##1 _seq } { l_@@_nt_near_ ##1 _seq }
+      }
+    \@@_gf_outer:
+    \int_step_inline:nn { \seq_count:N \l_@@_pl_out_seq }
+      {
+        \exp_args:Ne \@@_gf_face:nn
+          { \seq_item:Nn \l_@@_pl_out_seq {##1} } {##1}
+      }
+    \int_step_inline:nn { 100 }
+      { \int_step_inline:nn \l_@@_gf_n_int { \@@_gf_mean:n {####1} } }
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \@@_gd_place:nnn {##1}
+          { \intarray_item:Nn \g_@@_gf_x_intarray {##1} / 1000000 }
+          { \intarray_item:Nn \g_@@_gf_y_intarray {##1} / 1000000 }
+      }
+    \@@_gd_fit:n { 0 }
+  }
+% The longest face that is a cycle, or the longest one if none is.
+\cs_new_protected:Npn \@@_gf_outer:
+  {
+    \int_zero:N \l_@@_gf_best_int
+    \int_zero:N \l_@@_gf_size_int
+    \seq_map_inline:Nn \l_@@_pl_out_seq
+      {
+        \int_incr:N \l_@@_gf_size_int
+        \@@_gf_walk:n {##1}
+        \int_compare:nNnT
+          {
+            \tl_count:n {##1}
+            \bool_if:NT \l_@@_gf_simple_bool { + 1000 }
+          }
+          > \l_@@_gf_best_int
+          {
+            \int_set:Nn \l_@@_gf_best_int
+              {
+                \tl_count:n {##1}
+                \bool_if:NT \l_@@_gf_simple_bool { + 1000 }
+              }
+            \int_set_eq:NN \l_@@_gf_outer_int \l_@@_gf_size_int
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_gf_walk:n #1
+  {
+    \seq_clear:N \l_@@_gf_walk_seq
+    \bool_set_true:N \l_@@_gf_simple_bool
+    \tl_map_inline:nn {#1}
+      {
+        \seq_if_in:NnT \l_@@_gf_walk_seq {##1}
+          { \bool_set_false:N \l_@@_gf_simple_bool }
+        \seq_put_right:Nn \l_@@_gf_walk_seq {##1}
+      }
+  }
+% A face that goes through a vertex twice gets a ring of new points, one
+% for each of its edges.
+\cs_new_protected:Npn \@@_gf_face:nn #1#2
+  {
+    \@@_gf_walk:n {#1}
+    \int_set:Nn \l_@@_gf_size_int { \seq_count:N \l_@@_gf_walk_seq }
+    \bool_if:NF \l_@@_gf_simple_bool { \@@_gf_ring: }
+    \int_compare:nNnTF {#2} = \l_@@_gf_outer_int
+      {
+        \int_step_inline:nn \l_@@_gf_size_int
+          { \@@_gf_fix:en { \seq_item:Nn \l_@@_gf_walk_seq {##1} } {##1} }
+      }
+      {
+        \int_compare:nNnT \l_@@_gf_size_int > { 3 }
+          {
+            \@@_gf_new:
+            \seq_map_inline:Nn \l_@@_gf_walk_seq
+              { \@@_gf_link:nV {##1} \l_@@_gf_n_int }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_gf_new:
+  {
+    \int_incr:N \l_@@_gf_n_int
+    \seq_clear_new:c { l_@@_gf_near_ \int_use:N \l_@@_gf_n_int _seq }
+  }
+\cs_new_protected:Npn \@@_gf_link:nn #1#2
+  {
+    \seq_put_right:cn { l_@@_gf_near_ #1 _seq } {#2}
+    \seq_put_right:cn { l_@@_gf_near_ #2 _seq } {#1}
+  }
+\cs_generate_variant:Nn \@@_gf_link:nn { nV , ee }
+% The ring takes the place of the walk.
+\cs_new_protected:Npn \@@_gf_ring:
+  {
+    \int_set_eq:NN \l_@@_gf_from_int \l_@@_gf_n_int
+    \int_step_inline:nn \l_@@_gf_size_int { \@@_gf_new: }
+    \int_step_inline:nn \l_@@_gf_size_int
+      {
+        \@@_gf_link:ee { \int_eval:n { \l_@@_gf_from_int + ##1 } }
+          { \seq_item:Nn \l_@@_gf_walk_seq {##1} }
+        \@@_gf_link:ee { \int_eval:n { \l_@@_gf_from_int + ##1 } }
+          { \seq_item:Nn \l_@@_gf_walk_seq { \@@_gf_after:n {##1} } }
+        \@@_gf_link:ee { \int_eval:n { \l_@@_gf_from_int + ##1 } }
+          { \int_eval:n { \l_@@_gf_from_int + \@@_gf_after:n {##1} } }
+      }
+    \seq_clear:N \l_@@_gf_walk_seq
+    \int_step_inline:nn \l_@@_gf_size_int
+      {
+        \seq_put_right:Ne \l_@@_gf_walk_seq
+          { \int_eval:n { \l_@@_gf_from_int + ##1 } }
+      }
+  }
+\cs_new:Npn \@@_gf_after:n #1
+  { \int_eval:n { \int_mod:nn {#1} \l_@@_gf_size_int + 1 } }
+\cs_new_protected:Npn \@@_gf_fix:nn #1#2
+  {
+    \fp_set:Nn \l_@@_gd_s_fp
+      {
+        90 + ( \int_if_odd:nTF \l_@@_gf_size_int { 0 } { 180 }
+          - 360 * ( #2 - 1 ) ) / \l_@@_gf_size_int
+      }
+    \intarray_gset:Nnn \g_@@_gf_fixed_intarray {#1} { 1 }
+    \intarray_gset:Nnn \g_@@_gf_x_intarray {#1}
+      { \fp_to_int:n { 1e6 * cosd ( \l_@@_gd_s_fp ) } }
+    \intarray_gset:Nnn \g_@@_gf_y_intarray {#1}
+      { \fp_to_int:n { 1e6 * sind ( \l_@@_gd_s_fp ) } }
+  }
+\cs_generate_variant:Nn \@@_gf_fix:nn { e }
+\cs_new_protected:Npn \@@_gf_mean:n #1
+  {
+    \int_compare:nNnT { \intarray_item:Nn \g_@@_gf_fixed_intarray {#1} }
+      = { 0 }
+      {
+        \int_zero:N \l_@@_gf_x_int
+        \int_zero:N \l_@@_gf_y_int
+        \seq_map_inline:cn { l_@@_gf_near_ #1 _seq }
+          {
+            \int_add:Nn \l_@@_gf_x_int
+              { \intarray_item:Nn \g_@@_gf_x_intarray {##1} }
+            \int_add:Nn \l_@@_gf_y_int
+              { \intarray_item:Nn \g_@@_gf_y_intarray {##1} }
+          }
+        \int_set:Nn \l_@@_gf_size_int
+          { \seq_count:c { l_@@_gf_near_ #1 _seq } }
+        \intarray_gset:Nnn \g_@@_gf_x_intarray {#1}
+          { \l_@@_gf_x_int / \l_@@_gf_size_int }
+        \intarray_gset:Nnn \g_@@_gf_y_intarray {#1}
+          { \l_@@_gf_y_int / \l_@@_gf_size_int }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

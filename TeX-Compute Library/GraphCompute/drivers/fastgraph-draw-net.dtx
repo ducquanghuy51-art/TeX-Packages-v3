@@ -1,0 +1,378 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a network}
+%
+% Every driver on graphs opens the graph here, tells which edges and vertices
+% stand out, and draws it. An edge is the item
+% \Arg{tail}\Arg{head}\Arg{text}\Arg{bend}: the bend is the distance of the
+% middle of the edge from the line between its ends, to the left.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a network}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\seq_new:N \l_@@_gd_es_seq
+\seq_new:N \l_@@_gd_tag_seq
+\prop_new:N \l_@@_gd_hot_prop
+\prop_new:N \l_@@_gd_role_prop
+\prop_new:N \l_@@_gd_pair_prop
+\prop_new:N \l_@@_gd_rank_prop
+\int_new:N \l_@@_gd_k_int
+\int_new:N \l_@@_gd_rank_int
+\bool_new:N \l_@@_gd_line_bool
+\tl_new:N \l_@@_gd_tl
+\tl_new:N \l_@@_gd_name_tl
+\fp_new:N \l_@@_gd_x_fp
+\fp_new:N \l_@@_gd_y_fp
+\fp_new:N \l_@@_gd_s_fp
+\fp_new:N \l_@@_gd_near_fp
+\fp_new:N \l_@@_gd_far_fp
+\fp_new:N \l_@@_gd_r_fp
+\fp_new:N \l_@@_gd_dx_fp
+\fp_new:N \l_@@_gd_dy_fp
+\fp_new:N \l_@@_gd_bx_fp
+\fp_new:N \l_@@_gd_by_fp
+\int_step_inline:nn { 30 }
+  { \fp_new:c { l_@@_gd_x_ #1 _fp } \fp_new:c { l_@@_gd_y_ #1 _fp } }
+\cs_new:Npn \@@_gd_fp:nn #1#2 { \fp_use:c { l_@@_gd_ #1 _ #2 _fp } }
+\cs_new_protected:Npn \@@_gd_open:
+  {
+    \@@_nt_clear:
+    \tc_item_take:nN { _vertices } \l_@@_nt_item_seq
+    \seq_map_function:NN \l_@@_nt_item_seq \@@_nt_vertex:n
+    \tc_item_take:nN { _edges } \l_@@_nt_es_seq
+    \int_set:Nn \l_@@_nt_den_int { \tc_object_item:n { _den } }
+    \bool_set:Nn \l_@@_nt_dir_bool
+      { \str_if_eq_p:ee { \tc_object_item:n { _dir } } { true } }
+    \tl_set:Ne \l_@@_nt_shape_tl { \tc_object_item:n { _shape } }
+    \tl_set:Ne \l_@@_nt_places_tl { \tc_object_item:n { _places } }
+    \@@_nt_link:
+    \prop_clear:N \l_@@_gd_hot_prop
+    \prop_clear:N \l_@@_gd_role_prop
+    \@@_gd_layout:
+    \tc_object_if_ok:T { \@@_gd_bends: }
+  }
+% The numbers of a vertex by its name.
+\cs_new:Npn \@@_gd_number:n #1 { \prop_item:Nn \l_@@_nt_ix_prop {#1} }
+\cs_generate_variant:Nn \@@_gd_number:n { e }
+% The edge between the vertices |#1| and |#2| stands out.
+\cs_new_protected:Npn \@@_gd_hot:nn #1#2
+  {
+    \prop_put:Nnn \l_@@_gd_hot_prop { #1 - #2 } { }
+    \bool_if:NF \l_@@_nt_dir_bool
+      { \prop_put:Nnn \l_@@_gd_hot_prop { #2 - #1 } { } }
+  }
+\cs_generate_variant:Nn \@@_gd_hot:nn { ee }
+% The same for each edge that a field names.
+\cs_new_protected:Npn \@@_gd_hot_field:n #1
+  {
+    \tl_set:Ne \l_@@_gd_tl { \tc_object_item:n {#1} }
+    \seq_set_split:NnV \l_@@_nt_item_seq { , } \l_@@_gd_tl
+    \seq_map_inline:Nn \l_@@_nt_item_seq
+      {
+        \regex_extract_once:NnNT \c_@@_nt_edge_regex {##1} \l_@@_nt_part_seq
+          {
+            \@@_gd_hot:ee
+              { \@@_gd_number:e { \seq_item:Nn \l_@@_nt_part_seq { 2 } } }
+              { \@@_gd_number:e { \seq_item:Nn \l_@@_nt_part_seq { 3 } } }
+          }
+      }
+  }
+% Each edge between vertices that follow each other in a field.
+\cs_new_protected:Npn \@@_gd_hot_path:n #1
+  {
+    \tl_set:Ne \l_@@_gd_tl { \tc_object_item:n {#1} }
+    \seq_set_split:NnV \l_@@_nt_item_seq { , } \l_@@_gd_tl
+    \tl_clear:N \l_@@_gd_name_tl
+    \seq_map_inline:Nn \l_@@_nt_item_seq
+      {
+        \tl_if_empty:NF \l_@@_gd_name_tl
+          {
+            \@@_gd_hot:ee { \@@_gd_number:e { \l_@@_gd_name_tl } }
+              { \@@_gd_number:n {##1} }
+          }
+        \tl_set:Nn \l_@@_gd_name_tl {##1}
+      }
+  }
+% The role of each vertex that a field names.
+\cs_new_protected:Npn \@@_gd_role_field:nn #1#2
+  {
+    \tl_set:Ne \l_@@_gd_tl { \tc_object_item:n {#1} }
+    \seq_set_split:NnV \l_@@_nt_item_seq { , } \l_@@_gd_tl
+    \seq_map_inline:Nn \l_@@_nt_item_seq
+      {
+        \prop_if_in:NnT \l_@@_nt_ix_prop {##1}
+          {
+            \prop_put:Nen \l_@@_gd_role_prop { \@@_gd_number:n {##1} } {#2}
+          }
+      }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{Bends}
+%
+%    \begin{macrocode}
+
+% Parallel edges leave each other room; on a line an edge goes over the
+% vertices between its ends.
+\cs_new_protected:Npn \@@_gd_bends:
+  {
+    \prop_clear:N \l_@@_gd_pair_prop
+    \prop_clear:N \l_@@_gd_rank_prop
+    \seq_clear:N \l_@@_gd_es_seq
+    \seq_map_inline:Nn \l_@@_nt_es_seq { \@@_gd_count:nnnn ##1 }
+    \seq_map_inline:Nn \l_@@_nt_es_seq { \@@_gd_bend:nnnn ##1 }
+  }
+\cs_new:Npn \@@_gd_pair:nn #1#2
+  { \int_min:nn {#1} {#2} - \int_max:nn {#1} {#2} }
+\cs_new:Npn \@@_gd_times:Nnn #1#2#3
+  { \int_eval:n { 0 \prop_item:Ne #1 { \@@_gd_pair:nn {#2} {#3} } } }
+\cs_new_protected:Npn \@@_gd_count:nnnn #1#2#3#4
+  { \@@_gd_count:Nnn \l_@@_gd_pair_prop {#1} {#2} }
+\cs_new_protected:Npn \@@_gd_count:Nnn #1#2#3
+  {
+    \prop_put:Nee #1 { \@@_gd_pair:nn {#2} {#3} }
+      { \int_eval:n { \@@_gd_times:Nnn #1 {#2} {#3} + 1 } }
+  }
+\cs_generate_variant:Nn \prop_put:Nnn { Nee }
+\cs_new_protected:Npn \@@_gd_bend:nnnn #1#2#3#4
+  {
+    \fp_set:Nn \l_@@_gd_s_fp
+      {
+        0.2 * ( \@@_gd_times:Nnn \l_@@_gd_rank_prop {#1} {#2}
+          - ( \@@_gd_times:Nnn \l_@@_gd_pair_prop {#1} {#2} - 1 ) / 2 )
+        \bool_if:NT \l_@@_gd_line_bool
+          {
+            \int_compare:nNnT { \int_abs:n { #1 - #2 } } > { 1 }
+              {
+                + 0.35 * abs ( \@@_gd_fp:nn { x } {#1}
+                  - \@@_gd_fp:nn { x } {#2} )
+              }
+          }
+      }
+    \@@_gd_count:Nnn \l_@@_gd_rank_prop {#1} {#2}
+    \seq_put_right:Ne \l_@@_gd_es_seq
+      {
+        {#1} {#2}
+        { \int_compare:nNnF {#4} = { 0 } { \@@_nt_show:n {#3} } }
+        {
+          \fp_eval:n
+            {
+              \int_compare:nNnT {#1} > {#2} { - }
+              \fp_use:N \l_@@_gd_s_fp
+            }
+        }
+      }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{Places of the weights}
+%
+%    \begin{macrocode}
+
+% A weight stands on its edge, in a gap of the line. It slides along the
+% edge until no other edge and no other weight is near.
+\cs_new_protected:Npn \@@_gd_tag:nnnn #1#2#3#4
+  {
+    \tl_if_empty:nF {#3}
+      {
+        \fp_set:Nn \l_@@_gd_far_fp { -1 }
+        \clist_map_inline:nn { 0.5 , 0.4 , 0.6 , 0.33 , 0.67 , 0.26 , 0.74 }
+          {
+            \fp_compare:nNnT \l_@@_gd_far_fp < { 0.2 }
+              { \@@_gd_slide:nnnn {#1} {#2} {#4} {##1} }
+          }
+        \seq_put_right:Ne \l_@@_gd_tag_seq
+          {
+            { \fp_use:N \l_@@_gd_bx_fp } { \fp_use:N \l_@@_gd_by_fp }
+            {#3}
+          }
+      }
+  }
+% The point at the part |#4| of the edge |#1#2| with the bend |#3|.
+\cs_new_protected:Npn \@@_gd_spot:nnnn #1#2#3#4
+  {
+    \fp_set:Nn \l_@@_gd_dx_fp
+      { \@@_gd_fp:nn { x } {#2} - \@@_gd_fp:nn { x } {#1} }
+    \fp_set:Nn \l_@@_gd_dy_fp
+      { \@@_gd_fp:nn { y } {#2} - \@@_gd_fp:nn { y } {#1} }
+    \fp_set:Nn \l_@@_gd_r_fp
+      {
+        \fp_compare:nNnTF {#3} = { 0 } { 0 }
+          {
+            4 * (#3) * (#4) * ( 1 - (#4) )
+            / sqrt ( \l_@@_gd_dx_fp ^ 2 + \l_@@_gd_dy_fp ^ 2 + 1e-9 )
+          }
+      }
+    \fp_set:Nn \l_@@_gd_x_fp
+      {
+        \@@_gd_fp:nn { x } {#1} + (#4) * \l_@@_gd_dx_fp
+        - \l_@@_gd_r_fp * \l_@@_gd_dy_fp
+      }
+    \fp_set:Nn \l_@@_gd_y_fp
+      {
+        \@@_gd_fp:nn { y } {#1} + (#4) * \l_@@_gd_dy_fp
+        + \l_@@_gd_r_fp * \l_@@_gd_dx_fp
+      }
+  }
+\cs_new_protected:Npn \@@_gd_slide:nnnn #1#2#3#4
+  {
+    \@@_gd_spot:nnnn {#1} {#2} {#3} {#4}
+    \fp_set:Nn \l_@@_gd_near_fp { 1 }
+    \seq_map_inline:Nn \l_@@_gd_es_seq
+      { \@@_gd_edge_gap:nnnnnn {#1} {#2} ##1 }
+    \seq_map_inline:Nn \l_@@_gd_tag_seq { \@@_gd_tag_gap:nnn ##1 }
+    \fp_compare:nNnT \l_@@_gd_near_fp > { \l_@@_gd_far_fp + 0.001 }
+      {
+        \fp_set_eq:NN \l_@@_gd_far_fp \l_@@_gd_near_fp
+        \fp_set_eq:NN \l_@@_gd_bx_fp \l_@@_gd_x_fp
+        \fp_set_eq:NN \l_@@_gd_by_fp \l_@@_gd_y_fp
+      }
+  }
+\cs_new_protected:Npn \@@_gd_tag_gap:nnn #1#2#3
+  {
+    \fp_set:Nn \l_@@_gd_near_fp
+      {
+        min ( \l_@@_gd_near_fp ,
+          0.7 * sqrt ( ( \l_@@_gd_x_fp - #1 ) ^ 2
+                       + ( \l_@@_gd_y_fp - #2 ) ^ 2 ) )
+      }
+  }
+% The distance to another edge. Edges with the same ends do not count.
+\cs_new_protected:Npn \@@_gd_edge_gap:nnnnnn #1#2#3#4#5#6
+  {
+    \bool_lazy_or:nnF
+      { \str_if_eq_p:nn { #1 - #2 } { #3 - #4 } }
+      { \str_if_eq_p:nn { #1 - #2 } { #4 - #3 } }
+      {
+        \fp_set:Nn \l_@@_gd_dx_fp
+          { \@@_gd_fp:nn { x } {#4} - \@@_gd_fp:nn { x } {#3} }
+        \fp_set:Nn \l_@@_gd_dy_fp
+          { \@@_gd_fp:nn { y } {#4} - \@@_gd_fp:nn { y } {#3} }
+        \fp_set:Nn \l_@@_gd_r_fp
+          {
+            min ( 1 , max ( 0 ,
+              ( ( \l_@@_gd_x_fp - \@@_gd_fp:nn { x } {#3} )
+                * \l_@@_gd_dx_fp
+                + ( \l_@@_gd_y_fp - \@@_gd_fp:nn { y } {#3} )
+                * \l_@@_gd_dy_fp )
+              / ( \l_@@_gd_dx_fp ^ 2 + \l_@@_gd_dy_fp ^ 2 + 1e-9 ) ) )
+          }
+        \fp_set:Nn \l_@@_gd_near_fp
+          {
+            min ( \l_@@_gd_near_fp , sqrt (
+              ( \l_@@_gd_x_fp - \@@_gd_fp:nn { x } {#3}
+                - \l_@@_gd_r_fp * \l_@@_gd_dx_fp ) ^ 2
+              + ( \l_@@_gd_y_fp - \@@_gd_fp:nn { y } {#3}
+                - \l_@@_gd_r_fp * \l_@@_gd_dy_fp ) ^ 2 ) )
+          }
+      }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{The figure}
+%
+%    \begin{macrocode}
+
+% |#1| is a text for the foot of the figure.
+\cs_new_protected:Npn \@@_gd_draw:n #1
+  {
+    \tc_draw_begin:n { -1.3 , 1.3 , -1.3 , 1.3 }
+    \int_step_function:nN \l_@@_nt_n_int \@@_gd_node:n
+    \seq_map_inline:Nn \l_@@_gd_es_seq { \@@_gd_plain:nnnn ##1 }
+    \seq_map_inline:Nn \l_@@_gd_es_seq { \@@_gd_strong:nnnn ##1 }
+    \seq_clear:N \l_@@_gd_tag_seq
+    \seq_map_inline:Nn \l_@@_gd_es_seq { \@@_gd_tag:nnnn ##1 }
+    \seq_map_inline:Nn \l_@@_gd_tag_seq { \@@_gd_weight:nnn ##1 }
+    \tl_if_empty:nF {#1}
+      {
+        \tc_draw_label:nnnn { label } { ( 0 , -1.3 ) }
+          { anchor=north } {#1}
+      }
+    \tc_draw_end:
+  }
+\cs_generate_variant:Nn \@@_gd_draw:n { e }
+\cs_generate_variant:Nn \tc_draw_node:nnnn { enee }
+% One letter is a mathematical name; a longer name is a word.
+\cs_new_protected:Npn \@@_gd_node:n #1
+  {
+    \tl_set:Ne \l_@@_gd_name_tl { \@@_nt_name:n {#1} }
+    \tl_set:Ne \l_@@_gd_tl { \prop_item:Nn \l_@@_gd_role_prop {#1} }
+    \tl_if_empty:NT \l_@@_gd_tl { \tl_set:Nn \l_@@_gd_tl { graph.node } }
+    \tc_draw_node:enee { \l_@@_gd_tl } { v#1 }
+      { ( \@@_gd_fp:nn { x } {#1} , \@@_gd_fp:nn { y } {#1} ) }
+      {
+        \int_compare:nNnTF { \str_count:e { \l_@@_gd_name_tl } } = { 1 }
+          { $ \l_@@_gd_name_tl $ } { \l_@@_gd_name_tl }
+      }
+  }
+\cs_new_protected:Npn \@@_gd_plain:nnnn #1#2#3#4
+  {
+    \prop_if_in:NnF \l_@@_gd_hot_prop { #1 - #2 }
+      {
+        \bool_if:NTF \l_@@_nt_dir_bool
+          { \@@_gd_edge:nnnnn { graph.edge } { graph.arc } }
+          { \@@_gd_edge:nnnnn { graph.edge } { graph.edge } }
+          {#1} {#2} {#4}
+      }
+  }
+\cs_new_protected:Npn \@@_gd_strong:nnnn #1#2#3#4
+  {
+    \prop_if_in:NnT \l_@@_gd_hot_prop { #1 - #2 }
+      {
+        \bool_if:NTF \l_@@_nt_dir_bool
+          {
+            \@@_gd_edge:nnnnn { graph.edge.highlight }
+              { graph.arc.highlight }
+          }
+          {
+            \@@_gd_edge:nnnnn { graph.edge.highlight }
+              { graph.edge.highlight }
+          }
+          {#1} {#2} {#4}
+      }
+  }
+% Eight pieces make a bent edge; the last one has the role |#2|, which may
+% have an arrow.
+\cs_new_protected:Npn \@@_gd_edge:nnnnn #1#2#3#4#5
+  {
+    \fp_compare:nNnTF {#5} = { 0 }
+      { \tc_draw_edge:nnnn {#2} { v#3 } { v#4 } { } }
+      {
+        \tl_set:Nn \l_@@_gd_name_tl { v#3 }
+        \clist_map_inline:nn { 0.2 , 0.3 , 0.4 , 0.5 , 0.6 , 0.7 , 0.8 }
+          {
+            \@@_gd_spot:nnnn {#3} {#4} {#5} {##1}
+            \tl_set:Ne \l_@@_gd_tl
+              {
+                \fp_eval:n { round ( \l_@@_gd_x_fp , 3 ) } ,
+                \fp_eval:n { round ( \l_@@_gd_y_fp , 3 ) }
+              }
+            \tc_draw_edge:nVVn {#1} \l_@@_gd_name_tl \l_@@_gd_tl { }
+            \tl_set_eq:NN \l_@@_gd_name_tl \l_@@_gd_tl
+          }
+        \tc_draw_edge:nVnn {#2} \l_@@_gd_name_tl { v#4 } { }
+      }
+  }
+\cs_generate_variant:Nn \tc_draw_edge:nnnn { nVVn , nVnn }
+\cs_new_protected:Npn \@@_gd_weight:nnn #1#2#3
+  {
+    \tc_draw_label:nnnn { graph.label } { ( #1 , #2 ) }
+      { anchor=center } { $#3$ }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

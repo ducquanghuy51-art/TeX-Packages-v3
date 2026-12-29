@@ -1,154 +1,152 @@
-"""Oracle của Path (fastgraph). Viết từ định nghĩa toán, không từ mã TeX (luật T11)."""
-import heapq
-import re
+"""Oracle của Path (fastgraph). Viết từ định nghĩa toán, không từ mã TeX (luật T11).
+
+Khoảng cách tính bằng cách lặp công thức Bellman tới khi ổn định. Khi có nhiều
+đường ngắn nhất thì lấy cha gặp trước, theo thứ tự đỉnh và cạnh của đồ thị.
+"""
+import math
 import sys
-from itertools import combinations
+from fractions import Fraction as Fr
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from oracle import Fail, cli  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _chung import NO, bad, keys, make_cases, row, text  # noqa: E402,F401
+from oracle import cli  # noqa: E402
 
 OBJECT = "Path"
 COMMAND = "GraphSolvePath"
-FIELDS = ["distance", "path", "max-flow", "matching-size"]
+FIELDS = ["distance", "path", "distances", "order", "parents", "steps", "has-negative-cycle", "diameter", "radius", "centers"]
+FAR = math.inf
 
 
-def _parse_graph(raw):
-    adj = {}
-    for item in str(raw).split(","):
-        t = item.strip()
-        if not t:
-            continue
-        if ":" in t:
-            edge_s, w_s = t.split(":", 1)
-            if not re.fullmatch(r"\+?\d+", w_s.strip()):
-                raise Fail("bad-input")
-            w = int(w_s.strip())
-        else:
-            edge_s, w = t, 1
-        if "-" not in edge_s:
-            raise Fail("bad-input")
-        u, v = [p.strip() for p in edge_s.split("-", 1)]
-        if not u or not v or u == v or "-" in v:
-            raise Fail("bad-input")
-        adj.setdefault(u, []).append((v, w))
-        adj.setdefault(v, []).append((u, w))
-    return adj
+def far(x):
+    return "infinity" if x == FAR else text(x)
 
 
-def _max_flow(adj, src, dst):
-    """Luồng cực đại = lát cắt nhỏ nhất: duyệt mọi tập chứa src, không chứa dst."""
-    if src == dst:
-        return 0
-    rest = [v for v in adj if v not in (src, dst)]
-    best = None
-    for k in range(len(rest) + 1):
-        for part in combinations(rest, k):
-            side = {src, *part}
-            cut = sum(w for u in side for v, w in adj[u] if v not in side)
-            best = cut if best is None else min(best, cut)
-    return best
+def study_all(n, arcs):
+    """Khoảng cách mọi cặp và có chu trình âm hay không."""
+    D = [[0 if i == j else FAR for j in range(n)] for i in range(n)]
+    for turn in range(n + 1):
+        change = False
+        for s in range(n):
+            for a, b, w in arcs:
+                if D[s][a] + w < D[s][b]:
+                    D[s][b], change = D[s][a] + w, True
+        if not change:
+            return D, False
+    return D, True
 
 
-def _matching(adj):
-    """Thử mọi tập cạnh đôi một không chung đỉnh, từ lớn xuống nhỏ."""
-    es = sorted({tuple(sorted((u, v))) for u in adj for v, _ in adj[u]})
-    for k in range(len(adj) // 2, 0, -1):
-        if any(len({x for e in pick for x in e}) == 2 * k for pick in combinations(es, k)):
-            return k
-    return 0
-
-
-def solve(graph, source=None, target_node=None, **kwargs):
-    if target_node is None:
-        target_node = kwargs.get("target-node")
-    adj = _parse_graph(graph)
-    if not adj:
-        raise Fail("bad-input")
-    names = []
-    for e in str(graph).split(","):
-        names += [p.strip() for p in e.split(":")[0].split("-") if p.strip() and p.strip() not in names]
-    src = str(source).strip() if source else names[0]
-    dst = str(target_node).strip() if target_node else names[-1]
-    pairs = str(_matching(adj))
-    if src not in adj or dst not in adj:
-        return {"distance": "-1", "path": "", "max-flow": "0", "matching-size": pairs}
-
-    dist = {src: 0}
-    prev = {}
-    pq = [(0, src)]
-    while pq:
-        d, u = heapq.heappop(pq)
-        if d > dist.get(u, 10**18):
-            continue
-        if u == dst:
-            break
-        for v, w in sorted(adj[u]):
-            nd = d + w
-            if nd < dist.get(v, 10**18):
-                dist[v] = nd
-                prev[v] = u
-                heapq.heappush(pq, (nd, v))
-
-    if dst not in dist:
-        return {"distance": "-1", "path": "", "max-flow": "0", "matching-size": pairs}
-    path = []
-    cur = dst
-    while cur in prev:
-        path.append(cur)
-        cur = prev[cur]
-    path.append(src)
-    path.reverse()
-    return {
-        "distance": str(dist[dst]),
-        "path": ",".join(path),
-        "max-flow": str(_max_flow(adj, src, dst)),
-        "matching-size": pairs,
-    }
-
-
-def keys(inputs):
-    parts = [f"graph = {{{inputs['graph']}}}"]
-    if inputs.get("source"):
-        parts.append(f"source = {inputs['source']}")
-    if inputs.get("target-node"):
-        parts.append(f"target-node = {inputs['target-node']}")
-    return ", ".join(parts)
+def solve(graph, source=None, target=None, method="auto", **draw):
+    from graph import read_edges
+    way = str(draw.get("_directed", "")) == "true"
+    names, es = read_edges(graph, [], way, False)
+    n = len(names)
+    bad(source is not None and source not in names or target is not None and target not in names)
+    s = names.index(source) if source else 0
+    t = names.index(target) if target else n - 1
+    es = [(a, b, Fr(1) if w is None else w) for a, b, w in es]
+    arcs = [x for a, b, w in es for x in ([(a, b, w)] if way else [(a, b, w), (b, a, w)])]
+    low = min([w for *_, w in es], default=0)
+    if method == "auto":
+        method = "floyd-warshall" if low < 0 else "dijkstra"
+    bad(method == "dijkstra" and low < 0)
+    D, negative = study_all(n, arcs)
+    ecc = [max(r) for r in D]
+    out = {"has-negative-cycle": negative}
+    if negative:
+        out |= {"diameter": NO, "radius": NO, "centers": NO}
+    else:
+        out |= {"diameter": far(max(ecc)), "radius": far(min(ecc)),
+                "centers": NO if min(ecc) == FAR else row(names[v] for v in range(n) if ecc[v] == min(ecc))}
+    up, d, order, steps = {}, {s: Fr(0)}, [], []
+    near = [sorted({b for a, b, _ in arcs if a == v}) for v in range(n)]
+    if method == "floyd-warshall":
+        if negative:
+            return {f: text(out.get(f, NO)) for f in FIELDS}
+        while True:
+            change = False
+            for a, b, w in arcs:
+                if a in d and d[a] + w < d.get(b, FAR):
+                    d[b], up[b], change = d[a] + w, a, True
+            if not change:
+                break
+        B = [[0 if i == j else min([w for a, b, w in arcs if (a, b) == (i, j)], default=FAR) for j in range(n)] for i in range(n)]
+        for k in range(n if n < 7 else 0):
+            B = [[min(B[i][j], B[i][k] + B[k][j]) for j in range(n)] for i in range(n)]
+            steps.append(f"{names[k]}: [" + "; ".join(", ".join(map(far, r)) for r in B) + "]")
+    elif method == "dijkstra":
+        while len(order) < len(d):
+            v = min((x for x in d if x not in order), key=lambda x: (d[x], x))
+            order.append(v)
+            for a, b, w in arcs:
+                if a == v and d[v] + w < d.get(b, FAR):
+                    d[b], up[b] = d[v] + w, v
+            steps.append(f"{names[v]}: [" + ", ".join(far(d.get(x, FAR)) for x in range(n)) + "]")
+    elif method == "bfs":
+        order = [s]
+        for v in order:
+            fresh = [b for b in near[v] if b not in d]
+            for b in fresh:
+                d[b], up[b] = d[v] + 1, v
+            order += fresh
+            if fresh:
+                steps.append(f"{names[v]}: (" + row(names[b] for b in fresh) + ")")
+    else:
+        def visit(v):
+            order.append(v)
+            for b in near[v]:
+                if b not in d:
+                    d[b], up[b] = d[v] + 1, v
+                    steps.append(f"{names[v]}-{names[b]}")
+                    visit(b)
+        visit(s)
+    out["order"] = row(names[v] for v in order) if order else NO
+    out["steps"] = ", ".join(steps) if steps else NO
+    out["parents"] = ", ".join(f"{names[v]}: {names[up[v]]}" for v in sorted(up))
+    if method != "dfs":
+        out["distance"], out["distances"] = far(d.get(t, FAR)), ", ".join(far(d.get(v, FAR)) for v in range(n))
+    if t in d:
+        walk = [t]
+        while walk[-1] != s:
+            walk.append(up[walk[-1]])
+        out["path"] = row(names[v] for v in reversed(walk))
+    return {f: text(out.get(f, NO)) for f in FIELDS}
 
 
 EDGE = [
-    {"graph": "A-B:2, B-C:3", "source": "A", "target-node": "C"},
-    {"graph": "A-B:1, B-C:1, A-C:5", "source": "A", "target-node": "C"},
-    {"graph": "A-B:2, C-D:3", "source": "A", "target-node": "D"},
-    {"graph": "S-A:6, S-B:3, A-C:4, B-C:6, C-T:7", "source": "S", "target-node": "T"},
-    {"graph": "A-B:x, B-C:1", "source": "A", "target-node": "C"},
+    {"graph": "A-B:2, B-C:3", "source": "A", "target": "C"},
+    {"graph": "A-B:4, A-C:1, C-B:2, B-D:5, C-D:8", "source": "A", "target": "D"},
+    {"graph": "A-B:4, A-C:1, C-B:2, B-D:5, C-D:8", "method": "floyd-warshall"},
+    {"graph": "A-B:4, A-C:1, C-B:2, B-D:5, C-D:8", "method": "bfs", "source": "C"},
+    {"graph": "A-B:4, A-C:1, C-B:2, B-D:5, C-D:8", "method": "dfs"},
+    {"graph": "A-B, C-D", "source": "A", "target": "D"},
+    {"graph": "A-B, C-D", "source": "A", "target": "D", "method": "dfs"},
+    {"graph": "A-B:-1, B-C:2"},
+    {"graph": "A-B:-1, B-C:2", "method": "dijkstra"},
+    {"graph": "A-B:1/2, B-C:1/3, A-C:1"},
+    {"graph": "A-B", "source": "Z"},
+    {"graph": "A-A"},
 ]
 
 EXAMPLES = [
-    (
-        {"graph": "A-B:2, B-C:3", "source": "A", "target-node": "C"},
-        {"distance": "5", "path": "A,B,C", "max-flow": "2", "matching-size": "1"},
-    ),
+    ({"graph": "A-B:4, A-C:1, C-B:2, B-D:5, C-D:8", "source": "A", "target": "D"}, {"distance": "8", "path": "A, C, B, D", "order": "A, C, B, D", "distances": "0, 3, 1, 8"}),
+    ({"graph": "A-B, B-C, A-D, D-C, C-E", "method": "bfs", "source": "A", "target": "E"}, {"distance": "3", "order": "A, B, D, C, E", "path": "A, B, C, E"}),
+    ({"graph": "A-B, A-C, B-D, C-D", "method": "dfs"}, {"order": "A, B, D, C", "steps": "A-B, B-D, D-C"}),
 ]
 
 
-def cases(rng, count):
-    out = list(EDGE)
-    names = ["A", "B", "C", "D", "E"]
-    while len(out) < count:
-        nv = rng.randint(3, 5)
-        vs = names[:nv]
-        es = []
-        for i in range(nv):
-            for j in range(i + 1, nv):
-                if rng.random() < 0.5:
-                    w = rng.randint(1, 9)
-                    es.append(f"{vs[i]}-{vs[j]}:{w}")
-        if not es:
-            es.append("A-B:1")
-        out.append({"graph": ", ".join(es), "source": vs[0], "target-node": vs[-1]})
-    return out
+def some(rng):
+    n = rng.randint(3, 7)
+    names = [chr(65 + i) for i in range(n)]
+    pairs = [(a, b) for a in names for b in names if a < b]
+    es = rng.sample(pairs, rng.randint(2, len(pairs)))
+    heavy = rng.random() < 0.8
+    raw = ", ".join(f"{a}-{b}" + (f":{rng.choice([1, 2, 3, 4, 5, 6, 7, '1/2', '5/3'])}" if heavy else "") for a, b in es)
+    used = sorted({v for e in es for v in e})
+    return {"graph": raw, "source": rng.choice(used), "target": rng.choice(used), "method": rng.choice(["auto", "dijkstra", "floyd-warshall", "bfs", "dfs"])}
 
+
+cases = make_cases(EDGE, some, 100)
 
 if __name__ == "__main__":
     cli(sys.modules[__name__])

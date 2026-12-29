@@ -1,16 +1,29 @@
+% T1: Tree; messages raised here: bad-input
 \input{regression-test.tex}
 \documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
 \usepackage{fastgraph}
+\GraphSetup{ locale = en }
 \begin{document}
 \START
-\TEST{Tree stub}{
-  \GraphSolveTree{id=t1, graph={A-B:2, B-C:3}}
-  \TYPE{\GraphVal{t1.weight}}
-  \TYPE{\GraphVal{t1.edges}}
-  \TYPE{\GraphVal{t1.has-euler}}
-  \TYPE{\GraphVal{t1.has-hamilton}}
-  \TYPE{\GraphVal{t1.cycle}}
-  \TYPE{\GraphVal{t1.chromatic}}
-  \TYPE{\GraphVal{t1.colors}}
+\TEST{tree-fields}{
+  \GraphDefineTree{ id = s1, graph = {A-B:4, A-C:1, C-B:2, B-D:5, C-D:8} }
+  \GraphSolveTree{ id = s1 }
+  \TYPE{weight=\GraphVal{s1.weight}}
+  \TYPE{edges=\GraphVal{s1.edges}}
+  \TYPE{components=\GraphVal{s1.components}}
+  \TYPE{steps=\GraphVal{s1.steps}}
+  \GraphSolveTree{ id = s2, graph = {A-B:4, A-C:1, C-B:2, B-D:5, C-D:8}, method = prim, source = D }
+  \GraphShow{ id = s2 }
+  \GraphSolveTree{ id = s3, graph = {A-B:1/2, C-D:3, D-E:2, E-C:5}, goal = max }
+  \GraphShow{ id = s3 }
+}
+\TEST{tree-errors}{
+  \GraphSetup{ on-error = warning }
+  \GraphSolveTree{ id = e1, graph = {A-B:x} }
+  \GraphSolveTree{ id = e2, graph = {A-B}, source = Z }
 }
 \END

@@ -33,6 +33,14 @@
     complement, line-graph, subgraph, remove, contract, subdivide,
     closure, dual
   }
+\tc_object_choices:nnn { Graph } { layout }
+  {
+    circle, grid, tree, spring, bipartite, planar, polygon, line
+  }
+\tc_object_choices:nnn { Graph } { orientation }
+  {
+    down, right, up, left
+  }
 \tc_object_declare:nnn { Graph }
   {
     num-v, num-e, degrees, vertices, edges, components,
@@ -45,7 +53,7 @@
     triangles, is-friendship, is-planar, faces, kuratowski,
     is-graphical
    }
-  { vertices, edges }
+  { is-graphical }
 \tc_command_new:nnn { GraphDefineGraph }
   {
     id!, edges, matrix, family, prufer, points, graph,
@@ -91,8 +99,9 @@
   {
     id, edges, matrix, family, prufer, points, graph,
     degree-sequence, vertices, directed, multiple, n, k,
-    sizes, join, threshold, op, max-power, theme, style,
-    locale, on-error, preset
+    sizes, join, threshold, op, max-power, layout,
+    positions, root, orientation, theme, style, locale,
+    on-error, preset
    }
   {
     \tc_object_draw:nnnnn { Graph } { GraphDrawGraph }
@@ -109,41 +118,60 @@
   }
 \tc_command_own:nn { GraphDefineGraph }
   {
-    family, join, op, matrix, prufer, threshold, multiple, max-power,
-    degree-sequence
+    family, join, op, layout, orientation, matrix, prufer, threshold,
+    multiple, max-power, degree-sequence, positions, root
   }
 \tc_command_own:nn { GraphSolveGraph }
   {
-    family, join, op, matrix, prufer, threshold, multiple, max-power,
-    degree-sequence
+    family, join, op, layout, orientation, matrix, prufer, threshold,
+    multiple, max-power, degree-sequence, positions, root
   }
 \tc_command_own:nn { GraphDrawGraph }
   {
-    family, join, op, matrix, prufer, threshold, multiple, max-power,
-    degree-sequence
+    family, join, op, layout, orientation, matrix, prufer, threshold,
+    multiple, max-power, degree-sequence, positions, root
+  }
+\tc_object_choices:nnn { Path } { method }
+  {
+    auto, dijkstra, floyd-warshall, bfs, dfs
+  }
+\tc_object_choices:nnn { Path } { view }
+  {
+    graph, table
+  }
+\tc_object_choices:nnn { Path } { layout }
+  {
+    circle, grid, tree, spring, bipartite, planar, polygon, line
+  }
+\tc_object_choices:nnn { Path } { orientation }
+  {
+    down, right, up, left
   }
 \tc_object_declare:nnn { Path }
-  { distance, path, max-flow, matching-size }
-  { distance, path }
+  {
+    distance, path, distances, order, parents, steps,
+    has-negative-cycle, diameter, radius, centers
+   }
+  { distance, path, steps }
 \tc_command_new:nnn { GraphDefinePath }
   {
-    id!, graph!, source, target-node, locale, on-error,
-    preset
+    id!, graph!, source, target, method, locale,
+    on-error, preset
    }
   {
     \tc_object_begin:nnnn { Path } { define }
-      { GraphDefinePath } { graph, source, target-node }
+      { GraphDefinePath } { graph, source, target, method }
     \fastgraph_path_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { GraphSolvePath }
   {
-    id!, graph, source, target-node, limit, locale,
+    id!, graph, source, target, method, limit, locale,
     on-error, preset
    }
   {
     \tc_object_begin:nnnn { Path } { solve }
-      { GraphSolvePath } { graph, source, target-node }
+      { GraphSolvePath } { graph, source, target, method }
     \tc_object_if_input:T
       {
         \tc_object_require:n { graph }
@@ -153,45 +181,88 @@
     \tc_object_commit:
   }
 \tc_command_new:nnn { GraphDrawPath }
-  { id! , theme , style , locale , on-error , preset }
+  { id! , theme , style , view , layout , positions , root , orientation , locale , on-error , preset }
   {
     \tc_object_begin:nnnn { Path } { draw } { GraphDrawPath } { }
     \tc_object_if_ok:T { \tc_draw_scope:n { \fastgraph_path_draw: } }
     \tc_object_commit:
   }
-\tc_object_declare:nnn { Tree }
+\tc_command_own:nn { GraphDefinePath }
   {
-    weight, edges, has-euler, has-hamilton, cycle, chromatic,
-    colors
-   }
+    method, view, layout, orientation
+  }
+\tc_command_own:nn { GraphSolvePath }
+  {
+    method, view, layout, orientation
+  }
+\tc_command_own:nn { GraphDrawPath }
+  {
+    method, view, layout, orientation
+  }
+\tc_object_choices:nnn { Tree } { method }
+  {
+    kruskal, prim
+  }
+\tc_object_choices:nnn { Tree } { goal }
+  {
+    min, max
+  }
+\tc_object_choices:nnn { Tree } { layout }
+  {
+    circle, grid, tree, spring, bipartite, planar, polygon, line
+  }
+\tc_object_choices:nnn { Tree } { orientation }
+  {
+    down, right, up, left
+  }
+\tc_object_declare:nnn { Tree }
+  { weight, edges, components, steps }
   { weight, edges }
 \tc_command_new:nnn { GraphDefineTree }
-  { id!, graph, locale, on-error, preset }
+  {
+    id!, graph!, source, method, goal, locale, on-error,
+    preset
+   }
   {
     \tc_object_begin:nnnn { Tree } { define }
-      { GraphDefineTree } { graph }
+      { GraphDefineTree } { graph, source, method, goal }
     \fastgraph_tree_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { GraphSolveTree }
-  { id!, graph, limit, locale, on-error, preset }
+  {
+    id!, graph, source, method, goal, limit, locale,
+    on-error, preset
+   }
   {
     \tc_object_begin:nnnn { Tree } { solve }
-      { GraphSolveTree } { graph }
+      { GraphSolveTree } { graph, source, method, goal }
     \tc_object_if_input:T
       {
-        \tc_object_require:n {  }
+        \tc_object_require:n { graph }
         \tc_object_if_ok:T { \fastgraph_tree_define: }
       }
     \tc_object_if_ok:T { \fastgraph_tree_solve: }
     \tc_object_commit:
   }
 \tc_command_new:nnn { GraphDrawTree }
-  { id! , theme , style , locale , on-error , preset }
+  { id! , theme , style , layout , positions , root , orientation , locale , on-error , preset }
   {
     \tc_object_begin:nnnn { Tree } { draw } { GraphDrawTree } { }
     \tc_object_if_ok:T { \tc_draw_scope:n { \fastgraph_tree_draw: } }
     \tc_object_commit:
+  }
+\tc_command_own:nn { GraphDefineTree }
+  {
+    method, goal, layout, orientation
+  }
+\tc_command_own:nn { GraphSolveTree }
+  {
+    method, goal, layout, orientation
+  }
+\tc_command_own:nn { GraphDrawTree }
+  {
+    method, goal, layout, orientation
   }
 \tc_object_declare:nnn { Lattice }
   {

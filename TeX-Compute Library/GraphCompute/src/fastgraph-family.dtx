@@ -28,6 +28,7 @@
 \seq_new:N \l_@@_fm_kept_seq
 \tl_new:N \l_@@_fm_tl
 \bool_new:N \l_@@_fm_free_bool
+\int_step_inline:nn { 30 } { \int_new:c { l_@@_fm_deg_ #1 _int } }
 \cs_new_protected:Npn \@@_fm_number:nnN #1#2#3
   {
     \tc_object_if_given:nTF {#1}
@@ -88,6 +89,7 @@
 % The centre is the first vertex; |n| counts the others.
 \cs_new_protected:Npn \@@_fm_star:
   {
+    \tl_set:Nn \l_@@_nt_shape_tl { hub }
     \@@_fm_number:nnN { n } { 1 } \l_@@_fm_n_int
     \@@_gr_names:n { \l_@@_fm_n_int + 1 }
     \@@_fm_spokes:n \l_@@_fm_n_int
@@ -98,6 +100,7 @@
   }
 \cs_new_protected:Npn \@@_fm_wheel:
   {
+    \tl_set:Nn \l_@@_nt_shape_tl { hub }
     \@@_fm_number:nnN { n } { 3 } \l_@@_fm_n_int
     \@@_gr_names:n { \l_@@_fm_n_int + 1 }
     \@@_fm_spokes:n \l_@@_fm_n_int
@@ -106,6 +109,7 @@
 % |n| triangles with one common vertex.
 \cs_new_protected:Npn \@@_fm_windmill:
   {
+    \tl_set:Nn \l_@@_nt_shape_tl { hub }
     \@@_fm_number:nnN { n } { 1 } \l_@@_fm_n_int
     \@@_gr_names:n { 2 * \l_@@_fm_n_int + 1 }
     \@@_fm_spokes:n { 2 * \l_@@_fm_n_int }
@@ -145,6 +149,7 @@
   }
 \cs_new_protected:Npn \@@_fm_petersen:
   {
+    \tl_set:Nn \l_@@_nt_shape_tl { rings }
     \@@_gr_names:n { 10 }
     \@@_fm_ring:nnn { 1 } { 1 } { 5 }
     \@@_fm_ring:nnn { 2 } { 6 } { 5 }
@@ -217,6 +222,7 @@
     \int_compare:nNnT { \seq_count:N \l_@@_fm_size_seq } > { 2 }
       { \tc_object_bad:en { \tc_object_item:n { sizes } } { group-sizes } }
     \@@_gr_names:n { \l_@@_fm_n_int * \l_@@_fm_k_int }
+    \tl_set:Ne \l_@@_nt_shape_tl { \int_use:N \l_@@_fm_k_int }
     \tc_object_if_ok:T
       {
         \int_step_inline:nn \l_@@_nt_n_int
@@ -240,6 +246,7 @@
 % left.
 \cs_new_protected:Npn \@@_fm_prufer:
   {
+    \tl_set:Nn \l_@@_nt_shape_tl { tree }
     \tc_item_list:nN { prufer } \l_@@_fm_seq
     \int_set:Nn \l_@@_fm_n_int { \seq_count:N \l_@@_fm_seq + 2 }
     \int_compare:nNnT \l_@@_fm_n_int > \c_@@_nt_max_int
@@ -247,7 +254,6 @@
     \int_step_inline:nn \l_@@_fm_n_int
       {
         \@@_nt_vertex:n {##1}
-        \int_zero_new:c { l_@@_fm_deg_ ##1 _int }
         \int_set:cn { l_@@_fm_deg_ ##1 _int } { 1 }
       }
     \seq_map_inline:Nn \l_@@_fm_seq

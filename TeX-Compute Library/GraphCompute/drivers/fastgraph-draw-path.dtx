@@ -4,9 +4,10 @@
 %
 % \begin{documentation}
 %
-% \section{Drawing a shortest Path}
+% \section{Drawing a Path}
 %
-% \cs{GraphDrawPath} draws the path vertices connected in order.
+% The graph with the path in relief, or the table of the steps: a line for each
+% vertex that gets its final distance.
 %
 % \begin{function}{\fastgraph_path_draw:}
 %   \begin{syntax}
@@ -19,41 +20,87 @@
 %
 % \begin{implementation}
 %
-% \section{Drawing a shortest Path}
+% \section{Drawing a Path}
 %
 %    \begin{macrocode}
 %<*code>
 %<@@=fastgraph>
-\tl_new:N \l_@@_pd_last_tl
-\tl_new:N \l_@@_pd_first_tl
 \seq_new:N \l_@@_pd_seq
-\cs_new:Npn \@@_pd_rat:nn #1#2 {#1}
+\seq_new:N \l_@@_pd_line_seq
 \cs_new_protected:Npn \fastgraph_path_draw:
   {
-    \@@_g_items:n { path }
-    \seq_set_eq:NN \l_@@_pd_seq \l_@@_g_item_seq
-    \@@_g_read:nn { } { graph }
-    \bool_set_false:N \l_@@_gd_dir_bool
-    \@@_gd_layout:
-    \prop_clear:N \l_@@_gd_hot_prop
-    \tl_clear:N \l_@@_pd_last_tl
-    \seq_map_inline:Nn \l_@@_pd_seq
+    \tl_set:Nn \l_@@_gd_layout_tl { graph }
+    \tc_key_if_given:nT { view }
+      { \tc_key_get:nN { view } \l_@@_gd_layout_tl }
+    \str_if_eq:VnTF \l_@@_gd_layout_tl { table }
+      { \@@_pd_table: } { \@@_pd_graph: }
+  }
+\cs_new_protected:Npn \@@_pd_graph:
+  {
+    \@@_gd_open:
+    \tc_object_if_ok:T
       {
-        \tl_if_empty:NTF \l_@@_pd_last_tl
-          { \tl_set:Nn \l_@@_pd_first_tl {##1} }
-          { \@@_gd_hot:Vn \l_@@_pd_last_tl {##1} }
-        \tl_set:Nn \l_@@_pd_last_tl {##1}
+        \str_if_eq:eeTF { \tc_object_item:n { path } } { undefined }
+          { \@@_gd_draw:n { } } { \@@_pd_with_path: }
       }
-    \tl_if_empty:NTF \l_@@_pd_last_tl
+  }
+\cs_new_protected:Npn \@@_pd_with_path:
+  {
+    \@@_gd_hot_path:n { path }
+    \tc_item_list:nN { path } \l_@@_pd_seq
+    \str_if_eq:eeTF { \tc_object_item:n { distance } } { undefined }
       { \@@_gd_draw:n { } }
       {
         \@@_gd_draw:e
           {
-            $ d ( \l_@@_pd_first_tl , \l_@@_pd_last_tl ) =
-            \exp_last_unbraced:Ne \@@_pd_rat:nn
-              { \tc_object_item:n { distance } } $
+            $ d ( \seq_item:Nn \l_@@_pd_seq { 1 } ,
+              \seq_item:Nn \l_@@_pd_seq { -1 } ) =
+              \tc_object_item:n { distance } $
           }
       }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{Table}
+%
+%    \begin{macrocode}
+
+% The steps of Dijkstra and of Floyd and Warshall are \enquote{name: row};
+% those of a search are \enquote{name: names}.
+\cs_new_protected:Npn \@@_pd_table:
+  {
+    \tl_set:Ne \l_@@_gd_tl { \tc_object_item:n { steps } }
+    \regex_extract_all:nVN { ([^\:\,]+)\:\ \[([^\]\;]*)\] } \l_@@_gd_tl
+      \l_@@_pd_seq
+    \seq_if_empty:NTF \l_@@_pd_seq
+      { \tc_object_bad:nn { table } { step-table } }
+      {
+        \tc_chart_tab_new:n { 1.2 }
+        \tc_item_take:nN { _vertices } \l_@@_nt_item_seq
+        \seq_clear:N \l_@@_pd_line_seq
+        \seq_map_inline:Nn \l_@@_nt_item_seq
+          { \seq_put_right:Nn \l_@@_pd_line_seq { {t} { $##1$ } { } } }
+        \tc_chart_tab_line:nN { } \l_@@_pd_line_seq
+        \int_step_inline:nn { \seq_count:N \l_@@_pd_seq / 3 }
+          { \@@_pd_line:n {##1} }
+        \tc_chart_tab_show:
+      }
+  }
+\cs_new_protected:Npn \@@_pd_line:n #1
+  {
+    \tl_set:Ne \l_@@_gd_tl { \seq_item:Nn \l_@@_pd_seq { 3 * #1 } }
+    \seq_set_split:NnV \l_@@_nt_part_seq { , } \l_@@_gd_tl
+    \seq_clear:N \l_@@_pd_line_seq
+    \seq_map_inline:Nn \l_@@_nt_part_seq
+      {
+        \str_if_eq:nnTF {##1} { infinity }
+          { \seq_put_right:Nn \l_@@_pd_line_seq { {t} { $\infty$ } { } } }
+          { \seq_put_right:Nn \l_@@_pd_line_seq { {t} { $##1$ } { } } }
+      }
+    \tl_set:Ne \l_@@_gd_tl { \seq_item:Nn \l_@@_pd_seq { 3 * #1 - 1 } }
+    \tl_trim_spaces:N \l_@@_gd_tl
+    \exp_args:Ne \tc_chart_tab_line:nN { $ \l_@@_gd_tl $ } \l_@@_pd_line_seq
   }
 %</code>
 %    \end{macrocode}

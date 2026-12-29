@@ -37,6 +37,8 @@
 \bool_new:N \l_@@_nt_heavy_bool
 \tl_new:N \l_@@_nt_tl
 \tl_new:N \l_@@_nt_num_tl
+\tl_new:N \l_@@_nt_shape_tl
+\tl_new:N \l_@@_nt_places_tl
 \intarray_new:Nn \g_@@_adj_intarray { 900 }
 \int_const:Nn \c_@@_nt_max_int { 30 }
 \regex_const:Nn \c_@@_nt_edge_regex
@@ -55,6 +57,8 @@
     \bool_set_false:N \l_@@_nt_dir_bool
     \bool_set_false:N \l_@@_nt_multi_bool
     \bool_set_false:N \l_@@_nt_heavy_bool
+    \tl_clear:N \l_@@_nt_shape_tl
+    \tl_clear:N \l_@@_nt_places_tl
   }
 \cs_new_protected:Npn \@@_nt_vertex:n #1
   {
@@ -279,14 +283,20 @@
         \bool_set:Nn \l_@@_nt_heavy_bool
           { \str_if_eq_p:ee { \tc_source_item:n { _heavy } } { true } }
         \bool_set_true:N \l_@@_nt_multi_bool
+        \tl_set:Ne \l_@@_nt_shape_tl { \tc_source_item:n { _shape } }
+        \tl_set:Ne \l_@@_nt_places_tl { \tc_source_item:n { _places } }
       }
   }
 % Keeps the graph in the open object, for drawings and for other objects.
+% |_shape| tells a drawing which family it is, |_places| where the vertices
+% are if they are points.
 \cs_new_protected:Npn \@@_nt_keep:
   {
     \tc_item_keep:nN { _vertices } \l_@@_nt_vs_seq
     \tc_item_keep:nN { _edges } \l_@@_nt_es_seq
     \tc_object_put:ne { _den } { \int_use:N \l_@@_nt_den_int }
+    \tc_object_put:nV { _shape } \l_@@_nt_shape_tl
+    \tc_object_put:nV { _places } \l_@@_nt_places_tl
     \tc_object_put:ne { _dir }
       { \bool_if:NTF \l_@@_nt_dir_bool { true } { false } }
     \tc_object_put:ne { _heavy }

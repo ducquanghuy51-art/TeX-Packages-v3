@@ -1,4 +1,4 @@
-% T1: Graph draw; messages raised here: not-solved
+% T1: Graph draw; messages raised here: not-solved, bad-input
 \input{regression-test.tex}
 \documentclass{article}
 \ExplSyntaxOn
@@ -14,13 +14,50 @@
 \START
 \TEST{graph-draw-basic}{
   \par
-  \GraphSolveGraph{id=g1, vertices={A, B, C}, edges={A-B:2, B-C:3}}
+  \GraphSolveGraph{ id = g1, vertices = {A, B, C}, edges = {A-B:2, B-C:3} }
   \GraphDrawGraph{ id = g1 }
+  \GraphSolveGraph{ id = g2, edges = {A-B, B-A:2, B-C}, directed = true }
+  \GraphDrawGraph{ id = g2 }
+  \GraphSolveGraph{ id = g3, edges = {A-B, A-B, B-C}, multiple = true }
+  \GraphDrawGraph{ id = g3 }
   \par
+}
+\TEST{graph-draw-layout}{
+  \par
+  \GraphSolveGraph{ id = c, graph = {A-B, B-C, C-D, D-A, A-E, C-E}, op = remove, edges = {A-B} }
+  \GraphSolveGraph{ id = h, edges = {A-B, B-C, C-D, D-A, A-E, E-F} }
+  \GraphDrawGraph{ id = h, layout = circle }
+  \GraphDrawGraph{ id = h, layout = polygon }
+  \GraphDrawGraph{ id = h, layout = line }
+  \GraphDrawGraph{ id = h, layout = grid }
+  \GraphDrawGraph{ id = h, layout = tree }
+  \GraphDrawGraph{ id = h, layout = tree, root = C, orientation = right }
+  \GraphDrawGraph{ id = h, layout = spring }
+  \GraphDrawGraph{ id = h, layout = bipartite }
+  \GraphDrawGraph{ id = h, layout = planar }
+  \GraphDrawGraph{ id = h, positions = {(0,0), (2,0), (2,1), (0,1), (-1,0), (-1,1)} }
+  \GraphSolveGraph{ id = p, family = petersen }
+  \GraphDrawGraph{ id = p }
+  \GraphSolveGraph{ id = w, family = wheel, n = 5 }
+  \GraphDrawGraph{ id = w }
+  \GraphSolveGraph{ id = r, family = grid, sizes = {2, 3} }
+  \GraphDrawGraph{ id = r }
+  \GraphSolveGraph{ id = q, points = {(0,0), (4,0), (5,3), (1,1), (0,3)}, join = triangulation }
+  \GraphDrawGraph{ id = q }
+  \par
+}
+\TEST{graph-draw-errors}{
+  \GraphSetup{ on-error = warning }
+  \GraphDrawGraph{ id = p, layout = planar }
+  \GraphDrawGraph{ id = p, layout = bipartite }
+  \GraphDrawGraph{ id = h, positions = {(0,0), (2,0)} }
+  \GraphDrawGraph{ id = h, root = Z }
+  \GraphSolveGraph{ id = z, degree-sequence = {3, 3, 3, 1} }
+  \GraphDrawGraph{ id = z }
 }
 \TEST{graph-draw-not-solved}{
   \GraphSetup{ on-error = warning }
-  \GraphDefineGraph{id = p2, vertices={A, B, C}, edges={A-B:2, B-C:3}}
-  \GraphDrawGraph{ id = p2 }
+  \GraphDefineGraph{ id = n1, edges = {A-B} }
+  \GraphDrawGraph{ id = n1 }
 }
 \END

@@ -6,7 +6,7 @@
 %
 % \section{Drawing a Tree}
 %
-% \cs{GraphDrawTree} draws a rooted spanning tree sketch.
+% The graph with the edges of the spanning tree in relief.
 %
 % \begin{function}{\fastgraph_tree_draw:}
 %   \begin{syntax}
@@ -24,26 +24,13 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastgraph>
-\seq_new:N \l_@@_td_seq
-\cs_new:Npn \@@_td_rat:nn #1#2 {#1}
 \cs_new_protected:Npn \fastgraph_tree_draw:
   {
-    \@@_g_items:n { edges }
-    \seq_set_eq:NN \l_@@_td_seq \l_@@_g_item_seq
-    \@@_g_read:nn { } { graph }
-    \bool_set_false:N \l_@@_gd_dir_bool
-    \@@_gd_layout:
-    \prop_clear:N \l_@@_gd_hot_prop
-    \seq_map_inline:Nn \l_@@_td_seq
+    \@@_gd_open:
+    \tc_object_if_ok:T
       {
-        \@@_g_split:nTF {##1}
-          { \@@_gd_hot:VV \l_@@_g_u_tl \l_@@_g_v_tl } { }
-      }
-    \@@_gd_draw:e
-      {
-        $ w =
-        \exp_last_unbraced:Ne \@@_td_rat:nn
-          { \tc_object_item:n { weight } } $
+        \@@_gd_hot_field:n { edges }
+        \@@_gd_draw:e { $ w = \tc_object_item:n { weight } $ }
       }
   }
 %</code>

@@ -4,23 +4,18 @@
 %
 % \begin{documentation}
 %
-% \section{Path: shortest paths via Dijkstra}
+% \section{Paths and searches}
 %
-% A |Path| computes the shortest path and distance between |source|
-% and |target-node| in an undirected graph with non-negative integer weights.
+% From one vertex to all others: the shortest paths, or a search in breadth or
+% in depth. Vertices that are equally good are taken in the order of the
+% graph.
 %
-% \begin{function}{\fastgraph_path_define:}
+% \begin{function}{\fastgraph_path_define:, \fastgraph_path_solve:}
 %   \begin{syntax}
 %     \cs{fastgraph_path_define:}
-%   \end{syntax}
-%   Stores |graph|, |source|, and |target-node|. Not expandable.
-% \end{function}
-%
-% \begin{function}{\fastgraph_path_solve:}
-%   \begin{syntax}
 %     \cs{fastgraph_path_solve:}
 %   \end{syntax}
-%   Computes |distance|, |path|, |max-flow|, and |matching-size|.
+%   Stores the keys that were written; finds the paths and stores the fields.
 %   Not expandable.
 % \end{function}
 %
@@ -28,325 +23,348 @@
 %
 % \begin{implementation}
 %
-% \section{Path}
+% \section{Paths and searches}
 %
 %    \begin{macrocode}
 %<*code>
 %<@@=fastgraph>
 \tl_new:N \l_@@_pt_tl
-\tl_new:N \l_@@_pt_a_tl
-\tl_new:N \l_@@_pt_b_tl
+\tl_new:N \l_@@_pt_method_tl
 \int_new:N \l_@@_pt_src_int
 \int_new:N \l_@@_pt_dst_int
 \int_new:N \l_@@_pt_best_int
-\int_new:N \l_@@_pt_cur_int
-\int_new:N \l_@@_pt_flow_int
-\int_new:N \l_@@_pt_push_int
-\int_new:N \l_@@_pt_match_int
-\int_new:N \l_@@_pt_k_int
+\int_new:N \l_@@_pt_try_int
+\int_new:N \l_@@_pt_low_int
 \bool_new:N \l_@@_pt_go_bool
+\bool_new:N \l_@@_pt_far_bool
+\seq_new:N \l_@@_pt_seq
 \seq_new:N \l_@@_pt_out_seq
-\seq_new:N \l_@@_pt_arc_seq
-\cs_new_protected:Npn \fastgraph_path_define:
-  {
-    \@@_g_copy:nN { graph } \l_@@_pt_tl
-    \@@_g_copy:nN { source } \l_@@_pt_tl
-    \@@_g_copy:nN { target-node } \l_@@_pt_tl
-  }
-% An end that is not given is the first or the last vertex.
-\cs_new_protected:Npn \@@_pt_end:nnN #1#2#3
-  {
-    \tl_set:Ne \l_@@_pt_tl { \tc_object_item:n {#1} }
-    \tl_set:Ne \l_@@_pt_tl { \tl_to_str:V \l_@@_pt_tl }
-    \tl_trim_spaces:N \l_@@_pt_tl
-    \tl_if_empty:NTF \l_@@_pt_tl
-      { \int_set:Nn #3 {#2} }
-      {
-        \int_set:Nn #3
-          { 0 \prop_item:NV \l_@@_g_ix_prop \l_@@_pt_tl }
-      }
-  }
+\seq_new:N \l_@@_pt_order_seq
+\seq_new:N \l_@@_pt_step_seq
+\int_step_inline:nn { 30 }
+  { \int_new:c { l_@@_pt_d_ #1 _int } \int_new:c { l_@@_pt_p_ #1 _int } }
+\cs_new:Npn \@@_pt_d:n #1 { \int_use:c { l_@@_pt_d_ #1 _int } }
+\cs_new:Npn \@@_pt_p:n #1 { \int_use:c { l_@@_pt_p_ #1 _int } }
+\cs_new_protected:Npn \fastgraph_path_define: { \tc_object_copy: }
 \cs_new_protected:Npn \fastgraph_path_solve:
   {
-    \@@_g_read:nn { } { graph }
-    \@@_g_weights:N \c_@@_g_nat_regex
-    \tl_if_empty:NTF \l_@@_g_bad_tl
+    \@@_nt_open:
+    \tc_object_if_ok:T
       {
-        \@@_pt_end:nnN { source } { 1 } \l_@@_pt_src_int
-        \@@_pt_end:nnN { target-node } { \l_@@_g_n_int } \l_@@_pt_dst_int
-        \int_zero:N \l_@@_pt_flow_int
-        \int_compare:nNnTF { \l_@@_pt_src_int * \l_@@_pt_dst_int } = { 0 }
-          { \@@_pt_emit_none: }
-          {
-            \@@_pt_dijkstra:
-            \@@_pt_emit:
-            \int_compare:nNnF \l_@@_pt_src_int = \l_@@_pt_dst_int
-              { \@@_pt_flow: }
-          }
-        \tc_object_put:ne { max-flow }
-          { \tc_rat_norm:ee { \int_use:N \l_@@_pt_flow_int } { 1 } }
-        \@@_pt_matching:
-        \tc_object_put:ne { matching-size }
-          { \int_use:N \l_@@_pt_match_int }
+        \@@_nt_end:nnN { source } { 1 } \l_@@_pt_src_int
+        \@@_nt_end:nnN { target } { \l_@@_nt_n_int } \l_@@_pt_dst_int
+        \@@_pt_method:
       }
-      { \@@_g_fail: }
+    \tc_object_if_ok:T
+      {
+        \@@_nt_keep:
+        \@@_st_floyd:
+        \@@_nt_put_bool:nn { has-negative-cycle } { \@@_st_if_negative_p: }
+        \@@_st_centers:
+        \@@_pt_clear:
+        \@@_pt_search:
+      }
   }
-\cs_new_protected:Npn \@@_pt_emit_none:
+% Dijkstra needs weights that are not negative; without the key it is taken
+% whenever it can be.
+\cs_new_protected:Npn \@@_pt_method:
   {
-    \tc_object_put:nn { distance } { { -1 } { 1 } }
-    \tc_object_put:nn { path } { }
+    \int_zero:N \l_@@_pt_low_int
+    \seq_map_inline:Nn \l_@@_nt_es_seq { \@@_pt_low:nnnn ##1 }
+    \tl_set:Ne \l_@@_pt_method_tl { \tc_object_item:n { method } }
+    \bool_lazy_or:nnT { \tl_if_empty_p:N \l_@@_pt_method_tl }
+      { \str_if_eq_p:Vn \l_@@_pt_method_tl { auto } }
+      {
+        \tl_set:Ne \l_@@_pt_method_tl
+          {
+            \int_compare:nNnTF \l_@@_pt_low_int < { 0 }
+              { floyd-warshall } { dijkstra }
+          }
+      }
+    \bool_lazy_and:nnT { \str_if_eq_p:Vn \l_@@_pt_method_tl { dijkstra } }
+      { \int_compare_p:nNn \l_@@_pt_low_int < { 0 } }
+      {
+        \tc_object_bad:en { \@@_nt_show:n \l_@@_pt_low_int }
+          { positive-weight }
+      }
   }
+\cs_new_protected:Npn \@@_pt_low:nnnn #1#2#3#4
+  { \int_set:Nn \l_@@_pt_low_int { \int_min:nn \l_@@_pt_low_int {#3} } }
+\cs_new_protected:Npn \@@_pt_clear:
+  {
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \int_set_eq:cN { l_@@_pt_d_ ##1 _int } \c_@@_far_int
+        \int_zero:c { l_@@_pt_p_ ##1 _int }
+      }
+    \int_zero:c { l_@@_pt_d_ \int_use:N \l_@@_pt_src_int _int }
+    \seq_clear:N \l_@@_pt_order_seq
+    \seq_clear:N \l_@@_pt_step_seq
+  }
+\cs_new_protected:Npn \@@_pt_search:
+  {
+    \str_case:VnF \l_@@_pt_method_tl
+      {
+        { dijkstra } { \@@_pt_dijkstra: \@@_pt_put: }
+        { bfs } { \@@_pt_breadth: \@@_pt_put: }
+        { dfs } { \@@_pt_depth: \@@_pt_put_depth: }
+      }
+      {
+        \@@_st_if_negative:TF
+          {
+            \tc_x_put_none:n
+              { distance , path , distances , order , parents , steps }
+          }
+          { \@@_pt_matrices: \@@_pt_relax_all: \@@_pt_put: }
+      }
+  }
+\cs_new_protected:Npn \@@_pt_step:n #1
+  { \seq_put_right:Ne \l_@@_pt_step_seq {#1} }
+
 %    \end{macrocode}
 %
-% \subsection{Shortest path}
+% \subsection{Dijkstra}
 %
-% Dijkstra. For each vertex |d| is the distance, |p| the vertex before it
-% and |s| is $1$ once it is settled. Equal distances settle in the order
-% of names.
 %    \begin{macrocode}
-\cs_new:Npn \@@_pt_int:nn #1#2 { \int_use:c { l_@@_pt_ #1 _ #2 _int } }
-\cs_new_protected:Npn \@@_pt_put:nnn #1#2#3
-  {
-    \int_zero_new:c { l_@@_pt_ #1 _ #2 _int }
-    \int_set:cn { l_@@_pt_ #1 _ #2 _int } {#3}
-  }
+
+% The mark is 1 for a vertex whose distance is final. A step is the vertex
+% and all distances after it.
 \cs_new_protected:Npn \@@_pt_dijkstra:
   {
-    \int_step_inline:nn { \l_@@_g_n_int }
-      {
-        \@@_pt_put:nnn { d } {##1} { \c_max_int }
-        \@@_pt_put:nnn { p } {##1} { 0 }
-        \@@_pt_put:nnn { s } {##1} { 0 }
-      }
-    \@@_pt_put:nnn { d } { \int_use:N \l_@@_pt_src_int } { 0 }
+    \intarray_gzero:N \g_@@_mark_intarray
     \bool_set_true:N \l_@@_pt_go_bool
     \bool_while_do:Nn \l_@@_pt_go_bool
       {
         \int_zero:N \l_@@_pt_best_int
-        \int_step_function:nN { \l_@@_g_n_int } \@@_pt_pick:n
+        \int_set_eq:NN \l_@@_pt_try_int \c_@@_far_int
+        \int_step_inline:nn \l_@@_nt_n_int { \@@_pt_pick:n {##1} }
         \int_compare:nNnTF \l_@@_pt_best_int = { 0 }
           { \bool_set_false:N \l_@@_pt_go_bool }
           {
-            \@@_pt_put:nnn { s } { \int_use:N \l_@@_pt_best_int } { 1 }
-            \seq_map_inline:Nn \l_@@_g_es_seq { \@@_pt_relax:nnn ##1 }
+            \@@_mark:nn \l_@@_pt_best_int { 1 }
+            \seq_put_right:NV \l_@@_pt_order_seq \l_@@_pt_best_int
+            \seq_map_inline:Nn \l_@@_nt_es_seq { \@@_pt_from_best:nnnn ##1 }
+            \@@_pt_step:n
+              { \@@_nt_name:n \l_@@_pt_best_int \c_colon_str \@@_pt_row: }
           }
       }
   }
 \cs_new_protected:Npn \@@_pt_pick:n #1
   {
     \bool_lazy_and:nnT
-      { \int_compare_p:nNn { \@@_pt_int:nn { s } {#1} } = { 0 } }
-      { \int_compare_p:nNn { \@@_pt_int:nn { d } {#1} } < \c_max_int }
+      { \int_compare_p:nNn { \@@_mark:n {#1} } = { 0 } }
+      { \int_compare_p:nNn { \@@_pt_d:n {#1} } < \l_@@_pt_try_int }
       {
-        \int_compare:nNnTF \l_@@_pt_best_int = { 0 }
-          { \int_set:Nn \l_@@_pt_best_int {#1} }
-          { \@@_pt_better:nV {#1} \l_@@_pt_best_int }
+        \int_set:Nn \l_@@_pt_best_int {#1}
+        \int_set:Nn \l_@@_pt_try_int { \@@_pt_d:n {#1} }
       }
   }
-\cs_new_protected:Npn \@@_pt_better:nn #1#2
+\cs_new_protected:Npn \@@_pt_from_best:nnnn #1#2#3#4
   {
-    \bool_lazy_or:nnT
+    \int_compare:nNnT {#1} = \l_@@_pt_best_int
+      { \@@_pt_relax:nnn {#1} {#2} {#3} }
+    \bool_if:NF \l_@@_nt_dir_bool
       {
-        \int_compare_p:nNn
-          { \@@_pt_int:nn { d } {#1} } < { \@@_pt_int:nn { d } {#2} }
+        \int_compare:nNnT {#2} = \l_@@_pt_best_int
+          { \@@_pt_relax:nnn {#2} {#1} {#3} }
       }
-      {
-        \bool_lazy_and_p:nn
-          {
-            \int_compare_p:nNn
-              { \@@_pt_int:nn { d } {#1} } = { \@@_pt_int:nn { d } {#2} }
-          }
-          {
-            \str_compare_p:eNe
-              { \@@_g_name:n {#1} } < { \@@_g_name:n {#2} }
-          }
-      }
-      { \int_set:Nn \l_@@_pt_best_int {#1} }
   }
-\cs_generate_variant:Nn \@@_pt_better:nn { nV }
 \cs_new_protected:Npn \@@_pt_relax:nnn #1#2#3
   {
-    \int_compare:nNnT {#1} = \l_@@_pt_best_int { \@@_pt_reach:nn {#2} {#3} }
-    \int_compare:nNnT {#2} = \l_@@_pt_best_int { \@@_pt_reach:nn {#1} {#3} }
-  }
-\cs_new_protected:Npn \@@_pt_reach:nn #1#2
-  {
-    \int_set:Nn \l_@@_pt_cur_int
-      { \@@_pt_int:nn { d } { \int_use:N \l_@@_pt_best_int } + #2 }
-    \int_compare:nNnT
-      \l_@@_pt_cur_int < { \@@_pt_int:nn { d } {#1} }
+    \int_compare:nNnT { \@@_pt_d:n {#1} } < \c_@@_far_int
       {
-        \@@_pt_put:nnn { d } {#1} { \l_@@_pt_cur_int }
-        \@@_pt_put:nnn { p } {#1} { \l_@@_pt_best_int }
+        \int_compare:nNnT { \@@_pt_d:n {#1} + #3 } < { \@@_pt_d:n {#2} }
+          {
+            \int_set:cn { l_@@_pt_d_ #2 _int } { \@@_pt_d:n {#1} + #3 }
+            \int_set:cn { l_@@_pt_p_ #2 _int } {#1}
+            \bool_set_true:N \l_@@_pt_go_bool
+          }
       }
   }
-\cs_new_protected:Npn \@@_pt_emit:
+% The distances of all vertices, in brackets.
+\cs_new:Npn \@@_pt_row:
   {
-    \tl_set:Ne \l_@@_pt_tl
-      { \@@_pt_int:nn { d } { \int_use:N \l_@@_pt_dst_int } }
-    \int_compare:nNnTF { \l_@@_pt_tl } = \c_max_int
-      { \@@_pt_emit_none: }
+    \c_space_tl [
+    \int_step_function:nN \l_@@_nt_n_int \@@_pt_cell:n
+    ]
+  }
+\cs_new:Npn \@@_pt_cell:n #1
+  {
+    \int_compare:nNnF {#1} = { 1 } { , ~ }
+    \@@_st_far:n { \@@_pt_d:n {#1} }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{Floyd and Warshall}
+%
+%    \begin{macrocode}
+
+% The matrix after each vertex, for at most six vertices. The parents come
+% from Bellman and Ford: relax all edges until nothing changes.
+\cs_new_protected:Npn \@@_pt_matrices:
+  {
+    \int_compare:nNnT \l_@@_nt_n_int < { 7 }
       {
-        \tc_object_put:ne { distance }
-          { \tc_rat_norm:ee { \l_@@_pt_tl } { 1 } }
+        \@@_st_direct:
+        \int_step_inline:nn \l_@@_nt_n_int
+          {
+            \@@_st_through:n {##1}
+            \@@_matrix_put:nnnn { steps } \l_@@_nt_n_int \l_@@_nt_n_int
+              { \@@_st_far:n { \@@_dist:nn {####1} {####2} } }
+            \@@_pt_step:n
+              {
+                \@@_nt_name:n {##1} \c_colon_str \c_space_tl
+                \tc_object_item:n { steps }
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_pt_relax_all:
+  {
+    \bool_do_while:Nn \l_@@_pt_go_bool
+      {
+        \bool_set_false:N \l_@@_pt_go_bool
+        \seq_map_inline:Nn \l_@@_nt_es_seq { \@@_pt_both:nnnn ##1 }
+      }
+  }
+\cs_new_protected:Npn \@@_pt_both:nnnn #1#2#3#4
+  {
+    \@@_pt_relax:nnn {#1} {#2} {#3}
+    \bool_if:NF \l_@@_nt_dir_bool { \@@_pt_relax:nnn {#2} {#1} {#3} }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{Searches}
+%
+%    \begin{macrocode}
+
+% The distance counts the edges. A step is a vertex and those it finds.
+\cs_new_protected:Npn \@@_pt_breadth:
+  {
+    \int_set:Nn \l_@@_nt_den_int { 1 }
+    \seq_clear:N \l_@@_pt_seq
+    \seq_put_right:NV \l_@@_pt_seq \l_@@_pt_src_int
+    \bool_until_do:nn { \seq_if_empty_p:N \l_@@_pt_seq }
+      {
+        \seq_pop_left:NN \l_@@_pt_seq \l_@@_pt_tl
+        \seq_put_right:NV \l_@@_pt_order_seq \l_@@_pt_tl
         \seq_clear:N \l_@@_pt_out_seq
-        \int_set_eq:NN \l_@@_pt_cur_int \l_@@_pt_dst_int
-        \int_until_do:nNnn \l_@@_pt_cur_int = { 0 }
+        \seq_map_inline:cn { l_@@_nt_near_ \l_@@_pt_tl _seq }
+          { \@@_pt_find:Vn \l_@@_pt_tl {##1} }
+        \seq_if_empty:NF \l_@@_pt_out_seq
           {
-            \seq_put_left:Ne \l_@@_pt_out_seq
-              { \@@_g_name:n { \l_@@_pt_cur_int } }
-            \int_set:Nn \l_@@_pt_cur_int
-              { \@@_pt_int:nn { p } { \int_use:N \l_@@_pt_cur_int } }
+            \@@_pt_step:n
+              {
+                \@@_nt_name:n { \l_@@_pt_tl } \c_colon_str
+                \c_space_tl ( \seq_use:Nn \l_@@_pt_out_seq { , ~ } )
+              }
           }
-        \tc_object_put:ne { path } { \seq_use:Nn \l_@@_pt_out_seq { , } }
       }
   }
+\cs_new_protected:Npn \@@_pt_find:nn #1#2
+  {
+    \bool_lazy_and:nnT
+      { \int_compare_p:nNn { \@@_nt_adj:nn {#1} {#2} } > { 0 } }
+      { \int_compare_p:nNn { \@@_pt_d:n {#2} } = \c_@@_far_int }
+      {
+        \int_set:cn { l_@@_pt_d_ #2 _int } { \@@_pt_d:n {#1} + 1 }
+        \int_set:cn { l_@@_pt_p_ #2 _int } {#1}
+        \seq_put_right:Nn \l_@@_pt_seq {#2}
+        \seq_put_right:Ne \l_@@_pt_out_seq { \@@_nt_name:n {#2} }
+      }
+  }
+\cs_generate_variant:Nn \@@_pt_find:nn { V }
+% In depth, a step is an edge of the search tree.
+\cs_new_protected:Npn \@@_pt_depth:
+  { \exp_args:NV \@@_pt_depth:n \l_@@_pt_src_int }
+\cs_new_protected:Npn \@@_pt_depth:n #1
+  {
+    \seq_put_right:Nn \l_@@_pt_order_seq {#1}
+    \seq_map_inline:cn { l_@@_nt_near_ #1 _seq }
+      {
+        \bool_lazy_and:nnT
+          { \int_compare_p:nNn { \@@_nt_adj:nn {#1} {##1} } > { 0 } }
+          { \int_compare_p:nNn { \@@_pt_d:n {##1} } = \c_@@_far_int }
+          {
+            \int_set:cn { l_@@_pt_d_ ##1 _int } { \@@_pt_d:n {#1} + 1 }
+            \int_set:cn { l_@@_pt_p_ ##1 _int } {#1}
+            \@@_pt_step:n { \@@_nt_pair:nn {#1} {##1} }
+            \@@_pt_depth:n {##1}
+          }
+      }
+  }
+
 %    \end{macrocode}
 %
-% \subsection{Maximum flow}
+% \subsection{Fields}
 %
-% The weights are capacities, in both directions. Each edge gives two
-% arcs with four items: the two ends, the number of its own free capacity
-% |f|, and that of the arc back. The flow grows along shortest paths; |a|
-% holds the arc that reached a vertex.
 %    \begin{macrocode}
-\cs_new_protected:Npn \@@_pt_flow:
+
+\cs_new_protected:Npn \@@_pt_put:
   {
-    \seq_clear:N \l_@@_pt_arc_seq
-    \int_zero:N \l_@@_pt_k_int
-    \seq_map_inline:Nn \l_@@_g_es_seq { \@@_pt_arcs:nnn ##1 }
-    \bool_set_true:N \l_@@_pt_go_bool
-    \bool_while_do:Nn \l_@@_pt_go_bool
+    \@@_pt_put_tree:
+    \tc_object_put:ne { distance }
       {
-        \@@_pt_scan:
-        \int_compare:nNnTF
-          { \@@_pt_int:nn { s } { \int_use:N \l_@@_pt_dst_int } } = { 0 }
-          { \bool_set_false:N \l_@@_pt_go_bool }
-          {
-            \int_set_eq:NN \l_@@_pt_push_int \c_max_int
-            \@@_pt_walk:N \@@_pt_least:nnnn
-            \@@_pt_walk:N \@@_pt_push:nnnn
-            \int_add:Nn \l_@@_pt_flow_int { \l_@@_pt_push_int }
-          }
+        \@@_st_far:n { \@@_pt_d:n { \int_use:N \l_@@_pt_dst_int } }
       }
-  }
-\cs_new_protected:Npn \@@_pt_arcs:nnn #1#2#3
-  {
-    \int_add:Nn \l_@@_pt_k_int { 2 }
-    \tl_set:Ne \l_@@_pt_a_tl { \int_eval:n { \l_@@_pt_k_int - 1 } }
-    \tl_set:Ne \l_@@_pt_b_tl { \int_use:N \l_@@_pt_k_int }
-    \@@_pt_put:nnn { f } { \l_@@_pt_a_tl } {#3}
-    \@@_pt_put:nnn { f } { \l_@@_pt_b_tl } {#3}
-    \seq_put_right:Ne \l_@@_pt_arc_seq
-      { {#1} {#2} { \l_@@_pt_a_tl } { \l_@@_pt_b_tl } }
-    \seq_put_right:Ne \l_@@_pt_arc_seq
-      { {#2} {#1} { \l_@@_pt_b_tl } { \l_@@_pt_a_tl } }
-  }
-\cs_new_protected:Npn \@@_pt_scan:
-  {
-    \int_step_inline:nn { \l_@@_g_n_int }
-      { \@@_pt_put:nnn { s } {##1} { 0 } }
-    \@@_pt_put:nnn { s } { \int_use:N \l_@@_pt_src_int } { 1 }
     \seq_clear:N \l_@@_pt_out_seq
-    \seq_put_right:NV \l_@@_pt_out_seq \l_@@_pt_src_int
-    \bool_until_do:nn { \seq_if_empty_p:N \l_@@_pt_out_seq }
+    \int_step_inline:nn \l_@@_nt_n_int
       {
-        \seq_pop_left:NN \l_@@_pt_out_seq \l_@@_pt_tl
-        \int_set:Nn \l_@@_pt_cur_int { \l_@@_pt_tl }
-        \seq_map_inline:Nn \l_@@_pt_arc_seq { \@@_pt_see:nnnn ##1 }
+        \seq_put_right:Ne \l_@@_pt_out_seq
+          { \@@_st_far:n { \@@_pt_d:n {##1} } }
       }
+    \tc_object_put:ne { distances }
+      { \seq_use:Nn \l_@@_pt_out_seq { , ~ } }
   }
-\cs_new_protected:Npn \@@_pt_see:nnnn #1#2#3#4
+\cs_new_protected:Npn \@@_pt_put_depth:
   {
-    \bool_lazy_all:nT
+    \@@_pt_put_tree:
+    \tc_x_put_none:n { distance , distances }
+  }
+\cs_new_protected:Npn \@@_pt_put_tree:
+  {
+    \seq_if_empty:NTF \l_@@_pt_order_seq
+      { \tc_x_put_none:n { order } }
+      { \@@_nt_put_names:nNn { order } \l_@@_pt_order_seq { , ~ } }
+    \seq_if_empty:NTF \l_@@_pt_step_seq
+      { \tc_x_put_none:n { steps } }
       {
-        { \int_compare_p:nNn {#1} = \l_@@_pt_cur_int }
-        { \int_compare_p:nNn { \@@_pt_int:nn { s } {#2} } = { 0 } }
-        { \int_compare_p:nNn { \@@_pt_int:nn { f } {#3} } > { 0 } }
+        \tc_object_put:ne { steps }
+          { \seq_use:Nn \l_@@_pt_step_seq { , ~ } }
       }
+    \seq_clear:N \l_@@_pt_out_seq
+    \int_step_inline:nn \l_@@_nt_n_int
       {
-        \@@_pt_put:nnn { s } {#2} { 1 }
-        \tl_clear_new:c { l_@@_pt_a_ #2 _tl }
-        \tl_set:cn { l_@@_pt_a_ #2 _tl } { {#1} {#2} {#3} {#4} }
-        \seq_put_right:Nn \l_@@_pt_out_seq {#2}
-      }
-  }
-\cs_new_protected:Npn \@@_pt_walk:N #1
-  {
-    \int_set_eq:NN \l_@@_pt_cur_int \l_@@_pt_dst_int
-    \int_until_do:nNnn \l_@@_pt_cur_int = \l_@@_pt_src_int
-      {
-        \tl_set_eq:Nc \l_@@_pt_tl
-          { l_@@_pt_a_ \int_use:N \l_@@_pt_cur_int _tl }
-        \exp_after:wN #1 \l_@@_pt_tl
-      }
-  }
-\cs_new_protected:Npn \@@_pt_least:nnnn #1#2#3#4
-  {
-    \int_set:Nn \l_@@_pt_push_int
-      { \int_min:nn \l_@@_pt_push_int { \@@_pt_int:nn { f } {#3} } }
-    \int_set:Nn \l_@@_pt_cur_int {#1}
-  }
-\cs_new_protected:Npn \@@_pt_push:nnnn #1#2#3#4
-  {
-    \int_sub:cn { l_@@_pt_f_ #3 _int } { \l_@@_pt_push_int }
-    \int_add:cn { l_@@_pt_f_ #4 _int } { \l_@@_pt_push_int }
-    \int_set:Nn \l_@@_pt_cur_int {#1}
-  }
-%    \end{macrocode}
-%
-% \subsection{Largest matching}
-%
-% Each vertex in turn stays alone or takes a free neighbour with a higher
-% number. The search stops at $\lfloor n/2\rfloor$ pairs, and leaves a
-% branch that cannot do better.
-%    \begin{macrocode}
-\cs_new_protected:Npn \@@_pt_matching:
-  {
-    \int_zero:N \l_@@_pt_match_int
-    \int_step_inline:nn { \l_@@_g_n_int }
-      { \@@_pt_put:nnn { m } {##1} { 0 } }
-    \@@_pt_match:nn { 1 } { 0 }
-  }
-\cs_new_protected:Npn \@@_pt_match:nn #1#2
-  {
-    \int_compare:nNnT {#2} > \l_@@_pt_match_int
-      { \int_set:Nn \l_@@_pt_match_int {#2} }
-    \bool_lazy_and:nnT
-      { \int_compare_p:n { #1 < \l_@@_g_n_int } }
-      {
-        \int_compare_p:nNn \l_@@_pt_match_int <
+        \int_compare:nNnF { \@@_pt_p:n {##1} } = { 0 }
           {
-            \int_min:nn { \int_div_truncate:nn { \l_@@_g_n_int } { 2 } }
-              { #2 + \l_@@_g_n_int - #1 }
+            \seq_put_right:Ne \l_@@_pt_out_seq
+              {
+                \@@_nt_name:n {##1} \c_colon_str \c_space_tl
+                \@@_nt_name:n { \@@_pt_p:n {##1} }
+              }
           }
       }
+    \tc_object_put:ne { parents } { \seq_use:Nn \l_@@_pt_out_seq { , ~ } }
+    \@@_pt_put_path:
+  }
+\cs_new_protected:Npn \@@_pt_put_path:
+  {
+    \int_compare:nNnTF
+      { \@@_pt_d:n { \int_use:N \l_@@_pt_dst_int } } < \c_@@_far_int
       {
-        \int_compare:nNnT { \@@_pt_int:nn { m } {#1} } = { 0 }
+        \seq_clear:N \l_@@_pt_out_seq
+        \int_set_eq:NN \l_@@_pt_best_int \l_@@_pt_dst_int
+        \int_until_do:nNnn \l_@@_pt_best_int = { 0 }
           {
-            \seq_map_inline:Nn \l_@@_g_es_seq
-              { \@@_pt_pair:nnnnn {#1} {#2} ##1 }
+            \seq_put_left:NV \l_@@_pt_out_seq \l_@@_pt_best_int
+            \int_set:Nn \l_@@_pt_best_int
+              { \@@_pt_p:n { \int_use:N \l_@@_pt_best_int } }
           }
-        \@@_pt_match:en { \int_eval:n { #1 + 1 } } {#2}
+        \@@_nt_put_names:nNn { path } \l_@@_pt_out_seq { , ~ }
       }
-  }
-\cs_generate_variant:Nn \@@_pt_match:nn { en , ee }
-\cs_new_protected:Npn \@@_pt_pair:nnnnn #1#2#3#4#5
-  {
-    \int_compare:nNnT {#3} = {#1} { \@@_pt_take:nnn {#1} {#2} {#4} }
-    \int_compare:nNnT {#4} = {#1} { \@@_pt_take:nnn {#1} {#2} {#3} }
-  }
-\cs_new_protected:Npn \@@_pt_take:nnn #1#2#3
-  {
-    \bool_lazy_and:nnT
-      { \int_compare_p:nNn {#3} > {#1} }
-      { \int_compare_p:nNn { \@@_pt_int:nn { m } {#3} } = { 0 } }
-      {
-        \@@_pt_put:nnn { m } {#3} { 1 }
-        \@@_pt_match:ee { \int_eval:n { #1 + 1 } }
-          { \int_eval:n { #2 + 1 } }
-        \@@_pt_put:nnn { m } {#3} { 0 }
-      }
+      { \tc_x_put_none:n { path } }
   }
 %</code>
 %    \end{macrocode}

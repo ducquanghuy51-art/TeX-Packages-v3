@@ -6,9 +6,7 @@
 %
 % \section{Common helpers}
 %
-% Reading a graph. A vertex is known by its number, in the order of the
-% input, and an edge is an item |{i}{j}{weight}|. Shared by the solvers and
-% the drivers of \pkg{fastgraph}.
+% Whole numbers and fractions for the solvers of \pkg{fastgraph}.
 %
 % \end{documentation}
 %
@@ -19,115 +17,6 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastgraph>
-\seq_new:N \l_@@_g_vs_seq
-\seq_new:N \l_@@_g_es_seq
-\seq_new:N \l_@@_g_old_seq
-\seq_new:N \l_@@_g_item_seq
-\seq_new:N \l_@@_g_mt_seq
-\prop_new:N \l_@@_g_ix_prop
-\int_new:N \l_@@_g_n_int
-\tl_new:N \l_@@_g_tl
-\tl_new:N \l_@@_g_u_tl
-\tl_new:N \l_@@_g_v_tl
-\tl_new:N \l_@@_g_w_tl
-\tl_new:N \l_@@_g_bad_tl
-\regex_const:Nn \c_@@_g_edge_regex
-  {
-    \A \s* ( [^\-\:]+? ) \s* \- \s* ( [^\-\:]+? ) \s*
-    (?: \: \s* ( .+? ) \s* )? \Z
-  }
-\regex_const:Nn \c_@@_g_int_regex { \A [+\-]? \d+ \Z }
-\regex_const:Nn \c_@@_g_nat_regex { \A \+? \d+ \Z }
-\cs_generate_variant:Nn \tc_object_fail:nnn { nVn }
-\cs_new:Npn \@@_g_name:n #1 { \seq_item:Nn \l_@@_g_vs_seq {#1} }
-\cs_new_protected:Npn \@@_g_vertex:n #1
-  {
-    \prop_if_in:NnF \l_@@_g_ix_prop {#1}
-      {
-        \seq_put_right:Nn \l_@@_g_vs_seq {#1}
-        \int_incr:N \l_@@_g_n_int
-        \prop_put:Nne \l_@@_g_ix_prop {#1} { \int_use:N \l_@@_g_n_int }
-      }
-  }
-\cs_generate_variant:Nn \@@_g_vertex:n { V }
-% The items of a field, as strings without braces.
-\cs_new_protected:Npn \@@_g_items:n #1
-  {
-    \tl_set:Ne \l_@@_g_tl { \tc_object_item:n {#1} }
-    \tl_set:Ne \l_@@_g_tl { \tl_to_str:V \l_@@_g_tl }
-    \regex_replace_all:nnN { [\{\}] } { } \l_@@_g_tl
-    \seq_set_split:NnV \l_@@_g_item_seq { , } \l_@@_g_tl
-    \seq_remove_all:Nn \l_@@_g_item_seq { }
-  }
-% The variable |bad| holds the item that is not an edge, if any.
-\cs_new_protected:Npn \@@_g_read:nn #1#2
-  {
-    \seq_clear:N \l_@@_g_vs_seq
-    \seq_clear:N \l_@@_g_es_seq
-    \prop_clear:N \l_@@_g_ix_prop
-    \int_zero:N \l_@@_g_n_int
-    \tl_clear:N \l_@@_g_bad_tl
-    \tl_if_empty:nF {#1}
-      {
-        \@@_g_items:n {#1}
-        \seq_map_function:NN \l_@@_g_item_seq \@@_g_vertex:n
-      }
-    \@@_g_items:n {#2}
-    \seq_map_function:NN \l_@@_g_item_seq \@@_g_edge:n
-  }
-\cs_new_protected:Npn \@@_g_split:nTF #1#2#3
-  {
-    \regex_extract_once:NnNTF \c_@@_g_edge_regex {#1} \l_@@_g_mt_seq
-      {
-        \tl_set:Ne \l_@@_g_u_tl { \seq_item:Nn \l_@@_g_mt_seq { 2 } }
-        \tl_set:Ne \l_@@_g_v_tl { \seq_item:Nn \l_@@_g_mt_seq { 3 } }
-        \tl_set:Ne \l_@@_g_w_tl { \seq_item:Nn \l_@@_g_mt_seq { 4 } }
-        \str_if_eq:VVTF \l_@@_g_u_tl \l_@@_g_v_tl {#3} {#2}
-      }
-      {#3}
-  }
-\cs_new_protected:Npn \@@_g_edge:n #1
-  {
-    \@@_g_split:nTF {#1}
-      {
-        \@@_g_vertex:V \l_@@_g_u_tl
-        \@@_g_vertex:V \l_@@_g_v_tl
-        \seq_put_right:Ne \l_@@_g_es_seq
-          {
-            { \prop_item:NV \l_@@_g_ix_prop \l_@@_g_u_tl }
-            { \prop_item:NV \l_@@_g_ix_prop \l_@@_g_v_tl }
-            { \l_@@_g_w_tl }
-          }
-      }
-      { \tl_set:Nn \l_@@_g_bad_tl {#1} }
-  }
-% Every weight must match; a missing weight is $1$.
-\cs_new_protected:Npn \@@_g_weights:N #1
-  {
-    \seq_set_eq:NN \l_@@_g_old_seq \l_@@_g_es_seq
-    \seq_clear:N \l_@@_g_es_seq
-    \seq_map_inline:Nn \l_@@_g_old_seq { \@@_g_weigh:Nnnn #1 ##1 }
-  }
-\cs_new_protected:Npn \@@_g_weigh:Nnnn #1#2#3#4
-  {
-    \tl_if_empty:nTF {#4}
-      { \seq_put_right:Nn \l_@@_g_es_seq { {#2} {#3} { 1 } } }
-      {
-        \regex_match:NnTF #1 {#4}
-          { \seq_put_right:Nn \l_@@_g_es_seq { {#2} {#3} {#4} } }
-          { \tl_set:Nn \l_@@_g_bad_tl {#4} }
-      }
-  }
-\cs_new_protected:Npn \@@_g_fail:
-  { \tc_object_fail:nVn { bad-input } \l_@@_g_bad_tl { edge } }
-\cs_new_protected:Npn \@@_g_copy:nN #1#2
-  {
-    \tc_key_if_given:nT {#1}
-      {
-        \tc_key_get:nN {#1} #2
-        \tc_object_put:nV {#1} #2
-      }
-  }
 % A whole number from |#4| to |#5| in the key |#1|; |#2| is the number
 % for a key that is not written, |#3| the name of what is expected.
 \tl_new:N \l_@@_whole_tl
