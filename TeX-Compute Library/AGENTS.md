@@ -4,3 +4,4 @@
 - Mỗi khóa phải có tác dụng, mỗi trường phải được tính thật; không làm được thì bỏ.
 - Ảnh chuẩn `testfiles/figures.md5` đổi thì phải được người dùng duyệt ảnh trước khi gộp vào `main`.
 - Không biên dịch TeX hay chạy test nặng ở máy cục bộ; test chạy trên GitHub Actions.
+- Sửa riêng một gói thì ghi `[only <Gói>]` trong thông điệp commit để CI chỉ chạy gói ấy; chỉ chạy đủ khi đụng `core/` hoặc trước khi gộp vào `main`.
