@@ -1,6 +1,6 @@
 # Design 001. Chuẩn lệnh mới của `TeX-Compute Library`
 
-> **Ngày:** 28/12/2026 · **Trạng thái:** **đã duyệt** ngày 29/12/2026, gồm năm đề nghị ở mục 11. Đang làm thử bước 1–2 của mục 8 (lõi và sáu đối tượng của `fastgeo`) trên nhánh làm việc; chưa gộp `main`, chờ duyệt hình.
+> **Ngày:** 28/12/2026 · **Trạng thái:** **đã duyệt** ngày 29/12/2026, gồm năm đề nghị ở mục 11. Đang làm thử bước 1–2 của mục 8 (lõi và sáu đối tượng của `fastgeo`) trên nhánh làm việc; chưa gộp `main`, chờ duyệt hình. Đã có gì, chưa có gì: [bảng tiến độ](design-001/tien-do.md).
 > **Căn cứ:** [review-019](../reviews/review-019_command-coverage.md), mục 5, 8, 9, 10. Khi được duyệt, bản này thay phần luật khóa và đối tượng của chuẩn cũ (`design-001` ở kho `TeX-Docs-v2`).
 
 Đi kèm:
