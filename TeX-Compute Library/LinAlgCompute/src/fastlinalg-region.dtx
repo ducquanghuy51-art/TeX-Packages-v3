@@ -80,7 +80,7 @@
               { \A ([^<>=]+) ([<>]=?) ([^<>=]+) ([<>]=?) ([^<>=]+) \Z } {##1}
               \l_@@_rg_out_seq
               {
-                \@@_rg_part:nnn { 2 } { 3 } { 4 }
+                \@@_rg_turned:
                 \@@_rg_part:nnn { 4 } { 5 } { 6 }
               }
               { \@@_rg_one:n {##1} }
@@ -88,6 +88,17 @@
       }
   }
 \cs_generate_variant:Nn \@@_rg_read:n { V }
+% The first part of $a \le e \le b$ is read as $e \ge a$.
+\cs_new_protected:Npn \@@_rg_turned:
+  {
+    \exp_args:Ne \@@_rg_one:n
+      {
+        \seq_item:Nn \l_@@_rg_out_seq { 4 }
+        \str_case_e:nn { \seq_item:Nn \l_@@_rg_out_seq { 3 } }
+          { { < } { > } { > } { < } { <= } { >= } { >= } { <= } }
+        \seq_item:Nn \l_@@_rg_out_seq { 2 }
+      }
+  }
 \cs_new_protected:Npn \@@_rg_part:nnn #1#2#3
   {
     \exp_args:Ne \@@_rg_one:n

@@ -34,8 +34,11 @@ def read(ineq, v):
         bad(len(cut) not in (3, 5) or not all(x.strip() for x in cut))
         bad(len(cut) == 5 and "=" in cut[1::2])
         for k in range(0, len(cut) - 2, 2):
-            p, q = linear(cut[k], v), linear(cut[k + 2], v)
-            out.append((p[v[0]][0] - q[v[0]][0], p[v[1]][0] - q[v[1]][0], q[1][0] - p[1][0], cut[k + 1]))
+            left, mark, right = cut[k:k + 3]
+            if len(cut) == 5 and k == 0:        # a <= e: viết lại thành e >= a
+                left, mark, right = right, mark.translate({60: 62, 62: 60}), left
+            p, q = linear(left, v), linear(right, v)
+            out.append((p[v[0]][0] - q[v[0]][0], p[v[1]][0] - q[v[1]][0], q[1][0] - p[1][0], mark))
     return out
 
 

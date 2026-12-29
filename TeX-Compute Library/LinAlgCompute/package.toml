@@ -2,7 +2,7 @@ name      = "fastlinalg"
 prefix    = "LP"
 meaning   = "Đại số tuyến tính và quy hoạch tuyến tính chính xác"
 draw      = true
-shared    = ["linear", "grid", "plane"]
+shared    = ["linear", "grid", "plane", "param"]
 shared-draw = ["frame"]
 tolerance = 1e-9
 
@@ -12,7 +12,7 @@ meaning = "Hệ phương trình tuyến tính, có thể chứa một tham số"
 own     = ["param"]
 input   = ["eq!", "vars", "param", "method"]
 solve   = { keys = [], fields = { status = "text", rank = "int", rank-augmented = "int", det = "rat", solution = "list<rat>", cramer-dets = "list<rat>", inverse = "list<list<rat>>", free-vars = "list<text>", general-solution = "list<expr>", det-polys = "list<expr>", generic-status = "text", cases = "list<text>", steps = "text", casio-keys = "list<text>" } }
-draw    = { keys = ["param-values", "window", "line-labels"], reads = ["eq", "param"] }
+draw    = { keys = ["param-values", "show", "labels", "line-labels", "window"], reads = ["eq", "param"] }
 limits  = {}
 uses    = []
 order_example = { eq = "{x+y=3, x-y=1}", vars = "{x, y}" }
@@ -23,7 +23,6 @@ method = ["auto", "gauss", "cramer", "inverse"]
 [objects.Matrix]
 module  = "matrix"
 meaning = "Ma trận số hữu tỉ và các phép toán ma trận chính xác"
-by      = "op"
 input   = ["entries", "rows", "cols", "op", "left", "right", "scalar", "power"]
 solve   = { keys = [], fields = { rows = "int", cols = "int", entries = "list<list<rat>>", rank = "int", det = "rat", trace = "rat", value = "rat", steps = "text" } }
 limits  = {}
@@ -45,7 +44,7 @@ module  = "region"
 meaning = "Miền nghiệm của hệ bất phương trình bậc nhất hai ẩn"
 input   = ["ineq!", "vars", "test-points"]
 solve   = { keys = [], fields = { status = "text", is-empty = "bool", is-bounded = "bool", vertex-count = "int", vertices = "list<point>", vertex-names = "list<text>", vertex-in = "list<bool>", area = "rat", lattice = "int", points-inside = "list<bool>", recession = "list<point>", steps = "text" } }
-draw    = { keys = ["window", "outside", "line-labels", "overlay", "draw-step"], reads = ["status"] }
+draw    = { keys = ["outside", "show", "labels", "line-labels", "window", "overlay", "draw-step"], reads = ["status"] }
 limits  = {}
 uses    = []
 order_example = { ineq = "{x>=0, y>=0, x+y<=4}", vars = "{x, y}" }
@@ -59,7 +58,7 @@ meaning = "Giá trị lớn nhất, nhỏ nhất của biểu thức bậc nhấ
 own     = ["region"]
 input   = ["expr", "region", "vars", "goal", "integer"]
 solve   = { keys = [], fields = { coeffs = "list<rat>", max-status = "text", max-value = "rat", max-point = "point", max-unique = "bool", min-status = "text", min-value = "rat", min-point = "point", min-unique = "bool", vertex-values = "list<rat>", steps = "text" } }
-draw    = { keys = ["view", "window", "levels", "outside", "line-labels"], reads = ["coeffs", "max-value", "min-value"] }
+draw    = { keys = ["view", "levels", "outside", "show", "labels", "line-labels", "window"], reads = ["coeffs", "max-value", "min-value"] }
 limits  = {}
 uses    = []
 order_example = { expr = "2x+3y", region = "{x>=0, y>=0, x+y<=4}" }
