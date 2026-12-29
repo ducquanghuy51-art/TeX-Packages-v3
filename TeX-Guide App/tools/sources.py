@@ -227,7 +227,7 @@ def compute_package(package):
         for i, x in enumerate(own):
             x["key"] = f"{name}-{i}"
             x["ids"] = [y for o, y in calls(x["code"], data["prefix"], "Solve") if o == name]
-            x["twins"] = [y for _, y in calls(x["direct"], data["prefix"], "Solve")]
+            x["twins"] = {y: list(data["objects"][o]["solve"]["fields"]) for o, y in calls(x["direct"], data["prefix"], "Solve")}
             if odd := set(x["twins"]) - {y for _, y in calls(x["code"], data["prefix"], "Solve")}:
                 raise Problem(f"{path.name}: ví dụ '{x['title']}': cách viết thứ hai có id lạ {', '.join(sorted(odd))}")
             x["draws"] = re.findall(r"(?s)\\begin\{TCFigure\}.*?\\end\{TCFigure\}", x["code"]) or re.findall(

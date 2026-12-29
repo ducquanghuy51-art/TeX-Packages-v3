@@ -19,8 +19,8 @@ class Examples(unittest.TestCase):
     def test_second_writing_is_kept_apart_and_compared(self):
         _, found = sources.parse_examples("%! A: tên\n\\PSolveA{id=x, points={M}}\n%=\n\\PSolveA{id=x, points={(1, 2)}}\n%! A: khác\nchữ\n")
         self.assertEqual([x["direct"] for x in found], ["\\PSolveA{id=x, points={(1, 2)}}", ""])
-        data = {"name": "p", "objects": [{"examples": [{"key": "A-0", "title": "tên", "twins": ["x"]}]}]}
-        render.check_twins(data, {"A-0<x": {"r": "2"}, "A-0>x": {"r": "2"}})
+        data = {"name": "p", "objects": [{"examples": [{"key": "A-0", "title": "tên", "twins": {"x": ["r"]}}]}]}
+        render.check_twins(data, {"A-0<x": {"r": "2", "points": "M"}, "A-0>x": {"r": "2", "points": "(1, 2)"}})
         for wrong in ({}, {"A-0<x": {"r": "2"}, "A-0>x": {"r": "3"}}):
             with self.assertRaises(sources.Problem):
                 render.check_twins(data, wrong)

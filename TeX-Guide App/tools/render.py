@@ -43,12 +43,12 @@ def twin_lines(x, prefix, side):
 
 
 def check_twins(data, values):
-    """Hai cách viết của một ví dụ phải cho cùng giá trị ở mọi trường."""
+    """Hai cách viết của một ví dụ phải cho cùng giá trị ở mọi trường kết quả khai trong package.toml."""
     odd = []
     for x in (x for thing in data["objects"] for x in thing["examples"]):
-        for name in x["twins"]:
+        for name, fields in x["twins"].items():
             one, two = (values.get(f"{x['key']}{side}{name}", {}) for side in "<>")
-            odd += [f"{x['key']} ({x['title']}), {name}.{f}: {one.get(f)} khác {two.get(f)}" for f in sorted({*one, *two}) if one.get(f) != two.get(f)]
+            odd += [f"{x['key']} ({x['title']}), {name}.{f}: {one.get(f)} khác {two.get(f)}" for f in fields if one.get(f) != two.get(f)]
             odd += [] if one else [f"{x['key']}: không đọc được giá trị của {name}"]
     if odd:
         raise sources.Problem(f"{data['name']}: hai cách viết cho kết quả khác nhau\n" + "\n".join(odd[:40]))

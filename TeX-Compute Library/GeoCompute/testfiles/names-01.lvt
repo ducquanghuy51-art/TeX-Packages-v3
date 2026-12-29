@@ -6,15 +6,30 @@
 \ExplSyntaxOff
 \usepackage{fastgeo}
 \ExplSyntaxOn
-\seq_new:N \l__names_fields_seq
+\prop_const_from_keyval:Nn \c__names_fields_prop
+  {
+    Line = {a, b, c, slope, angle, direction, length, midpoint, contacts},
+    Circle = {center, radius, area, circumference, eq, contacts},
+    Arc = {length, area, chord, midpoint},
+    Triangle = {vertices, area, sides, angles, centroid, incenter},
+    Polygon = {vertices, area, perimeter, is-convex, centroid},
+    Conic =
+      {kind, center, foci, vertices, directrices, eccentricity, area, eq},
+    Transform = {image, matrix, center, angle, ratio},
+    Plane = {a, b, c, d, normal, eq},
+    Sphere = {center, radius, volume, surface-area, eq},
+    Solid = {volume, surface-area, lateral-area, center, radius},
+    Theorem = {line, point, circle, radius, points}
+  }
+\clist_new:N \l__names_fields_clist
 \int_new:N \l__names_same_int
 \cs_new_protected:Npn \__names_compare:nnnn #1#2#3#4
   {
     \use:c { GeoSolve #1 } { id=byname, #3 }
     \use:c { GeoSolve #1 } { id=byvalue, #4 }
     \int_zero:N \l__names_same_int
-    \tc_store_fields:nN { byname } \l__names_fields_seq
-    \seq_map_inline:Nn \l__names_fields_seq
+    \prop_get:NnN \c__names_fields_prop {#1} \l__names_fields_clist
+    \clist_map_inline:Nn \l__names_fields_clist
       {
         \str_if_eq:eeTF { \GeoVal { byname.##1 } } { \GeoVal { byvalue.##1 } }
           { \int_incr:N \l__names_same_int }
