@@ -1,0 +1,166 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Marks}
+%
+% Marks on a figure: an angle, a right angle, equal or parallel segments,
+% a length, or a label at a point. A mark has no result to print, so there
+% is only a command to draw it. What it says is checked: three points that
+% do not make a right angle are an error.
+%
+% \begin{function}{\fastgeo_mark_define:}
+%   \begin{syntax}
+%     \cs{fastgeo_mark_define:}
+%   \end{syntax}
+%   Stores the input keys. Not expandable.
+% \end{function}
+%
+% \begin{function}{\fastgeo_mark_solve:}
+%   \begin{syntax}
+%     \cs{fastgeo_mark_solve:}
+%   \end{syntax}
+%   Reads the points of the mark and checks them.
+%   Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Marks}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+\tl_new:N \l_@@_mk_tl
+\seq_new:N \l_@@_mk_seq
+\seq_new:N \l_@@_mk_end_seq
+\fp_new:N \l_@@_mk_a_fp
+\fp_new:N \l_@@_mk_b_fp
+\cs_new_protected:Npn \fastgeo_mark_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fastgeo_mark_solve:
+  {
+    \str_case:en { \tc_object_form: }
+      {
+        { angle } { \@@_mk_points:n { 3 } }
+        { right-angle } { \@@_mk_points:n { 3 } \@@_mk_square: }
+        { length } { \@@_mk_points:n { 2 } }
+        { equal } { \@@_mk_segments: \@@_mk_equal: }
+        { parallel } { \@@_mk_segments: \@@_mk_parallel: }
+        { label } { \@@_arg_point:nNN { at } \l_@@_mk_a_fp \l_@@_mk_b_fp }
+      }
+    \tc_object_if_ok:T
+      {
+        \clist_map_inline:nn { radius , offset }
+          {
+            \str_if_eq:eeF { \tc_object_item:n {##1} } { }
+              { \@@_arg_real:nN {##1} \l_@@_mk_a_fp }
+          }
+      }
+  }
+% Neighbours in the list may not be the same point.
+\cs_new_protected:Npn \@@_mk_points:n #1
+  {
+    \@@_points:n { points }
+    \int_compare:nNnTF { \@@_ps_count: } = {#1}
+      {
+        \int_step_inline:nn { #1 - 1 }
+          {
+            \fp_compare:nNnT { \@@_len:nn {##1} { ##1 + 1 } } = { 0 }
+              { \@@_bad:nn { points } { point } }
+          }
+        \@@_ps_keep_all:n { points }
+      }
+      { \@@_bad:nn { points } { point } }
+  }
+\cs_new_protected:Npn \@@_mk_square:
+  {
+    \tc_object_if_ok:T
+      {
+        \fp_compare:nNnT
+          {
+            abs ( ( \@@_px:n { 1 } - \@@_px:n { 2 } )
+                * ( \@@_px:n { 3 } - \@@_px:n { 2 } )
+              + ( \@@_py:n { 1 } - \@@_py:n { 2 } )
+                * ( \@@_py:n { 3 } - \@@_py:n { 2 } ) )
+            / \@@_len:nn { 1 } { 2 } / \@@_len:nn { 2 } { 3 }
+          }
+          > { 1e-6 }
+          { \@@_bad:nn { points } { right-angle } }
+      }
+  }
+% Each segment is written as |A-B|. Its two ends go to the list of points.
+\cs_new_protected:Npn \@@_mk_segments:
+  {
+    \tl_set:Ne \l_@@_mk_tl { \tc_object_item:n { segments } }
+    \exp_args:NNV \seq_set_from_clist:Nn \l_@@_mk_seq \l_@@_mk_tl
+    \tl_clear:N \l_@@_mk_tl
+    \seq_map_inline:Nn \l_@@_mk_seq
+      {
+        \exp_args:NNne \seq_set_split:Nnn \l_@@_mk_end_seq { - }
+          { \tl_to_str:n {##1} }
+        \int_compare:nNnTF { \seq_count:N \l_@@_mk_end_seq } = { 2 }
+          {
+            \tl_put_right:Ne \l_@@_mk_tl
+              { \seq_use:Nn \l_@@_mk_end_seq { , } , }
+          }
+          { \@@_bad:nn { segments } { segments } }
+      }
+    \tc_object_if_ok:T
+      {
+        \@@_ps_clear:
+        \tl_set_eq:NN \l_@@_ps_tl \l_@@_mk_tl
+        \@@_ps_read:
+        \int_compare:nNnF { \@@_ps_count: }
+          = { 2 * \seq_count:N \l_@@_mk_seq }
+          { \@@_bad:nn { segments } { segments } }
+        \int_step_inline:nnnn { 2 } { 2 } { \@@_ps_count: }
+          {
+            \fp_compare:nNnT { \@@_len:nn { ##1 - 1 } {##1} } = { 0 }
+              { \@@_bad:nn { segments } { segments } }
+          }
+        \@@_ps_keep_all:n { segments }
+      }
+  }
+\cs_new_protected:Npn \@@_mk_equal:
+  {
+    \tc_object_if_ok:T
+      {
+        \int_step_inline:nnnn { 4 } { 2 } { \@@_ps_count: }
+          {
+            \fp_compare:nNnT
+              {
+                abs ( \@@_len:nn { ##1 - 1 } {##1} / \@@_len:nn { 1 } { 2 }
+                  - 1 )
+              }
+              > { 1e-6 }
+              { \@@_bad:nn { segments } { equal } }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_mk_parallel:
+  {
+    \tc_object_if_ok:T
+      {
+        \int_step_inline:nnnn { 4 } { 2 } { \@@_ps_count: }
+          {
+            \fp_compare:nNnT
+              {
+                abs ( ( \@@_px:n { 2 } - \@@_px:n { 1 } )
+                    * ( \@@_py:n {##1} - \@@_py:n { ##1 - 1 } )
+                  - ( \@@_py:n { 2 } - \@@_py:n { 1 } )
+                    * ( \@@_px:n {##1} - \@@_px:n { ##1 - 1 } ) )
+                / \@@_len:nn { 1 } { 2 } / \@@_len:nn { ##1 - 1 } {##1}
+              }
+              > { 1e-6 }
+              { \@@_bad:nn { segments } { parallel } }
+          }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

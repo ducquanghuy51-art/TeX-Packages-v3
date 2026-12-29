@@ -66,6 +66,8 @@ def functions_in(path):
             defined.setdefault(m[1], number)
         elif m := re.match(r"\\tc_command_new:nnn \{ (\w+) \}", line):
             defined.setdefault("\\" + m[1], number)
+        elif m := re.match(r"\\New(?:Expandable)?Document(Command|Environment) (?:\{ )?(\\?\w+)", line):
+            defined.setdefault(m[2], number)
     title = next((m[1] for x in text if (m := re.match(r"\\(?:sub)?section\{(.+)\}\s*$", x.strip()))), path.stem)
     rows, start = [], None
     for number, line in enumerate(text):

@@ -4,29 +4,35 @@
 %
 % \begin{documentation}
 %
-% \section{Line: two-point line equation}
+% \section{Lines}
 %
-% Computes implicit coefficients |a|, |b|, |c|, slope, length, and angle.
+% A line, a segment, a ray or a vector. It is given by two points or an
+% equation, or built from other objects. The coefficients of a line that
+% was built are whole numbers without a common factor when that is possible.
 %
 % \begin{function}{\fastgeo_line_define:}
 %   \begin{syntax}
 %     \cs{fastgeo_line_define:}
 %   \end{syntax}
-%   Stores |points| or |eq|. Not expandable.
+%   Stores the input keys. Not expandable.
 % \end{function}
 %
 % \begin{function}{\fastgeo_line_solve:}
 %   \begin{syntax}
 %     \cs{fastgeo_line_solve:}
 %   \end{syntax}
-%   Computes |a|, |b|, |c|, |slope|, |length|, and |angle|. Not expandable.
+%   Computes the coefficients |a|, |b| and |c| of the line $ax+by+c=0$, its
+%   |slope|, |angle| and |eq|, and the |length| and |midpoint| of its
+%   segment. A tangent also has its |contacts|. A line without two known
+%   ends has no length, and its |angle| is the inclination.
+%   Not expandable.
 % \end{function}
 %
 % \end{documentation}
 %
 % \begin{implementation}
 %
-% \section{Line}
+% \section{Lines}
 %
 %    \begin{macrocode}
 %<*code>
@@ -35,51 +41,62 @@
 \tl_new:N \l_@@_ln_eq_tl
 \tl_new:N \l_@@_ln_val_tl
 \seq_new:N \l_@@_ln_side_seq
-\fp_new:N \l_@@_ln_a_fp
-\fp_new:N \l_@@_ln_b_fp
-\fp_new:N \l_@@_ln_c_fp
-\fp_new:N \l_@@_ln_t_fp
-\fp_new:N \l_@@_ln_err_fp
-\cs_new_protected:Npn \fastgeo_line_define:
-  {
-    \@@_copy:nN { points } \l_@@_ln_tl
-    \@@_copy:nN { eq } \l_@@_ln_tl
-  }
-% Two points win over an equation.
+\cs_new_protected:Npn \fastgeo_line_define: { \tc_object_copy: }
+% The integer |k| tells how many ends are known: $2$ if both were given,
+% $1$ if the second one was found, $0$ if there is only a direction.
 \cs_new_protected:Npn \fastgeo_line_solve:
   {
-    \tl_set:Ne \l_@@_ln_tl { \tc_object_item:n { points } }
-    \tl_set:Ne \l_@@_ln_eq_tl { \tc_object_item:n { eq } }
-    \bool_lazy_and:nnTF
-      { \tl_if_blank_p:V \l_@@_ln_tl }
-      { ! \tl_if_blank_p:V \l_@@_ln_eq_tl }
-      { \@@_ln_equation: }
-      { \@@_ln_points: }
+    \int_set:Nn \l_@@_ln_k_int { 1 }
+    \bool_set_false:N \l_@@_ln_plain_bool
+    \str_case:en { \tc_object_form: }
+      {
+        { points } { \@@_ln_points: }
+        { equation }
+          {
+            \bool_set_true:N \l_@@_ln_plain_bool
+            \tl_set:Ne \l_@@_ln_eq_tl { \tc_object_item:n { eq } }
+            \@@_ln_equation:
+          }
+        { parallel } { \@@_ln_parallel: }
+        { perpendicular } { \@@_ln_perpendicular: }
+        { slope } { \@@_ln_slope: }
+        { angle } { \@@_ln_angle: }
+        { direction } { \@@_ln_direction: }
+        { bisector } { \@@_ln_bisector: }
+        { perpendicular-bisector } { \@@_ln_midperp: }
+        { tangent } { \@@_ln_tangent: }
+        { tangent-parallel } { \@@_ln_tangent_parallel: }
+        { triangle-line } { \@@_ln_triangle: }
+        { field } { \@@_ln_field: }
+      }
+    \tc_object_if_ok:T { \@@_ln_finish: }
   }
 \cs_new_protected:Npn \@@_ln_points:
   {
     \@@_points:n { points }
+    \@@_ps_keep:n { points }
     \bool_lazy_and:nnTF
-      { \int_compare_p:nNn { \@@_ps_count: } > { 1 } }
+      { \int_compare_p:nNn { \@@_ps_count: } = { 2 } }
       { \fp_compare_p:nNn { \@@_len:nn { 1 } { 2 } } > { 0 } }
       {
-        \fp_set:Nn \l_@@_ln_a_fp { \@@_py:n { 2 } - \@@_py:n { 1 } }
-        \fp_set:Nn \l_@@_ln_b_fp { \@@_px:n { 1 } - \@@_px:n { 2 } }
-        \fp_set:Nn \l_@@_ln_c_fp
-          {
-            - \l_@@_ln_a_fp * \@@_px:n { 1 }
-            - \l_@@_ln_b_fp * \@@_py:n { 1 }
-          }
-        \@@_ln_emit:
-        \tc_object_put:ne { length }
-          { \@@_num:n { \@@_len:nn { 1 } { 2 } } }
-        \tc_object_put:ne { angle }
-          { \@@_num:n { atand ( \l_@@_ln_a_fp , - \l_@@_ln_b_fp ) } }
+        \@@_ln_ends:nnnn { \@@_px:n { 1 } } { \@@_py:n { 1 } }
+          { \@@_px:n { 2 } } { \@@_py:n { 2 } }
+        \int_set:Nn \l_@@_ln_k_int { 2 }
+        \bool_set_true:N \l_@@_ln_plain_bool
+        \@@_ln_coefficients:
+        \@@_put_names:
       }
       { \@@_bad:nn { points } { point } }
   }
-\cs_new_protected:Npn \@@_ln_emit:
+%    \end{macrocode}
+%
+% \subsection{Results}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ln_finish:
   {
+    \bool_if:NF \l_@@_ln_plain_bool
+      { \@@_ln_coefficients: \@@_ln_normal: }
     \tc_object_put:ne { a } { \@@_num:n { \l_@@_ln_a_fp } }
     \tc_object_put:ne { b } { \@@_num:n { \l_@@_ln_b_fp } }
     \tc_object_put:ne { c } { \@@_num:n { \l_@@_ln_c_fp } }
@@ -89,12 +106,52 @@
           { undefined }
           { \@@_num:n { - \l_@@_ln_a_fp / \l_@@_ln_b_fp } }
       }
+    \str_if_eq:eeF { \tc_object_form: } { equation }
+      { \tc_object_put:ne { eq } { \@@_ln_text: } }
+    \int_compare:nNnTF \l_@@_ln_k_int = { 0 }
+      { \@@_ln_measure_line: } { \@@_ln_measure_segment: }
+    \str_if_eq:eeT { \tc_object_item:n { contacts } } { }
+      { \tc_object_put:nn { contacts } { undefined } }
+    \tc_object_put:ne { _geom } { \@@_ln_geom: }
+  }
+\cs_new_protected:Npn \@@_ln_measure_line:
+  {
+    \tc_object_put:nn { length } { undefined }
+    \tc_object_put:nn { midpoint } { undefined }
+    \tc_object_put:ne { angle }
+      {
+        \fp_compare:nNnTF { abs ( \l_@@_ln_b_fp ) } < { 1e-12 }
+          { 90 }
+          { \@@_num:n { atand ( - \l_@@_ln_a_fp / \l_@@_ln_b_fp ) } }
+      }
+  }
+\cs_new_protected:Npn \@@_ln_measure_segment:
+  {
+    \tc_object_put:ne { length }
+      {
+        \@@_num:n
+          {
+            sqrt ( ( \l_@@_ln_xx_fp - \l_@@_ln_x_fp ) ^ 2
+              + ( \l_@@_ln_yy_fp - \l_@@_ln_y_fp ) ^ 2 )
+          }
+      }
+    \@@_put_point:nnn { midpoint }
+      { ( \l_@@_ln_x_fp + \l_@@_ln_xx_fp ) / 2 }
+      { ( \l_@@_ln_y_fp + \l_@@_ln_yy_fp ) / 2 }
+    \tc_object_put:ne { angle }
+      {
+        \@@_num:n
+          {
+            atand ( round ( \l_@@_ln_yy_fp - \l_@@_ln_y_fp , 12 ) + 0 ,
+              \l_@@_ln_xx_fp - \l_@@_ln_x_fp )
+          }
+      }
   }
 %    \end{macrocode}
 %
 % Three values give the coefficients of |left - right|, and two more
 % values reject an equation that is not of degree one. An equation has no
-% segment, so |length| is undefined and |angle| is the inclination.
+% ends, so two of its points are taken.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_ln_value:nnN #1#2#3
   {
@@ -141,18 +198,354 @@
           { abs ( \l_@@_ln_a_fp ) + abs ( \l_@@_ln_b_fp ) } > { 0 }
       }
       {
-        \@@_ln_emit:
-        \tc_object_put:nn { length } { undefined }
-        \tc_object_put:ne { angle }
-          {
-            \fp_compare:nNnTF \l_@@_ln_b_fp = { 0 }
-              { 90 }
-              { \@@_num:n { atand ( - \l_@@_ln_a_fp / \l_@@_ln_b_fp ) } }
-          }
+        \fp_set:Nn \l_@@_ln_t_fp
+          { - \l_@@_ln_c_fp / ( \l_@@_ln_a_fp ^ 2 + \l_@@_ln_b_fp ^ 2 ) }
+        \@@_ln_ends:nnnn { \l_@@_ln_a_fp * \l_@@_ln_t_fp }
+          { \l_@@_ln_b_fp * \l_@@_ln_t_fp }
+          { \l_@@_ln_x_fp - \l_@@_ln_b_fp }
+          { \l_@@_ln_y_fp + \l_@@_ln_a_fp }
+        \int_zero:N \l_@@_ln_k_int
       }
       {
-        \tc_object_fail:nen { bad-input }
-          { \tc_object_item:n { eq } } { expression }
+        \@@_bad:nn { eq } { expression }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{From a point and a direction}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ln_through:
+  {
+    \@@_arg_point:nNN { through } \l_@@_ln_mx_fp \l_@@_ln_my_fp
+    \tc_object_put:nV { _names } \l_@@_ob_names_tl
+  }
+\cs_new_protected:Npn \@@_ln_toward:nn #1#2
+  {
+    \int_zero:N \l_@@_ln_k_int
+    \@@_ln_ends:nnnn { \l_@@_ln_mx_fp } { \l_@@_ln_my_fp }
+      { \l_@@_ln_mx_fp + #1 } { \l_@@_ln_my_fp + #2 }
+  }
+\cs_new_protected:Npn \@@_ln_parallel:
+  {
+    \@@_ln_through:
+    \@@_arg_line:n { parallel-to }
+    \@@_ln_toward:nn { \l_@@_la_ux_fp } { \l_@@_la_uy_fp }
+  }
+% The second end is the foot of the perpendicular, unless the point is
+% on the line.
+\cs_new_protected:Npn \@@_ln_perpendicular:
+  {
+    \@@_ln_through:
+    \@@_arg_line:n { perpendicular-to }
+    \tc_object_if_ok:T { \@@_ln_drop: }
+  }
+\cs_new_protected:Npn \@@_ln_drop:
+  {
+    \fp_set_eq:NN \l_@@_ln_nx_fp \l_@@_ln_mx_fp
+    \fp_set_eq:NN \l_@@_ln_ny_fp \l_@@_ln_my_fp
+    \@@_la_foot:NN \l_@@_ln_nx_fp \l_@@_ln_ny_fp
+    \@@_ln_join:nn { \l_@@_la_a_fp } { \l_@@_la_b_fp }
+  }
+% From |m| to |n|, or in the direction |#1|, |#2| if they are the same.
+\cs_new_protected:Npn \@@_ln_join:nn #1#2
+  {
+    \fp_compare:nNnTF
+      {
+        abs ( \l_@@_ln_nx_fp - \l_@@_ln_mx_fp )
+        + abs ( \l_@@_ln_ny_fp - \l_@@_ln_my_fp )
+      }
+      < { 1e-9 }
+      { \@@_ln_toward:nn {#1} {#2} }
+      {
+        \@@_ln_ends:nnnn { \l_@@_ln_mx_fp } { \l_@@_ln_my_fp }
+          { \l_@@_ln_nx_fp } { \l_@@_ln_ny_fp }
+      }
+  }
+\cs_new_protected:Npn \@@_ln_slope:
+  {
+    \@@_ln_through:
+    \@@_arg_real:nN { slope } \l_@@_ln_t_fp
+    \@@_ln_toward:nn { 1 } { \l_@@_ln_t_fp }
+  }
+\cs_new_protected:Npn \@@_ln_angle:
+  {
+    \@@_ln_through:
+    \@@_arg_real:nN { angle } \l_@@_ln_t_fp
+    \@@_ln_toward:nn { cosd ( \l_@@_ln_t_fp ) } { sind ( \l_@@_ln_t_fp ) }
+  }
+\cs_new_protected:Npn \@@_ln_direction:
+  {
+    \@@_ln_through:
+    \@@_arg_vector:nNN { direction } \l_@@_ln_nx_fp \l_@@_ln_ny_fp
+    \fp_compare:nNnTF
+      { abs ( \l_@@_ln_nx_fp ) + abs ( \l_@@_ln_ny_fp ) } = { 0 }
+      { \@@_bad:nn { direction } { vector } }
+      { \@@_ln_toward:nn { \l_@@_ln_nx_fp } { \l_@@_ln_ny_fp } }
+  }
+\cs_new_protected:Npn \@@_ln_midperp:
+  {
+    \@@_points:n { midperp-of }
+    \@@_ps_keep:n { midperp-of }
+    \bool_lazy_and:nnTF
+      { \int_compare_p:nNn { \@@_ps_count: } = { 2 } }
+      { \fp_compare_p:nNn { \@@_len:nn { 1 } { 2 } } > { 0 } }
+      {
+        \fp_set:Nn \l_@@_ln_mx_fp { ( \@@_px:n { 1 } + \@@_px:n { 2 } ) / 2 }
+        \fp_set:Nn \l_@@_ln_my_fp { ( \@@_py:n { 1 } + \@@_py:n { 2 } ) / 2 }
+        \@@_ln_toward:nn { \@@_py:n { 1 } - \@@_py:n { 2 } }
+          { \@@_px:n { 2 } - \@@_px:n { 1 } }
+      }
+      { \@@_bad:nn { midperp-of } { point } }
+  }
+\cs_new_protected:Npn \@@_ln_field:
+  {
+    \@@_arg_line:n { _field }
+    \@@_ln_ends:nnnn { \l_@@_la_x_fp } { \l_@@_la_y_fp }
+      { \l_@@_la_xx_fp } { \l_@@_la_yy_fp }
+    \tc_object_if_ok:T
+      { \int_set:Nn \l_@@_ln_k_int { \seq_item:Nn \l_@@_ob_seq { 8 } } }
+    \tc_object_put:nV { _names } \l_@@_ob_names_tl
+  }
+%    \end{macrocode}
+%
+% \subsection{Bisectors and lines of a triangle}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ln_bisector:
+  {
+    \@@_points:n { bisects }
+    \@@_ps_keep:n { bisects }
+    \bool_lazy_all:nTF
+      {
+        { \int_compare_p:nNn { \@@_ps_count: } = { 3 } }
+        { \fp_compare_p:nNn { \@@_len:nn { 1 } { 2 } } > { 0 } }
+        { \fp_compare_p:nNn { \@@_len:nn { 2 } { 3 } } > { 0 } }
+      }
+      {
+        \str_if_eq:eeTF { \tc_object_item:n { side } } { external }
+          { \@@_ln_bisect_out:nnn { 2 } { 1 } { 3 } }
+          { \@@_ln_bisect_in:nnn { 2 } { 1 } { 3 } }
+      }
+      { \@@_bad:nn { bisects } { point } }
+  }
+\cs_new_protected:Npn \@@_ln_vertex:n #1
+  {
+    \fp_set:Nn \l_@@_ln_mx_fp { \@@_px:n {#1} }
+    \fp_set:Nn \l_@@_ln_my_fp { \@@_py:n {#1} }
+  }
+% The angle at |#1|. The inner bisector ends on the opposite side, which
+% it divides in the ratio of the two other sides.
+\cs_new_protected:Npn \@@_ln_bisect_in:nnn #1#2#3
+  {
+    \@@_ln_vertex:n {#1}
+    \fp_set:Nn \l_@@_ln_t_fp
+      { \@@_len:nn {#1} {#2} / ( \@@_len:nn {#1} {#2} + \@@_len:nn {#1} {#3} ) }
+    \fp_set:Nn \l_@@_ln_nx_fp
+      { \@@_px:n {#2} + \l_@@_ln_t_fp * ( \@@_px:n {#3} - \@@_px:n {#2} ) }
+    \fp_set:Nn \l_@@_ln_ny_fp
+      { \@@_py:n {#2} + \l_@@_ln_t_fp * ( \@@_py:n {#3} - \@@_py:n {#2} ) }
+    \@@_ln_join:nn { \@@_py:n {#2} - \@@_py:n {#1} }
+      { \@@_px:n {#1} - \@@_px:n {#2} }
+  }
+\cs_new_protected:Npn \@@_ln_bisect_out:nnn #1#2#3
+  {
+    \@@_ln_vertex:n {#1}
+    \fp_set:Nn \l_@@_ln_nx_fp
+      {
+        ( \@@_px:n {#2} - \@@_px:n {#1} ) / \@@_len:nn {#1} {#2}
+        - ( \@@_px:n {#3} - \@@_px:n {#1} ) / \@@_len:nn {#1} {#3}
+      }
+    \fp_set:Nn \l_@@_ln_ny_fp
+      {
+        ( \@@_py:n {#2} - \@@_py:n {#1} ) / \@@_len:nn {#1} {#2}
+        - ( \@@_py:n {#3} - \@@_py:n {#1} ) / \@@_len:nn {#1} {#3}
+      }
+    \fp_compare:nNnTF
+      { abs ( \l_@@_ln_nx_fp ) + abs ( \l_@@_ln_ny_fp ) } < { 1e-9 }
+      {
+        \@@_ln_toward:nn { \@@_py:n {#2} - \@@_py:n {#1} }
+          { \@@_px:n {#1} - \@@_px:n {#2} }
+      }
+      { \@@_ln_toward:nn { \l_@@_ln_nx_fp } { \l_@@_ln_ny_fp } }
+  }
+% The line of Euler goes from the circumcentre to the orthocentre. The
+% others start at a vertex, given by its name or its number.
+\cs_new_protected:Npn \@@_ln_triangle:
+  {
+    \@@_arg_triangle:n { triangle }
+    \tc_object_if_ok:T
+      {
+        \tl_set:Ne \l_@@_ln_tl { \tc_object_item:n { which } }
+        \str_if_eq:VnTF \l_@@_ln_tl { euler }
+          { \@@_ln_euler: }
+          { \@@_ln_at: }
+      }
+  }
+\cs_new_protected:Npn \@@_ln_euler:
+  {
+    \@@_tri_point:nNN { circumcenter } \l_@@_ln_mx_fp \l_@@_ln_my_fp
+    \@@_tri_point:nNN { orthocenter } \l_@@_ln_nx_fp \l_@@_ln_ny_fp
+    \fp_compare:nNnTF
+      {
+        abs ( \l_@@_ln_nx_fp - \l_@@_ln_mx_fp )
+        + abs ( \l_@@_ln_ny_fp - \l_@@_ln_my_fp )
+      }
+      < { 1e-9 }
+      { \tc_object_fail:nn { no-solution } { euler } }
+      { \@@_ln_join:nn { 1 } { 0 } }
+  }
+\cs_new_protected:Npn \@@_ln_at:
+  {
+    \int_zero:N \l_@@_ln_int
+    \tl_set:Ne \l_@@_ln_val_tl { \tc_object_item:n { at } }
+    \tl_set:Ne \l_@@_ln_val_tl { \tl_to_str:V \l_@@_ln_val_tl }
+    \int_step_inline:nn { 3 }
+      {
+        \bool_lazy_any:nT
+          {
+            { \str_if_eq_p:Vn \l_@@_ln_val_tl {##1} }
+            {
+              \str_if_eq_p:ee { \l_@@_ln_val_tl }
+                { \seq_item:Nn \l_@@_ps_name_seq {##1} }
+            }
+            {
+              \bool_lazy_and_p:nn
+                { \str_if_eq_p:ee { \seq_item:Nn \l_@@_ps_name_seq {##1} } { } }
+                {
+                  \str_if_eq_p:ee { \l_@@_ln_val_tl } { \int_to_Alph:n {##1} }
+                }
+            }
+          }
+          { \int_set:Nn \l_@@_ln_int {##1} }
+      }
+    \tl_if_empty:NTF \l_@@_ln_val_tl
+      { \tc_object_fail:nn { missing-key } { at } }
+      {
+        \int_case:nnF \l_@@_ln_int
+          {
+            { 1 } { \@@_ln_cevian:nnn { 1 } { 2 } { 3 } }
+            { 2 } { \@@_ln_cevian:nnn { 2 } { 1 } { 3 } }
+            { 3 } { \@@_ln_cevian:nnn { 3 } { 1 } { 2 } }
+          }
+          { \@@_bad:nn { at } { vertex } }
+      }
+  }
+\cs_new_protected:Npn \@@_ln_cevian:nnn #1#2#3
+  {
+    \str_case:Vn \l_@@_ln_tl
+      {
+        { internal-bisector } { \@@_ln_bisect_in:nnn {#1} {#2} {#3} }
+        { external-bisector } { \@@_ln_bisect_out:nnn {#1} {#2} {#3} }
+        { median }
+          {
+            \@@_ln_vertex:n {#1}
+            \fp_set:Nn \l_@@_ln_nx_fp
+              { ( \@@_px:n {#2} + \@@_px:n {#3} ) / 2 }
+            \fp_set:Nn \l_@@_ln_ny_fp
+              { ( \@@_py:n {#2} + \@@_py:n {#3} ) / 2 }
+            \@@_ln_join:nn { 1 } { 0 }
+          }
+        { altitude }
+          {
+            \@@_ln_vertex:n {#1}
+            \fp_set:Nn \l_@@_la_a_fp { \@@_py:n {#3} - \@@_py:n {#2} }
+            \fp_set:Nn \l_@@_la_b_fp { \@@_px:n {#2} - \@@_px:n {#3} }
+            \fp_set:Nn \l_@@_la_c_fp
+              {
+                - \l_@@_la_a_fp * \@@_px:n {#2}
+                - \l_@@_la_b_fp * \@@_py:n {#2}
+              }
+            \@@_ln_drop:
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Tangents}
+%
+%    \begin{macrocode}
+% The contacts go by $x$, then by $y$, and |index| takes one of them.
+\cs_new_protected:Npn \@@_ln_tangent:
+  {
+    \@@_arg_circle:n { tangent-to }
+    \@@_ln_through:
+    \seq_clear:N \l_@@_pt_seq
+    \fp_set:Nn \l_@@_ln_nx_fp { \l_@@_ln_mx_fp - \l_@@_ca_x_fp }
+    \fp_set:Nn \l_@@_ln_ny_fp { \l_@@_ln_my_fp - \l_@@_ca_y_fp }
+    \tc_object_if_ok:T
+      {
+        \fp_set:Nn \l_@@_ln_err_fp
+          { ( \l_@@_ln_nx_fp ^ 2 + \l_@@_ln_ny_fp ^ 2 ) / \l_@@_ca_r_fp ^ 2 }
+        \fp_compare:nNnTF { abs ( \l_@@_ln_err_fp - 1 ) } < { 1e-9 }
+          { \@@_pt_found:nn { \l_@@_ln_mx_fp } { \l_@@_ln_my_fp } }
+          {
+            \fp_compare:nNnT \l_@@_ln_err_fp > { 1 }
+              { \@@_ln_contact:n { + } \@@_ln_contact:n { - } }
+          }
+        \@@_ln_contacts:
+        \tc_object_if_ok:T
+          {
+            \@@_ln_join:nn { - \l_@@_ln_ny_fp + \l_@@_ca_y_fp }
+              { \l_@@_ln_nx_fp - \l_@@_ca_x_fp }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ln_contact:n #1
+  {
+    \@@_pt_found:nn
+      {
+        \l_@@_ca_x_fp + ( \l_@@_ln_nx_fp
+          #1 sqrt ( \l_@@_ln_err_fp - 1 ) * \l_@@_ln_ny_fp )
+        / \l_@@_ln_err_fp
+      }
+      {
+        \l_@@_ca_y_fp + ( \l_@@_ln_ny_fp
+          #1 ( - sqrt ( \l_@@_ln_err_fp - 1 ) ) * \l_@@_ln_nx_fp )
+        / \l_@@_ln_err_fp
+      }
+  }
+\cs_new_protected:Npn \@@_ln_contacts:
+  {
+    \@@_sort_points:N \l_@@_pt_seq
+    \seq_if_empty:NTF \l_@@_pt_seq
+      {
+        \tc_object_fail:ne { no-solution }
+          { \tc_object_item:n { tangent-to } }
+      }
+      {
+        \@@_arg_index:nN { \seq_count:N \l_@@_pt_seq } \l_@@_ln_int
+        \tc_object_if_ok:T
+          {
+            \tl_set:Ne \l_@@_ln_tl
+              { \seq_item:Nn \l_@@_pt_seq \l_@@_ln_int }
+            \fp_set:Nn \l_@@_ln_nx_fp { \exp_after:wN \use_i:nn \l_@@_ln_tl }
+            \fp_set:Nn \l_@@_ln_ny_fp { \exp_after:wN \use_ii:nn \l_@@_ln_tl }
+            \@@_put_point:nnn { contacts }
+              { \l_@@_ln_nx_fp } { \l_@@_ln_ny_fp }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ln_tangent_parallel:
+  {
+    \@@_arg_circle:n { tangent-to }
+    \@@_arg_line:n { parallel-to }
+    \tc_object_if_ok:T
+      {
+        \seq_clear:N \l_@@_pt_seq
+        \fp_set:Nn \l_@@_ln_t_fp
+          {
+            \l_@@_ca_r_fp
+            / sqrt ( \l_@@_la_a_fp ^ 2 + \l_@@_la_b_fp ^ 2 )
+          }
+        \@@_pt_found:nn { \l_@@_ca_x_fp + \l_@@_ln_t_fp * \l_@@_la_a_fp }
+          { \l_@@_ca_y_fp + \l_@@_ln_t_fp * \l_@@_la_b_fp }
+        \@@_pt_found:nn { \l_@@_ca_x_fp - \l_@@_ln_t_fp * \l_@@_la_a_fp }
+          { \l_@@_ca_y_fp - \l_@@_ln_t_fp * \l_@@_la_b_fp }
+        \@@_ln_contacts:
+        \fp_set_eq:NN \l_@@_ln_mx_fp \l_@@_ln_nx_fp
+        \fp_set_eq:NN \l_@@_ln_my_fp \l_@@_ln_ny_fp
+        \@@_ln_toward:nn { \l_@@_la_ux_fp } { \l_@@_la_uy_fp }
       }
   }
 %</code>

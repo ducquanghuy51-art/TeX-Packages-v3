@@ -1,48 +1,100 @@
+# Kiểu nhập: `forms.<tên> = "khóa phải có ; khóa có thể thêm"`. Bộ khóa đã viết phải khớp đúng một kiểu.
+# `by`: khóa chọn kiểu nhập. `choices`: giá trị riêng của đối tượng. `own`: khóa do đối tượng tự kiểm.
+# `shared`: các tệp dùng chung nạp sau `common`.
+# `input` là hợp của các kiểu nhập (luật K9). `only = "draw"`: chỉ có lệnh Draw.
 name      = "fastgeo"
 prefix    = "Geo"
 meaning   = "Hình học phẳng và không gian (điểm, đường, tròn, tam giác, đa giác, conic, biến hình, khối)"
 draw      = true
+shared    = ["shape"]
 tolerance = 1e-6
 
 [objects.Point]
 module  = "point"
-meaning = "Điểm trong mặt phẳng, trung điểm, khoảng cách tới gốc"
-input   = ["coords!"]
-solve   = { keys = [], fields = { x = "real", y = "real", distance = "real", midpoint = "point" } }
-draw    = { keys = [], reads = ["x", "y"] }
+meaning = "Điểm trong mặt phẳng: tọa độ, dựng hình, giao điểm, điểm đặc biệt của tam giác"
+input   = ["coords", "radius", "angle", "center", "midpoint-of", "centroid-of", "weights", "divides", "ratio", "parallelogram-of", "foot-of", "onto", "meet", "index", "other-than", "triangle", "which"]
+solve   = { keys = [], fields = { x = "real", y = "real", coords = "point", distance = "real", midpoint = "point" } }
+draw    = { keys = ["labels", "label-position"], reads = ["x", "y"] }
 limits  = {}
 uses    = []
 order_example = { coords = "{(1, 2)}" }
 
+[objects.Point.choices]
+which = ["centroid", "circumcenter", "incenter", "orthocenter", "nine-point", "excenter-a", "excenter-b", "excenter-c", "gergonne", "nagel", "symmedian"]
+
+[objects.Point.forms]
+coords = "coords"
+polar = "radius, angle ; center"
+midpoint = "midpoint-of"
+centroid = "centroid-of ; weights"
+divide = "divides, ratio"
+parallelogram = "parallelogram-of"
+foot = "foot-of, onto"
+intersection = "meet ; index, other-than"
+triangle-point = "triangle, which"
+
 [objects.Line]
 module  = "line"
 meaning = "Đường thẳng, đoạn thẳng, tia và vectơ"
-input   = ["points", "eq"]
-solve   = { keys = [], fields = { a = "real", b = "real", c = "real", slope = "real", length = "real", angle = "real" } }
-draw    = { keys = [], reads = ["a", "b", "c"] }
+own     = ["at"]
+input   = ["points", "eq", "through", "parallel-to", "perpendicular-to", "slope", "angle", "direction", "bisects", "side", "midperp-of", "tangent-to", "index", "triangle", "which", "at"]
+solve   = { keys = [], fields = { a = "real", b = "real", c = "real", slope = "real", length = "real", angle = "real", midpoint = "point", contacts = "point" } }
+draw    = { keys = ["extent", "labels"], reads = ["a", "b", "c"] }
 limits  = {}
 uses    = []
 order_example = { points = "{(0,0), (3,4)}" }
 
+[objects.Line.choices]
+which = ["euler", "altitude", "median", "internal-bisector", "external-bisector"]
+side = ["internal", "external"]
+
+[objects.Line.forms]
+points = "points"
+equation = "eq"
+parallel = "through, parallel-to"
+perpendicular = "through, perpendicular-to"
+slope = "through, slope"
+angle = "through, angle"
+direction = "through, direction"
+bisector = "bisects ; side"
+perpendicular-bisector = "midperp-of"
+tangent = "tangent-to, through ; index"
+tangent-parallel = "tangent-to, parallel-to ; index"
+triangle-line = "triangle, which ; at"
+
 [objects.Circle]
 module  = "circle"
-meaning = "Đường tròn theo tâm và bán kính hoặc qua các điểm; phương tích của gốc tọa độ"
-input   = ["center", "radius", "points"]
-solve   = { keys = [], fields = { center = "point", radius = "real", area = "real", circumference = "real", power = "real" } }
-draw    = { keys = [], reads = ["center", "radius"] }
+meaning = "Đường tròn theo tâm, qua các điểm, theo phương trình hoặc gắn với tam giác"
+input   = ["center", "radius", "through", "points", "diameter", "eq", "triangle", "which"]
+solve   = { keys = [], fields = { center = "point", radius = "real", area = "real", circumference = "real", power = "real", eq = "text" } }
+draw    = { keys = ["labels", "fill"], reads = ["center", "radius"] }
 limits  = {}
 uses    = []
 order_example = { center = "{(0, 0)}", radius = "5" }
 
+[objects.Circle.choices]
+which = ["circumcircle", "incircle", "nine-point", "excircle-a", "excircle-b", "excircle-c"]
+
+[objects.Circle.forms]
+center-radius = "center, radius"
+center-through = "center, through"
+points = "points"
+diameter = "diameter"
+equation = "eq"
+triangle-circle = "triangle, which"
+
 [objects.Triangle]
 module  = "triangle"
-meaning = "Tam giác và các tâm đặc biệt"
-input   = ["points!"]
-solve   = { keys = [], fields = { area = "real", perimeter = "real", sides = "list<real>", angles = "list<real>", circumcenter = "point", incenter = "point", orthocenter = "point", centroid = "point" } }
-draw    = { keys = [], reads = ["area", "centroid"] }
+meaning = "Tam giác, số đo và các tâm đặc biệt"
+input   = ["points"]
+solve   = { keys = [], fields = { area = "real", perimeter = "real", semiperimeter = "real", sides = "list<real>", angles = "list<real>", circumradius = "real", inradius = "real", circumcenter = "point", incenter = "point", orthocenter = "point", centroid = "point", nine-point = "point" } }
+draw    = { keys = ["labels", "fill"], reads = ["area", "centroid"] }
 limits  = {}
 uses    = []
 order_example = { points = "{(0,0), (3,0), (0,4)}" }
+
+[objects.Triangle.forms]
+points = "points"
 
 [objects.Polygon]
 module  = "polygon"
@@ -66,13 +118,23 @@ order_example = { center = "{(0, 0)}", geo-params = "{3, 2}" }
 
 [objects.Transform]
 module  = "transform"
-meaning = "Ảnh của một điểm qua phép tịnh tiến, quay, đối xứng hoặc vị tự"
-input   = ["target-obj!", "kind", "geo-params", "center"]
-solve   = { keys = [], fields = { image = "point", matrix = "list<real>" } }
-draw    = { keys = [], reads = ["image"] }
+meaning = "Ảnh của điểm, đường thẳng, đường tròn hoặc tam giác qua một phép biến hình"
+by      = "kind"
+input   = ["kind", "object", "vector", "center", "angle", "axis", "ratio"]
+solve   = { keys = [], fields = { image = "text", matrix = "list<real>" } }
+draw    = { keys = ["labels"], reads = ["image"] }
 limits  = {}
 uses    = []
-order_example = { target-obj = "{(1, 2)}", geo-params = "{2, 3}" }
+order_example = { kind = "translation", object = "{(1, 2)}", vector = "{(2, 3)}" }
+
+[objects.Transform.forms]
+translation = "object, vector"
+rotation = "object, center, angle"
+line-reflection = "object, axis"
+point-reflection = "object, center"
+glide-reflection = "object, axis, vector"
+homothety = "object, center, ratio"
+spiral = "object, center, angle, ratio"
 
 [objects.Solid]
 module  = "solid"
@@ -83,3 +145,24 @@ draw    = { keys = [], reads = ["volume", "surface-area"] }
 limits  = {}
 uses    = []
 order_example = { center-3d = "{0, 0, 0}", radius = "3" }
+
+[objects.Mark]
+module  = "mark"
+meaning = "Dấu trên hình: góc, góc vuông, đoạn bằng nhau, song song, độ dài, nhãn"
+only    = "draw"
+by      = "kind"
+own     = ["at"]
+input   = ["kind", "points", "label", "radius", "count", "reflex", "segments", "offset", "at"]
+solve   = { keys = [], fields = {} }
+draw    = { keys = [], reads = [] }
+limits  = {}
+uses    = []
+order_example = { kind = "right-angle", points = "{(1,0), (0,0), (0,1)}" }
+
+[objects.Mark.forms]
+angle = "points ; label, radius, count, reflex"
+right-angle = "points ; radius"
+equal = "segments ; count"
+parallel = "segments ; count"
+length = "points ; label, offset"
+label = "at, label"

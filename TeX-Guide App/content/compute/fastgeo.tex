@@ -38,21 +38,21 @@ Diện tích: $\GeoPrint{from=p.area}$ (đơn vị diện tích).
 Tâm sai $e = \GeoPrint{from=e.eccentricity}$.
 
 \begin{center}\GeoDrawConic{id=e}\end{center}
-%# Transform | Ảnh của một điểm qua phép tịnh tiến, quay, đối xứng hoặc vị tự, kèm hình. Chọn phép bằng khóa kind.
+%# Transform | Ảnh của điểm, đường thẳng, đường tròn hoặc tam giác qua bảy phép biến hình, kèm hình. Chọn phép bằng khóa kind.
 %! Transform: Ảnh của điểm qua phép tịnh tiến
-\GeoSolveTransform{id=t, target-obj={(2, -1)}, geo-params={3, 4}}
+\GeoSolveTransform{id=t, kind=translation, object={(2, -1)}, vector={(3, 4)}}
 Tịnh tiến $M(2;-1)$ theo $\vec v=(3;4)$ được $M'\GeoPrint{from=t.image}$.
 
 \begin{center}\GeoDrawTransform{id=t}\end{center}
 %! Transform: Ảnh của điểm qua phép quay
-%> geo-params là góc quay tính bằng độ, dương khi ngược chiều kim đồng hồ.
-\GeoSolveTransform{id=q, kind=rotate, target-obj={(4, 1)}, center={(1, 1)}, geo-params=60}
+%> angle là góc quay tính bằng độ, dương khi ngược chiều kim đồng hồ.
+\GeoSolveTransform{id=q, kind=rotation, object={(4, 1)}, center={(1, 1)}, angle=60}
 Quay $M(4;1)$ quanh $I(1;1)$ góc $60^\circ$ được $M'\GeoPrint{from=q.image}$.
 
 \begin{center}\GeoDrawTransform{id=q}\end{center}
 %! Transform: Ảnh của điểm qua phép đối xứng trục
-%> geo-params là ba hệ số của trục, ở đây là x - 2y + 2 = 0.
-\GeoSolveTransform{id=s, kind=reflect, target-obj={(3, 0)}, geo-params={1, -2, 2}}
+%> Trục là một đường thẳng: viết phương trình, hai điểm, hoặc tên đường đã giải.
+\GeoSolveTransform{id=s, kind=line-reflection, object={(3, 0)}, axis={x - 2y + 2 = 0}}
 Ảnh của $M(3;0)$ là $M'\GeoPrint{from=s.image}$.
 
 \begin{center}\GeoDrawTransform{id=s}\end{center}
@@ -63,3 +63,20 @@ $V \approx \GeoPrint{from=s.volume, decimals=2}$,
 $S \approx \GeoPrint{from=s.surface-area, decimals=2}$.
 
 \begin{center}\GeoDrawSolid{id=s}\end{center}
+%# Mark | Dấu vẽ thêm lên hình: góc, góc vuông, đoạn bằng nhau, song song, độ dài, nhãn. Chỉ có lệnh vẽ.
+%! Mark: Tam giác, đường cao và đường tròn ngoại tiếp
+%> Các lệnh vẽ đặt trong TCFigure dùng chung một hệ trục.
+\GeoSolveTriangle{id=T, points={A = (0, 4), B = (-2, 0), C = (4, 0)}}
+\GeoSolveLine{id=h, through=A, perpendicular-to={B, C}}
+\GeoSolvePoint{id=H, foot-of=A, onto={B, C}}
+\GeoSolveCircle{id=O, triangle=T, which=circumcircle}
+Trực tâm là $\GeoPrint{from=T.orthocenter}$.
+
+\begin{center}
+\begin{TCFigure}[grid]
+  \GeoDrawCircle{id=O}
+  \GeoDrawTriangle{id=T, labels}
+  \GeoDrawLine{id=h, extent=line}
+  \GeoDrawMark{kind=right-angle, points={A, H, C}}
+\end{TCFigure}
+\end{center}

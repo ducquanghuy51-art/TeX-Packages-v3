@@ -15,6 +15,7 @@ from pathlib import Path
 import images
 import oracle
 import tcgen
+from tcgen import object_forms
 from texrun import LIBRARY, TEMPLATES, compile_tex, discover, load_keys, load_package, run, tex_env
 
 ENGINES = ("pdftex", "xetex", "luatex")
@@ -25,6 +26,7 @@ KEY_TYPES = {
     "int", "rat", "real", "bool", "choice", "id", "ref", "macro", "expr", "text", "point",
     "list<int>", "list<rat>", "list<real>", "list<text>", "list<point>", "list<expr>",
     "map<int>", "map<rat>", "map<real>", "map<text>",
+    "obj", "obj<Point>", "obj<Line>", "obj<Circle>", "obj<Triangle>", "list<obj>",
 }
 KEBAB = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 BANNED_NAME = re.compile(r"(^|-)(batch|phase|m1|v2|new|old|extra|misc|tmp)($|-)")
@@ -112,9 +114,10 @@ def _package_commands(manifest):
     prefix = manifest.get("prefix", "")
     cmds = []
     for obj, spec in manifest.get("objects", {}).items():
-        cmds.append(f"{prefix}Define{obj}")
-        if "solve" in spec:
-            cmds.append(f"{prefix}Solve{obj}")
+        if spec.get("only") != "draw":
+            cmds.append(f"{prefix}Define{obj}")
+            if "solve" in spec:
+                cmds.append(f"{prefix}Solve{obj}")
         if "draw" in spec:
             cmds.append(f"{prefix}Draw{obj}")
     return cmds
@@ -259,7 +262,7 @@ def rule_A4(report, root, manifest, keys):
     call_re = re.compile(rf"\\{re.escape(name)}_([a-z0-9-]+)_[a-z_]+:")
     for obj, spec in manifest.get("objects", {}).items():
         mod = spec.get("module", "")
-        allowed = {mod, "common", "msg", *spec.get("uses", [])}
+        allowed = {mod, "common", "msg", *manifest.get("shared", []), *spec.get("uses", [])}
         path = root / "src" / f"{name}-{mod}.dtx"
         if not path.is_file():
             continue
@@ -348,6 +351,21 @@ def rule_K8(report, root, manifest, keys):
     report.remind("K8", root.name, "thứ tự ưu tiên khóa do lõi kiểm")
 
 
+def rule_K9(report, root, manifest, keys):
+    """Kiểu nhập: `input` là hợp của các kiểu; không kiểu nào lẫn với kiểu khác."""
+    for obj, spec in manifest.get("objects", {}).items():
+        forms = object_forms(spec)
+        if not forms:
+            continue
+        union = {k for _, need, other in forms for k in need + other}
+        if union != set(spec.get("input", [])):
+            report.add("K9", root.name, f"`input` của `{obj}` khác hợp các kiểu nhập: {sorted(union ^ set(spec['input']))}")
+        for i, (name, need, other) in enumerate(forms):
+            for name2, need2, other2 in forms[i + 1:]:
+                if not spec.get("by") and set(need) | set(need2) <= (set(need) | set(other)) & (set(need2) | set(other2)):
+                    report.add("K9", root.name, f"`{obj}`: hai kiểu nhập lẫn nhau `{name}`, `{name2}`")
+
+
 # ---------------------------------------------------------------------------
 # Luật đối tượng (O1–O8)
 # ---------------------------------------------------------------------------
@@ -360,7 +378,7 @@ def rule_O1(report, root, manifest, keys):
         mod = spec.get("module", "")
         if not (root / "src" / f"{name}-{mod}.dtx").is_file():
             report.add("O1", root.name, f"thiếu src/{name}-{mod}.dtx cho `{obj}`")
-        if not (root / "oracle" / f"{mod}.py").is_file():
+        if spec.get("only") != "draw" and not (root / "oracle" / f"{mod}.py").is_file():
             report.add("O1", root.name, f"thiếu oracle/{mod}.py cho `{obj}`")
         if not list((root / "testfiles").glob(f"{mod}-*.lvt")):
             report.add("O1", root.name, f"thiếu testfiles/{mod}-NN.lvt cho `{obj}`")
@@ -453,7 +471,7 @@ def rule_E2(report, root, manifest, keys):
     name = manifest.get("name", "")
     for obj, spec in manifest.get("objects", {}).items():
         fields = spec.get("solve", {}).get("fields", {})
-        has_real = any(t in ("real", "list<real>", "map<real>") for t in fields.values())
+        has_real = spec.get("only") == "draw" or any(t in ("real", "list<real>", "map<real>") for t in fields.values())
         if has_real:
             continue
         path = root / "src" / f"{name}-{spec.get('module', '')}.dtx"
@@ -668,7 +686,7 @@ RULES = {
     "G1": rule_G1, "G2": rule_G2, "G3": rule_G3, "G4": rule_G4, "G5": rule_G5, "G6": rule_G6, "G7": rule_G7,
     "A1": rule_A1, "A2": rule_A2, "A3": rule_A3, "A4": rule_A4, "A5": rule_A5,
     "S1": rule_S1, "S2": rule_S2, "S3": rule_S3, "S4": rule_S4, "S5": rule_S5, "S6": rule_S6, "S7": rule_S7,
-    "K1": rule_K1, "K2": rule_K2, "K3": rule_K3, "K4": rule_K4, "K5": rule_K5, "K6": rule_K6, "K7": rule_K7, "K8": rule_K8,
+    "K1": rule_K1, "K2": rule_K2, "K3": rule_K3, "K4": rule_K4, "K5": rule_K5, "K6": rule_K6, "K7": rule_K7, "K8": rule_K8, "K9": rule_K9,
     "O1": rule_O1, "O2": rule_O2, "O3": rule_O3, "O4": rule_O4, "O5": rule_O5, "O6": rule_O6, "O7": rule_O7, "O8": rule_O8,
     "E1": rule_E1, "E2": rule_E2, "E3": rule_E3, "E4": rule_E4,
     "P1": rule_P1, "P2": rule_P2, "P3": rule_P3, "P4": rule_P4, "P5": rule_P5, "P6": rule_P6, "P7": rule_P7, "P8": rule_P8, "P9": rule_P9,

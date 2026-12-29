@@ -1,0 +1,76 @@
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage{fastgeo}
+\GeoSetup{ locale = en }
+\begin{document}
+\START
+\TEST{Line forms}{
+  \GeoSolveTriangle{id=T, points={A = (0, 4), B = (-2, 0), C = (4, 0)}}
+  \GeoSolveCircle{id=O, center={(0, 0)}, radius=5}
+  \GeoSolveLine{id=l1, through=A, parallel-to={B, C}}
+  \GeoSolveLine{id=l2, through=A, perpendicular-to={B, C}}
+  \GeoSolveLine{id=l3, through=A, slope=1/2}
+  \GeoSolveLine{id=l4, through=A, angle=135}
+  \GeoSolveLine{id=l5, through=A, direction={(2, 1)}}
+  \GeoSolveLine{id=l6, bisects={B, A, C}}
+  \GeoSolveLine{id=l7, bisects={B, A, C}, side=external}
+  \GeoSolveLine{id=l8, midperp-of={A, B}}
+  \GeoSolveLine{id=l9, eq={3x - 2y + 6 = 0}}
+  \TYPE{\GeoVal{l1.eq}}
+  \TYPE{\GeoVal{l1.length}}
+  \TYPE{\GeoVal{l2.eq}}
+  \TYPE{\GeoVal{l2.length}}
+  \TYPE{\GeoVal{l3.eq}}
+  \TYPE{\GeoVal{l3.length}}
+  \TYPE{\GeoVal{l4.eq}}
+  \TYPE{\GeoVal{l4.length}}
+  \TYPE{\GeoVal{l5.eq}}
+  \TYPE{\GeoVal{l5.length}}
+  \TYPE{\GeoVal{l6.eq}}
+  \TYPE{\GeoVal{l6.length}}
+  \TYPE{\GeoVal{l7.eq}}
+  \TYPE{\GeoVal{l7.length}}
+  \TYPE{\GeoVal{l8.eq}}
+  \TYPE{\GeoVal{l8.length}}
+  \TYPE{\GeoVal{l9.eq}}
+  \TYPE{\GeoVal{l9.length}}
+  \TYPE{\GeoVal{l2.midpoint}}
+  \TYPE{\GeoVal{l2.angle}}
+  \TYPE{\GeoVal{l1.angle}}
+}
+\TEST{Line tangents}{
+  \GeoSolveLine{id=t1, tangent-to=O, through={(7, 1)}}
+  \GeoSolveLine{id=t2, tangent-to=O, through={(7, 1)}, index=2}
+  \GeoSolveLine{id=t3, tangent-to=O, through={(3, 4)}}
+  \GeoSolveLine{id=t4, tangent-to=O, parallel-to={3x + 4y = 0}, index=2}
+  \TYPE{\GeoVal{t1.eq}}
+  \TYPE{\GeoVal{t1.contacts}}
+  \TYPE{\GeoVal{t2.eq}}
+  \TYPE{\GeoVal{t2.contacts}}
+  \TYPE{\GeoVal{t3.eq}}
+  \TYPE{\GeoVal{t3.contacts}}
+  \TYPE{\GeoVal{t4.eq}}
+  \TYPE{\GeoVal{t4.contacts}}
+}
+\TEST{Line of a triangle}{
+  \GeoSolveLine{id=s1, triangle=T, which=altitude, at=B}
+  \GeoSolveLine{id=s2, triangle=T, which=median, at=C}
+  \GeoSolveLine{id=s3, triangle=T, which=internal-bisector, at=1}
+  \GeoSolveLine{id=s4, triangle=T, which=external-bisector, at=A}
+  \GeoSolveLine{id=s5, triangle=T, which=euler}
+  \TYPE{\GeoVal{s1.eq}}
+  \TYPE{\GeoVal{s2.eq}}
+  \TYPE{\GeoVal{s3.eq}}
+  \TYPE{\GeoVal{s4.eq}}
+  \TYPE{\GeoVal{s5.eq}}
+  \TYPE{\GeoVal{s1.length}}
+}
+\TEST{Line errors}{
+  \GeoSetup{ on-error = warning }
+  \GeoSolveLine{id=e1, tangent-to=O, through={(1, 1)}}
+  \GeoSolveLine{id=e2, triangle=T, which=median}
+  \GeoSolveLine{id=e3, triangle=T, which=median, at=D}
+  \GeoSolveLine{id=e4, points={A, A}}
+  \GeoSolveLine{id=e5, points={A, C}, slope=2}
+}
+\END

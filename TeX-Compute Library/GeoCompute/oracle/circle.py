@@ -1,94 +1,94 @@
 """Oracle của Circle (fastgeo). Viết từ định nghĩa toán, không từ mã TeX (luật T11)."""
 import math
-import re
 import sys
-from fractions import Fraction
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from oracle import Fail, cli  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _geo as g  # noqa: E402
+from _geo import Fail, cli, fmt, keys, num, pair, point  # noqa: E402,F401
 
 OBJECT = "Circle"
 COMMAND = "GeoSolveCircle"
-FIELDS = ["center", "radius", "area", "circumference", "power"]
-_PT = re.compile(r"\(([^(),]+),([^(),]+)\)")
+FIELDS = ["center", "radius", "area", "circumference", "power", "eq"]
+WHICH = ["circumcircle", "incircle", "nine-point", "excircle-a", "excircle-b", "excircle-c"]
 
-def _fmt(x):
-    v = round(x, 6)
-    if v == 0:
-        return "0"
-    s = f"{v:.6f}".rstrip("0").rstrip(".")
-    return "0" if s in ("", "-0") else s
 
-def _num(t):
-    """Số nguyên, thập phân hoặc phân số."""
-    try:
-        return float(Fraction(str(t).replace(" ", "")))
-    except (ValueError, ZeroDivisionError):
-        raise Fail("bad-input")
-
-def _pts(raw):
-    return [(_num(x), _num(y)) for x, y in _PT.findall(str(raw or ""))]
-
-def _circum(pts):
-    """Giao hai đường trung trực: giải hệ 2x2 bằng quy tắc Cramer."""
-    (x1, y1), (x2, y2), (x3, y3) = pts
-    a1, b1, c1 = x2 - x1, y2 - y1, (x2 * x2 + y2 * y2 - x1 * x1 - y1 * y1) / 2
-    a2, b2, c2 = x3 - x1, y3 - y1, (x3 * x3 + y3 * y3 - x1 * x1 - y1 * y1) / 2
-    det = a1 * b2 - a2 * b1
-    if abs(det) < 1e-9:
-        raise Fail("bad-input")
-    return (c1 * b2 - c2 * b1) / det, (a1 * c2 - a2 * c1) / det
-
-def solve(center=None, radius=None, points=None):
-    cen = _pts(center) if center is not None else [(0.0, 0.0)]
-    if len(cen) != 1:
-        raise Fail("bad-input")
-    (cx, cy), pts = cen[0], _pts(points)
-    if radius is not None:
-        r = float(Fraction(str(radius).strip()))
-    elif len(pts) >= 3:
-        cx, cy = _circum(pts[:3])
-        r = math.dist((cx, cy), pts[0])
-    elif pts:
-        if len(pts) == 2 and center is None:
-            cx, cy = (pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2
-        r = math.dist((cx, cy), pts[0])
+def solve(**k):
+    if "center" in k:
+        z = point(k["center"])
+        r = num(k["radius"]) if "radius" in k else abs(point(k["through"]) - z)
+    elif "points" in k:
+        ps = g.triangle(k["points"])
+        z = g.circumcenter(*ps)
+        r = abs(ps[0] - z)
+    elif "diameter" in k:
+        p, q = g.line(k["diameter"])
+        z, r = (p + q) / 2, abs(p - q) / 2
+    elif "_circle" in k:
+        x, y, r2 = k["_circle"]
+        z, r = complex(x, y), math.sqrt(r2)
     else:
-        r = 1.0
+        a, b, c = g.triangle(k["triangle"])
+        which = k["which"]
+        if which == "circumcircle":
+            z = g.circumcenter(a, b, c)
+            r = abs(a - z)
+        elif which == "nine-point":
+            z = g.center("nine-point", a, b, c)
+            r = abs((a + b) / 2 - z)
+        else:  # tiếp xúc cạnh BC nên bán kính là khoảng cách từ tâm tới BC
+            z = g.center("incenter" if which == "incircle" else "excenter-" + which[-1], a, b, c)
+            r = abs(z - g.foot(z, b, c))
     if r <= 0:
         raise Fail("bad-input")
     return {
-        "center": f"({_fmt(cx)},{_fmt(cy)})",
-        "radius": _fmt(r),
-        "area": _fmt(math.pi * r * r),
-        "circumference": _fmt(2.0 * math.pi * r),
-        "power": _fmt(cx * cx + cy * cy - r * r),
+        "center": pair(z), "radius": fmt(r), "area": fmt(math.pi * r * r), "circumference": fmt(2 * math.pi * r),
+        "power": fmt(abs(z) ** 2 - r * r), "eq": k["eq"] if "eq" in k else g.circle_text(z, r),
     }
 
 
-def keys(inputs):
-    return ", ".join(f"{k} = {{{v}}}" for k, v in inputs.items())
+def keys(inputs):  # noqa: F811
+    return g.keys({k: v for k, v in inputs.items() if not k.startswith("_")})
+
+
+def general(x, y, r2):
+    """Phương trình khai triển x^2 + y^2 - 2ax - 2by + c = 0."""
+    term = lambda v, name: f" {'-' if v < 0 else '+'} {abs(v)}{name}"
+    return {"eq": f"x^2 + y^2{term(-2 * x, 'x')}{term(-2 * y, 'y')}{term(x * x + y * y - r2, '')} = 0", "_circle": (x, y, r2)}
 
 
 EDGE = [
     {"center": "(0, 0)", "radius": "5"}, {"center": "(3, 4)", "radius": "5"},
-    {"points": "{(0,0), (4,0), (0,2)}"}, {"points": "{(-1,2), (3,-1)}"},
-    {"center": "(1, 1)", "points": "{(4,5)}"}, {"points": "{(0,0), (1,1), (2,2)}"},
+    {"points": "(0,0), (4,0), (0,2)"}, {"diameter": "(-1,2), (3,-1)"},
+    {"center": "(1, 1)", "through": "(4,5)"}, {"points": "(0,0), (1,1), (2,2)"},
+    {"center": "(1, 1)", "through": "(1,1)"}, {"center": "(1, 1)", "radius": "0"}, {"diameter": "(1,1), (1,1)"},
+    general(1, -2, 9), general(0, 3, 7),
 ]
-EXAMPLES = [({"center": "(0, 0)", "radius": "5"}, {"center": "(0,0)", "radius": "5", "area": "78.539816", "circumference": "31.415927", "power": "-25"})]
+EXAMPLES = [
+    ({"center": "(0, 0)", "radius": "5"}, {"center": "(0,0)", "radius": "5", "area": "78.539816",
+                                           "circumference": "31.415927", "power": "-25", "eq": "x^2 + y^2 = 25"}),
+    ({"triangle": "(0,4), (-2,0), (4,0)", "which": "circumcircle"}, {
+        "center": "(1,1)", "radius": "3.162278", "area": "31.415927", "circumference": "19.869177", "power": "-8",
+        "eq": "(x - 1)^2 + (y - 1)^2 = 10"}),
+]
 
 
 def cases(rng, count):
     out = list(EDGE)
     while len(out) < count:
-        if len(out) % 3 == 0:
-            pts = [(rng.randint(-6, 6), rng.randint(-6, 6)) for _ in range(3)]
-            out.append({"points": "{" + ", ".join(f"({x},{y})" for x, y in pts) + "}"})
-            continue
-        cx, cy = rng.randint(-6, 6), rng.randint(-6, 6)
-        r = rng.randint(1, 10)
-        out.append({"center": f"({cx}, {cy})", "radius": str(r)})
+        kind = len(out) % 6
+        if kind == 0:
+            out.append({"points": g.spots(rng, 3)})
+        elif kind == 1:
+            out.append({"center": g.spot(rng), "radius": str(rng.randint(1, 10))})
+        elif kind == 2:
+            out.append({"center": g.spot(rng), "through": g.spot(rng)})
+        elif kind == 3:
+            out.append({"diameter": g.spots(rng, 2)})
+        elif kind == 4:
+            out.append(general(rng.randint(-5, 5), rng.randint(-5, 5), rng.randint(1, 30)))
+        else:
+            out.append({"triangle": g.spots(rng, 3), "which": rng.choice(WHICH)})
     return out
 
 

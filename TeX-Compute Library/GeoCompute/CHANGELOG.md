@@ -2,6 +2,13 @@
 
 ## Chưa phát hành
 
+### Chuẩn lệnh mới, bản làm thử (design-001)
+- `Point`, `Line`, `Circle`, `Triangle`, `Transform` nhận nhiều kiểu nhập; khóa viết phải khớp đúng một kiểu, không khớp thì báo `no-form`.
+- Khóa nhập nhận tên đối tượng (`through=A`, `triangle=T`), trường của đối tượng khác (`T.orthocenter`), tọa độ hoặc phương trình. Đỉnh đặt tên được ngay trong `points`.
+- `Transform`: bỏ `target-obj` và `geo-params`, thay bằng `object`, `vector`, `center`, `angle`, `axis`, `ratio`; `kind` là khóa bắt buộc, đổi giá trị: `translation`, `rotation`, `line-reflection`, `point-reflection`, `glide-reflection`, `homothety`, `spiral`. Trục đối xứng là một đường thẳng. Khóa cũ báo lỗi kèm tên mới.
+- `Circle`: hai đầu đường kính viết bằng `diameter`, không còn qua `points`; `points` là ba điểm.
+- Mới: `\GeoDrawMark`, vẽ chung trong `TCFigure`, khóa vẽ `labels`, `label-position`, `fill`, `extent`, nhánh theo điều kiện `\TCIf`, `\GeoExport` ra tệp `json` hoặc `csv`.
+
 ### Sửa đổi (review-018 đợt 2)
 - `Transform`: thêm khóa `kind` với bốn phép `translate` (mặc định), `rotate`, `reflect`, `homothety`; `center` và `matrix` nay có tác dụng thật; mỗi phép có hình riêng.
 - `Point`: bỏ khóa `refs` và trường `barycentric`. Khóa không có tác dụng, trường luôn trống.

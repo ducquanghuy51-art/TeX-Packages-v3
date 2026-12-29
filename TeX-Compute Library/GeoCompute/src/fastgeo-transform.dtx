@@ -4,192 +4,231 @@
 %
 % \begin{documentation}
 %
-% \section{Transform: planar maps of a point}
+% \section{Transformations}
 %
-% The image of the point |target-obj| under the map named by |kind|:
-% \begin{itemize}
-%   \item |translate|, also without |kind|: by the vector |geo-params|;
-%   \item |rotate|: about |center| by the angle |geo-params| in degrees;
-%   \item |homothety|: from |center| with the ratio |geo-params|;
-%   \item |reflect|: in the line $ax+by+c=0$ whose coefficients are
-%     |geo-params|, or in the point |center| when |geo-params| is not given.
-% \end{itemize}
-% The centre is the origin when it is not given.
+% The image of a point, a line, a circle or a triangle. Each |kind| has its
+% own keys: a |vector|, a |center|, an |angle| in degrees, a |ratio| or an
+% |axis|, which is a line.
 %
 % \begin{function}{\fastgeo_transform_define:}
 %   \begin{syntax}
 %     \cs{fastgeo_transform_define:}
 %   \end{syntax}
-%   Stores |target-obj|, |kind|, |geo-params| and |center|. Not expandable.
+%   Stores the input keys. Not expandable.
 % \end{function}
 %
 % \begin{function}{\fastgeo_transform_solve:}
 %   \begin{syntax}
 %     \cs{fastgeo_transform_solve:}
 %   \end{syntax}
-%   Computes |image| and |matrix|, the four entries of the linear part by
-%   rows. Not expandable.
+%   Computes the |image| of the object and the |matrix| of the linear part,
+%   row by row. The image of a line or a circle is its equation, and the
+%   image of a triangle is the list of its vertices.
+%   Not expandable.
 % \end{function}
 %
 % \end{documentation}
 %
 % \begin{implementation}
 %
-% \section{Transform}
+% \section{Transformations}
 %
 %    \begin{macrocode}
 %<*code>
 %<@@=fastgeo>
 \tl_new:N \l_@@_tf_tl
-\tl_new:N \l_@@_tf_kind_tl
+\tl_new:N \l_@@_tf_names_tl
 \seq_new:N \l_@@_tf_seq
-\clist_map_inline:nn { x , y , cx , cy , a , b , c , t , n }
+% The map takes $(x,y)$ to $(ax+by+e,\; cx+dy+f)$.
+\clist_map_inline:nn { a , b , c , d , e , f , t , n , cx , cy , vx , vy }
   { \fp_new:c { l_@@_tf_ #1 _fp } }
-\cs_new_protected:Npn \fastgeo_transform_define:
-  {
-    \clist_map_inline:nn { target-obj , kind , geo-params , center }
-      { \@@_copy:nN {##1} \l_@@_tf_tl }
-  }
+\cs_new_protected:Npn \fastgeo_transform_define: { \tc_object_copy: }
 \cs_new_protected:Npn \fastgeo_transform_solve:
   {
-    \@@_tf_read:
-    \@@_points:n { target-obj }
-    \int_compare:nNnTF { \@@_ps_count: } = { 1 }
-      {
-        \fp_set:Nn \l_@@_tf_x_fp { \@@_px:n { 1 } }
-        \fp_set:Nn \l_@@_tf_y_fp { \@@_py:n { 1 } }
-        \str_case:VnF \l_@@_tf_kind_tl
-          {
-            { translate } { \@@_tf_translate: }
-            { rotate } { \@@_tf_one:n { \@@_tf_rotate: } }
-            { homothety } { \@@_tf_one:n { \@@_tf_scale: } }
-            { reflect } { \@@_tf_reflect: }
-          }
-          { \@@_bad:nn { kind } { kind } }
-      }
-      { \@@_bad:nn { target-obj } { point } }
-  }
-% The kind, the centre and the first three parameters. A missing part is
-% $0$.
-\cs_new_protected:Npn \@@_tf_read:
-  {
-    \tl_set:Ne \l_@@_tf_kind_tl { \tc_object_item:n { kind } }
-    \tl_if_blank:VT \l_@@_tf_kind_tl
-      { \tl_set:Nn \l_@@_tf_kind_tl { translate } }
-    \@@_points:n { center }
     \fp_zero:N \l_@@_tf_cx_fp
     \fp_zero:N \l_@@_tf_cy_fp
-    \int_compare:nNnT { \@@_ps_count: } > { 0 }
+    \fp_zero:N \l_@@_tf_vx_fp
+    \fp_zero:N \l_@@_tf_vy_fp
+    \fp_zero:N \l_@@_tf_t_fp
+    \fp_set:Nn \l_@@_tf_n_fp { 1 }
+    \str_case:en { \tc_object_form: }
       {
-        \fp_set:Nn \l_@@_tf_cx_fp { \@@_px:n { 1 } }
-        \fp_set:Nn \l_@@_tf_cy_fp { \@@_py:n { 1 } }
+        { translation } { \@@_tf_translation: }
+        { rotation } { \@@_tf_angle: \@@_tf_turn: }
+        { homothety } { \@@_tf_ratio: \@@_tf_turn: }
+        { spiral } { \@@_tf_angle: \@@_tf_ratio: \@@_tf_turn: }
+        { point-reflection }
+          { \fp_set:Nn \l_@@_tf_n_fp { -1 } \@@_tf_turn: }
+        { line-reflection } { \@@_tf_mirror: }
+        { glide-reflection } { \@@_tf_mirror: \@@_tf_glide: }
       }
-    \tl_set:Ne \l_@@_tf_tl { \tc_object_item:n { geo-params } }
-    \tl_set:Ne \l_@@_tf_tl { \tl_to_str:V \l_@@_tf_tl }
-    \regex_replace_all:nnN { [\{\}\s] } { } \l_@@_tf_tl
-    \seq_set_split:NnV \l_@@_tf_seq { , } \l_@@_tf_tl
-    \seq_remove_all:Nn \l_@@_tf_seq { }
-    \@@_tf_part:nN { 1 } \l_@@_tf_a_fp
-    \@@_tf_part:nN { 2 } \l_@@_tf_b_fp
-    \@@_tf_part:nN { 3 } \l_@@_tf_c_fp
+    \@@_arg:nn { object } { }
+    \tc_object_if_ok:T { \@@_tf_apply: }
   }
-\cs_new_protected:Npn \@@_tf_part:nN #1#2
+% The angle goes to |t| and the ratio to |n|.
+\cs_new_protected:Npn \@@_tf_angle:
+  { \@@_arg_real:nN { angle } \l_@@_tf_t_fp }
+\cs_new_protected:Npn \@@_tf_ratio:
   {
-    \tl_set:Ne \l_@@_tf_tl { \seq_item:Nn \l_@@_tf_seq {#1} }
-    \tl_if_empty:NTF \l_@@_tf_tl
-      { \fp_zero:N #2 }
+    \@@_arg_real:nN { ratio } \l_@@_tf_n_fp
+    \fp_compare:nNnT \l_@@_tf_n_fp = { 0 }
+      { \@@_bad:nn { ratio } { numeral } }
+  }
+% The linear part and one fixed point.
+\cs_new_protected:Npn \@@_tf_set:nnnn #1#2#3#4
+  {
+    \fp_set:Nn \l_@@_tf_a_fp {#1}
+    \fp_set:Nn \l_@@_tf_b_fp {#2}
+    \fp_set:Nn \l_@@_tf_c_fp {#3}
+    \fp_set:Nn \l_@@_tf_d_fp {#4}
+    \fp_set:Nn \l_@@_tf_e_fp
       {
-        \@@_coord:VN \l_@@_tf_tl \l_@@_tf_tl
-        \fp_set:Nn #2 { \l_@@_tf_tl }
+        \l_@@_tf_vx_fp + \l_@@_tf_cx_fp - \l_@@_tf_a_fp * \l_@@_tf_cx_fp
+        - \l_@@_tf_b_fp * \l_@@_tf_cy_fp
       }
-  }
-% Runs |#1| if there is exactly one parameter.
-\cs_new_protected:Npn \@@_tf_one:n #1
-  {
-    \int_compare:nNnTF { \seq_count:N \l_@@_tf_seq } = { 1 }
-      {#1}
-      { \@@_bad:nn { geo-params } { geo-params } }
-  }
-\cs_new_protected:Npn \@@_tf_translate:
-  {
-    \@@_tf_store:nnnnnn
-      { \l_@@_tf_x_fp + \l_@@_tf_a_fp } { \l_@@_tf_y_fp + \l_@@_tf_b_fp }
-      { 1 } { 0 } { 0 } { 1 }
-  }
-\cs_new_protected:Npn \@@_tf_rotate:
-  {
-    \@@_tf_about:nnnn
-      { cosd( \l_@@_tf_a_fp ) } { - sind( \l_@@_tf_a_fp ) }
-      { sind( \l_@@_tf_a_fp ) } { cosd( \l_@@_tf_a_fp ) }
-  }
-\cs_new_protected:Npn \@@_tf_scale:
-  {
-    \fp_compare:nNnTF \l_@@_tf_a_fp = { 0 }
-      { \@@_bad:nn { geo-params } { geo-params } }
+    \fp_set:Nn \l_@@_tf_f_fp
       {
-        \@@_tf_about:nnnn { \l_@@_tf_a_fp } { 0 }
-          { 0 } { \l_@@_tf_a_fp }
+        \l_@@_tf_vy_fp + \l_@@_tf_cy_fp - \l_@@_tf_c_fp * \l_@@_tf_cx_fp
+        - \l_@@_tf_d_fp * \l_@@_tf_cy_fp
       }
   }
-\cs_new_protected:Npn \@@_tf_reflect:
+\cs_new_protected:Npn \@@_tf_translation:
   {
-    \int_case:nnF { \seq_count:N \l_@@_tf_seq }
-      {
-        { 0 } { \@@_tf_about:nnnn { -1 } { 0 } { 0 } { -1 } }
-        { 3 } { \@@_tf_mirror: }
-      }
-      { \@@_bad:nn { geo-params } { geo-params } }
+    \@@_arg_vector:nNN { vector } \l_@@_tf_vx_fp \l_@@_tf_vy_fp
+    \@@_tf_set:nnnn { 1 } { 0 } { 0 } { 1 }
   }
-% The foot of the perpendicular on the line is taken as the centre.
+\cs_new_protected:Npn \@@_tf_turn:
+  {
+    \@@_arg_point:nNN { center } \l_@@_tf_cx_fp \l_@@_tf_cy_fp
+    \@@_tf_set:nnnn
+      { \l_@@_tf_n_fp * cosd ( \l_@@_tf_t_fp ) }
+      { - \l_@@_tf_n_fp * sind ( \l_@@_tf_t_fp ) }
+      { \l_@@_tf_n_fp * sind ( \l_@@_tf_t_fp ) }
+      { \l_@@_tf_n_fp * cosd ( \l_@@_tf_t_fp ) }
+  }
 \cs_new_protected:Npn \@@_tf_mirror:
   {
-    \fp_set:Nn \l_@@_tf_n_fp { \l_@@_tf_a_fp ^ 2 + \l_@@_tf_b_fp ^ 2 }
-    \fp_compare:nNnTF \l_@@_tf_n_fp = { 0 }
-      { \@@_bad:nn { geo-params } { geo-params } }
+    \@@_arg_line:n { axis }
+    \tc_object_if_ok:T
       {
-        \fp_set:Nn \l_@@_tf_t_fp
+        \fp_set_eq:NN \l_@@_tf_cx_fp \l_@@_la_x_fp
+        \fp_set_eq:NN \l_@@_tf_cy_fp \l_@@_la_y_fp
+        \fp_set:Nn \l_@@_tf_n_fp { \l_@@_la_a_fp ^ 2 + \l_@@_la_b_fp ^ 2 }
+        \@@_tf_set:nnnn
+          { 1 - 2 * \l_@@_la_a_fp ^ 2 / \l_@@_tf_n_fp }
+          { - 2 * \l_@@_la_a_fp * \l_@@_la_b_fp / \l_@@_tf_n_fp }
+          { - 2 * \l_@@_la_a_fp * \l_@@_la_b_fp / \l_@@_tf_n_fp }
+          { 1 - 2 * \l_@@_la_b_fp ^ 2 / \l_@@_tf_n_fp }
+      }
+  }
+% The vector of a glide has to follow the axis.
+\cs_new_protected:Npn \@@_tf_glide:
+  {
+    \tc_object_if_ok:T
+      {
+        \@@_arg_vector:nNN { vector } \l_@@_tf_vx_fp \l_@@_tf_vy_fp
+        \fp_compare:nNnTF
           {
-            ( \l_@@_tf_a_fp * \l_@@_tf_x_fp
-              + \l_@@_tf_b_fp * \l_@@_tf_y_fp + \l_@@_tf_c_fp )
-            / \l_@@_tf_n_fp
+            abs ( \l_@@_tf_vx_fp * \l_@@_la_a_fp
+              + \l_@@_tf_vy_fp * \l_@@_la_b_fp )
           }
-        \fp_set:Nn \l_@@_tf_cx_fp
-          { \l_@@_tf_x_fp - \l_@@_tf_t_fp * \l_@@_tf_a_fp }
-        \fp_set:Nn \l_@@_tf_cy_fp
-          { \l_@@_tf_y_fp - \l_@@_tf_t_fp * \l_@@_tf_b_fp }
-        \@@_tf_about:nnnn
-          { 1 - 2 * \l_@@_tf_a_fp ^ 2 / \l_@@_tf_n_fp }
-          { -2 * \l_@@_tf_a_fp * \l_@@_tf_b_fp / \l_@@_tf_n_fp }
-          { -2 * \l_@@_tf_a_fp * \l_@@_tf_b_fp / \l_@@_tf_n_fp }
-          { 1 - 2 * \l_@@_tf_b_fp ^ 2 / \l_@@_tf_n_fp }
+          < { 1e-9 }
+          {
+            \fp_add:Nn \l_@@_tf_e_fp { \l_@@_tf_vx_fp }
+            \fp_add:Nn \l_@@_tf_f_fp { \l_@@_tf_vy_fp }
+          }
+          { \@@_bad:nn { vector } { vector } }
       }
   }
-% The linear map with the entries |#1| to |#4| about the centre.
-\cs_new_protected:Npn \@@_tf_about:nnnn #1#2#3#4
+%    \end{macrocode}
+%
+% \subsection{Images}
+%
+%    \begin{macrocode}
+\cs_new:Npn \@@_tf_x:nn #1#2
+  { ( \l_@@_tf_a_fp * #1 + \l_@@_tf_b_fp * #2 + \l_@@_tf_e_fp ) }
+\cs_new:Npn \@@_tf_y:nn #1#2
+  { ( \l_@@_tf_c_fp * #1 + \l_@@_tf_d_fp * #2 + \l_@@_tf_f_fp ) }
+\cs_new:Npn \@@_tf_point:nn #1#2
   {
-    \fp_sub:Nn \l_@@_tf_x_fp { \l_@@_tf_cx_fp }
-    \fp_sub:Nn \l_@@_tf_y_fp { \l_@@_tf_cy_fp }
-    \@@_tf_store:nnnnnn
-      {
-        \l_@@_tf_cx_fp + ( #1 ) * \l_@@_tf_x_fp
-        + ( #2 ) * \l_@@_tf_y_fp
-      }
-      {
-        \l_@@_tf_cy_fp + ( #3 ) * \l_@@_tf_x_fp
-        + ( #4 ) * \l_@@_tf_y_fp
-      }
-      {#1} {#2} {#3} {#4}
+    { \fp_eval:n { \@@_tf_x:nn { \@@_on:n {#1} } { \@@_on:n {#2} } } }
+    { \fp_eval:n { \@@_tf_y:nn { \@@_on:n {#1} } { \@@_on:n {#2} } } }
   }
-\cs_new_protected:Npn \@@_tf_store:nnnnnn #1#2#3#4#5#6
+\cs_new_protected:Npn \@@_tf_apply:
   {
-    \tc_object_put:ne { image } { \@@_pair:nn {#1} {#2} }
     \tc_object_put:ne { matrix }
       {
-        \@@_num:n {#3} , \@@_num:n {#4} ,
-        \@@_num:n {#5} , \@@_num:n {#6}
+        \@@_num:n { \l_@@_tf_a_fp } , \@@_num:n { \l_@@_tf_b_fp } ,
+        \@@_num:n { \l_@@_tf_c_fp } , \@@_num:n { \l_@@_tf_d_fp }
       }
+    \tc_object_put:ne { _map }
+      {
+        { \fp_use:N \l_@@_tf_a_fp } { \fp_use:N \l_@@_tf_b_fp }
+        { \fp_use:N \l_@@_tf_c_fp } { \fp_use:N \l_@@_tf_d_fp }
+        { \fp_use:N \l_@@_tf_e_fp } { \fp_use:N \l_@@_tf_f_fp }
+      }
+    \tl_clear:N \l_@@_tf_names_tl
+    \tl_map_inline:Nn \l_@@_ob_names_tl
+      {
+        \tl_if_empty:nTF {##1}
+          { \tl_put_right:Nn \l_@@_tf_names_tl { { } } }
+          { \tl_put_right:Nn \l_@@_tf_names_tl { { ##1 ' } } }
+      }
+    \str_case:VnF \l_@@_ob_type_tl
+      {
+        { Point } { \@@_tf_points:n { { 1 } { 2 } } }
+        { Triangle }
+          { \@@_tf_points:n { { 1 } { 2 } { 3 } { 4 } { 5 } { 6 } } }
+        { Line } { \@@_tf_line: }
+        { Circle } { \@@_tf_circle: }
+      }
+      { \@@_bad:nn { object } { point } }
+    \tc_object_put:nV { _names-image } \l_@@_tf_names_tl
   }
-\cs_generate_variant:Nn \@@_coord:nN { VN }
+\cs_new_protected:Npn \@@_tf_points:n #1
+  {
+    \seq_clear:N \l_@@_tf_seq
+    \tl_set:Ne \l_@@_tf_tl { { \exp_not:V \l_@@_ob_type_tl } }
+    \@@_tf_next:nn #1 \q_recursion_tail \q_recursion_tail
+      \q_recursion_stop
+    \tc_object_put:nV { _geom-image } \l_@@_tf_tl
+    \tc_object_put:ne { image } { \seq_use:Nn \l_@@_tf_seq { , } }
+  }
+\cs_new_protected:Npn \@@_tf_next:nn #1#2
+  {
+    \quark_if_recursion_tail_stop:n {#1}
+    \tl_put_right:Ne \l_@@_tf_tl { \@@_tf_point:nn {#1} {#2} }
+    \seq_put_right:Ne \l_@@_tf_seq
+      { \exp_last_unbraced:Ne \@@_pair:nn { \@@_tf_point:nn {#1} {#2} } }
+    \@@_tf_next:nn
+  }
+\cs_new_protected:Npn \@@_tf_line:
+  {
+    \tl_set:Ne \l_@@_tf_tl
+      { \@@_tf_point:nn { 4 } { 5 } \@@_tf_point:nn { 6 } { 7 } }
+    \exp_after:wN \@@_ln_ends:nnnn \l_@@_tf_tl
+    \int_set:Nn \l_@@_ln_k_int { \seq_item:Nn \l_@@_ob_seq { 8 } }
+    \@@_ln_coefficients:
+    \@@_ln_normal:
+    \tc_object_put:ne { image } { \@@_ln_text: }
+    \tc_object_put:ne { _geom-image } { \@@_ln_geom: }
+  }
+\cs_new_protected:Npn \@@_tf_circle:
+  {
+    \tl_set:Ne \l_@@_tf_tl { \@@_tf_point:nn { 1 } { 2 } }
+    \fp_set:Nn \l_@@_ca_r_fp
+      {
+        \@@_on:n { 3 } * sqrt ( abs ( \l_@@_tf_a_fp * \l_@@_tf_d_fp
+          - \l_@@_tf_b_fp * \l_@@_tf_c_fp ) )
+      }
+    \tc_object_put:ne { image }
+      {
+        \exp_last_unbraced:NV \@@_eq_circle_text:nnn \l_@@_tf_tl
+          \l_@@_ca_r_fp
+      }
+    \tc_object_put:ne { _geom-image }
+      { { Circle } \exp_not:V \l_@@_tf_tl { \fp_use:N \l_@@_ca_r_fp } }
+  }
 %</code>
 %    \end{macrocode}
 %

@@ -84,6 +84,16 @@
     \str_case:nnF {#1}
       {
         { id }       { an~id:~not~empty,~no~dot }
+        { right-angle } { three~points~that~make~a~right~angle }
+        { line }     { a~line:~a~name,~{A,~B}~or~an~equation }
+        { circle }   { a~circle:~a~name~or~an~equation }
+        { triangle } { a~triangle:~a~name~or~{A,~B,~C} }
+        { vector }   { a~vector~such~as~(3,~4)~or~{A,~B} }
+        { vertex }   { a~vertex~of~the~triangle }
+        { segments } { segments~such~as~{A-B,~C-D} }
+        { equal }    { segments~of~the~same~length }
+        { parallel } { parallel~segments }
+        { ends }     { a~line~with~two~known~ends }
         { numeral }  { an~integer,~a~decimal~or~a~fraction }
         { radicand } { a~value~that~is~not~negative }
         { int }      { an~integer }
@@ -110,6 +120,16 @@
     \str_case:nnF {#1}
       {
         { id }       { một~id:~không~rỗng,~không~có~dấu~chấm }
+        { right-angle } { ba~điểm~tạo~thành~một~góc~vuông }
+        { line }     { đường~thẳng:~tên,~{A,~B}~hoặc~phương~trình }
+        { circle }   { đường~tròn:~tên~hoặc~phương~trình }
+        { triangle } { tam~giác:~tên~hoặc~{A,~B,~C} }
+        { vector }   { vectơ,~ví~dụ~(3,~4)~hoặc~{A,~B} }
+        { vertex }   { một~đỉnh~của~tam~giác }
+        { segments } { các~đoạn,~ví~dụ~{A-B,~C-D} }
+        { equal }    { các~đoạn~bằng~nhau }
+        { parallel } { các~đoạn~song~song }
+        { ends }     { một~đường~có~hai~đầu~đã~biết }
         { numeral }  { số~nguyên,~số~thập~phân~hoặc~phân~số }
         { radicand } { một~giá~trị~không~âm }
         { int }      { số~nguyên }
@@ -245,11 +265,36 @@
       { There~is~no~token~'#1'. }
       { Không~có~token~'#1'. }
   }
+\msg_new:nnn { tccore } { renamed-key }
+  {
+    \@@_msg_text:nn
+      { Key~'#1'~was~replaced~by~'#2'. }
+      { Khóa~'#1'~đã~đổi~thành~'#2'. }
+  }
+\msg_new:nnn { tccore } { no-form }
+  {
+    \@@_msg_text:nn
+      { #1~cannot~be~built~from~'#2'.~Write~one~of:~#3. }
+      { Không~dựng~được~#1~từ~'#2'.~Các~cách~viết~được:~#3. }
+  }
+\msg_new:nnn { tccore } { bad-choice }
+  {
+    \@@_msg_text:nn
+      { Key~'#1'~does~not~take~'#2'~here.~Write~one~of:~#3. }
+      { Khóa~'#1'~không~nhận~'#2'~ở~đây.~Các~giá~trị~được:~#3. }
+  }
+\bool_new:N \l_tc_msg_mute_bool
 \cs_new_protected:Npn \tc_msg_report:nnn #1#2#3
   { \tc_msg_report:nnnn { tccore } {#1} {#2} {#3} }
+% A figure runs its contents twice and reports only the second time.
+\cs_new:Npn \@@_msg_level:
+  {
+    \bool_if:NTF \l_tc_msg_mute_bool
+      { silent } { \tl_to_str:N \l_tc_msg_on_error_tl }
+  }
 \cs_new_protected:Npn \tc_msg_report:nnnn #1#2#3#4
   {
-    \str_case:VnF \l_tc_msg_on_error_tl
+    \str_case:enF { \@@_msg_level: }
       {
         { warning } { \msg_warning:nnnn {#1} {#2} {#3} {#4} }
         { silent }  { }
@@ -258,7 +303,7 @@
   }
 \cs_new_protected:Npn \tc_msg_report:nnnnn #1#2#3#4#5
   {
-    \str_case:VnF \l_tc_msg_on_error_tl
+    \str_case:enF { \@@_msg_level: }
       {
         { warning } { \msg_warning:nnnnn {#1} {#2} {#3} {#4} {#5} }
         { silent }  { }

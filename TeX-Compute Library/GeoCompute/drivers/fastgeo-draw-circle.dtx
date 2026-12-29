@@ -34,10 +34,11 @@
 \bool_new:N \l_@@_cdr_o_bool
 \cs_new_protected:Npn \fastgeo_circle_draw:
   {
-    \@@_points:n { center }
-    \fp_set:Nn \l_@@_cdr_x_fp { \@@_px:n { 1 } }
-    \fp_set:Nn \l_@@_cdr_y_fp { \@@_py:n { 1 } }
-    \fp_set:Nn \l_@@_cdr_r_fp { \tc_object_item:n { radius } }
+    \@@_view_setup:
+    \@@_view_self:
+    \fp_set:Nn \l_@@_cdr_x_fp { \@@_on:n { 1 } }
+    \fp_set:Nn \l_@@_cdr_y_fp { \@@_on:n { 2 } }
+    \fp_set:Nn \l_@@_cdr_r_fp { \@@_on:n { 3 } }
     \bool_set:Nn \l_@@_cdr_o_bool
       {
         \fp_compare_p:nNn
@@ -49,16 +50,36 @@
     \@@_view_add:nn { \l_@@_cdr_x_fp + \l_@@_cdr_r_fp }
       { \l_@@_cdr_y_fp + \l_@@_cdr_r_fp }
     \@@_view_open:
-    \tc_draw_circle:nee { curve }
+    \tc_key_get:nN { fill } \l_@@_view_tl
+    \str_if_eq:VnT \l_@@_view_tl { true }
+      { \@@_cdr_circle:n { plot.region } }
+    \@@_cdr_circle:n { curve }
+    \bool_if:NF \l_@@_view_bare_bool { \@@_cdr_radius: }
+    \bool_if:NT \l_@@_view_label_bool { \@@_cdr_centre: }
+    \bool_if:NF \l_@@_view_bare_bool { \@@_cdr_points: }
+    \tc_draw_end:
+  }
+\cs_new_protected:Npn \@@_cdr_circle:n #1
+  {
+    \tc_draw_circle:nee {#1}
       { \@@_pair:nn { \l_@@_cdr_x_fp } { \l_@@_cdr_y_fp } }
       { \fp_use:N \l_@@_cdr_r_fp }
-    \@@_cdr_radius:
+  }
+% Alone, the centre is $O$ or $I$ unless it is a named point.
+\cs_new_protected:Npn \@@_cdr_centre:
+  {
+    \@@_ps_clear:
+    \str_if_eq:eeT { \tc_object_item:n { _names } } { { \tc_object_id: } }
+      {
+        \tl_if_empty:NT \l_@@_view_label_tl
+          { \tl_clear:N \l_@@_ob_names_tl }
+      }
+    \@@_ps_add:eee { \tl_item:Nn \l_@@_ob_names_tl { 1 } } { 0 } { 0 }
+    \@@_view_name:nn { 1 }
+      { \bool_if:NTF \l_@@_cdr_o_bool { O } { I } }
     \@@_view_dot:nn { \l_@@_cdr_x_fp } { \l_@@_cdr_y_fp }
-    \@@_view_tag:nnnne { \l_@@_cdr_x_fp } { \l_@@_cdr_y_fp }
-      { - 0.7 } { - 0.8 }
-      { $ \bool_if:NTF \l_@@_cdr_o_bool { O } { I } $ }
-    \@@_cdr_points:
-    \tc_draw_end:
+    \@@_view_tag:nnnnV { \l_@@_cdr_x_fp } { \l_@@_cdr_y_fp }
+      { - 0.7 } { - 0.8 } \l_@@_view_name_tl
   }
 % The radius takes the first direction that keeps its length, written
 % above it, off the axes.
@@ -105,17 +126,31 @@
 % The given points, each with its letter outside the circle.
 \cs_new_protected:Npn \@@_cdr_points:
   {
-    \@@_points:n { points }
-    \int_step_function:nN { \int_min:nn { 3 } { \@@_ps_count: } }
-      \@@_cdr_point:n
+    \seq_clear:N \l_@@_view_label_seq
+    \str_case:en { \tc_object_form: }
+      {
+        { points } { \@@_points:n { points } \@@_cdr_all: }
+        { diameter } { \@@_points:n { diameter } \@@_cdr_all: }
+        { center-through }
+          {
+            \@@_arg:nn { through } { Point }
+            \@@_ps_clear:
+            \@@_ps_add:eee { \tl_item:Nn \l_@@_ob_names_tl { 1 } }
+              { \@@_on:n { 1 } } { \@@_on:n { 2 } }
+            \@@_cdr_all:
+          }
+      }
   }
+\cs_new_protected:Npn \@@_cdr_all:
+  { \int_step_function:nN { \@@_ps_count: } \@@_cdr_point:n }
 \cs_new_protected:Npn \@@_cdr_point:n #1
   {
     \@@_view_dot:nn { \@@_px:n {#1} } { \@@_py:n {#1} }
-    \@@_view_letter:nnnne { \@@_px:n {#1} } { \@@_py:n {#1} }
+    \@@_view_name:nn {#1} { \int_to_Alph:n {#1} }
+    \@@_view_letter:nnnnV { \@@_px:n {#1} } { \@@_py:n {#1} }
       { ( \@@_px:n {#1} - \l_@@_cdr_x_fp ) / \l_@@_cdr_r_fp }
       { ( \@@_py:n {#1} - \l_@@_cdr_y_fp ) / \l_@@_cdr_r_fp }
-      { $ \int_to_Alph:n {#1} $ }
+      \l_@@_view_name_tl
   }
 %</code>
 %    \end{macrocode}

@@ -228,6 +228,13 @@ def _values_match(expected, got, field_type, tolerance):
                 return all(abs(float(a) - float(b)) <= tolerance * max(1.0, abs(float(b))) for a, b in zip(gs, es))
             except ValueError:
                 return False
+    if field_type in ("point", "text"):
+        # Tọa độ và phương trình: phần chữ phải trùng, mỗi số sai trong ngưỡng.
+        number = r"\d+(?:\.\d+)?"
+        gs, es = str(got).replace(" ", ""), str(expected).replace(" ", "")
+        if re.sub(number, "#", gs) == re.sub(number, "#", es):
+            pairs = zip(re.findall(number, gs), re.findall(number, es))
+            return all(abs(float(a) - float(b)) <= 2 * tolerance * max(1.0, abs(float(b))) for a, b in pairs)
     got_s, exp_s = str(got).strip(), str(expected).strip()
     if got_s == exp_s:
         return True

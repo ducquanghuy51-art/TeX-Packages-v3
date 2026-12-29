@@ -1,25 +1,53 @@
 \input{regression-test.tex}
 \documentclass{article}
 \usepackage{fastgeo}
+\GeoSetup{ locale = en }
 \begin{document}
 \START
-\TEST{Transform stub}{
-  \GeoSolveTransform{id=g1, target-obj={(1, 2)}, geo-params={2, 3}}
+\TEST{Transform kinds}{
+  \GeoSolveTriangle{id=T, points={A = (0, 4), B = (-2, 0), C = (4, 0)}}
+  \GeoSolveCircle{id=O, center=A, radius=2}
+  \GeoSolveTransform{id=g1, kind=translation, object={(1, 2)}, vector={(2, 3)}}
+  \GeoSolveTransform{id=g2, kind=rotation, object={(3, 1)}, angle=90, center={(1, 1)}}
+  \GeoSolveTransform{id=g3, kind=homothety, object={(3, 1)}, ratio=-1/2, center={(0, 0)}}
+  \GeoSolveTransform{id=g4, kind=line-reflection, object={(3, 1)}, axis={y = x}}
+  \GeoSolveTransform{id=g5, kind=point-reflection, object={(3, 1)}, center={(1, 2)}}
+  \GeoSolveTransform{id=g6, kind=glide-reflection, object=A, axis={B, C}, vector={B, C}}
+  \GeoSolveTransform{id=g7, kind=spiral, object=A, center=B, angle=90, ratio=2}
   \TYPE{\GeoVal{g1.image}}
   \TYPE{\GeoVal{g1.matrix}}
-}
-\TEST{Transform kinds}{
-  \GeoSolveTransform{id=g2, kind=rotate, target-obj={(3, 1)}, geo-params=90, center={(1, 1)}}
   \TYPE{\GeoVal{g2.image}}
   \TYPE{\GeoVal{g2.matrix}}
-  \GeoSolveTransform{id=g3, kind=homothety, target-obj={(3, 1)}, geo-params=-1/2}
   \TYPE{\GeoVal{g3.image}}
   \TYPE{\GeoVal{g3.matrix}}
-  \GeoSolveTransform{id=g4, kind=reflect, target-obj={(3, 1)}, geo-params={1, -1, 0}}
   \TYPE{\GeoVal{g4.image}}
   \TYPE{\GeoVal{g4.matrix}}
-  \GeoSolveTransform{id=g5, kind=reflect, target-obj={(3, 1)}, center={(1, 2)}}
   \TYPE{\GeoVal{g5.image}}
   \TYPE{\GeoVal{g5.matrix}}
+  \TYPE{\GeoVal{g6.image}}
+  \TYPE{\GeoVal{g6.matrix}}
+  \TYPE{\GeoVal{g7.image}}
+  \TYPE{\GeoVal{g7.matrix}}
+}
+\TEST{Transform objects}{
+  \GeoSolveTransform{id=s1, kind=line-reflection, object=A, axis={B, C}}
+  \GeoSolveTransform{id=s2, kind=rotation, object=T, center=A, angle=180}
+  \GeoSolveTransform{id=s3, kind=homothety, object=O, center=B, ratio=2}
+  \GeoSolveTransform{id=s4, kind=translation, object={x + y = 1}, vector={(1, 0)}}
+  \GeoSolvePoint{id=m, midpoint-of={A, s1.image}}
+  \TYPE{\GeoVal{s1.image}}
+  \TYPE{\GeoVal{s2.image}}
+  \TYPE{\GeoVal{s3.image}}
+  \TYPE{\GeoVal{s4.image}}
+  \TYPE{\GeoVal{m.coords}}
+}
+\TEST{Transform errors}{
+  \GeoSetup{ on-error = warning }
+  \GeoSolveTransform{id=e1, kind=rotation, object=A, angle=90}
+  \GeoSolveTransform{id=e2, kind=rotate, object=A}
+  \GeoSolveTransform{id=e3, target-obj={(1, 2)}, geo-params={2, 3}}
+  \GeoSolveTransform{id=e4, object=A, vector={(1, 0)}}
+  \GeoSolveTransform{id=e5, kind=homothety, object=A, center=B, ratio=0}
+  \GeoSolveTransform{id=e6, kind=glide-reflection, object=A, axis={B, C}, vector={(0, 1)}}
 }
 \END

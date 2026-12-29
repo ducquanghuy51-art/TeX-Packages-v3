@@ -22,16 +22,12 @@
 %   a group applying |theme| and |style|. Not expandable.
 % \end{function}
 %
-% \begin{function}{\tc_draw_aspect:n, \tc_draw_begin:n, \tc_draw_end:}
+% \begin{function}{\tc_draw_aspect:n}
 %   \begin{syntax}
 %     \cs{tc_draw_aspect:n} \Arg{height/width}
-%     \cs{tc_draw_begin:n} \Arg{xmin, xmax, ymin, ymax}
-%     \cs{tc_draw_end:}
 %   \end{syntax}
-%   Opens and closes a drawing frame in data units scaled to
-%   |layout.figure|. Also provides |:e|. The aspect, if set just before
-%   the frame opens, gives that frame its own vertical scale, as charts
-%   need. Not expandable.
+%   Set just before the frame opens, it gives that frame its own vertical
+%   scale, as charts need. Not expandable.
 % \end{function}
 %
 % \begin{function}
@@ -86,7 +82,7 @@
 \fp_new:N \l_@@_draw_dx_fp \fp_new:N \l_@@_draw_dy_fp
 \fp_new:N \l_@@_draw_cur_fp \fp_new:N \l_@@_draw_rad_fp
 \fp_new:N \l_@@_draw_anga_fp \fp_new:N \l_@@_draw_angb_fp
-\dim_new:N \l_@@_draw_fig_dim
+\dim_new:N \l_@@_draw_fig_dim \tl_new:N \l_@@_draw_width_tl
 \tl_new:N \l_@@_draw_opt_tl \tl_new:N \l_@@_draw_ren_tl
 \tl_new:N \l_@@_draw_tmp_tl \tl_new:N \l_@@_draw_arg_tl
 \tl_new:N \l_@@_draw_x_tl \tl_new:N \l_@@_draw_y_tl
@@ -197,6 +193,11 @@
 \cs_new_protected:Npn \@@_draw_ren:n #1 {}
 \cs_new_protected:Npn \@@_draw_emit:nnnN #1#2#3#4
   {
+    \bool_if:NF \l_@@_fig_measure_bool
+      { \@@_draw_emit_role:nnnN {#1} {#2} {#3} {#4} }
+  }
+\cs_new_protected:Npn \@@_draw_emit_role:nnnN #1#2#3#4
+  {
     \tc_theme_role:nN {#2} \l_@@_draw_opt_tl
     \tc_theme_hook:nn {#2} { before }
     \tc_theme_renderer:nNTF {#2} \l_@@_draw_ren_tl
@@ -291,7 +292,7 @@
     \cs_if_exist:cT { \c_backslash_str color@tcInk }
       { \tl_set:Nn \l_@@_draw_txt_tl { ,every~node/.style={text=tcInk} } }
   }
-\cs_new_protected:Npn \tc_draw_begin:n #1
+\cs_new_protected:Npn \@@_draw_start:n #1
   {
     \bool_if:NT \l_@@_draw_active_bool
       { \msg_error:nn { tccore } { draw-nested } }
@@ -315,6 +316,8 @@
         \tl_if_empty:NF \l_@@_draw_tmp_tl
           { \dim_set:Nn \l_@@_draw_fig_dim { \l_@@_draw_tmp_tl } }
       }
+    \tl_if_empty:NF \l_@@_draw_width_tl
+      { \dim_set:Nn \l_@@_draw_fig_dim { \l_@@_draw_width_tl } }
     \fp_set:Nn \l_@@_draw_scale_fp
 { \dim_to_decimal:n {\l_@@_draw_fig_dim}/28.4527559/\l_@@_draw_dx_fp }
     \fp_set_eq:NN \l_@@_draw_yscale_fp \l_@@_draw_scale_fp
@@ -348,7 +351,6 @@
         \@@_draw_fmt:N \l_@@_draw_ymin_fp,
         \@@_draw_fmt:N \l_@@_draw_ymax_fp }
   }
-\cs_generate_variant:Nn \tc_draw_begin:n { e }
 \cs_new_protected:Npn \tc_draw_aspect:n #1
   { \fp_set:Nn \l_@@_draw_aspect_fp {#1} }
 % Labels may leave the window, so the canvas is extended behind them.
@@ -364,7 +366,7 @@
         }
     \end{pgfonlayer}
   }
-\cs_new_protected:Npn \tc_draw_end:
+\cs_new_protected:Npn \@@_draw_stop:
   {
     \bool_if:NF \l_@@_draw_active_bool
       { \msg_error:nn { tccore } { draw-not-open } }
@@ -693,6 +695,7 @@
   }
 \file_input:n { tccore-draw-marks.code.tex }
 \file_input:n { tccore-draw-axes.code.tex }
+\file_input:n { tccore-draw-figure.code.tex }
 \tc_draw_load:
 %</code>
 %    \end{macrocode}

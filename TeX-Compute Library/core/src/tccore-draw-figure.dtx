@@ -1,0 +1,250 @@
+% \iffalse meta-comment
+% Part of tccore. Typeset through tccore.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Figures with several objects}
+%
+% \begin{function}{\tc_draw_begin:n, \tc_draw_end:}
+%   \begin{syntax}
+%     \cs{tc_draw_begin:n} \Arg{xmin, xmax, ymin, ymax}
+%     \cs{tc_draw_end:}
+%   \end{syntax}
+%   Opens and closes a drawing frame in data units scaled to
+%   |layout.figure|. Also provides |:e|. Not expandable.
+% \end{function}
+%
+% \begin{function}{\tc_draw_figure:}
+%   Draws the contents of a \texttt{TCFigure} environment. They run twice:
+%   the first time only measures, so that the window holds every object.
+%   Each solved \texttt{Point} is a coordinate of the picture with the
+%   same name. Not expandable.
+% \end{function}
+%
+% \begin{function}[pTF]{\tc_draw_if_figure:}
+%   Whether a figure with several objects is open. Expandable.
+% \end{function}
+%
+% \begin{function}[pTF]{\tc_draw_if_axes:}
+%   Whether the numbers of the axes may stand in the way of a label.
+%   Expandable.
+% \end{function}
+%
+% \begin{function}{\tc_draw_window:NNNN}
+%   \begin{syntax}
+%     \cs{tc_draw_window:NNNN} \meta{xmin} \meta{xmax} \meta{ymin} \meta{ymax}
+%   \end{syntax}
+%   Copies the current window to four fp variables. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Figures with several objects}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=tc>
+\bool_new:N \l_@@_fig_bool \bool_new:N \l_@@_fig_measure_bool
+\bool_new:N \g_@@_fig_seen_bool
+\fp_new:N \g_@@_fig_xa_fp \fp_new:N \g_@@_fig_xb_fp
+\fp_new:N \g_@@_fig_ya_fp \fp_new:N \g_@@_fig_yb_fp
+\fp_new:N \l_@@_fig_gap_fp
+\box_new:N \l_@@_fig_box
+\tl_new:N \l_@@_fig_window_tl
+\tl_new:N \l_@@_fig_grid_tl
+\tl_new:N \l_@@_fig_axes_tl
+\tl_new:N \l_@@_fig_padding_tl
+\prg_new_conditional:Npnn \tc_draw_if_figure: { p , T , F , TF }
+  {
+    \bool_if:NTF \l_@@_fig_bool
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\prg_new_conditional:Npnn \tc_draw_if_axes: { p , T , F , TF }
+  {
+    \bool_lazy_or:nnTF { ! \l_@@_fig_bool }
+      { \str_if_eq_p:Vn \l_@@_fig_axes_tl { true } }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_new_protected:Npn \tc_draw_window:NNNN #1#2#3#4
+  {
+    \fp_set_eq:NN #1 \l_@@_draw_xmin_fp
+    \fp_set_eq:NN #2 \l_@@_draw_xmax_fp
+    \fp_set_eq:NN #3 \l_@@_draw_ymin_fp
+    \fp_set_eq:NN #4 \l_@@_draw_ymax_fp
+  }
+% Inside a figure with several objects the picture is open already.
+\cs_new_protected:Npn \tc_draw_begin:n #1
+  {
+    \bool_if:NTF \l_@@_fig_bool
+      { \@@_fig_begin:n {#1} } { \@@_draw_start:n {#1} }
+  }
+\cs_generate_variant:Nn \tc_draw_begin:n { e }
+\cs_new_protected:Npn \tc_draw_end:
+  { \bool_if:NF \l_@@_fig_bool { \@@_draw_stop: } }
+\cs_new_protected:Npn \tc_draw_figure:
+  {
+    \tc_key_get:nN { window } \l_@@_fig_window_tl
+    \tc_key_get:nN { padding } \l_@@_fig_padding_tl
+    \tc_key_get:nN { grid } \l_@@_fig_grid_tl
+    \tc_key_get:nN { axes } \l_@@_fig_axes_tl
+    \tc_key_get:nN { figure-width } \l_@@_draw_width_tl
+    \tl_if_empty:NT \l_@@_fig_window_tl
+      { \@@_fig_measure: \@@_fig_window: }
+    \@@_fig_draw:
+  }
+%    \end{macrocode}
+%
+% \subsection{Window}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fig_measure:
+  {
+    \bool_gset_false:N \g_@@_fig_seen_bool
+    \hbox_set:Nn \l_@@_fig_box
+      {
+        \bool_set_true:N \l_@@_fig_bool
+        \bool_set_true:N \l_@@_fig_measure_bool
+        \bool_set_true:N \l_@@_draw_active_bool
+        \bool_set_true:N \l_tc_msg_mute_bool
+        \begin{tikzpicture}[x=0.01cm,y=0.01cm]
+          \@@_fig_points:
+          \l_@@_fig_body_tl
+        \end{tikzpicture}
+      }
+  }
+% A drawing that starts inside a figure only tells how much room it needs.
+\cs_new_protected:Npn \@@_fig_begin:n #1
+  {
+    \fp_zero:N \l_@@_draw_aspect_fp
+    \bool_if:NT \l_@@_fig_measure_bool
+      {
+        \seq_set_from_clist:Nn \l_@@_draw_seq {#1}
+        \fp_set:Nn \l_@@_draw_xmin_fp { \seq_item:Nn \l_@@_draw_seq {1} }
+        \fp_set:Nn \l_@@_draw_xmax_fp { \seq_item:Nn \l_@@_draw_seq {2} }
+        \fp_set:Nn \l_@@_draw_ymin_fp { \seq_item:Nn \l_@@_draw_seq {3} }
+        \fp_set:Nn \l_@@_draw_ymax_fp { \seq_item:Nn \l_@@_draw_seq {4} }
+        \bool_if:NTF \g_@@_fig_seen_bool
+          { \@@_fig_grow: }
+          {
+            \bool_gset_true:N \g_@@_fig_seen_bool
+            \fp_gset_eq:NN \g_@@_fig_xa_fp \l_@@_draw_xmin_fp
+            \fp_gset_eq:NN \g_@@_fig_xb_fp \l_@@_draw_xmax_fp
+            \fp_gset_eq:NN \g_@@_fig_ya_fp \l_@@_draw_ymin_fp
+            \fp_gset_eq:NN \g_@@_fig_yb_fp \l_@@_draw_ymax_fp
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_fig_grow:
+  {
+    \fp_gset:Nn \g_@@_fig_xa_fp
+      { min ( \g_@@_fig_xa_fp , \l_@@_draw_xmin_fp ) }
+    \fp_gset:Nn \g_@@_fig_xb_fp
+      { max ( \g_@@_fig_xb_fp , \l_@@_draw_xmax_fp ) }
+    \fp_gset:Nn \g_@@_fig_ya_fp
+      { min ( \g_@@_fig_ya_fp , \l_@@_draw_ymin_fp ) }
+    \fp_gset:Nn \g_@@_fig_yb_fp
+      { max ( \g_@@_fig_yb_fp , \l_@@_draw_ymax_fp ) }
+  }
+% The window is never higher than wide, nor flatter than one to two. With
+% axes, it also holds the origin.
+\cs_new_protected:Npn \@@_fig_window:
+  {
+    \bool_if:NF \g_@@_fig_seen_bool
+      {
+        \clist_map_inline:nn { xa , xb , ya , yb }
+          { \fp_gzero:c { g_@@_fig_##1_fp } }
+      }
+    \str_if_eq:VnT \l_@@_fig_axes_tl { true }
+      {
+        \fp_gset:Nn \g_@@_fig_xa_fp { min ( 0 , \g_@@_fig_xa_fp ) }
+        \fp_gset:Nn \g_@@_fig_xb_fp { max ( 0 , \g_@@_fig_xb_fp ) }
+        \fp_gset:Nn \g_@@_fig_ya_fp { min ( 0 , \g_@@_fig_ya_fp ) }
+        \fp_gset:Nn \g_@@_fig_yb_fp { max ( 0 , \g_@@_fig_yb_fp ) }
+      }
+    \@@_fig_gap:
+    \@@_fig_pad:NNn \g_@@_fig_xa_fp \g_@@_fig_xb_fp
+      { \g_@@_fig_yb_fp - \g_@@_fig_ya_fp }
+    \@@_fig_pad:NNn \g_@@_fig_ya_fp \g_@@_fig_yb_fp
+      { ( \g_@@_fig_xb_fp - \g_@@_fig_xa_fp ) / 2 }
+    \tl_set:Ne \l_@@_fig_window_tl
+      {
+        \fp_use:N \g_@@_fig_xa_fp , \fp_use:N \g_@@_fig_xb_fp ,
+        \fp_use:N \g_@@_fig_ya_fp , \fp_use:N \g_@@_fig_yb_fp
+      }
+  }
+\cs_new_protected:Npn \@@_fig_gap:
+  {
+    \tl_if_empty:NTF \l_@@_fig_padding_tl
+      {
+        \fp_set:Nn \l_@@_fig_gap_fp
+          {
+            0.12 * max ( \g_@@_fig_xb_fp - \g_@@_fig_xa_fp ,
+              \g_@@_fig_yb_fp - \g_@@_fig_ya_fp )
+          }
+        \fp_compare:nNnF \l_@@_fig_gap_fp > { 0 }
+          { \fp_set:Nn \l_@@_fig_gap_fp { 1 } }
+      }
+      { \fp_set:Nn \l_@@_fig_gap_fp { \l_@@_fig_padding_tl } }
+    \fp_gsub:Nn \g_@@_fig_xa_fp { \l_@@_fig_gap_fp }
+    \fp_gadd:Nn \g_@@_fig_xb_fp { \l_@@_fig_gap_fp }
+    \fp_gsub:Nn \g_@@_fig_ya_fp { \l_@@_fig_gap_fp }
+    \fp_gadd:Nn \g_@@_fig_yb_fp { \l_@@_fig_gap_fp }
+  }
+\cs_new_protected:Npn \@@_fig_pad:NNn #1#2#3
+  {
+    \fp_set:Nn \l_@@_fig_gap_fp { max ( 0 , ( #3 - #2 + #1 ) / 2 ) }
+    \fp_gsub:Nn #1 { \l_@@_fig_gap_fp }
+    \fp_gadd:Nn #2 { \l_@@_fig_gap_fp }
+  }
+%    \end{macrocode}
+%
+% \subsection{Drawing}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fig_draw:
+  {
+    \exp_args:NV \@@_draw_start:n \l_@@_fig_window_tl
+    \str_case:VnF \l_@@_fig_grid_tl
+      {
+        { } { }
+        { false } { }
+        { true } { \tc_draw_grid:n { auto } }
+        { auto } { \tc_draw_grid:n { auto } }
+      }
+      { \exp_args:NV \tc_draw_grid:n \l_@@_fig_grid_tl }
+    \str_if_eq:VnT \l_@@_fig_axes_tl { true } { \tc_draw_axes:n { xy } }
+    \bool_set_true:N \l_@@_fig_bool
+    \@@_fig_points:
+    \l_@@_fig_body_tl
+    \bool_set_false:N \l_@@_fig_bool
+    \@@_draw_stop:
+  }
+% A coordinate must not make the picture larger, so it is an overlay.
+\cs_new_protected:Npn \@@_fig_points:
+  {
+    \seq_map_inline:Nn \g_@@_store_ids_seq
+      {
+        \bool_lazy_and:nnT
+          { \str_if_eq_p:ee { \tc_store_item:nn {##1} { type } } { Point } }
+          {
+            \str_if_eq_p:ee
+              { \tc_store_item:nn {##1} { state } } { solved }
+          }
+          {
+            \use:e
+              {
+                \exp_not:N \path[overlay]
+                  ( \tc_store_item:nn {##1} { x } ,
+                    \tc_store_item:nn {##1} { y } )
+                  coordinate~(##1);
+              }
+          }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

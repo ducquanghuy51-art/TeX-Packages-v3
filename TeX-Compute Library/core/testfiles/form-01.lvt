@@ -1,0 +1,64 @@
+% Forms: the keys that were written pick one form, or the command fails with no-form.
+% messages raised here: no-form, bad-choice, missing-key
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\msg_redirect_class:nn { error } { info }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage{tccore}
+\ExplSyntaxOn
+\tl_set:Nn \l_tc_locale_tl { en }
+\tc_setup_key:nnn { alpha } { int } { }
+\tc_setup_key:nnn { beta } { int } { }
+\tc_setup_key:nnn { gamma } { int } { }
+\tc_setup_key:nnn { way } { text } { }
+\tc_object_declare:nnn { Shape } { sum } { alpha, beta, gamma }
+\tc_object_forms:nnn { Shape } { }
+  {
+    { { one } { alpha } { gamma } }
+    { { two } { alpha, beta } { } }
+  }
+\tc_object_declare:nnn { Kind } { sum } { way, alpha, beta }
+\tc_object_forms:nnn { Kind } { way }
+  {
+    { { up } { way, alpha } { } }
+    { { down } { way, alpha, beta } { } }
+  }
+\tc_command_prefix:n { Obj }
+\cs_new_protected:Npn \TestSolve #1#2
+  {
+    \tc_object_begin:nnnn {#1} { solve } { ObjSolve#1 } {#2}
+    \tc_object_if_ok:T
+      {
+        \tc_object_copy:
+        \tc_object_put:nn { sum } { 0 }
+        \iow_log:e { form=\tc_object_form: ; mode=\tc_object_mode: }
+      }
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { ObjSolveShape }
+  { id!, alpha, beta, gamma, locale, on-error }
+  { \TestSolve { Shape } { alpha, beta, gamma } }
+\tc_command_new:nnn { ObjSolveKind }
+  { id!, way, alpha, beta, locale, on-error }
+  { \TestSolve { Kind } { way, alpha, beta } }
+\ExplSyntaxOff
+\begin{document}
+\START
+\ObjSetup{locale=en, on-error=warning}
+\TEST{Forms}{
+  \ObjSolveShape{id=a, alpha=1}
+  \ObjSolveShape{id=b, alpha=1, gamma=2}
+  \ObjSolveShape{id=c, alpha=1, beta=2}
+  \ObjSolveShape{id=d, beta=2}
+  \ObjSolveShape{id=e, alpha=1, beta=2, gamma=3}
+}
+\TEST{Forms with a selector}{
+  \ObjSolveKind{id=f, way=up, alpha=1}
+  \ObjSolveKind{id=g, way=down, alpha=1, beta=2}
+  \ObjSolveKind{id=h, way=up, alpha=1, beta=2}
+  \ObjSolveKind{id=i, way=left, alpha=1}
+  \ObjSolveKind{id=j, alpha=1}
+}
+\END

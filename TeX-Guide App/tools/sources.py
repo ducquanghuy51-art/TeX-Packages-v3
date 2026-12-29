@@ -18,7 +18,8 @@ import options as style_options  # noqa: E402
 import draw_atlas  # noqa: E402  đặc tả và cách ghép lệnh của bộ hình Atlas
 
 TYPES = {"int": "số nguyên", "nonneg": "số không âm", "rat": "phân số", "real": "số thực", "bool": "true, false", "text": "chữ",
-         "expr": "biểu thức", "choice": "chọn một", "id": "tên", "point": "điểm", "macro": "macro", "ref": "tên.trường"}
+         "expr": "biểu thức", "choice": "chọn một", "id": "tên", "point": "điểm", "macro": "macro", "ref": "tên.trường",
+         "obj": "đối tượng", "obj<Point>": "điểm", "obj<Line>": "đường thẳng", "obj<Circle>": "đường tròn", "obj<Triangle>": "tam giác"}
 KIND = {"university": "Đại học", "school": "Phổ thông", "exam": "Đề thi", "solution": "Lời giải", "topic": "Chuyên đề", "notebook": "Ghi chép"}
 
 
@@ -177,12 +178,12 @@ def key_rows(package, name, spec, codes, code, prefix):
     rows, given = [], {}
     for source in reversed(codes):
         given |= options(source, f"{prefix}Solve{name}") | options(source, f"{prefix}Draw{name}")
-    groups = (("Solve", spec["input"] + spec["solve"]["keys"]), ("Draw", spec.get("draw", {}).get("keys", [])))
+    groups = (("Draw" if spec.get("only") == "draw" else "Solve", spec["input"] + spec["solve"]["keys"]), ("Draw", spec.get("draw", {}).get("keys", [])))
     for command, keys in groups:
         for key in keys:
             bare = key.rstrip("!?")
             info = KEYS[bare]
-            values = notes.get("choices", {}).get(bare) or info.get("choices")
+            values = notes.get("choices", {}).get(bare) or spec.get("choices", {}).get(bare) or (list(spec["forms"]) if spec.get("by") == bare else None) or info.get("choices")
             rows.append({"key": bare, "need": key.endswith("!"), "command": command, "type": type_name(info["type"]),
                          "values": values, "default": info.get("default"), "example": notes.get("examples", {}).get(bare) or given.get(bare) or info.get("example"),
                          "idle": key_is_idle(code, bare),
@@ -199,7 +200,7 @@ def compute_object(package, folder, data, name, intro, examples):
     others = [x["module"] for x in data["objects"].values()]
     code, more = module_code(folder, package, spec["module"], others), scenes(package, data["prefix"], name, [x["code"] for x in examples])
     codes = [x["code"] for x in examples + more]
-    return {"name": name, "meaning": spec["meaning"], "intro": intro, "draw": "draw" in spec, "keys": key_rows(package, name, spec, codes, code, data["prefix"]),
+    return {"name": name, "meaning": spec["meaning"], "intro": intro, "draw": "draw" in spec, "solve": spec.get("only") != "draw", "keys": key_rows(package, name, spec, codes, code, data["prefix"]),
             "fields": [{"name": f, "type": type_name(t), "about": fields[f], "fixed": field_is_fixed(code, f)} for f, t in spec["solve"]["fields"].items()],
             "examples": examples, "scenes": more,
             "sources": [{"label": Path(p).name, "url": source_url(p)} for p in (module, driver) if (ROOT / p).is_file()]}
@@ -220,8 +221,9 @@ def compute_package(package):
         for i, x in enumerate(own):
             x["key"] = f"{name}-{i}"
             x["ids"] = [y for o, y in calls(x["code"], data["prefix"], "Solve") if o == name]
-            x["draws"] = re.findall(rf"\\{data['prefix']}Draw\w+\{{[^{{}}]*\}}", x["code"])
-            if not x["ids"]:
+            x["draws"] = re.findall(r"(?s)\\begin\{TCFigure\}.*?\\end\{TCFigure\}", x["code"]) or re.findall(
+                rf"\\{data['prefix']}Draw\w+\{{(?:[^{{}}]|\{{(?:[^{{}}]|\{{[^{{}}]*\}})*\}})*\}}", x["code"])
+            if not x["ids"] and data["objects"][name].get("only") != "draw":
                 raise Problem(f"{path.name}: ví dụ '{x['title']}' không gọi \\{data['prefix']}Solve{name}")
         objects.append(compute_object(package, folder, data, name, intros[name], own))
     return {"name": package, "prefix": data["prefix"], "meaning": data["meaning"], "objects": objects}

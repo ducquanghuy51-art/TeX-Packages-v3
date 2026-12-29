@@ -1,15 +1,13 @@
 """Ghép từng lệnh, khóa, giá trị, trường của gói cũ và gói hiện nay với chuẩn mới; sinh goi/<gói>.md. Gọi từ kiem.py.
 
-Nguồn: cu/<gói>.json (trích máy từ mã gói cũ), goi/<gói>.map và goi/chung.map (viết tay), package.toml (gói hiện nay).
+Nguồn: cu/<gói>.json (trích máy từ mã gói cũ), goi/<gói>.map và goi/chung.map (viết tay), nay.json (package.toml các gói lúc duyệt chuẩn, 29/12/2026).
 """
 import collections
 import json
 import re
-import tomllib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[2]
 THU_MUC = dict(fastgeo="Geo", fastfunc="Calc", fastgraph="Graph", fastlinalg="LP", fastprob="Prob",
                fastseq="Seq", fastset="Set", faststat="Stat", fasttrig="Trig")
 LOI = {"id", "from", "into", "decimals", "form", "theme", "style", "file", "format", "on-error", "locale", "command", "role", "name", "holds", "type", "for", "mode", "error", "warning", "silent", "vi", "en"}
@@ -153,8 +151,7 @@ def chay(DT, KHOA, VE, cu_tsv, moi, loi, kiem_lenh):
         truong = bang(["Trường cũ", "Chuẩn mới", "Bạn quyết"], [[", ".join(f"`{x}`" for x in v), ma(t), ""] for t, v in theo.items()])
 
         # Gói hiện nay: mọi đối tượng, khóa, trường.
-        pt = [tomllib.loads(f.read_text(encoding="utf-8")) for f in (ROOT / "TeX-Compute Library").glob("*Compute/package.toml")]
-        pt = next(x for x in pt if x["name"] == goi)
+        pt = json.loads((HERE / "nay.json").read_text(encoding="utf-8"))[goi]
         nay, so_nay = [], [0, 0, 0]
         for ten, s in pt["objects"].items():
             d = DT.get((p, ten), dict(nhap=set(), ve=set(), ket_qua=[], chon={}))

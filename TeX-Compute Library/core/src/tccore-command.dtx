@@ -216,6 +216,12 @@
 % The settings of the message module are restored afterwards, without a
 % group, so that \cs{<P>Get} can assign a local macro.
 %    \begin{macrocode}
+% The object behind the command checks the values of these keys.
+\cs_new_protected:Npn \tc_command_own:nn #1#2
+  {
+    \clist_map_inline:nn {#2}
+      { \cs_new_eq:cN { g_@@_command_#1_own_##1 } \prg_do_nothing: }
+  }
 \cs_new_protected:Npn \tc_command_run:nn #1#2
   {
     \tl_set_eq:NN \l_@@_command_locale_tl \l_tc_locale_tl
@@ -319,7 +325,11 @@
       {
         \seq_if_in:cnTF
           { g_@@_command_ \l_@@_command_name_tl _keys_seq } {##1}
-          { \@@_command_value:nn {##1} {##2} }
+          {
+            \cs_if_exist:cF
+              { g_@@_command_ \l_@@_command_name_tl _own_##1 }
+              { \@@_command_value:nn {##1} {##2} }
+          }
           { \@@_command_unknown:n {##1} }
       }
     \seq_map_inline:cn
@@ -358,7 +368,9 @@
     \seq_map_inline:cn
       { g_@@_command_ \l_@@_command_name_tl _keys_seq }
       { \@@_command_score:nn {#1} {##1} }
-    \@@_command_fail:nnV { unknown-key } {#1} \l_@@_command_best_tl
+    \prop_get:NnNTF \g_@@_setup_renamed_prop {#1} \l_@@_command_best_tl
+      { \@@_command_fail:nnV { renamed-key } {#1} \l_@@_command_best_tl }
+      { \@@_command_fail:nnV { unknown-key } {#1} \l_@@_command_best_tl }
   }
 \cs_new_protected:Npn \@@_command_score:nn #1#2
   {
@@ -461,11 +473,9 @@
                   \l_@@_command_tl
               }
           }
-        \tc_command_new:nnn { #1 Export } { id! , on-error , locale }
-          {
-            \tc_key_get:nN { id } \l_@@_command_tl
-            \exp_args:NV \@@_command_show_object:n \l_@@_command_tl
-          }
+        \tc_command_new:nnn { #1 Export }
+          { id! , file , format , on-error , locale }
+          { \tc_export: }
         \exp_args:Nc \NewExpandableDocumentCommand { #1 Val } { m }
           { \@@_command_value:n {##1} }
         \NewDocumentEnvironment { #1 Scope } { O{} }
@@ -578,8 +588,11 @@
         \tc_store_fields:nN {#1} \l_@@_command_alone_seq
         \seq_map_inline:Nn \l_@@_command_alone_seq
           {
-            \iow_log:e
-              { ~ ##1 ~ = ~ \tc_store_item:nn {#1} {##1} }
+            \str_if_eq:eeF { \str_head:n {##1} } { _ }
+              {
+                \iow_log:e
+                  { ~ ##1 ~ = ~ \tc_store_item:nn {#1} {##1} }
+              }
           }
       }
       { \tc_msg_report:nnn { unknown-id } {#1} { } }

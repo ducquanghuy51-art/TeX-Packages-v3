@@ -1,0 +1,21 @@
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage[draw]{fastgeo}
+\ExplSyntaxOn
+\tc_draw_trace:n { on }
+\ExplSyntaxOff
+\GeoSetup{ locale = en }
+\begin{document}
+\START
+\TEST{Transform drawings}{
+  \GeoSolveTriangle{id=T, points={A = (0, 4), B = (-2, 0), C = (4, 0)}}
+  \GeoSolveCircle{id=O, center=A, radius=2}
+  \par\GeoDrawTransform{kind=rotation, object=A, center=B, angle=60}
+  \par\GeoDrawTransform{kind=homothety, object={(3, 1)}, center={(0, 0)}, ratio=-1/2}
+  \par\GeoDrawTransform{kind=line-reflection, object=A, axis={B, C}}
+  \par\GeoDrawTransform{kind=glide-reflection, object=A, axis={B, C}, vector={B, C}}
+  \par\GeoDrawTransform{kind=point-reflection, object=T, center={(0, 0)}}
+  \par\GeoDrawTransform{kind=translation, object=O, vector={(3, 0)}}
+  \par\GeoDrawTransform{kind=line-reflection, object={A, B}, axis={x = 0}}
+}
+\END

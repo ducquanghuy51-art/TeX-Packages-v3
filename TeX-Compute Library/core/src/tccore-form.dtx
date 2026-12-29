@@ -1,0 +1,251 @@
+% \iffalse meta-comment
+% Part of tccore. Typeset through tccore.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Ways to write an object}
+%
+% An object may be built in several ways. Each way, called a form, has the
+% keys it needs and the keys it may take. The keys that were written must
+% fit one form exactly.
+%
+% \begin{function}{\tc_object_forms:nnn}
+%   \begin{syntax}
+%     \cs{tc_object_forms:nnn} \Arg{type} \Arg{selector}
+%     ~~|{| \{\meta{form}\}\{\meta{needed keys}\}\{\meta{other keys}\} \ldots |}|
+%   \end{syntax}
+%   Declares the forms of a type. The selector may be empty. If it is a
+%   key, its value must be the name of the form. Not expandable.
+% \end{function}
+%
+% \begin{function}{\tc_object_choices:nnn}
+%   \begin{syntax}
+%     \cs{tc_object_choices:nnn} \Arg{type} \Arg{key} \Arg{values}
+%   \end{syntax}
+%   The values a key may take for one type. Not expandable.
+% \end{function}
+%
+% \begin{function}{\tc_object_draw:nnnnn}
+%   \begin{syntax}
+%     \cs{tc_object_draw:nnnnn} \Arg{type} \Arg{command} \Arg{input keys}
+%     ~~\Arg{solve code} \Arg{draw code}
+%   \end{syntax}
+%   Runs a \texttt{Draw} command. If an input key is given, or |id| is a
+%   field such as |s.image|, the object is solved first. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Ways to write an object}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=tc>
+\seq_new:N \l_@@_form_given_seq
+\seq_new:N \l_@@_form_text_seq
+\tl_new:N \l_@@_form_by_tl
+\tl_new:N \l_@@_form_value_tl
+\tl_new:N \l_@@_form_text_tl
+\tl_new:N \l_@@_form_type_tl
+\int_new:N \l_@@_form_int
+\bool_new:N \l_@@_form_ok_bool
+\bool_new:N \l_@@_form_quick_bool
+\cs_new_protected:Npn \tc_object_forms:nnn #1#2#3
+  {
+    \seq_new:c { g_@@_form_#1_seq }
+    \tl_new:c { g_@@_form_#1_by_tl }
+    \tl_gset:cn { g_@@_form_#1_by_tl } {#2}
+    \tl_map_inline:nn {#3}
+      { \seq_gput_right:cn { g_@@_form_#1_seq } {##1} }
+  }
+\cs_new_protected:Npn \tc_object_choices:nnn #1#2#3
+  {
+    \clist_new:c { g_@@_form_#1_#2_clist }
+    \clist_gset:cn { g_@@_form_#1_#2_clist } {#3}
+  }
+\cs_new_protected:Npn \@@_form_match:
+  {
+    \tl_clear:N \l_@@_obj_form_tl
+    \tl_set_eq:NN \l_@@_form_type_tl \l_@@_obj_type_tl
+    \seq_if_exist:cT { g_@@_form_ \l_@@_form_type_tl _seq }
+      {
+        \@@_form_given:
+        \seq_map_inline:cn { g_@@_form_ \l_@@_form_type_tl _seq }
+          { \@@_form_try:nnn ##1 }
+        \tl_if_empty:NTF \l_@@_obj_form_tl
+          { \@@_form_none: }
+          {
+            \prop_put:NnV \l_@@_obj_buf_prop { _form } \l_@@_obj_form_tl
+            \seq_map_function:NN \l_@@_form_given_seq \@@_form_choice:n
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_form_given:
+  {
+    \seq_clear:N \l_@@_form_given_seq
+    \seq_map_inline:Nn \l_@@_obj_inputs_seq
+      {
+        \tc_key_if_given:nT {##1}
+          { \seq_put_right:Ne \l_@@_form_given_seq { \tl_to_str:n {##1} } }
+      }
+    \tl_set_eq:Nc \l_@@_form_by_tl
+      { g_@@_form_ \l_@@_form_type_tl _by_tl }
+    \tl_clear:N \l_@@_form_value_tl
+    \tl_if_empty:NF \l_@@_form_by_tl
+      {
+        \exp_args:NV \tc_key_get:nN \l_@@_form_by_tl
+          \l_@@_form_value_tl
+      }
+  }
+\cs_new_protected:Npn \@@_form_try:nnn #1#2#3
+  {
+    \bool_set:Nn \l_@@_form_ok_bool
+      {
+        \tl_if_empty_p:N \l_@@_form_by_tl ||
+        \str_if_eq_p:Vn \l_@@_form_value_tl {#1}
+      }
+    \int_zero:N \l_@@_form_int
+    \clist_map_inline:nn {#2}
+      {
+        \@@_form_if_given:nTF {##1}
+          { \int_incr:N \l_@@_form_int }
+          { \bool_set_false:N \l_@@_form_ok_bool }
+      }
+    \clist_map_inline:nn {#3}
+      { \@@_form_if_given:nTF {##1} { \int_incr:N \l_@@_form_int } { } }
+    \bool_lazy_and:nnT { \l_@@_form_ok_bool }
+      {
+        \int_compare_p:nNn \l_@@_form_int
+          = { \seq_count:N \l_@@_form_given_seq }
+      }
+      { \tl_set:Nn \l_@@_obj_form_tl {#1} }
+  }
+\cs_new_protected:Npn \@@_form_if_given:nTF #1
+  {
+    \exp_args:NNe \seq_if_in:NnTF \l_@@_form_given_seq
+      { \tl_to_str:n {#1} }
+  }
+% With a selector, only the form it names is shown, or all their names.
+\cs_new_protected:Npn \@@_form_none:
+  {
+    \seq_clear:N \l_@@_form_text_seq
+    \seq_map_inline:cn { g_@@_form_ \l_@@_form_type_tl _seq }
+      { \@@_form_note:nnn ##1 }
+    \bool_lazy_and:nnTF
+      { ! \tl_if_empty_p:N \l_@@_form_by_tl }
+      { \seq_if_empty_p:N \l_@@_form_text_seq }
+      { \@@_form_no_kind: }
+      {
+        \tl_set:Ne \l_@@_form_text_tl
+          { \seq_use:Nn \l_@@_form_text_seq { ;~ } }
+        \tl_set:Ne \l_@@_form_value_tl
+          { \seq_use:Nn \l_@@_form_given_seq { ,~ } }
+        \tc_object_fail:nnVVV { tccore } { no-form }
+          \l_@@_form_type_tl \l_@@_form_value_tl \l_@@_form_text_tl
+      }
+  }
+\cs_new_protected:Npn \@@_form_note:nnn #1#2#3
+  {
+    \bool_lazy_or:nnT
+      { \tl_if_empty_p:N \l_@@_form_by_tl }
+      { \str_if_eq_p:Vn \l_@@_form_value_tl {#1} }
+      {
+        \seq_put_right:Ne \l_@@_form_text_seq
+          {
+            \clist_use:nn {#2} { ~+~ }
+            \tl_if_empty:nF {#3} { ~[ \clist_use:nn {#3} { ,~ } ] }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_form_no_kind:
+  {
+    \tl_if_empty:NTF \l_@@_form_value_tl
+      { \tc_object_fail:nV { missing-key } \l_@@_form_by_tl }
+      {
+        \seq_map_inline:cn { g_@@_form_ \l_@@_form_type_tl _seq }
+          { \seq_put_right:Nn \l_@@_form_text_seq { \use_i:nnn ##1 } }
+        \tl_set:Ne \l_@@_form_text_tl
+          { \seq_use:Nn \l_@@_form_text_seq { ,~ } }
+        \tc_object_fail:nnVVV { tccore } { bad-choice }
+          \l_@@_form_by_tl \l_@@_form_value_tl \l_@@_form_text_tl
+      }
+  }
+\cs_new_protected:Npn \@@_form_choice:n #1
+  {
+    \clist_if_exist:cT { g_@@_form_ \l_@@_form_type_tl _#1_clist }
+      {
+        \tc_key_get:nN {#1} \l_@@_form_value_tl
+        \clist_if_in:cVF { g_@@_form_ \l_@@_form_type_tl _#1_clist }
+          \l_@@_form_value_tl
+          {
+            \tl_set:Nn \l_@@_form_by_tl {#1}
+            \tl_set:Ne \l_@@_form_text_tl
+              {
+                \clist_use:cn
+                  { g_@@_form_ \l_@@_form_type_tl _#1_clist } { ,~ }
+              }
+            \tc_object_fail:nnVVV { tccore } { bad-choice }
+              \l_@@_form_by_tl \l_@@_form_value_tl \l_@@_form_text_tl
+          }
+      }
+  }
+\cs_generate_variant:Nn \clist_if_in:NnF { cV }
+%    \end{macrocode}
+%
+% \subsection{Drawing at once}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \tc_object_draw:nnnnn #1#2#3#4#5
+  {
+    \bool_set_true:N \l_@@_form_quick_bool
+    \bool_set_false:N \l_@@_form_ok_bool
+    \clist_map_inline:nn {#3}
+      { \tc_key_if_given:nT {##1} { \bool_set_true:N \l_@@_form_ok_bool } }
+    \tc_key_get:nN { id } \l_@@_form_value_tl
+    \bool_if:NTF \l_@@_form_ok_bool
+      {
+        \tl_if_empty:NT \l_@@_form_value_tl { \@@_form_name: }
+        \@@_form_solve:nnnn {#1} {#2} {#3} {#4}
+      }
+      { \@@_form_known:nnnn {#1} {#2} {#3} {#4} }
+    \bool_if:NT \l_@@_form_quick_bool
+      {
+        \tc_object_begin:nnnn {#1} { draw } {#2} { }
+        \tc_object_if_ok:T {#5}
+        \tc_object_commit:
+      }
+  }
+% An object without a name is kept as |tc-draw| until the next one.
+\cs_new_protected:Npn \@@_form_name:
+  { \prop_put:Nnn \l_@@_command_prop { id } { tc-draw } }
+\cs_new_protected:Npn \@@_form_known:nnnn #1#2#3#4
+  {
+    \tl_if_empty:NTF \l_@@_form_value_tl
+      {
+        \bool_set_false:N \l_@@_form_quick_bool
+        \tc_msg_report:nnn { missing-key } { id } { }
+      }
+      {
+        \exp_args:NV \tl_if_in:nnT \l_@@_form_value_tl { . }
+          {
+            \tl_set_eq:NN \l_@@_obj_field_tl \l_@@_form_value_tl
+            \@@_form_name:
+            \@@_form_solve:nnnn {#1} {#2} {#3} {#4}
+            \tl_clear:N \l_@@_obj_field_tl
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_form_solve:nnnn #1#2#3#4
+  {
+    \tc_object_begin:nnnn {#1} { solve } {#2} {#3}
+    \tc_object_if_ok:T {#4}
+    \tc_object_if_ok:F { \bool_set_false:N \l_@@_form_quick_bool }
+    \tc_object_commit:
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

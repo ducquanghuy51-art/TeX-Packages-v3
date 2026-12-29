@@ -4,22 +4,24 @@
 %
 % \begin{documentation}
 %
-% \section{Circle: area, circumference, and power}
+% \section{Circles}
 %
-% Computes circle area, circumference, and power of the origin.
+% A circle is given by a centre and a radius, a centre and a point, three
+% points, a diameter or an equation, or it belongs to a triangle.
 %
 % \begin{function}{\fastgeo_circle_define:}
 %   \begin{syntax}
 %     \cs{fastgeo_circle_define:}
 %   \end{syntax}
-%   Stores |center| and |radius|. Not expandable.
+%   Stores the input keys. Not expandable.
 % \end{function}
 %
 % \begin{function}{\fastgeo_circle_solve:}
 %   \begin{syntax}
 %     \cs{fastgeo_circle_solve:}
 %   \end{syntax}
-%   Computes |center|, |radius|, |area|, |circumference|, and |power|.
+%   Computes the |center|, the |radius|, the |area|, the |circumference|, the
+%   |power| of the origin and the |eq| of the circle.
 %   Not expandable.
 % \end{function}
 %
@@ -27,100 +29,126 @@
 %
 % \begin{implementation}
 %
-% \section{Circle}
+% \section{Circles}
 %
 %    \begin{macrocode}
 %<*code>
 %<@@=fastgeo>
 \tl_new:N \l_@@_cr_tl
-\tl_new:N \l_@@_cr_ct_tl
-\tl_new:N \l_@@_cr_r_tl
-\tl_new:N \l_@@_cr_bad_tl
-\int_new:N \l_@@_cr_n_int
-\fp_new:N \l_@@_cr_x_fp
-\fp_new:N \l_@@_cr_y_fp
-\fp_new:N \l_@@_cr_r_fp
-\cs_new_protected:Npn \fastgeo_circle_define:
-  {
-    \@@_copy:nN { center } \l_@@_cr_tl
-    \@@_copy:nN { radius } \l_@@_cr_tl
-    \@@_copy:nN { points } \l_@@_cr_tl
-  }
-% Three points fix the circle. Two are the ends of a diameter. With a
-% centre, one point gives the radius.
+\clist_map_inline:nn { x , y , r , xx , yy }
+  { \fp_new:c { l_@@_cr_ #1 _fp } }
+\cs_new_protected:Npn \fastgeo_circle_define: { \tc_object_copy: }
 \cs_new_protected:Npn \fastgeo_circle_solve:
   {
-    \fp_zero:N \l_@@_cr_x_fp
-    \fp_zero:N \l_@@_cr_y_fp
-    \fp_set:Nn \l_@@_cr_r_fp { 1 }
-    \tl_set:Nn \l_@@_cr_bad_tl { radius }
-    \tl_set:Ne \l_@@_cr_ct_tl { \tc_object_item:n { center } }
-    \tl_set:Ne \l_@@_cr_r_tl { \tc_object_item:n { radius } }
-    \tl_if_blank:VF \l_@@_cr_ct_tl { \@@_cr_centre: }
-    \@@_points:n { points }
-    \int_set:Nn \l_@@_cr_n_int { \@@_ps_count: }
-    \tl_if_blank:VTF \l_@@_cr_r_tl
-      { \@@_cr_from_points: }
-      { \fp_set:Nn \l_@@_cr_r_fp { \l_@@_cr_r_tl } }
-    \fp_compare:nNnTF \l_@@_cr_r_fp > { 0 }
-      { \@@_cr_emit: }
+    \str_case:en { \tc_object_form: }
       {
-        \str_if_eq:VnTF \l_@@_cr_bad_tl { radius }
-          { \@@_bad:nn { radius } { numeral } }
-          { \@@_bad:Vn \l_@@_cr_bad_tl { point } }
+        { center-radius } { \@@_cr_radius: }
+        { center-through } { \@@_cr_through: }
+        { points } { \@@_cr_points: }
+        { diameter } { \@@_cr_diameter: }
+        { equation }
+          { \@@_arg_circle:n { eq } \@@_cr_take:NNN
+              \l_@@_ca_x_fp \l_@@_ca_y_fp \l_@@_ca_r_fp }
+        { triangle-circle } { \@@_cr_triangle: }
+        { field }
+          { \@@_arg_circle:n { _field } \@@_cr_take:NNN
+              \l_@@_ca_x_fp \l_@@_ca_y_fp \l_@@_ca_r_fp }
       }
+    \tc_object_if_ok:T { \@@_cr_emit: }
   }
-% A centre that is not a point leaves no circle.
+\cs_new_protected:Npn \@@_cr_take:NNN #1#2#3
+  {
+    \fp_set_eq:NN \l_@@_cr_x_fp #1
+    \fp_set_eq:NN \l_@@_cr_y_fp #2
+    \fp_set_eq:NN \l_@@_cr_r_fp #3
+  }
 \cs_new_protected:Npn \@@_cr_centre:
   {
-    \@@_points:n { center }
-    \int_compare:nNnTF { \@@_ps_count: } = { 1 }
-      {
-        \fp_set:Nn \l_@@_cr_x_fp { \@@_px:n { 1 } }
-        \fp_set:Nn \l_@@_cr_y_fp { \@@_py:n { 1 } }
-      }
-      {
-        \tl_set:Nn \l_@@_cr_r_tl { 0 }
-        \tl_set:Nn \l_@@_cr_bad_tl { center }
-      }
+    \@@_arg_point:nNN { center } \l_@@_cr_x_fp \l_@@_cr_y_fp
+    \str_if_eq:eeF { \tl_item:Nn \l_@@_ob_names_tl { 1 } } { }
+      { \tc_object_put:nV { _names } \l_@@_ob_names_tl }
   }
-\cs_new_protected:Npn \@@_cr_from_points:
+\cs_new_protected:Npn \@@_cr_radius:
   {
-    \int_compare:nNnT \l_@@_cr_n_int > { 0 }
-      { \tl_set:Nn \l_@@_cr_bad_tl { points } }
-    \int_compare:nNnTF \l_@@_cr_n_int > { 2 }
-      {
-        \@@_circum:
-        \fp_set_eq:NN \l_@@_cr_x_fp \l_@@_cc_x_fp
-        \fp_set_eq:NN \l_@@_cr_y_fp \l_@@_cc_y_fp
-        \fp_set_eq:NN \l_@@_cr_r_fp \l_@@_cc_r_fp
-      }
-      {
-        \int_compare:nNnT \l_@@_cr_n_int > { 0 }
-          { \@@_cr_from_few: }
-      }
+    \@@_cr_centre:
+    \@@_arg_real:nN { radius } \l_@@_cr_r_fp
+    \fp_compare:nNnF \l_@@_cr_r_fp > { 0 }
+      { \@@_bad:nn { radius } { numeral } }
   }
-\cs_new_protected:Npn \@@_cr_from_few:
+\cs_new_protected:Npn \@@_cr_through:
   {
-    \bool_lazy_and:nnT
-      { \int_compare_p:nNn \l_@@_cr_n_int = { 2 } }
-      { \tl_if_blank_p:V \l_@@_cr_ct_tl }
-      {
-        \fp_set:Nn \l_@@_cr_x_fp
-          { ( \@@_px:n { 1 } + \@@_px:n { 2 } ) / 2 }
-        \fp_set:Nn \l_@@_cr_y_fp
-          { ( \@@_py:n { 1 } + \@@_py:n { 2 } ) / 2 }
-      }
+    \@@_cr_centre:
+    \@@_arg_point:nNN { through } \l_@@_cr_xx_fp \l_@@_cr_yy_fp
     \fp_set:Nn \l_@@_cr_r_fp
       {
-        sqrt ( ( \@@_px:n { 1 } - \l_@@_cr_x_fp ) ^ 2
-               + ( \@@_py:n { 1 } - \l_@@_cr_y_fp ) ^ 2 )
+        sqrt ( ( \l_@@_cr_xx_fp - \l_@@_cr_x_fp ) ^ 2
+          + ( \l_@@_cr_yy_fp - \l_@@_cr_y_fp ) ^ 2 )
+      }
+    \fp_compare:nNnF \l_@@_cr_r_fp > { 0 }
+      { \@@_bad:nn { through } { point } }
+  }
+\cs_new_protected:Npn \@@_cr_points:
+  {
+    \@@_points:n { points }
+    \@@_ps_keep:n { points }
+    \fp_zero:N \l_@@_cc_r_fp
+    \int_compare:nNnT { \@@_ps_count: } = { 3 } { \@@_circum: }
+    \@@_cr_take:NNN \l_@@_cc_x_fp \l_@@_cc_y_fp \l_@@_cc_r_fp
+    \fp_compare:nNnF \l_@@_cr_r_fp > { 0 }
+      { \@@_bad:nn { points } { point } }
+  }
+\cs_new_protected:Npn \@@_cr_diameter:
+  {
+    \@@_points:n { diameter }
+    \@@_ps_keep:n { diameter }
+    \bool_lazy_and:nnTF
+      { \int_compare_p:nNn { \@@_ps_count: } = { 2 } }
+      { \fp_compare_p:nNn { \@@_len:nn { 1 } { 2 } } > { 0 } }
+      {
+        \fp_set:Nn \l_@@_cr_x_fp { ( \@@_px:n { 1 } + \@@_px:n { 2 } ) / 2 }
+        \fp_set:Nn \l_@@_cr_y_fp { ( \@@_py:n { 1 } + \@@_py:n { 2 } ) / 2 }
+        \fp_set:Nn \l_@@_cr_r_fp { \@@_len:nn { 1 } { 2 } / 2 }
+      }
+      { \@@_bad:nn { diameter } { point } }
+  }
+% The radius of a circle that touches the sides is the area over half the
+% perimeter, less the side it faces for an outer one.
+\cs_new_protected:Npn \@@_cr_triangle:
+  {
+    \@@_arg_triangle:n { triangle }
+    \tc_object_if_ok:T
+      {
+        \str_case:en { \tc_object_item:n { which } }
+          {
+            { circumcircle }
+              { \@@_cr_centred:nn { circumcenter } { \l_@@_cc_r_fp } }
+            { nine-point }
+              { \@@_cr_centred:nn { nine-point } { \l_@@_cc_r_fp / 2 } }
+            { incircle } { \@@_cr_touch:nn { incenter } { 0 } }
+            { excircle-a }
+              { \@@_cr_touch:nn { excenter-a } { \l_@@_tr_a_fp } }
+            { excircle-b }
+              { \@@_cr_touch:nn { excenter-b } { \l_@@_tr_b_fp } }
+            { excircle-c }
+              { \@@_cr_touch:nn { excenter-c } { \l_@@_tr_c_fp } }
+          }
       }
   }
+\cs_new_protected:Npn \@@_cr_touch:nn #1#2
+  {
+    \@@_cr_centred:nn {#1}
+      { \@@_tri_area: / ( \l_@@_tr_p_fp / 2 - #2 ) }
+  }
+\cs_new_protected:Npn \@@_cr_centred:nn #1#2
+  {
+    \@@_tri_point:nNN {#1} \l_@@_cr_x_fp \l_@@_cr_y_fp
+    \fp_set:Nn \l_@@_cr_r_fp {#2}
+  }
+% A circle whose centre is a named point keeps that name. Otherwise the
+% centre is written with the name of the circle.
 \cs_new_protected:Npn \@@_cr_emit:
   {
-    \tc_object_put:ne { center }
-      { \@@_pair:nn { \l_@@_cr_x_fp } { \l_@@_cr_y_fp } }
+    \@@_put_point:nnn { center } { \l_@@_cr_x_fp } { \l_@@_cr_y_fp }
     \tc_object_put:ne { radius } { \@@_num:n { \l_@@_cr_r_fp } }
     \tc_object_put:ne { area } { \@@_num:n { pi * \l_@@_cr_r_fp ^ 2 } }
     \tc_object_put:ne { circumference }
@@ -130,6 +158,21 @@
         \@@_num:n
           { \l_@@_cr_x_fp ^ 2 + \l_@@_cr_y_fp ^ 2 - \l_@@_cr_r_fp ^ 2 }
       }
+    \str_if_eq:eeF { \tc_object_form: } { equation }
+      {
+        \tc_object_put:ne { eq }
+          {
+            \@@_eq_circle_text:nnn \l_@@_cr_x_fp \l_@@_cr_y_fp
+              \l_@@_cr_r_fp
+          }
+      }
+    \tc_object_put:ne { _geom }
+      {
+        { Circle } { \fp_use:N \l_@@_cr_x_fp } { \fp_use:N \l_@@_cr_y_fp }
+        { \fp_use:N \l_@@_cr_r_fp }
+      }
+    \str_if_eq:eeT { \tc_object_item:n { _names } } { }
+      { \@@_put_id_name: }
   }
 %</code>
 %    \end{macrocode}

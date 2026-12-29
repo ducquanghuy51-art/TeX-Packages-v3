@@ -28,6 +28,10 @@
 %<@@=fastgeo>
 \tl_new:N \l_@@_tdr_x_tl
 \tl_new:N \l_@@_tdr_y_tl
+\tl_new:N \l_@@_tdr_m_tl
+\tl_new:N \l_@@_tdr_i_tl
+\tl_new:N \l_@@_tdr_c_tl
+\tl_new:N \l_@@_tdr_tl
 \fp_new:N \l_@@_tdr_ux_fp
 \fp_new:N \l_@@_tdr_uy_fp
 \fp_new:N \l_@@_tdr_len_fp
@@ -35,30 +39,63 @@
 \fp_new:N \l_@@_tdr_t_fp
 \cs_new_protected:Npn \fastgeo_transform_draw:
   {
-    \@@_tf_read:
-    \str_case:VnF \l_@@_tf_kind_tl
+    \@@_view_setup:
+    \@@_arg:nn { object } { }
+    \bool_if:NTF \l_@@_view_bare_bool
+      { \@@_tdr_bare: }
       {
-        { rotate } { \@@_tdr_rotate: }
-        { homothety } { \@@_tdr_central: }
-        { reflect }
-          {
-            \seq_if_empty:NTF \l_@@_tf_seq
-              { \@@_tdr_central: } { \@@_tdr_mirror: }
-          }
+        \str_if_eq:VnTF \l_@@_ob_type_tl { Point }
+          { \@@_tdr_point: } { \@@_tdr_shape: }
       }
-      { \@@_tdr_translate: }
     \tc_draw_end:
   }
+\cs_new_protected:Npn \@@_tdr_point:
+  {
+    \str_case:en { \tc_object_form: }
+      {
+        { translation } { \@@_tdr_translate: }
+        { rotation } { \@@_tdr_rotate: }
+        { spiral } { \@@_tdr_rotate: }
+        { homothety } { \@@_tdr_central: }
+        { point-reflection } { \@@_tdr_central: }
+        { line-reflection } { \@@_tdr_mirror: }
+        { glide-reflection } { \@@_tdr_mirror: }
+      }
+  }
 % Leaves $M$ in |x| and |y| and its image as the first point of the list.
+% The centre goes to |cx| and |cy|, the angle to |a|.
 \cs_new_protected:Npn \@@_tdr_points:
   {
-    \@@_points:n { target-obj }
-    \tl_set:Ne \l_@@_tdr_x_tl { \@@_px:n { 1 } }
-    \tl_set:Ne \l_@@_tdr_y_tl { \@@_py:n { 1 } }
-    \@@_points:n { image }
+    \tl_set:Ne \l_@@_tdr_x_tl { \@@_on:n { 1 } }
+    \tl_set:Ne \l_@@_tdr_y_tl { \@@_on:n { 2 } }
+    \tl_set:Ne \l_@@_tdr_m_tl { \tl_item:Nn \l_@@_ob_names_tl { 1 } }
+    \tl_if_empty:NT \l_@@_tdr_m_tl { \tl_set:Nn \l_@@_tdr_m_tl { M } }
+    \seq_if_empty:NF \l_@@_view_label_seq
+      {
+        \tl_set:Ne \l_@@_tdr_m_tl
+          { \seq_item:Nn \l_@@_view_label_seq { 1 } }
+      }
+    \tl_set:Ne \l_@@_tdr_i_tl { \exp_not:V \l_@@_tdr_m_tl ' }
+    \int_compare:nNnT { \seq_count:N \l_@@_view_label_seq } > { 1 }
+      {
+        \tl_set:Ne \l_@@_tdr_i_tl
+          { \seq_item:Nn \l_@@_view_label_seq { 2 } }
+      }
+    \@@_view_math:N \l_@@_tdr_m_tl
+    \@@_view_math:N \l_@@_tdr_i_tl
+    \@@_arg:nn { image } { }
+    \@@_ps_clear:
+    \@@_ps_add:nee { } { \@@_on:n { 1 } } { \@@_on:n { 2 } }
     \@@_view_start:
     \@@_view_add_all:
     \@@_view_add:nn { \l_@@_tdr_x_tl } { \l_@@_tdr_y_tl }
+  }
+\cs_new_protected:Npn \@@_tdr_centre:
+  {
+    \@@_arg_point:nNN { center } \l_@@_tf_cx_fp \l_@@_tf_cy_fp
+    \tl_set:Ne \l_@@_tdr_c_tl { \tl_item:Nn \l_@@_ob_names_tl { 1 } }
+    \tl_if_empty:NT \l_@@_tdr_c_tl { \tl_set:Nn \l_@@_tdr_c_tl { I } }
+    \@@_view_math:N \l_@@_tdr_c_tl
   }
 \cs_new_protected:Npn \@@_tdr_direction:nn #1#2
   {
@@ -79,10 +116,10 @@
       { \fp_set:Nn \l_@@_tdr_uy_fp { 1 } }
     \@@_view_dot:nn { \l_@@_tdr_x_tl } { \l_@@_tdr_y_tl }
     \@@_view_dot:nn { \@@_px:n { 1 } } { \@@_py:n { 1 } }
-    \@@_view_tag:nnnnn { \l_@@_tdr_x_tl } { \l_@@_tdr_y_tl }
-      { - \l_@@_tdr_ux_fp } { - \l_@@_tdr_uy_fp } { $M$ }
-    \@@_view_tag:nnnnn { \@@_px:n { 1 } } { \@@_py:n { 1 } }
-      { \l_@@_tdr_ux_fp } { \l_@@_tdr_uy_fp } { $M'$ }
+    \@@_view_tag:nnnnV { \l_@@_tdr_x_tl } { \l_@@_tdr_y_tl }
+      { - \l_@@_tdr_ux_fp } { - \l_@@_tdr_uy_fp } \l_@@_tdr_m_tl
+    \@@_view_tag:nnnnV { \@@_px:n { 1 } } { \@@_py:n { 1 } }
+      { \l_@@_tdr_ux_fp } { \l_@@_tdr_uy_fp } \l_@@_tdr_i_tl
   }
 % The vector from the point to its image, with its name beside it.
 \cs_new_protected:Npn \@@_tdr_vector:
@@ -112,11 +149,14 @@
     \@@_view_dot:nn {#1} {#2}
     \@@_view_letter:nnnnn {#1} {#2} {#3} {#4} {#5}
   }
+\cs_generate_variant:Nn \@@_tdr_mark:nnnnn { nnnnV }
 % Rotation. Both letters stand away from the centre, and the arc goes
 % from the first ray to the second, on the side of the sign.
 \cs_new_protected:Npn \@@_tdr_rotate:
   {
     \@@_tdr_points:
+    \@@_arg_real:nN { angle } \l_@@_tf_t_fp
+    \@@_tdr_centre:
     \@@_view_add:nn { \l_@@_tf_cx_fp } { \l_@@_tf_cy_fp }
     \@@_view_open:
     \@@_tdr_direction:nn
@@ -126,19 +166,19 @@
     \@@_tdr_segment:nn { \@@_px:n { 1 } } { \@@_py:n { 1 } }
     \fp_compare:nNnT \l_@@_tdr_len_fp > { 0 } { \@@_tdr_angle: }
     \@@_tdr_unit:
-    \@@_tdr_mark:nnnnn { \l_@@_tdr_x_tl } { \l_@@_tdr_y_tl }
-      { \l_@@_tdr_ux_fp } { \l_@@_tdr_uy_fp } { $M$ }
-    \@@_tdr_mark:nnnnn { \@@_px:n { 1 } } { \@@_py:n { 1 } }
+    \@@_tdr_mark:nnnnV { \l_@@_tdr_x_tl } { \l_@@_tdr_y_tl }
+      { \l_@@_tdr_ux_fp } { \l_@@_tdr_uy_fp } \l_@@_tdr_m_tl
+    \@@_tdr_mark:nnnnV { \@@_px:n { 1 } } { \@@_py:n { 1 } }
       {
-        \l_@@_tdr_ux_fp * cosd ( \l_@@_tf_a_fp )
-        - \l_@@_tdr_uy_fp * sind ( \l_@@_tf_a_fp )
+        \l_@@_tdr_ux_fp * cosd ( \l_@@_tf_t_fp )
+        - \l_@@_tdr_uy_fp * sind ( \l_@@_tf_t_fp )
       }
       {
-        \l_@@_tdr_ux_fp * sind ( \l_@@_tf_a_fp )
-        + \l_@@_tdr_uy_fp * cosd ( \l_@@_tf_a_fp )
+        \l_@@_tdr_ux_fp * sind ( \l_@@_tf_t_fp )
+        + \l_@@_tdr_uy_fp * cosd ( \l_@@_tf_t_fp )
       }
-      { $M'$ }
-    \@@_tdr_mark:nnnnn { \l_@@_tf_cx_fp } { \l_@@_tf_cy_fp }
+      \l_@@_tdr_i_tl
+    \@@_tdr_mark:nnnnV { \l_@@_tf_cx_fp } { \l_@@_tf_cy_fp }
       {
         - \l_@@_tdr_ux_fp * cosd ( \l_@@_tdr_t_fp )
         + \l_@@_tdr_uy_fp * sind ( \l_@@_tdr_t_fp )
@@ -147,7 +187,7 @@
         - \l_@@_tdr_ux_fp * sind ( \l_@@_tdr_t_fp )
         - \l_@@_tdr_uy_fp * cosd ( \l_@@_tdr_t_fp )
       }
-      { $I$ }
+      \l_@@_tdr_c_tl
   }
 \cs_new_protected:Npn \@@_tdr_segment:nn #1#2
   {
@@ -165,21 +205,22 @@
       { \@@_pair:nn { \l_@@_tf_cx_fp } { \l_@@_tf_cy_fp } }
       { \@@_num:n { \l_@@_tdr_r_fp } }
       { \@@_num:n { \l_@@_tdr_t_fp } }
-      { \@@_num:n { \l_@@_tdr_t_fp + \l_@@_tf_a_fp } }
-    \fp_add:Nn \l_@@_tdr_t_fp { \l_@@_tf_a_fp / 2 }
+      { \@@_num:n { \l_@@_tdr_t_fp + \l_@@_tf_t_fp } }
+    \fp_add:Nn \l_@@_tdr_t_fp { \l_@@_tf_t_fp / 2 }
     \@@_view_tag:nnnne
       { \l_@@_tf_cx_fp + \l_@@_tdr_r_fp * cosd ( \l_@@_tdr_t_fp ) }
       { \l_@@_tf_cy_fp + \l_@@_tdr_r_fp * sind ( \l_@@_tdr_t_fp ) }
       { 1.5 * cosd ( \l_@@_tdr_t_fp ) }
       { 1.1 * sind ( \l_@@_tdr_t_fp ) }
-      { $ \@@_num:n { \l_@@_tf_a_fp } ^ \exp_not:N \circ $ }
-    \fp_set:Nn \l_@@_tdr_t_fp { \l_@@_tf_a_fp / 2 }
+      { $ \@@_num:n { \l_@@_tf_t_fp } ^ \exp_not:N \circ $ }
+    \fp_set:Nn \l_@@_tdr_t_fp { \l_@@_tf_t_fp / 2 }
   }
 % Homothety and reflection in a point: the three points are in line, and
 % their letters stand on one side of it.
 \cs_new_protected:Npn \@@_tdr_central:
   {
     \@@_tdr_points:
+    \@@_tdr_centre:
     \@@_view_add:nn { \l_@@_tf_cx_fp } { \l_@@_tf_cy_fp }
     \@@_view_open:
     \@@_tdr_direction:nn
@@ -193,34 +234,183 @@
         \fp_set:Nn \l_@@_tdr_ux_fp { - \l_@@_tdr_ux_fp }
         \fp_set:Nn \l_@@_tdr_uy_fp { - \l_@@_tdr_uy_fp }
       }
-    \@@_tdr_mark:nnnnn { \l_@@_tf_cx_fp } { \l_@@_tf_cy_fp }
-      { - \l_@@_tdr_uy_fp } { \l_@@_tdr_ux_fp } { $I$ }
-    \@@_tdr_mark:nnnnn { \l_@@_tdr_x_tl } { \l_@@_tdr_y_tl }
-      { - \l_@@_tdr_uy_fp } { \l_@@_tdr_ux_fp } { $M$ }
-    \@@_tdr_mark:nnnnn { \@@_px:n { 1 } } { \@@_py:n { 1 } }
-      { - \l_@@_tdr_uy_fp } { \l_@@_tdr_ux_fp } { $M'$ }
+    \@@_tdr_mark:nnnnV { \l_@@_tf_cx_fp } { \l_@@_tf_cy_fp }
+      { - \l_@@_tdr_uy_fp } { \l_@@_tdr_ux_fp } \l_@@_tdr_c_tl
+    \@@_tdr_mark:nnnnV { \l_@@_tdr_x_tl } { \l_@@_tdr_y_tl }
+      { - \l_@@_tdr_uy_fp } { \l_@@_tdr_ux_fp } \l_@@_tdr_m_tl
+    \@@_tdr_mark:nnnnV { \@@_px:n { 1 } } { \@@_py:n { 1 } }
+      { - \l_@@_tdr_uy_fp } { \l_@@_tdr_ux_fp } \l_@@_tdr_i_tl
   }
-% Reflection in a line: the line, and the dashed segment across it.
+% Reflection in a line: the line, and the dashed segment across it. A
+% glide goes on along the vector.
 \cs_new_protected:Npn \@@_tdr_mirror:
   {
     \@@_tdr_points:
+    \fp_zero:N \l_@@_tf_vx_fp
+    \fp_zero:N \l_@@_tf_vy_fp
+    \str_if_eq:eeT { \tc_object_form: } { glide-reflection }
+      { \@@_arg_vector:nNN { vector } \l_@@_tf_vx_fp \l_@@_tf_vy_fp }
+    \@@_arg_line:n { axis }
+    \fp_set:Nn \l_@@_tf_cx_fp { \@@_px:n { 1 } - \l_@@_tf_vx_fp }
+    \fp_set:Nn \l_@@_tf_cy_fp { \@@_py:n { 1 } - \l_@@_tf_vy_fp }
+    \@@_view_add:nn { \l_@@_tf_cx_fp } { \l_@@_tf_cy_fp }
     \@@_view_open:
-    \tc_draw_line:ne { curve }
-      {
-        \fp_use:N \l_@@_tf_a_fp , \fp_use:N \l_@@_tf_b_fp ,
-        \fp_eval:n { - \l_@@_tf_c_fp }
-      }
+    \@@_tdr_axis:n { curve }
     \@@_tdr_direction:nn
-      { \@@_px:n { 1 } - \l_@@_tdr_x_tl }
-      { \@@_py:n { 1 } - \l_@@_tdr_y_tl }
+      { \l_@@_tf_cx_fp - \l_@@_tdr_x_tl }
+      { \l_@@_tf_cy_fp - \l_@@_tdr_y_tl }
     \@@_tdr_unit:
     \tc_draw_segment:nee { plot.asymptote }
       { \@@_pair:nn { \l_@@_tdr_x_tl } { \l_@@_tdr_y_tl } }
-      { \@@_pair:nn { \@@_px:n { 1 } } { \@@_py:n { 1 } } }
-    \@@_tdr_mark:nnnnn { \l_@@_tdr_x_tl } { \l_@@_tdr_y_tl }
-      { - \l_@@_tdr_ux_fp } { - \l_@@_tdr_uy_fp } { $M$ }
-    \@@_tdr_mark:nnnnn { \@@_px:n { 1 } } { \@@_py:n { 1 } }
-      { \l_@@_tdr_ux_fp } { \l_@@_tdr_uy_fp } { $M'$ }
+      { \@@_pair:nn { \l_@@_tf_cx_fp } { \l_@@_tf_cy_fp } }
+    \str_if_eq:eeT { \tc_object_form: } { glide-reflection }
+      {
+        \tc_draw_segment:nee { vector }
+          { \@@_pair:nn { \l_@@_tf_cx_fp } { \l_@@_tf_cy_fp } }
+          { \@@_pair:nn { \@@_px:n { 1 } } { \@@_py:n { 1 } } }
+      }
+    \@@_tdr_mark:nnnnV { \l_@@_tdr_x_tl } { \l_@@_tdr_y_tl }
+      { - \l_@@_tdr_ux_fp } { - \l_@@_tdr_uy_fp } \l_@@_tdr_m_tl
+    \@@_tdr_mark:nnnnV { \@@_px:n { 1 } } { \@@_py:n { 1 } }
+      { \l_@@_tdr_ux_fp } { \l_@@_tdr_uy_fp } \l_@@_tdr_i_tl
+  }
+\cs_new_protected:Npn \@@_tdr_axis:n #1
+  {
+    \tc_draw_line:ne {#1}
+      {
+        \fp_use:N \l_@@_la_a_fp , \fp_use:N \l_@@_la_b_fp ,
+        \fp_eval:n { - \l_@@_la_c_fp }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Lines, circles and triangles}
+%
+%    \begin{macrocode}
+% A figure with several objects gets the image alone. A drawing that
+% stands alone also gets the object and the centre or the axis.
+\cs_new_protected:Npn \@@_tdr_bare:
+  {
+    \@@_arg:nn { image } { }
+    \@@_view_start:
+    \@@_tdr_room:
+    \@@_view_open:
+    \@@_tdr_draw:n { curve }
+    \bool_if:NT \l_@@_view_label_bool { \@@_tdr_letters: }
+  }
+\cs_new_protected:Npn \@@_tdr_shape:
+  {
+    \@@_view_start:
+    \@@_tdr_room:
+    \@@_arg:nn { image } { }
+    \@@_tdr_room:
+    \tl_set:Ne \l_@@_tdr_tl { \tc_object_item:n { _geom-center } }
+    \tl_if_empty:NF \l_@@_tdr_tl
+      {
+        \@@_tdr_centre:
+        \@@_view_add:nn { \l_@@_tf_cx_fp } { \l_@@_tf_cy_fp }
+      }
+    \@@_view_open:
+    \tl_if_empty:NF \l_@@_tdr_tl
+      {
+        \@@_tdr_mark:nnnnV { \l_@@_tf_cx_fp } { \l_@@_tf_cy_fp }
+          { 0.7 } { -0.8 } \l_@@_tdr_c_tl
+      }
+    \str_if_eq:eeF { \tc_object_item:n { _geom-axis } } { }
+      { \@@_arg_line:n { axis } \@@_tdr_axis:n { plot.asymptote } }
+    \@@_arg:nn { object } { }
+    \@@_tdr_draw:n { line }
+    \@@_tdr_letters:
+    \@@_arg:nn { image } { }
+    \@@_tdr_draw:n { curve }
+    \@@_tdr_letters:
+  }
+% The points of the shape that was read go to the list, and the window
+% makes room for it.
+\cs_new_protected:Npn \@@_tdr_list:
+  {
+    \@@_ps_clear:
+    \str_case:VnF \l_@@_ob_type_tl
+      {
+        { Triangle } { \@@_ob_to_triangle: }
+        { Line }
+          {
+            \@@_ob_to_line:
+            \@@_ps_add:eee { \tl_item:Nn \l_@@_ob_names_tl { 1 } }
+              { \fp_use:N \l_@@_la_x_fp } { \fp_use:N \l_@@_la_y_fp }
+            \int_compare:nNnT { \seq_item:Nn \l_@@_ob_seq { 8 } } > { 0 }
+              {
+                \@@_ps_add:eee { \tl_item:Nn \l_@@_ob_names_tl { 2 } }
+                  { \fp_use:N \l_@@_la_xx_fp } { \fp_use:N \l_@@_la_yy_fp }
+              }
+          }
+      }
+      {
+        \@@_ps_add:eee { \tl_item:Nn \l_@@_ob_names_tl { 1 } }
+          { \@@_on:n { 1 } } { \@@_on:n { 2 } }
+      }
+  }
+\cs_new_protected:Npn \@@_tdr_room:
+  {
+    \str_if_eq:VnTF \l_@@_ob_type_tl { Circle }
+      {
+        \@@_view_add:nn { \@@_on:n { 1 } - \@@_on:n { 3 } }
+          { \@@_on:n { 2 } - \@@_on:n { 3 } }
+        \@@_view_add:nn { \@@_on:n { 1 } + \@@_on:n { 3 } }
+          { \@@_on:n { 2 } + \@@_on:n { 3 } }
+      }
+      { \@@_tdr_list: \@@_view_add_all: }
+  }
+\cs_new_protected:Npn \@@_tdr_draw:n #1
+  {
+    \@@_tdr_list:
+    \str_case:Vn \l_@@_ob_type_tl
+      {
+        { Point }
+          { \@@_view_dot:nn { \@@_px:n { 1 } } { \@@_py:n { 1 } } }
+        { Line } { \@@_tdr_axis:n {#1} }
+        { Circle }
+          {
+            \tc_draw_circle:nee {#1}
+              { \@@_pair:nn { \@@_px:n { 1 } } { \@@_py:n { 1 } } }
+              { \fp_eval:n { \@@_on:n { 3 } } }
+          }
+        { Triangle }
+          {
+            \tc_draw_polygon:ne {#1}
+              {
+                \@@_pair:nn { \@@_px:n { 1 } } { \@@_py:n { 1 } } ;
+                \@@_pair:nn { \@@_px:n { 2 } } { \@@_py:n { 2 } } ;
+                \@@_pair:nn { \@@_px:n { 3 } } { \@@_py:n { 3 } } ;
+              }
+          }
+      }
+  }
+% Named points only. A letter stands away from the middle of the shape.
+\cs_new_protected:Npn \@@_tdr_letters:
+  {
+    \fp_zero:N \l_@@_tf_cx_fp
+    \fp_zero:N \l_@@_tf_cy_fp
+    \int_step_inline:nn { \@@_ps_count: }
+      {
+        \fp_add:Nn \l_@@_tf_cx_fp { \@@_px:n {##1} / \@@_ps_count: }
+        \fp_add:Nn \l_@@_tf_cy_fp { \@@_py:n {##1} / \@@_ps_count: }
+      }
+    \int_step_function:nN { \@@_ps_count: } \@@_tdr_letter:n
+  }
+\cs_new_protected:Npn \@@_tdr_letter:n #1
+  {
+    \@@_view_name:nn {#1} { }
+    \tl_if_empty:NF \l_@@_view_name_tl
+      {
+        \@@_tdr_direction:nn { \@@_px:n {#1} - \l_@@_tf_cx_fp }
+          { \@@_py:n {#1} - \l_@@_tf_cy_fp }
+        \@@_tdr_unit:
+        \fp_compare:nNnT \l_@@_tdr_len_fp = { 0 }
+          { \@@_tdr_direction:nn { 0.8 } { 0.8 } }
+        \@@_tdr_mark:nnnnV { \@@_px:n {#1} } { \@@_py:n {#1} }
+          { \l_@@_tdr_ux_fp } { \l_@@_tdr_uy_fp } \l_@@_view_name_tl
+      }
   }
 %</code>
 %    \end{macrocode}

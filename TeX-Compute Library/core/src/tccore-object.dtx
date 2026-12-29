@@ -76,6 +76,26 @@
 %   Returns the id or type of the open transaction. Expandable.
 % \end{function}
 %
+% \begin{function}[EXP]{\tc_object_form:, \tc_object_mode:}
+%   Expandable. The name of the form that was found, and the mode of the transaction.
+%   The form is |field| if the object is read from a field of another.
+% \end{function}
+%
+% \begin{function}{\tc_object_copy:}
+%   Puts every input key that was written in the buffer. Not expandable.
+% \end{function}
+%
+% \begin{function}{\tc_object_extra:nn}
+%   \begin{syntax}
+%     \cs{tc_object_extra:nn} \Arg{id} \Arg{keyval list of fields}
+%   \end{syntax}
+%   Another object to store if the transaction succeeds. Not expandable.
+% \end{function}
+%
+% \begin{function}{\tc_object_abort:}
+%   The transaction fails without a new message. Not expandable.
+% \end{function}
+%
 % \begin{function}{\tc_object_debug:n}
 %   Enables or disables runtime checks for undeclared fields (|on| or |off|).
 %   Not expandable.
@@ -101,6 +121,9 @@
 \tl_new:N \l_@@_obj_tmp_tl
 \tl_new:N \l_@@_obj_val_tl
 \tl_new:N \l_@@_obj_ktype_tl
+\tl_new:N \l_@@_obj_form_tl
+\tl_new:N \l_@@_obj_field_tl
+\seq_new:N \l_@@_obj_extra_seq
 \int_new:N \l_@@_obj_max_int
 \int_new:N \l_@@_obj_val_int
 \prop_new:N \l_@@_obj_buf_prop
@@ -179,6 +202,7 @@
         \tl_set:Nn \l_@@_obj_cmd_tl {#3}
         \prop_clear:N \l_@@_obj_buf_prop
         \seq_clear:N \l_@@_obj_inputs_seq
+        \seq_clear:N \l_@@_obj_extra_seq
         \clist_map_inline:nn {#4}
           {
             \tl_if_blank:nF {##1}
@@ -206,6 +230,12 @@
   {
     \prop_put:NnV \l_@@_obj_buf_prop { type } \l_@@_obj_type_tl
     \prop_put:Nnn \l_@@_obj_buf_prop { state } { defined }
+    \tl_if_empty:NTF \l_@@_obj_field_tl
+      { \@@_form_match: }
+      {
+        \prop_put:Nnn \l_@@_obj_buf_prop { _form } { field }
+        \prop_put:NnV \l_@@_obj_buf_prop { _field } \l_@@_obj_field_tl
+      }
   }
 \cs_new_protected:Npn \@@_obj_load_store:
   {
@@ -234,7 +264,8 @@
   }
 \cs_new_protected:Npn \@@_obj_begin_solve:
   {
-    \bool_if:NTF \l_@@_obj_input_bool
+    \bool_lazy_or:nnTF { \l_@@_obj_input_bool }
+      { ! \tl_if_empty_p:N \l_@@_obj_field_tl }
       { \@@_obj_begin_define: }
       { \@@_obj_load_store: }
   }
@@ -306,6 +337,31 @@
         \tc_object_fail:nVn { unknown-field } \l_@@_obj_id_tl {#1}
       }
   }
+\cs_new:Npn \tc_object_form:
+  { \prop_item:Nn \l_@@_obj_buf_prop { _form } }
+\cs_new:Npn \tc_object_mode:
+  { \exp_not:V \l_@@_obj_mode_tl }
+% Every input key that was written, in the order of the manifest.
+\cs_new_protected:Npn \tc_object_copy:
+  {
+    \seq_map_inline:Nn \l_@@_obj_inputs_seq
+      {
+        \tc_key_if_given:nT {##1}
+          {
+            \tc_key_get:nN {##1} \l_@@_obj_tmp_tl
+            \prop_put:NnV \l_@@_obj_buf_prop {##1} \l_@@_obj_tmp_tl
+          }
+      }
+  }
+% Another object to be stored if this transaction succeeds.
+\cs_new_protected:Npn \tc_object_extra:nn #1#2
+  { \seq_put_right:Nn \l_@@_obj_extra_seq { {#1} {#2} } }
+\cs_generate_variant:Nn \tc_object_extra:nn { ee }
+\cs_new_protected:Npn \@@_obj_store_extra:nn #1#2
+  {
+    \prop_set_from_keyval:Nn \l_@@_obj_buf_prop {#2}
+    \tc_store_set:nN {#1} \l_@@_obj_buf_prop
+  }
 \cs_new:Npn \tc_object_item:n #1
   { \prop_item:Nn \l_@@_obj_buf_prop {#1} }
 \cs_new_protected:Npn \tc_object_put:nn #1#2
@@ -339,6 +395,8 @@
       { \bool_set_true:N \l_tmpa_bool }
     \str_if_eq:VnT \l_@@_obj_tmp_tl { state }
       { \bool_set_true:N \l_tmpa_bool }
+    \str_if_eq:eeT { \str_head:N \l_@@_obj_tmp_tl } { _ }
+      { \bool_set_true:N \l_tmpa_bool }
     \exp_args:NNV \seq_if_in:NnT \l_@@_obj_inputs_seq \l_@@_obj_tmp_tl
       { \bool_set_true:N \l_tmpa_bool }
     \seq_if_exist:cT { g_@@_obj_decl_ \l_@@_obj_type_tl _seq }
@@ -358,6 +416,9 @@
     \bool_if:NTF \l_tmpa_bool
       { \prg_return_true: } { \prg_return_false: }
   }
+% The transaction fails and the message was given already.
+\cs_new_protected:Npn \tc_object_abort:
+  { \bool_set_false:N \l_@@_obj_ok_bool }
 \cs_new_protected:Npn \tc_object_fail:nn #1#2
   {
     \bool_set_false:N \l_@@_obj_ok_bool
@@ -447,6 +508,8 @@
               { \prop_put:Nnn \l_@@_obj_buf_prop { state } { solved } }
             \exp_args:NV \tc_store_set:nN \l_@@_obj_id_tl
               \l_@@_obj_buf_prop
+            \seq_map_inline:Nn \l_@@_obj_extra_seq
+              { \@@_obj_store_extra:nn ##1 }
           }
         \prop_clear:N \l_@@_obj_buf_prop
         \bool_set_false:N \l_@@_obj_open_bool

@@ -125,7 +125,7 @@ async function computeObject(name, id) {
   const x = thing.examples[0], p = data.prefix;
   const values = (k) => k.values ? k.values.map((v) => `<code>${esc(v)}</code>`).join(", ") : k.type === "true, false" ? "<code>true</code>, <code>false</code>" : esc(k.type);
   return `<h1>${esc(thing.meaning)}</h1><p class="lead">${esc(thing.intro)}</p>
-<p>Lệnh: <code>\\${p}Solve${id}</code>${thing.draw ? `, <code>\\${p}Draw${id}</code>` : ""}. Nạp gói: <code>\\usepackage[draw]{${name}}</code></p>
+<p>Lệnh: ${[thing.solve && "Solve", thing.draw && "Draw"].filter(Boolean).map((v) => `<code>\\${p}${v}${id}</code>`).join(", ")}. Nạp gói: <code>\\usepackage[draw]{${name}}</code></p>
 ${thing.examples.map((e) => example(name, e)).join("")}${scenes(name, thing.scenes)}
 <h2>Bạn khai gì</h2><div class="scroll"><table><tr><th>Khóa</th><th>Ý nghĩa</th><th>Nhận</th><th>Ví dụ</th></tr>
 ${thing.keys.map((k) => `<tr><td class="key"><code>${k.key}</code>${k.need ? '<span class="need">bắt buộc</span>' : ""}</td><td>${first(k.about)}${k.idle ? '<span class="need">Thư viện nhận khóa này nhưng chưa dùng tới.</span>' : ""}</td><td class="opt">${values(k)}${k.default !== undefined && k.default !== null ? `; mặc định <code>${esc(k.default)}</code>` : ""}</td><td>${k.idle ? "" : `<code>${k.values && !k.values.includes(k.example) ? esc(k.values[0]) : esc(k.example)}</code>`}</td></tr>`).join("")}</table></div>

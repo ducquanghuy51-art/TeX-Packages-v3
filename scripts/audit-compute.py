@@ -75,7 +75,7 @@ def collect_expected_api(compute_lib: Path = COMPUTE_LIB) -> dict:
         env = f"{prefix}Scope"
         envs.append(env)
         for obj_name, obj_meta in data.get("objects", {}).items():
-            for verb in ("Define", "Solve"):
+            for verb in () if obj_meta.get("only") == "draw" else ("Define", "Solve"):
                 c = f"{prefix}{verb}{obj_name}"
                 cmds.append(c)
                 pkg_cmds.append(c)

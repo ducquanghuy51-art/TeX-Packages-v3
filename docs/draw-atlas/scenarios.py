@@ -89,12 +89,15 @@ SC["fastgeo", "Geo", "Line"] = [
     ("Qua (0;5) và (2;-3)", "points={(0, 5), (2, -3)}", [S((0, 5), (2, -3)), AX]),
     ("Phương trình 3x - 2y + 6 = 0", "eq={3x - 2y + 6 = 0}", [S((-3, -1.5), (0, 3)), AX]),
     ("Đường thẳng đứng x = 2", "points={(2, -1), (2, 3)}", [S((2, -1), (2, 3)), AX]),
+    ("Đường cao từ (0;4) xuống cạnh nằm ngang", "triangle={(0, 4), (-2, 0), (4, 0)}, which=altitude, at=1", [S((0, 4), (0, 0)), AX]),
+    ("Tiếp tuyến của x^2+y^2=4 qua (2;-3): x = 2", "tangent-to={x^2 + y^2 = 4}, through={(2, -3)}, index=2", [S((2, -3), (2, 0)), AX]),
 ]
 SC["fastgeo", "Geo", "Circle"] = [
     ("Tâm (-1;2), r=3", "center={(-1, 2)}, radius=3", [C(-1, 2, 3), P(-1, 2, "I"), AX]),
     ("Tâm (2;-1), r=1.5", "center={(2, -1)}, radius=1.5", [C(2, -1, 1.5), P(2, -1, "I"), AX]),
     ("Tâm (0;0), r=4", "center={(0, 0)}, radius=4", [C(0, 0, 4), P(0, 0, "O"), AX]),
     ("Qua ba điểm (0;0), (4;0), (0;2)", "points={{(0,0), (4,0), (0,2)}}", [C(2, 1, 5**.5), P(2, 1, "I"), AX]),
+    ("Nội tiếp tam giác vuông 3-4-5", "triangle={(0, 0), (3, 0), (0, 4)}, which=incircle", [C(1, 1, 1), P(1, 1, "I"), AX]),
 ]
 def _tri(cap, a, b, c):
     return (cap, f"points={{{{({a[0]}, {a[1]}), ({b[0]}, {b[1]}), ({c[0]}, {c[1]})}}}}", poly(a, b, c, names="ABC") + [T("A"), T("B"), T("C")])
@@ -111,13 +114,20 @@ SC["fastgeo", "Geo", "Conic"] = [
     (f"Elip tâm ({h};{k}), bán trục {a} và {b}", f"center={{({h}, {k})}}, geo-params={{{a}, {b}}}", [PF(f"{h}+{a}*cos(t)", f"{k}+{b}*sin(t)"), AX])
     for h, k, a, b in [(1, -1, 5, 3), (-2, 1, 4, 1.5), (0, 0, 3, 3), (0, 1, 1.5, 4)]]
 SC["fastgeo", "Geo", "Transform"] = [
-    (f"Tịnh tiến ({x};{y}) theo ({u};{v})", f"target-obj={{({x}, {y})}}, geo-params={{{u}, {v}}}", [P(x, y, "M"), P(x + u, y + v, "M'"), S((x, y), (x + u, y + v)), AX])
+    (f"Tịnh tiến ({x};{y}) theo ({u};{v})", f"kind=translation, object={{({x}, {y})}}, vector={{({u}, {v})}}", [P(x, y, "M"), P(x + u, y + v, "M'"), S((x, y), (x + u, y + v)), AX])
     for x, y, u, v in [(2, -1, 3, 4), (-1, 3, 2, -2), (1, 1, -3, 1), (-2, -2, 0, 5)]] + [
-    ("Quay (4;1) quanh (1;1) góc 60 độ", "kind=rotate, target-obj={(4, 1)}, center={(1, 1)}, geo-params=60", [P(4, 1, "M"), P(2.5, 3.598, "M'"), P(1, 1, "I"), S((1, 1), (4, 1)), S((1, 1), (2.5, 3.598)), T("60"), AX]),
-    ("Quay (0;4) quanh O góc -135 độ", "kind=rotate, target-obj={(0, 4)}, geo-params=-135", [P(0, 4, "M"), P(2.828, -2.828, "M'"), P(0, 0, "I"), S((0, 0), (0, 4)), S((0, 0), (2.828, -2.828)), T("-135"), AX]),
-    ("Vị tự tâm (-1;0), tỉ số 5/2, điểm (1;1)", "kind=homothety, target-obj={(1, 1)}, center={(-1, 0)}, geo-params=5/2", [P(1, 1, "M"), P(4, 2.5, "M'"), P(-1, 0, "I"), S((-1, 0), (4, 2.5)), AX]),
-    ("Đối xứng tâm (1;2), điểm (3;-1)", "kind=reflect, target-obj={(3, -1)}, center={(1, 2)}", [P(3, -1, "M"), P(-1, 5, "M'"), P(1, 2, "I"), S((3, -1), (-1, 5)), AX]),
-    ("Đối xứng trục x-2y+2=0, điểm (3;0)", "kind=reflect, target-obj={(3, 0)}, geo-params={1, -2, 2}", [P(3, 0, "M"), P(1, 4, "M'"), S((3, 0), (1, 4)), S((0, 1), (4, 3)), AX])]
+    ("Quay (4;1) quanh (1;1) góc 60 độ", "kind=rotation, object={(4, 1)}, center={(1, 1)}, angle=60", [P(4, 1, "M"), P(2.5, 3.598, "M'"), P(1, 1, "I"), S((1, 1), (4, 1)), S((1, 1), (2.5, 3.598)), T("60"), AX]),
+    ("Quay (0;4) quanh O góc -135 độ", "kind=rotation, object={(0, 4)}, center={(0, 0)}, angle=-135", [P(0, 4, "M"), P(2.828, -2.828, "M'"), P(0, 0, "I"), S((0, 0), (0, 4)), S((0, 0), (2.828, -2.828)), T("-135"), AX]),
+    ("Vị tự tâm (-1;0), tỉ số 5/2, điểm (1;1)", "kind=homothety, object={(1, 1)}, center={(-1, 0)}, ratio=5/2", [P(1, 1, "M"), P(4, 2.5, "M'"), P(-1, 0, "I"), S((-1, 0), (4, 2.5)), AX]),
+    ("Đối xứng tâm (1;2), điểm (3;-1)", "kind=point-reflection, object={(3, -1)}, center={(1, 2)}", [P(3, -1, "M"), P(-1, 5, "M'"), P(1, 2, "I"), S((3, -1), (-1, 5)), AX]),
+    ("Đối xứng trục x-2y+2=0, điểm (3;0)", "kind=line-reflection, object={(3, 0)}, axis={x - 2y + 2 = 0}", [P(3, 0, "M"), P(1, 4, "M'"), S((3, 0), (1, 4)), S((0, 1), (4, 3)), AX]),
+    ("Đối xứng tam giác qua trục Oy", "kind=line-reflection, object={(1, 0), (4, 0), (1, 3)}, axis={x = 0}", [*poly((1, 0), (4, 0), (1, 3)), *poly((-1, 0), (-4, 0), (-1, 3)), AX])]
+SC["fastgeo", "Geo", "Mark"] = [
+    ("Góc 60 độ có tên", "kind=angle, points={(3, 0), (0, 0), (1, 1.7320508)}, label={$60$}", [S((0, 0), (3, 0)), S((0, 0), (1, 1.7320508)), T("60")]),
+    ("Góc vuông tại (0;0)", "kind=right-angle, points={(3, 0), (0, 0), (0, 2)}", [S((0, 0), (3, 0)), S((0, 0), (0, 2))]),
+    ("Hai đoạn bằng nhau", "kind=equal, segments={M-N, P-Q}, count=2", [S((0, 0), (3, 0)), S((0, 2), (0, 5))], "",
+     "".join(rf"\GeoSolvePoint{{id={n}, coords={{{c}}}}}" for n, c in [("M", "(0, 0)"), ("N", "(3, 0)"), ("P", "(0, 2)"), ("Q", "(0, 5)")])),
+    ("Độ dài 5 của đoạn (0;0)-(3;4)", "kind=length, points={(0, 0), (3, 4)}", [S((0, 0), (3, 4)), N(5)])]
 SC["fastgeo", "Geo", "Solid"] = [
     (f"Mặt cầu tâm ({c}), R={r}", f"center-3d={{{{{c}}}}}, radius={r}", [C(None, None, r), T(f"{r}")])
     for c, r in [("0, 0, 0", 2.5), ("1, -2, 3", 4), ("-1, 1, 0", 1.2), ("0, 0, 5", 6)]]

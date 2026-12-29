@@ -298,7 +298,7 @@ Nguyên tắc: chỉ gọi là xong khi so được với sổ lệnh, không ph
 
 | Đợt | Việc | Xong khi |
 | :---: | :--- | :--- |
-| 0 | **Đã viết, chờ duyệt:** [design-001](../design/design-001_command-standard.md). Bản chuẩn mới (mục 8) kèm [bảng đối chiếu từng gói](../design/design-001/goi/README.md): mọi lệnh, khóa, giá trị, trường. So kiểu sách với bản cũ của chúng | Bạn duyệt bản chuẩn. Chưa sửa gói nào trước lúc đó |
+| 0 | **Đã duyệt 29/12/2026:** [design-001](../design/design-001_command-standard.md). Bản chuẩn mới (mục 8) kèm [bảng đối chiếu từng gói](../design/design-001/goi/README.md): mọi lệnh, khóa, giá trị, trường. So kiểu sách với bản cũ của chúng | Xong. Đang làm thử lõi và sáu đối tượng của `fastgeo`, chờ duyệt hình |
 | 1 | Sửa mẫu sai (mục 4), câu sai (mục 7). Dựng sổ lệnh, trang Danh mục lệnh và CI chặn, ở mức hiện trạng | Bạn thấy đủ các ô đỏ trên web |
 | 2 | Lõi: khóa nhận đối tượng, giá trị theo từng đối tượng, hình chung, bộ khóa vẽ chuẩn, `If`, `Export` thật | Ví dụ hình ở mục 8 chạy được |
 | 3 | `fastgeo`: sửa `Transform` trước, rồi khôi phục theo nhóm ở 3.2 | Mỗi lệnh ở phụ lục A khớp gói cũ hoặc có chữ *bỏ* của bạn |

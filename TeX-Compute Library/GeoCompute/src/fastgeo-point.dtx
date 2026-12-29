@@ -4,22 +4,26 @@
 %
 % \begin{documentation}
 %
-% \section{Point: planar coordinates}
+% \section{Points}
 %
-% Computes coordinates, distance to origin, and midpoint to origin.
+% A point is given by coordinates, or built from other objects: a middle, a
+% centroid, a point that divides a segment, a corner of a parallelogram, the
+% foot of a perpendicular, a common point of two lines or circles, or a
+% special point of a triangle.
 %
 % \begin{function}{\fastgeo_point_define:}
 %   \begin{syntax}
 %     \cs{fastgeo_point_define:}
 %   \end{syntax}
-%   Stores |coords|. Not expandable.
+%   Stores the input keys. Not expandable.
 % \end{function}
 %
 % \begin{function}{\fastgeo_point_solve:}
 %   \begin{syntax}
 %     \cs{fastgeo_point_solve:}
 %   \end{syntax}
-%   Computes |x|, |y|, |distance|, and |midpoint|.
+%   Reads |x|, |y|, the |distance| to the origin and the |midpoint| of the
+%   segment from the origin to the point.
 %   Not expandable.
 % \end{function}
 %
@@ -27,28 +31,345 @@
 %
 % \begin{implementation}
 %
-% \section{Point}
+% \section{Points}
 %
 %    \begin{macrocode}
 %<*code>
 %<@@=fastgeo>
+\fp_new:N \l_@@_pt_x_fp
+\fp_new:N \l_@@_pt_y_fp
+\fp_new:N \l_@@_pt_k_fp
+\int_new:N \l_@@_pt_int
+\int_new:N \l_@@_pt_n_int
+\seq_new:N \l_@@_pt_tmp_seq
 \tl_new:N \l_@@_pt_tl
-\cs_new_protected:Npn \fastgeo_point_define:
-  { \@@_copy:nN { coords } \l_@@_pt_tl }
+\cs_new_protected:Npn \fastgeo_point_define: { \tc_object_copy: }
 \cs_new_protected:Npn \fastgeo_point_solve:
   {
-    \@@_points:n { coords }
-    \int_compare:nNnTF { \@@_ps_count: } = { 1 }
+    \str_case:enF { \tc_object_form: }
       {
-        \tc_object_put:ne { x } { \@@_num:n { \@@_px:n { 1 } } }
-        \tc_object_put:ne { y } { \@@_num:n { \@@_py:n { 1 } } }
-        \tc_object_put:ne { distance }
-          { \@@_num:n
-            { sqrt ( \@@_px:n { 1 } ^ 2 + \@@_py:n { 1 } ^ 2 ) } }
-        \tc_object_put:ne { midpoint }
-          { \@@_pair:nn { \@@_px:n { 1 } / 2 } { \@@_py:n { 1 } / 2 } }
+        { coords } { \@@_pt_few:nn { coords } { 1 } }
+        { polar } { \@@_pt_polar: }
+        { midpoint } { \@@_pt_few:nn { midpoint-of } { 2 } }
+        { centroid } { \@@_pt_centroid: }
+        { divide } { \@@_pt_few:nn { divides } { 2 } }
+        { parallelogram } { \@@_pt_few:nn { parallelogram-of } { 3 } }
+        { foot } { \@@_pt_foot: }
+        { intersection } { \@@_pt_meet: }
+        { triangle-point } { \@@_pt_triangle: }
       }
-      { \@@_bad:nn { coords } { point } }
+      { \@@_pt_field: }
+    \tc_object_if_ok:T { \@@_pt_emit: }
+  }
+\cs_new_protected:Npn \@@_pt_set:nn #1#2
+  {
+    \fp_set:Nn \l_@@_pt_x_fp {#1}
+    \fp_set:Nn \l_@@_pt_y_fp {#2}
+  }
+% The forms that take a list of |#2| points.
+\cs_new_protected:Npn \@@_pt_few:nn #1#2
+  {
+    \@@_points:n {#1}
+    \@@_ps_keep:n {#1}
+    \int_compare:nNnTF { \@@_ps_count: } = {#2}
+      {
+        \str_case:nn {#1}
+          {
+            { coords }
+              { \@@_pt_set:nn { \@@_px:n { 1 } } { \@@_py:n { 1 } } }
+            { midpoint-of }
+              { \@@_pt_both:n { ( ##1 { 1 } + ##1 { 2 } ) / 2 } }
+            { divides } { \@@_pt_divide: }
+            { parallelogram-of }
+              { \@@_pt_both:n { ##1 { 1 } + ##1 { 3 } - ##1 { 2 } } }
+          }
+      }
+      { \@@_bad:nn {#1} { point } }
+  }
+% One formula for both coordinates.
+\cs_new_protected:Npn \@@_pt_both:n #1
+  {
+    \cs_set:Npn \@@_pt_formula:N ##1 {#1}
+    \@@_pt_set:nn { \@@_pt_formula:N \@@_px:n }
+      { \@@_pt_formula:N \@@_py:n }
+  }
+\cs_new:Npn \@@_pt_formula:N #1 { }
+\cs_new_protected:Npn \@@_pt_field:
+  {
+    \@@_arg_point:nNN { _field } \l_@@_pt_x_fp \l_@@_pt_y_fp
+    \tc_object_put:ne { coords }
+      { \@@_pair:nn \l_@@_pt_x_fp \l_@@_pt_y_fp }
+    \tc_object_put:nV { _names } \l_@@_ob_names_tl
+  }
+\cs_new_protected:Npn \@@_pt_polar:
+  {
+    \@@_arg_real:nN { radius } \l_@@_pt_k_fp
+    \@@_arg_real:nN { angle } \l_@@_pt_h_fp
+    \@@_pt_set:nn { 0 } { 0 }
+    \tl_set:Ne \l_@@_pt_tl { \tc_object_item:n { center } }
+    \tl_if_empty:NF \l_@@_pt_tl
+      { \@@_arg_point:nNN { center } \l_@@_pt_x_fp \l_@@_pt_y_fp }
+    \fp_add:Nn \l_@@_pt_x_fp { \l_@@_pt_k_fp * cosd ( \l_@@_pt_h_fp ) }
+    \fp_add:Nn \l_@@_pt_y_fp { \l_@@_pt_k_fp * sind ( \l_@@_pt_h_fp ) }
+  }
+% The point $M$ with $\overline{MA} = k\,\overline{MB}$.
+\cs_new_protected:Npn \@@_pt_divide:
+  {
+    \@@_arg_real:nN { ratio } \l_@@_pt_k_fp
+    \fp_compare:nNnTF \l_@@_pt_k_fp = { 1 }
+      { \@@_bad:nn { ratio } { real } }
+      {
+        \@@_pt_both:n
+          {
+            ( ##1 { 1 } - \l_@@_pt_k_fp * ##1 { 2 } )
+            / ( 1 - \l_@@_pt_k_fp )
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_pt_centroid:
+  {
+    \@@_points:n { centroid-of }
+    \@@_ps_keep:n { centroid-of }
+    \int_set:Nn \l_@@_pt_n_int { \@@_ps_count: }
+    \tl_set:Ne \l_@@_pt_tl { \tc_object_item:n { weights } }
+    \tl_if_empty:NTF \l_@@_pt_tl
+      {
+        \seq_clear:N \l_@@_pt_seq
+        \int_step_inline:nn { \l_@@_pt_n_int }
+          { \seq_put_right:Nn \l_@@_pt_seq { 1 } }
+      }
+      { \seq_set_from_clist:NV \l_@@_pt_seq \l_@@_pt_tl }
+    \int_compare:nNnTF \l_@@_pt_n_int < { 1 }
+      { \@@_bad:nn { centroid-of } { point } }
+      {
+        \int_compare:nNnTF { \seq_count:N \l_@@_pt_seq } = \l_@@_pt_n_int
+          { \@@_pt_weighted: }
+          { \@@_bad:nn { weights } { real } }
+      }
+  }
+\cs_generate_variant:Nn \seq_set_from_clist:Nn { NV }
+\cs_new_protected:Npn \@@_pt_weighted:
+  {
+    \@@_pt_set:nn { 0 } { 0 }
+    \fp_zero:N \l_@@_pt_k_fp
+    \int_step_inline:nn { \l_@@_pt_n_int }
+      {
+        \@@_coord:eN { \seq_item:Nn \l_@@_pt_seq {##1} } \l_@@_pt_tl
+        \fp_add:Nn \l_@@_pt_k_fp { \l_@@_pt_tl }
+        \fp_add:Nn \l_@@_pt_x_fp { \l_@@_pt_tl * \@@_px:n {##1} }
+        \fp_add:Nn \l_@@_pt_y_fp { \l_@@_pt_tl * \@@_py:n {##1} }
+      }
+    \fp_compare:nNnTF { abs ( \l_@@_pt_k_fp ) } < { 1e-12 }
+      { \@@_bad:nn { weights } { real } }
+      {
+        \@@_pt_set:nn { \l_@@_pt_x_fp / \l_@@_pt_k_fp }
+          { \l_@@_pt_y_fp / \l_@@_pt_k_fp }
+      }
+  }
+\cs_new_protected:Npn \@@_pt_foot:
+  {
+    \@@_arg_point:nNN { foot-of } \l_@@_pt_x_fp \l_@@_pt_y_fp
+    \@@_arg_line:n { onto }
+    \tc_object_if_ok:T
+      { \@@_la_foot:NN \l_@@_pt_x_fp \l_@@_pt_y_fp }
+  }
+\cs_new_protected:Npn \@@_pt_triangle:
+  {
+    \@@_arg_triangle:n { triangle }
+    \tc_object_if_ok:T
+      {
+        \exp_args:Ne \@@_tri_point:nNN { \tc_object_item:n { which } }
+          \l_@@_pt_x_fp \l_@@_pt_y_fp
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Common points}
+%
+%    \begin{macrocode}
+\clist_map_inline:nn { x , y , r , a , b , c }
+  { \fp_new:c { l_@@_cd_ #1 _fp } }
+\tl_new:N \l_@@_pt_types_tl
+% Two lines, a line and a circle, or two circles. The common line of two
+% circles takes the place of the second one.
+\cs_new_protected:Npn \@@_pt_meet:
+  {
+    \seq_clear:N \l_@@_pt_seq
+    \tl_clear:N \l_@@_pt_types_tl
+    \tl_set:Ne \l_@@_pt_tl { \tc_object_item:n { meet } }
+    \seq_set_from_clist:NV \l_@@_pt_tmp_seq \l_@@_pt_tl
+    \int_compare:nNnTF { \seq_count:N \l_@@_pt_tmp_seq } = { 2 }
+      {
+        \@@_pt_meet_read:n { 1 }
+        \@@_pt_meet_read:n { 2 }
+        \tc_object_if_ok:T { \@@_pt_meet_solve: }
+        \tc_object_if_ok:T { \@@_pt_pick: }
+      }
+      { \@@_bad:nn { meet } { line } }
+  }
+% The second line goes to |cd|, the first one stays in |la|.
+\cs_new_protected:Npn \@@_pt_meet_read:n #1
+  {
+    \tc_object_if_ok:T
+      {
+        \exp_args:Ne \@@_ob_read:nn
+          { \seq_item:Nn \l_@@_pt_tmp_seq {#1} } { }
+      }
+    \tc_object_if_ok:T
+      {
+        \str_case:VnF \l_@@_ob_type_tl
+          {
+            { Line }
+              {
+                \str_if_eq:VnTF \l_@@_pt_types_tl { L }
+                  {
+                    \fp_set:Nn \l_@@_cd_a_fp { \@@_on:n { 1 } }
+                    \fp_set:Nn \l_@@_cd_b_fp { \@@_on:n { 2 } }
+                    \fp_set:Nn \l_@@_cd_c_fp { \@@_on:n { 3 } }
+                  }
+                  { \@@_ob_to_line: }
+                \tl_put_right:Nn \l_@@_pt_types_tl { L }
+              }
+            { Circle }
+              {
+                \str_if_eq:VnT \l_@@_pt_types_tl { C }
+                  {
+                    \fp_set_eq:NN \l_@@_cd_x_fp \l_@@_ca_x_fp
+                    \fp_set_eq:NN \l_@@_cd_y_fp \l_@@_ca_y_fp
+                    \fp_set_eq:NN \l_@@_cd_r_fp \l_@@_ca_r_fp
+                  }
+                \@@_ob_to_circle:
+                \tl_put_right:Nn \l_@@_pt_types_tl { C }
+              }
+          }
+          { \@@_bad_text:Vn \l_@@_ob_text_tl { line } }
+      }
+  }
+\cs_new_protected:Npn \@@_pt_meet_solve:
+  {
+    \str_case:VnF \l_@@_pt_types_tl
+      {
+        { LL } { \@@_pt_meet_lines: }
+        { CC }
+          {
+            \fp_set:Nn \l_@@_la_a_fp { 2 * ( \l_@@_cd_x_fp - \l_@@_ca_x_fp ) }
+            \fp_set:Nn \l_@@_la_b_fp { 2 * ( \l_@@_cd_y_fp - \l_@@_ca_y_fp ) }
+            \fp_set:Nn \l_@@_la_c_fp
+              {
+                \l_@@_ca_x_fp ^ 2 + \l_@@_ca_y_fp ^ 2 - \l_@@_ca_r_fp ^ 2
+                - \l_@@_cd_x_fp ^ 2 - \l_@@_cd_y_fp ^ 2
+                + \l_@@_cd_r_fp ^ 2
+              }
+            \fp_compare:nNnF
+              { abs ( \l_@@_la_a_fp ) + abs ( \l_@@_la_b_fp ) }
+              < { 1e-9 }
+              { \@@_pt_meet_circle: }
+          }
+      }
+      { \@@_pt_meet_circle: }
+  }
+\cs_new_protected:Npn \@@_pt_meet_lines:
+  {
+    \fp_set:Nn \l_@@_pt_h_fp
+      { \l_@@_la_a_fp * \l_@@_cd_b_fp - \l_@@_cd_a_fp * \l_@@_la_b_fp }
+    \fp_compare:nNnT { abs ( \l_@@_pt_h_fp ) } > { 1e-9 }
+      {
+        \@@_pt_found:nn
+          {
+            ( \l_@@_la_b_fp * \l_@@_cd_c_fp
+              - \l_@@_cd_b_fp * \l_@@_la_c_fp ) / \l_@@_pt_h_fp
+          }
+          {
+            ( \l_@@_cd_a_fp * \l_@@_la_c_fp
+              - \l_@@_la_a_fp * \l_@@_cd_c_fp ) / \l_@@_pt_h_fp
+          }
+      }
+  }
+% The line in |la| and the circle in |ca|.
+\cs_new_protected:Npn \@@_pt_meet_circle:
+  {
+    \@@_pt_set:nn { \l_@@_ca_x_fp } { \l_@@_ca_y_fp }
+    \@@_la_foot:NN \l_@@_pt_x_fp \l_@@_pt_y_fp
+    \fp_set:Nn \l_@@_pt_k_fp
+      {
+        \l_@@_ca_r_fp ^ 2
+        / ( \l_@@_la_a_fp ^ 2 + \l_@@_la_b_fp ^ 2 )
+        - \l_@@_pt_h_fp ^ 2
+      }
+    \fp_set:Nn \l_@@_pt_h_fp
+      {
+        1e-10 * \l_@@_ca_r_fp ^ 2
+        / ( \l_@@_la_a_fp ^ 2 + \l_@@_la_b_fp ^ 2 )
+      }
+    \fp_compare:nNnTF { abs ( \l_@@_pt_k_fp ) } < \l_@@_pt_h_fp
+      { \@@_pt_found:nn { \l_@@_pt_x_fp } { \l_@@_pt_y_fp } }
+      {
+        \fp_compare:nNnT \l_@@_pt_k_fp > { 0 }
+          {
+            \fp_set:Nn \l_@@_pt_k_fp { sqrt ( \l_@@_pt_k_fp ) }
+            \@@_pt_side:n { + } \@@_pt_side:n { - }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_pt_side:n #1
+  {
+    \@@_pt_found:nn
+      { \l_@@_pt_x_fp #1 \l_@@_pt_k_fp * \l_@@_la_b_fp }
+      { \l_@@_pt_y_fp #1 \l_@@_pt_k_fp * ( - \l_@@_la_a_fp ) }
+  }
+% The solutions go by $x$, then by $y$. One of them may be left out.
+\cs_new_protected:Npn \@@_pt_pick:
+  {
+    \@@_sort_points:N \l_@@_pt_seq
+    \tl_set:Ne \l_@@_pt_tl { \tc_object_item:n { other-than } }
+    \tl_if_empty:NF \l_@@_pt_tl { \@@_pt_drop: }
+    \seq_if_empty:NTF \l_@@_pt_seq
+      { \tc_object_fail:ne { no-solution } { \tc_object_item:n { meet } } }
+      {
+        \@@_arg_index:nN { \seq_count:N \l_@@_pt_seq } \l_@@_pt_int
+        \tl_set:Ne \l_@@_pt_tl { \seq_item:Nn \l_@@_pt_seq \l_@@_pt_int }
+        \tl_if_empty:NF \l_@@_pt_tl
+          { \exp_last_unbraced:NV \@@_pt_set:nn \l_@@_pt_tl }
+      }
+  }
+\cs_generate_variant:Nn \tc_object_fail:nn { ne }
+\cs_new_protected:Npn \@@_pt_drop:
+  {
+    \@@_arg_point:nNN { other-than } \l_@@_pt_x_fp \l_@@_pt_y_fp
+    \seq_clear:N \l_@@_pt_tmp_seq
+    \seq_map_inline:Nn \l_@@_pt_seq
+      {
+        \fp_compare:nNnT
+          {
+            abs ( \use_i:nn ##1 - \l_@@_pt_x_fp )
+            + abs ( \use_ii:nn ##1 - \l_@@_pt_y_fp )
+          }
+          > { 1e-6 }
+          { \seq_put_right:Nn \l_@@_pt_tmp_seq {##1} }
+      }
+    \seq_set_eq:NN \l_@@_pt_seq \l_@@_pt_tmp_seq
+  }
+%    \end{macrocode}
+%
+% \subsection{Results}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_pt_emit:
+  {
+    \str_if_eq:eeF { \tc_object_form: } { coords }
+      {
+        \tc_object_put:ne { coords }
+          { \@@_pair:nn \l_@@_pt_x_fp \l_@@_pt_y_fp }
+      }
+    \tc_object_put:ne { x } { \@@_num:n { \l_@@_pt_x_fp } }
+    \tc_object_put:ne { y } { \@@_num:n { \l_@@_pt_y_fp } }
+    \tc_object_put:ne { distance }
+      { \@@_num:n { sqrt ( \l_@@_pt_x_fp ^ 2 + \l_@@_pt_y_fp ^ 2 ) } }
+    \tc_object_put:ne { midpoint }
+      { \@@_pair:nn { \l_@@_pt_x_fp / 2 } { \l_@@_pt_y_fp / 2 } }
+    \tc_object_put:ne { _geom }
+      { { Point } { \fp_use:N \l_@@_pt_x_fp } { \fp_use:N \l_@@_pt_y_fp } }
+    \@@_put_id_name:
   }
 %</code>
 %    \end{macrocode}

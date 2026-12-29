@@ -26,6 +26,12 @@
 %<@@=fastgeo>
 \clist_map_inline:nn { xa , xb , ya , yb , u , gap , ux , uy , vx , vy , n }
   { \fp_new:c { l_@@_view_ #1 _fp } }
+\bool_new:N \l_@@_view_first_bool
+\bool_new:N \l_@@_view_bare_bool
+\bool_new:N \l_@@_view_label_bool
+\seq_new:N \l_@@_view_label_seq
+\tl_new:N \l_@@_view_label_tl
+\tl_new:N \l_@@_view_name_tl
 \int_new:N \l_@@_view_a_int
 \int_new:N \l_@@_view_b_int
 \int_new:N \l_@@_view_n_int
@@ -33,9 +39,11 @@
 \cs_new_protected:Npn \@@_view_text:nnn #1#2#3
   { \tc_draw_label:nnnn { label } {#1} {#2} {#3} }
 \cs_generate_variant:Nn \@@_view_text:nnn { enn , eee }
-% The window holds the origin, so that both axes show.
+% The window holds the origin, so that both axes show. In a figure with
+% several objects it starts from the first point.
 \cs_new_protected:Npn \@@_view_start:
   {
+    \bool_set:Nn \l_@@_view_first_bool { \tc_draw_if_figure_p: }
     \fp_zero:N \l_@@_view_xa_fp
     \fp_zero:N \l_@@_view_xb_fp
     \fp_zero:N \l_@@_view_ya_fp
@@ -43,6 +51,14 @@
   }
 \cs_new_protected:Npn \@@_view_add:nn #1#2
   {
+    \bool_if:NT \l_@@_view_first_bool
+      {
+        \bool_set_false:N \l_@@_view_first_bool
+        \fp_set:Nn \l_@@_view_xa_fp {#1}
+        \fp_set:Nn \l_@@_view_ya_fp {#2}
+        \fp_set_eq:NN \l_@@_view_xb_fp \l_@@_view_xa_fp
+        \fp_set_eq:NN \l_@@_view_yb_fp \l_@@_view_ya_fp
+      }
     \fp_set:Nn \l_@@_view_xa_fp { min ( \l_@@_view_xa_fp , #1 ) }
     \fp_set:Nn \l_@@_view_xb_fp { max ( \l_@@_view_xb_fp , #1 ) }
     \fp_set:Nn \l_@@_view_ya_fp { min ( \l_@@_view_ya_fp , #2 ) }
@@ -69,6 +85,28 @@
   }
 \cs_new_protected:Npn \@@_view_frame:
   {
+    \tc_draw_if_figure:TF { \@@_view_share: } { \@@_view_alone: }
+  }
+\cs_new_protected:Npn \@@_view_begin:
+  {
+    \tc_draw_begin:e
+      {
+        \fp_use:N \l_@@_view_xa_fp , \fp_use:N \l_@@_view_xb_fp ,
+        \fp_use:N \l_@@_view_ya_fp , \fp_use:N \l_@@_view_yb_fp
+      }
+  }
+\cs_new_protected:Npn \@@_view_share:
+  {
+    \@@_view_begin:
+    \tc_draw_window:NNNN \l_@@_view_xa_fp \l_@@_view_xb_fp
+      \l_@@_view_ya_fp \l_@@_view_yb_fp
+    \fp_set:Nn \l_@@_view_u_fp
+      { 0.05 * ( \l_@@_view_xb_fp - \l_@@_view_xa_fp ) }
+    \fp_compare:nNnF \l_@@_view_u_fp > { 0 }
+      { \fp_set:Nn \l_@@_view_u_fp { 1 } }
+  }
+\cs_new_protected:Npn \@@_view_alone:
+  {
     \fp_set:Nn \l_@@_view_u_fp
       {
         0.12 * max ( \l_@@_view_xb_fp - \l_@@_view_xa_fp ,
@@ -86,11 +124,7 @@
       { ( \l_@@_view_xb_fp - \l_@@_view_xa_fp ) / 2 }
     \fp_set:Nn \l_@@_view_u_fp
       { 0.05 * ( \l_@@_view_xb_fp - \l_@@_view_xa_fp ) }
-    \tc_draw_begin:e
-      {
-        \fp_use:N \l_@@_view_xa_fp , \fp_use:N \l_@@_view_xb_fp ,
-        \fp_use:N \l_@@_view_ya_fp , \fp_use:N \l_@@_view_yb_fp
-      }
+    \@@_view_begin:
     \tc_draw_grid:n { auto }
   }
 % A text whose middle is moved from the point by |#3| and |#4| units.
@@ -103,7 +137,7 @@
       }
       { anchor=center } {#5}
   }
-\cs_generate_variant:Nn \@@_view_tag:nnnnn { nnnne }
+\cs_generate_variant:Nn \@@_view_tag:nnnnn { nnnne , nnnnV }
 % The letter of a point, in the direction of a unit vector. The numbers of
 % the axes stand below and to the left, so the letter of a point on an
 % axis goes to the other side, or further out if it has to stay there.
@@ -111,7 +145,9 @@
   {
     \fp_set:Nn \l_@@_view_vx_fp {#3}
     \fp_set:Nn \l_@@_view_vy_fp {#4}
-    \fp_compare:nNnF { abs ( #1 ) + abs ( #2 ) } = { 0 }
+    \bool_lazy_or:nnF
+      { ! \tc_draw_if_axes_p: }
+      { \fp_compare_p:nNn { abs ( #1 ) + abs ( #2 ) } = { 0 } }
       {
         \fp_compare:nNnT {#2} = { 0 }
           { \@@_view_clear:NN \l_@@_view_vy_fp \l_@@_view_vx_fp }
@@ -121,7 +157,7 @@
     \@@_view_tag:nnnnn {#1} {#2}
       { \l_@@_view_vx_fp } { \l_@@_view_vy_fp } {#5}
   }
-\cs_generate_variant:Nn \@@_view_letter:nnnnn { nnnne }
+\cs_generate_variant:Nn \@@_view_letter:nnnnn { nnnne , nnnnV }
 \cs_new_protected:Npn \@@_view_clear:NN #1#2
   {
     \fp_compare:nNnTF #1 < { -0.8 }
@@ -139,6 +175,84 @@
   }
 \cs_new_protected:Npn \@@_view_dot:nn #1#2
   { \tc_draw_point:nen { point } { \@@_pair:nn {#1} {#2} } { } }
+%    \end{macrocode}
+%
+% \subsection{Labels}
+%
+%    \begin{macrocode}
+% An object drawn alone shows its construction. In a figure with several
+% objects, or with |labels=false|, only the object is drawn. The names of
+% the points come from |labels|, or from the points.
+\cs_new_protected:Npn \@@_view_setup:
+  {
+    \tc_key_get:nN { labels } \l_@@_view_label_tl
+    \seq_clear:N \l_@@_view_label_seq
+    \bool_set:Nn \l_@@_view_bare_bool { \tc_draw_if_figure_p: }
+    \bool_set:Nn \l_@@_view_label_bool { ! \l_@@_view_bare_bool }
+    \str_case:VnF \l_@@_view_label_tl
+      {
+        { } { }
+        { true } { \bool_set_true:N \l_@@_view_label_bool }
+        { false }
+          {
+            \bool_set_true:N \l_@@_view_bare_bool
+            \bool_set_false:N \l_@@_view_label_bool
+          }
+      }
+      {
+        \bool_set_true:N \l_@@_view_label_bool
+        \exp_args:NNV \seq_set_from_clist:Nn \l_@@_view_label_seq
+          \l_@@_view_label_tl
+      }
+  }
+% The inside is coloured if |fill| says so, or if the object is alone.
+\cs_new_protected:Npn \@@_view_if_fill:T #1
+  {
+    \tc_key_get:nN { fill } \l_@@_view_name_tl
+    \bool_lazy_or:nnT
+      { \str_if_eq_p:Vn \l_@@_view_name_tl { true } }
+      {
+        \bool_lazy_and_p:nn { \tl_if_empty_p:N \l_@@_view_name_tl }
+          { ! \l_@@_view_bare_bool }
+      }
+      {#1}
+  }
+% The label of point |#1|, with |#2| for a point without a name.
+\cs_new_protected:Npn \@@_view_name:nn #1#2
+  {
+    \seq_if_empty:NTF \l_@@_view_label_seq
+      {
+        \tl_set:Ne \l_@@_view_name_tl
+          { \seq_item:Nn \l_@@_ps_name_seq {#1} }
+      }
+      {
+        \tl_set:Ne \l_@@_view_name_tl
+          { \seq_item:Nn \l_@@_view_label_seq {#1} }
+      }
+    \tl_if_empty:NT \l_@@_view_name_tl
+      { \tl_set:Ne \l_@@_view_name_tl {#2} }
+    \@@_view_math:N \l_@@_view_name_tl
+  }
+% A name such as |M1'| is written with a subscript. Text that has its own
+% math signs stays as it is.
+\cs_new_protected:Npn \@@_view_math:N #1
+  {
+    \tl_if_empty:NF #1
+      {
+        \regex_replace_once:nnN
+          { \A ([A-Za-z]+) [_\-]? (\d+) ('*) \Z }
+          { \1 \3 \c{sb} \cB\{ \2 \cE\} } #1
+        \regex_match:nVF { \$ } #1 { \tl_set:Ne #1 { $ \exp_not:V #1 $ } }
+      }
+  }
+\cs_generate_variant:Nn \regex_match:nnF { nV }
+% Takes the points of the object itself, with their names.
+\cs_new_protected:Npn \@@_view_self:
+  {
+    \tl_set:Ne \l_@@_ob_names_tl { \tc_object_item:n { _names } }
+    \tl_set:Ne \l_@@_ob_tl { \tc_object_item:n { _geom } }
+    \@@_ob_take:V \l_@@_ob_tl
+  }
 %    \end{macrocode}
 %
 % \subsection{Corners}
@@ -159,10 +273,12 @@
           { \@@_pair:nn { \@@_px:n {##1} } { \@@_py:n {##1} } ; }
         \@@_view_area:n {##1}
       }
-    \tc_draw_polygon:ne { plot.region } { \l_@@_view_tl }
+    \@@_view_if_fill:T
+      { \tc_draw_polygon:ne { plot.region } { \l_@@_view_tl } }
     \tc_draw_axes:n { xy }
     \tc_draw_polygon:ne { curve } { \l_@@_view_tl }
-    \int_step_function:nN { \l_@@_view_n_int } \@@_view_corner:n
+    \bool_if:NT \l_@@_view_label_bool
+      { \int_step_function:nN { \l_@@_view_n_int } \@@_view_corner:n }
   }
 \cs_new:Npn \@@_view_next:n #1
   { \int_eval:n { \int_mod:nn {#1} { \l_@@_view_n_int } + 1 } }
@@ -193,10 +309,11 @@
             + \l_@@_view_uy_fp ^ 2 ) )
       }
     \@@_view_dot:nn { \@@_px:n {#1} } { \@@_py:n {#1} }
-    \@@_view_letter:nnnne { \@@_px:n {#1} } { \@@_py:n {#1} }
+    \@@_view_name:nn {#1} { \int_to_Alph:n {#1} }
+    \@@_view_letter:nnnnV { \@@_px:n {#1} } { \@@_py:n {#1} }
       { \l_@@_view_uy_fp * \l_@@_view_gap_fp }
       { - \l_@@_view_ux_fp * \l_@@_view_gap_fp }
-      { $ \int_to_Alph:n {#1} $ }
+      \l_@@_view_name_tl
   }
 \cs_new_protected:Npn \@@_view_unit:nnNN #1#2#3#4
   {
@@ -214,10 +331,21 @@
 %    \begin{macrocode}
 \cs_new_protected:Npn \fastgeo_point_draw:
   {
-    \@@_points:n { coords }
+    \@@_view_setup:
+    \@@_view_self:
+    \@@_ps_clear:
+    \@@_ps_add:eee { \tl_item:Nn \l_@@_ob_names_tl { 1 } }
+      { \@@_on:n { 1 } } { \@@_on:n { 2 } }
     \@@_view_start:
     \@@_view_add_all:
     \@@_view_open:
+    \bool_if:NF \l_@@_view_bare_bool { \@@_point_feet: }
+    \@@_view_dot:nn { \@@_px:n { 1 } } { \@@_py:n { 1 } }
+    \bool_if:NT \l_@@_view_label_bool { \@@_point_label: }
+    \tc_draw_end:
+  }
+\cs_new_protected:Npn \@@_point_feet:
+  {
     \bool_lazy_or:nnF
       { \fp_compare_p:nNn { \@@_px:n { 1 } } = { 0 } }
       { \fp_compare_p:nNn { \@@_py:n { 1 } } = { 0 } }
@@ -229,27 +357,47 @@
         \tc_draw_segment:nee { plot.asymptote } { \l_@@_view_tl }
           { ( 0 , \@@_num:n { \@@_py:n { 1 } } ) }
       }
-    \@@_view_dot:nn { \@@_px:n { 1 } } { \@@_py:n { 1 } }
-    \@@_view_text:eee
+  }
+% Alone and without |labels|, the point is $M$ with its coordinates.
+\cs_new_protected:Npn \@@_point_label:
+  {
+    \tc_key_get:nN { label-position } \l_@@_view_tl
+    \tl_if_empty:NT \l_@@_view_tl
+      {
+        \tl_set:Ne \l_@@_view_tl
+          {
+            \bool_lazy_and:nnTF { ! \l_@@_view_bare_bool }
+              { \fp_compare_p:nNn { \@@_py:n { 1 } } < { 0 } }
+              { below } { above }
+            \c_space_tl
+            \bool_lazy_and:nnTF { ! \l_@@_view_bare_bool }
+              { \fp_compare_p:nNn { \@@_px:n { 1 } } < { 0 } }
+              { left } { right }
+          }
+      }
+    \tl_if_empty:NTF \l_@@_view_label_tl
+      {
+        \tl_set:Ne \l_@@_view_name_tl
+          {
+            $ M ( \@@_num:n { \@@_px:n { 1 } } , \exp_not:N \,
+              \@@_num:n { \@@_py:n { 1 } } ) $
+          }
+      }
+      { \@@_view_name:nn { 1 } { M } }
+    \fp_zero:N \l_@@_view_gap_fp
+    \tl_if_in:NnT \l_@@_view_tl { left }
+      { \fp_set:Nn \l_@@_view_gap_fp { - 0.25 * \l_@@_view_u_fp } }
+    \tl_if_in:NnT \l_@@_view_tl { right }
+      { \fp_set:Nn \l_@@_view_gap_fp { 0.25 * \l_@@_view_u_fp } }
+    \@@_view_text:eVV
       {
         \@@_pair:nn
-          {
-            \@@_px:n { 1 } + ( \@@_px:n { 1 } < 0 ? -1 : 1 )
-            * 0.25 * \l_@@_view_u_fp
-          }
+          { \@@_px:n { 1 } + \l_@@_view_gap_fp }
           { \@@_py:n { 1 } }
       }
-      {
-        \fp_compare:nNnTF { \@@_py:n { 1 } } < { 0 } { below } { above }
-        \c_space_tl
-        \fp_compare:nNnTF { \@@_px:n { 1 } } < { 0 } { left } { right }
-      }
-      {
-        $ M ( \@@_num:n { \@@_px:n { 1 } } , \exp_not:N \,
-          \@@_num:n { \@@_py:n { 1 } } ) $
-      }
-    \tc_draw_end:
+      \l_@@_view_tl \l_@@_view_name_tl
   }
+\cs_generate_variant:Nn \@@_view_text:nnn { eVV }
 %</code>
 %    \end{macrocode}
 %

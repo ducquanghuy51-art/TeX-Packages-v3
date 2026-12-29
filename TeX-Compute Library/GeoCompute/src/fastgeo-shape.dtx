@@ -1,0 +1,405 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Shapes}
+%
+% The special points of a triangle, the coefficients of a line, the text of
+% equations, and lists of solutions, shared by the objects of \pkg{fastgeo}.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Shapes}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+% The centre is $(0,0)$ and the radius $0$ when the points are in line.
+\cs_new:Npn \@@_cc_sq:n #1 { ( \@@_px:n {#1} ^ 2 + \@@_py:n {#1} ^ 2 ) }
+\cs_new_protected:Npn \@@_circum:
+  {
+    \fp_set:Nn \l_@@_cc_d_fp
+      {
+        2 * ( \@@_px:n { 1 } * ( \@@_py:n { 2 } - \@@_py:n { 3 } )
+          + \@@_px:n { 2 } * ( \@@_py:n { 3 } - \@@_py:n { 1 } )
+          + \@@_px:n { 3 } * ( \@@_py:n { 1 } - \@@_py:n { 2 } ) )
+      }
+    \fp_zero:N \l_@@_cc_x_fp
+    \fp_zero:N \l_@@_cc_y_fp
+    \fp_zero:N \l_@@_cc_r_fp
+    \fp_compare:nNnT { abs ( \l_@@_cc_d_fp ) } > { 1e-9 }
+      {
+        \fp_set:Nn \l_@@_cc_x_fp
+          {
+            ( \@@_cc_sq:n { 1 } * ( \@@_py:n { 2 } - \@@_py:n { 3 } )
+              + \@@_cc_sq:n { 2 } * ( \@@_py:n { 3 } - \@@_py:n { 1 } )
+              + \@@_cc_sq:n { 3 } * ( \@@_py:n { 1 } - \@@_py:n { 2 } ) )
+            / \l_@@_cc_d_fp
+          }
+        \fp_set:Nn \l_@@_cc_y_fp
+          {
+            ( \@@_cc_sq:n { 1 } * ( \@@_px:n { 3 } - \@@_px:n { 2 } )
+              + \@@_cc_sq:n { 2 } * ( \@@_px:n { 1 } - \@@_px:n { 3 } )
+              + \@@_cc_sq:n { 3 } * ( \@@_px:n { 2 } - \@@_px:n { 1 } ) )
+            / \l_@@_cc_d_fp
+          }
+        \fp_set:Nn \l_@@_cc_r_fp
+          {
+            sqrt ( ( \@@_px:n { 1 } - \l_@@_cc_x_fp ) ^ 2
+                   + ( \@@_py:n { 1 } - \l_@@_cc_y_fp ) ^ 2 )
+          }
+      }
+  }
+\clist_map_inline:nn { a , b , c , p , wa , wb , wc }
+  { \fp_new:c { l_@@_tr_ #1 _fp } }
+\cs_new_protected:Npn \@@_tri_set:
+  {
+    \@@_circum:
+    \fp_set:Nn \l_@@_tr_a_fp { \@@_len:nn { 2 } { 3 } }
+    \fp_set:Nn \l_@@_tr_b_fp { \@@_len:nn { 1 } { 3 } }
+    \fp_set:Nn \l_@@_tr_c_fp { \@@_len:nn { 1 } { 2 } }
+    \fp_set:Nn \l_@@_tr_p_fp
+      { \l_@@_tr_a_fp + \l_@@_tr_b_fp + \l_@@_tr_c_fp }
+  }
+\cs_new:Npn \@@_tri_sum:N #1 { ( #1 { 1 } + #1 { 2 } + #1 { 3 } ) }
+\cs_new:Npn \@@_tri_area: { ( abs ( \l_@@_cc_d_fp ) / 4 ) }
+\cs_new_protected:Npn \@@_tri_weights:nnnNN #1#2#3#4#5
+  {
+    \fp_set:Nn \l_@@_tr_wa_fp {#1}
+    \fp_set:Nn \l_@@_tr_wb_fp {#2}
+    \fp_set:Nn \l_@@_tr_wc_fp {#3}
+    \fp_set:Nn #4 { \@@_tri_mean:N \@@_px:n }
+    \fp_set:Nn #5 { \@@_tri_mean:N \@@_py:n }
+  }
+\cs_new:Npn \@@_tri_mean:N #1
+  {
+    ( \l_@@_tr_wa_fp * #1 { 1 } + \l_@@_tr_wb_fp * #1 { 2 }
+      + \l_@@_tr_wc_fp * #1 { 3 } )
+    / ( \l_@@_tr_wa_fp + \l_@@_tr_wb_fp + \l_@@_tr_wc_fp )
+  }
+% A special point, by its weights at the three vertices.
+\cs_new_protected:Npn \@@_tri_point:nNN #1#2#3
+  {
+    \str_case:nnF {#1}
+      {
+        { circumcenter }
+          {
+            \fp_set_eq:NN #2 \l_@@_cc_x_fp
+            \fp_set_eq:NN #3 \l_@@_cc_y_fp
+          }
+        { orthocenter }
+          {
+            \fp_set:Nn #2 { \@@_tri_sum:N \@@_px:n - 2 * \l_@@_cc_x_fp }
+            \fp_set:Nn #3 { \@@_tri_sum:N \@@_py:n - 2 * \l_@@_cc_y_fp }
+          }
+        { nine-point }
+          {
+            \fp_set:Nn #2 { ( \@@_tri_sum:N \@@_px:n - \l_@@_cc_x_fp ) / 2 }
+            \fp_set:Nn #3 { ( \@@_tri_sum:N \@@_py:n - \l_@@_cc_y_fp ) / 2 }
+          }
+        { centroid }
+          { \@@_tri_weights:nnnNN { 1 } { 1 } { 1 } #2 #3 }
+        { symmedian }
+          {
+            \@@_tri_weights:nnnNN { \l_@@_tr_a_fp ^ 2 }
+              { \l_@@_tr_b_fp ^ 2 } { \l_@@_tr_c_fp ^ 2 } #2 #3
+          }
+        { nagel }
+          {
+            \@@_tri_weights:nnnNN { \l_@@_tr_p_fp - 2 * \l_@@_tr_a_fp }
+              { \l_@@_tr_p_fp - 2 * \l_@@_tr_b_fp }
+              { \l_@@_tr_p_fp - 2 * \l_@@_tr_c_fp } #2 #3
+          }
+        { gergonne }
+          {
+            \@@_tri_weights:nnnNN
+              { 1 / ( \l_@@_tr_p_fp - 2 * \l_@@_tr_a_fp ) }
+              { 1 / ( \l_@@_tr_p_fp - 2 * \l_@@_tr_b_fp ) }
+              { 1 / ( \l_@@_tr_p_fp - 2 * \l_@@_tr_c_fp ) } #2 #3
+          }
+      }
+      {
+        \@@_tri_weights:nnnNN
+          { \@@_tri_sign:nn {#1} { a } \l_@@_tr_a_fp }
+          { \@@_tri_sign:nn {#1} { b } \l_@@_tr_b_fp }
+          { \@@_tri_sign:nn {#1} { c } \l_@@_tr_c_fp } #2 #3
+      }
+  }
+% The incentre, or the excentre that faces one vertex.
+\cs_new:Npn \@@_tri_sign:nn #1#2
+  { \str_if_eq:eeT { \str_range:nnn {#1} { -2 } { -1 } } { -#2 } { - } }
+%    \end{macrocode}
+%
+% \subsection{Results}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_put_point:nnn #1#2#3
+  {
+    \tc_object_put:ne {#1} { \@@_pair:nn {#2} {#3} }
+    \tc_object_put:ne { _geom-#1 }
+      { { Point } { \fp_eval:n {#2} } { \fp_eval:n {#3} } }
+  }
+% The names of the points of this object, as a list of groups.
+\cs_new_protected:Npn \@@_put_id_name:
+  {
+    \str_if_eq:eeF { \tc_object_id: } { tc-draw }
+      { \tc_object_put:ne { _names } { { \tc_object_id: } } }
+  }
+\cs_new_protected:Npn \@@_put_names:
+  {
+    \tc_object_put:ne { _names }
+      { \seq_map_function:NN \l_@@_ps_name_seq \@@_ob_brace:n }
+  }
+% The text $ax+by+c=0$. A factor $1$ and a term $0$ are not written.
+\cs_new:Npn \@@_eq_text:nnn #1#2#3
+  {
+    \fp_compare:nNnF {#1} = { 0 } { \@@_eq_factor:n {#1} x }
+    \fp_compare:nNnF {#2} = { 0 }
+      {
+        \fp_compare:nNnTF {#1} = { 0 }
+          { \@@_eq_factor:n {#2} }
+          { \@@_eq_sign:n {#2} \@@_eq_factor:n { abs ( #2 ) } }
+        y
+      }
+    \fp_compare:nNnF {#3} = { 0 }
+      { \@@_eq_sign:n {#3} \@@_num:n { abs ( #3 ) } }
+    \c_space_tl = \c_space_tl 0
+  }
+\cs_new:Npn \@@_eq_sign:n #1
+  {
+    \c_space_tl
+    \fp_compare:nNnTF {#1} < { 0 } { - } { + } \c_space_tl
+  }
+\cs_new:Npn \@@_eq_factor:n #1
+  {
+    \fp_compare:nNnTF { abs ( #1 ) } = { 1 }
+      { \fp_compare:nNnT {#1} < { 0 } { - } }
+      { \@@_num:n {#1} }
+  }
+\cs_new:Npn \@@_eq_circle_text:nnn #1#2#3
+  {
+    \@@_eq_square:nn { x } {#1} \c_space_tl + \c_space_tl
+    \@@_eq_square:nn { y } {#2}
+    \c_space_tl = \c_space_tl \@@_num:n { ( #3 ) ^ 2 }
+  }
+\cs_new:Npn \@@_eq_square:nn #1#2
+  {
+    \fp_compare:nNnTF { round ( #2 , 6 ) } = { 0 } {#1}
+      { ( #1 \@@_eq_sign:n { - ( #2 ) } \@@_num:n { abs ( #2 ) } ) } ^ 2
+  }
+%    \end{macrocode}
+%
+% \subsection{Lines}
+%
+%    \begin{macrocode}
+\int_new:N \l_@@_ln_k_int
+\int_new:N \l_@@_ln_int
+\bool_new:N \l_@@_ln_plain_bool
+\bool_new:N \l_@@_ln_more_bool
+\clist_map_inline:nn
+  { a , b , c , t , err , x , y , xx , yy , mx , my , nx , ny }
+  { \fp_new:c { l_@@_ln_ #1 _fp } }
+\cs_new_protected:Npn \@@_ln_ends:nnnn #1#2#3#4
+  {
+    \fp_set:Nn \l_@@_ln_x_fp {#1}
+    \fp_set:Nn \l_@@_ln_y_fp {#2}
+    \fp_set:Nn \l_@@_ln_xx_fp {#3}
+    \fp_set:Nn \l_@@_ln_yy_fp {#4}
+  }
+\cs_new_protected:Npn \@@_ln_coefficients:
+  {
+    \fp_set:Nn \l_@@_ln_a_fp { \l_@@_ln_yy_fp - \l_@@_ln_y_fp }
+    \fp_set:Nn \l_@@_ln_b_fp { \l_@@_ln_x_fp - \l_@@_ln_xx_fp }
+    \fp_set:Nn \l_@@_ln_c_fp
+      {
+        - \l_@@_ln_a_fp * \l_@@_ln_x_fp
+        - \l_@@_ln_b_fp * \l_@@_ln_y_fp
+      }
+  }
+\cs_new:Npn \@@_ln_text:
+  { \@@_eq_text:nnn \l_@@_ln_a_fp \l_@@_ln_b_fp \l_@@_ln_c_fp }
+\cs_new:Npn \@@_ln_geom:
+  {
+    { Line }
+    { \fp_use:N \l_@@_ln_a_fp } { \fp_use:N \l_@@_ln_b_fp }
+    { \fp_use:N \l_@@_ln_c_fp }
+    { \fp_use:N \l_@@_ln_x_fp } { \fp_use:N \l_@@_ln_y_fp }
+    { \fp_use:N \l_@@_ln_xx_fp } { \fp_use:N \l_@@_ln_yy_fp }
+    { \int_use:N \l_@@_ln_k_int }
+  }
+% The larger of $|a|$ and $|b|$ becomes $1$, then the smallest factor up
+% to sixty that makes all three whole is used, if there is one.
+\cs_new_protected:Npn \@@_ln_normal:
+  {
+    \fp_set:Nn \l_@@_ln_t_fp
+      {
+        ( \l_@@_ln_a_fp < - 1e-9 * abs ( \l_@@_ln_b_fp ) ||
+          ( abs ( \l_@@_ln_a_fp ) <= 1e-9 * abs ( \l_@@_ln_b_fp )
+            && \l_@@_ln_b_fp < 0 ) ? -1 : 1 )
+        / max ( abs ( \l_@@_ln_a_fp ) , abs ( \l_@@_ln_b_fp ) )
+      }
+    \fp_set:Nn \l_@@_ln_a_fp { round ( \l_@@_ln_a_fp * \l_@@_ln_t_fp , 12 ) }
+    \fp_set:Nn \l_@@_ln_b_fp { round ( \l_@@_ln_b_fp * \l_@@_ln_t_fp , 12 ) }
+    \fp_set:Nn \l_@@_ln_c_fp { round ( \l_@@_ln_c_fp * \l_@@_ln_t_fp , 11 ) }
+    \int_zero:N \l_@@_ln_int
+    \bool_set_true:N \l_@@_ln_more_bool
+    \bool_while_do:Nn \l_@@_ln_more_bool { \@@_ln_factor: }
+  }
+\cs_new_protected:Npn \@@_ln_factor:
+  {
+    \int_incr:N \l_@@_ln_int
+    \int_compare:nNnT \l_@@_ln_int = { 60 }
+      { \bool_set_false:N \l_@@_ln_more_bool }
+    \fp_compare:nNnT
+      { \@@_ln_part:N \l_@@_ln_a_fp + \@@_ln_part:N \l_@@_ln_b_fp
+        + \@@_ln_part:N \l_@@_ln_c_fp } < { 1e-8 }
+      {
+        \bool_set_false:N \l_@@_ln_more_bool
+        \clist_map_inline:nn { a , b , c }
+          {
+            \fp_set:cn { l_@@_ln_##1_fp }
+              { round ( \l_@@_ln_int * \use:c { l_@@_ln_##1_fp } ) + 0 }
+          }
+      }
+  }
+\cs_new:Npn \@@_ln_part:N #1
+  { abs ( \l_@@_ln_int * #1 - round ( \l_@@_ln_int * #1 ) ) }
+%    \end{macrocode}
+%
+% \subsection{Feet and solutions}
+%
+%    \begin{macrocode}
+\fp_new:N \l_@@_pt_h_fp
+\seq_new:N \l_@@_pt_seq
+% Moves a point to its foot on the line that was read.
+\cs_new_protected:Npn \@@_la_foot:NN #1#2
+  {
+    \fp_set:Nn \l_@@_pt_h_fp
+      {
+        ( \l_@@_la_a_fp * #1 + \l_@@_la_b_fp * #2 + \l_@@_la_c_fp )
+        / ( \l_@@_la_a_fp ^ 2 + \l_@@_la_b_fp ^ 2 )
+      }
+    \fp_sub:Nn #1 { \l_@@_pt_h_fp * \l_@@_la_a_fp }
+    \fp_sub:Nn #2 { \l_@@_pt_h_fp * \l_@@_la_b_fp }
+  }
+\cs_new_protected:Npn \@@_pt_found:nn #1#2
+  {
+    \seq_put_right:Ne \l_@@_pt_seq
+      { { \fp_eval:n {#1} } { \fp_eval:n {#2} } }
+  }
+\cs_new_protected:Npn \@@_sort_points:N #1
+  {
+    \seq_sort:Nn #1
+      { \@@_sort_two:nnnn ##1 ##2 }
+  }
+\cs_new_protected:Npn \@@_sort_two:nnnn #1#2#3#4
+  {
+    \fp_compare:nTF
+      {
+        ( #1 ) - ( #3 ) > 1e-9 ||
+        ( abs ( ( #1 ) - ( #3 ) ) <= 1e-9 && ( #2 ) > ( #4 ) )
+      }
+      { \sort_return_swapped: }
+      { \sort_return_same: }
+  }
+%    \end{macrocode}
+%
+% \subsection{Equations}
+%
+% The coefficients of $Ax^2+Bxy+Cy^2+Dx+Ey+F$ come from the values at six
+% points. A seventh one checks that nothing else is there.
+%    \begin{macrocode}
+\tl_new:N \l_@@_eq_tl
+\seq_new:N \l_@@_eq_seq
+\clist_map_inline:nn { a , b , c , d , e , f , s , t , u }
+  { \fp_new:c { l_@@_eq_ #1 _fp } }
+\cs_new_protected:Npn \@@_eq_at:nnN #1#2#3
+  {
+    \tc_expr_fp:VnN \l_@@_eq_tl { x = #1 , y = #2 } \l_@@_ps_a_tl
+    \fp_set:Nn #3 { \l_@@_ps_a_tl }
+  }
+\cs_new_protected:Npn \@@_eq_read:n #1
+  {
+    \seq_set_split:Nnn \l_@@_eq_seq { = } {#1}
+    \tl_set:Ne \l_@@_eq_tl
+      {
+        ( \seq_item:Nn \l_@@_eq_seq { 1 } ) -
+        ( \seq_item:Nn \l_@@_eq_seq { 2 } )
+      }
+    \@@_eq_at:nnN { 0 } { 0 } \l_@@_eq_f_fp
+    \tc_expr_if_ok:TF
+      { \@@_eq_solve: } { \tc_object_abort: }
+  }
+\cs_generate_variant:Nn \@@_eq_read:n { V }
+\cs_new_protected:Npn \@@_eq_two:nnNN #1#2#3#4
+  {
+    \@@_eq_at:nnN {#1} {#2} \l_@@_eq_s_fp
+    \@@_eq_at:nnN { -#1 } { -#2 } \l_@@_eq_t_fp
+    \fp_set:Nn #3
+      { round ( ( \l_@@_eq_s_fp + \l_@@_eq_t_fp ) / 2 - \l_@@_eq_f_fp , 10 ) }
+    \fp_set:Nn #4
+      { round ( ( \l_@@_eq_s_fp - \l_@@_eq_t_fp ) / 2 , 10 ) }
+  }
+\cs_new_protected:Npn \@@_eq_solve:
+  {
+    \@@_eq_two:nnNN { 1 } { 0 } \l_@@_eq_a_fp \l_@@_eq_d_fp
+    \@@_eq_two:nnNN { 0 } { 1 } \l_@@_eq_c_fp \l_@@_eq_e_fp
+    \@@_eq_at:nnN { 3 } { 2 } \l_@@_eq_u_fp
+    \fp_set:Nn \l_@@_eq_u_fp
+      {
+        \l_@@_eq_u_fp - 9 * \l_@@_eq_a_fp - 4 * \l_@@_eq_c_fp
+        - 3 * \l_@@_eq_d_fp - 2 * \l_@@_eq_e_fp - \l_@@_eq_f_fp
+      }
+    \@@_eq_at:nnN { -2 } { 5 } \l_@@_eq_s_fp
+    \fp_set:Nn \l_@@_eq_u_fp
+      {
+        abs ( \l_@@_eq_u_fp )
+        + abs ( \l_@@_eq_s_fp - 4 * \l_@@_eq_a_fp - 25 * \l_@@_eq_c_fp
+          + 2 * \l_@@_eq_d_fp - 5 * \l_@@_eq_e_fp - \l_@@_eq_f_fp )
+        + abs ( \l_@@_eq_a_fp - \l_@@_eq_c_fp )
+      }
+    \fp_compare:nNnT \l_@@_eq_u_fp < { 1e-6 }
+      {
+        \fp_compare:nNnTF { abs ( \l_@@_eq_a_fp ) } < { 1e-9 }
+          { \@@_eq_line: } { \@@_eq_circle: }
+      }
+  }
+\cs_new_protected:Npn \@@_eq_line:
+  {
+    \fp_set:Nn \l_@@_eq_s_fp { \l_@@_eq_d_fp ^ 2 + \l_@@_eq_e_fp ^ 2 }
+    \fp_compare:nNnT \l_@@_eq_s_fp > { 0 }
+      {
+        \@@_ob_set:nn { Line }
+          {
+            \l_@@_eq_d_fp , \l_@@_eq_e_fp , \l_@@_eq_f_fp ,
+            - \l_@@_eq_d_fp * \l_@@_eq_f_fp / \l_@@_eq_s_fp ,
+            - \l_@@_eq_e_fp * \l_@@_eq_f_fp / \l_@@_eq_s_fp ,
+            - \l_@@_eq_d_fp * \l_@@_eq_f_fp / \l_@@_eq_s_fp - \l_@@_eq_e_fp ,
+            - \l_@@_eq_e_fp * \l_@@_eq_f_fp / \l_@@_eq_s_fp + \l_@@_eq_d_fp ,
+            0
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_eq_circle:
+  {
+    \fp_set:Nn \l_@@_eq_s_fp { - \l_@@_eq_d_fp / 2 / \l_@@_eq_a_fp }
+    \fp_set:Nn \l_@@_eq_t_fp { - \l_@@_eq_e_fp / 2 / \l_@@_eq_a_fp }
+    \fp_set:Nn \l_@@_eq_u_fp
+      {
+        \l_@@_eq_s_fp ^ 2 + \l_@@_eq_t_fp ^ 2
+        - \l_@@_eq_f_fp / \l_@@_eq_a_fp
+      }
+    \fp_compare:nNnT \l_@@_eq_u_fp > { 0 }
+      {
+        \@@_ob_set:nn { Circle }
+          { \l_@@_eq_s_fp , \l_@@_eq_t_fp , sqrt ( \l_@@_eq_u_fp ) }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

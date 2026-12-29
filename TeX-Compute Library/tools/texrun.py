@@ -32,6 +32,11 @@ def load_keys(library=LIBRARY):
     return data
 
 
+def load_renamed(library=LIBRARY):
+    """Khóa cũ và khóa thay nó: bảng `[renamed]` của keys.toml."""
+    return tomllib.loads((Path(library) / "keys.toml").read_text(encoding="utf-8")).get("renamed", {})
+
+
 def tex_env(**extra):
     return {**os.environ, **extra}
 

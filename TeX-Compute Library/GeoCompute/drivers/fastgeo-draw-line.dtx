@@ -28,43 +28,126 @@
 \fp_new:N \l_@@_ldr_b_fp
 \fp_new:N \l_@@_ldr_c_fp
 \fp_new:N \l_@@_ldr_n_fp
+\int_new:N \l_@@_ldr_k_int
+\tl_new:N \l_@@_ldr_tl
 \cs_new_protected:Npn \fastgeo_line_draw:
   {
+    \@@_view_setup:
     \fp_set:Nn \l_@@_ldr_a_fp { \tc_object_item:n { a } }
     \fp_set:Nn \l_@@_ldr_b_fp { \tc_object_item:n { b } }
     \fp_set:Nn \l_@@_ldr_c_fp { \tc_object_item:n { c } }
-    \@@_points:n { points }
-    \int_compare:nNnT { \@@_ps_count: } < { 2 } { \@@_ldr_marks: }
+    \@@_view_self:
+    \@@_ob_to_line:
+    \int_set:Nn \l_@@_ldr_k_int { \seq_item:Nn \l_@@_ob_seq { 8 } }
+    \@@_ldr_ends:
     \@@_view_start:
     \@@_view_add_all:
     \@@_view_open:
-    \tc_draw_line:ne { curve }
+    \tc_key_get:nN { extent } \l_@@_ldr_tl
+    \str_case:VnF \l_@@_ldr_tl
       {
-        \fp_use:N \l_@@_ldr_a_fp , \fp_use:N \l_@@_ldr_b_fp ,
-        \fp_eval:n { - \l_@@_ldr_c_fp }
+        { segment } { \@@_ldr_known:n { \@@_ldr_segment:n { curve } } }
+        { vector } { \@@_ldr_known:n { \@@_ldr_segment:n { vector } } }
+        { ray } { \@@_ldr_known:n { \@@_ldr_ray: } }
+      }
+      {
+        \tc_draw_line:ne { curve }
+          {
+            \fp_use:N \l_@@_ldr_a_fp , \fp_use:N \l_@@_ldr_b_fp ,
+            \fp_eval:n { - \l_@@_ldr_c_fp }
+          }
       }
     \fp_set:Nn \l_@@_ldr_n_fp
       {
         ( \l_@@_ldr_b_fp < 0 ? -1 : 1 )
         / sqrt ( \l_@@_ldr_a_fp ^ 2 + \l_@@_ldr_b_fp ^ 2 )
       }
-    \int_step_function:nN { \int_min:nn { 2 } { \@@_ps_count: } }
-      \@@_ldr_mark:n
+    \bool_if:NT \l_@@_view_label_bool
+      { \int_step_function:nN { \@@_ps_count: } \@@_ldr_mark:n }
     \tc_draw_end:
+  }
+% The points that show the line: its ends, or for an equation where it
+% meets the axes.
+\cs_new_protected:Npn \@@_ldr_ends:
+  {
+    \@@_ps_clear:
+    \bool_lazy_and:nnTF { ! \l_@@_view_bare_bool }
+      { \str_if_eq_p:ee { \tc_object_form: } { equation } }
+      { \@@_ldr_marks: }
+      {
+        \@@_ps_add:eee { \tl_item:Nn \l_@@_ob_names_tl { 1 } }
+          { \fp_use:N \l_@@_la_x_fp } { \fp_use:N \l_@@_la_y_fp }
+        \int_compare:nNnT \l_@@_ldr_k_int > { 0 }
+          {
+            \@@_ps_add:eee { \tl_item:Nn \l_@@_ob_names_tl { 2 } }
+              { \fp_use:N \l_@@_la_xx_fp } { \fp_use:N \l_@@_la_yy_fp }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ldr_known:n #1
+  {
+    \int_compare:nNnTF \l_@@_ldr_k_int > { 0 }
+      {#1}
+      { \tc_object_fail:nVn { bad-input } \l_@@_ldr_tl { ends } }
+  }
+\cs_new_protected:Npn \@@_ldr_segment:n #1
+  {
+    \tc_draw_segment:nee {#1}
+      { \@@_pair:nn { \l_@@_la_x_fp } { \l_@@_la_y_fp } }
+      { \@@_pair:nn { \l_@@_la_xx_fp } { \l_@@_la_yy_fp } }
+  }
+% A ray stops at the first edge of the window.
+\cs_new_protected:Npn \@@_ldr_ray:
+  {
+    \fp_set:Nn \l_@@_ldr_n_fp
+      {
+        min
+          (
+            \@@_ldr_reach:NNNN \l_@@_la_ux_fp \l_@@_la_x_fp
+              \l_@@_view_xa_fp \l_@@_view_xb_fp ,
+            \@@_ldr_reach:NNNN \l_@@_la_uy_fp \l_@@_la_y_fp
+              \l_@@_view_ya_fp \l_@@_view_yb_fp
+          )
+      }
+    \fp_set:Nn \l_@@_la_xx_fp
+      { \l_@@_la_x_fp + \l_@@_ldr_n_fp * \l_@@_la_ux_fp }
+    \fp_set:Nn \l_@@_la_yy_fp
+      { \l_@@_la_y_fp + \l_@@_ldr_n_fp * \l_@@_la_uy_fp }
+    \@@_ldr_segment:n { curve }
+  }
+\cs_new:Npn \@@_ldr_reach:NNNN #1#2#3#4
+  {
+    \fp_compare:nNnTF { abs ( #1 ) } < { 1e-9 }
+      { 1e9 }
+      { ( ( \fp_compare:nNnTF #1 > { 0 } {#4} {#3} ) - #2 ) / #1 }
   }
 \cs_new_protected:Npn \@@_ldr_mark:n #1
   {
     \@@_view_dot:nn { \@@_px:n {#1} } { \@@_py:n {#1} }
-    \@@_view_letter:nnnne { \@@_px:n {#1} } { \@@_py:n {#1} }
-      { \l_@@_ldr_a_fp * \l_@@_ldr_n_fp }
-      { \l_@@_ldr_b_fp * \l_@@_ldr_n_fp }
-      { $ \int_to_Alph:n {#1} $ }
+    \@@_view_name:nn {#1} { \@@_ldr_letter:n {#1} }
+    \tl_if_empty:NF \l_@@_view_name_tl
+      {
+        \@@_view_letter:nnnnV { \@@_px:n {#1} } { \@@_py:n {#1} }
+          { \l_@@_ldr_a_fp * \l_@@_ldr_n_fp }
+          { \l_@@_ldr_b_fp * \l_@@_ldr_n_fp }
+          \l_@@_view_name_tl
+      }
+  }
+% Points that were found have no letter of their own.
+\cs_new:Npn \@@_ldr_letter:n #1
+  {
+    \str_case:en { \tc_object_form: }
+      {
+        { points } { \int_to_Alph:n {#1} }
+        { equation }
+          { \bool_if:NF \l_@@_view_bare_bool { \int_to_Alph:n {#1} } }
+      }
   }
 % An equation has no points of its own, so the marks are where the line
 % meets the axes, or the origin and one more point.
 \cs_new_protected:Npn \@@_ldr_marks:
   {
-    \seq_clear:N \l_@@_ps_seq
+    \@@_ps_clear:
     \fp_compare:nNnTF \l_@@_ldr_c_fp = { 0 }
       {
         \seq_put_right:Nn \l_@@_ps_seq { { 0 } { 0 } }

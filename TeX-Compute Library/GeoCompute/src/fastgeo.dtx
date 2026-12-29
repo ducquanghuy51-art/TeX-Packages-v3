@@ -9,6 +9,7 @@
 \DocInput{fastgeo.dtx}
 \DocInput{fastgeo-msg.dtx}
 \DocInput{fastgeo-common.dtx}
+\DocInput{fastgeo-shape.dtx}
 \DocInput{fastgeo-point.dtx}
 \DocInput{fastgeo-line.dtx}
 \DocInput{fastgeo-circle.dtx}
@@ -17,6 +18,7 @@
 \DocInput{fastgeo-conic.dtx}
 \DocInput{fastgeo-transform.dtx}
 \DocInput{fastgeo-solid.dtx}
+\DocInput{fastgeo-mark.dtx}
 \DocInput{fastgeo-api.dtx}
 \DocInput{fastgeo-draw.dtx}
 \DocInput{fastgeo-draw-point.dtx}
@@ -27,6 +29,7 @@
 \DocInput{fastgeo-draw-conic.dtx}
 \DocInput{fastgeo-draw-transform.dtx}
 \DocInput{fastgeo-draw-solid.dtx}
+\DocInput{fastgeo-draw-mark.dtx}
 \end{document}
 %</driver>
 % \fi
@@ -43,18 +46,18 @@
 % \section{Commands}
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{4.0cm}@{}}
 % Command & Group & Keys \\
-% \cs{GeoDefinePoint} & N2 & id!, coords!, locale, on-error, preset \\
-% \cs{GeoSolvePoint} & N3 & id!, coords, limit, locale, on-error, preset \\
-% \cs{GeoDrawPoint} & N5 & id!, theme, style, locale, on-error, preset \\
-% \cs{GeoDefineLine} & N2 & id!, points, eq, locale, on-error, preset \\
-% \cs{GeoSolveLine} & N3 & id!, points, eq, limit, locale, on-error, preset \\
-% \cs{GeoDrawLine} & N5 & id!, theme, style, locale, on-error, preset \\
-% \cs{GeoDefineCircle} & N2 & id!, center, radius, points, locale, on-error, preset \\
-% \cs{GeoSolveCircle} & N3 & id!, center, radius, points, limit, locale, on-error, preset \\
-% \cs{GeoDrawCircle} & N5 & id!, theme, style, locale, on-error, preset \\
-% \cs{GeoDefineTriangle} & N2 & id!, points!, locale, on-error, preset \\
+% \cs{GeoDefinePoint} & N2 & id!, coords, radius, angle, center, midpoint-of, centroid-of, weights, divides, ratio, parallelogram-of, foot-of, onto, meet, index, other-than, triangle, which, locale, on-error, preset \\
+% \cs{GeoSolvePoint} & N3 & id!, coords, radius, angle, center, midpoint-of, centroid-of, weights, divides, ratio, parallelogram-of, foot-of, onto, meet, index, other-than, triangle, which, limit, locale, on-error, preset \\
+% \cs{GeoDrawPoint} & N5 & id, coords, radius, angle, center, midpoint-of, centroid-of, weights, divides, ratio, parallelogram-of, foot-of, onto, meet, index, other-than, triangle, which, labels, label-position, theme, style, locale, on-error, preset \\
+% \cs{GeoDefineLine} & N2 & id!, points, eq, through, parallel-to, perpendicular-to, slope, angle, direction, bisects, side, midperp-of, tangent-to, index, triangle, which, at, locale, on-error, preset \\
+% \cs{GeoSolveLine} & N3 & id!, points, eq, through, parallel-to, perpendicular-to, slope, angle, direction, bisects, side, midperp-of, tangent-to, index, triangle, which, at, limit, locale, on-error, preset \\
+% \cs{GeoDrawLine} & N5 & id, points, eq, through, parallel-to, perpendicular-to, slope, angle, direction, bisects, side, midperp-of, tangent-to, index, triangle, which, at, extent, labels, theme, style, locale, on-error, preset \\
+% \cs{GeoDefineCircle} & N2 & id!, center, radius, through, points, diameter, eq, triangle, which, locale, on-error, preset \\
+% \cs{GeoSolveCircle} & N3 & id!, center, radius, through, points, diameter, eq, triangle, which, limit, locale, on-error, preset \\
+% \cs{GeoDrawCircle} & N5 & id, center, radius, through, points, diameter, eq, triangle, which, labels, fill, theme, style, locale, on-error, preset \\
+% \cs{GeoDefineTriangle} & N2 & id!, points, locale, on-error, preset \\
 % \cs{GeoSolveTriangle} & N3 & id!, points, limit, locale, on-error, preset \\
-% \cs{GeoDrawTriangle} & N5 & id!, theme, style, locale, on-error, preset \\
+% \cs{GeoDrawTriangle} & N5 & id, points, labels, fill, theme, style, locale, on-error, preset \\
 % \cs{GeoDefinePolygon} & N2 & id!, points!, locale, on-error, preset \\
 % \cs{GeoSolvePolygon} & N3 & id!, points, limit, locale, on-error, preset \\
 % \end{tabular}}\par\medskip
@@ -65,33 +68,78 @@
 % \cs{GeoDefineConic} & N2 & id!, center, geo-params, locale, on-error, preset \\
 % \cs{GeoSolveConic} & N3 & id!, center, geo-params, limit, locale, on-error, preset \\
 % \cs{GeoDrawConic} & N5 & id!, theme, style, locale, on-error, preset \\
-% \cs{GeoDefineTransform} & N2 & id!, target-obj!, kind, geo-params, center, locale, on-error, preset \\
-% \cs{GeoSolveTransform} & N3 & id!, target-obj, kind, geo-params, center, limit, locale, on-error, preset \\
-% \cs{GeoDrawTransform} & N5 & id!, theme, style, locale, on-error, preset \\
+% \cs{GeoDefineTransform} & N2 & id!, kind, object, vector, center, angle, axis, ratio, locale, on-error, preset \\
+% \cs{GeoSolveTransform} & N3 & id!, kind, object, vector, center, angle, axis, ratio, limit, locale, on-error, preset \\
+% \cs{GeoDrawTransform} & N5 & id, kind, object, vector, center, angle, axis, ratio, labels, theme, style, locale, on-error, preset \\
 % \cs{GeoDefineSolid} & N2 & id!, center-3d, radius, locale, on-error, preset \\
 % \cs{GeoSolveSolid} & N3 & id!, center-3d, radius, limit, locale, on-error, preset \\
 % \cs{GeoDrawSolid} & N5 & id!, theme, style, locale, on-error, preset \\
+% \cs{GeoDrawMark} & N5 & id, kind, points, label, radius, count, reflex, segments, offset, at, theme, style, locale, on-error, preset \\
 % \end{tabular}}\par\medskip
 %
 % \section{Keys}
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
 % Key & Type & Default & Meaning \\
+% angle & text &  & Góc lượng giác (độ hoặc bội phân số pi) \\
+% at & int &  & Giá trị cần tính pmf, cdf, sf \\
+% axis & obj<Line> &  & Trục đối xứng: một đường thẳng \\
+% bisects & list<obj> &  & Ba điểm, đỉnh góc ở giữa \\
 % center & point &  & Tâm đường tròn, conic hoặc phép biến hình \\
 % center-3d & list<real> &  & Tâm trong không gian 3D \\
+% centroid-of & list<obj> &  & Các điểm cần lấy trọng tâm, có thể kèm weights \\
 % coords & point &  & Tọa độ điểm trong mặt phẳng \\
+% count & int & 2 & Số biến cố (2 hoặc 3) \\
+% diameter & list<obj> &  & Hai đầu đường kính \\
+% direction & obj &  & Vectơ chỉ phương \\
+% divides & list<obj> &  & Đoạn cần chia {A, B}; ratio là tỉ số đại số MA : MB \\
 % eq & list<text> &  & Danh sách phương trình tuyến tính \\
-% geo-params & list<real> &  & Tham số hình học (conic hoặc phép biến hình) \\
+% extent & choice &  & Vẽ cả đường, đoạn, tia hay vectơ \\
+% fill & bool &  & Có tô phần trong hay không \\
+% foot-of & obj<Point> &  & Điểm cần hạ vuông góc \\
+% geo-params & list<real> &  & Hai bán trục của conic \\
 % id & id &  & Tên đối tượng \\
-% kind & choice &  & Loại bài toán: phân phối, dãy số, lãi suất hoặc phép biến hình \\
+% index & int &  & Lấy nghiệm thứ mấy khi có nhiều nghiệm \\
+% kind & choice &  & Loại; mỗi đối tượng có danh sách riêng \\
+% \end{tabular}}\par\medskip
+%
+% {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
+% Key & Type & Default & Meaning \\
+% label & text &  & Chữ ghi trên dấu \\
+% label-position & text &  & Vị trí nhãn quanh điểm, như above left \\
+% labels & text &  & Nhãn các điểm: true, false, hoặc danh sách chữ \\
 % limit & int &  & Nâng giới hạn đầu vào có chủ ý (theo đối tượng) \\
 % locale & choice & vi & Ngôn ngữ hiển thị và thông báo \\
+% meet & list<obj> &  & Hai đối tượng cần lấy giao \\
+% midperp-of & list<obj> &  & Hai điểm cần lấy trung trực \\
+% midpoint-of & list<obj> &  & Hai đầu đoạn thẳng \\
+% object & obj &  & Đối tượng chịu phép biến hình: tên, trường, hoặc giá trị trực tiếp \\
+% offset & real &  & Khoảng cách từ chữ tới đoạn \\
 % on-error & choice & error & Cách xử lý khi gặp lỗi \\
+% onto & obj<Line> &  & Đường nhận chân vuông góc \\
+% other-than & obj<Point> &  & Lấy giao điểm khác điểm này \\
+% parallel-to & obj<Line> &  & Đường cần song song \\
+% parallelogram-of & list<obj> &  & Ba đỉnh liên tiếp của hình bình hành; điểm là đỉnh thứ tư \\
+% perpendicular-to & obj<Line> &  & Đường cần vuông góc \\
 % points & list<point> &  & Danh sách điểm cần kiểm tra \\
 % preset & text &  & Tên bộ thiết lập khóa đặt trước \\
 % radius & real &  & Bán kính đường tròn hoặc mặt cầu \\
+% ratio & rat &  & Tỉ số; với cấp số nhân là công bội \\
+% \end{tabular}}\par\medskip
+%
+% {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
+% Key & Type & Default & Meaning \\
+% reflex & bool &  & Đánh dấu góc lớn hơn 180 độ \\
+% segments & list<text> &  & Các đoạn cần đánh dấu \\
+% side & choice &  & Phía \\
+% slope & real &  & Hệ số góc \\
 % style & map<text> &  & Ghi đè kiểu theo vai trò: {vai-trò = {khóa TikZ}} \\
-% target-obj & text &  & Đối tượng chịu phép biến hình \\
+% tangent-to & obj<Circle> &  & Đường tròn cần tiếp xúc \\
 % theme & text &  & Tên theme dùng khi vẽ \\
+% through & obj<Point> &  & Điểm phải đi qua \\
+% triangle & obj<Triangle> &  & Tam giác nguồn \\
+% vector & obj &  & Vectơ tịnh tiến: tọa độ, tên một Line, hoặc hai điểm \\
+% weights & list<real> &  & Trọng số hoặc tần số tương ứng với mẫu \\
+% which & choice &  & Điểm, đường hoặc đường tròn đặc biệt nào; mỗi đối tượng có danh sách riêng \\
 % \end{tabular}}\par\medskip
 %
 % \section{Fields}
@@ -100,6 +148,7 @@
 % Field & Type & Written by \\
 % x & real & \cs{GeoSolvePoint} \\
 % y & real & \cs{GeoSolvePoint} \\
+% coords & point & \cs{GeoSolvePoint} \\
 % distance & real & \cs{GeoSolvePoint} \\
 % midpoint & point & \cs{GeoSolvePoint} \\
 % \end{tabular}}
@@ -113,6 +162,8 @@
 % slope & real & \cs{GeoSolveLine} \\
 % length & real & \cs{GeoSolveLine} \\
 % angle & real & \cs{GeoSolveLine} \\
+% midpoint & point & \cs{GeoSolveLine} \\
+% contacts & point & \cs{GeoSolveLine} \\
 % \end{tabular}}
 %
 % \subsection*{Circle}
@@ -123,6 +174,7 @@
 % area & real & \cs{GeoSolveCircle} \\
 % circumference & real & \cs{GeoSolveCircle} \\
 % power & real & \cs{GeoSolveCircle} \\
+% eq & text & \cs{GeoSolveCircle} \\
 % \end{tabular}}
 %
 % \subsection*{Triangle}
@@ -130,12 +182,16 @@
 % Field & Type & Written by \\
 % area & real & \cs{GeoSolveTriangle} \\
 % perimeter & real & \cs{GeoSolveTriangle} \\
+% semiperimeter & real & \cs{GeoSolveTriangle} \\
 % sides & list<real> & \cs{GeoSolveTriangle} \\
 % angles & list<real> & \cs{GeoSolveTriangle} \\
+% circumradius & real & \cs{GeoSolveTriangle} \\
+% inradius & real & \cs{GeoSolveTriangle} \\
 % circumcenter & point & \cs{GeoSolveTriangle} \\
 % incenter & point & \cs{GeoSolveTriangle} \\
 % orthocenter & point & \cs{GeoSolveTriangle} \\
 % centroid & point & \cs{GeoSolveTriangle} \\
+% nine-point & point & \cs{GeoSolveTriangle} \\
 % \end{tabular}}
 %
 % \subsection*{Polygon}
@@ -159,7 +215,7 @@
 % \subsection*{Transform}
 % {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
 % Field & Type & Written by \\
-% image & point & \cs{GeoSolveTransform} \\
+% image & text & \cs{GeoSolveTransform} \\
 % matrix & list<real> & \cs{GeoSolveTransform} \\
 % \end{tabular}}
 %
@@ -201,6 +257,7 @@
 \tc_command_prefix:n { Geo }
 \file_input:n { fastgeo-msg.code.tex }
 \file_input:n { fastgeo-common.code.tex }
+\file_input:n { fastgeo-shape.code.tex }
 \file_input:n { fastgeo-point.code.tex }
 \file_input:n { fastgeo-line.code.tex }
 \file_input:n { fastgeo-circle.code.tex }
@@ -209,6 +266,7 @@
 \file_input:n { fastgeo-conic.code.tex }
 \file_input:n { fastgeo-transform.code.tex }
 \file_input:n { fastgeo-solid.code.tex }
+\file_input:n { fastgeo-mark.code.tex }
 \file_input:n { fastgeo-api.code.tex }
 \bool_if:NT \g_@@_draw_bool
   { \file_input:n { fastgeo-draw.code.tex } }

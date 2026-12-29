@@ -1,0 +1,168 @@
+% \iffalse meta-comment
+% Part of tccore. Typeset through tccore.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Files, conditions and figures}
+%
+% \begin{function}{TCFigure}
+%   \begin{syntax}
+%     |\begin{TCFigure}[|\meta{keys}|]| \ldots |\end{TCFigure}|
+%   \end{syntax}
+%   The \texttt{Draw} commands of any package inside this environment share
+%   one picture. The keys are |window|, |padding|, |figure-width|, |grid|,
+%   |axes|, |theme| and |style|. It needs the option |draw|. Not
+%   expandable.
+% \end{function}
+%
+% \begin{function}{\TCIf}
+%   \begin{syntax}
+%     \cs{TCIf} \Arg{id.field} \Arg{true} \Arg{false}
+%   \end{syntax}
+%   Chooses a text by a field that is true or false. Expandable.
+% \end{function}
+%
+% \begin{function}{\tc_export:}
+%   Runs an \texttt{Export} command: writes the fields of the object |id| to
+%   |file| as |json| or |csv|. Without |file|, writes them to the log.
+%   Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Files and conditions}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=tc>
+\iow_new:N \g_@@_out_iow
+\tl_new:N \l_@@_out_id_tl
+\tl_new:N \l_@@_out_file_tl
+\tl_new:N \l_@@_out_format_tl
+\tl_new:N \l_@@_out_tl
+\seq_new:N \l_@@_out_field_seq
+\seq_new:N \l_@@_out_row_seq
+\regex_const:Nn \c_@@_out_number_regex
+  { \A \-? ( 0 | [1-9]\d* ) ( \. \d+ )? \Z }
+\msg_new:nnn { tccore } { not-bool }
+  {
+    \@@_msg_text:nn
+      { Field~'#1'~is~neither~true~nor~false. }
+      { Trường~'#1'~không~phải~đúng~hay~sai. }
+  }
+\tl_new:N \l_@@_fig_body_tl
+\tc_command_new:nnn { tc_figure }
+  {
+    window, padding, figure-width, grid?, axes, theme, style,
+    locale, on-error, preset
+  }
+  { \tc_draw_scope:n { \tc_draw_figure: } }
+\NewDocumentEnvironment { TCFigure } { O{} +b }
+  {
+    \cs_if_exist:NTF \tc_draw_figure:
+      {
+        \tl_set:Nn \l_@@_fig_body_tl {#2}
+        \tc_command_run:nn { tc_figure } {#1}
+      }
+      { \tc_msg_report:nnn { driver-missing } { TCFigure } { } }
+  }
+  { }
+\cs_generate_variant:Nn \str_case:nnTF { e }
+\cs_generate_variant:Nn \str_replace_all:Nnn { Nne , Nee }
+\NewExpandableDocumentCommand \TCIf { m +m +m }
+  {
+    \str_case:enTF { \@@_command_value:n {#1} }
+      { { true } { } { 1 } { } }
+      {#2}
+      { \@@_out_false:n {#1} #3 }
+  }
+\cs_new:Npn \@@_out_false:n #1
+  {
+    \str_case:enF { \tc_store_value:n {#1} }
+      { { false } { } { 0 } { } { {0} {1} } { } }
+      { \msg_expandable_error:nnn { tccore } { not-bool } {#1} }
+  }
+\cs_new_protected:Npn \tc_export:
+  {
+    \tc_key_get:nN { id } \l_@@_out_id_tl
+    \tc_key_get:nN { file } \l_@@_out_file_tl
+    \tc_key_get:nN { format } \l_@@_out_format_tl
+    \tl_if_empty:NT \l_@@_out_format_tl
+      { \tl_set:Nn \l_@@_out_format_tl { json } }
+    \bool_lazy_or:nnTF
+      { \tl_if_empty_p:N \l_@@_out_file_tl }
+      { ! \exp_args:NV \tc_store_if_exist_p:n \l_@@_out_id_tl }
+      { \exp_args:NV \@@_command_show_object:n \l_@@_out_id_tl }
+      { \@@_out_write: }
+  }
+\cs_new_protected:Npn \@@_out_write:
+  {
+    \exp_args:NV \tl_if_in:nnF \l_@@_out_file_tl { . }
+      { \tl_put_right:Ne \l_@@_out_file_tl { . \l_@@_out_format_tl } }
+    \seq_clear:N \l_@@_out_row_seq
+    \exp_args:NV \tc_store_fields:nN \l_@@_out_id_tl
+      \l_@@_out_field_seq
+    \seq_map_inline:Nn \l_@@_out_field_seq
+      {
+        \str_if_eq:eeF { \str_head:n {##1} } { _ }
+          {
+            \tl_set:Ne \l_@@_out_tl
+              {
+                \exp_args:Ne \tl_to_str:n
+                  { \@@_command_value:n { \l_@@_out_id_tl . ##1 } }
+              }
+            \use:c { @@_out_ \l_@@_out_format_tl :n } {##1}
+          }
+      }
+    \exp_args:NNV \iow_open:Nn \g_@@_out_iow \l_@@_out_file_tl
+    \use:c { @@_out_ \l_@@_out_format_tl : }
+    \iow_close:N \g_@@_out_iow
+  }
+\cs_new_protected:Npn \@@_out_json:n #1
+  {
+    \str_replace_all:Nee \l_@@_out_tl
+      { \c_backslash_str } { \c_backslash_str \c_backslash_str }
+    \str_replace_all:Nne \l_@@_out_tl
+      { " } { \c_backslash_str " }
+    \bool_lazy_any:nF
+      {
+        { \str_if_eq_p:Vn \l_@@_out_tl { true } }
+        { \str_if_eq_p:Vn \l_@@_out_tl { false } }
+      }
+      {
+        \regex_match:NVF \c_@@_out_number_regex \l_@@_out_tl
+          { \tl_set:Ne \l_@@_out_tl { " \l_@@_out_tl " } }
+      }
+    \seq_put_right:Ne \l_@@_out_row_seq { ~ ~ "#1":~\l_@@_out_tl }
+  }
+\cs_generate_variant:Nn \regex_match:NnF { NV }
+\cs_generate_variant:Nn \iow_now:Nn { NV }
+\cs_new_protected:Npn \@@_out_json:
+  {
+    \iow_now:Ne \g_@@_out_iow { \c_left_brace_str }
+    \iow_now:Ne \g_@@_out_iow
+      { ~ ~ "id":~"\l_@@_out_id_tl", }
+    \seq_pop_right:NN \l_@@_out_row_seq \l_@@_out_tl
+    \seq_map_inline:Nn \l_@@_out_row_seq
+      { \iow_now:Nn \g_@@_out_iow { ##1, } }
+    \iow_now:NV \g_@@_out_iow \l_@@_out_tl
+    \iow_now:Ne \g_@@_out_iow { \c_right_brace_str }
+  }
+\cs_new_protected:Npn \@@_out_csv:n #1
+  {
+    \str_replace_all:Nnn \l_@@_out_tl { " } { "" }
+    \seq_put_right:Ne \l_@@_out_row_seq { #1,"\l_@@_out_tl" }
+  }
+\cs_new_protected:Npn \@@_out_csv:
+  {
+    \iow_now:Nn \g_@@_out_iow { field,value }
+    \seq_map_inline:Nn \l_@@_out_row_seq
+      { \iow_now:Nn \g_@@_out_iow {##1} }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

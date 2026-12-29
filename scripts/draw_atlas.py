@@ -27,6 +27,7 @@ PAIR = re.compile(r"\((-?[\d.]+(?:e-?\d+)?),\s*(-?[\d.]+(?:e-?\d+)?)\)")
 LABELS = {"DAT": "ĐẠT TOÁN", "TRUC": "THIẾU TRỤC", "SAI": "SAI", "STUB": "HÌNH CỨNG", "TRONG": "TRỐNG", "LOI": "LỖI TEX", "CHUA": "CHƯA CHẤM"}
 COLORS = {"DAT": "green!45!black", "TRUC": "blue!55!black", "SAI": "red!75!black", "STUB": "violet", "TRONG": "orange!80!black", "LOI": "red!45!black", "CHUA": "gray"}
 PER_PAGE = 2
+DRAW_ONLY = {("Geo", "Mark")}  # đối tượng chỉ có lệnh vẽ: khóa nhập viết thẳng trong lệnh Draw
 
 
 def commands():
@@ -383,6 +384,8 @@ def tex_code(pre, obj, sid, sc):
     draw, before = (rest + ["", ""])[:2]
     oid = sid.lower().replace("-", "")
     lines = [before.replace("%ID%", oid)] if before else []
+    if (pre, obj) in DRAW_ONLY:
+        return lines, f"\\{pre}Draw{obj}{{{opts}}}"
     lines.append(f"\\{pre}Solve{obj}{{id={oid}, {opts.replace('%ID%', oid)}}}")
     return lines, f"\\{pre}Draw{obj}{{id={oid}{', ' + draw if draw else ''}}}"
 

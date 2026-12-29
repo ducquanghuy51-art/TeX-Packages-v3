@@ -1,0 +1,51 @@
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage{fastgeo}
+\GeoSetup{ locale = en }
+\begin{document}
+\START
+\TEST{Circle forms}{
+  \GeoSolveTriangle{id=T, points={A = (0, 4), B = (-2, 0), C = (4, 0)}}
+  \GeoSolveCircle{id=c1, center=A, through=B}
+  \GeoSolveCircle{id=c2, points={A, B, C}}
+  \GeoSolveCircle{id=c3, diameter={B, C}}
+  \GeoSolveCircle{id=c4, eq={x^2 + y^2 - 2x + 4y = 4}}
+  \GeoSolveCircle{id=c5, triangle=T, which=circumcircle}
+  \GeoSolveCircle{id=c6, triangle=T, which=incircle}
+  \GeoSolveCircle{id=c7, triangle=T, which=nine-point}
+  \GeoSolveCircle{id=c8, triangle=T, which=excircle-a}
+  \GeoSolveCircle{id=c9, triangle=T, which=excircle-b}
+  \GeoSolveCircle{id=c10, triangle=T, which=excircle-c}
+  \TYPE{\GeoVal{c1.center}}
+  \TYPE{\GeoVal{c1.radius}}
+  \TYPE{\GeoVal{c2.center}}
+  \TYPE{\GeoVal{c2.radius}}
+  \TYPE{\GeoVal{c3.center}}
+  \TYPE{\GeoVal{c3.radius}}
+  \TYPE{\GeoVal{c4.center}}
+  \TYPE{\GeoVal{c4.radius}}
+  \TYPE{\GeoVal{c5.center}}
+  \TYPE{\GeoVal{c5.radius}}
+  \TYPE{\GeoVal{c6.center}}
+  \TYPE{\GeoVal{c6.radius}}
+  \TYPE{\GeoVal{c7.center}}
+  \TYPE{\GeoVal{c7.radius}}
+  \TYPE{\GeoVal{c8.center}}
+  \TYPE{\GeoVal{c8.radius}}
+  \TYPE{\GeoVal{c9.center}}
+  \TYPE{\GeoVal{c9.radius}}
+  \TYPE{\GeoVal{c10.center}}
+  \TYPE{\GeoVal{c10.radius}}
+  \TYPE{\GeoVal{c2.eq}}
+  \TYPE{\GeoVal{c4.eq}}
+  \TYPE{\GeoVal{c3.power}}
+}
+\TEST{Circle errors}{
+  \GeoSetup{ on-error = warning }
+  \GeoSolveCircle{id=e1, center=A}
+  \GeoSolveCircle{id=e2, eq={x^2 + 2y^2 = 4}}
+  \GeoSolveCircle{id=e3, center=A, radius=T.area}
+  \GeoSolveCircle{id=e4, center=A, radius=T.none}
+  \TYPE{\GeoVal{e3.radius}}
+}
+\END

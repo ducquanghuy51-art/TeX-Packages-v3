@@ -1,0 +1,33 @@
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage{fastgeo}
+\GeoSetup{ locale = en }
+\begin{document}
+\START
+\TEST{Triangle names}{
+  \GeoSolveTriangle{id=T, points={A = (0, 4), B = (-2, 0), C = (4, 0)}}
+  \TYPE{\GeoVal{T.area}}
+  \TYPE{\GeoVal{T.perimeter}}
+  \TYPE{\GeoVal{T.semiperimeter}}
+  \TYPE{\GeoVal{T.sides}}
+  \TYPE{\GeoVal{T.angles}}
+  \TYPE{\GeoVal{T.circumradius}}
+  \TYPE{\GeoVal{T.inradius}}
+  \TYPE{\GeoVal{T.circumcenter}}
+  \TYPE{\GeoVal{T.incenter}}
+  \TYPE{\GeoVal{T.orthocenter}}
+  \TYPE{\GeoVal{T.centroid}}
+  \TYPE{\GeoVal{T.nine-point}}
+  \TYPE{\GeoVal{A.coords}}
+  \TYPE{\GeoVal{B.x}}
+  \TYPE{\GeoVal{C.x}}
+}
+\TEST{Triangle errors}{
+  \GeoSetup{ on-error = warning }
+  \GeoSolveCircle{id=O, center=A, radius=1}
+  \GeoSolveTriangle{id=e1, points={O = (0, 0), B, C}}
+  \GeoSolveTriangle{id=e2, points={D = (0, 0), (1, 1), (2, 2)}}
+  \GeoSolveTriangle{id=e3, points={A, B, @}}
+  \GeoSolveTriangle{id=e4, points={A, B, Q}}
+}
+\END

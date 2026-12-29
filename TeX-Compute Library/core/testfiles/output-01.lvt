@@ -1,0 +1,44 @@
+% TCIf, Export to json and csv, TCFigure without the drivers.
+% messages raised here: not-bool, driver-missing
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\msg_redirect_class:nn { error } { info }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage{tccore}
+\ExplSyntaxOn
+\tl_set:Nn \l_tc_locale_tl { en }
+\prop_new:N \l_test_prop
+\prop_set_from_keyval:Nn \l_test_prop
+  { type = Pair , state = solved , yes = true , no = false , n = -2.5 , s = {a~"b"} , _form = hidden }
+\tc_store_set:nN { p } \l_test_prop
+\tc_command_prefix:n { Obj }
+\ior_new:N \l_test_ior
+\cs_new_protected:Npn \TestShowFile #1
+  {
+    \ior_open:Nn \l_test_ior {#1}
+    \ior_str_map_inline:Nn \l_test_ior { \iow_log:n {##1} }
+    \ior_close:N \l_test_ior
+  }
+\ExplSyntaxOff
+\begin{document}
+\START
+\ObjSetup{locale=en, on-error=warning}
+\TEST{TCIf}{
+  \TYPE{\TCIf{p.yes}{T}{F}}
+  \TYPE{\TCIf{p.no}{T}{F}}
+}
+\TEST{Export}{
+  \ObjExport{id=p, file=output-01-json}
+  \TestShowFile{output-01-json.json}
+  \ObjExport{id=p, file=output-01-csv, format=csv}
+  \TestShowFile{output-01-csv.csv}
+  \ObjExport{id=p}
+}
+\TEST{Figure without the drivers}{
+  \begin{TCFigure}[grid]
+    nothing
+  \end{TCFigure}
+}
+\END

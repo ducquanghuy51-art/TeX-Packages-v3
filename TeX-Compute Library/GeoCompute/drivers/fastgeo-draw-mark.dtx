@@ -1,0 +1,259 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing marks}
+%
+% The marks of angles, segments and points. Their size follows the width of
+% the figure. A mark drawn alone also shows its sides.
+%
+% \begin{function}{\fastgeo_mark_draw:}
+%   \begin{syntax}
+%     \cs{fastgeo_mark_draw:}
+%   \end{syntax}
+%   Draws the mark. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing marks}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+\fp_new:N \l_@@_mdr_r_fp
+\fp_new:N \l_@@_mdr_a_fp
+\fp_new:N \l_@@_mdr_b_fp
+\fp_new:N \l_@@_mdr_x_fp
+\fp_new:N \l_@@_mdr_y_fp
+\int_new:N \l_@@_mdr_n_int
+\tl_new:N \l_@@_mdr_tl
+\cs_new_protected:Npn \fastgeo_mark_draw:
+  {
+    \str_case:enF { \tc_object_form: }
+      {
+        { equal } { \@@_points:n { segments } }
+        { parallel } { \@@_points:n { segments } }
+        { label }
+          {
+            \@@_arg:nn { at } { Point }
+            \@@_ps_clear:
+            \@@_ps_add:nee { } { \@@_on:n { 1 } } { \@@_on:n { 2 } }
+          }
+      }
+      { \@@_points:n { points } }
+    \@@_view_start:
+    \@@_view_add_all:
+    \@@_view_open:
+    \tl_set:Ne \l_@@_mdr_tl { \tc_object_item:n { count } }
+    \int_set:Nn \l_@@_mdr_n_int
+      { \tl_if_empty:NTF \l_@@_mdr_tl { 1 } { \l_@@_mdr_tl } }
+    \tl_set:Ne \l_@@_mdr_tl { \tc_object_item:n { label } }
+    \str_case:en { \tc_object_form: }
+      {
+        { angle } { \@@_mdr_angle: }
+        { right-angle } { \@@_mdr_square: }
+        { equal } { \@@_mdr_segments:N \@@_mdr_ticks:nn }
+        { parallel } { \@@_mdr_segments:N \@@_mdr_arrows:nn }
+        { length } { \@@_mdr_length: }
+        { label }
+          {
+            \@@_view_tag:nnnnV { \@@_px:n { 1 } } { \@@_py:n { 1 } }
+              { 0 } { 0 } \l_@@_mdr_tl
+          }
+      }
+    \tc_draw_end:
+  }
+\cs_new_protected:Npn \@@_mdr_side:nn #1#2
+  {
+    \tc_draw_if_figure:F
+      {
+        \tc_draw_segment:nee { line }
+          { \@@_pair:nn { \@@_px:n {#1} } { \@@_py:n {#1} } }
+          { \@@_pair:nn { \@@_px:n {#2} } { \@@_py:n {#2} } }
+      }
+  }
+% The size |#1| in units of a letter, unless |radius| was given.
+\cs_new_protected:Npn \@@_mdr_radius:n #1
+  {
+    \str_if_eq:eeTF { \tc_object_item:n { radius } } { }
+      {
+        \fp_set:Nn \l_@@_mdr_r_fp
+          {
+            min ( #1 * \l_@@_view_u_fp , \@@_len:nn { 1 } { 2 } / 2 ,
+              \@@_len:nn { 3 } { 2 } / 2 )
+          }
+      }
+      { \@@_arg_real:nN { radius } \l_@@_mdr_r_fp }
+  }
+% The angle turns from the first side to the second by the short way, or
+% by the long one for |reflex|.
+\cs_new_protected:Npn \@@_mdr_angle:
+  {
+    \@@_mdr_side:nn { 2 } { 1 }
+    \@@_mdr_side:nn { 2 } { 3 }
+    \@@_mdr_radius:n { 1.4 }
+    \fp_set:Nn \l_@@_mdr_a_fp { \@@_mdr_turn:n { 1 } }
+    \fp_set:Nn \l_@@_mdr_b_fp { \@@_mdr_turn:n { 3 } - \l_@@_mdr_a_fp }
+    \fp_compare:nNnT \l_@@_mdr_b_fp > { 180 }
+      { \fp_sub:Nn \l_@@_mdr_b_fp { 360 } }
+    \fp_compare:nNnF \l_@@_mdr_b_fp > { -180 }
+      { \fp_add:Nn \l_@@_mdr_b_fp { 360 } }
+    \str_if_eq:eeT { \tc_object_item:n { reflex } } { true }
+      {
+        \fp_sub:Nn \l_@@_mdr_b_fp
+          { \l_@@_mdr_b_fp < 0 ? -360 : 360 }
+      }
+    \int_step_inline:nn { \l_@@_mdr_n_int }
+      {
+        \tc_draw_arc:neeee { line }
+          { \@@_pair:nn { \@@_px:n { 2 } } { \@@_py:n { 2 } } }
+          {
+            \@@_num:n
+              { \l_@@_mdr_r_fp + 0.25 * ( ##1 - 1 ) * \l_@@_view_u_fp }
+          }
+          { \@@_num:n { \l_@@_mdr_a_fp } }
+          { \@@_num:n { \l_@@_mdr_a_fp + \l_@@_mdr_b_fp } }
+      }
+    \tl_if_empty:NF \l_@@_mdr_tl { \@@_mdr_angle_label: }
+  }
+\cs_new:Npn \@@_mdr_turn:n #1
+  {
+    atand ( \@@_py:n {#1} - \@@_py:n { 2 } , \@@_px:n {#1} - \@@_px:n { 2 } )
+  }
+\cs_new_protected:Npn \@@_mdr_angle_label:
+  {
+    \fp_add:Nn \l_@@_mdr_a_fp { \l_@@_mdr_b_fp / 2 }
+    \fp_add:Nn \l_@@_mdr_r_fp
+      { 0.25 * ( \l_@@_mdr_n_int - 1 ) * \l_@@_view_u_fp }
+    \@@_view_tag:nnnnV
+      { \@@_px:n { 2 } + \l_@@_mdr_r_fp * cosd ( \l_@@_mdr_a_fp ) }
+      { \@@_py:n { 2 } + \l_@@_mdr_r_fp * sind ( \l_@@_mdr_a_fp ) }
+      { 0.9 * cosd ( \l_@@_mdr_a_fp ) } { 0.8 * sind ( \l_@@_mdr_a_fp ) }
+      \l_@@_mdr_tl
+  }
+\cs_new_protected:Npn \@@_mdr_square:
+  {
+    \@@_mdr_side:nn { 2 } { 1 }
+    \@@_mdr_side:nn { 2 } { 3 }
+    \@@_mdr_radius:n { 0.6 }
+    \tc_draw_path:ne { line }
+      {
+        \@@_mdr_corner:nn { 1 } { 0 } ; \@@_mdr_corner:nn { 1 } { 1 } ;
+        \@@_mdr_corner:nn { 0 } { 1 }
+      }
+  }
+\cs_new:Npn \@@_mdr_corner:nn #1#2
+  {
+    \@@_pair:nn { \@@_mdr_along:Nnn \@@_px:n {#1} {#2} }
+      { \@@_mdr_along:Nnn \@@_py:n {#1} {#2} }
+  }
+\cs_new:Npn \@@_mdr_along:Nnn #1#2#3
+  {
+    #1 { 2 } + \l_@@_mdr_r_fp
+    * ( #2 * ( #1 { 1 } - #1 { 2 } ) / \@@_len:nn { 1 } { 2 }
+      + #3 * ( #1 { 3 } - #1 { 2 } ) / \@@_len:nn { 3 } { 2 } )
+  }
+%    \end{macrocode}
+%
+% \subsection{Segments}
+%
+% The unit vector along a segment goes to |x| and |y|. Parallel segments
+% all take the side of the first one.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_mdr_segments:N #1
+  {
+    \int_step_inline:nnnn { 2 } { 2 } { \@@_ps_count: }
+      {
+        \@@_mdr_side:nn { ##1 - 1 } {##1}
+        \@@_mdr_unit:nn { ##1 - 1 } {##1}
+        \int_step_inline:nn { \l_@@_mdr_n_int }
+          {
+            \fp_set:Nn \l_@@_mdr_a_fp
+              {
+                0.25 * ( ####1 - ( \l_@@_mdr_n_int + 1 ) / 2 )
+                * \l_@@_view_u_fp
+              }
+            #1 { ##1 - 1 } {##1}
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_mdr_unit:nn #1#2
+  {
+    \fp_set:Nn \l_@@_mdr_b_fp
+      {
+        ( ( \@@_px:n {#2} - \@@_px:n {#1} )
+            * ( \@@_px:n { 2 } - \@@_px:n { 1 } )
+          + ( \@@_py:n {#2} - \@@_py:n {#1} )
+            * ( \@@_py:n { 2 } - \@@_py:n { 1 } ) < 0 ? -1 : 1 )
+        / \@@_len:nn {#1} {#2}
+      }
+    \fp_set:Nn \l_@@_mdr_x_fp
+      { ( \@@_px:n {#2} - \@@_px:n {#1} ) * \l_@@_mdr_b_fp }
+    \fp_set:Nn \l_@@_mdr_y_fp
+      { ( \@@_py:n {#2} - \@@_py:n {#1} ) * \l_@@_mdr_b_fp }
+  }
+% The point that is |#3| along the segment and |#4| to its left, from the
+% place of the mark.
+\cs_new:Npn \@@_mdr_near:nnnn #1#2#3#4
+  {
+    \@@_pair:nn
+      {
+        ( \@@_px:n {#1} + \@@_px:n {#2} ) / 2
+        + ( \l_@@_mdr_a_fp + #3 * \l_@@_view_u_fp ) * \l_@@_mdr_x_fp
+        - #4 * \l_@@_view_u_fp * \l_@@_mdr_y_fp
+      }
+      {
+        ( \@@_py:n {#1} + \@@_py:n {#2} ) / 2
+        + ( \l_@@_mdr_a_fp + #3 * \l_@@_view_u_fp ) * \l_@@_mdr_y_fp
+        + #4 * \l_@@_view_u_fp * \l_@@_mdr_x_fp
+      }
+  }
+\cs_new_protected:Npn \@@_mdr_ticks:nn #1#2
+  {
+    \tc_draw_segment:nee { line }
+      { \@@_mdr_near:nnnn {#1} {#2} { 0 } { -0.3 } }
+      { \@@_mdr_near:nnnn {#1} {#2} { 0 } { 0.3 } }
+  }
+\cs_new_protected:Npn \@@_mdr_arrows:nn #1#2
+  {
+    \tc_draw_path:ne { line }
+      {
+        \@@_mdr_near:nnnn {#1} {#2} { -0.15 } { 0.25 } ;
+        \@@_mdr_near:nnnn {#1} {#2} { 0.15 } { 0 } ;
+        \@@_mdr_near:nnnn {#1} {#2} { -0.15 } { -0.25 }
+      }
+  }
+% The length stands to the left of the way from the first point to the
+% second. A negative |offset| puts it on the other side.
+\cs_new_protected:Npn \@@_mdr_length:
+  {
+    \@@_mdr_side:nn { 1 } { 2 }
+    \@@_mdr_unit:nn { 1 } { 2 }
+    \str_if_eq:eeTF { \tc_object_item:n { offset } } { }
+      { \fp_set:Nn \l_@@_mdr_r_fp { 0.8 * \l_@@_view_u_fp } }
+      { \@@_arg_real:nN { offset } \l_@@_mdr_r_fp }
+    \tl_if_empty:NT \l_@@_mdr_tl
+      {
+        \tl_set:Ne \l_@@_mdr_tl
+          { $ \fp_eval:n { round ( \@@_len:nn { 1 } { 2 } , 3 ) } $ }
+      }
+    \@@_view_tag:nnnnV
+      {
+        ( \@@_px:n { 1 } + \@@_px:n { 2 } ) / 2
+        - \l_@@_mdr_r_fp * \l_@@_mdr_y_fp
+      }
+      {
+        ( \@@_py:n { 1 } + \@@_py:n { 2 } ) / 2
+        + \l_@@_mdr_r_fp * \l_@@_mdr_x_fp
+      }
+      { 0 } { 0 } \l_@@_mdr_tl
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

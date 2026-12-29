@@ -43,7 +43,7 @@ def example_document(data, themes):
     for thing in data["objects"]:
         for x in thing["examples"]:
             lines += ["\\begin{GuidePage}", x["code"], "\\end{GuidePage}"]
-            lines += [f"\\GuideValues{{{x['key']}}}{{{data['prefix']}}}{{{x['ids'][0]}}}"]
+            lines += [f"\\GuideValues{{{x['key']}}}{{{data['prefix']}}}{{{x['ids'][0]}}}"] if x["ids"] else []
             pages.append((x["key"], ""))
             for theme in [*themes, "bw"] if x["draws"] else []:
                 pick = "mode=bw" if theme == "bw" else f"name={theme}"
