@@ -181,9 +181,37 @@
       { \tc_math_text:nN {#1} #2 }
       {
         \tl_set:Nn #2 {#1}
+        \regex_match:nnTF { \A [a-z]{3,} (?: \-[a-z]+ )* \Z } {#1}
+          { \tl_set:Nn #2 { \mbox {#1} } }
+          {
+            \regex_match:NnT \c_@@_command_edges_regex {#1}
+              { \@@_command_format_edges:N #2 }
+          }
         \exp_args:NNV \tl_replace_all:Nnn #2 \c_@@_command_caret_tl { ^ }
         \@@_command_format_numbers:N #2
       }
+  }
+%    \end{macrocode}
+% A word such as |true| is upright. In a list of edges such as |A-B:3| the
+% bar is not the sign of a difference, and a word can stand before an edge.
+%    \begin{macrocode}
+\regex_const:Nn \c_@@_command_edge_regex
+  {
+    (?: [a-z]+ \s )? (?: [A-Z]\d* | \d+ ) (?: \- (?: [A-Z]\d* | \d+ ) )+
+    (?: \s* \: \s* \-? [\d\.\/]+ )? (?: \s [a-z]+ \s [A-Z\d]+ )?
+  }
+\regex_const:Nn \c_@@_command_edges_regex
+  {
+    \A \s* \ur{c_@@_command_edge_regex}
+    (?: \s* \, \s* \ur{c_@@_command_edge_regex} )* \s* \Z
+  }
+\cs_new_protected:Npn \@@_command_format_edges:N #1
+  {
+    \regex_replace_all:nnN { ([A-Z\d]) \- }
+      { \1 \cB\{ \- \cE\} } #1
+    \regex_replace_all:nnN { \s* \: \s* } { \c{colon} } #1
+    \regex_replace_all:nnN { \s* ([a-z]{2,}) \s+ ([A-Z\d]) }
+      { \c{;} \c{mbox} \cB\{ \1 \cE\} \c{;} \2 } #1
   }
 %    \end{macrocode}
 % A written product, a function, $\pi$, infinity, a union or a quotient
