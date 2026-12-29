@@ -76,7 +76,7 @@ SC["fastfunc", "Calc", "Calculus"] = [
     ("Taylor bậc 3 của sin tại 0", "op = taylor, function = sin(x), at = 0, order = 3", [F("sin(x)", -3, 3), F("x-x**3/6", -2.4, 2.4), AX]),
     ("Tích phân của x^3-2x trên [-2; 3]", "op = integral, function = x^3 - 2*x, lower = -2, upper = 3", [F("x**3-2*x", -2, 3), ROLE("area", "region", "plot.region"), AX]),
     ("Tổng hình thang, 4 đoạn", "op = riemann, function = x^2 + 1, lower = 0, upper = 2, steps = 4, sample = trapezoid", [F("x*x+1", 0, 2), AX]),
-    ("Giá trị lớn nhất trên [-2; 3]", "op = optimum, function = x^3 - 3x, lower = -2, upper = 3", [F("x**3-3*x", -2, 3), P(3, 18), AX]),
+    ("Giá trị lớn nhất, nhỏ nhất trên [-2; 3]", "op = optimum, function = x^3 - 3x, lower = -2, upper = 3", [F("x**3-3*x", -2, 3), P(3, 18), P(-2, -2), P(1, -2), AX]),
     ("Tiếp tuyến qua điểm (1; -3)", "op = tangent-through, function = x^2, through = {(1, -3)}", [F("x*x", -1.5, 3.5), P(-1, 1), P(3, 9), P(1, -3), AX]),
 ]
 SC["fastfunc", "Calc", "Curve"] = [

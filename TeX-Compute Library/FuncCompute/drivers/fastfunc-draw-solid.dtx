@@ -348,11 +348,15 @@
         \seq_put_right:NV \l_@@_sd_fill_seq \l_@@_sd_cell_tl
       }
   }
+% The places are closer together near the two ends, where a curve such as
+% $\sqrt x$ is steep.
+\cs_new:Npn \@@_sd_part:n #1 { ( ( 1 - cosd( 7.5 * #1 ) ) / 2 ) }
 \cs_new_protected:Npn \@@_sd_section_at:nn #1#2
   {
     \fp_set:Nn \l_@@_sd_py_fp
       {
-        \l_@@_sd_from_fp + ( \l_@@_sd_to_fp - \l_@@_sd_from_fp ) * #2 / 24
+        \l_@@_sd_from_fp
+        + ( \l_@@_sd_to_fp - \l_@@_sd_from_fp ) * \@@_sd_part:n {#2}
       }
     \tl_set:Ne \l_@@_sd_tl { \@@_at:ne {#1} { \fp_use:N \l_@@_sd_py_fp } }
     \fp_zero:N \l_@@_sd_px_fp
@@ -373,7 +377,8 @@
         \fp_set:Nn \l_@@_sd_there_fp
           {
             \l_@@_sd_from_fp
-            + ( \l_@@_sd_to_fp - \l_@@_sd_from_fp ) * ##1 / 24
+            + ( \l_@@_sd_to_fp - \l_@@_sd_from_fp )
+              * \@@_sd_part:n {##1}
           }
         \@@_sd_rim:nn {#1} { \l_@@_sd_there_fp }
         \int_compare:nNnT {##1} > { 0 }

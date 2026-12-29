@@ -218,7 +218,8 @@
     \tl_clear:N \l_@@_ms_y_tl
     \str_if_eq:nnT {#4} { 1 } { \tl_set:Nn \l_@@_ms_y_tl {#2} }
   }
-% The ends of the cells where the value is reached.
+% The ends of the cells where the value is reached. Without |goal| the
+% places of the smallest value count too.
 \cs_new_protected:Npn \@@_optimum_places:
   {
     \seq_clear:N \l_@@_al_seq
@@ -237,8 +238,15 @@
 \cs_new_protected:Npn \@@_optimum_place:nn #1#2
   {
     \@@_value:nN {#2} \l_@@_al_x_tl
-    \@@_if_same:VVT \l_@@_al_x_tl \l_@@_al_y_tl
+    \@@_if_same:VVTF \l_@@_al_x_tl \l_@@_al_y_tl
       { \exp_args:NnV \@@_ca_mark:nn {#2} \l_@@_al_y_tl }
+      {
+        \str_if_eq:eeF { \tc_object_item:n { goal } } { max }
+          {
+            \@@_if_same:VVT \l_@@_al_x_tl \l_@@_ms_x_tl
+              { \exp_args:NnV \@@_ca_mark:nn {#2} \l_@@_ms_x_tl }
+          }
+      }
   }
 %    \end{macrocode}
 %

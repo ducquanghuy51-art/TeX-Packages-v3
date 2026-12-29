@@ -119,7 +119,7 @@ Lệnh: `\CalcSolveCalculus`, `\CalcDrawCalculus`.
 - `slope`: Hệ số góc; ví dụ `slope=2`
 - `lower`: Cận dưới; ví dụ `lower=-2`
 - `upper`: Cận trên; ví dụ `upper=3`
-- `between`: Hai đồ thị giới hạn hình phẳng, hoặc một đồ thị và trục Ox; ví dụ `between={x^2, x + 2}`
+- `between`: Hai đồ thị giới hạn hình phẳng, hoặc một đồ thị và trục Ox; ví dụ `between={p, d}`
 - `axis`: Trục đối xứng hoặc trục quay: một đường thẳng; ví dụ `axis={B, C}`
 - `method`: Phương pháp giải (theo đối tượng) (một trong `disk`, `washer`, `shell`, `section`); ví dụ `method=auto`
 - `slices`: Số lát cắt; ví dụ `slices=4`
@@ -146,7 +146,9 @@ Hai tiếp tuyến: $\CalcPrint{from = t.line}$.
 Ví dụ: Diện tích giữa hai đồ thị
 
 ```latex
-\CalcSolveCalculus{id = s, op = area, between = {x^2, x + 2}}
+\CalcSolveFunction{id = p, expr = x^2}
+\CalcSolveFunction{id = d, expr = x + 2}
+\CalcSolveCalculus{id = s, op = area, between = {p, d}}
 Diện tích hình phẳng là $\CalcPrint{from = s.result}$.
 
 \begin{center}\CalcDrawCalculus{id = s}\end{center}
@@ -155,7 +157,8 @@ Diện tích hình phẳng là $\CalcPrint{from = s.result}$.
 Ví dụ: Giá trị lớn nhất và nhỏ nhất trên một đoạn
 
 ```latex
-\CalcSolveCalculus{id = m, op = optimum, function = x^3 - 3x, lower = -2, upper = 3}
+\CalcSolveFunction{id = f, expr = x^3 - 3x}
+\CalcSolveCalculus{id = m, op = optimum, function = f, lower = -2, upper = 3}
 Lớn nhất $\CalcPrint{from = m.range-max}$, nhỏ nhất $\CalcPrint{from = m.range-min}$.
 
 \begin{center}\CalcDrawCalculus{id = m}\end{center}
@@ -193,7 +196,7 @@ Lệnh: `\CalcSolveSurface`, `\CalcDrawSurface`.
 - `expr`: công thức của z theo x và y; ví dụ `expr=x^2 - y^2`
 - `domain`: hình chữ nhật để vẽ, ví dụ {[-1, 1] x [-1, 1]} (một trong `real`, `integer`); ví dụ `domain={[-1, 1] x [-1, 1]}`
 - `steps`: Số bước chia; ví dụ `steps=60`
-- `between`: Hai đồ thị giới hạn hình phẳng, hoặc một đồ thị và trục Ox; ví dụ `between={sqrt(x)}`
+- `between`: Hai đồ thị giới hạn hình phẳng, hoặc một đồ thị và trục Ox; ví dụ `between=r`
 - `lower`: Cận dưới; ví dụ `lower=0`
 - `upper`: Cận trên; ví dụ `upper=4`
 - `axis`: trục quay: Ox, Oy, {y = 1}, {x = 2} hoặc tên một đường thẳng; ví dụ `axis=Oy`
@@ -207,7 +210,8 @@ Kết quả: `points` các điểm của lưới, hoặc các đỉnh của mi�
 Ví dụ: Khối tròn xoay quanh trục hoành
 
 ```latex
-\CalcSolveSurface{id = v, between = {sqrt(x)}, lower = 0, upper = 4}
+\CalcSolveFunction{id = r, expr = sqrt(x)}
+\CalcSolveSurface{id = v, between = r, lower = 0, upper = 4}
 \begin{center}\CalcDrawSurface{id = v}\end{center}
 ```
 
@@ -241,7 +245,7 @@ Từ $y(0)=0{,}2$, sau 5 đơn vị thời gian: $y(5) \approx \CalcPrint{from =
 
 Lệnh: `\CalcSolveCondition`, `\CalcDrawCondition`.
 
-- `function`: hàm số có chứa tham số; ví dụ `function=x^3 - 3x`
+- `function`: hàm số có chứa tham số; ví dụ `function=f`
 - `param`: tên của tham số; ví dụ `param=m`
 - `rhs`: Vế phải của phương trình, có thể chứa tham số; ví dụ `rhs=m`
 - `count`: số nghiệm hoặc số cực trị cần có; ví dụ `count=3`
@@ -260,7 +264,8 @@ Kết quả: `condition` điều kiện của tham số; `intervals` điều ki�
 Ví dụ: Tìm m để phương trình có ba nghiệm
 
 ```latex
-\CalcSolveCondition{id = c, kind = roots, function = x^3 - 3x, param = m, rhs = m, count = 3}
+\CalcSolveFunction{id = f, expr = x^3 - 3x}
+\CalcSolveCondition{id = c, kind = roots, function = f, param = m, rhs = m, count = 3}
 Điều kiện: $\CalcPrint{from = c.condition}$.
 
 \begin{center}\CalcDrawCondition{id = c}\end{center}
