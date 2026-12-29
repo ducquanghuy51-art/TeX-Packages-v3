@@ -62,7 +62,7 @@ SC["fastfunc", "Calc", "Function"] = [
     ("Hàm theo khúc, nhảy tại x=1", "pieces = {x + 1 : x < 1, x^2 : x >= 1}", [F("x+1", -1, .95), F("x*x", 1.05, 1.6), P(1, 2), P(1, 1), AX]),
     ("Cực trị có đường dóng, điểm uốn", "expr = x^3 - 3x", [F("x**3-3*x", -1.9, 1.9), P(-1, 2), P(1, -2), P(0, 0), AX], "show = {extrema, inflections, projections}, labels = {A, O, B}"),
     ("Tiếp tuyến tại x=0 và x=3/2", "expr = x^2 - 2x", [F("x*x-2*x", -.8, 2.6), P(0, 0), P(1.5, -.75), S((-.5, 1), (.4, -.8)), AX], "tangents-at = {0, 3/2}"),
-    ("Miền giữa hai đồ thị đặt tên p và d", "expr = x^2", [F("x*x", -1.4, 2.1), F("x+2", -1.4, 2.1), ROLE("region", "area", "plot.region"), AX], "between = d", "\\CalcDefineFunction{id = d, expr = x + 2}"),
+    ("Miền giữa hai đồ thị đặt tên p và d", "expr = x^2", [F("x*x", -1.4, 2.1), F("x+2", -1.4, 2.1), ROLE("region", "area", "plot.region"), AX], "between = d", "\\CalcSolveFunction{id = d, expr = x + 2}"),
     ("Bốn hình chữ nhật giữa của x^2+1 trên [0; 2]", "expr = x^2 + 1", [F("x*x+1", 0, 1.9), AX], "partition = 4, lower = 0, upper = 2, sample = midpoint"),
     ("Bảng biến thiên bậc ba", "expr = x^3 - 3x", [N(-1, 1, 2, -2, 0)], "view = variation-table"),
     ("Bảng biến thiên phân thức", "expr = (2x - 1)/(x + 1)", [N(-1, 2)], "view = variation-table"),
@@ -87,9 +87,9 @@ SC["fastfunc", "Calc", "Curve"] = [
 ]
 SC["fastfunc", "Calc", "Surface"] = [
     ("Mặt yên ngựa z = x^2 - y^2", "expr = x^2 - y^2, domain = {[-1, 1] x [-1, 1]}", [ROLE("area"), T("z")]),
-    ("Quay miền dưới sqrt(x) quanh Ox", "between = {sqrt(x)}, lower = 0, upper = 4", [F("sqrt(x)", .3, 3.9), AX]),
-    ("Quay miền giữa x^2 và 4 quanh Oy", "between = {x^2, 4}, lower = 0, upper = 2, axis = Oy", [AX]),
-    ("Quay miền giữa x^2 và 1 quanh y=-1", "between = {x^2, 1}, axis = {y = -1}", [AX]),
+    ("Quay miền dưới sqrt(x) quanh Ox", "between = {sqrt(x)}, lower = 0, upper = 4", [F("sqrt(x)", .3, 3.9), T("x"), T("y")]),
+    ("Quay miền giữa x^2 và 4 quanh Oy", "between = {x^2, 4}, lower = 0, upper = 2, axis = Oy", [T("x"), T("y")]),
+    ("Quay miền giữa x^2 và 1 quanh y=-1", "between = {x^2, 1}, axis = {y = -1}", [T("x"), T("y")]),
 ]
 SC["fastfunc", "Calc", "ODE"] = [
     ("y'=x-y, y(0)=1, có trường hướng", "eq = {y' = x - y}, initial = {(0, 1)}, upper = 3", [F("x-1+2*exp(-x)", 0, 3), P(0, 1), AX], "show = {field, initial}"),
@@ -100,6 +100,8 @@ SC["fastfunc", "Calc", "ODE"] = [
 SC["fastfunc", "Calc", "Condition"] = [
     ("x^3-3x=m có 3 nghiệm: -2 < m < 2", "kind = roots, function = x^3 - 3x, param = m, rhs = m, count = 3", [N(-2, 2), S((-2, 0), (2, 0))]),
     ("x^4+mx^2+1 có 3 cực trị: m < 0", "kind = extrema, function = x^4 + m*x^2 + 1, param = m, count = 3", [N(0)]),
+    ("x^2 - 2x = m có 2 nghiệm: m > -1", "kind = roots, function = x^2 - 2x, param = m, rhs = m, count = 2", [N(-1)]),
+    ("x^3 - 3mx có 2 cực trị: m > 0", "kind = extrema, function = x^3 - 3*m*x, param = m, count = 2", [N(0)]),
 ]
 # ---------------------------------------------------------------- GeoCompute
 SC["fastgeo", "Geo", "Point"] = [

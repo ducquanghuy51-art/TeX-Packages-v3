@@ -205,7 +205,7 @@ def solve(expr, at=None):
 
 
 def keys(inputs):
-    return f"expr = {{{inputs['expr']}}}, at = {inputs['at']}, decimals = 6"
+    return f"expr = {{{inputs['expr']}}}, at = {inputs['at']}"
 
 
 EDGE = [{"expr": e, "at": a} for e, a in [

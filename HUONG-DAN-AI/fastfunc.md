@@ -98,7 +98,7 @@ Các đường tiệm cận: \CalcPrint{from = g.asymptotes}.
 Ví dụ: Miền giữa hai đồ thị đã đặt tên
 
 ```latex
-\CalcDefineFunction{id = d, expr = x + 2}
+\CalcSolveFunction{id = d, expr = x + 2}
 \CalcSolveFunction{id = p, expr = x^2}
 \begin{center}\CalcDrawFunction{id = p, between = d}\end{center}
 ```
@@ -136,7 +136,7 @@ Kết quả: `result`, `expr`, `points`, `line`, `value-at`, `count`, `error`, `
 Ví dụ: Tiếp tuyến của đồ thị tại hai điểm
 
 ```latex
-\CalcDefineFunction{id = h, expr = x^3 - 2x}
+\CalcSolveFunction{id = h, expr = x^3 - 2x}
 \CalcSolveCalculus{id = t, op = tangent, function = h, at = {0, 1}}
 Hai tiếp tuyến: $\CalcPrint{from = t.line}$.
 

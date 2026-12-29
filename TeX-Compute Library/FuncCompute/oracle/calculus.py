@@ -90,7 +90,7 @@ def solve(op, function=None, at=None, between=None, lower=None, upper=None, **kw
 
 
 def keys(inputs):
-    return ", ".join(f"{k} = {{{v}}}" for k, v in inputs.items()) + ", decimals = 6"
+    return ", ".join(f"{k} = {{{v}}}" for k, v in inputs.items())
 
 
 EDGE = [

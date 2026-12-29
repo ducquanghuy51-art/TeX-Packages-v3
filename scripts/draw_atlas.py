@@ -341,7 +341,8 @@ def coord_ref(spec):
     o += [rf"\draw[refln,fill=blue!15] {q(a, 0)} rectangle {q(b, h)};" for a, b, h in rects]
     for s in spec:
         if s[0] == "role" and "area" in s[1]:
-            f = next(z for z in spec if z[0] == "fn")
+            f = next((z for z in spec if z[0] == "fn"), None)
+            if not f: continue
             o.append(rf"\fill[orange!30,opacity=.6] {q(f[2], 0)}--" + "--".join(q(*p) for p in samples(f)) + rf"--{q(f[3], 0)}--cycle;")
     o += [rf"\draw[{'refln,dashed' if k == 'dash' else 'refln'}] " + "--".join(q(*p) for p in (v if k != "seg" else [v[0], v[-1]])) + ";" for k, v in L]
     o += [rf"\fill[red!75!black] {q(x, y)} circle (1.6pt)" + (rf" node[above right,font=\scriptsize]{{${n}$}}" if n else "") + ";" for x, y, n in D]

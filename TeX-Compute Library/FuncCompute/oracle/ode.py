@@ -58,7 +58,7 @@ def solve(eq, initial, upper, **kwargs):
 
 
 def keys(inputs):
-    return ", ".join(f"{k} = {{{v}}}" for k, v in inputs.items()) + ", decimals = 6"
+    return ", ".join(f"{k} = {{{v}}}" for k, v in inputs.items())
 
 
 EDGE = [

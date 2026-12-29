@@ -84,6 +84,9 @@ def _form_lines(obj, spec):
                 row = f"    {{\n      {{{name}}} {{{','.join(need)}}}\n      {{{','.join(other)}}}\n    }}"
             lines += row.split("\n")
         lines.append("  }")
+    drawn = (spec.get("draw") or {}).get("keys", [])
+    if shared := [k for k in spec.get("input", []) if k.strip("!") in drawn]:
+        lines.append(rf"\tc_object_shared:nn {{ {obj} }} {{ {', '.join(shared)} }}")
     for key, values in spec.get("choices", {}).items():
         lines += [rf"\tc_object_choices:nnn {{ {obj} }} {{ {key} }}", "  {", *_wrap_rows(values), "  }"]
     return lines

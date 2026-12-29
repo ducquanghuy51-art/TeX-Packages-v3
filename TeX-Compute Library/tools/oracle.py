@@ -5,6 +5,7 @@
 """
 import argparse
 import importlib.util
+import math
 import os
 import random
 import re
@@ -211,6 +212,51 @@ def _normalize_braced_val(got, field_type):
     return None
 
 
+_MATH = {n: getattr(math, n) for n in ("sin", "cos", "tan", "exp", "sqrt", "pi", "e")} | {"ln": math.log, "abs": abs, "__builtins__": {}}
+
+
+def _split_top(text, mark):
+    """Tách ở `mark` nằm ngoài mọi ngoặc."""
+    parts, depth, start, i = [], 0, 0, 0
+    while i < len(text):
+        depth += (text[i] in "([") - (text[i] in ")]")
+        if depth == 0 and text.startswith(mark, i):
+            parts.append(text[start:i])
+            i = start = i + len(mark)
+        else:
+            i += 1
+    return [*parts, text[start:]]
+
+
+def _worth(text):
+    """Giá trị của một biểu thức tại vài chỗ, hoặc None."""
+    try:
+        code = compile(text.replace("^", "**"), "", "eval")
+        found = [eval(code, dict(_MATH), {"x": x, "y": 1.7 - x, "m": x + 2.1}) for x in (0.37, 1.61)]
+    except Exception:
+        return None
+    return found if all(isinstance(v, (int, float)) for v in found) else None
+
+
+def _same_text(got, want, tolerance):
+    """Hai văn bản cùng cấu trúc và mọi biểu thức bằng nhau: 1/2 với 0.5, sqrt(2) với 1.414214."""
+    got, want = got.strip(), want.strip()
+    if got == want:
+        return True
+    for mark in (" U ", ",", ":", "="):
+        a, b = _split_top(got, mark), _split_top(want, mark)
+        if len(a) != len(b):
+            return False
+        if len(a) > 1:
+            return all(_same_text(x, y, tolerance) for x, y in zip(a, b))
+    a, b = _worth(got), _worth(want)
+    if a and b:
+        return all(abs(x - y) <= 4 * tolerance * max(1.0, abs(y)) for x, y in zip(a, b))
+    if got and want and got[0] + got[-1] == want[0] + want[-1] and got[0] in "([" and got[-1] in ")]":
+        return _same_text(got[1:-1], want[1:-1], tolerance)
+    return False
+
+
 def _values_match(expected, got, field_type, tolerance):
     if got is None:
         return False
@@ -219,7 +265,7 @@ def _values_match(expected, got, field_type, tolerance):
             a, b = float(got), float(expected)
             return abs(a - b) <= tolerance * max(1.0, abs(b))
         except ValueError:
-            return str(got).strip() == str(expected).strip()
+            pass
     if field_type == "list<real>":
         gs = [s.strip() for s in str(got).split(",") if s.strip()]
         es = [s.strip() for s in str(expected).split(",") if s.strip()]
@@ -227,21 +273,22 @@ def _values_match(expected, got, field_type, tolerance):
             try:
                 return all(abs(float(a) - float(b)) <= tolerance * max(1.0, abs(float(b))) for a, b in zip(gs, es))
             except ValueError:
-                return gs == es
+                pass
     if field_type in ("point", "text", "list<point>"):
         # Tọa độ và phương trình: phần chữ phải trùng, mỗi số sai trong ngưỡng.
         number = r"\d+(?:\.\d+)?"
         gs, es = str(got).replace(" ", ""), str(expected).replace(" ", "")
         if re.sub(number, "#", gs) == re.sub(number, "#", es):
             pairs = zip(re.findall(number, gs), re.findall(number, es))
-            return all(abs(float(a) - float(b)) <= 2 * tolerance * max(1.0, abs(float(b))) for a, b in pairs)
+            if all(abs(float(a) - float(b)) <= 2 * tolerance * max(1.0, abs(float(b))) for a, b in pairs):
+                return True
     got_s, exp_s = str(got).strip(), str(expected).strip()
     if got_s == exp_s:
         return True
     norm = _normalize_braced_val(got_s, field_type)
     if norm is not None and norm == exp_s:
         return True
-    return False
+    return field_type in ("real", "list<real>", "point", "list<point>", "text", "list<text>") and _same_text(norm or got_s, exp_s, tolerance)
 
 
 def compare_batch(batch_tex, env, engine="pdflatex", timeout=120):

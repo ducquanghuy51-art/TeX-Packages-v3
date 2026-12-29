@@ -112,7 +112,7 @@ def solve(eq, **kwargs):
 
 
 def keys(inputs):
-    return f"eq = {{{inputs['eq']}}}, decimals = 6"
+    return f"eq = {{{inputs['eq']}}}"
 
 
 EDGE = [{"eq": e} for e in [
