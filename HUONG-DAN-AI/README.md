@@ -12,7 +12,7 @@ Mỗi gói một tệp, tự đủ: đọc một tệp là viết được mã, 
 | [`fastgeo.md`](fastgeo.md) | Hình học phẳng và không gian (điểm, đường, tròn, tam giác, đa giác, conic, biến hình, khối) | 37 KB |
 | [`fastlinalg.md`](fastlinalg.md) | Đại số tuyến tính và quy hoạch tuyến tính chính xác | 10 KB |
 | [`fastprob.md`](fastprob.md) | Tổ hợp, xác suất và phân phối rời rạc | 16 KB |
-| [`faststat.md`](faststat.md) | Thống kê mô tả, dữ liệu ghép nhóm, bảng chéo, hồi quy và biến ngẫu nhiên | 7 KB |
+| [`faststat.md`](faststat.md) | Thống kê mô tả, dữ liệu ghép nhóm, hồi quy, bảng hai chiều, dãy số liệu và biến ngẫu nhiên | 19 KB |
 | [`fastseq.md`](fastseq.md) | Cấp số, dãy số tổng quát, tổng riêng và toán tài chính | 7 KB |
 | [`fasttrig.md`](fasttrig.md) | Góc, phương trình, đồng nhất thức, hàm sóng và giải tam giác lượng giác | 7 KB |
 | [`fastset.md`](fastset.md) | Tập hợp hữu hạn, tập con của R, biểu đồ Venn, logic mệnh đề và bìa Karnaugh | 7 KB |

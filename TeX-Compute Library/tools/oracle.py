@@ -243,7 +243,7 @@ def _same_text(got, want, tolerance):
     got, want = got.strip(), want.strip()
     if got == want:
         return True
-    for mark in (" U ", ",", ":", "="):
+    for mark in (";", " U ", ",", ":", "="):
         a, b = _split_top(got, mark), _split_top(want, mark)
         if len(a) != len(b):
             return False

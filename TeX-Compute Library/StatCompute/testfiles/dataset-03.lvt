@@ -1,0 +1,162 @@
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage{faststat}
+\ExplSyntaxOn
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\begin{document}
+\START
+\StatSolveDataset{id=d, data={12, 15, 15, 18, 20, 20, 22, 24, 25, 28, 30, 95}}
+\StatSolveDataset{id=e, data={1, 5}}
+\StatSolveDataset{id=c, data={A, B, A}}
+\StatSolveGrouped{id=g, bins={[0,10), [10,20)}, freqs={2, 6}}
+\TEST{dataset-derive}{
+  \StatSolveDataset{id=t, dataset=d, op=filter, where={x >= 20}}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{freqs: \StatVal{t.freqs}}
+  \TYPE{mean: \StatVal{t.mean}}
+  \StatSolveDataset{id=t, dataset=d, op=filter, where={15 < x <= 22}}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{freqs: \StatVal{t.freqs}}
+  \TYPE{mean: \StatVal{t.mean}}
+  \StatSolveDataset{id=t, dataset=d, op=slice, where=2..4}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{freqs: \StatVal{t.freqs}}
+  \TYPE{mean: \StatVal{t.mean}}
+  \StatSolveDataset{id=t, dataset=d, op=slice, where={1, 12}}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{freqs: \StatVal{t.freqs}}
+  \TYPE{mean: \StatVal{t.mean}}
+  \StatSolveDataset{id=t, dataset=d, op=sort}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{freqs: \StatVal{t.freqs}}
+  \TYPE{mean: \StatVal{t.mean}}
+  \StatSolveDataset{id=t, dataset=d, op=map, expr={x^2}}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{freqs: \StatVal{t.freqs}}
+  \TYPE{mean: \StatVal{t.mean}}
+  \StatSolveDataset{id=t, dataset=d, op=linear, linear={2x + 1}}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{freqs: \StatVal{t.freqs}}
+  \TYPE{mean: \StatVal{t.mean}}
+  \StatSolveDataset{id=t, dataset=d, op=linear, linear={2, 1}}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{freqs: \StatVal{t.freqs}}
+  \TYPE{mean: \StatVal{t.mean}}
+  \StatSolveDataset{id=t, dataset=d, op=center}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{freqs: \StatVal{t.freqs}}
+  \TYPE{mean: \StatVal{t.mean}}
+  \StatSolveDataset{id=t, dataset=d, op=standardize}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{freqs: \StatVal{t.freqs}}
+  \TYPE{mean: \StatVal{t.mean}}
+  \StatSolveDataset{id=t, dataset=d, op=min-max}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{freqs: \StatVal{t.freqs}}
+  \TYPE{mean: \StatVal{t.mean}}
+  \StatSolveDataset{id=t, dataset=d, op=min-max, lower=0, upper=10}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{freqs: \StatVal{t.freqs}}
+  \TYPE{mean: \StatVal{t.mean}}
+  \StatSolveDataset{id=t, dataset=d, op=trim, trim=0.1}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{freqs: \StatVal{t.freqs}}
+  \TYPE{mean: \StatVal{t.mean}}
+  \StatSolveDataset{id=t, dataset=d, op=trim-outliers}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{freqs: \StatVal{t.freqs}}
+  \TYPE{mean: \StatVal{t.mean}}
+  \StatSolveDataset{id=t, dataset=d, op=top, sizes=3}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{freqs: \StatVal{t.freqs}}
+  \TYPE{mean: \StatVal{t.mean}}
+  \StatSolveDataset{id=t, dataset=d, op=top, sizes=2, pick=lowest}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{freqs: \StatVal{t.freqs}}
+  \TYPE{mean: \StatVal{t.mean}}
+  \StatSolveDataset{id=t, dataset=d, op=top, sizes=2, pick=most-frequent}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{freqs: \StatVal{t.freqs}}
+  \TYPE{mean: \StatVal{t.mean}}
+  \StatSolveDataset{id=t, dataset=d, op=top, sizes=2, pick=least-frequent}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{freqs: \StatVal{t.freqs}}
+  \TYPE{mean: \StatVal{t.mean}}
+  \StatSolveDataset{id=t, dataset=d, op=merge, with=e}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{freqs: \StatVal{t.freqs}}
+  \TYPE{mean: \StatVal{t.mean}}
+  \StatSolveDataset{id=t, dataset=d, op=append, with={1, 2}}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{freqs: \StatVal{t.freqs}}
+  \TYPE{mean: \StatVal{t.mean}}
+  \StatSolveDataset{id=t, dataset=d, op=append, with={e.values}}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{freqs: \StatVal{t.freqs}}
+  \TYPE{mean: \StatVal{t.mean}}
+  \StatSolveDataset{id=t, dataset=d, op=expand}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{freqs: \StatVal{t.freqs}}
+  \TYPE{mean: \StatVal{t.mean}}
+  \StatSolveDataset{id=t, dataset=d, op=round, round-to=10}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{freqs: \StatVal{t.freqs}}
+  \TYPE{mean: \StatVal{t.mean}}
+}
+\TEST{dataset-derive-names}{
+  \StatSolveDataset{id=t, dataset=c, op=filter, where={x = A}}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{freqs: \StatVal{t.freqs}}
+  \StatSolveDataset{id=t, dataset=c, op=filter, where={x != A}}
+  \TYPE{values: \StatVal{t.values}}
+  \StatSolveDataset{id=t, grouped=g}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{freqs: \StatVal{t.freqs}}
+  \TYPE{mean: \StatVal{t.mean}}
+  \StatSolveDataset{id=t, dataset=d, op=trim, trim=0.1}
+  \TYPE{trimmed-mean: \StatVal{t.trimmed-mean}}
+}
+\TEST{dataset-refused}{
+  \StatSetup{on-error=warning}
+  \StatSolveDataset{id=bad, data={}}
+  \StatSolveDataset{id=bad, data={1, A}}
+  \StatSolveDataset{id=bad, data={1, 2}, weights={1}}
+  \StatSolveDataset{id=bad, data={1, 2}, weights={1, -1}}
+  \StatSolveDataset{id=bad, freq-table={5}}
+  \StatSolveDataset{id=bad, dataset=c, op=center}
+  \StatSolveDataset{id=bad, dataset=none, op=sort}
+  \StatSolveDataset{id=bad, dataset=g, op=sort}
+  \StatSolveDataset{id=bad, dataset=d, op=slice, where=50}
+  \StatSolveDataset{id=bad, dataset=d, op=filter, where={y > 2}}
+  \StatSolveDataset{id=bad, dataset=d, op=trim, trim=0.6}
+  \StatSolveDataset{id=bad, dataset=d, op=what}
+  \StatSolveDataset{id=bad, data={1, 2}, sort=what}
+  \StatSolveDataset{id=bad, table={A, 1}, column=5}
+}
+\END

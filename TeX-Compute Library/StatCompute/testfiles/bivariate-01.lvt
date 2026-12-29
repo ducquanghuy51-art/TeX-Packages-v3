@@ -1,0 +1,86 @@
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage{faststat}
+\ExplSyntaxOn
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\begin{document}
+\START
+\StatSolveDataset{id=p, data={1, 2, 3}}
+\StatSolveDataset{id=q, data={4, 6, 5}}
+\StatSolveDataset{id=c, data={A, B, C}}
+\TEST{bivariate-numbers}{
+  \StatSolveBivariate{id=t, x-vals={1, 2, 3, 4, 5}, y-vals={2.1, 3.9, 6.2, 7.8, 10.1}, at={6, 7}}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{mean-x: \StatVal{t.mean-x}}
+  \TYPE{mean-y: \StatVal{t.mean-y}}
+  \TYPE{var-x: \StatVal{t.var-x}}
+  \TYPE{var-y: \StatVal{t.var-y}}
+  \TYPE{sd-x: \StatVal{t.sd-x}}
+  \TYPE{sd-y: \StatVal{t.sd-y}}
+  \TYPE{covariance: \StatVal{t.covariance}}
+  \TYPE{corr: \StatVal{t.corr}}
+  \TYPE{slope: \StatVal{t.slope}}
+  \TYPE{intercept: \StatVal{t.intercept}}
+  \TYPE{predicted: \StatVal{t.predicted}}
+  \TYPE{residuals: \StatVal{t.residuals}}
+  \TYPE{x-vals: \StatVal{t.x-vals}}
+  \TYPE{y-vals: \StatVal{t.y-vals}}
+  \TYPE{sum-x: \StatVal{t.sum-x}}
+  \TYPE{sum-squares-x: \StatVal{t.sum-squares-x}}
+  \TYPE{sample-covariance: \StatVal{t.sample-covariance}}
+  \TYPE{r-squared: \StatVal{t.r-squared}}
+  \TYPE{equation: \StatVal{t.equation}}
+  \TYPE{steps: \StatVal{t.steps}}
+  \TYPE{sample-var-x: \StatVal{t.sample-var-x}}
+  \TYPE{sample-var-y: \StatVal{t.sample-var-y}}
+  \TYPE{sample-sd-x: \StatVal{t.sample-sd-x}}
+  \TYPE{sample-sd-y: \StatVal{t.sample-sd-y}}
+}
+\TEST{bivariate-forms}{
+  \StatSolveBivariate{id=t, x-vals={1, 2, 3}, y-vals={1, 3, 2}, weights={2, 1, 5}}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{x-vals: \StatVal{t.x-vals}}
+  \TYPE{y-vals: \StatVal{t.y-vals}}
+  \TYPE{corr: \StatVal{t.corr}}
+  \TYPE{equation: \StatVal{t.equation}}
+  \StatSolveBivariate{id=t, x-data=p, y-data=q}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{x-vals: \StatVal{t.x-vals}}
+  \TYPE{y-vals: \StatVal{t.y-vals}}
+  \TYPE{corr: \StatVal{t.corr}}
+  \TYPE{equation: \StatVal{t.equation}}
+  \StatSolveBivariate{id=t, bivariate=t, x-map={2x + 1}, y-map={y/2}}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{x-vals: \StatVal{t.x-vals}}
+  \TYPE{y-vals: \StatVal{t.y-vals}}
+  \TYPE{corr: \StatVal{t.corr}}
+  \TYPE{equation: \StatVal{t.equation}}
+  \StatSolveBivariate{id=t, x-vals={2, 2}, y-vals={1, 3}}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{x-vals: \StatVal{t.x-vals}}
+  \TYPE{y-vals: \StatVal{t.y-vals}}
+  \TYPE{corr: \StatVal{t.corr}}
+  \TYPE{equation: \StatVal{t.equation}}
+  \StatSolveBivariate{id=t, x-vals={1, 2}, y-vals={3, 3}}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{x-vals: \StatVal{t.x-vals}}
+  \TYPE{y-vals: \StatVal{t.y-vals}}
+  \TYPE{corr: \StatVal{t.corr}}
+  \TYPE{equation: \StatVal{t.equation}}
+  \StatSolveBivariate{id=t, x-vals={1, 2}, y-vals={1, 2}}
+  \TYPE{n: \StatVal{t.n}}
+  \TYPE{x-vals: \StatVal{t.x-vals}}
+  \TYPE{y-vals: \StatVal{t.y-vals}}
+  \TYPE{corr: \StatVal{t.corr}}
+  \TYPE{equation: \StatVal{t.equation}}
+}
+\TEST{bivariate-refused}{
+  \StatSetup{on-error=warning}
+  \StatSolveBivariate{id=bad, x-vals={1, 2}, y-vals={1}}
+  \StatSolveBivariate{id=bad, x-vals={1, 2}, y-vals={1, A}}
+  \StatSolveBivariate{id=bad, x-data=p, y-data=c}
+  \StatSolveBivariate{id=bad, x-data=p, y-data=none}
+  \StatSolveBivariate{id=bad, x-vals={1}, y-vals={1}, weights={-1}}
+}
+\END

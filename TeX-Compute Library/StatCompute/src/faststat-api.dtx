@@ -9,99 +9,391 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=faststat>
+\tc_object_forms:nnn { Dataset } {  }
+  {
+    {
+      {values} {data}
+      {weights,sort,quantile-method,at,outlier-method,pick,outlier-threshold}
+    }
+    {
+      {frequencies} {freq-table}
+      {sort,quantile-method,at,outlier-method,pick,outlier-threshold}
+    }
+    {
+      {relative} {relative-table}
+      {n,sort,quantile-method,at,outlier-method,pick,outlier-threshold}
+    }
+    {
+      {cumulative} {cumulative}
+      {relative,sort,quantile-method,at,outlier-method,pick,outlier-threshold}
+    }
+    {
+      {range} {lower,upper}
+      {step-size,sort,quantile-method,at,outlier-method,pick,outlier-threshold}
+    }
+    {
+      {random-rows} {table,column}
+      {sort,quantile-method,at,outlier-method,pick,outlier-threshold}
+    }
+    {
+      {derive} {dataset,op}
+      {where,linear,expr,with,trim,sizes,round-to,lower,upper,sort,quantile-method,at,outlier-method,pick,outlier-threshold}
+    }
+    {
+      {grouped} {grouped}
+      {sort,quantile-method,at,outlier-method,pick,outlier-threshold}
+    }
+  }
+\tc_object_choices:nnn { Dataset } { op }
+  {
+    filter, slice, sort, map, linear, center, standardize, min-max,
+    trim, trim-outliers, top, merge, append, expand, round
+  }
+\tc_object_choices:nnn { Dataset } { sort }
+  {
+    none, ascending, descending, most-frequent, least-frequent,
+    alphabetical
+  }
+\tc_object_choices:nnn { Dataset } { quantile-method }
+  {
+    school, inclusive, exclusive
+  }
+\tc_object_choices:nnn { Dataset } { view }
+  {
+    bars, pie, box, points, ogive, cdf, table
+  }
+\tc_object_choices:nnn { Dataset } { by }
+  {
+    frequency, relative, cumulative, cumulative-relative
+  }
+\tc_object_choices:nnn { Dataset } { outlier-method }
+  {
+    iqr, z-score
+  }
+\tc_object_choices:nnn { Dataset } { pick }
+  {
+    highest, lowest, most-frequent, least-frequent
+  }
 \tc_object_declare:nnn { Dataset }
   {
-    n, mean, median, modes, variance, sd, cv, quartiles,
-    outliers
+    n, values, freqs, relative, cumulative, mean, median,
+    modes, variance, sample-variance, sd, cv, quartiles,
+    deciles, percentiles, quantile, trimmed-mean, fences,
+    outliers, count-at, freq-at, sum, sum-squares,
+    sum-dev-squares, min, max, range, iqr, mean-abs-dev,
+    geometric-mean, harmonic-mean, skewness, kurtosis,
+    standard-error, quartile-coefficient, sample-sd,
+    sample-cv, outlier-count, steps, median-abs-dev
    }
   { quartiles, outliers }
 \tc_command_new:nnn { StatDefineDataset }
-  { id!, data!, weights, locale, on-error, preset }
+  {
+    id!, data, weights, sort, quantile-method, at,
+    outlier-method, pick, outlier-threshold, freq-table,
+    relative-table, n, cumulative, relative, lower,
+    upper, step-size, table, column, dataset, op, where,
+    linear, expr, with, trim, sizes, round-to, grouped,
+    locale, on-error, preset
+   }
   {
     \tc_object_begin:nnnn { Dataset } { define }
-      { StatDefineDataset } { data, weights }
+      { StatDefineDataset }
+      {
+        data, weights, sort, quantile-method, at,
+        outlier-method, pick, outlier-threshold,
+        freq-table, relative-table, n, cumulative,
+        relative, lower, upper, step-size, table, column,
+        dataset, op, where, linear, expr, with, trim,
+        sizes, round-to, grouped
+   }
     \faststat_dataset_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { StatSolveDataset }
-  { id!, data, weights, limit, locale, on-error, preset }
+  {
+    id!, data, weights, sort, quantile-method, at,
+    outlier-method, pick, outlier-threshold, freq-table,
+    relative-table, n, cumulative, relative, lower,
+    upper, step-size, table, column, dataset, op, where,
+    linear, expr, with, trim, sizes, round-to, grouped,
+    limit, locale, on-error, preset
+   }
   {
     \tc_object_begin:nnnn { Dataset } { solve }
-      { StatSolveDataset } { data, weights }
+      { StatSolveDataset }
+      {
+        data, weights, sort, quantile-method, at,
+        outlier-method, pick, outlier-threshold,
+        freq-table, relative-table, n, cumulative,
+        relative, lower, upper, step-size, table, column,
+        dataset, op, where, linear, expr, with, trim,
+        sizes, round-to, grouped
+   }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { data }
+        \tc_object_require:n {  }
         \tc_object_if_ok:T { \faststat_dataset_define: }
       }
     \tc_object_if_ok:T { \faststat_dataset_solve: }
     \tc_object_commit:
   }
 \tc_command_new:nnn { StatDrawDataset }
-  { id! , theme , style , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { Dataset } { draw } { StatDrawDataset } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \faststat_dataset_draw: } }
-    \tc_object_commit:
+    id, data, weights, sort, quantile-method, at,
+    outlier-method, pick, outlier-threshold, freq-table,
+    relative-table, n, cumulative, relative, lower,
+    upper, step-size, table, column, dataset, op, where,
+    linear, expr, with, trim, sizes, round-to, grouped,
+    view, by, show, show-values, theme, style, locale,
+    on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Dataset } { StatDrawDataset }
+      {
+        data, weights, sort, quantile-method, at,
+        outlier-method, pick, outlier-threshold,
+        freq-table, relative-table, n, cumulative,
+        relative, lower, upper, step-size, table, column,
+        dataset, op, where, linear, expr, with, trim,
+        sizes, round-to, grouped
+   }
+      {
+        \faststat_dataset_define:
+        \tc_object_if_ok:T { \faststat_dataset_solve: }
+      }
+      { \tc_draw_scope:n { \faststat_dataset_draw: } }
+  }
+\tc_command_own:nn { StatDefineDataset }
+  { op, sort, quantile-method, view, by, outlier-method, pick, data, weights, at, outlier-threshold, freq-table, relative-table, n, cumulative, relative, lower, upper, step-size, table, column, dataset, where, linear, expr, with, trim, sizes, round-to, grouped }
+\tc_command_own:nn { StatSolveDataset }
+  { op, sort, quantile-method, view, by, outlier-method, pick, data, weights, at, outlier-threshold, freq-table, relative-table, n, cumulative, relative, lower, upper, step-size, table, column, dataset, where, linear, expr, with, trim, sizes, round-to, grouped }
+\tc_command_own:nn { StatDrawDataset }
+  { op, sort, quantile-method, view, by, outlier-method, pick, data, weights, at, outlier-threshold, freq-table, relative-table, n, cumulative, relative, lower, upper, step-size, table, column, dataset, where, linear, expr, with, trim, sizes, round-to, grouped }
+\tc_object_forms:nnn { Grouped } {  }
+  {
+    { {frequencies} {bins,freqs} {closed,close-last,at} }
+    { {relative} {bins,relative-freqs} {n,closed,close-last,at} }
+    { {cumulative} {bins,cumulative-freqs} {closed,close-last,at} }
+    { {density} {bins,densities} {n,closed,close-last,at} }
+    { {midpoints} {midpoints,freqs} {closed,close-last,at} }
+    { {uniform} {start,width,freqs} {closed,close-last,at} }
+    {
+      {group} {dataset}
+      {bins,start,width,count,bin-rule,closed,close-last,at}
+    }
+    { {rebin} {grouped,bins} {closed,close-last,at} }
+  }
+\tc_object_choices:nnn { Grouped } { closed }
+  {
+    left, right
+  }
+\tc_object_choices:nnn { Grouped } { view }
+  {
+    histogram, polygon, ogive, table
+  }
+\tc_object_choices:nnn { Grouped } { by }
+  {
+    frequency, relative, cumulative, cumulative-relative, density
+  }
+\tc_object_choices:nnn { Grouped } { bin-rule }
+  {
+    sturges, rice, scott, freedman-diaconis, equal-count
   }
 \tc_object_declare:nnn { Grouped }
   {
-    n, midpoints, widths, mean, median, modal-class,
-    variance, sd
+    n, lowers, uppers, midpoints, widths, freqs, relative,
+    cumulative, densities, percents, mean, median, mode,
+    modal-class, variance, sd, quartiles, deciles,
+    percentiles, quantile, quartile-class, range, iqr, cv,
+    sample-variance, sample-sd, is-contiguous,
+    is-equal-width, steps, min, max
    }
-  { mean }
+  { mean, quartiles }
 \tc_command_new:nnn { StatDefineGrouped }
-  { id!, bins!, freqs!, locale, on-error, preset }
+  {
+    id!, bins, freqs, closed, close-last, at,
+    relative-freqs, n, cumulative-freqs, densities,
+    midpoints, start, width, dataset, count, bin-rule,
+    grouped, locale, on-error, preset
+   }
   {
     \tc_object_begin:nnnn { Grouped } { define }
-      { StatDefineGrouped } { bins, freqs }
+      { StatDefineGrouped }
+      {
+        bins, freqs, closed, close-last, at,
+        relative-freqs, n, cumulative-freqs, densities,
+        midpoints, start, width, dataset, count,
+        bin-rule, grouped
+   }
     \faststat_grouped_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { StatSolveGrouped }
-  { id!, bins, freqs, limit, locale, on-error, preset }
+  {
+    id!, bins, freqs, closed, close-last, at,
+    relative-freqs, n, cumulative-freqs, densities,
+    midpoints, start, width, dataset, count, bin-rule,
+    grouped, limit, locale, on-error, preset
+   }
   {
     \tc_object_begin:nnnn { Grouped } { solve }
-      { StatSolveGrouped } { bins, freqs }
+      { StatSolveGrouped }
+      {
+        bins, freqs, closed, close-last, at,
+        relative-freqs, n, cumulative-freqs, densities,
+        midpoints, start, width, dataset, count,
+        bin-rule, grouped
+   }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { bins, freqs }
+        \tc_object_require:n {  }
         \tc_object_if_ok:T { \faststat_grouped_define: }
       }
     \tc_object_if_ok:T { \faststat_grouped_solve: }
     \tc_object_commit:
   }
 \tc_command_new:nnn { StatDrawGrouped }
-  { id! , theme , style , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { Grouped } { draw } { StatDrawGrouped } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \faststat_grouped_draw: } }
+    id, bins, freqs, closed, close-last, at,
+    relative-freqs, n, cumulative-freqs, densities,
+    midpoints, start, width, dataset, count, bin-rule,
+    grouped, view, by, show, show-values, theme, style,
+    locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Grouped } { StatDrawGrouped }
+      {
+        bins, freqs, closed, close-last, at,
+        relative-freqs, n, cumulative-freqs, densities,
+        midpoints, start, width, dataset, count,
+        bin-rule, grouped
+   }
+      {
+        \faststat_grouped_define:
+        \tc_object_if_ok:T { \faststat_grouped_solve: }
+      }
+      { \tc_draw_scope:n { \faststat_grouped_draw: } }
+  }
+\tc_command_own:nn { StatDefineGrouped }
+  { closed, view, by, bin-rule, bins, freqs, close-last, at, relative-freqs, n, cumulative-freqs, densities, midpoints, start, width, dataset, count, grouped }
+\tc_command_own:nn { StatSolveGrouped }
+  { closed, view, by, bin-rule, bins, freqs, close-last, at, relative-freqs, n, cumulative-freqs, densities, midpoints, start, width, dataset, count, grouped }
+\tc_command_own:nn { StatDrawGrouped }
+  { closed, view, by, bin-rule, bins, freqs, close-last, at, relative-freqs, n, cumulative-freqs, densities, midpoints, start, width, dataset, count, grouped }
+\tc_object_forms:nnn { Bivariate } {  }
+  {
+    { {pairs} {x-vals,y-vals} {weights,at} }
+    { {datasets} {x-data,y-data} {at} }
+    { {derive} {bivariate,x-map,y-map} {at} }
+  }
+\tc_object_choices:nnn { Bivariate } { view }
+  {
+    scatter, regression
+  }
+\tc_object_declare:nnn { Bivariate }
+  {
+    n, mean-x, mean-y, var-x, var-y, sd-x, sd-y, covariance,
+    corr, slope, intercept, predicted, residuals, x-vals,
+    y-vals, sum-x, sum-squares-x, sample-covariance,
+    r-squared, equation, steps, sample-var-x, sample-var-y,
+    sample-sd-x, sample-sd-y
+   }
+  { mean-x, mean-y }
+\tc_command_new:nnn { StatDefineBivariate }
+  {
+    id!, x-vals, y-vals, weights, at, x-data, y-data,
+    bivariate, x-map, y-map, locale, on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Bivariate } { define }
+      { StatDefineBivariate }
+      {
+        x-vals, y-vals, weights, at, x-data, y-data,
+        bivariate, x-map, y-map
+   }
+    \faststat_bivariate_define:
     \tc_object_commit:
   }
-\tc_object_declare:nnn { Contingency }
+\tc_command_new:nnn { StatSolveBivariate }
   {
-    total, row-totals, col-totals, mean-x, mean-y, sd-x,
-    sd-y, corr, slope, intercept
-   }
-  { corr, slope, intercept }
-\tc_command_new:nnn { StatDefineContingency }
-  {
-    id!, x-vals, y-vals, counts, locale, on-error,
+    id!, x-vals, y-vals, weights, at, x-data, y-data,
+    bivariate, x-map, y-map, limit, locale, on-error,
     preset
    }
   {
+    \tc_object_begin:nnnn { Bivariate } { solve }
+      { StatSolveBivariate }
+      {
+        x-vals, y-vals, weights, at, x-data, y-data,
+        bivariate, x-map, y-map
+   }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n {  }
+        \tc_object_if_ok:T { \faststat_bivariate_define: }
+      }
+    \tc_object_if_ok:T { \faststat_bivariate_solve: }
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { StatDrawBivariate }
+  {
+    id, x-vals, y-vals, weights, at, x-data, y-data,
+    bivariate, x-map, y-map, view, show, theme, style,
+    locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Bivariate } { StatDrawBivariate }
+      {
+        x-vals, y-vals, weights, at, x-data, y-data,
+        bivariate, x-map, y-map
+   }
+      {
+        \faststat_bivariate_define:
+        \tc_object_if_ok:T { \faststat_bivariate_solve: }
+      }
+      { \tc_draw_scope:n { \faststat_bivariate_draw: } }
+  }
+\tc_command_own:nn { StatDefineBivariate }
+  { view, x-vals, y-vals, weights, at, x-data, y-data, bivariate, x-map, y-map }
+\tc_command_own:nn { StatSolveBivariate }
+  { view, x-vals, y-vals, weights, at, x-data, y-data, bivariate, x-map, y-map }
+\tc_command_own:nn { StatDrawBivariate }
+  { view, x-vals, y-vals, weights, at, x-data, y-data, bivariate, x-map, y-map }
+\tc_object_forms:nnn { Contingency } {  }
+  {
+    { {counts} {counts} {row-labels,col-labels,given} }
+  }
+\tc_object_choices:nnn { Contingency } { view }
+  {
+    table, bars
+  }
+\tc_object_declare:nnn { Contingency }
+  {
+    total, cells, row-totals, col-totals, expected,
+    row-profile, col-profile, slice, chi-square, cramers-v,
+    steps, cell-probs
+   }
+  { total, cells }
+\tc_command_new:nnn { StatDefineContingency }
+  {
+    id!, counts, row-labels, col-labels, given, locale,
+    on-error, preset
+   }
+  {
     \tc_object_begin:nnnn { Contingency } { define }
-      { StatDefineContingency } { x-vals, y-vals, counts }
+      { StatDefineContingency }
+      { counts, row-labels, col-labels, given }
     \faststat_contingency_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { StatSolveContingency }
   {
-    id!, x-vals, y-vals, counts, limit, locale, on-error,
-    preset
+    id!, counts, row-labels, col-labels, given, limit,
+    locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { Contingency } { solve }
-      { StatSolveContingency } { x-vals, y-vals, counts }
+      { StatSolveContingency } { counts, row-labels, col-labels, given }
     \tc_object_if_input:T
       {
         \tc_object_require:n {  }
@@ -111,13 +403,104 @@
     \tc_object_commit:
   }
 \tc_command_new:nnn { StatDrawContingency }
-  { id! , theme , style , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { Contingency } { draw }
-      { StatDrawContingency } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \faststat_contingency_draw: } }
+    id, counts, row-labels, col-labels, given, view,
+    show-values, theme, style, locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Contingency } { StatDrawContingency }
+      { counts, row-labels, col-labels, given }
+      {
+        \faststat_contingency_define:
+        \tc_object_if_ok:T { \faststat_contingency_solve: }
+      }
+      { \tc_draw_scope:n { \faststat_contingency_draw: } }
+  }
+\tc_command_own:nn { StatDefineContingency }
+  { view, counts, row-labels, col-labels, given }
+\tc_command_own:nn { StatSolveContingency }
+  { view, counts, row-labels, col-labels, given }
+\tc_command_own:nn { StatDrawContingency }
+  { view, counts, row-labels, col-labels, given }
+\tc_object_forms:nnn { Series } {  }
+  {
+    { {single} {values,labels} {} }
+    { {multiple} {columns,labels} {row-labels} }
+    { {derive} {series,op} {with} }
+  }
+\tc_object_choices:nnn { Series } { op }
+  {
+    append, slice, concat, pick
+  }
+\tc_object_choices:nnn { Series } { view }
+  {
+    lines, bars, stacked, table
+  }
+\tc_object_declare:nnn { Series }
+  {
+    values, labels, growth, growth-rate, mean, total,
+    average-growth-rate
+   }
+  { values }
+\tc_command_new:nnn { StatDefineSeries }
+  {
+    id!, values, labels, columns, row-labels, series, op,
+    with, locale, on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Series } { define }
+      { StatDefineSeries }
+      {
+        values, labels, columns, row-labels, series, op,
+        with
+   }
+    \faststat_series_define:
     \tc_object_commit:
   }
+\tc_command_new:nnn { StatSolveSeries }
+  {
+    id!, values, labels, columns, row-labels, series, op,
+    with, limit, locale, on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Series } { solve }
+      { StatSolveSeries }
+      {
+        values, labels, columns, row-labels, series, op,
+        with
+   }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n {  }
+        \tc_object_if_ok:T { \faststat_series_define: }
+      }
+    \tc_object_if_ok:T { \faststat_series_solve: }
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { StatDrawSeries }
+  {
+    id, values, labels, columns, row-labels, series, op,
+    with, view, show-values, theme, style, locale,
+    on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Series } { StatDrawSeries }
+      {
+        values, labels, columns, row-labels, series, op,
+        with
+   }
+      {
+        \faststat_series_define:
+        \tc_object_if_ok:T { \faststat_series_solve: }
+      }
+      { \tc_draw_scope:n { \faststat_series_draw: } }
+  }
+\tc_command_own:nn { StatDefineSeries }
+  { op, view, values, labels, columns, row-labels, series, with }
+\tc_command_own:nn { StatSolveSeries }
+  { op, view, values, labels, columns, row-labels, series, with }
+\tc_command_own:nn { StatDrawSeries }
+  { op, view, values, labels, columns, row-labels, series, with }
 \tc_object_declare:nnn { RV } { mean, variance, sd, cdf, query-prob } { mean }
 \tc_command_new:nnn { StatDefineRV }
   {

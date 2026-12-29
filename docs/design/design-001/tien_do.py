@@ -16,7 +16,7 @@ EXTENT = ["line", "segment", "ray", "vector"]   # driver tự kiểm khóa này
 BUOC = [
     ("fastgeo", "xong, đã duyệt và gộp vào main"),
     ("fastfunc", "mã xong, đang kiểm lượt cuối trên GitHub; sau đó gửi duyệt hình và cách viết"),
-    ("faststat", "đang làm: có bản nháp phần tính và phần vẽ, chưa biên dịch thử"),
+    ("faststat", "đang làm: năm đối tượng đã viết xong, đang biên dịch thử trên GitHub"),
     ("fastprob", "chưa bắt đầu"),
     ("fastgraph", "chưa bắt đầu"),
     ("fastlinalg", "chưa bắt đầu"),

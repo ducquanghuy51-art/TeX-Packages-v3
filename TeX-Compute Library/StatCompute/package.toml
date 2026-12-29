@@ -1,38 +1,123 @@
 name      = "faststat"
 prefix    = "Stat"
-meaning   = "Thống kê mô tả, dữ liệu ghép nhóm, bảng chéo, hồi quy và biến ngẫu nhiên"
+meaning   = "Thống kê mô tả, dữ liệu ghép nhóm, hồi quy, bảng hai chiều, dãy số liệu và biến ngẫu nhiên"
 draw      = true
+shared    = ["common", "sample", "describe", "derive", "classes"]
+shared-draw = ["common"]
 tolerance = 2e-6
 
 [objects.Dataset]
 module  = "dataset"
-meaning = "Mẫu dữ liệu rời rạc và thống kê mô tả"
-input   = ["data!", "weights"]
-solve   = { keys = [], fields = { n = "int", mean = "real", median = "real", modes = "list<real>", variance = "real", sd = "real", cv = "real", quartiles = "list<real>", outliers = "list<real>" } }
-draw    = { keys = [], reads = ["quartiles", "outliers"] }
+meaning = "Mẫu số liệu một biến, số hoặc phân loại"
+own     = ["data", "weights", "at", "outlier-threshold", "freq-table", "relative-table", "n", "cumulative", "relative", "lower", "upper", "step-size", "table", "column", "dataset", "where", "linear", "expr", "with", "trim", "sizes", "round-to", "grouped"]
+input   = ["data", "weights", "sort", "quantile-method", "at", "outlier-method", "pick", "outlier-threshold", "freq-table", "relative-table", "n", "cumulative", "relative", "lower", "upper", "step-size", "table", "column", "dataset", "op", "where", "linear", "expr", "with", "trim", "sizes", "round-to", "grouped"]
+solve   = { keys = [], fields = { n = "real", values = "text", freqs = "list<real>", relative = "list<real>", cumulative = "list<real>", mean = "real", median = "real", modes = "text", variance = "real", sample-variance = "real", sd = "real", cv = "real", quartiles = "list<real>", deciles = "list<real>", percentiles = "list<real>", quantile = "real", trimmed-mean = "real", fences = "list<real>", outliers = "list<real>", count-at = "real", freq-at = "real", sum = "real", sum-squares = "real", sum-dev-squares = "real", min = "real", max = "real", range = "real", iqr = "real", mean-abs-dev = "real", geometric-mean = "real", harmonic-mean = "real", skewness = "real", kurtosis = "real", standard-error = "real", quartile-coefficient = "real", sample-sd = "real", sample-cv = "real", outlier-count = "real", steps = "text", median-abs-dev = "real" } }
+draw    = { keys = ["view", "by", "show", "show-values"], reads = ["quartiles", "outliers"] }
 limits  = {}
 uses    = []
 order_example = { data = "{1, 2, 3, 4, 5}" }
 
+[objects.Dataset.choices]
+op = ["filter", "slice", "sort", "map", "linear", "center", "standardize", "min-max", "trim", "trim-outliers", "top", "merge", "append", "expand", "round"]
+sort = ["none", "ascending", "descending", "most-frequent", "least-frequent", "alphabetical"]
+quantile-method = ["school", "inclusive", "exclusive"]
+view = ["bars", "pie", "box", "points", "ogive", "cdf", "table"]
+by = ["frequency", "relative", "cumulative", "cumulative-relative"]
+outlier-method = ["iqr", "z-score"]
+pick = ["highest", "lowest", "most-frequent", "least-frequent"]
+
+[objects.Dataset.forms]
+values = "data ; weights, sort, quantile-method, at, outlier-method, pick, outlier-threshold"
+frequencies = "freq-table ; sort, quantile-method, at, outlier-method, pick, outlier-threshold"
+relative = "relative-table ; n, sort, quantile-method, at, outlier-method, pick, outlier-threshold"
+cumulative = "cumulative ; relative, sort, quantile-method, at, outlier-method, pick, outlier-threshold"
+range = "lower, upper ; step-size, sort, quantile-method, at, outlier-method, pick, outlier-threshold"
+random-rows = "table, column ; sort, quantile-method, at, outlier-method, pick, outlier-threshold"
+derive = "dataset, op ; where, linear, expr, with, trim, sizes, round-to, lower, upper, sort, quantile-method, at, outlier-method, pick, outlier-threshold"
+grouped = "grouped ; sort, quantile-method, at, outlier-method, pick, outlier-threshold"
+
 [objects.Grouped]
 module  = "grouped"
-meaning = "Mẫu dữ liệu ghép nhóm"
-input   = ["bins!", "freqs!"]
-solve   = { keys = [], fields = { n = "int", midpoints = "list<real>", widths = "list<real>", mean = "real", median = "real", modal-class = "text", variance = "real", sd = "real" } }
-draw    = { keys = [], reads = ["mean"] }
+meaning = "Mẫu số liệu ghép nhóm"
+own     = ["bins", "freqs", "close-last", "at", "relative-freqs", "n", "cumulative-freqs", "densities", "midpoints", "start", "width", "dataset", "count", "grouped"]
+input   = ["bins", "freqs", "closed", "close-last", "at", "relative-freqs", "n", "cumulative-freqs", "densities", "midpoints", "start", "width", "dataset", "count", "bin-rule", "grouped"]
+solve   = { keys = [], fields = { n = "real", lowers = "list<real>", uppers = "list<real>", midpoints = "list<real>", widths = "list<real>", freqs = "list<real>", relative = "list<real>", cumulative = "list<real>", densities = "list<real>", percents = "list<real>", mean = "real", median = "real", mode = "real", modal-class = "text", variance = "real", sd = "real", quartiles = "list<real>", deciles = "list<real>", percentiles = "list<real>", quantile = "real", quartile-class = "text", range = "real", iqr = "real", cv = "real", sample-variance = "real", sample-sd = "real", is-contiguous = "text", is-equal-width = "text", steps = "text", min = "real", max = "real" } }
+draw    = { keys = ["view", "by", "show", "show-values"], reads = ["mean", "quartiles"] }
 limits  = {}
 uses    = []
 order_example = { bins = "{[0,10), [10,20)}", freqs = "{5, 8}" }
 
-[objects.Contingency]
-module  = "contingency"
-meaning = "Bảng chéo, tương quan và hồi quy tuyến tính"
-input   = ["x-vals", "y-vals", "counts"]
-solve   = { keys = [], fields = { total = "int", row-totals = "list<int>", col-totals = "list<int>", mean-x = "real", mean-y = "real", sd-x = "real", sd-y = "real", corr = "real", slope = "real", intercept = "real" } }
-draw    = { keys = [], reads = ["corr", "slope", "intercept"] }
+[objects.Grouped.choices]
+closed = ["left", "right"]
+view = ["histogram", "polygon", "ogive", "table"]
+by = ["frequency", "relative", "cumulative", "cumulative-relative", "density"]
+bin-rule = ["sturges", "rice", "scott", "freedman-diaconis", "equal-count"]
+
+[objects.Grouped.forms]
+frequencies = "bins, freqs ; closed, close-last, at"
+relative = "bins, relative-freqs ; n, closed, close-last, at"
+cumulative = "bins, cumulative-freqs ; closed, close-last, at"
+density = "bins, densities ; n, closed, close-last, at"
+midpoints = "midpoints, freqs ; closed, close-last, at"
+uniform = "start, width, freqs ; closed, close-last, at"
+group = "dataset ; bins, start, width, count, bin-rule, closed, close-last, at"
+rebin = "grouped, bins ; closed, close-last, at"
+
+[objects.Bivariate]
+module  = "bivariate"
+meaning = "Mẫu số liệu hai biến, tương quan và hồi quy"
+own     = ["x-vals", "y-vals", "weights", "at", "x-data", "y-data", "bivariate", "x-map", "y-map"]
+input   = ["x-vals", "y-vals", "weights", "at", "x-data", "y-data", "bivariate", "x-map", "y-map"]
+solve   = { keys = [], fields = { n = "real", mean-x = "real", mean-y = "real", var-x = "real", var-y = "real", sd-x = "real", sd-y = "real", covariance = "real", corr = "real", slope = "real", intercept = "real", predicted = "list<real>", residuals = "list<real>", x-vals = "list<real>", y-vals = "list<real>", sum-x = "real", sum-squares-x = "real", sample-covariance = "real", r-squared = "real", equation = "text", steps = "text", sample-var-x = "real", sample-var-y = "real", sample-sd-x = "real", sample-sd-y = "real" } }
+draw    = { keys = ["view", "show"], reads = ["mean-x", "mean-y"] }
 limits  = {}
 uses    = []
 order_example = { x-vals = "{1, 2, 3}", y-vals = "{2, 4, 5}" }
+
+[objects.Bivariate.choices]
+view = ["scatter", "regression"]
+
+[objects.Bivariate.forms]
+pairs = "x-vals, y-vals ; weights, at"
+datasets = "x-data, y-data ; at"
+derive = "bivariate, x-map, y-map ; at"
+
+[objects.Contingency]
+module  = "contingency"
+meaning = "Bảng tần số hai chiều"
+own     = ["counts", "row-labels", "col-labels", "given"]
+input   = ["counts", "row-labels", "col-labels", "given"]
+solve   = { keys = [], fields = { total = "real", cells = "text", row-totals = "list<real>", col-totals = "list<real>", expected = "text", row-profile = "text", col-profile = "text", slice = "list<real>", chi-square = "real", cramers-v = "real", steps = "text", cell-probs = "text" } }
+draw    = { keys = ["view", "show-values"], reads = ["total", "cells"] }
+limits  = {}
+uses    = []
+order_example = { counts = "{10, 20; 30, 40}" }
+
+[objects.Contingency.choices]
+view = ["table", "bars"]
+
+[objects.Contingency.forms]
+counts = "counts ; row-labels, col-labels, given"
+
+[objects.Series]
+module  = "series"
+meaning = "Một hoặc nhiều dãy số liệu theo thời gian hay nhóm"
+own     = ["values", "labels", "columns", "row-labels", "series", "with"]
+input   = ["values", "labels", "columns", "row-labels", "series", "op", "with"]
+solve   = { keys = [], fields = { values = "list<real>", labels = "list<text>", growth = "list<real>", growth-rate = "list<real>", mean = "list<real>", total = "list<real>", average-growth-rate = "list<real>" } }
+draw    = { keys = ["view", "show-values"], reads = ["values"] }
+limits  = {}
+uses    = []
+order_example = { values = "{3, 5, 8}", labels = "{2021, 2022, 2023}" }
+
+[objects.Series.choices]
+op = ["append", "slice", "concat", "pick"]
+view = ["lines", "bars", "stacked", "table"]
+
+[objects.Series.forms]
+single = "values, labels"
+multiple = "columns, labels ; row-labels"
+derive = "series, op ; with"
 
 [objects.RV]
 module  = "rv"

@@ -1,0 +1,53 @@
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage{faststat}
+\ExplSyntaxOn
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\begin{document}
+\START
+\StatSolveSeries{id=s, columns={3, 5, 8; 4, 0, 6}, labels={2021, 2022, 2023}, row-labels={A, B}}
+\StatSolveSeries{id=u, values={7, 9}, labels={2024, 2025}}
+\StatSolveSeries{id=v, values={7, 9, 1}, labels={2021, 2022, 2023}}
+\TEST{series-numbers}{
+  \StatSolveSeries{id=t, values={3, 5, 8}, labels={2021, 2022, 2023}}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{labels: \StatVal{t.labels}}
+  \TYPE{growth: \StatVal{t.growth}}
+  \TYPE{growth-rate: \StatVal{t.growth-rate}}
+  \TYPE{mean: \StatVal{t.mean}}
+  \TYPE{total: \StatVal{t.total}}
+  \TYPE{average-growth-rate: \StatVal{t.average-growth-rate}}
+  \StatSolveSeries{id=t, columns={3, 5, 8; 4, 0, 6}, labels={2021, 2022, 2023}, row-labels={A, B}}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{labels: \StatVal{t.labels}}
+  \TYPE{growth: \StatVal{t.growth}}
+  \TYPE{growth-rate: \StatVal{t.growth-rate}}
+  \TYPE{mean: \StatVal{t.mean}}
+  \TYPE{total: \StatVal{t.total}}
+  \TYPE{average-growth-rate: \StatVal{t.average-growth-rate}}
+}
+\TEST{series-derive}{
+  \StatSolveSeries{id=t, series=s, op=append, with=v}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{labels: \StatVal{t.labels}}
+  \StatSolveSeries{id=t, series=v, op=concat, with=u}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{labels: \StatVal{t.labels}}
+  \StatSolveSeries{id=t, series=s, op=pick, with=2}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{labels: \StatVal{t.labels}}
+  \StatSolveSeries{id=t, series=s, op=slice, with={2023, 2021}}
+  \TYPE{values: \StatVal{t.values}}
+  \TYPE{labels: \StatVal{t.labels}}
+}
+\TEST{series-refused}{
+  \StatSetup{on-error=warning}
+  \StatSolveSeries{id=bad, values={1, 2}, labels={A}}
+  \StatSolveSeries{id=bad, values={1, A}, labels={A, B}}
+  \StatSolveSeries{id=bad, series=s, op=pick, with=9}
+  \StatSolveSeries{id=bad, series=s, op=slice, with=2030}
+  \StatSolveSeries{id=bad, series=s, op=concat, with=u}
+  \StatSolveSeries{id=bad, series=none, op=pick, with=1}
+}
+\END

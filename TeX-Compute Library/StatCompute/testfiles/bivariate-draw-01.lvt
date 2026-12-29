@@ -1,0 +1,39 @@
+% T1: Bivariate draw; messages raised here: not-solved
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage[draw]{faststat}
+\ExplSyntaxOn
+\tc_draw_trace:n { on }
+\ExplSyntaxOff
+\StatSetup{ locale = en }
+\begin{document}
+\START
+\StatSolveBivariate{id=b, x-vals={1, 2, 3, 4, 5}, y-vals={2.1, 3.9, 6.2, 7.8, 10.1}}
+\StatSolveBivariate{id=u, x-vals={2, 2}, y-vals={1, 3}}
+\StatSolveBivariate{id=w, x-vals={1, 2}, y-vals={3, 3}}
+\TEST{bivariate-draw-basic}{
+  \par
+  \StatDrawBivariate{ id = b }
+  \par
+}
+\TEST{bivariate-draw-more}{
+  \par
+  \StatDrawBivariate{ id = b, view = scatter }
+  \par
+  \StatDrawBivariate{ id = b, show = {equation, residuals, mean} }
+  \par
+  \StatDrawBivariate{ id = u }
+  \par
+  \StatDrawBivariate{ id = w }
+  \par
+}
+\TEST{bivariate-draw-not-solved}{
+  \StatSetup{ on-error = warning }
+  \StatDefineBivariate{id = p2, x-vals={1, 2}, y-vals={1, 2}}
+  \StatDrawBivariate{ id = p2 }
+}
+\END

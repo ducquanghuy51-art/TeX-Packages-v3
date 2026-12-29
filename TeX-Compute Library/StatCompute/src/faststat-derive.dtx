@@ -1,0 +1,494 @@
+% \iffalse meta-comment
+% Part of faststat. Typeset through faststat.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{A sample from another sample}
+%
+% The operations of the key |op|. They work on the items of the source in
+% their order and leave the new items for the solver of |Dataset|.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{A sample from another sample}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=faststat>
+\tl_new:N \l_@@_dv_tl
+\tl_new:N \l_@@_dv_a_tl
+\tl_new:N \l_@@_dv_b_tl
+\seq_new:N \l_@@_dv_seq
+\seq_new:N \l_@@_dv_part_seq
+\int_new:N \l_@@_dv_int
+\int_new:N \l_@@_dv_cut_int
+\bool_new:N \l_@@_dv_bool
+\cs_new_protected:Npn \@@_derive:
+  {
+    \@@_source:nn { dataset } { Dataset }
+    \tc_object_if_ok:T
+      {
+        \@@_dv_load:
+        \tl_set:Ne \l_@@_dv_tl { \tc_object_item:n { op } }
+        \str_case:VnF \l_@@_dv_tl
+          {
+            { trim-outliers } { \@@_dv_outliers: }
+            { min-max } { \@@_dv_scale: }
+          }
+          { \use:c { @@_dv_ \l_@@_dv_tl : } }
+      }
+  }
+% The numbers of the source: its items, its table and its sums.
+\cs_new_protected:Npn \@@_dv_load:
+  {
+    \bool_set:Nn \l_@@_num_bool
+      { \str_if_eq_p:ee { \@@_source_item:n { _numeric } } { true } }
+    \bool_set:Nn \l_@@_dec_bool
+      { \str_if_eq_p:ee { \@@_source_item:n { _decimal } } { true } }
+    \bool_set:Nn \l_@@_rel_bool
+      { \str_if_eq_p:ee { \@@_source_item:n { _relative } } { true } }
+    \tl_set:Ne \l_@@_total_tl { \@@_source_item:n { _total } }
+    \int_set:Nn \l_@@_scale_int { \@@_source_item:n { _scale } }
+    \int_set:Nn \l_@@_sum_int { \@@_source_item:n { _sum } }
+    \@@_source_take:nN { _items } \l_@@_it_seq
+    \@@_source_take:nN { _table } \l_@@_tb_seq
+    \seq_clear:N \l_@@_so_seq
+    \bool_if:NT \l_@@_num_bool
+      {
+        \seq_map_inline:Nn \l_@@_tb_seq { \@@_table_some:nn ##1 }
+        \@@_ascending:N \l_@@_so_seq
+      }
+    \seq_set_eq:NN \l_@@_dv_seq \l_@@_it_seq
+  }
+% Only numbers have a mean or an order by size.
+\cs_new_protected:Npn \@@_dv_numbers:n #1
+  {
+    \bool_if:NTF \l_@@_num_bool {#1}
+      { \@@_bad:en { \tc_object_item:n { dataset } } { dataset } }
+  }
+% Every item again, with the value that the code |#1| makes in |dv_a|.
+\cs_new_protected:Npn \@@_dv_each:n #1
+  {
+    \seq_clear:N \l_@@_it_seq
+    \cs_set_protected:Npn \@@_dv_now:nn ##1##2
+      {
+        \tl_set:Nn \l_@@_dv_a_tl {##1}
+        #1
+        \@@_tidy:N \l_@@_dv_a_tl
+        \@@_it_put:Vn \l_@@_dv_a_tl {##2}
+      }
+    \seq_map_inline:Nn \l_@@_dv_seq { \@@_dv_now:nn ##1 }
+  }
+\cs_new_protected:Npn \@@_dv_now:nn #1#2 { }
+%    \end{macrocode}
+%
+% \subsection{Choosing items}
+%
+%    \begin{macrocode}
+\regex_const:Nn \c_@@_where_regex
+  {
+    \A \s* (?: ([^<>=!]+?) \s* (<=|<) )? \s* x \s*
+    (?: (<=|>=|!=|<|>|=) \s* ([^<>=!]+?) )? \s* \Z
+  }
+\cs_new_protected:Npn \@@_dv_filter:
+  {
+    \@@_item:nN { where } \l_@@_dv_tl
+    \regex_extract_once:NVNTF \c_@@_where_regex \l_@@_dv_tl
+      \l_@@_dv_part_seq
+      {
+        \seq_clear:N \l_@@_it_seq
+        \@@_dv_side:nN { 2 } \l_@@_dv_a_tl
+        \@@_dv_side:nN { 5 } \l_@@_dv_b_tl
+        \seq_map_inline:Nn \l_@@_dv_seq { \@@_dv_filter:nn ##1 }
+      }
+      { \@@_bad:Vn \l_@@_dv_tl { where } }
+  }
+\cs_new_protected:Npn \@@_dv_side:nN #1#2
+  {
+    \tl_set:Ne #2 { \seq_item:Nn \l_@@_dv_part_seq {#1} }
+    \tl_if_empty:NF #2
+      {
+        \@@_quiet:n { \@@_read:VN #2 #2 }
+        \str_if_eq:eeT { \tl_head:N #2 } { t }
+          { \bool_if:NT \l_@@_num_bool { \@@_bad:Vn \l_@@_dv_tl { where } } }
+      }
+  }
+\cs_new_protected:Npn \@@_dv_filter:nn #1#2
+  {
+    \tc_object_if_ok:T
+      {
+        \bool_set_true:N \l_@@_dv_bool
+        \tl_if_empty:NF \l_@@_dv_a_tl
+          {
+            \@@_dv_test:Ven \l_@@_dv_a_tl
+              { \seq_item:Nn \l_@@_dv_part_seq { 3 } } {#1}
+          }
+        \tl_if_empty:NF \l_@@_dv_b_tl
+          {
+            \@@_dv_test:neV {#1}
+              { \seq_item:Nn \l_@@_dv_part_seq { 4 } } \l_@@_dv_b_tl
+          }
+        \bool_if:NT \l_@@_dv_bool { \@@_it_put:nn {#1} {#2} }
+      }
+  }
+% Clears the switch unless |#1| and |#3| are in the relation |#2|.
+\cs_new_protected:Npn \@@_dv_test:nnn #1#2#3
+  {
+    \str_case:nnF {#2}
+      {
+        { = } { \str_if_eq:eeF {#1} {#3} { \bool_set_false:N \l_@@_dv_bool } }
+        { != } { \str_if_eq:eeT {#1} {#3} { \bool_set_false:N \l_@@_dv_bool } }
+      }
+      {
+        \bool_if:NTF \l_@@_num_bool
+          {
+            \fp_compare:nF { \@@_fp:n {#1} #2 \@@_fp:n {#3} }
+              { \bool_set_false:N \l_@@_dv_bool }
+          }
+          { \@@_bad:Vn \l_@@_dv_tl { where } }
+      }
+  }
+\cs_generate_variant:Nn \@@_dv_test:nnn { Ven , neV }
+% The places |2..5| or |1, 3| in the sample.
+\cs_new_protected:Npn \@@_dv_slice:
+  {
+    \@@_item:nN { where } \l_@@_dv_tl
+    \regex_extract_once:nVNTF { \A (\d+) \s* \.\. \s* (\d+) \Z }
+      \l_@@_dv_tl \l_@@_dv_part_seq
+      {
+        \int_set:Nn \l_@@_dv_int { \seq_item:Nn \l_@@_dv_part_seq { 2 } }
+        \int_set:Nn \l_@@_dv_cut_int { \seq_item:Nn \l_@@_dv_part_seq { 3 } }
+        \seq_clear:N \l_@@_dv_part_seq
+        \int_step_inline:nnn { \l_@@_dv_int }
+          { \int_min:nn { \l_@@_dv_cut_int } { \seq_count:N \l_@@_dv_seq } }
+          { \seq_put_right:Nn \l_@@_dv_part_seq {##1} }
+      }
+      { \@@_items:nN { where } \l_@@_dv_part_seq }
+    \seq_clear:N \l_@@_it_seq
+    \seq_map_inline:Nn \l_@@_dv_part_seq { \@@_dv_pick:n {##1} }
+  }
+\cs_new_protected:Npn \@@_dv_pick:n #1
+  {
+    \regex_match:NnTF \c_@@_rd_int_regex {#1}
+      {
+        \tl_set:Ne \l_@@_dv_a_tl { \seq_item:Nn \l_@@_dv_seq {#1} }
+        \tl_if_empty:NTF \l_@@_dv_a_tl
+          { \@@_bad:nn {#1} { where } }
+          { \seq_put_right:NV \l_@@_it_seq \l_@@_dv_a_tl }
+      }
+      { \@@_bad:nn {#1} { where } }
+  }
+% The values themselves are the items after a sort.
+\cs_new_protected:Npn \@@_dv_sort:
+  {
+    \@@_table_sort:
+    \@@_dv_from_table:N \l_@@_tb_seq
+  }
+\cs_new_protected:Npn \@@_dv_from_table:N #1
+  {
+    \seq_clear:N \l_@@_it_seq
+    \seq_map_inline:Nn #1 { \@@_dv_row:nn ##1 }
+  }
+\cs_new_protected:Npn \@@_dv_row:nn #1#2
+  {
+    \@@_it_put:ne {#1}
+      { \@@_rat:nn {#2} { \int_use:N \l_@@_scale_int } }
+  }
+% The first |sizes| values: the greatest, or the most frequent.
+\cs_new_protected:Npn \@@_dv_top:
+  {
+    \@@_whole:nnN { sizes } { 1 } \l_@@_dv_int
+    \tc_key_get:nN { pick } \l_@@_dv_tl
+    \str_case:VnF \l_@@_dv_tl
+      {
+        { lowest } { \@@_dv_numbers:n { \@@_table_up: } }
+        { most-frequent } { \@@_table_often:N < }
+        { least-frequent } { \@@_table_often:N > }
+      }
+      {
+        \@@_dv_numbers:n { \@@_table_up: \seq_reverse:N \l_@@_tb_seq }
+      }
+    \seq_clear:N \l_@@_dv_part_seq
+    \seq_map_indexed_inline:Nn \l_@@_tb_seq
+      {
+        \int_compare:nNnF {##1} > \l_@@_dv_int
+          { \seq_put_right:Nn \l_@@_dv_part_seq {##2} }
+      }
+    \@@_dv_from_table:N \l_@@_dv_part_seq
+  }
+% A positive integer from a key.
+\cs_new_protected:Npn \@@_whole:nnN #1#2#3
+  {
+    \@@_item:nN {#1} \l_@@_items_tl
+    \tl_if_empty:NTF \l_@@_items_tl
+      { \int_set:Nn #3 {#2} }
+      {
+        \regex_match:nVTF { \A 0* [1-9] \d{0,5} \Z } \l_@@_items_tl
+          { \int_set:Nn #3 { \l_@@_items_tl } }
+          { \@@_bad:Vn \l_@@_items_tl {#1} \int_set:Nn #3 { 1 } }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Changing values}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_dv_map: { \@@_dv_function:n { expr } }
+\cs_new_protected:Npn \@@_dv_function:n #1
+  {
+    \@@_dv_numbers:n
+      {
+        \@@_item:nN {#1} \l_@@_dv_tl
+        \tc_tree_read:VN \l_@@_dv_tl \l_@@_dv_b_tl
+        \tl_if_empty:NTF \l_@@_dv_b_tl
+          { \@@_bad:Vn \l_@@_dv_tl {#1} }
+          { \@@_dv_each:n { \@@_apply:NN \l_@@_dv_b_tl \l_@@_dv_a_tl } }
+      }
+  }
+\cs_new:Npn \@@_apply:nn #1#2 { \tc_tree_subst:nnn {#1} { x } {#2} }
+% Puts the number |#2| for the letter of the tree |#1|.
+\cs_new_protected:Npn \@@_apply:NN #1#2
+  {
+    \tl_set:Ne #2
+      {
+        \exp_args:Nee \@@_apply:nn { \exp_not:V #1 } { \exp_not:V #2 }
+      }
+    \fp_compare:nF { abs( \@@_fp:V #2 ) < inf }
+      { \@@_bad:Vn \l_@@_dv_tl { expr } \tl_set:Nn #2 { {n}{0}{1} } }
+  }
+\cs_new_protected:Npn \@@_dv_linear:
+  {
+    \@@_items:nN { linear } \l_@@_dv_part_seq
+    \int_compare:nNnTF { \seq_count:N \l_@@_dv_part_seq } = { 2 }
+      {
+        \@@_dv_numbers:n
+          {
+            \@@_numbers:nN { linear } \l_@@_dv_part_seq
+            \@@_dv_each:n
+              {
+                \tl_set:Ne \l_@@_dv_a_tl
+                  {
+                    \@@_add:nn { \seq_item:Nn \l_@@_dv_part_seq { 2 } }
+                      {
+                        \@@_mul:nn { \seq_item:Nn \l_@@_dv_part_seq { 1 } }
+                          \l_@@_dv_a_tl
+                      }
+                  }
+              }
+          }
+      }
+      { \@@_dv_function:n { linear } }
+  }
+\cs_new_protected:Npn \@@_dv_shift:NN #1#2
+  {
+    \tl_set:Ne \l_@@_dv_a_tl
+      { \@@_div:nn { \@@_sub:nn \l_@@_dv_a_tl #1 } #2 }
+  }
+\tl_const:Nn \c_@@_one_tl { {n}{1}{1} }
+\cs_new_protected:Npn \@@_dv_center:
+  {
+    \@@_dv_numbers:n
+      {
+        \@@_sums:n { a , b }
+        \@@_dv_each:n { \@@_dv_shift:NN \l_@@_mean_tl \c_@@_one_tl }
+      }
+  }
+\cs_new_protected:Npn \@@_dv_standardize:
+  {
+    \@@_dv_numbers:n
+      {
+        \@@_sums:n { a , b }
+        \@@_dv_spread:N \l_@@_sd_tl
+        \tc_object_if_ok:T
+          { \@@_dv_each:n { \@@_dv_shift:NN \l_@@_mean_tl \l_@@_sd_tl } }
+      }
+  }
+% All values equal cannot be scaled.
+\cs_new_protected:Npn \@@_dv_spread:N #1
+  {
+    \int_compare:nNnT { \@@_sign:V #1 } = { 0 }
+      { \@@_bad:en { \tc_object_item:n { dataset } } { dataset } }
+  }
+\cs_new_protected:Npn \@@_dv_scale:
+  {
+    \@@_dv_numbers:n
+      {
+        \@@_number:nnN { lower } { {n}{0}{1} } \l_@@_lo_tl
+        \@@_number:nnN { upper } { {n}{1}{1} } \l_@@_hi_tl
+        \@@_dv_ends:NN \l_@@_mean_tl \l_@@_sd_tl
+        \@@_dv_spread:N \l_@@_sd_tl
+        \tc_object_if_ok:T
+          {
+            \@@_dv_each:n
+              {
+                \@@_dv_shift:NN \l_@@_mean_tl \l_@@_sd_tl
+                \tl_set:Ne \l_@@_dv_a_tl
+                  {
+                    \@@_add:nn \l_@@_lo_tl
+                      {
+                        \@@_mul:nn \l_@@_dv_a_tl
+                          { \@@_sub:nn \l_@@_hi_tl \l_@@_lo_tl }
+                      }
+                  }
+              }
+          }
+      }
+  }
+% The smallest value and the range.
+\cs_new_protected:Npn \@@_dv_ends:NN #1#2
+  {
+    \tl_set:Ne #1
+      { \exp_last_unbraced:Ne \use_i:nn { \seq_item:Nn \l_@@_so_seq { 1 } } }
+    \tl_set:Ne #2
+      { \exp_last_unbraced:Ne \use_i:nn { \seq_item:Nn \l_@@_so_seq { -1 } } }
+    \tl_set:Ne #2 { \@@_sub:nn #2 #1 }
+    \@@_tidy:N #2
+  }
+\cs_new_protected:Npn \@@_dv_round:
+  {
+    \@@_dv_numbers:n
+      {
+        \@@_number:nnN { round-to } { {n}{1}{1} } \l_@@_dv_b_tl
+        \fp_compare:nNnTF { \@@_fp:V \l_@@_dv_b_tl } > { 0 }
+          {
+            \@@_dv_each:n
+              {
+                \tl_set:Ne \l_@@_dv_a_tl
+                  {
+                    \@@_mul:nn \l_@@_dv_b_tl
+                      { {n} { \@@_dv_nearest: } { 1 } }
+                  }
+              }
+          }
+          { \@@_bad:en { \tc_object_item:n { round-to } } { round-to } }
+      }
+  }
+% Halves go away from zero.
+\cs_new:Npn \@@_dv_nearest:
+  {
+    \fp_to_int:n
+      {
+        sign( \@@_fp:V \l_@@_dv_a_tl )
+        * floor( abs( \@@_fp:V \l_@@_dv_a_tl / \@@_fp:V \l_@@_dv_b_tl )
+            + 0.5 + 1e-12 )
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Cutting the ends}
+%
+%    \begin{macrocode}
+% The share |trim| of the items goes at each end, rounded down.
+\cs_new_protected:Npn \@@_dv_trim:
+  {
+    \@@_dv_numbers:n
+      {
+        \@@_quiet:n
+          { \@@_number:nnN { trim } { {n}{1}{10} } \l_@@_dv_b_tl }
+        \int_set:Nn \l_@@_dv_cut_int
+          {
+            \fp_to_int:n
+              {
+                floor( \@@_fp:V \l_@@_dv_b_tl * \l_@@_sum_int
+                  / \l_@@_scale_int + 1e-9 ) * \l_@@_scale_int
+              }
+          }
+        \bool_lazy_or:nnT
+          { \int_compare_p:nNn \l_@@_dv_cut_int < { 0 } }
+          {
+            \int_compare_p:nNn { 2 * \l_@@_dv_cut_int + 1 }
+              > { \l_@@_sum_int }
+          }
+          {
+            \@@_bad:en { \tc_object_item:n { trim } } { trim }
+          }
+        \int_zero:N \l_@@_run_int
+        \seq_clear:N \l_@@_it_seq
+        \seq_map_inline:Nn \l_@@_so_seq { \@@_dv_trim:nn ##1 }
+      }
+  }
+% What is left of one value, between the places of the two cuts.
+\cs_new_protected:Npn \@@_dv_trim:nn #1#2
+  {
+    \int_set:Nn \l_@@_dv_int
+      {
+        \int_min:nn { \l_@@_run_int + #2 }
+          { \l_@@_sum_int - \l_@@_dv_cut_int }
+        - \int_max:nn { \l_@@_run_int } { \l_@@_dv_cut_int }
+      }
+    \int_add:Nn \l_@@_run_int {#2}
+    \int_compare:nNnT \l_@@_dv_int > { 0 }
+      { \exp_args:Nne \@@_dv_row:nn {#1} { \int_use:N \l_@@_dv_int } }
+  }
+\cs_new_protected:Npn \@@_dv_outliers:
+  {
+    \@@_dv_numbers:n
+      {
+        \@@_sums:n { a , b }
+        \@@_quartiles:
+        \@@_fences:
+        \seq_clear:N \l_@@_it_seq
+        \seq_map_inline:Nn \l_@@_dv_seq { \@@_dv_usual:nn ##1 }
+      }
+  }
+\cs_new_protected:Npn \@@_dv_usual:nn #1#2
+  { \@@_if_usual:nT {#1} { \@@_it_put:nn {#1} {#2} } }
+%    \end{macrocode}
+%
+% \subsection{Joining}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_dv_merge:
+  {
+    \@@_items:nN { with } \l_@@_dv_part_seq
+    \seq_if_empty:NT \l_@@_dv_part_seq { \@@_bad:nn { } { with } }
+    \seq_map_inline:Nn \l_@@_dv_part_seq
+      {
+        \tl_set:Nn \l_@@_source_tl {##1}
+        \@@_source_check:nn {##1} { Dataset }
+        \tc_object_if_ok:T { \@@_dv_join: }
+      }
+    \seq_set_eq:NN \l_@@_it_seq \l_@@_dv_seq
+  }
+\cs_new_protected:Npn \@@_dv_join:
+  {
+    \str_if_eq:eeT { \@@_source_item:n { _decimal } } { true }
+      { \bool_set_true:N \l_@@_dec_bool }
+    \@@_source_take:nN { _items } \l_@@_it_seq
+    \seq_concat:NNN \l_@@_dv_seq \l_@@_dv_seq \l_@@_it_seq
+  }
+\cs_new_protected:Npn \@@_dv_append:
+  {
+    \@@_items:nN { with } \l_@@_dv_part_seq
+    \seq_if_empty:NT \l_@@_dv_part_seq { \@@_bad:nn { } { with } }
+    \seq_map_inline:Nn \l_@@_dv_part_seq
+      {
+        \@@_read:nN {##1} \l_@@_dv_a_tl
+        \@@_it_put:Vn \l_@@_dv_a_tl { {n}{1}{1} }
+      }
+  }
+% Every item on its own, for a table that must show them all.
+\cs_new_protected:Npn \@@_dv_expand:
+  {
+    \bool_set_true:N \l_@@_flat_bool
+    \bool_lazy_or:nnTF
+      { ! \int_compare_p:nNn \l_@@_scale_int = { 1 } }
+      { \int_compare_p:nNn \l_@@_sum_int > { 5000 } }
+      { \@@_bad:en { \tc_object_item:n { dataset } } { dataset } }
+      {
+        \seq_clear:N \l_@@_it_seq
+        \seq_map_inline:Nn \l_@@_dv_seq { \@@_dv_expand:nn ##1 }
+      }
+  }
+\cs_new_protected:Npn \@@_dv_expand:nn #1#2
+  {
+    \prg_replicate:nn { \use_ii:nnn #2 }
+      { \@@_it_put:nn {#1} { {n}{1}{1} } }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

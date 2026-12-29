@@ -9,7 +9,7 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | :--- | :--- |
 | fastgeo | xong, đã duyệt và gộp vào main |
 | fastfunc | mã xong, đang kiểm lượt cuối trên GitHub; sau đó gửi duyệt hình và cách viết |
-| faststat | đang làm: có bản nháp phần tính và phần vẽ, chưa biên dịch thử |
+| faststat | đang làm: năm đối tượng đã viết xong, đang biên dịch thử trên GitHub |
 | fastprob | chưa bắt đầu |
 | fastgraph | chưa bắt đầu |
 | fastlinalg | chưa bắt đầu |
@@ -203,3 +203,58 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | Kiểu nhập (2/2) | `trace`, `optimize` | không |
 | Trường kết quả (7/7) | `points`, `value`, `at`, `max`, `min`, `max-at`, `min-at` | không |
 | Giá trị của goal (3/3) | `max`, `min`, `both` | không |
+
+## `Stat…Dataset`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (8/8) | `values`, `frequencies`, `relative`, `cumulative`, `range`, `random-rows`, `derive`, `grouped` | không |
+| Trường kết quả (40/40) | `n`, `values`, `freqs`, `relative`, `cumulative`, `mean`, `median`, `modes`, `variance`, `sample-variance`, `sd`, `cv`, `quartiles`, `deciles`, `percentiles`, `quantile`, `trimmed-mean`, `fences`, `outliers`, `count-at`, `freq-at`, `sum`, `sum-squares`, `sum-dev-squares`, `min`, `max`, `range`, `iqr`, `mean-abs-dev`, `geometric-mean`, `harmonic-mean`, `skewness`, `kurtosis`, `standard-error`, `quartile-coefficient`, `sample-sd`, `sample-cv`, `outlier-count`, `steps`, `median-abs-dev` | không |
+| Giá trị của op (15/15) | `filter`, `slice`, `sort`, `map`, `linear`, `center`, `standardize`, `min-max`, `trim`, `trim-outliers`, `top`, `merge`, `append`, `expand`, `round` | không |
+| Giá trị của sort (6/6) | `none`, `ascending`, `descending`, `most-frequent`, `least-frequent`, `alphabetical` | không |
+| Giá trị của quantile-method (3/3) | `school`, `inclusive`, `exclusive` | không |
+| Giá trị của view (7/7) | `bars`, `pie`, `box`, `points`, `ogive`, `cdf`, `table` | không |
+| Giá trị của by (3/3) | `frequency`, `relative`, `cumulative` | không |
+| Giá trị của outlier-method (2/2) | `iqr`, `z-score` | không |
+| Giá trị của pick (4/4) | `highest`, `lowest`, `most-frequent`, `least-frequent` | không |
+| Khóa vẽ (2/2) | `view`, `by` | không |
+
+## `Stat…Grouped`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (8/8) | `frequencies`, `relative`, `cumulative`, `density`, `midpoints`, `uniform`, `group`, `rebin` | không |
+| Trường kết quả (30/30) | `n`, `lowers`, `uppers`, `midpoints`, `widths`, `freqs`, `relative`, `cumulative`, `densities`, `percents`, `mean`, `median`, `modal-class`, `variance`, `sd`, `quartiles`, `deciles`, `percentiles`, `quantile`, `quartile-class`, `range`, `iqr`, `cv`, `sample-variance`, `sample-sd`, `is-contiguous`, `is-equal-width`, `steps`, `min`, `max` | không |
+| Giá trị của closed (2/2) | `left`, `right` | không |
+| Giá trị của view (4/4) | `histogram`, `polygon`, `ogive`, `table` | không |
+| Giá trị của by (5/5) | `frequency`, `relative`, `cumulative`, `cumulative-relative`, `density` | không |
+| Giá trị của bin-rule (5/5) | `sturges`, `rice`, `scott`, `freedman-diaconis`, `equal-count` | không |
+| Khóa vẽ (2/2) | `view`, `by` | không |
+
+## `Stat…Bivariate`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (3/3) | `pairs`, `datasets`, `derive` | không |
+| Trường kết quả (25/25) | `n`, `mean-x`, `mean-y`, `var-x`, `var-y`, `sd-x`, `sd-y`, `covariance`, `corr`, `slope`, `intercept`, `predicted`, `residuals`, `x-vals`, `y-vals`, `sum-x`, `sum-squares-x`, `sample-covariance`, `r-squared`, `equation`, `steps`, `sample-var-x`, `sample-var-y`, `sample-sd-x`, `sample-sd-y` | không |
+| Giá trị của view (2/2) | `scatter`, `regression` | không |
+| Khóa vẽ (1/1) | `view` | không |
+
+## `Stat…Contingency`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (1/1) | `counts` | không |
+| Trường kết quả (12/12) | `total`, `cells`, `row-totals`, `col-totals`, `expected`, `row-profile`, `col-profile`, `slice`, `chi-square`, `cramers-v`, `steps`, `cell-probs` | không |
+| Giá trị của view (2/2) | `table`, `bars` | không |
+| Khóa vẽ (1/1) | `view` | không |
+
+## `Stat…Series`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (3/3) | `single`, `multiple`, `derive` | không |
+| Trường kết quả (7/7) | `values`, `labels`, `growth`, `growth-rate`, `mean`, `total`, `average-growth-rate` | không |
+| Giá trị của op (4/4) | `append`, `slice`, `concat`, `pick` | không |
+| Giá trị của view (4/4) | `lines`, `bars`, `stacked`, `table` | không |
+| Khóa vẽ (1/1) | `view` | không |

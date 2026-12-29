@@ -4,24 +4,23 @@
 %
 % \begin{documentation}
 %
-% \section{Grouped: grouped frequency data}
+% \section{Grouped}
 %
-% A |Grouped| computes midpoints, widths, total count, mean, interpolated
-% median, modal class, variance, and standard deviation for binned data.
+% A sample known by its classes. The midpoints stand for the values in the
+% sums; a place is found on the line between the two ends of its class.
 %
 % \begin{function}{\faststat_grouped_define:}
 %   \begin{syntax}
 %     \cs{faststat_grouped_define:}
 %   \end{syntax}
-%   Stores |bins| and |freqs|. Not expandable.
+%   Stores the keys that were written. Not expandable.
 % \end{function}
 %
 % \begin{function}{\faststat_grouped_solve:}
 %   \begin{syntax}
 %     \cs{faststat_grouped_solve:}
 %   \end{syntax}
-%   Computes |n|, |midpoints|, |widths|, |mean|, |median|,
-%   |modal-class|, |variance|, and |sd|. Not expandable.
+%   Makes the classes and computes every field. Not expandable.
 % \end{function}
 %
 % \end{documentation}
@@ -33,158 +32,354 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=faststat>
-\tl_new:N \l_@@_gp_bs_tl
-\tl_new:N \l_@@_gp_fs_tl
-\tl_new:N \l_@@_gp_tmp_tl
-\tl_new:N \l_@@_gp_mc_tl
-\seq_new:N \l_@@_gp_bs_seq
-\seq_new:N \l_@@_gp_fs_seq
-\seq_new:N \l_@@_gp_lo_seq
-\seq_new:N \l_@@_gp_md_seq
+\seq_new:N \l_@@_gp_seq
 \seq_new:N \l_@@_gp_wd_seq
-\seq_new:N \l_@@_gp_dn_seq
-\seq_new:N \l_@@_gp_mt_seq
-\fp_new:N \l_@@_gp_n_fp
-\fp_new:N \l_@@_gp_lo_fp
-\fp_new:N \l_@@_gp_hi_fp
-\fp_new:N \l_@@_gp_sum_fp
-\fp_new:N \l_@@_gp_mn_fp
-\fp_new:N \l_@@_gp_var_fp
-\fp_new:N \l_@@_gp_sd_fp
-\fp_new:N \l_@@_gp_med_fp
-\fp_new:N \l_@@_gp_cum_fp
-\fp_new:N \l_@@_gp_mf_fp
-\fp_new:N \l_@@_gp_f_fp
-\bool_new:N \l_@@_gp_done_bool
-\regex_const:Nn \c_@@_gp_bin_regex
-  { \A (?: \[ | \( ) ( [+\-]? \d+ (?: \. \d+ )? ) [,;]
-    ( [+\-]? \d+ (?: \. \d+ )? ) (?: \] | \) ) \Z }
-\regex_const:Nn \c_@@_gp_all_regex
-  { (?: \[ | \( ) [^\]\)]+ (?: \] | \) ) }
-\cs_new_protected:Npn \faststat_grouped_define:
-  {
-    \tc_key_get:nN { bins } \l_@@_gp_bs_tl
-    \tc_object_put:nV { bins } \l_@@_gp_bs_tl
-    \tc_key_get:nN { freqs } \l_@@_gp_fs_tl
-    \tc_object_put:nV { freqs } \l_@@_gp_fs_tl
-  }
+\tl_new:N \l_@@_gp_tl
+\tl_new:N \l_@@_gp_a_tl
+\tl_new:N \l_@@_gp_b_tl
+\tl_new:N \l_@@_gp_c_tl
+\int_new:N \l_@@_gp_int
+\int_new:N \l_@@_gp_n_int
+\bool_new:N \l_@@_same_bool
+\bool_new:N \l_@@_joined_bool
+\cs_new_protected:Npn \faststat_grouped_define: { \tc_object_copy: }
 \cs_new_protected:Npn \faststat_grouped_solve:
   {
-    \@@_gp_read:
-    \bool_if:NT \l_@@_rd_ok_bool { \@@_gp_finish: }
-  }
-% The classes: lower ends, widths, midpoints and frequencies. They must
-% follow each other without overlap, and hold some data.
-\cs_new_protected:Npn \@@_gp_read:
-  {
-    \bool_set_true:N \l_@@_rd_ok_bool
-    \tl_set:Ne \l_@@_gp_bs_tl { \tc_object_item:n { bins } }
-    \regex_extract_all:NVN \c_@@_gp_all_regex
-      \l_@@_gp_bs_tl \l_@@_gp_bs_seq
-    \@@_rd_list:nN { freqs } \l_@@_gp_fs_seq
-    \clist_map_inline:nn { lo , md , wd , dn }
-      { \seq_clear:c { l_@@_gp_ ##1 _seq } }
-    \fp_zero:N \l_@@_gp_n_fp
-    \fp_zero:N \l_@@_gp_sum_fp
-    \fp_set:Nn \l_@@_gp_mf_fp { -1 }
-    \fp_set:Nn \l_@@_gp_hi_fp { -inf }
-    \int_compare:nNnTF { \seq_count:N \l_@@_gp_bs_seq }
-      = { \seq_count:N \l_@@_gp_fs_seq }
+    \clist_map_inline:nn { dec , rel , right , last }
+      { \bool_set_false:c { l_@@_ ##1 _bool } }
+    \tl_clear:N \l_@@_total_tl
+    \@@_cl_closed:
+    \str_if_eq:eeT { \tc_object_item:n { close-last } } { true }
+      { \bool_set_true:N \l_@@_last_bool }
+    \str_case_e:nn { \tc_object_form: }
       {
-        \seq_map_pairwise_function:NNN \l_@@_gp_bs_seq \l_@@_gp_fs_seq
-          \@@_gp_class:nn
-        \fp_compare:nNnF \l_@@_gp_n_fp > { 0 }
-          { \@@_rd_fail:nn { } { freqs } }
-      }
-      { \@@_rd_fail:nn { } { bins } }
-  }
-\cs_new_protected:Npn \@@_gp_class:nn #1#2
-  {
-    \tl_set:Nn \l_@@_gp_tmp_tl {#1}
-    \regex_replace_all:nnN { \s+ } { } \l_@@_gp_tmp_tl
-    \regex_extract_once:NVNTF \c_@@_gp_bin_regex
-      \l_@@_gp_tmp_tl \l_@@_gp_mt_seq
-      {
-        \fp_set:Nn \l_@@_gp_lo_fp { \seq_item:Nn \l_@@_gp_mt_seq { 2 } }
-        \fp_set:Nn \l_@@_gp_f_fp {#2}
-        \bool_lazy_or:nnT
-          { \fp_compare_p:nNn \l_@@_gp_lo_fp < \l_@@_gp_hi_fp }
-          { \fp_compare_p:nNn \l_@@_gp_f_fp < { 0 } }
-          { \@@_rd_fail:nn {#1} { bins } }
-        \fp_set:Nn \l_@@_gp_hi_fp { \seq_item:Nn \l_@@_gp_mt_seq { 3 } }
-        \fp_compare:nNnTF \l_@@_gp_hi_fp > \l_@@_gp_lo_fp
-          { \@@_gp_class: }
-          { \@@_rd_fail:nn {#1} { bins } }
-      }
-      { \@@_rd_fail:nn {#1} { bins } }
-  }
-% The modal class has the greatest density, which is the tallest bar of
-% the histogram.
-\cs_new_protected:Npn \@@_gp_class:
-  {
-    \seq_put_right:Ne \l_@@_gp_lo_seq { \fp_use:N \l_@@_gp_lo_fp }
-    \seq_put_right:Ne \l_@@_gp_md_seq
-      { \fp_eval:n { round ( ( \l_@@_gp_lo_fp + \l_@@_gp_hi_fp ) / 2 , 6 ) } }
-    \seq_put_right:Ne \l_@@_gp_wd_seq
-      { \fp_eval:n { round ( \l_@@_gp_hi_fp - \l_@@_gp_lo_fp , 6 ) } }
-    \fp_add:Nn \l_@@_gp_n_fp { \l_@@_gp_f_fp }
-    \fp_add:Nn \l_@@_gp_sum_fp
-      { \l_@@_gp_f_fp * ( \l_@@_gp_lo_fp + \l_@@_gp_hi_fp ) / 2 }
-    \fp_set:Nn \l_@@_gp_f_fp
-      { \l_@@_gp_f_fp / ( \l_@@_gp_hi_fp - \l_@@_gp_lo_fp ) }
-    \seq_put_right:Ne \l_@@_gp_dn_seq { \fp_use:N \l_@@_gp_f_fp }
-    \fp_compare:nNnT \l_@@_gp_f_fp > \l_@@_gp_mf_fp
-      {
-        \fp_set_eq:NN \l_@@_gp_mf_fp \l_@@_gp_f_fp
-        \tl_set_eq:NN \l_@@_gp_mc_tl \l_@@_gp_tmp_tl
-      }
-  }
-\cs_new_protected:Npn \@@_gp_finish:
-  {
-    \fp_set:Nn \l_@@_gp_mn_fp { \l_@@_gp_sum_fp / \l_@@_gp_n_fp }
-    \fp_zero:N \l_@@_gp_var_fp
-    \fp_zero:N \l_@@_gp_cum_fp
-    \bool_set_false:N \l_@@_gp_done_bool
-    \int_step_inline:nn { \seq_count:N \l_@@_gp_bs_seq }
-      {
-        \fp_set:Nn \l_@@_gp_f_fp { \seq_item:Nn \l_@@_gp_fs_seq {##1} }
-        \fp_set:Nn \l_@@_gp_hi_fp { \seq_item:Nn \l_@@_gp_md_seq {##1} }
-        \fp_add:Nn \l_@@_gp_var_fp
-          { \l_@@_gp_f_fp * ( \l_@@_gp_hi_fp - \l_@@_gp_mn_fp )^2 }
-        \bool_if:NF \l_@@_gp_done_bool
+        { frequencies } { \@@_cl_bins: \@@_cl_freqs:n { freqs } }
+        { relative }
           {
-            \fp_compare:nT
-              { \l_@@_gp_cum_fp + \l_@@_gp_f_fp >= \l_@@_gp_n_fp / 2 }
+            \@@_cl_bins: \@@_cl_freqs:n { relative-freqs } \@@_gp_share:
+          }
+        { cumulative } { \@@_cl_bins: \@@_cl_cumulative: }
+        { density }
+          {
+            \@@_cl_bins:
+            \tc_object_if_ok:T { \@@_cl_densities: }
+            \tc_key_if_given:nT { n } { \@@_gp_share: }
+          }
+        { midpoints } { \@@_cl_midpoints: }
+        { uniform } { \@@_cl_uniform: }
+        { group } { \@@_cl_group: }
+        { rebin } { \@@_cl_rebin: }
+      }
+    \tc_object_if_ok:T { \@@_gp_table: }
+    \tc_object_if_ok:T { \@@_unit: \@@_gp_classes: \@@_gp_numbers: }
+    \tc_object_if_ok:T { \@@_ds_store: \@@_gp_store: }
+  }
+\cs_new_protected:Npn \@@_gp_share:
+  {
+    \bool_set_true:N \l_@@_rel_bool
+    \@@_number:nnN { n } { } \l_@@_total_tl
+  }
+\cs_new_protected:Npn \@@_gp_store:
+  {
+    \@@_keep:nN { _lowers } \l_@@_lo_seq
+    \@@_keep:nN { _uppers } \l_@@_up_seq
+    \tc_object_put:ne { _right } { \bool_to_str:N \l_@@_right_bool }
+    \tc_object_put:ne { _last } { \bool_to_str:N \l_@@_last_bool }
+  }
+% The midpoints and the frequencies are the items of a sample in which
+% every class keeps its own row.
+\cs_new_protected:Npn \@@_gp_table:
+  {
+    \seq_clear:N \l_@@_it_seq
+    \int_set:Nn \l_@@_gp_n_int { \seq_count:N \l_@@_lo_seq }
+    \int_step_inline:nn { \l_@@_gp_n_int }
+      {
+        \@@_it_put:ee { \@@_cl_middle:n {##1} }
+          { \seq_item:Nn \l_@@_fr_seq {##1} }
+      }
+    \bool_set_true:N \l_@@_flat_bool
+    \@@_table:n { freqs }
+  }
+% The scaled frequency of the class |#1|.
+\cs_new:Npn \@@_gp_weight:n #1
+  { \exp_last_unbraced:Ne \use_ii:nn { \seq_item:Nn \l_@@_tb_seq {#1} } }
+\cs_new:Npn \@@_gp_density:n #1
+  { \@@_div:nn { \@@_gp_share:n {#1} } { \@@_cl_width:n {#1} } }
+\cs_new:Npn \@@_gp_share:n #1
+  {
+    \tl_if_empty:NTF \l_@@_unit_tl
+      { \@@_ratio:n { \@@_gp_weight:n {#1} } }
+      { \exp_args:Ne \@@_freq:n { \@@_gp_weight:n {#1} } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Rows}
+%
+%    \begin{macrocode}
+% One value of every class: |#2| is a function with the class number.
+\cs_new_protected:Npn \@@_gp_row:nN #1#2
+  {
+    \seq_clear:N \l_@@_gp_seq
+    \int_step_inline:nn { \l_@@_gp_n_int }
+      {
+        \tl_set:Ne \l_@@_gp_tl { #2 {##1} }
+        \@@_tidy:N \l_@@_gp_tl
+        \seq_put_right:NV \l_@@_gp_seq \l_@@_gp_tl
+      }
+    \@@_put_seq:nN {#1} \l_@@_gp_seq
+  }
+\cs_new:Npn \@@_gp_ratio:n #1 { \@@_ratio:n { \@@_gp_weight:n {#1} } }
+\cs_new:Npn \@@_gp_percent:n #1
+  { \@@_mul:nn { {n}{100}{1} } { \@@_gp_ratio:n {#1} } }
+\cs_new:Npn \@@_gp_freq:n #1
+  { \exp_args:Ne \@@_freq:n { \@@_gp_weight:n {#1} } }
+\cs_new_protected:Npn \@@_gp_classes:
+  {
+    \@@_put:nn { n } { \l_@@_total_tl }
+    \@@_put_seq:nN { lowers } \l_@@_lo_seq
+    \@@_put_seq:nN { uppers } \l_@@_up_seq
+    \@@_gp_row:nN { midpoints } \@@_cl_middle:n
+    \@@_gp_row:nN { widths } \@@_cl_width:n
+    \seq_set_eq:NN \l_@@_gp_wd_seq \l_@@_gp_seq
+    \@@_gp_row:nN { relative } \@@_gp_ratio:n
+    \@@_gp_row:nN { percents } \@@_gp_percent:n
+    \@@_gp_row:nN { densities } \@@_gp_density:n
+    \tl_if_empty:NTF \l_@@_unit_tl
+      { \@@_put_none:n { freqs , cumulative } }
+      {
+        \@@_gp_row:nN { freqs } \@@_gp_freq:n
+        \int_zero:N \l_@@_run_int
+        \seq_clear:N \l_@@_de_seq
+        \seq_map_inline:Nn \l_@@_tb_seq { \@@_de_running:nn ##1 }
+        \@@_put_seq:nN { cumulative } \l_@@_de_seq
+      }
+    \@@_gp_shape:
+    \@@_put:nn { min } { \seq_item:Nn \l_@@_lo_seq { 1 } }
+    \@@_put:nn { max } { \seq_item:Nn \l_@@_up_seq { -1 } }
+    \@@_put:nn { range }
+      {
+        \@@_sub:nn { \seq_item:Nn \l_@@_up_seq { -1 } }
+          { \seq_item:Nn \l_@@_lo_seq { 1 } }
+      }
+  }
+% Whether the classes touch and are equally wide.
+\cs_new_protected:Npn \@@_gp_shape:
+  {
+    \bool_set_true:N \l_@@_same_bool
+    \bool_set_true:N \l_@@_joined_bool
+    \int_step_inline:nnn { 2 } { \l_@@_gp_n_int }
+      {
+        \str_if_eq:eeF { \seq_item:Nn \l_@@_gp_wd_seq {##1} }
+          { \seq_item:Nn \l_@@_gp_wd_seq { 1 } }
+          { \bool_set_false:N \l_@@_same_bool }
+        \str_if_eq:eeF { \seq_item:Nn \l_@@_lo_seq {##1} }
+          { \seq_item:Nn \l_@@_up_seq { ##1 - 1 } }
+          { \bool_set_false:N \l_@@_joined_bool }
+      }
+    \tc_object_put:ne { is-equal-width } { \bool_to_str:N \l_@@_same_bool }
+    \tc_object_put:ne { is-contiguous }
+      { \bool_to_str:N \l_@@_joined_bool }
+  }
+% A class as an interval.
+\cs_new:Npn \@@_gp_class:n #1
+  {
+    \bool_lazy_and:nnTF { \l_@@_right_bool }
+      { ! \@@_gp_edge_p:nn {#1} { 1 } } { ( } { [ }
+    \@@_show:e { \seq_item:Nn \l_@@_lo_seq {#1} } ,
+    \@@_show:e { \seq_item:Nn \l_@@_up_seq {#1} }
+    \bool_lazy_or:nnTF { \l_@@_right_bool }
+      { \@@_gp_edge_p:nn {#1} { \l_@@_gp_n_int } } { ] } { ) }
+  }
+\prg_new_conditional:Npnn \@@_gp_edge:nn #1#2 { p }
+  {
+    \bool_lazy_and:nnTF { \l_@@_last_bool }
+      { \int_compare_p:nNn {#1} = {#2} }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+%    \end{macrocode}
+%
+% \subsection{Numbers of a grouped sample}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_gp_numbers:
+  {
+    \@@_sums:n { a , b }
+    \@@_put:nn { mean } { \l_@@_mean_tl }
+    \@@_put:nn { variance } { \l_@@_var_tl }
+    \@@_put:nn { sd } { \l_@@_sd_tl }
+    \@@_de_cv:nN { cv } \l_@@_sd_tl
+    \@@_put_none:n { sample-variance , sample-sd }
+    \int_compare:nNnT { \@@_size: } > { 1 }
+      {
+        \tl_set:Ne \l_@@_gp_a_tl
+          {
+            \@@_mul:nn \l_@@_var_tl
+              { \@@_rat:nn { \@@_size: } { \int_eval:n { \@@_size: - 1 } } }
+          }
+        \@@_put:nn { sample-variance } { \l_@@_gp_a_tl }
+        \@@_root:nN { \l_@@_gp_a_tl } \l_@@_gp_b_tl
+        \@@_put:nn { sample-sd } { \l_@@_gp_b_tl }
+      }
+    \@@_gp_mode:
+    \@@_gp_quartiles:
+    \@@_gp_levels:nn { deciles } { 10 }
+    \@@_gp_levels:nn { percentiles } { 100 }
+    \@@_gp_at:
+    \@@_gp_steps:
+  }
+% The place of the level |#1/#2|. The number of its class stays in
+% |gp|.
+\cs_new_protected:Npn \@@_gp_quantile:nnN #1#2#3
+  {
+    \int_zero:N \l_@@_run_int
+    \int_set:Nn \l_@@_goal_int { \l_@@_sum_int * #1 }
+    \int_zero:N \l_@@_gp_int
+    \seq_map_inline:Nn \l_@@_tb_seq { \@@_gp_quantile:nnNnn {#1} {#2} #3 ##1 }
+  }
+\cs_generate_variant:Nn \@@_gp_quantile:nnN { nnc }
+\cs_new_protected:Npn \@@_gp_quantile:nnNnn #1#2#3#4#5
+  {
+    \int_incr:N \l_@@_gp_int
+    \int_compare:nNnF { ( \l_@@_run_int + #5 ) * #2 } < \l_@@_goal_int
+      {
+        \int_compare:nNnT {#5} > { 0 }
+          {
+            \tl_set:Ne #3
               {
-                \fp_set:Nn \l_@@_gp_med_fp
+                \@@_add:nn { \seq_item:Nn \l_@@_lo_seq { \l_@@_gp_int } }
                   {
-                    \seq_item:Nn \l_@@_gp_lo_seq {##1}
-                    + ( ( \l_@@_gp_n_fp / 2 - \l_@@_gp_cum_fp )
-                        / \l_@@_gp_f_fp )
-                      * \seq_item:Nn \l_@@_gp_wd_seq {##1}
+                    \@@_mul:nn
+                      { \seq_item:Nn \l_@@_gp_wd_seq { \l_@@_gp_int } }
+                      {
+                        \@@_rat:nn
+                          {
+                            \int_eval:n
+                              { \l_@@_goal_int - \l_@@_run_int * #2 }
+                          }
+                          { \int_eval:n { #5 * #2 } }
+                      }
                   }
-                \bool_set_true:N \l_@@_gp_done_bool
+              }
+            \seq_map_break:
+          }
+      }
+    \int_add:Nn \l_@@_run_int {#5}
+  }
+\cs_new_protected:Npn \@@_gp_quartiles:
+  {
+    \seq_clear:N \l_@@_gp_seq
+    \clist_map_inline:nn { {1}{a} , {2}{b} , {3}{c} }
+      { \@@_gp_quartile:nn ##1 }
+    \@@_put:nn { median } { \l_@@_qb_tl }
+    \@@_put_three:
+    \tl_set:Ne \l_@@_gp_tl { \seq_use:Nn \l_@@_gp_seq { , ~ } }
+    \tc_object_put:nV { quartile-class } \l_@@_gp_tl
+    \@@_put:nn { iqr } { \@@_sub:nn \l_@@_qc_tl \l_@@_qa_tl }
+  }
+\cs_new_protected:Npn \@@_gp_quartile:nn #1#2
+  {
+    \@@_gp_quantile:nnc {#1} { 4 } { l_@@_q #2 _tl }
+    \seq_put_right:Ne \l_@@_gp_seq
+      { \exp_args:Ne \@@_gp_class:n { \int_use:N \l_@@_gp_int } }
+  }
+\cs_new_protected:Npn \@@_gp_levels:nn #1#2
+  {
+    \seq_clear:N \l_@@_gp_seq
+    \int_step_inline:nn { #2 - 1 }
+      {
+        \@@_gp_quantile:nnN {##1} {#2} \l_@@_gp_tl
+        \seq_put_right:NV \l_@@_gp_seq \l_@@_gp_tl
+      }
+    \@@_put_seq:nN {#1} \l_@@_gp_seq
+  }
+\cs_new_protected:Npn \@@_gp_at:
+  {
+    \@@_put_none:n { quantile }
+    \@@_quiet:n { \@@_number:nnN { at } { } \l_@@_gp_tl }
+    \tl_if_empty:NF \l_@@_gp_tl
+      {
+        \bool_lazy_and:nnTF
+          { \fp_compare_p:nNn { \@@_fp:V \l_@@_gp_tl } > { 0 } }
+          { \fp_compare_p:nNn { \@@_fp:V \l_@@_gp_tl } < { 1 } }
+          { \exp_after:wN \@@_gp_at:nnn \l_@@_gp_tl }
+          { \@@_bad:en { \tc_object_item:n { at } } { at } }
+      }
+  }
+\cs_new_protected:Npn \@@_gp_at:nnn #1#2#3
+  {
+    \@@_gp_quantile:nnN {#2} {#3} \l_@@_gp_a_tl
+    \@@_put:nn { quantile } { \l_@@_gp_a_tl }
+  }
+%    \end{macrocode}
+%
+% \subsection{Mode}
+%
+%    \begin{macrocode}
+% The modal class has the greatest density, which is the tallest bar of
+% the histogram. The mode divides it by the steps to both neighbours.
+\cs_new_protected:Npn \@@_gp_mode:
+  {
+    \int_zero:N \l_@@_gp_int
+    \fp_set:Nn \l_@@_de_fp { -1 }
+    \int_step_inline:nn { \l_@@_gp_n_int }
+      {
+        \fp_compare:nNnT { \@@_fp:e { \@@_gp_density:n {##1} } }
+          > \l_@@_de_fp
+          {
+            \fp_set:Nn \l_@@_de_fp { \@@_fp:e { \@@_gp_density:n {##1} } }
+            \int_set:Nn \l_@@_gp_int {##1}
+          }
+      }
+    \tl_set:Ne \l_@@_gp_tl
+      { \exp_args:Ne \@@_gp_class:n { \int_use:N \l_@@_gp_int } }
+    \tc_object_put:nV { modal-class } \l_@@_gp_tl
+    \tl_set:Ne \l_@@_gp_a_tl { \@@_gp_step:n { \l_@@_gp_int - 1 } }
+    \tl_set:Ne \l_@@_gp_b_tl { \@@_gp_step:n { \l_@@_gp_int + 1 } }
+    \tl_set:Ne \l_@@_gp_c_tl { \@@_add:nn \l_@@_gp_a_tl \l_@@_gp_b_tl }
+    \int_compare:nNnTF { \@@_sign:V \l_@@_gp_c_tl } = { 0 }
+      { \@@_put_none:n { mode } }
+      {
+        \@@_put:nn { mode }
+          {
+            \@@_add:nn { \seq_item:Nn \l_@@_lo_seq { \l_@@_gp_int } }
+              {
+                \@@_mul:nn { \@@_div:nn \l_@@_gp_a_tl \l_@@_gp_c_tl }
+                  { \seq_item:Nn \l_@@_gp_wd_seq { \l_@@_gp_int } }
               }
           }
-        \fp_add:Nn \l_@@_gp_cum_fp { \l_@@_gp_f_fp }
       }
-    \fp_set:Nn \l_@@_gp_var_fp { \l_@@_gp_var_fp / \l_@@_gp_n_fp }
-    \fp_set:Nn \l_@@_gp_sd_fp { sqrt ( \l_@@_gp_var_fp ) }
-    \tc_object_put:ne { n }
-      { \fp_eval:n { round ( \l_@@_gp_n_fp , 6 ) } }
-    \tc_object_put:ne { midpoints }
-      { \seq_use:Nn \l_@@_gp_md_seq { , } }
-    \tc_object_put:ne { widths }
-      { \seq_use:Nn \l_@@_gp_wd_seq { , } }
-    \tc_object_put:ne { mean }
-      { \fp_eval:n { round ( \l_@@_gp_mn_fp , 6 ) } }
-    \tc_object_put:ne { median }
-      { \fp_eval:n { round ( \l_@@_gp_med_fp , 6 ) } }
-    \tc_object_put:nV { modal-class } \l_@@_gp_mc_tl
-    \tc_object_put:ne { variance }
-      { \fp_eval:n { round ( \l_@@_gp_var_fp , 6 ) } }
-    \tc_object_put:ne { sd }
-      { \fp_eval:n { round ( \l_@@_gp_sd_fp , 6 ) } }
+  }
+\cs_new:Npn \@@_gp_step:n #1
+  {
+    \bool_lazy_or:nnTF
+      { \int_compare_p:nNn {#1} < { 1 } }
+      { \int_compare_p:nNn {#1} > { \l_@@_gp_n_int } }
+      { \@@_gp_density:n { \l_@@_gp_int } }
+      {
+        \@@_sub:nn { \@@_gp_density:n { \l_@@_gp_int } }
+          { \@@_gp_density:n {#1} }
+      }
+  }
+% The formulas of the mean and the median with the numbers in them.
+\cs_new_protected:Npn \@@_gp_steps:
+  {
+    \seq_clear:N \l_@@_de_seq
+    \seq_map_inline:Nn \l_@@_tb_seq
+      { \seq_put_right:Ne \l_@@_de_seq { \@@_de_product:nn ##1 } }
+    \@@_gp_quantile:nnN { 1 } { 2 } \l_@@_gp_a_tl
+    \tc_object_put:ne { steps }
+      {
+        mean ~ = ~ ( \seq_use:Nn \l_@@_de_seq { ~ + ~ } ) /
+          \int_use:N \l_@@_sum_int \c_space_tl = ~
+          \@@_show:V \l_@@_mean_tl , \c_space_tl
+        median ~ = ~
+          \@@_show:e { \seq_item:Nn \l_@@_lo_seq { \l_@@_gp_int } }
+          \c_space_tl + ~ ( \int_use:N \l_@@_sum_int / 2 ~ - ~
+          \int_use:N \l_@@_run_int ) /
+          \@@_gp_weight:n { \l_@@_gp_int } * \c_space_tl
+          \@@_show:e { \seq_item:Nn \l_@@_gp_wd_seq { \l_@@_gp_int } }
+          \c_space_tl = ~ \@@_show:V \l_@@_gp_a_tl
+      }
   }
 %</code>
 %    \end{macrocode}

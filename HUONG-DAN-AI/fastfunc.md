@@ -63,7 +63,7 @@ Lệnh: `\CalcSolveFunction`, `\CalcDrawFunction`.
 - `params`: Giá trị của các chữ khác biến, dạng tên: giá trị; ví dụ `params={m: 2}`
 - `domain`: tập xác định, viết bằng khoảng: [0, 4] hoặc (-infinity, 1) U (1, 3] (một trong `real`, `integer`); ví dụ `domain=real`
 - `at`: các giá trị x cần tính, ví dụ {-1, 0, 2}; ví dụ `at={-1, 0, 1, 2, 3}`
-- `view`: Cách trình bày hàm số: đồ thị, bảng biến thiên, bảng xét dấu hoặc bảng giá trị (một trong `graph`, `variation-table`, `sign-table`, `value-table`); ví dụ `view=variation-table`
+- `view`: Kiểu hình hoặc bảng; mỗi đối tượng có danh sách riêng (một trong `graph`, `variation-table`, `sign-table`, `value-table`); ví dụ `view=variation-table`
 - `show`: Các phần vẽ thêm, thay cho phần mặc định của đối tượng; none thì không vẽ phần nào; ví dụ `show={extrema, inflections, projections}`
 - `tangents-at`: Các hoành độ cần vẽ tiếp tuyến; ví dụ `tangents-at={0, 3/2}`
 - `between`: Hai đồ thị giới hạn hình phẳng, hoặc một đồ thị và trục Ox; ví dụ `between=d`

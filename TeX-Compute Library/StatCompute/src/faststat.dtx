@@ -9,15 +9,25 @@
 \DocInput{faststat.dtx}
 \DocInput{faststat-msg.dtx}
 \DocInput{faststat-common.dtx}
+\DocInput{faststat-common.dtx}
+\DocInput{faststat-sample.dtx}
+\DocInput{faststat-describe.dtx}
+\DocInput{faststat-derive.dtx}
+\DocInput{faststat-classes.dtx}
 \DocInput{faststat-dataset.dtx}
 \DocInput{faststat-grouped.dtx}
+\DocInput{faststat-bivariate.dtx}
 \DocInput{faststat-contingency.dtx}
+\DocInput{faststat-series.dtx}
 \DocInput{faststat-rv.dtx}
 \DocInput{faststat-api.dtx}
 \DocInput{faststat-draw.dtx}
+\DocInput{faststat-draw-common.dtx}
 \DocInput{faststat-draw-dataset.dtx}
 \DocInput{faststat-draw-grouped.dtx}
+\DocInput{faststat-draw-bivariate.dtx}
 \DocInput{faststat-draw-contingency.dtx}
+\DocInput{faststat-draw-series.dtx}
 \DocInput{faststat-draw-rv.dtx}
 \end{document}
 %</driver>
@@ -30,20 +40,30 @@
 %
 % \begin{documentation}
 %
-% Thống kê mô tả, dữ liệu ghép nhóm, bảng chéo, hồi quy và biến ngẫu nhiên
+% Thống kê mô tả, dữ liệu ghép nhóm, hồi quy, bảng hai chiều, dãy số liệu và biến ngẫu nhiên
 %
 % \section{Commands}
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{4.0cm}@{}}
 % Command & Group & Keys \\
-% \cs{StatDefineDataset} & N2 & id!, data!, weights, locale, on-error, preset \\
-% \cs{StatSolveDataset} & N3 & id!, data, weights, limit, locale, on-error, preset \\
-% \cs{StatDrawDataset} & N5 & id!, theme, style, locale, on-error, preset \\
-% \cs{StatDefineGrouped} & N2 & id!, bins!, freqs!, locale, on-error, preset \\
-% \cs{StatSolveGrouped} & N3 & id!, bins, freqs, limit, locale, on-error, preset \\
-% \cs{StatDrawGrouped} & N5 & id!, theme, style, locale, on-error, preset \\
-% \cs{StatDefineContingency} & N2 & id!, x-vals, y-vals, counts, locale, on-error, preset \\
-% \cs{StatSolveContingency} & N3 & id!, x-vals, y-vals, counts, limit, locale, on-error, preset \\
-% \cs{StatDrawContingency} & N5 & id!, theme, style, locale, on-error, preset \\
+% \cs{StatDefineDataset} & N2 & id!, data, weights, sort, quantile-method, at, outlier-method, pick, outlier-threshold, freq-table, relative-table, n, cumulative, relative, lower, upper, step-size, table, column, dataset, op, where, linear, expr, with, trim, sizes, round-to, grouped, locale, on-error, preset \\
+% \cs{StatSolveDataset} & N3 & id!, data, weights, sort, quantile-method, at, outlier-method, pick, outlier-threshold, freq-table, relative-table, n, cumulative, relative, lower, upper, step-size, table, column, dataset, op, where, linear, expr, with, trim, sizes, round-to, grouped, limit, locale, on-error, preset \\
+% \cs{StatDrawDataset} & N5 & id, data, weights, sort, quantile-method, at, outlier-method, pick, outlier-threshold, freq-table, relative-table, n, cumulative, relative, lower, upper, step-size, table, column, dataset, op, where, linear, expr, with, trim, sizes, round-to, grouped, view, by, show, show-values, theme, style, locale, on-error, preset \\
+% \cs{StatDefineGrouped} & N2 & id!, bins, freqs, closed, close-last, at, relative-freqs, n, cumulative-freqs, densities, midpoints, start, width, dataset, count, bin-rule, grouped, locale, on-error, preset \\
+% \cs{StatSolveGrouped} & N3 & id!, bins, freqs, closed, close-last, at, relative-freqs, n, cumulative-freqs, densities, midpoints, start, width, dataset, count, bin-rule, grouped, limit, locale, on-error, preset \\
+% \cs{StatDrawGrouped} & N5 & id, bins, freqs, closed, close-last, at, relative-freqs, n, cumulative-freqs, densities, midpoints, start, width, dataset, count, bin-rule, grouped, view, by, show, show-values, theme, style, locale, on-error, preset \\
+% \end{tabular}}\par\medskip
+%
+% {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{4.0cm}@{}}
+% Command & Group & Keys \\
+% \cs{StatDefineBivariate} & N2 & id!, x-vals, y-vals, weights, at, x-data, y-data, bivariate, x-map, y-map, locale, on-error, preset \\
+% \cs{StatSolveBivariate} & N3 & id!, x-vals, y-vals, weights, at, x-data, y-data, bivariate, x-map, y-map, limit, locale, on-error, preset \\
+% \cs{StatDrawBivariate} & N5 & id, x-vals, y-vals, weights, at, x-data, y-data, bivariate, x-map, y-map, view, show, theme, style, locale, on-error, preset \\
+% \cs{StatDefineContingency} & N2 & id!, counts, row-labels, col-labels, given, locale, on-error, preset \\
+% \cs{StatSolveContingency} & N3 & id!, counts, row-labels, col-labels, given, limit, locale, on-error, preset \\
+% \cs{StatDrawContingency} & N5 & id, counts, row-labels, col-labels, given, view, show-values, theme, style, locale, on-error, preset \\
+% \cs{StatDefineSeries} & N2 & id!, values, labels, columns, row-labels, series, op, with, locale, on-error, preset \\
+% \cs{StatSolveSeries} & N3 & id!, values, labels, columns, row-labels, series, op, with, limit, locale, on-error, preset \\
+% \cs{StatDrawSeries} & N5 & id, values, labels, columns, row-labels, series, op, with, view, show-values, theme, style, locale, on-error, preset \\
 % \cs{StatDefineRV} & N2 & id!, kind!, x-vals, y-vals, n, prob, locale, on-error, preset \\
 % \cs{StatSolveRV} & N3 & id!, kind, x-vals, y-vals, n, prob, limit, locale, on-error, preset \\
 % \cs{StatDrawRV} & N5 & id!, theme, style, locale, on-error, preset \\
@@ -52,22 +72,85 @@
 % \section{Keys}
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
 % Key & Type & Default & Meaning \\
+% at & int &  & Chỗ đang xét: giá trị cần tính pmf, cdf, sf; đỉnh của tam giác; hoặc điểm đặt nhãn \\
+% bin-rule & choice &  & Luật chọn số nhóm \\
 % bins & list<text> &  & Danh sách khoảng lớp cho dữ liệu ghép nhóm \\
+% bivariate & text &  & Mẫu hai biến nguồn đã giải (Bivariate) \\
+% by & choice &  & Đại lượng vẽ: tần số, tần số tương đối, tích lũy hoặc mật độ \\
+% close-last & bool &  & Nhóm ở biên lấy cả hai đầu mút \\
+% closed & choice &  & Đầu mút thuộc nhóm: trái hay phải \\
+% col-labels & list<text> &  & Nhãn hiển thị của các cột \\
+% column & text &  & Số thứ tự cột, hoặc tên cột ghi ở hàng đầu của bảng \\
+% columns & text &  & Nhiều dãy số, cách nhau bởi dấu chấm phẩy \\
+% count & int & 2 & Số lượng: biến cố (2 hoặc 3), hoặc số vạch, số cung của dấu \\
 % counts & text &  & Bảng số lượng theo hàng cách nhau bởi dấu chấm phẩy \\
-% data & list<real> &  & Mẫu dữ liệu số thực \\
+% cumulative & list<text> &  & Bảng tần số tích lũy, mỗi mục là giá trị: tần số tích lũy \\
+% cumulative-freqs & list<text> &  & Tần số tích lũy của từng nhóm \\
+% data & list<real> &  & Các số liệu: số, hoặc tên loại \\
+% dataset & text &  & Mẫu số liệu nguồn đã giải (Dataset) \\
+% densities & list<text> &  & Mật độ của từng nhóm \\
+% expr & text &  & Biểu thức đại số \\
+% freq-table & list<text> &  & Bảng tần số, mỗi mục là giá trị: tần số \\
 % freqs & list<real> &  & Tần số của từng khoảng lớp \\
+% \end{tabular}}\par\medskip
+%
+% {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
+% Key & Type & Default & Meaning \\
+% given & text &  & Biến cố điều kiện \\
+% grouped & text &  & Mẫu ghép nhóm nguồn đã giải (Grouped) \\
 % id & id &  & Tên đối tượng \\
 % kind & choice &  & Loại; mỗi đối tượng có danh sách riêng \\
+% labels & text &  & Nhãn các điểm: true, false, hoặc danh sách chữ \\
 % limit & int &  & Nâng giới hạn đầu vào có chủ ý (theo đối tượng) \\
+% linear & text &  & Hệ số biến đổi tuyến tính a, b cho aX+b \\
 % locale & choice & vi & Ngôn ngữ hiển thị và thông báo \\
+% lower & text &  & Cận dưới \\
+% midpoints & list<text> &  & Giá trị đại diện của từng nhóm \\
 % n & int &  & Số phần tử hoặc số phép thử \\
 % on-error & choice & error & Cách xử lý khi gặp lỗi \\
+% op & choice &  & Phép toán cần thực hiện \\
+% outlier-method & choice &  & Cách nhận ra giá trị ngoại lệ \\
+% outlier-threshold & text &  & Hệ số của khoảng tứ phân vị (1.5) hoặc ngưỡng z (3) của giá trị ngoại lệ \\
+% pick & choice &  & Chọn theo giá trị hay theo tần số \\
 % preset & text &  & Tên bộ thiết lập khóa đặt trước \\
 % prob & real &  & Xác suất thành công dạng số thực \\
+% quantile-method & choice &  & Cách tính tứ phân vị: sách giáo khoa, hoặc nội suy có hay không kể hai đầu \\
+% relative & bool &  & Số đã cho là tần số tương đối \\
+% \end{tabular}}\par\medskip
+%
+% {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
+% Key & Type & Default & Meaning \\
+% relative-freqs & list<text> &  & Tần số tương đối của từng nhóm \\
+% relative-table & list<text> &  & Bảng tần số tương đối, mỗi mục là giá trị: tần số tương đối \\
+% round-to & text &  & Làm tròn tới bội của số này \\
+% row-labels & list<text> &  & Nhãn hiển thị của các hàng \\
+% series & text &  & Dãy số liệu nguồn đã giải (Series) \\
+% show & text &  & Các phần vẽ thêm, thay cho phần mặc định của đối tượng; none thì không vẽ phần nào \\
+% show-values & bool &  & Có ghi số lên hình hay không \\
+% sizes & list<real> &  & Ba cạnh của hình hộp chữ nhật theo Ox, Oy, Oz \\
+% sort & choice &  & Thứ tự các giá trị \\
+% start & text &  & Đầu mút trái của nhóm thứ nhất \\
+% step-size & real &  & Bước tính số cho PTVP \\
 % style & map<text> &  & Ghi đè kiểu theo vai trò: {vai-trò = {khóa TikZ}} \\
+% table & text &  & Bảng số liệu thô, hàng cách nhau bởi dấu chấm phẩy \\
 % theme & text &  & Tên theme dùng khi vẽ \\
+% trim & text &  & Tỉ lệ số liệu bị cắt ở mỗi đầu \\
+% upper & text &  & Cận trên \\
+% values & list<rat> &  & Danh sách giá trị tham số khi vẽ họ đường \\
+% view & choice &  & Kiểu hình hoặc bảng; mỗi đối tượng có danh sách riêng \\
 % weights & list<real> &  & Trọng số hoặc tần số tương ứng với mẫu \\
+% where & text &  & Điều kiện của x, hoặc vị trí cần lấy như 2..5 \\
+% \end{tabular}}\par\medskip
+%
+% {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
+% Key & Type & Default & Meaning \\
+% width & text &  & Độ rộng của mỗi nhóm \\
+% with & text &  & Đối tượng, số liệu hoặc nhãn dùng cùng phép toán op \\
+% x-data & text &  & Mẫu số liệu cho biến x (Dataset) \\
+% x-map & text &  & Phép biến đổi của x \\
 % x-vals & list<real> &  & Danh sách giá trị biến x \\
+% y-data & text &  & Mẫu số liệu cho biến y (Dataset) \\
+% y-map & text &  & Phép biến đổi của y \\
 % y-vals & list<real> &  & Danh sách giá trị biến y \\
 % \end{tabular}}\par\medskip
 %
@@ -75,43 +158,141 @@
 % \subsection*{Dataset}
 % {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
 % Field & Type & Written by \\
-% n & int & \cs{StatSolveDataset} \\
+% n & real & \cs{StatSolveDataset} \\
+% values & text & \cs{StatSolveDataset} \\
+% freqs & list<real> & \cs{StatSolveDataset} \\
+% relative & list<real> & \cs{StatSolveDataset} \\
+% cumulative & list<real> & \cs{StatSolveDataset} \\
 % mean & real & \cs{StatSolveDataset} \\
 % median & real & \cs{StatSolveDataset} \\
-% modes & list<real> & \cs{StatSolveDataset} \\
+% modes & text & \cs{StatSolveDataset} \\
 % variance & real & \cs{StatSolveDataset} \\
+% sample-variance & real & \cs{StatSolveDataset} \\
 % sd & real & \cs{StatSolveDataset} \\
 % cv & real & \cs{StatSolveDataset} \\
 % quartiles & list<real> & \cs{StatSolveDataset} \\
+% deciles & list<real> & \cs{StatSolveDataset} \\
+% percentiles & list<real> & \cs{StatSolveDataset} \\
+% quantile & real & \cs{StatSolveDataset} \\
+% trimmed-mean & real & \cs{StatSolveDataset} \\
+% fences & list<real> & \cs{StatSolveDataset} \\
 % outliers & list<real> & \cs{StatSolveDataset} \\
+% count-at & real & \cs{StatSolveDataset} \\
+% freq-at & real & \cs{StatSolveDataset} \\
+% sum & real & \cs{StatSolveDataset} \\
+% sum-squares & real & \cs{StatSolveDataset} \\
+% sum-dev-squares & real & \cs{StatSolveDataset} \\
+% min & real & \cs{StatSolveDataset} \\
+% max & real & \cs{StatSolveDataset} \\
+% range & real & \cs{StatSolveDataset} \\
+% iqr & real & \cs{StatSolveDataset} \\
+% mean-abs-dev & real & \cs{StatSolveDataset} \\
+% geometric-mean & real & \cs{StatSolveDataset} \\
+% harmonic-mean & real & \cs{StatSolveDataset} \\
+% skewness & real & \cs{StatSolveDataset} \\
+% kurtosis & real & \cs{StatSolveDataset} \\
+% standard-error & real & \cs{StatSolveDataset} \\
+% quartile-coefficient & real & \cs{StatSolveDataset} \\
+% sample-sd & real & \cs{StatSolveDataset} \\
+% sample-cv & real & \cs{StatSolveDataset} \\
+% outlier-count & real & \cs{StatSolveDataset} \\
+% steps & text & \cs{StatSolveDataset} \\
+% median-abs-dev & real & \cs{StatSolveDataset} \\
 % \end{tabular}}
 %
 % \subsection*{Grouped}
 % {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
 % Field & Type & Written by \\
-% n & int & \cs{StatSolveGrouped} \\
+% n & real & \cs{StatSolveGrouped} \\
+% lowers & list<real> & \cs{StatSolveGrouped} \\
+% uppers & list<real> & \cs{StatSolveGrouped} \\
 % midpoints & list<real> & \cs{StatSolveGrouped} \\
 % widths & list<real> & \cs{StatSolveGrouped} \\
+% freqs & list<real> & \cs{StatSolveGrouped} \\
+% relative & list<real> & \cs{StatSolveGrouped} \\
+% cumulative & list<real> & \cs{StatSolveGrouped} \\
+% densities & list<real> & \cs{StatSolveGrouped} \\
+% percents & list<real> & \cs{StatSolveGrouped} \\
 % mean & real & \cs{StatSolveGrouped} \\
 % median & real & \cs{StatSolveGrouped} \\
+% mode & real & \cs{StatSolveGrouped} \\
 % modal-class & text & \cs{StatSolveGrouped} \\
 % variance & real & \cs{StatSolveGrouped} \\
 % sd & real & \cs{StatSolveGrouped} \\
+% quartiles & list<real> & \cs{StatSolveGrouped} \\
+% deciles & list<real> & \cs{StatSolveGrouped} \\
+% percentiles & list<real> & \cs{StatSolveGrouped} \\
+% quantile & real & \cs{StatSolveGrouped} \\
+% quartile-class & text & \cs{StatSolveGrouped} \\
+% range & real & \cs{StatSolveGrouped} \\
+% iqr & real & \cs{StatSolveGrouped} \\
+% cv & real & \cs{StatSolveGrouped} \\
+% sample-variance & real & \cs{StatSolveGrouped} \\
+% sample-sd & real & \cs{StatSolveGrouped} \\
+% is-contiguous & text & \cs{StatSolveGrouped} \\
+% is-equal-width & text & \cs{StatSolveGrouped} \\
+% steps & text & \cs{StatSolveGrouped} \\
+% min & real & \cs{StatSolveGrouped} \\
+% max & real & \cs{StatSolveGrouped} \\
+% \end{tabular}}
+%
+% \subsection*{Bivariate}
+% {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
+% Field & Type & Written by \\
+% n & real & \cs{StatSolveBivariate} \\
+% mean-x & real & \cs{StatSolveBivariate} \\
+% mean-y & real & \cs{StatSolveBivariate} \\
+% var-x & real & \cs{StatSolveBivariate} \\
+% var-y & real & \cs{StatSolveBivariate} \\
+% sd-x & real & \cs{StatSolveBivariate} \\
+% sd-y & real & \cs{StatSolveBivariate} \\
+% covariance & real & \cs{StatSolveBivariate} \\
+% corr & real & \cs{StatSolveBivariate} \\
+% slope & real & \cs{StatSolveBivariate} \\
+% intercept & real & \cs{StatSolveBivariate} \\
+% predicted & list<real> & \cs{StatSolveBivariate} \\
+% residuals & list<real> & \cs{StatSolveBivariate} \\
+% x-vals & list<real> & \cs{StatSolveBivariate} \\
+% y-vals & list<real> & \cs{StatSolveBivariate} \\
+% sum-x & real & \cs{StatSolveBivariate} \\
+% sum-squares-x & real & \cs{StatSolveBivariate} \\
+% sample-covariance & real & \cs{StatSolveBivariate} \\
+% r-squared & real & \cs{StatSolveBivariate} \\
+% equation & text & \cs{StatSolveBivariate} \\
+% steps & text & \cs{StatSolveBivariate} \\
+% sample-var-x & real & \cs{StatSolveBivariate} \\
+% sample-var-y & real & \cs{StatSolveBivariate} \\
+% sample-sd-x & real & \cs{StatSolveBivariate} \\
+% sample-sd-y & real & \cs{StatSolveBivariate} \\
 % \end{tabular}}
 %
 % \subsection*{Contingency}
 % {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
 % Field & Type & Written by \\
-% total & int & \cs{StatSolveContingency} \\
-% row-totals & list<int> & \cs{StatSolveContingency} \\
-% col-totals & list<int> & \cs{StatSolveContingency} \\
-% mean-x & real & \cs{StatSolveContingency} \\
-% mean-y & real & \cs{StatSolveContingency} \\
-% sd-x & real & \cs{StatSolveContingency} \\
-% sd-y & real & \cs{StatSolveContingency} \\
-% corr & real & \cs{StatSolveContingency} \\
-% slope & real & \cs{StatSolveContingency} \\
-% intercept & real & \cs{StatSolveContingency} \\
+% total & real & \cs{StatSolveContingency} \\
+% cells & text & \cs{StatSolveContingency} \\
+% row-totals & list<real> & \cs{StatSolveContingency} \\
+% col-totals & list<real> & \cs{StatSolveContingency} \\
+% expected & text & \cs{StatSolveContingency} \\
+% row-profile & text & \cs{StatSolveContingency} \\
+% col-profile & text & \cs{StatSolveContingency} \\
+% slice & list<real> & \cs{StatSolveContingency} \\
+% chi-square & real & \cs{StatSolveContingency} \\
+% cramers-v & real & \cs{StatSolveContingency} \\
+% steps & text & \cs{StatSolveContingency} \\
+% cell-probs & text & \cs{StatSolveContingency} \\
+% \end{tabular}}
+%
+% \subsection*{Series}
+% {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
+% Field & Type & Written by \\
+% values & list<real> & \cs{StatSolveSeries} \\
+% labels & list<text> & \cs{StatSolveSeries} \\
+% growth & list<real> & \cs{StatSolveSeries} \\
+% growth-rate & list<real> & \cs{StatSolveSeries} \\
+% mean & list<real> & \cs{StatSolveSeries} \\
+% total & list<real> & \cs{StatSolveSeries} \\
+% average-growth-rate & list<real> & \cs{StatSolveSeries} \\
 % \end{tabular}}
 %
 % \subsection*{RV}
@@ -145,7 +326,7 @@
 %<@@=faststat>
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesExplPackage{faststat}{@DATE@}{@VERSION@}
-  {Thống kê mô tả, dữ liệu ghép nhóm, bảng chéo, hồi quy và biến ngẫu nhiên}
+  {Thống kê mô tả, dữ liệu ghép nhóm, hồi quy, bảng hai chiều, dãy số liệu và biến ngẫu nhiên}
 \keys_define:nn { faststat }
   { draw .bool_gset:N = \g_@@_draw_bool }
 \ProcessKeyOptions [ faststat ]
@@ -155,9 +336,16 @@
 \tc_command_prefix:n { Stat }
 \file_input:n { faststat-msg.code.tex }
 \file_input:n { faststat-common.code.tex }
+\file_input:n { faststat-common.code.tex }
+\file_input:n { faststat-sample.code.tex }
+\file_input:n { faststat-describe.code.tex }
+\file_input:n { faststat-derive.code.tex }
+\file_input:n { faststat-classes.code.tex }
 \file_input:n { faststat-dataset.code.tex }
 \file_input:n { faststat-grouped.code.tex }
+\file_input:n { faststat-bivariate.code.tex }
 \file_input:n { faststat-contingency.code.tex }
+\file_input:n { faststat-series.code.tex }
 \file_input:n { faststat-rv.code.tex }
 \file_input:n { faststat-api.code.tex }
 \bool_if:NT \g_@@_draw_bool

@@ -1,6 +1,7 @@
 """Oracle của Contingency (faststat). Viết từ định nghĩa toán, không từ mã TeX (luật T11)."""
 import math
 import sys
+from fractions import Fraction as Fr
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
@@ -8,124 +9,81 @@ from oracle import Fail, cli  # noqa: E402
 
 OBJECT = "Contingency"
 COMMAND = "StatSolveContingency"
-FIELDS = ["total", "row-totals", "col-totals", "mean-x", "mean-y", "sd-x", "sd-y", "corr", "slope", "intercept"]
+FIELDS = ["total", "cells", "row-totals", "col-totals", "expected", "row-profile", "col-profile", "slice", "chi-square", "cramers-v", "cell-probs"]
+LIMIT = 100
+NO = "undefined"
 
 
-def _fmt(x):
-    v = round(x, 6)
-    if v == 0:
-        return "0"
-    s = f"{v:.6f}".rstrip("0").rstrip(".")
-    return "0" if s in ("", "-0") else s
+def text(v):
+    if isinstance(v, (Fr, int)):
+        return str(Fr(v))
+    return v if isinstance(v, str) else f"{v:.9g}"
 
 
-def _parse_floats(raw):
-    if isinstance(raw, (list, tuple)):
-        return [float(x) for x in raw]
-    return [float(x.strip()) for x in str(raw).split(",") if x.strip()]
+def row(vs):
+    return ", ".join(text(v) for v in vs)
 
 
-def solve(x_vals=None, y_vals=None, counts=None, **kwargs):
-    if x_vals is None:
-        x_vals = kwargs.get("x-vals")
-    if y_vals is None:
-        y_vals = kwargs.get("y-vals")
-    xs = _parse_floats(x_vals) if x_vals is not None else []
-    ys = _parse_floats(y_vals) if y_vals is not None else []
-    rows, known = [], True
-    if counts is not None and str(counts).strip():
-        rows = [[int(c) for c in line.split(",")] for line in str(counts).split(";")]
-        if len({len(r) for r in rows}) != 1 or min(min(r) for r in rows) < 0:
-            raise Fail("bad-input")
-        known = bool(xs) and bool(ys)
-        xs = xs or [float(i + 1) for i in range(len(rows))]
-        ys = ys or [float(j + 1) for j in range(len(rows[0]))]
-        if len(xs) != len(rows) or len(ys) != len(rows[0]):
-            raise Fail("bad-input")
-        pts = [(x, y, w) for x, r in zip(xs, rows) for y, w in zip(ys, r)]
-    else:
-        if not xs or len(xs) != len(ys):
-            raise Fail("bad-input")
-        pts = [(x, y, 1) for x, y in zip(xs, ys)]
-    n = sum(w for _, _, w in pts)
-    if n == 0:
+def part(a, b):
+    return a / b if b else NO
+
+
+def solve(counts, **a):
+    t = [[Fr(c.strip()) for c in line.split(",")] for line in counts.split(";")]
+    if len({len(r) for r in t}) != 1 or min(min(r) for r in t) < 0:
         raise Fail("bad-input")
-    mx = sum(w * x for x, _, w in pts) / n
-    my = sum(w * y for _, y, w in pts) / n
-    sxx = sum(w * (x - mx) ** 2 for x, _, w in pts)
-    syy = sum(w * (y - my) ** 2 for _, y, w in pts)
-    sxy = sum(w * (x - mx) * (y - my) for x, y, w in pts)
-    slope = sxy / sxx if sxx > 1e-12 else None
-    root = math.sqrt(sxx * syy)
+    rows, cols = [sum(r) for r in t], [sum(c) for c in zip(*t)]
+    n = sum(rows)
+    if not n:
+        raise Fail("bad-input")
+    want = [[r * c / n for c in cols] for r in rows]
+    test = min(len(rows), len(cols)) > 1 and all(rows) and all(cols)
+    chi = sum((x - e) ** 2 / e for r, s in zip(t, want) for x, e in zip(r, s)) if test else NO
+    given, cut = a.get("given"), NO
+    if given:
+        names = [x.strip() for x in a["row-labels"].split(",")]
+        if len(names) != len(rows) or given not in names:
+            raise Fail("bad-input")
+        i = names.index(given)
+        cut = row(part(x, rows[i]) for x in t[i])
 
-    def shown(value):
-        return _fmt(value) if known and value is not None else "undefined"
+    def table(f):
+        return "; ".join(row(f(i, j) for j in range(len(cols))) for i in range(len(rows)))
 
-    return {
-        "total": str(n),
-        "row-totals": ",".join(str(sum(r)) for r in rows),
-        "col-totals": ",".join(str(sum(c)) for c in zip(*rows)),
-        "mean-x": shown(mx),
-        "mean-y": shown(my),
-        "sd-x": shown(math.sqrt(sxx / n)),
-        "sd-y": shown(math.sqrt(syy / n)),
-        "corr": shown(sxy / root if root > 1e-12 else None),
-        "slope": shown(slope),
-        "intercept": shown(my - slope * mx if slope is not None else None),
+    out = {
+        "total": n, "cells": table(lambda i, j: t[i][j]), "row-totals": row(rows), "col-totals": row(cols), "expected": table(lambda i, j: want[i][j]),
+        "row-profile": table(lambda i, j: part(t[i][j], rows[i])), "col-profile": table(lambda i, j: part(t[i][j], cols[j])), "slice": cut,
+        "chi-square": chi, "cramers-v": math.sqrt(chi / n / (min(len(rows), len(cols)) - 1)) if test else NO, "cell-probs": table(lambda i, j: t[i][j] / n),
     }
+    return {k: text(v) for k, v in out.items()}
 
 
 def keys(inputs):
-    names = ("x-vals", "y-vals", "counts")
-    return ", ".join(f"{k} = {{{inputs[k]}}}" for k in names if inputs.get(k))
+    return ", ".join(f"{k} = {{{v}}}" for k, v in inputs.items())
 
 
 EDGE = [
-    {"x-vals": "1, 2, 3", "y-vals": "2, 4, 5"},
-    {"x-vals": "1, 2, 3, 4", "y-vals": "2, 4, 6, 8"},
-    {"x-vals": "1, 2, 3, 4", "y-vals": "8, 6, 4, 2"},
-    {"x-vals": "2, 2, 2", "y-vals": "1, 5, 7"},
-    {"x-vals": "1, 2, 3", "y-vals": "4, 4, 4"},
     {"counts": "10, 20; 30, 40"},
-    {"x-vals": "1, 2", "y-vals": "1, 3, 5", "counts": "4, 2, 0; 1, 3, 6"},
-    {"x-vals": "1, 2, 3", "y-vals": "1, 3", "counts": "4, 2; 1, 3"},
+    {"counts": "10, 20; 30, 40", "row-labels": "Nam, Nu", "given": "Nu"},
+    {"counts": "10, 20; 30, 40", "row-labels": "Nam, Nu", "given": "Khac"},
+    {"counts": "5"},
+    {"counts": "0, 0; 3, 4"},
+    {"counts": "1, 2; 3"},
+    {"counts": "0, 0"},
 ]
 
-EXAMPLES = [
-    (
-        {"x-vals": "1, 2, 3", "y-vals": "2, 4, 5"},
-        {
-            "total": "3",
-            "row-totals": "",
-            "col-totals": "",
-            "mean-x": "2",
-            "mean-y": "3.666667",
-            "sd-x": "0.816497",
-            "sd-y": "1.247219",
-            "corr": "0.981981",
-            "slope": "1.5",
-            "intercept": "0.666667",
-        },
-    ),
-]
+EXAMPLES = []
+
+
+def some(rng):
+    r, c = rng.randint(1, 4), rng.randint(1, 4)
+    return {"counts": "; ".join(", ".join(str(rng.randint(0, 12)) for _ in range(c)) for _ in range(r))}
 
 
 def cases(rng, count):
     out = list(EDGE)
-    while len(out) < count:
-        if rng.random() < 0.3:
-            r, c = rng.randint(2, 3), rng.randint(2, 4)
-            table = [[str(rng.randint(0, 9)) for _ in range(c)] for _ in range(r)]
-            case = {"counts": "; ".join(", ".join(line) for line in table)}
-            if rng.random() < 0.7:
-                case["x-vals"] = ", ".join(str(v) for v in rng.sample(range(-5, 10), r))
-                case["y-vals"] = ", ".join(str(v) for v in rng.sample(range(-5, 10), c))
-            out.append(case)
-            continue
-        k = rng.randint(3, 7)
-        xs = [rng.randint(-5, 10) for _ in range(k)]
-        ys = [rng.randint(-5, 10) for _ in range(k)]
-        out.append({"x-vals": ", ".join(map(str, xs)), "y-vals": ", ".join(map(str, ys))})
+    while len(out) < min(count, LIMIT):
+        out.append(some(rng))
     return out
 
 

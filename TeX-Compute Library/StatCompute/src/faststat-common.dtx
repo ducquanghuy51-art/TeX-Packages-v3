@@ -6,8 +6,9 @@
 %
 % \section{Common helpers}
 %
-% Reading a list of decimal numbers from a field. An entry that is not a
-% number raises |bad-input| and clears the flag.
+% Reading lists of numbers and names from the keys, exact arithmetic on
+% expression trees, and the text of a result. A number is exact as long as
+% it can be; a result is written as a decimal if the data were.
 %
 % \end{documentation}
 %
@@ -27,11 +28,6 @@
   {
     \tl_set:Ne \l_@@_rd_tl { \tc_object_item:n {#1} }
     \@@_rd_split:nNVN {#1} \c_@@_rd_real_regex \l_@@_rd_tl #2
-  }
-\cs_new_protected:Npn \@@_rd_ints:nN #1#2
-  {
-    \tl_set:Ne \l_@@_rd_tl { \tc_object_item:n {#1} }
-    \@@_rd_split:nNVN {#1} \c_@@_rd_int_regex \l_@@_rd_tl #2
   }
 \cs_new_protected:Npn \@@_rd_split:nNnN #1#2#3#4
   {
@@ -53,6 +49,320 @@
     \bool_set_false:N \l_@@_rd_ok_bool
     \tc_object_fail:nnn { bad-input } {#1} {#2}
   }
+\cs_new_protected:Npn \@@_bad:nn #1#2
+  { \tc_object_if_ok:T { \tc_object_fail:nnn { bad-input } {#1} {#2} } }
+\cs_generate_variant:Nn \@@_bad:nn { V , e }
+%    \end{macrocode}
+%
+% \subsection{Exact numbers}
+%
+%    \begin{macrocode}
+% The four operations on trees. The arguments may be code that expands to
+% a tree.
+\bool_new:N \l_@@_dec_bool
+\cs_new:Npn \@@_add:nn #1#2 { \exp_args:Nee \tc_tree_add:nn {#1} {#2} }
+\cs_new:Npn \@@_sub:nn #1#2 { \exp_args:Nee \tc_tree_sub:nn {#1} {#2} }
+\cs_new:Npn \@@_mul:nn #1#2 { \exp_args:Nee \tc_tree_mul:nn {#1} {#2} }
+\cs_new:Npn \@@_div:nn #1#2 { \exp_args:Nee \tc_tree_div:nn {#1} {#2} }
+\cs_new:Npn \@@_int:n #1 { {n} { \int_eval:n {#1} } { 1 } }
+\cs_new:Npn \@@_rat:nn #1#2
+  { {n} \exp_args:Nee \tc_rat_norm:nn {#1} {#2} }
+\cs_new:Npn \@@_fp:n #1 { \fp_to_tl:n { \tc_tree_fp:nnn {#1} { } { } } }
+\cs_generate_variant:Nn \@@_fp:n { V , e }
+\cs_new:Npn \@@_sign:n #1
+  { \fp_eval:n { sign( \tc_tree_fp:nnn {#1} { } { } ) } }
+\cs_generate_variant:Nn \@@_sign:n { V , e }
+\cs_new:Npn \@@_abs:n #1
+  {
+    \int_compare:nNnTF { \@@_sign:e {#1} } < { 0 }
+      { \@@_sub:nn { {n}{0}{1} } {#1} } {#1}
+  }
+% A sum of different roots, or anything else that is not one number,
+% becomes a decimal.
+\cs_new_protected:Npn \@@_tidy:N #1
+  {
+    \str_case:enF { \tl_head:N #1 } { { n } { } { s } { } { x } { } }
+      { \tl_set:Ne #1 { {x} { \@@_fp:V #1 } { } } }
+  }
+% The exact square root of a rational with at most seven digits.
+\cs_new_protected:Npn \@@_root:nN #1#2
+  {
+    \tl_set:Ne #2 {#1}
+    \str_if_eq:eeTF { \tl_head:N #2 } { n }
+      { \exp_after:wN \@@_root:nnnN #2 #2 }
+      { \tl_set:Ne #2 { {x} { \fp_eval:n { sqrt( \@@_fp:V #2 ) } } { } } }
+  }
+\cs_new_protected:Npn \@@_root:nnnN #1#2#3#4
+  {
+    \int_compare:nNnTF { \tl_count:n { #2 #3 } } < { 8 }
+      { \tl_set:Ne #4 { \tc_tree_fn:nn { sqrt } { {#1} {#2} {#3} } } }
+      { \tl_set:Ne #4 { {x} { \fp_eval:n { sqrt( #2 / #3 ) } } { } } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Text of a result}
+%
+%    \begin{macrocode}
+% A rational whose decimal ends is written as a decimal if the data have
+% a decimal point.
+\cs_new:Npn \@@_show:n #1
+  { \tl_if_empty:nTF {#1} { undefined } { \@@_show:nnn #1 } }
+\cs_generate_variant:Nn \@@_show:n { V , e }
+\cs_new:Npn \@@_show:nnn #1#2#3
+  {
+    \str_case:nnF {#1}
+      {
+        { t } { \tl_to_str:n {#2} }
+        { x } { \fp_eval:n { round( #2 , 9 ) + 0 } }
+        { n }
+          {
+            \str_if_eq:nnTF {#3} { 1 } {#2}
+              { \@@_show_part:nn {#2} {#3} }
+          }
+      }
+      { \tc_tree_text:n { {#1} {#2} {#3} } }
+  }
+\cs_new:Npn \@@_show_part:nn #1#2
+  {
+    \bool_lazy_all:nTF
+      {
+        { \l_@@_dec_bool }
+        { \int_compare_p:nNn { \tl_count:n {#2} } < { 8 } }
+        { \int_compare_p:nNn { \tl_count:n {#1} } < { 10 } }
+        { \int_compare_p:nNn { \int_mod:nn { 1000000 } {#2} } = { 0 } }
+      }
+      { \fp_to_decimal:n { #1 / #2 } } { #1 / #2 }
+  }
+\cs_new_protected:Npn \@@_put:nn #1#2
+  { \tc_object_put:ne {#1} { \@@_show:e {#2} } }
+\cs_new_protected:Npn \@@_put_none:n #1
+  {
+    \clist_map_inline:nn {#1}
+      { \tc_object_put:nn {##1} { undefined } }
+  }
+\cs_new:Npn \@@_seq_show:N #1
+  { \int_step_tokens:nn { \seq_count:N #1 } { \@@_seq_show:Nn #1 } }
+\cs_new:Npn \@@_seq_show:Nn #1#2
+  {
+    \int_compare:nNnF {#2} = { 1 } { , ~ }
+    \@@_show:e { \seq_item:Nn #1 {#2} }
+  }
+\cs_new_protected:Npn \@@_put_seq:nN #1#2
+  { \tc_object_put:ne {#1} { \@@_seq_show:N #2 } }
+% Names of categories, with the letters as they were typed.
+\cs_new_protected:Npn \@@_put_names:nN #1#2
+  {
+    \tl_set:Ne \l_@@_split_tl { \@@_seq_show:N #2 }
+    \@@_rescan:N \l_@@_split_tl
+    \tc_object_put:nV {#1} \l_@@_split_tl
+  }
+\cs_new_protected:Npn \@@_rescan:N #1
+  { \tl_set_rescan:NnV #1 { } #1 \tl_trim_spaces:N #1 }
+\cs_generate_variant:Nn \tl_set_rescan:Nnn { NnV }
+% A hidden field with the items of a sequence.
+\cs_new_protected:Npn \@@_keep:nN #1#2
+  { \tc_object_put:ne {#1} { \seq_map_function:NN #2 \@@_keep:n } }
+\cs_new:Npn \@@_keep:n #1 { { \exp_not:n {#1} } }
+\cs_new_protected:Npn \@@_take:nN #1#2
+  {
+    \seq_clear:N #2
+    \tl_set:Ne \l_@@_rd_tl { \tc_object_item:n {#1} }
+    \tl_map_inline:Nn \l_@@_rd_tl { \seq_put_right:Nn #2 {##1} }
+  }
+%    \end{macrocode}
+%
+% \subsection{Texts and items}
+%
+%    \begin{macrocode}
+\tl_new:N \l_@@_split_tl
+\int_new:N \l_@@_split_int
+\seq_new:N \l_@@_split_seq
+\seq_new:N \l_@@_part_seq
+\tl_new:N \l_@@_items_tl
+\regex_const:Nn \c_@@_field_regex
+  { \A ( [A-Za-z] [A-Za-z0-9\'\-]* ) \. ( [a-z] [a-z\-]* ) \Z }
+\cs_new_protected:Npn \@@_item:nN #1#2
+  {
+    \tl_set:Ne #2 { \tc_object_item:n {#1} }
+    \tl_set:Ne #2 { \tl_to_str:V #2 }
+    \regex_replace_all:nnN { [\{\}] } { } #2
+    \tl_trim_spaces:N #2
+  }
+% Splits a text at the character |#2| outside brackets.
+\cs_new_protected:Npn \@@_split:nnN #1#2#3
+  {
+    \seq_clear:N \l_@@_split_seq
+    \tl_clear:N \l_@@_split_tl
+    \int_zero:N \l_@@_split_int
+    \str_map_inline:nn { #1 #2 } { \@@_split_char:nn {##1} {#2} }
+    \seq_set_eq:NN #3 \l_@@_split_seq
+  }
+\cs_generate_variant:Nn \@@_split:nnN { V , e }
+\cs_new_protected:Npn \@@_split_char:nn #1#2
+  {
+    \str_case:nn {#1}
+      {
+        { ( } { \int_incr:N \l_@@_split_int }
+        { [ } { \int_incr:N \l_@@_split_int }
+        { ) } { \int_decr:N \l_@@_split_int }
+        { ] } { \int_decr:N \l_@@_split_int }
+      }
+    \bool_lazy_and:nnTF
+      { \str_if_eq_p:nn {#1} {#2} }
+      { \int_compare_p:nNn \l_@@_split_int < { 1 } }
+      {
+        \tl_trim_spaces:N \l_@@_split_tl
+        \tl_if_empty:NF \l_@@_split_tl
+          { \seq_put_right:NV \l_@@_split_seq \l_@@_split_tl }
+        \tl_clear:N \l_@@_split_tl
+      }
+      { \tl_put_right:Nn \l_@@_split_tl {#1} }
+  }
+% The items of a key. A field such as |d.values| stands for its items.
+\cs_new_protected:Npn \@@_items:nN #1#2
+  {
+    \@@_item:nN {#1} \l_@@_items_tl
+    \@@_items_text:VN \l_@@_items_tl #2
+  }
+\cs_new_protected:Npn \@@_items_text:nN #1#2
+  {
+    \@@_split:nnN {#1} { , } \l_@@_rd_item_seq
+    \seq_clear:N #2
+    \seq_map_inline:Nn \l_@@_rd_item_seq
+      {
+        \regex_extract_once:NnNTF \c_@@_field_regex {##1} \l_@@_part_seq
+          {
+            \exp_args:Nee \@@_items_field:nnN
+              { \seq_item:Nn \l_@@_part_seq { 2 } }
+              { \seq_item:Nn \l_@@_part_seq { 3 } } #2
+          }
+          { \seq_put_right:Nn #2 {##1} }
+      }
+  }
+\cs_generate_variant:Nn \@@_items_text:nN { V , e }
+\cs_new_protected:Npn \@@_items_field:nnN #1#2#3
+  {
+    \tl_set:Ne \l_@@_items_tl { \tc_store_item:nn {#1} {#2} }
+    \tl_if_empty:NTF \l_@@_items_tl
+      {
+        \tc_store_if_exist:nTF {#1}
+          { \tc_object_fail:nnn { unknown-field } {#1} {#2} }
+          { \tc_object_fail:nn { unknown-id } {#1} }
+      }
+      {
+        \@@_split:enN { \tl_to_str:V \l_@@_items_tl } { , } \l_@@_split_seq
+        \seq_concat:NNN #3 #3 \l_@@_split_seq
+      }
+  }
+% A number becomes a tree; any other text is the name of a category.
+\regex_const:Nn \c_@@_root_regex { \A [\d\.\+\-\*\/\(\)\s\^]*(?:sqrt|pi) }
+\cs_new_protected:Npn \@@_read:nN #1#2
+  {
+    \regex_match:nnTF { \\? \% \s* \Z } {#1}
+      { \@@_read_percent:nN {#1} #2 }
+      {
+        \tc_value_read:nnNTF { rat } {#1} #2
+          {
+            \tl_set:Ne #2 { {n} \exp_not:V #2 }
+            \str_if_in:nnT {#1} { . } { \bool_set_true:N \l_@@_dec_bool }
+          }
+          {
+            \regex_match:NnTF \c_@@_root_regex {#1}
+              {
+                \tc_tree_read:nN {#1} #2
+                \tl_set:Ne #2 { \exp_args:NV \tc_tree_simplify:n #2 }
+                \tl_if_empty:NF #2 { \@@_tidy:N #2 }
+              }
+              { \tl_set:Ne #2 { {t} { \tl_to_str:n {#1} } { } } }
+          }
+      }
+  }
+\cs_generate_variant:Nn \@@_read:nN { V , e }
+\cs_new_protected:Npn \@@_read_percent:nN #1#2
+  {
+    \tl_set:Nn #2 {#1}
+    \regex_replace_once:nnN { \s* \\? \% \s* \Z } { } #2
+    \@@_read:VN #2 #2
+    \str_if_eq:eeT { \tl_head:N #2 } { n }
+      { \tl_set:Ne #2 { \@@_div:nn #2 { {n}{100}{1} } } }
+  }
+% The same, but it must be a number; |#2| names the key.
+\cs_new_protected:Npn \@@_read_number:nnN #1#2#3
+  {
+    \@@_read:nN {#1} #3
+    \str_if_eq:eeT { \tl_head:N #3 } { t } { \@@_bad:nn {#1} {#2} }
+  }
+\cs_generate_variant:Nn \@@_read_number:nnN { V , e }
+% The number of the key |#1|, or |#2| without it. A level or a threshold
+% does not decide how the results are written.
+\tl_new:N \l_@@_key_tl
+\bool_new:N \l_@@_kept_bool
+\cs_new_protected:Npn \@@_quiet:n #1
+  {
+    \bool_set_eq:NN \l_@@_kept_bool \l_@@_dec_bool
+    #1
+    \bool_set_eq:NN \l_@@_dec_bool \l_@@_kept_bool
+  }
+\cs_new_protected:Npn \@@_number:nnN #1#2#3
+  {
+    \@@_items:nN {#1} \l_@@_part_seq
+    \seq_if_empty:NTF \l_@@_part_seq
+      { \tl_set:Nn #3 {#2} }
+      {
+        \@@_read_number:enN { \seq_item:Nn \l_@@_part_seq { 1 } } {#1} #3
+      }
+  }
+\cs_new_protected:Npn \@@_numbers:nN #1#2
+  {
+    \@@_items:nN {#1} \l_@@_part_seq
+    \seq_clear:N #2
+    \seq_map_inline:Nn \l_@@_part_seq
+      {
+        \@@_read_number:nnN {##1} {#1} \l_@@_key_tl
+        \seq_put_right:NV #2 \l_@@_key_tl
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Other objects}
+%
+%    \begin{macrocode}
+% Checks that |#1| is a solved object of the type |#2|.
+\tl_new:N \l_@@_source_tl
+\cs_new_protected:Npn \@@_source:nn #1#2
+  {
+    \@@_item:nN {#1} \l_@@_source_tl
+    \@@_source_check:Vn \l_@@_source_tl {#2}
+  }
+\cs_new_protected:Npn \@@_source_check:nn #1#2
+  {
+    \tc_store_if_exist:nTF {#1}
+      {
+        \str_if_eq:eeTF { \tc_store_item:nn {#1} { type } } {#2}
+          {
+            \str_if_eq:eeF { \tc_store_item:nn {#1} { state } } { solved }
+              { \tc_object_fail:nn { not-solved } {#1} }
+          }
+          {
+            \tl_set:Nn \l_@@_source_tl {#1}
+            \tl_set:Ne \l_@@_rd_tl { \tc_store_item:nn {#1} { type } }
+            \tl_set:Nn \l_@@_split_tl {#2}
+            \tc_object_fail:nnVVV { tccore } { wrong-type }
+              \l_@@_source_tl \l_@@_rd_tl \l_@@_split_tl
+          }
+      }
+      { \tc_object_fail:nn { unknown-id } {#1} }
+  }
+\cs_generate_variant:Nn \@@_source_check:nn { V }
+% A hidden field of the source as a sequence.
+\cs_new_protected:Npn \@@_source_take:nN #1#2
+  {
+    \seq_clear:N #2
+    \tl_set:Ne \l_@@_rd_tl { \tc_store_item:Vn \l_@@_source_tl {#1} }
+    \tl_map_inline:Nn \l_@@_rd_tl { \seq_put_right:Nn #2 {##1} }
+  }
+\cs_new:Npn \@@_source_item:n #1 { \tc_store_item:Vn \l_@@_source_tl {#1} }
+\cs_generate_variant:Nn \tc_store_item:nn { V }
 %</code>
 %    \end{macrocode}
 %

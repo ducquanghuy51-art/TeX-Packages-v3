@@ -1,0 +1,357 @@
+% \iffalse meta-comment
+% Part of faststat. Typeset through faststat.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Samples}
+%
+% A sample is a list of items, each with a value and a weight. The table has
+% every value once. The weights are scaled to integers, so that a place in
+% the ordered sample is found exactly.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Samples}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=faststat>
+\seq_new:N \l_@@_it_seq
+\seq_new:N \l_@@_tb_seq
+\seq_new:N \l_@@_so_seq
+\seq_new:N \l_@@_keys_seq
+\prop_new:N \l_@@_tb_prop
+\bool_new:N \l_@@_num_bool
+\bool_new:N \l_@@_flat_bool
+\int_new:N \l_@@_scale_int
+\int_new:N \l_@@_sum_int
+\int_new:N \l_@@_kind_int
+\tl_new:N \l_@@_unit_tl
+\tl_new:N \l_@@_total_tl
+\tl_new:N \l_@@_tb_tl
+\cs_new_protected:Npn \@@_it_put:nn #1#2
+  { \seq_put_right:Nn \l_@@_it_seq { {#1} {#2} } }
+\cs_generate_variant:Nn \@@_it_put:nn { V , VV , nV , e , ee , en }
+% The key |#1| names the data in a message.
+\cs_new_protected:Npn \@@_table:n #1
+  {
+    \@@_table_kind:n {#1}
+    \tc_object_if_ok:T { \@@_table_scale:n {#1} }
+    \tc_object_if_ok:T { \@@_table_group: }
+  }
+% Either every value is a number or none is.
+\cs_new_protected:Npn \@@_table_kind:n #1
+  {
+    \int_zero:N \l_@@_kind_int
+    \seq_map_inline:Nn \l_@@_it_seq { \@@_table_kind:nn ##1 }
+    \bool_set:Nn \l_@@_num_bool
+      { \int_compare_p:nNn \l_@@_kind_int = { 0 } }
+    \bool_lazy_or:nnF { \l_@@_num_bool }
+      {
+        \int_compare_p:nNn \l_@@_kind_int = { \seq_count:N \l_@@_it_seq }
+      }
+      {
+        \seq_map_inline:Nn \l_@@_it_seq { \@@_table_word:nnn {#1} ##1 }
+      }
+  }
+\cs_new_protected:Npn \@@_table_kind:nn #1#2
+  {
+    \str_if_eq:eeT { \tl_head:n {#1} } { t }
+      { \int_incr:N \l_@@_kind_int }
+  }
+\cs_new_protected:Npn \@@_table_word:nnn #1#2#3
+  {
+    \str_if_eq:eeT { \tl_head:n {#2} } { t }
+      { \@@_bad:en { \use_ii:nnn #2 } {#1} }
+  }
+\cs_new_protected:Npn \@@_table_scale:n #1
+  {
+    \int_set:Nn \l_@@_scale_int { 1 }
+    \int_zero:N \l_@@_sum_int
+    \seq_map_inline:Nn \l_@@_it_seq { \@@_table_lcm:nn ##1 }
+    \seq_set_map_e:NNn \l_@@_tb_seq \l_@@_it_seq { \@@_table_int:nn ##1 }
+    \seq_map_inline:Nn \l_@@_tb_seq { \@@_table_sum:nnn {#1} ##1 }
+    \tc_object_if_ok:T
+      {
+        \int_compare:nNnF \l_@@_sum_int > { 0 } { \@@_bad:nn { } {#1} }
+      }
+  }
+\cs_new_protected:Npn \@@_table_lcm:nn #1#2 { \@@_table_lcm:nnn #2 }
+\cs_new_protected:Npn \@@_table_lcm:nnn #1#2#3
+  {
+    \int_set:Nn \l_@@_scale_int
+      {
+        \int_div_truncate:nn { \l_@@_scale_int }
+          { \exp_args:Ne \tc_bigint_gcd:nn
+              { \int_use:N \l_@@_scale_int } {#3} } * #3
+      }
+  }
+\cs_new:Npn \@@_table_int:nn #1#2
+  { { \exp_not:n {#1} } { \@@_table_int:nnn #2 } }
+\cs_new:Npn \@@_table_int:nnn #1#2#3
+  { \int_eval:n { \int_div_truncate:nn { \l_@@_scale_int } {#3} * #2 } }
+\cs_new_protected:Npn \@@_table_sum:nnn #1#2#3
+  {
+    \int_add:Nn \l_@@_sum_int {#3}
+    \int_compare:nNnT {#3} < { 0 } { \@@_bad:nn {#3} {#1} }
+  }
+% The same value in another place adds to its first weight.
+\cs_new_protected:Npn \@@_table_group:
+  {
+    \bool_if:NF \l_@@_flat_bool
+      {
+        \prop_clear:N \l_@@_tb_prop
+        \seq_clear:N \l_@@_keys_seq
+        \seq_map_inline:Nn \l_@@_tb_seq { \@@_table_group:nn ##1 }
+        \seq_set_map_e:NNn \l_@@_tb_seq \l_@@_keys_seq
+          { { \exp_not:n {##1} } { \prop_item:Nn \l_@@_tb_prop {##1} } }
+      }
+    \seq_clear:N \l_@@_so_seq
+    \bool_if:NT \l_@@_num_bool
+      {
+        \seq_map_inline:Nn \l_@@_tb_seq { \@@_table_some:nn ##1 }
+        \@@_ascending:N \l_@@_so_seq
+      }
+  }
+\cs_new_protected:Npn \@@_table_group:nn #1#2
+  {
+    \prop_get:NnNTF \l_@@_tb_prop {#1} \l_@@_tb_tl
+      { \prop_put:Nne \l_@@_tb_prop {#1} { \int_eval:n { \l_@@_tb_tl + #2 } } }
+      {
+        \prop_put:Nnn \l_@@_tb_prop {#1} {#2}
+        \seq_put_right:Nn \l_@@_keys_seq {#1}
+      }
+  }
+\cs_new_protected:Npn \@@_table_some:nn #1#2
+  {
+    \int_compare:nNnT {#2} > { 0 }
+      { \seq_put_right:Nn \l_@@_so_seq { {#1} {#2} } }
+  }
+\cs_new_protected:Npn \@@_ascending:N #1
+  {
+    \seq_sort:Nn #1
+      {
+        \fp_compare:nNnTF { \@@_first_fp:nn ##1 } > { \@@_first_fp:nn ##2 }
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+  }
+\cs_new:Npn \@@_first_fp:nn #1#2 { \@@_fp:n {#1} }
+% The order of the table. Without |sort| numbers go up and names stay.
+\cs_new_protected:Npn \@@_table_sort:
+  {
+    \str_case_e:nnF { \tc_object_item:n { sort } }
+      {
+        { none } { }
+        { ascending } { \@@_table_up: }
+        { descending } { \@@_table_up: \seq_reverse:N \l_@@_tb_seq }
+        { alphabetical } { \@@_table_letters: }
+        { most-frequent } { \@@_table_often:N < }
+        { least-frequent } { \@@_table_often:N > }
+      }
+      { \bool_if:NT \l_@@_num_bool { \@@_ascending:N \l_@@_tb_seq } }
+  }
+\cs_new_protected:Npn \@@_table_up:
+  {
+    \bool_if:NTF \l_@@_num_bool
+      { \@@_ascending:N \l_@@_tb_seq } { \@@_table_letters: }
+  }
+\cs_new_protected:Npn \@@_table_letters:
+  {
+    \seq_sort:Nn \l_@@_tb_seq
+      {
+        \str_compare:eNeTF { \@@_first_text:nn ##1 } >
+          { \@@_first_text:nn ##2 }
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+  }
+\cs_new:Npn \@@_first_text:nn #1#2 { \@@_show:n {#1} }
+\cs_new_protected:Npn \@@_table_often:N #1
+  {
+    \seq_sort:Nn \l_@@_tb_seq
+      {
+        \int_compare:nNnTF { \use_ii:nn ##1 } #1 { \use_ii:nn ##2 }
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Places in the ordered sample}
+%
+%    \begin{macrocode}
+% The value at the place |#1/#2| of the scaled sum: halfway between two
+% values if the place is just between them.
+\int_new:N \l_@@_run_int
+\int_new:N \l_@@_goal_int
+\tl_new:N \l_@@_lo_tl
+\tl_new:N \l_@@_hi_tl
+\cs_new_protected:Npn \@@_place:nnN #1#2#3
+  {
+    \int_zero:N \l_@@_run_int
+    \int_set:Nn \l_@@_goal_int {#1}
+    \tl_clear:N \l_@@_lo_tl
+    \tl_clear:N \l_@@_hi_tl
+    \seq_map_inline:Nn \l_@@_so_seq { \@@_place:nnn {#2} ##1 }
+    \tl_if_empty:NT \l_@@_hi_tl { \tl_set_eq:NN \l_@@_hi_tl \l_@@_lo_tl }
+    \tl_if_eq:NNTF \l_@@_lo_tl \l_@@_hi_tl
+      { \tl_set_eq:NN #3 \l_@@_lo_tl }
+      {
+        \tl_set:Ne #3
+          {
+            \@@_mul:nn { {n}{1}{2} } { \@@_add:nn \l_@@_lo_tl \l_@@_hi_tl }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_place:nnn #1#2#3
+  {
+    \int_add:Nn \l_@@_run_int {#3}
+    \int_compare:nNnF { \l_@@_run_int * #1 } < \l_@@_goal_int
+      {
+        \tl_if_empty:NT \l_@@_lo_tl { \tl_set:Nn \l_@@_lo_tl {#2} }
+        \int_compare:nNnT { \l_@@_run_int * #1 } > \l_@@_goal_int
+          { \tl_set:Nn \l_@@_hi_tl {#2} \seq_map_break: }
+      }
+  }
+% The item with the number |#1|, when every weight is a whole number.
+\cs_new_protected:Npn \@@_item_at:nN #1#2
+  {
+    \int_zero:N \l_@@_run_int
+    \int_set:Nn \l_@@_goal_int {#1}
+    \tl_clear:N #2
+    \seq_map_inline:Nn \l_@@_so_seq { \@@_item_at:Nnn #2 ##1 }
+  }
+\cs_new_protected:Npn \@@_item_at:Nnn #1#2#3
+  {
+    \int_add:Nn \l_@@_run_int {#3}
+    \int_compare:nNnF \l_@@_run_int < \l_@@_goal_int
+      { \tl_set:Nn #1 {#2} \seq_map_break: }
+  }
+% The quantile of the level |#1/#2| by the method of the object.
+\tl_new:N \l_@@_method_tl
+\int_new:N \l_@@_at_int
+\int_new:N \l_@@_rest_int
+\cs_new_protected:Npn \@@_method_set:
+  {
+    \tl_set:Ne \l_@@_method_tl { \tc_object_item:n { quantile-method } }
+    \int_compare:nNnF \l_@@_scale_int = { 1 }
+      { \tl_clear:N \l_@@_method_tl }
+  }
+\cs_new_protected:Npn \@@_quantile:nnN #1#2#3
+  {
+    \str_case:VnF \l_@@_method_tl
+      {
+        { inclusive }
+          { \@@_between:nnN { ( \l_@@_sum_int - 1 ) * #1 + #2 } {#2} #3 }
+        { exclusive }
+          {
+            \@@_between:nnN
+              {
+                \int_max:nn {#2}
+                  {
+                    \int_min:nn { \l_@@_sum_int * #2 }
+                      { ( \l_@@_sum_int + 1 ) * #1 }
+                  }
+              }
+              {#2} #3
+          }
+      }
+      { \@@_place:nnN { \l_@@_sum_int * #1 } {#2} #3 }
+  }
+\cs_generate_variant:Nn \str_case:nnF { V }
+% The value at the number |#1/#2|, on the line between two items.
+\cs_new_protected:Npn \@@_between:nnN #1#2#3
+  {
+    \int_set:Nn \l_@@_at_int { \int_div_truncate:nn {#1} {#2} }
+    \int_set:Nn \l_@@_rest_int { \int_mod:nn {#1} {#2} }
+    \@@_item_at:nN { \l_@@_at_int } \l_@@_lo_tl
+    \int_compare:nNnTF \l_@@_rest_int = { 0 }
+      { \tl_set_eq:NN #3 \l_@@_lo_tl }
+      {
+        \@@_item_at:nN { \l_@@_at_int + 1 } \l_@@_hi_tl
+        \tl_set:Ne #3
+          {
+            \@@_add:nn \l_@@_lo_tl
+              {
+                \@@_mul:nn
+                  { \@@_rat:nn { \int_use:N \l_@@_rest_int } {#2} }
+                  { \@@_sub:nn \l_@@_hi_tl \l_@@_lo_tl }
+              }
+          }
+        \@@_tidy:N #3
+      }
+  }
+% The quartiles of a school book are the medians of the two halves; the
+% middle item belongs to neither.
+\tl_new:N \l_@@_qa_tl
+\tl_new:N \l_@@_qb_tl
+\tl_new:N \l_@@_qc_tl
+\cs_new_protected:Npn \@@_quartiles:
+  {
+    \@@_method_set:
+    \@@_quantile:nnN { 1 } { 2 } \l_@@_qb_tl
+    \bool_lazy_and:nnTF
+      { \int_compare_p:nNn \l_@@_scale_int = { 1 } }
+      {
+        \bool_lazy_or_p:nn { \tl_if_empty_p:N \l_@@_method_tl }
+          { \str_if_eq_p:Vn \l_@@_method_tl { school } }
+      }
+      {
+        \int_set:Nn \l_@@_at_int
+          { \int_div_truncate:nn \l_@@_sum_int { 2 } }
+        \@@_place:nnN { \l_@@_at_int } { 2 } \l_@@_qa_tl
+        \@@_place:nnN { 2 * \l_@@_sum_int - \l_@@_at_int } { 2 } \l_@@_qc_tl
+      }
+      {
+        \@@_quantile:nnN { 1 } { 4 } \l_@@_qa_tl
+        \@@_quantile:nnN { 3 } { 4 } \l_@@_qc_tl
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Sums}
+%
+%    \begin{macrocode}
+% The sums of the powers up to |#1|, then the mean and the variance.
+\clist_map_inline:nn { a , b , c , d } { \tl_new:c { l_@@_sum_ #1 _tl } }
+\tl_new:N \l_@@_mean_tl
+\tl_new:N \l_@@_var_tl
+\tl_new:N \l_@@_sd_tl
+\tl_new:N \l_@@_term_tl
+\cs_new_protected:Npn \@@_sums:n #1
+  {
+    \clist_map_inline:nn {#1}
+      { \tl_set:cn { l_@@_sum_ ##1 _tl } { {n}{0}{1} } }
+    \seq_map_inline:Nn \l_@@_so_seq { \@@_sums:nnn {#1} ##1 }
+    \tl_set:Ne \l_@@_mean_tl { \@@_part:n { \l_@@_sum_a_tl } }
+    \tl_set:Ne \l_@@_var_tl
+      {
+        \@@_sub:nn { \@@_part:n { \l_@@_sum_b_tl } }
+          { \@@_mul:nn \l_@@_mean_tl \l_@@_mean_tl }
+      }
+    \@@_tidy:N \l_@@_var_tl
+    \int_compare:nNnT { \@@_sign:V \l_@@_var_tl } < { 0 }
+      { \tl_set:Nn \l_@@_var_tl { {n}{0}{1} } }
+    \@@_root:nN { \l_@@_var_tl } \l_@@_sd_tl
+  }
+% |#1| divided by the whole weight.
+\cs_new:Npn \@@_part:n #1
+  { \@@_div:nn {#1} { \@@_int:n { \l_@@_sum_int } } }
+\cs_new_protected:Npn \@@_sums:nnn #1#2#3
+  {
+    \tl_set:Nn \l_@@_term_tl { {n}{#3}{1} }
+    \clist_map_inline:nn {#1}
+      {
+        \tl_set:Ne \l_@@_term_tl
+          { \@@_mul:nn \l_@@_term_tl { \exp_not:n {#2} } }
+        \@@_tidy:N \l_@@_term_tl
+        \tl_set:ce { l_@@_sum_ ##1 _tl }
+          { \@@_add:nn { \use:c { l_@@_sum_ ##1 _tl } } \l_@@_term_tl }
+        \exp_args:Nc \@@_tidy:N { l_@@_sum_ ##1 _tl }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

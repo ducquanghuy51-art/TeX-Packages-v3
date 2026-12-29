@@ -2,6 +2,13 @@
 
 ## Chưa phát hành
 
+### Chuẩn lệnh mới (design-001)
+- `Bivariate` là mẫu hai biến, tương quan và hồi quy; trước đây phần này nằm trong `Contingency`. `Contingency` chỉ còn bảng tần số hai chiều.
+- `Series` là đối tượng mới: số liệu theo thời gian hoặc theo nhãn.
+- `Dataset` có 8 kiểu nhập (mẫu thô, bảng tần số, tần số tương đối, tích lũy, dãy cách đều, bảng, từ mẫu khác, từ mẫu ghép nhóm) và 15 phép `op`.
+- `Grouped` có 8 kiểu nhập, thêm `mode` là mốt nội suy trong nhóm chứa mốt.
+- Khóa `view` chọn kiểu hình; mẫu có mọi tần số bằng nhau thì `modes` là `undefined`.
+
 ### Khóa bị bỏ (review-018 đợt 2)
 - `Dataset`: bỏ `op`, vốn không có tác dụng.
 

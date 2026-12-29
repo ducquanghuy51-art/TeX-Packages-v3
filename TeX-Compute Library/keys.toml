@@ -131,7 +131,7 @@ example = "{1, 2; 3, 4}"
 type    = "choice"
 meaning = "Phép toán cần thực hiện"
 owner   = "tccore"
-choices = ["add", "sub", "mul", "smul", "power", "transpose", "inv", "fact", "perm", "comb", "comb-rep", "multinomial", "derangement", "stirling2", "catalan", "union", "inter", "diff", "comp", "symdiff", "cartesian", "powerset", "between", "eval", "relation", "simplify", "negate", "cnf", "dnf", "equiv", "tautology", "limit", "deriv", "tangent", "normal", "taylor", "concavity", "area", "arc-length", "centroid", "surface-area", "solid", "riemann", "optimum", "kinematics", "accumulation"]
+choices = ["add", "sub", "mul", "smul", "power", "transpose", "inv", "fact", "perm", "comb", "comb-rep", "multinomial", "derangement", "stirling2", "catalan", "union", "inter", "diff", "comp", "symdiff", "cartesian", "powerset", "between", "eval", "relation", "simplify", "negate", "cnf", "dnf", "equiv", "tautology", "limit", "deriv", "tangent", "normal", "taylor", "concavity", "area", "arc-length", "centroid", "surface-area", "solid", "riemann", "optimum", "kinematics", "accumulation", "filter", "slice", "sort", "map", "linear", "center", "standardize", "min-max", "trim", "trim-outliers", "top", "merge", "append", "expand", "round", "concat", "pick"]
 example = "add"
 
 [keys.left]
@@ -696,9 +696,226 @@ example = "0.1"
 
 [keys.data]
 type    = "list<real>"
-meaning = "Mẫu dữ liệu số thực"
+meaning = "Các số liệu: số, hoặc tên loại"
 owner   = "faststat"
 example = "{1, 2, 3, 4, 5}"
+
+[keys.freq-table]
+type    = "list<text>"
+meaning = "Bảng tần số, mỗi mục là giá trị: tần số"
+owner   = "faststat"
+example = "{5: 3, 6: 7}"
+
+[keys.relative-table]
+type    = "list<text>"
+meaning = "Bảng tần số tương đối, mỗi mục là giá trị: tần số tương đối"
+owner   = "faststat"
+example = "{5: 0.3, 6: 0.7}"
+
+[keys.cumulative]
+type    = "list<text>"
+meaning = "Bảng tần số tích lũy, mỗi mục là giá trị: tần số tích lũy"
+owner   = "faststat"
+example = "{1: 3, 2: 7}"
+
+[keys.relative]
+type    = "bool"
+meaning = "Số đã cho là tần số tương đối"
+owner   = "faststat"
+example = "true"
+
+[keys.table]
+type    = "text"
+meaning = "Bảng số liệu thô, hàng cách nhau bởi dấu chấm phẩy"
+owner   = "faststat"
+example = "{An, 7; Bình, 8}"
+
+[keys.column]
+type    = "text"
+meaning = "Số thứ tự cột, hoặc tên cột ghi ở hàng đầu của bảng"
+owner   = "faststat"
+example = "2"
+
+[keys.dataset]
+type    = "text"
+meaning = "Mẫu số liệu nguồn đã giải (Dataset)"
+owner   = "faststat"
+example = "d"
+
+[keys.where]
+type    = "text"
+meaning = "Điều kiện của x, hoặc vị trí cần lấy như 2..5"
+owner   = "faststat"
+example = "x >= 5"
+
+[keys.with]
+type    = "text"
+meaning = "Đối tượng, số liệu hoặc nhãn dùng cùng phép toán op"
+owner   = "faststat"
+example = "{d1, d2}"
+
+[keys.trim]
+type    = "text"
+meaning = "Tỉ lệ số liệu bị cắt ở mỗi đầu"
+owner   = "faststat"
+example = "0.1"
+
+[keys.round-to]
+type    = "text"
+meaning = "Làm tròn tới bội của số này"
+owner   = "faststat"
+example = "0.5"
+
+[keys.grouped]
+type    = "text"
+meaning = "Mẫu ghép nhóm nguồn đã giải (Grouped)"
+owner   = "faststat"
+example = "g"
+
+[keys.sort]
+type    = "choice"
+meaning = "Thứ tự các giá trị"
+owner   = "faststat"
+choices = ["none", "ascending", "descending", "most-frequent", "least-frequent", "alphabetical"]
+example = "none"
+
+[keys.quantile-method]
+type    = "choice"
+meaning = "Cách tính tứ phân vị: sách giáo khoa, hoặc nội suy có hay không kể hai đầu"
+owner   = "faststat"
+choices = ["school", "inclusive", "exclusive"]
+example = "school"
+
+[keys.outlier-method]
+type    = "choice"
+meaning = "Cách nhận ra giá trị ngoại lệ"
+owner   = "faststat"
+choices = ["iqr", "z-score"]
+example = "iqr"
+
+[keys.pick]
+type    = "choice"
+meaning = "Chọn theo giá trị hay theo tần số"
+owner   = "faststat"
+choices = ["highest", "lowest", "most-frequent", "least-frequent"]
+example = "highest"
+
+[keys.outlier-threshold]
+type    = "text"
+meaning = "Hệ số của khoảng tứ phân vị (1.5) hoặc ngưỡng z (3) của giá trị ngoại lệ"
+owner   = "faststat"
+example = "1.5"
+
+[keys.relative-freqs]
+type    = "list<text>"
+meaning = "Tần số tương đối của từng nhóm"
+owner   = "faststat"
+example = "{0.4, 0.6}"
+
+[keys.cumulative-freqs]
+type    = "list<text>"
+meaning = "Tần số tích lũy của từng nhóm"
+owner   = "faststat"
+example = "{5, 13}"
+
+[keys.densities]
+type    = "list<text>"
+meaning = "Mật độ của từng nhóm"
+owner   = "faststat"
+example = "{0.5, 0.8}"
+
+[keys.midpoints]
+type    = "list<text>"
+meaning = "Giá trị đại diện của từng nhóm"
+owner   = "faststat"
+example = "{5, 15}"
+
+[keys.start]
+type    = "text"
+meaning = "Đầu mút trái của nhóm thứ nhất"
+owner   = "faststat"
+example = "0"
+
+[keys.width]
+type    = "text"
+meaning = "Độ rộng của mỗi nhóm"
+owner   = "faststat"
+example = "10"
+
+[keys.bin-rule]
+type    = "choice"
+meaning = "Luật chọn số nhóm"
+owner   = "faststat"
+choices = ["sturges", "rice", "scott", "freedman-diaconis", "equal-count"]
+example = "sturges"
+
+[keys.closed]
+type    = "choice"
+meaning = "Đầu mút thuộc nhóm: trái hay phải"
+owner   = "faststat"
+choices = ["left", "right"]
+example = "left"
+
+[keys.close-last]
+type    = "bool"
+meaning = "Nhóm ở biên lấy cả hai đầu mút"
+owner   = "faststat"
+example = "true"
+
+[keys.x-data]
+type    = "text"
+meaning = "Mẫu số liệu cho biến x (Dataset)"
+owner   = "faststat"
+example = "a"
+
+[keys.y-data]
+type    = "text"
+meaning = "Mẫu số liệu cho biến y (Dataset)"
+owner   = "faststat"
+example = "b"
+
+[keys.x-map]
+type    = "text"
+meaning = "Phép biến đổi của x"
+owner   = "faststat"
+example = "2x + 1"
+
+[keys.y-map]
+type    = "text"
+meaning = "Phép biến đổi của y"
+owner   = "faststat"
+example = "y/10"
+
+[keys.bivariate]
+type    = "text"
+meaning = "Mẫu hai biến nguồn đã giải (Bivariate)"
+owner   = "faststat"
+example = "b"
+
+[keys.columns]
+type    = "text"
+meaning = "Nhiều dãy số, cách nhau bởi dấu chấm phẩy"
+owner   = "faststat"
+example = "{3, 5; 4, 6}"
+
+[keys.series]
+type    = "text"
+meaning = "Dãy số liệu nguồn đã giải (Series)"
+owner   = "faststat"
+example = "s"
+
+[keys.show-values]
+type    = "bool"
+meaning = "Có ghi số lên hình hay không"
+owner   = "faststat"
+example = "true"
+
+[keys.by]
+type    = "choice"
+meaning = "Đại lượng vẽ: tần số, tần số tương đối, tích lũy hoặc mật độ"
+owner   = "faststat"
+choices = ["frequency", "relative", "cumulative", "cumulative-relative", "density"]
+example = "frequency"
 
 [keys.weights]
 type    = "list<real>"
@@ -1593,9 +1810,9 @@ example = "equilateral"
 
 [keys.view]
 type    = "choice"
-meaning = "Cách trình bày hàm số: đồ thị, bảng biến thiên, bảng xét dấu hoặc bảng giá trị"
+meaning = "Kiểu hình hoặc bảng; mỗi đối tượng có danh sách riêng"
 owner   = "fastfunc"
-choices = ["graph", "variation-table", "sign-table", "value-table"]
+choices = ["graph", "variation-table", "sign-table", "value-table", "bars", "pie", "box", "points", "ogive", "cdf", "table", "histogram", "polygon", "scatter", "regression", "lines", "stacked"]
 example = "variation-table"
 
 [keys.tangents-at]

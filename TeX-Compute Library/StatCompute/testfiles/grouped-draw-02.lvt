@@ -1,0 +1,40 @@
+% T1: Grouped draw; messages raised here: not-solved
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage[draw]{faststat}
+\ExplSyntaxOn
+\tc_draw_trace:n { on }
+\ExplSyntaxOff
+\StatSetup{ locale = en }
+\begin{document}
+\START
+\StatSolveGrouped{id=g, bins={[0,10), [10,20), [20,30), [30,40)}, freqs={4, 15, 11, 5}}
+\StatSolveGrouped{id=h, bins={[0,5), [5,15), [15,20)}, freqs={10, 12, 8}}
+\TEST{grouped-draw-views}{
+  \par
+  \StatDrawGrouped{ id = g }
+  \par
+  \StatDrawGrouped{ id = g, show = {mean, quartiles} }
+  \par
+  \StatDrawGrouped{ id = g, view = polygon }
+  \par
+  \StatDrawGrouped{ id = g, view = ogive, show = quartiles }
+  \par
+  \StatDrawGrouped{ id = g, view = ogive, by = relative }
+  \par
+  \StatDrawGrouped{ id = g, view = table }
+  \par
+  \StatDrawGrouped{ id = g, by = relative }
+  \par
+  \StatDrawGrouped{ id = g, by = density }
+  \par
+  \StatDrawGrouped{ id = h }
+  \par
+  \StatDrawGrouped{ id = h, view = table, by = density, show-values = false }
+  \par
+}
+\END

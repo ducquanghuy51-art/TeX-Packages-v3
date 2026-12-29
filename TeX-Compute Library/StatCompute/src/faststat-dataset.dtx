@@ -4,26 +4,24 @@
 %
 % \begin{documentation}
 %
-% \section{Dataset: descriptive statistics}
+% \section{Dataset}
 %
-% A |Dataset| computes count, mean, median, modes, population variance,
-% standard deviation, coefficient of variation, quartiles, and IQR
-% outliers for a discrete numeric sample. With |weights|, each number
-% counts as many times as its weight, which is a whole number.
+% One list of numbers or of categories, however it is given: the raw values,
+% a table of frequencies, relative or cumulative frequencies, a range of
+% numbers, a column of a table, another sample, or a grouped sample.
 %
 % \begin{function}{\faststat_dataset_define:}
 %   \begin{syntax}
 %     \cs{faststat_dataset_define:}
 %   \end{syntax}
-%   Stores |data| and |weights|. Not expandable.
+%   Stores the keys that were written. Not expandable.
 % \end{function}
 %
 % \begin{function}{\faststat_dataset_solve:}
 %   \begin{syntax}
 %     \cs{faststat_dataset_solve:}
 %   \end{syntax}
-%   Computes |n|, |mean|, |median|, |modes|, |variance|, |sd|, |cv|,
-%   |quartiles|, and |outliers|. Not expandable.
+%   Reads the sample and computes every field. Not expandable.
 % \end{function}
 %
 % \end{documentation}
@@ -35,204 +33,239 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=faststat>
-\tl_new:N \l_@@_ds_raw_tl
-\tl_new:N \l_@@_ds_tmp_tl
-\seq_new:N \l_@@_ds_xs_seq
-\seq_new:N \l_@@_ds_tmp_seq
-\seq_new:N \l_@@_ds_lo_seq
-\seq_new:N \l_@@_ds_hi_seq
-\seq_new:N \l_@@_ds_md_seq
-\seq_new:N \l_@@_ds_out_seq
-\seq_new:N \l_@@_ds_w_seq
-\prop_new:N \l_@@_ds_cnt_prop
-\int_new:N \l_@@_ds_n_int
-\int_new:N \l_@@_ds_mf_int
-\fp_new:N \l_@@_ds_sum_fp
-\fp_new:N \l_@@_ds_mn_fp
-\fp_new:N \l_@@_ds_med_fp
-\fp_new:N \l_@@_ds_var_fp
-\fp_new:N \l_@@_ds_sd_fp
-\fp_new:N \l_@@_ds_cv_fp
-\fp_new:N \l_@@_ds_qa_fp
-\fp_new:N \l_@@_ds_qc_fp
-\fp_new:N \l_@@_ds_iqr_fp
-\cs_new_protected:Npn \@@_ds_median:NN #1#2
-  {
-    \int_compare:nNnTF { \int_mod:nn { \seq_count:N #1 } { 2 } } = { 1 }
-      {
-        \fp_set:Nn #2
-          { \seq_item:Nn #1 { ( \seq_count:N #1 + 1 ) / 2 } }
-      }
-      {
-        \fp_set:Nn #2
-          {
-            ( \seq_item:Nn #1 { \seq_count:N #1 / 2 }
-              + \seq_item:Nn #1 { \seq_count:N #1 / 2 + 1 } ) / 2
-          }
-      }
-  }
-\cs_new_protected:Npn \@@_ds_modes:
-  {
-    \prop_clear:N \l_@@_ds_cnt_prop
-    \int_zero:N \l_@@_ds_mf_int
-    \seq_map_inline:Nn \l_@@_ds_xs_seq
-      {
-        \tl_set:Ne \l_@@_ds_tmp_tl { \fp_eval:n { round ( ##1 , 6 ) } }
-        \prop_get:NVNTF \l_@@_ds_cnt_prop \l_@@_ds_tmp_tl \l_@@_ds_raw_tl
-          { \int_set:Nn \l_@@_ds_n_int { \l_@@_ds_raw_tl + 1 } }
-          { \int_set:Nn \l_@@_ds_n_int { 1 } }
-        \prop_put:NVe \l_@@_ds_cnt_prop \l_@@_ds_tmp_tl
-          { \int_use:N \l_@@_ds_n_int }
-        \int_compare:nNnT { \l_@@_ds_n_int } > { \l_@@_ds_mf_int }
-          { \int_set_eq:NN \l_@@_ds_mf_int \l_@@_ds_n_int }
-      }
-    \seq_clear:N \l_@@_ds_md_seq
-    \prop_map_inline:Nn \l_@@_ds_cnt_prop
-      {
-        \int_compare:nNnT {##2} = { \l_@@_ds_mf_int }
-          { \seq_put_right:Nn \l_@@_ds_md_seq {##1} }
-      }
-    \seq_sort:Nn \l_@@_ds_md_seq
-      {
-        \fp_compare:nNnTF {##1} > {##2}
-          { \sort_return_swapped: } { \sort_return_same: }
-      }
-  }
-\cs_new_protected:Npn \@@_ds_quartiles:
-  {
-    \int_set:Nn \l_@@_ds_n_int { \seq_count:N \l_@@_ds_xs_seq }
-    \int_compare:nTF { \l_@@_ds_n_int >= 2 }
-      {
-        \seq_clear:N \l_@@_ds_lo_seq
-        \seq_clear:N \l_@@_ds_hi_seq
-        \int_step_inline:nn { \l_@@_ds_n_int }
-          {
-            \int_compare:nT { ##1 <= \int_div_truncate:nn
-                { \l_@@_ds_n_int } { 2 } }
-              { \seq_put_right:Ne \l_@@_ds_lo_seq
-                  { \seq_item:Nn \l_@@_ds_xs_seq {##1} } }
-            \int_compare:nNnT {##1} > { \int_div_truncate:nn
-                { \l_@@_ds_n_int + 1 } { 2 } }
-              { \seq_put_right:Ne \l_@@_ds_hi_seq
-                  { \seq_item:Nn \l_@@_ds_xs_seq {##1} } }
-          }
-        \@@_ds_median:NN \l_@@_ds_lo_seq \l_@@_ds_qa_fp
-        \@@_ds_median:NN \l_@@_ds_hi_seq \l_@@_ds_qc_fp
-      }
-      {
-        \fp_set_eq:NN \l_@@_ds_qa_fp \l_@@_ds_med_fp
-        \fp_set_eq:NN \l_@@_ds_qc_fp \l_@@_ds_med_fp
-      }
-    \fp_set:Nn \l_@@_ds_iqr_fp { \l_@@_ds_qc_fp - \l_@@_ds_qa_fp }
-    \seq_clear:N \l_@@_ds_out_seq
-    \seq_map_inline:Nn \l_@@_ds_xs_seq
-      {
-        \bool_if:nT
-          {
-            \fp_compare_p:n
-              { ##1 < \l_@@_ds_qa_fp - 1.5 * \l_@@_ds_iqr_fp }
-            || \fp_compare_p:n
-              { ##1 > \l_@@_ds_qc_fp + 1.5 * \l_@@_ds_iqr_fp }
-          }
-          {
-            \seq_put_right:Ne \l_@@_ds_out_seq
-              { \fp_eval:n { round ( ##1 , 6 ) } }
-          }
-      }
-  }
-\cs_new_protected:Npn \faststat_dataset_define:
-  {
-    \tc_key_get:nN { data } \l_@@_ds_raw_tl
-    \tc_object_put:nV { data } \l_@@_ds_raw_tl
-    \tc_key_if_given:nT { weights }
-      {
-        \tc_key_get:nN { weights } \l_@@_ds_raw_tl
-        \tc_object_put:nV { weights } \l_@@_ds_raw_tl
-      }
-  }
-% The sorted sample. A weight is a frequency: it repeats its value.
-\cs_new_protected:Npn \@@_ds_read:
-  {
-    \bool_set_true:N \l_@@_rd_ok_bool
-    \@@_rd_list:nN { data } \l_@@_ds_tmp_seq
-    \@@_rd_ints:nN { weights } \l_@@_ds_w_seq
-    \seq_clear:N \l_@@_ds_xs_seq
-    \seq_if_empty:NTF \l_@@_ds_w_seq
-      { \seq_set_eq:NN \l_@@_ds_xs_seq \l_@@_ds_tmp_seq }
-      {
-        \int_compare:nNnTF { \seq_count:N \l_@@_ds_w_seq }
-          = { \seq_count:N \l_@@_ds_tmp_seq }
-          {
-            \seq_map_pairwise_function:NNN \l_@@_ds_tmp_seq
-              \l_@@_ds_w_seq \@@_ds_repeat:nn
-          }
-          { \@@_rd_fail:nn { } { weights } }
-      }
-    \seq_sort:Nn \l_@@_ds_xs_seq
-      {
-        \fp_compare:nNnTF {##1} > {##2}
-          { \sort_return_swapped: } { \sort_return_same: }
-      }
-  }
-\cs_new_protected:Npn \@@_ds_repeat:nn #1#2
-  {
-    \int_step_inline:nn {#2}
-      { \seq_put_right:Nn \l_@@_ds_xs_seq {#1} }
-  }
+\seq_new:N \l_@@_ds_seq
+\seq_new:N \l_@@_dw_seq
+\tl_new:N \l_@@_ds_tl
+\tl_new:N \l_@@_dw_tl
+\bool_new:N \l_@@_rel_bool
+\cs_new_protected:Npn \faststat_dataset_define: { \tc_object_copy: }
 \cs_new_protected:Npn \faststat_dataset_solve:
   {
-    \@@_ds_read:
-    \bool_if:NT \l_@@_rd_ok_bool
+    \seq_clear:N \l_@@_it_seq
+    \bool_set_false:N \l_@@_dec_bool
+    \bool_set_false:N \l_@@_flat_bool
+    \bool_set_false:N \l_@@_rel_bool
+    \tl_clear:N \l_@@_total_tl
+    \str_case_e:nn { \tc_object_form: }
       {
-        \seq_if_empty:NTF \l_@@_ds_xs_seq
-          { \@@_rd_fail:nn { } { data } } { \@@_ds_compute: }
+        { values } { \@@_ds_values: }
+        { frequencies } { \@@_ds_pairs:n { freq-table } }
+        { relative } { \@@_ds_relative: }
+        { cumulative } { \@@_ds_cumulative: }
+        { range } { \@@_ds_range: }
+        { random-rows } { \@@_ds_column: }
+        { derive } { \@@_derive: }
+        { grouped } { \@@_ds_grouped: }
+      }
+    \tc_object_if_ok:T { \exp_args:Ne \@@_table:n { \@@_ds_key: } }
+    \tc_object_if_ok:T { \@@_table_sort: \@@_unit: \@@_describe: }
+    \tc_object_if_ok:T { \@@_ds_store: }
+  }
+% The key that has the data, for a message.
+\cs_new:Npn \@@_ds_key:
+  {
+    \str_case_e:nnF { \tc_object_form: }
+      {
+        { values } { data } { frequencies } { freq-table }
+        { relative } { relative-table } { cumulative } { cumulative }
+        { range } { lower } { random-rows } { table } { grouped } { grouped }
+      }
+      { dataset }
+  }
+% The items, for the objects and the figures made from this one.
+\cs_new_protected:Npn \@@_ds_store:
+  {
+    \@@_keep:nN { _items } \l_@@_it_seq
+    \@@_keep:nN { _table } \l_@@_tb_seq
+    \tc_object_put:ne { _scale } { \int_use:N \l_@@_scale_int }
+    \tc_object_put:ne { _sum } { \int_use:N \l_@@_sum_int }
+    \tc_object_put:ne { _unit } { \exp_not:V \l_@@_unit_tl }
+    \tc_object_put:ne { _total } { \exp_not:V \l_@@_total_tl }
+    \tc_object_put:ne { _numeric } { \bool_to_str:N \l_@@_num_bool }
+    \tc_object_put:ne { _decimal } { \bool_to_str:N \l_@@_dec_bool }
+    \tc_object_put:ne { _relative } { \bool_to_str:N \l_@@_rel_bool }
+  }
+% One scaled weight as a frequency. Relative frequencies have none unless
+% the size |n| is known.
+\cs_new_protected:Npn \@@_unit:
+  {
+    \bool_if:NTF \l_@@_rel_bool
+      {
+        \tl_if_empty:NTF \l_@@_total_tl
+          { \tl_clear:N \l_@@_unit_tl }
+          {
+            \tl_set:Ne \l_@@_unit_tl
+              { \@@_part:n { \l_@@_total_tl } }
+          }
+      }
+      {
+        \tl_set:Ne \l_@@_unit_tl
+          { \@@_rat:nn { 1 } { \int_use:N \l_@@_scale_int } }
+        \tl_set:Ne \l_@@_total_tl
+          {
+            \@@_rat:nn { \int_use:N \l_@@_sum_int }
+              { \int_use:N \l_@@_scale_int }
+          }
       }
   }
-\cs_new_protected:Npn \@@_ds_compute:
+% The size of the sample as an integer, or zero.
+\cs_new:Npn \@@_size:
   {
-    \int_set:Nn \l_@@_ds_n_int { \seq_count:N \l_@@_ds_xs_seq }
-    \fp_zero:N \l_@@_ds_sum_fp
-    \seq_map_inline:Nn \l_@@_ds_xs_seq
-      { \fp_add:Nn \l_@@_ds_sum_fp {##1} }
-    \fp_set:Nn \l_@@_ds_mn_fp { \l_@@_ds_sum_fp / \l_@@_ds_n_int }
-    \@@_ds_median:NN \l_@@_ds_xs_seq \l_@@_ds_med_fp
-    \fp_zero:N \l_@@_ds_var_fp
-    \seq_map_inline:Nn \l_@@_ds_xs_seq
-      { \fp_add:Nn \l_@@_ds_var_fp { ( ##1 - \l_@@_ds_mn_fp )^2 } }
-    \fp_set:Nn \l_@@_ds_var_fp { \l_@@_ds_var_fp / \l_@@_ds_n_int }
-    \fp_set:Nn \l_@@_ds_sd_fp { sqrt ( \l_@@_ds_var_fp ) }
-    \fp_compare:nNnTF { abs ( \l_@@_ds_mn_fp ) } < { 1e-12 }
-      { \fp_zero:N \l_@@_ds_cv_fp }
-      { \fp_set:Nn \l_@@_ds_cv_fp
-          { \l_@@_ds_sd_fp / abs ( \l_@@_ds_mn_fp ) } }
-    \@@_ds_modes:
-    \@@_ds_quartiles:
-    \@@_ds_emit:
+    \tl_if_empty:NTF \l_@@_total_tl { 0 }
+      { \exp_last_unbraced:Ne \@@_size:nnn { \l_@@_total_tl } }
   }
-\cs_new_protected:Npn \@@_ds_emit:
+\cs_new:Npn \@@_size:nnn #1#2#3
+  { \str_if_eq:nnTF {#3} { 1 } {#2} { 0 } }
+%    \end{macrocode}
+%
+% \subsection{Ways to give the data}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ds_values:
   {
-    \tc_object_put:ne { n }
-      { \int_eval:n { \seq_count:N \l_@@_ds_xs_seq } }
-    \tc_object_put:ne { mean }
-      { \fp_eval:n { round ( \l_@@_ds_mn_fp , 6 ) } }
-    \tc_object_put:ne { median }
-      { \fp_eval:n { round ( \l_@@_ds_med_fp , 6 ) } }
-    \tc_object_put:ne { modes }
-      { \seq_use:Nn \l_@@_ds_md_seq { , } }
-    \tc_object_put:ne { variance }
-      { \fp_eval:n { round ( \l_@@_ds_var_fp , 6 ) } }
-    \tc_object_put:ne { sd }
-      { \fp_eval:n { round ( \l_@@_ds_sd_fp , 6 ) } }
-    \tc_object_put:ne { cv }
-      { \fp_eval:n { round ( \l_@@_ds_cv_fp , 6 ) } }
-    \tc_object_put:ne { quartiles }
+    \@@_items:nN { data } \l_@@_ds_seq
+    \tc_key_if_given:nTF { weights }
+      { \@@_items:nN { weights } \l_@@_dw_seq }
       {
-        \fp_eval:n { round ( \l_@@_ds_qa_fp , 6 ) } ,
-        \fp_eval:n { round ( \l_@@_ds_med_fp , 6 ) } ,
-        \fp_eval:n { round ( \l_@@_ds_qc_fp , 6 ) }
+        \seq_set_map_e:NNn \l_@@_dw_seq \l_@@_ds_seq { 1 }
       }
-    \tc_object_put:ne { outliers }
-      { \seq_use:Nn \l_@@_ds_out_seq { , } }
+    \int_compare:nNnTF { \seq_count:N \l_@@_ds_seq }
+      = { \seq_count:N \l_@@_dw_seq }
+      {
+        \seq_map_pairwise_function:NNN \l_@@_ds_seq \l_@@_dw_seq
+          \@@_ds_item:nn
+      }
+      {
+        \@@_bad:en { \seq_use:Nn \l_@@_dw_seq { , ~ } } { weights }
+      }
+  }
+\cs_new_protected:Npn \@@_ds_item:nn #1#2
+  {
+    \@@_read:nN {#1} \l_@@_ds_tl
+    \@@_read_number:nnN {#2} { weights } \l_@@_dw_tl
+    \@@_it_put:VV \l_@@_ds_tl \l_@@_dw_tl
+  }
+% The pairs |value: weight| of the key |#1|.
+\cs_new_protected:Npn \@@_ds_pairs:n #1
+  {
+    \@@_items:nN {#1} \l_@@_ds_seq
+    \seq_map_inline:Nn \l_@@_ds_seq { \@@_ds_pair:nn {##1} {#1} }
+  }
+\cs_new_protected:Npn \@@_ds_pair:nn #1#2
+  {
+    \regex_extract_once:nnNTF { \A \s* (.+?) \s* : \s* ([^:]+?) \s* \Z } {#1}
+      \l_@@_part_seq
+      {
+        \@@_read:eN { \seq_item:Nn \l_@@_part_seq { 2 } } \l_@@_ds_tl
+        \@@_read_number:enN { \seq_item:Nn \l_@@_part_seq { 3 } } {#2}
+          \l_@@_dw_tl
+        \@@_it_put:VV \l_@@_ds_tl \l_@@_dw_tl
+      }
+      { \@@_bad:nn {#1} {#2} }
+  }
+\cs_new_protected:Npn \@@_ds_relative:
+  {
+    \bool_set_true:N \l_@@_rel_bool
+    \@@_ds_pairs:n { relative-table }
+    \@@_number:nnN { n } { } \l_@@_total_tl
+  }
+% Differences of neighbours give back the frequencies.
+\cs_new_protected:Npn \@@_ds_cumulative:
+  {
+    \str_if_eq:eeT { \tc_object_item:n { relative } } { true }
+      { \bool_set_true:N \l_@@_rel_bool }
+    \str_if_eq:eeT { \tc_object_item:n { relative } } { 1 }
+      { \bool_set_true:N \l_@@_rel_bool }
+    \@@_ds_pairs:n { cumulative }
+    \seq_set_eq:NN \l_@@_ds_seq \l_@@_it_seq
+    \seq_clear:N \l_@@_it_seq
+    \tl_set:Nn \l_@@_dw_tl { {n}{0}{1} }
+    \seq_map_inline:Nn \l_@@_ds_seq { \@@_ds_difference:nn ##1 }
+  }
+\cs_new_protected:Npn \@@_ds_difference:nn #1#2
+  {
+    \@@_it_put:ne {#1} { \@@_sub:nn { \exp_not:n {#2} } \l_@@_dw_tl }
+    \tl_set:Nn \l_@@_dw_tl {#2}
+  }
+\cs_generate_variant:Nn \@@_it_put:nn { ne }
+\cs_new_protected:Npn \@@_ds_range:
+  {
+    \@@_number:nnN { lower } { } \l_@@_lo_tl
+    \@@_number:nnN { upper } { } \l_@@_hi_tl
+    \@@_number:nnN { step-size } { {n}{1}{1} } \l_@@_ds_tl
+    \tc_object_if_ok:T
+      {
+        \fp_compare:nNnTF { \@@_fp:V \l_@@_ds_tl } > { 0 }
+          { \@@_ds_range_all: }
+          { \@@_bad:en { \tc_object_item:n { step-size } } { step-size } }
+      }
+  }
+\cs_new_protected:Npn \@@_ds_range_all:
+  {
+    \int_set:Nn \l_@@_run_int
+      {
+        \fp_to_int:n
+          {
+            max( -1 , min( 5000 , floor(
+              ( \@@_fp:V \l_@@_hi_tl - \@@_fp:V \l_@@_lo_tl )
+              / \@@_fp:V \l_@@_ds_tl + 1e-9 ) ) )
+          }
+      }
+    \int_step_inline:nnn { 0 } { \l_@@_run_int }
+      {
+        \@@_it_put:en
+          {
+            \@@_add:nn \l_@@_lo_tl
+              { \@@_mul:nn { {n}{##1}{1} } \l_@@_ds_tl }
+          }
+          { {n}{1}{1} }
+      }
+  }
+% The column is a number, or a name in the first row.
+\int_new:N \l_@@_col_int
+\cs_new_protected:Npn \@@_ds_column:
+  {
+    \@@_item:nN { table } \l_@@_items_tl
+    \@@_split:VnN \l_@@_items_tl { ; } \l_@@_ds_seq
+    \@@_item:nN { column } \l_@@_ds_tl
+    \regex_match:nVTF { \A \d+ \Z } \l_@@_ds_tl
+      { \int_set:Nn \l_@@_col_int { \l_@@_ds_tl } }
+      {
+        \int_zero:N \l_@@_col_int
+        \seq_pop_left:NN \l_@@_ds_seq \l_@@_dw_tl
+        \@@_split:VnN \l_@@_dw_tl { , } \l_@@_dw_seq
+        \seq_map_indexed_inline:Nn \l_@@_dw_seq
+          {
+            \str_if_eq:VnT \l_@@_ds_tl {##2}
+              { \int_set:Nn \l_@@_col_int {##1} }
+          }
+      }
+    \seq_map_inline:Nn \l_@@_ds_seq { \@@_ds_cell:n {##1} }
+  }
+\cs_new_protected:Npn \@@_ds_cell:n #1
+  {
+    \@@_split:nnN {#1} { , } \l_@@_dw_seq
+    \tl_set:Ne \l_@@_dw_tl { \seq_item:Nn \l_@@_dw_seq { \l_@@_col_int } }
+    \tl_if_empty:NTF \l_@@_dw_tl
+      { \@@_bad:Vn \l_@@_ds_tl { column } }
+      {
+        \@@_read:VN \l_@@_dw_tl \l_@@_dw_tl
+        \@@_it_put:Vn \l_@@_dw_tl { {n}{1}{1} }
+      }
+  }
+% The midpoints of a grouped sample stand for its values.
+\cs_new_protected:Npn \@@_ds_grouped:
+  {
+    \@@_source:nn { grouped } { Grouped }
+    \tc_object_if_ok:T
+      {
+        \bool_set:Nn \l_@@_dec_bool
+          { \str_if_eq_p:ee { \@@_source_item:n { _decimal } } { true } }
+        \bool_set:Nn \l_@@_rel_bool
+          { \str_if_eq_p:ee { \@@_source_item:n { _relative } } { true } }
+        \tl_set:Ne \l_@@_total_tl { \@@_source_item:n { _total } }
+        \@@_source_take:nN { _items } \l_@@_it_seq
+      }
   }
 %</code>
 %    \end{macrocode}

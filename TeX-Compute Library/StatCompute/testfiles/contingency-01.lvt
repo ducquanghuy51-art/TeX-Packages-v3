@@ -1,19 +1,39 @@
 \input{regression-test.tex}
 \documentclass{article}
 \usepackage{faststat}
+\ExplSyntaxOn
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
 \begin{document}
 \START
-\TEST{Contingency stub}{
-  \StatSolveContingency{id=c1, x-vals={1, 2, 3}, y-vals={2, 4, 5}}
-  \TYPE{\StatVal{c1.total}}
-  \TYPE{\StatVal{c1.row-totals}}
-  \TYPE{\StatVal{c1.col-totals}}
-  \TYPE{\StatVal{c1.mean-x}}
-  \TYPE{\StatVal{c1.mean-y}}
-  \TYPE{\StatVal{c1.sd-x}}
-  \TYPE{\StatVal{c1.sd-y}}
-  \TYPE{\StatVal{c1.corr}}
-  \TYPE{\StatVal{c1.slope}}
-  \TYPE{\StatVal{c1.intercept}}
+\TEST{contingency-numbers}{
+  \StatSolveContingency{id=t, counts={10, 20; 30, 40}, row-labels={M, F}, col-labels={yes, no}, given=F}
+  \TYPE{total: \StatVal{t.total}}
+  \TYPE{cells: \StatVal{t.cells}}
+  \TYPE{row-totals: \StatVal{t.row-totals}}
+  \TYPE{col-totals: \StatVal{t.col-totals}}
+  \TYPE{expected: \StatVal{t.expected}}
+  \TYPE{row-profile: \StatVal{t.row-profile}}
+  \TYPE{col-profile: \StatVal{t.col-profile}}
+  \TYPE{slice: \StatVal{t.slice}}
+  \TYPE{chi-square: \StatVal{t.chi-square}}
+  \TYPE{cramers-v: \StatVal{t.cramers-v}}
+  \TYPE{steps: \StatVal{t.steps}}
+  \TYPE{cell-probs: \StatVal{t.cell-probs}}
+}
+\TEST{contingency-column}{
+  \StatSolveContingency{id=t, counts={10, 20; 30, 40}, col-labels={yes, no}, given=no}
+  \TYPE{slice: \StatVal{t.slice}}
+  \StatSolveContingency{id=t, counts={0, 0; 3, 4}}
+  \TYPE{row-profile: \StatVal{t.row-profile}}
+  \TYPE{chi-square: \StatVal{t.chi-square}}
+}
+\TEST{contingency-refused}{
+  \StatSetup{on-error=warning}
+  \StatSolveContingency{id=bad, counts={1, 2; 3}}
+  \StatSolveContingency{id=bad, counts={0, 0}}
+  \StatSolveContingency{id=bad, counts={1, -2}}
+  \StatSolveContingency{id=bad, counts={1, 2}, row-labels={A, B}}
+  \StatSolveContingency{id=bad, counts={1, 2}, given=A}
 }
 \END

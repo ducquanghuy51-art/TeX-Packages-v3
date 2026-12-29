@@ -1,0 +1,177 @@
+% \iffalse meta-comment
+% Part of faststat. Typeset through faststat.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a Series}
+%
+% Lines, bars next to each other, bars on top of each other, or a table. The
+% rows have the colours of the theme in turn.
+%
+% \begin{function}{\faststat_series_draw:}
+%   \begin{syntax}
+%     \cs{faststat_series_draw:}
+%   \end{syntax}
+%   Draws the current series. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a Series}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=faststat>
+\int_new:N \l_@@_srd_n_int
+\int_new:N \l_@@_srd_m_int
+\cs_new_protected:Npn \faststat_series_draw:
+  {
+    \@@_view_keys:n { }
+    \@@_take:nN { _rows } \l_@@_sr_seq
+    \@@_take:nN { _names } \l_@@_sr_names_seq
+    \@@_take:nN { _titles } \l_@@_sr_titles_seq
+    \bool_set:Nn \l_@@_dec_bool
+      { \str_if_eq_p:ee { \tc_object_item:n { _decimal } } { true } }
+    \int_set:Nn \l_@@_srd_n_int { \seq_count:N \l_@@_sr_names_seq }
+    \int_set:Nn \l_@@_srd_m_int { \seq_count:N \l_@@_sr_seq }
+    \str_if_eq:VnTF \l_@@_view_tl { table }
+      { \@@_srd_table: } { \@@_srd_chart: }
+  }
+% The number of the row |#1| under the label |#2|.
+\cs_new:Npn \@@_srd_at:nn #1#2
+  { \exp_args:Ne \tl_item:nn { \seq_item:Nn \l_@@_sr_seq {#1} } {#2} }
+\cs_new:Npn \@@_srd_fp:nn #1#2 { \@@_fp:e { \@@_srd_at:nn {#1} {#2} } }
+\cs_new:Npn \@@_srd_name:n #1
+  { {t} { \seq_item:Nn \l_@@_sr_names_seq {#1} } { } }
+% The name of a row, or its number.
+\cs_new:Npn \@@_srd_title:n #1
+  {
+    \seq_if_empty:NTF \l_@@_sr_titles_seq
+      { {n} {#1} {1} }
+      { {t} { \seq_item:Nn \l_@@_sr_titles_seq {#1} } { } }
+  }
+\cs_new_protected:Npn \@@_srd_chart:
+  {
+    \seq_clear:N \l_@@_view_fp_seq
+    \int_step_inline:nn { \l_@@_srd_n_int } { \@@_srd_reach:n {##1} }
+    \@@_view_range:NNN \l_@@_view_fp_seq \l_@@_view_ya_fp \l_@@_view_yb_fp
+    \fp_set:Nn \l_@@_view_ya_fp { min( 0 , \l_@@_view_ya_fp ) }
+    \fp_set:Nn \l_@@_view_yb_fp { max( 0 , \l_@@_view_yb_fp ) }
+    \@@_view_columns:n { \l_@@_srd_n_int }
+    \str_case:VnF \l_@@_view_tl
+      {
+        { bars } { \@@_srd_each:N \@@_srd_bar:nn }
+        { stacked }
+          {
+            \int_step_inline:nn { \l_@@_srd_n_int } { \@@_srd_stack:n {##1} }
+          }
+      }
+      { \@@_srd_lines: }
+    \tc_draw_axes_chart:n { xy }
+    \int_step_inline:nn { \l_@@_srd_n_int }
+      {
+        \exp_args:Nne \@@_view_under:nn {##1} { \@@_srd_name:n {##1} }
+      }
+    \str_if_eq:VnF \l_@@_view_tl { stacked }
+      { \@@_srd_each:N \@@_srd_value:nn }
+    \int_compare:nNnT \l_@@_srd_m_int > { 1 } { \@@_srd_legend: }
+    \tc_draw_end:
+  }
+% The heights that must be in the window.
+\cs_new_protected:Npn \@@_srd_reach:n #1
+  {
+    \fp_zero:N \l_@@_view_u_fp
+    \int_step_inline:nn { \l_@@_srd_m_int }
+      {
+        \fp_add:Nn \l_@@_view_u_fp { \@@_srd_fp:nn {##1} {#1} }
+        \seq_put_right:Ne \l_@@_view_fp_seq { \@@_srd_fp:nn {##1} {#1} }
+        \str_if_eq:VnT \l_@@_view_tl { stacked }
+          {
+            \seq_put_right:Ne \l_@@_view_fp_seq
+              { \fp_use:N \l_@@_view_u_fp }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_srd_each:N #1
+  {
+    \int_step_inline:nn { \l_@@_srd_n_int }
+      {
+        \int_step_inline:nn { \l_@@_srd_m_int } { #1 {####1} {##1} }
+      }
+  }
+\cs_new_protected:Npn \@@_srd_bar:nn #1#2
+  {
+    \tc_draw_bar:eeee { chart.series. \@@_view_colour:n {#1} }
+      { \fp_eval:n { \@@_view_slot:nnN {#2} {#1} \l_@@_srd_m_int } }
+      { \fp_eval:n { 0.8 / \l_@@_srd_m_int } }
+      { \@@_srd_fp:nn {#1} {#2} }
+  }
+\cs_new_protected:Npn \@@_srd_value:nn #1#2
+  {
+    \@@_view_over:nne
+      {
+        \str_if_eq:VnTF \l_@@_view_tl { bars }
+          { \@@_view_slot:nnN {#2} { #1 + 0.5 } \l_@@_srd_m_int } {#2}
+      }
+      { \@@_srd_fp:nn {#1} {#2} } { \@@_srd_at:nn {#1} {#2} }
+  }
+\cs_new_protected:Npn \@@_srd_stack:n #1
+  {
+    \fp_zero:N \l_@@_view_v_fp
+    \int_step_inline:nn { \l_@@_srd_m_int }
+      {
+        \@@_view_box:nnnnn { chart.series. \@@_view_colour:n {##1} }
+          { #1 - 0.3 } { \l_@@_view_v_fp } { #1 + 0.3 }
+          { \l_@@_view_v_fp + \@@_srd_fp:nn {##1} {#1} }
+        \fp_add:Nn \l_@@_view_v_fp { \@@_srd_fp:nn {##1} {#1} }
+      }
+  }
+\cs_new_protected:Npn \@@_srd_lines:
+  {
+    \int_step_inline:nn { \l_@@_srd_m_int }
+      {
+        \int_step_inline:nn { \l_@@_srd_n_int - 1 }
+          {
+            \tc_draw_segment:eee { chart.series. \@@_view_colour:n {##1} }
+              { ( ####1 , \@@_srd_fp:nn {##1} {####1} ) }
+              {
+                ( \int_eval:n { ####1 + 1 } ,
+                  \@@_srd_fp:nn {##1} { ####1 + 1 } )
+              }
+          }
+        \int_step_inline:nn { \l_@@_srd_n_int }
+          {
+            \tc_draw_point:eee { chart.series. \@@_view_colour:n {##1} }
+              { ( ####1 , \@@_srd_fp:nn {##1} {####1} ) } { }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_srd_legend:
+  {
+    \seq_clear:N \l_@@_view_name_seq
+    \int_step_inline:nn { \l_@@_srd_m_int }
+      { \seq_put_right:Ne \l_@@_view_name_seq { \@@_srd_title:n {##1} } }
+    \@@_view_legend:n { \l_@@_srd_n_int }
+  }
+\cs_new_protected:Npn \@@_srd_table:
+  {
+    \@@_tab_new:n { 1.6 }
+    \seq_clear:N \l_@@_sr_line_seq
+    \int_step_inline:nn { \l_@@_srd_n_int }
+      { \seq_put_right:Ne \l_@@_sr_line_seq { \@@_srd_name:n {##1} } }
+    \@@_tab_line:nN { } \l_@@_sr_line_seq
+    \int_step_inline:nn { \l_@@_srd_m_int }
+      {
+        \@@_sr_pull:e { \seq_item:Nn \l_@@_sr_seq {##1} }
+        \@@_view_value:eN { \@@_srd_title:n {##1} } \l_@@_view_name_tl
+        \exp_args:NV \@@_tab_line:nN \l_@@_view_name_tl \l_@@_sr_line_seq
+      }
+    \@@_tab_show:
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

@@ -380,15 +380,35 @@ SC["fastset", "Set", "Karnaugh"] = [
 def _ds(cap, d, extra=""): return (cap, f"data={{{', '.join(map(str, d))}}}{extra}", [P(x, None) for x in sorted(set(d))] + [AX])
 SC["faststat", "Stat", "Dataset"] = [
     _ds("12 số liệu, ngoại lệ 95", [12, 15, 15, 18, 20, 20, 22, 24, 25, 28, 30, 95]), _ds("Có trọng số", [2, 4, 6, 8, 10], ", weights={1, 2, 4, 2, 1}"),
-    _ds("Có số âm và giá trị lặp", [-5, -2, 0, 0, 3, 7, 12]), _ds("Hai cụm tách rời", [1, 1, 2, 2, 9, 9, 10])]
+    _ds("Có số âm và giá trị lặp", [-5, -2, 0, 0, 3, 7, 12]), _ds("Hai cụm tách rời", [1, 1, 2, 2, 9, 9, 10]),
+    ("Biểu đồ cột tần số 4; 9; 6; 1", "freq-table={5: 4, 6: 9, 7: 6, 8: 1}", [B(4, 9, 6, 1), N(5, 6, 7, 8), AX], "view = bars"),
+    ("Biểu đồ hộp, ngoại lệ 60", "data={2, 8, 9, 10, 12, 13, 60}", [P(60, None), AX], "view = box"),
+    ("Biểu đồ quạt của ba nhãn", "freq-table={A: 3, B: 5, C: 2}", [T("A"), T("B"), T("C")], "view = pie"),
+    ("Đường tần số tích lũy 2; 5; 9; 10", "freq-table={1: 2, 2: 3, 3: 4, 4: 1}", [P(1, 2), P(2, 5), P(3, 9), P(4, 10), AX], "view = ogive"),
+    ("Hàm phân phối thực nghiệm", "freq-table={1: 2, 2: 3, 4: 5}", [S((1, .2), (2, .2)), S((2, .5), (4, .5)), AX], "view = cdf"),
+    ("Bảng tần số", "freq-table={5: 4, 6: 9, 7: 6}", [N(5, 6, 7, 4, 9)], "view = table")]
 def _gp(cap, e, f): return (cap, "bins={" + ", ".join(f"[{a},{b})" for a, b in zip(e, e[1:])) + f"}}, freqs={{{', '.join(map(str, f))}}}", [H(e, f), AX])
 SC["faststat", "Stat", "Grouped"] = [
     _gp("5 lớp không đều", [0, 10, 20, 35, 50, 80], [6, 14, 18, 9, 3]), _gp("3 lớp, lớp giữa rộng gấp đôi", [0, 5, 15, 20], [10, 12, 8]),
-    _gp("4 lớp đều", [10, 20, 30, 40, 50], [4, 15, 11, 5]), _gp("Miền có số âm", [-10, 0, 10, 20], [5, 9, 2])]
-SC["faststat", "Stat", "Contingency"] = [
+    _gp("4 lớp đều", [10, 20, 30, 40, 50], [4, 15, 11, 5]), _gp("Miền có số âm", [-10, 0, 10, 20], [5, 9, 2]),
+    (*_gp("Đa giác tần số", [0, 10, 20, 30], [4, 9, 5])[:2], [P(5, 4), P(15, 9), P(25, 5), AX], "view = polygon"),
+    (*_gp("Đường tích lũy 4; 13; 18", [0, 10, 20, 30], [4, 9, 5])[:2], [P(0, 0), P(10, 4), P(20, 13), P(30, 18), AX], "view = ogive"),
+    (*_gp("Bảng tần số ghép nhóm", [0, 10, 20, 30], [4, 9, 5])[:2], [N(4, 9, 5)], "view = table")]
+SC["faststat", "Stat", "Bivariate"] = [
     (cap, f"x-vals={{{', '.join(map(str, x))}}}, y-vals={{{', '.join(map(str, y))}}}", reg(x, y) + [AX]) for cap, x, y in [
         ("Tương quan dương mạnh", [1, 2, 3, 4, 5], [2.1, 3.9, 6.2, 7.8, 10.1]), ("Tương quan âm", [1, 2, 3, 4, 5], [9, 7, 5.5, 3, 1.5]),
         ("Gần như không tương quan", [10, 20, 30, 40], [12, 15, 11, 14]), ("Có tọa độ âm", [-2, -1, 0, 1, 3], [-3, -1, 0, 2, 5])]]
+SC["faststat", "Stat", "Contingency"] = [
+    ("Bảng 2 x 2 có tổng 30; 70; 40; 60; 100", "counts={10, 20; 30, 40}, row-labels={Nam, Lan}, col-labels={Do, Xanh}", [N(10, 20, 40, 70, 60, 100), T("Nam"), T("Xanh")]),
+    ("Bảng 2 x 3 không đặt tên", "counts={8, 5, 2; 3, 9, 6}", [N(8, 5, 2, 15, 18, 33)]),
+    ("Cột ghép theo hàng", "counts={8, 5, 2; 3, 9, 6}", [B(8, 5, 2, 3, 9, 6), AX], "view = bars"),
+    ("Bảng một hàng", "counts={4, 7, 9}, col-labels={A, B, C}", [N(4, 7, 9, 20), T("C")])]
+SC["faststat", "Stat", "Series"] = [
+    ("Một dãy theo năm", "values={3, 5, 4, 8}, labels={2021, 2022, 2023, 2024}", [N(2021, 2024), ROLE("chart.series.1"), AX]),
+    ("Hai dãy, có dãy giảm", "columns={3, 5, 8; 6, 4, 2}, labels={A, B, C}, row-labels={Nam, Lan}", [ROLE("chart.series.2"), T("Nam"), T("Lan"), AX]),
+    ("Cột của một dãy", "values={3, 5, 8}, labels={A, B, C}", [B(3, 5, 8), T("A"), AX], "view = bars"),
+    ("Cột chồng của hai dãy", "columns={3, 5, 8; 4, 6, 2}, labels={A, B, C}", [B(3, 5, 8, 4, 6, 2), AX], "view = stacked"),
+    ("Bảng của hai dãy", "columns={3, 5, 8; 4, 6, 2}, labels={A, B, C}, row-labels={Nam, Lan}", [N(3, 5, 8, 4, 6, 2), T("Lan")], "view = table")]
 SC["faststat", "Stat", "RV"] = [
     (f"Nhị thức n={n}, p={p}", f"kind=binomial, n={n}, prob={p}", [B(*binom(n, p)), AX]) for n, p in [(10, .35), (6, .8), (12, .5), (4, .1)]]
 # ---------------------------------------------------------------- TrigCompute

@@ -1,0 +1,326 @@
+% \iffalse meta-comment
+% Part of faststat. Typeset through faststat.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Series}
+%
+% One or more rows of numbers under the same labels, such as the years. The
+% rows of a result are separated by semicolons.
+%
+% \begin{function}{\faststat_series_define:}
+%   \begin{syntax}
+%     \cs{faststat_series_define:}
+%   \end{syntax}
+%   Stores the keys that were written. Not expandable.
+% \end{function}
+%
+% \begin{function}{\faststat_series_solve:}
+%   \begin{syntax}
+%     \cs{faststat_series_solve:}
+%   \end{syntax}
+%   Reads the numbers and computes every field. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Series}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=faststat>
+\seq_new:N \l_@@_sr_seq
+\seq_new:N \l_@@_sr_names_seq
+\seq_new:N \l_@@_sr_titles_seq
+\seq_new:N \l_@@_sr_title_seq
+\seq_new:N \l_@@_sr_line_seq
+\seq_new:N \l_@@_sr_other_seq
+\seq_new:N \l_@@_sr_out_seq
+\seq_new:N \l_@@_sr_keep_seq
+\tl_new:N \l_@@_sr_tl
+\tl_new:N \l_@@_sr_text_tl
+\int_new:N \l_@@_sr_rows_int
+\int_new:N \l_@@_sr_int
+\cs_new_protected:Npn \faststat_series_define: { \tc_object_copy: }
+% Every row is one item of |sr|: a list of numbers in braces.
+\cs_new_protected:Npn \faststat_series_solve:
+  {
+    \bool_set_false:N \l_@@_dec_bool
+    \seq_clear:N \l_@@_sr_seq
+    \seq_clear:N \l_@@_sr_titles_seq
+    \str_case_e:nn { \tc_object_form: }
+      {
+        { single } { \@@_sr_values: }
+        { multiple } { \@@_sr_columns: }
+        { derive } { \@@_sr_derive: }
+      }
+    \tc_object_if_ok:T { \@@_sr_check: }
+    \tc_object_if_ok:T { \@@_sr_fields: \@@_sr_store: }
+  }
+\cs_new_protected:Npn \@@_sr_values:
+  {
+    \@@_items:nN { labels } \l_@@_sr_names_seq
+    \@@_numbers:nN { values } \l_@@_sr_line_seq
+    \@@_sr_push:
+  }
+\cs_new_protected:Npn \@@_sr_push:
+  {
+    \seq_put_right:Ne \l_@@_sr_seq
+      { \seq_map_function:NN \l_@@_sr_line_seq \@@_keep:n }
+  }
+\cs_new_protected:Npn \@@_sr_pull:n #1
+  {
+    \seq_clear:N \l_@@_sr_line_seq
+    \tl_map_inline:nn {#1} { \seq_put_right:Nn \l_@@_sr_line_seq {##1} }
+  }
+\cs_generate_variant:Nn \@@_sr_pull:n { e }
+\cs_new_protected:Npn \@@_sr_columns:
+  {
+    \@@_items:nN { labels } \l_@@_sr_names_seq
+    \@@_items:nN { row-labels } \l_@@_sr_titles_seq
+    \@@_item:nN { columns } \l_@@_items_tl
+    \@@_split:VnN \l_@@_items_tl { ; } \l_@@_sr_other_seq
+    \seq_map_inline:Nn \l_@@_sr_other_seq
+      {
+        \@@_items_text:nN {##1} \l_@@_sr_out_seq
+        \seq_clear:N \l_@@_sr_line_seq
+        \seq_map_inline:Nn \l_@@_sr_out_seq
+          {
+            \@@_read_number:nnN {####1} { columns } \l_@@_sr_tl
+            \seq_put_right:NV \l_@@_sr_line_seq \l_@@_sr_tl
+          }
+        \@@_sr_push:
+      }
+  }
+% As many labels as numbers in every row.
+\cs_new_protected:Npn \@@_sr_check:
+  {
+    \int_set:Nn \l_@@_sr_rows_int { \seq_count:N \l_@@_sr_seq }
+    \int_set:Nn \l_@@_sr_int { \seq_count:N \l_@@_sr_names_seq }
+    \int_compare:nNnT \l_@@_sr_int = { 0 } { \@@_bad:nn { } { labels } }
+    \bool_lazy_or:nnF { \seq_if_empty_p:N \l_@@_sr_titles_seq }
+      {
+        \int_compare_p:nNn { \seq_count:N \l_@@_sr_titles_seq }
+          = \l_@@_sr_rows_int
+      }
+      {
+        \@@_bad:en { \seq_use:Nn \l_@@_sr_titles_seq { , ~ } }
+          { row-labels }
+      }
+    \seq_map_inline:Nn \l_@@_sr_seq
+      {
+        \int_compare:nNnF { \tl_count:n {##1} } = \l_@@_sr_int
+          { \@@_bad:en { \seq_use:Nn \l_@@_sr_names_seq { , ~ } } { labels } }
+      }
+  }
+\cs_new_protected:Npn \@@_sr_store:
+  {
+    \@@_keep:nN { _rows } \l_@@_sr_seq
+    \@@_keep:nN { _names } \l_@@_sr_names_seq
+    \@@_keep:nN { _titles } \l_@@_sr_titles_seq
+    \tc_object_put:ne { _decimal } { \bool_to_str:N \l_@@_dec_bool }
+  }
+%    \end{macrocode}
+%
+% \subsection{Another series from one}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_sr_derive:
+  {
+    \@@_source:nn { series } { Series }
+    \tc_object_if_ok:T
+      {
+        \@@_sr_load:
+        \use:c { @@_sr_ \tc_object_item:n { op } : }
+      }
+  }
+\cs_new_protected:Npn \@@_sr_load:
+  {
+    \str_if_eq:eeT { \@@_source_item:n { _decimal } } { true }
+      { \bool_set_true:N \l_@@_dec_bool }
+    \@@_source_take:nN { _rows } \l_@@_sr_seq
+    \@@_source_take:nN { _names } \l_@@_sr_names_seq
+    \@@_source_take:nN { _titles } \l_@@_sr_titles_seq
+  }
+% The rows and the labels of the series |with|.
+\cs_new_protected:Npn \@@_sr_other:
+  {
+    \seq_set_eq:NN \l_@@_sr_other_seq \l_@@_sr_seq
+    \seq_set_eq:NN \l_@@_sr_keep_seq \l_@@_sr_names_seq
+    \seq_set_eq:NN \l_@@_sr_title_seq \l_@@_sr_titles_seq
+    \@@_source:nn { with } { Series }
+    \tc_object_if_ok:T { \@@_sr_load: }
+  }
+% More rows under the same labels.
+\cs_new_protected:Npn \@@_sr_append:
+  {
+    \@@_sr_other:
+    \seq_concat:NNN \l_@@_sr_seq \l_@@_sr_other_seq \l_@@_sr_seq
+    \seq_set_eq:NN \l_@@_sr_names_seq \l_@@_sr_keep_seq
+    \bool_lazy_or:nnTF { \seq_if_empty_p:N \l_@@_sr_title_seq }
+      { \seq_if_empty_p:N \l_@@_sr_titles_seq }
+      { \seq_clear:N \l_@@_sr_titles_seq }
+      {
+        \seq_concat:NNN \l_@@_sr_titles_seq \l_@@_sr_title_seq
+          \l_@@_sr_titles_seq
+      }
+  }
+% The same rows, further on.
+\cs_new_protected:Npn \@@_sr_concat:
+  {
+    \@@_sr_other:
+    \int_compare:nNnF { \seq_count:N \l_@@_sr_seq }
+      = { \seq_count:N \l_@@_sr_other_seq }
+      { \@@_bad:en { \tc_object_item:n { with } } { with } }
+    \seq_concat:NNN \l_@@_sr_names_seq \l_@@_sr_keep_seq \l_@@_sr_names_seq
+    \seq_set_eq:NN \l_@@_sr_titles_seq \l_@@_sr_title_seq
+    \seq_clear:N \l_@@_sr_out_seq
+    \int_step_inline:nn { \seq_count:N \l_@@_sr_seq }
+      {
+        \seq_put_right:Ne \l_@@_sr_out_seq
+          {
+            \seq_item:Nn \l_@@_sr_other_seq {##1}
+            \seq_item:Nn \l_@@_sr_seq {##1}
+          }
+      }
+    \seq_set_eq:NN \l_@@_sr_seq \l_@@_sr_out_seq
+  }
+% One row, by its number.
+\cs_new_protected:Npn \@@_sr_pick:
+  {
+    \@@_whole:nnN { with } { 1 } \l_@@_sr_int
+    \tl_set:Ne \l_@@_sr_tl { \seq_item:Nn \l_@@_sr_seq { \l_@@_sr_int } }
+    \seq_clear:N \l_@@_sr_titles_seq
+    \seq_clear:N \l_@@_sr_seq
+    \tl_if_empty:NTF \l_@@_sr_tl
+      { \@@_bad:en { \tc_object_item:n { with } } { with } }
+      { \seq_put_right:NV \l_@@_sr_seq \l_@@_sr_tl }
+  }
+% Some of the labels, by their names, in the order of |with|.
+\cs_new_protected:Npn \@@_sr_slice:
+  {
+    \@@_items:nN { with } \l_@@_sr_keep_seq
+    \seq_clear:N \l_@@_sr_other_seq
+    \seq_map_inline:Nn \l_@@_sr_keep_seq
+      {
+        \int_zero:N \l_@@_sr_int
+        \seq_map_indexed_inline:Nn \l_@@_sr_names_seq
+          {
+            \str_if_eq:nnT {####2} {##1}
+              { \int_set:Nn \l_@@_sr_int {####1} }
+          }
+        \int_compare:nNnTF \l_@@_sr_int = { 0 }
+          { \@@_bad:nn {##1} { with } }
+          { \seq_put_right:NV \l_@@_sr_other_seq \l_@@_sr_int }
+      }
+    \seq_set_eq:NN \l_@@_sr_names_seq \l_@@_sr_keep_seq
+    \seq_set_map_e:NNn \l_@@_sr_seq \l_@@_sr_seq
+      {
+        \seq_map_tokens:Nn \l_@@_sr_other_seq { \@@_sr_item:nn {##1} }
+      }
+  }
+\cs_new:Npn \@@_sr_item:nn #1#2 { { \tl_item:nn {#1} {#2} } }
+%    \end{macrocode}
+%
+% \subsection{Growth and totals}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_sr_fields:
+  {
+    \@@_sr_put:nN { values } \@@_sr_value:n
+    \@@_sr_put:nN { growth } \@@_sr_growth:n
+    \@@_sr_put:nN { growth-rate } \@@_sr_rate:n
+    \@@_sr_put:nN { total } \@@_sr_total:n
+    \@@_sr_put:nN { mean } \@@_sr_mean:n
+    \@@_sr_put:nN { average-growth-rate } \@@_sr_average:n
+    \seq_set_map:NNn \l_@@_sr_other_seq \l_@@_sr_names_seq
+      { {t} {##1} { } }
+    \@@_put_names:nN { labels } \l_@@_sr_other_seq
+  }
+% The code |#2| turns one row in |sr_line| into the sequence |sr_out|.
+\cs_new_protected:Npn \@@_sr_put:nN #1#2
+  {
+    \tl_clear:N \l_@@_sr_text_tl
+    \seq_map_inline:Nn \l_@@_sr_seq
+      {
+        \@@_sr_pull:n {##1}
+        \seq_clear:N \l_@@_sr_out_seq
+        #2 { \seq_count:N \l_@@_sr_line_seq }
+        \tl_if_empty:NF \l_@@_sr_text_tl
+          { \tl_put_right:Nn \l_@@_sr_text_tl { ; ~ } }
+        \tl_put_right:Ne \l_@@_sr_text_tl { \@@_seq_show:N \l_@@_sr_out_seq }
+      }
+    \tc_object_put:nV {#1} \l_@@_sr_text_tl
+  }
+\cs_new_protected:Npn \@@_sr_value:n #1
+  { \seq_set_eq:NN \l_@@_sr_out_seq \l_@@_sr_line_seq }
+\cs_new:Npn \@@_sr_at:n #1 { \seq_item:Nn \l_@@_sr_line_seq {#1} }
+\cs_new_protected:Npn \@@_sr_growth:n #1
+  {
+    \int_step_inline:nnn { 2 } {#1}
+      {
+        \seq_put_right:Ne \l_@@_sr_out_seq
+          { \@@_sub:nn { \@@_sr_at:n {##1} } { \@@_sr_at:n { ##1 - 1 } } }
+      }
+  }
+% The rate is a part of the number before it; from zero there is none.
+\cs_new_protected:Npn \@@_sr_rate:n #1
+  {
+    \int_step_inline:nnn { 2 } {#1}
+      {
+        \seq_put_right:Ne \l_@@_sr_out_seq
+          {
+            \@@_ct_part:ee
+              { \@@_sub:nn { \@@_sr_at:n {##1} } { \@@_sr_at:n { ##1 - 1 } } }
+              { \@@_sr_at:n { ##1 - 1 } }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_sr_sum:
+  {
+    \tl_set:Nn \l_@@_sr_tl { {n}{0}{1} }
+    \seq_map_inline:Nn \l_@@_sr_line_seq
+      { \tl_set:Ne \l_@@_sr_tl { \@@_add:nn \l_@@_sr_tl { \exp_not:n {##1} } } }
+    \@@_tidy:N \l_@@_sr_tl
+  }
+\cs_new_protected:Npn \@@_sr_total:n #1
+  { \@@_sr_sum: \seq_put_right:NV \l_@@_sr_out_seq \l_@@_sr_tl }
+\cs_new_protected:Npn \@@_sr_mean:n #1
+  {
+    \@@_sr_sum:
+    \seq_put_right:Ne \l_@@_sr_out_seq
+      { \@@_div:nn \l_@@_sr_tl { \@@_int:n {#1} } }
+  }
+% The same rate every time that leads from the first to the last number.
+\cs_new_protected:Npn \@@_sr_average:n #1
+  {
+    \bool_lazy_all:nTF
+      {
+        { \int_compare_p:nNn {#1} > { 1 } }
+        { \int_compare_p:nNn { \@@_sign:e { \@@_sr_at:n { 1 } } } > { 0 } }
+        { \int_compare_p:nNn { \@@_sign:e { \@@_sr_at:n { -1 } } } > { 0 } }
+      }
+      {
+        \seq_put_right:Ne \l_@@_sr_out_seq
+          {
+            {x}
+            {
+              \fp_eval:n
+                {
+                  ( \@@_fp:e { \@@_sr_at:n { -1 } }
+                    / \@@_fp:e { \@@_sr_at:n { 1 } } )
+                  ^ ( 1 / ( #1 - 1 ) ) - 1
+                }
+            }
+            { }
+          }
+      }
+      { \seq_put_right:Nn \l_@@_sr_out_seq { {t} { undefined } { } } }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}
