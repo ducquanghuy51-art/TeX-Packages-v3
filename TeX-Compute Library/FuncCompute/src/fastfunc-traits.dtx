@@ -27,6 +27,7 @@
 \bool_new:N \l_@@_tr_bool
 \fp_new:N \l_@@_tr_fp
 \seq_new:N \l_@@_tr_seq
+\clist_new:N \l_@@_tr_clist
 %    \end{macrocode}
 %
 % \subsection{Period}
@@ -167,12 +168,24 @@
   {
     \tl_set:Nn \l_@@_tr_tl { even , odd }
     \tl_clear:N \l_@@_tr_num_tl
-    \clist_map_inline:nn { 0.137 , 0.52 , 1.31 , 2.27 , 3.9 , 7.77 }
+    \clist_set:Nn \l_@@_tr_clist { 0.137 , 0.52 , 1.31 , 2.27 , 3.9 , 7.77 }
+    \seq_map_inline:Nn \l_@@_holes_seq { \@@_mirror_end:nn {#1} {##1} }
+    \seq_map_inline:Nn \l_@@_band_seq { \@@_mirror_band:nnnnnn {#1} ##1 }
+    \clist_map_inline:Nn \l_@@_tr_clist
       {
         \@@_number_at:nN { #1 + ##1 } \l_@@_tr_a_tl
         \@@_number_at:nN { #1 - ##1 } \l_@@_tr_b_tl
         \@@_mirror_pair:
       }
+  }
+% The holes and the ends of the domain need a mirror image too.
+\cs_new_protected:Npn \@@_mirror_band:nnnnnn #1#2#3#4#5#6
+  { \@@_mirror_end:nn {#1} {#3} \@@_mirror_end:nn {#1} {#4} }
+\cs_new_protected:Npn \@@_mirror_end:nn #1#2
+  {
+    \tl_set:Ne \l_@@_st_tl { \fp_to_tl:n { abs( \@@_const:n {#2} - #1 ) } }
+    \@@_if_finite:VT \l_@@_st_tl
+      { \clist_put_right:NV \l_@@_tr_clist \l_@@_st_tl }
   }
 \cs_new_protected:Npn \@@_mirror_pair:
   {
@@ -296,8 +309,15 @@
       }
       { \tl_if_empty:NT \l_@@_period_tl { \@@_asymptote_far:nn {#1} {#2} } }
   }
+% Far away a function with |abs| may be a straight line: it is not its own
+% asymptote.
+\tl_new:N \l_@@_far_tree_tl
+\tl_new:N \l_@@_far_x_tl
 \cs_new_protected:Npn \@@_asymptote_far:nn #1#2
   {
+    \tl_set:Nn \l_@@_far_tree_tl {#1}
+    \tl_set:Ne \l_@@_far_x_tl
+      { \fp_eval:n { 1000 * sign( \@@_const:n {#2} ) } }
     \@@_rf_set:nNN {#1} \l_@@_tr_num_tl \l_@@_tr_den_tl
     \@@_rf_reduce:NN \l_@@_tr_num_tl \l_@@_tr_den_tl
     \bool_lazy_and:nnF
@@ -315,8 +335,22 @@
   }
 \cs_new_protected:Npn \@@_asymptote_line:n #1
   {
-    \seq_put_right:Ne \l_@@_lines_seq
-      { {l} { \exp_not:n {#1} } { \exp_not:V \l_@@_tr_b_tl } }
+    \bool_set_false:N \l_tmpa_bool
+    \str_if_in:VnT \l_@@_far_tree_tl { abs }
+      { \bool_set_true:N \l_tmpa_bool }
+    \bool_lazy_and:nnF { \l_tmpa_bool }
+      {
+        \fp_compare_p:n
+          {
+            abs( \@@_at:VV \l_@@_far_tree_tl \l_@@_far_x_tl
+              - ( \@@_const:n {#1} ) * \l_@@_far_x_tl
+              - ( \@@_const:V \l_@@_tr_b_tl ) ) < 1e-9
+          }
+      }
+      {
+        \seq_put_right:Ne \l_@@_lines_seq
+          { {l} { \exp_not:n {#1} } { \exp_not:V \l_@@_tr_b_tl } }
+      }
   }
 \cs_generate_variant:Nn \@@_asymptote_line:n { V }
 \cs_new_protected:Npn \@@_asymptote_slope:nn #1#2

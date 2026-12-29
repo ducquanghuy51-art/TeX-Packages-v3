@@ -182,6 +182,16 @@
     \@@_view_feature:n { #1 - (#2) }
   }
 \cs_generate_variant:Nn \@@_cdraw_reach:nn { ee }
+% The point that the tangents pass through belongs to the figure.
+\cs_new_protected:Npn \@@_cdraw_through:
+  {
+    \str_if_eq:VnT \l_@@_cdraw_op_tl { tangent-through }
+      {
+        \@@_points_read:nN { through } \l_@@_ca_seq
+        \seq_map_inline:Nn \l_@@_ca_seq
+          { \@@_view_point:nnnn { point } ##1 { below } }
+      }
+  }
 % The first derivative at a place is the slope of the tangent there.
 % Without a place the derivative is the second curve.
 \cs_new_protected:Npn \@@_cdraw_deriv:
@@ -304,7 +314,7 @@
 \cs_new_protected:Npn \@@_cdraw_other:
   {
     \seq_if_empty:NTF \l_@@_pair_seq
-      { \@@_cdraw_tangents: }
+      { \@@_cdraw_through: \@@_cdraw_tangents: }
       {
         \str_if_eq:VnTF \l_@@_cdraw_op_tl { riemann }
           { \@@_cdraw_strips: }
@@ -325,6 +335,8 @@
     \int_zero:N \l_@@_view_n_int
     \seq_map_inline:Nn \l_@@_pair_seq { \@@_cdraw_pair:nnnnnn ##1 }
   }
+% A tree of |skip| has its curve already.
+\seq_new:N \l_@@_cdraw_skip_seq
 \cs_new_protected:Npn \@@_cdraw_pair:nnnnnn #1#2#3#4#5#6
   {
     \int_incr:N \l_@@_view_n_int
@@ -336,12 +348,15 @@
           { { {x}{inf}{ } } } { \exp_not:n { {#4} } }
         { 1 } { 1 }
       }
-    \seq_put_right:Ne \l_@@_view_plot_seq
-      { \exp_not:n { { curve } {#1} } \exp_not:V \l_@@_cdraw_tl }
-    \str_if_eq:nnF {#2} { {n}{0}{1} }
+    \@@_cdraw_side:n {#1}
+    \str_if_eq:nnF {#2} { {n}{0}{1} } { \@@_cdraw_side:n {#2} }
+  }
+\cs_new_protected:Npn \@@_cdraw_side:n #1
+  {
+    \seq_if_in:NnF \l_@@_cdraw_skip_seq {#1}
       {
         \seq_put_right:Ne \l_@@_view_plot_seq
-          { \exp_not:n { { curve } {#2} } \exp_not:V \l_@@_cdraw_tl }
+          { \exp_not:n { { curve } {#1} } \exp_not:V \l_@@_cdraw_tl }
       }
   }
 \cs_new_protected:Npn \@@_cdraw_axis:

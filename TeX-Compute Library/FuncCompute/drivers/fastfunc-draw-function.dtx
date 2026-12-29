@@ -33,6 +33,7 @@
 \tl_new:N \l_@@_gdraw_to_tl
 \tl_new:N \l_@@_gdraw_tl
 \tl_new:N \l_@@_gdraw_strip_tl
+\tl_new:N \l_@@_gdraw_other_tl
 \tl_new:N \l_@@_gdraw_side_tl
 \prop_new:N \l_@@_gdraw_end_prop
 \cs_new_protected:Npn \fastfunc_function_draw:
@@ -159,6 +160,17 @@
         \seq_map_inline:Nn \l_@@_band_seq
           { \@@_view_plot:n { { curve } ##1 } }
       }
+    \tl_if_empty:NF \l_@@_gdraw_other_tl { \@@_gdraw_other: }
+  }
+% The other graph of |between|.
+\cs_new_protected:Npn \@@_gdraw_other:
+  {
+    \seq_clear:N \l_@@_cdraw_skip_seq
+    \seq_map_inline:Nn \l_@@_band_seq
+      { \seq_put_right:No \l_@@_cdraw_skip_seq { \use_i:nnnnn ##1 } }
+    \int_zero:N \l_@@_view_n_int
+    \seq_map_inline:Nn \l_@@_pair_seq { \@@_cdraw_pair:nnnnnn ##1 }
+    \seq_clear:N \l_@@_cdraw_skip_seq
   }
 \cs_new_protected:Npn \@@_gdraw_bend:nnnnnn #1#2#3#4#5#6
   {
@@ -231,6 +243,7 @@
   {
     \@@_view_key:nN { partition } \l_@@_gdraw_strip_tl
     \@@_view_key:nN { between } \l_@@_view_text_tl
+    \tl_set_eq:NN \l_@@_gdraw_other_tl \l_@@_view_text_tl
     \@@_view_key:nN { lower } \l_@@_gdraw_from_tl
     \@@_view_key:nN { upper } \l_@@_gdraw_to_tl
     \tl_if_empty:NTF \l_@@_view_text_tl

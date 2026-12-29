@@ -128,13 +128,16 @@ def solve(kind, function, param, rhs="0", count="0", **_):
         f = _Two({(i - 1, j): i * c for (i, j), c in f.items() if i})
     want = int(count)
 
-    def good(m):
-        return _count(f.at(m)) == want
+    def number(m):
+        return _count(f.at(m))
 
-    spots, parts = _breaks(good)
+    spots, parts = _breaks(number)
+    good, parts = (lambda m: number(m) == want), [n == want for n in parts]
     sets, open_from = [], (None, False) if parts[0] else None
     for spot, after in zip(spots, parts[1:]):
         at = good(spot)
+        if open_from is not None and at and after:
+            continue
         if open_from is not None:
             sets.append((*open_from, spot, at))
         elif at and not after:

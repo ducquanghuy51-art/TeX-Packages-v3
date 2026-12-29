@@ -28,6 +28,8 @@
 \seq_new:N \l_@@_ndraw_seq
 \fp_new:N \l_@@_ndraw_from_fp
 \fp_new:N \l_@@_ndraw_to_fp
+\tl_new:N \l_@@_ndraw_text_tl
+\cs_generate_variant:Nn \tc_draw_label:nnnn { nenV }
 \cs_new_protected:Npn \fastfunc_condition_draw:
   {
     \seq_clear:N \l_@@_ndraw_seq
@@ -98,8 +100,9 @@
         \str_if_eq:nnTF {#2} { 1 }
           { \tc_draw_point:nen { point } { ( \@@_const:n {#1} , 0 ) } { } }
           { \tc_draw_point:nen { vertex } { ( \@@_const:n {#1} , 0 ) } { } }
-        \tc_draw_label:nenn { label } { ( \@@_const:n {#1} , 0 ) } { below }
-          { $ \@@_ndraw_text:nnn #1 $ }
+        \tl_set:Ne \l_@@_ndraw_text_tl { $ \@@_ndraw_text:nnn #1 $ }
+        \tc_draw_label:nenV { label } { ( \@@_const:n {#1} , 0 ) } { below }
+          \l_@@_ndraw_text_tl
       }
   }
 \cs_new:Npn \@@_ndraw_text:nnn #1#2#3

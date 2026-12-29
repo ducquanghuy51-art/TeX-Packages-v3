@@ -29,6 +29,7 @@
 \seq_new:N \l_@@_odraw_seq
 \tl_new:N \l_@@_odraw_path_tl
 \tl_new:N \l_@@_odraw_tl
+\tl_new:N \l_@@_odraw_last_tl
 \fp_new:N \l_@@_odraw_dx_fp
 \fp_new:N \l_@@_odraw_dy_fp
 \cs_new_protected:Npn \fastfunc_ode_draw:
@@ -38,6 +39,8 @@
     \@@_view_reset:
     \@@_view_take:nN { _points } \l_@@_odraw_seq
     \tl_clear:N \l_@@_odraw_path_tl
+    \tl_clear:N \l_@@_odraw_last_tl
+    \@@_et_set:e { \tc_object_item:n { _slope } }
     \seq_map_inline:Nn \l_@@_odraw_seq { \@@_odraw_add:nnn ##1 }
     \fp_set:Nn \l_@@_view_xa_fp { inf }
     \fp_set:Nn \l_@@_view_xb_fp { -inf }
@@ -59,8 +62,45 @@
 \cs_new_protected:Npn \@@_odraw_add:nnn #1#2#3
   {
     \@@_view_mark:ee { \@@_const:n {#1} } { \@@_const:n {#2} }
+    \str_if_eq:eeF { \tc_object_item:n { method } } { euler }
+      { \@@_odraw_bend:ee { \@@_const:n {#1} } { \@@_const:n {#2} } }
     \tl_put_right:Ne \l_@@_odraw_path_tl
       { ( \@@_const:n {#1} , \@@_const:n {#2} ) ; }
+  }
+% Between two steps the curve has the slopes that the equation gives; the
+% broken line of Euler's method stays as it is.
+\cs_new_protected:Npn \@@_odraw_bend:nn #1#2
+  {
+    \tl_if_empty:NF \l_@@_odraw_last_tl
+      { \exp_after:wN \@@_odraw_bend:nnnn \l_@@_odraw_last_tl {#1} {#2} }
+    \tl_set:Nn \l_@@_odraw_last_tl { {#1} {#2} }
+  }
+\cs_generate_variant:Nn \@@_odraw_bend:nn { ee }
+\cs_new_protected:Npn \@@_odraw_bend:nnnn #1#2#3#4
+  {
+    \fp_set:Nn \l_@@_view_lo_fp { ( #3 - #1 ) * \@@_et:nn {#1} {#2} }
+    \fp_set:Nn \l_@@_view_hi_fp { ( #3 - #1 ) * \@@_et:nn {#3} {#4} }
+    \@@_if_finite:eT
+      { \fp_eval:n { abs( \l_@@_view_lo_fp ) + abs( \l_@@_view_hi_fp ) } }
+      {
+        \clist_map_inline:nn { 0.25 , 0.5 , 0.75 }
+          {
+            \tl_put_right:Ne \l_@@_odraw_path_tl
+              {
+                ( \fp_eval:n { #1 + ##1 * ( #3 - #1 ) } ,
+                  \@@_odraw_bend:nnn {#2} {#4} {##1} ) ;
+              }
+          }
+      }
+  }
+\cs_new:Npn \@@_odraw_bend:nnn #1#2#3
+  {
+    \fp_eval:n
+      {
+        #1 + ( #2 - #1 ) * #3 ^ 2 * ( 3 - 2 * #3 )
+        + #3 * ( 1 - #3 ) * ( \l_@@_view_lo_fp * ( 1 - #3 )
+          - \l_@@_view_hi_fp * #3 )
+      }
   }
 % The name stands on the side that the curve leaves free.
 \cs_new_protected:Npn \@@_odraw_start:
@@ -84,13 +124,16 @@
     \@@_view_point:nnnV { point } {#1} {#2} \l_@@_odraw_tl
     \tc_key_get:nN { labels } \l_@@_odraw_tl
     \@@_view_dots:
-    \tl_if_empty:NT \l_@@_odraw_tl { \@@_view_names:n { $y \sb { 0 }$ } }
+    \seq_if_in:NnF \l_@@_view_part_seq { field }
+      {
+        \tl_if_empty:NT \l_@@_odraw_tl
+          { \@@_view_names:n { $y \sb { 0 }$ } }
+      }
   }
 \cs_generate_variant:Nn \@@_view_point:nnnn { nnnV }
 % A net of 15 by 11 strokes, all of the same length on the paper.
 \cs_new_protected:Npn \@@_odraw_field:
   {
-    \@@_et_set:e { \tc_object_item:n { _slope } }
     \fp_set:Nn \l_@@_odraw_dx_fp
       { ( \l_@@_view_xb_fp - \l_@@_view_xa_fp ) / 15 }
     \fp_set:Nn \l_@@_odraw_dy_fp
