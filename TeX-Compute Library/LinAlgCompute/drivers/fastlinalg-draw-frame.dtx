@@ -220,7 +220,8 @@
     ( \fp_eval:n { \l_@@_fr_x_fp - ( #1 ) * \l_@@_fr_b_fp } ,
       \fp_eval:n { \l_@@_fr_y_fp + ( #1 ) * \l_@@_fr_a_fp } )
   }
-% The name stands beside the end that is higher, or on the right.
+% The name stands beside the end that is higher, or on the right. A long
+% one that would cross the axis stands at the right end of a falling line.
 \cs_new_protected:Npn \@@_fr_line_name:nnn #1#2#3
   {
     \@@_fr_chord:nnn {#1} {#2} {#3}
@@ -244,9 +245,29 @@
                   { anchor=south~west } { anchor=north~west }
               }
           }
+        \@@_fr_clear:
         \@@_fr_avoid:
         \tc_draw_label:neVV { label } { \@@_fr_along:n \l_@@_fr_t_fp }
           \l_@@_fr_tl \l_@@_fr_text_tl
+      }
+  }
+\cs_new_protected:Npn \@@_fr_clear:
+  {
+    \fp_set:Nn \l_@@_fr_now_fp
+      { \l_@@_fr_x_fp - \l_@@_fr_t_fp * \l_@@_fr_b_fp }
+    \bool_lazy_all:nT
+      {
+        { \fp_compare_p:n { \l_@@_fr_a_fp * \l_@@_fr_b_fp > 0.000001 } }
+        { \fp_compare_p:n { \l_@@_fr_now_fp < 0 < \l_@@_fr_xb_fp } }
+        { \int_compare_p:nNn { \tl_count:N \l_@@_fr_text_tl } > { 5 } }
+      }
+      {
+        \fp_set:Nn \l_@@_fr_t_fp
+          {
+            \fp_compare:nNnTF \l_@@_fr_b_fp > { 0 }
+              { \l_@@_fr_ta_fp } { \l_@@_fr_tb_fp }
+          }
+        \tl_set:Nn \l_@@_fr_tl { anchor=west }
       }
   }
 % If another name is near, the name goes to the other end.

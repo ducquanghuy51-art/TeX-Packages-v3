@@ -45,6 +45,7 @@
 %    \end{macrocode}
 %
 % \subsection{Points}
+% With a strip the values are left out unless |show-values| asks for them.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_od_points:
   {
@@ -53,7 +54,14 @@
     \tl_clear:N \l_@@_od_limit_tl
     \tl_clear:N \l_@@_od_band_tl
     \tc_chart_extra:nT { limit } { \@@_od_limit: }
-    \tc_chart_extra:nT { epsilon-band } { \@@_od_limit: \@@_od_band: }
+    \tc_chart_extra:nT { epsilon-band }
+      {
+        \@@_od_limit:
+        \@@_od_band:
+        \tc_key_get:nN { show-values } \l_@@_view_tl
+        \tl_if_empty:NT \l_@@_view_tl
+          { \bool_set_false:N \l_tc_chart_values_bool }
+      }
     \tc_object_if_ok:T
       {
         \@@_view_open:nn { $n$ } { $u \sb n$ }
@@ -175,7 +183,12 @@
     \tc_draw_point:nen { point }
       { ( \seq_item:Nn \l_@@_od_fp_seq { 1 } , 0 ) } { }
     \@@_view_text:enn
-      { ( \seq_item:Nn \l_@@_od_fp_seq { 1 } , 0 ) } { below }
+      {
+        ( \seq_item:Nn \l_@@_od_fp_seq { 1 } ,
+          \fp_eval:n
+            { -0.02 * ( \l_@@_view_hi_fp - \l_@@_view_lo_fp ) } )
+      }
+      { below }
       { $u \sb { \tc_object_item:n { _start } }$ }
     \tc_chart_extra:nT { fixed-point }
       {
@@ -192,8 +205,15 @@
     \fp_set:Nn \l_@@_view_v_fp { \tc_x_fp:V \l_@@_view_tl }
     \tc_chart_value:eN { \l_@@_view_tl } \l_tc_chart_name_tl
     \tc_draw_point:eee { vertex }
-      { ( \fp_use:N \l_@@_view_v_fp , \fp_use:N \l_@@_view_v_fp ) }
-      { \exp_not:V \l_tc_chart_name_tl }
+      { ( \fp_use:N \l_@@_view_v_fp , \fp_use:N \l_@@_view_v_fp ) } { }
+    \fp_set:Nn \l_@@_view_u_fp
+      { 0.05 * ( \l_@@_view_hi_fp - \l_@@_view_lo_fp ) }
+    \@@_view_text:enV
+      {
+        ( \fp_eval:n { \l_@@_view_v_fp + 0.3 * \l_@@_view_u_fp } ,
+          \fp_eval:n { \l_@@_view_v_fp - \l_@@_view_u_fp } )
+      }
+      { right } \l_tc_chart_name_tl
   }
 %    \end{macrocode}
 %

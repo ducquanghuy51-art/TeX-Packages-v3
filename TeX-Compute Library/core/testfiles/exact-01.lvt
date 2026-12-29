@@ -1,0 +1,73 @@
+% Exact numbers and lists: reading, arithmetic, text.
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage{tccore}
+\ExplSyntaxOn
+\tl_new:N \l_my_a_tl
+\tl_new:N \l_my_b_tl
+\seq_new:N \l_my_seq
+\cs_new_protected:Npn \Read #1
+  {
+    \bool_set_false:N \l_tc_x_decimal_bool
+    \tc_x_read:nN {#1} \l_my_a_tl
+    \iow_log:e
+      {
+        \tl_to_str:n {#1} ~ => ~ \tc_x_show:V \l_my_a_tl
+        \bool_if:NT \l_tc_x_decimal_bool { ~ (decimal) }
+      }
+  }
+\cs_new_protected:Npn \Both #1#2
+  {
+    \tc_x_read:nN {#1} \l_my_a_tl
+    \tc_x_read:nN {#2} \l_my_b_tl
+    \iow_log:e
+      {
+        #1 ~ and ~ #2: ~
+        \tc_x_show:e { \tc_x_add:nn \l_my_a_tl \l_my_b_tl } ; ~
+        \tc_x_show:e { \tc_x_sub:nn \l_my_a_tl \l_my_b_tl } ; ~
+        \tc_x_show:e { \tc_x_mul:nn \l_my_a_tl \l_my_b_tl } ; ~
+        \tc_x_show:e { \tc_x_div:nn \l_my_a_tl \l_my_b_tl } ; ~
+        \tc_x_sign:V \l_my_b_tl ; ~
+        \tc_x_show:e { \tc_x_abs:n \l_my_b_tl }
+      }
+  }
+\cs_new_protected:Npn \Root #1
+  {
+    \tc_x_read:nN {#1} \l_my_a_tl
+    \tc_x_root:nN { \l_my_a_tl } \l_my_a_tl
+    \iow_log:e { root ~ #1: ~ \tc_x_show:V \l_my_a_tl }
+  }
+\cs_new_protected:Npn \Split #1#2
+  {
+    \tc_item_split:nnN {#1} {#2} \l_my_seq
+    \iow_log:e { \seq_use:Nn \l_my_seq { ~ | ~ } }
+  }
+\ExplSyntaxOff
+\begin{document}
+\START
+\TEST{Read}{
+  \Read{3/6}
+  \Read{-0.25}
+  \Read{12345678901234567890}
+  \Read{12.5\%}
+  \Read{sqrt(8)}
+  \Read{2*sqrt(3)/3}
+  \Read{red}
+}
+\TEST{Arithmetic}{
+  \Both{1/2}{-1/3}
+  \Both{sqrt(2)}{3}
+  \Both{12345678901234567890}{10}
+  \Root{9/4}
+  \Root{12}
+  \Root{123456789}
+}
+\TEST{Split}{
+  \Split{a, (b, c), [1, 2),, d}{,}
+  \Split{1, 2; 3, 4}{;}
+}
+\END

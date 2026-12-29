@@ -23,6 +23,7 @@
 \seq_new:N \l_@@_nd_line_seq
 \bool_new:N \l_@@_nd_repay_bool
 \bool_new:N \l_@@_nd_early_bool
+\bool_new:N \l_@@_nd_up_bool
 \fp_new:N \l_@@_nd_in_fp
 \fp_new:N \l_@@_nd_gain_fp
 \fp_new:N \l_@@_nd_top_fp
@@ -155,7 +156,7 @@
 %
 % \subsection{Cash flow}
 % Money that is received goes up, money that is paid goes down. The
-% times are $0$, $1$, \dots
+% times are $0$, $1$, \dots\ A number between two arrows stands on the left.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_nd_flow:
   {
@@ -220,8 +221,15 @@
 \cs_new_protected:Npn \@@_nd_time:n #1
   {
     \bool_set_false:N \l_@@_sh_bool
+    \bool_set_false:N \l_@@_nd_up_bool
     \seq_map_inline:Nn \l_@@_nd_all_seq
       {
+        \bool_lazy_and:nnT
+          { \str_if_eq_p:ee { \use_i:nn ##1 } {#1} }
+          {
+            \fp_compare_p:nNn { \tc_x_fp:e { \use_ii:nn ##1 } } > { 0 }
+          }
+          { \bool_set_true:N \l_@@_nd_up_bool }
         \bool_lazy_and:nnT
           { \str_if_eq_p:ee { \use_i:nn ##1 } {#1} }
           {
@@ -230,7 +238,11 @@
           { \bool_set_true:N \l_@@_sh_bool }
       }
     \@@_view_text:een { ( #1 , 0 ) }
-      { \bool_if:NTF \l_@@_sh_bool { above } { below } } { $#1$ }
+      {
+        \bool_if:NTF \l_@@_sh_bool
+          { above \bool_if:NT \l_@@_nd_up_bool { \c_space_tl left } } { below }
+      }
+      { $#1$ }
   }
 %    \end{macrocode}
 %

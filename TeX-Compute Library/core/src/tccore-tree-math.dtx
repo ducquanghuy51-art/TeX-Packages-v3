@@ -231,6 +231,13 @@
 \tl_new:N \l_@@_math_out_tl
 \tl_new:N \g_@@_math_out_tl
 \str_new:N \l_@@_math_last_str
+\tl_new:N \l_@@_math_text_tl
+\tl_new:N \l_@@_math_kept_tl
+\seq_new:N \l_@@_math_index_seq
+\seq_new:N \l_@@_math_match_seq
+\regex_const:Nn \c_@@_math_index_regex
+  { ([A-Za-z]) \_ (?: ([A-Za-z0-9]+) | \( ([^\(\)]*) \) ) }
+\cs_generate_variant:Nn \regex_extract_once:NnNT { NV }
 \cs_new_protected:Npn \tc_math_text:nN #1#2
   {
     \tc_command_get:nNF { decimals } \l_@@_tree_places_tl
@@ -428,6 +435,49 @@
       }
   }
 \cs_new_protected:Npn \@@_math_tree:n #1
+  {
+    \regex_match:nnTF { \A [^HJQVWXYZ]* [A-GIK-PR-Ua-z]\_ [^HJQVWXYZ]* \Z }
+      {#1} { \@@_math_indexed:n {#1} } { \@@_math_plain:n {#1} }
+  }
+% A term such as |S_k| or |u_(k+1)| is one letter while the expression is
+% read, and gets its index back in the result.
+\cs_new_protected:Npn \@@_math_indexed:n #1
+  {
+    \tl_set:Nn \l_@@_math_text_tl {#1}
+    \seq_clear:N \l_@@_math_index_seq
+    \str_map_inline:nn { HJQVWXYZ } { \@@_math_index:n {##1} }
+    \tl_set_eq:NN \l_@@_math_kept_tl \l_@@_math_out_tl
+    \tl_clear:N \l_@@_math_out_tl
+    \exp_args:NV \@@_math_plain:n \l_@@_math_text_tl
+    \seq_map_inline:Nn \l_@@_math_index_seq { \@@_math_index:nn ##1 }
+    \tl_put_left:NV \l_@@_math_out_tl \l_@@_math_kept_tl
+  }
+\cs_new_protected:Npn \@@_math_index:n #1
+  {
+    \regex_extract_once:NVNT \c_@@_math_index_regex \l_@@_math_text_tl
+      \l_@@_math_match_seq
+      {
+        \regex_replace_once:NnN \c_@@_math_index_regex {#1}
+          \l_@@_math_text_tl
+        \seq_put_right:Ne \l_@@_math_index_seq
+          {
+            {#1}
+            {
+              \seq_item:Nn \l_@@_math_match_seq { 2 } \exp_not:N \sb
+              {
+                \seq_item:Nn \l_@@_math_match_seq { 3 }
+                \seq_item:Nn \l_@@_math_match_seq { 4 }
+              }
+            }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_math_index:nn #1#2
+  {
+    \tl_set:Nn \l_@@_math_part_tl {#2}
+    \regex_replace_all:nnN {#1} { \u{l_@@_math_part_tl} } \l_@@_math_out_tl
+  }
+\cs_new_protected:Npn \@@_math_plain:n #1
   {
     \bool_set_eq:NN \l_tmpa_bool \l_tc_msg_mute_bool
     \bool_set_true:N \l_tc_msg_mute_bool

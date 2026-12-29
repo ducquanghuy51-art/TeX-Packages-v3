@@ -136,6 +136,7 @@ Lệnh: `\SeqSolveFormula`, `\SeqDrawFormula`.
 - `where`: điều kiện cần tìm: u_n > 100, hoặc S_n >= 50 với tổng; ví dụ `where={u_n > 100}`
 - `epsilon`: khoảng cách tới giới hạn; ví dụ `epsilon=1/2`
 - `max-order`: số bậc sai phân, mặc định 3; ví dụ `max-order=3`
+- `show-values`: Có ghi số lên hình hay không; ví dụ `show-values=true`
 - `draw-step`: Chỉ vẽ chừng ấy phần đầu tiên: bất phương trình, số hạng, bước của mạng nhện hoặc kì; ví dụ `draw-step=2`
 - `window`: Khung cửa sổ vẽ {xmin, xmax, ymin, ymax}; ví dụ `window={-5, 5, -5, 5}`
 - `orientation`: Hướng mọc của cây, hoặc hướng của bảng (một trong `right`, `down`); ví dụ `orientation=right`
@@ -298,7 +299,7 @@ Ví dụ: Gửi 10 triệu, lãi kép 8% mỗi năm
 \SeqSolveFinance{id=f, kind=compound, principal=10, rate=8\%, periods=5}
 Sau 5 năm có $\SeqPrint{from=f.future-value, decimals=2}$ triệu đồng.
 
-\begin{center}\SeqDrawFinance{id=f}\end{center}
+\begin{center}\SeqDrawFinance{id=f, decimals=2}\end{center}
 ```
 
 Ví dụ: Trả góp hằng tháng

@@ -27,6 +27,8 @@
 \int_new:N \l_@@_view_a_int
 \int_new:N \l_@@_view_n_int
 \int_new:N \l_@@_view_skip_int
+\int_new:N \l_@@_view_every_int
+\int_new:N \l_@@_view_long_int
 \int_new:N \l_@@_view_most_int
 \tl_new:N \l_@@_view_tl
 \tl_new:N \l_@@_view_path_tl
@@ -98,6 +100,7 @@
     \int_set:Nn \l_@@_view_n_int { \seq_count:N \l_@@_view_v_seq }
     \int_set:Nn \l_@@_view_skip_int
       { \int_div_truncate:nn { \l_@@_view_n_int + 11 } { 12 } }
+    \@@_view_sparse:
     \fp_set:Nn \l_@@_view_xa_fp { \l_@@_view_a_int - 0.7 }
     \fp_set:Nn \l_@@_view_xb_fp
       { \l_@@_view_a_int + \l_@@_view_n_int - 0.3 }
@@ -113,6 +116,27 @@
         above
       }
       {#2}
+  }
+%    \end{macrocode}
+%
+% Long values stand over every second or third term only.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_view_sparse:
+  {
+    \int_zero:N \l_@@_view_long_int
+    \seq_map_inline:Nn \l_@@_view_t_seq
+      {
+        \int_set:Nn \l_@@_view_long_int
+          { \int_max:nn \l_@@_view_long_int { \tl_count:n {##1} - 2 } }
+      }
+    \int_set:Nn \l_@@_view_every_int
+      {
+        \int_max:nn { 1 }
+          {
+            \int_div_truncate:nn
+              { \l_@@_view_long_int * \l_@@_view_n_int + 43 } { 44 }
+          }
+      }
   }
 \cs_new_protected:Npn \@@_view_room:
   {
@@ -200,7 +224,11 @@
   {
     \@@_view_text:ene { ( \@@_view_x:n {#1} , 0 ) } {#3}
       { $ \@@_view_x:n {#1} $ }
-    \bool_if:NT \l_tc_chart_values_bool
+    \bool_lazy_and:nnT { \l_tc_chart_values_bool }
+      {
+        \int_compare_p:nNn { \int_mod:nn { #1 - 1 } { \l_@@_view_every_int } }
+          = { 0 }
+      }
       {
         \@@_view_text:ene
           {
