@@ -43,7 +43,7 @@ def _map(k):
         f = s.foot(p, m)
         v = sub(p, f)
         return add(add(f, v, math.cos(t)), cross(u, v), math.sin(t))
-    return turn, math.degrees(math.atan2(round(math.sin(t), 12), math.cos(t))), 1
+    return turn, math.degrees(math.atan2(round(math.sin(t), 12) + 0.0, math.cos(t))), 1
 
 
 def _image(f, item, ratio):

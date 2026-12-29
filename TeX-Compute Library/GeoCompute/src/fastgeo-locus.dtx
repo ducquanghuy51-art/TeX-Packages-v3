@@ -487,11 +487,22 @@
         \@@_lc_better:nn { 1e-12 } { 2e-5 }
       }
   }
+% Two more values take the third derivative out of the slope. Without them
+% the slope comes from the two near ones alone.
 \cs_new_protected:Npn \@@_lc_parabola:
   {
+    \@@_lc_size:nN { \l_@@_lc_p_fp - 2 * \l_@@_lc_d_fp } \l_@@_lc_q_fp
+    \@@_lc_size:nN { \l_@@_lc_p_fp + 2 * \l_@@_lc_d_fp } \l_@@_lc_fq_fp
+    \fp_compare:nNnT { min ( \l_@@_lc_q_fp , \l_@@_lc_fq_fp ) } < { -1e98 }
+      {
+        \fp_set:Nn \l_@@_lc_q_fp { 2 * \l_@@_lc_lo_fp }
+        \fp_set:Nn \l_@@_lc_fq_fp { 2 * \l_@@_lc_hi_fp }
+      }
     \fp_add:Nn \l_@@_lc_p_fp
       {
-        \l_@@_lc_d_fp * ( \l_@@_lc_lo_fp - \l_@@_lc_hi_fp ) / 2
+        \l_@@_lc_d_fp
+        * ( 8 * ( \l_@@_lc_lo_fp - \l_@@_lc_hi_fp )
+          - \l_@@_lc_q_fp + \l_@@_lc_fq_fp ) / 12
         / ( \l_@@_lc_lo_fp - 2 * \l_@@_lc_fp_fp + \l_@@_lc_hi_fp )
       }
     \@@_lc_size:nN { \l_@@_lc_p_fp } \l_@@_lc_fp_fp

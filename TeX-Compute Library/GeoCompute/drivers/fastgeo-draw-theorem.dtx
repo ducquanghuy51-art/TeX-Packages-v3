@@ -43,6 +43,9 @@
     \@@_view_start:
     \@@_view_add_all:
     \tl_map_inline:Nn \l_@@_thd_circles_tl { \@@_thd_room:nnn ##1 }
+    \tl_set:Ne \l_@@_ob_tl { \tc_object_item:n { _geom-circle } }
+    \tl_if_empty:NF \l_@@_ob_tl
+      { \exp_after:wN \@@_thd_room:nnnn \l_@@_ob_tl }
     \@@_view_open:
     \bool_if:NF \l_@@_view_bare_bool { \@@_thd_strokes: }
     \@@_thd_line:
@@ -51,6 +54,8 @@
     \int_step_function:nN { \@@_ps_count: } \@@_thd_point:n
     \tc_draw_end:
   }
+\cs_new_protected:Npn \@@_thd_room:nnnn #1#2#3#4
+  { \@@_thd_room:nnn {#2} {#3} {#4} }
 \cs_new_protected:Npn \@@_thd_room:nnn #1#2#3
   {
     \@@_view_add:nn { #1 - #3 } { #2 - #3 }

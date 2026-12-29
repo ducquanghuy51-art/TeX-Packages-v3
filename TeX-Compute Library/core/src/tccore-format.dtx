@@ -128,13 +128,54 @@
       }
       {
         \tl_set:Nn #2 {#1}
-        \str_if_in:nnT {#1} { sqrt( }
+        \str_if_in:nnTF {#1} { sqrt( }
           {
             \regex_extract_once:NnNT \c_@@_command_surd_regex {#1}
               \l_@@_command_surd_seq { \@@_command_format_surd:N #2 }
           }
+          { \@@_command_format_numbers:N #2 }
       }
   }
+%    \end{macrocode}
+% With |decimals|, every number inside a point or an equation is rounded.
+% Where numbers have a comma, a semicolon stands between them.
+%    \begin{macrocode}
+\seq_new:N \l_@@_command_part_seq
+\tl_new:N \l_@@_command_part_tl
+\cs_new_protected:Npn \@@_command_format_numbers:N #1
+  {
+    \tc_command_get:nNT { decimals } \l_@@_command_tl
+      {
+        \regex_split:nVN { ( \d+ \. \d+ ) } #1 \l_@@_command_part_seq
+        \int_compare:nNnT { \seq_count:N \l_@@_command_part_seq } > { 1 }
+          {
+            \tl_clear:N #1
+            \int_step_inline:nn { \seq_count:N \l_@@_command_part_seq }
+              { \@@_command_format_part:nN {##1} #1 }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_command_format_part:nN #1#2
+  {
+    \tl_set:Ne \l_@@_command_part_tl
+      { \seq_item:Nn \l_@@_command_part_seq {#1} }
+    \int_if_odd:nTF {#1}
+      {
+        \str_if_eq:VnF \l_tc_locale_tl { en }
+          { \tl_replace_all:Nnn \l_@@_command_part_tl { , } { ; } }
+        \tl_put_right:NV #2 \l_@@_command_part_tl
+      }
+      {
+        \exp_args:NV \tc_number_read:nN \l_@@_command_part_tl
+          \l_@@_command_part_tl
+        \tl_put_right:Ne #2
+          {
+            \exp_args:NV \tc_number_format_decimal:nn
+              \l_@@_command_part_tl \l_@@_command_tl
+          }
+      }
+  }
+\cs_generate_variant:Nn \regex_split:nnN { nV }
 %    \end{macrocode}
 % A root that a solver wrote as text, such as |-sqrt(3)/2| or |2*sqrt(5)|,
 % is printed as a root, or as a decimal number when |decimals| is given.

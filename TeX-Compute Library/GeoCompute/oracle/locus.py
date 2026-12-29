@@ -67,16 +67,20 @@ EXAMPLES = [({k: v for k, v in EDGE[7].items()}, {"points": "undefined", "value"
             (EDGE[0], {"points": "(2,0),(0,1),(-2,0),(0,-1),(2,0)", "value": "undefined", "at": "undefined"})]
 
 
+def _some(kind, a, b, c):
+    if kind == 0:
+        return path(f"({a}t, {b}t^2 + ({c}))", lambda t: (a * t, b * t * t + c), f"[{-b}, {a}]", str(a + 1))
+    if kind == 1:
+        return path(f"({c} + {a}cos(t), {b}sin(t))", lambda t: (c + a * math.cos(t), b * math.sin(t)), "[0, 2pi]", str(b + 3))
+    if kind == 2:
+        return best(f"{a}*(t - ({c}))^2 + {b}", lambda t: a * (t - c) ** 2 + b, "[-7, 8]", "min", [c], steps="12")
+    return best(f"{a}*t + {b * b}/t", lambda t: a * t + b * b / t, "[0.5, 20]", "min", [b / math.sqrt(a)], steps="30")
+
+
 def cases(rng, count):
     out = list(EDGE)
     while len(out) < count:
-        a, b, c = rng.randint(1, 6), rng.randint(1, 6), rng.randint(-6, 6)
-        out.append([
-            lambda: path(f"({a}t, {b}t^2 + ({c}))", lambda t: (a * t, b * t * t + c), f"[{-b}, {a}]", str(a + 1)),
-            lambda: path(f"({c} + {a}cos(t), {b}sin(t))", lambda t: (c + a * math.cos(t), b * math.sin(t)), "[0, 2pi]", str(b + 3)),
-            lambda: best(f"{a}*(t - ({c}))^2 + {b}", lambda t: a * (t - c) ** 2 + b, "[-7, 8]", "min", [c], steps="12"),
-            lambda: best(f"{a}*t + {b * b}/t", lambda t: a * t + b * b / t, "[0.5, 20]", "min", [b / math.sqrt(a)], steps="30"),
-        ][len(out) % 4]())
+        out.append(_some(len(out) % 4, rng.randint(1, 6), rng.randint(1, 6), rng.randint(-6, 6)))
     return out
 
 

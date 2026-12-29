@@ -105,23 +105,64 @@
       { \@@_sw_segment:nnn { curve } { a } { b } }
       { \@@_sw_segment:nnn { plot.asymptote } { a } { b } }
   }
-% A letter stands on the line from the middle of the solid.
+% A letter stands on the line from the middle of the solid, or beside it if
+% an edge goes that way.
 \cs_new_protected:Npn \@@_sw_vertex:n #1
   {
     \@@_sq_take:nn { a } {#1}
     \@@_sw_dot:n { a }
     \fp_set:Nn \l_@@_view_ux_fp { \@@_sw_x:n { a } - \@@_sw_x:n { w } }
     \fp_set:Nn \l_@@_view_uy_fp { \@@_sw_y:n { a } - \@@_sw_y:n { w } }
-    \fp_set:Nn \l_@@_sw_t_fp
-      {
-        max ( 1e-6 , sqrt ( \l_@@_view_ux_fp ^ 2
-          + \l_@@_view_uy_fp ^ 2 ) )
-      }
+    \@@_sw_free:n {#1}
     \@@_sw_name:nnnnn { #1 - 1 } { a }
-      { \l_@@_view_ux_fp / \l_@@_sw_t_fp }
-      { \l_@@_view_uy_fp / \l_@@_sw_t_fp }
+      { cosd ( \l_@@_sw_a_fp ) } { sind ( \l_@@_sw_a_fp ) }
       { \tc_draw_if_figure:F { \int_to_Alph:n {#1} } }
   }
+\seq_new:N \l_@@_sw_way_seq
+\bool_new:N \l_@@_sw_free_bool
+\cs_new_protected:Npn \@@_sw_free:n #1
+  {
+    \seq_clear:N \l_@@_sw_way_seq
+    \seq_map_inline:Nn \l_@@_sw_edge_seq
+      {
+        \int_compare:nNnT { \clist_item:nn {##1} { 1 } } = {#1}
+          { \@@_sw_way:e { \clist_item:nn {##1} { 2 } } }
+        \int_compare:nNnT { \clist_item:nn {##1} { 2 } } = {#1}
+          { \@@_sw_way:e { \clist_item:nn {##1} { 1 } } }
+      }
+    \fp_set:Nn \l_@@_sw_b_fp
+      { atand ( \l_@@_view_uy_fp , \l_@@_view_ux_fp ) }
+    \fp_set_eq:NN \l_@@_sw_a_fp \l_@@_sw_b_fp
+    \clist_map_inline:nn
+      { 0 , 25 , -25 , 50 , -50 , 75 , -75 , 100 , -100 , 130 , -130 , 180 }
+      {
+        \bool_set_true:N \l_@@_sw_free_bool
+        \seq_map_inline:Nn \l_@@_sw_way_seq
+          {
+            \fp_compare:nNnT { cosd ( \l_@@_sw_b_fp + ##1 - ####1 ) }
+              > { 0.77 } { \bool_set_false:N \l_@@_sw_free_bool }
+          }
+        \bool_if:NT \l_@@_sw_free_bool
+          {
+            \fp_set:Nn \l_@@_sw_a_fp { \l_@@_sw_b_fp + ##1 }
+            \clist_map_break:
+          }
+      }
+  }
+% The direction, in the drawing, of the edge from |a| to the vertex |#1|.
+\cs_new_protected:Npn \@@_sw_way:n #1
+  {
+    \@@_sq_take:nn { b } {#1}
+    \seq_put_right:Ne \l_@@_sw_way_seq
+      {
+        \fp_to_decimal:n
+          {
+            atand ( \@@_sw_y:n { b } - \@@_sw_y:n { a } ,
+              \@@_sw_x:n { b } - \@@_sw_x:n { a } )
+          }
+      }
+  }
+\cs_generate_variant:Nn \@@_sw_way:n { e }
 %    \end{macrocode}
 %
 % \subsection{Cones and cylinders}
