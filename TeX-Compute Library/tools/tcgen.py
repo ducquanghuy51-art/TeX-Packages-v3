@@ -7,6 +7,7 @@ import argparse
 import importlib.util
 import re
 import sys
+import textwrap
 from pathlib import Path
 
 from texrun import LIBRARY, TEMPLATES, discover, load_keys, load_package, load_renamed
@@ -81,7 +82,9 @@ def _form_lines(obj, spec):
         for name, need, other in forms:
             row = f"    {{ {{{name}}} {{{','.join(need)}}} {{{','.join(other)}}} }}"
             if len(row) > 78:
-                row = f"    {{\n      {{{name}}} {{{','.join(need)}}}\n      {{{','.join(other)}}}\n    }}"
+                row = f"    {{\n      {{{name}}} {{{','.join(need)}}}\n" + "\n".join(
+                    textwrap.wrap(f"{{{', '.join(other)}}}", 72, initial_indent="      ", subsequent_indent="        ", break_on_hyphens=False)
+                ) + "\n    }"
             lines += row.split("\n")
         lines.append("  }")
     drawn = (spec.get("draw") or {}).get("keys", [])
@@ -477,7 +480,7 @@ def render_api_dtx(manifest):
         if own := own_keys(spec):
             verbs = ["Draw"] if only_draw else ["Define", "Solve"] + (["Draw"] if draw_spec else [])
             for verb in verbs:
-                lines += [rf"\tc_command_own:nn {{ {prefix}{verb}{obj} }}", rf"  {{ {', '.join(own)} }}"]
+                lines += [rf"\tc_command_own:nn {{ {prefix}{verb}{obj} }}", "  {", *_wrap_rows(own), "  }"]
 
     for role, parent in roles.items():
         lines.append(rf"\tc_theme_new_role:nn {{ {role} }} {{ {parent} }}")

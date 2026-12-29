@@ -125,8 +125,9 @@ def solve(data=None, weights=None, op=None, **a):
     var, sd = dev / n, math.sqrt(dev / n)
     q = quarters(all_, how)
     lo, hi = fences(all_, q, a.get("outlier-method", ""), a.get("outlier-threshold"))
-    # So lỏng ở mép vì ngưỡng z là số gần đúng.
-    odd = [x for x in vals if x < lo - Fr(1, 10**10) or x > hi + Fr(1, 10**10)] if a.get("outlier-method") == "z-score" else [x for x in vals if x < lo or x > hi]
+    # Giá trị có tần số 0 không có trong mẫu. So lỏng ở mép vì ngưỡng z là số gần đúng.
+    slack = Fr(1, 10**10) if a.get("outlier-method") == "z-score" else 0
+    odd = [x for x in vals if rows[x] and (x < lo - slack or x > hi + slack)]
     top = max(rows.values())
     modes = [x for x in vals if rows[x] == top]
     svar = dev / (n - 1) if n > 1 else None

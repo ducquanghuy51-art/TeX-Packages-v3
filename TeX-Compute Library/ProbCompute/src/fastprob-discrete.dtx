@@ -94,6 +94,16 @@
           }
       }
   }
+% The sign of a difference. Decimals that differ in the last digits only
+% are equal.
+\cs_new:Npn \@@_dc_order:n #1
+  {
+    \bool_lazy_and:nnTF
+      { \str_if_eq_p:ee { \tl_head:n {#1} } { x } }
+      { \fp_compare_p:nNn { abs( \tc_x_fp:n {#1} ) } < { 1e-12 } }
+      { 0 } { \tc_x_sign:n {#1} }
+  }
+\cs_generate_variant:Nn \@@_dc_order:n { e }
 % All the values with the greatest probability, in |dc_seq|.
 \cs_new_protected:Npn \@@_dc_modes:
   {
@@ -102,7 +112,7 @@
     \seq_map_indexed_inline:Nn \l_@@_dc_p_seq
       {
         \int_case:nn
-          { \tc_x_sign:e { \tc_x_sub:nn {##2} \l_@@_dc_top_tl } }
+          { \@@_dc_order:e { \tc_x_sub:nn {##2} \l_@@_dc_top_tl } }
           {
             { 1 }
               {
