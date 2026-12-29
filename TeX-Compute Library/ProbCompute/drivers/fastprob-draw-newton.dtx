@@ -34,6 +34,7 @@
 \bool_new:N \l_@@_nwd_ok_bool
 \bool_new:N \l_@@_nwd_neg_bool
 \seq_new:N \l_@@_nwd_raw_seq
+\seq_new:N \l_@@_nwd_lit_seq
 \seq_new:N \l_@@_nwd_rat_seq
 \cs_new:Npn \@@_nwd_expr:n #1
   { \@@_nwd_expr_aux:nn #1 }
@@ -42,7 +43,7 @@
 \cs_generate_variant:Nn \@@_nwd_expr:n { V }
 \cs_new_protected:Npn \@@_nwd_bar:nnnn #1#2#3#4
   { \tc_draw_bar:nnnn {#1} {#2} {#3} {#4} }
-\cs_generate_variant:Nn \@@_nwd_bar:nnnn { neee }
+\cs_generate_variant:Nn \@@_nwd_bar:nnnn { eeee }
 \cs_new_protected:Npn \@@_nwd_label:nnnn #1#2#3#4
   { \tc_draw_label:nnnn {#1} {#2} {#3} {#4} }
 \cs_generate_variant:Nn \@@_nwd_label:nnnn { nVnV }
@@ -93,8 +94,27 @@
         \int_set:Nn \l_@@_nwd_m_int { \seq_count:N \l_@@_nwd_rat_seq }
       }
   }
+\cs_generate_variant:Nn \seq_set_from_clist:Nn { Ne }
+% The bars whose power of the variable is |highlight| have another colour.
+\cs_new_protected:Npn \@@_nwd_lit:
+  {
+    \seq_set_from_clist:Ne \l_@@_nwd_lit_seq
+      { \tc_object_item:n { powers } }
+    \tc_key_get:nN { highlight } \l_@@_text_tl
+    \tl_if_empty:NF \l_@@_text_tl
+      {
+        \seq_if_in:NVF \l_@@_nwd_lit_seq \l_@@_text_tl
+          { \exp_args:NV \tc_object_bad:nn \l_@@_text_tl { highlight } }
+      }
+  }
+\cs_new:Npn \@@_nwd_role:n #1
+  {
+    \str_if_eq:eeTF { \seq_item:Nn \l_@@_nwd_lit_seq {#1} }
+      { \exp_not:V \l_@@_text_tl } { chart.series.2 } { bar }
+  }
 \cs_new_protected:Npn \@@_nwd_emit:
   {
+    \@@_nwd_lit:
     \tc_draw_begin:e
       {
         -0.5, \int_use:N \l_@@_nwd_m_int .5,
@@ -106,7 +126,7 @@
       {
         \tl_set:Ne \l_@@_nwd_item_tl
           { \seq_item:Nn \l_@@_nwd_rat_seq {##1} }
-        \@@_nwd_bar:neee { bar }
+        \@@_nwd_bar:eeee { \@@_nwd_role:n {##1} }
           { \int_eval:n { ##1 - 1 }.15 }
           { 0.7 }
           {

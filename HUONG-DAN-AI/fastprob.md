@@ -78,7 +78,7 @@ Lệnh: `\ProbSolveNewton`, `\ProbDrawNewton`.
 - `find-max-coeff`: Tìm hệ số lớn nhất trong khai triển Newton; ví dụ `find-max-coeff=false`
 - `descending`: Xếp các hạng tử theo số mũ giảm dần; ví dụ `descending=true`
 - `view`: Kiểu hình hoặc bảng; mỗi đối tượng có danh sách riêng (một trong `coefficients`, `pascal`); ví dụ `view=pascal`
-- `highlight`: Phần được làm nổi: tên các mặt của khối, hoặc điều kiện của biến cố; ví dụ `highlight=3`
+- `highlight`: Phần được làm nổi: tên các mặt của khối, điều kiện của biến cố, hoặc số mũ của hạng tử trong khai triển Newton; ví dụ `highlight=3`
 
 Kết quả: `n`, `term-count`, `other`, `coeffs`, `powers`, `powers2`, `found`, `found-index`, `found-coeff`, `max-coeff`, `max-coeff-index`, `max-coeff-power`, `expansion`, `general-term`, `steps`.
 
@@ -165,7 +165,7 @@ Lệnh: `\ProbSolveIncExc`, `\ProbDrawIncExc`.
 
 - `counts`: Các số lượng: tên tập hợp: số phần tử, hoặc bảng các hàng cách nhau bởi dấu chấm phẩy; ví dụ `counts={A: 45, B: 38, C: 30, A&B: 14, A&C: 10, B&C: 8, A&B&C: 4}`
 - `universe`: Số phần tử của cả tập nền; ví dụ `universe=100`
-- `highlight`: Phần được làm nổi: tên các mặt của khối, hoặc điều kiện của biến cố; ví dụ `highlight={A or B}`
+- `highlight`: Phần được làm nổi: tên các mặt của khối, điều kiện của biến cố, hoặc số mũ của hạng tử trong khai triển Newton; ví dụ `highlight={A or B}`
 
 Kết quả: `universe` tổng số phần tử; `union` số phần tử thuộc ít nhất một tập; `neither` số phần tử không thuộc tập nào; `prob-union` tỉ lệ của phần hợp; `prob-neither` tỉ lệ của phần ngoài; `at-least` số phần tử thuộc ít nhất 1, 2, 3… tập; `exactly` số phần tử thuộc đúng 1, 2, 3… tập; `exactly-zero` số phần tử không thuộc tập nào.
 
@@ -189,7 +189,7 @@ Lệnh: `\ProbSolveEvents`, `\ProbDrawEvents`.
 - `exclusive`: Giả thiết các biến cố đôi một xung khắc; ví dụ `exclusive=true`
 - `query`: Điều kiện mô tả biến cố cần hỏi; ví dụ `query={A and not B}`
 - `given`: Biến cố điều kiện; ví dụ `given=B`
-- `highlight`: Phần được làm nổi: tên các mặt của khối, hoặc điều kiện của biến cố; ví dụ `highlight={SAB, ABCD}`
+- `highlight`: Phần được làm nổi: tên các mặt của khối, điều kiện của biến cố, hoặc số mũ của hạng tử trong khai triển Newton; ví dụ `highlight={SAB, ABCD}`
 
 Kết quả: `names` tên các biến cố; `regions` số miền rời nhau; `region-probs` xác suất từng miền rời nhau; `is-independent` các biến cố có độc lập không; `is-exclusive` các biến cố có xung khắc không; `p-union` xác suất có ít nhất một biến cố xảy ra; `p-neither` xác suất không biến cố nào xảy ra; `p-given` xác suất của điều kiện given; `query-prob` xác suất của biến cố ở khóa query; `query-regions` các miền tạo nên biến cố query (1: xảy ra, 0: không); `p-only` xác suất chỉ riêng từng biến cố xảy ra.
 
@@ -216,7 +216,7 @@ Lệnh: `\ProbSolveTree`, `\ProbDrawTree`.
 - `orientation`: Hướng mọc của cây (một trong `right`, `down`); ví dụ `orientation=right`
 - `layout`: Kiểu nét nối trong cây (một trong `straight`, `orthogonal`, `curved`); ví dụ `layout=straight`
 - `show-values`: Có ghi số lên hình hay không; ví dụ `show-values=true`
-- `highlight`: Phần được làm nổi: tên các mặt của khối, hoặc điều kiện của biến cố; ví dụ `highlight={SAB, ABCD}`
+- `highlight`: Phần được làm nổi: tên các mặt của khối, điều kiện của biến cố, hoặc số mũ của hạng tử trong khai triển Newton; ví dụ `highlight={SAB, ABCD}`
 
 Kết quả: `prob`, `complement`, `numerator`, `denominator`, `posterior`, `branch-names`, `branch-probs`, `child-parents`, `child-names`, `child-probs`, `node-probs`, `leaf-probs`, `joint-probs`, `cond-probs`, `steps`.
 
@@ -270,7 +270,7 @@ Lệnh: `\ProbSolveDistribution`, `\ProbDrawDistribution`.
 - `lower`: Cận dưới; ví dụ `lower=1`
 - `upper`: Cận trên; ví dụ `upper=4`
 - `show-values`: Có ghi số lên hình hay không; ví dụ `show-values=true`
-- `highlight`: Phần được làm nổi: tên các mặt của khối, hoặc điều kiện của biến cố; ví dụ `highlight={SAB, ABCD}`
+- `highlight`: Phần được làm nổi: tên các mặt của khối, điều kiện của biến cố, hoặc số mũ của hạng tử trong khai triển Newton; ví dụ `highlight={SAB, ABCD}`
 
 Kết quả: `support`, `pmf`, `cdf`, `mass`, `tail`, `mean`, `variance`, `median`, `mode`, `pmf-at`, `cdf-at`, `sf-at`, `query-prob`, `mean-square`, `sd`.
 
@@ -300,7 +300,7 @@ Lệnh: `\ProbSolveRV`, `\ProbDrawRV`.
 - `copies`: Số bản sao độc lập được cộng lại; ví dụ `copies=2`
 - `summands`: Tên các biến ngẫu nhiên độc lập được cộng lại; ví dụ `summands={X, Y}`
 - `show-values`: Có ghi số lên hình hay không; ví dụ `show-values=true`
-- `highlight`: Phần được làm nổi: tên các mặt của khối, hoặc điều kiện của biến cố; ví dụ `highlight={SAB, ABCD}`
+- `highlight`: Phần được làm nổi: tên các mặt của khối, điều kiện của biến cố, hoặc số mũ của hạng tử trong khai triển Newton; ví dụ `highlight={SAB, ABCD}`
 
 Kết quả: `n`, `x`, `p`, `cdf`, `mean`, `mean-square`, `variance`, `sd`, `median`, `modes`, `pmf-at`, `cdf-at`, `sf-at`, `query-prob`, `markov-bound`, `chebyshev-bound`.
 
