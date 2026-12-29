@@ -1,0 +1,592 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Plane graphs}
+%
+% Drawing a graph without crossings: Demoucron, Malgrange and Pertuiset. The
+% graph is drawn part by part, where a part has no cut vertex; the faces of
+% a part are cycles, kept with the face on one side so that every edge is
+% walked once in each direction. If a graph cannot be drawn, edges are taken
+% away as long as it still cannot; what is left is a subdivision of $K_5$ or
+% of $K_{3,3}$.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Plane graphs}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\bool_new:N \l_@@_pl_ok_bool
+\bool_new:N \l_@@_pl_first_bool
+\bool_new:N \l_@@_pl_wide_bool
+\bool_new:N \l_@@_pl_past_bool
+\seq_new:N \l_@@_pl_left_seq
+\seq_new:N \l_@@_pl_part_seq
+\seq_new:N \l_@@_pl_face_seq
+\seq_new:N \l_@@_pl_all_seq
+\seq_new:N \l_@@_pl_stack_seq
+\seq_new:N \l_@@_pl_try_seq
+\seq_new:N \l_@@_pl_fit_seq
+\seq_new:N \l_@@_pl_touch_seq
+\seq_new:N \l_@@_pl_way_seq
+\seq_new:N \l_@@_pl_seq
+\seq_new:N \l_@@_pl_hang_seq
+\seq_new:N \l_@@_pl_out_seq
+\seq_new:N \l_@@_pl_keep_seq
+\prop_new:N \l_@@_pl_drawn_prop
+\prop_new:N \l_@@_pl_seen_prop
+\prop_new:N \l_@@_pl_hang_prop
+\int_new:N \l_@@_pl_int
+\int_new:N \l_@@_pl_best_int
+\int_new:N \l_@@_pl_face_int
+\int_new:N \l_@@_pl_clock_int
+\int_new:N \l_@@_pl_root_int
+\tl_new:N \l_@@_pl_tl
+\tl_new:N \l_@@_pl_best_tl
+\tl_new:N \l_@@_pl_a_tl
+\tl_new:N \l_@@_pl_rest_tl
+\tl_new:N \l_@@_pl_b_tl
+\int_step_inline:nn { 30 }
+  {
+    \seq_new:c { l_@@_pl_near_ #1 _seq }
+    \tl_new:c { l_@@_pl_p_ #1 _tl }
+    \int_new:c { l_@@_pl_time_ #1 _int }
+    \int_new:c { l_@@_pl_low_ #1 _int }
+  }
+\cs_new:Npn \@@_pl_time:n #1 { \int_use:c { l_@@_pl_time_ #1 _int } }
+\cs_new:Npn \@@_pl_low:n #1 { \int_use:c { l_@@_pl_low_ #1 _int } }
+\cs_new_protected:Npn \@@_pl_store:
+  {
+    \@@_pl_simple:
+    \@@_pl_test:N \l_@@_pl_left_seq
+    \@@_nt_put_bool:nn { is-planar } { \l_@@_pl_ok_bool }
+    \bool_if:NTF \l_@@_pl_ok_bool
+      {
+        \tc_x_put_none:n { kuratowski }
+        \bool_lazy_and:nnTF
+          { \int_compare_p:nNn \l_@@_pl_root_int = { 1 } }
+          {
+            \int_compare_p:nNn { \seq_count:N \l_@@_pl_left_seq }
+              = \l_@@_nt_m_int
+          }
+          { \@@_pl_put_faces: }
+          { \tc_x_put_none:n { faces } }
+      }
+      {
+        \tc_x_put_none:n { faces }
+        \int_compare:nNnTF \l_@@_nt_n_int > \c_@@_small_int
+          { \tc_x_put_none:n { kuratowski } }
+          { \@@_pl_kuratowski: }
+      }
+  }
+% The edges as pairs, the smaller number first, each one once.
+\cs_new_protected:Npn \@@_pl_simple:
+  {
+    \seq_clear:N \l_@@_pl_left_seq
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \seq_map_inline:cn { l_@@_nt_near_ ##1 _seq }
+          {
+            \int_compare:nNnT {##1} < {####1}
+              { \seq_put_right:Nn \l_@@_pl_left_seq { {##1} {####1} } }
+          }
+      }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{Parts without a cut vertex}
+%
+%    \begin{macrocode}
+
+% Depth first with the times of Tarjan. The edges that were met wait on a
+% stack; when a vertex below cannot go above |#1|, those since then are
+% one part.
+\cs_new_protected:Npn \@@_pl_test:N #1
+  {
+    \bool_set:Nn \l_@@_pl_ok_bool
+      {
+        \int_compare_p:nNn { \seq_count:N #1 }
+          < { \int_max:nn { 4 } { 3 * \l_@@_nt_n_int - 5 } }
+      }
+    \seq_clear:N \l_@@_pl_all_seq
+    \seq_clear:N \l_@@_pl_stack_seq
+    \int_zero:N \l_@@_pl_clock_int
+    \int_zero:N \l_@@_pl_root_int
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \seq_clear:c { l_@@_pl_near_ ##1 _seq }
+        \int_zero:c { l_@@_pl_time_ ##1 _int }
+      }
+    \seq_map_inline:Nn #1 { \@@_pl_link:nn ##1 }
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \int_compare:nNnT { \@@_pl_time:n {##1} } = { 0 }
+          {
+            \int_incr:N \l_@@_pl_root_int
+            \@@_pl_deep:nn {##1} { 0 }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_pl_link:nn #1#2
+  {
+    \seq_put_right:cn { l_@@_pl_near_ #1 _seq } {#2}
+    \seq_put_right:cn { l_@@_pl_near_ #2 _seq } {#1}
+  }
+\cs_new_protected:Npn \@@_pl_deep:nn #1#2
+  {
+    \int_incr:N \l_@@_pl_clock_int
+    \int_set_eq:cN { l_@@_pl_time_ #1 _int } \l_@@_pl_clock_int
+    \int_set_eq:cN { l_@@_pl_low_ #1 _int } \l_@@_pl_clock_int
+    \seq_map_inline:cn { l_@@_pl_near_ #1 _seq }
+      { \int_compare:nNnF {##1} = {#2} { \@@_pl_go:nn {#1} {##1} } }
+  }
+\cs_new_protected:Npn \@@_pl_go:nn #1#2
+  {
+    \int_compare:nNnTF { \@@_pl_time:n {#2} } = { 0 }
+      {
+        \seq_push:Nn \l_@@_pl_stack_seq { {#1} {#2} }
+        \@@_pl_deep:nn {#2} {#1}
+        \@@_pl_lower:nn {#1} { \@@_pl_low:n {#2} }
+        \int_compare:nNnF { \@@_pl_low:n {#2} } < { \@@_pl_time:n {#1} }
+          { \@@_pl_part:nn {#1} {#2} }
+      }
+      {
+        \int_compare:nNnT { \@@_pl_time:n {#2} } < { \@@_pl_time:n {#1} }
+          {
+            \seq_push:Nn \l_@@_pl_stack_seq { {#1} {#2} }
+            \@@_pl_lower:nn {#1} { \@@_pl_time:n {#2} }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_pl_lower:nn #1#2
+  {
+    \int_set:cn { l_@@_pl_low_ #1 _int }
+      { \int_min:nn { \@@_pl_low:n {#1} } {#2} }
+  }
+\cs_new_protected:Npn \@@_pl_part:nn #1#2
+  {
+    \seq_clear:N \l_@@_pl_part_seq
+    \tl_clear:N \l_@@_pl_tl
+    \bool_until_do:nn { \str_if_eq_p:Vn \l_@@_pl_tl { {#1} {#2} } }
+      {
+        \seq_pop:NN \l_@@_pl_stack_seq \l_@@_pl_tl
+        \seq_put_right:NV \l_@@_pl_part_seq \l_@@_pl_tl
+      }
+    \bool_if:NT \l_@@_pl_ok_bool
+      {
+        \int_compare:nNnTF { \seq_count:N \l_@@_pl_part_seq } = { 1 }
+          {
+            \seq_clear:N \l_@@_pl_face_seq
+            \seq_put_right:Nn \l_@@_pl_face_seq { {#1} {#2} }
+          }
+          { \@@_pl_draw: }
+        \seq_put_left:Ne \l_@@_pl_all_seq
+          { {#1} { \seq_map_function:NN \l_@@_pl_face_seq \@@_pl_brace:n } }
+      }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{Drawing one part}
+%
+%    \begin{macrocode}
+
+% The faces are lists of vertices. Begin with a cycle and its reverse. A
+% piece that is not drawn yet is an edge between two drawn vertices, or
+% the undrawn vertices that hang together; it touches some drawn vertices
+% and fits in the faces that have all of them.
+\cs_new_protected:Npn \@@_pl_draw:
+  {
+    \prop_clear:N \l_@@_pl_drawn_prop
+    \int_step_inline:nn \l_@@_nt_n_int
+      { \seq_clear_new:c { l_@@_pl_in_ ##1 _seq } }
+    \seq_map_inline:Nn \l_@@_pl_part_seq { \@@_pl_inside:nn ##1 }
+    \@@_pl_cycle:
+    \bool_set_true:N \l_@@_pl_first_bool
+    \bool_while_do:Nn \l_@@_pl_first_bool
+      {
+        \int_set_eq:NN \l_@@_pl_best_int \c_max_int
+        \prop_clear:N \l_@@_pl_seen_prop
+        \seq_map_inline:Nn \l_@@_pl_part_seq { \@@_pl_piece:nn ##1 }
+        \int_case:nnF \l_@@_pl_best_int
+          {
+            { 0 }
+              {
+                \bool_set_false:N \l_@@_pl_ok_bool
+                \bool_set_false:N \l_@@_pl_first_bool
+              }
+            { \c_max_int } { \bool_set_false:N \l_@@_pl_first_bool }
+          }
+          { \exp_after:wN \@@_pl_add:nnnn \l_@@_pl_best_tl }
+      }
+  }
+\cs_new_protected:Npn \@@_pl_inside:nn #1#2
+  {
+    \seq_put_right:cn { l_@@_pl_in_ #1 _seq } {#2}
+    \seq_put_right:cn { l_@@_pl_in_ #2 _seq } {#1}
+  }
+\cs_new_protected:Npn \@@_pl_mark:nn #1#2
+  {
+    \prop_put:Nnn \l_@@_pl_drawn_prop {#1} { }
+    \prop_put:Nnn \l_@@_pl_drawn_prop {#2} { }
+    \prop_put:Nnn \l_@@_pl_drawn_prop { #1 - #2 } { }
+    \prop_put:Nnn \l_@@_pl_drawn_prop { #2 - #1 } { }
+  }
+% The first edge of the part and a way back between its ends.
+\cs_new_protected:Npn \@@_pl_cycle:
+  {
+    \tl_set:Ne \l_@@_pl_tl { \seq_item:Nn \l_@@_pl_part_seq { 1 } }
+    \tl_set:Ne \l_@@_pl_a_tl { \exp_after:wN \use_i:nn \l_@@_pl_tl }
+    \tl_set:Ne \l_@@_pl_b_tl { \exp_after:wN \use_ii:nn \l_@@_pl_tl }
+    \prop_put:Nen \l_@@_pl_drawn_prop
+      { \l_@@_pl_a_tl - \l_@@_pl_b_tl } { }
+    \prop_put:Nen \l_@@_pl_drawn_prop { \l_@@_pl_b_tl } { }
+    \bool_set_true:N \l_@@_pl_wide_bool
+    \@@_pl_way:VV \l_@@_pl_a_tl \l_@@_pl_b_tl
+    \bool_set_false:N \l_@@_pl_wide_bool
+    \@@_pl_mark_way:
+    \@@_pl_mark:VV \l_@@_pl_a_tl \l_@@_pl_b_tl
+    \seq_clear:N \l_@@_pl_face_seq
+    \seq_put_right:Ne \l_@@_pl_face_seq
+      { \seq_map_function:NN \l_@@_pl_way_seq \@@_pl_brace:n }
+    \seq_reverse:N \l_@@_pl_way_seq
+    \seq_put_right:Ne \l_@@_pl_face_seq
+      { \seq_map_function:NN \l_@@_pl_way_seq \@@_pl_brace:n }
+  }
+\cs_new:Npn \@@_pl_brace:n #1 { {#1} }
+\cs_generate_variant:Nn \@@_pl_mark:nn { VV , Vn }
+\cs_generate_variant:Nn \prop_put:Nnn { Nen }
+\cs_new_protected:Npn \@@_pl_mark_way:
+  {
+    \tl_clear:N \l_@@_pl_tl
+    \seq_map_inline:Nn \l_@@_pl_way_seq
+      {
+        \tl_if_empty:NF \l_@@_pl_tl { \@@_pl_mark:Vn \l_@@_pl_tl {##1} }
+        \tl_set:Nn \l_@@_pl_tl {##1}
+      }
+  }
+% The shortest way from |#1| to |#2| along edges that are not drawn. The
+% vertices between are those in |hang|, or any if |wide| is true.
+\cs_new_protected:Npn \@@_pl_way:nn #1#2
+  {
+    \prop_clear:N \l_@@_pl_seen_prop
+    \prop_put:Nnn \l_@@_pl_seen_prop {#1} { }
+    \seq_set_from_clist:Nn \l_@@_pl_seq {#1}
+    \bool_until_do:nn { \prop_if_in_p:Nn \l_@@_pl_seen_prop {#2} }
+      {
+        \seq_pop_left:NN \l_@@_pl_seq \l_@@_pl_tl
+        \seq_map_inline:cn { l_@@_pl_in_ \l_@@_pl_tl _seq }
+          { \@@_pl_way:Vnn \l_@@_pl_tl {##1} {#2} }
+      }
+    \tl_set:Nn \l_@@_pl_tl {#2}
+    \seq_set_from_clist:Nn \l_@@_pl_way_seq {#2}
+    \bool_until_do:nn { \str_if_eq_p:Vn \l_@@_pl_tl {#1} }
+      {
+        \tl_set_eq:Nc \l_@@_pl_tl { l_@@_pl_p_ \l_@@_pl_tl _tl }
+        \seq_put_left:NV \l_@@_pl_way_seq \l_@@_pl_tl
+      }
+  }
+\cs_generate_variant:Nn \@@_pl_way:nn { VV }
+\cs_new_protected:Npn \@@_pl_way:nnn #1#2#3
+  {
+    \bool_lazy_any:nF
+      {
+        { \prop_if_in_p:Nn \l_@@_pl_seen_prop {#2} }
+        { \prop_if_in_p:Nn \l_@@_pl_drawn_prop { #1 - #2 } }
+        {
+          \bool_lazy_all_p:n
+            {
+              { ! \l_@@_pl_wide_bool }
+              { \str_if_eq_p:nn {#2} {#3} }
+              { \prop_if_in_p:Nn \l_@@_pl_drawn_prop {#1} }
+            }
+        }
+        {
+          \bool_lazy_all_p:n
+            {
+              { ! \l_@@_pl_wide_bool }
+              { ! \str_if_eq_p:nn {#2} {#3} }
+              { ! \prop_if_in_p:Nn \l_@@_pl_hang_prop {#2} }
+            }
+        }
+      }
+      {
+        \prop_put:Nnn \l_@@_pl_seen_prop {#2} { }
+        \tl_set:cn { l_@@_pl_p_ #2 _tl } {#1}
+        \seq_put_right:Nn \l_@@_pl_seq {#2}
+      }
+  }
+\cs_generate_variant:Nn \@@_pl_way:nnn { V }
+
+%    \end{macrocode}
+%
+% \subsection{Pieces}
+%
+%    \begin{macrocode}
+
+\cs_new_protected:Npn \@@_pl_piece:nn #1#2
+  {
+    \bool_lazy_or:nnF
+      { \int_compare_p:nNn \l_@@_pl_best_int < { 2 } }
+      { \prop_if_in_p:Nn \l_@@_pl_drawn_prop { #1 - #2 } }
+      {
+        \prop_if_in:NnTF \l_@@_pl_drawn_prop {#1}
+          {
+            \prop_if_in:NnTF \l_@@_pl_drawn_prop {#2}
+              {
+                \seq_set_from_clist:Nn \l_@@_pl_touch_seq { #1 , #2 }
+                \seq_clear:N \l_@@_pl_hang_seq
+                \@@_pl_fit:
+              }
+              { \@@_pl_hang:n {#2} }
+          }
+          { \@@_pl_hang:n {#1} }
+      }
+  }
+% The undrawn vertices that hang together with |#1|.
+\cs_new_protected:Npn \@@_pl_hang:n #1
+  {
+    \prop_if_in:NnF \l_@@_pl_seen_prop {#1}
+      {
+        \seq_clear:N \l_@@_pl_touch_seq
+        \seq_set_from_clist:Nn \l_@@_pl_seq {#1}
+        \seq_set_eq:NN \l_@@_pl_hang_seq \l_@@_pl_seq
+        \prop_put:Nnn \l_@@_pl_seen_prop {#1} { }
+        \bool_until_do:nn { \seq_if_empty_p:N \l_@@_pl_seq }
+          {
+            \seq_pop_left:NN \l_@@_pl_seq \l_@@_pl_tl
+            \seq_map_function:cN { l_@@_pl_in_ \l_@@_pl_tl _seq }
+              \@@_pl_hang_next:n
+          }
+        \@@_pl_fit:
+      }
+  }
+\cs_new_protected:Npn \@@_pl_hang_next:n #1
+  {
+    \prop_if_in:NnTF \l_@@_pl_drawn_prop {#1}
+      {
+        \seq_if_in:NnF \l_@@_pl_touch_seq {#1}
+          { \seq_put_right:Nn \l_@@_pl_touch_seq {#1} }
+      }
+      {
+        \prop_if_in:NnF \l_@@_pl_seen_prop {#1}
+          {
+            \prop_put:Nnn \l_@@_pl_seen_prop {#1} { }
+            \seq_put_right:Nn \l_@@_pl_seq {#1}
+            \seq_put_right:Nn \l_@@_pl_hang_seq {#1}
+          }
+      }
+  }
+% How many faces have all the vertices that the piece touches. The piece
+% with the fewest comes next.
+\cs_new_protected:Npn \@@_pl_fit:
+  {
+    \int_zero:N \l_@@_pl_int
+    \int_zero:N \l_@@_pl_face_int
+    \seq_clear:N \l_@@_pl_fit_seq
+    \seq_map_inline:Nn \l_@@_pl_face_seq
+      {
+        \int_incr:N \l_@@_pl_face_int
+        \@@_pl_if_holds:nT {##1}
+          { \seq_put_right:NV \l_@@_pl_fit_seq \l_@@_pl_face_int }
+      }
+    \int_set:Nn \l_@@_pl_int { \seq_count:N \l_@@_pl_fit_seq }
+    \int_compare:nNnT \l_@@_pl_int < \l_@@_pl_best_int
+      {
+        \int_set_eq:NN \l_@@_pl_best_int \l_@@_pl_int
+        \tl_set:Ne \l_@@_pl_best_tl
+          {
+            { \seq_item:Nn \l_@@_pl_fit_seq { 1 } }
+            { \seq_item:Nn \l_@@_pl_touch_seq { 1 } }
+            { \seq_item:Nn \l_@@_pl_touch_seq { 2 } }
+            { \seq_use:Nn \l_@@_pl_hang_seq { , } }
+          }
+      }
+  }
+\prg_new_protected_conditional:Npnn \@@_pl_if_holds:n #1 { T }
+  {
+    \bool_set_true:N \l_@@_pl_past_bool
+    \seq_map_inline:Nn \l_@@_pl_touch_seq
+      {
+        \bool_if:nF { \@@_pl_if_vertex_p:nn {#1} {##1} }
+          { \bool_set_false:N \l_@@_pl_past_bool }
+      }
+    \bool_if:NTF \l_@@_pl_past_bool
+      { \prg_return_true: } { \prg_return_false: }
+  }
+% The way from |#2| to |#3| cuts the face |#1| in two.
+\cs_new_protected:Npn \@@_pl_add:nnnn #1#2#3#4
+  {
+    \tl_if_empty:nTF {#4}
+      { \seq_set_from_clist:Nn \l_@@_pl_way_seq { #2 , #3 } }
+      {
+        \prop_clear:N \l_@@_pl_hang_prop
+        \clist_map_inline:nn {#4}
+          { \prop_put:Nnn \l_@@_pl_hang_prop {##1} { } }
+        \@@_pl_way:nn {#2} {#3}
+      }
+    \@@_pl_mark_way:
+    \seq_set_eq:NN \l_@@_pl_try_seq \l_@@_pl_face_seq
+    \seq_clear:N \l_@@_pl_face_seq
+    \int_zero:N \l_@@_pl_face_int
+    \seq_map_inline:Nn \l_@@_pl_try_seq
+      {
+        \int_incr:N \l_@@_pl_face_int
+        \int_compare:nNnTF \l_@@_pl_face_int = {#1}
+          { \@@_pl_cut:nnn {##1} {#2} {#3} }
+          { \seq_put_right:Nn \l_@@_pl_face_seq {##1} }
+      }
+  }
+% Turn the face so that it begins with |#2|; then it is |#2| \dots\ |#3|
+% \dots, and the way goes inside.
+\cs_new_protected:Npn \@@_pl_cut:nnn #1#2#3
+  {
+    \seq_pop_left:NN \l_@@_pl_way_seq \l_@@_pl_tl
+    \seq_pop_right:NN \l_@@_pl_way_seq \l_@@_pl_tl
+    \@@_pl_turn:nnN {#1} {#2} \l_@@_pl_a_tl
+    \tl_set:Nn \l_@@_pl_b_tl { {#3} }
+    \bool_set_false:N \l_@@_pl_past_bool
+    \tl_clear:N \l_@@_pl_tl
+    \tl_map_inline:Nn \l_@@_pl_a_tl
+      {
+        \bool_if:NTF \l_@@_pl_past_bool
+          { \tl_put_right:Nn \l_@@_pl_b_tl { {##1} } }
+          { \tl_put_right:Nn \l_@@_pl_tl { {##1} } }
+        \str_if_eq:nnT {##1} {#3} { \bool_set_true:N \l_@@_pl_past_bool }
+      }
+    \seq_put_right:Ne \l_@@_pl_face_seq
+      {
+        \l_@@_pl_b_tl {#2}
+        \seq_map_function:NN \l_@@_pl_way_seq \@@_pl_brace:n
+      }
+    \seq_reverse:N \l_@@_pl_way_seq
+    \seq_put_right:Ne \l_@@_pl_face_seq
+      {
+        \l_@@_pl_tl
+        \seq_map_function:NN \l_@@_pl_way_seq \@@_pl_brace:n
+      }
+  }
+\cs_new_protected:Npn \@@_pl_turn:nnN #1#2#3
+  {
+    \tl_clear:N #3
+    \tl_clear:N \l_@@_pl_rest_tl
+    \bool_set_false:N \l_@@_pl_past_bool
+    \tl_map_inline:nn {#1}
+      {
+        \str_if_eq:nnT {##1} {#2} { \bool_set_true:N \l_@@_pl_past_bool }
+        \bool_if:NTF \l_@@_pl_past_bool
+          { \tl_put_right:Nn #3 { {##1} } }
+          { \tl_put_right:Nn \l_@@_pl_rest_tl { {##1} } }
+      }
+    \tl_put_right:NV #3 \l_@@_pl_rest_tl
+  }
+
+%    \end{macrocode}
+%
+% \subsection{All faces}
+%
+%    \begin{macrocode}
+
+% The part of the root comes first in |all|, and every later one has its
+% top vertex in a part before it: join a face of each at this vertex.
+\cs_new_protected:Npn \@@_pl_faces:
+  {
+    \seq_clear:N \l_@@_pl_out_seq
+    \seq_map_inline:Nn \l_@@_pl_all_seq { \@@_pl_merge:nn ##1 }
+    \seq_if_empty:NT \l_@@_pl_out_seq
+      { \seq_put_right:Nn \l_@@_pl_out_seq { {1} } }
+  }
+\cs_new_protected:Npn \@@_pl_merge:nn #1#2
+  {
+    \seq_if_empty:NTF \l_@@_pl_out_seq
+      { \tl_map_inline:nn {#2} { \seq_put_right:Nn \l_@@_pl_out_seq {##1} } }
+      {
+        \seq_set_eq:NN \l_@@_pl_try_seq \l_@@_pl_out_seq
+        \seq_clear:N \l_@@_pl_out_seq
+        \tl_clear:N \l_@@_pl_a_tl
+        \tl_map_inline:nn {#2}
+          {
+            \bool_lazy_and:nnTF { \tl_if_empty_p:N \l_@@_pl_a_tl }
+              { \@@_pl_if_vertex_p:nn {##1} {#1} }
+              { \@@_pl_turn:nnN {##1} {#1} \l_@@_pl_a_tl }
+              { \seq_put_right:Nn \l_@@_pl_out_seq {##1} }
+          }
+        \seq_map_inline:Nn \l_@@_pl_try_seq
+          {
+            \bool_lazy_and:nnTF { ! \tl_if_empty_p:N \l_@@_pl_a_tl }
+              { \@@_pl_if_vertex_p:nn {##1} {#1} }
+              {
+                \@@_pl_turn:nnN {##1} {#1} \l_@@_pl_b_tl
+                \seq_put_left:Ne \l_@@_pl_out_seq
+                  { \l_@@_pl_b_tl \l_@@_pl_a_tl }
+                \tl_clear:N \l_@@_pl_a_tl
+              }
+              { \seq_put_right:Nn \l_@@_pl_out_seq {##1} }
+          }
+      }
+  }
+\prg_new_conditional:Npnn \@@_pl_if_vertex:nn #1#2 { p }
+  {
+    \str_if_eq:eeTF { \tl_map_tokens:nn {#1} { \@@_pl_same:nn {#2} } } { }
+      { \prg_return_false: } { \prg_return_true: }
+  }
+\cs_new:Npn \@@_pl_same:nn #1#2 { \str_if_eq:nnT {#1} {#2} { 1 } }
+\cs_new_protected:Npn \@@_pl_put_faces:
+  {
+    \@@_pl_faces:
+    \seq_clear:N \l_@@_pl_try_seq
+    \seq_map_inline:Nn \l_@@_pl_out_seq
+      {
+        \seq_clear:N \l_@@_pl_seq
+        \tl_map_inline:nn {##1}
+          { \seq_put_right:Ne \l_@@_pl_seq { \@@_nt_name:n {####1} } }
+        \seq_put_right:Ne \l_@@_pl_try_seq
+          { ( \seq_use:Nn \l_@@_pl_seq { , ~ } ) }
+      }
+    \tc_object_put:ne { faces } { \seq_use:Nn \l_@@_pl_try_seq { , ~ } }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{A witness}
+%
+%    \begin{macrocode}
+
+\cs_new_protected:Npn \@@_pl_kuratowski:
+  {
+    \seq_set_eq:NN \l_@@_pl_seq \l_@@_pl_left_seq
+    \seq_map_inline:Nn \l_@@_pl_seq
+      {
+        \seq_set_eq:NN \l_@@_pl_keep_seq \l_@@_pl_left_seq
+        \seq_remove_all:Nn \l_@@_pl_keep_seq {##1}
+        \@@_pl_test:N \l_@@_pl_keep_seq
+        \bool_if:NF \l_@@_pl_ok_bool
+          { \seq_set_eq:NN \l_@@_pl_left_seq \l_@@_pl_keep_seq }
+      }
+    \@@_pl_test:N \l_@@_pl_left_seq
+    \int_zero:N \l_@@_pl_int
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \int_compare:nNnT { \seq_count:c { l_@@_pl_near_ ##1 _seq } } > { 2 }
+          { \int_incr:N \l_@@_pl_int }
+      }
+    \seq_clear:N \l_@@_pl_out_seq
+    \seq_map_inline:Nn \l_@@_pl_left_seq
+      { \seq_put_right:Ne \l_@@_pl_out_seq { \@@_nt_pair:nn ##1 } }
+    \tc_object_put:ne { kuratowski }
+      {
+        \int_compare:nNnTF \l_@@_pl_int = { 5 } { K5 } { K3,3 }
+        \c_colon_str \c_space_tl \seq_use:Nn \l_@@_pl_out_seq { , ~ }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

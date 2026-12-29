@@ -9,28 +9,76 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastgraph>
+\tc_object_forms:nnn { Graph } {  }
+  {
+    { {edges} {edges} {vertices,directed,multiple,max-power} }
+    { {matrix} {matrix} {vertices,directed,max-power} }
+    { {family} {family} {n,k,sizes,vertices,max-power} }
+    { {prufer} {prufer} {max-power} }
+    { {points} {points,join} {threshold,vertices,max-power} }
+    { {derive} {graph,op} {vertices,edges,max-power} }
+    { {degrees} {degree-sequence} {vertices,max-power} }
+  }
+\tc_object_choices:nnn { Graph } { family }
+  {
+    complete, bipartite, cycle, path, wheel, star, grid, regular,
+    turan, petersen, windmill, tournament
+  }
+\tc_object_choices:nnn { Graph } { join }
+  {
+    within-distance, unit-distance, diameter, hull, triangulation
+  }
+\tc_object_choices:nnn { Graph } { op }
+  {
+    complement, line-graph, subgraph, remove, contract, subdivide,
+    closure, dual
+  }
 \tc_object_declare:nnn { Graph }
-  { num-v, num-e, degrees, components, is-connected, order }
-  { num-v, num-e, order }
+  {
+    num-v, num-e, degrees, vertices, edges, components,
+    is-connected, is-tree, has-cycle, is-bipartite,
+    odd-cycle, odd-vertices, bridges, articulation-points,
+    is-strongly-connected, strong-components,
+    vertex-connectivity, edge-connectivity, diameter, radius,
+    centers, adjacency, incidence, laplacian, weight-matrix,
+    distance-matrix, walks, spectrum, spanning-trees, prufer,
+    triangles, is-friendship, is-planar, faces, kuratowski,
+    is-graphical
+   }
+  { vertices, edges }
 \tc_command_new:nnn { GraphDefineGraph }
   {
-    id!, vertices, edges, directed, locale, on-error,
-    preset
+    id!, edges, matrix, family, prufer, points, graph,
+    degree-sequence, vertices, directed, multiple, n, k,
+    sizes, join, threshold, op, max-power, locale,
+    on-error, preset
    }
   {
     \tc_object_begin:nnnn { Graph } { define }
-      { GraphDefineGraph } { vertices, edges, directed }
+      { GraphDefineGraph }
+      {
+        edges, matrix, family, prufer, points, graph,
+        degree-sequence, vertices, directed, multiple, n,
+        k, sizes, join, threshold, op, max-power
+   }
     \fastgraph_graph_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { GraphSolveGraph }
   {
-    id!, vertices, edges, directed, limit, locale,
+    id!, edges, matrix, family, prufer, points, graph,
+    degree-sequence, vertices, directed, multiple, n, k,
+    sizes, join, threshold, op, max-power, limit, locale,
     on-error, preset
    }
   {
     \tc_object_begin:nnnn { Graph } { solve }
-      { GraphSolveGraph } { vertices, edges, directed }
+      { GraphSolveGraph }
+      {
+        edges, matrix, family, prufer, points, graph,
+        degree-sequence, vertices, directed, multiple, n,
+        k, sizes, join, threshold, op, max-power
+   }
     \tc_object_if_input:T
       {
         \tc_object_require:n {  }
@@ -40,11 +88,39 @@
     \tc_object_commit:
   }
 \tc_command_new:nnn { GraphDrawGraph }
-  { id! , theme , style , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { Graph } { draw } { GraphDrawGraph } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \fastgraph_graph_draw: } }
-    \tc_object_commit:
+    id, edges, matrix, family, prufer, points, graph,
+    degree-sequence, vertices, directed, multiple, n, k,
+    sizes, join, threshold, op, max-power, theme, style,
+    locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Graph } { GraphDrawGraph }
+      {
+        edges, matrix, family, prufer, points, graph,
+        degree-sequence, vertices, directed, multiple, n,
+        k, sizes, join, threshold, op, max-power
+   }
+      {
+        \fastgraph_graph_define:
+        \tc_object_if_ok:T { \fastgraph_graph_solve: }
+      }
+      { \tc_draw_scope:n { \fastgraph_graph_draw: } }
+  }
+\tc_command_own:nn { GraphDefineGraph }
+  {
+    family, join, op, matrix, prufer, threshold, multiple, max-power,
+    degree-sequence
+  }
+\tc_command_own:nn { GraphSolveGraph }
+  {
+    family, join, op, matrix, prufer, threshold, multiple, max-power,
+    degree-sequence
+  }
+\tc_command_own:nn { GraphDrawGraph }
+  {
+    family, join, op, matrix, prufer, threshold, multiple, max-power,
+    degree-sequence
   }
 \tc_object_declare:nnn { Path }
   { distance, path, max-flow, matching-size }

@@ -4,141 +4,313 @@
 %
 % \begin{documentation}
 %
-% \section{Graph: basic graph analysis and BFS traversal}
+% \section{Graphs}
 %
-% A |Graph| computes vertex and edge counts, vertex degrees, connected
-% components, connectivity, and BFS traversal order from the first vertex.
+% A graph comes from its edges, a matrix, a family, a Pr\"ufer code, points,
+% another graph or the degrees of its vertices. Everything that follows from
+% it is a field.
 %
 % \begin{function}{\fastgraph_graph_define:}
 %   \begin{syntax}
 %     \cs{fastgraph_graph_define:}
 %   \end{syntax}
-%   Stores |vertices|, |edges|, and |directed|. Not expandable.
+%   Stores the keys that were written. Not expandable.
 % \end{function}
 %
 % \begin{function}{\fastgraph_graph_solve:}
 %   \begin{syntax}
 %     \cs{fastgraph_graph_solve:}
 %   \end{syntax}
-%   Computes |num-v|, |num-e|, |degrees|, |components|,
-%   |is-connected|, and |order|. Not expandable.
+%   Builds the graph and stores its fields. Not expandable.
 % \end{function}
 %
 % \end{documentation}
 %
 % \begin{implementation}
 %
-% \section{Graph}
+% \section{Graphs}
 %
 %    \begin{macrocode}
 %<*code>
 %<@@=fastgraph>
+\seq_new:N \l_@@_gr_seq
+\seq_new:N \l_@@_gr_row_seq
 \tl_new:N \l_@@_gr_tl
-\int_new:N \l_@@_gr_cur_int
-\int_new:N \l_@@_gr_cmp_int
-\int_new:N \l_@@_gr_deg_int
-\bool_new:N \l_@@_gr_dir_bool
-\seq_new:N \l_@@_gr_queue_seq
-\seq_new:N \l_@@_gr_next_seq
-\seq_new:N \l_@@_gr_seen_seq
-\seq_new:N \l_@@_gr_order_seq
-\seq_new:N \l_@@_gr_deg_seq
-\cs_new_protected:Npn \fastgraph_graph_define:
-  {
-    \@@_g_copy:nN { vertices } \l_@@_gr_tl
-    \@@_g_copy:nN { edges } \l_@@_gr_tl
-    \@@_g_copy:nN { directed } \l_@@_gr_tl
-  }
+\int_new:N \l_@@_gr_int
+\int_new:N \l_@@_gr_sum_int
+\bool_new:N \l_@@_gr_ok_bool
+\cs_new_protected:Npn \fastgraph_graph_define: { \tc_object_copy: }
 \cs_new_protected:Npn \fastgraph_graph_solve:
   {
-    \@@_g_read:nn { vertices } { edges }
-    \tl_if_empty:NTF \l_@@_g_bad_tl
-      { \@@_gr_compute: }
-      { \@@_g_fail: }
-  }
-% The components ignore the direction; the order and the degrees do not.
-\cs_new_protected:Npn \@@_gr_compute:
-  {
-    \int_zero:N \l_@@_gr_cmp_int
-    \seq_clear:N \l_@@_gr_seen_seq
-    \bool_set_false:N \l_@@_gr_dir_bool
-    \int_step_inline:nn { \l_@@_g_n_int }
+    \@@_nt_clear:
+    \bool_set_true:N \l_@@_gr_ok_bool
+    \@@_gr_flags:
+    \@@_gr_build:
+    \@@_nt_limit:
+    \tc_object_if_ok:T
       {
-        \seq_if_in:NnF \l_@@_gr_seen_seq {##1}
+        \bool_if:NTF \l_@@_gr_ok_bool
           {
-            \int_incr:N \l_@@_gr_cmp_int
-            \@@_gr_search:nN {##1} \l_@@_gr_seen_seq
+            \@@_nt_link:
+            \@@_nt_keep:
+            \@@_gr_basic:
+            \@@_st_store:
+            \@@_al_store:
+            \@@_pl_store:
+          }
+          { \@@_gr_not_graphical: }
+      }
+  }
+\cs_new_protected:Npn \@@_gr_flags:
+  {
+    \str_if_eq:eeT { \tc_object_item:n { directed } } { true }
+      { \bool_set_true:N \l_@@_nt_dir_bool }
+    \str_if_eq:eeT { \tc_object_item:n { multiple } } { true }
+      { \bool_set_true:N \l_@@_nt_multi_bool }
+  }
+\cs_new_protected:Npn \@@_gr_build:
+  {
+    \tc_object_if_given:nTF { op }
+      { \@@_dv_derive: }
+      {
+        \tc_object_if_given:nTF { family }
+          { \@@_fm_family: }
+          {
+            \tc_object_if_given:nTF { matrix }
+              { \@@_gr_matrix: }
+              {
+                \tc_object_if_given:nTF { prufer }
+                  { \@@_fm_prufer: }
+                  { \@@_gr_other: }
+              }
           }
       }
-    \tl_set:Ne \l_@@_gr_tl { \tc_object_item:n { directed } }
-    \str_if_eq:VnT \l_@@_gr_tl { true }
-      { \bool_set_true:N \l_@@_gr_dir_bool }
-    \seq_clear:N \l_@@_gr_order_seq
-    \int_compare:nNnT \l_@@_g_n_int > { 0 }
-      { \@@_gr_search:nN { 1 } \l_@@_gr_order_seq }
-    \seq_clear:N \l_@@_gr_deg_seq
-    \int_step_function:nN { \l_@@_g_n_int } \@@_gr_degree:n
-    \@@_gr_emit:
+    \@@_nt_weights:
   }
-\cs_new_protected:Npn \@@_gr_emit:
+\cs_new_protected:Npn \@@_gr_other:
   {
-    \tc_object_put:ne { num-v } { \int_use:N \l_@@_g_n_int }
-    \tc_object_put:ne { num-e } { \seq_count:N \l_@@_g_es_seq }
-    \tc_object_put:ne { degrees } { \seq_use:Nn \l_@@_gr_deg_seq { , } }
-    \tc_object_put:ne { components } { \int_use:N \l_@@_gr_cmp_int }
-    \tc_object_put:ne { is-connected }
-      { \int_compare:nNnTF \l_@@_gr_cmp_int > { 1 } { false } { true } }
-    \seq_clear:N \l_@@_gr_seen_seq
-    \seq_map_inline:Nn \l_@@_gr_order_seq
-      { \seq_put_right:Ne \l_@@_gr_seen_seq { \@@_g_name:n {##1} } }
-    \tc_object_put:ne { order } { \seq_use:Nn \l_@@_gr_seen_seq { , } }
-  }
-%    \end{macrocode}
-%
-% Breadth first; the neighbours of a vertex come in the order of names.
-%    \begin{macrocode}
-\cs_new_protected:Npn \@@_gr_search:nN #1#2
-  {
-    \seq_set_from_clist:Nn \l_@@_gr_queue_seq {#1}
-    \seq_put_right:Nn #2 {#1}
-    \bool_until_do:nn { \seq_if_empty_p:N \l_@@_gr_queue_seq }
+    \tc_object_if_given:nTF { join }
+      { \@@_fm_points: }
       {
-        \seq_pop_left:NN \l_@@_gr_queue_seq \l_@@_gr_tl
-        \int_set:Nn \l_@@_gr_cur_int { \l_@@_gr_tl }
-        \seq_clear:N \l_@@_gr_next_seq
-        \seq_map_inline:Nn \l_@@_g_es_seq { \@@_gr_near:nnn ##1 }
-        \seq_sort:Nn \l_@@_gr_next_seq
+        \tc_object_if_given:nTF { degree-sequence }
+          { \@@_gr_degrees: }
           {
-            \str_compare:eNeTF { \@@_g_name:n {##1} } >
-              { \@@_g_name:n {##2} }
-              { \sort_return_swapped: } { \sort_return_same: }
+            \@@_nt_vertices:n { vertices }
+            \tc_item_get:nN { edges } \l_@@_nt_tl
+            \@@_nt_edges:V \l_@@_nt_tl
           }
-        \seq_map_inline:Nn \l_@@_gr_next_seq
+      }
+  }
+% The names A, B, \dots, or numbers for more than 26 vertices. The key
+% |vertices| gives others.
+\cs_new_protected:Npn \@@_gr_names:n #1
+  {
+    \@@_nt_vertices:n { vertices }
+    \int_compare:nNnTF { \int_eval:n {#1} } > \c_@@_nt_max_int
+      { \tc_object_bad:en { \int_eval:n {#1} } { graph-size } }
+      {
+        \int_compare:nNnTF \l_@@_nt_n_int = { 0 }
           {
-            \seq_if_in:NnF #2 {##1}
+            \int_step_inline:nn {#1}
               {
-                \seq_put_right:Nn #2 {##1}
-                \seq_put_right:Nn \l_@@_gr_queue_seq {##1}
+                \@@_nt_vertex:e
+                  {
+                    \int_compare:nNnTF {#1} > { 26 } {##1}
+                      { \int_to_Alph:n {##1} }
+                  }
+              }
+          }
+          {
+            \int_compare:nNnF \l_@@_nt_n_int = {#1}
+              {
+                \tc_object_bad:en { \int_use:N \l_@@_nt_n_int }
+                  { vertex-count }
               }
           }
       }
   }
-\cs_new_protected:Npn \@@_gr_near:nnn #1#2#3
+\cs_new_protected:Npn \@@_gr_join:nn #1#2
   {
-    \int_compare:nNnT {#1} = \l_@@_gr_cur_int
-      { \seq_put_right:Nn \l_@@_gr_next_seq {#2} }
-    \bool_if:NF \l_@@_gr_dir_bool
+    \seq_put_right:Ne \l_@@_nt_raw_seq
+      { { \int_eval:n {#1} } { \int_eval:n {#2} } { } }
+  }
+%    \end{macrocode}
+%
+% \subsection{A matrix}
+%
+%    \begin{macrocode}
+
+% The rows have a semicolon between them; 0 stands for no edge. Every
+% other number than 1 is a weight.
+\cs_new_protected:Npn \@@_gr_matrix:
+  {
+    \tc_item_get:nN { matrix } \l_@@_gr_tl
+    \regex_replace_all:nnN { [\[\]] } { } \l_@@_gr_tl
+    \tc_item_split:VnN \l_@@_gr_tl { ; } \l_@@_gr_seq
+    \@@_gr_names:n { \seq_count:N \l_@@_gr_seq }
+    \tc_object_if_ok:T
       {
-        \int_compare:nNnT {#2} = \l_@@_gr_cur_int
-          { \seq_put_right:Nn \l_@@_gr_next_seq {#1} }
+        \int_step_inline:nn { \seq_count:N \l_@@_gr_seq }
+          { \@@_gr_row:n {##1} }
+        \bool_if:NF \l_@@_nt_dir_bool { \@@_gr_symmetric: }
       }
   }
-\cs_new_protected:Npn \@@_gr_degree:n #1
+\cs_new_protected:Npn \@@_gr_row:n #1
   {
-    \int_set:Nn \l_@@_gr_cur_int {#1}
-    \seq_clear:N \l_@@_gr_next_seq
-    \seq_map_inline:Nn \l_@@_g_es_seq { \@@_gr_near:nnn ##1 }
-    \seq_put_right:Ne \l_@@_gr_deg_seq { \seq_count:N \l_@@_gr_next_seq }
+    \exp_args:Ne \tc_item_split:nnN { \seq_item:Nn \l_@@_gr_seq {#1} }
+      { , } \l_@@_gr_row_seq
+    \int_compare:nNnTF { \seq_count:N \l_@@_gr_row_seq } = \l_@@_nt_n_int
+      {
+        \int_step_inline:nn \l_@@_nt_n_int
+          {
+            \exp_args:Ne \@@_gr_cell:nnn
+              { \seq_item:Nn \l_@@_gr_row_seq {##1} } {#1} {##1}
+          }
+      }
+      { \tc_object_bad:en { \seq_item:Nn \l_@@_gr_seq {#1} } { square-matrix } }
+  }
+\cs_new_protected:Npn \@@_gr_cell:nnn #1#2#3
+  {
+    \tl_clear_new:c { l_@@_gr_cell_ #2 _ #3 _tl }
+    \str_if_eq:nnF {#1} { 0 }
+      {
+        \int_compare:nNnTF {#2} = {#3}
+          { \tc_object_bad:nn {#1} { square-matrix } }
+          {
+            \tl_set:cn { l_@@_gr_cell_ #2 _ #3 _tl } {#1}
+            \bool_lazy_or:nnT \l_@@_nt_dir_bool
+              { \int_compare_p:nNn {#2} < {#3} }
+              {
+                \seq_put_right:Ne \l_@@_nt_raw_seq
+                  { {#2} {#3} { \str_if_eq:nnF {#1} { 1 } {#1} } }
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_gr_symmetric:
+  {
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \int_step_inline:nn \l_@@_nt_n_int
+          {
+            \str_if_eq:eeF { \tl_use:c { l_@@_gr_cell_ ##1 _ ####1 _tl } }
+              { \tl_use:c { l_@@_gr_cell_ ####1 _ ##1 _tl } }
+              {
+                \tc_object_bad:en { \tc_object_item:n { matrix } }
+                  { symmetric-matrix }
+              }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Degrees}
+%
+%    \begin{macrocode}
+
+% Havel and Hakimi: a vertex with the greatest degree $d$ is joined to the
+% next $d$ ones, until every degree is zero.
+\cs_new_protected:Npn \@@_gr_degrees:
+  {
+    \tc_item_list:nN { degree-sequence } \l_@@_gr_seq
+    \@@_gr_names:n { \seq_count:N \l_@@_gr_seq }
+    \seq_clear:N \l_@@_gr_row_seq
+    \int_zero:N \l_@@_gr_int
+    \seq_map_inline:Nn \l_@@_gr_seq
+      {
+        \int_incr:N \l_@@_gr_int
+        \@@_whole_text:nnnnN {##1} { degree } { 0 } { 29 } \l_@@_gr_sum_int
+        \seq_put_right:Ne \l_@@_gr_row_seq
+          { { \int_use:N \l_@@_gr_sum_int } { \int_use:N \l_@@_gr_int } }
+      }
+    \tc_object_if_ok:T
+      {
+        \bool_while_do:nn
+          {
+            \bool_lazy_and_p:nn \l_@@_gr_ok_bool
+              { ! \seq_if_empty_p:N \l_@@_gr_row_seq }
+          }
+          { \@@_gr_reduce: }
+      }
+  }
+\cs_new_protected:Npn \@@_gr_reduce:
+  {
+    \seq_sort:Nn \l_@@_gr_row_seq
+      {
+        \int_compare:nNnTF { \use_i:nn ##1 } < { \use_i:nn ##2 }
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+    \seq_pop_left:NN \l_@@_gr_row_seq \l_@@_gr_tl
+    \int_set:Nn \l_@@_gr_int { \exp_after:wN \use_i:nn \l_@@_gr_tl }
+    \int_compare:nNnTF \l_@@_gr_int > { \seq_count:N \l_@@_gr_row_seq }
+      { \bool_set_false:N \l_@@_gr_ok_bool }
+      {
+        \seq_clear:N \l_@@_gr_seq
+        \seq_map_inline:Nn \l_@@_gr_row_seq { \@@_gr_lower:nn ##1 }
+        \seq_set_eq:NN \l_@@_gr_row_seq \l_@@_gr_seq
+      }
+  }
+\cs_new_protected:Npn \@@_gr_lower:nn #1#2
+  {
+    \int_compare:nNnTF \l_@@_gr_int > { 0 }
+      {
+        \int_decr:N \l_@@_gr_int
+        \int_compare:nNnTF {#1} = { 0 }
+          { \bool_set_false:N \l_@@_gr_ok_bool }
+          {
+            \@@_gr_join:nn { \exp_after:wN \use_ii:nn \l_@@_gr_tl } {#2}
+            \seq_put_right:Ne \l_@@_gr_seq { { \int_eval:n { #1 - 1 } } {#2} }
+          }
+      }
+      { \seq_put_right:Nn \l_@@_gr_seq { {#1} {#2} } }
+  }
+\cs_new_protected:Npn \@@_gr_not_graphical:
+  {
+    \tc_x_put_none:n
+      {
+        num-v , num-e , degrees , vertices , edges , components ,
+        is-connected , is-bipartite , odd-cycle , bridges , adjacency ,
+        incidence , laplacian , spectrum , prufer , triangles ,
+        weight-matrix , walks , distance-matrix , diameter , radius ,
+        centers , articulation-points , vertex-connectivity ,
+        edge-connectivity , is-strongly-connected , strong-components ,
+        odd-vertices , is-planar , faces , kuratowski , is-tree ,
+        has-cycle , spanning-trees , is-friendship
+      }
+    \tc_object_put:nn { is-graphical } { false }
+  }
+%    \end{macrocode}
+%
+% \subsection{First fields}
+%
+%    \begin{macrocode}
+
+% The degree of a vertex counts all its edges, whatever their direction.
+\cs_new_protected:Npn \@@_gr_basic:
+  {
+    \tc_object_put:nn { is-graphical } { true }
+    \tc_object_put:ne { num-v } { \int_use:N \l_@@_nt_n_int }
+    \tc_object_put:ne { num-e } { \int_use:N \l_@@_nt_m_int }
+    \tc_object_put:ne { vertices } { \seq_use:Nn \l_@@_nt_vs_seq { , ~ } }
+    \@@_nt_put_edges:nN { edges } \l_@@_nt_es_seq
+    \int_step_inline:nn \l_@@_nt_n_int
+      { \int_zero_new:c { l_@@_gr_deg_ ##1 _int } }
+    \seq_map_inline:Nn \l_@@_nt_es_seq { \@@_gr_ends:nnnn ##1 }
+    \seq_clear:N \l_@@_gr_seq
+    \seq_clear:N \l_@@_gr_row_seq
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \seq_put_right:Ne \l_@@_gr_seq { \int_use:c { l_@@_gr_deg_ ##1 _int } }
+        \int_if_odd:nT { \int_use:c { l_@@_gr_deg_ ##1 _int } }
+          { \seq_put_right:Nn \l_@@_gr_row_seq {##1} }
+      }
+    \tc_object_put:ne { degrees } { \seq_use:Nn \l_@@_gr_seq { , ~ } }
+    \@@_nt_put_names:nNn { odd-vertices } \l_@@_gr_row_seq { , ~ }
+  }
+\cs_new_protected:Npn \@@_gr_ends:nnnn #1#2#3#4
+  {
+    \int_incr:c { l_@@_gr_deg_ #1 _int }
+    \int_incr:c { l_@@_gr_deg_ #2 _int }
   }
 %</code>
 %    \end{macrocode}

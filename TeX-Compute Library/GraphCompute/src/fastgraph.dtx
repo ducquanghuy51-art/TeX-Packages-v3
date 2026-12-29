@@ -12,6 +12,14 @@
 \DocInput{fastgraph-measure.dtx}
 \DocInput{fastgraph-roots.dtx}
 \DocInput{fastgraph-cover.dtx}
+\DocInput{fastgraph-net.dtx}
+\DocInput{fastgraph-structure.dtx}
+\DocInput{fastgraph-algebra.dtx}
+\DocInput{fastgraph-spectrum.dtx}
+\DocInput{fastgraph-planar.dtx}
+\DocInput{fastgraph-family.dtx}
+\DocInput{fastgraph-points.dtx}
+\DocInput{fastgraph-derive.dtx}
 \DocInput{fastgraph-graph.dtx}
 \DocInput{fastgraph-path.dtx}
 \DocInput{fastgraph-tree.dtx}
@@ -43,9 +51,9 @@
 % \section{Commands}
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{4.0cm}@{}}
 % Command & Group & Keys \\
-% \cs{GraphDefineGraph} & N2 & id!, vertices, edges, directed, locale, on-error, preset \\
-% \cs{GraphSolveGraph} & N3 & id!, vertices, edges, directed, limit, locale, on-error, preset \\
-% \cs{GraphDrawGraph} & N5 & id!, theme, style, locale, on-error, preset \\
+% \cs{GraphDefineGraph} & N2 & id!, edges, matrix, family, prufer, points, graph, degree-sequence, vertices, directed, multiple, n, k, sizes, join, threshold, op, max-power, locale, on-error, preset \\
+% \cs{GraphSolveGraph} & N3 & id!, edges, matrix, family, prufer, points, graph, degree-sequence, vertices, directed, multiple, n, k, sizes, join, threshold, op, max-power, limit, locale, on-error, preset \\
+% \cs{GraphDrawGraph} & N5 & id, edges, matrix, family, prufer, points, graph, degree-sequence, vertices, directed, multiple, n, k, sizes, join, threshold, op, max-power, theme, style, locale, on-error, preset \\
 % \cs{GraphDefinePath} & N2 & id!, graph!, source, target-node, locale, on-error, preset \\
 % \cs{GraphSolvePath} & N3 & id!, graph, source, target-node, limit, locale, on-error, preset \\
 % \cs{GraphDrawPath} & N5 & id!, theme, style, locale, on-error, preset \\
@@ -74,29 +82,41 @@
 % Key & Type & Default & Meaning \\
 % coins & list<int> &  & Các loại đồng xu của bài toán Frobenius, số nguyên dương \\
 % cols & int &  & Số cột của bảng, từ 1 đến 12 \\
+% degree-sequence & list<int> &  & Dãy bậc của các đỉnh \\
 % depth & text &  & Số tầng của cây Stern–Brocot, từ 1 đến 6 \\
 % directed & bool & false & Đồ thị có hướng hay vô hướng \\
 % edges & list<text> &  & Danh sách cạnh của đồ thị \\
+% family & choice &  & Họ đồ thị dựng sẵn \\
 % graph & text &  & Đặc tả hoặc tên đồ thị \\
 % holes & text &  & Các ô bỏ đi, mỗi ô ghi (hàng, cột); hàng đếm từ trên xuống \\
 % id & id &  & Tên đối tượng \\
+% join & choice &  & Cách nối các điểm thành cạnh \\
+% k & int &  & Số phần tử được chọn \\
 % limit & int &  & Nâng giới hạn đầu vào có chủ ý (theo đối tượng) \\
 % locale & choice & vi & Ngôn ngữ hiển thị và thông báo \\
+% matrix & text &  & Ma trận của đồ thị: phẩy giữa các cột, chấm phẩy giữa các hàng \\
+% max-power & int & 2 & Độ dài đường đi đếm trong trường walks \\
 % method & choice &  & Phương pháp giải (theo đối tượng) \\
+% multiple & bool & false & Cho phép nhiều cạnh giữa hai đỉnh \\
+% n & int &  & Số phần tử hoặc số phép thử \\
 % on-error & choice & error & Cách xử lý khi gặp lỗi \\
-% order & text &  & Cấp của đạo hàm, bậc của đa thức Taylor, hoặc cấp của dãy Farey \\
-% points & list<point> &  & Danh sách điểm cần kiểm tra \\
-% preset & text &  & Tên bộ thiết lập khóa đặt trước \\
-% rows & int &  & Số hàng của bảng, từ 1 đến 12 \\
-% show & text &  & Các phần vẽ thêm, thay cho phần mặc định của đối tượng; none thì không vẽ phần nào \\
-% source & text &  & Đỉnh xuất phát \\
-% style & map<text> &  & Ghi đè kiểu theo vai trò: {vai-trò = {khóa TikZ}} \\
-% target-node & text &  & Đỉnh đích \\
 % \end{tabular}}\par\medskip
 %
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
 % Key & Type & Default & Meaning \\
+% op & choice &  & Phép toán cần thực hiện \\
+% order & text &  & Cấp của đạo hàm, bậc của đa thức Taylor, hoặc cấp của dãy Farey \\
+% points & list<point> &  & Danh sách điểm cần kiểm tra \\
+% preset & text &  & Tên bộ thiết lập khóa đặt trước \\
+% prufer & list<text> &  & Mã Prüfer của cây trên các đỉnh 1, 2, … \\
+% rows & int &  & Số hàng của bảng, từ 1 đến 12 \\
+% show & text &  & Các phần vẽ thêm, thay cho phần mặc định của đối tượng; none thì không vẽ phần nào \\
+% sizes & list<real> &  & Các cỡ: ba cạnh của hình hộp theo Ox, Oy, Oz; cỡ các nhóm khi đếm \\
+% source & text &  & Đỉnh xuất phát \\
+% style & map<text> &  & Ghi đè kiểu theo vai trò: {vai-trò = {khóa TikZ}} \\
+% target-node & text &  & Đỉnh đích \\
 % theme & text &  & Tên theme dùng khi vẽ \\
+% threshold & rat &  & Khoảng cách lớn nhất để hai điểm được nối \\
 % tile & text &  & Hình của quân lát: 1x2, 1x3, 2x3… hoặc L3, L4, S4, T4 \\
 % vertices & list<text> &  & Danh sách đỉnh của đồ thị \\
 % view & choice &  & Kiểu hình hoặc bảng; mỗi đối tượng có danh sách riêng \\
@@ -109,9 +129,39 @@
 % num-v & int & \cs{GraphSolveGraph} \\
 % num-e & int & \cs{GraphSolveGraph} \\
 % degrees & list<int> & \cs{GraphSolveGraph} \\
+% vertices & list<text> & \cs{GraphSolveGraph} \\
+% edges & list<text> & \cs{GraphSolveGraph} \\
 % components & int & \cs{GraphSolveGraph} \\
 % is-connected & bool & \cs{GraphSolveGraph} \\
-% order & list<text> & \cs{GraphSolveGraph} \\
+% is-tree & bool & \cs{GraphSolveGraph} \\
+% has-cycle & bool & \cs{GraphSolveGraph} \\
+% is-bipartite & bool & \cs{GraphSolveGraph} \\
+% odd-cycle & list<text> & \cs{GraphSolveGraph} \\
+% odd-vertices & list<text> & \cs{GraphSolveGraph} \\
+% bridges & list<text> & \cs{GraphSolveGraph} \\
+% articulation-points & list<text> & \cs{GraphSolveGraph} \\
+% is-strongly-connected & bool & \cs{GraphSolveGraph} \\
+% strong-components & text & \cs{GraphSolveGraph} \\
+% vertex-connectivity & int & \cs{GraphSolveGraph} \\
+% edge-connectivity & int & \cs{GraphSolveGraph} \\
+% diameter & rat & \cs{GraphSolveGraph} \\
+% radius & rat & \cs{GraphSolveGraph} \\
+% centers & list<text> & \cs{GraphSolveGraph} \\
+% adjacency & text & \cs{GraphSolveGraph} \\
+% incidence & text & \cs{GraphSolveGraph} \\
+% laplacian & text & \cs{GraphSolveGraph} \\
+% weight-matrix & text & \cs{GraphSolveGraph} \\
+% distance-matrix & text & \cs{GraphSolveGraph} \\
+% walks & text & \cs{GraphSolveGraph} \\
+% spectrum & text & \cs{GraphSolveGraph} \\
+% spanning-trees & int & \cs{GraphSolveGraph} \\
+% prufer & list<text> & \cs{GraphSolveGraph} \\
+% triangles & int & \cs{GraphSolveGraph} \\
+% is-friendship & bool & \cs{GraphSolveGraph} \\
+% is-planar & bool & \cs{GraphSolveGraph} \\
+% faces & text & \cs{GraphSolveGraph} \\
+% kuratowski & text & \cs{GraphSolveGraph} \\
+% is-graphical & bool & \cs{GraphSolveGraph} \\
 % \end{tabular}}
 %
 % \subsection*{Path}
@@ -223,6 +273,14 @@
 \file_input:n { fastgraph-measure.code.tex }
 \file_input:n { fastgraph-roots.code.tex }
 \file_input:n { fastgraph-cover.code.tex }
+\file_input:n { fastgraph-net.code.tex }
+\file_input:n { fastgraph-structure.code.tex }
+\file_input:n { fastgraph-algebra.code.tex }
+\file_input:n { fastgraph-spectrum.code.tex }
+\file_input:n { fastgraph-planar.code.tex }
+\file_input:n { fastgraph-family.code.tex }
+\file_input:n { fastgraph-points.code.tex }
+\file_input:n { fastgraph-derive.code.tex }
 \file_input:n { fastgraph-graph.code.tex }
 \file_input:n { fastgraph-path.code.tex }
 \file_input:n { fastgraph-tree.code.tex }

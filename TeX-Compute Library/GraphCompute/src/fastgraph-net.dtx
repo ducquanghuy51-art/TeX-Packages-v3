@@ -1,0 +1,330 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Networks}
+%
+% Every object on graphs reads one here. The vertices have the numbers from 1
+% to |n|; |\l_@@_nt_vs_seq| has their names, and an edge is the item
+% \Arg{tail}\Arg{head}\Arg{weight}\Arg{written}, where the weight is a whole
+% number, the true one times |den|, and |written| is 0 for a weight that the
+% document does not give.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Networks}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\seq_new:N \l_@@_nt_vs_seq
+\seq_new:N \l_@@_nt_es_seq
+\seq_new:N \l_@@_nt_raw_seq
+\seq_new:N \l_@@_nt_item_seq
+\seq_new:N \l_@@_nt_part_seq
+\prop_new:N \l_@@_nt_ix_prop
+\prop_new:N \l_@@_nt_pair_prop
+\int_new:N \l_@@_nt_n_int
+\int_new:N \l_@@_nt_m_int
+\int_new:N \l_@@_nt_den_int
+\int_new:N \l_@@_nt_int
+\bool_new:N \l_@@_nt_dir_bool
+\bool_new:N \l_@@_nt_multi_bool
+\bool_new:N \l_@@_nt_heavy_bool
+\tl_new:N \l_@@_nt_tl
+\tl_new:N \l_@@_nt_num_tl
+\intarray_new:Nn \g_@@_adj_intarray { 900 }
+\int_const:Nn \c_@@_nt_max_int { 30 }
+\regex_const:Nn \c_@@_nt_edge_regex
+  { \A \s* ([^\-\:]+?) \s* \- \s* ([^\-\:]+?) \s* (?: \: \s* (.+?) \s* )? \Z }
+\cs_new:Npn \@@_nt_name:n #1 { \seq_item:Nn \l_@@_nt_vs_seq {#1} }
+\cs_new_protected:Npn \@@_nt_clear:
+  {
+    \seq_clear:N \l_@@_nt_vs_seq
+    \seq_clear:N \l_@@_nt_es_seq
+    \seq_clear:N \l_@@_nt_raw_seq
+    \prop_clear:N \l_@@_nt_ix_prop
+    \prop_clear:N \l_@@_nt_pair_prop
+    \int_zero:N \l_@@_nt_n_int
+    \int_zero:N \l_@@_nt_m_int
+    \int_set:Nn \l_@@_nt_den_int { 1 }
+    \bool_set_false:N \l_@@_nt_dir_bool
+    \bool_set_false:N \l_@@_nt_multi_bool
+    \bool_set_false:N \l_@@_nt_heavy_bool
+  }
+\cs_new_protected:Npn \@@_nt_vertex:n #1
+  {
+    \prop_if_in:NnF \l_@@_nt_ix_prop {#1}
+      {
+        \seq_put_right:Nn \l_@@_nt_vs_seq {#1}
+        \int_incr:N \l_@@_nt_n_int
+        \prop_put:Nne \l_@@_nt_ix_prop {#1} { \int_use:N \l_@@_nt_n_int }
+      }
+  }
+\cs_generate_variant:Nn \@@_nt_vertex:n { e , V }
+% The vertices of a key, each written once.
+\cs_new_protected:Npn \@@_nt_vertices:n #1
+  {
+    \tc_item_list:nN {#1} \l_@@_nt_item_seq
+    \seq_map_inline:Nn \l_@@_nt_item_seq
+      {
+        \str_if_in:nnTF {##1} { - }
+          { \tc_object_bad:nn {##1} { graph-vertex } }
+          {
+            \prop_if_in:NnTF \l_@@_nt_ix_prop {##1}
+              { \tc_object_bad:nn {##1} { graph-vertex } }
+              { \@@_nt_vertex:n {##1} }
+          }
+      }
+  }
+% Edges by the names of their ends; the weights stay as they are written.
+\cs_new_protected:Npn \@@_nt_edges:n #1
+  {
+    \tc_item_split:nnN {#1} { , } \l_@@_nt_item_seq
+    \seq_map_inline:Nn \l_@@_nt_item_seq
+      {
+        \regex_extract_once:NnNTF \c_@@_nt_edge_regex {##1}
+          \l_@@_nt_part_seq
+          {
+            \use:e
+              {
+                \@@_nt_edge:nnnn
+                  { \seq_item:Nn \l_@@_nt_part_seq { 2 } }
+                  { \seq_item:Nn \l_@@_nt_part_seq { 3 } }
+                  { \seq_item:Nn \l_@@_nt_part_seq { 4 } }
+                  { \exp_not:n {##1} }
+              }
+          }
+          { \tc_object_bad:nn {##1} { edge } }
+      }
+  }
+\cs_generate_variant:Nn \@@_nt_edges:n { V }
+\cs_new_protected:Npn \@@_nt_edge:nnnn #1#2#3#4
+  {
+    \@@_nt_vertex:n {#1}
+    \@@_nt_vertex:n {#2}
+    \bool_lazy_or:nnTF
+      { \str_if_eq_p:nn {#1} {#2} }
+      {
+        \bool_lazy_and_p:nn { ! \l_@@_nt_multi_bool }
+          { \prop_if_in_p:Nn \l_@@_nt_pair_prop { #1 - #2 } }
+      }
+      { \tc_object_bad:nn {#4} { edge } }
+      {
+        \prop_put:Nnn \l_@@_nt_pair_prop { #1 - #2 } { }
+        \bool_if:NF \l_@@_nt_dir_bool
+          { \prop_put:Nnn \l_@@_nt_pair_prop { #2 - #1 } { } }
+        \seq_put_right:Ne \l_@@_nt_raw_seq
+          {
+            { \prop_item:Nn \l_@@_nt_ix_prop {#1} }
+            { \prop_item:Nn \l_@@_nt_ix_prop {#2} }
+            { \exp_not:n {#3} }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Weights}
+%
+%    \begin{macrocode}
+
+\cs_new_protected:Npn \@@_nt_weights:
+  {
+    \seq_clear:N \l_@@_nt_part_seq
+    \seq_map_inline:Nn \l_@@_nt_raw_seq { \@@_nt_weight:nnn ##1 }
+    \seq_map_inline:Nn \l_@@_nt_part_seq { \@@_nt_scale:nnnn ##1 }
+  }
+\cs_new_protected:Npn \@@_nt_weight:nnn #1#2#3
+  {
+    \tl_if_empty:nTF {#3}
+      {
+        \seq_put_right:Nn \l_@@_nt_part_seq
+          { {#1} {#2} { {n} { 1 } { 1 } } { 0 } }
+      }
+      {
+        \bool_set_true:N \l_@@_nt_heavy_bool
+        \tc_x_read_number:nnN {#3} { weight } \l_@@_nt_num_tl
+        \exp_after:wN \@@_nt_weight:nnnn \l_@@_nt_num_tl {#3}
+        \seq_put_right:Ne \l_@@_nt_part_seq
+          { {#1} {#2} { \l_@@_nt_num_tl } { 1 } }
+      }
+  }
+\cs_new_protected:Npn \@@_nt_weight:nnnn #1#2#3#4
+  {
+    \bool_lazy_and:nnTF
+      { \str_if_eq_p:nn {#1} { n } }
+      { \int_compare_p:nNn { \tl_count:n { #2 #3 } } < { 9 } }
+      {
+        \int_set:Nn \l_@@_nt_den_int
+          {
+            \l_@@_nt_den_int
+            / \@@_gcd:ee { \int_use:N \l_@@_nt_den_int } {#3} * #3
+          }
+        \bool_lazy_or:nnT
+          { \int_compare_p:nNn \l_@@_nt_den_int > { 1000 } }
+          { \int_compare_p:nNn { \int_abs:n {#2} / #3 } > { 10000 } }
+          { \@@_nt_weight_bad:n {#4} }
+      }
+      { \@@_nt_weight_bad:n {#4} }
+  }
+\cs_new_protected:Npn \@@_nt_weight_bad:n #1
+  {
+    \tc_object_bad:nn {#1} { weight }
+    \int_set:Nn \l_@@_nt_den_int { 1 }
+    \tl_set:Nn \l_@@_nt_num_tl { {n} { 1 } { 1 } }
+  }
+\cs_new_protected:Npn \@@_nt_scale:nnnn #1#2#3#4
+  {
+    \seq_put_right:Ne \l_@@_nt_es_seq
+      { {#1} {#2} { \@@_nt_scale:nnn #3 } {#4} }
+  }
+\cs_new:Npn \@@_nt_scale:nnn #1#2#3
+  { \int_eval:n { (#2) * ( \l_@@_nt_den_int / #3 ) } }
+% The true weight, as a tree and as a text.
+\cs_new:Npn \@@_nt_rat:n #1 { \@@_rat:nn {#1} { \l_@@_nt_den_int } }
+\cs_new:Npn \@@_nt_show:n #1 { \tc_x_show:e { \@@_nt_rat:n {#1} } }
+\cs_new:Npn \@@_nt_pair:nn #1#2 { \@@_nt_name:n {#1} - \@@_nt_name:n {#2} }
+% The text of an edge.
+\cs_new:Npn \@@_nt_text:nnnn #1#2#3#4
+  {
+    \@@_nt_pair:nn {#1} {#2}
+    \int_compare:nNnF {#4} = { 0 } { \c_colon_str \@@_nt_show:n {#3} }
+  }
+%    \end{macrocode}
+%
+% \subsection{Neighbours}
+%
+%    \begin{macrocode}
+
+% The matrix |adj| counts the edges between two vertices, in both
+% directions unless the graph is directed. The sequence |near| of a vertex
+% has its neighbours in order; it forgets the direction.
+\cs_new:Npn \@@_nt_adj:nn #1#2
+  { \intarray_item:Nn \g_@@_adj_intarray { ( #1 - 1 ) * 30 + #2 } }
+\cs_new_protected:Npn \@@_nt_count:nn #1#2
+  {
+    \int_set:Nn \l_@@_nt_int { ( #1 - 1 ) * 30 + #2 }
+    \intarray_gset:Nnn \g_@@_adj_intarray \l_@@_nt_int
+      { \intarray_item:Nn \g_@@_adj_intarray \l_@@_nt_int + 1 }
+  }
+\cs_new_protected:Npn \@@_nt_link:
+  {
+    \int_set:Nn \l_@@_nt_m_int { \seq_count:N \l_@@_nt_es_seq }
+    \intarray_gzero:N \g_@@_adj_intarray
+    \seq_map_inline:Nn \l_@@_nt_es_seq { \@@_nt_link:nnnn ##1 }
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \seq_clear_new:c { l_@@_nt_near_ ##1 _seq }
+        \int_step_inline:nn \l_@@_nt_n_int
+          {
+            \int_compare:nNnT
+              { \@@_nt_adj:nn {##1} {####1} + \@@_nt_adj:nn {####1} {##1} }
+              > { 0 }
+              { \seq_put_right:cn { l_@@_nt_near_ ##1 _seq } {####1} }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_nt_link:nnnn #1#2#3#4
+  {
+    \@@_nt_count:nn {#1} {#2}
+    \bool_if:NF \l_@@_nt_dir_bool { \@@_nt_count:nn {#2} {#1} }
+  }
+%    \end{macrocode}
+%
+% \subsection{The key graph}
+%
+%    \begin{macrocode}
+
+% The key |graph| has edges or the name of a solved graph.
+\cs_new_protected:Npn \@@_nt_open:
+  {
+    \@@_nt_clear:
+    \tc_item_get:nN { graph } \l_@@_nt_tl
+    \regex_match:nVTF { [\,\:] } \l_@@_nt_tl
+      { \@@_nt_edges:V \l_@@_nt_tl \@@_nt_weights: }
+      {
+        \exp_args:NV \tc_store_if_exist:nTF \l_@@_nt_tl
+          { \@@_nt_source: }
+          {
+            \regex_match:NVTF \c_@@_nt_edge_regex \l_@@_nt_tl
+              { \@@_nt_edges:V \l_@@_nt_tl \@@_nt_weights: }
+              { \@@_nt_source: }
+          }
+      }
+    \@@_nt_limit:
+    \tc_object_if_ok:T { \@@_nt_link: }
+  }
+\cs_new_protected:Npn \@@_nt_limit:
+  {
+    \int_compare:nNnT \l_@@_nt_n_int > \c_@@_nt_max_int
+      { \tc_object_bad:en { \int_use:N \l_@@_nt_n_int } { graph-size } }
+    \int_compare:nNnT \l_@@_nt_n_int = { 0 }
+      { \tc_object_bad:nn { 0 } { graph-size } }
+  }
+\cs_new_protected:Npn \@@_nt_source:
+  {
+    \tc_source_get:nn { graph } { Graph }
+    \tc_object_if_ok:T
+      {
+        \tc_source_take:nN { _vertices } \l_@@_nt_item_seq
+        \seq_map_function:NN \l_@@_nt_item_seq \@@_nt_vertex:n
+        \tc_source_take:nN { _edges } \l_@@_nt_es_seq
+        \int_set:Nn \l_@@_nt_den_int { \tc_source_item:n { _den } }
+        \bool_set:Nn \l_@@_nt_dir_bool
+          { \str_if_eq_p:ee { \tc_source_item:n { _dir } } { true } }
+        \bool_set:Nn \l_@@_nt_heavy_bool
+          { \str_if_eq_p:ee { \tc_source_item:n { _heavy } } { true } }
+        \bool_set_true:N \l_@@_nt_multi_bool
+      }
+  }
+% Keeps the graph in the open object, for drawings and for other objects.
+\cs_new_protected:Npn \@@_nt_keep:
+  {
+    \tc_item_keep:nN { _vertices } \l_@@_nt_vs_seq
+    \tc_item_keep:nN { _edges } \l_@@_nt_es_seq
+    \tc_object_put:ne { _den } { \int_use:N \l_@@_nt_den_int }
+    \tc_object_put:ne { _dir }
+      { \bool_if:NTF \l_@@_nt_dir_bool { true } { false } }
+    \tc_object_put:ne { _heavy }
+      { \bool_if:NTF \l_@@_nt_heavy_bool { true } { false } }
+  }
+% The number of the vertex in the key |#1|, or |#2| without the key.
+\cs_new_protected:Npn \@@_nt_end:nnN #1#2#3
+  {
+    \tc_object_if_given:nTF {#1}
+      {
+        \tc_item_get:nN {#1} \l_@@_nt_tl
+        \prop_get:NVNTF \l_@@_nt_ix_prop \l_@@_nt_tl \l_@@_nt_num_tl
+          { \int_set:Nn #3 { \l_@@_nt_num_tl } }
+          {
+            \tc_object_bad:Vn \l_@@_nt_tl { graph-vertex }
+            \int_set:Nn #3 { 1 }
+          }
+      }
+      { \int_set:Nn #3 {#2} }
+  }
+% A field with the names of the vertices in |#2|, joined by |#3|.
+\cs_new_protected:Npn \@@_nt_put_names:nNn #1#2#3
+  {
+    \seq_clear:N \l_@@_nt_part_seq
+    \seq_map_inline:Nn #2
+      { \seq_put_right:Ne \l_@@_nt_part_seq { \@@_nt_name:n {##1} } }
+    \tc_object_put:ne {#1} { \seq_use:Nn \l_@@_nt_part_seq {#3} }
+  }
+\cs_new_protected:Npn \@@_nt_put_edges:nN #1#2
+  {
+    \seq_clear:N \l_@@_nt_part_seq
+    \seq_map_inline:Nn #2
+      { \seq_put_right:Ne \l_@@_nt_part_seq { \@@_nt_text:nnnn ##1 } }
+    \tc_object_put:ne {#1} { \seq_use:Nn \l_@@_nt_part_seq { , ~ } }
+  }
+\cs_new_protected:Npn \@@_nt_put_bool:nn #1#2
+  { \tc_object_put:ne {#1} { \bool_if:nTF {#2} { true } { false } } }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

@@ -1,0 +1,212 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Graphs of points}
+%
+% The vertices are points of the plane; the key |join| tells which pairs
+% are edges.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Graphs of points}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\fp_new:N \l_@@_ps_fp
+\int_new:N \l_@@_ps_int
+\seq_new:N \l_@@_ps_seq
+\cs_new_protected:Npn \@@_fm_points:
+  {
+    \@@_hl_read:
+    \tc_object_if_ok:T { \@@_hl_scale: }
+    \seq_set_eq:NN \l_@@_ps_seq \l_@@_hl_seq
+    \int_compare:nNnF { \seq_count:N \l_@@_ps_seq }
+      = { \seq_count:N \l_@@_hl_raw_seq }
+      { \tc_object_bad:en { \tc_object_item:n { points } } { other-points } }
+    \@@_gr_names:n { \seq_count:N \l_@@_ps_seq }
+    \tc_object_if_ok:T
+      {
+        \tc_object_put:ne { _positions }
+          { \seq_map_function:NN \l_@@_ps_seq \@@_ps_place:n }
+        \str_case_e:nn { \tc_object_item:n { join } }
+          {
+            { within-distance } { \@@_ps_within: }
+            { unit-distance }
+              {
+                \int_set:Nn \l_@@_ps_int
+                  { \l_@@_hl_den_int * \l_@@_hl_den_int }
+                \@@_ps_equal:
+              }
+            { diameter } { \@@_ps_diameter: }
+            { hull } { \@@_ps_hull: }
+            { triangulation } { \@@_ps_triangles: }
+          }
+      }
+  }
+\cs_new:Npn \@@_ps_place:n #1 { { \@@_ps_place:nn #1 } }
+\cs_new:Npn \@@_ps_place:nn #1#2
+  {
+    { \fp_eval:n { (#1) / \l_@@_hl_den_int } }
+    { \fp_eval:n { (#2) / \l_@@_hl_den_int } }
+  }
+\cs_new:Npn \@@_ps_at:n #1 { \seq_item:Nn \l_@@_ps_seq {#1} }
+\cs_new:Npn \@@_ps_far:nn #1#2
+  { \@@_hl_far:ee { \@@_ps_at:n {#1} } { \@@_ps_at:n {#2} } }
+\cs_new:Npn \@@_ps_turn:nnn #1#2#3
+  {
+    \@@_hl_turn:eee { \@@_ps_at:n {#1} } { \@@_ps_at:n {#2} }
+      { \@@_ps_at:n {#3} }
+  }
+% The code |#1| for every pair of vertices.
+\cs_new_protected:Npn \@@_ps_pairs:n #1
+  {
+    \cs_set_protected:Npn \@@_ps_visit:nn ##1##2 {#1}
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \int_step_inline:nnn { ##1 + 1 } \l_@@_nt_n_int
+          { \@@_ps_visit:nn {##1} {####1} }
+      }
+  }
+\cs_new_protected:Npn \@@_ps_within:
+  {
+    \tc_object_if_given:nTF { threshold }
+      { \tc_x_key:nnN { threshold } { {n}{0}{1} } \l_@@_fm_tl }
+      { \tl_set:Nn \l_@@_fm_tl { {n}{1}{1} } }
+    \fp_set:Nn \l_@@_ps_fp
+      {
+        ( \tc_x_fp:V \l_@@_fm_tl * \l_@@_hl_den_int ) ^ 2 * ( 1 + 1e-12 )
+      }
+    \@@_ps_pairs:n
+      {
+        \fp_compare:nNnF { \@@_ps_far:nn {##1} {##2} } > \l_@@_ps_fp
+          { \@@_gr_join:nn {##1} {##2} }
+      }
+  }
+\cs_new_protected:Npn \@@_ps_equal:
+  {
+    \@@_ps_pairs:n
+      {
+        \int_compare:nNnT { \@@_ps_far:nn {##1} {##2} } = \l_@@_ps_int
+          { \@@_gr_join:nn {##1} {##2} }
+      }
+  }
+\cs_new_protected:Npn \@@_ps_diameter:
+  {
+    \int_zero:N \l_@@_ps_int
+    \@@_ps_pairs:n
+      {
+        \int_set:Nn \l_@@_ps_int
+          { \int_max:nn \l_@@_ps_int { \@@_ps_far:nn {##1} {##2} } }
+      }
+    \@@_ps_equal:
+  }
+\cs_new_protected:Npn \@@_ps_hull:
+  {
+    \@@_hl_corners:
+    \tc_object_if_ok:T
+      {
+        \seq_get_right:NN \l_@@_hl_hull_seq \l_@@_hl_tl
+        \seq_map_inline:Nn \l_@@_hl_hull_seq
+          {
+            \@@_gr_join:nn { \@@_ps_index:V \l_@@_hl_tl }
+              { \@@_ps_index:n {##1} }
+            \tl_set:Nn \l_@@_hl_tl {##1}
+          }
+      }
+  }
+\cs_new:Npn \@@_ps_index:n #1
+  { \@@_ps_seek:nn { 1 } {#1} }
+\cs_generate_variant:Nn \@@_ps_index:n { V }
+\cs_new:Npn \@@_ps_seek:nn #1#2
+  {
+    \str_if_eq:eeTF { \@@_ps_at:n {#1} } { \exp_not:n {#2} } {#1}
+      { \@@_ps_seek:en { \int_eval:n { #1 + 1 } } {#2} }
+  }
+\cs_generate_variant:Nn \@@_ps_seek:nn { e }
+
+%    \end{macrocode}
+%
+% \subsection{Triangles}
+%
+%    \begin{macrocode}
+
+% Take the pairs by their length, and keep each one that crosses none of
+% those kept and has no point between its ends.
+\cs_new_protected:Npn \@@_ps_triangles:
+  {
+    \int_compare:nNnT \l_@@_nt_n_int > { 15 }
+      { \tc_object_bad:en { \int_use:N \l_@@_nt_n_int } { triangle-points } }
+    \seq_clear:N \l_@@_fm_pair_seq
+    \seq_clear:N \l_@@_fm_kept_seq
+    \@@_ps_pairs:n
+      {
+        \seq_put_right:Ne \l_@@_fm_pair_seq
+          { {##1} {##2} { \@@_ps_far:nn {##1} {##2} } }
+      }
+    \seq_sort:Nn \l_@@_fm_pair_seq
+      {
+        \int_compare:nNnTF { \use_iii:nnn ##1 } > { \use_iii:nnn ##2 }
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+    \tc_object_if_ok:T
+      { \seq_map_inline:Nn \l_@@_fm_pair_seq { \@@_ps_keep:nnn ##1 } }
+  }
+\cs_new_protected:Npn \@@_ps_keep:nnn #1#2#3
+  {
+    \bool_set_true:N \l_@@_fm_free_bool
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \bool_lazy_or:nnF { \int_compare_p:nNn {##1} = {#1} }
+          { \int_compare_p:nNn {##1} = {#2} }
+          { \@@_ps_between:nnn {#1} {#2} {##1} }
+      }
+    \seq_map_inline:Nn \l_@@_fm_kept_seq
+      {
+        \bool_if:NT \l_@@_fm_free_bool { \@@_ps_cross:nnnn {#1} {#2} ##1 }
+      }
+    \bool_if:NT \l_@@_fm_free_bool
+      {
+        \seq_put_right:Nn \l_@@_fm_kept_seq { {#1} {#2} }
+        \@@_gr_join:nn {#1} {#2}
+      }
+  }
+\cs_new_protected:Npn \@@_ps_between:nnn #1#2#3
+  {
+    \bool_lazy_and:nnT
+      { \int_compare_p:nNn { \@@_ps_turn:nnn {#1} {#2} {#3} } = { 0 } }
+      {
+        \int_compare_p:nNn
+          {
+            \int_max:nn { \@@_ps_far:nn {#1} {#3} }
+              { \@@_ps_far:nn {#2} {#3} }
+          }
+          < { \@@_ps_far:nn {#1} {#2} }
+      }
+      { \bool_set_false:N \l_@@_fm_free_bool }
+  }
+\cs_new_protected:Npn \@@_ps_cross:nnnn #1#2#3#4
+  {
+    \bool_lazy_and:nnT
+      { \@@_ps_sides_p:nnnn {#1} {#2} {#3} {#4} }
+      { \@@_ps_sides_p:nnnn {#3} {#4} {#1} {#2} }
+      { \bool_set_false:N \l_@@_fm_free_bool }
+  }
+\cs_new:Npn \@@_ps_sides_p:nnnn #1#2#3#4
+  {
+    \int_compare_p:nNn
+      {
+        \int_sign:n { \@@_ps_turn:nnn {#1} {#2} {#3} }
+        * \int_sign:n { \@@_ps_turn:nnn {#1} {#2} {#4} }
+      }
+      < { 0 }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

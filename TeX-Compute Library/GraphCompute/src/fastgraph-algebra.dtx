@@ -1,0 +1,318 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Matrices of a graph}
+%
+% The matrices of a graph, the number of its spanning trees and triangles,
+% its spectrum and its Pr\"ufer code. A matrix is the text of its rows with a
+% semicolon between them, in square brackets.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Matrices of a graph}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\seq_new:N \l_@@_al_row_seq
+\seq_new:N \l_@@_al_out_seq
+\seq_new:N \l_@@_al_root_seq
+\int_new:N \l_@@_al_int
+\int_new:N \l_@@_al_sum_int
+\int_new:N \l_@@_al_deg_int
+\int_new:N \l_@@_al_leaf_int
+\fp_new:N \l_@@_al_fp
+\fp_new:N \l_@@_al_det_fp
+\bool_new:N \l_@@_al_ok_bool
+\tl_new:N \l_@@_al_tl
+\cs_new_protected:Npn \@@_matrix_put:nnnn #1#2#3#4
+  {
+    \cs_set:Npn \@@_matrix_cell:nn ##1##2 {#4}
+    \seq_clear:N \l_@@_al_out_seq
+    \int_step_inline:nn {#2}
+      {
+        \seq_clear:N \l_@@_al_row_seq
+        \int_step_inline:nn {#3}
+          {
+            \seq_put_right:Ne \l_@@_al_row_seq
+              { \@@_matrix_cell:nn {##1} {####1} }
+          }
+        \seq_put_right:Ne \l_@@_al_out_seq
+          { \seq_use:Nn \l_@@_al_row_seq { , ~ } }
+      }
+    \tc_object_put:ne {#1} { [ \seq_use:Nn \l_@@_al_out_seq { ; ~ } ] }
+  }
+\cs_new_protected:Npn \@@_al_store:
+  {
+    \@@_matrix_put:nnnn { adjacency } \l_@@_nt_n_int \l_@@_nt_n_int
+      { \@@_nt_adj:nn {##1} {##2} }
+    \@@_al_incidence:
+    \@@_matrix_put:nnnn { laplacian } \l_@@_nt_n_int \l_@@_nt_n_int
+      { \@@_al_laplace:nn {##1} {##2} }
+    \@@_al_weights:
+    \@@_al_walks:
+    \@@_al_triangles:
+    \@@_al_trees:
+    \@@_al_prufer:
+    \@@_sp_store:
+  }
+% An edge leaves its tail, 1, and enters its head, $-1$; without a
+% direction both ends have 1.
+\cs_new_protected:Npn \@@_al_incidence:
+  {
+    \int_compare:nNnTF \l_@@_nt_m_int = { 0 }
+      { \tc_x_put_none:n { incidence } }
+      {
+        \@@_matrix_put:nnnn { incidence } \l_@@_nt_n_int \l_@@_nt_m_int
+          {
+            \exp_last_unbraced:Ne \@@_al_incident:nnnnn
+              { \seq_item:Nn \l_@@_nt_es_seq {##2} } {##1}
+          }
+      }
+  }
+\cs_new:Npn \@@_al_incident:nnnnn #1#2#3#4#5
+  {
+    \int_compare:nNnTF {#5} = {#1} { 1 }
+      {
+        \int_compare:nNnTF {#5} = {#2}
+          { \bool_if:NT \l_@@_nt_dir_bool { - } 1 } { 0 }
+      }
+  }
+% The sum of a row of |adj|.
+\cs_new:Npn \@@_al_out:n #1
+  {
+    \int_eval:n
+      { 0 \seq_map_tokens:cn { l_@@_nt_near_ #1 _seq } { \@@_al_plus:nn {#1} } }
+  }
+\cs_new:Npn \@@_al_plus:nn #1#2 { + \@@_nt_adj:nn {#1} {#2} }
+\cs_new:Npn \@@_al_laplace:nn #1#2
+  {
+    \int_compare:nNnTF {#1} = {#2}
+      { \@@_al_out:n {#1} } { \int_eval:n { - \@@_nt_adj:nn {#1} {#2} } }
+  }
+% The least weight between two vertices.
+\cs_new_protected:Npn \@@_al_weights:
+  {
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \int_step_inline:nn \l_@@_nt_n_int
+          {
+            \@@_dist:nnn {##1} {####1}
+              { \int_compare:nNnTF {##1} = {####1} { 0 } \c_@@_far_int }
+          }
+      }
+    \seq_map_inline:Nn \l_@@_nt_es_seq { \@@_st_floyd:nnnn ##1 }
+    \@@_matrix_put:nnnn { weight-matrix } \l_@@_nt_n_int \l_@@_nt_n_int
+      {
+        \int_compare:nNnTF {##1} = {##2} { 0 }
+          { \@@_st_far:n { \@@_dist:nn {##1} {##2} } }
+      }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{Walks and triangles}
+%
+%    \begin{macrocode}
+
+% The power of the adjacency matrix whose exponent is |max-power|, 2 if it
+% is not written. It counts the walks with this number of edges.
+\cs_new_protected:Npn \@@_al_walks:
+  {
+    \@@_whole:nnnnnN { max-power } { 2 } { walk-length } { 1 } { 20 }
+      \l_@@_al_int
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \int_step_inline:nn \l_@@_nt_n_int
+          { \@@_dist:nnn {##1} {####1} { \@@_nt_adj:nn {##1} {####1} } }
+      }
+    \bool_set_true:N \l_@@_al_ok_bool
+    \int_step_inline:nn { \l_@@_al_int - 1 }
+      {
+        \int_step_inline:nn \l_@@_nt_n_int
+          { \bool_if:NT \l_@@_al_ok_bool { \@@_al_power:n {####1} } }
+      }
+    \bool_if:NTF \l_@@_al_ok_bool
+      {
+        \@@_matrix_put:nnnn { walks } \l_@@_nt_n_int \l_@@_nt_n_int
+          { \@@_dist:nn {##1} {##2} }
+      }
+      { \tc_x_put_none:n { walks } }
+  }
+% One row times the adjacency matrix. The counts stay below $10^9$.
+\cs_new_protected:Npn \@@_al_power:n #1
+  {
+    \int_step_inline:nn \l_@@_nt_n_int { \@@_mark:nn {##1} { 0 } }
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \int_set:Nn \l_@@_al_sum_int { \@@_dist:nn {#1} {##1} }
+        \int_compare:nNnT \l_@@_al_sum_int > { 0 }
+          {
+            \seq_map_inline:cn { l_@@_nt_near_ ##1 _seq }
+              { \@@_al_spread:nn {##1} {####1} }
+          }
+      }
+    \int_step_inline:nn \l_@@_nt_n_int
+      { \@@_dist:nnn {#1} {##1} { \@@_mark:n {##1} } }
+  }
+\cs_new_protected:Npn \@@_al_spread:nn #1#2
+  {
+    \int_compare:nNnT { \@@_nt_adj:nn {#1} {#2} } > { 0 }
+      {
+        \fp_set:Nn \l_@@_al_fp
+          {
+            \@@_mark:n {#2} + \l_@@_al_sum_int * \@@_nt_adj:nn {#1} {#2}
+          }
+        \fp_compare:nNnTF \l_@@_al_fp < { 1e9 }
+          { \@@_mark:nn {#2} { \fp_to_int:N \l_@@_al_fp } }
+          { \bool_set_false:N \l_@@_al_ok_bool }
+      }
+  }
+% A graph of friends: two vertices always have exactly one neighbour in
+% common.
+\cs_new_protected:Npn \@@_al_triangles:
+  {
+    \int_zero:N \l_@@_al_sum_int
+    \bool_set:Nn \l_@@_al_ok_bool
+      { \int_compare_p:nNn \l_@@_nt_n_int > { 2 } }
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \int_step_inline:nnn { ##1 + 1 } \l_@@_nt_n_int
+          { \@@_al_common:nn {##1} {####1} }
+      }
+    \tc_object_put:ne { triangles } { \int_eval:n { \l_@@_al_sum_int / 3 } }
+    \@@_nt_put_bool:nn { is-friendship } { \l_@@_al_ok_bool }
+  }
+\cs_new_protected:Npn \@@_al_common:nn #1#2
+  {
+    \int_zero:N \l_@@_al_int
+    \seq_map_inline:cn { l_@@_nt_near_ #1 _seq }
+      {
+        \seq_if_in:cnT { l_@@_nt_near_ #2 _seq } {##1}
+          { \int_incr:N \l_@@_al_int }
+      }
+    \int_compare:nNnF \l_@@_al_int = { 1 }
+      { \bool_set_false:N \l_@@_al_ok_bool }
+    \seq_if_in:cnT { l_@@_nt_near_ #1 _seq } {#2}
+      { \int_add:Nn \l_@@_al_sum_int \l_@@_al_int }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{Spanning trees}
+%
+%    \begin{macrocode}
+
+% Kirchhoff: the determinant of the Laplace matrix without its last row
+% and column. No pivot is zero for a connected graph, because the matrix
+% is positive definite.
+\cs_new_protected:Npn \@@_al_trees:
+  {
+    \str_if_eq:eeTF { \tc_object_item:n { is-connected } } { true }
+      {
+        \fp_set:Nn \l_@@_al_det_fp { 1 }
+        \int_set:Nn \l_@@_al_deg_int { \l_@@_nt_n_int - 1 }
+        \int_step_inline:nn \l_@@_al_deg_int
+          {
+            \int_step_inline:nn \l_@@_al_deg_int
+              { \@@_al_entry:nn {##1} {####1} }
+          }
+        \int_step_inline:nn \l_@@_al_deg_int { \@@_al_pivot:n {##1} }
+        \fp_compare:nNnTF \l_@@_al_det_fp < { 1e13 }
+          {
+            \tc_object_put:ne { spanning-trees }
+              { \fp_eval:n { round( \l_@@_al_det_fp ) } }
+          }
+          { \tc_x_put_none:n { spanning-trees } }
+      }
+      { \tc_object_put:nn { spanning-trees } { 0 } }
+  }
+\cs_new_protected:Npn \@@_al_entry:nn #1#2
+  {
+    \fp_zero_new:c { l_@@_al_ #1 _ #2 _fp }
+    \fp_set:cn { l_@@_al_ #1 _ #2 _fp }
+      {
+        \int_compare:nNnTF {#1} = {#2}
+          { \int_use:c { l_@@_gr_deg_ #1 _int } }
+          {
+            - \@@_nt_adj:nn {#1} {#2}
+            \bool_if:NT \l_@@_nt_dir_bool { - \@@_nt_adj:nn {#2} {#1} }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_al_pivot:n #1
+  {
+    \fp_set:Nn \l_@@_al_det_fp
+      { \l_@@_al_det_fp * \fp_use:c { l_@@_al_ #1 _ #1 _fp } }
+    \int_step_inline:nnn { #1 + 1 } \l_@@_al_deg_int
+      {
+        \fp_compare:nNnF { \fp_use:c { l_@@_al_ ##1 _ #1 _fp } } = { 0 }
+          {
+            \fp_set:Nn \l_@@_al_fp
+              {
+                \fp_use:c { l_@@_al_ ##1 _ #1 _fp }
+                / \fp_use:c { l_@@_al_ #1 _ #1 _fp }
+              }
+            \int_step_inline:nnn { #1 + 1 } \l_@@_al_deg_int
+              { \@@_al_pivot:nnn {#1} {##1} {####1} }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_al_pivot:nnn #1#2#3
+  {
+    \fp_compare:nNnF { \fp_use:c { l_@@_al_ #1 _ #3 _fp } } = { 0 }
+      {
+        \fp_sub:cn { l_@@_al_ #2 _ #3 _fp }
+          { \l_@@_al_fp * \fp_use:c { l_@@_al_ #1 _ #3 _fp } }
+      }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{The code of a tree}
+%
+%    \begin{macrocode}
+
+% Take the first leaf away and write its neighbour, until two vertices
+% are left.
+\cs_new_protected:Npn \@@_al_prufer:
+  {
+    \bool_lazy_and:nnTF
+      { \str_if_eq_p:ee { \tc_object_item:n { is-tree } } { true } }
+      { \int_compare_p:nNn \l_@@_nt_n_int > { 2 } }
+      {
+        \int_step_inline:nn \l_@@_nt_n_int
+          {
+            \seq_clear_new:c { l_@@_al_near_ ##1 _seq }
+            \seq_set_eq:cc { l_@@_al_near_ ##1 _seq }
+              { l_@@_nt_near_ ##1 _seq }
+          }
+        \seq_clear:N \l_@@_al_out_seq
+        \int_step_inline:nn { \l_@@_nt_n_int - 2 } { \@@_al_leaf: }
+        \tc_object_put:ne { prufer }
+          { \seq_use:Nn \l_@@_al_out_seq { , ~ } }
+      }
+      { \tc_x_put_none:n { prufer } }
+  }
+\cs_new_protected:Npn \@@_al_leaf:
+  {
+    \int_zero:N \l_@@_al_leaf_int
+    \int_do_until:nn
+      { \seq_count:c { l_@@_al_near_ \int_use:N \l_@@_al_leaf_int _seq } = 1 }
+      { \int_incr:N \l_@@_al_leaf_int }
+    \seq_get_left:cN { l_@@_al_near_ \int_use:N \l_@@_al_leaf_int _seq }
+      \l_@@_al_tl
+    \seq_put_right:Ne \l_@@_al_out_seq { \@@_nt_name:n { \l_@@_al_tl } }
+    \seq_clear:c { l_@@_al_near_ \int_use:N \l_@@_al_leaf_int _seq }
+    \seq_remove_all:cV { l_@@_al_near_ \l_@@_al_tl _seq } \l_@@_al_leaf_int
+  }
+\cs_generate_variant:Nn \seq_remove_all:Nn { cV }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

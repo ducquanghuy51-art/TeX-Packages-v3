@@ -181,6 +181,16 @@
 \cs_new_protected:Npn \@@_hl_sort:nn #1#2 { \@@_hl_sort:nnnn #1 #2 }
 \cs_new_protected:Npn \@@_hl_find:
   {
+    \@@_hl_corners:
+    \tc_object_if_ok:T
+      {
+        \@@_hl_put:nN { vertices } \l_@@_hl_hull_seq
+        \tc_object_put:ne { steps }
+          { \seq_use:Nn \l_@@_hl_step_seq { , ~ } }
+      }
+  }
+\cs_new_protected:Npn \@@_hl_corners:
+  {
     \seq_sort:Nn \l_@@_hl_seq { \@@_hl_sort:nn {##1} {##2} }
     \seq_clear:N \l_@@_hl_step_seq
     \seq_clear:N \l_@@_hl_hull_seq
@@ -194,13 +204,8 @@
           { \@@_hl_chain: }
       }
     \int_set:Nn \l_@@_hl_n_int { \seq_count:N \l_@@_hl_hull_seq }
-    \int_compare:nNnTF \l_@@_hl_n_int < { 3 }
+    \int_compare:nNnT \l_@@_hl_n_int < { 3 }
       { \@@_hl_bad:e { \tc_object_item:n { points } } }
-      {
-        \@@_hl_put:nN { vertices } \l_@@_hl_hull_seq
-        \tc_object_put:ne { steps }
-          { \seq_use:Nn \l_@@_hl_step_seq { , ~ } }
-      }
   }
 % A point joins the chain after those that would make a turn to the right
 % have left it. The steps are |+| and |-| with the point.

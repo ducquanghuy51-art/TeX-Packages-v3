@@ -1,0 +1,92 @@
+% T1: families and derived graphs; messages raised here: bad-input
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage{fastgraph}
+\GraphSetup{ locale = en }
+\begin{document}
+\START
+\TEST{graph-family}{
+  \GraphSolveGraph{ id = f0, family = complete, n = 5 }
+  \TYPE{\GraphVal{f0.edges} | \GraphVal{f0.faces} | \GraphVal{f0.kuratowski} | \GraphVal{f0.spectrum}}
+  \GraphSolveGraph{ id = f1, family = bipartite, sizes = {3, 3} }
+  \TYPE{\GraphVal{f1.edges} | \GraphVal{f1.faces} | \GraphVal{f1.kuratowski} | \GraphVal{f1.spectrum}}
+  \GraphSolveGraph{ id = f2, family = path, n = 4 }
+  \TYPE{\GraphVal{f2.edges} | \GraphVal{f2.faces} | \GraphVal{f2.kuratowski} | \GraphVal{f2.spectrum}}
+  \GraphSolveGraph{ id = f3, family = wheel, n = 4 }
+  \TYPE{\GraphVal{f3.edges} | \GraphVal{f3.faces} | \GraphVal{f3.kuratowski} | \GraphVal{f3.spectrum}}
+  \GraphSolveGraph{ id = f4, family = star, n = 3 }
+  \TYPE{\GraphVal{f4.edges} | \GraphVal{f4.faces} | \GraphVal{f4.kuratowski} | \GraphVal{f4.spectrum}}
+  \GraphSolveGraph{ id = f5, family = grid, sizes = {2, 3} }
+  \TYPE{\GraphVal{f5.edges} | \GraphVal{f5.faces} | \GraphVal{f5.kuratowski} | \GraphVal{f5.spectrum}}
+  \GraphSolveGraph{ id = f6, family = regular, n = 6, k = 3 }
+  \TYPE{\GraphVal{f6.edges} | \GraphVal{f6.faces} | \GraphVal{f6.kuratowski} | \GraphVal{f6.spectrum}}
+  \GraphSolveGraph{ id = f7, family = turan, n = 5, k = 2 }
+  \TYPE{\GraphVal{f7.edges} | \GraphVal{f7.faces} | \GraphVal{f7.kuratowski} | \GraphVal{f7.spectrum}}
+  \GraphSolveGraph{ id = f8, family = windmill, n = 2 }
+  \TYPE{\GraphVal{f8.edges} | \GraphVal{f8.faces} | \GraphVal{f8.kuratowski} | \GraphVal{f8.spectrum}}
+  \GraphSolveGraph{ id = f9, family = tournament, n = 5 }
+  \TYPE{\GraphVal{f9.edges} | \GraphVal{f9.faces} | \GraphVal{f9.kuratowski} | \GraphVal{f9.spectrum}}
+}
+\TEST{graph-join}{
+  \GraphSolveGraph{ id = p0, points = {(0,0), (1,0), (1,1), (0,1), (3,1)}, join = within-distance, threshold = 2 }
+  \TYPE{\GraphVal{p0.edges}}
+  \GraphSolveGraph{ id = p1, points = {(0,0), (1,0), (1,1), (0,1), (3,1)}, join = unit-distance }
+  \TYPE{\GraphVal{p1.edges}}
+  \GraphSolveGraph{ id = p2, points = {(0,0), (1,0), (1,1), (0,1), (3,1)}, join = diameter }
+  \TYPE{\GraphVal{p2.edges}}
+  \GraphSolveGraph{ id = p3, points = {(0,0), (1,0), (1,1), (0,1), (3,1)}, join = hull }
+  \TYPE{\GraphVal{p3.edges}}
+}
+\TEST{graph-op}{
+  \GraphSolveGraph{ id = g, edges = {A-B:2, B-C, C-D, D-A, A-C} }
+  \GraphSolveGraph{ id = d0, graph = g, op = complement }
+  \TYPE{\GraphVal{d0.vertices} | \GraphVal{d0.edges}}
+  \GraphSolveGraph{ id = d1, graph = g, op = line-graph }
+  \TYPE{\GraphVal{d1.vertices} | \GraphVal{d1.edges}}
+  \GraphSolveGraph{ id = d2, graph = g, op = subgraph, vertices = {A, B, C} }
+  \TYPE{\GraphVal{d2.vertices} | \GraphVal{d2.edges}}
+  \GraphSolveGraph{ id = d3, graph = g, op = subgraph, edges = {A-B, C-B} }
+  \TYPE{\GraphVal{d3.vertices} | \GraphVal{d3.edges}}
+  \GraphSolveGraph{ id = d4, graph = g, op = remove, vertices = {A} }
+  \TYPE{\GraphVal{d4.vertices} | \GraphVal{d4.edges}}
+  \GraphSolveGraph{ id = d5, graph = g, op = remove, edges = {C-A} }
+  \TYPE{\GraphVal{d5.vertices} | \GraphVal{d5.edges}}
+  \GraphSolveGraph{ id = d6, graph = g, op = contract, edges = {A-C} }
+  \TYPE{\GraphVal{d6.vertices} | \GraphVal{d6.edges}}
+  \GraphSolveGraph{ id = d7, graph = g, op = subdivide }
+  \TYPE{\GraphVal{d7.vertices} | \GraphVal{d7.edges}}
+  \GraphSolveGraph{ id = d8, graph = g, op = closure }
+  \TYPE{\GraphVal{d8.vertices} | \GraphVal{d8.edges}}
+  \GraphSolveGraph{ id = d9, graph = g, op = dual }
+  \TYPE{\GraphVal{d9.vertices} | \GraphVal{d9.edges}}
+  \GraphSolveGraph{ id = w, edges = {A-B, B-C}, directed = true }
+  \GraphSolveGraph{ id = w0, graph = w, op = closure }
+  \TYPE{\GraphVal{w0.vertices} | \GraphVal{w0.edges}}
+  \GraphSolveGraph{ id = w1, graph = w, op = line-graph }
+  \TYPE{\GraphVal{w1.vertices} | \GraphVal{w1.edges}}
+  \GraphSolveGraph{ id = w2, graph = w, op = complement }
+  \TYPE{\GraphVal{w2.vertices} | \GraphVal{w2.edges}}
+}
+\TEST{graph-errors}{
+  \GraphSetup{ on-error = warning }
+  \GraphSolveGraph{ id = e0, edges = {A-A} }
+  \GraphSolveGraph{ id = e1, edges = {A-B, B-A} }
+  \GraphSolveGraph{ id = e2, edges = {A-B:x} }
+  \GraphSolveGraph{ id = e3, matrix = {0, 1; 0, 0} }
+  \GraphSolveGraph{ id = e4, matrix = {0, 1; 1} }
+  \GraphSolveGraph{ id = e5, family = regular, n = 5, k = 3 }
+  \GraphSolveGraph{ id = e6, family = cycle }
+  \GraphSolveGraph{ id = e7, family = grid, sizes = {2, 3, 4} }
+  \GraphSolveGraph{ id = e8, prufer = {1, 9} }
+  \GraphSolveGraph{ id = e9, points = {(0,0), (0,0)}, join = hull }
+  \GraphSolveGraph{ id = e10, graph = g, op = remove, vertices = {Z} }
+  \GraphSolveGraph{ id = e11, graph = g, op = contract, edges = {B-D} }
+  \GraphSolveGraph{ id = e12, graph = {A-B, B-C}, op = dual }
+  \GraphSolveGraph{ id = e13, edges = {A-B}, max-power = 0 }
+  \GraphSolveGraph{ id = e14, family = complete, n = 31 }
+}
+\END

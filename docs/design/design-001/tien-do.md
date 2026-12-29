@@ -11,7 +11,7 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | fastfunc | xong, đã duyệt và gộp vào main |
 | faststat | xong, đã duyệt và gộp vào main |
 | fastprob | xong, đã duyệt và gộp vào main |
-| fastgraph | đang viết 13 đối tượng: xong Farey, Lattice, Hull; Tiling đang kiểm tra |
+| fastgraph | đang viết 13 đối tượng: xong Farey, Lattice, Hull; Tiling; đang làm Graph (lõi đồ thị) |
 | fastlinalg | chưa bắt đầu |
 | fastseq | chưa bắt đầu |
 | fastset | chưa bắt đầu |
@@ -208,13 +208,13 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 
 | Nhóm | Đã có | Chưa có |
 | :--- | :--- | :--- |
-| Kiểu nhập (0/7) | không | `edges`, `matrix`, `preset`, `prufer`, `points`, `derive`, `degrees` |
-| Trường kết quả (5/37) | `num-v`, `num-e`, `degrees`, `components`, `is-connected` | `is-bipartite`, `bridges`, `adjacency`, `incidence`, `laplacian`, `spectrum`, `prufer`, `triangles`, `vertices`, `edges`, `size`, `weight-matrix`, `walks`, `distance-matrix`, `diameter`, `radius`, `centers`, `articulation-points`, `vertex-connectivity`, `edge-connectivity`, `is-strongly-connected`, `strong-components`, `odd-vertices`, `odd-cycle`, `is-planar`, `faces`, `kuratowski`, `is-tree`, `has-cycle`, `spanning-trees`, `is-graphical`, `is-friendship` |
+| Kiểu nhập (6/7) | `edges`, `matrix`, `prufer`, `points`, `derive`, `degrees` | `preset` |
+| Trường kết quả (36/37) | `num-v`, `num-e`, `degrees`, `components`, `is-connected`, `is-bipartite`, `bridges`, `adjacency`, `incidence`, `laplacian`, `spectrum`, `prufer`, `triangles`, `vertices`, `edges`, `weight-matrix`, `walks`, `distance-matrix`, `diameter`, `radius`, `centers`, `articulation-points`, `vertex-connectivity`, `edge-connectivity`, `is-strongly-connected`, `strong-components`, `odd-vertices`, `odd-cycle`, `is-planar`, `faces`, `kuratowski`, `is-tree`, `has-cycle`, `spanning-trees`, `is-graphical`, `is-friendship` | `size` |
 | Giá trị của preset (0/12) | không | `complete`, `bipartite`, `cycle`, `path`, `wheel`, `star`, `grid`, `regular`, `turan`, `petersen`, `windmill`, `tournament` |
-| Giá trị của op (0/8) | không | `complement`, `line-graph`, `subgraph`, `remove`, `contract`, `subdivide`, `closure`, `dual` |
+| Giá trị của op (8/8) | `complement`, `line-graph`, `subgraph`, `remove`, `contract`, `subdivide`, `closure`, `dual` | không |
 | Giá trị của layout (0/8) | không | `circle`, `grid`, `tree`, `spring`, `bipartite`, `planar`, `polygon`, `line` |
 | Giá trị của orientation (0/4) | không | `down`, `right`, `up`, `left` |
-| Giá trị của join (0/5) | không | `within-distance`, `unit-distance`, `diameter`, `hull`, `triangulation` |
+| Giá trị của join (5/5) | `within-distance`, `unit-distance`, `diameter`, `hull`, `triangulation` | không |
 | Khóa vẽ (0/5) | không | `layout`, `positions`, `root`, `colors-from`, `orientation` |
 
 ## `Graph…Path`

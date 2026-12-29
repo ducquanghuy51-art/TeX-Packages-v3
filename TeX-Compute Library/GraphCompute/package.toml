@@ -2,18 +2,33 @@ name      = "fastgraph"
 prefix    = "Graph"
 meaning   = "Đồ thị, đường đi ngắn nhất, cây khung và đồ thị lưới"
 draw      = true
-shared    = ["measure", "roots", "cover"]
+shared    = ["measure", "roots", "cover", "net", "structure", "algebra", "spectrum", "planar", "family", "points", "derive"]
 tolerance = 1e-9
 
 [objects.Graph]
 module  = "graph"
-meaning = "Đồ thị có hướng/vô hướng, phân tích bậc, liên thông và duyệt BFS/DFS"
-input   = ["vertices", "edges", "directed"]
-solve   = { keys = [], fields = { num-v = "int", num-e = "int", degrees = "list<int>", components = "int", is-connected = "bool", order = "list<text>" } }
-draw    = { keys = [], reads = ["num-v", "num-e", "order"] }
+meaning = "Đồ thị: bảy cách nhập, ma trận, liên thông, phổ, tính phẳng"
+own     = ["family", "matrix", "prufer", "join", "threshold", "multiple", "max-power", "degree-sequence"]
+input   = ["edges", "matrix", "family", "prufer", "points", "graph", "degree-sequence", "vertices", "directed", "multiple", "n", "k", "sizes", "join", "threshold", "op", "max-power"]
+solve   = { keys = [], fields = { num-v = "int", num-e = "int", degrees = "list<int>", vertices = "list<text>", edges = "list<text>", components = "int", is-connected = "bool", is-tree = "bool", has-cycle = "bool", is-bipartite = "bool", odd-cycle = "list<text>", odd-vertices = "list<text>", bridges = "list<text>", articulation-points = "list<text>", is-strongly-connected = "bool", strong-components = "text", vertex-connectivity = "int", edge-connectivity = "int", diameter = "rat", radius = "rat", centers = "list<text>", adjacency = "text", incidence = "text", laplacian = "text", weight-matrix = "text", distance-matrix = "text", walks = "text", spectrum = "text", spanning-trees = "int", prufer = "list<text>", triangles = "int", is-friendship = "bool", is-planar = "bool", faces = "text", kuratowski = "text", is-graphical = "bool" } }
+draw    = { keys = [], reads = ["vertices", "edges"] }
 limits  = {}
 uses    = []
 order_example = { vertices = "{A, B, C}", edges = "{A-B:2, B-C:3}" }
+
+[objects.Graph.forms]
+edges = "edges ; vertices, directed, multiple, max-power"
+matrix = "matrix ; vertices, directed, max-power"
+family = "family ; n, k, sizes, vertices, max-power"
+prufer = "prufer ; max-power"
+points = "points, join ; threshold, vertices, max-power"
+derive = "graph, op ; vertices, edges, max-power"
+degrees = "degree-sequence ; vertices, max-power"
+
+[objects.Graph.choices]
+family = ["complete", "bipartite", "cycle", "path", "wheel", "star", "grid", "regular", "turan", "petersen", "windmill", "tournament"]
+join = ["within-distance", "unit-distance", "diameter", "hull", "triangulation"]
+op = ["complement", "line-graph", "subgraph", "remove", "contract", "subdivide", "closure", "dual"]
 
 [objects.Path]
 module  = "path"

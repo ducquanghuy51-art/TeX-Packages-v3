@@ -1,0 +1,525 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Graphs from other graphs}
+%
+% The key |op| makes a new graph from the graph of the key |graph|.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Graphs from other graphs}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\seq_new:N \l_@@_dv_vs_seq
+\seq_new:N \l_@@_dv_es_seq
+\seq_new:N \l_@@_dv_pick_seq
+\seq_new:N \l_@@_dv_chosen_seq
+\seq_new:N \l_@@_dv_hit_seq
+\prop_new:N \l_@@_dv_ix_prop
+\int_new:N \l_@@_dv_n_int
+\int_new:N \l_@@_dv_int
+\int_new:N \l_@@_dv_left_int
+\int_new:N \l_@@_dv_right_int
+\tl_new:N \l_@@_dv_tl
+\bool_new:N \l_@@_dv_dir_bool
+\bool_new:N \l_@@_dv_go_bool
+\cs_new_protected:Npn \@@_dv_derive:
+  {
+    \@@_nt_open:
+    \tc_object_if_ok:T
+      {
+        \seq_set_eq:NN \l_@@_dv_vs_seq \l_@@_nt_vs_seq
+        \prop_set_eq:NN \l_@@_dv_ix_prop \l_@@_nt_ix_prop
+        \seq_clear:N \l_@@_dv_es_seq
+        \seq_map_inline:Nn \l_@@_nt_es_seq { \@@_dv_written:nnnn ##1 }
+        \int_set_eq:NN \l_@@_dv_n_int \l_@@_nt_n_int
+        \bool_set_eq:NN \l_@@_dv_dir_bool \l_@@_nt_dir_bool
+        \@@_dv_choose:
+      }
+    \tc_object_if_ok:T
+      {
+        \str_case_e:nn { \tc_object_item:n { op } }
+          {
+            { complement } { \@@_dv_complement: }
+            { line-graph } { \@@_dv_line: }
+            { subgraph } { \@@_dv_subgraph: }
+            { remove } { \@@_dv_remove: }
+            { contract } { \@@_dv_contract: }
+            { subdivide } { \@@_dv_subdivide: }
+            { closure } { \@@_dv_closure: }
+            { dual } { \@@_dv_dual: }
+          }
+      }
+  }
+% The weights as texts.
+\cs_new_protected:Npn \@@_dv_written:nnnn #1#2#3#4
+  {
+    \seq_put_right:Ne \l_@@_dv_es_seq
+      {
+        {#1} {#2}
+        { \int_compare:nNnF {#4} = { 0 } { \@@_nt_show:n {#3} } }
+      }
+  }
+% A new graph with the same direction; |#1| gives its vertices.
+\cs_new_protected:Npn \@@_dv_fresh:N #1
+  {
+    \@@_nt_clear:
+    \bool_set_eq:NN \l_@@_nt_dir_bool \l_@@_dv_dir_bool
+    \seq_map_function:NN #1 \@@_nt_vertex:n
+  }
+% The numbers of the vertices in the key |vertices| are in |chosen|, the
+% pairs of the key |edges| in |pick|. They must be in the graph.
+\cs_new_protected:Npn \@@_dv_choose:
+  {
+    \seq_clear:N \l_@@_dv_chosen_seq
+    \seq_clear:N \l_@@_dv_pick_seq
+    \tc_object_if_given:nTF { vertices }
+      {
+        \tc_item_list:nN { vertices } \l_@@_nt_item_seq
+        \seq_map_inline:Nn \l_@@_nt_item_seq
+          {
+            \prop_get:NnNTF \l_@@_dv_ix_prop {##1} \l_@@_dv_tl
+              { \seq_put_right:NV \l_@@_dv_chosen_seq \l_@@_dv_tl }
+              { \tc_object_bad:nn {##1} { graph-vertex } }
+          }
+      }
+      { }
+    \tc_object_if_given:nTF { edges }
+      {
+        \tc_item_list:nN { edges } \l_@@_nt_item_seq
+        \seq_map_inline:Nn \l_@@_nt_item_seq { \@@_dv_pick:n {##1} }
+      }
+      { }
+  }
+\cs_new_protected:Npn \@@_dv_pick:n #1
+  {
+    \int_zero:N \l_@@_dv_int
+    \regex_extract_once:NnNT \c_@@_nt_edge_regex {#1} \l_@@_nt_part_seq
+      {
+        \int_set:Nn \l_@@_dv_int
+          {
+            \int_max:nn { 0 \@@_dv_part:n { 2 } } { 0 } *
+            \int_max:nn { 0 \@@_dv_part:n { 3 } } { 0 }
+          }
+      }
+    \int_compare:nNnF \l_@@_dv_int = { 0 }
+      {
+        \int_set:Nn \l_@@_dv_int
+          {
+            \@@_nt_adj:nn { \@@_dv_part:n { 2 } } { \@@_dv_part:n { 3 } }
+          }
+        \seq_put_right:Ne \l_@@_dv_pick_seq
+          { { \@@_dv_part:n { 2 } } { \@@_dv_part:n { 3 } } }
+      }
+    \int_compare:nNnT \l_@@_dv_int = { 0 }
+      { \tc_object_bad:nn {#1} { graph-edge } }
+  }
+\cs_new:Npn \@@_dv_part:n #1
+  {
+    \prop_item:Ne \l_@@_dv_ix_prop { \seq_item:Nn \l_@@_nt_part_seq {#1} }
+  }
+\cs_generate_variant:Nn \prop_item:Nn { Ne }
+\cs_new_protected:Npn \@@_dv_need:Nn #1#2
+  {
+    \seq_if_empty:NT #1
+      { \tc_object_fail:nn { missing-key } {#2} }
+  }
+% Is the edge |#1#2| in the key |edges|?
+\prg_new_protected_conditional:Npnn \@@_dv_if_picked:nn #1#2 { TF }
+  {
+    \bool_set_false:N \l_@@_dv_go_bool
+    \seq_if_in:NnT \l_@@_dv_pick_seq { {#1} {#2} }
+      { \bool_set_true:N \l_@@_dv_go_bool }
+    \bool_if:NF \l_@@_dv_dir_bool
+      {
+        \seq_if_in:NnT \l_@@_dv_pick_seq { {#2} {#1} }
+          { \bool_set_true:N \l_@@_dv_go_bool }
+      }
+    \bool_if:NTF \l_@@_dv_go_bool { \prg_return_true: } { \prg_return_false: }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{Parts of a graph}
+%
+%    \begin{macrocode}
+
+% An edge stays if both its ends are vertices of the new graph.
+\cs_new_protected:Npn \@@_dv_stay:nnn #1#2#3
+  {
+    \exp_args:Nee \@@_dv_stay_named:nnn
+      { \seq_item:Nn \l_@@_dv_vs_seq {#1} }
+      { \seq_item:Nn \l_@@_dv_vs_seq {#2} } {#3}
+  }
+\cs_new_protected:Npn \@@_dv_stay_named:nnn #1#2#3
+  {
+    \prop_if_in:NnT \l_@@_nt_ix_prop {#1}
+      {
+        \prop_if_in:NnT \l_@@_nt_ix_prop {#2}
+          {
+            \seq_put_right:Ne \l_@@_nt_raw_seq
+              {
+                { \prop_item:Nn \l_@@_nt_ix_prop {#1} }
+                { \prop_item:Nn \l_@@_nt_ix_prop {#2} } {#3}
+              }
+          }
+      }
+  }
+% The graph on the vertices |vertices|, or the one that has the edges
+% |edges| and all vertices.
+\cs_new_protected:Npn \@@_dv_subgraph:
+  {
+    \seq_clear:N \l_@@_dv_hit_seq
+    \seq_map_inline:Nn \l_@@_dv_chosen_seq
+      {
+        \seq_put_right:Ne \l_@@_dv_hit_seq
+          { \seq_item:Nn \l_@@_dv_vs_seq {##1} }
+      }
+    \seq_if_empty:NTF \l_@@_dv_hit_seq
+      {
+        \@@_dv_need:Nn \l_@@_dv_pick_seq { vertices }
+        \@@_dv_fresh:N \l_@@_dv_vs_seq
+      }
+      { \@@_dv_fresh:N \l_@@_dv_hit_seq }
+    \seq_map_inline:Nn \l_@@_dv_es_seq
+      {
+        \seq_if_empty:NTF \l_@@_dv_pick_seq
+          { \@@_dv_stay:nnn ##1 } { \@@_dv_select:nnn ##1 }
+      }
+  }
+\cs_new_protected:Npn \@@_dv_select:nnn #1#2#3
+  { \@@_dv_if_picked:nnTF {#1} {#2} { \@@_dv_stay:nnn {#1} {#2} {#3} } { } }
+\cs_new_protected:Npn \@@_dv_remove:
+  {
+    \seq_if_empty:NT \l_@@_dv_chosen_seq
+      { \@@_dv_need:Nn \l_@@_dv_pick_seq { vertices } }
+    \seq_clear:N \l_@@_dv_hit_seq
+    \int_step_inline:nn \l_@@_dv_n_int
+      {
+        \seq_if_in:NnF \l_@@_dv_chosen_seq {##1}
+          {
+            \seq_put_right:Ne \l_@@_dv_hit_seq
+              { \seq_item:Nn \l_@@_dv_vs_seq {##1} }
+          }
+      }
+    \@@_dv_fresh:N \l_@@_dv_hit_seq
+    \seq_map_inline:Nn \l_@@_dv_es_seq { \@@_dv_reject:nnn ##1 }
+  }
+\cs_new_protected:Npn \@@_dv_reject:nnn #1#2#3
+  { \@@_dv_if_picked:nnTF {#1} {#2} { } { \@@_dv_stay:nnn {#1} {#2} {#3} } }
+
+%    \end{macrocode}
+%
+% \subsection{Contraction and subdivision}
+%
+%    \begin{macrocode}
+
+% The ends of each chosen edge become one vertex with both names. |at|
+% has the new number of each vertex. One edge stays between two vertices,
+% and the weights are lost.
+\cs_new:Npn \@@_dv_at:n #1 { \int_use:c { l_@@_dv_at_ #1 _int } }
+\cs_new_protected:Npn \@@_dv_contract:
+  {
+    \@@_dv_need:Nn \l_@@_dv_pick_seq { edges }
+    \int_step_inline:nn \l_@@_dv_n_int
+      {
+        \int_zero_new:c { l_@@_dv_at_ ##1 _int }
+        \int_set:cn { l_@@_dv_at_ ##1 _int } {##1}
+        \tl_clear_new:c { l_@@_dv_name_ ##1 _tl }
+      }
+    \seq_map_inline:Nn \l_@@_dv_pick_seq { \@@_dv_glue:nn ##1 }
+    \seq_clear:N \l_@@_dv_hit_seq
+    \int_step_inline:nn \l_@@_dv_n_int
+      {
+        \tl_put_right:ce { l_@@_dv_name_ \@@_dv_at:n {##1} _tl }
+          { \seq_item:Nn \l_@@_dv_vs_seq {##1} }
+      }
+    \int_step_inline:nn \l_@@_dv_n_int
+      {
+        \int_compare:nNnT { \@@_dv_at:n {##1} } = {##1}
+          {
+            \seq_put_right:Nv \l_@@_dv_hit_seq { l_@@_dv_name_ ##1 _tl }
+          }
+      }
+    \@@_dv_fresh:N \l_@@_dv_hit_seq
+    \seq_map_inline:Nn \l_@@_dv_es_seq { \@@_dv_move:nnn ##1 }
+  }
+\cs_new_protected:Npn \@@_dv_glue:nn #1#2
+  {
+    \exp_args:Nee \@@_dv_glue_all:nn
+      { \int_min:nn { \@@_dv_at:n {#1} } { \@@_dv_at:n {#2} } }
+      { \int_max:nn { \@@_dv_at:n {#1} } { \@@_dv_at:n {#2} } }
+  }
+\cs_new_protected:Npn \@@_dv_glue_all:nn #1#2
+  {
+    \int_step_inline:nn \l_@@_dv_n_int
+      {
+        \int_compare:nNnT { \@@_dv_at:n {##1} } = {#2}
+          { \int_set:cn { l_@@_dv_at_ ##1 _int } {#1} }
+      }
+  }
+\cs_new_protected:Npn \@@_dv_move:nnn #1#2#3
+  {
+    \int_compare:nNnF { \@@_dv_at:n {#1} } = { \@@_dv_at:n {#2} }
+      {
+        \use:e
+          {
+            \@@_dv_once:nn
+              { \tl_use:c { l_@@_dv_name_ \@@_dv_at:n {#1} _tl } }
+              { \tl_use:c { l_@@_dv_name_ \@@_dv_at:n {#2} _tl } }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_dv_once:nn #1#2
+  {
+    \prop_if_in:NnF \l_@@_nt_pair_prop { #1 - #2 }
+      { \@@_nt_edge:nnnn {#1} {#2} { } { } }
+  }
+% The name of the vertex that an edge becomes: AB, or 1/12 if a name has
+% more than one letter.
+\cs_new_protected:Npn \@@_dv_edge_names:
+  {
+    \bool_set_true:N \l_@@_dv_go_bool
+    \seq_map_inline:Nn \l_@@_dv_vs_seq
+      {
+        \int_compare:nNnT { \tl_count:n {##1} } > { 1 }
+          { \bool_set_false:N \l_@@_dv_go_bool }
+      }
+  }
+\cs_new:Npn \@@_dv_edge_name:nn #1#2
+  {
+    \seq_item:Nn \l_@@_dv_vs_seq {#1}
+    \bool_if:NF \l_@@_dv_go_bool { / }
+    \seq_item:Nn \l_@@_dv_vs_seq {#2}
+  }
+% The number of the vertex for the edge |#1#2|, with a prime for each
+% parallel edge before it.
+\cs_new_protected:Npn \@@_dv_edge_vertex:nn #1#2
+  {
+    \tl_set:Ne \l_@@_dv_tl { \@@_dv_edge_name:nn {#1} {#2} }
+    \bool_while_do:nn { \prop_if_in_p:NV \l_@@_nt_ix_prop \l_@@_dv_tl }
+      { \tl_put_right:Nn \l_@@_dv_tl { ' } }
+    \@@_nt_vertex:V \l_@@_dv_tl
+  }
+% A new vertex on every edge, or on those of the key |edges|.
+\cs_new_protected:Npn \@@_dv_subdivide:
+  {
+    \@@_dv_fresh:N \l_@@_dv_vs_seq
+    \seq_map_inline:Nn \l_@@_dv_es_seq { \@@_dv_halve:nnn ##1 }
+  }
+\cs_new_protected:Npn \@@_dv_halve:nnn #1#2#3
+  {
+    \seq_if_empty:NTF \l_@@_dv_pick_seq
+      { \@@_dv_halve:nn {#1} {#2} }
+      {
+        \@@_dv_if_picked:nnTF {#1} {#2} { \@@_dv_halve:nn {#1} {#2} }
+          { \seq_put_right:Nn \l_@@_nt_raw_seq { {#1} {#2} {#3} } }
+      }
+  }
+\cs_new_protected:Npn \@@_dv_halve:nn #1#2
+  {
+    \@@_dv_edge_names:
+    \@@_dv_edge_vertex:nn {#1} {#2}
+    \@@_gr_join:nn {#1} \l_@@_nt_n_int
+    \@@_gr_join:nn \l_@@_nt_n_int {#2}
+  }
+
+%    \end{macrocode}
+%
+% \subsection{Graphs from the matrix}
+%
+%    \begin{macrocode}
+
+% All pairs that |#1| takes, where |##1| and |##2| are the numbers.
+\cs_new_protected:Npn \@@_dv_emit:n #1
+  {
+    \cs_set:Npn \@@_dv_takes_p:nn ##1##2 {#1}
+    \@@_dv_fresh:N \l_@@_dv_vs_seq
+    \int_step_inline:nn \l_@@_dv_n_int
+      {
+        \int_step_inline:nnn
+          { \bool_if:NTF \l_@@_dv_dir_bool { 1 } { ##1 + 1 } } \l_@@_dv_n_int
+          {
+            \bool_lazy_and:nnT
+              { ! \int_compare_p:nNn {##1} = {####1} }
+              { \@@_dv_takes_p:nn {##1} {####1} }
+              { \@@_gr_join:nn {##1} {####1} }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_dv_complement:
+  {
+    \@@_dv_emit:n { \int_compare_p:nNn { \@@_nt_adj:nn {##1} {##2} } = { 0 } }
+  }
+% Without a direction: Bondy and Chv\'atal join two vertices whose degrees
+% have at least the sum |n|. With one: a pair for each way.
+\cs_new_protected:Npn \@@_dv_closure:
+  {
+    \bool_if:NTF \l_@@_dv_dir_bool { \@@_dv_reach: } { \@@_dv_bondy: }
+    \@@_dv_emit:n { \int_compare_p:nNn { \@@_nt_adj:nn {##1} {##2} } > { 0 } }
+  }
+\cs_new_protected:Npn \@@_dv_reach:
+  {
+    \int_step_inline:nn \l_@@_dv_n_int
+      {
+        \int_step_inline:nn \l_@@_dv_n_int
+          {
+            \int_compare:nNnT { \@@_nt_adj:nn {####1} {##1} } > { 0 }
+              { \@@_dv_reach:nn {####1} {##1} }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_dv_reach:nn #1#2
+  {
+    \int_step_inline:nn \l_@@_dv_n_int
+      {
+        \bool_lazy_and:nnT
+          { \int_compare_p:nNn { \@@_nt_adj:nn {#2} {##1} } > { 0 } }
+          { \int_compare_p:nNn { \@@_nt_adj:nn {#1} {##1} } = { 0 } }
+          { \@@_nt_count:nn {#1} {##1} }
+      }
+  }
+\cs_new_protected:Npn \@@_dv_bondy:
+  {
+    \int_step_inline:nn \l_@@_dv_n_int
+      {
+        \int_zero_new:c { l_@@_dv_at_ ##1 _int }
+        \int_set:cn { l_@@_dv_at_ ##1 _int }
+          { \seq_count:c { l_@@_nt_near_ ##1 _seq } }
+      }
+    \bool_do_while:Nn \l_@@_dv_go_bool
+      {
+        \bool_set_false:N \l_@@_dv_go_bool
+        \int_step_inline:nn \l_@@_dv_n_int
+          {
+            \int_step_inline:nnn { ##1 + 1 } \l_@@_dv_n_int
+              { \@@_dv_bondy:nn {##1} {####1} }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_dv_bondy:nn #1#2
+  {
+    \bool_lazy_and:nnT
+      { \int_compare_p:nNn { \@@_nt_adj:nn {#1} {#2} } = { 0 } }
+      {
+        ! \int_compare_p:nNn { \@@_dv_at:n {#1} + \@@_dv_at:n {#2} }
+          < \l_@@_dv_n_int
+      }
+      {
+        \@@_nt_count:nn {#1} {#2}
+        \@@_nt_count:nn {#2} {#1}
+        \int_incr:c { l_@@_dv_at_ #1 _int }
+        \int_incr:c { l_@@_dv_at_ #2 _int }
+        \bool_set_true:N \l_@@_dv_go_bool
+      }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{Line graph and dual}
+%
+%    \begin{macrocode}
+
+% Two edges are joined at a common end; with a direction, when the first
+% enters the tail of the second.
+\cs_new_protected:Npn \@@_dv_line:
+  {
+    \seq_clear:N \l_@@_dv_hit_seq
+    \@@_dv_fresh:N \l_@@_dv_hit_seq
+    \@@_dv_edge_names:
+    \seq_map_inline:Nn \l_@@_dv_es_seq { \@@_dv_line_vertex:nnn ##1 }
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \int_step_inline:nnn
+          { \bool_if:NTF \l_@@_dv_dir_bool { 1 } { ##1 + 1 } } \l_@@_nt_n_int
+          {
+            \use:e
+              {
+                \@@_dv_meet:nnnnnnnn
+                  \seq_item:Nn \l_@@_dv_es_seq {##1}
+                  \seq_item:Nn \l_@@_dv_es_seq {####1}
+              }
+              {##1} {####1}
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_dv_line_vertex:nnn #1#2#3
+  { \@@_dv_edge_vertex:nn {#1} {#2} }
+\cs_new_protected:Npn \@@_dv_meet:nnnnnnnn #1#2#3#4#5#6#7#8
+  {
+    \bool_if:NTF \l_@@_dv_dir_bool
+      { \int_compare:nNnT {#2} = {#4} { \@@_gr_join:nn {#7} {#8} } }
+      {
+        \bool_lazy_any:nT
+          {
+            { \int_compare_p:nNn {#1} = {#4} }
+            { \int_compare_p:nNn {#1} = {#5} }
+            { \int_compare_p:nNn {#2} = {#4} }
+            { \int_compare_p:nNn {#2} = {#5} }
+          }
+          { \@@_gr_join:nn {#7} {#8} }
+      }
+  }
+% The faces are the vertices 1, 2, \dots; every edge joins the faces on its
+% two sides. An edge with the same face on both sides would be a loop.
+\cs_new_protected:Npn \@@_dv_dual:
+  {
+    \@@_pl_simple:
+    \@@_pl_test:N \l_@@_pl_left_seq
+    \bool_lazy_all:nTF
+      {
+        { \l_@@_pl_ok_bool }
+        { \int_compare_p:nNn \l_@@_pl_root_int = { 1 } }
+        {
+          \int_compare_p:nNn { \seq_count:N \l_@@_pl_left_seq }
+            = \l_@@_nt_m_int
+        }
+      }
+      {
+        \@@_pl_faces:
+        \bool_set_false:N \l_@@_dv_dir_bool
+        \seq_clear:N \l_@@_dv_hit_seq
+        \int_step_inline:nn { \seq_count:N \l_@@_pl_out_seq }
+          { \seq_put_right:Nn \l_@@_dv_hit_seq {##1} }
+        \@@_dv_fresh:N \l_@@_dv_hit_seq
+        \bool_set_true:N \l_@@_nt_multi_bool
+        \seq_map_inline:Nn \l_@@_pl_left_seq { \@@_dv_across:nn ##1 }
+      }
+      { \tc_object_bad:en { \tc_object_item:n { graph } } { dual } }
+  }
+\cs_new_protected:Npn \@@_dv_across:nn #1#2
+  {
+    \int_zero:N \l_@@_dv_int
+    \seq_map_inline:Nn \l_@@_pl_out_seq
+      {
+        \int_incr:N \l_@@_dv_int
+        \@@_dv_side:nnnn {##1} {#1} {#2} { l_@@_dv_left_int }
+        \@@_dv_side:nnnn {##1} {#2} {#1} { l_@@_dv_right_int }
+      }
+    \int_compare:nNnTF \l_@@_dv_left_int = \l_@@_dv_right_int
+      { \tc_object_bad:en { \tc_object_item:n { graph } } { dual } }
+      { \@@_gr_join:nn \l_@@_dv_left_int \l_@@_dv_right_int }
+  }
+% Does the face |#1| go from |#2| to |#3|?
+\cs_new_protected:Npn \@@_dv_side:nnnn #1#2#3#4
+  {
+    \tl_set:Ne \l_@@_dv_tl { \tl_item:nn {#1} { -1 } }
+    \tl_map_inline:nn {#1}
+      {
+        \bool_lazy_and:nnT { \str_if_eq_p:Vn \l_@@_dv_tl {#2} }
+          { \str_if_eq_p:nn {##1} {#3} }
+          { \int_set_eq:cN {#4} \l_@@_dv_int }
+        \tl_set:Nn \l_@@_dv_tl {##1}
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

@@ -1,15 +1,68 @@
+% T1: Graph; messages raised here: bad-input
 \input{regression-test.tex}
 \documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
 \usepackage{fastgraph}
+\GraphSetup{ locale = en }
 \begin{document}
 \START
-\TEST{Graph stub}{
-  \GraphSolveGraph{id=g1, vertices={A, B, C}, edges={A-B:2, B-C:3}}
-  \TYPE{\GraphVal{g1.num-v}}
-  \TYPE{\GraphVal{g1.num-e}}
-  \TYPE{\GraphVal{g1.degrees}}
-  \TYPE{\GraphVal{g1.components}}
-  \TYPE{\GraphVal{g1.is-connected}}
-  \TYPE{\GraphVal{g1.order}}
+\TEST{graph-fields}{
+  \GraphDefineGraph{ id = s1, edges = {A-B:2, B-C:3, C-A:1/2, C-D} }
+  \GraphSolveGraph{ id = s1 }
+  \TYPE{num-v=\GraphVal{s1.num-v}}
+  \TYPE{num-e=\GraphVal{s1.num-e}}
+  \TYPE{degrees=\GraphVal{s1.degrees}}
+  \TYPE{vertices=\GraphVal{s1.vertices}}
+  \TYPE{edges=\GraphVal{s1.edges}}
+  \TYPE{components=\GraphVal{s1.components}}
+  \TYPE{is-connected=\GraphVal{s1.is-connected}}
+  \TYPE{is-tree=\GraphVal{s1.is-tree}}
+  \TYPE{has-cycle=\GraphVal{s1.has-cycle}}
+  \TYPE{is-bipartite=\GraphVal{s1.is-bipartite}}
+  \TYPE{odd-cycle=\GraphVal{s1.odd-cycle}}
+  \TYPE{odd-vertices=\GraphVal{s1.odd-vertices}}
+  \TYPE{bridges=\GraphVal{s1.bridges}}
+  \TYPE{articulation-points=\GraphVal{s1.articulation-points}}
+  \TYPE{is-strongly-connected=\GraphVal{s1.is-strongly-connected}}
+  \TYPE{strong-components=\GraphVal{s1.strong-components}}
+  \TYPE{vertex-connectivity=\GraphVal{s1.vertex-connectivity}}
+  \TYPE{edge-connectivity=\GraphVal{s1.edge-connectivity}}
+  \TYPE{diameter=\GraphVal{s1.diameter}}
+  \TYPE{radius=\GraphVal{s1.radius}}
+  \TYPE{centers=\GraphVal{s1.centers}}
+  \TYPE{adjacency=\GraphVal{s1.adjacency}}
+  \TYPE{incidence=\GraphVal{s1.incidence}}
+  \TYPE{laplacian=\GraphVal{s1.laplacian}}
+  \TYPE{weight-matrix=\GraphVal{s1.weight-matrix}}
+  \TYPE{distance-matrix=\GraphVal{s1.distance-matrix}}
+  \TYPE{walks=\GraphVal{s1.walks}}
+  \TYPE{spectrum=\GraphVal{s1.spectrum}}
+  \TYPE{spanning-trees=\GraphVal{s1.spanning-trees}}
+  \TYPE{prufer=\GraphVal{s1.prufer}}
+  \TYPE{triangles=\GraphVal{s1.triangles}}
+  \TYPE{is-friendship=\GraphVal{s1.is-friendship}}
+  \TYPE{is-planar=\GraphVal{s1.is-planar}}
+  \TYPE{faces=\GraphVal{s1.faces}}
+  \TYPE{kuratowski=\GraphVal{s1.kuratowski}}
+  \TYPE{is-graphical=\GraphVal{s1.is-graphical}}
+}
+\TEST{graph-forms}{
+  \GraphSolveGraph{ id = s2, matrix = {0, 1, 0; 0, 0, 1; 1, 0, 0}, directed = true }
+  \GraphShow{ id = s2 }
+  \GraphSolveGraph{ id = s3, family = petersen }
+  \GraphShow{ id = s3 }
+  \GraphSolveGraph{ id = s4, family = cycle, n = 7 }
+  \TYPE{\GraphVal{s4.spectrum}}
+  \GraphSolveGraph{ id = s5, prufer = {4, 4, 5}, max-power = 3 }
+  \GraphShow{ id = s5 }
+  \GraphSolveGraph{ id = s6, degree-sequence = {3, 3, 3, 1} }
+  \TYPE{\GraphVal{s6.is-graphical} \GraphVal{s6.num-e}}
+  \GraphSolveGraph{ id = s7, points = {(0,0), (4,0), (5,3), (1,1), (0,3)}, join = triangulation }
+  \TYPE{\GraphVal{s7.edges} | \GraphVal{s7.faces}}
+  \GraphSolveGraph{ id = s8, edges = {A-B, A-B, B-C}, multiple = true }
+  \TYPE{\GraphVal{s8.adjacency} | \GraphVal{s8.faces}}
 }
 \END

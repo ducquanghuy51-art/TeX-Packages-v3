@@ -1,0 +1,377 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Spectrum}
+%
+% The eigenvalues of the adjacency matrix, from the characteristic
+% polynomial. Whole eigenvalues and those of a quadratic factor are exact;
+% the others are decimals.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Spectrum}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\intarray_new:Nn \g_@@_sp_intarray { 144 }
+\intarray_new:Nn \g_@@_sp_next_intarray { 144 }
+\seq_new:N \l_@@_sp_poly_seq
+\seq_new:N \l_@@_sp_quot_seq
+\seq_new:N \l_@@_sp_gcd_seq
+\seq_new:N \l_@@_sp_slope_seq
+\seq_new:N \l_@@_sp_root_seq
+\seq_new:N \l_@@_sp_out_seq
+\seq_new:N \l_@@_sp_rest_seq
+\int_new:N \l_@@_sp_int
+\int_new:N \l_@@_sp_sum_int
+\int_new:N \l_@@_sp_a_int
+\int_new:N \l_@@_sp_b_int
+\int_new:N \l_@@_sp_bound_int
+\fp_new:N \l_@@_sp_x_fp
+\fp_new:N \l_@@_sp_a_fp
+\fp_new:N \l_@@_sp_b_fp
+\tl_new:N \l_@@_sp_tl
+\cs_new_protected:Npn \@@_sp_store:
+  {
+    \@@_sp_bound:
+    \bool_lazy_any:nTF
+      {
+        { \l_@@_nt_dir_bool }
+        { \int_compare_p:nNn \l_@@_nt_n_int > \c_@@_small_int }
+        { \int_compare_p:nNn \l_@@_sp_bound_int > { 11 } }
+      }
+      { \tc_x_put_none:n { spectrum } }
+      {
+        \@@_sp_polynomial:
+        \seq_clear:N \l_@@_sp_root_seq
+        \@@_sp_whole:
+        \@@_sp_quadratic:
+        \@@_sp_others:
+        \seq_sort:Nn \l_@@_sp_root_seq
+          {
+            \fp_compare:nNnTF { \tc_x_fp:n {##1} } < { \tc_x_fp:n {##2} }
+              { \sort_return_swapped: } { \sort_return_same: }
+          }
+        \seq_clear:N \l_@@_sp_out_seq
+        \seq_map_inline:Nn \l_@@_sp_root_seq
+          { \seq_put_right:Ne \l_@@_sp_out_seq { \tc_x_show:n {##1} } }
+        \tc_object_put:ne { spectrum }
+          { \seq_use:Nn \l_@@_sp_out_seq { , ~ } }
+      }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{The characteristic polynomial}
+%
+%    \begin{macrocode}
+
+% Faddeev and Le Verrier: $M_k = A M_{k-1} + c_{n-k+1} I$ and
+% $c_{n-k} = -\mathrm{tr}(A M_k)/k$, all whole numbers. The array has the
+% product $A M_k$; |next| the matrix $M_k$.
+\cs_new:Npn \@@_sp_at:nn #1#2 { ( #1 - 1 ) * 12 + #2 }
+\cs_new_protected:Npn \@@_sp_polynomial:
+  {
+    \intarray_gzero:N \g_@@_sp_intarray
+    \seq_set_from_clist:Nn \l_@@_sp_poly_seq { 1 }
+    \int_set:Nn \l_@@_sp_a_int { 1 }
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \int_zero:N \l_@@_sp_b_int
+        \int_step_inline:nn \l_@@_nt_n_int { \@@_sp_shift:n {####1} }
+        \int_step_inline:nn \l_@@_nt_n_int { \@@_sp_times:n {####1} }
+        \int_set:Nn \l_@@_sp_a_int { - \l_@@_sp_b_int / ##1 }
+        \seq_put_right:NV \l_@@_sp_poly_seq \l_@@_sp_a_int
+      }
+  }
+\cs_new_protected:Npn \@@_sp_shift:n #1
+  {
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \intarray_gset:Nnn \g_@@_sp_next_intarray { \@@_sp_at:nn {#1} {##1} }
+          {
+            \intarray_item:Nn \g_@@_sp_intarray { \@@_sp_at:nn {#1} {##1} }
+            \int_compare:nNnT {#1} = {##1} { + \l_@@_sp_a_int }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_sp_times:n #1
+  {
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \int_set:Nn \l_@@_sp_sum_int
+          {
+            0 \seq_map_tokens:cn { l_@@_nt_near_ #1 _seq }
+              { \@@_sp_term:nnn {#1} {##1} }
+          }
+        \intarray_gset:Nnn \g_@@_sp_intarray { \@@_sp_at:nn {#1} {##1} }
+          \l_@@_sp_sum_int
+        \int_compare:nNnT {#1} = {##1}
+          { \int_add:Nn \l_@@_sp_b_int \l_@@_sp_sum_int }
+      }
+  }
+\cs_new:Npn \@@_sp_term:nnn #1#2#3
+  {
+    + \@@_nt_adj:nn {#1} {#3}
+    * \intarray_item:Nn \g_@@_sp_next_intarray { \@@_sp_at:nn {#3} {#2} }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{Exact eigenvalues}
+%
+%    \begin{macrocode}
+
+% No eigenvalue is greater than the greatest degree.
+\cs_new_protected:Npn \@@_sp_bound:
+  {
+    \int_zero:N \l_@@_sp_bound_int
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \int_set:Nn \l_@@_sp_bound_int
+          { \int_max:nn \l_@@_sp_bound_int { \@@_al_out:n {##1} } }
+      }
+  }
+\cs_new_protected:Npn \@@_sp_whole:
+  {
+    \int_step_inline:nnn { - \l_@@_sp_bound_int } \l_@@_sp_bound_int
+      {
+        \@@_sp_divide:n {##1}
+        \int_while_do:nNnn \l_@@_sp_int = { 0 }
+          {
+            \seq_set_eq:NN \l_@@_sp_poly_seq \l_@@_sp_quot_seq
+            \seq_put_right:Nn \l_@@_sp_root_seq { {n} {##1} { 1 } }
+            \@@_sp_divide:n {##1}
+          }
+      }
+  }
+% A quotient without a remainder has no coefficient above $10^7$: the
+% squares of the eigenvalues have the sum $2|m| \leq 132$.
+\cs_new_protected:Npn \@@_sp_large:
+  {
+    \int_compare:nNnT { \int_abs:n \l_@@_sp_int } > { 10000000 }
+      { \int_set_eq:NN \l_@@_sp_b_int \l_@@_sp_int \seq_map_break: }
+  }
+\cs_new_protected:Npn \@@_sp_divide:n #1
+  {
+    \int_zero:N \l_@@_sp_int
+    \seq_clear:N \l_@@_sp_quot_seq
+    \seq_map_inline:Nn \l_@@_sp_poly_seq
+      {
+        \int_set:Nn \l_@@_sp_int { \l_@@_sp_int * (#1) + ##1 }
+        \@@_sp_large:
+        \seq_put_right:NV \l_@@_sp_quot_seq \l_@@_sp_int
+      }
+    \seq_pop_right:NN \l_@@_sp_quot_seq \l_@@_sp_tl
+    \int_compare:nNnT { \seq_count:N \l_@@_sp_poly_seq } = { 1 }
+      { \int_set:Nn \l_@@_sp_int { 1 } }
+  }
+% Division by $x^2 - sx + p$ with two real roots between the bounds.
+\cs_new_protected:Npn \@@_sp_quadratic:
+  {
+    \int_step_inline:nnn { - 2 * \l_@@_sp_bound_int }
+      { 2 * \l_@@_sp_bound_int }
+      {
+        \int_step_inline:nnn 
+          { - \int_min:nn { \l_@@_sp_bound_int * \l_@@_sp_bound_int } { 66 } }
+          { ( ##1 * ##1 - 1 ) / 4 }
+          {
+            \int_compare:nNnT { \seq_count:N \l_@@_sp_poly_seq } > { 2 }
+              { \@@_sp_quadratic:nn {##1} {####1} }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_sp_quadratic:nn #1#2
+  {
+    \int_compare:nNnT
+      { \int_mod:nn { \seq_item:Nn \l_@@_sp_poly_seq { -1 } }
+        { \int_compare:nNnTF {#2} = { 0 } { \c_max_int } {#2} } } = { 0 }
+      {
+        \@@_sp_divide:nn {#1} {#2}
+        \int_while_do:nNnn \l_@@_sp_int = { 0 }
+          {
+            \seq_set_eq:NN \l_@@_sp_poly_seq \l_@@_sp_quot_seq
+            \@@_sp_surd:nnn { + } {#1} {#2}
+            \@@_sp_surd:nnn { - } {#1} {#2}
+            \@@_sp_divide:nn {#1} {#2}
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_sp_divide:nn #1#2
+  {
+    \int_zero:N \l_@@_sp_a_int
+    \int_zero:N \l_@@_sp_b_int
+    \seq_clear:N \l_@@_sp_quot_seq
+    \seq_map_inline:Nn \l_@@_sp_poly_seq
+      {
+        \int_set:Nn \l_@@_sp_int
+          { ##1 + (#1) * \l_@@_sp_b_int - (#2) * \l_@@_sp_a_int }
+        \@@_sp_large:
+        \int_set_eq:NN \l_@@_sp_a_int \l_@@_sp_b_int
+        \int_set_eq:NN \l_@@_sp_b_int \l_@@_sp_int
+        \seq_put_right:NV \l_@@_sp_quot_seq \l_@@_sp_int
+      }
+    \seq_pop_right:NN \l_@@_sp_quot_seq \l_@@_sp_tl
+    \seq_pop_right:NN \l_@@_sp_quot_seq \l_@@_sp_tl
+    \int_set:Nn \l_@@_sp_int
+      {
+        \int_compare:nNnTF { \seq_count:N \l_@@_sp_poly_seq } < { 3 } { 1 }
+          { \int_abs:n \l_@@_sp_a_int + \int_abs:n \l_@@_sp_b_int }
+      }
+  }
+\cs_new_protected:Npn \@@_sp_surd:nnn #1#2#3
+  {
+    \tc_x_root:nN
+      { \@@_rat:nn { (#2) * (#2) - 4 * (#3) } { 4 } } \l_@@_sp_tl
+    \str_if_eq:nnT {#1} { - }
+      {
+        \tl_set:Ne \l_@@_sp_tl
+          { \tc_x_mul:nn { {n} { -1 } { 1 } } \l_@@_sp_tl }
+      }
+    \seq_put_right:Ne \l_@@_sp_root_seq
+      { \tc_x_add:nn { \@@_rat:nn {#2} { 2 } } \l_@@_sp_tl }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{Decimals}
+%
+%    \begin{macrocode}
+
+% The roots that are left are real. Divide by the greatest common divisor
+% with the derivative, so that each root is there once, and go on with
+% this divisor for the roots that come again.
+\cs_new_protected:Npn \@@_sp_others:
+  {
+    \bool_while_do:nn
+      { \int_compare_p:nNn { \seq_count:N \l_@@_sp_poly_seq } > { 1 } }
+      {
+        \@@_sp_slope:NN \l_@@_sp_poly_seq \l_@@_sp_slope_seq
+        \seq_set_eq:NN \l_@@_sp_gcd_seq \l_@@_sp_poly_seq
+        \bool_do_while:nn
+          { \int_compare_p:nNn { \seq_count:N \l_@@_sp_slope_seq } > { 0 } }
+          {
+            \@@_sp_remainder:NN \l_@@_sp_gcd_seq \l_@@_sp_slope_seq
+            \seq_set_eq:NN \l_@@_sp_out_seq \l_@@_sp_gcd_seq
+            \seq_set_eq:NN \l_@@_sp_gcd_seq \l_@@_sp_slope_seq
+            \seq_set_eq:NN \l_@@_sp_slope_seq \l_@@_sp_out_seq
+          }
+        \seq_set_eq:NN \l_@@_sp_slope_seq \l_@@_sp_gcd_seq
+        \seq_set_eq:NN \l_@@_sp_rest_seq \l_@@_sp_poly_seq
+        \@@_sp_remainder:NN \l_@@_sp_rest_seq \l_@@_sp_gcd_seq
+        \seq_set_eq:NN \l_@@_sp_poly_seq \l_@@_sp_quot_seq
+        \@@_sp_newton:
+        \seq_set_eq:NN \l_@@_sp_poly_seq \l_@@_sp_slope_seq
+      }
+  }
+\cs_new_protected:Npn \@@_sp_slope:NN #1#2
+  {
+    \seq_clear:N #2
+    \int_set:Nn \l_@@_sp_int { \seq_count:N #1 }
+    \seq_map_inline:Nn #1
+      {
+        \int_decr:N \l_@@_sp_int
+        \int_compare:nNnT \l_@@_sp_int > { 0 }
+          {
+            \seq_put_right:Ne #2 { \fp_eval:n { ( ##1 ) * \l_@@_sp_int } }
+          }
+      }
+  }
+% |#1| becomes the remainder by |#2|, with 1 as its first coefficient; the
+% quotient is in |quot|. Coefficients below $10^{-7}$ are zero.
+\cs_new_protected:Npn \@@_sp_remainder:NN #1#2
+  {
+    \seq_clear:N \l_@@_sp_quot_seq
+    \int_step_inline:nn { \seq_count:N #1 - \seq_count:N #2 + 1 }
+      {
+        \seq_pop_left:NN #1 \l_@@_sp_tl
+        \fp_set:Nn \l_@@_sp_a_fp { \l_@@_sp_tl / \seq_item:Nn #2 { 1 } }
+        \seq_put_right:Ne \l_@@_sp_quot_seq { \fp_use:N \l_@@_sp_a_fp }
+        \seq_clear:N \l_@@_sp_out_seq
+        \int_zero:N \l_@@_sp_int
+        \seq_map_inline:Nn #1
+          {
+            \int_incr:N \l_@@_sp_int
+            \seq_put_right:Ne \l_@@_sp_out_seq
+              {
+                \fp_eval:n
+                  {
+                    (####1)
+                    \int_compare:nNnT \l_@@_sp_int < { \seq_count:N #2 }
+                      {
+                        - \l_@@_sp_a_fp
+                        * ( \seq_item:Nn #2 { \l_@@_sp_int + 1 } )
+                      }
+                  }
+              }
+          }
+        \seq_set_eq:NN #1 \l_@@_sp_out_seq
+      }
+    \@@_sp_trim:N #1
+  }
+\cs_new_protected:Npn \@@_sp_trim:N #1
+  {
+    \fp_zero:N \l_@@_sp_b_fp
+    \seq_clear:N \l_@@_sp_out_seq
+    \seq_map_inline:Nn #1
+      {
+        \fp_compare:nNnT { abs ( \l_@@_sp_b_fp ) } < { 1e-7 }
+          { \fp_set:Nn \l_@@_sp_b_fp {##1} }
+        \fp_compare:nNnF { abs ( \l_@@_sp_b_fp ) } < { 1e-7 }
+          {
+            \seq_put_right:Ne \l_@@_sp_out_seq
+              { \fp_eval:n { (##1) / \l_@@_sp_b_fp } }
+          }
+      }
+    \seq_set_eq:NN #1 \l_@@_sp_out_seq
+  }
+% Newton's method from the right of all roots goes down to the greatest;
+% then divide by it.
+\cs_new_protected:Npn \@@_sp_newton:
+  {
+    \bool_while_do:nn
+      { \int_compare_p:nNn { \seq_count:N \l_@@_sp_poly_seq } > { 1 } }
+      {
+        \fp_set:Nn \l_@@_sp_x_fp { \l_@@_sp_bound_int + 1 }
+        \int_zero:N \l_@@_sp_sum_int
+        \int_while_do:nNnn \l_@@_sp_sum_int < { 80 } { \@@_sp_newton_step: }
+        \seq_put_right:Ne \l_@@_sp_root_seq
+          { {x} { \fp_eval:n { round ( \l_@@_sp_x_fp , 11 ) } } { } }
+        \fp_zero:N \l_@@_sp_a_fp
+        \seq_clear:N \l_@@_sp_out_seq
+        \seq_map_inline:Nn \l_@@_sp_poly_seq
+          {
+            \fp_set:Nn \l_@@_sp_a_fp
+              { \l_@@_sp_a_fp * \l_@@_sp_x_fp + (##1) }
+            \seq_put_right:Ne \l_@@_sp_out_seq { \fp_use:N \l_@@_sp_a_fp }
+          }
+        \seq_pop_right:NN \l_@@_sp_out_seq \l_@@_sp_tl
+        \seq_set_eq:NN \l_@@_sp_poly_seq \l_@@_sp_out_seq
+      }
+  }
+\cs_new_protected:Npn \@@_sp_newton_step:
+  {
+    \fp_zero:N \l_@@_sp_a_fp
+    \fp_zero:N \l_@@_sp_b_fp
+    \seq_map_inline:Nn \l_@@_sp_poly_seq
+      {
+        \fp_set:Nn \l_@@_sp_b_fp
+          { \l_@@_sp_b_fp * \l_@@_sp_x_fp + \l_@@_sp_a_fp }
+        \fp_set:Nn \l_@@_sp_a_fp { \l_@@_sp_a_fp * \l_@@_sp_x_fp + (##1) }
+      }
+    \fp_set:Nn \l_@@_sp_a_fp { \l_@@_sp_a_fp / \l_@@_sp_b_fp }
+    \fp_sub:Nn \l_@@_sp_x_fp { \l_@@_sp_a_fp }
+    \fp_compare:nNnTF { abs ( \l_@@_sp_a_fp ) } < { 1e-13 }
+      { \int_set:Nn \l_@@_sp_sum_int { 80 } }
+      { \int_incr:N \l_@@_sp_sum_int }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}
