@@ -1,0 +1,38 @@
+% T1: Plans; messages raised here: bad-input, no-form
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage{fastseq}
+\SeqSetup{ locale = en }
+\begin{document}
+\START
+\TEST{plans-fields}{
+  \SeqSolveFinance{ id = v, kind = loan, principal = 1200, rate = 1/10, periods = 4 }
+  \SeqSolveFinance{ id = w, kind = loan, principal = 1200, rate = 1/10, periods = 4, method = equal-principal }
+  \SeqSolveFinance{ id = p, kind = compound, principal = 100, rate = 1/10, periods = 3 }
+  \SeqSolveFinance{ id = q, kind = simple, principal = 100, rate = 12\%, periods = 3 }
+  \SeqSolvePlans{ id = s1, plans = {v, w} }
+  \TYPE{best=\SeqVal{s1.best}}
+  \TYPE{totals=\SeqVal{s1.totals}}
+  \TYPE{interests=\SeqVal{s1.interests}}
+  \TYPE{difference=\SeqVal{s1.difference}}
+  \TYPE{steps=\SeqVal{s1.steps}}
+  \SeqSolvePlans{ id = s2, plans = {p, q}, names = {A, B} }
+  \TYPE{best=\SeqVal{s2.best}}
+  \TYPE{totals=\SeqVal{s2.totals}}
+  \TYPE{interests=\SeqVal{s2.interests}}
+  \TYPE{difference=\SeqVal{s2.difference}}
+  \TYPE{steps=\SeqVal{s2.steps}}
+}
+\TEST{plans-bad}{
+  \SeqSetup{ on-error = warning }
+  \SeqSolvePlans{ id = b1, plans = {v} }
+  \SeqSolvePlans{ id = b2, plans = {v, p} }
+  \SeqSolvePlans{ id = b3, plans = {v, w}, names = {A} }
+  \SeqSolvePlans{ id = b4, plans = {v, zz} }
+  \SeqSolvePlans{ id = b5, names = {A} }
+}
+\END

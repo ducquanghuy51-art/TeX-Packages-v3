@@ -75,7 +75,7 @@ Lệnh: `\StatSolveDataset`, `\StatDrawDataset`.
 - `round-to`: Làm tròn tới bội của số này; ví dụ `round-to=0.5`
 - `grouped`: Mẫu ghép nhóm nguồn đã giải (Grouped); ví dụ `grouped=g`
 - `view`: Kiểu hình hoặc bảng; mỗi đối tượng có danh sách riêng (một trong `bars`, `pie`, `box`, `points`, `ogive`, `cdf`, `table`); ví dụ `view=table`
-- `by`: Đại lượng vẽ: tần số, tần số tương đối, tích lũy hoặc mật độ (một trong `frequency`, `relative`, `cumulative`, `cumulative-relative`); ví dụ `by=frequency`
+- `by`: Đại lượng vẽ: tần số, tần số tương đối, tích lũy, mật độ; hoặc tiền lãi, tiền trả, tổng tiền (một trong `frequency`, `relative`, `cumulative`, `cumulative-relative`); ví dụ `by=frequency`
 
 Kết quả: `n`, `values`, `freqs`, `relative`, `cumulative`, `mean`, `median`, `modes`, `variance`, `sample-variance`, `sd`, `cv`, `quartiles`, `deciles`, `percentiles`, `quantile`, `trimmed-mean`, `fences`, `outliers`, `count-at`, `freq-at`, `sum`, `sum-squares`, `sum-dev-squares`, `min`, `max`, `range`, `iqr`, `mean-abs-dev`, `geometric-mean`, `harmonic-mean`, `skewness`, `kurtosis`, `standard-error`, `quartile-coefficient`, `sample-sd`, `sample-cv`, `outlier-count`, `steps`, `median-abs-dev`.
 
@@ -134,7 +134,7 @@ Lệnh: `\StatSolveGrouped`, `\StatDrawGrouped`.
 - `count`: Số lượng: biến cố (2 hoặc 3), hoặc số vạch, số cung của dấu; ví dụ `count=2`
 - `bin-rule`: Luật chọn số nhóm (một trong `sturges`, `rice`, `scott`, `freedman-diaconis`, `equal-count`); ví dụ `bin-rule=sturges`
 - `grouped`: Mẫu ghép nhóm nguồn đã giải (Grouped); ví dụ `grouped=g`
-- `by`: Đại lượng vẽ: tần số, tần số tương đối, tích lũy hoặc mật độ (một trong `frequency`, `relative`, `cumulative`, `cumulative-relative`, `density`); ví dụ `by=frequency`
+- `by`: Đại lượng vẽ: tần số, tần số tương đối, tích lũy, mật độ; hoặc tiền lãi, tiền trả, tổng tiền (một trong `frequency`, `relative`, `cumulative`, `cumulative-relative`, `density`); ví dụ `by=frequency`
 
 Kết quả: `n`, `lowers`, `uppers`, `midpoints`, `widths`, `freqs`, `relative`, `cumulative`, `densities`, `percents`, `mean`, `median`, `mode`, `modal-class`, `variance`, `sd`, `quartiles`, `deciles`, `percentiles`, `quantile`, `quartile-class`, `range`, `iqr`, `cv`, `sample-variance`, `sample-sd`, `is-contiguous`, `is-equal-width`, `steps`, `min`, `max`.
 
@@ -207,7 +207,7 @@ Lệnh: `\StatSolveContingency`, `\StatDrawContingency`.
 - `counts`: bảng tần số, mỗi hàng cách nhau bởi dấu chấm phẩy; ví dụ `counts={18, 12; 24, 6}`
 - `row-labels`: Nhãn hiển thị của các hàng; ví dụ `row-labels={Nam, Nữ}`
 - `col-labels`: Nhãn hiển thị của các cột; ví dụ `col-labels={Đạt, Chưa đạt}`
-- `given`: Biến cố điều kiện; ví dụ `given=Nữ`
+- `given`: Điều đã biết: biến cố điều kiện, hoặc hai hệ thức của cấp số; ví dụ `given=Nữ`
 
 Kết quả: `total` tổng số quan sát; `cells` tần số từng ô; `row-totals` tổng từng hàng; `col-totals` tổng từng cột; `expected` tần số kỳ vọng nếu hai biến độc lập; `row-profile` tỉ lệ của từng ô trong hàng; `col-profile` tỉ lệ của từng ô trong cột; `slice` phân phối của hàng hoặc cột ghi ở given; `chi-square` giá trị khi bình phương; `cramers-v` hệ số Cramér; `steps` công thức đã thế số; `cell-probs` tỉ lệ của từng ô trong cả bảng.
 

@@ -4,123 +4,156 @@
 %
 % \begin{documentation}
 %
-% \section{Sum: partial sums and index search}
+% \section{Finite sums}
 %
-% A |Sum| evaluates exact rational partial sums of |expr| over
-% |lo| to |hi| using \pkg{tccore} expressions and finds the first
-% index reaching |target|.
-%
-% \begin{function}{\fastseq_sum_define:}
-%   \begin{syntax}
-%     \cs{fastseq_sum_define:}
-%   \end{syntax}
-%   Stores |expr|, |lo|, |hi|, and |target|. Not expandable.
-% \end{function}
-%
-% \begin{function}{\fastseq_sum_solve:}
-%   \begin{syntax}
-%     \cs{fastseq_sum_solve:}
-%   \end{syntax}
-%   Computes |total|, |partials|, and |found-index|. Not expandable.
-% \end{function}
+% The value of a sum, its partial sums, and its closed form if the terms are
+% a polynomial, a geometric progression or differences of two terms.
 %
 % \end{documentation}
 %
 % \begin{implementation}
 %
-% \section{Sum}
+% \section{Finite sums}
 %
 %    \begin{macrocode}
 %<*code>
 %<@@=fastseq>
-\tl_new:N \l_@@_sm_expr_tl
-\tl_new:N \l_@@_sm_lo_tl
-\tl_new:N \l_@@_sm_hi_tl
-\tl_new:N \l_@@_sm_tgt_tl
-\tl_new:N \l_@@_sm_tot_tl
-\tl_new:N \l_@@_sm_val_tl
-\seq_new:N \l_@@_sm_ps_seq
-\int_new:N \l_@@_sm_a_int
-\int_new:N \l_@@_sm_b_int
-\int_new:N \l_@@_sm_f_int
-\bool_new:N \l_@@_sm_has_t_bool
-\cs_generate_variant:Nn \tc_expr_rat:nnN { VeN }
-\cs_new_protected:Npn \fastseq_sum_define:
-  {
-    \tc_key_get:nN { expr } \l_@@_sm_expr_tl
-    \tc_object_put:nV { expr } \l_@@_sm_expr_tl
-    \tc_key_if_given:nT { lo }
-      {
-        \tc_key_get:nN { lo } \l_@@_sm_lo_tl
-        \tc_object_put:nV { lo } \l_@@_sm_lo_tl
-      }
-    \tc_key_if_given:nT { hi }
-      {
-        \tc_key_get:nN { hi } \l_@@_sm_hi_tl
-        \tc_object_put:nV { hi } \l_@@_sm_hi_tl
-      }
-    \tc_key_if_given:nT { target }
-      {
-        \tc_key_get:nN { target } \l_@@_sm_tgt_tl
-        \tc_object_put:nV { target } \l_@@_sm_tgt_tl
-      }
-  }
+\int_new:N \l_@@_sm_from_int
+\int_new:N \l_@@_sm_to_int
+\int_new:N \l_@@_sm_int
+\tl_new:N \l_@@_sm_tree_tl
+\tl_new:N \l_@@_sm_total_tl
+\tl_new:N \l_@@_sm_term_tl
+\tl_new:N \l_@@_sm_goal_tl
+\seq_new:N \l_@@_sm_part_seq
+\bool_new:N \l_@@_sm_exact_bool
+\cs_new_protected:Npn \fastseq_sum_define: { \tc_object_copy: }
 \cs_new_protected:Npn \fastseq_sum_solve:
   {
-    \tl_set:Ne \l_@@_sm_expr_tl { \tc_object_item:n { expr } }
-    \tl_set:Ne \l_@@_sm_lo_tl { \tc_object_item:n { lo } }
-    \tl_set:Ne \l_@@_sm_hi_tl { \tc_object_item:n { hi } }
-    \tl_set:Ne \l_@@_sm_tgt_tl { \tc_object_item:n { target } }
-    \tl_if_blank:VTF \l_@@_sm_lo_tl
-      { \int_set:Nn \l_@@_sm_a_int { 1 } }
-      { \int_set:Nn \l_@@_sm_a_int { \l_@@_sm_lo_tl } }
-    \tl_if_blank:VTF \l_@@_sm_hi_tl
-      { \int_set_eq:NN \l_@@_sm_b_int \l_@@_sm_a_int }
-      { \int_set:Nn \l_@@_sm_b_int { \l_@@_sm_hi_tl } }
-    \bool_set_false:N \l_@@_sm_has_t_bool
-    \tl_if_blank:VF \l_@@_sm_tgt_tl
+    \bool_set_false:N \l_tc_x_decimal_bool
+    \tc_x_put_none:n
       {
-        \exp_args:NnV \tc_value_read:nnNTF { rat } \l_@@_sm_tgt_tl
-          \l_@@_sm_tgt_tl
-          { \bool_set_true:N \l_@@_sm_has_t_bool }
-          { \tc_object_fail:nnn { bad-input } { } { target } }
+        total , partials , closed-form , found-index , infinite-sum ,
+        sum-kind , steps
       }
-    \int_compare:nNnTF { \l_@@_sm_b_int } < { \l_@@_sm_a_int }
-      { \tc_object_fail:nnn { bad-input } { } { hi } }
+    \@@_var:
+    \@@_whole:nnnnN { lower } { 1 } { -9999 } { 9999 } \l_@@_sm_from_int
+    \@@_whole:nnnnN { upper } { } { -9999 } { 9999 } \l_@@_sm_to_int
+    \bool_lazy_or:nnT
+      { \int_compare_p:nNn \l_@@_sm_to_int < \l_@@_sm_from_int }
       {
-        \tl_set:Nn \l_@@_sm_tot_tl { { 0 } { 1 } }
-        \int_zero:N \l_@@_sm_f_int
-        \seq_clear:N \l_@@_sm_ps_seq
-        \int_step_inline:nnn { \l_@@_sm_a_int } { \l_@@_sm_b_int }
+        \int_compare_p:nNn { \l_@@_sm_to_int - \l_@@_sm_from_int } > { 999 }
+      }
+      {
+        \tc_object_bad:en
+          { \int_use:N \l_@@_sm_from_int .. \int_use:N \l_@@_sm_to_int }
+          { seq-bounds }
+      }
+    \tc_item_get:nN { expr } \l_@@_part_tl
+    \tc_object_if_ok:T
+      { \@@_in_index:VN \l_@@_part_tl \l_@@_sm_tree_tl }
+    \tc_object_if_ok:T { \@@_sm_solve: }
+  }
+\cs_new_protected:Npn \@@_sm_solve:
+  {
+    \@@_shape:Vn \l_@@_sm_tree_tl \l_@@_sm_from_int
+    \tc_object_put:nV { sum-kind } \l_@@_sh_kind_str
+    \tl_if_empty:NF \l_@@_sh_closed_tl
+      {
+        \tc_object_put:ne { closed-form }
+          { \@@_index_text:V \l_@@_sh_closed_tl }
+      }
+    \tc_x_put:nn { infinite-sum } { \l_@@_sh_limit_tl }
+    \bool_set:Nn \l_@@_sm_exact_bool
+      {
+        \bool_lazy_or_p:nn
+          { ! \str_if_eq_p:Vn \l_@@_sh_kind_str { other } }
           {
-            \tc_expr_rat:VeN \l_@@_sm_expr_tl { n = ##1 }
-              \l_@@_sm_val_tl
-            \tl_set:Ne \l_@@_sm_tot_tl
-              { \tc_rat_add:VV \l_@@_sm_tot_tl \l_@@_sm_val_tl }
-            \seq_put_right:NV \l_@@_sm_ps_seq \l_@@_sm_tot_tl
-            \bool_if:NT \l_@@_sm_has_t_bool
-              {
-                \int_compare:nNnT { \l_@@_sm_f_int } = { 0 }
-                  {
-                    \int_compare:nT
-                      { \tc_rat_cmp:VV \l_@@_sm_tot_tl \l_@@_sm_tgt_tl
-                        >= 0 }
-                      { \int_set:Nn \l_@@_sm_f_int {##1} }
-                  }
-              }
+            \int_compare_p:nNn { \l_@@_sm_to_int - \l_@@_sm_from_int }
+              < { 200 }
           }
-        \tc_object_put:nV { total } \l_@@_sm_tot_tl
-        \tl_clear:N \l_@@_sm_val_tl
-        \seq_map_inline:Nn \l_@@_sm_ps_seq
+      }
+    \seq_clear:N \l_@@_sm_part_seq
+    \tl_set:Nn \l_@@_sm_total_tl { {n}{0}{1} }
+    \int_step_inline:nnn \l_@@_sm_from_int \l_@@_sm_to_int
+      {
+        \tc_object_if_ok:T
           {
-            \tl_if_empty:NF \l_@@_sm_val_tl
-              { \tl_put_right:Nn \l_@@_sm_val_tl { , } }
-            \tl_put_right:Ne \l_@@_sm_val_tl
-              { \tc_value_val:nn { rat } {##1} }
+            \@@_sm_add:n {##1}
+            \int_compare:nNnT { ##1 - \l_@@_sm_from_int } < { 30 }
+              { \seq_put_right:NV \l_@@_sm_part_seq \l_@@_sm_total_tl }
           }
-        \tc_object_put:nV { partials } \l_@@_sm_val_tl
-        \tc_object_put:ne { found-index }
-          { \int_use:N \l_@@_sm_f_int }
+      }
+    \tc_x_put:nn { total } { \l_@@_sm_total_tl }
+    \tc_x_put_seq:nN { partials } \l_@@_sm_part_seq
+    \@@_sm_steps:
+    \@@_sm_threshold:
+  }
+\cs_new_protected:Npn \@@_sm_add:n #1
+  {
+    \bool_if:NTF \l_@@_sm_exact_bool
+      { \@@_at:VnN \l_@@_sm_tree_tl {#1} \l_@@_sm_term_tl }
+      { \@@_far_at:VnN \l_@@_sm_tree_tl {#1} \l_@@_sm_term_tl }
+    \tl_set:Ne \l_@@_sm_total_tl
+      { \tc_x_add:nn \l_@@_sm_total_tl \l_@@_sm_term_tl }
+    \@@_value:N \l_@@_sm_total_tl
+  }
+%    \end{macrocode}
+%
+% The first and last terms, and the closed form at the last index.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_sm_steps:
+  {
+    \seq_clear:N \l_@@_step_seq
+    \tl_if_empty:NF \l_@@_sh_closed_tl
+      {
+        \@@_step:n { S_n ~ = ~ \@@_index_text:V \l_@@_sh_closed_tl }
+      }
+    \@@_step:n
+      {
+        S_ \int_use:N \l_@@_sm_to_int \c_space_tl = ~
+        \int_compare:nNnTF { \l_@@_sm_to_int - \l_@@_sm_from_int } < { 6 }
+          {
+            \int_step_function:nnN \l_@@_sm_from_int \l_@@_sm_to_int
+              \@@_sm_shown:n
+          }
+          {
+            \int_step_function:nnN \l_@@_sm_from_int { \l_@@_sm_from_int + 2 }
+              \@@_sm_shown:n
+            \c_space_tl + ~ ... \@@_sm_shown:n \l_@@_sm_to_int
+          }
+        \c_space_tl = ~ \tc_x_show:V \l_@@_sm_total_tl
+      }
+    \@@_put_steps:
+  }
+\cs_new:Npn \@@_sm_shown:n #1
+  {
+    \int_compare:nNnF {#1} = \l_@@_sm_from_int { ~ + ~ }
+    \@@_in_brackets:e
+      { \tc_tree_subst:Vne \l_@@_sm_tree_tl { n } { \tc_x_int:n {#1} } }
+  }
+\cs_new_protected:Npn \@@_sm_threshold:
+  {
+    \tc_x_key:nnN { threshold } { } \l_@@_sm_goal_tl
+    \tl_if_empty:NF \l_@@_sm_goal_tl
+      {
+        \tl_set:Nn \l_@@_sm_total_tl { {n}{0}{1} }
+        \bool_set_false:N \l_@@_sm_exact_bool
+        \int_set_eq:NN \l_@@_sm_int \l_@@_sm_from_int
+        \bool_set_false:N \l_@@_sh_bool
+        \int_step_inline:nn { 1000 }
+          { \bool_if:NF \l_@@_sh_bool { \@@_sm_reach: } }
+      }
+  }
+\cs_new_protected:Npn \@@_sm_reach:
+  {
+    \tc_object_if_ok:T { \@@_sm_add:n \l_@@_sm_int }
+    \fp_compare:nNnTF { \tc_x_fp:V \l_@@_sm_total_tl + 1e-12 }
+      < { \tc_x_fp:V \l_@@_sm_goal_tl }
+      { \int_incr:N \l_@@_sm_int }
+      {
+        \bool_set_true:N \l_@@_sh_bool
+        \tc_object_put:ne { found-index } { \int_use:N \l_@@_sm_int }
       }
   }
 %</code>

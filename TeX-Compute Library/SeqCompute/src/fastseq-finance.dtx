@@ -4,209 +4,611 @@
 %
 % \begin{documentation}
 %
-% \section{Finance: simple, compound, annuity, and loan}
+% \section{Money over time}
 %
-% A |Finance| computes exact future/present values, interest, periodic
-% payment, and balance schedules using \pkg{tccore} rationals.
-%
-% \begin{function}{\fastseq_finance_define:}
-%   \begin{syntax}
-%     \cs{fastseq_finance_define:}
-%   \end{syntax}
-%   Stores |kind|, |principal|, |rate|, |periods|, and |payment|.
-%   Not expandable.
-% \end{function}
-%
-% \begin{function}{\fastseq_finance_solve:}
-%   \begin{syntax}
-%     \cs{fastseq_finance_solve:}
-%   \end{syntax}
-%   Computes |future-value|, |present-value|, |interest|, |payment|,
-%   and |schedule|. Not expandable.
-% \end{function}
+% Simple and compound interest, regular deposits and withdrawals, loans, and
+% the goals that go with them. One period of the problem is a |period-unit|;
+% the rate belongs to a |rate-unit|. Interest joins the money after each
+% |compounding|, which is each period if nothing is said.
 %
 % \end{documentation}
 %
 % \begin{implementation}
 %
-% \section{Finance}
+% \section{Money over time}
 %
 %    \begin{macrocode}
 %<*code>
 %<@@=fastseq>
-\tl_new:N \l_@@_fn_kind_tl
-\tl_new:N \l_@@_fn_p_tl
-\tl_new:N \l_@@_fn_r_tl
-\tl_new:N \l_@@_fn_n_tl
-\tl_new:N \l_@@_fn_nr_tl
-\tl_new:N \l_@@_fn_pmt_tl
-\tl_new:N \l_@@_fn_fv_tl
-\tl_new:N \l_@@_fn_bal_tl
-\tl_new:N \l_@@_fn_opr_tl
-\tl_new:N \l_@@_fn_fac_tl
-\tl_new:N \l_@@_fn_one_tl
-\tl_new:N \l_@@_fn_tmp_tl
-\tl_new:N \l_@@_fn_den_tl
-\seq_new:N \l_@@_fn_sch_seq
-\int_new:N \l_@@_fn_n_int
-\cs_new_protected:Npn \@@_fn_read_rat:nnN #1#2#3
-  {
-    \tl_set:Ne #3 { \tc_object_item:n {#1} }
-    \tl_if_blank:VTF #3
-      { \tl_set:Nn #3 { {#2} { 1 } } }
-      {
-        \exp_args:NnV \tc_value_read:nnNTF { rat } #3 #3
-          { }
-          { \tc_object_fail:nnn { bad-input } {#1} {#1} }
-      }
-  }
-\cs_new_protected:Npn \@@_fn_simple:
-  {
-    \tl_set:Ne \l_@@_fn_tmp_tl
-      { \tc_rat_mul:VV \l_@@_fn_r_tl \l_@@_fn_nr_tl }
-    \tl_set:Ne \l_@@_fn_tmp_tl
-      { \tc_rat_add:VV \l_@@_fn_one_tl \l_@@_fn_tmp_tl }
-    \tl_set:Ne \l_@@_fn_fv_tl
-      { \tc_rat_mul:VV \l_@@_fn_p_tl \l_@@_fn_tmp_tl }
-    \int_step_inline:nn { \l_@@_fn_n_int }
-      {
-        \tl_set:Ne \l_@@_fn_tmp_tl { \tc_rat_norm:ee {##1} { 1 } }
-        \tl_set:Ne \l_@@_fn_tmp_tl
-          { \tc_rat_mul:VV \l_@@_fn_r_tl \l_@@_fn_tmp_tl }
-        \tl_set:Ne \l_@@_fn_tmp_tl
-          { \tc_rat_add:VV \l_@@_fn_one_tl \l_@@_fn_tmp_tl }
-        \seq_put_right:Ne \l_@@_fn_sch_seq
-          { \tc_rat_mul:VV \l_@@_fn_p_tl \l_@@_fn_tmp_tl }
-      }
-  }
-\cs_new_protected:Npn \@@_fn_compound:
-  {
-    \tl_set_eq:NN \l_@@_fn_bal_tl \l_@@_fn_p_tl
-    \int_step_inline:nn { \l_@@_fn_n_int }
-      {
-        \tl_set:Ne \l_@@_fn_bal_tl
-          { \tc_rat_mul:VV \l_@@_fn_bal_tl \l_@@_fn_opr_tl }
-        \seq_put_right:NV \l_@@_fn_sch_seq \l_@@_fn_bal_tl
-      }
-    \tl_set_eq:NN \l_@@_fn_fv_tl \l_@@_fn_bal_tl
-  }
-\cs_new_protected:Npn \@@_fn_annuity:
-  {
-    \tl_set:Nn \l_@@_fn_bal_tl { { 0 } { 1 } }
-    \int_step_inline:nn { \l_@@_fn_n_int }
-      {
-        \tl_set:Ne \l_@@_fn_tmp_tl
-          { \tc_rat_mul:VV \l_@@_fn_bal_tl \l_@@_fn_opr_tl }
-        \tl_set:Ne \l_@@_fn_bal_tl
-          { \tc_rat_add:VV \l_@@_fn_tmp_tl \l_@@_fn_pmt_tl }
-        \seq_put_right:NV \l_@@_fn_sch_seq \l_@@_fn_bal_tl
-      }
-    \tl_set_eq:NN \l_@@_fn_fv_tl \l_@@_fn_bal_tl
-  }
-\cs_new_protected:Npn \@@_fn_loan:
-  {
-    \int_compare:nNnTF { \l_@@_fn_n_int } = { 0 }
-      { \tl_set:Nn \l_@@_fn_pmt_tl { { 0 } { 1 } } }
-      {
-        \tc_rat_if_zero:VTF \l_@@_fn_r_tl
-          {
-            \tl_set:Ne \l_@@_fn_pmt_tl
-              { \tc_rat_div:VV \l_@@_fn_p_tl \l_@@_fn_nr_tl }
-          }
-          {
-            \tl_set:Ne \l_@@_fn_fac_tl
-              { \tc_rat_pow:Vn \l_@@_fn_opr_tl { \int_use:N \l_@@_fn_n_int } }
-            \tl_set:Ne \l_@@_fn_tmp_tl
-              { \tc_rat_mul:VV \l_@@_fn_p_tl \l_@@_fn_r_tl }
-            \tl_set:Ne \l_@@_fn_tmp_tl
-              { \tc_rat_mul:VV \l_@@_fn_tmp_tl \l_@@_fn_fac_tl }
-            \tl_set:Ne \l_@@_fn_den_tl
-              { \tc_rat_sub:VV \l_@@_fn_fac_tl \l_@@_fn_one_tl }
-            \tl_set:Ne \l_@@_fn_pmt_tl
-              { \tc_rat_div:VV \l_@@_fn_tmp_tl \l_@@_fn_den_tl }
-          }
-      }
-    \tl_set:Ne \l_@@_fn_fv_tl
-      { \tc_rat_mul:VV \l_@@_fn_pmt_tl \l_@@_fn_nr_tl }
-    \tl_set_eq:NN \l_@@_fn_bal_tl \l_@@_fn_p_tl
-    \int_step_inline:nn { \l_@@_fn_n_int }
-      {
-        \tl_set:Ne \l_@@_fn_tmp_tl
-          { \tc_rat_mul:VV \l_@@_fn_bal_tl \l_@@_fn_opr_tl }
-        \tl_set:Ne \l_@@_fn_bal_tl
-          { \tc_rat_sub:VV \l_@@_fn_tmp_tl \l_@@_fn_pmt_tl }
-        \seq_put_right:NV \l_@@_fn_sch_seq \l_@@_fn_bal_tl
-      }
-  }
-\cs_new_protected:Npn \fastseq_finance_define:
-  {
-    \tc_key_get:nN { kind } \l_@@_fn_kind_tl
-    \tc_object_put:nV { kind } \l_@@_fn_kind_tl
-    \tc_key_if_given:nT { principal }
-      {
-        \tc_key_get:nN { principal } \l_@@_fn_p_tl
-        \tc_object_put:nV { principal } \l_@@_fn_p_tl
-      }
-    \tc_key_if_given:nT { rate }
-      {
-        \tc_key_get:nN { rate } \l_@@_fn_r_tl
-        \tc_object_put:nV { rate } \l_@@_fn_r_tl
-      }
-    \tc_key_if_given:nT { periods }
-      {
-        \tc_key_get:nN { periods } \l_@@_fn_n_tl
-        \tc_object_put:nV { periods } \l_@@_fn_n_tl
-      }
-    \tc_key_if_given:nT { payment }
-      {
-        \tc_key_get:nN { payment } \l_@@_fn_pmt_tl
-        \tc_object_put:nV { payment } \l_@@_fn_pmt_tl
-      }
-  }
+\str_new:N \l_@@_fi_kind_str
+\str_new:N \l_@@_fi_comp_str
+\str_new:N \l_@@_fi_method_str
+\tl_new:N \l_@@_fi_start_tl
+\tl_new:N \l_@@_fi_rate_tl
+\tl_new:N \l_@@_fi_goal_tl
+\tl_new:N \l_@@_fi_pay_tl
+\tl_new:N \l_@@_fi_unit_tl
+\tl_new:N \l_@@_fi_fall_tl
+\tl_new:N \l_@@_fi_one_tl
+\tl_new:N \l_@@_fi_year_tl
+\tl_new:N \l_@@_fi_now_tl
+\tl_new:N \l_@@_fi_gain_tl
+\tl_new:N \l_@@_fi_due_tl
+\tl_new:N \l_@@_fi_power_tl
+\tl_new:N \l_@@_fi_a_tl
+\tl_new:N \l_@@_fi_b_tl
+\tl_new:N \l_@@_fi_sum_tl
+\int_new:N \l_@@_fi_count_int
+\int_new:N \l_@@_fi_base_int
+\int_new:N \l_@@_fi_per_int
+\int_new:N \l_@@_fi_comp_int
+\int_new:N \l_@@_fi_times_int
+\int_new:N \l_@@_fi_int
+\bool_new:N \l_@@_fi_begin_bool
+\bool_new:N \l_@@_fi_go_bool
+\bool_new:N \l_@@_fi_goal_bool
+\seq_new:N \l_@@_fi_row_seq
+\seq_new:N \l_@@_fi_seq
+\int_const:Nn \c_@@_fi_most_int { 1200 }
+\int_const:Nn \c_@@_fi_exact_int { 24 }
+\cs_new_protected:Npn \fastseq_finance_define: { \tc_object_copy: }
 \cs_new_protected:Npn \fastseq_finance_solve:
   {
-    \tl_set:Nn \l_@@_fn_one_tl { { 1 } { 1 } }
-    \tl_set:Ne \l_@@_fn_kind_tl { \tc_object_item:n { kind } }
-    \@@_fn_read_rat:nnN { principal } { 0 } \l_@@_fn_p_tl
-    \@@_fn_read_rat:nnN { rate } { 0 } \l_@@_fn_r_tl
-    \@@_fn_read_rat:nnN { payment } { 0 } \l_@@_fn_pmt_tl
-    \@@_ls_count:nnN { periods } { 1 } \l_@@_fn_n_int
-    \tl_set:Ne \l_@@_fn_nr_tl
-      { \tc_rat_norm:ee { \int_use:N \l_@@_fn_n_int } { 1 } }
-    \tl_set:Ne \l_@@_fn_opr_tl
-      { \tc_rat_add:VV \l_@@_fn_one_tl \l_@@_fn_r_tl }
-    \seq_clear:N \l_@@_fn_sch_seq
-    \str_case:VnF \l_@@_fn_kind_tl
+    \bool_set_false:N \l_tc_x_decimal_bool
+    \tc_x_put_none:n
       {
-        { simple } { \@@_fn_simple: }
-        { compound } { \@@_fn_compound: }
-        { annuity } { \@@_fn_annuity: }
-        { loan } { \@@_fn_loan: }
+        future-value , present-value , interest , deposit , real-value ,
+        found-periods , found-rate , schedule , effective-rate , total-paid ,
+        first-payment , last-payment , steps
       }
-      { \tc_object_fail:nnn { bad-input } { } { kind } }
-    \tc_object_put:nV { future-value } \l_@@_fn_fv_tl
-    \tc_object_put:nV { present-value } \l_@@_fn_p_tl
-    \str_if_eq:VnTF \l_@@_fn_kind_tl { annuity }
+    \seq_clear:N \l_@@_step_seq
+    \seq_clear:N \l_@@_fi_row_seq
+    \@@_fi_open:
+    \tc_object_if_ok:T { \@@_fi_goal: }
+    \tc_object_if_ok:T { \bool_if:NT \l_@@_fi_go_bool { \@@_fi_run: } }
+    \tc_object_if_ok:T { \@@_fill:n { payment } }
+  }
+\cs_new_protected:Npn \@@_fi_run:
+  {
+    \@@_fi_period:
+    \tc_object_if_ok:T
       {
-        \tl_set:Ne \l_@@_fn_tmp_tl
-          { \tc_rat_mul:VV \l_@@_fn_pmt_tl \l_@@_fn_nr_tl }
-        \tc_object_put:ne { interest }
-          { \tc_rat_sub:VV \l_@@_fn_fv_tl \l_@@_fn_tmp_tl }
+        \str_case:VnF \l_@@_fi_kind_str
+          {
+            { simple } { \@@_fi_simple: }
+            { compound } { \@@_fi_compound: }
+            { savings } { \@@_fi_savings: }
+            { savings-goal } { \@@_fi_savings: }
+          }
+          { \@@_fi_repay: }
+      }
+    \tc_object_if_ok:T { \@@_fi_put: }
+  }
+%    \end{macrocode}
+%
+% \subsection{Reading}
+%    \begin{macrocode}
+\cs_new:Npn \@@_fi_months:n #1
+  {
+    \str_case:nn {#1}
+      {
+        { year } { 12 } { half-year } { 6 } { quarter } { 3 } { month } { 1 }
+      }
+  }
+\cs_generate_variant:Nn \@@_fi_months:n { V }
+\cs_new_protected:Npn \@@_fi_choice:nnN #1#2#3
+  {
+    \tc_item_get:nN {#1} \l_@@_part_tl
+    \tl_if_empty:NT \l_@@_part_tl { \tl_set:Ne \l_@@_part_tl {#2} }
+    \str_set:NV #3 \l_@@_part_tl
+  }
+\cs_new_protected:Npn \@@_fi_money:nN #1#2
+  {
+    \tc_x_key:nnN {#1} { } #2
+    \tl_if_empty:NF #2
+      {
+        \int_compare:nNnT { \tc_x_sign:V #2 } < { 0 }
+          {
+            \tc_item_get:nN {#1} \l_@@_part_tl
+            \tc_object_bad:Vn \l_@@_part_tl { seq-money }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_fi_open:
+  {
+    \@@_fi_choice:nnN { kind } { } \l_@@_fi_kind_str
+    \@@_fi_choice:nnN { rate-unit } { year } \l_@@_fi_comp_str
+    \int_set:Nn \l_@@_fi_base_int { \@@_fi_months:V \l_@@_fi_comp_str }
+    \@@_fi_choice:nnN { period-unit } { \l_@@_fi_comp_str }
+      \l_@@_fi_comp_str
+    \int_set:Nn \l_@@_fi_per_int { \@@_fi_months:V \l_@@_fi_comp_str }
+    \@@_fi_choice:nnN { compounding } { \l_@@_fi_comp_str }
+      \l_@@_fi_comp_str
+    \@@_fi_choice:nnN { method } { equal-payment } \l_@@_fi_method_str
+    \@@_fi_choice:nnN { timing } { end } \l_@@_names_str
+    \bool_set:Nn \l_@@_fi_begin_bool
+      { \str_if_eq_p:Vn \l_@@_names_str { start } }
+    \@@_fi_money:nN { principal } \l_@@_fi_start_tl
+    \@@_fi_money:nN { rate } \l_@@_fi_rate_tl
+    \@@_fi_money:nN { threshold } \l_@@_fi_goal_tl
+    \str_if_eq:VnTF \l_@@_fi_kind_str { annuity }
+      { \@@_fi_money:nN { withdraw } \l_@@_fi_pay_tl }
+      { \@@_fi_money:nN { payment } \l_@@_fi_pay_tl }
+    \@@_fi_money:nN { round-to } \l_@@_fi_unit_tl
+    \@@_fi_money:nN { inflation } \l_@@_fi_fall_tl
+    \int_zero:N \l_@@_fi_count_int
+    \tc_item_get:nN { periods } \l_@@_part_tl
+    \tl_if_empty:NF \l_@@_part_tl
+      {
+        \@@_whole:nnnnN { periods } { } { 1 } \c_@@_fi_most_int
+          \l_@@_fi_count_int
+      }
+    \tc_object_if_ok:T { \@@_fi_compounding: }
+  }
+%    \end{macrocode}
+%
+% The number of times that interest joins the money within one period; $0$
+% stands for |continuous|.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fi_compounding:
+  {
+    \int_set:Nn \l_@@_fi_times_int { 1 }
+    \str_if_in:NnT \l_@@_fi_kind_str { compound }
+      {
+        \str_if_eq:VnTF \l_@@_fi_comp_str { continuous }
+          { \int_zero:N \l_@@_fi_times_int }
+          {
+            \int_set:Nn \l_@@_fi_comp_int
+              { \@@_fi_months:V \l_@@_fi_comp_str }
+            \int_compare:nNnTF
+              { \int_mod:nn \l_@@_fi_per_int \l_@@_fi_comp_int } = { 0 }
+              {
+                \int_set:Nn \l_@@_fi_times_int
+                  { \l_@@_fi_per_int / \l_@@_fi_comp_int }
+              }
+              { \tc_object_bad:Vn \l_@@_fi_comp_str { seq-compounding } }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{One period}
+% A power of $1$ plus a rate; it is exact while the exponent is small.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fi_grow:nnN #1#2#3
+  {
+    \tl_set:Ne #3 { \tc_x_add:nn { {n}{1}{1} } {#1} }
+    \bool_lazy_and:nnTF
+      { \str_if_eq_p:ee { \tl_head:N #3 } { n } }
+      { \int_compare_p:nNn {#2} < { \c_@@_fi_exact_int + 1 } }
+      {
+        \tl_set:Ne #3
+          { \exp_args:NVe \tc_tree_pow:nn #3 { \tc_x_int:n {#2} } }
+        \tc_x_tidy:N #3
       }
       {
-        \tc_object_put:ne { interest }
-          { \tc_rat_sub:VV \l_@@_fn_fv_tl \l_@@_fn_p_tl }
+        \tl_set:Ne #3
+          { {x} { \fp_eval:n { ( \tc_x_fp:V #3 ) ^ \int_eval:n {#2} } } { } }
       }
-    \tc_object_put:nV { payment } \l_@@_fn_pmt_tl
-    \tl_clear:N \l_@@_fn_tmp_tl
-    \seq_map_inline:Nn \l_@@_fn_sch_seq
+  }
+%    \end{macrocode}
+%
+% The rate of one compounding, or of one period without it.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fi_rate_of:nN #1#2
+  {
+    \tl_set:Ne #2
       {
-        \tl_if_empty:NF \l_@@_fn_tmp_tl
-          { \tl_put_right:Nn \l_@@_fn_tmp_tl { , } }
-        \tl_put_right:Ne \l_@@_fn_tmp_tl
-          { \tc_value_val:nn { rat } {##1} }
+        \tc_x_mul:nn \l_@@_fi_rate_tl
+          {
+            \tc_x_rat:nn { \int_eval:n {#1} }
+              { \int_use:N \l_@@_fi_base_int }
+          }
       }
-    \tc_object_put:nV { schedule } \l_@@_fn_tmp_tl
+  }
+\cs_new_protected:Npn \@@_fi_exp:nN #1#2
+  {
+    \tl_set:Ne #2
+      { {x} { \fp_eval:n { exp( \tc_x_fp:V \l_@@_fi_rate_tl * #1 ) } } { } }
+  }
+\cs_new_protected:Npn \@@_fi_period:
+  {
+    \int_case:nnF \l_@@_fi_times_int
+      {
+        { 0 }
+          {
+            \@@_fi_exp:nN { \l_@@_fi_per_int / \l_@@_fi_base_int }
+              \l_@@_fi_one_tl
+            \tl_set:Ne \l_@@_fi_one_tl
+              { \tc_x_sub:nn \l_@@_fi_one_tl { {n}{1}{1} } }
+            \@@_fi_exp:nN { 12 / \l_@@_fi_base_int } \l_@@_fi_year_tl
+          }
+      }
+      { \@@_fi_period_steps: }
+    \str_if_eq:VnTF \l_@@_fi_kind_str { simple }
+      { \@@_fi_rate_of:nN { 12 } \l_@@_fi_year_tl }
+      {
+        \tl_set:Ne \l_@@_fi_year_tl
+          { \tc_x_sub:nn \l_@@_fi_year_tl { {n}{1}{1} } }
+      }
+    \tc_x_put:nn { effective-rate } { \l_@@_fi_year_tl }
+    \bool_lazy_and:nnT
+      { \int_compare_p:nNn \l_@@_fi_count_int > \c_@@_fi_exact_int }
+      { ! \str_if_eq_p:Vn \l_@@_fi_kind_str { compound } }
+      {
+        \tl_set:Ne \l_@@_fi_one_tl
+          { {x} { \tc_x_fp:V \l_@@_fi_one_tl } { } }
+      }
+  }
+\cs_new_protected:Npn \@@_fi_period_steps:
+  {
+    \int_set:Nn \l_@@_fi_comp_int { \l_@@_fi_per_int / \l_@@_fi_times_int }
+    \@@_fi_rate_of:nN \l_@@_fi_comp_int \l_@@_fi_a_tl
+    \int_compare:nNnTF
+      { \int_mod:nn { 12 } \l_@@_fi_comp_int } = { 0 }
+      {
+        \@@_fi_grow:nnN \l_@@_fi_a_tl { 12 / \l_@@_fi_comp_int }
+          \l_@@_fi_year_tl
+      }
+      { \tl_set:Nn \l_@@_fi_year_tl { {n}{1}{1} } }
+    \int_compare:nNnTF \l_@@_fi_times_int = { 1 }
+      { \tl_set_eq:NN \l_@@_fi_one_tl \l_@@_fi_a_tl }
+      {
+        \@@_fi_grow:nnN \l_@@_fi_a_tl \l_@@_fi_times_int \l_@@_fi_one_tl
+        \tl_set:Ne \l_@@_fi_one_tl
+          { \tc_x_sub:nn \l_@@_fi_one_tl { {n}{1}{1} } }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Rows}
+% Halves go up. Without |round-to| nothing changes.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fi_whole:N #1
+  {
+    \bool_lazy_or:nnF
+      { \tl_if_empty_p:N \l_@@_fi_unit_tl }
+      { \@@_if_zero_p:V \l_@@_fi_unit_tl }
+      {
+        \tl_set:Ne #1 { \tc_x_div:nn #1 \l_@@_fi_unit_tl }
+        \tl_set:Ne #1
+          {
+            \tc_x_mul:nn \l_@@_fi_unit_tl
+              {
+                {n}
+                {
+                  \fp_to_int:n
+                    {
+                      sign( \tc_x_fp:V #1 )
+                      * floor( abs( \tc_x_fp:V #1 ) + 0.5 )
+                    }
+                }
+                { 1 }
+              }
+          }
+      }
+    \tc_x_tidy:N #1
+  }
+%    \end{macrocode}
+%
+% After many rows the balance is a decimal.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fi_soften:n #1
+  {
+    \int_compare:nNnT {#1} > \c_@@_fi_exact_int
+      {
+        \tl_set:Ne \l_@@_fi_now_tl
+          { {x} { \tc_x_fp:V \l_@@_fi_now_tl } { } }
+      }
+  }
+%    \end{macrocode}
+%
+% The balance goes from \cs[no-index]{l_@@_fi_now_tl} with the change |#1|
+% to the next one. A row is the balance, the change, the interest, and the
+% balance after them.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fi_enter:n #1
+  {
+    \tl_set:Ne \l_@@_fi_gain_tl
+      {
+        \tc_x_mul:nn \l_@@_fi_one_tl
+          {
+            \bool_if:NTF \l_@@_fi_begin_bool
+              { \tc_x_add:nn \l_@@_fi_now_tl {#1} }
+              { \exp_not:V \l_@@_fi_now_tl }
+          }
+      }
+    \@@_fi_whole:N \l_@@_fi_gain_tl
+    \@@_fi_enter:nV {#1} \l_@@_fi_gain_tl
+  }
+\cs_generate_variant:Nn \@@_fi_enter:n { V , e }
+\cs_new_protected:Npn \@@_fi_enter:nn #1#2
+  {
+    \tl_set:Ne \l_@@_fi_a_tl
+      { \tc_x_add:nn \l_@@_fi_now_tl { \tc_x_add:nn {#1} {#2} } }
+    \tc_x_tidy:N \l_@@_fi_a_tl
+    \seq_put_right:Ne \l_@@_fi_row_seq
+      {
+        { \exp_not:V \l_@@_fi_now_tl } { \exp_not:n {#1} }
+        { \exp_not:n {#2} } { \exp_not:V \l_@@_fi_a_tl }
+      }
+    \tl_set_eq:NN \l_@@_fi_now_tl \l_@@_fi_a_tl
+  }
+\cs_generate_variant:Nn \@@_fi_enter:nn { nV , ee }
+%    \end{macrocode}
+%
+% The last row of a loan: all that is left is paid.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fi_due:
+  {
+    \tl_set:Nn \l_@@_fi_gain_tl { {n}{0}{1} }
+    \bool_if:NF \l_@@_fi_begin_bool
+      {
+        \tl_set:Ne \l_@@_fi_gain_tl
+          { \tc_x_mul:nn \l_@@_fi_now_tl \l_@@_fi_one_tl }
+        \@@_fi_whole:N \l_@@_fi_gain_tl
+      }
+    \tl_set:Ne \l_@@_fi_due_tl
+      { \tc_x_add:nn \l_@@_fi_now_tl \l_@@_fi_gain_tl }
+    \tc_x_tidy:N \l_@@_fi_due_tl
+  }
+\cs_new:Npn \@@_fi_minus:n #1 { \tc_x_mul:nn { {n}{-1}{1} } {#1} }
+\cs_new_protected:Npn \@@_fi_settle:
+  {
+    \@@_fi_enter:ee { \@@_fi_minus:n \l_@@_fi_due_tl }
+      { \exp_not:V \l_@@_fi_gain_tl }
+  }
+%    \end{macrocode}
+%
+% \subsection{One sum of money}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fi_simple:
+  {
+    \int_step_inline:nn \l_@@_fi_count_int
+      {
+        \tl_set_eq:NN \l_@@_fi_now_tl \l_@@_fi_start_tl
+        \tl_set:Ne \l_@@_fi_gain_tl
+          {
+            \tc_x_mul:nn \l_@@_fi_start_tl
+              { \tc_x_mul:nn \l_@@_fi_one_tl { \tc_x_int:n {##1} } }
+          }
+        \@@_fi_whole:N \l_@@_fi_gain_tl
+        \@@_fi_enter:nV { {n}{0}{1} } \l_@@_fi_gain_tl
+      }
+    \@@_fi_rate_of:nN \l_@@_fi_per_int \l_@@_fi_b_tl
+    \@@_step:n
+      {
+        \tc_x_show:V \l_@@_fi_start_tl \c_space_tl * ~ ( 1 ~ + ~
+        \tc_x_show:V \l_@@_fi_b_tl \c_space_tl * ~
+        \int_use:N \l_@@_fi_count_int ) ~ = ~ \tc_x_show:V \l_@@_fi_now_tl
+      }
+  }
+\cs_new_protected:Npn \@@_fi_compound:
+  {
+    \tl_set_eq:NN \l_@@_fi_now_tl \l_@@_fi_start_tl
+    \bool_set_false:N \l_@@_fi_begin_bool
+    \int_step_inline:nn \l_@@_fi_count_int
+      {
+        \@@_fi_soften:n { ##1 * \int_max:nn { 1 } \l_@@_fi_times_int }
+        \@@_fi_enter:n { {n}{0}{1} }
+      }
+    \int_compare:nNnTF \l_@@_fi_times_int = { 0 }
+      {
+        \@@_fi_rate_of:nN { \l_@@_fi_per_int * \l_@@_fi_count_int }
+          \l_@@_fi_b_tl
+        \tl_set:Ne \l_@@_fi_a_tl { exp ( \tc_x_show:V \l_@@_fi_b_tl ) }
+      }
+      {
+        \@@_fi_rate_of:nN \l_@@_fi_comp_int \l_@@_fi_b_tl
+        \tl_set:Ne \l_@@_fi_a_tl
+          {
+            ( 1 ~ + ~ \tc_x_show:V \l_@@_fi_b_tl ) \c_circumflex_str
+            \int_eval:n { \l_@@_fi_count_int * \l_@@_fi_times_int }
+          }
+      }
+    \@@_step:n
+      {
+        \tc_x_show:V \l_@@_fi_start_tl \c_space_tl * ~ \l_@@_fi_a_tl
+        \c_space_tl = ~ \tc_x_show:V \l_@@_fi_now_tl
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{A goal}
+% One of the first money, the rate and the number of periods is missing.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fi_goal:
+  {
+    \bool_set_true:N \l_@@_fi_go_bool
+    \bool_set_false:N \l_@@_fi_goal_bool
+    \str_case:Vn \l_@@_fi_kind_str
+      {
+        { simple-goal } { \@@_fi_goal:n { simple } }
+        { compound-goal } { \@@_fi_goal:n { compound } }
+      }
+  }
+\cs_new_protected:Npn \@@_fi_goal:n #1
+  {
+    \str_set:Nn \l_@@_fi_kind_str {#1}
+    \bool_set_true:N \l_@@_fi_goal_bool
+    \int_zero:N \l_@@_fi_int
+    \tl_if_empty:NT \l_@@_fi_start_tl { \int_incr:N \l_@@_fi_int }
+    \tl_if_empty:NT \l_@@_fi_rate_tl { \int_incr:N \l_@@_fi_int }
+    \int_compare:nNnT \l_@@_fi_count_int = { 0 } { \int_incr:N \l_@@_fi_int }
+    \int_compare:nNnTF \l_@@_fi_int = { 1 }
+      {
+        \int_compare:nNnTF \l_@@_fi_count_int = { 0 }
+          { \@@_fi_goal_count: }
+          {
+            \tl_if_empty:NTF \l_@@_fi_start_tl
+              { \@@_fi_goal_start: } { \@@_fi_goal_rate: }
+          }
+      }
+      { \tc_object_bad:nn { principal,~rate,~periods } { seq-one-missing } }
+  }
+%    \end{macrocode}
+%
+% How many times the first money after |#1| periods.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fi_factor:n #1
+  {
+    \int_compare:nNnTF \l_@@_fi_times_int = { 0 }
+      {
+        \@@_fi_exp:nN { #1 * \l_@@_fi_per_int / \l_@@_fi_base_int }
+          \l_@@_fi_power_tl
+      }
+      {
+        \str_if_eq:VnTF \l_@@_fi_kind_str { simple }
+          {
+            \@@_fi_rate_of:nN { #1 * \l_@@_fi_per_int } \l_@@_fi_power_tl
+            \tl_set:Ne \l_@@_fi_power_tl
+              { \tc_x_add:nn { {n}{1}{1} } \l_@@_fi_power_tl }
+          }
+          {
+            \@@_fi_rate_of:nN { \l_@@_fi_per_int / \l_@@_fi_times_int }
+              \l_@@_fi_a_tl
+            \@@_fi_grow:nnN \l_@@_fi_a_tl { #1 * \l_@@_fi_times_int }
+              \l_@@_fi_power_tl
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_fi_goal_start:
+  {
+    \@@_fi_factor:n \l_@@_fi_count_int
+    \tl_set:Ne \l_@@_fi_start_tl
+      { \tc_x_div:nn \l_@@_fi_goal_tl \l_@@_fi_power_tl }
+    \tc_x_tidy:N \l_@@_fi_start_tl
+  }
+%    \end{macrocode}
+%
+% The first money must not be zero.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fi_goal_money:
+  {
+    \@@_if_zero:VT \l_@@_fi_start_tl
+      { \tc_object_bad:nn { principal ~ = ~ 0 } { seq-goal } }
+  }
+\cs_new_protected:Npn \@@_fi_goal_count:
+  {
+    \@@_fi_goal_money:
+    \tc_object_if_ok:T
+      {
+        \fp_compare:nNnTF { \tc_x_fp:V \l_@@_fi_goal_tl }
+          > { \tc_x_fp:V \l_@@_fi_start_tl }
+          { \@@_fi_goal_search: }
+          {
+            \tc_object_put:nn { found-periods } { 0 }
+            \bool_set_false:N \l_@@_fi_go_bool
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_fi_goal_search:
+  {
+    \tl_set:Ne \l_@@_fi_b_tl
+      {
+        \fp_eval:n
+          {
+            \tc_x_fp:V \l_@@_fi_goal_tl / ( \tc_x_fp:V \l_@@_fi_start_tl )
+            * ( 1 - 1e-12 )
+          }
+      }
+    \@@_if_zero:VF \l_@@_fi_rate_tl
+      {
+        \int_step_inline:nn \c_@@_fi_most_int
+          {
+            \int_compare:nNnT \l_@@_fi_count_int = { 0 }
+              {
+                \@@_fi_factor:n {##1}
+                \fp_compare:nNnF { \tc_x_fp:V \l_@@_fi_power_tl }
+                  < \l_@@_fi_b_tl
+                  { \int_set:Nn \l_@@_fi_count_int {##1} }
+              }
+          }
+      }
+    \int_compare:nNnTF \l_@@_fi_count_int = { 0 }
+      {
+        \tc_object_put:nn { found-periods } { infinity }
+        \bool_set_false:N \l_@@_fi_go_bool
+      }
+      {
+        \tc_object_put:ne { found-periods }
+          { \int_use:N \l_@@_fi_count_int }
+      }
+  }
+\cs_new_protected:Npn \@@_fi_goal_rate:
+  {
+    \@@_fi_goal_money:
+    \fp_compare:nNnT { \tc_x_fp:V \l_@@_fi_goal_tl }
+      < { \tc_x_fp:V \l_@@_fi_start_tl }
+      {
+        \tc_item_get:nN { threshold } \l_@@_part_tl
+        \tc_object_bad:Vn \l_@@_part_tl { seq-goal }
+      }
+    \tc_object_if_ok:T
+      {
+        \tl_set:Ne \l_@@_fi_a_tl
+          { \tc_x_div:nn \l_@@_fi_goal_tl \l_@@_fi_start_tl }
+        \int_set:Nn \l_@@_fi_int
+          { \l_@@_fi_count_int * \l_@@_fi_times_int }
+        \str_if_eq:VnT \l_@@_fi_kind_str { simple }
+          { \int_set:Nn \l_@@_fi_int { 1 } }
+        \@@_fi_goal_rate_found:
+        \tc_x_tidy:N \l_@@_fi_rate_tl
+        \tc_x_put:nn { found-rate } { \l_@@_fi_rate_tl }
+      }
+  }
+\cs_new_protected:Npn \@@_fi_goal_rate_found:
+  {
+    \int_case:nnF \l_@@_fi_int
+      {
+        { 0 }
+          {
+            \tl_set:Ne \l_@@_fi_rate_tl
+              {
+                {x}
+                {
+                  \fp_eval:n
+                    {
+                      ln( \tc_x_fp:V \l_@@_fi_a_tl ) * \l_@@_fi_base_int
+                      / ( \l_@@_fi_count_int * \l_@@_fi_per_int )
+                    }
+                }
+                { }
+              }
+          }
+        { 1 } { \@@_fi_goal_rate_put: }
+      }
+      {
+        \tl_set:Ne \l_@@_fi_a_tl
+          {
+            {x}
+            {
+              \fp_eval:n
+                { ( \tc_x_fp:V \l_@@_fi_a_tl ) ^ ( 1 / \l_@@_fi_int ) }
+            }
+            { }
+          }
+        \@@_fi_goal_rate_put:
+      }
+  }
+\cs_new_protected:Npn \@@_fi_goal_rate_put:
+  {
+    \str_if_eq:VnTF \l_@@_fi_kind_str { simple }
+      {
+        \int_set:Nn \l_@@_fi_int
+          { \l_@@_fi_count_int * \l_@@_fi_per_int }
+      }
+      {
+        \int_set:Nn \l_@@_fi_int { \l_@@_fi_per_int / \l_@@_fi_times_int }
+      }
+    \tl_set:Ne \l_@@_fi_rate_tl
+      {
+        \tc_x_mul:nn { \tc_x_sub:nn \l_@@_fi_a_tl { {n}{1}{1} } }
+          {
+            \tc_x_rat:nn { \int_use:N \l_@@_fi_base_int }
+              { \int_use:N \l_@@_fi_int }
+          }
+      }
   }
 %</code>
 %    \end{macrocode}

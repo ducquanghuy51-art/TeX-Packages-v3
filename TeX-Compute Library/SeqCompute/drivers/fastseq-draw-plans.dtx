@@ -1,0 +1,180 @@
+% \iffalse meta-comment
+% Part of fastseq. Typeset through fastseq.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing Plans}
+%
+% The plans side by side as bars, their balances as lines, or a table.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing Plans}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastseq>
+\seq_new:N \l_@@_ld_name_seq
+\seq_new:N \l_@@_ld_value_seq
+\seq_new:N \l_@@_ld_fp_seq
+\seq_new:N \l_@@_ld_run_seq
+\tl_new:N \l_@@_ld_by_tl
+\int_new:N \l_@@_ld_int
+\cs_new_protected:Npn \fastseq_plans_draw:
+  {
+    \@@_view_keys:n { }
+    \tc_item_take:nN { _names } \l_@@_ld_name_seq
+    \tc_key_get:nN { by } \l_@@_ld_by_tl
+    \str_case:VnF \l_tc_chart_view_tl
+      { { table } { \@@_ld_table: } { lines } { \@@_ld_lines: } }
+      { \@@_ld_bars: }
+  }
+%    \end{macrocode}
+%
+% |by| picks the total, the interest or the first payment.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ld_values:
+  {
+    \str_case:VnF \l_@@_ld_by_tl
+      {
+        { interest } { \tc_item_take:nN { _gains } \l_@@_ld_value_seq }
+        { payment } { \@@_ld_payments: }
+      }
+      { \tc_item_take:nN { _totals } \l_@@_ld_value_seq }
+  }
+\cs_new_protected:Npn \@@_ld_payments:
+  {
+    \seq_clear:N \l_@@_ld_value_seq
+    \tc_item_list:nN { plans } \l_@@_ld_run_seq
+    \seq_map_inline:Nn \l_@@_ld_run_seq { \@@_ld_payment:n {##1} }
+  }
+\cs_new_protected:Npn \@@_ld_payment:n #1
+  {
+    \tl_set:Ne \l_@@_view_tl { \tc_store_item:nn {#1} { first-payment } }
+    \str_if_eq:VnT \l_@@_view_tl { undefined }
+      { \tl_set:Ne \l_@@_view_tl { \tc_store_item:nn {#1} { payment } } }
+    \str_if_eq:VnTF \l_@@_view_tl { undefined }
+      { \tc_object_bad:nn {#1} { seq-nothing-to-draw } }
+      {
+        \tc_x_read:VN \l_@@_view_tl \l_@@_view_tl
+        \seq_put_right:NV \l_@@_ld_value_seq \l_@@_view_tl
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Bars}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ld_bars:
+  {
+    \@@_ld_values:
+    \tc_object_if_ok:T
+      {
+        \tc_chart_fps:NN \l_@@_ld_value_seq \l_@@_ld_fp_seq
+        \tc_chart_range:NNN \l_@@_ld_fp_seq \l_tc_chart_ya_fp
+          \l_tc_chart_yb_fp
+        \fp_set:Nn \l_tc_chart_ya_fp { min( 0 , \l_tc_chart_ya_fp ) }
+        \fp_set:Nn \l_tc_chart_yb_fp { max( 0 , \l_tc_chart_yb_fp ) }
+        \tc_chart_columns:n { \seq_count:N \l_@@_ld_fp_seq }
+        \seq_map_indexed_inline:Nn \l_@@_ld_fp_seq
+          {
+            \tc_draw_bar:eeee { chart.series. \tc_chart_colour:n {##1} }
+              { \fp_eval:n { ##1 - 0.3 } } { 0.6 } { \fp_eval:n {##2} }
+          }
+        \tc_draw_axes_chart:n { xy }
+        \seq_map_indexed_inline:Nn \l_@@_ld_fp_seq
+          {
+            \exp_args:Nne \tc_chart_under:nn {##1}
+              { {t} { \seq_item:Nn \l_@@_ld_name_seq {##1} } { } }
+            \tc_chart_over:nne {##1} {##2}
+              { \seq_item:Nn \l_@@_ld_value_seq {##1} }
+          }
+        \tc_draw_end:
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Lines}
+% The balance of each plan, from its first money on.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ld_lines:
+  {
+    \tc_item_list:nN { plans } \l_@@_ld_run_seq
+    \@@_view_reset:n { 0 }
+    \int_zero:N \l_@@_ld_int
+    \seq_map_inline:Nn \l_@@_ld_run_seq
+      {
+        \@@_ld_run:n {##1}
+        \seq_map_function:NN \l_@@_ld_fp_seq \@@_view_reach:n
+        \int_set:Nn \l_@@_ld_int
+          { \int_max:nn \l_@@_ld_int { \seq_count:N \l_@@_ld_fp_seq } }
+      }
+    \fp_set:Nn \l_@@_view_xa_fp { -0.4 }
+    \fp_set:Nn \l_@@_view_xb_fp { \l_@@_ld_int - 0.4 }
+    \int_set:Nn \l_@@_view_skip_int
+      { \int_div_truncate:nn { \l_@@_ld_int + 11 } { 12 } }
+    \@@_view_room:
+    \tc_draw_aspect:n { 0.62 }
+    \@@_view_begin:
+    \int_step_inline:nnnn { 0 } \l_@@_view_skip_int { \l_@@_ld_int - 1 }
+      { \@@_view_text:enn { ( ##1 , 0 ) } { below } { $##1$ } }
+    \seq_map_indexed_inline:Nn \l_@@_ld_run_seq { \@@_ld_line:nn {##1} {##2} }
+    \tc_draw_end:
+  }
+\cs_new_protected:Npn \@@_ld_run:n #1
+  {
+    \tl_set:Nn \l_tc_source_tl {#1}
+    \tc_source_take:nN { _rows } \l_@@_view_row_seq
+    \seq_set_map_e:NNn \l_@@_ld_fp_seq \l_@@_view_row_seq
+      { \tc_x_fp:e { \use_iv:nnnn ##1 } }
+    \seq_put_left:Ne \l_@@_ld_fp_seq
+      {
+        \tc_x_fp:e
+          {
+            \exp_last_unbraced:Ne \use_i:nnnn
+              { \seq_item:Nn \l_@@_view_row_seq { 1 } }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ld_line:nn #1#2
+  {
+    \@@_ld_run:n {#2}
+    \exp_args:Ne \@@_view_join:nN
+      { graph.edge. \tc_chart_colour:n {#1} } \l_@@_ld_fp_seq
+    \seq_map_indexed_inline:Nn \l_@@_ld_fp_seq
+      {
+        \tc_draw_point:eee { point }
+          { ( \int_eval:n { ##1 - 1 } , ##2 ) } { }
+      }
+    \@@_view_text:ene
+      {
+        (
+          \fp_eval:n { \seq_count:N \l_@@_ld_fp_seq - 0.9 } ,
+          \seq_item:Nn \l_@@_ld_fp_seq { -1 }
+        )
+      }
+      { right } { \seq_item:Nn \l_@@_ld_name_seq {#1} }
+  }
+%    \end{macrocode}
+%
+% \subsection{Table}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ld_table:
+  {
+    \tc_chart_tab_new:n { 2.6 }
+    \seq_clear:N \l_@@_ld_value_seq
+    \seq_map_inline:Nn \l_@@_ld_name_seq
+      { \seq_put_right:Nn \l_@@_ld_value_seq { {t}{##1}{ } } }
+    \tc_chart_tab_line:nN { } \l_@@_ld_value_seq
+    \tc_item_take:nN { _totals } \l_@@_ld_value_seq
+    \tc_chart_tab_line:nN { $T$ } \l_@@_ld_value_seq
+    \tc_item_take:nN { _gains } \l_@@_ld_value_seq
+    \tc_chart_tab_line:nN { $I$ } \l_@@_ld_value_seq
+    \@@_view_table:
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

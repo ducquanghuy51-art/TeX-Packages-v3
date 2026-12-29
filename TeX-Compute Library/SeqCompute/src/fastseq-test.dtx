@@ -1,0 +1,268 @@
+% \iffalse meta-comment
+% Part of fastseq. Typeset through fastseq.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Testing a list}
+%
+% Whether given numbers make an arithmetic or a geometric progression, and
+% for which values of a parameter they do.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Testing a list}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastseq>
+\tl_new:N \l_@@_te_poly_tl
+\tl_new:N \l_@@_te_best_tl
+\tl_new:N \l_@@_te_param_tl
+\seq_new:N \l_@@_te_poly_seq
+\seq_new:N \l_@@_te_found_seq
+\seq_new:N \l_@@_te_step_seq
+\bool_new:N \l_@@_te_diff_bool
+\bool_new:N \l_@@_te_ratio_bool
+\bool_new:N \l_@@_te_ok_bool
+\cs_new_protected:Npn \@@_pg_check:
+  {
+    \tc_item_list:nN { terms } \l_@@_pg_part_seq
+    \tc_item_get:nN { param } \l_@@_te_param_tl
+    \int_compare:nNnT { \seq_count:N \l_@@_pg_part_seq } < { 3 }
+      { \tc_object_bad:Vn \l_@@_pg_text_tl { seq-three-terms } }
+    \seq_clear:N \l_@@_pg_seq
+    \seq_map_inline:Nn \l_@@_pg_part_seq
+      {
+        \tc_object_if_ok:T
+          {
+            \@@_formula:nVN {##1} \l_@@_te_param_tl \l_@@_pg_a_tl
+            \seq_put_right:NV \l_@@_pg_seq \l_@@_pg_a_tl
+          }
+      }
+    \tc_object_if_ok:T
+      {
+        \tl_if_empty:NTF \l_@@_te_param_tl
+          { \@@_te_numbers: } { \@@_te_param: }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Numbers}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_te_numbers:
+  {
+    \seq_set_eq:NN \l_@@_pg_part_seq \l_@@_pg_seq
+    \seq_clear:N \l_@@_pg_seq
+    \seq_map_inline:Nn \l_@@_pg_part_seq
+      {
+        \tl_set:Nn \l_@@_pg_a_tl {##1}
+        \@@_value:N \l_@@_pg_a_tl
+        \seq_put_right:NV \l_@@_pg_seq \l_@@_pg_a_tl
+      }
+    \seq_set_eq:NN \l_@@_te_found_seq \l_@@_pg_seq
+    \@@_te_kinds:
+    \bool_lazy_and:nnTF { \l_@@_te_ratio_bool }
+      {
+        \bool_lazy_or_p:nn { ! \l_@@_te_diff_bool }
+          { \str_if_eq_p:Vn \l_@@_pg_kind_str { gp } }
+      }
+      { \@@_te_describe:n { gp } }
+      {
+        \bool_lazy_and:nnTF { \l_@@_te_diff_bool }
+          { ! \str_if_eq_p:Vn \l_@@_pg_kind_str { gp } }
+          { \@@_te_describe:n { ap } }
+          { \@@_te_steps:n { ap } }
+      }
+    \tc_x_put_seq:nN { terms } \l_@@_te_found_seq
+    \tc_item_keep:nN { _values } \l_@@_te_found_seq
+    \tc_object_put:ne { is-ap } { \@@_bool:n { \l_@@_te_diff_bool } }
+    \tc_object_put:ne { is-gp } { \@@_bool:n { \l_@@_te_ratio_bool } }
+  }
+\cs_new_protected:Npn \@@_te_kinds:
+  {
+    \bool_set_true:N \l_@@_te_diff_bool
+    \bool_set_true:N \l_@@_te_ratio_bool
+    \seq_map_inline:Nn \l_@@_pg_seq
+      { \@@_if_zero:nT {##1} { \bool_set_false:N \l_@@_te_ratio_bool } }
+    \int_step_inline:nn { \seq_count:N \l_@@_pg_seq - 2 }
+      {
+        \use:e
+          {
+            \exp_not:N \@@_te_kinds:nnn
+              { \seq_item:Nn \l_@@_pg_seq {##1} }
+              { \seq_item:Nn \l_@@_pg_seq { ##1 + 1 } }
+              { \seq_item:Nn \l_@@_pg_seq { ##1 + 2 } }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_te_kinds:nnn #1#2#3
+  {
+    \@@_if_zero:eF
+      {
+        \tc_x_sub:nn { \tc_x_add:nn {#1} {#3} }
+          { \tc_x_mul:nn { {n}{2}{1} } {#2} }
+      }
+      { \bool_set_false:N \l_@@_te_diff_bool }
+    \@@_if_zero:eF
+      { \tc_x_sub:nn { \tc_x_mul:nn {#1} {#3} } { \tc_x_mul:nn {#2} {#2} } }
+      { \bool_set_false:N \l_@@_te_ratio_bool }
+  }
+%    \end{macrocode}
+%
+% The step from each number to the next one.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_te_steps:n #1
+  {
+    \int_step_inline:nnn { 2 } { \seq_count:N \l_@@_pg_seq }
+      {
+        \exp_args:Nee \@@_te_step:nnn
+          { \seq_item:Nn \l_@@_pg_seq {##1} }
+          { \seq_item:Nn \l_@@_pg_seq { ##1 - 1 } } {#1}
+      }
+  }
+\cs_new_protected:Npn \@@_te_step:nnn #1#2#3
+  {
+    \str_if_eq:nnTF {#3} { ap }
+      {
+        \tl_set:Ne \l_@@_pg_step_tl { \tc_x_sub:nn {#1} {#2} }
+        \tc_x_tidy:N \l_@@_pg_step_tl
+        \@@_step:n
+          {
+            \tc_x_show:n {#1} ~ - ~ \@@_in_brackets:n {#2} ~ = ~
+            \tc_x_show:V \l_@@_pg_step_tl
+          }
+      }
+      {
+        \tl_set:Ne \l_@@_pg_step_tl { \tc_x_div:nn {#1} {#2} }
+        \tc_x_tidy:N \l_@@_pg_step_tl
+        \@@_step:n
+          {
+            \@@_in_brackets:n {#1} / \@@_in_brackets:n {#2} ~ = ~
+            \tc_x_show:V \l_@@_pg_step_tl
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_te_describe:n #1
+  {
+    \str_set:Nn \l_@@_pg_kind_str {#1}
+    \@@_te_steps:n {#1}
+    \tl_set:Ne \l_@@_pg_first_tl { \seq_item:Nn \l_@@_pg_seq { 1 } }
+    \int_compare:nNnT \l_@@_pg_n_int = { 0 }
+      { \int_set:Nn \l_@@_pg_n_int { \seq_count:N \l_@@_pg_seq } }
+    \@@_pg_describe:
+  }
+%    \end{macrocode}
+%
+% \subsection{A parameter}
+% Each group of three terms gives a polynomial equation; the values must
+% solve all of them.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_te_param:
+  {
+    \seq_clear:N \l_@@_te_poly_seq
+    \int_step_inline:nn { \seq_count:N \l_@@_pg_seq - 2 }
+      {
+        \use:e
+          {
+            \exp_not:N \@@_te_equation:nnn
+              { \seq_item:Nn \l_@@_pg_seq {##1} }
+              { \seq_item:Nn \l_@@_pg_seq { ##1 + 1 } }
+              { \seq_item:Nn \l_@@_pg_seq { ##1 + 2 } }
+          }
+      }
+    \tl_clear:N \l_@@_te_best_tl
+    \seq_map_inline:Nn \l_@@_te_poly_seq
+      {
+        \bool_lazy_and:nnT { ! \tl_if_empty_p:n {##1} }
+          {
+            \bool_lazy_or_p:nn { \tl_if_empty_p:N \l_@@_te_best_tl }
+              {
+                \int_compare_p:nNn { \tl_count:n {##1} }
+                  < { \tl_count:N \l_@@_te_best_tl }
+              }
+          }
+          { \tl_set:Nn \l_@@_te_best_tl {##1} }
+      }
+    \tl_if_empty:NT \l_@@_te_best_tl
+      { \tc_object_bad:Vn \l_@@_pg_text_tl { seq-parameter } }
+    \tc_object_if_ok:T { \@@_te_solve: }
+  }
+\cs_new_protected:Npn \@@_te_equation:nnn #1#2#3
+  {
+    \str_if_eq:VnTF \l_@@_pg_kind_str { gp }
+      {
+        \tl_set:Ne \l_@@_te_poly_tl
+          {
+            \tc_x_sub:nn { \tc_x_mul:nn {#1} {#3} } { \tc_x_mul:nn {#2} {#2} }
+          }
+      }
+      {
+        \tl_set:Ne \l_@@_te_poly_tl
+          {
+            \tc_x_sub:nn { \tc_x_add:nn {#1} {#3} }
+              { \tc_x_mul:nn { {n}{2}{1} } {#2} }
+          }
+      }
+    \seq_clear:N \l_@@_sh_value_seq
+    \int_step_inline:nnn { -6 } { 6 }
+      {
+        \seq_put_right:Ne \l_@@_sh_value_seq
+          {
+            \tc_tree_subst:VVe \l_@@_te_poly_tl \l_@@_te_param_tl
+              { \tc_x_int:n {##1} }
+          }
+      }
+    \@@_if_exact:NTF \l_@@_sh_value_seq
+      { \@@_through:Nn \l_@@_sh_value_seq { -6 } }
+      { \tl_set:Nn \l_@@_sh_poly_tl { { } { } { } { } { } { } } }
+    \int_compare:nNnT { \tl_count:N \l_@@_sh_poly_tl } > { 5 }
+      { \tc_object_bad:Vn \l_@@_pg_text_tl { seq-parameter } }
+    \seq_put_right:NV \l_@@_te_poly_seq \l_@@_sh_poly_tl
+  }
+\cs_new_protected:Npn \@@_te_solve:
+  {
+    \@@_roots:V \l_@@_te_best_tl
+    \seq_clear:N \l_@@_te_found_seq
+    \seq_map_inline:Nn \l_@@_sh_root_seq { \@@_te_try:n {##1} }
+    \tc_object_put:ne { solutions } { \seq_count:N \l_@@_te_found_seq }
+    \seq_if_empty:NF \l_@@_te_found_seq
+      { \tc_x_put_seq:nN { param-values } \l_@@_te_found_seq }
+  }
+\cs_new_protected:Npn \@@_te_try:n #1
+  {
+    \bool_set_true:N \l_@@_te_ok_bool
+    \seq_map_inline:Nn \l_@@_te_poly_seq
+      {
+        \fp_compare:nNnF
+          { abs( \@@_po_quick:nn {##1} { ( \tc_x_fp:n {#1} ) } ) } < { 1e-7 }
+          { \bool_set_false:N \l_@@_te_ok_bool }
+      }
+    \seq_clear:N \l_@@_te_step_seq
+    \seq_map_inline:Nn \l_@@_pg_seq
+      {
+        \tl_set:Ne \l_@@_pg_a_tl
+          { \tc_tree_subst:nVn {##1} \l_@@_te_param_tl {#1} }
+        \tc_x_tidy:N \l_@@_pg_a_tl
+        \seq_put_right:NV \l_@@_te_step_seq \l_@@_pg_a_tl
+        \bool_lazy_and:nnT
+          { \str_if_eq_p:Vn \l_@@_pg_kind_str { gp } }
+          { \@@_if_zero_p:V \l_@@_pg_a_tl }
+          { \bool_set_false:N \l_@@_te_ok_bool }
+      }
+    \bool_if:NT \l_@@_te_ok_bool
+      {
+        \seq_put_right:Nn \l_@@_te_found_seq {#1}
+        \@@_step:n
+          {
+            \l_@@_te_param_tl \c_space_tl = ~ \tc_x_show:n {#1} : ~
+            [ \tc_x_seq_show:N \l_@@_te_step_seq ]
+          }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

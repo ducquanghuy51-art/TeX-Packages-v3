@@ -70,7 +70,7 @@ example = "{axis = {thick}}"
 type    = "choice"
 meaning = "Phương pháp giải (theo đối tượng)"
 owner   = "tccore"
-choices = ["auto", "gauss", "cramer", "inverse", "graham", "jarvis", "monotone-chain", "chessboard", "complex-roots", "none", "dijkstra", "floyd-warshall", "bfs", "dfs", "kruskal", "prim", "fleury", "hierholzer", "greedy", "dsatur", "exact"]
+choices = ["auto", "gauss", "cramer", "inverse", "graham", "jarvis", "monotone-chain", "chessboard", "complex-roots", "none", "dijkstra", "floyd-warshall", "bfs", "dfs", "kruskal", "prim", "fleury", "hierholzer", "greedy", "dsatur", "exact", "equal-payment", "equal-principal"]
 example = "auto"
 
 [keys.limit]
@@ -131,7 +131,7 @@ example = "{1, 2; 3, 4}"
 type    = "choice"
 meaning = "Phép toán cần thực hiện"
 owner   = "tccore"
-choices = ["add", "sub", "mul", "dot", "smul", "power", "transpose", "inv", "fact", "perm", "comb", "comb-rep", "multinomial", "derangement", "stirling2", "catalan", "union", "inter", "diff", "comp", "symdiff", "cartesian", "powerset", "between", "eval", "relation", "simplify", "negate", "cnf", "dnf", "equiv", "tautology", "limit", "deriv", "tangent", "normal", "taylor", "concavity", "area", "arc-length", "centroid", "surface-area", "solid", "riemann", "optimum", "kinematics", "accumulation", "filter", "slice", "sort", "map", "linear", "center", "standardize", "min-max", "trim", "trim-outliers", "top", "merge", "append", "expand", "round", "concat", "pick", "complement", "line-graph", "subgraph", "remove", "contract", "subdivide", "closure", "dual"]
+choices = ["add", "sub", "mul", "dot", "smul", "power", "transpose", "inv", "fact", "perm", "comb", "comb-rep", "multinomial", "derangement", "stirling2", "catalan", "union", "inter", "diff", "comp", "symdiff", "cartesian", "powerset", "between", "eval", "relation", "simplify", "negate", "cnf", "dnf", "equiv", "tautology", "limit", "deriv", "tangent", "normal", "taylor", "concavity", "area", "arc-length", "centroid", "surface-area", "solid", "riemann", "optimum", "kinematics", "accumulation", "filter", "slice", "sort", "map", "linear", "center", "standardize", "min-max", "trim", "trim-outliers", "top", "merge", "append", "expand", "round", "concat", "pick", "complement", "line-graph", "subgraph", "remove", "contract", "subdivide", "closure", "dual", "div", "shift", "reciprocal", "partial-sum", "difference", "even-terms", "odd-terms"]
 example = "add"
 
 [keys.left]
@@ -249,7 +249,7 @@ example = "{-1, 0, 1}"
 
 [keys.draw-step]
 type    = "int"
-meaning = "Chỉ vẽ chừng ấy bất phương trình đầu tiên"
+meaning = "Chỉ vẽ chừng ấy phần đầu tiên: bất phương trình, số hạng, bước của mạng nhện hoặc kì"
 owner   = "fastlinalg"
 example = "2"
 
@@ -406,7 +406,7 @@ example = "A|B"
 
 [keys.given]
 type    = "text"
-meaning = "Biến cố điều kiện"
+meaning = "Điều đã biết: biến cố điều kiện, hoặc hai hệ thức của cấp số"
 owner   = "fastprob"
 example = "B"
 
@@ -481,7 +481,7 @@ example = "row"
 type    = "choice"
 meaning = "Loại; mỗi đối tượng có danh sách riêng"
 owner   = "fastprob"
-choices = ["binomial", "hypergeom", "geometric", "poisson", "discrete", "ap", "gp", "simple", "compound", "annuity", "loan", "savings", "compare", "translation", "rotation", "line-reflection", "point-reflection", "glide-reflection", "homothety", "spiral", "angle", "right-angle", "equal", "parallel", "length", "label", "inversion", "between", "ellipse", "hyperbola", "distance", "power", "tangent-length", "bisector", "collinear", "concurrent", "concyclic", "equal-distances", "equal-power", "has-power", "inside", "midpoint", "perpendicular", "supplementary", "tangent", "axis-rotation", "plane-reflection", "tetrahedron", "box", "pyramid", "prism", "cone", "cylinder", "polyhedron", "desargues", "pappus", "pascal", "newton", "miquel", "monge", "poncelet", "butterfly", "bernoulli", "uniform", "euler", "hamilton", "postman", "vertex", "edge", "ramsey", "five-color", "clique", "independent", "max-cut", "forbidden"]
+choices = ["binomial", "hypergeom", "geometric", "poisson", "discrete", "ap", "gp", "simple", "compound", "annuity", "loan", "savings", "compare", "translation", "rotation", "line-reflection", "point-reflection", "glide-reflection", "homothety", "spiral", "angle", "right-angle", "equal", "parallel", "length", "label", "inversion", "between", "ellipse", "hyperbola", "distance", "power", "tangent-length", "bisector", "collinear", "concurrent", "concyclic", "equal-distances", "equal-power", "has-power", "inside", "midpoint", "perpendicular", "supplementary", "tangent", "axis-rotation", "plane-reflection", "tetrahedron", "box", "pyramid", "prism", "cone", "cylinder", "polyhedron", "desargues", "pappus", "pascal", "newton", "miquel", "monge", "poncelet", "butterfly", "bernoulli", "uniform", "euler", "hamilton", "postman", "vertex", "edge", "ramsey", "five-color", "clique", "independent", "max-cut", "forbidden", "sum", "divisibility", "inequality", "strong", "simple-goal", "compound-goal", "savings-goal", "loan-by-payment"]
 example = "binomial"
 
 [keys.p]
@@ -564,21 +564,9 @@ example = "{1, 3, 5, 7}"
 
 [keys.init]
 type    = "list<rat>"
-meaning = "Các giá trị khởi tạo của dãy truy hồi"
+meaning = "Các số hạng đầu của dãy truy hồi"
 owner   = "fastseq"
 example = "{0, 1}"
-
-[keys.lo]
-type    = "int"
-meaning = "Cận dưới chỉ số lấy tổng"
-owner   = "fastseq"
-example = "1"
-
-[keys.hi]
-type    = "int"
-meaning = "Cận trên chỉ số lấy tổng"
-owner   = "fastseq"
-example = "5"
 
 [keys.target]
 type    = "text"
@@ -588,13 +576,13 @@ example = "10"
 
 [keys.principal]
 type    = "rat"
-meaning = "Vốn gốc trong bài toán tài chính"
+meaning = "Số tiền ban đầu"
 owner   = "fastseq"
 example = "1000"
 
 [keys.rate]
 type    = "rat"
-meaning = "Lãi suất mỗi kỳ"
+meaning = "Lãi suất trong một `rate-unit`"
 owner   = "fastseq"
 example = "1/10"
 
@@ -609,6 +597,113 @@ type    = "rat"
 meaning = "Khoản đóng hoặc trả định kỳ"
 owner   = "fastseq"
 example = "100"
+
+[keys.decimal]
+type    = "text"
+meaning = "Số thập phân có phần lặp lại viết trong ngoặc tròn"
+owner   = "fastseq"
+example = "2.1(45)"
+
+[keys.sign]
+type    = "choice"
+meaning = "Lấy công bội dương hay âm"
+owner   = "fastseq"
+choices = ["positive", "negative"]
+example = "positive"
+
+[keys.insert]
+type    = "int"
+meaning = "Số các số chèn vào giữa hai số đã cho"
+owner   = "fastseq"
+example = "5"
+
+[keys.recurrence]
+type    = "text"
+meaning = "Hệ thức truy hồi của dãy"
+owner   = "fastseq"
+example = "u_(n+1) = u_n/2 + 3"
+
+[keys.sequence]
+type    = "text"
+meaning = "Dãy ban đầu: biểu thức theo n, hoặc tên một dãy đã khai"
+owner   = "fastseq"
+example = "n^2"
+
+[keys.second]
+type    = "text"
+meaning = "Dãy thứ hai của phép toán"
+owner   = "fastseq"
+example = "2n + 1"
+
+[keys.shift-by]
+type    = "int"
+meaning = "Số bậc dời chỉ số của dãy"
+owner   = "fastseq"
+example = "2"
+
+[keys.epsilon]
+type    = "text"
+meaning = "Khoảng cách tới giới hạn, tìm chỉ số đầu tiên gần hơn nó"
+owner   = "fastseq"
+example = "1/100"
+
+[keys.max-order]
+type    = "int"
+meaning = "Số bậc sai phân được tính"
+owner   = "fastseq"
+example = "3"
+
+[keys.divisor]
+type    = "int"
+meaning = "Số chia trong mệnh đề chia hết"
+owner   = "fastseq"
+example = "3"
+
+[keys.period-unit]
+type    = "choice"
+meaning = "Độ dài của một kì"
+owner   = "fastseq"
+choices = ["year", "half-year", "quarter", "month"]
+example = "month"
+
+[keys.rate-unit]
+type    = "choice"
+meaning = "Lãi suất đã cho tính theo năm, nửa năm, quý hay tháng"
+owner   = "fastseq"
+choices = ["year", "half-year", "quarter", "month"]
+example = "year"
+
+[keys.compounding]
+type    = "choice"
+meaning = "Sau bao lâu thì lãi nhập vào vốn một lần"
+owner   = "fastseq"
+choices = ["year", "half-year", "quarter", "month", "continuous"]
+example = "quarter"
+
+[keys.inflation]
+type    = "rat"
+meaning = "Tỉ lệ lạm phát mỗi năm"
+owner   = "fastseq"
+example = "3%"
+
+[keys.timing]
+type    = "choice"
+meaning = "Tiền góp hoặc rút ở đầu kì hay cuối kì"
+owner   = "fastseq"
+choices = ["end", "start"]
+example = "start"
+
+[keys.withdraw]
+type    = "rat"
+meaning = "Số tiền rút ra mỗi kì"
+owner   = "fastseq"
+example = "300"
+
+[keys.plans]
+type    = "list<text>"
+meaning = "Tên các bài toán lãi suất cần so sánh"
+owner   = "fastseq"
+example = "{v, w}"
 
 [keys.angle]
 type    = "text"
@@ -695,7 +790,7 @@ example = "unit-distance"
 
 [keys.threshold]
 type    = "rat"
-meaning = "Khoảng cách lớn nhất để hai điểm được nối"
+meaning = "Ngưỡng: khoảng cách lớn nhất để hai điểm được nối, số mà tổng phải đạt, số tiền cần có"
 owner   = "fastgraph"
 example = "2"
 
@@ -1010,9 +1105,9 @@ example = "true"
 
 [keys.by]
 type    = "choice"
-meaning = "Đại lượng vẽ: tần số, tần số tương đối, tích lũy hoặc mật độ"
+meaning = "Đại lượng vẽ: tần số, tần số tương đối, tích lũy, mật độ; hoặc tiền lãi, tiền trả, tổng tiền"
 owner   = "faststat"
-choices = ["frequency", "relative", "cumulative", "cumulative-relative", "density"]
+choices = ["frequency", "relative", "cumulative", "cumulative-relative", "density", "interest", "payment", "total"]
 example = "frequency"
 
 [keys.weights]
@@ -1716,7 +1811,7 @@ example = "{{A, B, C}, {A, B, S}, {B, C, S}, {C, A, S}}"
 
 [keys.highlight]
 type    = "text"
-meaning = "Phần được làm nổi: tên các mặt của khối, điều kiện của biến cố, hoặc số mũ của hạng tử trong khai triển Newton"
+meaning = "Phần được làm nổi: tên các mặt của khối, điều kiện của biến cố, số mũ của hạng tử trong khai triển Newton, hoặc số hàng đầu và cuối của bảng trả góp"
 owner   = "fastgeo"
 example = "{SAB, ABCD}"
 
@@ -1831,7 +1926,7 @@ example = "{0, 1}"
 
 [keys.between]
 type    = "text"
-meaning = "Hai đồ thị giới hạn hình phẳng, hoặc một đồ thị và trục Ox"
+meaning = "Hai đồ thị giới hạn hình phẳng, hoặc hai số cần chèn thêm số vào giữa"
 owner   = "fastfunc"
 example = "{f, g}"
 
@@ -1898,7 +1993,7 @@ example = "equilateral"
 type    = "choice"
 meaning = "Kiểu hình hoặc bảng; mỗi đối tượng có danh sách riêng"
 owner   = "fastfunc"
-choices = ["graph", "variation-table", "sign-table", "value-table", "bars", "pie", "box", "points", "ogive", "cdf", "table", "histogram", "polygon", "scatter", "regression", "lines", "stacked", "coefficients", "pascal", "pair", "sum", "dot", "symbol", "tree", "placement", "chessboard", "diagonal", "complex-roots"]
+choices = ["graph", "variation-table", "sign-table", "value-table", "bars", "pie", "box", "points", "ogive", "cdf", "table", "histogram", "polygon", "scatter", "regression", "lines", "stacked", "coefficients", "pascal", "pair", "sum", "dot", "symbol", "tree", "placement", "chessboard", "diagonal", "complex-roots", "nested-squares", "nested-triangles", "bouncing-ball", "cobweb", "balance", "breakdown", "cash-flow"]
 example = "variation-table"
 
 [keys.tangents-at]
@@ -1978,7 +2073,7 @@ example = "{X, Y}"
 
 [keys.orientation]
 type    = "choice"
-meaning = "Hướng mọc của cây"
+meaning = "Hướng mọc của cây, hoặc hướng của bảng"
 owner   = "fastprob"
 choices = ["right", "down", "up", "left"]
 default = "right"

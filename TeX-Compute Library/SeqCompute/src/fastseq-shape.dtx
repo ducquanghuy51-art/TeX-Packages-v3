@@ -1,0 +1,434 @@
+% \iffalse meta-comment
+% Part of fastseq. Typeset through fastseq.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{The shape of a formula}
+%
+% The polynomial through a list of numbers, by differences; the roots of a
+% polynomial; and whether the terms of a sum are a polynomial, a geometric
+% progression or differences of two terms, with the sum in closed form.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{The shape of a formula}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastseq>
+\seq_new:N \l_@@_sh_diff_seq
+\seq_new:N \l_@@_sh_next_seq
+\seq_new:N \l_@@_sh_value_seq
+\seq_new:N \l_@@_sh_root_seq
+\tl_new:N \l_@@_sh_poly_tl
+\tl_new:N \l_@@_sh_base_tl
+\tl_new:N \l_@@_sh_c_tl
+\tl_new:N \l_@@_sh_last_tl
+\tl_new:N \l_@@_sh_closed_tl
+\tl_new:N \l_@@_sh_limit_tl
+\tl_new:N \l_@@_sh_ratio_tl
+\str_new:N \l_@@_sh_kind_str
+\bool_new:N \l_@@_sh_bool
+\int_new:N \l_@@_sh_order_int
+\int_new:N \l_@@_sh_int
+%    \end{macrocode}
+%
+% \subsection{Differences}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_differences:NN #1#2
+  {
+    \seq_clear:N \l_@@_sh_next_seq
+    \tl_clear:N \l_@@_sh_last_tl
+    \seq_map_inline:Nn #1
+      {
+        \tl_if_empty:NF \l_@@_sh_last_tl
+          {
+            \tl_set:Ne \l_@@_sh_c_tl { \tc_x_sub:nn {##1} \l_@@_sh_last_tl }
+            \tc_x_tidy:N \l_@@_sh_c_tl
+            \seq_put_right:NV \l_@@_sh_next_seq \l_@@_sh_c_tl
+          }
+        \tl_set:Nn \l_@@_sh_last_tl {##1}
+      }
+    \seq_set_eq:NN #2 \l_@@_sh_next_seq
+  }
+\prg_new_protected_conditional:Npnn \@@_if_all_zero:N #1 { T , F , TF }
+  {
+    \bool_set_true:N \l_@@_sh_bool
+    \seq_map_inline:Nn #1
+      {
+        \@@_if_zero:nF {##1}
+          { \bool_set_false:N \l_@@_sh_bool \seq_map_break: }
+      }
+    \bool_if:NTF \l_@@_sh_bool { \prg_return_true: } { \prg_return_false: }
+  }
+\prg_new_protected_conditional:Npnn \@@_if_exact:N #1 { T , F , TF }
+  {
+    \bool_set_true:N \l_@@_sh_bool
+    \seq_map_inline:Nn #1
+      {
+        \str_if_eq:eeF { \tl_head:n {##1} } { n }
+          { \bool_set_false:N \l_@@_sh_bool \seq_map_break: }
+      }
+    \bool_if:NTF \l_@@_sh_bool { \prg_return_true: } { \prg_return_false: }
+  }
+%    \end{macrocode}
+%
+% The polynomial through the exact numbers of |#1| at |#2|, $|#2|+1$, \dots
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_through:Nn #1#2
+  {
+    \seq_set_eq:NN \l_@@_sh_diff_seq #1
+    \tl_clear:N \l_@@_sh_poly_tl
+    \tl_set:Nn \l_@@_sh_base_tl { { {1}{1} } }
+    \int_zero:N \l_@@_sh_order_int
+    \bool_until_do:nn { \seq_if_empty_p:N \l_@@_sh_diff_seq }
+      {
+        \@@_if_all_zero:NTF \l_@@_sh_diff_seq
+          { \seq_clear:N \l_@@_sh_diff_seq }
+          { \@@_through_step:n {#2} }
+      }
+  }
+\cs_new_protected:Npn \@@_through_step:n #1
+  {
+    \tl_set:Ne \l_@@_sh_c_tl
+      { \exp_args:Ne \tl_tail:n { \seq_item:Nn \l_@@_sh_diff_seq { 1 } } }
+    \tl_set:Ne \l_@@_sh_poly_tl
+      {
+        \exp_args:NVe \@@_po_add:nn \l_@@_sh_poly_tl
+          { \exp_args:NVV \@@_po_scale:nn \l_@@_sh_c_tl \l_@@_sh_base_tl }
+      }
+    \tl_set:Ne \l_@@_sh_base_tl
+      {
+        \exp_args:NVe \@@_po_mul:nn \l_@@_sh_base_tl
+          {
+            { \tc_rat_norm:nn { \int_eval:n { - (#1) - \l_@@_sh_order_int } }
+                { 1 } }
+            { {1} {1} }
+          }
+      }
+    \int_incr:N \l_@@_sh_order_int
+    \tl_set:Ne \l_@@_sh_base_tl
+      {
+        \exp_args:NeV \@@_po_scale:nn { {1} { \int_use:N \l_@@_sh_order_int } }
+          \l_@@_sh_base_tl
+      }
+    \@@_differences:NN \l_@@_sh_diff_seq \l_@@_sh_diff_seq
+  }
+\exp_args_generate:n { eV , Ve }
+%    \end{macrocode}
+%
+% \subsection{Roots}
+% The real roots of the polynomial |#1| in order. A degree above two needs
+% a rational root with a small numerator.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_roots:n #1
+  {
+    \seq_clear:N \l_@@_sh_root_seq
+    \tl_set:Nn \l_@@_sh_poly_tl {#1}
+    \int_while_do:nNnn { \tl_count:N \l_@@_sh_poly_tl } > { 3 }
+      { \@@_roots_rational: }
+    \int_case:nn { \tl_count:N \l_@@_sh_poly_tl }
+      {
+        { 2 } { \exp_after:wN \@@_roots_line:nn \l_@@_sh_poly_tl }
+        { 3 } { \exp_after:wN \@@_roots_square:nnn \l_@@_sh_poly_tl }
+      }
+    \seq_remove_duplicates:N \l_@@_sh_root_seq
+    \seq_sort:Nn \l_@@_sh_root_seq
+      {
+        \fp_compare:nNnTF { \tc_x_fp:n {##1} } > { \tc_x_fp:n {##2} }
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+  }
+\cs_generate_variant:Nn \@@_roots:n { V }
+\cs_new_protected:Npn \@@_roots_rational:
+  {
+    \bool_set_false:N \l_@@_sh_bool
+    \int_step_inline:nn { 6 }
+      {
+        \int_step_inline:nnn { -60 } { 60 }
+          { \bool_if:NF \l_@@_sh_bool { \@@_roots_try:nn {####1} {##1} } }
+      }
+    \bool_if:NF \l_@@_sh_bool
+      {
+        \tc_object_bad:nn { degree > 2 } { seq-parameter }
+        \tl_clear:N \l_@@_sh_poly_tl
+      }
+  }
+\cs_new_protected:Npn \@@_roots_try:nn #1#2
+  {
+    \fp_compare:nNnT
+      { \exp_args:NV \@@_po_quick:nn \l_@@_sh_poly_tl { (#1/#2) } } = { 0 }
+      {
+        \bool_set_true:N \l_@@_sh_bool
+        \seq_put_right:Ne \l_@@_sh_root_seq { \tc_x_rat:nn {#1} {#2} }
+        \exp_args:NVe \@@_po_divide:nn \l_@@_sh_poly_tl
+          { { \tc_rat_norm:nn { \int_eval:n { -(#1) } } {#2} } { {1}{1} } }
+        \tl_set_eq:NN \l_@@_sh_poly_tl \l_@@_po_quot_tl
+      }
+  }
+%    \end{macrocode}
+%
+% Zero within rounding counts as zero.
+%    \begin{macrocode}
+\cs_new:Npn \@@_po_quick:nn #1#2
+  { round( 0 \@@_po_quick:nnn { 0 } {#2} #1 \q_recursion_tail \q_recursion_stop
+    , 9 ) }
+\cs_new:Npn \@@_po_quick:nnn #1#2#3
+  {
+    \quark_if_recursion_tail_stop:n {#3}
+    + \use_i:nn #3 / \use_ii:nn #3 * (#2) ^ #1
+    \exp_args:Ne \@@_po_quick:nnn { \int_eval:n { #1 + 1 } } {#2}
+  }
+\cs_new_protected:Npn \@@_roots_line:nn #1#2
+  {
+    \seq_put_right:Ne \l_@@_sh_root_seq
+      { \tc_x_div:nn { {n} #1 } { \tc_x_mul:nn { {n}{-1}{1} } { {n} #2 } } }
+  }
+\cs_new_protected:Npn \@@_roots_square:nnn #1#2#3
+  {
+    \tl_set:Ne \l_@@_sh_c_tl
+      {
+        \tc_x_sub:nn { \tc_x_mul:nn { {n} #2 } { {n} #2 } }
+          {
+            \tc_x_mul:nn { {n}{4}{1} } { \tc_x_mul:nn { {n} #1 } { {n} #3 } }
+          }
+      }
+    \int_compare:nNnF { \tc_x_sign:V \l_@@_sh_c_tl } < { 0 }
+      {
+        \exp_args:NV \tc_x_root:nN \l_@@_sh_c_tl \l_@@_sh_c_tl
+        \clist_map_inline:nn { -1 , 1 }
+          {
+            \seq_put_right:Ne \l_@@_sh_root_seq
+              {
+                \tc_x_div:nn
+                  {
+                    \tc_x_sub:nn { \tc_x_mul:nn { {n}{##1}{1} } \l_@@_sh_c_tl }
+                      { {n} #2 }
+                  }
+                  { \tc_x_mul:nn { {n}{2}{1} } { {n} #3 } }
+              }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Sums in closed form}
+% The terms |#1| from the index |#2|. The kind, the closed form and the sum
+% of all terms are stored; nothing is raised if a term does not exist.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_shape:nn #1#2
+  {
+    \str_set:Nn \l_@@_sh_kind_str { other }
+    \tl_clear:N \l_@@_sh_closed_tl
+    \tl_clear:N \l_@@_sh_limit_tl
+    \seq_clear:N \l_@@_sh_value_seq
+    \int_step_inline:nnn { 0 } { 13 }
+      {
+        \seq_put_right:Ne \l_@@_sh_value_seq
+          {
+            \tc_tree_subst:nne {#1} { n } { \tc_x_int:n { #2 + ##1 } }
+          }
+      }
+    \@@_if_exact:NT \l_@@_sh_value_seq { \@@_shape_exact:n {#2} }
+  }
+\cs_generate_variant:Nn \@@_shape:nn { V }
+\cs_new_protected:Npn \@@_shape_exact:n #1
+  {
+    \@@_through:Nn \l_@@_sh_value_seq {#1}
+    \int_compare:nNnTF { \tl_count:N \l_@@_sh_poly_tl } < { 9 }
+      { \@@_shape_polynomial:n {#1} }
+      {
+        \@@_shape_ratio:
+        \tl_if_empty:NTF \l_@@_sh_ratio_tl
+          { \@@_shape_split:n {#1} } { \@@_shape_geometric:n {#1} }
+      }
+  }
+\cs_new_protected:Npn \@@_partial_sums:NN #1#2
+  {
+    \tl_set:Nn \l_@@_sh_last_tl { {n}{0}{1} }
+    \seq_clear:N \l_@@_sh_next_seq
+    \seq_map_inline:Nn #1
+      {
+        \tl_set:Ne \l_@@_sh_last_tl { \tc_x_add:nn \l_@@_sh_last_tl {##1} }
+        \tc_x_tidy:N \l_@@_sh_last_tl
+        \seq_put_right:NV \l_@@_sh_next_seq \l_@@_sh_last_tl
+      }
+    \seq_set_eq:NN #2 \l_@@_sh_next_seq
+  }
+\cs_new_protected:Npn \@@_shape_polynomial:n #1
+  {
+    \str_set:Nn \l_@@_sh_kind_str { polynomial }
+    \@@_partial_sums:NN \l_@@_sh_value_seq \l_@@_sh_value_seq
+    \@@_through:Nn \l_@@_sh_value_seq {#1}
+    \tl_set:Ne \l_@@_sh_closed_tl
+      { \exp_args:NV \@@_po_tree:n \l_@@_sh_poly_tl }
+    \tl_if_empty:NT \l_@@_sh_poly_tl
+      { \tl_set:Nn \l_@@_sh_limit_tl { {n}{0}{1} } }
+  }
+%    \end{macrocode}
+%
+% The common ratio of the values, or nothing.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_shape_ratio:
+  {
+    \tl_clear:N \l_@@_sh_last_tl
+    \tl_clear:N \l_@@_sh_ratio_tl
+    \bool_set_true:N \l_@@_sh_bool
+    \seq_map_inline:Nn \l_@@_sh_value_seq
+      {
+        \@@_if_zero:nTF {##1}
+          { \bool_set_false:N \l_@@_sh_bool \seq_map_break: }
+          {
+            \tl_if_empty:NF \l_@@_sh_last_tl { \@@_shape_ratio:n {##1} }
+            \tl_set:Nn \l_@@_sh_last_tl {##1}
+          }
+      }
+    \bool_if:NF \l_@@_sh_bool { \tl_clear:N \l_@@_sh_ratio_tl }
+  }
+\cs_new_protected:Npn \@@_shape_ratio:n #1
+  {
+    \tl_set:Ne \l_@@_sh_c_tl { \tc_x_div:nn {#1} \l_@@_sh_last_tl }
+    \tl_if_empty:NT \l_@@_sh_ratio_tl
+      { \tl_set_eq:NN \l_@@_sh_ratio_tl \l_@@_sh_c_tl }
+    \str_if_eq:VVF \l_@@_sh_ratio_tl \l_@@_sh_c_tl
+      { \bool_set_false:N \l_@@_sh_bool \seq_map_break: }
+  }
+\cs_generate_variant:Nn \str_if_eq:nnF { VV }
+\cs_new_protected:Npn \@@_shape_geometric:n #1
+  {
+    \str_set:Nn \l_@@_sh_kind_str { geometric }
+    \tl_set:Ne \l_@@_sh_c_tl
+      { \tc_x_sub:nn \l_@@_sh_ratio_tl { {n}{1}{1} } }
+    \tl_set:Ne \l_@@_sh_last_tl { \seq_item:Nn \l_@@_sh_value_seq { 1 } }
+    \tl_set:Ne \l_@@_sh_closed_tl
+      {
+        \tc_x_div:nn
+          {
+            \tc_x_mul:nn \l_@@_sh_last_tl
+              {
+                \tc_x_sub:nn
+                  {
+                    \exp_args:NVe \tc_tree_pow:nn \l_@@_sh_ratio_tl
+                      {
+                        \tc_x_add:nn { {v}{n}{ } } { \tc_x_int:n { 1 - (#1) } }
+                      }
+                  }
+                  { {n}{1}{1} }
+              }
+          }
+          \l_@@_sh_c_tl
+      }
+    \fp_compare:nNnT { abs( \tc_x_fp:V \l_@@_sh_ratio_tl ) } < { 1 }
+      {
+        \tl_set:Ne \l_@@_sh_limit_tl
+          {
+            \tc_x_div:nn \l_@@_sh_last_tl
+              { \tc_x_sub:nn { {n}{1}{1} } \l_@@_sh_ratio_tl }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% $a_k=\frac1{\lambda(k+u)(k+u+g)}$ with a whole number $g$ from $1$ to
+% $12$ is a difference of two terms.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_shape_split:n #1
+  {
+    \bool_set_true:N \l_@@_sh_bool
+    \seq_clear:N \l_@@_sh_next_seq
+    \seq_map_inline:Nn \l_@@_sh_value_seq
+      {
+        \@@_if_zero:nTF {##1} { \bool_set_false:N \l_@@_sh_bool }
+          {
+            \seq_put_right:Ne \l_@@_sh_next_seq
+              { \tc_x_div:nn { {n}{1}{1} } {##1} }
+          }
+      }
+    \bool_if:NT \l_@@_sh_bool
+      {
+        \seq_set_eq:NN \l_@@_sh_value_seq \l_@@_sh_next_seq
+        \@@_through:Nn \l_@@_sh_value_seq {#1}
+        \int_compare:nNnT { \tl_count:N \l_@@_sh_poly_tl } = { 3 }
+          { \exp_after:wN \@@_shape_split:nnnn \l_@@_sh_poly_tl {#1} }
+      }
+  }
+\cs_new_protected:Npn \@@_shape_split:nnnn #1#2#3#4
+  {
+    \int_zero:N \l_@@_sh_int
+    \tl_set:Ne \l_@@_sh_c_tl
+      {
+        \tc_x_sub:nn { \tc_x_mul:nn { {n} #2 } { {n} #2 } }
+          {
+            \tc_x_mul:nn { {n}{4}{1} } { \tc_x_mul:nn { {n} #1 } { {n} #3 } }
+          }
+      }
+    \int_step_inline:nn { 12 }
+      {
+        \str_if_eq:eeT { \exp_not:V \l_@@_sh_c_tl }
+          {
+            \tc_x_mul:nn { \tc_x_mul:nn { {n} #3 } { {n} #3 } }
+              { \tc_x_int:n { ##1 * ##1 } }
+          }
+          { \int_set:Nn \l_@@_sh_int {##1} }
+      }
+    \int_compare:nNnT \l_@@_sh_int > { 0 }
+      {
+        \str_set:Nn \l_@@_sh_kind_str { telescoping }
+        \tl_set:Ne \l_@@_sh_last_tl
+          {
+            \tc_x_div:nn
+              {
+                \tc_x_sub:nn { \tc_x_div:nn { {n} #2 } { {n} #3 } }
+                  { \tc_x_int:n \l_@@_sh_int }
+              }
+              { {n}{2}{1} }
+          }
+        \tl_set:Ne \l_@@_sh_c_tl
+          {
+            \tc_x_div:nn { {n}{1}{1} }
+              { \tc_x_mul:nn { {n} #3 } { \tc_x_int:n \l_@@_sh_int } }
+          }
+        \@@_shape_split_put:n {#4}
+      }
+  }
+%    \end{macrocode}
+%
+% The first terms stay, the last ones go to $0$.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_shape_split_put:n #1
+  {
+    \tl_set:Nn \l_@@_sh_limit_tl { {n}{0}{1} }
+    \int_step_inline:nnn { 0 } { \l_@@_sh_int - 1 }
+      {
+        \tl_set:Ne \l_@@_sh_limit_tl
+          {
+            \tc_x_add:nn \l_@@_sh_limit_tl
+              {
+                \tc_x_div:nn \l_@@_sh_c_tl
+                  { \tc_x_add:nn { \tc_x_int:n { #1 + ##1 } } \l_@@_sh_last_tl }
+              }
+          }
+      }
+    \tl_set_eq:NN \l_@@_sh_closed_tl \l_@@_sh_limit_tl
+    \int_step_inline:nn \l_@@_sh_int
+      {
+        \tl_set:Ne \l_@@_sh_closed_tl
+          {
+            \tc_x_sub:nn \l_@@_sh_closed_tl
+              {
+                \tc_x_div:nn \l_@@_sh_c_tl
+                  {
+                    \tc_x_add:nn { {v}{n}{ } }
+                      { \tc_x_add:nn { \tc_x_int:n {##1} } \l_@@_sh_last_tl }
+                  }
+              }
+          }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

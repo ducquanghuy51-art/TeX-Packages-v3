@@ -1,4 +1,4 @@
-% T1: Formula draw; messages raised here: not-solved
+% T1: Formula draw; messages raised here: not-solved, bad-input
 \input{regression-test.tex}
 \documentclass{article}
 \ExplSyntaxOn
@@ -12,24 +12,34 @@
 \SeqSetup{ locale = en }
 \begin{document}
 \START
-\TEST{formula-draw-basic}{
+\SeqSolveFormula{ id = a, expr = {(3n-2)/(n+1)}, n = 8, epsilon = 1/2 }
+\SeqSolveFormula{ id = r, recurrence = {u_(n+1) = sqrt(2 + u_n)}, init = 0, n = 6 }
+\TEST{formula-draw-points}{
   \par
-  \SeqSolveFormula{id=f1, expr={2*n+1}, n=5}
-  \SeqDrawFormula{ id = f1 }
+  \SeqDrawFormula{ id = a }
   \par
-}
-\TEST{formula-draw-more}{
-  \par
-  \SeqSolveFormula{id=e1, expr={u+v}, init={1, 1}, n=8}
-  \SeqDrawFormula{ id = e1 }
-  \par
-  \SeqSolveFormula{id=e2, expr={0*n}, n=3}
-  \SeqDrawFormula{ id = e2 }
+  \SeqDrawFormula{ id = a, show = {connect, limit, epsilon-band}, window = {0, 9, 0, 4} }
   \par
 }
-\TEST{formula-draw-not-solved}{
+\TEST{formula-draw-cobweb}{
+  \par
+  \SeqDrawFormula{ id = r, view = cobweb }
+  \par
+  \SeqDrawFormula{ id = r, view = cobweb, show = {arrows, fixed-point}, draw-step = 3 }
+  \par
+}
+\TEST{formula-draw-table}{
+  \par
+  \SeqDrawFormula{ id = a, view = table, draw-step = 5 }
+  \par
+  \SeqDrawFormula{ id = r, view = table, orientation = down, decimals = 3 }
+  \par
+}
+\TEST{formula-draw-bad}{
   \SeqSetup{ on-error = warning }
-  \SeqDefineFormula{id = p2, expr={2*n+1}, n=5}
-  \SeqDrawFormula{ id = p2 }
+  \SeqDrawFormula{ id = a, view = cobweb }
+  \SeqDrawFormula{ id = r, show = epsilon-band }
+  \SeqDefineFormula{ id = n1, expr = n }
+  \SeqDrawFormula{ id = n1 }
 }
 \END

@@ -9,62 +9,169 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastseq>
+\tc_object_forms:nnn { Progression } {  }
+  {
+    { {arithmetic} {kind,first-term,diff} {n} }
+    { {geometric} {kind,first-term,ratio} {n} }
+    { {given} {kind,given} {sign,n} }
+    { {insert} {kind,between,insert} {sign,n} }
+    { {check} {terms} {kind,param,n} }
+  }
+\tc_object_choices:nnn { Progression } { kind }
+  {
+    ap, gp
+  }
+\tc_object_choices:nnn { Progression } { sign }
+  {
+    positive, negative
+  }
+\tc_object_choices:nnn { Progression } { view }
+  {
+    points, nested-squares, nested-triangles, bouncing-ball, table
+  }
+\tc_object_choices:nnn { Progression } { orientation }
+  {
+    right, down
+  }
 \tc_object_declare:nnn { Progression }
-  { term-n, sum-n, is-ap, is-gp, common, fraction }
-  { common }
+  {
+    first-term, diff, ratio, common, terms, term-n, sum-n,
+    is-ap, is-gp, infinite-sum, inserted, param-values,
+    solutions, steps
+   }
+  { first-term, common }
 \tc_command_new:nnn { SeqDefineProgression }
   {
-    id!, kind!, first-term, diff, ratio, n, terms,
-    locale, on-error, preset
+    id!, kind, first-term, diff, ratio, given, sign,
+    between, insert, terms, param, n, locale, on-error,
+    preset
    }
   {
     \tc_object_begin:nnnn { Progression } { define }
       { SeqDefineProgression }
-      { kind, first-term, diff, ratio, n, terms }
+      {
+        kind, first-term, diff, ratio, given, sign,
+        between, insert, terms, param, n
+   }
     \fastseq_progression_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { SeqSolveProgression }
   {
-    id!, kind, first-term, diff, ratio, n, terms, limit,
-    locale, on-error, preset
+    id!, kind, first-term, diff, ratio, given, sign,
+    between, insert, terms, param, n, limit, locale,
+    on-error, preset
    }
   {
     \tc_object_begin:nnnn { Progression } { solve }
       { SeqSolveProgression }
-      { kind, first-term, diff, ratio, n, terms }
+      {
+        kind, first-term, diff, ratio, given, sign,
+        between, insert, terms, param, n
+   }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { kind }
+        \tc_object_require:n {  }
         \tc_object_if_ok:T { \fastseq_progression_define: }
       }
     \tc_object_if_ok:T { \fastseq_progression_solve: }
     \tc_object_commit:
   }
 \tc_command_new:nnn { SeqDrawProgression }
-  { id! , theme , style , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { Progression } { draw }
-      { SeqDrawProgression } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \fastseq_progression_draw: } }
-    \tc_object_commit:
+    id, kind, first-term, diff, ratio, given, sign,
+    between, insert, terms, param, n, view, show,
+    show-values, draw-step, window, orientation, theme,
+    style, locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Progression } { SeqDrawProgression }
+      {
+        kind, first-term, diff, ratio, given, sign,
+        between, insert, terms, param, n
+   }
+      {
+        \fastseq_progression_define:
+        \tc_object_if_ok:T { \fastseq_progression_solve: }
+      }
+      { \tc_draw_scope:n { \fastseq_progression_draw: } }
+  }
+\tc_command_own:nn { SeqDefineProgression }
+  {
+    kind, sign, view, orientation, first-term, diff, ratio, terms, n,
+    insert, param
+  }
+\tc_command_own:nn { SeqSolveProgression }
+  {
+    kind, sign, view, orientation, first-term, diff, ratio, terms, n,
+    insert, param
+  }
+\tc_command_own:nn { SeqDrawProgression }
+  {
+    kind, sign, view, orientation, first-term, diff, ratio, terms, n,
+    insert, param
+  }
+\tc_object_forms:nnn { Formula } {  }
+  {
+    { {closed} {expr} {var,n,start,where,epsilon,max-order} }
+    { {recurrence} {recurrence,init} {n,start,where,epsilon,max-order} }
+    {
+      {derive} {sequence,op}
+      {second, shift-by, var, n, start, where, epsilon, max-order}
+    }
+    { {listed} {terms} {n,start,where,epsilon,max-order} }
+  }
+\tc_object_choices:nnn { Formula } { op }
+  {
+    add, sub, mul, div, shift, reciprocal, partial-sum, difference,
+    even-terms, odd-terms
+  }
+\tc_object_choices:nnn { Formula } { view }
+  {
+    points, cobweb, table
+  }
+\tc_object_choices:nnn { Formula } { orientation }
+  {
+    right, down
   }
 \tc_object_declare:nnn { Formula }
-  { terms, diffs, limit, converges, closed-form }
+  {
+    terms, diffs, limit, limit-status, limit-form, converges,
+    closed-form, found-index, epsilon-index, is-monotonic,
+    trend, poly-degree, char-roots, fixed-point, steps
+   }
   { terms }
 \tc_command_new:nnn { SeqDefineFormula }
-  { id!, expr, init, n, locale, on-error, preset }
+  {
+    id!, expr, recurrence, init, sequence, op, second,
+    shift-by, terms, var, n, start, where, epsilon,
+    max-order, locale, on-error, preset
+   }
   {
     \tc_object_begin:nnnn { Formula } { define }
-      { SeqDefineFormula } { expr, init, n }
+      { SeqDefineFormula }
+      {
+        expr, recurrence, init, sequence, op, second,
+        shift-by, terms, var, n, start, where, epsilon,
+        max-order
+   }
     \fastseq_formula_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { SeqSolveFormula }
-  { id!, expr, init, n, limit, locale, on-error, preset }
+  {
+    id!, expr, recurrence, init, sequence, op, second,
+    shift-by, terms, var, n, start, where, epsilon,
+    max-order, limit, locale, on-error, preset
+   }
   {
     \tc_object_begin:nnnn { Formula } { solve }
-      { SeqSolveFormula } { expr, init, n }
+      { SeqSolveFormula }
+      {
+        expr, recurrence, init, sequence, op, second,
+        shift-by, terms, var, n, start, where, epsilon,
+        max-order
+   }
     \tc_object_if_input:T
       {
         \tc_object_require:n {  }
@@ -74,80 +181,393 @@
     \tc_object_commit:
   }
 \tc_command_new:nnn { SeqDrawFormula }
-  { id! , theme , style , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { Formula } { draw } { SeqDrawFormula } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \fastseq_formula_draw: } }
-    \tc_object_commit:
+    id, expr, recurrence, init, sequence, op, second,
+    shift-by, terms, var, n, start, where, epsilon,
+    max-order, view, show, show-values, draw-step,
+    window, orientation, theme, style, locale, on-error,
+    preset
+   }
+  {
+    \tc_object_draw:nnnnn { Formula } { SeqDrawFormula }
+      {
+        expr, recurrence, init, sequence, op, second,
+        shift-by, terms, var, n, start, where, epsilon,
+        max-order
+   }
+      {
+        \fastseq_formula_define:
+        \tc_object_if_ok:T { \fastseq_formula_solve: }
+      }
+      { \tc_draw_scope:n { \fastseq_formula_draw: } }
   }
-\tc_object_declare:nnn { Sum } { total, partials, found-index } { partials }
+\tc_command_own:nn { SeqDefineFormula }
+  {
+    op, view, orientation, init, terms, n, start, epsilon, max-order,
+    shift-by
+  }
+\tc_command_own:nn { SeqSolveFormula }
+  {
+    op, view, orientation, init, terms, n, start, epsilon, max-order,
+    shift-by
+  }
+\tc_command_own:nn { SeqDrawFormula }
+  {
+    op, view, orientation, init, terms, n, start, epsilon, max-order,
+    shift-by
+  }
+\tc_object_forms:nnn { Sum } {  }
+  {
+    { {sum} {expr,lower,upper} {var,threshold} }
+  }
+\tc_object_declare:nnn { Sum }
+  {
+    total, partials, closed-form, found-index, infinite-sum,
+    sum-kind
+   }
+  {  }
 \tc_command_new:nnn { SeqDefineSum }
-  { id!, expr!, lo, hi, target, locale, on-error, preset }
+  {
+    id!, expr, lower, upper, var, threshold, locale,
+    on-error, preset
+   }
   {
     \tc_object_begin:nnnn { Sum } { define }
-      { SeqDefineSum } { expr, lo, hi, target }
+      { SeqDefineSum } { expr, lower, upper, var, threshold }
     \fastseq_sum_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { SeqSolveSum }
   {
-    id!, expr, lo, hi, target, limit, locale, on-error,
-    preset
+    id!, expr, lower, upper, var, threshold, limit,
+    locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { Sum } { solve }
-      { SeqSolveSum } { expr, lo, hi, target }
+      { SeqSolveSum } { expr, lower, upper, var, threshold }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { expr }
+        \tc_object_require:n {  }
         \tc_object_if_ok:T { \fastseq_sum_define: }
       }
     \tc_object_if_ok:T { \fastseq_sum_solve: }
     \tc_object_commit:
   }
-\tc_command_new:nnn { SeqDrawSum }
-  { id! , theme , style , locale , on-error , preset }
+\tc_command_own:nn { SeqDefineSum }
   {
-    \tc_object_begin:nnnn { Sum } { draw } { SeqDrawSum } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \fastseq_sum_draw: } }
+    lower, upper, threshold
+  }
+\tc_command_own:nn { SeqSolveSum }
+  {
+    lower, upper, threshold
+  }
+\tc_object_forms:nnn { Induction } { kind }
+  {
+    { {sum} {kind,expr,rhs} {start,var,n} }
+    { {divisibility} {kind,expr,divisor} {start,var,n} }
+    { {inequality} {kind,ineq} {start,var,n} }
+    { {strong} {kind,recurrence,init,rhs} {start,n} }
+  }
+\tc_object_choices:nnn { Induction } { kind }
+  {
+    sum, divisibility, inequality, strong
+  }
+\tc_object_declare:nnn { Induction }
+  {
+    holds, base-holds, step-holds, base-left, base-right,
+    first-failure, steps
+   }
+  {  }
+\tc_command_new:nnn { SeqDefineInduction }
+  {
+    id!, kind, expr, rhs, divisor, ineq, recurrence,
+    init, start, var, n, locale, on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Induction } { define }
+      { SeqDefineInduction }
+      {
+        kind, expr, rhs, divisor, ineq, recurrence, init,
+        start, var, n
+   }
+    \fastseq_induction_define:
     \tc_object_commit:
   }
+\tc_command_new:nnn { SeqSolveInduction }
+  {
+    id!, kind, expr, rhs, divisor, ineq, recurrence,
+    init, start, var, n, limit, locale, on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Induction } { solve }
+      { SeqSolveInduction }
+      {
+        kind, expr, rhs, divisor, ineq, recurrence, init,
+        start, var, n
+   }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n {  }
+        \tc_object_if_ok:T { \fastseq_induction_define: }
+      }
+    \tc_object_if_ok:T { \fastseq_induction_solve: }
+    \tc_object_commit:
+  }
+\tc_command_own:nn { SeqDefineInduction }
+  {
+    kind, divisor, ineq, init, start, n, rhs
+  }
+\tc_command_own:nn { SeqSolveInduction }
+  {
+    kind, divisor, ineq, init, start, n, rhs
+  }
+\tc_object_declare:nnn { Decimal }
+  { fraction, period, numerator, denominator, steps }
+  {  }
+\tc_command_new:nnn { SeqDefineDecimal }
+  { id!, decimal!, locale, on-error, preset }
+  {
+    \tc_object_begin:nnnn { Decimal } { define }
+      { SeqDefineDecimal } { decimal }
+    \fastseq_repeating_define:
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { SeqSolveDecimal }
+  { id!, decimal, limit, locale, on-error, preset }
+  {
+    \tc_object_begin:nnnn { Decimal } { solve }
+      { SeqSolveDecimal } { decimal }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n { decimal }
+        \tc_object_if_ok:T { \fastseq_repeating_define: }
+      }
+    \tc_object_if_ok:T { \fastseq_repeating_solve: }
+    \tc_object_commit:
+  }
+\tc_object_forms:nnn { Finance } { kind }
+  {
+    {
+      {simple} {kind,principal,rate,periods}
+      {period-unit, rate-unit, inflation, round-to}
+    }
+    {
+      {compound} {kind,principal,rate,periods}
+      {period-unit, rate-unit, compounding, inflation, round-to}
+    }
+    {
+      {savings} {kind,payment,rate,periods}
+      {principal, period-unit, rate-unit, inflation, timing, round-to}
+    }
+    {
+      {annuity} {kind,principal,rate}
+      {periods, withdraw, period-unit, rate-unit, timing, round-to}
+    }
+    {
+      {loan} {kind,principal,rate,periods}
+      {method, period-unit, rate-unit, timing, round-to}
+    }
+    {
+      {simple-goal} {kind,threshold}
+      {principal, rate, periods, period-unit, rate-unit, inflation,
+        round-to}
+    }
+    {
+      {compound-goal} {kind,threshold}
+      {principal, rate, periods, period-unit, rate-unit, compounding,
+        inflation, round-to}
+    }
+    {
+      {savings-goal} {kind,threshold,rate}
+      {payment, periods, principal, period-unit, rate-unit, inflation,
+        timing, round-to}
+    }
+    {
+      {loan-by-payment} {kind,principal,rate,payment}
+      {period-unit, rate-unit, timing, round-to}
+    }
+  }
+\tc_object_choices:nnn { Finance } { kind }
+  {
+    simple, compound, savings, annuity, loan, simple-goal,
+    compound-goal, savings-goal, loan-by-payment
+  }
+\tc_object_choices:nnn { Finance } { method }
+  {
+    equal-payment, equal-principal
+  }
+\tc_object_choices:nnn { Finance } { period-unit }
+  {
+    year, half-year, quarter, month
+  }
+\tc_object_choices:nnn { Finance } { rate-unit }
+  {
+    year, half-year, quarter, month
+  }
+\tc_object_choices:nnn { Finance } { compounding }
+  {
+    year, half-year, quarter, month, continuous
+  }
+\tc_object_choices:nnn { Finance } { timing }
+  {
+    end, start
+  }
+\tc_object_choices:nnn { Finance } { view }
+  {
+    balance, breakdown, cash-flow, table
+  }
 \tc_object_declare:nnn { Finance }
-  { future-value, present-value, interest, payment, schedule }
-  { payment, schedule }
+  {
+    future-value, present-value, interest, payment, deposit,
+    real-value, found-periods, found-rate, schedule,
+    effective-rate, total-paid, first-payment, last-payment,
+    steps
+   }
+  { schedule }
 \tc_command_new:nnn { SeqDefineFinance }
   {
-    id!, kind!, principal, rate, periods, payment,
-    locale, on-error, preset
+    id!, kind, principal, rate, periods, payment,
+    withdraw, threshold, method, period-unit, rate-unit,
+    compounding, inflation, timing, round-to, locale,
+    on-error, preset
    }
   {
     \tc_object_begin:nnnn { Finance } { define }
-      { SeqDefineFinance } { kind, principal, rate, periods, payment }
+      { SeqDefineFinance }
+      {
+        kind, principal, rate, periods, payment,
+        withdraw, threshold, method, period-unit,
+        rate-unit, compounding, inflation, timing,
+        round-to
+   }
     \fastseq_finance_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { SeqSolveFinance }
   {
-    id!, kind, principal, rate, periods, payment, limit,
+    id!, kind, principal, rate, periods, payment,
+    withdraw, threshold, method, period-unit, rate-unit,
+    compounding, inflation, timing, round-to, limit,
     locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { Finance } { solve }
-      { SeqSolveFinance } { kind, principal, rate, periods, payment }
+      { SeqSolveFinance }
+      {
+        kind, principal, rate, periods, payment,
+        withdraw, threshold, method, period-unit,
+        rate-unit, compounding, inflation, timing,
+        round-to
+   }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { kind }
+        \tc_object_require:n {  }
         \tc_object_if_ok:T { \fastseq_finance_define: }
       }
     \tc_object_if_ok:T { \fastseq_finance_solve: }
     \tc_object_commit:
   }
 \tc_command_new:nnn { SeqDrawFinance }
-  { id! , theme , style , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { Finance } { draw } { SeqDrawFinance } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \fastseq_finance_draw: } }
+    id, kind, principal, rate, periods, payment,
+    withdraw, threshold, method, period-unit, rate-unit,
+    compounding, inflation, timing, round-to, view, show,
+    show-values, draw-step, window, highlight, theme,
+    style, locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Finance } { SeqDrawFinance }
+      {
+        kind, principal, rate, periods, payment,
+        withdraw, threshold, method, period-unit,
+        rate-unit, compounding, inflation, timing,
+        round-to
+   }
+      {
+        \fastseq_finance_define:
+        \tc_object_if_ok:T { \fastseq_finance_solve: }
+      }
+      { \tc_draw_scope:n { \fastseq_finance_draw: } }
+  }
+\tc_command_own:nn { SeqDefineFinance }
+  {
+    kind, method, period-unit, rate-unit, compounding, timing, view,
+    principal, rate, periods, payment, withdraw, threshold, inflation,
+    round-to
+  }
+\tc_command_own:nn { SeqSolveFinance }
+  {
+    kind, method, period-unit, rate-unit, compounding, timing, view,
+    principal, rate, periods, payment, withdraw, threshold, inflation,
+    round-to
+  }
+\tc_command_own:nn { SeqDrawFinance }
+  {
+    kind, method, period-unit, rate-unit, compounding, timing, view,
+    principal, rate, periods, payment, withdraw, threshold, inflation,
+    round-to
+  }
+\tc_object_forms:nnn { Plans } {  }
+  {
+    { {compare} {plans} {names} }
+  }
+\tc_object_choices:nnn { Plans } { view }
+  {
+    bars, lines, table
+  }
+\tc_object_choices:nnn { Plans } { by }
+  {
+    interest, payment, total
+  }
+\tc_object_declare:nnn { Plans }
+  { best, totals, interests, difference, steps }
+  { totals, interests }
+\tc_command_new:nnn { SeqDefinePlans }
+  { id!, plans, names, locale, on-error, preset }
+  {
+    \tc_object_begin:nnnn { Plans } { define }
+      { SeqDefinePlans } { plans, names }
+    \fastseq_plans_define:
     \tc_object_commit:
+  }
+\tc_command_new:nnn { SeqSolvePlans }
+  { id!, plans, names, limit, locale, on-error, preset }
+  {
+    \tc_object_begin:nnnn { Plans } { solve }
+      { SeqSolvePlans } { plans, names }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n {  }
+        \tc_object_if_ok:T { \fastseq_plans_define: }
+      }
+    \tc_object_if_ok:T { \fastseq_plans_solve: }
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { SeqDrawPlans }
+  {
+    id, plans, names, view, by, show-values, window,
+    theme, style, locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Plans } { SeqDrawPlans }
+      { plans, names }
+      {
+        \fastseq_plans_define:
+        \tc_object_if_ok:T { \fastseq_plans_solve: }
+      }
+      { \tc_draw_scope:n { \fastseq_plans_draw: } }
+  }
+\tc_command_own:nn { SeqDefinePlans }
+  {
+    view, by, names
+  }
+\tc_command_own:nn { SeqSolvePlans }
+  {
+    view, by, names
+  }
+\tc_command_own:nn { SeqDrawPlans }
+  {
+    view, by, names
   }
 %</code>
 %    \end{macrocode}

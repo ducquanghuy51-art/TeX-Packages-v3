@@ -1,0 +1,46 @@
+% T1: Decimal; messages raised here: bad-input, no-form
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage{fastseq}
+\SeqSetup{ locale = en }
+\begin{document}
+\START
+\TEST{repeating-fields}{
+  \SeqSolveDecimal{ id = s1, decimal = {2.1(45)} }
+  \TYPE{fraction=\SeqVal{s1.fraction}}
+  \TYPE{period=\SeqVal{s1.period}}
+  \TYPE{numerator=\SeqVal{s1.numerator}}
+  \TYPE{denominator=\SeqVal{s1.denominator}}
+  \TYPE{steps=\SeqVal{s1.steps}}
+  \SeqSolveDecimal{ id = s2, decimal = {0,(3)} }
+  \TYPE{fraction=\SeqVal{s2.fraction}}
+  \TYPE{period=\SeqVal{s2.period}}
+  \TYPE{numerator=\SeqVal{s2.numerator}}
+  \TYPE{denominator=\SeqVal{s2.denominator}}
+  \TYPE{steps=\SeqVal{s2.steps}}
+}
+\TEST{repeating-more}{
+  \SeqSolveDecimal{ id = s3, decimal = {0.(9)} }
+  \TYPE{fraction=\SeqVal{s3.fraction}}
+  \TYPE{steps=\SeqVal{s3.steps}}
+  \SeqSolveDecimal{ id = s4, decimal = {12.34(567)} }
+  \TYPE{fraction=\SeqVal{s4.fraction}}
+  \TYPE{period=\SeqVal{s4.period}}
+}
+\TEST{repeating-define}{
+  \SeqDefineDecimal{ id = d1, decimal = {0.(142857)} }
+  \SeqSolveDecimal{ id = d1 }
+  \TYPE{fraction=\SeqVal{d1.fraction}}
+  \TYPE{period=\SeqVal{d1.period}}
+  \TYPE{numerator=\SeqVal{d1.numerator}}
+}
+\TEST{repeating-bad}{
+  \SeqSetup{ on-error = warning }
+  \SeqSolveDecimal{ id = b1, decimal = {0.5} }
+  \SeqSolveDecimal{ id = b2, decimal = abc }
+}
+\END

@@ -2,7 +2,7 @@
 
 Sinh từ `doi-tuong.toml`, `khoa.tsv`, `khoa-ve.tsv` bằng `kiem.py`.
 
-79 đối tượng, 343 kiểu nhập, 317 khóa nhập, 36 khóa vẽ, 812 trường.
+79 đối tượng, 343 kiểu nhập, 317 khóa nhập, 36 khóa vẽ, 816 trường.
 
 ## `fastgeo`
 
@@ -828,7 +828,7 @@ Dãy số.
 - `op`: `add`, `sub`, `mul`, `div`, `shift`, `reciprocal`, `partial-sum`, `difference`, `even-terms`, `odd-terms`
 - `view`: `points`, `cobweb`, `table`
 - Khóa vẽ riêng: `view`
-- Trường: `terms`, `diffs`, `limit`, `converges`, `closed-form`, `found-index`, `is-monotonic`, `limit-status`, `limit-form`, `trend`, `poly-degree`, `char-roots`, `fixed-point`, `steps`
+- Trường: `terms`, `diffs`, `limit`, `converges`, `closed-form`, `found-index`, `epsilon-index`, `is-monotonic`, `limit-status`, `limit-form`, `trend`, `poly-degree`, `char-roots`, `fixed-point`, `steps`
 
 ### `Sum`
 
@@ -861,7 +861,7 @@ Số thập phân vô hạn tuần hoàn.
 | :--- | :--- | :--- |
 | repeating | `decimal` |  |
 
-- Trường: `fraction`, `period`, `numerator`, `denominator`
+- Trường: `fraction`, `period`, `numerator`, `denominator`, `steps`
 
 ### `Finance`
 
@@ -886,7 +886,7 @@ Bài toán lãi suất. Khóa `kind` chọn kiểu nhập.
 - `rate-unit`: `year`, `half-year`, `quarter`, `month`
 - `compounding`: `year`, `half-year`, `quarter`, `month`, `continuous`
 - Khóa vẽ riêng: `view`
-- Trường: `future-value`, `present-value`, `interest`, `payment`, `real-value`, `found-periods`, `schedule`, `effective-rate`, `total-paid`, `first-payment`, `last-payment`, `deposit`, `steps`
+- Trường: `future-value`, `present-value`, `interest`, `payment`, `real-value`, `found-periods`, `found-rate`, `schedule`, `effective-rate`, `total-paid`, `first-payment`, `last-payment`, `deposit`, `steps`
 
 ### `Plans`
 
@@ -899,7 +899,7 @@ So sánh các phương án tài chính.
 - `view`: `bars`, `lines`, `table`
 - `by`: `interest`, `payment`, `total`
 - Khóa vẽ riêng: `by`, `view`
-- Trường: `best`, `totals`, `difference`, `steps`
+- Trường: `best`, `totals`, `interests`, `difference`, `steps`
 
 ## `fastset`
 

@@ -6,14 +6,8 @@
 %
 % \section{Drawing a Formula sequence}
 %
-% \cs{SeqDrawFormula} plots sample values of the sequence formula.
-%
-% \begin{function}{\fastseq_formula_draw:}
-%   \begin{syntax}
-%     \cs{fastseq_formula_draw:}
-%   \end{syntax}
-%   Called inside a read-only transaction. Not expandable.
-% \end{function}
+% The terms over their numbers with the limit, the steps of a recurrence
+% between its curve and the line $y=x$, or a table.
 %
 % \end{documentation}
 %
@@ -24,14 +18,186 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastseq>
+\seq_new:N \l_@@_od_value_seq
+\seq_new:N \l_@@_od_fp_seq
+\tl_new:N \l_@@_od_limit_tl
+\tl_new:N \l_@@_od_band_tl
+\tl_new:N \l_@@_od_rule_tl
 \cs_new_protected:Npn \fastseq_formula_draw:
   {
-    \@@_view_reset:n { 1 }
-    \@@_ls_read:nN { terms } \l_@@_fm_ts_seq
-    \seq_map_function:NN \l_@@_fm_ts_seq \@@_view_add_pair:n
-    \@@_view_open:nn { $n$ } { $u \sb n$ }
-    \@@_view_stems:
-    \tc_draw_end:
+    \@@_view_keys:n
+      { connect , limit , epsilon-band , arrows , fixed-point , sum }
+    \@@_view_take:nN { _values } \l_@@_od_value_seq
+    \tc_object_if_ok:T
+      {
+        \str_case:VnF \l_tc_chart_view_tl
+          {
+            { cobweb } { \@@_od_cobweb: }
+            { table }
+              {
+                \exp_args:Ne \@@_view_terms_table:nN
+                  { \tc_object_item:n { _start } } \l_@@_od_value_seq
+              }
+          }
+          { \@@_od_points: }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Points}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_od_points:
+  {
+    \@@_view_reset:n { \tc_object_item:n { _start } }
+    \seq_map_function:NN \l_@@_od_value_seq \@@_view_add:n
+    \tl_clear:N \l_@@_od_limit_tl
+    \tl_clear:N \l_@@_od_band_tl
+    \tc_chart_extra:nT { limit } { \@@_od_limit: }
+    \tc_chart_extra:nT { epsilon-band } { \@@_od_limit: \@@_od_band: }
+    \tc_object_if_ok:T
+      {
+        \@@_view_open:nn { $n$ } { $u \sb n$ }
+        \@@_view_stems:
+        \tc_chart_extra:nT { connect }
+          { \@@_view_join:nN { line } \l_@@_view_v_seq }
+        \tl_if_empty:NF \l_@@_od_limit_tl
+          { \@@_view_level:nnn { line } { \l_@@_od_limit_tl } { $L$ } }
+        \tl_if_empty:NF \l_@@_od_band_tl
+          {
+            \@@_view_level:nnn { plot.asymptote }
+              { \l_@@_od_limit_tl + \l_@@_od_band_tl } { $L+\varepsilon$ }
+            \@@_view_level:nnn { plot.asymptote }
+              { \l_@@_od_limit_tl - \l_@@_od_band_tl } { $L-\varepsilon$ }
+          }
+        \tc_draw_end:
+      }
+  }
+\cs_new_protected:Npn \@@_od_limit:
+  {
+    \str_if_eq:eeTF { \tc_object_item:n { limit-status } } { finite }
+      {
+        \tc_x_read:eN { \tc_object_item:n { limit } } \l_@@_od_limit_tl
+        \tl_set:Ne \l_@@_od_limit_tl { \tc_x_fp:V \l_@@_od_limit_tl }
+        \@@_view_reach:n { \l_@@_od_limit_tl }
+      }
+      { \tc_object_bad:nn { limit } { seq-nothing-to-draw } }
+  }
+\cs_new_protected:Npn \@@_od_band:
+  {
+    \tc_x_key:nnN { epsilon } { } \l_@@_od_band_tl
+    \tl_if_empty:NTF \l_@@_od_band_tl
+      { \tc_object_bad:nn { epsilon } { seq-nothing-to-draw } }
+      {
+        \tl_set:Ne \l_@@_od_band_tl { \tc_x_fp:V \l_@@_od_band_tl }
+        \tc_object_if_ok:T
+          {
+            \@@_view_reach:n { \l_@@_od_limit_tl + \l_@@_od_band_tl }
+            \@@_view_reach:n { \l_@@_od_limit_tl - \l_@@_od_band_tl }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Steps of a recurrence}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_od_cobweb:
+  {
+    \tl_set:Ne \l_@@_od_rule_tl { \tc_object_item:n { _rule } }
+    \tl_if_empty:NTF \l_@@_od_rule_tl
+      { \tc_object_bad:nn { cobweb } { seq-cobweb } }
+      {
+        \tc_chart_fps:NN \l_@@_od_value_seq \l_@@_od_fp_seq
+        \tc_chart_range:NNN \l_@@_od_fp_seq \l_@@_view_xa_fp
+          \l_@@_view_xb_fp
+        \@@_od_fixed_reach:
+        \fp_set_eq:NN \l_tc_chart_xa_fp \l_@@_view_xa_fp
+        \fp_set_eq:NN \l_tc_chart_xb_fp \l_@@_view_xb_fp
+        \tc_chart_margin:NN \l_tc_chart_xa_fp \l_tc_chart_xb_fp
+        \fp_set_eq:NN \l_@@_view_xa_fp \l_tc_chart_xa_fp
+        \fp_set_eq:NN \l_@@_view_xb_fp \l_tc_chart_xb_fp
+        \fp_set_eq:NN \l_@@_view_lo_fp \l_tc_chart_xa_fp
+        \fp_set_eq:NN \l_@@_view_hi_fp \l_tc_chart_xb_fp
+        \tc_draw_aspect:n { 1 }
+        \@@_view_begin:
+        \@@_od_cobweb_draw:
+        \tc_draw_end:
+      }
+  }
+\cs_new_protected:Npn \@@_od_fixed_reach:
+  {
+    \tc_chart_extra:nT { fixed-point }
+      {
+        \tc_x_quiet:n { \tc_item_list:nN { fixed-point } \l_@@_view_row_seq }
+        \seq_map_inline:Nn \l_@@_view_row_seq
+          {
+            \tc_x_read:nN {##1} \l_@@_view_tl
+            \fp_set:Nn \l_@@_view_v_fp { \tc_x_fp:V \l_@@_view_tl }
+            \fp_set:Nn \l_@@_view_xa_fp
+              { min( \l_@@_view_xa_fp , \l_@@_view_v_fp ) }
+            \fp_set:Nn \l_@@_view_xb_fp
+              { max( \l_@@_view_xb_fp , \l_@@_view_v_fp ) }
+          }
+      }
+  }
+\cs_generate_variant:Nn \tc_draw_curve:nnnn { nene }
+\cs_new_protected:Npn \@@_od_cobweb_draw:
+  {
+    \tc_draw_line:nn { line } { 1 , -1 , 0 }
+    \tc_draw_curve:nene { curve }
+      {
+        \tc_tree_text:e
+          { \tc_tree_subst:Vnn \l_@@_od_rule_tl { U } { {v}{x}{ } } }
+      }
+      { x }
+      { \fp_use:N \l_@@_view_xa_fp , \fp_use:N \l_@@_view_xb_fp }
+    \int_step_inline:nn { \seq_count:N \l_@@_od_fp_seq - 1 }
+      { \@@_od_step:n {##1} }
+    \tc_draw_point:nen { point }
+      { ( \seq_item:Nn \l_@@_od_fp_seq { 1 } , 0 ) } { }
+    \@@_view_text:enn
+      { ( \seq_item:Nn \l_@@_od_fp_seq { 1 } , 0 ) } { below }
+      { $u \sb { \tc_object_item:n { _start } }$ }
+    \tc_chart_extra:nT { fixed-point }
+      {
+        \seq_map_inline:Nn \l_@@_view_row_seq { \@@_od_fixed:n {##1} }
+      }
+    \@@_view_name:nnn { 1 }
+      { ( \fp_use:N \l_@@_view_xb_fp , 0 ) , right } { $x$ }
+    \@@_view_name:nnn { 2 }
+      { ( 0 , \fp_use:N \l_@@_view_hi_fp ) , above } { $y$ }
+  }
+\cs_new_protected:Npn \@@_od_fixed:n #1
+  {
+    \tc_x_read:nN {#1} \l_@@_view_tl
+    \fp_set:Nn \l_@@_view_v_fp { \tc_x_fp:V \l_@@_view_tl }
+    \tc_chart_value:eN { \l_@@_view_tl } \l_tc_chart_name_tl
+    \tc_draw_point:eee { vertex }
+      { ( \fp_use:N \l_@@_view_v_fp , \fp_use:N \l_@@_view_v_fp ) }
+      { \exp_not:V \l_tc_chart_name_tl }
+  }
+%    \end{macrocode}
+%
+% From the last point up or down to the curve, then across to the line.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_od_step:n #1
+  {
+    \use:e
+      {
+        \exp_not:N \@@_od_step:nnn
+          { \int_compare:nNnTF {#1} = { 1 } { 0 }
+              { \seq_item:Nn \l_@@_od_fp_seq {#1} } }
+          { \seq_item:Nn \l_@@_od_fp_seq {#1} }
+          { \seq_item:Nn \l_@@_od_fp_seq { #1 + 1 } }
+      }
+  }
+\cs_new_protected:Npn \@@_od_step:nnn #1#2#3
+  {
+    \tl_set:Nn \l_@@_view_tl { graph.edge.2 }
+    \tc_chart_extra:nT { arrows } { \tl_set:Nn \l_@@_view_tl { vector } }
+    \fp_compare:nNnF {#1} = {#3}
+      { \tc_draw_segment:Vee \l_@@_view_tl { (#2,#1) } { (#2,#3) } }
+    \fp_compare:nNnF {#2} = {#3}
+      { \tc_draw_segment:Vee \l_@@_view_tl { (#2,#3) } { (#3,#3) } }
   }
 %</code>
 %    \end{macrocode}

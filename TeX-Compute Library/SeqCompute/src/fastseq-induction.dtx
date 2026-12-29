@@ -1,0 +1,381 @@
+% \iffalse meta-comment
+% Part of fastseq. Typeset through fastseq.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Induction}
+%
+% A statement for all $n$ from a first one is tried at |n| more indices. The
+% step holds if it is true at $k+1$ wherever it is true at $k$. The steps
+% write out what has to be proved.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Induction}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastseq>
+\str_new:N \l_@@_in_kind_str
+\str_new:N \l_@@_in_sign_str
+\str_new:N \l_@@_in_name_str
+\tl_new:N \l_@@_in_left_tl
+\tl_new:N \l_@@_in_right_tl
+\tl_new:N \l_@@_in_a_tl
+\tl_new:N \l_@@_in_b_tl
+\tl_new:N \l_@@_in_first_tl
+\tl_new:N \l_@@_in_total_tl
+\int_new:N \l_@@_in_start_int
+\int_new:N \l_@@_in_count_int
+\int_new:N \l_@@_in_divisor_int
+\int_new:N \l_@@_in_fail_int
+\bool_new:N \l_@@_in_base_bool
+\bool_new:N \l_@@_in_step_bool
+\bool_new:N \l_@@_in_last_bool
+\bool_new:N \l_@@_in_now_bool
+\seq_new:N \l_@@_in_seq
+\cs_new_protected:Npn \fastseq_induction_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fastseq_induction_solve:
+  {
+    \bool_set_false:N \l_tc_x_decimal_bool
+    \tc_x_put_none:n
+      {
+        holds , base-holds , step-holds , base-left , base-right ,
+        first-failure , steps
+      }
+    \seq_clear:N \l_@@_step_seq
+    \tl_set:Ne \l_@@_part_tl { \tc_object_item:n { kind } }
+    \str_set:NV \l_@@_in_kind_str \l_@@_part_tl
+    \@@_var:
+    \@@_whole:nnnnN { start } { 1 } { 0 } { 9999 } \l_@@_in_start_int
+    \@@_whole:nnnnN { n } { 20 } { 1 } { 100 } \l_@@_in_count_int
+    \str_set:Nn \l_@@_in_sign_str { = }
+    \tc_object_if_ok:T
+      { \use:c { @@_in_read_ \str_use:N \l_@@_in_kind_str : } }
+    \tc_object_if_ok:T { \@@_in_run: }
+    \tc_object_if_ok:T { \@@_in_put: }
+  }
+%    \end{macrocode}
+%
+% \subsection{Reading}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_in_side:nN #1#2
+  {
+    \tc_item_get:nN {#1} \l_@@_part_tl
+    \@@_in_index:VN \l_@@_part_tl #2
+  }
+\cs_new_protected:Npn \@@_in_read_sum:
+  {
+    \@@_in_side:nN { expr } \l_@@_in_left_tl
+    \@@_in_side:nN { rhs } \l_@@_in_right_tl
+  }
+\cs_new_protected:Npn \@@_in_read_divisibility:
+  {
+    \@@_in_side:nN { expr } \l_@@_in_left_tl
+    \tl_set:Nn \l_@@_in_right_tl { {n}{0}{1} }
+    \@@_whole:nnnnN { divisor } { } { 1 } { 99999999 } \l_@@_in_divisor_int
+  }
+\cs_new_protected:Npn \@@_in_read_inequality:
+  {
+    \tc_item_get:nN { ineq } \l_@@_in_total_tl
+    \regex_extract_once:nVNTF
+      { \A ([^<>=]+) (<=|>=|<|>) ([^<>=]+) \Z }
+      \l_@@_in_total_tl \l_@@_in_seq
+      {
+        \str_set:Ne \l_@@_in_sign_str { \seq_item:Nn \l_@@_in_seq { 3 } }
+        \exp_args:Ne \@@_in_index:nN { \seq_item:Nn \l_@@_in_seq { 2 } }
+          \l_@@_in_left_tl
+        \exp_args:Ne \@@_in_index:nN { \seq_item:Nn \l_@@_in_seq { 4 } }
+          \l_@@_in_right_tl
+      }
+      { \tc_object_bad:Vn \l_@@_in_total_tl { seq-inequality } }
+  }
+\cs_new_protected:Npn \@@_in_read_strong:
+  {
+    \@@_rc_open:n \l_@@_in_start_int
+    \@@_in_side:nN { rhs } \l_@@_in_right_tl
+    \tc_object_if_ok:T
+      {
+        \@@_rc_run:nN { \l_@@_in_count_int + 1 } \l_@@_in_seq
+        \int_compare:nNnT { \seq_count:N \l_@@_in_seq } < \l_@@_in_count_int
+          { \int_set:Nn \l_@@_in_count_int { \seq_count:N \l_@@_in_seq } }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Trying it}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_in_run:
+  {
+    \int_set:Nn \l_@@_in_fail_int { -1 }
+    \bool_set_true:N \l_@@_in_step_bool
+    \bool_set_false:N \l_@@_in_last_bool
+    \tl_set:Nn \l_@@_in_total_tl { {n}{0}{1} }
+    \int_step_inline:nnn \l_@@_in_start_int
+      { \l_@@_in_start_int + \l_@@_in_count_int }
+      { \tc_object_if_ok:T { \@@_in_try:n {##1} } }
+  }
+\cs_new_protected:Npn \@@_in_try:n #1
+  {
+    \@@_at:VnN \l_@@_in_right_tl {#1} \l_@@_in_b_tl
+    \str_case:VnF \l_@@_in_kind_str
+      {
+        { strong }
+          {
+            \tl_set:Ne \l_@@_in_a_tl
+              {
+                \seq_item:Nn \l_@@_in_seq
+                  { \int_eval:n { #1 - \l_@@_in_start_int + 1 } }
+              }
+          }
+        { sum }
+          {
+            \@@_at:VnN \l_@@_in_left_tl {#1} \l_@@_in_a_tl
+            \tl_set:Ne \l_@@_in_total_tl
+              { \tc_x_add:nn \l_@@_in_total_tl \l_@@_in_a_tl }
+            \tc_x_tidy:N \l_@@_in_total_tl
+            \tl_set_eq:NN \l_@@_in_a_tl \l_@@_in_total_tl
+          }
+        { divisibility } { \@@_in_remainder:n {#1} }
+      }
+      { \@@_at:VnN \l_@@_in_left_tl {#1} \l_@@_in_a_tl }
+    \@@_in_test:
+    \int_compare:nNnTF {#1} = \l_@@_in_start_int
+      {
+        \str_if_eq:VnF \l_@@_in_kind_str { divisibility }
+          { \tl_set_eq:NN \l_@@_in_first_tl \l_@@_in_a_tl }
+        \tl_set_eq:NN \l_@@_in_total_tl \l_@@_in_a_tl
+        \bool_set_eq:NN \l_@@_in_base_bool \l_@@_in_now_bool
+        \tc_x_put:nn { base-left } { \l_@@_in_first_tl }
+        \str_if_eq:VnF \l_@@_in_kind_str { divisibility }
+          { \tc_x_put:nn { base-right } { \l_@@_in_b_tl } }
+        \@@_in_first:
+      }
+      {
+        \bool_lazy_and:nnT { \l_@@_in_last_bool } { ! \l_@@_in_now_bool }
+          { \bool_set_false:N \l_@@_in_step_bool }
+      }
+    \bool_lazy_and:nnT { ! \l_@@_in_now_bool }
+      { \int_compare_p:nNn \l_@@_in_fail_int = { -1 } }
+      { \int_set:Nn \l_@@_in_fail_int {#1} }
+    \bool_set_eq:NN \l_@@_in_last_bool \l_@@_in_now_bool
+  }
+%    \end{macrocode}
+%
+% The remainder is found with whole numbers of any length.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_in_remainder:n #1
+  {
+    \tl_set:Ne \l_@@_in_a_tl
+      {
+        \tc_tree_subst:Vne \l_@@_in_left_tl { n } { \tc_x_int:n {#1} }
+      }
+    \@@_if_whole:VF \l_@@_in_a_tl
+      {
+        \tc_item_get:nN { expr } \l_@@_part_tl
+        \tc_object_bad:Vn \l_@@_part_tl { seq-whole-values }
+        \tl_set:Nn \l_@@_in_a_tl { {n}{0}{1} }
+      }
+    \int_compare:nNnT {#1} = \l_@@_in_start_int
+      { \tl_set_eq:NN \l_@@_in_first_tl \l_@@_in_a_tl }
+    \tl_set:Ne \l_@@_in_a_tl
+      {
+        \tc_x_int:n
+          {
+            \exp_args:Nee \@@_in_mod:nn { \tl_item:Nn \l_@@_in_a_tl { 2 } }
+              { \int_use:N \l_@@_in_divisor_int }
+          }
+      }
+  }
+\cs_new:Npn \@@_in_mod:nn #1#2
+  {
+    \str_if_eq:eeTF { \str_head:n {#1} } { - }
+      {
+        \int_mod:nn
+          { #2 - \exp_args:Ne \@@_in_mod:nnn { \str_tail:n {#1} } { 0 } {#2} }
+          {#2}
+      }
+      { \@@_in_mod:nnn {#1} { 0 } {#2} }
+  }
+\cs_new:Npn \@@_in_mod:nnn #1#2#3
+  {
+    \tl_if_empty:nTF {#1} {#2}
+      {
+        \exp_args:Nee \@@_in_mod:nnn { \str_tail:n {#1} }
+          { \int_mod:nn { 10 * #2 + \str_head:n {#1} } {#3} } {#3}
+      }
+  }
+\cs_new_protected:Npn \@@_in_test:
+  {
+    \tl_set:Ne \l_@@_wh_value_tl
+      {
+        \fp_eval:n
+          {
+            abs( \tc_x_fp:V \l_@@_in_a_tl - \tc_x_fp:V \l_@@_in_b_tl )
+            <= 1e-12 * max( 1 , abs( \tc_x_fp:V \l_@@_in_a_tl ) )
+          }
+      }
+    \str_if_eq:VVT \l_@@_in_a_tl \l_@@_in_b_tl
+      { \tl_set:Nn \l_@@_wh_value_tl { 1 } }
+    \str_if_eq:VnTF \l_@@_wh_value_tl { 1 }
+      { \tl_set:Nn \l_@@_wh_value_tl { 0 } }
+      {
+        \tl_set:Ne \l_@@_wh_value_tl
+          {
+            \fp_eval:n
+              {
+                sign( \tc_x_fp:V \l_@@_in_a_tl - \tc_x_fp:V \l_@@_in_b_tl )
+              }
+          }
+      }
+    \bool_set:Nn \l_@@_in_now_bool
+      {
+        \int_compare_p:n
+          {
+            \l_@@_wh_value_tl
+            \str_case:Vn \l_@@_in_sign_str
+              {
+                { = } { = } { < } { < } { > } { > } { <= } { <= }
+                { >= } { >= }
+              }
+            0
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{The steps}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_in_put:
+  {
+    \tc_object_put:ne { holds }
+      { \@@_bool:n { \int_compare_p:nNn \l_@@_in_fail_int = { -1 } } }
+    \tc_object_put:ne { base-holds } { \@@_bool:n { \l_@@_in_base_bool } }
+    \tc_object_put:ne { step-holds } { \@@_bool:n { \l_@@_in_step_bool } }
+    \int_compare:nNnF \l_@@_in_fail_int = { -1 }
+      {
+        \tc_object_put:ne { first-failure }
+          { \int_use:N \l_@@_in_fail_int }
+      }
+    \str_set:Ne \l_@@_in_name_str
+      { \str_if_eq:VnTF \l_@@_var_str { k } { m } { k } }
+    \@@_in_walk:
+    \@@_put_steps:
+  }
+\cs_new_protected:Npn \@@_in_first:
+  {
+    \@@_step:n
+      {
+        \l_@@_var_str \c_space_tl = ~ \int_use:N \l_@@_in_start_int : ~
+        \tc_x_show:V \l_@@_in_first_tl \c_space_tl
+        \str_if_eq:VnTF \l_@@_in_kind_str { divisibility }
+          { \@@_in_first_divided: }
+          { \l_@@_in_sign_str \c_space_tl \tc_x_show:V \l_@@_in_b_tl }
+      }
+  }
+%    \end{macrocode}
+%
+% $a=dq+r$ at the first index.
+%    \begin{macrocode}
+\cs_new:Npn \@@_in_first_divided:
+  {
+    = ~ \int_use:N \l_@@_in_divisor_int *
+    \tc_x_show:e
+      {
+        \tc_x_div:nn { \tc_x_sub:nn \l_@@_in_first_tl \l_@@_in_a_tl }
+          { \tc_x_int:n \l_@@_in_divisor_int }
+      }
+    \@@_if_zero:VF \l_@@_in_a_tl { ~ + ~ \tc_x_show:V \l_@@_in_a_tl }
+  }
+%    \end{macrocode}
+%
+% A side at $k$ or at $k+1$: |#2| is $0$ or $1$.
+%    \begin{macrocode}
+\cs_new:Npn \@@_in_at:nn #1#2
+  {
+    \tc_tree_text:e
+      {
+        \tc_tree_subst:nne {#1} { n }
+          {
+            \tc_x_add:nn { {v}{ \l_@@_in_name_str }{ } } { \tc_x_int:n {#2} }
+          }
+      }
+  }
+\cs_generate_variant:Nn \@@_in_at:nn { V }
+\cs_new:Npn \@@_in_when:n #1
+  {
+    \l_@@_var_str \c_space_tl = ~ \l_@@_in_name_str
+    \int_compare:nNnT {#1} = { 1 } { ~ + ~ 1 } : ~
+  }
+\cs_new_protected:Npn \@@_in_walk:
+  {
+    \str_case:Vn \l_@@_in_kind_str
+      {
+        { sum } { \@@_in_walk_sum: }
+        { divisibility } { \@@_in_walk_divided: }
+        { inequality }
+          {
+            \clist_map_inline:nn { 0 , 1 }
+              {
+                \@@_step:n
+                  {
+                    \@@_in_when:n {##1} \@@_in_at:Vn \l_@@_in_left_tl {##1}
+                    \c_space_tl \l_@@_in_sign_str \c_space_tl
+                    \@@_in_at:Vn \l_@@_in_right_tl {##1}
+                  }
+              }
+          }
+        { strong }
+          {
+            \@@_step:n
+              {
+                \@@_in_when:n { 0 } u_k ~ = ~
+                \@@_in_at:Vn \l_@@_in_right_tl { 0 }
+              }
+            \@@_step:n
+              {
+                \@@_in_when:n { 1 } u_(k ~ + ~ 1) ~ = ~
+                \@@_in_at:Vn \l_@@_in_right_tl { 1 }
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_in_walk_sum:
+  {
+    \@@_step:n
+      {
+        \@@_in_when:n { 0 } S_ \l_@@_in_name_str \c_space_tl = ~
+        \@@_in_at:Vn \l_@@_in_right_tl { 0 }
+      }
+    \@@_step:n
+      {
+        \@@_in_when:n { 1 } S_ \l_@@_in_name_str \c_space_tl + ~
+        \@@_in_group:n { \@@_in_at:Vn \l_@@_in_left_tl { 1 } } ~ = ~
+        \@@_in_at:Vn \l_@@_in_right_tl { 1 }
+      }
+  }
+\cs_new:Npn \@@_in_group:n #1 { \exp_args:Ne \@@_in_group_text:n {#1} }
+\cs_new:Npn \@@_in_group_text:n #1
+  { \str_if_eq:eeTF { \str_head:n {#1} } { - } { (#1) } {#1} }
+\cs_new_protected:Npn \@@_in_walk_divided:
+  {
+    \@@_step:n
+      {
+        \@@_in_when:n { 0 } \@@_in_at:Vn \l_@@_in_left_tl { 0 } ~ = ~
+        \int_use:N \l_@@_in_divisor_int *t
+      }
+    \@@_step:n
+      {
+        \@@_in_when:n { 1 } \@@_in_at:Vn \l_@@_in_left_tl { 1 } ~ = ~
+        \int_use:N \l_@@_in_divisor_int *t ~ + ~
+        \@@_in_at:Vn \l_@@_in_left_tl { 1 } ~ - ~
+        ( \@@_in_at:Vn \l_@@_in_left_tl { 0 } )
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

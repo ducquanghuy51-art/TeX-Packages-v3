@@ -1,4 +1,4 @@
-% T1: Progression draw; messages raised here: not-solved
+% T1: Progression draw; messages raised here: not-solved, bad-input
 \input{regression-test.tex}
 \documentclass{article}
 \ExplSyntaxOn
@@ -12,27 +12,40 @@
 \SeqSetup{ locale = en }
 \begin{document}
 \START
-\TEST{progression-draw-basic}{
+\SeqSolveProgression{ id = a, kind = ap, first-term = 1, diff = 2, n = 5 }
+\SeqSolveProgression{ id = g, kind = gp, first-term = 4, ratio = 1/2, n = 5 }
+\TEST{progression-draw-points}{
   \par
-  \SeqSolveProgression{id=p1, kind=ap, first-term=1, diff=2, n=5}
-  \SeqDrawProgression{ id = p1 }
+  \SeqDrawProgression{ id = a }
   \par
-}
-\TEST{progression-draw-more}{
-  \par
-  \SeqSolveProgression{id=e1, kind=ap, terms={1, 4, 7, 10}}
-  \SeqDrawProgression{ id = e1 }
-  \par
-  \SeqSolveProgression{id=e2, kind=ap, terms={1, 2, 4}}
-  \SeqDrawProgression{ id = e2 }
-  \par
-  \SeqSolveProgression{id=e3, kind=gp, first-term=1, ratio=1/2, n=15}
-  \SeqDrawProgression{ id = e3 }
+  \SeqDrawProgression{ id = g, show = {connect, sum, infinite-sum}, show-values = true }
   \par
 }
-\TEST{progression-draw-not-solved}{
+\TEST{progression-draw-table}{
+  \par
+  \SeqDrawProgression{ id = a, view = table, show = sum }
+  \par
+  \SeqDrawProgression{ id = g, view = table, orientation = down }
+  \par
+}
+\TEST{progression-draw-nested}{
+  \par
+  \SeqDrawProgression{ id = g, view = nested-squares, show-values = true }
+  \par
+  \SeqDrawProgression{ id = g, view = nested-triangles, draw-step = 3 }
+  \par
+}
+\TEST{progression-draw-ball}{
+  \par
+  \SeqDrawProgression{ id = g, view = bouncing-ball, show-values = true }
+  \par
+}
+\TEST{progression-draw-bad}{
   \SeqSetup{ on-error = warning }
-  \SeqDefineProgression{id = p2, kind=ap, first-term=1, diff=2, n=5}
-  \SeqDrawProgression{ id = p2 }
+  \SeqDrawProgression{ id = a, view = nested-squares }
+  \SeqDrawProgression{ id = a, show = infinite-sum }
+  \SeqDrawProgression{ id = a, draw-step = x }
+  \SeqDefineProgression{ id = n1, kind = ap, first-term = 1, diff = 2 }
+  \SeqDrawProgression{ id = n1 }
 }
 \END

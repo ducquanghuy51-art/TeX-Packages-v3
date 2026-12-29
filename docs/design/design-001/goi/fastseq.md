@@ -681,7 +681,7 @@ Các trường được đọc trong bài test và tài liệu của gói cũ. `
 | `final-diff`, `interest-diff` | trường Plans.difference |  |
 | `first`, `from`, `max-order`, `max-periods`, `method`, `principal`, `second`, `shift-by`, `start-index`, `timing`, `to` | không giữ: là khóa người viết đã nhập |  |
 | `first-fail-index` | trường Induction.first-failure |  |
-| `first-n-in-band` | trường Formula.found-index với `epsilon` |  |
+| `first-n-in-band` | trường Formula.epsilon-index |  |
 | `first-payment` | trường Finance.first-payment |  |
 | `fixed-point` | trường Formula.fixed-point |  |
 | `frac-rat`, `fraction`, `int-num` | trường Decimal.fraction |  |
@@ -755,9 +755,9 @@ Kiểu nhập, khóa, trường của từng đối tượng: [phụ lục B](..
 | Lệnh | Nghĩa | Kiểu nhập | Khóa | Trường | Gói hiện nay |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `\SeqDefineProgression`, `\SeqSolveProgression`, `\SeqDrawProgression` | Cấp số cộng, cấp số nhân | 5 | 11 | 14 | có, sẽ mở rộng |
-| `\SeqDefineFormula`, `\SeqSolveFormula`, `\SeqDrawFormula` | Dãy số | 4 | 14 | 14 | có, sẽ mở rộng |
+| `\SeqDefineFormula`, `\SeqSolveFormula`, `\SeqDrawFormula` | Dãy số | 4 | 14 | 15 | có, sẽ mở rộng |
 | `\SeqDefineSum`, `\SeqSolveSum`, `\SeqDrawSum` | Tổng hữu hạn | 1 | 5 | 6 | có, sẽ mở rộng |
 | `\SeqDefineInduction`, `\SeqSolveInduction`, `\SeqDrawInduction` | Kiểm một mệnh đề quy nạp: bước cơ sở và bước chuyển | 4 | 10 | 7 | **mới** |
-| `\SeqDefineDecimal`, `\SeqSolveDecimal`, `\SeqDrawDecimal` | Số thập phân vô hạn tuần hoàn | 1 | 1 | 4 | **mới** |
-| `\SeqDefineFinance`, `\SeqSolveFinance`, `\SeqDrawFinance` | Bài toán lãi suất | 9 | 14 | 13 | có, sẽ mở rộng |
-| `\SeqDefinePlans`, `\SeqSolvePlans`, `\SeqDrawPlans` | So sánh các phương án tài chính | 1 | 2 | 4 | **mới** |
+| `\SeqDefineDecimal`, `\SeqSolveDecimal`, `\SeqDrawDecimal` | Số thập phân vô hạn tuần hoàn | 1 | 1 | 5 | **mới** |
+| `\SeqDefineFinance`, `\SeqSolveFinance`, `\SeqDrawFinance` | Bài toán lãi suất | 9 | 14 | 14 | có, sẽ mở rộng |
+| `\SeqDefinePlans`, `\SeqSolvePlans`, `\SeqDrawPlans` | So sánh các phương án tài chính | 1 | 2 | 5 | **mới** |

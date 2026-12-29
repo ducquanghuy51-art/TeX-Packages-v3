@@ -2,6 +2,13 @@
 
 ## Chưa phát hành
 
+### Chuẩn lệnh mới (design-001)
+- `Progression`: tìm cấp số từ hai điều kiện (`given`), chèn số (`between`, `insert`), nhận dạng dãy và tìm tham số (`terms`, `param`), lời giải (`steps`); hình lồng nhau, bóng nảy, bảng. `fraction` chuyển sang `Decimal`, tổng vô hạn là `infinite-sum`.
+- `Formula`: truy hồi viết như sách, `recurrence={u_(n+1) = u_n/2 + 3}`, thay cho biến `u`, `v` trong `expr`; dãy dựng từ dãy khác (`sequence`, `op`); `where`, `epsilon`; dạng giới hạn, tính tăng giảm, công thức tổng quát, điểm cố định; hình mạng nhện và bảng.
+- `Sum`: `lo`, `hi`, `target` đổi thành `lower`, `upper`, `threshold`; thêm công thức của tổng, tổng vô hạn. Bỏ `\SeqDrawSum`: tổng vẽ bằng `\SeqDrawProgression` với `show=sum`, hoặc `\SeqDrawFormula` của dãy `op=partial-sum`.
+- Đối tượng mới: `Induction`, `Decimal`, `Plans`.
+- `Finance`: đơn vị kì và lãi suất, nhập lãi, lạm phát, đầu kì hay cuối kì, làm tròn, trả gốc đều, bài toán tìm ngược; `kind=annuity` nay là rút dần, gửi góp là `kind=savings`; hình cơ cấu, dòng tiền, bảng trả góp.
+
 ### Khóa bị bỏ (review-018 đợt 2)
 - `Formula`: bỏ `op`, vốn không có tác dụng.
 

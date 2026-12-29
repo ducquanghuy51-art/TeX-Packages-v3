@@ -214,6 +214,7 @@ def _normalize_braced_val(got, field_type):
     return None
 
 
+_AT = {"n": 7, "k": 4, "t": 1.9, "S_k": 5.3, "S_m": 5.3, "u_k": 2.7, "L": 0.83, "q": 1.3, "r": 0.7, "d": 1.9, "u_1": 3.1}
 _MATH = {n: getattr(math, n) for n in ("sin", "cos", "tan", "exp", "sqrt", "pi", "e")} | {"ln": math.log, "abs": abs, "__builtins__": {}}
 
 
@@ -234,7 +235,7 @@ def _worth(text):
     """Giá trị của một biểu thức tại vài chỗ, hoặc None."""
     try:
         code = compile(text.replace("^", "**"), "", "eval")
-        found = [eval(code, dict(_MATH), {"x": x, "y": 1.7 - x, "m": x + 2.1}) for x in (0.37, 1.61)]
+        found = [eval(code, dict(_MATH), _AT | {"x": x, "y": 1.7 - x, "m": x + 2.1}) for x in (0.37, 1.61)]
     except Exception:
         return None
     return found if all(isinstance(v, (int, float)) for v in found) else None

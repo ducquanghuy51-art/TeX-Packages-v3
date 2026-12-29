@@ -5,7 +5,7 @@
 \SeqSetup{on-error=warning, locale=vi}
 
 \begin{document}
-\AuditHeader{06 · SeqCompute (\texttt{fastseq}, prefix \texttt{Seq})}{Kiểm tra đủ 4 đối tượng (\texttt{Progression}, \texttt{Formula}, \texttt{Sum}, \texttt{Finance}), 8 lệnh chung và 4 lệnh vẽ.}
+\AuditHeader{06 · SeqCompute (\texttt{fastseq}, prefix \texttt{Seq})}{Kiểm tra đủ 7 đối tượng (\texttt{Progression}, \texttt{Formula}, \texttt{Sum}, \texttt{Induction}, \texttt{Decimal}, \texttt{Finance}, \texttt{Plans}), 8 lệnh chung và 4 lệnh vẽ.}
 
 \SeqDefineProgression{id=pr1, kind=ap, first-term=12, diff=-3, n=8}
 \SeqSolveProgression{id=pr1}
@@ -17,15 +17,22 @@
 \SeqSolveFormula{id=fm2, expr={2*n^2 - n}, n=6}
 \SeqSolveFormula{id=fm3, expr={(-1)^n/n}, n=7}
 
-\SeqDefineSum{id=sm1, expr={2*n^2 - n}, lo=1, hi=10}
+\SeqDefineSum{id=sm1, expr={2*n^2 - n}, lower=1, upper=10}
 \SeqSolveSum{id=sm1}
-\SeqSolveSum{id=sm2, expr={n^2}, lo=1, hi=10, target=100}
-\SeqSolveSum{id=sm3, expr={1/n}, lo=1, hi=6}
+\SeqSolveSum{id=sm2, expr={n^2}, lower=1, upper=10, threshold=100}
+\SeqSolveSum{id=sm3, expr={1/n}, lower=1, upper=6}
 
 \SeqDefineFinance{id=fi1, kind=compound, principal=10000, rate=8/100, periods=5}
 \SeqSolveFinance{id=fi1}
-\SeqSolveFinance{id=fi2, kind=annuity, payment=500, rate=1/20, periods=6}
+\SeqSolveFinance{id=fi2, kind=savings, payment=500, rate=1/20, periods=6}
 \SeqSolveFinance{id=fi3, kind=simple, principal=5000, rate=12/100, periods=4}
+
+\SeqDefineInduction{id=in1, kind=sum, expr=n, rhs={n*(n+1)/2}}
+\SeqSolveInduction{id=in1}
+\SeqDefineDecimal{id=de1, decimal={2.1(45)}}
+\SeqSolveDecimal{id=de1}
+\SeqDefinePlans{id=pl1, plans={fi1, fi3}, names={A, B}}
+\SeqSolvePlans{id=pl1}
 
 \SeqGet{from=pr1.sum-n, into=\prsum}
 \SeqShow{id=pr1}
@@ -44,7 +51,10 @@
 \AuditCheck{fastseq}{Sum}{target-100}{found-index}{\SeqPrint{from=sm2.found-index}}{\SeqVal{sm2.found-index}}{7}
 \AuditCheck{fastseq}{Finance}{compound}{future-value}{\SeqPrint{from=fi1.future-value}}{\SeqVal{fi1.future-value}}{CONTAINS:14693}
 \AuditCheck{fastseq}{Finance}{simple}{interest}{\SeqPrint{from=fi3.interest}}{\SeqVal{fi3.interest}}{2400}
-\AuditCheck{fastseq}{Finance}{annuity}{future-value}{\SeqPrint{from=fi2.future-value}}{\SeqVal{fi2.future-value}}{NONEMPTY:fv}
+\AuditCheck{fastseq}{Induction}{sum}{holds}{\SeqPrint{from=in1.holds}}{\SeqVal{in1.holds}}{true}
+\AuditCheck{fastseq}{Decimal}{2.1(45)}{fraction}{\SeqPrint{from=de1.fraction}}{\SeqVal{de1.fraction}}{118/55}
+\AuditCheck{fastseq}{Plans}{A-B}{best}{\SeqPrint{from=pl1.best}}{\SeqVal{pl1.best}}{A}
+\AuditCheck{fastseq}{Finance}{savings}{future-value}{\SeqPrint{from=fi2.future-value}}{\SeqVal{fi2.future-value}}{NONEMPTY:fv}
 \AuditTableEnd
 
 \begin{SeqScope}[decimals=2, locale=en]
@@ -68,14 +78,14 @@
   {$(-1)^n/n$ dao động}{\SeqDrawFormula{id=fm3}}
 
 \clearpage
-\AuditDrawTriplet{SeqDrawSum}
-  {Tổng $2n^2-n$ (1..10)}{\SeqDrawSum{id=sm1}}
-  {Tìm chỉ số target=100}{\SeqDrawSum{id=sm2}}
-  {Tổng điều hòa $H_6$}{\SeqDrawSum{id=sm3}}
+\AuditDrawTriplet{SeqDrawPlans}
+  {Tổng nhận về}{\SeqDrawPlans{id=pl1}}
+  {Số dư từng kì}{\SeqDrawPlans{id=pl1, view=lines}}
+  {Tiền lãi}{\SeqDrawPlans{id=pl1, by=interest}}
 
 \AuditDrawTriplet{SeqDrawFinance}
   {Lãi kép 8\%, 5 kỳ}{\SeqDrawFinance{id=fi1}}
-  {Annuity 500, 6 kỳ}{\SeqDrawFinance{id=fi2}}
+  {Gửi góp 500, 6 kỳ}{\SeqDrawFinance{id=fi2}}
   {Lãi đơn 12\%, 4 kỳ}{\SeqDrawFinance{id=fi3}}
 
 \end{document}

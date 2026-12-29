@@ -406,22 +406,46 @@ SC["fastsample", "Sample", "Pair"] = [
     (f"a={a}, b={b}", f"a={a}, b={b}", [P(float(Q(a)), 0, "a"), P(float(Q(b)), 0, "b"), T("a"), T("b"), AX])
     for a, b in [("-7/6", "5/4"), ("11/3", "-8/5"), ("-3/4", "-9/2"), ("0", "12")]]
 # ---------------------------------------------------------------- SeqCompute
+def balance(p, i, change, n):
+    """Số dư sau mỗi kì: tiền góp cuối kì."""
+    out = [p]
+    for _ in range(n): out.append(out[-1] * (1 + i) + change)
+    return out
 SC["fastseq", "Seq", "Progression"] = [
     ("CSC giảm: 12; 9; 6; ...", "kind=ap, first-term=12, diff=-3, n=8", [SEQ([12 - 3 * k for k in range(8)]), AX]),
     ("CSN đan dấu, công bội -1/2", "kind=gp, first-term=16, ratio=-1/2, n=6", [SEQ([16 * (-.5)**k for k in range(6)]), AX]),
-    ("CSN tăng, công bội 3/2", "kind=gp, first-term=1, ratio=3/2, n=5", [SEQ([1.5**k for k in range(5)]), AX]),
-    ("CSC phân số: 1/2; 5/4; ...", "kind=ap, first-term=1/2, diff=3/4, n=6", [SEQ([.5 + .75 * k for k in range(6)]), AX])]
+    ("CSC từ u_3 = 7, u_7 = 15", "kind=ap, given={u_3 = 7, u_7 = 15}, n=6", [SEQ([3 + 2 * k for k in range(6)]), T("3"), N(5, 13), AX], "show-values = true"),
+    ("Tổng riêng 4; 6; 7; 7,5 và tổng vô hạn 8", "kind=gp, first-term=4, ratio=1/2, n=4",
+     [SEQ([4, 2, 1, .5]), P(1, 4), P(2, 6), P(3, 7), P(4, 7.5), S((.5, 8), (4.5, 8)), AX], "show = {sum, infinite-sum}"),
+    ("Nối các số hạng", "kind=gp, first-term=1, ratio=3/2, n=5", [SEQ([1.5**k for k in range(5)]), S((1, 1), (2, 1.5)), S((4, 3.375), (5, 5.0625)), AX], "show = connect"),
+    ("Hình vuông lồng nhau, cạnh 4", "kind=gp, first-term=4, ratio={sqrt(2)/2}, n=4", [*[S(a, b) for a, b in [((2, 2), (-2, 2)), ((-2, -2), (2, -2)), ((2, 0), (0, 2)), ((0, -2), (-2, 0)), ((1, 1), (-1, 1))]]], "view = nested-squares"),
+    ("Tam giác đều lồng nhau", "kind=gp, first-term=6, ratio=1/2, n=3", [TRI(1, 1, 1)], "view = nested-triangles"),
+    ("Bóng nảy từ độ cao 8", "kind=gp, first-term=8, ratio=1/4, n=3", [P(0, 8), P(2 / 2 + 1 / 2 * 1, 2), N(8, 2, .5)], "view = bouncing-ball, show-values = true, decimals = 1"),
+    ("Bảng số hạng và tổng", "kind=ap, first-term=1, diff=2, n=5", [N(1, 3, 5, 7, 9, 4, 16, 25)], "view = table, show = sum")]
 SC["fastseq", "Seq", "Formula"] = [
-    (f"u_n = {t}, n tới {n}", f"expr={{{t}}}, n={n}", [SEQ([f(k) for k in range(1, n + 1)]), AX])
-    for t, n, f in [("1/n", 8, lambda k: 1 / k), ("2*n^2 - n", 6, lambda k: 2 * k * k - k), ("(-1)^n/n", 7, lambda k: (-1)**k / k), ("n/(n+1)", 8, lambda k: k / (k + 1))]]
-SC["fastseq", "Seq", "Sum"] = [
-    (f"Tổng riêng của {t}, từ {a} tới {b}", f"expr={{{t}}}, lo={a}, hi={b}", [SEQ(cum([f(k) for k in range(a, b + 1)]), a), AX])
-    for t, a, b, f in [("2*n^2 - n", 1, 6, lambda k: 2 * k * k - k), ("n^2", 1, 8, lambda k: k * k), ("1/n", 1, 6, lambda k: 1 / k), ("(1/2)^n", 0, 6, lambda k: .5**k)]]
+    *[(f"u_n = {t}, n tới {n}", f"expr={{{t}}}, n={n}", [SEQ([f(k) for k in range(1, n + 1)]), AX])
+      for t, n, f in [("2*n^2 - n", 6, lambda k: 2 * k * k - k), ("(-1)^n/n", 7, lambda k: (-1)**k / k)]],
+    ("Giới hạn 3 và dải bán kính 1/2", "expr={(3n-2)/(n+1)}, n=9, epsilon=1/2",
+     [SEQ([(3 * k - 2) / (k + 1) for k in range(1, 10)]), S((1, 3), (9, 3)), ROLE("plot.region", "region", "area"), AX], "show = {limit, epsilon-band}"),
+    ("Dãy Fibonacci", "recurrence={u_(n+2) = u_(n+1) + u_n}, init={1, 1}, n=7", [SEQ([1, 1, 2, 3, 5, 8, 13]), AX]),
+    ("Tổng riêng của n^2 dưới dạng dãy", "sequence=n^2, op=partial-sum, n=5", [SEQ([1, 5, 14, 30, 55]), AX]),
+    ("Mạng nhện của u/2 + 3, u_1 = 1", "recurrence={u_(n+1) = u_n/2 + 3}, init=1, n=4",
+     [F("x/2+3", 1, 6), S((1, 1), (5, 5)), S((1, 0), (1, 3.5)), S((1, 3.5), (3.5, 3.5)), S((3.5, 3.5), (3.5, 4.75)), P(6, 6)], "view = cobweb, show = fixed-point"),
+    ("Bảng năm số hạng", "expr=n^2, n=5", [N(1, 4, 9, 16, 25)], "view = table")]
 SC["fastseq", "Seq", "Finance"] = [
-    ("Lãi kép 10000, 8%, 5 kỳ", "kind=compound, principal=10000, rate=8/100, periods=5", [SEQ([1e4 * 1.08**k for k in range(6)], 0), AX]),
-    ("Niên kim 500, 5%, 6 kỳ", "kind=annuity, payment=500, rate=1/20, periods=6", [SEQ([500 * (1.05**k - 1) / .05 for k in range(1, 7)]), AX]),
-    ("Lãi đơn 5000, 12%, 4 kỳ", "kind=simple, principal=5000, rate=12/100, periods=4", [SEQ([5000 * (1 + .12 * k) for k in range(5)], 0), AX]),
-    ("Lãi kép 2000, 25%, 8 kỳ", "kind=compound, principal=2000, rate=1/4, periods=8", [SEQ([2000 * 1.25**k for k in range(9)], 0), AX])]
+    ("Lãi kép 10000, 8%, 5 kì", "kind=compound, principal=10000, rate=8/100, periods=5", [B(*[1.08**k for k in range(6)]), AX]),
+    ("Lãi đơn 5000, 12%, 4 kì", "kind=simple, principal=5000, rate=12/100, periods=4", [B(*[1 + .12 * k for k in range(5)]), AX]),
+    ("Góp 500 mỗi kì, 5%, 6 kì", "kind=savings, payment=500, rate=1/20, periods=6", [B(*balance(0, .05, 500, 6)[1:]), AX]),
+    ("Vay 1200, gốc trả đều 4 kì, 10%", "kind=loan, principal=1200, rate=1/10, periods=4, method=equal-principal",
+     [N(420, 390, 360, 330), AX], "view = breakdown, show-values = true"),
+    ("Dòng tiền gửi góp 100", "kind=savings, payment=100, rate=1/10, periods=3", [S((1, 0), (1, -100 / 331)), S((3, 0), (3, 1)), N(331)], "view = cash-flow, show-values = true"),
+    ("Bảng trả góp, gốc đều", "kind=loan, principal=1000, rate=1/10, periods=4, method=equal-principal", [N(350, 325, 300, 275, 750, 500, 250, 1250)], "view = table, show = totals")]
+_save = r"\SeqSolveFinance{id=p, kind=compound, principal=100, rate=1/10, periods=3}\SeqSolveFinance{id=q, kind=simple, principal=100, rate=12/100, periods=3}"
+SC["fastseq", "Seq", "Plans"] = [
+    ("Tổng nhận 133,1 và 136", "plans={p, q}, names={A, B}", [B(133.1, 136), T("A"), T("B"), AX], "show-values = true", _save),
+    ("Tiền lãi 33,1 và 36", "plans={p, q}", [B(33.1, 36), N(36), AX], "by = interest, show-values = true", _save),
+    ("Số dư theo thời gian", "plans={p, q}", [S((0, 100), (1, 110)), S((1, 110), (2, 121)), S((0, 100), (3, 136)), T("p"), T("q"), AX], "view = lines", _save),
+    ("Bảng so sánh", "plans={p, q}", [N(133.1, 136, 33.1, 36)], "view = table, decimals = 1", _save)]
 # ---------------------------------------------------------------- SetCompute
 SC["fastset", "Set", "Finite"] = [
     ("Hợp của {1..4} và {3..6}", "sets={A={1,2,3,4}, B={3,4,5,6}}, op=union", [SETS(A="1234", B="3456")]),

@@ -1,0 +1,362 @@
+% \iffalse meta-comment
+% Part of fastseq. Typeset through fastseq.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Regular payments}
+%
+% Deposits, withdrawals and loans, row by row, and the results that follow
+% from the rows.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Regular payments}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastseq>
+%    \end{macrocode}
+%
+% What deposits of $1$ in |n| periods are worth at the end; the power of
+% one period is left in \cs[no-index]{l_@@_fi_power_tl}.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fi_level:N #1
+  {
+    \@@_fi_grow:nnN \l_@@_fi_one_tl \l_@@_fi_count_int \l_@@_fi_power_tl
+    \@@_if_zero:VTF \l_@@_fi_one_tl
+      { \tl_set:Ne #1 { \tc_x_int:n \l_@@_fi_count_int } }
+      {
+        \tl_set:Ne #1
+          {
+            \tc_x_div:nn
+              { \tc_x_sub:nn \l_@@_fi_power_tl { {n}{1}{1} } } \l_@@_fi_one_tl
+          }
+      }
+    \bool_if:NT \l_@@_fi_begin_bool
+      {
+        \tl_set:Ne #1
+          {
+            \tc_x_mul:nn #1 { \tc_x_add:nn { {n}{1}{1} } \l_@@_fi_one_tl }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Deposits}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fi_savings:
+  {
+    \tl_if_empty:NT \l_@@_fi_start_tl
+      { \tl_set:Nn \l_@@_fi_start_tl { {n}{0}{1} } }
+    \str_if_eq:VnT \l_@@_fi_kind_str { savings-goal } { \@@_fi_plan: }
+    \tl_set_eq:NN \l_@@_fi_now_tl \l_@@_fi_start_tl
+    \tc_object_if_ok:T
+      {
+        \int_compare:nNnTF \l_@@_fi_count_int = { 0 }
+          { \@@_fi_deposit_until: }
+          {
+            \int_step_inline:nn \l_@@_fi_count_int
+              {
+                \@@_fi_soften:n {##1}
+                \@@_fi_enter:V \l_@@_fi_pay_tl
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_fi_plan:
+  {
+    \int_compare:nNnTF \l_@@_fi_count_int = { 0 }
+      {
+        \tl_if_empty:NTF \l_@@_fi_pay_tl
+          { \tc_object_bad:nn { payment,~periods } { seq-one-missing } }
+          { \@@_fi_plan_check: }
+      }
+      {
+        \tl_if_empty:NTF \l_@@_fi_pay_tl
+          { \@@_fi_plan_pay: }
+          { \tc_object_bad:nn { payment,~periods } { seq-one-missing } }
+      }
+  }
+\cs_new_protected:Npn \@@_fi_plan_check:
+  {
+    \fp_compare:nNnF { \tc_x_fp:V \l_@@_fi_goal_tl }
+      > { \tc_x_fp:V \l_@@_fi_start_tl }
+      {
+        \tc_item_get:nN { threshold } \l_@@_part_tl
+        \tc_object_bad:Vn \l_@@_part_tl { seq-goal }
+      }
+  }
+\cs_new_protected:Npn \@@_fi_plan_pay:
+  {
+    \@@_fi_level:N \l_@@_fi_a_tl
+    \tl_set:Ne \l_@@_fi_pay_tl
+      {
+        \tc_x_div:nn
+          {
+            \tc_x_sub:nn \l_@@_fi_goal_tl
+              { \tc_x_mul:nn \l_@@_fi_start_tl \l_@@_fi_power_tl }
+          }
+          \l_@@_fi_a_tl
+      }
+    \int_compare:nNnT { \tc_x_sign:V \l_@@_fi_pay_tl } < { 0 }
+      { \tl_set:Nn \l_@@_fi_pay_tl { {n}{0}{1} } }
+    \@@_fi_whole:N \l_@@_fi_pay_tl
+  }
+\cs_new_protected:Npn \@@_fi_deposit_until:
+  {
+    \int_step_inline:nn \c_@@_fi_most_int
+      {
+        \fp_compare:nNnT { \tc_x_fp:V \l_@@_fi_now_tl }
+          < { ( \tc_x_fp:V \l_@@_fi_goal_tl ) * ( 1 - 1e-12 ) }
+          {
+            \@@_fi_soften:n {##1}
+            \@@_fi_enter:V \l_@@_fi_pay_tl
+          }
+      }
+    \fp_compare:nNnTF { \tc_x_fp:V \l_@@_fi_now_tl }
+      < { ( \tc_x_fp:V \l_@@_fi_goal_tl ) * ( 1 - 1e-12 ) }
+      {
+        \tc_item_get:nN { payment } \l_@@_part_tl
+        \tc_object_bad:Vn \l_@@_part_tl { seq-payment }
+      }
+      { \@@_fi_found: }
+  }
+\cs_new_protected:Npn \@@_fi_found:
+  {
+    \int_set:Nn \l_@@_fi_count_int { \seq_count:N \l_@@_fi_row_seq }
+    \tc_object_put:ne { found-periods } { \int_use:N \l_@@_fi_count_int }
+  }
+%    \end{macrocode}
+%
+% \subsection{Loans and withdrawals}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fi_repay:
+  {
+    \tl_set_eq:NN \l_@@_fi_now_tl \l_@@_fi_start_tl
+    \bool_lazy_and:nnTF
+      { \str_if_eq_p:Vn \l_@@_fi_kind_str { loan } }
+      { \str_if_eq_p:Vn \l_@@_fi_method_str { equal-principal } }
+      { \@@_fi_equal_parts: }
+      {
+        \bool_lazy_or:nnTF
+          { \str_if_eq_p:Vn \l_@@_fi_kind_str { loan } }
+          { \tl_if_empty_p:N \l_@@_fi_pay_tl }
+          {
+            \int_compare:nNnTF \l_@@_fi_count_int = { 0 }
+              { \tc_object_bad:nn { periods } { seq-one-missing } }
+              { \@@_fi_equal: }
+          }
+          { \@@_fi_lasting: }
+      }
+  }
+\cs_new_protected:Npn \@@_fi_equal_parts:
+  {
+    \bool_set_false:N \l_@@_fi_begin_bool
+    \tl_set:Ne \l_@@_fi_b_tl
+      { \tc_x_div:nn \l_@@_fi_start_tl { \tc_x_int:n \l_@@_fi_count_int } }
+    \@@_fi_whole:N \l_@@_fi_b_tl
+    \int_step_inline:nn { \l_@@_fi_count_int - 1 }
+      {
+        \@@_fi_due:
+        \tl_set:Ne \l_@@_fi_due_tl
+          { \tc_x_add:nn \l_@@_fi_b_tl \l_@@_fi_gain_tl }
+        \@@_fi_settle:
+      }
+    \@@_fi_due:
+    \@@_fi_settle:
+  }
+\cs_new_protected:Npn \@@_fi_equal:
+  {
+    \@@_fi_level:N \l_@@_fi_a_tl
+    \tl_set:Ne \l_@@_fi_pay_tl
+      {
+        \tc_x_div:nn { \tc_x_mul:nn \l_@@_fi_start_tl \l_@@_fi_power_tl }
+          \l_@@_fi_a_tl
+      }
+    \@@_fi_whole:N \l_@@_fi_pay_tl
+    \int_step_inline:nn { \l_@@_fi_count_int - 1 }
+      { \@@_fi_enter:e { \@@_fi_minus:n \l_@@_fi_pay_tl } }
+    \@@_fi_due:
+    \@@_fi_settle:
+  }
+%    \end{macrocode}
+%
+% A known payment, until nothing is left. It has to be more than the
+% interest.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fi_lasting:
+  {
+    \int_set:Nn \l_@@_fi_int
+      {
+        \int_compare:nNnTF \l_@@_fi_count_int = { 0 }
+          \c_@@_fi_most_int \l_@@_fi_count_int
+      }
+    \int_step_inline:nn \l_@@_fi_int
+      {
+        \tc_object_if_ok:T
+          {
+            \int_compare:nNnT { \tc_x_sign:V \l_@@_fi_now_tl } > { 0 }
+              { \@@_fi_soften:n {##1} \@@_fi_lasting_row: }
+          }
+      }
+    \bool_lazy_or:nnT
+      { \seq_if_empty_p:N \l_@@_fi_row_seq }
+      {
+        \bool_lazy_and_p:nn
+          { \int_compare_p:nNn \l_@@_fi_count_int = { 0 } }
+          { \int_compare_p:nNn { \tc_x_sign:V \l_@@_fi_now_tl } > { 0 } }
+      }
+      { \@@_fi_lasting_bad: }
+    \tc_object_if_ok:T
+      { \int_compare:nNnT \l_@@_fi_count_int = { 0 } { \@@_fi_found: } }
+  }
+\cs_new_protected:Npn \@@_fi_lasting_bad:
+  { \tc_object_bad:en { \tc_x_show:V \l_@@_fi_pay_tl } { seq-payment } }
+\cs_new_protected:Npn \@@_fi_lasting_row:
+  {
+    \tl_set_eq:NN \l_@@_fi_b_tl \l_@@_fi_now_tl
+    \@@_fi_due:
+    \fp_compare:nNnTF { \tc_x_fp:V \l_@@_fi_pay_tl }
+      < { \tc_x_fp:V \l_@@_fi_due_tl }
+      { \@@_fi_enter:e { \@@_fi_minus:n \l_@@_fi_pay_tl } }
+      { \@@_fi_settle: }
+    \fp_compare:nNnF { \tc_x_fp:V \l_@@_fi_now_tl }
+      < { \tc_x_fp:V \l_@@_fi_b_tl }
+      { \@@_fi_lasting_bad: }
+  }
+%    \end{macrocode}
+%
+% \subsection{The results}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fi_put:
+  {
+    \int_set:Nn \l_@@_fi_count_int { \seq_count:N \l_@@_fi_row_seq }
+    \seq_set_map_e:NNn \l_@@_fi_seq \l_@@_fi_row_seq
+      { \use_iv:nnnn ##1 }
+    \tc_x_put_seq:nN { schedule } \l_@@_fi_seq
+    \tc_item_keep:nN { _rows } \l_@@_fi_row_seq
+    \bool_lazy_or:nnTF
+      { \str_if_eq_p:Vn \l_@@_fi_kind_str { simple } }
+      { \str_if_eq_p:Vn \l_@@_fi_kind_str { compound } }
+      {
+        \tl_clear:N \l_@@_fi_pay_tl
+        \tl_set_eq:NN \l_@@_fi_sum_tl \l_@@_fi_start_tl
+        \tc_x_put:nn { present-value } { \l_@@_fi_start_tl }
+        \@@_fi_put_grown:
+      }
+      {
+        \seq_map_indexed_function:NN \l_@@_fi_row_seq \@@_fi_line:nn
+        \str_if_in:NnTF \l_@@_fi_kind_str { savings }
+          { \@@_fi_put_savings: } { \@@_fi_put_repay: }
+      }
+    \@@_put_steps:
+  }
+\cs_new_protected:Npn \@@_fi_put_savings:
+  {
+    \tl_set:Ne \l_@@_fi_sum_tl
+      {
+        \tc_x_add:nn \l_@@_fi_start_tl
+          { \tc_x_mul:nn \l_@@_fi_pay_tl { \tc_x_int:n \l_@@_fi_count_int } }
+      }
+    \@@_fi_grow:nnN \l_@@_fi_one_tl \l_@@_fi_count_int \l_@@_fi_power_tl
+    \tc_x_put:nn { present-value }
+      { \tc_x_div:nn \l_@@_fi_now_tl \l_@@_fi_power_tl }
+    \tc_x_put:nn { payment } { \l_@@_fi_pay_tl }
+    \@@_fi_put_grown:
+  }
+\cs_new_protected:Npn \@@_fi_put_grown:
+  {
+    \tc_x_put:nn { future-value } { \l_@@_fi_now_tl }
+    \tc_x_put:nn { deposit } { \l_@@_fi_sum_tl }
+    \tc_x_put:nn { interest }
+      { \tc_x_sub:nn \l_@@_fi_now_tl \l_@@_fi_sum_tl }
+    \tl_if_empty:NF \l_@@_fi_fall_tl { \@@_fi_put_real: }
+  }
+%    \end{macrocode}
+%
+% Prices grow with the inflation of a year.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fi_put_real:
+  {
+    \int_set:Nn \l_@@_fi_int { \l_@@_fi_count_int * \l_@@_fi_per_int }
+    \int_compare:nNnTF { \int_mod:nn \l_@@_fi_int { 12 } } = { 0 }
+      {
+        \@@_fi_grow:nnN \l_@@_fi_fall_tl { \l_@@_fi_int / 12 }
+          \l_@@_fi_power_tl
+      }
+      {
+        \tl_set:Ne \l_@@_fi_power_tl
+          {
+            {x}
+            {
+              \fp_eval:n
+                {
+                  ( 1 + \tc_x_fp:V \l_@@_fi_fall_tl )
+                  ^ ( \l_@@_fi_int / 12 )
+                }
+            }
+            { }
+          }
+      }
+    \tc_x_put:nn { real-value }
+      { \tc_x_div:nn \l_@@_fi_now_tl \l_@@_fi_power_tl }
+  }
+\cs_new_protected:Npn \@@_fi_put_repay:
+  {
+    \tl_set:Nn \l_@@_fi_sum_tl { {n}{0}{1} }
+    \seq_map_inline:Nn \l_@@_fi_row_seq
+      {
+        \tl_set:Ne \l_@@_fi_sum_tl
+          { \tc_x_sub:nn \l_@@_fi_sum_tl { \use_ii:nnnn ##1 } }
+        \tc_x_tidy:N \l_@@_fi_sum_tl
+      }
+    \tc_x_put:nn { present-value } { \l_@@_fi_start_tl }
+    \tc_x_put:nn { total-paid } { \l_@@_fi_sum_tl }
+    \tc_x_put:nn { interest }
+      {
+        \tc_x_sub:nn { \tc_x_add:nn \l_@@_fi_sum_tl \l_@@_fi_now_tl }
+          \l_@@_fi_start_tl
+      }
+    \tc_x_put:nn { first-payment } { \@@_fi_paid:n { 1 } }
+    \tc_x_put:nn { last-payment } { \@@_fi_paid:n { -1 } }
+    \str_if_eq:VnF \l_@@_fi_method_str { equal-principal }
+      { \tc_x_put:nn { payment } { \@@_fi_paid:n { 1 } } }
+    \@@_if_zero:VF \l_@@_fi_now_tl
+      { \tc_x_put:nn { future-value } { \l_@@_fi_now_tl } }
+  }
+\cs_new:Npn \@@_fi_paid:n #1
+  {
+    \@@_fi_minus:n
+      {
+        \exp_last_unbraced:Ne \use_ii:nnnn
+          { \seq_item:Nn \l_@@_fi_row_seq {#1} }
+      }
+  }
+%    \end{macrocode}
+%
+% A row as a line of numbers.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fi_line:nn #1#2 { \@@_fi_line:nnnnn {#1} #2 }
+\cs_new_protected:Npn \@@_fi_line:nnnnn #1#2#3#4#5
+  {
+    \@@_step:n
+      {
+        #1 : ~ \tc_x_show:n {#2} ~
+        \bool_if:NTF \l_@@_fi_begin_bool
+          { \@@_fi_signed:n {#3} ~ \@@_fi_signed:n {#4} }
+          { \@@_fi_signed:n {#4} ~ \@@_fi_signed:n {#3} }
+        \c_space_tl = ~ \tc_x_show:n {#5}
+      }
+  }
+\cs_new:Npn \@@_fi_signed:n #1
+  {
+    \int_compare:nNnTF { \tc_x_sign:n {#1} } < { 0 } { -~ } { +~ }
+    \tc_x_show:e { \tc_x_abs:n {#1} }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

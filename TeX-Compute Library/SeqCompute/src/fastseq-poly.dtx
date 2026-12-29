@@ -1,0 +1,268 @@
+% \iffalse meta-comment
+% Part of fastseq. Typeset through fastseq.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Polynomials}
+%
+% A polynomial is the list of its coefficients |{p}{q}|, the lowest first. A
+% quotient of polynomials is a pair of them, in the letter |U|.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Polynomials}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastseq>
+\tl_const:Nn \c_@@_po_one_tl { { {1} {1} } }
+\cs_new:Npn \@@_po_cons:nn #1#2
+  {
+    \bool_lazy_and:nnF
+      { \tl_if_empty_p:n {#2} } { \str_if_eq_p:nn {#1} { {0}{1} } }
+      { {#1} \exp_not:n {#2} }
+  }
+\cs_new:Npn \@@_po_add:nn #1#2
+  {
+    \tl_if_empty:nTF {#1} { \exp_not:n {#2} }
+      {
+        \tl_if_empty:nTF {#2} { \exp_not:n {#1} }
+          {
+            \exp_args:Nee \@@_po_cons:nn
+              {
+                \exp_args:Nee \tc_rat_add:nn
+                  { \tl_head:n {#1} } { \tl_head:n {#2} }
+              }
+              {
+                \exp_args:Nee \@@_po_add:nn
+                  { \tl_tail:n {#1} } { \tl_tail:n {#2} }
+              }
+          }
+      }
+  }
+\cs_new:Npn \@@_po_scale:nn #1#2
+  {
+    \str_if_eq:nnF {#1} { {0}{1} }
+      { \tl_map_tokens:nn {#2} { \@@_po_scale_one:nn {#1} } }
+  }
+\cs_new:Npn \@@_po_scale_one:nn #1#2 { { \tc_rat_mul:nn {#1} {#2} } }
+\cs_new:Npn \@@_po_mul:nn #1#2
+  {
+    \bool_lazy_or:nnF { \tl_if_empty_p:n {#1} } { \tl_if_empty_p:n {#2} }
+      {
+        \exp_args:Nee \@@_po_add:nn
+          { \exp_args:Ne \@@_po_scale:nn { \tl_head:n {#1} } {#2} }
+          {
+            \exp_args:Nne \@@_po_cons:nn { {0}{1} }
+              {
+                \exp_args:Ne \@@_po_mul:nn { \tl_tail:n {#1} } {#2}
+              }
+          }
+      }
+  }
+\cs_new:Npn \@@_po_sub:nn #1#2
+  {
+    \exp_args:Nne \@@_po_add:nn {#1}
+      { \@@_po_scale:nn { {-1}{1} } {#2} }
+  }
+\cs_new:Npn \@@_po_pow:nn #1#2
+  {
+    \int_compare:nNnTF {#2} = { 0 } { \c_@@_po_one_tl }
+      {
+        \exp_args:Nne \@@_po_mul:nn {#1}
+          { \@@_po_pow:nn {#1} { #2 - 1 } }
+      }
+  }
+\cs_new:Npn \@@_po_value:nn #1#2
+  {
+    \tl_if_empty:nTF {#1} { {0}{1} }
+      {
+        \exp_args:Nee \tc_rat_add:nn { \tl_head:n {#1} }
+          {
+            \exp_args:Nne \tc_rat_mul:nn {#2}
+              { \exp_args:Ne \@@_po_value:nn { \tl_tail:n {#1} } {#2} }
+          }
+      }
+  }
+\cs_new:Npn \@@_po_tree:n #1 { \@@_po_tree:nn { 0 } {#1} }
+\cs_new:Npn \@@_po_tree:nn #1#2
+  {
+    \tl_if_empty:nTF {#2} { {n}{0}{1} }
+      {
+        \exp_args:Nee \tc_tree_add:nn
+          {
+            \exp_args:Nee \@@_po_tree:nn
+              { \int_eval:n { #1 + 1 } } { \tl_tail:n {#2} }
+          }
+          {
+            \exp_args:Nee \tc_tree_mul:nn { {n} \tl_head:n {#2} }
+              { \tc_tree_pow:nn { {v}{n}{ } } { {n}{#1}{1} } }
+          }
+      }
+  }
+\cs_new:Npn \@@_rf:n #1 { \@@_rf:nnn #1 }
+\cs_new:Npn \@@_rf_none: { { } { } }
+\cs_new:Npn \@@_rf:nnn #1#2#3
+  {
+    \str_case:nnF {#1}
+      {
+        { n }
+          {
+            { \str_if_eq:nnF {#2} { 0 } { { {#2} {#3} } } }
+            { \c_@@_po_one_tl }
+          }
+        { v }
+          {
+            \str_if_eq:nnTF {#2} { U }
+              { { { {0}{1} } { {1}{1} } } { \c_@@_po_one_tl } }
+              { \@@_rf_none: }
+          }
+        { a } { \@@_rf_two:nnn { add } {#2} {#3} }
+        { m } { \@@_rf_two:nnn { mul } {#2} {#3} }
+        { d } { \@@_rf_two:nnn { div } {#2} {#3} }
+        { p } { \@@_rf_power:nnnn {#2} #3 }
+      }
+      { \@@_rf_none: }
+  }
+\cs_new:Npn \@@_rf_two:nnn #1#2#3
+  {
+    \use:e
+      {
+        \exp_not:c { @@_rf_ #1 :nnnn } \@@_rf:n {#2} \@@_rf:n {#3}
+      }
+  }
+\cs_new:Npn \@@_rf_check:nnn #1#2#3
+  {
+    \bool_lazy_or:nnTF { \tl_if_empty_p:n {#1} } { \tl_if_empty_p:n {#2} }
+      { \@@_rf_none: } {#3}
+  }
+\cs_new:Npn \@@_rf_add:nnnn #1#2#3#4
+  {
+    \@@_rf_check:nnn {#2} {#4}
+      {
+        \str_if_eq:nnTF {#2} {#4}
+          { { \@@_po_add:nn {#1} {#3} } { \exp_not:n {#2} } }
+          {
+            {
+              \exp_args:Nee \@@_po_add:nn
+                { \@@_po_mul:nn {#1} {#4} } { \@@_po_mul:nn {#3} {#2} }
+            }
+            { \@@_po_mul:nn {#2} {#4} }
+          }
+      }
+  }
+\cs_new:Npn \@@_rf_mul:nnnn #1#2#3#4
+  {
+    \@@_rf_check:nnn {#2} {#4}
+      { { \@@_po_mul:nn {#1} {#3} } { \@@_po_mul:nn {#2} {#4} } }
+  }
+\cs_new:Npn \@@_rf_div:nnnn #1#2#3#4
+  {
+    \@@_rf_check:nnn {#2} {#4}
+      { { \@@_po_mul:nn {#1} {#4} } { \@@_po_mul:nn {#2} {#3} } }
+  }
+\cs_new:Npn \@@_rf_power:nnnn #1#2#3#4
+  {
+    \bool_lazy_and:nnTF
+      { \str_if_eq_p:nn { {#2} {#4} } { {n} {1} } }
+      { \int_compare_p:nNn { \str_count:n {#3} } < { 3 } }
+      {
+        \use:e { \exp_not:N \@@_rf_power:nnn \@@_rf:n {#1} {#3} }
+      }
+      { \@@_rf_none: }
+  }
+\cs_new:Npn \@@_rf_power:nnn #1#2#3
+  {
+    \tl_if_empty:nTF {#2} { \@@_rf_none: }
+      {
+        \int_compare:nNnTF {#3} < { 0 }
+          { { \@@_po_pow:nn {#2} { -#3 } } { \@@_po_pow:nn {#1} { -#3 } } }
+          { { \@@_po_pow:nn {#1} {#3} } { \@@_po_pow:nn {#2} {#3} } }
+      }
+  }
+\tl_new:N \l_@@_po_lead_tl
+\tl_new:N \l_@@_po_top_tl
+\tl_new:N \l_@@_po_low_tl
+\tl_new:N \l_@@_po_quot_tl
+\tl_new:N \l_@@_po_rest_tl
+\int_new:N \l_@@_po_gap_int
+\cs_new_protected:Npn \@@_po_divide:nn #1#2
+  {
+    \tl_clear:N \l_@@_po_quot_tl
+    \tl_set:Nn \l_@@_po_rest_tl {#1}
+    \int_while_do:nNnn
+      { \tl_count:N \l_@@_po_rest_tl } > { \tl_count:n {#2} - 1 }
+      { \@@_po_divide_step:n {#2} }
+  }
+\cs_generate_variant:Nn \@@_po_divide:nn { VV }
+\cs_new_protected:Npn \@@_po_divide_step:n #1
+  {
+    \int_set:Nn \l_@@_po_gap_int
+      { \tl_count:N \l_@@_po_rest_tl - \tl_count:n {#1} }
+    \tl_set:Ne \l_@@_po_lead_tl
+      {
+        \prg_replicate:nn \l_@@_po_gap_int { { {0}{1} } }
+        {
+          \exp_args:Nee \tc_rat_div:nn
+            { \tl_item:Nn \l_@@_po_rest_tl { -1 } } { \tl_item:nn {#1} { -1 } }
+        }
+      }
+    \tl_set:Ne \l_@@_po_quot_tl
+      { \exp_args:NVV \@@_po_add:nn \l_@@_po_quot_tl \l_@@_po_lead_tl }
+    \tl_set:Ne \l_@@_po_rest_tl
+      {
+        \exp_args:NVe \@@_po_sub:nn \l_@@_po_rest_tl
+          { \exp_args:NV \@@_po_mul:nn \l_@@_po_lead_tl {#1} }
+      }
+  }
+\cs_new_protected:Npn \@@_po_common:nnN #1#2#3
+  {
+    \tl_set:Nn \l_@@_po_top_tl {#1}
+    \tl_set:Nn \l_@@_po_low_tl {#2}
+    \bool_until_do:nn { \tl_if_empty_p:N \l_@@_po_low_tl }
+      {
+        \@@_po_divide:VV \l_@@_po_top_tl \l_@@_po_low_tl
+        \tl_set_eq:NN \l_@@_po_top_tl \l_@@_po_low_tl
+        \tl_set_eq:NN \l_@@_po_low_tl \l_@@_po_rest_tl
+      }
+    \tl_set:Ne #3 { \exp_args:NV \@@_po_monic:n \l_@@_po_top_tl }
+  }
+\cs_generate_variant:Nn \@@_po_common:nnN { VV }
+\cs_new:Npn \@@_po_monic:n #1
+  {
+    \tl_if_empty:nF {#1}
+      {
+        \exp_args:Ne \@@_po_scale:nn
+          {
+            \exp_args:Nne \tc_rat_div:nn { {1}{1} }
+              { \tl_item:nn {#1} { -1 } }
+          }
+          {#1}
+      }
+  }
+\cs_new_protected:Npn \@@_rf_reduce:NN #1#2
+  {
+    \@@_po_common:VVN #1 #2 \l_@@_po_common_tl
+    \int_compare:nNnT { \tl_count:N \l_@@_po_common_tl } > { 1 }
+      {
+        \@@_po_divide:VV #1 \l_@@_po_common_tl
+        \tl_set_eq:NN #1 \l_@@_po_quot_tl
+        \@@_po_divide:VV #2 \l_@@_po_common_tl
+        \tl_set_eq:NN #2 \l_@@_po_quot_tl
+      }
+  }
+\tl_new:N \l_@@_po_common_tl
+\cs_new_protected:Npn \@@_rf_set:nNN #1#2#3
+  {
+    \tl_set:Ne \l_@@_po_lead_tl { \@@_rf:n {#1} }
+    \tl_set:Ne #2 { \exp_last_unbraced:NV \use_i:nn \l_@@_po_lead_tl }
+    \tl_set:Ne #3 { \exp_last_unbraced:NV \use_ii:nn \l_@@_po_lead_tl }
+  }
+\cs_generate_variant:Nn \@@_rf_set:nNN { V }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

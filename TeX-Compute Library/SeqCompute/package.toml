@@ -1,45 +1,151 @@
 name      = "fastseq"
 prefix    = "Seq"
-meaning   = "Cấp số, dãy số tổng quát, tổng riêng và toán tài chính"
+meaning   = "Cấp số, dãy số, tổng hữu hạn, quy nạp, số thập phân tuần hoàn và toán tài chính"
 draw      = true
+shared    = ["series", "growth", "poly", "shape", "test", "given", "recurrence", "derived", "search", "payments"]
+shared-draw = ["common"]
 tolerance = 1e-9
 
 [objects.Progression]
 module  = "progression"
-meaning = "Cấp số cộng (AP), cấp số nhân (GP), kiểm tra dãy số hạng và tổng vô hạn"
-input   = ["kind!", "first-term", "diff", "ratio", "n", "terms"]
-solve   = { keys = [], fields = { term-n = "rat", sum-n = "rat", is-ap = "bool", is-gp = "bool", common = "rat", fraction = "rat" } }
-draw    = { keys = [], reads = ["common"] }
+meaning = "Cấp số cộng, cấp số nhân"
+own     = ["first-term", "diff", "ratio", "terms", "n", "insert", "param"]
+input   = ["kind", "first-term", "diff", "ratio", "given", "sign", "between", "insert", "terms", "param", "n"]
+solve   = { keys = [], fields = { first-term = "real", diff = "real", ratio = "real", common = "real", terms = "list<real>", term-n = "text", sum-n = "text", is-ap = "bool", is-gp = "bool", infinite-sum = "real", inserted = "list<real>", param-values = "list<real>", solutions = "int", steps = "text" } }
+draw    = { keys = ["view", "show", "show-values", "draw-step", "window", "orientation"], reads = ["first-term", "common"] }
 limits  = {}
 uses    = []
 order_example = { kind = "ap", first-term = "1", diff = "2", n = "5" }
 
+[objects.Progression.choices]
+kind = ["ap", "gp"]
+sign = ["positive", "negative"]
+view = ["points", "nested-squares", "nested-triangles", "bouncing-ball", "table"]
+orientation = ["right", "down"]
+
+[objects.Progression.forms]
+arithmetic = "kind, first-term, diff ; n"
+geometric = "kind, first-term, ratio ; n"
+given = "kind, given ; sign, n"
+insert = "kind, between, insert ; sign, n"
+check = "terms ; kind, param, n"
+
 [objects.Formula]
 module  = "formula"
-meaning = "Dãy số cho bởi công thức hoặc truy hồi, sai phân và giới hạn số"
-input   = ["expr", "init", "n"]
-solve   = { keys = [], fields = { terms = "list<rat>", diffs = "list<rat>", limit = "rat", converges = "bool", closed-form = "text" } }
-draw    = { keys = [], reads = ["terms"] }
+meaning = "Dãy số cho bởi công thức, hệ thức truy hồi, dãy khác hoặc vài số hạng"
+own     = ["init", "terms", "n", "start", "epsilon", "max-order", "shift-by"]
+input   = ["expr", "recurrence", "init", "sequence", "op", "second", "shift-by", "terms", "var", "n", "start", "where", "epsilon", "max-order"]
+solve   = { keys = [], fields = { terms = "list<real>", diffs = "text", limit = "real", limit-status = "text", limit-form = "text", converges = "bool", closed-form = "text", found-index = "int", epsilon-index = "int", is-monotonic = "bool", trend = "text", poly-degree = "int", char-roots = "list<real>", fixed-point = "text", steps = "text" } }
+draw    = { keys = ["view", "show", "show-values", "draw-step", "window", "orientation"], reads = ["terms"] }
 limits  = {}
 uses    = []
 order_example = { expr = "2*n+1", n = "5" }
 
+[objects.Formula.choices]
+op = ["add", "sub", "mul", "div", "shift", "reciprocal", "partial-sum", "difference", "even-terms", "odd-terms"]
+view = ["points", "cobweb", "table"]
+orientation = ["right", "down"]
+
+[objects.Formula.forms]
+closed = "expr ; var, n, start, where, epsilon, max-order"
+recurrence = "recurrence, init ; n, start, where, epsilon, max-order"
+derive = "sequence, op ; second, shift-by, var, n, start, where, epsilon, max-order"
+listed = "terms ; n, start, where, epsilon, max-order"
+
 [objects.Sum]
 module  = "sum"
-meaning = "Tính tổng riêng và tìm chỉ số thỏa điều kiện"
-input   = ["expr!", "lo", "hi", "target"]
-solve   = { keys = [], fields = { total = "rat", partials = "list<rat>", found-index = "int" } }
-draw    = { keys = [], reads = ["partials"] }
+meaning = "Tổng hữu hạn"
+own     = ["lower", "upper", "threshold"]
+input   = ["expr", "lower", "upper", "var", "threshold"]
+solve   = { keys = [], fields = { total = "real", partials = "list<real>", closed-form = "text", found-index = "int", infinite-sum = "real", sum-kind = "text" } }
 limits  = {}
 uses    = []
-order_example = { expr = "n", lo = "1", hi = "5" }
+order_example = { expr = "n^2", lower = "1", upper = "5" }
+
+[objects.Sum.forms]
+sum = "expr, lower, upper ; var, threshold"
+
+[objects.Induction]
+module  = "induction"
+meaning = "Mệnh đề quy nạp: bước cơ sở và bước chuyển"
+by      = "kind"
+own     = ["divisor", "ineq", "init", "start", "n", "rhs"]
+input   = ["kind", "expr", "rhs", "divisor", "ineq", "recurrence", "init", "start", "var", "n"]
+solve   = { keys = [], fields = { holds = "bool", base-holds = "bool", step-holds = "bool", base-left = "real", base-right = "real", first-failure = "int", steps = "text" } }
+limits  = {}
+uses    = []
+order_example = { kind = "sum", expr = "n", rhs = "n*(n+1)/2" }
+
+[objects.Induction.choices]
+kind = ["sum", "divisibility", "inequality", "strong"]
+
+[objects.Induction.forms]
+sum = "expr, rhs ; start, var, n"
+divisibility = "expr, divisor ; start, var, n"
+inequality = "ineq ; start, var, n"
+strong = "recurrence, init, rhs ; start, n"
+
+[objects.Decimal]
+module  = "repeating"
+meaning = "Số thập phân vô hạn tuần hoàn"
+input   = ["decimal!"]
+solve   = { keys = [], fields = { fraction = "rat", period = "text", numerator = "int", denominator = "int", steps = "text" } }
+limits  = {}
+uses    = []
+order_example = { decimal = "0.1(6)" }
 
 [objects.Finance]
 module  = "finance"
-meaning = "Toán tài chính (lãi đơn, lãi kép, gửi định kỳ, vay trả góp)"
-input   = ["kind!", "principal", "rate", "periods", "payment"]
-solve   = { keys = [], fields = { future-value = "rat", present-value = "rat", interest = "rat", payment = "rat", schedule = "list<rat>" } }
-draw    = { keys = [], reads = ["payment", "schedule"] }
+meaning = "Bài toán lãi suất: gửi tiền, rút dần, vay trả góp"
+by      = "kind"
+own     = ["principal", "rate", "periods", "payment", "withdraw", "threshold", "inflation", "round-to"]
+input   = ["kind", "principal", "rate", "periods", "payment", "withdraw", "threshold", "method", "period-unit", "rate-unit", "compounding", "inflation", "timing", "round-to"]
+solve   = { keys = [], fields = { future-value = "real", present-value = "real", interest = "real", payment = "real", deposit = "real", real-value = "real", found-periods = "text", found-rate = "real", schedule = "list<real>", effective-rate = "real", total-paid = "real", first-payment = "real", last-payment = "real", steps = "text" } }
+draw    = { keys = ["view", "show", "show-values", "draw-step", "window", "highlight"], reads = ["schedule"] }
 limits  = {}
 uses    = []
 order_example = { kind = "compound", principal = "1000", rate = "1/10", periods = "3" }
+
+[objects.Finance.choices]
+kind = ["simple", "compound", "savings", "annuity", "loan", "simple-goal", "compound-goal", "savings-goal", "loan-by-payment"]
+method = ["equal-payment", "equal-principal"]
+period-unit = ["year", "half-year", "quarter", "month"]
+rate-unit = ["year", "half-year", "quarter", "month"]
+compounding = ["year", "half-year", "quarter", "month", "continuous"]
+timing = ["end", "start"]
+view = ["balance", "breakdown", "cash-flow", "table"]
+
+[objects.Finance.forms]
+simple = "principal, rate, periods ; period-unit, rate-unit, inflation, round-to"
+compound = "principal, rate, periods ; period-unit, rate-unit, compounding, inflation, round-to"
+savings = "payment, rate, periods ; principal, period-unit, rate-unit, inflation, timing, round-to"
+annuity = "principal, rate ; periods, withdraw, period-unit, rate-unit, timing, round-to"
+loan = "principal, rate, periods ; method, period-unit, rate-unit, timing, round-to"
+simple-goal = "threshold ; principal, rate, periods, period-unit, rate-unit, inflation, round-to"
+compound-goal = "threshold ; principal, rate, periods, period-unit, rate-unit, compounding, inflation, round-to"
+savings-goal = "threshold, rate ; payment, periods, principal, period-unit, rate-unit, inflation, timing, round-to"
+loan-by-payment = "principal, rate, payment ; period-unit, rate-unit, timing, round-to"
+
+[objects.Plans]
+module  = "plans"
+meaning = "So sánh các phương án tài chính"
+own     = ["names"]
+input   = ["plans", "names"]
+solve   = { keys = [], fields = { best = "text", totals = "list<real>", interests = "list<real>", difference = "real", steps = "text" } }
+draw    = { keys = ["view", "by", "show-values", "window"], reads = ["totals", "interests"] }
+limits  = {}
+uses    = ["finance"]
+order_example = { plans = "{v, w}" }
+
+[objects.Plans.choices]
+view = ["bars", "lines", "table"]
+by = ["interest", "payment", "total"]
+
+[objects.Plans.forms]
+compare = "plans ; names"
+
+[roles]
+
+[messages]
+
+[exceptions]

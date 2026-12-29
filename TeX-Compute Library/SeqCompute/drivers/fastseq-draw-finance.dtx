@@ -6,14 +6,8 @@
 %
 % \section{Drawing a Finance schedule}
 %
-% \cs{SeqDrawFinance} draws a bar chart of value growth across periods.
-%
-% \begin{function}{\fastseq_finance_draw:}
-%   \begin{syntax}
-%     \cs{fastseq_finance_draw:}
-%   \end{syntax}
-%   Called inside a read-only transaction. Not expandable.
-% \end{function}
+% The balance after each period, what is interest and what is not, the money
+% that comes and goes, or the whole schedule in a table.
 %
 % \end{documentation}
 %
@@ -24,64 +18,320 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastseq>
-\fp_new:N \l_@@_fnd_a_fp
-\fp_new:N \l_@@_fnd_b_fp
+\seq_new:N \l_@@_nd_row_seq
+\seq_new:N \l_@@_nd_all_seq
+\seq_new:N \l_@@_nd_line_seq
+\bool_new:N \l_@@_nd_repay_bool
+\bool_new:N \l_@@_nd_early_bool
+\fp_new:N \l_@@_nd_in_fp
+\fp_new:N \l_@@_nd_gain_fp
+\fp_new:N \l_@@_nd_top_fp
+\int_new:N \l_@@_nd_int
 \cs_new_protected:Npn \fastseq_finance_draw:
   {
-    \tl_set:Ne \l_@@_fn_kind_tl { \tc_object_item:n { kind } }
-    \@@_fn_read_rat:nnN { principal } { 0 } \l_@@_fn_p_tl
-    \tl_set:Ne \l_@@_fn_pmt_tl { \tc_object_item:n { payment } }
-    \fp_set:Nn \l_@@_fnd_a_fp { \tc_value_fp:nV { rat } \l_@@_fn_p_tl }
-    \fp_zero:N \l_@@_fnd_b_fp
-    \str_case:VnF \l_@@_fn_kind_tl
+    \@@_view_keys:n { balance , totals }
+    \@@_view_take:nN { _rows } \l_@@_nd_row_seq
+    \bool_set:Nn \l_@@_nd_repay_bool
+      { ! \str_if_eq_p:ee { \tc_object_item:n { total-paid } } { undefined } }
+    \bool_set:Nn \l_@@_nd_early_bool
+      { \str_if_eq_p:ee { \tc_object_item:n { timing } } { start } }
+    \tc_object_if_ok:T
       {
-        { annuity }
+        \str_case:VnF \l_tc_chart_view_tl
           {
-            \@@_view_reset:n { 1 }
-            \fp_zero:N \l_@@_fnd_a_fp
-            \fp_set:Nn \l_@@_fnd_b_fp
-              { \tc_value_fp:nV { rat } \l_@@_fn_pmt_tl }
+            { table } { \@@_nd_table: }
+            { breakdown } { \@@_nd_breakdown: }
+            { cash-flow } { \@@_nd_flow: }
           }
-        { loan }
-          {
-            \@@_view_reset:n { 0 }
-            \fp_zero:N \l_@@_fnd_a_fp
-            \@@_view_add_pair:V \l_@@_fn_p_tl
-          }
+          { \@@_nd_balance: }
       }
+  }
+\cs_new:Npn \@@_nd_first:
+  {
+    \exp_last_unbraced:Ne \use_i:nnnn { \seq_item:Nn \l_@@_nd_row_seq { 1 } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Balance}
+% The bar at $0$ is the first money. The line across a bar is the money
+% paid in; the interest is above it.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_nd_balance:
+  {
+    \exp_args:Ne \@@_if_zero:nTF { \@@_nd_first: }
+      { \@@_view_reset:n { 1 } }
       {
         \@@_view_reset:n { 0 }
-        \@@_view_add_pair:V \l_@@_fn_p_tl
+        \exp_args:Ne \@@_view_add:n { \@@_nd_first: }
       }
-    \@@_ls_read:nN { schedule } \l_@@_fn_sch_seq
-    \seq_map_function:NN \l_@@_fn_sch_seq \@@_view_add_pair:n
+    \seq_map_inline:Nn \l_@@_nd_row_seq { \@@_nd_add:nnnn ##1 }
     \@@_view_open:nn { $k$ } { $V \sb k$ }
     \@@_view_bars:
-    \int_step_function:nN { \l_@@_view_n_int } \@@_fnd_paid:n
+    \bool_if:NF \l_@@_nd_repay_bool
+      {
+        \fp_set:Nn \l_@@_nd_in_fp { \tc_x_fp:e { \@@_nd_first: } }
+        \seq_map_indexed_inline:Nn \l_@@_nd_row_seq
+          { \@@_nd_paid:nnnnn {##1} ##2 }
+      }
+    \tc_chart_extra:nT { balance }
+      { \@@_view_join:nN { line } \l_@@_view_v_seq }
     \tc_draw_end:
   }
-% The line across a bar is the money paid in; the interest is above it.
-\cs_new_protected:Npn \@@_fnd_paid:n #1
+\cs_new_protected:Npn \@@_nd_add:nnnn #1#2#3#4 { \@@_view_add:n {#4} }
+\cs_new_protected:Npn \@@_nd_paid:nnnnn #1#2#3#4#5
   {
-    \fp_set:Nn \l_@@_view_v_fp
-      { \l_@@_fnd_a_fp + \l_@@_fnd_b_fp * \@@_view_x:n {#1} }
-    \fp_compare:nNnT \l_@@_view_v_fp > { 0 }
+    \fp_add:Nn \l_@@_nd_in_fp { \tc_x_fp:n {#3} }
+    \fp_compare:nNnT { \tc_x_fp:n {#5} } > \l_@@_nd_in_fp
       {
-        \fp_compare:nNnT
-          { \seq_item:Nn \l_@@_view_v_seq {#1} } > \l_@@_view_v_fp
+        \tc_draw_segment:nee { line }
+          { ( \fp_eval:n { #1 - 0.3 } , \fp_use:N \l_@@_nd_in_fp ) }
+          { ( \fp_eval:n { #1 + 0.3 } , \fp_use:N \l_@@_nd_in_fp ) }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Breakdown}
+% A payment has a part that is interest and a part that is not. For
+% savings a column is the money paid in so far and the interest so far.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_nd_breakdown:
+  {
+    \@@_view_reset:n { 1 }
+    \fp_zero:N \l_@@_nd_gain_fp
+    \fp_set:Nn \l_@@_nd_in_fp { \tc_x_fp:e { \@@_nd_first: } }
+    \seq_clear:N \l_@@_nd_all_seq
+    \seq_map_inline:Nn \l_@@_nd_row_seq { \@@_nd_parts:nnnn ##1 }
+    \tc_chart_extra:nT { balance }
+      {
+        \seq_map_inline:Nn \l_@@_nd_row_seq
+          { \@@_view_reach:n { \tc_x_fp:e { \use_iv:nnnn ##1 } } }
+      }
+    \@@_view_open:nn { $k$ } { }
+    \seq_map_indexed_inline:Nn \l_@@_nd_all_seq
+      { \@@_nd_column:nnn {##1} ##2 }
+    \tc_chart_extra:nT { balance } { \@@_nd_line: }
+    \tc_draw_end:
+  }
+\cs_new_protected:Npn \@@_nd_parts:nnnn #1#2#3#4
+  {
+    \bool_if:NTF \l_@@_nd_repay_bool
+      {
+        \fp_set:Nn \l_@@_nd_gain_fp { \tc_x_fp:n {#3} }
+        \fp_set:Nn \l_@@_nd_in_fp
+          { - ( \tc_x_fp:n {#2} ) - \l_@@_nd_gain_fp }
+      }
+      {
+        \fp_add:Nn \l_@@_nd_gain_fp { \tc_x_fp:n {#3} }
+        \fp_add:Nn \l_@@_nd_in_fp { \tc_x_fp:n {#2} }
+      }
+    \seq_put_right:Ne \l_@@_nd_all_seq
+      { { \fp_use:N \l_@@_nd_in_fp } { \fp_use:N \l_@@_nd_gain_fp } }
+    \@@_view_add:e
+      { {x} { \fp_eval:n { \l_@@_nd_in_fp + \l_@@_nd_gain_fp } } { } }
+  }
+\cs_generate_variant:Nn \@@_view_add:n { e }
+\cs_new_protected:Npn \@@_nd_column:nnn #1#2#3
+  {
+    \fp_compare:nNnF {#2} = { 0 }
+      {
+        \tc_chart_box:nnnnn { chart.series.1 } { #1 - 0.3 } { 0 }
+          { #1 + 0.3 } {#2}
+      }
+    \fp_compare:nNnF {#3} = { 0 }
+      {
+        \tc_chart_box:nnnnn { chart.series.2 } { #1 - 0.3 } {#2}
+          { #1 + 0.3 } { #2 + #3 }
+      }
+    \fp_set:Nn \l_@@_view_v_fp { #2 + #3 }
+    \@@_view_texts:nn {#1} { 0 }
+  }
+\cs_new_protected:Npn \@@_nd_line:
+  {
+    \seq_set_map_e:NNn \l_@@_nd_line_seq \l_@@_nd_row_seq
+      { \tc_x_fp:e { \use_iv:nnnn ##1 } }
+    \@@_view_join:nN { line } \l_@@_nd_line_seq
+  }
+%    \end{macrocode}
+%
+% \subsection{Cash flow}
+% Money that is received goes up, money that is paid goes down. The
+% times are $0$, $1$, \dots
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_nd_flow:
+  {
+    \seq_clear:N \l_@@_nd_all_seq
+    \int_set:Nn \l_@@_nd_int { \seq_count:N \l_@@_nd_row_seq }
+    \exp_args:Nee \@@_nd_arrow:nn { 0 }
+      {
+        \bool_lazy_and:nnTF { \l_@@_nd_repay_bool }
+          { ! \str_if_eq_p:ee { \tc_object_item:n { kind } } { annuity } }
+          { \@@_nd_first: } { \@@_fi_minus:n { \@@_nd_first: } }
+      }
+    \seq_map_indexed_inline:Nn \l_@@_nd_row_seq
+      { \@@_nd_change:nnnnn {##1} ##2 }
+    \bool_if:NF \l_@@_nd_repay_bool
+      {
+        \exp_args:Nee \@@_nd_arrow:nn { \int_use:N \l_@@_nd_int }
           {
-            \tc_draw_segment:nee { line }
-              {
-                ( \fp_eval:n { \@@_view_x:n {#1} - 0.3 } ,
-                  \fp_use:N \l_@@_view_v_fp )
-              }
-              {
-                ( \fp_eval:n { \@@_view_x:n {#1} + 0.3 } ,
-                  \fp_use:N \l_@@_view_v_fp )
-              }
+            \exp_last_unbraced:Ne \use_iv:nnnn
+              { \seq_item:Nn \l_@@_nd_row_seq { -1 } }
+          }
+      }
+    \@@_nd_flow_draw:
+  }
+\cs_new_protected:Npn \@@_nd_change:nnnnn #1#2#3#4#5
+  {
+    \exp_args:Nee \@@_nd_arrow:nn
+      { \int_eval:n { \bool_if:NTF \l_@@_nd_early_bool { #1 - 1 } {#1} } }
+      {
+        \str_if_eq:eeTF { \tc_object_item:n { kind } } { annuity }
+          { \@@_fi_minus:n {#3} }
+          {
+            \bool_if:NTF \l_@@_nd_repay_bool
+              { \exp_not:n {#3} } { \@@_fi_minus:n {#3} }
           }
       }
   }
+\cs_new_protected:Npn \@@_nd_arrow:nn #1#2
+  {
+    \@@_if_zero:nF {#2}
+      { \seq_put_right:Nn \l_@@_nd_all_seq { {#1} {#2} } }
+  }
+\cs_new_protected:Npn \@@_nd_flow_draw:
+  {
+    \fp_zero:N \l_@@_nd_top_fp
+    \seq_map_inline:Nn \l_@@_nd_all_seq
+      {
+        \fp_set:Nn \l_@@_nd_top_fp
+          { max( \l_@@_nd_top_fp , abs( \tc_x_fp:e { \use_ii:nn ##1 } ) ) }
+      }
+    \int_set:Nn \l_@@_view_skip_int
+      { \int_div_truncate:nn { \l_@@_nd_int + 12 } { 12 } }
+    \tc_draw_aspect:n { 0.5 }
+    \tc_draw_begin:e
+      { -0.6 , \fp_eval:n { \l_@@_nd_int + 0.6 } , -1.35 , 1.35 }
+    \tc_draw_segment:nee { line } { ( -0.6 , 0 ) }
+      { ( \fp_eval:n { \l_@@_nd_int + 0.6 } , 0 ) }
+    \int_step_inline:nnnn { 0 } \l_@@_view_skip_int \l_@@_nd_int
+      { \@@_nd_time:n {##1} }
+    \seq_map_inline:Nn \l_@@_nd_all_seq { \@@_nd_arrow_draw:nn ##1 }
+    \tc_draw_end:
+  }
+\cs_new_protected:Npn \@@_nd_time:n #1
+  {
+    \bool_set_false:N \l_@@_sh_bool
+    \seq_map_inline:Nn \l_@@_nd_all_seq
+      {
+        \bool_lazy_and:nnT
+          { \str_if_eq_p:ee { \use_i:nn ##1 } {#1} }
+          {
+            \fp_compare_p:nNn { \tc_x_fp:e { \use_ii:nn ##1 } } < { 0 }
+          }
+          { \bool_set_true:N \l_@@_sh_bool }
+      }
+    \@@_view_text:een { ( #1 , 0 ) }
+      { \bool_if:NTF \l_@@_sh_bool { above } { below } } { $#1$ }
+  }
+%    \end{macrocode}
+%
+% The shortest arrow is still an arrow.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_nd_arrow_draw:nn #1#2
+  {
+    \fp_set:Nn \l_@@_view_v_fp
+      {
+        sign( \tc_x_fp:n {#2} )
+        * max( 0.25 , abs( \tc_x_fp:n {#2} ) / \l_@@_nd_top_fp )
+      }
+    \tc_draw_segment:nee { vector } { ( #1 , 0 ) }
+      { ( #1 , \fp_use:N \l_@@_view_v_fp ) }
+    \bool_lazy_and:nnT { \l_tc_chart_values_bool }
+      {
+        \int_compare_p:nNn { \int_mod:nn {#1} \l_@@_view_skip_int } = { 0 }
+      }
+      {
+        \tc_chart_value:eN { \tc_x_abs:n {#2} } \l_tc_chart_name_tl
+        \@@_view_label:eeV { ( #1 , \fp_use:N \l_@@_view_v_fp ) }
+          { \fp_compare:nNnTF \l_@@_view_v_fp > { 0 } { above } { below } }
+          \l_tc_chart_name_tl
+      }
+  }
+\cs_new_protected:Npn \@@_view_label:nnn #1#2#3
+  { \tc_draw_label:nnnn { axis.label } {#1} {#2} {#3} }
+\cs_generate_variant:Nn \@@_view_label:nnn { eeV }
+%    \end{macrocode}
+%
+% \subsection{Table}
+% With |highlight| as a number, only so many rows of the start and of the
+% end are written.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_nd_table:
+  {
+    \tc_chart_tab_new:n { 2.4 }
+    \seq_set_from_clist:Nn \l_tc_chart_line_seq
+      { $k$ , $P \sb k$ , $I \sb k$ , $V \sb k$ }
+    \tc_chart_tab_push:
+    \tc_key_get:nN { highlight } \l_@@_view_tl
+    \tl_if_empty:NT \l_@@_view_tl { \tl_set:Nn \l_@@_view_tl { 1000 } }
+    \regex_match:nVTF { \A \d{1,4} \Z } \l_@@_view_tl
+      { \int_set:Nn \l_@@_nd_int { \l_@@_view_tl } }
+      { \tc_object_bad:Vn \l_@@_view_tl { seq-whole } }
+    \tc_object_if_ok:T { \@@_nd_rows: }
+  }
+\cs_new_protected:Npn \@@_nd_rows:
+  {
+    \bool_set_false:N \l_@@_sh_bool
+    \seq_map_indexed_inline:Nn \l_@@_nd_row_seq
+      {
+        \bool_lazy_or:nnTF
+          { ! \int_compare_p:nNn {##1} > \l_@@_nd_int }
+          {
+            \int_compare_p:nNn {##1}
+              > { \seq_count:N \l_@@_nd_row_seq - \l_@@_nd_int }
+          }
+          { \@@_nd_table:nnnnn {##1} ##2 } { \@@_nd_dots: }
+      }
+    \tc_chart_extra:nT { totals } { \@@_nd_totals: }
+    \tc_chart_tab_show:
+  }
+\cs_new_protected:Npn \@@_nd_dots:
+  {
+    \bool_if:NF \l_@@_sh_bool
+      {
+        \bool_set_true:N \l_@@_sh_bool
+        \seq_set_from_clist:Nn \l_tc_chart_line_seq
+          { $\vdots$ , $\vdots$ , $\vdots$ , $\vdots$ }
+        \tc_chart_tab_push:
+      }
+  }
+\cs_new_protected:Npn \@@_nd_table:nnnnn #1#2#3#4#5
+  {
+    \seq_clear:N \l_@@_nd_line_seq
+    \seq_put_right:Ne \l_@@_nd_line_seq { \tc_x_abs:n {#3} }
+    \seq_put_right:Nn \l_@@_nd_line_seq {#4}
+    \seq_put_right:Nn \l_@@_nd_line_seq {#5}
+    \tc_chart_tab_line:nN { $#1$ } \l_@@_nd_line_seq
+  }
+\cs_new_protected:Npn \@@_nd_totals:
+  {
+    \seq_clear:N \l_@@_nd_line_seq
+    \@@_nd_total:n { \use_ii:nnnn }
+    \@@_nd_total:n { \use_iii:nnnn }
+    \seq_put_right:Nn \l_@@_nd_line_seq { {t}{ }{ } }
+    \tc_chart_tab_line:nN { $\Sigma$ } \l_@@_nd_line_seq
+  }
+\cs_new_protected:Npn \@@_nd_total:n #1
+  {
+    \tl_set:Nn \l_@@_view_tl { {n}{0}{1} }
+    \seq_map_inline:Nn \l_@@_nd_row_seq
+      {
+        \tl_set:Ne \l_@@_view_tl
+          { \tc_x_add:nn \l_@@_view_tl { \tc_x_abs:e { #1 ##1 } } }
+      }
+    \tc_x_tidy:N \l_@@_view_tl
+    \seq_put_right:NV \l_@@_nd_line_seq \l_@@_view_tl
+  }
+\cs_generate_variant:Nn \tc_x_abs:n { e }
 %</code>
 %    \end{macrocode}
 %

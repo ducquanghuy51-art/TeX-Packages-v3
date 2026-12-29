@@ -1,30 +1,111 @@
-%# Progression | Cấp số cộng và cấp số nhân: số hạng thứ n, tổng n số hạng, công sai hoặc công bội.
-%! Progression: Cấp số cộng giảm dần
+%# Progression | Cấp số cộng, cấp số nhân: tìm từ số hạng đầu, từ hai điều kiện, chèn số vào giữa, hoặc nhận dạng một dãy số.
+%! Progression: Số hạng thứ n và tổng
 \SeqSolveProgression{id=a, kind=ap, first-term=12, diff=-3, n=8}
-$u_8 = \SeqPrint{from=a.term-n}$, $S_8 = \SeqPrint{from=a.sum-n}$
+$u_8 = \SeqPrint{from=a.term-n}$, $S_8 = \SeqPrint{from=a.sum-n}$.
 
 \begin{center}\SeqDrawProgression{id=a}\end{center}
-%! Progression: Cấp số nhân đan dấu
-\SeqSolveProgression{id=g, kind=gp, first-term=16, ratio=-1/2, n=6}
-$u_6 = \SeqPrint{from=g.term-n}$, $S_6 = \SeqPrint{from=g.sum-n}$
+%! Progression: Biết hai điều kiện
+%> Viết u_k cho số hạng thứ k, S_k cho tổng k số hạng đầu.
+\SeqSolveProgression{id=b, kind=ap, given={u_2 + u_5 = 20, S_4 = 28}, n=10}
+$u_1 = \SeqPrint{from=b.first-term}$, $d = \SeqPrint{from=b.diff}$, $u_{10} = \SeqPrint{from=b.term-n}$.
+%! Progression: Chèn năm số vào giữa 2 và 20
+\SeqSolveProgression{id=c, kind=ap, between={2, 20}, insert=5}
+Các số cần chèn: $\SeqPrint{from=c.inserted}$.
+%! Progression: Ba số hạng chứa tham số
+%> Bỏ kind thì gói xét điều kiện của cấp số cộng.
+\SeqSolveProgression{id=m, terms={m-1, 2m+1, m^2+3}, param=m}
+Ba số lập thành cấp số cộng khi $m \in \{\SeqPrint{from=m.param-values}\}$.
+%! Progression: Tổng của cấp số nhân lùi vô hạn
+\SeqSolveProgression{id=g, kind=gp, first-term=4, ratio=1/2, n=5}
+$S = \SeqPrint{from=g.infinite-sum}$.
 
-\begin{center}\SeqDrawProgression{id=g}\end{center}
-%# Formula | Dãy số cho bằng công thức hoặc truy hồi: các số hạng, sai phân, giới hạn.
-%! Formula: Liệt kê và vẽ dãy số
-\SeqSolveFormula{id=u, expr={n/(n+1)}, n=8}
-$u_n = \frac{n}{n+1}$: $\SeqPrint{from=u.terms}$
+\begin{center}\SeqDrawProgression{id=g, show={sum, infinite-sum}}\end{center}
+%! Progression: Các hình vuông nối trung điểm
+\SeqSolveProgression{id=v, kind=gp, first-term=4, ratio={sqrt(2)/2}, n=6}
+\begin{center}\SeqDrawProgression{id=v, view=nested-squares}\end{center}
+%! Progression: Quả bóng nảy
+\SeqSolveProgression{id=q, kind=gp, first-term=8, ratio=3/4, n=5}
+\begin{center}\SeqDrawProgression{id=q, view=bouncing-ball, show-values=true, decimals=1}\end{center}
+%# Formula | Dãy số cho bằng công thức, hệ thức truy hồi, phép toán trên dãy khác, hoặc vài số hạng: giới hạn, tính tăng giảm, sai phân, công thức tổng quát.
+%! Formula: Giới hạn, và từ đâu dãy gần giới hạn
+\SeqSolveFormula{id=u, expr={(3n-2)/(n+1)}, n=9, epsilon=1/2}
+$\lim u_n = \SeqPrint{from=u.limit}$; từ $n = \SeqPrint{from=u.epsilon-index}$ thì $|u_n - 3| < \frac12$.
 
-\begin{center}\SeqDrawFormula{id=u}\end{center}
-%# Sum | Tổng riêng của dãy và chỉ số đầu tiên vượt một ngưỡng.
-%! Sum: Tổng bình phương, và khi nào vượt 100?
-\SeqSolveSum{id=s, expr={n^2}, lo=1, hi=8, target=100}
+\begin{center}\SeqDrawFormula{id=u, show={limit, epsilon-band}}\end{center}
+%! Formula: Dãy truy hồi bậc nhất
+\SeqSolveFormula{id=r, recurrence={u_(n+1) = u_n/2 + 3}, init=1, n=5}
+$u_n$: $\SeqPrint{from=r.terms}$, giới hạn $\SeqPrint{from=r.limit}$.
+
+\begin{center}\SeqDrawFormula{id=r, view=cobweb, show={arrows, fixed-point}}\end{center}
+%! Formula: Dãy Fibonacci
+\SeqSolveFormula{id=f, recurrence={u_(n+2) = u_(n+1) + u_n}, init={1, 1}, n=9}
+\begin{center}\SeqDrawFormula{id=f, view=table}\end{center}
+%! Formula: Đoán công thức từ vài số hạng
+\SeqSolveFormula{id=t, terms={1, 3, 6, 10, 15}}
+$u_n = \SeqPrint{from=t.closed-form}$, sai phân: $\SeqPrint{from=t.diffs}$.
+%! Formula: Tổng riêng của một dãy
+\SeqSolveFormula{id=x, expr=n^2}
+\SeqSolveFormula{id=s, sequence=x, op=partial-sum, n=6}
+$S_n = \SeqPrint{from=s.closed-form}$.
+%=
+\SeqSolveFormula{id=s, sequence=n^2, op=partial-sum, n=6}
+$S_n = \SeqPrint{from=s.closed-form}$.
+%! Formula: Số hạng đầu tiên lớn hơn 100
+\SeqSolveFormula{id=w, expr={n^2 - 5n}, where={u_n > 100}}
+$n = \SeqPrint{from=w.found-index}$.
+%# Sum | Tổng hữu hạn: giá trị, công thức theo n, và chỉ số đầu tiên mà tổng đạt một ngưỡng.
+%! Sum: Tổng bình phương, và khi nào đạt 100
+\SeqSolveSum{id=s, expr=n^2, lower=1, upper=8, threshold=100}
 $\sum_{n=1}^{8} n^2 = \SeqPrint{from=s.total}$; tổng đạt 100 từ $n=\SeqPrint{from=s.found-index}$.
-
-\begin{center}\SeqDrawSum{id=s}\end{center}
-%# Finance | Toán tài chính: lãi đơn, lãi kép, gửi định kỳ, vay trả góp.
-%! Finance: Gửi 10 triệu, lãi kép 8% trong 5 năm
-\SeqSolveFinance{id=f, kind=compound,
-  principal=10000, rate=8/100, periods=5}
-Số tiền sau 5 năm: $\SeqPrint{from=f.future-value, decimals=2}$ nghìn đồng.
+%! Sum: Tổng rút gọn được
+\SeqSolveSum{id=t, expr={1/(k(k+1))}, var=k, lower=1, upper=99}
+Tổng bằng $\SeqPrint{from=t.total}$; cộng mãi thì tới $\SeqPrint{from=t.infinite-sum}$.
+%# Induction | Mệnh đề quy nạp: kiểm bước cơ sở, bước chuyển, và chỉ ra số đầu tiên làm mệnh đề sai.
+%! Induction: Tổng các bình phương
+\SeqSolveInduction{id=i, kind=sum, expr=n^2, rhs={n(n+1)(2n+1)/6}}
+\SeqPrint{from=i.steps}
+%! Induction: Chia hết cho 3
+\SeqSolveInduction{id=d, kind=divisibility, expr={n^3 + 2n}, divisor=3}
+Mệnh đề đúng với các số đã thử: \SeqPrint{from=d.holds}.
+%! Induction: Một mệnh đề sai
+%> 2^n > n^2 đúng khi n = 1 nhưng sai ngay ở n = 2.
+\SeqSolveInduction{id=b, kind=inequality, ineq={2^n > n^2}}
+Sai lần đầu ở $n = \SeqPrint{from=b.first-failure}$.
+%# Decimal | Đổi số thập phân vô hạn tuần hoàn ra phân số.
+%! Decimal: Số 2,1(45)
+\SeqSolveDecimal{id=x, decimal={2.1(45)}}
+$2{,}1(45) = \SeqPrint{from=x.fraction}$, chu kì \SeqPrint{from=x.period}.
+%# Finance | Bài toán lãi suất: lãi đơn, lãi kép, gửi góp, rút dần, trả góp; tìm được cả số kì, lãi suất, số tiền góp.
+%! Finance: Gửi 10 triệu, lãi kép 8% mỗi năm
+\SeqSolveFinance{id=f, kind=compound, principal=10, rate=8\%, periods=5}
+Sau 5 năm có $\SeqPrint{from=f.future-value, decimals=2}$ triệu đồng.
 
 \begin{center}\SeqDrawFinance{id=f}\end{center}
+%! Finance: Trả góp hằng tháng
+%> Lãi suất tính theo năm, mỗi kì là một tháng.
+\SeqSolveFinance{id=l, kind=loan, principal=60, rate=12\%, periods=12, period-unit=month}
+Mỗi tháng trả $\SeqPrint{from=l.payment, decimals=3}$ triệu, tổng lãi $\SeqPrint{from=l.interest, decimals=3}$ triệu.
+
+\begin{center}\SeqDrawFinance{id=l, view=breakdown}\end{center}
+%! Finance: Bảng trả góp
+\SeqSolveFinance{id=b, kind=loan, principal=1000, rate=10\%, periods=5, method=equal-principal}
+\begin{center}\SeqDrawFinance{id=b, view=table, show=totals}\end{center}
+%! Finance: Bao lâu thì tiền tăng gấp đôi?
+\SeqSolveFinance{id=g, kind=compound-goal, principal=100, threshold=200, rate=7\%}
+Sau $\SeqPrint{from=g.found-periods}$ năm.
+%! Finance: Dòng tiền của gửi góp
+\SeqSolveFinance{id=s, kind=savings, payment=5, rate=1\%, periods=6, rate-unit=month}
+\begin{center}\SeqDrawFinance{id=s, view=cash-flow, show-values=true, decimals=1}\end{center}
+%# Plans | So sánh các phương án tài chính: gửi thì lãi nhiều hơn là hơn, vay thì trả ít hơn là hơn.
+%! Plans: Lãi kép 10% hay lãi đơn 12%
+\SeqSolveFinance{id=a, kind=compound, principal=100, rate=10\%, periods=3}
+\SeqSolveFinance{id=b, kind=simple, principal=100, rate=12\%, periods=3}
+\SeqSolvePlans{id=p, plans={a, b}, names={A, B}}
+Nên chọn phương án \SeqPrint{from=p.best}, hơn $\SeqPrint{from=p.difference, decimals=1}$ triệu đồng.
+
+\begin{center}\SeqDrawPlans{id=p, by=interest, show-values=true, decimals=1}\end{center}
+%! Plans: Số dư qua từng năm
+\SeqSolveFinance{id=a, kind=compound, principal=100, rate=10\%, periods=8}
+\SeqSolveFinance{id=b, kind=simple, principal=100, rate=12\%, periods=8}
+\SeqSolvePlans{id=p, plans={a, b}, names={A, B}}
+\begin{center}\SeqDrawPlans{id=p, view=lines}\end{center}

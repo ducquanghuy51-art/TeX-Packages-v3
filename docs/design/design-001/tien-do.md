@@ -12,8 +12,8 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | faststat | xong, đã duyệt và gộp vào main |
 | fastprob | xong, đã duyệt và gộp vào main |
 | fastgraph | xong 13 đối tượng, mọi bài kiểm đạt; đã gửi hình, chờ duyệt |
-| fastlinalg | xong 5 đối tượng, tính đúng, ảnh trùng ảnh chuẩn cũ; đang chốt bản ghi vẽ |
-| fastseq | xong bài đối chiếu 7 đối tượng, đang viết mã |
+| fastlinalg | xong 5 đối tượng, tính đúng, ảnh trùng ảnh chuẩn cũ; đang chờ kiểm lần cuối rồi gửi duyệt |
+| fastseq | viết xong mã, bài kiểm và ví dụ của 7 đối tượng; đang chạy thử lần đầu |
 | fastset | chưa bắt đầu |
 | fasttrig | chưa bắt đầu |
 | Hướng dẫn dùng (HUONG-DAN-AI) | viết lại sau khi xong mọi gói |
@@ -449,6 +449,72 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | Trường kết quả (14/14) | `n`, `x`, `p`, `cdf`, `mean`, `mean-square`, `variance`, `sd`, `median`, `modes`, `pmf-at`, `cdf-at`, `sf-at`, `query-prob` | không |
 | Giá trị của view (3/3) | `bars`, `cdf`, `table` | không |
 | Khóa vẽ (1/1) | `view` | không |
+
+## `Seq…Progression`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (5/5) | `arithmetic`, `geometric`, `given`, `insert`, `check` | không |
+| Trường kết quả (14/14) | `first-term`, `diff`, `ratio`, `term-n`, `sum-n`, `is-ap`, `is-gp`, `common`, `param-values`, `inserted`, `infinite-sum`, `solutions`, `steps`, `terms` | không |
+| Giá trị của kind (2/2) | `ap`, `gp` | không |
+| Giá trị của view (5/5) | `points`, `nested-squares`, `nested-triangles`, `bouncing-ball`, `table` | không |
+| Giá trị của sign (2/2) | `positive`, `negative` | không |
+| Khóa vẽ (1/1) | `view` | không |
+
+## `Seq…Formula`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (4/4) | `closed`, `recurrence`, `derive`, `listed` | không |
+| Trường kết quả (15/15) | `terms`, `diffs`, `limit`, `converges`, `closed-form`, `found-index`, `epsilon-index`, `is-monotonic`, `limit-status`, `limit-form`, `trend`, `poly-degree`, `char-roots`, `fixed-point`, `steps` | không |
+| Giá trị của op (10/10) | `add`, `sub`, `mul`, `div`, `shift`, `reciprocal`, `partial-sum`, `difference`, `even-terms`, `odd-terms` | không |
+| Giá trị của view (3/3) | `points`, `cobweb`, `table` | không |
+| Khóa vẽ (1/1) | `view` | không |
+
+## `Seq…Sum`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (1/1) | `sum` | không |
+| Trường kết quả (6/6) | `total`, `partials`, `closed-form`, `found-index`, `infinite-sum`, `sum-kind` | không |
+
+## `Seq…Induction`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (4/4) | `sum`, `divisibility`, `inequality`, `strong` | không |
+| Trường kết quả (7/7) | `holds`, `base-holds`, `step-holds`, `base-left`, `base-right`, `first-failure`, `steps` | không |
+
+## `Seq…Decimal`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (0/1) | không | `repeating` |
+| Trường kết quả (5/5) | `fraction`, `period`, `numerator`, `denominator`, `steps` | không |
+
+## `Seq…Finance`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (9/9) | `simple`, `compound`, `savings`, `annuity`, `loan`, `simple-goal`, `compound-goal`, `savings-goal`, `loan-by-payment` | không |
+| Trường kết quả (14/14) | `future-value`, `present-value`, `interest`, `payment`, `real-value`, `found-periods`, `found-rate`, `schedule`, `effective-rate`, `total-paid`, `first-payment`, `last-payment`, `deposit`, `steps` | không |
+| Giá trị của method (2/2) | `equal-payment`, `equal-principal` | không |
+| Giá trị của period-unit (4/4) | `year`, `half-year`, `quarter`, `month` | không |
+| Giá trị của timing (2/2) | `end`, `start` | không |
+| Giá trị của view (4/4) | `balance`, `breakdown`, `cash-flow`, `table` | không |
+| Giá trị của rate-unit (4/4) | `year`, `half-year`, `quarter`, `month` | không |
+| Giá trị của compounding (5/5) | `year`, `half-year`, `quarter`, `month`, `continuous` | không |
+| Khóa vẽ (1/1) | `view` | không |
+
+## `Seq…Plans`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (1/1) | `compare` | không |
+| Trường kết quả (5/5) | `best`, `totals`, `interests`, `difference`, `steps` | không |
+| Giá trị của view (3/3) | `bars`, `lines`, `table` | không |
+| Giá trị của by (3/3) | `interest`, `payment`, `total` | không |
+| Khóa vẽ (2/2) | `view`, `by` | không |
 
 ## `Stat…Dataset`
 

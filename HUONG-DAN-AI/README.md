@@ -13,7 +13,7 @@ Mỗi gói một tệp, tự đủ: đọc một tệp là viết được mã, 
 | [`fastlinalg.md`](fastlinalg.md) | Đại số tuyến tính và quy hoạch tuyến tính chính xác | 15 KB |
 | [`fastprob.md`](fastprob.md) | Phép đếm, xác suất, cây, phân phối rời rạc và biến ngẫu nhiên | 20 KB |
 | [`faststat.md`](faststat.md) | Thống kê mô tả, dữ liệu ghép nhóm, hồi quy, bảng hai chiều và dãy số liệu | 17 KB |
-| [`fastseq.md`](fastseq.md) | Cấp số, dãy số tổng quát, tổng riêng và toán tài chính | 7 KB |
+| [`fastseq.md`](fastseq.md) | Cấp số, dãy số, tổng hữu hạn, quy nạp, số thập phân tuần hoàn và toán tài chính | 19 KB |
 | [`fasttrig.md`](fasttrig.md) | Góc, phương trình, đồng nhất thức, hàm sóng và giải tam giác lượng giác | 7 KB |
 | [`fastset.md`](fastset.md) | Tập hợp hữu hạn, tập con của R, biểu đồ Venn, logic mệnh đề và bìa Karnaugh | 7 KB |
 | [`fastgraph.md`](fastgraph.md) | Đồ thị, đường đi ngắn nhất, cây khung và đồ thị lưới | 36 KB |

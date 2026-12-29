@@ -9,16 +9,30 @@
 \DocInput{fastseq.dtx}
 \DocInput{fastseq-msg.dtx}
 \DocInput{fastseq-common.dtx}
+\DocInput{fastseq-series.dtx}
+\DocInput{fastseq-growth.dtx}
+\DocInput{fastseq-poly.dtx}
+\DocInput{fastseq-shape.dtx}
+\DocInput{fastseq-test.dtx}
+\DocInput{fastseq-given.dtx}
+\DocInput{fastseq-recurrence.dtx}
+\DocInput{fastseq-derived.dtx}
+\DocInput{fastseq-search.dtx}
+\DocInput{fastseq-payments.dtx}
 \DocInput{fastseq-progression.dtx}
 \DocInput{fastseq-formula.dtx}
 \DocInput{fastseq-sum.dtx}
+\DocInput{fastseq-induction.dtx}
+\DocInput{fastseq-repeating.dtx}
 \DocInput{fastseq-finance.dtx}
+\DocInput{fastseq-plans.dtx}
 \DocInput{fastseq-api.dtx}
 \DocInput{fastseq-draw.dtx}
+\DocInput{fastseq-draw-common.dtx}
 \DocInput{fastseq-draw-progression.dtx}
 \DocInput{fastseq-draw-formula.dtx}
-\DocInput{fastseq-draw-sum.dtx}
 \DocInput{fastseq-draw-finance.dtx}
+\DocInput{fastseq-draw-plans.dtx}
 \end{document}
 %</driver>
 % \fi
@@ -30,94 +44,207 @@
 %
 % \begin{documentation}
 %
-% Cấp số, dãy số tổng quát, tổng riêng và toán tài chính
+% Cấp số, dãy số, tổng hữu hạn, quy nạp, số thập phân tuần hoàn và toán tài chính
 %
 % \section{Commands}
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{4.0cm}@{}}
 % Command & Group & Keys \\
-% \cs{SeqDefineProgression} & N2 & id!, kind!, first-term, diff, ratio, n, terms, locale, on-error, preset \\
-% \cs{SeqSolveProgression} & N3 & id!, kind, first-term, diff, ratio, n, terms, limit, locale, on-error, preset \\
-% \cs{SeqDrawProgression} & N5 & id!, theme, style, locale, on-error, preset \\
-% \cs{SeqDefineFormula} & N2 & id!, expr, init, n, locale, on-error, preset \\
-% \cs{SeqSolveFormula} & N3 & id!, expr, init, n, limit, locale, on-error, preset \\
-% \cs{SeqDrawFormula} & N5 & id!, theme, style, locale, on-error, preset \\
-% \cs{SeqDefineSum} & N2 & id!, expr!, lo, hi, target, locale, on-error, preset \\
-% \cs{SeqSolveSum} & N3 & id!, expr, lo, hi, target, limit, locale, on-error, preset \\
-% \cs{SeqDrawSum} & N5 & id!, theme, style, locale, on-error, preset \\
-% \cs{SeqDefineFinance} & N2 & id!, kind!, principal, rate, periods, payment, locale, on-error, preset \\
-% \cs{SeqSolveFinance} & N3 & id!, kind, principal, rate, periods, payment, limit, locale, on-error, preset \\
-% \cs{SeqDrawFinance} & N5 & id!, theme, style, locale, on-error, preset \\
+% \cs{SeqDefineProgression} & N2 & id!, kind, first-term, diff, ratio, given, sign, between, insert, terms, param, n, locale, on-error, preset \\
+% \cs{SeqSolveProgression} & N3 & id!, kind, first-term, diff, ratio, given, sign, between, insert, terms, param, n, limit, locale, on-error, preset \\
+% \cs{SeqDrawProgression} & N5 & id, kind, first-term, diff, ratio, given, sign, between, insert, terms, param, n, view, show, show-values, draw-step, window, orientation, theme, style, locale, on-error, preset \\
+% \cs{SeqDefineFormula} & N2 & id!, expr, recurrence, init, sequence, op, second, shift-by, terms, var, n, start, where, epsilon, max-order, locale, on-error, preset \\
+% \cs{SeqSolveFormula} & N3 & id!, expr, recurrence, init, sequence, op, second, shift-by, terms, var, n, start, where, epsilon, max-order, limit, locale, on-error, preset \\
+% \cs{SeqDrawFormula} & N5 & id, expr, recurrence, init, sequence, op, second, shift-by, terms, var, n, start, where, epsilon, max-order, view, show, show-values, draw-step, window, orientation, theme, style, locale, on-error, preset \\
+% \cs{SeqDefineSum} & N2 & id!, expr, lower, upper, var, threshold, locale, on-error, preset \\
+% \cs{SeqSolveSum} & N3 & id!, expr, lower, upper, var, threshold, limit, locale, on-error, preset \\
+% \cs{SeqDefineInduction} & N2 & id!, kind, expr, rhs, divisor, ineq, recurrence, init, start, var, n, locale, on-error, preset \\
+% \cs{SeqSolveInduction} & N3 & id!, kind, expr, rhs, divisor, ineq, recurrence, init, start, var, n, limit, locale, on-error, preset \\
+% \cs{SeqDefineDecimal} & N2 & id!, decimal!, locale, on-error, preset \\
+% \cs{SeqSolveDecimal} & N3 & id!, decimal, limit, locale, on-error, preset \\
+% \end{tabular}}\par\medskip
+%
+% {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{4.0cm}@{}}
+% Command & Group & Keys \\
+% \cs{SeqDefineFinance} & N2 & id!, kind, principal, rate, periods, payment, withdraw, threshold, method, period-unit, rate-unit, compounding, inflation, timing, round-to, locale, on-error, preset \\
+% \cs{SeqSolveFinance} & N3 & id!, kind, principal, rate, periods, payment, withdraw, threshold, method, period-unit, rate-unit, compounding, inflation, timing, round-to, limit, locale, on-error, preset \\
+% \cs{SeqDrawFinance} & N5 & id, kind, principal, rate, periods, payment, withdraw, threshold, method, period-unit, rate-unit, compounding, inflation, timing, round-to, view, show, show-values, draw-step, window, highlight, theme, style, locale, on-error, preset \\
+% \cs{SeqDefinePlans} & N2 & id!, plans, names, locale, on-error, preset \\
+% \cs{SeqSolvePlans} & N3 & id!, plans, names, limit, locale, on-error, preset \\
+% \cs{SeqDrawPlans} & N5 & id, plans, names, view, by, show-values, window, theme, style, locale, on-error, preset \\
 % \end{tabular}}\par\medskip
 %
 % \section{Keys}
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
 % Key & Type & Default & Meaning \\
+% between & text &  & Hai đồ thị giới hạn hình phẳng, hoặc hai số cần chèn thêm số vào giữa \\
+% by & choice &  & Đại lượng vẽ: tần số, tần số tương đối, tích lũy, mật độ; hoặc tiền lãi, tiền trả, tổng tiền \\
+% compounding & choice &  & Sau bao lâu thì lãi nhập vào vốn một lần \\
+% decimal & text &  & Số thập phân có phần lặp lại viết trong ngoặc tròn \\
 % diff & rat &  & Công sai của cấp số cộng \\
+% divisor & int &  & Số chia trong mệnh đề chia hết \\
+% draw-step & int &  & Chỉ vẽ chừng ấy phần đầu tiên: bất phương trình, số hạng, bước của mạng nhện hoặc kì \\
+% epsilon & text &  & Khoảng cách tới giới hạn, tìm chỉ số đầu tiên gần hơn nó \\
 % expr & text &  & Biểu thức đại số \\
 % first-term & rat &  & Số hạng đầu của cấp số \\
-% hi & int &  & Cận trên chỉ số lấy tổng \\
+% given & text &  & Điều đã biết: biến cố điều kiện, hoặc hai hệ thức của cấp số \\
+% highlight & text &  & Phần được làm nổi: tên các mặt của khối, điều kiện của biến cố, số mũ của hạng tử trong khai triển Newton, hoặc số hàng đầu và cuối của bảng trả góp \\
 % id & id &  & Tên đối tượng \\
-% init & list<rat> &  & Các giá trị khởi tạo của dãy truy hồi \\
+% ineq & list<text> &  & Danh sách bất phương trình tuyến tính 2 ẩn \\
+% inflation & rat &  & Tỉ lệ lạm phát mỗi năm \\
+% init & list<rat> &  & Các số hạng đầu của dãy truy hồi \\
+% insert & int &  & Số các số chèn vào giữa hai số đã cho \\
 % kind & choice &  & Loại; mỗi đối tượng có danh sách riêng \\
 % limit & int &  & Nâng giới hạn đầu vào có chủ ý (theo đối tượng) \\
-% lo & int &  & Cận dưới chỉ số lấy tổng \\
 % locale & choice & vi & Ngôn ngữ hiển thị và thông báo \\
-% n & int &  & Số phần tử hoặc số phép thử \\
-% on-error & choice & error & Cách xử lý khi gặp lỗi \\
-% payment & rat &  & Khoản đóng hoặc trả định kỳ \\
-% periods & int &  & Số kỳ tính lãi hoặc trả góp \\
-% preset & text &  & Tên bộ thiết lập khóa đặt trước \\
-% principal & rat &  & Vốn gốc trong bài toán tài chính \\
-% rate & rat &  & Lãi suất mỗi kỳ \\
-% ratio & rat &  & Tỉ số; với cấp số nhân là công bội \\
-% style & map<text> &  & Ghi đè kiểu theo vai trò: {vai-trò = {khóa TikZ}} \\
-% target & text &  & Đích: giá trị ngưỡng cần tìm chỉ số, đỉnh đích của đồ thị \\
 % \end{tabular}}\par\medskip
 %
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
 % Key & Type & Default & Meaning \\
+% lower & text &  & Cận dưới \\
+% max-order & int &  & Số bậc sai phân được tính \\
+% method & choice &  & Phương pháp giải (theo đối tượng) \\
+% n & int &  & Số phần tử hoặc số phép thử \\
+% names & list<text> &  & Tên các biến cố \\
+% on-error & choice & error & Cách xử lý khi gặp lỗi \\
+% op & choice &  & Phép toán cần thực hiện \\
+% orientation & choice & right & Hướng mọc của cây, hoặc hướng của bảng \\
+% param & text &  & Tên tham số, một chữ cái \\
+% payment & rat &  & Khoản đóng hoặc trả định kỳ \\
+% period-unit & choice &  & Độ dài của một kì \\
+% periods & int &  & Số kỳ tính lãi hoặc trả góp \\
+% plans & list<text> &  & Tên các bài toán lãi suất cần so sánh \\
+% preset & text &  & Tên bộ thiết lập khóa đặt trước \\
+% principal & rat &  & Số tiền ban đầu \\
+% rate & rat &  & Lãi suất trong một `rate-unit` \\
+% rate-unit & choice &  & Lãi suất đã cho tính theo năm, nửa năm, quý hay tháng \\
+% ratio & rat &  & Tỉ số; với cấp số nhân là công bội \\
+% recurrence & text &  & Hệ thức truy hồi của dãy \\
+% rhs & text &  & Vế phải của phương trình, có thể chứa tham số \\
+% \end{tabular}}\par\medskip
+%
+% {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
+% Key & Type & Default & Meaning \\
+% round-to & text &  & Làm tròn tới bội của số này \\
+% second & text &  & Dãy thứ hai của phép toán \\
+% sequence & text &  & Dãy ban đầu: biểu thức theo n, hoặc tên một dãy đã khai \\
+% shift-by & int &  & Số bậc dời chỉ số của dãy \\
+% show & text &  & Các phần vẽ thêm, thay cho phần mặc định của đối tượng; none thì không vẽ phần nào \\
+% show-values & bool &  & Có ghi số lên hình hay không \\
+% sign & choice &  & Lấy công bội dương hay âm \\
+% start & text &  & Đầu mút trái của nhóm thứ nhất \\
+% style & map<text> &  & Ghi đè kiểu theo vai trò: {vai-trò = {khóa TikZ}} \\
 % terms & list<rat> &  & Danh sách số hạng đã biết của dãy \\
 % theme & text &  & Tên theme dùng khi vẽ \\
+% threshold & rat &  & Ngưỡng: khoảng cách lớn nhất để hai điểm được nối, số mà tổng phải đạt, số tiền cần có \\
+% timing & choice &  & Tiền góp hoặc rút ở đầu kì hay cuối kì \\
+% upper & text &  & Cận trên \\
+% var & text & X & Tên biến hoặc biến ngẫu nhiên \\
+% view & choice &  & Kiểu hình hoặc bảng; mỗi đối tượng có danh sách riêng \\
+% where & text &  & Điều kiện của x, hoặc vị trí cần lấy như 2..5 \\
+% window & list<real> &  & Khung cửa sổ vẽ {xmin, xmax, ymin, ymax} \\
+% withdraw & rat &  & Số tiền rút ra mỗi kì \\
 % \end{tabular}}\par\medskip
 %
 % \section{Fields}
 % \subsection*{Progression}
 % {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
 % Field & Type & Written by \\
-% term-n & rat & \cs{SeqSolveProgression} \\
-% sum-n & rat & \cs{SeqSolveProgression} \\
+% first-term & real & \cs{SeqSolveProgression} \\
+% diff & real & \cs{SeqSolveProgression} \\
+% ratio & real & \cs{SeqSolveProgression} \\
+% common & real & \cs{SeqSolveProgression} \\
+% terms & list<real> & \cs{SeqSolveProgression} \\
+% term-n & text & \cs{SeqSolveProgression} \\
+% sum-n & text & \cs{SeqSolveProgression} \\
 % is-ap & bool & \cs{SeqSolveProgression} \\
 % is-gp & bool & \cs{SeqSolveProgression} \\
-% common & rat & \cs{SeqSolveProgression} \\
-% fraction & rat & \cs{SeqSolveProgression} \\
+% infinite-sum & real & \cs{SeqSolveProgression} \\
+% inserted & list<real> & \cs{SeqSolveProgression} \\
+% param-values & list<real> & \cs{SeqSolveProgression} \\
+% solutions & int & \cs{SeqSolveProgression} \\
+% steps & text & \cs{SeqSolveProgression} \\
 % \end{tabular}}
 %
 % \subsection*{Formula}
 % {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
 % Field & Type & Written by \\
-% terms & list<rat> & \cs{SeqSolveFormula} \\
-% diffs & list<rat> & \cs{SeqSolveFormula} \\
-% limit & rat & \cs{SeqSolveFormula} \\
+% terms & list<real> & \cs{SeqSolveFormula} \\
+% diffs & text & \cs{SeqSolveFormula} \\
+% limit & real & \cs{SeqSolveFormula} \\
+% limit-status & text & \cs{SeqSolveFormula} \\
+% limit-form & text & \cs{SeqSolveFormula} \\
 % converges & bool & \cs{SeqSolveFormula} \\
 % closed-form & text & \cs{SeqSolveFormula} \\
+% found-index & int & \cs{SeqSolveFormula} \\
+% epsilon-index & int & \cs{SeqSolveFormula} \\
+% is-monotonic & bool & \cs{SeqSolveFormula} \\
+% trend & text & \cs{SeqSolveFormula} \\
+% poly-degree & int & \cs{SeqSolveFormula} \\
+% char-roots & list<real> & \cs{SeqSolveFormula} \\
+% fixed-point & text & \cs{SeqSolveFormula} \\
+% steps & text & \cs{SeqSolveFormula} \\
 % \end{tabular}}
 %
 % \subsection*{Sum}
 % {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
 % Field & Type & Written by \\
-% total & rat & \cs{SeqSolveSum} \\
-% partials & list<rat> & \cs{SeqSolveSum} \\
+% total & real & \cs{SeqSolveSum} \\
+% partials & list<real> & \cs{SeqSolveSum} \\
+% closed-form & text & \cs{SeqSolveSum} \\
 % found-index & int & \cs{SeqSolveSum} \\
+% infinite-sum & real & \cs{SeqSolveSum} \\
+% sum-kind & text & \cs{SeqSolveSum} \\
+% \end{tabular}}
+%
+% \subsection*{Induction}
+% {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
+% Field & Type & Written by \\
+% holds & bool & \cs{SeqSolveInduction} \\
+% base-holds & bool & \cs{SeqSolveInduction} \\
+% step-holds & bool & \cs{SeqSolveInduction} \\
+% base-left & real & \cs{SeqSolveInduction} \\
+% base-right & real & \cs{SeqSolveInduction} \\
+% first-failure & int & \cs{SeqSolveInduction} \\
+% steps & text & \cs{SeqSolveInduction} \\
+% \end{tabular}}
+%
+% \subsection*{Decimal}
+% {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
+% Field & Type & Written by \\
+% fraction & rat & \cs{SeqSolveDecimal} \\
+% period & text & \cs{SeqSolveDecimal} \\
+% numerator & int & \cs{SeqSolveDecimal} \\
+% denominator & int & \cs{SeqSolveDecimal} \\
+% steps & text & \cs{SeqSolveDecimal} \\
 % \end{tabular}}
 %
 % \subsection*{Finance}
 % {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
 % Field & Type & Written by \\
-% future-value & rat & \cs{SeqSolveFinance} \\
-% present-value & rat & \cs{SeqSolveFinance} \\
-% interest & rat & \cs{SeqSolveFinance} \\
-% payment & rat & \cs{SeqSolveFinance} \\
-% schedule & list<rat> & \cs{SeqSolveFinance} \\
+% future-value & real & \cs{SeqSolveFinance} \\
+% present-value & real & \cs{SeqSolveFinance} \\
+% interest & real & \cs{SeqSolveFinance} \\
+% payment & real & \cs{SeqSolveFinance} \\
+% deposit & real & \cs{SeqSolveFinance} \\
+% real-value & real & \cs{SeqSolveFinance} \\
+% found-periods & text & \cs{SeqSolveFinance} \\
+% found-rate & real & \cs{SeqSolveFinance} \\
+% schedule & list<real> & \cs{SeqSolveFinance} \\
+% effective-rate & real & \cs{SeqSolveFinance} \\
+% total-paid & real & \cs{SeqSolveFinance} \\
+% first-payment & real & \cs{SeqSolveFinance} \\
+% last-payment & real & \cs{SeqSolveFinance} \\
+% steps & text & \cs{SeqSolveFinance} \\
+% \end{tabular}}
+%
+% \subsection*{Plans}
+% {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
+% Field & Type & Written by \\
+% best & text & \cs{SeqSolvePlans} \\
+% totals & list<real> & \cs{SeqSolvePlans} \\
+% interests & list<real> & \cs{SeqSolvePlans} \\
+% difference & real & \cs{SeqSolvePlans} \\
+% steps & text & \cs{SeqSolvePlans} \\
 % \end{tabular}}
 %
 % \section{Messages}
@@ -141,7 +268,7 @@
 %<@@=fastseq>
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesExplPackage{fastseq}{@DATE@}{@VERSION@}
-  {Cấp số, dãy số tổng quát, tổng riêng và toán tài chính}
+  {Cấp số, dãy số, tổng hữu hạn, quy nạp, số thập phân tuần hoàn và toán tài chính}
 \keys_define:nn { fastseq }
   { draw .bool_gset:N = \g_@@_draw_bool }
 \ProcessKeyOptions [ fastseq ]
@@ -151,10 +278,23 @@
 \tc_command_prefix:n { Seq }
 \file_input:n { fastseq-msg.code.tex }
 \file_input:n { fastseq-common.code.tex }
+\file_input:n { fastseq-series.code.tex }
+\file_input:n { fastseq-growth.code.tex }
+\file_input:n { fastseq-poly.code.tex }
+\file_input:n { fastseq-shape.code.tex }
+\file_input:n { fastseq-test.code.tex }
+\file_input:n { fastseq-given.code.tex }
+\file_input:n { fastseq-recurrence.code.tex }
+\file_input:n { fastseq-derived.code.tex }
+\file_input:n { fastseq-search.code.tex }
+\file_input:n { fastseq-payments.code.tex }
 \file_input:n { fastseq-progression.code.tex }
 \file_input:n { fastseq-formula.code.tex }
 \file_input:n { fastseq-sum.code.tex }
+\file_input:n { fastseq-induction.code.tex }
+\file_input:n { fastseq-repeating.code.tex }
 \file_input:n { fastseq-finance.code.tex }
+\file_input:n { fastseq-plans.code.tex }
 \file_input:n { fastseq-api.code.tex }
 \bool_if:NT \g_@@_draw_bool
   { \file_input:n { fastseq-draw.code.tex } }

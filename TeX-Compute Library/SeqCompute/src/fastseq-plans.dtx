@@ -1,0 +1,150 @@
+% \iffalse meta-comment
+% Part of fastseq. Typeset through fastseq.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Plans}
+%
+% Solved money problems next to each other. The best loan is the one that is
+% paid with the least money; the best way to save has the most interest.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Plans}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastseq>
+\seq_new:N \l_@@_pl_plan_seq
+\seq_new:N \l_@@_pl_name_seq
+\seq_new:N \l_@@_pl_total_seq
+\seq_new:N \l_@@_pl_gain_seq
+\tl_new:N \l_@@_pl_total_tl
+\tl_new:N \l_@@_pl_gain_tl
+\tl_new:N \l_@@_pl_low_tl
+\tl_new:N \l_@@_pl_high_tl
+\int_new:N \l_@@_pl_loan_int
+\int_new:N \l_@@_pl_best_int
+\cs_new_protected:Npn \fastseq_plans_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fastseq_plans_solve:
+  {
+    \bool_set_false:N \l_tc_x_decimal_bool
+    \tc_x_put_none:n { best , totals , interests , difference , steps }
+    \seq_clear:N \l_@@_step_seq
+    \tc_item_list:nN { plans } \l_@@_pl_plan_seq
+    \tc_item_list_text:nN { names } \l_@@_pl_name_seq
+    \seq_if_empty:NT \l_@@_pl_name_seq
+      { \seq_set_eq:NN \l_@@_pl_name_seq \l_@@_pl_plan_seq }
+    \int_compare:nNnT { \seq_count:N \l_@@_pl_plan_seq } < { 2 }
+      { \@@_pl_bad:n { seq-two-plans } }
+    \int_compare:nNnF { \seq_count:N \l_@@_pl_plan_seq }
+      = { \seq_count:N \l_@@_pl_name_seq } { \@@_pl_bad:n { seq-names } }
+    \seq_clear:N \l_@@_pl_total_seq
+    \seq_clear:N \l_@@_pl_gain_seq
+    \int_zero:N \l_@@_pl_loan_int
+    \seq_map_inline:Nn \l_@@_pl_plan_seq
+      { \tc_object_if_ok:T { \@@_pl_read:n {##1} } }
+    \tc_object_if_ok:T
+      {
+        \bool_lazy_or:nnTF
+          { \int_compare_p:nNn \l_@@_pl_loan_int = { 0 } }
+          {
+            \int_compare_p:nNn \l_@@_pl_loan_int
+              = { \seq_count:N \l_@@_pl_plan_seq }
+          }
+          { \@@_pl_put: } { \@@_pl_bad:n { seq-same-kind } }
+      }
+  }
+\cs_new_protected:Npn \@@_pl_bad:n #1
+  {
+    \tc_object_if_ok:T
+      {
+        \tc_object_bad:en { \seq_use:Nn \l_@@_pl_plan_seq { , ~ } } {#1}
+      }
+  }
+\cs_new_protected:Npn \@@_pl_read:n #1
+  {
+    \tc_source_check:nn {#1} { Finance }
+    \tc_object_if_ok:T
+      {
+        \str_case_e:nnTF { \tc_store_item:nn {#1} { kind } }
+          { { loan } { } { loan-by-payment } { } }
+          {
+            \int_incr:N \l_@@_pl_loan_int
+            \@@_pl_read:nn {#1} { total-paid }
+          }
+          { \@@_pl_read:nn {#1} { future-value } }
+      }
+  }
+\cs_new_protected:Npn \@@_pl_read:nn #1#2
+  {
+    \tl_set:Ne \l_@@_part_tl { \tc_store_item:nn {#1} {#2} }
+    \str_if_eq:VnTF \l_@@_part_tl { undefined }
+      { \tc_object_bad:nn {#1} { seq-same-kind } }
+      {
+        \tc_x_read:VN \l_@@_part_tl \l_@@_pl_total_tl
+        \tc_x_read:eN { \tc_store_item:nn {#1} { interest } }
+          \l_@@_pl_gain_tl
+        \seq_put_right:NV \l_@@_pl_total_seq \l_@@_pl_total_tl
+        \seq_put_right:NV \l_@@_pl_gain_seq \l_@@_pl_gain_tl
+      }
+  }
+%    \end{macrocode}
+%
+% The first of the best ones counts.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_pl_put:
+  {
+    \int_compare:nNnTF \l_@@_pl_loan_int = { 0 }
+      { \@@_pl_best:NN \l_@@_pl_gain_seq > }
+      { \@@_pl_best:NN \l_@@_pl_total_seq < }
+    \tc_object_put:ne { best }
+      { \seq_item:Nn \l_@@_pl_name_seq \l_@@_pl_best_int }
+    \tc_x_put_seq:nN { totals } \l_@@_pl_total_seq
+    \tc_x_put_seq:nN { interests } \l_@@_pl_gain_seq
+    \tc_item_keep:nN { _names } \l_@@_pl_name_seq
+    \tc_item_keep:nN { _totals } \l_@@_pl_total_seq
+    \tc_item_keep:nN { _gains } \l_@@_pl_gain_seq
+    \@@_pl_best:NN \l_@@_pl_gain_seq >
+    \tl_set:Ne \l_@@_pl_high_tl
+      { \seq_item:Nn \l_@@_pl_gain_seq \l_@@_pl_best_int }
+    \@@_pl_best:NN \l_@@_pl_gain_seq <
+    \tl_set:Ne \l_@@_pl_low_tl
+      { \seq_item:Nn \l_@@_pl_gain_seq \l_@@_pl_best_int }
+    \tc_x_put:nn { difference }
+      { \tc_x_sub:nn \l_@@_pl_high_tl \l_@@_pl_low_tl }
+    \int_step_inline:nn { \seq_count:N \l_@@_pl_plan_seq }
+      { \@@_pl_step:n {##1} }
+    \@@_put_steps:
+  }
+\cs_new_protected:Npn \@@_pl_best:NN #1#2
+  {
+    \int_set:Nn \l_@@_pl_best_int { 1 }
+    \seq_map_indexed_inline:Nn #1
+      {
+        \fp_compare:nNnT { \tc_x_fp:n {##2} } #2
+          { \tc_x_fp:e { \seq_item:Nn #1 \l_@@_pl_best_int } }
+          { \int_set:Nn \l_@@_pl_best_int {##1} }
+      }
+  }
+\cs_new_protected:Npn \@@_pl_step:n #1
+  {
+    \@@_step:n
+      {
+        \seq_item:Nn \l_@@_pl_name_seq {#1} : ~
+        \tc_x_show:e { \seq_item:Nn \l_@@_pl_total_seq {#1} } ~ - ~
+        \tc_x_show:e
+          {
+            \tc_x_sub:nn { \seq_item:Nn \l_@@_pl_total_seq {#1} }
+              { \seq_item:Nn \l_@@_pl_gain_seq {#1} }
+          }
+        \c_space_tl = ~ \tc_x_show:e { \seq_item:Nn \l_@@_pl_gain_seq {#1} }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

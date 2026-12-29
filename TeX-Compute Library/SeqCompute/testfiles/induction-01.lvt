@@ -1,0 +1,70 @@
+% T1: Induction; messages raised here: bad-input, no-form
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage{fastseq}
+\SeqSetup{ locale = en }
+\begin{document}
+\START
+\TEST{induction-fields}{
+  \SeqSolveInduction{ id = s1, kind = sum, expr = n^2, rhs = {n*(n+1)*(2*n+1)/6} }
+  \TYPE{holds=\SeqVal{s1.holds}}
+  \TYPE{base-holds=\SeqVal{s1.base-holds}}
+  \TYPE{step-holds=\SeqVal{s1.step-holds}}
+  \TYPE{base-left=\SeqVal{s1.base-left}}
+  \TYPE{base-right=\SeqVal{s1.base-right}}
+  \TYPE{first-failure=\SeqVal{s1.first-failure}}
+  \TYPE{steps=\SeqVal{s1.steps}}
+  \SeqSolveInduction{ id = s2, kind = divisibility, expr = {n^2 + n + 1}, divisor = 3 }
+  \TYPE{holds=\SeqVal{s2.holds}}
+  \TYPE{base-holds=\SeqVal{s2.base-holds}}
+  \TYPE{step-holds=\SeqVal{s2.step-holds}}
+  \TYPE{base-left=\SeqVal{s2.base-left}}
+  \TYPE{base-right=\SeqVal{s2.base-right}}
+  \TYPE{first-failure=\SeqVal{s2.first-failure}}
+  \TYPE{steps=\SeqVal{s2.steps}}
+  \SeqSolveInduction{ id = s3, kind = inequality, ineq = {2^n > n^2}, start = 1 }
+  \TYPE{holds=\SeqVal{s3.holds}}
+  \TYPE{base-holds=\SeqVal{s3.base-holds}}
+  \TYPE{step-holds=\SeqVal{s3.step-holds}}
+  \TYPE{base-left=\SeqVal{s3.base-left}}
+  \TYPE{base-right=\SeqVal{s3.base-right}}
+  \TYPE{first-failure=\SeqVal{s3.first-failure}}
+  \TYPE{steps=\SeqVal{s3.steps}}
+  \SeqSolveInduction{ id = s4, kind = strong, recurrence = {u_(n+2) = 3u_(n+1) - 2u_n}, init = {3, 5}, rhs = {2^n + 1} }
+  \TYPE{holds=\SeqVal{s4.holds}}
+  \TYPE{base-holds=\SeqVal{s4.base-holds}}
+  \TYPE{step-holds=\SeqVal{s4.step-holds}}
+  \TYPE{base-left=\SeqVal{s4.base-left}}
+  \TYPE{base-right=\SeqVal{s4.base-right}}
+  \TYPE{first-failure=\SeqVal{s4.first-failure}}
+  \TYPE{steps=\SeqVal{s4.steps}}
+}
+\TEST{induction-more}{
+  \SeqSolveInduction{ id = s5, kind = divisibility, expr = {n^3 + 2n}, divisor = 3, start = 0 }
+  \TYPE{holds=\SeqVal{s5.holds}}
+  \TYPE{base-left=\SeqVal{s5.base-left}}
+  \TYPE{steps=\SeqVal{s5.steps}}
+  \SeqSolveInduction{ id = s6, kind = sum, expr = 2^k, rhs = {2^(k+1)-1}, start = 0, var = k }
+  \TYPE{holds=\SeqVal{s6.holds}}
+  \TYPE{steps=\SeqVal{s6.steps}}
+}
+\TEST{induction-define}{
+  \SeqDefineInduction{ id = d1, kind = sum, expr = {1/(n*(n+1))}, rhs = {n/(n+1)}, n = 10 }
+  \SeqSolveInduction{ id = d1 }
+  \TYPE{holds=\SeqVal{d1.holds}}
+  \TYPE{base-holds=\SeqVal{d1.base-holds}}
+  \TYPE{step-holds=\SeqVal{d1.step-holds}}
+}
+\TEST{induction-bad}{
+  \SeqSetup{ on-error = warning }
+  \SeqSolveInduction{ id = b1, kind = other, expr = n }
+  \SeqSolveInduction{ id = b2, kind = inequality, ineq = {n + 1} }
+  \SeqSolveInduction{ id = b3, kind = divisibility, expr = n/2, divisor = 3 }
+  \SeqSolveInduction{ id = b4, kind = divisibility, expr = n, divisor = 0 }
+  \SeqSolveInduction{ id = b5, kind = sum, expr = n }
+}
+\END

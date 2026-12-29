@@ -1,0 +1,95 @@
+% \iffalse meta-comment
+% Part of fastseq. Typeset through fastseq.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Repeating decimals}
+%
+% A decimal with a repeating part in brackets, such as |-2.1(45)|, as a
+% fraction: two powers of ten times the number have the same decimals, so
+% their difference is whole.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Repeating decimals}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastseq>
+\tl_new:N \l_@@_re_tl
+\tl_new:N \l_@@_re_big_tl
+\tl_new:N \l_@@_re_low_tl
+\seq_new:N \l_@@_re_seq
+\cs_new_protected:Npn \fastseq_repeating_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fastseq_repeating_solve:
+  {
+    \bool_set_false:N \l_tc_x_decimal_bool
+    \tc_x_put_none:n { fraction , period , numerator , denominator , steps }
+    \tl_set:Ne \l_@@_re_tl { \tc_object_item:n { decimal } }
+    \tl_set:Ne \l_@@_re_tl { \tl_to_str:V \l_@@_re_tl }
+    \regex_replace_all:nnN { [\s\{\}] } { } \l_@@_re_tl
+    \regex_extract_once:nVNTF
+      { \A (-?) (\d{1,12}) [\.,] (\d{0,12}) \( (\d{1,12}) \) \Z }
+      \l_@@_re_tl \l_@@_re_seq
+      {
+        \use:e
+          {
+            \exp_not:N \@@_re_solve:nnnn
+              { \seq_item:Nn \l_@@_re_seq { 2 } }
+              { \seq_item:Nn \l_@@_re_seq { 3 } }
+              { \seq_item:Nn \l_@@_re_seq { 4 } }
+              { \seq_item:Nn \l_@@_re_seq { 5 } }
+          }
+      }
+      { \tc_object_bad:Vn \l_@@_re_tl { seq-decimal } }
+  }
+\cs_generate_variant:Nn \regex_extract_once:nnNTF { nV }
+\cs_generate_variant:Nn \regex_extract_once:nnNT { nV }
+\cs_new:Npn \@@_re_ten:n #1 { 1 \prg_replicate:nn {#1} { 0 } }
+\cs_new_protected:Npn \@@_re_solve:nnnn #1#2#3#4
+  {
+    \exp_args:Nee \@@_re_solve:nnnnnn
+      { \@@_re_ten:n { \str_count:n {#3} } }
+      { \@@_re_ten:n { \str_count:n { #3 #4 } } }
+      {#1} {#2#3} {#2#3#4} {#4}
+  }
+%    \end{macrocode}
+%
+% |#1| and |#2| are the two powers of ten, |#4| and |#5| the whole parts.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_re_solve:nnnnnn #1#2#3#4#5#6
+  {
+    \tl_set:Ne \l_@@_re_big_tl
+      { \tc_x_sub:nn { \tc_x_rat:nn {#5}{1} } { \tc_x_rat:nn {#4}{1} } }
+    \tl_set:Ne \l_@@_re_low_tl
+      { \tc_x_sub:nn { \tc_x_rat:nn {#2}{1} } { \tc_x_rat:nn {#1}{1} } }
+    \tl_if_empty:nF {#3}
+      {
+        \tl_set:Ne \l_@@_re_big_tl
+          { \tc_x_mul:nn { {n}{-1}{1} } \l_@@_re_big_tl }
+      }
+    \tl_set:Ne \l_@@_re_tl { \tc_x_div:nn \l_@@_re_big_tl \l_@@_re_low_tl }
+    \tc_x_put:nn { fraction } { \l_@@_re_tl }
+    \tc_object_put:nn { period } {#6}
+    \tc_object_put:ne { numerator } { \tl_item:Nn \l_@@_re_tl { 2 } }
+    \tc_object_put:ne { denominator } { \tl_item:Nn \l_@@_re_tl { 3 } }
+    \seq_clear:N \l_@@_step_seq
+    \@@_step:n
+      {
+        #2 * x ~ - ~ \str_if_eq:nnF {#1} { 1 } { #1 * } x ~ = ~
+        \tc_x_show:V \l_@@_re_big_tl
+      }
+    \@@_step:n
+      {
+        \tc_x_show:V \l_@@_re_low_tl * x ~ = ~ \tc_x_show:V \l_@@_re_big_tl
+      }
+    \@@_step:n { x ~ = ~ \tc_x_show:V \l_@@_re_tl }
+    \@@_put_steps:
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

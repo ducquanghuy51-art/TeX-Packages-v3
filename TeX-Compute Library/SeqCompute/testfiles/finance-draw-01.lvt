@@ -1,4 +1,4 @@
-% T1: Finance draw; messages raised here: not-solved
+% T1: Finance draw; messages raised here: not-solved, bad-input
 \input{regression-test.tex}
 \documentclass{article}
 \ExplSyntaxOn
@@ -12,24 +12,40 @@
 \SeqSetup{ locale = en }
 \begin{document}
 \START
-\TEST{finance-draw-basic}{
+\SeqSolveFinance{ id = a, kind = loan, principal = 1000, rate = 1/10, periods = 4 }
+\SeqSolveFinance{ id = b, kind = savings, payment = 100, rate = 1/10, periods = 5 }
+\TEST{finance-draw-balance}{
   \par
-  \SeqSolveFinance{id=m1, kind=compound, principal=1000, rate=1/10, periods=3}
-  \SeqDrawFinance{ id = m1 }
+  \SeqDrawFinance{ id = a }
   \par
-}
-\TEST{finance-draw-more}{
-  \par
-  \SeqSolveFinance{id=e1, kind=loan, principal=1000, rate=1/100, periods=6}
-  \SeqDrawFinance{ id = e1 }
-  \par
-  \SeqSolveFinance{id=e2, kind=annuity, payment=100, rate=1/100, periods=4}
-  \SeqDrawFinance{ id = e2 }
+  \SeqDrawFinance{ id = b, show-values = true, decimals = 0 }
   \par
 }
-\TEST{finance-draw-not-solved}{
+\TEST{finance-draw-breakdown}{
+  \par
+  \SeqDrawFinance{ id = a, view = breakdown }
+  \par
+  \SeqDrawFinance{ id = a, view = breakdown, show = balance }
+  \par
+}
+\TEST{finance-draw-cash-flow}{
+  \par
+  \SeqDrawFinance{ id = b, view = cash-flow }
+  \par
+  \SeqDrawFinance{ id = a, view = cash-flow, show-values = true, decimals = 0 }
+  \par
+}
+\TEST{finance-draw-table}{
+  \par
+  \SeqDrawFinance{ id = a, view = table, decimals = 2, show = totals }
+  \par
+  \SeqDrawFinance{ id = b, view = table, decimals = 1, highlight = 1 }
+  \par
+}
+\TEST{finance-draw-bad}{
   \SeqSetup{ on-error = warning }
-  \SeqDefineFinance{id = p2, kind=compound, principal=1000, rate=1/10, periods=3}
-  \SeqDrawFinance{ id = p2 }
+  \SeqDrawFinance{ id = a, highlight = x, view = table }
+  \SeqDefineFinance{ id = n1, kind = compound, principal = 1, rate = 1/10, periods = 2 }
+  \SeqDrawFinance{ id = n1 }
 }
 \END

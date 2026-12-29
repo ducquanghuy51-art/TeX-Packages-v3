@@ -1,0 +1,182 @@
+% \iffalse meta-comment
+% Part of fastseq. Typeset through fastseq.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Looking for an index}
+%
+% The first index for which a condition on $u_n$, $S_n$ and $n$ holds, and
+% the first one whose term is near the limit.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Looking for an index}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastseq>
+\tl_new:N \l_@@_wh_tree_tl
+\tl_new:N \l_@@_wh_total_tl
+\tl_new:N \l_@@_wh_value_tl
+\str_new:N \l_@@_wh_sign_str
+\bool_new:N \l_@@_wh_found_bool
+\int_new:N \l_@@_wh_int
+\seq_new:N \l_@@_wh_seq
+%    \end{macrocode}
+%
+% The terms are asked for again, up to a thousand, only if two hundred do
+% not decide.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fo_scan:n #1
+  {
+    \bool_set_false:N \l_@@_wh_found_bool
+    \@@_fo_scan_far:n {#1}
+    \bool_lazy_or:nnF { \l_@@_wh_found_bool }
+      { \int_compare_p:nNn { \seq_count:N \l_@@_fo_far_seq } < { 200 } }
+      {
+        \bool_set_false:N \l_@@_fo_exact_bool
+        \@@_fo_take:nN { 1000 } \l_@@_fo_far_seq
+        \@@_fo_scan_far:n {#1}
+      }
+  }
+\cs_new_protected:Npn \@@_fo_scan_far:n #1
+  {
+    \int_set:Nn \l_@@_wh_int { \l_@@_fo_start_int - 1 }
+    \tl_set:Nn \l_@@_wh_total_tl { 0 }
+    \seq_map_inline:Nn \l_@@_fo_far_seq
+      {
+        \int_incr:N \l_@@_wh_int
+        \tl_set:Ne \l_@@_wh_value_tl { \tc_x_fp:n {##1} }
+        \tl_set:Ne \l_@@_wh_total_tl
+          { \fp_to_tl:n { \l_@@_wh_total_tl + \l_@@_wh_value_tl } }
+        #1
+        \bool_if:NT \l_@@_wh_found_bool { \seq_map_break: }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{A condition}
+% It is kept as left minus right, with |U| and |S| for the term and the sum.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fo_where:
+  {
+    \tc_item_get:nN { where } \l_@@_part_tl
+    \tl_if_empty:NF \l_@@_part_tl
+      {
+        \tl_set_eq:NN \l_@@_wh_value_tl \l_@@_part_tl
+        \regex_replace_all:nnN { S\_\(?[A-Za-z]\)? } { \ S\  }
+          \l_@@_wh_value_tl
+        \regex_replace_all:nnN { [A-Za-z]\_\(?[A-Za-z]\)? } { \ U\  }
+          \l_@@_wh_value_tl
+        \regex_extract_once:nVNTF
+          { \A ([^<>=]+) (<=|>=|=|<|>) ([^<>=]+) \Z }
+          \l_@@_wh_value_tl \l_@@_wh_seq
+          { \@@_fo_where_read: }
+          { \tc_object_bad:Vn \l_@@_part_tl { seq-where } }
+        \tc_object_if_ok:T
+          {
+            \@@_fo_scan:n { \@@_fo_where_test: }
+            \bool_if:NT \l_@@_wh_found_bool
+              {
+                \tc_object_put:ne { found-index }
+                  { \int_use:N \l_@@_wh_int }
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_fo_where_read:
+  {
+    \str_set:Ne \l_@@_wh_sign_str { \seq_item:Nn \l_@@_wh_seq { 3 } }
+    \@@_fo_where_side:nN { 2 } \l_@@_wh_tree_tl
+    \@@_fo_where_side:nN { 4 } \l_@@_wh_value_tl
+    \tl_set:Ne \l_@@_wh_tree_tl
+      { \tc_x_sub:nn \l_@@_wh_tree_tl \l_@@_wh_value_tl }
+  }
+\cs_new_protected:Npn \@@_fo_where_side:nN #1#2
+  {
+    \use:e
+      {
+        \exp_not:N \@@_formula:nnN { \seq_item:Nn \l_@@_wh_seq {#1} }
+          { U , S , \l_@@_var_str }
+      }
+      #2
+    \tl_set:Ne #2 { \tc_tree_subst:VVn #2 \l_@@_var_str { {v}{n}{ } } }
+  }
+\cs_new_protected:Npn \@@_fo_where_test:
+  {
+    \tl_set:Ne \l_@@_wh_value_tl
+      {
+        \tc_tree_subst:nne
+          {
+            \tc_tree_subst:Vne \l_@@_wh_tree_tl { U }
+              { {x} { \l_@@_wh_value_tl } { } }
+          }
+          { S } { {x} { \l_@@_wh_total_tl } { } }
+      }
+    \tl_set:Ne \l_@@_wh_value_tl
+      {
+        \fp_to_tl:n
+          { \tc_tree_fp:nnn { \l_@@_wh_value_tl } { n } { \l_@@_wh_int } }
+      }
+    \bool_set:Nn \l_@@_wh_found_bool
+      {
+        \fp_compare_p:n
+          {
+            \str_case:Vn \l_@@_wh_sign_str
+              {
+                { <= } { \l_@@_wh_value_tl <= 1e-11 }
+                { >= } { \l_@@_wh_value_tl >= -1e-11 }
+                { = } { abs( \l_@@_wh_value_tl ) <= 1e-11 }
+                { < } { \l_@@_wh_value_tl < -1e-11 }
+                { > } { \l_@@_wh_value_tl > 1e-11 }
+              }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Near the limit}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fo_epsilon:
+  {
+    \tc_x_quiet:n { \tc_x_key:nnN { epsilon } { } \l_@@_wh_tree_tl }
+    \tl_if_empty:NF \l_@@_wh_tree_tl
+      {
+        \int_compare:nNnF { \tc_x_sign:V \l_@@_wh_tree_tl } > { 0 }
+          {
+            \tc_item_get:nN { epsilon } \l_@@_part_tl
+            \tc_object_bad:Vn \l_@@_part_tl { seq-epsilon }
+          }
+        \str_if_eq:VnT \l_@@_se_status_str { finite }
+          { \@@_fo_epsilon_scan: }
+      }
+  }
+\cs_new_protected:Npn \@@_fo_epsilon_scan:
+  {
+    \tl_set:Ne \l_@@_wh_tree_tl { \tc_x_fp:V \l_@@_wh_tree_tl }
+    \tl_set:Ne \l_@@_fo_limit_tl { \tc_x_fp:V \l_@@_se_limit_tl }
+    \@@_fo_scan:n
+      {
+        \fp_compare:nNnT
+          { abs( ( \l_@@_wh_value_tl ) - ( \l_@@_fo_limit_tl ) ) }
+          < { \l_@@_wh_tree_tl - 1e-13 }
+          { \bool_set_true:N \l_@@_wh_found_bool }
+      }
+    \bool_if:NT \l_@@_wh_found_bool
+      {
+        \tc_object_put:ne { epsilon-index } { \int_use:N \l_@@_wh_int }
+        \@@_step:n
+          {
+            |u_ \l_@@_var_str \c_space_tl - ~ L| ~ < ~
+            \tc_object_item:n { epsilon } : ~
+            \l_@@_var_str \c_space_tl = ~ \int_use:N \l_@@_wh_int
+          }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

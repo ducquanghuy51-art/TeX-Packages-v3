@@ -66,7 +66,7 @@ Lệnh: `\CalcSolveFunction`, `\CalcDrawFunction`.
 - `view`: Kiểu hình hoặc bảng; mỗi đối tượng có danh sách riêng (một trong `graph`, `variation-table`, `sign-table`, `value-table`); ví dụ `view=variation-table`
 - `show`: Các phần vẽ thêm, thay cho phần mặc định của đối tượng; none thì không vẽ phần nào; ví dụ `show={extrema, inflections, projections}`
 - `tangents-at`: Các hoành độ cần vẽ tiếp tuyến; ví dụ `tangents-at={0, 3/2}`
-- `between`: Hai đồ thị giới hạn hình phẳng, hoặc một đồ thị và trục Ox; ví dụ `between=d`
+- `between`: Hai đồ thị giới hạn hình phẳng, hoặc hai số cần chèn thêm số vào giữa; ví dụ `between=d`
 - `lower`: Cận dưới; ví dụ `lower=0`
 - `upper`: Cận trên; ví dụ `upper=2`
 - `partition`: Số dải của tổng tích phân được vẽ từ lower đến upper; ví dụ `partition=4`
@@ -119,7 +119,7 @@ Lệnh: `\CalcSolveCalculus`, `\CalcDrawCalculus`.
 - `slope`: Hệ số góc; ví dụ `slope=2`
 - `lower`: Cận dưới; ví dụ `lower=-2`
 - `upper`: Cận trên; ví dụ `upper=3`
-- `between`: Hai đồ thị giới hạn hình phẳng, hoặc một đồ thị và trục Ox; ví dụ `between={p, d}`
+- `between`: Hai đồ thị giới hạn hình phẳng, hoặc hai số cần chèn thêm số vào giữa; ví dụ `between={p, d}`
 - `axis`: Trục đối xứng hoặc trục quay: một đường thẳng; ví dụ `axis={B, C}`
 - `method`: Phương pháp giải (theo đối tượng) (một trong `disk`, `washer`, `shell`, `section`); ví dụ `method=auto`
 - `slices`: Số lát cắt; ví dụ `slices=4`
@@ -196,7 +196,7 @@ Lệnh: `\CalcSolveSurface`, `\CalcDrawSurface`.
 - `expr`: công thức của z theo x và y; ví dụ `expr=x^2 - y^2`
 - `domain`: hình chữ nhật để vẽ, ví dụ {[-1, 1] x [-1, 1]} (một trong `real`, `integer`); ví dụ `domain={[-1, 1] x [-1, 1]}`
 - `steps`: Số bước chia; ví dụ `steps=60`
-- `between`: Hai đồ thị giới hạn hình phẳng, hoặc một đồ thị và trục Ox; ví dụ `between=r`
+- `between`: Hai đồ thị giới hạn hình phẳng, hoặc hai số cần chèn thêm số vào giữa; ví dụ `between=r`
 - `lower`: Cận dưới; ví dụ `lower=0`
 - `upper`: Cận trên; ví dụ `upper=4`
 - `axis`: trục quay: Ox, Oy, {y = 1}, {x = 2} hoặc tên một đường thẳng; ví dụ `axis=Oy`

@@ -1,17 +1,59 @@
+% T1: Sum; messages raised here: bad-input, no-form
 \input{regression-test.tex}
 \documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
 \usepackage{fastseq}
+\SeqSetup{ locale = en }
 \begin{document}
 \START
-\TEST{Sum basic}{
-  \SeqSolveSum{id=s1, expr={n}, lo=1, hi=5}
-  \TYPE{\SeqVal{s1.total}}
-  \TYPE{\SeqVal{s1.partials}}
-  \TYPE{\SeqVal{s1.found-index}}
+\TEST{sum-fields}{
+  \SeqSolveSum{ id = s1, expr = n^2, lower = 1, upper = 5 }
+  \TYPE{total=\SeqVal{s1.total}}
+  \TYPE{partials=\SeqVal{s1.partials}}
+  \TYPE{closed-form=\SeqVal{s1.closed-form}}
+  \TYPE{found-index=\SeqVal{s1.found-index}}
+  \TYPE{infinite-sum=\SeqVal{s1.infinite-sum}}
+  \TYPE{sum-kind=\SeqVal{s1.sum-kind}}
+  \SeqSolveSum{ id = s2, expr = {1/(k*(k+1))}, var = k, lower = 1, upper = 9, threshold = 4/5 }
+  \TYPE{total=\SeqVal{s2.total}}
+  \TYPE{partials=\SeqVal{s2.partials}}
+  \TYPE{closed-form=\SeqVal{s2.closed-form}}
+  \TYPE{found-index=\SeqVal{s2.found-index}}
+  \TYPE{infinite-sum=\SeqVal{s2.infinite-sum}}
+  \TYPE{sum-kind=\SeqVal{s2.sum-kind}}
+  \SeqSolveSum{ id = s3, expr = {(1/2)^k}, var = k, lower = 1, upper = 6 }
+  \TYPE{total=\SeqVal{s3.total}}
+  \TYPE{partials=\SeqVal{s3.partials}}
+  \TYPE{closed-form=\SeqVal{s3.closed-form}}
+  \TYPE{found-index=\SeqVal{s3.found-index}}
+  \TYPE{infinite-sum=\SeqVal{s3.infinite-sum}}
+  \TYPE{sum-kind=\SeqVal{s3.sum-kind}}
 }
-\TEST{Sum target}{
-  \SeqSolveSum{id=s2, expr={n^2}, lo=1, hi=5, target=20}
-  \TYPE{\SeqVal{s2.total}}
-  \TYPE{\SeqVal{s2.found-index}}
+\TEST{sum-more}{
+  \SeqSolveSum{ id = s4, expr = 1/n, lower = 1, upper = 10, threshold = 3 }
+  \TYPE{total=\SeqVal{s4.total}}
+  \TYPE{sum-kind=\SeqVal{s4.sum-kind}}
+  \TYPE{found-index=\SeqVal{s4.found-index}}
+  \SeqSolveSum{ id = s5, expr = {3*2^n}, lower = 0, upper = 8, threshold = 1000 }
+  \TYPE{total=\SeqVal{s5.total}}
+  \TYPE{closed-form=\SeqVal{s5.closed-form}}
+  \TYPE{found-index=\SeqVal{s5.found-index}}
+}
+\TEST{sum-define}{
+  \SeqDefineSum{ id = d1, expr = n, lower = 1, upper = 100 }
+  \SeqSolveSum{ id = d1 }
+  \TYPE{total=\SeqVal{d1.total}}
+  \TYPE{partials=\SeqVal{d1.partials}}
+  \TYPE{closed-form=\SeqVal{d1.closed-form}}
+}
+\TEST{sum-bad}{
+  \SeqSetup{ on-error = warning }
+  \SeqSolveSum{ id = b1, expr = n, lower = 5, upper = 3 }
+  \SeqSolveSum{ id = b2, expr = {1/(n-3)}, lower = 1, upper = 5 }
+  \SeqSolveSum{ id = b3, expr = n, lower = a, upper = 3 }
+  \SeqSolveSum{ id = b4, expr = n, lower = 1 }
 }
 \END

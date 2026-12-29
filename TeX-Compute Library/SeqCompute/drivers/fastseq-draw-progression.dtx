@@ -6,14 +6,8 @@
 %
 % \section{Drawing a Progression}
 %
-% \cs{SeqDrawProgression} plots the first terms of the progression as points and bars.
-%
-% \begin{function}{\fastseq_progression_draw:}
-%   \begin{syntax}
-%     \cs{fastseq_progression_draw:}
-%   \end{syntax}
-%   Called inside a read-only transaction. Not expandable.
-% \end{function}
+% The terms over their numbers, in a table, as squares or triangles inside
+% each other, or as the heights of a ball that bounces.
 %
 % \end{documentation}
 %
@@ -24,171 +18,288 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastseq>
-\seq_new:N \l_@@_view_v_seq
-\seq_new:N \l_@@_view_t_seq
-\clist_map_inline:nn { lo , hi , u , v }
-  { \fp_new:c { l_@@_view_ #1 _fp } }
-\int_new:N \l_@@_view_a_int
-\int_new:N \l_@@_view_n_int
-\int_new:N \l_@@_view_skip_int
-\tl_new:N \l_@@_view_tl
-\cs_new_protected:Npn \@@_view_text:nnn #1#2#3
-  { \tc_draw_label:nnnn { axis.label } {#1} {#2} {#3} }
-\cs_generate_variant:Nn \@@_view_text:nnn { ene , enn , een }
-% A value is written exactly when it is short, and rounded otherwise.
-\cs_new:Npn \@@_view_num:n #1
+\fp_new:N \l_@@_pd_x_fp
+\fp_new:N \l_@@_pd_size_fp
+\fp_new:N \l_@@_pd_turn_fp
+\fp_new:N \l_@@_pd_angle_fp
+\int_new:N \l_@@_pd_sides_int
+\seq_new:N \l_@@_pd_value_seq
+\seq_new:N \l_@@_pd_sum_seq
+\seq_new:N \l_@@_pd_fp_seq
+\cs_new_protected:Npn \fastseq_progression_draw:
   {
-    \int_compare:nNnTF { \str_count:n {#1} } < { 6 } {#1}
+    \@@_view_keys:n { connect , sum , infinite-sum }
+    \@@_view_take:nN { _values } \l_@@_pd_value_seq
+    \tc_object_if_ok:T
       {
-        \fp_eval:n
+        \str_case:VnF \l_tc_chart_view_tl
           {
-            round ( #1 , abs ( #1 ) >= 1000 ? 0 :
-              abs ( #1 ) >= 100 ? 1 : abs ( #1 ) >= 0.1 ? 2 : 4 )
+            { table } { \@@_view_terms_table:nN { 1 } \l_@@_pd_value_seq }
+            { nested-squares } { \@@_pd_nested:n { 4 } }
+            { nested-triangles } { \@@_pd_nested:n { 3 } }
+            { bouncing-ball } { \@@_pd_ball: }
           }
+          { \@@_pd_points: }
       }
-  }
-\cs_generate_variant:Nn \@@_view_num:n { e }
-\cs_new_protected:Npn \@@_view_reset:n #1
-  {
-    \seq_clear:N \l_@@_view_v_seq
-    \seq_clear:N \l_@@_view_t_seq
-    \fp_zero:N \l_@@_view_lo_fp
-    \fp_zero:N \l_@@_view_hi_fp
-    \int_set:Nn \l_@@_view_a_int {#1}
-  }
-\cs_new_protected:Npn \@@_view_add:n #1
-  {
-    \fp_set:Nn \l_@@_view_v_fp {#1}
-    \seq_put_right:Ne \l_@@_view_v_seq { \fp_use:N \l_@@_view_v_fp }
-    \seq_put_right:Ne \l_@@_view_t_seq { $ \@@_view_num:n {#1} $ }
-    \fp_set:Nn \l_@@_view_lo_fp { min ( \l_@@_view_lo_fp , \l_@@_view_v_fp ) }
-    \fp_set:Nn \l_@@_view_hi_fp { max ( \l_@@_view_hi_fp , \l_@@_view_v_fp ) }
-  }
-\cs_generate_variant:Nn \@@_view_add:n { e }
-\cs_new_protected:Npn \@@_view_add_pair:n #1
-  { \@@_view_add:e { \tc_value_val:nn { rat } {#1} } }
-\cs_generate_variant:Nn \@@_view_add_pair:n { V }
-% The terms stand at whole numbers from |a| on. The names of the axes
-% stand at their ends. A long sequence keeps one number in |skip|.
-\cs_new_protected:Npn \@@_view_open:nn #1#2
-  {
-    \int_set:Nn \l_@@_view_n_int { \seq_count:N \l_@@_view_v_seq }
-    \int_set:Nn \l_@@_view_skip_int
-      { \int_div_truncate:nn { \l_@@_view_n_int + 11 } { 12 } }
-    \fp_set:Nn \l_@@_view_u_fp { \l_@@_view_hi_fp - \l_@@_view_lo_fp }
-    \fp_compare:nNnT \l_@@_view_u_fp = { 0 }
-      {
-        \fp_set:Nn \l_@@_view_u_fp { 1 }
-        \fp_set:Nn \l_@@_view_hi_fp { 1 }
-      }
-    \fp_add:Nn \l_@@_view_hi_fp { 0.15 * \l_@@_view_u_fp }
-    \fp_sub:Nn \l_@@_view_lo_fp
-      {
-        ( \l_@@_view_lo_fp < 0 ? 0.15 : 0.02 ) * \l_@@_view_u_fp
-      }
-    \tc_draw_aspect:n { 0.62 }
-    \tc_draw_begin:e
-      {
-        \fp_eval:n { \l_@@_view_a_int - 0.7 } ,
-        \fp_eval:n { \l_@@_view_a_int + \l_@@_view_n_int - 0.3 } ,
-        \fp_use:N \l_@@_view_lo_fp , \fp_use:N \l_@@_view_hi_fp
-      }
-    \tc_draw_axes_chart:n { xy }
-    \@@_view_text:enn
-      { ( \fp_eval:n { \l_@@_view_a_int + \l_@@_view_n_int - 0.3 } , 0 ) }
-      { right } {#1}
-    \@@_view_text:enn
-      {
-        ( \fp_eval:n { \l_@@_view_a_int - 0.7 } ,
-          \fp_eval:n { \l_@@_view_hi_fp + 0.05 * \l_@@_view_u_fp } )
-      }
-      { above } {#2}
-  }
-\cs_new:Npn \@@_view_x:n #1 { \int_eval:n { \l_@@_view_a_int + #1 - 1 } }
-% One term: its mark, its number on the axis, and its value. Both texts
-% keep to opposite sides of the axis.
-\cs_new_protected:Npn \@@_view_stems:
-  { \int_step_function:nN { \l_@@_view_n_int } \@@_view_stem:n }
-\cs_new_protected:Npn \@@_view_bars:
-  { \int_step_function:nN { \l_@@_view_n_int } \@@_view_bar:n }
-\cs_new_protected:Npn \@@_view_stem:n #1
-  {
-    \fp_set:Nn \l_@@_view_v_fp { \seq_item:Nn \l_@@_view_v_seq {#1} }
-    \tc_draw_segment:nee { plot.asymptote }
-      { ( \@@_view_x:n {#1} , 0 ) }
-      { ( \@@_view_x:n {#1} , \fp_use:N \l_@@_view_v_fp ) }
-    \tc_draw_point:nen { point }
-      { ( \@@_view_x:n {#1} , \fp_use:N \l_@@_view_v_fp ) } { }
-    \@@_view_texts:nn {#1} { 0.025 }
-  }
-\cs_new_protected:Npn \@@_view_bar:n #1
-  {
-    \fp_set:Nn \l_@@_view_v_fp { \seq_item:Nn \l_@@_view_v_seq {#1} }
-    \tc_draw_bar:neee { bar } { \fp_eval:n { \@@_view_x:n {#1} - 0.3 } }
-      { 0.6 } { \fp_use:N \l_@@_view_v_fp }
-    \@@_view_texts:nn {#1} { 0 }
-  }
-\cs_new_protected:Npn \@@_view_texts:nn #1#2
-  {
-    \int_compare:nNnT
-      { \int_mod:nn { #1 - 1 } { \l_@@_view_skip_int } } = { 0 }
-      {
-        \fp_compare:nNnTF \l_@@_view_v_fp < { 0 }
-          { \@@_view_texts:nnnn {#1} { -#2 } { above } { below } }
-          { \@@_view_texts:nnnn {#1} {#2} { below } { above } }
-      }
-  }
-\cs_new_protected:Npn \@@_view_texts:nnnn #1#2#3#4
-  {
-    \@@_view_text:ene { ( \@@_view_x:n {#1} , 0 ) } {#3}
-      { $ \@@_view_x:n {#1} $ }
-    \@@_view_text:ene
-      {
-        ( \@@_view_x:n {#1} ,
-          \fp_eval:n { \l_@@_view_v_fp + #2 * \l_@@_view_u_fp } )
-      }
-      {#4} { \seq_item:Nn \l_@@_view_t_seq {#1} }
   }
 %    \end{macrocode}
 %
-% \subsection{Progression}
-%
-% The terms come from the first one and the common difference or ratio,
-% or from the list when it is not a progression of its kind.
+% \subsection{Points}
 %    \begin{macrocode}
-\tl_new:N \l_@@_prd_tl
-\tl_new:N \l_@@_prd_c_tl
-\cs_new_protected:Npn \fastseq_progression_draw:
+\cs_new_protected:Npn \@@_pd_points:
   {
     \@@_view_reset:n { 1 }
-    \tl_set:Ne \l_@@_pr_kind_tl { \tc_object_item:n { kind } }
-    \tl_set:Ne \l_@@_prd_c_tl { \tc_object_item:n { common } }
-    \@@_ls_read:nN { terms } \l_@@_pr_ts_seq
-    \str_if_eq:VnTF \l_@@_prd_c_tl { undefined }
-      { \seq_map_function:NN \l_@@_pr_ts_seq \@@_view_add_pair:n }
-      { \@@_prd_terms: }
-    \@@_view_open:nn { $n$ } { $u \sb n$ }
-    \@@_view_stems:
-    \tc_draw_end:
-  }
-\cs_new_protected:Npn \@@_prd_terms:
-  {
-    \@@_pr_read_rat:nnN { first-term } { 1 } \l_@@_pr_ua_tl
-    \@@_pr_from_terms:
-    \tl_set_eq:NN \l_@@_prd_tl \l_@@_pr_ua_tl
-    \@@_ls_count:nnN { n }
-      { \int_max:nn { 1 } { \seq_count:N \l_@@_pr_ts_seq } }
-      \l_@@_pr_n_int
-    \int_step_function:nN { \l_@@_pr_n_int } \@@_prd_term:n
-  }
-\cs_new_protected:Npn \@@_prd_term:n #1
-  {
-    \@@_view_add_pair:V \l_@@_prd_tl
-    \tl_set:Ne \l_@@_prd_tl
+    \seq_map_function:NN \l_@@_pd_value_seq \@@_view_add:n
+    \seq_clear:N \l_@@_pd_sum_seq
+    \tc_chart_extra:nT { sum }
       {
-        \str_if_eq:VnTF \l_@@_pr_kind_tl { ap }
-          { \tc_rat_add:VV } { \tc_rat_mul:VV }
-          \l_@@_prd_tl \l_@@_prd_c_tl
+        \@@_view_sums:NN \l_@@_pd_value_seq \l_@@_pd_sum_seq
+        \tc_chart_fps:NN \l_@@_pd_sum_seq \l_@@_pd_sum_seq
+        \seq_map_function:NN \l_@@_pd_sum_seq \@@_view_reach:n
+      }
+    \tl_clear:N \l_@@_part_tl
+    \tc_chart_extra:nT { infinite-sum } { \@@_pd_infinite: }
+    \tc_object_if_ok:T
+      {
+        \@@_view_open:nn { $n$ } { $u \sb n$ }
+        \@@_view_stems:
+        \tc_chart_extra:nT { connect }
+          { \@@_view_join:nN { line } \l_@@_view_v_seq }
+        \tc_chart_extra:nT { sum } { \@@_pd_sums: }
+        \tl_if_empty:NF \l_@@_part_tl
+          {
+            \@@_view_level:nnn { plot.asymptote }
+              { \tc_x_fp:V \l_@@_part_tl } { $S$ }
+          }
+        \tc_draw_end:
+      }
+  }
+\cs_new_protected:Npn \@@_pd_infinite:
+  {
+    \tl_set:Ne \l_@@_part_tl { \tc_object_item:n { infinite-sum } }
+    \str_if_eq:VnTF \l_@@_part_tl { undefined }
+      { \tc_object_bad:nn { infinite-sum } { seq-nothing-to-draw } }
+      {
+        \tc_x_read:VN \l_@@_part_tl \l_@@_part_tl
+        \@@_view_reach:n { \tc_x_fp:V \l_@@_part_tl }
+      }
+  }
+\cs_new_protected:Npn \@@_pd_sums:
+  {
+    \@@_view_join:nN { graph.edge.2 } \l_@@_pd_sum_seq
+    \seq_map_indexed_inline:Nn \l_@@_pd_sum_seq
+      {
+        \tc_draw_point:nen { point }
+          { ( \@@_view_x:n {##1} , \fp_eval:n {##2} ) } { }
+      }
+    \@@_view_text:een
+      {
+        (
+          \fp_eval:n { \l_@@_view_n_int + 0.1 } ,
+          \fp_eval:n { \seq_item:Nn \l_@@_pd_sum_seq { -1 } }
+        )
+      }
+      { right } { $S \sb n$ }
+  }
+%    \end{macrocode}
+%
+% \subsection{Figures inside each other}
+% The sides, the heights of the ball, and the areas are the terms, so the
+% terms must be positive and get smaller.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_pd_smaller:
+  {
+    \tc_chart_fps:NN \l_@@_pd_value_seq \l_@@_pd_fp_seq
+    \fp_set:Nn \l_@@_pd_size_fp { inf }
+    \seq_map_inline:Nn \l_@@_pd_fp_seq
+      {
+        \bool_lazy_or:nnT
+          { \fp_compare_p:nNn {##1} > { \l_@@_pd_size_fp * ( 1 - 1e-9 ) } }
+          { ! \fp_compare_p:nNn {##1} > { 0 } }
+          { \seq_map_break:n { \@@_pd_too_large: } }
+        \fp_set:Nn \l_@@_pd_size_fp {##1}
+      }
+  }
+\cs_new_protected:Npn \@@_pd_too_large:
+  {
+    \tc_object_bad:en { \tc_object_item:n { common } } { seq-smaller-terms }
+  }
+%    \end{macrocode}
+%
+% A figure with the side |q| touches the one round it with its corners if
+% it is turned by the right angle; if it is too small it is not turned.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_pd_nested:n #1
+  {
+    \int_set:Nn \l_@@_pd_sides_int {#1}
+    \@@_pd_smaller:
+    \tc_object_if_ok:T
+      {
+        \fp_set:Nn \l_@@_pd_x_fp
+          {
+            \int_compare:nNnTF { \seq_count:N \l_@@_pd_fp_seq } > { 1 }
+              {
+                \seq_item:Nn \l_@@_pd_fp_seq { 2 }
+                / \seq_item:Nn \l_@@_pd_fp_seq { 1 }
+              }
+              { 1 }
+          }
+        \fp_zero:N \l_@@_pd_turn_fp
+        \@@_pd_turn:
+        \fp_set:Nn \l_@@_view_u_fp
+          {
+            \seq_item:Nn \l_@@_pd_fp_seq { 1 }
+            / 2 / sind( 180 / \l_@@_pd_sides_int )
+          }
+        \tc_draw_aspect:n { 1 }
+        \tc_draw_begin:e
+          {
+            \fp_eval:n { - \l_@@_view_u_fp } ,
+            \fp_eval:n { 1.6 * \l_@@_view_u_fp } ,
+            \fp_eval:n { - \l_@@_view_u_fp } ,
+            \fp_eval:n { \l_@@_view_u_fp }
+          }
+        \fp_zero:N \l_@@_pd_angle_fp
+        \seq_map_indexed_function:NN \l_@@_pd_fp_seq \@@_pd_figure:nn
+        \tc_draw_end:
+      }
+  }
+\cs_new_protected:Npn \@@_pd_turn:
+  {
+    \int_compare:nNnTF \l_@@_pd_sides_int = { 4 }
+      {
+        \fp_compare:nNnF \l_@@_pd_x_fp < { sqrt(0.5) - 1e-9 }
+          {
+            \fp_set:Nn \l_@@_pd_turn_fp
+              { asind( min( 1 , 1 / \l_@@_pd_x_fp ^ 2 - 1 ) ) / 2 }
+          }
+      }
+      {
+        \fp_compare:nNnF \l_@@_pd_x_fp < { 0.5 - 1e-9 }
+          {
+            \fp_set:Nn \l_@@_pd_turn_fp
+              { 60 - acosd( min( 1 , 0.5 / \l_@@_pd_x_fp ) ) }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_pd_figure:nn #1#2
+  {
+    \fp_set:Nn \l_@@_pd_size_fp
+      { #2 / 2 / sind( 180 / \l_@@_pd_sides_int ) }
+    \tl_clear:N \l_@@_view_path_tl
+    \int_step_inline:nn \l_@@_pd_sides_int
+      {
+        \fp_set:Nn \l_@@_pd_x_fp
+          {
+            \l_@@_pd_angle_fp + 360 * ( ##1 - 0.5 ) / \l_@@_pd_sides_int
+            - \int_compare:nNnTF \l_@@_pd_sides_int = { 3 }
+              { 90 } { 0 }
+          }
+        \tl_put_right:Ne \l_@@_view_path_tl
+          {
+            ( \fp_eval:n { \l_@@_pd_size_fp * cosd( \l_@@_pd_x_fp ) } ,
+              \fp_eval:n { \l_@@_pd_size_fp * sind( \l_@@_pd_x_fp ) } ) ;
+          }
+      }
+    \tc_draw_polygon:ee { graph.edge. \tc_chart_colour:n {#1} }
+      { \l_@@_view_path_tl }
+    \fp_add:Nn \l_@@_pd_angle_fp \l_@@_pd_turn_fp
+    \bool_if:NT \l_tc_chart_values_bool
+      { \int_compare:nNnF {#1} > { 8 } { \@@_pd_side:n {#1} } }
+  }
+%    \end{macrocode}
+%
+% The sides stand beside the figure, one under the other.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_pd_side:n #1
+  {
+    \exp_args:Ne \tc_chart_value:nN { \seq_item:Nn \l_@@_pd_value_seq {#1} }
+      \l_tc_chart_name_tl
+    \tl_put_left:Nn \l_tc_chart_name_tl { $ u \sb {#1} = $ }
+    \@@_view_text:enV
+      {
+        (
+          \fp_eval:n { 0.95 * \l_@@_view_u_fp } ,
+          \fp_eval:n { ( 0.9 - 0.22 * #1 ) * \l_@@_view_u_fp }
+        )
+      }
+      { anchor=west } \l_tc_chart_name_tl
+  }
+%    \end{macrocode}
+%
+% \subsection{A ball}
+% It falls from the first height and comes up to the others. The time in
+% the air grows with the root of the height.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_pd_ball:
+  {
+    \@@_pd_smaller:
+    \tc_object_if_ok:T
+      {
+        \fp_set:Nn \l_@@_view_u_fp { \seq_item:Nn \l_@@_pd_fp_seq { 1 } }
+        \fp_zero:N \l_@@_pd_x_fp
+        \seq_map_indexed_inline:Nn \l_@@_pd_fp_seq
+          {
+            \fp_add:Nn \l_@@_pd_x_fp
+              {
+                \int_compare:nNnTF {##1} = { 1 } { 1 } { 2 }
+                * sqrt( ##2 / \l_@@_view_u_fp )
+              }
+          }
+        \tc_draw_aspect:n { 0.62 }
+        \tc_draw_begin:e
+          {
+            -0.4 , \fp_eval:n { \l_@@_pd_x_fp + 0.4 } ,
+            \fp_eval:n { -0.05 * \l_@@_view_u_fp } ,
+            \fp_eval:n { 1.15 * \l_@@_view_u_fp }
+          }
+        \tc_draw_segment:nee { line } { ( -0.4 , 0 ) }
+          { ( \fp_eval:n { \l_@@_pd_x_fp + 0.4 } , 0 ) }
+        \fp_zero:N \l_@@_pd_x_fp
+        \seq_map_indexed_function:NN \l_@@_pd_fp_seq \@@_pd_bounce:nn
+        \tc_draw_end:
+      }
+  }
+%    \end{macrocode}
+%
+% The top of a bounce is at |x|, half of its width on each side.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_pd_bounce:nn #1#2
+  {
+    \fp_set:Nn \l_@@_pd_size_fp { sqrt( #2 / \l_@@_view_u_fp ) }
+    \int_compare:nNnF {#1} = { 1 }
+      { \fp_add:Nn \l_@@_pd_x_fp \l_@@_pd_size_fp }
+    \tl_clear:N \l_@@_view_path_tl
+    \int_step_inline:nnn { \int_compare:nNnTF {#1} = { 1 } { 0 } { -16 } }
+      { 16 }
+      {
+        \tl_put_right:Ne \l_@@_view_path_tl
+          {
+            (
+              \fp_eval:n
+                { \l_@@_pd_x_fp + ##1 / 16 * \l_@@_pd_size_fp } ,
+              \fp_eval:n { #2 * ( 1 - ( ##1 / 16 ) ^ 2 ) }
+            ) ;
+          }
+      }
+    \tc_draw_path:ne { curve } { \l_@@_view_path_tl }
+    \int_compare:nNnF {#1} > { 8 } { \@@_pd_height:nn {#1} {#2} }
+    \fp_add:Nn \l_@@_pd_x_fp \l_@@_pd_size_fp
+  }
+\cs_new_protected:Npn \@@_pd_height:nn #1#2
+  {
+    \tc_draw_segment:nee { plot.asymptote }
+      { ( \fp_use:N \l_@@_pd_x_fp , 0 ) }
+      { ( \fp_use:N \l_@@_pd_x_fp , \fp_eval:n {#2} ) }
+    \tc_draw_point:nen { point }
+      { ( \fp_use:N \l_@@_pd_x_fp , \fp_eval:n {#2} ) } { }
+    \bool_if:NT \l_tc_chart_values_bool
+      {
+        \exp_args:Ne \tc_chart_value:nN
+          { \seq_item:Nn \l_@@_pd_value_seq {#1} } \l_tc_chart_name_tl
+        \@@_view_text:enV
+          { ( \fp_use:N \l_@@_pd_x_fp , \fp_eval:n {#2} ) }
+          { above } \l_tc_chart_name_tl
       }
   }
 %</code>

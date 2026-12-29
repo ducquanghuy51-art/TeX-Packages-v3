@@ -1,20 +1,133 @@
+% T1: Finance; messages raised here: bad-input, no-form
 \input{regression-test.tex}
 \documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
 \usepackage{fastseq}
+\SeqSetup{ locale = en }
 \begin{document}
 \START
-\TEST{Finance compound}{
-  \SeqSolveFinance{id=m1, kind=compound, principal=1000, rate=1/10, periods=3}
-  \TYPE{\SeqVal{m1.future-value}}
-  \TYPE{\SeqVal{m1.present-value}}
-  \TYPE{\SeqVal{m1.interest}}
-  \TYPE{\SeqVal{m1.payment}}
-  \TYPE{\SeqVal{m1.schedule}}
+\TEST{finance-fields}{
+  \SeqSolveFinance{ id = s1, kind = simple, principal = 1000, rate = 6\%, periods = 3 }
+  \TYPE{future-value=\SeqVal{s1.future-value}}
+  \TYPE{present-value=\SeqVal{s1.present-value}}
+  \TYPE{interest=\SeqVal{s1.interest}}
+  \TYPE{payment=\SeqVal{s1.payment}}
+  \TYPE{deposit=\SeqVal{s1.deposit}}
+  \TYPE{real-value=\SeqVal{s1.real-value}}
+  \TYPE{found-periods=\SeqVal{s1.found-periods}}
+  \TYPE{found-rate=\SeqVal{s1.found-rate}}
+  \TYPE{schedule=\SeqVal{s1.schedule}}
+  \TYPE{effective-rate=\SeqVal{s1.effective-rate}}
+  \TYPE{total-paid=\SeqVal{s1.total-paid}}
+  \TYPE{first-payment=\SeqVal{s1.first-payment}}
+  \TYPE{last-payment=\SeqVal{s1.last-payment}}
+  \TYPE{steps=\SeqVal{s1.steps}}
+  \SeqSolveFinance{ id = s2, kind = compound, principal = 1000, rate = 1/10, periods = 3, inflation = 3\% }
+  \TYPE{future-value=\SeqVal{s2.future-value}}
+  \TYPE{present-value=\SeqVal{s2.present-value}}
+  \TYPE{interest=\SeqVal{s2.interest}}
+  \TYPE{payment=\SeqVal{s2.payment}}
+  \TYPE{deposit=\SeqVal{s2.deposit}}
+  \TYPE{real-value=\SeqVal{s2.real-value}}
+  \TYPE{found-periods=\SeqVal{s2.found-periods}}
+  \TYPE{found-rate=\SeqVal{s2.found-rate}}
+  \TYPE{schedule=\SeqVal{s2.schedule}}
+  \TYPE{effective-rate=\SeqVal{s2.effective-rate}}
+  \TYPE{total-paid=\SeqVal{s2.total-paid}}
+  \TYPE{first-payment=\SeqVal{s2.first-payment}}
+  \TYPE{last-payment=\SeqVal{s2.last-payment}}
+  \TYPE{steps=\SeqVal{s2.steps}}
+  \SeqSolveFinance{ id = s3, kind = savings, payment = 100, rate = 1/10, periods = 3, timing = start }
+  \TYPE{future-value=\SeqVal{s3.future-value}}
+  \TYPE{present-value=\SeqVal{s3.present-value}}
+  \TYPE{interest=\SeqVal{s3.interest}}
+  \TYPE{payment=\SeqVal{s3.payment}}
+  \TYPE{deposit=\SeqVal{s3.deposit}}
+  \TYPE{real-value=\SeqVal{s3.real-value}}
+  \TYPE{found-periods=\SeqVal{s3.found-periods}}
+  \TYPE{found-rate=\SeqVal{s3.found-rate}}
+  \TYPE{schedule=\SeqVal{s3.schedule}}
+  \TYPE{effective-rate=\SeqVal{s3.effective-rate}}
+  \TYPE{total-paid=\SeqVal{s3.total-paid}}
+  \TYPE{first-payment=\SeqVal{s3.first-payment}}
+  \TYPE{last-payment=\SeqVal{s3.last-payment}}
+  \TYPE{steps=\SeqVal{s3.steps}}
+  \SeqSolveFinance{ id = s4, kind = loan, principal = 1000, rate = 1/10, periods = 4, method = equal-principal }
+  \TYPE{future-value=\SeqVal{s4.future-value}}
+  \TYPE{present-value=\SeqVal{s4.present-value}}
+  \TYPE{interest=\SeqVal{s4.interest}}
+  \TYPE{payment=\SeqVal{s4.payment}}
+  \TYPE{deposit=\SeqVal{s4.deposit}}
+  \TYPE{real-value=\SeqVal{s4.real-value}}
+  \TYPE{found-periods=\SeqVal{s4.found-periods}}
+  \TYPE{found-rate=\SeqVal{s4.found-rate}}
+  \TYPE{schedule=\SeqVal{s4.schedule}}
+  \TYPE{effective-rate=\SeqVal{s4.effective-rate}}
+  \TYPE{total-paid=\SeqVal{s4.total-paid}}
+  \TYPE{first-payment=\SeqVal{s4.first-payment}}
+  \TYPE{last-payment=\SeqVal{s4.last-payment}}
+  \TYPE{steps=\SeqVal{s4.steps}}
+  \SeqSolveFinance{ id = s5, kind = loan-by-payment, principal = 1000, rate = 1/100, payment = 300, round-to = 1 }
+  \TYPE{future-value=\SeqVal{s5.future-value}}
+  \TYPE{present-value=\SeqVal{s5.present-value}}
+  \TYPE{interest=\SeqVal{s5.interest}}
+  \TYPE{payment=\SeqVal{s5.payment}}
+  \TYPE{deposit=\SeqVal{s5.deposit}}
+  \TYPE{real-value=\SeqVal{s5.real-value}}
+  \TYPE{found-periods=\SeqVal{s5.found-periods}}
+  \TYPE{found-rate=\SeqVal{s5.found-rate}}
+  \TYPE{schedule=\SeqVal{s5.schedule}}
+  \TYPE{effective-rate=\SeqVal{s5.effective-rate}}
+  \TYPE{total-paid=\SeqVal{s5.total-paid}}
+  \TYPE{first-payment=\SeqVal{s5.first-payment}}
+  \TYPE{last-payment=\SeqVal{s5.last-payment}}
+  \TYPE{steps=\SeqVal{s5.steps}}
 }
-\TEST{Finance simple annuity}{
-  \SeqSolveFinance{id=m2, kind=simple, principal=1000, rate=1/10, periods=3}
-  \TYPE{\SeqVal{m2.future-value}}
-  \SeqSolveFinance{id=m3, kind=annuity, payment=100, rate=1/10, periods=3}
-  \TYPE{\SeqVal{m3.future-value}}
+\TEST{finance-more}{
+  \SeqSolveFinance{ id = s6, kind = compound, principal = 1000, rate = 8\%, periods = 2, compounding = quarter }
+  \TYPE{future-value=\SeqVal{s6.future-value}}
+  \TYPE{effective-rate=\SeqVal{s6.effective-rate}}
+  \TYPE{steps=\SeqVal{s6.steps}}
+  \SeqSolveFinance{ id = s7, kind = compound, principal = 1000, rate = 8\%, periods = 2, compounding = continuous }
+  \TYPE{future-value=\SeqVal{s7.future-value}}
+  \TYPE{steps=\SeqVal{s7.steps}}
+  \SeqSolveFinance{ id = s8, kind = loan, principal = 1000, rate = 12\%, periods = 3, period-unit = month, round-to = 1 }
+  \TYPE{payment=\SeqVal{s8.payment}}
+  \TYPE{schedule=\SeqVal{s8.schedule}}
+  \TYPE{last-payment=\SeqVal{s8.last-payment}}
+  \TYPE{interest=\SeqVal{s8.interest}}
+  \SeqSolveFinance{ id = s9, kind = annuity, principal = 1000, rate = 1/10, withdraw = 300 }
+  \TYPE{found-periods=\SeqVal{s9.found-periods}}
+  \TYPE{schedule=\SeqVal{s9.schedule}}
+  \TYPE{last-payment=\SeqVal{s9.last-payment}}
+  \SeqSolveFinance{ id = s10, kind = compound-goal, threshold = 200, principal = 100, rate = 1/10 }
+  \TYPE{found-periods=\SeqVal{s10.found-periods}}
+  \TYPE{future-value=\SeqVal{s10.future-value}}
+  \SeqSolveFinance{ id = s11, kind = compound-goal, threshold = 1331, rate = 1/10, periods = 3 }
+  \TYPE{present-value=\SeqVal{s11.present-value}}
+  \SeqSolveFinance{ id = s12, kind = simple-goal, threshold = 1500, principal = 1000, periods = 5, rate-unit = year }
+  \TYPE{found-rate=\SeqVal{s12.found-rate}}
+  \SeqSolveFinance{ id = s13, kind = savings-goal, threshold = 331, rate = 1/10, periods = 3 }
+  \TYPE{payment=\SeqVal{s13.payment}}
+}
+\TEST{finance-define}{
+  \SeqDefineFinance{ id = d1, kind = compound, principal = 100, rate = 1/10, periods = 2 }
+  \SeqSolveFinance{ id = d1 }
+  \TYPE{future-value=\SeqVal{d1.future-value}}
+  \TYPE{present-value=\SeqVal{d1.present-value}}
+  \TYPE{interest=\SeqVal{d1.interest}}
+}
+\TEST{finance-bad}{
+  \SeqSetup{ on-error = warning }
+  \SeqSolveFinance{ id = b1, kind = other, principal = 1 }
+  \SeqSolveFinance{ id = b2, kind = compound, principal = -5, rate = 1/10, periods = 3 }
+  \SeqSolveFinance{ id = b3, kind = compound, principal = 5, rate = 1/10, periods = 2, period-unit = month, compounding = year }
+  \SeqSolveFinance{ id = b4, kind = compound-goal, threshold = 200, principal = 100 }
+  \SeqSolveFinance{ id = b5, kind = compound-goal, threshold = 50, principal = 100, rate = 1/10 }
+  \SeqSolveFinance{ id = b6, kind = loan-by-payment, principal = 1000, rate = 1/10, payment = 90 }
+  \SeqSolveFinance{ id = b7, kind = loan, principal = 100, rate = 1/10 }
 }
 \END

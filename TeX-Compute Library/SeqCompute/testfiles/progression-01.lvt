@@ -1,21 +1,135 @@
+% T1: Progression; messages raised here: bad-input, no-form
 \input{regression-test.tex}
 \documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
 \usepackage{fastseq}
+\SeqSetup{ locale = en }
 \begin{document}
 \START
-\TEST{Progression AP}{
-  \SeqSolveProgression{id=p1, kind=ap, first-term=1, diff=2, n=5}
-  \TYPE{\SeqVal{p1.term-n}}
-  \TYPE{\SeqVal{p1.sum-n}}
-  \TYPE{\SeqVal{p1.is-ap}}
-  \TYPE{\SeqVal{p1.is-gp}}
-  \TYPE{\SeqVal{p1.common}}
-  \TYPE{\SeqVal{p1.fraction}}
+\TEST{progression-fields}{
+  \SeqSolveProgression{ id = s1, kind = ap, first-term = 1, diff = 3, n = 10 }
+  \TYPE{first-term=\SeqVal{s1.first-term}}
+  \TYPE{diff=\SeqVal{s1.diff}}
+  \TYPE{ratio=\SeqVal{s1.ratio}}
+  \TYPE{common=\SeqVal{s1.common}}
+  \TYPE{terms=\SeqVal{s1.terms}}
+  \TYPE{term-n=\SeqVal{s1.term-n}}
+  \TYPE{sum-n=\SeqVal{s1.sum-n}}
+  \TYPE{is-ap=\SeqVal{s1.is-ap}}
+  \TYPE{is-gp=\SeqVal{s1.is-gp}}
+  \TYPE{infinite-sum=\SeqVal{s1.infinite-sum}}
+  \TYPE{inserted=\SeqVal{s1.inserted}}
+  \TYPE{param-values=\SeqVal{s1.param-values}}
+  \TYPE{solutions=\SeqVal{s1.solutions}}
+  \TYPE{steps=\SeqVal{s1.steps}}
+  \SeqSolveProgression{ id = s2, kind = gp, first-term = 10, ratio = 3/5, n = 4 }
+  \TYPE{first-term=\SeqVal{s2.first-term}}
+  \TYPE{diff=\SeqVal{s2.diff}}
+  \TYPE{ratio=\SeqVal{s2.ratio}}
+  \TYPE{common=\SeqVal{s2.common}}
+  \TYPE{terms=\SeqVal{s2.terms}}
+  \TYPE{term-n=\SeqVal{s2.term-n}}
+  \TYPE{sum-n=\SeqVal{s2.sum-n}}
+  \TYPE{is-ap=\SeqVal{s2.is-ap}}
+  \TYPE{is-gp=\SeqVal{s2.is-gp}}
+  \TYPE{infinite-sum=\SeqVal{s2.infinite-sum}}
+  \TYPE{inserted=\SeqVal{s2.inserted}}
+  \TYPE{param-values=\SeqVal{s2.param-values}}
+  \TYPE{solutions=\SeqVal{s2.solutions}}
+  \TYPE{steps=\SeqVal{s2.steps}}
+  \SeqSolveProgression{ id = s3, kind = gp, given = {u_2 = 6, u_4 = 24}, n = 5 }
+  \TYPE{first-term=\SeqVal{s3.first-term}}
+  \TYPE{diff=\SeqVal{s3.diff}}
+  \TYPE{ratio=\SeqVal{s3.ratio}}
+  \TYPE{common=\SeqVal{s3.common}}
+  \TYPE{terms=\SeqVal{s3.terms}}
+  \TYPE{term-n=\SeqVal{s3.term-n}}
+  \TYPE{sum-n=\SeqVal{s3.sum-n}}
+  \TYPE{is-ap=\SeqVal{s3.is-ap}}
+  \TYPE{is-gp=\SeqVal{s3.is-gp}}
+  \TYPE{infinite-sum=\SeqVal{s3.infinite-sum}}
+  \TYPE{inserted=\SeqVal{s3.inserted}}
+  \TYPE{param-values=\SeqVal{s3.param-values}}
+  \TYPE{solutions=\SeqVal{s3.solutions}}
+  \TYPE{steps=\SeqVal{s3.steps}}
+  \SeqSolveProgression{ id = s4, kind = ap, between = {2, 20}, insert = 5 }
+  \TYPE{first-term=\SeqVal{s4.first-term}}
+  \TYPE{diff=\SeqVal{s4.diff}}
+  \TYPE{ratio=\SeqVal{s4.ratio}}
+  \TYPE{common=\SeqVal{s4.common}}
+  \TYPE{terms=\SeqVal{s4.terms}}
+  \TYPE{term-n=\SeqVal{s4.term-n}}
+  \TYPE{sum-n=\SeqVal{s4.sum-n}}
+  \TYPE{is-ap=\SeqVal{s4.is-ap}}
+  \TYPE{is-gp=\SeqVal{s4.is-gp}}
+  \TYPE{infinite-sum=\SeqVal{s4.infinite-sum}}
+  \TYPE{inserted=\SeqVal{s4.inserted}}
+  \TYPE{param-values=\SeqVal{s4.param-values}}
+  \TYPE{solutions=\SeqVal{s4.solutions}}
+  \TYPE{steps=\SeqVal{s4.steps}}
+  \SeqSolveProgression{ id = s5, terms = {m-1, 2*m+1, m^2+3}, param = m }
+  \TYPE{first-term=\SeqVal{s5.first-term}}
+  \TYPE{diff=\SeqVal{s5.diff}}
+  \TYPE{ratio=\SeqVal{s5.ratio}}
+  \TYPE{common=\SeqVal{s5.common}}
+  \TYPE{terms=\SeqVal{s5.terms}}
+  \TYPE{term-n=\SeqVal{s5.term-n}}
+  \TYPE{sum-n=\SeqVal{s5.sum-n}}
+  \TYPE{is-ap=\SeqVal{s5.is-ap}}
+  \TYPE{is-gp=\SeqVal{s5.is-gp}}
+  \TYPE{infinite-sum=\SeqVal{s5.infinite-sum}}
+  \TYPE{inserted=\SeqVal{s5.inserted}}
+  \TYPE{param-values=\SeqVal{s5.param-values}}
+  \TYPE{solutions=\SeqVal{s5.solutions}}
+  \TYPE{steps=\SeqVal{s5.steps}}
 }
-\TEST{Progression GP}{
-  \SeqSolveProgression{id=p2, kind=gp, first-term=2, ratio=3, n=4}
-  \TYPE{\SeqVal{p2.term-n}}
-  \TYPE{\SeqVal{p2.sum-n}}
-  \TYPE{\SeqVal{p2.is-gp}}
+\TEST{progression-more}{
+  \SeqSolveProgression{ id = s6, kind = ap, given = {u_2 + u_5 = 20, S_4 = 28} }
+  \TYPE{first-term=\SeqVal{s6.first-term}}
+  \TYPE{diff=\SeqVal{s6.diff}}
+  \TYPE{steps=\SeqVal{s6.steps}}
+  \SeqSolveProgression{ id = s7, kind = gp, given = {u_1 = 1, u_3 = 2}, sign = positive, n = 4 }
+  \TYPE{ratio=\SeqVal{s7.ratio}}
+  \TYPE{terms=\SeqVal{s7.terms}}
+  \TYPE{sum-n=\SeqVal{s7.sum-n}}
+  \SeqSolveProgression{ id = s8, kind = gp, between = {2, 16}, insert = 2 }
+  \TYPE{inserted=\SeqVal{s8.inserted}}
+  \TYPE{steps=\SeqVal{s8.steps}}
+  \SeqSolveProgression{ id = s9, terms = {3, 6, 12} }
+  \TYPE{is-ap=\SeqVal{s9.is-ap}}
+  \TYPE{is-gp=\SeqVal{s9.is-gp}}
+  \TYPE{ratio=\SeqVal{s9.ratio}}
+  \TYPE{steps=\SeqVal{s9.steps}}
+  \SeqSolveProgression{ id = s10, terms = {1, 2, 4, 9} }
+  \TYPE{is-ap=\SeqVal{s10.is-ap}}
+  \TYPE{is-gp=\SeqVal{s10.is-gp}}
+  \TYPE{steps=\SeqVal{s10.steps}}
+  \SeqSolveProgression{ id = s11, kind = gp, first-term = 3, ratio = 2 }
+  \TYPE{term-n=\SeqVal{s11.term-n}}
+  \TYPE{sum-n=\SeqVal{s11.sum-n}}
+  \TYPE{steps=\SeqVal{s11.steps}}
+}
+\TEST{progression-define}{
+  \SeqDefineProgression{ id = d1, kind = ap, first-term = 2, diff = 1/2, n = 3 }
+  \SeqSolveProgression{ id = d1 }
+  \TYPE{first-term=\SeqVal{d1.first-term}}
+  \TYPE{diff=\SeqVal{d1.diff}}
+  \TYPE{ratio=\SeqVal{d1.ratio}}
+}
+\TEST{progression-bad}{
+  \SeqSetup{ on-error = warning }
+  \SeqSolveProgression{ id = b1, kind = xp, first-term = 1, diff = 2 }
+  \SeqSolveProgression{ id = b2, kind = ap, first-term = 1, diff = 2, n = 0 }
+  \SeqSolveProgression{ id = b3, kind = ap, given = {u_3 = 7} }
+  \SeqSolveProgression{ id = b4, kind = ap, given = {u_3 = 7, v_4 = 8} }
+  \SeqSolveProgression{ id = b5, kind = ap, given = {u_3 = 7, u_3 = 8} }
+  \SeqSolveProgression{ id = b6, kind = gp, given = {u_1 = 0, u_3 = 8} }
+  \SeqSolveProgression{ id = b7, kind = ap, between = {2, 3, 4}, insert = 2 }
+  \SeqSolveProgression{ id = b8, terms = {1, 2} }
+  \SeqSolveProgression{ id = b9, kind = ap, first-term = 1 }
+  \SeqSolveProgression{ id = b10, terms = {x, x+1, x+2}, param = x }
 }
 \END
