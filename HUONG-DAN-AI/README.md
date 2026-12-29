@@ -1,0 +1,22 @@
+# Hướng dẫn ngắn cho AI và người dùng
+
+Mỗi gói một tệp, tự đủ: đọc một tệp là viết được mã, không phải đọc cả kho.
+
+1. Chọn tệp theo loại bài ở bảng dưới.
+2. Đưa tệp đó cho AI kèm câu: *"Đọc tệp hướng dẫn này rồi viết mã LaTeX cho bài sau, chỉ trả về mã: …"*
+3. Biên dịch mã nhận được bằng `lualatex`.
+
+| Tệp | Dùng cho | Cỡ |
+| :-- | :-- | --: |
+| [`fastfunc.md`](fastfunc.md) | Hàm số, giải tích, đường cong và phương trình vi phân thường | 8 KB |
+| [`fastgeo.md`](fastgeo.md) | Hình học phẳng và không gian (điểm, đường, tròn, tam giác, đa giác, conic, biến hình, khối) | 35 KB |
+| [`fastlinalg.md`](fastlinalg.md) | Đại số tuyến tính và quy hoạch tuyến tính chính xác | 10 KB |
+| [`fastprob.md`](fastprob.md) | Tổ hợp, xác suất và phân phối rời rạc | 16 KB |
+| [`faststat.md`](faststat.md) | Thống kê mô tả, dữ liệu ghép nhóm, bảng chéo, hồi quy và biến ngẫu nhiên | 7 KB |
+| [`fastseq.md`](fastseq.md) | Cấp số, dãy số tổng quát, tổng riêng và toán tài chính | 7 KB |
+| [`fasttrig.md`](fasttrig.md) | Góc, phương trình, đồng nhất thức, hàm sóng và giải tam giác lượng giác | 7 KB |
+| [`fastset.md`](fastset.md) | Tập hợp hữu hạn, tập con của R, biểu đồ Venn, logic mệnh đề và bìa Karnaugh | 7 KB |
+| [`fastgraph.md`](fastgraph.md) | Đồ thị, đường đi ngắn nhất, cây khung và đồ thị lưới | 6 KB |
+| [`fastsample.md`](fastsample.md) | Gói mẫu của TeX-Compute Library | 3 KB |
+
+Các tệp do `TeX-Guide App/tools/ai_guide.py` sinh ra, đừng sửa tay. Mã mẫu trong tệp được chạy thử trên GitHub Actions.

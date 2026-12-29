@@ -3,6 +3,7 @@ import os
 import re
 import shutil
 import subprocess
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 
 import sources
@@ -100,6 +101,14 @@ def lualatex(label, text, compute, work, stem):
     if lost := re.findall(r"^Missing character: .+", log, re.M):
         raise sources.Problem(f"{label} mất ký tự: {lost[0]}")
     return work / f"{stem}.pdf"
+
+
+def pack_library(compute, path):
+    """Đóng gói mọi tệp người dùng cần để biên dịch, đặt phẳng trong một thư mục."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as pack:
+        for file in sorted(p for p in compute.rglob("*") if p.suffix in (".sty", ".tex", ".lua")):
+            pack.write(file, file.name)
 
 
 def compile_examples(data, compute, work, images):

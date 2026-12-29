@@ -1,0 +1,120 @@
+# fastgraph: Đồ thị, đường đi ngắn nhất, cây khung và đồ thị lưới
+
+Tệp này đủ để dùng gói `fastgraph`. Không cần đọc tệp nào khác trong kho.
+
+**Người dùng:** đưa tệp này cho một AI kèm câu: *"Đọc tệp hướng dẫn này rồi viết mã LaTeX cho bài sau, chỉ trả về mã: …"*. Tự viết tay thì chép một mẫu bên dưới rồi sửa số.
+
+**AI:** chỉ dùng lệnh, khóa và trường có trong tệp này, không tự đặt thêm. Đừng tự tính hay tự viết TikZ khi gói làm được: khai đề bài bằng `Solve`, in số bằng `Print`, vẽ bằng `Draw`. Trả về một tài liệu biên dịch được ngay. Việc gói không có thì nói thẳng là không có.
+
+## 1. Khung tài liệu
+
+```latex
+\documentclass{article}
+\usepackage{amsmath,fontspec}
+\usepackage[draw]{fastgraph}
+\begin{document}
+% mã của bài đặt ở đây
+\end{document}
+```
+
+Biên dịch bằng `lualatex`. Tệp `.sty` lấy ở https://ducquanghuy51-art.github.io/TeX-Packages-v3/tai-ve/tex-compute.zip, giải nén cạnh tài liệu.
+
+## 2. Ba bước
+
+| Bước | Viết | Ghi nhớ |
+| :-- | :-- | :-- |
+| Giải | `\GraphSolve<Đối tượng>{id=TÊN, khóa=giá trị, ...}` | không in gì ra trang; `id` tự đặt, mỗi đối tượng một tên |
+| In số | `$\GraphPrint{from=TÊN.trường}$` | thêm `decimals=2` để làm tròn |
+| Vẽ | `\GraphDraw<Đối tượng>{id=TÊN}` | mỗi lệnh ra một hình |
+
+- Giá trị có dấu phẩy, dấu `=` hoặc ngoặc vuông phải bọc ngoặc nhọn: `khóa={...}`.
+- Kết quả có căn, số pi hay góc lẻ: luôn ghi `decimals` và dùng dấu `\approx`.
+- Trường là chữ hoặc đúng/sai (`true`, `false`) thì lấy bằng `\GraphVal{TÊN.trường}`, đặt ngoài công thức.
+- Đặt chung cho cả tài liệu: `\GraphSetup{decimals=2}`. Đổi màu hình: `\TCTheme{name=sgk-vietnam}`; in đen trắng: `\TCTheme{mode=bw}`.
+
+## 3. Chọn đối tượng
+
+- **Graph**: Đồ thị gồm đỉnh và cạnh: bậc, số thành phần liên thông, thứ tự duyệt, và hình vẽ tự xếp chỗ các đỉnh.
+- **Path**: Đường đi ngắn nhất giữa hai đỉnh, kèm luồng cực đại; đường tìm được tô nổi trên hình.
+- **Tree**: Cây khung nhỏ nhất, chu trình Euler, Hamilton và số màu của đồ thị.
+- **Lattice**: Điểm nguyên trong mặt phẳng: bao lồi, diện tích, số điểm trong và trên biên (định lý Pick).
+
+## 4. Từng đối tượng
+
+### Graph: Đồ thị có hướng/vô hướng, phân tích bậc, liên thông và duyệt BFS/DFS
+
+Lệnh: `\GraphSolveGraph`, `\GraphDrawGraph`.
+
+- `vertices`: Danh sách đỉnh của đồ thị; ví dụ `vertices={A, B, C, D, E, F}`
+- `edges`: danh sách cạnh, viết A-B:trọng số; ví dụ `edges={A-B:4, B-C:2, C-D:5, D-E:1, E-F:3, A-C:7, B-D:8, D-F:6}`
+- `directed`: Đồ thị có hướng hay vô hướng; ví dụ `directed=true`
+
+Kết quả: `num-v` số đỉnh; `num-e` số cạnh; `degrees` bậc của từng đỉnh; `components` số thành phần liên thông; `is-connected` đồ thị có liên thông không; `order` thứ tự duyệt theo chiều rộng từ đỉnh đầu.
+
+Ví dụ: Vẽ đồ thị có trọng số
+
+```latex
+\GraphSolveGraph{id=g, vertices={A, B, C, D, E, F},
+  edges={A-B:4, B-C:2, C-D:5, D-E:1,
+         E-F:3, A-C:7, B-D:8, D-F:6}}
+Đồ thị có $\GraphPrint{from=g.num-v}$ đỉnh, $\GraphPrint{from=g.num-e}$ cạnh.
+
+\begin{center}\GraphDrawGraph{id=g}\end{center}
+```
+
+### Path: Đường đi ngắn nhất, luồng cực đại và cặp ghép
+
+Lệnh: `\GraphSolvePath`, `\GraphDrawPath`.
+
+- `graph` **bắt buộc**: danh sách cạnh, viết A-B:độ dài; ví dụ `graph={A-B:10, A-C:2, C-D:2, D-B:2, B-E:1}`
+- `source`: Đỉnh xuất phát; ví dụ `source=A`
+- `target-node`: Đỉnh đích; ví dụ `target-node=E`
+
+Kết quả: `distance` độ dài đường đi ngắn nhất; -1 khi không có đường; `path` các đỉnh trên đường đi ngắn nhất; `max-flow` luồng cực đại giữa hai đỉnh, xem trọng số là sức chứa; `matching-size` số cạnh của cặp ghép lớn nhất.
+
+Ví dụ: Đường đi ngắn nhất từ A đến E
+
+```latex
+\GraphSolvePath{id=p,
+  graph={A-B:10, A-C:2, C-D:2, D-B:2, B-E:1},
+  source=A, target-node=E}
+Đường đi \GraphPrint{from=p.path}, tổng độ dài $\GraphPrint{from=p.distance}$.
+
+\begin{center}\GraphDrawPath{id=p}\end{center}
+```
+
+### Tree: Cây khung nhỏ nhất, Euler/Hamilton và tô màu
+
+Lệnh: `\GraphSolveTree`, `\GraphDrawTree`.
+
+- `graph`: danh sách cạnh, viết A-B:chi phí; ví dụ `graph={A-B:4, B-C:2, C-D:5, D-E:1, A-C:7, B-D:3, C-E:6}`
+
+Kết quả: `weight` tổng trọng số của cây khung nhỏ nhất; `edges` các cạnh của cây khung; `has-euler` có đường đi qua mỗi cạnh đúng một lần không; `has-hamilton` có chu trình qua mỗi đỉnh đúng một lần không; `cycle` một chu trình Hamilton, nếu có; `chromatic` số màu ít nhất để tô các đỉnh; `colors` màu của từng đỉnh.
+
+Ví dụ: Nối 5 điểm với chi phí ít nhất
+
+```latex
+\GraphSolveTree{id=t,
+  graph={A-B:4, B-C:2, C-D:5, D-E:1,
+         A-C:7, B-D:3, C-E:6}}
+Chi phí nhỏ nhất: $\GraphPrint{from=t.weight}$.
+
+\begin{center}\GraphDrawTree{id=t}\end{center}
+```
+
+### Lattice: Đồ thị hình học/lưới: bao lồi, Pick, Farey, lát gạch
+
+Lệnh: `\GraphSolveLattice`, `\GraphDrawLattice`.
+
+- `points`: các điểm có tọa độ nguyên; ví dụ `points={(0,0), (4,0), (4,3), (1,4), (0,2), (2,1)}`
+
+Kết quả: `hull` các đỉnh của bao lồi; `area` diện tích bao lồi; `interior` số điểm nguyên nằm trong; `boundary` số điểm nguyên trên biên; `count` số đỉnh của bao lồi.
+
+Ví dụ: Bao lồi và định lý Pick
+
+```latex
+\GraphSolveLattice{id=l, points={(0,0), (4,0), (4,3), (1,4), (0,2), (2,1)}}
+Diện tích bao lồi $\GraphPrint{from=l.area}$; trong hình có $\GraphPrint{from=l.interior}$ điểm nguyên, trên biên có $\GraphPrint{from=l.boundary}$.
+
+\begin{center}\GraphDrawLattice{id=l}\end{center}
+```

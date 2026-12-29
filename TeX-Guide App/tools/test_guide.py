@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ai_guide  # noqa: E402
 import reference  # noqa: E402
 import render  # noqa: E402
 import sources  # noqa: E402
@@ -151,6 +152,22 @@ class Book(unittest.TestCase):
     def test_every_style_lists_its_options(self):
         for name, (root, manifest) in sources.styles().items():
             self.assertEqual([o["key"] for o in sources.option_rows(root, manifest)], list(sources.style_options.CONTRACT_KEYS), name)
+
+
+class ShortGuides(unittest.TestCase):
+    def test_every_form_of_geometry_has_a_line(self):
+        objects, blocks = sources.packages()["fastgeo"][1]["objects"], ai_guide.recipes("fastgeo")
+        ai_guide.check_recipes("fastgeo", objects, blocks)
+        groups = next(groups for _, groups in blocks)
+        lost = groups[0][2].pop(0)
+        with self.assertRaisesRegex(sources.Problem, "thiếu dòng mẫu"):
+            ai_guide.check_recipes("fastgeo", objects, blocks)
+        groups[0][2].append((lost[0] + ", radius=2", ""))
+        with self.assertRaisesRegex(sources.Problem, "không khớp kiểu nhập"):
+            ai_guide.check_recipes("fastgeo", objects, blocks)
+
+    def test_files_in_the_repository_are_current(self):
+        self.assertEqual(ai_guide.stale(), [])
 
 
 class Links(unittest.TestCase):

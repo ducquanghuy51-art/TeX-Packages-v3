@@ -17,6 +17,7 @@ App trình bày hai thư viện của kho: cách dùng cho người viết, các
 | `content/book/commands.tex` | ví dụ của từng lệnh `Book*`, dựng với mọi kiểu sách |
 | `content/demos/`, `content/pages/` | tài liệu mẫu, bài viết |
 | `site/` | HTML, CSS, JavaScript của app |
+| `content/ai/` | phần viết tay và dòng mẫu của các tệp trong `HUONG-DAN-AI/` |
 | `tools/` | đọc mã nguồn, biên dịch ví dụ, ghép app, tự kiểm |
 
 ## Thêm nội dung
@@ -38,6 +39,8 @@ Phần sau dòng `%=` là cách viết thứ hai: phía trên gọi đối tư�
 Kiểu sách không phải khai: app tự lấy mọi gói trong `TeX-Style Library/`, danh sách lệnh `Book*` lấy từ `contract.toml`. Lệnh mới thì thêm một ví dụ vào `content/book/commands.tex`, thiếu là phép kiểm báo lỗi. Ảnh từng lệnh do `tools/render.py` tự cắt khi CI chạy.
 
 Demo có hai loại. Dùng kiểu sách thì viết `\documentclass[style=none,mode=student]{tsbook}`, app tự dựng với mọi kiểu. Chỉ dùng gói tính toán thì viết lớp thường; thêm dòng `\newif\ifteacher \teacherfalse` nếu có bản giáo viên. Tên demo và bài viết ghi vào `content/guide.toml`.
+
+Mỗi gói tính toán có một tệp hướng dẫn ngắn trong [`HUONG-DAN-AI/`](../HUONG-DAN-AI/README.md) cho AI và người mới. Tệp do `tools/ai_guide.py` sinh từ `package.toml`, `keys.toml`, ví dụ của web và `content/ai/`; khai báo đổi thì chạy lại lệnh đó. `content/ai/<gói>.txt` ghi mỗi kiểu nhập ít nhất một dòng mẫu, thiếu là phép kiểm báo lỗi, và CI biên dịch từng dòng.
 
 Danh sách hàm, bảng khóa, hợp đồng `Book*` và bản đồ mã nguồn ở phần Nhà phát triển do `tools/reference.py` đọc thẳng từ mã, không phải viết tay.
 

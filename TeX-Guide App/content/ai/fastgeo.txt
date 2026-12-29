@@ -1,0 +1,233 @@
+# Mỗi dòng: "khóa | nghĩa". Dòng "! ..." là ghi chú. Dòng dưới [Đối tượng] là phần trong ngoặc của \GeoSolve<Đối tượng>{id=..., ...}.
+# Mọi dòng được biên dịch thật trên CI với các đối tượng khai ở [=...]; mọi kiểu nhập của gói phải có ít nhất một dòng.
+
+[= phẳng]
+\GeoSolvePoint{id=A, coords={(0, 4)}}
+\GeoSolvePoint{id=B, coords={(-2, 0)}}
+\GeoSolvePoint{id=C, coords={(4, 0)}}
+\GeoSolvePoint{id=D, coords={(5, 3)}}
+\GeoSolvePoint{id=I, coords={(0, 0)}}
+\GeoSolvePoint{id=J, coords={(7, 0)}}
+\GeoSolvePoint{id=M, coords={(1, 1)}}
+\GeoSolvePoint{id=P, coords={(9, 1)}}
+\GeoSolvePoint{id=U, coords={(3, 0)}}
+\GeoSolvePoint{id=V, coords={(0, 3)}}
+\GeoSolvePoint{id=W, coords={(-3, 0)}}
+\GeoSolveLine{id=d, eq={x - 2y + 2 = 0}}
+\GeoSolveLine{id=e, points={A, C}}
+\GeoSolveCircle{id=c, center=I, radius=3}
+\GeoSolveCircle{id=k, center=J, radius=2}
+\GeoSolveCircle{id=w, center={(2, 8)}, radius=1}
+\GeoSolveTriangle{id=T, points={A, B, C}}
+
+[Point]
+coords={(3, 4)} | điểm theo tọa độ
+radius=2, angle=60, center=I | tọa độ cực quanh I
+midpoint-of={A, B} | trung điểm AB
+centroid-of={A, B, C} | trọng tâm các điểm; thêm weights={1, 2, 3} thì thành tâm tỉ cự
+divides={A, B}, ratio=-1/2 | điểm N trên AB có vectơ NA = -1/2 vectơ NB (âm: nằm giữa A và B)
+on={A, B}, position=1/3 | điểm N trên AB có AN = 1/3 AB
+on=c, position=60 | điểm trên đường tròn c ở góc 60 độ
+parallelogram-of={A, B, C} | đỉnh D của hình bình hành ABCD
+foot-of=A, onto={B, C} | chân đường vuông góc hạ từ A xuống BC (onto nhận cả tên đường)
+meet={d, e} | giao điểm của hai đường
+meet={d, c}, index=2 | giao điểm thứ hai của đường và đường tròn (xếp theo x tăng dần)
+meet={d, c}, nearest-to=A | giao điểm gần A nhất; tương tự farthest-from=A, other-than=A, within=segment
+triangle=T, which=orthocenter | điểm đặc biệt của tam giác T
+triangle=T, which=orthopole, line=d | trực cực của đường d
+weights={1, 2, 3}, triangle=T | tọa độ tỉ cự đối với T; thêm system=trilinear thì là tam tuyến
+conjugate-of=M, triangle=T, conjugate=isogonal | điểm liên hợp của M
+harmonic-of={B, C, I} | điểm liên hợp điều hòa của I đối với B, C
+pole-of=d, circle=c | cực của đường d đối với đường tròn c
+similarity-of={c, k}, side=external | tâm vị tự ngoài của hai đường tròn (internal: trong)
+arc-midpoint-of={U, V}, circle=c | điểm chính giữa cung UV; thêm avoids-point=W để chọn cung không chứa W
+random-on=c, seed=7 | điểm ngẫu nhiên trên đối tượng (seed cố định thì kết quả cố định)
+random-in=T, seed=7 | điểm ngẫu nhiên trong miền
+random-box={0, 5, 0, 3}, seed=7 | điểm ngẫu nhiên trong hộp
+! `which=orthopole` cần thêm `line`; `which=terquem` cần thêm `at` là một điểm.
+
+[Line]
+points={A, B} | đường thẳng AB (cũng dùng cho đoạn, tia, vectơ: chọn ở khóa extent khi vẽ)
+eq={x - 2y + 2 = 0} | theo phương trình
+through=A, parallel-to=d | qua A, song song d (nhận cả {B, C})
+through=A, perpendicular-to={B, C} | qua A, vuông góc BC
+through=A, slope=1/2 | qua A, hệ số góc 1/2
+through=A, angle=135 | qua A, nghiêng 135 độ; thêm length=3 để có đoạn dài 3
+through=A, direction={(2, 1)} | qua A, vectơ chỉ phương (2, 1)
+bisects={B, A, C} | phân giác trong của góc BAC; thêm side=external là phân giác ngoài
+bisects={d, e}, index=2 | phân giác thứ hai của hai đường thẳng
+midperp-of={A, B} | trung trực của AB
+tangent-to=c, through=P | tiếp tuyến của c qua P; index=2 là tiếp tuyến thứ hai
+tangent-to=c, parallel-to=d | tiếp tuyến của c song song d
+tangent-to={c, k}, side=external | tiếp tuyến chung ngoài (internal: chung trong); index=2 là đường thứ hai
+circle=c, chord-length=4, through=P | cát tuyến qua P cắt c theo dây dài 4
+circle=c, chord-length=4, parallel-to=d | dây dài 4 song song d
+circle=c, chord-length=4, angle=45 | dây dài 4 nghiêng 45 độ
+radical-axis-of={c, k} | trục đẳng phương của hai đường tròn
+polar-of=P, circle=c | đường đối cực của P
+isogonal-of={A, M}, points={B, A, C} | đường đẳng giác của AM trong góc BAC
+triangle=T, which=altitude, at=A | đường cao từ A; median, internal-bisector, external-bisector, symmedian viết tương tự
+triangle=T, which=euler | đường thẳng Euler
+! `at` là tên đỉnh (`A`, `B`, `C` hoặc 1, 2, 3) với `altitude`, `median`, `internal-bisector`, `external-bisector`, `symmedian`, `splitter`, `cleaver`; là một điểm với `simson`, `steiner`, `droz-farny`, `trilinear-polar`; các giá trị `which` còn lại không nhận `at`. Điểm của `simson` và `steiner` phải nằm trên đường tròn ngoại tiếp.
+
+[Circle]
+center=I, radius=3 | tâm và bán kính
+center=I, through=A | tâm I, đi qua A
+points={A, B, C} | qua ba điểm
+diameter={A, B} | đường kính AB
+eq={x^2 + y^2 - 2x = 8} | theo phương trình
+triangle=T, which=incircle | đường tròn gắn với tam giác T
+center=A, tangent-to={B, C} | tâm A, tiếp xúc đường BC
+tangent-to={d, e}, radius=1 | tiếp xúc hai đường, bán kính 1; index chọn nghiệm
+tangent-to={c, k, w}, contact=external | tiếp xúc ngoài cả ba đường tròn
+tangent-to=c, through={P, D} | tiếp xúc c, qua hai điểm
+divides={A, B}, ratio=2 | đường tròn Apollonius: tập hợp N có NA = 2 NB
+coaxial-with={c, k}, position=2 | đường tròn của chùm đồng trục
+orthogonal-to={c, k}, through=D | trực giao với hai đường tròn, qua D
+! `which=hagge` và `which=terquem` cần thêm `at` là một điểm.
+
+[Arc]
+circle=c, from-angle=0, to-angle=120 | cung từ 0 đến 120 độ
+circle=c, from-angle=0, to-angle=120, shape=sector | hình quạt
+circle=c, from-angle=0, to-angle=120, shape=annulus, inner-radius=1 | hình vành khăn
+points={U, V, W}, shape=segment | hình viên phân, cung đi từ U qua V tới W
+circle=c, chord={U, V} | cung UV của đường tròn c
+chord={B, C}, inscribed-angle=60 | cung nhìn BC dưới góc 60 độ; thêm side=left hoặc right
+
+[Triangle]
+points={A, B, C} | tam giác ABC
+sides={3, 4, 5} | ba cạnh a, b, c; máy tự đặt tọa độ
+sides={b: 5, c: 8}, angles={A: 60} | hai cạnh và góc xen giữa; một cạnh hai góc viết tương tự
+triangle=T, which=medial | tam giác sinh từ T; cevian, pedal, antipedal cần thêm at=M; polar cần thêm circle=c
+
+[Polygon]
+points={A, B, C, D} | đa giác theo thứ tự các đỉnh
+center=I, radius=2, n=6 | lục giác đều nội tiếp đường tròn tâm I, bán kính 2
+
+[Conic]
+kind=ellipse, center=I, semi-axes={5, 3} | elip; thêm angle=30 để xoay
+kind=hyperbola, semi-axes={3, 2} | hyperbol tâm gốc tọa độ
+vertex=I, focal-parameter=2 | parabol y^2 = 4x (đỉnh I, tham số tiêu p = 2)
+focus=U, directrix={x = -3}, eccentricity=1/2 | tiêu điểm, đường chuẩn, tâm sai (bỏ eccentricity: parabol)
+foci={W, U}, semi-major=5 | hai tiêu điểm và nửa trục
+eq={4x^2 - 9y^2 = 36} | theo phương trình
+points={(0, 0), (1, 1), (-1, 1), (2, 4), (-2, 4)} | qua năm điểm
+
+[Transform]
+kind=translation, object=T, vector={A, B} | tịnh tiến theo vectơ AB, hoặc vector={(3, 4)}
+kind=rotation, object=T, center=I, angle=60 | quay quanh I góc 60 độ, ngược chiều kim đồng hồ
+kind=line-reflection, object=T, axis=d | đối xứng qua đường thẳng
+kind=point-reflection, object=T, center=I | đối xứng qua điểm
+kind=homothety, object=T, center=I, ratio=2 | vị tự
+kind=glide-reflection, object=T, axis={B, C}, vector={B, C} | đối xứng trượt
+kind=spiral, object=T, center=I, angle=90, ratio=2 | vị tự quay
+kind=inversion, object=M, circle=c | nghịch đảo
+kind=between, from-object={I, A}, to-object={J, D} | tìm phép đồng dạng biến đoạn này thành đoạn kia
+
+[Measure]
+kind=distance, objects={A, d} | khoảng cách (điểm, đường, đường tròn, mặt phẳng)
+kind=angle, objects={B, A, C} | góc BAC theo độ; thêm unit=rad, directed
+kind=angle, objects={d, e} | góc giữa hai đường
+kind=power, objects={P, c} | phương tích của P đối với c
+kind=tangent-length, objects={P, c} | độ dài tiếp tuyến từ P
+
+[Relation]
+kind=collinear, objects={T.centroid, T.orthocenter, T.circumcenter} | thẳng hàng
+kind=concyclic, objects={U, V, W, (0, -3)} | cùng nằm trên một đường tròn
+kind=concurrent, objects={{A, I}, {B, M}, {C, M}} | đồng quy
+kind=between, objects={I, B, C} | I nằm giữa B và C
+kind=midpoint, objects={I, W, U} | I là trung điểm WU
+kind=bisector, objects={{A, I}, B, A, C} | đường AI là phân giác góc BAC
+kind=parallel, objects={d, {A, D}} | song song
+kind=perpendicular, objects={{A, I}, {B, C}} | vuông góc
+kind=supplementary, objects={B, A, C, B, I, V} | hai góc (ba điểm mỗi góc) bù nhau
+kind=equal-distances, objects={I, U, I, V} | IU = IV
+kind=equal-power, objects={M, c, k} | cùng phương tích
+kind=has-power, objects={P, c}, value=73 | có phương tích bằng value
+kind=tangent, objects={{V, (1, 3)}, c} | tiếp xúc
+kind=inside, objects={M, T} | nằm trong; thêm strict để không tính biên
+
+[Mark]
+kind=angle, points={B, A, C}, label={$\alpha$} | cung đánh dấu góc BAC; count=2 là hai cung; reflex, directed
+kind=right-angle, points={A, I, C} | dấu vuông tại I
+kind=equal, segments={I-U, I-V}, count=2 | gạch hai đoạn bằng nhau; độ dài khác nhau thì báo lỗi
+kind=parallel, segments={M-D, J-P} | dấu song song
+kind=length, points={A, B}, label={$c$}, offset=0.5 | ghi độ dài; bỏ label thì tự ghi số đo
+kind=label, at=A, label={$A_1$}, label-position=left | ghi chữ cạnh một điểm
+
+[Theorem]
+kind=newton, points={A, B, I, D} | đường thẳng Newton của tứ giác
+kind=pascal, points={(5, 0), (-3, 4), (-3, -4), (3, 4), (3, -4), (-5, 0)} | sáu điểm trên conic, theo thứ tự lục giác
+kind=pappus, points={(0, 0), (2, 0), (5, 0), (0, 3), (1, 4), (4, 7)} | ba điểm trên đường này, ba điểm trên đường kia
+kind=desargues, objects={{(0, 0), (4, 0), (1, 3)}, {(2, 1), (16, 2), (2.5, 5)}} | hai tam giác phối cảnh
+kind=monge, objects={c, k, w} | ba đường tròn
+kind=miquel, objects={{(0, 0), (1, 0)}, {(0, 0), (1, 2)}, {(4, 0), (3, 2)}, {(0, 1), (5, 2)}} | bốn đường thẳng
+kind=poncelet, points={A, B, C, D} | điểm Poncelet của bốn điểm
+kind=butterfly, circle=c, midpoint=M, lines={{M, I}, {M, D}} | định lý con bướm, M là trung điểm dây
+
+[Locus]
+point={(3cos(t), 2sin(t))}, var=t, domain={[0, 2pi]}, is-cycle | quỹ tích của điểm phụ thuộc t
+measure={t*(6 - t)}, var=t, domain={[0, 6]}, goal=max | giá trị lớn nhất (min: nhỏ nhất) của một đại lượng
+
+[= không gian]
+\GeoSolvePoint{id=A, coords={(0, 0, 0)}}
+\GeoSolvePoint{id=B, coords={(4, 0, 0)}}
+\GeoSolvePoint{id=C, coords={(4, 4, 0)}}
+\GeoSolvePoint{id=D, coords={(0, 4, 0)}}
+\GeoSolvePoint{id=S, coords={(2, 2, 5)}}
+\GeoSolvePlane{id=P, points={S, B, C}}
+\GeoSolvePlane{id=Q, eq={z = 0}}
+\GeoSolveSphere{id=m, center=A, radius=3}
+\GeoSolveSphere{id=n, center=S, radius=2}
+
+[Point: không gian]
+coords={(1, 2, 3)} | điểm Oxyz; các cách khai ở phần phẳng (midpoint-of, foot-of, meet...) dùng được cho không gian
+foot-of=A, onto=P | hình chiếu của A lên mặt phẳng P
+meet={{S, A}, Q} | giao của đường SA và mặt phẳng Q
+cylindrical={(2, 90, 3)} | tọa độ trụ (r, góc, z)
+spherical={(2, 90, 30)} | tọa độ cầu (r, góc quanh Oz, góc nâng)
+
+[Line: không gian]
+points={S, A} | đường SA
+through=S, perpendicular-to=Q | qua S, vuông góc mặt phẳng Q
+meet={P, Q} | giao tuyến hai mặt phẳng
+common-perp-of={{S, A}, {B, C}} | đường vuông góc chung của hai đường chéo nhau
+
+[Plane]
+points={S, B, C} | mặt phẳng (SBC)
+eq={x + 2y + 2z = 9} | theo phương trình
+through=A, normal={(1, 2, 2)} | qua A, có vectơ pháp tuyến
+through=A, directions={(1, 0, 0), (0, 1, 1)} | qua A, có hai vectơ chỉ phương
+through=S, parallel-to=Q | qua S, song song mặt phẳng Q
+through=A, perpendicular-to={S, C} | qua A, vuông góc đường SC
+lines={{A, B}, {A, S}} | chứa hai đường cắt nhau hoặc song song
+midperp-of={A, S} | mặt phẳng trung trực của AS
+bisects={P, Q} | mặt phân giác; index=2 là mặt thứ hai
+tangent-to={x^2 + y^2 + z^2 = 9}, through={(1, 2, 2)} | tiếp diện của mặt cầu tại điểm trên nó
+radical-axis-of={m, n} | mặt đẳng phương của hai mặt cầu
+
+[Sphere]
+center=S, radius=3 | tâm và bán kính
+center=S, through=A | tâm S, qua A
+points={A, B, C, S} | qua bốn điểm
+diameter={A, S} | đường kính AS
+eq={(x - 1)^2 + y^2 + (z + 2)^2 = 9} | theo phương trình
+center=S, tangent-to=Q | tâm S, tiếp xúc mặt phẳng Q
+
+[Solid]
+kind=pyramid, base={A, B, C, D}, apex=S | hình chóp S.ABCD
+kind=tetrahedron, points={S, A, B, C} | tứ diện
+kind=box, sizes={3, 4, 2} | hộp chữ nhật; thêm at=A để đặt chỗ
+kind=prism, base={A, B, C}, height=4 | lăng trụ đứng
+kind=cone, center=A, radius=2, height=4 | hình nón
+kind=cylinder, center=A, radius=2, height=3 | hình trụ
+kind=polyhedron, faces={{A, B, C}, {A, B, S}, {B, C, S}, {C, A, S}} | đa diện lồi theo các mặt
+
+[Transform: không gian]
+kind=plane-reflection, object=S, plane=P | đối xứng qua mặt phẳng
+kind=axis-rotation, object=S, axis={A, B}, angle=90 | quay quanh một trục
+
+[Measure: không gian]
+kind=angle, objects={{S, A}, Q} | góc giữa đường và mặt phẳng
+kind=angle, objects={P, Q} | góc giữa hai mặt phẳng
+kind=distance, objects={{S, A}, {B, C}} | khoảng cách hai đường chéo nhau

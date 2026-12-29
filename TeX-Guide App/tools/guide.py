@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ai_guide  # noqa: E402
 import reference  # noqa: E402
 import render  # noqa: E402
 import sources  # noqa: E402
@@ -80,6 +81,8 @@ def write(out, name, value):
 
 def command_check(_):
     data = collect()
+    if old := ai_guide.stale():
+        raise sources.Problem(f"HUONG-DAN-AI chưa khớp với khai báo: {', '.join(old)}; chạy python tools/ai_guide.py")
     things = [t for p in data["compute"].values() for t in p["objects"]]
     print(f"ĐẠT: {len(data['compute'])} gói, {len(things)} đối tượng, {sum(len(t['examples']) for t in things)} ví dụ, {sum(len(t['scenes']) for t in things)} hình Atlas, {len(data['styles'])} kiểu sách, {len(data['book'])} lệnh Book*, {len(data['demos'])} demo, "
           f"{len(data['pages'])} bài, {len(data['index']['search'])} mục tìm kiếm")
@@ -92,6 +95,10 @@ def command_build(args):
     work = Path(tempfile.mkdtemp(prefix="guide-"))
     images, found = out / "img", sources.styles()
     compute = None if args.draft else render.compute_library(work / "tc")
+    shutil.copytree(ai_guide.OUT, out / "huong-dan-ai")
+    if compute:
+        render.pack_library(compute, out / "tai-ve" / "tex-compute.zip")
+        ai_guide.compile_all(lambda label, text, stem: render.lualatex(label, text, compute, work / "ai", stem))
     for style, (root, _) in found.items():
         render.pdf_pages(root / "examples" / "unified-demo.pdf", images / "cover", style, render.COVER_DPI, last=1)
     with ThreadPoolExecutor(render.JOBS) as pool:
