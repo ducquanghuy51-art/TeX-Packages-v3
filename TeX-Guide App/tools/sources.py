@@ -185,7 +185,7 @@ def key_rows(package, name, spec, codes, code, prefix):
             info = KEYS[bare]
             values = notes.get("choices", {}).get(bare) or spec.get("choices", {}).get(bare) or (list(spec["forms"]) if spec.get("by") == bare else None) or info.get("choices")
             rows.append({"key": bare, "need": key.endswith("!"), "command": command, "type": type_name(info["type"]),
-                         "values": values, "default": info.get("default"), "example": notes.get("examples", {}).get(bare) or given.get(bare) or info.get("example"),
+                         "values": values, "default": notes.get("defaults", {}).get(bare) or info.get("default"), "example": notes.get("examples", {}).get(bare) or given.get(bare) or info.get("example"),
                          "idle": key_is_idle(code, bare),
                          "about": notes.get("keys", {}).get(bare) or info["meaning"]})
     return rows

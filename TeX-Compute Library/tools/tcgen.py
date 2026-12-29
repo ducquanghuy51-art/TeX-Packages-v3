@@ -25,6 +25,9 @@ def _tilde_spaces(text):
     return text.replace(" ", "~")
 
 
+FREE = {"labels"}  # khóa vẽ viết được không cần giá trị
+
+
 def _esc_tex(text):
     return str(text).replace("_", r"\_").replace("#", r"\#").replace("&", r"\&")
 
@@ -192,12 +195,21 @@ def render_entry_dtx(root, manifest, keys):
                 drw_keys = ["id", *all_in, *d_keys, "theme", "style", *COMMON_KEYS]
             cmd_rows.append(rf"% \cs{{{prefix}Draw{obj}}} & N5 & {_esc_tex(', '.join(drw_keys))} \\")
     lines += [r"% \section{Commands}"]
-    for i in range(0, max(1, len(cmd_rows)), 14):
+    # Cột khóa rộng chừng 30 chữ; mỗi bảng tối đa 60 dòng in để vừa một trang.
+    chunks, height = [[]], 0
+    for row in cmd_rows:
+        need = 1 + len(row.split(" & ")[-1]) // 30
+        if chunks[-1] and (len(chunks[-1]) == 14 or height + need > 60):
+            chunks.append([])
+            height = 0
+        chunks[-1].append(row)
+        height += need
+    for chunk in chunks:
         lines += [
             r"% {\footnotesize\setlength{\tabcolsep}{3pt}"
             r"\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{4.0cm}@{}}",
             r"% Command & Group & Keys \\",
-            *cmd_rows[i : i + 14],
+            *chunk,
             r"% \end{tabular}}\par\medskip",
             "%",
         ]
@@ -422,7 +434,7 @@ def render_api_dtx(manifest):
                 "  }",
             ]
         if draw_spec is not None and spec.get("forms"):
-            drw_keys = ["id", *all_in, *draw_spec.get("keys", []), "theme", "style", *COMMON_KEYS]
+            drw_keys = ["id", *all_in, *(f"{k}?" if k in FREE else k for k in draw_spec.get("keys", [])), "theme", "style", *COMMON_KEYS]
             lines += [
                 rf"\tc_command_new:nnn {{ {prefix}Draw{obj} }}",
                 f"  {{ {_wrap_csv(drw_keys, width=52)} }}",

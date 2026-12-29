@@ -163,7 +163,7 @@ def line_text(a, b, c):
     for value, name in ((a, "x"), (b, "y"), (c, "")):
         if value == 0:
             continue
-        size = "" if abs(value) == 1 and name else fmt(abs(value))
+        size = "" if fmt(abs(value)) == "1" and name else fmt(abs(value))
         sign = (" - " if value < 0 else " + ") if out else ("-" if value < 0 else "")
         out += sign + size + name
     return out + " = 0"

@@ -44,7 +44,7 @@ def solve(**k):
         z = g.center(k["which"], *g.triangle(k["triangle"]))
     else:
         z = _meet(k)
-    return {"x": fmt(z.real), "y": fmt(z.imag), "coords": pair(z), "distance": fmt(abs(z)), "midpoint": pair(z / 2)}
+    return {"x": fmt(z.real), "y": fmt(z.imag), "coords": k.get("coords", pair(z)), "distance": fmt(abs(z)), "midpoint": pair(z / 2)}
 
 
 def _meet(k):
@@ -90,7 +90,7 @@ EDGE = [
     meet(["(-3,4), (3,4)"], [(0, 0, 5)], **{"other-than": "(-3,4)"}),
 ]
 EXAMPLES = [
-    ({"coords": "(3, 4)"}, {"x": "3", "y": "4", "coords": "(3,4)", "distance": "5", "midpoint": "(1.5,2)"}),
+    ({"coords": "(3, 4)"}, {"x": "3", "y": "4", "coords": "(3, 4)", "distance": "5", "midpoint": "(1.5,2)"}),
     ({"triangle": "(0,4), (-2,0), (4,0)", "which": "orthocenter"},
      {"x": "0", "y": "2", "coords": "(0,2)", "distance": "2", "midpoint": "(0,1)"}),
     ({"foot-of": "(0,4)", "onto": "(-2,0), (4,0)"},
