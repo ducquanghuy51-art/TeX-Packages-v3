@@ -330,6 +330,88 @@
   { method, eq, initial, step-size }
 \tc_command_own:nn { CalcDrawODE }
   { method, eq, initial, step-size }
+\tc_object_forms:nnn { Condition } { kind }
+  {
+    { {roots} {kind,function,param} {rhs,count,domain,params,var} }
+    { {extrema} {kind,function,param} {count,domain,params,var} }
+    { {monotonic} {kind,function,param} {trend,domain,params,var} }
+    { {line-meets} {kind,function,param,line} {count,domain,params,var} }
+    { {extrema-position} {kind,function,param,extrema-sides} {params,var} }
+    { {extrema-relation} {kind,function,param,relation,value} {params,var} }
+    {
+      {extrema-triangle} {kind,function,param,triangle-shape}
+      {value,params,var}
+    }
+    { {asymptotes} {kind,function,param} {count,params,var} }
+    { {asymptote-area} {kind,function,param,value} {params,var} }
+  }
+\tc_object_declare:nnn { Condition }
+  { condition, intervals, cases }
+  { intervals }
+\tc_command_new:nnn { CalcDefineCondition }
+  {
+    id!, kind, function, param, rhs, count, domain,
+    trend, line, extrema-sides, relation, triangle-shape,
+    value, params, var, locale, on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Condition } { define }
+      { CalcDefineCondition }
+      {
+        kind, function, param, rhs, count, domain, trend,
+        line, extrema-sides, relation, triangle-shape,
+        value, params, var
+   }
+    \fastfunc_condition_define:
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { CalcSolveCondition }
+  {
+    id!, kind, function, param, rhs, count, domain,
+    trend, line, extrema-sides, relation, triangle-shape,
+    value, params, var, limit, locale, on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Condition } { solve }
+      { CalcSolveCondition }
+      {
+        kind, function, param, rhs, count, domain, trend,
+        line, extrema-sides, relation, triangle-shape,
+        value, params, var
+   }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n {  }
+        \tc_object_if_ok:T { \fastfunc_condition_define: }
+      }
+    \tc_object_if_ok:T { \fastfunc_condition_solve: }
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { CalcDrawCondition }
+  {
+    id, kind, function, param, rhs, count, domain, trend,
+    line, extrema-sides, relation, triangle-shape, value,
+    params, var, theme, style, locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Condition } { CalcDrawCondition }
+      {
+        kind, function, param, rhs, count, domain, trend,
+        line, extrema-sides, relation, triangle-shape,
+        value, params, var
+   }
+      {
+        \fastfunc_condition_define:
+        \tc_object_if_ok:T { \fastfunc_condition_solve: }
+      }
+      { \tc_draw_scope:n { \fastfunc_condition_draw: } }
+  }
+\tc_command_own:nn { CalcDefineCondition }
+  { kind, domain, line, count, value }
+\tc_command_own:nn { CalcSolveCondition }
+  { kind, domain, line, count, value }
+\tc_command_own:nn { CalcDrawCondition }
+  { kind, domain, line, count, value }
 %</code>
 %    \end{macrocode}
 % \end{implementation}

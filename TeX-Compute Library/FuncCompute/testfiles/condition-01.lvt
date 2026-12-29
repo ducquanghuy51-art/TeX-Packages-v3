@@ -1,0 +1,49 @@
+% Condition: values of a parameter for a property of a function
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage{fastfunc}
+\CalcSetup{ locale = en , on-error = warning }
+\ExplSyntaxOn
+\NewDocumentCommand \cond { m m }
+  {
+    \CalcSolveCondition { id = c , kind = #1 , param = m , #2 }
+    \TYPE { #1 :~ \tl_to_str:n {#2} }
+    \clist_map_inline:nn { condition , intervals , cases }
+      { \TYPE { ~~ ##1 :~ \tc_store_item:nn { c } {##1} } }
+  }
+\ExplSyntaxOff
+\begin{document}
+\START
+\TEST{Roots}{
+  \cond{roots}{function = x^3 - 3x, rhs = m, count = 3}
+  \cond{roots}{function = x^4 - 2x^2, rhs = m + 1}
+  \cond{roots}{function = x^2 - 2m*x + m + 2, count = 0}
+  \cond{roots}{function = exp(x) - m*x, count = 2}
+  \cond{line-meets}{function = (2x + 1)/(x - 1), line = {y = x + m}, count = 2}
+}
+\TEST{Extrema}{
+  \cond{extrema}{function = x^3 - 3x^2 + m*x + 1, count = 2}
+  \cond{extrema}{function = x^4 + m*x^2 + 1, count = 3}
+  \cond{extrema-position}{function = x^3/3 - m*x^2 + (m + 2)*x, extrema-sides = both-positive}
+  \cond{extrema-relation}{function = x^3 - 3x^2 + m*x, relation = sum-of-squares, value = 3}
+  \cond{extrema-relation}{function = x^3/3 - m*x^2 + x, relation = distance, value = 4}
+}
+\TEST{Triangles}{
+  \cond{extrema-triangle}{function = x^4 - 2m*x^2 + 1, triangle-shape = right-isosceles}
+  \cond{extrema-triangle}{function = x^4 - 2m*x^2 + 1, triangle-shape = equilateral}
+  \cond{extrema-triangle}{function = x^4 - 2m*x^2 + 1, triangle-shape = area, value = 32}
+  \cond{extrema-triangle}{function = x^4 - 2m*x^2 + 1, triangle-shape = angle, value = 120}
+  \cond{extrema-triangle}{function = x^4 - 2m*x^2 + 1, triangle-shape = circumradius, value = 1}
+}
+\TEST{Monotony}{
+  \cond{monotonic}{function = x^3/3 - m*x^2 + (m + 2)*x, trend = increasing}
+  \cond{monotonic}{function = (m*x + 4)/(x + m), trend = decreasing}
+  \cond{monotonic}{function = (m*x + 4)/(x + m), trend = decreasing, domain = {(-infinity, 1)}}
+  \cond{monotonic}{function = x + m*sin(x), trend = increasing}
+}
+\TEST{Asymptotes}{
+  \cond{asymptotes}{function = (x - 1)/(x^2 - 2x + m), count = 2}
+  \cond{asymptotes}{function = (x + m)/(x^2 - 1), count = 1}
+  \cond{asymptote-area}{function = (2m*x + m)/(x - 1), value = 8}
+}
+\END

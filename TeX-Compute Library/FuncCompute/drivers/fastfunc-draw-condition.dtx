@@ -1,0 +1,113 @@
+% \iffalse meta-comment
+% Part of fastfunc. Typeset through fastfunc.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a condition}
+%
+% \cs{CalcDrawCondition} marks the values of the parameter on a line. A
+% full point belongs to the set, an empty one does not.
+%
+% \begin{function}{\fastfunc_condition_draw:}
+%   \begin{syntax}
+%     \cs{fastfunc_condition_draw:}
+%   \end{syntax}
+%   Called inside a read-only transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a condition}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastfunc>
+\seq_new:N \l_@@_ndraw_seq
+\fp_new:N \l_@@_ndraw_from_fp
+\fp_new:N \l_@@_ndraw_to_fp
+\cs_new_protected:Npn \fastfunc_condition_draw:
+  {
+    \seq_clear:N \l_@@_ndraw_seq
+    \tl_map_inline:en { \tc_object_item:n { _good } }
+      { \@@_ndraw_ends:nnnn ##1 }
+    \@@_ndraw_window:
+    \tc_draw_aspect:n { 0.16 }
+    \tc_draw_begin:e
+      {
+        \fp_use:N \l_@@_ndraw_from_fp , \fp_use:N \l_@@_ndraw_to_fp ,
+        -1 , 1
+      }
+    \tc_draw_axes_chart:n { x }
+    \tl_map_inline:en { \tc_object_item:n { _good } }
+      { \@@_ndraw_part:nnnn ##1 }
+    \tl_map_inline:en { \tc_object_item:n { _good } }
+      { \@@_ndraw_marks:nnnn ##1 }
+    \tc_draw_end:
+  }
+\cs_generate_variant:Nn \tl_map_inline:nn { e }
+\cs_new_protected:Npn \@@_ndraw_ends:nnnn #1#2#3#4
+  {
+    \clist_map_inline:nn { {#1} , {#2} }
+      {
+        \@@_if_finite:eT { \@@_const:n {##1} }
+          { \seq_put_right:Ne \l_@@_ndraw_seq { \@@_const:n {##1} } }
+      }
+  }
+% All ends with a quarter of their distance, at least one, on each side.
+\cs_new_protected:Npn \@@_ndraw_window:
+  {
+    \seq_if_empty:NT \l_@@_ndraw_seq
+      { \seq_put_right:Nn \l_@@_ndraw_seq { 0 } }
+    \fp_set:Nn \l_@@_ndraw_from_fp
+      { min( \seq_use:Nn \l_@@_ndraw_seq { , } ) }
+    \fp_set:Nn \l_@@_ndraw_to_fp
+      { max( \seq_use:Nn \l_@@_ndraw_seq { , } ) }
+    \fp_set:Nn \l_tmpa_fp
+      { max( 1 , ( \l_@@_ndraw_to_fp - \l_@@_ndraw_from_fp ) / 4 ) }
+    \fp_sub:Nn \l_@@_ndraw_from_fp { \l_tmpa_fp }
+    \fp_add:Nn \l_@@_ndraw_to_fp { \l_tmpa_fp }
+  }
+\cs_new:Npn \@@_ndraw_place:nn #1#2
+  {
+    \@@_if_finite:eTF { \@@_const:n {#1} } { \@@_const:n {#1} }
+      { \fp_use:N #2 }
+  }
+\cs_new_protected:Npn \@@_ndraw_part:nnnn #1#2#3#4
+  {
+    \str_if_eq:nnF {#1} {#2}
+      {
+        \tc_draw_path:ne { highlight }
+          {
+            ( \@@_ndraw_place:nn {#1} \l_@@_ndraw_from_fp , 0 ) ;
+            ( \@@_ndraw_place:nn {#2} \l_@@_ndraw_to_fp , 0 )
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ndraw_marks:nnnn #1#2#3#4
+  {
+    \@@_ndraw_mark:nn {#1} {#3}
+    \str_if_eq:nnF {#1} {#2} { \@@_ndraw_mark:nn {#2} {#4} }
+  }
+\cs_new_protected:Npn \@@_ndraw_mark:nn #1#2
+  {
+    \@@_if_finite:eT { \@@_const:n {#1} }
+      {
+        \str_if_eq:nnTF {#2} { 1 }
+          { \tc_draw_point:nen { point } { ( \@@_const:n {#1} , 0 ) } { } }
+          { \tc_draw_point:nen { vertex } { ( \@@_const:n {#1} , 0 ) } { } }
+        \tc_draw_label:nenn { label } { ( \@@_const:n {#1} , 0 ) } { below }
+          { $ \@@_ndraw_text:nnn #1 $ }
+      }
+  }
+\cs_new:Npn \@@_ndraw_text:nnn #1#2#3
+  {
+    \str_if_eq:nnTF {#1} { x }
+      { \@@_num:n {#2} } { \tc_tree_math:n { {#1} {#2} {#3} } }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

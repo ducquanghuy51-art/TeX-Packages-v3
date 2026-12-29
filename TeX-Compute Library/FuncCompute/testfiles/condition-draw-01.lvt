@@ -1,0 +1,26 @@
+% T1: Condition draw; messages raised here: not-solved
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage[draw]{fastfunc}
+\ExplSyntaxOn
+\tc_draw_trace:n { on }
+\ExplSyntaxOff
+\CalcSetup{ locale = en }
+\begin{document}
+\START
+\TEST{condition-draw-basic}{
+  \par
+  \CalcSolveCondition{id = g, kind = roots, function = x^3 - 3x, param = m, rhs = m, count = 3}
+  \CalcDrawCondition{ id = g }
+  \par
+}
+\TEST{condition-draw-not-solved}{
+  \CalcSetup{ on-error = warning }
+  \CalcDefineCondition{id = p, kind = extrema, function = x^3 - m*x, param = m}
+  \CalcDrawCondition{ id = p }
+}
+\END

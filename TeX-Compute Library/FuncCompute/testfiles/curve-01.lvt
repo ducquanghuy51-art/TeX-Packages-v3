@@ -4,7 +4,7 @@
 \usepackage{fastfunc}
 \CalcSetup{ locale = en , on-error = warning }
 \ExplSyntaxOn
-\NewDocumentCommand \show { m m }
+\NewDocumentCommand \tellfields { m m }
   {
     \clist_map_inline:nn {#2}
       { \TYPE { ~~ ##1 :~ \tc_store_item:nn {#1} {##1} } }
@@ -13,7 +13,7 @@
   {
     \CalcSolveCurve { id = c , #1 }
     \TYPE { \tl_to_str:n {#1} }
-    \show { c }
+    \tellfields { c }
       { conic-type, center, foci, vertices, axes, eccentricity, slope, analysis, period }
     \TYPE { ~~ path :~ \str_range:enn { \tc_store_item:nn { c } { path } } { 1 } { 60 } }
   }
@@ -22,7 +22,7 @@
   {
     \CalcSolveODE { id = d , #1 }
     \TYPE { \tl_to_str:n {#1} }
-    \show { d } { points, final-value, status }
+    \tellfields { d } { points, final-value, status }
   }
 \ExplSyntaxOff
 \begin{document}

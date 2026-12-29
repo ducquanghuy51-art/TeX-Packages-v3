@@ -1,0 +1,407 @@
+% \iffalse meta-comment
+% Part of fastfunc. Typeset through fastfunc.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Kinds of conditions}
+%
+% See the section on conditions.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Kinds of conditions}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastfunc>
+% The wanted number of roots, of extrema or of asymptotes.
+\cs_new_protected:Npn \@@_cd_wanted:
+  {
+    \tl_set:Ne \l_@@_cd_want_tl { \tc_object_item:n { count } }
+    \tl_if_empty:NT \l_@@_cd_want_tl { \tl_set:Nn \l_@@_cd_want_tl { any } }
+  }
+\cs_new_protected:Npn \@@_cd_roots:
+  {
+    \@@_item:nN { rhs } \l_@@_cd_text_tl
+    \tl_if_empty:NF \l_@@_cd_text_tl { \@@_cd_minus: }
+    \@@_cd_roots_run:
+  }
+\cs_new_protected:Npn \@@_cd_roots_run:
+  {
+    \@@_cd_wanted:
+    \tc_object_if_ok:T { \@@_cd_each:n { \@@_cd_places:n {##1} } }
+    \@@_cd_run:N \@@_cd_count_roots:
+  }
+\cs_new_protected:Npn \@@_cd_count_roots:
+  {
+    \@@_roots:
+    \tl_set:Ne \l_@@_cd_value_tl { \seq_count:N \l_@@_roots_seq }
+  }
+% Takes the other side of the equation from every piece.
+\cs_new_protected:Npn \@@_cd_minus:
+  {
+    \regex_replace_once:nnN { \A \s* y \s* = } { } \l_@@_cd_text_tl
+    \@@_cd_read:VN \l_@@_cd_text_tl \l_@@_cd_good_seq
+    \tc_object_if_ok:T
+      {
+        \int_compare:nNnTF { \seq_count:N \l_@@_cd_good_seq } = { 1 }
+          {
+            \tl_set:Ne \l_@@_cd_tl
+              {
+                \exp_last_unbraced:Ne \use_i:nnnnnn
+                  { \seq_item:Nn \l_@@_cd_good_seq { 1 } }
+              }
+            \seq_clear:N \l_@@_fun_seq
+            \seq_map_inline:Nn \l_@@_cd_fun_seq { \@@_cd_minus:nnnnnn ##1 }
+            \seq_set_eq:NN \l_@@_cd_fun_seq \l_@@_fun_seq
+          }
+          { \@@_bad:Vn \l_@@_cd_text_tl { one-formula } }
+      }
+  }
+\cs_new_protected:Npn \@@_cd_minus:nnnnnn #1#2#3#4#5#6
+  {
+    \tl_set:Ne \l_@@_cd_part_tl
+      {
+        {a} { \exp_not:n {#1} }
+        { {m} { {n}{-1}{1} } { \exp_not:V \l_@@_cd_tl } }
+      }
+    \@@_fun_put:Vnnnn \l_@@_cd_part_tl {#3} {#4} {#5} {#6}
+  }
+\cs_new_protected:Npn \@@_cd_linemeets:
+  {
+    \@@_item:nN { line } \l_@@_cd_text_tl
+    \@@_cd_minus:
+    \@@_cd_roots_run:
+  }
+%    \end{macrocode}
+%
+% \subsection{Extrema and monotony}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_cd_slopes:
+  {
+    \tc_object_if_ok:T
+      { \@@_cd_each:n { \@@_cd_places:e { \tc_tree_diff:nn {##1} { x } } } }
+  }
+\cs_new_protected:Npn \@@_cd_extrema:
+  {
+    \@@_cd_wanted:
+    \@@_cd_slopes:
+    \@@_cd_run:N \@@_cd_count_extrema:
+  }
+\cs_new_protected:Npn \@@_cd_tops:
+  {
+    \@@_cells:nN { 1 } \l_@@_slope_seq
+    \@@_turns:NN \l_@@_slope_seq \l_@@_tops_seq
+  }
+\cs_new_protected:Npn \@@_cd_count_extrema:
+  {
+    \@@_cd_tops:
+    \tl_set:Ne \l_@@_cd_value_tl { \seq_count:N \l_@@_tops_seq }
+  }
+\cs_new_protected:Npn \@@_cd_monotonic:
+  {
+    \tl_set:Ne \l_@@_cd_want_tl { \tc_object_item:n { trend } }
+    \tl_if_empty:NT \l_@@_cd_want_tl
+      { \tl_set:Nn \l_@@_cd_want_tl { increasing } }
+    \@@_cd_slopes:
+    \tc_object_if_ok:T { \@@_cd_each:n { \@@_cd_gaps:n {##1} } }
+    \@@_cd_run:N \@@_cd_trend:
+  }
+% The places where the denominator meets an end of the domain.
+\cs_new_protected:Npn \@@_cd_gaps:n #1
+  {
+    \tl_set:Ne \l_@@_cd_low_tl { \tl_item:en { \@@_nd:n {#1} } { 2 } }
+    \tl_if_empty:NF \l_@@_cd_low_tl
+      {
+        \exp_args:NV \tc_tree_if_has:nnT \l_@@_cd_low_tl { x }
+          { \@@_cd_places:V \l_@@_cd_low_tl }
+      }
+  }
+\cs_generate_variant:Nn \tl_item:nn { e }
+% On a given domain the function must have a value everywhere.
+\cs_new_protected:Npn \@@_cd_trend:
+  {
+    \@@_cells:nN { 1 } \l_@@_slope_seq
+    \tl_clear:N \l_@@_cd_value_tl
+    \seq_map_inline:Nn \l_@@_slope_seq { \@@_cd_trend:nnnnnn ##1 }
+    \bool_lazy_and:nnT
+      { ! \seq_if_empty_p:N \l_@@_keep_dom_seq }
+      { ! \int_compare_p:nNn
+            { \seq_count:N \l_@@_where_seq }
+            = { \seq_count:N \l_@@_keep_dom_seq } }
+      { \tl_set:Nn \l_@@_cd_value_tl { neither } }
+    \tl_if_empty:NT \l_@@_cd_value_tl
+      { \tl_set:Nn \l_@@_cd_value_tl { neither } }
+  }
+\cs_new_protected:Npn \@@_cd_trend:nnnnnn #1#2#3#4#5#6
+  {
+    \str_if_eq:nnF {#2} {#3}
+      {
+        \tl_set:Ne \l_@@_cd_tl
+          {
+            \int_case:nnF {#1} { { 1 } { increasing } { -1 } { decreasing } }
+              { constant }
+          }
+        \tl_if_empty:NTF \l_@@_cd_value_tl
+          { \tl_set_eq:NN \l_@@_cd_value_tl \l_@@_cd_tl }
+          {
+            \str_if_eq:VVF \l_@@_cd_value_tl \l_@@_cd_tl
+              { \tl_set:Nn \l_@@_cd_value_tl { neither } }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Places of the extrema}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_cd_extremaposition:
+  {
+    \tl_set:Ne \l_@@_cd_want_tl { \tc_object_item:n { extrema-sides } }
+    \@@_cd_slopes:
+    \tc_object_if_ok:T
+      {
+        \@@_cd_each:n
+          {
+            \@@_cd_add:e
+              {
+                \exp_args:Ne \tc_tree_subst:nnn { \tc_tree_diff:nn {##1} { x } }
+                  { x } { {n}{0}{1} }
+              }
+          }
+      }
+    \@@_cd_run:N \@@_cd_sides:
+  }
+\cs_new_protected:Npn \@@_cd_sides:
+  {
+    \@@_cd_tops:
+    \tl_set:Nn \l_@@_cd_value_tl { other }
+    \int_compare:nNnT { \seq_count:N \l_@@_tops_seq } = { 2 }
+      {
+        \tl_set:Ne \l_@@_cd_value_tl
+          { \@@_cd_side:n { 1 } \@@_cd_side:n { 2 } }
+        \tl_set:Ne \l_@@_cd_value_tl
+          {
+            \str_case:VnF \l_@@_cd_value_tl
+              {
+                { ++ } { both-positive } { -- } { both-negative }
+                { -+ } { opposite }
+              }
+              { other }
+          }
+      }
+  }
+\cs_new:Npn \@@_cd_top:n #1
+  {
+    \@@_const:e
+      {
+        \exp_last_unbraced:Ne \use_i:nnn { \seq_item:Nn \l_@@_tops_seq {#1} }
+      }
+  }
+\cs_new:Npn \@@_cd_side:n #1
+  {
+    \fp_compare:nNnTF { \@@_cd_top:n {#1} } > { 1e-9 } { + }
+      { \fp_compare:nNnTF { \@@_cd_top:n {#1} } < { -1e-9 } { - } { 0 } }
+  }
+% The coefficients of the numerator of the slope give an equation.
+\cs_new_protected:Npn \@@_cd_extremarelation:
+  {
+    \@@_cd_amount:
+    \tc_object_if_ok:T
+      {
+        \@@_cd_one:n { \tc_tree_diff:nn {##1} { x } }
+        \int_compare:nNnTF { \seq_count:N \l_@@_cd_coef_seq } = { 3 }
+          {
+            \str_if_eq:eeTF { \tc_object_item:n { relation } } { distance }
+              { \@@_cd_formula:n { B^2 - 4*A*C - S^2*A^2 } }
+              { \@@_cd_formula:n { B^2 - 2*A*C - S*A^2 } }
+          }
+          { \@@_bad:Vn \l_@@_fn_text_tl { two-extrema } }
+      }
+    \@@_cd_run:N \@@_cd_relation:
+  }
+% The number of |value|, and |yes| as the wanted case.
+\cs_new_protected:Npn \@@_cd_amount:
+  {
+    \tl_set:Nn \l_@@_cd_want_tl { yes }
+    \@@_item:nN { value } \l_@@_cd_text_tl
+    \tl_set:Nn \l_@@_cd_known_tl { {n}{0}{1} }
+    \tl_if_empty:NF \l_@@_cd_text_tl
+      { \@@_number:VN \l_@@_cd_text_tl \l_@@_cd_known_tl }
+  }
+% The coefficients of the numerator of |#1|, made from the first piece.
+\cs_new_protected:Npn \@@_cd_one:n #1
+  {
+    \cs_set:Npn \@@_cd_make:n ##1 {#1}
+    \tl_set:Ne \l_@@_cd_tl
+      {
+        \exp_last_unbraced:Ne \use_ii:nnnnnn
+          { \seq_item:Nn \l_@@_cd_fun_seq { 1 } }
+      }
+    \tl_set:Ne \l_@@_cd_tl { \exp_args:NV \@@_cd_make:n \l_@@_cd_tl }
+    \tl_set:Ne \l_@@_cd_top_tl { \exp_args:NV \@@_nd:n \l_@@_cd_tl }
+    \seq_clear:N \l_@@_cd_coef_seq
+    \tl_if_empty:eF { \tl_item:Nn \l_@@_cd_top_tl { 1 } }
+      { \@@_coefs:e { \tl_item:Nn \l_@@_cd_top_tl { 1 } } }
+  }
+\cs_new:Npn \@@_cd_make:n #1 { }
+\cs_new_protected:Npn \@@_cd_relation:
+  {
+    \@@_cd_tops:
+    \tl_set:Nn \l_@@_cd_value_tl { no }
+    \int_compare:nNnT { \seq_count:N \l_@@_tops_seq } = { 2 }
+      {
+        \@@_cd_yes:n
+          {
+            \str_if_eq:eeTF { \tc_object_item:n { relation } } { distance }
+              { abs( \@@_cd_top:n { 1 } - ( \@@_cd_top:n { 2 } ) ) }
+              { ( \@@_cd_top:n { 1 } )^2 + ( \@@_cd_top:n { 2 } )^2 }
+            - ( \@@_const:V \l_@@_cd_known_tl )
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_cd_yes:n #1
+  {
+    \fp_compare:nNnT { abs( #1 ) } < { 1e-6 }
+      { \tl_set:Nn \l_@@_cd_value_tl { yes } }
+  }
+% For $ax^4+bx^2+c$ the three points make a triangle with the apex on the
+% axis. Its base is $2\sqrt{-b/2a}$ and its height $b^2/4|a|$.
+\cs_new_protected:Npn \@@_cd_extrematriangle:
+  {
+    \@@_cd_amount:
+    \tc_object_if_ok:T
+      {
+        \@@_cd_one:n { ##1 }
+        \bool_lazy_and:nnTF
+          { \int_compare_p:nNn { \seq_count:N \l_@@_cd_coef_seq } = { 5 } }
+          { \@@_cd_even_p: }
+          { \@@_cd_triangle: }
+          { \@@_bad:Vn \l_@@_fn_text_tl { even-quartic } }
+      }
+    \@@_cd_run:N \@@_cd_three:
+  }
+\prg_new_conditional:Npnn \@@_cd_even: { p }
+  {
+    \str_if_eq:eeTF
+      {
+        \seq_item:Nn \l_@@_cd_coef_seq { 2 }
+        \seq_item:Nn \l_@@_cd_coef_seq { 4 }
+      }
+      { {n}{0}{1} {n}{0}{1} }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_new_protected:Npn \@@_cd_triangle:
+  {
+    \str_case:en { \tc_object_item:n { triangle-shape } }
+      {
+        { right-isosceles } { \@@_cd_formula:n { C^3 + 8*A } }
+        { equilateral } { \@@_cd_formula:n { C^3 + 24*A } }
+        { area } { \@@_cd_formula:n { 32*A^3*S^2 + C^5 } }
+        { circumradius }
+          { \@@_cd_formula:n { 64*A^2*C^2*S^2 - (C^3 - 8*A)^2 } }
+        { angle }
+          {
+            \tl_set:Ne \l_@@_cd_known_tl
+              {
+                \exp_args:Nne \tc_tree_fn:nn { cos }
+                  {
+                    \@@_t_mul:nn { \exp_not:V \l_@@_cd_known_tl }
+                      { \tc_tree_div:nn { {k}{pi}{ } } { {n}{180}{1} } }
+                  }
+              }
+            \@@_cd_formula:n { (1 - S)*C^3 + 8*(1 + S)*A }
+          }
+      }
+  }
+% The formulas also hold for other signs, so the three points are counted.
+\cs_new_protected:Npn \@@_cd_three:
+  {
+    \@@_cd_tops:
+    \tl_set:Nn \l_@@_cd_value_tl { no }
+    \int_compare:nNnT { \seq_count:N \l_@@_tops_seq } = { 3 }
+      { \@@_cd_at_mark: }
+  }
+% Only the marks themselves fulfil an equation.
+\cs_new_protected:Npn \@@_cd_at_mark:
+  {
+    \seq_map_inline:Nn \l_@@_cd_mark_seq
+      {
+        \str_if_eq:eeT { \use_ii:nn ##1 } { \exp_not:V \l_@@_cd_now_tl }
+          { \tl_set:Nn \l_@@_cd_value_tl { yes } }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Asymptotes}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_cd_asymptotes:
+  {
+    \@@_cd_wanted:
+    \tc_object_if_ok:T { \@@_cd_each:n { \@@_cd_poles:n {##1} } }
+    \@@_cd_run:N \@@_cd_count_poles:
+  }
+% The denominator, and the numerator at its roots.
+\cs_new_protected:Npn \@@_cd_poles:n #1
+  {
+    \tl_set:Ne \l_@@_cd_top_tl { \@@_nd:n {#1} }
+    \tl_set:Ne \l_@@_cd_low_tl { \tl_item:Nn \l_@@_cd_top_tl { 2 } }
+    \tl_set:Ne \l_@@_cd_top_tl { \tl_item:Nn \l_@@_cd_top_tl { 1 } }
+    \tl_if_empty:NTF \l_@@_cd_low_tl
+      { \@@_bad:Vn \l_@@_fn_text_tl { quotient } }
+      { \@@_cd_common: }
+  }
+\cs_new_protected:Npn \@@_cd_count_poles:
+  {
+    \@@_asymptotes:
+    \int_zero:N \l_@@_cd_int
+    \seq_map_inline:Nn \l_@@_lines_seq
+      {
+        \str_if_eq:eeT { \tl_head:n {##1} } { v }
+          { \int_incr:N \l_@@_cd_int }
+      }
+    \tl_set:Ne \l_@@_cd_value_tl { \int_use:N \l_@@_cd_int }
+  }
+% The two asymptotes and the axes bound a rectangle.
+\cs_new_protected:Npn \@@_cd_asymptotearea:
+  {
+    \@@_cd_amount:
+    \tc_object_if_ok:T
+      {
+        \@@_cd_one:n { ##1 }
+        \seq_set_eq:NN \l_@@_cd_good_seq \l_@@_cd_coef_seq
+        \tl_if_empty:eF { \tl_item:Nn \l_@@_cd_top_tl { 2 } }
+          { \@@_coefs:e { \tl_item:Nn \l_@@_cd_top_tl { 2 } } }
+        \bool_lazy_and:nnTF
+          { \int_compare_p:nNn { \seq_count:N \l_@@_cd_good_seq } < { 3 } }
+          { \int_compare_p:nNn { \seq_count:N \l_@@_cd_coef_seq } = { 2 } }
+          { \@@_cd_rectangle: }
+          { \@@_bad:Vn \l_@@_fn_text_tl { linear-quotient } }
+      }
+    \@@_cd_run:N \@@_cd_corner:
+  }
+\cs_new_protected:Npn \@@_cd_rectangle:
+  {
+    \int_compare:nNnT { \seq_count:N \l_@@_cd_good_seq } = { 1 }
+      { \seq_put_right:Nn \l_@@_cd_good_seq { {n}{0}{1} } }
+    \seq_concat:NNN \l_@@_cd_coef_seq \l_@@_cd_good_seq \l_@@_cd_coef_seq
+    \@@_cd_formula:n { C^2*B^2 - S^2*A^4 }
+    \@@_cd_formula:n { A }
+    \@@_cd_formula:n { A*D - B*C }
+  }
+\cs_new_protected:Npn \@@_cd_corner:
+  {
+    \@@_asymptotes:
+    \tl_set:Nn \l_@@_cd_value_tl { no }
+    \int_compare:nNnT { \seq_count:N \l_@@_lines_seq } = { 2 }
+      { \@@_cd_at_mark: }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

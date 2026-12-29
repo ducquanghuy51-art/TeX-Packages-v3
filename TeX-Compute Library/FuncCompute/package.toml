@@ -2,7 +2,7 @@ name      = "fastfunc"
 prefix    = "Calc"
 meaning   = "Hàm số, giải tích, đường cong và phương trình vi phân thường"
 draw      = true
-shared    = ["poly", "solve", "zeros", "domain", "limit", "read", "study", "traits", "fields", "build", "primitive", "inside", "points", "integral", "measure", "along", "conic", "trace"]
+shared    = ["poly", "solve", "zeros", "domain", "limit", "read", "study", "traits", "fields", "build", "primitive", "inside", "points", "integral", "measure", "along", "conic", "trace", "critical", "kinds"]
 tolerance = 1e-6
 
 [objects.Function]
@@ -95,3 +95,26 @@ order_example = { eq = "{y' = y}", initial = "{(0, 1)}", upper = "1", step-size 
 
 [objects.ODE.choices]
 method = ["euler", "rk4"]
+
+[objects.Condition]
+module  = "condition"
+meaning = "Điều kiện của tham số để hàm có tính chất cho trước"
+by      = "kind"
+own     = ["domain", "line", "count", "value"]
+input   = ["kind", "function", "param", "rhs", "count", "domain", "trend", "line", "extrema-sides", "relation", "triangle-shape", "value", "params", "var"]
+solve   = { keys = [], fields = { condition = "text", intervals = "text", cases = "list<text>" } }
+draw    = { keys = [], reads = ["intervals"] }
+limits  = {}
+uses    = []
+order_example = { kind = "roots", function = "x^3 - 3x", param = "m", rhs = "m", count = "3" }
+
+[objects.Condition.forms]
+roots = "function, param ; rhs, count, domain, params, var"
+extrema = "function, param ; count, domain, params, var"
+monotonic = "function, param ; trend, domain, params, var"
+line-meets = "function, param, line ; count, domain, params, var"
+extrema-position = "function, param, extrema-sides ; params, var"
+extrema-relation = "function, param, relation, value ; params, var"
+extrema-triangle = "function, param, triangle-shape ; value, params, var"
+asymptotes = "function, param ; count, params, var"
+asymptote-area = "function, param, value ; params, var"

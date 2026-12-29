@@ -26,16 +26,20 @@
 \DocInput{fastfunc-along.dtx}
 \DocInput{fastfunc-conic.dtx}
 \DocInput{fastfunc-trace.dtx}
+\DocInput{fastfunc-critical.dtx}
+\DocInput{fastfunc-kinds.dtx}
 \DocInput{fastfunc-function.dtx}
 \DocInput{fastfunc-calculus.dtx}
 \DocInput{fastfunc-curve.dtx}
 \DocInput{fastfunc-ode.dtx}
+\DocInput{fastfunc-condition.dtx}
 \DocInput{fastfunc-api.dtx}
 \DocInput{fastfunc-draw.dtx}
 \DocInput{fastfunc-draw-function.dtx}
 \DocInput{fastfunc-draw-calculus.dtx}
 \DocInput{fastfunc-draw-curve.dtx}
 \DocInput{fastfunc-draw-ode.dtx}
+\DocInput{fastfunc-draw-condition.dtx}
 \end{document}
 %</driver>
 % \fi
@@ -68,6 +72,9 @@
 % Command & Group & Keys \\
 % \cs{CalcSolveODE} & N3 & id!, eq, initial, upper, step-size, method, params, var, limit, locale, on-error, preset \\
 % \cs{CalcDrawODE} & N5 & id!, theme, style, locale, on-error, preset \\
+% \cs{CalcDefineCondition} & N2 & id!, kind, function, param, rhs, count, domain, trend, line, extrema-sides, relation, triangle-shape, value, params, var, locale, on-error, preset \\
+% \cs{CalcSolveCondition} & N3 & id!, kind, function, param, rhs, count, domain, trend, line, extrema-sides, relation, triangle-shape, value, params, var, limit, locale, on-error, preset \\
+% \cs{CalcDrawCondition} & N5 & id, kind, function, param, rhs, count, domain, trend, line, extrema-sides, relation, triangle-shape, value, params, var, theme, style, locale, on-error, preset \\
 % \end{tabular}}\par\medskip
 %
 % \section{Keys}
@@ -78,9 +85,11 @@
 % between & text &  & Hai đồ thị giới hạn hình phẳng, hoặc một đồ thị và trục Ox \\
 % change & text &  & Đồ thị mới viết theo f, ví dụ f(x-1)+2 \\
 % compose & text &  & Các hàm lồng nhau, hàm ngoài viết trước \\
+% count & int & 2 & Số lượng: biến cố (2 hoặc 3), hoặc số vạch, số cung của dấu \\
 % domain & choice & real & Miền giá trị của biến tối ưu \\
 % eq & list<text> &  & Danh sách phương trình tuyến tính \\
 % expr & text &  & Biểu thức đại số \\
+% extrema-sides & choice &  & Hoành độ hai cực trị so với 0 \\
 % function & text &  & Hàm số: tên một hàm đã khai, hoặc biểu thức viết thẳng \\
 % goal & choice & both & Mục tiêu tối ưu \\
 % id & id &  & Tên đối tượng \\
@@ -88,39 +97,47 @@
 % integral-of & text &  & Hàm dưới dấu tích phân, cận trên là biến \\
 % interpolation & choice &  & Cách nối các điểm: đoạn thẳng hoặc đường bậc ba trơn \\
 % inverse-of & text &  & Hàm cần lấy hàm ngược \\
+% kind & choice &  & Loại; mỗi đối tượng có danh sách riêng \\
 % limit & int &  & Nâng giới hạn đầu vào có chủ ý (theo đối tượng) \\
-% locale & choice & vi & Ngôn ngữ hiển thị và thông báo \\
-% lower & text &  & Cận dưới \\
-% method & choice &  & Phương pháp giải (theo đối tượng) \\
-% on-error & choice & error & Cách xử lý khi gặp lỗi \\
+% line & obj<Line> &  & Đường thẳng cần xét \\
 % \end{tabular}}\par\medskip
 %
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
 % Key & Type & Default & Meaning \\
+% locale & choice & vi & Ngôn ngữ hiển thị và thông báo \\
+% lower & text &  & Cận dưới \\
+% method & choice &  & Phương pháp giải (theo đối tượng) \\
+% on-error & choice & error & Cách xử lý khi gặp lỗi \\
 % op & choice &  & Phép toán cần thực hiện \\
 % order & choice & desc & Thứ tự sắp xếp các hạng tử, hoặc bậc của đa thức Taylor \\
+% param & text &  & Tên tham số \\
 % params & text &  & Giá trị của các chữ khác biến, dạng tên: giá trị \\
 % pieces & text &  & Các khúc của hàm, mỗi khúc là biểu thức: điều kiện \\
 % points & list<point> &  & Danh sách điểm cần kiểm tra \\
 % preset & text &  & Tên bộ thiết lập khóa đặt trước \\
 % r-expr & text &  & Bán kính theo góc trong tọa độ cực \\
+% relation & choice &  & Hệ thức giữa hoành độ hai cực trị \\
+% rhs & text &  & Vế phải của phương trình, có thể chứa tham số \\
 % sample & choice &  & Chỗ lấy chiều cao của mỗi dải \\
 % side & choice &  & Phía: trong, ngoài, trái, phải \\
 % slices & int &  & Số lát cắt \\
 % slope & real &  & Hệ số góc \\
 % slopes & text &  & Hệ số góc ở điểm đầu và điểm cuối \\
 % start-value & text &  & Giá trị tại cận dưới \\
+% \end{tabular}}\par\medskip
+%
+% {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
+% Key & Type & Default & Meaning \\
 % step-size & real &  & Bước tính số cho PTVP \\
 % steps & int &  & Số bước chia \\
 % style & map<text> &  & Ghi đè kiểu theo vai trò: {vai-trò = {khóa TikZ}} \\
 % theme & text &  & Tên theme dùng khi vẽ \\
 % through & list<obj> &  & Điểm phải đi qua \\
+% trend & choice &  & Chiều biến thiên cần có \\
+% triangle-shape & choice &  & Tam giác tạo bởi ba điểm cực trị \\
 % upper & text &  & Cận trên \\
+% value & real &  & Giá trị đã biết \\
 % var & text & X & Tên biến hoặc biến ngẫu nhiên \\
-% \end{tabular}}\par\medskip
-%
-% {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
-% Key & Type & Default & Meaning \\
 % x-expr & expr &  & Biểu thức tọa độ x(t) \\
 % y-expr & expr &  & Biểu thức tọa độ y(t) \\
 % \end{tabular}}\par\medskip
@@ -200,6 +217,14 @@
 % status & text & \cs{CalcSolveODE} \\
 % \end{tabular}}
 %
+% \subsection*{Condition}
+% {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
+% Field & Type & Written by \\
+% condition & text & \cs{CalcSolveCondition} \\
+% intervals & text & \cs{CalcSolveCondition} \\
+% cases & list<text> & \cs{CalcSolveCondition} \\
+% \end{tabular}}
+%
 % \section{Messages}
 % \begin{tabular}{ll}
 % Message & Description \\
@@ -248,10 +273,13 @@
 \file_input:n { fastfunc-along.code.tex }
 \file_input:n { fastfunc-conic.code.tex }
 \file_input:n { fastfunc-trace.code.tex }
+\file_input:n { fastfunc-critical.code.tex }
+\file_input:n { fastfunc-kinds.code.tex }
 \file_input:n { fastfunc-function.code.tex }
 \file_input:n { fastfunc-calculus.code.tex }
 \file_input:n { fastfunc-curve.code.tex }
 \file_input:n { fastfunc-ode.code.tex }
+\file_input:n { fastfunc-condition.code.tex }
 \file_input:n { fastfunc-api.code.tex }
 \bool_if:NT \g_@@_draw_bool
   { \file_input:n { fastfunc-draw.code.tex } }
