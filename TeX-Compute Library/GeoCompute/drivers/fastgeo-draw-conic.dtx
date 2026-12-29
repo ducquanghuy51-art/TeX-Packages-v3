@@ -6,7 +6,8 @@
 %
 % \section{Drawing a Conic}
 %
-% \cs{GeoDrawConic} draws a conic section sketch on the plane.
+% \cs{GeoDrawConic} draws the curve. Alone, it also shows the axes or the
+% asymptotes, the centre, the foci and the directrix of a parabola.
 %
 % \begin{function}{\fastgeo_conic_draw:}
 %   \begin{syntax}
@@ -27,62 +28,257 @@
 \tl_new:N \l_@@_ndr_tl
 \fp_new:N \l_@@_ndr_x_fp
 \fp_new:N \l_@@_ndr_y_fp
+\fp_new:N \l_@@_ndr_c_fp
+\fp_new:N \l_@@_ndr_s_fp
 \cs_new_protected:Npn \fastgeo_conic_draw:
   {
-    \@@_cn_read:
-    \fp_set:Nn \l_@@_ndr_x_fp { \@@_px:n { 1 } }
-    \fp_set:Nn \l_@@_ndr_y_fp { \@@_py:n { 1 } }
+    \@@_view_setup:
+    \@@_view_self:
+    \@@_ob_to_conic:
     \@@_view_start:
-    \@@_view_add:nn { \l_@@_ndr_x_fp - \l_@@_cn_p_fp }
-      { \l_@@_ndr_y_fp - \l_@@_cn_q_fp }
-    \@@_view_add:nn { \l_@@_ndr_x_fp + \l_@@_cn_p_fp }
-      { \l_@@_ndr_y_fp + \l_@@_cn_q_fp }
+    \@@_ndr_room:
     \@@_view_open:
-    \@@_ndr_axes:
-    \tl_clear:N \l_@@_ndr_tl
-    \int_step_function:nnnN { 0 } { 4 } { 356 } \@@_ndr_add:n
-    \tc_draw_polygon:ne { curve } { \l_@@_ndr_tl }
-    \@@_view_dot:nn { \l_@@_ndr_x_fp } { \l_@@_ndr_y_fp }
-    \@@_view_tag:nnnnn { \l_@@_ndr_x_fp } { \l_@@_ndr_y_fp }
-      { 0.7 } { 0.7 } { $I$ }
-    \fp_compare:nNnT \l_@@_cn_c_fp > { 0 }
-      {
-        \@@_points:n { foci }
-        \@@_ndr_focus:n { 1 }
-        \@@_ndr_focus:n { 2 }
-      }
+    \tc_key_get:nN { fill } \l_@@_view_tl
+    \bool_lazy_and:nnT
+      { \int_compare_p:nNn \l_@@_cs_k_int = { 0 } }
+      { \str_if_eq_p:Vn \l_@@_view_tl { true } }
+      { \@@_ndr_curve:n { plot.region } }
+    \bool_if:NF \l_@@_view_bare_bool { \@@_ndr_axes: }
+    \@@_ndr_curve:n { curve }
+    \bool_if:NT \l_@@_view_label_bool { \@@_ndr_points: }
     \tc_draw_end:
   }
-% A point every four degrees.
-\cs_new_protected:Npn \@@_ndr_add:n #1
+\cs_new_protected:Npn \@@_ndr_add:nn #1#2
+  { \@@_view_add:nn { \@@_cs_px:nn {#1} {#2} } { \@@_cs_py:nn {#1} {#2} } }
+% An ellipse fits its box. A branch without end is shown up to about two
+% lengths from the vertex.
+\cs_new_protected:Npn \@@_ndr_room:
+  {
+    \int_case:nn \l_@@_cs_k_int
+      {
+        { 0 } { \@@_ndr_room_ellipse: }
+        { 1 }
+          {
+            \clist_map_inline:nn { 1 , -1 }
+              {
+                \@@_ndr_add:nn { ##1 * 2.2 * \l_@@_cs_p_fp }
+                  { 1.96 * \l_@@_cs_q_fp }
+                \@@_ndr_add:nn { ##1 * 2.2 * \l_@@_cs_p_fp }
+                  { -1.96 * \l_@@_cs_q_fp }
+              }
+          }
+        { 2 }
+          {
+            \@@_ndr_add:nn { - \l_@@_cs_p_fp / 2 } { 0 }
+            \@@_ndr_add:nn { 2.42 * \l_@@_cs_p_fp } { 2.2 * \l_@@_cs_p_fp }
+            \@@_ndr_add:nn { 2.42 * \l_@@_cs_p_fp } { -2.2 * \l_@@_cs_p_fp }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ndr_room_ellipse:
+  {
+    \fp_set:Nn \l_@@_ndr_x_fp
+      {
+        sqrt ( ( \l_@@_cs_p_fp * \l_@@_cs_u_fp ) ^ 2
+          + ( \l_@@_cs_q_fp * \l_@@_cs_v_fp ) ^ 2 )
+      }
+    \fp_set:Nn \l_@@_ndr_y_fp
+      {
+        sqrt ( ( \l_@@_cs_p_fp * \l_@@_cs_v_fp ) ^ 2
+          + ( \l_@@_cs_q_fp * \l_@@_cs_u_fp ) ^ 2 )
+      }
+    \@@_view_add:nn { \l_@@_cs_x_fp - \l_@@_ndr_x_fp }
+      { \l_@@_cs_y_fp - \l_@@_ndr_y_fp }
+    \@@_view_add:nn { \l_@@_cs_x_fp + \l_@@_ndr_x_fp }
+      { \l_@@_cs_y_fp + \l_@@_ndr_y_fp }
+  }
+%    \end{macrocode}
+%
+% \subsection{The curve}
+%
+% An ellipse has a point every four degrees. The other curves go on until
+% they have left the window, whose reach from the centre is |s|.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ndr_curve:n #1
+  {
+    \fp_set:Nn \l_@@_ndr_s_fp
+      {
+        \l_@@_view_xb_fp - \l_@@_view_xa_fp
+        + \l_@@_view_yb_fp - \l_@@_view_ya_fp
+        + abs ( 2 * \l_@@_cs_x_fp - \l_@@_view_xa_fp - \l_@@_view_xb_fp )
+        + abs ( 2 * \l_@@_cs_y_fp - \l_@@_view_ya_fp - \l_@@_view_yb_fp )
+      }
+    \int_case:nn \l_@@_cs_k_int
+      {
+        { 0 }
+          {
+            \tl_clear:N \l_@@_ndr_tl
+            \int_step_function:nnnN { 0 } { 4 } { 356 } \@@_ndr_ellipse:n
+            \tc_draw_polygon:ne {#1} { \l_@@_ndr_tl }
+          }
+        { 1 }
+          {
+            \fp_set:Nn \l_@@_ndr_c_fp
+              { ln ( 2 * \l_@@_ndr_s_fp / \l_@@_cs_p_fp + 2 ) / 24 }
+            \@@_ndr_path:nn {#1} { 1 }
+            \@@_ndr_path:nn {#1} { -1 }
+          }
+        { 2 }
+          {
+            \fp_set:Nn \l_@@_ndr_c_fp
+              { sqrt ( 2 * \l_@@_cs_p_fp * \l_@@_ndr_s_fp ) / 24 }
+            \@@_ndr_path:nn {#1} { 0 }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ndr_put:nn #1#2
   {
     \tl_put_right:Ne \l_@@_ndr_tl
-      {
-        \@@_pair:nn
-          { \l_@@_ndr_x_fp + \l_@@_cn_p_fp * cosd ( #1 ) }
-          { \l_@@_ndr_y_fp + \l_@@_cn_q_fp * sind ( #1 ) }
-        ;
-      }
+      { \@@_pair:nn { \@@_cs_px:nn {#1} {#2} } { \@@_cs_py:nn {#1} {#2} } ; }
   }
+\cs_new_protected:Npn \@@_ndr_ellipse:n #1
+  {
+    \@@_ndr_put:nn { \l_@@_cs_p_fp * cosd ( #1 ) }
+      { \l_@@_cs_q_fp * sind ( #1 ) }
+  }
+% The side |#2| is $1$ or $-1$ for a branch of a hyperbola, $0$ for a
+% parabola.
+\cs_new_protected:Npn \@@_ndr_path:nn #1#2
+  {
+    \tl_clear:N \l_@@_ndr_tl
+    \int_step_inline:nnn { -24 } { 24 }
+      {
+        \int_compare:nNnTF {#2} = { 0 }
+          {
+            \@@_ndr_put:nn
+              { ( ##1 * \l_@@_ndr_c_fp ) ^ 2 / 2 / \l_@@_cs_p_fp }
+              { ##1 * \l_@@_ndr_c_fp }
+          }
+          {
+            \fp_set:Nn \l_@@_ndr_x_fp { exp ( ##1 * \l_@@_ndr_c_fp ) }
+            \@@_ndr_put:nn
+              {
+                #2 * \l_@@_cs_p_fp
+                * ( \l_@@_ndr_x_fp + 1 / \l_@@_ndr_x_fp ) / 2
+              }
+              {
+                \l_@@_cs_q_fp
+                * ( \l_@@_ndr_x_fp - 1 / \l_@@_ndr_x_fp ) / 2
+              }
+          }
+      }
+    \tc_draw_path:ne {#1} { \l_@@_ndr_tl }
+  }
+%    \end{macrocode}
+%
+% \subsection{Axes, foci and the directrix}
+%
+%    \begin{macrocode}
 \cs_new_protected:Npn \@@_ndr_axes:
   {
+    \int_case:nn \l_@@_cs_k_int
+      {
+        { 0 }
+          {
+            \@@_ndr_segment:nnnn { - \l_@@_cs_p_fp } { 0 }
+              { \l_@@_cs_p_fp } { 0 }
+            \@@_ndr_segment:nnnn { 0 } { - \l_@@_cs_q_fp }
+              { 0 } { \l_@@_cs_q_fp }
+          }
+        { 1 }
+          {
+            \clist_map_inline:nn { 1 , -1 }
+              {
+                \@@_ndr_line:nnn { \l_@@_cs_q_fp }
+                  { ##1 * \l_@@_cs_p_fp } { 0 }
+              }
+          }
+        { 2 } { \@@_ndr_line:nnn { 1 } { 0 } { - \l_@@_cs_p_fp / 2 } }
+      }
+  }
+\cs_new_protected:Npn \@@_ndr_segment:nnnn #1#2#3#4
+  {
     \tc_draw_segment:nee { plot.asymptote }
-      { \@@_pair:nn { \l_@@_ndr_x_fp - \l_@@_cn_p_fp } { \l_@@_ndr_y_fp } }
-      { \@@_pair:nn { \l_@@_ndr_x_fp + \l_@@_cn_p_fp } { \l_@@_ndr_y_fp } }
-    \tc_draw_segment:nee { plot.asymptote }
-      { \@@_pair:nn { \l_@@_ndr_x_fp } { \l_@@_ndr_y_fp - \l_@@_cn_q_fp } }
-      { \@@_pair:nn { \l_@@_ndr_x_fp } { \l_@@_ndr_y_fp + \l_@@_cn_q_fp } }
+      { \@@_pair:nn { \@@_cs_px:nn {#1} {#2} } { \@@_cs_py:nn {#1} {#2} } }
+      { \@@_pair:nn { \@@_cs_px:nn {#3} {#4} } { \@@_cs_py:nn {#3} {#4} } }
+  }
+% The line $aX+bY=c$ in the axes of the curve.
+\cs_new_protected:Npn \@@_ndr_line:nnn #1#2#3
+  {
+    \fp_set:Nn \l_@@_ndr_x_fp
+      { (#1) * \l_@@_cs_u_fp - (#2) * \l_@@_cs_v_fp }
+    \fp_set:Nn \l_@@_ndr_y_fp
+      { (#1) * \l_@@_cs_v_fp + (#2) * \l_@@_cs_u_fp }
+    \tc_draw_line:ne { plot.asymptote }
+      {
+        \fp_use:N \l_@@_ndr_x_fp , \fp_use:N \l_@@_ndr_y_fp ,
+        \fp_eval:n
+          {
+            #3 + \l_@@_ndr_x_fp * \l_@@_cs_x_fp
+            + \l_@@_ndr_y_fp * \l_@@_cs_y_fp
+          }
+      }
+  }
+% The names are those of the centre and of the foci.
+\cs_new_protected:Npn \@@_ndr_points:
+  {
+    \@@_ps_clear:
+    \int_case:nn \l_@@_cs_k_int
+      {
+        { 0 }
+          {
+            \fp_set:Nn \l_@@_ndr_c_fp
+              { sqrt ( abs ( \l_@@_cs_p_fp ^ 2 - \l_@@_cs_q_fp ^ 2 ) ) }
+          }
+        { 1 }
+          {
+            \fp_set:Nn \l_@@_ndr_c_fp
+              { sqrt ( \l_@@_cs_p_fp ^ 2 + \l_@@_cs_q_fp ^ 2 ) }
+          }
+        { 2 } { \fp_set:Nn \l_@@_ndr_c_fp { \l_@@_cs_p_fp / 2 } }
+      }
+    \int_compare:nNnTF \l_@@_cs_k_int = { 2 }
+      {
+        \@@_ndr_mark:nnnnnn { 0 } { 0 } { -0.8 } { 0.8 } { 1 } { I }
+        \@@_ndr_mark:nnnnnn { \l_@@_ndr_c_fp } { 0 } { 0.6 } { 0.8 }
+          { 2 } { F }
+      }
+      {
+        \@@_ndr_mark:nnnnnn { 0 } { 0 } { 0.7 } { 0.7 } { 1 } { I }
+        \fp_compare:nNnT \l_@@_ndr_c_fp > { 1e-6 * \l_@@_cs_p_fp }
+          { \@@_ndr_foci: }
+      }
   }
 % The letter leans to the centre, away from the curve.
-\cs_new_protected:Npn \@@_ndr_focus:n #1
+\cs_new_protected:Npn \@@_ndr_foci:
   {
-    \@@_view_dot:nn { \@@_px:n {#1} } { \@@_py:n {#1} }
-    \@@_view_tag:nnnnn { \@@_px:n {#1} } { \@@_py:n {#1} }
-      { \l_@@_cn_p_fp < \l_@@_cn_q_fp ? 0.9 : ( #1 = 1 ? 0.8 : -0.8 ) }
+    \bool_lazy_and:nnTF
+      { \int_compare_p:nNn \l_@@_cs_k_int = { 0 } }
+      { \fp_compare_p:nNn \l_@@_cs_p_fp < \l_@@_cs_q_fp }
       {
-        \l_@@_cn_p_fp < \l_@@_cn_q_fp ? ( #1 = 1 ? 1 : -1 ) : 0.7
+        \@@_ndr_mark:nnnnnn { 0 } { - \l_@@_ndr_c_fp } { 0.9 } { 1 }
+          { 2 } { F \sb {1} }
+        \@@_ndr_mark:nnnnnn { 0 } { \l_@@_ndr_c_fp } { 0.9 } { -1 }
+          { 3 } { F \sb {2} }
       }
-      { $F \sb {#1}$ }
+      {
+        \@@_ndr_mark:nnnnnn { - \l_@@_ndr_c_fp } { 0 }
+          { \l_@@_cs_k_int = 0 ? 0.8 : -0.8 } { 0.7 } { 2 }
+          { F \sb {1} }
+        \@@_ndr_mark:nnnnnn { \l_@@_ndr_c_fp } { 0 }
+          { \l_@@_cs_k_int = 0 ? -0.8 : 0.8 } { 0.7 } { 3 }
+          { F \sb {2} }
+      }
+  }
+% A dot, and its letter moved along the axes of the curve.
+\cs_new_protected:Npn \@@_ndr_mark:nnnnnn #1#2#3#4#5#6
+  {
+    \@@_view_dot:nn { \@@_cs_px:nn {#1} {#2} } { \@@_cs_py:nn {#1} {#2} }
+    \@@_view_name:nn {#5} {#6}
+    \@@_view_tag:nnnnV { \@@_cs_px:nn {#1} {#2} } { \@@_cs_py:nn {#1} {#2} }
+      { (#3) * \l_@@_cs_u_fp - (#4) * \l_@@_cs_v_fp }
+      { (#3) * \l_@@_cs_v_fp + (#4) * \l_@@_cs_u_fp }
+      \l_@@_view_name_tl
   }
 %</code>
 %    \end{macrocode}

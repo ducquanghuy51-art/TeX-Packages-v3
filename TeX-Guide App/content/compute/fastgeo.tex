@@ -25,19 +25,51 @@ Tâm $I\GeoPrint{from=c.center}$, bán kính $R \approx \GeoPrint{from=c.radius,
 $S = \GeoPrint{from=abc.area}$, trọng tâm $G\GeoPrint{from=abc.centroid}$.
 
 \begin{center}\GeoDrawTriangle{id=abc}\end{center}
-%# Polygon | Đa giác bất kỳ theo danh sách đỉnh: diện tích, chu vi, lồi hay lõm.
+%# Arc | Cung tròn, hình quạt, hình viên phân, hình vành khăn: độ dài, diện tích, dây cung, điểm chính giữa.
+%! Arc: Diện tích hình quạt
+\GeoSolveArc{id=k, circle={x^2 + y^2 = 9}, from-angle=0, to-angle=120, shape=sector}
+Hình quạt có diện tích $\GeoPrint{from=k.area}$, cung dài $\GeoPrint{from=k.length}$.
+
+\begin{center}\GeoDrawArc{id=k}\end{center}
+%! Arc: Quỹ tích điểm nhìn đoạn AB dưới góc 60 độ
+\begin{center}\GeoDrawArc{chord={A = (0, 0), B = (4, 0)}, inscribed-angle=60}\end{center}
+%# Polygon | Đa giác bất kỳ theo danh sách đỉnh, hoặc đa giác đều: diện tích, chu vi, trọng tâm, lồi hay lõm.
 %! Polygon: Diện tích mảnh đất hình ngũ giác
 %> Nhập các đỉnh theo thứ tự đi quanh hình.
 \GeoSolvePolygon{id=p, points={{(0,0), (3,0), (4,2), (1.5,4), (-1,2)}}}
 Diện tích: $\GeoPrint{from=p.area}$ (đơn vị diện tích).
 
 \begin{center}\GeoDrawPolygon{id=p}\end{center}
-%# Conic | Elip theo tâm và hai bán trục: tâm sai, tiêu điểm, diện tích, chu vi.
+%! Polygon: Lục giác đều
+\GeoSolvePolygon{id=h, center={(0, 0)}, radius=2, n=6}
+Diện tích: $\GeoPrint{from=h.area}$.
+
+\begin{center}\GeoDrawPolygon{id=h}\end{center}
+%# Conic | Elip, hyperbol, parabol theo sáu cách cho: tâm sai, tiêu điểm, đường chuẩn, tiệm cận, phương trình.
 %! Conic: Elip bán trục 5 và 3
-\GeoSolveConic{id=e, center={(1, -1)}, geo-params={5, 3}}
+\GeoSolveConic{id=e, kind=ellipse, center={(1, -1)}, semi-axes={5, 3}}
 Tâm sai $e = \GeoPrint{from=e.eccentricity}$.
 
 \begin{center}\GeoDrawConic{id=e}\end{center}
+%! Conic: Hyperbol cho bằng phương trình
+\GeoSolveConic{id=y, eq={4x^2 - 9y^2 = 36}}
+Phương trình chính tắc: $\GeoPrint{from=y.canonical-eq}$. Tiệm cận: $\GeoPrint{from=y.asymptotes}$.
+
+\begin{center}\GeoDrawConic{id=y}\end{center}
+%! Conic: Parabol đi qua năm điểm
+\GeoSolveConic{id=b, points={(0, 0), (1, 1), (-1, 1), (2, 4), (-2, 4)}}
+Phương trình: $\GeoPrint{from=b.eq}$, tiêu điểm $\GeoPrint{from=b.foci}$.
+%# Measure | Khoảng cách, góc, phương tích, độ dài tiếp tuyến giữa các đối tượng.
+%! Measure: Khoảng cách và góc
+\GeoSolveTriangle{id=T, points={A = (0, 4), B = (-2, 0), C = (4, 0)}}
+\GeoSolveMeasure{id=d, kind=distance, objects={A, {B, C}}}
+\GeoSolveMeasure{id=g, kind=angle, objects={B, A, C}}
+Khoảng cách từ $A$ tới $BC$ là $\GeoPrint{from=d.value}$, góc $A$ bằng $\GeoPrint{from=g.value}^\circ$.
+%# Relation | Kiểm tra một quan hệ hình học đúng hay sai: thẳng hàng, đồng quy, song song, tiếp xúc, nằm trong.
+%! Relation: Ba điểm của đường thẳng Euler
+\GeoSolveTriangle{id=T, points={A = (0, 4), B = (-2, 0), C = (4, 0)}}
+\GeoSolveRelation{id=r, kind=collinear, objects={T.centroid, T.orthocenter, T.circumcenter}}
+Trọng tâm, trực tâm và tâm ngoại tiếp thẳng hàng: \GeoVal{r.holds}.
 %# Transform | Ảnh của điểm, đường thẳng, đường tròn hoặc tam giác qua bảy phép biến hình, kèm hình. Chọn phép bằng khóa kind.
 %! Transform: Ảnh của điểm qua phép tịnh tiến
 \GeoSolveTransform{id=t, kind=translation, object={(2, -1)}, vector={(3, 4)}}

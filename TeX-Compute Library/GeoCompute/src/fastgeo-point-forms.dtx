@@ -25,7 +25,9 @@
     \tc_object_if_ok:T { \@@_pt_place:n { \l_@@_pt_k_fp } }
   }
 % A place on a line is the ratio $\overline{AM}/\overline{AB}$, on a circle
-% it is an angle.
+% it is an angle, on an arc it is a part of the way. On an ellipse it is
+% the angle $t$ of $(a\cos t,b\sin t)$, on a hyperbola that of
+% $(a/\cos t,b\tan t)$, on a parabola the ordinate from its axis.
 \cs_new_protected:Npn \@@_pt_place:n #1
   {
     \str_case:VnF \l_@@_ob_type_tl
@@ -42,8 +44,39 @@
             \@@_pt_set:nn { \l_@@_ca_x_fp + \l_@@_ca_r_fp * cosd (#1) }
               { \l_@@_ca_y_fp + \l_@@_ca_r_fp * sind (#1) }
           }
+        { Arc }
+          {
+            \@@_ob_to_arc:
+            \@@_pt_set:nn { \@@_ar_x:n { (#1) * \l_@@_ar_w_fp } }
+              { \@@_ar_y:n { (#1) * \l_@@_ar_w_fp } }
+          }
+        { Conic } { \@@_ob_to_conic: \@@_pt_on_conic:n {#1} }
       }
       { \@@_bad_text:Vn \l_@@_ob_text_tl { line } }
+  }
+\cs_new_protected:Npn \@@_pt_on_conic:n #1
+  {
+    \int_case:nn \l_@@_cs_k_int
+      {
+        { 0 }
+          {
+            \@@_pt_from_axes:nn { \l_@@_cs_p_fp * cosd (#1) }
+              { \l_@@_cs_q_fp * sind (#1) }
+          }
+        { 1 }
+          {
+            \@@_pt_from_axes:nn { \l_@@_cs_p_fp / cosd (#1) }
+              { \l_@@_cs_q_fp * tand (#1) }
+          }
+        { 2 }
+          {
+            \@@_pt_from_axes:nn { (#1) ^ 2 / 2 / \l_@@_cs_p_fp } {#1}
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_pt_from_axes:nn #1#2
+  {
+    \@@_pt_set:nn { \@@_cs_px:nn {#1} {#2} } { \@@_cs_py:nn {#1} {#2} }
   }
 %    \end{macrocode}
 %
@@ -399,11 +432,21 @@
         \seq_if_empty:NT \l_@@_rs_seq
           {
             \seq_put_right:Nn \l_@@_rs_seq { 0 }
-            \str_if_eq:VnTF \l_@@_ob_type_tl { Circle }
-              { \seq_put_right:Nn \l_@@_rs_seq { 360 } }
+            \str_case:VnF \l_@@_ob_type_tl
+              {
+                { Circle } { \seq_put_right:Nn \l_@@_rs_seq { 360 } }
+                { Conic } { \@@_rn_on_conic: }
+              }
               { \seq_put_right:Nn \l_@@_rs_seq { 1 } }
           }
       }
+  }
+% Only an ellipse has an end, so the others need a domain.
+\cs_new_protected:Npn \@@_rn_on_conic:
+  {
+    \int_compare:nNnTF { \seq_item:Nn \l_@@_ob_seq { 7 } } = { 0 }
+      { \seq_put_right:Nn \l_@@_rs_seq { 360 } }
+      { \tc_object_fail:nn { missing-key } { domain } }
   }
 \cs_new_protected:Npn \@@_rn_on_draw:
   {

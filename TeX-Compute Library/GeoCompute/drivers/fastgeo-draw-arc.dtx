@@ -1,0 +1,173 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing an Arc}
+%
+% \cs{GeoDrawArc} draws an arc, a sector, a segment or a ring. Alone, it also
+% shows the centre and the radii to both ends.
+%
+% \begin{function}{\fastgeo_arc_draw:}
+%   \begin{syntax}
+%     \cs{fastgeo_arc_draw:}
+%   \end{syntax}
+%   Called inside a read-only transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing an Arc}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+\tl_new:N \l_@@_adr_tl
+\tl_new:N \l_@@_adr_shape_tl
+\int_new:N \l_@@_adr_n_int
+\cs_new_protected:Npn \fastgeo_arc_draw:
+  {
+    \@@_view_setup:
+    \@@_view_self:
+    \@@_ob_to_arc:
+    \tl_set:Ne \l_@@_adr_shape_tl { \tc_object_item:n { _shape } }
+    \int_set:Nn \l_@@_adr_n_int
+      { \fp_eval:n { max ( 2 , ceil ( \l_@@_ar_w_fp / 4 ) ) } }
+    \@@_view_start:
+    \int_step_inline:nnn { 0 } { \l_@@_adr_n_int }
+      {
+        \@@_view_add:nn { \@@_ar_x:n { \@@_adr_turn:n {##1} } }
+          { \@@_ar_y:n { \@@_adr_turn:n {##1} } }
+      }
+    \bool_lazy_or:nnT
+      { ! \l_@@_view_bare_bool }
+      { \str_if_eq_p:Vn \l_@@_adr_shape_tl { sector } }
+      { \@@_view_add:nn { \l_@@_ar_x_fp } { \l_@@_ar_y_fp } }
+    \@@_view_open:
+    \str_if_eq:VnF \l_@@_adr_shape_tl { arc }
+      { \@@_view_if_fill:T { \@@_adr_region: } }
+    \bool_if:NF \l_@@_view_bare_bool { \@@_adr_radii:n { plot.asymptote } }
+    \@@_adr_arc:n { \l_@@_ar_r_fp }
+    \@@_adr_edge:
+    \bool_if:NT \l_@@_view_label_bool { \@@_adr_letters: }
+    \tc_draw_end:
+  }
+\cs_new:Npn \@@_adr_turn:n #1
+  { ( #1 * \l_@@_ar_w_fp / \l_@@_adr_n_int ) }
+\cs_new_protected:Npn \@@_adr_arc:n #1
+  {
+    \tc_draw_arc:neeee { curve }
+      { \@@_pair:nn { \l_@@_ar_x_fp } { \l_@@_ar_y_fp } }
+      { \@@_num:n {#1} } { \@@_num:n { \l_@@_ar_s_fp } }
+      { \@@_num:n { \l_@@_ar_s_fp + \l_@@_ar_w_fp } }
+  }
+% The straight part of the edge.
+\cs_new_protected:Npn \@@_adr_edge:
+  {
+    \str_case:Vn \l_@@_adr_shape_tl
+      {
+        { sector } { \@@_adr_radii:n { curve } }
+        { segment }
+          {
+            \tc_draw_segment:nee { curve } { \@@_adr_end:n { 0 } }
+              { \@@_adr_end:n { \l_@@_ar_w_fp } }
+          }
+        { annulus }
+          {
+            \@@_adr_arc:n { \l_@@_ar_i_fp }
+            \fp_compare:nNnT \l_@@_ar_w_fp < { 360 }
+              {
+                \@@_adr_ray:n { 0 }
+                \@@_adr_ray:n { \l_@@_ar_w_fp }
+              }
+          }
+      }
+  }
+\cs_new:Npn \@@_adr_end:n #1
+  { \@@_pair:nn { \@@_ar_x:n {#1} } { \@@_ar_y:n {#1} } }
+\cs_new:Npn \@@_adr_inner:n #1
+  {
+    \@@_pair:nn
+      { \l_@@_ar_x_fp + \l_@@_ar_i_fp * cosd ( \l_@@_ar_s_fp + #1 ) }
+      { \l_@@_ar_y_fp + \l_@@_ar_i_fp * sind ( \l_@@_ar_s_fp + #1 ) }
+  }
+\cs_new_protected:Npn \@@_adr_ray:n #1
+  {
+    \tc_draw_segment:nee { curve } { \@@_adr_inner:n {#1} }
+      { \@@_adr_end:n {#1} }
+  }
+\cs_new_protected:Npn \@@_adr_radii:n #1
+  {
+    \clist_map_inline:nn { 0 , \l_@@_ar_w_fp }
+      {
+        \tc_draw_segment:nee {#1}
+          { \@@_pair:nn { \l_@@_ar_x_fp } { \l_@@_ar_y_fp } }
+          { \@@_adr_end:n {##1} }
+      }
+  }
+% The inside: along the arc, and back by the centre, the chord or the
+% inner arc.
+\cs_new_protected:Npn \@@_adr_region:
+  {
+    \tl_clear:N \l_@@_adr_tl
+    \int_step_inline:nnn { 0 } { \l_@@_adr_n_int }
+      {
+        \tl_put_right:Ne \l_@@_adr_tl
+          { \@@_adr_end:n { \@@_adr_turn:n {##1} } ; }
+      }
+    \str_case:Vn \l_@@_adr_shape_tl
+      {
+        { sector }
+          {
+            \tl_put_right:Ne \l_@@_adr_tl
+              { \@@_pair:nn { \l_@@_ar_x_fp } { \l_@@_ar_y_fp } ; }
+          }
+        { annulus }
+          {
+            \int_step_inline:nnnn { \l_@@_adr_n_int } { -1 } { 0 }
+              {
+                \tl_put_right:Ne \l_@@_adr_tl
+                  { \@@_adr_inner:n { \@@_adr_turn:n {##1} } ; }
+              }
+          }
+      }
+    \tc_draw_polygon:ne { plot.region } { \l_@@_adr_tl }
+  }
+% The letters of the ends, and that of the centre. A whole turn has none
+% at its ends.
+\cs_new_protected:Npn \@@_adr_letters:
+  {
+    \@@_ps_clear:
+    \@@_ps_add:nee { } { 0 } { 0 }
+    \int_step_inline:nn { 2 }
+      { \@@_ps_add:eee { \tl_item:Nn \l_@@_ob_names_tl {##1} } { 0 } { 0 } }
+    \bool_if:NF \l_@@_view_bare_bool
+      {
+        \@@_view_dot:nn { \l_@@_ar_x_fp } { \l_@@_ar_y_fp }
+        \@@_view_name:nn { 1 } { O }
+        \@@_view_letter:nnnnV { \l_@@_ar_x_fp } { \l_@@_ar_y_fp }
+          { - cosd ( \l_@@_ar_s_fp + \l_@@_ar_w_fp / 2 ) }
+          { - sind ( \l_@@_ar_s_fp + \l_@@_ar_w_fp / 2 ) }
+          \l_@@_view_name_tl
+      }
+    \fp_compare:nNnT \l_@@_ar_w_fp < { 360 }
+      {
+        \@@_adr_letter:nnn { 2 } { 0 } { A }
+        \@@_adr_letter:nnn { 3 } { \l_@@_ar_w_fp } { B }
+      }
+  }
+\cs_new_protected:Npn \@@_adr_letter:nnn #1#2#3
+  {
+    \@@_view_dot:nn { \@@_ar_x:n {#2} } { \@@_ar_y:n {#2} }
+    \@@_view_name:nn {#1} {#3}
+    \@@_view_letter:nnnnV { \@@_ar_x:n {#2} } { \@@_ar_y:n {#2} }
+      { cosd ( \l_@@_ar_s_fp + #2 ) } { sind ( \l_@@_ar_s_fp + #2 ) }
+      \l_@@_view_name_tl
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

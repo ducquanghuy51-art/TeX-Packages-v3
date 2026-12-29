@@ -1,0 +1,47 @@
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage{fastgeo}
+\ExplSyntaxOn
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\GeoSetup{ locale = en }
+\begin{document}
+\START
+\TEST{Points on conics and arcs}{
+  \GeoSolveConic{id=E, kind=ellipse, semi-axes={5, 3}}
+  \GeoSolveConic{id=H, kind=hyperbola, semi-axes={3, 4}}
+  \GeoSolveConic{id=P, vertex={(0, 0)}, focal-parameter=2}
+  \GeoSolveArc{id=K, circle={x^2 + y^2 = 9}, from-angle=0, to-angle=90}
+  \GeoSolvePoint{id=a1, on=E, position=90}
+  \GeoSolvePoint{id=a2, on=H, position=60}
+  \GeoSolvePoint{id=a3, on=P, position=4}
+  \GeoSolvePoint{id=a4, on=K, position=1/2}
+  \GeoSolvePoint{id=a5, meet={{(0, 0), (4, 3)}, E}}
+  \GeoSolvePoint{id=a6, meet={E, {(-4, 0), (-4, 1)}}, index=2}
+  \GeoSolvePoint{id=a7, meet={{(0, 0), (1, 0)}, P}}
+  \GeoSolvePoint{id=a8, meet={{(0, 3), (1, 3)}, E}}
+  \GeoSolvePoint{id=a9, random-on=E, seed=7}
+  \GeoSolvePoint{id=b1, random-on=K, seed=7}
+  \GeoSolvePoint{id=b2, random-on=P, seed=7, domain={-4, 4}}
+  \TYPE{\GeoVal{a1.coords} \GeoVal{a2.coords} \GeoVal{a3.coords}}
+  \TYPE{\GeoVal{a4.coords} \GeoVal{a5.coords} \GeoVal{a6.coords}}
+  \TYPE{\GeoVal{a7.coords} \GeoVal{a8.coords} \GeoVal{a9.coords}}
+  \TYPE{\GeoVal{b1.coords} \GeoVal{b2.coords}}
+}
+\TEST{Images of conics}{
+  \GeoSolveTransform{id=t1, kind=rotation, object=E, center={(0, 0)}, angle=90}
+  \GeoSolveTransform{id=t2, kind=translation, object=P, vector={(1, 2)}}
+  \GeoSolveTransform{id=t3, kind=homothety, object=H, center={(1, 0)}, ratio=-2}
+  \GeoSolveTransform{id=t4, kind=line-reflection, object=P, axis={x = 0}}
+  \TYPE{\GeoVal{t1.image}}
+  \TYPE{\GeoVal{t2.image}}
+  \TYPE{\GeoVal{t3.image}}
+  \TYPE{\GeoVal{t4.image}}
+}
+\TEST{Errors}{
+  \GeoSetup{ on-error = warning }
+  \GeoSolvePoint{id=e1, meet={E, H}}
+  \GeoSolvePoint{id=e2, meet={{(0, 9), (1, 9)}, E}}
+  \GeoSolvePoint{id=e3, random-on=P, seed=7}
+}
+\END

@@ -227,7 +227,7 @@ def _values_match(expected, got, field_type, tolerance):
             try:
                 return all(abs(float(a) - float(b)) <= tolerance * max(1.0, abs(float(b))) for a, b in zip(gs, es))
             except ValueError:
-                return False
+                return gs == es
     if field_type in ("point", "text", "list<point>"):
         # Tọa độ và phương trình: phần chữ phải trùng, mỗi số sai trong ngưỡng.
         number = r"\d+(?:\.\d+)?"

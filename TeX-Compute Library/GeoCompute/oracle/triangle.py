@@ -59,8 +59,8 @@ def _from_sides(k):
             left = opposite ** 2 - (v * math.sin(w)) ** 2
             if left < -1e-9:
                 raise Fail("no-solution")
-            roots = {round(v * math.cos(w) + s * math.sqrt(max(left, 0)), 9) for s in (1, -1)}
-            roots = [x for x in roots if x > 1e-9]
+            half = math.sqrt(left) if left > 1e-9 else 0.0
+            roots = [x for x in ([v * math.cos(w) + half, v * math.cos(w) - half] if half else [v * math.cos(w)]) if x > 1e-9]
             if len(roots) != 1:
                 raise Fail("bad-input" if roots else "no-solution")
             side[far] = roots[0]

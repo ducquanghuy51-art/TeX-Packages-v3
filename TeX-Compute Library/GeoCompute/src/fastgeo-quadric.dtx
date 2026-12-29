@@ -1,0 +1,513 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Curves of the second degree}
+%
+% A conic is kept in two ways: by the six coefficients of its equation, and
+% by its shape. The shape has a kind, a centre or vertex, the angle of the
+% first axis and two lengths.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Curves of the second degree}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+\clist_map_inline:nn { a , b , c , d , e , f , g , u , v , w , n , k , m }
+  { \fp_new:c { l_@@_cq_ #1 _fp } }
+\clist_map_inline:nn { x , y , t , p , q , u , v }
+  { \fp_new:c { l_@@_cs_ #1 _fp } }
+% The kind: $0$ for an ellipse, $1$ for a hyperbola, $2$ for a parabola.
+\int_new:N \l_@@_cs_k_int
+\tl_new:N \l_@@_cq_tl
+\bool_new:N \l_@@_cq_go_bool
+\cs_new_protected:Npn \@@_cs_axes:
+  {
+    \fp_set:Nn \l_@@_cs_u_fp { cosd ( \l_@@_cs_t_fp ) }
+    \fp_set:Nn \l_@@_cs_v_fp { sind ( \l_@@_cs_t_fp ) }
+  }
+% From the axes of the curve to the plane.
+\cs_new:Npn \@@_cs_px:nn #1#2
+  {
+    ( \l_@@_cs_x_fp + (#1) * \l_@@_cs_u_fp - (#2) * \l_@@_cs_v_fp )
+  }
+\cs_new:Npn \@@_cs_py:nn #1#2
+  {
+    ( \l_@@_cs_y_fp + (#1) * \l_@@_cs_v_fp + (#2) * \l_@@_cs_u_fp )
+  }
+%    \end{macrocode}
+%
+% \subsection{From the shape to the coefficients}
+%
+% In its own axes the curve is $gX^2+wY^2=1$ or $Y^2=2pX$.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_cq_from_shape:
+  {
+    \@@_cs_axes:
+    \int_case:nn \l_@@_cs_k_int
+      {
+        { 0 } { \fp_set:Nn \l_@@_cq_w_fp { 1 / \l_@@_cs_q_fp ^ 2 } }
+        { 1 } { \fp_set:Nn \l_@@_cq_w_fp { -1 / \l_@@_cs_q_fp ^ 2 } }
+        { 2 } { \fp_set:Nn \l_@@_cq_w_fp { 1 } }
+      }
+    \fp_set:Nn \l_@@_cq_g_fp
+      { \l_@@_cs_k_int = 2 ? 0 : 1 / \l_@@_cs_p_fp ^ 2 }
+    \fp_set:Nn \l_@@_cq_a_fp
+      {
+        \l_@@_cq_g_fp * \l_@@_cs_u_fp ^ 2
+        + \l_@@_cq_w_fp * \l_@@_cs_v_fp ^ 2
+      }
+    \fp_set:Nn \l_@@_cq_b_fp
+      {
+        2 * \l_@@_cs_u_fp * \l_@@_cs_v_fp
+        * ( \l_@@_cq_g_fp - \l_@@_cq_w_fp )
+      }
+    \fp_set:Nn \l_@@_cq_c_fp
+      {
+        \l_@@_cq_g_fp * \l_@@_cs_v_fp ^ 2
+        + \l_@@_cq_w_fp * \l_@@_cs_u_fp ^ 2
+      }
+    \fp_set:Nn \l_@@_cq_d_fp
+      {
+        -2 * \l_@@_cq_a_fp * \l_@@_cs_x_fp - \l_@@_cq_b_fp * \l_@@_cs_y_fp
+      }
+    \fp_set:Nn \l_@@_cq_e_fp
+      {
+        - \l_@@_cq_b_fp * \l_@@_cs_x_fp - 2 * \l_@@_cq_c_fp * \l_@@_cs_y_fp
+      }
+    \fp_set:Nn \l_@@_cq_f_fp
+      {
+        \l_@@_cq_a_fp * \l_@@_cs_x_fp ^ 2
+        + \l_@@_cq_b_fp * \l_@@_cs_x_fp * \l_@@_cs_y_fp
+        + \l_@@_cq_c_fp * \l_@@_cs_y_fp ^ 2
+      }
+    \int_compare:nNnTF \l_@@_cs_k_int = { 2 }
+      { \@@_cq_from_vertex: }
+      { \fp_sub:Nn \l_@@_cq_f_fp { 1 } }
+  }
+\cs_new_protected:Npn \@@_cq_from_vertex:
+  {
+    \fp_sub:Nn \l_@@_cq_d_fp { 2 * \l_@@_cs_p_fp * \l_@@_cs_u_fp }
+    \fp_sub:Nn \l_@@_cq_e_fp { 2 * \l_@@_cs_p_fp * \l_@@_cs_v_fp }
+    \fp_add:Nn \l_@@_cq_f_fp
+      {
+        2 * \l_@@_cs_p_fp
+        * ( \l_@@_cs_x_fp * \l_@@_cs_u_fp + \l_@@_cs_y_fp * \l_@@_cs_v_fp )
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{From the coefficients to the shape}
+%
+% The switch |ok| of the geometry part tells if there is a curve. Two
+% lines, one point and nothing at all are not curves.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_cq_shape:
+  {
+    \bool_set_false:N \l_@@_g_ok_bool
+    \fp_set:Nn \l_@@_cq_w_fp
+      {
+        max ( abs ( \l_@@_cq_a_fp ) , abs ( \l_@@_cq_b_fp ) ,
+          abs ( \l_@@_cq_c_fp ) )
+      }
+    \fp_compare:nNnT \l_@@_cq_w_fp > { 1e-9 }
+      {
+        \clist_map_inline:nn { a , b , c , d , e , f }
+          {
+            \fp_set:cn { l_@@_cq_##1_fp }
+              { \use:c { l_@@_cq_##1_fp } / \l_@@_cq_w_fp }
+          }
+        \fp_set:Nn \l_@@_cq_g_fp
+          { \l_@@_cq_b_fp ^ 2 - 4 * \l_@@_cq_a_fp * \l_@@_cq_c_fp }
+        \fp_compare:nNnTF { abs ( \l_@@_cq_g_fp ) } < { 1e-12 }
+          { \@@_cq_open: } { \@@_cq_central: }
+      }
+    \bool_if:NT \l_@@_g_ok_bool { \@@_cs_axes: }
+  }
+\cs_new_protected:Npn \@@_cq_central:
+  {
+    \int_set:Nn \l_@@_cs_k_int
+      { \fp_compare:nNnTF \l_@@_cq_g_fp < { 0 } { 0 } { 1 } }
+    \fp_set:Nn \l_@@_cs_x_fp
+      {
+        ( 2 * \l_@@_cq_c_fp * \l_@@_cq_d_fp - \l_@@_cq_b_fp * \l_@@_cq_e_fp )
+        / \l_@@_cq_g_fp
+      }
+    \fp_set:Nn \l_@@_cs_y_fp
+      {
+        ( 2 * \l_@@_cq_a_fp * \l_@@_cq_e_fp - \l_@@_cq_b_fp * \l_@@_cq_d_fp )
+        / \l_@@_cq_g_fp
+      }
+    \fp_set:Nn \l_@@_cq_w_fp
+      {
+        \l_@@_cq_f_fp + ( \l_@@_cq_d_fp * \l_@@_cs_x_fp
+          + \l_@@_cq_e_fp * \l_@@_cs_y_fp ) / 2
+      }
+    \fp_compare:nNnT { abs ( \l_@@_cq_w_fp ) }
+      > { 1e-9 * max ( 1 , abs ( \l_@@_cq_f_fp ) ) }
+      { \@@_cq_central_axes: }
+  }
+% The axes of the curve are those in which the product term vanishes.
+\cs_new_protected:Npn \@@_cq_central_axes:
+  {
+    \fp_set:Nn \l_@@_cs_t_fp
+      {
+        abs ( \l_@@_cq_b_fp ) < 1e-12 ? 0 :
+        atand ( \l_@@_cq_b_fp , \l_@@_cq_a_fp - \l_@@_cq_c_fp ) / 2
+      }
+    \@@_cs_axes:
+    \fp_set:Nn \l_@@_cs_p_fp
+      {
+        - ( \l_@@_cq_a_fp * \l_@@_cs_u_fp ^ 2
+          + \l_@@_cq_b_fp * \l_@@_cs_u_fp * \l_@@_cs_v_fp
+          + \l_@@_cq_c_fp * \l_@@_cs_v_fp ^ 2 ) / \l_@@_cq_w_fp
+      }
+    \fp_set:Nn \l_@@_cs_q_fp
+      {
+        - ( \l_@@_cq_a_fp * \l_@@_cs_v_fp ^ 2
+          - \l_@@_cq_b_fp * \l_@@_cs_u_fp * \l_@@_cs_v_fp
+          + \l_@@_cq_c_fp * \l_@@_cs_u_fp ^ 2 ) / \l_@@_cq_w_fp
+      }
+    \int_compare:nNnTF \l_@@_cs_k_int = { 0 }
+      {
+        \fp_compare:nNnT \l_@@_cs_p_fp > { 0 }
+          {
+            \bool_lazy_and:nnT
+              { ! \fp_compare_p:nNn \l_@@_cs_t_fp = { 0 } }
+              { \fp_compare_p:nNn \l_@@_cs_p_fp > \l_@@_cs_q_fp }
+              { \@@_cq_turn: }
+            \@@_cq_lengths:
+          }
+      }
+      {
+        \fp_compare:nNnT \l_@@_cs_p_fp < { 0 } { \@@_cq_turn: }
+        \@@_cq_lengths:
+      }
+  }
+\cs_new_protected:Npn \@@_cq_turn:
+  {
+    \fp_set_eq:NN \l_@@_cq_w_fp \l_@@_cs_p_fp
+    \fp_set_eq:NN \l_@@_cs_p_fp \l_@@_cs_q_fp
+    \fp_set_eq:NN \l_@@_cs_q_fp \l_@@_cq_w_fp
+    \fp_add:Nn \l_@@_cs_t_fp { \l_@@_cs_t_fp > 0 ? -90 : 90 }
+  }
+\cs_new_protected:Npn \@@_cq_lengths:
+  {
+    \fp_set:Nn \l_@@_cs_p_fp { 1 / sqrt ( \l_@@_cs_p_fp ) }
+    \fp_set:Nn \l_@@_cs_q_fp { 1 / sqrt ( abs ( \l_@@_cs_q_fp ) ) }
+    \bool_set_true:N \l_@@_g_ok_bool
+  }
+% A parabola. The square is that of the distance to the axis, so the axis
+% is the direction in which the quadratic part vanishes.
+\cs_new_protected:Npn \@@_cq_open:
+  {
+    \int_set:Nn \l_@@_cs_k_int { 2 }
+    \fp_set:Nn \l_@@_cs_t_fp
+      {
+        abs ( \l_@@_cq_a_fp ) > abs ( \l_@@_cq_c_fp ) ?
+        atand ( 2 * \l_@@_cq_a_fp , 0 - \l_@@_cq_b_fp ) :
+        atand ( 0 - \l_@@_cq_b_fp , 2 * \l_@@_cq_c_fp )
+      }
+    \@@_cs_axes:
+    \fp_set:Nn \l_@@_cq_w_fp { \l_@@_cq_a_fp + \l_@@_cq_c_fp }
+    \fp_set:Nn \l_@@_cs_p_fp
+      {
+        \l_@@_cq_d_fp * \l_@@_cs_u_fp + \l_@@_cq_e_fp * \l_@@_cs_v_fp
+      }
+    \fp_set:Nn \l_@@_cq_g_fp
+      {
+        ( \l_@@_cq_d_fp * \l_@@_cs_v_fp - \l_@@_cq_e_fp * \l_@@_cs_u_fp )
+        / 2 / \l_@@_cq_w_fp
+      }
+    \fp_compare:nNnT { abs ( \l_@@_cs_p_fp ) }
+      >
+      {
+        1e-9 * max ( 1 , abs ( \l_@@_cq_d_fp ) , abs ( \l_@@_cq_e_fp ) )
+      }
+      { \@@_cq_vertex: }
+  }
+\cs_new_protected:Npn \@@_cq_vertex:
+  {
+    \fp_set:Nn \l_@@_cs_q_fp
+      {
+        ( \l_@@_cq_w_fp * \l_@@_cq_g_fp ^ 2 - \l_@@_cq_f_fp )
+        / \l_@@_cs_p_fp
+      }
+    \fp_set:Nn \l_@@_cs_x_fp
+      { \l_@@_cs_q_fp * \l_@@_cs_u_fp - \l_@@_cq_g_fp * \l_@@_cs_v_fp }
+    \fp_set:Nn \l_@@_cs_y_fp
+      { \l_@@_cs_q_fp * \l_@@_cs_v_fp + \l_@@_cq_g_fp * \l_@@_cs_u_fp }
+    \fp_set:Nn \l_@@_cs_p_fp { - \l_@@_cs_p_fp / 2 / \l_@@_cq_w_fp }
+    \fp_compare:nNnT \l_@@_cs_p_fp < { 0 }
+      {
+        \fp_set:Nn \l_@@_cs_p_fp { - \l_@@_cs_p_fp }
+        \fp_add:Nn \l_@@_cs_t_fp { \l_@@_cs_t_fp > 0 ? -180 : 180 }
+      }
+    \fp_zero:N \l_@@_cs_q_fp
+    \bool_set_true:N \l_@@_g_ok_bool
+  }
+%    \end{macrocode}
+%
+% \subsection{The text of the equation}
+%
+% The greatest of the first three coefficients becomes $1$, then the
+% smallest factor that makes all six whole is used, if there is one. It is
+% the product of the denominators, found by continued fractions.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_cq_text:
+  {
+    \fp_set:Nn \l_@@_cq_g_fp
+      {
+        max ( abs ( \l_@@_cq_a_fp ) , abs ( \l_@@_cq_b_fp ) ,
+          abs ( \l_@@_cq_c_fp ) )
+      }
+    \fp_set:Nn \l_@@_cq_g_fp
+      {
+        ( \@@_cq_sign:n
+          {
+            abs ( \l_@@_cq_a_fp ) > 1e-9 * \l_@@_cq_g_fp ? \l_@@_cq_a_fp :
+            ( abs ( \l_@@_cq_b_fp ) > 1e-9 * \l_@@_cq_g_fp ?
+              \l_@@_cq_b_fp : \l_@@_cq_c_fp )
+          } ) / \l_@@_cq_g_fp
+      }
+    \fp_set:Nn \l_@@_cq_n_fp { 1 }
+    \clist_map_function:nN { a , b , c , d , e , f } \@@_cq_whole:n
+    \fp_compare:nNnT \l_@@_cq_n_fp = { 0 }
+      { \fp_set:Nn \l_@@_cq_n_fp { 1 } }
+    \tl_clear:N \l_@@_cq_tl
+    \@@_cq_term:nn { a } { x ^ 2 }
+    \@@_cq_term:nn { b } { xy }
+    \@@_cq_term:nn { c } { y ^ 2 }
+    \@@_cq_term:nn { d } { x }
+    \@@_cq_term:nn { e } { y }
+    \@@_cq_term:nn { f } { }
+    \tl_put_right:Ne \l_@@_cq_tl { \c_space_tl = \c_space_tl 0 }
+  }
+\cs_new:Npn \@@_cq_sign:n #1 { ( ( #1 ) < 0 ? -1 : 1 ) }
+\cs_new_protected:Npn \@@_cq_whole:n #1
+  {
+    \fp_set:Nn \l_@@_cq_u_fp
+      {
+        abs ( \use:c { l_@@_cq_#1_fp } * \l_@@_cq_g_fp * \l_@@_cq_n_fp )
+      }
+    \fp_set_eq:NN \l_@@_cq_v_fp \l_@@_cq_u_fp
+    \fp_set:Nn \l_@@_cq_k_fp { 0 }
+    \fp_set:Nn \l_@@_cq_m_fp { 1 }
+    \bool_set:Nn \l_@@_cq_go_bool
+      { \fp_compare_p:nNn \l_@@_cq_n_fp > { 0 } }
+    \bool_while_do:Nn \l_@@_cq_go_bool { \@@_cq_fraction: }
+  }
+% |k| and |m| are the last two denominators.
+\cs_new_protected:Npn \@@_cq_fraction:
+  {
+    \fp_set:Nn \l_@@_cq_w_fp
+      { floor ( \l_@@_cq_v_fp ) * \l_@@_cq_k_fp + \l_@@_cq_m_fp }
+    \fp_set_eq:NN \l_@@_cq_m_fp \l_@@_cq_k_fp
+    \fp_set_eq:NN \l_@@_cq_k_fp \l_@@_cq_w_fp
+    \fp_compare:nNnTF
+      {
+        abs ( \l_@@_cq_u_fp * \l_@@_cq_k_fp
+          - round ( \l_@@_cq_u_fp * \l_@@_cq_k_fp ) )
+      }
+      < { 1e-7 }
+      {
+        \bool_set_false:N \l_@@_cq_go_bool
+        \fp_set:Nn \l_@@_cq_n_fp { \l_@@_cq_n_fp * \l_@@_cq_k_fp }
+      }
+      {
+        \fp_set:Nn \l_@@_cq_v_fp
+          { 1 / ( \l_@@_cq_v_fp - floor ( \l_@@_cq_v_fp ) ) }
+      }
+    \fp_compare:nNnT
+      { max ( \l_@@_cq_k_fp , \l_@@_cq_n_fp / 10 ) } > { 2000 }
+      {
+        \bool_set_false:N \l_@@_cq_go_bool
+        \fp_zero:N \l_@@_cq_n_fp
+      }
+  }
+\cs_new_protected:Npn \@@_cq_term:nn #1#2
+  {
+    \fp_set:Nn \l_@@_cq_u_fp
+      {
+        round ( \use:c { l_@@_cq_#1_fp } * \l_@@_cq_g_fp
+          * \l_@@_cq_n_fp , 6 ) + 0
+      }
+    \fp_compare:nNnF \l_@@_cq_u_fp = { 0 }
+      {
+        \tl_if_empty:NF \l_@@_cq_tl
+          {
+            \tl_put_right:Ne \l_@@_cq_tl
+              { \@@_eq_sign:n { \l_@@_cq_u_fp } }
+            \fp_set:Nn \l_@@_cq_u_fp { abs ( \l_@@_cq_u_fp ) }
+          }
+        \tl_put_right:Ne \l_@@_cq_tl
+          {
+            \tl_if_empty:nTF {#2}
+              { \@@_num:n { \l_@@_cq_u_fp } }
+              { \@@_eq_factor:n { \l_@@_cq_u_fp } \tl_to_str:n {#2} }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Reading an equation}
+%
+% Six values give the coefficients, and a seventh one checks that nothing
+% else is there.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_cq_read:n #1
+  {
+    \tl_set:Ne \l_@@_cq_tl { \tc_object_item:n {#1} }
+    \regex_replace_all:nnN { [\{\}] } { } \l_@@_cq_tl
+    \seq_set_split:NnV \l_@@_eq_seq { = } \l_@@_cq_tl
+    \int_compare:nNnTF { \seq_count:N \l_@@_eq_seq } = { 2 }
+      {
+        \tl_set:Ne \l_@@_eq_tl
+          {
+            ( \seq_item:Nn \l_@@_eq_seq { 1 } ) -
+            ( \seq_item:Nn \l_@@_eq_seq { 2 } )
+          }
+        \@@_eq_at:nnN { 0 } { 0 } \l_@@_cq_f_fp
+        \tc_expr_if_ok:TF
+          { \@@_cq_values:n {#1} } { \tc_object_abort: }
+      }
+      { \@@_bad:nn {#1} { conic } }
+  }
+\cs_new_protected:Npn \@@_cq_values:n #1
+  {
+    \@@_cq_two:nnNN { 1 } { 0 } \l_@@_cq_a_fp \l_@@_cq_d_fp
+    \@@_cq_two:nnNN { 0 } { 1 } \l_@@_cq_c_fp \l_@@_cq_e_fp
+    \@@_eq_at:nnN { 1 } { 1 } \l_@@_cq_u_fp
+    \fp_set:Nn \l_@@_cq_b_fp
+      {
+        round ( \l_@@_cq_u_fp - \l_@@_cq_a_fp - \l_@@_cq_c_fp
+          - \l_@@_cq_d_fp - \l_@@_cq_e_fp - \l_@@_cq_f_fp , 13 )
+      }
+    \@@_eq_at:nnN { -2 } { 5 } \l_@@_cq_u_fp
+    \@@_eq_at:nnN { 3 } { 4 } \l_@@_cq_v_fp
+    \fp_compare:nNnF
+      {
+        abs ( \l_@@_cq_u_fp - \@@_cq_at:nn { -2 } { 5 } )
+        + abs ( \l_@@_cq_v_fp - \@@_cq_at:nn { 3 } { 4 } )
+      }
+      < { 1e-6 }
+      { \@@_bad:nn {#1} { conic } }
+  }
+\cs_new:Npn \@@_cq_at:nn #1#2
+  {
+    ( \l_@@_cq_a_fp * (#1) ^ 2 + \l_@@_cq_b_fp * (#1) * (#2)
+      + \l_@@_cq_c_fp * (#2) ^ 2 + \l_@@_cq_d_fp * (#1)
+      + \l_@@_cq_e_fp * (#2) + \l_@@_cq_f_fp )
+  }
+\cs_new_protected:Npn \@@_cq_two:nnNN #1#2#3#4
+  {
+    \@@_eq_at:nnN {#1} {#2} \l_@@_cq_u_fp
+    \@@_eq_at:nnN { -#1 } { -#2 } \l_@@_cq_v_fp
+    \fp_set:Nn #3
+      {
+        round ( ( \l_@@_cq_u_fp + \l_@@_cq_v_fp ) / 2 - \l_@@_cq_f_fp , 13 )
+      }
+    \fp_set:Nn #4
+      { round ( ( \l_@@_cq_u_fp - \l_@@_cq_v_fp ) / 2 , 13 ) }
+  }
+%    \end{macrocode}
+%
+% \subsection{Five points}
+%
+% The products of two lines $AB\cdot CD$ and $AC\cdot BD$ vanish at four
+% of the points. The right mixture of both also vanishes at the fifth.
+%    \begin{macrocode}
+\cs_new:Npn \@@_cq_la:nn #1#2 { ( \@@_py:n {#1} - \@@_py:n {#2} ) }
+\cs_new:Npn \@@_cq_lb:nn #1#2 { ( \@@_px:n {#2} - \@@_px:n {#1} ) }
+\cs_new:Npn \@@_cq_lc:nn #1#2
+  {
+    ( \@@_px:n {#1} * \@@_py:n {#2} - \@@_px:n {#2} * \@@_py:n {#1} )
+  }
+\cs_new:Npn \@@_cq_last:nn #1#2
+  {
+    ( \@@_cq_la:nn {#1} {#2} * \@@_px:n { 5 }
+      + \@@_cq_lb:nn {#1} {#2} * \@@_py:n { 5 } + \@@_cq_lc:nn {#1} {#2} )
+  }
+\cs_new_protected:Npn \@@_cq_five:
+  {
+    \clist_map_inline:nn { a , b , c , d , e , f }
+      { \fp_zero:c { l_@@_cq_##1_fp } }
+    \@@_cq_add:nnnnn
+      { \@@_cq_last:nn { 1 } { 3 } * \@@_cq_last:nn { 2 } { 4 } }
+      { 1 } { 2 } { 3 } { 4 }
+    \@@_cq_add:nnnnn
+      { - \@@_cq_last:nn { 1 } { 2 } * \@@_cq_last:nn { 3 } { 4 } }
+      { 1 } { 3 } { 2 } { 4 }
+  }
+\cs_new_protected:Npn \@@_cq_add:nnnnn #1#2#3#4#5
+  {
+    \fp_set:Nn \l_@@_cq_w_fp {#1}
+    \fp_add:Nn \l_@@_cq_a_fp
+      {
+        \l_@@_cq_w_fp * \@@_cq_la:nn {#2} {#3} * \@@_cq_la:nn {#4} {#5}
+      }
+    \fp_add:Nn \l_@@_cq_c_fp
+      {
+        \l_@@_cq_w_fp * \@@_cq_lb:nn {#2} {#3} * \@@_cq_lb:nn {#4} {#5}
+      }
+    \fp_add:Nn \l_@@_cq_f_fp
+      {
+        \l_@@_cq_w_fp * \@@_cq_lc:nn {#2} {#3} * \@@_cq_lc:nn {#4} {#5}
+      }
+    \@@_cq_cross:NNNnnnn \l_@@_cq_b_fp \@@_cq_la:nn \@@_cq_lb:nn
+      {#2} {#3} {#4} {#5}
+    \@@_cq_cross:NNNnnnn \l_@@_cq_d_fp \@@_cq_la:nn \@@_cq_lc:nn
+      {#2} {#3} {#4} {#5}
+    \@@_cq_cross:NNNnnnn \l_@@_cq_e_fp \@@_cq_lb:nn \@@_cq_lc:nn
+      {#2} {#3} {#4} {#5}
+  }
+\cs_new_protected:Npn \@@_cq_cross:NNNnnnn #1#2#3#4#5#6#7
+  {
+    \fp_add:Nn #1
+      {
+        \l_@@_cq_w_fp
+        * ( #2 {#4} {#5} * #3 {#6} {#7} + #3 {#4} {#5} * #2 {#6} {#7} )
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{As an object}
+%
+%    \begin{macrocode}
+\cs_new:Npn \@@_cq_geom:
+  {
+    { Conic }
+    { \fp_use:N \l_@@_cq_a_fp } { \fp_use:N \l_@@_cq_b_fp }
+    { \fp_use:N \l_@@_cq_c_fp } { \fp_use:N \l_@@_cq_d_fp }
+    { \fp_use:N \l_@@_cq_e_fp } { \fp_use:N \l_@@_cq_f_fp }
+    { \int_use:N \l_@@_cs_k_int }
+    { \fp_use:N \l_@@_cs_x_fp } { \fp_use:N \l_@@_cs_y_fp }
+    { \fp_use:N \l_@@_cs_t_fp }
+    { \fp_use:N \l_@@_cs_p_fp } { \fp_use:N \l_@@_cs_q_fp }
+  }
+\cs_new_protected:Npn \@@_ob_to_conic:
+  {
+    \fp_set:Nn \l_@@_cq_a_fp { \@@_on:n { 1 } }
+    \fp_set:Nn \l_@@_cq_b_fp { \@@_on:n { 2 } }
+    \fp_set:Nn \l_@@_cq_c_fp { \@@_on:n { 3 } }
+    \fp_set:Nn \l_@@_cq_d_fp { \@@_on:n { 4 } }
+    \fp_set:Nn \l_@@_cq_e_fp { \@@_on:n { 5 } }
+    \fp_set:Nn \l_@@_cq_f_fp { \@@_on:n { 6 } }
+    \int_set:Nn \l_@@_cs_k_int { \seq_item:Nn \l_@@_ob_seq { 7 } }
+    \fp_set:Nn \l_@@_cs_x_fp { \@@_on:n { 8 } }
+    \fp_set:Nn \l_@@_cs_y_fp { \@@_on:n { 9 } }
+    \fp_set:Nn \l_@@_cs_t_fp { \@@_on:n { 10 } }
+    \fp_set:Nn \l_@@_cs_p_fp { \@@_on:n { 11 } }
+    \fp_set:Nn \l_@@_cs_q_fp { \@@_on:n { 12 } }
+    \@@_cs_axes:
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

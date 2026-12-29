@@ -1,0 +1,103 @@
+"""Đường bậc hai cho các oracle fastgeo: hệ số từ hàm ẩn, hình dạng từ trị riêng (luật T11)."""
+import math
+import sys
+from fractions import Fraction
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _geo as g  # noqa: E402
+
+
+def sample(f):
+    """Hệ số A..F của đa thức bậc hai f(z), lấy từ sáu giá trị."""
+    c0 = f(0j)
+    a, d = (f(1 + 0j) + f(-1 + 0j)) / 2 - c0, (f(1 + 0j) - f(-1 + 0j)) / 2
+    c, e = (f(1j) + f(-1j)) / 2 - c0, (f(1j) - f(-1j)) / 2
+    return a, f(1 + 1j) - a - c - d - e - c0, c, d, e, c0
+
+
+def at(q, z):
+    a, b, c, d, e, f = q
+    x, y = z.real, z.imag
+    return a * x * x + b * x * y + c * y * y + d * x + e * y + f
+
+
+def shape(q):
+    """(loại, tâm hoặc đỉnh, hướng trục thứ nhất, p, q); None khi không phải đường conic."""
+    top = max(map(abs, q[:3]))
+    if top < 1e-9:
+        return None
+    a, b, c, d, e, f = q = [v / top for v in q]
+    det = a * c - b * b / 4
+    if abs(4 * det) < 1e-12:
+        return _open(q)
+    z = complex((b * e - 2 * c * d) / (4 * det), (b * d - 2 * a * e) / (4 * det))
+    k = at(q, z)
+    if abs(k) < 1e-9 * max(1, abs(f)):
+        return None
+    if abs(b) < 1e-12:
+        ways = [(a, 1 + 0j), (c, 1j)]
+    else:  # vectơ riêng của ma trận đối xứng
+        half, root = (a + c) / 2, math.hypot((a - c) / 2, b / 2)
+        ways = [(s, complex(b / 2, s - a) / abs(complex(b / 2, s - a))) for s in (half - root, half + root)]
+    ways = [(-s / k, u if u.real > 1e-12 or abs(u.real) < 1e-12 and u.imag > 0 else -u) for s, u in ways]
+    if det > 0:
+        if ways[0][0] < 0:
+            return None
+        if abs(b) >= 1e-12:
+            ways.sort(key=lambda w: w[0])  # trục lớn ứng với trị riêng nhỏ
+        return "ellipse", z, ways[0][1], ways[0][0] ** -0.5, ways[1][0] ** -0.5
+    ways.sort(key=lambda w: -w[0])
+    return "hyperbola", z, ways[0][1], ways[0][0] ** -0.5, (-ways[1][0]) ** -0.5
+
+
+def _open(q):
+    a, b, c, d, e, f = q
+    # Phần bậc hai là t·(tích vô hướng với n)^2; trục vuông góc với n.
+    t = a + c
+    n = complex(math.sqrt(a / t), math.copysign(math.sqrt(max(0, c / t)), b * t)) if a / t > 1e-14 else 1j
+    if c / t < 1e-14:
+        n = 1 + 0j
+    u = -1j * n
+    along, off = d * u.real + e * u.imag, d * n.real + e * n.imag
+    if abs(along) < 1e-9 * max(1, abs(d), abs(e)):
+        return None
+    if along * t > 0:
+        u, along = -u, -along
+    s = -off / (2 * t)
+    vertex = s * n + u * (t * s * s - f) / along
+    return "parabola", vertex, u, -along / (2 * t), 0.0
+
+
+def of_shape(kind, z, u, p, q):
+    def f(w):
+        v = (w - z) * u.conjugate()
+        if kind == "parabola":
+            return v.imag ** 2 - 2 * p * v.real
+        return v.real ** 2 / p ** 2 + (-1 if kind == "hyperbola" else 1) * v.imag ** 2 / q ** 2 - 1
+    return sample(f)
+
+
+def text(q):
+    """Phương trình với hệ số nguyên nhỏ nhất, hoặc hệ số lớn nhất của phần bậc hai bằng 1."""
+    top = max(map(abs, q[:3]))
+    lead = next(v for v in q if abs(v) > 1e-9 * top)
+    q = [v / math.copysign(top, lead) for v in q]
+    whole = 1
+    for v in q:
+        r = Fraction(abs(v) * whole).limit_denominator(2000)
+        if abs(abs(v) * whole * r.denominator - r.numerator) >= 1e-7:
+            whole = 0
+            break
+        whole *= r.denominator
+        if whole > 20000:
+            whole = 0
+            break
+    out = ""
+    for v, name in zip(q, ("x^2", "xy", "y^2", "x", "y", "")):
+        v = round(v * (whole or 1), 6)
+        if v == 0:
+            continue
+        size = "" if name and abs(v) == 1 else g.fmt(abs(v))
+        out += ((" - " if v < 0 else " + ") if out else ("-" if v < 0 else "")) + size + name
+    return out + " = 0"

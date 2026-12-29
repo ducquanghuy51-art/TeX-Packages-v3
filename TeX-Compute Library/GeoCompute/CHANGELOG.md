@@ -7,6 +7,8 @@
 - Khóa nhập nhận tên đối tượng (`through=A`, `triangle=T`), trường của đối tượng khác (`T.orthocenter`), tọa độ hoặc phương trình. Đỉnh đặt tên được ngay trong `points`.
 - `Transform`: bỏ `target-obj` và `geo-params`, thay bằng `object`, `vector`, `center`, `angle`, `axis`, `ratio`; `kind` là khóa bắt buộc, đổi giá trị: `translation`, `rotation`, `line-reflection`, `point-reflection`, `glide-reflection`, `homothety`, `spiral`. Trục đối xứng là một đường thẳng. Khóa cũ báo lỗi kèm tên mới.
 - `Circle`: hai đầu đường kính viết bằng `diameter`, không còn qua `points`; `points` là ba điểm.
+- Đối tượng mới: `Arc` (cung, quạt, viên phân, vành khăn), `Measure` (khoảng cách, góc, phương tích, độ dài tiếp tuyến), `Relation` (mười bốn quan hệ, đúng hay sai và độ sai lệch).
+- `Conic` nhận sáu kiểu nhập, cả hyperbol và parabol; `geo-params` đổi thành `semi-axes`, kèm `kind`. `Polygon` có đa giác đều, `vertices`, `centroid`.
 - Mới: `\GeoDrawMark`, vẽ chung trong `TCFigure`, khóa vẽ `labels`, `label-position`, `fill`, `extent`, nhánh theo điều kiện `\TCIf`, `\GeoExport` ra tệp `json` hoặc `csv`.
 
 ### Sửa đổi (review-018 đợt 2)

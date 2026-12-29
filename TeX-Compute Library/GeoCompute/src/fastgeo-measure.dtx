@@ -1,0 +1,333 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Measure: distance, angle, power, tangent length}
+%
+% One number between some objects.
+%
+% \begin{function}{\fastgeo_measure_define:}
+%   \begin{syntax}
+%     \cs{fastgeo_measure_define:}
+%   \end{syntax}
+%   Stores the given keys. Not expandable.
+% \end{function}
+%
+% \begin{function}{\fastgeo_measure_solve:}
+%   \begin{syntax}
+%     \cs{fastgeo_measure_solve:}
+%   \end{syntax}
+%   Computes |value|, and |sin| and |cos| of an angle. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Measure}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+\fp_new:N \l_@@_ms_fp
+\fp_new:N \l_@@_ms_t_fp
+\tl_new:N \l_@@_ms_types_tl
+\cs_new_protected:Npn \fastgeo_measure_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fastgeo_measure_solve:
+  {
+    \@@_arg_objects:n { objects }
+    \tc_object_if_ok:T
+      {
+        \str_case:en { \tc_object_form: }
+          {
+            { distance } { \@@_ms_distance: }
+            { angle } { \@@_ms_angle: }
+            { power } { \@@_ms_power: }
+            { tangent-length } { \@@_ms_tangent: }
+          }
+      }
+    \tc_object_if_ok:T { \@@_ms_emit: }
+  }
+\cs_new_protected:Npn \@@_ms_emit:
+  {
+    \str_if_eq:eeTF { \tc_object_form: } { angle }
+      {
+        \tc_object_put:ne { sin } { \@@_num:n { sind ( \l_@@_ms_fp ) } }
+        \tc_object_put:ne { cos } { \@@_num:n { cosd ( \l_@@_ms_fp ) } }
+        \str_if_eq:eeT { \tc_object_item:n { unit } } { rad }
+          { \fp_set:Nn \l_@@_ms_fp { \l_@@_ms_fp * deg } }
+      }
+      {
+        \tc_object_put:nn { sin } { undefined }
+        \tc_object_put:nn { cos } { undefined }
+      }
+    \tc_object_put:ne { value } { \@@_num:n { \l_@@_ms_fp } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Two objects}
+%
+% The first object of a pair goes to |p|, |la| or |cd|, the second one to
+% |q|, |cd| or |ca|. A point comes before a line, a line before a circle.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ms_pair:
+  {
+    \int_compare:nNnTF { \@@_os_count: } = { 2 }
+      {
+        \tl_clear:N \l_@@_ms_types_tl
+        \int_compare:nNnTF { \@@_ms_rank:n { 1 } } > { \@@_ms_rank:n { 2 } }
+          { \@@_ms_first:n { 2 } \@@_ms_second:n { 1 } }
+          { \@@_ms_first:n { 1 } \@@_ms_second:n { 2 } }
+      }
+      { \@@_bad:nn { objects } { pair-of-objects } }
+  }
+\cs_new:Npn \@@_ms_rank:n #1
+  {
+    \str_case:enF { \@@_os_type:n {#1} }
+      { { Point } { 1 } { Line } { 2 } { Circle } { 3 } } { 4 }
+  }
+\cs_new_protected:Npn \@@_ms_note:
+  {
+    \tl_put_right:Ne \l_@@_ms_types_tl
+      {
+        \str_case:VnF \l_@@_ob_type_tl
+          { { Point } { P } { Line } { L } { Circle } { C } } { X }
+      }
+  }
+\cs_new_protected:Npn \@@_ms_first:n #1
+  {
+    \@@_os_use:n {#1}
+    \@@_ms_note:
+    \str_case:Vn \l_@@_ob_type_tl
+      {
+        { Point }
+          { \@@_g_set:nnn { p } { \@@_on:n { 1 } } { \@@_on:n { 2 } } }
+        { Line } { \@@_ob_to_line: }
+        { Circle }
+          {
+            \fp_set:Nn \l_@@_cd_x_fp { \@@_on:n { 1 } }
+            \fp_set:Nn \l_@@_cd_y_fp { \@@_on:n { 2 } }
+            \fp_set:Nn \l_@@_cd_r_fp { \@@_on:n { 3 } }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ms_second:n #1
+  {
+    \@@_os_use:n {#1}
+    \@@_ms_note:
+    \str_case:Vn \l_@@_ob_type_tl
+      {
+        { Point }
+          { \@@_g_set:nnn { q } { \@@_on:n { 1 } } { \@@_on:n { 2 } } }
+        { Line }
+          {
+            \str_if_eq:VnTF \l_@@_ms_types_tl { PL }
+              { \@@_ob_to_line: } { \@@_ob_to_other: }
+          }
+        { Circle } { \@@_ob_to_circle: }
+      }
+  }
+% The second line: its coefficients and its direction.
+\cs_new_protected:Npn \@@_ob_to_other:
+  {
+    \fp_set:Nn \l_@@_cd_a_fp { \@@_on:n { 1 } }
+    \fp_set:Nn \l_@@_cd_b_fp { \@@_on:n { 2 } }
+    \fp_set:Nn \l_@@_cd_c_fp { \@@_on:n { 3 } }
+    \fp_set:Nn \l_@@_cd_x_fp { \@@_on:n { 6 } - \@@_on:n { 4 } }
+    \fp_set:Nn \l_@@_cd_y_fp { \@@_on:n { 7 } - \@@_on:n { 5 } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Distances}
+%
+% The distance is the least one between a point of the first object and a
+% point of the second one. It is $0$ if they meet.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ms_distance:
+  {
+    \@@_ms_pair:
+    \tc_object_if_ok:T
+      {
+        \str_case:VnF \l_@@_ms_types_tl
+          {
+            { PP } { \fp_set:Nn \l_@@_ms_fp { \@@_g_len:nn { p } { q } } }
+            { PL }
+              {
+                \fp_set:Nn \l_@@_ms_fp
+                  { \@@_ms_off:nn { \@@_gx:n { p } } { \@@_gy:n { p } } }
+              }
+            { PC }
+              {
+                \fp_set:Nn \l_@@_ms_fp
+                  {
+                    abs ( \@@_ms_centre:nn { \@@_gx:n { p } }
+                      { \@@_gy:n { p } } - \l_@@_ca_r_fp )
+                  }
+              }
+            { LL } { \@@_ms_lines: }
+            { LC }
+              {
+                \fp_set:Nn \l_@@_ms_fp
+                  {
+                    max ( 0 , \@@_ms_off:nn { \l_@@_ca_x_fp }
+                      { \l_@@_ca_y_fp } - \l_@@_ca_r_fp )
+                  }
+              }
+            { CC } { \@@_ms_circles: }
+          }
+          { \@@_bad:nn { objects } { pair-of-objects } }
+      }
+  }
+% From a point to the line |la|, and to the centre of the circle |ca|.
+\cs_new:Npn \@@_ms_off:nn #1#2
+  {
+    ( abs ( \l_@@_la_a_fp * (#1) + \l_@@_la_b_fp * (#2) + \l_@@_la_c_fp )
+      / sqrt ( \l_@@_la_a_fp ^ 2 + \l_@@_la_b_fp ^ 2 ) )
+  }
+\cs_new:Npn \@@_ms_centre:nn #1#2
+  { sqrt ( ( #1 - \l_@@_ca_x_fp ) ^ 2 + ( #2 - \l_@@_ca_y_fp ) ^ 2 ) }
+% The sine of the angle of two lines.
+\cs_new:Npn \@@_ms_sine:
+  {
+    ( ( \l_@@_la_ux_fp * \l_@@_cd_y_fp - \l_@@_la_uy_fp * \l_@@_cd_x_fp )
+      / \@@_ms_size: )
+  }
+\cs_new:Npn \@@_ms_cosine:
+  {
+    ( ( \l_@@_la_ux_fp * \l_@@_cd_x_fp + \l_@@_la_uy_fp * \l_@@_cd_y_fp )
+      / \@@_ms_size: )
+  }
+\cs_new:Npn \@@_ms_size:
+  {
+    sqrt ( ( \l_@@_la_ux_fp ^ 2 + \l_@@_la_uy_fp ^ 2 )
+      * ( \l_@@_cd_x_fp ^ 2 + \l_@@_cd_y_fp ^ 2 ) )
+  }
+\cs_new_protected:Npn \@@_ms_lines:
+  {
+    \fp_compare:nNnTF { abs ( \@@_ms_sine: ) } < { 1e-9 }
+      { \fp_set:Nn \l_@@_ms_fp { \@@_ms_gap: } }
+      { \fp_zero:N \l_@@_ms_fp }
+  }
+% From the first line to the second one, if they are parallel.
+\cs_new:Npn \@@_ms_gap:
+  {
+    ( abs ( \l_@@_cd_a_fp * \l_@@_la_x_fp + \l_@@_cd_b_fp * \l_@@_la_y_fp
+        + \l_@@_cd_c_fp )
+      / sqrt ( \l_@@_cd_a_fp ^ 2 + \l_@@_cd_b_fp ^ 2 ) )
+  }
+\cs_new_protected:Npn \@@_ms_circles:
+  {
+    \fp_set:Nn \l_@@_ms_t_fp
+      { \@@_ms_centre:nn { \l_@@_cd_x_fp } { \l_@@_cd_y_fp } }
+    \fp_set:Nn \l_@@_ms_fp
+      {
+        max ( 0 , \l_@@_ms_t_fp - \l_@@_ca_r_fp - \l_@@_cd_r_fp ,
+          abs ( \l_@@_ca_r_fp - \l_@@_cd_r_fp ) - \l_@@_ms_t_fp )
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Angles}
+%
+% Three points give the angle at the second one, two lines the angle that
+% is not greater than a right one. A directed angle goes from the first
+% side to the second one and has a sign.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ms_angle:
+  {
+    \int_compare:nNnTF { \@@_os_count: } = { 3 }
+      { \@@_ms_corner:nnn { 1 } { 2 } { 3 } }
+      { \@@_ms_two_lines: }
+    \tc_object_if_ok:T
+      {
+        \str_if_eq:eeF { \tc_object_item:n { directed } } { true }
+          { \fp_set:Nn \l_@@_ms_fp { abs ( \l_@@_ms_fp ) } }
+      }
+  }
+\cs_new_protected:Npn \@@_ms_two_lines:
+  {
+    \@@_ms_pair:
+    \str_if_eq:VnTF \l_@@_ms_types_tl { LL }
+      {
+        \fp_set:Nn \l_@@_ms_fp
+          { atand ( round ( \@@_ms_sine: , 14 ) + 0 , \@@_ms_cosine: ) }
+        \str_if_eq:eeF { \tc_object_item:n { directed } } { true }
+          {
+            \fp_set:Nn \l_@@_ms_fp
+              {
+                min ( abs ( \l_@@_ms_fp ) , 180 - abs ( \l_@@_ms_fp ) )
+              }
+          }
+      }
+      { \@@_bad:nn { objects } { angle } }
+  }
+\cs_new_protected:Npn \@@_ms_corner:nnn #1#2#3
+  {
+    \@@_ms_corner_point:nn { a } {#1}
+    \@@_ms_corner_point:nn { o } {#2}
+    \@@_ms_corner_point:nn { b } {#3}
+    \tc_object_if_ok:T
+      {
+        \fp_compare:nNnTF
+          { min ( \@@_g_len:nn { o } { a } , \@@_g_len:nn { o } { b } ) }
+          > { 0 }
+          {
+            \fp_set:Nn \l_@@_ms_fp
+              {
+                atand
+                  ( round ( \@@_g_det:nnnn { o } { a } { o } { b }
+                      / \@@_g_len:nn { o } { a } / \@@_g_len:nn { o } { b }
+                      , 14 ) + 0 ,
+                    \@@_g_dot:nnnn { o } { a } { o } { b }
+                      / \@@_g_len:nn { o } { a } / \@@_g_len:nn { o } { b }
+                  )
+              }
+          }
+          { \@@_bad:nn { objects } { angle } }
+      }
+  }
+\cs_new_protected:Npn \@@_ms_corner_point:nn #1#2
+  {
+    \str_if_eq:eeTF { \@@_os_type:n {#2} } { Point }
+      {
+        \@@_os_use:n {#2}
+        \@@_g_set:nnn {#1} { \@@_on:n { 1 } } { \@@_on:n { 2 } }
+      }
+      { \@@_bad:nn { objects } { angle } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Power}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ms_power:
+  {
+    \@@_ms_pair:
+    \str_if_eq:VnTF \l_@@_ms_types_tl { PC }
+      { \fp_set:Nn \l_@@_ms_fp { \@@_ms_power_of:n { p } } }
+      { \@@_bad:nn { objects } { point-and-circle } }
+  }
+\cs_new:Npn \@@_ms_power_of:n #1
+  {
+    ( ( \@@_gx:n {#1} - \l_@@_ca_x_fp ) ^ 2
+      + ( \@@_gy:n {#1} - \l_@@_ca_y_fp ) ^ 2 - \l_@@_ca_r_fp ^ 2 )
+  }
+\cs_new_protected:Npn \@@_ms_tangent:
+  {
+    \@@_ms_power:
+    \tc_object_if_ok:T
+      {
+        \fp_compare:nNnTF \l_@@_ms_fp < { -1e-9 * \l_@@_ca_r_fp ^ 2 }
+          {
+            \tc_object_fail:ne { no-solution }
+              { \tc_object_item:n { objects } }
+          }
+          { \fp_set:Nn \l_@@_ms_fp { sqrt ( max ( 0 , \l_@@_ms_fp ) ) } }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

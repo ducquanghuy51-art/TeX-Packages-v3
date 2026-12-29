@@ -4,22 +4,23 @@
 %
 % \begin{documentation}
 %
-% \section{Conic: ellipse geometry}
+% \section{Conic: ellipse, hyperbola and parabola}
 %
-% Computes eccentricity, foci, and area of an ellipse with semi-axes |geo-params|.
+% A conic from its axes, its vertex, its foci, a focus and a directrix, an
+% equation or five points.
 %
 % \begin{function}{\fastgeo_conic_define:}
 %   \begin{syntax}
 %     \cs{fastgeo_conic_define:}
 %   \end{syntax}
-%   Stores |center| and |geo-params|. Not expandable.
+%   Stores the given keys. Not expandable.
 % \end{function}
 %
 % \begin{function}{\fastgeo_conic_solve:}
 %   \begin{syntax}
 %     \cs{fastgeo_conic_solve:}
 %   \end{syntax}
-%   Computes |eccentricity|, |foci|, |area|, and |arc-length|. Not expandable.
+%   Computes every field of the conic. Not expandable.
 % \end{function}
 %
 % \end{documentation}
@@ -31,82 +32,354 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastgeo>
-\tl_new:N \l_@@_cn_tl
+\clist_map_inline:nn { a , b , c , s , t , u , v , w }
+  { \fp_new:c { l_@@_cn_ #1 _fp } }
 \seq_new:N \l_@@_cn_seq
-\fp_new:N \l_@@_cn_p_fp
-\fp_new:N \l_@@_cn_q_fp
-\fp_new:N \l_@@_cn_a_fp
-\fp_new:N \l_@@_cn_b_fp
-\fp_new:N \l_@@_cn_c_fp
-\fp_new:N \l_@@_cn_s_fp
-\fp_new:N \l_@@_cn_w_fp
-\fp_new:N \l_@@_cn_u_fp
-\fp_new:N \l_@@_cn_v_fp
-\fp_new:N \l_@@_cn_t_fp
-\cs_new_protected:Npn \fastgeo_conic_define:
-  {
-    \@@_copy:nN { center } \l_@@_cn_tl
-    \@@_copy:nN { geo-params } \l_@@_cn_tl
-  }
-% The two semi-axes, along $x$ and along $y$, are both $0$ if the input
-% is bad. The point |ps| number 1 is the centre.
-\cs_new_protected:Npn \@@_cn_read:
-  {
-    \fp_zero:N \l_@@_cn_p_fp
-    \fp_zero:N \l_@@_cn_q_fp
-    \@@_points:n { center }
-    \tl_set:Ne \l_@@_cn_tl { \tc_object_item:n { center } }
-    \tl_if_blank:VT \l_@@_cn_tl
-      { \seq_put_right:Nn \l_@@_ps_seq { { 0 } { 0 } } }
-    \tl_set:Ne \l_@@_cn_tl { \tc_object_item:n { geo-params } }
-    \tl_set:Ne \l_@@_cn_tl { \tl_to_str:V \l_@@_cn_tl }
-    \regex_replace_all:nnN { [\{\}\s] } { } \l_@@_cn_tl
-    \seq_set_split:NnV \l_@@_cn_seq { , } \l_@@_cn_tl
-    \bool_lazy_and:nnT
-      { \int_compare_p:nNn { \seq_count:N \l_@@_cn_seq } = { 2 } }
-      { \int_compare_p:nNn { \@@_ps_count: } = { 1 } }
-      {
-        \@@_coord:eN { \seq_item:Nn \l_@@_cn_seq { 1 } } \l_@@_ps_a_tl
-        \@@_coord:eN { \seq_item:Nn \l_@@_cn_seq { 2 } } \l_@@_ps_b_tl
-        \fp_compare:nNnT { min ( \l_@@_ps_a_tl , \l_@@_ps_b_tl ) } > { 0 }
-          {
-            \fp_set:Nn \l_@@_cn_p_fp { \l_@@_ps_a_tl }
-            \fp_set:Nn \l_@@_cn_q_fp { \l_@@_ps_b_tl }
-          }
-      }
-    \fp_set:Nn \l_@@_cn_a_fp { max ( \l_@@_cn_p_fp , \l_@@_cn_q_fp ) }
-    \fp_set:Nn \l_@@_cn_b_fp { min ( \l_@@_cn_p_fp , \l_@@_cn_q_fp ) }
-    \fp_set:Nn \l_@@_cn_c_fp
-      { sqrt ( \l_@@_cn_a_fp ^ 2 - \l_@@_cn_b_fp ^ 2 ) }
-  }
+\cs_new_protected:Npn \fastgeo_conic_define: { \tc_object_copy: }
 \cs_new_protected:Npn \fastgeo_conic_solve:
   {
-    \@@_cn_read:
-    \fp_compare:nNnTF \l_@@_cn_b_fp > { 0 }
+    \fp_zero:N \l_@@_cs_x_fp
+    \fp_zero:N \l_@@_cs_y_fp
+    \fp_zero:N \l_@@_cs_t_fp
+    \str_case:en { \tc_object_form: }
       {
-        \@@_cn_perimeter:
-        \tc_object_put:ne { eccentricity }
-          { \@@_num:n { \l_@@_cn_c_fp / \l_@@_cn_a_fp } }
-        \tc_object_put:ne { foci }
-          { \@@_cn_focus:n { - } , \@@_cn_focus:n { + } }
-        \tc_object_put:ne { area }
-          { \@@_num:n { pi * \l_@@_cn_a_fp * \l_@@_cn_b_fp } }
-        \tc_object_put:ne { arc-length } { \@@_num:n { \l_@@_cn_s_fp } }
+        { axes } { \@@_cn_axes: }
+        { vertex } { \@@_cn_vertex: }
+        { foci } { \@@_cn_foci: }
+        { focus-directrix } { \@@_cn_focus: \@@_cn_shape: }
+        { equation } { \@@_cq_read:n { eq } \@@_cn_shape: }
+        { points } { \@@_cn_five: \@@_cn_shape: }
       }
+    \tc_object_if_ok:T { \@@_cn_emit: }
+  }
+\cs_new_protected:Npn \@@_cn_shape:
+  {
+    \tc_object_if_ok:T
       {
-        \int_compare:nNnTF { \@@_ps_count: } = { 1 }
-          { \@@_bad:nn { geo-params } { numeral } }
-          { \@@_bad:nn { center } { point } }
+        \@@_cq_shape:
+        \bool_if:NF \l_@@_g_ok_bool
+          {
+            \str_case:en { \tc_object_form: }
+              {
+                { focus-directrix } { \@@_bad:nn { focus } { point } }
+                { equation } { \@@_bad:nn { eq } { conic } }
+                { points } { \@@_bad:nn { points } { conic } }
+              }
+          }
       }
   }
-% The foci lie on the longer axis.
-\cs_new:Npn \@@_cn_focus:n #1
+\cs_new_protected:Npn \@@_cn_angle:
   {
-    \fp_compare:nNnTF \l_@@_cn_p_fp < \l_@@_cn_q_fp
-      { \@@_pair:nn { \@@_px:n { 1 } } { \@@_py:n { 1 } #1 \l_@@_cn_c_fp } }
-      { \@@_pair:nn { \@@_px:n { 1 } #1 \l_@@_cn_c_fp } { \@@_py:n { 1 } } }
+    \str_if_eq:eeF { \tc_object_item:n { angle } } { }
+      { \@@_arg_real:nN { angle } \l_@@_cs_t_fp }
+  }
+\cs_new_protected:Npn \@@_cn_axes:
+  {
+    \str_if_eq:eeF { \tc_object_item:n { center } } { }
+      { \@@_arg_point:nNN { center } \l_@@_cs_x_fp \l_@@_cs_y_fp }
+    \@@_cn_angle:
+    \@@_arg_reals:n { semi-axes }
+    \int_compare:nNnF { \@@_rs_count: } = { 2 }
+      { \@@_bad:nn { semi-axes } { lengths } }
+    \tc_object_if_ok:T
+      {
+        \fp_set:Nn \l_@@_cs_p_fp { \@@_rn:n { 1 } }
+        \fp_set:Nn \l_@@_cs_q_fp { \@@_rn:n { 2 } }
+        \fp_compare:nNnF { min ( \l_@@_cs_p_fp , \l_@@_cs_q_fp ) } > { 0 }
+          { \@@_bad:nn { semi-axes } { lengths } }
+        \int_set:Nn \l_@@_cs_k_int
+          {
+            \str_if_eq:eeTF { \tc_object_item:n { kind } } { hyperbola }
+              { 1 } { 0 }
+          }
+      }
+    \tc_object_if_ok:T { \@@_cq_from_shape: }
+  }
+\cs_new_protected:Npn \@@_cn_vertex:
+  {
+    \@@_arg_point:nNN { vertex } \l_@@_cs_x_fp \l_@@_cs_y_fp
+    \@@_cn_angle:
+    \@@_arg_real:nN { focal-parameter } \l_@@_cs_p_fp
+    \fp_zero:N \l_@@_cs_q_fp
+    \int_set:Nn \l_@@_cs_k_int { 2 }
+    \fp_compare:nNnTF \l_@@_cs_p_fp > { 0 }
+      { \tc_object_if_ok:T { \@@_cq_from_shape: } }
+      { \@@_bad:nn { focal-parameter } { positive } }
+  }
+% Half of the distance of the foci is less than the half of the first
+% axis for an ellipse, and greater for a hyperbola.
+\cs_new_protected:Npn \@@_cn_foci:
+  {
+    \@@_points:n { foci }
+    \int_compare:nNnF { \@@_ps_count: } = { 2 }
+      { \@@_bad:nn { foci } { point } }
+    \@@_arg_real:nN { semi-major } \l_@@_cs_p_fp
+    \tc_object_if_ok:T
+      {
+        \fp_set:Nn \l_@@_cs_x_fp { ( \@@_px:n { 1 } + \@@_px:n { 2 } ) / 2 }
+        \fp_set:Nn \l_@@_cs_y_fp { ( \@@_py:n { 1 } + \@@_py:n { 2 } ) / 2 }
+        \fp_set:Nn \l_@@_cn_c_fp { \@@_len:nn { 1 } { 2 } / 2 }
+        \fp_compare:nNnT \l_@@_cn_c_fp > { 0 }
+          {
+            \fp_set:Nn \l_@@_cs_t_fp
+              {
+                atand ( \@@_py:n { 2 } - \@@_py:n { 1 } ,
+                  \@@_px:n { 2 } - \@@_px:n { 1 } )
+              }
+          }
+        \fp_set:Nn \l_@@_cs_q_fp { \l_@@_cs_p_fp ^ 2 - \l_@@_cn_c_fp ^ 2 }
+        \int_set:Nn \l_@@_cs_k_int
+          { \fp_compare:nNnTF \l_@@_cs_q_fp > { 0 } { 0 } { 1 } }
+        \fp_set:Nn \l_@@_cs_q_fp { sqrt ( abs ( \l_@@_cs_q_fp ) ) }
+        \fp_compare:nNnTF
+          { min ( \l_@@_cs_p_fp , \l_@@_cs_q_fp ) } > { 1e-9 }
+          { \@@_cq_from_shape: }
+          { \@@_bad:nn { semi-major } { positive } }
+      }
+  }
+% The points whose distances to the focus and to the directrix have the
+% ratio |eccentricity|.
+\cs_new_protected:Npn \@@_cn_focus:
+  {
+    \@@_arg_point:nNN { focus } \l_@@_cs_x_fp \l_@@_cs_y_fp
+    \@@_arg_line:n { directrix }
+    \fp_set:Nn \l_@@_cn_w_fp { 1 }
+    \str_if_eq:eeF { \tc_object_item:n { eccentricity } } { }
+      {
+        \@@_arg_real:nN { eccentricity } \l_@@_cn_w_fp
+        \fp_compare:nNnF \l_@@_cn_w_fp > { 0 }
+          { \@@_bad:nn { eccentricity } { positive } }
+      }
+    \tc_object_if_ok:T { \@@_cn_focus_values: }
+  }
+\cs_new_protected:Npn \@@_cn_focus_values:
+  {
+    \fp_set:Nn \l_@@_cn_w_fp
+      {
+        \l_@@_cn_w_fp ^ 2
+        / ( \l_@@_la_a_fp ^ 2 + \l_@@_la_b_fp ^ 2 )
+      }
+    \fp_set:Nn \l_@@_cq_a_fp { 1 - \l_@@_cn_w_fp * \l_@@_la_a_fp ^ 2 }
+    \fp_set:Nn \l_@@_cq_b_fp
+      { -2 * \l_@@_cn_w_fp * \l_@@_la_a_fp * \l_@@_la_b_fp }
+    \fp_set:Nn \l_@@_cq_c_fp { 1 - \l_@@_cn_w_fp * \l_@@_la_b_fp ^ 2 }
+    \fp_set:Nn \l_@@_cq_d_fp
+      {
+        -2 * ( \l_@@_cs_x_fp
+          + \l_@@_cn_w_fp * \l_@@_la_a_fp * \l_@@_la_c_fp )
+      }
+    \fp_set:Nn \l_@@_cq_e_fp
+      {
+        -2 * ( \l_@@_cs_y_fp
+          + \l_@@_cn_w_fp * \l_@@_la_b_fp * \l_@@_la_c_fp )
+      }
+    \fp_set:Nn \l_@@_cq_f_fp
+      {
+        \l_@@_cs_x_fp ^ 2 + \l_@@_cs_y_fp ^ 2
+        - \l_@@_cn_w_fp * \l_@@_la_c_fp ^ 2
+      }
+  }
+\cs_new_protected:Npn \@@_cn_five:
+  {
+    \@@_points:n { points }
+    \@@_ps_keep:n { points }
+    \int_compare:nNnTF { \@@_ps_count: } = { 5 }
+      { \@@_cq_five: }
+      { \@@_bad:nn { points } { conic } }
   }
 %    \end{macrocode}
+%
+% \subsection{Results}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_cn_emit:
+  {
+    \fp_set:Nn \l_@@_cn_a_fp { max ( \l_@@_cs_p_fp , \l_@@_cs_q_fp ) }
+    \fp_set:Nn \l_@@_cn_b_fp { min ( \l_@@_cs_p_fp , \l_@@_cs_q_fp ) }
+    \seq_clear:N \l_@@_pt_seq
+    \seq_clear:N \l_@@_cn_seq
+    \tc_object_put:nn { asymptotes } { undefined }
+    \tc_object_put:nn { area } { undefined }
+    \tc_object_put:nn { arc-length } { undefined }
+    \int_case:nn \l_@@_cs_k_int
+      {
+        { 0 } { \@@_cn_ellipse: }
+        { 1 } { \@@_cn_hyperbola: }
+        { 2 } { \@@_cn_parabola: }
+      }
+    \@@_put_points:nnN { foci } { } \l_@@_pt_seq
+    \tc_object_put:ne { directrices }
+      {
+        \seq_if_empty:NTF \l_@@_cn_seq { undefined }
+          { \seq_use:Nn \l_@@_cn_seq { , ~ } }
+      }
+    \@@_cn_vertices:
+    \int_compare:nNnTF \l_@@_cs_k_int = { 2 }
+      { \tc_object_put:nn { center } { undefined } }
+      {
+        \@@_put_point:nnn { center } { \l_@@_cs_x_fp } { \l_@@_cs_y_fp }
+      }
+    \str_if_eq:eeF { \tc_object_form: } { equation }
+      {
+        \@@_cq_text:
+        \tc_object_put:nV { eq } \l_@@_cq_tl
+      }
+    \tc_object_put:ne { _geom } { \@@_cq_geom: }
+  }
+\cs_new_protected:Npn \@@_cn_point:nn #1#2
+  {
+    \seq_put_right:Ne \l_@@_pt_seq
+      {
+        { \fp_eval:n { \@@_cs_px:nn {#1} {#2} } }
+        { \fp_eval:n { \@@_cs_py:nn {#1} {#2} } }
+      }
+  }
+% The line across the first axis at the abscissa |#1|.
+\cs_new_protected:Npn \@@_cn_directrix:n #1
+  {
+    \@@_cn_line:nn { \l_@@_cs_u_fp } { \l_@@_cs_v_fp }
+    \fp_sub:Nn \l_@@_ln_c_fp {#1}
+    \@@_cn_line_put:
+  }
+% A line through the centre, from its normal vector.
+\cs_new_protected:Npn \@@_cn_line:nn #1#2
+  {
+    \fp_set:Nn \l_@@_ln_a_fp {#1}
+    \fp_set:Nn \l_@@_ln_b_fp {#2}
+    \fp_set:Nn \l_@@_ln_c_fp
+      {
+        - \l_@@_ln_a_fp * \l_@@_cs_x_fp - \l_@@_ln_b_fp * \l_@@_cs_y_fp
+      }
+  }
+\cs_new_protected:Npn \@@_cn_line_put:
+  {
+    \@@_ln_normal:
+    \seq_put_right:Ne \l_@@_cn_seq { \@@_ln_text: }
+  }
+% The foci lie on the longer axis. A circle has no directrix.
+\cs_new_protected:Npn \@@_cn_ellipse:
+  {
+    \fp_set:Nn \l_@@_cn_c_fp
+      { sqrt ( \l_@@_cn_a_fp ^ 2 - \l_@@_cn_b_fp ^ 2 ) }
+    \fp_compare:nNnTF \l_@@_cn_c_fp > { 1e-6 * \l_@@_cn_a_fp }
+      {
+        \tc_object_put:nn { kind } { ellipse }
+        \fp_compare:nNnTF \l_@@_cs_p_fp < \l_@@_cs_q_fp
+          { \@@_cn_upright: } { \@@_cn_flat: }
+      }
+      {
+        \tc_object_put:nn { kind } { circle }
+        \fp_zero:N \l_@@_cn_c_fp
+        \@@_cn_point:nn { 0 } { 0 }
+      }
+    \tc_object_put:ne { eccentricity }
+      { \@@_num:n { \l_@@_cn_c_fp / \l_@@_cn_a_fp } }
+    \tc_object_put:ne { area }
+      { \@@_num:n { pi * \l_@@_cn_a_fp * \l_@@_cn_b_fp } }
+    \@@_cn_perimeter:
+    \tc_object_put:ne { arc-length } { \@@_num:n { \l_@@_cn_s_fp } }
+    \@@_cn_canonical:n { + }
+  }
+\cs_new_protected:Npn \@@_cn_flat:
+  {
+    \@@_cn_point:nn { - \l_@@_cn_c_fp } { 0 }
+    \@@_cn_point:nn { \l_@@_cn_c_fp } { 0 }
+    \fp_set:Nn \l_@@_cn_w_fp { \l_@@_cs_p_fp ^ 2 / \l_@@_cn_c_fp }
+    \@@_cn_directrix:n { - \l_@@_cn_w_fp }
+    \@@_cn_directrix:n { \l_@@_cn_w_fp }
+  }
+\cs_new_protected:Npn \@@_cn_upright:
+  {
+    \@@_cn_point:nn { 0 } { - \l_@@_cn_c_fp }
+    \@@_cn_point:nn { 0 } { \l_@@_cn_c_fp }
+    \fp_set:Nn \l_@@_cn_w_fp { \l_@@_cs_q_fp ^ 2 / \l_@@_cn_c_fp }
+    \clist_map_inline:nn { - , + }
+      {
+        \@@_cn_line:nn { - \l_@@_cs_v_fp } { \l_@@_cs_u_fp }
+        \fp_sub:Nn \l_@@_ln_c_fp { ##1 \l_@@_cn_w_fp }
+        \@@_cn_line_put:
+      }
+  }
+\cs_new_protected:Npn \@@_cn_hyperbola:
+  {
+    \tc_object_put:nn { kind } { hyperbola }
+    \fp_set:Nn \l_@@_cn_c_fp
+      { sqrt ( \l_@@_cs_p_fp ^ 2 + \l_@@_cs_q_fp ^ 2 ) }
+    \clist_map_inline:nn { 1 , -1 }
+      {
+        \@@_cn_line:nn
+          {
+            \l_@@_cs_q_fp * \l_@@_cs_u_fp
+            + ##1 * \l_@@_cs_p_fp * \l_@@_cs_v_fp
+          }
+          {
+            \l_@@_cs_q_fp * \l_@@_cs_v_fp
+            - ##1 * \l_@@_cs_p_fp * \l_@@_cs_u_fp
+          }
+        \@@_cn_line_put:
+      }
+    \tc_object_put:ne { asymptotes } { \seq_use:Nn \l_@@_cn_seq { , ~ } }
+    \seq_clear:N \l_@@_cn_seq
+    \@@_cn_flat:
+    \tc_object_put:ne { eccentricity }
+      { \@@_num:n { \l_@@_cn_c_fp / \l_@@_cs_p_fp } }
+    \@@_cn_canonical:n { - }
+  }
+\cs_new_protected:Npn \@@_cn_parabola:
+  {
+    \tc_object_put:nn { kind } { parabola }
+    \@@_cn_point:nn { \l_@@_cs_p_fp / 2 } { 0 }
+    \@@_cn_directrix:n { - \l_@@_cs_p_fp / 2 }
+    \tc_object_put:nn { eccentricity } { 1 }
+    \tc_object_put:ne { canonical-eq }
+      {
+        \tl_to_str:n { y ^ 2 ~ = ~ }
+        \@@_eq_factor:n { \@@_num:n { 2 * \l_@@_cs_p_fp } } x
+      }
+  }
+% The equation in the axes of the curve.
+\cs_new_protected:Npn \@@_cn_canonical:n #1
+  {
+    \tc_object_put:ne { canonical-eq }
+      {
+        \str_if_eq:eeTF { \tc_object_item:n { kind } } { circle }
+          {
+            \tl_to_str:n { x ^ 2 ~ + ~ y ^ 2 ~ = ~ }
+            \@@_num:n { \l_@@_cs_p_fp ^ 2 }
+          }
+          {
+            \@@_cn_share:nN { x } \l_@@_cs_p_fp
+            \c_space_tl #1 \c_space_tl
+            \@@_cn_share:nN { y } \l_@@_cs_q_fp
+            \c_space_tl = \c_space_tl 1
+          }
+      }
+  }
+\cs_new:Npn \@@_cn_share:nN #1#2
+  {
+    \tl_to_str:n { #1 ^ 2 }
+    \str_if_eq:eeF { \@@_num:n { #2 ^ 2 } } { 1 }
+      { / \@@_num:n { #2 ^ 2 } }
+  }
+\cs_new_protected:Npn \@@_cn_vertices:
+  {
+    \seq_clear:N \l_@@_pt_seq
+    \int_compare:nNnTF \l_@@_cs_k_int = { 2 }
+      { \@@_cn_point:nn { 0 } { 0 } }
+      {
+        \@@_cn_point:nn { - \l_@@_cs_p_fp } { 0 }
+        \@@_cn_point:nn { \l_@@_cs_p_fp } { 0 }
+      }
+    \int_compare:nNnT \l_@@_cs_k_int = { 0 }
+      {
+        \@@_cn_point:nn { 0 } { - \l_@@_cs_q_fp }
+        \@@_cn_point:nn { 0 } { \l_@@_cs_q_fp }
+      }
+    \@@_put_points:nnN { vertices } { } \l_@@_pt_seq
+  }
+%    \end{macrocode}
+%
+% \subsection{Length of an ellipse}
 %
 % The perimeter comes from the arithmetic-geometric mean: with
 % $c_0^2=a^2-b^2$ and $c_{n+1}=(a_n-b_n)/2$ it is

@@ -139,6 +139,15 @@ def _widest(points):
     return pick
 
 
+def _harmonic(foot, q, r):
+    """Điểm chia ngoài cạnh qr theo cùng tỉ số mà foot chia trong; foot ở vô cực thì là trung điểm."""
+    if foot is None:
+        return (q + r) / 2
+    m, half = (q + r) / 2, abs(r - q) / 2
+    gap = g.dot(foot - m, r - q) / abs(r - q)
+    return None if abs(gap) < 1e-9 else m + (r - q) / abs(r - q) * half * half / gap
+
+
 def _whole(which, ps, k):
     a, b, c = ps
     o, r = g.circumcenter(*ps), abs(g.circumcenter(*ps) - a)
@@ -162,10 +171,9 @@ def _whole(which, ps, k):
                 raise Fail("bad-input")
             both = [(g.cut(y, z, h, p), g.cut(y, z, h, h + 1j * (p - h))) for _, y, z in t.turns(ps)]
             return *_widest([(u + v) / 2 for u, v in both if u is not None and v is not None]), True
-        feet = [t.trace(p, *x) for x in t.turns(ps)]
-        if None in feet or any(abs(f - z) < 1e-9 for f in feet for z in ps):
-            return None
-        cuts = [g.cut(y, z, feet[(n + 1) % 3], feet[(n + 2) % 3]) for n, (_, y, z) in enumerate(t.turns(ps))]
+        cuts = [_harmonic(t.trace(p, *x), *x[1:]) for x in t.turns(ps)]
+        if any(z is not None and abs(z - v) < 1e-9 for z in cuts for v in ps):
+            raise Fail("no-solution")
     elif which == "lemoine":
         cuts = t.apollonius(ps)
     else:

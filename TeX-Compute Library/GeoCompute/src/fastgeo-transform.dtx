@@ -250,6 +250,7 @@
           }
         { Line } { \@@_tf_line: }
         { Circle } { \@@_tf_circle: }
+        { Conic } { \@@_tf_conic: }
       }
       { \@@_bad:nn { object } { point } }
     \tc_object_put:nV { _names-image } \l_@@_tf_names_tl
@@ -297,6 +298,36 @@
       }
     \tc_object_put:ne { _geom-image }
       { { Circle } \exp_not:V \l_@@_tf_tl { \fp_use:N \l_@@_ca_r_fp } }
+  }
+% The shape of a conic is moved: the centre as a point, the first axis as
+% a vector.
+\cs_new_protected:Npn \@@_tf_conic:
+  {
+    \@@_ob_to_conic:
+    \fp_set:Nn \l_@@_tf_n_fp
+      {
+        sqrt ( abs ( \l_@@_tf_a_fp * \l_@@_tf_d_fp
+          - \l_@@_tf_b_fp * \l_@@_tf_c_fp ) )
+      }
+    \fp_set:Nn \l_@@_cs_t_fp
+      {
+        atand (
+          round ( \l_@@_tf_c_fp * \l_@@_cs_u_fp
+            + \l_@@_tf_d_fp * \l_@@_cs_v_fp , 14 ) + 0 ,
+          round ( \l_@@_tf_a_fp * \l_@@_cs_u_fp
+            + \l_@@_tf_b_fp * \l_@@_cs_v_fp , 14 ) + 0 )
+      }
+    \fp_set:Nn \l_@@_cq_u_fp
+      { \@@_tf_x:nn { \l_@@_cs_x_fp } { \l_@@_cs_y_fp } }
+    \fp_set:Nn \l_@@_cs_y_fp
+      { \@@_tf_y:nn { \l_@@_cs_x_fp } { \l_@@_cs_y_fp } }
+    \fp_set_eq:NN \l_@@_cs_x_fp \l_@@_cq_u_fp
+    \fp_set:Nn \l_@@_cs_p_fp { \l_@@_cs_p_fp * \l_@@_tf_n_fp }
+    \fp_set:Nn \l_@@_cs_q_fp { \l_@@_cs_q_fp * \l_@@_tf_n_fp }
+    \@@_cq_from_shape:
+    \@@_cq_text:
+    \tc_object_put:nV { image } \l_@@_cq_tl
+    \tc_object_put:ne { _geom-image } { \@@_cq_geom: }
   }
 %    \end{macrocode}
 %

@@ -401,13 +401,24 @@
       { \seq_map_function:NN \l_@@_ps_name_seq \@@_ob_brace:n }
     \tc_object_if_ok:T
       {
-        \int_case:nn { \@@_ps_count: }
+        \int_case:nnF { \@@_ps_count: }
           {
+            { 0 } { }
             { 1 } { \@@_ob_set:nn { Point } { \@@_px:n {1} , \@@_py:n {1} } }
             { 2 } { \@@_ob_line: }
             { 3 } { \@@_ob_three: }
           }
+          {
+            \tl_set:Nn \l_@@_ob_type_tl { Polygon }
+            \seq_clear:N \l_@@_ob_seq
+            \seq_map_inline:Nn \l_@@_ps_seq { \@@_ob_two:nn ##1 }
+          }
       }
+  }
+\cs_new_protected:Npn \@@_ob_two:nn #1#2
+  {
+    \seq_put_right:Nn \l_@@_ob_seq {#1}
+    \seq_put_right:Nn \l_@@_ob_seq {#2}
   }
 \tl_new:N \l_@@_ob_part_tl
 \tl_new:N \l_@@_ob_all_tl

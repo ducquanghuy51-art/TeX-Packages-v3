@@ -1,0 +1,84 @@
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage{fastgeo}
+\ExplSyntaxOn
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\GeoSetup{ locale = en }
+\begin{document}
+\START
+\TEST{Arcs}{
+  \GeoSolveArc{id=a1, circle = {(x - (0))^2 + (y - (0))^2 = 9}, from-angle = {0}, to-angle = {90}}
+  \GeoSolveArc{id=a2, circle = {(x - (1))^2 + (y - (2))^2 = 4}, from-angle = {90}, to-angle = {0}, shape = {sector}}
+  \GeoSolveArc{id=a3, circle = {(x - (0))^2 + (y - (0))^2 = 9}, from-angle = {0}, to-angle = {360}, shape = {segment}}
+  \GeoSolveArc{id=a4, circle = {(x - (0))^2 + (y - (0))^2 = 9}, from-angle = {-45}, to-angle = {60}, shape = {annulus}, inner-radius = {1}}
+  \GeoSolveArc{id=a5, points = {(3, 0), (0, 3), (-3, 0)}}
+  \GeoSolveArc{id=a6, points = {(-3, 0), (0, 3), (3, 0)}, shape = {segment}}
+  \GeoSolveArc{id=a7, circle = {(x - (0))^2 + (y - (0))^2 = 25}, chord = {(3, 4), (-3, 4)}}
+  \GeoSolveArc{id=a8, circle = {(x - (0))^2 + (y - (0))^2 = 25}, chord = {(3, 4), (-3, 4)}, side = {left}, shape = {segment}}
+  \GeoSolveArc{id=a9, chord = {(0, 0), (4, 0)}, inscribed-angle = {60}}
+  \GeoSolveArc{id=a10, chord = {(0, 0), (4, 0)}, inscribed-angle = {60}, side = {right}, shape = {segment}}
+  \GeoSolveArc{id=a11, chord = {(0, 0), (4, 0)}, inscribed-angle = {90}}
+  \GeoSolveArc{id=a12, chord = {(0, 0), (4, 0)}, inscribed-angle = {150}, shape = {sector}}
+  \TYPE{a1 length: \GeoVal{a1.length}}
+  \TYPE{a1 area: \GeoVal{a1.area}}
+  \TYPE{a1 chord: \GeoVal{a1.chord}}
+  \TYPE{a1 midpoint: \GeoVal{a1.midpoint}}
+  \TYPE{a2 length: \GeoVal{a2.length}}
+  \TYPE{a2 area: \GeoVal{a2.area}}
+  \TYPE{a2 chord: \GeoVal{a2.chord}}
+  \TYPE{a2 midpoint: \GeoVal{a2.midpoint}}
+  \TYPE{a3 length: \GeoVal{a3.length}}
+  \TYPE{a3 area: \GeoVal{a3.area}}
+  \TYPE{a3 chord: \GeoVal{a3.chord}}
+  \TYPE{a3 midpoint: \GeoVal{a3.midpoint}}
+  \TYPE{a4 length: \GeoVal{a4.length}}
+  \TYPE{a4 area: \GeoVal{a4.area}}
+  \TYPE{a4 chord: \GeoVal{a4.chord}}
+  \TYPE{a4 midpoint: \GeoVal{a4.midpoint}}
+  \TYPE{a5 length: \GeoVal{a5.length}}
+  \TYPE{a5 area: \GeoVal{a5.area}}
+  \TYPE{a5 chord: \GeoVal{a5.chord}}
+  \TYPE{a5 midpoint: \GeoVal{a5.midpoint}}
+  \TYPE{a6 length: \GeoVal{a6.length}}
+  \TYPE{a6 area: \GeoVal{a6.area}}
+  \TYPE{a6 chord: \GeoVal{a6.chord}}
+  \TYPE{a6 midpoint: \GeoVal{a6.midpoint}}
+  \TYPE{a7 length: \GeoVal{a7.length}}
+  \TYPE{a7 area: \GeoVal{a7.area}}
+  \TYPE{a7 chord: \GeoVal{a7.chord}}
+  \TYPE{a7 midpoint: \GeoVal{a7.midpoint}}
+  \TYPE{a8 length: \GeoVal{a8.length}}
+  \TYPE{a8 area: \GeoVal{a8.area}}
+  \TYPE{a8 chord: \GeoVal{a8.chord}}
+  \TYPE{a8 midpoint: \GeoVal{a8.midpoint}}
+  \TYPE{a9 length: \GeoVal{a9.length}}
+  \TYPE{a9 area: \GeoVal{a9.area}}
+  \TYPE{a9 chord: \GeoVal{a9.chord}}
+  \TYPE{a9 midpoint: \GeoVal{a9.midpoint}}
+  \TYPE{a10 length: \GeoVal{a10.length}}
+  \TYPE{a10 area: \GeoVal{a10.area}}
+  \TYPE{a10 chord: \GeoVal{a10.chord}}
+  \TYPE{a10 midpoint: \GeoVal{a10.midpoint}}
+  \TYPE{a11 length: \GeoVal{a11.length}}
+  \TYPE{a11 area: \GeoVal{a11.area}}
+  \TYPE{a11 chord: \GeoVal{a11.chord}}
+  \TYPE{a11 midpoint: \GeoVal{a11.midpoint}}
+  \TYPE{a12 length: \GeoVal{a12.length}}
+  \TYPE{a12 area: \GeoVal{a12.area}}
+  \TYPE{a12 chord: \GeoVal{a12.chord}}
+  \TYPE{a12 midpoint: \GeoVal{a12.midpoint}}
+}
+\TEST{Arcs errors}{
+  \GeoSetup{ on-error = warning }
+  \GeoSolveArc{id=e1, circle = {(x - (0))^2 + (y - (0))^2 = 9}, from-angle = {30}, to-angle = {30}}
+  \GeoSolveArc{id=e2, circle = {(x - (0))^2 + (y - (0))^2 = 9}, from-angle = {0}, to-angle = {60}, shape = {annulus}}
+  \GeoSolveArc{id=e3, circle = {(x - (0))^2 + (y - (0))^2 = 9}, from-angle = {0}, to-angle = {60}, inner-radius = {1}}
+  \GeoSolveArc{id=e4, circle = {(x - (0))^2 + (y - (0))^2 = 9}, from-angle = {0}, to-angle = {60}, shape = {annulus}, inner-radius = {4}}
+  \GeoSolveArc{id=e5, points = {(0, 0), (1, 1), (2, 2)}}
+  \GeoSolveArc{id=e6, circle = {(x - (0))^2 + (y - (0))^2 = 25}, chord = {(3, 4), (4, 4)}}
+  \GeoSolveArc{id=e7, circle = {(x - (0))^2 + (y - (0))^2 = 25}, chord = {(3, 4), (3, 4)}}
+  \GeoSolveArc{id=e8, chord = {(0, 0), (4, 0)}, inscribed-angle = {180}}
+  \GeoSolveArc{id=e9, chord = {(0, 0), (0, 0)}, inscribed-angle = {60}}
+}
+\END

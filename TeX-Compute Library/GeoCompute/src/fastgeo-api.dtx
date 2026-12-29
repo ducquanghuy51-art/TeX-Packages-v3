@@ -382,6 +382,83 @@
   { which, contact, at }
 \tc_command_own:nn { GeoDrawCircle }
   { which, contact, at }
+\tc_object_forms:nnn { Arc } {  }
+  {
+    { {angles} {circle,from-angle,to-angle} {shape,inner-radius} }
+    { {points} {points} {shape,inner-radius} }
+    { {chord} {circle,chord} {side,shape,inner-radius} }
+    { {inscribed} {chord,inscribed-angle} {side,shape,inner-radius} }
+  }
+\tc_object_choices:nnn { Arc } { side }
+  {
+    left, right
+  }
+\tc_object_declare:nnn { Arc } { length, area, chord, midpoint } { length }
+\tc_command_new:nnn { GeoDefineArc }
+  {
+    id!, circle, from-angle, to-angle, shape,
+    inner-radius, points, chord, side, inscribed-angle,
+    locale, on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Arc } { define }
+      { GeoDefineArc }
+      {
+        circle, from-angle, to-angle, shape,
+        inner-radius, points, chord, side,
+        inscribed-angle
+   }
+    \fastgeo_arc_define:
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GeoSolveArc }
+  {
+    id!, circle, from-angle, to-angle, shape,
+    inner-radius, points, chord, side, inscribed-angle,
+    limit, locale, on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Arc } { solve }
+      { GeoSolveArc }
+      {
+        circle, from-angle, to-angle, shape,
+        inner-radius, points, chord, side,
+        inscribed-angle
+   }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n {  }
+        \tc_object_if_ok:T { \fastgeo_arc_define: }
+      }
+    \tc_object_if_ok:T { \fastgeo_arc_solve: }
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GeoDrawArc }
+  {
+    id, circle, from-angle, to-angle, shape,
+    inner-radius, points, chord, side, inscribed-angle,
+    labels?, fill, theme, style, locale, on-error,
+    preset
+   }
+  {
+    \tc_object_draw:nnnnn { Arc } { GeoDrawArc }
+      {
+        circle, from-angle, to-angle, shape,
+        inner-radius, points, chord, side,
+        inscribed-angle
+   }
+      {
+        \fastgeo_arc_define:
+        \tc_object_if_ok:T { \fastgeo_arc_solve: }
+      }
+      { \tc_draw_scope:n { \fastgeo_arc_draw: } }
+  }
+\tc_command_own:nn { GeoDefineArc }
+  { side }
+\tc_command_own:nn { GeoSolveArc }
+  { side }
+\tc_command_own:nn { GeoDrawArc }
+  { side }
 \tc_object_forms:nnn { Triangle } {  }
   {
     { {points} {points} {} }
@@ -468,56 +545,110 @@
   { which, at, angles }
 \tc_command_own:nn { GeoDrawTriangle }
   { which, at, angles }
+\tc_object_forms:nnn { Polygon } {  }
+  {
+    { {points} {points} {} }
+    { {regular} {center,radius,n} {} }
+  }
 \tc_object_declare:nnn { Polygon }
-  { area, signed-area, perimeter, is-convex }
+  {
+    vertices, area, signed-area, perimeter, is-convex,
+    centroid
+   }
   { area, is-convex }
 \tc_command_new:nnn { GeoDefinePolygon }
-  { id!, points!, locale, on-error, preset }
+  {
+    id!, points, center, radius, n, locale, on-error,
+    preset
+   }
   {
     \tc_object_begin:nnnn { Polygon } { define }
-      { GeoDefinePolygon } { points }
+      { GeoDefinePolygon } { points, center, radius, n }
     \fastgeo_polygon_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { GeoSolvePolygon }
-  { id!, points, limit, locale, on-error, preset }
+  {
+    id!, points, center, radius, n, limit, locale,
+    on-error, preset
+   }
   {
     \tc_object_begin:nnnn { Polygon } { solve }
-      { GeoSolvePolygon } { points }
+      { GeoSolvePolygon } { points, center, radius, n }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { points }
+        \tc_object_require:n {  }
         \tc_object_if_ok:T { \fastgeo_polygon_define: }
       }
     \tc_object_if_ok:T { \fastgeo_polygon_solve: }
     \tc_object_commit:
   }
 \tc_command_new:nnn { GeoDrawPolygon }
-  { id! , theme , style , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { Polygon } { draw } { GeoDrawPolygon } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \fastgeo_polygon_draw: } }
-    \tc_object_commit:
+    id, points, center, radius, n, labels?, fill, theme,
+    style, locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Polygon } { GeoDrawPolygon }
+      { points, center, radius, n }
+      {
+        \fastgeo_polygon_define:
+        \tc_object_if_ok:T { \fastgeo_polygon_solve: }
+      }
+      { \tc_draw_scope:n { \fastgeo_polygon_draw: } }
+  }
+\tc_object_forms:nnn { Conic } {  }
+  {
+    { {axes} {kind,semi-axes} {center,angle} }
+    { {vertex} {vertex,focal-parameter} {angle} }
+    { {focus-directrix} {focus,directrix} {eccentricity} }
+    { {foci} {foci,semi-major} {} }
+    { {equation} {eq} {} }
+    { {points} {points} {} }
+  }
+\tc_object_choices:nnn { Conic } { kind }
+  {
+    ellipse, hyperbola
   }
 \tc_object_declare:nnn { Conic }
-  { eccentricity, foci, area, arc-length }
-  { eccentricity, area }
+  {
+    kind, center, foci, vertices, directrices, asymptotes,
+    eccentricity, area, arc-length, eq, canonical-eq
+   }
+  { kind, eccentricity }
 \tc_command_new:nnn { GeoDefineConic }
-  { id!, center, geo-params, locale, on-error, preset }
+  {
+    id!, kind, semi-axes, center, angle, vertex,
+    focal-parameter, focus, directrix, eccentricity,
+    foci, semi-major, eq, points, locale, on-error,
+    preset
+   }
   {
     \tc_object_begin:nnnn { Conic } { define }
-      { GeoDefineConic } { center, geo-params }
+      { GeoDefineConic }
+      {
+        kind, semi-axes, center, angle, vertex,
+        focal-parameter, focus, directrix, eccentricity,
+        foci, semi-major, eq, points
+   }
     \fastgeo_conic_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { GeoSolveConic }
   {
-    id!, center, geo-params, limit, locale, on-error,
-    preset
+    id!, kind, semi-axes, center, angle, vertex,
+    focal-parameter, focus, directrix, eccentricity,
+    foci, semi-major, eq, points, limit, locale,
+    on-error, preset
    }
   {
     \tc_object_begin:nnnn { Conic } { solve }
-      { GeoSolveConic } { center, geo-params }
+      { GeoSolveConic }
+      {
+        kind, semi-axes, center, angle, vertex,
+        focal-parameter, focus, directrix, eccentricity,
+        foci, semi-major, eq, points
+   }
     \tc_object_if_input:T
       {
         \tc_object_require:n {  }
@@ -527,12 +658,31 @@
     \tc_object_commit:
   }
 \tc_command_new:nnn { GeoDrawConic }
-  { id! , theme , style , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { Conic } { draw } { GeoDrawConic } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \fastgeo_conic_draw: } }
-    \tc_object_commit:
+    id, kind, semi-axes, center, angle, vertex,
+    focal-parameter, focus, directrix, eccentricity,
+    foci, semi-major, eq, points, labels?, fill, theme,
+    style, locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Conic } { GeoDrawConic }
+      {
+        kind, semi-axes, center, angle, vertex,
+        focal-parameter, focus, directrix, eccentricity,
+        foci, semi-major, eq, points
+   }
+      {
+        \fastgeo_conic_define:
+        \tc_object_if_ok:T { \fastgeo_conic_solve: }
+      }
+      { \tc_draw_scope:n { \fastgeo_conic_draw: } }
   }
+\tc_command_own:nn { GeoDefineConic }
+  { kind }
+\tc_command_own:nn { GeoSolveConic }
+  { kind }
+\tc_command_own:nn { GeoDrawConic }
+  { kind }
 \tc_object_forms:nnn { Transform } { kind }
   {
     { {translation} {kind,object,vector} {} }
@@ -643,6 +793,100 @@
     \tc_object_if_ok:T { \tc_draw_scope:n { \fastgeo_solid_draw: } }
     \tc_object_commit:
   }
+\tc_object_forms:nnn { Measure } { kind }
+  {
+    { {distance} {kind,objects} {} }
+    { {angle} {kind,objects} {directed,unit} }
+    { {power} {kind,objects} {} }
+    { {tangent-length} {kind,objects} {} }
+  }
+\tc_object_choices:nnn { Measure } { unit }
+  {
+    deg, rad
+  }
+\tc_object_declare:nnn { Measure } { value, sin, cos } {  }
+\tc_command_new:nnn { GeoDefineMeasure }
+  {
+    id!, kind, objects, directed, unit, locale, on-error,
+    preset
+   }
+  {
+    \tc_object_begin:nnnn { Measure } { define }
+      { GeoDefineMeasure } { kind, objects, directed, unit }
+    \fastgeo_measure_define:
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GeoSolveMeasure }
+  {
+    id!, kind, objects, directed, unit, limit, locale,
+    on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Measure } { solve }
+      { GeoSolveMeasure } { kind, objects, directed, unit }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n {  }
+        \tc_object_if_ok:T { \fastgeo_measure_define: }
+      }
+    \tc_object_if_ok:T { \fastgeo_measure_solve: }
+    \tc_object_commit:
+  }
+\tc_command_own:nn { GeoDefineMeasure }
+  { kind, unit }
+\tc_command_own:nn { GeoSolveMeasure }
+  { kind, unit }
+\tc_object_forms:nnn { Relation } { kind }
+  {
+    { {between} {kind,objects} {tolerance,assert} }
+    { {bisector} {kind,objects} {tolerance,assert} }
+    { {collinear} {kind,objects} {tolerance,assert} }
+    { {concurrent} {kind,objects} {tolerance,assert} }
+    { {concyclic} {kind,objects} {tolerance,assert} }
+    { {equal-distances} {kind,objects} {tolerance,assert} }
+    { {equal-power} {kind,objects} {tolerance,assert} }
+    { {has-power} {kind,objects,value} {tolerance,assert} }
+    { {inside} {kind,objects} {strict,tolerance,assert} }
+    { {midpoint} {kind,objects} {tolerance,assert} }
+    { {parallel} {kind,objects} {tolerance,assert} }
+    { {perpendicular} {kind,objects} {tolerance,assert} }
+    { {supplementary} {kind,objects} {tolerance,assert} }
+    { {tangent} {kind,objects} {tolerance,assert} }
+  }
+\tc_object_declare:nnn { Relation } { holds, error } {  }
+\tc_command_new:nnn { GeoDefineRelation }
+  {
+    id!, kind, objects, tolerance, assert, value, strict,
+    locale, on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Relation } { define }
+      { GeoDefineRelation }
+      { kind, objects, tolerance, assert, value, strict }
+    \fastgeo_relation_define:
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GeoSolveRelation }
+  {
+    id!, kind, objects, tolerance, assert, value, strict,
+    limit, locale, on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Relation } { solve }
+      { GeoSolveRelation }
+      { kind, objects, tolerance, assert, value, strict }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n {  }
+        \tc_object_if_ok:T { \fastgeo_relation_define: }
+      }
+    \tc_object_if_ok:T { \fastgeo_relation_solve: }
+    \tc_object_commit:
+  }
+\tc_command_own:nn { GeoDefineRelation }
+  { kind }
+\tc_command_own:nn { GeoSolveRelation }
+  { kind }
 \tc_object_forms:nnn { Mark } { kind }
   {
     { {angle} {kind,points} {label,radius,count,directed,reflex} }

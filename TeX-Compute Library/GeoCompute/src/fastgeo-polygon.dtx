@@ -1,37 +1,27 @@
 % \iffalse meta-comment
 % Part of fastgeo. Typeset through fastgeo.dtx.
 % \fi
-%
 % \begin{documentation}
-%
-% \section{Polygon: shoelace area and perimeter}
-%
-% Computes signed area, unsigned area, and perimeter via the shoelace formula.
-%
+% \section{Polygon: area, perimeter and centroid}
+% A polygon from its vertices, or a regular one from its circle.
 % \begin{function}{\fastgeo_polygon_define:}
 %   \begin{syntax}
 %     \cs{fastgeo_polygon_define:}
 %   \end{syntax}
-%   Stores |points|. Not expandable.
+%   Stores the given keys. Not expandable.
 % \end{function}
-%
 % \begin{function}{\fastgeo_polygon_solve:}
 %   \begin{syntax}
 %     \cs{fastgeo_polygon_solve:}
 %   \end{syntax}
-%   Computes |area|, |signed-area|, |perimeter|, and |is-convex|. Not expandable.
+%   Computes every field of the polygon. Not expandable.
 % \end{function}
-%
 % \end{documentation}
-%
 % \begin{implementation}
-%
 % \section{Polygon}
-%
 %    \begin{macrocode}
 %<*code>
 %<@@=fastgeo>
-\tl_new:N \l_@@_pg_tl
 \int_new:N \l_@@_pg_n_int
 \int_new:N \l_@@_pg_b_int
 \int_new:N \l_@@_pg_c_int
@@ -45,15 +35,59 @@
 \fp_new:N \l_@@_pg_turn_fp
 \fp_new:N \l_@@_pg_lo_fp
 \fp_new:N \l_@@_pg_hi_fp
+\fp_new:N \l_@@_pg_mx_fp
+\fp_new:N \l_@@_pg_my_fp
 \cs_new_protected:Npn \fastgeo_polygon_define:
-  { \@@_copy:nN { points } \l_@@_pg_tl }
+  { \tc_object_copy: }
 \cs_new_protected:Npn \fastgeo_polygon_solve:
   {
-    \@@_points:n { points }
-    \int_set:Nn \l_@@_pg_n_int { \@@_ps_count: }
-    \int_compare:nNnTF \l_@@_pg_n_int > { 2 }
-      { \@@_pg_compute: }
-      { \@@_bad:nn { points } { point } }
+    \str_if_eq:eeTF { \tc_object_form: } { regular }
+      { \@@_pg_regular: }
+      {
+        \@@_points:n { points }
+        \int_compare:nNnF { \@@_ps_count: } > { 2 }
+          { \@@_bad:nn { points } { point } }
+      }
+    \tc_object_if_ok:T
+      {
+        \int_set:Nn \l_@@_pg_n_int { \@@_ps_count: }
+        \@@_pg_compute:
+        \@@_put_names:
+        \@@_put_points:nnN { vertices } { Polygon } \l_@@_ps_seq
+        \tc_object_put:ne { _geom } { { Polygon } \exp_not:V \l_@@_os_tl }
+      }
+  }
+% The first side lies at the bottom, and the first vertex on the left.
+\cs_new_protected:Npn \@@_pg_regular:
+  {
+    \@@_arg_point:nNN { center } \l_@@_pg_mx_fp \l_@@_pg_my_fp
+    \@@_arg_real:nN { radius } \l_@@_pg_t_fp
+    \fp_compare:nNnF \l_@@_pg_t_fp > { 0 }
+      { \@@_bad:nn { radius } { positive } }
+    \int_set:Nn \l_@@_pg_n_int { \tc_object_item:n { n } }
+    \int_compare:nF { 2 < \l_@@_pg_n_int < 361 }
+      { \@@_bad:nn { n } { sides } }
+    \@@_ps_clear:
+    \tc_object_if_ok:T
+      { \int_step_function:nN { \l_@@_pg_n_int } \@@_pg_vertex:n }
+  }
+\cs_new_protected:Npn \@@_pg_vertex:n #1
+  {
+    \@@_ps_add:nee { }
+      {
+        \fp_eval:n
+          {
+            \l_@@_pg_mx_fp + \l_@@_pg_t_fp
+            * cosd ( ( 360 * #1 - 540 ) / \l_@@_pg_n_int - 90 )
+          }
+      }
+      {
+        \fp_eval:n
+          {
+            \l_@@_pg_my_fp + \l_@@_pg_t_fp
+            * sind ( ( 360 * #1 - 540 ) / \l_@@_pg_n_int - 90 )
+          }
+      }
   }
 % The number of a vertex, counted round the polygon.
 \cs_new:Npn \@@_pg_wrap:n #1
@@ -65,11 +99,14 @@
     \fp_zero:N \l_@@_pg_turn_fp
     \fp_zero:N \l_@@_pg_lo_fp
     \fp_zero:N \l_@@_pg_hi_fp
+    \fp_zero:N \l_@@_pg_mx_fp
+    \fp_zero:N \l_@@_pg_my_fp
     \int_step_function:nN { \l_@@_pg_n_int } \@@_pg_side:n
     \fp_set:Nn \l_@@_pg_sa_fp { \l_@@_pg_sa_fp / 2 }
     \tc_object_put:ne { area } { \@@_num:n { abs ( \l_@@_pg_sa_fp ) } }
     \tc_object_put:ne { signed-area } { \@@_num:n { \l_@@_pg_sa_fp } }
     \tc_object_put:ne { perimeter } { \@@_num:n { \l_@@_pg_pr_fp } }
+    \@@_pg_centroid:
     \tc_object_put:ne { is-convex }
       {
         \bool_lazy_and:nnTF
@@ -80,6 +117,38 @@
           }
           { true } { false }
       }
+  }
+%    \end{macrocode}
+%
+% The centre of mass of the plate. The products are taken from the first
+% vertex, so that a polygon far away keeps its digits.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_pg_moments:n #1
+  {
+    \fp_set:Nn \l_@@_pg_t_fp
+      {
+        ( \@@_px:n {#1} - \@@_px:n { 1 } )
+        * ( \@@_py:n { \l_@@_pg_b_int } - \@@_py:n { 1 } )
+        - ( \@@_px:n { \l_@@_pg_b_int } - \@@_px:n { 1 } )
+        * ( \@@_py:n {#1} - \@@_py:n { 1 } )
+      }
+    \fp_add:Nn \l_@@_pg_sa_fp { \l_@@_pg_t_fp }
+    \fp_add:Nn \l_@@_pg_mx_fp
+      { \l_@@_pg_t_fp * \@@_pg_third:Nn \@@_px:n {#1} }
+    \fp_add:Nn \l_@@_pg_my_fp
+      { \l_@@_pg_t_fp * \@@_pg_third:Nn \@@_py:n {#1} }
+  }
+\cs_new:Npn \@@_pg_third:Nn #1#2
+  { ( #1 { 1 } + #1 {#2} + #1 { \l_@@_pg_b_int } ) / 3 }
+\cs_new_protected:Npn \@@_pg_centroid:
+  {
+    \fp_compare:nNnTF { abs ( \l_@@_pg_sa_fp ) } > { 1e-9 }
+      {
+        \@@_put_point:nnn { centroid }
+          { \l_@@_pg_mx_fp / 2 / \l_@@_pg_sa_fp }
+          { \l_@@_pg_my_fp / 2 / \l_@@_pg_sa_fp }
+      }
+      { \tc_object_put:nn { centroid } { undefined } }
   }
 %    \end{macrocode}
 %
@@ -98,11 +167,7 @@
       { \@@_px:n { \l_@@_pg_c_int } - \@@_px:n { \l_@@_pg_b_int } }
     \fp_set:Nn \l_@@_pg_vy_fp
       { \@@_py:n { \l_@@_pg_c_int } - \@@_py:n { \l_@@_pg_b_int } }
-    \fp_add:Nn \l_@@_pg_sa_fp
-      {
-        \@@_px:n {#1} * \@@_py:n { \l_@@_pg_b_int }
-        - \@@_px:n { \l_@@_pg_b_int } * \@@_py:n {#1}
-      }
+    \@@_pg_moments:n {#1}
     \fp_add:Nn \l_@@_pg_pr_fp
       { sqrt ( \l_@@_pg_ux_fp ^ 2 + \l_@@_pg_uy_fp ^ 2 ) }
     \fp_set:Nn \l_@@_pg_t_fp

@@ -6,7 +6,7 @@ name      = "fastgeo"
 prefix    = "Geo"
 meaning   = "Hình học phẳng và không gian (điểm, đường, tròn, tam giác, đa giác, conic, biến hình, khối)"
 draw      = true
-shared    = ["shape", "centers", "lists", "point-forms", "line-forms", "line-triangle", "circle-forms", "circle-tangent", "triangle-forms"]
+shared    = ["shape", "centers", "lists", "point-forms", "line-forms", "line-triangle", "circle-forms", "circle-tangent", "triangle-forms", "quadric"]
 tolerance = 1e-6
 
 [objects.Point]
@@ -113,6 +113,25 @@ apollonius = "divides, ratio"
 coaxial = "coaxial-with, position"
 orthogonal = "orthogonal-to ; through"
 
+[objects.Arc]
+module  = "arc"
+meaning = "Cung tròn, hình quạt, hình viên phân, hình vành khăn"
+input   = ["circle", "from-angle", "to-angle", "shape", "inner-radius", "points", "chord", "side", "inscribed-angle"]
+solve   = { keys = [], fields = { length = "real", area = "real", chord = "real", midpoint = "point" } }
+draw    = { keys = ["labels", "fill"], reads = ["length"] }
+limits  = {}
+uses    = []
+order_example = { circle = "{x^2 + y^2 = 9}", from-angle = "0", to-angle = "90" }
+
+[objects.Arc.choices]
+side = ["left", "right"]
+
+[objects.Arc.forms]
+angles = "circle, from-angle, to-angle ; shape, inner-radius"
+points = "points ; shape, inner-radius"
+chord = "circle, chord ; side, shape, inner-radius"
+inscribed = "chord, inscribed-angle ; side, shape, inner-radius"
+
 [objects.Triangle]
 module  = "triangle"
 meaning = "Tam giác, số đo và các tâm đặc biệt"
@@ -134,23 +153,38 @@ derived = "triangle, which ; at, circle"
 
 [objects.Polygon]
 module  = "polygon"
-meaning = "Đa giác phẳng, diện tích có dấu và tính lồi"
-input   = ["points!"]
-solve   = { keys = [], fields = { area = "real", signed-area = "real", perimeter = "real", is-convex = "bool" } }
-draw    = { keys = [], reads = ["area", "is-convex"] }
+meaning = "Đa giác phẳng, kể cả đa giác đều: đỉnh, diện tích, trọng tâm, tính lồi"
+input   = ["points", "center", "radius", "n"]
+solve   = { keys = [], fields = { vertices = "list<point>", area = "real", signed-area = "real", perimeter = "real", is-convex = "bool", centroid = "point" } }
+draw    = { keys = ["labels", "fill"], reads = ["area", "is-convex"] }
 limits  = {}
 uses    = []
 order_example = { points = "{(0,0), (2,0), (2,2), (0,2)}" }
 
+[objects.Polygon.forms]
+points = "points"
+regular = "center, radius, n"
+
 [objects.Conic]
 module  = "conic"
-meaning = "Elip theo tâm và hai bán trục: tâm sai, tiêu điểm, diện tích, chu vi"
-input   = ["center", "geo-params"]
-solve   = { keys = [], fields = { eccentricity = "real", foci = "list<point>", area = "real", arc-length = "real" } }
-draw    = { keys = [], reads = ["eccentricity", "area"] }
+meaning = "Elip, hyperbol, parabol: tâm, tiêu điểm, đường chuẩn, tiệm cận, phương trình"
+input   = ["kind", "semi-axes", "center", "angle", "vertex", "focal-parameter", "focus", "directrix", "eccentricity", "foci", "semi-major", "eq", "points"]
+solve   = { keys = [], fields = { kind = "text", center = "point", foci = "list<point>", vertices = "list<point>", directrices = "text", asymptotes = "text", eccentricity = "real", area = "real", arc-length = "real", eq = "text", canonical-eq = "text" } }
+draw    = { keys = ["labels", "fill"], reads = ["kind", "eccentricity"] }
 limits  = {}
 uses    = []
-order_example = { center = "{(0, 0)}", geo-params = "{3, 2}" }
+order_example = { kind = "ellipse", semi-axes = "{3, 2}" }
+
+[objects.Conic.choices]
+kind = ["ellipse", "hyperbola"]
+
+[objects.Conic.forms]
+axes = "kind, semi-axes ; center, angle"
+vertex = "vertex, focal-parameter ; angle"
+focus-directrix = "focus, directrix ; eccentricity"
+foci = "foci, semi-major"
+equation = "eq"
+points = "points"
 
 [objects.Transform]
 module  = "transform"
@@ -183,6 +217,51 @@ draw    = { keys = [], reads = ["volume", "surface-area"] }
 limits  = {}
 uses    = []
 order_example = { center-3d = "{0, 0, 0}", radius = "3" }
+
+[objects.Measure]
+module  = "measure"
+meaning = "Khoảng cách, góc, phương tích, độ dài tiếp tuyến giữa các đối tượng"
+by      = "kind"
+input   = ["kind", "objects", "directed", "unit"]
+solve   = { keys = [], fields = { value = "real", sin = "real", cos = "real" } }
+limits  = {}
+uses    = []
+order_example = { kind = "distance", objects = "{(0,0), (3,4)}" }
+
+[objects.Measure.choices]
+unit = ["deg", "rad"]
+
+[objects.Measure.forms]
+distance = "objects"
+angle = "objects ; directed, unit"
+power = "objects"
+tangent-length = "objects"
+
+[objects.Relation]
+module  = "relation"
+meaning = "Kiểm tra một quan hệ hình học là đúng hay sai"
+by      = "kind"
+input   = ["kind", "objects", "tolerance", "assert", "value", "strict"]
+solve   = { keys = [], fields = { holds = "bool", error = "real" } }
+limits  = {}
+uses    = []
+order_example = { kind = "collinear", objects = "{(0,0), (1,1), (2,2)}" }
+
+[objects.Relation.forms]
+between = "objects ; tolerance, assert"
+bisector = "objects ; tolerance, assert"
+collinear = "objects ; tolerance, assert"
+concurrent = "objects ; tolerance, assert"
+concyclic = "objects ; tolerance, assert"
+equal-distances = "objects ; tolerance, assert"
+equal-power = "objects ; tolerance, assert"
+has-power = "objects, value ; tolerance, assert"
+inside = "objects ; strict, tolerance, assert"
+midpoint = "objects ; tolerance, assert"
+parallel = "objects ; tolerance, assert"
+perpendicular = "objects ; tolerance, assert"
+supplementary = "objects ; tolerance, assert"
+tangent = "objects ; tolerance, assert"
 
 [objects.Mark]
 module  = "mark"

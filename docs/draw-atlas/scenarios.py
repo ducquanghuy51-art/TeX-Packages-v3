@@ -111,8 +111,19 @@ SC["fastgeo", "Geo", "Polygon"] = [
     _pg("Lục giác tâm O", (-2, 0), (-1, 2), (1, 2), (2, 0), (1, -2), (-1, -2)),
     _pg("Chữ L sáu cạnh", (0, 0), (4, 0), (4, 1), (1, 1), (1, 3), (0, 3))]
 SC["fastgeo", "Geo", "Conic"] = [
-    (f"Elip tâm ({h};{k}), bán trục {a} và {b}", f"center={{({h}, {k})}}, geo-params={{{a}, {b}}}", [PF(f"{h}+{a}*cos(t)", f"{k}+{b}*sin(t)"), AX])
+    (f"Elip tâm ({h};{k}), bán trục {a} và {b}", f"kind=ellipse, center={{({h}, {k})}}, semi-axes={{{a}, {b}}}", [PF(f"{h}+{a}*cos(t)", f"{k}+{b}*sin(t)"), AX])
     for h, k, a, b in [(1, -1, 5, 3), (-2, 1, 4, 1.5), (0, 0, 3, 3), (0, 1, 1.5, 4)]]
+SC["fastgeo", "Geo", "Conic"] += [
+    ("Hyperbol bán trục 3 và 2", "kind=hyperbola, semi-axes={3, 2}", [PF("3/cos(t)", "2*tan(t)", -1, 1), PF("-3/cos(t)", "2*tan(t)", -1, 1), S((-3, -2), (3, 2)), S((-3, 2), (3, -2)), AX]),
+    ("Parabol y^2 = 4x", "vertex={(0, 0)}, focal-parameter=2", [PF("t*t/4", "t", -4, 4), P(1, 0, "F"), AX]),
+    ("Elip nghiêng 30 độ, bán trục 4 và 2", "kind=ellipse, semi-axes={4, 2}, angle=30", [PF("4*cos(t)*cos(pi/6)-2*sin(t)*sin(pi/6)", "4*cos(t)*sin(pi/6)+2*sin(t)*cos(pi/6)"), AX])]
+SC["fastgeo", "Geo", "Polygon"] += [
+    ("Lục giác đều tâm (0;0), bán kính 2", "center={(0, 0)}, radius=2, n=6", poly((-1, -3**.5), (1, -3**.5), (2, 0), (1, 3**.5), (-1, 3**.5), (-2, 0)))]
+SC["fastgeo", "Geo", "Arc"] = [
+    ("Cung 120 độ của x^2+y^2=9", "circle={x^2 + y^2 = 9}, from-angle=0, to-angle=120", [PF("3*cos(t)", "3*sin(t)", 0, 2 * pi / 3), P(3, 0, "A"), P(-1.5, 2.598, "B"), P(0, 0, "O"), AX]),
+    ("Hình quạt từ -30 đến 60 độ", "circle={x^2 + y^2 = 16}, from-angle=-30, to-angle=60, shape=sector", [PF("4*cos(t)", "4*sin(t)", -pi / 6, pi / 3), S((0, 0), (3.464, -2)), S((0, 0), (2, 3.464)), AX]),
+    ("Hình viên phân có dây (3;0)-(-3;0)", "points={(3, 0), (0, 3), (-3, 0)}, shape=segment", [PF("3*cos(t)", "3*sin(t)", 0, pi), S((-3, 0), (3, 0)), AX]),
+    ("Vành khăn từ 45 đến 180 độ, bán kính 1 và 3", "circle={x^2 + y^2 = 9}, from-angle=45, to-angle=180, shape=annulus, inner-radius=1", [PF("3*cos(t)", "3*sin(t)", pi / 4, pi), PF("cos(t)", "sin(t)", pi / 4, pi), S((-3, 0), (-1, 0)), AX])]
 SC["fastgeo", "Geo", "Transform"] = [
     (f"Tịnh tiến ({x};{y}) theo ({u};{v})", f"kind=translation, object={{({x}, {y})}}, vector={{({u}, {v})}}", [P(x, y, "M"), P(x + u, y + v, "M'"), S((x, y), (x + u, y + v)), AX])
     for x, y, u, v in [(2, -1, 3, 4), (-1, 3, 2, -2), (1, 1, -3, 1), (-2, -2, 0, 5)]] + [

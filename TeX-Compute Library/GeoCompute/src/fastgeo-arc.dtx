@@ -1,0 +1,268 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Arc: arcs, sectors, segments and rings}
+%
+% An arc runs against the clock from its first end to its last one.
+%
+% \begin{function}{\fastgeo_arc_define:}
+%   \begin{syntax}
+%     \cs{fastgeo_arc_define:}
+%   \end{syntax}
+%   Stores the given keys. Not expandable.
+% \end{function}
+%
+% \begin{function}{\fastgeo_arc_solve:}
+%   \begin{syntax}
+%     \cs{fastgeo_arc_solve:}
+%   \end{syntax}
+%   Computes |length|, |area|, |chord| and |midpoint|. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Arc}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+% The centre, the radius, the first angle, the size of the angle and the
+% inner radius of a ring.
+\clist_map_inline:nn { x , y , r , s , w , i , t }
+  { \fp_new:c { l_@@_ar_ #1 _fp } }
+\tl_new:N \l_@@_ar_names_tl
+\tl_new:N \l_@@_ar_shape_tl
+\cs_new_protected:Npn \fastgeo_arc_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fastgeo_arc_solve:
+  {
+    \tl_clear:N \l_@@_ar_names_tl
+    \str_case:en { \tc_object_form: }
+      {
+        { angles } { \@@_ar_angles: }
+        { points } { \@@_ar_points: }
+        { chord } { \@@_ar_chord: }
+        { inscribed } { \@@_ar_inscribed: }
+      }
+    \tc_object_if_ok:T { \@@_ar_shape: }
+    \tc_object_if_ok:T { \@@_ar_emit: }
+  }
+\cs_new_protected:Npn \@@_ar_take:NNN #1#2#3
+  {
+    \fp_set_eq:NN \l_@@_ar_x_fp #1
+    \fp_set_eq:NN \l_@@_ar_y_fp #2
+    \fp_set_eq:NN \l_@@_ar_r_fp #3
+  }
+% The size of the angle from |#1| to |#2|, above $0$ and up to $360$.
+\cs_new_protected:Npn \@@_ar_sweep:nn #1#2
+  {
+    \fp_set:Nn \l_@@_ar_s_fp {#1}
+    \fp_set:Nn \l_@@_ar_w_fp { ( #2 ) - \l_@@_ar_s_fp }
+    \fp_set:Nn \l_@@_ar_w_fp
+      {
+        \l_@@_ar_w_fp - 360 * ( ceil ( \l_@@_ar_w_fp / 360 ) - 1 )
+      }
+  }
+\cs_new_protected:Npn \@@_ar_angles:
+  {
+    \@@_arg_circle:n { circle }
+    \@@_ar_take:NNN \l_@@_ca_x_fp \l_@@_ca_y_fp \l_@@_ca_r_fp
+    \@@_arg_real:nN { from-angle } \l_@@_ar_s_fp
+    \@@_arg_real:nN { to-angle } \l_@@_ar_t_fp
+    \fp_compare:nNnTF \l_@@_ar_s_fp = \l_@@_ar_t_fp
+      { \@@_bad:nn { to-angle } { real } }
+      { \@@_ar_sweep:nn { \l_@@_ar_s_fp } { \l_@@_ar_t_fp } }
+  }
+\cs_new:Npn \@@_ar_turn:n #1
+  {
+    atand ( \@@_py:n {#1} - \l_@@_ar_y_fp , \@@_px:n {#1} - \l_@@_ar_x_fp )
+  }
+% From the point number |#1| to the point number |#2|, with their names.
+\cs_new_protected:Npn \@@_ar_between:nn #1#2
+  {
+    \@@_ar_sweep:nn { \@@_ar_turn:n {#1} } { \@@_ar_turn:n {#2} }
+    \tl_set:Ne \l_@@_ar_names_tl
+      {
+        { \seq_item:Nn \l_@@_ps_name_seq {#1} }
+        { \seq_item:Nn \l_@@_ps_name_seq {#2} }
+      }
+  }
+% Through three points: the second one tells which of the two arcs.
+\cs_new_protected:Npn \@@_ar_points:
+  {
+    \@@_points:n { points }
+    \fp_zero:N \l_@@_cc_r_fp
+    \int_compare:nNnT { \@@_ps_count: } = { 3 } { \@@_circum: }
+    \fp_compare:nNnTF \l_@@_cc_r_fp > { 0 }
+      {
+        \@@_ar_take:NNN \l_@@_cc_x_fp \l_@@_cc_y_fp \l_@@_cc_r_fp
+        \@@_ar_between:nn { 1 } { 2 }
+        \fp_set_eq:NN \l_@@_ar_t_fp \l_@@_ar_w_fp
+        \@@_ar_between:nn { 1 } { 3 }
+        \fp_compare:nNnT \l_@@_ar_t_fp > \l_@@_ar_w_fp
+          { \@@_ar_between:nn { 3 } { 1 } }
+      }
+      { \@@_bad:nn { points } { point } }
+  }
+\cs_new_protected:Npn \@@_ar_two:
+  {
+    \@@_points:n { chord }
+    \fp_zero:N \l_@@_ar_t_fp
+    \int_compare:nNnT { \@@_ps_count: } = { 2 }
+      { \fp_set:Nn \l_@@_ar_t_fp { \@@_len:nn { 1 } { 2 } } }
+    \fp_compare:nNnF \l_@@_ar_t_fp > { 0 }
+      { \@@_bad:nn { chord } { point } }
+  }
+% Seen from $A$ to $B$, the arc against the clock is on the right.
+\cs_new_protected:Npn \@@_ar_side:n #1
+  {
+    \tl_set:Ne \l_@@_ar_shape_tl { \tc_object_item:n { side } }
+    \tl_if_empty:NT \l_@@_ar_shape_tl { \tl_set:Nn \l_@@_ar_shape_tl {#1} }
+    \str_if_eq:VnTF \l_@@_ar_shape_tl { left }
+      { \@@_ar_between:nn { 2 } { 1 } }
+      { \@@_ar_between:nn { 1 } { 2 } }
+  }
+\cs_new_protected:Npn \@@_ar_chord:
+  {
+    \@@_arg_circle:n { circle }
+    \@@_ar_take:NNN \l_@@_ca_x_fp \l_@@_ca_y_fp \l_@@_ca_r_fp
+    \tc_object_if_ok:T { \@@_ar_two: }
+    \tc_object_if_ok:T
+      {
+        \fp_compare:nNnTF
+          { max ( \@@_ar_miss:n { 1 } , \@@_ar_miss:n { 2 } ) }
+          > { 1e-6 * \l_@@_ar_r_fp }
+          { \@@_bad:nn { chord } { on-circle } }
+          { \@@_ar_side:n { right } }
+      }
+  }
+\cs_new:Npn \@@_ar_miss:n #1
+  {
+    abs ( sqrt ( ( \@@_px:n {#1} - \l_@@_ar_x_fp ) ^ 2
+      + ( \@@_py:n {#1} - \l_@@_ar_y_fp ) ^ 2 ) - \l_@@_ar_r_fp )
+  }
+% The points that see the chord under the given angle, on one side of it.
+\cs_new_protected:Npn \@@_ar_inscribed:
+  {
+    \@@_ar_two:
+    \@@_arg_real:nN { inscribed-angle } \l_@@_ar_i_fp
+    \bool_lazy_and:nnF
+      { \fp_compare_p:nNn \l_@@_ar_i_fp > { 0 } }
+      { \fp_compare_p:nNn \l_@@_ar_i_fp < { 180 } }
+      { \@@_bad:nn { inscribed-angle } { half-turn } }
+    \tc_object_if_ok:T
+      {
+        \fp_set:Nn \l_@@_ar_r_fp
+          { \l_@@_ar_t_fp / 2 / sind ( \l_@@_ar_i_fp ) }
+        \fp_set:Nn \l_@@_ar_t_fp
+          {
+            \str_if_eq:eeTF { \tc_object_item:n { side } } { right }
+              { - } { }
+            cosd ( \l_@@_ar_i_fp ) / sind ( \l_@@_ar_i_fp ) / 2
+          }
+        \fp_set:Nn \l_@@_ar_x_fp
+          {
+            ( \@@_px:n { 1 } + \@@_px:n { 2 } ) / 2
+            - \l_@@_ar_t_fp * ( \@@_py:n { 2 } - \@@_py:n { 1 } )
+          }
+        \fp_set:Nn \l_@@_ar_y_fp
+          {
+            ( \@@_py:n { 1 } + \@@_py:n { 2 } ) / 2
+            + \l_@@_ar_t_fp * ( \@@_px:n { 2 } - \@@_px:n { 1 } )
+          }
+        \@@_ar_side:n { left }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Results}
+%
+% Only a ring takes |inner-radius|, and it needs one.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ar_shape:
+  {
+    \tl_set:Ne \l_@@_ar_shape_tl { \tc_object_item:n { shape } }
+    \tl_if_empty:NT \l_@@_ar_shape_tl
+      { \tl_set:Nn \l_@@_ar_shape_tl { arc } }
+    \fp_zero:N \l_@@_ar_i_fp
+    \str_if_eq:VnTF \l_@@_ar_shape_tl { annulus }
+      {
+        \str_if_eq:eeTF { \tc_object_item:n { inner-radius } } { }
+          { \tc_object_fail:nn { missing-key } { inner-radius } }
+          {
+            \@@_arg_real:nN { inner-radius } \l_@@_ar_i_fp
+            \bool_lazy_and:nnF
+              { \fp_compare_p:nNn \l_@@_ar_i_fp > { 0 } }
+              { \fp_compare_p:nNn \l_@@_ar_i_fp < \l_@@_ar_r_fp }
+              { \@@_bad:nn { inner-radius } { inner } }
+          }
+      }
+      {
+        \str_if_eq:eeF { \tc_object_item:n { inner-radius } } { }
+          {
+            \tc_object_fail:nnnVe { tccore } { bad-choice } { shape }
+              \l_@@_ar_shape_tl { annulus }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ar_emit:
+  {
+    \tc_object_put:ne { length }
+      { \@@_num:n { pi * \l_@@_ar_r_fp * \l_@@_ar_w_fp / 180 } }
+    \tc_object_put:ne { chord }
+      { \@@_num:n { 2 * \l_@@_ar_r_fp * sind ( \l_@@_ar_w_fp / 2 ) } }
+    \@@_put_point:nnn { midpoint }
+      { \@@_ar_x:n { \l_@@_ar_w_fp / 2 } }
+      { \@@_ar_y:n { \l_@@_ar_w_fp / 2 } }
+    \tc_object_put:ne { area }
+      {
+        \str_case:VnF \l_@@_ar_shape_tl
+          {
+            { sector } { \@@_ar_area:n { 0 } }
+            { annulus } { \@@_ar_area:n { \l_@@_ar_i_fp ^ 2 } }
+            { segment }
+              {
+                \@@_ar_area:n
+                  {
+                    \l_@@_ar_r_fp ^ 2 * sind ( \l_@@_ar_w_fp )
+                    * 180 / pi / \l_@@_ar_w_fp
+                  }
+              }
+          }
+          { undefined }
+      }
+    \tc_object_put:nV { _shape } \l_@@_ar_shape_tl
+    \tc_object_put:nV { _names } \l_@@_ar_names_tl
+    \tc_object_put:ne { _geom }
+      {
+        { Arc } { \fp_use:N \l_@@_ar_x_fp } { \fp_use:N \l_@@_ar_y_fp }
+        { \fp_use:N \l_@@_ar_r_fp } { \fp_use:N \l_@@_ar_s_fp }
+        { \fp_use:N \l_@@_ar_w_fp } { \fp_use:N \l_@@_ar_i_fp }
+      }
+  }
+\cs_new:Npn \@@_ar_area:n #1
+  {
+    \@@_num:n { pi * \l_@@_ar_w_fp * ( \l_@@_ar_r_fp ^ 2 - (#1) ) / 360 }
+  }
+% The point at the angle |#1| from the first end.
+\cs_new:Npn \@@_ar_x:n #1
+  { \l_@@_ar_x_fp + \l_@@_ar_r_fp * cosd ( \l_@@_ar_s_fp + #1 ) }
+\cs_new:Npn \@@_ar_y:n #1
+  { \l_@@_ar_y_fp + \l_@@_ar_r_fp * sind ( \l_@@_ar_s_fp + #1 ) }
+\cs_new_protected:Npn \@@_ob_to_arc:
+  {
+    \fp_set:Nn \l_@@_ar_x_fp { \@@_on:n { 1 } }
+    \fp_set:Nn \l_@@_ar_y_fp { \@@_on:n { 2 } }
+    \fp_set:Nn \l_@@_ar_r_fp { \@@_on:n { 3 } }
+    \fp_set:Nn \l_@@_ar_s_fp { \@@_on:n { 4 } }
+    \fp_set:Nn \l_@@_ar_w_fp { \@@_on:n { 5 } }
+    \fp_set:Nn \l_@@_ar_i_fp { \@@_on:n { 6 } }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

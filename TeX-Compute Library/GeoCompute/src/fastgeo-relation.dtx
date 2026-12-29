@@ -1,0 +1,467 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Relation: is it true?}
+%
+% Checks a relation between some objects. The object in question comes
+% first: |{M, A, B}| asks if $M$ is the middle of $AB$.
+%
+% \begin{function}{\fastgeo_relation_define:}
+%   \begin{syntax}
+%     \cs{fastgeo_relation_define:}
+%   \end{syntax}
+%   Stores the given keys. Not expandable.
+% \end{function}
+%
+% \begin{function}{\fastgeo_relation_solve:}
+%   \begin{syntax}
+%     \cs{fastgeo_relation_solve:}
+%   \end{syntax}
+%   Computes |holds| and |error|. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Relation}
+%
+% Each kind leaves the size of the error. The relation holds if this size
+% is not above the tolerance. The switch is false when the relation fails
+% for a reason that has no size.
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+\fp_new:N \l_@@_rl_fp
+\fp_new:N \l_@@_rl_t_fp
+\fp_new:N \l_@@_rl_tol_fp
+\bool_new:N \l_@@_rl_bool
+\bool_new:N \l_@@_rl_size_bool
+\cs_new_protected:Npn \fastgeo_relation_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fastgeo_relation_solve:
+  {
+    \fp_zero:N \l_@@_rl_fp
+    \bool_set_true:N \l_@@_rl_bool
+    \bool_set_true:N \l_@@_rl_size_bool
+    \fp_set:Nn \l_@@_rl_tol_fp { 1e-6 }
+    \str_if_eq:eeF { \tc_object_item:n { tolerance } } { }
+      {
+        \@@_arg_real:nN { tolerance } \l_@@_rl_tol_fp
+        \fp_compare:nNnT \l_@@_rl_tol_fp < { 0 }
+          { \@@_bad:nn { tolerance } { radicand } }
+      }
+    \@@_arg_objects:n { objects }
+    \tc_object_if_ok:T { \@@_rl_check: }
+    \tc_object_if_ok:T { \@@_rl_emit: }
+  }
+\cs_new_protected:Npn \@@_rl_check:
+  {
+    \str_case:en { \tc_object_form: }
+      {
+        { collinear } { \@@_rl_points:nnn { > } { 2 } { \@@_rl_collinear: } }
+        { concyclic } { \@@_rl_points:nnn { > } { 3 } { \@@_rl_concyclic: } }
+        { between } { \@@_rl_points:nnn { = } { 3 } { \@@_rl_between: } }
+        { midpoint } { \@@_rl_points:nnn { = } { 3 } { \@@_rl_midpoint: } }
+        { equal-distances }
+          { \@@_rl_points:nnn { > } { 3 } { \@@_rl_equal: } }
+        { supplementary }
+          { \@@_rl_points:nnn { = } { 6 } { \@@_rl_supplementary: } }
+        { concurrent } { \@@_rl_lines:nnn { > } { 2 } { \@@_rl_concurrent: } }
+        { parallel } { \@@_rl_lines:nnn { = } { 2 } { \@@_rl_parallel: } }
+        { perpendicular }
+          { \@@_rl_lines:nnn { = } { 2 } { \@@_rl_perpendicular: } }
+        { bisector } { \@@_rl_bisector: }
+        { equal-power } { \@@_rl_equal_power: }
+        { has-power } { \@@_rl_has_power: }
+        { tangent } { \@@_rl_tangent: }
+        { inside } { \@@_rl_inside: }
+      }
+  }
+\cs_new_protected:Npn \@@_rl_emit:
+  {
+    \fp_compare:nNnT \l_@@_rl_fp > \l_@@_rl_tol_fp
+      { \bool_set_false:N \l_@@_rl_bool }
+    \tc_object_put:ne { holds }
+      { \bool_if:NTF \l_@@_rl_bool { true } { false } }
+    \tc_object_put:ne { error }
+      {
+        \bool_if:NTF \l_@@_rl_size_bool
+          { \@@_num:n { \l_@@_rl_fp } } { undefined }
+      }
+    \bool_if:NF \l_@@_rl_bool
+      {
+        \str_if_eq:eeT { \tc_object_item:n { assert } } { true }
+          {
+            \tc_object_fail:nee { not-true } { \tc_object_form: }
+              { \tc_object_item:n { objects } }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_rl_no_size:
+  {
+    \bool_set_false:N \l_@@_rl_bool
+    \bool_set_false:N \l_@@_rl_size_bool
+  }
+\cs_new_protected:Npn \@@_rl_max:n #1
+  { \fp_set:Nn \l_@@_rl_fp { max ( \l_@@_rl_fp , #1 ) } }
+%    \end{macrocode}
+%
+% \subsection{Points}
+%
+% The code |#3| runs if the number of points stands in the relation |#1|
+% to |#2|.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_rl_points:nnn #1#2#3
+  {
+    \@@_os_check:nn { objects } { Point }
+    \int_compare:nNnF { \@@_os_count: } #1 {#2}
+      { \@@_bad:nn { objects } { more-points } }
+    \tc_object_if_ok:T
+      {
+        \@@_ps_clear:
+        \int_step_inline:nn { \@@_os_count: }
+          {
+            \@@_os_use:n {##1}
+            \@@_ps_add:nee { } { \seq_item:Nn \l_@@_ob_seq { 1 } }
+              { \seq_item:Nn \l_@@_ob_seq { 2 } }
+          }
+        #3
+      }
+  }
+% The distances from the line through the first point and the one that is
+% farthest from it.
+\cs_new_protected:Npn \@@_rl_collinear:
+  {
+    \int_set:Nn \l_@@_pk_int { 1 }
+    \int_step_inline:nnn { 2 } { \@@_ps_count: }
+      {
+        \fp_compare:nNnT { \@@_len:nn { 1 } {##1} }
+          > { \@@_len:nn { 1 } { \l_@@_pk_int } }
+          { \int_set:Nn \l_@@_pk_int {##1} }
+      }
+    \int_compare:nNnT \l_@@_pk_int > { 1 }
+      {
+        \int_step_inline:nnn { 2 } { \@@_ps_count: }
+          {
+            \@@_rl_max:n
+              {
+                abs ( \@@_rl_det:nnn { 1 } { \l_@@_pk_int } {##1} )
+                / \@@_len:nn { 1 } { \l_@@_pk_int }
+              }
+          }
+      }
+  }
+\cs_new:Npn \@@_rl_det:nnn #1#2#3
+  {
+    ( ( \@@_px:n {#2} - \@@_px:n {#1} ) * ( \@@_py:n {#3} - \@@_py:n {#1} )
+    - ( \@@_py:n {#2} - \@@_py:n {#1} ) * ( \@@_px:n {#3} - \@@_px:n {#1} ) )
+  }
+\cs_new_protected:Npn \@@_rl_concyclic:
+  {
+    \@@_circum:
+    \fp_compare:nNnTF \l_@@_cc_r_fp > { 0 }
+      {
+        \int_step_inline:nnn { 4 } { \@@_ps_count: }
+          {
+            \@@_rl_max:n
+              {
+                abs ( sqrt ( ( \@@_px:n {##1} - \l_@@_cc_x_fp ) ^ 2
+                  + ( \@@_py:n {##1} - \l_@@_cc_y_fp ) ^ 2 )
+                  - \l_@@_cc_r_fp )
+              }
+          }
+      }
+      { \@@_rl_no_size: }
+  }
+\cs_new_protected:Npn \@@_rl_between:
+  {
+    \fp_set:Nn \l_@@_rl_fp
+      {
+        max ( 0 , \@@_len:nn { 1 } { 2 } + \@@_len:nn { 1 } { 3 }
+          - \@@_len:nn { 2 } { 3 } )
+      }
+  }
+\cs_new_protected:Npn \@@_rl_midpoint:
+  {
+    \fp_set:Nn \l_@@_rl_fp
+      {
+        sqrt (
+          ( \@@_px:n { 1 } - ( \@@_px:n { 2 } + \@@_px:n { 3 } ) / 2 ) ^ 2
+          + ( \@@_py:n { 1 } - ( \@@_py:n { 2 } + \@@_py:n { 3 } ) / 2 ) ^ 2
+        )
+      }
+  }
+% Every two points are the ends of a segment.
+\cs_new_protected:Npn \@@_rl_equal:
+  {
+    \int_if_odd:nTF { \@@_ps_count: }
+      { \@@_bad:nn { objects } { more-points } }
+      {
+        \int_step_inline:nnnn { 4 } { 2 } { \@@_ps_count: }
+          {
+            \@@_rl_max:n
+              {
+                abs ( \@@_len:nn { 1 } { 2 } - \@@_len:nn { ##1 - 1 } {##1} )
+              }
+          }
+      }
+  }
+% The angles at the second and at the fifth point, in degrees.
+\cs_new_protected:Npn \@@_rl_supplementary:
+  {
+    \@@_ms_corner:nnn { 1 } { 2 } { 3 }
+    \fp_set:Nn \l_@@_rl_t_fp { abs ( \l_@@_ms_fp ) }
+    \@@_ms_corner:nnn { 4 } { 5 } { 6 }
+    \fp_set:Nn \l_@@_rl_fp
+      { abs ( \l_@@_rl_t_fp + abs ( \l_@@_ms_fp ) - 180 ) }
+  }
+%    \end{macrocode}
+%
+% \subsection{Lines}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_rl_lines:nnn #1#2#3
+  {
+    \@@_os_check:nn { objects } { Line }
+    \int_compare:nNnF { \@@_os_count: } #1 {#2}
+      { \@@_bad:nn { objects } { more-lines } }
+    \tc_object_if_ok:T
+      {
+        \@@_rl_two:n { 2 }
+        #3
+      }
+  }
+\cs_new_protected:Npn \@@_rl_two:n #1
+  {
+    \@@_os_use:n { 1 }
+    \@@_ob_to_line:
+    \@@_os_use:n {#1}
+    \@@_ob_to_other:
+  }
+% Two lines that are the same are not parallel.
+\cs_new_protected:Npn \@@_rl_parallel:
+  {
+    \fp_set:Nn \l_@@_rl_fp { abs ( \@@_ms_sine: ) }
+    \fp_compare:nNnF { \@@_ms_gap: } > \l_@@_rl_tol_fp
+      { \bool_set_false:N \l_@@_rl_bool }
+  }
+\cs_new_protected:Npn \@@_rl_perpendicular:
+  { \fp_set:Nn \l_@@_rl_fp { abs ( \@@_ms_cosine: ) } }
+% The first line that cuts the first one of the list gives the point.
+\cs_new_protected:Npn \@@_rl_concurrent:
+  {
+    \int_zero:N \l_@@_pk_int
+    \int_step_inline:nnnn { \@@_os_count: } { -1 } { 2 }
+      {
+        \@@_rl_two:n {##1}
+        \fp_compare:nNnT { abs ( \@@_ms_sine: ) } > { 1e-9 }
+          { \int_set:Nn \l_@@_pk_int {##1} }
+      }
+    \int_compare:nNnTF \l_@@_pk_int = { 0 }
+      { \@@_rl_no_size: }
+      {
+        \@@_rl_two:n { \l_@@_pk_int }
+        \seq_clear:N \l_@@_pt_seq
+        \@@_pt_meet_lines:
+        \exp_last_unbraced:Ne \@@_rl_meet:nn
+          { \seq_item:Nn \l_@@_pt_seq { 1 } }
+      }
+  }
+\cs_new_protected:Npn \@@_rl_meet:nn #1#2
+  {
+    \int_step_inline:nnn { 2 } { \@@_os_count: }
+      {
+        \@@_os_use:n {##1}
+        \@@_ob_to_line:
+        \@@_rl_max:n { \@@_ms_off:nn {#1} {#2} }
+      }
+  }
+% A line and three points. The line goes through the vertex, along the sum
+% of the unit vectors of the two sides.
+\cs_new_protected:Npn \@@_rl_bisector:
+  {
+    \bool_lazy_and:nnTF
+      { \int_compare_p:nNn { \@@_os_count: } = { 4 } }
+      { \str_if_eq_p:ee { \@@_os_type:n { 1 } } { Line } }
+      { \@@_ms_corner:nnn { 2 } { 3 } { 4 } }
+      { \@@_bad:nn { objects } { line-and-angle } }
+    \tc_object_if_ok:T
+      {
+        \@@_os_use:n { 1 }
+        \@@_ob_to_line:
+        \fp_set:Nn \l_@@_rl_t_fp
+          { atand ( \l_@@_la_uy_fp , \l_@@_la_ux_fp ) }
+        \fp_sub:Nn \l_@@_rl_t_fp
+          {
+            atand ( \@@_gy:n { a } - \@@_gy:n { o } ,
+              \@@_gx:n { a } - \@@_gx:n { o } ) + \l_@@_ms_fp / 2
+          }
+        \fp_set:Nn \l_@@_rl_fp
+          {
+            max ( abs ( sind ( \l_@@_rl_t_fp ) ) ,
+              \@@_ms_off:nn { \@@_gx:n { o } } { \@@_gy:n { o } } )
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Circles}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_rl_circle:n #1
+  {
+    \str_if_eq:eeTF { \@@_os_type:n {#1} } { Circle }
+      { \@@_os_use:n {#1} \@@_ob_to_circle: }
+      { \@@_bad:nn { objects } { point-and-circle } }
+  }
+\cs_new_protected:Npn \@@_rl_point:n #1
+  {
+    \int_compare:nNnF { \@@_os_count: } = {#1}
+      { \@@_bad:nn { objects } { point-and-circle } }
+    \str_if_eq:eeTF { \@@_os_type:n { 1 } } { Point }
+      {
+        \@@_os_use:n { 1 }
+        \@@_g_set:nnn { p } { \@@_on:n { 1 } } { \@@_on:n { 2 } }
+      }
+      { \@@_bad:nn { objects } { point-and-circle } }
+  }
+\cs_new_protected:Npn \@@_rl_has_power:
+  {
+    \@@_rl_point:n { 2 }
+    \@@_rl_circle:n { 2 }
+    \@@_arg_real:nN { value } \l_@@_rl_t_fp
+    \tc_object_if_ok:T
+      {
+        \fp_set:Nn \l_@@_rl_fp
+          { abs ( \@@_ms_power_of:n { p } - \l_@@_rl_t_fp ) }
+      }
+  }
+\cs_new_protected:Npn \@@_rl_equal_power:
+  {
+    \@@_rl_point:n { 3 }
+    \@@_rl_circle:n { 2 }
+    \tc_object_if_ok:T
+      { \fp_set:Nn \l_@@_rl_t_fp { \@@_ms_power_of:n { p } } }
+    \@@_rl_circle:n { 3 }
+    \tc_object_if_ok:T
+      {
+        \fp_set:Nn \l_@@_rl_fp
+          { abs ( \@@_ms_power_of:n { p } - \l_@@_rl_t_fp ) }
+      }
+  }
+% Two circles with one centre never touch.
+\cs_new_protected:Npn \@@_rl_tangent:
+  {
+    \@@_ms_pair:
+    \str_case:VnF \l_@@_ms_types_tl
+      {
+        { LC }
+          {
+            \fp_set:Nn \l_@@_rl_fp
+              {
+                abs ( \@@_ms_off:nn { \l_@@_ca_x_fp } { \l_@@_ca_y_fp }
+                  - \l_@@_ca_r_fp )
+              }
+          }
+        { CC }
+          {
+            \fp_set:Nn \l_@@_rl_t_fp
+              { \@@_ms_centre:nn { \l_@@_cd_x_fp } { \l_@@_cd_y_fp } }
+            \fp_set:Nn \l_@@_rl_fp
+              {
+                min (
+                  abs ( \l_@@_rl_t_fp - \l_@@_ca_r_fp - \l_@@_cd_r_fp ) ,
+                  abs ( \l_@@_rl_t_fp - abs ( \l_@@_ca_r_fp
+                    - \l_@@_cd_r_fp ) )
+                )
+              }
+            \fp_compare:nNnF \l_@@_rl_t_fp > \l_@@_rl_tol_fp
+              { \bool_set_false:N \l_@@_rl_bool }
+          }
+      }
+      { \@@_bad:nn { objects } { line-and-circle } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Inside}
+%
+% The error is the distance to the edge from a point outside. With
+% |strict| the edge itself does not count.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_rl_inside:
+  {
+    \@@_rl_point:n { 2 }
+    \tc_object_if_ok:T
+      {
+        \@@_os_use:n { 2 }
+        \str_case:VnF \l_@@_ob_type_tl
+          {
+            { Circle }
+              {
+                \@@_ob_to_circle:
+                \fp_set:Nn \l_@@_rl_fp
+                  {
+                    \@@_ms_centre:nn { \@@_gx:n { p } } { \@@_gy:n { p } }
+                    - \l_@@_ca_r_fp
+                  }
+              }
+            { Triangle } { \@@_rl_in_polygon: }
+            { Polygon } { \@@_rl_in_polygon: }
+          }
+          { \@@_bad:nn { objects } { point-and-region } }
+      }
+    \str_if_eq:eeT { \tc_object_item:n { strict } } { true }
+      {
+        \fp_compare:nNnF \l_@@_rl_fp < { - \l_@@_rl_tol_fp }
+          { \bool_set_false:N \l_@@_rl_bool }
+      }
+    \@@_rl_max:n { 0 }
+  }
+% A ray to the right crosses the edge an odd number of times from inside.
+\cs_new_protected:Npn \@@_rl_in_polygon:
+  {
+    \@@_ob_to_points:
+    \int_set:Nn \l_@@_pg_n_int { \@@_ps_count: }
+    \bool_set_false:N \l_@@_g_ok_bool
+    \fp_set:Nn \l_@@_rl_fp { inf }
+    \int_step_function:nN { \l_@@_pg_n_int } \@@_rl_side:n
+    \bool_if:NT \l_@@_g_ok_bool
+      { \fp_set:Nn \l_@@_rl_fp { - \l_@@_rl_fp } }
+  }
+\cs_new_protected:Npn \@@_rl_side:n #1
+  {
+    \int_set:Nn \l_@@_pg_b_int { \@@_pg_wrap:n { #1 + 1 } }
+    \@@_g_set:nnn { a } { \@@_px:n {#1} } { \@@_py:n {#1} }
+    \@@_g_set:nnn { b } { \@@_px:n { \l_@@_pg_b_int } }
+      { \@@_py:n { \l_@@_pg_b_int } }
+    \fp_set:Nn \l_@@_rl_t_fp
+      {
+        max ( 0 , min ( 1 , \@@_g_dot:nnnn { a } { p } { a } { b }
+          / ( \@@_g_dot:nnnn { a } { b } { a } { b } + 1e-300 ) ) )
+      }
+    \@@_g_mix:nnnn { q } { a } { b } { \l_@@_rl_t_fp }
+    \fp_set:Nn \l_@@_rl_fp
+      { min ( \l_@@_rl_fp , \@@_g_len:nn { p } { q } ) }
+    \bool_lazy_and:nnT
+      {
+        \bool_xor_p:nn
+          { \fp_compare_p:nNn { \@@_gy:n { a } } > { \@@_gy:n { p } } }
+          { \fp_compare_p:nNn { \@@_gy:n { b } } > { \@@_gy:n { p } } }
+      }
+      {
+        \fp_compare_p:nNn { \@@_gx:n { p } } <
+          {
+            \@@_gx:n { a } + ( \@@_gy:n { p } - \@@_gy:n { a } )
+            * ( \@@_gx:n { b } - \@@_gx:n { a } )
+            / ( \@@_gy:n { b } - \@@_gy:n { a } )
+          }
+      }
+      { \bool_set_inverse:N \l_@@_g_ok_bool }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}
