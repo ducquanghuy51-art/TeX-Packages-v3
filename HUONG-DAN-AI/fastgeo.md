@@ -123,7 +123,7 @@ Khai một trong các cách:
 - `harmonic-of={B, C, I}`: điểm liên hợp điều hòa của I đối với B, C
 - `pole-of=d, circle=c`: cực của đường d đối với đường tròn c
 - `similarity-of={c, k}, side=external`: tâm vị tự ngoài của hai đường tròn (internal: trong)
-- `arc-midpoint-of={U, V}, circle=c`: điểm chính giữa cung UV; thêm avoids-point=W để chọn cung không chứa W
+- `arc-midpoint-of={U, V}, circle=c, avoids-point=W`: điểm chính giữa cung UV không chứa W; luôn ghi avoids-point, vì bỏ đi thì có thể ra cung còn lại
 - `random-on=c, seed=7`: điểm ngẫu nhiên trên đối tượng (seed cố định thì kết quả cố định)
 - `random-in=T, seed=7`: điểm ngẫu nhiên trong miền
 - `random-box={0, 5, 0, 3}, seed=7`: điểm ngẫu nhiên trong hộp
@@ -390,7 +390,7 @@ Khai một trong các cách:
 
 Không gian:
 
-- `kind=plane-reflection, object=S, plane=P`: đối xứng qua mặt phẳng
+- `kind=plane-reflection, object=A, plane=P`: đối xứng qua mặt phẳng
 - `kind=axis-rotation, object=S, axis={A, B}, angle=90`: quay quanh một trục
 
 Kết quả: `image` ảnh: tọa độ điểm, hoặc phương trình của đường; `matrix` phần tuyến tính của phép biến hình: bốn phần tử của ma trận 2×2, theo hàng; `center` tâm hoặc điểm bất động của phép; `angle` góc quay, tính bằng độ; `ratio` tỉ số đồng dạng.
