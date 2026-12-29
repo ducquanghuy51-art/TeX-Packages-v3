@@ -199,8 +199,8 @@ def render_entry_dtx(root, manifest, keys):
     # Cột khóa rộng chừng 30 chữ; mỗi bảng tối đa 60 dòng in để vừa một trang.
     chunks, height = [[]], 0
     for row in cmd_rows:
-        need = 1 + len(row.split(" & ")[-1]) // 30
-        if chunks[-1] and (len(chunks[-1]) == 14 or height + need > 60):
+        need = 1 + len(row.split(" & ")[-1]) // 29
+        if chunks[-1] and (len(chunks[-1]) == 14 or height + need > 56):
             chunks.append([])
             height = 0
         chunks[-1].append(row)
