@@ -1,0 +1,36 @@
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage[draw]{fastgeo}
+\ExplSyntaxOn
+\tc_draw_trace:n { on }
+\ExplSyntaxOff
+\GeoSetup{ locale = en }
+\begin{document}
+\START
+\TEST{Circles in space}{\par
+  \GeoDrawCircle{meet={x^2 + y^2 + z^2 = 9, z = 1}}\par
+  \GeoDrawCircle{meet={x^2 + y^2 + z^2 = 9, x + y + z = 1}, camera=isometric, labels=false}\par
+}
+\TEST{Oblique solids}{\par
+  \GeoDrawSolid{kind=prism, base={(0, 0, 0), (3, 0, 0), (0, 3, 0)}, vector={(1, 1, 3)}}\par
+  \GeoDrawSolid{kind=cylinder, center={(0, 0, 0)}, radius=1, height=3, direction={(1, 0, 1)}}\par
+}
+\TEST{Maps in space}{\par
+  \GeoDrawTransform{kind=inversion, object={x^2 + y^2 + (z - 3)^2 = 1}, circle={x^2 + y^2 + z^2 = 4}}\par
+  \GeoDrawTransform{kind=glide-reflection, object={(1, 0, 2)}, axis={z = 0}, vector={(1, 1, 0)}}\par
+  \GeoDrawTransform{kind=glide-reflection, object={(1, 0, 2)}, axis={(0, 0, 0), (0, 0, 1)}, vector={(0, 0, 1)}}\par
+  \GeoDrawTransform{kind=spiral, object={A = (2, 0, 0), B = (3, 0, 0), C = (2, 0, 1)}, center={(0, 0, 0)}, axis={(0, 0, 1)}, angle=60, ratio=2}\par
+}
+\TEST{Plane letter}{\par
+  \GeoDrawPlane{id=P, equation={z = 1}, label-position=above left}\par
+}
+\TEST{Flat additions}{\par
+  \GeoSolveArc{id=u, circle={x^2 + y^2 = 4}, from-angle=0, to-angle=90}
+  \GeoDrawTransform{kind=rotation, object=u, center={(1, 0)}, angle=90}\par
+  \GeoDrawLocus{measure={x^3 - 3x}, var=x, domain={[-2, 2]}, goal=both, steps=8}\par
+}
+\END

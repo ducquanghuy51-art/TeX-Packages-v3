@@ -197,6 +197,18 @@
     \@@_sw_round_top:
     \@@_sw_dot:n { o }
   }
+% The far half of a circle in space is dashed, as if a sphere held it.
+\cs_new_protected:Npn \@@_sw_circle:
+  {
+    \fp_set:Nn \l_@@_sw_r_fp { \@@_on:n { 4 } }
+    \@@_s_take:nn { o } { 0 }
+    \@@_s_take:nn { w } { 4 }
+    \@@_sw_round_basis:
+    \@@_sw_arc:nnnn { curve } { o } { 0 } { 180 }
+    \@@_sw_arc:nnnn { plot.asymptote } { o } { 180 } { 360 }
+    \@@_sw_dot:n { o }
+    \@@_sw_name:nnnnn { 0 } { o } { 0 } { -0.8 } { }
+  }
 \cs_new_protected:Npn \@@_sw_round_basis:
   {
     \@@_sw_basis:n { w }
@@ -295,6 +307,7 @@
             \@@_sw_dot:n { o }
             \@@_sw_name:nnnnn { 0 } { o } { 0 } { -1 } { }
           }
+        { SpaceCircle } { \@@_sw_circle: }
         { SpacePoint }
           {
             \@@_s_take:nn { a } { 0 }
@@ -349,16 +362,33 @@
             { line-reflection } { \@@_sw_guide_axis: }
             { homothety } { \@@_sw_guide_centre: }
             { point-reflection } { \@@_sw_guide_centre: }
-            { plane-reflection }
+            { spiral } { \@@_sw_guide_centre: }
+            { inversion } { \@@_sw_guide_sphere: }
+            { glide-reflection }
               {
-                \@@_sp_arg:nn { plane } { Plane }
-                \@@_sw_reach:
-                \@@_sw_patch:
-                \@@_sw_patch_fill:
-                \@@_sw_patch_edge:
+                \@@_sp_arg:nn { axis } { }
+                \str_if_eq:VnTF \l_@@_ob_type_tl { SpaceLine }
+                  { \@@_sw_guide_axis: } { \@@_sw_guide_plane:n { axis } }
               }
+            { plane-reflection }
+              { \@@_sw_guide_plane:n { plane } }
           }
       }
+  }
+\cs_new_protected:Npn \@@_sw_guide_plane:n #1
+  {
+    \@@_sp_arg:nn {#1} { Plane }
+    \@@_sw_reach:
+    \@@_sw_patch:
+    \@@_sw_patch_fill:
+    \@@_sw_patch_edge:
+  }
+\cs_new_protected:Npn \@@_sw_guide_sphere:
+  {
+    \@@_sp_arg:nn { circle } { Sphere }
+    \@@_sw_sphere:
+    \@@_sw_dot:n { o }
+    \@@_sw_name:nnnnn { 0 } { o } { 0 } { -0.8 } { I }
   }
 \cs_new_protected:Npn \@@_sw_guide_axis:
   {

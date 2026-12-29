@@ -45,9 +45,16 @@
 \cs_new_protected:Npn \fastgeo_transform_define: { \tc_object_copy: }
 \cs_new_protected:Npn \fastgeo_transform_solve:
   {
-    \bool_lazy_or:nnTF
-      { \str_if_eq_p:ee { \tc_object_form: } { axis-rotation } }
-      { \str_if_eq_p:ee { \tc_object_form: } { plane-reflection } }
+    \bool_lazy_any:nTF
+      {
+        { \str_if_eq_p:ee { \tc_object_form: } { axis-rotation } }
+        { \str_if_eq_p:ee { \tc_object_form: } { plane-reflection } }
+        {
+          \bool_lazy_and_p:nn
+            { \str_if_eq_p:ee { \tc_object_form: } { spiral } }
+            { ! \str_if_eq_p:ee { \tc_object_item:n { axis } } { } }
+        }
+      }
       { \@@_st_solve: }
       {
         \@@_sp_if_any:VTF \c_@@_sp_transform_clist
@@ -262,6 +269,7 @@
         { Line } { \@@_tf_line: }
         { Circle } { \@@_tf_circle: }
         { Conic } { \@@_tf_conic: }
+        { Arc } { \@@_tf_arc: }
       }
       { \@@_bad:nn { object } { point } }
     \tc_object_put:nV { _names-image } \l_@@_tf_names_tl

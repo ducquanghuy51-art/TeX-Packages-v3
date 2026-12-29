@@ -12,7 +12,8 @@ from _geo import Fail, cli, fmt, pair  # noqa: E402
 
 OBJECT = "Locus"
 COMMAND = "GeoSolveLocus"
-FIELDS = ["points", "value", "at"]
+FIELDS = ["points", "value", "at", "max", "min", "max-at", "min-at"]
+NONE = dict.fromkeys(FIELDS, "undefined")
 ENDS = {"0": 0, "pi": math.pi, "2pi": 2 * math.pi}
 
 
@@ -34,10 +35,14 @@ def solve(**k):
         found = [complex(*z) for z in found if z is not None]
         if len(found) < 2:
             raise Fail("no-solution")
-        return {"points": ",".join(map(pair, found)), "value": "undefined", "at": "undefined"}
-    sign = 1 if k["goal"] == "max" else -1
-    best = max((sign * v, -t) for t in (a, b, *k["_stops"]) if a <= t <= b and (v := _at(f, t)) is not None)
-    return {"points": "undefined", "value": fmt(sign * best[0]), "at": fmt(-best[1])}
+        return NONE | {"points": ",".join(map(pair, found))}
+    out = dict(NONE)
+    for sign, name in ((1, "max"), (-1, "min")):
+        if k["goal"] in (name, "both"):
+            best = max((sign * v, -t) for t in (a, b, *k["_stops"]) if a <= t <= b and (v := _at(f, t)) is not None)
+            value, where = (name, name + "-at") if k["goal"] == "both" else ("value", "at")
+            out |= {value: fmt(sign * best[0]), where: fmt(-best[1])}
+    return out
 
 
 def keys(inputs):  # noqa: F811
@@ -61,10 +66,11 @@ EDGE = [
     best("t*(6 - t)", lambda t: t * (6 - t), "[0, 6]", "max", [3]), best("t*(6 - t)", lambda t: t * (6 - t), "[0, 6]", "min", [3]),
     best("sqrt(t^2 + 1) + sqrt((4 - t)^2 + 4)", lambda t: math.hypot(t, 1) + math.hypot(4 - t, 2), "[0, 4]", "min", [4 / 3]),
     best("x^3 - 3x", lambda t: t ** 3 - 3 * t, "[-2, 3]", "min", [1], "x", steps="40"), best("x^3 - 3x", lambda t: t ** 3 - 3 * t, "[-2, 3]", "max", [-1], "x"),
+    best("x^3 - 3x", lambda t: t ** 3 - 3 * t, "[-2, 3]", "both", [1, -1], "x", steps="40"), best("t*(6 - t)", lambda t: t * (6 - t), "[1, 6]", "both", [3]),
     best("5", None, "[0, 1]", "max", []),
 ]
-EXAMPLES = [({k: v for k, v in EDGE[7].items()}, {"points": "undefined", "value": "9", "at": "3"}),
-            (EDGE[0], {"points": "(2,0),(0,1),(-2,0),(0,-1),(2,0)", "value": "undefined", "at": "undefined"})]
+EXAMPLES = [({k: v for k, v in EDGE[7].items()}, NONE | {"value": "9", "at": "3"}),
+            (EDGE[0], NONE | {"points": "(2,0),(0,1),(-2,0),(0,-1),(2,0)"})]
 
 
 def _some(kind, a, b, c):
@@ -73,7 +79,7 @@ def _some(kind, a, b, c):
     if kind == 1:
         return path(f"({c} + {a}cos(t), {b}sin(t))", lambda t: (c + a * math.cos(t), b * math.sin(t)), "[0, 2pi]", str(b + 3))
     if kind == 2:
-        return best(f"{a}*(t - ({c}))^2 + {b}", lambda t: a * (t - c) ** 2 + b, "[-7, 8]", "min", [c], steps="12")
+        return best(f"{a}*(t - ({c}))^2 + {b}", lambda t: a * (t - c) ** 2 + b, "[-7, 8]", "min" if a % 2 else "both", [c], steps="12")
     return best(f"{a}*t + {b * b}/t", lambda t: a * t + b * b / t, "[0.5, 20]", "min", [b / math.sqrt(a)], steps="30")
 
 

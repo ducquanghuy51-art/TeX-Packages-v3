@@ -14,7 +14,7 @@ CENTERS = [
     "centroid", "circumcenter", "incenter", "orthocenter", "nine-point", "excenter-a", "excenter-b", "excenter-c",
     "gergonne", "nagel", "symmedian", "spieker", "mittenpunkt", "bevan", "de-longchamps", "feuerbach", "fermat-1",
     "fermat-2", "isodynamic-1", "isodynamic-2", "brocard-1", "brocard-2", "brocard-center", "brocard-midpoint",
-    "schiffler", "kosnita", "taylor", "musselman", "soddy-inner", "soddy-outer"]
+    "schiffler", "kosnita", "taylor", "musselman", "johnson", "soddy-inner", "soddy-outer"]
 TRIPLES = {"feuerbach-points": "feuerbach", "contacts": "intouch", "midpoints": "medial", "altitude-feet": "orthic",
            "bisector-feet": "bisectors", "symmedian-feet": "symmedian", "euler-points": "euler"}
 FIELDS = ["vertices", "area", "perimeter", "semiperimeter", "sides", "angles", "circumradius", "inradius", "exradii",
@@ -79,10 +79,18 @@ def _vertices(k):
     if "points" in k:
         return g.triangle(k["points"])
     ps, which = g.triangle(k["triangle"]), k["which"]
-    if (which in ("cevian", "pedal", "antipedal")) != ("at" in k) or (which == "polar") != ("circle" in k):
+    if (which in ("cevian", "pedal", "antipedal", "cevian-nest")) != ("at" in k) or (which == "polar") != ("circle" in k):
         raise Fail("missing-key")
     ring = (complex(*k["_circle"][:2]), k["_circle"][2]) if "circle" in k else None
-    out = t.triple(which, ps, point(k["at"]) if "at" in k else None, ring)
+    if which == "cevian-nest":
+        ats = g.points(k["at"])
+        if len(ats) not in (1, 2):
+            raise Fail("bad-input")
+        out = t.triple("cevian", ps, ats[0])
+        if None not in out:
+            out = t.triple("cevian", out, ats[-1])
+    else:
+        out = t.triple(which, ps, point(k["at"]) if "at" in k else None, ring)
     if None in out or abs(g.cross(out[1] - out[0], out[2] - out[0])) < 1e-7:
         raise Fail("no-solution")
     return out
@@ -129,6 +137,7 @@ EDGE = [
     {"sides": "a: 6", "angles": "B: 60, C: 45"}, {"sides": "a: 7, b: 5", "angles": "A: 60"},
     {"sides": "a: 5, b: 7", "angles": "A: 40"}, {"sides": "a: 3, b: 7", "angles": "A: 60"}, {"sides": "a: 3, b: 4"},
     {"triangle": T, "which": "pedal", "at": "(1,1)"}, {"triangle": T, "which": "cevian"},
+    {"triangle": T, "which": "cevian-nest", "at": "(1,1)"}, {"triangle": T, "which": "cevian-nest", "at": "(1,1), (0,1/2)"},
     polar(T, 0, 1, 5), polar(T, 0, 0, 5),
     *({"triangle": T, "which": w} for w in WHICH), {"triangle": "(0,0), (3,0), (0,4)", "which": "tangential"},
 ]
@@ -157,7 +166,7 @@ def cases(rng, count):
             out.append({"triangle": g.spots(rng, 3), "which": rng.choice(WHICH)})
         else:
             out.append(rng.choice([
-                {"triangle": g.spots(rng, 3), "which": rng.choice(["cevian", "pedal", "antipedal"]), "at": g.spot(rng)},
+                {"triangle": g.spots(rng, 3), "which": rng.choice(["cevian", "pedal", "antipedal", "cevian-nest"]), "at": g.spot(rng)},
                 polar(g.spots(rng, 3), rng.randint(-3, 3), rng.randint(-3, 3), rng.randint(1, 5))]))
     return out
 

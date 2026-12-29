@@ -188,7 +188,7 @@
           {
             { SpacePoint } { } { SpaceLine } { } { SpaceFace } { }
             { Plane } { } { Sphere } { } { Solid } { }
-            { Cone } { } { Cylinder } { }
+            { Cone } { } { Cylinder } { } { SpaceCircle } { }
           }
           { \bool_set_true:N \l_@@_sp_bool }
       }
@@ -341,20 +341,26 @@
       { \@@_bad_text:nn {#1} { id } }
     \@@_s_set:nnnn { t } { \l_@@_ps_a_tl } { \l_@@_ps_b_tl }
       { \l_@@_ps_c_tl }
+    \@@_s_extra:nn {#1} { t }
+  }
+% The vector |#2| becomes the point |#1|.
+\cs_new_protected:Npn \@@_s_extra:nn #1#2
+  {
     \bool_gset_true:N \g_@@_sp_used_bool
     \tc_object_extra:ee {#1}
       {
         type = Point , state = solved ,
-        coords = { \@@_s_triple:n { t } } ,
-        x = { \@@_num:n { \@@_sx:n { t } } } ,
-        y = { \@@_num:n { \@@_sy:n { t } } } ,
-        z = { \@@_num:n { \@@_sz:n { t } } } ,
+        coords = { \@@_s_triple:n {#2} } ,
+        x = { \@@_num:n { \@@_sx:n {#2} } } ,
+        y = { \@@_num:n { \@@_sy:n {#2} } } ,
+        z = { \@@_num:n { \@@_sz:n {#2} } } ,
         barycentric = undefined , trilinear = undefined ,
         _form = coords ,
-        _geom = { { SpacePoint } \@@_s_braces:n { t } } ,
+        _geom = { { SpacePoint } \@@_s_braces:n {#2} } ,
         _names = { {#1} }
       }
   }
+\cs_generate_variant:Nn \@@_s_extra:nn { e }
 % Flat objects lie in the plane $z=0$. A face is a plane where a plane is
 % wanted.
 \cs_new_protected:Npn \@@_sp_lift:
@@ -372,6 +378,14 @@
               {
                 \@@_on:n { 4 } , \@@_on:n { 5 } , 0 ,
                 \@@_on:n { 6 } , \@@_on:n { 7 } , 0 , \@@_on:n { 8 }
+              }
+          }
+        { Circle }
+          {
+            \@@_ob_set:nn { SpaceCircle }
+              {
+                \@@_on:n { 1 } , \@@_on:n { 2 } , 0 , \@@_on:n { 3 } ,
+                0 , 0 , 1
               }
           }
         { Triangle } { \@@_sp_lift_face: }

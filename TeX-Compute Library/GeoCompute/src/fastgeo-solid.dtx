@@ -72,7 +72,8 @@
 %
 % \subsection{Round solids}
 %
-% The axis is parallel to $Oz$ and the centre is that of the base.
+% The axis is parallel to $Oz$ unless |direction| turns it. The centre is
+% that of the base.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_so_round:
   {
@@ -81,6 +82,12 @@
     \fp_compare:nNnF \l_@@_so_r_fp > { 0 }
       { \@@_bad:nn { radius } { positive } }
     \@@_so_height:
+    \@@_s_set:nnnn { n } { 0 } { 0 } { 1 }
+    \str_if_eq:eeF { \tc_object_item:n { direction } } { }
+      {
+        \@@_sp_vector:nn { direction } { n }
+        \tc_object_if_ok:T { \@@_s_unit:n { n } }
+      }
   }
 \cs_new_protected:Npn \@@_so_height:
   {
@@ -112,11 +119,10 @@
       { \@@_num:n { \l_@@_so_s_fp + \l_@@_so_b_fp } }
     \@@_s_put:nn { center } { o }
     \tc_object_put:ne { radius } { \@@_num:n { \l_@@_so_r_fp } }
+    \@@_s_each:nn { h } { ##1 { o } + \l_@@_so_h_fp * ##1 { n } }
     \tc_object_put:ne { _geom }
       {
-        {#1} \@@_s_braces:n { o }
-        { \fp_eval:n { \@@_sx:n { o } } } { \fp_eval:n { \@@_sy:n { o } } }
-        { \fp_eval:n { \@@_sz:n { o } + \l_@@_so_h_fp } }
+        {#1} \@@_s_braces:n { o } \@@_s_braces:n { h }
         { \fp_use:N \l_@@_so_r_fp }
       }
   }
@@ -198,16 +204,41 @@
         \@@_so_sides_apex:
       }
   }
-% The height goes along the normal vector of the base, upwards.
+% The height goes along the normal vector of the base, upwards. With a
+% vector in its place, the vector is the first side edge.
 \cs_new_protected:Npn \@@_so_prism:
   {
-    \@@_so_height:
-    \@@_so_base:
+    \str_if_eq:eeTF { \tc_object_item:n { vector } } { }
+      {
+        \str_if_eq:eeTF { \tc_object_item:n { height } } { }
+          { \tc_object_fail:nn { missing-key } { height } }
+          { \@@_so_height: }
+        \@@_so_base:
+        \tc_object_if_ok:T { \@@_so_upwards: }
+      }
+      {
+        \str_if_eq:eeF { \tc_object_item:n { height } } { }
+          { \@@_bad:nn { height } { no-key } }
+        \@@_so_base:
+        \seq_set_eq:NN \l_@@_so_point_seq \l_@@_sq_seq
+        \seq_set_eq:NN \l_@@_so_name_seq \l_@@_sq_name_seq
+        \@@_sp_vector:nn { vector } { n }
+        \seq_set_eq:NN \l_@@_sq_seq \l_@@_so_point_seq
+        \seq_set_eq:NN \l_@@_sq_name_seq \l_@@_so_name_seq
+        \fp_set:Nn \l_@@_so_h_fp { 1 }
+      }
+    \@@_so_prism_top:
+  }
+\cs_new_protected:Npn \@@_so_upwards:
+  {
+    \@@_s_unit:n { n }
+    \fp_compare:nNnT { \@@_sz:n { n } } < { -1e-9 }
+      { \@@_s_each:nn { n } { - ##1 { n } } }
+  }
+\cs_new_protected:Npn \@@_so_prism_top:
+  {
     \tc_object_if_ok:T
       {
-        \@@_s_unit:n { n }
-        \fp_compare:nNnT { \@@_sz:n { n } } < { -1e-9 }
-          { \@@_s_each:nn { n } { - ##1 { n } } }
         \int_step_inline:nn { \l_@@_so_n_int }
           {
             \@@_sq_take:nn { a } {##1}

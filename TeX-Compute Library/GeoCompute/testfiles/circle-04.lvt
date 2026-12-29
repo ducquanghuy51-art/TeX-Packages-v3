@@ -1,0 +1,56 @@
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage{fastgeo}
+\ExplSyntaxOn
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\GeoSetup{ locale = en }
+\begin{document}
+\START
+\TEST{Sections of a sphere}{
+  \GeoSolveCircle{id=a1, meet = {(x - (0))^2 + (y - (0))^2 + (z - (0))^2 = 25, 0x + (0)y + (1)z + (-3) = 0}}
+  \GeoSolveCircle{id=a2, meet = {0x + (0)y + (1)z + (-3) = 0, (x - (0))^2 + (y - (0))^2 + (z - (0))^2 = 25}}
+  \GeoSolveCircle{id=a3, meet = {(x - (0))^2 + (y - (0))^2 + (z - (0))^2 = 25, {(3, 0, 0), (0, 3, 0), (0, 0, 3)}}}
+  \GeoSolveCircle{id=a4, meet = {(x - (0))^2 + (y - (0))^2 + (z - (0))^2 = 25, (x - (0))^2 + (y - (0))^2 + (z - (6))^2 = 25}}
+  \TYPE{a1 center: \GeoVal{a1.center}}
+  \TYPE{a1 radius: \GeoVal{a1.radius}}
+  \TYPE{a1 area: \GeoVal{a1.area}}
+  \TYPE{a1 circumference: \GeoVal{a1.circumference}}
+  \TYPE{a1 eq: \GeoVal{a1.eq}}
+  \TYPE{a1 contacts: \GeoVal{a1.contacts}}
+  \TYPE{a2 center: \GeoVal{a2.center}}
+  \TYPE{a2 radius: \GeoVal{a2.radius}}
+  \TYPE{a2 area: \GeoVal{a2.area}}
+  \TYPE{a2 circumference: \GeoVal{a2.circumference}}
+  \TYPE{a2 eq: \GeoVal{a2.eq}}
+  \TYPE{a2 contacts: \GeoVal{a2.contacts}}
+  \TYPE{a3 center: \GeoVal{a3.center}}
+  \TYPE{a3 radius: \GeoVal{a3.radius}}
+  \TYPE{a3 area: \GeoVal{a3.area}}
+  \TYPE{a3 circumference: \GeoVal{a3.circumference}}
+  \TYPE{a3 eq: \GeoVal{a3.eq}}
+  \TYPE{a3 contacts: \GeoVal{a3.contacts}}
+  \TYPE{a4 center: \GeoVal{a4.center}}
+  \TYPE{a4 radius: \GeoVal{a4.radius}}
+  \TYPE{a4 area: \GeoVal{a4.area}}
+  \TYPE{a4 circumference: \GeoVal{a4.circumference}}
+  \TYPE{a4 eq: \GeoVal{a4.eq}}
+  \TYPE{a4 contacts: \GeoVal{a4.contacts}}
+}
+\TEST{Sections of a sphere errors}{
+  \GeoSetup{ on-error = warning }
+  \GeoSolveCircle{id=e1, meet = {(x - (0))^2 + (y - (0))^2 + (z - (0))^2 = 25, 0x + (0)y + (1)z + (-5) = 0}}
+  \GeoSolveCircle{id=e2, meet = {(x - (0))^2 + (y - (0))^2 + (z - (0))^2 = 25, 0x + (0)y + (1)z + (-6) = 0}}
+  \GeoSolveCircle{id=e3, meet = {(x - (0))^2 + (y - (0))^2 + (z - (0))^2 = 25, (x - (0))^2 + (y - (0))^2 + (z - (0))^2 = 9}}
+  \GeoSolveCircle{id=e4, meet = {(x - (0))^2 + (y - (0))^2 + (z - (0))^2 = 25, (x - (0))^2 + (y - (0))^2 + (z - (9))^2 = 9}}
+  \GeoSolveCircle{id=e5, meet = {(x - (0))^2 + (y - (0))^2 + (z - (0))^2 = 25, {(0, 0, 0), (1, 1, 1)}}}
+  \GeoSolveCircle{id=e6, meet = {(x - (0))^2 + (y - (0))^2 + (z - (0))^2 = 25, 0x + (0)y + (1)z + (0) = 0, 1x + (0)y + (0)z + (0) = 0}}
+}
+\TEST{Section by name}{
+  \GeoSolveSphere{id=S, center={(0, 0, 0)}, radius=5}
+  \GeoSolvePlane{id=P, equation={z = 3}}
+  \GeoSolveCircle{id=C, meet={S, P}}
+  \GeoSolveTransform{id=t, kind=translation, object=C, vector={(0, 0, 1)}}
+  \TYPE{\GeoVal{C.center} \GeoVal{C.radius} \GeoVal{t.image}}
+}
+\END

@@ -44,7 +44,7 @@ def _hull(ps):
 
 def _round(k):
     r, h = float(k["radius"]), float(k["height"])
-    if r <= 0 or h <= 0:
+    if r <= 0 or h <= 0 or "direction" in k and size(k["direction"][2]) == 0:
         raise Fail("bad-input")
     cone = k["kind"] == "cone"
     side = math.pi * r * math.hypot(r, h) if cone else 2 * math.pi * r * h
@@ -77,10 +77,15 @@ def _corners(k):
         raise Fail("bad-input")
     if kind == "pyramid":
         return base + [k["apex"][2]], [frozenset(range(len(base)))]
-    h = float(k["height"])
-    if h <= 0:
+    if ("height" in k) == ("vector" in k):
         raise Fail("bad-input")
-    n = mul(n, h / size(n) * (-1 if n[2] < -1e-9 else 1))
+    if "vector" in k:
+        n = k["vector"][2]
+    else:
+        h = float(k["height"])
+        if h <= 0:
+            raise Fail("bad-input")
+        n = mul(n, h / size(n) * (-1 if n[2] < -1e-9 else 1))
     return base + [add(p, n) for p in base], [frozenset(range(len(base))), frozenset(range(len(base), 2 * len(base)))]
 
 
@@ -118,6 +123,9 @@ EDGE = [
     {"kind": "prism", "base": [P(0, 0, 0), P(4, 0, 0), P(5, 2, 0), P(2, 4, 0), P(0, 3, 0)], "height": "3"},
     {"kind": "cone", "center": P(0, 0, 0), "radius": "3", "height": "4"}, {"kind": "cylinder", "center": P(1, 0, 2), "radius": "2", "height": "5"},
     {"kind": "cone", "center": P(0, 0, 0), "radius": "0", "height": "4"}, {"kind": "cylinder", "center": P(0, 0, 0), "radius": "1", "height": "0"},
+    {"kind": "prism", "base": SQ, "vector": P(1, 2, 5)}, {"kind": "prism", "base": SQ[:3], "vector": P(-1, 0, -3)}, {"kind": "prism", "base": SQ, "vector": P(1, 2, 0)},
+    {"kind": "prism", "base": SQ, "vector": P(1, 2, 5), "height": "3"}, {"kind": "prism", "base": SQ}, {"kind": "cone", "center": P(1, 2, 0), "radius": "3", "height": "4", "direction": P(1, 0, 1)},
+    {"kind": "cylinder", "center": P(0, 0, 0), "radius": "1", "height": "2", "direction": P(0, 0, 0)},
     _poly(F(a, b, c), F(a, b, d), F(b, c, d), F(c, a, d)), _poly(F(a, b, c), F(a, b, d)),
 ]
 EXAMPLES = [

@@ -66,6 +66,7 @@
         { harmonic } { \@@_pt_harmonic: }
         { pole } { \@@_pt_pole: }
         { similarity-center } { \@@_pt_similarity: }
+        { limit-point } { \@@_pt_limit: }
         { arc-midpoint } { \@@_pt_arc: }
         { random } { \@@_pt_random:n { on } }
         { random-in } { \@@_pt_random:n { in } }
@@ -304,6 +305,9 @@
         { CL } { \@@_pt_meet_circle: }
         { LK } { \@@_pt_meet_conic: }
         { KL } { \@@_pt_meet_conic: }
+        { KK } { \@@_pt_meet_two: }
+        { CK } { \@@_pt_meet_two: }
+        { KC } { \@@_pt_meet_two: }
       }
       { \@@_bad:nn { meet } { line } }
   }
@@ -351,7 +355,8 @@
       }
   }
 % The line in |la| and the conic. A place on the line has the number $t$,
-% and $t$ is a root of $ut^2+vt+w=0$.
+% and $t$ is a root of $ut^2+vt+w=0$. The size of the terms of $w$ tells
+% how exact the discriminant can be.
 \cs_new_protected:Npn \@@_pt_meet_conic:
   {
     \fp_set:Nn \l_@@_cq_u_fp
@@ -362,6 +367,14 @@
       }
     \fp_set:Nn \l_@@_cq_w_fp
       { \@@_cq_at:nn { \l_@@_la_x_fp } { \l_@@_la_y_fp } }
+    \fp_set:Nn \l_@@_cq_n_fp
+      {
+        abs ( \l_@@_cq_a_fp ) * \l_@@_la_x_fp ^ 2
+        + abs ( \l_@@_cq_b_fp * \l_@@_la_x_fp * \l_@@_la_y_fp )
+        + abs ( \l_@@_cq_c_fp ) * \l_@@_la_y_fp ^ 2
+        + abs ( \l_@@_cq_d_fp * \l_@@_la_x_fp )
+        + abs ( \l_@@_cq_e_fp * \l_@@_la_y_fp ) + abs ( \l_@@_cq_f_fp )
+      }
     \fp_set:Nn \l_@@_cq_v_fp
       {
         \@@_cq_at:nn { \l_@@_la_xx_fp } { \l_@@_la_yy_fp }
@@ -386,8 +399,9 @@
       { \l_@@_cq_v_fp ^ 2 - 4 * \l_@@_cq_u_fp * \l_@@_cq_w_fp }
     \fp_set:Nn \l_@@_cq_k_fp
       {
-        1e-10 * max ( \l_@@_cq_v_fp ^ 2 ,
-          abs ( 4 * \l_@@_cq_u_fp * \l_@@_cq_w_fp ) )
+        max ( 1e-10 * \l_@@_cq_v_fp ^ 2 ,
+          1e-10 * abs ( 4 * \l_@@_cq_u_fp * \l_@@_cq_w_fp ) ,
+          4e-12 * abs ( \l_@@_cq_u_fp ) * \l_@@_cq_n_fp )
       }
     \fp_compare:nNnTF { abs ( \l_@@_cq_m_fp ) } > \l_@@_cq_k_fp
       {

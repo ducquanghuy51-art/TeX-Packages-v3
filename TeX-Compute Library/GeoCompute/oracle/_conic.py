@@ -69,6 +69,44 @@ def _open(q):
     return "parabola", vertex, u, -along / (2 * t), 0.0
 
 
+def _paths(s):
+    """Các nhánh của conic: (hàm điểm theo tham số, hai đầu của tham số)."""
+    kind, z, u, p, q = s
+    if kind == "ellipse":
+        return [(lambda t: z + u * complex(p * math.cos(t), q * math.sin(t)), 0.0, 2 * math.pi)]
+    if kind == "parabola":
+        return [(lambda t: z + u * complex(math.sinh(t) ** 2 / 2 / p, math.sinh(t)), -7.0, 7.0)]
+    return [(lambda t, w=w: z + u * complex(w * p * math.cosh(t), q * math.sinh(t)), -7.0, 7.0) for w in (1, -1)]
+
+
+def common(m, n):
+    """Điểm chung của hai conic: đi dọc conic thứ nhất, tìm chỗ hàm của conic thứ hai bằng 0 (kể cả chạm)."""
+    f, found, count = lambda z: at(n, z), [], 4096
+    for path, a, b in _paths(shape(m)):
+        h = (b - a) / count
+        t = [a + h * (i - 1) + h * 0.37 for i in range(count + 3)]
+        v = [f(path(x)) for x in t]
+        for i in range(1, count + 2):
+            if v[i] * v[i + 1] < 0:
+                lo, hi = t[i], t[i + 1]
+                for _ in range(80):
+                    mid = (lo + hi) / 2
+                    lo, hi = (mid, hi) if f(path(mid)) * v[i] > 0 else (lo, mid)
+                found.append(path(lo))
+            elif abs(v[i]) <= min(abs(v[i - 1]), abs(v[i + 1])) and v[i] * v[i - 1] > 0:
+                lo, hi = t[i - 1], t[i + 1]
+                for _ in range(100):
+                    x, y = lo + (hi - lo) / 3, hi - (hi - lo) / 3
+                    lo, hi = (lo, y) if abs(f(path(x))) < abs(f(path(y))) else (x, hi)
+                if abs(f(path(lo))) < 1e-9 * max(map(abs, n)):
+                    found.append(path(lo))
+    out = []
+    for z in found:
+        if all(abs(z - w) > 1e-5 for w in out):
+            out.append(z)
+    return g.order(out)
+
+
 def of_shape(kind, z, u, p, q):
     def f(w):
         v = (w - z) * u.conjugate()

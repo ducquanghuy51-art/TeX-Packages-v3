@@ -6,7 +6,7 @@ name      = "fastgeo"
 prefix    = "Geo"
 meaning   = "Hình học phẳng và không gian (điểm, đường, tròn, tam giác, đa giác, conic, biến hình, khối)"
 draw      = true
-shared    = ["shape", "centers", "lists", "point-forms", "line-forms", "line-triangle", "circle-forms", "circle-tangent", "triangle-forms", "quadric", "space", "space-forms", "space-measure", "space-maps"]
+shared    = ["shape", "centers", "lists", "point-forms", "line-forms", "line-triangle", "circle-forms", "circle-tangent", "triangle-forms", "quadric", "conic-meet", "region", "space", "space-forms", "space-measure", "space-maps", "space-circle", "space-regions"]
 shared-draw = ["space"]
 tolerance = 1e-6
 
@@ -14,7 +14,7 @@ tolerance = 1e-6
 module  = "point"
 meaning = "Điểm trong mặt phẳng hoặc không gian: tọa độ, dựng hình, giao điểm, điểm đặc biệt của tam giác"
 own     = ["at", "domain"]
-input   = ["coords", "triangle", "radius", "angle", "center", "midpoint-of", "centroid-of", "weights", "divides", "ratio", "parallelogram-of", "foot-of", "onto", "meet", "index", "within", "other-than", "nearest-to", "farthest-from", "on", "position", "system", "which", "at", "line", "conjugate-of", "conjugate", "harmonic-of", "pole-of", "circle", "similarity-of", "side", "arc-midpoint-of", "avoids-point", "random-on", "seed", "domain", "count", "random-in", "random-box", "cylindrical", "spherical"]
+input   = ["coords", "triangle", "radius", "angle", "center", "midpoint-of", "centroid-of", "weights", "divides", "ratio", "parallelogram-of", "foot-of", "onto", "meet", "index", "within", "other-than", "nearest-to", "farthest-from", "on", "position", "system", "which", "at", "line", "conjugate-of", "conjugate", "harmonic-of", "pole-of", "circle", "similarity-of", "limit-of", "side", "arc-midpoint-of", "avoids-point", "random-on", "seed", "domain", "count", "random-in", "random-box", "cylindrical", "spherical"]
 solve   = { keys = [], fields = { x = "real", y = "real", z = "real", coords = "point", barycentric = "list<real>", trilinear = "list<real>" } }
 draw    = { keys = ["labels", "label-position", "camera"], reads = ["x", "y"] }
 limits  = {}
@@ -22,7 +22,7 @@ uses    = []
 order_example = { coords = "{(1, 2)}" }
 
 [objects.Point.choices]
-which = ["centroid", "circumcenter", "incenter", "orthocenter", "nine-point", "excenter-a", "excenter-b", "excenter-c", "gergonne", "nagel", "symmedian", "spieker", "mittenpunkt", "bevan", "de-longchamps", "feuerbach", "fermat-1", "fermat-2", "isodynamic-1", "isodynamic-2", "brocard-1", "brocard-2", "brocard-center", "brocard-midpoint", "schiffler", "kosnita", "taylor", "musselman", "soddy-inner", "soddy-outer", "orthopole", "terquem"]
+which = ["centroid", "circumcenter", "incenter", "orthocenter", "nine-point", "excenter-a", "excenter-b", "excenter-c", "gergonne", "nagel", "symmedian", "spieker", "mittenpunkt", "bevan", "de-longchamps", "feuerbach", "fermat-1", "fermat-2", "isodynamic-1", "isodynamic-2", "brocard-1", "brocard-2", "brocard-center", "brocard-midpoint", "schiffler", "kosnita", "taylor", "musselman", "johnson", "soddy-inner", "soddy-outer", "orthopole", "terquem"]
 within = ["line", "ray", "segment"]
 system = ["barycentric", "trilinear"]
 conjugate = ["isogonal", "isotomic", "cyclocevian"]
@@ -46,6 +46,7 @@ conjugate = "conjugate-of, triangle, conjugate"
 harmonic = "harmonic-of"
 pole = "pole-of, circle"
 similarity-center = "similarity-of ; side"
+limit-point = "limit-of ; index"
 arc-midpoint = "arc-midpoint-of, circle ; index, avoids-point"
 random = "random-on ; seed, domain, count"
 random-in = "random-in ; seed, count"
@@ -94,9 +95,9 @@ triangle-line = "triangle, which ; at"
 module  = "circle"
 meaning = "Đường tròn theo tâm, qua các điểm, theo phương trình hoặc gắn với tam giác"
 own     = ["at"]
-input   = ["center", "radius", "through", "points", "diameter", "eq", "triangle", "which", "at", "tangent-to", "index", "contact", "divides", "ratio", "coaxial-with", "position", "orthogonal-to"]
+input   = ["center", "radius", "through", "points", "diameter", "eq", "triangle", "which", "at", "tangent-to", "index", "contact", "divides", "ratio", "coaxial-with", "position", "orthogonal-to", "meet"]
 solve   = { keys = [], fields = { center = "point", radius = "real", area = "real", circumference = "real", eq = "text", contacts = "list<point>" } }
-draw    = { keys = ["labels", "fill"], reads = ["center", "radius"] }
+draw    = { keys = ["labels", "fill", "camera"], reads = ["center", "radius"] }
 limits  = {}
 uses    = []
 order_example = { center = "{(0, 0)}", radius = "5" }
@@ -117,6 +118,7 @@ center-tangent = "center, tangent-to"
 apollonius = "divides, ratio"
 coaxial = "coaxial-with, position"
 orthogonal = "orthogonal-to ; through"
+section = "meet"
 
 [objects.Arc]
 module  = "arc"
@@ -142,14 +144,14 @@ module  = "triangle"
 meaning = "Tam giác, số đo và các tâm đặc biệt"
 own     = ["at", "angles"]
 input   = ["points", "sides", "angles", "triangle", "which", "at", "circle"]
-solve   = { keys = [], fields = { vertices = "list<point>", area = "real", perimeter = "real", semiperimeter = "real", sides = "list<real>", angles = "list<real>", circumradius = "real", inradius = "real", exradii = "list<real>", centroid = "point", circumcenter = "point", incenter = "point", orthocenter = "point", nine-point = "point", excenter-a = "point", excenter-b = "point", excenter-c = "point", gergonne = "point", nagel = "point", symmedian = "point", spieker = "point", mittenpunkt = "point", bevan = "point", de-longchamps = "point", feuerbach = "point", fermat-1 = "point", fermat-2 = "point", isodynamic-1 = "point", isodynamic-2 = "point", brocard-1 = "point", brocard-2 = "point", brocard-center = "point", brocard-midpoint = "point", schiffler = "point", kosnita = "point", taylor = "point", musselman = "point", soddy-inner = "point", soddy-outer = "point", feuerbach-points = "list<point>", apollonius-centers = "list<point>", contacts = "list<point>", midpoints = "list<point>", altitude-feet = "list<point>", bisector-feet = "list<point>", symmedian-feet = "list<point>", euler-points = "list<point>" } }
+solve   = { keys = [], fields = { vertices = "list<point>", area = "real", perimeter = "real", semiperimeter = "real", sides = "list<real>", angles = "list<real>", circumradius = "real", inradius = "real", exradii = "list<real>", centroid = "point", circumcenter = "point", incenter = "point", orthocenter = "point", nine-point = "point", excenter-a = "point", excenter-b = "point", excenter-c = "point", gergonne = "point", nagel = "point", symmedian = "point", spieker = "point", mittenpunkt = "point", bevan = "point", de-longchamps = "point", feuerbach = "point", fermat-1 = "point", fermat-2 = "point", isodynamic-1 = "point", isodynamic-2 = "point", brocard-1 = "point", brocard-2 = "point", brocard-center = "point", brocard-midpoint = "point", schiffler = "point", kosnita = "point", taylor = "point", musselman = "point", johnson = "point", soddy-inner = "point", soddy-outer = "point", feuerbach-points = "list<point>", apollonius-centers = "list<point>", contacts = "list<point>", midpoints = "list<point>", altitude-feet = "list<point>", bisector-feet = "list<point>", symmedian-feet = "list<point>", euler-points = "list<point>" } }
 draw    = { keys = ["labels", "fill"], reads = ["area", "centroid"] }
 limits  = {}
 uses    = []
 order_example = { points = "{(0,0), (3,0), (0,4)}" }
 
 [objects.Triangle.choices]
-which = ["medial", "orthic", "intouch", "extouch", "tangential", "euler", "polar", "anticomplementary", "cevian", "pedal", "antipedal", "morley", "excentral", "symmedian", "macbeath", "napoleon-outer", "napoleon-inner", "johnson"]
+which = ["medial", "orthic", "intouch", "extouch", "tangential", "euler", "polar", "anticomplementary", "cevian", "pedal", "antipedal", "cevian-nest", "morley", "excentral", "symmedian", "macbeath", "napoleon-outer", "napoleon-inner", "johnson"]
 
 [objects.Triangle.forms]
 points = "points"
@@ -211,7 +213,7 @@ plane-reflection = "object, plane"
 point-reflection = "object, center"
 glide-reflection = "object, axis, vector"
 homothety = "object, center, ratio"
-spiral = "object, center, angle, ratio"
+spiral = "object, center, angle, ratio ; axis"
 inversion = "object, circle"
 between = "from-object, to-object"
 
@@ -220,7 +222,7 @@ module  = "plane"
 meaning = "Mặt phẳng trong không gian"
 input   = ["points", "lines", "eq", "through", "normal", "directions", "parallel-to", "perpendicular-to", "midperp-of", "bisects", "index", "tangent-to", "radical-axis-of"]
 solve   = { keys = [], fields = { a = "real", b = "real", c = "real", d = "real", normal = "point", eq = "text" } }
-draw    = { keys = ["labels", "fill", "camera"], reads = ["a", "b", "c", "d"] }
+draw    = { keys = ["labels", "label-position", "fill", "camera"], reads = ["a", "b", "c", "d"] }
 limits  = {}
 uses    = []
 order_example = { points = "{(1,0,0), (0,2,0), (0,0,3)}" }
@@ -261,7 +263,7 @@ module  = "solid"
 meaning = "Khối trong không gian: đa diện lồi, nón, trụ"
 by      = "kind"
 own     = ["at"]
-input   = ["kind", "points", "sizes", "at", "base", "apex", "height", "center", "radius", "faces"]
+input   = ["kind", "points", "sizes", "at", "base", "apex", "height", "center", "radius", "faces", "vector", "direction"]
 solve   = { keys = [], fields = { volume = "real", surface-area = "real", lateral-area = "real", center = "point", radius = "real" } }
 draw    = { keys = ["labels", "fill", "camera"], reads = ["volume", "surface-area"] }
 limits  = {}
@@ -272,9 +274,9 @@ order_example = { kind = "box", sizes = "{3, 4, 5}" }
 tetrahedron = "points"
 box = "sizes ; at"
 pyramid = "base, apex"
-prism = "base, height"
-cone = "center, radius, height"
-cylinder = "center, radius, height"
+prism = "base ; height, vector"
+cone = "center, radius, height ; direction"
+cylinder = "center, radius, height ; direction"
 polyhedron = "faces"
 
 [objects.Measure]
@@ -372,14 +374,14 @@ module  = "locus"
 meaning = "Điểm phụ thuộc tham số: quỹ tích, giá trị lớn nhất hoặc nhỏ nhất"
 own     = ["domain"]
 input   = ["point", "measure", "var", "domain", "goal", "steps", "is-cycle"]
-solve   = { keys = [], fields = { points = "list<point>", value = "real", at = "real" } }
+solve   = { keys = [], fields = { points = "list<point>", value = "real", at = "real", max = "real", min = "real", max-at = "real", min-at = "real" } }
 draw    = { keys = [], reads = [] }
 limits  = { steps = 500 }
 uses    = []
 order_example = { point = "{(2cos(t), sin(t))}", var = "t", domain = "{[0, 2pi]}", steps = "4" }
 
 [objects.Locus.choices]
-goal = ["max", "min"]
+goal = ["max", "min", "both"]
 
 [objects.Locus.forms]
 trace = "point, var, domain ; steps, is-cycle"

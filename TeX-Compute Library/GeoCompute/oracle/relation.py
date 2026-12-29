@@ -7,7 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _objects as o  # noqa: E402
 from _geo import Fail, circumcenter, cli, cross, cut, dot, fmt, num  # noqa: E402
-from _objects import C, L, P, S, given, keys, off  # noqa: E402,F401
+from _objects import C, K, L, P, S, given, keys, off  # noqa: E402,F401
 
 OBJECT = "Relation"
 COMMAND = "GeoSolveRelation"
@@ -54,6 +54,12 @@ def _inside(p, types, v):
     """Khoảng cách có dấu tới biên, âm khi ở trong."""
     if types == "C":
         return abs(p - v[0]) - v[1]
+    if types == "K":
+        kind, *form = v
+        if kind == "parabola":
+            return abs(p - form[0]) - off(p, form[1])
+        far = abs(p - form[0]), abs(p - form[1])
+        return sum(far) - form[2] if kind == "ellipse" else form[2] - abs(far[0] - far[1])
     edge, turn = NONE, 0.0
     for a, b in zip(v, v[1:] + v[:1]):
         t = min(1.0, max(0.0, dot(b - a, p - a) / abs(b - a) ** 2))
@@ -86,7 +92,7 @@ def _error(kind, types, vs, k):
             return _concurrent(vs)
         u, v = (b - a for a, b in vs)
         return abs((cross if kind == "parallel" else dot)(u, v)) / abs(u) / abs(v)
-    want = {"bisector": ["LPPP"], "equal-power": ["PCC"], "has-power": ["PC"], "tangent": ["LC", "CL", "CC"], "inside": ["PC", "PS"]}
+    want = {"bisector": ["LPPP"], "equal-power": ["PCC"], "has-power": ["PC"], "tangent": ["LC", "CL", "CC"], "inside": ["PC", "PS", "PK"]}
     if types not in want[kind]:
         raise Fail("bad-input")
     if kind == "bisector":
@@ -121,6 +127,10 @@ def solve(**k):
     return {"holds": "true" if holds else "false", "error": "undefined" if e == NONE else fmt(max(0.0, e))}
 
 
+OVAL = K("x^2/25 + y^2/9 = 1", "ellipse", -4 + 0j, 4 + 0j, 10)
+HYPER = K("x^2/9 - y^2/16 = 1", "hyperbola", -5 + 0j, 5 + 0j, 6)
+PARA = K("y^2 = 4x", "parabola", 1 + 0j, (-1 + 0j, -1 + 1j))
+TALL = K("(x - 1)^2/9 + y^2/25 = 1", "ellipse", 1 - 4j, 1 + 4j, 10)
 SQUARE = S((0, 0), (4, 0), (4, 4), (0, 4))
 EDGE = [
     given("collinear", P(0, 0), P(1, 1), P(2, 2)), given("collinear", P(0, 0), P(1, 1), P(2, 3)), given("collinear", P(1, 1), P(1, 1), P(1, 1)),
@@ -142,6 +152,7 @@ EDGE = [
     given("inside", P(6, 8), C(0, 0, 5)), given("inside", P(1, 1), SQUARE), given("inside", P(4, 1), SQUARE), given("inside", P(4, 1), SQUARE, strict="true"),
     given("inside", P(7, 8), SQUARE), given("inside", P(1, 1), S((0, 0), (4, 0), (0, 4)), strict="true"),
     given("inside", P(2, 3), S((0, 0), (4, 0), (4, 4), (2, 1), (0, 4))), given("inside", P(1, 1), P(2, 2)),
+    *(given("inside", P(*p), k) for k in (OVAL, HYPER, PARA, TALL) for p in ((0, 0), (4, 1), (-6, 2), (5, 0))),
     given("collinear", P(0, 0), P(1, 1), P(2, 3), **{"assert": "true"}), given("collinear", P(0, 0), P(1, 1), P(2, 2), **{"assert": "true"}),
     given("collinear", P(0, 0), P(10, 0), P(5, 1), tolerance="1.5"), given("collinear", P(0, 0), P(10, 0), P(5, 1), tolerance="-1"),
 ]

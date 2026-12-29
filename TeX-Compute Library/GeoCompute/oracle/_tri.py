@@ -198,6 +198,10 @@ def center(which, ps):
         return inverse(center("kosnita", ps), o, big)
     if which == "taylor":
         return taylor(ps)[0]
+    if which == "johnson":  # chia đoạn từ tâm nội tiếp tới tâm Euler theo tỉ số r : R
+        i, n = g.center("incenter", *ps), g.center("nine-point", *ps)
+        small = abs(i - foot(i, ps[1], ps[2]))
+        return (big * i + small * n) / (big + small)
     if which.startswith("soddy"):
         return soddy(ps, which == "soddy-inner")
     raise Fail("bad-choice")

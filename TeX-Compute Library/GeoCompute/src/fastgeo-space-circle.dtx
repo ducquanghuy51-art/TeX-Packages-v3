@@ -1,0 +1,317 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Circles and inversion in space}
+%
+% The circle where a sphere meets a plane or another sphere, and the maps
+% of space that need more than an axis or a centre.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Circles in space}
+%
+% The numbers are the centre, the radius and a vector across the plane of
+% the circle.
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+\cs_new_protected:Npn \@@_cr_section:
+  {
+    \@@_sp_objects:n { meet }
+    \tc_object_if_ok:T
+      {
+        \tl_clear:N \l_@@_pt_types_tl
+        \int_step_inline:nn { \@@_os_count: }
+          {
+            \tl_put_right:Ne \l_@@_pt_types_tl
+              {
+                \str_case:enF { \@@_os_type:n {##1} }
+                  { { Plane } { P } { Sphere } { S } } { X }
+              }
+          }
+        \str_case:VnF \l_@@_pt_types_tl
+          {
+            { SP } { \@@_cr_section:nn { 1 } { 2 } }
+            { PS } { \@@_cr_section:nn { 2 } { 1 } }
+            { SS } { \@@_cr_section_spheres: }
+          }
+          { \@@_bad:nn { meet } { section } }
+      }
+    \tc_object_if_ok:T { \@@_cr_section_find: }
+  }
+% The centre of the first sphere is |a|, the foot in the plane is |o|.
+\cs_new_protected:Npn \@@_cr_section:nn #1#2
+  {
+    \@@_os_use:n {#1}
+    \@@_s_take:nn { a } { 0 }
+    \fp_set:Nn \l_@@_sp_r_fp { \@@_on:n { 4 } }
+    \@@_os_use:n {#2}
+    \@@_sp_foot:nn { a } { o }
+  }
+\cs_new_protected:Npn \@@_cr_section_spheres:
+  {
+    \@@_os_use:n { 2 }
+    \@@_s_take:nn { b } { 0 }
+    \fp_set:Nn \l_@@_sp_k_fp { \@@_on:n { 4 } }
+    \@@_os_use:n { 1 }
+    \@@_s_take:nn { a } { 0 }
+    \fp_set:Nn \l_@@_sp_r_fp { \@@_on:n { 4 } }
+    \@@_s_each:nn { n } { ##1 { b } - ##1 { a } }
+    \fp_compare:nNnTF { \@@_s_size:n { n } } > { 1e-9 * \l_@@_sp_r_fp }
+      {
+        \fp_set:Nn \l_@@_sp_t_fp
+          {
+            ( 1 + ( \l_@@_sp_r_fp ^ 2 - \l_@@_sp_k_fp ^ 2 )
+              / \@@_s_dot:nn { n } { n } ) / 2
+          }
+        \@@_s_each:nn { o } { ##1 { a } + \l_@@_sp_t_fp * ##1 { n } }
+      }
+      { \@@_sp_no_common: }
+  }
+\cs_new_protected:Npn \@@_cr_section_find:
+  {
+    \fp_set:Nn \l_@@_sp_k_fp
+      { \l_@@_sp_r_fp ^ 2 - \@@_s_dist:nn { a } { o } ^ 2 }
+    \fp_compare:nNnTF \l_@@_sp_k_fp > { 1e-9 * \l_@@_sp_r_fp ^ 2 }
+      {
+        \fp_set:Nn \l_@@_cr_r_fp { sqrt ( \l_@@_sp_k_fp ) }
+        \@@_cr_section_put:
+      }
+      { \@@_sp_no_common: }
+  }
+\cs_new_protected:Npn \@@_cr_section_put:
+  {
+    \bool_gset_true:N \g_@@_sp_used_bool
+    \@@_s_put:nn { center } { o }
+    \tc_object_put:ne { radius } { \@@_num:n { \l_@@_cr_r_fp } }
+    \tc_object_put:ne { area } { \@@_num:n { pi * \l_@@_cr_r_fp ^ 2 } }
+    \tc_object_put:ne { circumference }
+      { \@@_num:n { 2 * pi * \l_@@_cr_r_fp } }
+    \tc_object_put:nn { contacts } { undefined }
+    \tc_object_put:nn { eq } { undefined }
+    \tc_object_put:ne { _geom } { \@@_cr_section_geom: }
+    \@@_put_id_name:
+  }
+\cs_new:Npn \@@_cr_section_geom:
+  {
+    { SpaceCircle } \@@_s_braces:n { o } { \fp_use:N \l_@@_cr_r_fp }
+    \@@_s_braces:n { n }
+  }
+%    \end{macrocode}
+%
+% \subsection{Maps with a plane or an axis}
+%
+% A glide goes along its axis or its plane. A spiral turns around the
+% axis through the centre, which is parallel to $Oz$ unless |axis| gives
+% another direction.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_st_glide:
+  {
+    \@@_sp_vector:nn { vector } { way }
+    \@@_sp_arg:nn { axis } { }
+    \tc_object_if_ok:T
+      {
+        \str_case:VnF \l_@@_ob_type_tl
+          {
+            { SpaceLine }
+              {
+                \@@_st_numbers:nnn { -1 } { 0 } { 2 }
+                \@@_st_axis:
+                \@@_s_sine:nn { axis } { way }
+              }
+            { SpaceFace } { \@@_sp_face_plane: \@@_st_glide_plane: }
+            { Plane } { \@@_st_glide_plane: }
+          }
+          { \@@_bad:nn { axis } { line-or-plane } }
+      }
+    \tc_object_if_ok:T
+      {
+        \fp_compare:nNnF \l_@@_sp_s_fp < { 1e-9 }
+          { \@@_bad:nn { vector } { along-axis } }
+      }
+  }
+\cs_new_protected:Npn \@@_st_glide_plane:
+  {
+    \@@_st_numbers:nnn { 1 } { 0 } { -2 }
+    \@@_st_plane_take:
+    \fp_set:Nn \l_@@_sp_s_fp
+      {
+        abs ( \@@_s_dot:nn { axis } { way } ) / \@@_s_size:n { way }
+      }
+  }
+\cs_new_protected:Npn \@@_st_spiral:
+  {
+    \@@_tf_angle:
+    \@@_tf_ratio:
+    \@@_st_numbers:nnn
+      { \l_@@_tf_n_fp * cosd ( \l_@@_tf_t_fp ) }
+      { \l_@@_tf_n_fp * sind ( \l_@@_tf_t_fp ) }
+      { \l_@@_tf_n_fp * ( 1 - cosd ( \l_@@_tf_t_fp ) ) }
+    \@@_sp_arg_point:nn { center } { ctr }
+    \str_if_eq:eeF { \tc_object_item:n { axis } } { }
+      {
+        \@@_sp_vector:nn { axis } { axis }
+        \tc_object_if_ok:T { \@@_s_unit:n { axis } }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Inversion in a sphere}
+%
+% A point goes to the same ray from the centre |f|, and the product of the
+% two distances is the square of the radius. A plane or a sphere through
+% the centre has a plane as its image, the others a sphere. A line that
+% misses the centre becomes a circle.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_si_solve:
+  {
+    \@@_sp_arg:nn { circle } { Sphere }
+    \tc_object_if_ok:T
+      {
+        \@@_s_take:nn { f } { 0 }
+        \fp_set:Nn \l_@@_tf_n_fp { \@@_on:n { 4 } ^ 2 }
+      }
+    \@@_sp_arg:nn { object } { }
+    \tc_object_if_ok:T
+      {
+        \clist_map_inline:nn { matrix , angle , ratio }
+          { \tc_object_put:nn {##1} { undefined } }
+        \@@_s_put:nn { center } { f }
+        \tc_object_put:nn { _space } { true }
+        \@@_tf_primes:
+        \str_case:VnF \l_@@_ob_type_tl
+          {
+            { SpacePoint } { \@@_si_point: }
+            { SpaceLine } { \@@_si_line: }
+            { Plane } { \@@_si_plane: }
+            { SpaceFace } { \@@_sp_face_plane: \@@_si_plane: }
+            { Sphere } { \@@_si_sphere: }
+          }
+          { \@@_bad:nn { object } { spacepoint } }
+      }
+    \tc_object_if_ok:T
+      {
+        \tc_object_put:nV { _names-image } \l_@@_tf_names_tl
+        \tc_object_put:nV { _geom-image } \l_@@_st_tl
+      }
+  }
+% The vector from the centre to |#1| is |v|, the square of its length |t|.
+\cs_new_protected:Npn \@@_si_away:nTF #1
+  {
+    \@@_s_each:nn { v } { ##1 {#1} - ##1 { f } }
+    \fp_set:Nn \l_@@_tf_t_fp { \@@_s_dot:nn { v } { v } }
+    \fp_compare:nNnTF \l_@@_tf_t_fp > { 1e-14 * \l_@@_tf_n_fp }
+  }
+\cs_new_protected:Npn \@@_si_point:
+  {
+    \@@_s_take:nn { a } { 0 }
+    \@@_si_away:nTF { a }
+      {
+        \fp_set:Nn \l_@@_tf_t_fp { \l_@@_tf_n_fp / \l_@@_tf_t_fp }
+        \@@_s_each:nn { o } { ##1 { f } + \l_@@_tf_t_fp * ##1 { v } }
+        \tc_object_put:ne { image } { \@@_s_triple:n { o } }
+        \tl_set:Ne \l_@@_st_tl { { SpacePoint } \@@_s_braces:n { o } }
+      }
+      {
+        \tc_object_fail:ne { no-solution } { \tc_object_item:n { object } }
+      }
+  }
+\cs_new_protected:Npn \@@_si_line:
+  {
+    \@@_sp_foot:nn { f } { a }
+    \@@_si_away:nTF { a }
+      {
+        \tl_clear:N \l_@@_tf_names_tl
+        \fp_set:Nn \l_@@_cr_r_fp
+          { \l_@@_tf_n_fp / 2 / sqrt ( \l_@@_tf_t_fp ) }
+        \fp_set:Nn \l_@@_tf_t_fp { \l_@@_tf_n_fp / 2 / \l_@@_tf_t_fp }
+        \@@_s_each:nn { o } { ##1 { f } + \l_@@_tf_t_fp * ##1 { v } }
+        \@@_s_cross:nnn { n } { u } { v }
+        \tc_object_put:nn { image } { undefined }
+        \tl_set:Ne \l_@@_st_tl { \@@_cr_section_geom: }
+      }
+      {
+        \tl_clear:N \l_@@_tf_names_tl
+        \tc_object_put:ne { image }
+          { \@@_s_triple:n { p } , \@@_s_triple:n { q } }
+        \tl_set:Ne \l_@@_st_tl
+          {
+            { SpaceLine } \@@_s_braces:n { p } \@@_s_braces:n { q } { 0 }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_si_plane:
+  {
+    \tl_clear:N \l_@@_tf_names_tl
+    \@@_s_take:nn { m } { 4 }
+    \@@_sp_foot:nn { f } { a }
+    \@@_si_away:nTF { a }
+      {
+        \fp_set:Nn \l_@@_sp_r_fp
+          { \l_@@_tf_n_fp / 2 / sqrt ( \l_@@_tf_t_fp ) }
+        \fp_set:Nn \l_@@_tf_t_fp { \l_@@_tf_n_fp / 2 / \l_@@_tf_t_fp }
+        \@@_si_put_sphere:
+      }
+      { \@@_si_put_plane: }
+  }
+% The centre of the image is $f+t\vec{v}$.
+\cs_new_protected:Npn \@@_si_put_sphere:
+  {
+    \@@_s_each:nn { o } { ##1 { f } + \l_@@_tf_t_fp * ##1 { v } }
+    \tc_object_put:ne { image } { \@@_sr_text: }
+    \tl_set:Ne \l_@@_st_tl
+      { { Sphere } \@@_s_braces:n { o } { \fp_use:N \l_@@_sp_r_fp } }
+  }
+\cs_new_protected:Npn \@@_si_put_plane:
+  {
+    \@@_pl_text:
+    \tc_object_put:nV { image } \l_@@_cq_tl
+    \tl_set:Ne \l_@@_st_tl { \@@_pl_geom: }
+  }
+\cs_new_protected:Npn \@@_si_sphere:
+  {
+    \tl_clear:N \l_@@_tf_names_tl
+    \@@_s_take:nn { a } { 0 }
+    \fp_set:Nn \l_@@_sp_r_fp { \@@_on:n { 4 } }
+    \@@_s_each:nn { v } { ##1 { a } - ##1 { f } }
+    \fp_set:Nn \l_@@_tf_t_fp
+      { \@@_s_dot:nn { v } { v } - \l_@@_sp_r_fp ^ 2 }
+    \fp_compare:nNnTF { abs ( \l_@@_tf_t_fp ) }
+      > { 1e-9 * \l_@@_sp_r_fp ^ 2 }
+      {
+        \fp_set:Nn \l_@@_tf_t_fp { \l_@@_tf_n_fp / \l_@@_tf_t_fp }
+        \fp_set:Nn \l_@@_sp_r_fp { abs ( \l_@@_tf_t_fp ) * \l_@@_sp_r_fp }
+        \@@_si_put_sphere:
+      }
+      {
+        \fp_set:Nn \l_@@_tf_t_fp
+          { \l_@@_tf_n_fp / 2 / \l_@@_sp_r_fp ^ 2 }
+        \@@_s_each:nn { m } { ##1 { f } + \l_@@_tf_t_fp * ##1 { v } }
+        \@@_s_copy:nn { n } { v }
+        \@@_si_put_plane:
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Image of a circle}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_st_circle:
+  {
+    \@@_s_take:nn { a } { 0 }
+    \@@_st_move:nn { a } { o }
+    \@@_s_take:nn { a } { 4 }
+    \@@_st_turn:nn { a } { n }
+    \fp_set:Nn \l_@@_cr_r_fp { \@@_on:n { 4 } * abs ( \l_@@_tf_n_fp ) }
+    \tc_object_put:nn { image } { undefined }
+    \tl_set:Ne \l_@@_st_tl { \@@_cr_section_geom: }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

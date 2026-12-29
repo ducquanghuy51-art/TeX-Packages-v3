@@ -1,9 +1,11 @@
 """Oracle của Point (fastgeo). Viết từ định nghĩa toán, không từ mã TeX (luật T11)."""
+import cmath
 import math
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _conic as cq  # noqa: E402
 import _geo as g  # noqa: E402
 import _tri as t  # noqa: E402
 from _geo import Fail, cli, fmt, num, pair, point  # noqa: E402,F401
@@ -15,7 +17,7 @@ WHICH = [
     "centroid", "circumcenter", "incenter", "orthocenter", "nine-point", "excenter-a", "excenter-b", "excenter-c",
     "gergonne", "nagel", "symmedian", "spieker", "mittenpunkt", "bevan", "de-longchamps", "feuerbach", "fermat-1",
     "fermat-2", "isodynamic-1", "isodynamic-2", "brocard-1", "brocard-2", "brocard-center", "brocard-midpoint",
-    "schiffler", "kosnita", "taylor", "musselman", "soddy-inner", "soddy-outer"]
+    "schiffler", "kosnita", "taylor", "musselman", "johnson", "soddy-inner", "soddy-outer"]
 
 
 def reals(raw, count=None):
@@ -104,6 +106,21 @@ def _similarity(k):
     return g.cut(c, d, c + r * up, d + side * s * up)
 
 
+def _limit(k):
+    """Đường tròn điểm của chùm: điểm có phương tích với hai đường tròn bằng bình phương khoảng cách tới trục đẳng phương."""
+    (p, r), (q, s) = map(_ring, k["_circles"])
+    if p == q:
+        raise Fail("no-solution")
+    d, unit = abs(q - p), (q - p) / abs(q - p)
+    # x là hoành độ trên đường nối tâm: x^2 - 2xm + r^2 = 0 vì chùm chứa đường tròn bán kính 0 tại x
+    m = (d * d + r * r - s * s) / 2 / d
+    left = m * m - r * r
+    if left < -1e-9:
+        raise Fail("no-solution")
+    half = math.sqrt(max(0, left)) if left > 1e-9 else 0
+    return _choose(g.order({p + (m - half) * unit, p + (m + half) * unit}), k)
+
+
 def _arc(k):
     o, r = _ring(k["_circle"])
     p, q = g.points(k["arc-midpoint-of"], 2)
@@ -148,6 +165,18 @@ def _random(k):
     if "_circle" in k:
         o, r = _ring(k["_circle"])
         return o + r * math.sqrt(u) * complex(math.cos(2 * math.pi * v), math.sin(2 * math.pi * v))
+    if "_oval" in k:
+        o, turn, p, q = k["_oval"]
+        ring = math.sqrt(u) * cmath.exp(2j * math.pi * v)
+        return o + turn * complex(p * ring.real, q * ring.imag)
+    ps = g.points(k["random-in"])
+    if len(ps) > 3:  # lấy trong khung bao tới khi rơi vào đa giác
+        xs, ys = [z.real for z in ps], [z.imag for z in ps]
+        while True:
+            z = complex(min(xs) + u * (max(xs) - min(xs)), min(ys) + v * (max(ys) - min(ys)))
+            if abs(sum(cmath.phase((b - z) / (a - z)) for a, b in zip(ps, ps[1:] + ps[:1]))) > 3:
+                return z
+            u, v = next(rng), next(rng)
     a, b, c = g.triangle(k["random-in"])
     if u + v > 1:
         u, v = 1 - u, 1 - v
@@ -177,6 +206,8 @@ def _build(k):
     if "pole-of" in k:
         o, r = _ring(k["_circle"])
         return t.inverse(g.foot(o, *g.line(k["pole-of"])), o, r)
+    if "limit-of" in k:
+        return _limit(k)
     if "similarity-of" in k:
         return _similarity(k)
     if "arc-midpoint-of" in k:
@@ -203,6 +234,8 @@ def solve(**k):
 def _meet(k):
     """`meet`: hai đường viết bằng hai điểm, hoặc đường tròn viết bằng (tâm, bán kính)."""
     lines, circles = k["_lines"], k["_rings"]
+    if "_conics" in k:
+        return _choose(cq.common(*k["_conics"]), k)
     ls = [g.line(x) for x in lines]
     if len(ls) == 2:
         z = g.cut(*ls[0], *ls[1])
@@ -239,12 +272,21 @@ def meet(lines=(), circles=(), **more):
     return {"meet": ", ".join(parts), "_lines": list(lines), "_rings": list(circles), **more}
 
 
+def conics(m, n, **more):
+    """`m`, `n`: hệ số A..F của hai đường bậc hai."""
+    return {"meet": ", ".join("{" + _quadric(q) + "}" for q in (m, n)), "_lines": [], "_rings": [], "_conics": (m, n), **more}
+
+
+def _quadric(q):
+    return " + ".join(f"({v}){n}" for v, n in zip(q, ("*x^2", "*x*y", "*y^2", "*x", "*y", ""))) + " = 0"
+
+
 def on(key, circle, **more):
     return {key: _circle(circle), "_circle": circle, **more}
 
 
-def similar(c, d, **more):
-    return {"similarity-of": f"{{{_circle(c)}}}, {{{_circle(d)}}}", "_circles": [c, d], **more}
+def similar(c, d, key="similarity-of", **more):
+    return {key: f"{{{_circle(c)}}}, {{{_circle(d)}}}", "_circles": [c, d], **more}
 
 
 T = "(0,4), (-2,0), (4,0)"
@@ -264,6 +306,15 @@ EDGE = [
     on("circle", (0, 0, 5), **{"arc-midpoint-of": "(3,4), (-3,4)", "index": "2"}),
     on("circle", (0, 0, 5), **{"arc-midpoint-of": "(3,4), (1,1)"}),
     similar((0, 0, 2), (6, 0, 2)), similar((0, 0, 2), (6, 0, 2), side="internal"), similar((1, 1, 2), (1, 1, 3)),
+    similar((0, 0, 1), (6, 0, 2), "limit-of"), similar((0, 0, 1), (6, 0, 2), "limit-of", index="2"), similar((0, 0, 3), (4, 0, 3), "limit-of"),
+    similar((0, 0, 2), (5, 0, 3), "limit-of"), similar((1, 1, 2), (1, 1, 3), "limit-of"), similar((1, 2, 1), (1, -3, 2), "limit-of"),
+    *(conics((1, 0, 4, 0, 0, -16), (4, 0, 1, 0, 0, -16), index=str(i)) for i in range(1, 6)),
+    conics((1, 0, 4, 0, 0, -16), (1, 0, 1, 0, 0, -4), index="2"), conics((1, 0, 4, 0, 0, -16), (1, 0, 1, 0, 0, -100)),
+    conics((1, 0, 0, 0, -1, 0), (0, 0, 1, -1, 0, 0), index="2"), conics((1, 0, 4, 0, 0, -16), (1, 0, 1, -10, 0, 9), index="2"),
+    conics((1, 0, -1, 0, 0, -1), (1, 0, 1, 0, 0, -9), index="3"), conics((0, 1, 0, 0, 0, -2), (1, 0, 1, 0, 0, -5), index="4"),
+    {"random-in": "(0,0), (4,0), (4,4), (2,1), (0,4)", "seed": "7"},
+    {"random-in": "x^2/9 + y^2/4 = 1", "_oval": (0j, 1, 3, 2), "seed": "7"},
+    {"random-in": "(x - 1)^2/4 + (y + 2)^2/25 = 1", "_oval": (1 - 2j, 1, 2, 5), "seed": "11"},
     {"weights": "1, -1, 0", "triangle": T}, {"weights": "1, 2", "triangle": T},
     *({"triangle": tri, "which": w} for tri in (RIGHT, "(0,5), (-2,0), (2,0)") for w in WHICH),
 ]
@@ -280,8 +331,26 @@ def _ring_case(rng):
     return rng.randint(-3, 3), rng.randint(-3, 3), rng.randint(2, 6)
 
 
+def _conic_case(rng):
+    """Một elip hoặc hyperbol với một đường tròn hay parabol, bỏ các ca gần tiếp xúc."""
+    while True:
+        a, b, x, y = rng.randint(1, 9), rng.choice([1, 2, 4, 9, -1, -3]), rng.randint(-3, 3), rng.randint(-3, 3)
+        m = (a, 0, b, -2 * a * x, -2 * b * y, a * x * x + b * y * y - rng.randint(5, 40))
+        o, p, r = _ring_case(rng)
+        n = rng.choice([(1, 0, 1, -2 * o, -2 * p, o * o + p * p - r * r), (1, 0, 0, -2 * o, -r, o * o - p)])
+        found = cq.common(m, n)
+        slope = [abs(g.cross(*(complex((cq.at(q, z + 1e-4) - cq.at(q, z - 1e-4)), (cq.at(q, z + 1e-4j) - cq.at(q, z - 1e-4j))) * 5e3
+                               for q in (m, n)))) for z in found]
+        if len(found) % 2 == 0 and all(s > 0.5 and abs(z) < 50 for s, z in zip(slope, found)):
+            return conics(m, n, index=str(rng.randint(1, max(1, len(found)))))
+
+
 def _case(kind, rng):
     seed = str(rng.randint(0, 10 ** 6))
+    if kind == 26:
+        return similar(_ring_case(rng), _ring_case(rng), "limit-of", index=rng.choice(["1", "2"]))
+    if kind == 27:
+        return _conic_case(rng)
     if kind == 0:
         return {"coords": g.spot(rng, 9), "triangle": g.spots(rng, 3)}
     if kind == 1:
@@ -336,8 +405,8 @@ def _case(kind, rng):
 
 def cases(rng, count):
     out = list(EDGE)
-    for n in range(max(count - len(out), 180)):
-        out.append(_case(n % 26, rng))
+    for n in range(max(count - len(out), 190)):
+        out.append(_case(n % 28, rng))
     return out
 
 

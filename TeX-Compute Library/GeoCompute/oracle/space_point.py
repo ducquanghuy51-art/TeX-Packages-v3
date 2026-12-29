@@ -6,6 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _space as s  # noqa: E402
 from _geo import cli  # noqa: E402
+from point import _stream  # noqa: E402
 from _space import E, F, Fail, L, P, S, add, cross, dot, fmt, keys, mul, plane, size, sub, triple, way  # noqa: E402,F401
 
 OBJECT = "Point"
@@ -85,7 +86,29 @@ def _find(k):
         return s.foot(k["foot-of"][2], k["onto"])
     if "on" in k:
         return add(k["on"][2][0], way(k["on"]), float(k["position"]))
+    if "seed" in k:
+        return _random(k, _stream(int(k["seed"])))
     return _meet(k)
+
+
+def _random(k, rng):
+    if "random-on" in k:
+        item, u, v = k["random-on"], next(rng), next(rng)
+        if item[0] == "L":
+            a, b = k.get("_domain", (0, 1))
+            return add(item[2][0], way(item), a + u * (b - a))
+        if item[0] != "S" or "domain" in k:
+            raise Fail("bad-input")
+        o, r = item[2]
+        h, w = 2 * u - 1, 2 * math.pi * v  # Archimedes: độ cao phân bố đều
+        return add(o, (math.sqrt(1 - h * h) * math.cos(w), math.sqrt(1 - h * h) * math.sin(w), h), r)
+    if k["random-in"][0] != "S":
+        raise Fail("bad-input")
+    o, r = k["random-in"][2]
+    while True:
+        v = tuple(r * (2 * next(rng) - 1) for _ in range(3))
+        if size(v) < r:
+            return add(o, v)
 
 
 def solve(**k):
@@ -107,6 +130,9 @@ EDGE = [
     {"meet": [S((0, 0, 0), 2), L((2, 0, 0), (2, 0, 1))]}, {"meet": [L((3, 0, 0), (3, 0, 1)), S((0, 0, 0), 2)]},
     {"meet": [E(1, 0, 0, -1), E(0, 1, 0, -2), E(0, 0, 1, -3)]}, {"meet": [E(1, 0, 0, -1), E(1, 0, 0, -2), E(0, 0, 1, -3)]},
     {"meet": [E(1, 0, 0, -1), S((0, 0, 0), 2)]},
+    {"random-on": S((1, 2, 3), 2), "seed": "5"}, {"random-in": S((1, 2, 3), 2), "seed": "5"}, {"random-on": L((0, 0, 1), (1, 1, 1)), "seed": "5"},
+    {"random-on": L((0, 0, 1), (1, 1, 1)), "seed": "5", "domain": "2, 3", "_domain": (2, 3)}, {"random-on": S((1, 2, 3), 2), "seed": "5", "domain": "0, 1"},
+    {"random-in": L((0, 0, 1), (1, 1, 1)), "seed": "5"},
 ]
 EXAMPLES = [
     ({"midpoint-of": [P(1, 2, 3), P(3, 2, 1)]}, {"x": "2", "y": "2", "z": "2", "coords": "(2,2,2)", "barycentric": "undefined"}),
@@ -122,7 +148,7 @@ def _solid(rng):
 def cases(rng, count):
     out = list(EDGE)
     while len(out) < count:
-        kind = rng.choice(["mid", "cen", "div", "par", "foot", "on", "LL", "LE", "LS", "EEE", "cyl", "sph"])
+        kind = rng.choice(["mid", "cen", "div", "par", "foot", "on", "LL", "LE", "LS", "EEE", "cyl", "sph", "rnd"])
         if kind == "mid":
             out.append({"midpoint-of": [_solid(rng), _solid(rng)]})
         elif kind == "cen":
@@ -138,6 +164,8 @@ def cases(rng, count):
             out.append({"on": s.any_of("L", rng), "position": str(rng.randint(-3, 3))})
         elif kind == "cyl":
             out.append({"cylindrical": P(rng.randint(1, 5), rng.randint(-180, 180), rng.randint(-4, 4))})
+        elif kind == "rnd":
+            out.append({rng.choice(["random-on", "random-in"]): s.any_of("S", rng), "seed": str(rng.randint(0, 10 ** 6))})
         elif kind == "sph":
             out.append({"spherical": P(rng.randint(1, 5), rng.randint(-180, 180), rng.randint(-90, 90))})
         elif kind == "LL":

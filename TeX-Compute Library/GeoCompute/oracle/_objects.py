@@ -23,6 +23,11 @@ def S(*ps):
     return "S", "{" + ", ".join(f"({x}, {y})" for x, y in ps) + "}", [complex(*p) for p in ps]
 
 
+def K(text, kind, *form):
+    """Conic: elip (F1, F2, 2a), hyperbol (F1, F2, 2a), parabol (tiêu điểm, đường chuẩn)."""
+    return "K", text, (kind, *form)
+
+
 def given(kind, *items, **more):
     return {"kind": kind, "objects": ", ".join(i[1] for i in items), "_objects": items, **more}
 

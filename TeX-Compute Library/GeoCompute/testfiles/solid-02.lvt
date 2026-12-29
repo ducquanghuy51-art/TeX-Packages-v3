@@ -1,0 +1,36 @@
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage{fastgeo}
+\ExplSyntaxOn
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\GeoSetup{ locale = en }
+\begin{document}
+\START
+\TEST{Oblique solids}{
+  \GeoSolveSolid{id=a1, kind = {prism}, base = {(0, 0, 0), (4, 0, 0), (4, 4, 0), (0, 4, 0)}, vector = {(1, 2, 5)}}
+  \GeoSolveSolid{id=a2, kind = {prism}, base = {(0, 0, 0), (4, 0, 0), (4, 4, 0)}, vector = {(-1, 0, -3)}}
+  \GeoSolveSolid{id=a3, kind = {cone}, center = {(1, 2, 0)}, radius = {3}, height = {4}, direction = {(1, 0, 1)}}
+  \TYPE{a1 volume: \GeoVal{a1.volume}}
+  \TYPE{a1 surface-area: \GeoVal{a1.surface-area}}
+  \TYPE{a1 lateral-area: \GeoVal{a1.lateral-area}}
+  \TYPE{a1 center: \GeoVal{a1.center}}
+  \TYPE{a1 radius: \GeoVal{a1.radius}}
+  \TYPE{a2 volume: \GeoVal{a2.volume}}
+  \TYPE{a2 surface-area: \GeoVal{a2.surface-area}}
+  \TYPE{a2 lateral-area: \GeoVal{a2.lateral-area}}
+  \TYPE{a2 center: \GeoVal{a2.center}}
+  \TYPE{a2 radius: \GeoVal{a2.radius}}
+  \TYPE{a3 volume: \GeoVal{a3.volume}}
+  \TYPE{a3 surface-area: \GeoVal{a3.surface-area}}
+  \TYPE{a3 lateral-area: \GeoVal{a3.lateral-area}}
+  \TYPE{a3 center: \GeoVal{a3.center}}
+  \TYPE{a3 radius: \GeoVal{a3.radius}}
+}
+\TEST{Oblique solids errors}{
+  \GeoSetup{ on-error = warning }
+  \GeoSolveSolid{id=e1, kind = {prism}, base = {(0, 0, 0), (4, 0, 0), (4, 4, 0), (0, 4, 0)}, vector = {(1, 2, 0)}}
+  \GeoSolveSolid{id=e2, kind = {prism}, base = {(0, 0, 0), (4, 0, 0), (4, 4, 0), (0, 4, 0)}, vector = {(1, 2, 5)}, height = {3}}
+  \GeoSolveSolid{id=e3, kind = {cylinder}, center = {(0, 0, 0)}, radius = {1}, height = {2}, direction = {(0, 0, 0)}}
+}
+\END

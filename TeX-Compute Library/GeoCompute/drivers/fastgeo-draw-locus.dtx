@@ -110,8 +110,17 @@
   }
 \cs_new_protected:Npn \@@_odr_best:
   {
-    \fp_set:Nn \l_@@_odr_x_fp { \tc_object_item:n { at } }
-    \fp_set:Nn \l_@@_odr_y_fp { \tc_object_item:n { value } }
+    \str_if_eq:eeTF { \tc_object_item:n { goal } } { both }
+      {
+        \@@_odr_best:nn { max-at } { max }
+        \@@_odr_best:nn { min-at } { min }
+      }
+      { \@@_odr_best:nn { at } { value } }
+  }
+\cs_new_protected:Npn \@@_odr_best:nn #1#2
+  {
+    \fp_set:Nn \l_@@_odr_x_fp { \tc_object_item:n {#1} }
+    \fp_set:Nn \l_@@_odr_y_fp { \tc_object_item:n {#2} }
     \tl_set:Ne \l_@@_view_tl
       { \@@_pair:nn { \l_@@_odr_x_fp } { \l_@@_odr_y_fp } }
     \tc_draw_segment:nee { plot.asymptote } { \l_@@_view_tl }

@@ -27,6 +27,8 @@
 %<@@=fastgeo>
 \tl_new:N \l_@@_adr_tl
 \tl_new:N \l_@@_adr_shape_tl
+\tl_new:N \l_@@_adr_style_tl
+\tl_set:Nn \l_@@_adr_style_tl { curve }
 \int_new:N \l_@@_adr_n_int
 \cs_new_protected:Npn \fastgeo_arc_draw:
   {
@@ -34,17 +36,9 @@
     \@@_view_self:
     \@@_ob_to_arc:
     \tl_set:Ne \l_@@_adr_shape_tl { \tc_object_item:n { _shape } }
-    \int_set:Nn \l_@@_adr_n_int
-      { \fp_eval:n { max ( 2 , ceil ( \l_@@_ar_w_fp / 4 ) ) } }
     \@@_view_start:
-    \int_step_inline:nnn { 0 } { \l_@@_adr_n_int }
-      {
-        \@@_view_add:nn { \@@_ar_x:n { \@@_adr_turn:n {##1} } }
-          { \@@_ar_y:n { \@@_adr_turn:n {##1} } }
-      }
-    \bool_lazy_or:nnT
-      { ! \l_@@_view_bare_bool }
-      { \str_if_eq_p:Vn \l_@@_adr_shape_tl { sector } }
+    \@@_adr_room:
+    \bool_if:NF \l_@@_view_bare_bool
       { \@@_view_add:nn { \l_@@_ar_x_fp } { \l_@@_ar_y_fp } }
     \@@_view_open:
     \str_if_eq:VnF \l_@@_adr_shape_tl { arc }
@@ -55,11 +49,31 @@
     \bool_if:NT \l_@@_view_label_bool { \@@_adr_letters: }
     \tc_draw_end:
   }
+\cs_new_protected:Npn \@@_adr_room:
+  {
+    \int_set:Nn \l_@@_adr_n_int
+      { \fp_eval:n { max ( 2 , ceil ( \l_@@_ar_w_fp / 4 ) ) } }
+    \int_step_inline:nnn { 0 } { \l_@@_adr_n_int }
+      {
+        \@@_view_add:nn { \@@_ar_x:n { \@@_adr_turn:n {##1} } }
+          { \@@_ar_y:n { \@@_adr_turn:n {##1} } }
+      }
+    \str_if_eq:VnT \l_@@_adr_shape_tl { sector }
+      { \@@_view_add:nn { \l_@@_ar_x_fp } { \l_@@_ar_y_fp } }
+  }
+% The arc of a transform, in the style |#1|.
+\cs_new_protected:Npn \@@_adr_as:n #1
+  {
+    \tl_set:Nn \l_@@_adr_style_tl {#1}
+    \@@_adr_arc:n { \l_@@_ar_r_fp }
+    \@@_adr_edge:
+    \tl_set:Nn \l_@@_adr_style_tl { curve }
+  }
 \cs_new:Npn \@@_adr_turn:n #1
   { ( #1 * \l_@@_ar_w_fp / \l_@@_adr_n_int ) }
 \cs_new_protected:Npn \@@_adr_arc:n #1
   {
-    \tc_draw_arc:neeee { curve }
+    \tc_draw_arc:Veeee \l_@@_adr_style_tl
       { \@@_pair:nn { \l_@@_ar_x_fp } { \l_@@_ar_y_fp } }
       { \@@_num:n {#1} } { \@@_num:n { \l_@@_ar_s_fp } }
       { \@@_num:n { \l_@@_ar_s_fp + \l_@@_ar_w_fp } }
@@ -69,10 +83,11 @@
   {
     \str_case:Vn \l_@@_adr_shape_tl
       {
-        { sector } { \@@_adr_radii:n { curve } }
+        { sector } { \@@_adr_radii:V \l_@@_adr_style_tl }
         { segment }
           {
-            \tc_draw_segment:nee { curve } { \@@_adr_end:n { 0 } }
+            \tc_draw_segment:Vee \l_@@_adr_style_tl
+              { \@@_adr_end:n { 0 } }
               { \@@_adr_end:n { \l_@@_ar_w_fp } }
           }
         { annulus }
@@ -96,7 +111,7 @@
   }
 \cs_new_protected:Npn \@@_adr_ray:n #1
   {
-    \tc_draw_segment:nee { curve } { \@@_adr_inner:n {#1} }
+    \tc_draw_segment:Vee \l_@@_adr_style_tl { \@@_adr_inner:n {#1} }
       { \@@_adr_end:n {#1} }
   }
 \cs_new_protected:Npn \@@_adr_radii:n #1
@@ -108,6 +123,7 @@
           { \@@_adr_end:n {##1} }
       }
   }
+\cs_generate_variant:Nn \@@_adr_radii:n { V }
 % The inside: along the arc, and back by the centre, the chord or the
 % inner arc.
 \cs_new_protected:Npn \@@_adr_region:

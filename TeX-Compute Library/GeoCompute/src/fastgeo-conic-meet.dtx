@@ -1,0 +1,417 @@
+% \iffalse meta-comment
+% fastgeo-conic-meet.dtx --- the common points of two curves of degree two
+% \fi
+%
+% \begin{documentation}
+%
+% \section{The common points of two conics}
+%
+% Among the curves $B+tA$ there is one that is made of two lines. The common
+% points of the two conics lie on these lines. A circle is one of the conics.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{The common points of two conics}
+%
+% The two conics are kept as symmetric matrices with the entries $a$, $b$,
+% $c$ in the first row, $d$, $e$ in the second one and $f$ in the third one.
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+\clist_map_inline:nn { a , b , c , d , e , f }
+  {
+    \clist_map_inline:nn { a , b , n }
+      { \fp_new:c { l_@@_km_ ##1 #1 _fp } }
+  }
+\clist_map_inline:nn { a , b , c }
+  {
+    \clist_map_inline:nn { a , b , c }
+      { \fp_new:c { l_@@_kl_ #1 ##1 _fp } }
+  }
+\clist_map_inline:nn { p , q , r , s , t , u , v , w , x , y , h , k , m }
+  { \fp_new:c { l_@@_km_ #1 _fp } }
+\bool_new:N \l_@@_km_ok_bool
+\seq_new:N \l_@@_km_seq
+\tl_new:N \l_@@_km_row_tl
+\tl_new:N \l_@@_km_col_tl
+\cs_new:Npn \@@_km:n #1 { \use:c { l_@@_km_ #1 _fp } }
+\cs_new:Npn \@@_kl:n #1 { \use:c { l_@@_kl_ #1 _fp } }
+\cs_new_protected:Npn \@@_km_read:nn #1#2
+  {
+    \@@_os_use:n {#1}
+    \str_if_eq:VnTF \l_@@_ob_type_tl { Circle }
+      {
+        \@@_ob_to_circle:
+        \fp_set:Nn \l_@@_cq_a_fp { 1 }
+        \fp_zero:N \l_@@_cq_b_fp
+        \fp_set:Nn \l_@@_cq_c_fp { 1 }
+        \fp_set:Nn \l_@@_cq_d_fp { -2 * \l_@@_ca_x_fp }
+        \fp_set:Nn \l_@@_cq_e_fp { -2 * \l_@@_ca_y_fp }
+        \fp_set:Nn \l_@@_cq_f_fp
+          {
+            \l_@@_ca_x_fp ^ 2 + \l_@@_ca_y_fp ^ 2 - \l_@@_ca_r_fp ^ 2
+          }
+      }
+      { \@@_ob_to_conic: }
+    \fp_set:Nn \l_@@_km_w_fp
+      {
+        max ( abs ( \l_@@_cq_a_fp ) , abs ( \l_@@_cq_b_fp ) ,
+          abs ( \l_@@_cq_c_fp ) )
+      }
+    \@@_km_set:nnn {#2} { a } { \l_@@_cq_a_fp }
+    \@@_km_set:nnn {#2} { b } { \l_@@_cq_b_fp / 2 }
+    \@@_km_set:nnn {#2} { c } { \l_@@_cq_d_fp / 2 }
+    \@@_km_set:nnn {#2} { d } { \l_@@_cq_c_fp }
+    \@@_km_set:nnn {#2} { e } { \l_@@_cq_e_fp / 2 }
+    \@@_km_set:nnn {#2} { f } { \l_@@_cq_f_fp }
+  }
+\cs_new_protected:Npn \@@_km_set:nnn #1#2#3
+  { \fp_set:cn { l_@@_km_ #1#2 _fp } { #3 / \l_@@_km_w_fp } }
+\cs_new_protected:Npn \@@_km_pencil:n #1
+  {
+    \clist_map_inline:nn { a , b , c , d , e , f }
+      {
+        \fp_set:cn { l_@@_km_n ##1 _fp }
+          { \@@_km:n { b ##1 } + (#1) * \@@_km:n { a ##1 } }
+      }
+  }
+\cs_new:Npn \@@_km_det:n #1
+  {
+    (
+      \@@_km:n { #1 a }
+        * ( \@@_km:n { #1 d } * \@@_km:n { #1 f } - \@@_km:n { #1 e } ^ 2 )
+      - \@@_km:n { #1 b }
+        * ( \@@_km:n { #1 b } * \@@_km:n { #1 f }
+          - \@@_km:n { #1 c } * \@@_km:n { #1 e } )
+      + \@@_km:n { #1 c }
+        * ( \@@_km:n { #1 b } * \@@_km:n { #1 e }
+          - \@@_km:n { #1 c } * \@@_km:n { #1 d } )
+    )
+  }
+% The determinants of order two on the diagonal.
+\cs_new:Npn \@@_km_minor:n #1
+  {
+    \str_case:nn {#1}
+      {
+        { a } { ( \l_@@_km_nd_fp * \l_@@_km_nf_fp - \l_@@_km_ne_fp ^ 2 ) }
+        { b } { ( \l_@@_km_na_fp * \l_@@_km_nf_fp - \l_@@_km_nc_fp ^ 2 ) }
+        { c } { ( \l_@@_km_na_fp * \l_@@_km_nd_fp - \l_@@_km_nb_fp ^ 2 ) }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{The curve made of two lines}
+%
+% The determinant is a polynomial of degree three in $t$, found from four
+% values. Its real roots come from the formula of Cardan or from an angle.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_pt_meet_two:
+  {
+    \@@_km_read:nn { 1 } { a }
+    \@@_km_read:nn { 2 } { b }
+    \bool_set_false:N \l_@@_km_ok_bool
+    \@@_km_cubic:
+    \bool_if:NT \l_@@_km_ok_bool
+      {
+        \@@_km_pencil:n { \l_@@_km_t_fp }
+        \fp_set:Nn \l_@@_km_s_fp { \@@_km_size: }
+        \fp_compare:nNnF \l_@@_km_s_fp < { 1e-9 }
+          { \@@_km_lines: \@@_km_check: }
+      }
+  }
+\cs_new:Npn \@@_km_size:
+  {
+    max ( abs ( \l_@@_km_na_fp ) , abs ( \l_@@_km_nb_fp ) ,
+      abs ( \l_@@_km_nc_fp ) , abs ( \l_@@_km_nd_fp ) ,
+      abs ( \l_@@_km_ne_fp ) , abs ( \l_@@_km_nf_fp ) )
+  }
+\cs_new_protected:Npn \@@_km_cubic:
+  {
+    \fp_set:Nn \l_@@_km_h_fp { \@@_km_det:n { a } }
+    \fp_set:Nn \l_@@_km_r_fp { \@@_km_det:n { b } }
+    \@@_km_pencil:n { 1 }
+    \fp_set:Nn \l_@@_km_u_fp { \@@_km_det:n { n } }
+    \@@_km_pencil:n { -1 }
+    \fp_set:Nn \l_@@_km_v_fp { \@@_km_det:n { n } }
+    \fp_set:Nn \l_@@_km_p_fp
+      {
+        ( ( \l_@@_km_u_fp + \l_@@_km_v_fp ) / 2 - \l_@@_km_r_fp )
+        / \l_@@_km_h_fp
+      }
+    \fp_set:Nn \l_@@_km_q_fp
+      { ( \l_@@_km_u_fp - \l_@@_km_v_fp ) / 2 / \l_@@_km_h_fp - 1 }
+    \fp_set:Nn \l_@@_km_r_fp { \l_@@_km_r_fp / \l_@@_km_h_fp }
+    \fp_set:Nn \l_@@_km_u_fp
+      { ( \l_@@_km_q_fp - \l_@@_km_p_fp ^ 2 / 3 ) / 3 }
+    \fp_set:Nn \l_@@_km_v_fp
+      {
+        \l_@@_km_p_fp ^ 3 / 27 - \l_@@_km_p_fp * \l_@@_km_q_fp / 6
+        + \l_@@_km_r_fp / 2
+      }
+    \fp_set:Nn \l_@@_km_h_fp { \l_@@_km_v_fp ^ 2 + \l_@@_km_u_fp ^ 3 }
+    \fp_set:Nn \l_@@_km_s_fp
+      { max ( \l_@@_km_v_fp ^ 2 , abs ( \l_@@_km_u_fp ^ 3 ) ) }
+    \fp_compare:nNnTF \l_@@_km_h_fp > { 1e-11 * \l_@@_km_s_fp }
+      { \@@_km_root_one: }
+      {
+        \fp_compare:nNnTF \l_@@_km_s_fp < { 1e-30 }
+          { \@@_km_try:n { 0 } }
+          { \@@_km_root_three: }
+      }
+  }
+\cs_new_protected:Npn \@@_km_root_one:
+  {
+    \fp_set:Nn \l_@@_km_m_fp
+      {
+        ( \l_@@_km_v_fp > 0 ? -1 : 1 )
+        * ( abs ( \l_@@_km_v_fp ) + sqrt ( \l_@@_km_h_fp ) ) ^ ( 1 / 3 )
+      }
+    \@@_km_try:n { \l_@@_km_m_fp - \l_@@_km_u_fp / \l_@@_km_m_fp }
+  }
+\cs_new_protected:Npn \@@_km_root_three:
+  {
+    \fp_set:Nn \l_@@_km_m_fp { 2 * sqrt ( - \l_@@_km_u_fp ) }
+    \fp_set:Nn \l_@@_km_h_fp
+      {
+        acosd ( max ( -1 , min ( 1 ,
+          2 * \l_@@_km_v_fp / \l_@@_km_u_fp / \l_@@_km_m_fp ) ) ) / 3
+      }
+    \clist_map_inline:nn { 0 , 120 , 240 }
+      {
+        \@@_km_try:n
+          { \l_@@_km_m_fp * cosd ( \l_@@_km_h_fp - ##1 ) }
+      }
+  }
+% A root is made better, then kept if the lines are real. The one that is
+% farthest from the other roots is the best.
+\cs_new_protected:Npn \@@_km_try:n #1
+  {
+    \fp_set:Nn \l_@@_km_x_fp { #1 - \l_@@_km_p_fp / 3 }
+    \prg_replicate:nn { 3 }
+      {
+        \@@_km_slope:
+        \fp_compare:nNnT { abs ( \l_@@_km_y_fp ) }
+          > { 1e-7 * max ( 1 , abs ( \l_@@_km_q_fp ) , \l_@@_km_p_fp ^ 2 ) }
+          {
+            \fp_sub:Nn \l_@@_km_x_fp
+              {
+                ( ( ( \l_@@_km_x_fp + \l_@@_km_p_fp ) * \l_@@_km_x_fp
+                  + \l_@@_km_q_fp ) * \l_@@_km_x_fp + \l_@@_km_r_fp )
+                / \l_@@_km_y_fp
+              }
+          }
+      }
+    \@@_km_slope:
+    \@@_km_pencil:n { \l_@@_km_x_fp }
+    \fp_set:Nn \l_@@_km_y_fp { abs ( \l_@@_km_y_fp ) }
+    \fp_compare:nNnF
+      {
+        max ( \@@_km_minor:n { a } , \@@_km_minor:n { b } ,
+          \@@_km_minor:n { c } )
+      }
+      > { 1e-9 * \@@_km_size: ^ 2 }
+      {
+        \bool_lazy_and:nnF \l_@@_km_ok_bool
+          { \fp_compare_p:nNn \l_@@_km_k_fp > \l_@@_km_y_fp }
+          {
+            \bool_set_true:N \l_@@_km_ok_bool
+            \fp_set_eq:NN \l_@@_km_k_fp \l_@@_km_y_fp
+            \fp_set_eq:NN \l_@@_km_t_fp \l_@@_km_x_fp
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_km_slope:
+  {
+    \fp_set:Nn \l_@@_km_y_fp
+      {
+        ( 3 * \l_@@_km_x_fp + 2 * \l_@@_km_p_fp ) * \l_@@_km_x_fp
+        + \l_@@_km_q_fp
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{The two lines}
+%
+% The common point of the lines is a column of the adjugate matrix. With
+% the right multiple of it, the matrix gets the rank one, and then a row
+% and a column of it are the two lines.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_km_lines:
+  {
+    \fp_set:Nn \l_@@_km_h_fp { \@@_km_minor:n { a } }
+    \fp_set:Nn \l_@@_km_u_fp { \@@_km_minor:n { b } }
+    \fp_set:Nn \l_@@_km_v_fp { \@@_km_minor:n { c } }
+    \fp_set:Nn \l_@@_km_x_fp
+      {
+        \l_@@_km_nc_fp * \l_@@_km_ne_fp - \l_@@_km_nb_fp * \l_@@_km_nf_fp
+      }
+    \fp_set:Nn \l_@@_km_y_fp
+      {
+        \l_@@_km_nb_fp * \l_@@_km_ne_fp - \l_@@_km_nc_fp * \l_@@_km_nd_fp
+      }
+    \fp_set:Nn \l_@@_km_w_fp
+      {
+        \l_@@_km_nb_fp * \l_@@_km_nc_fp - \l_@@_km_na_fp * \l_@@_km_ne_fp
+      }
+    \fp_set:Nn \l_@@_km_k_fp
+      { min ( \l_@@_km_h_fp , \l_@@_km_u_fp , \l_@@_km_v_fp ) }
+    \fp_compare:nNnTF \l_@@_km_k_fp = \l_@@_km_h_fp
+      { \@@_km_split:NNN \l_@@_km_h_fp \l_@@_km_x_fp \l_@@_km_y_fp }
+      {
+        \fp_compare:nNnTF \l_@@_km_k_fp = \l_@@_km_u_fp
+          { \@@_km_split:NNN \l_@@_km_x_fp \l_@@_km_u_fp \l_@@_km_w_fp }
+          { \@@_km_split:NNN \l_@@_km_y_fp \l_@@_km_w_fp \l_@@_km_v_fp }
+      }
+    \@@_km_line:nnn { \@@_kl:n { \l_@@_km_row_tl a } }
+      { \@@_kl:n { \l_@@_km_row_tl b } }
+      { \@@_kl:n { \l_@@_km_row_tl c } }
+    \@@_km_line:nnn { \@@_kl:n { a \l_@@_km_col_tl } }
+      { \@@_kl:n { b \l_@@_km_col_tl } }
+      { \@@_kl:n { c \l_@@_km_col_tl } }
+  }
+\cs_new_protected:Npn \@@_km_split:NNN #1#2#3
+  {
+    \fp_set:Nn \l_@@_km_k_fp { sqrt ( max ( 0 , - \l_@@_km_k_fp ) ) }
+    \fp_set:Nn \l_@@_km_k_fp
+      {
+        \l_@@_km_k_fp > 1e-7 * \l_@@_km_s_fp ? 1 / \l_@@_km_k_fp : 0
+      }
+    \@@_kl_set:nnn { aa } { \l_@@_km_na_fp } { 0 }
+    \@@_kl_set:nnn { ab } { \l_@@_km_nb_fp } { #3 }
+    \@@_kl_set:nnn { ac } { \l_@@_km_nc_fp } { - #2 }
+    \@@_kl_set:nnn { ba } { \l_@@_km_nb_fp } { - #3 }
+    \@@_kl_set:nnn { bb } { \l_@@_km_nd_fp } { 0 }
+    \@@_kl_set:nnn { bc } { \l_@@_km_ne_fp } { #1 }
+    \@@_kl_set:nnn { ca } { \l_@@_km_nc_fp } { #2 }
+    \@@_kl_set:nnn { cb } { \l_@@_km_ne_fp } { - #1 }
+    \@@_kl_set:nnn { cc } { \l_@@_km_nf_fp } { 0 }
+    \fp_set:Nn \l_@@_km_k_fp { -1 }
+    \clist_map_inline:nn { aa , ab , ac , ba , bb , bc , ca , cb , cc }
+      { \@@_kl_large:nn ##1 }
+  }
+\cs_new_protected:Npn \@@_kl_set:nnn #1#2#3
+  { \fp_set:cn { l_@@_kl_ #1 _fp } { #2 + (#3) * \l_@@_km_k_fp } }
+\cs_new_protected:Npn \@@_kl_large:nn #1#2
+  {
+    \fp_compare:nNnT { abs ( \@@_kl:n { #1#2 } ) } > \l_@@_km_k_fp
+      {
+        \fp_set:Nn \l_@@_km_k_fp { abs ( \@@_kl:n { #1#2 } ) }
+        \tl_set:Nn \l_@@_km_row_tl {#1}
+        \tl_set:Nn \l_@@_km_col_tl {#2}
+      }
+  }
+% One line cuts the first conic, unless it is the line at infinity.
+\cs_new_protected:Npn \@@_km_line:nnn #1#2#3
+  {
+    \fp_set:Nn \l_@@_km_h_fp { sqrt ( #1 ^ 2 + #2 ^ 2 ) }
+    \fp_compare:nNnT \l_@@_km_h_fp
+      > { 1e-8 * max ( \l_@@_km_h_fp , abs ( #3 ) ) }
+      {
+        \fp_set:Nn \l_@@_la_x_fp { - #1 * #3 / \l_@@_km_h_fp ^ 2 }
+        \fp_set:Nn \l_@@_la_y_fp { - #2 * #3 / \l_@@_km_h_fp ^ 2 }
+        \fp_set:Nn \l_@@_la_ux_fp { - #2 / \l_@@_km_h_fp }
+        \fp_set:Nn \l_@@_la_uy_fp { #1 / \l_@@_km_h_fp }
+        \fp_set:Nn \l_@@_la_xx_fp { \l_@@_la_x_fp + \l_@@_la_ux_fp }
+        \fp_set:Nn \l_@@_la_yy_fp { \l_@@_la_y_fp + \l_@@_la_uy_fp }
+        \fp_set:Nn \l_@@_cq_a_fp { \l_@@_km_aa_fp }
+        \fp_set:Nn \l_@@_cq_b_fp { 2 * \l_@@_km_ab_fp }
+        \fp_set:Nn \l_@@_cq_c_fp { \l_@@_km_ad_fp }
+        \fp_set:Nn \l_@@_cq_d_fp { 2 * \l_@@_km_ac_fp }
+        \fp_set:Nn \l_@@_cq_e_fp { 2 * \l_@@_km_ae_fp }
+        \fp_set:Nn \l_@@_cq_f_fp { \l_@@_km_af_fp }
+        \@@_pt_meet_conic:
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{The points}
+%
+% Two steps of Newton make a point better, except where the curves touch.
+% A point that is there twice is kept once.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_km_check:
+  {
+    \seq_clear:N \l_@@_km_seq
+    \seq_map_inline:Nn \l_@@_pt_seq { \@@_km_point:nn ##1 }
+    \seq_set_eq:NN \l_@@_pt_seq \l_@@_km_seq
+  }
+\cs_new:Npn \@@_km_value:n #1
+  {
+    (
+      \@@_km:n { #1 a } * \l_@@_km_x_fp ^ 2
+      + 2 * \@@_km:n { #1 b } * \l_@@_km_x_fp * \l_@@_km_y_fp
+      + \@@_km:n { #1 d } * \l_@@_km_y_fp ^ 2
+      + 2 * \@@_km:n { #1 c } * \l_@@_km_x_fp
+      + 2 * \@@_km:n { #1 e } * \l_@@_km_y_fp + \@@_km:n { #1 f }
+    )
+  }
+\cs_new:Npn \@@_km_grad:nnn #1#2#3
+  {
+    2 * ( \@@_km:n { #1#2 } * \l_@@_km_x_fp
+      + \@@_km:n { #1#3 } * \l_@@_km_y_fp
+      + \@@_km:n { #1 \str_if_eq:nnTF {#2} { a } { c } { e } } )
+  }
+\cs_new_protected:Npn \@@_km_point:nn #1#2
+  {
+    \fp_set:Nn \l_@@_km_x_fp {#1}
+    \fp_set:Nn \l_@@_km_y_fp {#2}
+    \prg_replicate:nn { 2 } { \@@_km_newton: }
+    \bool_set:Nn \l_@@_km_ok_bool
+      {
+        \fp_compare_p:nNn { abs ( \@@_km_value:n { b } ) }
+          <
+          {
+            1e-6 * ( 1 + abs ( \l_@@_km_x_fp ) + abs ( \l_@@_km_y_fp ) ) ^ 2
+          }
+      }
+    \seq_map_inline:Nn \l_@@_km_seq
+      {
+        \fp_compare:nNnT
+          {
+            abs ( \use_i:nn ##1 - \l_@@_km_x_fp )
+            + abs ( \use_ii:nn ##1 - \l_@@_km_y_fp )
+          }
+          < { 1e-5 }
+          { \bool_set_false:N \l_@@_km_ok_bool }
+      }
+    \bool_if:NT \l_@@_km_ok_bool
+      {
+        \seq_put_right:Ne \l_@@_km_seq
+          { { \fp_use:N \l_@@_km_x_fp } { \fp_use:N \l_@@_km_y_fp } }
+      }
+  }
+\cs_new_protected:Npn \@@_km_newton:
+  {
+    \fp_set:Nn \l_@@_km_p_fp { \@@_km_grad:nnn { a } { a } { b } }
+    \fp_set:Nn \l_@@_km_q_fp { \@@_km_grad:nnn { a } { b } { d } }
+    \fp_set:Nn \l_@@_km_u_fp { \@@_km_grad:nnn { b } { a } { b } }
+    \fp_set:Nn \l_@@_km_v_fp { \@@_km_grad:nnn { b } { b } { d } }
+    \fp_set:Nn \l_@@_km_k_fp
+      { \l_@@_km_p_fp * \l_@@_km_v_fp - \l_@@_km_q_fp * \l_@@_km_u_fp }
+    \fp_compare:nNnT { abs ( \l_@@_km_k_fp ) }
+      >
+      {
+        1e-5 * sqrt ( ( \l_@@_km_p_fp ^ 2 + \l_@@_km_q_fp ^ 2 )
+          * ( \l_@@_km_u_fp ^ 2 + \l_@@_km_v_fp ^ 2 ) )
+      }
+      {
+        \fp_set:Nn \l_@@_km_h_fp { \@@_km_value:n { a } }
+        \fp_set:Nn \l_@@_km_w_fp { \@@_km_value:n { b } }
+        \fp_sub:Nn \l_@@_km_x_fp
+          {
+            ( \l_@@_km_h_fp * \l_@@_km_v_fp
+              - \l_@@_km_w_fp * \l_@@_km_q_fp ) / \l_@@_km_k_fp
+          }
+        \fp_sub:Nn \l_@@_km_y_fp
+          {
+            ( \l_@@_km_w_fp * \l_@@_km_p_fp
+              - \l_@@_km_h_fp * \l_@@_km_u_fp ) / \l_@@_km_k_fp
+          }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

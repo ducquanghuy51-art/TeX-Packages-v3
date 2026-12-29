@@ -1,0 +1,353 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Regions, limit points and arcs}
+%
+% The inside of a conic, random points of a region, the two limit points
+% of a pencil of circles, the nest of two cevian triangles, and the image
+% of an arc.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Regions}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+\clist_map_inline:nn { xa , xb , ya , yb , cx , cy , x , y }
+  { \fp_new:c { l_@@_rg_ #1 _fp } }
+\int_new:N \l_@@_rg_int
+% A point is inside a conic if its distances to the foci say so: their sum
+% is below $2a$ for an ellipse, their difference above $2a$ for a
+% hyperbola. For a parabola the focus is nearer than the directrix. The
+% size is a length, below $0$ inside.
+\cs_new_protected:Npn \@@_rl_in_conic:
+  {
+    \@@_ob_to_conic:
+    \fp_set:Nn \l_@@_rl_t_fp { \@@_gx:n { p } - \l_@@_cs_x_fp }
+    \fp_set:Nn \l_@@_rl_fp { \@@_gy:n { p } - \l_@@_cs_y_fp }
+    \fp_set:Nn \l_@@_rg_x_fp
+      {
+        \l_@@_rl_t_fp * \l_@@_cs_u_fp + \l_@@_rl_fp * \l_@@_cs_v_fp
+      }
+    \fp_set:Nn \l_@@_rg_y_fp
+      {
+        \l_@@_rl_fp * \l_@@_cs_u_fp - \l_@@_rl_t_fp * \l_@@_cs_v_fp
+      }
+    \int_case:nn \l_@@_cs_k_int
+      {
+        { 0 } { \@@_rl_in_ellipse: }
+        { 1 }
+          {
+            \@@_rg_foci:nn
+              { sqrt ( \l_@@_cs_p_fp ^ 2 + \l_@@_cs_q_fp ^ 2 ) } { 0 }
+            \fp_set:Nn \l_@@_rl_fp
+              {
+                2 * \l_@@_cs_p_fp
+                - abs ( \@@_rg_away:n { - } - \@@_rg_away:n { + } )
+              }
+          }
+        { 2 }
+          {
+            \@@_rg_foci:nn { \l_@@_cs_p_fp / 2 } { 0 }
+            \fp_set:Nn \l_@@_rl_fp
+              {
+                \@@_rg_away:n { - }
+                - abs ( \l_@@_rg_x_fp + \l_@@_cs_p_fp / 2 )
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_rg_foci:nn #1#2
+  {
+    \fp_set:Nn \l_@@_rg_cx_fp {#1}
+    \fp_set:Nn \l_@@_rg_cy_fp {#2}
+  }
+\cs_new:Npn \@@_rg_away:n #1
+  {
+    sqrt ( ( \l_@@_rg_x_fp #1 \l_@@_rg_cx_fp ) ^ 2
+      + ( \l_@@_rg_y_fp #1 \l_@@_rg_cy_fp ) ^ 2 )
+  }
+\cs_new_protected:Npn \@@_rl_in_ellipse:
+  {
+    \@@_rg_foci:nn
+      { sqrt ( max ( 0 , \l_@@_cs_p_fp ^ 2 - \l_@@_cs_q_fp ^ 2 ) ) }
+      { sqrt ( max ( 0 , \l_@@_cs_q_fp ^ 2 - \l_@@_cs_p_fp ^ 2 ) ) }
+    \fp_set:Nn \l_@@_rl_fp
+      {
+        \@@_rg_away:n { - } + \@@_rg_away:n { + }
+        - 2 * max ( \l_@@_cs_p_fp , \l_@@_cs_q_fp )
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Random points of a region}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_rn_in_read:
+  {
+    \@@_arg:nn { random-in } { }
+    \tc_object_if_ok:T
+      {
+        \str_case:VnF \l_@@_ob_type_tl
+          {
+            { Circle } { \@@_ob_to_circle: }
+            { Triangle } { \@@_ob_to_triangle: \@@_ps_to_g:n { 3 } }
+            { Polygon } { \@@_ob_to_points: \@@_rn_window: }
+            { Conic }
+              {
+                \@@_ob_to_conic:
+                \int_compare:nNnF \l_@@_cs_k_int = { 0 }
+                  { \@@_bad:nn { random-in } { closed-region } }
+              }
+          }
+          { \@@_bad_text:Vn \l_@@_ob_text_tl { closed-region } }
+      }
+  }
+\cs_new_protected:Npn \@@_rn_window:
+  {
+    \fp_set:Nn \l_@@_rg_xa_fp { inf }
+    \fp_set:Nn \l_@@_rg_ya_fp { inf }
+    \fp_set:Nn \l_@@_rg_xb_fp { -inf }
+    \fp_set:Nn \l_@@_rg_yb_fp { -inf }
+    \int_step_inline:nn { \@@_ps_count: }
+      {
+        \fp_set:Nn \l_@@_rg_xa_fp
+          { min ( \l_@@_rg_xa_fp , \@@_px:n {##1} ) }
+        \fp_set:Nn \l_@@_rg_xb_fp
+          { max ( \l_@@_rg_xb_fp , \@@_px:n {##1} ) }
+        \fp_set:Nn \l_@@_rg_ya_fp
+          { min ( \l_@@_rg_ya_fp , \@@_py:n {##1} ) }
+        \fp_set:Nn \l_@@_rg_yb_fp
+          { max ( \l_@@_rg_yb_fp , \@@_py:n {##1} ) }
+      }
+  }
+% In a disc the distance to the centre is the square root of a number, and
+% an ellipse is a disc that was pressed. In a triangle, the half of the
+% parallelogram beyond $BC$ is turned back.
+\cs_new_protected:Npn \@@_rn_in_draw:
+  {
+    \str_case:Vn \l_@@_ob_type_tl
+      {
+        { Circle }
+          {
+            \@@_pt_set:nn
+              {
+                \l_@@_ca_x_fp + \l_@@_ca_r_fp * sqrt ( \l_@@_rn_u_fp )
+                * cosd ( 360 * \l_@@_rn_v_fp )
+              }
+              {
+                \l_@@_ca_y_fp + \l_@@_ca_r_fp * sqrt ( \l_@@_rn_u_fp )
+                * sind ( 360 * \l_@@_rn_v_fp )
+              }
+          }
+        { Conic }
+          {
+            \@@_pt_from_axes:nn
+              {
+                \l_@@_cs_p_fp * sqrt ( \l_@@_rn_u_fp )
+                * cosd ( 360 * \l_@@_rn_v_fp )
+              }
+              {
+                \l_@@_cs_q_fp * sqrt ( \l_@@_rn_u_fp )
+                * sind ( 360 * \l_@@_rn_v_fp )
+              }
+          }
+        { Triangle }
+          {
+            \fp_compare:nNnT { \l_@@_rn_u_fp + \l_@@_rn_v_fp } > { 1 }
+              {
+                \fp_set:Nn \l_@@_rn_u_fp { 1 - \l_@@_rn_u_fp }
+                \fp_set:Nn \l_@@_rn_v_fp { 1 - \l_@@_rn_v_fp }
+              }
+            \@@_pt_set:nn { \@@_rn_mix:N \@@_gx:n }
+              { \@@_rn_mix:N \@@_gy:n }
+          }
+        { Polygon }
+          { \int_zero:N \l_@@_rg_int \@@_rn_in_polygon: }
+      }
+  }
+\cs_new:Npn \@@_rn_mix:N #1
+  {
+    #1 { a } + \l_@@_rn_u_fp * ( #1 { b } - #1 { a } )
+    + \l_@@_rn_v_fp * ( #1 { c } - #1 { a } )
+  }
+% In a polygon, points of the window are drawn until one is inside.
+\cs_new_protected:Npn \@@_rn_in_polygon:
+  {
+    \int_incr:N \l_@@_rg_int
+    \@@_g_set:nnn { p }
+      {
+        \l_@@_rg_xa_fp
+        + \l_@@_rn_u_fp * ( \l_@@_rg_xb_fp - \l_@@_rg_xa_fp )
+      }
+      {
+        \l_@@_rg_ya_fp
+        + \l_@@_rn_v_fp * ( \l_@@_rg_yb_fp - \l_@@_rg_ya_fp )
+      }
+    \@@_rl_in_polygon:
+    \bool_if:NTF \l_@@_g_ok_bool
+      { \@@_pt_from:n { p } }
+      {
+        \int_compare:nNnTF \l_@@_rg_int < { 1000 }
+          {
+            \@@_rn_next:N \l_@@_rn_u_fp
+            \@@_rn_next:N \l_@@_rn_v_fp
+            \@@_rn_in_polygon:
+          }
+          { \@@_bad:nn { random-in } { closed-region } }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Limit points}
+%
+% The two points have the radical axis of the circles for their own: they
+% lie on the line of the centres, and the square of their distance to the
+% axis is the power of its foot.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_pt_limit:
+  {
+    \seq_clear:N \l_@@_pt_seq
+    \@@_arg_two_circles:n { limit-of }
+    \tc_object_if_ok:T
+      {
+        \@@_power_line:
+        \bool_if:NT \l_@@_g_ok_bool { \@@_pt_limit_find: }
+        \@@_pt_pick:n { limit-of }
+      }
+  }
+\cs_new_protected:Npn \@@_pt_limit_find:
+  {
+    \@@_pt_set:nn { \l_@@_ca_x_fp } { \l_@@_ca_y_fp }
+    \@@_la_foot:NN \l_@@_pt_x_fp \l_@@_pt_y_fp
+    \fp_set:Nn \l_@@_pt_k_fp
+      {
+        ( \l_@@_pt_x_fp - \l_@@_ca_x_fp ) ^ 2
+        + ( \l_@@_pt_y_fp - \l_@@_ca_y_fp ) ^ 2 - \l_@@_ca_r_fp ^ 2
+      }
+    \fp_compare:nNnTF { abs ( \l_@@_pt_k_fp ) }
+      < { 1e-9 * \l_@@_ca_r_fp ^ 2 }
+      { \@@_pt_found:nn { \l_@@_pt_x_fp } { \l_@@_pt_y_fp } }
+      {
+        \fp_compare:nNnT \l_@@_pt_k_fp > { 0 }
+          {
+            \fp_set:Nn \l_@@_pt_k_fp
+              {
+                sqrt ( \l_@@_pt_k_fp
+                  / ( \l_@@_la_a_fp ^ 2 + \l_@@_la_b_fp ^ 2 ) )
+              }
+            \clist_map_inline:nn { - , + }
+              {
+                \@@_pt_found:nn
+                  { \l_@@_pt_x_fp ##1 \l_@@_pt_k_fp * \l_@@_la_a_fp }
+                  { \l_@@_pt_y_fp ##1 \l_@@_pt_k_fp * \l_@@_la_b_fp }
+              }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Nest of cevian triangles}
+%
+% The first point gives a triangle in $ABC$, the second one a triangle in
+% that triangle. Alone, the first point does both.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_tr_nest:
+  {
+    \@@_points:n { at }
+    \int_case:nnF { \@@_ps_count: }
+      {
+        { 1 }
+          {
+            \@@_ps_add:nee { } { \@@_px:n { 1 } } { \@@_py:n { 1 } }
+          }
+        { 2 } { }
+      }
+      { \@@_bad:nn { at } { point } }
+    \tc_object_if_ok:T
+      {
+        \@@_g_set:nnn { p } { \@@_px:n { 1 } } { \@@_py:n { 1 } }
+        \@@_g_set:nnn { q } { \@@_px:n { 2 } } { \@@_py:n { 2 } }
+        \@@_tr_each:N \@@_tr_cevian:nnn
+        \int_compare:nNnT { \seq_count:N \l_@@_pt_seq } = { 3 }
+          { \@@_tr_nest_inner: }
+      }
+  }
+\cs_new_protected:Npn \@@_tr_nest_inner:
+  {
+    \int_step_inline:nn { 3 }
+      {
+        \use:e
+          {
+            \@@_g_set:nnn { \int_to_alph:n {##1} }
+              \seq_item:Nn \l_@@_pt_seq {##1}
+          }
+      }
+    \@@_g_set:nnn { p } { \@@_gx:n { q } } { \@@_gy:n { q } }
+    \seq_clear:N \l_@@_pt_seq
+    \@@_tr_each:N \@@_tr_cevian:nnn
+  }
+%    \end{macrocode}
+%
+% \subsection{Images of arcs}
+%
+% An arc goes counterclockwise, so a map that turns the plane over also
+% exchanges its ends. The image is written as three points of it.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_tf_arc:
+  {
+    \@@_ob_to_arc:
+    \fp_set:Nn \l_@@_g_t_fp
+      { \l_@@_tf_a_fp * \l_@@_tf_d_fp - \l_@@_tf_b_fp * \l_@@_tf_c_fp }
+    \fp_compare:nNnT \l_@@_g_t_fp < { 0 }
+      {
+        \fp_add:Nn \l_@@_ar_s_fp { \l_@@_ar_w_fp }
+        \tl_set:Ne \l_@@_tf_names_tl
+          {
+            { \tl_item:Nn \l_@@_tf_names_tl { 2 } }
+            { \tl_item:Nn \l_@@_tf_names_tl { 1 } }
+          }
+      }
+    \fp_set:Nn \l_@@_ar_s_fp
+      {
+        atand (
+          round ( \l_@@_tf_c_fp * cosd ( \l_@@_ar_s_fp )
+            + \l_@@_tf_d_fp * sind ( \l_@@_ar_s_fp ) , 14 ) + 0 ,
+          round ( \l_@@_tf_a_fp * cosd ( \l_@@_ar_s_fp )
+            + \l_@@_tf_b_fp * sind ( \l_@@_ar_s_fp ) , 14 ) + 0 )
+      }
+    \fp_set:Nn \l_@@_g_t_fp { sqrt ( abs ( \l_@@_g_t_fp ) ) }
+    \fp_set:Nn \l_@@_ar_r_fp { \l_@@_ar_r_fp * \l_@@_g_t_fp }
+    \fp_set:Nn \l_@@_ar_i_fp { \l_@@_ar_i_fp * \l_@@_g_t_fp }
+    \tl_set:Ne \l_@@_tf_tl { \@@_tf_point:nn { 1 } { 2 } }
+    \fp_set:Nn \l_@@_ar_x_fp { \tl_item:Nn \l_@@_tf_tl { 1 } }
+    \fp_set:Nn \l_@@_ar_y_fp { \tl_item:Nn \l_@@_tf_tl { 2 } }
+    \tc_object_put:ne { image }
+      {
+        \@@_tf_arc_place:n { 0 } ,
+        \@@_tf_arc_place:n { \l_@@_ar_w_fp / 2 } ,
+        \@@_tf_arc_place:n { \l_@@_ar_w_fp }
+      }
+    \tc_object_put:ne { _geom-image }
+      {
+        { Arc } { \fp_use:N \l_@@_ar_x_fp } { \fp_use:N \l_@@_ar_y_fp }
+        { \fp_use:N \l_@@_ar_r_fp } { \fp_use:N \l_@@_ar_s_fp }
+        { \fp_use:N \l_@@_ar_w_fp } { \fp_use:N \l_@@_ar_i_fp }
+      }
+    \tc_object_put:ne { _shape }
+      { \exp_args:Ne \@@_tf_shape:n { \tc_object_item:n { object } } }
+  }
+\cs_new:Npn \@@_tf_arc_place:n #1
+  { \@@_pair:nn { \@@_ar_x:n {#1} } { \@@_ar_y:n {#1} } }
+\cs_new:Npn \@@_tf_shape:n #1
+  { \tc_store_item:nn { \tl_trim_spaces:n {#1} } { _shape } }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

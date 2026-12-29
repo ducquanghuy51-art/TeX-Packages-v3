@@ -30,8 +30,14 @@
   { \fp_new:c { l_@@_st_ #1 _fp } }
 \seq_new:N \l_@@_st_seq
 \tl_new:N \l_@@_st_tl
-\clist_const:Nn \c_@@_sp_transform_clist { object , vector , center , axis }
+\clist_const:Nn \c_@@_sp_transform_clist 
+  { object , vector , center , axis , circle }
 \cs_new_protected:Npn \@@_st_solve:
+  {
+    \str_if_eq:eeTF { \tc_object_form: } { inversion }
+      { \@@_si_solve: } { \@@_st_solve_linear: }
+  }
+\cs_new_protected:Npn \@@_st_solve_linear:
   {
     \@@_s_set:nnnn { ctr } { 0 } { 0 } { 0 }
     \@@_s_set:nnnn { way } { 0 } { 0 } { 0 }
@@ -60,6 +66,8 @@
               { sind ( \l_@@_tf_t_fp ) } { 1 - cosd ( \l_@@_tf_t_fp ) }
             \@@_st_axis:
           }
+        { glide-reflection } { \@@_st_glide: }
+        { spiral } { \@@_st_spiral: }
         { plane-reflection }
           { \@@_st_numbers:nnn { 1 } { 0 } { -2 } \@@_st_plane: }
       }
@@ -86,12 +94,13 @@
 \cs_new_protected:Npn \@@_st_plane:
   {
     \@@_sp_arg:nn { plane } { Plane }
-    \tc_object_if_ok:T
-      {
-        \@@_s_take:nn { axis } { 0 }
-        \@@_s_unit:n { axis }
-        \@@_s_take:nn { ctr } { 4 }
-      }
+    \tc_object_if_ok:T { \@@_st_plane_take: }
+  }
+\cs_new_protected:Npn \@@_st_plane_take:
+  {
+    \@@_s_take:nn { axis } { 0 }
+    \@@_s_unit:n { axis }
+    \@@_s_take:nn { ctr } { 4 }
   }
 % The linear part turns |#1| into |#2|; the whole map as well.
 \cs_new_protected:Npn \@@_st_turn:nn #1#2
@@ -165,21 +174,20 @@
         { Solid }
           {
             \@@_st_all:
+            \@@_sn_faces:e { \tc_object_item:n { object } }
             \tc_object_put:ne { _faces-image }
-              { \exp_args:Ne \@@_st_faces:n { \tc_object_item:n { object } } }
+              { \exp_not:V \l_@@_sn_faces_tl }
           }
         { Cone } { \@@_st_points:n { 2 } \@@_st_radius:n { 7 } }
         { Cylinder } { \@@_st_points:n { 2 } \@@_st_radius:n { 7 } }
         { Sphere } { \@@_st_sphere: }
+        { SpaceCircle } { \@@_st_circle: }
         { Plane } { \@@_st_plane_image: }
       }
       { \@@_bad:nn { object } { spacepoint } }
     \tc_object_if_ok:T
       { \tc_object_put:nV { _geom-image } \l_@@_st_tl }
   }
-% The faces of a solid are only known by its name.
-\cs_new:Npn \@@_st_faces:n #1
-  { \tc_store_item:nn { \tl_trim_spaces:n {#1} } { _faces } }
 \cs_new_protected:Npn \@@_st_all:
   { \@@_st_points:n { \seq_count:N \l_@@_ob_seq / 3 } }
 \cs_new_protected:Npn \@@_st_points:n #1

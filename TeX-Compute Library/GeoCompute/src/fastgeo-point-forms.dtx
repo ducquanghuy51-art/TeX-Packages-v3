@@ -456,50 +456,6 @@
         + \l_@@_rn_u_fp * ( \@@_rn:n { 2 } - \@@_rn:n { 1 } )
       }
   }
-\cs_new_protected:Npn \@@_rn_in_read:
-  {
-    \@@_arg:nn { random-in } { }
-    \tc_object_if_ok:T
-      {
-        \str_case:VnF \l_@@_ob_type_tl
-          {
-            { Circle } { }
-            { Triangle } { \@@_ob_to_triangle: \@@_ps_to_g:n { 3 } }
-          }
-          { \@@_bad_text:Vn \l_@@_ob_text_tl { circle } }
-      }
-  }
-% In a disc the distance to the centre is the square root of a number. In
-% a triangle, the half of the parallelogram beyond $BC$ is turned back.
-\cs_new_protected:Npn \@@_rn_in_draw:
-  {
-    \str_if_eq:VnTF \l_@@_ob_type_tl { Circle }
-      {
-        \@@_ob_to_circle:
-        \@@_pt_set:nn
-          {
-            \l_@@_ca_x_fp + \l_@@_ca_r_fp * sqrt ( \l_@@_rn_u_fp )
-            * cosd ( 360 * \l_@@_rn_v_fp )
-          }
-          {
-            \l_@@_ca_y_fp + \l_@@_ca_r_fp * sqrt ( \l_@@_rn_u_fp )
-            * sind ( 360 * \l_@@_rn_v_fp )
-          }
-      }
-      {
-        \fp_compare:nNnT { \l_@@_rn_u_fp + \l_@@_rn_v_fp } > { 1 }
-          {
-            \fp_set:Nn \l_@@_rn_u_fp { 1 - \l_@@_rn_u_fp }
-            \fp_set:Nn \l_@@_rn_v_fp { 1 - \l_@@_rn_v_fp }
-          }
-        \@@_pt_set:nn { \@@_rn_mix:N \@@_gx:n } { \@@_rn_mix:N \@@_gy:n }
-      }
-  }
-\cs_new:Npn \@@_rn_mix:N #1
-  {
-    #1 { a } + \l_@@_rn_u_fp * ( #1 { b } - #1 { a } )
-    + \l_@@_rn_v_fp * ( #1 { c } - #1 { a } )
-  }
 \cs_new_protected:Npn \@@_rn_box_read:
   {
     \@@_arg_reals:n { random-box }

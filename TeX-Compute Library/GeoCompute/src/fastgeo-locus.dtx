@@ -63,7 +63,8 @@
 \cs_new_protected:Npn \fastgeo_locus_define: { \tc_object_copy: }
 \cs_new_protected:Npn \fastgeo_locus_solve:
   {
-    \clist_map_inline:nn { points , value , at }
+    \clist_map_inline:nn
+      { points , value , at , max , min , max-at , min-at }
       { \tc_object_put:nn {##1} { undefined } }
     \str_if_eq:eeTF { \tc_object_form: } { trace }
       { \@@_lc_setup:nn { point } { 60 } }
@@ -351,8 +352,23 @@
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_lc_optimize:
   {
-    \fp_set:Nn \l_@@_lc_s_fp
-      { \str_if_eq:eeTF { \tc_object_item:n { goal } } { max } { 1 } { -1 } }
+    \str_case:en { \tc_object_item:n { goal } }
+      {
+        { max } { \@@_lc_best:nnn { 1 } { value } { at } }
+        { min } { \@@_lc_best:nnn { -1 } { value } { at } }
+        { both }
+          {
+            \@@_lc_best:nnn { 1 } { max } { max-at }
+            \tc_object_if_ok:T
+              { \@@_lc_best:nnn { -1 } { min } { min-at } }
+          }
+      }
+  }
+% The sign |#1| looks for the largest or the smallest value. The value and
+% its place go to the fields |#2| and |#3|.
+\cs_new_protected:Npn \@@_lc_best:nnn #1#2#3
+  {
+    \fp_set:Nn \l_@@_lc_s_fp {#1}
     \fp_set:Nn \l_@@_lc_d_fp { \l_@@_lc_b_fp - \l_@@_lc_a_fp }
     \seq_gclear:N \g_@@_lc_seq
     \tc_object_inner:n
@@ -369,9 +385,9 @@
     \fp_set:Nn \l_@@_lc_v_fp { \exp_after:wN \use_ii:nn \l_@@_lc_text_tl }
     \fp_compare:nNnTF \l_@@_lc_v_fp > { -1e98 }
       {
-        \tc_object_put:ne { value }
+        \tc_object_put:ne {#2}
           { \@@_num:n { \l_@@_lc_s_fp * \l_@@_lc_v_fp } }
-        \tc_object_put:ne { at } { \@@_num:n { \l_@@_lc_t_fp } }
+        \tc_object_put:ne {#3} { \@@_num:n { \l_@@_lc_t_fp } }
         \tc_object_put:ne { _path }
           { \seq_map_function:NN \g_@@_lc_seq \@@_ob_brace:n }
       }

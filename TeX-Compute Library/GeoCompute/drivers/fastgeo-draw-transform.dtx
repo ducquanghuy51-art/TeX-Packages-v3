@@ -375,6 +375,7 @@
         { Triangle } { \@@_ob_to_points: }
         { Polygon } { \@@_ob_to_points: }
         { Conic } { \@@_ob_to_conic: }
+        { Arc } { \@@_tdr_arc: \@@_tdr_arc_ends: }
         { Line }
           {
             \@@_ob_to_line:
@@ -392,6 +393,20 @@
           { \@@_on:n { 1 } } { \@@_on:n { 2 } }
       }
   }
+\cs_new_protected:Npn \@@_tdr_arc:
+  {
+    \@@_ob_to_arc:
+    \tl_set:Ne \l_@@_adr_shape_tl { \tc_object_item:n { _shape } }
+  }
+\cs_new_protected:Npn \@@_tdr_arc_ends:
+  {
+    \@@_ps_add:eee { \tl_item:Nn \l_@@_ob_names_tl { 1 } }
+      { \fp_eval:n { \@@_ar_x:n { 0 } } }
+      { \fp_eval:n { \@@_ar_y:n { 0 } } }
+    \@@_ps_add:eee { \tl_item:Nn \l_@@_ob_names_tl { 2 } }
+      { \fp_eval:n { \@@_ar_x:n { \l_@@_ar_w_fp } } }
+      { \fp_eval:n { \@@_ar_y:n { \l_@@_ar_w_fp } } }
+  }
 \cs_new_protected:Npn \@@_tdr_room:
   {
     \str_case:VnF \l_@@_ob_type_tl
@@ -404,6 +419,7 @@
               { \@@_on:n { 2 } + \@@_on:n { 3 } }
           }
         { Conic } { \@@_ob_to_conic: \@@_ndr_room: }
+        { Arc } { \@@_tdr_arc: \@@_adr_room: }
       }
       { \@@_tdr_list: \@@_view_add_all: }
   }
@@ -422,6 +438,7 @@
               { \fp_eval:n { \@@_on:n { 3 } } }
           }
         { Conic } { \@@_ndr_curve:n {#1} }
+        { Arc } { \@@_adr_as:n {#1} }
         { Triangle } { \@@_tdr_polygon:n {#1} }
         { Polygon } { \@@_tdr_polygon:n {#1} }
       }

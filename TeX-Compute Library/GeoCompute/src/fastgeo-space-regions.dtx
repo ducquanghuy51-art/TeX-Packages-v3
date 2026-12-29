@@ -1,0 +1,338 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Regions in space}
+%
+% The inside of a sphere, a convex solid, a cone or a cylinder: is a point
+% there, and how to draw one there by chance.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Regions in space}
+%
+% The numbers of the region stay in vectors of their own: |f| and |g| are
+% the two ends of the axis, |d| is its unit vector, |w| is the middle of
+% the vertices.
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+\clist_map_inline:nn { xa , xb , ya , yb , za , zb , r , h , u , t }
+  { \fp_new:c { l_@@_sn_ #1 _fp } }
+\tl_new:N \l_@@_sn_type_tl
+\tl_new:N \l_@@_sn_faces_tl
+% The faces of a solid are only known by its name, or by the name of the
+% transform that gave it.
+\cs_new_protected:Npn \@@_sn_faces:n #1
+  {
+    \tl_set:Ne \l_@@_so_tl { \tl_to_str:n {#1} }
+    \regex_replace_all:nnN { [\{\}\s] } { } \l_@@_so_tl
+    \seq_set_split:NnV \l_@@_so_point_seq { . } \l_@@_so_tl
+    \tl_set:Ne \l_@@_so_tl { \seq_item:Nn \l_@@_so_point_seq { 2 } }
+    \tl_set:Ne \l_@@_sn_faces_tl
+      {
+        \tc_store_item:nn { \seq_item:Nn \l_@@_so_point_seq { 1 } }
+          { _faces \tl_if_empty:NF \l_@@_so_tl { - \l_@@_so_tl } }
+      }
+  }
+\cs_generate_variant:Nn \@@_sn_faces:n { e }
+% The object that was read becomes the region. Its text is |#1|.
+\cs_new_protected:Npn \@@_sn_open:nnn #1#2#3
+  {
+    \tl_set_eq:NN \l_@@_sn_type_tl \l_@@_ob_type_tl
+    \str_case:VnF \l_@@_ob_type_tl
+      {
+        { Sphere }
+          {
+            \@@_s_take:nn { f } { 0 }
+            \@@_s_take:nn { g } { 0 }
+            \fp_set:Nn \l_@@_sn_r_fp { \@@_on:n { 4 } }
+          }
+        { Cone } { \@@_sn_open_round: }
+        { Cylinder } { \@@_sn_open_round: }
+        { Solid } { \@@_sn_faces:n {#1} \@@_sn_open_solid: }
+      }
+      { \@@_bad:nn {#2} {#3} }
+  }
+\cs_generate_variant:Nn \@@_sn_open:nnn { e }
+\cs_new_protected:Npn \@@_sn_open_round:
+  {
+    \@@_s_take:nn { f } { 0 }
+    \@@_s_take:nn { g } { 3 }
+    \fp_set:Nn \l_@@_sn_r_fp { \@@_on:n { 7 } }
+    \@@_s_each:nn { d } { ##1 { g } - ##1 { f } }
+    \fp_set:Nn \l_@@_sn_h_fp { \@@_s_size:n { d } }
+    \@@_s_unit:n { d }
+  }
+\cs_new_protected:Npn \@@_sn_open_solid:
+  {
+    \fp_zero:N \l_@@_sn_r_fp
+    \@@_sq_from_face:
+    \@@_s_set:nnnn { w } { 0 } { 0 } { 0 }
+    \int_step_inline:nn { \@@_sq_count: }
+      {
+        \@@_sq_take:nn { a } {##1}
+        \@@_s_each:nn { w } { ####1 { w } + ####1 { a } / \@@_sq_count: }
+      }
+  }
+% How far the vector |#1| is outside: the largest distance to the plane of
+% a face, to the round side or to the ends. It is below $0$ inside.
+\cs_new_protected:Npn \@@_sn_depth:n #1
+  {
+    \str_case:Vn \l_@@_sn_type_tl
+      {
+        { Sphere }
+          {
+            \fp_set:Nn \l_@@_rl_fp
+              { \@@_s_dist:nn {#1} { f } - \l_@@_sn_r_fp }
+          }
+        { Solid }
+          {
+            \fp_set:Nn \l_@@_rl_fp { -inf }
+            \tl_map_inline:Nn \l_@@_sn_faces_tl
+              { \@@_sn_depth_face:nn {#1} {##1} }
+          }
+        { Cone }
+          {
+            \@@_sn_depth_round:n {#1}
+            \fp_set:Nn \l_@@_rl_fp
+              {
+                max ( - \l_@@_sn_t_fp ,
+                  ( \l_@@_sn_u_fp * \l_@@_sn_h_fp
+                    + \l_@@_sn_t_fp * \l_@@_sn_r_fp
+                    - \l_@@_sn_r_fp * \l_@@_sn_h_fp )
+                  / sqrt ( \l_@@_sn_r_fp ^ 2 + \l_@@_sn_h_fp ^ 2 ) )
+              }
+          }
+        { Cylinder }
+          {
+            \@@_sn_depth_round:n {#1}
+            \fp_set:Nn \l_@@_rl_fp
+              {
+                max ( - \l_@@_sn_t_fp , \l_@@_sn_t_fp - \l_@@_sn_h_fp ,
+                  \l_@@_sn_u_fp - \l_@@_sn_r_fp )
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_sn_depth_face:nn #1#2
+  {
+    \@@_so_load:n {#2}
+    \@@_s_each:nn { v } { ##1 { m } - ##1 { w } }
+    \@@_s_each:nn { e } { ##1 {#1} - ##1 { m } }
+    \fp_set:Nn \l_@@_rl_fp
+      {
+        max ( \l_@@_rl_fp ,
+          \@@_s_dot:nn { n } { e } * sign ( \@@_s_dot:nn { n } { v } )
+          / \@@_s_size:n { n } )
+      }
+  }
+% The place along the axis goes to |t|, the distance to the axis to |u|.
+\cs_new_protected:Npn \@@_sn_depth_round:n #1
+  {
+    \@@_s_each:nn { e } { ##1 {#1} - ##1 { f } }
+    \fp_set:Nn \l_@@_sn_t_fp { \@@_s_dot:nn { e } { d } }
+    \fp_set:Nn \l_@@_sn_u_fp
+      {
+        sqrt ( max ( 0 , \@@_s_dot:nn { e } { e } - \l_@@_sn_t_fp ^ 2 ) )
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{A point and a region}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_sn_inside:
+  {
+    \int_compare:nNnTF { \@@_os_count: } = { 2 }
+      {
+        \str_if_eq:eeTF { \@@_os_type:n { 1 } } { SpacePoint }
+          { \@@_sn_inside:nn { 1 } { 2 } }
+          { \@@_sn_inside:nn { 2 } { 1 } }
+      }
+      { \@@_bad:nn { objects } { point-and-region } }
+  }
+\cs_new_protected:Npn \@@_sn_inside:nn #1#2
+  {
+    \@@_os_use:n {#1}
+    \str_if_eq:VnTF \l_@@_ob_type_tl { SpacePoint }
+      {
+        \@@_s_take:nn { c } { 0 }
+        \@@_os_use:n {#2}
+        \@@_sn_open:enn { \seq_item:Nn \l_@@_os_item_seq {#2} }
+          { objects } { point-and-region }
+      }
+      { \@@_bad:nn { objects } { point-and-region } }
+    \tc_object_if_ok:T
+      {
+        \@@_sn_depth:n { c }
+        \str_if_eq:eeT { \tc_object_item:n { strict } } { true }
+          {
+            \fp_compare:nNnF \l_@@_rl_fp < { - \l_@@_rl_tol_fp }
+              { \bool_set_false:N \l_@@_rl_bool }
+          }
+        \@@_rl_max:n { 0 }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Random points}
+%
+% The result is the vector |o|, as for every point in space.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_sn_random:n #1
+  {
+    \tl_set:Ne \l_@@_pt_tl { \tc_object_item:n { seed } }
+    \tl_if_empty:NF \l_@@_pt_tl { \@@_rn_seed:n { \l_@@_pt_tl } }
+    \use:c { @@_sn_ #1 _read: }
+    \tl_set:Ne \l_@@_pt_tl { \tc_object_item:n { count } }
+    \tc_object_if_ok:T
+      {
+        \tl_if_empty:NTF \l_@@_pt_tl
+          { \use:c { @@_sn_ #1 _draw: } }
+          {
+            \int_compare:nNnTF \l_@@_pt_tl > { 0 }
+              { \@@_sn_many:n {#1} }
+              { \@@_bad:nn { count } { int } }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_sn_many:n #1
+  {
+    \int_step_inline:nnnn { \l_@@_pt_tl } { -1 } { 1 }
+      {
+        \use:c { @@_sn_ #1 _draw: }
+        \@@_s_extra:en { \tc_object_id: - ##1 } { o }
+      }
+  }
+\cs_new_protected:Npn \@@_sn_on_read:
+  {
+    \seq_clear:N \l_@@_rs_seq
+    \str_if_eq:eeF { \tc_object_item:n { domain } } { }
+      {
+        \@@_arg_reals:n { domain }
+        \int_compare:nNnF { \@@_rs_count: } = { 2 }
+          { \@@_bad:nn { domain } { real } }
+      }
+    \@@_sp_arg:nn { random-on } { }
+    \tc_object_if_ok:T
+      {
+        \str_case:VnF \l_@@_ob_type_tl
+          {
+            { SpaceLine }
+              {
+                \seq_if_empty:NT \l_@@_rs_seq
+                  { \seq_set_from_clist:Nn \l_@@_rs_seq { 0 , 1 } }
+                \@@_sp_direction:n { u }
+              }
+            { Sphere }
+              {
+                \seq_if_empty:NF \l_@@_rs_seq
+                  { \@@_bad:nn { domain } { no-key } }
+                \@@_sn_open:nnn { } { random-on } { sphere }
+              }
+          }
+          { \@@_bad:nn { random-on } { line-or-sphere } }
+        \tl_set_eq:NN \l_@@_sn_type_tl \l_@@_ob_type_tl
+      }
+  }
+% On a sphere the height above the centre has the same chance everywhere.
+\cs_new_protected:Npn \@@_sn_on_draw:
+  {
+    \@@_rn_next:N \l_@@_rn_u_fp
+    \@@_rn_next:N \l_@@_rn_v_fp
+    \str_if_eq:VnTF \l_@@_sn_type_tl { Sphere }
+      {
+        \fp_set:Nn \l_@@_sn_u_fp { 2 * \l_@@_rn_u_fp - 1 }
+        \fp_set:Nn \l_@@_sn_t_fp { sqrt ( 1 - \l_@@_sn_u_fp ^ 2 ) }
+        \@@_s_set:nnnn { v }
+          { \l_@@_sn_t_fp * cosd ( 360 * \l_@@_rn_v_fp ) }
+          { \l_@@_sn_t_fp * sind ( 360 * \l_@@_rn_v_fp ) }
+          { \l_@@_sn_u_fp }
+        \@@_s_each:nn { o } { ##1 { f } + \l_@@_sn_r_fp * ##1 { v } }
+      }
+      {
+        \fp_set:Nn \l_@@_sn_t_fp
+          {
+            \@@_rn:n { 1 }
+            + \l_@@_rn_u_fp * ( \@@_rn:n { 2 } - \@@_rn:n { 1 } )
+          }
+        \@@_s_each:nn { o } { ##1 { p } + \l_@@_sn_t_fp * ##1 { u } }
+      }
+  }
+\cs_new_protected:Npn \@@_sn_in_read:
+  {
+    \@@_sp_arg:nn { random-in } { }
+    \tc_object_if_ok:T
+      {
+        \@@_sn_open:enn { \tc_object_item:n { random-in } }
+          { random-in } { closed-region }
+      }
+    \tc_object_if_ok:T
+      {
+        \str_if_eq:VnF \l_@@_sn_type_tl { Solid }
+          {
+            \seq_clear:N \l_@@_sq_seq
+            \seq_put_right:Ne \l_@@_sq_seq { \@@_s_braces:n { f } }
+            \seq_put_right:Ne \l_@@_sq_seq { \@@_s_braces:n { g } }
+          }
+        \@@_sn_window:
+      }
+  }
+\cs_new_protected:Npn \@@_sn_window:
+  {
+    \clist_map_inline:nn { x , y , z }
+      {
+        \fp_set:cn { l_@@_sn_##1a_fp } { inf }
+        \fp_set:cn { l_@@_sn_##1b_fp } { -inf }
+      }
+    \int_step_inline:nn { \@@_sq_count: }
+      {
+        \@@_sq_take:nn { a } {##1}
+        \clist_map_inline:nn { x , y , z }
+          {
+            \fp_set:cn { l_@@_sn_####1a_fp }
+              {
+                min ( \use:c { l_@@_sn_####1a_fp } ,
+                  \use:c { l_@@_sv_a_####1_fp } - \l_@@_sn_r_fp )
+              }
+            \fp_set:cn { l_@@_sn_####1b_fp }
+              {
+                max ( \use:c { l_@@_sn_####1b_fp } ,
+                  \use:c { l_@@_sv_a_####1_fp } + \l_@@_sn_r_fp )
+              }
+          }
+      }
+  }
+% Points of the box around the region are drawn until one is inside.
+\cs_new_protected:Npn \@@_sn_in_draw:
+  { \int_zero:N \l_@@_rg_int \@@_sn_in_try: }
+\cs_new_protected:Npn \@@_sn_in_try:
+  {
+    \int_incr:N \l_@@_rg_int
+    \clist_map_inline:nn { x , y , z }
+      {
+        \@@_rn_next:N \l_@@_rn_u_fp
+        \fp_set:cn { l_@@_sv_c_##1_fp }
+          {
+            \use:c { l_@@_sn_##1a_fp } + \l_@@_rn_u_fp
+            * ( \use:c { l_@@_sn_##1b_fp } - \use:c { l_@@_sn_##1a_fp } )
+          }
+      }
+    \@@_sn_depth:n { c }
+    \fp_compare:nNnTF \l_@@_rl_fp < { 0 }
+      { \@@_s_copy:nn { o } { c } }
+      {
+        \int_compare:nNnTF \l_@@_rg_int < { 1000 }
+          { \@@_sn_in_try: }
+          { \@@_bad:nn { random-in } { closed-region } }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

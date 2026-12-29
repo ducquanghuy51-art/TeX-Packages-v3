@@ -1,0 +1,73 @@
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage{fastgeo}
+\ExplSyntaxOn
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\GeoSetup{ locale = en }
+\begin{document}
+\START
+\TEST{Inside a conic}{
+  \GeoSolveRelation{id=a1, kind = {inside}, objects = {(0, 0), x^2/25 + y^2/9 = 1}}
+  \GeoSolveRelation{id=a2, kind = {inside}, objects = {(4, 1), x^2/25 + y^2/9 = 1}}
+  \GeoSolveRelation{id=a3, kind = {inside}, objects = {(-6, 2), x^2/25 + y^2/9 = 1}}
+  \GeoSolveRelation{id=a4, kind = {inside}, objects = {(5, 0), x^2/25 + y^2/9 = 1}}
+  \GeoSolveRelation{id=a5, kind = {inside}, objects = {(0, 0), x^2/9 - y^2/16 = 1}}
+  \GeoSolveRelation{id=a6, kind = {inside}, objects = {(4, 1), x^2/9 - y^2/16 = 1}}
+  \GeoSolveRelation{id=a7, kind = {inside}, objects = {(-6, 2), x^2/9 - y^2/16 = 1}}
+  \GeoSolveRelation{id=a8, kind = {inside}, objects = {(5, 0), x^2/9 - y^2/16 = 1}}
+  \GeoSolveRelation{id=a9, kind = {inside}, objects = {(0, 0), y^2 = 4x}}
+  \GeoSolveRelation{id=a10, kind = {inside}, objects = {(4, 1), y^2 = 4x}}
+  \GeoSolveRelation{id=a11, kind = {inside}, objects = {(-6, 2), y^2 = 4x}}
+  \GeoSolveRelation{id=a12, kind = {inside}, objects = {(5, 0), y^2 = 4x}}
+  \GeoSolveRelation{id=a13, kind = {inside}, objects = {(0, 0), (x - 1)^2/9 + y^2/25 = 1}}
+  \GeoSolveRelation{id=a14, kind = {inside}, objects = {(4, 1), (x - 1)^2/9 + y^2/25 = 1}}
+  \GeoSolveRelation{id=a15, kind = {inside}, objects = {(-6, 2), (x - 1)^2/9 + y^2/25 = 1}}
+  \GeoSolveRelation{id=a16, kind = {inside}, objects = {(5, 0), (x - 1)^2/9 + y^2/25 = 1}}
+  \TYPE{a1 holds: \GeoVal{a1.holds}}
+  \TYPE{a1 error: \GeoVal{a1.error}}
+  \TYPE{a2 holds: \GeoVal{a2.holds}}
+  \TYPE{a2 error: \GeoVal{a2.error}}
+  \TYPE{a3 holds: \GeoVal{a3.holds}}
+  \TYPE{a3 error: \GeoVal{a3.error}}
+  \TYPE{a4 holds: \GeoVal{a4.holds}}
+  \TYPE{a4 error: \GeoVal{a4.error}}
+  \TYPE{a5 holds: \GeoVal{a5.holds}}
+  \TYPE{a5 error: \GeoVal{a5.error}}
+  \TYPE{a6 holds: \GeoVal{a6.holds}}
+  \TYPE{a6 error: \GeoVal{a6.error}}
+  \TYPE{a7 holds: \GeoVal{a7.holds}}
+  \TYPE{a7 error: \GeoVal{a7.error}}
+  \TYPE{a8 holds: \GeoVal{a8.holds}}
+  \TYPE{a8 error: \GeoVal{a8.error}}
+  \TYPE{a9 holds: \GeoVal{a9.holds}}
+  \TYPE{a9 error: \GeoVal{a9.error}}
+  \TYPE{a10 holds: \GeoVal{a10.holds}}
+  \TYPE{a10 error: \GeoVal{a10.error}}
+  \TYPE{a11 holds: \GeoVal{a11.holds}}
+  \TYPE{a11 error: \GeoVal{a11.error}}
+  \TYPE{a12 holds: \GeoVal{a12.holds}}
+  \TYPE{a12 error: \GeoVal{a12.error}}
+  \TYPE{a13 holds: \GeoVal{a13.holds}}
+  \TYPE{a13 error: \GeoVal{a13.error}}
+  \TYPE{a14 holds: \GeoVal{a14.holds}}
+  \TYPE{a14 error: \GeoVal{a14.error}}
+  \TYPE{a15 holds: \GeoVal{a15.holds}}
+  \TYPE{a15 error: \GeoVal{a15.error}}
+  \TYPE{a16 holds: \GeoVal{a16.holds}}
+  \TYPE{a16 error: \GeoVal{a16.error}}
+}
+\TEST{Inside solids}{
+  \GeoSolveSolid{id=K, kind=box, sizes={2, 2, 2}}
+  \GeoSolveSolid{id=N, kind=cone, center={(0, 0, 0)}, radius=2, height=4}
+  \GeoSolveSolid{id=C, kind=cylinder, center={(0, 0, 0)}, radius=1, height=2, direction={(1, 0, 0)}}
+  \GeoSolveRelation{id=a, kind=inside, objects={(1, 1, 1), K}}
+  \GeoSolveRelation{id=b, kind=inside, objects={(1, 1, 3), K}}
+  \GeoSolveRelation{id=c, kind=inside, objects={(0.9, 0, 2), N}}
+  \GeoSolveRelation{id=d, kind=inside, objects={(1.1, 0, 2), N}}
+  \GeoSolveRelation{id=e, kind=inside, objects={(1.5, 0, 0.9), C}}
+  \GeoSolveRelation{id=f, kind=inside, objects={(-0.1, 0, 0), C}}
+  \TYPE{\GeoVal{a.holds} \GeoVal{b.holds} \GeoVal{c.holds}}
+  \TYPE{\GeoVal{d.holds} \GeoVal{e.holds} \GeoVal{f.holds}}
+}
+\END
