@@ -124,7 +124,11 @@
 \cs_new_protected:Npn \tc_x_tidy:N #1
   {
     \str_case:enF { \tl_head:N #1 } { { n } { } { s } { } { x } { } }
-      { \tl_set:Ne #1 { {x} { \tc_x_fp:V #1 } { } } }
+      {
+        \@@_expr_quiet:
+        \tl_set:Ne #1 { {x} { \tc_x_fp:V #1 } { } }
+        \@@_expr_loud:
+      }
   }
 % The exact square root of a rational with at most seven digits.
 \cs_new_protected:Npn \tc_x_root:nN #1#2
@@ -220,9 +224,7 @@
               {
                 \tc_tree_read:nN {#1} #2
                 \tl_set:Ne #2 { \exp_args:NV \tc_tree_simplify:n #2 }
-                \@@_expr_quiet:
                 \tl_if_empty:NF #2 { \tc_x_tidy:N #2 }
-                \@@_expr_loud:
                 \str_if_eq:eeT { \tl_item:Nn #2 { 2 } } { nan }
                   { \tl_set:Ne #2 { {t} { \tl_to_str:n {#1} } { } } }
               }

@@ -60,7 +60,6 @@
         min-inter , max-inter , min-union , max-union , min-neither ,
         max-neither
       }
-    \@@_if_key:nF { universe } { \tc_x_put_none:n { universe } }
     \@@_if_key:nTF { counts } { \@@_vn_counts: } { \@@_vn_sets: }
     \tc_object_if_ok:T { \@@_vn_solve: }
   }
@@ -541,7 +540,8 @@
     \tc_object_put:ne { max-inter } { \int_use:N \l_@@_vn_ib_int }
     \tc_object_put:ne { min-union } { \int_use:N \l_@@_vn_ua_int }
     \tc_object_put:ne { max-union } { \int_use:N \l_@@_vn_ub_int }
-    \int_compare:nNnF \l_@@_vn_all_int < { 0 }
+    \int_compare:nNnTF \l_@@_vn_all_int < { 0 }
+      { \tc_x_put_none:n { universe } }
       {
         \tc_object_put:ne { universe } { \int_use:N \l_@@_vn_all_int }
         \tc_object_put:ne { min-neither }
