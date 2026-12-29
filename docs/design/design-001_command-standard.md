@@ -77,6 +77,7 @@ Khóa kiểu `obj<Line>`, `obj<Point>`… nhận bốn cách viết:
 | Dựng nhanh từ điểm | `axis={B, C}` | đường thẳng qua `B`, `C` |
 | Giá trị trực tiếp | `axis={x - 2y + 2 = 0}`, `object={(3, 0)}` | phương trình, tọa độ |
 
+- Mẫu trên web, trong tài liệu và bản duyệt phải có **cả hai cách**: gọi theo tên (`points={B, C}`) và viết thẳng giá trị (`points={(-2, -1), (4, 3)}`), cho cùng kết quả.
 - Sai loại thì báo `wrong-type`, nói rõ cần gì và nhận được gì.
 - Tên chưa khai thì báo `unknown-id`, kèm tên gần đúng.
 - `points={A = (0, 4), B = (-2, 0)}` khai luôn các điểm `A`, `B` để dùng tiếp.
@@ -166,7 +167,7 @@ Giữ mọi luật cũ không nêu ở đây. Các luật sửa hoặc thêm:
 | O4 | Mỗi trường, **khóa, giá trị và kiểu nhập** có ít nhất một test | `check.py` |
 | H8 | Mọi lệnh `Draw` chạy được cả trong và ngoài `TCFigure` | test sinh tự động |
 | C1 | Không lệnh, khóa, giá trị, trường nào biến mất khi sổ lệnh chưa ghi *đã bỏ, chủ dự án duyệt* | CI so sổ lệnh với bản ở `main` |
-| C2 | Mỗi mục trong sổ có mẫu trên web, gồm một mẫu lỗi cố ý cho mỗi đối tượng | `guide.py check` |
+| C2 | Mỗi mục trong sổ có mẫu trên web, gồm một mẫu lỗi cố ý cho mỗi đối tượng; khóa nhận đối tượng thì mẫu có cả cách gọi tên và cách viết thẳng | `guide.py check`; CI so kết quả hai cách |
 | C3 | Chức năng khôi phục phải khớp gói cũ trên cùng đầu vào; lệch thì ghi lý do | `legacy.py` trên CI |
 
 Trong `TeX-Compute Library/AGENTS.md`, câu "không làm được thì bỏ" đổi thành: "không làm được thì ghi *chưa có* vào sổ lệnh và báo chủ dự án".

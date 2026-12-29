@@ -14,7 +14,16 @@ class Examples(unittest.TestCase):
     def test_reads_intro_title_note_and_code(self):
         intros, found = sources.parse_examples("%# A | giới thiệu\n%! A: tên\n%> ghi chú\n\\PSolveA{id=x}\nchữ\n")
         self.assertEqual(intros, {"A": "giới thiệu"})
-        self.assertEqual(found, [{"object": "A", "title": "tên", "note": "ghi chú", "code": "\\PSolveA{id=x}\nchữ"}])
+        self.assertEqual(found, [{"object": "A", "title": "tên", "note": "ghi chú", "code": "\\PSolveA{id=x}\nchữ", "direct": ""}])
+
+    def test_second_writing_is_kept_apart_and_compared(self):
+        _, found = sources.parse_examples("%! A: tên\n\\PSolveA{id=x, points={M}}\n%=\n\\PSolveA{id=x, points={(1, 2)}}\n%! A: khác\nchữ\n")
+        self.assertEqual([x["direct"] for x in found], ["\\PSolveA{id=x, points={(1, 2)}}", ""])
+        data = {"name": "p", "objects": [{"examples": [{"key": "A-0", "title": "tên", "twins": ["x"]}]}]}
+        render.check_twins(data, {"A-0<x": {"r": "2"}, "A-0>x": {"r": "2"}})
+        for wrong in ({}, {"A-0<x": {"r": "2"}, "A-0>x": {"r": "3"}}):
+            with self.assertRaises(sources.Problem):
+                render.check_twins(data, wrong)
 
     def test_code_outside_example_is_refused(self):
         with self.assertRaises(sources.Problem):

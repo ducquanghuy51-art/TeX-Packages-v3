@@ -94,22 +94,26 @@ def packages():
 
 
 def parse_examples(text, name=""):
-    """Tệp ví dụ: '%# Đối_tượng | giới thiệu', '%! Đối_tượng: tiêu đề', '%> ghi chú', rồi mã TeX."""
+    """Tệp ví dụ: '%# Đối_tượng | giới thiệu', '%! Đối_tượng: tiêu đề', '%> ghi chú', rồi mã TeX.
+    Dòng '%=' mở cách viết thứ hai: các lệnh thay cho lệnh tương ứng ở trên, đối tượng ghi thẳng bằng giá trị."""
     intros, examples, current = {}, [], None
     for number, line in enumerate(text.splitlines(), 1):
         if m := re.match(r"%# (\w+) \| (.+)", line):
             intros[m[1]], current = m[2], None
         elif m := re.match(r"%! (\w+): (.+)", line):
-            current = {"object": m[1], "title": m[2], "note": "", "code": []}
+            current = {"object": m[1], "title": m[2], "note": "", "code": [], "direct": []}
             examples.append(current)
+            part = "code"
         elif m := re.match(r"%> (.+)", line):
             current["note"] = m[1]
+        elif line == "%=" and current is not None:
+            part = "direct"
         elif current is not None:
-            current["code"].append(line)
+            current[part].append(line)
         elif line.strip():
             raise Problem(f"{name}:{number}: mã nằm ngoài ví dụ")
     for x in examples:
-        x["code"] = "\n".join(x["code"]).strip()
+        x["code"], x["direct"] = ("\n".join(x[k]).strip() for k in ("code", "direct"))
     return intros, examples
 
 
@@ -173,11 +177,12 @@ def scenes(package, prefix, name, codes):
     return rows
 
 
-def key_rows(package, name, spec, codes, code, prefix):
+def key_rows(package, name, spec, codes, code, prefix, twins=()):
     notes = NOTES.get(package, {}).get(name, {})
-    rows, given = [], {}
-    for source in reversed(codes):
-        given |= options(source, f"{prefix}Solve{name}") | options(source, f"{prefix}Draw{name}")
+    rows, given, plain = [], {}, {}
+    for found, listed in ((given, codes), (plain, twins)):
+        for source in reversed(listed):
+            found |= options(source, f"{prefix}Solve{name}") | options(source, f"{prefix}Draw{name}")
     groups = (("Draw" if spec.get("only") == "draw" else "Solve", spec["input"] + spec["solve"]["keys"]), ("Draw", spec.get("draw", {}).get("keys", [])))
     for command, keys in groups:
         for key in keys:
@@ -186,6 +191,7 @@ def key_rows(package, name, spec, codes, code, prefix):
             values = notes.get("choices", {}).get(bare) or spec.get("choices", {}).get(bare) or (list(spec["forms"]) if spec.get("by") == bare else None) or info.get("choices")
             rows.append({"key": bare, "need": key.endswith("!"), "command": command, "type": type_name(info["type"]),
                          "values": values, "default": notes.get("defaults", {}).get(bare) or info.get("default"), "example": notes.get("examples", {}).get(bare) or given.get(bare) or info.get("example"),
+                         "direct": plain[bare] if plain.get(bare, given.get(bare)) != given.get(bare) else None,
                          "idle": key_is_idle(code, bare),
                          "about": notes.get("keys", {}).get(bare) or info["meaning"]})
     return rows
@@ -200,7 +206,7 @@ def compute_object(package, folder, data, name, intro, examples):
     others = [x["module"] for x in data["objects"].values()]
     code, more = module_code(folder, package, spec["module"], others), scenes(package, data["prefix"], name, [x["code"] for x in examples])
     codes = [x["code"] for x in examples + more]
-    return {"name": name, "meaning": spec["meaning"], "intro": intro, "draw": "draw" in spec, "solve": spec.get("only") != "draw", "keys": key_rows(package, name, spec, codes, code, data["prefix"]),
+    return {"name": name, "meaning": spec["meaning"], "intro": intro, "draw": "draw" in spec, "solve": spec.get("only") != "draw", "keys": key_rows(package, name, spec, codes, code, data["prefix"], [x["direct"] for x in examples]),
             "fields": [{"name": f, "type": type_name(t), "about": fields[f], "fixed": field_is_fixed(code, f)} for f, t in spec["solve"]["fields"].items()],
             "examples": examples, "scenes": more,
             "sources": [{"label": Path(p).name, "url": source_url(p)} for p in (module, driver) if (ROOT / p).is_file()]}
@@ -221,6 +227,9 @@ def compute_package(package):
         for i, x in enumerate(own):
             x["key"] = f"{name}-{i}"
             x["ids"] = [y for o, y in calls(x["code"], data["prefix"], "Solve") if o == name]
+            x["twins"] = [y for _, y in calls(x["direct"], data["prefix"], "Solve")]
+            if odd := set(x["twins"]) - {y for _, y in calls(x["code"], data["prefix"], "Solve")}:
+                raise Problem(f"{path.name}: ví dụ '{x['title']}': cách viết thứ hai có id lạ {', '.join(sorted(odd))}")
             x["draws"] = re.findall(r"(?s)\\begin\{TCFigure\}.*?\\end\{TCFigure\}", x["code"]) or re.findall(
                 rf"\\{data['prefix']}Draw\w+\{{(?:[^{{}}]|\{{(?:[^{{}}]|\{{[^{{}}]*\}})*\}})*\}}", x["code"])
             if not x["ids"] and data["objects"][name].get("only") != "draw":

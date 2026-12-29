@@ -37,6 +37,23 @@ HEAD = r"""\documentclass[11pt]{article}
 """
 
 
+def twin_lines(x, prefix, side):
+    """Ghi giá trị của các đối tượng có hai cách viết: '<' là gọi theo tên, '>' là viết thẳng."""
+    return [f"\\GuideValues{{{x['key']}{side}{name}}}{{{prefix}}}{{{name}}}" for name in x["twins"]]
+
+
+def check_twins(data, values):
+    """Hai cách viết của một ví dụ phải cho cùng giá trị ở mọi trường."""
+    odd = []
+    for x in (x for thing in data["objects"] for x in thing["examples"]):
+        for name in x["twins"]:
+            one, two = (values.get(f"{x['key']}{side}{name}", {}) for side in "<>")
+            odd += [f"{x['key']} ({x['title']}), {name}.{f}: {one.get(f)} khác {two.get(f)}" for f in sorted({*one, *two}) if one.get(f) != two.get(f)]
+            odd += [] if one else [f"{x['key']}: không đọc được giá trị của {name}"]
+    if odd:
+        raise sources.Problem(f"{data['name']}: hai cách viết cho kết quả khác nhau\n" + "\n".join(odd[:40]))
+
+
 def example_document(data, themes):
     """Một tài liệu cho mỗi gói. Trả (mã TeX, [vai trò từng trang])."""
     lines, pages = [HEAD % data["name"]], []
@@ -45,11 +62,14 @@ def example_document(data, themes):
             lines += ["\\begin{GuidePage}", x["code"], "\\end{GuidePage}"]
             lines += [f"\\GuideValues{{{x['key']}}}{{{data['prefix']}}}{{{x['ids'][0]}}}"] if x["ids"] else []
             pages.append((x["key"], ""))
+            lines += twin_lines(x, data["prefix"], "<")
             for theme in [*themes, "bw"] if x["draws"] else []:
                 pick = "mode=bw" if theme == "bw" else f"name={theme}"
                 figure = "\n".join(x["draws"])
                 lines += [f"\\begingroup\\TCTheme{{{pick}}}", "\\setbox\\GuideBox\\hbox{%", figure + "%", "}\\GuideShip\\endgroup"]
                 pages.append((x["key"], theme))
+            if x["direct"]:
+                lines += ["\\setbox\\GuideBox\\hbox{%", x["direct"] + "}", *twin_lines(x, data["prefix"], ">")]
         for x in thing["scenes"]:
             lines += [*x["solve"], "\\setbox\\GuideBox\\hbox{%", x["draw"] + "%", "}\\GuideShip"]
             pages.append((x["key"], ""))
@@ -88,6 +108,7 @@ def compile_examples(data, compute, work, images):
     lualatex(f"ví dụ {data['name']}", text, compute, work, "examples")
     images.mkdir(parents=True, exist_ok=True)
     values = read_values((work / "examples.val").read_text(encoding="utf-8"))
+    check_twins(data, values)
     found = {key: {"values": values.get(key, {}), "images": {}} for key, _ in pages}
 
     def one(item):

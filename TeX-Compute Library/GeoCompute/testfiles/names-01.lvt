@@ -1,0 +1,106 @@
+% Every key that takes an object accepts its name and its written value alike.
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\ExplSyntaxOff
+\usepackage{fastgeo}
+\ExplSyntaxOn
+\seq_new:N \l__names_fields_seq
+\int_new:N \l__names_same_int
+\cs_new_protected:Npn \__names_compare:nnnn #1#2#3#4
+  {
+    \use:c { GeoSolve #1 } { id=byname, #3 }
+    \use:c { GeoSolve #1 } { id=byvalue, #4 }
+    \int_zero:N \l__names_same_int
+    \tc_store_fields:nN { byname } \l__names_fields_seq
+    \seq_map_inline:Nn \l__names_fields_seq
+      {
+        \str_if_eq:eeTF { \GeoVal { byname.##1 } } { \GeoVal { byvalue.##1 } }
+          { \int_incr:N \l__names_same_int }
+          {
+            \iow_term:e
+              {
+                #1 ~ #2 ~ ##1:~ \GeoVal { byname.##1 } ~ / ~
+                \GeoVal { byvalue.##1 }
+              }
+          }
+      }
+    \iow_term:e { #1 ~ #2:~ \int_use:N \l__names_same_int \c_space_tl same }
+  }
+\cs_new_eq:NN \Compare \__names_compare:nnnn
+\ExplSyntaxOff
+\GeoSetup{locale=en}
+\begin{document}
+\GeoSolvePoint{id=O, coords={(0, 0)}}
+\GeoSolvePoint{id=A, coords={(4, 0)}}
+\GeoSolvePoint{id=B, coords={(3, 2)}}
+\GeoSolvePoint{id=C, coords={(1, 3)}}
+\GeoSolvePoint{id=D, coords={(-1, 1)}}
+\GeoSolveCircle{id=c, center=O, radius=3}
+\GeoSolveLine{id=d, eq={x = -1}}
+\GeoSolveTriangle{id=T, points={O, A, C}}
+\GeoSolvePoint{id=OO, coords={(0, 0, 0)}}
+\GeoSolvePoint{id=AA, coords={(4, 0, 0)}}
+\GeoSolvePoint{id=BB, coords={(0, 4, 0)}}
+\GeoSolvePoint{id=SS, coords={(0, 0, 5)}}
+\GeoSolvePlane{id=P, eq={x + 2y + 2z = 9}}
+\START
+\TEST{Plane objects}{
+  \Compare{Line}{points}{points={A, C}}{points={(4, 0), (1, 3)}}
+  \Compare{Line}{tangent}{tangent-to=c, through=A}
+    {tangent-to={x^2 + y^2 = 9}, through={(4, 0)}}
+  \Compare{Circle}{points}{points={A, B, D}}
+    {points={(4, 0), (3, 2), (-1, 1)}}
+  \Compare{Circle}{incircle}{triangle=T, which=incircle}
+    {triangle={(0, 0), (4, 0), (1, 3)}, which=incircle}
+  \Compare{Triangle}{points}{points={O, A, C}}
+    {points={(0, 0), (4, 0), (1, 3)}}
+  \Compare{Polygon}{points}{points={O, A, B, C}}
+    {points={(0, 0), (4, 0), (3, 2), (1, 3)}}
+  \Compare{Polygon}{regular}{center=D, radius=2, n=6}
+    {center={(-1, 1)}, radius=2, n=6}
+}
+\TEST{Conics and arcs}{
+  \Compare{Conic}{center}{kind=ellipse, center=D, semi-axes={5, 3}}
+    {kind=ellipse, center={(-1, 1)}, semi-axes={5, 3}}
+  \Compare{Conic}{vertex}{vertex=D, focal-parameter=2}
+    {vertex={(-1, 1)}, focal-parameter=2}
+  \Compare{Conic}{directrix}{focus=A, directrix=d, eccentricity=1/2}
+    {focus={(4, 0)}, directrix={x = -1}, eccentricity=1/2}
+  \Compare{Conic}{points}{points={O, A, B, C, D}}
+    {points={(0, 0), (4, 0), (3, 2), (1, 3), (-1, 1)}}
+  \Compare{Arc}{circle}{circle=c, from-angle=0, to-angle=120}
+    {circle={x^2 + y^2 = 9}, from-angle=0, to-angle=120}
+  \Compare{Arc}{points}{points={A, B, D}}
+    {points={(4, 0), (3, 2), (-1, 1)}}
+  \Compare{Arc}{chord}{chord={O, A}, inscribed-angle=60}
+    {chord={(0, 0), (4, 0)}, inscribed-angle=60}
+}
+\TEST{Objects in space}{
+  \Compare{Plane}{points}{points={AA, BB, SS}}
+    {points={(4, 0, 0), (0, 4, 0), (0, 0, 5)}}
+  \Compare{Sphere}{center}{center=AA, radius=3}
+    {center={(4, 0, 0)}, radius=3}
+  \Compare{Sphere}{points}{points={OO, AA, BB, SS}}
+    {points={(0, 0, 0), (4, 0, 0), (0, 4, 0), (0, 0, 5)}}
+  \Compare{Sphere}{tangent}{center=OO, tangent-to=P}
+    {center={(0, 0, 0)}, tangent-to={x + 2y + 2z = 9}}
+  \Compare{Solid}{tetrahedron}{kind=tetrahedron, points={SS, OO, AA, BB}}
+    {kind=tetrahedron,
+     points={(0, 0, 5), (0, 0, 0), (4, 0, 0), (0, 4, 0)}}
+  \Compare{Solid}{pyramid}{kind=pyramid, base={OO, AA, BB}, apex=SS}
+    {kind=pyramid, base={(0, 0, 0), (4, 0, 0), (0, 4, 0)},
+     apex={(0, 0, 5)}}
+  \Compare{Solid}{cone}{kind=cone, center=AA, radius=3, height=4}
+    {kind=cone, center={(4, 0, 0)}, radius=3, height=4}
+}
+\TEST{Transforms and theorems}{
+  \Compare{Transform}{vector}{kind=translation, object=T, vector={A, B}}
+    {kind=translation, object={(0, 0), (4, 0), (1, 3)}, vector={(-1, 2)}}
+  \Compare{Transform}{axis}{kind=line-reflection, object=C, axis=d}
+    {kind=line-reflection, object={(1, 3)}, axis={x = -1}}
+  \Compare{Theorem}{newton}{kind=newton, points={O, A, B, C}}
+    {kind=newton, points={(0, 0), (4, 0), (3, 2), (1, 3)}}
+}
+\END

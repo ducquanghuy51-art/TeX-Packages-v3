@@ -105,11 +105,15 @@ function figure(name, x, theme = "page") {
   if (!image) return '<p class="none">Chưa có kết quả: bản này dựng không qua TeX.</p>';
   return `<img src="img/${name}/${image[0]}" width="${Math.round(image[1] * 1.45)}" height="${Math.round(image[2] * 1.45)}" alt="Kết quả: ${esc(x.title)}" loading="lazy">`;
 }
+function direct(code) {
+  if (!code) return "";
+  return `<div class="cap twin"><span>Cách 2: viết thẳng giá trị, thay cho lệnh cùng loại ở trên</span><button type="button" data-copy>Sao chép</button></div><pre class="twin">${tex(code)}</pre>`;
+}
 function example(name, x) {
   const themes = Object.keys(x.images).filter((t) => t !== "page");
   const labels = { bw: "đen trắng", default: "mặc định" };
   return `<section class="example" data-example="${name}/${x.key}"><h3>${esc(x.title)}</h3>${x.note ? `<p>${esc(x.note)}</p>` : ""}
-<div class="pair"><div><div class="cap"><span>Mã bạn viết</span><button type="button" data-copy>Sao chép</button></div><pre>${tex(x.code)}</pre></div>
+<div class="pair"><div><div class="cap"><span>${x.direct ? "Cách 1: gọi theo tên" : "Mã bạn viết"}</span><button type="button" data-copy>Sao chép</button></div><pre>${tex(x.code)}</pre>${direct(x.direct)}</div>
 <div><div class="cap"><span>Kết quả</span>${themes.length ? `<label>Màu hình <select data-theme><option value="page">như tài liệu</option>${themes.map((t) => `<option value="${t}">${labels[t] || t}</option>`).join("")}</select></label>` : ""}</div>
 <div class="out">${figure(name, x)}</div></div></div></section>`;
 }
@@ -128,7 +132,7 @@ async function computeObject(name, id) {
 <p>Lệnh: ${[thing.solve && "Solve", thing.draw && "Draw"].filter(Boolean).map((v) => `<code>\\${p}${v}${id}</code>`).join(", ")}. Nạp gói: <code>\\usepackage[draw]{${name}}</code></p>
 ${thing.examples.map((e) => example(name, e)).join("")}${scenes(name, thing.scenes)}
 <h2>Bạn khai gì</h2><div class="scroll"><table><tr><th>Khóa</th><th>Ý nghĩa</th><th>Nhận</th><th>Ví dụ</th></tr>
-${thing.keys.map((k) => `<tr><td class="key"><code>${k.key}</code>${k.need ? '<span class="need">bắt buộc</span>' : ""}</td><td>${first(k.about)}${k.idle ? '<span class="need">Thư viện nhận khóa này nhưng chưa dùng tới.</span>' : ""}</td><td class="opt">${values(k)}${k.default !== undefined && k.default !== null ? `; mặc định <code>${esc(k.default)}</code>` : ""}</td><td>${k.idle ? "" : `<code>${k.values && !k.values.includes(k.example) ? esc(k.values[0]) : esc(k.example)}</code>`}</td></tr>`).join("")}</table></div>
+${thing.keys.map((k) => `<tr><td class="key"><code>${k.key}</code>${k.need ? '<span class="need">bắt buộc</span>' : ""}</td><td>${first(k.about)}${k.idle ? '<span class="need">Thư viện nhận khóa này nhưng chưa dùng tới.</span>' : ""}</td><td class="opt">${values(k)}${k.default !== undefined && k.default !== null ? `; mặc định <code>${esc(k.default)}</code>` : ""}</td><td>${k.idle ? "" : `<code>${k.values && !k.values.includes(k.example) ? esc(k.values[0]) : esc(k.example)}</code>${k.direct ? ` hoặc <code>${esc(k.direct)}</code>` : ""}`}</td></tr>`).join("")}</table></div>
 <h2>Bạn lấy được gì</h2><p>In bằng <code>\\${p}Print{from=${esc(x.ids[0])}.tên-trường}</code>. Cột cuối là giá trị của ví dụ “${esc(x.title)}”.</p>
 <div class="scroll"><table class="fields"><tr><th>Trường</th><th>Ý nghĩa</th><th>Giá trị</th></tr>
 ${thing.fields.map((f) => `<tr><td class="key"><code>${f.name}</code></td><td>${first(f.about)}${f.fixed ? '<span class="need">Thư viện chưa tính trường này: giá trị luôn như vậy.</span>' : ""}</td><td>${spoken(x.values[f.name]) || '<span class="opt">trống</span>'}</td></tr>`).join("")}</table></div>
@@ -305,7 +309,7 @@ document.addEventListener("click", async (event) => {
   const at = (q) => event.target.closest(q);
   let node;
   if ((node = at("[data-copy]"))) {
-    const text = $("pre", node.closest(".cap").parentNode).textContent;
+    const text = node.closest(".cap").nextElementSibling.textContent;
     try { await navigator.clipboard.writeText(text); } catch { const area = document.createElement("textarea"); area.value = text; document.body.append(area); area.select(); document.execCommand("copy"); area.remove(); }
     node.textContent = "Đã chép"; setTimeout(() => { node.textContent = "Sao chép"; }, 1500);
   } else if ((node = at("[data-filter] button"))) {

@@ -13,42 +13,54 @@
 
 ## 2. Cách viết
 
-Một đối tượng có ba lệnh: `Define` (khai báo), `Solve` (tính), `Draw` (vẽ). Nhập trực tiếp vào `Draw` cũng được.
+Một đối tượng có ba lệnh: `Define` (khai báo), `Solve` (tính), `Draw` (vẽ).
+
+Khóa nào nhận đối tượng thì viết được theo **hai cách**, cho cùng số liệu và trộn được trong một lệnh:
+
+| | Cách 1: gọi theo tên | Cách 2: viết thẳng giá trị |
+| :--- | :--- | :--- |
+| Viết gì | tên đã khai, hoặc trường của nó: `B`, `T.centroid`, `S.center` | tọa độ, phương trình: `{(4, 3)}`, `{x - 2y + 2 = 0}` |
+| Khi nào dùng | đối tượng còn dùng lại ở lệnh khác, hoặc cần tên thật trên hình | tính nhanh một lần |
+| Đường thẳng | `points={B, C}` | `points={(-2, -1), (4, 3)}` |
+| Đường tròn | `center=I, radius=3` | `center={(1, 1)}, radius=3` |
+| Tam giác, đa giác | `points={A, B, C}` | `points={(-1, -1), (3, 0), (1, 4)}` |
+| Conic | `focus=F, directrix=d, eccentricity=1/2` | `focus={(4, 0)}, directrix={x = -1}, eccentricity=1/2` |
+| Cung | `circle=c`, `chord={A, B}` | `circle={x^2 + y^2 = 9}`, `chord={(0, 0), (4, 0)}` |
+| Phép biến hình | `object=T, axis=d` | `object={(3, 0)}, axis={x - 2y + 2 = 0}` |
+| Mặt phẳng | `points={A, B, C}`, `tangent-to=S` | `points={(3, 0, 0), (0, 4, 0), (0, 0, 2)}` |
+| Mặt cầu, nón, trụ | `center=I` | `center={(0, 0, 0)}` |
+| Chóp, tứ diện | `base={A, B, C, D}, apex=S` | `base={(0, 0, 0), …}, apex={(2, 2, 5)}` |
+| Đo, quan hệ | `objects={A, {B, C}}` | `objects={(0, 4), {(-2, 0), (4, 0)}}` |
+| Định lý | `points={A, B, C, D}` | `points={(0, 0), (4, 0), (3, 2), (1, 3)}` |
+| Quỹ tích | `point=I`, `measure=T.area` | `point={(3 + 2cos(t), 2sin(t))}`, `measure={t*(6 - t)}` |
+
+Độ dài, góc, tỉ số, số cạnh (`radius`, `angle`, `ratio`, `n`…) là số, không phải đối tượng; vẫn lấy được từ trường, ví dụ `radius=T.inradius`.
+
+Muốn vừa viết tọa độ vừa đặt tên trong một lệnh thì dùng `points={A = (0, 4), B = (-2, 0)}`.
+
+Ví dụ đủ, gọi theo tên:
 
 ```tex
-% Mặt phẳng qua ba điểm, hình chiếu của gốc tọa độ
-\GeoSolvePlane{id=P, points={A = (3, 0, 0), B = (0, 4, 0), C = (0, 0, 2)}}
-\GeoSolvePoint{id=H, foot-of={(0, 0, 0)}, onto=P}
-\GeoPrint{from=P.eq}   \GeoPrint{from=H.coords, decimals=2}
-\GeoDrawPlane{id=P}
-
-% Khối: hộp, chóp, tứ diện, lăng trụ, nón, trụ
-\GeoSolveSolid{id=K, kind=box, sizes={3, 4, 2}}
-\GeoSolveSolid{id=N, kind=cone, center={(0, 0, 0)}, radius=2, height=4}
-\GeoDrawSolid{id=N, camera=cabinet}
-
-% Định lý: desargues, pappus, pascal, newton, miquel, monge, poncelet, butterfly
-\GeoSolveTheorem{id=T, kind=newton, points={A = (0, 0), B = (4, 0), C = (3, 2), D = (1, 3)}}
-\GeoDrawTheorem{id=T}
-
-% Quỹ tích của một điểm phụ thuộc tham số
-\GeoSolvePoint{id=A, coords={(6, 0)}}
-\GeoDefinePoint{id=M, coords={(4cos(t), 4sin(t))}}
-\GeoDefinePoint{id=I, midpoint-of={A, M}}
-\GeoSolveLocus{id=L, point=I, var=t, domain={[0, 2pi]}, is-cycle}
-
-% Giá trị lớn nhất của một đại lượng
-\GeoSolveLocus{id=S, measure={t*(6 - t)}, var=t, domain={[0, 6]}, goal=max}
-\GeoPrint{from=S.value}   \GeoPrint{from=S.at}
-
-% Một hình chung có tiêu đề, trục, chú giải; file ghi mã TikZ ra tệp
-\GeoSolveCircle{id=c, center={(1, 1)}, radius=2}
-\GeoSolveLine{id=d, tangent-to=c, through={(3, 1)}}
-\begin{TCFigure}[axes, grid, title={Tiếp tuyến}, legend={c: đường tròn, d: tiếp tuyến}, file=hinh-1]
-  \GeoDrawCircle{id=c}
-  \GeoDrawLine{id=d, extent=line}
+\GeoSolvePoint{id=A, coords={(0, 4)}}
+\GeoSolvePoint{id=B, coords={(-2, 0)}}
+\GeoSolvePoint{id=C, coords={(4, 0)}}
+\GeoSolveLine{id=a, points={B, C}}
+\GeoSolvePoint{id=H, foot-of=A, onto=a}
+\GeoPrint{from=H.coords}
+\begin{TCFigure}[axes, grid, title={Đường cao}, file=hinh-1]
+  \GeoDrawTriangle{points={A, B, C}, labels}
+  \GeoDrawLine{points={A, H}}
 \end{TCFigure}
 ```
+
+Cùng bài, viết thẳng giá trị:
+
+```tex
+\GeoSolvePoint{id=H, foot-of={(0, 4)}, onto={(-2, 0), (4, 0)}}
+\GeoPrint{from=H.coords}
+```
+
+Trên web, mỗi ví dụ có đối tượng làm dữ liệu hiện hai khung mã; CI chạy cả hai và báo lỗi nếu có trường khác nhau. Thêm test `names-01` so hai cách ở mọi loại đối tượng.
 
 ## 3. Chưa có
 

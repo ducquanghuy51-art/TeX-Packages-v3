@@ -184,6 +184,27 @@ SC["fastgeo", "Geo", "Locus"] = [
      r"\GeoSolvePoint{id=%ID%a, coords={(6, 0)}}\GeoDefinePoint{id=%ID%m, coords={(4cos(t), 4sin(t))}}\GeoDefinePoint{id=%ID%i, midpoint-of={%ID%a, %ID%m}}"),
     ("Hypebol (t; 1/t), đứt ở t = 0", "point={(t, 1/t)}, var=t, domain={[-3, 3]}, steps=60", [F("1/x", -3, -.3), F("1/x", .3, 3), AX]),
     ("Diện tích t(6 - t) lớn nhất bằng 9 tại t = 3", "measure={t*(6 - t)}, var=t, domain={[0, 6]}, goal=max", [F("x*(6-x)", 0, 6), P(3, 9), AX])]
+def _named(obj, like, opts, lead="", **points):
+    """Thêm bản gọi theo tên của kịch bản viết thẳng giá trị có chú thích bắt đầu bằng like: khai điểm trước, hình chuẩn giữ nguyên."""
+    rows = SC["fastgeo", "Geo", obj]
+    [old] = [x for x in rows if x[0].startswith(like)]
+    solve = "".join(rf"\GeoSolvePoint{{id={n}, coords={{({c})}}}}" for n, c in points.items())
+    rows.append((f"{old[0]} (gọi theo tên)", opts, old[2], "", solve + lead))
+_named("Line", "Qua (0;5)", "points={A, B}", A="0, 5", B="2, -3")
+_named("Line", "Đường cao", "triangle=T, which=altitude, at=1", r"\GeoSolveTriangle{id=T, points={A, B, C}}", A="0, 4", B="-2, 0", C="4, 0")
+_named("Circle", "Tâm (-1;2)", "center=I, radius=3", I="-1, 2")
+_named("Circle", "Nội tiếp", "triangle=T, which=incircle", r"\GeoSolveTriangle{id=T, points={A, B, C}}", A="0, 0", B="3, 0", C="0, 4")
+_named("Triangle", "Tam giác tù", "points={A, B, C}", A="-2, 0", B="4, 0", C="0, 1.5")
+_named("Polygon", "Tứ giác lõm", "points={A, B, C, D}", A="0, 0", B="4, 0", C="1, 1", D="0, 4")
+_named("Conic", "Parabol y^2", "vertex=O, focal-parameter=2", O="0, 0")
+_named("Arc", "Hình viên phân", "points={A, B, C}, shape=segment", A="3, 0", B="0, 3", C="-3, 0")
+_named("Transform", "Quay (0;4)", "kind=rotation, object=M, center=I, angle=-135", M="0, 4", I="0, 0")
+_named("Transform", "Đối xứng tam giác", "kind=line-reflection, object=T, axis=d", r"\GeoSolveTriangle{id=T, points={A, B, C}}\GeoSolveLine{id=d, eq={x = 0}}", A="1, 0", B="4, 0", C="1, 3")
+_named("Plane", "x/3 + y/4", "points={A, B, C}", A="3, 0, 0", B="0, 4, 0", C="0, 0, 2")
+_named("Sphere", "Mặt cầu tâm (1, -2, 3)", "center=I, radius=4", I="1, -2, 3")
+_named("Solid", "Tứ diện vuông", "kind=tetrahedron, points={S, A, B, C}", S="0, 0, 4", A="0, 0, 0", B="3, 0, 0", C="0, 4, 0")
+_named("Theorem", "Newton", "kind=newton, points={A, B, C, D}", A="0, 0", B="4, 0", C="3, 2", D="1, 3")
+_named("Mark", "Góc vuông", "kind=right-angle, points={A, O, B}", A="3, 0", O="0, 0", B="0, 2")
 # ---------------------------------------------------------------- GraphCompute
 def _gr(cap, v, e, d=False):
     return (cap, f"vertices={{{v}}}, edges={{{', '.join(e.split())}}}" + (", directed=true" if d else ""), [G(e, d)])
