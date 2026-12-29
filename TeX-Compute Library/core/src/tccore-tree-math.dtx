@@ -6,6 +6,10 @@
 %
 % \section{Trees in math mode}
 %
+% \begin{function}[EXP]{\tc_tree_math:n}
+%   The tree as math-mode material. Expandable.
+% \end{function}
+%
 % \begin{function}{\tc_math_text:nN}
 %   \begin{syntax}
 %     \cs{tc_math_text:nN} \Arg{stored text} \meta{tl var}
@@ -45,6 +49,11 @@
   }
 \cs_new:Npn \@@_tree_math_v:nn #1#2 {#1}
 \cs_new:Npn \@@_tree_math_k:nn #1#2 { \exp_not:N \pi }
+\cs_new:Npn \@@_tree_math_x:nn #1#2
+  {
+    \tl_if_empty:NTF \l_@@_tree_places_tl
+      { \@@_number_localise:n {#1} } { \@@_tree_places:n {#1} }
+  }
 \cs_new:Npn \@@_tree_math_s:nn #1#2
   {
     \tl_if_empty:NTF \l_@@_tree_places_tl
@@ -389,7 +398,7 @@
     \str_case:nnF {#1}
       {
         { v } { 1 } { n } { 0 } { s } { 0 } { k } { 0 }
-        { f } { \@@_tree_free:nnn #3 }
+        { x } { 0 } { f } { \@@_tree_free:nnn #3 }
       }
       { \@@_tree_free:nnn #2 + \@@_tree_free:nnn #3 }
   }

@@ -14,9 +14,8 @@
 %   expression raises |bad-input| and clears the variable. Not expandable.
 % \end{function}
 %
-% \begin{function}[EXP]{\tc_tree_text:n, \tc_tree_math:n}
-%   The tree as an expression, such as |2*x^2 - 1|, or as math-mode
-%   material. Expandable.
+% \begin{function}[EXP]{\tc_tree_text:n}
+%   The tree as an expression, such as |2*x^2 - 1|. Expandable.
 % \end{function}
 %
 % \begin{function}{\tc_tree_eval:nnnN}
@@ -181,6 +180,7 @@
       {
         { n } { \int_compare:nNnTF {#2} < { 0 } { 1 } { 0 } }
         { s } { \@@_tree_minus_root:nn #2 }
+        { x } { \str_if_eq:eeTF { \str_head:n {#2} } { - } { 1 } { 0 } }
         { m } { \@@_tree_minus:nnn #2 }
       }
       { 0 }
@@ -204,6 +204,7 @@
               { \int_compare:nNnTF {#2} < { 0 } { 1 } { 4 } } { 2 }
           }
         { s } { \@@_tree_level_root:nnn #2 {#3} }
+        { x } { \str_if_eq:eeTF { \str_head:n {#2} } { - } { 1 } { 4 } }
         { a } { 1 } { m } { 2 } { d } { 2 } { p } { 3 }
       }
       { 4 }
@@ -241,6 +242,7 @@
   { #1 \str_if_eq:nnF {#2} { 1 } { / #2 } }
 \cs_new:Npn \@@_tree_text_v:nn #1#2 {#1}
 \cs_new:Npn \@@_tree_text_k:nn #1#2 {#1}
+\cs_new:Npn \@@_tree_text_x:nn #1#2 {#1}
 \cs_new:Npn \@@_tree_text_s:nn #1#2 { \@@_tree_text_s:nnn #1 {#2} }
 \cs_new:Npn \@@_tree_text_s:nnn #1#2#3
   {
@@ -261,8 +263,9 @@
   }
 \cs_new:Npn \@@_tree_text_tail:nn #1#2
   {
-    \int_compare:nNnTF { \tc_bigint_sign:n {#1} } < { 0 }
-      { ~ - ~ } { ~ + ~ }
+    \c_space_tl
+    \int_compare:nNnTF { \tc_bigint_sign:n {#1} } < { 0 } { - } { + }
+    \c_space_tl
     \exp_args:Ne \@@_tree_text_root:nnn { \tc_bigint_abs:n {#1} } {1} {#2}
   }
 \cs_new:Npn \@@_tree_text_root:nnn #1#2#3
@@ -272,13 +275,13 @@
   }
 \cs_new:Npn \@@_tree_text_a:nn #1#2
   {
-    \tc_tree_text:n {#1}
+    \tc_tree_text:n {#1} \c_space_tl
     \tc_tree_if_minus:nTF {#2}
       {
-        ~ - ~
+        - \c_space_tl
         \exp_args:Ne \@@_tree_text:nn { \tc_tree_neg:n {#2} } { 2 }
       }
-      { ~ + ~ \tc_tree_text:n {#2} }
+      { + \c_space_tl \tc_tree_text:n {#2} }
   }
 \cs_new:Npn \@@_tree_text_m:nn #1#2
   {
@@ -329,7 +332,7 @@
         { n } { ( #2 / #3 ) }
         { s } { \@@_tree_number_fp:n { {#1} {#2} {#3} } }
         { v } { \str_if_eq:nnTF {#2} {#4} { (#5) } { nan } }
-        { k } { pi }
+        { k } { pi } { x } { (#2) }
         { a } { \@@_tree_fp_two:nnnnn { + } {#2} {#3} {#4} {#5} }
         { m } { \@@_tree_fp_two:nnnnn { * } {#2} {#3} {#4} {#5} }
         { d } { \@@_tree_fp_two:nnnnn { / } {#2} {#3} {#4} {#5} }
