@@ -11,8 +11,8 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | fastfunc | xong, đã duyệt và gộp vào main |
 | faststat | xong, đã duyệt và gộp vào main |
 | fastprob | xong, đã duyệt và gộp vào main |
-| fastgraph | đang viết 13 đối tượng: xong Farey, Lattice, Hull, Tiling; 13 đối tượng đã đúng trên TeX; đang kiểm hình |
-| fastlinalg | chưa bắt đầu |
+| fastgraph | xong 13 đối tượng; sửa 3 lỗi do bài đối chiếu bắt được, đang kiểm lại; sau đó gửi hình duyệt |
+| fastlinalg | đang viết; xong phần đọc từng phần tử và in ma trận ở lõi |
 | fastseq | chưa bắt đầu |
 | fastset | chưa bắt đầu |
 | fasttrig | chưa bắt đầu |

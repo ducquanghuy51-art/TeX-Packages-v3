@@ -214,14 +214,20 @@
     \int_step_inline:nn \l_@@_ck_count_int
       { \@@_ck_if_in:nnT \l_@@_ck_all_int {##1} { \@@_ck_choose:n {##1} } }
   }
+% A missing edge stays missing, also with negative weights on the way.
+\cs_new:Npn \@@_ck_plus:nn #1#2
+  {
+    \int_compare:nNnTF { \int_max:nn {#1} {#2} } < \c_@@_far_int
+      { #1 + #2 } \c_@@_far_int
+  }
 \cs_new_protected:Npn \@@_ck_choose:n #1
   {
     \int_set:Nn \l_@@_ck_set_int
       {
-        \int_min:nn \c_@@_far_int
+        \exp_args:Nee \@@_ck_plus:nn
+          { \@@_ck_best:nn \l_@@_ck_all_int {#1} }
           {
-            \@@_ck_best:nn \l_@@_ck_all_int {#1}
-            + \@@_dist:nn { \int_use:N \l_@@_ck_last_int }
+            \@@_dist:nn { \int_use:N \l_@@_ck_last_int }
               { \seq_item:Nn \l_@@_ck_node_seq {#1} }
           }
       }

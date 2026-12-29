@@ -1,0 +1,68 @@
+% Parts of a field, matrices in a text and the key form of Print.
+% messages raised here: unknown-ref
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\msg_redirect_class:nn { error } { info }
+\ExplSyntaxOff
+\usepackage{tccore}
+\ExplSyntaxOn
+\tl_set:Nn \l_tc_locale_tl { en }
+\prop_new:N \l_test_prop
+\prop_put:Nnn \l_test_prop { type } { Pair }
+\prop_put:Nnn \l_test_prop { list } { 1/2,~-3,~(4,~5) }
+\prop_put:Nnn \l_test_prop { _of-list } { x,~y,~M }
+\prop_put:Nnn \l_test_prop { pairs } { A:~3,~B:~[1,~2] }
+\prop_put:Nnn \l_test_prop { grid } { [1,~2/3;~3,~4;~5,~6] }
+\prop_put:Nnn \l_test_prop { chain }
+  { [2,~1~|~5;~1,~0~|~1]~=>~R2~-~1/2~R1,~R1~<->~R3~=>~[2,~1~|~5;~0,~-1/2~|~3] }
+\prop_put:Nnn \l_test_prop { det } { D~=~|1,~2;~3,~4|~=~-2 }
+\prop_put:Nnn \l_test_prop { eqs } { 2*x~+~y~=~5,~x~-~y~=~1/2 }
+\prop_put:Nnn \l_test_prop { rat } { -7/3 }
+\prop_put:Nnn \l_test_prop { empty } { }
+\tc_store_set:nN { p } \l_test_prop
+\tc_command_prefix:n { Obj }
+\cs_new_protected:Npn \TestFormat #1
+  {
+    \tl_set:Ne \l_tmpa_tl { \tc_store_value:n {#1} }
+    \exp_args:NV \tc_command_format:nN \l_tmpa_tl \l_tmpb_tl
+    \iow_log:e { #1: ~ \tl_to_str:N \l_tmpb_tl }
+  }
+\tc_command_new:nnn { TestForm } { from! , form , decimals }
+  {
+    \tc_command_get:nN { from } \l_tmpa_tl
+    \exp_args:NV \TestFormat \l_tmpa_tl
+  }
+\ExplSyntaxOff
+\begin{document}
+\START
+\TEST{parts}{
+  \TYPE{\ObjVal{p.list.1}|\ObjVal{p.list.3}|\ObjVal{p.list.y}|\ObjVal{p.list.count}}
+  \TYPE{\ObjVal{p.pairs.A}|\ObjVal{p.pairs.B}|\ObjVal{p.pairs.2}}
+  \TYPE{\ObjVal{p.grid.2}|\ObjVal{p.grid.1.2}|\ObjVal{p.grid.count}}
+  \TYPE{\ObjVal{p.empty.count}}
+  \ObjGet{from=p.list.M, into=\TestPart}
+  \TYPE{\TestPart}
+}
+\TEST{no part}{
+  \TYPE{[\ObjVal{p.list.4}]}
+  \TYPE{[\ObjVal{p.grid.1.7}]}
+}
+\TEST{form}{
+  \TestForm{from=p.grid}
+  \TestForm{from=p.grid, form=bracket}
+  \TestForm{from=p.grid, form=table}
+  \TestForm{from=p.chain}
+  \TestForm{from=p.det}
+  \TestForm{from=p.eqs, form=cases}
+  \TestForm{from=p.rat, form=mixed}
+  \TestForm{from=p.rat, form=decimal}
+  \TestForm{from=p.rat, form=percent, decimals=1}
+  \TestForm{from=p.rat, form=fraction, decimals=1}
+}
+\ObjPrint{from=p.grid}
+\ObjPrint{from=p.chain}
+\ObjPrint{from=p.det}
+\ObjPrint{from=p.eqs, form=cases}
+\ObjPrint{from=p.rat, form=mixed}
+\END

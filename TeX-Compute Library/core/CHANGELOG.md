@@ -7,6 +7,8 @@
 - Khóa kiểu `obj` nhận tên đối tượng, trường của đối tượng hoặc giá trị viết trực tiếp.
 - `TCFigure`: nhiều lệnh vẽ chung một hình, tự đo khung; tùy chọn `axes`, `grid`, `window`, `figure-width`. Chữ của điểm vẽ sau cùng và tự xoay quanh điểm để tránh mọi nét (`\tc_draw_letter:nnnnn`).
 - `\TCIf` rẽ nhánh theo giá trị; lệnh `Export` ghi tệp `json` hoặc `csv`.
+- Đọc từng phần của một trường: `h.solution.2`, `h.solution.x`, `M.entries.2.1`, `G.degrees.count`.
+- `Print` có khóa `form`: `fraction`, `mixed`, `decimal`, `percent`; ma trận `paren`, `bracket`, `bar`, `table`; hệ `cases`. Chữ `[a, b; c, d]` in thành ma trận.
 
 ### In và vẽ (review-018 đợt 3)
 - Lệnh `Print` nhận dạng căn viết dạng chữ (`sqrt(3)/2`, `2*sqrt(5)`) và in thành căn thật; có `decimals` thì in số thập phân.

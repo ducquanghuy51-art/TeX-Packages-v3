@@ -30,8 +30,8 @@
 %   \begin{syntax}
 %     \cs{tc_store_value:n} \Arg{id.field}
 %   \end{syntax}
-%   The value of a reference. Raises |unknown-field| if there is none.
-%   Expandable.
+%   The value of a reference, or a part of one such as |h.solution.2|.
+%   Raises |unknown-ref| if there is none. Expandable.
 % \end{function}
 %
 % \begin{function}{\tc_store_fields:nN}
@@ -127,7 +127,10 @@
   {
     \cs_if_exist:cTF { g_@@_obj_#1 }
       { \exp_not:v { g_@@_obj_#1 } }
-      { \msg_expandable_error:nnn { tccore } { unknown-ref } {#1} }
+      {
+        \tc_store_part:nn {#1}
+          { \msg_expandable_error:nnn { tccore } { unknown-ref } {#1} }
+      }
   }
 \cs_new_protected:Npn \tc_store_fields:nN #1#2
   {
@@ -150,12 +153,16 @@
     \cs_if_exist:cTF { g_@@_obj_#1.#2 }
       { \tl_set_eq:Nc #3 { g_@@_obj_#1.#2 } }
       {
-        \tl_clear:N #3
-        \tc_store_if_exist:nTF {#1}
-          { \msg_error:nnnn { tccore } { unknown-field } {#1} {#2} }
-          { \msg_error:nnn { tccore } { unknown-id } {#1} }
+        \tl_set:Ne #3 { \tc_store_part:nn { #1.#2 } { } }
+        \tl_if_empty:NT #3
+          {
+            \tc_store_if_exist:nTF {#1}
+              { \msg_error:nnnn { tccore } { unknown-field } {#1} {#2} }
+              { \msg_error:nnn { tccore } { unknown-id } {#1} }
+          }
       }
   }
+\file_input:n { tccore-part.code.tex }
 %    \end{macrocode}
 %
 %    \begin{macrocode}
@@ -208,3 +215,4 @@
 %    \end{macrocode}
 %
 % \end{implementation}
+% \DocInput{tccore-part.dtx}

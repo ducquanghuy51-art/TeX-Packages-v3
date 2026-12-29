@@ -16,7 +16,8 @@
 %   \end{syntax}
 %   What \cs{<P>Print} typesets: a number as a fraction and a root
 %   such as |sqrt(3)/2| as a root, or both as a decimal if |decimals| is
-%   set, which it is not by default; any other value unchanged. Not expandable.
+%   set, which it is not by default; any other value unchanged. The key
+%   |form| asks for another way of writing. Not expandable.
 % \end{function}
 %
 % \end{documentation}
@@ -28,13 +29,25 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=tc>
+\tl_new:N \l_@@_command_form_tl
 \cs_new_protected:Npn \tc_command_format:nN #1#2
+  {
+    \tc_command_get:nNF { form } \l_@@_command_form_tl
+      { \tl_set:Nn \l_@@_command_form_tl { auto } }
+    \str_if_eq:VnTF \l_@@_command_form_tl { cases }
+      { \@@_command_format_cases:nN {#1} #2 }
+      { \@@_command_format_value:nN {#1} #2 }
+  }
+\cs_new_protected:Npn \@@_command_format_value:nN #1#2
   {
     \@@_command_if_pair:nTF {#1}
       { \tl_set:Nn #2 {#1} \@@_command_apply_decimals:N #2 }
-      { \@@_command_fmt_plist:nNTF {#1} #2 { }
-          { \@@_command_format_text:nN {#1} #2 } }
+      {
+        \@@_command_fmt_plist:nNTF {#1} #2 { }
+          { \@@_command_format_text:nN {#1} #2 }
+      }
   }
+\cs_generate_variant:Nn \@@_command_format_value:nN { e , V }
 \prg_new_protected_conditional:Npnn \@@_command_fmt_plist:nN #1#2 { TF }
   {
     \bool_set_true:N \l_tmpa_bool \seq_clear:N \l_tmpa_seq
@@ -79,15 +92,50 @@
   }
 \cs_new_protected:Npn \@@_command_apply_decimals:N #1
   {
-    \tc_command_get:nNTF { decimals } \l_@@_command_tl
+    \str_case:VnF \l_@@_command_form_tl
       {
-        \tl_set:Ne #1
+        { decimal } { \@@_command_decimal:Nn #1 { 4 } }
+        { percent }
           {
-            \exp_args:NV \tc_number_format_decimal:nn #1
-              \l_@@_command_tl
+            \tl_set:Ne #1 { \exp_args:NV \tc_rat_mul:nn #1 { {100}{1} } }
+            \@@_command_decimal:Nn #1 { 2 }
+            \tl_put_right:Nn #1 { \% }
           }
+        { fraction }
+          { \tl_set:Ne #1 { \exp_args:NV \tc_number_format_fraction:n #1 } }
+        { mixed }
+          { \tl_set:Ne #1 { \exp_after:wN \@@_command_mixed:nn #1 } }
       }
-      { \tl_set:Ne #1 { \exp_args:NV \tc_number_format_fraction:n #1 } }
+      {
+        \tc_command_get:nNTF { decimals } \l_@@_command_tl
+          { \@@_command_decimal:Nn #1 { 4 } }
+          { \tl_set:Ne #1 { \exp_args:NV \tc_number_format_fraction:n #1 } }
+      }
+  }
+\cs_new_protected:Npn \@@_command_decimal:Nn #1#2
+  {
+    \tc_command_get:nNF { decimals } \l_@@_command_tl
+      { \tl_set:Nn \l_@@_command_tl {#2} }
+    \tl_set:Ne #1
+      { \exp_args:NV \tc_number_format_decimal:nn #1 \l_@@_command_tl }
+  }
+% A mixed number has the whole part before the fraction.
+\cs_new:Npn \@@_command_mixed:nn #1#2
+  {
+    \exp_args:Ne \@@_command_mixed:nnn
+      { \tc_bigint_udiv:nn { \tc_bigint_abs:n {#1} } {#2} } {#1} {#2}
+  }
+\cs_new:Npn \@@_command_mixed:nnn #1#2#3
+  {
+    \bool_lazy_or:nnTF
+      { \str_if_eq_p:nn {#1} { 0 } } { \str_if_eq_p:nn {#3} { 1 } }
+      { \tc_number_format_fraction:n { {#2} {#3} } }
+      {
+        \int_compare:nNnT { \tc_bigint_sign:n {#2} } < { 0 } { - }
+        #1
+        \tc_number_format_fraction:n
+          { { \tc_bigint_umod:nn { \tc_bigint_abs:n {#2} } {#3} } {#3} }
+      }
   }
 %    \end{macrocode}
 % The text of a stored value for |Val| and |Get|: |p| or |p/q| for a
@@ -113,18 +161,7 @@
       {#1}
       {
         \tc_number_read:nN {#1} #2
-        \tc_command_get:nNTF { decimals } \l_@@_command_tl
-          {
-            \tl_set:Ne #2
-              {
-                \exp_args:NV \tc_number_format_decimal:nn #2
-                  \l_@@_command_tl
-              }
-          }
-          {
-            \tl_set:Ne #2
-              { \exp_args:NV \tc_number_format_fraction:n #2 }
-          }
+        \@@_command_apply_decimals:N #2
       }
       {
         \regex_extract_once:NnNTF \c_@@_command_surd_regex {#1}
@@ -133,6 +170,12 @@
       }
   }
 \cs_new_protected:Npn \@@_command_format_other:nN #1#2
+  {
+    \regex_match:NnTF \c_@@_command_grid_regex {#1}
+      { \@@_command_format_grids:nN {#1} #2 }
+      { \@@_command_format_plain:nN {#1} #2 }
+  }
+\cs_new_protected:Npn \@@_command_format_plain:nN #1#2
   {
     \regex_match:NnTF \c_@@_command_math_regex {#1}
       { \tc_math_text:nN {#1} #2 }
@@ -251,7 +294,9 @@
         \tl_set:Ne #1 { \exp_args:NV \tc_surd_format:n #1 }
       }
   }
+\file_input:n { tccore-format-grid.code.tex }
 %</code>
 %    \end{macrocode}
 %
 % \end{implementation}
+% \DocInput{tccore-format-grid.dtx}

@@ -47,6 +47,7 @@
 \seq_new:N \l_@@_fw_step_seq
 \seq_new:N \l_@@_fw_out_seq
 \seq_new:N \l_@@_fw_cut_seq
+\int_new:N \l_@@_fw_den_int
 \seq_new:N \l_@@_fw_all_seq
 \tl_new:N \l_@@_fw_tl
 \int_step_inline:nn { 60 }
@@ -99,6 +100,7 @@
     \bool_set:Nn \l_@@_fw_split_bool
       { \str_if_eq_p:Vn \l_@@_fw_tl { vertex } }
     \bool_set:Nn \l_@@_fw_one_bool { ! \tl_if_empty_p:N \l_@@_fw_tl }
+    \int_set_eq:NN \l_@@_fw_den_int \l_@@_nt_den_int
     \bool_if:NT \l_@@_fw_one_bool { \int_set:Nn \l_@@_nt_den_int { 1 } }
     \int_step_inline:nn { 60 } { \seq_clear:c { l_@@_fw_from_ ##1 _seq } }
     \int_zero:N \l_@@_fw_arc_int
@@ -264,6 +266,7 @@
     \seq_map_inline:Nn \l_@@_nt_es_seq { \@@_fw_edge:nnnn ##1 }
     \tc_object_put:ne { flows } { \seq_use:Nn \l_@@_fw_out_seq { , ~ } }
     \tc_item_keep:nN { _flows } \l_@@_fw_all_seq
+    \int_set_eq:NN \l_@@_nt_den_int \l_@@_fw_den_int
     \@@_nt_put_edges:nN { min-cut-edges } \l_@@_fw_cut_seq
     \seq_clear:N \l_@@_fw_cut_seq
     \int_step_inline:nn \l_@@_nt_n_int { \@@_fw_side:n {##1} }
