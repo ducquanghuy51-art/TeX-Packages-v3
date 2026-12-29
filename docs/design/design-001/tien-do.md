@@ -8,9 +8,9 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | Gói | Tình trạng |
 | :--- | :--- |
 | fastgeo | xong, đã duyệt và gộp vào main |
-| fastfunc | mã xong, đang kiểm lượt cuối trên GitHub; sau đó gửi duyệt hình và cách viết |
-| faststat | đang làm: năm đối tượng đã viết xong, đang biên dịch thử trên GitHub |
-| fastprob | chưa bắt đầu |
+| fastfunc | mã xong, đạt trên cả ba engine; đang dựng tờ hình để gửi duyệt |
+| faststat | năm đối tượng đã viết xong, đã đối chiếu số; đang chốt test hình trên GitHub |
+| fastprob | đang viết lại 11 đối tượng, nhận thêm biến ngẫu nhiên từ faststat |
 | fastgraph | chưa bắt đầu |
 | fastlinalg | chưa bắt đầu |
 | fastseq | chưa bắt đầu |

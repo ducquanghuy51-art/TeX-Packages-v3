@@ -215,6 +215,17 @@ def rule_S7(report, root, manifest, keys):
                     report.add("S7", f"{root.name}/{sub}/{path.name}:{number}", f"dòng dài {len(code)} > {MAX_LINE_LEN}")
 
 
+def rule_S8(report, root, manifest, keys):
+    """Mỗi mô-đun của lõi phải được nạp: quên dòng nạp thì mã không bao giờ chạy."""
+    if root.name != "core":
+        return
+    paths = _dtx_files(root, "src")
+    loaded = "\n".join(code for path in paths for _, code in macrocode(path))
+    for path in paths:
+        if path.stem != "tccore" and f"{path.stem}.code.tex" not in loaded:
+            report.add("S8", f"core/src/{path.name}", "không tệp nào nạp mô-đun này")
+
+
 # ---------------------------------------------------------------------------
 # Luật kiến trúc (A1–A5)
 # ---------------------------------------------------------------------------
@@ -687,7 +698,7 @@ rule_G7 = _make_reminder("G7", "100% phần tử đổi được bằng theme (H
 RULES = {
     "G1": rule_G1, "G2": rule_G2, "G3": rule_G3, "G4": rule_G4, "G5": rule_G5, "G6": rule_G6, "G7": rule_G7,
     "A1": rule_A1, "A2": rule_A2, "A3": rule_A3, "A4": rule_A4, "A5": rule_A5,
-    "S1": rule_S1, "S2": rule_S2, "S3": rule_S3, "S4": rule_S4, "S5": rule_S5, "S6": rule_S6, "S7": rule_S7,
+    "S1": rule_S1, "S2": rule_S2, "S3": rule_S3, "S4": rule_S4, "S5": rule_S5, "S6": rule_S6, "S7": rule_S7, "S8": rule_S8,
     "K1": rule_K1, "K2": rule_K2, "K3": rule_K3, "K4": rule_K4, "K5": rule_K5, "K6": rule_K6, "K7": rule_K7, "K8": rule_K8, "K9": rule_K9,
     "O1": rule_O1, "O2": rule_O2, "O3": rule_O3, "O4": rule_O4, "O5": rule_O5, "O6": rule_O6, "O7": rule_O7, "O8": rule_O8,
     "E1": rule_E1, "E2": rule_E2, "E3": rule_E3, "E4": rule_E4,
