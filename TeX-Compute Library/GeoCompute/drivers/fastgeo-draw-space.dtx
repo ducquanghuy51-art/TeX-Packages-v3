@@ -19,16 +19,20 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastgeo>
-\clist_map_inline:nn { right , up , eye , ea , eb , ec , na , nb , nc }
+\clist_map_inline:nn { right , up , eye , ea , eb , ec , na , nb , nc , see }
   {
     \fp_new:c { l_@@_sv_ #1 _x_fp }
     \fp_new:c { l_@@_sv_ #1 _y_fp }
     \fp_new:c { l_@@_sv_ #1 _z_fp }
   }
-\clist_map_inline:nn { a , b , r , t , xa , xb , ya , yb , za , zb }
+\clist_map_inline:nn { a , b , c , r , t , xa , xb , ya , yb , za , zb }
   { \fp_new:c { l_@@_sw_ #1 _fp } }
 \bool_new:N \l_@@_sw_measure_bool
 \bool_new:N \l_@@_sw_slant_bool
+\bool_new:N \l_@@_sw_near_bool
+\bool_new:N \l_@@_sw_far_bool
+\bool_new:N \l_@@_sw_wide_bool
+\fp_new:N \l_@@_sw_d_fp
 \tl_new:N \l_@@_sw_tl
 \tl_new:N \l_@@_sw_faces_tl
 \tl_new:N \l_@@_sw_hidden_tl
@@ -49,11 +53,13 @@
 %
 % A direction is given by the angle around $Oz$ and the angle above the
 % plane $Oxy$. In |cabinet| and |cavalier| the plane $Oyz$ keeps its
-% shape and $Ox$ comes out to the lower left.
+% shape and $Ox$ comes out to the lower left. A third number is the
+% distance |d| from the origin to the eye: what is nearer looks larger.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_sw_camera:
   {
     \bool_set_false:N \l_@@_sw_slant_bool
+    \bool_set_false:N \l_@@_sw_far_bool
     \tc_key_get:nN { camera } \l_@@_sw_tl
     \tl_if_empty:NT \l_@@_sw_tl
       { \tl_set_eq:NN \l_@@_sw_tl \l_tc_draw_camera_tl }
@@ -64,21 +70,33 @@
         { isometric } { \@@_sw_look:nn { 45 } { 1 / sqrt ( 3 ) } }
         { cabinet } { \@@_sw_slant:n { 0.5 } }
         { cavalier } { \@@_sw_slant:n { 1 } }
+        { perspective }
+          { \@@_sw_look:nn { 30 } { 0.3 } \@@_sw_far:n { 20 } }
       }
       { \@@_sw_angles: }
   }
 \cs_new_protected:Npn \@@_sw_angles:
   {
-    \regex_match:nVTF { \A [\d\.\-\s]+ , [\d\.\-\s]+ \Z } \l_@@_sw_tl
+    \regex_match:nVTF { \A [\d\.\-\s]+ (?: , [\d\.\-\s]+ ){1,2} \Z }
+      \l_@@_sw_tl
       {
         \seq_set_from_clist:NV \l_@@_sw_part_seq \l_@@_sw_tl
         \@@_sw_look:nn { \seq_item:Nn \l_@@_sw_part_seq { 1 } }
           { sind ( \seq_item:Nn \l_@@_sw_part_seq { 2 } ) }
+        \int_compare:nNnT { \seq_count:N \l_@@_sw_part_seq } = { 3 }
+          { \@@_sw_far:n { \seq_item:Nn \l_@@_sw_part_seq { 3 } } }
       }
       {
         \@@_sw_look:nn { 30 } { 0.3 }
         \tc_object_fail:nVn { bad-input } \l_@@_sw_tl { camera }
       }
+  }
+\cs_new_protected:Npn \@@_sw_far:n #1
+  {
+    \fp_set:Nn \l_@@_sw_d_fp {#1}
+    \fp_compare:nNnTF \l_@@_sw_d_fp > { 0 }
+      { \bool_set_true:N \l_@@_sw_far_bool }
+      { \@@_bad:nn { camera } { positive } }
   }
 \cs_new_protected:Npn \@@_sw_look:nn #1#2
   {
@@ -102,8 +120,28 @@
     \@@_s_set:nnnn { up } { - \l_@@_sw_a_fp } { 0 } { 1 }
     \@@_s_set:nnnn { eye } { 1 } { \l_@@_sw_a_fp } { \l_@@_sw_a_fp }
   }
-\cs_new:Npn \@@_sw_x:n #1 { \@@_s_dot:nn {#1} { right } }
-\cs_new:Npn \@@_sw_y:n #1 { \@@_s_dot:nn {#1} { up } }
+\cs_new:Npn \@@_sw_x:n #1 { \@@_sw_on:nn {#1} { right } }
+\cs_new:Npn \@@_sw_y:n #1 { \@@_sw_on:nn {#1} { up } }
+\cs_new:Npn \@@_sw_on:nn #1#2
+  {
+    \bool_if:NTF \l_@@_sw_far_bool
+      {
+        ( ( \@@_s_dot:nn {#1} {#2} ) * \l_@@_sw_d_fp
+          / max ( \l_@@_sw_d_fp / 10 ,
+            \l_@@_sw_d_fp - ( \@@_s_dot:nn {#1} { eye } ) ) )
+      }
+      { \@@_s_dot:nn {#1} {#2} }
+  }
+% The vector |see| goes from the point |#1| to the viewer.
+\cs_new_protected:Npn \@@_sw_sight:n #1
+  {
+    \bool_if:NTF \l_@@_sw_far_bool
+      {
+        \@@_s_each:nn { see }
+          { \l_@@_sw_d_fp * ##1 { eye } - ##1 {#1} }
+      }
+      { \@@_s_copy:nn { see } { eye } }
+  }
 %    \end{macrocode}
 %
 % \subsection{Strokes}
@@ -119,16 +157,31 @@
     \fp_zero:N \l_@@_view_yb_fp
     \bool_set_true:N \l_@@_view_first_bool
     \bool_set_true:N \l_@@_sw_measure_bool
+    \bool_set_false:N \l_@@_sw_near_bool
+    \bool_set:Nn \l_@@_sw_wide_bool
+      { \tc_draw_if_figure_p: && \tc_draw_if_axes_p: }
+    \bool_if:NT \l_@@_sw_wide_bool { \@@_sw_wide_open: }
     \seq_set_eq:NN \l_@@_sw_object_seq \l_@@_ob_seq
     #1
     \seq_set_eq:NN \l_@@_ob_seq \l_@@_sw_object_seq
+    \bool_if:NT \l_@@_sw_wide_bool { \@@_sw_wide_close: }
     \bool_set_false:N \l_@@_sw_measure_bool
+    \bool_if:NT \l_@@_sw_near_bool { \@@_bad:nn { camera } { distance } }
     \tc_draw_if_figure:TF { \@@_view_share: } { \@@_view_room: }
     #1
     \tc_draw_end:
   }
 \cs_new_protected:Npn \@@_sw_add:n #1
-  { \@@_view_add:nn { \@@_sw_x:n {#1} } { \@@_sw_y:n {#1} } }
+  {
+    \bool_if:NT \l_@@_sw_wide_bool { \@@_sw_wide:n {#1} }
+    \bool_if:NT \l_@@_sw_far_bool
+      {
+        \fp_compare:nNnT { \@@_s_dot:nn {#1} { eye } }
+          > { 0.9 * \l_@@_sw_d_fp }
+          { \bool_set_true:N \l_@@_sw_near_bool }
+      }
+    \@@_view_add:nn { \@@_sw_x:n {#1} } { \@@_sw_y:n {#1} }
+  }
 \cs_new:Npn \@@_sw_pair:n #1
   { \@@_pair:nn { \@@_sw_x:n {#1} } { \@@_sw_y:n {#1} } }
 \cs_new_protected:Npn \@@_sw_segment:nnn #1#2#3
@@ -231,12 +284,18 @@
   {
     \tc_draw_if_figure:F
       {
-        \@@_sw_axis:nnnn { x } { 1 } { 0 } { 0 }
-        \@@_sw_axis:nnnn { y } { 0 } { 1 } { 0 }
-        \@@_sw_axis:nnnn { z } { 0 } { 0 } { 1 }
-        \@@_s_set:nnnn { t } { 0 } { 0 } { 0 }
-        \@@_sw_letter:nnnn { t } { 0.7 } { -0.6 } { $ O $ }
+        \tl_clear:N \l_@@_sw_names_tl
+        \@@_sw_axes_put:
       }
+  }
+\tl_new:N \l_@@_sw_names_tl
+\cs_new_protected:Npn \@@_sw_axes_put:
+  {
+    \@@_sw_axis:nnnn { x } { 1 } { 0 } { 0 }
+    \@@_sw_axis:nnnn { y } { 0 } { 1 } { 0 }
+    \@@_sw_axis:nnnn { z } { 0 } { 0 } { 1 }
+    \@@_s_set:nnnn { t } { 0 } { 0 } { 0 }
+    \@@_sw_letter:nnnn { t } { 0.7 } { -0.6 } { $ O $ }
   }
 \cs_new_protected:Npn \@@_sw_axis:nnnn #1#2#3#4
   {
@@ -246,8 +305,85 @@
       { #4 * \l_@@_sw_zb_fp }
     \@@_sw_segment:nnn { axis } { p } { q }
     \str_if_eq:nnTF {#1} { z }
-      { \@@_sw_letter:nnnn { q } { -0.8 } { 0 } { $ #1 $ } }
-      { \@@_sw_letter:nnnn { q } { 0 } { 0.8 } { $ #1 $ } }
+      { \@@_sw_letter:nnne { q } { -0.8 } { 0 } { \@@_sw_axis_name:n {#1} } }
+      { \@@_sw_letter:nnne { q } { 0 } { 0.8 } { \@@_sw_axis_name:n {#1} } }
+  }
+\cs_new:Npn \@@_sw_axis_name:n #1
+  {
+    \clist_if_empty:NTF \l_@@_sw_names_tl
+      { $ #1 $ }
+      {
+        \exp_not:e
+          {
+            \clist_item:Nn \l_@@_sw_names_tl
+              { \int_eval:n { `#1 - `w } }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% In a figure with axes, every object in space tells how far it goes along
+% each of them. The figure then draws the three axes once, before the
+% objects.
+%    \begin{macrocode}
+\clist_map_inline:nn { xa , xb , ya , yb , za , zb }
+  { \fp_new:c { g_@@_sw_#1_fp } }
+\cs_new_protected:Npn \@@_sw_wide_open:
+  {
+    \tl_if_empty:NT \g_tc_draw_axes_tl
+      {
+        \tl_gset:Nn \g_tc_draw_axes_tl { \fastgeo_space_axes: }
+        \clist_map_inline:nn { x , y , z }
+          {
+            \fp_gzero:c { g_@@_sw_##1a_fp }
+            \fp_gset:cn { g_@@_sw_##1b_fp } { 1 }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_sw_wide:n #1
+  {
+    \clist_map_inline:nn { x , y , z }
+      {
+        \fp_gset:cn { g_@@_sw_##1a_fp }
+          {
+            min ( \use:c { g_@@_sw_##1a_fp } ,
+              1.2 * \use:c { l_@@_sv_#1_##1_fp } )
+          }
+        \fp_gset:cn { g_@@_sw_##1b_fp }
+          {
+            max ( \use:c { g_@@_sw_##1b_fp } ,
+              1.25 * \use:c { l_@@_sv_#1_##1_fp } )
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_sw_wide_close:
+  {
+    \bool_set_false:N \l_@@_sw_wide_bool
+    \@@_sw_wide_take:
+    \@@_sw_axes_put:
+  }
+\cs_new_protected:Npn \@@_sw_wide_take:
+  {
+    \clist_map_inline:nn { xa , xb , ya , yb , za , zb }
+      { \fp_set_eq:cc { l_@@_sw_##1_fp } { g_@@_sw_##1_fp } }
+  }
+\cs_new_protected:Npn \fastgeo_space_axes:
+  {
+    \@@_sw_camera:
+    \@@_sw_wide_take:
+    \tl_set:Ne \l_@@_sw_names_tl
+      {
+        \int_step_function:nN { 3 } \@@_sw_axis_item:n
+      }
+    \bool_set_false:N \l_@@_sw_measure_bool
+    \@@_view_share:
+    \@@_sw_axes_put:
+    \tl_clear:N \l_@@_sw_names_tl
+  }
+\cs_new:Npn \@@_sw_axis_item:n #1
+  {
+    \tl_if_empty:eF { \tc_draw_axis_name:n {#1} }
+      { { \tc_draw_axis_name:n {#1} } , }
   }
 % Dashed lines from a point down to the plane $Oxy$ and to the axes.
 \cs_new_protected:Npn \@@_sw_feet:n #1

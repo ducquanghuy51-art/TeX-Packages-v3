@@ -11,7 +11,7 @@
 %   \begin{syntax}
 %     \cs{tc_draw_axes:n} \Arg{x, y or xy}
 %     \cs{tc_draw_axes_chart:n} \Arg{x, y or xy}
-%     \cs{tc_draw_grid:n} \Arg{step or auto}
+%     \cs{tc_draw_grid:n} \Arg{step, two steps or auto}
 %   \end{syntax}
 %   Draws axes with tick step in $\{1,2,5\}\times 10^k$. The chart form
 %   puts the vertical axis at the left edge and leaves the horizontal one
@@ -74,6 +74,9 @@
     \tc_theme_role:nN { axis.tick } \l_@@_draw_ren_tl
     \bool_while_do:nn { \fp_compare_p:nNn \l_@@_draw_cur_fp < {#3} }
       {
+        \fp_compare:nT
+          { abs(\l_@@_draw_cur_fp) < 1e-9*\l_@@_draw_step_fp }
+          { \fp_zero:N \l_@@_draw_cur_fp }
         \bool_lazy_and:nnF
           { \fp_compare_p:nNn \l_@@_draw_cur_fp = {0} }
           { \str_if_eq_p:Vn \l_@@_draw_arg_tl { xy } }
@@ -95,15 +98,21 @@
         \exp_not:N \draw[\exp_not:V \l_@@_draw_ren_tl,-]
           ([#1=-2pt]#3,#4)--([#1=2pt]#3,#4);
       }
-    \tl_gput_right:Ne \g_@@_draw_tick_tl
+    \bool_if:NTF \l_@@_frame_pi_bool
+      { \@@_frame_pi:n { } }
       {
-        \exp_not:N \@@_draw_place:nnnn {#2} {#3} {#4}
+        \tl_set:Ne \l_@@_frame_text_tl
           {
             \fp_compare:nNnT \l_@@_draw_cur_fp < {0}
               { \exp_not:N \textendash }
             \exp_args:Ne \@@_number_localise:n
               { \fp_eval:n { round(abs(\l_@@_draw_cur_fp),4) } }
           }
+      }
+    \tl_gput_right:Ne \g_@@_draw_tick_tl
+      {
+        \exp_not:N \@@_draw_place:nnnn {#2} {#3} {#4}
+          { \exp_not:V \l_@@_frame_text_tl }
       }
   }
 % A figure with several objects has one set of axes and one grid.
@@ -130,7 +139,8 @@
     \tc_draw_axes:n {#1}
     \bool_set_false:N \l_@@_draw_chart_bool
   }
-% The step |auto| follows the ticks of each axis.
+% The step |auto| follows the ticks of each axis. A second number is the
+% step of the lighter lines in between.
 \cs_new_protected:Npn \tc_draw_grid:n #1
   { \bool_if:NF \l_@@_fig_bool { \@@_draw_grid:n {#1} } }
 \cs_new_protected:Npn \@@_draw_grid:n #1
@@ -155,15 +165,29 @@
           }
       }
       {
-        \fp_set:Nn \l_@@_draw_step_fp {#1}
-        \tl_set:Ne \l_@@_draw_arg_tl { \@@_draw_fmt:N \l_@@_draw_step_fp }
-        \@@_draw_emit:nnnN { grid } { grid } { \l_@@_draw_arg_tl }
+        \seq_set_from_clist:Nn \l_@@_frame_seq {#1}
+        \seq_if_empty:NF \l_@@_frame_seq
           {
-            \fp_compare:nNnT \l_@@_draw_step_fp > {0}
-              { \@@_draw_grid_x: \@@_draw_grid_y: }
+            \int_compare:nNnT { \seq_count:N \l_@@_frame_seq } > { 1 }
+              { \@@_draw_grid_step:nn { grid.minor } { 2 } }
+            \@@_draw_grid_step:nn { grid } { 1 }
           }
       }
     \bool_set_true:N \l_@@_draw_note_bool
+  }
+\cs_new_protected:Npn \@@_draw_grid_step:nn #1#2
+  {
+    \fp_set:Nn \l_@@_draw_step_fp { \seq_item:Nn \l_@@_frame_seq {#2} }
+    \tl_set:Ne \l_@@_draw_arg_tl { \@@_draw_fmt:N \l_@@_draw_step_fp }
+    \@@_draw_emit:nnnN { grid } {#1} { \l_@@_draw_arg_tl }
+      {
+        \fp_compare:nT
+          {
+            \l_@@_draw_step_fp * 200 > \l_@@_draw_xmax_fp
+            - \l_@@_draw_xmin_fp
+          }
+          { \@@_draw_grid_x: \@@_draw_grid_y: }
+      }
   }
 \cs_new_protected:Npn \@@_draw_auto_step:NNN #1#2#3
   {

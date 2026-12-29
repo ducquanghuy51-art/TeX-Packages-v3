@@ -1,0 +1,21 @@
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage{fastgeo}
+\ExplSyntaxOn
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\GeoSetup{ locale = en }
+\begin{document}
+\START
+\TEST{Locus in space}{
+  \GeoSolveLocus{id=h, point={(cos(t), sin(t), t/pi)}, var=t, domain={[0, 2pi]}, steps=4}
+  \GeoSolvePoint{id=S, coords={(0, 0, 6)}}
+  \GeoDefinePoint{id=M, coords={(2cos(t), 2sin(t), 0)}}
+  \GeoDefinePoint{id=G, midpoint-of={S, M}}
+  \GeoSolveLocus{id=g, point=G, var=t, domain={[0, 2pi]}, steps=4, is-cycle}
+  \TYPE{\GeoVal{h.points}}
+  \TYPE{\GeoVal{g.points}}
+  \GeoSolveLocus{id=d, measure={(t - 1)^2 + 4}, var=t, domain={[0, 5]}, goal=both}
+  \TYPE{\GeoVal{d.max} \GeoVal{d.max-at} \GeoVal{d.min} \GeoVal{d.min-at}}
+}
+\END

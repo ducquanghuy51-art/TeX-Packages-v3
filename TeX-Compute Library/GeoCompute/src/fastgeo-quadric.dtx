@@ -379,11 +379,36 @@
           }
         \@@_eq_at:nnN { 0 } { 0 } \l_@@_cq_f_fp
         \tc_expr_if_ok:TF
-          { \@@_cq_values:n {#1} } { \tc_object_abort: }
+          {
+            \@@_cq_values:
+            \bool_if:NF \l_@@_g_ok_bool { \@@_bad:nn {#1} { conic-form } }
+          }
+          { \tc_object_abort: }
       }
       { \@@_bad:nn {#1} { conic-form } }
   }
-\cs_new_protected:Npn \@@_cq_values:n #1
+% An equation in a list, after it was read as a line or a circle.
+\cs_new_protected:Npn \@@_cq_object:
+  {
+    \tl_if_empty:NT \l_@@_ob_type_tl
+      {
+        \@@_eq_at:nnN { 0 } { 0 } \l_@@_cq_f_fp
+        \@@_cq_values:
+        \bool_if:NT \l_@@_g_ok_bool
+          {
+            \fp_zero:N \l_@@_cs_x_fp
+            \fp_zero:N \l_@@_cs_y_fp
+            \fp_zero:N \l_@@_cs_t_fp
+            \@@_cq_shape:
+          }
+        \bool_if:NT \l_@@_g_ok_bool
+          {
+            \tl_set:Ne \l_@@_ob_tl { \@@_cq_geom: }
+            \@@_ob_take:V \l_@@_ob_tl
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_cq_values:
   {
     \@@_cq_two:nnNN { 1 } { 0 } \l_@@_cq_a_fp \l_@@_cq_d_fp
     \@@_cq_two:nnNN { 0 } { 1 } \l_@@_cq_c_fp \l_@@_cq_e_fp
@@ -395,13 +420,15 @@
       }
     \@@_eq_at:nnN { -2 } { 5 } \l_@@_cq_u_fp
     \@@_eq_at:nnN { 3 } { 4 } \l_@@_cq_v_fp
-    \fp_compare:nNnF
+    \bool_set:Nn \l_@@_g_ok_bool
       {
-        abs ( \l_@@_cq_u_fp - \@@_cq_at:nn { -2 } { 5 } )
-        + abs ( \l_@@_cq_v_fp - \@@_cq_at:nn { 3 } { 4 } )
+        \fp_compare_p:nNn
+          {
+            abs ( \l_@@_cq_u_fp - \@@_cq_at:nn { -2 } { 5 } )
+            + abs ( \l_@@_cq_v_fp - \@@_cq_at:nn { 3 } { 4 } )
+          }
+          < { 1e-6 }
       }
-      < { 1e-6 }
-      { \@@_bad:nn {#1} { conic-form } }
   }
 \cs_new:Npn \@@_cq_at:nn #1#2
   {

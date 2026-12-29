@@ -29,32 +29,74 @@
     \fp_set:Nn \l_@@_sw_r_fp { \@@_on:n { 4 } }
     \@@_s_take:nn { o } { 0 }
     \bool_lazy_or:nnTF
-      { \l_@@_sw_measure_bool } { \l_@@_sw_slant_bool }
+      { \l_@@_sw_measure_bool }
+      { \l_@@_sw_slant_bool || \l_@@_sw_far_bool }
       {
-        \@@_sw_basis:n { eye }
-        \@@_sw_arc:nnnn { curve } { o } { 0 } { 360 }
+        \@@_sw_contour:
+        \@@_sw_arc:nnnn { curve } { c } { 0 } { 360 }
+        \fp_set:Nn \l_@@_sw_r_fp { \@@_on:n { 4 } }
       }
       {
         \tc_draw_circle:nee { curve } { \@@_sw_pair:n { o } }
           { \fp_use:N \l_@@_sw_r_fp }
       }
-    \@@_s_set:nnnn { eb } { - \@@_sx:n { eye } } { - \@@_sy:n { eye } } { 0 }
+    \seq_if_empty:NTF \l_@@_view_part_seq
+      { \@@_sw_equator: }
+      { \@@_view_extra:nT { equator } { \@@_sw_equator: } }
+  }
+% The contour of a sphere is a circle around |c|: for an eye that is not
+% far away, it lies before the centre.
+\cs_new_protected:Npn \@@_sw_contour:
+  {
+    \@@_sw_sight:n { o }
+    \@@_sw_basis:n { see }
+    \@@_s_copy:nn { c } { o }
+    \bool_if:NT \l_@@_sw_far_bool
+      {
+        \fp_set:Nn \l_@@_sw_t_fp
+          { min ( 0.9 , \l_@@_sw_r_fp / \@@_s_size:n { see } ) }
+        \@@_s_each:nn { c }
+          { ##1 { o } + \l_@@_sw_r_fp * \l_@@_sw_t_fp * ##1 { ec } }
+        \fp_set:Nn \l_@@_sw_r_fp
+          { \l_@@_sw_r_fp * sqrt ( 1 - \l_@@_sw_t_fp ^ 2 ) }
+      }
+  }
+\cs_new_protected:Npn \@@_sw_equator:
+  {
+    \@@_sw_sight:n { o }
+    \@@_s_set:nnnn { eb } { - \@@_sx:n { see } } { - \@@_sy:n { see } } { 0 }
+    \fp_zero:N \l_@@_sw_a_fp
+    \bool_if:NT \l_@@_sw_far_bool
+      {
+        \fp_set:Nn \l_@@_sw_a_fp
+          {
+            asind ( min ( 1 ,
+              \l_@@_sw_r_fp / max ( 1e-9 , \@@_s_size:n { eb } ) ) )
+          }
+      }
     \fp_compare:nNnTF { \@@_s_size:n { eb } } > { 1e-9 }
       { \@@_s_unit:n { eb } }
       { \@@_s_set:nnnn { eb } { -1 } { 0 } { 0 } }
     \@@_s_set:nnnn { ea } { \@@_sy:n { eb } } { - \@@_sx:n { eb } } { 0 }
-    \@@_sw_arc:nnnn { plot.asymptote } { o } { 0 } { 180 }
-    \@@_sw_arc:nnnn { curve } { o } { 180 } { 360 }
+    \@@_sw_arc:nnnn { plot.asymptote } { o }
+      { - \l_@@_sw_a_fp } { 180 + \l_@@_sw_a_fp }
+    \fp_compare:nNnT \l_@@_sw_a_fp < { 90 }
+      {
+        \@@_sw_arc:nnnn { curve } { o } { 180 + \l_@@_sw_a_fp }
+          { 360 - \l_@@_sw_a_fp }
+      }
   }
 \cs_new_protected:Npn \fastgeo_sphere_draw:
   {
     \@@_view_setup:
     \@@_view_self:
+    \@@_view_parts:n { center , radius , equator }
     \bool_if:NTF \l_@@_view_bare_bool
       {
         \@@_sw_run:n
           {
             \@@_sw_sphere:
+            \@@_view_extra:nT { radius } { \@@_sw_sphere_radius: }
             \@@_sw_dot:n { o }
             \@@_sw_name:nnnnn { 0 } { o } { 0 } { -1 } { \tc_object_id: }
           }
@@ -66,7 +108,7 @@
   {
     \@@_sw_camera:
     \fp_set:Nn \l_@@_sw_r_fp { \@@_on:n { 4 } }
-    \@@_s_take:nn { c } { 0 }
+    \@@_s_take:nn { e } { 0 }
     \tl_set:Ne \l_@@_ob_tl
       { { Sphere } {0} {0} {0} { \fp_use:N \l_@@_sw_r_fp } }
     \@@_ob_take:V \l_@@_ob_tl
@@ -81,18 +123,37 @@
       }
     \bool_set_false:N \l_@@_sw_measure_bool
     \@@_sw_sphere:
-    \@@_s_each:nn { a } { \l_@@_sw_r_fp * ##1 { ea } }
-    \@@_sw_segment:nnn { line } { o } { a }
-    \@@_sw_dot:n { o }
-    \bool_if:NT \l_@@_view_label_bool { \@@_sw_sphere_labels: }
+    \seq_if_empty:NTF \l_@@_view_part_seq { \use:n }
+      { \@@_view_extra:nT { radius } }
+      {
+        \@@_sw_sphere_radius:
+        \bool_if:NT \l_@@_view_label_bool
+          {
+            \@@_view_tag:nnnne { \@@_sw_x:n { a } / 2 }
+              { \@@_sw_y:n { a } / 2 } { 0 } { 0.8 }
+              { $ R = \@@_num:n { \l_@@_sw_r_fp } $ }
+          }
+      }
+    \seq_if_empty:NTF \l_@@_view_part_seq { \use:n }
+      { \@@_view_extra:nT { center } }
+      {
+        \@@_sw_dot:n { o }
+        \bool_if:NT \l_@@_view_label_bool
+          {
+            \@@_view_tag:nnnne { 0 } { 0 } { 0 } { - 1 }
+              { $ I \@@_s_comma:n { e } $ }
+          }
+      }
     \tc_draw_end:
   }
-\cs_new_protected:Npn \@@_sw_sphere_labels:
+\cs_new_protected:Npn \@@_sw_sphere_radius:
   {
-    \@@_view_tag:nnnne { \@@_sw_x:n { a } / 2 } { \@@_sw_y:n { a } / 2 }
-      { 0 } { 0.8 } { $ R = \@@_num:n { \l_@@_sw_r_fp } $ }
-    \@@_view_tag:nnnne { 0 } { 0 } { 0 } { - 1 }
-      { $ I \@@_s_comma:n { c } $ }
+    \@@_s_set:nnnn { a } { \@@_sy:n { eye } } { - \@@_sx:n { eye } } { 0 }
+    \fp_compare:nNnTF { \@@_s_size:n { a } } > { 1e-9 }
+      { \@@_s_unit:n { a } }
+      { \@@_s_set:nnnn { a } { 0 } { 1 } { 0 } }
+    \@@_s_each:nn { a } { ##1 { o } - \l_@@_sw_r_fp * ##1 { a } }
+    \@@_sw_segment:nnn { line } { o } { a }
   }
 %</code>
 %    \end{macrocode}

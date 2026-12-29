@@ -34,12 +34,19 @@
 \fp_new:N \l_@@_odr_far_fp
 \cs_new_protected:Npn \fastgeo_locus_draw:
   {
+    \@@_view_setup:
+    \@@_view_parts:n { direction }
     \tl_set:Ne \l_@@_odr_path_tl { \tc_object_item:n { _path } }
     \str_if_eq:eeT { \tc_object_item:n { is-cycle } } { true }
       {
         \tl_put_right:Ne \l_@@_odr_path_tl
           { { \tl_item:Nn \l_@@_odr_path_tl { 1 } } }
       }
+    \str_if_eq:eeTF { \tc_object_item:n { _space } } { true }
+      { \@@_odr_space: } { \@@_odr_flat: }
+  }
+\cs_new_protected:Npn \@@_odr_flat:
+  {
     \@@_view_start:
     \tl_map_inline:Nn \l_@@_odr_path_tl
       { \tl_if_empty:nF {##1} { \@@_view_add:nn ##1 } }
@@ -47,8 +54,82 @@
       { \@@_view_open: }
       { \tc_draw_if_figure:TF { \@@_view_open: } { \@@_odr_open: } }
     \@@_odr_path:
-    \str_if_eq:eeF { \tc_object_form: } { trace } { \@@_odr_best: }
+    \str_if_eq:eeTF { \tc_object_form: } { trace }
+      { \@@_view_extra:nT { direction } { \@@_odr_arrow: } }
+      { \@@_odr_best: }
     \tc_draw_end:
+  }
+% The arrow sits near the middle of the path, where both ends exist.
+\cs_new_protected:Npn \@@_odr_arrow:
+  {
+    \int_set:Nn \l_@@_odr_n_int { \tl_count:N \l_@@_odr_path_tl / 2 }
+    \tl_set:Ne \l_@@_odr_part_tl
+      {
+        \tl_item:Nn \l_@@_odr_path_tl { \l_@@_odr_n_int }
+        \tl_item:Nn \l_@@_odr_path_tl { \l_@@_odr_n_int + 1 }
+      }
+    \int_compare:nNnT { \tl_count:N \l_@@_odr_part_tl } = { 4 }
+      {
+        \exp_last_unbraced:NV \@@_odr_arrow:nnnn \l_@@_odr_part_tl
+      }
+  }
+\cs_new_protected:Npn \@@_odr_arrow:nnnn #1#2#3#4
+  {
+    \tc_draw_segment:nee { vector }
+      { \@@_pair:nn {#1} {#2} } { \@@_pair:nn {#3} {#4} }
+  }
+% In space the path only becomes flat points by the camera.
+\cs_new_protected:Npn \@@_odr_space:
+  {
+    \@@_sw_reach:
+    \tl_map_inline:Nn \l_@@_odr_path_tl
+      {
+        \tl_if_empty:nF {##1}
+          { \@@_s_set:nnnn { a } ##1 \@@_sw_reach:n { a } }
+      }
+    \@@_sw_run:n
+      {
+        \bool_if:NF \l_@@_view_bare_bool { \@@_sw_axes: }
+        \@@_odr_clear:
+        \tl_map_inline:Nn \l_@@_odr_path_tl
+          {
+            \tl_if_empty:nTF {##1}
+              { \@@_odr_flush: } { \@@_odr_space_step:nnn ##1 }
+          }
+        \@@_odr_flush:
+        \@@_view_extra:nT { direction } { \@@_odr_space_arrow: }
+      }
+  }
+\cs_new_protected:Npn \@@_odr_space_step:nnn #1#2#3
+  {
+    \@@_s_set:nnnn { a } {#1} {#2} {#3}
+    \bool_if:NTF \l_@@_sw_measure_bool
+      { \@@_sw_add:n { a } }
+      {
+        \int_incr:N \l_@@_odr_n_int
+        \tl_put_right:Ne \l_@@_odr_part_tl { \@@_sw_pair:n { a } ; }
+      }
+  }
+\cs_new_protected:Npn \@@_odr_space_arrow:
+  {
+    \int_set:Nn \l_@@_odr_n_int { \tl_count:N \l_@@_odr_path_tl / 2 }
+    \tl_set:Ne \l_@@_odr_part_tl
+      {
+        \tl_item:Nn \l_@@_odr_path_tl { \l_@@_odr_n_int }
+        \tl_item:Nn \l_@@_odr_path_tl { \l_@@_odr_n_int + 1 }
+      }
+    \int_compare:nNnT { \tl_count:N \l_@@_odr_part_tl } = { 6 }
+      {
+        \exp_last_unbraced:NV \@@_odr_space_arrow:nnnnnn
+          \l_@@_odr_part_tl
+      }
+    \@@_odr_clear:
+  }
+\cs_new_protected:Npn \@@_odr_space_arrow:nnnnnn #1#2#3#4#5#6
+  {
+    \@@_s_set:nnnn { a } {#1} {#2} {#3}
+    \@@_s_set:nnnn { b } {#4} {#5} {#6}
+    \@@_sw_segment:nnn { vector } { a } { b }
   }
 % The axes of this graph have units of their own.
 \cs_new_protected:Npn \@@_odr_open:

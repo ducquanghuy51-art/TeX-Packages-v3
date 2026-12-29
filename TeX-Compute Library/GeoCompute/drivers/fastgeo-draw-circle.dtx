@@ -36,6 +36,7 @@
   {
     \@@_view_setup:
     \@@_view_self:
+    \@@_view_parts:n { center , radius , points }
     \str_if_eq:VnTF \l_@@_ob_type_tl { SpaceCircle }
       { \@@_sw_run:n { \@@_sw_show: } } { \@@_cdr_flat: }
   }
@@ -59,9 +60,11 @@
     \str_if_eq:VnT \l_@@_view_tl { true }
       { \@@_cdr_circle:n { plot.region } }
     \@@_cdr_circle:n { curve }
-    \bool_if:NF \l_@@_view_bare_bool { \@@_cdr_radius: }
-    \bool_if:NT \l_@@_view_label_bool { \@@_cdr_centre: }
-    \bool_if:NF \l_@@_view_bare_bool { \@@_cdr_points: }
+    \@@_view_part:nT { radius } { \@@_cdr_radius: }
+    \seq_if_empty:NTF \l_@@_view_part_seq
+      { \bool_if:NT \l_@@_view_label_bool { \@@_cdr_centre: } }
+      { \@@_view_extra:nT { center } { \@@_cdr_centre: } }
+    \@@_view_part:nT { points } { \@@_cdr_points: }
     \tc_draw_end:
   }
 \cs_new_protected:Npn \@@_cdr_circle:n #1
@@ -83,8 +86,11 @@
     \@@_view_name:nn { 1 }
       { \bool_if:NTF \l_@@_cdr_o_bool { O } { I } }
     \@@_view_dot:nn { \l_@@_cdr_x_fp } { \l_@@_cdr_y_fp }
-    \@@_view_tag:nnnnV { \l_@@_cdr_x_fp } { \l_@@_cdr_y_fp }
-      { - 0.7 } { - 0.8 } \l_@@_view_name_tl
+    \bool_if:NT \l_@@_view_label_bool
+      {
+        \@@_view_tag:nnnnV { \l_@@_cdr_x_fp } { \l_@@_cdr_y_fp }
+          { - 0.7 } { - 0.8 } \l_@@_view_name_tl
+      }
   }
 % The radius takes the first direction that keeps its length, written
 % above it, off the axes.

@@ -1,0 +1,48 @@
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage[draw]{fastgeo}
+\ExplSyntaxOn
+\tc_draw_trace:n { on }
+\ExplSyntaxOff
+\GeoSetup{ locale = en }
+\begin{document}
+\START
+\TEST{Perspective}{\par
+  \GeoDrawSolid{kind=box, sizes={3, 4, 3}, camera=perspective}\par
+  \GeoDrawSolid{kind=cylinder, center={(0, 0, 0)}, radius=2, height=4, camera={30, 20, 12}}\par
+  \GeoDrawSolid{kind=cone, center={(0, 0, 0)}, radius=2, height=4, camera={30, 20, 12}}\par
+  \GeoDrawSphere{center={(1, 0, 0)}, radius=2, camera={30, 20, 10}}\par
+}
+\TEST{Eye too near}{
+  \GeoSetup{ on-error = warning }
+  \GeoDrawSolid{kind=box, sizes={3, 4, 3}, camera={30, 20, 3}}\par
+}
+\TEST{Parts}{\par
+  \GeoDrawSolid{kind=tetrahedron, points={S = (0, 0, 4), A = (0, 0, 0), B = (4, 0, 0), C = (0, 4, 0)}, highlight=SBC}\par
+  \GeoDrawSolid{kind=box, sizes={3, 4, 2}, highlight={ABCD, {E, F, G, H}}}\par
+  \GeoDrawSolid{kind=cone, center={(0, 0, 0)}, radius=2, height=4, show=axis}\par
+  \GeoDrawSphere{center={(0, 0, 0)}, radius=2, show={center, equator}}\par
+  \GeoDrawCircle{meet={x^2 + y^2 + z^2 = 9, z = 1}, show={center, radius}}\par
+}
+\TEST{Wrong parts}{
+  \GeoSetup{ on-error = warning }
+  \GeoDrawSolid{kind=box, sizes={1, 1, 1}, highlight=ABX}\par
+  \GeoDrawSolid{kind=box, sizes={1, 1, 1}, show=edges}\par
+}
+\TEST{Axes of space in a figure}{\par
+  \begin{TCFigure}[axes]
+    \GeoDrawSolid{kind=box, sizes={3, 3, 3}, labels=true}
+    \GeoDrawPoint{id=M, coords={(1, 1, 4)}, labels=true}
+  \end{TCFigure}\par
+  \begin{TCFigure}[axes, axis-labels={u, v, w}, camera=isometric]
+    \GeoDrawSphere{center={(1, 1, 1)}, radius=1}
+  \end{TCFigure}\par
+}
+\TEST{Path in space}{\par
+  \GeoDrawLocus{point={(2cos(t), 2sin(t), t/pi)}, var=t, domain={[0, 4pi]}, steps=24, show=direction}\par
+}
+\END

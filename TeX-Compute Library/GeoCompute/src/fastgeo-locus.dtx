@@ -55,6 +55,7 @@
 \prop_new:N \l_@@_lc_type_prop
 \prop_new:N \l_@@_lc_code_prop
 \bool_new:N \g_@@_lc_ok_bool
+\bool_new:N \g_@@_lc_space_bool
 \seq_new:N \g_@@_lc_seq
 \int_new:N \l_@@_lc_n_int
 \fp_new:N \g_@@_lc_fp
@@ -237,18 +238,32 @@
   {
     \group_begin:
       \@@_lc_run:n {#1}
-      \tc_object_if_ok:T
-        { \exp_args:Ne \@@_ob_read:nn { \l_@@_lc_goal_tl } { Point } }
+      \tc_object_if_ok:T { \@@_lc_point: }
       \tc_object_if_ok:TF
         {
           \seq_gput_right:Ne \g_@@_lc_seq
             {
               { \seq_item:Nn \l_@@_ob_seq { 1 } }
               { \seq_item:Nn \l_@@_ob_seq { 2 } }
+              \bool_if:NT \g_@@_lc_space_bool
+                { { \seq_item:Nn \l_@@_ob_seq { 3 } } }
             }
         }
         { \seq_gput_right:Nn \g_@@_lc_seq { } }
     \group_end:
+  }
+% A point with three coordinates makes the whole path one in space.
+\cs_new_protected:Npn \@@_lc_point:
+  {
+    \bool_set_false:N \l_@@_sp_bool
+    \tl_set:Ne \l_@@_sp_tl { \l_@@_lc_goal_tl }
+    \@@_sp_look:
+    \bool_if:NTF \l_@@_sp_bool
+      {
+        \bool_gset_true:N \g_@@_lc_space_bool
+        \exp_args:Ne \@@_sp_read:nn { \l_@@_lc_goal_tl } { SpacePoint }
+      }
+      { \exp_args:Ne \@@_ob_read:nn { \l_@@_lc_goal_tl } { Point } }
   }
 % The size at one value, with the sign that turns the search for the
 % smallest into one for the largest.
@@ -328,6 +343,7 @@
 \cs_new_protected:Npn \@@_lc_trace:
   {
     \seq_gclear:N \g_@@_lc_seq
+    \bool_gset_false:N \g_@@_lc_space_bool
     \tc_object_inner:n
       {
         \int_step_inline:nnn { 0 } { \l_@@_lc_n_int }
@@ -338,10 +354,28 @@
     \seq_set_eq:NN \l_@@_pt_seq \g_@@_lc_seq
     \seq_remove_all:Nn \l_@@_pt_seq { }
     \int_compare:nNnTF { \seq_count:N \l_@@_pt_seq } > { 1 }
-      { \@@_put_points:nnN { points } { Polygon } \l_@@_pt_seq }
+      {
+        \bool_if:NTF \g_@@_lc_space_bool
+          { \@@_lc_space: }
+          { \@@_put_points:nnN { points } { Polygon } \l_@@_pt_seq }
+      }
       {
         \tc_object_fail:ne { no-solution } { \tc_object_item:n { point } }
       }
+  }
+\cs_new_protected:Npn \@@_lc_space:
+  {
+    \bool_gset_true:N \g_@@_sp_used_bool
+    \tc_object_put:nn { _space } { true }
+    \seq_clear:N \l_@@_lc_part_seq
+    \seq_map_inline:Nn \l_@@_pt_seq
+      {
+        \@@_s_set:nnnn { t } ##1
+        \seq_put_right:Ne \l_@@_lc_part_seq { \@@_s_triple:n { t } }
+      }
+    \tc_object_put:ne { points } { \seq_use:Nn \l_@@_lc_part_seq { , ~ } }
+    \tc_object_put:ne { _geom-points }
+      { { SpaceFace } \seq_map_function:NN \l_@@_pt_seq \use:n }
   }
 %    \end{macrocode}
 %

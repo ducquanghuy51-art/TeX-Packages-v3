@@ -41,6 +41,18 @@
 %   side if a stroke is in its way. Not expandable.
 % \end{function}
 %
+% \begin{variable}{\g_tc_draw_axes_tl}
+%   Code that draws the axes of a \texttt{TCFigure} in place of the flat
+%   ones. An object sets it while the figure is measured.
+% \end{variable}
+%
+% \begin{function}[EXP]{\tc_draw_axis_name:n}
+%   \begin{syntax}
+%     \cs{tc_draw_axis_name:n} \Arg{number}
+%   \end{syntax}
+%   The item of |axis-labels| with this number. Expandable.
+% \end{function}
+%
 % \begin{function}{\tc_draw_window:NNNN}
 %   \begin{syntax}
 %     \cs{tc_draw_window:NNNN} \meta{xmin} \meta{xmax} \meta{ymin} \meta{ymax}
@@ -64,6 +76,9 @@
 \fp_new:N \l_@@_fig_gap_fp
 \box_new:N \l_@@_fig_box
 \tl_new:N \l_@@_fig_window_tl
+\tl_new:N \g_tc_draw_axes_tl
+\cs_new:Npn \tc_draw_axis_name:n #1
+  { \clist_item:Nn \l_@@_frame_names_tl {#1} }
 \tl_new:N \l_@@_fig_grid_tl
 \tl_new:N \l_@@_fig_axes_tl
 \tl_new:N \l_@@_fig_padding_tl
@@ -107,8 +122,10 @@
         ! \tl_if_empty_p:N \l_@@_fig_window_tl ||
         ! \seq_if_empty_p:N \l_@@_frame_fit_seq
       }
-    \tl_if_empty:NT \l_@@_fig_window_tl
+    \tl_gclear:N \g_tc_draw_axes_tl
+    \tl_if_empty:NTF \l_@@_fig_window_tl
       { \@@_fig_measure: \@@_fig_window: }
+      { \str_if_eq:VnT \l_@@_fig_axes_tl { true } { \@@_fig_measure: } }
     \@@_frame_limit:
     \@@_fig_draw:
   }
@@ -234,8 +251,12 @@
         { auto } { \tc_draw_grid:n { auto } }
       }
       { \exp_args:NV \tc_draw_grid:n \l_@@_fig_grid_tl }
-    \str_if_eq:VnT \l_@@_fig_axes_tl { true } { \tc_draw_axes:n { xy } }
+    \bool_lazy_and:nnT
+      { \str_if_eq_p:Vn \l_@@_fig_axes_tl { true } }
+      { \tl_if_empty_p:N \g_tc_draw_axes_tl }
+      { \tc_draw_axes:n { xy } }
     \bool_set_true:N \l_@@_fig_bool
+    \tl_use:N \g_tc_draw_axes_tl
     \@@_fig_points:
     \@@_frame_body:n { \l_@@_fig_body_tl }
     \bool_set_false:N \l_@@_fig_bool

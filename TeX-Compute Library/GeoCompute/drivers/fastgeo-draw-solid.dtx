@@ -39,6 +39,7 @@
 \cs_new_protected:Npn \@@_sw_polyhedron:
   {
     \@@_sw_vertices:
+    \seq_map_function:NN \l_@@_sw_light_seq \@@_sw_light:n
     \tl_clear:N \l_@@_sw_shown_tl
     \seq_clear:N \l_@@_sw_edge_seq
     \tl_map_function:NN \l_@@_sw_faces_tl \@@_sw_face:n
@@ -49,10 +50,11 @@
 \cs_new_protected:Npn \@@_sw_face:n #1
   {
     \@@_so_load:n {#1}
+    \@@_sw_sight:n { m }
     \@@_s_each:nn { v } { ##1 { m } - ##1 { w } }
     \fp_set:Nn \l_@@_sw_t_fp
       {
-        \@@_s_dot:nn { n } { eye } * sign ( \@@_s_dot:nn { n } { v } )
+        \@@_s_dot:nn { n } { see } * sign ( \@@_s_dot:nn { n } { v } )
         / \@@_s_size:n { n }
       }
     \seq_set_from_clist:Nn \l_@@_sw_part_seq {#1}
@@ -73,6 +75,79 @@
         \@@_sw_path:n {#1}
         \tc_draw_polygon:ne { plot.region } { \l_@@_sw_tl }
       }
+  }
+% The faces of |highlight| are coloured first, also those behind. A face
+% is given by its vertices, as |SAB| or |{S, A, B}|.
+\seq_new:N \l_@@_sw_light_seq
+\seq_new:N \l_@@_sw_word_seq
+\tl_new:N \l_@@_sw_light_tl
+\tl_new:N \l_@@_sw_word_tl
+\cs_new_protected:Npn \@@_sw_light_read:
+  {
+    \tc_key_get:nN { highlight } \l_@@_sw_light_tl
+    \seq_set_from_clist:NV \l_@@_sw_light_seq \l_@@_sw_light_tl
+  }
+\cs_new_protected:Npn \@@_sw_light:n #1
+  {
+    \tl_clear:N \l_@@_sw_light_tl
+    \tl_map_inline:Nn \l_@@_sw_faces_tl
+      {
+        \@@_sw_word:n {##1}
+        \@@_sw_if_word:nT {#1}
+          {
+            \tl_set:Nn \l_@@_sw_light_tl {##1}
+            \tl_map_break:
+          }
+      }
+    \tl_if_empty:NTF \l_@@_sw_light_tl
+      {
+        \bool_if:NT \l_@@_sw_measure_bool
+          { \tc_object_fail:nnn { bad-input } {#1} { highlight } }
+      }
+      {
+        \bool_if:NF \l_@@_sw_measure_bool
+          {
+            \exp_args:NV \@@_sw_path:n \l_@@_sw_light_tl
+            \tc_draw_polygon:ne { region.highlight } { \l_@@_sw_tl }
+          }
+      }
+  }
+% The names of the vertices of a face, in one row.
+\cs_new_protected:Npn \@@_sw_word:n #1
+  {
+    \seq_clear:N \l_@@_sw_word_seq
+    \clist_map_inline:nn {#1}
+      {
+        \tl_set:Ne \l_@@_sw_word_tl { \tl_item:Nn \l_@@_ob_names_tl {##1} }
+        \seq_if_empty:NF \l_@@_view_label_seq
+          {
+            \tl_set:Ne \l_@@_sw_word_tl
+              { \seq_item:Nn \l_@@_view_label_seq {##1} }
+          }
+        \tl_if_empty:NT \l_@@_sw_word_tl
+          { \tl_set:Ne \l_@@_sw_word_tl { \int_to_Alph:n {##1} } }
+        \seq_put_right:Ne \l_@@_sw_word_seq
+          { \tl_to_str:N \l_@@_sw_word_tl }
+      }
+  }
+% The row must hold each name once, in any order, and nothing else.
+\prg_new_protected_conditional:Npnn \@@_sw_if_word:n #1 { T }
+  {
+    \tl_set:Ne \l_@@_sw_word_tl { \tl_to_str:n {#1} }
+    \seq_sort:Nn \l_@@_sw_word_seq
+      {
+        \int_compare:nNnTF { \str_count:n {##1} } < { \str_count:n {##2} }
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+    \seq_map_inline:Nn \l_@@_sw_word_seq
+      {
+        \tl_if_in:NnTF \l_@@_sw_word_tl {##1}
+          { \tl_replace_once:Nnn \l_@@_sw_word_tl {##1} { , } }
+          { \tl_set:Nn \l_@@_sw_word_tl { ? } \seq_map_break: }
+      }
+    \tl_remove_all:Nn \l_@@_sw_word_tl { , }
+    \tl_if_blank:VTF \l_@@_sw_word_tl
+      { \prg_return_true: } { \prg_return_false: }
   }
 % Each edge is written with the smaller number first.
 \cs_new_protected:Npn \@@_sw_edges:N #1
@@ -178,14 +253,22 @@
     \@@_s_take:nn { h } { 3 }
     \@@_s_each:nn { w } { ##1 { h } - ##1 { o } }
     \@@_sw_round_basis:
-    \fp_set:Nn \l_@@_sw_b_fp { \@@_s_dot:nn { ec } { eye } }
-    \fp_zero:N \l_@@_sw_a_fp
+    \fp_set:Nn \l_@@_sw_b_fp { \@@_s_dot:nn { ec } { see } }
+    \fp_set:Nn \l_@@_sw_a_fp
+      {
+        \bool_if:NTF \l_@@_sw_far_bool
+          { \l_@@_sw_r_fp / max ( 1e-9 , \@@_s_dot:nn { eb } { see } ) }
+          { 0 }
+      }
+    \fp_set:Nn \l_@@_sw_t_fp { max ( 1e-9 , \@@_s_dot:nn { eb } { see } ) }
+    \@@_sw_sight:n { h }
+    \fp_set:Nn \l_@@_sw_c_fp { \@@_s_dot:nn { ec } { see } }
     \str_if_eq:VnT \l_@@_ob_type_tl { Cone }
       {
         \fp_set:Nn \l_@@_sw_a_fp
           {
-            - \l_@@_sw_r_fp * \l_@@_sw_b_fp / \@@_s_size:n { w }
-            / max ( 1e-9 , \@@_s_dot:nn { eb } { eye } )
+            - \l_@@_sw_r_fp * \l_@@_sw_c_fp / \@@_s_size:n { w }
+            / \l_@@_sw_t_fp
           }
       }
     \fp_compare:nNnTF { abs ( \l_@@_sw_a_fp ) } < { 1 }
@@ -205,14 +288,26 @@
     \@@_s_take:nn { w } { 4 }
     \@@_sw_round_basis:
     \@@_sw_arc:nnnn { curve } { o } { 0 } { 180 }
-    \@@_sw_arc:nnnn { plot.asymptote } { o } { 180 } { 360 }
-    \@@_sw_dot:n { o }
-    \@@_sw_name:nnnnn { 0 } { o } { 0 } { -0.8 } { }
+    \fp_compare:nNnTF { \@@_s_size:n { na } } > { 1e-9 }
+      { \@@_sw_arc:nnnn { plot.asymptote } { o } { 180 } { 360 } }
+      { \@@_sw_arc:nnnn { curve } { o } { 180 } { 360 } }
+    \seq_if_empty:NTF \l_@@_view_part_seq { \use:n }
+      { \@@_view_extra:nT { center } }
+      {
+        \@@_sw_dot:n { o }
+        \@@_sw_name:nnnnn { 0 } { o } { 0 } { -0.8 } { }
+      }
+    \@@_view_extra:nT { radius }
+      {
+        \@@_s_each:nn { a } { ##1 { o } + \l_@@_sw_r_fp * ##1 { ea } }
+        \@@_sw_segment:nnn { line } { o } { a }
+      }
   }
 \cs_new_protected:Npn \@@_sw_round_basis:
   {
     \@@_sw_basis:n { w }
-    \@@_s_cross:nnn { na } { eye } { ec }
+    \@@_sw_sight:n { o }
+    \@@_s_cross:nnn { na } { see } { ec }
     \fp_compare:nNnT { \@@_s_size:n { na } } > { 1e-9 }
       {
         \@@_s_unit:n { na }
@@ -255,16 +350,17 @@
     \str_if_eq:VnTF \l_@@_ob_type_tl { Cylinder }
       {
         \@@_sw_arc:nnnn { curve } { h } { 0 } { 180 }
-        \fp_compare:nNnTF \l_@@_sw_b_fp > { -1e-9 }
+        \fp_compare:nNnTF \l_@@_sw_c_fp > { -1e-9 }
           { \@@_sw_arc:nnnn { curve } { h } { 180 } { 360 } }
           { \@@_sw_arc:nnnn { plot.asymptote } { h } { 180 } { 360 } }
         \@@_sw_dot:n { h }
       }
       { \@@_sw_dot:n { h } }
-    \bool_if:NF \l_@@_view_bare_bool
+    \@@_view_part:nT { axis }
+      { \@@_sw_segment:nnn { plot.asymptote } { o } { h } }
+    \@@_view_part:nT { radius }
       {
         \@@_s_each:nn { a } { ##1 { o } + \l_@@_sw_r_fp * ##1 { ea } }
-        \@@_sw_segment:nnn { plot.asymptote } { o } { h }
         \@@_sw_segment:nnn { plot.asymptote } { o } { a }
       }
   }
@@ -291,6 +387,8 @@
     \@@_view_setup:
     \@@_view_self:
     \tl_set:Ne \l_@@_sw_faces_tl { \tc_object_item:n { _faces } }
+    \@@_view_parts:n { axis , radius }
+    \@@_sw_light_read:
     \@@_sw_run:n { \@@_sw_show: }
   }
 % Whatever object was read.
@@ -337,6 +435,8 @@
   {
     \@@_view_setup:
     \seq_clear:N \l_@@_view_label_seq
+    \seq_clear:N \l_@@_view_part_seq
+    \seq_clear:N \l_@@_sw_light_seq
     \tl_set:Ne \l_@@_sw_faces_tl { \tc_object_item:n { _faces-image } }
     \@@_sw_run:n
       {

@@ -24,6 +24,7 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastgeo>
+\seq_new:N \l_@@_view_part_seq
 \clist_map_inline:nn { xa , xb , ya , yb , u , gap , ux , uy , vx , vy , n }
   { \fp_new:c { l_@@_view_ #1 _fp } }
 \bool_new:N \l_@@_view_first_bool
@@ -242,6 +243,29 @@
           \l_@@_view_label_tl
       }
   }
+% The key |show| lists the parts to add. Without it an object alone has the
+% parts of |\@@_view_part:nT|, but not those of |\@@_view_extra:nT|.
+\cs_new_protected:Npn \@@_view_parts:n #1
+  {
+    \tc_key_get:nN { show } \l_@@_view_tl
+    \seq_set_from_clist:NV \l_@@_view_part_seq \l_@@_view_tl
+    \seq_map_inline:Nn \l_@@_view_part_seq
+      {
+        \clist_if_in:nnF { none , #1 } {##1}
+          {
+            \tc_object_fail:nnnnn { tccore } { bad-choice } { show }
+              {##1} { none , #1 }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_view_part:nT #1#2
+  {
+    \seq_if_empty:NTF \l_@@_view_part_seq
+      { \bool_if:NF \l_@@_view_bare_bool {#2} }
+      { \@@_view_extra:nT {#1} {#2} }
+  }
+\cs_new_protected:Npn \@@_view_extra:nT #1#2
+  { \seq_if_in:NnT \l_@@_view_part_seq {#1} {#2} }
 % The inside is coloured if |fill| says so, or if the object is alone.
 \cs_new_protected:Npn \@@_view_if_fill:T #1
   {

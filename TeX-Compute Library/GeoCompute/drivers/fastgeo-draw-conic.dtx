@@ -34,6 +34,8 @@
   {
     \@@_view_setup:
     \@@_view_self:
+    \@@_view_parts:n
+      { axes , center , foci , vertices , directrices , asymptotes }
     \@@_ob_to_conic:
     \@@_view_start:
     \@@_ndr_room:
@@ -43,10 +45,31 @@
       { \int_compare_p:nNn \l_@@_cs_k_int = { 0 } }
       { \str_if_eq_p:Vn \l_@@_view_tl { true } }
       { \@@_ndr_curve:n { plot.region } }
-    \bool_if:NF \l_@@_view_bare_bool { \@@_ndr_axes: }
+    \seq_if_empty:NTF \l_@@_view_part_seq
+      { \bool_if:NF \l_@@_view_bare_bool { \@@_ndr_usual: } }
+      { \@@_ndr_lines: }
     \@@_ndr_curve:n { curve }
-    \bool_if:NT \l_@@_view_label_bool { \@@_ndr_points: }
+    \seq_if_empty:NTF \l_@@_view_part_seq
+      { \bool_if:NT \l_@@_view_label_bool { \@@_ndr_points: } }
+      { \@@_ndr_points: \@@_view_extra:nT { vertices } { \@@_ndr_tips: } }
     \tc_draw_end:
+  }
+% Alone, each kind has the lines that help to draw it.
+\cs_new_protected:Npn \@@_ndr_usual:
+  {
+    \int_case:nn \l_@@_cs_k_int
+      {
+        { 0 } { \@@_ndr_axes: }
+        { 1 } { \@@_ndr_asymptotes: }
+        { 2 } { \@@_ndr_directrices: }
+      }
+  }
+\cs_new_protected:Npn \@@_ndr_lines:
+  {
+    \@@_view_extra:nT { axes } { \@@_ndr_axes: }
+    \int_compare:nNnT \l_@@_cs_k_int = { 1 }
+      { \@@_view_extra:nT { asymptotes } { \@@_ndr_asymptotes: } }
+    \@@_view_extra:nT { directrices } { \@@_ndr_directrices: }
   }
 \cs_new_protected:Npn \@@_ndr_add:nn #1#2
   { \@@_view_add:nn { \@@_cs_px:nn {#1} {#2} } { \@@_cs_py:nn {#1} {#2} } }
@@ -187,14 +210,45 @@
           }
         { 1 }
           {
-            \clist_map_inline:nn { 1 , -1 }
-              {
-                \@@_ndr_line:nnn { \l_@@_cs_q_fp }
-                  { ##1 * \l_@@_cs_p_fp } { 0 }
-              }
+            \@@_ndr_line:nnn { 0 } { 1 } { 0 }
+            \@@_ndr_line:nnn { 1 } { 0 } { 0 }
           }
-        { 2 } { \@@_ndr_line:nnn { 1 } { 0 } { - \l_@@_cs_p_fp / 2 } }
+        { 2 } { \@@_ndr_line:nnn { 0 } { 1 } { 0 } }
       }
+  }
+\cs_new_protected:Npn \@@_ndr_asymptotes:
+  {
+    \clist_map_inline:nn { 1 , -1 }
+      { \@@_ndr_line:nnn { \l_@@_cs_q_fp } { ##1 * \l_@@_cs_p_fp } { 0 } }
+  }
+% The directrices are square to the axis of the foci, at the square of the
+% half axis over the distance of a focus. A circle has none.
+\cs_new_protected:Npn \@@_ndr_directrices:
+  {
+    \@@_ndr_focal:
+    \int_compare:nNnTF \l_@@_cs_k_int = { 2 }
+      { \@@_ndr_line:nnn { 1 } { 0 } { - \l_@@_cs_p_fp / 2 } }
+      {
+        \fp_compare:nNnT \l_@@_ndr_c_fp > { 1e-6 * \l_@@_cs_p_fp }
+          {
+            \@@_ndr_if_tall:TF
+              { \@@_ndr_directrix:nnn { 0 } { 1 } { \l_@@_cs_q_fp } }
+              { \@@_ndr_directrix:nnn { 1 } { 0 } { \l_@@_cs_p_fp } }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ndr_directrix:nnn #1#2#3
+  {
+    \@@_ndr_line:nnn {#1} {#2} { #3 ^ 2 / \l_@@_ndr_c_fp }
+    \@@_ndr_line:nnn {#1} {#2} { - #3 ^ 2 / \l_@@_ndr_c_fp }
+  }
+% The foci of an ellipse are on the second axis if that one is longer.
+\prg_new_conditional:Npnn \@@_ndr_if_tall: { TF }
+  {
+    \bool_lazy_and:nnTF
+      { \int_compare_p:nNn \l_@@_cs_k_int = { 0 } }
+      { \fp_compare_p:nNn \l_@@_cs_p_fp < \l_@@_cs_q_fp }
+      { \prg_return_true: } { \prg_return_false: }
   }
 \cs_new_protected:Npn \@@_ndr_segment:nnnn #1#2#3#4
   {
@@ -219,10 +273,25 @@
           }
       }
   }
-% The names are those of the centre and of the foci.
-\cs_new_protected:Npn \@@_ndr_points:
+\cs_new_protected:Npn \@@_ndr_tips:
   {
-    \@@_ps_clear:
+    \int_compare:nNnTF \l_@@_cs_k_int = { 2 }
+      { \@@_ndr_dot:nn { 0 } { 0 } }
+      {
+        \@@_ndr_dot:nn { \l_@@_cs_p_fp } { 0 }
+        \@@_ndr_dot:nn { - \l_@@_cs_p_fp } { 0 }
+        \int_compare:nNnT \l_@@_cs_k_int = { 0 }
+          {
+            \@@_ndr_dot:nn { 0 } { \l_@@_cs_q_fp }
+            \@@_ndr_dot:nn { 0 } { - \l_@@_cs_q_fp }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ndr_dot:nn #1#2
+  { \@@_view_dot:nn { \@@_cs_px:nn {#1} {#2} } { \@@_cs_py:nn {#1} {#2} } }
+% The distance from the centre, or from the vertex, to a focus.
+\cs_new_protected:Npn \@@_ndr_focal:
+  {
     \int_case:nn \l_@@_cs_k_int
       {
         { 0 }
@@ -237,6 +306,12 @@
           }
         { 2 } { \fp_set:Nn \l_@@_ndr_c_fp { \l_@@_cs_p_fp / 2 } }
       }
+  }
+% The names are those of the centre and of the foci.
+\cs_new_protected:Npn \@@_ndr_points:
+  {
+    \@@_ps_clear:
+    \@@_ndr_focal:
     \int_compare:nNnTF \l_@@_cs_k_int = { 2 }
       {
         \@@_ndr_mark:nnnnnn { 0 } { 0 } { -0.8 } { 0.8 } { 1 } { I }
@@ -252,9 +327,7 @@
 % The letter leans to the centre, away from the curve.
 \cs_new_protected:Npn \@@_ndr_foci:
   {
-    \bool_lazy_and:nnTF
-      { \int_compare_p:nNn \l_@@_cs_k_int = { 0 } }
-      { \fp_compare_p:nNn \l_@@_cs_p_fp < \l_@@_cs_q_fp }
+    \@@_ndr_if_tall:TF
       {
         \@@_ndr_mark:nnnnnn { 0 } { - \l_@@_ndr_c_fp } { 0.9 } { 1 }
           { 2 } { F \sb {1} }
@@ -273,7 +346,21 @@
 % A dot, and its letter moved along the axes of the curve.
 \cs_new_protected:Npn \@@_ndr_mark:nnnnnn #1#2#3#4#5#6
   {
-    \@@_view_dot:nn { \@@_cs_px:nn {#1} {#2} } { \@@_cs_py:nn {#1} {#2} }
+    \seq_if_empty:NTF \l_@@_view_part_seq
+      { \use:n }
+      {
+        \int_compare:nNnTF {#5} = { 1 }
+          { \@@_view_extra:nT { center } }
+          { \@@_view_extra:nT { foci } }
+      }
+      {
+        \@@_ndr_dot:nn {#1} {#2}
+        \bool_if:NT \l_@@_view_label_bool
+          { \@@_ndr_name:nnnnnn {#1} {#2} {#3} {#4} {#5} {#6} }
+      }
+  }
+\cs_new_protected:Npn \@@_ndr_name:nnnnnn #1#2#3#4#5#6
+  {
     \@@_view_name:nn {#5} {#6}
     \@@_view_tag:nnnnV { \@@_cs_px:nn {#1} {#2} } { \@@_cs_py:nn {#1} {#2} }
       { (#3) * \l_@@_cs_u_fp - (#4) * \l_@@_cs_v_fp }

@@ -38,7 +38,7 @@ CORE_ROLES = {
     "node", "edge", "bar", "tree.node", "tree.edge", "text", "frame", "highlight", "accent",
     "area", "vertex", "curve.secondary", "plot.function", "plot.tangent", "plot.asymptote", "plot.region",
     "graph.node", "graph.edge", "graph.arc", "graph.edge.highlight", "graph.label",
-    "axis.label", "karnaugh.group",
+    "axis.label", "karnaugh.group", "region.highlight", "grid.minor",
 }
 
 FORBIDDEN_PRIMITIVES = re.compile(

@@ -110,23 +110,72 @@
 % \subsection{Ticks}
 %
 % One number is the step of both axes; two numbers are the step of $x$ and
-% the step of $y$. A step that gives more than 200 ticks is ignored.
+% the step of $y$. A step that gives more than 200 ticks is ignored. A
+% step with |pi| also writes the numbers as multiples of $\pi$.
 %    \begin{macrocode}
+\bool_new:N \l_@@_frame_pi_bool
+\tl_new:N \l_@@_frame_step_tl
+\int_new:N \l_@@_frame_pi_int
 \cs_new_protected:Npn \@@_frame_step:nNN #1#2#3
   {
+    \bool_set_false:N \l_@@_frame_pi_bool
     \str_case:VnF \l_@@_frame_ticks_tl
       { { } { } { true } { } { auto } { } { false } { } }
       {
         \seq_set_from_clist:NV \l_@@_frame_seq \l_@@_frame_ticks_tl
-        \fp_set:Nn \l_@@_draw_xb_fp
+        \tl_set:Ne \l_@@_frame_step_tl
           {
             \str_if_eq:nnTF {#1} { y }
               { \seq_item:Nn \l_@@_frame_seq { -1 } }
               { \seq_item:Nn \l_@@_frame_seq { 1 } }
           }
+        \tl_replace_all:Nnn \l_@@_frame_step_tl { \pi } { pi }
+        \fp_set:Nn \l_@@_draw_xb_fp { \l_@@_frame_step_tl }
         \fp_compare:nT { \l_@@_draw_xb_fp * 200 > #3 - #2 }
-          { \fp_set_eq:NN \l_@@_draw_step_fp \l_@@_draw_xb_fp }
+          {
+            \fp_set_eq:NN \l_@@_draw_step_fp \l_@@_draw_xb_fp
+            \exp_args:NNe \str_if_in:NnT \l_@@_frame_step_tl
+              { \tl_to_str:n { pi } }
+              { \bool_set_true:N \l_@@_frame_pi_bool }
+          }
       }
+  }
+% A number as a fraction of $\pi$: the denominator is the first one that
+% gives a whole number.
+\cs_new_protected:Npn \@@_frame_pi:n #1
+  {
+    \int_set:Nn \l_@@_frame_pi_int { 1 }
+    \bool_while_do:nn
+      {
+        \int_compare_p:nNn \l_@@_frame_pi_int < { 60 } &&
+        \fp_compare_p:n
+          {
+            abs ( \@@_frame_pi_top: - round ( \@@_frame_pi_top: ) ) > 1e-6
+          }
+      }
+      { \int_incr:N \l_@@_frame_pi_int }
+    \tl_set:Ne \l_@@_frame_text_tl
+      {
+        \exp_args:Ne \@@_frame_pi_text:n
+          { \fp_eval:n { round ( abs ( \@@_frame_pi_top: ) ) } }
+      }
+  }
+\cs_new:Npn \@@_frame_pi_top:
+  { ( \l_@@_draw_cur_fp * \l_@@_frame_pi_int / pi ) }
+\cs_new:Npn \@@_frame_pi_text:n #1
+  {
+    $ \fp_compare:nNnT \l_@@_draw_cur_fp < { 0 } { - }
+    \str_if_eq:nnTF {#1} { 0 } { 0 }
+      {
+        \int_compare:nNnTF \l_@@_frame_pi_int = { 1 }
+          { \str_if_eq:nnF {#1} { 1 } {#1} \exp_not:N \pi }
+          {
+            \exp_not:N \frac
+              { \str_if_eq:nnF {#1} { 1 } {#1} \exp_not:N \pi }
+              { \int_use:N \l_@@_frame_pi_int }
+          }
+      }
+    $
   }
 %    \end{macrocode}
 %
@@ -135,7 +184,10 @@
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_frame_close:
   {
-    \tl_if_empty:NF \l_@@_frame_names_tl { \@@_frame_names: }
+    \bool_lazy_or:nnF
+      { \tl_if_empty_p:N \l_@@_frame_names_tl }
+      { ! \tl_if_empty_p:N \g_tc_draw_axes_tl }
+      { \@@_frame_names: }
     \tl_if_empty:NF \l_@@_frame_title_tl
       {
         \@@_frame_node:nnnV { title } { south }

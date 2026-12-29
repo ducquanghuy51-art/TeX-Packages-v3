@@ -32,9 +32,12 @@ def solve(**k):
         raise Fail("bad-input")
     if "point" in k:
         found = [_at(f, a + (b - a) * i / (n or 60)) for i in range((n or 60) + 1)]
-        found = [complex(*z) for z in found if z is not None]
+        found = [z for z in found if z is not None]
         if len(found) < 2:
             raise Fail("no-solution")
+        if len(found[0]) == 3:
+            return NONE | {"points": ", ".join("(" + ",".join(map(fmt, z)) + ")" for z in found)}
+        found = [complex(*z) for z in found]
         return NONE | {"points": ",".join(map(pair, found))}
     out = dict(NONE)
     for sign, name in ((1, "max"), (-1, "min")):
@@ -74,6 +77,8 @@ EXAMPLES = [({k: v for k, v in EDGE[7].items()}, NONE | {"value": "9", "at": "3"
 
 
 def _some(kind, a, b, c):
+    if kind == 4:
+        return path(f"({a}cos(t), {b}sin(t), t/{a} + ({c}))", lambda t: (a * math.cos(t), b * math.sin(t), t / a + c), "[0, 2pi]", str(b + 2))
     if kind == 0:
         return path(f"({a}t, {b}t^2 + ({c}))", lambda t: (a * t, b * t * t + c), f"[{-b}, {a}]", str(a + 1))
     if kind == 1:
@@ -86,7 +91,7 @@ def _some(kind, a, b, c):
 def cases(rng, count):
     out = list(EDGE)
     while len(out) < count:
-        out.append(_some(len(out) % 4, rng.randint(1, 6), rng.randint(1, 6), rng.randint(-6, 6)))
+        out.append(_some(len(out) % 5, rng.randint(1, 6), rng.randint(1, 6), rng.randint(-6, 6)))
     return out
 
 
