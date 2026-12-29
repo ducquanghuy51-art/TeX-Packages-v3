@@ -274,6 +274,12 @@ SC["fastgraph", "Graph", "Hull"] = [
     _hu("Đường kính 5", [(0, 0), (4, 0), (4, 3), (1, 1), (0, 3)], [(0, 0), (4, 0), (4, 3), (0, 3)], [S((0, 0), (4, 3))], "show = diameter"),
     _hu("Tam giác tù: đường tròn có đường kính là cạnh dài", [(0, 0), (6, 0), (3, 1)], [(0, 0), (6, 0), (3, 1)], [C(3, 0, 3)], "show = circle"),
     _hu("Tam giác nhọn: đường tròn ngoại tiếp", [(0, 0), (6, 0), (3, 9), (3, 3)], [(0, 0), (6, 0), (3, 9)], [C(3, 4, 5)], "show = circle")]
+def _ti(cap, r, c, rest, items, draw=None): return (cap, f"rows={r}, cols={c}, {rest}", poly((0, 0), (c, 0), (c, r), (0, r)) + items) + ((draw,) if draw else ())
+SC["fastgraph", "Graph", "Tiling"] = [
+    _ti("Lát 3x4 bằng quân L3", 3, 4, "tile=L3", [S((0, 0), (0, 3))]),
+    _ti("Bàn cờ bỏ hai góc: 30 ô đen, 32 ô trắng", 8, 8, "tile=1x2, holes={(1,1), (8,8)}", [S((0, 7), (1, 8)), S((7, 0), (8, 1))], "view = chessboard"),
+    _ti("Lớp đường chéo cho quân 1x3", 5, 5, "tile=1x3, holes={(1,1)}", [T("0"), T("1"), T("2")], "view = diagonal"),
+    _ti("Lũy thừa căn bậc ba của đơn vị", 4, 4, "tile=1x3, holes={(1,1)}", [S((0, 3), (1, 4))], "view = complex-roots")]
 # ---------------------------------------------------------------- LinAlgCompute
 SC["fastlinalg", "LP", "System"] = [
     ("Cắt nhau tại (1; -2)", "eq={3x + 2y = -1, x - 4y = 9}, vars={x, y}", [line(3, 2, -1), line(1, -4, 9), P(1, -2), AX]),

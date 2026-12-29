@@ -203,6 +203,66 @@
   {
     method
   }
+\tc_object_choices:nnn { Tiling } { method }
+  {
+    auto, chessboard, complex-roots, none
+  }
+\tc_object_choices:nnn { Tiling } { view }
+  {
+    placement, chessboard, diagonal, complex-roots
+  }
+\tc_object_declare:nnn { Tiling }
+  {
+    exists, placement, invariant, cells, black, white,
+    invariant-sum, reason
+   }
+  { placement }
+\tc_command_new:nnn { GraphDefineTiling }
+  {
+    id!, rows!, cols!, tile!, holes, method, locale,
+    on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Tiling } { define }
+      { GraphDefineTiling } { rows, cols, tile, holes, method }
+    \fastgraph_tiling_define:
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GraphSolveTiling }
+  {
+    id!, rows, cols, tile, holes, method, limit, locale,
+    on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Tiling } { solve }
+      { GraphSolveTiling } { rows, cols, tile, holes, method }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n { rows, cols, tile }
+        \tc_object_if_ok:T { \fastgraph_tiling_define: }
+      }
+    \tc_object_if_ok:T { \fastgraph_tiling_solve: }
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GraphDrawTiling }
+  { id! , theme , style , view , locale , on-error , preset }
+  {
+    \tc_object_begin:nnnn { Tiling } { draw } { GraphDrawTiling } { }
+    \tc_object_if_ok:T { \tc_draw_scope:n { \fastgraph_tiling_draw: } }
+    \tc_object_commit:
+  }
+\tc_command_own:nn { GraphDefineTiling }
+  {
+    method, view, rows, cols, tile, holes
+  }
+\tc_command_own:nn { GraphSolveTiling }
+  {
+    method, view, rows, cols, tile, holes
+  }
+\tc_command_own:nn { GraphDrawTiling }
+  {
+    method, view, rows, cols, tile, holes
+  }
 \tc_object_forms:nnn { Farey } {  }
   {
     { {order} {order} {depth} }

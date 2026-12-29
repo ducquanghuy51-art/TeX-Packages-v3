@@ -11,7 +11,7 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | fastfunc | xong, đã duyệt và gộp vào main |
 | faststat | xong, đã duyệt và gộp vào main |
 | fastprob | xong, đã duyệt và gộp vào main |
-| fastgraph | đang viết 13 đối tượng: xong Farey, Lattice; Hull đang kiểm tra |
+| fastgraph | đang viết 13 đối tượng: xong Farey, Lattice, Hull; Tiling đang kiểm tra |
 | fastlinalg | chưa bắt đầu |
 | fastseq | chưa bắt đầu |
 | fastset | chưa bắt đầu |
@@ -309,10 +309,10 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | Nhóm | Đã có | Chưa có |
 | :--- | :--- | :--- |
 | Kiểu nhập (0/1) | không | `board` |
-| Trường kết quả (0/8) | không | `exists`, `placement`, `invariant`, `cells`, `black`, `white`, `invariant-sum`, `reason` |
-| Giá trị của method (0/4) | không | `auto`, `chessboard`, `complex-roots`, `none` |
-| Giá trị của view (0/4) | không | `chessboard`, `complex-roots`, `diagonal`, `placement` |
-| Khóa vẽ (0/1) | không | `view` |
+| Trường kết quả (8/8) | `exists`, `placement`, `invariant`, `cells`, `black`, `white`, `invariant-sum`, `reason` | không |
+| Giá trị của method (4/4) | `auto`, `chessboard`, `complex-roots`, `none` | không |
+| Giá trị của view (4/4) | `chessboard`, `complex-roots`, `diagonal`, `placement` | không |
+| Khóa vẽ (1/1) | `view` | không |
 
 ## `Prob…Count`
 

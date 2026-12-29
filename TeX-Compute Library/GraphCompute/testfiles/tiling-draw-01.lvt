@@ -1,0 +1,36 @@
+% T1: Tiling draw; messages raised here: not-solved
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage[draw]{fastgraph}
+\ExplSyntaxOn
+\tc_draw_trace:n { on }
+\ExplSyntaxOff
+\GraphSetup{ locale = en }
+\begin{document}
+\START
+\TEST{tiling-draw-basic}{
+  \par
+  \GraphSolveTiling{ id = h1, rows = 3, cols = 4, tile = L3 }
+  \GraphDrawTiling{ id = h1 }
+  \par
+  \GraphSolveTiling{ id = h2, rows = 3, cols = 3, tile = 1x2, holes = {(1,2)} }
+  \GraphDrawTiling{ id = h2, view = chessboard }
+  \par
+  \GraphSolveTiling{ id = h3, rows = 4, cols = 4, tile = 1x3, holes = {(1,1)} }
+  \GraphDrawTiling{ id = h3 }
+  \par
+  \GraphDrawTiling{ id = h3, view = diagonal }
+  \par
+  \GraphDrawTiling{ id = h3, view = complex-roots }
+  \par
+}
+\TEST{tiling-draw-not-solved}{
+  \GraphSetup{ on-error = warning }
+  \GraphDefineTiling{ id = p2, rows = 3, cols = 4, tile = L3 }
+  \GraphDrawTiling{ id = p2 }
+}
+\END

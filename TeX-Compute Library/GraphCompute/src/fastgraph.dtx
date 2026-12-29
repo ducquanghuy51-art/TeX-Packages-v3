@@ -10,11 +10,14 @@
 \DocInput{fastgraph-msg.dtx}
 \DocInput{fastgraph-common.dtx}
 \DocInput{fastgraph-measure.dtx}
+\DocInput{fastgraph-roots.dtx}
+\DocInput{fastgraph-cover.dtx}
 \DocInput{fastgraph-graph.dtx}
 \DocInput{fastgraph-path.dtx}
 \DocInput{fastgraph-tree.dtx}
 \DocInput{fastgraph-lattice.dtx}
 \DocInput{fastgraph-hull.dtx}
+\DocInput{fastgraph-tiling.dtx}
 \DocInput{fastgraph-farey.dtx}
 \DocInput{fastgraph-api.dtx}
 \DocInput{fastgraph-draw.dtx}
@@ -23,6 +26,7 @@
 \DocInput{fastgraph-draw-tree.dtx}
 \DocInput{fastgraph-draw-lattice.dtx}
 \DocInput{fastgraph-draw-hull.dtx}
+\DocInput{fastgraph-draw-tiling.dtx}
 \end{document}
 %</driver>
 % \fi
@@ -58,6 +62,9 @@
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{4.0cm}@{}}
 % Command & Group & Keys \\
 % \cs{GraphDrawHull} & N5 & id!, theme, style, show, locale, on-error, preset \\
+% \cs{GraphDefineTiling} & N2 & id!, rows!, cols!, tile!, holes, method, locale, on-error, preset \\
+% \cs{GraphSolveTiling} & N3 & id!, rows, cols, tile, holes, method, limit, locale, on-error, preset \\
+% \cs{GraphDrawTiling} & N5 & id!, theme, style, view, locale, on-error, preset \\
 % \cs{GraphDefineFarey} & N2 & id!, order, depth, coins, locale, on-error, preset \\
 % \cs{GraphSolveFarey} & N3 & id!, order, depth, coins, limit, locale, on-error, preset \\
 % \end{tabular}}\par\medskip
@@ -66,10 +73,12 @@
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
 % Key & Type & Default & Meaning \\
 % coins & list<int> &  & Các loại đồng xu của bài toán Frobenius, số nguyên dương \\
+% cols & int &  & Số cột của bảng, từ 1 đến 12 \\
 % depth & text &  & Số tầng của cây Stern–Brocot, từ 1 đến 6 \\
 % directed & bool & false & Đồ thị có hướng hay vô hướng \\
 % edges & list<text> &  & Danh sách cạnh của đồ thị \\
 % graph & text &  & Đặc tả hoặc tên đồ thị \\
+% holes & text &  & Các ô bỏ đi, mỗi ô ghi (hàng, cột); hàng đếm từ trên xuống \\
 % id & id &  & Tên đối tượng \\
 % limit & int &  & Nâng giới hạn đầu vào có chủ ý (theo đối tượng) \\
 % locale & choice & vi & Ngôn ngữ hiển thị và thông báo \\
@@ -78,12 +87,19 @@
 % order & text &  & Cấp của đạo hàm, bậc của đa thức Taylor, hoặc cấp của dãy Farey \\
 % points & list<point> &  & Danh sách điểm cần kiểm tra \\
 % preset & text &  & Tên bộ thiết lập khóa đặt trước \\
+% rows & int &  & Số hàng của bảng, từ 1 đến 12 \\
 % show & text &  & Các phần vẽ thêm, thay cho phần mặc định của đối tượng; none thì không vẽ phần nào \\
 % source & text &  & Đỉnh xuất phát \\
 % style & map<text> &  & Ghi đè kiểu theo vai trò: {vai-trò = {khóa TikZ}} \\
 % target-node & text &  & Đỉnh đích \\
+% \end{tabular}}\par\medskip
+%
+% {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
+% Key & Type & Default & Meaning \\
 % theme & text &  & Tên theme dùng khi vẽ \\
+% tile & text &  & Hình của quân lát: 1x2, 1x3, 2x3… hoặc L3, L4, S4, T4 \\
 % vertices & list<text> &  & Danh sách đỉnh của đồ thị \\
+% view & choice &  & Kiểu hình hoặc bảng; mỗi đối tượng có danh sách riêng \\
 % \end{tabular}}\par\medskip
 %
 % \section{Fields}
@@ -150,6 +166,19 @@
 % steps & text & \cs{GraphSolveHull} \\
 % \end{tabular}}
 %
+% \subsection*{Tiling}
+% {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
+% Field & Type & Written by \\
+% exists & bool & \cs{GraphSolveTiling} \\
+% placement & text & \cs{GraphSolveTiling} \\
+% invariant & text & \cs{GraphSolveTiling} \\
+% cells & int & \cs{GraphSolveTiling} \\
+% black & int & \cs{GraphSolveTiling} \\
+% white & int & \cs{GraphSolveTiling} \\
+% invariant-sum & text & \cs{GraphSolveTiling} \\
+% reason & text & \cs{GraphSolveTiling} \\
+% \end{tabular}}
+%
 % \subsection*{Farey}
 % {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
 % Field & Type & Written by \\
@@ -192,11 +221,14 @@
 \file_input:n { fastgraph-msg.code.tex }
 \file_input:n { fastgraph-common.code.tex }
 \file_input:n { fastgraph-measure.code.tex }
+\file_input:n { fastgraph-roots.code.tex }
+\file_input:n { fastgraph-cover.code.tex }
 \file_input:n { fastgraph-graph.code.tex }
 \file_input:n { fastgraph-path.code.tex }
 \file_input:n { fastgraph-tree.code.tex }
 \file_input:n { fastgraph-lattice.code.tex }
 \file_input:n { fastgraph-hull.code.tex }
+\file_input:n { fastgraph-tiling.code.tex }
 \file_input:n { fastgraph-farey.code.tex }
 \file_input:n { fastgraph-api.code.tex }
 \bool_if:NT \g_@@_draw_bool

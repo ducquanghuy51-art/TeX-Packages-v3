@@ -1,0 +1,39 @@
+% T1: Tiling; messages raised here: bad-input
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage{fastgraph}
+\GraphSetup{ locale = en }
+\begin{document}
+\START
+\TEST{tiling-fields}{
+  \GraphDefineTiling{ id = s1, rows = 8, cols = 8, tile = 1x2, holes = {(1,1), (8,8)} }
+  \GraphSolveTiling{ id = s1 }
+  \TYPE{exists=\GraphVal{s1.exists}}
+  \TYPE{placement=\GraphVal{s1.placement}}
+  \TYPE{invariant=\GraphVal{s1.invariant}}
+  \TYPE{cells=\GraphVal{s1.cells}}
+  \TYPE{black=\GraphVal{s1.black}}
+  \TYPE{white=\GraphVal{s1.white}}
+  \TYPE{invariant-sum=\GraphVal{s1.invariant-sum}}
+  \TYPE{reason=\GraphVal{s1.reason}}
+  \GraphSolveTiling{ id = s2, rows = 5, cols = 5, tile = L3, holes = {(3,3)} }
+  \GraphShow{ id = s2 }
+  \GraphSolveTiling{ id = s3, rows = 5, cols = 5, tile = 1x3, holes = {(1,2)} }
+  \GraphShow{ id = s3 }
+  \GraphSolveTiling{ id = s4, rows = 6, cols = 6, tile = T4 }
+  \GraphShow{ id = s4 }
+  \GraphSolveTiling{ id = s5, rows = 12, cols = 12, tile = 1x5, holes = {(1,1), (1,3), (1,5), (12,12)}, method = none }
+  \GraphShow{ id = s5 }
+}
+\TEST{tiling-errors}{
+  \GraphSetup{ on-error = warning }
+  \GraphSolveTiling{ id = e1, rows = 13, cols = 4, tile = 1x2 }
+  \GraphSolveTiling{ id = e2, rows = 4, cols = 4, tile = L5 }
+  \GraphSolveTiling{ id = e3, rows = 4, cols = 4, tile = 1x2, holes = {(5,1)} }
+  \GraphSolveTiling{ id = e4, rows = 4, cols = 4, tile = 1x2, holes = {(1,1), (1,1)} }
+}
+\END

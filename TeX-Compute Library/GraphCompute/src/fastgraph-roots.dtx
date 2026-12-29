@@ -1,0 +1,145 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Roots of unity on a board}
+%
+% The invariant |complex-roots| of \cs{fastgraph_tiling_solve:}. The sum is
+% exact for the orders 2, 3, 4 and 6 and a decimal for the others.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Roots of unity on a board}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\fp_new:N \l_@@_ti_re_fp
+\fp_new:N \l_@@_ti_im_fp
+% Write $w^{r+c}$ in the squares, where $w$ is a root of unity whose order
+% is the longer side of the rectangle: the sum under a tile is zero. The
+% same holds for $w^{r-c}$.
+\cs_new_protected:Npn \@@_ti_roots:
+  {
+    \int_compare:nNnTF \l_@@_ti_long_int < { 2 }
+      { \tc_x_put_none:n { invariant-sum } }
+      {
+        \@@_ti_classes:n { ##1 + ##2 - 2 }
+        \@@_ti_if_sum:F { \@@_ti_classes:n { ##1 - ##2 } }
+        \@@_ti_sum:
+        \@@_ti_if_use:nT { complex-roots }
+          {
+            \@@_ti_if_sum:T
+              { \@@_ti_forbid:nn { complex-roots } { \@@_ti_classes_text: } }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ti_classes:n #1
+  {
+    \intarray_gzero:N \g_@@_ti_class_intarray
+    \@@_ti_each:n
+      {
+        \int_set:Nn \l_@@_ti_at_int
+          { \int_mod:nn { #1 + 12 * \l_@@_ti_long_int } \l_@@_ti_long_int + 1 }
+        \intarray_gset:Nnn \g_@@_ti_class_intarray \l_@@_ti_at_int
+          { \@@_ti_class:n \l_@@_ti_at_int + 1 }
+      }
+    \fp_zero:N \l_@@_ti_re_fp
+    \fp_zero:N \l_@@_ti_im_fp
+    \int_step_inline:nn \l_@@_ti_long_int
+      {
+        \fp_add:Nn \l_@@_ti_re_fp
+          {
+            \@@_ti_class:n {##1}
+            * cosd( 360 * ( ##1 - 1 ) / \l_@@_ti_long_int )
+          }
+        \fp_add:Nn \l_@@_ti_im_fp
+          {
+            \@@_ti_class:n {##1}
+            * sind( 360 * ( ##1 - 1 ) / \l_@@_ti_long_int )
+          }
+      }
+  }
+\cs_new:Npn \@@_ti_class:n #1
+  { \intarray_item:Nn \g_@@_ti_class_intarray {#1} }
+\prg_new_protected_conditional:Npnn \@@_ti_if_sum: { T , F }
+  {
+    \fp_compare:nNnTF { abs( \l_@@_ti_re_fp ) + abs( \l_@@_ti_im_fp ) }
+      > { 1e-9 }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_new:Npn \@@_ti_classes_text:
+  {
+    \@@_ti_class:n { 1 }
+    \int_step_function:nnN { 2 } \l_@@_ti_long_int \@@_ti_class_text:n
+    \c_space_tl != ~ 0
+  }
+\cs_new:Npn \@@_ti_class_text:n #1
+  {
+    \c_space_tl + ~ \@@_ti_class:n {#1} *w
+    \int_compare:nNnT {#1} > { 2 } { \c_circumflex_str \int_eval:n { #1 - 1 } }
+  }
+% For the orders 2, 3, 4, 6 twice the real part is a whole number, and
+% twice the imaginary part is one, times $\sqrt3$ for 3 and 6.
+\cs_new_protected:Npn \@@_ti_sum:
+  {
+    \clist_if_in:nVTF { 2 , 3 , 4 , 6 } \l_@@_ti_long_int
+      {
+        \tl_set:Ne \l_@@_ti_real_tl
+          { \tc_x_rat:nn { \fp_eval:n { round( 2 * \l_@@_ti_re_fp ) } } { 2 } }
+        \int_if_zero:nTF { \int_mod:nn \l_@@_ti_long_int { 3 } }
+          {
+            \tl_set:Ne \l_@@_ti_imag_tl
+              {
+                \tc_x_mul:nn
+                  {
+                    \tc_x_rat:nn
+                      { \fp_eval:n { round( 2*\l_@@_ti_im_fp / sqrt(3) ) } }
+                      { 2 }
+                  }
+                  { \tc_tree_fn:nn { sqrt } { {n}{3}{1} } }
+              }
+          }
+          {
+            \tl_set:Ne \l_@@_ti_imag_tl
+              { \tc_x_int:n { \fp_eval:n { round( \l_@@_ti_im_fp ) } } }
+          }
+      }
+      {
+        \tl_set:Ne \l_@@_ti_real_tl
+          { {x} { \fp_eval:n { round( \l_@@_ti_re_fp , 12 ) } } { } }
+        \tl_set:Ne \l_@@_ti_imag_tl
+          { {x} { \fp_eval:n { round( \l_@@_ti_im_fp , 12 ) } } { } }
+      }
+    \tc_object_put:ne { invariant-sum } { \@@_ti_complex: }
+  }
+\cs_generate_variant:Nn \clist_if_in:nnTF { nV }
+\cs_new:Npn \@@_ti_complex:
+  {
+    \int_compare:nNnTF { \tc_x_sign:V \l_@@_ti_imag_tl } = { 0 }
+      { \tc_x_show:V \l_@@_ti_real_tl }
+      {
+        \int_compare:nNnTF { \tc_x_sign:V \l_@@_ti_real_tl } = { 0 }
+          {
+            \int_compare:nNnT { \tc_x_sign:V \l_@@_ti_imag_tl } < { 0 }
+              { - }
+          }
+          {
+            \tc_x_show:V \l_@@_ti_real_tl \c_space_tl
+            \int_compare:nNnTF { \tc_x_sign:V \l_@@_ti_imag_tl } < { 0 }
+              { - } { + } ~
+          }
+        \@@_ti_times:e { \tc_x_show:e { \tc_x_abs:n { \l_@@_ti_imag_tl } } }
+      }
+  }
+\cs_new:Npn \@@_ti_times:n #1
+  { \str_if_eq:nnF {#1} { 1 } { #1 * } i }
+\cs_generate_variant:Nn \@@_ti_times:n { e }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

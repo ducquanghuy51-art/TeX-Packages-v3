@@ -5,7 +5,7 @@
 \GraphSetup{on-error=warning, locale=vi}
 
 \begin{document}
-\AuditHeader{03 · GraphCompute (\texttt{fastgraph}, prefix \texttt{Graph})}{Kiểm tra đủ 6 đối tượng (\texttt{Graph}, \texttt{Path}, \texttt{Tree}, \texttt{Lattice}, \texttt{Hull}, \texttt{Farey}), 12 lệnh chung và 5 lệnh vẽ.}
+\AuditHeader{03 · GraphCompute (\texttt{fastgraph}, prefix \texttt{Graph})}{Kiểm tra đủ 7 đối tượng (\texttt{Graph}, \texttt{Path}, \texttt{Tree}, \texttt{Lattice}, \texttt{Hull}, \texttt{Tiling}, \texttt{Farey}), 14 lệnh chung và 6 lệnh vẽ.}
 
 \GraphDefineGraph{id=g1, vertices={A, B, C, D, E, F}, edges={A-B:4, B-C:2, C-D:5, D-E:1, E-F:3, A-C:7, B-D:8, D-F:6}}
 \GraphSolveGraph{id=g1}
@@ -32,6 +32,11 @@
 \GraphSolveHull{id=h2, points={(0,0), (6,0), (3,1)}, method=graham}
 \GraphSolveHull{id=h3, points={(1/2,0), (3,1/3), (2,5/2), (-1,4)}, method=jarvis}
 
+\GraphDefineTiling{id=b1, rows=8, cols=8, tile=1x2, holes={(1,1), (8,8)}}
+\GraphSolveTiling{id=b1}
+\GraphSolveTiling{id=b2, rows=5, cols=5, tile=L3, holes={(3,3)}}
+\GraphSolveTiling{id=b3, rows=4, cols=4, tile=1x3, holes={(1,1)}}
+
 \GraphDefineFarey{id=y1, order=5}
 \GraphSolveFarey{id=y1}
 \GraphSolveFarey{id=y2, coins={6, 9, 20}}
@@ -56,6 +61,7 @@
 \AuditCheck{fastgraph}{Lattice}{6-pts}{boundary}{\GraphPrint{from=l1.boundary}}{\GraphVal{l1.boundary}}{NONEMPTY:boundary}
 \AuditCheck{fastgraph}{Hull}{rect}{area}{\GraphPrint{from=h1.area}}{\GraphVal{h1.area}}{12}
 \AuditCheck{fastgraph}{Hull}{rect}{diameter}{\GraphPrint{from=h1.diameter}}{\GraphVal{h1.diameter}}{5}
+\AuditCheck{fastgraph}{Tiling}{two-corners}{cells}{\GraphPrint{from=b1.cells}}{\GraphVal{b1.cells}}{62}
 \AuditCheck{fastgraph}{Farey}{order-5}{count}{\GraphPrint{from=y1.count}}{\GraphVal{y1.count}}{11}
 \AuditCheck{fastgraph}{Farey}{coins}{frobenius}{\GraphPrint{from=y2.frobenius}}{\GraphVal{y2.frobenius}}{43}
 \AuditTableEnd
@@ -90,6 +96,10 @@
   {Hình chữ nhật và một điểm trong}{\GraphDrawHull{id=h1, show=diameter}}
   {Tam giác tù}{\GraphDrawHull{id=h2, show=circle}}
   {Tọa độ hữu tỉ}{\GraphDrawHull{id=h3}}
+\AuditDrawTriplet{GraphDrawTiling}
+  {Bàn cờ bỏ hai góc}{\GraphDrawTiling{id=b1, view=chessboard}}
+  {Quân chữ L}{\GraphDrawTiling{id=b2}}
+  {Lũy thừa của căn đơn vị}{\GraphDrawTiling{id=b3, view=complex-roots}}
 \AuditDrawTriplet{GraphDrawLattice}
   {Bao lồi 6 điểm}{\GraphDrawLattice{id=l1}}
   {Tam giác (0,0)-(5,0)-(3,4)}{\GraphDrawLattice{id=l2}}

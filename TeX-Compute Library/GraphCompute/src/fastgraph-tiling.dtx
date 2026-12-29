@@ -1,0 +1,360 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Tilings of a board}
+%
+% A board of squares, some of them taken away, is to be covered with
+% copies of one tile. The tile is a rectangle such as |1x3| or one of |L3|,
+% |L4|, |S4| and |T4|. The rows count from the top.
+%
+% \begin{function}{\fastgraph_tiling_define:}
+%   \begin{syntax}
+%     \cs{fastgraph_tiling_define:}
+%   \end{syntax}
+%   Stores the keys that were written. Not expandable.
+% \end{function}
+%
+% \begin{function}{\fastgraph_tiling_solve:}
+%   \begin{syntax}
+%     \cs{fastgraph_tiling_solve:}
+%   \end{syntax}
+%   Looks for an invariant that forbids a tiling, then for a tiling. Not
+%   expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Tilings of a board}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\int_new:N \l_@@_ti_rows_int
+\int_new:N \l_@@_ti_cols_int
+\int_new:N \l_@@_ti_total_int
+\int_new:N \l_@@_ti_cells_int
+\int_new:N \l_@@_ti_size_int
+\int_new:N \l_@@_ti_long_int
+\int_new:N \l_@@_ti_count_int
+\int_new:N \l_@@_ti_odds_int
+\int_new:N \l_@@_ti_even_int
+\int_new:N \l_@@_ti_lean_int
+\int_new:N \l_@@_ti_at_int
+\int_new:N \l_@@_ti_step_int
+\int_new:N \g_@@_ti_run_int
+\intarray_new:Nn \g_@@_ti_board_intarray { 144 }
+\intarray_new:Nn \g_@@_ti_class_intarray { 12 }
+\seq_new:N \l_@@_ti_shape_seq
+\seq_new:N \l_@@_ti_size_seq
+\seq_new:N \l_@@_ti_put_seq
+\seq_new:N \l_@@_ti_text_seq
+\tl_new:N \l_@@_ti_method_tl
+\tl_new:N \l_@@_ti_shape_tl
+\tl_new:N \l_@@_ti_cell_tl
+\tl_new:N \l_@@_ti_key_tl
+\tl_new:N \l_@@_ti_why_tl
+\tl_new:N \l_@@_ti_name_tl
+\tl_new:N \l_@@_ti_real_tl
+\tl_new:N \l_@@_ti_imag_tl
+\bool_new:N \l_@@_ti_done_bool
+\bool_new:N \l_@@_ti_stop_bool
+\bool_new:N \l_@@_ti_fit_bool
+% The search gives up after this number of steps.
+\int_const:Nn \c_@@_ti_step_int { 3000 }
+\cs_new_protected:Npn \fastgraph_tiling_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fastgraph_tiling_solve:
+  {
+    \@@_ti_read:
+    \tc_object_if_ok:T
+      {
+        \tl_clear:N \l_@@_ti_why_tl
+        \tl_set:Nn \l_@@_ti_name_tl { none }
+        \@@_ti_counts:
+        \@@_ti_area:
+        \@@_ti_colours:
+        \@@_ti_roots:
+        \seq_clear:N \l_@@_ti_put_seq
+        \bool_set_false:N \l_@@_ti_done_bool
+        \bool_set_false:N \l_@@_ti_stop_bool
+        \tl_if_empty:NT \l_@@_ti_why_tl { \@@_ti_search: }
+        \@@_ti_store:
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{The board and the tile}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ti_read:
+  {
+    \@@_whole:nnnnnN { rows } { 0 } { board } { 1 } { 12 }
+      \l_@@_ti_rows_int
+    \@@_whole:nnnnnN { cols } { 0 } { board } { 1 } { 12 }
+      \l_@@_ti_cols_int
+    \int_set:Nn \l_@@_ti_total_int { \l_@@_ti_rows_int * \l_@@_ti_cols_int }
+    \int_set_eq:NN \l_@@_ti_cells_int \l_@@_ti_total_int
+    \intarray_gzero:N \g_@@_ti_board_intarray
+    \tl_set:Ne \l_@@_ti_method_tl { \tc_object_item:n { method } }
+    \tl_if_empty:NT \l_@@_ti_method_tl
+      { \tl_set:Nn \l_@@_ti_method_tl { auto } }
+    \tc_object_if_given:nTF { holes }
+      {
+        \tc_item_list:nN { holes } \l_@@_g_item_seq
+        \seq_map_inline:Nn \l_@@_g_item_seq { \@@_ti_hole:n {##1} }
+      }
+      { }
+    \tc_item_get:nN { tile } \l_@@_ti_shape_tl
+    \tl_set:Ne \l_@@_ti_shape_tl { \tl_to_str:V \l_@@_ti_shape_tl }
+    \@@_ti_tile:V \l_@@_ti_shape_tl
+  }
+\cs_new_protected:Npn \@@_ti_hole:n #1
+  {
+    \regex_extract_once:nnNTF
+      { \A \( \s* (\d{1,2}) \s* , \s* (\d{1,2}) \s* \) \Z } {#1}
+      \l_@@_g_mt_seq
+      {
+        \use:e
+          {
+            \@@_ti_hole:nnn { \seq_item:Nn \l_@@_g_mt_seq { 2 } }
+              { \seq_item:Nn \l_@@_g_mt_seq { 3 } } { \exp_not:n {#1} }
+          }
+      }
+      { \tc_object_bad:nn {#1} { board-cell } }
+  }
+\cs_new_protected:Npn \@@_ti_hole:nnn #1#2#3
+  {
+    \bool_lazy_all:nTF
+      {
+        { \int_compare_p:nNn {#1} > { 0 } }
+        { \int_compare_p:nNn {#2} > { 0 } }
+        { ! \int_compare_p:nNn {#1} > \l_@@_ti_rows_int }
+        { ! \int_compare_p:nNn {#2} > \l_@@_ti_cols_int }
+        {
+          \int_compare_p:nNn
+            {
+              \intarray_item:Nn \g_@@_ti_board_intarray
+                { ( #1 - 1 ) * \l_@@_ti_cols_int + #2 }
+            }
+            = { 0 }
+        }
+      }
+      {
+        \intarray_gset:Nnn \g_@@_ti_board_intarray
+          { ( #1 - 1 ) * \l_@@_ti_cols_int + #2 } { 1 }
+        \int_decr:N \l_@@_ti_cells_int
+      }
+      { \tc_object_bad:nn {#3} { board-cell } }
+  }
+% The ways to lay the tile: each is a list of steps from its first square,
+% that is the leftmost one of its top row. |long| is the longer side of a
+% rectangle, or 0; |lean| is the number of black squares under a tile
+% minus the white ones, without the sign.
+\cs_new_protected:Npn \@@_ti_tile:n #1
+  {
+    \seq_clear:N \l_@@_ti_shape_seq
+    \int_zero:N \l_@@_ti_long_int
+    \int_zero:N \l_@@_ti_lean_int
+    \int_set:Nn \l_@@_ti_size_int { 4 }
+    \str_case:nnF {#1}
+      {
+        { L3 }
+          {
+            \int_set:Nn \l_@@_ti_size_int { 3 }
+            \int_set:Nn \l_@@_ti_lean_int { 1 }
+            \@@_ti_shapes:n
+              {
+                {0,0}{0,1}{1,0} ; {0,0}{0,1}{1,1} ;
+                {0,0}{1,0}{1,1} ; {0,0}{1,-1}{1,0}
+              }
+          }
+        { L4 }
+          {
+            \@@_ti_shapes:n
+              {
+                {0,0}{0,1}{0,2}{1,0} ; {0,0}{0,1}{0,2}{1,2} ;
+                {0,0}{0,1}{1,0}{2,0} ; {0,0}{0,1}{1,1}{2,1} ;
+                {0,0}{1,-2}{1,-1}{1,0} ; {0,0}{1,0}{1,1}{1,2} ;
+                {0,0}{1,0}{2,-1}{2,0} ; {0,0}{1,0}{2,0}{2,1}
+              }
+          }
+        { S4 }
+          {
+            \@@_ti_shapes:n
+              {
+                {0,0}{0,1}{1,-1}{1,0} ; {0,0}{0,1}{1,1}{1,2} ;
+                {0,0}{1,-1}{1,0}{2,-1} ; {0,0}{1,0}{1,1}{2,1}
+              }
+          }
+        { T4 }
+          {
+            \int_set:Nn \l_@@_ti_lean_int { 2 }
+            \@@_ti_shapes:n
+              {
+                {0,0}{0,1}{0,2}{1,1} ; {0,0}{1,-1}{1,0}{1,1} ;
+                {0,0}{1,-1}{1,0}{2,0} ; {0,0}{1,0}{1,1}{2,0}
+              }
+          }
+      }
+      { \@@_ti_rectangle:n {#1} }
+  }
+\cs_generate_variant:Nn \@@_ti_tile:n { V }
+\cs_new_protected:Npn \@@_ti_shapes:n #1
+  { \seq_set_split:Nnn \l_@@_ti_shape_seq { ; } {#1} }
+\cs_new_protected:Npn \@@_ti_rectangle:n #1
+  {
+    \regex_extract_once:nnNTF { \A (\d{1,2}) x (\d{1,2}) \Z } {#1}
+      \l_@@_ti_size_seq
+      {
+        \use:e
+          {
+            \@@_ti_rectangle:nn { \seq_item:Nn \l_@@_ti_size_seq { 2 } }
+              { \seq_item:Nn \l_@@_ti_size_seq { 3 } }
+          }
+      }
+      { \tc_object_bad:nn {#1} { tile-shape } }
+  }
+\cs_new_protected:Npn \@@_ti_rectangle:nn #1#2
+  {
+    \bool_lazy_and:nnTF
+      { \int_compare_p:nNn { \int_min:nn {#1} {#2} } > { 0 } }
+      { \int_compare_p:nNn { \int_max:nn {#1} {#2} } < { 13 } }
+      {
+        \int_set:Nn \l_@@_ti_size_int { #1 * #2 }
+        \int_set:Nn \l_@@_ti_long_int { \int_max:nn {#1} {#2} }
+        \int_set:Nn \l_@@_ti_lean_int { \int_mod:nn { #1 * #2 } { 2 } }
+        \use:e
+          {
+            \@@_ti_block:nn { \int_min:nn {#1} {#2} } { \int_max:nn {#1} {#2} }
+            \int_compare:nNnF {#1} = {#2}
+              {
+                \@@_ti_block:nn { \int_max:nn {#1} {#2} }
+                  { \int_min:nn {#1} {#2} }
+              }
+          }
+      }
+      { \tc_object_bad:nn { #1 x #2 } { tile-shape } }
+  }
+\cs_new_protected:Npn \@@_ti_block:nn #1#2
+  {
+    \tl_clear:N \l_@@_ti_shape_tl
+    \int_step_inline:nnn { 0 } { #1 - 1 }
+      {
+        \int_step_inline:nnn { 0 } { #2 - 1 }
+          { \tl_put_right:Nn \l_@@_ti_shape_tl { { ##1 , ####1 } } }
+      }
+    \seq_put_right:NV \l_@@_ti_shape_seq \l_@@_ti_shape_tl
+  }
+%    \end{macrocode}
+%
+% \subsection{Invariants}
+%
+%    \begin{macrocode}
+% The top left square is black. |#1| is an expression in |##1|, the row,
+% and |##2|, the column.
+\cs_new_protected:Npn \@@_ti_each:n #1
+  {
+    \cs_set_protected:Npn \@@_ti_visit:nn ##1##2 {#1}
+    \int_step_inline:nn \l_@@_ti_rows_int
+      {
+        \int_step_inline:nn \l_@@_ti_cols_int
+          {
+            \int_compare:nNnT
+              {
+                \intarray_item:Nn \g_@@_ti_board_intarray
+                  { ( ##1 - 1 ) * \l_@@_ti_cols_int + ####1 }
+              }
+              = { 0 }
+              { \@@_ti_visit:nn {##1} {####1} }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ti_counts:
+  {
+    \int_zero:N \l_@@_ti_odds_int
+    \@@_ti_each:n
+      {
+        \int_if_odd:nT { ##1 + ##2 }
+          { \int_incr:N \l_@@_ti_odds_int }
+      }
+    \int_set:Nn \l_@@_ti_even_int
+      { \l_@@_ti_cells_int - \l_@@_ti_odds_int }
+    \int_set:Nn \l_@@_ti_count_int
+      { \int_div_truncate:nn \l_@@_ti_cells_int \l_@@_ti_size_int }
+    \tc_object_put:ne { cells } { \int_use:N \l_@@_ti_cells_int }
+    \tc_object_put:ne { black } { \int_use:N \l_@@_ti_even_int }
+    \tc_object_put:ne { white } { \int_use:N \l_@@_ti_odds_int }
+  }
+\cs_new_protected:Npn \@@_ti_forbid:nn #1#2
+  {
+    \tl_if_empty:NT \l_@@_ti_why_tl
+      {
+        \tl_set:Nn \l_@@_ti_name_tl {#1}
+        \tl_set:Ne \l_@@_ti_why_tl {#2}
+      }
+  }
+\cs_new_protected:Npn \@@_ti_if_use:nT #1
+  {
+    \bool_lazy_or:nnT
+      { \str_if_eq_p:Vn \l_@@_ti_method_tl { auto } }
+      { \str_if_eq_p:Vn \l_@@_ti_method_tl {#1} }
+  }
+\cs_new_protected:Npn \@@_ti_area:
+  {
+    \int_compare:nNnF
+      { \int_mod:nn \l_@@_ti_cells_int \l_@@_ti_size_int } = { 0 }
+      {
+        \@@_ti_forbid:nn { area }
+          {
+            \int_use:N \l_@@_ti_cells_int \c_space_tl = ~
+            \int_use:N \l_@@_ti_size_int * \int_use:N \l_@@_ti_count_int
+            \c_space_tl + ~
+            \int_mod:nn \l_@@_ti_cells_int \l_@@_ti_size_int
+          }
+      }
+  }
+% The difference is a sum of |count| terms, each |lean| or its opposite.
+\cs_new_protected:Npn \@@_ti_colours:
+  {
+    \@@_ti_if_use:nT { chessboard }
+      {
+        \int_set:Nn \l_@@_ti_at_int
+          { \int_abs:n { \l_@@_ti_even_int - \l_@@_ti_odds_int } }
+        \int_compare:nNnTF \l_@@_ti_at_int
+          > { \l_@@_ti_lean_int * \l_@@_ti_count_int }
+          {
+            \@@_ti_forbid:nn { chessboard }
+              {
+                | \@@_ti_difference: | ~ > ~
+                \int_eval:n { \l_@@_ti_lean_int * \l_@@_ti_count_int }
+              }
+          }
+          {
+            \int_compare:nNnT \l_@@_ti_lean_int = { 2 }
+              {
+                \int_if_odd:nT { \l_@@_ti_at_int / 2 + \l_@@_ti_count_int }
+                  {
+                    \@@_ti_forbid:nn { chessboard }
+                      {
+                        \@@_ti_difference: \c_space_tl = ~
+                        2*(a ~ - ~ b), ~ a ~ + ~ b ~ = ~
+                        \int_use:N \l_@@_ti_count_int
+                      }
+                  }
+              }
+          }
+      }
+  }
+\cs_new:Npn \@@_ti_difference:
+  {
+    \int_use:N \l_@@_ti_even_int \c_space_tl - ~
+    \int_use:N \l_@@_ti_odds_int
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

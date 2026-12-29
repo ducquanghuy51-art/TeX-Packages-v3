@@ -39,6 +39,7 @@ Biên dịch bằng `lualatex`. Tệp `.sty` lấy ở https://ducquanghuy51-art
 - **Tree**: Cây khung nhỏ nhất, chu trình Euler, Hamilton và số màu của đồ thị.
 - **Lattice**: Đa giác có đỉnh nguyên: diện tích, điểm nguyên bên trong và trên biên (định lý Pick), đa thức Ehrhart.
 - **Hull**: Bao lồi của một tập điểm, kèm chu vi, diện tích, hai điểm xa nhất, bề rộng và đường tròn nhỏ nhất chứa mọi điểm.
+- **Tiling**: Lát bảng ô vuông bằng một loại quân: tìm một cách lát, hoặc chỉ ra vì sao không lát được.
 - **Farey**: Dãy Farey, các tầng đầu của cây Stern–Brocot, và số tiền lớn nhất không trả được bằng hai hay nhiều loại đồng xu.
 
 ## 4. Từng đối tượng
@@ -139,6 +140,35 @@ Ví dụ: Hai điểm xa nhất và đường tròn nhỏ nhất
 Diện tích $\GraphPrint{from=h.area}$, đường kính $\GraphPrint{from=h.diameter}$.
 
 \begin{center}\GraphDrawHull{id=h, show={diameter, circle}}\end{center}
+```
+
+### Tiling: Lát bảng ô vuông bằng một loại quân, bất biến tô màu và căn của đơn vị
+
+Lệnh: `\GraphSolveTiling`, `\GraphDrawTiling`.
+
+- `rows` **bắt buộc**: Số hàng của bảng, từ 1 đến 12; ví dụ `rows=8`
+- `cols` **bắt buộc**: Số cột của bảng, từ 1 đến 12; ví dụ `cols=8`
+- `tile` **bắt buộc**: Hình của quân lát: 1x2, 1x3, 2x3… hoặc L3, L4, S4, T4; ví dụ `tile=1x2`
+- `holes`: Các ô bỏ đi, mỗi ô ghi (hàng, cột); hàng đếm từ trên xuống; ví dụ `holes={(1,1), (8,8)}`
+- `method`: bất biến được dùng; auto thử hết, none chỉ tìm cách lát (một trong `auto`, `chessboard`, `complex-roots`, `none`); ví dụ `method=auto`
+- `view`: placement vẽ cách lát, chessboard tô bàn cờ, diagonal ghi số lớp đường chéo, complex-roots ghi lũy thừa căn của đơn vị (một trong `placement`, `chessboard`, `diagonal`, `complex-roots`); ví dụ `view=chessboard`
+
+Kết quả: `exists` bảng có lát được không; undefined khi phải dừng sau 3000 bước; `placement` một cách lát, mỗi quân là dãy ô (hàng, cột); `invariant` lý do không lát được: area (số ô), chessboard, complex-roots; none khi không có bất biến nào cản; `cells` số ô phải lát; `black` số ô đen, ô góc trên bên trái là đen; `white` số ô trắng; `invariant-sum` tổng w^(hàng + cột) trên các ô, w là căn bậc k của đơn vị, k là cạnh dài của quân; khác 0 thì không lát được; `reason` hệ thức chứng tỏ không lát được; search khi đã thử hết mọi cách.
+
+Ví dụ: Bàn cờ bỏ hai góc
+
+```latex
+\GraphSolveTiling{id=b, rows=8, cols=8, tile=1x2, holes={(1,1), (8,8)}}
+Còn $\GraphPrint{from=b.black}$ ô đen và $\GraphPrint{from=b.white}$ ô trắng, mà mỗi quân đô-mi-nô phủ đúng một ô đen và một ô trắng, nên không lát được.
+
+\begin{center}\GraphDrawTiling{id=b, view=chessboard}\end{center}
+```
+
+Ví dụ: Lát bằng quân chữ L
+
+```latex
+\GraphSolveTiling{id=c, rows=8, cols=8, tile=L3, holes={(3,6)}}
+\begin{center}\GraphDrawTiling{id=c}\end{center}
 ```
 
 ### Farey: Dãy Farey, cây Stern–Brocot và bài toán đồng xu Frobenius

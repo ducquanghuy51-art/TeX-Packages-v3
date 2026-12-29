@@ -2,7 +2,7 @@ name      = "fastgraph"
 prefix    = "Graph"
 meaning   = "Đồ thị, đường đi ngắn nhất, cây khung và đồ thị lưới"
 draw      = true
-shared    = ["measure"]
+shared    = ["measure", "roots", "cover"]
 tolerance = 1e-9
 
 [objects.Graph]
@@ -57,6 +57,21 @@ order_example = { points = "{(0,0), (4,0), (4,3), (1,1), (0,3)}" }
 
 [objects.Hull.choices]
 method = ["monotone-chain", "graham", "jarvis"]
+
+[objects.Tiling]
+module  = "tiling"
+meaning = "Lát bảng ô vuông bằng một loại quân, bất biến tô màu và căn của đơn vị"
+own     = ["rows", "cols", "tile", "holes"]
+input   = ["rows!", "cols!", "tile!", "holes", "method"]
+solve   = { keys = [], fields = { exists = "bool", placement = "text", invariant = "text", cells = "int", black = "int", white = "int", invariant-sum = "text", reason = "text" } }
+draw    = { keys = ["view"], reads = ["placement"] }
+limits  = {}
+uses    = []
+order_example = { rows = "4", cols = "4", tile = "1x2" }
+
+[objects.Tiling.choices]
+method = ["auto", "chessboard", "complex-roots", "none"]
+view = ["placement", "chessboard", "diagonal", "complex-roots"]
 
 [objects.Farey]
 module  = "farey"
