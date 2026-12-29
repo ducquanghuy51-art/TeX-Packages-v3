@@ -41,6 +41,7 @@
 %<*code>
 %<@@=fastgeo>
 \tl_new:N \l_@@_lc_t_tl
+\tl_new:N \l_@@_lc_need_tl
 \tl_new:N \l_@@_lc_var_tl
 \tl_new:N \l_@@_lc_goal_tl
 \tl_new:N \l_@@_lc_text_tl
@@ -125,8 +126,8 @@
       }
       { \@@_bad:nn { domain } { interval } }
   }
-% From the last object to the first, those that are defined and that the
-% key |#1| needs.
+% The objects that are defined and that the key |#1| needs. Each one comes
+% after those that it needs itself, whatever the order of the commands.
 \cs_new_protected:Npn \@@_lc_chain:n #1
   {
     \seq_clear:N \l_@@_lc_chain_seq
@@ -135,38 +136,47 @@
     \tl_set:Ne \l_@@_lc_goal_tl { \tc_object_item:n {#1} }
     \tl_set:Ne \l_@@_lc_text_tl { \tl_to_str:V \l_@@_lc_goal_tl }
     \tc_store_ids:N \l_@@_lc_id_seq
-    \seq_reverse:N \l_@@_lc_id_seq
-    \seq_map_inline:Nn \l_@@_lc_id_seq
-      {
-        \str_if_eq:eeT { \tc_store_item:nn {##1} { state } } { defined }
-          {
-            \exp_args:NNe \tl_if_in:NnT \l_@@_lc_text_tl
-              { \tl_to_str:n {##1} }
-              { \@@_lc_take:n {##1} }
-          }
-      }
+    \@@_lc_visit:V \l_@@_lc_text_tl
     \@@_lc_words:N \l_@@_lc_text_tl
     \regex_match:NVF \l_@@_lc_regex \l_@@_lc_text_tl
       { \@@_bad:nn {#1} { moving } }
     \@@_lc_mark:N \l_@@_lc_goal_tl
   }
 \cs_generate_variant:Nn \regex_match:NnF { NV }
+\cs_new_protected:Npn \@@_lc_visit:n #1
+  {
+    \seq_map_inline:Nn \l_@@_lc_id_seq
+      {
+        \str_if_eq:eeT { \tc_store_item:nn {##1} { state } } { defined }
+          {
+            \exp_args:Nne \tl_if_in:nnT {#1} { \tl_to_str:n {##1} }
+              {
+                \prop_if_in:NnF \l_@@_lc_type_prop {##1}
+                  { \@@_lc_take:n {##1} }
+              }
+          }
+      }
+  }
+\cs_generate_variant:Nn \@@_lc_visit:n { V }
 \cs_new_protected:Npn \@@_lc_take:n #1
   {
-    \seq_put_left:Nn \l_@@_lc_chain_seq {#1}
+    \tl_clear:N \l_@@_lc_need_tl
     \prop_put:Nne \l_@@_lc_type_prop {#1} { \tc_store_item:nn {#1} { type } }
     \@@_lc_fields:n {#1}
     \tl_set:Nn \l_@@_lc_code_tl { id = {#1} }
     \seq_map_inline:Nn \l_@@_lc_field_seq
       {
         \tl_set:Ne \l_@@_lc_type_tl { \tc_store_item:nn {#1} {##1} }
-        \tl_put_right:Ne \l_@@_lc_text_tl
+        \tl_put_right:Ne \l_@@_lc_need_tl
           { \c_space_tl \tl_to_str:V \l_@@_lc_type_tl }
         \@@_lc_mark:N \l_@@_lc_type_tl
         \tl_put_right:Ne \l_@@_lc_code_tl
           { , \exp_not:n {##1} = { \exp_not:V \l_@@_lc_type_tl } }
       }
     \prop_put:NnV \l_@@_lc_code_prop {#1} \l_@@_lc_code_tl
+    \tl_put_right:NV \l_@@_lc_text_tl \l_@@_lc_need_tl
+    \@@_lc_visit:V \l_@@_lc_need_tl
+    \seq_put_right:Nn \l_@@_lc_chain_seq {#1}
   }
 % The keys that were written for an object.
 \cs_new_protected:Npn \@@_lc_fields:n #1

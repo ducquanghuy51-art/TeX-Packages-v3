@@ -564,6 +564,7 @@
     \tl_set:Ne \l_@@_sp_tl { \seq_item:Nn \l_@@_sq_seq {#2} }
     \exp_last_unbraced:Nno \@@_s_set:nnnn {#1} \l_@@_sp_tl
   }
+% Three points that stand for a plane become that plane.
 \cs_new_protected:Npn \@@_sp_objects:n #1
   {
     \seq_clear:N \l_@@_os_seq
@@ -573,6 +574,11 @@
         \tc_object_if_ok:T
           {
             \@@_sp_read:nn {##1} { }
+            \str_case:nnT {#1} { { meet } { } { bisects } { } }
+              {
+                \str_if_eq:VnT \l_@@_ob_type_tl { SpaceFace }
+                  { \@@_sp_face_plane: }
+              }
             \tc_object_if_ok:T
               {
                 \seq_put_right:Ne \l_@@_os_seq
