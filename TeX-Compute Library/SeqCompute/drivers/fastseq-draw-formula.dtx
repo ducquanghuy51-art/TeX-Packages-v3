@@ -182,14 +182,17 @@
       { \@@_od_step:n {##1} }
     \tc_draw_point:nen { point }
       { ( \seq_item:Nn \l_@@_od_fp_seq { 1 } , 0 ) } { }
-    \@@_view_text:enn
+    \use:e
       {
-        ( \seq_item:Nn \l_@@_od_fp_seq { 1 } ,
-          \fp_eval:n
-            { -0.02 * ( \l_@@_view_hi_fp - \l_@@_view_lo_fp ) } )
+        \exp_not:N \@@_view_text:enn
+          {
+            ( \seq_item:Nn \l_@@_od_fp_seq { 1 } ,
+              \fp_eval:n
+                { -0.02 * ( \l_@@_view_hi_fp - \l_@@_view_lo_fp ) } )
+          }
+          { below }
+          { $u \exp_not:N \sb { \tc_object_item:n { _start } }$ }
       }
-      { below }
-      { $u \sb { \tc_object_item:n { _start } }$ }
     \tc_chart_extra:nT { fixed-point }
       {
         \seq_map_inline:Nn \l_@@_view_row_seq { \@@_od_fixed:n {##1} }
