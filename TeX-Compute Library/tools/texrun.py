@@ -1,5 +1,6 @@
 """Tiện ích dùng chung cho check.py, tcgen.py, oracle.py và bench.py."""
 import os
+import re
 import subprocess
 import tomllib
 from pathlib import Path
@@ -45,7 +46,9 @@ def run(command, cwd, env=None, timeout=1800):
     done = subprocess.run(command, cwd=cwd, env=env, capture_output=True, timeout=timeout)
     if done.returncode:
         output = (done.stdout + done.stderr).decode("utf-8", errors="replace")
-        raise RuntimeError(f"`{' '.join(map(str, command))}` trả mã {done.returncode}\n{output[-3000:]}")
+        # Lỗi TeX thường nằm trước đoạn đuôi, nên nêu riêng.
+        faults = "\n".join(re.findall(r"^! .*(?:\n.*){0,3}", output, re.M)[:5])
+        raise RuntimeError(f"`{' '.join(map(str, command))}` trả mã {done.returncode}\n{faults}\n{output[-3000:]}")
 
 
 def compile_tex(work, source, env=None, engine="pdflatex", recorder=False, timeout=1800):
