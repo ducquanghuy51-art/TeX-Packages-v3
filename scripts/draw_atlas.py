@@ -76,7 +76,7 @@ def seg_dist(p, a, b):
 
 def norm(t):
     t = re.sub(r"\\d?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}", r"\1/\2", t)
-    return re.sub(r"(\d)\{?,\}?(\d)", r"\1.\2", re.sub(r"[\s${}]|\\(?:dfrac|mathrm|text|displaystyle|,|;)", "", t.replace("{,}", ",")))
+    return re.sub(r"(\d)\{?,\}?(\d)", r"\1.\2", re.sub(r"[\s${}]|\\(?:dfrac|mathrm|mathbf|lbrace|rbrace|text|displaystyle|,|;)", "", t.replace("{,}", ",")))
 
 
 def numbers(t):
