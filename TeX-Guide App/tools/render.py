@@ -70,7 +70,7 @@ def example_document(data, themes):
                 lines += [f"\\begingroup\\TCTheme{{{pick}}}", "\\setbox\\GuideBox\\hbox{%", figure + "%", "}\\GuideShip\\endgroup"]
                 pages.append((x["key"], theme))
             if x["direct"]:
-                lines += ["\\setbox\\GuideBox\\hbox{%", x["direct"] + "}", *twin_lines(x, data["prefix"], ">")]
+                lines += ["\\setbox\\GuideBox\\hbox{\\begin{minipage}{11.5cm}", x["direct"] + "\\end{minipage}}", *twin_lines(x, data["prefix"], ">")]
         for x in thing["scenes"]:
             lines += [*x["solve"], "\\setbox\\GuideBox\\hbox{%", x["draw"] + "%", "}\\GuideShip"]
             pages.append((x["key"], ""))
