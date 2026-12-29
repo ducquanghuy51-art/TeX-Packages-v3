@@ -36,6 +36,8 @@ def _in_line(a, b, c):
 
 def _desargues(k):
     (a, b, c), (d, e, f) = k["_sets"]
+    if min(abs(cross(b - a, c - a)), abs(cross(e - d, f - d))) < 1e-9:
+        raise Fail("bad-input")
     out = _axis([cut(b, c, e, f), cut(c, a, f, d), cut(a, b, d, e)])
     m = cut(a, d, b, e)
     return {**out, "point": pair(m) if m is not None else "undefined"}
