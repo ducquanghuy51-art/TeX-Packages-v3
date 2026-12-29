@@ -2,7 +2,7 @@
 
 Sinh từ `doi-tuong.toml`, `khoa.tsv`, `khoa-ve.tsv` bằng `kiem.py`.
 
-79 đối tượng, 342 kiểu nhập, 317 khóa nhập, 36 khóa vẽ, 813 trường.
+79 đối tượng, 343 kiểu nhập, 317 khóa nhập, 36 khóa vẽ, 812 trường.
 
 ## `fastgeo`
 
@@ -422,19 +422,19 @@ Mặt cong và khối tròn xoay để vẽ.
 | :--- | :--- | :--- |
 | edges | `edges` | `directed`, `max-power`, `multiple`, `vertices` |
 | matrix | `matrix` | `directed`, `max-power`, `multiple`, `vertices` |
-| preset | `preset` | `directed`, `k`, `max-power`, `multiple`, `n`, `sizes` |
+| family | `family` | `directed`, `k`, `max-power`, `multiple`, `n`, `sizes` |
 | prufer | `prufer` | `directed`, `max-power`, `multiple` |
 | points | `join`, `points` | `directed`, `max-power`, `multiple`, `threshold` |
 | derive | `graph`, `op` | `directed`, `edges`, `max-power`, `multiple`, `vertices` |
 | degrees | `degree-sequence` | `directed`, `max-power`, `multiple` |
 
-- `preset`: `complete`, `bipartite`, `cycle`, `path`, `wheel`, `star`, `grid`, `regular`, `turan`, `petersen`, `windmill`, `tournament`
+- `family`: `complete`, `bipartite`, `cycle`, `path`, `wheel`, `star`, `grid`, `regular`, `turan`, `petersen`, `windmill`, `tournament`
 - `op`: `complement`, `line-graph`, `subgraph`, `remove`, `contract`, `subdivide`, `closure`, `dual`
 - `layout`: `circle`, `grid`, `tree`, `spring`, `bipartite`, `planar`, `polygon`, `line`
 - `orientation`: `down`, `right`, `up`, `left`
 - `join`: `within-distance`, `unit-distance`, `diameter`, `hull`, `triangulation`
 - Khóa vẽ riêng: `colors-from`, `layout`, `orientation`, `positions`, `root`
-- Trường: `num-v`, `num-e`, `degrees`, `components`, `is-connected`, `is-bipartite`, `bridges`, `adjacency`, `incidence`, `laplacian`, `spectrum`, `prufer`, `triangles`, `vertices`, `edges`, `size`, `weight-matrix`, `walks`, `distance-matrix`, `diameter`, `radius`, `centers`, `articulation-points`, `vertex-connectivity`, `edge-connectivity`, `is-strongly-connected`, `strong-components`, `odd-vertices`, `odd-cycle`, `is-planar`, `faces`, `kuratowski`, `is-tree`, `has-cycle`, `spanning-trees`, `is-graphical`, `is-friendship`
+- Trường: `num-v`, `num-e`, `degrees`, `components`, `is-connected`, `is-bipartite`, `bridges`, `adjacency`, `incidence`, `laplacian`, `spectrum`, `prufer`, `triangles`, `vertices`, `edges`, `weight-matrix`, `walks`, `distance-matrix`, `diameter`, `radius`, `centers`, `articulation-points`, `vertex-connectivity`, `edge-connectivity`, `is-strongly-connected`, `strong-components`, `odd-vertices`, `odd-cycle`, `is-planar`, `faces`, `kuratowski`, `is-tree`, `has-cycle`, `spanning-trees`, `is-graphical`, `is-friendship`
 
 ### `Path`
 
@@ -532,6 +532,7 @@ Giải đấu vòng tròn.
 | :--- | :--- | :--- |
 | edges | `edges` | `vertices` |
 | scores | `scores` |  |
+| graph | `graph` |  |
 
 - Trường: `scores`, `kings`, `cyclic-triples`, `path`, `max-cyclic-triples`, `is-valid-scores`, `circuit`
 
@@ -1414,7 +1415,7 @@ Giải tam giác từ cạnh và góc.
 | `power` | int | Số mũ |
 | `powerset-of` | list<text> | Tập cần lấy các tập con |
 | `premises` | list<text> | Các tiền đề |
-| `preset` | choice | Đồ thị có sẵn |
+| `family` | choice | Đồ thị có sẵn |
 | `principal` | rat | Vốn gốc |
 | `probabilities` | list<text> | Các xác suất: {1: 1/4, 2: 3/4}, hoặc bảng theo hàng |
 | `proper-only` | bool | Bỏ chính tập đã cho |

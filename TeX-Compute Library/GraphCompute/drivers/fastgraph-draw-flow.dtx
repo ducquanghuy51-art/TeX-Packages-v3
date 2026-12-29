@@ -8,7 +8,7 @@
 %
 % Every edge shows its flow and its room; the vertices on the side of the
 % source and the edges of the cut are in relief. Disjoint paths have
-% colours.
+% colours, and the room of an edge is not shown.
 %
 % \begin{function}{\fastgraph_flow_draw:}
 %   \begin{syntax}
@@ -39,7 +39,7 @@
         \@@_gd_role_field:nn { min-cut } { graph.node.highlight }
       }
       { \@@_fd_paths: }
-    \@@_gd_draw:e { $ f \sb { \max } = \tc_object_item:n { value } $ }
+    \@@_gd_draw:e { $ f \sb { \exp_not:N \max } = \tc_object_item:n { value } $ }
   }
 \cs_new_protected:Npn \@@_fd_text:nnnn #1#2#3#4
   {
@@ -52,6 +52,8 @@
 % A path is a text such as |A-C-B|.
 \cs_new_protected:Npn \@@_fd_paths:
   {
+    \int_step_inline:nn \l_@@_nt_m_int
+      { \prop_put:Nnn \l_@@_gd_text_prop {##1} { } }
     \tl_set:Ne \l_@@_gd_tl { \tc_object_item:n { disjoint-paths } }
     \seq_set_split:NnV \l_@@_nt_part_seq { , } \l_@@_gd_tl
     \seq_map_indexed_inline:Nn \l_@@_nt_part_seq

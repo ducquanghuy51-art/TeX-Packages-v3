@@ -262,6 +262,38 @@ SC["fastgraph", "Graph", "Tree"] = [
     _mst("Trên K4, trọng số 6", "A-B:3 B-C:1 C-D:4 D-A:2 A-C:5 B-D:6", "B-C D-A A-B"),
     _mst("Hai tam giác nối cầu, trọng số 9", "A-B:1 B-C:2 C-A:3 C-D:4 D-E:2 E-C:5", "A-B B-C C-D D-E"),
     _mst("5 đỉnh, trọng số 15", "P-Q:9 P-R:4 Q-R:3 R-S:6 S-T:2 Q-T:8 R-T:7", "S-T Q-R P-R R-S")]
+def _net(cap, args, e, *rest, draw=""): return (cap, f"{args}graph={{{', '.join(e.split())}}}", [G(e), *rest]) + ((draw,) if draw else ())
+_F5 = "A-B:3 A-C:4 A-D:2 B-C:5 B-D:6 C-D:1 B-E:2 D-E:7 C-E:3"
+SC["fastgraph", "Graph", "Circuit"] = [
+    ("Euler: các cạnh đánh số theo thứ tự đi", "kind=euler, graph={A-B, B-C, C-A, C-D, D-E, E-C}", [G("A-B:1 B-C:2 C-D:3 D-E:4 E-C:5 C-A:6")]),
+    _net("Chu trình Hamilton ngắn nhất", "kind=hamilton, ", "A-B:3 A-C:4 A-D:2 B-C:5 B-D:6 C-D:1", HL("A-B B-C C-D D-A"), T("w=11")),
+    _net("Người đưa thư đi lại hai cạnh", "kind=postman, ", "A-B:1 B-C:2 C-D:3 D-A:4 A-C:5", HL("A-B B-C"), T("w=18")),
+    _net("Hamilton dài nhất", "kind=hamilton, goal=max, ", "A-B:3 A-C:4 A-D:2 B-C:5 B-D:6 C-D:1", HL("A-C C-D D-B B-A"), T("w=14"))]
+SC["fastgraph", "Graph", "Flow"] = [
+    ("Nút thắt ở cạnh A-T", "graph={S-A:3, A-T:2}, source=S, target=T", [T("2/3"), T("2/2"), HL("A-T")]),
+    ("Hai nhánh song song", "graph={S-A:3, A-T:2, S-B:4, B-T:5}, source=S, target=T", [T("2/3"), T("2/2"), T("4/4"), T("4/5"), HL("S-B A-T")]),
+    ("Các đường không chung cạnh", "graph={A-B, B-C, A-D, D-C, A-C}, source=A, target=C, disjoint=edge", [ROLE("graph.edge.1"), ROLE("graph.edge.2"), ROLE("graph.edge.3")]),
+    ("Các đường không chung đỉnh", "graph={A-M, B-M, M-C, M-D, A-X, X-D}, source=A, target=D, disjoint=vertex", [ROLE("graph.edge.1"), ROLE("graph.edge.2")])]
+SC["fastgraph", "Graph", "Matching"] = [
+    _net("Hai phía, ghép được hết", "", "A-X A-Y B-X C-Z", HL("A-Y B-X C-Z")),
+    _net("Vi phạm điều kiện Hall: A, B, C chỉ kề X, Y", "", "A-X A-Y B-X C-X C-Y D-Y D-Z", HL("A-Y B-X D-Z"), draw="layout=bipartite"),
+    _net("Chu trình lẻ 5 đỉnh", "", "A-B B-C C-D D-E E-A", HL("A-B C-D")),
+    _net("Hai tam giác nối cầu", "", "A-B B-C C-A C-D D-E E-F F-D", HL("A-B C-D E-F"))]
+SC["fastgraph", "Graph", "Coloring"] = [
+    _net("Chu trình lẻ cần ba màu", "kind=vertex, ", "A-B B-C C-D D-E E-A", *[ROLE(f"graph.node.{k}") for k in (1, 2, 3)]),
+    ("Tô cạnh của K4", "kind=edge, graph={A-B, A-C, A-D, B-C, B-D, C-D}", [ROLE(f"graph.edge.{k}") for k in (1, 2, 3)]),
+    ("K5 tô hai màu không có tam giác một màu", "kind=ramsey, graph={A-B, A-C, A-D, A-E, B-C, B-D, B-E, C-D, C-E, D-E}, colors=2, sizes={3, 3}", [ROLE("graph.edge.1"), ROLE("graph.edge.2")]),
+    _net("Đồ thị bánh xe tô không quá năm màu", "kind=five-color, ", "O-A O-B O-C O-D A-B B-C C-D D-A", *[ROLE(f"graph.node.{k}") for k in (1, 2, 3)])]
+SC["fastgraph", "Graph", "Extremal"] = [
+    _net("Nhóm đầy đủ bốn đỉnh", "kind=clique, ", "A-B A-C A-D B-C B-D C-D D-E E-A", HL("A-B A-C A-D B-C B-D C-D"), ROLE("graph.node.highlight")),
+    _net("Tập độc lập lớn nhất của C5", "kind=independent, ", "A-B B-C C-D D-E E-A", ROLE("graph.node.highlight")),
+    _net("Lát cắt lớn nhất", "kind=max-cut, ", "A-B B-C C-D D-A A-C", HL("A-B B-C C-D D-A"), ROLE("graph.node.1"), ROLE("graph.node.2")),
+    _net("Có C4 trong đồ thị", "kind=forbidden, subgraph=C4, ", "A-B B-C C-D D-A D-E", HL("A-B B-C C-D D-A"))]
+SC["fastgraph", "Graph", "Tournament"] = [
+    ("Ba đội thắng vòng quanh", "edges={A-B, B-C, C-A}", [HL("C-A A-B"), ROLE("graph.node.highlight")]),
+    ("Bốn đội, dựng từ dãy điểm", "scores={0, 1, 2, 3}", [HL("D-C C-B B-A"), ROLE("graph.node.highlight")]),
+    ("Bốn đội có chu trình", "edges={A-B, B-C, C-A, A-D, B-D, D-C}", [HL("D-C C-A A-B"), ROLE("graph.node.highlight")]),
+    ("Năm đội điểm bằng nhau", "scores={2, 2, 2, 2, 2}", [ROLE("graph.node.highlight"), ROLE("graph.arc.highlight")])]
 def _lat(cap, pts, dots): return (cap, "points={" + ", ".join(f"({x},{y})" for x, y in pts) + "}", poly(*pts) + [P(*p) for p in dots])
 SC["fastgraph", "Graph", "Lattice"] = [
     _lat("Ngũ giác lồi, 9 điểm trong", [(0, 0), (4, 0), (4, 3), (1, 4), (0, 2)], [(2, 1), (3, 3), (1, 3), (0, 1), (4, 2)]),

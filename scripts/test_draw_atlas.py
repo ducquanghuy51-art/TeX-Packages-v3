@@ -20,7 +20,7 @@ def circle(x, y, r):
 class Atlas(unittest.TestCase):
     def test_covers_every_draw_command(self):
         self.assertEqual({(p, o) for p, _, o in da.SC}, da.expected_commands())
-        self.assertEqual(len(da.SC), 56)
+        self.assertEqual(len(da.SC), 62)
         self.assertTrue(all(len(s) >= 4 for s in da.SC.values()))
 
     def test_circle(self):

@@ -38,7 +38,7 @@ CORE_ROLES = {
     "node", "edge", "bar", "tree.node", "tree.edge", "text", "frame", "background", "accent",
     "area", "vertex", "curve.secondary", "plot.function", "plot.tangent", "plot.asymptote", "plot.region",
     "graph.node", "graph.edge", "graph.arc", "graph.edge.highlight", "graph.label",
-    "graph.arc.highlight", "graph.node.highlight",
+    "graph.arc.highlight", *(f"graph.{part}.{k}" for part in ("node", "edge") for k in range(1, 7)), "graph.node.highlight",
     "axis.label", "karnaugh.group", "region.highlight", "grid.minor",
 }
 

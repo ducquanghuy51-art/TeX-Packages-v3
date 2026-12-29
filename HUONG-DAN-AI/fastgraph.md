@@ -37,6 +37,12 @@ Biên dịch bằng `lualatex`. Tệp `.sty` lấy ở https://ducquanghuy51-art
 - **Graph**: Đồ thị nhập theo bảy cách: danh sách cạnh, ma trận, họ quen thuộc, mã Prüfer, tập điểm, biến đổi đồ thị khác, dãy bậc. Tính bậc, liên thông, ma trận, phổ, tính phẳng.
 - **Path**: Đường đi ngắn nhất giữa hai đỉnh, duyệt theo chiều rộng và chiều sâu; đường tìm được tô nổi trên hình, hoặc lập bảng từng bước.
 - **Tree**: Cây khung nhỏ nhất hoặc lớn nhất, theo Kruskal hoặc Prim, kèm từng bước lấy cạnh.
+- **Circuit**: Đường và chu trình Euler, chu trình Hamilton ngắn nhất, bài toán người đưa thư.
+- **Flow**: Luồng cực đại và lát cắt nhỏ nhất trong mạng; số đường đi không chung cạnh, không chung đỉnh.
+- **Matching**: Cặp ghép lớn nhất, phủ đỉnh nhỏ nhất, nhóm vi phạm điều kiện Hall.
+- **Coloring**: Tô màu đỉnh, tô màu cạnh, tô đồ thị phẳng không quá năm màu, kiểm tra bài toán Ramsey.
+- **Extremal**: Nhóm đầy đủ lớn nhất, tập độc lập lớn nhất, lát cắt lớn nhất, đồ thị con cấm và các chặn số cạnh.
+- **Tournament**: Giải đấu vòng tròn: điểm số, đội vua, bộ ba thắng vòng quanh, đường đi và vòng qua mọi đội.
 - **Lattice**: Đa giác có đỉnh nguyên: diện tích, điểm nguyên bên trong và trên biên (định lý Pick), đa thức Ehrhart.
 - **Hull**: Bao lồi của một tập điểm, kèm chu vi, diện tích, hai điểm xa nhất, bề rộng và đường tròn nhỏ nhất chứa mọi điểm.
 - **Tiling**: Lát bảng ô vuông bằng một loại quân: tìm một cách lát, hoặc chỉ ra vì sao không lát được.
@@ -69,6 +75,7 @@ Lệnh: `\GraphSolveGraph`, `\GraphDrawGraph`.
 - `positions`: tự đặt chỗ từng đỉnh, theo thứ tự các đỉnh; ví dụ `positions={(0,0), (2,0), (2,2), (1,3), (0,2)}`
 - `root`: đỉnh gốc, dùng với layout=tree; ví dụ `root=4`
 - `orientation`: hướng từ gốc ra lá, dùng với layout=tree (một trong `down`, `right`, `up`, `left`); ví dụ `orientation=right`
+- `colors-from`: tên phép tô màu đã giải, dùng để tô đồ thị khi vẽ; ví dụ `colors-from=c`
 
 Kết quả: `num-v`, `num-e`, `degrees`, `vertices`, `edges`, `components`, `is-connected`, `is-tree`, `has-cycle`, `is-bipartite`, `odd-cycle`, `odd-vertices`, `bridges`, `articulation-points`, `is-strongly-connected`, `strong-components`, `vertex-connectivity`, `edge-connectivity`, `diameter`, `radius`, `centers`, `adjacency`, `incidence`, `laplacian`, `weight-matrix`, `distance-matrix`, `walks`, `spectrum`, `spanning-trees`, `prufer`, `triangles`, `is-friendship`, `is-planar`, `faces`, `kuratowski`, `is-graphical`.
 
@@ -267,6 +274,236 @@ Ví dụ: Thuật toán Prim, cây lớn nhất
   graph={A-B:4, B-C:2, C-D:5, D-E:1, A-C:7, B-D:3, C-E:6}}
 Các bước: \GraphPrint{from=u.steps}.
 \begin{center}\GraphDrawTree{id=u, layout=spring}\end{center}
+```
+
+### Circuit: Chu trình Euler, Hamilton và bài toán người đưa thư
+
+Lệnh: `\GraphSolveCircuit`, `\GraphDrawCircuit`.
+
+- `kind`: euler đi qua mỗi cạnh một lần, hamilton qua mỗi đỉnh một lần, postman qua mọi cạnh rồi về chỗ cũ với tổng nhỏ nhất (một trong `euler`, `hamilton`, `postman`); ví dụ `kind=euler`
+- `graph`: tên đồ thị đã giải hoặc danh sách cạnh A-B, A-B:trọng số; ví dụ `graph=g`
+- `source`: đỉnh xuất phát; ví dụ `source=A`
+- `method`: hierholzer ghép các vòng, fleury đi từng cạnh và tránh cầu (một trong `fleury`, `hierholzer`); ví dụ `method=auto`
+- `goal`: min tìm chu trình Hamilton ngắn nhất, max dài nhất (một trong `min`, `max`); ví dụ `goal=max`
+- `closed-walk`: true thì được đi lại đỉnh và cạnh đã qua, miễn là qua mọi đỉnh rồi về chỗ cũ; ví dụ `closed-walk=true`
+- `layout`: cách xếp đỉnh; không ghi thì tự chọn (một trong `circle`, `grid`, `tree`, `spring`, `bipartite`, `planar`, `polygon`, `line`); ví dụ `layout=straight`
+- `positions`: tự đặt chỗ từng đỉnh, theo thứ tự các đỉnh; ví dụ `positions={(0,0), (2,0), (1,1)}`
+- `root`: đỉnh gốc, dùng với layout=tree; ví dụ `root=A`
+- `orientation`: hướng từ gốc ra lá, dùng với layout=tree (một trong `down`, `right`, `up`, `left`); ví dụ `orientation=right`
+
+Kết quả: `exists` có đường hoặc chu trình cần tìm không; `path` các đỉnh theo thứ tự đi; `weight` tổng độ dài của đường đi; `odd-vertices` các đỉnh bậc lẻ; không quá hai đỉnh thì mới có đường Euler; `duplicate-edges` các cạnh người đưa thư phải đi lại; `extra-weight` tổng độ dài các cạnh đi lại; `satisfies-dirac` điều kiện Dirac: mọi đỉnh có bậc ít nhất n/2; `satisfies-ore` điều kiện Ore: hai đỉnh không kề nhau có tổng bậc ít nhất n; `longest-length` độ dài đường đi đơn dài nhất, tính khi có không quá 10 đỉnh; `steps` các bước: từng vòng của Hierholzer hoặc từng cạnh của Fleury.
+
+Ví dụ: Vẽ một nét hình ngôi nhà
+
+```latex
+\GraphSolveGraph{id=g, edges={A-B, B-C, C-D, D-A, A-C, B-D, C-E, D-E}}
+\GraphSolveCircuit{id=e, graph=g, kind=euler}
+Hai đỉnh bậc lẻ: \GraphPrint{from=e.odd-vertices}. Đường đi: \GraphPrint{from=e.path}.
+\begin{center}\GraphDrawCircuit{id=e}\end{center}
+```
+
+Ví dụ: Đi qua bốn thành phố ngắn nhất
+
+```latex
+\GraphSolveCircuit{id=h, kind=hamilton,
+  graph={A-B:3, A-C:4, A-D:2, B-C:5, B-D:6, C-D:1}}
+Đường đi \GraphPrint{from=h.path}, tổng độ dài $\GraphPrint{from=h.weight}$.
+\begin{center}\GraphDrawCircuit{id=h}\end{center}
+```
+
+Ví dụ: Người đưa thư
+
+```latex
+\GraphSolveCircuit{id=p, kind=postman,
+  graph={A-B:1, B-C:2, C-D:3, D-A:4, A-C:5}}
+Phải đi thêm $\GraphPrint{from=p.extra-weight}$, tổng cộng $\GraphPrint{from=p.weight}$.
+\begin{center}\GraphDrawCircuit{id=p}\end{center}
+```
+
+### Flow: Luồng cực đại, lát cắt nhỏ nhất, các đường đi rời nhau
+
+Lệnh: `\GraphSolveFlow`, `\GraphDrawFlow`.
+
+- `graph` **bắt buộc**: tên đồ thị đã giải hoặc danh sách cạnh A-B:sức chứa; ví dụ `graph=g`
+- `source` **bắt buộc**: đỉnh phát; ví dụ `source=S`
+- `target` **bắt buộc**: đỉnh thu; ví dụ `target=T`
+- `disjoint`: tìm các đường không chung cạnh (edge) hoặc không chung đỉnh (vertex); khi đó mỗi cạnh chỉ dùng một lần (một trong `edge`, `vertex`); ví dụ `disjoint=vertex`
+- `layout`: cách xếp đỉnh; không ghi thì tự chọn (một trong `circle`, `grid`, `tree`, `spring`, `bipartite`, `planar`, `polygon`, `line`); ví dụ `layout=straight`
+- `positions`: tự đặt chỗ từng đỉnh, theo thứ tự các đỉnh; ví dụ `positions={(0,0), (2,0), (1,1)}`
+- `root`: đỉnh gốc, dùng với layout=tree; ví dụ `root=A`
+- `orientation`: hướng từ gốc ra lá, dùng với layout=tree (một trong `down`, `right`, `up`, `left`); ví dụ `orientation=right`
+
+Kết quả: `value` giá trị luồng cực đại; với disjoint là số đường đi rời nhau; `min-cut` các đỉnh ở phía nguồn của lát cắt nhỏ nhất; với disjoint=vertex là các đỉnh cần bỏ; `min-cut-edges` các cạnh của lát cắt nhỏ nhất; `flows` luồng trên từng cạnh, viết theo chiều chảy; `disjoint-paths` các đường đi rời nhau; `steps` các đường tăng luồng và lượng tăng.
+
+Ví dụ: Mạng ống nước từ S đến T
+
+```latex
+\GraphSolveGraph{id=g, edges={S-A:10, S-B:5, A-B:15, A-C:9, B-C:8, A-D:4, C-D:15, C-T:10, D-T:10}}
+\GraphSolveFlow{id=f, graph=g, source=S, target=T}
+Luồng lớn nhất: $\GraphPrint{from=f.value}$.
+\begin{center}\GraphDrawFlow{id=f}\end{center}
+```
+
+Ví dụ: Các đường đi không chung đỉnh
+
+```latex
+\GraphSolveFlow{id=d, source=A, target=D, disjoint=vertex,
+  graph={A-B, B-D, A-C, C-D, B-C, A-E, E-D}}
+Có $\GraphPrint{from=d.value}$ đường: \GraphPrint{from=d.disjoint-paths}.
+\begin{center}\GraphDrawFlow{id=d}\end{center}
+```
+
+### Matching: Cặp ghép lớn nhất, phủ đỉnh, điều kiện Hall
+
+Lệnh: `\GraphSolveMatching`, `\GraphDrawMatching`.
+
+- `graph` **bắt buộc**: tên đồ thị đã giải hoặc danh sách cạnh; ví dụ `graph=g`
+- `left`: các đỉnh ở phía trái; không ghi thì tự chia hai phía; ví dụ `left={A, B, C, D}`
+- `right`: các đỉnh ở phía phải; ví dụ `right=m2`
+- `layout`: cách xếp đỉnh; không ghi thì tự chọn (một trong `circle`, `grid`, `tree`, `spring`, `bipartite`, `planar`, `polygon`, `line`); ví dụ `layout=bipartite`
+- `positions`: tự đặt chỗ từng đỉnh, theo thứ tự các đỉnh; ví dụ `positions={(0,0), (2,0), (1,1)}`
+- `root`: đỉnh gốc, dùng với layout=tree; ví dụ `root=A`
+- `orientation`: hướng từ gốc ra lá, dùng với layout=tree (một trong `down`, `right`, `up`, `left`); ví dụ `orientation=right`
+
+Kết quả: `size` số cặp nhiều nhất; `edges` các cặp được ghép; `vertex-cover` phủ đỉnh nhỏ nhất: mọi cạnh có ít nhất một đầu trong tập này; `hall-violation` một nhóm đỉnh phía trái có ít đỉnh kề hơn số đỉnh của nhóm; rỗng là ghép được hết phía trái; `max-independent` tập độc lập lớn nhất; `steps` các đường tăng.
+
+Ví dụ: Phân công bốn người vào ba việc
+
+```latex
+\GraphSolveGraph{id=g, edges={A-X, A-Y, B-X, C-X, C-Y, D-Y, D-Z}}
+\GraphSolveMatching{id=m, graph=g, left={A, B, C, D}}
+Ghép được $\GraphPrint{from=m.size}$ cặp; nhóm vướng: \GraphPrint{from=m.hall-violation}.
+\begin{center}\GraphDrawMatching{id=m}\end{center}
+```
+
+Ví dụ: Đồ thị không chia được hai phía
+
+```latex
+\GraphSolveMatching{id=n, graph={A-B, B-C, C-A, C-D, D-E, E-F, F-D}}
+Các cặp: \GraphPrint{from=n.edges}.
+\begin{center}\GraphDrawMatching{id=n}\end{center}
+```
+
+### Coloring: Tô màu đỉnh, tô màu cạnh, tô 5 màu, bài toán Ramsey
+
+Lệnh: `\GraphSolveColoring`, `\GraphDrawColoring`.
+
+- `kind`: vertex tô đỉnh, edge tô cạnh, ramsey tô cạnh tránh nhóm một màu, five-color tô đồ thị phẳng không quá 5 màu (một trong `vertex`, `edge`, `ramsey`, `five-color`); ví dụ `kind=vertex`
+- `graph`: tên đồ thị đã giải hoặc danh sách cạnh; ví dụ `graph=g`
+- `colors`: số màu được dùng; với ramsey là số màu, hoặc màu của từng cạnh để kiểm tra; ví dụ `colors=2`
+- `method`: exact ít màu nhất, greedy tô lần lượt, dsatur ưu tiên đỉnh kề nhiều màu nhất (một trong `greedy`, `dsatur`, `exact`); ví dụ `method=auto`
+- `sizes`: cỡ nhóm cần tránh của mỗi màu, dùng với ramsey; ví dụ `sizes={3, 3}`
+- `layout`: cách xếp đỉnh; không ghi thì tự chọn (một trong `circle`, `grid`, `tree`, `spring`, `bipartite`, `planar`, `polygon`, `line`); ví dụ `layout=straight`
+- `positions`: tự đặt chỗ từng đỉnh, theo thứ tự các đỉnh; ví dụ `positions={(0,0), (2,0), (1,1)}`
+- `root`: đỉnh gốc, dùng với layout=tree; ví dụ `root=A`
+- `orientation`: hướng từ gốc ra lá, dùng với layout=tree (một trong `down`, `right`, `up`, `left`); ví dụ `orientation=right`
+
+Kết quả: `chromatic` số màu ít nhất; `colors` màu của từng đỉnh hoặc từng cạnh; `exists` có tô được với số màu đã cho không; `classes` các nhóm cùng màu; `mono-clique` nhóm đỉnh nối với nhau bằng một màu, nếu có; `steps` thứ tự tô và các lần đổi màu.
+
+Ví dụ: Chu trình năm đỉnh cần ba màu
+
+```latex
+\GraphSolveGraph{id=g, edges={A-B, B-C, C-D, D-E, E-A}}
+\GraphSolveColoring{id=c, graph=g, kind=vertex}
+\begin{center}\GraphDrawColoring{id=c}\end{center}
+```
+
+Ví dụ: Tô cạnh của đồ thị đầy đủ
+
+```latex
+\GraphSolveGraph{id=k, family=complete, n=4}
+\GraphSolveColoring{id=e, kind=edge, graph=k}
+Cần $\GraphPrint{from=e.chromatic}$ màu.
+\begin{center}\GraphDrawColoring{id=e}\end{center}
+```
+
+Ví dụ: Năm người, không có ba người quen nhau hoặc lạ nhau từng đôi
+
+```latex
+\GraphSolveGraph{id=q, family=complete, n=5}
+\GraphSolveColoring{id=r, kind=ramsey, graph=q,
+  colors=2, sizes={3, 3}}
+\begin{center}\GraphDrawColoring{id=r}\end{center}
+```
+
+Ví dụ: Dùng màu đã tô khi vẽ đồ thị
+
+```latex
+\GraphSolveGraph{id=w, family=wheel, n=6}
+\GraphSolveColoring{id=v, kind=five-color, graph=w}
+\begin{center}\GraphDrawGraph{id=w, colors-from=v}\end{center}
+```
+
+### Extremal: Nhóm đầy đủ, tập độc lập, lát cắt lớn nhất, đồ thị con cấm
+
+Lệnh: `\GraphSolveExtremal`, `\GraphDrawExtremal`.
+
+- `kind`: clique nhóm đầy đủ, independent tập độc lập, max-cut lát cắt lớn nhất, forbidden đồ thị con cấm (một trong `clique`, `independent`, `max-cut`, `forbidden`); ví dụ `kind=clique`
+- `graph`: tên đồ thị đã giải hoặc danh sách cạnh A-B, A-B:trọng số; ví dụ `graph=g`
+- `subgraph`: đồ thị con cần tránh: K4, K2,3, C4, P5; tên có dấu phẩy thì đặt trong ngoặc nhọn; ví dụ `subgraph=C4`
+- `layout`: cách xếp đỉnh; không ghi thì tự chọn (một trong `circle`, `grid`, `tree`, `spring`, `bipartite`, `planar`, `polygon`, `line`); ví dụ `layout=straight`
+- `positions`: tự đặt chỗ từng đỉnh, theo thứ tự các đỉnh; ví dụ `positions={(0,0), (2,0), (1,1)}`
+- `root`: đỉnh gốc, dùng với layout=tree; ví dụ `root=A`
+- `orientation`: hướng từ gốc ra lá, dùng với layout=tree (một trong `down`, `right`, `up`, `left`); ví dụ `orientation=right`
+
+Kết quả: `value` cỡ nhóm lớn nhất, tổng trọng số lát cắt, hoặc số cạnh khi kind=forbidden; `vertices` các đỉnh được chọn; với max-cut là một phía của lát cắt; `edges` các cạnh trong nhóm, trong lát cắt, hoặc của đồ thị con cấm tìm được; `is-free` đồ thị không chứa đồ thị con cấm; `witness` các đỉnh của một đồ thị con cấm tìm được; `turan-bound` chặn Turán: số cạnh nhiều nhất khi không có nhóm đầy đủ lớn hơn; `mantel-bound` chặn Mantel: số cạnh nhiều nhất khi không có tam giác; `zarankiewicz-bound` chặn trên số cạnh khi tránh C4 hoặc K(s,t).
+
+Ví dụ: Nhóm đầy đủ lớn nhất
+
+```latex
+\GraphSolveGraph{id=g, edges={A-B, A-C, A-D, B-C, B-D, C-D, D-E, E-A}}
+\GraphSolveExtremal{id=x, graph=g, kind=clique}
+Cỡ $\GraphPrint{from=x.value}$: \GraphPrint{from=x.vertices}.
+\begin{center}\GraphDrawExtremal{id=x}\end{center}
+```
+
+Ví dụ: Chia hai nhóm để cắt nhiều cạnh nhất
+
+```latex
+\GraphSolveExtremal{id=u, kind=max-cut,
+  graph={A-B, B-C, C-D, D-A, A-C, C-E}}
+Cắt được $\GraphPrint{from=u.value}$ cạnh.
+\begin{center}\GraphDrawExtremal{id=u}\end{center}
+```
+
+Ví dụ: Đồ thị Petersen không có C4
+
+```latex
+\GraphSolveGraph{id=pe, family=petersen}
+\GraphSolveExtremal{id=y, kind=forbidden, graph=pe, subgraph=C4}
+Không chứa C4: \GraphPrint{from=y.is-free}; số cạnh $\GraphPrint{from=y.value}$.
+\begin{center}\GraphDrawExtremal{id=y}\end{center}
+```
+
+### Tournament: Giải đấu vòng tròn: điểm số, đường đi, chu trình qua mọi đội
+
+Lệnh: `\GraphSolveTournament`, `\GraphDrawTournament`.
+
+- `edges`: các trận đấu, viết A-B là A thắng B; ví dụ `edges={A-B, B-C, C-A, A-D, B-D, D-C}`
+- `scores`: số trận thắng của từng đội; nếu có giải đấu như vậy thì dựng một giải mẫu; ví dụ `scores={1, 1, 2, 3, 3}`
+- `graph`: tên đồ thị có hướng đã giải; ví dụ `graph=A-B:2, B-C:3`
+- `vertices`: tên và thứ tự các đội; ví dụ `vertices={A, B, C}`
+- `layout`: cách xếp đỉnh; không ghi thì tự chọn (một trong `circle`, `grid`, `tree`, `spring`, `bipartite`, `planar`, `polygon`, `line`); ví dụ `layout=straight`
+- `positions`: tự đặt chỗ từng đỉnh, theo thứ tự các đỉnh; ví dụ `positions={(0,0), (2,0), (1,1)}`
+- `root`: đỉnh gốc, dùng với layout=tree; ví dụ `root=A`
+- `orientation`: hướng từ gốc ra lá, dùng với layout=tree (một trong `down`, `right`, `up`, `left`); ví dụ `orientation=right`
+
+Kết quả: `scores` số trận thắng của từng đội; `is-valid-scores` dãy điểm có thật không, theo định lý Landau; `kings` các đội thắng trực tiếp hoặc qua một đội trung gian đối với mọi đội khác; `cyclic-triples` số bộ ba thắng vòng quanh; `max-cyclic-triples` số bộ ba thắng vòng quanh nhiều nhất với số đội này; `path` thứ tự các đội mà đội trước thắng đội sau; `circuit` vòng đi qua mọi đội, đội trước thắng đội sau.
+
+Ví dụ: Kết quả giải bốn đội
+
+```latex
+\GraphSolveTournament{id=t, edges={A-B, B-C, C-A, A-D, B-D, D-C}}
+Điểm: \GraphPrint{from=t.scores}; số bộ ba thắng vòng quanh: $\GraphPrint{from=t.cyclic-triples}$.
+\begin{center}\GraphDrawTournament{id=t}\end{center}
+```
+
+Ví dụ: Dãy điểm có thật không
+
+```latex
+\GraphSolveTournament{id=s, scores={1, 1, 2, 3, 3}}
+Có giải đấu như vậy: \GraphPrint{from=s.is-valid-scores}.
+\begin{center}\GraphDrawTournament{id=s}\end{center}
 ```
 
 ### Lattice: Đa giác trên lưới nguyên: định lý Pick, đa thức Ehrhart, định lý Minkowski

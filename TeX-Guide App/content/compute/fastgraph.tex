@@ -102,6 +102,115 @@ Chi phí nhỏ nhất: $\GraphPrint{from=t.weight}$.
   graph={A-B:4, B-C:2, C-D:5, D-E:1, A-C:7, B-D:3, C-E:6}}
 Các bước: \GraphPrint{from=u.steps}.
 \begin{center}\GraphDrawTree{id=u, layout=spring}\end{center}
+%# Circuit | Đường và chu trình Euler, chu trình Hamilton ngắn nhất, bài toán người đưa thư.
+%! Circuit: Vẽ một nét hình ngôi nhà
+%> Số trên cạnh là thứ tự đi.
+\GraphSolveGraph{id=g, edges={A-B, B-C, C-D, D-A, A-C, B-D, C-E, D-E}}
+\GraphSolveCircuit{id=e, graph=g, kind=euler}
+Hai đỉnh bậc lẻ: \GraphPrint{from=e.odd-vertices}. Đường đi: \GraphPrint{from=e.path}.
+\begin{center}\GraphDrawCircuit{id=e}\end{center}
+%=
+\GraphSolveCircuit{id=e,
+  graph={A-B, B-C, C-D, D-A, A-C, B-D, C-E, D-E}, kind=euler}
+\begin{center}\GraphDrawCircuit{id=e}\end{center}
+%! Circuit: Đi qua bốn thành phố ngắn nhất
+\GraphSolveCircuit{id=h, kind=hamilton,
+  graph={A-B:3, A-C:4, A-D:2, B-C:5, B-D:6, C-D:1}}
+Đường đi \GraphPrint{from=h.path}, tổng độ dài $\GraphPrint{from=h.weight}$.
+\begin{center}\GraphDrawCircuit{id=h}\end{center}
+%! Circuit: Người đưa thư
+%> Cạnh tô nổi là cạnh phải đi hai lần.
+\GraphSolveCircuit{id=p, kind=postman,
+  graph={A-B:1, B-C:2, C-D:3, D-A:4, A-C:5}}
+Phải đi thêm $\GraphPrint{from=p.extra-weight}$, tổng cộng $\GraphPrint{from=p.weight}$.
+\begin{center}\GraphDrawCircuit{id=p}\end{center}
+%# Flow | Luồng cực đại và lát cắt nhỏ nhất trong mạng; số đường đi không chung cạnh, không chung đỉnh.
+%! Flow: Mạng ống nước từ S đến T
+%> Mỗi cạnh ghi luồng / sức chứa; cạnh tô nổi là lát cắt nhỏ nhất.
+\GraphSolveGraph{id=g, edges={S-A:10, S-B:5, A-B:15, A-C:9, B-C:8, A-D:4, C-D:15, C-T:10, D-T:10}}
+\GraphSolveFlow{id=f, graph=g, source=S, target=T}
+Luồng lớn nhất: $\GraphPrint{from=f.value}$.
+\begin{center}\GraphDrawFlow{id=f}\end{center}
+%=
+\GraphSolveFlow{id=f,
+  graph={S-A:10, S-B:5, A-B:15, A-C:9, B-C:8, A-D:4, C-D:15, C-T:10, D-T:10}, source=S, target=T}
+\begin{center}\GraphDrawFlow{id=f}\end{center}
+%! Flow: Các đường đi không chung đỉnh
+%> Mỗi đường một màu.
+\GraphSolveFlow{id=d, source=A, target=D, disjoint=vertex,
+  graph={A-B, B-D, A-C, C-D, B-C, A-E, E-D}}
+Có $\GraphPrint{from=d.value}$ đường: \GraphPrint{from=d.disjoint-paths}.
+\begin{center}\GraphDrawFlow{id=d}\end{center}
+%# Matching | Cặp ghép lớn nhất, phủ đỉnh nhỏ nhất, nhóm vi phạm điều kiện Hall.
+%! Matching: Phân công bốn người vào ba việc
+%> Ba người A, B, C chỉ làm được hai việc X, Y nên không ghép đủ.
+\GraphSolveGraph{id=g, edges={A-X, A-Y, B-X, C-X, C-Y, D-Y, D-Z}}
+\GraphSolveMatching{id=m, graph=g, left={A, B, C, D}}
+Ghép được $\GraphPrint{from=m.size}$ cặp; nhóm vướng: \GraphPrint{from=m.hall-violation}.
+\begin{center}\GraphDrawMatching{id=m}\end{center}
+%=
+\GraphSolveMatching{id=m,
+  graph={A-X, A-Y, B-X, C-X, C-Y, D-Y, D-Z}, left={A, B, C, D}}
+\begin{center}\GraphDrawMatching{id=m}\end{center}
+%! Matching: Đồ thị không chia được hai phía
+\GraphSolveMatching{id=n, graph={A-B, B-C, C-A, C-D, D-E, E-F, F-D}}
+Các cặp: \GraphPrint{from=n.edges}.
+\begin{center}\GraphDrawMatching{id=n}\end{center}
+%# Coloring | Tô màu đỉnh, tô màu cạnh, tô đồ thị phẳng không quá năm màu, kiểm tra bài toán Ramsey.
+%! Coloring: Chu trình năm đỉnh cần ba màu
+%> Hai đỉnh kề nhau luôn khác màu.
+\GraphSolveGraph{id=g, edges={A-B, B-C, C-D, D-E, E-A}}
+\GraphSolveColoring{id=c, graph=g, kind=vertex}
+\begin{center}\GraphDrawColoring{id=c}\end{center}
+%=
+\GraphSolveColoring{id=c,
+  graph={A-B, B-C, C-D, D-E, E-A}, kind=vertex}
+\begin{center}\GraphDrawColoring{id=c}\end{center}
+%! Coloring: Tô cạnh của đồ thị đầy đủ
+\GraphSolveGraph{id=k, family=complete, n=4}
+\GraphSolveColoring{id=e, kind=edge, graph=k}
+Cần $\GraphPrint{from=e.chromatic}$ màu.
+\begin{center}\GraphDrawColoring{id=e}\end{center}
+%! Coloring: Năm người, không có ba người quen nhau hoặc lạ nhau từng đôi
+\GraphSolveGraph{id=q, family=complete, n=5}
+\GraphSolveColoring{id=r, kind=ramsey, graph=q,
+  colors=2, sizes={3, 3}}
+\begin{center}\GraphDrawColoring{id=r}\end{center}
+%! Coloring: Dùng màu đã tô khi vẽ đồ thị
+\GraphSolveGraph{id=w, family=wheel, n=6}
+\GraphSolveColoring{id=v, kind=five-color, graph=w}
+\begin{center}\GraphDrawGraph{id=w, colors-from=v}\end{center}
+%# Extremal | Nhóm đầy đủ lớn nhất, tập độc lập lớn nhất, lát cắt lớn nhất, đồ thị con cấm và các chặn số cạnh.
+%! Extremal: Nhóm đầy đủ lớn nhất
+%> Bốn đỉnh tô nổi đôi một kề nhau.
+\GraphSolveGraph{id=g, edges={A-B, A-C, A-D, B-C, B-D, C-D, D-E, E-A}}
+\GraphSolveExtremal{id=x, graph=g, kind=clique}
+Cỡ $\GraphPrint{from=x.value}$: \GraphPrint{from=x.vertices}.
+\begin{center}\GraphDrawExtremal{id=x}\end{center}
+%=
+\GraphSolveExtremal{id=x,
+  graph={A-B, A-C, A-D, B-C, B-D, C-D, D-E, E-A}, kind=clique}
+\begin{center}\GraphDrawExtremal{id=x}\end{center}
+%! Extremal: Chia hai nhóm để cắt nhiều cạnh nhất
+\GraphSolveExtremal{id=u, kind=max-cut,
+  graph={A-B, B-C, C-D, D-A, A-C, C-E}}
+Cắt được $\GraphPrint{from=u.value}$ cạnh.
+\begin{center}\GraphDrawExtremal{id=u}\end{center}
+%! Extremal: Đồ thị Petersen không có C4
+\GraphSolveGraph{id=pe, family=petersen}
+\GraphSolveExtremal{id=y, kind=forbidden, graph=pe, subgraph=C4}
+Không chứa C4: \GraphPrint{from=y.is-free}; số cạnh $\GraphPrint{from=y.value}$.
+\begin{center}\GraphDrawExtremal{id=y}\end{center}
+%# Tournament | Giải đấu vòng tròn: điểm số, đội vua, bộ ba thắng vòng quanh, đường đi và vòng qua mọi đội.
+%! Tournament: Kết quả giải bốn đội
+%> A-B là A thắng B; đỉnh tô nổi là các đội vua.
+\GraphSolveTournament{id=t, edges={A-B, B-C, C-A, A-D, B-D, D-C}}
+Điểm: \GraphPrint{from=t.scores}; số bộ ba thắng vòng quanh: $\GraphPrint{from=t.cyclic-triples}$.
+\begin{center}\GraphDrawTournament{id=t}\end{center}
+%! Tournament: Dãy điểm có thật không
+\GraphSolveTournament{id=s, scores={1, 1, 2, 3, 3}}
+Có giải đấu như vậy: \GraphPrint{from=s.is-valid-scores}.
+\begin{center}\GraphDrawTournament{id=s}\end{center}
 %# Lattice | Đa giác có đỉnh nguyên: diện tích, điểm nguyên bên trong và trên biên (định lý Pick), đa thức Ehrhart.
 %! Lattice: Định lý Pick
 %> Viết các đỉnh theo thứ tự nối. Chấm rỗng nằm trong, chấm đặc nằm trên biên.

@@ -260,14 +260,14 @@ def special_ref(spec):
         o = []
         if s[0] == "graph":
             hl = {tuple(sorted(e.split("-"))) for h in spec if h[0] == "hl" for e in h[1]}
-            E = [(e.split(":")[0].split("-"), e.split(":")[1]) for e in s[1]]
+            E = [(e.split(":")[0].split("-"), (e.split(":") + [""])[1]) for e in s[1]]
             vs = sorted({v for e, _ in E for v in e})
             for i, v in enumerate(vs):
                 a = 90 - 360 * i / len(vs)
                 o.append(rf"\node[circle,draw,inner sep=2pt] ({v}) at ({a:.1f}:2.2) {{{v}}};")
             for i, ((a, b), w) in enumerate(E):
                 st = "refhl" if tuple(sorted((a, b))) in hl else "refln"
-                o.append(rf"\draw[{st}{',->' if s[2] else ''}] ({a})--node[pos={.38 if i % 2 else .6},fill=white,inner sep=1pt,font=\scriptsize]{{{w}}} ({b});")
+                o.append(rf"\draw[{st}{',->' if s[2] else ''}] ({a})--{f"node[pos={.38 if i % 2 else .6},fill=white,inner sep=1pt,font={chr(92)}scriptsize]{{{w}}} " if w else ""}({b});")
             return o
         if s[0] == "tree":
             kids = [c.split("/") for c in s[2]]; n = len(kids); y = {}

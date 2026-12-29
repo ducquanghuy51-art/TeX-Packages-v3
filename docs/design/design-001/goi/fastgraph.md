@@ -34,7 +34,7 @@ Dòng thứ hai trong ô đầu là một lời gọi thật ở tài liệu ho�
 | Lệnh cũ | Công dụng | Gói hiện nay | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- | :--- | :--- |
 | `\GraphFromPrufer`<br>`` \GraphFromPrufer{Pr}[code={2,2,4,1}] `` | Giải mã Mã Prüfer độ dài $n-2$ thành cây nhãn $n$ đỉnh và tạo đối tượng đồ thị + ánh xạ prufer. | mất | `\GraphDefineGraph{prufer}` |  |
-| `\GraphNew`<br>`` \GraphNew{G}[ vertices = {A, B, C, D, E}, edges = {A--B/2, B--C/3, C--D/1, D--E/4, A--E/5, B--D/2, A--C/6}, layout = circular ] `` | Tạo đối tượng đồ thị (graph) từ đỉnh/cạnh, ma trận, hoặc 11 preset kèm auto-layout 8 chế độ. | một phần: mất nhãn đỉnh, đa cạnh, nhập bằng ma trận, chọn bố cục | `\GraphDefineGraph{edges, vertices, directed, multiple}`, `\GraphDefineGraph{matrix}`, `\GraphDefineGraph{preset, n}` |  |
+| `\GraphNew`<br>`` \GraphNew{G}[ vertices = {A, B, C, D, E}, edges = {A--B/2, B--C/3, C--D/1, D--E/4, A--E/5, B--D/2, A--C/6}, layout = circular ] `` | Tạo đối tượng đồ thị (graph) từ đỉnh/cạnh, ma trận, hoặc 11 preset kèm auto-layout 8 chế độ. | một phần: mất nhãn đỉnh, đa cạnh, nhập bằng ma trận, chọn bố cục | `\GraphDefineGraph{edges, vertices, directed, multiple}`, `\GraphDefineGraph{matrix}`, `\GraphDefineGraph{family, n}` |  |
 | `\GraphTransform`<br>`` \GraphTransform{G}[op=complement, into=Gcomp] `` | Sinh đồ thị bất biến mới qua phép biến đổi (complement, induced, remove-*, subdivide, contract, closure, dual). | mất | `\GraphDefineGraph{graph, op=complement}`; tám phép ở khóa `op` |  |
 
 ### 3. Phân tích Cấu trúc & Đại số Đồ thị
@@ -626,7 +626,7 @@ Dùng ở: `\GraphPrintDegreeTable`.
 
 | Khóa cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `handshake` | trường Graph.degrees, Graph.size: tổng bậc gấp đôi số cạnh |  |
+| `handshake` | trường Graph.degrees, Graph.num-e: tổng bậc gấp đôi số cạnh |  |
 | `highlight-odd` | trường Graph.odd-vertices |  |
 | `orientation`, `style` | `form`: dạng in bảng hay ma trận; đường kẻ, màu theo `theme` |  |
 
@@ -677,17 +677,17 @@ Dùng ở: `\GraphPrintProofBox`.
 
 | Giá trị cũ | Chuẩn mới | Bạn quyết |
 | :--- | :--- | :--- |
-| `bipartite` | `preset=bipartite` với `sizes` |  |
-| `complete` | `preset=complete` với `n` |  |
-| `cycle` | `preset=cycle` với `n` |  |
-| `grid` | `preset=grid` với `sizes` |  |
-| `path` | `preset=path` với `n` |  |
-| `petersen` | `preset=petersen` |  |
-| `regular` | `preset=regular` với `n`, `k` |  |
-| `tournament` | `preset=tournament` với `n` |  |
-| `turan` | `preset=turan` với `n`, `k` |  |
-| `wheel` | `preset=wheel` với `n` |  |
-| `windmill` | `preset=windmill` với `n` |  |
+| `bipartite` | `family=bipartite` với `sizes` |  |
+| `complete` | `family=complete` với `n` |  |
+| `cycle` | `family=cycle` với `n` |  |
+| `grid` | `family=grid` với `sizes` |  |
+| `path` | `family=path` với `n` |  |
+| `petersen` | `family=petersen` |  |
+| `regular` | `family=regular` với `n`, `k` |  |
+| `tournament` | `family=tournament` với `n` |  |
+| `turan` | `family=turan` với `n`, `k` |  |
+| `wheel` | `family=wheel` với `n` |  |
+| `windmill` | `family=windmill` với `n` |  |
 
 ### `op` của `\GraphTransform`
 
@@ -1031,7 +1031,7 @@ Kiểu nhập, khóa, trường của từng đối tượng: [phụ lục B](..
 
 | Lệnh | Nghĩa | Kiểu nhập | Khóa | Trường | Gói hiện nay |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `\GraphDefineGraph`, `\GraphSolveGraph`, `\GraphDrawGraph` | Đồ thị | 7 | 17 | 37 | có, sẽ mở rộng |
+| `\GraphDefineGraph`, `\GraphSolveGraph`, `\GraphDrawGraph` | Đồ thị | 7 | 17 | 36 | có, sẽ mở rộng |
 | `\GraphDefinePath`, `\GraphSolvePath`, `\GraphDrawPath` | Đường đi và duyệt | 1 | 4 | 10 | có, sẽ mở rộng |
 | `\GraphDefineTree`, `\GraphSolveTree`, `\GraphDrawTree` | Cây khung | 1 | 4 | 4 | có, sẽ mở rộng |
 | `\GraphDefineCircuit`, `\GraphSolveCircuit`, `\GraphDrawCircuit` | Chu trình Euler, Hamilton, người đưa thư | 3 | 6 | 10 | **mới** |
@@ -1039,7 +1039,7 @@ Kiểu nhập, khóa, trường của từng đối tượng: [phụ lục B](..
 | `\GraphDefineMatching`, `\GraphSolveMatching`, `\GraphDrawMatching` | Ghép cặp | 1 | 3 | 6 | **mới** |
 | `\GraphDefineColoring`, `\GraphSolveColoring`, `\GraphDrawColoring` | Tô màu | 4 | 5 | 6 | **mới** |
 | `\GraphDefineExtremal`, `\GraphSolveExtremal`, `\GraphDrawExtremal` | Đại lượng cực trị | 4 | 3 | 8 | **mới** |
-| `\GraphDefineTournament`, `\GraphSolveTournament`, `\GraphDrawTournament` | Giải đấu vòng tròn | 2 | 3 | 7 | **mới** |
+| `\GraphDefineTournament`, `\GraphSolveTournament`, `\GraphDrawTournament` | Giải đấu vòng tròn | 3 | 4 | 7 | **mới** |
 | `\GraphDefineHull`, `\GraphSolveHull`, `\GraphDrawHull` | Bao lồi của tập điểm | 1 | 2 | 13 | **mới** |
 | `\GraphDefineLattice`, `\GraphSolveLattice`, `\GraphDrawLattice` | Đa giác trên lưới nguyên | 1 | 1 | 8 | có, sẽ mở rộng |
 | `\GraphDefineFarey`, `\GraphSolveFarey`, `\GraphDrawFarey` | Dãy Farey và cây Stern–Brocot | 2 | 3 | 5 | **mới** |
