@@ -271,7 +271,8 @@
       {
         { , } { \@@_math_cut:n { \@@_math_comma: } }
         { ; } { \@@_math_cut:n { ; \exp_not:N \; } }
-        { = } { \@@_math_cut:n { = } }
+        { = } { \@@_math_equal: }
+        { ~ } { \@@_math_space: }
         { < } { \@@_math_cut:n { < } }
         { > } { \@@_math_cut:n { > } }
         { : } { \@@_math_cut:n { \exp_not:N \colon } }
@@ -283,6 +284,44 @@
           }
       }
       { \tl_put_right:Nn \l_@@_math_part_tl {#1} }
+  }
+% The signs |<=|, |>=| and |!=|, written with two characters.
+\cs_new_protected:Npn \@@_math_equal:
+  {
+    \str_case:VnF \l_@@_math_last_str
+      {
+        { < } { \@@_math_swap:n { \le } }
+        { > } { \@@_math_swap:n { \ge } }
+        { ! }
+          {
+            \tl_set:Ne \l_@@_math_part_tl
+              { \tl_range:Nnn \l_@@_math_part_tl { 1 } { -2 } }
+            \@@_math_cut:n { \exp_not:N \ne }
+          }
+      }
+      { \@@_math_cut:n { = } }
+  }
+\cs_new_protected:Npn \@@_math_swap:n #1
+  {
+    \tl_set:Ne \l_@@_math_out_tl
+      { \tl_range:Nnn \l_@@_math_out_tl { 1 } { -2 } \exp_not:n {#1} }
+  }
+% The word |or| between two conditions.
+\cs_new_protected:Npn \@@_math_space:
+  {
+    \str_if_eq:eeTF { \str_range:Nnn \l_@@_math_part_tl { -3 } { -1 } }
+      { \c_space_tl or }
+      {
+        \tl_set:Ne \l_@@_math_part_tl
+          { \str_range:Nnn \l_@@_math_part_tl { 1 } { -4 } }
+        \@@_math_flush:
+        \@@_math_put:n { \quad \textrm }
+        \str_if_eq:VnTF \l_tc_locale_tl { en }
+          { \@@_math_put:n { {or} } }
+          { \@@_math_put:n { { ho \d { \u { a } } c } } }
+        \@@_math_put:n { \quad }
+      }
+      { \tl_put_right:Nn \l_@@_math_part_tl { ~ } }
   }
 % With decimals a Vietnamese comma belongs to a number.
 \cs_new:Npn \@@_math_comma:
@@ -385,7 +424,10 @@
       { \tc_tree_read:nN {#1} \l_@@_math_tree_tl }
     \bool_set_eq:NN \l_tc_msg_mute_bool \l_tmpa_bool
     \tl_if_empty:NTF \l_@@_math_tree_tl
-      { \@@_math_put:n {#1} }
+      {
+        \regex_match:nnTF { \A [A-Za-z\-\s]+ \Z } {#1}
+          { \@@_math_put:n { \textrm {#1} } } { \@@_math_put:n {#1} }
+      }
       {
         \tl_set:Ne \l_@@_math_tree_tl
           { \exp_args:NV \tc_tree_simplify:n \l_@@_math_tree_tl }

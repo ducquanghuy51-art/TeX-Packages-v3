@@ -218,7 +218,8 @@
   {
     \@@_sd_set:nnnn { p } { 0 } { 0 } { 0 }
     \@@_sd_place:
-    \tc_draw_label:nenn { label } { \@@_sd_pair: } { north~west } { $ O $ }
+    \tc_draw_label:nenn { label } { \@@_sd_pair: }
+      { anchor = north~west } { $ O $ }
   }
 % |#2| is |x| when the plane of the paper has the axes $x$ and $y$.
 \cs_new_protected:Npn \@@_sd_axis:nn #1#2
@@ -228,7 +229,7 @@
     \@@_sd_axis_end:nn {#1} { b } \@@_sd_place:
     \tc_draw_segment:nee { axis } { \l_@@_sd_tl } { \@@_sd_pair: }
     \tc_draw_label:neee { axis.label } { \@@_sd_pair: }
-      { \str_if_eq:nnTF {#1} { z } { south } { west } }
+      { \@@_sd_anchor:n { #2 #1 } }
       {
         \str_case:nn { #2 #1 }
           {
@@ -239,6 +240,11 @@
             { pz } { \@@_sd_letter:nn { 2 } { y } }
           }
       }
+  }
+\cs_new:Npn \@@_sd_anchor:n #1
+  {
+    anchor = \str_case:nnF {#1}
+      { { sx } { north~east } { sz } { south } { pz } { south } } { west }
   }
 \cs_new:Npn \@@_sd_letter:nn #1#2
   {

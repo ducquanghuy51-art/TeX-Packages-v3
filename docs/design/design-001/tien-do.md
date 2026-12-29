@@ -3,6 +3,60 @@
 Sinh bằng `tien_do.py` từ [`doi-tuong.toml`](doi-tuong.toml) (chuẩn) và `package.toml` (gói thật). Đừng sửa tay.
 Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh trên web.
 
+## `Calc…Function`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (7/7) | `formula`, `pieces`, `compose`, `shift`, `inverse`, `accumulation`, `spline` | không |
+| Trường kết quả (23/23) | `expr`, `value`, `domain`, `range`, `symmetry`, `continuity`, `differentiability`, `roots`, `extrema`, `inflections`, `asymptotes`, `monotonic`, `concavity`, `signs`, `values`, `derivative`, `func-class`, `excluded`, `period`, `center`, `intercept`, `root-count`, `turning-count` | không |
+| Giá trị của view (4/4) | `graph`, `variation-table`, `sign-table`, `value-table` | không |
+| Giá trị của interpolation (2/2) | `linear`, `cubic` | không |
+| Khóa vẽ (4/4) | `view`, `tangents-at`, `between`, `partition` | không |
+
+## `Calc…Calculus`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (18/18) | `limit`, `deriv`, `tangent`, `tangent-through`, `tangent-slope`, `normal`, `integral`, `area`, `volume`, `arc-length`, `surface-area`, `centroid`, `riemann`, `optimum`, `taylor`, `kinematics`, `intersections`, `line-relation` | không |
+| Trường kết quả (18/18) | `result`, `expr`, `points`, `line`, `value-at`, `count`, `error`, `relation`, `position`, `velocity`, `acceleration`, `distance`, `displacement`, `speeding-up`, `slowing-down`, `slices`, `range-min`, `range-max` | không |
+| Giá trị của side (2/2) | `left`, `right` | không |
+| Giá trị của sample (4/4) | `left`, `right`, `midpoint`, `trapezoid` | không |
+| Giá trị của method (4/4) | `disk`, `washer`, `shell`, `section` | không |
+| Giá trị của goal (2/2) | `max`, `min` | không |
+
+## `Calc…Curve`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (3/3) | `implicit`, `parametric`, `polar` | không |
+| Trường kết quả (10/10) | `path`, `conic-type`, `center`, `foci`, `vertices`, `axes`, `eccentricity`, `slope`, `analysis`, `period` | không |
+
+## `Calc…ODE`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (0/1) | không | `initial` |
+| Trường kết quả (3/3) | `points`, `final-value`, `status` | không |
+| Giá trị của method (2/2) | `euler`, `rk4` | không |
+
+## `Calc…Condition`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (9/9) | `roots`, `extrema`, `monotonic`, `line-meets`, `extrema-position`, `extrema-relation`, `extrema-triangle`, `asymptotes`, `asymptote-area` | không |
+| Trường kết quả (3/3) | `condition`, `intervals`, `cases` | không |
+| Giá trị của trend (2/2) | `increasing`, `decreasing` | không |
+| Giá trị của extrema-sides (3/3) | `opposite`, `both-positive`, `both-negative` | không |
+| Giá trị của relation (2/2) | `sum-of-squares`, `distance` | không |
+| Giá trị của triangle-shape (5/5) | `right-isosceles`, `equilateral`, `area`, `angle`, `circumradius` | không |
+
+## `Calc…Surface`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (2/2) | `formula`, `revolve` | không |
+| Trường kết quả (1/1) | `points` | không |
+
 ## `Geo…Point`
 
 | Nhóm | Đã có | Chưa có |

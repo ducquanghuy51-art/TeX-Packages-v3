@@ -5,29 +5,39 @@
 \CalcSetup{on-error=warning, locale=vi}
 
 \begin{document}
-\AuditHeader{01 · FuncCompute (\texttt{fastfunc}, prefix \texttt{Calc})}{Kiểm tra đủ 4 đối tượng (\texttt{Function}, \texttt{Calculus}, \texttt{Curve}, \texttt{ODE}), 8 lệnh chung và 4 lệnh vẽ.}
+\AuditHeader{01 · FuncCompute (\texttt{fastfunc}, prefix \texttt{Calc})}{Kiểm tra đủ 6 đối tượng (\texttt{Function}, \texttt{Calculus}, \texttt{Curve}, \texttt{Surface}, \texttt{ODE}, \texttt{Condition}), 8 lệnh chung và 6 lệnh vẽ.}
 
-\CalcDefineFunction{id=fn1, expr={x^3 - 3*x^2 - x + 3}, param=2}
+\CalcDefineFunction{id=fn1, expr={x^3 - 3*x^2 - x + 3}, at=2}
 \CalcSolveFunction{id=fn1}
-\CalcSolveFunction{id=fn2, expr={-2*(x+1)^2 + 5}, param=-1}
-\CalcSolveFunction{id=fn3, expr={(2*x-1)/(x+1)}, param=1}
+\CalcSolveFunction{id=fn2, expr={-2*(x+1)^2 + 5}, at=-1}
+\CalcSolveFunction{id=fn3, expr={(2*x-1)/(x+1)}, at=1}
 
-\CalcDefineCalculus{id=ca1, func={x^3 - 2*x}, op=deriv, eval-at=1/2}
+\CalcDefineCalculus{id=ca1, op=tangent, function={x^3 - 2*x}, at=1/2}
 \CalcSolveCalculus{id=ca1}
-\CalcSolveCalculus{id=ca2, func={x^3 - 2*x}, op=area, lower-bound=-2, upper-bound=3}
-\CalcSolveCalculus{id=ca3, func={x^2 + 1}, op=limit, eval-at=1}
-\CalcSolveCalculus{id=ca4, func={sin(x)}, op=taylor, eval-at=0, order=4}
-\CalcSolveCalculus{id=ca5, func={x^3 - 3*x^2}, op=concavity}
+\CalcSolveCalculus{id=ca2, op=integral, function={x^3 - 2*x}, lower=-2, upper=3}
+\CalcSolveCalculus{id=ca3, op=limit, function={x^2 + 1}, at=1}
+\CalcSolveCalculus{id=ca4, op=taylor, function={sin(x)}, at=0, order=4}
+\CalcSolveCalculus{id=ca5, op=intersections, between={x^3 - 3*x^2, -2*x}}
 
 \CalcDefineCurve{id=cv1, eq={(x-1)^2/9 + (y+2)^2/4 = 1}}
 \CalcSolveCurve{id=cv1}
 \CalcSolveCurve{id=cv2, eq={x^2/4 - y^2/9 = 1}}
-\CalcSolveCurve{id=cv3, eq={x^2 + y^2 = 1}, x-expr={2*cos(t)}, y-expr={sin(2*t)}, t-range={0, 6.283}}
+\CalcSolveCurve{id=cv3, x-expr={2*cos(t)}, y-expr={sin(2*t)}}
 
-\CalcDefineODE{id=od1, eq={y' = x - y}, init-point={(0, 1)}, lower-bound=0, upper-bound=1, step-size=0.1}
+\CalcDefineODE{id=od1, eq={y' = x - y}, initial={(0, 1)}, upper=1, step-size=0.1}
 \CalcSolveODE{id=od1}
-\CalcSolveODE{id=od2, eq={y' = -2*y}, init-point={(0, 3)}, lower-bound=0, upper-bound=1, step-size=0.1}
-\CalcSolveODE{id=od3, eq={y' = y*(1-y)}, init-point={(0, 0.2)}, lower-bound=0, upper-bound=2, step-size=0.2}
+\CalcSolveODE{id=od2, eq={y' = -2*y}, initial={(0, 3)}, upper=1, step-size=0.1}
+\CalcSolveODE{id=od3, eq={y' = y*(1-y)}, initial={(0, 0.2)}, upper=2, step-size=0.2}
+
+\CalcDefineSurface{id=sf1, expr={x^2 - y^2}, domain={[-1, 1] x [-1, 1]}, steps=6}
+\CalcSolveSurface{id=sf1}
+\CalcSolveSurface{id=sf2, between={sqrt(x)}, lower=0, upper=4}
+\CalcSolveSurface{id=sf3, between={x^2, 4}, lower=0, upper=2, axis=Oy}
+
+\CalcDefineCondition{id=cd1, kind=roots, function={x^3 - 3*x}, param=m, rhs=m, count=3}
+\CalcSolveCondition{id=cd1}
+\CalcSolveCondition{id=cd2, kind=extrema, function={x^4 + m*x^2 + 1}, param=m, count=3}
+\CalcSolveCondition{id=cd3, kind=roots, function={x^2 - 2*m*x + m + 2}, param=m, count=0}
 
 \CalcGet{from=fn1.value, into=\fval}
 \CalcShow{id=fn1}
@@ -41,18 +51,20 @@
 \AuditCheck{fastfunc}{Function}{parabola}{value}{\CalcPrint{from=fn2.value}}{\CalcVal{fn2.value}}{5}
 \AuditCheck{fastfunc}{Function}{parabola}{extrema}{\CalcPrint{from=fn2.extrema}}{\CalcVal{fn2.extrema}}{CONTAINS:-1}
 \AuditCheck{fastfunc}{Function}{rational}{asymptotes}{\CalcPrint{from=fn3.asymptotes}}{\CalcVal{fn3.asymptotes}}{NONEMPTY:asymptotes}
-\AuditCheck{fastfunc}{Calculus}{deriv-at-1/2}{result}{\CalcPrint{from=ca1.result}}{\CalcVal{ca1.result}}{CONTAINS:-1.25}
-\AuditCheck{fastfunc}{Calculus}{area}{result}{\CalcPrint{from=ca2.result}}{\CalcVal{ca2.result}}{CONTAINS:11.25}
+\AuditCheck{fastfunc}{Calculus}{deriv-at-1/2}{result}{\CalcPrint{from=ca1.result}}{\CalcVal{ca1.result}}{CONTAINS:-5/4}
+\AuditCheck{fastfunc}{Calculus}{area}{result}{\CalcPrint{from=ca2.result}}{\CalcVal{ca2.result}}{CONTAINS:45/4}
 \AuditCheck{fastfunc}{Calculus}{limit}{result}{\CalcPrint{from=ca3.result}}{\CalcVal{ca3.result}}{2}
-\AuditCheck{fastfunc}{Calculus}{limit}{line}{\CalcPrint{from=ca3.line}}{\CalcVal{ca3.line}}{NONEMPTY:tangent-line}
+\AuditCheck{fastfunc}{Calculus}{tangent}{line}{\CalcPrint{from=ca1.line}}{\CalcVal{ca1.line}}{NONEMPTY:tangent-line}
 \AuditCheck{fastfunc}{Calculus}{taylor}{expr}{\CalcPrint{from=ca4.expr}}{\CalcVal{ca4.expr}}{NONEMPTY:taylor}
-\AuditCheck{fastfunc}{Calculus}{concavity}{inflections}{\CalcPrint{from=ca5.inflections}}{\CalcVal{ca5.inflections}}{(1, -2)}
+\AuditCheck{fastfunc}{Calculus}{intersections}{points}{\CalcPrint{from=ca5.points}}{\CalcVal{ca5.points}}{CONTAINS:(1, -2)}
 \AuditCheck{fastfunc}{Curve}{ellipse}{conic-type}{\CalcPrint{from=cv1.conic-type}}{\CalcVal{cv1.conic-type}}{ellipse}
 \AuditCheck{fastfunc}{Curve}{hyperbola}{conic-type}{\CalcPrint{from=cv2.conic-type}}{\CalcVal{cv2.conic-type}}{hyperbola}
 \AuditCheck{fastfunc}{Curve}{param}{path}{\CalcPrint{from=cv3.path}}{\CalcVal{cv3.path}}{NONEMPTY:path}
 \AuditCheck{fastfunc}{ODE}{y'=x-y}{final-value}{\CalcPrint{from=od1.final-value}}{\CalcVal{od1.final-value}}{NONEMPTY:final}
 \AuditCheck{fastfunc}{ODE}{y'=-2y}{final-value}{\CalcPrint{from=od2.final-value}}{\CalcVal{od2.final-value}}{NONEMPTY:final}
 \AuditCheck{fastfunc}{ODE}{logistic}{status}{\CalcPrint{from=od3.status}}{\CalcVal{od3.status}}{NONEMPTY:status}
+\AuditCheck{fastfunc}{Surface}{sqrt-revolve}{points}{\CalcPrint{from=sf2.points}}{\CalcVal{sf2.points}}{CONTAINS:(4, 2)}
+\AuditCheck{fastfunc}{Condition}{three-roots}{condition}{\CalcPrint{from=cd1.condition}}{\CalcVal{cd1.condition}}{-2 < m < 2}
 \AuditTableEnd
 
 \begin{CalcScope}[decimals=2, locale=en]
@@ -72,7 +84,7 @@
 
 \AuditDrawTriplet{CalcDrawCalculus}
   {Đạo hàm $x^3-2x$ tại 1/2}{\CalcDrawCalculus{id=ca1}}
-  {Tích phân \texttt{op=area} $[-2,3]$}{\CalcDrawCalculus{id=ca2}}
+  {Tích phân $[-2,3]$}{\CalcDrawCalculus{id=ca2}}
   {Giới hạn \texttt{op=limit} $x^2+1$ tại 1}{\CalcDrawCalculus{id=ca3}}
 
 \clearpage
@@ -85,5 +97,16 @@
   {y'=x-y, (0,1)}{\CalcDrawODE{id=od1}}
   {y'=-2y, (0,3)}{\CalcDrawODE{id=od2}}
   {Logistic y'=y(1-y)}{\CalcDrawODE{id=od3}}
+
+\clearpage
+\AuditDrawTriplet{CalcDrawSurface}
+  {$z=x^2-y^2$}{\CalcDrawSurface{id=sf1}}
+  {$\sqrt{x}$ quanh $Ox$}{\CalcDrawSurface{id=sf2}}
+  {$x^2$ và 4 quanh $Oy$}{\CalcDrawSurface{id=sf3}}
+
+\AuditDrawTriplet{CalcDrawCondition}
+  {3 nghiệm}{\CalcDrawCondition{id=cd1}}
+  {3 cực trị}{\CalcDrawCondition{id=cd2}}
+  {Vô nghiệm}{\CalcDrawCondition{id=cd3}}
 
 \end{document}

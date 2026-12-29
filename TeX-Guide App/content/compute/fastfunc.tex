@@ -1,45 +1,62 @@
-%# Function | Khảo sát một hàm số: nghiệm, cực trị, tiệm cận, tính chẵn lẻ, rồi vẽ đồ thị. Bạn chỉ đưa công thức; khung vẽ được tự chọn.
+%# Function | Khảo sát một hàm số: tập xác định, nghiệm, cực trị, điểm uốn, tiệm cận; vẽ đồ thị, bảng biến thiên, bảng xét dấu.
 %! Function: Khảo sát và vẽ hàm bậc ba
 %> Nghiệm và cực trị được tính ngay lúc biên dịch, nên sửa công thức thì chữ và hình cùng đổi.
-\CalcSolveFunction{id=f, expr={x^3 - 3*x^2 - x + 3}}
+\CalcSolveFunction{id = f, expr = x^3 - 3x^2 - x + 3}
 Đồ thị cắt trục hoành tại các điểm có hoành độ
-$\CalcPrint{from=f.roots}$.
+$\CalcPrint{from = f.roots}$.
 
-\begin{center}\CalcDrawFunction{id=f}\end{center}
-%! Function: Hàm phân thức có tiệm cận
-%> Đường cong được cắt tại tiệm cận đứng; tiệm cận vẽ nét đứt.
-\CalcSolveFunction{id=g, expr={(2*x - 1)/(x + 1)}}
-Các đường tiệm cận: \CalcPrint{from=g.asymptotes}.
+\begin{center}\CalcDrawFunction{id = f}\end{center}
+%! Function: Bảng biến thiên của hàm phân thức
+%> Bảng lấy đúng các mốc, dấu của đạo hàm và giới hạn ở hai đầu; bạn không phải nhập số nào.
+\CalcSolveFunction{id = g, expr = (2x - 1)/(x + 1)}
+\begin{center}\CalcDrawFunction{id = g, view = variation-table}\end{center}
+Các đường tiệm cận: \CalcPrint{from = g.asymptotes}.
+%! Function: Miền giữa hai đồ thị đã đặt tên
+%> Đặt tên cho từng hàm số rồi gọi tên trong between, không phải chép lại công thức.
+\CalcDefineFunction{id = d, expr = x + 2}
+\CalcSolveFunction{id = p, expr = x^2}
+\begin{center}\CalcDrawFunction{id = p, between = d}\end{center}
+%# Calculus | Giới hạn, đạo hàm, tiếp tuyến, tích phân, diện tích, thể tích, khai triển Taylor, giá trị lớn nhất và chuyển động. Chọn phép tính bằng khóa op.
+%! Calculus: Tiếp tuyến của đồ thị tại hai điểm
+%> op=tangent trả phương trình tiếp tuyến tại mỗi hoành độ của at.
+\CalcDefineFunction{id = h, expr = x^3 - 2x}
+\CalcSolveCalculus{id = t, op = tangent, function = h, at = {0, 1}}
+Hai tiếp tuyến: $\CalcPrint{from = t.line}$.
 
-\begin{center}\CalcDrawFunction{id=g}\end{center}
-%# Calculus | Giới hạn, đạo hàm, tiếp tuyến, khai triển Taylor, diện tích dưới đồ thị và điểm uốn. Chọn phép tính bằng khóa op.
-%! Calculus: Tiếp tuyến của đồ thị tại một điểm
-%> op=deriv trả hệ số góc và phương trình tiếp tuyến.
-\CalcSolveCalculus{id=t, func={x^3 - 2*x}, op=deriv, eval-at=1/2}
-Hệ số góc tại $x=\frac12$ là $\CalcPrint{from=t.result}$.
+\begin{center}\CalcDrawCalculus{id = t}\end{center}
+%! Calculus: Diện tích giữa hai đồ thị
+%> Không ghi cận thì thư viện tự lấy các giao điểm làm cận.
+\CalcSolveCalculus{id = s, op = area, between = {x^2, x + 2}}
+Diện tích hình phẳng là $\CalcPrint{from = s.result}$.
 
-\begin{center}\CalcDrawCalculus{id=t}\end{center}
-%! Calculus: Diện tích dưới đường cong
-%> op=area cộng phần nằm trên và trừ phần nằm dưới trục hoành, như tích phân.
-\CalcSolveCalculus{id=s, func={x^3 - 2*x}, op=area, lower-bound=-2, upper-bound=3}
-$\displaystyle\int_{-2}^{3}(x^3-2x)\,dx = \CalcPrint{from=s.result}$
+\begin{center}\CalcDrawCalculus{id = s}\end{center}
+%! Calculus: Giá trị lớn nhất và nhỏ nhất trên một đoạn
+%> op=optimum so các điểm cực trị với hai đầu đoạn.
+\CalcSolveCalculus{id = m, op = optimum, function = x^3 - 3x, lower = -2, upper = 3}
+Lớn nhất $\CalcPrint{from = m.range-max}$, nhỏ nhất $\CalcPrint{from = m.range-min}$.
 
-\begin{center}\CalcDrawCalculus{id=s}\end{center}
-%! Calculus: Điểm uốn của đồ thị
-%> op=concavity tìm các điểm mà đồ thị đổi chiều lồi lõm.
-\CalcSolveCalculus{id=u, func={x^3 - 3*x^2 - x + 3}, op=concavity}
-Điểm uốn: $\CalcPrint{from=u.inflections}$.
-
-\begin{center}\CalcDrawCalculus{id=u}\end{center}
-%# Curve | Đường cong cho bằng phương trình bậc hai hoặc tham số: nhận dạng elip, hypebol, parabol và vẽ đúng hình.
+\begin{center}\CalcDrawCalculus{id = m}\end{center}
+%# Curve | Đường cong cho bằng phương trình, tham số hoặc tọa độ cực: nhận dạng elip, hypebol, parabol và vẽ đúng hình.
 %! Curve: Nhận dạng và vẽ một elip
 %> Viết phương trình như trong sách; thư viện tự nhận ra loại đường.
-\CalcSolveCurve{id=e, eq={(x-1)^2/9 + (y+2)^2/4 = 1}}
-\begin{center}\CalcDrawCurve{id=e}\end{center}
-%# ODE | Giải số phương trình vi phân bậc nhất từ một điểm ban đầu, bằng Runge-Kutta, rồi vẽ đường nghiệm.
+\CalcSolveCurve{id = e, eq = {(x-1)^2/9 + (y+2)^2/4 = 1}}
+\begin{center}\CalcDrawCurve{id = e, show = foci}\end{center}
+%# Surface | Mặt cong z = f(x, y) và khối tròn xoay, để vẽ trong không gian.
+%! Surface: Khối tròn xoay quanh trục hoành
+%> Phần bị che tự chuyển thành nét đứt.
+\CalcSolveSurface{id = v, between = {sqrt(x)}, lower = 0, upper = 4}
+\begin{center}\CalcDrawSurface{id = v}\end{center}
+%# ODE | Giải số phương trình vi phân bậc nhất từ một điểm ban đầu, bằng Runge-Kutta hoặc Euler, rồi vẽ đường nghiệm.
 %! ODE: Mô hình tăng trưởng logistic
 %> Quần thể tăng nhanh lúc đầu rồi chững lại gần mức 1.
-\CalcSolveODE{id=l, eq={y' = y*(1-y)}, init-point={(0, 0.2)}, lower-bound=0, upper-bound=5, step-size=0.1}
-Từ $y(0)=0{,}2$, sau 5 đơn vị thời gian: $y(5) \approx \CalcPrint{from=l.final-value, decimals=3}$.
+\CalcSolveODE{id = l, eq = {y' = y*(1-y)}, initial = {(0, 1/5)}, upper = 5, step-size = 0.1}
+Từ $y(0)=0{,}2$, sau 5 đơn vị thời gian: $y(5) \approx \CalcPrint{from = l.final-value, decimals = 3}$.
 
-\begin{center}\CalcDrawODE{id=l}\end{center}
+\begin{center}\CalcDrawODE{id = l, show = field}\end{center}
+%# Condition | Tìm tham số để phương trình có đủ số nghiệm, hoặc hàm số có đủ số cực trị.
+%! Condition: Tìm m để phương trình có ba nghiệm
+%> Kết quả là điều kiện của tham số, kèm hình trên trục số.
+\CalcSolveCondition{id = c, kind = roots, function = x^3 - 3x, param = m, rhs = m, count = 3}
+Điều kiện: $\CalcPrint{from = c.condition}$.
+
+\begin{center}\CalcDrawCondition{id = c}\end{center}

@@ -8,7 +8,7 @@ Mỗi gói một tệp, tự đủ: đọc một tệp là viết được mã, 
 
 | Tệp | Dùng cho | Cỡ |
 | :-- | :-- | --: |
-| [`fastfunc.md`](fastfunc.md) | Hàm số, giải tích, đường cong và phương trình vi phân thường | 8 KB |
+| [`fastfunc.md`](fastfunc.md) | Hàm số, giải tích, đường cong và phương trình vi phân thường | 17 KB |
 | [`fastgeo.md`](fastgeo.md) | Hình học phẳng và không gian (điểm, đường, tròn, tam giác, đa giác, conic, biến hình, khối) | 37 KB |
 | [`fastlinalg.md`](fastlinalg.md) | Đại số tuyến tính và quy hoạch tuyến tính chính xác | 10 KB |
 | [`fastprob.md`](fastprob.md) | Tổ hợp, xác suất và phân phối rời rạc | 16 KB |

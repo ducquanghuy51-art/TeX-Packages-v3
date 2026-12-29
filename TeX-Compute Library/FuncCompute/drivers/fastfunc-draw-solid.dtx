@@ -364,6 +364,7 @@
 \fp_new:N \l_@@_sd_here_fp
 \fp_new:N \l_@@_sd_there_fp
 \fp_new:N \l_@@_sd_half_fp
+\fp_new:N \l_@@_sd_goal_fp
 \cs_new_protected:Npn \@@_sd_outline:nn #1#2
   {
     \bool_set_false:N \l_@@_sd_kept_bool
@@ -378,7 +379,12 @@
         \int_compare:nNnT {##1} > { 0 }
           {
             \bool_xor:nnT { \l_@@_sd_kept_bool } { \l_@@_sd_rim_bool }
-              { \@@_sd_meet:nn {#1} {#2} }
+              {
+                \fp_set_eq:NN \l_@@_sd_goal_fp \l_@@_sd_there_fp
+                \@@_sd_meet:nn {#1} {#2}
+                \fp_set_eq:NN \l_@@_sd_there_fp \l_@@_sd_goal_fp
+                \@@_sd_rim:nn {#1} { \l_@@_sd_there_fp }
+              }
           }
         \bool_set_eq:NN \l_@@_sd_kept_bool \l_@@_sd_rim_bool
         \bool_if:NT \l_@@_sd_rim_bool { \@@_sd_rim_put:n {#2} }
@@ -413,9 +419,7 @@
         \fp_set:Nn \l_@@_sd_open_fp { 180 * round( \l_@@_sd_open_fp / 180 ) }
         \@@_sd_rim_put:n {#2}
       }
-    \bool_if:NTF \l_@@_sd_kept_bool
-      { \@@_sd_stroke_end: \bool_set_false:N \l_@@_sd_rim_bool }
-      { \bool_set_true:N \l_@@_sd_rim_bool }
+    \bool_if:NT \l_@@_sd_kept_bool { \@@_sd_stroke_end: }
   }
 \fp_new:N \l_@@_sd_slip_fp
 \fp_new:N \l_@@_sd_grow_fp
@@ -505,7 +509,11 @@
         abs( \l_@@_sd_from_fp - \l_@@_sd_to_fp ) > 0.005 * \l_@@_sd_size_fp
         && \l_@@_sd_near_fp > 0.005 * \l_@@_sd_size_fp
       }
-      { \@@_sd_wall:n { + } \@@_sd_wall:n { - } }
+      {
+        \fp_set_eq:NN \l_@@_sd_goal_fp \l_@@_sd_near_fp
+        \@@_sd_wall:n { + }
+        \@@_sd_wall:n { - }
+      }
   }
 \cs_new_protected:Npn \@@_sd_wall:n #1
   {
@@ -513,6 +521,7 @@
     \fp_set:Nn \l_@@_sd_slip_fp { 1 }
     \int_step_inline:nnn { 0 } { 12 }
       {
+        \fp_set_eq:NN \l_@@_sd_near_fp \l_@@_sd_goal_fp
         \fp_set:Nn \l_@@_sd_place_fp
           {
             \l_@@_sd_from_fp

@@ -55,30 +55,51 @@ def cum(vals):
 SC = {}
 # ---------------------------------------------------------------- FuncCompute
 SC["fastfunc", "Calc", "Function"] = [
-    ("Bậc ba, 3 nghiệm -1; 1; 3", "expr={x^3 - 3*x^2 - x + 3}", [F("x**3-3*x**2-x+3", -1.4, 3.4), P(-1, 0), P(1, 0), P(3, 0), AX]),
-    ("Parabol quay xuống, đỉnh (-1; 5)", "expr={-2*(x+1)^2 + 5}", [F("-2*(x+1)**2+5", -3, 1), P(-1, 5), AX]),
-    ("Phân thức, tiệm cận x=-1 và y=2", "expr={(2*x-1)/(x+1)}", [F("(2*x-1)/(x+1)", -5, -1.6), F("(2*x-1)/(x+1)", -.6, 5), S((-1, -4), (-1, 6)), S((-5, 2), (5, 2)), AX]),
-    ("Trị tuyệt đối, gãy tại (1; -2)", "expr={abs(x-1) - 2}", [F("abs(x-1)-2", -3, 5), P(-1, 0), P(3, 0), AX]),
+    ("Bậc ba, 3 nghiệm -1; 1; 3", "expr = x^3 - 3*x^2 - x + 3", [F("x**3-3*x**2-x+3", -1.2, 3.2), P(-1, 0), P(1, 0), P(3, 0), AX]),
+    ("Parabol quay xuống, đỉnh (-1; 5)", "expr = -2*(x + 1)^2 + 5", [F("-2*(x+1)**2+5", -2.5, .5), P(-1, 5), AX]),
+    ("Phân thức, tiệm cận x=-1 và y=2", "expr = (2*x - 1)/(x + 1)", [F("(2*x-1)/(x+1)", -4, -1.8), F("(2*x-1)/(x+1)", -.2, 3), S((-1, -1), (-1, 5)), S((-4, 2), (3, 2)), AX]),
+    ("Trị tuyệt đối, gãy tại (1; -2)", "expr = abs(x - 1) - 2", [F("abs(x-1)-2", -2, 4), P(-1, 0), P(3, 0), AX]),
+    ("Hàm theo khúc, nhảy tại x=1", "pieces = {x + 1 : x < 1, x^2 : x >= 1}", [F("x+1", -1, .95), F("x*x", 1.05, 1.6), P(1, 2), P(1, 1), AX]),
+    ("Cực trị có đường dóng, điểm uốn", "expr = x^3 - 3x", [F("x**3-3*x", -1.9, 1.9), P(-1, 2), P(1, -2), P(0, 0), AX], "show = {extrema, inflections, projections}, labels = {A, O, B}"),
+    ("Tiếp tuyến tại x=0 và x=3/2", "expr = x^2 - 2x", [F("x*x-2*x", -.8, 2.6), P(0, 0), P(1.5, -.75), S((-.5, 1), (.4, -.8)), AX], "tangents-at = {0, 3/2}"),
+    ("Miền giữa hai đồ thị đặt tên p và d", "expr = x^2", [F("x*x", -1.4, 2.1), F("x+2", -1.4, 2.1), ROLE("region", "area", "plot.region"), AX], "between = d", "\\CalcDefineFunction{id = d, expr = x + 2}"),
+    ("Bốn hình chữ nhật giữa của x^2+1 trên [0; 2]", "expr = x^2 + 1", [F("x*x+1", 0, 1.9), AX], "partition = 4, lower = 0, upper = 2, sample = midpoint"),
+    ("Bảng biến thiên bậc ba", "expr = x^3 - 3x", [N(-1, 1, 2, -2, 0)], "view = variation-table"),
+    ("Bảng biến thiên phân thức", "expr = (2x - 1)/(x + 1)", [N(-1, 2)], "view = variation-table"),
+    ("Bảng xét dấu", "expr = (x^2 - 4)/(x - 1)", [N(-2, 1, 2)], "view = sign-table"),
+    ("Bảng giá trị", "expr = x^2 - 2x, at = {-1, 0, 1, 2, 3}", [N(-1, 0, 1, 2, 3)], "view = value-table"),
 ]
 SC["fastfunc", "Calc", "Calculus"] = [
-    ("Tiếp tuyến của x^3-2x tại x=1/2", "func={x^3 - 2*x}, op=deriv, eval-at=1/2", [F("x**3-2*x", -1.8, 1.8), P(.5, -.875), S((-1, 1), (1.5, -2.125)), AX]),
-    ("Diện tích dưới x^3-2x trên [-2; 3]", "func={x^3 - 2*x}, op=area, lower-bound=-2, upper-bound=3", [F("x**3-2*x", -2, 3), ROLE("area"), AX]),
-    ("Giới hạn (x^2-1)/(x-1) khi x tới 1: điểm rỗng (1; 2)", "func={(x^2-1)/(x-1)}, op=limit, eval-at=1", [F("x+1", -1, 3), P(1, 2), AX]),
-    ("Taylor bậc 4 của sin tại 0", "func={sin(x)}, op=taylor, eval-at=0, order=4", [F("sin(x)", -3, 3), F("x-x**3/6", -2.4, 2.4), AX]),
-    ("Điểm uốn của x^3-3x^2-x+3: (1; 0)", "func={x^3 - 3*x^2 - x + 3}, op=concavity", [F("x**3-3*x**2-x+3", -.4, 2.4), P(1, 0), AX]),
-    ("Hai điểm uốn của x^4/4-3x^2/2: (-1; -5/4) và (1; -5/4)", "func={x^4/4 - 3*x^2/2}, op=concavity", [F("x**4/4-1.5*x**2", -2.4, 2.4), P(-1, -1.25), P(1, -1.25), AX]),
+    ("Tiếp tuyến của x^3-2x tại x=0 và x=1", "op = tangent, function = x^3 - 2*x, at = {0, 1}", [F("x**3-2*x", -1.4, 1.6), P(0, 0), P(1, -1), S((-.5, 1), (.9, -1.8)), S((0, -2), (1.8, -.2)), AX]),
+    ("Diện tích giữa x^2 và x+2", "op = area, between = {x^2, x + 2}", [F("x*x", -1.2, 2.1), F("x+2", -1.3, 2.2), ROLE("area", "region", "plot.region"), AX]),
+    ("Giới hạn (x^2-1)/(x-1) khi x tới 1: điểm rỗng (1; 2)", "op = limit, function = (x^2 - 1)/(x - 1), at = 1", [F("x+1", -1, 3), P(1, 2), AX]),
+    ("Taylor bậc 3 của sin tại 0", "op = taylor, function = sin(x), at = 0, order = 3", [F("sin(x)", -3, 3), F("x-x**3/6", -2.4, 2.4), AX]),
+    ("Tích phân của x^3-2x trên [-2; 3]", "op = integral, function = x^3 - 2*x, lower = -2, upper = 3", [F("x**3-2*x", -2, 3), ROLE("area", "region", "plot.region"), AX]),
+    ("Tổng hình thang, 4 đoạn", "op = riemann, function = x^2 + 1, lower = 0, upper = 2, steps = 4, sample = trapezoid", [F("x*x+1", 0, 2), AX]),
+    ("Giá trị lớn nhất trên [-2; 3]", "op = optimum, function = x^3 - 3x, lower = -2, upper = 3", [F("x**3-3*x", -2, 3), P(3, 18), AX]),
+    ("Tiếp tuyến qua điểm (1; -3)", "op = tangent-through, function = x^2, through = {(1, -3)}", [F("x*x", -1.5, 3.5), P(-1, 1), P(3, 9), P(1, -3), AX]),
 ]
 SC["fastfunc", "Calc", "Curve"] = [
-    ("Elip lệch tâm (1; -2), a=3, b=2", "eq={(x-1)^2/9 + (y+2)^2/4 = 1}", [PF("1+3*cos(t)", "-2+2*sin(t)"), AX]),
-    ("Hypebol x^2/4 - y^2/9 = 1", "eq={x^2/4 - y^2/9 = 1}", [PF("2*cosh(t)", "3*sinh(t)", -1.3, 1.3), PF("-2*cosh(t)", "3*sinh(t)", -1.3, 1.3), AX]),
-    ("Lissajous x=2cos t, y=sin 2t", "eq={x^2 + y^2 = 1}, x-expr={2*cos(t)}, y-expr={sin(2*t)}, t-range={0, 6.283}", [PF("2*cos(t)", "sin(2*t)"), AX]),
-    ("Parabol nằm ngang y^2 = 4x", "eq={y^2 = 4*x}", [PF("t*t/4", "t", -4, 4), AX]),
+    ("Elip tâm (1; -2), a=3, b=2", "eq = {(x-1)^2/9 + (y+2)^2/4 = 1}", [PF("1+3*cos(t)", "-2+2*sin(t)"), AX]),
+    ("Hypebol x^2/4 - y^2/9 = 1", "eq = {x^2/4 - y^2/9 = 1}", [PF("2*cosh(t)", "3*sinh(t)", -1.3, 1.3), PF("-2*cosh(t)", "3*sinh(t)", -1.3, 1.3), AX]),
+    ("Đường cong tham số x=2cos t, y=sin 2t", "x-expr = 2*cos(t), y-expr = sin(2*t)", [PF("2*cos(t)", "sin(2*t)"), AX]),
+    ("Hoa hồng ba cánh r=cos 3t", "r-expr = cos(3*t)", [PF("cos(3*t)*cos(t)", "cos(3*t)*sin(t)"), AX]),
+]
+SC["fastfunc", "Calc", "Surface"] = [
+    ("Mặt yên ngựa z = x^2 - y^2", "expr = x^2 - y^2, domain = {[-1, 1] x [-1, 1]}", [ROLE("area"), T("z")]),
+    ("Quay miền dưới sqrt(x) quanh Ox", "between = {sqrt(x)}, lower = 0, upper = 4", [F("sqrt(x)", .3, 3.9), AX]),
+    ("Quay miền giữa x^2 và 4 quanh Oy", "between = {x^2, 4}, lower = 0, upper = 2, axis = Oy", [AX]),
+    ("Quay miền giữa x^2 và 1 quanh y=-1", "between = {x^2, 1}, axis = {y = -1}", [AX]),
 ]
 SC["fastfunc", "Calc", "ODE"] = [
-    ("y'=x-y, y(0)=1", "eq={y' = x - y}, init-point={(0, 1)}, lower-bound=0, upper-bound=3, step-size=0.1", [F("x-1+2*exp(-x)", 0, 3), P(0, 1), AX]),
-    ("y'=-2y, y(0)=3", "eq={y' = -2*y}, init-point={(0, 3)}, lower-bound=0, upper-bound=2, step-size=0.1", [F("3*exp(-2*x)", 0, 2), P(0, 3), AX]),
-    ("Logistic y'=y(1-y), y(0)=1/5", "eq={y' = y*(1-y)}, init-point={(0, 0.2)}, lower-bound=0, upper-bound=5, step-size=0.1", [F("1/(1+4*exp(-x))", 0, 5), P(0, .2), AX]),
-    ("y'=2x, y(0)=-1", "eq={y' = 2*x}, init-point={(0, -1)}, lower-bound=0, upper-bound=2, step-size=0.1", [F("x*x-1", 0, 2), P(0, -1), AX]),
+    ("y'=x-y, y(0)=1, có trường hướng", "eq = {y' = x - y}, initial = {(0, 1)}, upper = 3", [F("x-1+2*exp(-x)", 0, 3), P(0, 1), AX], "show = {field, initial}"),
+    ("y'=-2y, y(0)=3", "eq = {y' = -2*y}, initial = {(0, 3)}, upper = 2, step-size = 0.1", [F("3*exp(-2*x)", 0, 2), P(0, 3), AX]),
+    ("Logistic y'=y(1-y), y(0)=1/5", "eq = {y' = y*(1-y)}, initial = {(0, 1/5)}, upper = 5, step-size = 0.1", [F("1/(1+4*exp(-x))", 0, 5), P(0, .2), AX]),
+    ("y'=2x, y(0)=-1", "eq = {y' = 2*x}, initial = {(0, -1)}, upper = 2, step-size = 0.1", [F("x*x-1", 0, 2), P(0, -1), AX]),
+]
+SC["fastfunc", "Calc", "Condition"] = [
+    ("x^3-3x=m có 3 nghiệm: -2 < m < 2", "kind = roots, function = x^3 - 3x, param = m, rhs = m, count = 3", [N(-2, 2), S((-2, 0), (2, 0))]),
+    ("x^4+mx^2+1 có 3 cực trị: m < 0", "kind = extrema, function = x^4 + m*x^2 + 1, param = m, count = 3", [N(0)]),
 ]
 # ---------------------------------------------------------------- GeoCompute
 SC["fastgeo", "Geo", "Point"] = [
