@@ -51,8 +51,10 @@ Lệnh: `\LPSolveSystem`, `\LPDrawSystem`.
 - `param`: tên tham số để biện luận hệ hai ẩn; ví dụ `param=m`
 - `method`: gauss khử dần (auto cũng vậy), cramer dùng định thức, inverse dùng ma trận nghịch đảo (một trong `auto`, `gauss`, `cramer`, `inverse`); ví dụ `method=cramer`
 - `param-values`: các giá trị của tham số cần vẽ; không ghi thì là 0; ví dụ `param-values={-1, 0, 1}`
-- `window`: khung hình: xmin, xmax, ymin, ymax; không ghi thì tự chọn; ví dụ `window={-3, 5, -2, 6}`
+- `show`: Các phần vẽ thêm, thay cho phần mặc định của đối tượng; none thì không vẽ phần nào; ví dụ `show=pivot`
+- `labels`: Nhãn các điểm: true, false, hoặc danh sách chữ; ví dụ `labels=true`
 - `line-labels`: tên các đường: true ghi d1, d2, …; eq ghi phương trình; hoặc một danh sách tên; ví dụ `line-labels=eq`
+- `window`: khung hình: xmin, xmax, ymin, ymax; không ghi thì tự chọn; ví dụ `window={-3, 5, -2, 6}`
 
 Kết quả: `status`, `rank`, `rank-augmented`, `det`, `solution`, `cramer-dets`, `inverse`, `free-vars`, `general-solution`, `det-polys`, `generic-status`, `cases`, `steps`, `casio-keys`.
 
@@ -163,9 +165,11 @@ Lệnh: `\LPSolveRegion`, `\LPDrawRegion`.
 - `ineq` **bắt buộc**: các bất phương trình; viết được 0 <= x <= 3 và dấu =; ví dụ `ineq={0 <= x <= 4, 0 <= y <= 4, x + y <= 6}`
 - `vars`: tên hai ẩn; không ghi thì là x, y hoặc các chữ có mặt; ví dụ `vars={x, y}`
 - `test-points`: các điểm muốn thử: tên điểm hoặc tọa độ; ví dụ `test-points={(3, 2), (0, 0)}`
-- `window`: khung hình: xmin, xmax, ymin, ymax; không ghi thì tự chọn; ví dụ `window={-5, 5, -5, 5}`
 - `outside`: phần ngoài miền: none để trống, hatch gạch chéo, band vạch ngắn dọc bờ, fill tô màu (một trong `none`, `hatch`, `band`, `fill`); ví dụ `outside=hatch`
+- `show`: Các phần vẽ thêm, thay cho phần mặc định của đối tượng; none thì không vẽ phần nào; ví dụ `show=lattice`
+- `labels`: Nhãn các điểm: true, false, hoặc danh sách chữ; ví dụ `labels=false`
 - `line-labels`: tên các đường: true ghi d1, d2, …; eq ghi phương trình; hoặc một danh sách tên; ví dụ `line-labels=eq`
+- `window`: khung hình: xmin, xmax, ymin, ymax; không ghi thì tự chọn; ví dụ `window={-5, 5, -5, 5}`
 - `overlay`: trong lớp beamer, mỗi trang hiện thêm một bất phương trình; ví dụ `overlay=true`
 - `draw-step`: chỉ vẽ chừng ấy bất phương trình đầu tiên; ví dụ `draw-step=2`
 
@@ -219,10 +223,11 @@ Lệnh: `\LPSolveObjective`, `\LPDrawObjective`.
 - `goal`: max tìm lớn nhất, min tìm nhỏ nhất, both tìm cả hai (một trong `max`, `min`, `both`); ví dụ `goal=both`
 - `integer`: true thì chỉ xét các điểm có tọa độ nguyên; ví dụ `integer=true`
 - `view`: graph vẽ miền và đường mức, table lập bảng giá trị tại các đỉnh (một trong `graph`, `table`); ví dụ `view=table`
-- `window`: khung hình: xmin, xmax, ymin, ymax; không ghi thì tự chọn; ví dụ `window={-1, 7, -1, 7}`
 - `levels`: các đường mức: max, min, các số, hoặc none; không ghi thì vẽ max và min; ví dụ `levels={max, 6, 12}`
 - `outside`: phần ngoài miền: none để trống, hatch gạch chéo, band vạch ngắn dọc bờ, fill tô màu (một trong `none`, `hatch`, `band`, `fill`); ví dụ `outside=hatch`
+- `show`: Các phần vẽ thêm, thay cho phần mặc định của đối tượng; none thì không vẽ phần nào; ví dụ `show=gradient`
 - `line-labels`: tên các đường: true ghi d1, d2, …; eq ghi phương trình; hoặc một danh sách tên; ví dụ `line-labels=true`
+- `window`: khung hình: xmin, xmax, ymin, ymax; không ghi thì tự chọn; ví dụ `window={-1, 7, -1, 7}`
 
 Kết quả: `coeffs` các hệ số của biểu thức, số hạng tự do ở cuối; `max-status` đạt được (attained), không bị chặn (unbounded), không đạt (unattained) hoặc miền rỗng (infeasible); `max-value` giá trị lớn nhất; `max-point` điểm đạt giá trị lớn nhất; `max-unique` điểm đạt giá trị lớn nhất có duy nhất không; `min-status` tình trạng của giá trị nhỏ nhất; `min-value` giá trị nhỏ nhất; `min-point` điểm đạt giá trị nhỏ nhất; `min-unique` điểm đạt giá trị nhỏ nhất có duy nhất không; `vertex-values` giá trị của biểu thức tại từng đỉnh; `steps` phép thay tọa độ từng đỉnh vào biểu thức.
 
