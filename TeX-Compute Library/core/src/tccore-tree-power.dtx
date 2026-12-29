@@ -1,0 +1,584 @@
+% \iffalse meta-comment
+% Part of tccore. Typeset through tccore.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Rules of the trees}
+%
+% The rules of quotients, powers, functions, substitution and
+% derivatives. A quotient by zero and a root of a negative number stay
+% as they are; the value then is not finite.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Quotients, powers and functions of trees}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=tc>
+%    \end{macrocode}
+%
+% \subsection{Quotients}
+%
+% A quotient by zero stays as it is.
+%    \begin{macrocode}
+\cs_new:Npn \tc_tree_div:nn #1#2
+  {
+    \@@_tree_if_zero:nTF {#2}
+      { {d} {#1} {#2} }
+      {
+        \@@_tree_if_zero:nTF {#1} {#1}
+          {
+            \exp_args:Ne \tc_tree_mul:nn
+              {
+                \exp_args:Nee \tc_tree_mul:nn { \@@_tree_coef:n {#1} }
+                  {
+                    \exp_args:Ne \@@_tree_number_inv:n
+                      { \@@_tree_coef:n {#2} }
+                  }
+              }
+              {
+                \exp_args:Nee \@@_tree_over:nn
+                  { \@@_tree_rest:n {#1} } { \@@_tree_rest:n {#2} }
+              }
+          }
+      }
+  }
+\cs_new:Npn \@@_tree_over:nn #1#2
+  {
+    \@@_tree_if_one:nTF {#2} {#1}
+      {
+        \str_if_eq:nnTF {#1} {#2}
+          { {n}{1}{1} }
+          {
+            \@@_tree_if_tag:nnTF {#1} { d }
+              { \@@_tree_over_top:nnnn {#2} #1 }
+              {
+                \@@_tree_if_tag:nnTF {#2} { d }
+                  { \@@_tree_over_low:nnnn {#1} #2 }
+                  { \@@_tree_over_plain:nn {#1} {#2} }
+              }
+          }
+      }
+  }
+\cs_new:Npn \@@_tree_over_top:nnnn #1#2#3#4
+  { \exp_args:Nne \tc_tree_div:nn {#3} { \tc_tree_mul:nn {#4} {#1} } }
+\cs_new:Npn \@@_tree_over_low:nnnn #1#2#3#4
+  { \exp_args:Ne \tc_tree_div:nn { \tc_tree_mul:nn {#1} {#4} } {#3} }
+\cs_new:Npn \@@_tree_over_plain:nn #1#2
+  {
+    \@@_tree_if_exp:nTF {#2}
+      {
+        \exp_args:Nne \tc_tree_mul:nn {#1}
+          {
+            \exp_args:Nne \tc_tree_fn:nn { exp }
+              { \exp_args:Ne \tc_tree_neg:n { \use_iii:nnn #2 } }
+          }
+      }
+      {
+        \@@_tree_if_tag:nnTF {#2} { m }
+          { \@@_tree_over_product:nnnn {#1} #2 }
+          {
+            \@@_tree_if_factor:nnTF {#1} {#2}
+              { \@@_tree_cancel:nn {#1} {#2} }
+              { {d} {#1} {#2} }
+          }
+      }
+  }
+% One common factor less, then again.
+\cs_new:Npn \@@_tree_over_product:nnnn #1#2#3#4
+  {
+    \bool_lazy_or:nnTF
+      { \@@_tree_if_factor_p:nn {#1} {#4} } { \@@_tree_if_exp_p:n {#4} }
+      { \exp_args:Ne \tc_tree_div:nn { \tc_tree_div:nn {#1} {#4} } {#3} }
+      {
+        \bool_lazy_and:nnTF
+          { ! \@@_tree_if_tag_p:nn {#3} { m } }
+          { \@@_tree_if_factor_p:nn {#1} {#3} }
+          { \exp_args:Ne \tc_tree_div:nn { \tc_tree_div:nn {#1} {#3} } {#4} }
+          { {d} {#1} { {m} {#3} {#4} } }
+      }
+  }
+\cs_new:Npn \@@_tree_cancel:nn #1#2
+  {
+    \@@_tree_if_tag:nnTF {#1} { m }
+      { \@@_tree_cancel:nnnn {#2} #1 }
+      {
+        \exp_args:Ne \@@_tree_cancel_power:nn
+          {
+            \exp_args:Nee \tc_tree_sub:nn
+              { \@@_tree_power:n {#1} } { \@@_tree_power:n {#2} }
+          }
+          { \@@_tree_base:n {#1} }
+      }
+  }
+\cs_new:Npn \@@_tree_cancel:nnnn #1#2#3#4
+  {
+    \@@_tree_if_factor:nnTF {#4} {#1}
+      { \exp_args:Nne \tc_tree_mul:nn {#3} { \@@_tree_cancel:nn {#4} {#1} } }
+      { \exp_args:Ne \tc_tree_mul:nn { \@@_tree_cancel:nn {#3} {#1} } {#4} }
+  }
+\cs_new:Npn \@@_tree_cancel_power:nn #1#2
+  { \exp_args:Ne \tc_tree_pow:nn {#2} {#1} }
+%    \end{macrocode}
+%
+% \subsection{Powers}
+%
+% With an integer power the power goes into products and quotients.
+%    \begin{macrocode}
+\cs_new:Npn \tc_tree_pow:nn #1#2
+  {
+    \@@_tree_if_zero:nTF {#2} { {n}{1}{1} }
+      {
+        \@@_tree_if_one:nTF {#2} {#1}
+          {
+            \@@_tree_if_tag:nnTF {#2} { n }
+              { \@@_tree_pow:nnnn {#1} #2 }
+              { \@@_tree_pow_free:nn {#1} {#2} }
+          }
+      }
+  }
+\cs_new:Npn \@@_tree_pow_free:nn #1#2
+  {
+    \@@_tree_if_exp:nTF {#1}
+      {
+        \exp_args:Nne \tc_tree_fn:nn { exp }
+          { \exp_args:Ne \tc_tree_mul:nn { \use_iii:nnn #1 } {#2} }
+      }
+      { {p} {#1} {#2} }
+  }
+\cs_new:Npn \@@_tree_pow:nnnn #1#2#3#4
+  {
+    \int_compare:nNnTF {#3} < { 0 }
+      { \@@_tree_pow_low:nnn {#1} { \int_eval:n { -#3 } } {#4} }
+      {
+        \str_if_eq:nnTF {#4} { 1 }
+          { \@@_tree_pow_int:nn {#1} {#3} }
+          { \@@_tree_pow_rat:nnn {#1} {#3} {#4} }
+      }
+  }
+\cs_new:Npn \@@_tree_pow_low:nnn #1#2#3
+  {
+    \@@_tree_if_zero:nTF {#1}
+      { {p} {#1} { {n} {-#2} {#3} } }
+      {
+        \exp_args:Nne \tc_tree_div:nn { {n}{1}{1} }
+          { \exp_args:Nne \tc_tree_pow:nn {#1} { {n} {#2} {#3} } }
+      }
+  }
+\cs_new:Npn \@@_tree_pow_int:nn #1#2
+  {
+    \str_case:enF { \use_i:nnn #1 }
+      {
+        { n } { \@@_tree_pow_number:nn {#1} {#2} }
+        { s } { \@@_tree_pow_number:nn {#1} {#2} }
+        { m } { \@@_tree_pow_pair:nnnn {#2} #1 }
+        { d } { \@@_tree_pow_pair:nnnn {#2} #1 }
+        { p } { \@@_tree_pow_power:nnnn {#2} #1 }
+        { f } { \@@_tree_pow_function:nnnn {#2} #1 }
+      }
+      { {p} {#1} { {n} {#2} {1} } }
+  }
+\cs_new:Npn \@@_tree_pow_number:nn #1#2
+  {
+    \int_compare:nNnTF {#2} > { 64 }
+      { {p} {#1} { {n} {#2} {1} } }
+      { \@@_tree_number_pow:nn {#1} {#2} }
+  }
+\cs_new:Npn \@@_tree_pow_pair:nnnn #1#2#3#4
+  {
+    \use:e
+      {
+        \str_if_eq:nnTF {#2} { m }
+          { \exp_not:N \tc_tree_mul:nn } { \exp_not:N \tc_tree_div:nn }
+          { \tc_tree_pow:nn {#3} { {n} {#1} {1} } }
+          { \tc_tree_pow:nn {#4} { {n} {#1} {1} } }
+      }
+  }
+% $(u^{2/3})^3=u^2$, but $(u^2)^{1/2}$ is not $u$.
+\cs_new:Npn \@@_tree_pow_power:nnnn #1#2#3#4
+  {
+    \exp_args:Nne \tc_tree_pow:nn {#3}
+      { \tc_tree_mul:nn {#4} { {n} {#1} {1} } }
+  }
+\cs_new:Npn \@@_tree_pow_function:nnnn #1#2#3#4
+  {
+    \str_case:nnF {#3}
+      {
+        { exp }
+          {
+            \exp_args:Nne \tc_tree_fn:nn { exp }
+              { \tc_tree_mul:nn { {n} {#1} {1} } {#4} }
+          }
+        { sqrt } { \@@_tree_pow_half:nnn {#1} {#3} {#4} }
+        { abs } { \@@_tree_pow_half:nnn {#1} {#3} {#4} }
+      }
+      { {p} { {f} {#3} {#4} } { {n} {#1} {1} } }
+  }
+\cs_new:Npn \@@_tree_pow_half:nnn #1#2#3
+  {
+    \int_if_odd:nTF {#1}
+      { {p} { {f} {#2} {#3} } { {n} {#1} {1} } }
+      {
+        \exp_args:Nne \tc_tree_pow:nn {#3}
+          {
+            {n}
+            {
+              \str_if_eq:nnTF {#2} { abs }
+                {#1} { \int_eval:n { #1 / 2 } }
+            }
+            {1}
+          }
+      }
+  }
+\cs_new:Npn \@@_tree_pow_rat:nnn #1#2#3
+  {
+    \str_if_eq:nnTF { #2 / #3 } { 1 / 2 }
+      { \tc_tree_fn:nn { sqrt } {#1} }
+      {
+        \@@_tree_if_exp:nTF {#1}
+          { \@@_tree_pow_free:nn {#1} { {n} {#2} {#3} } }
+          {
+            \@@_tree_if_zero:nTF {#1} {#1}
+              { \@@_tree_if_one:nTF {#1} {#1} { {p} {#1} { {n} {#2} {#3} } } }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Functions}
+%
+%    \begin{macrocode}
+\cs_new:Npn \tc_tree_fn:nn #1#2
+  {
+    \cs_if_exist_use:cF { @@_tree_fn_#1:n }
+      { \@@_tree_fn_plain:nn {#1} }
+      {#2}
+  }
+\cs_new:Npn \@@_tree_fn_plain:nn #1#2 { {f} {#1} {#2} }
+\cs_new:Npn \@@_tree_fn_sqrt:n #1
+  {
+    \str_case:enF { \use_i:nnn #1 }
+      {
+        { n } { \@@_tree_fn_sqrt:nnn #1 }
+        { p } { \@@_tree_fn_sqrt_power:nnn #1 }
+      }
+      { {f} {sqrt} {#1} }
+  }
+\cs_new:Npn \@@_tree_fn_sqrt:nnn #1#2#3
+  {
+    \bool_lazy_or:nnTF
+      { \int_compare_p:nNn { \tc_bigint_sign:n {#2} } < { 0 } }
+      { \int_compare_p:nNn { \tl_count:n { #2 #3 } } > { 9 } }
+      { {f} {sqrt} { {#1} {#2} {#3} } }
+      {
+        \exp_args:Ne \@@_tree_from_surd:n { \tc_surd_sqrt:n { {#2} {#3} } }
+      }
+  }
+\cs_new:Npn \@@_tree_fn_sqrt_power:nnn #1#2#3
+  {
+    \str_if_eq:nnTF {#3} { {n}{2}{1} }
+      { \tc_tree_fn:nn { abs } {#2} }
+      { {f} {sqrt} { {#1} {#2} {#3} } }
+  }
+\cs_new:Npn \@@_tree_fn_exp:n #1
+  {
+    \@@_tree_if_zero:nTF {#1} { {n}{1}{1} }
+      {
+        \exp_args:Nee \@@_tree_fn_exp:nnn
+          { \@@_tree_coef:n {#1} } { \@@_tree_rest:n {#1} } {#1}
+      }
+  }
+\cs_new:Npn \@@_tree_fn_exp:nnn #1#2#3
+  {
+    \@@_tree_if_fn:nnTF {#2} { ln }
+      { \exp_args:Ne \tc_tree_pow:nn { \use_iii:nnn #2 } {#1} }
+      { {f} {exp} {#3} }
+  }
+\cs_new:Npn \@@_tree_fn_ln:n #1
+  {
+    \@@_tree_if_one:nTF {#1} { {n}{0}{1} }
+      {
+        \@@_tree_if_exp:nTF {#1}
+          { \use_iii:nnn #1 } { {f} {ln} {#1} }
+      }
+  }
+\cs_new:Npn \@@_tree_fn_log:n #1
+  {
+    \str_case:nnF {#1}
+      {
+        { {n}{1}{1} } { {n}{0}{1} }
+        { {n}{10}{1} } { {n}{1}{1} }
+        { {n}{100}{1} } { {n}{2}{1} }
+        { {n}{1000}{1} } { {n}{3}{1} }
+      }
+      { {f} {log} {#1} }
+  }
+\cs_new:Npn \@@_tree_fn_abs:n #1
+  {
+    \tc_tree_if_const:nTF {#1}
+      {
+        \int_compare:nNnTF { \@@_tree_number_sign:n {#1} } < { 0 }
+          { \tc_tree_neg:n {#1} } {#1}
+      }
+      { {f} {abs} {#1} }
+  }
+%    \end{macrocode}
+% Sines and cosines of multiples of $\pi/12$ that have one root, in
+% degrees; for other angles only the sign goes out.
+%    \begin{macrocode}
+\cs_new:Npn \@@_tree_fn_sin:n #1 { \@@_tree_trig:nn { sin } {#1} }
+\cs_new:Npn \@@_tree_fn_cos:n #1 { \@@_tree_trig:nn { cos } {#1} }
+\cs_new:Npn \@@_tree_fn_tan:n #1 { \@@_tree_trig:nn { tan } {#1} }
+\cs_new:Npn \@@_tree_fn_cot:n #1 { \@@_tree_trig:nn { cot } {#1} }
+\cs_new:Npn \@@_tree_trig:nn #1#2
+  {
+    \exp_args:Ne \@@_tree_trig:nnn
+      {
+        \use:e
+          {
+            \exp_not:N \@@_tree_degrees:nnnn
+              \@@_tree_coef:n {#2} { \@@_tree_rest:n {#2} }
+          }
+      }
+      {#1} {#2}
+  }
+\cs_new:Npn \@@_tree_degrees:nnnn #1#2#3#4
+  {
+    \str_if_eq:nnTF { {#1} {#2} {#4} } { {n} {0} { {n}{1}{1} } }
+      { 0 }
+      {
+        \bool_lazy_all:nT
+          {
+            { \str_if_eq_p:nn {#4} { {k}{pi}{} } }
+            { \str_if_eq_p:nn {#1} { n } }
+            { \int_compare_p:nNn { \str_count:n {#2} } < { 7 } }
+            { \int_compare_p:nNn { \str_count:n {#3} } < { 2 } }
+            { \int_compare_p:nNn { \int_mod:nn { 12 } {#3} } = { 0 } }
+          }
+          {
+            \int_eval:n
+              {
+                \int_mod:nn
+                  { \int_mod:nn { #2 * 180 / #3 } { 360 } + 360 } { 360 }
+              }
+          }
+      }
+  }
+\cs_new:Npn \@@_tree_trig:nnn #1#2#3
+  {
+    \tl_if_empty:nTF {#1}
+      { \@@_tree_trig_sign:nn {#2} {#3} }
+      {
+        \str_case:nn {#2}
+          {
+            { sin } { \@@_tree_sind:n {#1} }
+            { cos } { \@@_tree_sind:n { #1 + 90 } }
+            { tan } { \@@_tree_tand:nnnn {#1} { #1 + 90 } {#2} {#3} }
+            { cot } { \@@_tree_tand:nnnn { #1 + 90 } {#1} {#2} {#3} }
+          }
+      }
+  }
+\cs_new:Npn \@@_tree_tand:nnnn #1#2#3#4
+  {
+    \int_compare:nNnTF { \int_mod:nn {#2} { 180 } } = { 0 }
+      { {f} {#3} {#4} }
+      {
+        \exp_args:Nee \tc_tree_div:nn
+          { \@@_tree_sind:n {#1} } { \@@_tree_sind:n {#2} }
+      }
+  }
+\cs_new:Npn \@@_tree_sind:n #1
+  {
+    \int_compare:nNnTF { \int_mod:nn {#1} { 360 } } < { 180 }
+      { \@@_tree_sind_up:n { \int_mod:nn {#1} { 180 } } }
+      {
+        \exp_args:Ne \tc_tree_neg:n
+          { \@@_tree_sind_up:n { \int_mod:nn {#1} { 180 } } }
+      }
+  }
+\cs_new:Npn \@@_tree_sind_up:n #1
+  {
+    \int_case:nnF {#1}
+      {
+        { 0 } { {n}{0}{1} }
+        { 30 } { {n}{1}{2} } { 150 } { {n}{1}{2} }
+        { 45 } { \@@_tree_from_surd:nnn { 1 } { 2 } { 2 } }
+        { 135 } { \@@_tree_from_surd:nnn { 1 } { 2 } { 2 } }
+        { 60 } { \@@_tree_from_surd:nnn { 1 } { 2 } { 3 } }
+        { 120 } { \@@_tree_from_surd:nnn { 1 } { 2 } { 3 } }
+      }
+      { {n}{1}{1} }
+  }
+\cs_new:Npn \@@_tree_trig_sign:nn #1#2
+  {
+    \exp_args:Ne \tc_tree_if_minus:nTF { \@@_tree_coef:n {#2} }
+      {
+        \str_if_eq:nnTF {#1} { cos }
+          { {f} {cos} { \tc_tree_neg:n {#2} } }
+          { {m} { {n}{-1}{1} } { {f} {#1} { \tc_tree_neg:n {#2} } } }
+      }
+      { {f} {#1} {#2} }
+  }
+%    \end{macrocode}
+%
+% \subsection{Substitution}
+%
+%    \begin{macrocode}
+\cs_new:Npn \tc_tree_simplify:n #1 { \tc_tree_subst:nnn {#1} { } { } }
+\cs_new:Npn \tc_tree_subst:nnn #1#2#3
+  { \@@_tree_subst:nnnnn #1 {#2} {#3} }
+\cs_new:Npn \@@_tree_subst:nnnnn #1#2#3#4#5
+  {
+    \str_case:nnF {#1}
+      {
+        { v } { \str_if_eq:nnTF {#2} {#4} {#5} { {v} {#2} { } } }
+        { a } { \@@_tree_subst_two:Nnnnn \tc_tree_add:nn {#2} {#3} {#4} {#5} }
+        { m } { \@@_tree_subst_two:Nnnnn \tc_tree_mul:nn {#2} {#3} {#4} {#5} }
+        { d } { \@@_tree_subst_two:Nnnnn \tc_tree_div:nn {#2} {#3} {#4} {#5} }
+        { p } { \@@_tree_subst_two:Nnnnn \tc_tree_pow:nn {#2} {#3} {#4} {#5} }
+        { f }
+          {
+            \exp_args:Nne \tc_tree_fn:nn {#2}
+              { \tc_tree_subst:nnn {#3} {#4} {#5} }
+          }
+      }
+      { {#1} {#2} {#3} }
+  }
+\cs_new:Npn \@@_tree_subst_two:Nnnnn #1#2#3#4#5
+  {
+    \exp_args:Nee #1
+      { \tc_tree_subst:nnn {#2} {#4} {#5} }
+      { \tc_tree_subst:nnn {#3} {#4} {#5} }
+  }
+\prg_new_conditional:Npnn \tc_tree_if_has:nn #1#2 { p , T , F , TF }
+  {
+    \int_compare:nNnTF { \@@_tree_uses:nnnn {#2} #1 } > { 0 }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_new:Npn \@@_tree_uses:nnnn #1#2#3#4
+  {
+    \str_case:nnF {#2}
+      {
+        { v } { \str_if_eq:nnTF {#3} {#1} { 1 } { 0 } }
+        { n } { 0 } { s } { 0 } { k } { 0 }
+        { f } { \@@_tree_uses:nnnn {#1} #4 }
+      }
+      { \@@_tree_uses:nnnn {#1} #3 + \@@_tree_uses:nnnn {#1} #4 }
+  }
+%    \end{macrocode}
+%
+% \subsection{Derivatives}
+%
+%    \begin{macrocode}
+\cs_new:Npn \tc_tree_diff:nn #1#2
+  {
+    \tc_tree_if_has:nnTF {#1} {#2}
+      { \@@_tree_diff:nnnn {#2} #1 }
+      { {n}{0}{1} }
+  }
+\cs_new:Npn \@@_tree_diff:nnnn #1#2#3#4
+  {
+    \str_case:nn {#2}
+      {
+        { v } { {n}{1}{1} }
+        { a }
+          {
+            \exp_args:Nee \tc_tree_add:nn
+              { \tc_tree_diff:nn {#3} {#1} } { \tc_tree_diff:nn {#4} {#1} }
+          }
+        { m } { \@@_tree_diff_product:nnn {#1} {#3} {#4} }
+        { d }
+          {
+            \exp_args:Nee \tc_tree_div:nn
+              {
+                \exp_args:Nee \tc_tree_sub:nn
+                  {
+                    \exp_args:Ne \tc_tree_mul:nn
+                      { \tc_tree_diff:nn {#3} {#1} } {#4}
+                  }
+                  {
+                    \exp_args:Nne \tc_tree_mul:nn {#3}
+                      { \tc_tree_diff:nn {#4} {#1} }
+                  }
+              }
+              { \tc_tree_pow:nn {#4} { {n}{2}{1} } }
+          }
+        { p } { \@@_tree_diff_power:nnn {#1} {#3} {#4} }
+        { f }
+          {
+            \exp_args:Nee \tc_tree_mul:nn
+              { \tc_tree_diff:nn {#4} {#1} } { \@@_tree_outer:nn {#3} {#4} }
+          }
+      }
+  }
+\cs_new:Npn \@@_tree_diff_product:nnn #1#2#3
+  {
+    \exp_args:Nee \tc_tree_add:nn
+      { \exp_args:Ne \tc_tree_mul:nn { \tc_tree_diff:nn {#2} {#1} } {#3} }
+      { \exp_args:Nne \tc_tree_mul:nn {#2} { \tc_tree_diff:nn {#3} {#1} } }
+  }
+% $u^n$, or $a^v$ and $u^v$ as $e^{v\ln u}$.
+\cs_new:Npn \@@_tree_diff_power:nnn #1#2#3
+  {
+    \tc_tree_if_has:nnTF {#3} {#1}
+      {
+        \exp_args:Nne \tc_tree_mul:nn { {p} {#2} {#3} }
+          {
+            \exp_args:Ne \tc_tree_diff:nn
+              {
+                \exp_args:Nne \tc_tree_mul:nn {#3}
+                  { \tc_tree_fn:nn { ln } {#2} }
+              }
+              {#1}
+          }
+      }
+      {
+        \exp_args:Nee \tc_tree_mul:nn
+          { \exp_args:Nne \tc_tree_mul:nn {#3} { \tc_tree_diff:nn {#2} {#1} } }
+          {
+            \exp_args:Nne \tc_tree_pow:nn {#2}
+              { \tc_tree_add:nn {#3} { {n}{-1}{1} } }
+          }
+      }
+  }
+% The derivative of a function at a tree.
+\cs_new:Npn \@@_tree_outer:nn #1#2
+  {
+    \str_case:nn {#1}
+      {
+        { sin } { \tc_tree_fn:nn { cos } {#2} }
+        { cos } { \exp_args:Ne \tc_tree_neg:n { \tc_tree_fn:nn { sin } {#2} } }
+        { exp } { \tc_tree_fn:nn { exp } {#2} }
+        { ln } { \tc_tree_div:nn { {n}{1}{1} } {#2} }
+        { log }
+          {
+            \exp_args:Nne \tc_tree_div:nn { {n}{1}{1} }
+              { \tc_tree_mul:nn {#2} { {f} {ln} { {n}{10}{1} } } }
+          }
+        { tan } { \@@_tree_outer_square:nnn { 1 } { cos } {#2} }
+        { cot } { \@@_tree_outer_square:nnn { -1 } { sin } {#2} }
+        { abs }
+          { \exp_args:Nne \tc_tree_div:nn {#2} { \tc_tree_fn:nn { abs } {#2} } }
+        { sqrt }
+          {
+            \exp_args:Nne \tc_tree_div:nn { {n}{1}{2} }
+              { \tc_tree_fn:nn { sqrt } {#2} }
+          }
+      }
+  }
+\cs_new:Npn \@@_tree_outer_square:nnn #1#2#3
+  {
+    \exp_args:Nne \tc_tree_div:nn { {n} {#1} {1} }
+      {
+        \exp_args:Ne \tc_tree_pow:nn { \tc_tree_fn:nn {#2} {#3} }
+          { {n}{2}{1} }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

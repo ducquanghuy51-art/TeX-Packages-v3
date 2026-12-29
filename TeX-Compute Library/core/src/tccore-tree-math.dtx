@@ -1,0 +1,399 @@
+% \iffalse meta-comment
+% Part of tccore. Typeset through tccore.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Trees in math mode}
+%
+% \begin{function}{\tc_math_text:nN}
+%   \begin{syntax}
+%     \cs{tc_math_text:nN} \Arg{stored text} \meta{tl var}
+%   \end{syntax}
+%   Math-mode material for expressions in a text: |x = 2*sqrt(3)|,
+%   |[0, +infinity)| or a list of points. What is not an expression is
+%   kept. With |decimals| every number is rounded. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Trees in math mode}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=tc>
+\cs_new:Npn \tc_tree_math:n #1 { \@@_tree_math:nnn #1 }
+\cs_new:Npn \@@_tree_math:nnn #1#2#3
+  { \use:c { @@_tree_math_#1:nn } {#2} {#3} }
+\cs_new:Npn \@@_tree_bracket:n #1
+  { \exp_not:N \left( #1 \exp_not:N \right) }
+\cs_new:Npn \@@_tree_math:nn #1#2
+  {
+    \int_compare:nNnTF { \@@_tree_level:nnn #1 } < {#2}
+      { \@@_tree_bracket:n { \tc_tree_math:n {#1} } } { \tc_tree_math:n {#1} }
+  }
+\cs_new:Npn \@@_tree_math_n:nn #1#2
+  {
+    \tl_if_empty:NTF \l_@@_tree_places_tl
+      { \tc_number_format_fraction:n { {#1} {#2} } }
+      {
+        \exp_args:NnV \tc_number_format_decimal:nn { {#1} {#2} }
+          \l_@@_tree_places_tl
+      }
+  }
+\cs_new:Npn \@@_tree_math_v:nn #1#2 {#1}
+\cs_new:Npn \@@_tree_math_k:nn #1#2 { \exp_not:N \pi }
+\cs_new:Npn \@@_tree_math_s:nn #1#2
+  {
+    \tl_if_empty:NTF \l_@@_tree_places_tl
+      { \@@_tree_math_s:nnn #1 {#2} }
+      { \@@_tree_places:n { \@@_tree_number_fp:n { {s} {#1} {#2} } } }
+  }
+\cs_new:Npn \@@_tree_places:n #1
+  {
+    \exp_args:Ne \@@_number_localise:n
+      { \fp_eval:n { round( #1 , \l_@@_tree_places_tl ) + 0 } }
+  }
+\cs_new:Npn \@@_tree_math_s:nnn #1#2#3
+  {
+    \str_if_eq:eeTF { \use_i:nn #1 } { 0 }
+      { \@@_tree_math_root:nnn #2 {#3} }
+      {
+        \exp_args:Ne \@@_tree_math_s:nnnnnn
+          { \@@_tree_common:nnnn #1 #2 } #1 #2 {#3}
+      }
+  }
+\cs_new:Npn \@@_tree_math_root:nnn #1#2#3
+  {
+    \tc_number_format_multiple:nn { {#1} {#2} } { \exp_not:N \sqrt {#3} }
+  }
+\cs_new:Npn \@@_tree_math_s:nnnnnn #1#2#3#4#5#6
+  {
+    \@@_tree_math_over:en
+      {
+        \@@_tree_top:nnn {#2} {#3} {#1}
+        \exp_args:Ne \@@_tree_math_tail:nn
+          { \@@_tree_top:nnn {#4} {#5} {#1} } {#6}
+      }
+      {#1}
+  }
+\cs_new:Npn \@@_tree_math_tail:nn #1#2
+  {
+    \int_compare:nNnF { \tc_bigint_sign:n {#1} } < { 0 } { + }
+    \@@_tree_math_root:nnn {#1} {1} {#2}
+  }
+\cs_new:Npn \@@_tree_math_over:nn #1#2
+  {
+    \str_if_eq:nnTF {#2} { 1 }
+      { \exp_not:n {#1} } { \exp_not:N \frac { \exp_not:n {#1} } {#2} }
+  }
+\cs_generate_variant:Nn \@@_tree_math_over:nn { e }
+\cs_new:Npn \@@_tree_math_a:nn #1#2
+  {
+    \tc_tree_math:n {#1}
+    \tc_tree_if_minus:nTF {#2}
+      { - \exp_args:Ne \@@_tree_math:nn { \tc_tree_neg:n {#2} } { 2 } }
+      { + \tc_tree_math:n {#2} }
+  }
+\cs_new:Npn \@@_tree_math_m:nn #1#2
+  {
+    \str_if_eq:nnTF {#1} { {n}{-1}{1} }
+      { - \@@_tree_math:nn {#2} { 2 } }
+      {
+        \@@_tree_if_ratio:nnTF {#1} {#2}
+          { \@@_tree_math_ratio:nn {#1} {#2} }
+          {
+            \@@_tree_if_tag:nnTF {#1} { n }
+              { \tc_tree_math:n {#1} } { \@@_tree_math:nn {#1} { 2 } }
+            \int_compare:nNnT { \@@_tree_digit:nnn #2 } > { 0 }
+              { \exp_not:N \cdot }
+            \@@_tree_math:nn {#2} { 2 }
+          }
+      }
+  }
+\cs_new:Npn \@@_tree_math_ratio:nn #1#2
+  {
+    \tc_tree_if_minus:nTF {#1}
+      { - \exp_args:Ne \@@_tree_math_ratio:nn { \tc_tree_neg:n {#1} } {#2} }
+      { \tc_tree_math:e { \@@_tree_ratio:nnnnnn #1 #2 } }
+  }
+\cs_generate_variant:Nn \tc_tree_math:n { e , V }
+% Whether a factor starts with a digit.
+\cs_new:Npn \@@_tree_digit:nnn #1#2#3
+  {
+    \str_case:nnF {#1}
+      {
+        { n } { 1 }
+        { p } { \@@_tree_digit:nnn #2 }
+        { m } { \@@_tree_digit:nnn #2 }
+      }
+      { 0 }
+  }
+\cs_new:Npn \@@_tree_math_d:nn #1#2
+  {
+    \exp_not:N \frac { \tc_tree_math:n {#1} } { \tc_tree_math:n {#2} }
+  }
+\cs_new:Npn \@@_tree_math_p:nn #1#2
+  {
+    \bool_lazy_and:nnTF
+      { \str_if_eq_p:ee { \use_i:nnn #1 } { f } }
+      { ! \str_if_eq_p:ee { \use_ii:nnn #1 } { exp } }
+      { \@@_tree_math_call:nnnn #1 { ^ { \tc_tree_math:n {#2} } } }
+      { \@@_tree_math:nn {#1} { 4 } ^ { \tc_tree_math:n {#2} } }
+  }
+\cs_new:Npn \@@_tree_math_f:nn #1#2
+  { \@@_tree_math_call:nnnn { f } {#1} {#2} { } }
+% The last argument is a power, set between the name and its argument.
+\cs_new:Npn \@@_tree_math_call:nnnn #1#2#3#4
+  {
+    \str_case:nnF {#2}
+      {
+        { exp }
+          {
+            e \str_if_eq:nnF {#3} { {n}{1}{1} } { ^ { \tc_tree_math:n {#3} } }
+          }
+        { sqrt }
+          {
+            \tl_if_empty:nTF {#4}
+              { \exp_not:N \sqrt { \tc_tree_math:n {#3} } }
+              {
+                \@@_tree_bracket:n
+                  { \exp_not:N \sqrt { \tc_tree_math:n {#3} } } #4
+              }
+          }
+        { abs }
+          {
+            \exp_not:N \left| \tc_tree_math:n {#3} \exp_not:N \right| #4
+          }
+      }
+      {
+        \exp_not:c {#2} #4
+        \@@_tree_if_word:nTF {#3}
+          { \exp_not:n { ~ } \tc_tree_math:n {#3} }
+          { \@@_tree_bracket:n { \tc_tree_math:n {#3} } }
+      }
+  }
+% The argument $x$, $2x$ or $\pi$ of a function has no brackets.
+\prg_new_conditional:Npnn \@@_tree_if_word:n #1 { TF }
+  {
+    \int_compare:nNnTF { \@@_tree_word:nnn #1 } > { 0 }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_new:Npn \@@_tree_word:nnn #1#2#3
+  {
+    \str_case:nnF {#1}
+      {
+        { v } { 1 } { k } { 1 }
+        { n } { \str_if_eq:nnTF {#3} { 1 } { 1 } { 0 } }
+        { m }
+          {
+            \bool_lazy_and:nnTF
+              { \@@_tree_if_int_p:n {#2} }
+              { ! \tc_tree_if_minus_p:n {#2} }
+              { \@@_tree_word:nnn #3 } { 0 }
+          }
+      }
+      { 0 }
+  }
+%    \end{macrocode}
+%
+% \subsection{Texts with expressions}
+%
+% The text is read character by character. Outside all brackets a comma,
+% a relation or the letter |U| of a union ends a part.
+%    \begin{macrocode}
+\int_new:N \l_@@_math_depth_int
+\int_new:N \l_@@_math_comma_int
+\int_new:N \l_@@_math_group_int
+\tl_new:N \l_@@_math_part_tl
+\tl_new:N \l_@@_math_tree_tl
+\tl_new:N \l_@@_math_out_tl
+\tl_new:N \g_@@_math_out_tl
+\str_new:N \l_@@_math_last_str
+\cs_new_protected:Npn \tc_math_text:nN #1#2
+  {
+    \tc_command_get:nNF { decimals } \l_@@_tree_places_tl
+      { \tl_clear:N \l_@@_tree_places_tl }
+    \@@_math_split:n {#1}
+    \tl_set_eq:NN #2 \g_@@_math_out_tl
+    \tl_clear:N \l_@@_tree_places_tl
+  }
+\cs_new_protected:Npn \@@_math_split:n #1
+  {
+    \group_begin:
+      \tl_clear:N \l_@@_math_part_tl
+      \tl_clear:N \l_@@_math_out_tl
+      \str_clear:N \l_@@_math_last_str
+      \int_zero:N \l_@@_math_depth_int
+      \str_map_inline:nn {#1} { \@@_math_char:n {##1} }
+      \@@_math_flush:
+      \tl_gset_eq:NN \g_@@_math_out_tl \l_@@_math_out_tl
+    \group_end:
+  }
+\cs_new_protected:Npn \@@_math_char:n #1
+  {
+    \str_case:nn {#1}
+      {
+        { ( } { \int_incr:N \l_@@_math_depth_int }
+        { [ } { \int_incr:N \l_@@_math_depth_int }
+        { ) } { \int_decr:N \l_@@_math_depth_int }
+        { ] } { \int_decr:N \l_@@_math_depth_int }
+      }
+    \int_compare:nNnTF \l_@@_math_depth_int = { 0 }
+      { \@@_math_outside:n {#1} }
+      { \tl_put_right:Nn \l_@@_math_part_tl {#1} }
+    \str_set:Nn \l_@@_math_last_str {#1}
+  }
+\cs_new_protected:Npn \@@_math_outside:n #1
+  {
+    \str_case:nnF {#1}
+      {
+        { , } { \@@_math_cut:n { \@@_math_comma: } }
+        { ; } { \@@_math_cut:n { ; \exp_not:N \; } }
+        { = } { \@@_math_cut:n { = } }
+        { < } { \@@_math_cut:n { < } }
+        { > } { \@@_math_cut:n { > } }
+        { : } { \@@_math_cut:n { \exp_not:N \colon } }
+        { U }
+          {
+            \str_if_eq:VnTF \l_@@_math_last_str { ~ }
+              { \@@_math_cut:n { \exp_not:N \cup } }
+              { \tl_put_right:Nn \l_@@_math_part_tl {#1} }
+          }
+      }
+      { \tl_put_right:Nn \l_@@_math_part_tl {#1} }
+  }
+% With decimals a Vietnamese comma belongs to a number.
+\cs_new:Npn \@@_math_comma:
+  {
+    \bool_lazy_or:nnTF
+      { \tl_if_empty_p:N \l_@@_tree_places_tl }
+      { \str_if_eq_p:Vn \l_tc_locale_tl { en } }
+      { , } { ; }
+    \exp_not:N \;
+  }
+\cs_new_protected:Npn \@@_math_cut:n #1
+  { \@@_math_flush: \tl_put_right:Ne \l_@@_math_out_tl {#1} }
+\cs_new_protected:Npn \@@_math_flush:
+  {
+    \tl_trim_spaces:N \l_@@_math_part_tl
+    \tl_if_empty:NF \l_@@_math_part_tl
+      { \exp_args:NV \@@_math_part:n \l_@@_math_part_tl }
+    \tl_clear:N \l_@@_math_part_tl
+  }
+\cs_new_protected:Npn \@@_math_part:n #1
+  {
+    \str_case:nnF {#1}
+      {
+        { +infinity } { \@@_math_put:n { + \infty } }
+        { -infinity } { \@@_math_put:n { - \infty } }
+        { infinity } { \@@_math_put:n { \infty } }
+      }
+      {
+        \@@_math_if_list:nTF {#1}
+          { \@@_math_list:n {#1} }
+          { \@@_math_tree:n {#1} }
+      }
+  }
+\prg_new_conditional:Npnn \@@_math_bracket:n #1 { p }
+  {
+    \str_case:nnTF {#1} { { ( } { } { [ } { } { ) } { } { ] } { } }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_generate_variant:Nn \@@_math_bracket_p:n { e }
+% One pair of brackets around the text, with a comma just inside.
+\prg_new_protected_conditional:Npnn \@@_math_if_list:n #1 { TF }
+  {
+    \int_zero:N \l_@@_math_depth_int
+    \int_zero:N \l_@@_math_comma_int
+    \int_zero:N \l_@@_math_group_int
+    \str_map_inline:nn {#1} { \@@_math_look:n {##1} }
+    \bool_lazy_all:nTF
+      {
+        { \int_compare_p:nNn \l_@@_math_group_int = { 1 } }
+        { \int_compare_p:nNn \l_@@_math_comma_int > { 0 } }
+        { \@@_math_bracket_p:e { \str_head:n {#1} } }
+        { \@@_math_bracket_p:e { \str_item:nn {#1} { -1 } } }
+      }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_new_protected:Npn \@@_math_look:n #1
+  {
+    \str_case:nn {#1}
+      {
+        { ( } { \int_incr:N \l_@@_math_depth_int }
+        { [ } { \int_incr:N \l_@@_math_depth_int }
+        { ) } { \@@_math_look_close: }
+        { ] } { \@@_math_look_close: }
+        { , }
+          {
+            \int_compare:nNnT \l_@@_math_depth_int = { 1 }
+              { \int_incr:N \l_@@_math_comma_int }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_math_look_close:
+  {
+    \int_decr:N \l_@@_math_depth_int
+    \int_compare:nNnT \l_@@_math_depth_int = { 0 }
+      { \int_incr:N \l_@@_math_group_int }
+  }
+\cs_new_protected:Npn \@@_math_put:n #1
+  { \tl_put_right:Nn \l_@@_math_out_tl {#1} }
+% A point or an interval: the brackets stay and the inside is read.
+\cs_new_protected:Npn \@@_math_list:n #1
+  {
+    \exp_args:Ne \@@_math_split:n { \str_range:nnn {#1} { 2 } { -2 } }
+    \tl_put_right:Ne \l_@@_math_out_tl
+      {
+        \exp_not:N \left \str_head:n {#1}
+        \exp_not:V \g_@@_math_out_tl
+        \exp_not:N \right \str_item:nn {#1} { -1 }
+      }
+  }
+\cs_new_protected:Npn \@@_math_tree:n #1
+  {
+    \bool_set_eq:NN \l_tmpa_bool \l_tc_msg_mute_bool
+    \bool_set_true:N \l_tc_msg_mute_bool
+    \tl_set:Nn \l_@@_math_tree_tl {#1}
+    \regex_replace_all:nnN
+      { sqrt | sin | cos | tan | cot | exp | abs | log | ln | pi } { }
+      \l_@@_math_tree_tl
+    \regex_match:nVTF { [A-Za-z]{3} } \l_@@_math_tree_tl
+      { \tl_clear:N \l_@@_math_tree_tl }
+      { \tc_tree_read:nN {#1} \l_@@_math_tree_tl }
+    \bool_set_eq:NN \l_tc_msg_mute_bool \l_tmpa_bool
+    \tl_if_empty:NTF \l_@@_math_tree_tl
+      { \@@_math_put:n {#1} }
+      {
+        \tl_set:Ne \l_@@_math_tree_tl
+          { \exp_args:NV \tc_tree_simplify:n \l_@@_math_tree_tl }
+        \tl_put_right:Ne \l_@@_math_out_tl
+          { \exp_args:NV \@@_math_shown:n \l_@@_math_tree_tl }
+      }
+  }
+% With decimals a value without variables is one decimal number.
+\cs_new:Npn \@@_math_shown:n #1
+  {
+    \bool_lazy_or:nnTF
+      { \tl_if_empty_p:N \l_@@_tree_places_tl }
+      { \int_compare_p:nNn { \@@_tree_free:nnn #1 } > { 0 } }
+      { \tc_tree_math:n {#1} }
+      { \@@_tree_places:n { \tc_tree_fp:nnn {#1} { } { } } }
+  }
+% How many variables there are.
+\cs_new:Npn \@@_tree_free:nnn #1#2#3
+  {
+    \str_case:nnF {#1}
+      {
+        { v } { 1 } { n } { 0 } { s } { 0 } { k } { 0 }
+        { f } { \@@_tree_free:nnn #3 }
+      }
+      { \@@_tree_free:nnn #2 + \@@_tree_free:nnn #3 }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

@@ -105,6 +105,6 @@ Không nhận, vì kết quả không còn là đối tượng của gói: ngh�
 
 Bộ ảnh chuẩn `figures.md5` của gói tăng từ 8 lên 13 trang. Bảy trang cũ giữ nguyên từng điểm ảnh. Trang khối cũ, vốn là một mặt cầu, nay thay bằng trang của `Sphere` và trang của `Solid`. Các trang thêm mới là `Arc`, `Plane`, `Solid`, `Theorem`, `Locus`.
 
-## 6. Còn chờ bạn quyết
+## 6. Cách in số gần đúng
 
-Số gần đúng in ra mà không ghi `decimals` thì thành phân số vô nghĩa: diện tích hình quạt `9.424778` in thành 4712389/500000. Các mẫu nay đều ghi `decimals`. Đề xuất đổi luật in chung của cả thư viện: số có từ năm chữ số thập phân trở lên thì in dạng thập phân. Việc này đụng cả mười gói nên chưa làm.
+Chủ dự án quyết ngày 2026-12-29: **giữ phân số** như hiện nay, cho cả mười gói. Muốn in dạng thập phân thì ghi `decimals`; các mẫu và hướng dẫn đều ghi `decimals` ở chỗ số gần đúng.

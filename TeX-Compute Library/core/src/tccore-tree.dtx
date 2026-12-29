@@ -1,0 +1,645 @@
+% \iffalse meta-comment
+% Part of tccore. Typeset through tccore.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Expression trees}
+%
+% An expression read by the expression module as a tree. A node is a
+% triple \Arg{tag}\Arg{first}\Arg{second}:
+% \begin{itemize}
+%   \item |{n}{p}{q}|, the rational $p/q$;
+%   \item |{s}{{{a}{b}}{{c}{d}}}{r}|, the number $a/b+(c/d)\sqrt r$;
+%   \item |{v}{x}{}|, a variable, and |{k}{pi}{}|, the number $\pi$;
+%   \item |{a}|, |{m}|, |{d}| and |{p}| with two trees: sum, product,
+%     quotient and power;
+%   \item |{f}{sin}| and a tree: a function; $e$ is |exp| of $1$.
+% \end{itemize}
+%
+% \begin{function}[EXP]
+%   {\tc_tree_add:nn, \tc_tree_sub:nn, \tc_tree_mul:nn, \tc_tree_div:nn,
+%    \tc_tree_pow:nn, \tc_tree_fn:nn}
+%   \begin{syntax}
+%     \cs{tc_tree_add:nn} \Arg{tree} \Arg{tree}
+%     \cs{tc_tree_fn:nn} \Arg{name} \Arg{tree}
+%   \end{syntax}
+%   Build a tree and simplify it: numbers with one square root are exact,
+%   like terms and like factors are joined, the sine of $\pi/6$ is $1/2$.
+%   The arguments must be simplified trees. Expandable.
+% \end{function}
+%
+% \begin{function}[EXP]{\tc_tree_subst:nnn, \tc_tree_simplify:n}
+%   \begin{syntax}
+%     \cs{tc_tree_subst:nnn} \Arg{tree} \Arg{variable} \Arg{tree}
+%   \end{syntax}
+%   Rebuilds a tree with a tree in the place of a variable, or as it is.
+%   Expandable.
+% \end{function}
+%
+% \begin{function}[EXP]{\tc_tree_diff:nn}
+%   \begin{syntax}
+%     \cs{tc_tree_diff:nn} \Arg{tree} \Arg{variable}
+%   \end{syntax}
+%   The derivative. Expandable.
+% \end{function}
+%
+% \begin{function}[EXP,TF]{\tc_tree_if_has:nn, \tc_tree_if_const:n}
+%   Whether a variable occurs; whether the tree is one exact number.
+%   Expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Expression trees}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=tc>
+\cs_new:Npn \@@_tree_tag:n #1 { \use_i:nnn #1 }
+\cs_new:Npn \@@_tree_first:n #1 { \use_ii:nnn #1 }
+\cs_new:Npn \@@_tree_second:n #1 { \use_iii:nnn #1 }
+\prg_new_conditional:Npnn \@@_tree_if_tag:nn #1#2 { p , T , F , TF }
+  {
+    \str_if_eq:eeTF { \use_i:nnn #1 } {#2}
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\prg_new_conditional:Npnn \tc_tree_if_const:n #1 { p , T , F , TF }
+  {
+    \str_case:enTF { \use_i:nnn #1 } { { n } { } { s } { } }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\prg_new_conditional:Npnn \@@_tree_if_zero:n #1 { p , T , F , TF }
+  {
+    \str_if_eq:nnTF {#1} { {n}{0}{1} }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\prg_new_conditional:Npnn \@@_tree_if_one:n #1 { p , T , F , TF }
+  {
+    \str_if_eq:nnTF {#1} { {n}{1}{1} }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\prg_new_conditional:Npnn \@@_tree_if_int:n #1 { p , T , F , TF }
+  {
+    \bool_lazy_and:nnTF
+      { \str_if_eq_p:ee { \use_i:nnn #1 } { n } }
+      { \str_if_eq_p:ee { \use_iii:nnn #1 } { 1 } }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_new:Npn \@@_tree_int:n #1 { {n}{#1}{1} }
+%    \end{macrocode}
+%
+% \subsection{Numbers}
+%
+% A number is seen as \Arg{a}\Arg{c}\Arg{r}: $a+c\sqrt r$ with rational
+% $a$ and $c$. Two numbers fit if they have the same root, or if one of
+% them has none.
+%    \begin{macrocode}
+\cs_new:Npn \@@_tree_trio:n #1 { \@@_tree_trio:nnn #1 }
+\cs_new:Npn \@@_tree_trio:nnn #1#2#3
+  {
+    \str_if_eq:nnTF {#1} { n }
+      { { {#2} {#3} } { {0} {1} } { 1 } }
+      { #2 {#3} }
+  }
+\cs_new:Npn \@@_tree_join:nnn #1#2#3
+  {
+    \bool_lazy_or:nnTF
+      { \str_if_eq_p:ee { \use_i:nn #2 } { 0 } }
+      { \str_if_eq_p:nn {#3} { 1 } }
+      { {n} #1 }
+      { {s} { {#1} {#2} } {#3} }
+  }
+\cs_new:Npn \@@_tree_radical:n #1
+  { \str_if_eq:eeTF { \use_i:nnn #1 } { n } { 1 } { \use_iii:nnn #1 } }
+\cs_new:Npn \@@_tree_radical:nn #1#2
+  { \str_if_eq:nnTF {#1} { 1 } {#2} {#1} }
+\prg_new_conditional:Npnn \@@_tree_if_fit:nn #1#2 { p , T , F , TF }
+  {
+    \bool_lazy_and:nnTF
+      { \tc_tree_if_const_p:n {#1} } { \tc_tree_if_const_p:n {#2} }
+      {
+        \bool_lazy_any:nTF
+          {
+            { \@@_tree_if_tag_p:nn {#1} { n } }
+            { \@@_tree_if_tag_p:nn {#2} { n } }
+            {
+              \str_if_eq_p:ee
+                { \use_iii:nnn #1 } { \use_iii:nnn #2 }
+            }
+          }
+          { \prg_return_true: } { \prg_return_false: }
+      }
+      { \prg_return_false: }
+  }
+\cs_new:Npn \@@_tree_number_add:nn #1#2
+  {
+    \use:e
+      {
+        \exp_not:N \@@_tree_number_add:nnnnnn
+          \@@_tree_trio:n {#1} \@@_tree_trio:n {#2}
+      }
+  }
+\cs_new:Npn \@@_tree_number_add:nnnnnn #1#2#3#4#5#6
+  {
+    \exp_args:Neee \@@_tree_join:nnn
+      { \tc_rat_add:nn {#1} {#4} } { \tc_rat_add:nn {#2} {#5} }
+      { \@@_tree_radical:nn {#3} {#6} }
+  }
+\cs_new:Npn \@@_tree_number_mul:nn #1#2
+  {
+    \use:e
+      {
+        \exp_not:N \@@_tree_number_mul:nnnnnn
+          \@@_tree_trio:n {#1} \@@_tree_trio:n {#2}
+      }
+  }
+\cs_new:Npn \@@_tree_number_mul:nnnnnn #1#2#3#4#5#6
+  {
+    \exp_args:Neee \@@_tree_join:nnn
+      {
+        \exp_args:Nee \tc_rat_add:nn
+          { \tc_rat_mul:nn {#1} {#4} }
+          {
+            \exp_args:Ne \tc_rat_mul:nn { \tc_rat_mul:nn {#2} {#5} }
+              { { \@@_tree_radical:nn {#3} {#6} } {1} }
+          }
+      }
+      {
+        \exp_args:Nee \tc_rat_add:nn
+          { \tc_rat_mul:nn {#1} {#5} } { \tc_rat_mul:nn {#2} {#4} }
+      }
+      { \@@_tree_radical:nn {#3} {#6} }
+  }
+\cs_new:Npn \@@_tree_number_inv:n #1
+  {
+    \str_if_eq:eeTF { \use_i:nnn #1 } { n }
+      { {n} \tc_rat_norm:ee { \use_iii:nnn #1 } { \use_ii:nnn #1 } }
+      {
+        \use:e
+          { \exp_not:N \@@_tree_number_inv:nnn \@@_tree_trio:n {#1} }
+      }
+  }
+\cs_new:Npn \@@_tree_number_inv:nnn #1#2#3
+  {
+    \exp_args:Ne \@@_tree_number_inv:nnnn
+      {
+        \exp_args:Nee \tc_rat_sub:nn { \tc_rat_mul:nn {#1} {#1} }
+          {
+            \exp_args:Ne \tc_rat_mul:nn { \tc_rat_mul:nn {#2} {#2} }
+              { {#3} {1} }
+          }
+      }
+      {#1} {#2} {#3}
+  }
+\cs_new:Npn \@@_tree_number_inv:nnnn #1#2#3#4
+  {
+    \exp_args:Nee \@@_tree_join:nnn
+      { \tc_rat_div:nn {#2} {#1} }
+      { \exp_args:Ne \tc_rat_neg:n { \tc_rat_div:nn {#3} {#1} } }
+      {#4}
+  }
+% A positive integer power of a number.
+\cs_new:Npn \@@_tree_number_pow:nn #1#2
+  {
+    \int_compare:nNnTF {#2} = { 1 }
+      {#1}
+      {
+        \exp_args:Ne \@@_tree_number_mul:nn
+          {
+            \exp_args:Nne \@@_tree_number_pow:nn {#1}
+              { \int_eval:n { #2 - 1 } }
+          }
+          {#1}
+      }
+  }
+% The sign of $a+c\sqrt r$ needs floating point only for two signs.
+\cs_new:Npn \@@_tree_number_sign:n #1
+  { \fp_sign:e { \@@_tree_number_fp:n {#1} } }
+\cs_generate_variant:Nn \fp_sign:n { e }
+\cs_new:Npn \@@_tree_number_fp:n #1
+  {
+    \use:e
+      { \exp_not:N \@@_tree_number_fp:nnn \@@_tree_trio:n {#1} }
+  }
+\cs_new:Npn \@@_tree_number_fp:nnn #1#2#3
+  {
+    ( \use_i:nn #1 / \use_ii:nn #1
+      + \use_i:nn #2 / \use_ii:nn #2 * sqrt(#3) )
+  }
+%    \end{macrocode}
+%
+% \subsection{Terms and factors}
+%
+% A term is a coefficient times a rest; the rest of a number is $1$. A
+% factor is a base with a power.
+%    \begin{macrocode}
+\cs_new:Npn \@@_tree_coef:n #1 { \@@_tree_coef:nnn #1 }
+\cs_new:Npn \@@_tree_coef:nnn #1#2#3
+  {
+    \str_case:nnF {#1}
+      {
+        { n } { {#1} {#2} {#3} }
+        { s } { {#1} {#2} {#3} }
+        { m } { \tc_tree_if_const:nTF {#2} {#2} { {n}{1}{1} } }
+      }
+      { {n}{1}{1} }
+  }
+\cs_new:Npn \@@_tree_rest:n #1 { \@@_tree_rest:nnn #1 }
+\cs_new:Npn \@@_tree_rest:nnn #1#2#3
+  {
+    \str_case:nnF {#1}
+      {
+        { n } { {n}{1}{1} }
+        { s } { {n}{1}{1} }
+        { m } { \tc_tree_if_const:nTF {#2} {#3} { {#1} {#2} {#3} } }
+      }
+      { {#1} {#2} {#3} }
+  }
+\cs_new:Npn \@@_tree_base:n #1
+  {
+    \bool_lazy_and:nnTF
+      { \@@_tree_if_tag_p:nn {#1} { p } }
+      { \exp_args:Ne \tc_tree_if_const_p:n { \use_iii:nnn #1 } }
+      { \use_ii:nnn #1 } {#1}
+  }
+\cs_new:Npn \@@_tree_power:n #1
+  {
+    \bool_lazy_and:nnTF
+      { \@@_tree_if_tag_p:nn {#1} { p } }
+      { \exp_args:Ne \tc_tree_if_const_p:n { \use_iii:nnn #1 } }
+      { \use_iii:nnn #1 } { {n}{1}{1} }
+  }
+% Two factors that become one: the same base, or two powers of $e$.
+\prg_new_conditional:Npnn \@@_tree_if_alike:nn #1#2 { p , T , F , TF }
+  {
+    \bool_lazy_or:nnTF
+      { \str_if_eq_p:ee { \@@_tree_base:n {#1} } { \@@_tree_base:n {#2} } }
+      {
+        \bool_lazy_and_p:nn
+          { \@@_tree_if_exp_p:n {#1} } { \@@_tree_if_exp_p:n {#2} }
+      }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\prg_new_conditional:Npnn \@@_tree_if_exp:n #1 { p , T , F , TF }
+  { \@@_tree_if_fn:nnTF {#1} { exp } \prg_return_true: \prg_return_false: }
+\prg_new_conditional:Npnn \@@_tree_if_fn:nn #1#2 { p , T , F , TF }
+  {
+    \bool_lazy_and:nnTF
+      { \str_if_eq_p:ee { \use_i:nnn #1 } { f } }
+      { \str_if_eq_p:ee { \use_ii:nnn #1 } {#2} }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+%    \end{macrocode}
+%
+% \subsection{Sums}
+%
+% A sum is a chain to the left with its number, if any, at the end.
+%    \begin{macrocode}
+\cs_new:Npn \tc_tree_add:nn #1#2
+  {
+    \@@_tree_if_zero:nTF {#1} {#2}
+      {
+        \@@_tree_if_zero:nTF {#2} {#1}
+          {
+            \@@_tree_if_tag:nnTF {#2} { a }
+              { \@@_tree_add_sum:nnnn {#1} #2 }
+              { \@@_tree_add_term:nn {#1} {#2} }
+          }
+      }
+  }
+\cs_new:Npn \@@_tree_add_sum:nnnn #1#2#3#4
+  { \exp_args:Ne \tc_tree_add:nn { \tc_tree_add:nn {#1} {#3} } {#4} }
+\cs_new:Npn \@@_tree_add_term:nn #1#2
+  {
+    \@@_tree_if_fit:nnTF {#1} {#2}
+      { \@@_tree_number_add:nn {#1} {#2} }
+      {
+        \@@_tree_if_tag:nnTF {#1} { a }
+          { \@@_tree_add_chain:nnnn {#2} #1 }
+          {
+            \@@_tree_if_like:nnTF {#1} {#2}
+              { \@@_tree_add_like:nn {#1} {#2} }
+              {
+                \tc_tree_if_const:nTF {#1}
+                  { {a} {#2} {#1} } { {a} {#1} {#2} }
+              }
+          }
+      }
+  }
+\cs_new:Npn \@@_tree_add_chain:nnnn #1#2#3#4
+  {
+    \tc_tree_if_const:nTF {#4}
+      {
+        \tc_tree_if_const:nTF {#1}
+          {
+            \@@_tree_if_fit:nnTF {#4} {#1}
+              {
+                \exp_args:Nne \@@_tree_chain:nn {#3}
+                  { \@@_tree_number_add:nn {#4} {#1} }
+              }
+              { {a} { {a} {#3} {#4} } {#1} }
+          }
+          {
+            \exp_args:Ne \@@_tree_chain:nn { \tc_tree_add:nn {#3} {#1} }
+              {#4}
+          }
+      }
+      {
+        \@@_tree_if_like:nnTF {#4} {#1}
+          {
+            \exp_args:Nne \@@_tree_chain:nn {#3}
+              { \@@_tree_add_like:nn {#4} {#1} }
+          }
+          {
+            \int_compare:nNnTF { \@@_tree_like:nn {#3} {#1} } > { 0 }
+              {
+                \exp_args:Ne \@@_tree_chain:nn
+                  { \tc_tree_add:nn {#3} {#1} } {#4}
+              }
+              { {a} { {a} {#3} {#4} } {#1} }
+          }
+      }
+  }
+\cs_new:Npn \@@_tree_chain:nn #1#2
+  {
+    \@@_tree_if_zero:nTF {#1} {#2}
+      { \@@_tree_if_zero:nTF {#2} {#1} { {a} {#1} {#2} } }
+  }
+% How many terms of a chain are like a term.
+\cs_new:Npn \@@_tree_like:nn #1#2
+  {
+    \@@_tree_if_tag:nnTF {#1} { a }
+      { \@@_tree_like:nnnn {#2} #1 }
+      { \@@_tree_if_like:nnTF {#1} {#2} { 1 } { 0 } }
+  }
+\cs_new:Npn \@@_tree_like:nnnn #1#2#3#4
+  { \@@_tree_like:nn {#3} {#1} + \@@_tree_like:nn {#4} {#1} }
+\prg_new_conditional:Npnn \@@_tree_if_like:nn #1#2 { p , T , F , TF }
+  {
+    \bool_lazy_any:nTF
+      {
+        { \tc_tree_if_const_p:n {#1} }
+        { \tc_tree_if_const_p:n {#2} }
+        {
+          ! \str_if_eq_p:ee
+            { \@@_tree_rest:n {#1} } { \@@_tree_rest:n {#2} }
+        }
+        {
+          ! \exp_args:Nee \@@_tree_if_fit_p:nn
+            { \@@_tree_coef:n {#1} } { \@@_tree_coef:n {#2} }
+        }
+      }
+      { \prg_return_false: } { \prg_return_true: }
+  }
+\cs_new:Npn \@@_tree_add_like:nn #1#2
+  {
+    \exp_args:Nee \@@_tree_scale:nn
+      {
+        \exp_args:Nee \@@_tree_number_add:nn
+          { \@@_tree_coef:n {#1} } { \@@_tree_coef:n {#2} }
+      }
+      { \@@_tree_rest:n {#1} }
+  }
+\cs_new:Npn \tc_tree_sub:nn #1#2
+  { \exp_args:Nne \tc_tree_add:nn {#1} { \tc_tree_neg:n {#2} } }
+\cs_new:Npn \tc_tree_neg:n #1 { \tc_tree_mul:nn { {n}{-1}{1} } {#1} }
+%    \end{macrocode}
+%
+% \subsection{Products}
+%
+%    \begin{macrocode}
+% A number times a rest.
+\cs_new:Npn \@@_tree_scale:nn #1#2
+  {
+    \bool_lazy_or:nnTF
+      { \@@_tree_if_zero_p:n {#1} } { \@@_tree_if_zero_p:n {#2} }
+      { {n}{0}{1} }
+      {
+        \@@_tree_if_one:nTF {#1} {#2}
+          {
+            \@@_tree_if_fit:nnTF {#1} {#2}
+              { \@@_tree_number_mul:nn {#1} {#2} }
+              {
+                \bool_lazy_and:nnTF
+                  { \str_if_eq_p:nn {#1} { {n}{-1}{1} } }
+                  { \@@_tree_if_tag_p:nn {#2} { a } }
+                  { \@@_tree_flip:nnn #2 }
+                  { {m} {#1} {#2} }
+              }
+          }
+      }
+  }
+\cs_new:Npn \@@_tree_flip:nnn #1#2#3
+  {
+    \exp_args:Nee \tc_tree_add:nn
+      { \tc_tree_neg:n {#2} } { \tc_tree_neg:n {#3} }
+  }
+\cs_new:Npn \tc_tree_mul:nn #1#2
+  {
+    \use:e
+      {
+        \exp_not:N \@@_tree_mul:nnnn
+          { \@@_tree_coef:n {#1} } { \@@_tree_coef:n {#2} }
+          { \@@_tree_rest:n {#1} } { \@@_tree_rest:n {#2} }
+      }
+  }
+\cs_new:Npn \@@_tree_mul:nnnn #1#2#3#4
+  {
+    \@@_tree_if_fit:nnTF {#1} {#2}
+      {
+        \exp_args:Nee \@@_tree_mend:nn
+          { \@@_tree_number_mul:nn {#1} {#2} }
+          { \@@_tree_times:nn {#3} {#4} }
+      }
+      { \@@_tree_mul_roots:nnnn {#1} {#2} {#3} {#4} }
+  }
+% The rest of a product may bring a number of its own.
+\cs_new:Npn \@@_tree_mend:nn #1#2
+  {
+    \@@_tree_if_one:nTF {#1} {#2}
+      {
+        \exp_args:Nee \@@_tree_mend_two:nnnn
+          { \@@_tree_coef:n {#2} } { \@@_tree_rest:n {#2} } {#1} {#2}
+      }
+  }
+\cs_new:Npn \@@_tree_mend_two:nnnn #1#2#3#4
+  {
+    \@@_tree_if_fit:nnTF {#3} {#1}
+      {
+        \exp_args:Ne \@@_tree_scale:nn
+          { \@@_tree_number_mul:nn {#3} {#1} } {#2}
+      }
+      { {m} {#3} {#4} }
+  }
+% Two different roots: $\sqrt2\sqrt3=\sqrt6$, or they stay apart.
+\cs_new:Npn \@@_tree_mul_roots:nnnn #1#2#3#4
+  {
+    \bool_lazy_and:nnTF
+      { \@@_tree_if_pure_p:n {#1} } { \@@_tree_if_pure_p:n {#2} }
+      {
+        \exp_args:Nee \@@_tree_mend:nn
+          {
+            \use:e
+              {
+                \exp_not:N \@@_tree_mul_pure:nnnnnn
+                  \@@_tree_trio:n {#1} \@@_tree_trio:n {#2}
+              }
+          }
+          { \@@_tree_times:nn {#3} {#4} }
+      }
+      {
+        \exp_args:Nne \@@_tree_scale:nn {#1}
+          {
+            \exp_args:Nne \@@_tree_scale:nn {#2}
+              { \@@_tree_times:nn {#3} {#4} }
+          }
+      }
+  }
+\cs_new:Npn \@@_tree_mul_pure:nnnnnn #1#2#3#4#5#6
+  {
+    \exp_args:Ne \@@_tree_from_surd:n
+      { \tc_surd_mul:nn { #2 {#3} } { #5 {#6} } }
+  }
+\cs_new:Npn \@@_tree_from_surd:n #1 { \@@_tree_from_surd:nnn #1 }
+\cs_new:Npn \@@_tree_from_surd:nnn #1#2#3
+  {
+    \str_if_eq:nnTF {#3} { 1 }
+      { {n} {#1} {#2} }
+      { {s} { { {0} {1} } { {#1} {#2} } } {#3} }
+  }
+\prg_new_conditional:Npnn \@@_tree_if_pure:n #1 { p }
+  {
+    \str_if_eq:eeTF { \use_i:nnn #1 } { s }
+      {
+        \str_if_eq:eeTF
+          {
+            \exp_last_unbraced:Ne \use_i:nn
+              { \exp_last_unbraced:Ne \use_i:nn { \use_ii:nnn #1 } }
+          }
+          { 0 }
+          { \prg_return_true: } { \prg_return_false: }
+      }
+      { \prg_return_false: }
+  }
+%    \end{macrocode}
+% The product of two rests. Variables come before sums, and sums before
+% functions, so that equal products are written alike.
+%    \begin{macrocode}
+\cs_new:Npn \@@_tree_times:nn #1#2
+  {
+    \@@_tree_if_one:nTF {#1} {#2}
+      {
+        \@@_tree_if_one:nTF {#2} {#1}
+          {
+            \@@_tree_if_tag:nnTF {#1} { d }
+              { \@@_tree_times_over:nnnn {#2} #1 }
+              {
+                \@@_tree_if_tag:nnTF {#2} { d }
+                  { \@@_tree_times_over:nnnn {#1} #2 }
+                  {
+                    \@@_tree_if_tag:nnTF {#2} { m }
+                      { \@@_tree_times_each:nnnn {#1} #2 }
+                      { \@@_tree_times_one:nn {#1} {#2} }
+                  }
+              }
+          }
+      }
+  }
+\cs_new:Npn \@@_tree_times_over:nnnn #1#2#3#4
+  { \exp_args:Ne \tc_tree_div:nn { \tc_tree_mul:nn {#3} {#1} } {#4} }
+\cs_new:Npn \@@_tree_times_each:nnnn #1#2#3#4
+  { \exp_args:Ne \tc_tree_mul:nn { \tc_tree_mul:nn {#1} {#3} } {#4} }
+\cs_new:Npn \@@_tree_times_one:nn #1#2
+  {
+    \@@_tree_if_tag:nnTF {#1} { m }
+      { \@@_tree_times_chain:nnnn {#2} #1 }
+      {
+        \@@_tree_if_alike:nnTF {#1} {#2}
+          { \@@_tree_times_like:nn {#1} {#2} }
+          {
+            \int_compare:nNnTF
+              { \@@_tree_rank:n {#2} } < { \@@_tree_rank:n {#1} }
+              { {m} {#2} {#1} } { {m} {#1} {#2} }
+          }
+      }
+  }
+\cs_new:Npn \@@_tree_times_chain:nnnn #1#2#3#4
+  {
+    \@@_tree_if_alike:nnTF {#4} {#1}
+      {
+        \exp_args:Nne \tc_tree_mul:nn {#3}
+          { \@@_tree_times_like:nn {#4} {#1} }
+      }
+      {
+        \bool_lazy_or:nnTF
+          { \@@_tree_if_factor_p:nn {#3} {#1} }
+          {
+            \int_compare_p:nNn
+              { \@@_tree_rank:n {#1} } < { \@@_tree_rank:n {#4} }
+          }
+          { \exp_args:Ne \tc_tree_mul:nn { \tc_tree_mul:nn {#3} {#1} } {#4} }
+          { {m} { {m} {#3} {#4} } {#1} }
+      }
+  }
+\cs_new:Npn \@@_tree_times_like:nn #1#2
+  {
+    \@@_tree_if_exp:nTF {#1}
+      {
+        \exp_args:Nne \tc_tree_fn:nn { exp }
+          {
+            \exp_args:Nee \tc_tree_add:nn
+              { \use_iii:nnn #1 } { \use_iii:nnn #2 }
+          }
+      }
+      {
+        \exp_args:Nee \tc_tree_pow:nn
+          { \@@_tree_base:n {#1} }
+          {
+            \exp_args:Nee \tc_tree_add:nn
+              { \@@_tree_power:n {#1} } { \@@_tree_power:n {#2} }
+          }
+      }
+  }
+\cs_new:Npn \@@_tree_rank:n #1
+  {
+    \str_case:enF { \use_i:nnn #1 }
+      {
+        { k } { 0 } { v } { 1 }
+        { p } { \exp_args:Ne \@@_tree_rank:n { \use_ii:nnn #1 } }
+        { a } { 2 }
+      }
+      { 3 }
+  }
+% Whether a factor of a product has the same base.
+\prg_new_conditional:Npnn \@@_tree_if_factor:nn #1#2 { p , T , F , TF }
+  {
+    \@@_tree_if_tag:nnTF {#1} { m }
+      {
+        \bool_lazy_or:nnTF
+          {
+            \exp_args:Ne \@@_tree_if_factor_p:nn { \use_ii:nnn #1 } {#2}
+          }
+          {
+            \exp_args:Ne \@@_tree_if_factor_p:nn { \use_iii:nnn #1 } {#2}
+          }
+          { \prg_return_true: } { \prg_return_false: }
+      }
+      {
+        \@@_tree_if_alike:nnTF {#1} {#2}
+          { \prg_return_true: } { \prg_return_false: }
+      }
+  }
+\file_input:n { tccore-tree-power.code.tex }
+\file_input:n { tccore-tree-text.code.tex }
+\file_input:n { tccore-tree-math.code.tex }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}
+%
+% \DocInput{tccore-tree-power.dtx}
+% \DocInput{tccore-tree-text.dtx}
+% \DocInput{tccore-tree-math.dtx}

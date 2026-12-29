@@ -1,0 +1,365 @@
+% \iffalse meta-comment
+% Part of tccore. Typeset through tccore.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Trees and text}
+%
+% \begin{function}{\tc_tree_read:nN}
+%   \begin{syntax}
+%     \cs{tc_tree_read:nN} \Arg{expression} \meta{tl var}
+%   \end{syntax}
+%   The tree of an expression as it was written, not simplified. A wrong
+%   expression raises |bad-input| and clears the variable. Not expandable.
+% \end{function}
+%
+% \begin{function}[EXP]{\tc_tree_text:n, \tc_tree_math:n}
+%   The tree as an expression, such as |2*x^2 - 1|, or as math-mode
+%   material. Expandable.
+% \end{function}
+%
+% \begin{function}{\tc_tree_eval:nnnN}
+%   \begin{syntax}
+%     \cs{tc_tree_eval:nnnN} \Arg{tree} \Arg{variable} \Arg{value} \meta{tl}
+%   \end{syntax}
+%   The value in floating point as a decimal, |inf|, |-inf| or |nan|.
+%   Not expandable.
+% \end{function}
+%
+% \begin{function}[EXP]{\tc_tree_fp:nnn}
+%   The tree as an \pkg{l3fp} expression, with a value for a variable.
+%   Expandable.
+% \end{function}
+%
+% \begin{function}[EXP,TF]{\tc_tree_if_minus:n}
+%   Whether the tree is written with a minus sign in front. Expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Trees and text}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=tc>
+\tl_new:N \g_@@_tree_tl
+\tl_new:N \l_@@_tree_token_tl
+\tl_new:N \l_@@_tree_part_tl
+\tl_new:N \l_@@_tree_places_tl
+\fp_new:N \l_@@_tree_fp
+\cs_new_protected:Npn \tc_tree_read:nN #1#2
+  {
+    \tl_clear:N #2
+    \@@_expr_tokens:n {#1}
+    \@@_expr_check:n {#1}
+    \bool_if:NF \g_@@_expr_bad_bool
+      { \@@_tree_sum: \tl_set_eq:NN #2 \g_@@_tree_tl }
+  }
+\cs_generate_variant:Nn \tc_tree_read:nN { V , e }
+%    \end{macrocode}
+%
+% \subsection{Reading}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_tree_peek:
+  {
+    \seq_get_left:NNF \g_@@_expr_items_seq \l_@@_tree_token_tl
+      { \tl_clear:N \l_@@_tree_token_tl }
+  }
+\cs_new_protected:Npn \@@_tree_next:
+  { \seq_gpop_left:NN \g_@@_expr_items_seq \l_@@_tree_token_tl }
+\cs_new_protected:Npn \@@_tree_wrap:nn #1#2
+  { \tl_gset:Ne \g_@@_tree_tl { {#1} { \exp_not:n {#2} } { \g_@@_tree_tl } } }
+\cs_new_protected:Npn \@@_tree_minus:
+  { \@@_tree_wrap:nn { m } { {n}{-1}{1} } }
+\cs_new_protected:Npn \@@_tree_sum:
+  { \@@_tree_term: \exp_args:NV \@@_tree_sum:n \g_@@_tree_tl }
+\cs_new_protected:Npn \@@_tree_sum:n #1
+  {
+    \@@_tree_peek:
+    \str_case:Vn \l_@@_tree_token_tl
+      {
+        { + }
+          {
+            \@@_tree_next: \@@_tree_term: \@@_tree_wrap:nn { a } {#1}
+            \exp_args:NV \@@_tree_sum:n \g_@@_tree_tl
+          }
+        { - }
+          {
+            \@@_tree_next: \@@_tree_term: \@@_tree_minus:
+            \@@_tree_wrap:nn { a } {#1}
+            \exp_args:NV \@@_tree_sum:n \g_@@_tree_tl
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_tree_term:
+  { \@@_tree_unary: \exp_args:NV \@@_tree_term:n \g_@@_tree_tl }
+\cs_new_protected:Npn \@@_tree_term:n #1
+  {
+    \@@_tree_peek:
+    \str_case:Vn \l_@@_tree_token_tl
+      {
+        { * }
+          {
+            \@@_tree_next: \@@_tree_unary: \@@_tree_wrap:nn { m } {#1}
+            \exp_args:NV \@@_tree_term:n \g_@@_tree_tl
+          }
+        { / }
+          {
+            \@@_tree_next: \@@_tree_unary: \@@_tree_wrap:nn { d } {#1}
+            \exp_args:NV \@@_tree_term:n \g_@@_tree_tl
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_tree_unary:
+  {
+    \@@_tree_peek:
+    \str_case:VnF \l_@@_tree_token_tl
+      {
+        { - } { \@@_tree_next: \@@_tree_unary: \@@_tree_minus: }
+        { + } { \@@_tree_next: \@@_tree_unary: }
+      }
+      { \@@_tree_atom: \exp_args:NV \@@_tree_raise:n \g_@@_tree_tl }
+  }
+\cs_new_protected:Npn \@@_tree_raise:n #1
+  {
+    \@@_tree_peek:
+    \str_if_eq:VnT \l_@@_tree_token_tl { ^ }
+      { \@@_tree_next: \@@_tree_unary: \@@_tree_wrap:nn { p } {#1} }
+  }
+\cs_new_protected:Npn \@@_tree_atom:
+  {
+    \@@_tree_next:
+    \@@_expr_classify:VN \l_@@_tree_token_tl \l_@@_expr_class_tl
+    \str_case:Vn \l_@@_expr_class_tl
+      {
+        { N }
+          {
+            \tc_number_read:VN \l_@@_tree_token_tl \l_@@_tree_part_tl
+            \tl_gset:Ne \g_@@_tree_tl { {n} \l_@@_tree_part_tl }
+          }
+        { V } { \exp_args:NV \@@_tree_name:n \l_@@_tree_token_tl }
+        { F } { \exp_args:NV \@@_tree_call:n \l_@@_tree_token_tl }
+        { L } { \@@_tree_sum: \@@_tree_next: }
+      }
+  }
+\cs_new_protected:Npn \@@_tree_call:n #1
+  {
+    \@@_tree_next: \@@_tree_sum: \@@_tree_next:
+    \tl_gset:Ne \g_@@_tree_tl { {f} {#1} { \g_@@_tree_tl } }
+  }
+\cs_new_protected:Npn \@@_tree_name:n #1
+  {
+    \tl_gset:Ne \g_@@_tree_tl
+      {
+        \str_case:nnF {#1}
+          {
+            { pi } { {k} {pi} { } }
+            { e } { {f} {exp} { {n}{1}{1} } }
+          }
+          { {v} {#1} { } }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Signs and brackets}
+%
+% The levels are 1 for a sum, 2 for a product, 3 for a power and 4 for
+% what needs no brackets.
+%    \begin{macrocode}
+\prg_new_conditional:Npnn \tc_tree_if_minus:n #1 { p , T , F , TF }
+  {
+    \int_compare:nNnTF { \@@_tree_minus:nnn #1 } > { 0 }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_new:Npn \@@_tree_minus:nnn #1#2#3
+  {
+    \str_case:nnF {#1}
+      {
+        { n } { \int_compare:nNnTF {#2} < { 0 } { 1 } { 0 } }
+        { s } { \@@_tree_minus_root:nn #2 }
+        { m } { \@@_tree_minus:nnn #2 }
+      }
+      { 0 }
+  }
+\cs_new:Npn \@@_tree_minus_root:nn #1#2
+  {
+    \int_compare:nNnTF
+      {
+        \str_if_eq:eeTF { \use_i:nn #1 } { 0 }
+          { \use_i:nn #2 } { \use_i:nn #1 }
+      }
+      < { 0 } { 1 } { 0 }
+  }
+\cs_new:Npn \@@_tree_level:nnn #1#2#3
+  {
+    \str_case:nnF {#1}
+      {
+        { n }
+          {
+            \str_if_eq:nnTF {#3} { 1 }
+              { \int_compare:nNnTF {#2} < { 0 } { 1 } { 4 } } { 2 }
+          }
+        { s } { \@@_tree_level_root:nnn #2 {#3} }
+        { a } { 1 } { m } { 2 } { d } { 2 } { p } { 3 }
+      }
+      { 4 }
+  }
+\cs_new:Npn \@@_tree_level_root:nnn #1#2#3
+  {
+    \str_if_eq:eeTF { \use_i:nn #1 } { 0 }
+      { \str_if_eq:nnTF {#2} { {1}{1} } { 4 } { 2 } }
+      {
+        \str_if_eq:eeTF { \@@_tree_common:nnnn #1 #2 } { 1 } { 1 } { 2 }
+      }
+  }
+% The common denominator of the two parts of a number with a root.
+\cs_new:Npn \@@_tree_common:nnnn #1#2#3#4
+  {
+    \tc_bigint_mul:nn {#2}
+      { \tc_bigint_udiv:nn {#4} { \tc_bigint_gcd:nn {#2} {#4} } }
+  }
+\cs_new:Npn \@@_tree_top:nnn #1#2#3
+  { \tc_bigint_mul:nn {#1} { \tc_bigint_udiv:nn {#3} {#2} } }
+%    \end{macrocode}
+%
+% \subsection{Expression}
+%
+%    \begin{macrocode}
+\cs_new:Npn \tc_tree_text:n #1 { \@@_tree_text:nnn #1 }
+\cs_new:Npn \@@_tree_text:nnn #1#2#3
+  { \use:c { @@_tree_text_#1:nn } {#2} {#3} }
+\cs_new:Npn \@@_tree_text:nn #1#2
+  {
+    \int_compare:nNnTF { \@@_tree_level:nnn #1 } < {#2}
+      { ( \tc_tree_text:n {#1} ) } { \tc_tree_text:n {#1} }
+  }
+\cs_new:Npn \@@_tree_text_n:nn #1#2
+  { #1 \str_if_eq:nnF {#2} { 1 } { / #2 } }
+\cs_new:Npn \@@_tree_text_v:nn #1#2 {#1}
+\cs_new:Npn \@@_tree_text_k:nn #1#2 {#1}
+\cs_new:Npn \@@_tree_text_s:nn #1#2 { \@@_tree_text_s:nnn #1 {#2} }
+\cs_new:Npn \@@_tree_text_s:nnn #1#2#3
+  {
+    \str_if_eq:eeTF { \use_i:nn #1 } { 0 }
+      { \@@_tree_text_root:nnn #2 {#3} }
+      {
+        \exp_args:Ne \@@_tree_text_s:nnnnnn
+          { \@@_tree_common:nnnn #1 #2 } #1 #2 {#3}
+      }
+  }
+\cs_new:Npn \@@_tree_text_s:nnnnnn #1#2#3#4#5#6
+  {
+    \str_if_eq:nnF {#1} { 1 } { ( }
+    \@@_tree_top:nnn {#2} {#3} {#1}
+    \exp_args:Ne \@@_tree_text_tail:nn { \@@_tree_top:nnn {#4} {#5} {#1} }
+      {#6}
+    \str_if_eq:nnF {#1} { 1 } { ) / #1 }
+  }
+\cs_new:Npn \@@_tree_text_tail:nn #1#2
+  {
+    \int_compare:nNnTF { \tc_bigint_sign:n {#1} } < { 0 }
+      { ~ - ~ } { ~ + ~ }
+    \exp_args:Ne \@@_tree_text_root:nnn { \tc_bigint_abs:n {#1} } {1} {#2}
+  }
+\cs_new:Npn \@@_tree_text_root:nnn #1#2#3
+  {
+    \str_case:nnF {#1} { { 1 } { } { -1 } { - } } { #1 * }
+    sqrt( #3 ) \str_if_eq:nnF {#2} { 1 } { / #2 }
+  }
+\cs_new:Npn \@@_tree_text_a:nn #1#2
+  {
+    \tc_tree_text:n {#1}
+    \tc_tree_if_minus:nTF {#2}
+      {
+        ~ - ~
+        \exp_args:Ne \@@_tree_text:nn { \tc_tree_neg:n {#2} } { 2 }
+      }
+      { ~ + ~ \tc_tree_text:n {#2} }
+  }
+\cs_new:Npn \@@_tree_text_m:nn #1#2
+  {
+    \str_if_eq:nnTF {#1} { {n}{-1}{1} }
+      { - \@@_tree_text:nn {#2} { 2 } }
+      {
+        \@@_tree_if_ratio:nnTF {#1} {#2}
+          { \tc_tree_text:e { \@@_tree_ratio:nnnnnn #1 #2 } }
+          {
+            \@@_tree_if_tag:nnTF {#1} { n }
+              { \tc_tree_text:n {#1} } { \@@_tree_text:nn {#1} { 2 } }
+            * \@@_tree_text:nn {#2} { 2 }
+          }
+      }
+  }
+\cs_generate_variant:Nn \tc_tree_text:n { e , V }
+% |3/2| times |1/x| is |3/(2*x)|.
+\prg_new_conditional:Npnn \@@_tree_if_ratio:nn #1#2 { TF }
+  {
+    \bool_lazy_and:nnTF
+      { \@@_tree_if_tag_p:nn {#1} { n } } { \@@_tree_if_tag_p:nn {#2} { d } }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_new:Npn \@@_tree_ratio:nnnnnn #1#2#3#4#5#6
+  {
+    {d} { \tc_tree_mul:nn { {n} {#2} {1} } {#5} }
+    { \tc_tree_mul:nn { {n} {#3} {1} } {#6} }
+  }
+\cs_new:Npn \@@_tree_text_d:nn #1#2
+  { \@@_tree_text:nn {#1} { 2 } / \@@_tree_text:nn {#2} { 3 } }
+\cs_new:Npn \@@_tree_text_p:nn #1#2
+  { \@@_tree_text:nn {#1} { 4 } ^ \@@_tree_text:nn {#2} { 4 } }
+\cs_new:Npn \@@_tree_text_f:nn #1#2
+  {
+    \str_if_eq:nnTF { {#1} {#2} } { {exp} { {n}{1}{1} } }
+      { e } { #1 ( \tc_tree_text:n {#2} ) }
+  }
+%    \end{macrocode}
+%
+% \subsection{Floating point}
+%
+%    \begin{macrocode}
+\cs_new:Npn \tc_tree_fp:nnn #1#2#3 { \@@_tree_fp:nnnnn #1 {#2} {#3} }
+\cs_new:Npn \@@_tree_fp:nnnnn #1#2#3#4#5
+  {
+    \str_case:nn {#1}
+      {
+        { n } { ( #2 / #3 ) }
+        { s } { \@@_tree_number_fp:n { {#1} {#2} {#3} } }
+        { v } { \str_if_eq:nnTF {#2} {#4} { (#5) } { nan } }
+        { k } { pi }
+        { a } { \@@_tree_fp_two:nnnnn { + } {#2} {#3} {#4} {#5} }
+        { m } { \@@_tree_fp_two:nnnnn { * } {#2} {#3} {#4} {#5} }
+        { d } { \@@_tree_fp_two:nnnnn { / } {#2} {#3} {#4} {#5} }
+        { p } { \@@_tree_fp_two:nnnnn { ^ } {#2} {#3} {#4} {#5} }
+        { f }
+          {
+            \str_if_eq:nnTF {#2} { log }
+              { ( ln ( \tc_tree_fp:nnn {#3} {#4} {#5} ) / ln(10) ) }
+              { #2 ( \tc_tree_fp:nnn {#3} {#4} {#5} ) }
+          }
+      }
+  }
+\cs_new:Npn \@@_tree_fp_two:nnnnn #1#2#3#4#5
+  {
+    ( \tc_tree_fp:nnn {#2} {#4} {#5} #1 \tc_tree_fp:nnn {#3} {#4} {#5} )
+  }
+\cs_new_protected:Npn \tc_tree_eval:nnnN #1#2#3#4
+  {
+    \@@_expr_quiet:
+    \fp_set:Nn \l_@@_tree_fp { \tc_tree_fp:nnn {#1} {#2} {#3} }
+    \@@_expr_loud:
+    \tl_set:Ne #4 { \@@_tree_shown:n { \fp_to_tl:N \l_@@_tree_fp } }
+  }
+\cs_generate_variant:Nn \tc_tree_eval:nnnN { V , Vne , nne , Vnn }
+\cs_new:Npn \@@_tree_shown:n #1
+  {
+    \str_case:enF {#1} { { inf } { inf } { -inf } { -inf } { nan } { nan } }
+      { \fp_to_decimal:N \l_@@_tree_fp }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

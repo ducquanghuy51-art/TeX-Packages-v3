@@ -127,15 +127,29 @@
           }
       }
       {
+        \regex_extract_once:NnNTF \c_@@_command_surd_regex {#1}
+          \l_@@_command_surd_seq { \@@_command_format_surd:N #2 }
+          { \@@_command_format_other:nN {#1} #2 }
+      }
+  }
+\cs_new_protected:Npn \@@_command_format_other:nN #1#2
+  {
+    \regex_match:NnTF \c_@@_command_math_regex {#1}
+      { \tc_math_text:nN {#1} #2 }
+      {
         \tl_set:Nn #2 {#1}
         \exp_args:NNV \tl_replace_all:Nnn #2 \c_@@_command_caret_tl { ^ }
-        \str_if_in:nnTF {#1} { sqrt( }
-          {
-            \regex_extract_once:NnNT \c_@@_command_surd_regex {#1}
-              \l_@@_command_surd_seq { \@@_command_format_surd:N #2 }
-          }
-          { \@@_command_format_numbers:N #2 }
+        \@@_command_format_numbers:N #2
       }
+  }
+%    \end{macrocode}
+% A written product, a function, $\pi$, infinity, a union or a quotient
+% with letters is read as an expression.
+%    \begin{macrocode}
+\regex_const:Nn \c_@@_command_math_regex
+  {
+    \* | infinity | [a-z]\( | \b pi \b | \/ [A-Za-z\(] | [A-Za-z\)] \/
+    | \b e \^ | \s U \s
   }
 %    \end{macrocode}
 % A solver writes an equation as a string: its |^| is a character there,

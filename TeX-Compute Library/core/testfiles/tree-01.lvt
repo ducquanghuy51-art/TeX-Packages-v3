@@ -1,0 +1,93 @@
+% Trees: reading, simplifying, derivatives, text and math.
+% messages raised here: bad-input
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage{tccore}
+\ExplSyntaxOn
+\tl_set:Nn \l_tc_locale_tl { en }
+\tl_new:N \l_my_tree_tl
+\tl_new:N \l_my_out_tl
+\cs_new_protected:Npn \Simple #1
+  {
+    \tc_tree_read:nN {#1} \l_my_tree_tl
+    \tl_set:Ne \l_my_tree_tl { \exp_args:NV \tc_tree_simplify:n \l_my_tree_tl }
+    \iow_log:e { #1 ~ => ~ \tc_tree_text:V \l_my_tree_tl }
+  }
+\cs_new_protected:Npn \Slope #1
+  {
+    \Simple {#1}
+    \tl_set:Ne \l_my_tree_tl
+      { \exp_args:NV \tc_tree_diff:nn \l_my_tree_tl { x } }
+    \iow_log:e { ~ ~ slope ~ \tc_tree_text:V \l_my_tree_tl }
+  }
+\cs_new_protected:Npn \Math #1
+  { \tc_math_text:nN {#1} \l_my_out_tl \iow_log:e { #1 ~ => ~ \exp_not:V \l_my_out_tl } }
+\cs_new_protected:Npn \At #1#2
+  {
+    \tc_tree_read:nN {#1} \l_my_tree_tl
+    \tc_tree_eval:VnnN \l_my_tree_tl { x } {#2} \l_my_out_tl
+    \iow_log:e { #1 ~ at ~ #2: ~ \l_my_out_tl }
+  }
+\ExplSyntaxOff
+\begin{document}
+\START
+\TEST{Simplify}{
+  \Simple{x^2 - 2*x + 3x - 1 + 4}
+  \Simple{-(x + 1) + 2(x - 3)}
+  \Simple{x*x^2*3*x/6}
+  \Simple{(x + 1)/(x + 1) + 0*x}
+  \Simple{2/(3x) - 1/x}
+  \Simple{sqrt(8) + sqrt(2) - 1/2}
+  \Simple{(1 + sqrt(5))/2}
+  \Simple{1/(1 + sqrt(2))}
+  \Simple{(1 + sqrt(2))^3 - 3(1 + sqrt(2))^2}
+  \Simple{sqrt(2)*sqrt(3) + sqrt(4/9)}
+  \Simple{sin(pi/6) + cos(pi/4) - tan(pi/3)}
+  \Simple{sin(-x) + cos(-2x) + cos(7pi/6)}
+  \Simple{exp(2ln(3)) + ln(e) + ln(exp(x))}
+  \Simple{x*exp(x)*exp(-x)*x}
+  \Simple{sqrt(x^2) + abs(-3) + x^(1/2)}
+  \Simple{(2x)^3/(4x^5)}
+  \Simple{0.25x + 1.5}
+  \Simple{1/0 + x}
+  \Simple{2^x*2^3 - (-2)^2 - 2^2}
+  \Simple{(x^2 - 1)*(x + 1)/((x + 1)*x)}
+}
+\TEST{Slopes}{
+  \Slope{x^3 - 3x + 2}
+  \Slope{(x + 1)/(x - 1)}
+  \Slope{x*ln(x)}
+  \Slope{x*exp(-x)}
+  \Slope{sin(2x) + cos(x)^2}
+  \Slope{sqrt(x^2 + 1)}
+  \Slope{tan(x) + cot(x)}
+  \Slope{2^x + x^x}
+  \Slope{abs(x - 1) + log(x)}
+  \Slope{x^(2/3)}
+  \Slope{5}
+}
+\TEST{Math}{
+  \Math{x^2 - 2*x}
+  \Math{(x + 1)/(x - 1)}
+  \Math{y = 3/2*x - 1}
+  \Math{(-infinity, 1) U (1, +infinity)}
+  \Math{(sqrt(2)/2, 1 + sqrt(2)), (0, pi/2)}
+  \Math{sin(x)^2 + sin(x + 1) - 2*sin(2*x)}
+  \Math{exp(-1), exp(x), 2*sqrt(x), x^(1/2)}
+  \Math{3*2^x - abs(x)*(x + 1)^2}
+  \Math{(1 + sqrt(5))/2}
+  \Math{right-isosceles, even}
+  \Math{pi/4, 3*pi/2}
+}
+\TEST{Values}{
+  \At{x^2 + sqrt(2)}{3}
+  \At{1/x}{0}
+  \At{ln(x)}{-1}
+  \At{x^3 - log(100)}{1/2}
+  \At{x +* 2}{1}
+}
+\END
