@@ -20,7 +20,11 @@
 \DocInput{fastfunc-fields.dtx}
 \DocInput{fastfunc-build.dtx}
 \DocInput{fastfunc-primitive.dtx}
+\DocInput{fastfunc-inside.dtx}
 \DocInput{fastfunc-points.dtx}
+\DocInput{fastfunc-integral.dtx}
+\DocInput{fastfunc-measure.dtx}
+\DocInput{fastfunc-along.dtx}
 \DocInput{fastfunc-function.dtx}
 \DocInput{fastfunc-calculus.dtx}
 \DocInput{fastfunc-curve.dtx}
@@ -50,14 +54,18 @@
 % \cs{CalcDefineFunction} & N2 & id!, expr, pieces, compose, function, change, inverse-of, integral-of, lower, start-value, points, interpolation, slopes, var, params, domain, at, locale, on-error, preset \\
 % \cs{CalcSolveFunction} & N3 & id!, expr, pieces, compose, function, change, inverse-of, integral-of, lower, start-value, points, interpolation, slopes, var, params, domain, at, limit, locale, on-error, preset \\
 % \cs{CalcDrawFunction} & N5 & id, expr, pieces, compose, function, change, inverse-of, integral-of, lower, start-value, points, interpolation, slopes, var, params, domain, at, theme, style, locale, on-error, preset \\
-% \cs{CalcDefineCalculus} & N2 & id!, func!, op, eval-at, lower-bound, upper-bound, order, locale, on-error, preset \\
-% \cs{CalcSolveCalculus} & N3 & id!, func, op, eval-at, lower-bound, upper-bound, order, limit, locale, on-error, preset \\
-% \cs{CalcDrawCalculus} & N5 & id!, theme, style, locale, on-error, preset \\
+% \cs{CalcDefineCalculus} & N2 & id!, op, function, at, side, params, var, domain, order, through, slope, lower, upper, between, axis, method, slices, steps, sample, goal, locale, on-error, preset \\
+% \cs{CalcSolveCalculus} & N3 & id!, op, function, at, side, params, var, domain, order, through, slope, lower, upper, between, axis, method, slices, steps, sample, goal, limit, locale, on-error, preset \\
+% \cs{CalcDrawCalculus} & N5 & id, op, function, at, side, params, var, domain, order, through, slope, lower, upper, between, axis, method, slices, steps, sample, goal, theme, style, locale, on-error, preset \\
 % \cs{CalcDefineCurve} & N2 & id!, eq!, x-expr, y-expr, t-range, locale, on-error, preset \\
 % \cs{CalcSolveCurve} & N3 & id!, eq, x-expr, y-expr, t-range, limit, locale, on-error, preset \\
 % \cs{CalcDrawCurve} & N5 & id!, theme, style, locale, on-error, preset \\
 % \cs{CalcDefineODE} & N2 & id!, eq!, init-point, lower-bound, upper-bound, step-size, locale, on-error, preset \\
 % \cs{CalcSolveODE} & N3 & id!, eq, init-point, lower-bound, upper-bound, step-size, limit, locale, on-error, preset \\
+% \end{tabular}}\par\medskip
+%
+% {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{4.0cm}@{}}
+% Command & Group & Keys \\
 % \cs{CalcDrawODE} & N5 & id!, theme, style, locale, on-error, preset \\
 % \end{tabular}}\par\medskip
 %
@@ -65,14 +73,15 @@
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
 % Key & Type & Default & Meaning \\
 % at & int &  & Chỗ đang xét: giá trị cần tính pmf, cdf, sf; đỉnh của tam giác; hoặc điểm đặt nhãn \\
+% axis & obj<Line> &  & Trục đối xứng hoặc trục quay: một đường thẳng \\
+% between & text &  & Hai đồ thị giới hạn hình phẳng, hoặc một đồ thị và trục Ox \\
 % change & text &  & Đồ thị mới viết theo f, ví dụ f(x-1)+2 \\
 % compose & text &  & Các hàm lồng nhau, hàm ngoài viết trước \\
 % domain & choice & real & Miền giá trị của biến tối ưu \\
 % eq & list<text> &  & Danh sách phương trình tuyến tính \\
-% eval-at & real &  & Điểm thực cần đánh giá đạo hàm/giới hạn/tiếp tuyến \\
 % expr & text &  & Biểu thức đại số \\
-% func & text &  & Tên hoặc biểu thức hàm số cần khảo sát \\
 % function & text &  & Hàm số: tên một hàm đã khai, hoặc biểu thức viết thẳng \\
+% goal & choice & both & Mục tiêu tối ưu \\
 % id & id &  & Tên đối tượng \\
 % init-point & point &  & Điểm điều kiện ban đầu (x0, y0) cho PTVP \\
 % integral-of & text &  & Hàm dưới dấu tích phân, cận trên là biến \\
@@ -82,23 +91,35 @@
 % locale & choice & vi & Ngôn ngữ hiển thị và thông báo \\
 % lower & text &  & Cận dưới \\
 % lower-bound & real &  & Cận dưới thực \\
-% on-error & choice & error & Cách xử lý khi gặp lỗi \\
-% op & choice &  & Phép toán cần thực hiện \\
+% method & choice &  & Phương pháp giải (theo đối tượng) \\
 % \end{tabular}}\par\medskip
 %
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
 % Key & Type & Default & Meaning \\
+% on-error & choice & error & Cách xử lý khi gặp lỗi \\
+% op & choice &  & Phép toán cần thực hiện \\
 % order & choice & desc & Thứ tự sắp xếp các hạng tử, hoặc bậc của đa thức Taylor \\
 % params & text &  & Giá trị của các chữ khác biến, dạng tên: giá trị \\
 % pieces & text &  & Các khúc của hàm, mỗi khúc là biểu thức: điều kiện \\
 % points & list<point> &  & Danh sách điểm cần kiểm tra \\
 % preset & text &  & Tên bộ thiết lập khóa đặt trước \\
+% sample & choice &  & Chỗ lấy chiều cao của mỗi dải \\
+% side & choice &  & Phía: trong, ngoài, trái, phải \\
+% slices & int &  & Số lát cắt \\
+% slope & real &  & Hệ số góc \\
 % slopes & text &  & Hệ số góc ở điểm đầu và điểm cuối \\
 % start-value & text &  & Giá trị tại cận dưới \\
 % step-size & real &  & Bước tính số cho PTVP \\
+% steps & int &  & Số bước chia \\
 % style & map<text> &  & Ghi đè kiểu theo vai trò: {vai-trò = {khóa TikZ}} \\
 % t-range & text &  & Khoảng tham số t \\
 % theme & text &  & Tên theme dùng khi vẽ \\
+% through & list<obj> &  & Điểm phải đi qua \\
+% upper & text &  & Cận trên \\
+% \end{tabular}}\par\medskip
+%
+% {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
+% Key & Type & Default & Meaning \\
 % upper-bound & real &  & Cận trên thực \\
 % var & text & X & Tên biến hoặc biến ngẫu nhiên \\
 % x-expr & expr &  & Biểu thức tọa độ x(t) \\
@@ -140,8 +161,21 @@
 % result & real & \cs{CalcSolveCalculus} \\
 % expr & text & \cs{CalcSolveCalculus} \\
 % points & list<point> & \cs{CalcSolveCalculus} \\
-% line & text & \cs{CalcSolveCalculus} \\
-% inflections & list<point> & \cs{CalcSolveCalculus} \\
+% line & list<text> & \cs{CalcSolveCalculus} \\
+% value-at & real & \cs{CalcSolveCalculus} \\
+% count & int & \cs{CalcSolveCalculus} \\
+% error & real & \cs{CalcSolveCalculus} \\
+% relation & text & \cs{CalcSolveCalculus} \\
+% position & real & \cs{CalcSolveCalculus} \\
+% velocity & real & \cs{CalcSolveCalculus} \\
+% acceleration & real & \cs{CalcSolveCalculus} \\
+% distance & real & \cs{CalcSolveCalculus} \\
+% displacement & real & \cs{CalcSolveCalculus} \\
+% speeding-up & text & \cs{CalcSolveCalculus} \\
+% slowing-down & text & \cs{CalcSolveCalculus} \\
+% slices & list<point> & \cs{CalcSolveCalculus} \\
+% range-min & real & \cs{CalcSolveCalculus} \\
+% range-max & real & \cs{CalcSolveCalculus} \\
 % \end{tabular}}
 %
 % \subsection*{Curve}
@@ -202,7 +236,11 @@
 \file_input:n { fastfunc-fields.code.tex }
 \file_input:n { fastfunc-build.code.tex }
 \file_input:n { fastfunc-primitive.code.tex }
+\file_input:n { fastfunc-inside.code.tex }
 \file_input:n { fastfunc-points.code.tex }
+\file_input:n { fastfunc-integral.code.tex }
+\file_input:n { fastfunc-measure.code.tex }
+\file_input:n { fastfunc-along.code.tex }
 \file_input:n { fastfunc-function.code.tex }
 \file_input:n { fastfunc-calculus.code.tex }
 \file_input:n { fastfunc-curve.code.tex }

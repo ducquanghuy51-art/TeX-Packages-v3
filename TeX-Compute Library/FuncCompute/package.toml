@@ -2,7 +2,7 @@ name      = "fastfunc"
 prefix    = "Calc"
 meaning   = "Hàm số, giải tích, đường cong và phương trình vi phân thường"
 draw      = true
-shared    = ["poly", "solve", "zeros", "domain", "limit", "read", "study", "traits", "fields", "build", "primitive", "points"]
+shared    = ["poly", "solve", "zeros", "domain", "limit", "read", "study", "traits", "fields", "build", "primitive", "inside", "points", "integral", "measure", "along"]
 tolerance = 1e-6
 
 [objects.Function]
@@ -30,13 +30,41 @@ spline = "points ; interpolation, slopes, var, params, domain, at"
 
 [objects.Calculus]
 module  = "calculus"
-meaning = "Giới hạn, đạo hàm, tiếp tuyến, Taylor, tích phân và điểm uốn"
-input   = ["func!", "op", "eval-at", "lower-bound", "upper-bound", "order"]
-solve   = { keys = [], fields = { result = "real", expr = "text", points = "list<point>", line = "text", inflections = "list<point>" } }
+meaning = "Giới hạn, đạo hàm, tiếp tuyến, tích phân, diện tích, thể tích, giá trị lớn nhất và chuyển động"
+by      = "op"
+own     = ["at", "domain", "order", "axis", "through", "slope"]
+input   = ["op", "function", "at", "side", "params", "var", "domain", "order", "through", "slope", "lower", "upper", "between", "axis", "method", "slices", "steps", "sample", "goal"]
+solve   = { keys = [], fields = { result = "real", expr = "text", points = "list<point>", line = "list<text>", value-at = "real", count = "int", error = "real", relation = "text", position = "real", velocity = "real", acceleration = "real", distance = "real", displacement = "real", speeding-up = "text", slowing-down = "text", slices = "list<point>", range-min = "real", range-max = "real" } }
 draw    = { keys = [], reads = ["result", "points"] }
 limits  = {}
 uses    = []
-order_example = { func = "x^2", op = "deriv", eval-at = "1" }
+order_example = { op = "deriv", function = "x^2", at = "1" }
+
+[objects.Calculus.choices]
+side = ["left", "right"]
+sample = ["left", "right", "midpoint", "trapezoid"]
+method = ["disk", "washer", "shell", "section"]
+goal = ["max", "min"]
+
+[objects.Calculus.forms]
+limit = "function, at ; side, params, var, domain"
+deriv = "function ; at, order, params, var, domain"
+tangent = "function, at ; params, var, domain"
+normal = "function, at ; params, var, domain"
+tangent-through = "function, through ; params, var, domain"
+tangent-slope = "function, slope ; params, var, domain"
+taylor = "function, at ; order, params, var"
+integral = "function, lower, upper ; params, var"
+area = "between ; lower, upper, params, var"
+volume = "between ; lower, upper, axis, method, slices, params, var"
+centroid = "between ; lower, upper, params, var"
+arc-length = "function, lower, upper ; params, var"
+surface-area = "function, lower, upper ; axis, params, var"
+riemann = "function, lower, upper, steps ; sample, params, var"
+optimum = "function ; lower, upper, goal, domain, params, var"
+kinematics = "function ; at, lower, upper, params, var"
+intersections = "between ; domain, params, var"
+line-relation = "between ; params, var"
 
 [objects.Curve]
 module  = "curve"

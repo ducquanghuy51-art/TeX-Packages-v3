@@ -1,0 +1,337 @@
+% \iffalse meta-comment
+% Part of fastfunc. Typeset through fastfunc.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Along a graph}
+%
+% Length, surface of revolution, sums of strips, extreme values and motion.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Along a graph}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastfunc>
+\tl_new:N \l_@@_al_tl
+\tl_new:N \l_@@_al_x_tl
+\tl_new:N \l_@@_al_y_tl
+\tl_new:N \l_@@_al_width_tl
+\fp_new:N \l_@@_al_fp
+\seq_new:N \l_@@_al_seq
+%    \end{macrocode}
+%
+% \subsection{Length and surface}
+%
+%    \begin{macrocode}
+\cs_new:Npn \@@_mk_length:nn #1#2
+  {
+    \exp_args:Nne \tc_tree_fn:nn { sqrt }
+      {
+        \exp_args:Ne \@@_mk_expand:n
+          {
+            \@@_t_add:nn { {n}{1}{1} }
+              { \@@_mk_square:n { \@@_slope_of:n {#1} } }
+          }
+      }
+  }
+% Multiplies out a polynomial.
+\cs_new:Npn \@@_mk_expand:n #1
+  { \exp_args:Ne \@@_mk_expand:nn { \@@_rf:n {#1} } {#1} }
+\cs_new:Npn \@@_mk_expand:nn #1#2 { \@@_mk_expand:nnn #1 {#2} }
+\cs_new:Npn \@@_mk_expand:nnn #1#2#3
+  {
+    \int_compare:nNnTF { \tl_count:n {#2} } = { 1 }
+      { \@@_t_div:nn { \@@_po_tree:n {#1} } { \@@_po_tree:n {#2} } }
+      { \exp_not:n {#3} }
+  }
+\cs_new_protected:Npn \@@_ca_arclength:
+  {
+    \@@_ms_single:
+    \tc_object_if_ok:T
+      {
+        \seq_clear:N \l_@@_cutter_seq
+        \@@_two_cut:
+        \@@_two_sum:Nn \@@_mk_length:nn { 1 }
+        \@@_ca_put:nN { result } \l_@@_sum_tl
+      }
+  }
+\cs_new_protected:Npn \@@_ca_surfacearea:
+  {
+    \@@_ms_axis:
+    \tc_object_if_ok:T { \@@_ms_single: }
+    \tc_object_if_ok:T
+      {
+        \str_if_eq:VnTF \l_@@_ms_side_tl { y }
+          {
+            \seq_set_from_clist:Nn \l_@@_cutter_seq { \@@_mk_first_arm:nn }
+            \@@_two_cut:
+            \@@_two_sum:Nn \@@_mk_around:nn { 1 }
+          }
+          {
+            \seq_set_from_clist:Nn \l_@@_cutter_seq { \@@_mk_arm:nn }
+            \@@_two_cut:
+            \@@_two_sum:Nn \@@_mk_about:nn { 1 }
+          }
+        \tc_object_put:ne { _axis }
+          { { \l_@@_ms_side_tl } { \exp_not:V \l_@@_ms_axis_tl } }
+        \@@_ca_put:nN { result } \l_@@_sum_tl
+      }
+  }
+\cs_new:Npn \@@_mk_band:nn #1#2
+  {
+    \@@_t_mul:nn { \tc_tree_mul:nn { {n}{2}{1} } { {k}{pi}{ } } }
+      { \@@_t_mul:nn {#1} { \@@_mk_length:nn {#2} { } } }
+  }
+\cs_new:Npn \@@_mk_around:nn #1#2
+  { \@@_mk_band:nn { \@@_mk_first_arm:nn {#1} { } } {#1} }
+\cs_new:Npn \@@_mk_about:nn #1#2
+  { \@@_mk_band:nn { \@@_mk_arm:nn { } { } } {#1} }
+%    \end{macrocode}
+%
+% \subsection{Sums of strips}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ca_riemann:
+  {
+    \@@_ms_single:
+    \tl_set:Ne \l_@@_ms_kind_tl { \tc_object_item:n { sample } }
+    \tl_if_empty:NT \l_@@_ms_kind_tl { \tl_set:Nn \l_@@_ms_kind_tl { left } }
+    \int_set:Nn \l_@@_ms_int { 0 \tc_object_item:n { steps } }
+    \int_compare:nNnT \l_@@_ms_int < { 1 }
+      { \@@_bad:en { \tc_object_item:n { steps } } { positive~integer } }
+    \tc_object_if_ok:T
+      {
+        \seq_set_eq:NN \l_@@_band_seq \l_@@_first_seq
+        \tl_set:Ne \l_@@_al_width_tl
+          {
+            \@@_t_div:nn
+              { \exp_args:NVV \tc_tree_sub:nn \l_@@_hi_tl \l_@@_lo_tl }
+              { {n} { \int_use:N \l_@@_ms_int } {1} }
+          }
+        \tl_set:Nn \l_@@_al_tl { {n}{0}{1} }
+        \seq_clear:N \l_@@_ms_seq
+        \int_step_inline:nn \l_@@_ms_int { \@@_strip:n {##1} }
+        \tl_set:Ne \l_@@_al_tl
+          { \exp_args:NVV \tc_tree_mul:nn \l_@@_al_tl \l_@@_al_width_tl }
+        \@@_ca_put:nN { result } \l_@@_al_tl
+        \@@_keep:nN { _slices } \l_@@_ms_seq
+        \tc_object_put:nV { _kind } \l_@@_ms_kind_tl
+        \tc_object_put:ne { slices }
+          { \@@_seq_text:NN \l_@@_ms_seq \@@_point_text:nnn }
+        \seq_clear:N \l_@@_cutter_seq
+        \@@_two_cut:
+        \@@_two_sum:Nn \@@_mk_first:nn { 0 }
+        \@@_ca_put:nN { value-at } \l_@@_sum_tl
+        \tl_if_empty:NF \l_@@_sum_tl { \@@_strip_error: }
+      }
+  }
+\cs_new_protected:Npn \@@_strip_error:
+  {
+    \tl_set:Ne \l_@@_al_tl
+      { \exp_args:NVV \tc_tree_sub:nn \l_@@_sum_tl \l_@@_al_tl }
+    \fp_compare:nNnT { \@@_const:V \l_@@_al_tl } < { 0 }
+      { \tl_set:Ne \l_@@_al_tl { \exp_args:NV \tc_tree_neg:n \l_@@_al_tl } }
+    \@@_ca_put:nN { error } \l_@@_al_tl
+  }
+% The place in strip |#1| that gives the height; a trapezoid has the mean
+% of its two sides.
+\cs_new_protected:Npn \@@_strip:n #1
+  {
+    \str_case:Vn \l_@@_ms_kind_tl
+      {
+        { left } { \@@_strip_at:nnN { #1 - 1 } { 1 } \l_@@_al_y_tl }
+        { right } { \@@_strip_at:nnN {#1} { 1 } \l_@@_al_y_tl }
+        { midpoint } { \@@_strip_at:nnN { 2 * #1 - 1 } { 2 } \l_@@_al_y_tl }
+        { trapezoid }
+          {
+            \@@_strip_at:nnN { #1 - 1 } { 1 } \l_@@_ms_y_tl
+            \@@_strip_at:nnN {#1} { 1 } \l_@@_al_y_tl
+            \tl_set:Ne \l_@@_al_y_tl
+              {
+                \@@_t_mul:nn { {n}{1}{2} }
+                  { \exp_args:NVV \tc_tree_add:nn \l_@@_ms_y_tl \l_@@_al_y_tl }
+              }
+          }
+      }
+    \tl_set:Ne \l_@@_al_tl
+      { \exp_args:NVV \tc_tree_add:nn \l_@@_al_tl \l_@@_al_y_tl }
+    \seq_put_right:Ne \l_@@_ms_seq
+      { { \exp_not:V \l_@@_al_x_tl } { \exp_not:V \l_@@_al_y_tl } { } }
+  }
+\cs_new_protected:Npn \@@_strip_at:nnN #1#2#3
+  {
+    \tl_set:Ne \l_@@_al_x_tl
+      {
+        \@@_t_add:nn { \exp_not:V \l_@@_lo_tl }
+          {
+            \@@_t_mul:nn { {n} \tc_rat_norm:nn {#1} {#2} }
+              { \exp_not:V \l_@@_al_width_tl }
+          }
+      }
+    \@@_value:VN \l_@@_al_x_tl #3
+    \tl_if_empty:NT #3 { \tl_set:Nn #3 { {n}{0}{1} } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Extreme values}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ca_optimum:
+  {
+    \@@_ca_function:
+    \tc_object_if_ok:T
+      {
+        \@@_cells:nN { 1 } \l_@@_slope_seq
+        \@@_range:
+        \seq_if_empty:NTF \l_@@_range_seq
+          {
+            \tl_clear:N \l_@@_ms_x_tl
+            \tl_clear:N \l_@@_ms_y_tl
+          }
+          {
+            \exp_last_unbraced:Ne \@@_low_end:nnnn
+              { \seq_item:Nn \l_@@_range_seq { 1 } }
+            \exp_last_unbraced:Ne \@@_high_end:nnnn
+              { \seq_item:Nn \l_@@_range_seq { -1 } }
+          }
+        \@@_ca_put:nN { range-min } \l_@@_ms_x_tl
+        \@@_ca_put:nN { range-max } \l_@@_ms_y_tl
+        \str_if_eq:eeTF { \tc_object_item:n { goal } } { min }
+          { \tl_set_eq:NN \l_@@_al_y_tl \l_@@_ms_x_tl }
+          { \tl_set_eq:NN \l_@@_al_y_tl \l_@@_ms_y_tl }
+        \@@_ca_put:nN { result } \l_@@_al_y_tl
+        \tl_if_empty:NF \l_@@_al_y_tl { \@@_optimum_places: }
+      }
+  }
+\cs_new_protected:Npn \@@_low_end:nnnn #1#2#3#4
+  {
+    \tl_clear:N \l_@@_ms_x_tl
+    \str_if_eq:nnT {#3} { 1 } { \tl_set:Nn \l_@@_ms_x_tl {#1} }
+  }
+\cs_new_protected:Npn \@@_high_end:nnnn #1#2#3#4
+  {
+    \tl_clear:N \l_@@_ms_y_tl
+    \str_if_eq:nnT {#4} { 1 } { \tl_set:Nn \l_@@_ms_y_tl {#2} }
+  }
+% The ends of the cells where the value is reached.
+\cs_new_protected:Npn \@@_optimum_places:
+  {
+    \seq_clear:N \l_@@_al_seq
+    \seq_map_inline:Nn \l_@@_slope_seq { \@@_optimum_cell:nnnnnn ##1 }
+    \seq_map_inline:Nn \l_@@_band_seq
+      { \@@_mark_put:Ne \l_@@_al_seq { \@@_band_start:nnnnn ##1 } }
+    \@@_mark_sort:N \l_@@_al_seq
+    \seq_map_inline:Nn \l_@@_al_seq { \@@_optimum_place:nn ##1 }
+  }
+\cs_new:Npn \@@_band_start:nnnnn #1#2#3#4#5 { \exp_not:n {#2} }
+\cs_new_protected:Npn \@@_optimum_cell:nnnnnn #1#2#3#4#5#6
+  {
+    \@@_mark_put:Nn \l_@@_al_seq {#2}
+    \@@_mark_put:Nn \l_@@_al_seq {#3}
+  }
+\cs_new_protected:Npn \@@_optimum_place:nn #1#2
+  {
+    \@@_value:nN {#2} \l_@@_al_x_tl
+    \@@_if_same:VVT \l_@@_al_x_tl \l_@@_al_y_tl
+      { \exp_args:NnV \@@_ca_mark:nn {#2} \l_@@_al_y_tl }
+  }
+%    \end{macrocode}
+%
+% \subsection{Motion}
+%
+% The function is the position. Without |lower| the motion starts at $0$.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ca_kinematics:
+  {
+    \clist_map_inline:nn
+      { position , velocity , acceleration , distance , displacement }
+      { \tc_object_put:nn {##1} { undefined } }
+    \tl_if_empty:NT \l_@@_lo_tl { \tl_set:Nn \l_@@_lo_tl { {n}{0}{1} } }
+    \tl_if_empty:NT \l_@@_hi_tl { \tl_set_eq:NN \l_@@_hi_tl \c_@@_inf_tl }
+    \@@_interval_set:
+    \@@_ca_function:
+    \tc_object_if_ok:T
+      {
+        \@@_fn_put_expr:nn { expr } { 1 }
+        \@@_ca_places:n { \@@_motion_at: }
+        \@@_motion_way:
+        \@@_motion_change:
+      }
+  }
+\cs_new_protected:Npn \@@_motion_at:
+  {
+    \@@_ca_slope:Vn \l_@@_ca_x_tl { 1 }
+    \@@_ca_put:nN { position } \l_@@_ca_y_tl
+    \@@_ca_put:nN { velocity } \l_@@_ca_m_tl
+    \tl_if_empty:NF \l_@@_ca_y_tl
+      { \@@_ca_mark:VV \l_@@_ca_x_tl \l_@@_ca_y_tl }
+    \@@_ca_slope:Vn \l_@@_ca_x_tl { 2 }
+    \@@_ca_put:nN { acceleration } \l_@@_ca_m_tl
+  }
+% The way back and forth is measured between the turns.
+\cs_new_protected:Npn \@@_motion_way:
+  {
+    \@@_if_finite:eT { \@@_const:V \l_@@_hi_tl }
+      {
+        \@@_cells:nN { 1 } \l_@@_slope_seq
+        \tl_set:Nn \l_@@_sum_tl { {n}{0}{1} }
+        \tl_set:Nn \l_@@_al_tl { {n}{0}{1} }
+        \seq_map_inline:Nn \l_@@_slope_seq { \@@_motion_way:nnnnnn ##1 }
+        \@@_ca_put:nN { displacement } \l_@@_al_tl
+        \@@_ca_put:nN { distance } \l_@@_sum_tl
+        \tl_set_eq:NN \l_@@_al_y_tl \l_@@_sum_tl
+        \@@_ca_put:nN { result } \l_@@_al_y_tl
+      }
+  }
+\cs_new_protected:Npn \@@_motion_way:nnnnnn #1#2#3#4#5#6
+  {
+    \tl_set:Ne \l_@@_al_x_tl
+      {
+        \@@_t_sub:nn { \tc_tree_subst:nnn {#6} { x } {#3} }
+          { \tc_tree_subst:nnn {#6} { x } {#2} }
+      }
+    \tl_set:Ne \l_@@_al_tl
+      { \exp_args:NVV \tc_tree_add:nn \l_@@_al_tl \l_@@_al_x_tl }
+    \int_compare:nNnT {#1} < { 0 }
+      { \tl_set:Ne \l_@@_al_x_tl { \exp_args:NV \tc_tree_neg:n \l_@@_al_x_tl } }
+    \tl_set:Ne \l_@@_sum_tl
+      { \exp_args:NVV \tc_tree_add:nn \l_@@_sum_tl \l_@@_al_x_tl }
+  }
+% Speeding up where the velocity and the acceleration have the same sign.
+\cs_new_protected:Npn \@@_motion_change:
+  {
+    \seq_clear:N \l_@@_band_seq
+    \seq_map_inline:Nn \l_@@_ca_main_seq
+      { \@@_ca_search:Nnnnnn \@@_mk_change:n ##1 }
+    \seq_clear:N \l_@@_jumps_seq
+    \@@_cells:nN { 0 } \l_@@_sign_seq
+    \@@_motion_cut:
+    \@@_group:Nn \l_@@_sign_seq { 1 }
+    \tc_object_put:ne { speeding-up } { \@@_group_text: }
+    \@@_group:Nn \l_@@_sign_seq { -1 }
+    \tc_object_put:ne { slowing-down } { \@@_group_text: }
+    \seq_set_eq:NN \l_@@_band_seq \l_@@_ca_main_seq
+  }
+% Two intervals do not join over a rest.
+\cs_new_protected:Npn \@@_motion_cut:
+  {
+    \seq_map_inline:Nn \l_@@_sign_seq
+      { \seq_put_right:Ne \l_@@_holes_seq { \@@_cell_start:nnnnnn ##1 } }
+  }
+\cs_new:Npn \@@_cell_start:nnnnnn #1#2#3#4#5#6 { \exp_not:n {#2} }
+\cs_new:Npn \@@_group_text:
+  {
+    \seq_if_empty:NTF \l_@@_group_seq { undefined }
+      { \@@_set_text:Nn \l_@@_group_seq { ,~ } }
+  }
+\cs_new:Npn \@@_mk_change:n #1
+  { \@@_t_mul:nn { \@@_slope:nn { 1 } {#1} } { \@@_slope:nn { 2 } {#1} } }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

@@ -4,28 +4,22 @@
 %
 % \begin{documentation}
 %
-% \section{Calculus: numerical derivative, integral, and limit}
+% \section{Calculus}
 %
-% A |Calculus| computes numerical derivatives (central difference),
-% definite integrals (Simpson's rule via \pkg{tccore}), and point limits.
-% With |op| $=$ |concavity| it finds the inflection points strictly between
-% |lower-bound| and |upper-bound|, $-5$ and $5$ when they are not given.
+% One operation of calculus, named by |op|.
 %
 % \begin{function}{\fastfunc_calculus_define:}
 %   \begin{syntax}
 %     \cs{fastfunc_calculus_define:}
 %   \end{syntax}
-%   Stores |func|, |op|, |eval-at|, |lower-bound|, and |upper-bound|.
-%   Not expandable.
+%   Stores the input keys. Not expandable.
 % \end{function}
 %
 % \begin{function}{\fastfunc_calculus_solve:}
 %   \begin{syntax}
 %     \cs{fastfunc_calculus_solve:}
 %   \end{syntax}
-%   Computes |result|, |expr|, |points|, |line|, and |inflections|. The
-%   last one is empty unless |op| is |concavity|; then |result| is the
-%   number of the points. Not expandable.
+%   Carries out the operation. Not expandable.
 % \end{function}
 %
 % \end{documentation}
@@ -37,406 +31,471 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastfunc>
-\tl_new:N \l_@@_cl_fn_tl
-\tl_new:N \l_@@_cl_op_tl
-\tl_new:N \l_@@_cl_at_tl
-\tl_new:N \l_@@_cl_tmp_tl
-\tl_new:N \l_@@_cl_va_tl
-\tl_new:N \l_@@_cl_vb_tl
-\tl_new:N \l_@@_cl_res_tl
-\tl_new:N \l_@@_cl_expr_tl
-\tl_new:N \l_@@_cl_line_tl
-\tl_new:N \l_@@_cl_pts_tl
-\tl_new:N \l_@@_cl_term_tl
-\fp_new:N \l_@@_cl_h_fp
-\fp_new:N \l_@@_cl_a_fp
-\fp_new:N \l_@@_cl_b_fp
-\fp_new:N \l_@@_cl_s_fp
-\fp_new:N \l_@@_cl_x_fp
-\fp_new:N \l_@@_cl_c_fp
-\fp_new:N \l_@@_cl_da_fp
-\fp_new:N \l_@@_cl_db_fp
-\fp_new:N \l_@@_cl_dc_fp
-\int_new:N \l_@@_cl_ord_int
-\int_new:N \l_@@_cl_idx_int
-\int_new:N \l_@@_cl_from_int
-\tl_new:N \l_@@_cl_sec_tl
-\tl_new:N \l_@@_cl_near_tl
-\tl_new:N \l_@@_cl_infl_tl
-\seq_new:N \l_@@_cl_vals_seq
-\seq_new:N \l_@@_cl_infl_seq
-\cs_generate_variant:Nn \tc_expr_fp:nnN { VeN }
-\cs_generate_variant:Nn \tc_expr_table:nnnnN { VnenN }
-\cs_new_protected:Npn \fastfunc_calculus_define:
+\tl_new:N \l_@@_ca_tl
+\tl_new:N \l_@@_ca_x_tl
+\tl_new:N \l_@@_ca_y_tl
+\tl_new:N \l_@@_ca_m_tl
+\tl_new:N \l_@@_ca_tree_tl
+\int_new:N \l_@@_ca_int
+\seq_new:N \l_@@_ca_seq
+\seq_new:N \l_@@_ca_main_seq
+\seq_new:N \l_@@_ca_touch_seq
+\cs_new_protected:Npn \fastfunc_calculus_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fastfunc_calculus_solve:
   {
+    \@@_quiet:
     \clist_map_inline:nn
-      { func , op , eval-at , lower-bound , upper-bound , order }
+      { result , expr , line , value-at , error , relation }
+      { \tc_object_put:nn {##1} { undefined } }
+    \@@_start:
+    \seq_clear:N \l_@@_lines_seq
+    \seq_clear:N \l_@@_tr_seq
+    \tl_clear:N \l_@@_free_tl
+    \tl_clear:N \l_@@_period_tl
+    \tc_object_if_ok:T { \@@_interval: }
+    \tc_object_if_ok:T
       {
-        \tc_key_if_given:nT {##1}
+        \use:c
           {
-            \tc_key_get:nN {##1} \l_@@_cl_tmp_tl
-            \tc_object_put:nV {##1} \l_@@_cl_tmp_tl
+            @@_ca_
+            \str_map_function:eN { \tc_object_form: } \@@_ca_letter:n :
           }
       }
+    \tc_object_if_ok:T { \@@_ca_close: }
+    \@@_loud:
   }
-% A numeric input |#1| with the default |#2|.
-\cs_new_protected:Npn \@@_cl_input:nnN #1#2#3
+% The name of an operation without its hyphens.
+\cs_new:Npn \@@_ca_letter:n #1 { \str_if_eq:nnF {#1} { - } {#1} }
+\cs_generate_variant:Nn \str_map_function:nN { e }
+% What every operation keeps for the drawing.
+\cs_new_protected:Npn \@@_ca_close:
   {
-    \tl_set:Ne \l_@@_cl_tmp_tl { \tc_object_item:n {#1} }
-    \tl_if_blank:VT \l_@@_cl_tmp_tl { \tl_set:Nn \l_@@_cl_tmp_tl {#2} }
-    \fp_set:Nn #3 { \l_@@_cl_tmp_tl }
-  }
-\cs_new_protected:Npn \@@_cl_at:nN #1#2
-  {
-    \tc_expr_fp:VeN \l_@@_cl_fn_tl { x = \fp_eval:n {#1} } #2
-  }
-\cs_new_protected:Npn \@@_cl_point:n #1
-  {
-    \tl_set:Ne \l_@@_cl_pts_tl
-      { ( \@@_num:n { \l_@@_cl_x_fp } , ~ \@@_num:n {#1} ) }
-  }
-%    \end{macrocode}
-%
-% \subsection{Derivative and tangent}
-%
-%    \begin{macrocode}
-\cs_new_protected:Npn \@@_cl_deriv:
-  {
-    \@@_cl_input:nnN { eval-at } { 0 } \l_@@_cl_x_fp
-    \fp_set:Nn \l_@@_cl_h_fp { 0.0001 }
-    \@@_cl_at:nN { \l_@@_cl_x_fp + \l_@@_cl_h_fp } \l_@@_cl_va_tl
-    \@@_cl_at:nN { \l_@@_cl_x_fp - \l_@@_cl_h_fp } \l_@@_cl_vb_tl
-    \tl_set:Ne \l_@@_cl_res_tl
+    \tl_if_empty:NT \l_@@_fun_var_tl { \tl_set:Nn \l_@@_fun_var_tl { x } }
+    \tc_object_put:nV { _var } \l_@@_fun_var_tl
+    \@@_keep:nN { _lines } \l_@@_lines_seq
+    \@@_keep:nN { _points } \l_@@_tr_seq
+    \@@_keep:nN { _bands } \l_@@_ca_main_seq
+    \@@_keep:nN { _pairs } \l_@@_pair_seq
+    \tc_object_put:ne { points }
+      { \@@_seq_text:NN \l_@@_tr_seq \@@_point_text:nnn }
+    \tc_object_put:ne { count } { \seq_count:N \l_@@_tr_seq }
+    \seq_if_empty:NF \l_@@_lines_seq
       {
-        \@@_num:n
-          {
-            ( \l_@@_cl_va_tl - \l_@@_cl_vb_tl ) / ( 2 * \l_@@_cl_h_fp )
-          }
-      }
-    \@@_cl_at:nN { \l_@@_cl_x_fp } \l_@@_cl_va_tl
-    \@@_cl_point:n { \l_@@_cl_va_tl }
-    \tl_set:Ne \l_@@_cl_line_tl
-      {
-        \@@_line_text:ee { \l_@@_cl_res_tl }
-          {
-            \@@_num:n
-              { \l_@@_cl_va_tl - \l_@@_cl_res_tl * \l_@@_cl_x_fp }
-          }
+        \tc_object_put:ne { line }
+          { \@@_seq_text:NN \l_@@_lines_seq \@@_line_text:w }
       }
   }
-%    \end{macrocode}
-%
-% \subsection{Area}
-%
-%    \begin{macrocode}
-\cs_new_protected:Npn \@@_cl_area:
+\cs_new_protected:Npn \@@_ca_put:nN #1#2
   {
-    \@@_cl_input:nnN { lower-bound } { 0 } \l_@@_cl_a_fp
-    \@@_cl_input:nnN { upper-bound } { 1 } \l_@@_cl_b_fp
-    \fp_set:Nn \l_@@_cl_h_fp { ( \l_@@_cl_b_fp - \l_@@_cl_a_fp ) / 20 }
-    \@@_cl_at:nN { \l_@@_cl_a_fp } \l_@@_cl_va_tl
-    \@@_cl_at:nN { \l_@@_cl_b_fp } \l_@@_cl_vb_tl
-    \fp_set:Nn \l_@@_cl_s_fp { \l_@@_cl_va_tl + \l_@@_cl_vb_tl }
-    \int_step_inline:nn { 19 }
+    \tl_if_empty:NTF #2
+      { \tc_object_put:nn {#1} { undefined } }
+      { \tc_object_put:ne {#1} { \@@_text:V #2 } }
+  }
+% The function of the key |function|.
+\cs_new_protected:Npn \@@_ca_function:
+  {
+    \@@_item:nN { function } \l_@@_fn_text_tl
+    \seq_set_eq:NN \l_@@_keep_dom_seq \l_@@_dom_seq
+    \@@_one_read:V \l_@@_fn_text_tl
+    \seq_set_eq:NN \l_@@_ca_main_seq \l_@@_band_seq
+  }
+% Runs |#2| for each place in |at|, given as |ca_x|.
+\cs_new_protected:Npn \@@_ca_places:n #1
+  {
+    \@@_items:nN { at } \l_@@_ca_seq
+    \seq_map_inline:Nn \l_@@_ca_seq
       {
-        \@@_cl_at:nN { \l_@@_cl_a_fp + ##1 * \l_@@_cl_h_fp }
-          \l_@@_cl_va_tl
-        \int_if_odd:nTF {##1}
-          { \fp_add:Nn \l_@@_cl_s_fp { 4 * \l_@@_cl_va_tl } }
-          { \fp_add:Nn \l_@@_cl_s_fp { 2 * \l_@@_cl_va_tl } }
+        \@@_domain_end:nN {##1} \l_@@_ca_x_tl
+        \tc_object_if_ok:T {#1}
       }
-    \tl_set:Ne \l_@@_cl_res_tl
-      { \@@_num:n { \l_@@_cl_s_fp * \l_@@_cl_h_fp / 3 } }
   }
 %    \end{macrocode}
 %
 % \subsection{Limit}
 %
-% The function need not exist at the point: the mean of both sides is
-% extrapolated to it. Two sides that stay apart have no common limit.
 %    \begin{macrocode}
-\cs_new_protected:Npn \@@_cl_mean:nN #1#2
+\cs_new_protected:Npn \@@_ca_limit:
   {
-    \@@_cl_at:nN { \l_@@_cl_x_fp + #1 } \l_@@_cl_va_tl
-    \@@_cl_at:nN { \l_@@_cl_x_fp - #1 } \l_@@_cl_vb_tl
-    \fp_set:Nn #2 { ( \l_@@_cl_va_tl + \l_@@_cl_vb_tl ) / 2 }
+    \@@_ca_function:
+    \tc_object_if_ok:T { \@@_ca_places:n { \@@_ca_limit_at: } }
   }
-\cs_new_protected:Npn \@@_cl_limit:
+\cs_new_protected:Npn \@@_ca_limit_at:
   {
-    \@@_cl_input:nnN { eval-at } { 0 } \l_@@_cl_x_fp
-    \@@_cl_mean:nN { 0.001 } \l_@@_cl_da_fp
-    \@@_cl_mean:nN { 0.0005 } \l_@@_cl_db_fp
-    \@@_cl_mean:nN { 0.00001 } \l_@@_cl_dc_fp
-    \fp_compare:nNnTF
+    \tl_set:Nn \l_@@_ca_tl { none }
+    \tl_set:Nn \l_@@_ca_m_tl { none }
+    \str_if_eq:eeF { \tc_object_item:n { side } } { right }
+      { \@@_ca_limit_side:nN { -1 } \l_@@_ca_tl }
+    \str_if_eq:eeF { \tc_object_item:n { side } } { left }
+      { \@@_ca_limit_side:nN { 1 } \l_@@_ca_m_tl }
+    \str_if_eq:VnT \l_@@_ca_tl { none }
+      { \tl_set_eq:NN \l_@@_ca_tl \l_@@_ca_m_tl }
+    \str_if_eq:VnT \l_@@_ca_m_tl { none }
+      { \tl_set_eq:NN \l_@@_ca_m_tl \l_@@_ca_tl }
+    \str_if_eq:VnTF \l_@@_ca_tl { none }
+      { \@@_bad:en { \tc_object_item:n { at } } { in-domain } }
       {
-        max( abs( \l_@@_cl_va_tl - \l_@@_cl_vb_tl ) ,
-             abs( \l_@@_cl_dc_fp - \l_@@_cl_da_fp ) )
-      } > { 0.01 * ( 1 + abs( \l_@@_cl_dc_fp ) ) }
-      { \tc_object_fail:nVn { bad-input } \l_@@_cl_tmp_tl { eval-at } }
+        \@@_if_same:VVF \l_@@_ca_tl \l_@@_ca_m_tl { \tl_clear:N \l_@@_ca_tl }
+        \@@_ca_put:nN { result } \l_@@_ca_tl
+        \@@_if_finite:eT { \@@_const:V \l_@@_ca_x_tl }
+          {
+            \@@_value:VN \l_@@_ca_x_tl \l_@@_ca_y_tl
+            \@@_ca_put:nN { value-at } \l_@@_ca_y_tl
+            \tl_if_empty:NF \l_@@_ca_tl
+              { \@@_ca_mark:VV \l_@@_ca_x_tl \l_@@_ca_tl }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ca_mark:nn #1#2
+  { \seq_put_right:Nn \l_@@_tr_seq { {#1} {#2} { } } }
+\cs_generate_variant:Nn \@@_ca_mark:nn { VV }
+% The band that touches the place on one side.
+\cs_new_protected:Npn \@@_ca_limit_side:nN #1#2
+  {
+    \seq_map_inline:Nn \l_@@_band_seq
+      { \@@_ca_limit_band:nNnnnnn {#1} #2 ##1 }
+  }
+\cs_new_protected:Npn \@@_ca_limit_band:nNnnnnn #1#2#3#4#5#6#7
+  {
+    \tl_set:Ne \l_@@_st_tl { \@@_const:V \l_@@_ca_x_tl }
+    \tl_set:Ne \l_@@_st_a_tl { \@@_const:n {#4} }
+    \tl_set:Ne \l_@@_st_b_tl { \@@_const:n {#5} }
+    \str_if_eq:nnF {#4} {#5}
       {
-        \tl_set:Ne \l_@@_cl_res_tl
-          { \@@_num:n { ( 4 * \l_@@_cl_db_fp - \l_@@_cl_da_fp ) / 3 } }
-        \@@_cl_point:n { \l_@@_cl_res_tl }
+        \str_case:en
+          {
+            \@@_if_finite:VTF \l_@@_st_tl
+              { \int_compare:nNnTF {#1} > { 0 } { right } { left } }
+              { \fp_compare:nNnTF \l_@@_st_tl > { 0 } { up } { down } }
+          }
+          {
+            { right }
+              { \@@_if_side:nnnT \l_@@_st_tl \l_@@_st_a_tl \l_@@_st_b_tl }
+            { left }
+              {
+                \@@_if_side:nnnT { -(\l_@@_st_tl) } { -(\l_@@_st_b_tl) }
+                  { -(\l_@@_st_a_tl) }
+              }
+            { up } { \str_if_eq:VnT \l_@@_st_b_tl { inf } }
+            { down } { \str_if_eq:VnT \l_@@_st_a_tl { -inf } }
+          }
+          {
+            \exp_args:NnV \@@_limit:nnnN {#3} \l_@@_ca_x_tl {#1} #2
+            \seq_map_break:
+          }
+      }
+  }
+% |#2 <= #1 < #3| up to rounding.
+\prg_new_conditional:Npnn \@@_if_side:nnn #1#2#3 { T }
+  {
+    \bool_lazy_and:nnTF
+      { \fp_compare_p:nNn { #1 - (#2) } > { -1e-9 } }
+      { \fp_compare_p:nNn { #3 - (#1) } > { 1e-9 } }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+%    \end{macrocode}
+%
+% \subsection{Derivative and lines}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ca_deriv:
+  {
+    \@@_ca_function:
+    \@@_ca_order:n { 1 }
+    \tc_object_if_ok:T
+      {
+        \@@_fn_put_expr:nV { expr } \l_@@_ca_int
+        \@@_ca_places:n
+          {
+            \@@_ca_slope:Vn \l_@@_ca_x_tl { \l_@@_ca_int }
+            \tl_if_empty:NTF \l_@@_ca_m_tl
+              { \@@_bad:en { \tc_object_item:n { at } } { smooth } }
+              {
+                \@@_ca_put:nN { result } \l_@@_ca_m_tl
+                \@@_ca_mark:VV \l_@@_ca_x_tl \l_@@_ca_y_tl
+              }
+          }
+      }
+  }
+\cs_generate_variant:Nn \@@_fn_put_expr:nn { nV }
+\cs_new_protected:Npn \@@_ca_order:n #1
+  {
+    \@@_item:nN { order } \l_@@_ca_tl
+    \tl_if_empty:NT \l_@@_ca_tl { \tl_set:Nn \l_@@_ca_tl {#1} }
+    \regex_match:nVTF { \A \d{1,2} \Z } \l_@@_ca_tl
+      { \int_set:Nn \l_@@_ca_int { \l_@@_ca_tl } }
+      { \@@_bad:Vn \l_@@_ca_tl { order } }
+  }
+\prg_generate_conditional_variant:Nnn \regex_match:nn { nV } { T , F , TF }
+% The value |ca_y| and the derivative |ca_m| of order |#2| at |#1|. At an
+% end or a corner both sides must give the same.
+\cs_new_protected:Npn \@@_ca_slope:nn #1#2
+  {
+    \@@_value:nN {#1} \l_@@_ca_y_tl
+    \tl_clear:N \l_@@_ca_m_tl
+    \tl_set:Nn \l_@@_ca_tl { none }
+    \tl_set:Ne \l_@@_st_tl { \@@_const:n {#1} }
+    \tl_if_empty:NF \l_@@_ca_y_tl
+      {
+        \seq_map_inline:Nn \l_@@_band_seq
+          { \@@_ca_slope:nnnnnnn {#1} {#2} ##1 }
+      }
+  }
+\cs_generate_variant:Nn \@@_ca_slope:nn { V }
+\cs_new_protected:Npn \@@_ca_slope:nnnnnnn #1#2#3#4#5#6#7
+  {
+    \@@_if_in_part:nnnnnT { \l_@@_st_tl } {#4} {#5} { 1 } { 1 }
+      {
+        \str_if_eq:nnF {#4} {#5}
+          {
+            \tl_set:Ne \l_@@_ca_tree_tl { \@@_slope:nn {#2} {#3} }
+            \@@_put_in:VnN \l_@@_ca_tree_tl {#1} \l_@@_it_a_tl
+            \str_if_eq:VnTF \l_@@_ca_tl { none }
+              { \tl_set_eq:NN \l_@@_ca_m_tl \l_@@_it_a_tl }
+              {
+                \@@_if_same:VVF \l_@@_ca_m_tl \l_@@_it_a_tl
+                  { \tl_clear:N \l_@@_ca_m_tl }
+              }
+            \tl_clear:N \l_@@_ca_tl
+          }
+      }
+  }
+\cs_new:Npn \@@_slope:nn #1#2
+  {
+    \int_compare:nNnTF {#1} < { 1 } { \exp_not:n {#2} }
+      {
+        \int_compare:nNnTF {#1} = { 1 } { \@@_slope_of:n {#2} }
+          {
+            \exp_args:Ne \@@_slope_of:n
+              { \exp_args:Ne \@@_slope:nn { \int_eval:n { #1 - 1 } } {#2} }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ca_tangent: { \@@_ca_line:n { 0 } }
+\cs_new_protected:Npn \@@_ca_normal: { \@@_ca_line:n { 1 } }
+\cs_new_protected:Npn \@@_ca_line:n #1
+  {
+    \@@_ca_function:
+    \tc_object_if_ok:T
+      {
+        \@@_ca_places:n
+          {
+            \@@_ca_slope:Vn \l_@@_ca_x_tl { 1 }
+            \tl_if_empty:NTF \l_@@_ca_m_tl
+              { \@@_bad:en { \tc_object_item:n { at } } { smooth } }
+              { \@@_ca_line_put:n {#1} }
+          }
+      }
+  }
+% The line through |(ca_x, ca_y)| with the slope |ca_m|, or across it.
+\cs_new_protected:Npn \@@_ca_line_put:n #1
+  {
+    \@@_ca_mark:VV \l_@@_ca_x_tl \l_@@_ca_y_tl
+    \int_if_zero:nTF {#1}
+      { \@@_ca_line_slope: }
+      {
+        \fp_compare:nNnTF { \@@_const:V \l_@@_ca_m_tl } = { 0 }
+          {
+            \tl_clear:N \l_@@_ca_m_tl
+            \seq_put_right:Ne \l_@@_lines_seq
+              { {v} { \exp_not:V \l_@@_ca_x_tl } }
+          }
+          {
+            \tl_set:Ne \l_@@_ca_m_tl
+              { \exp_args:NnV \tc_tree_div:nn { {n}{-1}{1} } \l_@@_ca_m_tl }
+            \@@_ca_line_slope:
+          }
+      }
+    \@@_ca_put:nN { result } \l_@@_ca_m_tl
+  }
+\cs_new_protected:Npn \@@_ca_line_slope:
+  {
+    \seq_put_right:Ne \l_@@_lines_seq
+      {
+        {l} { \exp_not:V \l_@@_ca_m_tl }
+        {
+          \@@_t_sub:nn { \exp_not:V \l_@@_ca_y_tl }
+            { \exp_args:NVV \tc_tree_mul:nn \l_@@_ca_m_tl \l_@@_ca_x_tl }
+        }
+      }
+  }
+% Tangents whose places solve an equation: |#1| takes a tree and gives the
+% tree of the equation.
+\cs_new_protected:Npn \@@_ca_search:N #1
+  {
+    \seq_clear:N \l_@@_band_seq
+    \seq_map_inline:Nn \l_@@_ca_main_seq { \@@_ca_search:Nnnnnn #1 ##1 }
+    \@@_roots:
+    \seq_set_eq:NN \l_@@_band_seq \l_@@_ca_main_seq
+    \seq_set_eq:NN \l_@@_ca_touch_seq \l_@@_roots_seq
+    \seq_map_inline:Nn \l_@@_ca_touch_seq { \@@_ca_touch:nn ##1 }
+    \seq_if_empty:NT \l_@@_lines_seq
+      { \tc_object_fail:ne { no-solution } { \l_@@_fn_text_tl } }
+  }
+\cs_new_protected:Npn \@@_ca_search:Nnnnnn #1#2#3#4#5#6
+  {
+    \str_if_eq:nnF {#3} {#4}
+      {
+        \tl_set:Ne \l_@@_ca_tree_tl { #1 {#2} }
+        \@@_expand:N \l_@@_ca_tree_tl
+        \seq_put_right:Ne \l_@@_band_seq
+          { { \exp_not:V \l_@@_ca_tree_tl } \exp_not:n { {#3}{#4}{#5}{#6} } }
+      }
+  }
+\cs_new_protected:Npn \@@_ca_touch:nn #1#2
+  {
+    \tl_set:Nn \l_@@_ca_x_tl {#2}
+    \@@_ca_slope:nn {#2} { 1 }
+    \tl_if_empty:NF \l_@@_ca_m_tl { \@@_ca_line_put:n { 0 } }
+  }
+\cs_new_protected:Npn \@@_ca_tangentthrough:
+  {
+    \@@_ca_function:
+    \@@_points_read:nN { through } \l_@@_ca_seq
+    \tc_object_if_ok:T
+      {
+        \tl_set:Ne \l_@@_pt_x_tl
+          {
+            \exp_last_unbraced:Ne \use_i:nn
+              { \seq_item:Nn \l_@@_ca_seq { 1 } }
+          }
+        \tl_set:Ne \l_@@_pt_y_tl
+          {
+            \exp_last_unbraced:Ne \use_ii:nn
+              { \seq_item:Nn \l_@@_ca_seq { 1 } }
+          }
+        \@@_ca_search:N \@@_ca_aim:n
+      }
+  }
+% $f'(x)(X-x)+f(x)-Y$.
+\cs_new:Npn \@@_ca_aim:n #1
+  {
+    \@@_t_add:nn
+      {
+        \@@_t_mul:nn { \@@_slope_of:n {#1} }
+          { \@@_t_sub:nn { \exp_not:V \l_@@_pt_x_tl } { {v}{x}{ } } }
+      }
+      { \@@_t_sub:nn { \exp_not:n {#1} } { \exp_not:V \l_@@_pt_y_tl } }
+  }
+\cs_new_protected:Npn \@@_ca_tangentslope:
+  {
+    \@@_ca_function:
+    \@@_item:nN { slope } \l_@@_ca_tl
+    \@@_number:VN \l_@@_ca_tl \l_@@_pt_y_tl
+    \tc_object_if_ok:T { \@@_ca_search:N \@@_ca_steep:n }
+  }
+\cs_new:Npn \@@_ca_steep:n #1
+  { \@@_t_sub:nn { \@@_slope_of:n {#1} } { \exp_not:V \l_@@_pt_y_tl } }
+%    \end{macrocode}
+%
+% \subsection{Two graphs}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ca_intersections:
+  {
+    \@@_two_read:n { {n}{0}{1} }
+    \tc_object_if_ok:T { \@@_two_meet: }
+    \seq_set_eq:NN \l_@@_ca_main_seq \l_@@_first_seq
+  }
+% Two lines: the slopes tell the relation.
+\cs_new_protected:Npn \@@_ca_linerelation:
+  {
+    \@@_two_read:n { {n}{0}{1} }
+    \tc_object_if_ok:T
+      {
+        \seq_map_inline:Nn \l_@@_pair_seq { \@@_ca_relation:nnnnnn ##1 }
+        \@@_two_meet:
+        \seq_set_eq:NN \l_@@_ca_main_seq \l_@@_first_seq
+      }
+  }
+\cs_new_protected:Npn \@@_ca_relation:nnnnnn #1#2#3#4#5#6
+  {
+    \tl_set:Ne \l_@@_it_a_tl { \tc_tree_diff:nn {#1} { x } }
+    \tl_set:Ne \l_@@_it_b_tl { \tc_tree_diff:nn {#2} { x } }
+    \bool_lazy_or:nnTF
+      { \exp_args:NV \tc_tree_if_has_p:nn \l_@@_it_a_tl { x } }
+      { \exp_args:NV \tc_tree_if_has_p:nn \l_@@_it_b_tl { x } }
+      { \@@_bad:Vn \l_@@_fn_text_tl { two-lines } }
+      {
+        \tl_set:Ne \l_@@_st_a_tl { \@@_const:V \l_@@_it_a_tl }
+        \tl_set:Ne \l_@@_st_b_tl { \@@_const:V \l_@@_it_b_tl }
+        \tc_object_put:ne { relation }
+          {
+            \fp_compare:nNnTF { abs( \l_@@_st_a_tl - \l_@@_st_b_tl ) } <
+              { 1e-10 }
+              {
+                \fp_compare:nNnTF
+                  { abs( \@@_at:nn {#1} { 0 } - \@@_at:nn {#2} { 0 } ) }
+                  < { 1e-10 } { coincident } { parallel }
+              }
+              {
+                \fp_compare:nNnTF
+                  { abs( \l_@@_st_a_tl * \l_@@_st_b_tl + 1 ) } < { 1e-10 }
+                  { perpendicular } { intersecting }
+              }
+          }
       }
   }
 %    \end{macrocode}
 %
 % \subsection{Taylor polynomial}
 %
-% Each derivative is a central difference with the steps 0.1, 0.05 and
-% 0.025, extrapolated twice. Orders above eight would lose the digits.
 %    \begin{macrocode}
-\cs_new_protected:Npn \@@_cl_diff:nnN #1#2#3
+\cs_new_protected:Npn \@@_ca_taylor:
   {
-    \fp_zero:N \l_@@_cl_s_fp
-    \fp_set:Nn \l_@@_cl_c_fp { 1 }
-    \int_step_inline:nnn { 0 } {#1}
-      {
-        \@@_cl_at:nN { \l_@@_cl_x_fp + ( #1 / 2 - ##1 ) * #2 }
-          \l_@@_cl_va_tl
-        \fp_add:Nn \l_@@_cl_s_fp { \l_@@_cl_c_fp * \l_@@_cl_va_tl }
-        \fp_set:Nn \l_@@_cl_c_fp
-          { - \l_@@_cl_c_fp * ( #1 - ##1 ) / ( ##1 + 1 ) }
-      }
-    \fp_set:Nn #3 { \l_@@_cl_s_fp / #2 ^ #1 }
+    \@@_ca_function:
+    \@@_ca_order:n { 3 }
+    \tc_object_if_ok:T { \@@_ca_places:n { \@@_ca_taylor_at: } }
   }
-\cs_new_protected:Npn \@@_cl_coeff:n #1
+\cs_new_protected:Npn \@@_ca_taylor_at:
   {
-    \@@_cl_diff:nnN {#1} { 0.1 } \l_@@_cl_da_fp
-    \@@_cl_diff:nnN {#1} { 0.05 } \l_@@_cl_db_fp
-    \@@_cl_diff:nnN {#1} { 0.025 } \l_@@_cl_dc_fp
-    \fp_set:Nn \l_@@_cl_da_fp
-      { ( 4 * \l_@@_cl_db_fp - \l_@@_cl_da_fp ) / 3 }
-    \fp_set:Nn \l_@@_cl_db_fp
-      { ( 4 * \l_@@_cl_dc_fp - \l_@@_cl_db_fp ) / 3 }
-    \fp_set:Nn \l_@@_cl_c_fp
+    \tl_clear:N \l_@@_ca_tree_tl
+    \tl_set:Ne \l_@@_st_tl { \@@_const:V \l_@@_ca_x_tl }
+    \seq_map_inline:Nn \l_@@_band_seq { \@@_ca_taylor_band:nnnnn ##1 }
+    \tl_if_empty:NTF \l_@@_ca_tree_tl
+      { \@@_bad:en { \tc_object_item:n { at } } { in-domain } }
       {
-        round( ( 16 * \l_@@_cl_db_fp - \l_@@_cl_da_fp )
-          / 15 / fact(#1) , 6 ) + 0
+        \@@_value:VN \l_@@_ca_x_tl \l_@@_ca_y_tl
+        \@@_ca_put:nN { value-at } \l_@@_ca_y_tl
+        \@@_ca_mark:VV \l_@@_ca_x_tl \l_@@_ca_y_tl
+        \tl_set:Nn \l_@@_ca_tl { {n}{0}{1} }
+        \tl_set:Nn \l_@@_ca_m_tl { {n}{1}{1} }
+        \int_step_inline:nnn { 0 } { \l_@@_ca_int }
+          { \@@_ca_taylor_term:n {##1} }
+        \tc_object_put:ne { expr } { \@@_shown:V \l_@@_ca_tl }
+        \tc_object_put:nV { _tree } \l_@@_ca_tl
       }
   }
-\cs_new_protected:Npn \@@_cl_add_term:n #1
+\cs_new_protected:Npn \@@_ca_taylor_band:nnnnn #1#2#3#4#5
   {
-    \fp_compare:nNnF \l_@@_cl_c_fp = { 0 }
+    \@@_if_in_part:nnnnnT { \l_@@_st_tl } {#2} {#3} { 0 } { 0 }
+      { \tl_set:Nn \l_@@_ca_tree_tl {#1} }
+  }
+% |ca_m| is $1/k!$ and |ca_tree| the derivative of order $k$.
+\cs_new_protected:Npn \@@_ca_taylor_term:n #1
+  {
+    \int_compare:nNnT {#1} > { 0 }
       {
-        \tl_if_empty:NTF \l_@@_cl_expr_tl
+        \tl_set:Ne \l_@@_ca_tree_tl
+          { \exp_args:NV \@@_slope_of:n \l_@@_ca_tree_tl }
+        \tl_set:Ne \l_@@_ca_m_tl
+          { \exp_args:NV \tc_tree_div:nn \l_@@_ca_m_tl { {n}{#1}{1} } }
+      }
+    \@@_put_in:VVN \l_@@_ca_tree_tl \l_@@_ca_x_tl \l_@@_ca_y_tl
+    \tl_set:Ne \l_@@_ca_tl
+      {
+        \@@_t_add:nn { \exp_not:V \l_@@_ca_tl }
           {
-            \fp_compare:nNnT \l_@@_cl_c_fp < { 0 }
-              { \tl_put_right:Nn \l_@@_cl_expr_tl { - } }
-          }
-          {
-            \fp_compare:nNnTF \l_@@_cl_c_fp < { 0 }
-              { \tl_put_right:Nn \l_@@_cl_expr_tl { ~ - ~ } }
-              { \tl_put_right:Nn \l_@@_cl_expr_tl { ~ + ~ } }
-          }
-        \fp_set:Nn \l_@@_cl_c_fp { abs( \l_@@_cl_c_fp ) }
-        \tl_put_right:Ne \l_@@_cl_expr_tl
-          {
-            \int_compare:nNnTF {#1} = { 0 }
-              { \fp_use:N \l_@@_cl_c_fp }
+            \@@_t_mul:nn
+              { \exp_args:NVV \tc_tree_mul:nn \l_@@_ca_m_tl \l_@@_ca_y_tl }
               {
-                \fp_compare:nNnF \l_@@_cl_c_fp = { 1 }
-                  { \fp_use:N \l_@@_cl_c_fp * }
-                \l_@@_cl_term_tl
-                \int_compare:nNnT {#1} > { 1 } { ^ #1 }
+                \exp_args:Ne \tc_tree_pow:nn
+                  { \@@_t_sub:nn { {v}{x}{ } } { \exp_not:V \l_@@_ca_x_tl } }
+                  { {n}{#1}{1} }
               }
           }
       }
   }
-\cs_new_protected:Npn \@@_cl_taylor:
-  {
-    \@@_cl_input:nnN { eval-at } { 0 } \l_@@_cl_x_fp
-    \tl_set:Ne \l_@@_cl_tmp_tl { \tc_object_item:n { order } }
-    \int_set:Nn \l_@@_cl_ord_int { 2 }
-    \regex_match:nVT { \A \d \Z } \l_@@_cl_tmp_tl
-      { \int_set:Nn \l_@@_cl_ord_int { \l_@@_cl_tmp_tl } }
-    \tl_set:Ne \l_@@_cl_term_tl
-      {
-        \fp_compare:nNnTF \l_@@_cl_x_fp = { 0 }
-          { x }
-          {
-            ( x \fp_compare:nNnTF \l_@@_cl_x_fp < { 0 } { + } { - }
-              \fp_eval:n { abs( \l_@@_cl_x_fp ) } )
-          }
-      }
-    \tl_clear:N \l_@@_cl_expr_tl
-    \@@_cl_at:nN { \l_@@_cl_x_fp } \l_@@_cl_res_tl
-    \@@_cl_point:n { \l_@@_cl_res_tl }
-    \fp_set:Nn \l_@@_cl_c_fp { round( \l_@@_cl_res_tl , 6 ) + 0 }
-    \@@_cl_add_term:n { 0 }
-    \int_step_inline:nn \l_@@_cl_ord_int
-      { \@@_cl_coeff:n {##1} \@@_cl_add_term:n {##1} }
-    \tl_if_empty:NT \l_@@_cl_expr_tl
-      { \tl_set:Nn \l_@@_cl_expr_tl { 0 } }
-    \tl_set:Ne \l_@@_cl_res_tl { \@@_num:n { \l_@@_cl_res_tl } }
-  }
-%    \end{macrocode}
-%
-% \subsection{Inflection points}
-%
-% The function with |x| moved by |#1|.
-%    \begin{macrocode}
-\cs_new_protected:Npn \@@_cl_shift:nN #1#2
-  {
-    \tl_set:Ne #2 { \tl_to_str:V \l_@@_cl_fn_tl }
-    \regex_replace_all:nnN { exp } { @ } #2
-    \regex_replace_all:nnN { x } { (x+#1) } #2
-    \regex_replace_all:nnN { @ } { exp } #2
-    \tl_set:Ne #2 { ( #2 ) }
-  }
-\cs_generate_variant:Nn \tc_expr_root:nnnnN { VnenN }
-% The second derivative comes from five values with the step 0.01. The
-% check near a root takes three values with the step 0.001.
-\cs_new_protected:Npn \@@_cl_make_second:
-  {
-    \tl_set:Ne \l_@@_cl_sec_tl { -30* ( \tl_to_str:V \l_@@_cl_fn_tl ) }
-    \tl_set:Ne \l_@@_cl_near_tl { -2* ( \tl_to_str:V \l_@@_cl_fn_tl ) }
-    \clist_map_inline:nn { 0.01 , -0.01 }
-      {
-        \@@_cl_shift:nN {##1} \l_@@_cl_tmp_tl
-        \tl_put_right:Ne \l_@@_cl_sec_tl { +16* \l_@@_cl_tmp_tl }
-      }
-    \clist_map_inline:nn { 0.02 , -0.02 }
-      {
-        \@@_cl_shift:nN {##1} \l_@@_cl_tmp_tl
-        \tl_put_right:Ne \l_@@_cl_sec_tl { - \l_@@_cl_tmp_tl }
-      }
-    \clist_map_inline:nn { 0.001 , -0.001 }
-      {
-        \@@_cl_shift:nN {##1} \l_@@_cl_tmp_tl
-        \tl_put_right:Ne \l_@@_cl_near_tl { + \l_@@_cl_tmp_tl }
-      }
-    \tl_set:Ne \l_@@_cl_sec_tl { ( \l_@@_cl_sec_tl ) *2500/3 }
-    \tl_set:Ne \l_@@_cl_near_tl { ( \l_@@_cl_near_tl ) *1000000 }
-  }
-% The value of the expression |#1| at |x|, or |nan|.
-\cs_new_protected:Npn \@@_cl_probe:NN #1#2
-  {
-    \tc_expr_table:VnenN #1 { x }
-      { \fp_use:N \l_@@_cl_x_fp , \fp_use:N \l_@@_cl_x_fp } { 1 }
-      \l_@@_fn_one_seq
-    \tl_set:Ne #2 { \seq_item:Nn \l_@@_fn_one_seq { 1 } }
-  }
-% The second derivative is tabulated once. Two values of opposite signs
-% that follow each other, with at most two zeros between them, bracket an
-% inflection point. A missing value starts the search again.
-\cs_new_protected:Npn \@@_cl_concavity:
-  {
-    \@@_cl_input:nnN { lower-bound } { -5 } \l_@@_cl_a_fp
-    \@@_cl_input:nnN { upper-bound } { 5 } \l_@@_cl_b_fp
-    \seq_clear:N \l_@@_cl_infl_seq
-    \fp_compare:nNnTF \l_@@_cl_a_fp < \l_@@_cl_b_fp
-      {
-        \@@_cl_make_second:
-        \fp_set:Nn \l_@@_cl_h_fp
-          { ( \l_@@_cl_b_fp - \l_@@_cl_a_fp ) / 100 }
-        \tc_expr_table:VnenN \l_@@_cl_sec_tl { x }
-          { \fp_use:N \l_@@_cl_a_fp , \fp_use:N \l_@@_cl_b_fp } { 101 }
-          \l_@@_cl_vals_seq
-        \int_zero:N \l_@@_cl_idx_int
-        \fp_zero:N \l_@@_cl_s_fp
-        \seq_map_inline:Nn \l_@@_cl_vals_seq { \@@_cl_visit:n {##1} }
-        \tl_set:Ne \l_@@_cl_pts_tl
-          { \seq_use:Nn \l_@@_cl_infl_seq { ,~ } }
-        \tl_set_eq:NN \l_@@_cl_infl_tl \l_@@_cl_pts_tl
-        \tl_set:Ne \l_@@_cl_res_tl { \seq_count:N \l_@@_cl_infl_seq }
-      }
-      {
-        \tc_object_fail:nen { bad-input }
-          { \tc_object_item:n { upper-bound } } { upper-bound }
-      }
-  }
-\cs_new_protected:Npn \@@_cl_visit:n #1
-  {
-    \str_if_eq:nnTF {#1} { nan }
-      { \fp_zero:N \l_@@_cl_s_fp }
-      {
-        \fp_compare:nNnF {#1} = { 0 }
-          {
-            \fp_compare:nNnT { \l_@@_cl_s_fp * sign( #1 ) } < { 0 }
-              { \@@_cl_bracket: }
-            \fp_set:Nn \l_@@_cl_s_fp { sign( #1 ) }
-            \int_set_eq:NN \l_@@_cl_from_int \l_@@_cl_idx_int
-          }
-      }
-    \int_incr:N \l_@@_cl_idx_int
-  }
-\cs_new_protected:Npn \@@_cl_bracket:
-  {
-    \int_compare:nNnT { \l_@@_cl_idx_int - \l_@@_cl_from_int } < { 4 }
-      {
-        \tc_expr_root:VnenN \l_@@_cl_sec_tl { x }
-          {
-            \fp_eval:n
-              { \l_@@_cl_a_fp + \l_@@_cl_from_int * \l_@@_cl_h_fp } ,
-            \fp_eval:n
-              { \l_@@_cl_a_fp + \l_@@_cl_idx_int * \l_@@_cl_h_fp }
-          }
-          { 1e-10 } \l_@@_cl_va_tl
-        \tl_if_empty:NF \l_@@_cl_va_tl { \@@_cl_inflection: }
-      }
-  }
-% At a pole or a corner the values also change their sign, but there the
-% curvature close to the root does not vanish.
-\cs_new_protected:Npn \@@_cl_inflection:
-  {
-    \fp_set:Nn \l_@@_cl_x_fp { \l_@@_cl_va_tl }
-    \@@_cl_probe:NN \l_@@_cl_fn_tl \l_@@_cl_va_tl
-    \@@_cl_probe:NN \l_@@_cl_near_tl \l_@@_cl_vb_tl
-    \bool_lazy_or:nnF
-      { \str_if_eq_p:Vn \l_@@_cl_va_tl { nan } }
-      { \str_if_eq_p:Vn \l_@@_cl_vb_tl { nan } }
-      {
-        \fp_compare:nNnT { abs( \l_@@_cl_vb_tl ) }
-          < { 0.001 * ( 1 + abs( \l_@@_cl_va_tl ) ) }
-          {
-            \seq_put_right:Ne \l_@@_cl_infl_seq
-              {
-                ( \@@_num:n { \l_@@_cl_x_fp } , ~
-                  \@@_num:n { \l_@@_cl_va_tl } )
-              }
-          }
-      }
-  }
-%    \end{macrocode}
-%
-% \subsection{Solver}
-%
-%    \begin{macrocode}
-\cs_new_protected:Npn \fastfunc_calculus_solve:
-  {
-    \tl_set:Ne \l_@@_cl_fn_tl { \tc_object_item:n { func } }
-    \tl_set:Ne \l_@@_cl_op_tl { \tc_object_item:n { op } }
-    \tl_if_blank:VT \l_@@_cl_op_tl { \tl_set:Nn \l_@@_cl_op_tl { deriv } }
-    \tl_set_eq:NN \l_@@_cl_expr_tl \l_@@_cl_fn_tl
-    \tl_clear:N \l_@@_cl_line_tl
-    \tl_clear:N \l_@@_cl_pts_tl
-    \tl_clear:N \l_@@_cl_infl_tl
-    \tc_expr_table:VnenN \l_@@_cl_fn_tl { x } { 0 , 0 } { 1 }
-      \l_@@_fn_one_seq
-    \seq_if_empty:NTF \l_@@_fn_one_seq
-      { \tc_object_fail:nVn { bad-input } \l_@@_cl_fn_tl { expression } }
-      {
-        \str_case:VnF \l_@@_cl_op_tl
-          {
-            { deriv } { \@@_cl_deriv: }
-            { tangent } { \@@_cl_deriv: }
-            { area } { \@@_cl_area: }
-            { limit } { \@@_cl_limit: }
-            { taylor } { \@@_cl_taylor: }
-            { concavity } { \@@_cl_concavity: }
-          }
-          { \tc_object_fail:nVn { bad-input } \l_@@_cl_op_tl { op } }
-        \tc_object_if_ok:T
-          {
-            \tc_object_put:nV { result } \l_@@_cl_res_tl
-            \tc_object_put:nV { expr } \l_@@_cl_expr_tl
-            \tc_object_put:nV { points } \l_@@_cl_pts_tl
-            \tc_object_put:nV { line } \l_@@_cl_line_tl
-            \tc_object_put:nV { inflections } \l_@@_cl_infl_tl
-          }
-      }
-  }
+\cs_generate_variant:Nn \@@_put_in:nnN { VV }
 %</code>
 %    \end{macrocode}
 %

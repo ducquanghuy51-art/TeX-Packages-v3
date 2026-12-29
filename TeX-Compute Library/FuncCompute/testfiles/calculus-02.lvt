@@ -1,0 +1,56 @@
+% Calculus: integrals, areas, volumes, lengths, sums, extreme values, motion
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage{fastfunc}
+\CalcSetup{ locale = en , on-error = warning }
+\ExplSyntaxOn
+\NewDocumentCommand \calc { m m m }
+  {
+    \CalcSolveCalculus { id = c , op = #1 , #2 }
+    \TYPE { #1 :~ \tl_to_str:n {#2} }
+    \clist_map_inline:nn {#3} { \TYPE { ~~ ##1 :~ \tc_store_item:nn { c } {##1} } }
+  }
+\ExplSyntaxOff
+\begin{document}
+\START
+\TEST{Integrals}{
+  \calc{integral}{function = x^2, lower = 0, upper = 3}{result, expr}
+  \calc{integral}{function = 1/x, lower = 1, upper = 2}{result}
+  \calc{integral}{function = x*exp(x), lower = 1, upper = 0}{result}
+  \calc{integral}{function = exp(-x), lower = 0, upper = +infinity}{result}
+  \calc{integral}{function = 1/x^2, lower = -1, upper = 1}{result}
+  \calc{integral}{function = sqrt(4 - x^2), lower = 0, upper = 2}{result}
+  \calc{integral}{function = exp(-x^2), lower = 0, upper = 1}{result}
+  \calc{integral}{function = abs(x - 1), lower = 0, upper = 3}{result}
+}
+\TEST{Areas}{
+  \calc{area}{between = {x^2, x + 2}}{result, points}
+  \calc{area}{between = x^3 - x, lower = -1, upper = 1}{result}
+  \calc{area}{between = {sin(x), cos(x)}, lower = 0, upper = pi}{result}
+  \calc{centroid}{between = {4 - x^2}}{result, points}
+}
+\TEST{Volumes}{
+  \calc{volume}{between = sqrt(x), lower = 0, upper = 4}{result}
+  \calc{volume}{between = {x, x^2}}{result}
+  \calc{volume}{between = {x, x^2}, axis = Oy}{result}
+  \calc{volume}{between = {x, -1}, lower = -2, upper = 1}{result}
+  \calc{volume}{between = {x, x^2}, axis = {y = 1}, slices = 2}{result, slices}
+  \calc{volume}{between = sqrt(sin(x)), lower = 0, upper = pi, method = section}{result}
+}
+\TEST{Lengths}{
+  \calc{arc-length}{function = 2/3*x^(3/2), lower = 0, upper = 3}{result}
+  \calc{arc-length}{function = x^2, lower = 0, upper = 1}{result}
+  \calc{surface-area}{function = sqrt(1 - x^2), lower = -1, upper = 1}{result}
+  \calc{surface-area}{function = x, lower = 0, upper = 3, axis = Oy}{result}
+}
+\TEST{Sums and extremes}{
+  \calc{riemann}{function = x^2, lower = 0, upper = 2, steps = 4}{result, value-at, error, slices}
+  \calc{riemann}{function = x^2, lower = 0, upper = 2, steps = 4, sample = trapezoid}{result, error}
+  \calc{optimum}{function = x^3 - 3x, lower = -2, upper = 3}{result, points, range-min, range-max}
+  \calc{optimum}{function = x + 4/x, domain = {(0, +infinity)}, goal = min}{result, points, range-max}
+}
+\TEST{Motion}{
+  \calc{kinematics}{function = t^3 - 6t^2 + 9t, at = 2, lower = 0, upper = 4}
+    {position, velocity, acceleration, distance, displacement, speeding-up, slowing-down, expr}
+}
+\END

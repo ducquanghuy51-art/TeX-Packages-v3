@@ -1,21 +1,51 @@
+% Calculus: limits, derivatives, lines, two graphs, Taylor polynomials
 \input{regression-test.tex}
 \documentclass{article}
 \usepackage{fastfunc}
+\CalcSetup{ locale = en , on-error = warning }
+\ExplSyntaxOn
+\NewDocumentCommand \calc { m m m }
+  {
+    \CalcSolveCalculus { id = c , op = #1 , #2 }
+    \TYPE { #1 :~ \tl_to_str:n {#2} }
+    \clist_map_inline:nn {#3} { \TYPE { ~~ ##1 :~ \tc_store_item:nn { c } {##1} } }
+  }
+\ExplSyntaxOff
 \begin{document}
 \START
-\TEST{Calculus stub}{
-  \CalcSolveCalculus{id=c1, func={x^2}, op=deriv, eval-at=1}
-  \TYPE{\CalcVal{c1.result}}
-  \TYPE{\CalcVal{c1.expr}}
-  \TYPE{\CalcVal{c1.points}}
-  \TYPE{\CalcVal{c1.line}}
-  \TYPE{\CalcVal{c1.inflections}}
+\CalcSolveFunction{ id = f , expr = x^3 - 3x }
+\CalcSolveFunction{ id = p , pieces = {x + 1 : x < 1, x^2 : x >= 1} }
+\TEST{Limits}{
+  \calc{limit}{function = (x^2 - 4)/(x - 2), at = 2}{result, value-at}
+  \calc{limit}{function = abs(x)/x, at = 0}{result}
+  \calc{limit}{function = abs(x)/x, at = 0, side = left}{result}
+  \calc{limit}{function = p, at = 1, side = right}{result, value-at}
+  \calc{limit}{function = p, at = 1}{result, value-at}
+  \calc{limit}{function = (2x + 1)/(x - 3), at = +infinity}{result}
+  \calc{limit}{function = sqrt(x) - 1, at = -2}{result}
 }
-\TEST{Inflection points}{
-  \CalcSolveCalculus{id=c2, func={x^4 - 6*x^2 + 1}, op=concavity}
-  \TYPE{\CalcVal{c2.result}}
-  \TYPE{\CalcVal{c2.inflections}}
-  \CalcSolveCalculus{id=c3, func={1/x}, op=concavity}
-  \TYPE{\CalcVal{c3.result}}
+\TEST{Derivatives}{
+  \calc{deriv}{function = f, at = 2}{result, expr, points}
+  \calc{deriv}{function = x*sin(x), order = 2, at = 0}{result, expr}
+  \calc{deriv}{function = p, at = 1}{result}
+}
+\TEST{Lines}{
+  \calc{tangent}{function = f, at = {0, 2}}{line, points}
+  \calc{normal}{function = f, at = 1}{line}
+  \calc{normal}{function = x^2, at = 1}{line, result}
+  \calc{tangent-through}{function = f, through = (2, 2)}{line, points, count}
+  \calc{tangent-slope}{function = f, slope = 9}{line, points}
+  \calc{tangent-slope}{function = x^2 + 1, slope = 1/2}{line, points}
+}
+\TEST{Two graphs}{
+  \calc{intersections}{between = {f, x}}{points, count}
+  \calc{intersections}{between = {sin(x), cos(x)}, domain = {[0, 2pi]}}{points}
+  \calc{line-relation}{between = {2x + 1, -x/2}}{relation, points}
+  \calc{line-relation}{between = {2x + 1, 2x}}{relation}
+}
+\TEST{Taylor}{
+  \calc{taylor}{function = exp(x), at = 0, order = 4}{expr}
+  \calc{taylor}{function = ln(x), at = 1}{expr, value-at}
+  \calc{taylor}{function = sin(x), at = 0, order = 5}{expr}
 }
 \END

@@ -102,51 +102,118 @@
   { interpolation, at, domain, expr, points }
 \tc_command_own:nn { CalcDrawFunction }
   { interpolation, at, domain, expr, points }
+\tc_object_forms:nnn { Calculus } { op }
+  {
+    { {limit} {op,function,at} {side,params,var,domain} }
+    { {deriv} {op,function} {at,order,params,var,domain} }
+    { {tangent} {op,function,at} {params,var,domain} }
+    { {normal} {op,function,at} {params,var,domain} }
+    { {tangent-through} {op,function,through} {params,var,domain} }
+    { {tangent-slope} {op,function,slope} {params,var,domain} }
+    { {taylor} {op,function,at} {order,params,var} }
+    { {integral} {op,function,lower,upper} {params,var} }
+    { {area} {op,between} {lower,upper,params,var} }
+    { {volume} {op,between} {lower,upper,axis,method,slices,params,var} }
+    { {centroid} {op,between} {lower,upper,params,var} }
+    { {arc-length} {op,function,lower,upper} {params,var} }
+    { {surface-area} {op,function,lower,upper} {axis,params,var} }
+    { {riemann} {op,function,lower,upper,steps} {sample,params,var} }
+    { {optimum} {op,function} {lower,upper,goal,domain,params,var} }
+    { {kinematics} {op,function} {at,lower,upper,params,var} }
+    { {intersections} {op,between} {domain,params,var} }
+    { {line-relation} {op,between} {params,var} }
+  }
+\tc_object_choices:nnn { Calculus } { side }
+  {
+    left, right
+  }
+\tc_object_choices:nnn { Calculus } { sample }
+  {
+    left, right, midpoint, trapezoid
+  }
+\tc_object_choices:nnn { Calculus } { method }
+  {
+    disk, washer, shell, section
+  }
+\tc_object_choices:nnn { Calculus } { goal }
+  {
+    max, min
+  }
 \tc_object_declare:nnn { Calculus }
-  { result, expr, points, line, inflections }
+  {
+    result, expr, points, line, value-at, count, error,
+    relation, position, velocity, acceleration, distance,
+    displacement, speeding-up, slowing-down, slices,
+    range-min, range-max
+   }
   { result, points }
 \tc_command_new:nnn { CalcDefineCalculus }
   {
-    id!, func!, op, eval-at, lower-bound, upper-bound,
-    order, locale, on-error, preset
+    id!, op, function, at, side, params, var, domain,
+    order, through, slope, lower, upper, between, axis,
+    method, slices, steps, sample, goal, locale,
+    on-error, preset
    }
   {
     \tc_object_begin:nnnn { Calculus } { define }
       { CalcDefineCalculus }
       {
-        func, op, eval-at, lower-bound, upper-bound,
-        order
+        op, function, at, side, params, var, domain,
+        order, through, slope, lower, upper, between,
+        axis, method, slices, steps, sample, goal
    }
     \fastfunc_calculus_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { CalcSolveCalculus }
   {
-    id!, func, op, eval-at, lower-bound, upper-bound,
-    order, limit, locale, on-error, preset
+    id!, op, function, at, side, params, var, domain,
+    order, through, slope, lower, upper, between, axis,
+    method, slices, steps, sample, goal, limit, locale,
+    on-error, preset
    }
   {
     \tc_object_begin:nnnn { Calculus } { solve }
       { CalcSolveCalculus }
       {
-        func, op, eval-at, lower-bound, upper-bound,
-        order
+        op, function, at, side, params, var, domain,
+        order, through, slope, lower, upper, between,
+        axis, method, slices, steps, sample, goal
    }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { func }
+        \tc_object_require:n {  }
         \tc_object_if_ok:T { \fastfunc_calculus_define: }
       }
     \tc_object_if_ok:T { \fastfunc_calculus_solve: }
     \tc_object_commit:
   }
 \tc_command_new:nnn { CalcDrawCalculus }
-  { id! , theme , style , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { Calculus } { draw } { CalcDrawCalculus } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \fastfunc_calculus_draw: } }
-    \tc_object_commit:
+    id, op, function, at, side, params, var, domain,
+    order, through, slope, lower, upper, between, axis,
+    method, slices, steps, sample, goal, theme, style,
+    locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Calculus } { CalcDrawCalculus }
+      {
+        op, function, at, side, params, var, domain,
+        order, through, slope, lower, upper, between,
+        axis, method, slices, steps, sample, goal
+   }
+      {
+        \fastfunc_calculus_define:
+        \tc_object_if_ok:T { \fastfunc_calculus_solve: }
+      }
+      { \tc_draw_scope:n { \fastfunc_calculus_draw: } }
   }
+\tc_command_own:nn { CalcDefineCalculus }
+  { op, side, sample, method, goal, at, domain, order, axis, through, slope }
+\tc_command_own:nn { CalcSolveCalculus }
+  { op, side, sample, method, goal, at, domain, order, axis, through, slope }
+\tc_command_own:nn { CalcDrawCalculus }
+  { op, side, sample, method, goal, at, domain, order, axis, through, slope }
 \tc_object_declare:nnn { Curve }
   { path, conic-type, analysis }
   { path, conic-type }

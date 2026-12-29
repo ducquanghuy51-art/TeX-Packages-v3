@@ -1,0 +1,426 @@
+% \iffalse meta-comment
+% Part of fastfunc. Typeset through fastfunc.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Measures}
+%
+% Integrals, areas, volumes, lengths, centroids, sums, extreme values and
+% motion.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Measures}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastfunc>
+\tl_new:N \l_@@_ms_tl
+\tl_new:N \l_@@_ms_axis_tl
+\tl_new:N \l_@@_ms_side_tl
+\tl_new:N \l_@@_ms_area_tl
+\tl_new:N \l_@@_ms_kind_tl
+\int_new:N \l_@@_ms_int
+\seq_new:N \l_@@_ms_seq
+\cs_new:Npn \@@_mk_first:nn #1#2 { \exp_not:n {#1} }
+\cs_new:Npn \@@_mk_diff:nn #1#2 { \tc_tree_sub:nn {#1} {#2} }
+\cs_new:Npn \@@_mk_square:n #1
+  { \exp_args:Ne \tc_tree_pow:nn {#1} { {n}{2}{1} } }
+\cs_new:Npn \@@_mk_pi:n #1 { \exp_args:Nne \tc_tree_mul:nn { {k}{pi}{ } } {#1} }
+%    \end{macrocode}
+%
+% \subsection{Integral and area}
+%
+%    \begin{macrocode}
+% One function over the whole interval, which must have a value there.
+\cs_new_protected:Npn \@@_ms_single:
+  {
+    \@@_ca_function:
+    \seq_set_eq:NN \l_@@_first_seq \l_@@_band_seq
+    \seq_clear:N \l_@@_band_seq
+    \seq_put_right:Nn \l_@@_band_seq
+      { { {n}{0}{1} } { {x}{-inf}{ } } { {x}{inf}{ } } { 0 } { 0 } }
+    \@@_two_pair:
+    \tc_object_if_ok:T { \@@_ms_whole: }
+  }
+\cs_new_protected:Npn \@@_ms_whole:
+  {
+    \seq_clear:N \l_@@_ms_seq
+    \seq_map_inline:Nn \l_@@_where_seq
+      { \seq_put_right:Nn \l_@@_ms_seq {##1} }
+    \tl_set_eq:NN \l_@@_ms_tl \l_@@_lo_tl
+    \seq_map_inline:Nn \l_@@_ms_seq { \@@_ms_whole:nnnn ##1 }
+    \@@_if_same_place:VVF \l_@@_ms_tl \l_@@_hi_tl
+      { \@@_bad:Vn \l_@@_fn_text_tl { on-interval } }
+  }
+\cs_new_protected:Npn \@@_ms_whole:nnnn #1#2#3#4
+  {
+    \@@_if_same_place:VnT \l_@@_ms_tl {#1} { \tl_set:Nn \l_@@_ms_tl {#2} }
+  }
+\prg_new_conditional:Npnn \@@_if_same_place:nn #1#2 { T , F }
+  {
+    \fp_compare:nNnTF { \@@_const:n {#1} } = { \@@_const:n {#2} }
+      { \prg_return_true: }
+      {
+        \fp_compare:nNnTF { abs( \@@_const:n {#1} - ( \@@_const:n {#2} ) ) }
+          < { 1e-9 } { \prg_return_true: } { \prg_return_false: }
+      }
+  }
+\prg_generate_conditional_variant:Nnn \@@_if_same_place:nn { VV , Vn }
+  { T , F }
+\cs_new_protected:Npn \@@_ca_integral:
+  {
+    \@@_ms_single:
+    \tc_object_if_ok:T
+      {
+        \seq_clear:N \l_@@_cutter_seq
+        \@@_two_cut:
+        \@@_two_sum:Nn \@@_mk_first:nn { 0 }
+        \bool_if:NT \l_@@_back_bool
+          {
+            \tl_if_empty:NF \l_@@_sum_tl
+              {
+                \tl_set:Ne \l_@@_sum_tl
+                  { \exp_args:NV \tc_tree_neg:n \l_@@_sum_tl }
+              }
+          }
+        \@@_ca_put:nN { result } \l_@@_sum_tl
+        \@@_ms_primitive:
+      }
+  }
+% The primitive of a function with one formula goes to |expr|.
+\cs_new_protected:Npn \@@_ms_primitive:
+  {
+    \int_compare:nNnT { \seq_count:N \l_@@_first_seq } = { 1 }
+      {
+        \tl_set:Ne \l_@@_ms_tl
+          {
+            \exp_last_unbraced:Ne \use_i:nnnnn
+              { \seq_item:Nn \l_@@_first_seq { 1 } }
+          }
+        \@@_primitive:VN \l_@@_ms_tl \l_@@_ms_side_tl
+        \tl_if_empty:NF \l_@@_ms_side_tl
+          { \tc_object_put:ne { expr } { \@@_shown:V \l_@@_ms_side_tl } }
+      }
+  }
+% The region between two graphs. Without |lower| and |upper| it goes from
+% the first to the last point where they meet.
+\cs_new_protected:Npn \@@_ms_region:n #1
+  {
+    \@@_two_read:n {#1}
+    \tc_object_if_ok:T
+      {
+        \@@_two_meet:
+        \tl_if_empty:NT \l_@@_lo_tl { \@@_ms_bound:Nn \l_@@_lo_tl { 1 } }
+        \tl_if_empty:NT \l_@@_hi_tl { \@@_ms_bound:Nn \l_@@_hi_tl { -1 } }
+        \tc_object_if_ok:T
+          {
+            \seq_if_empty:NT \l_@@_keep_dom_seq
+              {
+                \@@_interval_set:
+                \@@_two_read:n {#1}
+                \@@_two_meet:
+              }
+            \seq_set_eq:NN \l_@@_ca_main_seq \l_@@_first_seq
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ms_bound:Nn #1#2
+  {
+    \int_compare:nNnTF { \seq_count:N \l_@@_roots_seq } > { 1 }
+      {
+        \tl_set:Ne #1
+          {
+            \exp_last_unbraced:Ne \use_ii:nn
+              { \seq_item:Nn \l_@@_roots_seq {#2} }
+          }
+      }
+      { \@@_bad:Vn \l_@@_fn_text_tl { bounded } }
+  }
+\cs_new_protected:Npn \@@_ca_area:
+  {
+    \@@_ms_region:n { {n}{0}{1} }
+    \tc_object_if_ok:T
+      {
+        \@@_ms_area:
+        \@@_ca_put:nN { result } \l_@@_sum_tl
+      }
+  }
+\cs_new_protected:Npn \@@_ms_area:
+  {
+    \seq_set_from_clist:Nn \l_@@_cutter_seq { \@@_mk_diff:nn }
+    \@@_two_cut:
+    \@@_two_sum:Nn \@@_mk_diff:nn { 1 }
+  }
+%    \end{macrocode}
+%
+% \subsection{Centroid}
+%
+% Over each piece $\int x|f-g|$ and $\frac12\int|f-g|(f+g)$.
+%    \begin{macrocode}
+\tl_new:N \l_@@_ms_x_tl
+\tl_new:N \l_@@_ms_y_tl
+\seq_new:N \l_@@_ms_piece_seq
+\cs_new_protected:Npn \@@_ca_centroid:
+  {
+    \@@_ms_region:n { {n}{0}{1} }
+    \tc_object_if_ok:T
+      {
+        \@@_ms_area:
+        \tl_set_eq:NN \l_@@_ms_area_tl \l_@@_sum_tl
+        \seq_set_eq:NN \l_@@_ms_piece_seq \l_@@_piece_seq
+        \seq_clear:N \l_@@_piece_seq
+        \seq_map_inline:Nn \l_@@_ms_piece_seq { \@@_ms_upright:nnnn ##1 }
+        \@@_two_sum:Nn \@@_mk_moment:nn { 0 }
+        \tl_set_eq:NN \l_@@_ms_x_tl \l_@@_sum_tl
+        \@@_two_sum:Nn \@@_mk_lift:nn { 0 }
+        \tl_set_eq:NN \l_@@_ms_y_tl \l_@@_sum_tl
+        \@@_ca_put:nN { result } \l_@@_ms_area_tl
+        \seq_clear:N \l_@@_tr_seq
+        \bool_lazy_any:nF
+          {
+            { \tl_if_empty_p:N \l_@@_ms_area_tl }
+            { \tl_if_empty_p:N \l_@@_ms_x_tl }
+            { \tl_if_empty_p:N \l_@@_ms_y_tl }
+          }
+          {
+            \tl_set:Ne \l_@@_ms_x_tl
+              { \exp_args:NVV \tc_tree_div:nn \l_@@_ms_x_tl \l_@@_ms_area_tl }
+            \tl_set:Ne \l_@@_ms_y_tl
+              { \exp_args:NVV \tc_tree_div:nn \l_@@_ms_y_tl \l_@@_ms_area_tl }
+            \@@_ca_mark:VV \l_@@_ms_x_tl \l_@@_ms_y_tl
+          }
+      }
+  }
+% The upper graph first.
+\cs_new_protected:Npn \@@_ms_upright:nnnn #1#2#3#4
+  {
+    \tl_set:Ne \l_@@_st_tl
+      { \@@_middle:ee { \@@_const:n {#3} } { \@@_const:n {#4} } }
+    \fp_compare:nNnTF { \@@_at:nV {#1} \l_@@_st_tl }
+      < { \@@_at:nV {#2} \l_@@_st_tl }
+      { \seq_put_right:Nn \l_@@_piece_seq { {#2}{#1}{#3}{#4} } }
+      { \seq_put_right:Nn \l_@@_piece_seq { {#1}{#2}{#3}{#4} } }
+  }
+\cs_new:Npn \@@_mk_moment:nn #1#2
+  { \@@_t_mul:nn { {v}{x}{ } } { \tc_tree_sub:nn {#1} {#2} } }
+\cs_new:Npn \@@_mk_lift:nn #1#2
+  {
+    \@@_t_mul:nn { {n}{1}{2} }
+      { \@@_t_sub:nn { \@@_mk_square:n {#1} } { \@@_mk_square:n {#2} } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Volume}
+%
+% The axis is $y=k$ or $x=h$, or a line with such an equation.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ms_axis:
+  {
+    \@@_item:nN { axis } \l_@@_ms_axis_tl
+    \tl_if_empty:NT \l_@@_ms_axis_tl { \tl_set:Nn \l_@@_ms_axis_tl { Ox } }
+    \str_case:VnF \l_@@_ms_axis_tl
+      {
+        { Ox } { \tl_set:Nn \l_@@_ms_axis_tl { y = 0 } }
+        { Oy } { \tl_set:Nn \l_@@_ms_axis_tl { x = 0 } }
+      }
+      {
+        \tc_store_if_exist:VT \l_@@_ms_axis_tl
+          { \@@_ms_axis_line:V \l_@@_ms_axis_tl }
+      }
+    \regex_extract_once:nVNTF { \A \s* ([xy]) \s* = \s* (.+) \Z }
+      \l_@@_ms_axis_tl \l_tmpa_seq
+      {
+        \tl_set:Ne \l_@@_ms_side_tl { \seq_item:Nn \l_tmpa_seq { 2 } }
+        \@@_number:eN { \seq_item:Nn \l_tmpa_seq { 3 } } \l_@@_ms_axis_tl
+      }
+      { \@@_bad:Vn \l_@@_ms_axis_tl { axis } }
+  }
+\prg_generate_conditional_variant:Nnn \tc_store_if_exist:n { V } { T }
+% The line $ax+by+c=0$ with $a=0$ or $b=0$.
+\cs_new_protected:Npn \@@_ms_axis_line:n #1
+  {
+    \fp_compare:nNnTF { 0 \tc_store_item:nn {#1} { a } } = { 0 }
+      { \@@_ms_axis_line:nnn { y } {#1} { b } }
+      {
+        \fp_compare:nNnT { 0 \tc_store_item:nn {#1} { b } } = { 0 }
+          { \@@_ms_axis_line:nnn { x } {#1} { a } }
+      }
+  }
+\cs_generate_variant:Nn \@@_ms_axis_line:n { V }
+\cs_new_protected:Npn \@@_ms_axis_line:nnn #1#2#3
+  {
+    \tl_set:Ne \l_@@_ms_axis_tl
+      {
+        #1 = -( \tc_store_item:nn {#2} { c } )
+        / ( \tc_store_item:nn {#2} {#3} )
+      }
+  }
+\cs_new_protected:Npn \@@_ca_volume:
+  {
+    \@@_ms_axis:
+    \tl_set:Ne \l_@@_ms_kind_tl { \tc_object_item:n { method } }
+    \tl_if_empty:NT \l_@@_ms_kind_tl
+      {
+        \tl_set:Ne \l_@@_ms_kind_tl
+          { \str_if_eq:VnTF \l_@@_ms_side_tl { y } { washer } { shell } }
+      }
+    \str_if_eq:VnT \l_@@_ms_kind_tl { disk }
+      { \tl_set:Nn \l_@@_ms_kind_tl { washer } }
+    \tc_object_if_ok:T
+      {
+        \str_case:en { \l_@@_ms_kind_tl \l_@@_ms_side_tl }
+          {
+            { washerx }
+            { \@@_bad:en { \tc_object_item:n { method } } { shell } }
+            { shelly }
+            { \@@_bad:en { \tc_object_item:n { method } } { washer } }
+          }
+      }
+    \tc_object_if_ok:T
+      {
+        \str_if_eq:VnTF \l_@@_ms_kind_tl { washer }
+          { \@@_ms_region:V \l_@@_ms_axis_tl }
+          { \@@_ms_region:n { {n}{0}{1} } }
+      }
+    \tc_object_if_ok:T { \use:c { @@_ms_ \l_@@_ms_kind_tl : } }
+    \tc_object_if_ok:T
+      {
+        \@@_ca_put:nN { result } \l_@@_sum_tl
+        \tc_object_put:ne { _axis }
+          { { \l_@@_ms_side_tl } { \exp_not:V \l_@@_ms_axis_tl } }
+        \tc_object_put:nV { _kind } \l_@@_ms_kind_tl
+        \@@_ms_slices:
+      }
+  }
+\cs_generate_variant:Nn \@@_ms_region:n { V }
+% Across $y=k$: where the graphs are on the two sides of the axis, only
+% the one further away counts.
+\cs_new:Npn \@@_mk_first_arm:nn #1#2
+  { \exp_args:NnV \tc_tree_sub:nn {#1} \l_@@_ms_axis_tl }
+\cs_new:Npn \@@_mk_other_arm:nn #1#2
+  { \exp_args:NnV \tc_tree_sub:nn {#2} \l_@@_ms_axis_tl }
+\cs_new:Npn \@@_mk_both_arms:nn #1#2
+  {
+    \@@_t_add:nn { \@@_mk_first_arm:nn {#1}{#2} }
+      { \@@_mk_other_arm:nn {#1}{#2} }
+  }
+\cs_new:Npn \@@_mk_ring:nn #1#2
+  {
+    \@@_mk_pi:n
+      {
+        \@@_t_sub:nn { \@@_mk_square:n { \@@_mk_first_arm:nn {#1}{#2} } }
+          { \@@_mk_square:n { \@@_mk_other_arm:nn {#1}{#2} } }
+      }
+  }
+\cs_new_protected:Npn \@@_ms_washer:
+  {
+    \seq_set_from_clist:Nn \l_@@_cutter_seq
+      {
+        \@@_mk_diff:nn , \@@_mk_both_arms:nn ,
+        \@@_mk_first_arm:nn , \@@_mk_other_arm:nn
+      }
+    \@@_two_cut:
+    \seq_set_eq:NN \l_@@_ms_piece_seq \l_@@_piece_seq
+    \seq_clear:N \l_@@_piece_seq
+    \seq_map_inline:Nn \l_@@_ms_piece_seq { \@@_ms_washer:nnnn ##1 }
+    \@@_two_sum:Nn \@@_mk_ring:nn { 1 }
+  }
+\cs_new_protected:Npn \@@_ms_washer:nnnn #1#2#3#4
+  {
+    \tl_set:Ne \l_@@_st_tl
+      { \@@_middle:ee { \@@_const:n {#3} } { \@@_const:n {#4} } }
+    \fp_set:Nn \l_tmpa_fp
+      { \@@_at:nV {#1} \l_@@_st_tl - ( \@@_const:V \l_@@_ms_axis_tl ) }
+    \fp_set:Nn \l_tmpb_fp
+      { \@@_at:nV {#2} \l_@@_st_tl - ( \@@_const:V \l_@@_ms_axis_tl ) }
+    \fp_compare:nNnTF { \l_tmpa_fp * \l_tmpb_fp } < { 0 }
+      {
+        \fp_compare:nNnTF { abs( \l_tmpa_fp ) } < { abs( \l_tmpb_fp ) }
+          { \@@_ms_washer_put:nnn {#2} {#3} {#4} }
+          { \@@_ms_washer_put:nnn {#1} {#3} {#4} }
+      }
+      { \seq_put_right:Nn \l_@@_piece_seq { {#1}{#2}{#3}{#4} } }
+  }
+\cs_new_protected:Npn \@@_ms_washer_put:nnn #1#2#3
+  {
+    \seq_put_right:Ne \l_@@_piece_seq
+      {
+        \exp_not:n { {#1} } { \exp_not:V \l_@@_ms_axis_tl } \exp_not:n
+          { {#2} {#3} }
+      }
+  }
+\cs_new:Npn \@@_mk_arm:nn #1#2
+  { \exp_args:NnV \tc_tree_sub:nn { {v}{x}{ } } \l_@@_ms_axis_tl }
+\cs_new:Npn \@@_mk_shell:nn #1#2
+  {
+    \@@_t_mul:nn { \tc_tree_mul:nn { {n}{2}{1} } { {k}{pi}{ } } }
+      { \@@_t_mul:nn { \@@_mk_arm:nn { } { } } { \tc_tree_sub:nn {#1} {#2} } }
+  }
+\cs_new_protected:Npn \@@_ms_shell:
+  {
+    \seq_set_from_clist:Nn \l_@@_cutter_seq
+      { \@@_mk_diff:nn , \@@_mk_arm:nn }
+    \@@_two_cut:
+    \@@_two_sum:Nn \@@_mk_shell:nn { 1 }
+  }
+% |section|: the function is the area of the section at $x$.
+\cs_new_protected:Npn \@@_ms_section: { \@@_ms_area: }
+% |slices| of the same width, each with its middle and the area there.
+\cs_new_protected:Npn \@@_ms_slices:
+  {
+    \@@_item:nN { slices } \l_@@_ms_tl
+    \tl_if_empty:NF \l_@@_ms_tl
+      {
+        \seq_clear:N \l_@@_ms_seq
+        \int_step_inline:nn { \l_@@_ms_tl } { \@@_ms_slice:n {##1} }
+        \@@_keep:nN { _slices } \l_@@_ms_seq
+        \tc_object_put:ne { slices }
+          { \@@_seq_text:NN \l_@@_ms_seq \@@_point_text:nnn }
+      }
+  }
+\cs_new_protected:Npn \@@_ms_slice:n #1
+  {
+    \tl_set:Ne \l_@@_ms_x_tl
+      {
+        \@@_t_add:nn { \exp_not:V \l_@@_lo_tl }
+          {
+            \@@_t_mul:nn
+              { {n} \tc_rat_norm:nn { 2 * #1 - 1 } { 2 * \l_@@_ms_tl } }
+              { \exp_args:NVV \tc_tree_sub:nn \l_@@_hi_tl \l_@@_lo_tl }
+          }
+      }
+    \tl_set:Ne \l_@@_ms_y_tl { \@@_const:V \l_@@_ms_x_tl }
+    \seq_map_inline:Nn \l_@@_piece_seq { \@@_ms_slice:nnnn ##1 }
+  }
+\cs_new_protected:Npn \@@_ms_slice:nnnn #1#2#3#4
+  {
+    \@@_if_in_part:nnnnnT { \l_@@_ms_y_tl } {#3} {#4} { 1 } { 0 }
+      {
+        \tl_set:Ne \l_@@_ms_side_tl
+          {
+            \str_case:Vn \l_@@_ms_kind_tl
+              {
+                { washer } { \@@_mk_ring:nn {#1} {#2} }
+                { shell } { \@@_mk_shell:nn {#1} {#2} }
+                { section } { \@@_mk_diff:nn {#1} {#2} }
+              }
+          }
+        \@@_put_in:VVN \l_@@_ms_side_tl \l_@@_ms_x_tl \l_@@_ms_side_tl
+        \fp_compare:nNnT { \@@_const:V \l_@@_ms_side_tl } < { 0 }
+          {
+            \tl_set:Ne \l_@@_ms_side_tl
+              { \exp_args:NV \tc_tree_neg:n \l_@@_ms_side_tl }
+          }
+        \seq_put_right:Ne \l_@@_ms_seq
+          { { \exp_not:V \l_@@_ms_x_tl } { \exp_not:V \l_@@_ms_side_tl } { } }
+        \seq_map_break:
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}
