@@ -1,0 +1,87 @@
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage{fastgeo}
+\ExplSyntaxOn
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\GeoSetup{ locale = en }
+\begin{document}
+\START
+\TEST{Spheres}{
+  \GeoSolveSphere{id=a1, center = {(0, 0, 0)}, radius = {3}}
+  \GeoSolveSphere{id=a2, center = {(1, -2, 3)}, radius = {4}}
+  \GeoSolveSphere{id=a3, center = {(1, 2, 3)}, through = {(1, 2, 8)}}
+  \GeoSolveSphere{id=a4, points = {(0, 0, 0), (2, 0, 0), (0, 4, 0), (0, 0, 4)}}
+  \GeoSolveSphere{id=a5, diameter = {(1, 1, 1), (3, 3, 2)}}
+  \GeoSolveSphere{id=a6, eq = {(x - (1))^2 + (y - (0))^2 + (z - (-2))^2 = 9}}
+  \GeoSolveSphere{id=a7, center = {(0, 0, 5)}, tangent-to = {0x + (0)y + (1)z + (-2) = 0}}
+  \GeoSolveSphere{id=a8, center = {(3, 4, 5)}, tangent-to = {{(0, 0, 0), (0, 0, 1)}}}
+  \GeoSolveSphere{id=a9, center = {(3, 4, 5)}, tangent-to = {{(1, 0, 0), (0, 1, 0), (0, 0, 1)}}}
+  \GeoSolveSphere{id=a10, center = {(0, 0, 5)}, tangent-to = {(x - (0))^2 + (y - (0))^2 + (z - (0))^2 = 4}}
+  \TYPE{a1 center: \GeoVal{a1.center}}
+  \TYPE{a1 radius: \GeoVal{a1.radius}}
+  \TYPE{a1 volume: \GeoVal{a1.volume}}
+  \TYPE{a1 surface-area: \GeoVal{a1.surface-area}}
+  \TYPE{a1 eq: \GeoVal{a1.eq}}
+  \TYPE{a2 center: \GeoVal{a2.center}}
+  \TYPE{a2 radius: \GeoVal{a2.radius}}
+  \TYPE{a2 volume: \GeoVal{a2.volume}}
+  \TYPE{a2 surface-area: \GeoVal{a2.surface-area}}
+  \TYPE{a2 eq: \GeoVal{a2.eq}}
+  \TYPE{a3 center: \GeoVal{a3.center}}
+  \TYPE{a3 radius: \GeoVal{a3.radius}}
+  \TYPE{a3 volume: \GeoVal{a3.volume}}
+  \TYPE{a3 surface-area: \GeoVal{a3.surface-area}}
+  \TYPE{a3 eq: \GeoVal{a3.eq}}
+  \TYPE{a4 center: \GeoVal{a4.center}}
+  \TYPE{a4 radius: \GeoVal{a4.radius}}
+  \TYPE{a4 volume: \GeoVal{a4.volume}}
+  \TYPE{a4 surface-area: \GeoVal{a4.surface-area}}
+  \TYPE{a4 eq: \GeoVal{a4.eq}}
+  \TYPE{a5 center: \GeoVal{a5.center}}
+  \TYPE{a5 radius: \GeoVal{a5.radius}}
+  \TYPE{a5 volume: \GeoVal{a5.volume}}
+  \TYPE{a5 surface-area: \GeoVal{a5.surface-area}}
+  \TYPE{a5 eq: \GeoVal{a5.eq}}
+  \TYPE{a6 center: \GeoVal{a6.center}}
+  \TYPE{a6 radius: \GeoVal{a6.radius}}
+  \TYPE{a6 volume: \GeoVal{a6.volume}}
+  \TYPE{a6 surface-area: \GeoVal{a6.surface-area}}
+  \TYPE{a6 eq: \GeoVal{a6.eq}}
+  \TYPE{a7 center: \GeoVal{a7.center}}
+  \TYPE{a7 radius: \GeoVal{a7.radius}}
+  \TYPE{a7 volume: \GeoVal{a7.volume}}
+  \TYPE{a7 surface-area: \GeoVal{a7.surface-area}}
+  \TYPE{a7 eq: \GeoVal{a7.eq}}
+  \TYPE{a8 center: \GeoVal{a8.center}}
+  \TYPE{a8 radius: \GeoVal{a8.radius}}
+  \TYPE{a8 volume: \GeoVal{a8.volume}}
+  \TYPE{a8 surface-area: \GeoVal{a8.surface-area}}
+  \TYPE{a8 eq: \GeoVal{a8.eq}}
+  \TYPE{a9 center: \GeoVal{a9.center}}
+  \TYPE{a9 radius: \GeoVal{a9.radius}}
+  \TYPE{a9 volume: \GeoVal{a9.volume}}
+  \TYPE{a9 surface-area: \GeoVal{a9.surface-area}}
+  \TYPE{a9 eq: \GeoVal{a9.eq}}
+  \TYPE{a10 center: \GeoVal{a10.center}}
+  \TYPE{a10 radius: \GeoVal{a10.radius}}
+  \TYPE{a10 volume: \GeoVal{a10.volume}}
+  \TYPE{a10 surface-area: \GeoVal{a10.surface-area}}
+  \TYPE{a10 eq: \GeoVal{a10.eq}}
+}
+\TEST{Spheres errors}{
+  \GeoSetup{ on-error = warning }
+  \GeoSolveSphere{id=e1, center = {(0, 0, 0)}, radius = {0}}
+  \GeoSolveSphere{id=e2, center = {(0, 0, 0)}, radius = {-2}}
+  \GeoSolveSphere{id=e3, center = {(0, 0, 0)}, through = {(0, 0, 0)}}
+  \GeoSolveSphere{id=e4, points = {(0, 0, 0), (1, 0, 0), (0, 1, 0), (1, 1, 0)}}
+  \GeoSolveSphere{id=e5, center = {(0, 0, 0)}, tangent-to = {(x - (0))^2 + (y - (0))^2 + (z - (0))^2 = 4}}
+  \GeoSolveSphere{id=e6, center = {(0, 0, 2)}, tangent-to = {0x + (0)y + (1)z + (-2) = 0}}
+}
+\TEST{Spheres by name}{
+  \GeoDefineSphere{id=S, center={I = (1, 2, 3)}, radius=3}
+  \GeoSolveSphere{id=S}
+  \GeoSolvePoint{id=M, coords=S.center}
+  \TYPE{\GeoVal{S.eq} \GeoVal{M.coords}}
+}
+\END

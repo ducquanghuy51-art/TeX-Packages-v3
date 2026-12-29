@@ -1,0 +1,351 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing in space}
+%
+% The code draws twice: the first time only the window is found. The
+% viewer looks along the direction |eye|; the vectors |right| and |up|
+% give the two numbers of a point on the paper.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing in space}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+\clist_map_inline:nn { right , up , eye , ea , eb , ec , na , nb , nc }
+  {
+    \fp_new:c { l_@@_sv_ #1 _x_fp }
+    \fp_new:c { l_@@_sv_ #1 _y_fp }
+    \fp_new:c { l_@@_sv_ #1 _z_fp }
+  }
+\clist_map_inline:nn { a , b , r , t , xa , xb , ya , yb , za , zb }
+  { \fp_new:c { l_@@_sw_ #1 _fp } }
+\bool_new:N \l_@@_sw_measure_bool
+\bool_new:N \l_@@_sw_slant_bool
+\tl_new:N \l_@@_sw_tl
+\tl_new:N \l_@@_sw_faces_tl
+\tl_new:N \l_@@_sw_hidden_tl
+\tl_new:N \l_@@_sw_shown_tl
+\seq_new:N \l_@@_sw_edge_seq
+\seq_new:N \l_@@_sw_part_seq
+\prg_new_protected_conditional:Npnn \@@_sw_if_space: { TF }
+  {
+    \tl_set:Ne \l_@@_sw_tl { \tc_object_item:n { _geom } }
+    \str_case:enTF { \tl_head:N \l_@@_sw_tl }
+      { { SpacePoint } { } { SpaceLine } { } }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+%    \end{macrocode}
+%
+% \subsection{Camera}
+%
+% A direction is given by the angle around $Oz$ and the angle above the
+% plane $Oxy$. In |cabinet| and |cavalier| the plane $Oyz$ keeps its
+% shape and $Ox$ comes out to the lower left.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_sw_camera:
+  {
+    \bool_set_false:N \l_@@_sw_slant_bool
+    \tc_key_get:nN { camera } \l_@@_sw_tl
+    \tl_set:Ne \l_@@_sw_tl { \tl_to_str:V \l_@@_sw_tl }
+    \str_case:VnF \l_@@_sw_tl
+      {
+        { } { \@@_sw_look:nn { 30 } { 0.3 } }
+        { isometric } { \@@_sw_look:nn { 45 } { 1 / sqrt ( 3 ) } }
+        { cabinet } { \@@_sw_slant:n { 0.5 } }
+        { cavalier } { \@@_sw_slant:n { 1 } }
+      }
+      { \@@_sw_angles: }
+  }
+\cs_new_protected:Npn \@@_sw_angles:
+  {
+    \regex_match:nVTF { \A [\d\.\-\s]+ , [\d\.\-\s]+ \Z } \l_@@_sw_tl
+      {
+        \seq_set_from_clist:NV \l_@@_sw_part_seq \l_@@_sw_tl
+        \@@_sw_look:nn { \seq_item:Nn \l_@@_sw_part_seq { 1 } }
+          { sind ( \seq_item:Nn \l_@@_sw_part_seq { 2 } ) }
+      }
+      {
+        \@@_sw_look:nn { 30 } { 0.3 }
+        \tc_object_fail:nVn { bad-input } \l_@@_sw_tl { camera }
+      }
+  }
+\cs_new_protected:Npn \@@_sw_look:nn #1#2
+  {
+    \fp_set:Nn \l_@@_sw_a_fp {#1}
+    \fp_set:Nn \l_@@_sw_b_fp {#2}
+    \fp_set:Nn \l_@@_sw_t_fp { sqrt ( 1 - \l_@@_sw_b_fp ^ 2 ) }
+    \@@_s_set:nnnn { right }
+      { - sind ( \l_@@_sw_a_fp ) } { cosd ( \l_@@_sw_a_fp ) } { 0 }
+    \@@_s_set:nnnn { up }
+      { - \l_@@_sw_b_fp * cosd ( \l_@@_sw_a_fp ) }
+      { - \l_@@_sw_b_fp * sind ( \l_@@_sw_a_fp ) } { \l_@@_sw_t_fp }
+    \@@_s_set:nnnn { eye }
+      { \l_@@_sw_t_fp * cosd ( \l_@@_sw_a_fp ) }
+      { \l_@@_sw_t_fp * sind ( \l_@@_sw_a_fp ) } { \l_@@_sw_b_fp }
+  }
+\cs_new_protected:Npn \@@_sw_slant:n #1
+  {
+    \bool_set_true:N \l_@@_sw_slant_bool
+    \fp_set:Nn \l_@@_sw_a_fp { #1 * cosd ( 45 ) }
+    \@@_s_set:nnnn { right } { - \l_@@_sw_a_fp } { 1 } { 0 }
+    \@@_s_set:nnnn { up } { - \l_@@_sw_a_fp } { 0 } { 1 }
+    \@@_s_set:nnnn { eye } { 1 } { \l_@@_sw_a_fp } { \l_@@_sw_a_fp }
+  }
+\cs_new:Npn \@@_sw_x:n #1 { \@@_s_dot:nn {#1} { right } }
+\cs_new:Npn \@@_sw_y:n #1 { \@@_s_dot:nn {#1} { up } }
+%    \end{macrocode}
+%
+% \subsection{Strokes}
+%
+% While the window is measured, a stroke only gives its points.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_sw_run:n #1
+  {
+    \@@_sw_camera:
+    \fp_zero:N \l_@@_view_xa_fp
+    \fp_zero:N \l_@@_view_xb_fp
+    \fp_zero:N \l_@@_view_ya_fp
+    \fp_zero:N \l_@@_view_yb_fp
+    \bool_set_true:N \l_@@_view_first_bool
+    \bool_set_true:N \l_@@_sw_measure_bool
+    #1
+    \bool_set_false:N \l_@@_sw_measure_bool
+    \tc_draw_if_figure:TF { \@@_view_share: } { \@@_view_room: }
+    #1
+    \tc_draw_end:
+  }
+\cs_new_protected:Npn \@@_sw_add:n #1
+  { \@@_view_add:nn { \@@_sw_x:n {#1} } { \@@_sw_y:n {#1} } }
+\cs_new:Npn \@@_sw_pair:n #1
+  { \@@_pair:nn { \@@_sw_x:n {#1} } { \@@_sw_y:n {#1} } }
+\cs_new_protected:Npn \@@_sw_segment:nnn #1#2#3
+  {
+    \bool_if:NTF \l_@@_sw_measure_bool
+      { \@@_sw_add:n {#2} \@@_sw_add:n {#3} }
+      {
+        \tc_draw_segment:nee {#1}
+          { \@@_sw_pair:n {#2} } { \@@_sw_pair:n {#3} }
+      }
+  }
+\cs_new_protected:Npn \@@_sw_dot:n #1
+  {
+    \bool_if:NTF \l_@@_sw_measure_bool
+      { \@@_sw_add:n {#1} }
+      { \@@_view_dot:nn { \@@_sw_x:n {#1} } { \@@_sw_y:n {#1} } }
+  }
+% The text |#4| next to a point, in the direction of |#2| and |#3|.
+\cs_new_protected:Npn \@@_sw_letter:nnnn #1#2#3#4
+  {
+    \bool_if:NF \l_@@_sw_measure_bool
+      {
+        \tc_draw_if_figure:TF
+          {
+            \@@_view_letter:nnnnn { \@@_sw_x:n {#1} } { \@@_sw_y:n {#1} }
+              {#2} {#3} {#4}
+          }
+          {
+            \@@_view_tag:nnnnn { \@@_sw_x:n {#1} } { \@@_sw_y:n {#1} }
+              {#2} {#3} {#4}
+          }
+      }
+  }
+\cs_generate_variant:Nn \@@_sw_letter:nnnn { nnnV , nnne }
+% The name of point |#1| of the object at the vector |#2|.
+\cs_new_protected:Npn \@@_sw_name:nnnnn #1#2#3#4#5
+  {
+    \bool_if:NT \l_@@_view_label_bool
+      {
+        \seq_clear:N \l_@@_ps_name_seq
+        \tl_map_inline:Nn \l_@@_ob_names_tl
+          { \seq_put_right:Nn \l_@@_ps_name_seq {##1} }
+        \@@_view_name:nn { #1 + 1 } {#5}
+        \tl_if_empty:NF \l_@@_view_name_tl
+          { \@@_sw_letter:nnnV {#2} {#3} {#4} \l_@@_view_name_tl }
+      }
+  }
+% The circle around |#2| in the plane of the unit vectors |ea| and |eb|,
+% from the angle |#3| to the angle |#4|.
+\cs_new_protected:Npn \@@_sw_arc:nnnn #1#2#3#4
+  {
+    \tl_clear:N \l_@@_sw_tl
+    \int_step_inline:nnn { 0 } { 36 }
+      {
+        \fp_set:Nn \l_@@_sw_t_fp { #3 + ( #4 - ( #3 ) ) * ##1 / 36 }
+        \@@_s_each:nn { t }
+          {
+            ####1 {#2} + \l_@@_sw_r_fp * ( cosd ( \l_@@_sw_t_fp )
+              * ####1 { ea } + sind ( \l_@@_sw_t_fp ) * ####1 { eb } )
+          }
+        \bool_if:NTF \l_@@_sw_measure_bool
+          { \@@_sw_add:n { t } }
+          { \tl_put_right:Ne \l_@@_sw_tl { \@@_sw_pair:n { t } ; } }
+      }
+    \bool_if:NF \l_@@_sw_measure_bool
+      { \tc_draw_path:ne {#1} { \l_@@_sw_tl } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Axes}
+%
+% Each axis goes beyond the points that were noted. The part behind the
+% origin only shows if a point needs it.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_sw_reach:
+  {
+    \clist_map_inline:nn { x , y , z }
+      {
+        \fp_zero:c { l_@@_sw_##1a_fp }
+        \fp_set:cn { l_@@_sw_##1b_fp } { 1 }
+      }
+  }
+\cs_new_protected:Npn \@@_sw_reach:n #1
+  {
+    \clist_map_inline:nn { x , y , z }
+      {
+        \fp_set:cn { l_@@_sw_##1a_fp }
+          {
+            min ( \use:c { l_@@_sw_##1a_fp } ,
+              1.2 * \use:c { l_@@_sv_#1_##1_fp } )
+          }
+        \fp_set:cn { l_@@_sw_##1b_fp }
+          {
+            max ( \use:c { l_@@_sw_##1b_fp } ,
+              1.25 * \use:c { l_@@_sv_#1_##1_fp } )
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_sw_axes:
+  {
+    \tc_draw_if_figure:F
+      {
+        \@@_sw_axis:nnnn { x } { 1 } { 0 } { 0 }
+        \@@_sw_axis:nnnn { y } { 0 } { 1 } { 0 }
+        \@@_sw_axis:nnnn { z } { 0 } { 0 } { 1 }
+        \@@_s_set:nnnn { t } { 0 } { 0 } { 0 }
+        \@@_sw_letter:nnnn { t } { 0.7 } { -0.6 } { $ O $ }
+      }
+  }
+\cs_new_protected:Npn \@@_sw_axis:nnnn #1#2#3#4
+  {
+    \@@_s_set:nnnn { p } { #2 * \l_@@_sw_xa_fp } { #3 * \l_@@_sw_ya_fp }
+      { #4 * \l_@@_sw_za_fp }
+    \@@_s_set:nnnn { q } { #2 * \l_@@_sw_xb_fp } { #3 * \l_@@_sw_yb_fp }
+      { #4 * \l_@@_sw_zb_fp }
+    \@@_sw_segment:nnn { axis } { p } { q }
+    \str_if_eq:nnTF {#1} { z }
+      { \@@_sw_letter:nnnn { q } { -0.8 } { 0 } { $ #1 $ } }
+      { \@@_sw_letter:nnnn { q } { 0 } { 0.8 } { $ #1 $ } }
+  }
+% Dashed lines from a point down to the plane $Oxy$ and to the axes.
+\cs_new_protected:Npn \@@_sw_feet:n #1
+  {
+    \@@_s_set:nnnn { p } { \@@_sx:n {#1} } { \@@_sy:n {#1} } { 0 }
+    \@@_s_set:nnnn { q } { \@@_sx:n {#1} } { 0 } { 0 }
+    \@@_s_set:nnnn { r } { 0 } { \@@_sy:n {#1} } { 0 }
+    \@@_sw_dashed:nn {#1} { p }
+    \@@_sw_dashed:nn { p } { q }
+    \@@_sw_dashed:nn { p } { r }
+  }
+\cs_new_protected:Npn \@@_sw_dashed:nn #1#2
+  {
+    \fp_compare:nNnT { \@@_s_dist:nn {#1} {#2} } > { 1e-9 }
+      { \@@_sw_segment:nnn { plot.asymptote } {#1} {#2} }
+  }
+%    \end{macrocode}
+%
+% \subsection{Point and line}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_sw_point:
+  {
+    \@@_view_setup:
+    \@@_view_self:
+    \@@_s_take:nn { a } { 0 }
+    \@@_sw_reach:
+    \@@_sw_reach:n { a }
+    \@@_view_aim:nn { 0.5 } { 0.8 }
+    \@@_sw_run:n
+      {
+        \bool_if:NF \l_@@_view_bare_bool
+          { \@@_sw_axes: \@@_sw_feet:n { a } }
+        \@@_sw_dot:n { a }
+        \@@_sw_name:nnnnn { 0 } { a } { \l_@@_view_ux_fp }
+          { \l_@@_view_uy_fp }
+          { \tc_draw_if_figure:F { M \@@_s_comma:n { a } } }
+      }
+  }
+\cs_new:Npn \@@_s_comma:n #1
+  {
+    ( \@@_num:n { \@@_sx:n {#1} } {,} \@@_num:n { \@@_sy:n {#1} } {,}
+      \@@_num:n { \@@_sz:n {#1} } )
+  }
+% A line without a second point is shown on both sides of the first one.
+\cs_new_protected:Npn \@@_sw_line:
+  {
+    \@@_view_setup:
+    \@@_view_self:
+    \int_set:Nn \l_@@_sp_k_int { \seq_item:Nn \l_@@_ob_seq { 7 } }
+    \@@_sw_line_ends:
+    \@@_sw_reach:
+    \@@_sw_reach:n { a }
+    \@@_sw_reach:n { b }
+    \@@_sw_run:n
+      {
+        \bool_if:NF \l_@@_view_bare_bool { \@@_sw_axes: }
+        \@@_sw_line_put:
+      }
+  }
+\cs_new_protected:Npn \@@_sw_line_ends:
+  {
+    \@@_sp_direction:n { u }
+    \@@_s_copy:nn { a } { p }
+    \@@_s_copy:nn { b } { q }
+    \int_compare:nNnT \l_@@_sp_k_int = { 0 }
+      {
+        \fp_set:Nn \l_@@_sw_t_fp
+          { max ( 2 , \@@_s_size:n { a } / 2 ) / \@@_s_size:n { u } }
+        \@@_s_each:nn { b } { ##1 { a } + \l_@@_sw_t_fp * ##1 { u } }
+      }
+    \@@_s_each:nn { u } { ##1 { b } - ##1 { a } }
+  }
+\cs_new_protected:Npn \@@_sw_line_put:
+  {
+    \tc_key_get:nN { extent } \l_@@_sw_tl
+    \str_case:VnF \l_@@_sw_tl
+      {
+        { segment } { \@@_sw_segment:nnn { curve } { a } { b } }
+        { vector } { \@@_sw_segment:nnn { vector } { a } { b } }
+        { ray } { \@@_sw_beyond:nn { 0 } { 1.3 } }
+      }
+      {
+        \int_compare:nNnTF \l_@@_sp_k_int = { 0 }
+          { \@@_sw_beyond:nn { -1 } { 1 } }
+          { \@@_sw_beyond:nn { -0.3 } { 1.3 } }
+      }
+    \@@_sw_dot:n { a }
+    \@@_sw_name:nnnnn { 0 } { a } { 0 } { 0.8 } { \@@_ldr_letter:n { 1 } }
+    \int_compare:nNnF \l_@@_sp_k_int = { 0 }
+      {
+        \@@_sw_dot:n { b }
+        \@@_sw_name:nnnnn { 1 } { b } { 0 } { 0.8 }
+          { \@@_ldr_letter:n { 2 } }
+      }
+  }
+\cs_new_protected:Npn \@@_sw_beyond:nn #1#2
+  {
+    \@@_s_each:nn { c } { ##1 { a } + (#1) * ##1 { u } }
+    \@@_s_each:nn { d } { ##1 { a } + (#2) * ##1 { u } }
+    \@@_sw_segment:nnn { curve } { c } { d }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

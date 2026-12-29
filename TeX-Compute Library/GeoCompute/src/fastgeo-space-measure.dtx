@@ -1,0 +1,426 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Measures and relations in space}
+%
+% The kinds of \cs{GeoSolveMeasure} and \cs{GeoSolveRelation} for points,
+% lines, planes and spheres.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Measures and relations in space}
+%
+% A point is the vector |a| or |b|. A line has a point and the direction
+% |u| or |v|, a plane a point and its normal vector there, a sphere its
+% centre and the radius.
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+\fp_new:N \l_@@_sm_a_fp
+\fp_new:N \l_@@_sm_b_fp
+\cs_new_protected:Npn \@@_sm_pair:
+  {
+    \int_compare:nNnTF { \@@_os_count: } = { 2 }
+      {
+        \tl_clear:N \l_@@_ms_types_tl
+        \int_compare:nNnTF { \@@_sm_rank:n { 1 } } > { \@@_sm_rank:n { 2 } }
+          {
+            \@@_sm_load:nnnN { 2 } { a } { u } \l_@@_sm_a_fp
+            \@@_sm_load:nnnN { 1 } { b } { v } \l_@@_sm_b_fp
+          }
+          {
+            \@@_sm_load:nnnN { 1 } { a } { u } \l_@@_sm_a_fp
+            \@@_sm_load:nnnN { 2 } { b } { v } \l_@@_sm_b_fp
+          }
+      }
+      { \@@_bad:nn { objects } { pair-of-objects } }
+  }
+\cs_new:Npn \@@_sm_rank:n #1
+  {
+    \str_case:enF { \@@_os_type:n {#1} }
+      {
+        { SpacePoint } { 1 } { SpaceLine } { 2 } { Plane } { 3 }
+        { SpaceFace } { 3 } { Sphere } { 4 }
+      }
+      { 5 }
+  }
+\cs_new_protected:Npn \@@_sm_load:nnnN #1#2#3#4
+  {
+    \@@_os_use:n {#1}
+    \str_if_eq:VnT \l_@@_ob_type_tl { SpaceFace } { \@@_sp_face_plane: }
+    \fp_zero:N #4
+    \str_case:VnF \l_@@_ob_type_tl
+      {
+        { SpacePoint } { \@@_sm_note:nnn { P } {#2} { 0 } }
+        { SpaceLine }
+          {
+            \@@_sm_note:nnn { L } {#2} { 0 }
+            \@@_sp_direction:n {#3}
+          }
+        { Plane }
+          {
+            \@@_sm_note:nnn { E } {#2} { 4 }
+            \@@_s_take:nn {#3} { 0 }
+          }
+        { Sphere }
+          {
+            \@@_sm_note:nnn { S } {#2} { 0 }
+            \fp_set:Nn #4 { \@@_on:n { 4 } }
+          }
+      }
+      { \tl_put_right:Nn \l_@@_ms_types_tl { X } }
+  }
+\cs_new_protected:Npn \@@_sm_note:nnn #1#2#3
+  {
+    \tl_put_right:Nn \l_@@_ms_types_tl {#1}
+    \@@_s_take:nn {#2} {#3}
+  }
+%    \end{macrocode}
+%
+% \subsection{Measures}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_sm_solve:
+  {
+    \@@_sp_objects:n { objects }
+    \str_if_eq:eeT { \tc_object_item:n { directed } } { true }
+      { \tc_object_fail:nn { not-in-space } { directed } }
+    \tc_object_if_ok:T
+      {
+        \str_case:en { \tc_object_form: }
+          {
+            { distance } { \@@_sm_distance: }
+            { angle } { \@@_sm_angle: }
+            { power } { \@@_sm_power: }
+            { tangent-length } { \@@_sm_power: \@@_ms_root:n { \l_@@_sm_b_fp } }
+          }
+      }
+    \tc_object_if_ok:T { \@@_ms_emit: }
+  }
+% The distance of the two sets, or $0$ if they meet.
+\cs_new_protected:Npn \@@_sm_distance:
+  {
+    \@@_sm_pair:
+    \tc_object_if_ok:T { \@@_sm_gap: }
+    \tc_object_if_ok:T
+      {
+        \str_if_eq:VnTF \l_@@_ms_types_tl { SS }
+          {
+            \fp_set:Nn \l_@@_ms_fp
+              {
+                max ( 0 , \l_@@_ms_fp - \l_@@_sm_a_fp - \l_@@_sm_b_fp ,
+                  abs ( \l_@@_sm_a_fp - \l_@@_sm_b_fp ) - \l_@@_ms_fp )
+              }
+          }
+          {
+            \fp_set:Nn \l_@@_ms_fp
+              {
+                \str_if_eq:VnTF \l_@@_ms_types_tl { PS } { abs } { max }
+                  ( \str_if_eq:VnF \l_@@_ms_types_tl { PS } { 0 , }
+                    \l_@@_ms_fp - \l_@@_sm_b_fp )
+              }
+          }
+      }
+  }
+% The distance without the radii.
+\cs_new_protected:Npn \@@_sm_gap:
+  {
+    \@@_s_each:nn { w } { ##1 { b } - ##1 { a } }
+    \str_case:VnF \l_@@_ms_types_tl
+      {
+        { PP } { \@@_sm_straight: }
+        { PS } { \@@_sm_straight: }
+        { SS } { \@@_sm_straight: }
+        { PL } { \@@_sm_beside:n { v } }
+        { LS } { \@@_sm_beside:n { u } }
+        { PE } { \@@_sm_above:n { v } }
+        { ES } { \@@_sm_above:n { u } }
+        { LL } { \@@_sm_skew: }
+        { LE }
+          {
+            \@@_sm_dot:
+            \fp_compare:nNnTF { abs ( \l_@@_ms_t_fp ) } < { 1e-9 }
+              { \@@_sm_above:n { v } } { \fp_zero:N \l_@@_ms_fp }
+          }
+        { EE }
+          {
+            \@@_s_sine:nn { u } { v }
+            \fp_compare:nNnTF \l_@@_sp_s_fp < { 1e-9 }
+              { \@@_sm_above:n { v } } { \fp_zero:N \l_@@_ms_fp }
+          }
+      }
+      { \@@_bad:nn { objects } { pair-of-objects } }
+  }
+\cs_new_protected:Npn \@@_sm_straight:
+  { \fp_set:Nn \l_@@_ms_fp { \@@_s_size:n { w } } }
+\cs_new_protected:Npn \@@_sm_beside:n #1
+  {
+    \@@_s_cross:nnn { n } { w } {#1}
+    \fp_set:Nn \l_@@_ms_fp { \@@_s_size:n { n } / \@@_s_size:n {#1} }
+  }
+\cs_new_protected:Npn \@@_sm_above:n #1
+  {
+    \fp_set:Nn \l_@@_ms_fp
+      { abs ( \@@_s_dot:nn { w } {#1} ) / \@@_s_size:n {#1} }
+  }
+\cs_new_protected:Npn \@@_sm_skew:
+  {
+    \@@_s_sine:nn { u } { v }
+    \fp_compare:nNnTF \l_@@_sp_s_fp < { 1e-9 }
+      { \@@_sm_beside:n { u } }
+      {
+        \@@_s_cross:nnn { n } { u } { v }
+        \@@_sm_above:n { n }
+      }
+  }
+% The cosine of the angle of |u| and |v|.
+\cs_new_protected:Npn \@@_sm_dot:
+  {
+    \fp_set:Nn \l_@@_ms_t_fp
+      {
+        \@@_s_dot:nn { u } { v } / \@@_s_size:n { u } / \@@_s_size:n { v }
+      }
+  }
+% Three points, or two of a line and a plane. The angle of a line and a
+% plane is what is missing to a right angle with the normal vector.
+\cs_new_protected:Npn \@@_sm_angle:
+  {
+    \int_compare:nNnTF { \@@_os_count: } = { 3 }
+      { \@@_sm_corner:nnn { 1 } { 2 } { 3 } }
+      {
+        \@@_sm_pair:
+        \str_case:VnF \l_@@_ms_types_tl
+          {
+            { LL } { \@@_sm_sharp: }
+            { EE } { \@@_sm_sharp: }
+            { LE }
+              {
+                \@@_sm_sharp:
+                \fp_set:Nn \l_@@_ms_fp { 90 - \l_@@_ms_fp }
+              }
+          }
+          { \@@_bad:nn { objects } { angle } }
+      }
+  }
+\cs_new_protected:Npn \@@_sm_turn:
+  {
+    \@@_s_sine:nn { u } { v }
+    \@@_sm_dot:
+  }
+\cs_new_protected:Npn \@@_sm_sharp:
+  {
+    \@@_sm_turn:
+    \fp_set:Nn \l_@@_ms_fp { atand ( \l_@@_sp_s_fp , abs ( \l_@@_ms_t_fp ) ) }
+  }
+\cs_new_protected:Npn \@@_sm_corner:nnn #1#2#3
+  {
+    \@@_os_check:nn { objects } { SpacePoint }
+    \tc_object_if_ok:T
+      {
+        \@@_os_use:n {#1} \@@_s_take:nn { a } { 0 }
+        \@@_os_use:n {#2} \@@_s_take:nn { o } { 0 }
+        \@@_os_use:n {#3} \@@_s_take:nn { b } { 0 }
+        \@@_s_each:nn { u } { ##1 { a } - ##1 { o } }
+        \@@_s_each:nn { v } { ##1 { b } - ##1 { o } }
+        \fp_compare:nNnTF
+          { min ( \@@_s_size:n { u } , \@@_s_size:n { v } ) } > { 0 }
+          {
+            \@@_sm_turn:
+            \fp_set:Nn \l_@@_ms_fp { atand ( \l_@@_sp_s_fp , \l_@@_ms_t_fp ) }
+          }
+          { \@@_bad:nn { objects } { angle } }
+      }
+  }
+\cs_new_protected:Npn \@@_sm_power:
+  {
+    \@@_sm_pair:
+    \str_if_eq:VnTF \l_@@_ms_types_tl { PS }
+      { \fp_set:Nn \l_@@_ms_fp { \@@_sm_power_of: } }
+      { \@@_bad:nn { objects } { point-and-circle } }
+  }
+\cs_new:Npn \@@_sm_power_of:
+  { \@@_s_dist:nn { a } { b } ^ 2 - \l_@@_sm_b_fp ^ 2 }
+%    \end{macrocode}
+%
+% \subsection{Relations}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_sm_check:
+  {
+    \str_case:enF { \tc_object_form: }
+      {
+        { collinear } { \@@_sm_points:nnn { > } { 2 } { \@@_sm_collinear: } }
+        { between }
+          {
+            \@@_sm_points:nnn { = } { 3 }
+              {
+                \fp_set:Nn \l_@@_rl_fp
+                  {
+                    max ( 0 , \@@_s_dist:nn { a } { b }
+                      + \@@_s_dist:nn { a } { c } - \@@_s_dist:nn { b } { c } )
+                  }
+              }
+          }
+        { midpoint }
+          {
+            \@@_sm_points:nnn { = } { 3 }
+              {
+                \@@_s_each:nn { m } { ( ##1 { b } + ##1 { c } ) / 2 }
+                \fp_set:Nn \l_@@_rl_fp { \@@_s_dist:nn { a } { m } }
+              }
+          }
+        { equal-distances } { \@@_sm_points:nnn { > } { 3 } { \@@_sm_equal: } }
+        { supplementary }
+          { \@@_sm_points:nnn { = } { 6 } { \@@_sm_supplementary: } }
+        { parallel } { \@@_sm_parallel: }
+        { perpendicular } { \@@_sm_perpendicular: }
+        { tangent } { \@@_sm_tangent: }
+        { inside } { \@@_sm_inside: }
+        { has-power }
+          {
+            \@@_arg_real:nN { value } \l_@@_rl_t_fp
+            \@@_sm_power:
+            \fp_set:Nn \l_@@_rl_fp { abs ( \l_@@_ms_fp - \l_@@_rl_t_fp ) }
+          }
+      }
+      { \tc_object_fail:nn { not-in-space } { \tc_object_form: } }
+  }
+% The first three points go to |a|, |b| and |c|.
+\cs_new_protected:Npn \@@_sm_points:nnn #1#2#3
+  {
+    \@@_os_check:nn { objects } { SpacePoint }
+    \int_compare:nNnF { \@@_os_count: } #1 {#2}
+      { \@@_bad:nn { objects } { more-points } }
+    \tc_object_if_ok:T
+      {
+        \@@_os_use:n { 1 } \@@_s_take:nn { a } { 0 }
+        \@@_os_use:n { 2 } \@@_s_take:nn { b } { 0 }
+        \@@_os_use:n { 3 } \@@_s_take:nn { c } { 0 }
+        #3
+      }
+  }
+\cs_new_protected:Npn \@@_sm_collinear:
+  {
+    \int_step_inline:nnn { 3 } { \@@_os_count: }
+      {
+        \@@_os_use:n {##1} \@@_s_take:nn { c } { 0 }
+        \fp_compare:nNnT { \@@_s_dist:nn { a } { c } }
+          > { \@@_s_dist:nn { a } { b } } { \@@_s_copy:nn { b } { c } }
+      }
+    \@@_s_each:nn { u } { ##1 { b } - ##1 { a } }
+    \fp_compare:nNnT { \@@_s_size:n { u } } > { 0 }
+      {
+        \int_step_inline:nnn { 2 } { \@@_os_count: }
+          {
+            \@@_os_use:n {##1} \@@_s_take:nn { c } { 0 }
+            \@@_s_each:nn { w } { ####1 { c } - ####1 { a } }
+            \@@_sm_beside:n { u }
+            \@@_rl_max:n { \l_@@_ms_fp }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_sm_equal:
+  {
+    \int_if_odd:nTF { \@@_os_count: }
+      { \@@_bad:nn { objects } { more-points } }
+      {
+        \fp_set:Nn \l_@@_rl_t_fp { \@@_s_dist:nn { a } { b } }
+        \int_step_inline:nnnn { 4 } { 2 } { \@@_os_count: }
+          {
+            \@@_os_use:n { ##1 - 1 } \@@_s_take:nn { a } { 0 }
+            \@@_os_use:n {##1} \@@_s_take:nn { b } { 0 }
+            \@@_rl_max:n
+              { abs ( \@@_s_dist:nn { a } { b } - \l_@@_rl_t_fp ) }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_sm_supplementary:
+  {
+    \@@_sm_corner:nnn { 1 } { 2 } { 3 }
+    \fp_set_eq:NN \l_@@_rl_t_fp \l_@@_ms_fp
+    \@@_sm_corner:nnn { 4 } { 5 } { 6 }
+    \fp_set:Nn \l_@@_rl_fp { abs ( \l_@@_rl_t_fp + \l_@@_ms_fp - 180 ) }
+  }
+% Objects that lie in each other are not parallel. The normal vector of a
+% plane turns the test around if the other object is a line.
+\cs_new_protected:Npn \@@_sm_parallel:
+  {
+    \@@_sm_pair:
+    \@@_sm_side:nn
+      { \fp_set:Nn \l_@@_rl_fp { \l_@@_sp_s_fp } }
+      { \fp_set:Nn \l_@@_rl_fp { abs ( \l_@@_ms_t_fp ) } }
+    \tc_object_if_ok:T
+      {
+        \fp_compare:nNnF \l_@@_rl_fp > \l_@@_rl_tol_fp
+          {
+            \@@_s_each:nn { w } { ##1 { b } - ##1 { a } }
+            \str_if_eq:VnTF \l_@@_ms_types_tl { LL }
+              { \@@_sm_beside:n { v } } { \@@_sm_above:n { v } }
+            \fp_compare:nNnF \l_@@_ms_fp > \l_@@_rl_tol_fp
+              { \bool_set_false:N \l_@@_rl_bool }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_sm_perpendicular:
+  {
+    \@@_sm_pair:
+    \@@_sm_side:nn
+      { \fp_set:Nn \l_@@_rl_fp { abs ( \l_@@_ms_t_fp ) } }
+      { \fp_set:Nn \l_@@_rl_fp { \l_@@_sp_s_fp } }
+  }
+\cs_new_protected:Npn \@@_sm_side:nn #1#2
+  {
+    \tc_object_if_ok:T { \@@_sm_turn: }
+    \str_case:VnF \l_@@_ms_types_tl
+      { { LL } {#1} { EE } {#1} { LE } {#2} }
+      { \@@_bad:nn { objects } { more-lines } }
+  }
+\cs_new_protected:Npn \@@_sm_tangent:
+  {
+    \@@_sm_pair:
+    \str_case:VnF \l_@@_ms_types_tl
+      {
+        { LS } { \@@_sm_gap: \@@_sm_touch: }
+        { ES } { \@@_sm_gap: \@@_sm_touch: }
+        { SS }
+          {
+            \@@_sm_gap:
+            \fp_compare:nNnF \l_@@_ms_fp > \l_@@_rl_tol_fp
+              { \bool_set_false:N \l_@@_rl_bool }
+            \@@_sm_touch:
+          }
+      }
+      { \@@_bad:nn { objects } { line-and-circle } }
+  }
+\cs_new_protected:Npn \@@_sm_touch:
+  {
+    \fp_set:Nn \l_@@_rl_fp
+      {
+        min ( abs ( \l_@@_ms_fp - \l_@@_sm_a_fp - \l_@@_sm_b_fp ) ,
+          abs ( \l_@@_ms_fp - abs ( \l_@@_sm_a_fp - \l_@@_sm_b_fp ) ) )
+      }
+  }
+\cs_new_protected:Npn \@@_sm_inside:
+  {
+    \@@_sm_pair:
+    \str_if_eq:VnTF \l_@@_ms_types_tl { PS }
+      {
+        \fp_set:Nn \l_@@_rl_fp
+          { \@@_s_dist:nn { a } { b } - \l_@@_sm_b_fp }
+        \str_if_eq:eeT { \tc_object_item:n { strict } } { true }
+          {
+            \fp_compare:nNnF \l_@@_rl_fp < { - \l_@@_rl_tol_fp }
+              { \bool_set_false:N \l_@@_rl_bool }
+          }
+      }
+      { \@@_bad:nn { objects } { point-and-region } }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

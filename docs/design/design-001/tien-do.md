@@ -7,8 +7,8 @@ Chỉ gồm đối tượng đã bắt đầu làm; đối tượng khác chưa 
 
 | Nhóm | Đã có | Chưa có |
 | :--- | :--- | :--- |
-| Kiểu nhập (19/21) | `coords`, `polar`, `midpoint`, `centroid`, `divide`, `parallelogram`, `foot`, `intersection`, `on-object`, `weights`, `triangle-point`, `conjugate`, `harmonic`, `pole`, `similarity-center`, `arc-midpoint`, `random`, `random-in`, `random-box` | `cylindrical`, `spherical` |
-| Trường kết quả (5/6) | `x`, `y`, `coords`, `barycentric`, `trilinear` | `z` |
+| Kiểu nhập (21/21) | `coords`, `polar`, `cylindrical`, `spherical`, `midpoint`, `centroid`, `divide`, `parallelogram`, `foot`, `intersection`, `on-object`, `weights`, `triangle-point`, `conjugate`, `harmonic`, `pole`, `similarity-center`, `arc-midpoint`, `random`, `random-in`, `random-box` | không |
+| Trường kết quả (6/6) | `x`, `y`, `z`, `coords`, `barycentric`, `trilinear` | không |
 | Giá trị của `within` (3/3) | `line`, `ray`, `segment` | không |
 | Giá trị của `system` (2/2) | `barycentric`, `trilinear` | không |
 | Giá trị của `conjugate` (3/3) | `isogonal`, `isotomic`, `cyclocevian` | không |
@@ -20,7 +20,7 @@ Chỉ gồm đối tượng đã bắt đầu làm; đối tượng khác chưa 
 
 | Nhóm | Đã có | Chưa có |
 | :--- | :--- | :--- |
-| Kiểu nhập (15/17) | `points`, `equation`, `parallel`, `perpendicular`, `slope`, `angle`, `direction`, `bisector`, `perpendicular-bisector`, `tangent`, `chord`, `radical-axis`, `polar`, `isogonal`, `triangle-line` | `common-perpendicular`, `planes` |
+| Kiểu nhập (17/17) | `points`, `equation`, `parallel`, `perpendicular`, `slope`, `angle`, `direction`, `bisector`, `perpendicular-bisector`, `common-perpendicular`, `tangent`, `chord`, `radical-axis`, `polar`, `planes`, `isogonal`, `triangle-line` | không |
 | Trường kết quả (9/9) | `a`, `b`, `c`, `slope`, `angle`, `direction`, `length`, `midpoint`, `contacts` | không |
 | Giá trị của `side` (2/2) | `internal`, `external` | không |
 | Giá trị của `which` (15/15) | `euler`, `simson`, `steiner`, `lemoine`, `orthic`, `droz-farny`, `trilinear-polar`, `altitude`, `median`, `internal-bisector`, `external-bisector`, `symmedian`, `splitter`, `cleaver`, `external-bisector-axis` | không |
@@ -48,7 +48,7 @@ Chỉ gồm đối tượng đã bắt đầu làm; đối tượng khác chưa 
 
 | Nhóm | Đã có | Chưa có |
 | :--- | :--- | :--- |
-| Kiểu nhập (9/11) | `translation`, `rotation`, `line-reflection`, `point-reflection`, `glide-reflection`, `homothety`, `spiral`, `inversion`, `between` | `axis-rotation`, `plane-reflection` |
+| Kiểu nhập (11/11) | `translation`, `rotation`, `axis-rotation`, `line-reflection`, `plane-reflection`, `point-reflection`, `glide-reflection`, `homothety`, `spiral`, `inversion`, `between` | không |
 | Trường kết quả (5/5) | `image`, `matrix`, `center`, `angle`, `ratio` | không |
 
 ## `Geo…Mark`

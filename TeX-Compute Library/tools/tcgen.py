@@ -140,6 +140,7 @@ def render_entry_dtx(root, manifest, keys):
     doc_inputs.append(f"{name}-api.dtx")
     if has_draw:
         doc_inputs.append(f"{name}-draw.dtx")
+        doc_inputs += [f"{name}-draw-{part}.dtx" for part in manifest.get("shared-draw", [])]
         for spec in objects.values():
             if spec.get("draw"):
                 doc_inputs.append(f"{name}-draw-{spec['module']}.dtx")
@@ -586,6 +587,7 @@ def render_draw_dtx(manifest, root=None):
         lines.append("% Draw module added in R2-14.")
     else:
         lines.append(r"\tc_draw_load:")
+    lines += [rf"\file_input:n {{ {name}-draw-{part}.code.tex }}" for part in manifest.get("shared-draw", [])]
     for spec in objects.values():
         if spec.get("draw"):
             lines.append(rf"\file_input:n {{ {name}-draw-{spec['module']}.code.tex }}")

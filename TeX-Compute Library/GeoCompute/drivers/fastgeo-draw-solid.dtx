@@ -6,8 +6,6 @@
 %
 % \section{Drawing a Solid}
 %
-% \cs{GeoDrawSolid} draws a 2D projection sketch of the solid.
-%
 % \begin{function}{\fastgeo_solid_draw:}
 %   \begin{syntax}
 %     \cs{fastgeo_solid_draw:}
@@ -21,66 +19,320 @@
 %
 % \section{Drawing a Solid}
 %
+% An edge that has no visible face is dashed. The solid is convex, so a
+% face is visible if its outward normal vector goes to the viewer.
 %    \begin{macrocode}
 %<*code>
 %<@@=fastgeo>
-\fp_new:N \l_@@_sdr_r_fp
-\tl_new:N \l_@@_sdr_tl
+\cs_new_protected:Npn \@@_sw_vertices:
+  {
+    \seq_clear:N \l_@@_sq_seq
+    \@@_s_set:nnnn { w } { 0 } { 0 } { 0 }
+    \int_set:Nn \l_@@_so_n_int { \seq_count:N \l_@@_ob_seq / 3 }
+    \int_step_inline:nn { \l_@@_so_n_int }
+      {
+        \@@_s_take:nn { a } { 3 * ( ##1 - 1 ) }
+        \seq_put_right:Ne \l_@@_sq_seq { \@@_s_braces:n { a } }
+        \@@_s_each:nn { w } { ####1 { w } + ####1 { a } / \l_@@_so_n_int }
+      }
+  }
+\cs_new_protected:Npn \@@_sw_polyhedron:
+  {
+    \@@_sw_vertices:
+    \tl_clear:N \l_@@_sw_shown_tl
+    \seq_clear:N \l_@@_sw_edge_seq
+    \tl_map_function:NN \l_@@_sw_faces_tl \@@_sw_face:n
+    \seq_remove_duplicates:N \l_@@_sw_edge_seq
+    \seq_map_function:NN \l_@@_sw_edge_seq \@@_sw_edge:n
+    \int_step_function:nN { \l_@@_so_n_int } \@@_sw_vertex:n
+  }
+\cs_new_protected:Npn \@@_sw_face:n #1
+  {
+    \@@_so_load:n {#1}
+    \@@_s_each:nn { v } { ##1 { m } - ##1 { w } }
+    \fp_set:Nn \l_@@_sw_t_fp
+      {
+        \@@_s_dot:nn { n } { eye } * sign ( \@@_s_dot:nn { n } { v } )
+        / \@@_s_size:n { n }
+      }
+    \seq_set_from_clist:Nn \l_@@_sw_part_seq {#1}
+    \fp_compare:nNnTF \l_@@_sw_t_fp > { 1e-9 }
+      {
+        \@@_sw_face_fill:n {#1}
+        \@@_sw_edges:N \c_true_bool
+      }
+      { \@@_sw_edges:N \c_false_bool }
+  }
+\cs_new_protected:Npn \@@_sw_face_fill:n #1
+  {
+    \tc_key_get:nN { fill } \l_@@_view_name_tl
+    \bool_lazy_and:nnT
+      { ! \l_@@_sw_measure_bool }
+      { \str_if_eq_p:Vn \l_@@_view_name_tl { true } }
+      {
+        \@@_sw_path:n {#1}
+        \tc_draw_polygon:ne { plot.region } { \l_@@_sw_tl }
+      }
+  }
+% Each edge is written with the smaller number first.
+\cs_new_protected:Npn \@@_sw_edges:N #1
+  {
+    \int_step_inline:nn { \seq_count:N \l_@@_sw_part_seq }
+      {
+        \tl_set:Ne \l_@@_sw_tl
+          {
+            \exp_args:Nee \@@_sw_sorted:nn
+              { \seq_item:Nn \l_@@_sw_part_seq {##1} }
+              {
+                \seq_item:Nn \l_@@_sw_part_seq
+                  {
+                    \int_mod:nn {##1} { \seq_count:N \l_@@_sw_part_seq } + 1
+                  }
+              }
+          }
+        \seq_put_right:NV \l_@@_sw_edge_seq \l_@@_sw_tl
+        \bool_if:NT #1
+          { \tl_put_right:Ne \l_@@_sw_shown_tl { [ \l_@@_sw_tl ] } }
+      }
+  }
+\cs_new:Npn \@@_sw_sorted:nn #1#2
+  { \int_min:nn {#1} {#2} , \int_max:nn {#1} {#2} }
+\cs_new_protected:Npn \@@_sw_edge:n #1
+  {
+    \@@_sq_take:nn { a } { \clist_item:nn {#1} { 1 } }
+    \@@_sq_take:nn { b } { \clist_item:nn {#1} { 2 } }
+    \tl_if_in:NnTF \l_@@_sw_shown_tl { [ #1 ] }
+      { \@@_sw_segment:nnn { curve } { a } { b } }
+      { \@@_sw_segment:nnn { plot.asymptote } { a } { b } }
+  }
+% A letter stands on the line from the middle of the solid.
+\cs_new_protected:Npn \@@_sw_vertex:n #1
+  {
+    \@@_sq_take:nn { a } {#1}
+    \@@_sw_dot:n { a }
+    \fp_set:Nn \l_@@_view_ux_fp { \@@_sw_x:n { a } - \@@_sw_x:n { w } }
+    \fp_set:Nn \l_@@_view_uy_fp { \@@_sw_y:n { a } - \@@_sw_y:n { w } }
+    \fp_set:Nn \l_@@_sw_t_fp
+      {
+        max ( 1e-6 , sqrt ( \l_@@_view_ux_fp ^ 2
+          + \l_@@_view_uy_fp ^ 2 ) )
+      }
+    \@@_sw_name:nnnnn { #1 - 1 } { a }
+      { \l_@@_view_ux_fp / \l_@@_sw_t_fp }
+      { \l_@@_view_uy_fp / \l_@@_sw_t_fp }
+      { \tc_draw_if_figure:F { \int_to_Alph:n {#1} } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Cones and cylinders}
+%
+% The base lies in the plane of |ea| and |eb|, and |eb| goes to the
+% viewer. The side is visible where the sine of the angle is above the
+% limit |a|; at the limit itself the side has its contour.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_sw_round:
+  {
+    \fp_set:Nn \l_@@_sw_r_fp { \@@_on:n { 7 } }
+    \@@_s_take:nn { o } { 0 }
+    \@@_s_take:nn { h } { 3 }
+    \@@_s_each:nn { w } { ##1 { h } - ##1 { o } }
+    \@@_sw_round_basis:
+    \fp_set:Nn \l_@@_sw_b_fp { \@@_s_dot:nn { ec } { eye } }
+    \fp_zero:N \l_@@_sw_a_fp
+    \str_if_eq:VnT \l_@@_ob_type_tl { Cone }
+      {
+        \fp_set:Nn \l_@@_sw_a_fp
+          {
+            - \l_@@_sw_r_fp * \l_@@_sw_b_fp / \@@_s_size:n { w }
+            / max ( 1e-9 , \@@_s_dot:nn { eb } { eye } )
+          }
+      }
+    \fp_compare:nNnTF { abs ( \l_@@_sw_a_fp ) } < { 1 }
+      {
+        \fp_set:Nn \l_@@_sw_a_fp { asind ( \l_@@_sw_a_fp ) }
+        \@@_sw_round_side:
+      }
+      { \@@_sw_arc:nnnn { curve } { o } { 0 } { 360 } }
+    \@@_sw_round_top:
+    \@@_sw_dot:n { o }
+  }
+\cs_new_protected:Npn \@@_sw_round_basis:
+  {
+    \@@_sw_basis:n { w }
+    \@@_s_cross:nnn { na } { eye } { ec }
+    \fp_compare:nNnT { \@@_s_size:n { na } } > { 1e-9 }
+      {
+        \@@_s_unit:n { na }
+        \@@_s_each:nn { ea } { - ##1 { na } }
+        \@@_s_cross:nnn { eb } { ec } { ea }
+      }
+  }
+% The far part of the edge of the base is hidden if the base is.
+\cs_new_protected:Npn \@@_sw_round_side:
+  {
+    \fp_set:Nn \l_@@_sp_k_fp { 180 - \l_@@_sw_a_fp }
+    \@@_sw_arc:nnnn { curve } { o } { \l_@@_sw_a_fp } { \l_@@_sp_k_fp }
+    \fp_compare:nNnTF \l_@@_sw_b_fp > { -1e-9 }
+      {
+        \@@_sw_arc:nnnn { plot.asymptote } { o } { \l_@@_sp_k_fp }
+          { \l_@@_sw_a_fp + 360 }
+      }
+      {
+        \@@_sw_arc:nnnn { curve } { o } { \l_@@_sp_k_fp }
+          { \l_@@_sw_a_fp + 360 }
+      }
+    \@@_sw_generator:n { \l_@@_sw_a_fp }
+    \@@_sw_generator:n { \l_@@_sp_k_fp }
+  }
+\cs_new_protected:Npn \@@_sw_generator:n #1
+  {
+    \@@_s_each:nn { v }
+      {
+        \l_@@_sw_r_fp * ( cosd ( #1 ) * ##1 { ea }
+          + sind ( #1 ) * ##1 { eb } )
+      }
+    \@@_s_each:nn { a } { ##1 { o } + ##1 { v } }
+    \str_if_eq:VnTF \l_@@_ob_type_tl { Cone }
+      { \@@_s_copy:nn { b } { h } }
+      { \@@_s_each:nn { b } { ##1 { h } + ##1 { v } } }
+    \@@_sw_segment:nnn { curve } { a } { b }
+  }
+\cs_new_protected:Npn \@@_sw_round_top:
+  {
+    \str_if_eq:VnTF \l_@@_ob_type_tl { Cylinder }
+      {
+        \@@_sw_arc:nnnn { curve } { h } { 0 } { 180 }
+        \fp_compare:nNnTF \l_@@_sw_b_fp > { -1e-9 }
+          { \@@_sw_arc:nnnn { curve } { h } { 180 } { 360 } }
+          { \@@_sw_arc:nnnn { plot.asymptote } { h } { 180 } { 360 } }
+        \@@_sw_dot:n { h }
+      }
+      { \@@_sw_dot:n { h } }
+    \bool_if:NF \l_@@_view_bare_bool
+      {
+        \@@_s_each:nn { a } { ##1 { o } + \l_@@_sw_r_fp * ##1 { ea } }
+        \@@_sw_segment:nnn { plot.asymptote } { o } { h }
+        \@@_sw_segment:nnn { plot.asymptote } { o } { a }
+      }
+  }
+\cs_new_protected:Npn \@@_sw_round_labels:
+  {
+    \bool_if:NT \l_@@_view_label_bool
+      {
+        \@@_sw_name:nnnnn { 0 } { o } { 0 } { -0.8 }
+          { \tc_draw_if_figure:F { O } }
+        \@@_sw_name:nnnnn { 1 } { h } { 0 } { 0.8 }
+          {
+            \tc_draw_if_figure:F
+              { \str_if_eq:VnTF \l_@@_ob_type_tl { Cone } { S } { O ' } }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Solids and images}
+%
+%    \begin{macrocode}
 \cs_new_protected:Npn \fastgeo_solid_draw:
   {
-    \tl_set:Ne \l_@@_sdr_tl { \tc_object_item:n { radius } }
-    \tl_if_blank:VT \l_@@_sdr_tl { \tl_set:Nn \l_@@_sdr_tl { 1 } }
-    \fp_set:Nn \l_@@_sdr_r_fp { \l_@@_sdr_tl }
-    \fp_set:Nn \l_@@_view_xb_fp
-      { \l_@@_sdr_r_fp > 0 ? 1.15 * \l_@@_sdr_r_fp : 1 }
-    \fp_set:Nn \l_@@_view_u_fp { 0.1 * \l_@@_view_xb_fp }
-    \tc_draw_begin:e
-      {
-        \fp_eval:n { - \l_@@_view_xb_fp } , \fp_use:N \l_@@_view_xb_fp ,
-        \fp_eval:n { - \l_@@_view_xb_fp } , \fp_use:N \l_@@_view_xb_fp
-      }
-    \tc_draw_circle:nne { curve } { (0,0) } { \fp_use:N \l_@@_sdr_r_fp }
-    \@@_sdr_half:nn { 0 } { 180 }
-    \tc_draw_path:ne { plot.asymptote } { \l_@@_sdr_tl }
-    \@@_sdr_half:nn { 180 } { 360 }
-    \tc_draw_path:ne { curve } { \l_@@_sdr_tl }
-    \tc_draw_segment:nne { line } { (0,0) }
-      { ( \fp_use:N \l_@@_sdr_r_fp , 0 ) }
-    \@@_view_dot:nn { 0 } { 0 }
-    \@@_view_tag:nnnne { \l_@@_sdr_r_fp / 2 } { 0 } { 0 } { 0.8 }
-      { $ R = \@@_num:n { \l_@@_sdr_r_fp } $ }
-    \@@_sdr_centre:
-    \@@_view_tag:nnnne { 0 } { 0 } { 0 } { - 1 }
-      { $ I \exp_not:V \l_@@_sdr_tl $ }
-    \tc_draw_end:
+    \@@_view_setup:
+    \@@_view_self:
+    \tl_set:Ne \l_@@_sw_faces_tl { \tc_object_item:n { _faces } }
+    \@@_sw_run:n { \@@_sw_show: }
   }
-% One half of the equator, seen as an ellipse.
-\cs_new_protected:Npn \@@_sdr_half:nn #1#2
+% Whatever object was read.
+\cs_new_protected:Npn \@@_sw_show:
   {
-    \tl_clear:N \l_@@_sdr_tl
-    \int_step_function:nnnN {#1} { 5 } {#2} \@@_sdr_add:n
-  }
-\cs_new_protected:Npn \@@_sdr_add:n #1
-  {
-    \tl_put_right:Ne \l_@@_sdr_tl
+    \str_case:Vn \l_@@_ob_type_tl
       {
-        \@@_pair:nn { \l_@@_sdr_r_fp * cosd ( #1 ) }
-          { 0.3 * \l_@@_sdr_r_fp * sind ( #1 ) }
-        ;
+        { Solid } { \@@_sw_polyhedron: }
+        { Cone } { \@@_sw_round: \@@_sw_round_labels: }
+        { Cylinder } { \@@_sw_round: \@@_sw_round_labels: }
+        { Sphere }
+          {
+            \@@_sw_sphere:
+            \@@_sw_dot:n { o }
+            \@@_sw_name:nnnnn { 0 } { o } { 0 } { -1 } { }
+          }
+        { SpacePoint }
+          {
+            \@@_s_take:nn { a } { 0 }
+            \@@_sw_dot:n { a }
+            \@@_sw_name:nnnnn { 0 } { a } { 0.5 } { 0.8 } { \@@_sw_own: }
+          }
+        { SpaceLine }
+          {
+            \int_set:Nn \l_@@_sp_k_int { \seq_item:Nn \l_@@_ob_seq { 7 } }
+            \@@_sw_line_ends:
+            \@@_sw_beyond:nn { -0.3 } { 1.3 }
+          }
+        { SpaceFace } { \@@_sw_vertices: \@@_sw_face_show: }
+        { Plane }
+          { \@@_sw_patch: \@@_sw_patch_fill: \@@_sw_patch_edge: }
       }
   }
-% The centre as it was given.
-\cs_new_protected:Npn \@@_sdr_centre:
+\tl_new:N \l_@@_sw_own_tl
+\cs_new:Npn \@@_sw_own: { \tc_draw_if_figure:F { \l_@@_sw_own_tl } }
+\cs_new_protected:Npn \@@_sw_face_show:
   {
-    \tl_set:Ne \l_@@_sdr_tl { \tc_object_item:n { center-3d } }
-    \tl_set:Ne \l_@@_sdr_tl { \tl_to_str:V \l_@@_sdr_tl }
-    \regex_replace_all:nnN { [\{\}\s] } { } \l_@@_sdr_tl
-    \tl_if_empty:NF \l_@@_sdr_tl
+    \@@_sw_patch_edge:
+    \int_step_function:nN { \l_@@_so_n_int } \@@_sw_vertex:n
+  }
+% The object, then its image, and the axis or the centre.
+\cs_new_protected:Npn \@@_sw_transform:
+  {
+    \@@_view_setup:
+    \seq_clear:N \l_@@_view_label_seq
+    \tl_set:Ne \l_@@_sw_faces_tl { \tc_object_item:n { _faces-image } }
+    \@@_sw_run:n
       {
-        \regex_replace_all:nnN { , } { ,\c{,} } \l_@@_sdr_tl
-        \tl_put_left:Nn \l_@@_sdr_tl { ( }
-        \tl_put_right:Nn \l_@@_sdr_tl { ) }
+        \@@_sw_guide:
+        \@@_sp_arg:nn { object } { }
+        \tl_set:Nn \l_@@_sw_own_tl { M }
+        \@@_sw_show:
+        \tl_set:Ne \l_@@_ob_names_tl
+          { \tc_object_item:n { _names-image } }
+        \tl_set:Ne \l_@@_ob_tl { \tc_object_item:n { _geom-image } }
+        \@@_ob_take:V \l_@@_ob_tl
+        \tl_set:Nn \l_@@_sw_own_tl { M ' }
+        \@@_sw_show:
       }
+  }
+\cs_new_protected:Npn \@@_sw_guide:
+  {
+    \bool_if:NF \l_@@_view_bare_bool
+      {
+        \str_case:en { \tc_object_form: }
+          {
+            { axis-rotation } { \@@_sw_guide_axis: }
+            { line-reflection } { \@@_sw_guide_axis: }
+            { homothety } { \@@_sw_guide_centre: }
+            { point-reflection } { \@@_sw_guide_centre: }
+            { plane-reflection }
+              {
+                \@@_sp_arg:nn { plane } { Plane }
+                \@@_sw_reach:
+                \@@_sw_patch:
+                \@@_sw_patch_fill:
+                \@@_sw_patch_edge:
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_sw_guide_axis:
+  {
+    \@@_sp_arg:nn { axis } { SpaceLine }
+    \int_set:Nn \l_@@_sp_k_int { \seq_item:Nn \l_@@_ob_seq { 7 } }
+    \@@_sw_line_ends:
+    \@@_s_each:nn { c } { ##1 { a } - 0.3 * ##1 { u } }
+    \@@_s_each:nn { d } { ##1 { a } + 1.3 * ##1 { u } }
+    \@@_sw_segment:nnn { plot.asymptote } { c } { d }
+  }
+\cs_new_protected:Npn \@@_sw_guide_centre:
+  {
+    \@@_sp_arg_point:nn { center } { a }
+    \@@_sw_dot:n { a }
+    \@@_sw_name:nnnnn { 0 } { a } { 0.5 } { -0.8 } { I }
   }
 %</code>
 %    \end{macrocode}

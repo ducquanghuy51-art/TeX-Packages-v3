@@ -37,6 +37,10 @@
 \cs_new_protected:Npn \fastgeo_measure_define: { \tc_object_copy: }
 \cs_new_protected:Npn \fastgeo_measure_solve:
   {
+    \@@_sp_if_any:nTF { objects } { \@@_sm_solve: } { \@@_ms_solve: }
+  }
+\cs_new_protected:Npn \@@_ms_solve:
+  {
     \@@_arg_objects:n { objects }
     \tc_object_if_ok:T
       {
@@ -317,9 +321,14 @@
 \cs_new_protected:Npn \@@_ms_tangent:
   {
     \@@_ms_power:
+    \@@_ms_root:n { \l_@@_ca_r_fp }
+  }
+% The tangent has a length if the power is not negative.
+\cs_new_protected:Npn \@@_ms_root:n #1
+  {
     \tc_object_if_ok:T
       {
-        \fp_compare:nNnTF \l_@@_ms_fp < { -1e-9 * \l_@@_ca_r_fp ^ 2 }
+        \fp_compare:nNnTF \l_@@_ms_fp < { -1e-9 * #1 ^ 2 }
           {
             \tc_object_fail:ne { no-solution }
               { \tc_object_item:n { objects } }

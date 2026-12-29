@@ -45,6 +45,17 @@
 \cs_new_protected:Npn \fastgeo_transform_define: { \tc_object_copy: }
 \cs_new_protected:Npn \fastgeo_transform_solve:
   {
+    \bool_lazy_or:nnTF
+      { \str_if_eq_p:ee { \tc_object_form: } { axis-rotation } }
+      { \str_if_eq_p:ee { \tc_object_form: } { plane-reflection } }
+      { \@@_st_solve: }
+      {
+        \@@_sp_if_any:VTF \c_@@_sp_transform_clist
+          { \@@_st_solve: } { \@@_tf_solve: }
+      }
+  }
+\cs_new_protected:Npn \@@_tf_solve:
+  {
     \fp_zero:N \l_@@_tf_cx_fp
     \fp_zero:N \l_@@_tf_cy_fp
     \fp_zero:N \l_@@_tf_vx_fp

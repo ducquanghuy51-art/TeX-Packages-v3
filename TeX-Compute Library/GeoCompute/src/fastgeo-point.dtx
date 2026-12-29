@@ -44,6 +44,11 @@
 \cs_new_protected:Npn \fastgeo_point_define: { \tc_object_copy: }
 \cs_new_protected:Npn \fastgeo_point_solve:
   {
+    \@@_sp_if_any:VTF \c_@@_sp_point_clist
+      { \@@_sp_point: } { \@@_pt_solve: }
+  }
+\cs_new_protected:Npn \@@_pt_solve:
+  {
     \str_case:enF { \tc_object_form: }
       {
         { coords } { \@@_pt_few:nn { coords } { 1 } }
@@ -425,6 +430,7 @@
       }
     \tc_object_put:ne { x } { \@@_num:n { \l_@@_pt_x_fp } }
     \tc_object_put:ne { y } { \@@_num:n { \l_@@_pt_y_fp } }
+    \tc_object_put:nn { z } { undefined }
     \@@_pt_systems:
     \tc_object_put:ne { _geom }
       { { Point } { \fp_use:N \l_@@_pt_x_fp } { \fp_use:N \l_@@_pt_y_fp } }

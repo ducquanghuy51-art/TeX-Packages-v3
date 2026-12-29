@@ -139,9 +139,33 @@ SC["fastgeo", "Geo", "Mark"] = [
     ("Hai đoạn bằng nhau", "kind=equal, segments={M-N, P-Q}, count=2", [S((0, 0), (3, 0)), S((0, 2), (0, 5))], "",
      "".join(rf"\GeoSolvePoint{{id={n}, coords={{{c}}}}}" for n, c in [("M", "(0, 0)"), ("N", "(3, 0)"), ("P", "(0, 2)"), ("Q", "(0, 5)")])),
     ("Độ dài 5 của đoạn (0;0)-(3;4)", "kind=length, points={(0, 0), (3, 4)}", [S((0, 0), (3, 4)), N(5)])]
-SC["fastgeo", "Geo", "Solid"] = [
-    (f"Mặt cầu tâm ({c}), R={r}", f"center-3d={{{{{c}}}}}, radius={r}", [C(None, None, r), T(f"{r}")])
+SC["fastgeo", "Geo", "Sphere"] = [
+    (f"Mặt cầu tâm ({c}), R={r}", f"center={{({c})}}, radius={r}", [C(None, None, r), T(f"{r}")])
     for c, r in [("0, 0, 0", 2.5), ("1, -2, 3", 4), ("-1, 1, 0", 1.2), ("0, 0, 5", 6)]]
+def _s3(x, y, z):
+    """Chiếu vuông góc: mắt ở góc 30 độ quanh Oz, sin của góc nâng bằng 0,3."""
+    return -x / 2 + y * 3**.5 / 2, -.3 * (x * 3**.5 / 2 + y / 2) + z * .91**.5
+def _e3(*edges): return [S(_s3(*a), _s3(*b)) for a, b in edges]
+def _box(a, b, c):
+    q = [(0, 0), (a, 0), (a, b), (0, b)]
+    return [e for i in range(4) for e in (((*q[i], 0), (*q[(i + 1) % 4], 0)), ((*q[i], c), (*q[(i + 1) % 4], c)), ((*q[i], 0), (*q[i], c)))]
+SC["fastgeo", "Geo", "Plane"] = [
+    ("x/3 + y/4 + z/2 = 1 theo ba điểm trên trục", "points={(3, 0, 0), (0, 4, 0), (0, 0, 2)}", _e3(((3, 0, 0), (0, 4, 0)), ((0, 4, 0), (0, 0, 2)), ((0, 0, 2), (3, 0, 0)))),
+    ("Mặt z = 2, song song với Oxy", "eq={z = 2}", _e3(((2, 2, 2), (-2, 2, 2)), ((-2, -2, 2), (2, -2, 2)))),
+    ("Trung trực của (1;0;0) và (3;2;2)", "midperp-of={(1, 0, 0), (3, 2, 2)}", _e3(((4, 0, 0), (0, 4, 0)), ((0, 4, 0), (0, 0, 4))))]
+SC["fastgeo", "Geo", "Solid"] = [
+    ("Hình hộp chữ nhật 3, 4, 2", "kind=box, sizes={3, 4, 2}", _e3(*_box(3, 4, 2))),
+    ("Tứ diện vuông S.ABC", "kind=tetrahedron, points={S = (0, 0, 4), A = (0, 0, 0), B = (3, 0, 0), C = (0, 4, 0)}", _e3(((0, 0, 4), (0, 0, 0)), ((0, 0, 4), (3, 0, 0)), ((0, 0, 4), (0, 4, 0)), ((3, 0, 0), (0, 4, 0))) + [T("S"), T("A"), T("B"), T("C")]),
+    ("Chóp tứ giác đều, đáy cạnh 4, cao 5", "kind=pyramid, base={A = (0, 0, 0), B = (4, 0, 0), C = (4, 4, 0), D = (0, 4, 0)}, apex={S = (2, 2, 5)}", _e3(((2, 2, 5), (0, 0, 0)), ((2, 2, 5), (4, 0, 0)), ((2, 2, 5), (4, 4, 0)), ((2, 2, 5), (0, 4, 0))) + [T("S"), T("D")]),
+    ("Lăng trụ tam giác cao 4", "kind=prism, base={A = (0, 0, 0), B = (3, 0, 0), C = (0, 3, 0)}, height=4", _e3(((0, 0, 0), (0, 0, 4)), ((3, 0, 0), (3, 0, 4)), ((0, 3, 0), (0, 3, 4)), ((3, 0, 4), (0, 3, 4)))),
+    ("Hình nón bán kính 2, cao 4", "kind=cone, center={(0, 0, 0)}, radius=2, height=4", [P(0, 0), P(*_s3(0, 0, 4)), T("S"), T("O")]),
+    ("Hình trụ bán kính 2, cao 3", "kind=cylinder, center={(0, 0, 0)}, radius=2, height=3", _e3(((1, -(3**.5), 0), (1, -(3**.5), 3)), ((-1, 3**.5, 0), (-1, 3**.5, 3))) + [T("O")])]
+SC["fastgeo", "Geo", "Point"] += [
+    ("Điểm (2;3;4) trong không gian", "coords={(2, 3, 4)}", [P(*_s3(2, 3, 4))] + _e3(((2, 3, 4), (2, 3, 0)), ((2, 3, 0), (2, 0, 0)), ((2, 3, 0), (0, 3, 0))))]
+SC["fastgeo", "Geo", "Line"] += [
+    ("Đoạn (1;0;2)-(3;3;0) trong không gian", "points={A = (1, 0, 2), B = (3, 3, 0)}, extent=segment", _e3(((1, 0, 2), (3, 3, 0))) + [T("A"), T("B")])]
+SC["fastgeo", "Geo", "Transform"] += [
+    ("Đối xứng (1;2;3) qua mặt z = 0", "kind=plane-reflection, object={(1, 2, 3)}, plane={z = 0}", [P(*_s3(1, 2, 3)), P(*_s3(1, 2, -3))])]
 # ---------------------------------------------------------------- GraphCompute
 def _gr(cap, v, e, d=False):
     return (cap, f"vertices={{{v}}}, edges={{{', '.join(e.split())}}}" + (", directed=true" if d else ""), [G(e, d)])

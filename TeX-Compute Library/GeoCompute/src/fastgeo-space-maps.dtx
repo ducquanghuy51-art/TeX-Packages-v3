@@ -1,0 +1,223 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Transformations in space}
+%
+% The kinds of \cs{GeoSolveTransform} that also work in space, and the ones
+% that only work there.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Transformations in space}
+%
+% The map takes $p$ to $c+w+\alpha v+\beta(k\times v)+\gamma(k\cdot v)k$
+% with $v=p-c$ and a unit vector $k$.
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+\clist_map_inline:nn { ctr , axis , way }
+  {
+    \fp_new:c { l_@@_sv_ #1 _x_fp }
+    \fp_new:c { l_@@_sv_ #1 _y_fp }
+    \fp_new:c { l_@@_sv_ #1 _z_fp }
+  }
+\clist_map_inline:nn { a , b , c }
+  { \fp_new:c { l_@@_st_ #1 _fp } }
+\seq_new:N \l_@@_st_seq
+\tl_new:N \l_@@_st_tl
+\clist_const:Nn \c_@@_sp_transform_clist { object , vector , center , axis }
+\cs_new_protected:Npn \@@_st_solve:
+  {
+    \@@_s_set:nnnn { ctr } { 0 } { 0 } { 0 }
+    \@@_s_set:nnnn { way } { 0 } { 0 } { 0 }
+    \@@_s_set:nnnn { axis } { 0 } { 0 } { 1 }
+    \@@_st_numbers:nnn { 1 } { 0 } { 0 }
+    \str_case:enF { \tc_object_form: }
+      {
+        { translation } { \@@_sp_vector:nn { vector } { way } }
+        { homothety }
+          {
+            \@@_tf_ratio:
+            \@@_st_numbers:nnn { \l_@@_tf_n_fp } { 0 } { 0 }
+            \@@_sp_arg_point:nn { center } { ctr }
+          }
+        { point-reflection }
+          {
+            \@@_st_numbers:nnn { -1 } { 0 } { 0 }
+            \@@_sp_arg_point:nn { center } { ctr }
+          }
+        { line-reflection }
+          { \@@_st_numbers:nnn { -1 } { 0 } { 2 } \@@_st_axis: }
+        { axis-rotation }
+          {
+            \@@_tf_angle:
+            \@@_st_numbers:nnn { cosd ( \l_@@_tf_t_fp ) }
+              { sind ( \l_@@_tf_t_fp ) } { 1 - cosd ( \l_@@_tf_t_fp ) }
+            \@@_st_axis:
+          }
+        { plane-reflection }
+          { \@@_st_numbers:nnn { 1 } { 0 } { -2 } \@@_st_plane: }
+      }
+      { \tc_object_fail:nn { not-in-space } { \tc_object_form: } }
+    \@@_sp_arg:nn { object } { }
+    \tc_object_if_ok:T { \@@_st_values: \@@_st_apply: }
+  }
+\cs_new_protected:Npn \@@_st_numbers:nnn #1#2#3
+  {
+    \fp_set:Nn \l_@@_st_a_fp {#1}
+    \fp_set:Nn \l_@@_st_b_fp {#2}
+    \fp_set:Nn \l_@@_st_c_fp {#3}
+  }
+\cs_new_protected:Npn \@@_st_axis:
+  {
+    \@@_sp_arg:nn { axis } { SpaceLine }
+    \tc_object_if_ok:T
+      {
+        \@@_sp_direction:n { axis }
+        \@@_s_unit:n { axis }
+        \@@_s_copy:nn { ctr } { p }
+      }
+  }
+\cs_new_protected:Npn \@@_st_plane:
+  {
+    \@@_sp_arg:nn { plane } { Plane }
+    \tc_object_if_ok:T
+      {
+        \@@_s_take:nn { axis } { 0 }
+        \@@_s_unit:n { axis }
+        \@@_s_take:nn { ctr } { 4 }
+      }
+  }
+% The linear part turns |#1| into |#2|; the whole map as well.
+\cs_new_protected:Npn \@@_st_turn:nn #1#2
+  {
+    \@@_s_copy:nn { v } {#1}
+    \@@_s_cross:nnn { r } { axis } { v }
+    \fp_set:Nn \l_@@_sp_t_fp
+      { \l_@@_st_c_fp * \@@_s_dot:nn { axis } { v } }
+    \@@_s_each:nn {#2}
+      {
+        \l_@@_st_a_fp * ##1 { v } + \l_@@_st_b_fp * ##1 { r }
+        + \l_@@_sp_t_fp * ##1 { axis }
+      }
+  }
+\cs_new_protected:Npn \@@_st_move:nn #1#2
+  {
+    \@@_s_each:nn { u } { ##1 {#1} - ##1 { ctr } }
+    \@@_st_turn:nn { u } {#2}
+    \@@_s_each:nn {#2} { ##1 {#2} + ##1 { ctr } + ##1 { way } }
+  }
+% The matrix is written row by row. The scale is that of the axis, and its
+% sign tells if the map turns space over.
+\cs_new_protected:Npn \@@_st_values:
+  {
+    \@@_s_set:nnnn { e } { 1 } { 0 } { 0 } \@@_st_turn:nn { e } { a }
+    \@@_s_set:nnnn { e } { 0 } { 1 } { 0 } \@@_st_turn:nn { e } { b }
+    \@@_s_set:nnnn { e } { 0 } { 0 } { 1 } \@@_st_turn:nn { e } { c }
+    \tc_object_put:ne { matrix }
+      {
+        \@@_st_row:N \@@_sx:n , \@@_st_row:N \@@_sy:n , \@@_st_row:N \@@_sz:n
+      }
+    \str_if_eq:eeTF { \tc_object_item:n { center } } { }
+      { \tc_object_put:nn { center } { undefined } }
+      { \@@_s_put:nn { center } { ctr } }
+    \fp_set:Nn \l_@@_tf_n_fp { \l_@@_st_a_fp + \l_@@_st_c_fp }
+    \tc_object_put:ne { ratio } { \@@_num:n { abs ( \l_@@_tf_n_fp ) } }
+    \tc_object_put:ne { angle }
+      {
+        \fp_compare:nNnTF \l_@@_tf_n_fp > { 0 }
+          {
+            \@@_num:n
+              { atand ( round ( \l_@@_st_b_fp , 14 ) + 0 , \l_@@_st_a_fp ) }
+          }
+          { undefined }
+      }
+    \tc_object_put:nn { _space } { true }
+  }
+\cs_new:Npn \@@_st_row:N #1
+  {
+    \@@_num:n { #1 { a } } , \@@_num:n { #1 { b } } , \@@_num:n { #1 { c } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Images}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_st_apply:
+  {
+    \@@_tf_primes:
+    \tc_object_put:nV { _names-image } \l_@@_tf_names_tl
+    \str_case:VnF \l_@@_ob_type_tl
+      {
+        { SpacePoint } { \@@_st_points:n { 1 } }
+        { SpaceLine }
+          {
+            \@@_st_points:n { 2 }
+            \tl_put_right:Ne \l_@@_st_tl { { \seq_item:Nn \l_@@_ob_seq { 7 } } }
+          }
+        { SpaceFace } { \@@_st_all: }
+        { Solid }
+          {
+            \@@_st_all:
+            \tc_object_put:ne { _faces-image }
+              { \exp_args:Ne \@@_st_faces:n { \tc_object_item:n { object } } }
+          }
+        { Cone } { \@@_st_points:n { 2 } \@@_st_radius:n { 7 } }
+        { Cylinder } { \@@_st_points:n { 2 } \@@_st_radius:n { 7 } }
+        { Sphere } { \@@_st_sphere: }
+        { Plane } { \@@_st_plane_image: }
+      }
+      { \@@_bad:nn { object } { spacepoint } }
+    \tc_object_if_ok:T
+      { \tc_object_put:nV { _geom-image } \l_@@_st_tl }
+  }
+% The faces of a solid are only known by its name.
+\cs_new:Npn \@@_st_faces:n #1
+  { \tc_store_item:nn { \tl_trim_spaces:n {#1} } { _faces } }
+\cs_new_protected:Npn \@@_st_all:
+  { \@@_st_points:n { \seq_count:N \l_@@_ob_seq / 3 } }
+\cs_new_protected:Npn \@@_st_points:n #1
+  {
+    \seq_clear:N \l_@@_st_seq
+    \tl_set:Ne \l_@@_st_tl { { \exp_not:V \l_@@_ob_type_tl } }
+    \int_step_inline:nn {#1}
+      {
+        \@@_s_take:nn { a } { 3 * ( ##1 - 1 ) }
+        \@@_st_move:nn { a } { b }
+        \seq_put_right:Ne \l_@@_st_seq { \@@_s_triple:n { b } }
+        \tl_put_right:Ne \l_@@_st_tl { \@@_s_braces:n { b } }
+      }
+    \tc_object_put:ne { image } { \seq_use:Nn \l_@@_st_seq { , } }
+  }
+\cs_new_protected:Npn \@@_st_radius:n #1
+  {
+    \tl_put_right:Ne \l_@@_st_tl
+      { { \fp_eval:n { \@@_on:n {#1} * abs ( \l_@@_tf_n_fp ) } } }
+  }
+\cs_new_protected:Npn \@@_st_sphere:
+  {
+    \@@_st_points:n { 1 }
+    \@@_st_radius:n { 4 }
+    \fp_set:Nn \l_@@_sp_r_fp { \@@_on:n { 4 } * abs ( \l_@@_tf_n_fp ) }
+    \@@_s_copy:nn { o } { b }
+    \tc_object_put:ne { image } { \@@_sr_text: }
+  }
+\cs_new_protected:Npn \@@_st_plane_image:
+  {
+    \@@_s_take:nn { a } { 4 }
+    \@@_st_move:nn { a } { m }
+    \@@_s_take:nn { a } { 0 }
+    \@@_st_turn:nn { a } { n }
+    \@@_pl_text:
+    \tc_object_put:nV { image } \l_@@_cq_tl
+    \tl_set:Ne \l_@@_st_tl { \@@_pl_geom: }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

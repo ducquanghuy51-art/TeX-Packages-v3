@@ -1,0 +1,26 @@
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage[draw]{fastgeo}
+\ExplSyntaxOn
+\tc_draw_trace:n { on }
+\ExplSyntaxOff
+\GeoSetup{ locale = en }
+\begin{document}
+\START
+\TEST{Transform drawings in space}{\par
+  \GeoDrawTransform{kind=plane-reflection, object={(1, 2, 3)}, plane={z = 0}}\par
+  \GeoDrawTransform{kind=axis-rotation, object={A = (2, 0, 0), B = (3, 0, 0), C = (2, 0, 1)}, axis={(0, 0, 0), (0, 0, 1)}, angle=90}\par
+  \GeoDrawTransform{kind=homothety, object={(x - 2)^2 + y^2 + z^2 = 1}, center={(0, 0, 0)}, ratio=2}\par
+  \GeoDrawTransform{kind=translation, object={(1, 0, 0), (0, 1, 1)}, vector={(0, 0, 2)}, labels=false}\par
+}
+\TEST{Moved solids}{\par
+  \GeoSolveSolid{id=K, kind=box, sizes={1, 2, 1}}
+  \GeoDrawTransform{kind=point-reflection, object=K, center={(0, 0, 0)}}\par
+  \GeoSolveSolid{id=N, kind=cone, center={(0, 0, 0)}, radius=1, height=2}
+  \GeoDrawTransform{kind=axis-rotation, object=N, axis={(0, 0, 0), (1, 0, 0)}, angle=60}\par
+}
+\END

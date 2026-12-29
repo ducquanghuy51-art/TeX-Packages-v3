@@ -1,0 +1,320 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Plane}
+%
+% \begin{function}{\fastgeo_plane_define:}
+%   \begin{syntax}
+%     \cs{fastgeo_plane_define:}
+%   \end{syntax}
+%   Stores the given keys. Not expandable.
+% \end{function}
+%
+% \begin{function}{\fastgeo_plane_solve:}
+%   \begin{syntax}
+%     \cs{fastgeo_plane_solve:}
+%   \end{syntax}
+%   Finds the four coefficients, the normal vector and the equation. Not
+%   expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Plane}
+%
+% Each form leaves a point |m| and the normal vector |n|.
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+\cs_new_protected:Npn \fastgeo_plane_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fastgeo_plane_solve:
+  {
+    \str_case:en { \tc_object_form: }
+      {
+        { points } { \@@_pl_take:n { points } }
+        { equation } { \@@_pl_take:n { eq } }
+        { lines } { \@@_pl_lines: }
+        { normal }
+          {
+            \@@_sp_vector:nn { normal } { n }
+            \@@_sp_arg_point:nn { through } { m }
+          }
+        { directions } { \@@_pl_directions: }
+        { parallel } { \@@_pl_parallel: }
+        { perpendicular } { \@@_pl_perpendicular: }
+        { perpendicular-bisector } { \@@_pl_midperp: }
+        { bisector } { \@@_pl_bisector: }
+        { tangent } { \@@_pl_tangent: }
+        { radical-plane } { \@@_pl_radical: }
+      }
+    \tc_object_if_ok:T { \@@_pl_emit: }
+  }
+% A given equation keeps its coefficients.
+\cs_new_protected:Npn \@@_pl_emit:
+  {
+    \bool_gset_true:N \g_@@_sp_used_bool
+    \str_if_eq:eeTF { \tc_object_form: } { equation }
+      { \@@_pl_numbers: }
+      {
+        \@@_pl_text:
+        \tc_object_put:nV { eq } \l_@@_cq_tl
+      }
+    \tc_object_put:ne { a } { \@@_num:n { \l_@@_cq_a_fp } }
+    \tc_object_put:ne { b } { \@@_num:n { \l_@@_cq_b_fp } }
+    \tc_object_put:ne { c } { \@@_num:n { \l_@@_cq_c_fp } }
+    \tc_object_put:ne { d } { \@@_num:n { \l_@@_cq_f_fp } }
+    \@@_s_put:nn { normal } { n }
+    \tc_object_put:ne { _geom } { \@@_pl_geom: }
+  }
+\cs_new_protected:Npn \@@_pl_numbers:
+  {
+    \fp_set:Nn \l_@@_cq_a_fp { \@@_sx:n { n } }
+    \fp_set:Nn \l_@@_cq_b_fp { \@@_sy:n { n } }
+    \fp_set:Nn \l_@@_cq_c_fp { \@@_sz:n { n } }
+    \fp_set:Nn \l_@@_cq_f_fp { - \@@_s_dot:nn { n } { m } }
+  }
+% The equation of the plane through |m| with the normal vector |n|, with
+% whole coefficients if there are some.
+\cs_new_protected:Npn \@@_pl_text:
+  {
+    \@@_pl_numbers:
+    \fp_zero:N \l_@@_cq_d_fp
+    \fp_zero:N \l_@@_cq_e_fp
+    \@@_cq_scale:
+    \clist_map_inline:nn { a , b , c , f }
+      {
+        \fp_set:cn { l_@@_cq_##1_fp }
+          {
+            round ( \use:c { l_@@_cq_##1_fp } * \l_@@_cq_g_fp
+              * \l_@@_cq_n_fp , 12 ) + 0
+          }
+      }
+    \fp_set:Nn \l_@@_cq_g_fp { 1 }
+    \fp_set:Nn \l_@@_cq_n_fp { 1 }
+    \tl_clear:N \l_@@_cq_tl
+    \@@_cq_term:nn { a } { x }
+    \@@_cq_term:nn { b } { y }
+    \@@_cq_term:nn { c } { z }
+    \@@_cq_term:nn { f } { }
+    \tl_put_right:Nn \l_@@_cq_tl { ~ = ~ 0 }
+    \@@_s_set:nnnn { n } { \l_@@_cq_a_fp } { \l_@@_cq_b_fp }
+      { \l_@@_cq_c_fp }
+  }
+\cs_new:Npn \@@_pl_geom:
+  {
+    { Plane } \@@_s_braces:n { n } { \fp_use:N \l_@@_cq_f_fp }
+    \@@_s_braces:n { m }
+  }
+\cs_new_protected:Npn \@@_pl_take:n #1
+  {
+    \@@_sp_arg:nn {#1} { Plane }
+    \tc_object_if_ok:T
+      {
+        \@@_s_take:nn { n } { 0 }
+        \@@_s_take:nn { m } { 4 }
+      }
+  }
+% Two lines that meet or are parallel.
+\cs_new_protected:Npn \@@_pl_lines:
+  {
+    \@@_sp_objects:n { lines }
+    \int_compare:nNnF { \@@_os_count: } = { 2 }
+      { \@@_bad:nn { lines } { spaceline } }
+    \@@_os_check:nn { lines } { SpaceLine }
+    \tc_object_if_ok:T
+      {
+        \@@_sp_near:nn { 1 } { 2 }
+        \@@_s_copy:nn { m } { a }
+        \fp_compare:nNnTF \l_@@_sp_s_fp > { 1e-9 }
+          {
+            \@@_s_copy:nn { m } { g }
+            \fp_compare:nNnF { \@@_s_dist:nn { g } { h } }
+              < { 1e-7 * ( 1 + \@@_s_size:n { g } ) }
+              { \@@_bad:nn { lines } { plane } }
+          }
+          { \@@_s_cross:nnn { n } { u } { w } }
+        \@@_pl_check:n { lines }
+      }
+  }
+\cs_new_protected:Npn \@@_pl_check:n #1
+  {
+    \fp_compare:nNnF { \@@_s_size:n { n } } > { 1e-9 }
+      { \@@_bad:nn {#1} { plane } }
+  }
+\cs_new_protected:Npn \@@_pl_directions:
+  {
+    \@@_sp_objects:n { directions }
+    \int_compare:nNnTF { \@@_os_count: } = { 2 }
+      {
+        \@@_os_use:n { 1 }
+        \@@_sp_to_vector:nn { directions } { u }
+        \@@_os_use:n { 2 }
+        \@@_sp_to_vector:nn { directions } { v }
+        \@@_s_cross:nnn { n } { u } { v }
+        \@@_pl_check:n { directions }
+      }
+      { \@@_bad:nn { directions } { vector } }
+    \@@_sp_arg_point:nn { through } { m }
+  }
+% Through a point and parallel to a plane, or through a line and parallel
+% to another line.
+\cs_new_protected:Npn \@@_pl_parallel:
+  {
+    \@@_sp_arg:nn { parallel-to } { }
+    \str_case:VnF \l_@@_ob_type_tl
+      {
+        { Plane }
+          {
+            \@@_s_take:nn { n } { 0 }
+            \@@_sp_arg_point:nn { through } { m }
+          }
+        { SpaceFace }
+          {
+            \@@_sp_face_plane:
+            \@@_sp_arg_point:nn { through } { m }
+          }
+        { SpaceLine }
+          {
+            \@@_sp_direction:n { v }
+            \@@_pl_with_line:n { parallel-to }
+          }
+      }
+      { \@@_bad:nn { parallel-to } { plane } }
+  }
+\cs_new_protected:Npn \@@_pl_with_line:n #1
+  {
+    \@@_sp_arg:nn { through } { SpaceLine }
+    \tc_object_if_ok:T
+      {
+        \@@_sp_direction:n { u }
+        \@@_s_copy:nn { m } { p }
+        \@@_s_cross:nnn { n } { u } { v }
+        \@@_pl_check:n {#1}
+      }
+  }
+% Through a point and across a line, or through a line and across a plane.
+\cs_new_protected:Npn \@@_pl_perpendicular:
+  {
+    \@@_sp_arg:nn { perpendicular-to } { }
+    \str_case:VnF \l_@@_ob_type_tl
+      {
+        { SpaceLine }
+          {
+            \@@_sp_direction:n { n }
+            \@@_sp_arg_point:nn { through } { m }
+          }
+        { Plane }
+          {
+            \@@_s_take:nn { v } { 0 }
+            \@@_pl_with_line:n { perpendicular-to }
+          }
+        { SpaceFace }
+          {
+            \@@_sp_face_plane:
+            \@@_s_copy:nn { v } { n }
+            \@@_pl_with_line:n { perpendicular-to }
+          }
+      }
+      { \@@_bad:nn { perpendicular-to } { spaceline } }
+  }
+\cs_new_protected:Npn \@@_pl_midperp:
+  {
+    \@@_sp_few:nnn { midperp-of } { 2 } { ##1 { b } - ##1 { a } }
+    \tc_object_if_ok:T
+      {
+        \@@_s_copy:nn { n } { o }
+        \@@_s_each:nn { m } { ( ##1 { a } + ##1 { b } ) / 2 }
+        \@@_pl_check:n { midperp-of }
+      }
+  }
+% The points at the same distance from two planes: one of the two signs.
+% The first plane found has the normal vector $n_1/|n_1|+n_2/|n_2|$ after
+% the vectors were turned to a sharp angle.
+\cs_new_protected:Npn \@@_pl_bisector:
+  {
+    \@@_sp_objects:n { bisects }
+    \int_compare:nNnF { \@@_os_count: } = { 2 }
+      { \@@_bad:nn { bisects } { plane } }
+    \@@_os_check:nn { bisects } { Plane }
+    \tc_object_if_ok:T
+      {
+        \@@_sp_two_planes:
+        \fp_compare:nNnTF \l_@@_sp_s_fp > { 1e-9 }
+          { \@@_pl_bisector_sign: }
+          { \@@_pl_middle: }
+      }
+  }
+\cs_new_protected:Npn \@@_pl_bisector_sign:
+  {
+    \@@_s_copy:nn { m } { p }
+    \fp_set:Nn \l_@@_sp_k_fp
+      { \@@_s_dot:nn { a } { b } < 0 ? -1 : 1 }
+    \@@_arg_index:nN { 2 } \l_@@_pk_int
+    \int_compare:nNnT \l_@@_pk_int = { 2 }
+      { \fp_set:Nn \l_@@_sp_k_fp { - \l_@@_sp_k_fp } }
+    \@@_s_unit:n { a }
+    \@@_s_unit:n { b }
+    \@@_s_each:nn { n } { ##1 { a } + \l_@@_sp_k_fp * ##1 { b } }
+  }
+% Two parallel planes have one plane in the middle.
+\cs_new_protected:Npn \@@_pl_middle:
+  {
+    \fp_set:Nn \l_@@_sp_k_fp
+      { \l_@@_sp_k_fp / \@@_s_dot:nn { a } { a } }
+    \fp_set:Nn \l_@@_sp_r_fp
+      { \l_@@_sp_r_fp / \@@_s_dot:nn { b } { b } }
+    \@@_arg_index:nN { 1 } \l_@@_pk_int
+    \@@_s_each:nn { m }
+      {
+        - ( \l_@@_sp_k_fp * ##1 { a } + \l_@@_sp_r_fp * ##1 { b } ) / 2
+      }
+    \@@_s_copy:nn { n } { a }
+  }
+% At a point of the sphere.
+\cs_new_protected:Npn \@@_pl_tangent:
+  {
+    \@@_sp_arg_point:nn { through } { m }
+    \@@_sp_arg:nn { tangent-to } { Sphere }
+    \tc_object_if_ok:T
+      {
+        \@@_s_take:nn { c } { 0 }
+        \@@_s_each:nn { n } { ##1 { m } - ##1 { c } }
+        \fp_compare:nNnF
+          { abs ( \@@_s_size:n { n } - \@@_on:n { 4 } ) }
+          < { 1e-6 * \@@_on:n { 4 } }
+          { \@@_bad:nn { through } { on-sphere } }
+      }
+  }
+\cs_new_protected:Npn \@@_pl_radical:
+  {
+    \@@_sp_objects:n { radical-axis-of }
+    \int_compare:nNnF { \@@_os_count: } = { 2 }
+      { \@@_bad:nn { radical-axis-of } { sphere } }
+    \@@_os_check:nn { radical-axis-of } { Sphere }
+    \tc_object_if_ok:T
+      {
+        \@@_os_use:n { 1 }
+        \@@_s_take:nn { a } { 0 }
+        \fp_set:Nn \l_@@_sp_r_fp { \@@_on:n { 4 } ^ 2 }
+        \@@_os_use:n { 2 }
+        \@@_s_take:nn { b } { 0 }
+        \fp_sub:Nn \l_@@_sp_r_fp { \@@_on:n { 4 } ^ 2 }
+        \@@_s_each:nn { n } { ##1 { b } - ##1 { a } }
+        \@@_pl_check:n { radical-axis-of }
+      }
+    \tc_object_if_ok:T
+      {
+        \fp_set:Nn \l_@@_sp_t_fp
+          { ( 1 + \l_@@_sp_r_fp / \@@_s_dot:nn { n } { n } ) / 2 }
+        \@@_s_each:nn { m } { ##1 { a } + \l_@@_sp_t_fp * ##1 { n } }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

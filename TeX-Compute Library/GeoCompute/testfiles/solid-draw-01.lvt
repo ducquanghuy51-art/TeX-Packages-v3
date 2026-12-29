@@ -1,4 +1,3 @@
-% T1: Solid draw; messages raised here: not-solved
 \input{regression-test.tex}
 \documentclass{article}
 \ExplSyntaxOn
@@ -12,15 +11,23 @@
 \GeoSetup{ locale = en }
 \begin{document}
 \START
-\TEST{solid-draw-basic}{
-  \par
-  \GeoSolveSolid{id=g1, center-3d={{0, 0, 0}}}
-  \GeoDrawSolid{ id = g1 }
-  \par
+\TEST{Solid drawings}{\par
+  \GeoDrawSolid{kind=tetrahedron, points={S = (0, 0, 4), A = (0, 0, 0), B = (4, 0, 0), C = (0, 4, 0)}}\par
+  \GeoDrawSolid{kind=box, sizes={3, 4, 2}, camera=cabinet}\par
+  \GeoDrawSolid{kind=pyramid, base={(0, 0, 0), (4, 0, 0), (4, 4, 0), (0, 4, 0)}, apex={(2, 2, 5)}, fill}\par
+  \GeoDrawSolid{kind=prism, base={(0, 0, 0), (3, 0, 0), (0, 3, 0)}, height=3, camera={-40, 25}, labels=false}\par
+  \GeoDrawSolid{kind=cone, center={(0, 0, 0)}, radius=2, height=4}\par
+  \GeoDrawSolid{kind=cylinder, center={(0, 0, 0)}, radius=2, height=3, camera=isometric}\par
+  \GeoDrawSolid{kind=polyhedron, faces={{(0,0,0), (2,0,0), (0,2,0)}, {(0,0,0), (2,0,0), (0,0,2)}, {(0,0,0), (0,2,0), (0,0,2)}, {(2,0,0), (0,2,0), (0,0,2)}}}\par
 }
-\TEST{solid-draw-not-solved}{
+\TEST{Wrong camera}{
   \GeoSetup{ on-error = warning }
-  \GeoDefineSolid{id = p2, center-3d={{0, 0, 0}}}
-  \GeoDrawSolid{ id = p2 }
+  \GeoDrawSolid{kind=box, sizes={1, 1, 1}, camera=wide}\par
+}
+\TEST{Solid in a figure}{\par
+  \begin{TCFigure}
+    \GeoDrawSolid{kind=box, sizes={3, 3, 3}, labels={A, B, C, D, E, F, G, H}}
+    \GeoDrawLine{points={(0, 0, 0), (3, 3, 3)}, extent=segment}
+  \end{TCFigure}\par
 }
 \END

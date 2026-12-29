@@ -1,21 +1,22 @@
 # Kiểu nhập: `forms.<tên> = "khóa phải có ; khóa có thể thêm"`. Bộ khóa đã viết phải khớp đúng một kiểu.
 # `by`: khóa chọn kiểu nhập. `choices`: giá trị riêng của đối tượng. `own`: khóa do đối tượng tự kiểm.
-# `shared`: các tệp dùng chung nạp sau `common`.
+# `shared`: các tệp dùng chung nạp sau `common`; `shared-draw`: tệp vẽ dùng chung.
 # `input` là hợp của các kiểu nhập (luật K9). `only = "draw"`: chỉ có lệnh Draw.
 name      = "fastgeo"
 prefix    = "Geo"
 meaning   = "Hình học phẳng và không gian (điểm, đường, tròn, tam giác, đa giác, conic, biến hình, khối)"
 draw      = true
-shared    = ["shape", "centers", "lists", "point-forms", "line-forms", "line-triangle", "circle-forms", "circle-tangent", "triangle-forms", "quadric"]
+shared    = ["shape", "centers", "lists", "point-forms", "line-forms", "line-triangle", "circle-forms", "circle-tangent", "triangle-forms", "quadric", "space", "space-forms", "space-measure", "space-maps"]
+shared-draw = ["space"]
 tolerance = 1e-6
 
 [objects.Point]
 module  = "point"
-meaning = "Điểm trong mặt phẳng: tọa độ, dựng hình, giao điểm, điểm đặc biệt của tam giác"
+meaning = "Điểm trong mặt phẳng hoặc không gian: tọa độ, dựng hình, giao điểm, điểm đặc biệt của tam giác"
 own     = ["at", "domain"]
-input   = ["coords", "triangle", "radius", "angle", "center", "midpoint-of", "centroid-of", "weights", "divides", "ratio", "parallelogram-of", "foot-of", "onto", "meet", "index", "within", "other-than", "nearest-to", "farthest-from", "on", "position", "system", "which", "at", "line", "conjugate-of", "conjugate", "harmonic-of", "pole-of", "circle", "similarity-of", "side", "arc-midpoint-of", "avoids-point", "random-on", "seed", "domain", "count", "random-in", "random-box"]
-solve   = { keys = [], fields = { x = "real", y = "real", coords = "point", barycentric = "list<real>", trilinear = "list<real>" } }
-draw    = { keys = ["labels", "label-position"], reads = ["x", "y"] }
+input   = ["coords", "triangle", "radius", "angle", "center", "midpoint-of", "centroid-of", "weights", "divides", "ratio", "parallelogram-of", "foot-of", "onto", "meet", "index", "within", "other-than", "nearest-to", "farthest-from", "on", "position", "system", "which", "at", "line", "conjugate-of", "conjugate", "harmonic-of", "pole-of", "circle", "similarity-of", "side", "arc-midpoint-of", "avoids-point", "random-on", "seed", "domain", "count", "random-in", "random-box", "cylindrical", "spherical"]
+solve   = { keys = [], fields = { x = "real", y = "real", z = "real", coords = "point", barycentric = "list<real>", trilinear = "list<real>" } }
+draw    = { keys = ["labels", "label-position", "camera"], reads = ["x", "y"] }
 limits  = {}
 uses    = []
 order_example = { coords = "{(1, 2)}" }
@@ -29,6 +30,8 @@ side = ["internal", "external"]
 
 [objects.Point.forms]
 coords = "coords ; triangle"
+cylindrical = "cylindrical"
+spherical = "spherical"
 polar = "radius, angle ; center"
 midpoint = "midpoint-of"
 centroid = "centroid-of ; weights"
@@ -52,9 +55,9 @@ random-box = "random-box ; seed, count"
 module  = "line"
 meaning = "Đường thẳng, đoạn thẳng, tia và vectơ"
 own     = ["at"]
-input   = ["points", "unit-length", "eq", "through", "parallel-to", "perpendicular-to", "slope", "angle", "length", "direction", "bisects", "side", "index", "midperp-of", "tangent-to", "circle", "chord-length", "radical-axis-of", "polar-of", "isogonal-of", "triangle", "which", "at"]
+input   = ["points", "unit-length", "eq", "through", "parallel-to", "perpendicular-to", "slope", "angle", "length", "direction", "bisects", "side", "index", "midperp-of", "tangent-to", "circle", "chord-length", "radical-axis-of", "polar-of", "isogonal-of", "triangle", "which", "at", "common-perp-of", "meet"]
 solve   = { keys = [], fields = { a = "real", b = "real", c = "real", slope = "real", angle = "real", direction = "point", length = "real", midpoint = "point", contacts = "list<point>" } }
-draw    = { keys = ["extent", "labels", "label-position"], reads = ["a", "b", "c"] }
+draw    = { keys = ["extent", "labels", "label-position", "camera"], reads = ["a", "b", "c"] }
 limits  = {}
 uses    = []
 order_example = { points = "{(0,0), (3,4)}" }
@@ -74,6 +77,8 @@ direction = "through, direction"
 bisector = "bisects ; side"
 bisector-index = "bisects, index"
 perpendicular-bisector = "midperp-of"
+common-perpendicular = "common-perp-of"
+planes = "meet"
 tangent = "tangent-to, through ; index"
 tangent-parallel = "tangent-to, parallel-to ; index"
 tangent-common = "tangent-to ; side, index"
@@ -188,11 +193,11 @@ points = "points"
 
 [objects.Transform]
 module  = "transform"
-meaning = "Ảnh của điểm, đường thẳng, đường tròn hoặc tam giác qua một phép biến hình"
+meaning = "Ảnh của điểm, đường, đường tròn, đa giác, conic, mặt phẳng, mặt cầu, khối qua một phép biến hình"
 by      = "kind"
-input   = ["kind", "object", "vector", "center", "angle", "axis", "ratio", "circle", "from-object", "to-object"]
+input   = ["kind", "object", "vector", "center", "angle", "axis", "ratio", "circle", "from-object", "to-object", "plane"]
 solve   = { keys = [], fields = { image = "text", matrix = "list<real>", center = "point", angle = "real", ratio = "real" } }
-draw    = { keys = ["labels"], reads = ["image"] }
+draw    = { keys = ["labels", "camera"], reads = ["image"] }
 limits  = {}
 uses    = []
 order_example = { kind = "translation", object = "{(1, 2)}", vector = "{(2, 3)}" }
@@ -200,7 +205,9 @@ order_example = { kind = "translation", object = "{(1, 2)}", vector = "{(2, 3)}"
 [objects.Transform.forms]
 translation = "object, vector"
 rotation = "object, center, angle"
+axis-rotation = "object, axis, angle"
 line-reflection = "object, axis"
+plane-reflection = "object, plane"
 point-reflection = "object, center"
 glide-reflection = "object, axis, vector"
 homothety = "object, center, ratio"
@@ -208,15 +215,67 @@ spiral = "object, center, angle, ratio"
 inversion = "object, circle"
 between = "from-object, to-object"
 
-[objects.Solid]
-module  = "solid"
-meaning = "Mặt cầu: thể tích và diện tích"
-input   = ["center-3d", "radius"]
-solve   = { keys = [], fields = { volume = "real", surface-area = "real" } }
-draw    = { keys = [], reads = ["volume", "surface-area"] }
+[objects.Plane]
+module  = "plane"
+meaning = "Mặt phẳng trong không gian"
+input   = ["points", "lines", "eq", "through", "normal", "directions", "parallel-to", "perpendicular-to", "midperp-of", "bisects", "index", "tangent-to", "radical-axis-of"]
+solve   = { keys = [], fields = { a = "real", b = "real", c = "real", d = "real", normal = "point", eq = "text" } }
+draw    = { keys = ["labels", "fill", "camera"], reads = ["a", "b", "c", "d"] }
 limits  = {}
 uses    = []
-order_example = { center-3d = "{0, 0, 0}", radius = "3" }
+order_example = { points = "{(1,0,0), (0,2,0), (0,0,3)}" }
+
+[objects.Plane.forms]
+points = "points"
+lines = "lines"
+equation = "eq"
+normal = "through, normal"
+directions = "through, directions"
+parallel = "through, parallel-to"
+perpendicular = "through, perpendicular-to"
+perpendicular-bisector = "midperp-of"
+bisector = "bisects ; index"
+tangent = "tangent-to, through"
+radical-plane = "radical-axis-of"
+
+[objects.Sphere]
+module  = "sphere"
+meaning = "Mặt cầu"
+input   = ["center", "radius", "through", "points", "diameter", "eq", "tangent-to"]
+solve   = { keys = [], fields = { center = "point", radius = "real", volume = "real", surface-area = "real", eq = "text" } }
+draw    = { keys = ["labels", "camera"], reads = ["center", "radius"] }
+limits  = {}
+uses    = []
+order_example = { center = "{(0, 0, 0)}", radius = "3" }
+
+[objects.Sphere.forms]
+center-radius = "center, radius"
+center-through = "center, through"
+points = "points"
+diameter = "diameter"
+equation = "eq"
+tangent = "center, tangent-to"
+
+[objects.Solid]
+module  = "solid"
+meaning = "Khối trong không gian: đa diện lồi, nón, trụ"
+by      = "kind"
+own     = ["at"]
+input   = ["kind", "points", "sizes", "at", "base", "apex", "height", "center", "radius", "faces"]
+solve   = { keys = [], fields = { volume = "real", surface-area = "real", lateral-area = "real", center = "point", radius = "real" } }
+draw    = { keys = ["labels", "fill", "camera"], reads = ["volume", "surface-area"] }
+limits  = {}
+uses    = []
+order_example = { kind = "box", sizes = "{3, 4, 5}" }
+
+[objects.Solid.forms]
+tetrahedron = "points"
+box = "sizes ; at"
+pyramid = "base, apex"
+prism = "base, height"
+cone = "center, radius, height"
+cylinder = "center, radius, height"
+polyhedron = "faces"
 
 [objects.Measure]
 module  = "measure"

@@ -1,0 +1,642 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Space}
+%
+% A command works in space as soon as one of its objects does: a point with
+% three coordinates, an equation with |z|, or the name of such an object.
+% There, a point with two coordinates lies in the plane $z=0$.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Space}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+%    \end{macrocode}
+%
+% \subsection{Vectors}
+%
+% A vector has a letter for its name. The accessors are for use inside an
+% \pkg{l3fp} expression.
+%    \begin{macrocode}
+\clist_map_inline:nn { a , b , c , d , e , f , g , h }
+  {
+    \fp_new:c { l_@@_sv_ #1 _x_fp }
+    \fp_new:c { l_@@_sv_ #1 _y_fp }
+    \fp_new:c { l_@@_sv_ #1 _z_fp }
+  }
+\clist_map_inline:nn { m , n , o , p , q , r , t , u , v , w }
+  {
+    \fp_new:c { l_@@_sv_ #1 _x_fp }
+    \fp_new:c { l_@@_sv_ #1 _y_fp }
+    \fp_new:c { l_@@_sv_ #1 _z_fp }
+  }
+\clist_map_inline:nn { t , k , l , r , s }
+  { \fp_new:c { l_@@_sp_ #1 _fp } }
+\cs_new:Npn \@@_sx:n #1 { \use:c { l_@@_sv_ #1 _x_fp } }
+\cs_new:Npn \@@_sy:n #1 { \use:c { l_@@_sv_ #1 _y_fp } }
+\cs_new:Npn \@@_sz:n #1 { \use:c { l_@@_sv_ #1 _z_fp } }
+\cs_new_protected:Npn \@@_s_set:nnnn #1#2#3#4
+  {
+    \fp_set:cn { l_@@_sv_ #1 _x_fp } {#2}
+    \fp_set:cn { l_@@_sv_ #1 _y_fp } {#3}
+    \fp_set:cn { l_@@_sv_ #1 _z_fp } {#4}
+  }
+% One formula for the three coordinates. Its argument is the accessor.
+\cs_new:Npn \@@_s_form:N #1 { }
+\cs_new_protected:Npn \@@_s_each:nn #1#2
+  {
+    \cs_set:Npn \@@_s_form:N ##1 {#2}
+    \@@_s_set:nnnn { t } { \@@_s_form:N \@@_sx:n }
+      { \@@_s_form:N \@@_sy:n } { \@@_s_form:N \@@_sz:n }
+    \@@_s_copy:nn {#1} { t }
+  }
+\cs_new_protected:Npn \@@_s_copy:nn #1#2
+  {
+    \fp_set_eq:cc { l_@@_sv_ #1 _x_fp } { l_@@_sv_ #2 _x_fp }
+    \fp_set_eq:cc { l_@@_sv_ #1 _y_fp } { l_@@_sv_ #2 _y_fp }
+    \fp_set_eq:cc { l_@@_sv_ #1 _z_fp } { l_@@_sv_ #2 _z_fp }
+  }
+\cs_generate_variant:Nn \fp_set_eq:NN { cc }
+\cs_new:Npn \@@_s_dot:nn #1#2
+  {
+    ( \@@_sx:n {#1} * \@@_sx:n {#2} + \@@_sy:n {#1} * \@@_sy:n {#2}
+      + \@@_sz:n {#1} * \@@_sz:n {#2} )
+  }
+\cs_new:Npn \@@_s_size:n #1 { sqrt ( \@@_s_dot:nn {#1} {#1} ) }
+\cs_new:Npn \@@_s_dist:nn #1#2
+  {
+    sqrt ( ( \@@_sx:n {#1} - \@@_sx:n {#2} ) ^ 2
+      + ( \@@_sy:n {#1} - \@@_sy:n {#2} ) ^ 2
+      + ( \@@_sz:n {#1} - \@@_sz:n {#2} ) ^ 2 )
+  }
+% The vector product of |#2| and |#3| goes to |#1|.
+\cs_new_protected:Npn \@@_s_cross:nnn #1#2#3
+  {
+    \@@_s_set:nnnn { t }
+      { \@@_sy:n {#2} * \@@_sz:n {#3} - \@@_sz:n {#2} * \@@_sy:n {#3} }
+      { \@@_sz:n {#2} * \@@_sx:n {#3} - \@@_sx:n {#2} * \@@_sz:n {#3} }
+      { \@@_sx:n {#2} * \@@_sy:n {#3} - \@@_sy:n {#2} * \@@_sx:n {#3} }
+    \@@_s_copy:nn {#1} { t }
+  }
+\cs_new_protected:Npn \@@_s_unit:n #1
+  {
+    \fp_set:Nn \l_@@_sp_l_fp { \@@_s_size:n {#1} }
+    \@@_s_each:nn {#1} { ##1 {#1} / \l_@@_sp_l_fp }
+  }
+% The sine of the angle of two vectors, without its sign.
+\cs_new_protected:Npn \@@_s_sine:nn #1#2
+  {
+    \@@_s_cross:nnn { t } {#1} {#2}
+    \fp_set:Nn \l_@@_sp_s_fp
+      {
+        \@@_s_size:n { t } / \@@_s_size:n {#1} / \@@_s_size:n {#2}
+      }
+  }
+% Three numbers of the object that was read, after the first |#2|.
+\cs_new_protected:Npn \@@_s_take:nn #1#2
+  {
+    \@@_s_set:nnnn {#1} { \@@_on:n { #2 + 1 } } { \@@_on:n { #2 + 2 } }
+      { \@@_on:n { #2 + 3 } }
+  }
+\cs_new:Npn \@@_s_triple:n #1
+  {
+    ( \@@_num:n { \@@_sx:n {#1} } , \@@_num:n { \@@_sy:n {#1} } ,
+      \@@_num:n { \@@_sz:n {#1} } )
+  }
+\cs_new:Npn \@@_s_braces:n #1
+  {
+    { \fp_eval:n { \@@_sx:n {#1} } } { \fp_eval:n { \@@_sy:n {#1} } }
+    { \fp_eval:n { \@@_sz:n {#1} } }
+  }
+% A point in a field: its text, and its numbers for a later use.
+\cs_new_protected:Npn \@@_s_put:nn #1#2
+  {
+    \tc_object_put:ne {#1} { \@@_s_triple:n {#2} }
+    \tc_object_put:ne { _geom-#1 } { { SpacePoint } \@@_s_braces:n {#2} }
+  }
+%    \end{macrocode}
+%
+% \subsection{Is it in space?}
+%
+% The names are only looked up once there is an object in space.
+%    \begin{macrocode}
+\bool_new:N \l_@@_sp_bool
+\bool_new:N \g_@@_sp_used_bool
+\tl_new:N \l_@@_sp_tl
+\seq_new:N \l_@@_sp_seq
+\regex_const:Nn \c_@@_sp_three_regex
+  {
+    \( (?: [^\(\)\,\;] | \( [^\(\)]* \) )+ [\,\;]
+       (?: [^\(\)\,\;] | \( [^\(\)]* \) )+ [\,\;]
+       (?: [^\(\)\,\;] | \( [^\(\)]* \) )+ \)
+  }
+\regex_const:Nn \c_@@_sp_name_regex
+  { ( [A-Za-z] [A-Za-z0-9_\-\']* ) (?: \. ( [A-Za-z] [A-Za-z0-9\-]* ) )? }
+\cs_new_protected:Npn \@@_sp_if_any:nTF #1#2#3
+  {
+    \bool_set_false:N \l_@@_sp_bool
+    \clist_map_inline:nn {#1}
+      {
+        \tl_set:Ne \l_@@_sp_tl { \tc_object_item:n {##1} }
+        \tl_if_empty:NF \l_@@_sp_tl { \@@_sp_look: }
+        \bool_if:NT \l_@@_sp_bool { \clist_map_break: }
+      }
+    \bool_if:NTF \l_@@_sp_bool {#2} {#3}
+  }
+\cs_new_protected:Npn \@@_sp_look:
+  {
+    \tl_set:Ne \l_@@_sp_tl { \tl_to_str:V \l_@@_sp_tl }
+    \regex_match:NVTF \c_@@_sp_three_regex \l_@@_sp_tl
+      { \bool_set_true:N \l_@@_sp_bool }
+      {
+        \regex_match:nVT { z .* = | = .* z } \l_@@_sp_tl
+          {
+            \regex_match:NVF \c_@@_ps_regex \l_@@_sp_tl
+              { \bool_set_true:N \l_@@_sp_bool }
+          }
+        \bool_lazy_and:nnT
+          { \g_@@_sp_used_bool } { ! \l_@@_sp_bool }
+          { \@@_sp_names: }
+      }
+  }
+\cs_new_protected:Npn \@@_sp_names:
+  {
+    \regex_extract_all:NVN \c_@@_sp_name_regex \l_@@_sp_tl \l_@@_sp_seq
+    \int_step_inline:nnnn { 1 } { 3 } { \seq_count:N \l_@@_sp_seq }
+      {
+        \@@_sp_name:ee { \seq_item:Nn \l_@@_sp_seq { ##1 + 1 } }
+          { \seq_item:Nn \l_@@_sp_seq { ##1 + 2 } }
+      }
+  }
+\cs_new_protected:Npn \@@_sp_name:nn #1#2
+  {
+    \tc_store_if_exist:nT {#1}
+      {
+        \tl_set:Ne \l_@@_ob_tl
+          {
+            \tc_store_item:nn {#1} { _geom \tl_if_empty:nF {#2} { -#2 } }
+          }
+        \str_case:enT { \tl_head:N \l_@@_ob_tl }
+          {
+            { SpacePoint } { } { SpaceLine } { } { SpaceFace } { }
+            { Plane } { } { Sphere } { } { Solid } { }
+            { Cone } { } { Cylinder } { }
+          }
+          { \bool_set_true:N \l_@@_sp_bool }
+      }
+  }
+\cs_generate_variant:Nn \@@_sp_name:nn { ee }
+%    \end{macrocode}
+%
+% \subsection{Reading}
+%
+% The numbers of an object in space: a point has its coordinates, a line
+% two points and the digit that a flat line has, a face its vertices, a
+% plane its four coefficients and one point, a sphere the centre and the
+% radius.
+%    \begin{macrocode}
+\seq_new:N \l_@@_sq_seq
+\seq_new:N \l_@@_sq_name_seq
+\seq_new:N \l_@@_sq_match_seq
+\tl_new:N \l_@@_ps_c_tl
+\regex_const:Nn \c_@@_sp_item_regex
+  {
+    (?: ( [A-Za-z] [A-Za-z0-9_\-\']* ) \s* = \s* )?
+    \( ( (?: [^\(\)\,\;] | \( [^\(\)]* \) )+ ) [\,\;]
+       ( (?: [^\(\)\,\;] | \( [^\(\)]* \) )+ )
+       (?: [\,\;] ( (?: [^\(\)\,\;] | \( [^\(\)]* \) )+ ) )? \)
+    | ( [A-Za-z] [A-Za-z0-9_\-\']* (?: \. [A-Za-z] [A-Za-z0-9\-]* )? )
+  }
+\cs_new_protected:Npn \@@_sp_arg:nn #1#2
+  { \exp_args:Ne \@@_sp_read:nn { \tc_object_item:n {#1} } {#2} }
+\cs_new_protected:Npn \@@_sp_read:nn #1#2
+  {
+    \tl_set:Nn \l_@@_ob_want_tl {#2}
+    \tl_clear:N \l_@@_ob_type_tl
+    \tl_clear:N \l_@@_ob_names_tl
+    \seq_clear:N \l_@@_ob_seq
+    \tl_set:Ne \l_@@_ob_tl { \tl_to_str:n {#1} }
+    \regex_replace_all:nnN { [\{\}] } { } \l_@@_ob_tl
+    \tl_set:Ne \l_@@_ob_text_tl { \tl_trim_spaces:V \l_@@_ob_tl }
+    \regex_match:nVTF { [\,\;] } \l_@@_ob_text_tl
+      { \@@_sp_points: }
+      {
+        \tl_if_in:NnTF \l_@@_ob_text_tl { = }
+          { \@@_sp_equation: }
+          { \@@_ob_ref:V \l_@@_ob_text_tl }
+      }
+    \tc_object_if_ok:T { \@@_sp_lift: }
+    \@@_ob_check:
+  }
+\cs_new_protected:Npn \@@_sp_points:
+  {
+    \tl_set_eq:NN \l_@@_ob_part_tl \l_@@_ob_want_tl
+    \tl_set_eq:NN \l_@@_ob_all_tl \l_@@_ob_text_tl
+    \@@_sq_read:
+    \tl_set_eq:NN \l_@@_ob_want_tl \l_@@_ob_part_tl
+    \tl_set_eq:NN \l_@@_ob_text_tl \l_@@_ob_all_tl
+    \@@_sq_object:
+  }
+% The points that were read, as one object.
+\cs_new_protected:Npn \@@_sq_object:
+  {
+    \tl_clear:N \l_@@_ob_type_tl
+    \tl_set:Ne \l_@@_ob_names_tl
+      { \seq_map_function:NN \l_@@_sq_name_seq \@@_ob_brace:n }
+    \seq_clear:N \l_@@_ob_seq
+    \seq_map_inline:Nn \l_@@_sq_seq
+      { \tl_map_inline:nn {##1} { \seq_put_right:Nn \l_@@_ob_seq {####1} } }
+    \int_case:nnF { \seq_count:N \l_@@_sq_seq }
+      {
+        { 0 } { }
+        { 1 } { \tl_set:Nn \l_@@_ob_type_tl { SpacePoint } }
+        { 2 }
+          {
+            \@@_s_take:nn { p } { 0 }
+            \@@_s_take:nn { q } { 3 }
+            \fp_compare:nNnT { \@@_s_dist:nn { p } { q } } > { 0 }
+              { \@@_sp_line:n { 2 } }
+          }
+      }
+      { \tl_set:Nn \l_@@_ob_type_tl { SpaceFace } }
+  }
+% The line through |p| and |q|.
+\cs_new_protected:Npn \@@_sp_line:n #1
+  {
+    \@@_ob_set:nn { SpaceLine }
+      {
+        \@@_sx:n { p } , \@@_sy:n { p } , \@@_sz:n { p } ,
+        \@@_sx:n { q } , \@@_sy:n { q } , \@@_sz:n { q } , #1
+      }
+  }
+\cs_new_protected:Npn \@@_sq_read:
+  {
+    \seq_clear:N \l_@@_sq_seq
+    \seq_clear:N \l_@@_sq_name_seq
+    \tl_set_eq:NN \l_@@_ps_rest_tl \l_@@_ob_text_tl
+    \regex_replace_all:NnN \c_@@_sp_item_regex { } \l_@@_ps_rest_tl
+    \regex_match:nVTF { \A [\s\,\;\{\}]* \Z } \l_@@_ps_rest_tl
+      {
+        \regex_extract_all:NVN \c_@@_sp_item_regex \l_@@_ob_text_tl
+          \l_@@_ps_mt_seq
+        \seq_clear:N \l_@@_sq_match_seq
+        \int_step_inline:nnnn { 1 } { 6 }
+          { \seq_count:N \l_@@_ps_mt_seq }
+          {
+            \seq_put_right:Ne \l_@@_sq_match_seq
+              {
+                { \seq_item:Nn \l_@@_ps_mt_seq { ##1 + 1 } }
+                { \seq_item:Nn \l_@@_ps_mt_seq { ##1 + 2 } }
+                { \seq_item:Nn \l_@@_ps_mt_seq { ##1 + 3 } }
+                { \seq_item:Nn \l_@@_ps_mt_seq { ##1 + 4 } }
+                { \seq_item:Nn \l_@@_ps_mt_seq { ##1 + 5 } }
+              }
+          }
+        \seq_map_inline:Nn \l_@@_sq_match_seq { \@@_sq_item:nnnnn ##1 }
+      }
+      { \@@_bad_text:Vn \l_@@_ob_text_tl { spacepoint } }
+  }
+\cs_new_protected:Npn \@@_sq_item:nnnnn #1#2#3#4#5
+  {
+    \tl_if_empty:nTF {#5}
+      {
+        \@@_coord:nN {#2} \l_@@_ps_a_tl
+        \@@_coord:nN {#3} \l_@@_ps_b_tl
+        \tl_set:Nn \l_@@_ps_c_tl { 0 }
+        \tl_if_empty:nF {#4} { \@@_coord:nN {#4} \l_@@_ps_c_tl }
+        \seq_put_right:Nn \l_@@_sq_name_seq {#1}
+        \seq_put_right:Ne \l_@@_sq_seq
+          { { \l_@@_ps_a_tl } { \l_@@_ps_b_tl } { \l_@@_ps_c_tl } }
+        \tl_if_empty:nF {#1} { \@@_sq_declare:n {#1} }
+      }
+      {
+        \tl_clear:N \l_@@_ob_type_tl
+        \tl_clear:N \l_@@_ob_names_tl
+        \tl_set:Nn \l_@@_ob_text_tl {#5}
+        \tl_set:Nn \l_@@_ob_want_tl { SpacePoint }
+        \@@_ob_ref:n {#5}
+        \tc_object_if_ok:T { \@@_sp_lift: }
+        \@@_ob_check:
+        \tc_object_if_ok:T
+          {
+            \seq_put_right:Ne \l_@@_sq_name_seq
+              { \tl_item:Nn \l_@@_ob_names_tl { 1 } }
+            \seq_put_right:Ne \l_@@_sq_seq
+              { \seq_map_function:NN \l_@@_ob_seq \@@_ob_brace:n }
+          }
+      }
+  }
+% |A = (0, 0, 4)| also makes a point |A|.
+\cs_new_protected:Npn \@@_sq_declare:n #1
+  {
+    \str_if_eq:eeT {#1} { \tc_object_id: }
+      { \@@_bad_text:nn {#1} { id } }
+    \@@_s_set:nnnn { t } { \l_@@_ps_a_tl } { \l_@@_ps_b_tl }
+      { \l_@@_ps_c_tl }
+    \bool_gset_true:N \g_@@_sp_used_bool
+    \tc_object_extra:ee {#1}
+      {
+        type = Point , state = solved ,
+        coords = { \@@_s_triple:n { t } } ,
+        x = { \@@_num:n { \@@_sx:n { t } } } ,
+        y = { \@@_num:n { \@@_sy:n { t } } } ,
+        z = { \@@_num:n { \@@_sz:n { t } } } ,
+        barycentric = undefined , trilinear = undefined ,
+        _form = coords ,
+        _geom = { { SpacePoint } \@@_s_braces:n { t } } ,
+        _names = { {#1} }
+      }
+  }
+% Flat objects lie in the plane $z=0$. A face is a plane where a plane is
+% wanted.
+\cs_new_protected:Npn \@@_sp_lift:
+  {
+    \str_case:Vn \l_@@_ob_type_tl
+      {
+        { Point }
+          {
+            \@@_ob_set:nn { SpacePoint }
+              { \@@_on:n { 1 } , \@@_on:n { 2 } , 0 }
+          }
+        { Line }
+          {
+            \@@_ob_set:nn { SpaceLine }
+              {
+                \@@_on:n { 4 } , \@@_on:n { 5 } , 0 ,
+                \@@_on:n { 6 } , \@@_on:n { 7 } , 0 , \@@_on:n { 8 }
+              }
+          }
+        { Triangle } { \@@_sp_lift_face: }
+        { Polygon } { \@@_sp_lift_face: }
+      }
+    \bool_lazy_and:nnT
+      { \str_if_eq_p:Vn \l_@@_ob_want_tl { Plane } }
+      { \str_if_eq_p:Vn \l_@@_ob_type_tl { SpaceFace } }
+      { \@@_sp_face_plane: }
+  }
+\cs_new_protected:Npn \@@_sp_lift_face:
+  {
+    \tl_set:Nn \l_@@_ob_type_tl { SpaceFace }
+    \seq_set_eq:NN \l_@@_ob_part_seq \l_@@_ob_seq
+    \seq_clear:N \l_@@_ob_seq
+    \int_step_inline:nn { \seq_count:N \l_@@_ob_part_seq / 2 }
+      {
+        \seq_put_right:Ne \l_@@_ob_seq
+          { \seq_item:Nn \l_@@_ob_part_seq { 2 * ##1 - 1 } }
+        \seq_put_right:Ne \l_@@_ob_seq
+          { \seq_item:Nn \l_@@_ob_part_seq { 2 * ##1 } }
+        \seq_put_right:Nn \l_@@_ob_seq { 0 }
+      }
+  }
+% The sum of the products of neighbours is twice the area of the face,
+% along its normal vector |n|. The middle of the vertices goes to |m|.
+\int_new:N \l_@@_sp_n_int
+\cs_new_protected:Npn \@@_sp_face:
+  {
+    \int_set:Nn \l_@@_sp_n_int { \seq_count:N \l_@@_ob_seq / 3 }
+    \@@_s_set:nnnn { n } { 0 } { 0 } { 0 }
+    \@@_s_set:nnnn { m } { 0 } { 0 } { 0 }
+    \@@_s_take:nn { a } { 0 }
+    \int_step_inline:nn { \l_@@_sp_n_int }
+      {
+        \@@_s_take:nn { b } { 3 * ( ##1 - 1 ) }
+        \@@_s_take:nn { c } { 3 * \int_mod:nn {##1} { \l_@@_sp_n_int } }
+        \@@_s_each:nn { m }
+          { ####1 { m } + ####1 { b } / \l_@@_sp_n_int }
+        \@@_s_each:nn { b } { ####1 { b } - ####1 { a } }
+        \@@_s_each:nn { c } { ####1 { c } - ####1 { a } }
+        \@@_s_cross:nnn { b } { b } { c }
+        \@@_s_each:nn { n } { ####1 { n } + ####1 { b } }
+      }
+  }
+\cs_new_protected:Npn \@@_sp_face_plane:
+  {
+    \@@_sp_face:
+    \tl_clear:N \l_@@_ob_type_tl
+    \fp_compare:nNnT { \@@_s_size:n { n } } > { 1e-9 } { \@@_sp_plane: }
+  }
+% The plane through |m| with the normal vector |n|.
+\cs_new_protected:Npn \@@_sp_plane:
+  {
+    \@@_ob_set:nn { Plane }
+      {
+        \@@_sx:n { n } , \@@_sy:n { n } , \@@_sz:n { n } ,
+        - \@@_s_dot:nn { n } { m } ,
+        \@@_sx:n { m } , \@@_sy:n { m } , \@@_sz:n { m }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Equations}
+%
+% Two values on each axis give the square and the linear part, and one
+% more value checks that nothing else is there.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_sp_at:nnnN #1#2#3#4
+  {
+    \tc_expr_fp:VnN \l_@@_eq_tl { x = #1 , y = #2 , z = #3 } \l_@@_ps_a_tl
+    \fp_set:Nn #4 { \l_@@_ps_a_tl }
+  }
+\cs_new_protected:Npn \@@_sp_equation:
+  {
+    \seq_set_split:NnV \l_@@_eq_seq { = } \l_@@_ob_text_tl
+    \tl_set:Ne \l_@@_eq_tl
+      {
+        ( \seq_item:Nn \l_@@_eq_seq { 1 } ) -
+        ( \seq_item:Nn \l_@@_eq_seq { 2 } )
+      }
+    \@@_sp_at:nnnN { 0 } { 0 } { 0 } \l_@@_eq_f_fp
+    \tc_expr_if_ok:TF
+      {
+        \@@_sp_pair:nnnn { x } { 1 } { 0 } { 0 }
+        \@@_sp_pair:nnnn { y } { 0 } { 1 } { 0 }
+        \@@_sp_pair:nnnn { z } { 0 } { 0 } { 1 }
+        \@@_sp_at:nnnN { 2 } { -3 } { 5 } \l_@@_eq_u_fp
+        \fp_compare:nNnT
+          {
+            abs ( \l_@@_eq_u_fp - \l_@@_eq_f_fp
+              - 4 * \@@_sx:n { e } - 9 * \@@_sy:n { e } - 25 * \@@_sz:n { e }
+              - 2 * \@@_sx:n { n } + 3 * \@@_sy:n { n } - 5 * \@@_sz:n { n }
+            )
+          }
+          < { 1e-6 }
+          { \@@_sp_solve: }
+      }
+      { \tc_object_abort: }
+  }
+\cs_new_protected:Npn \@@_sp_pair:nnnn #1#2#3#4
+  {
+    \@@_sp_at:nnnN {#2} {#3} {#4} \l_@@_eq_s_fp
+    \@@_sp_at:nnnN { -#2 } { -#3 } { -#4 } \l_@@_eq_t_fp
+    \fp_set:cn { l_@@_sv_e_#1_fp }
+      { round ( ( \l_@@_eq_s_fp + \l_@@_eq_t_fp ) / 2 - \l_@@_eq_f_fp , 12 ) }
+    \fp_set:cn { l_@@_sv_n_#1_fp }
+      { round ( ( \l_@@_eq_s_fp - \l_@@_eq_t_fp ) / 2 , 12 ) }
+  }
+\cs_new_protected:Npn \@@_sp_solve:
+  {
+    \fp_compare:nNnTF { \@@_s_size:n { e } } < { 1e-9 }
+      {
+        \fp_compare:nNnT { \@@_s_size:n { n } } > { 1e-9 }
+          {
+            \fp_set:Nn \l_@@_sp_t_fp
+              { - \l_@@_eq_f_fp / \@@_s_dot:nn { n } { n } }
+            \@@_s_each:nn { m } { \l_@@_sp_t_fp * ##1 { n } }
+            \@@_sp_plane:
+          }
+      }
+      {
+        \fp_compare:nNnT
+          {
+            abs ( \@@_sx:n { e } - \@@_sy:n { e } )
+            + abs ( \@@_sx:n { e } - \@@_sz:n { e } )
+          }
+          < { 1e-9 }
+          { \@@_sp_solve_sphere: }
+      }
+  }
+\cs_new_protected:Npn \@@_sp_solve_sphere:
+  {
+    \fp_set:Nn \l_@@_sp_t_fp { \@@_sx:n { e } }
+    \@@_s_each:nn { m } { - ##1 { n } / 2 / \l_@@_sp_t_fp }
+    \fp_set:Nn \l_@@_sp_r_fp
+      { \@@_s_dot:nn { m } { m } - \l_@@_eq_f_fp / \l_@@_sp_t_fp }
+    \fp_compare:nNnT \l_@@_sp_r_fp > { 0 }
+      {
+        \fp_set:Nn \l_@@_sp_r_fp { sqrt ( \l_@@_sp_r_fp ) }
+        \@@_ob_set:nn { Sphere }
+          {
+            \@@_sx:n { m } , \@@_sy:n { m } , \@@_sz:n { m } ,
+            \l_@@_sp_r_fp
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Lists and vectors}
+%
+%    \begin{macrocode}
+% The points of a key. They may be equal.
+\cs_new_protected:Npn \@@_sq_points:n #1
+  {
+    \tl_set:Ne \l_@@_ob_tl { \tc_object_item:n {#1} }
+    \tl_set:Ne \l_@@_ob_tl { \tl_to_str:V \l_@@_ob_tl }
+    \regex_replace_all:nnN { [\{\}] } { } \l_@@_ob_tl
+    \tl_set:Ne \l_@@_ob_text_tl { \tl_trim_spaces:V \l_@@_ob_tl }
+    \tl_set:Nn \l_@@_ob_want_tl { SpaceFace }
+    \regex_match:NVTF \c_@@_name_regex \l_@@_ob_text_tl
+      {
+        \@@_ob_ref:V \l_@@_ob_text_tl
+        \tc_object_if_ok:T { \@@_sp_lift: }
+        \@@_ob_check:
+        \tc_object_if_ok:T { \@@_sq_from_face: }
+      }
+      { \@@_sq_read: }
+  }
+\cs_new_protected:Npn \@@_sq_from_face:
+  {
+    \seq_clear:N \l_@@_sq_seq
+    \seq_clear:N \l_@@_sq_name_seq
+    \int_step_inline:nn { \seq_count:N \l_@@_ob_seq / 3 }
+      {
+        \seq_put_right:Ne \l_@@_sq_name_seq
+          { \tl_item:Nn \l_@@_ob_names_tl {##1} }
+        \seq_put_right:Ne \l_@@_sq_seq
+          {
+            { \seq_item:Nn \l_@@_ob_seq { 3 * ##1 - 2 } }
+            { \seq_item:Nn \l_@@_ob_seq { 3 * ##1 - 1 } }
+            { \seq_item:Nn \l_@@_ob_seq { 3 * ##1 } }
+          }
+      }
+  }
+\cs_new:Npn \@@_sq_count: { \seq_count:N \l_@@_sq_seq }
+% Point number |#2| of the list becomes the vector |#1|.
+\cs_new_protected:Npn \@@_sq_take:nn #1#2
+  {
+    \tl_set:Ne \l_@@_sp_tl { \seq_item:Nn \l_@@_sq_seq {#2} }
+    \exp_last_unbraced:NnV \@@_s_set:nnnn {#1} \l_@@_sp_tl
+  }
+\cs_new_protected:Npn \@@_sp_objects:n #1
+  {
+    \seq_clear:N \l_@@_os_seq
+    \@@_split:eN { \tc_object_item:n {#1} } \l_@@_os_item_seq
+    \seq_map_inline:Nn \l_@@_os_item_seq
+      {
+        \tc_object_if_ok:T
+          {
+            \@@_sp_read:nn {##1} { }
+            \tc_object_if_ok:T
+              {
+                \seq_put_right:Ne \l_@@_os_seq
+                  { { \exp_not:V \l_@@_ob_names_tl } { \@@_ob_geom: } }
+              }
+          }
+      }
+  }
+% A vector: three numbers, two points, a line, or the normal of a plane.
+\cs_new_protected:Npn \@@_sp_vector:nn #1#2
+  {
+    \@@_sp_arg:nn {#1} { }
+    \tc_object_if_ok:T { \@@_sp_to_vector:nn {#1} {#2} }
+  }
+\cs_new_protected:Npn \@@_sp_to_vector:nn #1#2
+  {
+    \str_case:VnF \l_@@_ob_type_tl
+      {
+        { SpacePoint } { \@@_s_take:nn {#2} { 0 } }
+        { SpaceLine } { \@@_sp_direction:n {#2} }
+        { Plane } { \@@_s_take:nn {#2} { 0 } }
+      }
+      { \@@_bad:nn {#1} { vector } }
+    \tc_object_if_ok:T
+      {
+        \fp_compare:nNnF { \@@_s_size:n {#2} } > { 0 }
+          { \@@_bad:nn {#1} { vector } }
+      }
+  }
+% The line that was read: its first point is |p| and its direction |#1|.
+\cs_new_protected:Npn \@@_sp_direction:n #1
+  {
+    \@@_s_take:nn { p } { 0 }
+    \@@_s_take:nn { q } { 3 }
+    \@@_s_each:nn {#1} { ##1 { q } - ##1 { p } }
+  }
+\cs_new_protected:Npn \@@_sp_arg_point:nn #1#2
+  {
+    \@@_sp_arg:nn {#1} { SpacePoint }
+    \tc_object_if_ok:T { \@@_s_take:nn {#2} { 0 } }
+  }
+% The foot of the point |#1| on the object that was read, a line or a
+% plane. The foot goes to |#2|.
+\cs_new_protected:Npn \@@_sp_foot:nn #1#2
+  {
+    \str_if_eq:VnTF \l_@@_ob_type_tl { Plane }
+      {
+        \@@_s_take:nn { n } { 0 }
+        \fp_set:Nn \l_@@_sp_t_fp
+          {
+            ( \@@_s_dot:nn { n } {#1} + \@@_on:n { 4 } )
+            / \@@_s_dot:nn { n } { n }
+          }
+        \@@_s_each:nn {#2} { ##1 {#1} - \l_@@_sp_t_fp * ##1 { n } }
+      }
+      {
+        \@@_sp_direction:n { u }
+        \@@_s_each:nn { v } { ##1 {#1} - ##1 { p } }
+        \fp_set:Nn \l_@@_sp_t_fp
+          { \@@_s_dot:nn { u } { v } / \@@_s_dot:nn { u } { u } }
+        \@@_s_each:nn {#2} { ##1 { p } + \l_@@_sp_t_fp * ##1 { u } }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

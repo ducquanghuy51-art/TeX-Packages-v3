@@ -46,6 +46,17 @@
 % $1$ if the second one was found, $0$ if there is only a direction.
 \cs_new_protected:Npn \fastgeo_line_solve:
   {
+    \bool_lazy_or:nnTF
+      { \str_if_eq_p:ee { \tc_object_form: } { common-perpendicular } }
+      { \str_if_eq_p:ee { \tc_object_form: } { planes } }
+      { \@@_sp_solve_line: }
+      {
+        \@@_sp_if_any:VTF \c_@@_sp_line_clist
+          { \@@_sp_solve_line: } { \@@_ln_solve: }
+      }
+  }
+\cs_new_protected:Npn \@@_ln_solve:
+  {
     \int_set:Nn \l_@@_ln_k_int { 1 }
     \bool_set_false:N \l_@@_ln_plain_bool
     \str_case:en { \tc_object_form: }

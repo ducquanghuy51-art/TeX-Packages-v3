@@ -91,13 +91,39 @@ Quay $M(4;1)$ quanh $I(1;1)$ góc $60^\circ$ được $M'\GeoPrint{from=q.image}
 Ảnh của $M(3;0)$ là $M'\GeoPrint{from=s.image}$.
 
 \begin{center}\GeoDrawTransform{id=s}\end{center}
-%# Solid | Mặt cầu: thể tích, diện tích và hình vẽ.
-%! Solid: Thể tích khối cầu bán kính 2,5
-\GeoSolveSolid{id=s, center-3d={{0, 0, 0}}, radius=2.5}
+%# Plane | Mặt phẳng: phương trình, pháp tuyến; viết theo điểm, đường, mặt khác hoặc mặt cầu.
+%! Plane: Mặt phẳng qua ba điểm và hình chiếu của gốc tọa độ
+\GeoSolvePlane{id=P, points={A = (3, 0, 0), B = (0, 4, 0), C = (0, 0, 2)}}
+\GeoSolvePoint{id=H, foot-of={(0, 0, 0)}, onto=P}
+Mặt phẳng $(ABC)$: $\GeoPrint{from=P.eq}$, pháp tuyến $\GeoPrint{from=P.normal}$.
+Hình chiếu của $O$ là $\GeoPrint{from=H.coords, decimals=2}$.
+
+\begin{center}\GeoDrawPlane{id=P}\end{center}
+%! Plane: Mặt phẳng tiếp xúc với mặt cầu
+\GeoSolveSphere{id=S, center={(0, 0, 0)}, radius=3}
+\GeoSolvePlane{id=Q, tangent-to=S, through={(1, 2, 2)}}
+Tiếp diện tại $(1, 2, 2)$: $\GeoPrint{from=Q.eq}$.
+%# Sphere | Mặt cầu: tâm, bán kính, thể tích, diện tích, phương trình.
+%! Sphere: Thể tích khối cầu bán kính 2,5
+\GeoSolveSphere{id=s, center={(0, 0, 0)}, radius=2.5}
 $V \approx \GeoPrint{from=s.volume, decimals=2}$,
 $S \approx \GeoPrint{from=s.surface-area, decimals=2}$.
 
-\begin{center}\GeoDrawSolid{id=s}\end{center}
+\begin{center}\GeoDrawSphere{id=s}\end{center}
+%# Solid | Khối: tứ diện, hộp, chóp, lăng trụ, nón, trụ, đa diện lồi. Cạnh khuất tự vẽ nét đứt.
+%! Solid: Hình chóp S.ABCD có đáy là hình vuông
+\GeoSolveSolid{id=K, kind=pyramid, base={A = (0, 0, 0), B = (4, 0, 0), C = (4, 4, 0), D = (0, 4, 0)}, apex={S = (2, 2, 5)}}
+\GeoSolveMeasure{id=g, kind=angle, objects={{S, A}, {A, B, C}}}
+$V = \GeoPrint{from=K.volume, decimals=2}$, bán kính mặt cầu ngoại tiếp
+$R \approx \GeoPrint{from=K.radius, decimals=2}$, góc giữa $SA$ và đáy
+$\approx \GeoPrint{from=g.value, decimals=1}^\circ$.
+
+\begin{center}\GeoDrawSolid{id=K}\end{center}
+%! Solid: Hình nón nhìn theo phép chiếu xiên
+\GeoSolveSolid{id=N, kind=cone, center={(0, 0, 0)}, radius=3, height=4}
+$S_{xq} \approx \GeoPrint{from=N.lateral-area, decimals=2}$.
+
+\begin{center}\GeoDrawSolid{id=N, camera=cabinet}\end{center}
 %# Mark | Dấu vẽ thêm lên hình: góc, góc vuông, đoạn bằng nhau, song song, độ dài, nhãn. Chỉ có lệnh vẽ.
 %! Mark: Tam giác, đường cao và đường tròn ngoại tiếp
 %> Các lệnh vẽ đặt trong TCFigure dùng chung một hệ trục.

@@ -5,7 +5,7 @@
 \GeoSetup{on-error=warning, locale=vi}
 
 \begin{document}
-\AuditHeader{02 · GeoCompute (\texttt{fastgeo}, prefix \texttt{Geo})}{Kiểm tra đủ 11 đối tượng, 8 lệnh chung và 10 lệnh vẽ (3 kịch bản phức tạp $\times$ 3 theme).}
+\AuditHeader{02 · GeoCompute (\texttt{fastgeo}, prefix \texttt{Geo})}{Kiểm tra đủ 13 đối tượng, 8 lệnh chung và 12 lệnh vẽ (3 kịch bản phức tạp $\times$ 3 theme).}
 
 \GeoDefinePoint{id=pt1, coords={(-3, 4)}}
 \GeoSolvePoint{id=pt1}
@@ -59,10 +59,20 @@
 \GeoSolveTransform{id=tf3, kind=translation, object={(1, 1)}, vector={(-3, 1)}}
 \GeoSolveTransform{id=tf_rot, kind=rotation, object={(3, 1)}, angle=90, center={(1, 1)}}
 
-\GeoDefineSolid{id=sl1, center-3d={{0, 0, 0}}, radius=2.5}
-\GeoSolveSolid{id=sl1}
-\GeoSolveSolid{id=sl2, center-3d={{1, -2, 3}}, radius=4}
-\GeoSolveSolid{id=sl3, center-3d={{-1, 1, 0}}, radius=1.2}
+\GeoDefineSphere{id=sl1, center={(0, 0, 0)}, radius=2.5}
+\GeoSolveSphere{id=sl1}
+\GeoSolveSphere{id=sl2, center={(1, -2, 3)}, radius=4}
+\GeoSolveSphere{id=sl3, center={(-1, 1, 0)}, radius=1.2}
+
+\GeoDefinePlane{id=mp1, points={(3, 0, 0), (0, 4, 0), (0, 0, 2)}}
+\GeoSolvePlane{id=mp1}
+\GeoSolvePlane{id=mp2, eq={z = 2}}
+\GeoSolvePlane{id=mp3, through={(1, 1, 1)}, normal={(1, 1, 0)}}
+
+\GeoDefineSolid{id=kh1, kind=box, sizes={3, 4, 5}}
+\GeoSolveSolid{id=kh1}
+\GeoSolveSolid{id=kh2, kind=pyramid, base={A = (0, 0, 0), B = (4, 0, 0), C = (4, 4, 0), D = (0, 4, 0)}, apex={S = (2, 2, 5)}}
+\GeoSolveSolid{id=kh3, kind=cone, center={(0, 0, 0)}, radius=3, height=4}
 
 \GeoGet{from=tr1.area, into=\garea}
 \GeoShow{id=tr1}
@@ -81,12 +91,15 @@
 \AuditCheck{fastgeo}{Polygon}{concave-quad}{is-convex}{\GeoPrint{from=pg2.is-convex}}{\GeoVal{pg2.is-convex}}{false}
 \AuditCheck{fastgeo}{Conic}{(5,3)}{eccentricity}{\GeoPrint{from=cn1.eccentricity}}{\GeoVal{cn1.eccentricity}}{0.8}
 \AuditCheck{fastgeo}{Transform}{shift}{image}{\GeoPrint{from=tf1.image}}{\GeoVal{tf1.image}}{NONEMPTY:image}
-\AuditCheck{fastgeo}{Solid}{r=2.5}{volume}{\GeoPrint{from=sl1.volume}}{\GeoVal{sl1.volume}}{CONTAINS:65.44}
-\AuditCheck{fastgeo}{Solid}{r=4}{surface-area}{\GeoPrint{from=sl2.surface-area}}{\GeoVal{sl2.surface-area}}{CONTAINS:201.06}
+\AuditCheck{fastgeo}{Sphere}{r=2.5}{volume}{\GeoPrint{from=sl1.volume}}{\GeoVal{sl1.volume}}{CONTAINS:65.44}
+\AuditCheck{fastgeo}{Sphere}{r=4}{surface-area}{\GeoPrint{from=sl2.surface-area}}{\GeoVal{sl2.surface-area}}{CONTAINS:201.06}
 \AuditCheck{fastgeo}{Conic}{cn4}{eccentricity}{\GeoPrint{from=cn4.eccentricity}}{\GeoVal{cn4.eccentricity}}{1.25}
 \AuditCheck{fastgeo}{Arc}{ac2}{area}{\GeoPrint{from=ac2.area}}{\GeoVal{ac2.area}}{CONTAINS:3.66}
 \AuditCheck{fastgeo}{Measure}{ms1}{value}{\GeoPrint{from=ms1.value}}{\GeoVal{ms1.value}}{5}
 \AuditCheck{fastgeo}{Relation}{re2}{value}{\GeoPrint{from=re2.value}}{\GeoVal{re2.value}}{false}
+\AuditCheck{fastgeo}{Plane}{mp1}{d}{\GeoPrint{from=mp1.d}}{\GeoVal{mp1.d}}{-12}
+\AuditCheck{fastgeo}{Solid}{kh1}{volume}{\GeoPrint{from=kh1.volume}}{\GeoVal{kh1.volume}}{60}
+\AuditCheck{fastgeo}{Solid}{kh3}{volume}{\GeoPrint{from=kh3.volume}}{\GeoVal{kh3.volume}}{CONTAINS:37.69}
 \AuditTableEnd
 
 \begin{GeoScope}[decimals=2, locale=en]
@@ -114,6 +127,8 @@
 \clearpage
 \AuditDrawTriplet{GeoDrawTransform}{(2,-1) $\to$ +(3,4)}{\GeoDrawTransform{id=tf1}}{(-1,3) $\to$ +(2,-2)}{\GeoDrawTransform{id=tf2}}{(1,1) $\to$ +(-3,1)}{\GeoDrawTransform{id=tf3}}
 \AuditDrawTriplet{GeoDrawMark}{Góc hai cung}{\GeoDrawMark{kind=angle, points={(4,0), (0,0), (2,3)}, count=2, label={$\alpha$}}}{Góc vuông}{\GeoDrawMark{kind=right-angle, points={(3,0), (0,0), (0,2)}}}{Hai đoạn bằng nhau}{\GeoDrawMark{kind=equal, segments={M-N, P-Q}, count=2}}
-\AuditDrawTriplet{GeoDrawSolid}{Cầu r=2.5}{\GeoDrawSolid{id=sl1}}{Cầu r=4}{\GeoDrawSolid{id=sl2}}{Cầu r=1.2}{\GeoDrawSolid{id=sl3}}
+\AuditDrawTriplet{GeoDrawSphere}{Cầu r=2.5}{\GeoDrawSphere{id=sl1}}{Cầu r=4}{\GeoDrawSphere{id=sl2}}{Cầu r=1.2}{\GeoDrawSphere{id=sl3}}
+\AuditDrawTriplet{GeoDrawPlane}{Ba điểm trên trục}{\GeoDrawPlane{id=mp1}}{Mặt z = 2}{\GeoDrawPlane{id=mp2}}{Song song Oz}{\GeoDrawPlane{id=mp3}}
+\AuditDrawTriplet{GeoDrawSolid}{Hình hộp}{\GeoDrawSolid{id=kh1}}{Hình chóp}{\GeoDrawSolid{id=kh2}}{Hình nón}{\GeoDrawSolid{id=kh3}}
 
 \end{document}

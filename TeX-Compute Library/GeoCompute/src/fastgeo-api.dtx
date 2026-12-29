@@ -12,6 +12,8 @@
 \tc_object_forms:nnn { Point } {  }
   {
     { {coords} {coords} {triangle} }
+    { {cylindrical} {cylindrical} {} }
+    { {spherical} {spherical} {} }
     { {polar} {radius,angle} {center} }
     { {midpoint} {midpoint-of} {} }
     { {centroid} {centroid-of} {weights} }
@@ -60,7 +62,7 @@
     internal, external
   }
 \tc_object_declare:nnn { Point }
-  { x, y, coords, barycentric, trilinear }
+  { x, y, z, coords, barycentric, trilinear }
   { x, y }
 \tc_command_new:nnn { GeoDefinePoint }
   {
@@ -71,8 +73,8 @@
     system, which, at, line, conjugate-of, conjugate,
     harmonic-of, pole-of, circle, similarity-of, side,
     arc-midpoint-of, avoids-point, random-on, seed,
-    domain, count, random-in, random-box, locale,
-    on-error, preset
+    domain, count, random-in, random-box, cylindrical,
+    spherical, locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { Point } { define }
@@ -86,7 +88,8 @@
         line, conjugate-of, conjugate, harmonic-of,
         pole-of, circle, similarity-of, side,
         arc-midpoint-of, avoids-point, random-on, seed,
-        domain, count, random-in, random-box
+        domain, count, random-in, random-box,
+        cylindrical, spherical
    }
     \fastgeo_point_define:
     \tc_object_commit:
@@ -100,8 +103,8 @@
     system, which, at, line, conjugate-of, conjugate,
     harmonic-of, pole-of, circle, similarity-of, side,
     arc-midpoint-of, avoids-point, random-on, seed,
-    domain, count, random-in, random-box, limit, locale,
-    on-error, preset
+    domain, count, random-in, random-box, cylindrical,
+    spherical, limit, locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { Point } { solve }
@@ -115,7 +118,8 @@
         line, conjugate-of, conjugate, harmonic-of,
         pole-of, circle, similarity-of, side,
         arc-midpoint-of, avoids-point, random-on, seed,
-        domain, count, random-in, random-box
+        domain, count, random-in, random-box,
+        cylindrical, spherical
    }
     \tc_object_if_input:T
       {
@@ -134,9 +138,9 @@
     system, which, at, line, conjugate-of, conjugate,
     harmonic-of, pole-of, circle, similarity-of, side,
     arc-midpoint-of, avoids-point, random-on, seed,
-    domain, count, random-in, random-box, labels?,
-    label-position, theme, style, locale, on-error,
-    preset
+    domain, count, random-in, random-box, cylindrical,
+    spherical, labels?, label-position, camera, theme,
+    style, locale, on-error, preset
    }
   {
     \tc_object_draw:nnnnn { Point } { GeoDrawPoint }
@@ -149,7 +153,8 @@
         line, conjugate-of, conjugate, harmonic-of,
         pole-of, circle, similarity-of, side,
         arc-midpoint-of, avoids-point, random-on, seed,
-        domain, count, random-in, random-box
+        domain, count, random-in, random-box,
+        cylindrical, spherical
    }
       {
         \fastgeo_point_define:
@@ -175,6 +180,8 @@
     { {bisector} {bisects} {side} }
     { {bisector-index} {bisects,index} {} }
     { {perpendicular-bisector} {midperp-of} {} }
+    { {common-perpendicular} {common-perp-of} {} }
+    { {planes} {meet} {} }
     { {tangent} {tangent-to,through} {index} }
     { {tangent-parallel} {tangent-to,parallel-to} {index} }
     { {tangent-common} {tangent-to} {side,index} }
@@ -208,7 +215,8 @@
     perpendicular-to, slope, angle, length, direction,
     bisects, side, index, midperp-of, tangent-to, circle,
     chord-length, radical-axis-of, polar-of, isogonal-of,
-    triangle, which, at, locale, on-error, preset
+    triangle, which, at, common-perp-of, meet, locale,
+    on-error, preset
    }
   {
     \tc_object_begin:nnnn { Line } { define }
@@ -219,7 +227,7 @@
         direction, bisects, side, index, midperp-of,
         tangent-to, circle, chord-length,
         radical-axis-of, polar-of, isogonal-of, triangle,
-        which, at
+        which, at, common-perp-of, meet
    }
     \fastgeo_line_define:
     \tc_object_commit:
@@ -230,7 +238,8 @@
     perpendicular-to, slope, angle, length, direction,
     bisects, side, index, midperp-of, tangent-to, circle,
     chord-length, radical-axis-of, polar-of, isogonal-of,
-    triangle, which, at, limit, locale, on-error, preset
+    triangle, which, at, common-perp-of, meet, limit,
+    locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { Line } { solve }
@@ -241,7 +250,7 @@
         direction, bisects, side, index, midperp-of,
         tangent-to, circle, chord-length,
         radical-axis-of, polar-of, isogonal-of, triangle,
-        which, at
+        which, at, common-perp-of, meet
    }
     \tc_object_if_input:T
       {
@@ -257,8 +266,9 @@
     perpendicular-to, slope, angle, length, direction,
     bisects, side, index, midperp-of, tangent-to, circle,
     chord-length, radical-axis-of, polar-of, isogonal-of,
-    triangle, which, at, extent, labels?, label-position,
-    theme, style, locale, on-error, preset
+    triangle, which, at, common-perp-of, meet, extent,
+    labels?, label-position, camera, theme, style,
+    locale, on-error, preset
    }
   {
     \tc_object_draw:nnnnn { Line } { GeoDrawLine }
@@ -268,7 +278,7 @@
         direction, bisects, side, index, midperp-of,
         tangent-to, circle, chord-length,
         radical-axis-of, polar-of, isogonal-of, triangle,
-        which, at
+        which, at, common-perp-of, meet
    }
       {
         \fastgeo_line_define:
@@ -687,7 +697,9 @@
   {
     { {translation} {kind,object,vector} {} }
     { {rotation} {kind,object,center,angle} {} }
+    { {axis-rotation} {kind,object,axis,angle} {} }
     { {line-reflection} {kind,object,axis} {} }
+    { {plane-reflection} {kind,object,plane} {} }
     { {point-reflection} {kind,object,center} {} }
     { {glide-reflection} {kind,object,axis,vector} {} }
     { {homothety} {kind,object,center,ratio} {} }
@@ -701,7 +713,7 @@
 \tc_command_new:nnn { GeoDefineTransform }
   {
     id!, kind, object, vector, center, angle, axis,
-    ratio, circle, from-object, to-object, locale,
+    ratio, circle, from-object, to-object, plane, locale,
     on-error, preset
    }
   {
@@ -709,7 +721,7 @@
       { GeoDefineTransform }
       {
         kind, object, vector, center, angle, axis, ratio,
-        circle, from-object, to-object
+        circle, from-object, to-object, plane
    }
     \fastgeo_transform_define:
     \tc_object_commit:
@@ -717,15 +729,15 @@
 \tc_command_new:nnn { GeoSolveTransform }
   {
     id!, kind, object, vector, center, angle, axis,
-    ratio, circle, from-object, to-object, limit, locale,
-    on-error, preset
+    ratio, circle, from-object, to-object, plane, limit,
+    locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { Transform } { solve }
       { GeoSolveTransform }
       {
         kind, object, vector, center, angle, axis, ratio,
-        circle, from-object, to-object
+        circle, from-object, to-object, plane
    }
     \tc_object_if_input:T
       {
@@ -738,14 +750,14 @@
 \tc_command_new:nnn { GeoDrawTransform }
   {
     id, kind, object, vector, center, angle, axis, ratio,
-    circle, from-object, to-object, labels?, theme,
-    style, locale, on-error, preset
+    circle, from-object, to-object, plane, labels?,
+    camera, theme, style, locale, on-error, preset
    }
   {
     \tc_object_draw:nnnnn { Transform } { GeoDrawTransform }
       {
         kind, object, vector, center, angle, axis, ratio,
-        circle, from-object, to-object
+        circle, from-object, to-object, plane
    }
       {
         \fastgeo_transform_define:
@@ -759,25 +771,188 @@
   { kind }
 \tc_command_own:nn { GeoDrawTransform }
   { kind }
+\tc_object_forms:nnn { Plane } {  }
+  {
+    { {points} {points} {} }
+    { {lines} {lines} {} }
+    { {equation} {eq} {} }
+    { {normal} {through,normal} {} }
+    { {directions} {through,directions} {} }
+    { {parallel} {through,parallel-to} {} }
+    { {perpendicular} {through,perpendicular-to} {} }
+    { {perpendicular-bisector} {midperp-of} {} }
+    { {bisector} {bisects} {index} }
+    { {tangent} {tangent-to,through} {} }
+    { {radical-plane} {radical-axis-of} {} }
+  }
+\tc_object_declare:nnn { Plane } { a, b, c, d, normal, eq } { a, b, c, d }
+\tc_command_new:nnn { GeoDefinePlane }
+  {
+    id!, points, lines, eq, through, normal, directions,
+    parallel-to, perpendicular-to, midperp-of, bisects,
+    index, tangent-to, radical-axis-of, locale, on-error,
+    preset
+   }
+  {
+    \tc_object_begin:nnnn { Plane } { define }
+      { GeoDefinePlane }
+      {
+        points, lines, eq, through, normal, directions,
+        parallel-to, perpendicular-to, midperp-of,
+        bisects, index, tangent-to, radical-axis-of
+   }
+    \fastgeo_plane_define:
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GeoSolvePlane }
+  {
+    id!, points, lines, eq, through, normal, directions,
+    parallel-to, perpendicular-to, midperp-of, bisects,
+    index, tangent-to, radical-axis-of, limit, locale,
+    on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Plane } { solve }
+      { GeoSolvePlane }
+      {
+        points, lines, eq, through, normal, directions,
+        parallel-to, perpendicular-to, midperp-of,
+        bisects, index, tangent-to, radical-axis-of
+   }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n {  }
+        \tc_object_if_ok:T { \fastgeo_plane_define: }
+      }
+    \tc_object_if_ok:T { \fastgeo_plane_solve: }
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GeoDrawPlane }
+  {
+    id, points, lines, eq, through, normal, directions,
+    parallel-to, perpendicular-to, midperp-of, bisects,
+    index, tangent-to, radical-axis-of, labels?, fill,
+    camera, theme, style, locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Plane } { GeoDrawPlane }
+      {
+        points, lines, eq, through, normal, directions,
+        parallel-to, perpendicular-to, midperp-of,
+        bisects, index, tangent-to, radical-axis-of
+   }
+      {
+        \fastgeo_plane_define:
+        \tc_object_if_ok:T { \fastgeo_plane_solve: }
+      }
+      { \tc_draw_scope:n { \fastgeo_plane_draw: } }
+  }
+\tc_object_forms:nnn { Sphere } {  }
+  {
+    { {center-radius} {center,radius} {} }
+    { {center-through} {center,through} {} }
+    { {points} {points} {} }
+    { {diameter} {diameter} {} }
+    { {equation} {eq} {} }
+    { {tangent} {center,tangent-to} {} }
+  }
+\tc_object_declare:nnn { Sphere }
+  { center, radius, volume, surface-area, eq }
+  { center, radius }
+\tc_command_new:nnn { GeoDefineSphere }
+  {
+    id!, center, radius, through, points, diameter, eq,
+    tangent-to, locale, on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Sphere } { define }
+      { GeoDefineSphere }
+      {
+        center, radius, through, points, diameter, eq,
+        tangent-to
+   }
+    \fastgeo_sphere_define:
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GeoSolveSphere }
+  {
+    id!, center, radius, through, points, diameter, eq,
+    tangent-to, limit, locale, on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Sphere } { solve }
+      { GeoSolveSphere }
+      {
+        center, radius, through, points, diameter, eq,
+        tangent-to
+   }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n {  }
+        \tc_object_if_ok:T { \fastgeo_sphere_define: }
+      }
+    \tc_object_if_ok:T { \fastgeo_sphere_solve: }
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GeoDrawSphere }
+  {
+    id, center, radius, through, points, diameter, eq,
+    tangent-to, labels?, camera, theme, style, locale,
+    on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Sphere } { GeoDrawSphere }
+      {
+        center, radius, through, points, diameter, eq,
+        tangent-to
+   }
+      {
+        \fastgeo_sphere_define:
+        \tc_object_if_ok:T { \fastgeo_sphere_solve: }
+      }
+      { \tc_draw_scope:n { \fastgeo_sphere_draw: } }
+  }
+\tc_object_forms:nnn { Solid } { kind }
+  {
+    { {tetrahedron} {kind,points} {} }
+    { {box} {kind,sizes} {at} }
+    { {pyramid} {kind,base,apex} {} }
+    { {prism} {kind,base,height} {} }
+    { {cone} {kind,center,radius,height} {} }
+    { {cylinder} {kind,center,radius,height} {} }
+    { {polyhedron} {kind,faces} {} }
+  }
 \tc_object_declare:nnn { Solid }
-  { volume, surface-area }
+  { volume, surface-area, lateral-area, center, radius }
   { volume, surface-area }
 \tc_command_new:nnn { GeoDefineSolid }
-  { id!, center-3d, radius, locale, on-error, preset }
+  {
+    id!, kind, points, sizes, at, base, apex, height,
+    center, radius, faces, locale, on-error, preset
+   }
   {
     \tc_object_begin:nnnn { Solid } { define }
-      { GeoDefineSolid } { center-3d, radius }
+      { GeoDefineSolid }
+      {
+        kind, points, sizes, at, base, apex, height,
+        center, radius, faces
+   }
     \fastgeo_solid_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { GeoSolveSolid }
   {
-    id!, center-3d, radius, limit, locale, on-error,
+    id!, kind, points, sizes, at, base, apex, height,
+    center, radius, faces, limit, locale, on-error,
     preset
    }
   {
     \tc_object_begin:nnnn { Solid } { solve }
-      { GeoSolveSolid } { center-3d, radius }
+      { GeoSolveSolid }
+      {
+        kind, points, sizes, at, base, apex, height,
+        center, radius, faces
+   }
     \tc_object_if_input:T
       {
         \tc_object_require:n {  }
@@ -787,12 +962,29 @@
     \tc_object_commit:
   }
 \tc_command_new:nnn { GeoDrawSolid }
-  { id! , theme , style , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { Solid } { draw } { GeoDrawSolid } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \fastgeo_solid_draw: } }
-    \tc_object_commit:
+    id, kind, points, sizes, at, base, apex, height,
+    center, radius, faces, labels?, fill, camera, theme,
+    style, locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Solid } { GeoDrawSolid }
+      {
+        kind, points, sizes, at, base, apex, height,
+        center, radius, faces
+   }
+      {
+        \fastgeo_solid_define:
+        \tc_object_if_ok:T { \fastgeo_solid_solve: }
+      }
+      { \tc_draw_scope:n { \fastgeo_solid_draw: } }
   }
+\tc_command_own:nn { GeoDefineSolid }
+  { kind, at }
+\tc_command_own:nn { GeoSolveSolid }
+  { kind, at }
+\tc_command_own:nn { GeoDrawSolid }
+  { kind, at }
 \tc_object_forms:nnn { Measure } { kind }
   {
     { {distance} {kind,objects} {} }

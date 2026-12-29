@@ -4,22 +4,23 @@
 %
 % \begin{documentation}
 %
-% \section{Solid: sphere volume and surface area}
+% \section{Solid}
 %
-% Computes sphere volume and surface area from |radius|.
+% Polyhedra, cones and cylinders. A polyhedron has to be convex.
 %
 % \begin{function}{\fastgeo_solid_define:}
 %   \begin{syntax}
 %     \cs{fastgeo_solid_define:}
 %   \end{syntax}
-%   Stores |center-3d| and |radius|. Not expandable.
+%   Stores the given keys. Not expandable.
 % \end{function}
 %
 % \begin{function}{\fastgeo_solid_solve:}
 %   \begin{syntax}
 %     \cs{fastgeo_solid_solve:}
 %   \end{syntax}
-%   Computes |volume| and |surface-area|. Not expandable.
+%   Finds the volume, the areas, and the centre and the radius of the
+%   sphere through the vertices. Not expandable.
 % \end{function}
 %
 % \end{documentation}
@@ -28,28 +29,407 @@
 %
 % \section{Solid}
 %
+% A polyhedron is the list of its vertices and the list of its faces, each
+% a list of the numbers of its vertices. The first |base|
+% faces do not count for the lateral area.
 %    \begin{macrocode}
 %<*code>
 %<@@=fastgeo>
-\tl_new:N \l_@@_sl_tl
-\fp_new:N \l_@@_sl_r_fp
-\cs_new_protected:Npn \fastgeo_solid_define:
-  {
-    \@@_copy:nN { center-3d } \l_@@_sl_tl
-    \@@_copy:nN { radius } \l_@@_sl_tl
-  }
+\seq_new:N \l_@@_so_face_seq
+\seq_new:N \l_@@_so_point_seq
+\int_new:N \l_@@_so_n_int
+\int_new:N \l_@@_so_base_int
+\clist_map_inline:nn { v , s , b , h , r }
+  { \fp_new:c { l_@@_so_ #1 _fp } }
+\tl_new:N \l_@@_so_tl
+\cs_new_protected:Npn \fastgeo_solid_define: { \tc_object_copy: }
 \cs_new_protected:Npn \fastgeo_solid_solve:
   {
-    \tl_set:Ne \l_@@_sl_tl { \tc_object_item:n { radius } }
-    \tl_if_blank:VT \l_@@_sl_tl { \tl_set:Nn \l_@@_sl_tl { 1 } }
-    \fp_set:Nn \l_@@_sl_r_fp { \l_@@_sl_tl }
-    \fp_compare:nNnTF \l_@@_sl_r_fp < { 0 }
-      { \@@_bad:nn { radius } { numeral } }
+    \seq_clear:N \l_@@_so_face_seq
+    \int_zero:N \l_@@_so_base_int
+    \str_case:en { \tc_object_form: }
       {
-        \tc_object_put:ne { volume }
-          { \@@_num:n { 4 * pi * \l_@@_sl_r_fp ^ 3 / 3 } }
-        \tc_object_put:ne { surface-area }
-          { \@@_num:n { 4 * pi * \l_@@_sl_r_fp ^ 2 } }
+        { tetrahedron } { \@@_so_tetrahedron: }
+        { box } { \@@_so_box: }
+        { pyramid } { \@@_so_pyramid: }
+        { prism } { \@@_so_prism: }
+        { polyhedron } { \@@_so_polyhedron: }
+        { cone } { \@@_so_round: }
+        { cylinder } { \@@_so_round: }
+      }
+    \tc_object_if_ok:T
+      {
+        \bool_gset_true:N \g_@@_sp_used_bool
+        \str_case:enF { \tc_object_form: }
+          {
+            { cone } { \@@_so_round_put:n { Cone } }
+            { cylinder } { \@@_so_round_put:n { Cylinder } }
+          }
+          { \@@_so_measure: }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Round solids}
+%
+% The axis is parallel to $Oz$ and the centre is that of the base.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_so_round:
+  {
+    \@@_sp_arg_point:nn { center } { o }
+    \@@_arg_real:nN { radius } \l_@@_so_r_fp
+    \fp_compare:nNnF \l_@@_so_r_fp > { 0 }
+      { \@@_bad:nn { radius } { positive } }
+    \@@_so_height:
+  }
+\cs_new_protected:Npn \@@_so_height:
+  {
+    \@@_arg_real:nN { height } \l_@@_so_h_fp
+    \fp_compare:nNnF \l_@@_so_h_fp > { 0 }
+      { \@@_bad:nn { height } { positive } }
+  }
+\cs_new_protected:Npn \@@_so_round_put:n #1
+  {
+    \fp_set:Nn \l_@@_so_v_fp { pi * \l_@@_so_r_fp ^ 2 * \l_@@_so_h_fp }
+    \str_if_eq:nnTF {#1} { Cone }
+      {
+        \fp_set:Nn \l_@@_so_v_fp { \l_@@_so_v_fp / 3 }
+        \fp_set:Nn \l_@@_so_s_fp
+          {
+            pi * \l_@@_so_r_fp
+            * sqrt ( \l_@@_so_r_fp ^ 2 + \l_@@_so_h_fp ^ 2 )
+          }
+        \fp_set:Nn \l_@@_so_b_fp { pi * \l_@@_so_r_fp ^ 2 }
+      }
+      {
+        \fp_set:Nn \l_@@_so_s_fp
+          { 2 * pi * \l_@@_so_r_fp * \l_@@_so_h_fp }
+        \fp_set:Nn \l_@@_so_b_fp { 2 * pi * \l_@@_so_r_fp ^ 2 }
+      }
+    \tc_object_put:ne { volume } { \@@_num:n { \l_@@_so_v_fp } }
+    \tc_object_put:ne { lateral-area } { \@@_num:n { \l_@@_so_s_fp } }
+    \tc_object_put:ne { surface-area }
+      { \@@_num:n { \l_@@_so_s_fp + \l_@@_so_b_fp } }
+    \@@_s_put:nn { center } { o }
+    \tc_object_put:ne { radius } { \@@_num:n { \l_@@_so_r_fp } }
+    \tc_object_put:ne { _geom }
+      {
+        {#1} \@@_s_braces:n { o }
+        { \fp_eval:n { \@@_sx:n { o } } } { \fp_eval:n { \@@_sy:n { o } } }
+        { \fp_eval:n { \@@_sz:n { o } + \l_@@_so_h_fp } }
+        { \fp_use:N \l_@@_so_r_fp }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Polyhedra}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_so_add:nn #1#2
+  {
+    \seq_put_right:Nn \l_@@_sq_name_seq {#1}
+    \seq_put_right:Ne \l_@@_sq_seq { \@@_s_braces:n {#2} }
+  }
+\cs_new_protected:Npn \@@_so_side:n #1
+  { \seq_put_right:Ne \l_@@_so_face_seq {#1} }
+\cs_new_protected:Npn \@@_so_tetrahedron:
+  {
+    \@@_sq_points:n { points }
+    \int_compare:nNnTF { \@@_sq_count: } = { 4 }
+      { \int_set:Nn \l_@@_so_n_int { 3 } \@@_so_sides_apex: }
+      { \@@_bad:nn { points } { four-points } }
+  }
+% The base is the first face, then the sides follow. The last point is the
+% apex.
+\cs_new_protected:Npn \@@_so_sides_apex:
+  {
+    \int_set:Nn \l_@@_so_base_int { 1 }
+    \@@_so_bottom:n { 0 }
+    \int_step_inline:nn { \l_@@_so_n_int }
+      {
+        \@@_so_side:n
+          {
+            ##1 , \@@_so_next:n {##1} , \int_eval:n { \l_@@_so_n_int + 1 }
+          }
+      }
+  }
+\cs_new:Npn \@@_so_next:n #1
+  { \int_eval:n { \int_mod:nn {#1} { \l_@@_so_n_int } + 1 } }
+\cs_new_protected:Npn \@@_so_bottom:n #1
+  {
+    \seq_clear:N \l_@@_so_point_seq
+    \int_step_inline:nn { \l_@@_so_n_int }
+      {
+        \seq_put_right:Ne \l_@@_so_point_seq { \int_eval:n { ##1 + #1 } }
+      }
+    \@@_so_side:n { \seq_use:Nn \l_@@_so_point_seq { , } }
+  }
+\cs_new_protected:Npn \@@_so_base:
+  {
+    \@@_sq_points:n { base }
+    \int_set:Nn \l_@@_so_n_int { \@@_sq_count: }
+    \tc_object_if_ok:T
+      {
+        \int_compare:nNnTF \l_@@_so_n_int > { 2 }
+          {
+            \@@_sq_object:
+            \@@_sp_face:
+            \fp_compare:nNnF { \@@_s_size:n { n } } > { 1e-9 }
+              { \@@_bad:nn { base } { plane } }
+          }
+          { \@@_bad:nn { base } { plane } }
+      }
+  }
+\cs_new_protected:Npn \@@_so_pyramid:
+  {
+    \@@_so_base:
+    \seq_set_eq:NN \l_@@_so_point_seq \l_@@_sq_seq
+    \tl_set:Ne \l_@@_so_tl
+      { \seq_map_function:NN \l_@@_sq_name_seq \@@_ob_brace:n }
+    \@@_sp_arg_point:nn { apex } { h }
+    \seq_set_eq:NN \l_@@_sq_seq \l_@@_so_point_seq
+    \seq_clear:N \l_@@_sq_name_seq
+    \tl_map_inline:Nn \l_@@_so_tl
+      { \seq_put_right:Nn \l_@@_sq_name_seq {##1} }
+    \tc_object_if_ok:T
+      {
+        \exp_args:Ne \@@_so_add:nn { \tl_item:Nn \l_@@_ob_names_tl { 1 } }
+          { h }
+        \@@_so_sides_apex:
+      }
+  }
+% The height goes along the normal vector of the base, upwards.
+\cs_new_protected:Npn \@@_so_prism:
+  {
+    \@@_so_height:
+    \@@_so_base:
+    \tc_object_if_ok:T
+      {
+        \@@_s_unit:n { n }
+        \fp_compare:nNnT { \@@_sz:n { n } } < { -1e-9 }
+          { \@@_s_each:nn { n } { - ##1 { n } } }
+        \int_step_inline:nn { \l_@@_so_n_int }
+          {
+            \@@_sq_take:nn { a } {##1}
+            \@@_s_each:nn { b }
+              { ####1 { a } + \l_@@_so_h_fp * ####1 { n } }
+            \@@_so_prime:e { \seq_item:Nn \l_@@_sq_name_seq {##1} }
+          }
+        \@@_so_sides_prism:
+      }
+  }
+% The vertex above $A$ is $A'$.
+\cs_new_protected:Npn \@@_so_prime:n #1
+  {
+    \tl_if_empty:nTF {#1}
+      { \@@_so_add:nn { } { b } }
+      { \@@_so_add:nn { #1 ' } { b } }
+  }
+\cs_generate_variant:Nn \@@_so_prime:n { e }
+\cs_new_protected:Npn \@@_so_sides_prism:
+  {
+    \int_set:Nn \l_@@_so_base_int { 2 }
+    \@@_so_bottom:n { 0 }
+    \@@_so_bottom:n { \l_@@_so_n_int }
+    \int_step_inline:nn { \l_@@_so_n_int }
+      {
+        \@@_so_side:n
+          {
+            ##1 , \@@_so_next:n {##1} ,
+            \int_eval:n { \@@_so_next:n {##1} + \l_@@_so_n_int } ,
+            \int_eval:n { ##1 + \l_@@_so_n_int }
+          }
+      }
+  }
+% A box starts from one corner and follows the axes.
+\cs_new_protected:Npn \@@_so_box:
+  {
+    \@@_s_set:nnnn { c } { 0 } { 0 } { 0 }
+    \str_if_eq:eeF { \tc_object_item:n { at } } { }
+      { \@@_sp_arg_point:nn { at } { c } }
+    \@@_arg_reals:n { sizes }
+    \int_compare:nNnTF { \@@_rs_count: } = { 3 }
+      {
+        \fp_compare:nNnF
+          { min ( \@@_rn:n { 1 } , \@@_rn:n { 2 } , \@@_rn:n { 3 } ) } > { 0 }
+          { \@@_bad:nn { sizes } { three-lengths } }
+      }
+      { \@@_bad:nn { sizes } { three-lengths } }
+    \tc_object_if_ok:T
+      {
+        \seq_clear:N \l_@@_sq_seq
+        \seq_clear:N \l_@@_sq_name_seq
+        \int_set:Nn \l_@@_so_n_int { 4 }
+        \clist_map_inline:nn { 0 , 1 }
+          {
+            \tl_map_inline:nn
+              { { {0} {0} } { {1} {0} } { {1} {1} } { {0} {1} } }
+              { \@@_so_corner:nn {####1} {##1} }
+          }
+        \@@_so_sides_prism:
+      }
+  }
+\cs_new_protected:Npn \@@_so_corner:nn #1#2
+  { \@@_so_corner:nnn #1 {#2} }
+\cs_new_protected:Npn \@@_so_corner:nnn #1#2#3
+  {
+    \@@_s_set:nnnn { a } { \@@_sx:n { c } + #1 * \@@_rn:n { 1 } }
+      { \@@_sy:n { c } + #2 * \@@_rn:n { 2 } }
+      { \@@_sz:n { c } + #3 * \@@_rn:n { 3 } }
+    \@@_so_add:nn { } { a }
+  }
+\cs_new_protected:Npn \@@_so_polyhedron:
+  {
+    \tl_set:Ne \l_@@_ob_text_tl { \tc_object_item:n { faces } }
+    \seq_set_from_clist:NV \l_@@_so_point_seq \l_@@_ob_text_tl
+    \seq_clear:N \l_@@_sq_seq
+    \seq_clear:N \l_@@_sq_name_seq
+    \seq_map_function:NN \l_@@_so_point_seq \@@_so_read_face:n
+    \int_compare:nNnF { \seq_count:N \l_@@_so_face_seq } > { 3 }
+      { \@@_bad:nn { faces } { faces } }
+  }
+\seq_new:N \l_@@_so_old_seq
+\seq_new:N \l_@@_so_name_seq
+\seq_new:N \l_@@_so_index_seq
+\cs_new_protected:Npn \@@_so_read_face:n #1
+  {
+    \tc_object_if_ok:T
+      {
+        \seq_set_eq:NN \l_@@_so_old_seq \l_@@_sq_seq
+        \seq_set_eq:NN \l_@@_so_name_seq \l_@@_sq_name_seq
+        \@@_sp_read:nn {#1} { SpaceFace }
+        \seq_clear:N \l_@@_so_index_seq
+        \seq_map_indexed_function:NN \l_@@_sq_seq \@@_so_index:nn
+        \seq_set_eq:NN \l_@@_sq_seq \l_@@_so_old_seq
+        \seq_set_eq:NN \l_@@_sq_name_seq \l_@@_so_name_seq
+        \@@_so_side:n { \seq_use:Nn \l_@@_so_index_seq { , } }
+      }
+  }
+% The number of a vertex, which is new if no old one has its place.
+\cs_new_protected:Npn \@@_so_index:nn #1#2
+  {
+    \int_zero:N \l_@@_sp_k_int
+    \seq_map_indexed_inline:Nn \l_@@_so_old_seq
+      {
+        \str_if_eq:nnT {##2} {#2}
+          {
+            \int_set:Nn \l_@@_sp_k_int {##1}
+            \seq_map_break:
+          }
+      }
+    \int_compare:nNnT \l_@@_sp_k_int = { 0 }
+      {
+        \seq_put_right:Nn \l_@@_so_old_seq {#2}
+        \seq_put_right:Ne \l_@@_so_name_seq
+          { \seq_item:Nn \l_@@_sq_name_seq {#1} }
+        \int_set:Nn \l_@@_sp_k_int { \seq_count:N \l_@@_so_old_seq }
+      }
+    \seq_put_right:Ne \l_@@_so_index_seq { \int_use:N \l_@@_sp_k_int }
+  }
+%    \end{macrocode}
+%
+% \subsection{Volume and areas}
+%
+% The solid is cut into pyramids from the middle |w| of its vertices.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_so_measure:
+  {
+    \@@_s_set:nnnn { w } { 0 } { 0 } { 0 }
+    \int_step_inline:nn { \@@_sq_count: }
+      {
+        \@@_sq_take:nn { a } {##1}
+        \@@_s_each:nn { w } { ####1 { w } + ####1 { a } / \@@_sq_count: }
+      }
+    \fp_zero:N \l_@@_so_v_fp
+    \fp_zero:N \l_@@_so_s_fp
+    \fp_zero:N \l_@@_so_b_fp
+    \seq_map_indexed_function:NN \l_@@_so_face_seq \@@_so_face:nn
+    \fp_compare:nNnTF \l_@@_so_v_fp > { 1e-9 }
+      { \@@_so_put: }
+      {
+        \tc_object_fail:ne { no-solution } { \tc_object_form: }
+      }
+  }
+% One face, as the object that was read.
+\cs_new_protected:Npn \@@_so_load:n #1
+  {
+    \seq_clear:N \l_@@_ob_seq
+    \clist_map_inline:nn {#1}
+      {
+        \tl_set:Ne \l_@@_so_tl { \seq_item:Nn \l_@@_sq_seq {##1} }
+        \tl_map_inline:Nn \l_@@_so_tl
+          { \seq_put_right:Nn \l_@@_ob_seq {####1} }
+      }
+    \@@_sp_face:
+  }
+\cs_new_protected:Npn \@@_so_face:nn #1#2
+  {
+    \@@_so_load:n {#2}
+    \fp_set:Nn \l_@@_sp_t_fp { \@@_s_size:n { n } / 2 }
+    \fp_add:Nn \l_@@_so_s_fp { \l_@@_sp_t_fp }
+    \int_compare:nNnF {#1} > { \l_@@_so_base_int }
+      { \fp_add:Nn \l_@@_so_b_fp { \l_@@_sp_t_fp } }
+    \@@_s_each:nn { m } { ##1 { m } - ##1 { w } }
+    \fp_add:Nn \l_@@_so_v_fp { abs ( \@@_s_dot:nn { n } { m } ) / 6 }
+  }
+\cs_new_protected:Npn \@@_so_put:
+  {
+    \tc_object_put:ne { volume } { \@@_num:n { \l_@@_so_v_fp } }
+    \tc_object_put:ne { surface-area } { \@@_num:n { \l_@@_so_s_fp } }
+    \tc_object_put:ne { lateral-area }
+      {
+        \int_compare:nNnTF \l_@@_so_base_int = { 0 } { undefined }
+          { \@@_num:n { \l_@@_so_s_fp - \l_@@_so_b_fp } }
+      }
+    \@@_so_sphere:
+    \tc_object_put:ne { _geom }
+      {
+        { Solid }
+        \seq_map_function:NN \l_@@_sq_seq \use:n
+      }
+    \tc_object_put:ne { _faces }
+      { \seq_map_function:NN \l_@@_so_face_seq \@@_ob_brace:n }
+    \tc_object_put:ne { _names }
+      { \seq_map_function:NN \l_@@_sq_name_seq \@@_ob_brace:n }
+  }
+% The sphere through three points of the first face and a point outside of
+% it, if the other vertices lie on it as well.
+\cs_new_protected:Npn \@@_so_sphere:
+  {
+    \exp_args:Ne \@@_so_load:n { \seq_item:Nn \l_@@_so_face_seq { 1 } }
+    \@@_s_copy:nn { e } { n }
+    \@@_s_copy:nn { f } { m }
+    \@@_s_take:nn { a } { 0 }
+    \@@_s_take:nn { b } { 3 }
+    \@@_s_take:nn { c } { 6 }
+    \int_step_inline:nn { \@@_sq_count: }
+      {
+        \@@_sq_take:nn { t } {##1}
+        \@@_s_each:nn { v } { ####1 { t } - ####1 { f } }
+        \fp_compare:nNnT { abs ( \@@_s_dot:nn { e } { v } ) } > { 1e-9 }
+          { \@@_sq_take:nn { d } {##1} }
+      }
+    \@@_sr_center:
+    \fp_set:Nn \l_@@_sp_r_fp { \@@_s_dist:nn { o } { a } }
+    \bool_if:NT \l_@@_g_ok_bool
+      {
+        \int_step_inline:nn { \@@_sq_count: }
+          {
+            \@@_sq_take:nn { b } {##1}
+            \fp_compare:nNnT
+              { abs ( \@@_s_dist:nn { o } { b } - \l_@@_sp_r_fp ) }
+              > { 1e-7 * \l_@@_sp_r_fp }
+              { \bool_set_false:N \l_@@_g_ok_bool }
+          }
+      }
+    \bool_if:NTF \l_@@_g_ok_bool
+      {
+        \@@_s_put:nn { center } { o }
+        \tc_object_put:ne { radius } { \@@_num:n { \l_@@_sp_r_fp } }
+      }
+      {
+        \tc_object_put:nn { center } { undefined }
+        \tc_object_put:nn { radius } { undefined }
       }
   }
 %</code>

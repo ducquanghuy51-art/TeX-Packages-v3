@@ -1,0 +1,509 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Points and lines in space}
+%
+% The forms of \cs{GeoSolvePoint} and \cs{GeoSolveLine} that also work in
+% space.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Points and lines in space}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+%    \end{macrocode}
+%
+% \subsection{Points}
+%
+% The result is the vector |o|.
+%    \begin{macrocode}
+\clist_const:Nn \c_@@_sp_point_clist
+  {
+    coords , cylindrical , spherical , midpoint-of , centroid-of , divides ,
+    parallelogram-of , foot-of , onto , meet , on , _field
+  }
+\cs_generate_variant:Nn \@@_sp_if_any:nTF { V }
+\cs_new_protected:Npn \@@_sp_point:
+  {
+    \str_case:enF { \tc_object_form: }
+      {
+        { coords } { \@@_sp_arg_point:nn { coords } { o } }
+        { cylindrical } { \@@_sp_round_point:n { cylindrical } }
+        { spherical } { \@@_sp_round_point:n { spherical } }
+        { midpoint }
+          {
+            \@@_sp_few:nnn { midpoint-of } { 2 }
+              { ( ##1 { a } + ##1 { b } ) / 2 }
+          }
+        { parallelogram }
+          {
+            \@@_sp_few:nnn { parallelogram-of } { 3 }
+              { ##1 { a } + ##1 { c } - ##1 { b } }
+          }
+        { divide } { \@@_sp_divide: }
+        { centroid } { \@@_sp_centroid: }
+        { foot } { \@@_sp_point_foot: }
+        { intersection } { \@@_sp_meet: }
+        { on-object } { \@@_sp_on: }
+        { field } { \@@_sp_arg_point:nn { _field } { o } }
+      }
+      { \tc_object_fail:nn { not-in-space } { \tc_object_form: } }
+    \tc_object_if_ok:T { \@@_sp_point_put: }
+  }
+\cs_new_protected:Npn \@@_sp_point_put:
+  {
+    \bool_gset_true:N \g_@@_sp_used_bool
+    \tc_object_put:ne { coords } { \@@_s_triple:n { o } }
+    \tc_object_put:ne { x } { \@@_num:n { \@@_sx:n { o } } }
+    \tc_object_put:ne { y } { \@@_num:n { \@@_sy:n { o } } }
+    \tc_object_put:ne { z } { \@@_num:n { \@@_sz:n { o } } }
+    \tc_object_put:nn { barycentric } { undefined }
+    \tc_object_put:nn { trilinear } { undefined }
+    \tc_object_put:ne { _geom } { { SpacePoint } \@@_s_braces:n { o } }
+    \@@_put_id_name:
+  }
+% The points of the key |#1| go to |a|, |b| and |c|.
+\cs_new_protected:Npn \@@_sp_few:nnn #1#2#3
+  {
+    \@@_sq_points:n {#1}
+    \tc_object_if_ok:T
+      {
+        \int_compare:nNnTF { \@@_sq_count: } = {#2}
+          {
+            \@@_sq_take:nn { a } { 1 }
+            \@@_sq_take:nn { b } { 2 }
+            \int_compare:nNnT {#2} > { 2 } { \@@_sq_take:nn { c } { 3 } }
+            \int_compare:nNnT {#2} > { 3 } { \@@_sq_take:nn { d } { 4 } }
+            \@@_s_each:nn { o } {#3}
+          }
+          { \@@_bad:nn {#1} { spacepoint } }
+      }
+  }
+% The angles are in degrees: around the axis $Oz$, and above the plane
+% $Oxy$.
+\cs_new_protected:Npn \@@_sp_round_point:n #1
+  {
+    \@@_sp_arg_point:nn {#1} { a }
+    \tc_object_if_ok:T
+      {
+        \str_if_eq:nnTF {#1} { cylindrical }
+          {
+            \fp_set:Nn \l_@@_sp_k_fp { \@@_sx:n { a } }
+            \fp_set:Nn \l_@@_sp_l_fp { \@@_sz:n { a } }
+          }
+          {
+            \fp_set:Nn \l_@@_sp_k_fp
+              { \@@_sx:n { a } * cosd ( \@@_sz:n { a } ) }
+            \fp_set:Nn \l_@@_sp_l_fp
+              { \@@_sx:n { a } * sind ( \@@_sz:n { a } ) }
+          }
+        \@@_s_set:nnnn { o }
+          { \l_@@_sp_k_fp * cosd ( \@@_sy:n { a } ) }
+          { \l_@@_sp_k_fp * sind ( \@@_sy:n { a } ) }
+          { \l_@@_sp_l_fp }
+      }
+  }
+\cs_new_protected:Npn \@@_sp_divide:
+  {
+    \@@_arg_real:nN { ratio } \l_@@_sp_k_fp
+    \fp_compare:nNnTF \l_@@_sp_k_fp = { 1 }
+      { \@@_bad:nn { ratio } { real } }
+      {
+        \@@_sp_few:nnn { divides } { 2 }
+          { ( ##1 { a } - \l_@@_sp_k_fp * ##1 { b } ) / ( 1 - \l_@@_sp_k_fp ) }
+      }
+  }
+\cs_new_protected:Npn \@@_sp_centroid:
+  {
+    \@@_sq_points:n { centroid-of }
+    \tl_set:Ne \l_@@_sp_tl { \tc_object_item:n { weights } }
+    \tl_if_empty:NTF \l_@@_sp_tl
+      {
+        \seq_clear:N \l_@@_rs_seq
+        \int_step_inline:nn { \@@_sq_count: }
+          { \seq_put_right:Nn \l_@@_rs_seq { 1 } }
+      }
+      { \@@_arg_reals:n { weights } }
+    \int_compare:nNnF { \@@_rs_count: } = { \@@_sq_count: }
+      { \@@_bad:nn { weights } { real } }
+    \@@_s_set:nnnn { o } { 0 } { 0 } { 0 }
+    \fp_zero:N \l_@@_sp_k_fp
+    \tc_object_if_ok:T
+      { \int_step_function:nN { \@@_sq_count: } \@@_sp_weight:n }
+    \fp_compare:nNnTF { abs ( \l_@@_sp_k_fp ) } < { 1e-12 }
+      { \@@_bad:nn { centroid-of } { spacepoint } }
+      { \@@_s_each:nn { o } { ##1 { o } / \l_@@_sp_k_fp } }
+  }
+\cs_new_protected:Npn \@@_sp_weight:n #1
+  {
+    \@@_sq_take:nn { a } {#1}
+    \fp_add:Nn \l_@@_sp_k_fp { \@@_rn:n {#1} }
+    \@@_s_each:nn { o } { ##1 { o } + \@@_rn:n {#1} * ##1 { a } }
+  }
+\cs_new_protected:Npn \@@_sp_point_foot:
+  {
+    \@@_sp_arg_point:nn { foot-of } { a }
+    \@@_sp_arg:nn { onto } { }
+    \tc_object_if_ok:T
+      {
+        \str_case:VnF \l_@@_ob_type_tl
+          {
+            { SpaceLine } { } { Plane } { }
+            { SpaceFace } { \@@_sp_face_plane: }
+          }
+          { \@@_bad:nn { onto } { spaceline } }
+      }
+    \tc_object_if_ok:T { \@@_sp_foot:nn { a } { o } }
+  }
+% On a line, the position is $0$ at its first point and $1$ at its second
+% one.
+\cs_new_protected:Npn \@@_sp_on:
+  {
+    \@@_arg_real:nN { position } \l_@@_sp_k_fp
+    \@@_sp_arg:nn { on } { SpaceLine }
+    \tc_object_if_ok:T
+      {
+        \@@_sp_direction:n { u }
+        \@@_s_each:nn { o } { ##1 { p } + \l_@@_sp_k_fp * ##1 { u } }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Common points}
+%
+% A line with a line, a plane or a sphere, or three planes.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_sp_meet:
+  {
+    \@@_sp_objects:n { meet }
+    \tc_object_if_ok:T
+      {
+        \tl_clear:N \l_@@_pt_types_tl
+        \int_step_inline:nn { \@@_os_count: }
+          {
+            \tl_put_right:Ne \l_@@_pt_types_tl
+              {
+                \str_case:enF { \@@_os_type:n {##1} }
+                  { { SpaceLine } { L } { Plane } { P } { Sphere } { S } } { X }
+              }
+          }
+        \str_case:VnF \l_@@_pt_types_tl
+          {
+            { LL } { \@@_sp_meet_lines: }
+            { LP } { \@@_sp_meet_plane:nn { 1 } { 2 } }
+            { PL } { \@@_sp_meet_plane:nn { 2 } { 1 } }
+            { LS } { \@@_sp_meet_sphere:nn { 1 } { 2 } }
+            { SL } { \@@_sp_meet_sphere:nn { 2 } { 1 } }
+            { PPP } { \@@_sp_meet_planes: }
+          }
+          { \@@_bad:nn { meet } { space-meet } }
+      }
+  }
+\cs_new_protected:Npn \@@_sp_no_common:
+  { \tc_object_fail:ne { no-solution } { \tc_object_item:n { meet } } }
+% The nearest points of two lines. The lines are $p+tu$ and $q+sv$; the
+% points are |g| on the first one and |h| on the second one. The sine of
+% the angle is left in |s|.
+\cs_new_protected:Npn \@@_sp_near:nn #1#2
+  {
+    \@@_os_use:n {#1}
+    \@@_sp_direction:n { u }
+    \@@_s_copy:nn { a } { p }
+    \@@_os_use:n {#2}
+    \@@_sp_direction:n { v }
+    \@@_s_copy:nn { b } { p }
+    \@@_s_each:nn { w } { ##1 { b } - ##1 { a } }
+    \@@_s_sine:nn { u } { v }
+    \fp_compare:nNnT \l_@@_sp_s_fp > { 1e-9 } { \@@_sp_near_values: }
+  }
+\cs_new_protected:Npn \@@_sp_near_values:
+  {
+    \@@_s_cross:nnn { n } { u } { v }
+    \@@_s_cross:nnn { c } { w } { v }
+    \@@_s_cross:nnn { d } { w } { u }
+    \fp_set:Nn \l_@@_sp_t_fp
+      { \@@_s_dot:nn { c } { n } / \@@_s_dot:nn { n } { n } }
+    \fp_set:Nn \l_@@_sp_k_fp
+      { \@@_s_dot:nn { d } { n } / \@@_s_dot:nn { n } { n } }
+    \@@_s_each:nn { g } { ##1 { a } + \l_@@_sp_t_fp * ##1 { u } }
+    \@@_s_each:nn { h } { ##1 { b } + \l_@@_sp_k_fp * ##1 { v } }
+  }
+\cs_new_protected:Npn \@@_sp_meet_lines:
+  {
+    \@@_sp_near:nn { 1 } { 2 }
+    \bool_lazy_and:nnTF
+      { \fp_compare_p:nNn \l_@@_sp_s_fp > { 1e-9 } }
+      {
+        \fp_compare_p:nNn { \@@_s_dist:nn { g } { h } } <
+          { 1e-7 * ( 1 + \@@_s_size:n { g } ) }
+      }
+      { \@@_s_copy:nn { o } { g } }
+      { \@@_sp_no_common: }
+  }
+\cs_new_protected:Npn \@@_sp_meet_plane:nn #1#2
+  {
+    \@@_os_use:n {#1}
+    \@@_sp_direction:n { u }
+    \@@_os_use:n {#2}
+    \@@_s_take:nn { n } { 0 }
+    \fp_set:Nn \l_@@_sp_t_fp { \@@_s_dot:nn { n } { u } }
+    \fp_compare:nNnTF { abs ( \l_@@_sp_t_fp ) }
+      > { 1e-9 * \@@_s_size:n { n } * \@@_s_size:n { u } }
+      {
+        \fp_set:Nn \l_@@_sp_t_fp
+          {
+            - ( \@@_s_dot:nn { n } { p } + \@@_on:n { 4 } ) / \l_@@_sp_t_fp
+          }
+        \@@_s_each:nn { o } { ##1 { p } + \l_@@_sp_t_fp * ##1 { u } }
+      }
+      { \@@_sp_no_common: }
+  }
+% The common points are found from the foot of the centre. They follow
+% the order of $x$, $y$ and $z$, and |index| takes one.
+\cs_new_protected:Npn \@@_sp_meet_sphere:nn #1#2
+  {
+    \@@_os_use:n {#2}
+    \@@_s_take:nn { c } { 0 }
+    \fp_set:Nn \l_@@_sp_r_fp { \@@_on:n { 4 } }
+    \@@_os_use:n {#1}
+    \@@_sp_foot:nn { c } { m }
+    \@@_s_unit:n { u }
+    \fp_set:Nn \l_@@_sp_k_fp
+      { \l_@@_sp_r_fp ^ 2 - \@@_s_dist:nn { c } { m } ^ 2 }
+    \fp_compare:nNnT { abs ( \l_@@_sp_k_fp ) }
+      < { 1e-9 * \l_@@_sp_r_fp ^ 2 }
+      { \fp_zero:N \l_@@_sp_k_fp }
+    \fp_compare:nNnTF \l_@@_sp_k_fp < { 0 }
+      { \@@_sp_no_common: }
+      { \@@_sp_meet_ends: }
+  }
+\cs_new_protected:Npn \@@_sp_meet_ends:
+  {
+    \fp_set:Nn \l_@@_sp_k_fp
+      {
+        ( \@@_sx:n { u } < -1e-9
+          || ( abs ( \@@_sx:n { u } ) <= 1e-9 && ( \@@_sy:n { u } < -1e-9
+          || ( abs ( \@@_sy:n { u } ) <= 1e-9 && \@@_sz:n { u } < 0 ) ) )
+          ? -1 : 1 ) * sqrt ( \l_@@_sp_k_fp )
+      }
+    \@@_arg_index:nN
+      { \fp_compare:nNnTF \l_@@_sp_k_fp = { 0 } { 1 } { 2 } }
+      \l_@@_pk_int
+    \int_compare:nNnT \l_@@_pk_int < { 2 }
+      { \fp_set:Nn \l_@@_sp_k_fp { - \l_@@_sp_k_fp } }
+    \@@_s_each:nn { o } { ##1 { m } + \l_@@_sp_k_fp * ##1 { u } }
+  }
+% The common line of the first two planes meets the third one.
+\cs_new_protected:Npn \@@_sp_meet_planes:
+  {
+    \@@_sp_two_planes:
+    \fp_compare:nNnTF \l_@@_sp_s_fp > { 1e-9 }
+      {
+        \@@_os_use:n { 3 }
+        \@@_s_take:nn { n } { 0 }
+        \fp_set:Nn \l_@@_sp_t_fp { \@@_s_dot:nn { n } { u } }
+        \fp_compare:nNnTF { abs ( \l_@@_sp_t_fp ) }
+          > { 1e-9 * \@@_s_size:n { n } * \@@_s_size:n { u } }
+          {
+            \fp_set:Nn \l_@@_sp_t_fp
+              {
+                - ( \@@_s_dot:nn { n } { p } + \@@_on:n { 4 } )
+                / \l_@@_sp_t_fp
+              }
+            \@@_s_each:nn { o } { ##1 { p } + \l_@@_sp_t_fp * ##1 { u } }
+          }
+          { \@@_sp_no_common: }
+      }
+      { \@@_sp_no_common: }
+  }
+% The common line of the first two planes of the list goes through |p|,
+% the point that is the nearest to the origin, along |u|.
+\cs_new_protected:Npn \@@_sp_two_planes:
+  {
+    \@@_os_use:n { 1 }
+    \@@_s_take:nn { a } { 0 }
+    \fp_set:Nn \l_@@_sp_k_fp { \@@_on:n { 4 } }
+    \@@_os_use:n { 2 }
+    \@@_s_take:nn { b } { 0 }
+    \fp_set:Nn \l_@@_sp_r_fp { \@@_on:n { 4 } }
+    \@@_s_sine:nn { a } { b }
+    \fp_compare:nNnT \l_@@_sp_s_fp > { 1e-9 }
+      {
+        \@@_s_cross:nnn { u } { a } { b }
+        \@@_s_cross:nnn { c } { b } { u }
+        \@@_s_cross:nnn { d } { u } { a }
+        \fp_set:Nn \l_@@_sp_t_fp { \@@_s_dot:nn { u } { u } }
+        \@@_s_each:nn { p }
+          {
+            - ( \l_@@_sp_k_fp * ##1 { c } + \l_@@_sp_r_fp * ##1 { d } )
+            / \l_@@_sp_t_fp
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Lines}
+%
+% The line goes through |p| and |q|. The digit tells which ends are known,
+% as for a flat line.
+%    \begin{macrocode}
+\clist_const:Nn \c_@@_sp_line_clist
+  {
+    points , through , parallel-to , perpendicular-to , direction , meet ,
+    common-perp-of , _field
+  }
+\int_new:N \l_@@_sp_k_int
+\cs_new_protected:Npn \@@_sp_solve_line:
+  {
+    \int_set:Nn \l_@@_sp_k_int { 0 }
+    \str_case:enF { \tc_object_form: }
+      {
+        { points } { \@@_sp_line_points: }
+        { parallel } { \@@_sp_line_along:n { parallel-to } }
+        { direction } { \@@_sp_line_along:n { direction } }
+        { perpendicular } { \@@_sp_line_across: }
+        { common-perpendicular } { \@@_sp_line_common: }
+        { planes } { \@@_sp_line_planes: }
+        { field } { \@@_sp_line_field: }
+      }
+      { \tc_object_fail:nn { not-in-space } { \tc_object_form: } }
+    \tc_object_if_ok:T { \@@_sp_line_put: }
+  }
+\cs_new_protected:Npn \@@_sp_line_put:
+  {
+    \bool_gset_true:N \g_@@_sp_used_bool
+    \clist_map_inline:nn { a , b , c , slope , angle , contacts }
+      { \tc_object_put:nn {##1} { undefined } }
+    \@@_s_each:nn { u } { ##1 { q } - ##1 { p } }
+    \@@_s_put:nn { direction } { u }
+    \int_compare:nNnTF \l_@@_sp_k_int = { 0 }
+      {
+        \tc_object_put:nn { length } { undefined }
+        \tc_object_put:nn { midpoint } { undefined }
+      }
+      {
+        \tc_object_put:ne { length } { \@@_num:n { \@@_s_size:n { u } } }
+        \@@_s_each:nn { m } { ( ##1 { p } + ##1 { q } ) / 2 }
+        \@@_s_put:nn { midpoint } { m }
+      }
+    \tc_object_put:ne { _geom }
+      {
+        { SpaceLine } \@@_s_braces:n { p } \@@_s_braces:n { q }
+        { \int_use:N \l_@@_sp_k_int }
+      }
+  }
+\cs_new_protected:Npn \@@_sp_line_points:
+  {
+    \@@_sp_arg:nn { points } { SpaceLine }
+    \tc_object_if_ok:T
+      {
+        \@@_sp_direction:n { u }
+        \int_set:Nn \l_@@_sp_k_int { \seq_item:Nn \l_@@_ob_seq { 7 } }
+        \str_if_eq:eeTF { \tc_object_item:n { unit-length } } { true }
+          {
+            \@@_s_unit:n { u }
+            \@@_s_each:nn { q } { ##1 { p } + ##1 { u } }
+            \int_set:Nn \l_@@_sp_k_int { 1 }
+          }
+          { \tc_object_put:nV { _names } \l_@@_ob_names_tl }
+      }
+  }
+\cs_new_protected:Npn \@@_sp_line_field:
+  {
+    \@@_sp_arg:nn { _field } { SpaceLine }
+    \tc_object_if_ok:T
+      {
+        \@@_sp_direction:n { u }
+        \int_set:Nn \l_@@_sp_k_int { \seq_item:Nn \l_@@_ob_seq { 7 } }
+      }
+  }
+\cs_new_protected:Npn \@@_sp_from:n #1
+  {
+    \@@_s_copy:nn { p } { a }
+    \@@_s_each:nn { q } { ##1 { a } + ##1 {#1} }
+    \tc_object_put:nV { _names } \l_@@_sp_tl
+  }
+\cs_new_protected:Npn \@@_sp_through:
+  {
+    \@@_sp_arg_point:nn { through } { a }
+    \tl_set_eq:NN \l_@@_sp_tl \l_@@_ob_names_tl
+  }
+\cs_new_protected:Npn \@@_sp_line_along:n #1
+  {
+    \@@_sp_vector:nn {#1} { v }
+    \@@_sp_through:
+    \tc_object_if_ok:T { \@@_sp_from:n { v } }
+  }
+% Across a plane, or across a line and through its foot.
+\cs_new_protected:Npn \@@_sp_line_across:
+  {
+    \@@_sp_through:
+    \@@_sp_arg:nn { perpendicular-to } { }
+    \tc_object_if_ok:T
+      {
+        \str_case:VnF \l_@@_ob_type_tl
+          {
+            { Plane } { \@@_s_take:nn { v } { 0 } }
+            { SpaceFace }
+              { \@@_sp_face_plane: \@@_s_copy:nn { v } { n } }
+            { SpaceLine }
+              {
+                \@@_sp_foot:nn { a } { o }
+                \@@_s_each:nn { v } { ##1 { o } - ##1 { a } }
+                \int_set:Nn \l_@@_sp_k_int { 1 }
+              }
+          }
+          { \@@_bad:nn { perpendicular-to } { plane } }
+      }
+    \tc_object_if_ok:T
+      {
+        \fp_compare:nNnTF { \@@_s_size:n { v } } > { 1e-9 }
+          { \@@_sp_from:n { v } }
+          { \@@_bad:nn { through } { spacepoint } }
+      }
+  }
+\cs_new_protected:Npn \@@_sp_line_common:
+  {
+    \@@_sp_objects:n { common-perp-of }
+    \int_compare:nNnF { \@@_os_count: } = { 2 }
+      { \@@_bad:nn { common-perp-of } { spaceline } }
+    \@@_os_check:nn { common-perp-of } { SpaceLine }
+    \tc_object_if_ok:T
+      {
+        \@@_sp_near:nn { 1 } { 2 }
+        \bool_lazy_and:nnTF
+          { \fp_compare_p:nNn \l_@@_sp_s_fp > { 1e-9 } }
+          { \fp_compare_p:nNn { \@@_s_dist:nn { g } { h } } > { 1e-7 } }
+          {
+            \@@_s_copy:nn { p } { g }
+            \@@_s_copy:nn { q } { h }
+            \int_set:Nn \l_@@_sp_k_int { 1 }
+          }
+          { \@@_bad:nn { common-perp-of } { skew-lines } }
+      }
+  }
+\cs_new_protected:Npn \@@_sp_line_planes:
+  {
+    \@@_sp_objects:n { meet }
+    \int_compare:nNnF { \@@_os_count: } = { 2 }
+      { \@@_bad:nn { meet } { plane } }
+    \@@_os_check:nn { meet } { Plane }
+    \tc_object_if_ok:T
+      {
+        \@@_sp_two_planes:
+        \fp_compare:nNnTF \l_@@_sp_s_fp > { 1e-9 }
+          { \@@_s_each:nn { q } { ##1 { p } + ##1 { u } } }
+          { \@@_sp_no_common: }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

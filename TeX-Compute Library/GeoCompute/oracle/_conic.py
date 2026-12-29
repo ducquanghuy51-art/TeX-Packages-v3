@@ -78,8 +78,7 @@ def of_shape(kind, z, u, p, q):
     return sample(f)
 
 
-def text(q):
-    """Phương trình với hệ số nguyên nhỏ nhất, hoặc hệ số lớn nhất của phần bậc hai bằng 1."""
+def _whole(q):
     top = max(map(abs, q[:3]))
     lead = next(v for v in q if abs(v) > 1e-9 * top)
     q = [v / math.copysign(top, lead) for v in q]
@@ -93,9 +92,19 @@ def text(q):
         if whole > 20000:
             whole = 0
             break
+    return whole, q
+
+
+def scaled(q):
+    """Các hệ số sau khi chia; hệ số nguyên nhỏ nhất nếu có."""
+    whole, q = _whole(q)
+    return [round(v * (whole or 1), 6) + 0.0 for v in q]
+
+
+def text(q, names=("x^2", "xy", "y^2", "x", "y", "")):
+    """Phương trình với hệ số nguyên nhỏ nhất, hoặc hệ số lớn nhất của phần bậc hai bằng 1."""
     out = ""
-    for v, name in zip(q, ("x^2", "xy", "y^2", "x", "y", "")):
-        v = round(v * (whole or 1), 6)
+    for v, name in zip(scaled(q), names):
         if v == 0:
             continue
         size = "" if name and abs(v) == 1 else g.fmt(abs(v))

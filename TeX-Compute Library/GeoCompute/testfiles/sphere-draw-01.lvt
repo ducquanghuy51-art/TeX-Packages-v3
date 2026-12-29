@@ -1,0 +1,30 @@
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage[draw]{fastgeo}
+\ExplSyntaxOn
+\tc_draw_trace:n { on }
+\ExplSyntaxOff
+\GeoSetup{ locale = en }
+\begin{document}
+\START
+\TEST{Sphere drawings}{\par
+  \GeoDrawSphere{center={(0, 0, 0)}, radius=3}\par
+  \GeoDrawSphere{center={(1, 2, 3)}, radius=2, camera=cabinet}\par
+  \GeoDrawSphere{center={(0, 0, 0)}, radius=1, labels=false}\par
+}
+\TEST{Sphere not solved}{
+  \GeoSetup{ on-error = warning }
+  \GeoDefineSphere{id=p, center={(0, 0, 0)}, radius=1}
+  \GeoDrawSphere{id=p}
+}
+\TEST{Sphere and point in a figure}{\par
+  \begin{TCFigure}
+    \GeoDrawSphere{id=S, center={(0, 0, 0)}, radius=3}
+    \GeoDrawPoint{id=A, coords={(1, 2, 2)}}
+  \end{TCFigure}\par
+}
+\END
