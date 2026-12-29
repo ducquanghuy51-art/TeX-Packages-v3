@@ -22,9 +22,8 @@
 %   \begin{syntax}
 %     \cs{fastgeo_point_solve:}
 %   \end{syntax}
-%   Reads |x|, |y|, the |distance| to the origin and the |midpoint| of the
-%   segment from the origin to the point.
-%   Not expandable.
+%   Finds |x| and |y|, and the barycentric and trilinear coordinates when
+%   there is a triangle. Not expandable.
 % \end{function}
 %
 % \end{documentation}
@@ -39,7 +38,6 @@
 \fp_new:N \l_@@_pt_x_fp
 \fp_new:N \l_@@_pt_y_fp
 \fp_new:N \l_@@_pt_k_fp
-\int_new:N \l_@@_pt_int
 \int_new:N \l_@@_pt_n_int
 \seq_new:N \l_@@_pt_tmp_seq
 \tl_new:N \l_@@_pt_tl
@@ -57,6 +55,16 @@
         { foot } { \@@_pt_foot: }
         { intersection } { \@@_pt_meet: }
         { triangle-point } { \@@_pt_triangle: }
+        { on-object } { \@@_pt_on: }
+        { weights } { \@@_pt_from_weights: }
+        { conjugate } { \@@_pt_conjugate: }
+        { harmonic } { \@@_pt_harmonic: }
+        { pole } { \@@_pt_pole: }
+        { similarity-center } { \@@_pt_similarity: }
+        { arc-midpoint } { \@@_pt_arc: }
+        { random } { \@@_pt_random:n { on } }
+        { random-in } { \@@_pt_random:n { in } }
+        { random-box } { \@@_pt_random:n { box } }
       }
       { \@@_pt_field: }
     \tc_object_if_ok:T { \@@_pt_emit: }
@@ -147,7 +155,6 @@
           { \@@_bad:nn { weights } { real } }
       }
   }
-\cs_generate_variant:Nn \seq_set_from_clist:Nn { NV }
 \cs_new_protected:Npn \@@_pt_weighted:
   {
     \@@_pt_set:nn { 0 } { 0 }
@@ -173,22 +180,11 @@
     \tc_object_if_ok:T
       { \@@_la_foot:NN \l_@@_pt_x_fp \l_@@_pt_y_fp }
   }
-\cs_new_protected:Npn \@@_pt_triangle:
-  {
-    \@@_arg_triangle:n { triangle }
-    \tc_object_if_ok:T
-      {
-        \exp_args:Ne \@@_tri_point:nNN { \tc_object_item:n { which } }
-          \l_@@_pt_x_fp \l_@@_pt_y_fp
-      }
-  }
 %    \end{macrocode}
 %
 % \subsection{Common points}
 %
 %    \begin{macrocode}
-\clist_map_inline:nn { x , y , r , a , b , c }
-  { \fp_new:c { l_@@_cd_ #1 _fp } }
 \tl_new:N \l_@@_pt_types_tl
 % Two lines, a line and a circle, or two circles. The common line of two
 % circles takes the place of the second one.
@@ -196,54 +192,93 @@
   {
     \seq_clear:N \l_@@_pt_seq
     \tl_clear:N \l_@@_pt_types_tl
-    \tl_set:Ne \l_@@_pt_tl { \tc_object_item:n { meet } }
-    \seq_set_from_clist:NV \l_@@_pt_tmp_seq \l_@@_pt_tl
-    \int_compare:nNnTF { \seq_count:N \l_@@_pt_tmp_seq } = { 2 }
+    \@@_arg_objects:n { meet }
+    \int_compare:nNnTF { \@@_os_count: } = { 2 }
       {
         \@@_pt_meet_read:n { 1 }
         \@@_pt_meet_read:n { 2 }
         \tc_object_if_ok:T { \@@_pt_meet_solve: }
-        \tc_object_if_ok:T { \@@_pt_pick: }
+        \tc_object_if_ok:T { \@@_pt_within: }
+        \tc_object_if_ok:T { \@@_pt_pick:n { meet } }
       }
       { \@@_bad:nn { meet } { line } }
   }
 % The second line goes to |cd|, the first one stays in |la|.
 \cs_new_protected:Npn \@@_pt_meet_read:n #1
   {
-    \tc_object_if_ok:T
+    \@@_os_use:n {#1}
+    \str_case:VnF \l_@@_ob_type_tl
       {
-        \exp_args:Ne \@@_ob_read:nn
-          { \seq_item:Nn \l_@@_pt_tmp_seq {#1} } { }
-      }
-    \tc_object_if_ok:T
-      {
-        \str_case:VnF \l_@@_ob_type_tl
+        { Line }
           {
-            { Line }
+            \str_if_eq:VnTF \l_@@_pt_types_tl { L }
               {
-                \str_if_eq:VnTF \l_@@_pt_types_tl { L }
-                  {
-                    \fp_set:Nn \l_@@_cd_a_fp { \@@_on:n { 1 } }
-                    \fp_set:Nn \l_@@_cd_b_fp { \@@_on:n { 2 } }
-                    \fp_set:Nn \l_@@_cd_c_fp { \@@_on:n { 3 } }
-                  }
-                  { \@@_ob_to_line: }
-                \tl_put_right:Nn \l_@@_pt_types_tl { L }
+                \fp_set:Nn \l_@@_cd_a_fp { \@@_on:n { 1 } }
+                \fp_set:Nn \l_@@_cd_b_fp { \@@_on:n { 2 } }
+                \fp_set:Nn \l_@@_cd_c_fp { \@@_on:n { 3 } }
               }
-            { Circle }
-              {
-                \str_if_eq:VnT \l_@@_pt_types_tl { C }
-                  {
-                    \fp_set_eq:NN \l_@@_cd_x_fp \l_@@_ca_x_fp
-                    \fp_set_eq:NN \l_@@_cd_y_fp \l_@@_ca_y_fp
-                    \fp_set_eq:NN \l_@@_cd_r_fp \l_@@_ca_r_fp
-                  }
-                \@@_ob_to_circle:
-                \tl_put_right:Nn \l_@@_pt_types_tl { C }
-              }
+              { \@@_ob_to_line: }
+            \tl_put_right:Nn \l_@@_pt_types_tl { L }
           }
-          { \@@_bad_text:Vn \l_@@_ob_text_tl { line } }
+        { Circle }
+          {
+            \str_if_eq:VnT \l_@@_pt_types_tl { C }
+              {
+                \fp_set_eq:NN \l_@@_cd_x_fp \l_@@_ca_x_fp
+                \fp_set_eq:NN \l_@@_cd_y_fp \l_@@_ca_y_fp
+                \fp_set_eq:NN \l_@@_cd_r_fp \l_@@_ca_r_fp
+              }
+            \@@_ob_to_circle:
+            \tl_put_right:Nn \l_@@_pt_types_tl { C }
+          }
       }
+      {
+        \@@_bad_text:en { \seq_item:Nn \l_@@_os_item_seq {#1} } { line }
+      }
+  }
+% With |within|, a common point has to lie on the segment or the ray of
+% every line of the list.
+\cs_new_protected:Npn \@@_pt_within:
+  {
+    \tl_set:Ne \l_@@_pt_tl { \tc_object_item:n { within } }
+    \bool_lazy_or:nnF
+      { \tl_if_empty_p:N \l_@@_pt_tl }
+      { \str_if_eq_p:Vn \l_@@_pt_tl { line } }
+      {
+        \int_step_inline:nn { 2 }
+          {
+            \@@_os_use:n {##1}
+            \str_if_eq:VnT \l_@@_ob_type_tl { Line }
+              { \@@_pt_within_line: }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_pt_within_line:
+  {
+    \@@_ob_to_line:
+    \bool_lazy_and:nnT
+      { \str_if_eq_p:Vn \l_@@_pt_tl { segment } }
+      { \int_compare_p:nNn { \seq_item:Nn \l_@@_ob_seq { 8 } } = { 0 } }
+      { \@@_bad:nn { meet } { ends } }
+    \seq_clear:N \l_@@_pt_tmp_seq
+    \seq_map_inline:Nn \l_@@_pt_seq
+      {
+        \fp_set:Nn \l_@@_pt_h_fp
+          {
+            ( ( \use_i:nn ##1 - \l_@@_la_x_fp ) * \l_@@_la_ux_fp
+              + ( \use_ii:nn ##1 - \l_@@_la_y_fp ) * \l_@@_la_uy_fp )
+            / ( \l_@@_la_ux_fp ^ 2 + \l_@@_la_uy_fp ^ 2 )
+          }
+        \bool_lazy_and:nnT
+          { \fp_compare_p:nNn \l_@@_pt_h_fp > { -1e-9 } }
+          {
+            \bool_lazy_or_p:nn
+              { \str_if_eq_p:Vn \l_@@_pt_tl { ray } }
+              { \fp_compare_p:nNn \l_@@_pt_h_fp < { 1 + 1e-9 } }
+          }
+          { \seq_put_right:Nn \l_@@_pt_tmp_seq {##1} }
+      }
+    \seq_set_eq:NN \l_@@_pt_seq \l_@@_pt_tmp_seq
   }
 \cs_new_protected:Npn \@@_pt_meet_solve:
   {
@@ -252,18 +287,8 @@
         { LL } { \@@_pt_meet_lines: }
         { CC }
           {
-            \fp_set:Nn \l_@@_la_a_fp { 2 * ( \l_@@_cd_x_fp - \l_@@_ca_x_fp ) }
-            \fp_set:Nn \l_@@_la_b_fp { 2 * ( \l_@@_cd_y_fp - \l_@@_ca_y_fp ) }
-            \fp_set:Nn \l_@@_la_c_fp
-              {
-                \l_@@_ca_x_fp ^ 2 + \l_@@_ca_y_fp ^ 2 - \l_@@_ca_r_fp ^ 2
-                - \l_@@_cd_x_fp ^ 2 - \l_@@_cd_y_fp ^ 2
-                + \l_@@_cd_r_fp ^ 2
-              }
-            \fp_compare:nNnF
-              { abs ( \l_@@_la_a_fp ) + abs ( \l_@@_la_b_fp ) }
-              < { 1e-9 }
-              { \@@_pt_meet_circle: }
+            \@@_power_line:
+            \bool_if:NT \l_@@_g_ok_bool { \@@_pt_meet_circle: }
           }
       }
       { \@@_pt_meet_circle: }
@@ -317,38 +342,6 @@
       { \l_@@_pt_x_fp #1 \l_@@_pt_k_fp * \l_@@_la_b_fp }
       { \l_@@_pt_y_fp #1 \l_@@_pt_k_fp * ( - \l_@@_la_a_fp ) }
   }
-% The solutions go by $x$, then by $y$. One of them may be left out.
-\cs_new_protected:Npn \@@_pt_pick:
-  {
-    \@@_sort_points:N \l_@@_pt_seq
-    \tl_set:Ne \l_@@_pt_tl { \tc_object_item:n { other-than } }
-    \tl_if_empty:NF \l_@@_pt_tl { \@@_pt_drop: }
-    \seq_if_empty:NTF \l_@@_pt_seq
-      { \tc_object_fail:ne { no-solution } { \tc_object_item:n { meet } } }
-      {
-        \@@_arg_index:nN { \seq_count:N \l_@@_pt_seq } \l_@@_pt_int
-        \tl_set:Ne \l_@@_pt_tl { \seq_item:Nn \l_@@_pt_seq \l_@@_pt_int }
-        \tl_if_empty:NF \l_@@_pt_tl
-          { \exp_last_unbraced:NV \@@_pt_set:nn \l_@@_pt_tl }
-      }
-  }
-\cs_generate_variant:Nn \tc_object_fail:nn { ne }
-\cs_new_protected:Npn \@@_pt_drop:
-  {
-    \@@_arg_point:nNN { other-than } \l_@@_pt_x_fp \l_@@_pt_y_fp
-    \seq_clear:N \l_@@_pt_tmp_seq
-    \seq_map_inline:Nn \l_@@_pt_seq
-      {
-        \fp_compare:nNnT
-          {
-            abs ( \use_i:nn ##1 - \l_@@_pt_x_fp )
-            + abs ( \use_ii:nn ##1 - \l_@@_pt_y_fp )
-          }
-          > { 1e-6 }
-          { \seq_put_right:Nn \l_@@_pt_tmp_seq {##1} }
-      }
-    \seq_set_eq:NN \l_@@_pt_seq \l_@@_pt_tmp_seq
-  }
 %    \end{macrocode}
 %
 % \subsection{Results}
@@ -363,10 +356,7 @@
       }
     \tc_object_put:ne { x } { \@@_num:n { \l_@@_pt_x_fp } }
     \tc_object_put:ne { y } { \@@_num:n { \l_@@_pt_y_fp } }
-    \tc_object_put:ne { distance }
-      { \@@_num:n { sqrt ( \l_@@_pt_x_fp ^ 2 + \l_@@_pt_y_fp ^ 2 ) } }
-    \tc_object_put:ne { midpoint }
-      { \@@_pair:nn { \l_@@_pt_x_fp / 2 } { \l_@@_pt_y_fp / 2 } }
+    \@@_pt_systems:
     \tc_object_put:ne { _geom }
       { { Point } { \fp_use:N \l_@@_pt_x_fp } { \fp_use:N \l_@@_pt_y_fp } }
     \@@_put_id_name:

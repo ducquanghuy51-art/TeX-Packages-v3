@@ -208,22 +208,7 @@
             \@@_ob_check:
           }
       }
-    \tc_object_extra:ee {#1}
-      {
-        type = Point , state = solved ,
-        coords = { \@@_pair:nn \l_@@_ps_a_tl \l_@@_ps_b_tl } ,
-        x = { \@@_num:n \l_@@_ps_a_tl } , y = { \@@_num:n \l_@@_ps_b_tl } ,
-        distance =
-          {
-            \@@_num:n
-              { sqrt ( ( \l_@@_ps_a_tl ) ^ 2 + ( \l_@@_ps_b_tl ) ^ 2 ) }
-          } ,
-        midpoint =
-          { \@@_pair:nn { \l_@@_ps_a_tl / 2 } { \l_@@_ps_b_tl / 2 } } ,
-        _form = coords ,
-        _geom = { { Point } { \l_@@_ps_a_tl } { \l_@@_ps_b_tl } } ,
-        _names = { {#1} }
-      }
+    \@@_extra_point:nVV {#1} \l_@@_ps_a_tl \l_@@_ps_b_tl
   }
 \cs_new_protected:Npn \@@_coord:nN #1#2
   {
@@ -513,10 +498,11 @@
     \@@_arg:nn {#1} { Triangle }
     \tc_object_if_ok:T { \@@_ob_to_triangle: \@@_tri_set: }
   }
-\cs_new_protected:Npn \@@_ob_to_triangle:
+\cs_new_protected:Npn \@@_ob_to_triangle: { \@@_ob_to_points: }
+\cs_new_protected:Npn \@@_ob_to_points:
   {
     \@@_ps_clear:
-    \int_step_inline:nn { 3 }
+    \int_step_inline:nn { \seq_count:N \l_@@_ob_seq / 2 }
       {
         \@@_ps_add:eee { \tl_item:Nn \l_@@_ob_names_tl {##1} }
           { \seq_item:Nn \l_@@_ob_seq { 2 * ##1 - 1 } }

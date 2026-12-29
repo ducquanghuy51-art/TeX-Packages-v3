@@ -1,0 +1,342 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Lists of objects and numbers}
+%
+% Lists of objects and of numbers, the choice of one solution among
+% several, and points that are made beside the main object.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Lists of objects and numbers}
+%
+% \subsection{Splitting}
+%
+% A list is cut at its commas, but not at the commas of a pair such as
+% |(1, 2)|, which become semicolons first.
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+\tl_new:N \l_@@_os_tl
+\seq_new:N \l_@@_os_seq
+\seq_new:N \l_@@_os_item_seq
+\seq_new:N \l_@@_rs_seq
+\regex_const:Nn \c_@@_comma_regex
+  { \( ( (?: [^\(\)\,] | \( [^\(\)]* \) )+ ) \, }
+\cs_new_protected:Npn \@@_split:nN #1#2
+  {
+    \tl_set:Nn \l_@@_os_tl {#1}
+    \prg_replicate:nn { 2 }
+      {
+        \regex_replace_all:NnN \c_@@_comma_regex { \( \1 ; }
+          \l_@@_os_tl
+      }
+    \seq_set_from_clist:NV #2 \l_@@_os_tl
+  }
+\cs_generate_variant:Nn \@@_split:nN { e }
+\cs_generate_variant:Nn \seq_set_from_clist:Nn { NV }
+%    \end{macrocode}
+%
+% \subsection{Objects}
+%
+% Every item is read as an object. The list holds the names of the points
+% and the numbers of each one, and a drawing takes the same list.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_arg_objects:n #1
+  {
+    \seq_clear:N \l_@@_os_seq
+    \str_if_eq:eeTF { \tc_object_mode: } { draw }
+      {
+        \tl_set:Ne \l_@@_os_tl { \tc_object_item:n { _list-#1 } }
+        \tl_map_inline:Nn \l_@@_os_tl
+          { \seq_put_right:Nn \l_@@_os_seq {##1} }
+      }
+      {
+        \@@_split:eN { \tc_object_item:n {#1} } \l_@@_os_item_seq
+        \seq_map_function:NN \l_@@_os_item_seq \@@_os_read:n
+        \tc_object_if_ok:T
+          {
+            \tc_object_put:ne { _list-#1 }
+              { \seq_map_function:NN \l_@@_os_seq \@@_ob_brace:n }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_os_read:n #1
+  {
+    \tc_object_if_ok:T
+      {
+        \@@_ob_read:nn {#1} { }
+        \tc_object_if_ok:T
+          {
+            \seq_put_right:Ne \l_@@_os_seq
+              { { \exp_not:V \l_@@_ob_names_tl } { \@@_ob_geom: } }
+          }
+      }
+  }
+\cs_new:Npn \@@_os_count: { \seq_count:N \l_@@_os_seq }
+% Object number |#1| of the list becomes the object that was read.
+\cs_new_protected:Npn \@@_os_use:n #1
+  {
+    \exp_last_unbraced:Ne \@@_os_use:nn
+      { \seq_item:Nn \l_@@_os_seq {#1} }
+  }
+\cs_new_protected:Npn \@@_os_use:nn #1#2
+  {
+    \tl_set:Nn \l_@@_ob_names_tl {#1}
+    \@@_ob_take:n {#2}
+  }
+% The type of an object of the list.
+\cs_new:Npn \@@_os_type:n #1
+  {
+    \exp_args:Ne \tl_head:n
+      {
+        \exp_last_unbraced:Ne \use_ii:nn
+          { \seq_item:Nn \l_@@_os_seq {#1} }
+      }
+  }
+% All the objects of a key have one type, and there are |#2| of them.
+\cs_new_protected:Npn \@@_arg_same:nnn #1#2#3
+  {
+    \@@_arg_objects:n {#1}
+    \int_compare:nNnF { \@@_os_count: } = {#2}
+      { \@@_bad:ne {#1} { \str_lowercase:n {#3} } }
+    \@@_os_check:nn {#1} {#3}
+  }
+\cs_generate_variant:Nn \@@_bad:nn { ne }
+\cs_new_protected:Npn \@@_os_check:nn #1#2
+  {
+    \int_step_inline:nn { \@@_os_count: }
+      {
+        \str_if_eq:eeF { \@@_os_type:n {##1} } {#2}
+          { \@@_bad:ne {#1} { \str_lowercase:n {#2} } }
+      }
+  }
+% Two circles: the first one goes to |cd|, the second one to |ca|.
+\clist_map_inline:nn { x , y , r , a , b , c }
+  { \fp_new:c { l_@@_cd_ #1 _fp } }
+\cs_new_protected:Npn \@@_arg_two_circles:n #1
+  {
+    \@@_arg_same:nnn {#1} { 2 } { Circle }
+    \tc_object_if_ok:T
+      {
+        \@@_os_use:n { 1 }
+        \@@_ob_to_circle:
+        \fp_set_eq:NN \l_@@_cd_x_fp \l_@@_ca_x_fp
+        \fp_set_eq:NN \l_@@_cd_y_fp \l_@@_ca_y_fp
+        \fp_set_eq:NN \l_@@_cd_r_fp \l_@@_ca_r_fp
+        \@@_os_use:n { 2 }
+        \@@_ob_to_circle:
+      }
+  }
+% The line of the points with the same power for two circles. It has no
+% coefficients when the circles have one centre.
+\cs_new_protected:Npn \@@_power_line:
+  {
+    \fp_set:Nn \l_@@_la_a_fp { 2 * ( \l_@@_cd_x_fp - \l_@@_ca_x_fp ) }
+    \fp_set:Nn \l_@@_la_b_fp { 2 * ( \l_@@_cd_y_fp - \l_@@_ca_y_fp ) }
+    \fp_set:Nn \l_@@_la_c_fp
+      {
+        \l_@@_ca_x_fp ^ 2 + \l_@@_ca_y_fp ^ 2 - \l_@@_ca_r_fp ^ 2
+        - \l_@@_cd_x_fp ^ 2 - \l_@@_cd_y_fp ^ 2 + \l_@@_cd_r_fp ^ 2
+      }
+    \bool_set:Nn \l_@@_g_ok_bool
+      {
+        \fp_compare_p:nNn
+          { abs ( \l_@@_la_a_fp ) + abs ( \l_@@_la_b_fp ) } > { 1e-9 }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Numbers}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_arg_reals:n #1
+  {
+    \seq_clear:N \l_@@_rs_seq
+    \str_if_eq:eeTF { \tc_object_mode: } { draw }
+      {
+        \tl_set:Ne \l_@@_os_tl { \tc_object_item:n { _list-#1 } }
+        \tl_map_inline:Nn \l_@@_os_tl
+          { \seq_put_right:Nn \l_@@_rs_seq {##1} }
+      }
+      {
+        \@@_split:eN { \tc_object_item:n {#1} } \l_@@_os_item_seq
+        \seq_map_inline:Nn \l_@@_os_item_seq
+          { \tc_object_if_ok:T { \@@_rs_read:nn {#1} {##1} } }
+        \tc_object_if_ok:T
+          {
+            \tc_object_put:ne { _list-#1 }
+              { \seq_map_function:NN \l_@@_rs_seq \@@_ob_brace:n }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_rs_read:nn #1#2
+  {
+    \@@_real:nnN {#1} {#2} \l_@@_ob_tl
+    \tc_object_if_ok:T { \seq_put_right:NV \l_@@_rs_seq \l_@@_ob_tl }
+  }
+% A number, an expression or a field, as it was written for a key.
+\cs_new_protected:Npn \@@_real:nnN #1#2#3
+  {
+    \tl_set:Ne \l_@@_ob_tl { \tl_to_str:n {#2} }
+    \regex_replace_all:nnN { [\{\}\s] } { } \l_@@_ob_tl
+    \regex_match:NVT \c_@@_field_regex \l_@@_ob_tl
+      { \@@_arg_field: }
+    \tl_if_empty:NTF \l_@@_ob_tl
+      { \@@_bad:nn {#1} { numeral } }
+      { \tc_object_if_ok:T { \@@_coord:VN \l_@@_ob_tl #3 } }
+  }
+\cs_new:Npn \@@_rn:n #1 { ( \seq_item:Nn \l_@@_rs_seq {#1} ) }
+\cs_new:Npn \@@_rs_count: { \seq_count:N \l_@@_rs_seq }
+%    \end{macrocode}
+%
+% \subsection{One solution among several}
+%
+% The solutions are pairs. They go by $x$, then by $y$. One of them may be
+% left out, and they may be put in order of their distance to a point.
+%    \begin{macrocode}
+\seq_new:N \l_@@_pk_seq
+\tl_new:N \l_@@_pk_tl
+\int_new:N \l_@@_pk_int
+\bool_new:N \l_@@_pk_near_bool
+\bool_new:N \l_@@_pk_far_bool
+\cs_new_protected:Npn \@@_pt_pick:n #1
+  {
+    \@@_sort_points:N \l_@@_pt_seq
+    \str_if_eq:eeF { \tc_object_item:n { other-than } } { }
+      { \@@_pt_drop: }
+    \@@_pt_near:
+    \seq_if_empty:NTF \l_@@_pt_seq
+      { \tc_object_fail:ne { no-solution } { \tc_object_item:n {#1} } }
+      {
+        \@@_arg_index:nN { \seq_count:N \l_@@_pt_seq } \l_@@_pk_int
+        \tl_set:Ne \l_@@_pk_tl { \seq_item:Nn \l_@@_pt_seq \l_@@_pk_int }
+        \tl_if_empty:NF \l_@@_pk_tl
+          { \exp_last_unbraced:NV \@@_pt_set:nn \l_@@_pk_tl }
+      }
+  }
+\cs_generate_variant:Nn \tc_object_fail:nn { ne }
+\cs_new_protected:Npn \@@_pt_drop:
+  {
+    \@@_arg_point:nNN { other-than } \l_@@_pt_x_fp \l_@@_pt_y_fp
+    \seq_clear:N \l_@@_pk_seq
+    \seq_map_inline:Nn \l_@@_pt_seq
+      {
+        \fp_compare:nNnT
+          {
+            abs ( \use_i:nn ##1 - \l_@@_pt_x_fp )
+            + abs ( \use_ii:nn ##1 - \l_@@_pt_y_fp )
+          }
+          > { 1e-6 }
+          { \seq_put_right:Nn \l_@@_pk_seq {##1} }
+      }
+    \seq_set_eq:NN \l_@@_pt_seq \l_@@_pk_seq
+  }
+\cs_new_protected:Npn \@@_pt_near:
+  {
+    \bool_set_false:N \l_@@_pk_near_bool
+    \bool_set_false:N \l_@@_pk_far_bool
+    \str_if_eq:eeF { \tc_object_item:n { nearest-to } } { }
+      {
+        \bool_set_true:N \l_@@_pk_near_bool
+        \@@_g_arg:nn { u } { nearest-to }
+      }
+    \str_if_eq:eeF { \tc_object_item:n { farthest-from } } { }
+      {
+        \bool_set_true:N \l_@@_pk_far_bool
+        \@@_g_arg:nn { v } { farthest-from }
+      }
+    \bool_lazy_or:nnT \l_@@_pk_near_bool \l_@@_pk_far_bool
+      {
+        \seq_sort:Nn \l_@@_pt_seq
+          {
+            \fp_compare:nNnTF { \@@_pt_score:nn ##1 }
+              > { \@@_pt_score:nn ##2 + 1e-9 }
+              { \sort_return_swapped: } { \sort_return_same: }
+          }
+      }
+  }
+\cs_new:Npn \@@_pt_score:nn #1#2
+  {
+    \bool_if:NT \l_@@_pk_near_bool { \@@_pt_gap:nnn { u } {#1} {#2} }
+    \bool_if:NT \l_@@_pk_far_bool { - \@@_pt_gap:nnn { v } {#1} {#2} }
+  }
+\cs_new:Npn \@@_pt_gap:nnn #1#2#3
+  { sqrt ( ( #2 - \@@_gx:n {#1} ) ^ 2 + ( #3 - \@@_gy:n {#1} ) ^ 2 ) }
+%    \end{macrocode}
+%
+% \subsection{Keys for some values only}
+%
+% The values |#2| of |which| need the key |#1|. The others do not take it.
+%    \begin{macrocode}
+\bool_new:N \l_@@_only_bool
+\prg_new_protected_conditional:Npnn \@@_if_in:nN #1#2 { T , F , TF }
+  {
+    \bool_set_false:N \l_@@_only_bool
+    \clist_map_inline:nn {#1}
+      { \str_if_eq:VnT #2 {##1} { \bool_set_true:N \l_@@_only_bool } }
+    \bool_if:NTF \l_@@_only_bool
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_new_protected:Npn \@@_only:nn #1#2
+  {
+    \tl_set:Ne \l_@@_os_tl { \tc_object_item:n { which } }
+    \@@_if_in:nNTF {#2} \l_@@_os_tl
+      {
+        \str_if_eq:eeT { \tc_object_item:n {#1} } { }
+          { \tc_object_if_ok:T { \tc_object_fail:nn { missing-key } {#1} } }
+      }
+      {
+        \str_if_eq:eeF { \tc_object_item:n {#1} } { }
+          {
+            \tc_object_if_ok:T
+              {
+                \tc_object_fail:nnnVn { tccore } { bad-choice } { which }
+                  \l_@@_os_tl {#2}
+              }
+          }
+      }
+  }
+\cs_generate_variant:Nn \tc_object_fail:nnnnn { nnnV }
+%    \end{macrocode}
+%
+% \subsection{Points beside the main object}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_extra_point:nnn #1#2#3
+  {
+    \tc_object_extra:ee {#1}
+      {
+        type = Point , state = solved ,
+        coords = { \@@_pair:nn {#2} {#3} } ,
+        x = { \@@_num:n {#2} } , y = { \@@_num:n {#3} } ,
+        barycentric = undefined , trilinear = undefined ,
+        _form = coords ,
+        _geom = { { Point } { \fp_eval:n {#2} } { \fp_eval:n {#3} } } ,
+        _names = { {#1} }
+      }
+  }
+\cs_generate_variant:Nn \@@_extra_point:nnn { e , nVV }
+% Points in a field: the text, and the numbers for a later use as |#1|.
+\cs_new_protected:Npn \@@_put_points:nnN #1#2#3
+  {
+    \tl_clear:N \l_@@_os_tl
+    \seq_clear:N \l_@@_os_item_seq
+    \seq_map_inline:Nn #3
+      {
+        \seq_put_right:Ne \l_@@_os_item_seq { \@@_pair:nn ##1 }
+        \tl_put_right:Nn \l_@@_os_tl {##1}
+      }
+    \tc_object_put:ne {#1} { \seq_use:Nn \l_@@_os_item_seq { , } }
+    \tl_if_empty:nF {#2}
+      { \tc_object_put:ne { _geom-#1 } { {#2} \exp_not:V \l_@@_os_tl } }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

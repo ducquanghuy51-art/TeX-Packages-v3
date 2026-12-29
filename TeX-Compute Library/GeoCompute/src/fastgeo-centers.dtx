@@ -1,0 +1,411 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Points of a triangle}
+%
+% Every special point is one formula: its weight at the first vertex. The
+% weights at the two others come from the same formula, with the letters
+% moved round.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Points of a triangle}
+%
+% \subsection{Named points}
+%
+% The constructions use a few points with short names. Each one has an
+% abscissa and an ordinate.
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+\clist_map_inline:nn { a , b , c , d , e , f , h , m , n , o , p , q , u , v }
+  {
+    \fp_new:c { l_@@_g_ #1 _x_fp }
+    \fp_new:c { l_@@_g_ #1 _y_fp }
+  }
+\fp_new:N \l_@@_g_t_fp
+\fp_new:N \l_@@_g_r_fp
+\bool_new:N \l_@@_g_ok_bool
+\cs_new:Npn \@@_gx:n #1 { \use:c { l_@@_g_ #1 _x_fp } }
+\cs_new:Npn \@@_gy:n #1 { \use:c { l_@@_g_ #1 _y_fp } }
+\cs_new_protected:Npn \@@_g_set:nnn #1#2#3
+  {
+    \fp_set:cn { l_@@_g_ #1 _x_fp } {#2}
+    \fp_set:cn { l_@@_g_ #1 _y_fp } {#3}
+  }
+\cs_new_protected:Npn \@@_g_arg:nn #1#2
+  {
+    \exp_args:Nncc \@@_arg_point:nNN {#2}
+      { l_@@_g_ #1 _x_fp } { l_@@_g_ #1 _y_fp }
+  }
+% $\vec{AB}\cdot\vec{CD}$, the determinant of the same two vectors, and
+% the distance $AB$.
+\cs_new:Npn \@@_g_dot:nnnn #1#2#3#4
+  {
+    ( ( \@@_gx:n {#2} - \@@_gx:n {#1} ) * ( \@@_gx:n {#4} - \@@_gx:n {#3} )
+    + ( \@@_gy:n {#2} - \@@_gy:n {#1} ) * ( \@@_gy:n {#4} - \@@_gy:n {#3} ) )
+  }
+\cs_new:Npn \@@_g_det:nnnn #1#2#3#4
+  {
+    ( ( \@@_gx:n {#2} - \@@_gx:n {#1} ) * ( \@@_gy:n {#4} - \@@_gy:n {#3} )
+    - ( \@@_gy:n {#2} - \@@_gy:n {#1} ) * ( \@@_gx:n {#4} - \@@_gx:n {#3} ) )
+  }
+\cs_new:Npn \@@_g_len:nn #1#2
+  { sqrt ( \@@_g_dot:nnnn {#1} {#2} {#1} {#2} ) }
+% The point $A+t\,\vec{AB}$.
+\cs_new_protected:Npn \@@_g_mix:nnnn #1#2#3#4
+  {
+    \fp_set:Nn \l_@@_g_t_fp {#4}
+    \@@_g_set:nnn {#1}
+      {
+        \@@_gx:n {#2}
+        + \l_@@_g_t_fp * ( \@@_gx:n {#3} - \@@_gx:n {#2} )
+      }
+      {
+        \@@_gy:n {#2}
+        + \l_@@_g_t_fp * ( \@@_gy:n {#3} - \@@_gy:n {#2} )
+      }
+  }
+% The foot of $P$ on $AB$, the image of $P$ in $AB$.
+\cs_new_protected:Npn \@@_g_foot:nnnn #1#2#3#4
+  {
+    \@@_g_mix:nnnn {#1} {#3} {#4}
+      {
+        \@@_g_dot:nnnn {#3} {#2} {#3} {#4}
+        / \@@_g_dot:nnnn {#3} {#4} {#3} {#4}
+      }
+  }
+% The common point of $AB$ and $CD$. The switch tells if there is one.
+\cs_new_protected:Npn \@@_g_cut:nnnnn #1#2#3#4#5
+  {
+    \fp_set:Nn \l_@@_g_r_fp { \@@_g_det:nnnn {#2} {#3} {#4} {#5} }
+    \fp_compare:nNnTF
+      { abs ( \l_@@_g_r_fp ) }
+      > { 1e-11 * \@@_g_len:nn {#2} {#3} * \@@_g_len:nn {#4} {#5} }
+      {
+        \bool_set_true:N \l_@@_g_ok_bool
+        \@@_g_mix:nnnn {#1} {#2} {#3}
+          { \@@_g_det:nnnn {#2} {#4} {#4} {#5} / \l_@@_g_r_fp }
+      }
+      { \bool_set_false:N \l_@@_g_ok_bool }
+  }
+% From $A$, a second point in the direction across $BC$.
+\cs_new_protected:Npn \@@_g_across:nnnn #1#2#3#4
+  {
+    \@@_g_set:nnn {#1}
+      { \@@_gx:n {#2} - \@@_gy:n {#4} + \@@_gy:n {#3} }
+      { \@@_gy:n {#2} + \@@_gx:n {#4} - \@@_gx:n {#3} }
+  }
+% The circle through three points: its centre, and its radius in |r|.
+\cs_new_protected:Npn \@@_g_circle:nnnn #1#2#3#4
+  {
+    \@@_ps_clear:
+    \clist_map_inline:nn { #2 , #3 , #4 }
+      {
+        \@@_ps_add:nee { }
+          { \fp_eval:n { \@@_gx:n {##1} } } { \fp_eval:n { \@@_gy:n {##1} } }
+      }
+    \@@_circum:
+    \@@_g_set:nnn {#1} { \l_@@_cc_x_fp } { \l_@@_cc_y_fp }
+    \fp_set_eq:NN \l_@@_g_r_fp \l_@@_cc_r_fp
+    \bool_set:Nn \l_@@_g_ok_bool
+      { \fp_compare_p:nNn \l_@@_cc_r_fp > { 0 } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Weights}
+%
+% The arguments of a formula are the sides $a$, $b$, $c$, the products
+% $S_A$, $S_B$, $S_C$ (as $S_A=\vec{AB}\cdot\vec{AC}$), twice the area $S$
+% and half the perimeter $s$. They are measured in halves of the
+% perimeter, so that $s=1$ and a sum near $0$ is easy to tell.
+%    \begin{macrocode}
+\clist_map_inline:nn
+  { a , b , c , p , wa , wb , wc , na , nb , nc , sa , sb , sc , s }
+  { \fp_new:c { l_@@_tr_ #1 _fp } }
+\cs_new_protected:Npn \@@_center_new:nn #1#2
+  { \cs_new:cpn { @@_w_ #1 :nnnnnnnn } ##1##2##3##4##5##6##7##8 {#2} }
+\cs_new:Npn \@@_w_first:n #1
+  {
+    \use:c { @@_w_ #1 :nnnnnnnn }
+      \l_@@_tr_na_fp \l_@@_tr_nb_fp \l_@@_tr_nc_fp
+      \l_@@_tr_sa_fp \l_@@_tr_sb_fp \l_@@_tr_sc_fp
+      \l_@@_tr_s_fp { 1 }
+  }
+\cs_new:Npn \@@_w_second:n #1
+  {
+    \use:c { @@_w_ #1 :nnnnnnnn }
+      \l_@@_tr_nb_fp \l_@@_tr_nc_fp \l_@@_tr_na_fp
+      \l_@@_tr_sb_fp \l_@@_tr_sc_fp \l_@@_tr_sa_fp
+      \l_@@_tr_s_fp { 1 }
+  }
+\cs_new:Npn \@@_w_third:n #1
+  {
+    \use:c { @@_w_ #1 :nnnnnnnn }
+      \l_@@_tr_nc_fp \l_@@_tr_na_fp \l_@@_tr_nb_fp
+      \l_@@_tr_sc_fp \l_@@_tr_sa_fp \l_@@_tr_sb_fp
+      \l_@@_tr_s_fp { 1 }
+  }
+\cs_new_protected:Npn \@@_tri_set:
+  {
+    \@@_circum:
+    \int_step_inline:nn { 3 }
+      {
+        \@@_g_set:nnn { \int_to_alph:n {##1} }
+          { \@@_px:n {##1} } { \@@_py:n {##1} }
+      }
+    \fp_set:Nn \l_@@_tr_a_fp { \@@_g_len:nn { b } { c } }
+    \fp_set:Nn \l_@@_tr_b_fp { \@@_g_len:nn { a } { c } }
+    \fp_set:Nn \l_@@_tr_c_fp { \@@_g_len:nn { a } { b } }
+    \fp_set:Nn \l_@@_tr_p_fp
+      { \l_@@_tr_a_fp + \l_@@_tr_b_fp + \l_@@_tr_c_fp }
+    \clist_map_inline:nn { a , b , c }
+      {
+        \fp_set:cn { l_@@_tr_n##1_fp }
+          { 2 * \use:c { l_@@_tr_##1_fp } / \l_@@_tr_p_fp }
+      }
+    \@@_tri_product:nnnn { sa } { a } { b } { c }
+    \@@_tri_product:nnnn { sb } { b } { a } { c }
+    \@@_tri_product:nnnn { sc } { c } { a } { b }
+    \fp_set:Nn \l_@@_tr_s_fp
+      { 2 * abs ( \l_@@_cc_d_fp ) / \l_@@_tr_p_fp ^ 2 }
+  }
+\cs_new_protected:Npn \@@_tri_product:nnnn #1#2#3#4
+  {
+    \fp_set:cn { l_@@_tr_#1_fp }
+      { 4 * \@@_g_dot:nnnn {#2} {#3} {#2} {#4} / \l_@@_tr_p_fp ^ 2 }
+  }
+\@@_center_new:nn { centroid } { 1 }
+\@@_center_new:nn { incenter } { #1 }
+\@@_center_new:nn { circumcenter } { #1^2*#4 }
+\@@_center_new:nn { orthocenter } { #5*#6 }
+\@@_center_new:nn { nine-point } { #7^2+#5*#6 }
+\@@_center_new:nn { symmedian } { #1^2 }
+\@@_center_new:nn { gergonne } { (#8-#2)*(#8-#3) }
+\@@_center_new:nn { nagel } { #8-#1 }
+\@@_center_new:nn { spieker } { #2+#3 }
+\@@_center_new:nn { mittenpunkt } { #1*(#8-#1) }
+\@@_center_new:nn { bevan } { #1^2*#4/#7^2-#1/#8/2 }
+\@@_center_new:nn { de-longchamps } { #1^2*#4-#5*#6 }
+\@@_center_new:nn { feuerbach } { (#8-#1)*(#2-#3)^2 }
+\@@_center_new:nn { fermat-1 } { (#5+#7/sqrt(3))*(#6+#7/sqrt(3)) }
+\@@_center_new:nn { fermat-2 } { (#5-#7/sqrt(3))*(#6-#7/sqrt(3)) }
+\@@_center_new:nn { isodynamic-1 } { #1^2*(#4+#7/sqrt(3)) }
+\@@_center_new:nn { isodynamic-2 } { #1^2*(#4-#7/sqrt(3)) }
+\@@_center_new:nn { brocard-1 } { #1^2*#3^2 }
+\@@_center_new:nn { brocard-2 } { #1^2*#2^2 }
+\@@_center_new:nn { brocard-center }
+  { #1^2*#4/#7^2/2+#1^2/(#1^2+#2^2+#3^2) }
+\@@_center_new:nn { brocard-midpoint } { #1^2*(#2^2+#3^2) }
+\@@_center_new:nn { schiffler } { #1*(#8-#1)/(#2+#3) }
+\@@_center_new:nn { kosnita } { #1^2*(#7^2+#6*#4)*(#7^2+#4*#5) }
+\@@_center_new:nn { taylor }
+  { (#3^2*#6+#1^2*#4)*#6/#2^2+(#1^2*#4+#2^2*#5)*#5/#3^2 }
+\@@_center_new:nn { soddy-inner } { #1+#7/2/(#8-#1) }
+\@@_center_new:nn { soddy-outer } { #1-#7/2/(#8-#1) }
+%    \end{macrocode}
+%
+% A triple of points has three weights for the point at the first vertex.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_triple_new:nnnn #1#2#3#4
+  {
+    \@@_center_new:nn { #1-1 } {#2}
+    \@@_center_new:nn { #1-2 } {#3}
+    \@@_center_new:nn { #1-3 } {#4}
+  }
+\@@_triple_new:nnnn { medial } { 0 } { 1 } { 1 }
+\@@_triple_new:nnnn { orthic } { 0 } { #6 } { #5 }
+\@@_triple_new:nnnn { intouch } { 0 } { #8-#3 } { #8-#2 }
+\@@_triple_new:nnnn { extouch } { 0 } { #8-#2 } { #8-#3 }
+\@@_triple_new:nnnn { tangential } { -#1^2 } { #2^2 } { #3^2 }
+\@@_triple_new:nnnn { euler } { #7^2+#5*#6 } { #6*#4 } { #4*#5 }
+\@@_triple_new:nnnn { anticomplementary } { -1 } { 1 } { 1 }
+\@@_triple_new:nnnn { excentral } { -#1 } { #2 } { #3 }
+\@@_triple_new:nnnn { symmedian } { 0 } { #2^2 } { #3^2 }
+\@@_triple_new:nnnn { bisectors } { 0 } { #2 } { #3 }
+\@@_triple_new:nnnn { macbeath } { 0 } { #3^2*#6 } { #2^2*#5 }
+\@@_triple_new:nnnn { morley } { #1 }
+  { 2*#2*cosd(atand(#7,#6)/3) } { 2*#3*cosd(atand(#7,#5)/3) }
+\@@_triple_new:nnnn { johnson }
+  { -#1^2*#4 } { 2*#7^2-#2^2*#5 } { 2*#7^2-#3^2*#6 }
+\@@_triple_new:nnnn { napoleon-outer }
+  { -#1^2 } { #6+#7*sqrt(3) } { #5+#7*sqrt(3) }
+\@@_triple_new:nnnn { napoleon-inner }
+  { -#1^2 } { #6-#7*sqrt(3) } { #5-#7*sqrt(3) }
+\@@_triple_new:nnnn { apollonius } { 0 } { #2^2 } { -#3^2 }
+\@@_triple_new:nnnn { feuerbach }
+  { -#8*(#2-#3)^2 } { (#8-#3)*(#3+#1)^2 } { (#8-#2)*(#1+#2)^2 }
+%    \end{macrocode}
+%
+% \subsection{From weights to points}
+%
+% A sum of weights that vanishes means a point at infinity.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_tri_weights:nnn #1#2#3
+  {
+    \fp_set:Nn \l_@@_tr_wa_fp {#1}
+    \fp_set:Nn \l_@@_tr_wb_fp {#2}
+    \fp_set:Nn \l_@@_tr_wc_fp {#3}
+  }
+\cs_new_protected:Npn \@@_tri_mean:NN #1#2
+  {
+    \fp_set:Nn \l_@@_g_t_fp
+      { \l_@@_tr_wa_fp + \l_@@_tr_wb_fp + \l_@@_tr_wc_fp }
+    \fp_compare:nNnTF { abs ( \l_@@_g_t_fp ) }
+      > {
+          max ( 1e-13 , 1e-9 * max ( abs ( \l_@@_tr_wa_fp ) ,
+            abs ( \l_@@_tr_wb_fp ) , abs ( \l_@@_tr_wc_fp ) ) )
+        }
+      {
+        \bool_set_true:N \l_@@_g_ok_bool
+        \fp_set:Nn #1 { \@@_tri_mean:N \@@_gx:n / \l_@@_g_t_fp }
+        \fp_set:Nn #2 { \@@_tri_mean:N \@@_gy:n / \l_@@_g_t_fp }
+      }
+      {
+        \bool_set_false:N \l_@@_g_ok_bool
+        \fp_zero:N #1
+        \fp_zero:N #2
+      }
+  }
+\cs_new:Npn \@@_tri_mean:N #1
+  {
+    ( \l_@@_tr_wa_fp * #1 { a } + \l_@@_tr_wb_fp * #1 { b }
+      + \l_@@_tr_wc_fp * #1 { c } )
+  }
+% A special point goes to two variables.
+\cs_new_protected:Npn \@@_tri_point:nNN #1#2#3
+  {
+    \str_case:nnF {#1}
+      {
+        { excenter-a } { \@@_tri_triple:nnNN { excentral } { 1 } #2 #3 }
+        { excenter-b } { \@@_tri_triple:nnNN { excentral } { 2 } #2 #3 }
+        { excenter-c } { \@@_tri_triple:nnNN { excentral } { 3 } #2 #3 }
+        { musselman } { \@@_tri_formula:nNN { kosnita } #2 #3 }
+        { apollonius-a } { \@@_tri_triple:nnNN { apollonius } { 1 } #2 #3 }
+        { apollonius-b } { \@@_tri_triple:nnNN { apollonius } { 2 } #2 #3 }
+        { apollonius-c } { \@@_tri_triple:nnNN { apollonius } { 3 } #2 #3 }
+      }
+      { \@@_tri_formula:nNN {#1} #2 #3 }
+    \str_if_eq:nnT {#1} { musselman } { \@@_tri_inverse:NN #2 #3 }
+  }
+\cs_new_protected:Npn \@@_tri_formula:nNN #1#2#3
+  {
+    \@@_tri_weights:nnn
+      { \@@_w_first:n {#1} } { \@@_w_second:n {#1} } { \@@_w_third:n {#1} }
+    \@@_tri_mean:NN #2 #3
+  }
+% The inverse in the circumcircle.
+\cs_new_protected:Npn \@@_tri_inverse:NN #1#2
+  {
+    \fp_set:Nn \l_@@_g_t_fp
+      { ( #1 - \l_@@_cc_x_fp ) ^ 2 + ( #2 - \l_@@_cc_y_fp ) ^ 2 }
+    \fp_compare:nNnTF \l_@@_g_t_fp > { 1e-12 * \l_@@_cc_r_fp ^ 2 }
+      {
+        \fp_set:Nn \l_@@_g_t_fp { \l_@@_cc_r_fp ^ 2 / \l_@@_g_t_fp }
+        \fp_set:Nn #1
+          { \l_@@_cc_x_fp + \l_@@_g_t_fp * ( #1 - \l_@@_cc_x_fp ) }
+        \fp_set:Nn #2
+          { \l_@@_cc_y_fp + \l_@@_g_t_fp * ( #2 - \l_@@_cc_y_fp ) }
+      }
+      { \bool_set_false:N \l_@@_g_ok_bool }
+  }
+% One point of a triple, by the number of its vertex.
+\cs_new_protected:Npn \@@_tri_triple:nnNN #1#2#3#4
+  {
+    \int_case:nn {#2}
+      {
+        { 1 }
+          {
+            \@@_tri_weights:nnn { \@@_w_first:n { #1-1 } }
+              { \@@_w_first:n { #1-2 } } { \@@_w_first:n { #1-3 } }
+          }
+        { 2 }
+          {
+            \@@_tri_weights:nnn { \@@_w_second:n { #1-3 } }
+              { \@@_w_second:n { #1-1 } } { \@@_w_second:n { #1-2 } }
+          }
+        { 3 }
+          {
+            \@@_tri_weights:nnn { \@@_w_third:n { #1-2 } }
+              { \@@_w_third:n { #1-3 } } { \@@_w_third:n { #1-1 } }
+          }
+      }
+    \@@_tri_mean:NN #3 #4
+  }
+\cs_generate_variant:Nn \@@_tri_triple:nnNN { nncc , eecc }
+% The weights of a named point, with the sum $1$.
+\cs_new_protected:Npn \@@_tri_weights_of:n #1
+  {
+    \fp_set:Nn \l_@@_g_t_fp { \@@_g_det:nnnn { a } { b } { a } { c } }
+    \@@_tri_weights:nnn
+      { \@@_g_det:nnnn {#1} { b } {#1} { c } / \l_@@_g_t_fp }
+      { \@@_g_det:nnnn {#1} { c } {#1} { a } / \l_@@_g_t_fp }
+      { \@@_g_det:nnnn {#1} { a } {#1} { b } / \l_@@_g_t_fp }
+  }
+%    \end{macrocode}
+%
+% \subsection{Conjugates}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_tri_change:n #1
+  {
+    \cs_set:Npn \@@_tri_rule:nnnnnn ##1##2##3##4##5##6 {#1}
+    \use:e
+      {
+        \@@_tri_change:nnn { \fp_use:N \l_@@_tr_wa_fp }
+          { \fp_use:N \l_@@_tr_wb_fp } { \fp_use:N \l_@@_tr_wc_fp }
+      }
+  }
+\cs_new:Npn \@@_tri_rule:nnnnnn #1#2#3#4#5#6 { }
+\cs_new_protected:Npn \@@_tri_change:nnn #1#2#3
+  {
+    \@@_tri_weights:nnn
+      {
+        \@@_tri_rule:nnnnnn { (#1) } { (#2) } { (#3) }
+          \l_@@_tr_na_fp \l_@@_tr_nb_fp \l_@@_tr_nc_fp
+      }
+      {
+        \@@_tri_rule:nnnnnn { (#2) } { (#3) } { (#1) }
+          \l_@@_tr_nb_fp \l_@@_tr_nc_fp \l_@@_tr_na_fp
+      }
+      {
+        \@@_tri_rule:nnnnnn { (#3) } { (#1) } { (#2) }
+          \l_@@_tr_nc_fp \l_@@_tr_na_fp \l_@@_tr_nb_fp
+      }
+    \fp_set:Nn \l_@@_g_t_fp
+      {
+        max ( abs ( \l_@@_tr_wa_fp ) , abs ( \l_@@_tr_wb_fp ) ,
+          abs ( \l_@@_tr_wc_fp ) )
+      }
+    \fp_compare:nNnT \l_@@_g_t_fp > { 1e-11 }
+      {
+        \@@_tri_weights:nnn { \l_@@_tr_wa_fp / \l_@@_g_t_fp }
+          { \l_@@_tr_wb_fp / \l_@@_g_t_fp }
+          { \l_@@_tr_wc_fp / \l_@@_g_t_fp }
+      }
+  }
+\cs_new_protected:Npn \@@_tri_conjugate:n #1
+  {
+    \str_case:nn {#1}
+      {
+        { isogonal } { \@@_tri_change:n { ##4^2*##2*##3 } }
+        { isotomic } { \@@_tri_change:n { ##2*##3 } }
+        { cyclocevian }
+          {
+            \@@_tri_change:n { ##2*##3 }
+            \@@_tri_change:n { ##2+##3 }
+            \@@_tri_change:n { ##4^2*##2*##3 }
+            \@@_tri_change:n { ##2+##3-##1 }
+            \@@_tri_change:n { ##2*##3 }
+          }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

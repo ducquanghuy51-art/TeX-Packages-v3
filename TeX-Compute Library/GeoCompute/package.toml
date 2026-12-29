@@ -6,74 +6,99 @@ name      = "fastgeo"
 prefix    = "Geo"
 meaning   = "Hình học phẳng và không gian (điểm, đường, tròn, tam giác, đa giác, conic, biến hình, khối)"
 draw      = true
-shared    = ["shape"]
+shared    = ["shape", "centers", "lists", "point-forms", "line-forms", "line-triangle", "circle-forms", "circle-tangent", "triangle-forms"]
 tolerance = 1e-6
 
 [objects.Point]
 module  = "point"
 meaning = "Điểm trong mặt phẳng: tọa độ, dựng hình, giao điểm, điểm đặc biệt của tam giác"
-input   = ["coords", "radius", "angle", "center", "midpoint-of", "centroid-of", "weights", "divides", "ratio", "parallelogram-of", "foot-of", "onto", "meet", "index", "other-than", "triangle", "which"]
-solve   = { keys = [], fields = { x = "real", y = "real", coords = "point", distance = "real", midpoint = "point" } }
+own     = ["at", "domain"]
+input   = ["coords", "triangle", "radius", "angle", "center", "midpoint-of", "centroid-of", "weights", "divides", "ratio", "parallelogram-of", "foot-of", "onto", "meet", "index", "within", "other-than", "nearest-to", "farthest-from", "on", "position", "system", "which", "at", "line", "conjugate-of", "conjugate", "harmonic-of", "pole-of", "circle", "similarity-of", "side", "arc-midpoint-of", "avoids-point", "random-on", "seed", "domain", "count", "random-in", "random-box"]
+solve   = { keys = [], fields = { x = "real", y = "real", coords = "point", barycentric = "list<real>", trilinear = "list<real>" } }
 draw    = { keys = ["labels", "label-position"], reads = ["x", "y"] }
 limits  = {}
 uses    = []
 order_example = { coords = "{(1, 2)}" }
 
 [objects.Point.choices]
-which = ["centroid", "circumcenter", "incenter", "orthocenter", "nine-point", "excenter-a", "excenter-b", "excenter-c", "gergonne", "nagel", "symmedian"]
+which = ["centroid", "circumcenter", "incenter", "orthocenter", "nine-point", "excenter-a", "excenter-b", "excenter-c", "gergonne", "nagel", "symmedian", "spieker", "mittenpunkt", "bevan", "de-longchamps", "feuerbach", "fermat-1", "fermat-2", "isodynamic-1", "isodynamic-2", "brocard-1", "brocard-2", "brocard-center", "brocard-midpoint", "schiffler", "kosnita", "taylor", "musselman", "soddy-inner", "soddy-outer", "orthopole", "terquem"]
+within = ["line", "ray", "segment"]
+system = ["barycentric", "trilinear"]
+conjugate = ["isogonal", "isotomic", "cyclocevian"]
+side = ["internal", "external"]
 
 [objects.Point.forms]
-coords = "coords"
+coords = "coords ; triangle"
 polar = "radius, angle ; center"
 midpoint = "midpoint-of"
 centroid = "centroid-of ; weights"
 divide = "divides, ratio"
 parallelogram = "parallelogram-of"
 foot = "foot-of, onto"
-intersection = "meet ; index, other-than"
-triangle-point = "triangle, which"
+intersection = "meet ; index, within, other-than, nearest-to, farthest-from"
+on-object = "on, position"
+weights = "weights, triangle ; system"
+triangle-point = "triangle, which ; at, line"
+conjugate = "conjugate-of, triangle, conjugate"
+harmonic = "harmonic-of"
+pole = "pole-of, circle"
+similarity-center = "similarity-of ; side"
+arc-midpoint = "arc-midpoint-of, circle ; index, avoids-point"
+random = "random-on ; seed, domain, count"
+random-in = "random-in ; seed, count"
+random-box = "random-box ; seed, count"
 
 [objects.Line]
 module  = "line"
 meaning = "Đường thẳng, đoạn thẳng, tia và vectơ"
 own     = ["at"]
-input   = ["points", "eq", "through", "parallel-to", "perpendicular-to", "slope", "angle", "direction", "bisects", "side", "midperp-of", "tangent-to", "index", "triangle", "which", "at"]
-solve   = { keys = [], fields = { a = "real", b = "real", c = "real", slope = "real", length = "real", angle = "real", midpoint = "point", contacts = "point" } }
-draw    = { keys = ["extent", "labels"], reads = ["a", "b", "c"] }
+input   = ["points", "unit-length", "eq", "through", "parallel-to", "perpendicular-to", "slope", "angle", "length", "direction", "bisects", "side", "index", "midperp-of", "tangent-to", "circle", "chord-length", "radical-axis-of", "polar-of", "isogonal-of", "triangle", "which", "at"]
+solve   = { keys = [], fields = { a = "real", b = "real", c = "real", slope = "real", angle = "real", direction = "point", length = "real", midpoint = "point", contacts = "list<point>" } }
+draw    = { keys = ["extent", "labels", "label-position"], reads = ["a", "b", "c"] }
 limits  = {}
 uses    = []
 order_example = { points = "{(0,0), (3,4)}" }
 
 [objects.Line.choices]
-which = ["euler", "altitude", "median", "internal-bisector", "external-bisector"]
+which = ["euler", "altitude", "median", "internal-bisector", "external-bisector", "symmedian", "splitter", "cleaver", "simson", "steiner", "lemoine", "orthic", "droz-farny", "trilinear-polar", "external-bisector-axis"]
 side = ["internal", "external"]
 
 [objects.Line.forms]
-points = "points"
+points = "points ; unit-length"
 equation = "eq"
 parallel = "through, parallel-to"
 perpendicular = "through, perpendicular-to"
 slope = "through, slope"
-angle = "through, angle"
+angle = "through, angle ; length"
 direction = "through, direction"
 bisector = "bisects ; side"
+bisector-index = "bisects, index"
 perpendicular-bisector = "midperp-of"
 tangent = "tangent-to, through ; index"
 tangent-parallel = "tangent-to, parallel-to ; index"
+tangent-common = "tangent-to ; side, index"
+chord = "circle, chord-length, through ; index"
+chord-parallel = "circle, chord-length, parallel-to ; index"
+chord-angle = "circle, chord-length, angle ; index"
+radical-axis = "radical-axis-of"
+polar = "polar-of, circle"
+isogonal = "isogonal-of, points"
 triangle-line = "triangle, which ; at"
 
 [objects.Circle]
 module  = "circle"
 meaning = "Đường tròn theo tâm, qua các điểm, theo phương trình hoặc gắn với tam giác"
-input   = ["center", "radius", "through", "points", "diameter", "eq", "triangle", "which"]
-solve   = { keys = [], fields = { center = "point", radius = "real", area = "real", circumference = "real", power = "real", eq = "text" } }
+own     = ["at"]
+input   = ["center", "radius", "through", "points", "diameter", "eq", "triangle", "which", "at", "tangent-to", "index", "contact", "divides", "ratio", "coaxial-with", "position", "orthogonal-to"]
+solve   = { keys = [], fields = { center = "point", radius = "real", area = "real", circumference = "real", eq = "text", contacts = "list<point>" } }
 draw    = { keys = ["labels", "fill"], reads = ["center", "radius"] }
 limits  = {}
 uses    = []
 order_example = { center = "{(0, 0)}", radius = "5" }
 
 [objects.Circle.choices]
-which = ["circumcircle", "incircle", "nine-point", "excircle-a", "excircle-b", "excircle-c"]
+which = ["circumcircle", "incircle", "nine-point", "excircle-a", "excircle-b", "excircle-c", "mixtilinear-a", "mixtilinear-b", "mixtilinear-c", "ex-mixtilinear-a", "ex-mixtilinear-b", "ex-mixtilinear-c", "hagge", "terquem", "spieker", "brocard", "taylor", "apollonius-a", "apollonius-b", "apollonius-c"]
+contact = ["external", "internal", "soddy-inner", "soddy-outer"]
 
 [objects.Circle.forms]
 center-radius = "center, radius"
@@ -81,20 +106,31 @@ center-through = "center, through"
 points = "points"
 diameter = "diameter"
 equation = "eq"
-triangle-circle = "triangle, which"
+triangle-circle = "triangle, which ; at"
+tangent = "tangent-to ; through, radius, index, contact"
+center-tangent = "center, tangent-to"
+apollonius = "divides, ratio"
+coaxial = "coaxial-with, position"
+orthogonal = "orthogonal-to ; through"
 
 [objects.Triangle]
 module  = "triangle"
 meaning = "Tam giác, số đo và các tâm đặc biệt"
-input   = ["points"]
-solve   = { keys = [], fields = { area = "real", perimeter = "real", semiperimeter = "real", sides = "list<real>", angles = "list<real>", circumradius = "real", inradius = "real", circumcenter = "point", incenter = "point", orthocenter = "point", centroid = "point", nine-point = "point" } }
+own     = ["at", "angles"]
+input   = ["points", "sides", "angles", "triangle", "which", "at", "circle"]
+solve   = { keys = [], fields = { vertices = "list<point>", area = "real", perimeter = "real", semiperimeter = "real", sides = "list<real>", angles = "list<real>", circumradius = "real", inradius = "real", exradii = "list<real>", centroid = "point", circumcenter = "point", incenter = "point", orthocenter = "point", nine-point = "point", excenter-a = "point", excenter-b = "point", excenter-c = "point", gergonne = "point", nagel = "point", symmedian = "point", spieker = "point", mittenpunkt = "point", bevan = "point", de-longchamps = "point", feuerbach = "point", fermat-1 = "point", fermat-2 = "point", isodynamic-1 = "point", isodynamic-2 = "point", brocard-1 = "point", brocard-2 = "point", brocard-center = "point", brocard-midpoint = "point", schiffler = "point", kosnita = "point", taylor = "point", musselman = "point", soddy-inner = "point", soddy-outer = "point", feuerbach-points = "list<point>", apollonius-centers = "list<point>", contacts = "list<point>", midpoints = "list<point>", altitude-feet = "list<point>", bisector-feet = "list<point>", symmedian-feet = "list<point>", euler-points = "list<point>" } }
 draw    = { keys = ["labels", "fill"], reads = ["area", "centroid"] }
 limits  = {}
 uses    = []
 order_example = { points = "{(0,0), (3,0), (0,4)}" }
 
+[objects.Triangle.choices]
+which = ["medial", "orthic", "intouch", "extouch", "tangential", "euler", "polar", "anticomplementary", "cevian", "pedal", "antipedal", "morley", "excentral", "symmedian", "macbeath", "napoleon-outer", "napoleon-inner", "johnson"]
+
 [objects.Triangle.forms]
 points = "points"
+sides = "sides ; angles"
+derived = "triangle, which ; at, circle"
 
 [objects.Polygon]
 module  = "polygon"
@@ -120,8 +156,8 @@ order_example = { center = "{(0, 0)}", geo-params = "{3, 2}" }
 module  = "transform"
 meaning = "Ảnh của điểm, đường thẳng, đường tròn hoặc tam giác qua một phép biến hình"
 by      = "kind"
-input   = ["kind", "object", "vector", "center", "angle", "axis", "ratio"]
-solve   = { keys = [], fields = { image = "text", matrix = "list<real>" } }
+input   = ["kind", "object", "vector", "center", "angle", "axis", "ratio", "circle", "from-object", "to-object"]
+solve   = { keys = [], fields = { image = "text", matrix = "list<real>", center = "point", angle = "real", ratio = "real" } }
 draw    = { keys = ["labels"], reads = ["image"] }
 limits  = {}
 uses    = []
@@ -135,6 +171,8 @@ point-reflection = "object, center"
 glide-reflection = "object, axis, vector"
 homothety = "object, center, ratio"
 spiral = "object, center, angle, ratio"
+inversion = "object, circle"
+between = "from-object, to-object"
 
 [objects.Solid]
 module  = "solid"
@@ -152,17 +190,20 @@ meaning = "Dấu trên hình: góc, góc vuông, đoạn bằng nhau, song song,
 only    = "draw"
 by      = "kind"
 own     = ["at"]
-input   = ["kind", "points", "label", "radius", "count", "reflex", "segments", "offset", "at"]
+input   = ["kind", "points", "label", "radius", "count", "directed", "reflex", "segments", "offset", "side", "at"]
 solve   = { keys = [], fields = {} }
-draw    = { keys = [], reads = [] }
+draw    = { keys = ["label-position"], reads = [] }
 limits  = {}
 uses    = []
 order_example = { kind = "right-angle", points = "{(1,0), (0,0), (0,1)}" }
 
+[objects.Mark.choices]
+side = ["left", "right"]
+
 [objects.Mark.forms]
-angle = "points ; label, radius, count, reflex"
+angle = "points ; label, radius, count, directed, reflex"
 right-angle = "points ; radius"
 equal = "segments ; count"
 parallel = "segments ; count"
-length = "points ; label, offset"
+length = "points ; label, offset, side"
 label = "at, label"

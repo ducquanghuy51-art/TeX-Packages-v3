@@ -60,7 +60,40 @@
         { point-reflection } { \@@_tdr_central: }
         { line-reflection } { \@@_tdr_mirror: }
         { glide-reflection } { \@@_tdr_mirror: }
+        { inversion } { \@@_tdr_inverse: }
+        { between } { \@@_tdr_shape: }
       }
+  }
+% The circle of inversion, and the ray that holds the three points.
+\cs_new_protected:Npn \@@_tdr_inverse:
+  {
+    \@@_tdr_points:
+    \@@_tdr_centre:
+    \@@_arg_circle:n { circle }
+    \@@_view_add:nn { \l_@@_ca_x_fp - \l_@@_ca_r_fp }
+      { \l_@@_ca_y_fp - \l_@@_ca_r_fp }
+    \@@_view_add:nn { \l_@@_ca_x_fp + \l_@@_ca_r_fp }
+      { \l_@@_ca_y_fp + \l_@@_ca_r_fp }
+    \@@_view_open:
+    \@@_tdr_circle:
+    \@@_tdr_direction:nn
+      { \l_@@_tdr_x_tl - \l_@@_tf_cx_fp }
+      { \l_@@_tdr_y_tl - \l_@@_tf_cy_fp }
+    \@@_tdr_unit:
+    \@@_tdr_segment:nn { \l_@@_tdr_x_tl } { \l_@@_tdr_y_tl }
+    \@@_tdr_segment:nn { \@@_px:n { 1 } } { \@@_py:n { 1 } }
+    \@@_tdr_mark:nnnnV { \l_@@_tf_cx_fp } { \l_@@_tf_cy_fp }
+      { - \l_@@_tdr_ux_fp } { - \l_@@_tdr_uy_fp } \l_@@_tdr_c_tl
+    \@@_tdr_mark:nnnnV { \l_@@_tdr_x_tl } { \l_@@_tdr_y_tl }
+      { - \l_@@_tdr_uy_fp } { \l_@@_tdr_ux_fp } \l_@@_tdr_m_tl
+    \@@_tdr_mark:nnnnV { \@@_px:n { 1 } } { \@@_py:n { 1 } }
+      { - \l_@@_tdr_uy_fp } { \l_@@_tdr_ux_fp } \l_@@_tdr_i_tl
+  }
+\cs_new_protected:Npn \@@_tdr_circle:
+  {
+    \tc_draw_circle:nee { plot.asymptote }
+      { \@@_pair:nn { \l_@@_ca_x_fp } { \l_@@_ca_y_fp } }
+      { \fp_use:N \l_@@_ca_r_fp }
   }
 % Leaves $M$ in |x| and |y| and its image as the first point of the list.
 % The centre goes to |cx| and |cy|, the angle to |a|.
@@ -311,6 +344,8 @@
         \@@_view_add:nn { \l_@@_tf_cx_fp } { \l_@@_tf_cy_fp }
       }
     \@@_view_open:
+    \str_if_eq:eeT { \tc_object_form: } { inversion }
+      { \@@_arg_circle:n { circle } \@@_tdr_circle: }
     \tl_if_empty:NF \l_@@_tdr_tl
       {
         \@@_tdr_mark:nnnnV { \l_@@_tf_cx_fp } { \l_@@_tf_cy_fp }
@@ -332,7 +367,8 @@
     \@@_ps_clear:
     \str_case:VnF \l_@@_ob_type_tl
       {
-        { Triangle } { \@@_ob_to_triangle: }
+        { Triangle } { \@@_ob_to_points: }
+        { Polygon } { \@@_ob_to_points: }
         { Line }
           {
             \@@_ob_to_line:
@@ -375,17 +411,17 @@
               { \@@_pair:nn { \@@_px:n { 1 } } { \@@_py:n { 1 } } }
               { \fp_eval:n { \@@_on:n { 3 } } }
           }
-        { Triangle }
-          {
-            \tc_draw_polygon:ne {#1}
-              {
-                \@@_pair:nn { \@@_px:n { 1 } } { \@@_py:n { 1 } } ;
-                \@@_pair:nn { \@@_px:n { 2 } } { \@@_py:n { 2 } } ;
-                \@@_pair:nn { \@@_px:n { 3 } } { \@@_py:n { 3 } } ;
-              }
-          }
+        { Triangle } { \@@_tdr_polygon:n {#1} }
+        { Polygon } { \@@_tdr_polygon:n {#1} }
       }
   }
+\cs_new_protected:Npn \@@_tdr_polygon:n #1
+  {
+    \tc_draw_polygon:ne {#1}
+      { \int_step_function:nN { \@@_ps_count: } \@@_tdr_corner:n }
+  }
+\cs_new:Npn \@@_tdr_corner:n #1
+  { \@@_pair:nn { \@@_px:n {#1} } { \@@_py:n {#1} } ; }
 % Named points only. A letter stands away from the middle of the shape.
 \cs_new_protected:Npn \@@_tdr_letters:
   {

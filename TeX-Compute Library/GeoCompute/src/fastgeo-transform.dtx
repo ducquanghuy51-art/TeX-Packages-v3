@@ -61,9 +61,65 @@
           { \fp_set:Nn \l_@@_tf_n_fp { -1 } \@@_tf_turn: }
         { line-reflection } { \@@_tf_mirror: }
         { glide-reflection } { \@@_tf_mirror: \@@_tf_glide: }
+        { between } { \@@_tf_between: }
+        { inversion } { \@@_arg_circle:n { circle } }
       }
-    \@@_arg:nn { object } { }
-    \tc_object_if_ok:T { \@@_tf_apply: }
+    \str_if_eq:eeTF { \tc_object_form: } { inversion }
+      {
+        \@@_arg:nn { object } { }
+        \tc_object_if_ok:T { \@@_tf_inversion: }
+      }
+      {
+        \tc_object_if_ok:T { \@@_tf_values: }
+        \str_if_eq:eeF { \tc_object_form: } { between }
+          { \@@_arg:nn { object } { } }
+        \tc_object_if_ok:T { \@@_tf_apply: }
+      }
+  }
+% The centre is the one fixed point of the map, if there is one. A centre
+% that was given stays as it is.
+\cs_new_protected:Npn \@@_tf_values:
+  {
+    \fp_set:Nn \l_@@_g_t_fp
+      {
+        ( 1 - \l_@@_tf_a_fp ) * ( 1 - \l_@@_tf_d_fp )
+        - \l_@@_tf_b_fp * \l_@@_tf_c_fp
+      }
+    \str_if_eq:eeTF { \tc_object_item:n { center } } { }
+      {
+        \fp_compare:nNnTF { abs ( \l_@@_g_t_fp ) } > { 1e-9 }
+          {
+            \@@_put_point:nnn { center }
+              {
+                ( ( 1 - \l_@@_tf_d_fp ) * \l_@@_tf_e_fp
+                  + \l_@@_tf_b_fp * \l_@@_tf_f_fp ) / \l_@@_g_t_fp
+              }
+              {
+                ( \l_@@_tf_c_fp * \l_@@_tf_e_fp
+                  + ( 1 - \l_@@_tf_a_fp ) * \l_@@_tf_f_fp ) / \l_@@_g_t_fp
+              }
+          }
+          { \tc_object_put:nn { center } { undefined } }
+      }
+      {
+        \tc_object_put:ne { center }
+          { \@@_pair:nn { \l_@@_tf_cx_fp } { \l_@@_tf_cy_fp } }
+      }
+    \fp_set:Nn \l_@@_g_t_fp
+      {
+        \l_@@_tf_a_fp * \l_@@_tf_d_fp - \l_@@_tf_b_fp * \l_@@_tf_c_fp
+      }
+    \tc_object_put:ne { ratio }
+      { \@@_num:n { sqrt ( abs ( \l_@@_g_t_fp ) ) } }
+    \tc_object_put:ne { angle }
+      {
+        \fp_compare:nNnTF \l_@@_g_t_fp > { 0 }
+          {
+            \@@_num:n
+              { atand ( round ( \l_@@_tf_c_fp , 14 ) + 0 , \l_@@_tf_a_fp ) }
+          }
+          { undefined }
+      }
   }
 % The angle goes to |t| and the ratio to |n|.
 \cs_new_protected:Npn \@@_tf_angle:
@@ -154,6 +210,17 @@
     { \fp_eval:n { \@@_tf_x:nn { \@@_on:n {#1} } { \@@_on:n {#2} } } }
     { \fp_eval:n { \@@_tf_y:nn { \@@_on:n {#1} } { \@@_on:n {#2} } } }
   }
+% The image of a named point has the same name with a prime.
+\cs_new_protected:Npn \@@_tf_primes:
+  {
+    \tl_clear:N \l_@@_tf_names_tl
+    \tl_map_inline:Nn \l_@@_ob_names_tl
+      {
+        \tl_if_empty:nTF {##1}
+          { \tl_put_right:Nn \l_@@_tf_names_tl { { } } }
+          { \tl_put_right:Nn \l_@@_tf_names_tl { { ##1 ' } } }
+      }
+  }
 \cs_new_protected:Npn \@@_tf_apply:
   {
     \tc_object_put:ne { matrix }
@@ -167,18 +234,20 @@
         { \fp_use:N \l_@@_tf_c_fp } { \fp_use:N \l_@@_tf_d_fp }
         { \fp_use:N \l_@@_tf_e_fp } { \fp_use:N \l_@@_tf_f_fp }
       }
-    \tl_clear:N \l_@@_tf_names_tl
-    \tl_map_inline:Nn \l_@@_ob_names_tl
-      {
-        \tl_if_empty:nTF {##1}
-          { \tl_put_right:Nn \l_@@_tf_names_tl { { } } }
-          { \tl_put_right:Nn \l_@@_tf_names_tl { { ##1 ' } } }
-      }
+    \@@_tf_primes:
     \str_case:VnF \l_@@_ob_type_tl
       {
         { Point } { \@@_tf_points:n { { 1 } { 2 } } }
         { Triangle }
           { \@@_tf_points:n { { 1 } { 2 } { 3 } { 4 } { 5 } { 6 } } }
+        { Polygon }
+          {
+            \exp_args:Ne \@@_tf_points:n
+              {
+                \int_step_function:nnN { 1 } { \seq_count:N \l_@@_ob_seq }
+                  \@@_ob_brace:n
+              }
+          }
         { Line } { \@@_tf_line: }
         { Circle } { \@@_tf_circle: }
       }
@@ -228,6 +297,241 @@
       }
     \tc_object_put:ne { _geom-image }
       { { Circle } \exp_not:V \l_@@_tf_tl { \fp_use:N \l_@@_ca_r_fp } }
+  }
+%    \end{macrocode}
+%
+% \subsection{From one object to another}
+%
+%    \begin{macrocode}
+% The similarity that takes the first object to the second one, point by
+% point. The third point of a triangle tells if it turns the plane over.
+\cs_new_protected:Npn \@@_tf_between:
+  {
+    \@@_arg:nn { to-object } { }
+    \tl_set_eq:NN \l_@@_tf_tl \l_@@_ob_type_tl
+    \@@_tf_corners:nnn { d } { e } { f }
+    \@@_arg:nn { from-object } { }
+    \tc_object_if_ok:T
+      {
+        \str_if_eq:VVF \l_@@_tf_tl \l_@@_ob_type_tl
+          { \@@_bad:nn { to-object } { object } }
+        \@@_tf_corners:nnn { a } { b } { c }
+        \tc_object_put:ne { _geom-object } { \@@_ob_geom: }
+        \tc_object_put:nV { _names-object } \l_@@_ob_names_tl
+      }
+    \tc_object_if_ok:T
+      {
+        \str_if_eq:VnTF \l_@@_tf_tl { Point }
+          {
+            \fp_set:Nn \l_@@_tf_vx_fp { \@@_gx:n { d } - \@@_gx:n { a } }
+            \fp_set:Nn \l_@@_tf_vy_fp { \@@_gy:n { d } - \@@_gy:n { a } }
+            \@@_tf_set:nnnn { 1 } { 0 } { 0 } { 1 }
+          }
+          { \@@_tf_similar: }
+      }
+  }
+\cs_new_protected:Npn \@@_tf_corners:nnn #1#2#3
+  {
+    \tc_object_if_ok:T
+      {
+        \str_case:VnF \l_@@_ob_type_tl
+          {
+            { Point }
+              { \@@_g_set:nnn {#1} { \@@_on:n { 1 } } { \@@_on:n { 2 } } }
+            { Line }
+              {
+                \@@_g_set:nnn {#1} { \@@_on:n { 4 } } { \@@_on:n { 5 } }
+                \@@_g_set:nnn {#2} { \@@_on:n { 6 } } { \@@_on:n { 7 } }
+              }
+            { Triangle }
+              {
+                \@@_g_set:nnn {#1} { \@@_on:n { 1 } } { \@@_on:n { 2 } }
+                \@@_g_set:nnn {#2} { \@@_on:n { 3 } } { \@@_on:n { 4 } }
+                \@@_g_set:nnn {#3} { \@@_on:n { 5 } } { \@@_on:n { 6 } }
+              }
+          }
+          { \@@_bad_text:Vn \l_@@_ob_text_tl { line } }
+      }
+  }
+\cs_new_protected:Npn \@@_tf_similar:
+  {
+    \fp_set:Nn \l_@@_tf_n_fp { \@@_g_dot:nnnn { a } { b } { a } { b } }
+    \@@_tf_similar:n { 1 }
+    \str_if_eq:VnT \l_@@_tf_tl { Triangle }
+      {
+        \@@_tf_if_fits:F
+          {
+            \@@_tf_similar:n { -1 }
+            \@@_tf_if_fits:F { \@@_bad:nn { to-object } { triangle } }
+          }
+      }
+  }
+% With |#1| equal to $-1$ the ordinates are turned over first.
+\cs_new_protected:Npn \@@_tf_similar:n #1
+  {
+    \fp_set:Nn \l_@@_tf_vx_fp
+      {
+        ( ( \@@_gx:n { b } - \@@_gx:n { a } )
+          * ( \@@_gx:n { e } - \@@_gx:n { d } )
+          + #1 * ( \@@_gy:n { b } - \@@_gy:n { a } )
+          * ( \@@_gy:n { e } - \@@_gy:n { d } ) ) / \l_@@_tf_n_fp
+      }
+    \fp_set:Nn \l_@@_tf_vy_fp
+      {
+        ( ( \@@_gx:n { b } - \@@_gx:n { a } )
+          * ( \@@_gy:n { e } - \@@_gy:n { d } )
+          - #1 * ( \@@_gy:n { b } - \@@_gy:n { a } )
+          * ( \@@_gx:n { e } - \@@_gx:n { d } ) ) / \l_@@_tf_n_fp
+      }
+    \fp_set_eq:NN \l_@@_tf_a_fp \l_@@_tf_vx_fp
+    \fp_set:Nn \l_@@_tf_b_fp { - #1 * \l_@@_tf_vy_fp }
+    \fp_set_eq:NN \l_@@_tf_c_fp \l_@@_tf_vy_fp
+    \fp_set:Nn \l_@@_tf_d_fp { #1 * \l_@@_tf_vx_fp }
+    \fp_zero:N \l_@@_tf_e_fp
+    \fp_zero:N \l_@@_tf_f_fp
+    \fp_set:Nn \l_@@_tf_vx_fp
+      {
+        \@@_gx:n { d } - \@@_tf_x:nn { \@@_gx:n { a } } { \@@_gy:n { a } }
+      }
+    \fp_set:Nn \l_@@_tf_vy_fp
+      {
+        \@@_gy:n { d } - \@@_tf_y:nn { \@@_gx:n { a } } { \@@_gy:n { a } }
+      }
+    \fp_set_eq:NN \l_@@_tf_e_fp \l_@@_tf_vx_fp
+    \fp_set_eq:NN \l_@@_tf_f_fp \l_@@_tf_vy_fp
+  }
+\prg_new_protected_conditional:Npnn \@@_tf_if_fits: { F }
+  {
+    \fp_compare:nNnTF
+      {
+        abs ( \@@_tf_x:nn { \@@_gx:n { c } } { \@@_gy:n { c } }
+          - \@@_gx:n { f } )
+        + abs ( \@@_tf_y:nn { \@@_gx:n { c } } { \@@_gy:n { c } }
+          - \@@_gy:n { f } )
+      }
+      < { 1e-6 * \@@_g_len:nn { d } { e } }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+%    \end{macrocode}
+%
+% \subsection{Inversion}
+%
+% A point goes to the same ray from the centre, and the product of the
+% two distances is the square of the radius. Lines and circles through
+% the centre have a line as their image, the others a circle.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_tf_inversion:
+  {
+    \tc_object_put:nn { matrix } { undefined }
+    \tc_object_put:nn { angle } { undefined }
+    \tc_object_put:nn { ratio } { undefined }
+    \@@_put_point:nnn { center } { \l_@@_ca_x_fp } { \l_@@_ca_y_fp }
+    \@@_tf_primes:
+    \fp_set:Nn \l_@@_tf_n_fp { \l_@@_ca_r_fp ^ 2 }
+    \str_case:VnF \l_@@_ob_type_tl
+      {
+        { Point }
+          {
+            \@@_tf_away:nn { \@@_on:n { 1 } } { \@@_on:n { 2 } }
+            \fp_compare:nNnTF \l_@@_tf_t_fp > { 1e-14 * \l_@@_tf_n_fp }
+              {
+                \@@_tf_image_point:n { \l_@@_tf_n_fp / \l_@@_tf_t_fp }
+              }
+              {
+                \tc_object_fail:ne { no-solution }
+                  { \tc_object_item:n { object } }
+              }
+          }
+        { Line } { \@@_tf_inverse_line: }
+        { Circle } { \@@_tf_inverse_circle: }
+      }
+      { \@@_bad:nn { object } { point } }
+    \tc_object_put:nV { _names-image } \l_@@_tf_names_tl
+  }
+% The vector from the centre goes to |v|, the square of its length to |t|.
+\cs_new_protected:Npn \@@_tf_away:nn #1#2
+  {
+    \fp_set:Nn \l_@@_tf_vx_fp { #1 - \l_@@_ca_x_fp }
+    \fp_set:Nn \l_@@_tf_vy_fp { #2 - \l_@@_ca_y_fp }
+    \fp_set:Nn \l_@@_tf_t_fp { \l_@@_tf_vx_fp ^ 2 + \l_@@_tf_vy_fp ^ 2 }
+  }
+\cs_new_protected:Npn \@@_tf_image_point:n #1
+  {
+    \@@_put_point:nnn { image }
+      { \l_@@_ca_x_fp + (#1) * \l_@@_tf_vx_fp }
+      { \l_@@_ca_y_fp + (#1) * \l_@@_tf_vy_fp }
+  }
+\cs_new_protected:Npn \@@_tf_inverse_line:
+  {
+    \@@_ob_to_line:
+    \fp_set_eq:NN \l_@@_tf_cx_fp \l_@@_ca_x_fp
+    \fp_set_eq:NN \l_@@_tf_cy_fp \l_@@_ca_y_fp
+    \@@_la_foot:NN \l_@@_tf_cx_fp \l_@@_tf_cy_fp
+    \@@_tf_away:nn { \l_@@_tf_cx_fp } { \l_@@_tf_cy_fp }
+    \fp_compare:nNnTF \l_@@_tf_t_fp > { 1e-14 * \l_@@_tf_n_fp }
+      {
+        \tl_clear:N \l_@@_tf_names_tl
+        \fp_set:Nn \l_@@_tf_t_fp { \l_@@_tf_n_fp / 2 / \l_@@_tf_t_fp }
+        \@@_tf_image_circle:n
+          {
+            \l_@@_tf_t_fp
+            * sqrt ( \l_@@_tf_vx_fp ^ 2 + \l_@@_tf_vy_fp ^ 2 )
+          }
+      }
+      {
+        \@@_ln_ends:nnnn { \l_@@_la_x_fp } { \l_@@_la_y_fp }
+          { \l_@@_la_xx_fp } { \l_@@_la_yy_fp }
+        \@@_tf_image_line:
+      }
+  }
+\cs_new_protected:Npn \@@_tf_image_line:
+  {
+    \tl_clear:N \l_@@_tf_names_tl
+    \int_zero:N \l_@@_ln_k_int
+    \@@_ln_coefficients:
+    \@@_ln_normal:
+    \tc_object_put:ne { image } { \@@_ln_text: }
+    \tc_object_put:ne { _geom-image } { \@@_ln_geom: }
+  }
+% The centre is $O+t\vec{v}$.
+\cs_new_protected:Npn \@@_tf_image_circle:n #1
+  {
+    \fp_set:Nn \l_@@_tf_cx_fp
+      { \l_@@_ca_x_fp + \l_@@_tf_t_fp * \l_@@_tf_vx_fp }
+    \fp_set:Nn \l_@@_tf_cy_fp
+      { \l_@@_ca_y_fp + \l_@@_tf_t_fp * \l_@@_tf_vy_fp }
+    \fp_set:Nn \l_@@_g_r_fp {#1}
+    \tc_object_put:ne { image }
+      { \@@_eq_circle_text:nnn \l_@@_tf_cx_fp \l_@@_tf_cy_fp \l_@@_g_r_fp }
+    \tc_object_put:ne { _geom-image }
+      {
+        { Circle } { \fp_use:N \l_@@_tf_cx_fp } { \fp_use:N \l_@@_tf_cy_fp }
+        { \fp_use:N \l_@@_g_r_fp }
+      }
+  }
+\cs_new_protected:Npn \@@_tf_inverse_circle:
+  {
+    \tl_clear:N \l_@@_tf_names_tl
+    \@@_tf_away:nn { \@@_on:n { 1 } } { \@@_on:n { 2 } }
+    \fp_sub:Nn \l_@@_tf_t_fp { \@@_on:n { 3 } ^ 2 }
+    \fp_compare:nNnTF { abs ( \l_@@_tf_t_fp ) }
+      > { 1e-9 * \@@_on:n { 3 } ^ 2 }
+      {
+        \fp_set:Nn \l_@@_tf_t_fp { \l_@@_tf_n_fp / \l_@@_tf_t_fp }
+        \@@_tf_image_circle:n { abs ( \l_@@_tf_t_fp ) * \@@_on:n { 3 } }
+      }
+      {
+        \fp_set:Nn \l_@@_tf_t_fp
+          { \l_@@_tf_n_fp / 2 / \@@_on:n { 3 } ^ 2 }
+        \fp_set:Nn \l_@@_ln_mx_fp
+          { \l_@@_ca_x_fp + \l_@@_tf_t_fp * \l_@@_tf_vx_fp }
+        \fp_set:Nn \l_@@_ln_my_fp
+          { \l_@@_ca_y_fp + \l_@@_tf_t_fp * \l_@@_tf_vy_fp }
+        \@@_ln_ends:nnnn { \l_@@_ln_mx_fp } { \l_@@_ln_my_fp }
+          { \l_@@_ln_mx_fp - \l_@@_tf_vy_fp }
+          { \l_@@_ln_my_fp + \l_@@_tf_vx_fp }
+        \@@_tf_image_line:
+      }
   }
 %</code>
 %    \end{macrocode}

@@ -6,7 +6,7 @@
 %
 % \section{Shapes}
 %
-% The special points of a triangle, the coefficients of a line, the text of
+% The circle through three points, the coefficients of a line, the text of
 % equations, and lists of solutions, shared by the objects of \pkg{fastgeo}.
 %
 % \end{documentation}
@@ -54,84 +54,7 @@
           }
       }
   }
-\clist_map_inline:nn { a , b , c , p , wa , wb , wc }
-  { \fp_new:c { l_@@_tr_ #1 _fp } }
-\cs_new_protected:Npn \@@_tri_set:
-  {
-    \@@_circum:
-    \fp_set:Nn \l_@@_tr_a_fp { \@@_len:nn { 2 } { 3 } }
-    \fp_set:Nn \l_@@_tr_b_fp { \@@_len:nn { 1 } { 3 } }
-    \fp_set:Nn \l_@@_tr_c_fp { \@@_len:nn { 1 } { 2 } }
-    \fp_set:Nn \l_@@_tr_p_fp
-      { \l_@@_tr_a_fp + \l_@@_tr_b_fp + \l_@@_tr_c_fp }
-  }
-\cs_new:Npn \@@_tri_sum:N #1 { ( #1 { 1 } + #1 { 2 } + #1 { 3 } ) }
 \cs_new:Npn \@@_tri_area: { ( abs ( \l_@@_cc_d_fp ) / 4 ) }
-\cs_new_protected:Npn \@@_tri_weights:nnnNN #1#2#3#4#5
-  {
-    \fp_set:Nn \l_@@_tr_wa_fp {#1}
-    \fp_set:Nn \l_@@_tr_wb_fp {#2}
-    \fp_set:Nn \l_@@_tr_wc_fp {#3}
-    \fp_set:Nn #4 { \@@_tri_mean:N \@@_px:n }
-    \fp_set:Nn #5 { \@@_tri_mean:N \@@_py:n }
-  }
-\cs_new:Npn \@@_tri_mean:N #1
-  {
-    ( \l_@@_tr_wa_fp * #1 { 1 } + \l_@@_tr_wb_fp * #1 { 2 }
-      + \l_@@_tr_wc_fp * #1 { 3 } )
-    / ( \l_@@_tr_wa_fp + \l_@@_tr_wb_fp + \l_@@_tr_wc_fp )
-  }
-% A special point, by its weights at the three vertices.
-\cs_new_protected:Npn \@@_tri_point:nNN #1#2#3
-  {
-    \str_case:nnF {#1}
-      {
-        { circumcenter }
-          {
-            \fp_set_eq:NN #2 \l_@@_cc_x_fp
-            \fp_set_eq:NN #3 \l_@@_cc_y_fp
-          }
-        { orthocenter }
-          {
-            \fp_set:Nn #2 { \@@_tri_sum:N \@@_px:n - 2 * \l_@@_cc_x_fp }
-            \fp_set:Nn #3 { \@@_tri_sum:N \@@_py:n - 2 * \l_@@_cc_y_fp }
-          }
-        { nine-point }
-          {
-            \fp_set:Nn #2 { ( \@@_tri_sum:N \@@_px:n - \l_@@_cc_x_fp ) / 2 }
-            \fp_set:Nn #3 { ( \@@_tri_sum:N \@@_py:n - \l_@@_cc_y_fp ) / 2 }
-          }
-        { centroid }
-          { \@@_tri_weights:nnnNN { 1 } { 1 } { 1 } #2 #3 }
-        { symmedian }
-          {
-            \@@_tri_weights:nnnNN { \l_@@_tr_a_fp ^ 2 }
-              { \l_@@_tr_b_fp ^ 2 } { \l_@@_tr_c_fp ^ 2 } #2 #3
-          }
-        { nagel }
-          {
-            \@@_tri_weights:nnnNN { \l_@@_tr_p_fp - 2 * \l_@@_tr_a_fp }
-              { \l_@@_tr_p_fp - 2 * \l_@@_tr_b_fp }
-              { \l_@@_tr_p_fp - 2 * \l_@@_tr_c_fp } #2 #3
-          }
-        { gergonne }
-          {
-            \@@_tri_weights:nnnNN
-              { 1 / ( \l_@@_tr_p_fp - 2 * \l_@@_tr_a_fp ) }
-              { 1 / ( \l_@@_tr_p_fp - 2 * \l_@@_tr_b_fp ) }
-              { 1 / ( \l_@@_tr_p_fp - 2 * \l_@@_tr_c_fp ) } #2 #3
-          }
-      }
-      {
-        \@@_tri_weights:nnnNN
-          { \@@_tri_sign:nn {#1} { a } \l_@@_tr_a_fp }
-          { \@@_tri_sign:nn {#1} { b } \l_@@_tr_b_fp }
-          { \@@_tri_sign:nn {#1} { c } \l_@@_tr_c_fp } #2 #3
-      }
-  }
-% The incentre, or the excentre that faces one vertex.
-\cs_new:Npn \@@_tri_sign:nn #1#2
-  { \str_if_eq:eeT { \str_range:nnn {#1} { -2 } { -1 } } { -#2 } { - } }
 %    \end{macrocode}
 %
 % \subsection{Results}

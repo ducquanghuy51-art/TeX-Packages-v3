@@ -1,0 +1,367 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{More circles}
+%
+% Circles given by a ratio, by two or three other circles, or by a
+% triangle.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{More circles}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+% A line that touches the circle with a given centre.
+\cs_new_protected:Npn \@@_cr_center_tangent:
+  {
+    \@@_cr_centre:
+    \@@_arg_line:n { tangent-to }
+    \tc_object_if_ok:T
+      {
+        \fp_set_eq:NN \l_@@_cr_xx_fp \l_@@_cr_x_fp
+        \fp_set_eq:NN \l_@@_cr_yy_fp \l_@@_cr_y_fp
+        \@@_la_foot:NN \l_@@_cr_xx_fp \l_@@_cr_yy_fp
+        \fp_set:Nn \l_@@_cr_r_fp
+          {
+            sqrt ( ( \l_@@_cr_xx_fp - \l_@@_cr_x_fp ) ^ 2
+              + ( \l_@@_cr_yy_fp - \l_@@_cr_y_fp ) ^ 2 )
+          }
+        \fp_compare:nNnTF \l_@@_cr_r_fp > { 1e-9 }
+          {
+            \@@_put_point:nnn { contacts }
+              { \l_@@_cr_xx_fp } { \l_@@_cr_yy_fp }
+          }
+          { \@@_bad:nn { center } { point } }
+      }
+  }
+% The points $M$ with $MA=k\,MB$.
+\cs_new_protected:Npn \@@_cr_ratio:
+  {
+    \@@_arg_real:nN { ratio } \l_@@_cr_r_fp
+    \bool_lazy_or:nnT
+      { ! \fp_compare_p:nNn \l_@@_cr_r_fp > { 0 } }
+      { \fp_compare_p:nNn { abs ( \l_@@_cr_r_fp - 1 ) } < { 1e-9 } }
+      { \@@_bad:nn { ratio } { numeral } }
+    \@@_points:n { divides }
+    \@@_ps_keep:n { divides }
+    \bool_lazy_and:nnTF
+      { \int_compare_p:nNn { \@@_ps_count: } = { 2 } }
+      { \fp_compare_p:nNn { \@@_len:nn { 1 } { 2 } } > { 0 } }
+      {
+        \tc_object_if_ok:T
+          {
+            \fp_set:Nn \l_@@_g_t_fp { 1 - \l_@@_cr_r_fp ^ 2 }
+            \@@_cr_set:nnn
+              {
+                ( \@@_px:n { 1 } - \l_@@_cr_r_fp ^ 2 * \@@_px:n { 2 } )
+                / \l_@@_g_t_fp
+              }
+              {
+                ( \@@_py:n { 1 } - \l_@@_cr_r_fp ^ 2 * \@@_py:n { 2 } )
+                / \l_@@_g_t_fp
+              }
+              {
+                \l_@@_cr_r_fp * \@@_len:nn { 1 } { 2 }
+                / abs ( \l_@@_g_t_fp )
+              }
+          }
+      }
+      { \@@_bad:nn { divides } { point } }
+  }
+% The square of the radius is in |r|. There is no circle if it is not
+% positive.
+\cs_new_protected:Npn \@@_cr_root:n #1
+  {
+    \fp_compare:nNnTF \l_@@_cr_r_fp > { 1e-12 }
+      { \fp_set:Nn \l_@@_cr_r_fp { sqrt ( \l_@@_cr_r_fp ) } }
+      { \tc_object_fail:ne { no-solution } { \tc_object_item:n {#1} } }
+  }
+% The equation is $(1-t)$ times the first one and $t$ times the second.
+\cs_new_protected:Npn \@@_cr_coaxial:
+  {
+    \@@_arg_real:nN { position } \l_@@_g_t_fp
+    \@@_arg_two_circles:n { coaxial-with }
+    \tc_object_if_ok:T
+      {
+        \@@_cr_set:nnn
+          {
+            ( 1 - \l_@@_g_t_fp ) * \l_@@_cd_x_fp
+            + \l_@@_g_t_fp * \l_@@_ca_x_fp
+          }
+          {
+            ( 1 - \l_@@_g_t_fp ) * \l_@@_cd_y_fp
+            + \l_@@_g_t_fp * \l_@@_ca_y_fp
+          }
+          { 0 }
+        \fp_set:Nn \l_@@_cr_r_fp
+          {
+            \l_@@_cr_x_fp ^ 2 + \l_@@_cr_y_fp ^ 2
+            - ( 1 - \l_@@_g_t_fp ) * ( \l_@@_cd_x_fp ^ 2
+              + \l_@@_cd_y_fp ^ 2 - \l_@@_cd_r_fp ^ 2 )
+            - \l_@@_g_t_fp * ( \l_@@_ca_x_fp ^ 2
+              + \l_@@_ca_y_fp ^ 2 - \l_@@_ca_r_fp ^ 2 )
+          }
+        \@@_cr_root:n { coaxial-with }
+      }
+  }
+%    \end{macrocode}
+%
+% The centre has the same power for the three circles, and that power is
+% the square of the radius. A point counts as a circle of radius $0$.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_cr_orthogonal:
+  {
+    \seq_clear:N \l_@@_ap_seq
+    \@@_arg_objects:n { orthogonal-to }
+    \@@_os_check:nn { orthogonal-to } { Circle }
+    \int_step_function:nN { \@@_os_count: } \@@_ap_add_object:n
+    \@@_ap_through:
+    \int_compare:nNnF { \seq_count:N \l_@@_ap_seq } = { 3 }
+      { \@@_bad:nn { orthogonal-to } { conditions } }
+    \tc_object_if_ok:T
+      {
+        \int_step_inline:nn { 3 }
+          {
+            \@@_g_set:nnn { \int_to_alph:n {##1} }
+              { \@@_ap_part:nn {##1} { 2 } } { \@@_ap_part:nn {##1} { 3 } }
+          }
+        \fp_set:Nn \l_@@_g_t_fp
+          { 2 * \@@_g_det:nnnn { a } { b } { a } { c } }
+        \fp_compare:nNnTF { abs ( \l_@@_g_t_fp ) } > { 1e-9 }
+          { \@@_cr_orthogonal_solve: }
+          {
+            \tc_object_fail:ne { no-solution }
+              { \tc_object_item:n { orthogonal-to } }
+          }
+      }
+  }
+\cs_new:Npn \@@_cr_power:nn #1#2
+  {
+    ( \@@_gx:n {#2} ^ 2 + \@@_gy:n {#2} ^ 2
+      - ( \@@_ap_part:nn {#1} { 4 } ) ^ 2 )
+  }
+\cs_new_protected:Npn \@@_cr_orthogonal_solve:
+  {
+    \fp_set:Nn \l_@@_cd_a_fp
+      { \@@_cr_power:nn { 2 } { b } - \@@_cr_power:nn { 1 } { a } }
+    \fp_set:Nn \l_@@_cd_b_fp
+      { \@@_cr_power:nn { 3 } { c } - \@@_cr_power:nn { 1 } { a } }
+    \@@_cr_set:nnn
+      {
+        ( \l_@@_cd_a_fp * ( \@@_gy:n { c } - \@@_gy:n { a } )
+          - \l_@@_cd_b_fp * ( \@@_gy:n { b } - \@@_gy:n { a } ) )
+        / \l_@@_g_t_fp
+      }
+      {
+        ( \l_@@_cd_b_fp * ( \@@_gx:n { b } - \@@_gx:n { a } )
+          - \l_@@_cd_a_fp * ( \@@_gx:n { c } - \@@_gx:n { a } ) )
+        / \l_@@_g_t_fp
+      }
+      { 0 }
+    \fp_set:Nn \l_@@_cr_r_fp
+      {
+        ( \l_@@_cr_x_fp - \@@_gx:n { a } ) ^ 2
+        + ( \l_@@_cr_y_fp - \@@_gy:n { a } ) ^ 2
+        - ( \@@_ap_part:nn { 1 } { 4 } ) ^ 2
+      }
+    \@@_cr_root:n { orthogonal-to }
+  }
+%    \end{macrocode}
+%
+% \subsection{Circles of a triangle}
+%
+% The radius of a circle that touches the sides is the area over half the
+% perimeter, less the side it faces for an outer one.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_cr_triangle:
+  {
+    \@@_only:nn { at } { hagge , terquem }
+    \@@_arg_triangle:n { triangle }
+    \tl_set:Ne \l_@@_cr_tl { \tc_object_item:n { which } }
+    \tc_object_if_ok:T
+      {
+        \str_case:VnF \l_@@_cr_tl
+          {
+            { circumcircle }
+              { \@@_cr_centred:nn { circumcenter } { \l_@@_cc_r_fp } }
+            { nine-point }
+              { \@@_cr_centred:nn { nine-point } { \l_@@_cc_r_fp / 2 } }
+            { spieker }
+              {
+                \@@_cr_centred:nn { spieker }
+                  { \@@_tri_area: / \l_@@_tr_p_fp }
+              }
+            { incircle } { \@@_cr_touch:nn { incenter } { 0 } }
+            { taylor } { \@@_cr_taylor: }
+            { brocard } { \@@_cr_brocard: }
+            { hagge } { \@@_g_arg:nn { p } { at } \@@_cr_hagge: }
+            { terquem } { \@@_g_arg:nn { p } { at } \@@_cr_terquem: }
+          }
+          { \@@_cr_vertex: }
+        \bool_if:NF \l_@@_g_ok_bool
+          { \tc_object_if_ok:T { \@@_pt_exists:n { which } } }
+      }
+  }
+% The name of the other circles ends with the letter of a vertex.
+\cs_new_protected:Npn \@@_cr_vertex:
+  {
+    \str_case:en { \str_item:Nn \l_@@_cr_tl { -1 } }
+      {
+        { a } { \@@_cr_vertex:nnnn { a } { b } { c } { 1 } }
+        { b } { \@@_cr_vertex:nnnn { b } { c } { a } { 2 } }
+        { c } { \@@_cr_vertex:nnnn { c } { a } { b } { 3 } }
+      }
+  }
+\cs_new_protected:Npn \@@_cr_vertex:nnnn #1#2#3#4
+  {
+    \str_case:en { \str_range:Nnn \l_@@_cr_tl { 1 } { -3 } }
+      {
+        { excircle }
+          {
+            \@@_cr_touch:nn { excenter-#1 } { \use:c { l_@@_tr_#1_fp } }
+          }
+        { apollonius }
+          {
+            \@@_tri_triple:nnNN { apollonius } {#4}
+              \l_@@_cr_x_fp \l_@@_cr_y_fp
+            \@@_cr_reach:n {#1}
+          }
+        { mixtilinear }
+          {
+            \@@_cr_mixed:nn {#1}
+              {
+                \use:c { l_@@_tr_n#2_fp } * \use:c { l_@@_tr_n#3_fp }
+                / ( 1 - \use:c { l_@@_tr_n#1_fp } )
+              }
+          }
+        { ex-mixtilinear }
+          {
+            \@@_cr_mixed:nn {#1}
+              {
+                \use:c { l_@@_tr_n#2_fp } * \use:c { l_@@_tr_n#3_fp }
+                / ( 1 - \use:c { l_@@_tr_n#1_fp } ) ^ 2
+              }
+          }
+      }
+  }
+% These circles come from the inner one by a homothety at the vertex.
+\cs_new_protected:Npn \@@_cr_mixed:nn #1#2
+  {
+    \@@_tri_point:nNN { incenter } \l_@@_cr_x_fp \l_@@_cr_y_fp
+    \@@_g_set:nnn { o } { \l_@@_cr_x_fp } { \l_@@_cr_y_fp }
+    \fp_set:Nn \l_@@_cr_r_fp
+      { 2 * \@@_tri_area: / \l_@@_tr_p_fp * (#2) }
+    \@@_g_mix:nnnn { o } {#1} { o } {#2}
+    \@@_cr_place:n { o }
+  }
+\cs_new_protected:Npn \@@_cr_place:n #1
+  {
+    \fp_set:Nn \l_@@_cr_x_fp { \@@_gx:n {#1} }
+    \fp_set:Nn \l_@@_cr_y_fp { \@@_gy:n {#1} }
+  }
+% The circle with the centre that was found goes through a named point.
+\cs_new_protected:Npn \@@_cr_reach:n #1
+  {
+    \fp_set:Nn \l_@@_cr_r_fp
+      {
+        sqrt ( ( \l_@@_cr_x_fp - \@@_gx:n {#1} ) ^ 2
+          + ( \l_@@_cr_y_fp - \@@_gy:n {#1} ) ^ 2 )
+      }
+  }
+\cs_new_protected:Npn \@@_cr_touch:nn #1#2
+  {
+    \@@_cr_centred:nn {#1}
+      { \@@_tri_area: / ( \l_@@_tr_p_fp / 2 - #2 ) }
+    \@@_g_set:nnn { o } { \l_@@_cr_x_fp } { \l_@@_cr_y_fp }
+    \seq_clear:N \l_@@_pt_seq
+    \@@_cr_touch_side:nn { b } { c }
+    \@@_cr_touch_side:nn { c } { a }
+    \@@_cr_touch_side:nn { a } { b }
+    \@@_put_points:nnN { contacts } { Triangle } \l_@@_pt_seq
+  }
+\cs_new_protected:Npn \@@_cr_touch_side:nn #1#2
+  {
+    \@@_g_foot:nnnn { d } { o } {#1} {#2}
+    \@@_pt_found:nn { \@@_gx:n { d } } { \@@_gy:n { d } }
+  }
+\cs_new_protected:Npn \@@_cr_centred:nn #1#2
+  {
+    \@@_tri_point:nNN {#1} \l_@@_cr_x_fp \l_@@_cr_y_fp
+    \fp_set:Nn \l_@@_cr_r_fp {#2}
+  }
+% The feet of the altitudes have six feet on the sides, on one circle.
+\cs_new_protected:Npn \@@_cr_taylor:
+  {
+    \@@_g_foot:nnnn { d } { a } { b } { c }
+    \@@_g_foot:nnnn { e } { d } { a } { b }
+    \@@_cr_centred:nn { taylor } { 0 }
+    \@@_cr_reach:n { e }
+  }
+\cs_new_protected:Npn \@@_cr_brocard:
+  {
+    \@@_g_set:nnn { o } { \l_@@_cc_x_fp } { \l_@@_cc_y_fp }
+    \@@_cr_centred:nn { brocard-center } { 0 }
+    \@@_cr_reach:n { o }
+    \bool_set:Nn \l_@@_g_ok_bool
+      {
+        \fp_compare_p:nNn \l_@@_cr_r_fp > { 1e-8 * \l_@@_tr_p_fp }
+      }
+  }
+% The lines from the vertices to the point meet the circumcircle again.
+% The images of these points in the sides are on the circle of Hagge.
+\cs_new_protected:Npn \@@_cr_hagge:
+  {
+    \@@_g_set:nnn { o } { \l_@@_cc_x_fp } { \l_@@_cc_y_fp }
+    \tc_object_if_ok:T
+      {
+        \@@_cr_hagge:nnnn { d } { a } { b } { c }
+        \@@_cr_hagge:nnnn { e } { b } { c } { a }
+        \@@_cr_hagge:nnnn { f } { c } { a } { b }
+        \tc_object_if_ok:T { \@@_cr_three: }
+      }
+  }
+\cs_new_protected:Npn \@@_cr_hagge:nnnn #1#2#3#4
+  {
+    \fp_compare:nNnTF { \@@_g_len:nn {#2} { p } } > { 1e-9 }
+      {
+        \@@_g_foot:nnnn { m } { o } {#2} { p }
+        \@@_g_mix:nnnn { m } {#2} { m } { 2 }
+        \@@_g_foot:nnnn {#1} { m } {#3} {#4}
+        \@@_g_mix:nnnn {#1} { m } {#1} { 2 }
+      }
+      { \@@_bad:nn { at } { point } }
+  }
+\cs_new_protected:Npn \@@_cr_terquem:
+  {
+    \tc_object_if_ok:T
+      {
+        \@@_cr_cevian:nnnn { d } { a } { b } { c }
+        \@@_cr_cevian:nnnn { e } { b } { c } { a }
+        \@@_cr_cevian:nnnn { f } { c } { a } { b }
+        \tc_object_if_ok:T { \@@_cr_three: }
+      }
+  }
+\cs_new_protected:Npn \@@_cr_cevian:nnnn #1#2#3#4
+  {
+    \@@_g_cut:nnnnn {#1} {#2} { p } {#3} {#4}
+    \bool_lazy_and:nnF \l_@@_g_ok_bool
+      { \fp_compare_p:nNn { \@@_g_len:nn {#2} { p } } > { 1e-9 } }
+      { \@@_bad:nn { at } { point } }
+  }
+\cs_new_protected:Npn \@@_cr_three:
+  {
+    \@@_g_circle:nnnn { o } { d } { e } { f }
+    \@@_cr_place:n { o }
+    \fp_set_eq:NN \l_@@_cr_r_fp \l_@@_g_r_fp
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

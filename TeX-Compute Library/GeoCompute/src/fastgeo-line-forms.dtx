@@ -1,0 +1,361 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Tangents, chords and polars}
+%
+% Lines that belong to one circle or to two circles.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Tangents, chords and polars}
+%
+% \subsection{Tangents}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+% The contacts go by $x$, then by $y$, and |index| takes one of them.
+\cs_new_protected:Npn \@@_ln_tangent:
+  {
+    \@@_arg_circle:n { tangent-to }
+    \@@_ln_through:
+    \tc_object_if_ok:T
+      {
+        \@@_ln_touch:
+        \@@_ln_contacts:
+        \tc_object_if_ok:T
+          {
+            \@@_ln_join:nn { - \l_@@_ln_ny_fp + \l_@@_ca_y_fp }
+              { \l_@@_ln_nx_fp - \l_@@_ca_x_fp }
+          }
+      }
+  }
+% The contacts of the tangents from the point |m| to the circle.
+\cs_new_protected:Npn \@@_ln_touch:
+  {
+    \seq_clear:N \l_@@_pt_seq
+    \fp_set:Nn \l_@@_ln_nx_fp { \l_@@_ln_mx_fp - \l_@@_ca_x_fp }
+    \fp_set:Nn \l_@@_ln_ny_fp { \l_@@_ln_my_fp - \l_@@_ca_y_fp }
+    \fp_set:Nn \l_@@_ln_err_fp
+      { ( \l_@@_ln_nx_fp ^ 2 + \l_@@_ln_ny_fp ^ 2 ) / \l_@@_ca_r_fp ^ 2 }
+    \fp_compare:nNnTF { abs ( \l_@@_ln_err_fp - 1 ) } < { 1e-9 }
+      { \@@_pt_found:nn { \l_@@_ln_mx_fp } { \l_@@_ln_my_fp } }
+      {
+        \fp_compare:nNnT \l_@@_ln_err_fp > { 1 }
+          { \@@_ln_contact:n { + } \@@_ln_contact:n { - } }
+      }
+  }
+\cs_new_protected:Npn \@@_ln_contact:n #1
+  {
+    \@@_pt_found:nn
+      {
+        \l_@@_ca_x_fp + ( \l_@@_ln_nx_fp
+          #1 sqrt ( \l_@@_ln_err_fp - 1 ) * \l_@@_ln_ny_fp )
+        / \l_@@_ln_err_fp
+      }
+      {
+        \l_@@_ca_y_fp + ( \l_@@_ln_ny_fp
+          #1 ( - sqrt ( \l_@@_ln_err_fp - 1 ) ) * \l_@@_ln_nx_fp )
+        / \l_@@_ln_err_fp
+      }
+  }
+\cs_new_protected:Npn \@@_ln_contacts:
+  {
+    \@@_ln_choose:n { tangent-to }
+    \tc_object_if_ok:T
+      {
+        \@@_put_point:nnn { contacts }
+          { \l_@@_ln_nx_fp } { \l_@@_ln_ny_fp }
+      }
+  }
+% One of the points that were found goes to |n|.
+\cs_new_protected:Npn \@@_ln_choose:n #1
+  {
+    \@@_sort_points:N \l_@@_pt_seq
+    \seq_if_empty:NTF \l_@@_pt_seq
+      { \tc_object_fail:ne { no-solution } { \tc_object_item:n {#1} } }
+      {
+        \@@_arg_index:nN { \seq_count:N \l_@@_pt_seq } \l_@@_ln_int
+        \tc_object_if_ok:T
+          {
+            \tl_set:Ne \l_@@_ln_tl
+              { \seq_item:Nn \l_@@_pt_seq \l_@@_ln_int }
+            \fp_set:Nn \l_@@_ln_nx_fp { \exp_after:wN \use_i:nn \l_@@_ln_tl }
+            \fp_set:Nn \l_@@_ln_ny_fp
+              { \exp_after:wN \use_ii:nn \l_@@_ln_tl }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ln_tangent_parallel:
+  {
+    \@@_arg_circle:n { tangent-to }
+    \@@_arg_line:n { parallel-to }
+    \tc_object_if_ok:T
+      {
+        \seq_clear:N \l_@@_pt_seq
+        \fp_set:Nn \l_@@_ln_t_fp
+          {
+            \l_@@_ca_r_fp
+            / sqrt ( \l_@@_la_a_fp ^ 2 + \l_@@_la_b_fp ^ 2 )
+          }
+        \@@_pt_found:nn { \l_@@_ca_x_fp + \l_@@_ln_t_fp * \l_@@_la_a_fp }
+          { \l_@@_ca_y_fp + \l_@@_ln_t_fp * \l_@@_la_b_fp }
+        \@@_pt_found:nn { \l_@@_ca_x_fp - \l_@@_ln_t_fp * \l_@@_la_a_fp }
+          { \l_@@_ca_y_fp - \l_@@_ln_t_fp * \l_@@_la_b_fp }
+        \@@_ln_contacts:
+        \fp_set_eq:NN \l_@@_ln_mx_fp \l_@@_ln_nx_fp
+        \fp_set_eq:NN \l_@@_ln_my_fp \l_@@_ln_ny_fp
+        \@@_ln_toward:nn { \l_@@_la_ux_fp } { \l_@@_la_uy_fp }
+      }
+  }
+% A common tangent touches the first circle at $C_1+r_1n$ and the second
+% one at $C_2\pm r_2n$, with $n\cdot(C_2-C_1)=r_1\mp r_2$ for a unit
+% vector $n$. The two circles are on one side for |side=external|.
+\cs_new_protected:Npn \@@_ln_common:
+  {
+    \@@_arg_two_circles:n { tangent-to }
+    \str_if_eq:eeT { \tc_object_item:n { side } } { internal }
+      { \fp_set:Nn \l_@@_ca_r_fp { - \l_@@_ca_r_fp } }
+    \tc_object_if_ok:T
+      {
+        \seq_clear:N \l_@@_pt_seq
+        \fp_set:Nn \l_@@_ln_mx_fp { \l_@@_ca_x_fp - \l_@@_cd_x_fp }
+        \fp_set:Nn \l_@@_ln_my_fp { \l_@@_ca_y_fp - \l_@@_cd_y_fp }
+        \fp_set:Nn \l_@@_ln_err_fp
+          { \l_@@_ln_mx_fp ^ 2 + \l_@@_ln_my_fp ^ 2 }
+        \fp_set:Nn \l_@@_ln_c_fp { \l_@@_cd_r_fp - \l_@@_ca_r_fp }
+        \fp_set:Nn \l_@@_ln_t_fp
+          { \l_@@_ln_err_fp - \l_@@_ln_c_fp ^ 2 }
+        \fp_compare:nNnT \l_@@_ln_err_fp > { 1e-9 }
+          { \@@_ln_common_find: }
+        \@@_ln_choose:n { tangent-to }
+        \tc_object_if_ok:T { \@@_ln_common_ends: }
+      }
+  }
+\cs_new_protected:Npn \@@_ln_common_find:
+  {
+    \fp_compare:nNnTF { abs ( \l_@@_ln_t_fp ) } < { 1e-9 }
+      { \fp_zero:N \l_@@_ln_t_fp \@@_ln_common_one:n { + } }
+      {
+        \fp_compare:nNnT \l_@@_ln_t_fp > { 0 }
+          {
+            \fp_set:Nn \l_@@_ln_t_fp { sqrt ( \l_@@_ln_t_fp ) }
+            \@@_ln_common_one:n { + }
+            \@@_ln_common_one:n { - }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ln_common_one:n #1
+  {
+    \@@_pt_found:nn
+      {
+        \l_@@_cd_x_fp + \l_@@_cd_r_fp / \l_@@_ln_err_fp
+        * ( \l_@@_ln_c_fp * \l_@@_ln_mx_fp
+          - #1 1 * \l_@@_ln_t_fp * \l_@@_ln_my_fp )
+      }
+      {
+        \l_@@_cd_y_fp + \l_@@_cd_r_fp / \l_@@_ln_err_fp
+        * ( \l_@@_ln_c_fp * \l_@@_ln_my_fp
+          + #1 1 * \l_@@_ln_t_fp * \l_@@_ln_mx_fp )
+      }
+  }
+% From the first contact to the second one, or along the tangent at the
+% point where the circles touch each other.
+\cs_new_protected:Npn \@@_ln_common_ends:
+  {
+    \fp_set_eq:NN \l_@@_ln_mx_fp \l_@@_ln_nx_fp
+    \fp_set_eq:NN \l_@@_ln_my_fp \l_@@_ln_ny_fp
+    \fp_set:Nn \l_@@_ln_nx_fp
+      {
+        \l_@@_ca_x_fp + \l_@@_ca_r_fp / \l_@@_cd_r_fp
+        * ( \l_@@_ln_mx_fp - \l_@@_cd_x_fp )
+      }
+    \fp_set:Nn \l_@@_ln_ny_fp
+      {
+        \l_@@_ca_y_fp + \l_@@_ca_r_fp / \l_@@_cd_r_fp
+        * ( \l_@@_ln_my_fp - \l_@@_cd_y_fp )
+      }
+    \fp_compare:nNnTF
+      {
+        abs ( \l_@@_ln_nx_fp - \l_@@_ln_mx_fp )
+        + abs ( \l_@@_ln_ny_fp - \l_@@_ln_my_fp )
+      }
+      < { 1e-6 }
+      {
+        \@@_put_point:nnn { contacts }
+          { \l_@@_ln_mx_fp } { \l_@@_ln_my_fp }
+        \@@_ln_toward:nn { \l_@@_cd_y_fp - \l_@@_ln_my_fp }
+          { \l_@@_ln_mx_fp - \l_@@_cd_x_fp }
+      }
+      {
+        \tc_object_put:ne { contacts }
+          {
+            \@@_pair:nn { \l_@@_ln_mx_fp } { \l_@@_ln_my_fp } ,
+            \@@_pair:nn { \l_@@_ln_nx_fp } { \l_@@_ln_ny_fp }
+          }
+        \@@_ln_join:nn { 1 } { 0 }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Chords}
+%
+% The middle of a chord of length $L$ is at the distance
+% $\sqrt{r^2-L^2/4}$ from the centre, so the line of the chord is a
+% tangent of a smaller circle.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ln_chord:n #1
+  {
+    \@@_arg_real:nN { chord-length } \l_@@_ln_c_fp
+    \fp_compare:nNnF \l_@@_ln_c_fp > { 0 }
+      { \@@_bad:nn { chord-length } { numeral } }
+    \@@_arg_circle:n { circle }
+    \tc_object_if_ok:T
+      {
+        \seq_clear:N \l_@@_pt_seq
+        \fp_set:Nn \l_@@_ln_t_fp
+          { \l_@@_ca_r_fp ^ 2 - \l_@@_ln_c_fp ^ 2 / 4 }
+        \fp_set:Nn \l_@@_ca_r_fp
+          {
+            abs ( \l_@@_ln_t_fp ) < 1e-10 * \l_@@_ca_r_fp ^ 2 ? 0 :
+            ( \l_@@_ln_t_fp < 0 ? -1 : sqrt ( abs ( \l_@@_ln_t_fp ) ) )
+          }
+        #1
+        \@@_ln_choose:n { chord-length }
+        \tc_object_if_ok:T { \@@_ln_chord_ends: }
+      }
+  }
+% The direction of the chord is |u|, or it is found from the middle.
+\cs_new_protected:Npn \@@_ln_chord_through:
+  {
+    \fp_zero:N \l_@@_la_ux_fp
+    \fp_zero:N \l_@@_la_uy_fp
+    \@@_arg_point:nNN { through } \l_@@_ln_mx_fp \l_@@_ln_my_fp
+    \fp_compare:nNnTF \l_@@_ca_r_fp > { 0 }
+      { \@@_ln_touch: }
+      {
+        \fp_compare:nNnF \l_@@_ca_r_fp < { 0 }
+          { \@@_pt_found:nn { \l_@@_ca_x_fp } { \l_@@_ca_y_fp } }
+      }
+  }
+\cs_new_protected:Npn \@@_ln_chord_toward:
+  {
+    \fp_compare:nNnF \l_@@_ca_r_fp < { 0 }
+      {
+        \@@_ln_chord_middle:n { + }
+        \fp_compare:nNnT \l_@@_ca_r_fp > { 0 }
+          { \@@_ln_chord_middle:n { - } }
+      }
+  }
+\cs_new_protected:Npn \@@_ln_chord_middle:n #1
+  {
+    \fp_set:Nn \l_@@_ln_t_fp
+      {
+        #1 \l_@@_ca_r_fp
+        / sqrt ( \l_@@_la_ux_fp ^ 2 + \l_@@_la_uy_fp ^ 2 )
+      }
+    \@@_pt_found:nn { \l_@@_ca_x_fp - \l_@@_ln_t_fp * \l_@@_la_uy_fp }
+      { \l_@@_ca_y_fp + \l_@@_ln_t_fp * \l_@@_la_ux_fp }
+  }
+\cs_new_protected:Npn \@@_ln_chord_ends:
+  {
+    \fp_compare:nNnT
+      { abs ( \l_@@_la_ux_fp ) + abs ( \l_@@_la_uy_fp ) } = { 0 }
+      { \@@_ln_chord_way: }
+    \fp_set:Nn \l_@@_ln_t_fp
+      { \l_@@_la_ux_fp ^ 2 + \l_@@_la_uy_fp ^ 2 }
+    \fp_compare:nNnTF \l_@@_ln_t_fp > { 1e-18 }
+      {
+        \fp_set:Nn \l_@@_ln_t_fp
+          { \l_@@_ln_c_fp / 2 / sqrt ( \l_@@_ln_t_fp ) }
+        \@@_ln_ends:nnnn
+          { \l_@@_ln_nx_fp - \l_@@_ln_t_fp * \l_@@_la_ux_fp }
+          { \l_@@_ln_ny_fp - \l_@@_ln_t_fp * \l_@@_la_uy_fp }
+          { \l_@@_ln_nx_fp + \l_@@_ln_t_fp * \l_@@_la_ux_fp }
+          { \l_@@_ln_ny_fp + \l_@@_ln_t_fp * \l_@@_la_uy_fp }
+      }
+      {
+        \tc_object_fail:ne { no-solution } { \tc_object_item:n { through } }
+      }
+  }
+\cs_new_protected:Npn \@@_ln_chord_way:
+  {
+    \fp_set:Nn \l_@@_la_ux_fp { \l_@@_ln_nx_fp - \l_@@_ln_mx_fp }
+    \fp_set:Nn \l_@@_la_uy_fp { \l_@@_ln_ny_fp - \l_@@_ln_my_fp }
+    \fp_compare:nNnT
+      { abs ( \l_@@_la_ux_fp ) + abs ( \l_@@_la_uy_fp ) } < { 1e-9 }
+      {
+        \fp_set:Nn \l_@@_la_ux_fp { \l_@@_ca_y_fp - \l_@@_ln_ny_fp }
+        \fp_set:Nn \l_@@_la_uy_fp { \l_@@_ln_nx_fp - \l_@@_ca_x_fp }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Lines of circles}
+%
+%    \begin{macrocode}
+% The line with the coefficients in |la|, from the foot of |m|.
+\cs_new_protected:Npn \@@_ln_from_la:
+  {
+    \@@_la_foot:NN \l_@@_ln_mx_fp \l_@@_ln_my_fp
+    \@@_ln_toward:nn { - \l_@@_la_b_fp } { \l_@@_la_a_fp }
+  }
+\cs_new_protected:Npn \@@_ln_radical:
+  {
+    \@@_arg_two_circles:n { radical-axis-of }
+    \tc_object_if_ok:T
+      {
+        \@@_power_line:
+        \@@_pt_exists:n { radical-axis-of }
+        \bool_if:NT \l_@@_g_ok_bool
+          {
+            \fp_set_eq:NN \l_@@_ln_mx_fp \l_@@_ca_x_fp
+            \fp_set_eq:NN \l_@@_ln_my_fp \l_@@_ca_y_fp
+            \@@_ln_from_la:
+          }
+      }
+  }
+% From a point outside, the polar joins the two contacts of the tangents.
+\cs_new_protected:Npn \@@_ln_polar:
+  {
+    \@@_arg_circle:n { circle }
+    \@@_arg_point:nNN { polar-of } \l_@@_ln_mx_fp \l_@@_ln_my_fp
+    \tc_object_if_ok:T
+      {
+        \@@_ln_touch:
+        \@@_sort_points:N \l_@@_pt_seq
+        \bool_set:Nn \l_@@_g_ok_bool
+          { \fp_compare_p:nNn \l_@@_ln_err_fp > { 1e-18 } }
+        \@@_pt_exists:n { polar-of }
+        \bool_if:NT \l_@@_g_ok_bool
+          {
+            \int_compare:nNnTF { \seq_count:N \l_@@_pt_seq } = { 2 }
+              { \@@_ln_polar_chord: } { \@@_ln_polar_line: }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ln_polar_chord:
+  {
+    \exp_last_unbraced:Ne \@@_ln_ends:nnnn
+      {
+        \seq_item:Nn \l_@@_pt_seq { 1 } \seq_item:Nn \l_@@_pt_seq { 2 }
+      }
+    \@@_put_points:nnN { contacts } { } \l_@@_pt_seq
+  }
+\cs_new_protected:Npn \@@_ln_polar_line:
+  {
+    \fp_set:Nn \l_@@_ln_mx_fp
+      { \l_@@_ca_x_fp + \l_@@_ln_nx_fp / \l_@@_ln_err_fp }
+    \fp_set:Nn \l_@@_ln_my_fp
+      { \l_@@_ca_y_fp + \l_@@_ln_ny_fp / \l_@@_ln_err_fp }
+    \@@_ln_toward:nn { - \l_@@_ln_ny_fp } { \l_@@_ln_nx_fp }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

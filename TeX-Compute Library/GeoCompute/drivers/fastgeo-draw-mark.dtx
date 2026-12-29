@@ -62,8 +62,9 @@
         { length } { \@@_mdr_length: }
         { label }
           {
+            \@@_view_aim:nn { 0 } { 0 }
             \@@_view_tag:nnnnV { \@@_px:n { 1 } } { \@@_py:n { 1 } }
-              { 0 } { 0 } \l_@@_mdr_tl
+              { \l_@@_view_ux_fp } { \l_@@_view_uy_fp } \l_@@_mdr_tl
           }
       }
     \tc_draw_end:
@@ -110,7 +111,9 @@
       }
     \int_step_inline:nn { \l_@@_mdr_n_int }
       {
-        \tc_draw_arc:neeee { line }
+        \str_if_eq:eeTF { \tc_object_item:n { directed } } { true }
+          { \tc_draw_arc:neeee { vector } }
+          { \tc_draw_arc:neeee { line } }
           { \@@_pair:nn { \@@_px:n { 2 } } { \@@_py:n { 2 } } }
           {
             \@@_num:n
@@ -229,7 +232,7 @@
       }
   }
 % The length stands to the left of the way from the first point to the
-% second. A negative |offset| puts it on the other side.
+% second, or to the right with |side=right|.
 \cs_new_protected:Npn \@@_mdr_length:
   {
     \@@_mdr_side:nn { 1 } { 2 }
@@ -237,6 +240,8 @@
     \str_if_eq:eeTF { \tc_object_item:n { offset } } { }
       { \fp_set:Nn \l_@@_mdr_r_fp { 0.8 * \l_@@_view_u_fp } }
       { \@@_arg_real:nN { offset } \l_@@_mdr_r_fp }
+    \str_if_eq:eeT { \tc_object_item:n { side } } { right }
+      { \fp_set:Nn \l_@@_mdr_r_fp { - \l_@@_mdr_r_fp } }
     \tl_if_empty:NT \l_@@_mdr_tl
       {
         \tl_set:Ne \l_@@_mdr_tl

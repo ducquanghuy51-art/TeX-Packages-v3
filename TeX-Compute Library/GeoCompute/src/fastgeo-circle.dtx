@@ -21,7 +21,7 @@
 %     \cs{fastgeo_circle_solve:}
 %   \end{syntax}
 %   Computes the |center|, the |radius|, the |area|, the |circumference|, the
-%   |power| of the origin and the |eq| of the circle.
+%   |eq| of the circle and its |contacts| with the objects it touches.
 %   Not expandable.
 % \end{function}
 %
@@ -40,6 +40,7 @@
 \cs_new_protected:Npn \fastgeo_circle_define: { \tc_object_copy: }
 \cs_new_protected:Npn \fastgeo_circle_solve:
   {
+    \bool_set_true:N \l_@@_g_ok_bool
     \str_case:en { \tc_object_form: }
       {
         { center-radius } { \@@_cr_radius: }
@@ -50,6 +51,11 @@
           { \@@_arg_circle:n { eq } \@@_cr_take:NNN
               \l_@@_ca_x_fp \l_@@_ca_y_fp \l_@@_ca_r_fp }
         { triangle-circle } { \@@_cr_triangle: }
+        { tangent } { \@@_cr_tangent: }
+        { center-tangent } { \@@_cr_center_tangent: }
+        { apollonius } { \@@_cr_ratio: }
+        { coaxial } { \@@_cr_coaxial: }
+        { orthogonal } { \@@_cr_orthogonal: }
         { field }
           { \@@_arg_circle:n { _field } \@@_cr_take:NNN
               \l_@@_ca_x_fp \l_@@_ca_y_fp \l_@@_ca_r_fp }
@@ -111,39 +117,6 @@
       }
       { \@@_bad:nn { diameter } { point } }
   }
-% The radius of a circle that touches the sides is the area over half the
-% perimeter, less the side it faces for an outer one.
-\cs_new_protected:Npn \@@_cr_triangle:
-  {
-    \@@_arg_triangle:n { triangle }
-    \tc_object_if_ok:T
-      {
-        \str_case:en { \tc_object_item:n { which } }
-          {
-            { circumcircle }
-              { \@@_cr_centred:nn { circumcenter } { \l_@@_cc_r_fp } }
-            { nine-point }
-              { \@@_cr_centred:nn { nine-point } { \l_@@_cc_r_fp / 2 } }
-            { incircle } { \@@_cr_touch:nn { incenter } { 0 } }
-            { excircle-a }
-              { \@@_cr_touch:nn { excenter-a } { \l_@@_tr_a_fp } }
-            { excircle-b }
-              { \@@_cr_touch:nn { excenter-b } { \l_@@_tr_b_fp } }
-            { excircle-c }
-              { \@@_cr_touch:nn { excenter-c } { \l_@@_tr_c_fp } }
-          }
-      }
-  }
-\cs_new_protected:Npn \@@_cr_touch:nn #1#2
-  {
-    \@@_cr_centred:nn {#1}
-      { \@@_tri_area: / ( \l_@@_tr_p_fp / 2 - #2 ) }
-  }
-\cs_new_protected:Npn \@@_cr_centred:nn #1#2
-  {
-    \@@_tri_point:nNN {#1} \l_@@_cr_x_fp \l_@@_cr_y_fp
-    \fp_set:Nn \l_@@_cr_r_fp {#2}
-  }
 % A circle whose centre is a named point keeps that name. Otherwise the
 % centre is written with the name of the circle.
 \cs_new_protected:Npn \@@_cr_emit:
@@ -153,11 +126,8 @@
     \tc_object_put:ne { area } { \@@_num:n { pi * \l_@@_cr_r_fp ^ 2 } }
     \tc_object_put:ne { circumference }
       { \@@_num:n { 2 * pi * \l_@@_cr_r_fp } }
-    \tc_object_put:ne { power }
-      {
-        \@@_num:n
-          { \l_@@_cr_x_fp ^ 2 + \l_@@_cr_y_fp ^ 2 - \l_@@_cr_r_fp ^ 2 }
-      }
+    \str_if_eq:eeT { \tc_object_item:n { contacts } } { }
+      { \tc_object_put:nn { contacts } { undefined } }
     \str_if_eq:eeF { \tc_object_form: } { equation }
       {
         \tc_object_put:ne { eq }

@@ -1,0 +1,468 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Bisectors and lines of a triangle}
+%
+% Bisectors of an angle or of two lines, and the special lines of a
+% triangle.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Bisectors and lines of a triangle}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+% Three points give an angle, two lines give two bisectors.
+\cs_new_protected:Npn \@@_ln_bisector:
+  {
+    \@@_arg_objects:n { bisects }
+    \tc_object_if_ok:T
+      {
+        \str_case:enF
+          { \int_step_function:nN { \@@_os_count: } \@@_os_type:n }
+          {
+            { PointPointPoint } { \@@_ln_bisect_points: }
+            { LineLine } { \@@_ln_bisect_lines: }
+          }
+          { \@@_bad:nn { bisects } { point } }
+      }
+  }
+\cs_new_protected:Npn \@@_ln_bisect_points:
+  {
+    \@@_ps_clear:
+    \int_step_inline:nn { 3 }
+      {
+        \@@_os_use:n {##1}
+        \@@_ps_add:nee { } { \@@_on:n { 1 } } { \@@_on:n { 2 } }
+      }
+    \bool_lazy_or:nnTF
+      { \fp_compare_p:nNn { \@@_len:nn { 1 } { 2 } } = { 0 } }
+      { \fp_compare_p:nNn { \@@_len:nn { 2 } { 3 } } = { 0 } }
+      { \@@_bad:nn { bisects } { point } }
+      {
+        \@@_arg_index:nN { 2 } \l_@@_ln_int
+        \bool_lazy_or:nnTF
+          { \str_if_eq_p:ee { \tc_object_item:n { side } } { external } }
+          { \int_compare_p:nNn \l_@@_ln_int = { 2 } }
+          { \@@_ln_bisect_out:nnn { 2 } { 1 } { 3 } }
+          { \@@_ln_bisect_in:nnn { 2 } { 1 } { 3 } }
+      }
+  }
+% The first bisector of two lines is the one of the acute angle, or the
+% line in the middle of two parallels.
+\cs_new_protected:Npn \@@_ln_bisect_lines:
+  {
+    \@@_os_use:n { 1 }
+    \@@_ln_bisect_side:nn { a } { b }
+    \@@_os_use:n { 2 }
+    \@@_ln_bisect_side:nn { c } { d }
+    \@@_arg_index:nN { 2 } \l_@@_ln_int
+    \str_if_eq:eeT { \tc_object_item:n { side } } { external }
+      { \int_set:Nn \l_@@_ln_int { 2 } }
+    \fp_set:Nn \l_@@_ln_t_fp
+      {
+        ( \@@_g_dot:nnnn { a } { b } { c } { d } < 0 ? -1 : 1 )
+        * ( \l_@@_ln_int = 1 ? 1 : -1 )
+        * \@@_g_len:nn { a } { b } / \@@_g_len:nn { c } { d }
+      }
+    \@@_g_cut:nnnnn { o } { a } { b } { c } { d }
+    \bool_if:NTF \l_@@_g_ok_bool
+      {
+        \fp_set:Nn \l_@@_ln_mx_fp { \@@_gx:n { o } }
+        \fp_set:Nn \l_@@_ln_my_fp { \@@_gy:n { o } }
+        \@@_ln_toward:nn { \@@_ln_bisect_way:N \@@_gx:n }
+          { \@@_ln_bisect_way:N \@@_gy:n }
+      }
+      { \@@_ln_bisect_parallels: }
+  }
+\cs_new_protected:Npn \@@_ln_bisect_side:nn #1#2
+  {
+    \@@_ob_to_line:
+    \@@_g_set:nnn {#1} { \l_@@_la_x_fp } { \l_@@_la_y_fp }
+    \@@_g_set:nnn {#2} { \l_@@_la_xx_fp } { \l_@@_la_yy_fp }
+  }
+\cs_new:Npn \@@_ln_bisect_way:N #1
+  {
+    #1 { b } - #1 { a } + \l_@@_ln_t_fp * ( #1 { d } - #1 { c } )
+  }
+\cs_new_protected:Npn \@@_ln_bisect_parallels:
+  {
+    \int_compare:nNnTF \l_@@_ln_int = { 1 }
+      {
+        \@@_g_foot:nnnn { e } { a } { c } { d }
+        \fp_set:Nn \l_@@_ln_mx_fp { ( \@@_gx:n { a } + \@@_gx:n { e } ) / 2 }
+        \fp_set:Nn \l_@@_ln_my_fp { ( \@@_gy:n { a } + \@@_gy:n { e } ) / 2 }
+        \@@_ln_toward:nn { \@@_gx:n { b } - \@@_gx:n { a } }
+          { \@@_gy:n { b } - \@@_gy:n { a } }
+      }
+      {
+        \tc_object_fail:ne { no-solution } { \tc_object_item:n { bisects } }
+      }
+  }
+% The line through the vertex of an angle that makes with one side the
+% angle that the given line makes with the other.
+\cs_new_protected:Npn \@@_ln_isogonal:
+  {
+    \@@_points:n { points }
+    \@@_ps_keep:n { points }
+    \bool_lazy_all:nTF
+      {
+        { \int_compare_p:nNn { \@@_ps_count: } = { 3 } }
+        { \fp_compare_p:nNn { \@@_len:nn { 1 } { 2 } } > { 0 } }
+        { \fp_compare_p:nNn { \@@_len:nn { 2 } { 3 } } > { 0 } }
+      }
+      {
+        \@@_ps_to_g:n { 3 }
+        \@@_ln_bisect_in:nnn { 2 } { 1 } { 3 }
+        \@@_arg_line:n { isogonal-of }
+        \tc_object_if_ok:T { \@@_ln_isogonal_turn: }
+      }
+      { \@@_bad:nn { points } { point } }
+  }
+\cs_new_protected:Npn \@@_ln_isogonal_turn:
+  {
+    \fp_compare:nNnTF
+      {
+        abs ( \l_@@_la_a_fp * \@@_gx:n { b }
+          + \l_@@_la_b_fp * \@@_gy:n { b } + \l_@@_la_c_fp )
+      }
+      > { 1e-6 * sqrt ( \l_@@_la_a_fp ^ 2 + \l_@@_la_b_fp ^ 2 ) }
+      { \@@_bad:nn { isogonal-of } { line } }
+      {
+        \fp_set:Nn \l_@@_ln_nx_fp { \l_@@_ln_xx_fp - \l_@@_ln_x_fp }
+        \fp_set:Nn \l_@@_ln_ny_fp { \l_@@_ln_yy_fp - \l_@@_ln_y_fp }
+        \fp_set:Nn \l_@@_ln_t_fp
+          {
+            2 * ( \l_@@_la_ux_fp * \l_@@_ln_nx_fp
+              + \l_@@_la_uy_fp * \l_@@_ln_ny_fp )
+            / ( \l_@@_ln_nx_fp ^ 2 + \l_@@_ln_ny_fp ^ 2 )
+          }
+        \fp_set:Nn \l_@@_ln_mx_fp { \@@_gx:n { b } }
+        \fp_set:Nn \l_@@_ln_my_fp { \@@_gy:n { b } }
+        \@@_ln_toward:nn
+          { \l_@@_ln_t_fp * \l_@@_ln_nx_fp - \l_@@_la_ux_fp }
+          { \l_@@_ln_t_fp * \l_@@_ln_ny_fp - \l_@@_la_uy_fp }
+      }
+  }
+\cs_new_protected:Npn \@@_ln_vertex:n #1
+  {
+    \fp_set:Nn \l_@@_ln_mx_fp { \@@_px:n {#1} }
+    \fp_set:Nn \l_@@_ln_my_fp { \@@_py:n {#1} }
+  }
+% The angle at |#1|. The inner bisector ends on the opposite side, which
+% it divides in the ratio of the two other sides.
+\cs_new_protected:Npn \@@_ln_bisect_in:nnn #1#2#3
+  {
+    \@@_ln_vertex:n {#1}
+    \fp_set:Nn \l_@@_ln_t_fp
+      { \@@_len:nn {#1} {#2} / ( \@@_len:nn {#1} {#2} + \@@_len:nn {#1} {#3} ) }
+    \fp_set:Nn \l_@@_ln_nx_fp
+      { \@@_px:n {#2} + \l_@@_ln_t_fp * ( \@@_px:n {#3} - \@@_px:n {#2} ) }
+    \fp_set:Nn \l_@@_ln_ny_fp
+      { \@@_py:n {#2} + \l_@@_ln_t_fp * ( \@@_py:n {#3} - \@@_py:n {#2} ) }
+    \@@_ln_join:nn { \@@_py:n {#2} - \@@_py:n {#1} }
+      { \@@_px:n {#1} - \@@_px:n {#2} }
+  }
+\cs_new_protected:Npn \@@_ln_bisect_out:nnn #1#2#3
+  {
+    \@@_ln_vertex:n {#1}
+    \fp_set:Nn \l_@@_ln_nx_fp
+      {
+        ( \@@_px:n {#2} - \@@_px:n {#1} ) / \@@_len:nn {#1} {#2}
+        - ( \@@_px:n {#3} - \@@_px:n {#1} ) / \@@_len:nn {#1} {#3}
+      }
+    \fp_set:Nn \l_@@_ln_ny_fp
+      {
+        ( \@@_py:n {#2} - \@@_py:n {#1} ) / \@@_len:nn {#1} {#2}
+        - ( \@@_py:n {#3} - \@@_py:n {#1} ) / \@@_len:nn {#1} {#3}
+      }
+    \fp_compare:nNnTF
+      { abs ( \l_@@_ln_nx_fp ) + abs ( \l_@@_ln_ny_fp ) } < { 1e-9 }
+      {
+        \@@_ln_toward:nn { \@@_py:n {#2} - \@@_py:n {#1} }
+          { \@@_px:n {#1} - \@@_px:n {#2} }
+      }
+      { \@@_ln_toward:nn { \l_@@_ln_nx_fp } { \l_@@_ln_ny_fp } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Lines of a triangle}
+%
+% Some lines belong to the triangle alone, some start at a vertex, and
+% some need a point.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ln_triangle:
+  {
+    \@@_only:nn { at }
+      {
+        altitude , median , internal-bisector , external-bisector ,
+        symmedian , splitter , cleaver , simson , steiner , droz-farny ,
+        trilinear-polar
+      }
+    \@@_arg_triangle:n { triangle }
+    \tl_set:Ne \l_@@_ln_tl { \tc_object_item:n { which } }
+    \tc_object_if_ok:T
+      {
+        \@@_if_in:nNT { simson , steiner , droz-farny , trilinear-polar }
+          \l_@@_ln_tl { \@@_g_arg:nn { p } { at } }
+        \@@_if_in:nNTF
+          {
+            euler , orthic , lemoine , external-bisector-axis , simson ,
+            steiner , droz-farny , trilinear-polar
+          }
+          \l_@@_ln_tl
+          { \tc_object_if_ok:T { \@@_ln_whole: } } { \@@_ln_at: }
+      }
+  }
+\cs_new_protected:Npn \@@_ln_whole:
+  {
+    \str_case:Vn \l_@@_ln_tl
+      {
+        { euler } { \@@_ln_euler: }
+        { simson } { \@@_ln_feet:n { 1 } }
+        { steiner } { \@@_ln_feet:n { 2 } }
+        { droz-farny } { \@@_ln_droz: }
+        { trilinear-polar }
+          {
+            \@@_tri_weights_of:n { p }
+            \@@_tri_change:n { ##2 * ##3 }
+            \@@_ln_from_values:
+          }
+        { orthic }
+          {
+            \@@_tri_weights:nnn { \l_@@_tr_sa_fp } { \l_@@_tr_sb_fp }
+              { \l_@@_tr_sc_fp }
+            \@@_ln_from_values:
+          }
+        { lemoine }
+          {
+            \@@_tri_weights:nnn { 1 / \l_@@_tr_na_fp ^ 2 }
+              { 1 / \l_@@_tr_nb_fp ^ 2 } { 1 / \l_@@_tr_nc_fp ^ 2 }
+            \@@_ln_from_values:
+          }
+        { external-bisector-axis }
+          {
+            \@@_tri_weights:nnn { 1 / \l_@@_tr_na_fp }
+              { 1 / \l_@@_tr_nb_fp } { 1 / \l_@@_tr_nc_fp }
+            \@@_ln_from_values:
+          }
+      }
+  }
+% The line where the function of degree one vanishes that has the three
+% weights as its values at the vertices.
+\cs_new_protected:Npn \@@_ln_from_values:
+  {
+    \fp_set:Nn \l_@@_la_a_fp
+      {
+        \l_@@_tr_wa_fp * ( \@@_gy:n { b } - \@@_gy:n { c } )
+        + \l_@@_tr_wb_fp * ( \@@_gy:n { c } - \@@_gy:n { a } )
+        + \l_@@_tr_wc_fp * ( \@@_gy:n { a } - \@@_gy:n { b } )
+      }
+    \fp_set:Nn \l_@@_la_b_fp
+      {
+        \l_@@_tr_wa_fp * ( \@@_gx:n { c } - \@@_gx:n { b } )
+        + \l_@@_tr_wb_fp * ( \@@_gx:n { a } - \@@_gx:n { c } )
+        + \l_@@_tr_wc_fp * ( \@@_gx:n { b } - \@@_gx:n { a } )
+      }
+    \fp_set:Nn \l_@@_la_c_fp
+      {
+        \l_@@_tr_wa_fp * \@@_ln_wedge:nn { b } { c }
+        + \l_@@_tr_wb_fp * \@@_ln_wedge:nn { c } { a }
+        + \l_@@_tr_wc_fp * \@@_ln_wedge:nn { a } { b }
+      }
+    \fp_compare:nNnTF
+      { abs ( \l_@@_la_a_fp ) + abs ( \l_@@_la_b_fp ) }
+      > {
+          1e-9 * \l_@@_tr_p_fp * max ( abs ( \l_@@_tr_wa_fp ) ,
+            abs ( \l_@@_tr_wb_fp ) , abs ( \l_@@_tr_wc_fp ) )
+        }
+      {
+        \fp_set:Nn \l_@@_ln_mx_fp { \@@_gx:n { a } }
+        \fp_set:Nn \l_@@_ln_my_fp { \@@_gy:n { a } }
+        \@@_ln_from_la:
+      }
+      { \tc_object_fail:nV { no-solution } \l_@@_ln_tl }
+  }
+\cs_new:Npn \@@_ln_wedge:nn #1#2
+  {
+    ( \@@_gx:n {#1} * \@@_gy:n {#2} - \@@_gx:n {#2} * \@@_gy:n {#1} )
+  }
+% The feet of a point of the circumcircle on the sides are in line, and
+% so are its images in the sides.
+\cs_new_protected:Npn \@@_ln_feet:n #1
+  {
+    \fp_compare:nNnTF
+      {
+        abs ( ( \@@_gx:n { p } - \l_@@_cc_x_fp ) ^ 2
+          + ( \@@_gy:n { p } - \l_@@_cc_y_fp ) ^ 2 - \l_@@_cc_r_fp ^ 2 )
+      }
+      > { 1e-6 * \l_@@_cc_r_fp ^ 2 }
+      { \@@_bad:nn { at } { point } }
+      {
+        \@@_g_foot:nnnn { d } { p } { b } { c }
+        \@@_g_foot:nnnn { e } { p } { c } { a }
+        \@@_g_foot:nnnn { f } { p } { a } { b }
+        \clist_map_inline:nn { d , e , f }
+          { \@@_g_mix:nnnn {##1} { p } {##1} {#1} }
+        \seq_set_from_clist:Nn \l_@@_os_item_seq { d , e , f }
+        \@@_ln_widest:
+      }
+  }
+% The two points of a list of letters that are farthest from each other.
+\cs_new_protected:Npn \@@_ln_widest:
+  {
+    \fp_zero:N \l_@@_ln_err_fp
+    \seq_map_inline:Nn \l_@@_os_item_seq
+      {
+        \seq_map_inline:Nn \l_@@_os_item_seq
+          {
+            \fp_compare:nNnT { \@@_g_len:nn {##1} {####1} }
+              > { \l_@@_ln_err_fp + 1e-9 }
+              { \@@_ln_wide:nn {##1} {####1} }
+          }
+      }
+    \fp_compare:nNnF \l_@@_ln_err_fp > { 1e-9 }
+      { \tc_object_fail:nV { no-solution } \l_@@_ln_tl }
+  }
+\cs_new_protected:Npn \@@_ln_wide:nn #1#2
+  {
+    \fp_set:Nn \l_@@_ln_err_fp { \@@_g_len:nn {#1} {#2} }
+    \@@_ln_ends:nnnn { \@@_gx:n {#1} } { \@@_gy:n {#1} }
+      { \@@_gx:n {#2} } { \@@_gy:n {#2} }
+  }
+% Two lines at a right angle through the orthocentre |h| cut every side
+% in two points. The middles of these pairs are in line.
+\cs_new_protected:Npn \@@_ln_droz:
+  {
+    \@@_tri_point:nNN { orthocenter } \l_@@_ln_mx_fp \l_@@_ln_my_fp
+    \@@_g_set:nnn { h } { \l_@@_ln_mx_fp } { \l_@@_ln_my_fp }
+    \@@_g_across:nnnn { q } { h } { h } { p }
+    \fp_compare:nNnTF { \@@_g_len:nn { h } { p } } > { 1e-9 }
+      {
+        \seq_clear:N \l_@@_os_item_seq
+        \@@_ln_droz:nnn { d } { b } { c }
+        \@@_ln_droz:nnn { e } { c } { a }
+        \@@_ln_droz:nnn { f } { a } { b }
+        \@@_ln_widest:
+      }
+      { \@@_bad:nn { at } { point } }
+  }
+\cs_new_protected:Npn \@@_ln_droz:nnn #1#2#3
+  {
+    \@@_g_cut:nnnnn { u } {#2} {#3} { h } { p }
+    \bool_if:NT \l_@@_g_ok_bool
+      {
+        \@@_g_cut:nnnnn { v } {#2} {#3} { h } { q }
+        \bool_if:NT \l_@@_g_ok_bool
+          {
+            \@@_g_mix:nnnn {#1} { u } { v } { 1 / 2 }
+            \seq_put_right:Nn \l_@@_os_item_seq {#1}
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ln_euler:
+  {
+    \@@_tri_point:nNN { circumcenter } \l_@@_ln_mx_fp \l_@@_ln_my_fp
+    \@@_tri_point:nNN { orthocenter } \l_@@_ln_nx_fp \l_@@_ln_ny_fp
+    \fp_compare:nNnTF
+      {
+        abs ( \l_@@_ln_nx_fp - \l_@@_ln_mx_fp )
+        + abs ( \l_@@_ln_ny_fp - \l_@@_ln_my_fp )
+      }
+      < { 1e-9 }
+      { \tc_object_fail:nn { no-solution } { euler } }
+      { \@@_ln_join:nn { 1 } { 0 } }
+  }
+\cs_new_protected:Npn \@@_ln_at:
+  {
+    \int_zero:N \l_@@_ln_int
+    \tl_set:Ne \l_@@_ln_val_tl { \tc_object_item:n { at } }
+    \tl_set:Ne \l_@@_ln_val_tl { \tl_to_str:V \l_@@_ln_val_tl }
+    \int_step_inline:nn { 3 }
+      {
+        \bool_lazy_any:nT
+          {
+            { \str_if_eq_p:Vn \l_@@_ln_val_tl {##1} }
+            {
+              \str_if_eq_p:ee { \l_@@_ln_val_tl }
+                { \seq_item:Nn \l_@@_ps_name_seq {##1} }
+            }
+            {
+              \bool_lazy_and_p:nn
+                { \str_if_eq_p:ee { \seq_item:Nn \l_@@_ps_name_seq {##1} } { } }
+                {
+                  \str_if_eq_p:ee { \l_@@_ln_val_tl } { \int_to_Alph:n {##1} }
+                }
+            }
+          }
+          { \int_set:Nn \l_@@_ln_int {##1} }
+      }
+    \int_case:nnF \l_@@_ln_int
+      {
+        { 1 } { \@@_ln_cevian:nnn { 1 } { 2 } { 3 } }
+        { 2 } { \@@_ln_cevian:nnn { 2 } { 1 } { 3 } }
+        { 3 } { \@@_ln_cevian:nnn { 3 } { 1 } { 2 } }
+      }
+      { \@@_bad:nn { at } { vertex } }
+  }
+\cs_new_protected:Npn \@@_ln_cevian:nnn #1#2#3
+  {
+    \str_case:Vn \l_@@_ln_tl
+      {
+        { internal-bisector } { \@@_ln_bisect_in:nnn {#1} {#2} {#3} }
+        { external-bisector } { \@@_ln_bisect_out:nnn {#1} {#2} {#3} }
+        { median } { \@@_ln_to_foot:nn {#1} { medial } }
+        { symmedian } { \@@_ln_to_foot:nn {#1} { symmedian } }
+        { splitter } { \@@_ln_to_foot:nn {#1} { extouch } }
+        { cleaver } { \@@_ln_cleaver:nnn {#1} {#2} {#3} }
+        { altitude }
+          {
+            \@@_ln_vertex:n {#1}
+            \fp_set:Nn \l_@@_la_a_fp { \@@_py:n {#3} - \@@_py:n {#2} }
+            \fp_set:Nn \l_@@_la_b_fp { \@@_px:n {#2} - \@@_px:n {#3} }
+            \fp_set:Nn \l_@@_la_c_fp
+              {
+                - \l_@@_la_a_fp * \@@_px:n {#2}
+                - \l_@@_la_b_fp * \@@_py:n {#2}
+              }
+            \@@_ln_drop:
+          }
+      }
+  }
+% From a vertex to a point of a triple on the opposite side.
+\cs_new_protected:Npn \@@_ln_to_foot:nn #1#2
+  {
+    \@@_ln_vertex:n {#1}
+    \@@_tri_triple:nnNN {#2} {#1} \l_@@_ln_nx_fp \l_@@_ln_ny_fp
+    \@@_ln_join:nn { 1 } { 0 }
+  }
+% From the middle of the side opposite to the vertex. The other end is on
+% the longer of the two other sides, at half their sum from its corner.
+\cs_new_protected:Npn \@@_ln_cleaver:nnn #1#2#3
+  {
+    \fp_compare:nNnTF { \@@_len:nn {#1} {#2} } < { \@@_len:nn {#1} {#3} }
+      { \@@_ln_cleaver_end:nnn {#1} {#3} {#2} }
+      { \@@_ln_cleaver_end:nnn {#1} {#2} {#3} }
+  }
+\cs_new_protected:Npn \@@_ln_cleaver_end:nnn #1#2#3
+  {
+    \fp_set:Nn \l_@@_ln_mx_fp { ( \@@_px:n {#2} + \@@_px:n {#3} ) / 2 }
+    \fp_set:Nn \l_@@_ln_my_fp { ( \@@_py:n {#2} + \@@_py:n {#3} ) / 2 }
+    \fp_set:Nn \l_@@_ln_t_fp
+      { ( 1 + \@@_len:nn {#1} {#3} / \@@_len:nn {#1} {#2} ) / 2 }
+    \fp_set:Nn \l_@@_ln_nx_fp
+      { \@@_px:n {#2} + \l_@@_ln_t_fp * ( \@@_px:n {#1} - \@@_px:n {#2} ) }
+    \fp_set:Nn \l_@@_ln_ny_fp
+      { \@@_py:n {#2} + \l_@@_ln_t_fp * ( \@@_py:n {#1} - \@@_py:n {#2} ) }
+    \@@_ln_join:nn { 1 } { 0 }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

@@ -1,0 +1,519 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{More points}
+%
+% Points on an object, points of a triangle, poles, centres of similarity,
+% middles of arcs and random points.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{More points}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+\cs_new_protected:Npn \@@_pt_on:
+  {
+    \@@_arg_real:nN { position } \l_@@_pt_k_fp
+    \@@_arg:nn { on } { }
+    \tc_object_if_ok:T { \@@_pt_place:n { \l_@@_pt_k_fp } }
+  }
+% A place on a line is the ratio $\overline{AM}/\overline{AB}$, on a circle
+% it is an angle.
+\cs_new_protected:Npn \@@_pt_place:n #1
+  {
+    \str_case:VnF \l_@@_ob_type_tl
+      {
+        { Line }
+          {
+            \@@_ob_to_line:
+            \@@_pt_set:nn { \l_@@_la_x_fp + (#1) * \l_@@_la_ux_fp }
+              { \l_@@_la_y_fp + (#1) * \l_@@_la_uy_fp }
+          }
+        { Circle }
+          {
+            \@@_ob_to_circle:
+            \@@_pt_set:nn { \l_@@_ca_x_fp + \l_@@_ca_r_fp * cosd (#1) }
+              { \l_@@_ca_y_fp + \l_@@_ca_r_fp * sind (#1) }
+          }
+      }
+      { \@@_bad_text:Vn \l_@@_ob_text_tl { line } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Points of a triangle}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_pt_from_weights:
+  {
+    \@@_arg_reals:n { weights }
+    \@@_arg_triangle:n { triangle }
+    \int_compare:nNnF { \@@_rs_count: } = { 3 }
+      { \@@_bad:nn { weights } { real } }
+    \tc_object_if_ok:T
+      {
+        \str_if_eq:eeTF { \tc_object_item:n { system } } { trilinear }
+          {
+            \@@_tri_weights:nnn { \@@_rn:n { 1 } * \l_@@_tr_na_fp }
+              { \@@_rn:n { 2 } * \l_@@_tr_nb_fp }
+              { \@@_rn:n { 3 } * \l_@@_tr_nc_fp }
+          }
+          {
+            \@@_tri_weights:nnn { \@@_rn:n { 1 } } { \@@_rn:n { 2 } }
+              { \@@_rn:n { 3 } }
+          }
+        \@@_tri_mean:NN \l_@@_pt_x_fp \l_@@_pt_y_fp
+        \bool_if:NF \l_@@_g_ok_bool { \@@_bad:nn { weights } { real } }
+      }
+  }
+\cs_new_protected:Npn \@@_pt_conjugate:
+  {
+    \@@_pt_conjugate:ne { conjugate-of }
+      { \tc_object_item:n { conjugate } }
+  }
+% The conjugate of the point under the key |#1|.
+\cs_new_protected:Npn \@@_pt_conjugate:nn #1#2
+  {
+    \@@_g_arg:nn { p } {#1}
+    \@@_arg_triangle:n { triangle }
+    \tc_object_if_ok:T
+      {
+        \@@_tri_weights_of:n { p }
+        \@@_tri_conjugate:n {#2}
+        \@@_tri_mean:NN \l_@@_pt_x_fp \l_@@_pt_y_fp
+        \@@_pt_exists:n {#1}
+      }
+  }
+\cs_generate_variant:Nn \@@_pt_conjugate:nn { ne }
+\cs_new_protected:Npn \@@_pt_exists:n #1
+  {
+    \bool_if:NF \l_@@_g_ok_bool
+      { \tc_object_fail:ne { no-solution } { \tc_object_item:n {#1} } }
+  }
+% The circle through the feet of three lines that meet at one point cuts
+% the sides again at the feet of three others that also meet: that second
+% point is the one of Terquem.
+\cs_new_protected:Npn \@@_pt_triangle:
+  {
+    \@@_only:nn { at } { terquem }
+    \@@_only:nn { line } { orthopole }
+    \tc_object_if_ok:T
+      {
+        \str_case:enF { \tc_object_item:n { which } }
+          {
+            { terquem } { \@@_pt_conjugate:nn { at } { cyclocevian } }
+            { orthopole } { \@@_pt_orthopole: }
+          }
+          { \@@_pt_center: }
+      }
+  }
+\cs_new_protected:Npn \@@_pt_center:
+  {
+    \@@_arg_triangle:n { triangle }
+    \tc_object_if_ok:T
+      {
+        \exp_args:Ne \@@_tri_point:nNN { \tc_object_item:n { which } }
+          \l_@@_pt_x_fp \l_@@_pt_y_fp
+        \@@_pt_exists:n { which }
+      }
+  }
+% The three perpendiculars from the feet of the vertices on the line to
+% the opposite sides meet. Two of them are enough.
+\cs_new_protected:Npn \@@_pt_orthopole:
+  {
+    \@@_arg_triangle:n { triangle }
+    \@@_arg_line:n { line }
+    \tc_object_if_ok:T
+      {
+        \@@_g_set:nnn { d } { \@@_gx:n { a } } { \@@_gy:n { a } }
+        \@@_g_set:nnn { e } { \@@_gx:n { b } } { \@@_gy:n { b } }
+        \@@_la_foot:cc { l_@@_g_d_x_fp } { l_@@_g_d_y_fp }
+        \@@_la_foot:cc { l_@@_g_e_x_fp } { l_@@_g_e_y_fp }
+        \@@_g_across:nnnn { m } { d } { b } { c }
+        \@@_g_across:nnnn { n } { e } { c } { a }
+        \@@_g_cut:nnnnn { p } { d } { m } { e } { n }
+        \@@_pt_from:n { p }
+      }
+  }
+\cs_generate_variant:Nn \@@_la_foot:NN { cc }
+\cs_new_protected:Npn \@@_pt_from:n #1
+  { \@@_pt_set:nn { \@@_gx:n {#1} } { \@@_gy:n {#1} } }
+%    \end{macrocode}
+%
+% \subsection{Lines and circles}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ps_to_g:n #1
+  {
+    \int_step_inline:nn {#1}
+      {
+        \@@_g_set:nnn { \int_to_alph:n {##1} }
+          { \@@_px:n {##1} } { \@@_py:n {##1} }
+      }
+  }
+% With $C=A+t\,\vec{AB}$, the fourth point has the ratio $t/(2t-1)$.
+\cs_new_protected:Npn \@@_pt_harmonic:
+  {
+    \@@_points:n { harmonic-of }
+    \@@_ps_keep:n { harmonic-of }
+    \bool_lazy_and:nnTF
+      { \int_compare_p:nNn { \@@_ps_count: } = { 3 } }
+      { \fp_compare_p:nNn { \@@_len:nn { 1 } { 2 } } > { 0 } }
+      {
+        \@@_ps_to_g:n { 3 }
+        \fp_compare:nNnTF
+          { abs ( \@@_g_det:nnnn { a } { b } { a } { c } ) }
+          > { 1e-8 * \@@_g_dot:nnnn { a } { b } { a } { b } }
+          { \@@_bad:nn { harmonic-of } { point } }
+          { \@@_pt_harmonic_solve: }
+      }
+      { \@@_bad:nn { harmonic-of } { point } }
+  }
+\cs_new_protected:Npn \@@_pt_harmonic_solve:
+  {
+    \fp_set:Nn \l_@@_pt_k_fp
+      {
+        \@@_g_dot:nnnn { a } { b } { a } { c }
+        / \@@_g_dot:nnnn { a } { b } { a } { b }
+      }
+    \bool_set:Nn \l_@@_g_ok_bool
+      {
+        \fp_compare_p:nNn { abs ( 2 * \l_@@_pt_k_fp - 1 ) } > { 1e-9 }
+      }
+    \@@_pt_exists:n { harmonic-of }
+    \bool_if:NT \l_@@_g_ok_bool
+      {
+        \@@_g_mix:nnnn { d } { a } { b }
+          { \l_@@_pt_k_fp / ( 2 * \l_@@_pt_k_fp - 1 ) }
+        \@@_pt_from:n { d }
+      }
+  }
+\cs_new_protected:Npn \@@_pt_pole:
+  {
+    \@@_arg_line:n { pole-of }
+    \@@_arg_circle:n { circle }
+    \tc_object_if_ok:T
+      {
+        \fp_set:Nn \l_@@_pt_k_fp
+          {
+            ( \l_@@_la_a_fp * \l_@@_ca_x_fp + \l_@@_la_b_fp * \l_@@_ca_y_fp
+              + \l_@@_la_c_fp ) / \l_@@_ca_r_fp ^ 2
+          }
+        \bool_set:Nn \l_@@_g_ok_bool
+          {
+            \fp_compare_p:nNn { abs ( \l_@@_pt_k_fp * \l_@@_ca_r_fp ) }
+              > { 1e-9 * max ( abs ( \l_@@_la_a_fp ) ,
+                  abs ( \l_@@_la_b_fp ) ) }
+          }
+        \@@_pt_exists:n { pole-of }
+        \bool_if:NT \l_@@_g_ok_bool
+          {
+            \@@_pt_set:nn
+              { \l_@@_ca_x_fp - \l_@@_la_a_fp / \l_@@_pt_k_fp }
+              { \l_@@_ca_y_fp - \l_@@_la_b_fp / \l_@@_pt_k_fp }
+          }
+      }
+  }
+% The two centres divide the segment of the centres in the ratio of the
+% radii, inside and outside.
+\cs_new_protected:Npn \@@_pt_similarity:
+  {
+    \@@_arg_two_circles:n { similarity-of }
+    \str_if_eq:eeT { \tc_object_item:n { side } } { external }
+      { \fp_set:Nn \l_@@_cd_r_fp { - \l_@@_cd_r_fp } }
+    \tc_object_if_ok:T
+      {
+        \fp_set:Nn \l_@@_pt_k_fp { \l_@@_cd_r_fp + \l_@@_ca_r_fp }
+        \bool_set:Nn \l_@@_g_ok_bool
+          {
+            \fp_compare_p:nNn { abs ( \l_@@_pt_k_fp ) }
+              > { 1e-9 * \l_@@_ca_r_fp }
+          }
+        \@@_pt_exists:n { similarity-of }
+        \bool_if:NT \l_@@_g_ok_bool
+          {
+            \@@_pt_set:nn
+              {
+                ( \l_@@_cd_r_fp * \l_@@_ca_x_fp
+                  + \l_@@_ca_r_fp * \l_@@_cd_x_fp ) / \l_@@_pt_k_fp
+              }
+              {
+                ( \l_@@_cd_r_fp * \l_@@_ca_y_fp
+                  + \l_@@_ca_r_fp * \l_@@_cd_y_fp ) / \l_@@_pt_k_fp
+              }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Middle of an arc}
+%
+% The two middles are the ends of the diameter across the chord.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_pt_arc:
+  {
+    \seq_clear:N \l_@@_pt_seq
+    \@@_arg_circle:n { circle }
+    \@@_points:n { arc-midpoint-of }
+    \@@_ps_keep:n { arc-midpoint-of }
+    \bool_lazy_all:nTF
+      {
+        { \int_compare_p:nNn { \@@_ps_count: } = { 2 } }
+        { \fp_compare_p:nNn { \@@_len:nn { 1 } { 2 } } > { 0 } }
+        { \@@_pt_if_on_p:n { 1 } }
+        { \@@_pt_if_on_p:n { 2 } }
+      }
+      { \@@_ps_to_g:n { 2 } \@@_pt_arc_solve: }
+      { \@@_bad:nn { arc-midpoint-of } { circle } }
+  }
+\prg_new_conditional:Npnn \@@_pt_if_on:n #1 { p }
+  {
+    \fp_compare:nNnTF
+      {
+        abs ( ( \@@_px:n {#1} - \l_@@_ca_x_fp ) ^ 2
+          + ( \@@_py:n {#1} - \l_@@_ca_y_fp ) ^ 2 - \l_@@_ca_r_fp ^ 2 )
+      }
+      < { 1e-6 * \l_@@_ca_r_fp ^ 2 }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_new_protected:Npn \@@_pt_arc_solve:
+  {
+    \fp_zero:N \l_@@_pt_k_fp
+    \str_if_eq:eeF { \tc_object_item:n { avoids-point } } { }
+      {
+        \@@_g_arg:nn { c } { avoids-point }
+        \fp_set:Nn \l_@@_pt_k_fp
+          { \@@_g_det:nnnn { a } { b } { a } { c } }
+        \fp_compare:nNnT { abs ( \l_@@_pt_k_fp ) } < { 1e-9 }
+          { \@@_bad:nn { avoids-point } { point } }
+      }
+    \tc_object_if_ok:T
+      {
+        \fp_set:Nn \l_@@_pt_h_fp
+          { \l_@@_ca_r_fp / \@@_g_len:nn { a } { b } }
+        \fp_compare:nNnF \l_@@_pt_k_fp > { 0 } { \@@_pt_arc_end:n { + } }
+        \fp_compare:nNnF \l_@@_pt_k_fp < { 0 } { \@@_pt_arc_end:n { - } }
+        \@@_pt_pick:n { arc-midpoint-of }
+      }
+  }
+\cs_new_protected:Npn \@@_pt_arc_end:n #1
+  {
+    \@@_pt_found:nn
+      {
+        \l_@@_ca_x_fp - #1 1 * \l_@@_pt_h_fp
+        * ( \@@_gy:n { b } - \@@_gy:n { a } )
+      }
+      {
+        \l_@@_ca_y_fp + #1 1 * \l_@@_pt_h_fp
+        * ( \@@_gx:n { b } - \@@_gx:n { a } )
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Random points}
+%
+% The numbers come from the generator of Wichmann and Hill (algorithm AS
+% 183), so a |seed| gives the same points with every engine.
+%    \begin{macrocode}
+\int_new:N \g_@@_rn_a_int
+\int_new:N \g_@@_rn_b_int
+\int_new:N \g_@@_rn_c_int
+\int_new:N \l_@@_rn_int
+\fp_new:N \l_@@_rn_u_fp
+\fp_new:N \l_@@_rn_v_fp
+\cs_new_protected:Npn \@@_rn_seed:n #1
+  {
+    \int_gset:Nn \g_@@_rn_a_int { \int_mod:nn {#1} { 30268 } + 1 }
+    \int_gset:Nn \g_@@_rn_b_int { \int_mod:nn {#1} { 30306 } + 2 }
+    \int_gset:Nn \g_@@_rn_c_int { \int_mod:nn {#1} { 30322 } + 3 }
+    \prg_replicate:nn { 10 } { \@@_rn_next:N \l_@@_rn_u_fp }
+  }
+\cs_new_protected:Npn \@@_rn_next:N #1
+  {
+    \int_gset:Nn \g_@@_rn_a_int
+      { \int_mod:nn { 171 * \g_@@_rn_a_int } { 30269 } }
+    \int_gset:Nn \g_@@_rn_b_int
+      { \int_mod:nn { 172 * \g_@@_rn_b_int } { 30307 } }
+    \int_gset:Nn \g_@@_rn_c_int
+      { \int_mod:nn { 170 * \g_@@_rn_c_int } { 30323 } }
+    \fp_set:Nn #1
+      {
+        \g_@@_rn_a_int / 30269 + \g_@@_rn_b_int / 30307
+        + \g_@@_rn_c_int / 30323
+      }
+    \fp_set:Nn #1 { #1 - floor ( #1 ) }
+  }
+\@@_rn_seed:n { 1 }
+% One point for |#1|, and with |count| the points |id-1|, |id-2| and so
+% on. The object itself is the first one.
+\cs_new_protected:Npn \@@_pt_random:n #1
+  {
+    \tl_set:Ne \l_@@_pt_tl { \tc_object_item:n { seed } }
+    \tl_if_empty:NF \l_@@_pt_tl { \@@_rn_seed:n { \l_@@_pt_tl } }
+    \use:c { @@_rn_ #1 _read: }
+    \tl_set:Ne \l_@@_pt_tl { \tc_object_item:n { count } }
+    \tc_object_if_ok:T
+      {
+        \tl_if_empty:NTF \l_@@_pt_tl
+          { \@@_rn_draw:n {#1} }
+          {
+            \int_compare:nNnTF \l_@@_pt_tl > { 0 }
+              { \@@_rn_many:n {#1} }
+              { \@@_bad:nn { count } { int } }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_rn_draw:n #1
+  {
+    \@@_rn_next:N \l_@@_rn_u_fp
+    \@@_rn_next:N \l_@@_rn_v_fp
+    \use:c { @@_rn_ #1 _draw: }
+  }
+\cs_new_protected:Npn \@@_rn_many:n #1
+  {
+    \int_step_inline:nnnn { \l_@@_pt_tl } { -1 } { 1 }
+      {
+        \@@_rn_draw:n {#1}
+        \@@_extra_point:enn { \tc_object_id: - ##1 }
+          { \l_@@_pt_x_fp } { \l_@@_pt_y_fp }
+      }
+  }
+\cs_new_protected:Npn \@@_rn_on_read:
+  {
+    \str_if_eq:eeTF { \tc_object_item:n { domain } } { }
+      { \seq_clear:N \l_@@_rs_seq }
+      {
+        \@@_arg_reals:n { domain }
+        \int_compare:nNnF { \@@_rs_count: } = { 2 }
+          { \@@_bad:nn { domain } { real } }
+      }
+    \@@_arg:nn { random-on } { }
+    \tc_object_if_ok:T
+      {
+        \seq_if_empty:NT \l_@@_rs_seq
+          {
+            \seq_put_right:Nn \l_@@_rs_seq { 0 }
+            \str_if_eq:VnTF \l_@@_ob_type_tl { Circle }
+              { \seq_put_right:Nn \l_@@_rs_seq { 360 } }
+              { \seq_put_right:Nn \l_@@_rs_seq { 1 } }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_rn_on_draw:
+  {
+    \@@_pt_place:n
+      {
+        \@@_rn:n { 1 }
+        + \l_@@_rn_u_fp * ( \@@_rn:n { 2 } - \@@_rn:n { 1 } )
+      }
+  }
+\cs_new_protected:Npn \@@_rn_in_read:
+  {
+    \@@_arg:nn { random-in } { }
+    \tc_object_if_ok:T
+      {
+        \str_case:VnF \l_@@_ob_type_tl
+          {
+            { Circle } { }
+            { Triangle } { \@@_ob_to_triangle: \@@_ps_to_g:n { 3 } }
+          }
+          { \@@_bad_text:Vn \l_@@_ob_text_tl { circle } }
+      }
+  }
+% In a disc the distance to the centre is the square root of a number. In
+% a triangle, the half of the parallelogram beyond $BC$ is turned back.
+\cs_new_protected:Npn \@@_rn_in_draw:
+  {
+    \str_if_eq:VnTF \l_@@_ob_type_tl { Circle }
+      {
+        \@@_ob_to_circle:
+        \@@_pt_set:nn
+          {
+            \l_@@_ca_x_fp + \l_@@_ca_r_fp * sqrt ( \l_@@_rn_u_fp )
+            * cosd ( 360 * \l_@@_rn_v_fp )
+          }
+          {
+            \l_@@_ca_y_fp + \l_@@_ca_r_fp * sqrt ( \l_@@_rn_u_fp )
+            * sind ( 360 * \l_@@_rn_v_fp )
+          }
+      }
+      {
+        \fp_compare:nNnT { \l_@@_rn_u_fp + \l_@@_rn_v_fp } > { 1 }
+          {
+            \fp_set:Nn \l_@@_rn_u_fp { 1 - \l_@@_rn_u_fp }
+            \fp_set:Nn \l_@@_rn_v_fp { 1 - \l_@@_rn_v_fp }
+          }
+        \@@_pt_set:nn { \@@_rn_mix:N \@@_gx:n } { \@@_rn_mix:N \@@_gy:n }
+      }
+  }
+\cs_new:Npn \@@_rn_mix:N #1
+  {
+    #1 { a } + \l_@@_rn_u_fp * ( #1 { b } - #1 { a } )
+    + \l_@@_rn_v_fp * ( #1 { c } - #1 { a } )
+  }
+\cs_new_protected:Npn \@@_rn_box_read:
+  {
+    \@@_arg_reals:n { random-box }
+    \int_compare:nNnF { \@@_rs_count: } = { 4 }
+      { \@@_bad:nn { random-box } { real } }
+  }
+\cs_new_protected:Npn \@@_rn_box_draw:
+  {
+    \@@_pt_set:nn
+      {
+        \@@_rn:n { 1 }
+        + \l_@@_rn_u_fp * ( \@@_rn:n { 2 } - \@@_rn:n { 1 } )
+      }
+      {
+        \@@_rn:n { 3 }
+        + \l_@@_rn_v_fp * ( \@@_rn:n { 4 } - \@@_rn:n { 3 } )
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{The two systems of a triangle}
+%
+% The barycentric coordinates have the sum $1$. The trilinear ones are the
+% distances to the three sides, with a sign.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_pt_systems:
+  {
+    \str_if_eq:eeTF { \tc_object_item:n { triangle } } { }
+      {
+        \tc_object_put:nn { barycentric } { undefined }
+        \tc_object_put:nn { trilinear } { undefined }
+      }
+      {
+        \str_if_eq:eeT { \tc_object_form: } { coords }
+          { \@@_arg_triangle:n { triangle } }
+        \tc_object_if_ok:T { \@@_pt_systems_put: }
+      }
+  }
+\cs_new_protected:Npn \@@_pt_systems_put:
+  {
+    \@@_g_set:nnn { p } { \l_@@_pt_x_fp } { \l_@@_pt_y_fp }
+    \@@_tri_weights_of:n { p }
+    \tc_object_put:ne { barycentric }
+      {
+        \@@_num:n { \l_@@_tr_wa_fp } , \@@_num:n { \l_@@_tr_wb_fp } ,
+        \@@_num:n { \l_@@_tr_wc_fp }
+      }
+    \fp_set:Nn \l_@@_g_t_fp
+      { abs ( \@@_g_det:nnnn { a } { b } { a } { c } ) }
+    \tc_object_put:ne { trilinear }
+      {
+        \@@_num:n { \l_@@_tr_wa_fp * \l_@@_g_t_fp / \l_@@_tr_a_fp } ,
+        \@@_num:n { \l_@@_tr_wb_fp * \l_@@_g_t_fp / \l_@@_tr_b_fp } ,
+        \@@_num:n { \l_@@_tr_wc_fp * \l_@@_g_t_fp / \l_@@_tr_c_fp }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

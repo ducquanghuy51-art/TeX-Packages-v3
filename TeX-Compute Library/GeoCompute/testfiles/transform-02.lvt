@@ -1,0 +1,84 @@
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage{fastgeo}
+\ExplSyntaxOn
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\GeoSetup{ locale = en }
+\begin{document}
+\START
+\TEST{Inversion and similarity}{
+  \GeoSolveTriangle{id=T, points={A = (0, 4), B = (-2, 0), C = (4, 0)}}
+  \GeoSolveTriangle{id=R, points={(0, 0), (3, 0), (0, 4)}}
+  \GeoSolveCircle{id=O, center={(0, 0)}, radius=5}
+  \GeoSolveCircle{id=J, center={(10, 0)}, radius=2}
+  \GeoSolvePoint{id=P, coords={(1, 1)}}
+  \GeoSolveTransform{id=a1, kind=inversion, object=P, circle=O}
+  \GeoSolveTransform{id=a2, kind=inversion, object={x + y = 5}, circle=O}
+  \GeoSolveTransform{id=a3, kind=inversion, object={(0, 0), (1, 1)}, circle=O}
+  \GeoSolveTransform{id=a4, kind=inversion, object=J, circle=O}
+  \GeoSolveTransform{id=a5, kind=inversion, object={(x - 1)^2 + y^2 = 1}, circle=O}
+  \GeoSolveTransform{id=a6, kind=between, from-object={(0, 0), (1, 0)}, to-object={(2, 2), (2, 4)}}
+  \GeoSolveTransform{id=a7, kind=between, from-object={(1, 1)}, to-object={(3, 4)}}
+  \GeoSolveTransform{id=a8, kind=between, from-object=R, to-object={(0, 0), (-6, 0), (0, 8)}}
+  \GeoSolveTransform{id=a9, kind=rotation, object=P, center=A, angle=90}
+  \GeoSolveTransform{id=a10, kind=translation, object=P, vector=(1, 2)}
+  \TYPE{a1 image: \GeoVal{a1.image}}
+  \TYPE{a1 matrix: \GeoVal{a1.matrix}}
+  \TYPE{a1 center: \GeoVal{a1.center}}
+  \TYPE{a1 angle: \GeoVal{a1.angle}}
+  \TYPE{a1 ratio: \GeoVal{a1.ratio}}
+  \TYPE{a2 image: \GeoVal{a2.image}}
+  \TYPE{a2 matrix: \GeoVal{a2.matrix}}
+  \TYPE{a2 center: \GeoVal{a2.center}}
+  \TYPE{a2 angle: \GeoVal{a2.angle}}
+  \TYPE{a2 ratio: \GeoVal{a2.ratio}}
+  \TYPE{a3 image: \GeoVal{a3.image}}
+  \TYPE{a3 matrix: \GeoVal{a3.matrix}}
+  \TYPE{a3 center: \GeoVal{a3.center}}
+  \TYPE{a3 angle: \GeoVal{a3.angle}}
+  \TYPE{a3 ratio: \GeoVal{a3.ratio}}
+  \TYPE{a4 image: \GeoVal{a4.image}}
+  \TYPE{a4 matrix: \GeoVal{a4.matrix}}
+  \TYPE{a4 center: \GeoVal{a4.center}}
+  \TYPE{a4 angle: \GeoVal{a4.angle}}
+  \TYPE{a4 ratio: \GeoVal{a4.ratio}}
+  \TYPE{a5 image: \GeoVal{a5.image}}
+  \TYPE{a5 matrix: \GeoVal{a5.matrix}}
+  \TYPE{a5 center: \GeoVal{a5.center}}
+  \TYPE{a5 angle: \GeoVal{a5.angle}}
+  \TYPE{a5 ratio: \GeoVal{a5.ratio}}
+  \TYPE{a6 image: \GeoVal{a6.image}}
+  \TYPE{a6 matrix: \GeoVal{a6.matrix}}
+  \TYPE{a6 center: \GeoVal{a6.center}}
+  \TYPE{a6 angle: \GeoVal{a6.angle}}
+  \TYPE{a6 ratio: \GeoVal{a6.ratio}}
+  \TYPE{a7 image: \GeoVal{a7.image}}
+  \TYPE{a7 matrix: \GeoVal{a7.matrix}}
+  \TYPE{a7 center: \GeoVal{a7.center}}
+  \TYPE{a7 angle: \GeoVal{a7.angle}}
+  \TYPE{a7 ratio: \GeoVal{a7.ratio}}
+  \TYPE{a8 image: \GeoVal{a8.image}}
+  \TYPE{a8 matrix: \GeoVal{a8.matrix}}
+  \TYPE{a8 center: \GeoVal{a8.center}}
+  \TYPE{a8 angle: \GeoVal{a8.angle}}
+  \TYPE{a8 ratio: \GeoVal{a8.ratio}}
+  \TYPE{a9 image: \GeoVal{a9.image}}
+  \TYPE{a9 matrix: \GeoVal{a9.matrix}}
+  \TYPE{a9 center: \GeoVal{a9.center}}
+  \TYPE{a9 angle: \GeoVal{a9.angle}}
+  \TYPE{a9 ratio: \GeoVal{a9.ratio}}
+  \TYPE{a10 image: \GeoVal{a10.image}}
+  \TYPE{a10 matrix: \GeoVal{a10.matrix}}
+  \TYPE{a10 center: \GeoVal{a10.center}}
+  \TYPE{a10 angle: \GeoVal{a10.angle}}
+  \TYPE{a10 ratio: \GeoVal{a10.ratio}}
+}
+\TEST{Transform form errors}{
+  \GeoSetup{ on-error = warning }
+  \GeoSolveTransform{id=e1, kind=inversion, object=(0, 0), circle=O}
+  \GeoSolveTransform{id=e2, kind=inversion, object=T, circle=O}
+  \GeoSolveTransform{id=e3, kind=between, from-object=R, to-object=T}
+  \GeoSolveTransform{id=e4, kind=between, from-object=P, to-object={A, B}}
+}
+\END

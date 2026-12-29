@@ -456,7 +456,7 @@ example = "row"
 type    = "choice"
 meaning = "Loại; mỗi đối tượng có danh sách riêng"
 owner   = "fastprob"
-choices = ["binomial", "hypergeom", "geometric", "poisson", "discrete", "ap", "gp", "simple", "compound", "annuity", "loan", "savings", "compare", "translation", "rotation", "line-reflection", "point-reflection", "glide-reflection", "homothety", "spiral", "angle", "right-angle", "equal", "parallel", "length", "label"]
+choices = ["binomial", "hypergeom", "geometric", "poisson", "discrete", "ap", "gp", "simple", "compound", "annuity", "loan", "savings", "compare", "translation", "rotation", "line-reflection", "point-reflection", "glide-reflection", "homothety", "spiral", "angle", "right-angle", "equal", "parallel", "length", "label", "inversion", "between"]
 example = "binomial"
 
 [keys.p]
@@ -835,7 +835,7 @@ owner   = "fastgeo"
 example = "{B, C}"
 
 [keys.through]
-type    = "obj<Point>"
+type    = "list<obj>"
 meaning = "Điểm phải đi qua"
 owner   = "fastgeo"
 example = "A"
@@ -866,7 +866,7 @@ example = "(1, 2)"
 
 [keys.bisects]
 type    = "list<obj>"
-meaning = "Ba điểm, đỉnh góc ở giữa"
+meaning = "Ba điểm (góc tại điểm giữa), hai đường thẳng, hoặc hai mặt phẳng"
 owner   = "fastgeo"
 example = "{B, A, C}"
 
@@ -877,8 +877,8 @@ owner   = "fastgeo"
 example = "{A, B}"
 
 [keys.tangent-to]
-type    = "obj<Circle>"
-meaning = "Đường tròn cần tiếp xúc"
+type    = "list<obj>"
+meaning = "Các đối tượng cần tiếp xúc"
 owner   = "fastgeo"
 example = "O"
 
@@ -950,7 +950,7 @@ example = "1"
 
 [keys.segments]
 type    = "list<text>"
-meaning = "Các đoạn cần đánh dấu"
+meaning = "Các đoạn: {A-B, C-D}"
 owner   = "fastgeo"
 example = "{A-B, A-C}"
 
@@ -1031,14 +1031,14 @@ example = "json"
 type    = "choice"
 meaning = "Điểm, đường hoặc đường tròn đặc biệt nào; mỗi đối tượng có danh sách riêng"
 owner   = "fastgeo"
-choices = ["centroid", "circumcenter", "incenter", "orthocenter", "nine-point", "excenter-a", "excenter-b", "excenter-c", "gergonne", "nagel", "symmedian", "euler", "altitude", "median", "internal-bisector", "external-bisector", "circumcircle", "incircle", "excircle-a", "excircle-b", "excircle-c"]
+choices = ["centroid", "circumcenter", "incenter", "orthocenter", "nine-point", "excenter-a", "excenter-b", "excenter-c", "gergonne", "nagel", "symmedian", "euler", "altitude", "median", "internal-bisector", "external-bisector", "circumcircle", "incircle", "excircle-a", "excircle-b", "excircle-c", "spieker", "mittenpunkt", "bevan", "de-longchamps", "feuerbach", "fermat-1", "fermat-2", "isodynamic-1", "isodynamic-2", "brocard-1", "brocard-2", "brocard-center", "brocard-midpoint", "schiffler", "kosnita", "taylor", "musselman", "soddy-inner", "soddy-outer", "orthopole", "terquem", "splitter", "cleaver", "simson", "steiner", "lemoine", "orthic", "droz-farny", "trilinear-polar", "external-bisector-axis", "mixtilinear-a", "mixtilinear-b", "mixtilinear-c", "ex-mixtilinear-a", "ex-mixtilinear-b", "ex-mixtilinear-c", "hagge", "brocard", "apollonius-a", "apollonius-b", "apollonius-c", "medial", "intouch", "extouch", "tangential", "polar", "anticomplementary", "cevian", "pedal", "antipedal", "morley", "excentral", "macbeath", "napoleon-outer", "napoleon-inner", "johnson"]
 example = "circumcircle"
 
 [keys.side]
 type    = "choice"
-meaning = "Phía"
+meaning = "Phía: trong, ngoài, trái, phải"
 owner   = "fastgeo"
-choices = ["internal", "external"]
+choices = ["internal", "external", "left", "right"]
 example = "internal"
 
 [keys.extent]
@@ -1047,6 +1047,190 @@ meaning = "Vẽ cả đường, đoạn, tia hay vectơ"
 owner   = "fastgeo"
 choices = ["line", "segment", "ray", "vector"]
 example = "line"
+
+[keys.within]
+type    = "choice"
+meaning = "Chỉ nhận giao điểm nằm trên đường, tia hay đoạn"
+owner   = "fastgeo"
+choices = ["line", "ray", "segment"]
+example = "segment"
+
+[keys.nearest-to]
+type    = "obj<Point>"
+meaning = "Lấy nghiệm gần điểm này nhất"
+owner   = "fastgeo"
+example = "A"
+
+[keys.farthest-from]
+type    = "obj<Point>"
+meaning = "Lấy nghiệm xa điểm này nhất"
+owner   = "fastgeo"
+example = "A"
+
+[keys.on]
+type    = "obj"
+meaning = "Đối tượng chứa điểm"
+owner   = "fastgeo"
+example = "{A, B}"
+
+[keys.position]
+type    = "real"
+meaning = "Vị trí trên đối tượng: tỉ lệ trên đoạn, góc trên đường tròn"
+owner   = "fastgeo"
+example = "1/3"
+
+[keys.system]
+type    = "choice"
+meaning = "Hệ tọa độ tỉ cự hay tam tuyến"
+owner   = "fastgeo"
+choices = ["barycentric", "trilinear"]
+example = "trilinear"
+
+[keys.line]
+type    = "obj<Line>"
+meaning = "Đường thẳng cần xét"
+owner   = "fastgeo"
+example = "d"
+
+[keys.conjugate-of]
+type    = "obj<Point>"
+meaning = "Điểm cần lấy liên hợp"
+owner   = "fastgeo"
+example = "P"
+
+[keys.conjugate]
+type    = "choice"
+meaning = "Phép liên hợp nào"
+owner   = "fastgeo"
+choices = ["isogonal", "isotomic", "cyclocevian"]
+example = "isogonal"
+
+[keys.harmonic-of]
+type    = "list<obj>"
+meaning = "Ba điểm thẳng hàng cần tìm điểm điều hòa thứ tư"
+owner   = "fastgeo"
+example = "{A, B, C}"
+
+[keys.pole-of]
+type    = "obj<Line>"
+meaning = "Đường cần lấy cực"
+owner   = "fastgeo"
+example = "d"
+
+[keys.circle]
+type    = "obj<Circle>"
+meaning = "Đường tròn dùng để dựng"
+owner   = "fastgeo"
+example = "O"
+
+[keys.similarity-of]
+type    = "list<obj>"
+meaning = "Hai đường tròn cần lấy tâm vị tự"
+owner   = "fastgeo"
+example = "{O, I}"
+
+[keys.arc-midpoint-of]
+type    = "list<obj>"
+meaning = "Hai đầu của cung cần lấy điểm chính giữa"
+owner   = "fastgeo"
+example = "{A, B}"
+
+[keys.avoids-point]
+type    = "obj<Point>"
+meaning = "Điểm không nằm trên cung được chọn"
+owner   = "fastgeo"
+example = "C"
+
+[keys.random-on]
+type    = "obj"
+meaning = "Đối tượng chứa điểm ngẫu nhiên"
+owner   = "fastgeo"
+example = "O"
+
+[keys.seed]
+type    = "int"
+meaning = "Số khởi tạo ngẫu nhiên"
+owner   = "fastgeo"
+example = "7"
+
+[keys.random-in]
+type    = "obj"
+meaning = "Lấy điểm ngẫu nhiên trong miền của đối tượng này"
+owner   = "fastgeo"
+example = "T"
+
+[keys.random-box]
+type    = "text"
+meaning = "Lấy điểm ngẫu nhiên trong hộp {xmin, xmax, ymin, ymax} hoặc thêm zmin, zmax"
+owner   = "fastgeo"
+example = "{0, 5, 0, 3}"
+
+[keys.unit-length]
+type    = "bool"
+meaning = "Lấy vectơ cùng hướng có độ dài 1"
+owner   = "fastgeo"
+example = "true"
+
+[keys.length]
+type    = "real"
+meaning = "Độ dài đoạn cần dựng"
+owner   = "fastgeo"
+example = "3"
+
+[keys.chord-length]
+type    = "real"
+meaning = "Độ dài dây cung"
+owner   = "fastgeo"
+example = "4"
+
+[keys.radical-axis-of]
+type    = "list<obj>"
+meaning = "Hai đường tròn cần lấy trục đẳng phương"
+owner   = "fastgeo"
+example = "{O, I}"
+
+[keys.polar-of]
+type    = "obj<Point>"
+meaning = "Điểm cần lấy đường đối cực"
+owner   = "fastgeo"
+example = "P"
+
+[keys.isogonal-of]
+type    = "obj<Line>"
+meaning = "Đường cần lấy đường đẳng giác"
+owner   = "fastgeo"
+example = "d"
+
+[keys.contact]
+type    = "choice"
+meaning = "Kiểu tiếp xúc"
+owner   = "fastgeo"
+choices = ["external", "internal", "soddy-inner", "soddy-outer"]
+example = "external"
+
+[keys.coaxial-with]
+type    = "list<obj>"
+meaning = "Hai đường tròn xác định chùm đồng trục"
+owner   = "fastgeo"
+example = "{O, I}"
+
+[keys.orthogonal-to]
+type    = "list<obj>"
+meaning = "Các đường tròn cần trực giao với"
+owner   = "fastgeo"
+example = "{O, I, J}"
+
+[keys.from-object]
+type    = "obj"
+meaning = "Hình ban đầu"
+owner   = "fastgeo"
+example = "{A, B}"
+
+[keys.to-object]
+type    = "obj"
+meaning = "Hình ảnh"
+owner   = "fastgeo"
+example = "{C, D}"
 
 # Khóa cũ và khóa thay nó. Gặp khóa cũ thì báo lỗi kèm tên mới.
 [renamed]

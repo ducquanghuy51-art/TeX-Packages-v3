@@ -183,6 +183,29 @@
           }
       }
   }
+\cs_new_protected:Npn \@@_view_aim:Nnn #1#2#3
+  {
+    \fp_zero:N #1
+    \regex_match:nVT {#2} \l_@@_view_tl { \fp_set:Nn #1 { 0.8 } }
+    \regex_match:nVT {#3} \l_@@_view_tl { \fp_set:Nn #1 { -0.8 } }
+  }
+\cs_generate_variant:Nn \regex_match:nnT { nV }
+% The direction of a letter goes to |ux| and |uy|: the one of the key
+% |label-position|, or |#1| and |#2| without the key.
+\cs_new_protected:Npn \@@_view_aim:nn #1#2
+  {
+    \tc_key_get:nN { label-position } \l_@@_view_tl
+    \tl_set:Ne \l_@@_view_tl { \tl_to_str:V \l_@@_view_tl }
+    \tl_if_empty:NTF \l_@@_view_tl
+      {
+        \fp_set:Nn \l_@@_view_ux_fp {#1}
+        \fp_set:Nn \l_@@_view_uy_fp {#2}
+      }
+      {
+        \@@_view_aim:Nnn \l_@@_view_ux_fp { right } { left }
+        \@@_view_aim:Nnn \l_@@_view_uy_fp { above } { below }
+      }
+  }
 \cs_new_protected:Npn \@@_view_dot:nn #1#2
   { \tc_draw_point:nen { point } { \@@_pair:nn {#1} {#2} } { } }
 %    \end{macrocode}

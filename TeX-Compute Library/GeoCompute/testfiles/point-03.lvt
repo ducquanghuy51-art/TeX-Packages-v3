@@ -1,0 +1,156 @@
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage{fastgeo}
+\ExplSyntaxOn
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\GeoSetup{ locale = en }
+\begin{document}
+\START
+\TEST{Points on objects}{
+  \GeoSolveTriangle{id=T, points={A = (0, 4), B = (-2, 0), C = (4, 0)}}
+  \GeoSolveTriangle{id=R, points={(0, 0), (3, 0), (0, 4)}}
+  \GeoSolveCircle{id=O, center={(0, 0)}, radius=5}
+  \GeoSolveCircle{id=J, center={(10, 0)}, radius=2}
+  \GeoSolvePoint{id=P, coords={(1, 1)}}
+  \GeoSolvePoint{id=p1, on={A, B}, position=1/4}
+  \GeoSolvePoint{id=p2, on=O, position=60}
+  \GeoSolvePoint{id=p3, weights={1, 2, 3}, triangle=T}
+  \GeoSolvePoint{id=p4, weights={1, 1, 1}, system=trilinear, triangle=T}
+  \GeoSolvePoint{id=p5, meet={{B, C}, O}, nearest-to=A}
+  \GeoSolvePoint{id=p6, meet={{A, B}, O}, farthest-from=A}
+  \GeoSolvePoint{id=p7, meet={{A, B}, {(0, -9), (0, 9)}}, within=segment}
+  \TYPE{p1 coords: \GeoVal{p1.coords}}
+  \TYPE{p2 coords: \GeoVal{p2.coords}}
+  \TYPE{p3 coords: \GeoVal{p3.coords}}
+  \TYPE{p4 coords: \GeoVal{p4.coords}}
+  \TYPE{p5 coords: \GeoVal{p5.coords}}
+  \TYPE{p6 coords: \GeoVal{p6.coords}}
+  \TYPE{p7 coords: \GeoVal{p7.coords}}
+}
+\TEST{Conjugates and poles}{
+  \GeoSolvePoint{id=q1, conjugate-of=P, triangle=T, conjugate=isogonal}
+  \GeoSolvePoint{id=q2, conjugate-of=P, triangle=T, conjugate=isotomic}
+  \GeoSolvePoint{id=q3, conjugate-of=P, triangle=T, conjugate=cyclocevian}
+  \GeoSolvePoint{id=q4, harmonic-of={(0, 0), (6, 0), (4, 0)}}
+  \GeoSolvePoint{id=q5, pole-of={(5, 0), (0, 5)}, circle=O}
+  \GeoSolvePoint{id=q6, similarity-of={O, J}}
+  \GeoSolvePoint{id=q7, similarity-of={O, J}, side=internal}
+  \GeoSolvePoint{id=q8, arc-midpoint-of={(5, 0), (0, 5)}, circle=O}
+  \GeoSolvePoint{id=q9, arc-midpoint-of={(5, 0), (0, 5)}, circle=O, index=2}
+  \GeoSolvePoint{id=q10, arc-midpoint-of={(5, 0), (0, 5)}, circle=O, avoids-point={(-5, 0)}}
+  \GeoSolvePoint{id=q11, triangle=T, which=terquem, at=P}
+  \GeoSolvePoint{id=q12, triangle=T, which=orthopole, line={(0, 0), (1, 1)}}
+  \TYPE{q1 coords: \GeoVal{q1.coords}}
+  \TYPE{q2 coords: \GeoVal{q2.coords}}
+  \TYPE{q3 coords: \GeoVal{q3.coords}}
+  \TYPE{q4 coords: \GeoVal{q4.coords}}
+  \TYPE{q5 coords: \GeoVal{q5.coords}}
+  \TYPE{q6 coords: \GeoVal{q6.coords}}
+  \TYPE{q7 coords: \GeoVal{q7.coords}}
+  \TYPE{q8 coords: \GeoVal{q8.coords}}
+  \TYPE{q9 coords: \GeoVal{q9.coords}}
+  \TYPE{q10 coords: \GeoVal{q10.coords}}
+  \TYPE{q11 coords: \GeoVal{q11.coords}}
+  \TYPE{q12 coords: \GeoVal{q12.coords}}
+}
+\TEST{Random points}{
+  \GeoSolvePoint{id=r1, random-on=O, seed=7}
+  \GeoSolvePoint{id=r2, random-on=O, seed=7, domain={0, 90}}
+  \GeoSolvePoint{id=r3, random-in=T, seed=7}
+  \GeoSolvePoint{id=r4, random-in=O, seed=3, count=3}
+  \GeoSolvePoint{id=r5, random-box={0, 5, 0, 3}, seed=7}
+  \TYPE{r1 coords: \GeoVal{r1.coords}}
+  \TYPE{r2 coords: \GeoVal{r2.coords}}
+  \TYPE{r3 coords: \GeoVal{r3.coords}}
+  \TYPE{r4 coords: \GeoVal{r4.coords}}
+  \TYPE{r5 coords: \GeoVal{r5.coords}}
+}
+\TEST{Several random points}{
+  \TYPE{\GeoVal{r4-2.coords}}
+  \TYPE{\GeoVal{r4-3.coords}}
+}
+\TEST{Triangle coordinates}{
+  \GeoSolvePoint{id=s1, coords={(1, 1)}, triangle=T}
+  \GeoSolvePoint{id=s2, coords={(1, 1)}}
+  \TYPE{s1 barycentric: \GeoVal{s1.barycentric}}
+  \TYPE{s1 trilinear: \GeoVal{s1.trilinear}}
+  \TYPE{s2 barycentric: \GeoVal{s2.barycentric}}
+  \TYPE{s2 trilinear: \GeoVal{s2.trilinear}}
+}
+\TEST{Centers}{
+  \GeoSolvePoint{id=c1, triangle=T, which=centroid}
+  \GeoSolvePoint{id=c2, triangle=T, which=circumcenter}
+  \GeoSolvePoint{id=c3, triangle=T, which=incenter}
+  \GeoSolvePoint{id=c4, triangle=T, which=orthocenter}
+  \GeoSolvePoint{id=c5, triangle=T, which=nine-point}
+  \GeoSolvePoint{id=c6, triangle=T, which=excenter-a}
+  \GeoSolvePoint{id=c7, triangle=T, which=excenter-b}
+  \GeoSolvePoint{id=c8, triangle=T, which=excenter-c}
+  \GeoSolvePoint{id=c9, triangle=T, which=gergonne}
+  \GeoSolvePoint{id=c10, triangle=T, which=nagel}
+  \GeoSolvePoint{id=c11, triangle=T, which=symmedian}
+  \GeoSolvePoint{id=c12, triangle=T, which=spieker}
+  \GeoSolvePoint{id=c13, triangle=T, which=mittenpunkt}
+  \GeoSolvePoint{id=c14, triangle=T, which=bevan}
+  \GeoSolvePoint{id=c15, triangle=T, which=de-longchamps}
+  \GeoSolvePoint{id=c16, triangle=T, which=feuerbach}
+  \GeoSolvePoint{id=c17, triangle=T, which=fermat-1}
+  \GeoSolvePoint{id=c18, triangle=T, which=fermat-2}
+  \GeoSolvePoint{id=c19, triangle=T, which=isodynamic-1}
+  \GeoSolvePoint{id=c20, triangle=T, which=isodynamic-2}
+  \GeoSolvePoint{id=c21, triangle=T, which=brocard-1}
+  \GeoSolvePoint{id=c22, triangle=T, which=brocard-2}
+  \GeoSolvePoint{id=c23, triangle=T, which=brocard-center}
+  \GeoSolvePoint{id=c24, triangle=T, which=brocard-midpoint}
+  \GeoSolvePoint{id=c25, triangle=T, which=schiffler}
+  \GeoSolvePoint{id=c26, triangle=T, which=kosnita}
+  \GeoSolvePoint{id=c27, triangle=T, which=taylor}
+  \GeoSolvePoint{id=c28, triangle=T, which=musselman}
+  \GeoSolvePoint{id=c29, triangle=T, which=soddy-inner}
+  \GeoSolvePoint{id=c30, triangle=T, which=soddy-outer}
+  \TYPE{c1 coords: \GeoVal{c1.coords}}
+  \TYPE{c2 coords: \GeoVal{c2.coords}}
+  \TYPE{c3 coords: \GeoVal{c3.coords}}
+  \TYPE{c4 coords: \GeoVal{c4.coords}}
+  \TYPE{c5 coords: \GeoVal{c5.coords}}
+  \TYPE{c6 coords: \GeoVal{c6.coords}}
+  \TYPE{c7 coords: \GeoVal{c7.coords}}
+  \TYPE{c8 coords: \GeoVal{c8.coords}}
+  \TYPE{c9 coords: \GeoVal{c9.coords}}
+  \TYPE{c10 coords: \GeoVal{c10.coords}}
+  \TYPE{c11 coords: \GeoVal{c11.coords}}
+  \TYPE{c12 coords: \GeoVal{c12.coords}}
+  \TYPE{c13 coords: \GeoVal{c13.coords}}
+  \TYPE{c14 coords: \GeoVal{c14.coords}}
+  \TYPE{c15 coords: \GeoVal{c15.coords}}
+  \TYPE{c16 coords: \GeoVal{c16.coords}}
+  \TYPE{c17 coords: \GeoVal{c17.coords}}
+  \TYPE{c18 coords: \GeoVal{c18.coords}}
+  \TYPE{c19 coords: \GeoVal{c19.coords}}
+  \TYPE{c20 coords: \GeoVal{c20.coords}}
+  \TYPE{c21 coords: \GeoVal{c21.coords}}
+  \TYPE{c22 coords: \GeoVal{c22.coords}}
+  \TYPE{c23 coords: \GeoVal{c23.coords}}
+  \TYPE{c24 coords: \GeoVal{c24.coords}}
+  \TYPE{c25 coords: \GeoVal{c25.coords}}
+  \TYPE{c26 coords: \GeoVal{c26.coords}}
+  \TYPE{c27 coords: \GeoVal{c27.coords}}
+  \TYPE{c28 coords: \GeoVal{c28.coords}}
+  \TYPE{c29 coords: \GeoVal{c29.coords}}
+  \TYPE{c30 coords: \GeoVal{c30.coords}}
+}
+\TEST{Point form errors}{
+  \GeoSetup{ on-error = warning }
+  \GeoSolvePoint{id=e1, on=T, position=1}
+  \GeoSolvePoint{id=e2, triangle=T, which=terquem}
+  \GeoSolvePoint{id=e3, triangle=T, which=centroid, at=P}
+  \GeoSolvePoint{id=e4, similarity-of={O, O}}
+  \GeoSolvePoint{id=e5, weights={1, 2}, triangle=T}
+  \GeoSolvePoint{id=e6, weights={1, -1, 0}, triangle=T}
+  \GeoSolvePoint{id=e7, meet={{A, B}, {(9, -9), (9, 9)}}, within=segment}
+  \GeoSolvePoint{id=e8, random-in={A, B}, seed=1}
+  \GeoSolvePoint{id=e9, pole-of={(0, 0), (1, 1)}, circle=O}
+  \GeoSolvePoint{id=e10, harmonic-of={(0, 0), (6, 0), (3, 0)}}
+}
+\END

@@ -6,7 +6,8 @@
 %
 % \section{Triangles}
 %
-% A triangle is given by its three vertices.
+% A triangle is given by its three vertices, by its sides and angles, or as
+% one of the triangles that belong to another one.
 %
 % \begin{function}{\fastgeo_triangle_define:}
 %   \begin{syntax}
@@ -37,9 +38,13 @@
 \cs_new_protected:Npn \fastgeo_triangle_define: { \tc_object_copy: }
 \cs_new_protected:Npn \fastgeo_triangle_solve:
   {
-    \str_if_eq:eeTF { \tc_object_form: } { field }
-      { \@@_arg_triangle:n { _field } }
-      { \@@_tr_points: }
+    \str_case:en { \tc_object_form: }
+      {
+        { points } { \@@_tr_points: }
+        { sides } { \@@_tr_sides: }
+        { derived } { \@@_tr_derived: }
+        { field } { \@@_arg_triangle:n { _field } }
+      }
     \tc_object_if_ok:T
       {
         \@@_put_names:
@@ -48,14 +53,29 @@
             { Triangle }
             \int_step_function:nN { 3 } \@@_tr_geom:n
           }
+        \@@_put_points:nnN { vertices } { Triangle } \l_@@_ps_seq
+        \tc_object_put:ne { _names-vertices } { \tc_object_item:n { _names } }
         \@@_tr_measures:
-        \clist_map_inline:nn
-          { circumcenter , incenter , orthocenter , centroid , nine-point }
-          {
-            \@@_tri_point:nNN {##1} \l_@@_la_x_fp \l_@@_la_y_fp
-            \@@_put_point:nnn {##1} \l_@@_la_x_fp \l_@@_la_y_fp
-          }
+        \clist_map_function:NN \c_@@_tr_centers_clist \@@_tr_center:n
+        \@@_tr_field:nn { feuerbach-points } { feuerbach }
+        \@@_tr_field:nn { apollonius-centers } { apollonius }
+        \@@_tr_field:nn { contacts } { intouch }
+        \@@_tr_field:nn { midpoints } { medial }
+        \@@_tr_field:nn { altitude-feet } { orthic }
+        \@@_tr_field:nn { bisector-feet } { bisectors }
+        \@@_tr_field:nn { symmedian-feet } { symmedian }
+        \@@_tr_field:nn { euler-points } { euler }
       }
+  }
+% Every special point is a field of the triangle.
+\clist_const:Nn \c_@@_tr_centers_clist
+  {
+    centroid , circumcenter , incenter , orthocenter , nine-point ,
+    excenter-a , excenter-b , excenter-c , nagel , gergonne , symmedian ,
+    spieker , mittenpunkt , bevan , de-longchamps , feuerbach , fermat-1 ,
+    fermat-2 , isodynamic-1 , isodynamic-2 , brocard-1 , brocard-2 ,
+    brocard-center , brocard-midpoint , schiffler , kosnita , taylor ,
+    musselman , soddy-inner , soddy-outer
   }
 \cs_new:Npn \@@_tr_geom:n #1
   { \seq_item:Nn \l_@@_ps_seq {#1} }
@@ -103,7 +123,15 @@
     \tc_object_put:ne { circumradius } { \@@_num:n { \l_@@_cc_r_fp } }
     \tc_object_put:ne { inradius }
       { \@@_num:n { 2 * \@@_tri_area: / \l_@@_tr_p_fp } }
+    \tc_object_put:ne { exradii }
+      {
+        \@@_tr_exradius:N \l_@@_tr_na_fp ,
+        \@@_tr_exradius:N \l_@@_tr_nb_fp ,
+        \@@_tr_exradius:N \l_@@_tr_nc_fp
+      }
   }
+\cs_new:Npn \@@_tr_exradius:N #1
+  { \@@_num:n { 2 * \@@_tri_area: / \l_@@_tr_p_fp / ( 1 - #1 ) } }
 %</code>
 %    \end{macrocode}
 %

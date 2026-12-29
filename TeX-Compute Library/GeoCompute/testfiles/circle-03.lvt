@@ -1,0 +1,189 @@
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage{fastgeo}
+\ExplSyntaxOn
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\GeoSetup{ locale = en }
+\begin{document}
+\START
+\TEST{Circles that touch}{
+  \GeoSolveTriangle{id=T, points={A = (0, 4), B = (-2, 0), C = (4, 0)}}
+  \GeoSolveTriangle{id=R, points={(0, 0), (3, 0), (0, 4)}}
+  \GeoSolveCircle{id=O, center={(0, 0)}, radius=5}
+  \GeoSolveCircle{id=J, center={(10, 0)}, radius=2}
+  \GeoSolvePoint{id=P, coords={(1, 1)}}
+  \GeoSolveCircle{id=a1, tangent-to={{(0, 0), (1, 0)}, {(0, 0), (0, 1)}, {(4, 0), (0, 3)}}}
+  \GeoSolveCircle{id=a2, tangent-to={{(0, 0), (1, 0)}, {(0, 0), (0, 1)}, {(4, 0), (0, 3)}}, index=2}
+  \GeoSolveCircle{id=a3, tangent-to={{(0, 0), (1, 0)}, {(0, 0), (0, 1)}}, radius=2}
+  \GeoSolveCircle{id=a4, tangent-to={{(0, 0), (1, 0)}, {(0, 0), (0, 1)}}, radius=2, index=4}
+  \GeoSolveCircle{id=a5, tangent-to={{(0, 0), (1, 0)}}, through={(1, 1), (3, 1)}}
+  \GeoSolveCircle{id=a6, tangent-to={O}, through={(8, 0), (0, 8)}}
+  \GeoSolveCircle{id=a7, tangent-to={O, J}, radius=4}
+  \GeoSolveCircle{id=a8, tangent-to={O, J}, radius=4, contact=external}
+  \GeoSolveCircle{id=a9, tangent-to={O, J}, radius=9, contact=internal}
+  \GeoSolveCircle{id=a10, tangent-to={(0, 0), x^2 + y^2 = 1, (x - 3)^2 + y^2 = 4}}
+  \GeoSolveCircle{id=a11, tangent-to={x^2 + y^2 = 1, (x - 3)^2 + y^2 = 4, x^2 + (y - 4)^2 = 9}, contact=soddy-inner}
+  \GeoSolveCircle{id=a12, tangent-to={x^2 + y^2 = 1, (x - 3)^2 + y^2 = 4, x^2 + (y - 4)^2 = 9}, contact=soddy-outer}
+  \GeoSolveCircle{id=a13, center=A, tangent-to={B, C}}
+  \TYPE{a1 center: \GeoVal{a1.center}}
+  \TYPE{a1 radius: \GeoVal{a1.radius}}
+  \TYPE{a1 contacts: \GeoVal{a1.contacts}}
+  \TYPE{a2 center: \GeoVal{a2.center}}
+  \TYPE{a2 radius: \GeoVal{a2.radius}}
+  \TYPE{a2 contacts: \GeoVal{a2.contacts}}
+  \TYPE{a3 center: \GeoVal{a3.center}}
+  \TYPE{a3 radius: \GeoVal{a3.radius}}
+  \TYPE{a3 contacts: \GeoVal{a3.contacts}}
+  \TYPE{a4 center: \GeoVal{a4.center}}
+  \TYPE{a4 radius: \GeoVal{a4.radius}}
+  \TYPE{a4 contacts: \GeoVal{a4.contacts}}
+  \TYPE{a5 center: \GeoVal{a5.center}}
+  \TYPE{a5 radius: \GeoVal{a5.radius}}
+  \TYPE{a5 contacts: \GeoVal{a5.contacts}}
+  \TYPE{a6 center: \GeoVal{a6.center}}
+  \TYPE{a6 radius: \GeoVal{a6.radius}}
+  \TYPE{a6 contacts: \GeoVal{a6.contacts}}
+  \TYPE{a7 center: \GeoVal{a7.center}}
+  \TYPE{a7 radius: \GeoVal{a7.radius}}
+  \TYPE{a7 contacts: \GeoVal{a7.contacts}}
+  \TYPE{a8 center: \GeoVal{a8.center}}
+  \TYPE{a8 radius: \GeoVal{a8.radius}}
+  \TYPE{a8 contacts: \GeoVal{a8.contacts}}
+  \TYPE{a9 center: \GeoVal{a9.center}}
+  \TYPE{a9 radius: \GeoVal{a9.radius}}
+  \TYPE{a9 contacts: \GeoVal{a9.contacts}}
+  \TYPE{a10 center: \GeoVal{a10.center}}
+  \TYPE{a10 radius: \GeoVal{a10.radius}}
+  \TYPE{a10 contacts: \GeoVal{a10.contacts}}
+  \TYPE{a11 center: \GeoVal{a11.center}}
+  \TYPE{a11 radius: \GeoVal{a11.radius}}
+  \TYPE{a11 contacts: \GeoVal{a11.contacts}}
+  \TYPE{a12 center: \GeoVal{a12.center}}
+  \TYPE{a12 radius: \GeoVal{a12.radius}}
+  \TYPE{a12 contacts: \GeoVal{a12.contacts}}
+  \TYPE{a13 center: \GeoVal{a13.center}}
+  \TYPE{a13 radius: \GeoVal{a13.radius}}
+  \TYPE{a13 contacts: \GeoVal{a13.contacts}}
+}
+\TEST{Circles from points and circles}{
+  \GeoSolveCircle{id=b1, divides={(0, 0), (6, 0)}, ratio=2}
+  \GeoSolveCircle{id=b2, divides={(0, 0), (6, 0)}, ratio=1/2}
+  \GeoSolveCircle{id=b3, coaxial-with={O, J}, position=2}
+  \GeoSolveCircle{id=b4, orthogonal-to={O, J, x^2 + (y - 9)^2 = 1}}
+  \GeoSolveCircle{id=b5, orthogonal-to={O, J}, through=(5, 9)}
+  \GeoSolveCircle{id=b6, orthogonal-to={O}, through={(8, 0), (9, 5)}}
+  \TYPE{b1 center: \GeoVal{b1.center}}
+  \TYPE{b1 radius: \GeoVal{b1.radius}}
+  \TYPE{b1 contacts: \GeoVal{b1.contacts}}
+  \TYPE{b2 center: \GeoVal{b2.center}}
+  \TYPE{b2 radius: \GeoVal{b2.radius}}
+  \TYPE{b2 contacts: \GeoVal{b2.contacts}}
+  \TYPE{b3 center: \GeoVal{b3.center}}
+  \TYPE{b3 radius: \GeoVal{b3.radius}}
+  \TYPE{b3 contacts: \GeoVal{b3.contacts}}
+  \TYPE{b4 center: \GeoVal{b4.center}}
+  \TYPE{b4 radius: \GeoVal{b4.radius}}
+  \TYPE{b4 contacts: \GeoVal{b4.contacts}}
+  \TYPE{b5 center: \GeoVal{b5.center}}
+  \TYPE{b5 radius: \GeoVal{b5.radius}}
+  \TYPE{b5 contacts: \GeoVal{b5.contacts}}
+  \TYPE{b6 center: \GeoVal{b6.center}}
+  \TYPE{b6 radius: \GeoVal{b6.radius}}
+  \TYPE{b6 contacts: \GeoVal{b6.contacts}}
+}
+\TEST{Circles of a triangle}{
+  \GeoSolveCircle{id=c1, triangle=T, which=circumcircle}
+  \GeoSolveCircle{id=c2, triangle=T, which=incircle}
+  \GeoSolveCircle{id=c3, triangle=T, which=nine-point}
+  \GeoSolveCircle{id=c4, triangle=T, which=excircle-a}
+  \GeoSolveCircle{id=c5, triangle=T, which=excircle-b}
+  \GeoSolveCircle{id=c6, triangle=T, which=excircle-c}
+  \GeoSolveCircle{id=c7, triangle=T, which=mixtilinear-a}
+  \GeoSolveCircle{id=c8, triangle=T, which=mixtilinear-b}
+  \GeoSolveCircle{id=c9, triangle=T, which=mixtilinear-c}
+  \GeoSolveCircle{id=c10, triangle=T, which=ex-mixtilinear-a}
+  \GeoSolveCircle{id=c11, triangle=T, which=ex-mixtilinear-b}
+  \GeoSolveCircle{id=c12, triangle=T, which=ex-mixtilinear-c}
+  \GeoSolveCircle{id=c13, triangle=T, which=hagge, at=P}
+  \GeoSolveCircle{id=c14, triangle=T, which=terquem, at=P}
+  \GeoSolveCircle{id=c15, triangle=T, which=spieker}
+  \GeoSolveCircle{id=c16, triangle=T, which=brocard}
+  \GeoSolveCircle{id=c17, triangle=T, which=taylor}
+  \GeoSolveCircle{id=c18, triangle=T, which=apollonius-a}
+  \GeoSolveCircle{id=c19, triangle=T, which=apollonius-b}
+  \GeoSolveCircle{id=c20, triangle=T, which=apollonius-c}
+  \TYPE{c1 center: \GeoVal{c1.center}}
+  \TYPE{c1 radius: \GeoVal{c1.radius}}
+  \TYPE{c1 contacts: \GeoVal{c1.contacts}}
+  \TYPE{c2 center: \GeoVal{c2.center}}
+  \TYPE{c2 radius: \GeoVal{c2.radius}}
+  \TYPE{c2 contacts: \GeoVal{c2.contacts}}
+  \TYPE{c3 center: \GeoVal{c3.center}}
+  \TYPE{c3 radius: \GeoVal{c3.radius}}
+  \TYPE{c3 contacts: \GeoVal{c3.contacts}}
+  \TYPE{c4 center: \GeoVal{c4.center}}
+  \TYPE{c4 radius: \GeoVal{c4.radius}}
+  \TYPE{c4 contacts: \GeoVal{c4.contacts}}
+  \TYPE{c5 center: \GeoVal{c5.center}}
+  \TYPE{c5 radius: \GeoVal{c5.radius}}
+  \TYPE{c5 contacts: \GeoVal{c5.contacts}}
+  \TYPE{c6 center: \GeoVal{c6.center}}
+  \TYPE{c6 radius: \GeoVal{c6.radius}}
+  \TYPE{c6 contacts: \GeoVal{c6.contacts}}
+  \TYPE{c7 center: \GeoVal{c7.center}}
+  \TYPE{c7 radius: \GeoVal{c7.radius}}
+  \TYPE{c7 contacts: \GeoVal{c7.contacts}}
+  \TYPE{c8 center: \GeoVal{c8.center}}
+  \TYPE{c8 radius: \GeoVal{c8.radius}}
+  \TYPE{c8 contacts: \GeoVal{c8.contacts}}
+  \TYPE{c9 center: \GeoVal{c9.center}}
+  \TYPE{c9 radius: \GeoVal{c9.radius}}
+  \TYPE{c9 contacts: \GeoVal{c9.contacts}}
+  \TYPE{c10 center: \GeoVal{c10.center}}
+  \TYPE{c10 radius: \GeoVal{c10.radius}}
+  \TYPE{c10 contacts: \GeoVal{c10.contacts}}
+  \TYPE{c11 center: \GeoVal{c11.center}}
+  \TYPE{c11 radius: \GeoVal{c11.radius}}
+  \TYPE{c11 contacts: \GeoVal{c11.contacts}}
+  \TYPE{c12 center: \GeoVal{c12.center}}
+  \TYPE{c12 radius: \GeoVal{c12.radius}}
+  \TYPE{c12 contacts: \GeoVal{c12.contacts}}
+  \TYPE{c13 center: \GeoVal{c13.center}}
+  \TYPE{c13 radius: \GeoVal{c13.radius}}
+  \TYPE{c13 contacts: \GeoVal{c13.contacts}}
+  \TYPE{c14 center: \GeoVal{c14.center}}
+  \TYPE{c14 radius: \GeoVal{c14.radius}}
+  \TYPE{c14 contacts: \GeoVal{c14.contacts}}
+  \TYPE{c15 center: \GeoVal{c15.center}}
+  \TYPE{c15 radius: \GeoVal{c15.radius}}
+  \TYPE{c15 contacts: \GeoVal{c15.contacts}}
+  \TYPE{c16 center: \GeoVal{c16.center}}
+  \TYPE{c16 radius: \GeoVal{c16.radius}}
+  \TYPE{c16 contacts: \GeoVal{c16.contacts}}
+  \TYPE{c17 center: \GeoVal{c17.center}}
+  \TYPE{c17 radius: \GeoVal{c17.radius}}
+  \TYPE{c17 contacts: \GeoVal{c17.contacts}}
+  \TYPE{c18 center: \GeoVal{c18.center}}
+  \TYPE{c18 radius: \GeoVal{c18.radius}}
+  \TYPE{c18 contacts: \GeoVal{c18.contacts}}
+  \TYPE{c19 center: \GeoVal{c19.center}}
+  \TYPE{c19 radius: \GeoVal{c19.radius}}
+  \TYPE{c19 contacts: \GeoVal{c19.contacts}}
+  \TYPE{c20 center: \GeoVal{c20.center}}
+  \TYPE{c20 radius: \GeoVal{c20.radius}}
+  \TYPE{c20 contacts: \GeoVal{c20.contacts}}
+}
+\TEST{Circle form errors}{
+  \GeoSetup{ on-error = warning }
+  \GeoSolveCircle{id=e1, tangent-to={{(0, 0), (1, 0)}}}
+  \GeoSolveCircle{id=e2, tangent-to={{(0, 0), (1, 0)}, {(0, 1), (1, 1)}, {(0, 2), (1, 2)}}}
+  \GeoSolveCircle{id=e3, divides={A, B}, ratio=1}
+  \GeoSolveCircle{id=e4, coaxial-with={O, J}, position=0.4}
+  \GeoSolveCircle{id=e5, orthogonal-to={O, J, (x - 20)^2 + y^2 = 1}}
+  \GeoSolveCircle{id=e6, orthogonal-to={O, J, B}}
+  \GeoSolveCircle{id=e7, triangle=T, which=hagge}
+  \GeoSolveCircle{id=e8, triangle=T, which=spieker, at=P}
+  \GeoSolveCircle{id=e9, triangle={(0, 0), (2, 0), (1, 1.7320508075688773)}, which=brocard}
+}
+\END
