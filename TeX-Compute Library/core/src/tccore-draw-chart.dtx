@@ -163,7 +163,8 @@
   }
 \cs_new_protected:Npn \tc_chart_extra:nT #1#2
   { \seq_if_in:NnT \l_tc_chart_part_seq {#1} {#2} }
-% The text of a value: a formula for a number, words for a category.
+% The text of a value: a formula for a number, words for a category. The
+% key |decimals| turns fractions and roots into decimals.
 \cs_new_protected:Npn \tc_chart_value:nN #1#2
   {
     \str_if_eq:eeTF { \use_i:nnn #1 } { t }
@@ -171,7 +172,13 @@
         \tl_set:No #2 { \use_ii:nnn #1 }
         \tc_item_rescan:N #2
       }
-      { \tl_set:Ne #2 { $ \tc_chart_math:nnn #1 $ } }
+      {
+        \tc_key_get:nN { decimals } \l_@@_tree_places_tl
+        \tl_if_empty:NTF \l_@@_tree_places_tl
+          { \tl_set:Ne #2 { $ \tc_chart_math:nnn #1 $ } }
+          { \tl_set:Ne #2 { $ \@@_math_shown:n {#1} $ } }
+        \tl_clear:N \l_@@_tree_places_tl
+      }
   }
 \cs_generate_variant:Nn \tc_chart_value:nN { e }
 % A fraction with a long denominator is a decimal here: a drawing has no

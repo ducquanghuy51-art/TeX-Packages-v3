@@ -350,10 +350,26 @@
         { infinity } { \@@_math_put:n { \infty } }
       }
       {
-        \@@_math_if_list:nTF {#1}
-          { \@@_math_list:n {#1} }
-          { \@@_math_tree:n {#1} }
+        \regex_match:nnTF { \A D [a-z] (?: / D )? \Z } {#1}
+          { \@@_math_minor:n {#1} }
+          {
+            \@@_math_if_list:nTF {#1}
+              { \@@_math_list:n {#1} }
+              { \@@_math_tree:n {#1} }
+          }
       }
+  }
+% The determinants |Dx| and |Dx/D| of a rule are names, not products.
+\cs_new_protected:Npn \@@_math_minor:n #1
+  {
+    \tl_set:Ne \l_@@_math_tree_tl
+      { D \exp_not:N \sb { \str_item:nn {#1} { 2 } } }
+    \int_compare:nNnT { \str_count:n {#1} } > { 2 }
+      {
+        \tl_set:Ne \l_@@_math_tree_tl
+          { \exp_not:N \frac { \exp_not:V \l_@@_math_tree_tl } { D } }
+      }
+    \tl_put_right:NV \l_@@_math_out_tl \l_@@_math_tree_tl
   }
 \prg_new_conditional:Npnn \@@_math_bracket:n #1 { p }
   {

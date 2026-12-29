@@ -73,7 +73,7 @@ Ví dụ: Khử Gauss từng bước
 \LPSolveSystem{id=g, eq={x + 2y + z = 4, 2x - y + z = 3, x + y + 3z = 6}}
 \LPPrint{from=g.eq, form=cases}
 
-\scalebox{0.8}{\LPPrint{from=g.steps}}
+\LPPrint{from=g.steps}
 
 Nghiệm $(\LPPrint{from=g.solution})$.
 ```
@@ -82,7 +82,7 @@ Ví dụ: Quy tắc Cramer
 
 ```latex
 \LPSolveSystem{id=c, eq={2x + y = 5, x - y = 1}, method=cramer}
-\scalebox{0.8}{\LPPrint{from=c.steps}}
+\LPPrint{from=c.steps}
 
 Nghiệm $(\LPPrint{from=c.solution})$, các định thức $\LPPrint{from=c.cramer-dets}$.
 ```
@@ -155,7 +155,7 @@ Ví dụ: Ma trận nghịch đảo
 \LPSolveMatrix{id=c, op=inv, left=b}
 $B^{-1} = \LPPrint{from=c.entries, form=bracket}$.
 
-\scalebox{0.7}{\LPPrint{from=c.steps}}
+\LPPrint{from=c.steps}
 ```
 
 ### Region: Miền nghiệm của hệ bất phương trình bậc nhất hai ẩn

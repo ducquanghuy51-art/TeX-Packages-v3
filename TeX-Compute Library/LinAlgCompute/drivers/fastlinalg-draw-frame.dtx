@@ -67,8 +67,11 @@
   }
 % The names of the lines: |true| for |d1|, |d2|, the word |eq| for the
 % equations, or a list.
+\seq_new:N \l_@@_fr_used_seq
+\bool_new:N \l_@@_fr_near_bool
 \cs_new_protected:Npn \@@_fr_labels:
   {
+    \seq_clear:N \l_@@_fr_used_seq
     \tc_key_get:nN { line-labels } \l_@@_fr_labels_tl
     \str_if_eq:VnT \l_@@_fr_labels_tl { false }
       { \tl_set:Nn \l_@@_fr_labels_tl { none } }
@@ -241,8 +244,42 @@
                   { anchor=south~west } { anchor=north~west }
               }
           }
+        \@@_fr_avoid:
         \tc_draw_label:neVV { label } { \@@_fr_along:n \l_@@_fr_t_fp }
           \l_@@_fr_tl \l_@@_fr_text_tl
+      }
+  }
+% If another name is near, the name goes to the other end.
+\cs_new_protected:Npn \@@_fr_avoid:
+  {
+    \bool_set_false:N \l_@@_fr_near_bool
+    \seq_map_inline:Nn \l_@@_fr_used_seq { \@@_fr_near:nn ##1 }
+    \bool_if:NT \l_@@_fr_near_bool
+      {
+        \fp_set:Nn \l_@@_fr_t_fp
+          { \l_@@_fr_ta_fp + \l_@@_fr_tb_fp - \l_@@_fr_t_fp }
+        \tl_replace_once:Nnn \l_@@_fr_tl { north } { south }
+      }
+    \seq_put_right:Ne \l_@@_fr_used_seq
+      {
+        { \fp_eval:n { \l_@@_fr_x_fp - \l_@@_fr_t_fp * \l_@@_fr_b_fp } }
+        { \fp_eval:n { \l_@@_fr_y_fp + \l_@@_fr_t_fp * \l_@@_fr_a_fp } }
+      }
+  }
+\cs_new_protected:Npn \@@_fr_near:nn #1#2
+  {
+    \fp_compare:nT
+      {
+        abs ( \l_@@_fr_x_fp - \l_@@_fr_t_fp * \l_@@_fr_b_fp - (#1) )
+        < 0.25 * ( \l_@@_fr_xb_fp - \l_@@_fr_xa_fp )
+      }
+      {
+        \fp_compare:nT
+          {
+            abs ( \l_@@_fr_y_fp + \l_@@_fr_t_fp * \l_@@_fr_a_fp - (#2) )
+            < 0.08 * ( \l_@@_fr_yb_fp - \l_@@_fr_ya_fp )
+          }
+          { \bool_set_true:N \l_@@_fr_near_bool }
       }
   }
 %% The region

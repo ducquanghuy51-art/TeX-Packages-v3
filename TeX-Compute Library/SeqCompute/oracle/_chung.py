@@ -47,7 +47,7 @@ def whole(s, lo, hi):
 
 
 def keys(inputs):
-    return ", ".join(f"{k} = {{{v}}}" for k, v in inputs.items())
+    return ", ".join(f"{k} = {{{v}}}" for k, v in inputs.items()).replace("%", r"\%")
 
 
 def make_cases(edge, some, limit=200):
