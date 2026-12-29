@@ -8,9 +8,9 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | Gói | Tình trạng |
 | :--- | :--- |
 | fastgeo | xong, đã duyệt và gộp vào main |
-| fastfunc | mã xong, đạt trên cả ba engine; đã gửi tờ hình, chờ duyệt |
-| faststat | năm đối tượng đã viết xong, đã đối chiếu số, đạt trên cả ba engine; đã gửi tờ hình, chờ duyệt |
-| fastprob | 11 đối tượng đã viết xong, đạt trên cả ba engine; đã gửi tờ hình, chờ duyệt |
+| fastfunc | mã xong, đạt trên cả ba engine; đã gửi tờ hình và ảnh chuẩn, chờ duyệt |
+| faststat | năm đối tượng đã viết xong, đã đối chiếu số, đạt trên cả ba engine; đã gửi tờ hình và ảnh chuẩn, chờ duyệt |
+| fastprob | 11 đối tượng đã viết xong, đạt trên cả ba engine; đã gửi tờ hình và ảnh chuẩn, chờ duyệt |
 | fastgraph | đã đọc đặc tả 13 đối tượng, chưa viết mã |
 | fastlinalg | chưa bắt đầu |
 | fastseq | chưa bắt đầu |
