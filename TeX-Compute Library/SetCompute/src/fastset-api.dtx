@@ -9,165 +9,590 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastset>
+\tc_object_forms:nnn { Finite } {  }
+  {
+    { {elements} {elements} {sort,universe} }
+    { {rule} {rule,domain} {sort} }
+    { {operation} {op,sets} {where,universe,sort} }
+    { {powerset} {powerset-of} {sizes,contains,avoids,proper-only} }
+    { {between} {lower-set,upper-set} {sizes,open-ends} }
+    { {expression} {expr} {universe,sort} }
+  }
+\tc_object_choices:nnn { Finite } { op }
+  {
+    union, inter, diff, symdiff, cartesian, comp
+  }
+\tc_object_choices:nnn { Finite } { view }
+  {
+    list, hasse, grid
+  }
+\tc_object_choices:nnn { Finite } { open-ends }
+  {
+    none, lower, upper, both
+  }
+\tc_object_choices:nnn { Finite } { sort }
+  {
+    none, ascending, descending
+  }
 \tc_object_declare:nnn { Finite }
-  { elements, size, is-empty, is-subset, pairs, power-count }
-  { elements, size, power-count }
+  {
+    elements, size, subsets, power-count, is-empty, sum, min,
+    max, groups, steps
+   }
+  { elements, size }
 \tc_command_new:nnn { SetDefineFinite }
   {
-    id!, sets!, universe-set, op, locale, on-error,
-    preset
+    id!, elements, rule, domain, op, sets, where,
+    universe, powerset-of, sizes, contains, avoids,
+    proper-only, lower-set, upper-set, open-ends, expr,
+    sort, locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { Finite } { define }
-      { SetDefineFinite } { sets, universe-set, op }
+      { SetDefineFinite }
+      {
+        elements, rule, domain, op, sets, where,
+        universe, powerset-of, sizes, contains, avoids,
+        proper-only, lower-set, upper-set, open-ends,
+        expr, sort
+   }
     \fastset_finite_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { SetSolveFinite }
   {
-    id!, sets, universe-set, op, limit, locale, on-error,
-    preset
+    id!, elements, rule, domain, op, sets, where,
+    universe, powerset-of, sizes, contains, avoids,
+    proper-only, lower-set, upper-set, open-ends, expr,
+    sort, limit, locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { Finite } { solve }
-      { SetSolveFinite } { sets, universe-set, op }
+      { SetSolveFinite }
+      {
+        elements, rule, domain, op, sets, where,
+        universe, powerset-of, sizes, contains, avoids,
+        proper-only, lower-set, upper-set, open-ends,
+        expr, sort
+   }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { sets }
+        \tc_object_require:n {  }
         \tc_object_if_ok:T { \fastset_finite_define: }
       }
     \tc_object_if_ok:T { \fastset_finite_solve: }
     \tc_object_commit:
   }
 \tc_command_new:nnn { SetDrawFinite }
-  { id! , theme , style , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { Finite } { draw } { SetDrawFinite } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \fastset_finite_draw: } }
+    id, elements, rule, domain, op, sets, where,
+    universe, powerset-of, sizes, contains, avoids,
+    proper-only, lower-set, upper-set, open-ends, expr,
+    sort, view, labels?, fill, theme, style, locale,
+    on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Finite } { SetDrawFinite }
+      {
+        elements, rule, domain, op, sets, where,
+        universe, powerset-of, sizes, contains, avoids,
+        proper-only, lower-set, upper-set, open-ends,
+        expr, sort
+   }
+      {
+        \fastset_finite_define:
+        \tc_object_if_ok:T { \fastset_finite_solve: }
+      }
+      { \tc_draw_scope:n { \fastset_finite_draw: } }
+  }
+\tc_command_own:nn { SetDefineFinite }
+  {
+    op, view, open-ends, sort, elements, rule, domain, sets, where,
+    universe, powerset-of, sizes, contains, avoids, lower-set,
+    upper-set, expr
+  }
+\tc_command_own:nn { SetSolveFinite }
+  {
+    op, view, open-ends, sort, elements, rule, domain, sets, where,
+    universe, powerset-of, sizes, contains, avoids, lower-set,
+    upper-set, expr
+  }
+\tc_command_own:nn { SetDrawFinite }
+  {
+    op, view, open-ends, sort, elements, rule, domain, sets, where,
+    universe, powerset-of, sizes, contains, avoids, lower-set,
+    upper-set, expr
+  }
+\tc_object_forms:nnn { Relation } {  }
+  {
+    { {rule} {sets,rule} {} }
+    { {pairs} {pairs,base-set} {} }
+    { {compare} {sets} {} }
+  }
+\tc_object_declare:nnn { Relation }
+  {
+    is-equal, is-subset, is-superset, is-disjoint,
+    is-reflexive, is-symmetric, is-transitive,
+    is-proper-subset, is-antisymmetric, is-equivalence,
+    is-partial-order, pairs, size, steps
+   }
+  { pairs }
+\tc_command_new:nnn { SetDefineRelation }
+  {
+    id!, sets, pairs, base-set, rule, locale, on-error,
+    preset
+   }
+  {
+    \tc_object_begin:nnnn { Relation } { define }
+      { SetDefineRelation } { sets, pairs, base-set, rule }
+    \fastset_relation_define:
     \tc_object_commit:
+  }
+\tc_command_new:nnn { SetSolveRelation }
+  {
+    id!, sets, pairs, base-set, rule, limit, locale,
+    on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Relation } { solve }
+      { SetSolveRelation } { sets, pairs, base-set, rule }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n {  }
+        \tc_object_if_ok:T { \fastset_relation_define: }
+      }
+    \tc_object_if_ok:T { \fastset_relation_solve: }
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { SetDrawRelation }
+  {
+    id, sets, pairs, base-set, rule, labels?, fill,
+    theme, style, locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Relation } { SetDrawRelation }
+      { sets, pairs, base-set, rule }
+      {
+        \fastset_relation_define:
+        \tc_object_if_ok:T { \fastset_relation_solve: }
+      }
+      { \tc_draw_scope:n { \fastset_relation_draw: } }
+  }
+\tc_command_own:nn { SetDefineRelation }
+  {
+    sets, pairs, base-set, rule
+  }
+\tc_command_own:nn { SetSolveRelation }
+  {
+    sets, pairs, base-set, rule
+  }
+\tc_command_own:nn { SetDrawRelation }
+  {
+    sets, pairs, base-set, rule
+  }
+\tc_object_forms:nnn { RealSet } {  }
+  {
+    { {expression} {expr} {at} }
+    { {inequality} {ineq} {var,domain,at} }
+    { {operation} {op,sets} {at} }
+  }
+\tc_object_choices:nnn { RealSet } { op }
+  {
+    union, inter, diff, comp
+  }
+\tc_object_choices:nnn { RealSet } { outside }
+  {
+    none, hatch
   }
 \tc_object_declare:nnn { RealSet }
   {
-    normalized, kind, lower, upper, is-empty, is-bounded,
-    contains
+    normalized, intervals, kind, lower, upper, length,
+    is-empty, is-bounded, contains, integers, integer-count,
+    integer-sum, min-integer, max-integer, interval-count,
+    is-all-reals, steps
    }
-  { kind }
+  { normalized }
 \tc_command_new:nnn { SetDefineRealSet }
-  { id!, expr!, param, locale, on-error, preset }
+  {
+    id!, expr, ineq, var, domain, op, sets, at, locale,
+    on-error, preset
+   }
   {
     \tc_object_begin:nnnn { RealSet } { define }
-      { SetDefineRealSet } { expr, param }
+      { SetDefineRealSet } { expr, ineq, var, domain, op, sets, at }
     \fastset_realset_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { SetSolveRealSet }
-  { id!, expr, param, limit, locale, on-error, preset }
+  {
+    id!, expr, ineq, var, domain, op, sets, at, limit,
+    locale, on-error, preset
+   }
   {
     \tc_object_begin:nnnn { RealSet } { solve }
-      { SetSolveRealSet } { expr, param }
+      { SetSolveRealSet } { expr, ineq, var, domain, op, sets, at }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { expr }
+        \tc_object_require:n {  }
         \tc_object_if_ok:T { \fastset_realset_define: }
       }
     \tc_object_if_ok:T { \fastset_realset_solve: }
     \tc_object_commit:
   }
 \tc_command_new:nnn { SetDrawRealSet }
-  { id! , theme , style , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { RealSet } { draw } { SetDrawRealSet } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \fastset_realset_draw: } }
+    id, expr, ineq, var, domain, op, sets, at, with,
+    outside, labels?, window, theme, style, locale,
+    on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { RealSet } { SetDrawRealSet }
+      { expr, ineq, var, domain, op, sets, at }
+      {
+        \fastset_realset_define:
+        \tc_object_if_ok:T { \fastset_realset_solve: }
+      }
+      { \tc_draw_scope:n { \fastset_realset_draw: } }
+  }
+\tc_command_own:nn { SetDefineRealSet }
+  {
+    op, outside, expr, ineq, domain, sets, at
+  }
+\tc_command_own:nn { SetSolveRealSet }
+  {
+    op, outside, expr, ineq, domain, sets, at
+  }
+\tc_command_own:nn { SetDrawRealSet }
+  {
+    op, outside, expr, ineq, domain, sets, at
+  }
+\tc_object_forms:nnn { Condition } { kind }
+  {
+    { {subset} {kind,sets,param} {domain} }
+    { {disjoint} {kind,sets,param} {domain} }
+    { {nonempty} {kind,sets,param} {domain} }
+    { {equal} {kind,sets,param} {domain} }
+    { {meets} {kind,sets,param} {domain} }
+    { {interval} {kind,sets,param} {op,domain} }
+    { {length} {kind,sets,param,value} {op,domain} }
+    { {integer-count} {kind,sets,param,count} {op,domain} }
+  }
+\tc_object_choices:nnn { Condition } { kind }
+  {
+    subset, disjoint, nonempty, equal, meets, interval, length,
+    integer-count
+  }
+\tc_object_choices:nnn { Condition } { op }
+  {
+    inter, union
+  }
+\tc_object_declare:nnn { Condition }
+  { condition, intervals, integers, integer-count, steps }
+  {  }
+\tc_command_new:nnn { SetDefineCondition }
+  {
+    id!, kind, sets, param, op, value, count, domain,
+    locale, on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Condition } { define }
+      { SetDefineCondition }
+      { kind, sets, param, op, value, count, domain }
+    \fastset_condition_define:
     \tc_object_commit:
   }
+\tc_command_new:nnn { SetSolveCondition }
+  {
+    id!, kind, sets, param, op, value, count, domain,
+    limit, locale, on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Condition } { solve }
+      { SetSolveCondition }
+      { kind, sets, param, op, value, count, domain }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n {  }
+        \tc_object_if_ok:T { \fastset_condition_define: }
+      }
+    \tc_object_if_ok:T { \fastset_condition_solve: }
+    \tc_object_commit:
+  }
+\tc_command_own:nn { SetDefineCondition }
+  {
+    kind, op, sets, param, value, count, domain
+  }
+\tc_command_own:nn { SetSolveCondition }
+  {
+    kind, op, sets, param, value, count, domain
+  }
+\tc_object_forms:nnn { Venn } {  }
+  {
+    { {counts} {counts} {universe,exact} }
+    { {sets} {sets} {universe} }
+  }
 \tc_object_declare:nnn { Venn }
-  { universe, union, neither, regions }
+  {
+    universe, union, neither, regions, min-inter, max-inter,
+    at-least, exactly, min-union, max-union, min-neither,
+    max-neither, steps
+   }
   { universe, neither, regions }
 \tc_command_new:nnn { SetDefineVenn }
-  { id!, sets!, universe, locale, on-error, preset }
+  {
+    id!, counts, sets, universe, exact, locale, on-error,
+    preset
+   }
   {
     \tc_object_begin:nnnn { Venn } { define }
-      { SetDefineVenn } { sets, universe }
+      { SetDefineVenn } { counts, sets, universe, exact }
     \fastset_venn_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { SetSolveVenn }
-  { id!, sets, universe, limit, locale, on-error, preset }
+  {
+    id!, counts, sets, universe, exact, limit, locale,
+    on-error, preset
+   }
   {
     \tc_object_begin:nnnn { Venn } { solve }
-      { SetSolveVenn } { sets, universe }
+      { SetSolveVenn } { counts, sets, universe, exact }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { sets }
+        \tc_object_require:n {  }
         \tc_object_if_ok:T { \fastset_venn_define: }
       }
     \tc_object_if_ok:T { \fastset_venn_solve: }
     \tc_object_commit:
   }
 \tc_command_new:nnn { SetDrawVenn }
+  {
+    id, counts, sets, universe, exact, highlight, fill,
+    show-values, labels?, theme, style, locale, on-error,
+    preset
+   }
+  {
+    \tc_object_draw:nnnnn { Venn } { SetDrawVenn }
+      { counts, sets, universe, exact }
+      {
+        \fastset_venn_define:
+        \tc_object_if_ok:T { \fastset_venn_solve: }
+      }
+      { \tc_draw_scope:n { \fastset_venn_draw: } }
+  }
+\tc_command_own:nn { SetDefineVenn }
+  {
+    counts, universe, sets
+  }
+\tc_command_own:nn { SetSolveVenn }
+  {
+    counts, universe, sets
+  }
+\tc_command_own:nn { SetDrawVenn }
+  {
+    counts, universe, sets
+  }
+\tc_object_declare:nnn { Hierarchy } { smallest } { smallest }
+\tc_command_new:nnn { SetDefineHierarchy }
+  { id!, samples!, locale, on-error, preset }
+  {
+    \tc_object_begin:nnnn { Hierarchy } { define }
+      { SetDefineHierarchy } { samples }
+    \fastset_hierarchy_define:
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { SetSolveHierarchy }
+  { id!, samples, limit, locale, on-error, preset }
+  {
+    \tc_object_begin:nnnn { Hierarchy } { solve }
+      { SetSolveHierarchy } { samples }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n { samples }
+        \tc_object_if_ok:T { \fastset_hierarchy_define: }
+      }
+    \tc_object_if_ok:T { \fastset_hierarchy_solve: }
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { SetDrawHierarchy }
   { id! , theme , style , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { Venn } { draw } { SetDrawVenn } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \fastset_venn_draw: } }
+    \tc_object_begin:nnnn { Hierarchy } { draw } { SetDrawHierarchy } { }
+    \tc_object_if_ok:T { \tc_draw_scope:n { \fastset_hierarchy_draw: } }
     \tc_object_commit:
+  }
+\tc_command_own:nn { SetDefineHierarchy }
+  {
+    samples
+  }
+\tc_command_own:nn { SetSolveHierarchy }
+  {
+    samples
+  }
+\tc_command_own:nn { SetDrawHierarchy }
+  {
+    samples
+  }
+\tc_object_forms:nnn { Logic } {  }
+  {
+    { {quantifier} {quantifier,domain,expr} {var} }
+    { {condition} {left,right,domain} {var} }
+    { {compare} {left,right} {vars} }
+    { {inference} {premises,conclusion} {vars} }
+    { {expression} {expr} {vars,form-of} }
+  }
+\tc_object_choices:nnn { Logic } { form-of }
+  {
+    simplified, negation, de-morgan, cnf, dnf, converse,
+    contrapositive, inverse
+  }
+\tc_object_choices:nnn { Logic } { quantifier }
+  {
+    forall, exists
+  }
+\tc_object_choices:nnn { Logic } { view }
+  {
+    truth-table
   }
 \tc_object_declare:nnn { Logic }
   {
     result, is-tautology, is-contradiction, is-equiv,
-    truth-values
+    is-valid, is-necessary, is-sufficient, truth-values,
+    negation, counterexample, subexpressions, true-count,
+    cnf, dnf, witness, condition-kind,
+    reverse-counterexample, steps
    }
-  {  }
+  { subexpressions }
 \tc_command_new:nnn { SetDefineLogic }
-  { id!, expr!, vars, locale, on-error, preset }
+  {
+    id!, expr, vars, form-of, left, right, premises,
+    conclusion, quantifier, var, domain, locale,
+    on-error, preset
+   }
   {
     \tc_object_begin:nnnn { Logic } { define }
-      { SetDefineLogic } { expr, vars }
+      { SetDefineLogic }
+      {
+        expr, vars, form-of, left, right, premises,
+        conclusion, quantifier, var, domain
+   }
     \fastset_logic_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { SetSolveLogic }
-  { id!, expr, vars, limit, locale, on-error, preset }
+  {
+    id!, expr, vars, form-of, left, right, premises,
+    conclusion, quantifier, var, domain, limit, locale,
+    on-error, preset
+   }
   {
     \tc_object_begin:nnnn { Logic } { solve }
-      { SetSolveLogic } { expr, vars }
+      { SetSolveLogic }
+      {
+        expr, vars, form-of, left, right, premises,
+        conclusion, quantifier, var, domain
+   }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { expr }
+        \tc_object_require:n {  }
         \tc_object_if_ok:T { \fastset_logic_define: }
       }
     \tc_object_if_ok:T { \fastset_logic_solve: }
     \tc_object_commit:
   }
+\tc_command_new:nnn { SetDrawLogic }
+  {
+    id, expr, vars, form-of, left, right, premises,
+    conclusion, quantifier, var, domain, view, labels?,
+    theme, style, locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Logic } { SetDrawLogic }
+      {
+        expr, vars, form-of, left, right, premises,
+        conclusion, quantifier, var, domain
+   }
+      {
+        \fastset_logic_define:
+        \tc_object_if_ok:T { \fastset_logic_solve: }
+      }
+      { \tc_draw_scope:n { \fastset_logic_draw: } }
+  }
+\tc_command_own:nn { SetDefineLogic }
+  {
+    form-of, quantifier, view, expr, vars, left, right, premises,
+    conclusion, domain
+  }
+\tc_command_own:nn { SetSolveLogic }
+  {
+    form-of, quantifier, view, expr, vars, left, right, premises,
+    conclusion, domain
+  }
+\tc_command_own:nn { SetDrawLogic }
+  {
+    form-of, quantifier, view, expr, vars, left, right, premises,
+    conclusion, domain
+  }
+\tc_object_forms:nnn { Karnaugh } {  }
+  {
+    { {minterms} {minterms} {vars} }
+    { {expression} {expr} {vars} }
+  }
 \tc_object_declare:nnn { Karnaugh }
-  { simplified, implicants, literal-count }
+  {
+    simplified, implicants, literal-count, minterms,
+    maxterms, groups, product-of-sums, steps
+   }
   { minterms, simplified }
 \tc_command_new:nnn { SetDefineKarnaugh }
-  { id!, minterms!, vars, locale, on-error, preset }
+  { id!, minterms, expr, vars, locale, on-error, preset }
   {
     \tc_object_begin:nnnn { Karnaugh } { define }
-      { SetDefineKarnaugh } { minterms, vars }
+      { SetDefineKarnaugh } { minterms, expr, vars }
     \fastset_karnaugh_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { SetSolveKarnaugh }
-  { id!, minterms, vars, limit, locale, on-error, preset }
+  {
+    id!, minterms, expr, vars, limit, locale, on-error,
+    preset
+   }
   {
     \tc_object_begin:nnnn { Karnaugh } { solve }
-      { SetSolveKarnaugh } { minterms, vars }
+      { SetSolveKarnaugh } { minterms, expr, vars }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { minterms }
+        \tc_object_require:n {  }
         \tc_object_if_ok:T { \fastset_karnaugh_define: }
       }
     \tc_object_if_ok:T { \fastset_karnaugh_solve: }
     \tc_object_commit:
   }
 \tc_command_new:nnn { SetDrawKarnaugh }
-  { id! , theme , style , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { Karnaugh } { draw } { SetDrawKarnaugh } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \fastset_karnaugh_draw: } }
-    \tc_object_commit:
+    id, minterms, expr, vars, highlight, labels?, theme,
+    style, locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Karnaugh } { SetDrawKarnaugh }
+      { minterms, expr, vars }
+      {
+        \fastset_karnaugh_define:
+        \tc_object_if_ok:T { \fastset_karnaugh_solve: }
+      }
+      { \tc_draw_scope:n { \fastset_karnaugh_draw: } }
+  }
+\tc_command_own:nn { SetDefineKarnaugh }
+  {
+    minterms, expr, vars
+  }
+\tc_command_own:nn { SetSolveKarnaugh }
+  {
+    minterms, expr, vars
+  }
+\tc_command_own:nn { SetDrawKarnaugh }
+  {
+    minterms, expr, vars
   }
 %</code>
 %    \end{macrocode}

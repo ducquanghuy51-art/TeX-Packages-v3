@@ -4,269 +4,632 @@
 %
 % \begin{documentation}
 %
-% \section{Venn: Venn diagrams and region counting}
+% \section{Counting with a Venn diagram}
 %
-% A |Venn| computes exact atomic region counts for 2 or 3 finite sets
-% using inclusion-exclusion (Mobius inversion over subsets).
-%
-% \begin{function}{\fastset_venn_define:}
-%   \begin{syntax}
-%     \cs{fastset_venn_define:}
-%   \end{syntax}
-%   Stores |sets| and optional |universe|. Not expandable.
-% \end{function}
-%
-% \begin{function}{\fastset_venn_solve:}
-%   \begin{syntax}
-%     \cs{fastset_venn_solve:}
-%   \end{syntax}
-%   Computes |universe|, |union|, |neither|, and |regions|.
-%   Not expandable.
-% \end{function}
+% The sets are numbered by the bits $1$, $2$ and $4$, so the number of a group
+% of sets is the sum of its bits. A table has the size of each intersection;
+% one of them can follow from the union or from the limits.
 %
 % \end{documentation}
 %
 % \begin{implementation}
 %
-% \section{Venn}
+% \section{Counting with a Venn diagram}
 %
 %    \begin{macrocode}
 %<*code>
 %<@@=fastset>
-\prop_new:N \l_@@_vn_cnt_prop
-\seq_new:N \l_@@_vn_nm_seq
-\seq_new:N \l_@@_vn_it_seq
-\seq_new:N \l_@@_vn_pt_seq
-\seq_new:N \l_@@_vn_mt_seq
-\seq_new:N \l_@@_vn_rg_seq
-\tl_new:N \l_@@_vn_sets_tl
-\tl_new:N \l_@@_vn_u_tl
-\tl_new:N \l_@@_vn_k_tl
-\tl_new:N \l_@@_vn_v_tl
-\tl_new:N \l_@@_vn_t_tl
-\int_new:N \l_@@_vn_n_int
-\int_new:N \l_@@_vn_m_int
-\int_new:N \l_@@_vn_r_int
-\int_new:N \l_@@_vn_s_int
-\int_new:N \l_@@_vn_val_int
-\int_new:N \l_@@_vn_un_int
-\int_new:N \l_@@_vn_u_int
-\int_new:N \l_@@_vn_b_int
-\bool_new:N \l_@@_vn_ok_bool
-\regex_const:Nn \c_@@_vn_item_regex
-  {
-    \A \s* ( [A-Za-z] [A-Za-z0-9\-]*
-      (?: \s* & \s* [A-Za-z] [A-Za-z0-9\-]* )* )
-    \s* : \s* ( \d+ ) \s* \Z
-  }
-\cs_new:Npn \@@_vn_pow:n #1
-  { \int_case:nn {#1} { { 1 } { 1 } { 2 } { 2 } { 3 } { 4 } } }
-\cs_new:Npn \@@_vn_bit:nn #1#2
-  {
-    \int_mod:nn
-      { \int_div_truncate:nn {#1} { \@@_vn_pow:n {#2} } } { 2 }
-  }
-\cs_new:Npn \@@_vn_pop:n #1
-  {
-    \int_eval:n
-      { \@@_vn_bit:nn {#1} { 1 } + \@@_vn_bit:nn {#1} { 2 }
-        + \@@_vn_bit:nn {#1} { 3 } }
-  }
-\cs_new:Npn \@@_vn_is_sub:nn #1#2
-  {
-    \bool_lazy_and_p:nn
-      {
-        \int_compare_p:n
-          { \@@_vn_bit:nn {#1} { 1 } >= \@@_vn_bit:nn {#2} { 1 } }
-      }
-      {
-        \bool_lazy_and_p:nn
-          {
-            \int_compare_p:n
-              { \@@_vn_bit:nn {#1} { 2 } >= \@@_vn_bit:nn {#2} { 2 } }
-          }
-          {
-            \int_compare_p:n
-              { \@@_vn_bit:nn {#1} { 3 } >= \@@_vn_bit:nn {#2} { 3 } }
-          }
-      }
-  }
-\cs_new_protected:Npn \@@_vn_fail:n #1
-  {
-    \bool_set_false:N \l_@@_vn_ok_bool
-    \tc_object_fail:nnn { bad-input } {#1} { sets }
-  }
-\cs_new_protected:Npn \@@_vn_key_of:n #1
-  {
-    \tl_clear:N \l_@@_vn_k_tl
-    \int_step_inline:nn { \l_@@_vn_n_int }
-      {
-        \int_compare:nNnT { \@@_vn_bit:nn {#1} {##1} } = { 1 }
-          {
-            \tl_if_empty:NF \l_@@_vn_k_tl
-              { \tl_put_right:Nn \l_@@_vn_k_tl { & } }
-            \tl_put_right:Ne \l_@@_vn_k_tl
-              { \seq_item:Nn \l_@@_vn_nm_seq {##1} }
-          }
-      }
-  }
-\cs_new_protected:Npn \@@_vn_parse:
-  {
-    \prop_clear:N \l_@@_vn_cnt_prop
-    \seq_clear:N \l_@@_vn_nm_seq
-    \seq_set_split:NnV \l_@@_vn_it_seq { , } \l_@@_vn_sets_tl
-    \seq_map_inline:Nn \l_@@_vn_it_seq
-      {
-        \tl_set:Ne \l_@@_vn_t_tl { \tl_trim_spaces:n {##1} }
-        \tl_if_blank:VF \l_@@_vn_t_tl
-          {
-            \regex_extract_once:NVNTF \c_@@_vn_item_regex
-              \l_@@_vn_t_tl \l_@@_vn_mt_seq
-              {
-                \tl_set:Ne \l_@@_vn_k_tl
-                  { \seq_item:Nn \l_@@_vn_mt_seq { 2 } }
-                \tl_set:Ne \l_@@_vn_v_tl
-                  { \seq_item:Nn \l_@@_vn_mt_seq { 3 } }
-                \seq_set_split:NnV \l_@@_vn_pt_seq { & } \l_@@_vn_k_tl
-                \tl_clear:N \l_@@_vn_k_tl
-                \seq_map_inline:Nn \l_@@_vn_pt_seq
-                  {
-                    \tl_set:Ne \l_@@_vn_t_tl { \tl_trim_spaces:n {####1} }
-                    \seq_if_in:NVF \l_@@_vn_nm_seq \l_@@_vn_t_tl
-                      { \seq_put_right:NV \l_@@_vn_nm_seq \l_@@_vn_t_tl }
-                  }
-              }
-              { \@@_vn_fail:n { bad-entry } }
-          }
-      }
-  }
-\cs_new_protected:Npn \@@_vn_store_counts:
-  {
-    \int_set:Nn \l_@@_vn_n_int { \seq_count:N \l_@@_vn_nm_seq }
-    \bool_if:nT
-      { \int_compare_p:n { \l_@@_vn_n_int < 2 }
-        || \int_compare_p:n { \l_@@_vn_n_int > 3 } }
-      { \@@_vn_fail:n { need-2-or-3-sets } }
-    \bool_if:NT \l_@@_vn_ok_bool
-      {
-        \seq_map_inline:Nn \l_@@_vn_it_seq
-          {
-            \tl_set:Ne \l_@@_vn_t_tl { \tl_trim_spaces:n {##1} }
-            \tl_if_blank:VF \l_@@_vn_t_tl
-              {
-                \regex_extract_once:NVNT \c_@@_vn_item_regex
-                  \l_@@_vn_t_tl \l_@@_vn_mt_seq
-                  {
-                    \tl_set:Ne \l_@@_vn_k_tl
-                      { \seq_item:Nn \l_@@_vn_mt_seq { 2 } }
-                    \tl_set:Ne \l_@@_vn_v_tl
-                      { \seq_item:Nn \l_@@_vn_mt_seq { 3 } }
-                    \seq_set_split:NnV \l_@@_vn_pt_seq { & }
-                      \l_@@_vn_k_tl
-                    \int_zero:N \l_@@_vn_b_int
-                    \seq_map_inline:Nn \l_@@_vn_pt_seq
-                      {
-                        \tl_set:Ne \l_@@_vn_t_tl
-                          { \tl_trim_spaces:n {####1} }
-                        \int_step_inline:nn { \l_@@_vn_n_int }
-                          {
-                            \str_if_eq:eeT
-                              { \seq_item:Nn \l_@@_vn_nm_seq {########1} }
-                              { \l_@@_vn_t_tl }
-                              {
-                                \int_compare:nNnT
-                                  { \@@_vn_bit:nn
-                                    { \l_@@_vn_b_int } {########1} } = { 0 }
-                                  {
-                                    \int_add:Nn \l_@@_vn_b_int
-                                      { \@@_vn_pow:n {########1} }
-                                  }
-                              }
-                          }
-                      }
-                    \prop_put:NeV \l_@@_vn_cnt_prop
-                      { \int_use:N \l_@@_vn_b_int } \l_@@_vn_v_tl
-                  }
-              }
-          }
-      }
-  }
-\cs_new_protected:Npn \@@_vn_compute:
-  {
-    \int_set:Nn \l_@@_vn_m_int
-      { \int_case:nn { \l_@@_vn_n_int } { { 2 } { 3 } { 3 } { 7 } } }
-    \seq_clear:N \l_@@_vn_rg_seq
-    \int_zero:N \l_@@_vn_un_int
-    \int_step_inline:nn { \l_@@_vn_m_int }
-      {
-        \int_set:Nn \l_@@_vn_r_int {##1}
-        \int_zero:N \l_@@_vn_val_int
-        \int_step_inline:nn { \l_@@_vn_m_int }
-          {
-            \int_set:Nn \l_@@_vn_s_int {####1}
-            \bool_if:nT
-              { \@@_vn_is_sub:nn { \l_@@_vn_s_int } { \l_@@_vn_r_int } }
-              {
-                \prop_get:NeNT \l_@@_vn_cnt_prop
-                  { \int_use:N \l_@@_vn_s_int } \l_@@_vn_v_tl
-                  {
-                    \int_compare:nNnTF
-                      { \int_mod:nn
-                        { \@@_vn_pop:n { \l_@@_vn_s_int }
-                          - \@@_vn_pop:n { \l_@@_vn_r_int } } { 2 } }
-                      = { 0 }
-                      { \int_add:Nn \l_@@_vn_val_int { \l_@@_vn_v_tl } }
-                      { \int_sub:Nn \l_@@_vn_val_int { \l_@@_vn_v_tl } }
-                  }
-              }
-          }
-        \int_compare:nNnTF { \l_@@_vn_val_int } < { 0 }
-          { \@@_vn_fail:n { negative-region } }
-          {
-            \int_add:Nn \l_@@_vn_un_int { \l_@@_vn_val_int }
-            \seq_put_right:Ne \l_@@_vn_rg_seq
-              { \int_use:N \l_@@_vn_val_int }
-          }
-      }
-  }
-\cs_new_protected:Npn \fastset_venn_define:
-  {
-    \tc_key_get:nN { sets } \l_@@_vn_sets_tl
-    \tl_if_blank:VTF \l_@@_vn_sets_tl
-      { \tc_object_fail:nnn { bad-input } { } { sets } }
-      { \tc_object_put:nV { sets } \l_@@_vn_sets_tl }
-    \tc_key_if_given:nT { universe }
-      {
-        \tc_key_get:nN { universe } \l_@@_vn_u_tl
-        \tc_object_put:nV { universe } \l_@@_vn_u_tl
-      }
-  }
+\seq_new:N \l_@@_vn_name_seq
+\seq_new:N \l_@@_vn_part_seq
+\seq_new:N \l_@@_vn_word_seq
+\prop_new:N \l_@@_vn_known_prop
+\tl_new:N \l_@@_vn_tl
+\tl_new:N \l_@@_vn_count_tl
+\tl_new:N \l_@@_vn_mark_tl
+\tl_new:N \l_@@_vn_sizes_tl
+\tl_new:N \l_@@_vn_zero_tl
+\seq_new:N \l_@@_vn_rest_seq
+\int_new:N \l_@@_vn_all_int
+\int_new:N \l_@@_vn_union_int
+\int_new:N \l_@@_vn_top_int
+\int_new:N \l_@@_vn_int
+\int_new:N \l_@@_vn_code_int
+\int_new:N \l_@@_vn_wide_int
+\int_new:N \l_@@_vn_low_int
+\int_new:N \l_@@_vn_high_int
+\int_new:N \l_@@_vn_ia_int
+\int_new:N \l_@@_vn_ib_int
+\int_new:N \l_@@_vn_ua_int
+\int_new:N \l_@@_vn_ub_int
+\int_new:N \l_@@_vn_rest_int
+\cs_new_protected:Npn \fastset_venn_define: { \tc_object_copy: }
 \cs_new_protected:Npn \fastset_venn_solve:
   {
-    \bool_set_true:N \l_@@_vn_ok_bool
-    \tl_set:Ne \l_@@_vn_sets_tl { \tc_object_item:n { sets } }
-    \@@_vn_parse:
-    \bool_if:NT \l_@@_vn_ok_bool { \@@_vn_store_counts: }
-    \bool_if:NT \l_@@_vn_ok_bool { \@@_vn_compute: }
-    \bool_if:NT \l_@@_vn_ok_bool
+    \bool_set_false:N \l_tc_x_decimal_bool
+    \bool_set_false:N \l_@@_space_bool
+    \str_set:Nn \l_@@_ex_kind_str { list }
+    \seq_clear:N \l_@@_step_seq
+    \seq_clear:N \l_@@_vn_name_seq
+    \prop_clear:N \l_@@_vn_known_prop
+    \int_set:Nn \l_@@_vn_all_int { -1 }
+    \int_set:Nn \l_@@_vn_union_int { -1 }
+    \int_zero:N \l_@@_vn_wide_int
+    \tc_x_put_none:n
       {
-        \tl_set:Ne \l_@@_vn_u_tl { \tc_object_item:n { universe } }
-        \tl_if_blank:VTF \l_@@_vn_u_tl
-          { \int_set_eq:NN \l_@@_vn_u_int \l_@@_vn_un_int }
-          { \int_set:Nn \l_@@_vn_u_int { \l_@@_vn_u_tl } }
-        \int_compare:nNnTF { \l_@@_vn_u_int } < { \l_@@_vn_un_int }
-          { \@@_vn_fail:n { universe-too-small } }
+        universe , union , neither , regions , at-least , exactly ,
+        min-inter , max-inter , min-union , max-union , min-neither ,
+        max-neither
+      }
+    \@@_if_key:nTF { counts } { \@@_vn_counts: } { \@@_vn_sets: }
+    \tc_object_if_ok:T { \@@_vn_solve: }
+  }
+\cs_new_protected:Npn \@@_vn_bad:
+  {
+    \@@_raw:nN { counts } \l_@@_part_tl
+    \tl_if_empty:NT \l_@@_part_tl { \@@_raw:nN { sets } \l_@@_part_tl }
+    \tc_object_bad:Vn \l_@@_part_tl { set-counts }
+  }
+%    \end{macrocode}
+%
+% \subsection{Reading the numbers}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_vn_counts:
+  {
+    \@@_raw:nN { universe } \l_@@_part_tl
+    \tl_if_empty:NF \l_@@_part_tl
+      {
+        \@@_whole:VnnN \l_@@_part_tl { 0 } { 99999999 } \l_@@_vn_all_int
+      }
+    \@@_raw:nN { counts } \l_@@_part_tl
+    \@@_split:VnN \l_@@_part_tl { , } \l_@@_vn_part_seq
+    \seq_map_inline:Nn \l_@@_vn_part_seq
+      { \tc_object_if_ok:T { \@@_vn_count:n {##1} } }
+    \tc_object_if_ok:T { \@@_vn_names: }
+  }
+\cs_new_protected:Npn \@@_vn_names:
+  {
+    \int_case:nnF { \seq_count:N \l_@@_vn_name_seq }
+      {
+        { 2 } { \int_set:Nn \l_@@_vn_top_int { 3 } }
+        { 3 } { \int_set:Nn \l_@@_vn_top_int { 7 } }
+      }
+      { \@@_vn_bad: }
+    \bool_lazy_and:nnT
+      { \int_compare_p:nNn \l_@@_vn_wide_int > { 0 } }
+      {
+        ! \int_compare_p:nNn \l_@@_vn_wide_int
+          = { \seq_count:N \l_@@_vn_name_seq }
+      }
+      { \@@_vn_bad: }
+    \str_if_eq:eeT { \tc_object_item:n { exact } } { true }
+      { \tc_object_if_ok:T { \@@_vn_exact: } }
+  }
+%    \end{macrocode}
+%
+% One entry: |A&B:3|, |A|\verb+|+|B:20| or |neither:5|.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_vn_count:n #1
+  {
+    \regex_extract_once:nnNTF { \A (.*) : ([^:]*) \Z } {#1}
+      \l_@@_vn_word_seq
+      {
+        \tl_set:Ne \l_@@_vn_tl { \seq_item:Nn \l_@@_vn_word_seq { 2 } }
+        \tl_set:Ne \l_@@_vn_count_tl { \seq_item:Nn \l_@@_vn_word_seq { 3 } }
+        \tl_trim_spaces:N \l_@@_vn_tl
+        \@@_whole:VnnN \l_@@_vn_count_tl { 0 } { 99999999 } \l_@@_vn_int
+        \tc_object_if_ok:T
           {
-            \tc_object_put:ne { universe }
-              { \int_use:N \l_@@_vn_u_int }
-            \tc_object_put:ne { union }
-              { \int_use:N \l_@@_vn_un_int }
-            \tc_object_put:ne { neither }
-              { \int_eval:n { \l_@@_vn_u_int - \l_@@_vn_un_int } }
-            \tc_object_put:ne { regions }
-              { \seq_use:Nn \l_@@_vn_rg_seq { , } }
+            \str_if_eq:VnTF \l_@@_vn_tl { neither }
+              {
+                \int_compare:nNnTF \l_@@_vn_all_int < { 0 }
+                  { \tc_object_bad:nn {#1} { set-counts } }
+                  { \@@_vn_union:n { \l_@@_vn_all_int - \l_@@_vn_int } }
+              }
+              { \@@_vn_group: }
           }
       }
+      { \tc_object_bad:nn {#1} { set-counts } }
+  }
+\cs_new_protected:Npn \@@_vn_union:n #1
+  {
+    \int_compare:nNnTF \l_@@_vn_union_int < { 0 }
+      { \int_set:Nn \l_@@_vn_union_int {#1} } { \@@_vn_bad: }
+    \int_compare:nNnT \l_@@_vn_union_int < { 0 } { \@@_vn_bad: }
+  }
+\cs_new_protected:Npn \@@_vn_group:
+  {
+    \tl_set:Nn \l_@@_vn_mark_tl { & }
+    \exp_args:NV \str_if_in:nnT \l_@@_vn_tl { | }
+      { \tl_set:Nn \l_@@_vn_mark_tl { | } }
+    \str_if_eq:VnTF \l_@@_vn_mark_tl { | }
+      { \seq_set_split:NnV \l_@@_vn_word_seq { | } \l_@@_vn_tl }
+      {
+        \exp_args:NNV \seq_set_split:NnV \l_@@_vn_word_seq
+          \c_ampersand_str \l_@@_vn_tl
+      }
+    \int_zero:N \l_@@_vn_code_int
+    \seq_map_inline:Nn \l_@@_vn_word_seq { \@@_vn_name:n {##1} }
+    \str_if_eq:VnTF \l_@@_vn_mark_tl { | }
+      {
+        \int_set:Nn \l_@@_vn_wide_int { \seq_count:N \l_@@_vn_word_seq }
+        \@@_vn_union:n { \l_@@_vn_int }
+      }
+      { \@@_vn_know:nn { \l_@@_vn_code_int } { \l_@@_vn_int } }
+  }
+\cs_new_protected:Npn \@@_vn_name:n #1
+  {
+    \regex_match:nnF { \A [A-Za-z][\w\.\-]* \Z } {#1}
+      { \tc_object_bad:nn {#1} { set-counts } }
+    \seq_if_in:NnF \l_@@_vn_name_seq {#1}
+      { \seq_put_right:Nn \l_@@_vn_name_seq {#1} }
+    \int_zero:N \l_tmpa_int
+    \seq_map_indexed_inline:Nn \l_@@_vn_name_seq
+      {
+        \str_if_eq:nnT {##2} {#1}
+          { \int_set:Nn \l_tmpa_int { \@@_vn_bit:n {##1} } }
+      }
+    \int_add:Nn \l_@@_vn_code_int \l_tmpa_int
+  }
+\cs_new:Npn \@@_vn_bit:n #1
+  { \int_case:nnF {#1} { { 1 } { 1 } { 2 } { 2 } { 3 } { 4 } } { 0 } }
+\cs_new_protected:Npn \@@_vn_know:nn #1#2
+  {
+    \prop_put:Nee \l_@@_vn_known_prop { \int_eval:n {#1} }
+      { \int_eval:n {#2} }
+  }
+\cs_generate_variant:Nn \prop_put:Nnn { Nee }
+%    \end{macrocode}
+%
+% The numbers given are those of the regions.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_vn_exact:
+  {
+    \int_compare:nNnF \l_@@_vn_union_int < { 0 } { \@@_vn_bad: }
+    \tl_clear:N \l_@@_vn_sizes_tl
+    \int_step_inline:nn { 7 }
+      {
+        \tl_put_right:Ne \l_@@_vn_sizes_tl
+          { { \int_eval:n { \@@_vn_above:n {##1} } } }
+      }
+    \int_step_inline:nn \l_@@_vn_top_int
+      { \@@_vn_know:nn {##1} { \tl_item:Nn \l_@@_vn_sizes_tl {##1} } }
+  }
+%    \end{macrocode}
+%
+% The size of the group |#1|, or $0$.
+%    \begin{macrocode}
+\cs_new:Npn \@@_vn_at:n #1
+  {
+    \prop_if_in:NnTF \l_@@_vn_known_prop {#1}
+      { \prop_item:Nn \l_@@_vn_known_prop {#1} } { 0 }
+  }
+%    \end{macrocode}
+%
+% The sum over all groups that have the sets of |#1|.
+%    \begin{macrocode}
+\cs_new:Npn \@@_vn_above:n #1
+  { \@@_vn_at:n {#1} \int_step_tokens:nn { 7 } { \@@_vn_above:nn {#1} } }
+\cs_new:Npn \@@_vn_above:nn #1#2
+  { \@@_vn_if_more:nnT {#1} {#2} { + \@@_vn_at:n {#2} } }
+\prg_new_conditional:Npnn \@@_vn_if_more:nn #1#2 { T }
+  {
+    \str_case:nnTF { #1#2 }
+      {
+        { 13 } { } { 15 } { } { 17 } { } { 23 } { } { 26 } { } { 27 } { }
+        { 45 } { } { 46 } { } { 47 } { } { 37 } { } { 57 } { } { 67 } { }
+      }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+%    \end{macrocode}
+%
+% \subsection{Reading sets}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_vn_sets:
+  {
+    \@@_read_sets:nN { sets } \l_@@_vn_part_seq
+    \seq_set_split:Nnn \l_@@_vn_name_seq { , } { A , B , C }
+    \int_case:nnF { \seq_count:N \l_@@_vn_part_seq }
+      {
+        { 2 }
+          {
+            \int_set:Nn \l_@@_vn_top_int { 3 }
+            \seq_pop_right:NN \l_@@_vn_name_seq \l_@@_vn_tl
+          }
+        { 3 } { \int_set:Nn \l_@@_vn_top_int { 7 } }
+      }
+      { \@@_fn_bad_count: }
+    \@@_put_names:N \l_@@_fn_text_seq
+    \seq_set_split:Nne \l_@@_vn_name_seq { , }
+      { \tc_object_item:n { _names } }
+    \tc_object_if_ok:T { \@@_vn_space: }
+    \tc_object_if_ok:T
+      {
+        \int_step_inline:nn \l_@@_vn_top_int
+          { \@@_vn_know:nn {##1} { \tl_count:e { \@@_vn_common:n {##1} } } }
+      }
+  }
+%    \end{macrocode}
+%
+% The elements that the sets of the group |#1| have in common.
+%    \begin{macrocode}
+\cs_new:Npn \@@_vn_common:n #1
+  {
+    \int_case:nn {#1}
+      {
+        { 1 } { \@@_vn_set:n { 1 } } { 2 } { \@@_vn_set:n { 2 } }
+        { 4 } { \@@_vn_set:n { 3 } }
+        { 3 } { \@@_vn_common:nn { 1 } { 2 } }
+        { 5 } { \@@_vn_common:nn { 1 } { 3 } }
+        { 6 } { \@@_vn_common:nn { 2 } { 3 } }
+        { 7 }
+          {
+            \exp_args:Nee \@@_list_in:nn { \@@_vn_common:nn { 1 } { 2 } }
+              { \@@_vn_set:n { 3 } }
+          }
+      }
+  }
+\cs_new:Npn \@@_vn_set:n #1 { \seq_item:Nn \l_@@_vn_part_seq {#1} }
+\cs_new:Npn \@@_vn_common:nn #1#2
+  {
+    \exp_args:Nee \@@_list_in:nn { \@@_vn_set:n {#1} } { \@@_vn_set:n {#2} }
+  }
+%    \end{macrocode}
+%
+% The whole is a number or a set that has every element.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_vn_space:
+  {
+    \@@_raw:nN { universe } \l_@@_part_tl
+    \tl_if_empty:NF \l_@@_part_tl
+      {
+        \regex_match:nVTF { \A \d+ \Z } \l_@@_part_tl
+          {
+            \@@_whole:VnnN \l_@@_part_tl { 0 } { 99999999 }
+              \l_@@_vn_all_int
+          }
+          {
+            \@@_listed_key:nN { universe } \l_@@_vn_tl
+            \seq_map_inline:Nn \l_@@_vn_part_seq
+              {
+                \tc_object_if_ok:T
+                  { \exp_args:NnV \@@_inside:nn {##1} \l_@@_vn_tl }
+              }
+            \int_set:Nn \l_@@_vn_all_int { \tl_count:N \l_@@_vn_tl }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Sizes of the regions}
+%    \begin{macrocode}
+\cs_new:Npn \@@_vn_region:n #1
+  {
+    \int_eval:n
+      {
+        \int_case:nn {#1}
+          {
+            { 1 } { \@@_vn_signed:nnnn { 1 } { 3 } { 5 } { 7 } }
+            { 2 } { \@@_vn_signed:nnnn { 2 } { 3 } { 6 } { 7 } }
+            { 4 } { \@@_vn_signed:nnnn { 4 } { 5 } { 6 } { 7 } }
+            { 3 } { \@@_vn_at:n { 3 } - \@@_vn_at:n { 7 } }
+            { 5 } { \@@_vn_at:n { 5 } - \@@_vn_at:n { 7 } }
+            { 6 } { \@@_vn_at:n { 6 } - \@@_vn_at:n { 7 } }
+            { 7 } { \@@_vn_at:n { 7 } }
+          }
+      }
+  }
+\cs_new:Npn \@@_vn_signed:nnnn #1#2#3#4
+  {
+    \@@_vn_at:n {#1} - \@@_vn_at:n {#2} - \@@_vn_at:n {#3} + \@@_vn_at:n {#4}
+  }
+\cs_new:Npn \@@_vn_total:
+  {
+    \int_eval:n
+      {
+        \@@_vn_signed:nnnn { 1 } { 3 } { 5 } { 7 } + \@@_vn_at:n { 2 }
+        + \@@_vn_at:n { 4 } - \@@_vn_at:n { 6 }
+      }
+  }
+\cs_new:Npn \@@_vn_many:n #1
+  {
+    \int_case:nnF {#1}
+      { { 1 } { 1 } { 2 } { 1 } { 4 } { 1 } { 7 } { 3 } } { 2 }
+  }
+\cs_new:Npn \@@_vn_text:n #1
+  {
+    \int_case:nn {#1}
+      {
+        { 1 } { \@@_vn_word:n { 1 } } { 2 } { \@@_vn_word:n { 2 } }
+        { 4 } { \@@_vn_word:n { 3 } }
+        { 3 } { \@@_vn_words:nn { 1 } { 2 } }
+        { 5 } { \@@_vn_words:nn { 1 } { 3 } }
+        { 6 } { \@@_vn_words:nn { 2 } { 3 } }
+        { 7 }
+          {
+            \@@_vn_words:nn { 1 } { 2 } ~ \c_ampersand_str \c_space_tl
+            \@@_vn_word:n { 3 }
+          }
+      }
+  }
+\cs_new:Npn \@@_vn_word:n #1 { \seq_item:Nn \l_@@_vn_name_seq {#1} }
+\cs_new:Npn \@@_vn_words:nn #1#2
+  { \@@_vn_word:n {#1} ~ \c_ampersand_str \c_space_tl \@@_vn_word:n {#2} }
+%    \end{macrocode}
+%
+% \subsection{Solving}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_vn_solve:
+  {
+    \seq_clear:N \l_@@_vn_rest_seq
+    \int_step_inline:nn \l_@@_vn_top_int
+      {
+        \prop_if_in:NnF \l_@@_vn_known_prop {##1}
+          { \seq_put_right:Nn \l_@@_vn_rest_seq {##1} }
+      }
+    \int_case:nnF { \seq_count:N \l_@@_vn_rest_seq }
+      { { 0 } { \@@_vn_all: } { 1 } { \@@_vn_one: } }
+      {
+        \bool_lazy_and:nnTF
+          {
+            \str_if_eq_p:ee { \seq_use:Nn \l_@@_vn_rest_seq { } } { 3567 }
+          }
+          { \int_compare_p:nNn \l_@@_vn_union_int < { 0 } }
+          { \@@_vn_singles: } { \@@_vn_bad: }
+      }
+    \tc_object_if_ok:T { \@@_put_steps: }
+  }
+%    \end{macrocode}
+%
+% Only the sizes of three sets are known.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_vn_singles:
+  {
+    \int_set:Nn \l_@@_vn_int
+      { \@@_vn_at:n { 1 } + \@@_vn_at:n { 2 } + \@@_vn_at:n { 4 } }
+    \int_set:Nn \l_@@_vn_ib_int
+      {
+        \int_min:nn { \@@_vn_at:n { 1 } }
+          { \int_min:nn { \@@_vn_at:n { 2 } } { \@@_vn_at:n { 4 } } }
+      }
+    \int_set:Nn \l_@@_vn_ua_int
+      {
+        \int_max:nn { \@@_vn_at:n { 1 } }
+          { \int_max:nn { \@@_vn_at:n { 2 } } { \@@_vn_at:n { 4 } } }
+      }
+    \int_zero:N \l_@@_vn_ia_int
+    \int_set_eq:NN \l_@@_vn_ub_int \l_@@_vn_int
+    \int_compare:nNnF \l_@@_vn_all_int < { 0 }
+      {
+        \int_compare:nNnT \l_@@_vn_ua_int > \l_@@_vn_all_int
+          { \@@_vn_bad: }
+        \int_set:Nn \l_@@_vn_ia_int
+          { \int_max:nn { 0 } { \l_@@_vn_int - 2 * \l_@@_vn_all_int } }
+        \int_set:Nn \l_@@_vn_ub_int
+          { \int_min:nn \l_@@_vn_all_int \l_@@_vn_int }
+      }
+    \@@_step:n
+      {
+        \int_use:N \l_@@_vn_ia_int \c_space_tl <= ~ \@@_vn_text:n { 7 } ~ <= ~
+        \int_use:N \l_@@_vn_ib_int
+      }
+    \@@_step:n
+      {
+        \int_use:N \l_@@_vn_ua_int \c_space_tl <= ~ union ~ <= ~
+        \int_use:N \l_@@_vn_ub_int
+      }
+    \@@_vn_put_ends:
+  }
+%    \end{macrocode}
+%
+% One size is missing. Every region grows or falls by one with it, so each
+% region and the whole give it a limit.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_vn_one:
+  {
+    \int_set:Nn \l_@@_vn_rest_int { \seq_item:Nn \l_@@_vn_rest_seq { 1 } }
+    \int_zero:N \l_@@_vn_low_int
+    \int_set_eq:NN \l_@@_vn_high_int \c_max_int
+    \@@_vn_know:nn \l_@@_vn_rest_int { 0 }
+    \tl_set:Ne \l_@@_vn_zero_tl { \@@_vn_regions: { \@@_vn_total: } }
+    \@@_vn_know:nn \l_@@_vn_rest_int { 1 }
+    \int_step_inline:nn \l_@@_vn_top_int
+      {
+        \@@_vn_limit:ee { \tl_item:Nn \l_@@_vn_zero_tl {##1} }
+          { \@@_vn_region:n {##1} }
+      }
+    \@@_vn_limit_all:ee { \tl_item:Nn \l_@@_vn_zero_tl { -1 } }
+      { \@@_vn_total: }
+    \bool_lazy_or:nnTF
+      { \int_compare_p:nNn \l_@@_vn_low_int > \l_@@_vn_high_int }
+      { \int_compare_p:nNn \l_@@_vn_high_int = \c_max_int }
+      { \@@_vn_bad: } { \@@_vn_found: }
+  }
+\cs_new:Npn \@@_vn_regions:
+  { \int_step_function:nN \l_@@_vn_top_int \@@_vn_braced:n }
+\cs_new:Npn \@@_vn_braced:n #1 { { \@@_vn_region:n {#1} } }
+%    \end{macrocode}
+%
+% A size |#1| for the number $0$ and |#2| for the number $1$ is at least 0.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_vn_limit:nn #1#2
+  {
+    \int_case:nnF { #2 - (#1) }
+      {
+        { 1 }
+          {
+            \int_set:Nn \l_@@_vn_low_int
+              { \int_max:nn \l_@@_vn_low_int { 0 - (#1) } }
+          }
+        { -1 }
+          {
+            \int_set:Nn \l_@@_vn_high_int
+              { \int_min:nn \l_@@_vn_high_int {#1} }
+          }
+      }
+      { \int_compare:nNnT {#1} < { 0 } { \@@_vn_bad: } }
+  }
+\cs_generate_variant:Nn \@@_vn_limit:nn { ee }
+%    \end{macrocode}
+%
+% The union is at most the whole, or the number that is given.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_vn_limit_all:nn #1#2
+  {
+    \int_compare:nNnTF \l_@@_vn_union_int < { 0 }
+      {
+        \int_compare:nNnF \l_@@_vn_all_int < { 0 }
+          {
+            \@@_vn_limit:ee { \int_eval:n { \l_@@_vn_all_int - (#1) } }
+              { \int_eval:n { \l_@@_vn_all_int - (#2) } }
+          }
+      }
+      {
+        \int_set:Nn \l_@@_vn_int
+          { ( \l_@@_vn_union_int - (#1) ) * ( #2 - (#1) ) }
+        \int_set:Nn \l_@@_vn_low_int
+          { \int_max:nn \l_@@_vn_low_int \l_@@_vn_int }
+        \int_set:Nn \l_@@_vn_high_int
+          { \int_min:nn \l_@@_vn_high_int \l_@@_vn_int }
+      }
+  }
+\cs_generate_variant:Nn \@@_vn_limit_all:nn { ee }
+\cs_new_protected:Npn \@@_vn_found:
+  {
+    \int_compare:nNnTF \l_@@_vn_low_int = \l_@@_vn_high_int
+      {
+        \@@_step:n
+          {
+            \@@_vn_text:n \l_@@_vn_rest_int \c_space_tl = ~
+            \int_use:N \l_@@_vn_low_int
+          }
+        \@@_vn_know:nn \l_@@_vn_rest_int \l_@@_vn_low_int
+        \@@_vn_all:
+      }
+      {
+        \@@_vn_know:nn \l_@@_vn_rest_int \l_@@_vn_low_int
+        \int_set:Nn \l_@@_vn_ia_int
+          { \@@_vn_at:e { \int_use:N \l_@@_vn_top_int } }
+        \int_set:Nn \l_@@_vn_ua_int { \@@_vn_total: }
+        \@@_vn_know:nn \l_@@_vn_rest_int \l_@@_vn_high_int
+        \int_set:Nn \l_@@_vn_ib_int
+          { \@@_vn_at:e { \int_use:N \l_@@_vn_top_int } }
+        \int_set:Nn \l_@@_vn_ub_int { \@@_vn_total: }
+        \int_compare:nNnT \l_@@_vn_ua_int > \l_@@_vn_ub_int
+          {
+            \int_set_eq:NN \l_@@_vn_int \l_@@_vn_ua_int
+            \int_set_eq:NN \l_@@_vn_ua_int \l_@@_vn_ub_int
+            \int_set_eq:NN \l_@@_vn_ub_int \l_@@_vn_int
+          }
+        \@@_step:n
+          {
+            \int_use:N \l_@@_vn_low_int \c_space_tl <= ~
+            \@@_vn_text:n \l_@@_vn_rest_int \c_space_tl <= ~
+            \int_use:N \l_@@_vn_high_int
+          }
+        \@@_vn_put_ends:
+      }
+  }
+\cs_generate_variant:Nn \@@_vn_at:n { e }
+%    \end{macrocode}
+%
+% \subsection{Results}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_vn_put_ends:
+  {
+    \tc_object_put:ne { min-inter } { \int_use:N \l_@@_vn_ia_int }
+    \tc_object_put:ne { max-inter } { \int_use:N \l_@@_vn_ib_int }
+    \tc_object_put:ne { min-union } { \int_use:N \l_@@_vn_ua_int }
+    \tc_object_put:ne { max-union } { \int_use:N \l_@@_vn_ub_int }
+    \int_compare:nNnF \l_@@_vn_all_int < { 0 }
+      {
+        \tc_object_put:ne { universe } { \int_use:N \l_@@_vn_all_int }
+        \tc_object_put:ne { min-neither }
+          { \int_eval:n { \l_@@_vn_all_int - \l_@@_vn_ub_int } }
+        \tc_object_put:ne { max-neither }
+          { \int_eval:n { \l_@@_vn_all_int - \l_@@_vn_ua_int } }
+      }
+    \tc_object_put:ne { _names } { \seq_use:Nn \l_@@_vn_name_seq { , } }
+  }
+\cs_new_protected:Npn \@@_vn_all:
+  {
+    \int_set:Nn \l_@@_vn_int { \@@_vn_total: }
+    \int_step_inline:nn \l_@@_vn_top_int
+      {
+        \int_compare:nNnT { \@@_vn_region:n {##1} } < { 0 } { \@@_vn_bad: }
+      }
+    \bool_lazy_or:nnT
+      {
+        \bool_lazy_and_p:nn { ! \int_compare_p:nNn \l_@@_vn_union_int < { 0 } }
+          { ! \int_compare_p:nNn \l_@@_vn_union_int = \l_@@_vn_int }
+      }
+      {
+        \bool_lazy_and_p:nn { ! \int_compare_p:nNn \l_@@_vn_all_int < { 0 } }
+          { \int_compare_p:nNn \l_@@_vn_all_int < \l_@@_vn_int }
+      }
+      { \@@_vn_bad: }
+    \tc_object_if_ok:T { \@@_vn_all_put: }
+  }
+\cs_new_protected:Npn \@@_vn_all_put:
+  {
+    \@@_step:n
+      {
+        union ~ = ~ \@@_vn_at:n { 1 } ~ + ~ \@@_vn_at:n { 2 }
+        \int_compare:nNnTF \l_@@_vn_top_int = { 7 }
+          {
+            \c_space_tl + ~ \@@_vn_at:n { 4 } ~ - ~ \@@_vn_at:n { 3 }
+            \c_space_tl - ~ \@@_vn_at:n { 5 } ~ - ~ \@@_vn_at:n { 6 }
+            \c_space_tl + ~ \@@_vn_at:n { 7 }
+          }
+          { \c_space_tl - ~ \@@_vn_at:n { 3 } }
+        \c_space_tl = ~ \int_use:N \l_@@_vn_int
+      }
+    \int_compare:nNnTF \l_@@_vn_all_int < { 0 }
+      { \int_set_eq:NN \l_@@_vn_all_int \l_@@_vn_int }
+      {
+        \@@_step:n
+          {
+            neither ~ = ~ \int_use:N \l_@@_vn_all_int \c_space_tl - ~
+            \int_use:N \l_@@_vn_int \c_space_tl = ~
+            \int_eval:n { \l_@@_vn_all_int - \l_@@_vn_int }
+          }
+      }
+    \tc_object_put:ne { union } { \int_use:N \l_@@_vn_int }
+    \tc_object_put:ne { neither }
+      { \int_eval:n { \l_@@_vn_all_int - \l_@@_vn_int } }
+    \seq_clear:N \l_@@_vn_word_seq
+    \int_step_inline:nn \l_@@_vn_top_int
+      { \seq_put_right:Ne \l_@@_vn_word_seq { \@@_vn_region:n {##1} } }
+    \@@_put_texts:nNn { regions } \l_@@_vn_word_seq { }
+    \@@_vn_put_many:
+    \int_set:Nn \l_@@_vn_ia_int { \@@_vn_at:e { \int_use:N \l_@@_vn_top_int } }
+    \int_set_eq:NN \l_@@_vn_ib_int \l_@@_vn_ia_int
+    \int_set_eq:NN \l_@@_vn_ua_int \l_@@_vn_int
+    \int_set_eq:NN \l_@@_vn_ub_int \l_@@_vn_int
+    \@@_vn_put_ends:
+  }
+%    \end{macrocode}
+%
+% The numbers in exactly, and in at least, one, two or three sets.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_vn_put_many:
+  {
+    \seq_clear:N \l_@@_vn_word_seq
+    \seq_clear:N \l_@@_vn_rest_seq
+    \int_set_eq:NN \l_@@_vn_high_int \l_@@_vn_int
+    \int_step_inline:nn { \seq_count:N \l_@@_vn_name_seq }
+      {
+        \int_zero:N \l_@@_vn_low_int
+        \int_step_inline:nn \l_@@_vn_top_int
+          {
+            \int_compare:nNnT { \@@_vn_many:n {####1} } = {##1}
+              { \int_add:Nn \l_@@_vn_low_int { \@@_vn_region:n {####1} } }
+          }
+        \seq_put_right:Ne \l_@@_vn_word_seq { \int_use:N \l_@@_vn_low_int }
+        \seq_put_right:Ne \l_@@_vn_rest_seq { \int_use:N \l_@@_vn_high_int }
+        \int_sub:Nn \l_@@_vn_high_int \l_@@_vn_low_int
+      }
+    \@@_put_texts:nNn { exactly } \l_@@_vn_word_seq { }
+    \@@_put_texts:nNn { at-least } \l_@@_vn_rest_seq { }
   }
 %</code>
 %    \end{macrocode}

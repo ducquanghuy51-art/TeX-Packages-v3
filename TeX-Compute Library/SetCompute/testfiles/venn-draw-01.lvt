@@ -1,4 +1,4 @@
-% T1: Venn draw; messages raised here: not-solved
+% T1: Venn draw; messages raised here: not-solved, bad-input
 \input{regression-test.tex}
 \documentclass{article}
 \ExplSyntaxOn
@@ -12,15 +12,35 @@
 \SetSetup{ locale = en }
 \begin{document}
 \START
-\TEST{venn-draw-basic}{
+\SetSolveVenn{ id = a, counts = {A:10, B:8, A&B:3}, universe = 20 }
+\SetSolveVenn{ id = b, counts = {A:18, B:14, C:12, A&B:6, A&C:5, B&C:4, A&B&C:2}, universe = 40 }
+\SetSolveVenn{ id = c, counts = {A:10, B:7, A&B:0}, universe = 20 }
+\SetSolveVenn{ id = d, counts = {A:8, B:20, A&B:8}, universe = 30 }
+\SetSolveVenn{ id = e, counts = {A:15, B:12}, universe = 20 }
+\TEST{venn-draw-two}{
   \par
-  \SetSolveVenn{id=v1, sets={A:10, B:8, A&B:3}, universe=20}
-  \SetDrawVenn{ id = v1 }
+  \SetDrawVenn{ id = a }
+  \par
+  \SetDrawVenn{ id = c }
+  \par
+  \SetDrawVenn{ id = d }
+  \par
+  \SetDrawVenn{ id = e }
   \par
 }
-\TEST{venn-draw-not-solved}{
+\TEST{venn-draw-more}{
+  \par
+  \SetDrawVenn{ id = b, highlight = {(A | B) - C}, labels = {T, L, H} }
+  \par
+  \SetDrawVenn{ id = b, highlight = neither, show-values = false }
+  \par
+  \SetDrawVenn{ id = a, fill = true }
+  \par
+}
+\TEST{venn-draw-bad}{
   \SetSetup{ on-error = warning }
-  \SetDefineVenn{id = p2, sets={A:10, B:8, A&B:3}, universe=20}
-  \SetDrawVenn{ id = p2 }
+  \SetDrawVenn{ id = a, highlight = {A | Z} }
+  \SetDefineVenn{ id = n1, counts = {A:1, B:1, A&B:1} }
+  \SetDrawVenn{ id = n1 }
 }
 \END

@@ -1,0 +1,56 @@
+% \iffalse meta-comment
+% Part of fastset. Typeset through fastset.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Kinds of numbers}
+%
+% The smallest of the sets of whole numbers, integers, fractions and real
+% numbers that has a number.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Kinds of numbers}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastset>
+\seq_new:N \l_@@_hi_part_seq
+\seq_new:N \l_@@_hi_place_seq
+\tl_new:N \l_@@_hi_tl
+\cs_new_protected:Npn \fastset_hierarchy_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fastset_hierarchy_solve:
+  {
+    \bool_set_false:N \l_tc_x_decimal_bool
+    \@@_raw:nN { samples } \l_@@_part_tl
+    \@@_split:VnN \l_@@_part_tl { , } \l_@@_hi_part_seq
+    \seq_clear:N \l_@@_hi_place_seq
+    \seq_map_inline:Nn \l_@@_hi_part_seq
+      {
+        \@@_number:nN {##1} \l_@@_hi_tl
+        \exp_args:Ne \@@_if_endless:nT { \tc_x_fp:V \l_@@_hi_tl }
+          { \tc_object_bad:nn {##1} { set-number } }
+        \seq_put_right:Ne \l_@@_hi_place_seq
+          { \exp_last_unbraced:NV \@@_hi_place:nnn \l_@@_hi_tl }
+      }
+    \tc_object_if_ok:T
+      { \@@_put_texts:nNn { smallest } \l_@@_hi_place_seq { none } }
+  }
+\cs_new:Npn \@@_hi_place:nnn #1#2#3
+  {
+    \str_if_eq:nnTF {#1} { n }
+      {
+        \str_if_eq:nnTF {#3} { 1 }
+          { \int_compare:nNnTF { \tc_x_sign:n { {#1} {#2} {#3} } } < { 0 }
+              { Z } { N } }
+          { Q }
+      }
+      { R }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

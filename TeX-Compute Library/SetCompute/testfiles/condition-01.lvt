@@ -1,0 +1,65 @@
+% T1: Condition; messages raised here: bad-input, no-form
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage{fastset}
+\SetSetup{ locale = en }
+\begin{document}
+\START
+\TEST{condition-fields}{
+  \SetSolveCondition{ id = s1, kind = subset, sets = {[m-1, m+3], [0, 10]}, param = m }
+  \TYPE{condition=\SetVal{s1.condition}}
+  \TYPE{intervals=\SetVal{s1.intervals}}
+  \TYPE{integers=\SetVal{s1.integers}}
+  \TYPE{integer-count=\SetVal{s1.integer-count}}
+  \TYPE{steps=\SetVal{s1.steps}}
+  \SetSolveCondition{ id = s2, kind = integer-count, sets = {[m, m+4], [0, 5]}, count = 3, param = m }
+  \TYPE{condition=\SetVal{s2.condition}}
+  \TYPE{intervals=\SetVal{s2.intervals}}
+  \TYPE{integers=\SetVal{s2.integers}}
+  \TYPE{integer-count=\SetVal{s2.integer-count}}
+  \TYPE{steps=\SetVal{s2.steps}}
+}
+\TEST{condition-more}{
+  \SetSolveCondition{ id = s3, kind = disjoint, sets = {[m-1, m+3], [0, 5]}, param = m }
+  \TYPE{condition=\SetVal{s3.condition}}
+  \TYPE{intervals=\SetVal{s3.intervals}}
+  \TYPE{integers=\SetVal{s3.integers}}
+  \SetSolveCondition{ id = s4, kind = nonempty, sets = {(2m-1, m+3)}, param = m }
+  \TYPE{condition=\SetVal{s4.condition}}
+  \TYPE{steps=\SetVal{s4.steps}}
+  \SetSolveCondition{ id = s5, kind = equal, sets = {[m, 2m+1], [3, 7]}, param = m }
+  \TYPE{condition=\SetVal{s5.condition}}
+  \SetSolveCondition{ id = s6, kind = equal, sets = {[m, 2m], [3, 7]}, param = m }
+  \TYPE{condition=\SetVal{s6.condition}}
+  \TYPE{intervals=\SetVal{s6.intervals}}
+  \SetSolveCondition{ id = s7, kind = meets, sets = {[m, m+2], (1, 4)}, param = m, domain = {[0, 10]} }
+  \TYPE{condition=\SetVal{s7.condition}}
+  \TYPE{integers=\SetVal{s7.integers}}
+  \SetSolveCondition{ id = s8, kind = interval, sets = {[m, m+2], (1, 4)}, op = union, param = m }
+  \TYPE{condition=\SetVal{s8.condition}}
+  \SetSolveCondition{ id = s9, kind = length, sets = {[m, m+4], [0, 5]}, value = 3, param = m }
+  \TYPE{condition=\SetVal{s9.condition}}
+  \TYPE{steps=\SetVal{s9.steps}}
+  \SetSolveCondition{ id = s10, kind = subset, sets = {[a/2, a], [1, 4]}, param = a }
+  \TYPE{condition=\SetVal{s10.condition}}
+}
+\TEST{condition-define}{
+  \SetDefineCondition{ id = d1, kind = nonempty, sets = {[2m-1, m+3]}, param = m }
+  \SetSolveCondition{ id = d1 }
+  \TYPE{condition=\SetVal{d1.condition}}
+  \TYPE{intervals=\SetVal{d1.intervals}}
+  \TYPE{integers=\SetVal{d1.integers}}
+}
+\TEST{condition-bad}{
+  \SetSetup{ on-error = warning }
+  \SetSolveCondition{ id = b1, kind = subset, sets = {[m^2, 5], [0, 9]}, param = m }
+  \SetSolveCondition{ id = b2, kind = subset, sets = {[m, 5]}, param = m }
+  \SetSolveCondition{ id = b3, kind = other, sets = {[m, 5]} }
+  \SetSolveCondition{ id = b4, kind = length, sets = {[m, 5]}, param = m }
+  \SetSolveCondition{ id = b5, kind = subset, sets = {[0, 1], [0, 9]}, param = m }
+}
+\END

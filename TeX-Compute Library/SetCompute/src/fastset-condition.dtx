@@ -1,0 +1,409 @@
+% \iffalse meta-comment
+% Part of fastset. Typeset through fastset.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Conditions on a parameter}
+%
+% The ends of the intervals are $am+b$. The answer can change only where two
+% ends meet, and for whole numbers where an end is a whole number. The sets
+% are written again for each of these values and for one value between them.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Conditions on a parameter}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastset>
+\tl_new:N \l_@@_cn_domain_tl
+\tl_new:N \l_@@_cn_text_tl
+\tl_new:N \l_@@_cn_a_tl
+\tl_new:N \l_@@_cn_b_tl
+\tl_new:N \l_@@_cn_c_tl
+\tl_new:N \l_@@_cn_goal_tl
+\tl_new:N \l_@@_cn_low_tl
+\tl_new:N \l_@@_cn_high_tl
+\tl_new:N \l_@@_cn_tl
+\str_new:N \l_@@_cn_kind_str
+\str_new:N \l_@@_cn_op_str
+\str_new:N \l_@@_cn_param_str
+\seq_new:N \l_@@_cn_set_seq
+\seq_new:N \l_@@_cn_line_seq
+\seq_new:N \l_@@_cn_spot_seq
+\seq_new:N \l_@@_cn_zero_seq
+\seq_new:N \l_@@_cn_one_seq
+\seq_new:N \l_@@_cn_two_seq
+\seq_new:N \l_@@_cn_five_seq
+\seq_new:N \l_@@_cn_turn_seq
+\bool_new:N \l_@@_cn_bool
+\int_new:N \l_@@_cn_count_int
+\cs_new_protected:Npn \fastset_condition_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fastset_condition_solve:
+  {
+    \bool_set_false:N \l_tc_x_decimal_bool
+    \seq_clear:N \l_@@_step_seq
+    \str_set:Nn \l_@@_ex_kind_str { real }
+    \tc_x_put_none:n { integers }
+    \@@_cn_read:
+    \tc_object_if_ok:T { \@@_cn_ends: }
+    \tc_object_if_ok:T { \@@_cn_goal: }
+    \tc_object_if_ok:T { \@@_cn_turns: }
+    \tc_object_if_ok:T { \@@_cn_scan: }
+    \tc_object_if_ok:T { \@@_cn_put: }
+  }
+\cs_new_protected:Npn \@@_cn_read:
+  {
+    \str_set:Ne \l_@@_cn_kind_str { \tc_object_item:n { kind } }
+    \str_set:Ne \l_@@_cn_op_str { \tc_object_item:n { op } }
+    \str_if_empty:NT \l_@@_cn_op_str { \str_set:Nn \l_@@_cn_op_str { inter } }
+    \@@_letter:nN { param } \l_@@_part_tl
+    \str_set:NV \l_@@_cn_param_str \l_@@_part_tl
+    \@@_domain:N \l_@@_cn_domain_tl
+    \@@_raw:nN { sets } \l_@@_part_tl
+    \@@_split:VnN \l_@@_part_tl { , } \l_@@_cn_set_seq
+    \int_set:Nn \l_@@_cn_count_int { \seq_count:N \l_@@_cn_set_seq }
+    \bool_lazy_or:nnT
+      { \int_compare_p:nNn \l_@@_cn_count_int > { 2 } }
+      {
+        \bool_lazy_and_p:nn { \int_compare_p:nNn \l_@@_cn_count_int < { 2 } }
+          { \@@_cn_if_two_p: }
+      }
+      { \tc_object_bad:Vn \l_@@_part_tl { set-count } }
+    \@@_cn_mark:
+  }
+\prg_new_conditional:Npnn \@@_cn_if_two: { p }
+  {
+    \str_case:VnTF \l_@@_cn_kind_str
+      { { subset } { } { disjoint } { } { equal } { } { meets } { } }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+%    \end{macrocode}
+%
+% The letter of the parameter gives way to a mark that no text has.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_cn_mark:
+  {
+    \seq_clear:N \l_@@_cn_line_seq
+    \seq_map_inline:Nn \l_@@_cn_set_seq
+      {
+        \tl_set:Nn \l_@@_cn_text_tl {##1}
+        \prg_replicate:nn { 2 }
+          {
+            \regex_replace_all:nnN
+              {
+                ( \A | [^A-Za-z] ) \u{l_@@_cn_param_str} ( [^A-Za-z] | \Z )
+              }
+              { \1 @ \2 } \l_@@_cn_text_tl
+          }
+        \regex_replace_all:nnN { ( [0-9\)] ) \s* @ } { \1 * @ }
+          \l_@@_cn_text_tl
+        \seq_put_right:NV \l_@@_cn_line_seq \l_@@_cn_text_tl
+      }
+    \seq_set_eq:NN \l_@@_cn_set_seq \l_@@_cn_line_seq
+  }
+%    \end{macrocode}
+%
+% The set |#1| for the value |#2|, a text.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_cn_at:nnN #1#2#3
+  {
+    \tl_set:Ne \l_@@_cn_text_tl { \seq_item:Nn \l_@@_cn_set_seq {#1} }
+    \tl_replace_all:Nen \l_@@_cn_text_tl { \tl_to_str:n { @ } } { (#2) }
+    \@@_expression:VnN \l_@@_cn_text_tl { real } #3
+  }
+\cs_generate_variant:Nn \tl_replace_all:Nnn { Ne }
+%    \end{macrocode}
+%
+% \subsection{Ends}
+% An end is linear if its values at $0$, $1$, $2$ and $5$ say so.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_cn_ends:
+  {
+    \clist_map_inline:nn { { 0 } { zero } , { 1 } { one } , { 2 } { two } ,
+        { 5 } { five } }
+      { \@@_cn_ends:nn ##1 }
+    \seq_clear:N \l_@@_step_seq
+    \seq_clear:N \l_@@_cn_line_seq
+    \int_step_inline:nn { \seq_count:N \l_@@_cn_zero_seq }
+      { \tc_object_if_ok:T { \@@_cn_line:n {##1} } }
+    \seq_if_empty:NT \l_@@_cn_line_seq { \@@_cn_bad_ends: }
+  }
+\cs_new_protected:Npn \@@_cn_ends:nn #1#2
+  {
+    \seq_clear:N \l_@@_end_seq
+    \int_step_inline:nn \l_@@_cn_count_int
+      { \@@_cn_at:nnN {##1} {#1} \l_@@_cn_a_tl }
+    \seq_set_eq:cN { l_@@_cn_ #2 _seq } \l_@@_end_seq
+  }
+\cs_new_protected:Npn \@@_cn_bad_ends:
+  {
+    \@@_raw:nN { sets } \l_@@_part_tl
+    \tc_object_bad:Vn \l_@@_part_tl { set-linear }
+  }
+\cs_new_protected:Npn \@@_cn_line:n #1
+  {
+    \tl_set:Ne \l_@@_cn_b_tl { \seq_item:Nn \l_@@_cn_zero_seq {#1} }
+    \tl_set:Ne \l_@@_cn_a_tl
+      {
+        \tc_x_sub:nn { \seq_item:Nn \l_@@_cn_one_seq {#1} } \l_@@_cn_b_tl
+      }
+    \bool_lazy_all:nTF
+      {
+        { \str_if_eq_p:ee { \tl_head:N \l_@@_cn_a_tl } { n } }
+        { \str_if_eq_p:ee { \tl_head:N \l_@@_cn_b_tl } { n } }
+        { \@@_cn_if_line_p:nn { 2 } { \seq_item:Nn \l_@@_cn_two_seq {#1} } }
+        { \@@_cn_if_line_p:nn { 5 } { \seq_item:Nn \l_@@_cn_five_seq {#1} } }
+      }
+      {
+        \seq_put_right:Ne \l_@@_cn_line_seq
+          { { \exp_not:V \l_@@_cn_a_tl } { \exp_not:V \l_@@_cn_b_tl } }
+      }
+      { \@@_cn_bad_ends: }
+  }
+\prg_new_conditional:Npnn \@@_cn_if_line:nn #1#2 { p }
+  {
+    \str_if_eq:eeTF {#2}
+      {
+        \tc_x_add:nn { \tc_x_mul:nn { {n}{#1}{1} } \l_@@_cn_a_tl }
+          \l_@@_cn_b_tl
+      }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+%    \end{macrocode}
+%
+% The length is a broken line: on each part two values give the place
+% where it is the wanted one.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_cn_turns_length:
+  {
+    \seq_set_eq:NN \l_@@_cn_spot_seq \l_@@_point_seq
+    \seq_set_eq:NN \l_@@_cn_turn_seq \l_@@_point_seq
+    \seq_if_empty:NTF \l_@@_cn_spot_seq
+      { \seq_set_from_clist:Nn \l_@@_cn_spot_seq { {{n}{0}{1}} , {{n}{1}{1}} } }
+      {
+        \seq_put_left:Ne \l_@@_cn_spot_seq
+          { \tc_x_sub:nn { \seq_item:Nn \l_@@_point_seq { 1 } } { {n}{1}{1} } }
+        \seq_put_right:Ne \l_@@_cn_spot_seq
+          { \tc_x_add:nn { \seq_item:Nn \l_@@_point_seq { -1 } } { {n}{1}{1} } }
+      }
+    \int_step_inline:nn { \seq_count:N \l_@@_cn_spot_seq - 1 }
+      {
+        \exp_args:Nee \@@_cn_part:nn { \seq_item:Nn \l_@@_cn_spot_seq {##1} }
+          { \seq_item:Nn \l_@@_cn_spot_seq { ##1 + 1 } }
+      }
+    \seq_set_eq:NN \l_@@_point_seq \l_@@_cn_turn_seq
+  }
+\cs_new_protected:Npn \@@_cn_part:nn #1#2
+  {
+    \tl_set:Ne \l_@@_cn_c_tl
+      { \tc_x_mul:nn { {n}{1}{3} } { \tc_x_sub:nn {#2} {#1} } }
+    \tl_set:Ne \l_@@_cn_low_tl { \tc_x_add:nn {#1} \l_@@_cn_c_tl }
+    \tl_set:Ne \l_@@_cn_high_tl { \tc_x_sub:nn {#2} \l_@@_cn_c_tl }
+    \@@_cn_length:NN \l_@@_cn_low_tl \l_@@_cn_a_tl
+    \@@_cn_length:NN \l_@@_cn_high_tl \l_@@_cn_b_tl
+    \bool_lazy_any:nF
+      {
+        { \str_if_eq_p:ee { \tl_item:Nn \l_@@_cn_a_tl { 2 } } { inf } }
+        { \str_if_eq_p:ee { \tl_item:Nn \l_@@_cn_b_tl { 2 } } { inf } }
+        { \str_if_eq_p:VV \l_@@_cn_a_tl \l_@@_cn_b_tl }
+      }
+      {
+        \seq_set_eq:NN \l_@@_point_seq \l_@@_cn_turn_seq
+        \@@_point_add:e
+          {
+            \tc_x_add:nn \l_@@_cn_low_tl
+              {
+                \tc_x_mul:nn \l_@@_cn_c_tl
+                  {
+                    \tc_x_div:nn { \tc_x_sub:nn \l_@@_cn_goal_tl \l_@@_cn_a_tl }
+                      { \tc_x_sub:nn \l_@@_cn_b_tl \l_@@_cn_a_tl }
+                  }
+              }
+          }
+        \seq_set_eq:NN \l_@@_cn_turn_seq \l_@@_point_seq
+      }
+  }
+\cs_new_protected:Npn \@@_cn_length:NN #1#2
+  {
+    \@@_cn_both:e { \tc_x_show:V #1 }
+    \@@_length:V \l_@@_cn_tl
+    \tl_set_eq:NN #2 \l_@@_length_tl
+  }
+%    \end{macrocode}
+%
+% Both sets joined by |op|, or the only one.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_cn_both:n #1
+  {
+    \@@_cn_at:nnN { 1 } {#1} \l_@@_ex_a_tl
+    \int_compare:nNnTF \l_@@_cn_count_int = { 1 }
+      { \tl_set_eq:NN \l_@@_cn_tl \l_@@_ex_a_tl }
+      {
+        \tl_set_eq:NN \l_@@_cn_low_set_tl \l_@@_ex_a_tl
+        \@@_cn_at:nnN { 2 } {#1} \l_@@_cn_high_set_tl
+        \@@_real_two:VVVN \l_@@_cn_op_str \l_@@_cn_low_set_tl
+          \l_@@_cn_high_set_tl \l_@@_cn_tl
+      }
+  }
+\tl_new:N \l_@@_cn_low_set_tl
+\tl_new:N \l_@@_cn_high_set_tl
+\cs_generate_variant:Nn \@@_cn_both:n { e }
+\cs_generate_variant:Nn \@@_real_two:nnnN { VVV }
+%    \end{macrocode}
+%
+% \subsection{Testing}
+% The places are kept apart, because each test builds sets of its own.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_cn_scan:
+  {
+    \seq_set_eq:NN \l_@@_cn_spot_seq \l_@@_point_seq
+    \seq_clear:N \l_@@_step_seq
+    \seq_clear:N \l_@@_cn_line_seq
+    \tl_set:Nn \l_@@_cn_low_tl { {x}{-inf}{ } }
+    \seq_map_inline:Nn \l_@@_cn_spot_seq
+      {
+        \exp_args:NV \@@_cn_try_gap:nn \l_@@_cn_low_tl {##1}
+        \@@_cn_try:e { \tc_x_show:n {##1} }
+        \tl_set:Nn \l_@@_cn_low_tl {##1}
+      }
+    \exp_args:NV \@@_cn_try_gap:nn \l_@@_cn_low_tl { {x}{inf}{ } }
+    \@@_cn_collect:
+  }
+\cs_new_protected:Npn \@@_cn_try_gap:nn #1#2
+  { \@@_cn_try:e { \@@_between:nn {#1} {#2} } }
+%    \end{macrocode}
+%
+% The results, in order, are the tests of the final scan.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_cn_collect:
+  {
+    \seq_set_eq:NN \l_@@_point_seq \l_@@_cn_spot_seq
+    \str_set_eq:NN \l_@@_trace_str \l_@@_cn_param_str
+    \cs_set_protected:Npn \@@_scan_test:n ##1
+      {
+        \seq_pop_left:NN \l_@@_cn_line_seq \l_@@_cn_text_tl
+        \bool_set:Nn \l_@@_true_bool
+          { \str_if_eq_p:Vn \l_@@_cn_text_tl { 1 } }
+      }
+    \seq_clear:N \l_@@_step_seq
+    \bool_set_true:N \l_@@_trace_bool
+    \@@_scan:N \l_@@_cn_tl
+    \bool_set_false:N \l_@@_trace_bool
+    \int_compare:nNnT { \seq_count:N \l_@@_point_seq } > { 12 }
+      { \seq_clear:N \l_@@_step_seq }
+  }
+\cs_new_protected:Npn \@@_cn_pair:nn #1#2
+  {
+    \@@_cn_at:nnN { 1 } {#2} \l_@@_cn_low_set_tl
+    \@@_cn_at:nnN { 2 } {#2} \l_@@_cn_high_set_tl
+    \@@_real_two:nVVN {#1} \l_@@_cn_low_set_tl \l_@@_cn_high_set_tl
+      \l_@@_cn_tl
+  }
+\cs_new_protected:Npn \@@_cn_if_empty:
+  { \tl_if_empty:NT \l_@@_cn_tl { \bool_set_true:N \l_@@_cn_bool } }
+\cs_new_protected:Npn \@@_cn_test_subset:n #1
+  { \@@_cn_pair:nn { diff } {#1} \@@_cn_if_empty: }
+\cs_new_protected:Npn \@@_cn_test_equal:n #1
+  { \@@_cn_pair:nn { symdiff } {#1} \@@_cn_if_empty: }
+\cs_new_protected:Npn \@@_cn_test_disjoint:n #1
+  { \@@_cn_pair:nn { inter } {#1} \@@_cn_if_empty: }
+\cs_new_protected:Npn \@@_cn_test_meets:n #1
+  {
+    \@@_cn_pair:nn { inter } {#1}
+    \tl_if_empty:NF \l_@@_cn_tl { \bool_set_true:N \l_@@_cn_bool }
+  }
+\cs_new_protected:Npn \@@_cn_test_nonempty:n #1
+  {
+    \bool_set_true:N \l_@@_cn_bool
+    \int_step_inline:nn \l_@@_cn_count_int
+      {
+        \@@_cn_at:nnN {##1} {#1} \l_@@_cn_tl
+        \tl_if_empty:NT \l_@@_cn_tl { \bool_set_false:N \l_@@_cn_bool }
+      }
+  }
+\cs_new_protected:Npn \@@_cn_test_interval:n #1
+  {
+    \@@_cn_both:n {#1}
+    \int_compare:nNnT { \tl_count:N \l_@@_cn_tl } = { 1 }
+      { \bool_set_true:N \l_@@_cn_bool }
+  }
+\cs_new_protected:Npn \@@_cn_test_length:n #1
+  {
+    \@@_cn_both:n {#1}
+    \@@_length:V \l_@@_cn_tl
+    \@@_if_close:eeT { \tc_x_fp:V \l_@@_length_tl }
+      { \tc_x_fp:V \l_@@_cn_goal_tl } { \bool_set_true:N \l_@@_cn_bool }
+  }
+\cs_new_protected:cpn { @@_cn_test_integer-count:n } #1
+  {
+    \@@_cn_both:n {#1}
+    \@@_wholes:V \l_@@_cn_tl
+    \bool_lazy_and:nnT { ! \l_@@_endless_bool }
+      { \int_compare_p:nNn { \seq_count:N \l_@@_whole_seq } = \l_@@_rs_int }
+      { \bool_set_true:N \l_@@_cn_bool }
+  }
+%    \end{macrocode}
+%
+% \subsection{The answer}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_cn_put:
+  {
+    \tc_object_put:ne { intervals } { \@@_real_text:V \l_@@_cn_tl }
+    \seq_clear:N \l_@@_cn_line_seq
+    \tl_map_inline:Nn \l_@@_cn_tl
+      { \seq_put_right:Ne \l_@@_cn_line_seq { \@@_cn_text:nnnn ##1 } }
+    \tc_object_put:ne { condition }
+      {
+        \seq_if_empty:NTF \l_@@_cn_line_seq { none }
+          { \seq_use:Nn \l_@@_cn_line_seq { ~ or ~ } }
+      }
+    \@@_wholes:V \l_@@_cn_tl
+    \tc_object_if_ok:T
+      {
+        \bool_if:NTF \l_@@_endless_bool
+          { \tc_object_put:nn { integer-count } { infinity } }
+          {
+            \tc_object_put:ne { integer-count }
+              { \seq_count:N \l_@@_whole_seq }
+            \@@_put_texts:nNn { integers } \l_@@_whole_seq { empty }
+          }
+        \@@_put_steps:
+      }
+  }
+\cs_new:Npn \@@_cn_text:nnnn #1#2#3#4
+  {
+    \@@_if_point:nnTF {#1} {#2}
+      { \l_@@_cn_param_str \c_space_tl = ~ \tc_x_show:n {#1} }
+      {
+        \str_if_eq:eeTF { \tl_item:nn {#1} { 2 } } { -inf }
+          {
+            \str_if_eq:eeTF { \tl_item:nn {#2} { 2 } } { inf } { all }
+              {
+                \l_@@_cn_param_str \c_space_tl
+                \str_if_eq:nnTF {#4} { 1 } { <= } { < } ~ \tc_x_show:n {#2}
+              }
+          }
+          { \@@_cn_text_from:nnnn {#1} {#2} {#3} {#4} }
+      }
+  }
+\cs_new:Npn \@@_cn_text_from:nnnn #1#2#3#4
+  {
+    \str_if_eq:eeTF { \tl_item:nn {#2} { 2 } } { inf }
+      {
+        \l_@@_cn_param_str \c_space_tl
+        \str_if_eq:nnTF {#3} { 1 } { >= } { > } ~ \tc_x_show:n {#1}
+      }
+      {
+        \tc_x_show:n {#1} ~ \str_if_eq:nnTF {#3} { 1 } { <= } { < } ~
+        \l_@@_cn_param_str \c_space_tl
+        \str_if_eq:nnTF {#4} { 1 } { <= } { < } ~ \tc_x_show:n {#2}
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

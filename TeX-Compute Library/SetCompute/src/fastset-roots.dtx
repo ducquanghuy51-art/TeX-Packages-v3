@@ -1,0 +1,122 @@
+% \iffalse meta-comment
+% Part of fastset. Typeset through fastset.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Roots of polynomials}
+%
+% The real roots of a polynomial with rational coefficients. Rational roots
+% are split off first, and the quadratic equation is left.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Roots of polynomials}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastset>
+\seq_new:N \l_@@_ro_root_seq
+\tl_new:N \l_@@_ro_poly_tl
+\tl_new:N \l_@@_ro_c_tl
+\bool_new:N \l_@@_ro_bool
+%    \end{macrocode}
+%
+% The real roots of the polynomial |#1| in order. A degree above two needs
+% a rational root with a small numerator.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_roots:n #1
+  {
+    \seq_clear:N \l_@@_ro_root_seq
+    \tl_set:Nn \l_@@_ro_poly_tl {#1}
+    \int_while_do:nNnn { \tl_count:N \l_@@_ro_poly_tl } > { 3 }
+      { \@@_roots_rational: }
+    \int_case:nn { \tl_count:N \l_@@_ro_poly_tl }
+      {
+        { 2 } { \exp_after:wN \@@_roots_line:nn \l_@@_ro_poly_tl }
+        { 3 } { \exp_after:wN \@@_roots_square:nnn \l_@@_ro_poly_tl }
+      }
+    \seq_remove_duplicates:N \l_@@_ro_root_seq
+    \seq_sort:Nn \l_@@_ro_root_seq
+      {
+        \fp_compare:nNnTF { \tc_x_fp:n {##1} } > { \tc_x_fp:n {##2} }
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+  }
+\cs_generate_variant:Nn \@@_roots:n { V }
+\cs_new_protected:Npn \@@_roots_rational:
+  {
+    \bool_set_false:N \l_@@_ro_bool
+    \int_step_inline:nn { 6 }
+      {
+        \int_step_inline:nnn { -60 } { 60 }
+          { \bool_if:NF \l_@@_ro_bool { \@@_roots_try:nn {####1} {##1} } }
+      }
+    \bool_if:NF \l_@@_ro_bool
+      {
+        \tc_object_bad:nn { degree ~ > ~ 2 } { set-statement }
+        \tl_clear:N \l_@@_ro_poly_tl
+      }
+  }
+\cs_new_protected:Npn \@@_roots_try:nn #1#2
+  {
+    \fp_compare:nNnT
+      { \exp_args:NV \@@_po_quick:nn \l_@@_ro_poly_tl { (#1/#2) } } = { 0 }
+      {
+        \bool_set_true:N \l_@@_ro_bool
+        \seq_put_right:Ne \l_@@_ro_root_seq { \tc_x_rat:nn {#1} {#2} }
+        \exp_args:NVe \@@_po_divide:nn \l_@@_ro_poly_tl
+          { { \tc_rat_norm:nn { \int_eval:n { 0 - (#1) } } {#2} } { {1}{1} } }
+        \tl_set_eq:NN \l_@@_ro_poly_tl \l_@@_po_quot_tl
+      }
+  }
+%    \end{macrocode}
+%
+% Zero within rounding counts as zero.
+%    \begin{macrocode}
+\cs_new:Npn \@@_po_quick:nn #1#2
+  { round( 0 \@@_po_quick:nnn { 0 } {#2} #1 \q_recursion_tail \q_recursion_stop
+    , 9 ) }
+\cs_new:Npn \@@_po_quick:nnn #1#2#3
+  {
+    \quark_if_recursion_tail_stop:n {#3}
+    + \use_i:nn #3 / \use_ii:nn #3 * (#2) ^ #1
+    \exp_args:Ne \@@_po_quick:nnn { \int_eval:n { #1 + 1 } } {#2}
+  }
+\cs_new_protected:Npn \@@_roots_line:nn #1#2
+  {
+    \seq_put_right:Ne \l_@@_ro_root_seq
+      { \tc_x_div:nn { {n} #1 } { \tc_x_mul:nn { {n}{-1}{1} } { {n} #2 } } }
+  }
+\cs_new_protected:Npn \@@_roots_square:nnn #1#2#3
+  {
+    \tl_set:Ne \l_@@_ro_c_tl
+      {
+        \tc_x_sub:nn { \tc_x_mul:nn { {n} #2 } { {n} #2 } }
+          {
+            \tc_x_mul:nn { {n}{4}{1} } { \tc_x_mul:nn { {n} #1 } { {n} #3 } }
+          }
+      }
+    \int_compare:nNnF { \tc_x_sign:V \l_@@_ro_c_tl } < { 0 }
+      {
+        \exp_args:NV \tc_x_root:nN \l_@@_ro_c_tl \l_@@_ro_c_tl
+        \clist_map_inline:nn { -1 , 1 }
+          {
+            \seq_put_right:Ne \l_@@_ro_root_seq
+              {
+                \tc_x_div:nn
+                  {
+                    \tc_x_sub:nn { \tc_x_mul:nn { {n}{##1}{1} } \l_@@_ro_c_tl }
+                      { {n} #2 }
+                  }
+                  { \tc_x_mul:nn { {n}{2}{1} } { {n} #3 } }
+              }
+          }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

@@ -1,4 +1,4 @@
-% T1: Karnaugh draw; messages raised here: not-solved
+% T1: Karnaugh draw; messages raised here: not-solved, bad-input
 \input{regression-test.tex}
 \documentclass{article}
 \ExplSyntaxOn
@@ -12,21 +12,32 @@
 \SetSetup{ locale = en }
 \begin{document}
 \START
-\TEST{karnaugh-draw-basic}{
+\SetSolveKarnaugh{ id = a, minterms = {0, 2, 5, 7}, vars = {a, b, c} }
+\SetSolveKarnaugh{ id = b, minterms = {0, 2, 8, 10}, vars = {a, b, c, d} }
+\SetSolveKarnaugh{ id = c, minterms = {1, 3}, vars = {a, b} }
+\SetSolveKarnaugh{ id = d, expr = {ab + a'c} }
+\TEST{karnaugh-draw-maps}{
   \par
-  \SetSolveKarnaugh{id=k1, minterms={0, 1, 2}, vars={a, b}}
-  \SetDrawKarnaugh{ id = k1 }
+  \SetDrawKarnaugh{ id = a }
+  \par
+  \SetDrawKarnaugh{ id = b }
+  \par
+  \SetDrawKarnaugh{ id = c }
+  \par
+  \SetDrawKarnaugh{ id = d }
   \par
 }
 \TEST{karnaugh-draw-more}{
   \par
-  \SetSolveKarnaugh{id=e2, minterms={0,1,2,3}, vars={a, b}}
-  \SetDrawKarnaugh{ id = e2 }
+  \SetDrawKarnaugh{ id = a, highlight = {1}, labels = {x, y, z} }
+  \par
+  \SetDrawKarnaugh{ id = b, highlight = {1} }
   \par
 }
-\TEST{karnaugh-draw-not-solved}{
+\TEST{karnaugh-draw-bad}{
   \SetSetup{ on-error = warning }
-  \SetDefineKarnaugh{id = p2, minterms={0, 1, 2}, vars={a, b}}
-  \SetDrawKarnaugh{ id = p2 }
+  \SetDrawKarnaugh{ id = a, highlight = x }
+  \SetDefineKarnaugh{ id = n1, minterms = {1}, vars = {a, b} }
+  \SetDrawKarnaugh{ id = n1 }
 }
 \END

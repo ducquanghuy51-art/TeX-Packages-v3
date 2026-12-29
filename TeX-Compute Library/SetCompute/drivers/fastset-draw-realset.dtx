@@ -4,151 +4,311 @@
 %
 % \begin{documentation}
 %
-% \section{Drawing a RealSet}
+% \section{Drawing sets of real numbers}
 %
-% \cs{SetDrawRealSet} draws a number line representing the real set.
-%
-% \begin{function}{\fastset_realset_draw:}
-%   \begin{syntax}
-%     \cs{fastset_realset_draw:}
-%   \end{syntax}
-%   Called inside a read-only transaction. Not expandable.
-% \end{function}
+% A line with the set drawn thick. A full dot is an end that belongs to the
+% set, a hollow one does not. Other sets have a line each below.
 %
 % \end{documentation}
 %
 % \begin{implementation}
 %
-% \section{Drawing a RealSet}
+% \section{Drawing sets of real numbers}
 %
 %    \begin{macrocode}
 %<*code>
 %<@@=fastset>
-\fp_new:N \l_@@_rsd_a_fp
-\fp_new:N \l_@@_rsd_b_fp
-\fp_new:N \l_@@_rsd_xa_fp
-\fp_new:N \l_@@_rsd_xb_fp
-\tl_new:N \l_@@_rsd_kind_tl
-% The ends of the window: half the length of the set on each side, or a
-% stretch that shows the origin beyond the end of a ray.
+\seq_new:N \l_@@_ld_set_seq
+\seq_new:N \l_@@_ld_end_seq
+\seq_new:N \l_@@_ld_part_seq
+\tl_new:N \l_@@_ld_set_tl
+\tl_new:N \l_@@_ld_text_tl
+\fp_new:N \l_@@_ld_lo_fp
+\fp_new:N \l_@@_ld_hi_fp
+\fp_new:N \l_@@_ld_xa_fp
+\fp_new:N \l_@@_ld_xb_fp
+\fp_new:N \l_@@_ld_y_fp
+\fp_new:N \l_@@_ld_u_fp
+\fp_new:N \l_@@_ld_last_fp
+\fp_new:N \l_@@_ld_up_fp
+\bool_new:N \l_@@_ld_hatch_bool
+\bool_new:N \l_@@_ld_left_bool
+\bool_new:N \l_@@_ld_right_bool
 \cs_new_protected:Npn \fastset_realset_draw:
   {
-    \tl_set:Ne \l_@@_rsd_kind_tl { \tc_object_item:n { kind } }
-    \tl_set:Ne \l_@@_rs_expr_tl { \tc_object_item:n { expr } }
-    \regex_extract_once:NVNT \c_@@_rs_int_regex
-      \l_@@_rs_expr_tl \l_@@_rs_mt_seq { \@@_rsd_read: }
-    \tc_draw_aspect:n { 0.2 }
-    \tc_draw_begin:e
+    \seq_clear:N \l_@@_ld_set_seq
+    \seq_put_right:Ne \l_@@_ld_set_seq { \tc_object_item:n { _pieces } }
+    \seq_clear:N \l_@@_view_name_seq
+    \seq_put_right:Ne \l_@@_view_name_seq { \tc_object_item:n { id } }
+    \tc_key_get:nN { with } \l_@@_view_tl
+    \tl_set:Ne \l_@@_view_tl { \tl_to_str:V \l_@@_view_tl }
+    \@@_split:VnN \l_@@_view_tl { , } \l_@@_ld_part_seq
+    \seq_map_inline:Nn \l_@@_ld_part_seq
       {
-        \fp_use:N \l_@@_rsd_xa_fp , \fp_use:N \l_@@_rsd_xb_fp , -1 , 1
-      }
-    \tc_draw_axes:n { x }
-    \str_if_eq:VnTF \l_@@_rsd_kind_tl { empty }
-      {
-        \@@_view_text:ene
+        \str_if_eq:eeTF { \tc_store_item:nn {##1} { type } } { RealSet }
           {
-            ( \fp_eval:n { ( \l_@@_rsd_xa_fp + \l_@@_rsd_xb_fp ) / 2 } ,
-              0.55 )
+            \seq_put_right:Ne \l_@@_ld_set_seq
+              { \tc_store_item:nn {##1} { _pieces } }
+            \seq_put_right:Nn \l_@@_view_name_seq {##1}
           }
-          { anchor=center } { $ \l_@@_rs_expr_tl = \exp_not:N \emptyset $ }
+          { \tc_object_bad:nn {##1} { set-name } }
       }
-      { \@@_rsd_set: }
+    \tc_key_get:nN { outside } \l_@@_view_tl
+    \bool_set:Nn \l_@@_ld_hatch_bool
+      { \str_if_eq_p:Vn \l_@@_view_tl { hatch } }
+    \@@_ld_names:
+    \tc_object_if_ok:T { \@@_ld_draw: }
+  }
+\cs_new_protected:Npn \@@_ld_names:
+  {
+    \tc_key_get:nN { labels } \l_@@_view_tl
+    \str_case:VnF \l_@@_view_tl
+      {
+        { } { } { true } { }
+        { false }
+          {
+            \seq_set_map_e:NNn \l_@@_view_name_seq \l_@@_view_name_seq { }
+          }
+      }
+      {
+        \tl_set:Ne \l_@@_view_tl { \tl_to_str:V \l_@@_view_tl }
+        \@@_split:VnN \l_@@_view_tl { , } \l_@@_view_name_seq
+      }
+  }
+%    \end{macrocode}
+%
+% Two sets that were compared.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ld_compare:
+  {
+    \bool_set_false:N \l_@@_ld_hatch_bool
+    \@@_view_names:
+    \seq_clear:N \l_@@_ld_set_seq
+    \tl_set:Ne \l_@@_ld_set_tl { \tc_object_item:n { _parts } }
+    \tl_map_inline:Nn \l_@@_ld_set_tl
+      { \seq_put_right:Nn \l_@@_ld_set_seq {##1} }
+    \@@_ld_draw:
+  }
+\cs_new_protected:Npn \@@_ld_draw:
+  {
+    \@@_ld_window:
+    \fp_set:Nn \l_@@_ld_u_fp { \l_@@_ld_xb_fp - \l_@@_ld_xa_fp }
+    \int_compare:nNnTF { \seq_count:N \l_@@_ld_set_seq } = { 1 }
+      { \@@_ld_one: } { \@@_ld_many: }
     \tc_draw_end:
   }
-\cs_new_protected:Npn \@@_rsd_read:
+\cs_new_protected:Npn \@@_ld_one:
   {
-    \tl_set:Ne \l_@@_rs_lb_tl { \seq_item:Nn \l_@@_rs_mt_seq { 2 } }
-    \tl_set:Ne \l_@@_rs_lo_tl { \seq_item:Nn \l_@@_rs_mt_seq { 3 } }
-    \tl_set:Ne \l_@@_rs_hi_tl { \seq_item:Nn \l_@@_rs_mt_seq { 4 } }
-    \tl_set:Ne \l_@@_rs_rb_tl { \seq_item:Nn \l_@@_rs_mt_seq { 5 } }
-    \@@_rs_parse_bnd:VNN \l_@@_rs_lo_tl \l_@@_rs_lk_tl \l_@@_rs_lv_tl
-    \@@_rs_parse_bnd:VNN \l_@@_rs_hi_tl \l_@@_rs_uk_tl \l_@@_rs_uv_tl
-    \str_if_eq:VnT \l_@@_rs_lk_tl { fin }
+    \tc_draw_aspect:n { 0.2 }
+    \tc_draw_begin:e
+      { \fp_use:N \l_@@_ld_xa_fp , \fp_use:N \l_@@_ld_xb_fp , -1 , 1 }
+    \tc_draw_axes:n { x }
+    \fp_zero:N \l_@@_ld_y_fp
+    \fp_set:Nn \l_@@_ld_up_fp { 0.55 }
+    \seq_get_left:NN \l_@@_ld_set_seq \l_@@_ld_set_tl
+    \@@_ld_set:
+  }
+%    \end{macrocode}
+%
+% The rows are two units apart.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ld_many:
+  {
+    \tc_draw_aspect:n { 0.13 * \seq_count:N \l_@@_ld_set_seq }
+    \tc_draw_begin:e
       {
-        \fp_set:Nn \l_@@_rsd_a_fp { \tc_value_fp:nV { rat } \l_@@_rs_lv_tl }
+        \fp_eval:n { \l_@@_ld_xa_fp - 0.1 * \l_@@_ld_u_fp } ,
+        \fp_eval:n { \l_@@_ld_xb_fp + 0.03 * \l_@@_ld_u_fp } ,
+        \fp_eval:n { 1.2 - 2 * \seq_count:N \l_@@_ld_set_seq } , 1.2
       }
-    \str_if_eq:VnT \l_@@_rs_uk_tl { fin }
+    \fp_set:Nn \l_@@_ld_up_fp { 0.75 }
+    \seq_map_indexed_inline:Nn \l_@@_ld_set_seq
       {
-        \fp_set:Nn \l_@@_rsd_b_fp { \tc_value_fp:nV { rat } \l_@@_rs_uv_tl }
+        \fp_set:Nn \l_@@_ld_y_fp { 2 - 2 * ##1 }
+        \tc_draw_segment:nee { axis } { \@@_ld_at:n { \l_@@_ld_xa_fp } }
+          { \@@_ld_at:n { \l_@@_ld_xb_fp } }
+        \@@_view_put_name:ne {##1}
+          { \@@_ld_at:n { \l_@@_ld_xa_fp - 0.06 * \l_@@_ld_u_fp } }
+        \tl_set:Nn \l_@@_ld_set_tl {##2}
+        \@@_ld_set:
       }
-    \str_case:Vn \l_@@_rsd_kind_tl
+  }
+\cs_new:Npn \@@_ld_at:n #1
+  { ( \fp_eval:n {#1} , \fp_use:N \l_@@_ld_y_fp ) }
+%    \end{macrocode}
+%
+% \subsection{The window}
+% Half the length of the sets on each side; beyond the end of a ray there
+% is room for the origin.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ld_window:
+  {
+    \seq_clear:N \l_@@_ld_end_seq
+    \bool_set_false:N \l_@@_ld_left_bool
+    \bool_set_false:N \l_@@_ld_right_bool
+    \seq_map_inline:Nn \l_@@_ld_set_seq
+      { \tl_map_inline:nn {##1} { \@@_ld_ends:nnnn ####1 } }
+    \seq_if_empty:NTF \l_@@_ld_end_seq
+      { \fp_set:Nn \l_@@_ld_lo_fp { -3 } \fp_set:Nn \l_@@_ld_hi_fp { 3 } }
       {
-        { line }
+        \fp_set:Nn \l_@@_ld_lo_fp
+          { min( \seq_use:Nn \l_@@_ld_end_seq { , } ) }
+        \fp_set:Nn \l_@@_ld_hi_fp
+          { max( \seq_use:Nn \l_@@_ld_end_seq { , } ) }
+        \fp_set_eq:NN \l_@@_ld_u_fp \l_@@_ld_lo_fp
+        \bool_if:NT \l_@@_ld_left_bool
           {
-            \fp_set:Nn \l_@@_rsd_a_fp { -3 }
-            \fp_set:Nn \l_@@_rsd_b_fp { 3 }
-          }
-        { ray }
-          {
-            \str_if_eq:VnTF \l_@@_rs_lk_tl { fin }
+            \fp_set:Nn \l_@@_ld_lo_fp
               {
-                \fp_set:Nn \l_@@_rsd_b_fp
-                  {
-                    \l_@@_rsd_a_fp + max ( 3 , -1.2 * \l_@@_rsd_a_fp )
-                  }
+                min( \l_@@_ld_lo_fp ,
+                  \l_@@_ld_hi_fp - max( 3 , 1.2 * \l_@@_ld_hi_fp ) )
               }
+          }
+        \bool_if:NT \l_@@_ld_right_bool
+          {
+            \fp_set:Nn \l_@@_ld_hi_fp
               {
-                \fp_set:Nn \l_@@_rsd_a_fp
-                  {
-                    \l_@@_rsd_b_fp - max ( 3 , 1.2 * \l_@@_rsd_b_fp )
-                  }
+                max( \l_@@_ld_hi_fp ,
+                  \l_@@_ld_u_fp + max( 3 , -1.2 * \l_@@_ld_u_fp ) )
               }
           }
       }
-    \@@_rsd_window:
+    \fp_set:Nn \l_@@_ld_u_fp { \l_@@_ld_hi_fp - \l_@@_ld_lo_fp }
+    \fp_compare:nNnT \l_@@_ld_u_fp = { 0 } { \fp_set:Nn \l_@@_ld_u_fp { 3 } }
+    \fp_set:Nn \l_@@_ld_xa_fp { \l_@@_ld_lo_fp - 0.35 * \l_@@_ld_u_fp }
+    \fp_set:Nn \l_@@_ld_xb_fp { \l_@@_ld_hi_fp + 0.35 * \l_@@_ld_u_fp }
+    \tc_key_get:nN { window } \l_@@_view_tl
+    \tl_if_empty:NF \l_@@_view_tl
+      {
+        \fp_set:Nn \l_@@_ld_xa_fp { \clist_item:Nn \l_@@_view_tl { 1 } }
+        \fp_set:Nn \l_@@_ld_xb_fp { \clist_item:Nn \l_@@_view_tl { 2 } }
+      }
   }
-\cs_new_protected:Npn \@@_rsd_window:
+\cs_new_protected:Npn \@@_ld_ends:nnnn #1#2#3#4
   {
-    \fp_set:Nn \l_@@_rsd_xb_fp { abs ( \l_@@_rsd_b_fp - \l_@@_rsd_a_fp ) }
-    \fp_compare:nNnT \l_@@_rsd_xb_fp = { 0 }
-      { \fp_set:Nn \l_@@_rsd_xb_fp { 3 } }
-    \fp_set:Nn \l_@@_rsd_xa_fp
-      {
-        min ( \l_@@_rsd_a_fp , \l_@@_rsd_b_fp ) - 0.35 * \l_@@_rsd_xb_fp
-      }
-    \fp_set:Nn \l_@@_rsd_xb_fp
-      {
-        max ( \l_@@_rsd_a_fp , \l_@@_rsd_b_fp ) + 0.35 * \l_@@_rsd_xb_fp
-      }
-    \str_if_eq:VnF \l_@@_rs_lk_tl { fin }
-      { \fp_set_eq:NN \l_@@_rsd_a_fp \l_@@_rsd_xa_fp }
-    \str_if_eq:VnF \l_@@_rs_uk_tl { fin }
-      { \fp_set_eq:NN \l_@@_rsd_b_fp \l_@@_rsd_xb_fp }
+    \str_if_eq:eeTF { \tl_item:nn {#1} { 2 } } { -inf }
+      { \bool_set_true:N \l_@@_ld_left_bool }
+      { \seq_put_right:Ne \l_@@_ld_end_seq { \tc_x_fp:n {#1} } }
+    \str_if_eq:eeTF { \tl_item:nn {#2} { 2 } } { inf }
+      { \bool_set_true:N \l_@@_ld_right_bool }
+      { \seq_put_right:Ne \l_@@_ld_end_seq { \tc_x_fp:n {#2} } }
   }
-% A full dot is an end that belongs to the set, a hollow one does not.
-\cs_new_protected:Npn \@@_rsd_set:
+%    \end{macrocode}
+%
+% \subsection{One set}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ld_set:
   {
-    \tc_draw_segment:nee { curve }
-      { ( \fp_use:N \l_@@_rsd_a_fp , 0 ) }
-      { ( \fp_use:N \l_@@_rsd_b_fp , 0 ) }
-    \str_if_eq:VnTF \l_@@_rsd_kind_tl { singleton }
+    \fp_set:Nn \l_@@_ld_last_fp { -inf }
+    \fp_set_eq:NN \l_@@_ld_lo_fp \l_@@_ld_xa_fp
+    \tl_map_inline:Nn \l_@@_ld_set_tl { \@@_ld_piece:nnnn ##1 }
+    \bool_if:NT \l_@@_ld_hatch_bool { \@@_ld_hatch:n { \l_@@_ld_xb_fp } }
+    \tl_if_empty:NT \l_@@_ld_set_tl
       {
-        \tc_draw_point:nen { point } { ( \fp_use:N \l_@@_rsd_a_fp , 0 ) } { }
-        \@@_rsd_number:NN \l_@@_rsd_a_fp \l_@@_rs_lv_tl
-      }
-      {
-        \str_if_eq:VnT \l_@@_rs_lk_tl { fin }
+        \@@_view_mid:en
           {
-            \@@_rsd_end:NN \l_@@_rsd_a_fp \l_@@_rs_lb_tl
-            \@@_rsd_number:NN \l_@@_rsd_a_fp \l_@@_rs_lv_tl
+            ( \fp_eval:n { ( \l_@@_ld_xa_fp + \l_@@_ld_xb_fp ) / 2 } ,
+              \fp_eval:n { \l_@@_ld_y_fp + \l_@@_ld_up_fp } )
           }
-        \str_if_eq:VnT \l_@@_rs_uk_tl { fin }
+          { $ \emptyset $ }
+      }
+  }
+%    \end{macrocode}
+%
+% The place of an end, inside the window.
+%    \begin{macrocode}
+\cs_new:Npn \@@_ld_in:n #1
+  {
+    \str_case:enF { \tl_item:nn {#1} { 2 } }
+      {
+        { inf } { \fp_use:N \l_@@_ld_xb_fp }
+        { -inf } { \fp_use:N \l_@@_ld_xa_fp }
+      }
+      {
+        \fp_eval:n
           {
-            \@@_rsd_end:NN \l_@@_rsd_b_fp \l_@@_rs_rb_tl
-            \@@_rsd_number:NN \l_@@_rsd_b_fp \l_@@_rs_uv_tl
+            max( \l_@@_ld_xa_fp , min( \l_@@_ld_xb_fp , \tc_x_fp:n {#1} ) )
           }
       }
   }
-\cs_new_protected:Npn \@@_rsd_end:NN #1#2
+\cs_new_protected:Npn \@@_ld_piece:nnnn #1#2#3#4
   {
-    \regex_match:nVTF { [\[\]] } #2
-      { \tc_draw_point:nen { point } { ( \fp_use:N #1 , 0 ) } { } }
-      { \tc_draw_point:nen { vertex } { ( \fp_use:N #1 , 0 ) } { } }
+    \bool_if:NT \l_@@_ld_hatch_bool { \@@_ld_hatch:n { \@@_ld_in:n {#1} } }
+    \fp_set:Nn \l_@@_ld_lo_fp { \@@_ld_in:n {#2} }
+    \fp_compare:nNnT { \@@_ld_in:n {#1} } < { \@@_ld_in:n {#2} }
+      {
+        \tc_draw_segment:nee { curve } { \@@_ld_at:n { \@@_ld_in:n {#1} } }
+          { \@@_ld_at:n { \@@_ld_in:n {#2} } }
+      }
+    \@@_ld_end:nnn {#1} {#3} { 1 }
+    \@@_if_point:nnF {#1} {#2} { \@@_ld_end:nnn {#2} {#4} { 2 } }
   }
-\cs_new_protected:Npn \@@_rsd_number:NN #1#2
+%    \end{macrocode}
+%
+% A number close to the last one stands a little higher.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ld_end:nnn #1#2#3
   {
-    \@@_view_text:ene { ( \fp_use:N #1 , 0.55 ) } { anchor=center }
-      { $ \tc_value_val:nV { rat } #2 $ }
+    \bool_lazy_or:nnF
+      { \@@_if_endless_p:e { \tl_item:nn {#1} { 2 } } }
+      {
+        ! \str_if_eq_p:ee { \@@_ld_in:n {#1} }
+            { \fp_eval:n { \tc_x_fp:n {#1} } }
+      }
+      {
+        \bool_if:NTF \l_@@_ld_hatch_bool
+          {
+            \@@_view_mid:ee { \@@_ld_at:n { \tc_x_fp:n {#1} } }
+              {
+                $ \str_if_eq:nnTF {#2} { 1 }
+                  { \str_if_eq:nnTF {#3} { 1 } { [ } { ] } }
+                  { \str_if_eq:nnTF {#3} { 1 } { ( } { ) } } $
+              }
+          }
+          {
+            \tc_draw_point:een
+              { \str_if_eq:nnTF {#2} { 1 } { point } { vertex } }
+              { \@@_ld_at:n { \tc_x_fp:n {#1} } } { }
+          }
+        \fp_compare:nNnTF
+          { \tc_x_fp:n {#1} - \l_@@_ld_last_fp } < { 0.07 * \l_@@_ld_u_fp }
+          { \fp_set:Nn \l_@@_ld_hi_fp { \l_@@_ld_up_fp + 0.4 } }
+          { \fp_set_eq:NN \l_@@_ld_hi_fp \l_@@_ld_up_fp }
+        \fp_set:Nn \l_@@_ld_last_fp { \tc_x_fp:n {#1} }
+        \tc_chart_value:nN {#1} \l_@@_ld_text_tl
+        \@@_view_mid:eV
+          {
+            ( \fp_eval:n { \tc_x_fp:n {#1} } ,
+              \fp_eval:n { \l_@@_ld_y_fp + \l_@@_ld_hi_fp } )
+          }
+          \l_@@_ld_text_tl
+      }
+  }
+\cs_generate_variant:Nn \tc_draw_point:nnn { een }
+%    \end{macrocode}
+%
+% Short strokes from the last end to |#1| cross out what is not in the set.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ld_hatch:n #1
+  {
+    \int_step_inline:nn
+      {
+        \fp_to_int:n
+          {
+            max( 0 ,
+              floor( 60 * ( (#1) - \l_@@_ld_lo_fp ) / \l_@@_ld_u_fp - 0.5 ) )
+          }
+      }
+      {
+        \tc_draw_segment:nee { line }
+          { \@@_ld_stroke:nn {##1} { -1 } } { \@@_ld_stroke:nn {##1} { 1 } }
+      }
+  }
+\cs_new:Npn \@@_ld_stroke:nn #1#2
+  {
+    ( \fp_eval:n
+        { \l_@@_ld_lo_fp + ( #1 + 0.3 * #2 ) * \l_@@_ld_u_fp / 60 } ,
+      \fp_eval:n { \l_@@_ld_y_fp + 0.2 * #2 } )
   }
 %</code>
 %    \end{macrocode}

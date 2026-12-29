@@ -1,23 +1,66 @@
+% T1: Karnaugh; messages raised here: bad-input, no-form
 \input{regression-test.tex}
 \documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
 \usepackage{fastset}
+\SetSetup{ locale = en }
 \begin{document}
 \START
-\TEST{Karnaugh 2-var}{
-  \SetSolveKarnaugh{id=k1, minterms={0, 1, 2}, vars={a, b}}
-  \TYPE{\SetVal{k1.simplified}}
-  \TYPE{\SetVal{k1.implicants}}
-  \TYPE{\SetVal{k1.literal-count}}
+\TEST{karnaugh-fields}{
+  \SetSolveKarnaugh{ id = s1, minterms = {0, 1, 2}, vars = {a, b} }
+  \TYPE{simplified=\SetVal{s1.simplified}}
+  \TYPE{implicants=\SetVal{s1.implicants}}
+  \TYPE{literal-count=\SetVal{s1.literal-count}}
+  \TYPE{minterms=\SetVal{s1.minterms}}
+  \TYPE{maxterms=\SetVal{s1.maxterms}}
+  \TYPE{groups=\SetVal{s1.groups}}
+  \TYPE{product-of-sums=\SetVal{s1.product-of-sums}}
+  \TYPE{steps=\SetVal{s1.steps}}
+  \SetSolveKarnaugh{ id = s2, expr = {ab + a'c + bc} }
+  \TYPE{simplified=\SetVal{s2.simplified}}
+  \TYPE{implicants=\SetVal{s2.implicants}}
+  \TYPE{literal-count=\SetVal{s2.literal-count}}
+  \TYPE{minterms=\SetVal{s2.minterms}}
+  \TYPE{maxterms=\SetVal{s2.maxterms}}
+  \TYPE{groups=\SetVal{s2.groups}}
+  \TYPE{product-of-sums=\SetVal{s2.product-of-sums}}
+  \TYPE{steps=\SetVal{s2.steps}}
 }
-\TEST{Karnaugh 3-var}{
-  \SetSolveKarnaugh{id=k2, minterms={0, 2, 5, 7}, vars={a, b, c}}
-  \TYPE{\SetVal{k2.simplified}}
-  \TYPE{\SetVal{k2.implicants}}
-  \TYPE{\SetVal{k2.literal-count}}
+\TEST{karnaugh-more}{
+  \SetSolveKarnaugh{ id = s3, minterms = {0, 2, 8, 10}, vars = {A, B, C, D} }
+  \TYPE{simplified=\SetVal{s3.simplified}}
+  \TYPE{groups=\SetVal{s3.groups}}
+  \TYPE{product-of-sums=\SetVal{s3.product-of-sums}}
+  \SetSolveKarnaugh{ id = s4, minterms = {1, 3, 5, 7} }
+  \TYPE{simplified=\SetVal{s4.simplified}}
+  \TYPE{literal-count=\SetVal{s4.literal-count}}
+  \SetSolveKarnaugh{ id = s5, expr = {(a | b) & !c} }
+  \TYPE{simplified=\SetVal{s5.simplified}}
+  \TYPE{minterms=\SetVal{s5.minterms}}
+  \SetSolveKarnaugh{ id = s6, expr = {a + a'} }
+  \TYPE{simplified=\SetVal{s6.simplified}}
+  \TYPE{maxterms=\SetVal{s6.maxterms}}
+  \SetSolveKarnaugh{ id = s7, expr = {ab(c + d)'} }
+  \TYPE{simplified=\SetVal{s7.simplified}}
+  \TYPE{steps=\SetVal{s7.steps}}
 }
-\TEST{Karnaugh tautology}{
-  \SetSolveKarnaugh{id=k3, minterms={0, 1, 2, 3}, vars={a, b}}
-  \TYPE{\SetVal{k3.simplified}}
-  \TYPE{\SetVal{k3.literal-count}}
+\TEST{karnaugh-define}{
+  \SetDefineKarnaugh{ id = d1, minterms = {5}, vars = {x, y, z} }
+  \SetSolveKarnaugh{ id = d1 }
+  \TYPE{simplified=\SetVal{d1.simplified}}
+  \TYPE{implicants=\SetVal{d1.implicants}}
+  \TYPE{literal-count=\SetVal{d1.literal-count}}
+}
+\TEST{karnaugh-bad}{
+  \SetSetup{ on-error = warning }
+  \SetSolveKarnaugh{ id = b1, minterms = {4}, vars = {a, b} }
+  \SetSolveKarnaugh{ id = b2, minterms = {-1} }
+  \SetSolveKarnaugh{ id = b3, minterms = {20} }
+  \SetSolveKarnaugh{ id = b4, expr = {a +} }
+  \SetSolveKarnaugh{ id = b5, expr = abcde }
+  \SetSolveKarnaugh{ id = b6, minterms = {1}, vars = {a, a} }
 }
 \END

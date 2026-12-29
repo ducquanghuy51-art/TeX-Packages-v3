@@ -8,16 +8,35 @@
 \begin{document}
 \DocInput{fastset.dtx}
 \DocInput{fastset-msg.dtx}
+\DocInput{fastset-common.dtx}
+\DocInput{fastset-common.dtx}
+\DocInput{fastset-list.dtx}
+\DocInput{fastset-sets.dtx}
+\DocInput{fastset-poly.dtx}
+\DocInput{fastset-roots.dtx}
+\DocInput{fastset-real.dtx}
+\DocInput{fastset-ends.dtx}
+\DocInput{fastset-statement.dtx}
+\DocInput{fastset-formula.dtx}
+\DocInput{fastset-cover.dtx}
+\DocInput{fastset-quantifier.dtx}
 \DocInput{fastset-finite.dtx}
+\DocInput{fastset-relation.dtx}
 \DocInput{fastset-realset.dtx}
+\DocInput{fastset-condition.dtx}
 \DocInput{fastset-venn.dtx}
+\DocInput{fastset-hierarchy.dtx}
 \DocInput{fastset-logic.dtx}
 \DocInput{fastset-karnaugh.dtx}
 \DocInput{fastset-api.dtx}
 \DocInput{fastset-draw.dtx}
+\DocInput{fastset-draw-common.dtx}
 \DocInput{fastset-draw-finite.dtx}
+\DocInput{fastset-draw-relation.dtx}
 \DocInput{fastset-draw-realset.dtx}
 \DocInput{fastset-draw-venn.dtx}
+\DocInput{fastset-draw-hierarchy.dtx}
+\DocInput{fastset-draw-logic.dtx}
 \DocInput{fastset-draw-karnaugh.dtx}
 \end{document}
 %</driver>
@@ -30,45 +49,103 @@
 %
 % \begin{documentation}
 %
-% Tập hợp hữu hạn, tập con của R, biểu đồ Venn, logic mệnh đề và bìa Karnaugh
+% Tập hợp hữu hạn, tập con của R, quan hệ, biểu đồ Ven, mệnh đề logic và bìa Karnaugh
 %
 % \section{Commands}
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{4.0cm}@{}}
 % Command & Group & Keys \\
-% \cs{SetDefineFinite} & N2 & id!, sets!, universe-set, op, locale, on-error, preset \\
-% \cs{SetSolveFinite} & N3 & id!, sets, universe-set, op, limit, locale, on-error, preset \\
-% \cs{SetDrawFinite} & N5 & id!, theme, style, locale, on-error, preset \\
-% \cs{SetDefineRealSet} & N2 & id!, expr!, param, locale, on-error, preset \\
-% \cs{SetSolveRealSet} & N3 & id!, expr, param, limit, locale, on-error, preset \\
-% \cs{SetDrawRealSet} & N5 & id!, theme, style, locale, on-error, preset \\
-% \cs{SetDefineVenn} & N2 & id!, sets!, universe, locale, on-error, preset \\
-% \cs{SetSolveVenn} & N3 & id!, sets, universe, limit, locale, on-error, preset \\
-% \cs{SetDrawVenn} & N5 & id!, theme, style, locale, on-error, preset \\
-% \cs{SetDefineLogic} & N2 & id!, expr!, vars, locale, on-error, preset \\
-% \cs{SetSolveLogic} & N3 & id!, expr, vars, limit, locale, on-error, preset \\
-% \cs{SetDefineKarnaugh} & N2 & id!, minterms!, vars, locale, on-error, preset \\
-% \cs{SetSolveKarnaugh} & N3 & id!, minterms, vars, limit, locale, on-error, preset \\
-% \cs{SetDrawKarnaugh} & N5 & id!, theme, style, locale, on-error, preset \\
+% \cs{SetDefineFinite} & N2 & id!, elements, rule, domain, op, sets, where, universe, powerset-of, sizes, contains, avoids, proper-only, lower-set, upper-set, open-ends, expr, sort, locale, on-error, preset \\
+% \cs{SetSolveFinite} & N3 & id!, elements, rule, domain, op, sets, where, universe, powerset-of, sizes, contains, avoids, proper-only, lower-set, upper-set, open-ends, expr, sort, limit, locale, on-error, preset \\
+% \cs{SetDrawFinite} & N5 & id, elements, rule, domain, op, sets, where, universe, powerset-of, sizes, contains, avoids, proper-only, lower-set, upper-set, open-ends, expr, sort, view, labels, fill, theme, style, locale, on-error, preset \\
+% \cs{SetDefineRelation} & N2 & id!, sets, pairs, base-set, rule, locale, on-error, preset \\
+% \cs{SetSolveRelation} & N3 & id!, sets, pairs, base-set, rule, limit, locale, on-error, preset \\
+% \cs{SetDrawRelation} & N5 & id, sets, pairs, base-set, rule, labels, fill, theme, style, locale, on-error, preset \\
+% \cs{SetDefineRealSet} & N2 & id!, expr, ineq, var, domain, op, sets, at, locale, on-error, preset \\
+% \cs{SetSolveRealSet} & N3 & id!, expr, ineq, var, domain, op, sets, at, limit, locale, on-error, preset \\
+% \cs{SetDrawRealSet} & N5 & id, expr, ineq, var, domain, op, sets, at, with, outside, labels, window, theme, style, locale, on-error, preset \\
+% \cs{SetDefineCondition} & N2 & id!, kind, sets, param, op, value, count, domain, locale, on-error, preset \\
+% \cs{SetSolveCondition} & N3 & id!, kind, sets, param, op, value, count, domain, limit, locale, on-error, preset \\
+% \cs{SetDefineVenn} & N2 & id!, counts, sets, universe, exact, locale, on-error, preset \\
+% \cs{SetSolveVenn} & N3 & id!, counts, sets, universe, exact, limit, locale, on-error, preset \\
+% \end{tabular}}\par\medskip
+%
+% {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{4.0cm}@{}}
+% Command & Group & Keys \\
+% \cs{SetDrawVenn} & N5 & id, counts, sets, universe, exact, highlight, fill, show-values, labels, theme, style, locale, on-error, preset \\
+% \cs{SetDefineHierarchy} & N2 & id!, samples!, locale, on-error, preset \\
+% \cs{SetSolveHierarchy} & N3 & id!, samples, limit, locale, on-error, preset \\
+% \cs{SetDrawHierarchy} & N5 & id!, theme, style, locale, on-error, preset \\
+% \cs{SetDefineLogic} & N2 & id!, expr, vars, form-of, left, right, premises, conclusion, quantifier, var, domain, locale, on-error, preset \\
+% \cs{SetSolveLogic} & N3 & id!, expr, vars, form-of, left, right, premises, conclusion, quantifier, var, domain, limit, locale, on-error, preset \\
+% \cs{SetDrawLogic} & N5 & id, expr, vars, form-of, left, right, premises, conclusion, quantifier, var, domain, view, labels, theme, style, locale, on-error, preset \\
+% \cs{SetDefineKarnaugh} & N2 & id!, minterms, expr, vars, locale, on-error, preset \\
+% \cs{SetSolveKarnaugh} & N3 & id!, minterms, expr, vars, limit, locale, on-error, preset \\
+% \cs{SetDrawKarnaugh} & N5 & id, minterms, expr, vars, highlight, labels, theme, style, locale, on-error, preset \\
 % \end{tabular}}\par\medskip
 %
 % \section{Keys}
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
 % Key & Type & Default & Meaning \\
+% at & int &  & Chỗ đang xét: giá trị của biến; đỉnh của tam giác; hoặc điểm đặt nhãn \\
+% avoids & text &  & Các phần tử mà mỗi tập con không được có \\
+% base-set & text &  & Tập có quan hệ đang xét \\
+% conclusion & text &  & Kết luận \\
+% contains & text &  & Các phần tử mà mỗi tập con phải có \\
+% count & int & 2 & Số lượng: biến cố (2 hoặc 3), hoặc số vạch, số cung của dấu \\
+% counts & text &  & Các số lượng: tên tập hợp: số phần tử, hoặc bảng các hàng cách nhau bởi dấu chấm phẩy \\
+% domain & choice & real & Miền giá trị của biến tối ưu \\
+% elements & text &  & Các phần tử, viết được 1..9 \\
+% exact & bool &  & Mỗi số đếm là của đúng vùng đó, không tính cả phần giao \\
 % expr & text &  & Biểu thức đại số \\
+% fill & bool &  & Có tô phần trong hay không \\
+% form-of & choice &  & Dạng cần viết của mệnh đề \\
+% highlight & text &  & Phần được làm nổi: tên các mặt của khối, điều kiện của biến cố, số mũ của hạng tử trong khai triển Newton, hoặc số hàng đầu và cuối của bảng trả góp \\
 % id & id &  & Tên đối tượng \\
+% ineq & list<text> &  & Danh sách bất phương trình tuyến tính 2 ẩn \\
+% kind & choice &  & Loại; mỗi đối tượng có danh sách riêng \\
+% labels & text &  & Nhãn các điểm: true, false, hoặc danh sách chữ \\
+% left & text &  & Ma trận bên trái: tên đã khai hoặc viết thẳng; các đỉnh ở phía trái \\
 % limit & int &  & Nâng giới hạn đầu vào có chủ ý (theo đối tượng) \\
+% \end{tabular}}\par\medskip
+%
+% {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
+% Key & Type & Default & Meaning \\
 % locale & choice & vi & Ngôn ngữ hiển thị và thông báo \\
+% lower-set & text &  & Tập nằm trong mọi tập cần tìm \\
 % minterms & list<int> &  & Danh sách minterm cho bìa Karnaugh \\
 % on-error & choice & error & Cách xử lý khi gặp lỗi \\
 % op & choice &  & Phép toán cần thực hiện \\
+% open-ends & choice &  & Tập ở đầu nào không được tính \\
+% outside & choice &  & Cách đánh dấu phần ngoài miền nghiệm \\
+% pairs & text &  & Các cặp của quan hệ \\
 % param & text &  & Tên tham số, một chữ cái \\
+% powerset-of & text &  & Tập cần liệt kê các tập con \\
+% premises & text &  & Các tiền đề \\
 % preset & text &  & Tên bộ thiết lập khóa đặt trước \\
+% proper-only & bool &  & Chỉ lấy tập con khác tập ban đầu \\
+% quantifier & choice &  & Lượng từ: với mọi hoặc tồn tại \\
+% right & text &  & Ma trận bên phải: tên đã khai hoặc viết thẳng; các đỉnh ở phía phải \\
+% rule & text &  & Quy tắc của phần tử hoặc của cặp (a, b), như x^2 < 10 hoặc a | b \\
+% samples & text &  & Các số cần xếp vào sơ đồ \\
 % sets & list<text> &  & Số lượng phần tử các tập hợp và phần giao (tên:số) \\
+% show-values & bool &  & Có ghi số lên hình hay không \\
+% sizes & list<real> &  & Các cỡ: ba cạnh của hình hộp theo Ox, Oy, Oz; cỡ các nhóm khi đếm \\
+% \end{tabular}}\par\medskip
+%
+% {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
+% Key & Type & Default & Meaning \\
+% sort & choice &  & Thứ tự các giá trị \\
 % style & map<text> &  & Ghi đè kiểu theo vai trò: {vai-trò = {khóa TikZ}} \\
 % theme & text &  & Tên theme dùng khi vẽ \\
 % universe & int &  & Số phần tử của cả tập nền \\
-% universe-set & text &  & Tập vũ trụ dạng liệt kê phần tử \\
+% upper-set & text &  & Tập chứa mọi tập cần tìm \\
+% value & real &  & Giá trị đã biết \\
+% var & text & X & Tên biến hoặc biến ngẫu nhiên \\
 % vars & list<text> &  & Danh sách tên biến \\
+% view & choice &  & Kiểu hình hoặc bảng; mỗi đối tượng có danh sách riêng \\
+% where & text &  & Điều kiện của x, hoặc vị trí cần lấy như 2..5 \\
+% window & list<real> &  & Khung cửa sổ vẽ {xmin, xmax, ymin, ymax} \\
+% with & text &  & Đối tượng, số liệu hoặc nhãn dùng cùng phép toán op \\
 % \end{tabular}}\par\medskip
 %
 % \section{Fields}
@@ -77,22 +154,65 @@
 % Field & Type & Written by \\
 % elements & list<text> & \cs{SetSolveFinite} \\
 % size & int & \cs{SetSolveFinite} \\
-% is-empty & bool & \cs{SetSolveFinite} \\
-% is-subset & bool & \cs{SetSolveFinite} \\
-% pairs & list<text> & \cs{SetSolveFinite} \\
+% subsets & list<text> & \cs{SetSolveFinite} \\
 % power-count & int & \cs{SetSolveFinite} \\
+% is-empty & bool & \cs{SetSolveFinite} \\
+% sum & real & \cs{SetSolveFinite} \\
+% min & real & \cs{SetSolveFinite} \\
+% max & real & \cs{SetSolveFinite} \\
+% groups & text & \cs{SetSolveFinite} \\
+% steps & text & \cs{SetSolveFinite} \\
+% \end{tabular}}
+%
+% \subsection*{Relation}
+% {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
+% Field & Type & Written by \\
+% is-equal & bool & \cs{SetSolveRelation} \\
+% is-subset & bool & \cs{SetSolveRelation} \\
+% is-superset & bool & \cs{SetSolveRelation} \\
+% is-disjoint & bool & \cs{SetSolveRelation} \\
+% is-reflexive & bool & \cs{SetSolveRelation} \\
+% is-symmetric & bool & \cs{SetSolveRelation} \\
+% is-transitive & bool & \cs{SetSolveRelation} \\
+% is-proper-subset & bool & \cs{SetSolveRelation} \\
+% is-antisymmetric & bool & \cs{SetSolveRelation} \\
+% is-equivalence & bool & \cs{SetSolveRelation} \\
+% is-partial-order & bool & \cs{SetSolveRelation} \\
+% pairs & list<text> & \cs{SetSolveRelation} \\
+% size & int & \cs{SetSolveRelation} \\
+% steps & text & \cs{SetSolveRelation} \\
 % \end{tabular}}
 %
 % \subsection*{RealSet}
 % {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
 % Field & Type & Written by \\
 % normalized & text & \cs{SetSolveRealSet} \\
+% intervals & list<text> & \cs{SetSolveRealSet} \\
 % kind & text & \cs{SetSolveRealSet} \\
-% lower & rat & \cs{SetSolveRealSet} \\
-% upper & rat & \cs{SetSolveRealSet} \\
+% lower & real & \cs{SetSolveRealSet} \\
+% upper & real & \cs{SetSolveRealSet} \\
+% length & real & \cs{SetSolveRealSet} \\
 % is-empty & bool & \cs{SetSolveRealSet} \\
 % is-bounded & bool & \cs{SetSolveRealSet} \\
 % contains & bool & \cs{SetSolveRealSet} \\
+% integers & list<int> & \cs{SetSolveRealSet} \\
+% integer-count & int & \cs{SetSolveRealSet} \\
+% integer-sum & int & \cs{SetSolveRealSet} \\
+% min-integer & int & \cs{SetSolveRealSet} \\
+% max-integer & int & \cs{SetSolveRealSet} \\
+% interval-count & int & \cs{SetSolveRealSet} \\
+% is-all-reals & bool & \cs{SetSolveRealSet} \\
+% steps & text & \cs{SetSolveRealSet} \\
+% \end{tabular}}
+%
+% \subsection*{Condition}
+% {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
+% Field & Type & Written by \\
+% condition & text & \cs{SetSolveCondition} \\
+% intervals & list<text> & \cs{SetSolveCondition} \\
+% integers & list<int> & \cs{SetSolveCondition} \\
+% integer-count & int & \cs{SetSolveCondition} \\
+% steps & text & \cs{SetSolveCondition} \\
 % \end{tabular}}
 %
 % \subsection*{Venn}
@@ -102,6 +222,21 @@
 % union & int & \cs{SetSolveVenn} \\
 % neither & int & \cs{SetSolveVenn} \\
 % regions & list<int> & \cs{SetSolveVenn} \\
+% min-inter & int & \cs{SetSolveVenn} \\
+% max-inter & int & \cs{SetSolveVenn} \\
+% at-least & list<int> & \cs{SetSolveVenn} \\
+% exactly & list<int> & \cs{SetSolveVenn} \\
+% min-union & int & \cs{SetSolveVenn} \\
+% max-union & int & \cs{SetSolveVenn} \\
+% min-neither & int & \cs{SetSolveVenn} \\
+% max-neither & int & \cs{SetSolveVenn} \\
+% steps & text & \cs{SetSolveVenn} \\
+% \end{tabular}}
+%
+% \subsection*{Hierarchy}
+% {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
+% Field & Type & Written by \\
+% smallest & list<text> & \cs{SetSolveHierarchy} \\
 % \end{tabular}}
 %
 % \subsection*{Logic}
@@ -111,7 +246,20 @@
 % is-tautology & bool & \cs{SetSolveLogic} \\
 % is-contradiction & bool & \cs{SetSolveLogic} \\
 % is-equiv & bool & \cs{SetSolveLogic} \\
+% is-valid & bool & \cs{SetSolveLogic} \\
+% is-necessary & bool & \cs{SetSolveLogic} \\
+% is-sufficient & bool & \cs{SetSolveLogic} \\
 % truth-values & list<bool> & \cs{SetSolveLogic} \\
+% negation & text & \cs{SetSolveLogic} \\
+% counterexample & text & \cs{SetSolveLogic} \\
+% subexpressions & list<text> & \cs{SetSolveLogic} \\
+% true-count & int & \cs{SetSolveLogic} \\
+% cnf & text & \cs{SetSolveLogic} \\
+% dnf & text & \cs{SetSolveLogic} \\
+% witness & text & \cs{SetSolveLogic} \\
+% condition-kind & text & \cs{SetSolveLogic} \\
+% reverse-counterexample & text & \cs{SetSolveLogic} \\
+% steps & text & \cs{SetSolveLogic} \\
 % \end{tabular}}
 %
 % \subsection*{Karnaugh}
@@ -120,6 +268,11 @@
 % simplified & text & \cs{SetSolveKarnaugh} \\
 % implicants & list<text> & \cs{SetSolveKarnaugh} \\
 % literal-count & int & \cs{SetSolveKarnaugh} \\
+% minterms & list<int> & \cs{SetSolveKarnaugh} \\
+% maxterms & list<int> & \cs{SetSolveKarnaugh} \\
+% groups & text & \cs{SetSolveKarnaugh} \\
+% product-of-sums & text & \cs{SetSolveKarnaugh} \\
+% steps & text & \cs{SetSolveKarnaugh} \\
 % \end{tabular}}
 %
 % \section{Messages}
@@ -143,7 +296,7 @@
 %<@@=fastset>
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesExplPackage{fastset}{@DATE@}{@VERSION@}
-  {Tập hợp hữu hạn, tập con của R, biểu đồ Venn, logic mệnh đề và bìa Karnaugh}
+  {Tập hợp hữu hạn, tập con của R, quan hệ, biểu đồ Ven, mệnh đề logic và bìa Karnaugh}
 \keys_define:nn { fastset }
   { draw .bool_gset:N = \g_@@_draw_bool }
 \ProcessKeyOptions [ fastset ]
@@ -152,9 +305,24 @@
   { \RequirePackage { tccore } }
 \tc_command_prefix:n { Set }
 \file_input:n { fastset-msg.code.tex }
+\file_input:n { fastset-common.code.tex }
+\file_input:n { fastset-common.code.tex }
+\file_input:n { fastset-list.code.tex }
+\file_input:n { fastset-sets.code.tex }
+\file_input:n { fastset-poly.code.tex }
+\file_input:n { fastset-roots.code.tex }
+\file_input:n { fastset-real.code.tex }
+\file_input:n { fastset-ends.code.tex }
+\file_input:n { fastset-statement.code.tex }
+\file_input:n { fastset-formula.code.tex }
+\file_input:n { fastset-cover.code.tex }
+\file_input:n { fastset-quantifier.code.tex }
 \file_input:n { fastset-finite.code.tex }
+\file_input:n { fastset-relation.code.tex }
 \file_input:n { fastset-realset.code.tex }
+\file_input:n { fastset-condition.code.tex }
 \file_input:n { fastset-venn.code.tex }
+\file_input:n { fastset-hierarchy.code.tex }
 \file_input:n { fastset-logic.code.tex }
 \file_input:n { fastset-karnaugh.code.tex }
 \file_input:n { fastset-api.code.tex }

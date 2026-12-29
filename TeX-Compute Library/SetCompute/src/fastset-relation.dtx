@@ -1,0 +1,350 @@
+% \iffalse meta-comment
+% Part of fastset. Typeset through fastset.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Relations}
+%
+% Two sets are compared, or the pairs of a relation on a set are tested. A
+% property that fails has a pair that shows it.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Relations}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastset>
+\tl_new:N \l_@@_rl_a_tl
+\tl_new:N \l_@@_rl_b_tl
+\tl_new:N \l_@@_rl_base_tl
+\tl_new:N \l_@@_rl_tl
+\tl_new:N \l_@@_rl_pair_tl
+\tl_new:N \l_@@_rl_miss_tl
+\seq_new:N \l_@@_rl_part_seq
+\seq_new:N \l_@@_rl_pair_seq
+\prop_new:N \l_@@_rl_has_prop
+\prop_new:N \l_@@_rl_next_prop
+\bool_new:N \l_@@_rl_two_bool
+\bool_new:N \l_@@_rl_reflexive_bool
+\bool_new:N \l_@@_rl_symmetric_bool
+\bool_new:N \l_@@_rl_antisymmetric_bool
+\bool_new:N \l_@@_rl_transitive_bool
+\cs_new_protected:Npn \fastset_relation_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fastset_relation_solve:
+  {
+    \bool_set_false:N \l_tc_x_decimal_bool
+    \bool_set_false:N \l_@@_space_bool
+    \seq_clear:N \l_@@_step_seq
+    \tc_x_put_none:n
+      {
+        is-equal , is-subset , is-superset , is-proper-subset , is-disjoint ,
+        is-reflexive , is-symmetric , is-antisymmetric , is-transitive ,
+        is-equivalence , is-partial-order , pairs , size , steps
+      }
+    \@@_if_key:nTF { pairs } { \@@_rl_pairs: }
+      { \@@_if_key:nTF { rule } { \@@_rl_rule: } { \@@_rl_compare: } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Comparing}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_rl_compare:
+  {
+    \@@_raw:nN { sets } \l_@@_part_tl
+    \@@_split:VnN \l_@@_part_tl { , } \l_@@_rl_part_seq
+    \int_compare:nNnTF { \seq_count:N \l_@@_rl_part_seq } = { 2 }
+      {
+        \@@_ex_kind:V \l_@@_part_tl
+        \@@_expression:eVN { \seq_item:Nn \l_@@_rl_part_seq { 1 } }
+          \l_@@_ex_kind_str \l_@@_rl_a_tl
+        \@@_expression:eVN { \seq_item:Nn \l_@@_rl_part_seq { 2 } }
+          \l_@@_ex_kind_str \l_@@_rl_b_tl
+        \tc_object_if_ok:T { \@@_rl_compared: }
+      }
+      { \tc_object_bad:Vn \l_@@_part_tl { set-count } }
+  }
+\cs_generate_variant:Nn \@@_expression:nnN { eV }
+\cs_new_protected:Npn \@@_rl_compared:
+  {
+    \seq_clear:N \l_@@_step_seq
+    \@@_put_names:N \l_@@_rl_part_seq
+    \tc_object_put:ne { _kind } { \str_use:N \l_@@_ex_kind_str }
+    \@@_rl_put_parts:
+    \@@_rl_part:nVVN { inter } \l_@@_rl_a_tl \l_@@_rl_b_tl \l_@@_ex_a_tl
+    \@@_step:n
+      { A ~ \c_ampersand_str \c_space_tl B ~ = ~ \@@_shown:V \l_@@_ex_a_tl }
+    \@@_rl_part:nVVN { diff } \l_@@_rl_a_tl \l_@@_rl_b_tl \l_@@_ex_b_tl
+    \@@_step:n
+      { A ~ \c_backslash_str \c_space_tl B ~ = ~ \@@_shown:V \l_@@_ex_b_tl }
+    \@@_rl_part:nVVN { diff } \l_@@_rl_b_tl \l_@@_rl_a_tl \l_@@_ex_c_tl
+    \@@_step:n
+      { B ~ \c_backslash_str \c_space_tl A ~ = ~ \@@_shown:V \l_@@_ex_c_tl }
+    \tc_object_put:ne { is-subset }
+      { \@@_bool:n { \tl_if_empty_p:N \l_@@_ex_b_tl } }
+    \tc_object_put:ne { is-superset }
+      { \@@_bool:n { \tl_if_empty_p:N \l_@@_ex_c_tl } }
+    \tc_object_put:ne { is-disjoint }
+      { \@@_bool:n { \tl_if_empty_p:N \l_@@_ex_a_tl } }
+    \tc_object_put:ne { is-equal }
+      {
+        \@@_bool:n
+          {
+            \bool_lazy_and_p:nn { \tl_if_empty_p:N \l_@@_ex_b_tl }
+              { \tl_if_empty_p:N \l_@@_ex_c_tl }
+          }
+      }
+    \tc_object_put:ne { is-proper-subset }
+      {
+        \@@_bool:n
+          {
+            \bool_lazy_and_p:nn { \tl_if_empty_p:N \l_@@_ex_b_tl }
+              { ! \tl_if_empty_p:N \l_@@_ex_c_tl }
+          }
+      }
+    \@@_put_steps:
+  }
+\cs_generate_variant:Nn \@@_shown:n { V }
+\cs_new_protected:Npn \@@_rl_put_parts:
+  {
+    \tc_object_put:ne { _parts }
+      { { \exp_not:V \l_@@_rl_a_tl } { \exp_not:V \l_@@_rl_b_tl } }
+  }
+\cs_new_protected:Npn \@@_rl_part:nnnN #1#2#3#4
+  { \use:c { @@_ \str_use:N \l_@@_ex_kind_str _two:nnnN } {#1} {#2} {#3} #4 }
+\cs_generate_variant:Nn \@@_rl_part:nnnN { nVV }
+%    \end{macrocode}
+%
+% \subsection{Pairs}
+% A pair is |{a}{b}|; the same pair as a text is a key of a table.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_rl_clear:
+  {
+    \seq_clear:N \l_@@_rl_pair_seq
+    \prop_clear:N \l_@@_rl_has_prop
+    \prop_clear:N \l_@@_rl_next_prop
+  }
+\cs_new_protected:Npn \@@_rl_add:nn #1#2
+  {
+    \prop_if_in:NnF \l_@@_rl_has_prop { ( #1 , ~ #2 ) }
+      {
+        \prop_put:Nnn \l_@@_rl_has_prop { ( #1 , ~ #2 ) } { }
+        \seq_put_right:Nn \l_@@_rl_pair_seq { {#1} {#2} }
+        \prop_get:NnNF \l_@@_rl_next_prop {#1} \l_@@_rl_tl
+          { \tl_clear:N \l_@@_rl_tl }
+        \tl_put_right:Nn \l_@@_rl_tl { {#2} }
+        \prop_put:NnV \l_@@_rl_next_prop {#1} \l_@@_rl_tl
+      }
+  }
+\cs_generate_variant:Nn \@@_rl_add:nn { ee }
+\cs_new_protected:Npn \@@_rl_pairs:
+  {
+    \@@_rl_clear:
+    \@@_listed_key:nN { base-set } \l_@@_rl_base_tl
+    \tl_set_eq:NN \l_@@_rl_a_tl \l_@@_rl_base_tl
+    \tl_set_eq:NN \l_@@_rl_b_tl \l_@@_rl_base_tl
+    \@@_put_same_name:n { base-set }
+    \@@_raw:nN { pairs } \l_@@_part_tl
+    \@@_split:VnN \l_@@_part_tl { , } \l_@@_rl_part_seq
+    \seq_map_inline:Nn \l_@@_rl_part_seq
+      { \tc_object_if_ok:T { \@@_rl_pair:n {##1} } }
+    \tc_object_if_ok:T { \@@_rl_put: }
+  }
+\cs_new_protected:Npn \@@_rl_pair:n #1
+  {
+    \regex_match:nnTF { \A \( .+ , .+ \) \Z } {#1}
+      {
+        \@@_listed:eN { \str_range:nnn {#1} { 2 } { -2 } } \l_@@_rl_pair_tl
+        \int_compare:nNnT { \tl_count:N \l_@@_rl_pair_tl } = { 1 }
+          { \tl_set:Ne \l_@@_rl_pair_tl { \@@_rl_twice:V \l_@@_rl_pair_tl } }
+        \int_compare:nNnTF { \tl_count:N \l_@@_rl_pair_tl } = { 2 }
+          {
+            \tl_if_empty:eTF
+              {
+                \exp_args:NVV \@@_list_out:nn \l_@@_rl_pair_tl
+                  \l_@@_rl_base_tl
+              }
+              {
+                \@@_rl_add:ee { \tl_item:Nn \l_@@_rl_pair_tl { 1 } }
+                  { \tl_item:Nn \l_@@_rl_pair_tl { 2 } }
+              }
+              { \tc_object_bad:nn {#1} { set-outside } }
+          }
+          { \tc_object_bad:nn {#1} { set-pair } }
+      }
+      { \tc_object_bad:nn {#1} { set-pair } }
+  }
+%    \end{macrocode}
+%
+% The pair |(a, a)| was read as a list with one element.
+%    \begin{macrocode}
+\cs_new:Npn \@@_rl_twice:n #1 { \exp_not:n { #1 #1 } }
+\cs_generate_variant:Nn \@@_rl_twice:n { V }
+\cs_new_protected:Npn \@@_rl_rule:
+  {
+    \@@_rl_clear:
+    \@@_rl_rule_sets:
+    \@@_raw:nN { rule } \l_@@_part_tl
+    \tc_object_if_ok:T
+      { \@@_statement:Vn \l_@@_part_tl { a , b } }
+    \tl_map_inline:Nn \l_@@_rl_a_tl
+      {
+        \tl_map_inline:Nn \l_@@_rl_b_tl
+          {
+            \tc_object_if_ok:T
+              {
+                \@@_rule_test:nn { a , b } { {##1} {####1} }
+                \bool_if:NT \l_@@_true_bool { \@@_rl_add:nn {##1} {####1} }
+              }
+          }
+      }
+    \tc_object_if_ok:T { \@@_rl_put: }
+  }
+%    \end{macrocode}
+%
+% One set, or two; the properties need a relation on one set.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_rl_rule_sets:
+  {
+    \@@_raw:nN { sets } \l_@@_part_tl
+    \@@_split:VnN \l_@@_part_tl { , } \l_@@_rl_part_seq
+    \bool_set_false:N \l_@@_rl_two_bool
+    \int_compare:nNnT { \seq_count:N \l_@@_rl_part_seq } = { 2 }
+      {
+        \exp_args:Ne \@@_if_expression:nTF
+          { \seq_item:Nn \l_@@_rl_part_seq { 1 } }
+          { \bool_set_true:N \l_@@_rl_two_bool } { }
+      }
+    \bool_if:NTF \l_@@_rl_two_bool
+      {
+        \@@_put_names:N \l_@@_rl_part_seq
+        \@@_expression:enN { \seq_item:Nn \l_@@_rl_part_seq { 1 } } { list }
+          \l_@@_rl_a_tl
+        \@@_expression:enN { \seq_item:Nn \l_@@_rl_part_seq { 2 } } { list }
+          \l_@@_rl_b_tl
+      }
+      {
+        \@@_one_set:nN { sets } \l_@@_rl_a_tl
+        \tl_set_eq:NN \l_@@_rl_b_tl \l_@@_rl_a_tl
+        \@@_put_same_name:n { sets }
+      }
+    \tl_clear:N \l_@@_rl_base_tl
+    \bool_lazy_and:nnT
+      { \@@_if_inside_p:VV \l_@@_rl_a_tl \l_@@_rl_b_tl }
+      { \@@_if_inside_p:VV \l_@@_rl_b_tl \l_@@_rl_a_tl }
+      { \tl_set_eq:NN \l_@@_rl_base_tl \l_@@_rl_a_tl }
+    \int_compare:nNnT
+      { \tl_count:N \l_@@_rl_a_tl * \tl_count:N \l_@@_rl_b_tl } > { 400 }
+      { \tc_object_bad:nn { > ~ 400 } { set-many } }
+  }
+\prg_new_conditional:Npnn \@@_if_inside:nn #1#2 { p }
+  {
+    \tl_if_empty:eTF { \@@_list_out:nn {#1} {#2} }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_generate_variant:Nn \@@_if_inside_p:nn { VV }
+%    \end{macrocode}
+%
+% \subsection{Properties}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_rl_put:
+  {
+    \seq_set_map_e:NNn \l_@@_rl_part_seq \l_@@_rl_pair_seq
+      { \@@_rl_text:nn ##1 }
+    \@@_put_texts:nNn { pairs } \l_@@_rl_part_seq { empty }
+    \@@_rl_put_parts:
+    \tc_object_put:ne { _items }
+      { \seq_map_function:NN \l_@@_rl_part_seq \@@_braced:n }
+    \tc_object_put:ne { size } { \seq_count:N \l_@@_rl_pair_seq }
+    \tl_if_empty:NF \l_@@_rl_base_tl
+      {
+        \@@_rl_test:nnn { reflexive } { no }
+          {
+            \tl_map_inline:Nn \l_@@_rl_base_tl
+              { \@@_rl_need:nnn {####1} {####1} { \tl_map_break: } }
+          }
+        \@@_rl_test:nnn { symmetric } { no }
+          {
+            \seq_map_inline:Nn \l_@@_rl_pair_seq
+              { \@@_rl_need_back:nn ####1 }
+          }
+        \@@_rl_test:nnn { antisymmetric } { has }
+          {
+            \seq_map_inline:Nn \l_@@_rl_pair_seq
+              { \@@_rl_two_ways:nn ####1 }
+          }
+        \@@_rl_test:nnn { transitive } { no }
+          {
+            \seq_map_inline:Nn \l_@@_rl_pair_seq
+              { \@@_rl_need_far:nn ####1 }
+          }
+        \@@_rl_kinds:
+        \@@_put_steps:
+      }
+  }
+\cs_new:Npn \@@_rl_text:nn #1#2 { ( #1 , ~ #2 ) }
+\cs_new_protected:Npn \@@_rl_test:nnn #1#2#3
+  {
+    \tl_clear:N \l_@@_rl_miss_tl
+    #3
+    \bool_set:cn { l_@@_rl_ #1 _bool } { \tl_if_empty_p:N \l_@@_rl_miss_tl }
+    \tc_object_put:ne { is- #1 }
+      { \@@_bool:n { \tl_if_empty_p:N \l_@@_rl_miss_tl } }
+    \@@_step:n
+      {
+        #1 : ~
+        \tl_if_empty:NTF \l_@@_rl_miss_tl { yes }
+          { #2 ~ \l_@@_rl_miss_tl }
+      }
+  }
+\cs_new_protected:Npn \@@_rl_need:nnn #1#2#3
+  {
+    \prop_if_in:NnF \l_@@_rl_has_prop { ( #1 , ~ #2 ) }
+      { \tl_set:Nn \l_@@_rl_miss_tl { ( #1 , ~ #2 ) } #3 }
+  }
+\cs_new_protected:Npn \@@_rl_need_back:nn #1#2
+  { \@@_rl_need:nnn {#2} {#1} { \seq_map_break: } }
+\cs_new_protected:Npn \@@_rl_two_ways:nn #1#2
+  {
+    \str_if_eq:nnF {#1} {#2}
+      {
+        \prop_if_in:NnT \l_@@_rl_has_prop { ( #2 , ~ #1 ) }
+          {
+            \tl_set:Nn \l_@@_rl_miss_tl { ( #1 , ~ #2 ) , ~ ( #2 , ~ #1 ) }
+            \seq_map_break:
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_rl_need_far:nn #1#2
+  {
+    \prop_get:NnNT \l_@@_rl_next_prop {#2} \l_@@_rl_tl
+      {
+        \tl_map_inline:Nn \l_@@_rl_tl
+          { \@@_rl_need:nnn {#1} {##1} { \tl_map_break: } }
+      }
+    \tl_if_empty:NF \l_@@_rl_miss_tl { \seq_map_break: }
+  }
+\cs_new_protected:Npn \@@_rl_kinds:
+  {
+    \tc_object_put:ne { is-equivalence }
+      { \@@_rl_all:N \l_@@_rl_symmetric_bool }
+    \tc_object_put:ne { is-partial-order }
+      { \@@_rl_all:N \l_@@_rl_antisymmetric_bool }
+  }
+\cs_new:Npn \@@_rl_all:N #1
+  {
+    \@@_bool:n
+      {
+        \bool_lazy_all_p:n
+          {
+            { \l_@@_rl_reflexive_bool } { #1 } { \l_@@_rl_transitive_bool }
+          }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

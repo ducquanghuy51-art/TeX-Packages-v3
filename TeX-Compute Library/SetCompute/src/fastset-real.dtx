@@ -1,0 +1,354 @@
+% \iffalse meta-comment
+% Part of fastset. Typeset through fastset.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Sets of real numbers}
+%
+% A set is a list of pieces |{a}{b}{0}{1}|: the two ends in order, as
+% numbers, and whether each belongs to the set. An operation tests every end
+% and one number between two ends, so nothing else has to be known about it.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Sets of real numbers}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastset>
+\seq_new:N \l_@@_point_seq
+\seq_new:N \l_@@_point_new_seq
+\tl_new:N \l_@@_piece_tl
+\tl_new:N \l_@@_open_tl
+\tl_new:N \l_@@_last_tl
+\tl_new:N \l_@@_left_tl
+\tl_new:N \l_@@_right_tl
+\tl_new:N \l_@@_probe_tl
+\bool_new:N \l_@@_true_bool
+\bool_new:N \l_@@_trace_bool
+\str_new:N \l_@@_trace_str
+\tl_const:Nn \c_@@_all_tl { { { {x}{-inf}{ } } { {x}{inf}{ } } {0} {0} } }
+%    \end{macrocode}
+%
+% Whether the number |#2| is in the list |#1|.
+%    \begin{macrocode}
+\prg_new_conditional:Npnn \@@_if_in:nn #1#2 { p , T , F , TF }
+  {
+    \str_if_eq:eeTF { \tl_map_tokens:nn {#1} { \@@_in_piece:nn {#2} } } { }
+      { \prg_return_false: } { \prg_return_true: }
+  }
+\prg_generate_conditional_variant:Nnn \@@_if_in:nn { Vn , VV , Ve }
+  { p , T , F , TF }
+\cs_new:Npn \@@_in_piece:nn #1#2 { \@@_in_piece:nnnnn {#1} #2 }
+\cs_new:Npn \@@_in_piece:nnnnn #1#2#3#4#5
+  {
+    \@@_in_after:nnnT {#1} { \tc_x_fp:n {#2} } {#4}
+      { \@@_in_after:nnnT { -(#1) } { - \tc_x_fp:n {#3} } {#5} { x } }
+  }
+\cs_new:Npn \@@_in_after:nnnT #1#2#3#4
+  { \exp_args:Nee \@@_in_after_aux:nnnn { \fp_eval:n {#1} }
+    { \fp_eval:n {#2} } {#3} {#4} }
+\cs_new:Npn \@@_in_after_aux:nnnn #1#2#3#4
+  {
+    \@@_if_close:nnTF {#1} {#2} { \str_if_eq:nnT {#3} { 1 } {#4} }
+      { \fp_compare:nNnT {#1} > {#2} {#4} }
+  }
+%    \end{macrocode}
+%
+% \subsection{Building a set by tests}
+% Puts a number in the sorted list of places where something may change.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_point_add:n #1
+  {
+    \@@_if_endless:eF { \tc_x_fp:n {#1} }
+      {
+        \bool_set_true:N \l_@@_true_bool
+        \seq_clear:N \l_@@_point_new_seq
+        \seq_map_inline:Nn \l_@@_point_seq
+          {
+            \bool_if:NT \l_@@_true_bool
+              {
+                \@@_if_close:eeTF { \tc_x_fp:n {##1} } { \tc_x_fp:n {#1} }
+                  { \bool_set_false:N \l_@@_true_bool }
+                  {
+                    \fp_compare:nNnT { \tc_x_fp:n {##1} } > { \tc_x_fp:n {#1} }
+                      {
+                        \seq_put_right:Nn \l_@@_point_new_seq {#1}
+                        \bool_set_false:N \l_@@_true_bool
+                      }
+                  }
+              }
+            \seq_put_right:Nn \l_@@_point_new_seq {##1}
+          }
+        \bool_if:NT \l_@@_true_bool
+          { \seq_put_right:Nn \l_@@_point_new_seq {#1} }
+        \seq_set_eq:NN \l_@@_point_seq \l_@@_point_new_seq
+      }
+  }
+\cs_generate_variant:Nn \@@_point_add:n { V , e }
+\cs_new_protected:Npn \@@_point_ends:n #1
+  { \tl_map_inline:nn {#1} { \@@_point_ends:nnnn ##1 } }
+\cs_generate_variant:Nn \@@_point_ends:n { V }
+\cs_new_protected:Npn \@@_point_ends:nnnn #1#2#3#4
+  { \@@_point_add:n {#1} \@@_point_add:n {#2} }
+%    \end{macrocode}
+%
+% The numbers for which |\@@_scan_test:n| sets the switch; it can change
+% only at the points of the list. |#1| gets the set.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_scan_test:n #1 { }
+\cs_new_protected:Npn \@@_scan:N #1
+  {
+    \tl_clear:N \l_@@_piece_tl
+    \tl_clear:N \l_@@_open_tl
+    \tl_set:Nn \l_@@_last_tl { {x}{-inf}{ } }
+    \seq_map_inline:Nn \l_@@_point_seq
+      {
+        \@@_scan_gap:n {##1}
+        \@@_scan_point:n {##1}
+        \tl_set:Nn \l_@@_last_tl {##1}
+      }
+    \@@_scan_gap:n { {x}{inf}{ } }
+    \tl_if_empty:NF \l_@@_open_tl { \@@_scan_close:nn { {x}{inf}{ } } { 0 } }
+    \tl_set_eq:NN #1 \l_@@_piece_tl
+  }
+\cs_new_protected:Npn \@@_scan_gap:n #1
+  {
+    \tl_set:Ne \l_@@_probe_tl
+      { \exp_args:NV \@@_between:nn \l_@@_last_tl {#1} }
+    \@@_scan_try:V \l_@@_probe_tl
+    \bool_if:NT \l_@@_trace_bool { \@@_trace_gap:n {#1} }
+    \bool_if:NTF \l_@@_true_bool
+      {
+        \tl_if_empty:NT \l_@@_open_tl
+          { \tl_set:Ne \l_@@_open_tl { { \exp_not:V \l_@@_last_tl } { 0 } } }
+      }
+      {
+        \tl_if_empty:NF \l_@@_open_tl
+          { \exp_args:NV \@@_scan_close:nn \l_@@_last_tl { 1 } }
+      }
+  }
+\cs_new_protected:Npn \@@_scan_point:n #1
+  {
+    \exp_args:Ne \@@_scan_try:n { \tc_x_fp:n {#1} }
+    \bool_if:NT \l_@@_trace_bool { \@@_trace_put:n { = ~ \tc_x_show:n {#1} } }
+    \bool_if:NTF \l_@@_true_bool
+      {
+        \tl_if_empty:NT \l_@@_open_tl
+          { \tl_set:Nn \l_@@_open_tl { {#1} { 1 } } }
+      }
+      { \tl_if_empty:NF \l_@@_open_tl { \@@_scan_close:nn {#1} { 0 } } }
+  }
+\cs_new_protected:Npn \@@_scan_try:n #1
+  {
+    \bool_set_false:N \l_@@_true_bool
+    \@@_scan_test:n {#1}
+  }
+\cs_generate_variant:Nn \@@_scan_try:n { V }
+\cs_new_protected:Npn \@@_scan_close:nn #1#2
+  {
+    \tl_put_right:Ne \l_@@_piece_tl
+      {
+        {
+          { \tl_item:Nn \l_@@_open_tl { 1 } } { \exp_not:n {#1} }
+          { \tl_item:Nn \l_@@_open_tl { 2 } } {#2}
+        }
+      }
+    \tl_clear:N \l_@@_open_tl
+  }
+%    \end{macrocode}
+%
+% A number between two ends, as a decimal.
+%    \begin{macrocode}
+\cs_new:Npn \@@_between:nn #1#2
+  { \exp_args:Nee \@@_between_fp:nn { \tc_x_fp:n {#1} } { \tc_x_fp:n {#2} } }
+\cs_new:Npn \@@_between_fp:nn #1#2
+  {
+    \fp_eval:n
+      {
+        \str_if_eq:nnTF {#1} { -inf }
+          { \str_if_eq:nnTF {#2} { inf } { 0 } { #2 - 1 } }
+          { \str_if_eq:nnTF {#2} { inf } { #1 + 1 } { ( #1 + #2 ) / 2 } }
+      }
+  }
+%    \end{macrocode}
+%
+% The tests written out, with the letter |\l_@@_trace_str|.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_trace_put:n #1
+  {
+    \@@_step:n
+      {
+        \str_use:N \l_@@_trace_str \c_space_tl #1 : ~
+        \bool_if:NTF \l_@@_true_bool { yes } { no }
+      }
+  }
+\cs_new_protected:Npn \@@_trace_gap:n #1
+  {
+    \str_if_eq:eeTF { \tl_item:Nn \l_@@_last_tl { 2 } } { -inf }
+      {
+        \str_if_eq:eeTF { \tl_item:nn {#1} { 2 } } { inf }
+          { \@@_trace_all: } { \@@_trace_put:n { < ~ \tc_x_show:n {#1} } }
+      }
+      {
+        \str_if_eq:eeTF { \tl_item:nn {#1} { 2 } } { inf }
+          { \@@_trace_put:n { > ~ \tc_x_show:V \l_@@_last_tl } }
+          {
+            \@@_step:n
+              {
+                \tc_x_show:V \l_@@_last_tl \c_space_tl < ~
+                \str_use:N \l_@@_trace_str \c_space_tl < ~ \tc_x_show:n {#1}
+                : ~ \bool_if:NTF \l_@@_true_bool { yes } { no }
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_trace_all:
+  { \@@_step:n { all : ~ \bool_if:NTF \l_@@_true_bool { yes } { no } } }
+%    \end{macrocode}
+%
+% \subsection{Operations}
+% |#1| is \texttt{union}, \texttt{inter}, \texttt{diff} or
+% \texttt{symdiff}; |#4| gets the set.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_real_two:nnnN #1#2#3#4
+  {
+    \seq_clear:N \l_@@_point_seq
+    \@@_point_ends:n {#2}
+    \@@_point_ends:n {#3}
+    \cs_set_protected:Npe \@@_scan_test:n ##1
+      {
+        \bool_set:Nn \exp_not:N \l_@@_true_bool
+          {
+            \exp_not:c { @@_both_ #1 _p:nn }
+              { \exp_not:N \@@_if_in_p:nn { \exp_not:n {#2} } {##1} }
+              { \exp_not:N \@@_if_in_p:nn { \exp_not:n {#3} } {##1} }
+          }
+      }
+    \@@_scan:N #4
+  }
+\cs_generate_variant:Nn \@@_real_two:nnnN { nVV , nVn }
+\cs_new:Npn \@@_both_union_p:nn #1#2 { \bool_lazy_or_p:nn {#1} {#2} }
+\cs_new:Npn \@@_both_inter_p:nn #1#2 { \bool_lazy_and_p:nn {#1} {#2} }
+\cs_new:Npn \@@_both_diff_p:nn #1#2 { \bool_lazy_and_p:nn {#1} { ! #2 } }
+\cs_new:Npn \@@_both_symdiff_p:nn #1#2 { \bool_xor_p:nn {#1} {#2} }
+\cs_new_protected:Npn \@@_real_not:nN #1#2
+  { \exp_args:NnV \@@_real_two:nnnN { diff } \c_@@_all_tl {#1} #2 }
+\cs_generate_variant:Nn \@@_real_not:nN { V }
+%    \end{macrocode}
+%
+% \subsection{Text}
+%    \begin{macrocode}
+\cs_new:Npn \@@_real_text:n #1
+  {
+    \tl_if_empty:nTF {#1} { empty }
+      {
+        \str_if_eq:nVTF {#1} \c_@@_all_tl { R }
+          {
+            \@@_if_points:nTF {#1}
+              {
+                \c_left_brace_str \@@_real_items:n {#1} \c_right_brace_str
+              }
+              {
+                \exp_args:Ne \@@_piece_text:n { \tl_head:n {#1} }
+                \exp_args:Ne \tl_map_function:nN { \tl_tail:n {#1} }
+                  \@@_piece_more:n
+              }
+          }
+      }
+  }
+\cs_generate_variant:Nn \@@_real_text:n { V }
+\cs_generate_variant:Nn \str_if_eq:nnTF { nV }
+\cs_new:Npn \@@_piece_more:n #1 { \c_space_tl U ~ \@@_piece_text:n {#1} }
+\cs_new:Npn \@@_piece_text:n #1 { \@@_piece_text:nnnn #1 }
+\cs_new:Npn \@@_piece_text:nnnn #1#2#3#4
+  {
+    \@@_if_point:nnTF {#1} {#2}
+      { \c_left_brace_str \@@_end_text:n {#1} \c_right_brace_str }
+      {
+        \str_if_eq:nnTF {#3} { 1 } { [ } { ( }
+        \@@_end_text:n {#1} , ~ \@@_end_text:n {#2}
+        \str_if_eq:nnTF {#4} { 1 } { ] } { ) }
+      }
+  }
+\cs_new:Npn \@@_end_text:n #1
+  {
+    \str_case:enF { \tl_item:nn {#1} { 2 } }
+      { { inf } { +infinity } { -inf } { -infinity } }
+      { \tc_x_show:n {#1} }
+  }
+\cs_new:Npn \@@_real_items:n #1
+  {
+    \@@_real_item:n { \tl_head:n {#1} }
+    \exp_args:Ne \tl_map_function:nN { \tl_tail:n {#1} } \@@_real_item_more:n
+  }
+\cs_new:Npn \@@_real_item:n #1
+  { \exp_args:Ne \@@_end_text:n { \exp_args:Ne \tl_head:n {#1} } }
+\cs_new:Npn \@@_real_item_more:n #1 { , ~ \@@_real_item:n { \exp_not:n {#1} } }
+\prg_new_conditional:Npnn \@@_if_point:nn #1#2 { p , T , F , TF }
+  {
+    \@@_if_close:eeTF { \tc_x_fp:n {#1} } { \tc_x_fp:n {#2} }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+%    \end{macrocode}
+%
+% Whether the set is made of single numbers.
+%    \begin{macrocode}
+\prg_new_conditional:Npnn \@@_if_points:n #1 { p , T , F , TF }
+  {
+    \str_if_eq:eeTF { \tl_map_function:nN {#1} \@@_long_piece:n } { }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_new:Npn \@@_long_piece:n #1 { \@@_long_piece:nnnn #1 }
+\cs_new:Npn \@@_long_piece:nnnn #1#2#3#4
+  { \@@_if_point:nnF {#1} {#2} { x } }
+%    \end{macrocode}
+%
+% \subsection{Whole numbers}
+% The whole numbers of the set, or the mark |endless|.
+%    \begin{macrocode}
+\bool_new:N \l_@@_endless_bool
+\seq_new:N \l_@@_whole_seq
+\cs_new_protected:Npn \@@_wholes:n #1
+  {
+    \seq_clear:N \l_@@_whole_seq
+    \bool_set_false:N \l_@@_endless_bool
+    \tl_map_inline:nn {#1} { \@@_wholes:nnnn ##1 }
+  }
+\cs_generate_variant:Nn \@@_wholes:n { V }
+\cs_new_protected:Npn \@@_wholes:nnnn #1#2#3#4
+  {
+    \bool_lazy_or:nnTF
+      { \str_if_eq_p:ee { \tl_item:nn {#1} { 2 } } { -inf } }
+      { \str_if_eq_p:ee { \tl_item:nn {#2} { 2 } } { inf } }
+      { \bool_set_true:N \l_@@_endless_bool }
+      {
+        \fp_compare:nNnTF { \tc_x_fp:n {#2} - \tc_x_fp:n {#1} } > { 1000 }
+          { \tc_object_bad:nn { > 1000 } { set-many } }
+          {
+            \int_step_inline:nnn
+              { \@@_first_whole:nn {#1} {#3} }
+              { - \@@_first_whole:en { \tc_x_mul:nn { {n}{-1}{1} } {#2} } {#4} }
+              { \seq_put_right:Nn \l_@@_whole_seq {##1} }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% The first whole number from the end |#1| on.
+%    \begin{macrocode}
+\cs_new:Npn \@@_first_whole:nn #1#2
+  { \exp_args:Ne \@@_first_whole_fp:nn { \tc_x_fp:n {#1} } {#2} }
+\cs_generate_variant:Nn \@@_first_whole:nn { e }
+\cs_new:Npn \@@_first_whole_fp:nn #1#2
+  {
+    \@@_if_close:neTF {#1} { \fp_eval:n { round(#1) } }
+      { \fp_to_int:n { round(#1) + 1 - #2 } } { \fp_to_int:n { ceil(#1) } }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

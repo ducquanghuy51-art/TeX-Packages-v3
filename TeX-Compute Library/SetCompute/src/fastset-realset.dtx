@@ -4,241 +4,320 @@
 %
 % \begin{documentation}
 %
-% \section{RealSet: subsets of the real line}
+% \section{Real sets}
 %
-% A |RealSet| parses and normalizes real intervals and rays,
-% classifying emptiness, boundedness, kind, and point membership.
-%
-% \begin{function}{\fastset_realset_define:}
-%   \begin{syntax}
-%     \cs{fastset_realset_define:}
-%   \end{syntax}
-%   Stores |expr| and optional |param|. Not expandable.
-% \end{function}
-%
-% \begin{function}{\fastset_realset_solve:}
-%   \begin{syntax}
-%     \cs{fastset_realset_solve:}
-%   \end{syntax}
-%   Computes |normalized|, |kind|, |lower|, |upper|, |is-empty|,
-%   |is-bounded|, and |contains|. Not expandable.
-% \end{function}
+% The set comes from an expression, an inequality or an operation; then its
+% measures are read off its pieces.
 %
 % \end{documentation}
 %
 % \begin{implementation}
 %
-% \section{RealSet}
+% \section{Real sets}
 %
 %    \begin{macrocode}
 %<*code>
 %<@@=fastset>
-\tl_new:N \l_@@_rs_expr_tl
-\tl_new:N \l_@@_rs_pm_tl
-\tl_new:N \l_@@_rs_lb_tl
-\tl_new:N \l_@@_rs_rb_tl
-\tl_new:N \l_@@_rs_lo_tl
-\tl_new:N \l_@@_rs_hi_tl
-\tl_new:N \l_@@_rs_lk_tl
-\tl_new:N \l_@@_rs_uk_tl
-\tl_new:N \l_@@_rs_lv_tl
-\tl_new:N \l_@@_rs_uv_tl
-\tl_new:N \l_@@_rs_pv_tl
-\tl_new:N \l_@@_rs_kind_tl
-\seq_new:N \l_@@_rs_mt_seq
-\bool_new:N \l_@@_rs_ok_bool
-\bool_new:N \l_@@_rs_empty_bool
-\bool_new:N \l_@@_rs_bnd_bool
-\bool_new:N \l_@@_rs_in_bool
-\regex_const:Nn \c_@@_rs_int_regex
-  {
-    \A \s* ( [\(\[] ) \s* ( [^,]+? ) \s* , \s*
-    ( [^\)\]]+? ) \s* ( [\)\]] ) \s* \Z
-  }
-\cs_new_protected:Npn \@@_rs_parse_bnd:nNN #1#2#3
-  {
-    \tl_set:Ne #3 { \exp_args:Ne \str_lowercase:n { \tl_trim_spaces:n {#1} } }
-    \str_case:VnF #3
-      {
-        { -inf } { \tl_set:Nn #2 { -inf } }
-        { -infinity } { \tl_set:Nn #2 { -inf } \tl_set:Nn #3 { -inf } }
-        { inf } { \tl_set:Nn #2 { +inf } \tl_set:Nn #3 { +inf } }
-        { +inf } { \tl_set:Nn #2 { +inf } }
-        { infinity } { \tl_set:Nn #2 { +inf } \tl_set:Nn #3 { +inf } }
-        { +infinity } { \tl_set:Nn #2 { +inf } \tl_set:Nn #3 { +inf } }
-      }
-      {
-        \tl_set:Nn #2 { fin }
-        \exp_args:NnV \tc_value_read:nnNTF { rat } #3 #3
-          { }
-          {
-            \bool_set_false:N \l_@@_rs_ok_bool
-            \tc_object_fail:nnn { bad-input } {#1} { expr }
-          }
-      }
-  }
-\cs_generate_variant:Nn \@@_rs_parse_bnd:nNN { VNN }
-\cs_new_protected:Npn \@@_rs_check_contains:
-  {
-    \bool_set_false:N \l_@@_rs_in_bool
-    \tl_set:Ne \l_@@_rs_pm_tl { \tc_object_item:n { param } }
-    \tl_if_blank:VF \l_@@_rs_pm_tl
-      {
-        \exp_args:NnV \tc_value_read:nnNTF { rat } \l_@@_rs_pm_tl
-          \l_@@_rs_pv_tl
-          {
-            \bool_set_true:N \l_@@_rs_in_bool
-            \str_if_eq:VnT \l_@@_rs_lk_tl { fin }
-              {
-                \str_if_eq:VnTF \l_@@_rs_lb_tl { [ }
-                  {
-                    \int_compare:nNnT
-                      { \tc_rat_cmp:VV \l_@@_rs_pv_tl \l_@@_rs_lv_tl }
-                      < { 0 }
-                      { \bool_set_false:N \l_@@_rs_in_bool }
-                  }
-                  {
-                    \int_compare:nT
-                      { \tc_rat_cmp:VV \l_@@_rs_pv_tl \l_@@_rs_lv_tl <= 0 }
-                      { \bool_set_false:N \l_@@_rs_in_bool }
-                  }
-              }
-            \str_if_eq:VnT \l_@@_rs_uk_tl { fin }
-              {
-                \str_if_eq:VnTF \l_@@_rs_rb_tl { ] }
-                  {
-                    \int_compare:nNnT
-                      { \tc_rat_cmp:VV \l_@@_rs_pv_tl \l_@@_rs_uv_tl }
-                      > { 0 }
-                      { \bool_set_false:N \l_@@_rs_in_bool }
-                  }
-                  {
-                    \int_compare:nT
-                      { \tc_rat_cmp:VV \l_@@_rs_pv_tl \l_@@_rs_uv_tl >= 0 }
-                      { \bool_set_false:N \l_@@_rs_in_bool }
-                  }
-              }
-          }
-          { }
-      }
-  }
-\cs_new_protected:Npn \fastset_realset_define:
-  {
-    \tc_key_get:nN { expr } \l_@@_rs_expr_tl
-    \tl_if_blank:VTF \l_@@_rs_expr_tl
-      { \tc_object_fail:nnn { bad-input } { } { expr } }
-      { \tc_object_put:nV { expr } \l_@@_rs_expr_tl }
-    \tc_key_if_given:nT { param }
-      {
-        \tc_key_get:nN { param } \l_@@_rs_pm_tl
-        \tc_object_put:nV { param } \l_@@_rs_pm_tl
-      }
-  }
+\tl_new:N \l_@@_rs_tl
+\tl_new:N \l_@@_rs_part_tl
+\tl_new:N \l_@@_rs_edge_tl
+\str_new:N \l_@@_rs_op_str
+\str_new:N \l_@@_rs_var_str
+\seq_new:N \l_@@_rs_set_seq
+\seq_new:N \l_@@_rs_text_seq
+\int_new:N \l_@@_rs_int
+\cs_new_protected:Npn \fastset_realset_define: { \tc_object_copy: }
 \cs_new_protected:Npn \fastset_realset_solve:
   {
-    \bool_set_true:N \l_@@_rs_ok_bool
-    \tl_set:Ne \l_@@_rs_expr_tl { \tc_object_item:n { expr } }
-    \regex_extract_once:NVNTF \c_@@_rs_int_regex
-      \l_@@_rs_expr_tl \l_@@_rs_mt_seq
+    \bool_set_false:N \l_tc_x_decimal_bool
+    \seq_clear:N \l_@@_step_seq
+    \str_set:Nn \l_@@_ex_kind_str { real }
+    \tc_x_put_none:n
       {
-        \tl_set:Ne \l_@@_rs_lb_tl { \seq_item:Nn \l_@@_rs_mt_seq { 2 } }
-        \tl_set:Ne \l_@@_rs_lo_tl { \seq_item:Nn \l_@@_rs_mt_seq { 3 } }
-        \tl_set:Ne \l_@@_rs_hi_tl { \seq_item:Nn \l_@@_rs_mt_seq { 4 } }
-        \tl_set:Ne \l_@@_rs_rb_tl { \seq_item:Nn \l_@@_rs_mt_seq { 5 } }
-        \@@_rs_parse_bnd:VNN \l_@@_rs_lo_tl
-          \l_@@_rs_lk_tl \l_@@_rs_lv_tl
-        \@@_rs_parse_bnd:VNN \l_@@_rs_hi_tl
-          \l_@@_rs_uk_tl \l_@@_rs_uv_tl
-        \bool_if:NT \l_@@_rs_ok_bool { \@@_rs_finish: }
+        lower , upper , contains , integers , integer-sum , min-integer ,
+        max-integer
       }
-      { \tc_object_fail:nnn { bad-input } { } { expr } }
-  }
-\cs_new_protected:Npn \@@_rs_finish:
-  {
-    \str_if_eq:VnT \l_@@_rs_lk_tl { -inf } { \tl_set:Nn \l_@@_rs_lb_tl { ( } }
-    \str_if_eq:VnT \l_@@_rs_uk_tl { +inf } { \tl_set:Nn \l_@@_rs_rb_tl { ) } }
-    \bool_set_false:N \l_@@_rs_empty_bool
-    \bool_set_false:N \l_@@_rs_bnd_bool
-    \bool_if:nT
-      { \str_if_eq_p:Vn \l_@@_rs_lk_tl { fin }
-        && \str_if_eq_p:Vn \l_@@_rs_uk_tl { fin } }
+    \@@_if_key:nTF { ineq } { \@@_rs_statement: }
       {
-        \bool_set_true:N \l_@@_rs_bnd_bool
-        \int_compare:nNnT
-          { \tc_rat_cmp:VV \l_@@_rs_lv_tl \l_@@_rs_uv_tl } > { 0 }
-          { \bool_set_true:N \l_@@_rs_empty_bool }
-        \bool_if:nT
+        \@@_if_key:nTF { op } { \@@_rs_operation: }
           {
-            \int_compare_p:n
-              { \tc_rat_cmp:VV \l_@@_rs_lv_tl \l_@@_rs_uv_tl = 0 }
-            && ! ( \str_if_eq_p:Vn \l_@@_rs_lb_tl { [ }
-                   && \str_if_eq_p:Vn \l_@@_rs_rb_tl { ] } )
+            \@@_raw:nN { expr } \l_@@_part_tl
+            \@@_expression:VnN \l_@@_part_tl { real } \l_@@_rs_tl
           }
-          { \bool_set_true:N \l_@@_rs_empty_bool }
       }
-    \bool_if:NTF \l_@@_rs_empty_bool
+    \tc_object_if_ok:T { \@@_rs_put: }
+    \tc_object_if_ok:T { \@@_rs_put_wholes: }
+    \tc_object_if_ok:T { \@@_rs_put_at: }
+    \tc_object_if_ok:T { \@@_put_steps: }
+  }
+%    \end{macrocode}
+%
+% The domain is the set of all numbers if nothing is said.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_domain:N #1
+  {
+    \@@_raw:nN { domain } \l_@@_part_tl
+    \tl_if_empty:NTF \l_@@_part_tl { \tl_set_eq:NN #1 \c_@@_all_tl }
       {
-        \tc_object_put:nn { normalized } { empty }
-        \tc_object_put:nn { kind } { empty }
-        \tc_object_put:nn { lower } { 0 }
-        \tc_object_put:nn { upper } { 0 }
-        \tc_object_put:nn { is-empty } { true }
-        \tc_object_put:nn { is-bounded } { true }
-        \tc_object_put:nn { contains } { false }
-      }
-      {
-        \@@_rs_check_contains:
-        \@@_rs_put_nonempty:
+        \@@_expression:VnN \l_@@_part_tl { real } #1
+        \seq_clear:N \l_@@_step_seq
       }
   }
-\cs_new_protected:Npn \@@_rs_put_nonempty:
+\cs_new_protected:Npn \@@_rs_statement:
   {
-    \bool_if:NTF \l_@@_rs_bnd_bool
+    \@@_letter:nN { var } \l_@@_part_tl
+    \str_set:NV \l_@@_rs_var_str \l_@@_part_tl
+    \str_set_eq:NN \l_@@_trace_str \l_@@_rs_var_str
+    \@@_domain:N \l_@@_rs_part_tl
+    \tc_object_if_ok:T
       {
-        \int_compare:nNnTF
-          { \tc_rat_cmp:VV \l_@@_rs_lv_tl \l_@@_rs_uv_tl } = { 0 }
-          { \tl_set:Nn \l_@@_rs_kind_tl { singleton } }
+        \@@_raw:nN { ineq } \l_@@_part_tl
+        \bool_set_true:N \l_@@_trace_bool
+        \@@_solve_statement:VVVN \l_@@_part_tl \l_@@_rs_var_str
+          \l_@@_rs_part_tl \l_@@_rs_tl
+        \bool_set_false:N \l_@@_trace_bool
+        \int_compare:nNnT { \seq_count:N \l_@@_point_seq } > { 12 }
+          { \seq_clear:N \l_@@_step_seq }
+      }
+  }
+\cs_new_protected:Npn \@@_rs_operation:
+  {
+    \tc_item_get:nN { op } \l_@@_part_tl
+    \str_set:NV \l_@@_rs_op_str \l_@@_part_tl
+    \@@_read_sets:nN { sets } \l_@@_rs_set_seq
+    \tc_object_if_ok:T
+      {
+        \str_if_eq:VnTF \l_@@_rs_op_str { comp }
           {
-            \bool_if:nTF
-              { \str_if_eq_p:Vn \l_@@_rs_lb_tl { [ }
-                && \str_if_eq_p:Vn \l_@@_rs_rb_tl { ] } }
-              { \tl_set:Nn \l_@@_rs_kind_tl { closed } }
+            \int_compare:nNnTF { \seq_count:N \l_@@_rs_set_seq } = { 1 }
               {
-                \bool_if:nTF
-                  { \str_if_eq_p:Vn \l_@@_rs_lb_tl { ( }
-                    && \str_if_eq_p:Vn \l_@@_rs_rb_tl { ) } }
-                  { \tl_set:Nn \l_@@_rs_kind_tl { open } }
-                  { \tl_set:Nn \l_@@_rs_kind_tl { half-open } }
+                \seq_get_left:NN \l_@@_rs_set_seq \l_@@_rs_tl
+                \@@_not:VN \l_@@_rs_tl \l_@@_rs_tl
+              }
+              { \@@_fn_bad_count: }
+          }
+          { \@@_rs_chain: }
+      }
+  }
+\cs_new_protected:Npn \@@_rs_chain:
+  {
+    \int_compare:nNnTF { \seq_count:N \l_@@_rs_set_seq } < { 2 }
+      { \@@_fn_bad_count: }
+      {
+        \seq_pop_left:NN \l_@@_rs_set_seq \l_@@_rs_tl
+        \seq_map_inline:Nn \l_@@_rs_set_seq
+          { \@@_two:VVnN \l_@@_rs_op_str \l_@@_rs_tl {##1} \l_@@_rs_tl }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Measures}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_rs_put:
+  {
+    \tc_object_put:nV { _pieces } \l_@@_rs_tl
+    \tc_object_put:ne { normalized } { \@@_real_text:V \l_@@_rs_tl }
+    \seq_clear:N \l_@@_rs_text_seq
+    \tl_map_inline:Nn \l_@@_rs_tl
+      { \seq_put_right:Ne \l_@@_rs_text_seq { \@@_real_text:n { {##1} } } }
+    \@@_put_texts:nNn { intervals } \l_@@_rs_text_seq { empty }
+    \tc_object_put:ne { kind } { \@@_rs_kind: }
+    \tl_if_empty:NF \l_@@_rs_tl
+      {
+        \tc_object_put:ne { lower }
+          { \exp_args:Ne \@@_end_text:n { \@@_rs_end:nn { 1 } { 1 } } }
+        \tc_object_put:ne { upper }
+          { \exp_args:Ne \@@_end_text:n { \@@_rs_end:nn { -1 } { 2 } } }
+      }
+    \@@_length:V \l_@@_rs_tl
+    \tc_object_put:ne { length } { \@@_end_text:V \l_@@_length_tl }
+    \tc_object_put:ne { is-empty }
+      { \@@_bool:n { \tl_if_empty_p:N \l_@@_rs_tl } }
+    \tc_object_put:ne { is-bounded }
+      {
+        \@@_bool:n
+          { ! \str_if_eq_p:ee { \tl_item:Nn \l_@@_length_tl { 2 } } { inf } }
+      }
+    \tc_object_put:ne { interval-count } { \tl_count:N \l_@@_rs_tl }
+    \tc_object_put:ne { is-all-reals }
+      { \@@_bool:n { \str_if_eq_p:VV \l_@@_rs_tl \c_@@_all_tl } }
+  }
+\cs_generate_variant:Nn \@@_end_text:n { V }
+\cs_generate_variant:Nn \str_if_eq_p:nn { VV }
+%    \end{macrocode}
+%
+% One end |#2| of the piece |#1|.
+%    \begin{macrocode}
+\cs_new:Npn \@@_rs_end:nn #1#2
+  { \exp_args:Ne \tl_item:nn { \tl_item:Nn \l_@@_rs_tl {#1} } {#2} }
+\cs_new:Npn \@@_rs_kind:
+  {
+    \tl_if_empty:NTF \l_@@_rs_tl { empty }
+      {
+        \str_if_eq:VVTF \l_@@_rs_tl \c_@@_all_tl { line }
+          {
+            \int_compare:nNnTF { \tl_count:N \l_@@_rs_tl } > { 1 }
+              { \@@_if_points:VTF \l_@@_rs_tl { finite } { union } }
+              {
+                \exp_last_unbraced:Ne \@@_rs_kind:nnnn
+                  { \tl_head:N \l_@@_rs_tl }
               }
           }
       }
+  }
+\prg_generate_conditional_variant:Nnn \@@_if_points:n { V } { TF }
+\cs_generate_variant:Nn \str_if_eq:nnTF { VV }
+\cs_new:Npn \@@_rs_kind:nnnn #1#2#3#4
+  {
+    \@@_if_point:nnTF {#1} {#2} { singleton }
       {
-        \bool_if:nTF
-          { \str_if_eq_p:Vn \l_@@_rs_lk_tl { -inf }
-            && \str_if_eq_p:Vn \l_@@_rs_uk_tl { +inf } }
-          { \tl_set:Nn \l_@@_rs_kind_tl { line } }
-          { \tl_set:Nn \l_@@_rs_kind_tl { ray } }
+        \bool_lazy_or:nnTF { \@@_if_endless_p:e { \tl_item:nn {#1} { 2 } } }
+          { \@@_if_endless_p:e { \tl_item:nn {#2} { 2 } } } { ray }
+          {
+            \int_case:nn { #3 + #4 }
+              { {0} {open} {1} {half-open} {2} {closed} }
+          }
       }
-    \tc_object_put:ne { normalized }
+  }
+%    \end{macrocode}
+%
+% The length of a set.
+%    \begin{macrocode}
+\tl_new:N \l_@@_length_tl
+\cs_new_protected:Npn \@@_length:n #1
+  {
+    \tl_set:Nn \l_@@_length_tl { {n}{0}{1} }
+    \tl_map_inline:nn {#1} { \@@_length:nnnn ##1 }
+  }
+\cs_generate_variant:Nn \@@_length:n { V }
+\cs_new_protected:Npn \@@_length:nnnn #1#2#3#4
+  {
+    \bool_lazy_any:nTF
       {
-        \l_@@_rs_lb_tl
-        \str_if_eq:VnTF \l_@@_rs_lk_tl { fin }
-          { \exp_args:NnV \tc_value_val:nn { rat } \l_@@_rs_lv_tl }
-          { \l_@@_rs_lv_tl }
-        ,
-        \str_if_eq:VnTF \l_@@_rs_uk_tl { fin }
-          { \exp_args:NnV \tc_value_val:nn { rat } \l_@@_rs_uv_tl }
-          { \l_@@_rs_uv_tl }
-        \l_@@_rs_rb_tl
+        { \str_if_eq_p:ee { \tl_item:Nn \l_@@_length_tl { 2 } } { inf } }
+        { \str_if_eq_p:ee { \tl_item:nn {#1} { 2 } } { -inf } }
+        { \str_if_eq_p:ee { \tl_item:nn {#2} { 2 } } { inf } }
       }
-    \tc_object_put:nV { kind } \l_@@_rs_kind_tl
-    \tc_object_put:nV { lower } \l_@@_rs_lv_tl
-    \tc_object_put:nV { upper } \l_@@_rs_uv_tl
-    \tc_object_put:nn { is-empty } { false }
-    \tc_object_put:ne { is-bounded }
-      { \bool_if:NTF \l_@@_rs_bnd_bool { true } { false } }
-    \tc_object_put:ne { contains }
-      { \bool_if:NTF \l_@@_rs_in_bool { true } { false } }
+      { \tl_set:Nn \l_@@_length_tl { {x}{inf}{ } } }
+      {
+        \tl_set:Ne \l_@@_length_tl
+          { \tc_x_add:nn \l_@@_length_tl { \tc_x_sub:nn {#2} {#1} } }
+        \tc_x_tidy:N \l_@@_length_tl
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Whole numbers and tests}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_rs_put_wholes:
+  {
+    \@@_wholes:V \l_@@_rs_tl
+    \tc_object_if_ok:T
+      {
+        \bool_if:NTF \l_@@_endless_bool
+          {
+            \tc_object_put:nn { integer-count } { infinity }
+            \@@_rs_put_edges:
+          }
+          {
+            \tc_object_put:ne { integer-count }
+              { \seq_count:N \l_@@_whole_seq }
+            \@@_put_texts:nNn { integers } \l_@@_whole_seq { empty }
+            \int_zero:N \l_@@_rs_int
+            \seq_map_inline:Nn \l_@@_whole_seq
+              { \int_add:Nn \l_@@_rs_int {##1} }
+            \tc_object_put:ne { integer-sum } { \int_use:N \l_@@_rs_int }
+            \seq_if_empty:NF \l_@@_whole_seq
+              {
+                \tc_object_put:ne { min-integer }
+                  { \seq_item:Nn \l_@@_whole_seq { 1 } }
+                \tc_object_put:ne { max-integer }
+                  { \seq_item:Nn \l_@@_whole_seq { -1 } }
+              }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% With a piece that has no end, the other end can still have a last whole
+% number: only two whole numbers from the end of a piece on are needed.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_rs_put_edges:
+  {
+    \tl_clear:N \l_@@_rs_edge_tl
+    \tl_map_inline:Nn \l_@@_rs_tl
+      {
+        \tl_if_empty:NT \l_@@_rs_edge_tl
+          { \@@_rs_edge:nnnn ##1 }
+      }
+    \tl_if_empty:NF \l_@@_rs_edge_tl
+      { \tc_object_put:nV { min-integer } \l_@@_rs_edge_tl }
+    \tl_clear:N \l_@@_rs_edge_tl
+    \tl_set:Ne \l_@@_rs_part_tl { \tl_reverse_items:V \l_@@_rs_tl }
+    \tl_map_inline:Nn \l_@@_rs_part_tl
+      {
+        \tl_if_empty:NT \l_@@_rs_edge_tl { \@@_rs_edge_back:nnnn ##1 }
+      }
+    \tl_if_empty:NF \l_@@_rs_edge_tl
+      { \tc_object_put:nV { max-integer } \l_@@_rs_edge_tl }
+  }
+\cs_generate_variant:Nn \tl_reverse_items:n { V }
+\cs_new_protected:Npn \@@_rs_edge_back:nnnn #1#2#3#4
+  {
+    \exp_args:Nee \@@_rs_edge:nnnn { \@@_minus:n {#2} } { \@@_minus:n {#1} }
+      {#4} {#3}
+    \str_case:VnF \l_@@_rs_edge_tl { { } { } { undefined } { } }
+      {
+        \tl_set:Ne \l_@@_rs_edge_tl
+          { \int_eval:n { 0 - ( \l_@@_rs_edge_tl ) } }
+      }
+  }
+\cs_new:Npn \@@_minus:n #1
+  {
+    \str_case:enF { \tl_item:nn {#1} { 2 } }
+      { { inf } { {x}{-inf}{ } } { -inf } { {x}{inf}{ } } }
+      { \tc_x_mul:nn { {n}{-1}{1} } {#1} }
+  }
+\cs_new_protected:Npn \@@_rs_edge:nnnn #1#2#3#4
+  {
+    \str_if_eq:eeTF { \tl_item:nn {#1} { 2 } } { -inf }
+      { \tl_set:Nn \l_@@_rs_edge_tl { undefined } }
+      {
+        \tl_set:Ne \l_@@_rs_edge_tl { \@@_first_whole:nn {#1} {#3} }
+        \bool_lazy_or:nnF
+          { \@@_if_less_p:ee { \l_@@_rs_edge_tl } { \tc_x_fp:n {#2} } }
+          {
+            \bool_lazy_and_p:nn { \str_if_eq_p:nn {#4} { 1 } }
+              { \@@_if_close_p:ee { \l_@@_rs_edge_tl } { \tc_x_fp:n {#2} } }
+          }
+          { \tl_clear:N \l_@@_rs_edge_tl }
+      }
+  }
+%    \end{macrocode}
+%
+% Whether each number of |at| is in the set.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_rs_put_at:
+  {
+    \@@_raw:nN { at } \l_@@_part_tl
+    \@@_split:VnN \l_@@_part_tl { , } \l_@@_rs_set_seq
+    \seq_if_empty:NF \l_@@_rs_set_seq
+      {
+        \seq_clear:N \l_@@_rs_text_seq
+        \seq_map_inline:Nn \l_@@_rs_set_seq
+          {
+            \@@_number:nN {##1} \l_@@_rs_part_tl
+            \seq_put_right:Ne \l_@@_rs_text_seq
+              {
+                \@@_bool:n
+                  {
+                    \@@_if_in_p:Ve \l_@@_rs_tl { \tc_x_fp:V \l_@@_rs_part_tl }
+                  }
+              }
+          }
+        \tc_object_if_ok:T
+          { \@@_put_texts:nNn { contains } \l_@@_rs_text_seq { none } }
+      }
   }
 %</code>
 %    \end{macrocode}

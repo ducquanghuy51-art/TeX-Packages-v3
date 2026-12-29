@@ -14,7 +14,7 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | fastgraph | xong 13 đối tượng, mọi bài kiểm đạt; đã gửi hình, chờ duyệt |
 | fastlinalg | xong 5 đối tượng, tính đúng; đã sửa 4 lỗi trình bày hình, đang xem lại ảnh rồi gửi duyệt |
 | fastseq | xong 6 đối tượng, 17/17 bài kiểm biên dịch sạch; số ngẫu nhiên đã khớp; đang chỉnh nhãn trên hình rồi gửi duyệt |
-| fastset | viết xong phần tính của 8 đối tượng; đang viết phần vẽ, rồi chạy thử |
+| fastset | viết xong 8 đối tượng, 7 lệnh vẽ, ví dụ web và bộ kiểm; đang chạy thử trên GitHub Actions |
 | fasttrig | chưa bắt đầu |
 | Hướng dẫn dùng (HUONG-DAN-AI) | viết lại sau khi xong mọi gói |
 
@@ -515,6 +515,75 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | Giá trị của view (3/3) | `bars`, `lines`, `table` | không |
 | Giá trị của by (3/3) | `interest`, `payment`, `total` | không |
 | Khóa vẽ (2/2) | `view`, `by` | không |
+
+## `Set…Finite`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (6/7) | `elements`, `rule`, `operation`, `powerset`, `between`, `expression` | `complement` |
+| Trường kết quả (10/10) | `elements`, `size`, `subsets`, `power-count`, `is-empty`, `sum`, `min`, `max`, `groups`, `steps` | không |
+| Giá trị của op (6/6) | `union`, `inter`, `diff`, `symdiff`, `cartesian`, `comp` | không |
+| Giá trị của view (3/3) | `list`, `hasse`, `grid` | không |
+| Giá trị của open-ends (4/4) | `none`, `lower`, `upper`, `both` | không |
+| Giá trị của sort (3/3) | `none`, `ascending`, `descending` | không |
+| Khóa vẽ (1/1) | `view` | không |
+
+## `Set…Relation`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (3/3) | `compare`, `pairs`, `rule` | không |
+| Trường kết quả (14/14) | `is-equal`, `is-subset`, `is-superset`, `is-disjoint`, `is-reflexive`, `is-symmetric`, `is-transitive`, `is-proper-subset`, `is-antisymmetric`, `is-equivalence`, `is-partial-order`, `pairs`, `size`, `steps` | không |
+
+## `Set…RealSet`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (3/3) | `expression`, `inequality`, `operation` | không |
+| Trường kết quả (17/17) | `normalized`, `intervals`, `kind`, `lower`, `upper`, `length`, `is-empty`, `is-bounded`, `contains`, `integers`, `integer-count`, `integer-sum`, `min-integer`, `max-integer`, `interval-count`, `is-all-reals`, `steps` | không |
+| Giá trị của op (4/4) | `union`, `inter`, `diff`, `comp` | không |
+| Giá trị của outside (2/2) | `none`, `hatch` | không |
+| Khóa vẽ (2/2) | `with`, `outside` | không |
+
+## `Set…Condition`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (8/8) | `subset`, `disjoint`, `nonempty`, `equal`, `meets`, `interval`, `length`, `integer-count` | không |
+| Trường kết quả (5/5) | `condition`, `intervals`, `integers`, `integer-count`, `steps` | không |
+| Giá trị của op (2/2) | `inter`, `union` | không |
+
+## `Set…Venn`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (2/2) | `counts`, `sets` | không |
+| Trường kết quả (13/13) | `universe`, `union`, `neither`, `regions`, `min-inter`, `max-inter`, `at-least`, `exactly`, `min-union`, `max-union`, `min-neither`, `max-neither`, `steps` | không |
+
+## `Set…Hierarchy`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (0/1) | không | `samples` |
+| Trường kết quả (1/1) | `smallest` | không |
+
+## `Set…Logic`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (5/5) | `expression`, `compare`, `inference`, `quantifier`, `condition` | không |
+| Trường kết quả (18/18) | `result`, `is-tautology`, `is-contradiction`, `is-equiv`, `is-valid`, `is-necessary`, `is-sufficient`, `truth-values`, `negation`, `counterexample`, `subexpressions`, `true-count`, `cnf`, `dnf`, `witness`, `condition-kind`, `reverse-counterexample`, `steps` | không |
+| Giá trị của form-of (8/8) | `simplified`, `negation`, `de-morgan`, `cnf`, `dnf`, `converse`, `contrapositive`, `inverse` | không |
+| Giá trị của quantifier (2/2) | `forall`, `exists` | không |
+| Giá trị của view (1/1) | `truth-table` | không |
+| Khóa vẽ (1/1) | `view` | không |
+
+## `Set…Karnaugh`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (2/2) | `minterms`, `expression` | không |
+| Trường kết quả (8/8) | `simplified`, `implicants`, `literal-count`, `minterms`, `maxterms`, `groups`, `product-of-sums`, `steps` | không |
 
 ## `Stat…Dataset`
 

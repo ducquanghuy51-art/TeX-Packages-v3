@@ -1,0 +1,36 @@
+% T1: Relation draw; messages raised here: not-solved, bad-input
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage[draw]{fastset}
+\ExplSyntaxOn
+\tc_draw_trace:n { on }
+\ExplSyntaxOff
+\SetSetup{ locale = en }
+\begin{document}
+\START
+\SetSolveRelation{ id = a, sets = {{1, 2, 3, 4, 6, 12}}, rule = {a | b} }
+\SetSolveRelation{ id = b, sets = {{1, 2}, {1, 2, 3}} }
+\SetSolveRelation{ id = c, sets = {[0, 2], (-1, 3)} }
+\TEST{relation-draw-grid}{
+  \par
+  \SetDrawRelation{ id = a }
+  \par
+}
+\TEST{relation-draw-sets}{
+  \par
+  \SetDrawRelation{ id = b, labels = {A, B} }
+  \par
+  \SetDrawRelation{ id = c }
+  \par
+}
+\TEST{relation-draw-bad}{
+  \SetSetup{ on-error = warning }
+  \SetDrawRelation{ id = missing }
+  \SetDefineRelation{ id = n1, sets = {{1}, {2}} }
+  \SetDrawRelation{ id = n1 }
+}
+\END

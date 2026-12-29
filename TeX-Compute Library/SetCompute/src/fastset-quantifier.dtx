@@ -1,0 +1,265 @@
+% \iffalse meta-comment
+% Part of fastset. Typeset through fastset.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Statements about all numbers of a set}
+%
+% The numbers where a statement holds are worked out; an example is the first
+% of $0$, $1$, $-1$, $2$, \dots{} that fits, or a number in the first piece.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Statements about all numbers of a set}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastset>
+\tl_new:N \l_@@_qu_within_tl
+\tl_new:N \l_@@_qu_only_tl
+\tl_new:N \l_@@_qu_yes_tl
+\tl_new:N \l_@@_qu_no_tl
+\tl_new:N \l_@@_qu_good_tl
+\tl_new:N \l_@@_qu_wrong_tl
+\tl_new:N \l_@@_qu_item_tl
+\tl_new:N \l_@@_qu_name_tl
+\str_new:N \l_@@_qu_var_str
+\bool_new:N \l_@@_qu_whole_bool
+\bool_new:N \l_@@_qu_only_bool
+\bool_new:N \l_@@_qu_true_bool
+\cs_new_protected:Npn \@@_qu_open:
+  {
+    \str_set:Nn \l_@@_ex_kind_str { real }
+    \@@_letter:nN { var } \l_@@_part_tl
+    \str_set:NV \l_@@_qu_var_str \l_@@_part_tl
+    \@@_raw:nN { domain } \l_@@_qu_name_tl
+    \bool_set_false:N \l_@@_qu_whole_bool
+    \bool_set_false:N \l_@@_qu_only_bool
+    \tl_set_eq:NN \l_@@_qu_within_tl \c_@@_all_tl
+    \str_case:VnF \l_@@_qu_name_tl
+      {
+        { Z } { \bool_set_true:N \l_@@_qu_whole_bool }
+        { N }
+          {
+            \bool_set_true:N \l_@@_qu_whole_bool
+            \tl_set:Nn \l_@@_qu_within_tl
+              { { { {n}{0}{1} } { {x}{inf}{ } } {1} {0} } }
+          }
+      }
+      { \@@_qu_domain: }
+  }
+\cs_new_protected:Npn \@@_qu_domain:
+  {
+    \tl_set:Ne \l_@@_qu_item_tl { \@@_named:V \l_@@_qu_name_tl }
+    \tl_if_empty:NTF \l_@@_qu_item_tl
+      { \tl_set_eq:NN \l_@@_qu_item_tl \l_@@_qu_name_tl }
+      { \tl_set:Ne \l_@@_qu_item_tl { \tl_to_str:V \l_@@_qu_item_tl } }
+    \str_if_eq:eVTF { \str_head:N \l_@@_qu_item_tl } \c_left_brace_str
+      {
+        \bool_set_true:N \l_@@_qu_only_bool
+        \@@_listed:VN \l_@@_qu_item_tl \l_@@_qu_only_tl
+      }
+      {
+        \@@_expression:VnN \l_@@_qu_item_tl { real } \l_@@_qu_within_tl
+        \seq_clear:N \l_@@_step_seq
+      }
+  }
+\cs_new_protected:Npn \@@_qu_solve:nN #1#2
+  {
+    \@@_raw:nN {#1} \l_@@_part_tl
+    \tc_object_if_ok:T
+      {
+        \@@_solve_statement:VVVN \l_@@_part_tl \l_@@_qu_var_str
+          \l_@@_qu_within_tl #2
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{An example}
+% The number of the set |#1| to show, as text; nothing if there is none.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_qu_pick:nN #1#2
+  {
+    \tl_clear:N #2
+    \bool_if:NTF \l_@@_qu_only_bool
+      {
+        \tl_map_inline:Nn \l_@@_qu_only_tl
+          {
+            \tl_if_empty:NT #2
+              {
+                \@@_number:nN {##1} \l_@@_qu_item_tl
+                \@@_if_in:neT {#1} { \tc_x_fp:V \l_@@_qu_item_tl }
+                  { \tl_set:Nn #2 {##1} }
+              }
+          }
+      }
+      {
+        \int_step_inline:nnn { 0 } { 50 }
+          {
+            \tl_if_empty:NT #2
+              {
+                \@@_if_in:nnTF {#1} {##1} { \tl_set:Nn #2 {##1} }
+                  { \@@_if_in:nnT {#1} { -##1 } { \tl_set:Nn #2 { -##1 } } }
+              }
+          }
+        \tl_if_empty:NT #2 { \@@_qu_pick_far:nN {#1} #2 }
+      }
+  }
+\prg_generate_conditional_variant:Nnn \@@_if_in:nn { ne } { T }
+\cs_generate_variant:Nn \@@_qu_pick:nN { V }
+\cs_new_protected:Npn \@@_qu_pick_far:nN #1#2
+  {
+    \tl_map_inline:nn {#1}
+      {
+        \tl_if_empty:NT #2
+          {
+            \bool_if:NTF \l_@@_qu_whole_bool
+              { \@@_qu_whole:nnnnN ##1 #2 } { \@@_qu_middle:nnnnN ##1 #2 }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_qu_whole:nnnnN #1#2#3#4#5
+  {
+    \str_if_eq:eeTF { \tl_item:nn {#1} { 2 } } { -inf }
+      { \tl_set:Ne #5 { \fp_to_int:n { trunc( \tc_x_fp:n {#2} ) - 1 } } }
+      {
+        \str_if_eq:eeTF { \tl_item:nn {#2} { 2 } } { inf }
+          { \tl_set:Ne #5 { \fp_to_int:n { trunc( \tc_x_fp:n {#1} ) + 1 } } }
+          {
+            \@@_wholes:n { { {#1} {#2} {#3} {#4} } }
+            \seq_get_left:NNF \l_@@_whole_seq #5 { \tl_clear:N #5 }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_qu_middle:nnnnN #1#2#3#4#5
+  {
+    \tl_set:Ne \l_@@_qu_item_tl
+      {
+        \str_if_eq:eeTF { \tl_item:nn {#1} { 2 } } { -inf }
+          { \tc_x_sub:nn {#2} { {n}{1}{1} } }
+          {
+            \str_if_eq:eeTF { \tl_item:nn {#2} { 2 } } { inf }
+              { \tc_x_add:nn {#1} { {n}{1}{1} } }
+              {
+                \@@_if_point:nnTF {#1} {#2} { \exp_not:n {#1} }
+                  { \tc_x_mul:nn { {n}{1}{2} } { \tc_x_add:nn {#1} {#2} } }
+              }
+          }
+      }
+    \tc_x_tidy:N \l_@@_qu_item_tl
+    \tl_set:Ne #5 { \tc_x_show:V \l_@@_qu_item_tl }
+  }
+%    \end{macrocode}
+%
+% \subsection{For all and there is}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_qu_quantifier:
+  {
+    \@@_qu_open:
+    \@@_qu_solve:nN { expr } \l_@@_qu_yes_tl
+    \tc_object_if_ok:T
+      {
+        \str_if_eq:eeTF { \tc_object_item:n { quantifier } } { forall }
+          {
+            \@@_qu_put_negation:n { exists }
+            \@@_qu_examples:
+            \bool_set:Nn \l_@@_qu_true_bool
+              { \tl_if_empty_p:N \l_@@_qu_wrong_tl }
+            \@@_qu_step:Nn \l_@@_qu_wrong_tl { no }
+          }
+          {
+            \@@_qu_put_negation:n { forall }
+            \@@_qu_examples:
+            \bool_set:Nn \l_@@_qu_true_bool
+              { ! \tl_if_empty_p:N \l_@@_qu_good_tl }
+            \@@_qu_step:Nn \l_@@_qu_good_tl { yes }
+          }
+        \tc_object_put:ne { result } { \@@_bool:n { \l_@@_qu_true_bool } }
+        \tc_object_put:ne { is-valid } { \@@_bool:n { \l_@@_qu_true_bool } }
+      }
+  }
+\cs_new_protected:Npn \@@_qu_put_negation:n #1
+  {
+    \tc_object_put:ne { negation }
+      {
+        #1 ~ \l_@@_qu_var_str \c_space_tl in ~ \l_@@_qu_name_tl : ~
+        \@@_deny:V \l_@@_st_words_tl
+      }
+  }
+\cs_new_protected:Npn \@@_qu_examples:
+  {
+    \@@_real_two:nVVN { diff } \l_@@_qu_within_tl \l_@@_qu_yes_tl
+      \l_@@_qu_no_tl
+    \@@_qu_pick:VN \l_@@_qu_yes_tl \l_@@_qu_good_tl
+    \@@_qu_pick:VN \l_@@_qu_no_tl \l_@@_qu_wrong_tl
+    \@@_qu_put:nN { witness } \l_@@_qu_good_tl
+    \@@_qu_put:nN { counterexample } \l_@@_qu_wrong_tl
+  }
+\cs_new_protected:Npn \@@_qu_put:nN #1#2
+  {
+    \tl_if_empty:NTF #2 { \tc_object_put:nn {#1} { none } }
+      { \tc_object_put:nV {#1} #2 }
+  }
+\cs_new_protected:Npn \@@_qu_step:Nn #1#2
+  {
+    \@@_step:n
+      {
+        \tl_if_empty:NTF #1
+          { all : ~ \str_if_eq:nnTF {#2} { no } { yes } { no } }
+          { \l_@@_qu_var_str \c_space_tl = ~ #1 : ~ #2 }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Conditions}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_qu_condition:
+  {
+    \@@_qu_open:
+    \@@_qu_solve:nN { left } \l_@@_qu_yes_tl
+    \@@_qu_solve:nN { right } \l_@@_qu_no_tl
+    \tc_object_if_ok:T
+      {
+        \@@_real_two:nVVN { diff } \l_@@_qu_yes_tl \l_@@_qu_no_tl
+          \l_@@_ex_a_tl
+        \@@_real_two:nVVN { diff } \l_@@_qu_no_tl \l_@@_qu_yes_tl
+          \l_@@_ex_b_tl
+        \@@_qu_pick:VN \l_@@_ex_a_tl \l_@@_qu_wrong_tl
+        \@@_qu_pick:VN \l_@@_ex_b_tl \l_@@_qu_good_tl
+        \@@_qu_direction:nnnN { p ~ -> ~ q } { is-sufficient }
+          { counterexample } \l_@@_qu_wrong_tl
+        \@@_qu_direction:nnnN { q ~ -> ~ p } { is-necessary }
+          { reverse-counterexample } \l_@@_qu_good_tl
+        \tl_set:Ne \l_@@_lo_result_tl
+          {
+            \tl_if_empty:NTF \l_@@_qu_wrong_tl
+              {
+                \tl_if_empty:NTF \l_@@_qu_good_tl
+                  { necessary-and-sufficient } { sufficient }
+              }
+              {
+                \tl_if_empty:NTF \l_@@_qu_good_tl { necessary } { neither }
+              }
+          }
+        \tc_object_put:nV { result } \l_@@_lo_result_tl
+        \tc_object_put:nV { condition-kind } \l_@@_lo_result_tl
+      }
+  }
+\cs_new_protected:Npn \@@_qu_direction:nnnN #1#2#3#4
+  {
+    \tc_object_put:ne {#2} { \@@_bool:n { \tl_if_empty_p:N #4 } }
+    \@@_qu_put:nN {#3} #4
+    \@@_step:n
+      {
+        #1 : ~
+        \tl_if_empty:NTF #4 { yes }
+          { no ~ \l_@@_qu_var_str \c_space_tl = ~ #4 }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

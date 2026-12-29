@@ -1,25 +1,171 @@
+% T1: Logic; messages raised here: bad-input, no-form
 \input{regression-test.tex}
 \documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
 \usepackage{fastset}
+\SetSetup{ locale = en }
 \begin{document}
 \START
-\TEST{Logic conjunction}{
-  \SetSolveLogic{id=l1, expr={p & q}, vars={p, q}}
-  \TYPE{\SetVal{l1.result}}
-  \TYPE{\SetVal{l1.is-tautology}}
-  \TYPE{\SetVal{l1.is-contradiction}}
-  \TYPE{\SetVal{l1.is-equiv}}
-  \TYPE{\SetVal{l1.truth-values}}
+\TEST{logic-fields}{
+  \SetSolveLogic{ id = s1, expr = {(p -> q) <-> (!p | q)}, vars = {p, q} }
+  \TYPE{result=\SetVal{s1.result}}
+  \TYPE{is-tautology=\SetVal{s1.is-tautology}}
+  \TYPE{is-contradiction=\SetVal{s1.is-contradiction}}
+  \TYPE{is-equiv=\SetVal{s1.is-equiv}}
+  \TYPE{is-valid=\SetVal{s1.is-valid}}
+  \TYPE{is-necessary=\SetVal{s1.is-necessary}}
+  \TYPE{is-sufficient=\SetVal{s1.is-sufficient}}
+  \TYPE{truth-values=\SetVal{s1.truth-values}}
+  \TYPE{negation=\SetVal{s1.negation}}
+  \TYPE{counterexample=\SetVal{s1.counterexample}}
+  \TYPE{subexpressions=\SetVal{s1.subexpressions}}
+  \TYPE{true-count=\SetVal{s1.true-count}}
+  \TYPE{cnf=\SetVal{s1.cnf}}
+  \TYPE{dnf=\SetVal{s1.dnf}}
+  \TYPE{witness=\SetVal{s1.witness}}
+  \TYPE{condition-kind=\SetVal{s1.condition-kind}}
+  \TYPE{reverse-counterexample=\SetVal{s1.reverse-counterexample}}
+  \TYPE{steps=\SetVal{s1.steps}}
+  \SetSolveLogic{ id = s2, expr = {p => q}, form-of = contrapositive }
+  \TYPE{result=\SetVal{s2.result}}
+  \TYPE{is-tautology=\SetVal{s2.is-tautology}}
+  \TYPE{is-contradiction=\SetVal{s2.is-contradiction}}
+  \TYPE{is-equiv=\SetVal{s2.is-equiv}}
+  \TYPE{is-valid=\SetVal{s2.is-valid}}
+  \TYPE{is-necessary=\SetVal{s2.is-necessary}}
+  \TYPE{is-sufficient=\SetVal{s2.is-sufficient}}
+  \TYPE{truth-values=\SetVal{s2.truth-values}}
+  \TYPE{negation=\SetVal{s2.negation}}
+  \TYPE{counterexample=\SetVal{s2.counterexample}}
+  \TYPE{subexpressions=\SetVal{s2.subexpressions}}
+  \TYPE{true-count=\SetVal{s2.true-count}}
+  \TYPE{cnf=\SetVal{s2.cnf}}
+  \TYPE{dnf=\SetVal{s2.dnf}}
+  \TYPE{witness=\SetVal{s2.witness}}
+  \TYPE{condition-kind=\SetVal{s2.condition-kind}}
+  \TYPE{reverse-counterexample=\SetVal{s2.reverse-counterexample}}
+  \TYPE{steps=\SetVal{s2.steps}}
+  \SetSolveLogic{ id = s3, premises = {p -> q, q}, conclusion = p }
+  \TYPE{result=\SetVal{s3.result}}
+  \TYPE{is-tautology=\SetVal{s3.is-tautology}}
+  \TYPE{is-contradiction=\SetVal{s3.is-contradiction}}
+  \TYPE{is-equiv=\SetVal{s3.is-equiv}}
+  \TYPE{is-valid=\SetVal{s3.is-valid}}
+  \TYPE{is-necessary=\SetVal{s3.is-necessary}}
+  \TYPE{is-sufficient=\SetVal{s3.is-sufficient}}
+  \TYPE{truth-values=\SetVal{s3.truth-values}}
+  \TYPE{negation=\SetVal{s3.negation}}
+  \TYPE{counterexample=\SetVal{s3.counterexample}}
+  \TYPE{subexpressions=\SetVal{s3.subexpressions}}
+  \TYPE{true-count=\SetVal{s3.true-count}}
+  \TYPE{cnf=\SetVal{s3.cnf}}
+  \TYPE{dnf=\SetVal{s3.dnf}}
+  \TYPE{witness=\SetVal{s3.witness}}
+  \TYPE{condition-kind=\SetVal{s3.condition-kind}}
+  \TYPE{reverse-counterexample=\SetVal{s3.reverse-counterexample}}
+  \TYPE{steps=\SetVal{s3.steps}}
+  \SetSolveLogic{ id = s4, quantifier = forall, expr = {x^2 > x}, var = x, domain = R }
+  \TYPE{result=\SetVal{s4.result}}
+  \TYPE{is-tautology=\SetVal{s4.is-tautology}}
+  \TYPE{is-contradiction=\SetVal{s4.is-contradiction}}
+  \TYPE{is-equiv=\SetVal{s4.is-equiv}}
+  \TYPE{is-valid=\SetVal{s4.is-valid}}
+  \TYPE{is-necessary=\SetVal{s4.is-necessary}}
+  \TYPE{is-sufficient=\SetVal{s4.is-sufficient}}
+  \TYPE{truth-values=\SetVal{s4.truth-values}}
+  \TYPE{negation=\SetVal{s4.negation}}
+  \TYPE{counterexample=\SetVal{s4.counterexample}}
+  \TYPE{subexpressions=\SetVal{s4.subexpressions}}
+  \TYPE{true-count=\SetVal{s4.true-count}}
+  \TYPE{cnf=\SetVal{s4.cnf}}
+  \TYPE{dnf=\SetVal{s4.dnf}}
+  \TYPE{witness=\SetVal{s4.witness}}
+  \TYPE{condition-kind=\SetVal{s4.condition-kind}}
+  \TYPE{reverse-counterexample=\SetVal{s4.reverse-counterexample}}
+  \TYPE{steps=\SetVal{s4.steps}}
+  \SetSolveLogic{ id = s5, left = {x > 2}, right = {x^2 > 4}, var = x, domain = R }
+  \TYPE{result=\SetVal{s5.result}}
+  \TYPE{is-tautology=\SetVal{s5.is-tautology}}
+  \TYPE{is-contradiction=\SetVal{s5.is-contradiction}}
+  \TYPE{is-equiv=\SetVal{s5.is-equiv}}
+  \TYPE{is-valid=\SetVal{s5.is-valid}}
+  \TYPE{is-necessary=\SetVal{s5.is-necessary}}
+  \TYPE{is-sufficient=\SetVal{s5.is-sufficient}}
+  \TYPE{truth-values=\SetVal{s5.truth-values}}
+  \TYPE{negation=\SetVal{s5.negation}}
+  \TYPE{counterexample=\SetVal{s5.counterexample}}
+  \TYPE{subexpressions=\SetVal{s5.subexpressions}}
+  \TYPE{true-count=\SetVal{s5.true-count}}
+  \TYPE{cnf=\SetVal{s5.cnf}}
+  \TYPE{dnf=\SetVal{s5.dnf}}
+  \TYPE{witness=\SetVal{s5.witness}}
+  \TYPE{condition-kind=\SetVal{s5.condition-kind}}
+  \TYPE{reverse-counterexample=\SetVal{s5.reverse-counterexample}}
+  \TYPE{steps=\SetVal{s5.steps}}
 }
-\TEST{Logic tautology equiv}{
-  \SetSolveLogic{id=l2, expr={(p -> q) <-> (!p | q)}, vars={p, q}}
-  \TYPE{\SetVal{l2.result}}
-  \TYPE{\SetVal{l2.is-tautology}}
-  \TYPE{\SetVal{l2.is-equiv}}
+\TEST{logic-more}{
+  \SetSolveLogic{ id = s6, expr = {p & !p} }
+  \TYPE{result=\SetVal{s6.result}}
+  \TYPE{is-contradiction=\SetVal{s6.is-contradiction}}
+  \SetSolveLogic{ id = s7, expr = {not (p and q)}, form-of = de-morgan }
+  \TYPE{result=\SetVal{s7.result}}
+  \SetSolveLogic{ id = s8, expr = {p -> (q | r)}, form-of = negation }
+  \TYPE{result=\SetVal{s8.result}}
+  \SetSolveLogic{ id = s9, expr = {(p & q) | (p & !q)}, form-of = simplified }
+  \TYPE{result=\SetVal{s9.result}}
+  \SetSolveLogic{ id = s10, expr = {p xor q}, form-of = dnf }
+  \TYPE{result=\SetVal{s10.result}}
+  \TYPE{cnf=\SetVal{s10.cnf}}
+  \SetSolveLogic{ id = s11, expr = {p <-> q <-> r} }
+  \TYPE{truth-values=\SetVal{s11.truth-values}}
+  \TYPE{true-count=\SetVal{s11.true-count}}
+  \SetSolveLogic{ id = s12, expr = {(p & q) => !r}, form-of = inverse }
+  \TYPE{result=\SetVal{s12.result}}
+  \SetSolveLogic{ id = s13, left = {!(p & q)}, right = {!p | !q} }
+  \TYPE{is-equiv=\SetVal{s13.is-equiv}}
+  \TYPE{result=\SetVal{s13.result}}
+  \TYPE{steps=\SetVal{s13.steps}}
+  \SetSolveLogic{ id = s14, left = {p -> q}, right = {q -> p} }
+  \TYPE{is-equiv=\SetVal{s14.is-equiv}}
+  \TYPE{counterexample=\SetVal{s14.counterexample}}
+  \SetSolveLogic{ id = s15, premises = {p | q, !p}, conclusion = q }
+  \TYPE{is-valid=\SetVal{s15.is-valid}}
+  \TYPE{result=\SetVal{s15.result}}
+  \SetSolveLogic{ id = s16, quantifier = exists, expr = {x^2 = 2}, var = x, domain = Z }
+  \TYPE{result=\SetVal{s16.result}}
+  \TYPE{negation=\SetVal{s16.negation}}
+  \TYPE{steps=\SetVal{s16.steps}}
+  \SetSolveLogic{ id = s17, quantifier = exists, expr = {x^2 = 2}, var = x, domain = R }
+  \TYPE{result=\SetVal{s17.result}}
+  \TYPE{witness=\SetVal{s17.witness}}
+  \SetSolveLogic{ id = s18, quantifier = forall, expr = {n^2 >= n}, var = n, domain = N }
+  \TYPE{result=\SetVal{s18.result}}
+  \SetSolveLogic{ id = s19, left = {x = 2}, right = {x^2 = 4}, var = x, domain = R }
+  \TYPE{condition-kind=\SetVal{s19.condition-kind}}
+  \TYPE{reverse-counterexample=\SetVal{s19.reverse-counterexample}}
+  \SetSolveLogic{ id = s20, left = {x^2 = 1}, right = {abs(x) = 1}, var = x, domain = R }
+  \TYPE{condition-kind=\SetVal{s20.condition-kind}}
+  \TYPE{is-necessary=\SetVal{s20.is-necessary}}
+  \SetSolveLogic{ id = s21, left = {x > 1}, right = {x < 3}, var = x, domain = R }
+  \TYPE{condition-kind=\SetVal{s21.condition-kind}}
+  \TYPE{counterexample=\SetVal{s21.counterexample}}
 }
-\TEST{Logic contradiction}{
-  \SetSolveLogic{id=l3, expr={p & !p}, vars={p}}
-  \TYPE{\SetVal{l3.result}}
-  \TYPE{\SetVal{l3.is-contradiction}}
+\TEST{logic-define}{
+  \SetDefineLogic{ id = d1, expr = {p & q}, vars = {p, q} }
+  \SetSolveLogic{ id = d1 }
+  \TYPE{result=\SetVal{d1.result}}
+  \TYPE{is-tautology=\SetVal{d1.is-tautology}}
+  \TYPE{is-contradiction=\SetVal{d1.is-contradiction}}
+}
+\TEST{logic-bad}{
+  \SetSetup{ on-error = warning }
+  \SetSolveLogic{ id = b1, expr = {p &} }
+  \SetSolveLogic{ id = b2, expr = {p & q}, vars = p }
+  \SetSolveLogic{ id = b3, expr = {p & q}, form-of = converse }
+  \SetSolveLogic{ id = b4, left = p }
+  \SetSolveLogic{ id = b5, quantifier = forall, expr = {x + 1}, var = x, domain = R }
 }
 \END

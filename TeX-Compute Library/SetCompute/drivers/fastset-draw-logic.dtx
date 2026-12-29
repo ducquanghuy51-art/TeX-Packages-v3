@@ -1,0 +1,134 @@
+% \iffalse meta-comment
+% Part of fastset. Typeset through fastset.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing truth tables}
+%
+% One column for each letter and for each part of the proposition. The key
+% |labels| gives the words for true and false.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing truth tables}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastset>
+\seq_new:N \l_@@_dl_name_seq
+\seq_new:N \l_@@_dl_head_seq
+\seq_new:N \l_@@_dl_column_seq
+\seq_new:N \l_@@_dl_word_seq
+\int_new:N \l_@@_dl_long_int
+\cs_new_protected:Npn \fastset_logic_draw:
+  {
+    \tl_if_empty:eTF { \tc_object_item:n { _columns } } { \@@_view_none: }
+      {
+        \@@_dl_words:
+        \@@_dl_part:nnN { _names } { , } \l_@@_dl_name_seq
+        \@@_dl_part:nnN { _heads } { ; } \l_@@_dl_head_seq
+        \@@_dl_part:nnN { _columns } { ; } \l_@@_dl_column_seq
+        \tc_object_if_ok:T { \@@_dl_table: }
+      }
+  }
+\cs_new_protected:Npn \@@_dl_part:nnN #1#2#3
+  { \seq_set_split:Nne #3 {#2} { \tc_object_item:n {#1} } }
+\cs_new_protected:Npn \@@_dl_words:
+  {
+    \seq_set_from_clist:Nn \l_@@_dl_word_seq { $1$ , $0$ }
+    \tc_key_get:nN { labels } \l_@@_view_tl
+    \str_case:VnF \l_@@_view_tl
+      { { } { } { true } { } { false } { } }
+      {
+        \seq_set_from_clist:NV \l_@@_dl_word_seq \l_@@_view_tl
+        \int_compare:nNnF { \seq_count:N \l_@@_dl_word_seq } = { 2 }
+          { \tc_object_bad:Vn \l_@@_view_tl { set-two-words } }
+      }
+  }
+\cs_new_protected:Npn \@@_dl_table:
+  {
+    \int_zero:N \l_@@_dl_long_int
+    \seq_map_inline:Nn \l_@@_dl_head_seq
+      {
+        \int_set:Nn \l_@@_dl_long_int
+          { \int_max:nn \l_@@_dl_long_int { \str_count:n {##1} } }
+      }
+    \tc_chart_tab_new:n { max( 1 , 0.16 * \l_@@_dl_long_int + 0.5 ) }
+    \seq_clear:N \l_tc_chart_line_seq
+    \seq_map_inline:Nn \l_@@_dl_name_seq { \@@_dl_head:n {##1} }
+    \seq_map_indexed_inline:Nn \l_@@_dl_head_seq
+      { \@@_dl_if_letter:nF {##2} { \@@_dl_head:n {##2} } }
+    \tc_chart_tab_push:
+    \int_step_inline:nn
+      { \str_count:e { \seq_item:Nn \l_@@_dl_column_seq { 1 } } }
+      { \@@_dl_row:n {##1} }
+    \tc_chart_tab_show:
+  }
+%    \end{macrocode}
+%
+% A part that is a letter has its column already.
+%    \begin{macrocode}
+\prg_new_protected_conditional:Npnn \@@_dl_if_letter:n #1 { F }
+  {
+    \seq_if_in:NnTF \l_@@_dl_name_seq {#1}
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_new_protected:Npn \@@_dl_head:n #1
+  {
+    \@@_dl_math:nN {#1} \l_@@_view_text_tl
+    \seq_put_right:NV \l_tc_chart_line_seq \l_@@_view_text_tl
+  }
+\cs_new_protected:Npn \@@_dl_math:nN #1#2
+  {
+    \tl_set:Ne #2 { \tl_to_str:n {#1} }
+    \regex_replace_all:nnN { \s* <\-> \s* } { \c{Leftrightarrow} } #2
+    \regex_replace_all:nnN { \s* \-> \s* } { \c{Rightarrow} } #2
+    \regex_replace_all:nnN { \s* & \s* } { \c{land} } #2
+    \regex_replace_all:nnN { \s* \| \s* } { \c{lor} } #2
+    \regex_replace_all:nnN { \s* \b xor \b \s* } { \c{oplus} } #2
+    \regex_replace_all:nnN { ! } { \c{lnot} } #2
+    \regex_replace_all:nnN { ([A-Za-z]) (\d+) }
+      { \1 \c{sb} \cB\{ \2 \cE\} } #2
+    \tl_set:Ne #2 { $ \exp_not:V #2 $ }
+  }
+\cs_new_protected:Npn \@@_dl_row:n #1
+  {
+    \seq_clear:N \l_tc_chart_line_seq
+    \int_step_inline:nn { \seq_count:N \l_@@_dl_name_seq }
+      {
+        \@@_dl_cell:e
+          {
+            \int_mod:nn
+              {
+                \int_div_truncate:nn { #1 - 1 }
+                  {
+                    \fp_to_int:n
+                      { 2 ^ ( \seq_count:N \l_@@_dl_name_seq - ##1 ) }
+                  }
+              }
+              { 2 }
+          }
+      }
+    \seq_map_indexed_inline:Nn \l_@@_dl_head_seq
+      {
+        \@@_dl_if_letter:nF {##2}
+          {
+            \@@_dl_cell:e
+              { \str_item:en { \seq_item:Nn \l_@@_dl_column_seq {##1} } {#1} }
+          }
+      }
+    \tc_chart_tab_push:
+  }
+\cs_new_protected:Npn \@@_dl_cell:n #1
+  {
+    \seq_put_right:Ne \l_tc_chart_line_seq
+      { \seq_item:Nn \l_@@_dl_word_seq { 2 - #1 } }
+  }
+\cs_generate_variant:Nn \@@_dl_cell:n { e }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

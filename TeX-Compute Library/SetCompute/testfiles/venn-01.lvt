@@ -1,27 +1,88 @@
+% T1: Venn; messages raised here: bad-input, no-form
 \input{regression-test.tex}
 \documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
 \usepackage{fastset}
+\SetSetup{ locale = en }
 \begin{document}
 \START
-\TEST{Venn 2 sets}{
-  \SetSolveVenn{id=v1, sets={A:10, B:8, A&B:3}, universe=20}
-  \TYPE{\SetVal{v1.universe}}
-  \TYPE{\SetVal{v1.union}}
-  \TYPE{\SetVal{v1.neither}}
-  \TYPE{\SetVal{v1.regions}}
+\TEST{venn-fields}{
+  \SetSolveVenn{ id = s1, counts = {A:10, B:8, A&B:3}, universe = 20 }
+  \TYPE{universe=\SetVal{s1.universe}}
+  \TYPE{union=\SetVal{s1.union}}
+  \TYPE{neither=\SetVal{s1.neither}}
+  \TYPE{regions=\SetVal{s1.regions}}
+  \TYPE{min-inter=\SetVal{s1.min-inter}}
+  \TYPE{max-inter=\SetVal{s1.max-inter}}
+  \TYPE{at-least=\SetVal{s1.at-least}}
+  \TYPE{exactly=\SetVal{s1.exactly}}
+  \TYPE{min-union=\SetVal{s1.min-union}}
+  \TYPE{max-union=\SetVal{s1.max-union}}
+  \TYPE{min-neither=\SetVal{s1.min-neither}}
+  \TYPE{max-neither=\SetVal{s1.max-neither}}
+  \TYPE{steps=\SetVal{s1.steps}}
+  \SetSolveVenn{ id = s2, counts = {T:20, L:18, H:15, T&L:9, T&H:7, L&H:6, neither:2}, universe = 36 }
+  \TYPE{universe=\SetVal{s2.universe}}
+  \TYPE{union=\SetVal{s2.union}}
+  \TYPE{neither=\SetVal{s2.neither}}
+  \TYPE{regions=\SetVal{s2.regions}}
+  \TYPE{min-inter=\SetVal{s2.min-inter}}
+  \TYPE{max-inter=\SetVal{s2.max-inter}}
+  \TYPE{at-least=\SetVal{s2.at-least}}
+  \TYPE{exactly=\SetVal{s2.exactly}}
+  \TYPE{min-union=\SetVal{s2.min-union}}
+  \TYPE{max-union=\SetVal{s2.max-union}}
+  \TYPE{min-neither=\SetVal{s2.min-neither}}
+  \TYPE{max-neither=\SetVal{s2.max-neither}}
+  \TYPE{steps=\SetVal{s2.steps}}
+  \SetSolveVenn{ id = s3, counts = {A:15, B:12}, universe = 20 }
+  \TYPE{universe=\SetVal{s3.universe}}
+  \TYPE{union=\SetVal{s3.union}}
+  \TYPE{neither=\SetVal{s3.neither}}
+  \TYPE{regions=\SetVal{s3.regions}}
+  \TYPE{min-inter=\SetVal{s3.min-inter}}
+  \TYPE{max-inter=\SetVal{s3.max-inter}}
+  \TYPE{at-least=\SetVal{s3.at-least}}
+  \TYPE{exactly=\SetVal{s3.exactly}}
+  \TYPE{min-union=\SetVal{s3.min-union}}
+  \TYPE{max-union=\SetVal{s3.max-union}}
+  \TYPE{min-neither=\SetVal{s3.min-neither}}
+  \TYPE{max-neither=\SetVal{s3.max-neither}}
+  \TYPE{steps=\SetVal{s3.steps}}
 }
-\TEST{Venn 3 sets}{
-  \SetSolveVenn{id=v2, sets={A:10, B:8, C:6, A&B:3, A&C:2, B&C:1, A&B&C:1}, universe=25}
-  \TYPE{\SetVal{v2.universe}}
-  \TYPE{\SetVal{v2.union}}
-  \TYPE{\SetVal{v2.neither}}
-  \TYPE{\SetVal{v2.regions}}
+\TEST{venn-more}{
+  \SetSolveVenn{ id = s4, counts = {A:15, B:12, A|B:20}, universe = 30 }
+  \TYPE{regions=\SetVal{s4.regions}}
+  \TYPE{neither=\SetVal{s4.neither}}
+  \TYPE{steps=\SetVal{s4.steps}}
+  \SetSolveVenn{ id = s5, counts = {A:7, B:5, A&B:3}, exact = true, universe = 18 }
+  \TYPE{union=\SetVal{s5.union}}
+  \TYPE{regions=\SetVal{s5.regions}}
+  \SetSolveVenn{ id = s6, counts = {A:20, B:18, C:15}, universe = 25 }
+  \TYPE{min-inter=\SetVal{s6.min-inter}}
+  \TYPE{max-inter=\SetVal{s6.max-inter}}
+  \TYPE{max-neither=\SetVal{s6.max-neither}}
+  \SetSolveVenn{ id = s7, sets = {{1..6}, {4..9}, {2, 4, 6, 8}}, universe = {{1..12}} }
+  \TYPE{union=\SetVal{s7.union}}
+  \TYPE{regions=\SetVal{s7.regions}}
+  \TYPE{exactly=\SetVal{s7.exactly}}
 }
-\TEST{Venn default universe}{
-  \SetSolveVenn{id=v3, sets={A:5, B:4, A&B:2}}
-  \TYPE{\SetVal{v3.universe}}
-  \TYPE{\SetVal{v3.union}}
-  \TYPE{\SetVal{v3.neither}}
-  \TYPE{\SetVal{v3.regions}}
+\TEST{venn-define}{
+  \SetDefineVenn{ id = d1, counts = {A:5, B:4, A&B:2} }
+  \SetSolveVenn{ id = d1 }
+  \TYPE{universe=\SetVal{d1.universe}}
+  \TYPE{union=\SetVal{d1.union}}
+  \TYPE{neither=\SetVal{d1.neither}}
+}
+\TEST{venn-bad}{
+  \SetSetup{ on-error = warning }
+  \SetSolveVenn{ id = b1, counts = {A:3, B:4, A&B:5} }
+  \SetSolveVenn{ id = b2, counts = {A:30, B:4}, universe = 20 }
+  \SetSolveVenn{ id = b3, counts = {A:3} }
+  \SetSolveVenn{ id = b4, counts = {A:3, B:4, A&B:x} }
+  \SetSolveVenn{ id = b5, sets = {{1, 2}, {2, 3}}, universe = {{1, 2}} }
 }
 \END

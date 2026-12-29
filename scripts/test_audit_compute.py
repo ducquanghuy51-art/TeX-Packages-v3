@@ -17,8 +17,8 @@ SPEC.loader.exec_module(MOD)
 class AuditComputeTest(unittest.TestCase):
     def test_collect_expected_api_counts(self) -> None:
         api = MOD.collect_expected_api()
-        self.assertEqual(api["total"], 295)
-        self.assertEqual(len(api["draw_commands"]), 62)
+        self.assertEqual(api["total"], 304)
+        self.assertEqual(len(api["draw_commands"]), 65)
         self.assertEqual(len(api["global_commands"]), 7)
         self.assertEqual(len(api["envs"]), 10)
         self.assertEqual(len(api["packages"]), 10)

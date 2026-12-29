@@ -4,364 +4,201 @@
 %
 % \begin{documentation}
 %
-% \section{Karnaugh: Boolean simplification via Karnaugh maps}
+% \section{Karnaugh maps}
 %
-% A |Karnaugh| simplifies a Boolean function given by minterms (2-4 vars)
-% using prime implicants and essential prime implicants.
-%
-% \begin{function}{\fastset_karnaugh_define:}
-%   \begin{syntax}
-%     \cs{fastset_karnaugh_define:}
-%   \end{syntax}
-%   Stores |minterms| and optional |vars|. Not expandable.
-% \end{function}
-%
-% \begin{function}{\fastset_karnaugh_solve:}
-%   \begin{syntax}
-%     \cs{fastset_karnaugh_solve:}
-%   \end{syntax}
-%   Computes |simplified|, |implicants|, and |literal-count|.
-%   Not expandable.
-% \end{function}
+% The cells with $1$ are covered by the largest patterns; the same work on the
+% cells with $0$ gives the product of sums.
 %
 % \end{documentation}
 %
 % \begin{implementation}
 %
-% \section{Karnaugh}
+% \section{Karnaugh maps}
 %
 %    \begin{macrocode}
 %<*code>
 %<@@=fastset>
-\tl_new:N \l_@@_km_ms_tl
-\tl_new:N \l_@@_km_vs_tl
-\tl_new:N \l_@@_km_tmp_tl
-\tl_new:N \l_@@_km_p_tl
-\tl_new:N \l_@@_km_q_tl
-\tl_new:N \l_@@_km_c_tl
-\seq_new:N \l_@@_km_ms_seq
-\seq_new:N \l_@@_km_vs_seq
-\seq_new:N \l_@@_km_cur_seq
-\seq_new:N \l_@@_km_nxt_seq
-\seq_new:N \l_@@_km_used_seq
-\seq_new:N \l_@@_km_pi_seq
-\seq_new:N \l_@@_km_ch_seq
-\seq_new:N \l_@@_km_unc_seq
-\seq_new:N \l_@@_km_tms_seq
-\int_new:N \l_@@_km_n_int
-\int_new:N \l_@@_km_lim_int
-\int_new:N \l_@@_km_d_int
-\int_new:N \l_@@_km_lit_int
-\int_new:N \l_@@_km_best_c_int
-\int_new:N \l_@@_km_best_l_int
-\int_new:N \l_@@_km_cov_int
-\tl_new:N \l_@@_km_best_p_tl
-\bool_new:N \l_@@_km_ok_bool
-\bool_new:N \l_@@_km_cov_bool
-\cs_new:Npn \@@_km_pow:n #1
+\seq_new:N \l_@@_ka_on_seq
+\seq_new:N \l_@@_ka_off_seq
+\seq_new:N \l_@@_ka_cover_seq
+\seq_new:N \l_@@_ka_text_seq
+\tl_new:N \l_@@_ka_tl
+\int_new:N \l_@@_ka_int
+\cs_new_protected:Npn \fastset_karnaugh_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fastset_karnaugh_solve:
   {
-    \int_case:nn {#1}
-      { { 0 } { 1 } { 1 } { 2 } { 2 } { 4 } { 3 } { 8 } { 4 } { 16 } }
+    \bool_set_false:N \l_tc_x_decimal_bool
+    \bool_set_true:N \l_@@_pr_letters_bool
+    \seq_clear:N \l_@@_step_seq
+    \seq_clear:N \l_@@_pr_name_seq
+    \seq_clear:N \l_@@_ka_on_seq
+    \@@_if_key:nTF { expr } { \@@_ka_expression: } { \@@_ka_minterms: }
+    \tc_object_if_ok:T { \@@_ka_solve: }
   }
-\cs_new_protected:Npn \@@_km_to_bin:nN #1#2
+\cs_new_protected:Npn \@@_ka_expression:
   {
-    \tl_clear:N #2
-    \int_step_inline:nn { \l_@@_km_n_int }
+    \@@_raw:nN { expr } \l_@@_part_tl
+    \@@_proposition:VN \l_@@_part_tl \l_@@_ka_tl
+    \@@_pr_names:V \l_@@_ka_tl
+    \seq_sort:Nn \l_@@_pr_name_seq
       {
-        \tl_put_right:Ne #2
-          {
-            \int_mod:nn
-              { \int_div_truncate:nn {#1}
-                { \@@_km_pow:n { \l_@@_km_n_int - ##1 } } } { 2 }
-          }
+        \str_compare:nNnTF {##1} > {##2}
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+    \tc_object_if_ok:T { \@@_pr_named:n { 4 } }
+    \seq_if_empty:NT \l_@@_pr_name_seq
+      {
+        \@@_raw:nN { expr } \l_@@_part_tl
+        \tc_object_bad:Vn \l_@@_part_tl { set-vars }
+      }
+    \tc_object_if_ok:T
+      {
+        \@@_pr_rows:
+        \tl_set:Ne \l_@@_ka_tl { \@@_pr_column:V \l_@@_ka_tl }
+        \@@_pr_cells:VnN \l_@@_ka_tl { 1 } \l_@@_ka_on_seq
       }
   }
-\cs_new_protected:Npn \@@_km_combine:nnN #1#2#3
+%    \end{macrocode}
+%
+% Without names the letters are |a| to |d|, as many as are needed.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ka_minterms:
   {
-    \int_zero:N \l_@@_km_d_int
-    \tl_clear:N #3
-    \int_step_inline:nn { \l_@@_km_n_int }
+    \@@_raw:nN { minterms } \l_@@_part_tl
+    \@@_split:VnN \l_@@_part_tl { , } \l_@@_ka_text_seq
+    \seq_map_inline:Nn \l_@@_ka_text_seq
       {
-        \str_if_eq:eeTF
-          { \str_item:nn {#1} {##1} }
-          { \str_item:nn {#2} {##1} }
-          { \tl_put_right:Ne #3 { \str_item:nn {#1} {##1} } }
-          {
-            \int_incr:N \l_@@_km_d_int
-            \tl_put_right:Nn #3 { - }
-          }
+        \@@_whole:nnnN {##1} { 0 } { 15 } \l_@@_ka_int
+        \seq_put_right:Ne \l_@@_ka_on_seq { \int_use:N \l_@@_ka_int }
       }
-    \int_compare:nNnF { \l_@@_km_d_int } = { 1 }
-      { \tl_clear:N #3 }
+    \seq_remove_duplicates:N \l_@@_ka_on_seq
+    \seq_sort:Nn \l_@@_ka_on_seq
+      {
+        \int_compare:nNnTF {##1} > {##2}
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+    \@@_pr_named:n { 4 }
+    \int_set:Nn \l_@@_ka_int { 0 \seq_item:Nn \l_@@_ka_on_seq { -1 } }
+    \seq_if_empty:NT \l_@@_pr_name_seq
+      {
+        \int_step_inline:nn
+          {
+            \int_compare:nNnTF \l_@@_ka_int < { 4 } { 2 }
+              { \int_compare:nNnTF \l_@@_ka_int < { 8 } { 3 } { 4 } }
+          }
+          { \seq_put_right:Ne \l_@@_pr_name_seq { \int_to_alph:n {##1} } }
+      }
+    \@@_pr_rows:
+    \bool_lazy_or:nnT
+      { ! \int_compare_p:nNn \l_@@_ka_int < \l_@@_pr_row_int }
+      { \int_compare_p:nNn { \@@_pr_count: } < { 2 } }
+      {
+        \@@_raw:nN { minterms } \l_@@_part_tl
+        \tc_object_bad:Vn \l_@@_part_tl { set-minterms }
+      }
   }
-\cs_new_protected:Npn \@@_km_covers:nnN #1#2#3
+%    \end{macrocode}
+%
+% \subsection{Results}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ka_solve:
   {
-    \@@_km_to_bin:nN {#2} \l_@@_km_tmp_tl
-    \bool_set_true:N #3
-    \int_step_inline:nn { \l_@@_km_n_int }
+    \seq_clear:N \l_@@_ka_off_seq
+    \int_step_inline:nnn { 0 } { \l_@@_pr_row_int - 1 }
+      {
+        \seq_if_in:NnF \l_@@_ka_on_seq {##1}
+          { \seq_put_right:Nn \l_@@_ka_off_seq {##1} }
+      }
+    \@@_put_texts:nNn { minterms } \l_@@_ka_on_seq { none }
+    \@@_put_texts:nNn { maxterms } \l_@@_ka_off_seq { none }
+    \@@_cover:NnN \l_@@_ka_on_seq { \@@_pr_count: } \l_@@_ka_cover_seq
+    \seq_set_map_e:NNn \l_@@_ka_text_seq \l_@@_ka_cover_seq
+      { \@@_ka_term:n {##1} }
+    \@@_put_texts:nNn { implicants } \l_@@_ka_text_seq { none }
+    \tc_object_put:ne { simplified }
+      {
+        \seq_if_empty:NTF \l_@@_ka_text_seq { 0 }
+          { \seq_use:Nn \l_@@_ka_text_seq { ~ + ~ } }
+      }
+    \int_zero:N \l_@@_ka_int
+    \seq_map_inline:Nn \l_@@_ka_cover_seq
+      {
+        \int_add:Nn \l_@@_ka_int { \@@_co_literals:n {##1} }
+        \@@_step:n { \@@_ka_group:n {##1} : ~ \@@_ka_term:n {##1} }
+      }
+    \tc_object_put:ne { literal-count } { \int_use:N \l_@@_ka_int }
+    \seq_set_map_e:NNn \l_@@_ka_text_seq \l_@@_ka_cover_seq
+      { \@@_ka_group:n {##1} }
+    \@@_put_texts:nNn { groups } \l_@@_ka_text_seq { none }
+    \@@_ka_sums:
+    \tc_object_put:ne { _names } { \seq_use:Nn \l_@@_pr_name_seq { , } }
+    \tc_object_put:ne { _patterns }
+      { \seq_use:Nn \l_@@_ka_cover_seq { , } }
+    \@@_put_steps:
+  }
+\cs_new:Npn \@@_ka_group:n #1
+  {
+    \c_left_brace_str
+    \exp_args:Ne \@@_ka_group_text:n
+      { \clist_use:en { \@@_cells:n {#1} } { , ~ } }
+    \c_right_brace_str
+  }
+\cs_new:Npn \@@_ka_group_text:n #1 {#1}
+\cs_generate_variant:Nn \clist_use:nn { e }
+%    \end{macrocode}
+%
+% A product such as |ab'|.
+%    \begin{macrocode}
+\cs_new:Npn \@@_ka_term:n #1
+  {
+    \int_compare:nNnTF { \@@_co_literals:n {#1} } = { 0 } { 1 }
+      { \int_step_tokens:nn { \@@_pr_count: } { \@@_ka_letter:nnn {#1} { 0 } } }
+  }
+%    \end{macrocode}
+%
+% The letter |#3| with a bar if its digit is |#2|.
+%    \begin{macrocode}
+\cs_new:Npn \@@_ka_letter:nnn #1#2#3
+  {
+    \str_if_eq:eeF { \str_item:nn {#1} {#3} } { - }
+      {
+        \seq_item:Nn \l_@@_pr_name_seq {#3}
+        \str_if_eq:eeT { \str_item:nn {#1} {#3} } {#2} { ' }
+      }
+  }
+%    \end{macrocode}
+%
+% A sum such as |a + b'| for a pattern of cells with $0$.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ka_sums:
+  {
+    \@@_cover:NnN \l_@@_ka_off_seq { \@@_pr_count: } \l_@@_ka_cover_seq
+    \seq_clear:N \l_@@_ka_text_seq
+    \seq_map_inline:Nn \l_@@_ka_cover_seq { \@@_ka_sum:n {##1} }
+    \tc_object_put:ne { product-of-sums }
+      {
+        \seq_if_empty:NTF \l_@@_ka_text_seq { 1 }
+          { \seq_use:Nn \l_@@_ka_text_seq { } }
+      }
+  }
+\cs_new_protected:Npn \@@_ka_sum:n #1
+  {
+    \seq_clear:N \l_@@_ka_off_seq
+    \int_step_inline:nn { \@@_pr_count: }
       {
         \str_if_eq:eeF { \str_item:nn {#1} {##1} } { - }
           {
-            \str_if_eq:eeF
-              { \str_item:nn {#1} {##1} }
-              { \str_item:Nn \l_@@_km_tmp_tl {##1} }
-              { \bool_set_false:N #3 }
+            \seq_put_right:Ne \l_@@_ka_off_seq
+              { \@@_ka_letter:nnn {#1} { 1 } {##1} }
           }
       }
-  }
-\cs_generate_variant:Nn \@@_km_combine:nnN { VVN }
-\cs_generate_variant:Nn \@@_km_covers:nnN { VnN }
-\cs_new_protected:Npn \@@_km_pat_term:nN #1#2
-  {
-    \tl_clear:N #2
-    \int_step_inline:nn { \l_@@_km_n_int }
-      {
-        \str_case:en { \str_item:nn {#1} {##1} }
-          {
-            { 1 } { \tl_put_right:Ne #2
-                      { \seq_item:Nn \l_@@_km_vs_seq {##1} } }
-            { 0 } { \tl_put_right:Ne #2
-                      { \seq_item:Nn \l_@@_km_vs_seq {##1} ' } }
-          }
-      }
-    \tl_if_empty:NT #2 { \tl_set:Nn #2 { 1 } }
-  }
-\cs_new_protected:Npn \@@_km_primes:
-  {
-    \seq_clear:N \l_@@_km_cur_seq
-    \seq_clear:N \l_@@_km_pi_seq
-    \seq_map_inline:Nn \l_@@_km_ms_seq
-      {
-        \@@_km_to_bin:nN {##1} \l_@@_km_tmp_tl
-        \seq_put_right:NV \l_@@_km_cur_seq \l_@@_km_tmp_tl
-      }
-    \bool_do_while:nn { ! \seq_if_empty_p:N \l_@@_km_cur_seq }
-      {
-        \seq_clear:N \l_@@_km_used_seq
-        \seq_clear:N \l_@@_km_nxt_seq
-        \int_step_inline:nn { \seq_count:N \l_@@_km_cur_seq }
-          {
-            \tl_set:Ne \l_@@_km_p_tl
-              { \seq_item:Nn \l_@@_km_cur_seq {##1} }
-            \int_step_inline:nnn
-              {##1 + 1} { \seq_count:N \l_@@_km_cur_seq }
-              {
-                \tl_set:Ne \l_@@_km_q_tl
-                  { \seq_item:Nn \l_@@_km_cur_seq {####1} }
-                \@@_km_combine:VVN
-                  \l_@@_km_p_tl \l_@@_km_q_tl \l_@@_km_c_tl
-                \tl_if_empty:NF \l_@@_km_c_tl
-                  {
-                    \seq_if_in:NVF \l_@@_km_used_seq \l_@@_km_p_tl
-                      { \seq_put_right:NV \l_@@_km_used_seq \l_@@_km_p_tl }
-                    \seq_if_in:NVF \l_@@_km_used_seq \l_@@_km_q_tl
-                      { \seq_put_right:NV \l_@@_km_used_seq \l_@@_km_q_tl }
-                    \seq_if_in:NVF \l_@@_km_nxt_seq \l_@@_km_c_tl
-                      { \seq_put_right:NV \l_@@_km_nxt_seq \l_@@_km_c_tl }
-                  }
-              }
-          }
-        \seq_map_inline:Nn \l_@@_km_cur_seq
-          {
-            \seq_if_in:NnF \l_@@_km_used_seq {##1}
-              { \seq_put_right:Nn \l_@@_km_pi_seq {##1} }
-          }
-        \seq_set_eq:NN \l_@@_km_cur_seq \l_@@_km_nxt_seq
-      }
-    \seq_sort:Nn \l_@@_km_pi_seq
-      { \str_compare:nNnTF {##1} > {##2} { \sort_return_swapped: }
-        { \sort_return_same: } }
-  }
-\cs_new_protected:Npn \@@_km_cover:
-  {
-    \seq_clear:N \l_@@_km_ch_seq
-    \seq_set_eq:NN \l_@@_km_unc_seq \l_@@_km_ms_seq
-    \bool_do_while:nn { ! \seq_if_empty_p:N \l_@@_km_unc_seq }
-      {
-        \tl_clear:N \l_@@_km_best_p_tl
-        \seq_map_inline:Nn \l_@@_km_unc_seq
-          {
-            \tl_if_empty:NT \l_@@_km_best_p_tl
-              {
-                \int_zero:N \l_@@_km_cov_int
-                \tl_clear:N \l_@@_km_p_tl
-                \seq_map_inline:Nn \l_@@_km_pi_seq
-                  {
-                    \seq_if_in:NnF \l_@@_km_ch_seq {####1}
-                      {
-                        \@@_km_covers:nnN {####1} {##1} \l_@@_km_cov_bool
-                        \bool_if:NT \l_@@_km_cov_bool
-                          {
-                            \int_incr:N \l_@@_km_cov_int
-                            \tl_set:Nn \l_@@_km_p_tl {####1}
-                          }
-                      }
-                  }
-                \int_compare:nNnT { \l_@@_km_cov_int } = { 1 }
-                  { \tl_set_eq:NN \l_@@_km_best_p_tl \l_@@_km_p_tl }
-              }
-          }
-        \tl_if_empty:NT \l_@@_km_best_p_tl
-          { \@@_km_pick_best: }
-        \tl_if_empty:NTF \l_@@_km_best_p_tl
-          { \seq_clear:N \l_@@_km_unc_seq }
-          {
-            \seq_put_right:NV \l_@@_km_ch_seq \l_@@_km_best_p_tl
-            \seq_clear:N \l_@@_km_nxt_seq
-            \seq_map_inline:Nn \l_@@_km_unc_seq
-              {
-                \@@_km_covers:VnN
-                  \l_@@_km_best_p_tl {##1} \l_@@_km_cov_bool
-                \bool_if:NF \l_@@_km_cov_bool
-                  { \seq_put_right:Nn \l_@@_km_nxt_seq {##1} }
-              }
-            \seq_set_eq:NN \l_@@_km_unc_seq \l_@@_km_nxt_seq
-          }
-      }
-  }
-\cs_new_protected:Npn \@@_km_pick_best:
-  {
-    \int_set:Nn \l_@@_km_best_c_int { -1 }
-    \int_set:Nn \l_@@_km_best_l_int { 99 }
-    \seq_map_inline:Nn \l_@@_km_pi_seq
-      {
-        \seq_if_in:NnF \l_@@_km_ch_seq {##1}
-          {
-            \int_zero:N \l_@@_km_cov_int
-            \seq_map_inline:Nn \l_@@_km_unc_seq
-              {
-                \@@_km_covers:nnN {##1} {####1} \l_@@_km_cov_bool
-                \bool_if:NT \l_@@_km_cov_bool
-                  { \int_incr:N \l_@@_km_cov_int }
-              }
-            \int_zero:N \l_@@_km_lit_int
-            \int_step_inline:nn { \l_@@_km_n_int }
-              {
-                \str_if_eq:eeF { \str_item:nn {##1} {####1} } { - }
-                  { \int_incr:N \l_@@_km_lit_int }
-              }
-            \bool_if:nT
-              {
-                \int_compare_p:n
-                  { \l_@@_km_cov_int > \l_@@_km_best_c_int }
-                || ( \int_compare_p:n
-                       { \l_@@_km_cov_int = \l_@@_km_best_c_int }
-                     && \int_compare_p:n
-                       { \l_@@_km_lit_int < \l_@@_km_best_l_int } )
-              }
-              {
-                \int_set_eq:NN \l_@@_km_best_c_int \l_@@_km_cov_int
-                \int_set_eq:NN \l_@@_km_best_l_int \l_@@_km_lit_int
-                \tl_set:Nn \l_@@_km_best_p_tl {##1}
-              }
-          }
-      }
-  }
-\cs_new_protected:Npn \fastset_karnaugh_define:
-  {
-    \tc_key_get:nN { minterms } \l_@@_km_ms_tl
-    \tc_object_put:nV { minterms } \l_@@_km_ms_tl
-    \tc_key_if_given:nT { vars }
-      {
-        \tc_key_get:nN { vars } \l_@@_km_vs_tl
-        \tc_object_put:nV { vars } \l_@@_km_vs_tl
-      }
-  }
-\cs_new_protected:Npn \fastset_karnaugh_solve:
-  {
-    \bool_set_true:N \l_@@_km_ok_bool
-    \seq_clear:N \l_@@_km_ms_seq
-    \tl_set:Ne \l_@@_km_ms_tl { \tc_object_item:n { minterms } }
-    \seq_set_split:NnV \l_@@_km_cur_seq { , } \l_@@_km_ms_tl
-    \seq_map_inline:Nn \l_@@_km_cur_seq
-      {
-        \tl_set:Ne \l_@@_km_tmp_tl { \tl_trim_spaces:n {##1} }
-        \tl_if_blank:VF \l_@@_km_tmp_tl
-          {
-            \regex_match:nVTF { \A \d+ \Z } \l_@@_km_tmp_tl
-              {
-                \seq_if_in:NVF \l_@@_km_ms_seq \l_@@_km_tmp_tl
-                  { \seq_put_right:NV \l_@@_km_ms_seq \l_@@_km_tmp_tl }
-              }
-              {
-                \bool_set_false:N \l_@@_km_ok_bool
-                \tc_object_fail:nnn { bad-input } { } { minterms }
-              }
-          }
-      }
-    \seq_clear:N \l_@@_km_vs_seq
-    \tl_set:Ne \l_@@_km_vs_tl { \tc_object_item:n { vars } }
-    \tl_if_blank:VTF \l_@@_km_vs_tl
-      { \seq_set_from_clist:Nn \l_@@_km_vs_seq { a, b } }
-      {
-        \seq_set_split:NnV \l_@@_km_cur_seq { , } \l_@@_km_vs_tl
-        \seq_map_inline:Nn \l_@@_km_cur_seq
-          {
-            \tl_set:Ne \l_@@_km_tmp_tl { \tl_trim_spaces:n {##1} }
-            \tl_if_blank:VF \l_@@_km_tmp_tl
-              { \seq_put_right:NV \l_@@_km_vs_seq \l_@@_km_tmp_tl }
-          }
-      }
-    \int_set:Nn \l_@@_km_n_int { \seq_count:N \l_@@_km_vs_seq }
-    \bool_lazy_or:nnT
-      { \int_compare_p:n { \l_@@_km_n_int < 2 } }
-      { \int_compare_p:n { \l_@@_km_n_int > 4 } }
-      {
-        \bool_set_false:N \l_@@_km_ok_bool
-        \tc_object_fail:nnn { bad-input } { } { vars }
-      }
-    \bool_if:NT \l_@@_km_ok_bool { \@@_km_reduce: }
-  }
-\cs_new_protected:Npn \@@_km_reduce:
-  {
-    \int_set:Nn \l_@@_km_lim_int { \@@_km_pow:n { \l_@@_km_n_int } }
-    \seq_map_inline:Nn \l_@@_km_ms_seq
-      {
-        \int_compare:nNnF {##1} < { \l_@@_km_lim_int }
-          { \tc_object_fail:nnn { bad-input } {##1} { minterms } }
-      }
-    \seq_if_empty:NTF \l_@@_km_ms_seq
-      {
-        \tc_object_put:nn { simplified } { 0 }
-        \tc_object_put:nn { implicants } { }
-        \tc_object_put:nn { literal-count } { 0 }
-      }
-      {
-        \int_compare:nNnTF
-          { \seq_count:N \l_@@_km_ms_seq } = { \l_@@_km_lim_int }
-          {
-            \tc_object_put:nn { simplified } { 1 }
-            \tc_object_put:nn { implicants } { 1 }
-            \tc_object_put:nn { literal-count } { 0 }
-          }
-          { \@@_km_finish: }
-      }
-  }
-\cs_new_protected:Npn \@@_km_finish:
-  {
-    \@@_km_primes:
-    \@@_km_cover:
-    \seq_sort:Nn \l_@@_km_ch_seq
-      { \str_compare:nNnTF {##1} > {##2} { \sort_return_swapped: }
-        { \sort_return_same: } }
-    \seq_clear:N \l_@@_km_tms_seq
-    \int_zero:N \l_@@_km_lit_int
-    \seq_map_inline:Nn \l_@@_km_ch_seq
-      {
-        \@@_km_pat_term:nN {##1} \l_@@_km_tmp_tl
-        \seq_put_right:NV \l_@@_km_tms_seq \l_@@_km_tmp_tl
-        \int_step_inline:nn { \l_@@_km_n_int }
-          {
-            \str_if_eq:eeF { \str_item:nn {##1} {####1} } { - }
-              { \int_incr:N \l_@@_km_lit_int }
-          }
-      }
-    \tc_object_put:ne { simplified }
-      { \seq_use:Nn \l_@@_km_tms_seq { ~+~ } }
-    \tc_object_put:ne { implicants }
-      { \seq_use:Nn \l_@@_km_tms_seq { , } }
-    \tc_object_put:ne { literal-count }
-      { \int_use:N \l_@@_km_lit_int }
+    \tl_set:Ne \l_@@_ka_tl { \seq_use:Nn \l_@@_ka_off_seq { ~ + ~ } }
+    \tl_if_empty:NT \l_@@_ka_tl { \tl_set:Nn \l_@@_ka_tl { 0 } }
+    \bool_lazy_and:nnT
+      { \int_compare_p:nNn { \seq_count:N \l_@@_ka_off_seq } > { 1 } }
+      { \int_compare_p:nNn { \seq_count:N \l_@@_ka_cover_seq } > { 1 } }
+      { \tl_set:Ne \l_@@_ka_tl { ( \l_@@_ka_tl ) } }
+    \seq_put_right:NV \l_@@_ka_text_seq \l_@@_ka_tl
   }
 %</code>
 %    \end{macrocode}

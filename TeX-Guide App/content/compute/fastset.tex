@@ -1,32 +1,132 @@
-%# Finite | Tập hữu hạn: hợp, giao, hiệu, phần bù, tích Descartes, số tập con.
+%# Finite | Tập hữu hạn: viết phần tử, cho bằng quy tắc, hợp, giao, hiệu, phần bù, tích Descartes, các tập con.
 %! Finite: Hợp của hai tập hợp
-\SetSolveFinite{id=h, sets={A={1,2,3,4}, B={3,4,5,6}}, op=union}
+%> Gọi tên hai tập đã khai, hoặc viết thẳng hai tập.
+\SetSolveFinite{id=A, elements={1, 2, 3, 4}}
+\SetSolveFinite{id=B, elements={3, 4, 5, 6}}
+\SetSolveFinite{id=h, op=union, sets={A, B}}
 $A \cup B = \{\SetPrint{from=h.elements}\}$, có $\SetPrint{from=h.size}$ phần tử.
 
 \begin{center}\SetDrawFinite{id=h}\end{center}
-%# RealSet | Khoảng, đoạn, nửa khoảng, tia của tập số thực và hình trên trục số.
+%=
+\SetSolveFinite{id=h, op=union, sets={{1, 2, 3, 4}, {3, 4, 5, 6}}}
+$A \cup B = \{\SetPrint{from=h.elements}\}$, có $\SetPrint{from=h.size}$ phần tử.
+
+\begin{center}\SetDrawFinite{id=h}\end{center}
+%! Finite: Tập cho bằng tính chất đặc trưng
+\SetSolveFinite{id=q, rule={x^2 < 10}, domain={-5..5}}
+$\{x \in \mathbb{Z} \mid x^2 < 10\} = \{\SetPrint{from=q.elements}\}$.
+%! Finite: Phần bù trong không gian mẫu
+\SetSolveFinite{id=c, op=comp, sets={{1, 2, 3}}, universe={{1..6}}}
+\begin{center}\SetDrawFinite{id=c}\end{center}
+%! Finite: Tích Descartes
+\SetSolveFinite{id=t, op=cartesian, sets={{1, 2, 3}, {a, b}}}
+Có $\SetPrint{from=t.size}$ cặp.
+
+\begin{center}\SetDrawFinite{id=t}\end{center}
+%! Finite: Mọi tập con của một tập
+\SetSolveFinite{id=p, powerset-of={{a, b, c}}}
+Có $\SetPrint{from=p.size}$ tập con.
+
+\begin{center}\SetDrawFinite{id=p}\end{center}
+%! Finite: Các tập X nằm giữa hai tập
+%> Tìm X sao cho {1, 2} là tập con thực sự của X và X là tập con của {1, 2, 3, 4}.
+\SetSolveFinite{id=x, lower-set={{1, 2}}, upper-set={{1..4}}, open-ends=lower}
+Có $\SetPrint{from=x.size}$ tập: $\SetPrint{from=x.subsets}$.
+%# Relation | So sánh hai tập; quan hệ trên một tập: phản xạ, đối xứng, bắc cầu, tương đương, thứ tự.
+%! Relation: Hai khoảng, tập nào chứa tập nào
+\SetSolveRealSet{id=A, expr={[0, 2]}}
+\SetSolveRealSet{id=B, expr={(-1, 3)}}
+\SetSolveRelation{id=r, sets={A, B}}
+$A$ là tập con của $B$: \SetPrint{from=r.is-subset}.
+
+\begin{center}\SetDrawRelation{id=r}\end{center}
+%=
+\SetSolveRelation{id=r, sets={[0, 2], (-1, 3)}}
+$A$ là tập con của $B$: \SetPrint{from=r.is-subset}.
+
+\begin{center}\SetDrawRelation{id=r}\end{center}
+%! Relation: Quan hệ chia hết
+\SetSolveRelation{id=d, sets={{1, 2, 3, 4, 6, 12}}, rule={a | b}}
+Là quan hệ thứ tự: \SetPrint{from=d.is-partial-order}.
+
+\begin{center}\SetDrawRelation{id=d}\end{center}
+%# RealSet | Khoảng, đoạn, nửa khoảng, tia; hợp, giao, hiệu, phần bù; nghiệm của bất phương trình; hình trên trục số.
 %! RealSet: Nửa khoảng trên trục số
 %> Ngoặc vuông là lấy đầu mút, ngoặc tròn là không lấy.
-\SetSolveRealSet{id=r, expr={(-2, 5]}, param=3}
-Số 3 có thuộc tập này không: \texttt{\SetVal{r.contains}}.
+\SetSolveRealSet{id=r, expr={(-2, 5]}, at=3}
+Số 3 có thuộc tập này không: \SetPrint{from=r.contains}.
 
 \begin{center}\SetDrawRealSet{id=r}\end{center}
-%# Venn | Biểu đồ Ven 2 hoặc 3 tập với số phần tử ở từng miền.
+%! RealSet: Giao của hai khoảng
+\SetSolveRealSet{id=A, expr={[0, 3]}}
+\SetSolveRealSet{id=B, expr={(1, 5]}}
+\SetSolveRealSet{id=C, op=inter, sets={A, B}}
+$A \cap B = \SetPrint{from=C.normalized}$.
+
+\begin{center}\SetDrawRealSet{id=A, with={B, C}}\end{center}
+%=
+\SetSolveRealSet{id=C, expr={[0, 3] & (1, 5]}}
+$A \cap B = \SetPrint{from=C.normalized}$.
+
+\begin{center}\SetDrawRealSet{id=C}\end{center}
+%! RealSet: Tập nghiệm của bất phương trình
+\SetSolveRealSet{id=n, ineq={x^2 - 5x + 4 >= 0}}
+Tập nghiệm: $\SetPrint{from=n.normalized}$.
+
+\begin{center}\SetDrawRealSet{id=n, outside=hatch}\end{center}
+%# Condition | Tìm tham số để hai tập có quan hệ cho trước.
+%! Condition: Tìm m để A là tập con của B
+\SetSolveCondition{id=m, kind=subset, sets={[m-1, m+3], [0, 10]}, param=m}
+Điều kiện: $\SetPrint{from=m.condition}$, có $\SetPrint{from=m.integer-count}$ giá trị nguyên của $m$.
+%! Condition: Tìm m để hai tập rời nhau
+\SetSolveCondition{id=m, kind=disjoint, sets={[m-1, m+3], [0, 5]}, param=m}
+Điều kiện: $\SetPrint{from=m.condition}$.
+%# Venn | Biểu đồ Ven 2 hoặc 3 tập: số phần tử từng vùng, từ số liệu hoặc từ chính các tập.
 %! Venn: Lớp 40 bạn chơi ba môn thể thao
 \SetSolveVenn{id=v, universe=40,
-  sets={A:18, B:14, C:12,
-        A&B:6, A&C:5, B&C:4, A&B&C:2}}
+  counts={A:18, B:14, C:12,
+          A&B:6, A&C:5, B&C:4, A&B&C:2}}
 Có $\SetPrint{from=v.neither}$ bạn không chơi môn nào.
 
 \begin{center}\SetDrawVenn{id=v}\end{center}
-%# Logic | Mệnh đề logic: bảng chân trị, hằng đúng, mâu thuẫn, tương đương.
+%! Venn: Tìm phần chung còn thiếu
+%> Biết số bạn không học môn nào thì tìm được số bạn học cả ba môn.
+\SetSolveVenn{id=v, universe=36,
+  counts={T:20, L:18, H:15, T&L:9, T&H:7, L&H:6, neither:2}}
+\begin{center}\SetDrawVenn{id=v, highlight={(T | L) - H}}\end{center}
+%! Venn: Từ hai tập đã khai
+\SetSolveFinite{id=A, elements={1, 2, 3, 4}}
+\SetSolveFinite{id=B, elements={3, 4, 5}}
+\SetSolveVenn{id=v, sets={A, B}, universe=8}
+\begin{center}\SetDrawVenn{id=v}\end{center}
+%=
+\SetSolveVenn{id=v, sets={{1, 2, 3, 4}, {3, 4, 5}}, universe=8}
+\begin{center}\SetDrawVenn{id=v}\end{center}
+%# Hierarchy | Sơ đồ bao hàm N, Z, Q, R và chỗ đứng của từng số.
+%! Hierarchy: Mỗi số thuộc tập nào
+\SetSolveHierarchy{id=s, samples={0, -3, 1/2, sqrt(2), sqrt(9)}}
+\begin{center}\SetDrawHierarchy{id=s}\end{center}
+%# Logic | Mệnh đề logic: bảng chân trị, phủ định, tương đương, suy luận, lượng từ, điều kiện cần và đủ.
 %! Logic: Kiểm tra một mệnh đề hằng đúng
 %> Phép nối: & và, | hoặc, ! phủ định, -> kéo theo, <-> tương đương.
 \SetSolveLogic{id=l, expr={(p -> q) <-> (!p | q)}, vars={p, q}}
-Kết luận: \texttt{\SetVal{l.result}}.
+Luôn đúng: \SetPrint{from=l.is-tautology}.
+
+\begin{center}\SetDrawLogic{id=l}\end{center}
+%! Logic: Phủ định một mệnh đề có lượng từ
+\SetSolveLogic{id=l, quantifier=forall, var=x, domain=R, expr={x^2 > x}}
+Mệnh đề sai, phản ví dụ $x = \SetPrint{from=l.counterexample}$. Phủ định: \texttt{\SetVal{l.negation}}.
+%! Logic: Điều kiện cần, điều kiện đủ
+\SetSolveLogic{id=l, left={x > 2}, right={x^2 > 4}, var=x, domain=R}
+$x > 2$ là điều kiện đủ của $x^2 > 4$: \SetPrint{from=l.is-sufficient}; là điều kiện cần: \SetPrint{from=l.is-necessary}.
 %# Karnaugh | Rút gọn hàm Boole 2 đến 4 biến bằng bìa Karnaugh, khoanh nhóm trên hình.
 %! Karnaugh: Rút gọn hàm ba biến
 \SetSolveKarnaugh{id=k, minterms={0, 2, 5, 7}, vars={a, b, c}}
 $f = \SetPrint{from=k.simplified}$
 
 \begin{center}\SetDrawKarnaugh{id=k}\end{center}
+%! Karnaugh: Từ biểu thức
+\SetSolveKarnaugh{id=k, expr={ab + a'c + bc}}
+$f = \SetPrint{from=k.simplified}$
+
+\begin{center}\SetDrawKarnaugh{id=k, highlight=1}\end{center}

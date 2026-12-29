@@ -2,7 +2,7 @@
 
 Sinh từ `doi-tuong.toml`, `khoa.tsv`, `khoa-ve.tsv` bằng `kiem.py`.
 
-79 đối tượng, 343 kiểu nhập, 317 khóa nhập, 36 khóa vẽ, 816 trường.
+79 đối tượng, 343 kiểu nhập, 317 khóa nhập, 36 khóa vẽ, 817 trường.
 
 ## `fastgeo`
 
@@ -988,6 +988,7 @@ Sơ đồ bao hàm N, Z, Q, R.
 | :--- | :--- | :--- |
 | samples | `samples` |  |
 
+- Trường: `smallest`
 
 ### `Logic`
 

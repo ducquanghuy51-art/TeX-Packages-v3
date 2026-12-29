@@ -4,545 +4,480 @@
 %
 % \begin{documentation}
 %
-% \section{Drawing a Finite set}
+% \section{Drawing finite sets}
 %
-% \cs{SetDrawFinite} draws a labeled summary box for the finite set result.
-%
-% \begin{function}{\fastset_finite_draw:}
-%   \begin{syntax}
-%     \cs{fastset_finite_draw:}
-%   \end{syntax}
-%   Called inside a read-only transaction. Not expandable.
-% \end{function}
+% Circles with the elements in them, a grid for a product, or all the sets of a
+% family with lines from each to the next larger ones.
 %
 % \end{documentation}
 %
 % \begin{implementation}
 %
-% \section{Drawing a Finite set}
+% \section{Drawing finite sets}
 %
 %    \begin{macrocode}
 %<*code>
 %<@@=fastset>
-\clist_map_inline:nn { ax , ay , ar , bx , by , br , t }
-  { \fp_new:c { l_@@_view_ #1 _fp } }
-\int_new:N \l_@@_view_case_int
-\int_new:N \l_@@_view_n_int
-\tl_new:N \l_@@_view_tl
-\cs_new_protected:Npn \@@_view_text:nnn #1#2#3
-  { \tc_draw_label:nnnn { label } {#1} {#2} {#3} }
-\cs_generate_variant:Nn \@@_view_text:nnn { enn , nne , ene }
-\cs_new_protected:Npn \@@_view_mid:nn #1#2
-  { \@@_view_text:nnn {#1} { anchor=center } {#2} }
-\cs_generate_variant:Nn \@@_view_mid:nn { ne , ee }
-% The two circles follow the sizes of the three regions: (1) they
-% overlap, (2) they are apart, (3) the first lies in the second, (4) the
-% second lies in the first. Case (0) is a single set.
-\cs_new_protected:Npn \@@_view_case:nnn #1#2#3
-  {
-    \int_set:Nn \l_@@_view_case_int
-      {
-        \int_compare:nNnTF {#3} = { 0 } { 2 }
-          {
-            \int_compare:nNnTF {#1} = { 0 }
-              { \int_compare:nNnTF {#2} = { 0 } { 1 } { 3 } }
-              { \int_compare:nNnTF {#2} = { 0 } { 4 } { 1 } }
-          }
-      }
-  }
-\cs_new_protected:Npn \@@_view_place:
-  {
-    \int_case:nn \l_@@_view_case_int
-      {
-        { 0 } { \@@_view_set:nnnnnn { 0 } { 0 } { 1.8 } { 0 } { 0 } { 0 } }
-        { 1 }
-          { \@@_view_set:nnnnnn { -1.1 } { 0 } { 1.7 } { 1.1 } { 0 } { 1.7 } }
-        { 2 }
-          { \@@_view_set:nnnnnn { -1.9 } { 0 } { 1.5 } { 1.9 } { 0 } { 1.5 } }
-        { 3 }
-          { \@@_view_set:nnnnnn { 0 } { -0.55 } { 1.1 } { 0 } { 0 } { 2 } }
-        { 4 }
-          { \@@_view_set:nnnnnn { 0 } { 0 } { 2 } { 0 } { -0.55 } { 1.1 } }
-      }
-  }
-\cs_new_protected:Npn \@@_view_set:nnnnnn #1#2#3#4#5#6
-  {
-    \fp_set:Nn \l_@@_view_ax_fp {#1}
-    \fp_set:Nn \l_@@_view_ay_fp {#2}
-    \fp_set:Nn \l_@@_view_ar_fp {#3}
-    \fp_set:Nn \l_@@_view_bx_fp {#4}
-    \fp_set:Nn \l_@@_view_by_fp {#5}
-    \fp_set:Nn \l_@@_view_br_fp {#6}
-  }
-\cs_new_protected:Npn \@@_view_circles:
-  {
-    \@@_view_circle:n { a }
-    \int_compare:nNnT \l_@@_view_case_int > { 0 } { \@@_view_circle:n { b } }
-  }
-\cs_new_protected:Npn \@@_view_circle:n #1
-  {
-    \tc_draw_circle:nee { curve }
-      {
-        ( \fp_use:c { l_@@_view_ #1 x_fp } ,
-          \fp_use:c { l_@@_view_ #1 y_fp } )
-      }
-      { \fp_use:c { l_@@_view_ #1 r_fp } }
-  }
-\cs_new:Npn \@@_view_name_a:
-  {
-    \int_case:nn \l_@@_view_case_int
-      {
-        { 0 } { (-1.6,1.5) } { 1 } { (-2.45,1.5) } { 2 } { (-3.1,1.45) }
-        { 3 } { (-1.05,0.6) } { 4 } { (-1.75,1.55) }
-      }
-  }
-\cs_new:Npn \@@_view_name_b:
-  {
-    \int_case:nn \l_@@_view_case_int
-      {
-        { 1 } { (2.45,1.5) } { 2 } { (3.1,1.45) }
-        { 3 } { (-1.75,1.55) } { 4 } { (-1.05,0.6) }
-      }
-  }
-% The middle of a region: |a| and |b| belong to one set only, |ab| to
-% both. The result is empty when there is no such region.
-\cs_new:Npn \@@_view_at:n #1
-  {
-    \str_case:nn {#1}
-      {
-        { a }
-          {
-            \int_case:nn \l_@@_view_case_int
-              {
-                { 0 } { 0,0 } { 1 } { -1.68,0 } { 2 } { -1.9,0 }
-                { 4 } { 0,1.25 }
-              }
-          }
-        { b }
-          {
-            \int_case:nn \l_@@_view_case_int
-              { { 1 } { 1.68,0 } { 2 } { 1.9,0 } { 3 } { 0,1.25 } }
-          }
-        { ab }
-          {
-            \int_case:nn \l_@@_view_case_int
-              { { 1 } { 0,0 } { 3 } { 0,-0.55 } { 4 } { 0,-0.55 } }
-          }
-      }
-  }
-\cs_new_protected:Npn \@@_view_frame:
-  {
-    \tc_draw_polygon:nn { line }
-      { (-4.2,-2.5);(4.2,-2.5);(4.2,2.5);(-4.2,2.5) }
-  }
-%    \end{macrocode}
-%
-% \subsection{Shaded regions}
-%
-% A region is one closed path made of arcs of the two circles. A path
-% that goes round a hole in the other direction leaves the hole empty.
-%    \begin{macrocode}
-\cs_new_protected:Npn \@@_view_arc:nnn #1#2#3
-  {
-    \int_set:Nn \l_@@_view_n_int
-      { \fp_eval:n { ceil ( abs ( ( #3 ) - ( #2 ) ) / 6 ) } }
-    \int_step_inline:nnn { 0 } { \l_@@_view_n_int }
-      {
-        \fp_set:Nn \l_@@_view_t_fp
-          { #2 + ( ( #3 ) - ( #2 ) ) * ##1 / \l_@@_view_n_int }
-        \tl_put_right:Ne \l_@@_view_tl
-          {
-            (
-              \fp_eval:n
-                {
-                  \fp_use:c { l_@@_view_ #1 x_fp }
-                  + \fp_use:c { l_@@_view_ #1 r_fp }
-                  * cosd ( \l_@@_view_t_fp )
-                } ,
-              \fp_eval:n
-                {
-                  \fp_use:c { l_@@_view_ #1 y_fp }
-                  + \fp_use:c { l_@@_view_ #1 r_fp }
-                  * sind ( \l_@@_view_t_fp )
-                }
-            ) ;
-          }
-      }
-  }
-% Half the angle under which one circle sees the common chord.
-\fp_const:Nn \c_@@_view_h_fp { acosd ( 1.1 / 1.7 ) }
-\cs_new_protected:Npn \@@_view_shade:n #1
-  {
-    \tl_clear:N \l_@@_view_tl
-    \use:c { @@_view_shade_ #1 : }
-    \tl_if_empty:NF \l_@@_view_tl
-      { \tc_draw_polygon:ne { plot.region } { \l_@@_view_tl } }
-  }
-\cs_new_protected:Npn \@@_view_shade_a:
-  {
-    \int_case:nn \l_@@_view_case_int
-      {
-        { 0 } { \@@_view_arc:nnn { a } { 0 } { 360 } }
-        { 1 }
-          {
-            \@@_view_arc:nnn { a }
-              { \c_@@_view_h_fp } { 360 - \c_@@_view_h_fp }
-            \@@_view_arc:nnn { b }
-              { 180 + \c_@@_view_h_fp } { 180 - \c_@@_view_h_fp }
-          }
-        { 2 } { \@@_view_arc:nnn { a } { 0 } { 360 } }
-        { 4 }
-          {
-            \@@_view_arc:nnn { a } { 0 } { 360 }
-            \@@_view_arc:nnn { b } { 360 } { 0 }
-          }
-      }
-  }
-\cs_new_protected:Npn \@@_view_shade_b:
-  {
-    \int_case:nn \l_@@_view_case_int
-      {
-        { 1 }
-          {
-            \@@_view_arc:nnn { b }
-              { 180 - \c_@@_view_h_fp } { \c_@@_view_h_fp - 180 }
-            \@@_view_arc:nnn { a }
-              { 0 - \c_@@_view_h_fp } { \c_@@_view_h_fp }
-          }
-        { 2 } { \@@_view_arc:nnn { b } { 0 } { 360 } }
-        { 3 }
-          {
-            \@@_view_arc:nnn { b } { 0 } { 360 }
-            \@@_view_arc:nnn { a } { 360 } { 0 }
-          }
-      }
-  }
-\cs_new_protected:Npn \@@_view_shade_ab:
-  {
-    \int_case:nn \l_@@_view_case_int
-      {
-        { 1 }
-          {
-            \@@_view_arc:nnn { a }
-              { 0 - \c_@@_view_h_fp } { \c_@@_view_h_fp }
-            \@@_view_arc:nnn { b }
-              { 180 - \c_@@_view_h_fp } { 180 + \c_@@_view_h_fp }
-          }
-        { 3 } { \@@_view_arc:nnn { a } { 0 } { 360 } }
-        { 4 } { \@@_view_arc:nnn { b } { 0 } { 360 } }
-      }
-  }
-\cs_new_protected:Npn \@@_view_shade_out:
-  {
-    \tl_set:Nn \l_@@_view_tl
-      { (4.2,0);(4.2,2.5);(-4.2,2.5);(-4.2,-2.5);(4.2,-2.5);(4.2,0); }
-    \int_case:nn \l_@@_view_case_int
-      {
-        { 0 } { \@@_view_arc:nnn { a } { 360 } { 0 } }
-        { 1 }
-          {
-            \@@_view_arc:nnn { b } { 360 } { 180 + \c_@@_view_h_fp }
-            \@@_view_arc:nnn { a }
-              { 360 - \c_@@_view_h_fp } { \c_@@_view_h_fp }
-            \@@_view_arc:nnn { b } { 180 - \c_@@_view_h_fp } { 0 }
-          }
-        { 2 }
-          {
-            \@@_view_arc:nnn { b } { 360 } { 180 }
-            \@@_view_arc:nnn { a } { 360 } { 0 }
-            \@@_view_arc:nnn { b } { 180 } { 0 }
-          }
-        { 3 } { \@@_view_arc:nnn { b } { 360 } { 0 } }
-        { 4 } { \@@_view_arc:nnn { a } { 360 } { 0 } }
-      }
-  }
-%    \end{macrocode}
-%
-% \subsection{Finite sets}
-%
-% Every element stands in its region. The result is shaded and written
-% below. A product is a table of pairs.
-%    \begin{macrocode}
-\seq_new:N \l_@@_fnd_a_seq
-\seq_new:N \l_@@_fnd_b_seq
-\seq_new:N \l_@@_fnd_ab_seq
-\seq_new:N \l_@@_fnd_out_seq
-\seq_new:N \l_@@_fnd_row_seq
-\tl_new:N \l_@@_fnd_tl
-\tl_new:N \l_@@_fnd_a_tl
-\tl_new:N \l_@@_fnd_b_tl
-\int_new:N \l_@@_fnd_k_int
-\int_new:N \l_@@_fnd_r_int
-\int_new:N \l_@@_fnd_w_int
+\tl_new:N \l_@@_fd_part_tl
+\tl_new:N \l_@@_fd_all_tl
+\tl_new:N \l_@@_fd_row_tl
+\tl_new:N \l_@@_fd_item_tl
+\tl_new:N \l_@@_fd_op_tl
+\tl_new:N \l_@@_fd_at_tl
+\seq_new:N \l_@@_fd_seq
+\int_new:N \l_@@_fd_sets_int
+\int_new:N \l_@@_fd_long_int
+\int_new:N \l_@@_fd_row_int
 \cs_new_protected:Npn \fastset_finite_draw:
   {
-    \tl_set:Ne \l_@@_fn_sets_tl { \tc_object_item:n { sets } }
-    \tl_set:Ne \l_@@_fn_op_tl { \tc_object_item:n { op } }
-    \tl_if_blank:VT \l_@@_fn_op_tl { \tl_set:Nn \l_@@_fn_op_tl { union } }
-    \@@_fn_parse_sets:
-    \@@_fn_names:
-    \@@_fn_sort:N \l_@@_fn_a_seq
-    \@@_fn_sort:N \l_@@_fn_b_seq
-    \tl_set:Ne \l_@@_fnd_a_tl { \seq_item:Nn \l_@@_fn_nm_seq { 1 } }
-    \tl_set:Ne \l_@@_fnd_b_tl { \seq_item:Nn \l_@@_fn_nm_seq { 2 } }
-    \str_if_eq:VnTF \l_@@_fn_op_tl { cartesian }
-      { \@@_fnd_product: } { \@@_fnd_circles: }
+    \@@_view_names:
+    \tl_set:Ne \l_@@_fd_part_tl { \tc_object_item:n { _parts } }
+    \tl_set:Ne \l_@@_fd_op_tl { \tc_object_item:n { op } }
+    \int_set:Nn \l_@@_fd_sets_int { \tl_count:N \l_@@_fd_part_tl }
+    \tc_key_get:nN { view } \l_@@_view_kind_tl
+    \tl_if_empty:NT \l_@@_view_kind_tl
+      {
+        \tl_if_empty:eF { \tc_object_item:n { _family } }
+          { \tl_set:Nn \l_@@_view_kind_tl { hasse } }
+        \str_if_eq:VnT \l_@@_fd_op_tl { cartesian }
+          { \tl_set:Nn \l_@@_view_kind_tl { grid } }
+      }
+    \str_case:VnF \l_@@_view_kind_tl
+      { { hasse } { \@@_fd_hasse: } { grid } { \@@_fd_grid: } }
+      { \@@_fd_rings: }
   }
-\cs_new_protected:Npn \@@_fnd_split:
+\cs_new_protected:Npn \@@_fd_grid:
   {
-    \seq_clear:N \l_@@_fnd_a_seq
-    \seq_clear:N \l_@@_fnd_b_seq
-    \seq_clear:N \l_@@_fnd_ab_seq
-    \seq_clear:N \l_@@_fnd_out_seq
-    \seq_map_inline:Nn \l_@@_fn_a_seq
+    \int_compare:nNnTF \l_@@_fd_sets_int = { 2 }
       {
-        \seq_if_in:NnTF \l_@@_fn_b_seq {##1}
-          { \seq_put_right:Nn \l_@@_fnd_ab_seq {##1} }
-          { \seq_put_right:Nn \l_@@_fnd_a_seq {##1} }
+        \tl_set:Ne \l_@@_fd_all_tl { \tc_object_item:n { _items } }
+        \tl_set:Ne \l_@@_view_x_tl { \tl_item:Nn \l_@@_fd_part_tl { 1 } }
+        \tl_set:Ne \l_@@_view_y_tl { \tl_item:Nn \l_@@_fd_part_tl { 2 } }
+        \@@_view_grid:VVV \l_@@_view_x_tl \l_@@_view_y_tl \l_@@_fd_all_tl
       }
-    \seq_map_inline:Nn \l_@@_fn_b_seq
-      {
-        \seq_if_in:NnF \l_@@_fn_a_seq {##1}
-          { \seq_put_right:Nn \l_@@_fnd_b_seq {##1} }
-      }
-    \tl_set:Ne \l_@@_fn_u_tl { \tc_object_item:n { universe-set } }
-    \regex_replace_all:nnN { [\{\}] } { } \l_@@_fn_u_tl
-    \exp_args:NV \@@_fn_split:nN \l_@@_fn_u_tl \l_@@_fn_u_seq
-    \@@_fn_sort:N \l_@@_fn_u_seq
-    \seq_map_inline:Nn \l_@@_fn_u_seq
-      {
-        \seq_if_in:NnF \l_@@_fn_a_seq {##1}
-          {
-            \seq_if_in:NnF \l_@@_fn_b_seq {##1}
-              { \seq_put_right:Nn \l_@@_fnd_out_seq {##1} }
-          }
-      }
+      { \@@_view_none: }
   }
-\cs_new_protected:Npn \@@_fnd_circles:
+%    \end{macrocode}
+%
+% \subsection{Circles}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fd_rings:
   {
-    \@@_fnd_split:
-    \tl_if_empty:NTF \l_@@_fnd_b_tl
-      { \int_zero:N \l_@@_view_case_int }
+    \bool_lazy_any:nT
       {
-        \@@_view_case:nnn { \seq_count:N \l_@@_fnd_a_seq }
-          { \seq_count:N \l_@@_fnd_b_seq }
-          { \seq_count:N \l_@@_fnd_ab_seq }
+        { \int_compare_p:nNn \l_@@_fd_sets_int = { 0 } }
+        { \int_compare_p:nNn \l_@@_fd_sets_int > { 3 } }
+        { \str_if_eq_p:Vn \l_@@_fd_op_tl { cartesian } }
       }
+      {
+        \int_set:Nn \l_@@_fd_sets_int { 1 }
+        \tl_set:Ne \l_@@_fd_part_tl { { \tc_object_item:n { _items } } }
+        \tl_clear:N \l_@@_fd_op_tl
+        \seq_clear:N \l_@@_view_name_seq
+      }
+    \tl_set:Ne \l_@@_fd_all_tl { \tc_object_item:n { _space } }
+    \@@_fd_case:
     \@@_view_place:
     \tc_draw_begin:n { -4.4 , 4.4 , -3.3 , 2.7 }
-    \@@_fnd_shade:
-    \@@_view_circles:
-    \seq_if_empty:NF \l_@@_fn_u_seq
+    \tc_key_get:nN { fill } \l_@@_view_tl
+    \bool_lazy_or:nnF { \tl_if_empty_p:N \l_@@_fd_op_tl }
+      { \str_if_eq_p:Vn \l_@@_view_tl { false } } { \@@_fd_shade: }
+    \tc_venn_circles:n { curve }
+    \tl_if_empty:NF \l_@@_fd_all_tl
       {
-        \@@_view_frame:
+        \tc_venn_frame:n { line }
         \@@_view_mid:nn { (-3.85,2.15) } { $U$ }
+        \@@_fd_region:n { 0 }
+        \tl_set:Nn \l_@@_fd_at_tl { 0,-2.2 }
+        \int_set:Nn \l_@@_view_n_int { \tl_count:N \l_@@_fd_row_tl }
+        \@@_fd_row:nn { 1 } { \l_@@_view_n_int }
       }
-    \@@_view_mid:ee { \@@_view_name_a: } { $ \l_@@_fnd_a_tl $ }
-    \tl_if_empty:NF \l_@@_fnd_b_tl
-      { \@@_view_mid:ee { \@@_view_name_b: } { $ \l_@@_fnd_b_tl $ } }
-    \@@_fnd_items:nN { a } \l_@@_fnd_a_seq
-    \@@_fnd_items:nN { b } \l_@@_fnd_b_seq
-    \@@_fnd_items:nN { ab } \l_@@_fnd_ab_seq
-    \seq_if_empty:NF \l_@@_fnd_out_seq
-      {
-        \seq_set_eq:NN \l_@@_fnd_row_seq \l_@@_fnd_out_seq
-        \@@_fnd_row:n { (0,-2.2) }
-      }
-    \@@_fnd_result:
+    \@@_view_put_names:
+    \int_step_inline:nn { 7 } { \@@_fd_part:n {##1} }
+    \@@_fd_result:
     \tc_draw_end:
   }
-\cs_new_protected:Npn \@@_fnd_shade:
+\cs_new_protected:Npn \@@_fd_case:
   {
-    \str_case:Vn \l_@@_fn_op_tl
+    \int_case:nn \l_@@_fd_sets_int
       {
-        { union } { \clist_map_function:nN { a , b , ab } \@@_view_shade:n }
-        { inter } { \@@_view_shade:n { ab } }
-        { diff } { \@@_view_shade:n { a } }
-        { symdiff } { \clist_map_function:nN { a , b } \@@_view_shade:n }
-        { powerset } { \clist_map_function:nN { a , ab } \@@_view_shade:n }
-        { comp }
+        { 1 } { \int_zero:N \l_@@_view_case_int }
+        { 2 }
           {
-            \seq_if_empty:NF \l_@@_fn_u_seq
-              { \clist_map_function:nN { b , out } \@@_view_shade:n }
+            \@@_view_case:nnn { \@@_fd_size:n { 1 } } { \@@_fd_size:n { 2 } }
+              { \@@_fd_size:n { 3 } }
+          }
+        { 3 } { \int_set:Nn \l_@@_view_case_int { 5 } }
+      }
+  }
+\cs_new:Npn \@@_fd_size:n #1 { \tl_count:e { \@@_fd_inside:n {#1} } }
+%    \end{macrocode}
+%
+% The elements in exactly the circles of the number |#1|.
+%    \begin{macrocode}
+\cs_new:Npn \@@_fd_inside:n #1
+  {
+    \int_compare:nNnTF {#1} = { 0 }
+      { \@@_fd_strike:nn { 0 } { \l_@@_fd_all_tl } }
+      {
+        \@@_fd_strike:nn {#1}
+          {
+            \tl_item:Nn \l_@@_fd_part_tl
+              {
+                \int_case:nn {#1}
+                  { {1}{1} {2}{2} {3}{1} {4}{3} {5}{1} {6}{2} {7}{1} }
+              }
           }
       }
   }
-% The elements of a region stand in rows round its middle: two in a row,
-% three where there is more room, one when an element is long.
-\cs_new_protected:Npn \@@_fnd_items:nN #1#2
+\cs_new:Npn \@@_fd_strike:nn #1#2
   {
-    \tl_set:Ne \l_@@_fnd_tl { \@@_view_at:n {#1} }
-    \bool_lazy_or:nnF
-      { \seq_if_empty_p:N #2 } { \tl_if_empty_p:N \l_@@_fnd_tl }
-      { \@@_fnd_rows:nN {#1} #2 }
+    \exp_args:Ne \tl_map_tokens:nn {#2} { \@@_fd_strike_item:nn {#1} }
   }
-\cs_new_protected:Npn \@@_fnd_rows:nN #1#2
+\cs_new:Npn \@@_fd_strike_item:nn #1#2
   {
-    \int_zero:N \l_@@_fnd_w_int
-    \seq_map_inline:Nn #2
+    \int_compare:nNnT { \@@_fd_mask:n {#2} } = {#1} { { \exp_not:n {#2} } }
+  }
+\cs_new:Npn \@@_fd_mask:n #1
+  {
+    0 \int_step_tokens:nn \l_@@_fd_sets_int { \@@_fd_mask:nn {#1} }
+  }
+\cs_new:Npn \@@_fd_mask:nn #1#2
+  {
+    \@@_if_item:enT { \tl_item:Nn \l_@@_fd_part_tl {#2} } {#1}
+      { + \@@_vn_bit:n {#2} }
+  }
+\prg_generate_conditional_variant:Nnn \@@_if_item:nn { en } { T }
+\cs_new_protected:Npn \@@_fd_region:n #1
+  { \tl_set:Ne \l_@@_fd_row_tl { \@@_fd_inside:n {#1} } }
+%    \end{macrocode}
+%
+% The parts of the result are filled.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fd_shade:
+  {
+    \int_step_inline:nnn { 0 } { \fp_to_int:n { 2^\l_@@_fd_sets_int } - 1 }
       {
-        \int_set:Nn \l_@@_fnd_w_int
-          { \int_max:nn { \l_@@_fnd_w_int } { \str_count:n {##1} } }
-      }
-    \int_set:Nn \l_@@_fnd_k_int
-      {
-        \int_compare:nNnTF \l_@@_fnd_w_int > { 2 } { 1 }
+        \str_if_eq:eeT { \@@_fd_lit:n {##1} } { x }
           {
-            \bool_lazy_and:nnTF
-              { \str_if_eq_p:nn {#1} { ab } }
-              { \int_compare_p:nNn \l_@@_view_case_int = { 1 } }
-              { 2 } { 3 }
+            \bool_lazy_and:nnF
+              { \int_compare_p:nNn {##1} = { 0 } }
+              { \tl_if_empty_p:N \l_@@_fd_all_tl }
+              { \tc_venn_fill:nn { plot.region } {##1} }
+          }
+      }
+  }
+\cs_new:Npn \@@_fd_lit:n #1
+  {
+    \str_case:Vn \l_@@_fd_op_tl
+      {
+        { union } { \int_compare:nNnT {#1} > { 0 } { x } }
+        { inter }
+          {
+            \int_compare:nNnT {#1}
+              = { \fp_to_int:n { 2^\l_@@_fd_sets_int } - 1 }
+              { x }
+          }
+        { diff } { \int_compare:nNnT {#1} = { 1 } { x } }
+        { comp } { \int_compare:nNnT {#1} = { 0 } { x } }
+        { symdiff }
+          {
+            \str_if_in:nnT { 1247 } {#1} { x }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% The elements of a part stand in rows round its middle: two in a row,
+% three where there is more room, one when an element is long.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fd_part:n #1
+  {
+    \tl_set:Ne \l_@@_fd_at_tl { \@@_view_at:n {#1} }
+    \tl_if_empty:NF \l_@@_fd_at_tl
+      {
+        \@@_fd_region:n {#1}
+        \tl_if_empty:NF \l_@@_fd_row_tl
+          {
+            \int_compare:nNnTF { \tl_count:N \l_@@_fd_row_tl } > { 24 }
+              {
+                \@@_view_mid:ee { ( \l_@@_fd_at_tl ) }
+                  { $ n = \tl_count:N \l_@@_fd_row_tl $ }
+              }
+              { \@@_fd_rows:n {#1} }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_fd_rows:n #1
+  {
+    \int_zero:N \l_@@_fd_long_int
+    \tl_map_inline:Nn \l_@@_fd_row_tl
+      {
+        \int_set:Nn \l_@@_fd_long_int
+          { \int_max:nn \l_@@_fd_long_int { \str_count:n {##1} } }
+      }
+    \int_set:Nn \l_@@_fd_long_int
+      {
+        \int_compare:nNnTF \l_@@_fd_long_int > { 2 } { 1 }
+          {
+            \int_case:nnF \l_@@_view_case_int
+              {
+                { 1 } { \int_compare:nNnTF {#1} = { 3 } { 2 } { 3 } }
+                { 5 } { 2 }
+              }
+              { 3 }
           }
       }
     \int_set:Nn \l_@@_view_n_int
       {
         \int_div_truncate:nn
-          { \seq_count:N #2 + \l_@@_fnd_k_int - 1 } { \l_@@_fnd_k_int }
+          { \tl_count:N \l_@@_fd_row_tl + \l_@@_fd_long_int - 1 }
+          \l_@@_fd_long_int
       }
-    \int_step_inline:nn { \l_@@_view_n_int }
+    \tl_set_eq:NN \l_@@_view_x_tl \l_@@_fd_at_tl
+    \int_step_inline:nn \l_@@_view_n_int
       {
-        \int_set:Nn \l_@@_fnd_r_int {##1}
-        \@@_fnd_fill:N #2
-        \exp_args:Ne \@@_fnd_row:n
+        \tl_set:Ne \l_@@_fd_at_tl
           {
-            ( \clist_item:Vn \l_@@_fnd_tl { 1 } ,
-              \fp_eval:n
-                {
-                  \clist_item:Vn \l_@@_fnd_tl { 2 }
-                  + min ( 0.5 , 2.4 / \l_@@_view_n_int )
-                  * ( ( \l_@@_view_n_int + 1 ) / 2 - ##1 )
-                } )
-          }
-      }
-  }
-\cs_generate_variant:Nn \clist_item:nn { V }
-\cs_new_protected:Npn \@@_fnd_fill:N #1
-  {
-    \seq_clear:N \l_@@_fnd_row_seq
-    \int_step_inline:nnn
-      { ( \l_@@_fnd_r_int - 1 ) * \l_@@_fnd_k_int + 1 }
-      {
-        \int_min:nn { \l_@@_fnd_r_int * \l_@@_fnd_k_int }
-          { \seq_count:N #1 }
-      }
-      { \seq_put_right:Ne \l_@@_fnd_row_seq { \seq_item:Nn #1 {##1} } }
-  }
-\cs_new_protected:Npn \@@_fnd_row:n #1
-  {
-    \@@_view_mid:ne {#1}
-      { \seq_map_function:NN \l_@@_fnd_row_seq \@@_fnd_item:n }
-  }
-\cs_new:Npn \@@_fnd_item:n #1
-  {
-    \str_if_eq:eeF {#1} { \seq_item:Nn \l_@@_fnd_row_seq { 1 } }
-      { , \c_space_tl }
-    \@@_fnd_math:n {#1}
-  }
-% A number or a single letter is mathematics; a longer word is text.
-\cs_new:Npn \@@_fnd_math:n #1
-  {
-    \int_compare:nNnTF { \str_count:n {#1} } = { 1 }
-      { $ #1 $ }
-      {
-        \int_compare:nNnTF
-          { \exp_args:Ne \@@_fnd_code:n { \str_head:n {#1} } } < { `: }
-          { $ #1 $ } {#1}
-      }
-  }
-\cs_new:Npn \@@_fnd_code:n #1 { `#1 }
-\cs_new_protected:Npn \@@_fnd_result:
-  {
-    \seq_set_split:Nne \l_@@_fnd_row_seq { , }
-      { \tc_object_item:n { elements } }
-    \seq_remove_all:Nn \l_@@_fnd_row_seq { }
-    \@@_view_text:nne { (0,-2.75) } { anchor=center }
-      {
-        $ \@@_fnd_symbol: $
-        \str_if_eq:VnTF \l_@@_fn_op_tl { powerset }
-          { ~ $ = \tc_object_item:n { power-count } $ }
-          {
-            \int_compare:nNnTF { \seq_count:N \l_@@_fnd_row_seq } > { 12 }
-              { ~ : ~ $ \tc_object_item:n { size } $ }
+            \clist_item:Nn \l_@@_view_x_tl { 1 } ,
+            \fp_eval:n
               {
-                \c_space_tl $ = $ \c_space_tl
-                \seq_if_empty:NTF \l_@@_fnd_row_seq
-                  { $ \exp_not:N \emptyset $ }
+                \clist_item:Nn \l_@@_view_x_tl { 2 }
+                + min( 0.5 , 2.4 / \l_@@_view_n_int )
+                * ( ( \l_@@_view_n_int + 1 ) / 2 - ##1 )
+              }
+          }
+        \@@_fd_row:nn { (##1-1) * \l_@@_fd_long_int + 1 }
+          { ##1 * \l_@@_fd_long_int }
+      }
+  }
+%    \end{macrocode}
+%
+% The elements from |#1| to |#2| in one row.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fd_row:nn #1#2
+  {
+    \@@_fd_listed:nnN {#1} {#2} \l_@@_fd_row_tl
+    \tl_if_empty:NF \l_@@_view_text_tl
+      { \@@_view_mid:eV { ( \l_@@_fd_at_tl ) } \l_@@_view_text_tl }
+  }
+\cs_new_protected:Npn \@@_fd_listed:nnN #1#2#3
+  {
+    \tl_clear:N \l_@@_view_text_tl
+    \int_step_inline:nnn {#1} { \int_min:nn {#2} { \tl_count:N #3 } }
+      {
+        \tl_if_empty:NF \l_@@_view_text_tl
+          { \tl_put_right:Nn \l_@@_view_text_tl { , ~ } }
+        \@@_view_math:eN { \tl_item:Nn #3 {##1} } \l_@@_fd_item_tl
+        \tl_put_right:NV \l_@@_view_text_tl \l_@@_fd_item_tl
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{The result below}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fd_result:
+  {
+    \tl_set:Ne \l_@@_fd_all_tl { \tc_object_item:n { _items } }
+    \int_set:Nn \l_@@_view_n_int { \tl_count:N \l_@@_fd_all_tl }
+    \@@_fd_symbol:
+    \tl_if_empty:NF \l_@@_fd_at_tl
+      {
+        \int_compare:nNnTF \l_@@_view_n_int > { 12 }
+          {
+            \tl_set:Ne \l_@@_view_text_tl
+              {
+                $ n ( \exp_not:V \l_@@_fd_at_tl )
+                  = \int_use:N \l_@@_view_n_int $
+              }
+          }
+          { \@@_fd_result_list: }
+        \@@_view_text:nnV { (0,-2.85) } { anchor=center } \l_@@_view_text_tl
+      }
+  }
+\cs_new_protected:Npn \@@_fd_result_list:
+  {
+    \int_compare:nNnTF \l_@@_view_n_int = { 0 }
+      { \tl_set:Nn \l_@@_view_text_tl { $ \emptyset $ } }
+      {
+        \@@_fd_listed:nnN { 1 } { 12 } \l_@@_fd_all_tl
+        \tl_put_left:Nn \l_@@_view_text_tl { $ \lbrace $ }
+        \tl_put_right:Nn \l_@@_view_text_tl { $ \rbrace $ }
+      }
+    \tl_put_left:Ne \l_@@_view_text_tl
+      { $ \exp_not:V \l_@@_fd_at_tl = {} $ }
+  }
+%    \end{macrocode}
+%
+% The operation with its signs, or the name of the only set.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fd_symbol:
+  {
+    \seq_clear:N \l_@@_fd_seq
+    \seq_map_indexed_inline:Nn \l_@@_view_name_seq
+      {
+        \tl_set:Nn \l_@@_view_tl {##2}
+        \@@_view_letters:N \l_@@_view_tl
+        \seq_put_right:NV \l_@@_fd_seq \l_@@_view_tl
+      }
+    \tl_set:Ne \l_@@_fd_at_tl
+      {
+        \str_if_eq:VnTF \l_@@_fd_op_tl { comp }
+          {
+            \exp_not:N \overline
+              { \seq_item:Nn \l_@@_fd_seq { 1 } }
+          }
+          {
+            \seq_use:Ne \l_@@_fd_seq
+              {
+                \str_case:Vn \l_@@_fd_op_tl
                   {
-                    $ \exp_not:N \lbrace $
-                    \seq_map_function:NN \l_@@_fnd_row_seq \@@_fnd_item:n
-                    $ \exp_not:N \rbrace $
+                    { union } { \exp_not:N \cup \c_space_tl }
+                    { inter } { \exp_not:N \cap \c_space_tl }
+                    { diff } { \exp_not:N \setminus \c_space_tl }
+                    { symdiff } { \exp_not:N \triangle \c_space_tl }
                   }
               }
           }
       }
   }
-\cs_generate_variant:Nn \seq_set_split:Nnn { Nne }
-\cs_new:Npn \@@_fnd_symbol:
+\cs_generate_variant:Nn \seq_use:Nn { Ne }
+%    \end{macrocode}
+%
+% \subsection{The sets of a family}
+% The sets of one size stand in a row; a line goes to every set of the next
+% row that has all the elements.
+%    \begin{macrocode}
+\seq_new:N \l_@@_fd_old_seq
+\seq_new:N \l_@@_fd_new_seq
+\seq_new:N \l_@@_fd_node_seq
+\fp_new:N \l_@@_fd_gap_fp
+\fp_new:N \l_@@_fd_most_fp
+\cs_new_protected:Npn \@@_fd_hasse:
   {
-    \str_case:Vn \l_@@_fn_op_tl
-      {
-        { union } { \l_@@_fnd_a_tl \exp_not:N \cup \l_@@_fnd_b_tl }
-        { inter } { \l_@@_fnd_a_tl \exp_not:N \cap \l_@@_fnd_b_tl }
-        { diff } { \l_@@_fnd_a_tl \exp_not:N \setminus \l_@@_fnd_b_tl }
-        { symdiff } { \l_@@_fnd_a_tl \exp_not:N \triangle \l_@@_fnd_b_tl }
-        { comp } { \exp_not:N \overline { \l_@@_fnd_a_tl } }
-        { powerset }
-          { | \exp_not:N \mathcal { P } ( \l_@@_fnd_a_tl ) | }
-      }
+    \tl_set:Ne \l_@@_fd_all_tl { \tc_object_item:n { _family } }
+    \tl_if_empty:NT \l_@@_fd_all_tl { \@@_fd_hasse_all: }
+    \bool_lazy_or:nnTF { \tl_if_empty_p:N \l_@@_fd_all_tl }
+      { \int_compare_p:nNn { \tl_count:N \l_@@_fd_all_tl } > { 32 } }
+      { \@@_view_none: } { \@@_fd_hasse_draw: }
   }
 %    \end{macrocode}
 %
+% A plain set gives all its subsets.
 %    \begin{macrocode}
-% One column for an element of the first set, one row for the second.
-\cs_new_protected:Npn \@@_fnd_product:
+\cs_new_protected:Npn \@@_fd_hasse_all:
   {
-    \int_set:Nn \l_@@_fnd_k_int { \seq_count:N \l_@@_fn_a_seq }
-    \int_set:Nn \l_@@_fnd_r_int { \seq_count:N \l_@@_fn_b_seq }
-    \tc_draw_aspect:n
-      { min ( 0.9 , 0.13 * ( \l_@@_fnd_r_int + 1 ) ) }
-    \tc_draw_begin:e
+    \tl_set:Ne \l_@@_fn_tl { \tc_object_item:n { _items } }
+    \int_compare:nNnF { \tl_count:N \l_@@_fn_tl } > { 5 }
       {
-        -0.4 , \fp_eval:n { \l_@@_fnd_k_int + 1 } ,
-        -0.4 , \fp_eval:n { \l_@@_fnd_r_int + 0.9 }
+        \seq_clear:N \l_@@_fn_family_seq
+        \seq_clear:N \l_@@_fn_set_seq
+        \int_step_inline:nnn { 0 } { \tl_count:N \l_@@_fn_tl }
+          { \exp_args:NnnV \@@_fn_subsets:nnn {##1} { } \l_@@_fn_tl }
+        \tl_set:Ne \l_@@_fd_all_tl
+          { \seq_map_function:NN \l_@@_fn_family_seq \@@_braced:n }
       }
-    \tc_draw_segment:nne { line } { (0.3,0.3) }
-      { ( \fp_eval:n { \l_@@_fnd_k_int + 0.8 } , 0.3 ) }
-    \tc_draw_segment:nne { line } { (0.3,0.3) }
-      { ( 0.3 , \fp_eval:n { \l_@@_fnd_r_int + 0.6 } ) }
-    \@@_view_text:ene { ( \fp_eval:n { \l_@@_fnd_k_int + 0.8 } , 0.3 ) }
-      { right } { $ \l_@@_fnd_a_tl $ }
-    \@@_view_text:ene { ( 0.3 , \fp_eval:n { \l_@@_fnd_r_int + 0.6 } ) }
-      { above } { $ \l_@@_fnd_b_tl $ }
-    \int_step_inline:nn { \l_@@_fnd_r_int }
+  }
+\cs_new_protected:Npn \@@_fd_hasse_draw:
+  {
+    \fp_zero:N \l_@@_fd_most_fp
+    \int_zero:N \l_@@_fd_row_int
+    \int_step_inline:nnn { 0 } { 400 }
       {
-        \@@_view_text:ene { ( 0.3 , ##1 ) } { left }
+        \@@_fd_level:n {##1}
+        \seq_if_empty:NF \l_@@_fd_new_seq
           {
-            \exp_args:Ne \@@_fnd_math:n
-              { \seq_item:Nn \l_@@_fn_b_seq {##1} }
+            \int_incr:N \l_@@_fd_row_int
+            \fp_set:Nn \l_@@_fd_most_fp
+              {
+                max( \l_@@_fd_most_fp ,
+                  \seq_count:N \l_@@_fd_new_seq * \l_@@_fd_gap_fp )
+              }
           }
       }
-    \int_step_function:nN { \l_@@_fnd_k_int } \@@_fnd_column:n
+    \tc_draw_width:n { \l_@@_fd_most_fp + 0.4 }
+    \tc_draw_begin:e
+      {
+        \fp_eval:n { -0.5 * \l_@@_fd_most_fp - 0.2 } ,
+        \fp_eval:n { 0.5 * \l_@@_fd_most_fp + 0.2 } ,
+        0.6 , \fp_eval:n { 1.4 * \l_@@_fd_row_int + 0.4 }
+      }
+    \int_zero:N \l_@@_fd_row_int
+    \seq_clear:N \l_@@_fd_old_seq
+    \seq_clear:N \l_@@_fd_node_seq
+    \int_step_inline:nnn { 0 } { 400 }
+      {
+        \@@_fd_level:n {##1}
+        \seq_if_empty:NF \l_@@_fd_new_seq { \@@_fd_level_draw: }
+      }
+    \seq_map_inline:Nn \l_@@_fd_node_seq { \@@_fd_node:nn ##1 }
     \tc_draw_end:
   }
-\cs_new_protected:Npn \@@_fnd_column:n #1
+%    \end{macrocode}
+%
+% The sets with |#1| elements and the room for one of them.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fd_level:n #1
   {
-    \@@_view_text:ene { ( #1 , 0.3 ) } { below }
+    \seq_clear:N \l_@@_fd_new_seq
+    \fp_set:Nn \l_@@_fd_gap_fp { 1.2 }
+    \tl_map_inline:Nn \l_@@_fd_all_tl
       {
-        \exp_args:Ne \@@_fnd_math:n { \seq_item:Nn \l_@@_fn_a_seq {#1} }
-      }
-    \int_step_inline:nn { \l_@@_fnd_r_int }
-      {
-        \tc_draw_point:nnn { point } { ( #1 , ##1 ) } { }
-        \int_compare:nNnT \l_@@_fnd_k_int < { 7 }
+        \int_compare:nNnT { \tl_count:n {##1} } = {#1}
           {
-            \@@_view_text:ene { ( #1 , ##1 ) } { above }
+            \seq_put_right:Nn \l_@@_fd_new_seq {##1}
+            \fp_set:Nn \l_@@_fd_gap_fp
               {
-                $ ( \seq_item:Nn \l_@@_fn_a_seq {#1} ,
-                    \exp_not:N \, \seq_item:Nn \l_@@_fn_b_seq {##1} ) $
+                max( \l_@@_fd_gap_fp ,
+                  0.6 + 0.2 * \str_count:e { \@@_list_text:n {##1} } )
               }
           }
       }
   }
+\cs_generate_variant:Nn \str_count:n { e }
+\cs_new_protected:Npn \@@_fd_level_draw:
+  {
+    \int_incr:N \l_@@_fd_row_int
+    \seq_clear:N \l_@@_fd_seq
+    \seq_map_indexed_inline:Nn \l_@@_fd_new_seq
+      {
+        \tl_set:Ne \l_@@_fd_at_tl
+          {
+            ( \fp_eval:n
+                {
+                  \l_@@_fd_gap_fp
+                  * ( ##1 - ( \seq_count:N \l_@@_fd_new_seq + 1 ) / 2 )
+                } ,
+              \fp_eval:n { 1.4 * \l_@@_fd_row_int - 0.4 } )
+          }
+        \seq_map_inline:Nn \l_@@_fd_old_seq
+          { \@@_fd_edge:nnn {##2} ####1 }
+        \seq_put_right:Ne \l_@@_fd_seq
+          { { \exp_not:n {##2} } { \l_@@_fd_at_tl } }
+      }
+    \seq_set_eq:NN \l_@@_fd_old_seq \l_@@_fd_seq
+    \seq_concat:NNN \l_@@_fd_node_seq \l_@@_fd_node_seq \l_@@_fd_seq
+  }
+\cs_new_protected:Npn \@@_fd_edge:nnn #1#2#3
+  {
+    \tl_if_empty:eT { \@@_list_out:nn {#2} {#1} }
+      { \tc_draw_segment:nnV { line } {#3} \l_@@_fd_at_tl }
+  }
+\cs_generate_variant:Nn \tc_draw_segment:nnn { nnV }
+\cs_new_protected:Npn \@@_fd_node:nn #1#2
+  {
+    \tl_if_empty:nTF {#1}
+      { \tl_set:Nn \l_@@_view_text_tl { $ \emptyset $ } }
+      {
+        \tl_set:Nn \l_@@_fd_row_tl {#1}
+        \@@_fd_listed:nnN { 1 } { 400 } \l_@@_fd_row_tl
+        \tl_put_left:Nn \l_@@_view_text_tl { $ \lbrace $ }
+        \tl_put_right:Nn \l_@@_view_text_tl { $ \rbrace $ }
+      }
+    \tc_draw_label:nnnV { graph.label } {#2} { anchor=center }
+      \l_@@_view_text_tl
+  }
+\cs_generate_variant:Nn \tc_draw_label:nnnn { nnnV }
 %</code>
 %    \end{macrocode}
 %

@@ -2,6 +2,14 @@
 
 ## Chưa phát hành
 
+### Chuẩn lệnh mới (design-001)
+- `Finite`: viết phần tử (`elements`), cho bằng quy tắc (`rule`, `domain`), liệt kê tập con (`powerset-of`), các tập nằm giữa hai tập (`lower-set`, `upper-set`), biểu thức (`expr`); lời giải (`steps`); hình ba tập, lưới, sơ đồ bao hàm. `universe-set` đổi thành `universe`. Tập viết thẳng `{1, 2}` hoặc gọi tên đối tượng, không viết `A={1, 2}` nữa. `is-subset` chuyển sang `Relation`; các cặp của tích Descartes ở `elements`.
+- `RealSet`: hợp, giao, hiệu, phần bù, nghiệm bất phương trình (`ineq`), số nguyên trong tập; nhiều tập trên một hình (`with`), gạch phần bỏ (`outside`). `param` đổi thành `at`.
+- `Venn`: `sets` chứa số đếm đổi thành `counts`; `sets` nay là các tập. Tìm số còn thiếu, cận của phần chung và phần hợp; tô vùng (`highlight`).
+- `Logic`: viết lại theo `form-of`, so sánh, suy luận, lượng từ, điều kiện cần và đủ; vẽ bảng chân trị.
+- `Karnaugh`: nhận biểu thức (`expr`), dạng tích các tổng, các ô của từng nhóm.
+- Đối tượng mới: `Relation`, `Condition`, `Hierarchy`.
+
 ### Khóa bị bỏ (review-018 đợt 2)
 - `RealSet`, `Logic`: bỏ `op`, vốn không có tác dụng. `Finite` vẫn dùng `op`.
 

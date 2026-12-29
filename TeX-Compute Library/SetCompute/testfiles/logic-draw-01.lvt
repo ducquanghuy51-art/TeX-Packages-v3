@@ -1,0 +1,32 @@
+% T1: Logic draw; messages raised here: not-solved, bad-input
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage[draw]{fastset}
+\ExplSyntaxOn
+\tc_draw_trace:n { on }
+\ExplSyntaxOff
+\SetSetup{ locale = en }
+\begin{document}
+\START
+\SetSolveLogic{ id = a, expr = {(p -> q) <-> (!p | q)} }
+\SetSolveLogic{ id = b, left = {!(p1 & p2)}, right = {!p1 | !p2} }
+\SetSolveLogic{ id = c, quantifier = forall, expr = {x^2 > x}, var = x, domain = R }
+\TEST{logic-draw-table}{
+  \par
+  \SetDrawLogic{ id = a }
+  \par
+  \SetDrawLogic{ id = b, view = truth-table, labels = {T, F} }
+  \par
+}
+\TEST{logic-draw-bad}{
+  \SetSetup{ on-error = warning }
+  \SetDrawLogic{ id = c }
+  \SetDrawLogic{ id = a, labels = {T} }
+  \SetDefineLogic{ id = n1, expr = p }
+  \SetDrawLogic{ id = n1 }
+}
+\END

@@ -1,0 +1,176 @@
+% \iffalse meta-comment
+% Part of fastset. Typeset through fastset.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Ends that move with a parameter}
+%
+% The values of the parameter where two ends meet, or where an end is a whole
+% number. Between them the answer does not change.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Ends that move with a parameter}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastset>
+%    \end{macrocode}
+%
+% The length or the number that is asked for.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_cn_goal:
+  {
+    \str_case:Vn \l_@@_cn_kind_str
+      {
+        { length }
+          {
+            \tc_item_get:nN { value } \l_@@_part_tl
+            \@@_number:VN \l_@@_part_tl \l_@@_cn_goal_tl
+            \fp_compare:nNnT { \tc_x_fp:V \l_@@_cn_goal_tl } < { 0 }
+              { \tc_object_bad:Vn \l_@@_part_tl { set-whole } }
+          }
+        { integer-count }
+          { \@@_whole:nnnnN { count } { } { 0 } { 1000 } \l_@@_rs_int }
+      }
+  }
+\cs_new_protected:Npn \@@_cn_turns:
+  {
+    \seq_clear:N \l_@@_point_seq
+    \seq_map_inline:Nn \l_@@_cn_line_seq
+      {
+        \seq_map_inline:Nn \l_@@_cn_line_seq
+          { \@@_cn_meet:nnnn ##1 ####1 }
+      }
+    \str_case:Vn \l_@@_cn_kind_str
+      {
+        { length } { \@@_cn_turns_length: }
+        { integer-count } { \@@_cn_turns_whole: }
+      }
+    \@@_point_ends:V \l_@@_cn_domain_tl
+  }
+\cs_new_protected:Npn \@@_cn_meet:nnnn #1#2#3#4
+  {
+    \fp_compare:nNnT { \tc_x_fp:n {#1} } > { \tc_x_fp:n {#3} }
+      {
+        \@@_point_add:e
+          { \tc_x_div:nn { \tc_x_sub:nn {#4} {#2} } { \tc_x_sub:nn {#1} {#3} } }
+      }
+  }
+%    \end{macrocode}
+%
+% The whole numbers that an end can pass.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_cn_turns_whole:
+  {
+    \bool_lazy_or:nnTF
+      { \str_if_eq_p:VV \l_@@_cn_domain_tl \c_@@_all_tl }
+      { \tl_if_empty_p:N \l_@@_cn_domain_tl }
+      { \bool_set_false:N \l_@@_cn_bool }
+      {
+        \tl_set:Ne \l_@@_cn_low_tl
+          {
+            \exp_args:Ne \tl_item:nn { \tl_head:N \l_@@_cn_domain_tl } { 1 }
+          }
+        \tl_set:Ne \l_@@_cn_high_tl
+          {
+            \exp_args:Ne \tl_item:nn { \tl_item:Nn \l_@@_cn_domain_tl { -1 } }
+              { 2 }
+          }
+        \bool_set:Nn \l_@@_cn_bool
+          {
+            \bool_lazy_and_p:nn
+              { ! \@@_if_endless_p:e { \tc_x_fp:V \l_@@_cn_low_tl } }
+              { ! \@@_if_endless_p:e { \tc_x_fp:V \l_@@_cn_high_tl } }
+          }
+      }
+    \bool_if:NTF \l_@@_cn_bool
+      {
+        \seq_map_inline:Nn \l_@@_cn_line_seq { \@@_cn_pass_domain:nn ##1 }
+      }
+      { \@@_cn_pass_fixed: }
+  }
+\cs_new_protected:Npn \@@_cn_pass_domain:nn #1#2
+  {
+    \exp_args:Nee \@@_cn_pass_between:nnnn
+      { \@@_cn_value:nnN {#1} {#2} \l_@@_cn_low_tl }
+      { \@@_cn_value:nnN {#1} {#2} \l_@@_cn_high_tl } {#1} {#2}
+  }
+\cs_new:Npn \@@_cn_value:nnN #1#2#3
+  { \tc_x_fp:e { \tc_x_add:nn { \tc_x_mul:nn {#1} #3 } {#2} } }
+\cs_new_protected:Npn \@@_cn_pass_between:nnnn #1#2#3#4
+  {
+    \@@_cn_pass:eenn { \fp_to_int:n { ceil( min( #1 , #2 ) - 1e-9 ) } }
+      { \fp_to_int:n { floor( max( #1 , #2 ) + 1e-9 ) } } {#3} {#4}
+  }
+\cs_new_protected:Npn \@@_cn_pass:nnnn #1#2#3#4
+  {
+    \fp_compare:nNnF { \tc_x_fp:n {#3} } = { 0 }
+      {
+        \int_compare:nNnTF { #2 - (#1) } > { 100 }
+          { \tc_object_bad:nn { > ~ 100 } { set-many } }
+          {
+            \int_step_inline:nnn {#1} {#2}
+              {
+                \@@_point_add:e
+                  {
+                    \tc_x_div:nn { \tc_x_sub:nn { \tc_x_int:n {##1} } {#4} }
+                      {#3}
+                  }
+              }
+          }
+      }
+  }
+\cs_generate_variant:Nn \@@_cn_pass:nnnn { ee }
+%    \end{macrocode}
+%
+% Without a domain only the fixed set gives a limit.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_cn_pass_fixed:
+  {
+    \fp_set:Nn \l_tmpa_fp { inf }
+    \fp_set:Nn \l_tmpb_fp { -inf }
+    \seq_map_inline:Nn \l_@@_cn_line_seq { \@@_cn_fixed:nn ##1 }
+    \bool_lazy_any:nTF
+      {
+        { \fp_compare_p:nNn \l_tmpa_fp > \l_tmpb_fp }
+        { \str_if_eq_p:Vn \l_@@_cn_op_str { union } }
+        { \int_compare_p:nNn \l_@@_cn_count_int < { 2 } }
+      }
+      {
+        \@@_raw:nN { sets } \l_@@_part_tl
+        \tc_object_bad:Vn \l_@@_part_tl { set-domain }
+      }
+      {
+        \seq_map_inline:Nn \l_@@_cn_line_seq
+          {
+            \exp_args:Nee \@@_cn_pass_between:nnnn { \fp_use:N \l_tmpa_fp }
+              { \fp_use:N \l_tmpb_fp } ##1
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_cn_fixed:nn #1#2
+  {
+    \fp_compare:nNnT { \tc_x_fp:n {#1} } = { 0 }
+      {
+        \fp_set:Nn \l_tmpa_fp { min( \l_tmpa_fp , \tc_x_fp:n {#2} ) }
+        \fp_set:Nn \l_tmpb_fp { max( \l_tmpb_fp , \tc_x_fp:n {#2} ) }
+      }
+  }
+\cs_new_protected:Npn \@@_cn_try:n #1
+  {
+    \bool_set_false:N \l_@@_cn_bool
+    \tl_set:Ne \l_@@_cn_a_tl { \fp_to_tl:n {#1} }
+    \@@_if_in:VVT \l_@@_cn_domain_tl \l_@@_cn_a_tl
+      { \use:c { @@_cn_test_ \str_use:N \l_@@_cn_kind_str :n } {#1} }
+    \seq_put_right:Ne \l_@@_cn_line_seq
+      { \bool_if:NTF \l_@@_cn_bool { 1 } { 0 } }
+  }
+\cs_generate_variant:Nn \@@_cn_try:n { e }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

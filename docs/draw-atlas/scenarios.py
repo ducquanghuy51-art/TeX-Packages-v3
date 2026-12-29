@@ -448,25 +448,48 @@ SC["fastseq", "Seq", "Plans"] = [
     ("Bảng so sánh", "plans={p, q}", [N(133.1, 136, 33.1, 36)], "view = table, decimals = 1", _save)]
 # ---------------------------------------------------------------- SetCompute
 SC["fastset", "Set", "Finite"] = [
-    ("Hợp của {1..4} và {3..6}", "sets={A={1,2,3,4}, B={3,4,5,6}}, op=union", [SETS(A="1234", B="3456")]),
-    ("Giao của {1,2,3} và {2,3,4}", "sets={A={1,2,3}, B={2,3,4}}, op=inter", [SETS(A="123", B="234")]),
-    ("Phần bù trong {1..6}", "sets={A={1,2,3}}, universe-set={{1,2,3,4,5,6}}, op=comp", [SETS(A="123", U="123456")]),
-    ("Tích Descartes 2 x 3", "sets={A={1,2}, B={a,b,c}}, op=cartesian", [SETS(A="12", B="abc")])]
+    ("Hợp của {1..4} và {3..6}", "op=union, sets={{1,2,3,4}, {3,4,5,6}}", [SETS(A="1234", B="3456")]),
+    ("Giao của {1,2,3} và {2,3,4}", "op=inter, sets={{1,2,3}, {2,3,4}}", [SETS(A="123", B="234")]),
+    ("Phần bù trong {1..6}", "op=comp, sets={{1,2,3}}, universe={{1..6}}", [SETS(A="123", U="123456")]),
+    ("Tích Descartes 2 x 3", "op=cartesian, sets={{1,2}, {a,b,c}}", [SETS(A="12", B="abc"), *[P(x, y) for x in (1, 2) for y in (1, 2, 3)]]),
+    ("Ba tập, phần chung", "op=inter, sets={{1,2,4}, {2,4,5}, {4,6}}", [SETS(A="124", B="245", C="46")]),
+    ("Mọi tập con của {a, b, c}", "powerset-of={{a,b,c}}", [T("{a,b,c}", "a,b,c"), T("{a}", "a"), T("{b,c}", "b,c")])]
+SC["fastset", "Set", "Relation"] = [
+    ("a chia hết b trên ước của 12", "sets={{1,2,3,4,6,12}}, rule={a | b}", [P(1, 1), P(1, 6), P(2, 4), P(3, 6), P(5, 6), T("12")]),
+    ("a < b trên {1..4}", "sets={{1..4}}, rule={a < b}", [P(1, 2), P(3, 4), P(1, 4)]),
+    ("Hai tập hữu hạn lồng nhau", "sets={{1,2}, {1,2,3}}", [SETS(A="12", B="123")]),
+    ("Hai khoảng", "sets={[0, 2], (-1, 3)}", [S((0, 0), (2, 0)), S((-1, -2), (3, -2)), P(0, 0), P(3, -2), T("A"), T("B")])]
 SC["fastset", "Set", "RealSet"] = [
     ("Nửa khoảng (-2; 5]", "expr={(-2, 5]}", [S((-2, 0), (5, 0)), P(-2, 0, "-2"), P(5, 0, "5"), N(-2, 5), AX]),
     ("Khoảng rỗng (4; 1)", "expr={(4, 1)}", [T("emptyset", "varnothing", "rỗng")]),
     ("Tia (-inf; 3]", "expr={(-inf, 3]}", [S((-3, 0), (3, 0)), P(3, 0, "3"), N(3), AX]),
-    ("Đoạn [1/2; 4]", "expr={[1/2, 4]}", [S((.5, 0), (4, 0)), P(.5, 0, "1/2"), P(4, 0, "4"), N(.5, 4), AX])]
+    ("Đoạn [1/2; 4]", "expr={[1/2, 4]}", [S((.5, 0), (4, 0)), P(.5, 0, "1/2"), P(4, 0, "4"), N(.5, 4), AX]),
+    ("Nghiệm của x^2 - 4 >= 0, gạch phần bỏ", "ineq={x^2 - 4 >= 0}", [S((-3, 0), (-2, 0)), S((2, 0), (3, 0)), P(-2, 0), P(2, 0), N(-2, 2), AX], "outside = hatch"),
+    ("Hai tập cùng tập giao", "op=inter, sets={p, q}", [S((1, 0), (3, 0)), S((0, -2), (3, -2)), S((1, -4), (5, -4)), P(0, -2), P(5, -4), T("p"), T("q")],
+     "with = {p, q}", r"\SetSolveRealSet{id=p, expr={[0, 3]}}\SetSolveRealSet{id=q, expr={(1, 5]}}")]
 SC["fastset", "Set", "Venn"] = [
-    ("Ba tập, vũ trụ 40", "sets={A:18, B:14, C:12, A&B:6, A&C:5, B&C:4, A&B&C:2}, universe=40", [venn(40, 18, 14, 12, 6, 5, 4, 2)]),
-    ("Hai tập, vũ trụ 50", "sets={A:25, B:20, A&B:9}, universe=50", [venn(50, 25, 20, None, 9)]),
-    ("Hai tập rời nhau", "sets={A:10, B:7, A&B:0}, universe=20", [venn(20, 10, 7)]),
-    ("A nằm trong B", "sets={A:8, B:20, A&B:8}, universe=30", [venn(30, 8, 20, None, 8)])]
+    ("Ba tập, vũ trụ 40", "counts={A:18, B:14, C:12, A&B:6, A&C:5, B&C:4, A&B&C:2}, universe=40", [venn(40, 18, 14, 12, 6, 5, 4, 2)]),
+    ("Hai tập, vũ trụ 50", "counts={A:25, B:20, A&B:9}, universe=50", [venn(50, 25, 20, None, 9)]),
+    ("Hai tập rời nhau", "counts={A:10, B:7, A&B:0}, universe=20", [venn(20, 10, 7)]),
+    ("A nằm trong B", "counts={A:8, B:20, A&B:8}, universe=30", [venn(30, 8, 20, None, 8)]),
+    ("Tô (T hoặc L) trừ H", "counts={T:20, L:18, H:15, T&L:9, T&H:7, L&H:6, neither:2}, universe=36",
+     [N(7, 6, 5), T("T"), T("L"), T("H"), ROLE("region.highlight")], "highlight = {(T | L) - H}")]
+SC["fastset", "Set", "Hierarchy"] = [
+    ("Mỗi vòng một số", "samples={0, -3, 1/2, sqrt(2)}", [T("N"), T("Z"), T("Q"), T("R"), N(0, -3)]),
+    ("Căn rút gọn được", "samples={sqrt(9), -sqrt(4), 6/3}", [T("N"), T("R"), N(9)]),
+    ("Sáu số tự nhiên", "samples={1, 2, 3, 4, 5, 6}", [N(1, 2, 3, 4, 5, 6)]),
+    ("Chỉ có số vô tỉ", "samples={pi, sqrt(2)}", [T("pi"), T("N"), T("R")])]
+SC["fastset", "Set", "Logic"] = [
+    ("Bảng của p và q", "expr={p & q}", [T("p"), T("q"), N(0, 1)]),
+    ("Hằng đúng (p -> q) <-> (!p | q)", "expr={(p -> q) <-> (!p | q)}", [T("p"), T("q"), N(0, 1)]),
+    ("De Morgan, ghi Đ và S", "left={!(p & q)}, right={!p | !q}", [T("Đ"), T("S")], "labels = {Đ, S}"),
+    ("Suy luận ba chữ", "premises={p -> q, q -> r}, conclusion={p -> r}", [T("p"), T("q"), T("r"), N(0, 1)])]
 SC["fastset", "Set", "Karnaugh"] = [
     ("Ba biến, ô 0 2 5 7", "minterms={0, 2, 5, 7}, vars={a, b, c}", [KMAP(3, [0, 2, 5, 7]), T("a"), T("c")]),
     ("Bốn biến, bốn góc", "minterms={0, 2, 8, 10}, vars={a, b, c, d}", [KMAP(4, [0, 2, 8, 10]), T("a"), T("d")]),
     ("Hai biến, ô 1 3", "minterms={1, 3}, vars={a, b}", [KMAP(2, [1, 3]), T("a"), T("b")]),
-    ("Bốn biến, tám ô", "minterms={0, 1, 2, 3, 8, 9, 10, 11}, vars={a, b, c, d}", [KMAP(4, [0, 1, 2, 3, 8, 9, 10, 11]), T("a"), T("d")])]
+    ("Bốn biến, tám ô", "minterms={0, 1, 2, 3, 8, 9, 10, 11}, vars={a, b, c, d}", [KMAP(4, [0, 1, 2, 3, 8, 9, 10, 11]), T("a"), T("d")]),
+    ("Từ biểu thức ab + a'c, tô nhóm 1", "expr={ab + a'c}", [KMAP(3, [1, 3, 6, 7]), ROLE("region.highlight")], "highlight = 1")]
 # ---------------------------------------------------------------- StatCompute
 def _ds(cap, d, extra=""): return (cap, f"data={{{', '.join(map(str, d))}}}{extra}", [P(x, None) for x in sorted(set(d))] + [AX])
 SC["faststat", "Stat", "Dataset"] = [

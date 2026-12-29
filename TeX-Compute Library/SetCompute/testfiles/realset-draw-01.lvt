@@ -1,4 +1,4 @@
-% T1: RealSet draw; messages raised here: not-solved
+% T1: RealSet draw; messages raised here: not-solved, bad-input
 \input{regression-test.tex}
 \documentclass{article}
 \ExplSyntaxOn
@@ -12,27 +12,32 @@
 \SetSetup{ locale = en }
 \begin{document}
 \START
-\TEST{realset-draw-basic}{
+\SetSolveRealSet{ id = A, expr = {[0, 5]} }
+\SetSolveRealSet{ id = B, expr = {(2, +inf)} }
+\SetSolveRealSet{ id = e, expr = {(4, 1)} }
+\SetSolveRealSet{ id = q, ineq = {x^2 - 2 > 0} }
+\TEST{realset-draw-one}{
   \par
-  \SetSolveRealSet{id=r1, expr={[0, 2]}, param=1}
-  \SetDrawRealSet{ id = r1 }
+  \SetDrawRealSet{ id = A }
   \par
-}
-\TEST{realset-draw-more}{
+  \SetDrawRealSet{ id = q, outside = hatch }
   \par
-  \SetSolveRealSet{id=e1, expr={[2, 2]}}
-  \SetDrawRealSet{ id = e1 }
+  \SetDrawRealSet{ id = e }
   \par
-  \SetSolveRealSet{id=e2, expr={(-inf, inf)}}
-  \SetDrawRealSet{ id = e2 }
-  \par
-  \SetSolveRealSet{id=e3, expr={(-5, inf)}}
-  \SetDrawRealSet{ id = e3 }
+  \SetDrawRealSet{ id = A, window = {-2, 8}, labels = false }
   \par
 }
-\TEST{realset-draw-not-solved}{
+\TEST{realset-draw-many}{
+  \par
+  \SetDrawRealSet{ id = A, with = B }
+  \par
+  \SetDrawRealSet{ id = A, with = {B, q}, labels = {A, B, C}, outside = hatch }
+  \par
+}
+\TEST{realset-draw-bad}{
   \SetSetup{ on-error = warning }
-  \SetDefineRealSet{id = p2, expr={[0, 2]}, param=1}
-  \SetDrawRealSet{ id = p2 }
+  \SetDrawRealSet{ id = A, with = zz }
+  \SetDefineRealSet{ id = n1, expr = {[0, 1]} }
+  \SetDrawRealSet{ id = n1 }
 }
 \END

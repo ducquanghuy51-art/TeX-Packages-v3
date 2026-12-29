@@ -741,6 +741,6 @@ Kiểu nhập, khóa, trường của từng đối tượng: [phụ lục B](..
 | `\SetDefineRealSet`, `\SetSolveRealSet`, `\SetDrawRealSet` | Tập con của tập số thực: khoảng, hợp, giao, tập nghiệm | 3 | 7 | 17 | có, sẽ mở rộng |
 | `\SetDefineCondition`, `\SetSolveCondition`, `\SetDrawCondition` | Điều kiện của tham số để các tập có quan hệ cho trước | 8 | 7 | 5 | **mới** |
 | `\SetDefineVenn`, `\SetSolveVenn`, `\SetDrawVenn` | Đếm bằng biểu đồ Venn | 2 | 4 | 13 | có, sẽ mở rộng |
-| `\SetDefineHierarchy`, `\SetSolveHierarchy`, `\SetDrawHierarchy` | Sơ đồ bao hàm N, Z, Q, R | 1 | 1 | 0 | **mới** |
+| `\SetDefineHierarchy`, `\SetSolveHierarchy`, `\SetDrawHierarchy` | Sơ đồ bao hàm N, Z, Q, R | 1 | 1 | 1 | **mới** |
 | `\SetDefineLogic`, `\SetSolveLogic`, `\SetDrawLogic` | Mệnh đề | 5 | 10 | 18 | có, sẽ mở rộng |
 | `\SetDefineKarnaugh`, `\SetSolveKarnaugh`, `\SetDrawKarnaugh` | Bìa Karnaugh | 2 | 3 | 8 | có, sẽ mở rộng |

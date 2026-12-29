@@ -1,0 +1,284 @@
+% \iffalse meta-comment
+% Part of fastset. Typeset through fastset.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Reading keys}
+%
+% Texts are split outside every kind of bracket. A name of a solved object
+% stands for its set. The functions here are shared by the objects of the
+% package.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Reading keys}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastset>
+\tl_new:N \l_@@_part_tl
+\tl_new:N \l_@@_shown_tl
+\tl_new:N \l_@@_split_tl
+\int_new:N \l_@@_split_int
+\seq_new:N \l_@@_split_seq
+\seq_new:N \l_@@_step_seq
+\cs_generate_variant:Nn \tc_tree_subst:nnn { Vnn , Vne , VVn , VVe , nne }
+\exp_args_generate:n { nee , enV , nnee }
+\cs_generate_variant:Nn \clist_use:nn { e }
+\cs_generate_variant:Nn \clist_count:n { e }
+\cs_generate_variant:Nn \regex_match:nnTF { nV }
+\cs_generate_variant:Nn \regex_match:nnT { nV }
+\cs_generate_variant:Nn \regex_match:nnF { nV }
+\cs_generate_variant:Nn \regex_extract_once:nnNTF { nV }
+%    \end{macrocode}
+%
+% The text of a key with its braces.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_raw:nN #1#2
+  {
+    \tl_set:Ne #2 { \tc_object_item:n {#1} }
+    \tl_set:Ne #2 { \tl_to_str:V #2 }
+    \regex_replace_all:nnN { \\ ([\{\}]) \s? } { \1 } #2
+    \tl_trim_spaces:N #2
+  }
+\cs_new:Npn \@@_bool:n #1 { \bool_if:nTF {#1} { true } { false } }
+%    \end{macrocode}
+%
+% Splits a text at the character |#2| outside every bracket.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_split:nnN #1#2#3
+  {
+    \seq_clear:N \l_@@_split_seq
+    \tl_clear:N \l_@@_split_tl
+    \int_zero:N \l_@@_split_int
+    \str_map_inline:nn {#1}
+      {
+        \int_add:Nn \l_@@_split_int { \@@_depth:n {##1} }
+        \bool_lazy_and:nnTF { \str_if_eq_p:nn {##1} {#2} }
+          { \int_compare_p:nNn \l_@@_split_int < { 1 } }
+          { \@@_split_end: }
+          { \tl_put_right:Nn \l_@@_split_tl {##1} }
+      }
+    \@@_split_end:
+    \seq_set_eq:NN #3 \l_@@_split_seq
+  }
+\cs_generate_variant:Nn \@@_split:nnN { V , e }
+\cs_new_protected:Npn \@@_split_end:
+  {
+    \tl_trim_spaces:N \l_@@_split_tl
+    \tl_if_empty:NF \l_@@_split_tl
+      { \seq_put_right:NV \l_@@_split_seq \l_@@_split_tl }
+    \tl_clear:N \l_@@_split_tl
+  }
+%    \end{macrocode}
+%
+% One more or one less open bracket.
+%    \begin{macrocode}
+\cs_new:Npn \@@_depth:n #1
+  {
+    \str_case:nnF {#1}
+      { { ( } { 1 } { [ } { 1 } { ) } { -1 } { ] } { -1 } }
+      {
+        \str_if_eq:VnTF \c_left_brace_str {#1} { 1 }
+          { \str_if_eq:VnTF \c_right_brace_str {#1} { -1 } { 0 } }
+      }
+  }
+%    \end{macrocode}
+%
+% A whole number of a key, with its limits.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_whole:nnnnN #1#2#3#4#5
+  {
+    \tc_item_get:nN {#1} \l_@@_part_tl
+    \tl_if_empty:NT \l_@@_part_tl { \tl_set:Nn \l_@@_part_tl {#2} }
+    \@@_whole:VnnN \l_@@_part_tl {#3} {#4} #5
+  }
+\cs_new_protected:Npn \@@_whole:nnnN #1#2#3#4
+  {
+    \regex_match:nnTF { \A \s* \d{1,8} \s* \Z } {#1}
+      {
+        \int_set:Nn #4 {#1}
+        \bool_lazy_or:nnT
+          { \int_compare_p:nNn {#4} < {#2} } { \int_compare_p:nNn {#4} > {#3} }
+          { \tc_object_bad:nn {#1} { set-whole } }
+      }
+      { \tc_object_bad:nn {#1} { set-whole } }
+  }
+\cs_generate_variant:Nn \@@_whole:nnnN { V , e }
+%    \end{macrocode}
+%
+% The letter of a statement.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_letter:nN #1#2
+  {
+    \tc_item_get:nN {#1} #2
+    \tl_if_empty:NT #2 { \tl_set:Nn #2 { x } }
+    \regex_match:nVF { \A [A-Za-z] \Z } #2
+      { \tc_object_bad:Vn #2 { set-letter } }
+  }
+%    \end{macrocode}
+%
+% A number, or an end without limit.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_number:nN #1#2
+  {
+    \regex_extract_once:nnNTF
+      { \A \s* ([\+\-]?) \s* \\? inf(?:inity|ty)? \s* \Z } {#1} \l_@@_split_seq
+      {
+        \tl_set:Ne #2
+          {
+            {x}
+            { \str_if_eq:eeT { \seq_item:Nn \l_@@_split_seq { 2 } } { - }
+                { - } inf }
+            { }
+          }
+      }
+      {
+        \tc_tree_read:nN {#1} #2
+        \tl_if_empty:NTF #2
+          { \tc_object_bad:nn {#1} { set-number } }
+          {
+            \tl_set:Ne #2 { \exp_args:NV \tc_tree_simplify:n #2 }
+            \tc_x_tidy:N #2
+            \str_case:enT { \tl_item:Nn #2 { 2 } }
+              { { nan } { } { inf } { } { -inf } { } }
+              { \tc_object_bad:nn {#1} { set-number } }
+          }
+        \tc_object_if_ok:F { \tl_set:Nn #2 { {n}{0}{1} } }
+      }
+  }
+\cs_generate_variant:Nn \@@_number:nN { V , e }
+%    \end{macrocode}
+%
+% \subsection{Comparing}
+% Two numbers with twelve equal digits are the same number.
+%    \begin{macrocode}
+\prg_new_conditional:Npnn \@@_if_close:nn #1#2 { p , T , F , TF }
+  {
+    \str_if_eq:nnTF {#1} {#2} { \prg_return_true: }
+      {
+        \bool_lazy_or:nnTF { \@@_if_endless_p:n {#1} }
+          { \@@_if_endless_p:n {#2} }
+          { \prg_return_false: }
+          {
+            \fp_compare:nTF
+              {
+                abs( (#1) - (#2) ) <= 1e-11 * max( 1 , abs(#1) , abs(#2) )
+              }
+              { \prg_return_true: } { \prg_return_false: }
+          }
+      }
+  }
+\prg_generate_conditional_variant:Nnn \@@_if_close:nn { ee , en , ne , VV }
+  { p , T , F , TF }
+\prg_new_conditional:Npnn \@@_if_endless:n #1 { p , T , F , TF }
+  {
+    \str_case:nnTF {#1} { { inf } { } { -inf } { } { nan } { } }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\prg_generate_conditional_variant:Nnn \@@_if_endless:n { e }
+  { p , T , F , TF }
+%    \end{macrocode}
+%
+% Less, and not the same.
+%    \begin{macrocode}
+\prg_new_conditional:Npnn \@@_if_less:nn #1#2 { p , T , F , TF }
+  {
+    \@@_if_close:nnTF {#1} {#2} { \prg_return_false: }
+      {
+        \fp_compare:nNnTF {#1} < {#2}
+          { \prg_return_true: } { \prg_return_false: }
+      }
+  }
+\prg_generate_conditional_variant:Nnn \@@_if_less:nn { ee , en , ne }
+  { p , T , F , TF }
+%    \end{macrocode}
+%
+% \subsection{Results}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_step:n #1
+  { \seq_put_right:Ne \l_@@_step_seq {#1} }
+\cs_new_protected:Npn \@@_put_steps:
+  {
+    \seq_if_empty:NTF \l_@@_step_seq
+      { \tc_object_put:nn { steps } { none } }
+      {
+        \tl_set:Ne \l_@@_shown_tl { \seq_use:Nn \l_@@_step_seq { , ~ } }
+        \tc_object_put:ne { steps } { \tl_to_str:V \l_@@_shown_tl }
+      }
+  }
+%    \end{macrocode}
+%
+% A sequence of texts, or |#3| if it is empty.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_put_texts:nNn #1#2#3
+  {
+    \seq_if_empty:NTF #2 { \tc_object_put:nn {#1} {#3} }
+      {
+        \tl_set:Ne \l_@@_shown_tl { \seq_use:Nn #2 { , ~ } }
+        \tc_object_put:ne {#1} { \tl_to_str:V \l_@@_shown_tl }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Names of objects}
+% The set that an object of this package holds, as text.
+%    \begin{macrocode}
+\cs_new:Npn \@@_named:n #1
+  {
+    \tc_store_if_exist:nT {#1}
+      {
+        \str_case:en { \tc_store_item:nn {#1} { type } }
+          {
+            { Finite }
+              {
+                \c_left_brace_str \@@_named_items:n {#1} \c_right_brace_str
+              }
+            { RealSet } { \tc_store_item:nn {#1} { normalized } }
+          }
+      }
+  }
+\cs_new:Npn \@@_named_items:n #1
+  {
+    \str_if_eq:eeF { \tc_store_item:nn {#1} { is-empty } } { true }
+      { \tc_store_item:nn {#1} { elements } }
+  }
+\cs_generate_variant:Nn \@@_named:n { V , e }
+\prg_generate_conditional_variant:Nnn \tc_store_if_exist:n { V , e } { TF }
+%    \end{macrocode}
+%
+% The names of the sets |#1| on a drawing: those of the objects, or letters.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_put_names:N #1
+  {
+    \tc_object_put:ne { _names }
+      {
+        \int_step_tokens:nn { \seq_count:N #1 } { \@@_put_name:Nn #1 }
+      }
+  }
+\cs_new:Npn \@@_put_name:Nn #1#2
+  {
+    \int_compare:nNnF {#2} = { 1 } { , }
+    \tc_store_if_exist:eTF { \seq_item:Nn #1 {#2} }
+      { \seq_item:Nn #1 {#2} } { \int_to_Alph:n {#2} }
+  }
+%    \end{macrocode}
+%
+% One set that stands on both axes, or alone.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_put_same_name:n #1
+  {
+    \@@_raw:nN {#1} \l_@@_part_tl
+    \tc_object_put:ne { _names }
+      {
+        \tc_store_if_exist:VTF \l_@@_part_tl
+          { \l_@@_part_tl , \l_@@_part_tl } { A,A }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

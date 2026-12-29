@@ -5,23 +5,23 @@
 \SetSetup{on-error=warning, locale=vi}
 
 \begin{document}
-\AuditHeader{07 · SetCompute (\texttt{fastset}, prefix \texttt{Set})}{Kiểm tra đủ 5 đối tượng (\texttt{Finite}, \texttt{RealSet}, \texttt{Venn}, \texttt{Logic}, \texttt{Karnaugh}), 8 lệnh chung và 4 lệnh vẽ.}
+\AuditHeader{07 · SetCompute (\texttt{fastset}, prefix \texttt{Set})}{Kiểm tra đủ 8 đối tượng (\texttt{Finite}, \texttt{Relation}, \texttt{RealSet}, \texttt{Condition}, \texttt{Venn}, \texttt{Hierarchy}, \texttt{Logic}, \texttt{Karnaugh}), 8 lệnh chung và 7 lệnh vẽ.}
 
-\SetDefineFinite{id=sf1, sets={A={1,2,3,4}, B={3,4,5,6}}, op=union}
+\SetDefineFinite{id=sf1, sets={{1,2,3,4}, {3,4,5,6}}, op=union}
 \SetSolveFinite{id=sf1}
-\SetSolveFinite{id=sf2, sets={A={1,2,3}, B={2,3,4}}, op=inter}
-\SetSolveFinite{id=sf3, sets={A={1,2,3}}, universe-set={{1,2,3,4,5,6}}, op=comp}
-\SetSolveFinite{id=sf4, sets={A={1,2}, B={a,b,c}}, op=cartesian}
+\SetSolveFinite{id=sf2, sets={{1,2,3}, {2,3,4}}, op=inter}
+\SetSolveFinite{id=sf3, sets={{1,2,3}}, universe={{1,2,3,4,5,6}}, op=comp}
+\SetSolveFinite{id=sf4, sets={{1,2}, {a,b,c}}, op=cartesian}
 
-\SetDefineRealSet{id=rs1, expr={(-2, 5]}, param=5}
+\SetDefineRealSet{id=rs1, expr={(-2, 5]}, at=5}
 \SetSolveRealSet{id=rs1}
-\SetSolveRealSet{id=rs2, expr={(4, 1)}, param=2}
-\SetSolveRealSet{id=rs3, expr={(-inf, 3]}, param=-10}
+\SetSolveRealSet{id=rs2, expr={(4, 1)}, at=2}
+\SetSolveRealSet{id=rs3, expr={(-inf, 3]}, at=-10}
 
-\SetDefineVenn{id=vn1, sets={A:18, B:14, C:12, A&B:6, A&C:5, B&C:4, A&B&C:2}, universe=40}
+\SetDefineVenn{id=vn1, counts={A:18, B:14, C:12, A&B:6, A&C:5, B&C:4, A&B&C:2}, universe=40}
 \SetSolveVenn{id=vn1}
-\SetSolveVenn{id=vn2, sets={A:25, B:20, A&B:9}, universe=50}
-\SetSolveVenn{id=vn3, sets={A:10, B:7, A&B:0}, universe=20}
+\SetSolveVenn{id=vn2, counts={A:25, B:20, A&B:9}, universe=50}
+\SetSolveVenn{id=vn3, counts={A:10, B:7, A&B:0}, universe=20}
 
 \SetDefineLogic{id=lg1, expr={(p -> q) & (q -> r) -> (p -> r)}, vars={p, q, r}}
 \SetSolveLogic{id=lg1}
@@ -33,6 +33,17 @@
 \SetSolveKarnaugh{id=kn2, minterms={0, 2, 8, 10}, vars={a, b, c, d}}
 \SetSolveKarnaugh{id=kn3, minterms={1, 3}, vars={a, b}}
 
+\SetDefineRelation{id=rl1, sets={{1,2,3,4,6,12}}, rule={a | b}}
+\SetSolveRelation{id=rl1}
+\SetSolveRelation{id=rl2, sets={{1,2}, {1,2,3}}}
+\SetSolveRelation{id=rl3, sets={[0, 2], (-1, 3)}}
+\SetDefineCondition{id=cd1, kind=subset, sets={[m-1, m+3], [0, 10]}, param=m}
+\SetSolveCondition{id=cd1}
+\SetDefineHierarchy{id=hi1, samples={0, -3, 1/2, sqrt(2), sqrt(9)}}
+\SetSolveHierarchy{id=hi1}
+\SetSolveHierarchy{id=hi2, samples={pi}}
+\SetSolveHierarchy{id=hi3, samples={1, 2, 3, 4, 5, 6}}
+
 \SetGet{from=vn1.union, into=\vunion}
 \SetShow{id=vn1}
 \SetExport{id=kn1}
@@ -41,7 +52,7 @@
 \AuditCheck{fastset}{Finite}{union}{size}{\SetPrint{from=sf1.size}}{\SetVal{sf1.size}}{6}
 \AuditCheck{fastset}{Finite}{inter}{elements}{\SetPrint{from=sf2.elements}}{\SetVal{sf2.elements}}{NONEMPTY:inter}
 \AuditCheck{fastset}{Finite}{comp}{size}{\SetPrint{from=sf3.size}}{\SetVal{sf3.size}}{3}
-\AuditCheck{fastset}{Finite}{cartesian}{pairs}{\SetPrint{from=sf4.pairs}}{\SetVal{sf4.pairs}}{NONEMPTY:pairs}
+\AuditCheck{fastset}{Finite}{cartesian}{size}{\SetPrint{from=sf4.size}}{\SetVal{sf4.size}}{6}
 \AuditCheck{fastset}{RealSet}{(-2,5]}{contains}{\SetPrint{from=rs1.contains}}{\SetVal{rs1.contains}}{true}
 \AuditCheck{fastset}{RealSet}{empty}{is-empty}{\SetPrint{from=rs2.is-empty}}{\SetVal{rs2.is-empty}}{true}
 \AuditCheck{fastset}{RealSet}{(-inf,3]}{is-bounded}{\SetPrint{from=rs3.is-bounded}}{\SetVal{rs3.is-bounded}}{false}
@@ -53,12 +64,16 @@
 \AuditCheck{fastset}{Karnaugh}{3-vars}{simplified}{\SetPrint{from=kn1.simplified}}{\SetVal{kn1.simplified}}{NONEMPTY:simp}
 \AuditCheck{fastset}{Karnaugh}{4-vars-wrap}{simplified}{\SetPrint{from=kn2.simplified}}{\SetVal{kn2.simplified}}{NONEMPTY:simp}
 \AuditCheck{fastset}{Karnaugh}{4-vars-wrap}{implicants}{\SetPrint{from=kn2.implicants}}{\SetVal{kn2.implicants}}{NONEMPTY:imp}
+\AuditCheck{fastset}{Relation}{divides}{is-partial-order}{\SetPrint{from=rl1.is-partial-order}}{\SetVal{rl1.is-partial-order}}{true}
+\AuditCheck{fastset}{Relation}{subset}{is-proper-subset}{\SetPrint{from=rl2.is-proper-subset}}{\SetVal{rl2.is-proper-subset}}{true}
+\AuditCheck{fastset}{Condition}{subset}{condition}{\SetPrint{from=cd1.condition}}{\SetVal{cd1.condition}}{1 <= m <= 7}
+\AuditCheck{fastset}{Hierarchy}{five}{smallest}{\SetPrint{from=hi1.smallest}}{\SetVal{hi1.smallest}}{N, Z, Q, R, N}
 \AuditTableEnd
 
 \begin{SetScope}[decimals=2, locale=en]
   \textbf{SetScope:} \SetPrint{from=vn1.union}
 \end{SetScope}
-\SetSolveVenn{id=vn_tmp, sets={A:2, B:2, A&B:1}, universe=5}
+\SetSolveVenn{id=vn_tmp, counts={A:2, B:2, A&B:1}, universe=5}
 \AuditExpectErrBegin{set-clear}
 \SetClear{id=vn_tmp}
 \SetShow{id=vn_tmp}
@@ -85,5 +100,21 @@
   {3 biến (0,2,5,7)}{\SetDrawKarnaugh{id=kn1}}
   {4 biến bọc vòng (0,2,8,10)}{\SetDrawKarnaugh{id=kn2}}
   {2 biến (1,3)}{\SetDrawKarnaugh{id=kn3}}
+
+\AuditDrawTriplet{SetDrawRelation}
+  {Quan hệ chia hết}{\SetDrawRelation{id=rl1}}
+  {Hai tập hữu hạn}{\SetDrawRelation{id=rl2}}
+  {Hai khoảng}{\SetDrawRelation{id=rl3}}
+
+\clearpage
+\AuditDrawTriplet{SetDrawHierarchy}
+  {Năm số}{\SetDrawHierarchy{id=hi1}}
+  {Một số vô tỉ}{\SetDrawHierarchy{id=hi2}}
+  {Sáu số tự nhiên}{\SetDrawHierarchy{id=hi3}}
+
+\AuditDrawTriplet{SetDrawLogic}
+  {Hằng đúng}{\SetDrawLogic{id=lg1}}
+  {Mâu thuẫn}{\SetDrawLogic{id=lg2}}
+  {Tùy giá trị}{\SetDrawLogic{id=lg3}}
 
 \end{document}

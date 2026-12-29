@@ -1,28 +1,134 @@
+% T1: RealSet; messages raised here: bad-input, no-form
 \input{regression-test.tex}
 \documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
 \usepackage{fastset}
+\SetSetup{ locale = en }
 \begin{document}
 \START
-\TEST{RealSet closed contains}{
-  \SetSolveRealSet{id=r1, expr={[0, 2]}, param=1}
-  \TYPE{\SetVal{r1.normalized}}
-  \TYPE{\SetVal{r1.kind}}
-  \TYPE{\SetVal{r1.lower}}
-  \TYPE{\SetVal{r1.upper}}
-  \TYPE{\SetVal{r1.is-empty}}
-  \TYPE{\SetVal{r1.is-bounded}}
-  \TYPE{\SetVal{r1.contains}}
+\TEST{realset-fields}{
+  \SetSolveRealSet{ id = s1, expr = {[0, 2) U (1, 5]}, at = {5, 6} }
+  \TYPE{normalized=\SetVal{s1.normalized}}
+  \TYPE{intervals=\SetVal{s1.intervals}}
+  \TYPE{kind=\SetVal{s1.kind}}
+  \TYPE{lower=\SetVal{s1.lower}}
+  \TYPE{upper=\SetVal{s1.upper}}
+  \TYPE{length=\SetVal{s1.length}}
+  \TYPE{is-empty=\SetVal{s1.is-empty}}
+  \TYPE{is-bounded=\SetVal{s1.is-bounded}}
+  \TYPE{contains=\SetVal{s1.contains}}
+  \TYPE{integers=\SetVal{s1.integers}}
+  \TYPE{integer-count=\SetVal{s1.integer-count}}
+  \TYPE{integer-sum=\SetVal{s1.integer-sum}}
+  \TYPE{min-integer=\SetVal{s1.min-integer}}
+  \TYPE{max-integer=\SetVal{s1.max-integer}}
+  \TYPE{interval-count=\SetVal{s1.interval-count}}
+  \TYPE{is-all-reals=\SetVal{s1.is-all-reals}}
+  \TYPE{steps=\SetVal{s1.steps}}
+  \SetSolveRealSet{ id = s2, expr = {R \ {0}} }
+  \TYPE{normalized=\SetVal{s2.normalized}}
+  \TYPE{intervals=\SetVal{s2.intervals}}
+  \TYPE{kind=\SetVal{s2.kind}}
+  \TYPE{lower=\SetVal{s2.lower}}
+  \TYPE{upper=\SetVal{s2.upper}}
+  \TYPE{length=\SetVal{s2.length}}
+  \TYPE{is-empty=\SetVal{s2.is-empty}}
+  \TYPE{is-bounded=\SetVal{s2.is-bounded}}
+  \TYPE{contains=\SetVal{s2.contains}}
+  \TYPE{integers=\SetVal{s2.integers}}
+  \TYPE{integer-count=\SetVal{s2.integer-count}}
+  \TYPE{integer-sum=\SetVal{s2.integer-sum}}
+  \TYPE{min-integer=\SetVal{s2.min-integer}}
+  \TYPE{max-integer=\SetVal{s2.max-integer}}
+  \TYPE{interval-count=\SetVal{s2.interval-count}}
+  \TYPE{is-all-reals=\SetVal{s2.is-all-reals}}
+  \TYPE{steps=\SetVal{s2.steps}}
+  \SetSolveRealSet{ id = s3, expr = {(3, 1)} }
+  \TYPE{normalized=\SetVal{s3.normalized}}
+  \TYPE{intervals=\SetVal{s3.intervals}}
+  \TYPE{kind=\SetVal{s3.kind}}
+  \TYPE{lower=\SetVal{s3.lower}}
+  \TYPE{upper=\SetVal{s3.upper}}
+  \TYPE{length=\SetVal{s3.length}}
+  \TYPE{is-empty=\SetVal{s3.is-empty}}
+  \TYPE{is-bounded=\SetVal{s3.is-bounded}}
+  \TYPE{contains=\SetVal{s3.contains}}
+  \TYPE{integers=\SetVal{s3.integers}}
+  \TYPE{integer-count=\SetVal{s3.integer-count}}
+  \TYPE{integer-sum=\SetVal{s3.integer-sum}}
+  \TYPE{min-integer=\SetVal{s3.min-integer}}
+  \TYPE{max-integer=\SetVal{s3.max-integer}}
+  \TYPE{interval-count=\SetVal{s3.interval-count}}
+  \TYPE{is-all-reals=\SetVal{s3.is-all-reals}}
+  \TYPE{steps=\SetVal{s3.steps}}
 }
-\TEST{RealSet empty}{
-  \SetSolveRealSet{id=r2, expr={(3, 1)}}
-  \TYPE{\SetVal{r2.kind}}
-  \TYPE{\SetVal{r2.is-empty}}
+\TEST{realset-more}{
+  \SetSolveRealSet{ id = s4, expr = {[0, 5] \ (2, 3)}, at = {5/2, 3} }
+  \TYPE{normalized=\SetVal{s4.normalized}}
+  \TYPE{contains=\SetVal{s4.contains}}
+  \TYPE{steps=\SetVal{s4.steps}}
+  \SetSolveRealSet{ id = s5, expr = {(-inf, 3) & [1, +inf)} }
+  \TYPE{normalized=\SetVal{s5.normalized}}
+  \SetSolveRealSet{ id = s6, expr = {[1, 2]'} }
+  \TYPE{normalized=\SetVal{s6.normalized}}
+  \TYPE{kind=\SetVal{s6.kind}}
+  \SetSolveRealSet{ id = s7, expr = {{1, 2, 4} U (2, 3)} }
+  \TYPE{normalized=\SetVal{s7.normalized}}
+  \TYPE{kind=\SetVal{s7.kind}}
+  \TYPE{integers=\SetVal{s7.integers}}
+  \SetSolveRealSet{ id = s8, expr = {[sqrt(2), 5)} }
+  \TYPE{lower=\SetVal{s8.lower}}
+  \TYPE{length=\SetVal{s8.length}}
+  \TYPE{integers=\SetVal{s8.integers}}
+  \SetSolveRealSet{ id = s9, expr = {{1, 3, 5}} }
+  \TYPE{kind=\SetVal{s9.kind}}
+  \TYPE{normalized=\SetVal{s9.normalized}}
+  \SetSolveRealSet{ id = s10, op = inter, sets = {[0, 2], (1, 4), [3/2, 3]} }
+  \TYPE{normalized=\SetVal{s10.normalized}}
+  \TYPE{steps=\SetVal{s10.steps}}
+  \SetSolveRealSet{ id = s11, op = comp, sets = {[0, 4)} }
+  \TYPE{normalized=\SetVal{s11.normalized}}
+  \SetSolveRealSet{ id = s12, ineq = {x^2 - 5x + 6 <= 0} }
+  \TYPE{normalized=\SetVal{s12.normalized}}
+  \TYPE{length=\SetVal{s12.length}}
+  \TYPE{integers=\SetVal{s12.integers}}
+  \TYPE{steps=\SetVal{s12.steps}}
+  \SetSolveRealSet{ id = s13, ineq = {abs(x - 1) < 2} }
+  \TYPE{normalized=\SetVal{s13.normalized}}
+  \TYPE{integers=\SetVal{s13.integers}}
+  \SetSolveRealSet{ id = s14, ineq = {(x-1)/(x+2) >= 0} }
+  \TYPE{normalized=\SetVal{s14.normalized}}
+  \TYPE{steps=\SetVal{s14.steps}}
+  \SetSolveRealSet{ id = s15, ineq = {x^2 - 2 > 0} }
+  \TYPE{normalized=\SetVal{s15.normalized}}
+  \SetSolveRealSet{ id = s16, ineq = {2x - 3 <= 5 and x > 0} }
+  \TYPE{normalized=\SetVal{s16.normalized}}
+  \SetSolveRealSet{ id = s17, ineq = {x < 1 or x >= 3} }
+  \TYPE{normalized=\SetVal{s17.normalized}}
+  \TYPE{integer-count=\SetVal{s17.integer-count}}
+  \SetSolveRealSet{ id = s18, ineq = {t^2 != 4}, var = t }
+  \TYPE{normalized=\SetVal{s18.normalized}}
+  \SetSolveRealSet{ id = s19, ineq = {x^2 >= 4}, domain = {[-3, 5)} }
+  \TYPE{normalized=\SetVal{s19.normalized}}
+  \TYPE{integer-sum=\SetVal{s19.integer-sum}}
 }
-\TEST{RealSet ray}{
-  \SetSolveRealSet{id=r3, expr={(-inf, 3]}, param=2}
-  \TYPE{\SetVal{r3.normalized}}
-  \TYPE{\SetVal{r3.kind}}
-  \TYPE{\SetVal{r3.is-bounded}}
-  \TYPE{\SetVal{r3.contains}}
+\TEST{realset-define}{
+  \SetDefineRealSet{ id = d1, expr = {[0, 2]} }
+  \SetSolveRealSet{ id = d1 }
+  \TYPE{normalized=\SetVal{d1.normalized}}
+  \TYPE{intervals=\SetVal{d1.intervals}}
+  \TYPE{kind=\SetVal{d1.kind}}
+}
+\TEST{realset-bad}{
+  \SetSetup{ on-error = warning }
+  \SetSolveRealSet{ id = b1, expr = {0, 5} }
+  \SetSolveRealSet{ id = b2, expr = {[0, 1, 2]} }
+  \SetSolveRealSet{ id = b3, ineq = {2x + 1} }
+  \SetSolveRealSet{ id = b4, ineq = {sin(x) > 0} }
+  \SetSolveRealSet{ id = b5, op = comp, sets = {[0, 4), [1, 2]} }
+  \SetSolveRealSet{ id = b6, ineq = {x > 1}, var = ab }
 }
 \END

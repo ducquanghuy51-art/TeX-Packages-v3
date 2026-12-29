@@ -1,0 +1,414 @@
+% \iffalse meta-comment
+% Part of fastset. Typeset through fastset.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Propositions}
+%
+% A proposition is a tree |{and}{A}{B}|, with |or|, |xor|, |imp|, |iff|,
+% |{not}{A}{}|, |{var}{p}{}| and |{const}{1}{}|. It is read with a list of
+% trees and a list of signs that wait. The strength falls from |not| over
+% |and|, |or| and |xor|, |imp| to |iff|.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Propositions}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastset>
+\seq_new:N \l_@@_pr_token_seq
+\seq_new:N \l_@@_pr_tree_seq
+\seq_new:N \l_@@_pr_sign_seq
+\seq_new:N \l_@@_pr_name_seq
+\seq_new:N \l_@@_pr_part_seq
+\tl_new:N \l_@@_pr_text_tl
+\tl_new:N \l_@@_pr_sign_tl
+\tl_new:N \l_@@_pr_a_tl
+\tl_new:N \l_@@_pr_b_tl
+\bool_new:N \l_@@_pr_want_bool
+\bool_new:N \l_@@_pr_letters_bool
+\cs_new_protected:Npn \@@_proposition:nN #1#2
+  {
+    \seq_clear:N \l_@@_pr_tree_seq
+    \seq_clear:N \l_@@_pr_sign_seq
+    \bool_set_true:N \l_@@_pr_want_bool
+    \tl_set:Nn \l_@@_pr_text_tl {#1}
+    \bool_if:NTF \l_@@_pr_letters_bool
+      {
+        \regex_extract_all:nnN
+          {
+            <\->|<=>|\->|=>|\b(?:and|or|not|xor|true|false)\b|[A-Za-z]|\S
+          }
+          {#1} \l_@@_pr_token_seq
+      }
+      {
+        \regex_extract_all:nnN { <\->|<=>|\->|=>|[A-Za-z]\w*|\S } {#1}
+          \l_@@_pr_token_seq
+      }
+    \seq_map_inline:Nn \l_@@_pr_token_seq
+      { \tc_object_if_ok:T { \@@_pr_token:e { \@@_pr_known:n {##1} } } }
+    \bool_if:NT \l_@@_pr_want_bool { \@@_pr_bad: }
+    \tc_object_if_ok:T { \@@_pr_reduce:n { 0 } }
+    \seq_if_empty:NF \l_@@_pr_sign_seq { \@@_pr_bad: }
+    \tc_object_if_ok:TF { \seq_get_left:NN \l_@@_pr_tree_seq #2 }
+      { \tl_set:Nn #2 { {const}{0}{} } }
+  }
+\cs_generate_variant:Nn \@@_proposition:nN { V , e }
+\cs_new_protected:Npn \@@_pr_bad:
+  { \tc_object_bad:Vn \l_@@_pr_text_tl { set-proposition } }
+%    \end{macrocode}
+%
+% Every sign has one name here.
+%    \begin{macrocode}
+\cs_new:Npn \@@_pr_known:n #1
+  {
+    \str_if_eq:nVTF {#1} \c_ampersand_str { and }
+      {
+        \str_case:nnF {#1}
+          {
+            { * } { and } { | } { or } { + } { or } { ! } { not }
+            { ^ } { xor } { -> } { imp } { => } { imp }
+            { <-> } { iff } { <=> } { iff } { true } { 1 } { false } { 0 }
+          }
+          { \str_if_eq:nVTF {#1} \c_tilde_str { not } {#1} }
+      }
+  }
+\cs_new_protected:Npn \@@_pr_token:n #1
+  {
+    \bool_if:NTF \l_@@_pr_want_bool
+      {
+        \str_case:nnF {#1}
+          {
+            { not } { \seq_put_right:Nn \l_@@_pr_sign_seq { not } }
+            { ( } { \seq_put_right:Nn \l_@@_pr_sign_seq { ( } }
+            { and } { \@@_pr_bad: } { or } { \@@_pr_bad: }
+            { xor } { \@@_pr_bad: } { imp } { \@@_pr_bad: }
+            { iff } { \@@_pr_bad: }
+            { 0 } { \@@_pr_tree:n { {const}{0}{} } }
+            { 1 } { \@@_pr_tree:n { {const}{1}{} } }
+          }
+          {
+            \regex_match:nnTF { \A [A-Za-z] } {#1}
+              { \@@_pr_tree:n { {var}{#1}{} } } { \@@_pr_bad: }
+          }
+      }
+      { \@@_pr_after:n {#1} }
+  }
+\cs_generate_variant:Nn \@@_pr_token:n { e }
+%    \end{macrocode}
+%
+% After a tree there is a sign, a closing bracket or, for letters, a bar
+% or a further factor.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_pr_after:n #1
+  {
+    \int_compare:nNnTF { \@@_pr_level:n {#1} } > { 0 }
+      { \@@_pr_push:nn {#1} { \@@_pr_level:n {#1} } }
+      {
+        \str_if_eq:nnTF {#1} { ) } { \@@_pr_close: }
+          {
+            \bool_if:NTF \l_@@_pr_letters_bool
+              {
+                \str_if_eq:nnTF {#1} { ' } { \@@_pr_deny: }
+                  { \@@_pr_push:nn { and } { 4 } \@@_pr_token:n {#1} }
+              }
+              { \@@_pr_bad: }
+          }
+      }
+  }
+\cs_new:Npn \@@_pr_level:n #1
+  {
+    \str_case:nnF {#1}
+      { { iff } {1} { imp } {2} { or } {3} { xor } {3} { and } {4} } { 0 }
+  }
+\cs_new_protected:Npn \@@_pr_push:nn #1#2
+  {
+    \@@_pr_reduce:n { #2 \str_if_eq:nnT {#1} { imp } { + 1 } }
+    \seq_put_right:Nn \l_@@_pr_sign_seq {#1}
+    \bool_set_true:N \l_@@_pr_want_bool
+  }
+%    \end{macrocode}
+%
+% A new tree takes the waiting |not| signs.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_pr_tree:n #1
+  {
+    \seq_put_right:Nn \l_@@_pr_tree_seq {#1}
+    \bool_set_false:N \l_@@_pr_want_bool
+    \@@_pr_nots:
+  }
+\cs_new_protected:Npn \@@_pr_nots:
+  {
+    \seq_get_right:NNT \l_@@_pr_sign_seq \l_@@_pr_sign_tl
+      {
+        \str_if_eq:VnT \l_@@_pr_sign_tl { not }
+          {
+            \seq_pop_right:NN \l_@@_pr_sign_seq \l_@@_pr_sign_tl
+            \@@_pr_deny:
+            \@@_pr_nots:
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_pr_deny:
+  {
+    \seq_pop_right:NN \l_@@_pr_tree_seq \l_@@_pr_a_tl
+    \seq_put_right:Ne \l_@@_pr_tree_seq { {not} { \l_@@_pr_a_tl } { } }
+  }
+\cs_new_protected:Npn \@@_pr_close:
+  {
+    \@@_pr_reduce:n { 0 }
+    \seq_pop_right:NNTF \l_@@_pr_sign_seq \l_@@_pr_sign_tl
+      { \@@_pr_nots: } { \@@_pr_bad: }
+  }
+%    \end{macrocode}
+%
+% Joins trees while the last sign is at least as strong as |#1|.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_pr_reduce:n #1
+  {
+    \seq_get_right:NNT \l_@@_pr_sign_seq \l_@@_pr_sign_tl
+      {
+        \int_compare:nNnF { \exp_args:NV \@@_pr_level:n \l_@@_pr_sign_tl }
+          < { \int_max:nn {#1} { 1 } }
+          { \@@_pr_join: \@@_pr_reduce:n {#1} }
+      }
+  }
+\cs_new_protected:Npn \@@_pr_join:
+  {
+    \seq_pop_right:NN \l_@@_pr_sign_seq \l_@@_pr_sign_tl
+    \seq_pop_right:NN \l_@@_pr_tree_seq \l_@@_pr_b_tl
+    \seq_pop_right:NN \l_@@_pr_tree_seq \l_@@_pr_a_tl
+    \seq_put_right:Ne \l_@@_pr_tree_seq
+      { { \l_@@_pr_sign_tl } { \l_@@_pr_a_tl } { \l_@@_pr_b_tl } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Text}
+%    \begin{macrocode}
+\cs_new:Npn \@@_pr_text:n #1 { \@@_pr_text:nnn #1 }
+\cs_generate_variant:Nn \@@_pr_text:n { V , e }
+\cs_new:Npn \@@_pr_text:nnn #1#2#3
+  {
+    \str_case:nnF {#1}
+      {
+        { var } {#2} { const } {#2}
+        { not } { ! \@@_pr_inner:nn { } {#2} }
+      }
+      {
+        \@@_pr_inner:nn {#1} {#2} ~ \@@_pr_sign:n {#1} ~
+        \@@_pr_inner:nn { } {#3}
+      }
+  }
+\cs_new:Npn \@@_pr_sign:n #1
+  {
+    \str_case:nn {#1}
+      {
+        { and } { \c_ampersand_str } { or } { | } { xor } { xor }
+        { imp } { -> } { iff } { <-> }
+      }
+  }
+%    \end{macrocode}
+%
+% A part gets brackets if it has a sign, but |p & q & r| does not.
+%    \begin{macrocode}
+\cs_new:Npn \@@_pr_inner:nn #1#2
+  {
+    \bool_lazy_or:nnTF
+      { \int_compare_p:nNn { \@@_pr_level:e { \tl_head:n {#2} } } = { 0 } }
+      {
+        \bool_lazy_and_p:nn { \str_if_eq_p:ee {#1} { \tl_head:n {#2} } }
+          {
+            \bool_lazy_or_p:nn { \str_if_eq_p:nn {#1} { and } }
+              { \str_if_eq_p:nn {#1} { or } }
+          }
+      }
+      { \@@_pr_text:n {#2} } { ( \@@_pr_text:n {#2} ) }
+  }
+\cs_generate_variant:Nn \@@_pr_level:n { e }
+%    \end{macrocode}
+%
+% \subsection{Names and parts}
+% The letters of |#1| that the list does not have yet.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_pr_names:n #1 { \@@_pr_names:nnn #1 }
+\cs_generate_variant:Nn \@@_pr_names:n { V }
+\cs_new_protected:Npn \@@_pr_names:nnn #1#2#3
+  {
+    \str_case:nnF {#1}
+      {
+        { const } { }
+        { var }
+          {
+            \seq_if_in:NnF \l_@@_pr_name_seq {#2}
+              { \seq_put_right:Nn \l_@@_pr_name_seq {#2} }
+          }
+        { not } { \@@_pr_names:nnn #2 }
+      }
+      { \@@_pr_names:nnn #2 \@@_pr_names:nnn #3 }
+  }
+%    \end{macrocode}
+%
+% The compound parts, the inner ones first.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_pr_parts:n #1
+  {
+    \@@_pr_parts:nnn #1
+    \bool_lazy_or:nnF { \str_if_eq_p:ee { \tl_head:n {#1} } { var } }
+      { \str_if_eq_p:ee { \tl_head:n {#1} } { const } }
+      {
+        \seq_if_in:NnF \l_@@_pr_part_seq {#1}
+          { \seq_put_right:Nn \l_@@_pr_part_seq {#1} }
+      }
+  }
+\cs_generate_variant:Nn \@@_pr_parts:n { V }
+\cs_new_protected:Npn \@@_pr_parts:nnn #1#2#3
+  {
+    \str_case:nnF {#1}
+      { { var } { } { const } { } { not } { \@@_pr_parts:n {#2} } }
+      { \@@_pr_parts:n {#2} \@@_pr_parts:n {#3} }
+  }
+%    \end{macrocode}
+%
+% \subsection{Moving the signs inwards}
+% |#1| is |1| for the opposite. The signs |not| stay only at letters.
+%    \begin{macrocode}
+\cs_new:Npn \@@_pr_turn:nn #1#2 { \@@_pr_turn:nnnn {#1} #2 }
+\cs_generate_variant:Nn \@@_pr_turn:nn { nV }
+\cs_new:Npn \@@_pr_turn:nnnn #1#2#3#4
+  {
+    \str_case:nn {#2}
+      {
+        { var }
+          {
+            \str_if_eq:nnTF {#1} { 1 }
+              { {not}{{var}{#3}{}}{} } { {var}{#3}{} }
+          }
+        { const }
+          {
+            {const}
+            { \str_if_eq:nnTF {#1} { 1 } { \int_eval:n { 1 - #3 } } {#3} } { }
+          }
+        { not } { \exp_args:Ne \@@_pr_turn:nn { \int_eval:n { 1 - #1 } } {#3} }
+        { and } { \@@_pr_turned:nnnnn { or } { and } {#1} {#3} {#4} }
+        { or } { \@@_pr_turned:nnnnn { and } { or } {#1} {#3} {#4} }
+        { imp }
+          {
+            \str_if_eq:nnTF {#1} { 1 }
+              {
+                {and} { \@@_pr_turn:nn { 0 } {#3} }
+                { \@@_pr_turn:nn { 1 } {#4} }
+              }
+              { \@@_pr_kept:nnn { imp } {#3} {#4} }
+          }
+        { iff }
+          {
+            \str_if_eq:nnTF {#1} { 1 } { \@@_pr_kept:nnn { xor } }
+              { \@@_pr_kept:nnn { iff } } {#3} {#4}
+          }
+        { xor }
+          {
+            \str_if_eq:nnTF {#1} { 1 } { \@@_pr_kept:nnn { iff } }
+              { \@@_pr_kept:nnn { xor } } {#3} {#4}
+          }
+      }
+  }
+\cs_new:Npn \@@_pr_turned:nnnnn #1#2#3#4#5
+  {
+    { \str_if_eq:nnTF {#3} { 1 } {#1} {#2} }
+    { \@@_pr_turn:nn {#3} {#4} } { \@@_pr_turn:nn {#3} {#5} }
+  }
+\cs_new:Npn \@@_pr_kept:nnn #1#2#3
+  { {#1} { \@@_pr_turn:nn { 0 } {#2} } { \@@_pr_turn:nn { 0 } {#3} } }
+%    \end{macrocode}
+%
+% \subsection{Tables of truth}
+% A column is a text of |0| and |1|; the first letter changes slowest and
+% false comes first.
+%    \begin{macrocode}
+\int_new:N \l_@@_pr_row_int
+\cs_new_protected:Npn \@@_pr_rows:
+  {
+    \int_set:Nn \l_@@_pr_row_int
+      { \int_from_bin:e { 1 \prg_replicate:nn { \@@_pr_count: } { 0 } } }
+  }
+\cs_generate_variant:Nn \int_from_bin:n { e }
+\cs_new:Npn \@@_pr_count: { \seq_count:N \l_@@_pr_name_seq }
+\cs_new:Npn \@@_pr_column:n #1 { \@@_pr_column:nnn #1 }
+\cs_generate_variant:Nn \@@_pr_column:n { V }
+\cs_new:Npn \@@_pr_column:nnn #1#2#3
+  {
+    \str_case:nnF {#1}
+      {
+        { const } { \prg_replicate:nn { \l_@@_pr_row_int } {#2} }
+        { var }
+          {
+            \exp_args:Ne \@@_pr_letter:n
+              { \int_eval:n { 0 \@@_pr_place:n {#2} } }
+          }
+        { not }
+          {
+            \exp_args:Ne \str_map_function:nN { \@@_pr_column:n {#2} }
+              \@@_pr_other:n
+          }
+      }
+      {
+        \exp_args:Nnee \@@_pr_zip:nnn {#1} { \@@_pr_column:n {#2} }
+          { \@@_pr_column:n {#3} }
+      }
+  }
+\cs_new:Npn \@@_pr_other:n #1 { \int_eval:n { 1 - #1 } }
+%    \end{macrocode}
+%
+% The place of a letter among the names.
+%    \begin{macrocode}
+\cs_new:Npn \@@_pr_place:n #1
+  { \int_step_tokens:nn { \@@_pr_count: } { \@@_pr_place:nn {#1} } }
+\cs_new:Npn \@@_pr_place:nn #1#2
+  { \str_if_eq:eeT { \seq_item:Nn \l_@@_pr_name_seq {#2} } {#1} { + #2 } }
+\cs_new:Npn \@@_pr_letter:n #1
+  { \int_step_tokens:nnn { 0 } { \l_@@_pr_row_int - 1 } { \@@_pr_bit:nn {#1} } }
+\cs_new:Npn \@@_pr_bit:nn #1#2
+  { \str_item:en { \@@_binary:nn {#2} { \@@_pr_count: } } {#1} }
+\cs_generate_variant:Nn \str_item:nn { e }
+\cs_new:Npn \@@_pr_zip:nnn #1#2#3
+  {
+    \str_if_empty:nF {#2}
+      {
+        \exp_args:Nnee \@@_pr_two:nnn {#1} { \str_head:n {#2} }
+          { \str_head:n {#3} }
+        \exp_args:Nnee \@@_pr_zip:nnn {#1} { \str_tail:n {#2} }
+          { \str_tail:n {#3} }
+      }
+  }
+\cs_new:Npn \@@_pr_two:nnn #1#2#3
+  {
+    \str_case:nn {#1}
+      {
+        { and } { \int_min:nn {#2} {#3} } { or } { \int_max:nn {#2} {#3} }
+        { imp } { \int_max:nn { 1 - #2 } {#3} }
+        { iff } { \str_if_eq:nnTF {#2} {#3} { 1 } { 0 } }
+        { xor } { \str_if_eq:nnTF {#2} {#3} { 0 } { 1 } }
+      }
+  }
+%    \end{macrocode}
+%
+% The rows of the column |#1| with the digit |#2|.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_pr_cells:nnN #1#2#3
+  {
+    \seq_clear:N #3
+    \int_step_inline:nn { \l_@@_pr_row_int }
+      {
+        \str_if_eq:eeT { \str_item:nn {#1} {##1} } {#2}
+          { \seq_put_right:Ne #3 { \int_eval:n { ##1 - 1 } } }
+      }
+  }
+\cs_generate_variant:Nn \@@_pr_cells:nnN { V }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

@@ -1,54 +1,157 @@
-name      = "fastset"
-prefix    = "Set"
-meaning   = "Tập hợp hữu hạn, tập con của R, biểu đồ Venn, logic mệnh đề và bìa Karnaugh"
-draw      = true
-tolerance = 1e-9
+name        = "fastset"
+prefix      = "Set"
+meaning     = "Tập hợp hữu hạn, tập con của R, quan hệ, biểu đồ Ven, mệnh đề logic và bìa Karnaugh"
+draw        = true
+shared      = ["common", "list", "sets", "poly", "roots", "real", "ends", "statement", "formula", "cover", "quantifier"]
+shared-draw = ["common"]
+tolerance   = 1e-9
 
 [objects.Finite]
 module  = "finite"
-meaning = "Một hoặc hai tập hữu hạn và các phép toán tập hợp"
-input   = ["sets!", "universe-set", "op"]
-solve   = { keys = [], fields = { elements = "list<text>", size = "int", is-empty = "bool", is-subset = "bool", pairs = "list<text>", power-count = "int" } }
-draw    = { keys = [], reads = ["elements", "size", "power-count"] }
+meaning = "Tập hữu hạn: viết phần tử, cho bằng quy tắc, phép toán, các tập con"
+own     = ["elements", "rule", "domain", "sets", "where", "universe", "powerset-of", "sizes", "contains", "avoids", "lower-set", "upper-set", "expr"]
+input   = ["elements", "rule", "domain", "op", "sets", "where", "universe", "powerset-of", "sizes", "contains", "avoids", "proper-only", "lower-set", "upper-set", "open-ends", "expr", "sort"]
+solve   = { keys = [], fields = { elements = "list<text>", size = "int", subsets = "list<text>", power-count = "int", is-empty = "bool", sum = "real", min = "real", max = "real", groups = "text", steps = "text" } }
+draw    = { keys = ["view", "labels", "fill"], reads = ["elements", "size"] }
 limits  = {}
 uses    = []
-order_example = { sets = "{A={1,2}, B={2,3}}", op = "union" }
+order_example = { op = "union", sets = "{{1, 2}, {2, 3}}" }
+
+[objects.Finite.choices]
+op = ["union", "inter", "diff", "symdiff", "cartesian", "comp"]
+view = ["list", "hasse", "grid"]
+open-ends = ["none", "lower", "upper", "both"]
+sort = ["none", "ascending", "descending"]
+
+[objects.Finite.forms]
+elements = "elements ; sort, universe"
+rule = "rule, domain ; sort"
+operation = "op, sets ; where, universe, sort"
+powerset = "powerset-of ; sizes, contains, avoids, proper-only"
+between = "lower-set, upper-set ; sizes, open-ends"
+expression = "expr ; universe, sort"
+
+[objects.Relation]
+module  = "relation"
+meaning = "Quan hệ giữa hai tập, hoặc quan hệ trên một tập"
+own     = ["sets", "pairs", "base-set", "rule"]
+input   = ["sets", "pairs", "base-set", "rule"]
+solve   = { keys = [], fields = { is-equal = "bool", is-subset = "bool", is-superset = "bool", is-disjoint = "bool", is-reflexive = "bool", is-symmetric = "bool", is-transitive = "bool", is-proper-subset = "bool", is-antisymmetric = "bool", is-equivalence = "bool", is-partial-order = "bool", pairs = "list<text>", size = "int", steps = "text" } }
+draw    = { keys = ["labels", "fill"], reads = ["pairs"] }
+limits  = {}
+uses    = []
+order_example = { sets = "{{1, 2, 4}}", rule = "{a | b}" }
+
+[objects.Relation.forms]
+rule = "sets, rule"
+pairs = "pairs, base-set"
+compare = "sets"
 
 [objects.RealSet]
 module  = "realset"
-meaning = "Một khoảng, đoạn hoặc nửa khoảng của R"
-input   = ["expr!", "param"]
-solve   = { keys = [], fields = { normalized = "text", kind = "text", lower = "rat", upper = "rat", is-empty = "bool", is-bounded = "bool", contains = "bool" } }
-draw    = { keys = [], reads = ["kind"] }
+meaning = "Tập con của tập số thực: khoảng, hợp, giao, tập nghiệm"
+own     = ["expr", "ineq", "domain", "sets", "at"]
+input   = ["expr", "ineq", "var", "domain", "op", "sets", "at"]
+solve   = { keys = [], fields = { normalized = "text", intervals = "list<text>", kind = "text", lower = "real", upper = "real", length = "real", is-empty = "bool", is-bounded = "bool", contains = "bool", integers = "list<int>", integer-count = "int", integer-sum = "int", min-integer = "int", max-integer = "int", interval-count = "int", is-all-reals = "bool", steps = "text" } }
+draw    = { keys = ["with", "outside", "labels", "window"], reads = ["normalized"] }
 limits  = {}
 uses    = []
-order_example = { expr = "{[0, 2]}" }
+order_example = { expr = "{[0, 2]}", at = "1" }
+
+[objects.RealSet.choices]
+op = ["union", "inter", "diff", "comp"]
+outside = ["none", "hatch"]
+
+[objects.RealSet.forms]
+expression = "expr ; at"
+inequality = "ineq ; var, domain, at"
+operation = "op, sets ; at"
+
+[objects.Condition]
+module  = "condition"
+meaning = "Điều kiện của tham số để các tập có quan hệ cho trước"
+by      = "kind"
+own     = ["sets", "param", "value", "count", "domain"]
+input   = ["kind", "sets", "param", "op", "value", "count", "domain"]
+solve   = { keys = [], fields = { condition = "text", intervals = "list<text>", integers = "list<int>", integer-count = "int", steps = "text" } }
+limits  = {}
+uses    = []
+order_example = { kind = "subset", sets = "{[m, m+1], [0, 5]}", param = "m" }
+
+[objects.Condition.choices]
+kind = ["subset", "disjoint", "nonempty", "equal", "meets", "interval", "length", "integer-count"]
+op = ["inter", "union"]
+
+[objects.Condition.forms]
+subset = "sets, param ; domain"
+disjoint = "sets, param ; domain"
+nonempty = "sets, param ; domain"
+equal = "sets, param ; domain"
+meets = "sets, param ; domain"
+interval = "sets, param ; op, domain"
+length = "sets, param, value ; op, domain"
+integer-count = "sets, param, count ; op, domain"
 
 [objects.Venn]
 module  = "venn"
-meaning = "Biểu đồ Venn và đếm phần tử 2-3 tập hợp"
-input   = ["sets!", "universe"]
-solve   = { keys = [], fields = { universe = "int", union = "int", neither = "int", regions = "list<int>" } }
-draw    = { keys = [], reads = ["universe", "neither", "regions"] }
+meaning = "Đếm bằng biểu đồ Ven, 2 hoặc 3 tập"
+own     = ["counts", "universe", "sets"]
+input   = ["counts", "sets", "universe", "exact"]
+solve   = { keys = [], fields = { universe = "int", union = "int", neither = "int", regions = "list<int>", min-inter = "int", max-inter = "int", at-least = "list<int>", exactly = "list<int>", min-union = "int", max-union = "int", min-neither = "int", max-neither = "int", steps = "text" } }
+draw    = { keys = ["highlight", "fill", "show-values", "labels"], reads = ["universe", "neither", "regions"] }
 limits  = {}
 uses    = []
-order_example = { sets = "{A:10, B:8, A&B:3}", universe = "20" }
+order_example = { counts = "{A:10, B:8, A&B:3}", universe = "20" }
+
+[objects.Venn.forms]
+counts = "counts ; universe, exact"
+sets = "sets ; universe"
+
+[objects.Hierarchy]
+module  = "hierarchy"
+meaning = "Sơ đồ bao hàm N, Z, Q, R"
+own     = ["samples"]
+input   = ["samples!"]
+solve   = { keys = [], fields = { smallest = "list<text>" } }
+draw    = { keys = [], reads = ["smallest"] }
+limits  = {}
+uses    = []
+order_example = { samples = "{0, -3, 1/2}" }
 
 [objects.Logic]
 module  = "logic"
-meaning = "Mệnh đề logic, biến đổi tương đương, lượng từ và điều kiện"
-input   = ["expr!", "vars"]
-solve   = { keys = [], fields = { result = "text", is-tautology = "bool", is-contradiction = "bool", is-equiv = "bool", truth-values = "list<bool>" } }
+meaning = "Mệnh đề, so sánh hai mệnh đề, suy luận, lượng từ và điều kiện"
+own     = ["expr", "vars", "left", "right", "premises", "conclusion", "domain"]
+input   = ["expr", "vars", "form-of", "left", "right", "premises", "conclusion", "quantifier", "var", "domain"]
+solve   = { keys = [], fields = { result = "text", is-tautology = "bool", is-contradiction = "bool", is-equiv = "bool", is-valid = "bool", is-necessary = "bool", is-sufficient = "bool", truth-values = "list<bool>", negation = "text", counterexample = "text", subexpressions = "list<text>", true-count = "int", cnf = "text", dnf = "text", witness = "text", condition-kind = "text", reverse-counterexample = "text", steps = "text" } }
+draw    = { keys = ["view", "labels"], reads = ["subexpressions"] }
 limits  = {}
 uses    = []
-order_example = { expr = "p & q", vars = "{p, q}" }
+order_example = { expr = "{p & q}", vars = "{p, q}" }
+
+[objects.Logic.choices]
+form-of = ["simplified", "negation", "de-morgan", "cnf", "dnf", "converse", "contrapositive", "inverse"]
+quantifier = ["forall", "exists"]
+view = ["truth-table"]
+
+[objects.Logic.forms]
+quantifier = "quantifier, domain, expr ; var"
+condition = "left, right, domain ; var"
+compare = "left, right ; vars"
+inference = "premises, conclusion ; vars"
+expression = "expr ; vars, form-of"
 
 [objects.Karnaugh]
 module  = "karnaugh"
-meaning = "Rút gọn hàm Boole bằng bìa Karnaugh (2-4 biến)"
-input   = ["minterms!", "vars"]
-solve   = { keys = [], fields = { simplified = "text", implicants = "list<text>", literal-count = "int" } }
-draw    = { keys = [], reads = ["minterms", "simplified"] }
+meaning = "Rút gọn hàm Boole bằng bìa Karnaugh"
+own     = ["minterms", "expr", "vars"]
+input   = ["minterms", "expr", "vars"]
+solve   = { keys = [], fields = { simplified = "text", implicants = "list<text>", literal-count = "int", minterms = "list<int>", maxterms = "list<int>", groups = "text", product-of-sums = "text", steps = "text" } }
+draw    = { keys = ["highlight", "labels"], reads = ["minterms", "simplified"] }
 limits  = {}
 uses    = []
 order_example = { minterms = "{0, 1, 2}", vars = "{a, b}" }
+
+[objects.Karnaugh.forms]
+minterms = "minterms ; vars"
+expression = "expr ; vars"

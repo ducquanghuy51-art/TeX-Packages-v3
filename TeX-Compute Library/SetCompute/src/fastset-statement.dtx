@@ -1,0 +1,372 @@
+% \iffalse meta-comment
+% Part of fastset. Typeset through fastset.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Statements}
+%
+% A statement such as |x^2 >= 4 and x < 5| is a list of cases, and a case is a
+% list of comparisons |{left}{sign}{right}| that hold together. The truth can
+% change only at a zero of the difference of two sides or of its denominator.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Statements}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastset>
+\tl_new:N \l_@@_st_tl
+\tl_new:N \l_@@_st_words_tl
+\tl_new:N \l_@@_st_case_tl
+\tl_new:N \l_@@_st_case_words_tl
+\tl_new:N \l_@@_st_left_tl
+\tl_new:N \l_@@_st_right_tl
+\tl_new:N \l_@@_st_names_tl
+\tl_new:N \l_@@_st_letters_tl
+\tl_new:N \l_@@_st_text_tl
+\seq_new:N \l_@@_st_case_seq
+\seq_new:N \l_@@_st_atom_seq
+\seq_new:N \l_@@_st_side_seq
+\seq_new:N \l_@@_st_piece_seq
+\int_new:N \l_@@_st_int
+%    \end{macrocode}
+%
+% The statement |#1| in the letters |#2|. The parts are left in |st_tl|,
+% the same as text in |st_words_tl|.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_statement:nn #1#2
+  {
+    \tl_clear:N \l_@@_st_tl
+    \tl_clear:N \l_@@_st_words_tl
+    \tl_set:Nn \l_@@_st_letters_tl {#2}
+    \tl_set:Ne \l_@@_st_text_tl { \tl_to_str:n {#1} }
+    \regex_replace_all:nnN { \\leq? \s* } { <= } \l_@@_st_text_tl
+    \regex_replace_all:nnN { \\geq? \s* } { >= } \l_@@_st_text_tl
+    \regex_replace_all:nnN { \\neq? \s* } { != } \l_@@_st_text_tl
+    \regex_replace_all:nnN { \s+ or \s+ } { ; } \l_@@_st_text_tl
+    \regex_replace_all:nnN { \s+ and \s+ } { , } \l_@@_st_text_tl
+    \@@_split:VnN \l_@@_st_text_tl { ; } \l_@@_st_case_seq
+    \seq_if_empty:NT \l_@@_st_case_seq
+      { \tc_object_bad:nn {#1} { set-statement } }
+    \seq_map_inline:Nn \l_@@_st_case_seq { \@@_st_case:n {##1} }
+  }
+\cs_generate_variant:Nn \@@_statement:nn { VV , Vn }
+\cs_new_protected:Npn \@@_st_case:n #1
+  {
+    \tl_clear:N \l_@@_st_case_tl
+    \tl_clear:N \l_@@_st_case_words_tl
+    \@@_split:nnN {#1} { , } \l_@@_st_atom_seq
+    \seq_map_inline:Nn \l_@@_st_atom_seq { \@@_st_chain:n {##1} }
+    \tl_put_right:Ne \l_@@_st_tl { { \exp_not:V \l_@@_st_case_tl } }
+    \tl_put_right:Ne \l_@@_st_words_tl { { \exp_not:V \l_@@_st_case_words_tl } }
+  }
+%    \end{macrocode}
+%
+% A bar is a sign if it is alone, and two bars are an absolute value.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_st_chain:n #1
+  {
+    \int_zero:N \l_@@_st_int
+    \str_map_inline:nn {#1}
+      { \str_if_eq:nnT {##1} { | } { \int_incr:N \l_@@_st_int } }
+    \int_compare:nNnTF \l_@@_st_int = { 1 }
+      { \regex_split:nnN { (\|) } {#1} \l_@@_st_side_seq }
+      { \regex_split:nnN { (<=|>=|!=|<|>|=) } {#1} \l_@@_st_side_seq }
+    \int_compare:nNnTF { \seq_count:N \l_@@_st_side_seq } < { 3 }
+      { \tc_object_bad:nn {#1} { set-statement } }
+      {
+        \int_step_inline:nnnn { 1 } { 2 }
+          { \seq_count:N \l_@@_st_side_seq - 2 }
+          {
+            \tc_object_if_ok:T
+              {
+                \@@_st_atom:eee { \seq_item:Nn \l_@@_st_side_seq {##1} }
+                  { \seq_item:Nn \l_@@_st_side_seq { ##1 + 1 } }
+                  { \seq_item:Nn \l_@@_st_side_seq { ##1 + 2 } }
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_st_atom:nnn #1#2#3
+  {
+    \@@_st_side:nN {#1} \l_@@_st_left_tl
+    \@@_st_side:nN {#3} \l_@@_st_right_tl
+    \tl_put_right:Ne \l_@@_st_case_tl
+      {
+        {
+          { \exp_not:V \l_@@_st_left_tl } {#2}
+          { \exp_not:V \l_@@_st_right_tl }
+        }
+      }
+    \tl_put_right:Ne \l_@@_st_case_words_tl
+      { { { \tl_trim_spaces:n {#1} } {#2} { \tl_trim_spaces:n {#3} } } }
+  }
+\cs_generate_variant:Nn \@@_st_atom:nnn { eee }
+\cs_new_protected:Npn \@@_st_side:nN #1#2
+  {
+    \tl_set:Nn \l_@@_part_tl {#1}
+    \regex_replace_all:nnN { \| ([^\|]+) \| } { abs\(\1\) } \l_@@_part_tl
+    \@@_formula:VN \l_@@_part_tl #2
+  }
+%    \end{macrocode}
+%
+% A formula in the letters |\l_@@_st_letters_tl|.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_formula:nN #1#2
+  {
+    \tc_tree_read:nN {#1} #2
+    \tl_if_empty:NTF #2
+      { \tc_object_bad:nn {#1} { set-statement } }
+      {
+        \tl_set:Ne #2 { \exp_args:NV \tc_tree_simplify:n #2 }
+        \tl_set:Ne \l_@@_st_names_tl { \tl_to_str:V #2 }
+        \clist_map_inline:Nn \l_@@_st_letters_tl
+          {
+            \exp_args:NNe \tl_remove_all:Nn \l_@@_st_names_tl
+              { \tl_to_str:n { {v} {##1} } }
+          }
+        \str_if_in:NnT \l_@@_st_names_tl { {v} }
+          { \tc_object_bad:nn {#1} { set-letters } }
+      }
+    \tc_object_if_ok:F { \tl_set:Nn #2 { {n}{0}{1} } }
+  }
+\cs_generate_variant:Nn \@@_formula:nN { V , e }
+%    \end{macrocode}
+%
+% \subsection{Truth}
+% Puts the tree |#2| in place of a letter in every side.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_st_fill:Nnn #1#2#3
+  { \tl_set:Ne #1 { \tl_map_tokens:Nn #1 { \@@_st_fill_case:nnn {#2} {#3} } } }
+\cs_generate_variant:Nn \@@_st_fill:Nnn { NV , Nne }
+\cs_new:Npn \@@_st_fill_case:nnn #1#2#3
+  { { \tl_map_tokens:nn {#3} { \@@_st_fill_atom:nnn {#1} {#2} } } }
+\cs_new:Npn \@@_st_fill_atom:nnn #1#2#3 { \@@_st_fill:nnnnn {#1} {#2} #3 }
+\cs_new:Npn \@@_st_fill:nnnnn #1#2#3#4#5
+  {
+    {
+      { \tc_tree_subst:nnn {#3} {#1} {#2} } {#4}
+      { \tc_tree_subst:nnn {#5} {#1} {#2} }
+    }
+  }
+%    \end{macrocode}
+%
+% Whether the statement |#1| in the letter |U| holds at the decimal |#2|.
+%    \begin{macrocode}
+\prg_new_conditional:Npnn \@@_if_holds:nn #1#2 { p , T , F , TF }
+  {
+    \str_if_eq:eeTF { \tl_map_tokens:nn {#1} { \@@_case_holds:nn {#2} } } { }
+      { \prg_return_false: } { \prg_return_true: }
+  }
+\prg_generate_conditional_variant:Nnn \@@_if_holds:nn { V }
+  { p , T , F , TF }
+\cs_new:Npn \@@_case_holds:nn #1#2
+  {
+    \str_if_eq:eeT { \tl_map_tokens:nn {#2} { \@@_atom_fails:nn {#1} } } { }
+      { x }
+  }
+\cs_new:Npn \@@_atom_fails:nn #1#2 { \@@_atom_fails:nnnn {#1} #2 }
+\cs_new:Npn \@@_atom_fails:nnnn #1#2#3#4
+  {
+    \exp_args:Nee \@@_atom_check:nnn { \@@_side_value:nn {#2} {#1} }
+      { \@@_side_value:nn {#4} {#1} } {#3}
+  }
+%    \end{macrocode}
+%
+% A value beyond $10^{12}$ is a division by zero within rounding.
+%    \begin{macrocode}
+\cs_new:Npn \@@_side_value:nn #1#2
+  {
+    \exp_args:Ne \@@_side_value:n
+      { \fp_to_tl:n { \tc_tree_fp:nnn {#1} { U } {#2} } }
+  }
+\cs_new:Npn \@@_side_value:n #1
+  {
+    \@@_if_endless:nTF {#1} { nan }
+      { \fp_compare:nNnTF { abs(#1) } > { 1e12 } { nan } {#1} }
+  }
+\cs_new:Npn \@@_atom_check:nnn #1#2#3
+  {
+    \bool_lazy_or:nnTF
+      { \str_if_eq_p:nn {#1} { nan } } { \str_if_eq_p:nn {#2} { nan } } { x }
+      {
+        \str_if_eq:nnTF {#3} { | } { \@@_divides:nn {#1} {#2} }
+          {
+            \@@_if_close:nnTF {#1} {#2}
+              { \str_case:nnF {#3} { { <= } { } { >= } { } { = } { } } { x } }
+              {
+                \fp_compare:nNnTF {#1} < {#2}
+                  {
+                    \str_case:nnF {#3}
+                      { { <= } { } { < } { } { != } { } } { x }
+                  }
+                  {
+                    \str_case:nnF {#3}
+                      { { >= } { } { > } { } { != } { } } { x }
+                  }
+              }
+          }
+      }
+  }
+\cs_new:Npn \@@_divides:nn #1#2
+  {
+    \fp_compare:nNnTF {#1} = { 0 }
+      { \fp_compare:nNnF {#2} = { 0 } { x } }
+      {
+        \@@_if_close:eeF { \fp_eval:n { #2 / (#1) } }
+          { \fp_eval:n { round( #2 / (#1) ) } } { x }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Where the truth can change}
+%    \begin{macrocode}
+\seq_new:N \l_@@_turn_seq
+\seq_new:N \l_@@_turn_gap_seq
+\seq_new:N \l_@@_turn_new_seq
+\tl_new:N \l_@@_turn_up_tl
+\tl_new:N \l_@@_turn_low_tl
+\cs_new_protected:Npn \@@_turning:n #1
+  { \tl_map_inline:nn {#1} { \tl_map_inline:nn {##1} { \@@_turn:nnn ####1 } } }
+\cs_generate_variant:Nn \@@_turning:n { V }
+\cs_new_protected:Npn \@@_turn:nnn #1#2#3
+  {
+    \seq_set_eq:NN \l_@@_turn_seq \l_@@_point_seq
+    \seq_clear:N \l_@@_point_seq
+    \exp_args:Ne \@@_turn:n { \tc_tree_sub:nn {#1} {#3} }
+    \seq_map_inline:Nn \l_@@_turn_seq { \@@_point_add:n {##1} }
+  }
+\cs_new_protected:Npn \@@_turn:n #1
+  {
+    \@@_turn_walk:nnn #1
+    \@@_turn_roots:n {#1}
+  }
+%    \end{macrocode}
+%
+% The zeros inside an absolute value come first.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_turn_walk:nnn #1#2#3
+  {
+    \str_case:nn {#1}
+      {
+        { a } { \@@_turn_walk:nnn #2 \@@_turn_walk:nnn #3 }
+        { m } { \@@_turn_walk:nnn #2 \@@_turn_walk:nnn #3 }
+        { d } { \@@_turn_walk:nnn #2 \@@_turn_walk:nnn #3 }
+        { p } { \@@_turn_walk:nnn #2 }
+        { f }
+          {
+            \@@_turn_walk:nnn #3
+            \str_if_eq:nnT {#2} { abs } { \@@_turn_roots:n {#3} }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_turn_roots:n #1
+  {
+    \seq_clear:N \l_@@_turn_gap_seq
+    \str_if_in:nnTF {#1} { {f} {abs} }
+      {
+        \tl_set:Nn \l_@@_last_tl { {x}{-inf}{ } }
+        \seq_map_inline:Nn \l_@@_point_seq
+          { \@@_turn_gap:n {##1} \tl_set:Nn \l_@@_last_tl {##1} }
+        \@@_turn_gap:n { {x}{inf}{ } }
+      }
+      { \seq_put_right:Nn \l_@@_turn_gap_seq { 0 } }
+    \seq_clear:N \l_@@_turn_new_seq
+    \seq_map_inline:Nn \l_@@_turn_gap_seq
+      {
+        \tl_set:Nn \l_@@_rf_at_tl {##1}
+        \@@_rf_set:nNN {#1} \l_@@_turn_up_tl \l_@@_turn_low_tl
+        \tl_if_empty:NTF \l_@@_turn_low_tl
+          {
+            \tc_object_bad:Vn \l_@@_st_text_tl { set-statement }
+            \seq_map_break:
+          }
+          {
+            \@@_roots:V \l_@@_turn_up_tl
+            \seq_concat:NNN \l_@@_turn_new_seq \l_@@_turn_new_seq
+              \l_@@_ro_root_seq
+            \@@_roots:V \l_@@_turn_low_tl
+            \seq_concat:NNN \l_@@_turn_new_seq \l_@@_turn_new_seq
+              \l_@@_ro_root_seq
+          }
+      }
+    \seq_map_inline:Nn \l_@@_turn_new_seq { \@@_point_add:n {##1} }
+  }
+\cs_new_protected:Npn \@@_turn_gap:n #1
+  {
+    \seq_put_right:Ne \l_@@_turn_gap_seq
+      { \exp_args:NV \@@_between:nn \l_@@_last_tl {#1} }
+  }
+%    \end{macrocode}
+%
+% \subsection{Solving}
+% The numbers of the set |#3| where the statement |#1| in the letter |#2|
+% holds; |#4| gets them.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_solve_statement:nnnN #1#2#3#4
+  {
+    \@@_statement:nn {#1} {#2}
+    \tc_object_if_ok:TF
+      {
+        \@@_st_fill:Nnn \l_@@_st_tl {#2} { {v}{U}{ } }
+        \seq_clear:N \l_@@_point_seq
+        \@@_turning:V \l_@@_st_tl
+        \@@_point_ends:n {#3}
+        \cs_set_protected:Npn \@@_scan_test:n ##1
+          {
+            \bool_set:Nn \l_@@_true_bool
+              {
+                \bool_lazy_and_p:nn { \@@_if_in_p:nn {#3} {##1} }
+                  { \@@_if_holds_p:Vn \l_@@_st_tl {##1} }
+              }
+          }
+        \tc_object_if_ok:TF { \@@_scan:N #4 } { \tl_clear:N #4 }
+      }
+      { \tl_clear:N #4 }
+  }
+\cs_generate_variant:Nn \@@_solve_statement:nnnN { VVV }
+%    \end{macrocode}
+%
+% \subsection{The opposite statement}
+%    \begin{macrocode}
+\cs_new:Npn \@@_deny:n #1
+  {
+    \int_compare:nNnTF { \tl_count:n {#1} } = { 1 }
+      { \exp_args:Ne \@@_deny_case:n { \tl_head:n {#1} } }
+      {
+        \exp_args:Ne \@@_deny_group:n { \tl_head:n {#1} }
+        \exp_args:Ne \tl_map_function:nN { \tl_tail:n {#1} } \@@_deny_more:n
+      }
+  }
+\cs_generate_variant:Nn \@@_deny:n { V }
+\cs_new:Npn \@@_deny_more:n #1 { ~ and ~ \@@_deny_group:n {#1} }
+\cs_new:Npn \@@_deny_group:n #1
+  {
+    \int_compare:nNnTF { \tl_count:n {#1} } = { 1 }
+      { \@@_deny_case:n {#1} } { ( \@@_deny_case:n {#1} ) }
+  }
+\cs_new:Npn \@@_deny_case:n #1
+  {
+    \exp_args:Ne \@@_deny_atom:n { \tl_head:n {#1} }
+    \exp_args:Ne \tl_map_function:nN { \tl_tail:n {#1} } \@@_deny_atom_more:n
+  }
+\cs_new:Npn \@@_deny_atom_more:n #1 { ~ or ~ \@@_deny_atom:n {#1} }
+\cs_new:Npn \@@_deny_atom:n #1 { \@@_deny_atom:nnn #1 }
+\cs_new:Npn \@@_deny_atom:nnn #1#2#3
+  {
+    #1 ~
+    \str_case:nn {#2}
+      {
+        { < } { >= } { > } { <= } { <= } { > } { >= } { < }
+        { = } { != } { != } { = }
+      }
+    \c_space_tl #3
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

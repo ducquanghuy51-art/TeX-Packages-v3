@@ -1,4 +1,4 @@
-% T1: Finite draw; messages raised here: not-solved
+% T1: Finite draw; messages raised here: not-solved, bad-input
 \input{regression-test.tex}
 \documentclass{article}
 \ExplSyntaxOn
@@ -12,30 +12,41 @@
 \SetSetup{ locale = en }
 \begin{document}
 \START
-\TEST{finite-draw-basic}{
+\SetSolveFinite{ id = A, elements = {1, 2, 3, 4} }
+\SetSolveFinite{ id = B, elements = {3, 4, 5} }
+\SetSolveFinite{ id = u, op = union, sets = {A, B} }
+\SetSolveFinite{ id = c, op = comp, sets = {{1, 2, 3}}, universe = {{1..6}} }
+\SetSolveFinite{ id = p, op = cartesian, sets = {{1, 2, 3}, {a, b}} }
+\SetSolveFinite{ id = h, powerset-of = {{a, b, c}} }
+\SetSolveFinite{ id = t, op = inter, sets = {{1, 2, 4}, {2, 4, 5}, {4, 6}} }
+\TEST{finite-draw-circles}{
   \par
-  \SetSolveFinite{id=f1, sets={A={1,2}, B={2,3}}, op=union}
-  \SetDrawFinite{ id = f1 }
+  \SetDrawFinite{ id = A }
   \par
-}
-\TEST{finite-draw-more}{
+  \SetDrawFinite{ id = u }
   \par
-  \SetSolveFinite{id=e1, sets={A={1,2,3}, B={2}}, op=diff}
-  \SetDrawFinite{ id = e1 }
+  \SetDrawFinite{ id = c, fill = false }
   \par
-  \SetSolveFinite{id=e3, sets={A={1,2}, B={5,6}}, universe-set={1,2,3,5,6}, op=comp}
-  \SetDrawFinite{ id = e3 }
-  \par
-  \SetSolveFinite{id=e6, sets={A={1,2}, B={2,ant}}, universe-set={1,2,3,ant}, op=comp}
-  \SetDrawFinite{ id = e6 }
-  \par
-  \SetSolveFinite{id=e7, sets={A={1,2}, B={1,2,3}}, universe-set={1,2,3,4}, op=comp}
-  \SetDrawFinite{ id = e7 }
+  \SetDrawFinite{ id = t, labels = {X, Y, Z} }
   \par
 }
-\TEST{finite-draw-not-solved}{
+\TEST{finite-draw-grid}{
+  \par
+  \SetDrawFinite{ id = p }
+  \par
+}
+\TEST{finite-draw-hasse}{
+  \par
+  \SetDrawFinite{ id = h }
+  \par
+  \SetDrawFinite{ id = p, view = list }
+  \par
+}
+\TEST{finite-draw-bad}{
   \SetSetup{ on-error = warning }
-  \SetDefineFinite{id = p2, sets={A={1,2}, B={2,3}}, op=union}
-  \SetDrawFinite{ id = p2 }
+  \SetDrawFinite{ id = u, view = grid }
+  \SetDrawFinite{ id = A, view = hasse }
+  \SetDefineFinite{ id = n1, elements = {1} }
+  \SetDrawFinite{ id = n1 }
 }
 \END

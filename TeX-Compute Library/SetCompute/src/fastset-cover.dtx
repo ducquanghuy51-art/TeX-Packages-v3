@@ -1,0 +1,217 @@
+% \iffalse meta-comment
+% Part of fastset. Typeset through fastset.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Covering cells}
+%
+% The cells of a table of truth are numbered from $0$. A pattern such as |1-0|
+% stands for the cells whose binary digits agree with it. The largest patterns
+% come from joining two that differ at one place; those that no other can
+% replace are taken first, then the ones with the most cells left.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Covering cells}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastset>
+\seq_new:N \l_@@_co_now_seq
+\seq_new:N \l_@@_co_more_seq
+\seq_new:N \l_@@_co_prime_seq
+\seq_new:N \l_@@_co_left_seq
+\seq_new:N \l_@@_co_keep_seq
+\seq_new:N \l_@@_co_seq
+\prop_new:N \l_@@_co_used_prop
+\tl_new:N \l_@@_co_best_tl
+\tl_new:N \l_@@_co_cells_tl
+\int_new:N \l_@@_co_int
+\int_new:N \l_@@_co_best_int
+\int_new:N \l_@@_co_short_int
+%    \end{macrocode}
+%
+% The number |#1| with |#2| binary digits.
+%    \begin{macrocode}
+\cs_new:Npn \@@_binary:nn #1#2
+  { \exp_args:Ne \@@_binary_fill:nn { \int_to_bin:n {#1} } {#2} }
+\cs_new:Npn \@@_binary_fill:nn #1#2
+  { \prg_replicate:nn { #2 - \str_count:n {#1} } { 0 } #1 }
+%    \end{macrocode}
+%
+% The cells of a pattern in order, each after a comma.
+%    \begin{macrocode}
+\cs_new:Npn \@@_cells:n #1 { \@@_cells:nn { 0 } {#1} }
+\cs_new:Npn \@@_cells:nn #1#2
+  {
+    \str_if_empty:nTF {#2} { , #1 }
+      {
+        \exp_args:Nee \@@_cells:nnn { \str_head:n {#2} } { \str_tail:n {#2} }
+          {#1}
+      }
+  }
+\cs_new:Npn \@@_cells:nnn #1#2#3
+  {
+    \str_if_eq:nnF {#1} { 1 }
+      { \exp_args:Ne \@@_cells:nn { \int_eval:n { 2 * #3 } } {#2} }
+    \str_if_eq:nnF {#1} { 0 }
+      { \exp_args:Ne \@@_cells:nn { \int_eval:n { 2 * #3 + 1 } } {#2} }
+  }
+%    \end{macrocode}
+%
+% |#1| is a sequence of cells, |#2| the number of digits, |#3| gets the
+% patterns in order.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_cover:NnN #1#2#3
+  {
+    \seq_clear:N \l_@@_co_now_seq
+    \seq_map_inline:Nn #1
+      {
+        \seq_put_right:Ne \l_@@_co_now_seq { \@@_binary:nn {##1} {#2} }
+      }
+    \seq_clear:N \l_@@_co_prime_seq
+    \bool_until_do:nn { \seq_if_empty_p:N \l_@@_co_now_seq }
+      { \@@_co_join:n {#2} }
+    \seq_sort:Nn \l_@@_co_prime_seq
+      {
+        \str_compare:nNnTF {##1} > {##2}
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+    \seq_set_eq:NN \l_@@_co_left_seq #1
+    \seq_clear:N #3
+    \bool_until_do:nn { \seq_if_empty_p:N \l_@@_co_left_seq }
+      {
+        \@@_co_choose:n {#2}
+        \seq_put_right:NV #3 \l_@@_co_best_tl
+        \@@_co_strike:
+      }
+    \seq_sort:Nn #3
+      {
+        \str_compare:nNnTF {##1} > {##2}
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+  }
+%    \end{macrocode}
+%
+% One round of joining; a pattern that was not joined is a largest one.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_co_join:n #1
+  {
+    \seq_clear:N \l_@@_co_more_seq
+    \prop_clear:N \l_@@_co_used_prop
+    \seq_map_inline:Nn \l_@@_co_now_seq
+      {
+        \int_step_inline:nn {#1}
+          {
+            \str_if_eq:eeT { \str_item:nn {##1} {####1} } { 0 }
+              { \@@_co_join:nn {##1} {####1} }
+          }
+      }
+    \seq_map_inline:Nn \l_@@_co_now_seq
+      {
+        \prop_if_in:NnF \l_@@_co_used_prop {##1}
+          { \seq_put_right:Nn \l_@@_co_prime_seq {##1} }
+      }
+    \seq_remove_duplicates:N \l_@@_co_more_seq
+    \seq_set_eq:NN \l_@@_co_now_seq \l_@@_co_more_seq
+  }
+%    \end{macrocode}
+%
+% The pattern |#1| with |#3| at the place |#2|.
+%    \begin{macrocode}
+\cs_new:Npn \@@_co_with:nnn #1#2#3
+  {
+    \int_compare:nNnF {#2} = { 1 } { \str_range:nnn {#1} { 1 } { #2 - 1 } }
+    #3
+    \int_compare:nNnF {#2} = { \str_count:n {#1} }
+      { \str_range:nnn {#1} { #2 + 1 } { -1 } }
+  }
+\cs_new_protected:Npn \@@_co_join:nn #1#2
+  {
+    \tl_set:Ne \l_@@_co_cells_tl { \@@_co_with:nnn {#1} {#2} { 1 } }
+    \seq_if_in:NVT \l_@@_co_now_seq \l_@@_co_cells_tl
+      {
+        \prop_put:Nnn \l_@@_co_used_prop {#1} { }
+        \prop_put:NVn \l_@@_co_used_prop \l_@@_co_cells_tl { }
+        \seq_put_right:Ne \l_@@_co_more_seq { \@@_co_with:nnn {#1} {#2} { - } }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Choosing}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_co_choose:n #1
+  {
+    \tl_clear:N \l_@@_co_best_tl
+    \seq_map_inline:Nn \l_@@_co_left_seq
+      {
+        \seq_clear:N \l_@@_co_seq
+        \seq_map_inline:Nn \l_@@_co_prime_seq
+          {
+            \@@_co_if_in:nnT {##1} {####1}
+              { \seq_put_right:Nn \l_@@_co_seq {####1} }
+          }
+        \int_compare:nNnT { \seq_count:N \l_@@_co_seq } = { 1 }
+          {
+            \seq_get_left:NN \l_@@_co_seq \l_@@_co_best_tl
+            \seq_map_break:
+          }
+      }
+    \tl_if_empty:NT \l_@@_co_best_tl { \@@_co_widest: }
+  }
+\prg_new_protected_conditional:Npnn \@@_co_if_in:nn #1#2 { T , TF }
+  {
+    \str_if_in:enTF { \@@_cells:n {#2} , } { ,#1, }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_generate_variant:Nn \str_if_in:nnTF { en }
+%    \end{macrocode}
+%
+% The most cells that are left, then the fewest digits.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_co_widest:
+  {
+    \int_zero:N \l_@@_co_best_int
+    \int_zero:N \l_@@_co_short_int
+    \seq_map_inline:Nn \l_@@_co_prime_seq
+      {
+        \int_zero:N \l_@@_co_int
+        \seq_map_inline:Nn \l_@@_co_left_seq
+          { \@@_co_if_in:nnT {####1} {##1} { \int_incr:N \l_@@_co_int } }
+        \bool_lazy_or:nnT
+          { \int_compare_p:nNn \l_@@_co_int > \l_@@_co_best_int }
+          {
+            \bool_lazy_and_p:nn
+              { \int_compare_p:nNn \l_@@_co_int = \l_@@_co_best_int }
+              {
+                \int_compare_p:nNn { \@@_co_literals:n {##1} }
+                  < \l_@@_co_short_int
+              }
+          }
+          {
+            \tl_set:Nn \l_@@_co_best_tl {##1}
+            \int_set_eq:NN \l_@@_co_best_int \l_@@_co_int
+            \int_set:Nn \l_@@_co_short_int { \@@_co_literals:n {##1} }
+          }
+      }
+  }
+\cs_new:Npn \@@_co_literals:n #1
+  { \int_eval:n { 0 \str_map_function:nN {#1} \@@_co_literal:n } }
+\cs_new:Npn \@@_co_literal:n #1 { \str_if_eq:nnF {#1} { - } { + 1 } }
+\cs_new_protected:Npn \@@_co_strike:
+  {
+    \seq_clear:N \l_@@_co_keep_seq
+    \seq_map_inline:Nn \l_@@_co_left_seq
+      {
+        \exp_args:NnV \@@_co_if_in:nnTF {##1} \l_@@_co_best_tl { }
+          { \seq_put_right:Nn \l_@@_co_keep_seq {##1} }
+      }
+    \seq_set_eq:NN \l_@@_co_left_seq \l_@@_co_keep_seq
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

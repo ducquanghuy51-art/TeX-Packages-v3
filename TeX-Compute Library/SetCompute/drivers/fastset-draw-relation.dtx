@@ -1,0 +1,44 @@
+% \iffalse meta-comment
+% Part of fastset. Typeset through fastset.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing relations}
+%
+% The pairs of a relation are full dots in the grid of all pairs. Two sets
+% that are compared are circles, or lines if they are sets of real numbers.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing relations}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastset>
+\cs_new_protected:Npn \fastset_relation_draw:
+  {
+    \str_case:enF { \tc_object_item:n { _kind } }
+      {
+        { list }
+          {
+            \@@_view_names:
+            \tl_clear:N \l_@@_fd_op_tl
+            \tl_set:Ne \l_@@_fd_part_tl { \tc_object_item:n { _parts } }
+            \int_set:Nn \l_@@_fd_sets_int { 2 }
+            \@@_fd_rings:
+          }
+        { real } { \@@_ld_compare: }
+      }
+      {
+        \@@_view_names:
+        \tl_set:Ne \l_@@_fd_part_tl { \tc_object_item:n { _parts } }
+        \@@_fd_grid:
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

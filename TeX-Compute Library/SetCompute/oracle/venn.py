@@ -1,134 +1,164 @@
-"""Oracle của Venn (fastset). Viết từ định nghĩa toán, không từ mã TeX (luật T11)."""
-import re
+"""Oracle của Venn (fastset). Viết từ định nghĩa toán (luật T11)."""
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from oracle import Fail, cli  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _chung import NO, bad, keys, make_cases, number, split, text  # noqa: E402
+from finite import listed  # noqa: E402
+from oracle import cli  # noqa: E402
 
 OBJECT = "Venn"
 COMMAND = "SetSolveVenn"
-FIELDS = ["universe", "union", "neither", "regions"]
+FIELDS = ["universe", "union", "neither", "regions", "at-least", "exactly", "min-inter", "max-inter", "min-union", "max-union", "min-neither",
+          "max-neither", "steps"]
 
-_ITEM_RE = re.compile(r"^\s*([A-Za-z][A-Za-z0-9\-]*(?:\s*&\s*[A-Za-z][A-Za-z0-9\-]*)*)\s*:\s*(\d+)\s*$")
+
+def whole(s):
+    v = number(s)
+    bad(v != int(v) or v < 0)
+    return int(v)
 
 
-def _parse_sets(raw):
-    if isinstance(raw, list):
-        items = raw
+def atoms(c, k):
+    """Số phần tử của từng miền (mặt nạ bit) từ số phần tử của mọi phần giao."""
+    full = 1 << k
+    return [sum((-1) ** bin(s ^ r).count("1") * c[s] for s in range(1, full) if s & r == r) for r in range(1, full)]
+
+
+def solve(counts=None, universe=None, exact=None, sets=None):
+    known, names, u, n, steps = {}, [], None, None, []
+    if sets is not None:
+        parts = [listed(x) for x in split(sets)]
+        names = "ABC"[:len(parts)]
+        bad(len(parts) not in (2, 3))
+        if universe is not None:
+            if universe.strip()[0] == "{":
+                space = listed(universe)
+                bad(any(x not in space for p in parts for x in p))
+                n = len(space)
+            else:
+                n = whole(universe)
+        for s in range(1, 1 << len(parts)):
+            inside = [p for i, p in enumerate(parts) if s >> i & 1]
+            known[s] = sum(all(x in p for p in inside) for x in inside[0])
     else:
-        items = [s.strip() for s in str(raw).split(",") if s.strip()]
-    if not items:
-        raise Fail("bad-input")
-    counts = {}
-    names = []
-    for item in items:
-        m = _ITEM_RE.match(item)
-        if not m:
-            raise Fail("bad-input")
-        parts = [p.strip() for p in m.group(1).split("&")]
-        val = int(m.group(2))
-        if val < 0:
-            raise Fail("bad-input")
-        for p in parts:
-            if p not in names:
-                names.append(p)
-        key = frozenset(parts)
-        counts[key] = val
-    if len(names) not in (2, 3):
-        raise Fail("bad-input")
-    return names, counts
-
-
-def solve(sets, universe=None):
-    names, counts = _parse_sets(sets)
-    n = len(names)
-    # Build atomic regions via Mobius inversion over subsets of {0..n-1}
-    total_masks = 1 << n
-    def get_count(mask):
-        fs = frozenset(names[i] for i in range(n) if (mask >> i) & 1)
-        return counts.get(fs, 0)
-
-    regions = []
-    union_val = 0
-    for r in range(1, total_masks):
-        # exact region where precisely bits in r are present
-        val = 0
-        for s in range(total_masks):
-            if (s & r) == r:
-                diff_bits = bin(s ^ r).count("1")
-                sign = 1 if (diff_bits % 2 == 0) else -1
-                val += sign * get_count(s)
-        if val < 0:
-            raise Fail("bad-input")
-        regions.append(str(val))
-        union_val += val
-
-    if universe is None or str(universe).strip() == "":
-        u_val = union_val
+        n = None if universe is None else whole(universe)
+        got = {}
+        for item in split(counts):
+            name, v = item.rsplit(":", 1)
+            mark = "|" if "|" in name else "&"
+            key = tuple(x.strip() for x in name.split(mark))
+            got[mark if len(key) > 1 else "&", key] = whole(v)
+            names += [x for x in key if x != "neither" and x not in names]
+        bad(len(names) not in (2, 3))
+        for (mark, key), v in got.items():
+            if key == ("neither",):
+                bad(n is None or u is not None)
+                u = n - v
+            elif mark == "|":
+                bad(len(key) != len(names) or u is not None)
+                u = v
+            else:
+                known[sum(1 << names.index(x) for x in key)] = v
+    k = len(names)
+    full = 1 << k
+    if exact == "true":
+        bad(u is not None)
+        part = [known.get(r, 0) for r in range(1, full)]
+        known = {s: sum(part[r - 1] for r in range(1, full) if r & s == s) for s in range(1, full)}
+    name = lambda s: " & ".join(x for i, x in enumerate(names) if s >> i & 1)  # noqa: E731
+    rest = [s for s in range(1, full) if s not in known]
+    out = dict.fromkeys(FIELDS, NO)
+    top = full - 1
+    if len(rest) > 1:
+        bad(rest != [3, 5, 6, 7] or u is not None)
+        one = [known[1], known[2], known[4]]
+        low = 0 if n is None else max(0, sum(one) - 2 * n)
+        ends = low, min(one), max(one), sum(one) if n is None else min(n, sum(one))
+        bad(n is not None and max(one) > n)
+        steps = [f"{ends[0]} <= {name(top)} <= {ends[1]}", f"{ends[2]} <= union <= {ends[3]}"]
     else:
-        try:
-            u_val = int(str(universe).strip())
-        except ValueError as exc:
-            raise Fail("bad-input") from exc
-        if u_val < union_val:
-            raise Fail("bad-input")
-    neither = u_val - union_val
-    return {
-        "universe": str(u_val),
-        "union": str(union_val),
-        "neither": str(neither),
-        "regions": ",".join(regions),
-    }
-
-
-def keys(inputs):
-    parts = [f"sets = {{{inputs['sets']}}}"]
-    if inputs.get("universe") is not None:
-        parts.append(f"universe = {inputs['universe']}")
-    return ", ".join(parts)
+        if rest:
+            t = rest[0]
+            zero, unit = atoms({**known, t: 0}, k), atoms({**known, t: 1}, k)
+            lows, highs = [0], [] if n is None else [n]
+            lines = [(a, b - a) for a, b in zip(zero, unit)]
+            if n is not None or u is not None:
+                lines.append(((n if u is None else u) - sum(zero), -(sum(unit) - sum(zero))))
+            if u is not None:
+                a, b = lines.pop()
+                bad(b == 0 or a % b)
+                lows, highs = [-a // b], [-a // b]
+            for a, b in lines:
+                if b:
+                    (lows if b > 0 else highs).append(-a // b if b > 0 else a)
+                bad(b == 0 and a < 0)
+            bad(not highs or max(lows) > min(highs))
+            lo, hi = max(lows), min(highs)
+            if lo == hi:
+                steps.append(f"{name(t)} = {lo}")
+                known[t] = lo
+        if len(known) < top:
+            both = [{**known, t: x} for x in (lo, hi)]
+            inter, un = sorted(c[top] for c in both), sorted(sum(atoms(c, k)) for c in both)
+            ends = *inter, *un
+            steps.append(f"{lo} <= {name(t)} <= {hi}")
+        else:
+            part = atoms(known, k)
+            total = sum(part)
+            bad(min(part) < 0 or u not in (None, total) or n is not None and n < total)
+            signs = "".join(f" {'+' if bin(s).count('1') % 2 else '-'} {known[s]}" for s in sorted(range(1, full), key=lambda s: (bin(s).count("1"), s)))
+            steps.append(f"union = {signs[3:]} = {total}")
+            if n is not None:
+                steps.append(f"neither = {n} - {total} = {n - total}")
+            n = total if n is None else n
+            just = [sum(p for r, p in enumerate(part, 1) if bin(r).count("1") == j) for j in range(1, k + 1)]
+            out |= {"union": str(total), "neither": str(n - total), "regions": ", ".join(map(str, part)), "exactly": ", ".join(map(str, just)),
+                    "at-least": ", ".join(str(sum(just[j:])) for j in range(k))}
+            ends = known[top], known[top], total, total
+    out |= dict(zip(["min-inter", "max-inter", "min-union", "max-union"], map(str, ends)))
+    if n is not None:
+        out |= {"universe": str(n), "min-neither": str(n - ends[3]), "max-neither": str(n - ends[2])}
+    out["steps"] = ", ".join(steps)
+    return out
 
 
 EDGE = [
-    {"sets": "A:10, B:8, A&B:3", "universe": 20},
-    {"sets": "A:5, B:5, A&B:0", "universe": 10},
-    {"sets": "A:5, B:5, A&B:5", "universe": 5},
-    {"sets": "A:10, B:8, C:6, A&B:3, A&C:2, B&C:1, A&B&C:1", "universe": 25},
+    {"counts": "A:10, B:8, A&B:3", "universe": "20"}, {"counts": "A:10, B:8, C:6, A&B:3, A&C:2, B&C:1, A&B&C:1", "universe": "25"}, {"counts": "A:5, B:4, A&B:2"},
+    {"counts": "A:15, B:12, A|B:20", "universe": "30"}, {"counts": "A:15, B:12, neither:5", "universe": "30"}, {"counts": "A:15, B:12", "universe": "20"},
+    {"counts": "A:15, B:12"}, {"counts": "A:20, B:18, C:15", "universe": "25"}, {"counts": "A:20, B:18, C:15"}, {"counts": "T:20, L:18, H:15, T&L:9, T&H:7, L&H:6, neither:2", "universe": "36"},
+    {"counts": "A:20, B:18, C:15, A&B:9, A&C:7, B&C:6", "universe": "40"}, {"counts": "B:12, A&B:5, A|B:20"}, {"counts": "A:7, B:5, A&B:3", "exact": "true", "universe": "18"},
+    {"counts": "A:4, B:5, C:6, A&B&C:2", "exact": "true"}, {"counts": "A:3, B:4, A&B:5"}, {"counts": "A:30, B:4", "universe": "20"}, {"counts": "A:3, B:2, A&B:1", "universe": "2"},
+    {"counts": "A:3"}, {"counts": "A:3, B:4, A&B:x"}, {"counts": "A:9, B:8, C:7, A&B:3"},
+    {"sets": "{1, 2, 3}, {2, 3, 4}"}, {"sets": "{1..6}, {4..9}, {2, 4, 6, 8}", "universe": "{1..12}"}, {"sets": "{a, b}, {b, c}", "universe": "10"}, {"sets": "{1, 2}, {2, 3}", "universe": "{1, 2}"},
 ]
-
 EXAMPLES = [
-    (
-        {"sets": "A:10, B:8, A&B:3", "universe": 20},
-        {"universe": "20", "union": "15", "neither": "5", "regions": "7,5,3"},
-    ),
+    ({"counts": "A:10, B:8, A&B:3", "universe": "20"}, {"union": "15", "neither": "5", "regions": "7, 5, 3", "exactly": "12, 3", "at-least": "15, 3"}),
+    ({"counts": "A:15, B:12", "universe": "20"}, {"min-inter": "7", "max-inter": "12", "min-union": "15", "max-union": "20", "regions": "undefined"}),
+    ({"counts": "A:15, B:12, A|B:20", "universe": "30"}, {"regions": "8, 5, 7"}),
 ]
 
 
-def cases(rng, count):
-    out = list(EDGE)
-    while len(out) < count:
-        if rng.random() < 0.5:
-            ab = rng.randint(0, 10)
-            a_only = rng.randint(0, 15)
-            b_only = rng.randint(0, 15)
-            u = a_only + b_only + ab + rng.randint(0, 15)
-            s = f"A:{a_only + ab}, B:{b_only + ab}, A&B:{ab}"
-            out.append({"sets": s, "universe": u})
-        else:
-            r = [rng.randint(0, 6) for _ in range(7)]
-            # r[0]=A, r[1]=B, r[2]=AB, r[3]=C, r[4]=AC, r[5]=BC, r[6]=ABC
-            a = r[0] + r[2] + r[4] + r[6]
-            b = r[1] + r[2] + r[5] + r[6]
-            c = r[3] + r[4] + r[5] + r[6]
-            ab = r[2] + r[6]
-            ac = r[4] + r[6]
-            bc = r[5] + r[6]
-            abc = r[6]
-            u = sum(r) + rng.randint(0, 15)
-            s = f"A:{a}, B:{b}, C:{c}, A&B:{ab}, A&C:{ac}, B&C:{bc}, A&B&C:{abc}"
-            out.append({"sets": s, "universe": u})
-    return out
+def some(rng):
+    k = rng.choice([2, 3])
+    part = [rng.randint(0, 9) for _ in range((1 << k) - 1)]
+    if rng.random() < .25:
+        pick = [", ".join(map(str, sorted(rng.sample(range(1, 10), rng.randint(1, 6))))) for _ in range(k)]
+        return {"sets": ", ".join("{%s}" % p for p in pick), "universe": "{1..10}"}
+    c = {s: sum(p for r, p in enumerate(part, 1) if r & s == s) for s in range(1, 1 << k)}
+    name = lambda s: "&".join(x for i, x in enumerate("ABC") if s >> i & 1)  # noqa: E731
+    total, order_ = sum(part), sorted(c, key=lambda s: (bin(s).count("1"), s))
+    n = total + rng.randint(0, 8)
+    way = rng.random()
+    if way < .4:
+        return {"counts": ", ".join(f"{name(s)}:{c[s]}" for s in order_), "universe": str(n)}
+    if way < .7:
+        return {"counts": ", ".join([*(f"{name(s)}:{c[s]}" for s in order_[:-1]), *([f"{'|'.join('ABC'[:k])}:{total}"] if way < .55 else [])]), "universe": str(n)}
+    return {"counts": ", ".join(f"{name(s)}:{c[s]}" for s in order_[:k]), "universe": str(n)}
 
+
+cases = make_cases(EDGE, some, 80)
 
 if __name__ == "__main__":
     cli(sys.modules[__name__])

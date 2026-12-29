@@ -1,27 +1,115 @@
+% T1: Finite; messages raised here: bad-input, no-form
 \input{regression-test.tex}
 \documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
 \usepackage{fastset}
+\SetSetup{ locale = en }
 \begin{document}
 \START
-\TEST{Finite union}{
-  \SetSolveFinite{id=f1, sets={A={1,2}, B={2,3}}, op=union}
-  \TYPE{\SetVal{f1.elements}}
-  \TYPE{\SetVal{f1.size}}
-  \TYPE{\SetVal{f1.is-empty}}
-  \TYPE{\SetVal{f1.is-subset}}
-  \TYPE{\SetVal{f1.pairs}}
-  \TYPE{\SetVal{f1.power-count}}
+\TEST{finite-fields}{
+  \SetSolveFinite{ id = s1, elements = {3, 1, 2, 3}, sort = ascending }
+  \TYPE{elements=\SetVal{s1.elements}}
+  \TYPE{size=\SetVal{s1.size}}
+  \TYPE{subsets=\SetVal{s1.subsets}}
+  \TYPE{power-count=\SetVal{s1.power-count}}
+  \TYPE{is-empty=\SetVal{s1.is-empty}}
+  \TYPE{sum=\SetVal{s1.sum}}
+  \TYPE{min=\SetVal{s1.min}}
+  \TYPE{max=\SetVal{s1.max}}
+  \TYPE{groups=\SetVal{s1.groups}}
+  \TYPE{steps=\SetVal{s1.steps}}
+  \SetSolveFinite{ id = s2, op = cartesian, sets = {{1, 2}, {a, b}} }
+  \TYPE{elements=\SetVal{s2.elements}}
+  \TYPE{size=\SetVal{s2.size}}
+  \TYPE{subsets=\SetVal{s2.subsets}}
+  \TYPE{power-count=\SetVal{s2.power-count}}
+  \TYPE{is-empty=\SetVal{s2.is-empty}}
+  \TYPE{sum=\SetVal{s2.sum}}
+  \TYPE{min=\SetVal{s2.min}}
+  \TYPE{max=\SetVal{s2.max}}
+  \TYPE{groups=\SetVal{s2.groups}}
+  \TYPE{steps=\SetVal{s2.steps}}
+  \SetSolveFinite{ id = s3, powerset-of = {{a, b, c, d}}, sizes = 2 }
+  \TYPE{elements=\SetVal{s3.elements}}
+  \TYPE{size=\SetVal{s3.size}}
+  \TYPE{subsets=\SetVal{s3.subsets}}
+  \TYPE{power-count=\SetVal{s3.power-count}}
+  \TYPE{is-empty=\SetVal{s3.is-empty}}
+  \TYPE{sum=\SetVal{s3.sum}}
+  \TYPE{min=\SetVal{s3.min}}
+  \TYPE{max=\SetVal{s3.max}}
+  \TYPE{groups=\SetVal{s3.groups}}
+  \TYPE{steps=\SetVal{s3.steps}}
 }
-\TEST{Finite inter diff cartesian}{
-  \SetSolveFinite{id=f2, sets={A={1,2}, B={2,3}}, op=inter}
-  \TYPE{\SetVal{f2.elements}}
-  \SetSolveFinite{id=f3, sets={A={1,2}, B={2,3}}, op=diff}
-  \TYPE{\SetVal{f3.elements}}
-  \SetSolveFinite{id=f4, sets={A={1,2}, B={2,3}}, op=cartesian}
-  \TYPE{\SetVal{f4.pairs}}
+\TEST{finite-more}{
+  \SetSolveFinite{ id = s4, elements = {2..6} }
+  \TYPE{elements=\SetVal{s4.elements}}
+  \TYPE{sum=\SetVal{s4.sum}}
+  \TYPE{steps=\SetVal{s4.steps}}
+  \SetSolveFinite{ id = s5, elements = {1/2, 0.5, x} }
+  \TYPE{elements=\SetVal{s5.elements}}
+  \TYPE{size=\SetVal{s5.size}}
+  \TYPE{sum=\SetVal{s5.sum}}
+  \SetSolveFinite{ id = s6, rule = {x^2 < 10}, domain = {-5..5} }
+  \TYPE{elements=\SetVal{s6.elements}}
+  \TYPE{steps=\SetVal{s6.steps}}
+  \SetSolveFinite{ id = s7, rule = {3 | n}, domain = {1..20} }
+  \TYPE{elements=\SetVal{s7.elements}}
+  \SetSolveFinite{ id = s8, rule = 2n + 1, domain = {0..4} }
+  \TYPE{elements=\SetVal{s8.elements}}
+  \SetSolveFinite{ id = s9, op = union, sets = {{1, 2}, {2, 3}} }
+  \TYPE{elements=\SetVal{s9.elements}}
+  \TYPE{power-count=\SetVal{s9.power-count}}
+  \TYPE{groups=\SetVal{s9.groups}}
+  \TYPE{steps=\SetVal{s9.steps}}
+  \SetSolveFinite{ id = s10, op = inter, sets = {{1, 2, 4}, {2, 4, 5}, {4}} }
+  \TYPE{elements=\SetVal{s10.elements}}
+  \SetSolveFinite{ id = s11, op = diff, sets = {{1, 2}, {2, 3}} }
+  \TYPE{elements=\SetVal{s11.elements}}
+  \SetSolveFinite{ id = s12, op = symdiff, sets = {{1, 2}, {2, 3}} }
+  \TYPE{elements=\SetVal{s12.elements}}
+  \SetSolveFinite{ id = s13, op = cartesian, sets = {{1..4}, {1..4}}, where = {a + b = 5} }
+  \TYPE{elements=\SetVal{s13.elements}}
+  \TYPE{size=\SetVal{s13.size}}
+  \SetSolveFinite{ id = s14, op = comp, sets = {{1, 2}}, universe = {{1, 2, 3, 4}} }
+  \TYPE{elements=\SetVal{s14.elements}}
+  \SetSolveFinite{ id = s15, op = inter, sets = {{1}, {2}} }
+  \TYPE{elements=\SetVal{s15.elements}}
+  \TYPE{is-empty=\SetVal{s15.is-empty}}
+  \TYPE{min=\SetVal{s15.min}}
+  \SetSolveFinite{ id = s16, powerset-of = {{1..5}}, contains = {{1}}, avoids = {{2}} }
+  \TYPE{subsets=\SetVal{s16.subsets}}
+  \TYPE{size=\SetVal{s16.size}}
+  \SetSolveFinite{ id = s17, powerset-of = {{1, 2, 3}}, proper-only = true }
+  \TYPE{subsets=\SetVal{s17.subsets}}
+  \SetSolveFinite{ id = s18, lower-set = {{1, 2}}, upper-set = {{1, 2, 3, 4}}, open-ends = both }
+  \TYPE{subsets=\SetVal{s18.subsets}}
+  \TYPE{size=\SetVal{s18.size}}
+  \SetSolveFinite{ id = s19, expr = {({1, 2} U {3}) \ {1}} }
+  \TYPE{elements=\SetVal{s19.elements}}
+  \TYPE{steps=\SetVal{s19.steps}}
+  \SetSolveFinite{ id = s20, expr = {{1, 2}' & {2, 3, 4}}, universe = {{1..5}} }
+  \TYPE{elements=\SetVal{s20.elements}}
 }
-\TEST{Finite comp}{
-  \SetSolveFinite{id=f5, sets={A={1,2}}, universe-set={{1,2,3,4}}, op=comp}
-  \TYPE{\SetVal{f5.elements}}
+\TEST{finite-define}{
+  \SetDefineFinite{ id = d1, elements = {1, 2, 3} }
+  \SetSolveFinite{ id = d1 }
+  \TYPE{elements=\SetVal{d1.elements}}
+  \TYPE{size=\SetVal{d1.size}}
+  \TYPE{subsets=\SetVal{d1.subsets}}
+}
+\TEST{finite-bad}{
+  \SetSetup{ on-error = warning }
+  \SetSolveFinite{ id = b1, op = union, sets = {{1}} }
+  \SetSolveFinite{ id = b2, op = comp, sets = {{1, 9}}, universe = {{1, 2}} }
+  \SetSolveFinite{ id = b3, expr = {{1, 2}'} }
+  \SetSolveFinite{ id = b4, powerset-of = {{1, 2}}, contains = {{5}} }
+  \SetSolveFinite{ id = b5, powerset-of = {{1..20}} }
+  \SetSolveFinite{ id = b6, rule = {a + b}, domain = {0..5} }
+  \SetSolveFinite{ id = b7, lower-set = {{7}}, upper-set = {{1, 2}} }
+  \SetSolveFinite{ id = b8, elements = {1}, rule = x }
 }
 \END

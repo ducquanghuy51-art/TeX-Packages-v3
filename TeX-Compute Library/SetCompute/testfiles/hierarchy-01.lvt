@@ -1,0 +1,33 @@
+% T1: Hierarchy; messages raised here: bad-input, no-form
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage{fastset}
+\SetSetup{ locale = en }
+\begin{document}
+\START
+\TEST{hierarchy-fields}{
+  \SetSolveHierarchy{ id = s1, samples = {0, 7, -3, 1/2, sqrt(2), pi} }
+  \TYPE{smallest=\SetVal{s1.smallest}}
+  \SetSolveHierarchy{ id = s2, samples = {sqrt(9), -sqrt(4), 6/3, 2.5, -0.75} }
+  \TYPE{smallest=\SetVal{s2.smallest}}
+}
+\TEST{hierarchy-more}{
+  \SetSolveHierarchy{ id = s3, samples = {sqrt(2)*sqrt(2), 1 + sqrt(3), 3^(-1)} }
+  \TYPE{smallest=\SetVal{s3.smallest}}
+}
+\TEST{hierarchy-define}{
+  \SetDefineHierarchy{ id = d1, samples = {4} }
+  \SetSolveHierarchy{ id = d1 }
+  \TYPE{smallest=\SetVal{d1.smallest}}
+}
+\TEST{hierarchy-bad}{
+  \SetSetup{ on-error = warning }
+  \SetSolveHierarchy{ id = b1, samples = x }
+  \SetSolveHierarchy{ id = b2, samples = {1/0} }
+  \SetSolveHierarchy{ id = b3, samples = {sqrt(-1)} }
+}
+\END

@@ -1,0 +1,376 @@
+% \iffalse meta-comment
+% Part of fastset. Typeset through fastset.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Expressions of sets}
+%
+% An expression is read from left to right with a list of sets and a list of
+% signs that still wait. The strength grows from |U| over |&| to the
+% backslash; |'| is the complement. The same code reads intervals and lists
+% of elements: |\l_@@_ex_kind_str| is |real| or |list|.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Expressions of sets}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastset>
+\str_new:N \l_@@_ex_kind_str
+\seq_new:N \l_@@_ex_set_seq
+\seq_new:N \l_@@_ex_sign_seq
+\tl_new:N \l_@@_ex_text_tl
+\tl_new:N \l_@@_ex_word_tl
+\tl_new:N \l_@@_ex_full_tl
+\tl_new:N \l_@@_ex_a_tl
+\tl_new:N \l_@@_ex_b_tl
+\tl_new:N \l_@@_ex_c_tl
+\tl_new:N \l_@@_ex_sign_tl
+\seq_new:N \l_@@_ex_kept_seq
+\int_new:N \l_@@_ex_int
+\bool_new:N \l_@@_ex_want_bool
+\cs_generate_variant:Nn \seq_put_right:Nn { Nf }
+\cs_new_protected:Npn \@@_expression:nnN #1#2#3
+  {
+    \str_set:Nn \l_@@_ex_kind_str {#2}
+    \seq_clear:N \l_@@_ex_set_seq
+    \seq_clear:N \l_@@_ex_sign_seq
+    \tl_set:Nn \l_@@_ex_full_tl {#1}
+    \tl_set:Nn \l_@@_ex_text_tl {#1}
+    \regex_replace_all:nnN { \\cup \s* } { U~ } \l_@@_ex_text_tl
+    \regex_replace_all:nnN { \\cap \s* } { &~ } \l_@@_ex_text_tl
+    \regex_replace_all:nnN { \\setminus \s* } { \\~ } \l_@@_ex_text_tl
+    \regex_replace_all:nnN { \\([\{\}]) \s? } { \1 } \l_@@_ex_text_tl
+    \@@_ex_read:V \l_@@_ex_text_tl
+    \tc_object_if_ok:TF
+      { \seq_get_right:NN \l_@@_ex_set_seq #3 } { \tl_clear:N #3 }
+  }
+\cs_generate_variant:Nn \@@_expression:nnN { V , e }
+%    \end{macrocode}
+%
+% One expression, whole or inside brackets.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ex_read:n #1
+  {
+    \seq_put_right:Nn \l_@@_ex_sign_seq { ( }
+    \tl_clear:N \l_@@_ex_word_tl
+    \int_zero:N \l_@@_ex_int
+    \bool_set_true:N \l_@@_ex_want_bool
+    \str_map_inline:nn { #1 ~ }
+      { \tc_object_if_ok:T { \@@_ex_char:n {##1} } }
+    \bool_lazy_or:nnT { \l_@@_ex_want_bool }
+      { \int_compare_p:nNn \l_@@_ex_int > { 0 } } { \@@_ex_bad: }
+    \@@_ex_pop:n { 0 }
+    \seq_pop_right:NN \l_@@_ex_sign_seq \l_@@_ex_sign_tl
+  }
+\cs_generate_variant:Nn \@@_ex_read:n { V , e }
+\cs_new_protected:Npn \@@_ex_bad:
+  { \tc_object_bad:Vn \l_@@_ex_full_tl { set-expression } }
+\cs_new_protected:Npn \@@_ex_char:n #1
+  {
+    \int_compare:nNnTF \l_@@_ex_int > { 0 } { \@@_ex_inside:n {#1} }
+      {
+        \tl_if_empty:NTF \l_@@_ex_word_tl
+          { \@@_ex_fresh:n {#1} }
+          {
+            \regex_match:nnTF { \A [A-Za-z0-9\.\-_] \Z } {#1}
+              { \tl_put_right:Nn \l_@@_ex_word_tl {#1} }
+              { \@@_ex_name: \@@_ex_sign:n {#1} }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ex_inside:n #1
+  {
+    \tl_put_right:Nn \l_@@_ex_word_tl {#1}
+    \int_add:Nn \l_@@_ex_int { \@@_depth:n {#1} }
+    \int_compare:nNnT \l_@@_ex_int = { 0 } { \@@_ex_group: }
+  }
+\cs_new_protected:Npn \@@_ex_fresh:n #1
+  {
+    \bool_if:NTF \l_@@_ex_want_bool
+      {
+        \int_compare:nNnTF { \@@_depth:n {#1} } > { 0 }
+          { \int_set:Nn \l_@@_ex_int { 1 } \tl_set:Nn \l_@@_ex_word_tl {#1} }
+          {
+            \str_if_eq:nnF {#1} { ~ }
+              {
+                \regex_match:nnTF { \A [A-Za-z] \Z } {#1}
+                  { \tl_set:Nn \l_@@_ex_word_tl {#1} } { \@@_ex_bad: }
+              }
+          }
+      }
+      { \@@_ex_sign:n {#1} }
+  }
+%    \end{macrocode}
+%
+% \subsection{Signs}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ex_sign:n #1
+  {
+    \str_if_eq:nVTF {#1} \c_backslash_str { \@@_ex_push:nn { diff } { 3 } }
+      {
+        \str_case:nnF {#1}
+          {
+            { ~ } { }
+            { U } { \@@_ex_push:nn { union } { 1 } }
+            { & } { \@@_ex_push:nn { inter } { 2 } }
+            { ' } { \@@_ex_not: }
+          }
+          { \@@_ex_bad: }
+      }
+  }
+\cs_new_protected:Npn \@@_ex_push:nn #1#2
+  {
+    \@@_ex_pop:n {#2}
+    \seq_put_right:Nn \l_@@_ex_sign_seq {#1}
+    \bool_set_true:N \l_@@_ex_want_bool
+  }
+\cs_new:Npn \@@_ex_level:n #1
+  { \str_case:nnF {#1} { { union } {1} { inter } {2} { diff } {3} } { -1 } }
+%    \end{macrocode}
+%
+% Works out the waiting signs that are as strong as |#1|.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ex_pop:n #1
+  {
+    \seq_get_right:NN \l_@@_ex_sign_seq \l_@@_ex_sign_tl
+    \bool_lazy_and:nnT { \@@_ex_ready_p: }
+      {
+        ! \int_compare_p:nNn { \exp_args:NV \@@_ex_level:n \l_@@_ex_sign_tl }
+          < { \int_max:nn {#1} { 0 } }
+      }
+      { \@@_ex_work: \@@_ex_pop:n {#1} }
+  }
+\cs_new:Npn \@@_ex_ready_p:
+  { \int_compare_p:nNn { \seq_count:N \l_@@_ex_set_seq } > { 1 } }
+\cs_new_protected:Npn \@@_ex_work:
+  {
+    \seq_pop_right:NN \l_@@_ex_sign_seq \l_@@_ex_sign_tl
+    \seq_pop_right:NN \l_@@_ex_set_seq \l_@@_ex_b_tl
+    \seq_pop_right:NN \l_@@_ex_set_seq \l_@@_ex_a_tl
+    \@@_two:VVVN \l_@@_ex_sign_tl \l_@@_ex_a_tl \l_@@_ex_b_tl \l_@@_ex_c_tl
+    \seq_put_right:NV \l_@@_ex_set_seq \l_@@_ex_c_tl
+  }
+%    \end{macrocode}
+%
+% One operation with its step.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_two:nnnN #1#2#3#4
+  {
+    \use:c { @@_ \str_use:N \l_@@_ex_kind_str _two:nnnN } {#1} {#2} {#3} #4
+    \@@_step:n
+      {
+        \@@_shown_in:n {#2} ~ \@@_sign_text:n {#1} ~
+        \@@_shown_in:n {#3} ~ = ~
+        \exp_args:NV \@@_shown:n #4
+      }
+  }
+\cs_generate_variant:Nn \@@_two:nnnN { VVV , nVV , nVn , VVn }
+\cs_new:Npn \@@_shown:n #1
+  { \use:c { @@_ \str_use:N \l_@@_ex_kind_str _text:n } {#1} }
+%    \end{macrocode}
+%
+% A union of intervals gets brackets inside an operation.
+%    \begin{macrocode}
+\cs_new:Npn \@@_shown_in:n #1
+  {
+    \bool_lazy_all:nTF
+      {
+        { \str_if_eq_p:Vn \l_@@_ex_kind_str { real } }
+        { \int_compare_p:nNn { \tl_count:n {#1} } > { 1 } }
+        { ! \@@_if_points_p:n {#1} }
+      }
+      { ( \@@_shown:n {#1} ) } { \@@_shown:n {#1} }
+  }
+\cs_new:Npn \@@_sign_text:n #1
+  {
+    \str_case:nn {#1}
+      {
+        { union } { U } { inter } { \c_ampersand_str }
+        { diff } { \c_backslash_str } { symdiff } { + }
+      }
+  }
+\cs_new_protected:Npn \@@_ex_not:
+  {
+    \seq_pop_right:NN \l_@@_ex_set_seq \l_@@_ex_a_tl
+    \@@_not:VN \l_@@_ex_a_tl \l_@@_ex_c_tl
+    \seq_put_right:NV \l_@@_ex_set_seq \l_@@_ex_c_tl
+  }
+\cs_new_protected:Npn \@@_not:nN #1#2
+  {
+    \use:c { @@_ \str_use:N \l_@@_ex_kind_str _not:nN } {#1} #2
+    \@@_step:n { \@@_shown_in:n {#1} ' ~ = ~ \exp_args:NV \@@_shown:n #2 }
+  }
+\cs_generate_variant:Nn \@@_not:nN { V }
+%    \end{macrocode}
+%
+% \subsection{Sets}
+% Brackets around an expression, or a set.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ex_group:
+  {
+    \tl_set_eq:NN \l_@@_ex_c_tl \l_@@_ex_word_tl
+    \tl_clear:N \l_@@_ex_word_tl
+    \str_if_eq:eeTF { \str_head:N \l_@@_ex_c_tl } { ( }
+      {
+        \@@_split:enN { \str_range:Nnn \l_@@_ex_c_tl { 2 } { -2 } } { , }
+          \l_@@_split_seq
+        \int_compare:nNnTF { \seq_count:N \l_@@_split_seq } = { 1 }
+          {
+            \@@_split:enN { \str_range:Nnn \l_@@_ex_c_tl { 2 } { -2 } } { ; }
+              \l_@@_split_seq
+            \int_compare:nNnTF { \seq_count:N \l_@@_split_seq } = { 1 }
+              {
+                \@@_ex_read:e { \str_range:Nnn \l_@@_ex_c_tl { 2 } { -2 } }
+              }
+              { \@@_ex_leaf: }
+          }
+          { \@@_ex_leaf: }
+      }
+      { \@@_ex_leaf: }
+    \tl_clear:N \l_@@_ex_word_tl
+    \int_zero:N \l_@@_ex_int
+    \bool_set_false:N \l_@@_ex_want_bool
+  }
+\cs_new_protected:Npn \@@_ex_leaf:
+  {
+    \use:c { @@_ \str_use:N \l_@@_ex_kind_str _leaf:VN } \l_@@_ex_c_tl
+      \l_@@_ex_a_tl
+    \seq_put_right:NV \l_@@_ex_set_seq \l_@@_ex_a_tl
+  }
+%    \end{macrocode}
+%
+% A name: the empty set, all numbers, or an object. The steps of an object
+% belong to that object.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ex_name:
+  {
+    \tl_set_eq:NN \l_@@_ex_c_tl \l_@@_ex_word_tl
+    \tl_clear:N \l_@@_ex_word_tl
+    \str_case:VnF \l_@@_ex_c_tl
+      {
+        { empty } { \seq_put_right:Nn \l_@@_ex_set_seq { } }
+        { R }
+          {
+            \str_if_eq:VnTF \l_@@_ex_kind_str { real }
+              { \seq_put_right:NV \l_@@_ex_set_seq \c_@@_all_tl }
+              { \@@_ex_bad: }
+          }
+      }
+      {
+        \tl_set:Ne \l_@@_ex_a_tl { \@@_named:V \l_@@_ex_c_tl }
+        \tl_if_empty:NTF \l_@@_ex_a_tl
+          { \tc_object_bad:Vn \l_@@_ex_c_tl { set-name } }
+          {
+            \seq_set_eq:NN \l_@@_ex_kept_seq \l_@@_step_seq
+            \tl_set:Ne \l_@@_ex_a_tl { \tl_to_str:V \l_@@_ex_a_tl }
+            \@@_ex_read:V \l_@@_ex_a_tl
+            \seq_set_eq:NN \l_@@_step_seq \l_@@_ex_kept_seq
+          }
+      }
+    \tl_clear:N \l_@@_ex_word_tl
+    \bool_set_false:N \l_@@_ex_want_bool
+  }
+%    \end{macrocode}
+%
+% An interval, or numbers in braces.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_real_leaf:nN #1#2
+  {
+    \str_if_eq:eVTF { \str_head:n {#1} } \c_left_brace_str
+      { \@@_real_numbers:nN {#1} #2 }
+      {
+        \str_if_in:nnTF {#1} { ; }
+          {
+            \@@_split:enN { \str_range:nnn {#1} { 2 } { -2 } } { ; }
+              \l_@@_split_seq
+          }
+          {
+            \@@_split:enN { \str_range:nnn {#1} { 2 } { -2 } } { , }
+              \l_@@_split_seq
+          }
+        \int_compare:nNnTF { \seq_count:N \l_@@_split_seq } = { 2 }
+          {
+            \exp_args:Nee \@@_real_piece:nnnN
+              { \seq_item:Nn \l_@@_split_seq { 1 } }
+              { \seq_item:Nn \l_@@_split_seq { 2 } } {#1} #2
+          }
+          { \@@_ex_bad: \tl_clear:N #2 }
+      }
+  }
+\cs_generate_variant:Nn \@@_real_leaf:nN { V }
+\cs_generate_variant:Nn \str_if_eq:nnTF { eV }
+\cs_new_protected:Npn \@@_real_numbers:nN #1#2
+  {
+    \seq_clear:N \l_@@_point_seq
+    \@@_split:enN { \str_range:nnn {#1} { 2 } { -2 } } { , } \l_@@_st_piece_seq
+    \seq_map_inline:Nn \l_@@_st_piece_seq
+      {
+        \@@_number:nN {##1} \l_@@_left_tl
+        \@@_point_add:V \l_@@_left_tl
+      }
+    \tl_clear:N #2
+    \seq_map_inline:Nn \l_@@_point_seq
+      { \tl_put_right:Nn #2 { { {##1} {##1} {1} {1} } } }
+  }
+\cs_new_protected:Npn \@@_real_piece:nnnN #1#2#3#4
+  {
+    \@@_number:nN {#1} \l_@@_left_tl
+    \@@_number:nN {#2} \l_@@_right_tl
+    \@@_end_keep:V \l_@@_left_tl
+    \@@_end_keep:V \l_@@_right_tl
+    \bool_lazy_or:nnT
+      { \str_if_eq_p:ee { \tl_item:Nn \l_@@_left_tl { 2 } } { inf } }
+      { \str_if_eq_p:ee { \tl_item:Nn \l_@@_right_tl { 2 } } { -inf } }
+      { \@@_ex_bad: }
+    \tl_set:Ne #4
+      {
+        {
+          { \exp_not:V \l_@@_left_tl } { \exp_not:V \l_@@_right_tl }
+          { \@@_closed:Vee \l_@@_left_tl { \str_head:n {#3} } { [ } }
+          { \@@_closed:Vee \l_@@_right_tl { \str_item:nn {#3} { -1 } } { ] } }
+        }
+      }
+    \exp_args:Nee \@@_real_order:nnN { \tc_x_fp:V \l_@@_left_tl }
+      { \tc_x_fp:V \l_@@_right_tl } #4
+  }
+%    \end{macrocode}
+%
+% The ends as they were written, for conditions on a parameter.
+%    \begin{macrocode}
+\seq_new:N \l_@@_end_seq
+\cs_new_protected:Npn \@@_end_keep:n #1
+  {
+    \@@_if_endless:eF { \tl_item:nn {#1} { 2 } }
+      { \seq_put_right:Nn \l_@@_end_seq {#1} }
+  }
+\cs_generate_variant:Nn \@@_end_keep:n { V }
+\cs_new:Npn \@@_closed:nnn #1#2#3
+  {
+    \bool_lazy_and:nnTF { \str_if_eq_p:nn {#2} {#3} }
+      { ! \@@_if_endless_p:e { \tl_item:nn {#1} { 2 } } } { 1 } { 0 }
+  }
+\cs_generate_variant:Nn \@@_closed:nnn { Vee }
+%    \end{macrocode}
+%
+% Ends in the wrong order, or two equal ends of which one is missing, give
+% the empty set.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_real_order:nnN #1#2#3
+  {
+    \@@_if_close:nnTF {#1} {#2}
+      {
+        \str_if_eq:eeF { \tl_tail:e { \tl_tail:e { \tl_head:N #3 } } }
+          { {1} {1} } { \tl_clear:N #3 }
+      }
+      { \fp_compare:nNnF {#1} < {#2} { \tl_clear:N #3 } }
+  }
+\cs_generate_variant:Nn \tl_tail:n { e }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}
