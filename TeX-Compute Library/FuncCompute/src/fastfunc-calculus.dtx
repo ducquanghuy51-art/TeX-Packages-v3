@@ -457,10 +457,11 @@
         \@@_value:VN \l_@@_ca_x_tl \l_@@_ca_y_tl
         \@@_ca_put:nN { value-at } \l_@@_ca_y_tl
         \@@_ca_mark:VV \l_@@_ca_x_tl \l_@@_ca_y_tl
-        \tl_set:Nn \l_@@_ca_tl { {n}{0}{1} }
+        \tl_clear:N \l_@@_ca_tl
         \tl_set:Nn \l_@@_ca_m_tl { {n}{1}{1} }
         \int_step_inline:nnn { 0 } { \l_@@_ca_int }
           { \@@_ca_taylor_term:n {##1} }
+        \tl_if_empty:NT \l_@@_ca_tl { \tl_set:Nn \l_@@_ca_tl { {n}{0}{1} } }
         \tc_object_put:ne { expr } { \@@_shown:V \l_@@_ca_tl }
         \tc_object_put:nV { _tree } \l_@@_ca_tl
       }
@@ -481,19 +482,36 @@
           { \exp_args:NV \tc_tree_div:nn \l_@@_ca_m_tl { {n}{#1}{1} } }
       }
     \@@_put_in:VVN \l_@@_ca_tree_tl \l_@@_ca_x_tl \l_@@_ca_y_tl
-    \tl_set:Ne \l_@@_ca_tl
+    \tl_set:Ne \l_@@_ca_y_tl
+      { \exp_args:NVV \tc_tree_mul:nn \l_@@_ca_m_tl \l_@@_ca_y_tl }
+    \str_if_eq:VnF \l_@@_ca_y_tl { {n}{0}{1} }
+      { \@@_ca_taylor_put:e { \@@_ca_taylor_part:n {#1} } }
+  }
+% The sum is not simplified, so that the terms keep their order.
+\cs_new_protected:Npn \@@_ca_taylor_put:n #1
+  {
+    \tl_if_empty:NTF \l_@@_ca_tl
+      { \tl_set:Nn \l_@@_ca_tl {#1} }
       {
-        \@@_t_add:nn { \exp_not:V \l_@@_ca_tl }
-          {
-            \@@_t_mul:nn
-              { \exp_args:NVV \tc_tree_mul:nn \l_@@_ca_m_tl \l_@@_ca_y_tl }
-              {
-                \exp_args:Ne \tc_tree_pow:nn
-                  { \@@_t_sub:nn { {v}{x}{ } } { \exp_not:V \l_@@_ca_x_tl } }
-                  { {n}{#1}{1} }
-              }
-          }
+        \tl_set:Ne \l_@@_ca_tl
+          { {a} { \exp_not:V \l_@@_ca_tl } \exp_not:n { {#1} } }
       }
+  }
+\cs_generate_variant:Nn \@@_ca_taylor_put:n { e }
+\cs_new:Npn \@@_ca_taylor_part:n #1
+  {
+    \int_if_zero:nTF {#1}
+      { \exp_not:V \l_@@_ca_y_tl }
+      {
+        \str_if_eq:VnTF \l_@@_ca_y_tl { {n}{1}{1} }
+          { \@@_ca_taylor_power:n {#1} }
+          { {m} { \exp_not:V \l_@@_ca_y_tl } { \@@_ca_taylor_power:n {#1} } }
+      }
+  }
+\cs_new:Npn \@@_ca_taylor_power:n #1
+  {
+    \exp_args:Ne \tc_tree_pow:nn
+      { \@@_t_sub:nn { {v}{x}{ } } { \exp_not:V \l_@@_ca_x_tl } } { {n}{#1}{1} }
   }
 \cs_generate_variant:Nn \@@_put_in:nnN { VV }
 %</code>

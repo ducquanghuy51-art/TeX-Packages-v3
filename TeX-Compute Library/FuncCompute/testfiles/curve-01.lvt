@@ -1,12 +1,54 @@
+% Curves: conics, other equations, a parameter, polar; differential equations
 \input{regression-test.tex}
 \documentclass{article}
 \usepackage{fastfunc}
+\CalcSetup{ locale = en , on-error = warning }
+\ExplSyntaxOn
+\NewDocumentCommand \show { m m }
+  {
+    \clist_map_inline:nn {#2}
+      { \TYPE { ~~ ##1 :~ \tc_store_item:nn {#1} {##1} } }
+  }
+\NewDocumentCommand \curve { m }
+  {
+    \CalcSolveCurve { id = c , #1 }
+    \TYPE { \tl_to_str:n {#1} }
+    \show { c }
+      { conic-type, center, foci, vertices, axes, eccentricity, slope, analysis, period }
+    \TYPE { ~~ path :~ \str_range:enn { \tc_store_item:nn { c } { path } } { 1 } { 60 } }
+  }
+\cs_generate_variant:Nn \str_range:nnn { e }
+\NewDocumentCommand \ode { m }
+  {
+    \CalcSolveODE { id = d , #1 }
+    \TYPE { \tl_to_str:n {#1} }
+    \show { d } { points, final-value, status }
+  }
+\ExplSyntaxOff
 \begin{document}
 \START
-\TEST{Curve stub}{
-  \CalcSolveCurve{id=u1, eq={x^2 + y^2 = 1}}
-  \TYPE{\CalcVal{u1.path}}
-  \TYPE{\CalcVal{u1.conic-type}}
-  \TYPE{\CalcVal{u1.analysis}}
+\TEST{Conics}{
+  \curve{eq = {x^2/25 + y^2/9 = 1}}
+  \curve{eq = {(x - 1)^2 + (y + 2)^2 = 5}}
+  \curve{eq = {x^2/9 - y^2/16 = 1}}
+  \curve{eq = {y^2 = 4x}}
+  \curve{eq = {x*y = 2}}
+  \curve{eq = {5x^2 + 4x*y + 8y^2 = 36}}
+}
+\TEST{Other equations}{
+  \curve{eq = {y^2 = x^3 - 3x}, domain = {[-4, 4]}}
+  \curve{eq = {x^4 + y^4 = a^4}, params = {a : 2}}
+  \curve{eq = {x^2 + y^2 = -1}}
+}
+\TEST{Parameter and polar}{
+  \curve{x-expr = t - sin(t), y-expr = 1 - cos(t), domain = {[0, 4pi]}}
+  \curve{x-expr = 3cos(t), y-expr = 2sin(t)}
+  \curve{r-expr = cos(3t)}
+  \curve{r-expr = 1 + cos(t)}
+}
+\TEST{Differential equations}{
+  \ode{eq = {y' = y}, initial = {(0, 1)}, upper = 1, step-size = 0.25}
+  \ode{eq = {y' = x + y}, initial = {(0, 1)}, upper = 1, step-size = 0.25, method = euler}
+  \ode{eq = {dy/dx = -k*y}, params = {k : 2}, initial = {(1, 3)}, upper = 0}
 }
 \END

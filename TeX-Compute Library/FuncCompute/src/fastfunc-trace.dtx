@@ -1,0 +1,233 @@
+% \iffalse meta-comment
+% Part of fastfunc. Typeset through fastfunc.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Curves given by an equation}
+%
+% See the section on curves.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Curves given by an equation}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastfunc>
+% The square is cut into cells. Each side of a cell where the sign of the
+% equation changes has a point; the points of one cell are linked.
+\int_const:Nn \c_@@_im_size_int { 36 }
+\intarray_new:Nn \g_@@_im_sign_intarray
+  { \int_eval:n { ( \c_@@_im_size_int + 1 ) ^ 2 } }
+\prop_new:N \l_@@_im_link_prop
+\seq_new:N \l_@@_im_ends_seq
+\seq_new:N \l_@@_im_edge_seq
+\tl_new:N \l_@@_im_tl
+\tl_new:N \l_@@_im_edge_tl
+\tl_new:N \l_@@_im_start_tl
+\int_new:N \l_@@_im_int
+\fp_new:N \l_@@_im_from_fp
+\fp_new:N \l_@@_im_step_fp
+\cs_new:Npn \@@_im_place:n #1
+  { ( \l_@@_im_from_fp + ( #1 ) * \l_@@_im_step_fp ) }
+\cs_new:Npn \@@_im_index:nn #1#2
+  { ( \c_@@_im_size_int + 1 ) * ( #2 ) + ( #1 ) + 1 }
+\cs_new:Npn \@@_im_sign:nn #1#2
+  { \intarray_item:Nn \g_@@_im_sign_intarray { \@@_im_index:nn {#1} {#2} } }
+\cs_new:Npn \@@_im_sign:n #1
+  { \fp_compare:nNnTF {#1} < { 0 } { 0 } { 1 } }
+%    \end{macrocode}
+%
+% \subsection{The cells}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_im_trace:nn #1#2
+  {
+    \fp_set:Nn \l_@@_im_from_fp {#1}
+    \fp_set:Nn \l_@@_im_step_fp
+      { ( (#2) - \l_@@_im_from_fp ) / \c_@@_im_size_int }
+    \int_step_inline:nnn { 0 } { \c_@@_im_size_int }
+      {
+        \int_step_inline:nnn { 0 } { \c_@@_im_size_int }
+          {
+            \intarray_gset:Nnn \g_@@_im_sign_intarray
+              { \@@_im_index:nn {####1} {##1} }
+              {
+                \@@_im_sign:n
+                  {
+                    \@@_et:nn { \@@_im_place:n {####1} }
+                      { \@@_im_place:n {##1} }
+                  }
+              }
+          }
+      }
+    \prop_clear:N \l_@@_im_link_prop
+    \int_step_inline:nnn { 0 } { \c_@@_im_size_int - 1 }
+      {
+        \int_step_inline:nnn { 0 } { \c_@@_im_size_int - 1 }
+          { \@@_im_cell:nn {####1} {##1} }
+      }
+    \@@_im_walk:
+  }
+\cs_new_protected:Npn \@@_im_cell:nn #1#2
+  {
+    \seq_clear:N \l_@@_im_edge_seq
+    \tl_set:Ne \l_@@_im_tl
+      {
+        \@@_im_sign:nn {#1} {#2} \@@_im_sign:nn { #1 + 1 } {#2}
+        \@@_im_sign:nn { #1 + 1 } { #2 + 1 } \@@_im_sign:nn {#1} { #2 + 1 }
+      }
+    \str_case:VnF \l_@@_im_tl { { 0000 } { } { 1111 } { } }
+      {
+        \exp_last_unbraced:NV \@@_im_cell:nnnnnn \l_@@_im_tl {#1} {#2}
+        \int_compare:nNnTF { \seq_count:N \l_@@_im_edge_seq } = { 2 }
+          { \@@_im_link:nn { 1 } { 2 } }
+          {
+            \str_if_eq:eeTF
+              {
+                \@@_im_sign:n
+                  {
+                    \@@_et:nn { \@@_im_place:n { #1 + 0.5 } }
+                      { \@@_im_place:n { #2 + 0.5 } }
+                  }
+              }
+              { \@@_im_sign:nn {#1} {#2} }
+              { \@@_im_link:nn { 1 } { 2 } \@@_im_link:nn { 3 } { 4 } }
+              { \@@_im_link:nn { 1 } { 4 } \@@_im_link:nn { 2 } { 3 } }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_im_cell:nnnnnn #1#2#3#4#5#6
+  {
+    \@@_im_side:nnnnn {#1} {#2} { h } {#5} {#6}
+    \@@_im_side:nnnnn {#2} {#3} { v } { #5 + 1 } {#6}
+    \@@_im_side:nnnnn {#3} {#4} { h } {#5} { #6 + 1 }
+    \@@_im_side:nnnnn {#4} {#1} { v } {#5} {#6}
+  }
+\cs_new_protected:Npn \@@_im_side:nnnnn #1#2#3#4#5
+  {
+    \str_if_eq:nnF {#1} {#2}
+      {
+        \seq_put_right:Ne \l_@@_im_edge_seq
+          { {#3} { \int_eval:n {#4} } { \int_eval:n {#5} } }
+      }
+  }
+\cs_new_protected:Npn \@@_im_link:nn #1#2
+  {
+    \exp_args:Nee \@@_im_join:nn { \seq_item:Nn \l_@@_im_edge_seq {#1} }
+      { \seq_item:Nn \l_@@_im_edge_seq {#2} }
+    \exp_args:Nee \@@_im_join:nn { \seq_item:Nn \l_@@_im_edge_seq {#2} }
+      { \seq_item:Nn \l_@@_im_edge_seq {#1} }
+  }
+\cs_new_protected:Npn \@@_im_join:nn #1#2
+  {
+    \prop_get:NnNF \l_@@_im_link_prop {#1} \l_@@_im_tl
+      { \tl_clear:N \l_@@_im_tl }
+    \tl_put_right:Nn \l_@@_im_tl { {#2} }
+    \prop_put:NnV \l_@@_im_link_prop {#1} \l_@@_im_tl
+  }
+%    \end{macrocode}
+%
+% \subsection{The branches}
+%
+%    \begin{macrocode}
+% First from the ends, then around the closed branches.
+\cs_new_protected:Npn \@@_im_walk:
+  {
+    \seq_clear:N \l_@@_im_ends_seq
+    \clist_map_inline:nn { 1 , 2 }
+      {
+        \prop_map_inline:Nn \l_@@_im_link_prop
+          {
+            \int_compare:nNnT { \tl_count:n {####2} } = {##1}
+              { \seq_put_right:Nn \l_@@_im_ends_seq {####1} }
+          }
+      }
+    \seq_map_inline:Nn \l_@@_im_ends_seq
+      {
+        \prop_if_in:NnT \l_@@_im_link_prop {##1}
+          { \@@_im_branch:n {##1} }
+      }
+  }
+\cs_new_protected:Npn \@@_im_branch:n #1
+  {
+    \tl_set:Ne \l_@@_im_start_tl { \tl_to_str:n {#1} }
+    \tl_set:Nn \l_@@_im_edge_tl {#1}
+    \int_zero:N \l_@@_im_int
+    \bool_do_until:nn { \tl_if_empty_p:N \l_@@_im_edge_tl }
+      {
+        \int_incr:N \l_@@_im_int
+        \prop_pop:NVN \l_@@_im_link_prop \l_@@_im_edge_tl \l_@@_im_tl
+        \exp_last_unbraced:Ne \@@_im_point:nnn
+          { \tl_to_str:V \l_@@_im_edge_tl }
+        \tl_clear:N \l_@@_im_edge_tl
+        \tl_map_inline:Nn \l_@@_im_tl { \@@_im_next:n {##1} }
+      }
+    \@@_cv_close:
+  }
+\cs_generate_variant:Nn \prop_pop:NnN { NV }
+\cs_new_protected:Npn \@@_im_next:n #1
+  {
+    \prop_if_in:NnTF \l_@@_im_link_prop {#1}
+      { \tl_set:Nn \l_@@_im_edge_tl {#1} }
+      {
+        \bool_lazy_and:nnT
+          { \str_if_eq_p:Vn \l_@@_im_start_tl {#1} }
+          { \int_compare_p:nNn \l_@@_im_int > { 2 } }
+          { \tl_if_empty:NT \l_@@_im_edge_tl { \@@_im_point:nnn #1 } }
+      }
+  }
+% The place on one side, from the ends with a few steps.
+\cs_new_protected:Npn \@@_im_point:nnn #1#2#3
+  {
+    \str_if_eq:nnTF {#1} { h }
+      { \cs_set:Npn \@@_im_at:n ##1 { { ##1 } { \@@_im_place:n {#3} } } }
+      { \cs_set:Npn \@@_im_at:n ##1 { { \@@_im_place:n {#2} } { ##1 } } }
+    \str_if_eq:nnTF {#1} { h }
+      { \@@_im_search:n {#2} } { \@@_im_search:n {#3} }
+    \exp_last_unbraced:Ne \@@_cv_add:nn
+      { \@@_im_at:n { \fp_use:N \l_@@_cv_x_fp } }
+  }
+\cs_new:Npn \@@_im_at:n #1 { }
+\cs_new:Npn \@@_im_value:n #1
+  { \exp_last_unbraced:Ne \@@_et:nn { \@@_im_at:n {#1} } }
+\cs_new_protected:Npn \@@_im_search:n #1
+  {
+    \fp_set:Nn \l_@@_cv_xmin_fp { \@@_im_place:n {#1} }
+    \fp_set:Nn \l_@@_cv_xmax_fp { \@@_im_place:n { #1 + 1 } }
+    \fp_set:Nn \l_@@_cv_ta_fp { \@@_im_value:n { \l_@@_cv_xmin_fp } }
+    \fp_set:Nn \l_@@_cv_tb_fp { \@@_im_value:n { \l_@@_cv_xmax_fp } }
+    \prg_replicate:nn { 4 } { \@@_im_search: }
+    \fp_set:Nn \l_@@_cv_x_fp { \@@_im_guess: }
+  }
+\cs_new:Npn \@@_im_guess:
+  {
+    ( \l_@@_cv_xmin_fp * \l_@@_cv_tb_fp - \l_@@_cv_xmax_fp * \l_@@_cv_ta_fp )
+    / ( \l_@@_cv_tb_fp - \l_@@_cv_ta_fp )
+  }
+\cs_new_protected:Npn \@@_im_search:
+  {
+    \fp_set:Nn \l_@@_cv_x_fp { \@@_im_guess: }
+    \fp_set:Nn \l_@@_cv_y_fp { \@@_im_value:n { \l_@@_cv_x_fp } }
+    \fp_compare:nNnTF { \l_@@_cv_y_fp * \l_@@_cv_tb_fp } < { 0 }
+      {
+        \fp_set_eq:NN \l_@@_cv_xmin_fp \l_@@_cv_x_fp
+        \fp_set_eq:NN \l_@@_cv_ta_fp \l_@@_cv_y_fp
+        \fp_set:Nn \l_@@_cv_tb_fp { \l_@@_cv_tb_fp / 2 }
+      }
+      {
+        \fp_compare:nNnF \l_@@_cv_y_fp = { 0 }
+          {
+            \fp_set_eq:NN \l_@@_cv_xmax_fp \l_@@_cv_x_fp
+            \fp_set_eq:NN \l_@@_cv_tb_fp \l_@@_cv_y_fp
+            \fp_set:Nn \l_@@_cv_ta_fp { \l_@@_cv_ta_fp / 2 }
+          }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

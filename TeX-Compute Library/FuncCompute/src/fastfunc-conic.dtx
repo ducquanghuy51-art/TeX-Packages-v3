@@ -1,0 +1,368 @@
+% \iffalse meta-comment
+% Part of fastfunc. Typeset through fastfunc.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Conics}
+%
+% See the section on curves.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Conics}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastfunc>
+\cs_new_protected:Npn \@@_cv_value:nnN #1#2#3
+  { \fp_set:Nn #3 { \@@_et:nn {#1} {#2} } }
+\cs_new:Npn \@@_cv_poly:nn #1#2
+  {
+    \l_@@_cv_a_fp * (#1)^2 + \l_@@_cv_b_fp * (#1) * (#2)
+    + \l_@@_cv_c_fp * (#2)^2 + \l_@@_cv_d_fp * (#1)
+    + \l_@@_cv_e_fp * (#2) + \l_@@_cv_f_fp
+  }
+% The coefficients come from six values; two more values reject every
+% other equation.
+\cs_new_protected:Npn \@@_cv_read_conic:
+  {
+    \@@_cv_value:nnN { 0 } { 0 } \l_@@_cv_f_fp
+    \@@_cv_value:nnN { 1 } { 0 } \l_@@_cv_ta_fp
+    \@@_cv_value:nnN { -1 } { 0 } \l_@@_cv_tb_fp
+    \fp_set:Nn \l_@@_cv_a_fp
+      { ( \l_@@_cv_ta_fp + \l_@@_cv_tb_fp ) / 2 - \l_@@_cv_f_fp }
+    \fp_set:Nn \l_@@_cv_d_fp { ( \l_@@_cv_ta_fp - \l_@@_cv_tb_fp ) / 2 }
+    \@@_cv_value:nnN { 0 } { 1 } \l_@@_cv_ta_fp
+    \@@_cv_value:nnN { 0 } { -1 } \l_@@_cv_tb_fp
+    \fp_set:Nn \l_@@_cv_c_fp
+      { ( \l_@@_cv_ta_fp + \l_@@_cv_tb_fp ) / 2 - \l_@@_cv_f_fp }
+    \fp_set:Nn \l_@@_cv_e_fp { ( \l_@@_cv_ta_fp - \l_@@_cv_tb_fp ) / 2 }
+    \@@_cv_value:nnN { 1 } { 1 } \l_@@_cv_ta_fp
+    \fp_zero:N \l_@@_cv_b_fp
+    \fp_set:Nn \l_@@_cv_b_fp
+      { \l_@@_cv_ta_fp - ( \@@_cv_poly:nn { 1 } { 1 } ) }
+    \clist_map_inline:nn { a , b , c , d , e , f }
+      {
+        \fp_set:cn { l_@@_cv_ ##1 _fp }
+          { round( \fp_use:c { l_@@_cv_ ##1 _fp } , 12 ) + 0 }
+      }
+    \@@_cv_value:nnN { 2 } { 3 } \l_@@_cv_ta_fp
+    \@@_cv_value:nnN { -3 } { 2 } \l_@@_cv_tb_fp
+    \fp_set:Nn \l_@@_cv_tol_fp
+      {
+        abs( \l_@@_cv_ta_fp - ( \@@_cv_poly:nn { 2 } { 3 } ) )
+        + abs( \l_@@_cv_tb_fp - ( \@@_cv_poly:nn { -3 } { 2 } ) )
+      }
+  }
+% The turn removes the product term.
+\cs_new_protected:Npn \@@_cv_axes:
+  {
+    \fp_set:Nn \l_@@_cv_cs_fp { 1 }
+    \fp_zero:N \l_@@_cv_sn_fp
+    \fp_compare:nNnF \l_@@_cv_b_fp = { 0 }
+      {
+        \fp_set:Nn \l_@@_cv_ta_fp
+          { atan( \l_@@_cv_b_fp , \l_@@_cv_a_fp - \l_@@_cv_c_fp ) / 2 }
+        \fp_set:Nn \l_@@_cv_cs_fp { cos( \l_@@_cv_ta_fp ) }
+        \fp_set:Nn \l_@@_cv_sn_fp { sin( \l_@@_cv_ta_fp ) }
+      }
+    \fp_set:Nn \l_@@_cv_ma_fp
+      {
+        round( \l_@@_cv_a_fp * \l_@@_cv_cs_fp ^ 2
+          + \l_@@_cv_b_fp * \l_@@_cv_cs_fp * \l_@@_cv_sn_fp
+          + \l_@@_cv_c_fp * \l_@@_cv_sn_fp ^ 2 , 12 ) + 0
+      }
+    \fp_set:Nn \l_@@_cv_mc_fp
+      {
+        round( \l_@@_cv_a_fp + \l_@@_cv_c_fp - \l_@@_cv_ma_fp , 12 ) + 0
+      }
+    \fp_set:Nn \l_@@_cv_md_fp
+      {
+        \l_@@_cv_d_fp * \l_@@_cv_cs_fp + \l_@@_cv_e_fp * \l_@@_cv_sn_fp
+      }
+    \fp_set:Nn \l_@@_cv_me_fp
+      {
+        \l_@@_cv_e_fp * \l_@@_cv_cs_fp - \l_@@_cv_d_fp * \l_@@_cv_sn_fp
+      }
+  }
+\cs_new_protected:Npn \@@_cv_conic:
+  {
+    \@@_cv_axes:
+    \fp_compare:nNnTF { \l_@@_cv_ma_fp * \l_@@_cv_mc_fp } = { 0 }
+      {
+        \fp_compare:nNnTF
+          { abs(\l_@@_cv_ma_fp) + abs(\l_@@_cv_mc_fp) } = { 0 }
+          { \@@_cv_line: }
+          { \@@_cv_parabola: }
+      }
+      { \@@_cv_central: }
+  }
+%    \end{macrocode}
+%
+% \subsection{Places and lengths}
+%
+%    \begin{macrocode}
+% A place in the axes of the conic, seen from its centre or vertex.
+\cs_new_protected:Npn \@@_cv_place:Nnn #1#2#3
+  {
+    \@@_known:nN
+      {
+        round( \l_@@_cv_cs_fp * ( \l_@@_cv_uo_fp + #2 )
+          - \l_@@_cv_sn_fp * ( \l_@@_cv_vo_fp + #3 ) , 13 ) + 0
+      }
+      \l_@@_cv_tmp_tl
+    \@@_known:nN
+      {
+        round( \l_@@_cv_sn_fp * ( \l_@@_cv_uo_fp + #2 )
+          + \l_@@_cv_cs_fp * ( \l_@@_cv_vo_fp + #3 ) , 13 ) + 0
+      }
+      \l_@@_cv_part_tl
+    \seq_put_right:Ne #1
+      { { \exp_not:V \l_@@_cv_tmp_tl } { \exp_not:V \l_@@_cv_part_tl } { } }
+    \tl_clear:N \l_@@_cv_part_tl
+  }
+\cs_new_protected:Npn \@@_cv_place_swap:Nnn #1#2#3
+  {
+    \bool_if:NTF \l_@@_cv_swap_bool
+      { \@@_cv_place:Nnn #1 {#3} {#2} } { \@@_cv_place:Nnn #1 {#2} {#3} }
+  }
+\cs_new_protected:Npn \@@_cv_amount:nn #1#2
+  {
+    \@@_known:nN { round( #2 , 13 ) } \l_@@_cv_tmp_tl
+    \seq_put_right:Ne \l_@@_cv_note_seq
+      { #1 \c_space_tl = \c_space_tl \@@_text:V \l_@@_cv_tmp_tl }
+  }
+\cs_new_protected:Npn \@@_cv_angle:
+  {
+    \fp_compare:nNnF \l_@@_cv_sn_fp = { 0 }
+      {
+        \@@_cv_amount:nn { angle }
+          { atand( \l_@@_cv_sn_fp , \l_@@_cv_cs_fp ) }
+      }
+  }
+% The half axes |#1| and |#2|, the longer one or the one that meets the
+% curve first, and half the distance |#3| of the foci.
+\cs_new_protected:Npn \@@_cv_lengths:nnn #1#2#3
+  {
+    \@@_cv_place:Nnn \l_@@_cv_center_seq { 0 } { 0 }
+    \@@_known:nN { round( #1 , 13 ) } \l_@@_cv_tmp_tl
+    \seq_put_right:Ne \l_@@_cv_axes_seq { \@@_text:V \l_@@_cv_tmp_tl }
+    \@@_known:nN { round( #2 , 13 ) } \l_@@_cv_tmp_tl
+    \seq_put_right:Ne \l_@@_cv_axes_seq { \@@_text:V \l_@@_cv_tmp_tl }
+    \@@_known:nN { round( #3 / ( #1 ) , 13 ) } \l_@@_cv_tmp_tl
+    \tl_set:Ne \l_@@_cv_ec_tl { \@@_text:V \l_@@_cv_tmp_tl }
+    \@@_cv_amount:nn { a } {#1}
+    \@@_cv_amount:nn { b } {#2}
+    \@@_cv_amount:nn { c } {#3}
+    \@@_cv_angle:
+  }
+%    \end{macrocode}
+%
+% \subsection{The three kinds}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_cv_line:
+  {
+    \fp_set:Nn \l_@@_cv_k_fp { \l_@@_cv_d_fp ^ 2 + \l_@@_cv_e_fp ^ 2 }
+    \fp_compare:nNnF \l_@@_cv_k_fp = { 0 }
+      {
+        \tl_set:Nn \l_@@_cv_tp_tl { line }
+        \clist_map_inline:nn { -5 , 5 }
+          {
+            \@@_cv_add:nn
+              {
+                - \l_@@_cv_d_fp * \l_@@_cv_f_fp / \l_@@_cv_k_fp
+                - ##1 * \l_@@_cv_e_fp / sqrt( \l_@@_cv_k_fp )
+              }
+              {
+                - \l_@@_cv_e_fp * \l_@@_cv_f_fp / \l_@@_cv_k_fp
+                + ##1 * \l_@@_cv_d_fp / sqrt( \l_@@_cv_k_fp )
+              }
+          }
+        \@@_cv_close:
+      }
+  }
+% With the axes swapped the roles of the two coordinates change, so the
+% curve is always written as |second| $=$ |k| $\times$ |first|$^2$.
+\cs_new_protected:Npn \@@_cv_parabola:
+  {
+    \fp_compare:nNnTF \l_@@_cv_mc_fp = { 0 }
+      {
+        \bool_set_false:N \l_@@_cv_swap_bool
+        \@@_cv_vertex:NNNNN \l_@@_cv_ma_fp \l_@@_cv_md_fp \l_@@_cv_me_fp
+          \l_@@_cv_uo_fp \l_@@_cv_vo_fp
+      }
+      {
+        \bool_set_true:N \l_@@_cv_swap_bool
+        \@@_cv_vertex:NNNNN \l_@@_cv_mc_fp \l_@@_cv_me_fp \l_@@_cv_md_fp
+          \l_@@_cv_vo_fp \l_@@_cv_uo_fp
+      }
+  }
+\cs_new_protected:Npn \@@_cv_vertex:NNNNN #1#2#3#4#5
+  {
+    \fp_compare:nNnF { round(#3,10) } = { 0 }
+      {
+        \fp_set:Nn #4 { - #2 / ( 2 * #1 ) }
+        \fp_set:Nn #5 { ( #1 * #4 ^ 2 - \l_@@_cv_f_fp ) / #3 }
+        \fp_set:Nn \l_@@_cv_k_fp { - #1 / #3 }
+        \tl_set:Nn \l_@@_cv_tp_tl { parabola }
+        \fp_set:Nn \l_@@_cv_ra_fp { 1 / ( 4 * \l_@@_cv_k_fp ) }
+        \@@_cv_place_swap:Nnn \l_@@_cv_vertex_seq { 0 } { 0 }
+        \@@_cv_place_swap:Nnn \l_@@_cv_foci_seq { 0 } { \l_@@_cv_ra_fp }
+        \tl_set:Nn \l_@@_cv_ec_tl { 1 }
+        \@@_cv_amount:nn { p } { 2 * abs( \l_@@_cv_ra_fp ) }
+        \@@_cv_angle:
+        \int_step_inline:nnn { -20 } { 20 }
+          {
+            \fp_set:Nn \l_@@_cv_ta_fp
+              { ##1 * 0.06 / abs( \l_@@_cv_k_fp ) }
+            \fp_set:Nn \l_@@_cv_tb_fp
+              { \l_@@_cv_k_fp * \l_@@_cv_ta_fp ^ 2 }
+            \@@_cv_add_swap:nn { \l_@@_cv_ta_fp } { \l_@@_cv_tb_fp }
+          }
+        \@@_cv_close:
+      }
+  }
+\cs_new_protected:Npn \@@_cv_add_swap:nn #1#2
+  {
+    \bool_if:NTF \l_@@_cv_swap_bool
+      { \@@_cv_add:nn { \l_@@_cv_uo_fp + #2 } { \l_@@_cv_vo_fp + #1 } }
+      { \@@_cv_add:nn { \l_@@_cv_uo_fp + #1 } { \l_@@_cv_vo_fp + #2 } }
+  }
+\cs_new_protected:Npn \@@_cv_central:
+  {
+    \fp_set:Nn \l_@@_cv_uo_fp { - \l_@@_cv_md_fp / 2 / \l_@@_cv_ma_fp }
+    \fp_set:Nn \l_@@_cv_vo_fp { - \l_@@_cv_me_fp / 2 / \l_@@_cv_mc_fp }
+    \fp_set:Nn \l_@@_cv_k_fp
+      {
+        round( \l_@@_cv_ma_fp * \l_@@_cv_uo_fp ^ 2
+          + \l_@@_cv_mc_fp * \l_@@_cv_vo_fp ^ 2 - \l_@@_cv_f_fp , 10 )
+      }
+    \fp_compare:nNnF \l_@@_cv_k_fp = { 0 }
+      {
+        \fp_set:Nn \l_@@_cv_ra_fp
+          { sqrt( abs( \l_@@_cv_k_fp / \l_@@_cv_ma_fp ) ) }
+        \fp_set:Nn \l_@@_cv_rb_fp
+          { sqrt( abs( \l_@@_cv_k_fp / \l_@@_cv_mc_fp ) ) }
+        \fp_compare:nNnTF { \l_@@_cv_ma_fp * \l_@@_cv_mc_fp } < { 0 }
+          { \@@_cv_hyperbola: }
+          {
+            \fp_compare:nNnT { \l_@@_cv_k_fp * \l_@@_cv_ma_fp } > { 0 }
+              { \@@_cv_ellipse: }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_cv_ellipse:
+  {
+    \fp_compare:nNnTF
+      { round( \l_@@_cv_ra_fp , 10 ) } = { round( \l_@@_cv_rb_fp , 10 ) }
+      {
+        \tl_set:Nn \l_@@_cv_tp_tl { circle }
+        \fp_zero:N \l_@@_cv_sn_fp
+        \@@_cv_lengths:nnn { \l_@@_cv_ra_fp } { \l_@@_cv_ra_fp } { 0 }
+        \seq_set_eq:NN \l_@@_cv_foci_seq \l_@@_cv_center_seq
+      }
+      {
+        \tl_set:Nn \l_@@_cv_tp_tl { ellipse }
+        \fp_compare:nNnTF \l_@@_cv_ra_fp > \l_@@_cv_rb_fp
+          {
+            \bool_set_true:N \l_@@_cv_swap_bool
+            \@@_cv_long:NN \l_@@_cv_ra_fp \l_@@_cv_rb_fp
+          }
+          {
+            \bool_set_false:N \l_@@_cv_swap_bool
+            \@@_cv_long:NN \l_@@_cv_rb_fp \l_@@_cv_ra_fp
+          }
+      }
+    \int_step_inline:nnn { 0 } { 72 }
+      {
+        \@@_cv_add:nn
+          { \l_@@_cv_uo_fp + \l_@@_cv_ra_fp * cosd( ##1 * 5 ) }
+          { \l_@@_cv_vo_fp + \l_@@_cv_rb_fp * sind( ##1 * 5 ) }
+      }
+    \@@_cv_close:
+  }
+\cs_new_protected:Npn \@@_cv_long:NN #1#2
+  {
+    \fp_set:Nn \l_@@_cv_k_fp { sqrt( #1 ^ 2 - #2 ^ 2 ) }
+    \@@_cv_lengths:nnn {#1} {#2} { \l_@@_cv_k_fp }
+    \clist_map_inline:nn { - , + }
+      {
+        \@@_cv_place_swap:Nnn \l_@@_cv_foci_seq { 0 } { ##1 \l_@@_cv_k_fp }
+        \@@_cv_place_swap:Nnn \l_@@_cv_vertex_seq { 0 } { ##1 #1 }
+      }
+    \clist_map_inline:nn { - , + }
+      { \@@_cv_place_swap:Nnn \l_@@_cv_vertex_seq { ##1 #2 } { 0 } }
+  }
+% |ra| becomes the half axis that meets the curve.
+\cs_new_protected:Npn \@@_cv_hyperbola:
+  {
+    \tl_set:Nn \l_@@_cv_tp_tl { hyperbola }
+    \fp_compare:nNnTF { \l_@@_cv_k_fp * \l_@@_cv_ma_fp } > { 0 }
+      { \bool_set_true:N \l_@@_cv_swap_bool }
+      {
+        \bool_set_false:N \l_@@_cv_swap_bool
+        \fp_set_eq:NN \l_@@_cv_ta_fp \l_@@_cv_ra_fp
+        \fp_set_eq:NN \l_@@_cv_ra_fp \l_@@_cv_rb_fp
+        \fp_set_eq:NN \l_@@_cv_rb_fp \l_@@_cv_ta_fp
+      }
+    \fp_set:Nn \l_@@_cv_k_fp
+      { sqrt( \l_@@_cv_ra_fp ^ 2 + \l_@@_cv_rb_fp ^ 2 ) }
+    \@@_cv_lengths:nnn
+      { \l_@@_cv_ra_fp } { \l_@@_cv_rb_fp } { \l_@@_cv_k_fp }
+    \clist_map_inline:nn { - , + }
+      {
+        \@@_cv_place_swap:Nnn \l_@@_cv_foci_seq { 0 } { ##1 \l_@@_cv_k_fp }
+        \@@_cv_place_swap:Nnn \l_@@_cv_vertex_seq { 0 }
+          { ##1 \l_@@_cv_ra_fp }
+      }
+    \clist_map_inline:nn { 1 , -1 }
+      {
+        \int_step_inline:nnn { -20 } { 20 }
+          {
+            \@@_cv_add_swap:nn
+              { \l_@@_cv_rb_fp * \@@_cv_sinh:n { ####1 / 10 } }
+              { ##1 * \l_@@_cv_ra_fp * \@@_cv_cosh:n { ####1 / 10 } }
+          }
+        \@@_cv_close:
+        \@@_cv_asymptote:n {##1}
+      }
+  }
+% Coefficients |a,b,c| of the line $ax+by=c$ through the centre.
+\cs_new_protected:Npn \@@_cv_asymptote:n #1
+  {
+    \bool_if:NTF \l_@@_cv_swap_bool
+      {
+        \fp_set:Nn \l_@@_cv_ta_fp { \l_@@_cv_rb_fp }
+        \fp_set:Nn \l_@@_cv_tb_fp { #1 * \l_@@_cv_ra_fp }
+      }
+      {
+        \fp_set:Nn \l_@@_cv_ta_fp { \l_@@_cv_ra_fp }
+        \fp_set:Nn \l_@@_cv_tb_fp { #1 * \l_@@_cv_rb_fp }
+      }
+    \seq_put_right:Ne \l_@@_cv_asym_seq
+      {
+        \fp_eval:n
+          {
+            \l_@@_cv_ta_fp * \l_@@_cv_cs_fp
+            - \l_@@_cv_tb_fp * \l_@@_cv_sn_fp
+          } ,
+        \fp_eval:n
+          {
+            \l_@@_cv_ta_fp * \l_@@_cv_sn_fp
+            + \l_@@_cv_tb_fp * \l_@@_cv_cs_fp
+          } ,
+        \fp_eval:n
+          {
+            \l_@@_cv_ta_fp * \l_@@_cv_uo_fp
+            + \l_@@_cv_tb_fp * \l_@@_cv_vo_fp
+          }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

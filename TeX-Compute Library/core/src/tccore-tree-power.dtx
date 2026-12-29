@@ -265,6 +265,18 @@
   {
     \str_if_eq:nnTF { #2 / #3 } { 1 / 2 }
       { \tc_tree_fn:nn { sqrt } {#1} }
+      { \@@_tree_pow_part:nnn {#1} {#2} {#3} }
+  }
+% A number to a half goes over its root.
+\cs_new:Npn \@@_tree_pow_part:nnn #1#2#3
+  {
+    \bool_lazy_and:nnTF
+      { \str_if_eq_p:nn {#3} { 2 } }
+      { \str_if_eq_p:ee { \use_i:nnn #1 } { n } }
+      {
+        \exp_args:Ne \tc_tree_pow:nn { \tc_tree_fn:nn { sqrt } {#1} }
+          { {n} {#2} {1} }
+      }
       {
         \@@_tree_if_exp:nTF {#1}
           { \@@_tree_pow_free:nn {#1} { {n} {#2} {#3} } }

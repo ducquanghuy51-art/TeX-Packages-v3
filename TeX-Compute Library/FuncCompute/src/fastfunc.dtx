@@ -8,7 +8,6 @@
 \begin{document}
 \DocInput{fastfunc.dtx}
 \DocInput{fastfunc-msg.dtx}
-\DocInput{fastfunc-common.dtx}
 \DocInput{fastfunc-poly.dtx}
 \DocInput{fastfunc-solve.dtx}
 \DocInput{fastfunc-zeros.dtx}
@@ -25,6 +24,8 @@
 \DocInput{fastfunc-integral.dtx}
 \DocInput{fastfunc-measure.dtx}
 \DocInput{fastfunc-along.dtx}
+\DocInput{fastfunc-conic.dtx}
+\DocInput{fastfunc-trace.dtx}
 \DocInput{fastfunc-function.dtx}
 \DocInput{fastfunc-calculus.dtx}
 \DocInput{fastfunc-curve.dtx}
@@ -57,15 +58,15 @@
 % \cs{CalcDefineCalculus} & N2 & id!, op, function, at, side, params, var, domain, order, through, slope, lower, upper, between, axis, method, slices, steps, sample, goal, locale, on-error, preset \\
 % \cs{CalcSolveCalculus} & N3 & id!, op, function, at, side, params, var, domain, order, through, slope, lower, upper, between, axis, method, slices, steps, sample, goal, limit, locale, on-error, preset \\
 % \cs{CalcDrawCalculus} & N5 & id, op, function, at, side, params, var, domain, order, through, slope, lower, upper, between, axis, method, slices, steps, sample, goal, theme, style, locale, on-error, preset \\
-% \cs{CalcDefineCurve} & N2 & id!, eq!, x-expr, y-expr, t-range, locale, on-error, preset \\
-% \cs{CalcSolveCurve} & N3 & id!, eq, x-expr, y-expr, t-range, limit, locale, on-error, preset \\
-% \cs{CalcDrawCurve} & N5 & id!, theme, style, locale, on-error, preset \\
-% \cs{CalcDefineODE} & N2 & id!, eq!, init-point, lower-bound, upper-bound, step-size, locale, on-error, preset \\
-% \cs{CalcSolveODE} & N3 & id!, eq, init-point, lower-bound, upper-bound, step-size, limit, locale, on-error, preset \\
+% \cs{CalcDefineCurve} & N2 & id!, eq, x-expr, y-expr, r-expr, domain, params, var, locale, on-error, preset \\
+% \cs{CalcSolveCurve} & N3 & id!, eq, x-expr, y-expr, r-expr, domain, params, var, limit, locale, on-error, preset \\
+% \cs{CalcDrawCurve} & N5 & id, eq, x-expr, y-expr, r-expr, domain, params, var, theme, style, locale, on-error, preset \\
+% \cs{CalcDefineODE} & N2 & id!, eq!, initial!, upper!, step-size, method, params, var, locale, on-error, preset \\
 % \end{tabular}}\par\medskip
 %
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{4.0cm}@{}}
 % Command & Group & Keys \\
+% \cs{CalcSolveODE} & N3 & id!, eq, initial, upper, step-size, method, params, var, limit, locale, on-error, preset \\
 % \cs{CalcDrawODE} & N5 & id!, theme, style, locale, on-error, preset \\
 % \end{tabular}}\par\medskip
 %
@@ -83,26 +84,26 @@
 % function & text &  & Hàm số: tên một hàm đã khai, hoặc biểu thức viết thẳng \\
 % goal & choice & both & Mục tiêu tối ưu \\
 % id & id &  & Tên đối tượng \\
-% init-point & point &  & Điểm điều kiện ban đầu (x0, y0) cho PTVP \\
+% initial & point &  & Điểm đầu của nghiệm \\
 % integral-of & text &  & Hàm dưới dấu tích phân, cận trên là biến \\
 % interpolation & choice &  & Cách nối các điểm: đoạn thẳng hoặc đường bậc ba trơn \\
 % inverse-of & text &  & Hàm cần lấy hàm ngược \\
 % limit & int &  & Nâng giới hạn đầu vào có chủ ý (theo đối tượng) \\
 % locale & choice & vi & Ngôn ngữ hiển thị và thông báo \\
 % lower & text &  & Cận dưới \\
-% lower-bound & real &  & Cận dưới thực \\
 % method & choice &  & Phương pháp giải (theo đối tượng) \\
+% on-error & choice & error & Cách xử lý khi gặp lỗi \\
 % \end{tabular}}\par\medskip
 %
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
 % Key & Type & Default & Meaning \\
-% on-error & choice & error & Cách xử lý khi gặp lỗi \\
 % op & choice &  & Phép toán cần thực hiện \\
 % order & choice & desc & Thứ tự sắp xếp các hạng tử, hoặc bậc của đa thức Taylor \\
 % params & text &  & Giá trị của các chữ khác biến, dạng tên: giá trị \\
 % pieces & text &  & Các khúc của hàm, mỗi khúc là biểu thức: điều kiện \\
 % points & list<point> &  & Danh sách điểm cần kiểm tra \\
 % preset & text &  & Tên bộ thiết lập khóa đặt trước \\
+% r-expr & text &  & Bán kính theo góc trong tọa độ cực \\
 % sample & choice &  & Chỗ lấy chiều cao của mỗi dải \\
 % side & choice &  & Phía: trong, ngoài, trái, phải \\
 % slices & int &  & Số lát cắt \\
@@ -112,16 +113,14 @@
 % step-size & real &  & Bước tính số cho PTVP \\
 % steps & int &  & Số bước chia \\
 % style & map<text> &  & Ghi đè kiểu theo vai trò: {vai-trò = {khóa TikZ}} \\
-% t-range & text &  & Khoảng tham số t \\
 % theme & text &  & Tên theme dùng khi vẽ \\
 % through & list<obj> &  & Điểm phải đi qua \\
 % upper & text &  & Cận trên \\
+% var & text & X & Tên biến hoặc biến ngẫu nhiên \\
 % \end{tabular}}\par\medskip
 %
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
 % Key & Type & Default & Meaning \\
-% upper-bound & real &  & Cận trên thực \\
-% var & text & X & Tên biến hoặc biến ngẫu nhiên \\
 % x-expr & expr &  & Biểu thức tọa độ x(t) \\
 % y-expr & expr &  & Biểu thức tọa độ y(t) \\
 % \end{tabular}}\par\medskip
@@ -183,7 +182,14 @@
 % Field & Type & Written by \\
 % path & list<point> & \cs{CalcSolveCurve} \\
 % conic-type & text & \cs{CalcSolveCurve} \\
-% analysis & text & \cs{CalcSolveCurve} \\
+% center & point & \cs{CalcSolveCurve} \\
+% foci & list<point> & \cs{CalcSolveCurve} \\
+% vertices & list<point> & \cs{CalcSolveCurve} \\
+% axes & list<real> & \cs{CalcSolveCurve} \\
+% eccentricity & real & \cs{CalcSolveCurve} \\
+% slope & text & \cs{CalcSolveCurve} \\
+% analysis & list<text> & \cs{CalcSolveCurve} \\
+% period & real & \cs{CalcSolveCurve} \\
 % \end{tabular}}
 %
 % \subsection*{ODE}
@@ -224,7 +230,6 @@
   { \RequirePackage { tccore } }
 \tc_command_prefix:n { Calc }
 \file_input:n { fastfunc-msg.code.tex }
-\file_input:n { fastfunc-common.code.tex }
 \file_input:n { fastfunc-poly.code.tex }
 \file_input:n { fastfunc-solve.code.tex }
 \file_input:n { fastfunc-zeros.code.tex }
@@ -241,6 +246,8 @@
 \file_input:n { fastfunc-integral.code.tex }
 \file_input:n { fastfunc-measure.code.tex }
 \file_input:n { fastfunc-along.code.tex }
+\file_input:n { fastfunc-conic.code.tex }
+\file_input:n { fastfunc-trace.code.tex }
 \file_input:n { fastfunc-function.code.tex }
 \file_input:n { fastfunc-calculus.code.tex }
 \file_input:n { fastfunc-curve.code.tex }

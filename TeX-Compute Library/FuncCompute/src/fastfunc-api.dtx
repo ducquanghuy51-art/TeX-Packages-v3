@@ -214,76 +214,104 @@
   { op, side, sample, method, goal, at, domain, order, axis, through, slope }
 \tc_command_own:nn { CalcDrawCalculus }
   { op, side, sample, method, goal, at, domain, order, axis, through, slope }
+\tc_object_forms:nnn { Curve } {  }
+  {
+    { {implicit} {eq} {domain,params} }
+    { {parametric} {x-expr,y-expr} {domain,params,var} }
+    { {polar} {r-expr} {domain,params,var} }
+  }
 \tc_object_declare:nnn { Curve }
-  { path, conic-type, analysis }
+  {
+    path, conic-type, center, foci, vertices, axes,
+    eccentricity, slope, analysis, period
+   }
   { path, conic-type }
 \tc_command_new:nnn { CalcDefineCurve }
   {
-    id!, eq!, x-expr, y-expr, t-range, locale, on-error,
-    preset
+    id!, eq, x-expr, y-expr, r-expr, domain, params, var,
+    locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { Curve } { define }
-      { CalcDefineCurve } { eq, x-expr, y-expr, t-range }
+      { CalcDefineCurve }
+      { eq, x-expr, y-expr, r-expr, domain, params, var }
     \fastfunc_curve_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { CalcSolveCurve }
   {
-    id!, eq, x-expr, y-expr, t-range, limit, locale,
-    on-error, preset
+    id!, eq, x-expr, y-expr, r-expr, domain, params, var,
+    limit, locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { Curve } { solve }
-      { CalcSolveCurve } { eq, x-expr, y-expr, t-range }
+      { CalcSolveCurve }
+      { eq, x-expr, y-expr, r-expr, domain, params, var }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { eq }
+        \tc_object_require:n {  }
         \tc_object_if_ok:T { \fastfunc_curve_define: }
       }
     \tc_object_if_ok:T { \fastfunc_curve_solve: }
     \tc_object_commit:
   }
 \tc_command_new:nnn { CalcDrawCurve }
-  { id! , theme , style , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { Curve } { draw } { CalcDrawCurve } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \fastfunc_curve_draw: } }
-    \tc_object_commit:
+    id, eq, x-expr, y-expr, r-expr, domain, params, var,
+    theme, style, locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Curve } { CalcDrawCurve }
+      { eq, x-expr, y-expr, r-expr, domain, params, var }
+      {
+        \fastfunc_curve_define:
+        \tc_object_if_ok:T { \fastfunc_curve_solve: }
+      }
+      { \tc_draw_scope:n { \fastfunc_curve_draw: } }
+  }
+\tc_command_own:nn { CalcDefineCurve }
+  { domain, eq }
+\tc_command_own:nn { CalcSolveCurve }
+  { domain, eq }
+\tc_command_own:nn { CalcDrawCurve }
+  { domain, eq }
+\tc_object_choices:nnn { ODE } { method }
+  {
+    euler, rk4
   }
 \tc_object_declare:nnn { ODE }
   { points, final-value, status }
   { points, final-value }
 \tc_command_new:nnn { CalcDefineODE }
   {
-    id!, eq!, init-point, lower-bound, upper-bound,
-    step-size, locale, on-error, preset
+    id!, eq!, initial!, upper!, step-size, method,
+    params, var, locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { ODE } { define }
       { CalcDefineODE }
       {
-        eq, init-point, lower-bound, upper-bound,
-        step-size
+        eq, initial, upper, step-size, method, params,
+        var
    }
     \fastfunc_ode_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { CalcSolveODE }
   {
-    id!, eq, init-point, lower-bound, upper-bound,
-    step-size, limit, locale, on-error, preset
+    id!, eq, initial, upper, step-size, method, params,
+    var, limit, locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { ODE } { solve }
       { CalcSolveODE }
       {
-        eq, init-point, lower-bound, upper-bound,
-        step-size
+        eq, initial, upper, step-size, method, params,
+        var
    }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { eq }
+        \tc_object_require:n { eq, initial, upper }
         \tc_object_if_ok:T { \fastfunc_ode_define: }
       }
     \tc_object_if_ok:T { \fastfunc_ode_solve: }
@@ -296,6 +324,12 @@
     \tc_object_if_ok:T { \tc_draw_scope:n { \fastfunc_ode_draw: } }
     \tc_object_commit:
   }
+\tc_command_own:nn { CalcDefineODE }
+  { method, eq, initial, step-size }
+\tc_command_own:nn { CalcSolveODE }
+  { method, eq, initial, step-size }
+\tc_command_own:nn { CalcDrawODE }
+  { method, eq, initial, step-size }
 %</code>
 %    \end{macrocode}
 % \end{implementation}

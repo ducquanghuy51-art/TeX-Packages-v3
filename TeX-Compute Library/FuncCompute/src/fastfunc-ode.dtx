@@ -4,174 +4,170 @@
 %
 % \begin{documentation}
 %
-% \section{ODE: Runge-Kutta 4th order solver}
+% \section{Differential equations}
 %
-% An |ODE| integrates first-order initial value problems $y' = f(x, y)$
-% using classical RK4 via \pkg{tccore} expression evaluation.
-%
-% \begin{function}{\fastfunc_ode_define:}
-%   \begin{syntax}
-%     \cs{fastfunc_ode_define:}
-%   \end{syntax}
-%   Stores |eq|, |init-point|, |lower-bound|, |upper-bound|,
-%   and |step-size|. Not expandable.
-% \end{function}
-%
-% \begin{function}{\fastfunc_ode_solve:}
-%   \begin{syntax}
-%     \cs{fastfunc_ode_solve:}
-%   \end{syntax}
-%   Computes |points|, |final-value|, and |status|. The field |status| is
-%   always |ok|: a problem that cannot be solved is reported and leaves
-%   no result. Not expandable.
-% \end{function}
+% See the section on curves.
 %
 % \end{documentation}
 %
 % \begin{implementation}
 %
-% \section{ODE}
+% \section{Differential equations}
 %
 %    \begin{macrocode}
 %<*code>
 %<@@=fastfunc>
-\tl_new:N \l_@@_od_eq_tl
-\tl_new:N \l_@@_od_rhs_tl
-\tl_new:N \l_@@_od_pt_tl
-\tl_new:N \l_@@_od_ub_tl
-\tl_new:N \l_@@_od_st_tl
-\tl_new:N \l_@@_od_ka_tl
-\tl_new:N \l_@@_od_kb_tl
-\tl_new:N \l_@@_od_kc_tl
-\tl_new:N \l_@@_od_kd_tl
-\seq_new:N \l_@@_od_mt_seq
-\seq_new:N \l_@@_od_pts_seq
+\tl_new:N \l_@@_od_tl
+\seq_new:N \l_@@_od_seq
 \fp_new:N \l_@@_od_x_fp
 \fp_new:N \l_@@_od_y_fp
-\fp_new:N \l_@@_od_xb_fp
 \fp_new:N \l_@@_od_h_fp
-\int_new:N \l_@@_od_stp_int
-\regex_const:Nn \c_@@_od_pt_regex
-  { \( \s* ( [+\-]? \d+ (?: \. \d+ )? ) \s* ,
-    \s* ( [+\-]? \d+ (?: \. \d+ )? ) \s* \) }
-\cs_generate_variant:Nn \tc_expr_fp:nnN { VeN }
-\cs_new_protected:Npn \fastfunc_ode_define:
-  {
-    \tc_key_get:nN { eq } \l_@@_od_eq_tl
-    \tc_object_put:nV { eq } \l_@@_od_eq_tl
-    \tc_key_if_given:nT { init-point }
-      {
-        \tc_key_get:nN { init-point } \l_@@_od_pt_tl
-        \tc_object_put:nV { init-point } \l_@@_od_pt_tl
-      }
-    \tc_key_if_given:nT { lower-bound }
-      {
-        \tc_key_get:nN { lower-bound } \l_@@_od_st_tl
-        \tc_object_put:nV { lower-bound } \l_@@_od_st_tl
-      }
-    \tc_key_if_given:nT { upper-bound }
-      {
-        \tc_key_get:nN { upper-bound } \l_@@_od_ub_tl
-        \tc_object_put:nV { upper-bound } \l_@@_od_ub_tl
-      }
-    \tc_key_if_given:nT { step-size }
-      {
-        \tc_key_get:nN { step-size } \l_@@_od_st_tl
-        \tc_object_put:nV { step-size } \l_@@_od_st_tl
-      }
-  }
+\fp_new:N \l_@@_od_ka_fp
+\fp_new:N \l_@@_od_kb_fp
+\fp_new:N \l_@@_od_kc_fp
+\fp_new:N \l_@@_od_kd_fp
+\int_new:N \l_@@_od_int
+\cs_new_protected:Npn \fastfunc_ode_define: { }
 \cs_new_protected:Npn \fastfunc_ode_solve:
   {
-    \tl_set:Ne \l_@@_od_rhs_tl { \tc_object_item:n { eq } }
-    \regex_replace_all:nnN { \s+ } { } \l_@@_od_rhs_tl
-    \regex_replace_once:nnN { \A [^=]* = } { } \l_@@_od_rhs_tl
-    \regex_replace_all:nnN { [\{\}] } { } \l_@@_od_rhs_tl
-    \tl_set:Ne \l_@@_od_pt_tl { \tc_object_item:n { init-point } }
-    \tl_if_blank:VT \l_@@_od_pt_tl
-      { \tl_set:Nn \l_@@_od_pt_tl { (0,1) } }
-    \tl_set:Ne \l_@@_od_ub_tl { \tc_object_item:n { upper-bound } }
-    \tl_if_blank:VT \l_@@_od_ub_tl { \tl_set:Nn \l_@@_od_ub_tl { 1 } }
-    \tl_set:Ne \l_@@_od_st_tl { \tc_object_item:n { step-size } }
-    \tl_if_blank:VT \l_@@_od_st_tl { \tl_set:Nn \l_@@_od_st_tl { 0.1 } }
-    \tl_set_eq:NN \l_@@_od_ka_tl \l_@@_od_rhs_tl
-    \regex_replace_all:nnN { y } { (1) } \l_@@_od_ka_tl
-    \tc_expr_table:VnenN \l_@@_od_ka_tl { x } { 1 , 1 } { 1 }
-      \l_@@_fn_one_seq
-    \seq_if_empty:NTF \l_@@_fn_one_seq
-      { \tc_object_fail:nVn { bad-input } \l_@@_od_rhs_tl { expression } }
-      { \@@_od_start: }
-  }
-\cs_new_protected:Npn \@@_od_start:
-  {
-    \regex_extract_once:NVNTF \c_@@_od_pt_regex
-      \l_@@_od_pt_tl \l_@@_od_mt_seq
+    \@@_quiet:
+    \@@_start:
+    \seq_clear:N \l_@@_od_seq
+    \@@_od_read:
+    \tc_object_if_ok:T
       {
-        \fp_set:Nn \l_@@_od_x_fp { \seq_item:Nn \l_@@_od_mt_seq { 2 } }
-        \fp_set:Nn \l_@@_od_y_fp { \seq_item:Nn \l_@@_od_mt_seq { 3 } }
-        \fp_set:Nn \l_@@_od_xb_fp { \l_@@_od_ub_tl }
-        \fp_set:Nn \l_@@_od_h_fp { \l_@@_od_st_tl }
-        \tl_set:Ne \l_@@_od_ka_tl { \tc_object_item:n { lower-bound } }
-        \tl_if_blank:VT \l_@@_od_ka_tl
-          { \tl_set:Ne \l_@@_od_ka_tl { \fp_use:N \l_@@_od_x_fp } }
-        \fp_compare:nNnTF { \l_@@_od_ka_tl } = { \l_@@_od_x_fp }
-          { \@@_od_rk4: }
+        \@@_points_read:nN { initial } \l_@@_pt_seq
+        \int_compare:nNnF { \seq_count:N \l_@@_pt_seq } = { 1 }
+          { \@@_bad:en { \tc_object_item:n { initial } } { point } }
+      }
+    \tc_object_if_ok:T
+      {
+        \exp_last_unbraced:Ne \@@_od_first:nn
+          { \seq_item:Nn \l_@@_pt_seq { 1 } }
+        \@@_od_width:
+      }
+    \tc_object_if_ok:T { \@@_od_run: }
+    \@@_loud:
+  }
+% The right side of |y' = f(x, y)|; the left side may be |dy/dx|.
+\cs_new_protected:Npn \@@_od_read:
+  {
+    \@@_item:nN { eq } \l_@@_od_tl
+    \regex_replace_once:nnN { \A [^=]* = } { } \l_@@_od_tl
+    \@@_item:nN { var } \l_@@_fun_var_tl
+    \@@_two_letters:VN \l_@@_od_tl \l_@@_cv_xe_tl
+    \tc_object_if_ok:T
+      {
+        \@@_et_set:V \l_@@_cv_xe_tl
+        \tc_object_put:nV { _slope } \l_@@_cv_xe_tl
+      }
+  }
+\cs_new_protected:Npn \@@_od_first:nn #1#2
+  {
+    \fp_set:Nn \l_@@_od_x_fp { \@@_const:n {#1} }
+    \fp_set:Nn \l_@@_od_y_fp { \@@_const:n {#2} }
+  }
+% Without |step-size| there are ten steps.
+\cs_new_protected:Npn \@@_od_width:
+  {
+    \@@_number:eN { \tc_object_item:n { upper } } \l_@@_hi_tl
+    \@@_item:nN { step-size } \l_@@_od_tl
+    \tc_object_if_ok:T
+      {
+        \fp_set:Nn \l_@@_od_h_fp
+          { \@@_const:V \l_@@_hi_tl - \l_@@_od_x_fp }
+        \tl_if_empty:NTF \l_@@_od_tl
+          { \int_set:Nn \l_@@_od_int { 10 } }
           {
-            \tc_object_fail:nVn { bad-input } \l_@@_od_ka_tl
-              { lower-bound }
+            \@@_number:VN \l_@@_od_tl \l_@@_lo_tl
+            \tc_object_if_ok:T { \@@_od_count: }
+          }
+        \fp_set:Nn \l_@@_od_h_fp
+          { \l_@@_od_h_fp / max( 1 , \l_@@_od_int ) }
+      }
+  }
+\cs_new_protected:Npn \@@_od_count:
+  {
+    \fp_compare:nNnTF { \@@_const:V \l_@@_lo_tl } > { 0 }
+      {
+        \fp_compare:nNnTF
+          { abs( \l_@@_od_h_fp ) / \@@_const:V \l_@@_lo_tl } > { 2000 }
+          { \@@_bad:en { \tc_object_item:n { step-size } } { positive } }
+          {
+            \int_set:Nn \l_@@_od_int
+              {
+                \fp_to_int:n
+                  {
+                    max( 1 , round(
+                      abs( \l_@@_od_h_fp ) / \@@_const:V \l_@@_lo_tl , 0 ) )
+                  }
+              }
           }
       }
-      { \tc_object_fail:nVn { bad-input } \l_@@_od_pt_tl { point } }
+      { \@@_bad:en { \tc_object_item:n { step-size } } { positive } }
   }
-\cs_new_protected:Npn \@@_od_rk4:
+\cs_new_protected:Npn \@@_od_run:
   {
-    \int_set:Nn \l_@@_od_stp_int
-      {
-        \fp_eval:n
-          { round ( ( \l_@@_od_xb_fp - \l_@@_od_x_fp )
-                    / \l_@@_od_h_fp , 0 ) }
-      }
-    \seq_clear:N \l_@@_od_pts_seq
-    \seq_put_right:Ne \l_@@_od_pts_seq
-      {
-        ( \fp_eval:n { round ( \l_@@_od_x_fp , 6 ) } ,
-          \fp_eval:n { round ( \l_@@_od_y_fp , 6 ) } )
-      }
-    \int_step_inline:nn { \l_@@_od_stp_int }
-      {
-        \tc_expr_fp:VeN \l_@@_od_rhs_tl
-          { x = \fp_use:N \l_@@_od_x_fp ,
-            y = \fp_use:N \l_@@_od_y_fp } \l_@@_od_ka_tl
-        \tc_expr_fp:VeN \l_@@_od_rhs_tl
-          { x = \fp_eval:n { \l_@@_od_x_fp + \l_@@_od_h_fp / 2 } ,
-            y = \fp_eval:n { \l_@@_od_y_fp
-                + \l_@@_od_h_fp * \l_@@_od_ka_tl / 2 } }
-          \l_@@_od_kb_tl
-        \tc_expr_fp:VeN \l_@@_od_rhs_tl
-          { x = \fp_eval:n { \l_@@_od_x_fp + \l_@@_od_h_fp / 2 } ,
-            y = \fp_eval:n { \l_@@_od_y_fp
-                + \l_@@_od_h_fp * \l_@@_od_kb_tl / 2 } }
-          \l_@@_od_kc_tl
-        \tc_expr_fp:VeN \l_@@_od_rhs_tl
-          { x = \fp_eval:n { \l_@@_od_x_fp + \l_@@_od_h_fp } ,
-            y = \fp_eval:n { \l_@@_od_y_fp
-                + \l_@@_od_h_fp * \l_@@_od_kc_tl } }
-          \l_@@_od_kd_tl
-        \fp_add:Nn \l_@@_od_y_fp
-          { ( \l_@@_od_h_fp / 6 ) * ( \l_@@_od_ka_tl
-            + 2 * \l_@@_od_kb_tl + 2 * \l_@@_od_kc_tl
-            + \l_@@_od_kd_tl ) }
-        \fp_add:Nn \l_@@_od_x_fp { \l_@@_od_h_fp }
-        \seq_put_right:Ne \l_@@_od_pts_seq
-          {
-            ( \fp_eval:n { round ( \l_@@_od_x_fp , 6 ) } ,
-              \fp_eval:n { round ( \l_@@_od_y_fp , 6 ) } )
-          }
-      }
-    \tc_object_put:ne { points }
-      { \seq_use:Nn \l_@@_od_pts_seq { , } }
-    \tc_object_put:ne { final-value }
-      { \fp_eval:n { round ( \l_@@_od_y_fp , 6 ) } }
+    \@@_od_put:
+    \str_if_eq:eeTF { \tc_object_item:n { method } } { euler }
+      { \cs_set_eq:NN \@@_od_step: \@@_od_euler: }
+      { \cs_set_eq:NN \@@_od_step: \@@_od_runge: }
     \tc_object_put:nn { status } { ok }
+    \int_step_inline:nn { \l_@@_od_int }
+      {
+        \@@_if_finite:eT { \fp_to_tl:N \l_@@_od_y_fp }
+          {
+            \@@_od_step:
+            \@@_if_finite:eTF { \fp_to_tl:N \l_@@_od_y_fp }
+              { \@@_od_put: }
+              { \tc_object_put:nn { status } { stopped } }
+          }
+      }
+    \@@_keep:nN { _points } \l_@@_od_seq
+    \tc_object_put:ne { points }
+      { \@@_seq_text:NN \l_@@_od_seq \@@_point_text:nnn }
+    \tc_object_put:ne { final-value }
+      {
+        \str_if_eq:eeTF { \tc_object_item:n { status } } { ok }
+          { \@@_num:n { \l_@@_od_y_fp } } { undefined }
+      }
+  }
+\cs_new_protected:Npn \@@_od_put:
+  {
+    \seq_put_right:Ne \l_@@_od_seq
+      {
+        { {x} { \fp_to_decimal:n { round( \l_@@_od_x_fp , 12 ) } } { } }
+        { {x} { \fp_to_decimal:N \l_@@_od_y_fp } { } } { }
+      }
+  }
+\cs_new_protected:Npn \@@_od_euler:
+  {
+    \fp_add:Nn \l_@@_od_y_fp
+      {
+        \l_@@_od_h_fp * \@@_et:nn { \l_@@_od_x_fp } { \l_@@_od_y_fp }
+      }
+    \fp_add:Nn \l_@@_od_x_fp { \l_@@_od_h_fp }
+  }
+\cs_new_protected:Npn \@@_od_runge:
+  {
+    \@@_od_try:nnN { 0 } { 0 } \l_@@_od_ka_fp
+    \@@_od_try:nnN { 1/2 } { \l_@@_od_ka_fp } \l_@@_od_kb_fp
+    \@@_od_try:nnN { 1/2 } { \l_@@_od_kb_fp } \l_@@_od_kc_fp
+    \@@_od_try:nnN { 1 } { \l_@@_od_kc_fp } \l_@@_od_kd_fp
+    \fp_add:Nn \l_@@_od_y_fp
+      {
+        \l_@@_od_h_fp / 6 * ( \l_@@_od_ka_fp + 2 * \l_@@_od_kb_fp
+          + 2 * \l_@@_od_kc_fp + \l_@@_od_kd_fp )
+      }
+    \fp_add:Nn \l_@@_od_x_fp { \l_@@_od_h_fp }
+  }
+\cs_new_protected:Npn \@@_od_try:nnN #1#2#3
+  {
+    \fp_set:Nn #3
+      {
+        \@@_et:nn { ( \l_@@_od_x_fp + #1 * \l_@@_od_h_fp ) }
+          { ( \l_@@_od_y_fp + #1 * \l_@@_od_h_fp * #2 ) }
+      }
   }
 %</code>
 %    \end{macrocode}

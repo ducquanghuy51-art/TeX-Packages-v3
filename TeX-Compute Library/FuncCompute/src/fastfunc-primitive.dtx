@@ -517,13 +517,17 @@
   }
 \cs_generate_variant:Nn \@@_parts_log:nnnN { ne }
 % $\sin u\cos u=\frac12\sin 2u$.
+\cs_new:Npn \@@_head:nnn #1#2#3 { #1 \str_if_eq:nnT {#1} { f } {#2} }
+\prg_new_conditional:Npnn \@@_if_turned:n #1 { p }
+  {
+    \str_case:nnTF {#1} { { fsinfcos } { } { fcosfsin } { } }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\prg_generate_conditional_variant:Nnn \@@_if_turned:n { e } { p }
 \cs_new_protected:Npn \@@_primitive_angles:nnN #1#2#3
   {
     \bool_lazy_and:nnT
-      {
-        \str_if_in_p:nn { fsinfcos , fcosfsin }
-          { \use_i:nnn #1 \use_ii:nnn #1 \use_i:nnn #2 \use_ii:nnn #2 }
-      }
+      { \@@_if_turned_p:e { \@@_head:nnn #1 \@@_head:nnn #2 } }
       { \str_if_eq_p:ee { \use_iii:nnn #1 } { \use_iii:nnn #2 } }
       {
         \@@_primitive:eN
