@@ -11,11 +11,11 @@
 \START
 \ProbSetup{ locale = en, on-error = warning }
 \TEST{silent-count}{
-  \setbox0=\hbox{\ProbDefineCount{ id = gp, op = add, n = 5, k = 2, parts = {2, 3} }}
+  \setbox0=\hbox{\ProbDefineCount{ id = gp, op = comb, n = 5, k = 2 }}
   \TYPE{WD=\the\wd0}
 }
 \TEST{silent-newton}{
-  \setbox0=\hbox{\ProbDefineNewton{ id = gp, expr = 2x+3y, var = x, find-power = 3, find-max-coeff = false, order = desc }}
+  \setbox0=\hbox{\ProbDefineNewton{ id = gp, expr = 2x+3y, var = x, find-power = 3, find-max-coeff = false, descending = true }}
   \TYPE{WD=\the\wd0}
 }
 \TEST{driver-missing-newton}{
@@ -29,46 +29,56 @@
   \ProbDrawClassical{ id = gp }
 }
 \TEST{silent-urn}{
-  \setbox0=\hbox{\ProbDefineUrn{ id = gp, items = {red:3, blue:2}, draw = 2, replace = false, ordered = false, event = {red=2} }}
+  \setbox0=\hbox{\ProbDefineUrn{ id = gp, items = {red:3, blue:2}, draws = 2, event = {red = 2}, replace = false, ordered = false }}
   \TYPE{WD=\the\wd0}
 }
 \TEST{driver-missing-urn}{
   \ProbDrawUrn{ id = gp }
 }
+\TEST{silent-samplespace}{
+  \setbox0=\hbox{\ProbDefineSampleSpace{ id = gp, row-labels = {1, 2, 3}, col-labels = {1, 2, 3}, event = {x + y >= 5} }}
+  \TYPE{WD=\the\wd0}
+}
+\TEST{driver-missing-samplespace}{
+  \ProbDrawSampleSpace{ id = gp }
+}
 \TEST{silent-incexc}{
-  \setbox0=\hbox{\ProbDefineIncExc{ id = gp, sets = {A:40, B:30, A&B:12}, universe = 100 }}
+  \setbox0=\hbox{\ProbDefineIncExc{ id = gp, counts = {A: 40, B: 30, A&B: 12}, universe = 100 }}
   \TYPE{WD=\the\wd0}
 }
 \TEST{driver-missing-incexc}{
   \ProbDrawIncExc{ id = gp }
 }
 \TEST{silent-events}{
-  \setbox0=\hbox{\ProbDefineEvents{ id = gp, count = 2, names = {A, B}, event-probs = {A:1/2, B:1/3, A&B:1/6}, independent = false, mutually-exclusive = false }}
+  \setbox0=\hbox{\ProbDefineEvents{ id = gp, probabilities = {A: 1/2, B: 1/3, A&B: 1/6}, query = A|B }}
   \TYPE{WD=\the\wd0}
 }
 \TEST{driver-missing-events}{
   \ProbDrawEvents{ id = gp }
 }
 \TEST{silent-tree}{
-  \setbox0=\hbox{\ProbDefineTree{ id = gp, branches = {A/1/3, B/2/3}, children = {A/W/1/2, A/L/1/2}, root-label = S }}
+  \setbox0=\hbox{\ProbDefineTree{ id = gp, branches = {A: 1/3, B: 2/3}, children = {A/T: 1/2, A/F: 1/2, B/T: 1/4, B/F: 3/4}, event = T }}
   \TYPE{WD=\the\wd0}
 }
 \TEST{driver-missing-tree}{
   \ProbDrawTree{ id = gp }
 }
 \TEST{silent-table}{
-  \setbox0=\hbox{\ProbDefineTable{ id = gp, counts = {10, 20; 30, 40}, probs = {1/4, 1/4; 1/4, 1/4}, rows = {R1, R2}, cols = {C1, C2}, row-labels = {Male, Female}, col-labels = {Pass, Fail} }}
+  \setbox0=\hbox{\ProbDefineTable{ id = gp, counts = {10, 20; 30, 40}, row-labels = {M, F}, col-labels = {yes, no} }}
   \TYPE{WD=\the\wd0}
 }
+\TEST{driver-missing-table}{
+  \ProbDrawTable{ id = gp }
+}
 \TEST{silent-distribution}{
-  \setbox0=\hbox{\ProbDefineDistribution{ id = gp, kind = binomial, n = 5, p = 1/2, pop = 20, success = 8, draw = 2, lambda = 2, max-k = 10, var = x }}
+  \setbox0=\hbox{\ProbDefineDistribution{ id = gp, kind = binomial, n = 4, p = 1/2 }}
   \TYPE{WD=\the\wd0}
 }
 \TEST{driver-missing-distribution}{
   \ProbDrawDistribution{ id = gp }
 }
 \TEST{silent-rv}{
-  \setbox0=\hbox{\ProbDefineRV{ id = gp, dist = {0/1/4, 1/1/2, 2/1/4}, var = x }}
+  \setbox0=\hbox{\ProbDefineRV{ id = gp, probabilities = {0: 1/4, 1: 1/2, 2: 1/4} }}
   \TYPE{WD=\the\wd0}
 }
 \TEST{driver-missing-rv}{

@@ -15,9 +15,9 @@ EXTENT = ["line", "segment", "ray", "vector"]   # driver tự kiểm khóa này
 # Sửa tay mỗi khi một gói sang bước khác, rồi chạy lại tệp này.
 BUOC = [
     ("fastgeo", "xong, đã duyệt và gộp vào main"),
-    ("fastfunc", "mã xong, đạt trên cả ba engine; đang dựng tờ hình để gửi duyệt"),
-    ("faststat", "năm đối tượng đã viết xong, đã đối chiếu số; đang chốt test hình trên GitHub"),
-    ("fastprob", "đang viết lại 11 đối tượng, nhận thêm biến ngẫu nhiên từ faststat"),
+    ("fastfunc", "mã xong, đạt trên cả ba engine; đã gửi tờ hình, chờ duyệt"),
+    ("faststat", "năm đối tượng đã viết xong, đã đối chiếu số, đã chốt test hình; còn chạy đủ ba engine rồi gửi duyệt"),
+    ("fastprob", "mã, test và ví dụ của 11 đối tượng đã viết xong; đang chạy thử lần đầu trên GitHub"),
     ("fastgraph", "chưa bắt đầu"),
     ("fastlinalg", "chưa bắt đầu"),
     ("fastseq", "chưa bắt đầu"),

@@ -1,409 +1,111 @@
 """Oracle của Distribution (fastprob). Viết từ định nghĩa toán, không từ mã TeX (luật T11)."""
 import math
 import sys
-from fractions import Fraction
+from fractions import Fraction as Fr
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from oracle import Fail, cli, list_val, rat_text, rat_val  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _chung import NO, bad, holds, keys, make_cases, num, prob, row, text, whole  # noqa: E402,F401
+from oracle import cli  # noqa: E402
 
 OBJECT = "Distribution"
 COMMAND = "ProbSolveDistribution"
-FIELDS = [
-    "support",
-    "pmf",
-    "cdf",
-    "mass",
-    "tail",
-    "mean",
-    "variance",
-    "median",
-    "mode",
-    "pmf-at",
-    "cdf-at",
-    "sf-at",
-]
-
-VALID_KINDS = ("binomial", "hypergeom", "geometric", "poisson")
-POISSON_SCALE = 10**8
+FIELDS = ["support", "pmf", "cdf", "mass", "tail", "mean", "variance", "median", "mode", "pmf-at", "cdf-at", "sf-at", "query-prob", "mean-square", "sd"]
 
 
-def _as_int(val, lo=None, hi=None, required=True):
-    if val is None or isinstance(val, bool):
-        if not required and val is None:
-            return None
-        raise Fail("missing-key" if val is None else "bad-input")
-    if isinstance(val, Fraction):
-        if val.denominator != 1:
-            raise Fail("bad-input")
-        n = val.numerator
-    elif isinstance(val, int):
-        n = val
-    else:
-        text = str(val).strip()
-        if not text:
-            if not required:
-                return None
-            raise Fail("missing-key")
-        try:
-            n = int(text)
-        except ValueError as exc:
-            raise Fail("bad-input") from exc
-    if lo is not None and n < lo:
-        raise Fail("bad-input")
-    if hi is not None and n > hi:
-        raise Fail("bad-input")
-    return n
-
-
-def _as_rat(val, lo=None, hi=None, strict_lo=False):
-    if val is None or isinstance(val, bool):
-        raise Fail("missing-key" if val is None else "bad-input")
-    if isinstance(val, Fraction):
-        r = val
-    elif isinstance(val, int):
-        r = Fraction(val, 1)
-    else:
-        text = str(val).strip().replace(",", ".")
-        if not text:
-            raise Fail("missing-key")
-        try:
-            r = Fraction(text)
-        except (ValueError, ZeroDivisionError) as exc:
-            raise Fail("bad-input") from exc
-    if lo is not None:
-        if strict_lo and r <= lo:
-            raise Fail("bad-input")
-        if not strict_lo and r < lo:
-            raise Fail("bad-input")
-    if hi is not None and r > hi:
-        raise Fail("bad-input")
-    return r
-
-
-def _poisson_p0(lam):
-    val = float(lam)
-    return Fraction(int(round(math.exp(-val) * POISSON_SCALE)), POISSON_SCALE)
-
-
-def _table_binomial(n, p):
-    q = Fraction(1) - p
-    support = list(range(0, n + 1))
-    pmf = [Fraction(math.comb(n, k)) * (p**k) * (q ** (n - k)) for k in support]
-    mean = n * p
-    variance = n * p * q
-    return support, pmf, mean, variance
-
-
-def _table_hypergeom(pop, success, draw):
-    lo = max(0, draw - (pop - success))
-    hi = min(draw, success)
-    denom = math.comb(pop, draw)
-    support = list(range(lo, hi + 1))
-    pmf = [
-        Fraction(math.comb(success, k) * math.comb(pop - success, draw - k), denom)
-        for k in support
-    ]
-    mean = Fraction(draw * success, pop)
-    if pop <= 1:
-        variance = Fraction(0)
-    else:
-        variance = Fraction(
-            draw * success * (pop - success) * (pop - draw),
-            pop * pop * (pop - 1),
-        )
-    return support, pmf, mean, variance
-
-
-def _table_geometric(p, max_k):
-    q = Fraction(1) - p
-    support = list(range(1, max_k + 1))
-    pmf = []
-    curr = p
-    for _ in support:
-        pmf.append(curr)
-        curr *= q
-    mean = Fraction(1) / p
-    variance = q / (p * p)
-    return support, pmf, mean, variance
-
-
-def _table_poisson(lam, max_k):
-    support = list(range(0, max_k + 1))
-    pmf = []
-    curr = _poisson_p0(lam)
-    for k in support:
-        if k > 0:
-            curr = curr * lam / k
-        pmf.append(curr)
-    return support, pmf, lam, lam
-
-
-def _at_metrics(kind, params, at_val):
-    if at_val is None:
-        return Fraction(0), Fraction(0), Fraction(1)
-    if kind == "binomial":
-        n, p = params
-        q = Fraction(1) - p
-        if at_val > n:
-            return Fraction(0), Fraction(1), Fraction(0)
-        pmf_at = Fraction(math.comb(n, at_val)) * (p**at_val) * (q ** (n - at_val))
-        cdf_at = sum(
-            (Fraction(math.comb(n, k)) * (p**k) * (q ** (n - k)) for k in range(0, at_val + 1)),
-            Fraction(0),
-        )
-        return pmf_at, cdf_at, Fraction(1) - cdf_at
-    if kind == "hypergeom":
-        pop, success, draw = params
-        lo = max(0, draw - (pop - success))
-        hi = min(draw, success)
-        if at_val < lo:
-            return Fraction(0), Fraction(0), Fraction(1)
-        if at_val > hi:
-            return Fraction(0), Fraction(1), Fraction(0)
-        denom = math.comb(pop, draw)
-        pmf_at = Fraction(
-            math.comb(success, at_val) * math.comb(pop - success, draw - at_val),
-            denom,
-        )
-        cdf_at = sum(
-            (
-                Fraction(math.comb(success, k) * math.comb(pop - success, draw - k), denom)
-                for k in range(lo, at_val + 1)
-            ),
-            Fraction(0),
-        )
-        return pmf_at, cdf_at, Fraction(1) - cdf_at
+def law(kind, a):
+    """(giá trị đầu, giá trị cuối hoặc None, hàm xác suất, kì vọng, phương sai)."""
+    if kind in ("binomial", "bernoulli"):
+        n, p = (whole(a["n"], 1, 200) if kind == "binomial" else 1), prob(a["p"])
+        return 0, n, lambda k: math.comb(n, k) * p ** k * (1 - p) ** (n - k), n * p, n * p * (1 - p)
     if kind == "geometric":
-        (p,) = params
-        q = Fraction(1) - p
-        if at_val < 1:
-            return Fraction(0), Fraction(0), Fraction(1)
-        pmf_at = (q ** (at_val - 1)) * p
-        cdf_at = Fraction(1) - (q**at_val)
-        return pmf_at, cdf_at, Fraction(1) - cdf_at
-    (lam,) = params
-    curr = _poisson_p0(lam)
-    cdf_at = curr
-    for k in range(1, at_val + 1):
-        curr = curr * lam / k
-        cdf_at += curr
-    if cdf_at > 1:
-        cdf_at = Fraction(1)
-    return curr, cdf_at, Fraction(1) - cdf_at
+        p = prob(a["p"])
+        bad(p == 0)
+        return 1, None, lambda k: p * (1 - p) ** (k - 1), 1 / p, (1 - p) / p ** 2
+    if kind == "poisson":
+        m = num(a["lambda"])
+        bad(not 0 < m <= 100)
+        return 0, None, lambda k: math.exp(k * math.log(m) - float(m) - math.lgamma(k + 1)), m, m
+    if kind == "hypergeom":
+        size = whole(a["population"], 1, 99999)
+        good, n = whole(a["successes"], 0, size), whole(a["draws"], 0, size)
+        p = Fr(good, size)
+        spread = n * p * (1 - p) * Fr(size - n, size - 1) if size > 1 else Fr(0)
+        return max(0, n - size + good), min(n, good), lambda k: Fr(math.comb(good, k) * math.comb(size - good, n - k), math.comb(size, n)), n * p, spread
+    lo = whole(a["lower"], -100000, 100000)
+    hi = whole(a["upper"], lo, lo + 200)
+    n = hi - lo + 1
+    return lo, hi, lambda k: Fr(1, n), Fr(lo + hi, 2), Fr(n * n - 1, 12)
 
 
-def solve(
-    kind,
-    n=None,
-    p=None,
-    pop=None,
-    success=None,
-    draw=None,
-    **kwargs,
-):
-    lam = kwargs.get("lambda")
-    max_k_raw = kwargs.get("max-k", kwargs.get("max_k"))
-    at_raw = kwargs.get("at")
-
-    kind_s = str(kind).strip() if kind is not None else ""
-    if kind_s not in VALID_KINDS:
-        raise Fail("bad-input")
-
-    if kind_s == "binomial":
-        nv = _as_int(n, lo=1, hi=200)
-        pv = _as_rat(p, lo=Fraction(0), hi=Fraction(1))
-        support, pmf, mean, variance = _table_binomial(nv, pv)
-        params = (nv, pv)
-        at_hi = None
-    elif kind_s == "hypergeom":
-        N = _as_int(pop, lo=1, hi=99999)
-        K = _as_int(success, lo=0, hi=N)
-        dr = _as_int(draw, lo=0, hi=N)
-        support, pmf, mean, variance = _table_hypergeom(N, K, dr)
-        params = (N, K, dr)
-        at_hi = None
-    elif kind_s == "geometric":
-        pv = _as_rat(p, lo=Fraction(0), hi=Fraction(1), strict_lo=True)
-        mk = 10 if max_k_raw is None else _as_int(max_k_raw, lo=1, hi=200)
-        support, pmf, mean, variance = _table_geometric(pv, mk)
-        params = (pv,)
-        at_hi = 200
-    else:
-        lv = _as_rat(lam, lo=Fraction(0), strict_lo=True)
-        mk = 12 if max_k_raw is None else _as_int(max_k_raw, lo=0, hi=200)
-        support, pmf, mean, variance = _table_poisson(lv, mk)
-        params = (lv,)
-        at_hi = 200
-
-    at_val = None if at_raw is None else _as_int(at_raw, lo=0, hi=at_hi)
-
-    cdf = []
-    acc = Fraction(0)
-    median = Fraction(support[-1])
-    found_median = False
-    mode_k = support[0]
-    mode_p = pmf[0]
-    for k, pk in zip(support, pmf):
-        acc += pk
-        cdf.append(acc)
-        if not found_median and acc >= Fraction(1, 2):
-            median = Fraction(k)
-            found_median = True
-        if pk > mode_p:
-            mode_p = pk
-            mode_k = k
-
-    mass = acc
-    tail = Fraction(0) if mass >= 1 else Fraction(1) - mass
-    pmf_at, cdf_at, sf_at = _at_metrics(kind_s, params, at_val)
-
-    return {
-        "support": list_val(support),
-        "pmf": list_val(rat_val(x) for x in pmf),
-        "cdf": list_val(rat_val(x) for x in cdf),
-        "mass": rat_val(mass),
-        "tail": rat_val(tail),
-        "mean": rat_val(mean),
-        "variance": rat_val(variance),
-        "median": rat_val(median),
-        "mode": str(mode_k),
-        "pmf-at": rat_val(pmf_at),
-        "cdf-at": rat_val(cdf_at),
-        "sf-at": rat_val(sf_at),
+def solve(kind, at=None, query=None, var="X", **a):
+    lo, hi, f, mean, spread = law(kind, a)
+    last = {"geometric": 10, "poisson": 12}.get(kind, hi)
+    if "max-k" in a:
+        last = whole(a["max-k"], lo, min(200, hi if hi is not None else 200))
+    xs = list(range(lo, last + 1))
+    p = [f(k) for k in xs]
+    c = [sum(p[: i + 1]) for i in range(len(p))]
+    top = max(p)
+    out = {
+        "support": row(xs), "pmf": row(p), "cdf": row(c), "mass": c[-1], "tail": 1 - c[-1], "mean": mean, "variance": spread, "mean-square": spread + mean ** 2,
+        "sd": math.sqrt(spread), "median": next((x for x, s in zip(xs, c) if s >= Fr(1, 2) - Fr(1, 10 ** 12)), NO),
+        "mode": row(x for x, q in zip(xs, p) if abs(q - top) < 1e-12), "pmf-at": NO, "cdf-at": NO, "sf-at": NO, "query-prob": NO,
     }
 
+    def chance(true):
+        """Cộng các giá trị thỏa; phần vô hạn sau cùng tính bằng phần bù."""
+        far = 200 if hi is None else hi
+        got = [(k, f(k)) for k in range(lo, far + 1)]
+        if hi is None and true(far + 1):
+            return 1 - sum(q for k, q in got if not true(k))
+        return sum(q for k, q in got if true(k))
 
-def keys(inputs):
-    """Chữ của các khóa nhập, như người dùng viết."""
-    parts = [f"kind = {inputs['kind']}"]
-    for k, v in inputs.items():
-        if k == "kind" or v is None:
-            continue
-        if isinstance(v, Fraction):
-            parts.append(f"{k} = {rat_text(v)}")
-        else:
-            parts.append(f"{k} = {v}")
-    return ", ".join(parts)
+    if at is not None:
+        v = whole(at, -100000, 100000)
+        out.update({"pmf-at": chance(lambda k: k == v), "cdf-at": chance(lambda k: k <= v), "sf-at": chance(lambda k: k > v)})
+    if query is not None:
+        out["query-prob"] = chance(lambda k: holds(query, {var: Fr(k)}))
+    return {k: text(v) for k, v in out.items()}
 
 
-# Ca biên: luôn chạy, trước ca ngẫu nhiên.
 EDGE = [
-    {"kind": "binomial", "n": 1, "p": Fraction(0), "at": 0},
-    {"kind": "binomial", "n": 1, "p": Fraction(1), "at": 1},
-    {"kind": "binomial", "n": 4, "p": Fraction(1, 2), "at": 2},
-    {"kind": "binomial", "n": 3, "p": Fraction(1, 3), "at": 5},
-    {"kind": "hypergeom", "pop": 5, "success": 0, "draw": 2, "at": 0},
-    {"kind": "hypergeom", "pop": 5, "success": 5, "draw": 5, "at": 5},
-    {"kind": "hypergeom", "pop": 10, "success": 4, "draw": 3, "at": 2},
-    {"kind": "hypergeom", "pop": 1, "success": 1, "draw": 0, "at": 0},
-    {"kind": "geometric", "p": Fraction(1), "max-k": 3, "at": 1},
-    {"kind": "geometric", "p": Fraction(1, 2), "max-k": 5, "at": 0},
-    {"kind": "geometric", "p": Fraction(1, 3), "max-k": 4, "at": 3},
-    {"kind": "poisson", "lambda": Fraction(1), "max-k": 4, "at": 2},
-    {"kind": "poisson", "lambda": Fraction(2), "max-k": 0, "at": 0},
-    # Error cases
-    {"kind": "unknown"},
-    {"kind": "binomial", "n": 0, "p": Fraction(1, 2)},
-    {"kind": "binomial", "n": 4, "p": Fraction(3, 2)},
-    {"kind": "hypergeom", "pop": 5, "success": 6, "draw": 2},
-    {"kind": "geometric", "p": Fraction(0), "max-k": 3},
-    {"kind": "poisson", "lambda": Fraction(0), "max-k": 3},
-    {"kind": "binomial", "n": 4, "p": Fraction(1, 2), "at": -1},
+    {"kind": "binomial", "n": "4", "p": "1/2", "at": "2", "query": "X >= 3"},
+    {"kind": "binomial", "n": "10", "p": "0.3", "query": "2 <= X <= 4"},
+    {"kind": "bernoulli", "p": "2/3"},
+    {"kind": "geometric", "p": "1/3", "at": "3", "query": "X > 2"},
+    {"kind": "geometric", "p": "1/3", "max-k": "4", "query": "X <= 6"},
+    {"kind": "poisson", "lambda": "2", "at": "14", "query": "X >= 1"},
+    {"kind": "hypergeom", "population": "20", "successes": "8", "draws": "5", "query": "X != 2"},
+    {"kind": "uniform", "lower": "1", "upper": "6", "at": "7", "query": "X = 1 or X = 6"},
+    {"kind": "uniform", "lower": "-2", "upper": "2", "var": "Y", "query": "Y^2 = 4"},
+    {"kind": "binomial", "n": "0", "p": "1/2"},
+    {"kind": "geometric", "p": "0"},
+    {"kind": "hypergeom", "population": "5", "successes": "8", "draws": "2"},
+    {"kind": "uniform", "lower": "3", "upper": "1"},
 ]
-
-# Ví dụ tính tay: --self-test so solve() với chúng.
 EXAMPLES = [
-    (
-        {"kind": "binomial", "n": 2, "p": Fraction(1, 2), "at": 1},
-        {
-            "support": "0, 1, 2",
-            "pmf": "1/4, 1/2, 1/4",
-            "cdf": "1/4, 3/4, 1",
-            "mass": "1",
-            "tail": "0",
-            "mean": "1",
-            "variance": "1/2",
-            "median": "1",
-            "mode": "1",
-            "pmf-at": "1/2",
-            "cdf-at": "3/4",
-            "sf-at": "1/4",
-        },
-    ),
-    (
-        {"kind": "hypergeom", "pop": 4, "success": 2, "draw": 2, "at": 1},
-        {
-            "support": "0, 1, 2",
-            "pmf": "1/6, 2/3, 1/6",
-            "cdf": "1/6, 5/6, 1",
-            "mass": "1",
-            "tail": "0",
-            "mean": "1",
-            "variance": "1/3",
-            "median": "1",
-            "mode": "1",
-            "pmf-at": "2/3",
-            "cdf-at": "5/6",
-            "sf-at": "1/6",
-        },
-    ),
-    (
-        {"kind": "geometric", "p": Fraction(1, 2), "max-k": 3, "at": 2},
-        {
-            "support": "1, 2, 3",
-            "pmf": "1/2, 1/4, 1/8",
-            "cdf": "1/2, 3/4, 7/8",
-            "mass": "7/8",
-            "tail": "1/8",
-            "mean": "2",
-            "variance": "2",
-            "median": "1",
-            "mode": "1",
-            "pmf-at": "1/4",
-            "cdf-at": "3/4",
-            "sf-at": "1/4",
-        },
-    ),
-    ({"kind": "geometric", "p": Fraction(0)}, "bad-input"),
-    ({"kind": "hypergeom", "pop": 5, "success": 2, "draw": 8}, "bad-input"),
+    ({"kind": "binomial", "n": "4", "p": "1/2", "at": "1"}, {"support": "0, 1, 2, 3, 4", "pmf": "1/16, 1/4, 3/8, 1/4, 1/16", "cdf": "1/16, 5/16, 11/16, 15/16, 1", "mass": "1", "tail": "0", "mean": "2", "variance": "1", "median": "2", "mode": "2", "pmf-at": "1/4", "cdf-at": "5/16", "sf-at": "11/16", "query-prob": NO, "mean-square": "5", "sd": "1"}),
+    ({"kind": "geometric", "p": "0"}, "bad-input"),
 ]
 
 
-def cases(rng, count):
-    out = list(EDGE)
-    while len(out) < count:
-        kind = rng.choice(VALID_KINDS)
-        if kind == "binomial":
-            n = rng.randint(1, 10)
-            den = rng.randint(1, 6)
-            num = rng.randint(0, den)
-            ca = {"kind": "binomial", "n": n, "p": Fraction(num, den)}
-            if rng.random() < 0.7:
-                ca["at"] = rng.randint(0, n + 2)
-        elif kind == "hypergeom":
-            pop = rng.randint(1, 15)
-            success = rng.randint(0, pop)
-            draw = rng.randint(0, pop)
-            ca = {"kind": "hypergeom", "pop": pop, "success": success, "draw": draw}
-            if rng.random() < 0.7:
-                ca["at"] = rng.randint(0, draw + 1)
-        elif kind == "geometric":
-            den = rng.randint(1, 6)
-            num = rng.randint(1, den)
-            mk = rng.randint(1, 8)
-            ca = {"kind": "geometric", "p": Fraction(num, den), "max-k": mk}
-            if rng.random() < 0.7:
-                ca["at"] = rng.randint(0, mk + 3)
-        else:
-            den = rng.randint(1, 4)
-            num = rng.randint(1, 4 * den)
-            mk = rng.randint(0, 8)
-            ca = {"kind": "poisson", "lambda": Fraction(num, den), "max-k": mk}
-            if rng.random() < 0.7:
-                ca["at"] = rng.randint(0, mk + 3)
-        out.append(ca)
-    return out[:count]
+def some(rng):
+    kind = rng.choice(["binomial", "bernoulli", "geometric", "poisson", "hypergeom", "uniform"])
+    size = rng.randint(2, 25)
+    p = f"{rng.randint(1, 5)}/6"
+    a = {
+        "binomial": {"n": str(rng.randint(1, 12)), "p": p}, "bernoulli": {"p": p}, "geometric": {"p": p}, "poisson": {"lambda": str(Fr(rng.randint(1, 12), 2))},
+        "hypergeom": {"population": str(size), "successes": str(rng.randint(0, size)), "draws": str(rng.randint(1, min(size, 9)))},
+        "uniform": {"lower": str(rng.randint(-3, 3)), "upper": str(rng.randint(4, 9))},
+    }[kind]
+    if rng.random() < .5:
+        a["at"] = str(rng.randint(0, 8))
+    a["query"] = rng.choice([f"X >= {rng.randint(0, 5)}", f"X = {rng.randint(0, 5)}", "1 < X <= 4", "X < 2 or X > 5", "mod(X, 2) = 0" if kind not in ("geometric", "poisson") else "X != 3"])
+    return {"kind": kind, **a}
+
+
+cases = make_cases(EDGE, some, 100)
 
 
 if __name__ == "__main__":

@@ -4,87 +4,211 @@
 %
 % \begin{documentation}
 %
-% \section{Count}
+% \section{Counting}
 %
-% Exact arbitrary-precision combinatorial counting using \pkg{tccore}
-% big integers (\cs{tc_bigint_*}). No floating-point arithmetic is used.
-%
-% Supported operations: |fact|, |perm|, |comb|, |comb-rep|,
-% |multinomial|, |derangement|, |stirling2|, and |catalan|.
-%
-% \begin{function}[EXP]{\fastprob_count_fact:n}
-%   \begin{syntax}
-%     \cs{fastprob_count_fact:n} \Arg{n}
-%   \end{syntax}
-%   Computes $n!$ for non-negative integer \Arg{n}. Expandable.
-% \end{function}
-%
-% \begin{function}[EXP]{\fastprob_count_perm:nn}
-%   \begin{syntax}
-%     \cs{fastprob_count_perm:nn} \Arg{n} \Arg{k}
-%   \end{syntax}
-%   Computes $A(n,k)$ as an exact decimal string.
-%   Returns |0| when $k < 0$ or $k > n$. Expandable.
-% \end{function}
-%
-% \begin{function}[EXP]{\fastprob_count_comb:nn}
-%   \begin{syntax}
-%     \cs{fastprob_count_comb:nn} \Arg{n} \Arg{k}
-%   \end{syntax}
-%   Computes $C(n,k)$ as an exact decimal string.
-%   Returns |0| when $k < 0$ or $k > n$. Expandable.
-% \end{function}
+% Factorials, permutations, combinations, combinations with repetition,
+% multinomials, derangements, Stirling numbers of the second kind and
+% Catalan numbers.
 %
 % \begin{function}{\fastprob_count_define:}
 %   \begin{syntax}
 %     \cs{fastprob_count_define:}
 %   \end{syntax}
-%   Called inside a transaction opened by the generated commands.
-%   Validates |op|, |n|, |k|, and |parts| into the buffer. Not expandable.
+%   Stores the keys that were written. Not expandable.
 % \end{function}
 %
 % \begin{function}{\fastprob_count_solve:}
 %   \begin{syntax}
 %     \cs{fastprob_count_solve:}
 %   \end{syntax}
-%   Called inside a transaction opened by the generated commands.
-%   Computes the exact integer field |value|. Not expandable.
+%   Counts, and writes the formula in the field |steps|. Not expandable.
+% \end{function}
+%
+% \begin{function}[EXP]{\fastprob_count_fact:n}
+%   \begin{syntax}
+%     \cs{fastprob_count_fact:n} \Arg{n}
+%   \end{syntax}
+%   The factorial of a number that is not negative. Expandable.
+% \end{function}
+%
+% \begin{function}[EXP]{\fastprob_count_perm:nn, \fastprob_count_comb:nn}
+%   \begin{syntax}
+%     \cs{fastprob_count_comb:nn} \Arg{n} \Arg{k}
+%   \end{syntax}
+%   The ordered and the unordered choices of |k| from |n|; zero if |k|
+%   is out of range. Expandable.
 % \end{function}
 %
 % \end{documentation}
 %
 % \begin{implementation}
 %
-% \section{Count}
+% \section{Counting}
 %
 %    \begin{macrocode}
 %<*code>
 %<@@=fastprob>
-\tl_new:N \l_@@_cnt_op_tl
-\tl_new:N \l_@@_cnt_n_tl
-\tl_new:N \l_@@_cnt_k_tl
-\tl_new:N \l_@@_cnt_parts_tl
 \tl_new:N \l_@@_cnt_val_tl
+\tl_new:N \l_@@_cnt_step_tl
 \tl_new:N \l_@@_cnt_tmp_tl
 \tl_new:N \l_@@_cnt_prev_tl
 \tl_new:N \l_@@_cnt_curr_tl
 \int_new:N \l_@@_cnt_n_int
 \int_new:N \l_@@_cnt_k_int
-\int_new:N \l_@@_cnt_rem_int
-\int_new:N \l_@@_cnt_sum_int
-\bool_new:N \l_@@_cnt_ok_bool
+\int_new:N \l_@@_cnt_size_int
 \prop_new:N \l_@@_cnt_dp_prop
+\seq_new:N \l_@@_cnt_seq
 \cs_generate_variant:Nn \prop_get:NnN { NeN }
-\cs_generate_variant:Nn \prop_put:Nnn { Nee }
-\cs_generate_variant:Nn \tc_object_fail:nnn { nVn }
-%    \end{macrocode}
-%
-% \subsection{Expandable combinatorial helpers}
-%
-% Tail-recursive helpers using \cs{tc_bigint_mul:nn} and
-% \cs{tc_bigint_udiv:nn}. Public helpers are reusable by other
-% \pkg{fastprob} modules.
-%    \begin{macrocode}
+\cs_new_protected:Npn \fastprob_count_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fastprob_count_solve:
+  {
+    \tl_clear:N \l_@@_cnt_val_tl
+    \int_zero:N \l_@@_cnt_n_int
+    \int_zero:N \l_@@_cnt_k_int
+    \str_if_eq:eeTF { \tc_object_form: } { multinomial }
+      { \@@_cnt_sizes: }
+      {
+        \@@_whole:nnnN { n } { 0 } { 2000 } \l_@@_cnt_n_int
+        \tc_key_if_given:nT { k }
+          { \@@_whole:nnnN { k } { 0 } { 2000 } \l_@@_cnt_k_int }
+        \str_case_e:nn { \tc_object_form: }
+          { { perm } { \@@_cnt_order: } { comb } { \@@_cnt_order: } }
+      }
+    \tc_object_if_ok:T
+      {
+        \str_case_e:nn { \tc_object_form: }
+          {
+            { fact } { \@@_cnt_do_fact: }
+            { perm } { \@@_cnt_do_perm: }
+            { comb } { \@@_cnt_do_comb: }
+            { comb-rep } { \@@_cnt_do_rep: }
+            { derangement } { \@@_cnt_do_derange: }
+            { stirling2 } { \@@_cnt_do_stirling: }
+            { catalan } { \@@_cnt_do_catalan: }
+          }
+        \tc_object_put:nV { value } \l_@@_cnt_val_tl
+        \tc_object_put:ne { steps }
+          { \l_@@_cnt_step_tl \c_space_tl = ~ \l_@@_cnt_val_tl }
+      }
+  }
+\cs_new_protected:Npn \@@_cnt_order:
+  {
+    \int_compare:nNnT \l_@@_cnt_k_int > \l_@@_cnt_n_int
+      { \tc_object_bad:en { \int_use:N \l_@@_cnt_k_int } { k } }
+  }
+% The ways to share out |n| things into groups of the given sizes.
+\cs_new_protected:Npn \@@_cnt_sizes:
+  {
+    \tc_item_list:nN { sizes } \l_@@_cnt_seq
+    \seq_if_empty:NT \l_@@_cnt_seq { \tc_object_bad:nn { } { sizes } }
+    \tl_set:Nn \l_@@_cnt_val_tl { 1 }
+    \tl_clear:N \l_@@_cnt_tmp_tl
+    \seq_map_inline:Nn \l_@@_cnt_seq
+      {
+        \@@_whole_text:nnnnN {##1} { sizes } { 0 } { 2000 }
+          \l_@@_cnt_size_int
+        \int_add:Nn \l_@@_cnt_n_int { \l_@@_cnt_size_int }
+        \tl_set:Ne \l_@@_cnt_val_tl
+          {
+            \tc_bigint_mul:nn { \l_@@_cnt_val_tl }
+              {
+                \fastprob_count_comb:nn { \l_@@_cnt_n_int }
+                  { \l_@@_cnt_size_int }
+              }
+          }
+        \tl_put_right:Nn \l_@@_cnt_tmp_tl { ~ ##1! }
+      }
+    \tl_set:Ne \l_@@_cnt_step_tl
+      {
+        \int_use:N \l_@@_cnt_n_int !/(
+        \tl_trim_spaces:V \l_@@_cnt_tmp_tl )
+      }
+  }
+\cs_generate_variant:Nn \tl_trim_spaces:n { V }
+% Each value comes with the formula that gives it.
+\cs_new_protected:Npn \@@_cnt_put:nn #1#2
+  {
+    \tl_set:Ne \l_@@_cnt_step_tl {#1}
+    \tl_set:Ne \l_@@_cnt_val_tl {#2}
+  }
+\cs_new:Npn \@@_cnt_n: { \int_use:N \l_@@_cnt_n_int }
+\cs_new:Npn \@@_cnt_k: { \int_use:N \l_@@_cnt_k_int }
+\cs_new:Npn \@@_cnt_rest: { \int_eval:n { \l_@@_cnt_n_int - \l_@@_cnt_k_int } }
+\cs_new_protected:Npn \@@_cnt_do_fact:
+  { \@@_cnt_put:nn { \@@_cnt_n: ! } { \fastprob_count_fact:n \l_@@_cnt_n_int } }
+\cs_new_protected:Npn \@@_cnt_do_perm:
+  {
+    \@@_cnt_put:nn
+      {
+        A( \@@_cnt_n: , ~ \@@_cnt_k: ) ~ = ~ \@@_cnt_n: !/ \@@_cnt_rest: !
+      }
+      { \fastprob_count_perm:nn \l_@@_cnt_n_int \l_@@_cnt_k_int }
+  }
+\cs_new_protected:Npn \@@_cnt_do_comb:
+  {
+    \@@_cnt_put:nn
+      {
+        C( \@@_cnt_n: , ~ \@@_cnt_k: ) ~ = ~
+        \@@_cnt_n: !/( \@@_cnt_k: ! ~ \@@_cnt_rest: !)
+      }
+      { \fastprob_count_comb:nn \l_@@_cnt_n_int \l_@@_cnt_k_int }
+  }
+\cs_new_protected:Npn \@@_cnt_do_rep:
+  {
+    \@@_cnt_comb_rep:nnN \l_@@_cnt_n_int \l_@@_cnt_k_int \l_@@_cnt_val_tl
+    \tl_set:Ne \l_@@_cnt_step_tl
+      {
+        C( \@@_cnt_n: \c_space_tl + ~ \@@_cnt_k: \c_space_tl - ~ 1 ,
+        ~ \@@_cnt_k: )
+        \c_space_tl = ~
+        C( \int_eval:n { \l_@@_cnt_n_int + \l_@@_cnt_k_int - 1 } , ~
+        \@@_cnt_k: )
+      }
+  }
+\cs_new_protected:Npn \@@_cnt_do_derange:
+  {
+    \tl_clear:N \l_@@_cnt_step_tl
+    \int_compare:nNnT \l_@@_cnt_n_int > { 0 }
+      {
+        \@@_cnt_derange:nN { \l_@@_cnt_n_int - 1 } \l_@@_cnt_val_tl
+        \tl_set:Ne \l_@@_cnt_step_tl
+          {
+            \c_space_tl = ~
+            \@@_cnt_n: \c_space_tl D( \int_eval:n { \l_@@_cnt_n_int - 1 } ) ~
+            \int_if_odd:nTF \l_@@_cnt_n_int { - } { + } ~ 1 ~ = ~
+            \@@_cnt_n: \c_space_tl * ~ \l_@@_cnt_val_tl \c_space_tl
+            \int_if_odd:nTF \l_@@_cnt_n_int { - } { + } ~ 1
+          }
+      }
+    \tl_put_left:Ne \l_@@_cnt_step_tl { D( \@@_cnt_n: ) }
+    \@@_cnt_derange:nN \l_@@_cnt_n_int \l_@@_cnt_val_tl
+  }
+\cs_new_protected:Npn \@@_cnt_do_catalan:
+  {
+    \tl_set:Ne \l_@@_cnt_step_tl
+      {
+        C( \int_eval:n { 2 * \l_@@_cnt_n_int } , ~ \@@_cnt_n: )/
+        \int_eval:n { \l_@@_cnt_n_int + 1 }
+      }
+    \@@_cnt_catalan:nN \l_@@_cnt_n_int \l_@@_cnt_val_tl
+  }
+\cs_new_protected:Npn \@@_cnt_do_stirling:
+  {
+    \tl_set:Ne \l_@@_cnt_step_tl { S( \@@_cnt_n: , ~ \@@_cnt_k: ) }
+    \bool_lazy_and:nnT
+      { \int_compare_p:nNn \l_@@_cnt_n_int > { 1 } }
+      { \int_compare_p:nNn \l_@@_cnt_k_int > { 0 } }
+      {
+        \tl_put_right:Ne \l_@@_cnt_step_tl
+          {
+            \c_space_tl = ~ S( \int_eval:n { \l_@@_cnt_n_int - 1 } , ~
+            \int_eval:n { \l_@@_cnt_k_int - 1 } ) ~ + ~
+            \@@_cnt_k: \c_space_tl S( \int_eval:n { \l_@@_cnt_n_int - 1 } , ~
+            \@@_cnt_k: )
+          }
+      }
+    \@@_cnt_stirling:VVN \l_@@_cnt_n_int \l_@@_cnt_k_int \l_@@_cnt_val_tl
+  }
 \cs_new:Npn \fastprob_count_fact:n #1
   { \@@_cnt_fact_loop:nne { 2 } { \int_eval:n {#1} } { 1 } }
 \cs_new:Npn \@@_cnt_fact_loop:nnn #1#2#3
@@ -157,11 +281,6 @@
       }
   }
 \cs_generate_variant:Nn \@@_cnt_comb_loop:nnnn { nnee }
-%    \end{macrocode}
-%
-% \subsection{Additional counting algorithms}
-%
-%    \begin{macrocode}
 \cs_new_protected:Npn \@@_cnt_comb_rep:nnN #1#2#3
   {
     \int_compare:nNnTF {#2} = { 0 }
@@ -213,6 +332,7 @@
           { \@@_cnt_stirling_dp:nnN {#1} {#2} #3 }
       }
   }
+\cs_generate_variant:Nn \@@_cnt_stirling:nnN { VV }
 \cs_new_protected:Npn \@@_cnt_stirling_dp:nnN #1#2#3
   {
     \int_set:Nn \l_@@_cnt_n_int {#1}
@@ -248,255 +368,6 @@
           { \l_@@_cnt_prev_tl }
       }
     \prop_put:Nee \l_@@_cnt_dp_prop {#1} { \l_@@_cnt_tmp_tl }
-  }
-\cs_new_protected:Npn \@@_cnt_multinomial:nNN #1#2#3
-  {
-    \tl_set:Nn #3 { 1 }
-    \int_set:Nn \l_@@_cnt_rem_int {#1}
-    \tl_map_inline:Nn #2
-      {
-        \tl_set:Ne #3
-          {
-            \tc_bigint_mul:nn {#3}
-              { \fastprob_count_comb:nn { \l_@@_cnt_rem_int } {##1} }
-          }
-        \int_sub:Nn \l_@@_cnt_rem_int {##1}
-      }
-  }
-%    \end{macrocode}
-%
-% \subsection{Validation and transaction callbacks}
-%
-% Read a non-negative integer key into \meta{tl var}. Reports
-% |bad-input| at most once (only on parse failure or negative value).
-%    \begin{macrocode}
-\cs_new_protected:Npn \@@_cnt_read_nonneg:nN #1#2
-  {
-    \tc_key_get:nN {#1} \l_@@_cnt_tmp_tl
-    \exp_args:NnV \tc_value_read:nnNTF { int } \l_@@_cnt_tmp_tl #2
-      {
-        \int_compare:nNnT { \tc_bigint_sign:n {#2} } < { 0 }
-          {
-            \tl_clear:N #2
-            \tc_object_fail:nVn { bad-input } \l_@@_cnt_tmp_tl { int }
-          }
-      }
-      {
-        \tl_clear:N #2
-        \tc_object_fail:nVn { bad-input } \l_@@_cnt_tmp_tl { int }
-      }
-  }
-\cs_new_protected:Npn \@@_cnt_read_parts:N #1
-  {
-    \tc_key_get:nN { parts } \l_@@_cnt_tmp_tl
-    \exp_args:NnV \tc_value_read:nnNTF { list<int> }
-      \l_@@_cnt_tmp_tl #1
-      {
-        \tl_if_empty:NTF #1
-          {
-            \tc_object_fail:nVn { bad-input }
-              \l_@@_cnt_tmp_tl { int }
-          }
-          { \@@_cnt_check_parts:N #1 }
-      }
-      {
-        \tl_clear:N #1
-        \tc_object_fail:nVn { bad-input } \l_@@_cnt_tmp_tl { int }
-      }
-  }
-\cs_new_protected:Npn \@@_cnt_check_parts:N #1
-  {
-    \bool_set_true:N \l_@@_cnt_ok_bool
-    \int_zero:N \l_@@_cnt_sum_int
-    \tl_map_inline:Nn #1
-      {
-        \bool_if:NT \l_@@_cnt_ok_bool
-          {
-            \int_compare:nNnTF { \tc_bigint_sign:n {##1} } < { 0 }
-              { \bool_set_false:N \l_@@_cnt_ok_bool }
-              { \int_add:Nn \l_@@_cnt_sum_int {##1} }
-          }
-      }
-    \bool_if:NF \l_@@_cnt_ok_bool
-      {
-        \tc_object_fail:nVn { bad-input } \l_@@_cnt_tmp_tl { int }
-      }
-  }
-\cs_new_protected:Npn \@@_cnt_check_op:
-  {
-    \tc_key_get:nN { op } \l_@@_cnt_op_tl
-    \str_case:VnF \l_@@_cnt_op_tl
-      {
-        { fact }        { }
-        { perm }        { }
-        { comb }        { }
-        { comb-rep }    { }
-        { multinomial } { }
-        { derangement } { }
-        { stirling2 }   { }
-        { catalan }     { }
-      }
-      {
-        \tc_object_fail:nVn { bad-input } \l_@@_cnt_op_tl { choice }
-      }
-  }
-\cs_new_protected:Npn \@@_cnt_require_n:
-  {
-    \tc_key_if_given:nTF { n }
-      {
-        \@@_cnt_read_nonneg:nN { n } \l_@@_cnt_n_tl
-        \tc_object_if_ok:T
-          { \tc_object_put:nV { n } \l_@@_cnt_n_tl }
-      }
-      { \tc_object_fail:nn { missing-key } { n } }
-  }
-\cs_new_protected:Npn \@@_cnt_require_k:
-  {
-    \tc_key_if_given:nTF { k }
-      {
-        \@@_cnt_read_nonneg:nN { k } \l_@@_cnt_k_tl
-        \tc_object_if_ok:T
-          { \tc_object_put:nV { k } \l_@@_cnt_k_tl }
-      }
-      { \tc_object_fail:nn { missing-key } { k } }
-  }
-\cs_new_protected:Npn \@@_cnt_check_nk_order:
-  {
-    \tc_object_if_ok:T
-      {
-        \int_compare:nNnT \l_@@_cnt_k_tl > \l_@@_cnt_n_tl
-          {
-            \tc_object_fail:nVn { bad-input } \l_@@_cnt_k_tl { int }
-          }
-      }
-  }
-\cs_new_protected:Npn \@@_cnt_define_multi:
-  {
-    \tc_key_if_given:nTF { parts }
-      {
-        \@@_cnt_read_parts:N \l_@@_cnt_parts_tl
-        \tc_object_if_ok:T
-          {
-            \tc_object_put:nV { parts } \l_@@_cnt_parts_tl
-            \tc_key_if_given:nTF { n }
-              {
-                \@@_cnt_read_nonneg:nN { n } \l_@@_cnt_n_tl
-                \tc_object_if_ok:T
-                  {
-                    \int_compare:nNnTF \l_@@_cnt_n_tl =
-                      \l_@@_cnt_sum_int
-                      { \tc_object_put:nV { n } \l_@@_cnt_n_tl }
-                      {
-                        \tc_object_fail:nVn { bad-input }
-                          \l_@@_cnt_n_tl { int }
-                      }
-                  }
-              }
-              {
-                \tc_object_put:ne { n }
-                  { \int_use:N \l_@@_cnt_sum_int }
-              }
-          }
-      }
-      { \tc_object_fail:nn { missing-key } { parts } }
-  }
-\cs_new_protected:Npn \fastprob_count_define:
-  {
-    \@@_cnt_check_op:
-    \tc_object_if_ok:T
-      {
-        \tc_object_put:nV { op } \l_@@_cnt_op_tl
-        \str_case:Vn \l_@@_cnt_op_tl
-          {
-            { fact }        { \@@_cnt_require_n: }
-            { derangement } { \@@_cnt_require_n: }
-            { catalan }     { \@@_cnt_require_n: }
-            { perm }
-              {
-                \@@_cnt_require_n:
-                \@@_cnt_require_k:
-                \@@_cnt_check_nk_order:
-              }
-            { comb }
-              {
-                \@@_cnt_require_n:
-                \@@_cnt_require_k:
-                \@@_cnt_check_nk_order:
-              }
-            { comb-rep }
-              { \@@_cnt_require_n: \@@_cnt_require_k: }
-            { stirling2 }
-              { \@@_cnt_require_n: \@@_cnt_require_k: }
-            { multinomial } { \@@_cnt_define_multi: }
-          }
-      }
-  }
-\cs_new_protected:Npn \fastprob_count_solve:
-  {
-    \tl_set:Ne \l_@@_cnt_op_tl { \tc_object_item:n { op } }
-    \tl_set:Ne \l_@@_cnt_n_tl { \tc_object_item:n { n } }
-    \int_set:Nn \l_@@_cnt_n_int { \l_@@_cnt_n_tl }
-    \tl_set:Ne \l_@@_cnt_k_tl { \tc_object_item:n { k } }
-    \tl_if_empty:NTF \l_@@_cnt_k_tl
-      { \int_zero:N \l_@@_cnt_k_int }
-      { \int_set:Nn \l_@@_cnt_k_int { \l_@@_cnt_k_tl } }
-    \@@_cnt_dispatch:
-    \tc_object_put:nV { value } \l_@@_cnt_val_tl
-  }
-\cs_new_protected:Npn \@@_cnt_dispatch:
-  {
-    \str_case:Vn \l_@@_cnt_op_tl
-      {
-        { fact }
-          {
-            \tl_set:Ne \l_@@_cnt_val_tl
-              { \fastprob_count_fact:n { \l_@@_cnt_n_int } }
-          }
-        { perm }
-          {
-            \tl_set:Ne \l_@@_cnt_val_tl
-              {
-                \fastprob_count_perm:nn
-                  { \l_@@_cnt_n_int } { \l_@@_cnt_k_int }
-              }
-          }
-        { comb }
-          {
-            \tl_set:Ne \l_@@_cnt_val_tl
-              {
-                \fastprob_count_comb:nn
-                  { \l_@@_cnt_n_int } { \l_@@_cnt_k_int }
-              }
-          }
-        { comb-rep }
-          {
-            \@@_cnt_comb_rep:nnN
-              { \l_@@_cnt_n_int } { \l_@@_cnt_k_int }
-              \l_@@_cnt_val_tl
-          }
-        { derangement }
-          {
-            \@@_cnt_derange:nN { \l_@@_cnt_n_int } \l_@@_cnt_val_tl
-          }
-        { catalan }
-          {
-            \@@_cnt_catalan:nN { \l_@@_cnt_n_int } \l_@@_cnt_val_tl
-          }
-        { stirling2 }
-          {
-            \@@_cnt_stirling:nnN
-              { \l_@@_cnt_n_int } { \l_@@_cnt_k_int }
-              \l_@@_cnt_val_tl
-          }
-        { multinomial }
-          {
-            \tl_set:Ne \l_@@_cnt_parts_tl
-              { \tc_object_item:n { parts } }
-            \@@_cnt_multinomial:nNN
-              { \l_@@_cnt_n_int } \l_@@_cnt_parts_tl
-              \l_@@_cnt_val_tl
-          }
-      }
   }
 %</code>
 %    \end{macrocode}

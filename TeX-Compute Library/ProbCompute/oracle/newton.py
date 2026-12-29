@@ -92,13 +92,11 @@ def _parse_int(value):
     raise Fail("bad-input")
 
 
-def solve(expr, var="x", find_power=None, find_max_coeff=False, order="desc"):
+def solve(expr, var="x", find_power=None, find_max_coeff=False, descending=True):
     """Khai triển nhị thức Newton (T1 + T2)^n với số học hữu tỉ chính xác."""
     if not isinstance(expr, str):
         raise Fail("bad-input")
     if not isinstance(var, str) or not _VAR_RE.match(var):
-        raise Fail("bad-input")
-    if order not in ("asc", "desc"):
         raise Fail("bad-input")
     if not isinstance(find_max_coeff, bool):
         raise Fail("bad-input")
@@ -131,7 +129,7 @@ def solve(expr, var="x", find_power=None, find_max_coeff=False, order="desc"):
             pv = (n - k) * ea + k * eb
             po = (n - k) * fa + k * fb
             terms.append((c, pv, po))
-        if order == "desc":
+        if descending:
             terms.sort(key=lambda t: (t[1], t[2]), reverse=True)
         else:
             terms.sort(key=lambda t: (t[1], t[2]))
@@ -140,9 +138,9 @@ def solve(expr, var="x", find_power=None, find_max_coeff=False, order="desc"):
     powers = [t[1] for t in terms]
     powers2 = [t[2] for t in terms] if other is not None else []
 
-    found_s = ""
-    found_idx = ""
-    found_coef = ""
+    found_s = "undefined"
+    found_idx = "undefined"
+    found_coef = "undefined"
     if fp_val is not None:
         hit = None
         for idx, (c, pv, _po) in enumerate(terms, start=1):
@@ -155,12 +153,12 @@ def solve(expr, var="x", find_power=None, find_max_coeff=False, order="desc"):
             found_coef = rat_val(hit[1])
         else:
             found_s = "false"
-            found_idx = ""
+            found_idx = "undefined"
             found_coef = "0"
 
-    max_coef = ""
-    max_idx = ""
-    max_pow = ""
+    max_coef = "undefined"
+    max_idx = "undefined"
+    max_pow = "undefined"
     if find_max_coeff:
         best_i = 1
         best_c = terms[0][0]
@@ -175,10 +173,10 @@ def solve(expr, var="x", find_power=None, find_max_coeff=False, order="desc"):
     return {
         "n": str(n),
         "term-count": str(len(terms)),
-        "other": other or "",
+        "other": other or "undefined",
         "coeffs": list_val(coeffs),
         "powers": list_val(powers),
-        "powers2": list_val(powers2) if other is not None else "",
+        "powers2": list_val(powers2) if other is not None else "undefined",
         "found": found_s,
         "found-index": found_idx,
         "found-coeff": found_coef,
@@ -199,8 +197,8 @@ def keys(inputs):
         parts.append("find-max-coeff = true")
     elif inputs.get("find_max_coeff") is False:
         parts.append("find-max-coeff = false")
-    if inputs.get("order") is not None:
-        parts.append(f"order = {inputs['order']}")
+    if inputs.get("descending") is not None:
+        parts.append(f"descending = {str(inputs['descending']).lower()}")
     return ", ".join(parts)
 
 
@@ -208,18 +206,18 @@ EDGE = [
     {"expr": "(x+1)^0"},
     {"expr": "(x+1)^1"},
     {"expr": "(2*x-3)^4", "find_power": 2, "find_max_coeff": True},
-    {"expr": "(2*x-3)^4", "order": "asc", "find_max_coeff": True},
+    {"expr": "(2*x-3)^4", "descending": False, "find_max_coeff": True},
     {"expr": "(x+2/x)^5", "find_power": 1, "find_max_coeff": True},
     {"expr": "(x+2/x)^5", "find_power": 0},
     {"expr": "(x+x)^3", "find_power": 3, "find_max_coeff": True},
     {"expr": "(x-x)^3", "find_max_coeff": True},
     {"expr": "(a+b)^3", "var": "a", "find_power": 2},
-    {"expr": "(y^2+3/y)^4", "var": "y", "order": "asc"},
+    {"expr": "(y^2+3/y)^4", "var": "y", "descending": False},
     {"expr": "(2*x-1/x^2)^6", "find_power": 0, "find_max_coeff": True},
     {"expr": "(3*x/2+5/3)^3", "find_max_coeff": True},
     {"expr": "(-x-1)^3", "find_max_coeff": True},
     {"expr": "(x^2+2*x^2)^4", "find_power": 8},
-    {"expr": "(a*b+2/a)^3", "var": "a", "order": "desc"},
+    {"expr": "(a*b+2/a)^3", "var": "a", "descending": True},
     {"expr": "(x+1)^20", "find_power": 10, "find_max_coeff": True},
     # Ca lỗi
     {"expr": "(0*x+1)^3"},
@@ -236,16 +234,16 @@ EXAMPLES = [
         {
             "n": "3",
             "term-count": "4",
-            "other": "",
+            "other": "undefined",
             "coeffs": "1, 3, 3, 1",
             "powers": "3, 2, 1, 0",
-            "powers2": "",
-            "found": "",
-            "found-index": "",
-            "found-coeff": "",
-            "max-coeff": "",
-            "max-coeff-index": "",
-            "max-coeff-power": "",
+            "powers2": "undefined",
+            "found": "undefined",
+            "found-index": "undefined",
+            "found-coeff": "undefined",
+            "max-coeff": "undefined",
+            "max-coeff-index": "undefined",
+            "max-coeff-power": "undefined",
         },
     ),
     (
@@ -253,10 +251,10 @@ EXAMPLES = [
         {
             "n": "2",
             "term-count": "3",
-            "other": "",
+            "other": "undefined",
             "coeffs": "4, -12, 9",
             "powers": "2, 1, 0",
-            "powers2": "",
+            "powers2": "undefined",
             "found": "true",
             "found-index": "2",
             "found-coeff": "-12",
@@ -270,10 +268,10 @@ EXAMPLES = [
         {
             "n": "4",
             "term-count": "5",
-            "other": "",
+            "other": "undefined",
             "coeffs": "1, 8, 24, 32, 16",
             "powers": "4, 2, 0, -2, -4",
-            "powers2": "",
+            "powers2": "undefined",
             "found": "true",
             "found-index": "3",
             "found-coeff": "24",
@@ -287,20 +285,20 @@ EXAMPLES = [
         {
             "n": "3",
             "term-count": "1",
-            "other": "",
+            "other": "undefined",
             "coeffs": "8",
             "powers": "3",
-            "powers2": "",
-            "found": "",
-            "found-index": "",
-            "found-coeff": "",
+            "powers2": "undefined",
+            "found": "undefined",
+            "found-index": "undefined",
+            "found-coeff": "undefined",
             "max-coeff": "8",
             "max-coeff-index": "1",
             "max-coeff-power": "3",
         },
     ),
     (
-        {"expr": "(a+b)^2", "var": "a", "order": "asc"},
+        {"expr": "(a+b)^2", "var": "a", "descending": False},
         {
             "n": "2",
             "term-count": "3",
@@ -308,12 +306,12 @@ EXAMPLES = [
             "coeffs": "1, 2, 1",
             "powers": "0, 1, 2",
             "powers2": "2, 1, 0",
-            "found": "",
-            "found-index": "",
-            "found-coeff": "",
-            "max-coeff": "",
-            "max-coeff-index": "",
-            "max-coeff-power": "",
+            "found": "undefined",
+            "found-index": "undefined",
+            "found-coeff": "undefined",
+            "max-coeff": "undefined",
+            "max-coeff-index": "undefined",
+            "max-coeff-power": "undefined",
         },
     ),
     ({"expr": "(x+1/0)^2"}, "bad-input"),
@@ -367,7 +365,7 @@ def _rand_case(rng):
     if rng.random() < 0.5:
         ca["find_max_coeff"] = True
     if rng.random() < 0.4:
-        ca["order"] = rng.choice(["asc", "desc"])
+        ca["descending"] = rng.choice([True, False])
     return ca
 
 

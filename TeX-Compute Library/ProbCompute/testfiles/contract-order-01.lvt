@@ -17,8 +17,8 @@
   \ProbShow{ id = ob }
 }
 \TEST{order-newton}{
-  \ProbDefineNewton{ id = oa, expr = 2x+3y, var = x, find-power = 3, find-max-coeff = false, order = desc }
-  \ProbDefineNewton{ id = ob, order = desc, find-max-coeff = false, find-power = 3, var = x, expr = 2x+3y }
+  \ProbDefineNewton{ id = oa, expr = 2x+3y, var = x, find-power = 3, find-max-coeff = false, descending = true }
+  \ProbDefineNewton{ id = ob, descending = true, find-max-coeff = false, find-power = 3, var = x, expr = 2x+3y }
   \ProbShow{ id = oa }
   \ProbShow{ id = ob }
 }
@@ -29,44 +29,50 @@
   \ProbShow{ id = ob }
 }
 \TEST{order-urn}{
-  \ProbDefineUrn{ id = oa, items = {red:3, blue:2}, draw = 2, replace = false, ordered = false, event = {red=2} }
-  \ProbDefineUrn{ id = ob, event = {red=2}, ordered = false, replace = false, draw = 2, items = {red:3, blue:2} }
+  \ProbDefineUrn{ id = oa, items = {red:3, blue:2}, draws = 2, event = {red = 2}, replace = false, ordered = false }
+  \ProbDefineUrn{ id = ob, ordered = false, replace = false, event = {red = 2}, draws = 2, items = {red:3, blue:2} }
+  \ProbShow{ id = oa }
+  \ProbShow{ id = ob }
+}
+\TEST{order-samplespace}{
+  \ProbDefineSampleSpace{ id = oa, row-labels = {1, 2, 3}, col-labels = {1, 2, 3}, event = {x + y >= 5} }
+  \ProbDefineSampleSpace{ id = ob, event = {x + y >= 5}, col-labels = {1, 2, 3}, row-labels = {1, 2, 3} }
   \ProbShow{ id = oa }
   \ProbShow{ id = ob }
 }
 \TEST{order-incexc}{
-  \ProbDefineIncExc{ id = oa, sets = {A:40, B:30, A&B:12}, universe = 100 }
-  \ProbDefineIncExc{ id = ob, universe = 100, sets = {A:40, B:30, A&B:12} }
+  \ProbDefineIncExc{ id = oa, counts = {A: 40, B: 30, A&B: 12}, universe = 100 }
+  \ProbDefineIncExc{ id = ob, universe = 100, counts = {A: 40, B: 30, A&B: 12} }
   \ProbShow{ id = oa }
   \ProbShow{ id = ob }
 }
 \TEST{order-events}{
-  \ProbDefineEvents{ id = oa, count = 2, names = {A, B}, event-probs = {A:1/2, B:1/3, A&B:1/6}, independent = false, mutually-exclusive = false }
-  \ProbDefineEvents{ id = ob, mutually-exclusive = false, independent = false, event-probs = {A:1/2, B:1/3, A&B:1/6}, names = {A, B}, count = 2 }
+  \ProbDefineEvents{ id = oa, probabilities = {A: 1/2, B: 1/3, A&B: 1/6}, query = A|B }
+  \ProbDefineEvents{ id = ob, query = A|B, probabilities = {A: 1/2, B: 1/3, A&B: 1/6} }
   \ProbShow{ id = oa }
   \ProbShow{ id = ob }
 }
 \TEST{order-tree}{
-  \ProbDefineTree{ id = oa, branches = {A/1/3, B/2/3}, children = {A/W/1/2, A/L/1/2}, root-label = S }
-  \ProbDefineTree{ id = ob, root-label = S, children = {A/W/1/2, A/L/1/2}, branches = {A/1/3, B/2/3} }
+  \ProbDefineTree{ id = oa, branches = {A: 1/3, B: 2/3}, children = {A/T: 1/2, A/F: 1/2, B/T: 1/4, B/F: 3/4}, event = T }
+  \ProbDefineTree{ id = ob, event = T, children = {A/T: 1/2, A/F: 1/2, B/T: 1/4, B/F: 3/4}, branches = {A: 1/3, B: 2/3} }
   \ProbShow{ id = oa }
   \ProbShow{ id = ob }
 }
 \TEST{order-table}{
-  \ProbDefineTable{ id = oa, counts = {10, 20; 30, 40}, rows = {R1, R2}, cols = {C1, C2}, row-labels = {Male, Female}, col-labels = {Pass, Fail} }
-  \ProbDefineTable{ id = ob, col-labels = {Pass, Fail}, row-labels = {Male, Female}, cols = {C1, C2}, rows = {R1, R2}, counts = {10, 20; 30, 40} }
+  \ProbDefineTable{ id = oa, counts = {10, 20; 30, 40}, row-labels = {M, F}, col-labels = {yes, no} }
+  \ProbDefineTable{ id = ob, col-labels = {yes, no}, row-labels = {M, F}, counts = {10, 20; 30, 40} }
   \ProbShow{ id = oa }
   \ProbShow{ id = ob }
 }
 \TEST{order-distribution}{
-  \ProbDefineDistribution{ id = oa, kind = binomial, n = 5, p = 1/2, pop = 20, success = 8, draw = 2, lambda = 2, max-k = 10, var = x }
-  \ProbDefineDistribution{ id = ob, var = x, max-k = 10, lambda = 2, draw = 2, success = 8, pop = 20, p = 1/2, n = 5, kind = binomial }
+  \ProbDefineDistribution{ id = oa, kind = binomial, n = 4, p = 1/2 }
+  \ProbDefineDistribution{ id = ob, p = 1/2, n = 4, kind = binomial }
   \ProbShow{ id = oa }
   \ProbShow{ id = ob }
 }
 \TEST{order-rv}{
-  \ProbDefineRV{ id = oa, dist = {0/1/4, 1/1/2, 2/1/4}, var = x }
-  \ProbDefineRV{ id = ob, var = x, dist = {0/1/4, 1/1/2, 2/1/4} }
+  \ProbDefineRV{ id = oa, probabilities = {0: 1/4, 1: 1/2, 2: 1/4} }
+  \ProbDefineRV{ id = ob, probabilities = {0: 1/4, 1: 1/2, 2: 1/4} }
   \ProbShow{ id = oa }
   \ProbShow{ id = ob }
 }

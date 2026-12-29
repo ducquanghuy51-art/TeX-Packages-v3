@@ -1,0 +1,237 @@
+% \iffalse meta-comment
+% Part of fastprob. Typeset through fastprob.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Bars and steps}
+%
+% The drawings of a list of values: bars, the steps of the sums, or a
+% table.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Bars and steps}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastprob>
+\seq_new:N \l_@@_dd_fp_seq
+\seq_new:N \l_@@_dd_hit_seq
+\fp_new:N \l_@@_dd_gap_fp
+\fp_new:N \l_@@_dd_mean_fp
+\fp_new:N \l_@@_dd_sd_fp
+\cs_new_protected:Npn \@@_dd_draw:
+  {
+    \@@_dr_start:
+    \tc_chart_keys:n { mean , sd-band , markers , jumps , guides }
+    \tc_item_take:nN { _values } \l_@@_dc_x_seq
+    \tc_item_take:nN { _probs } \l_@@_dc_p_seq
+    \tc_item_take:nN { _sums } \l_@@_dc_c_seq
+    \str_set:Ne \l_@@_dc_name_str { \tc_object_item:n { _var } }
+    \prop_clear:N \l_@@_env_prop
+    \seq_clear:N \l_@@_word_seq
+    \seq_clear:N \l_@@_letter_seq
+    \seq_put_right:NV \l_@@_letter_seq \l_@@_dc_name_str
+    \@@_dr_highlight:n { query }
+    \tc_object_if_ok:T
+      {
+        \str_case:VnF \l_tc_chart_view_tl
+          {
+            { cdf } { \@@_dd_cdf: }
+            { table } { \@@_dd_table: }
+          }
+          { \@@_dd_bars: }
+      }
+  }
+\cs_new_protected:Npn \@@_dd_table:
+  {
+    \tc_chart_tab_new:n { 1.4 }
+    \@@_dd_line:nN { } \l_@@_dc_x_seq
+    \@@_dd_line:nN { P } \l_@@_dc_p_seq
+    \tc_chart_tab_show:
+  }
+\cs_new_protected:Npn \@@_dd_line:nN #1#2
+  {
+    \exp_args:Ne \tc_chart_tab_line:nN
+      {
+        \tl_if_empty:nTF {#1} { $ \l_@@_dc_name_str $ } { $ #1 $ }
+      }
+      #2
+  }
+% The places of the values and the usual distance between two of them.
+\cs_new_protected:Npn \@@_dd_window:n #1
+  {
+    \tc_chart_fps:NN \l_@@_dc_x_seq \l_@@_dd_fp_seq
+    \tc_chart_range:NNN \l_@@_dd_fp_seq \l_tc_chart_xa_fp \l_tc_chart_xb_fp
+    \fp_set:Nn \l_@@_dd_gap_fp
+      {
+        \int_compare:nNnTF { \seq_count:N \l_@@_dc_x_seq } > { 1 }
+          {
+            ( \l_tc_chart_xb_fp - \l_tc_chart_xa_fp )
+            / ( \seq_count:N \l_@@_dc_x_seq - 1 )
+          }
+          { 1 }
+      }
+    \fp_sub:Nn \l_tc_chart_xa_fp { \l_@@_dd_gap_fp }
+    \fp_add:Nn \l_tc_chart_xb_fp { \l_@@_dd_gap_fp }
+    \fp_set:Nn \l_tc_chart_yb_fp {#1}
+    \fp_zero:N \l_tc_chart_ya_fp
+    \fp_set_eq:NN \l_tc_chart_u_fp \l_tc_chart_yb_fp
+    \tc_draw_aspect:n { 0.6 }
+    \tc_draw_begin:e
+      {
+        \fp_use:N \l_tc_chart_xa_fp , \fp_use:N \l_tc_chart_xb_fp , 0 ,
+        \fp_eval:n { 1.25 * \l_tc_chart_yb_fp }
+      }
+  }
+\cs_new:Npn \@@_dd_x:n #1 { \seq_item:Nn \l_@@_dd_fp_seq {#1} }
+\cs_new_protected:Npn \@@_dd_names:
+  {
+    \seq_map_indexed_inline:Nn \l_@@_dc_x_seq
+      {
+        \tc_chart_value:nN {##2} \l_tc_chart_name_tl
+        \tc_chart_text:enV { ( \@@_dd_x:n {##1} , 0 ) } { below }
+          \l_tc_chart_name_tl
+      }
+    \tc_chart_text:ene { ( \fp_use:N \l_tc_chart_xb_fp , 0 ) } { below }
+      { $ \l_@@_dc_name_str $ }
+  }
+%    \end{macrocode}
+%
+% \subsection{Bars}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_dd_bars:
+  {
+    \tc_chart_fps:NN \l_@@_dc_p_seq \l_@@_dd_hit_seq
+    \tc_chart_range:NNN \l_@@_dd_hit_seq \l_tc_chart_ya_fp \l_tc_chart_yb_fp
+    \@@_dd_window:n { \l_tc_chart_yb_fp }
+    \tc_chart_extra:nT { sd-band } { \@@_dd_band: }
+    \seq_map_indexed_inline:Nn \l_@@_dd_hit_seq { \@@_dd_bar:nn {##1} {##2} }
+    \tc_draw_axes_chart:n { xy }
+    \@@_dd_names:
+    \seq_map_indexed_inline:Nn \l_@@_dc_p_seq
+      {
+        \tc_chart_over:een { \@@_dd_x:n {##1} }
+          { \seq_item:Nn \l_@@_dd_hit_seq {##1} } {##2}
+      }
+    \tc_chart_extra:nT { mean } { \@@_dd_mean: }
+    \tc_draw_end:
+  }
+\cs_generate_variant:Nn \tc_chart_over:nnn { een }
+\cs_new_protected:Npn \@@_dd_bar:nn #1#2
+  {
+    \tl_set:Nn \l_@@_dr_tl { bar }
+    \bool_if:NT \l_@@_dr_lit_bool
+      {
+        \prop_put:NVe \l_@@_env_prop \l_@@_dc_name_str { \@@_dd_x:n {#1} }
+        \@@_if_holds:T { \tl_set:Nn \l_@@_dr_tl { chart.series.2 } }
+      }
+    \tc_draw_bar:eeee { \l_@@_dr_tl }
+      {
+        \fp_eval:n
+          { \@@_dd_x:n {#1} - 0.3 * min( 1 , \l_@@_dd_gap_fp ) }
+      }
+      { \fp_eval:n { 0.6 * min( 1 , \l_@@_dd_gap_fp ) } } {#2}
+  }
+% From one standard deviation below the mean to one above it.
+\cs_new_protected:Npn \@@_dd_band:
+  {
+    \fp_set:Nn \l_@@_dd_mean_fp { \tc_object_item:n { _mean } }
+    \fp_set:Nn \l_@@_dd_sd_fp { \tc_object_item:n { _sd } }
+    \tc_chart_box:nnnnn { area }
+      { max( \l_tc_chart_xa_fp , \l_@@_dd_mean_fp - \l_@@_dd_sd_fp ) } { 0 }
+      { min( \l_tc_chart_xb_fp , \l_@@_dd_mean_fp + \l_@@_dd_sd_fp ) }
+      { 1.12 * \l_tc_chart_yb_fp }
+  }
+\cs_new_protected:Npn \@@_dd_mean:
+  {
+    \fp_set:Nn \l_@@_dd_mean_fp { \tc_object_item:n { _mean } }
+    \tc_draw_segment:nee { plot.asymptote }
+      { ( \fp_use:N \l_@@_dd_mean_fp , 0 ) }
+      {
+        ( \fp_use:N \l_@@_dd_mean_fp ,
+          \fp_eval:n { 1.18 * \l_tc_chart_yb_fp } )
+      }
+    \tc_chart_text:ene
+      {
+        ( \fp_use:N \l_@@_dd_mean_fp ,
+          \fp_eval:n { 1.18 * \l_tc_chart_yb_fp } )
+      }
+      { above }
+      {
+        $ E( \l_@@_dc_name_str ) =
+        \tc_chart_num:e { \fp_use:N \l_@@_dd_mean_fp } $
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{The steps of the sums}
+%
+%    \begin{macrocode}
+% Every level is closed at its left end and open at the right one.
+\cs_new_protected:Npn \@@_dd_cdf:
+  {
+    \@@_dd_window:n { 1 }
+    \tc_chart_fps:NN \l_@@_dc_c_seq \l_@@_dd_hit_seq
+    \seq_put_left:Nn \l_@@_dd_hit_seq { 0 }
+    \seq_put_left:Ne \l_@@_dd_fp_seq { \fp_use:N \l_tc_chart_xa_fp }
+    \seq_put_right:Ne \l_@@_dd_fp_seq { \fp_use:N \l_tc_chart_xb_fp }
+    \int_set:Nn \l_@@_dr_n_int { \seq_count:N \l_@@_dd_hit_seq }
+    \tc_draw_axes_chart:n { xy }
+    \int_step_inline:nn \l_@@_dr_n_int { \@@_dd_step:n {##1} }
+    \tc_chart_usual:nT { markers }
+      { \int_step_inline:nnn { 2 } \l_@@_dr_n_int { \@@_dd_ends:n {##1} } }
+    \seq_pop_left:NN \l_@@_dd_fp_seq \l_@@_dr_tl
+    \@@_dd_names:
+    \tc_draw_end:
+  }
+\cs_new:Npn \@@_dd_level:n #1 { \seq_item:Nn \l_@@_dd_hit_seq {#1} }
+\cs_new_protected:Npn \@@_dd_step:n #1
+  {
+    \int_compare:nNnT {#1} > { 1 }
+      {
+        \tc_chart_usual:nT { jumps }
+          {
+            \tc_draw_segment:nee { plot.asymptote }
+              { ( \@@_dd_x:n {#1} , \@@_dd_level:n { #1 - 1 } ) }
+              { ( \@@_dd_x:n {#1} , \@@_dd_level:n {#1} ) }
+          }
+        \tc_chart_extra:nT { guides }
+          {
+            \tc_draw_segment:nee { plot.asymptote }
+              { ( \fp_use:N \l_tc_chart_xa_fp , \@@_dd_level:n {#1} ) }
+              { ( \@@_dd_x:n {#1} , \@@_dd_level:n {#1} ) }
+          }
+        \bool_if:NT \l_tc_chart_values_bool { \@@_dd_sum:n {#1} }
+      }
+    \tc_draw_segment:nee { curve }
+      { ( \@@_dd_x:n {#1} , \@@_dd_level:n {#1} ) }
+      { ( \@@_dd_x:n { #1 + 1 } , \@@_dd_level:n {#1} ) }
+  }
+% The sum over the middle of its level.
+\cs_new_protected:Npn \@@_dd_sum:n #1
+  {
+    \tc_chart_value:eN { \seq_item:Nn \l_@@_dc_c_seq { #1 - 1 } }
+      \l_tc_chart_name_tl
+    \tc_chart_count:eV
+      {
+        ( \fp_eval:n { ( \@@_dd_x:n {#1} + \@@_dd_x:n { #1 + 1 } ) / 2 } ,
+          \fp_eval:n { \@@_dd_level:n {#1} + 0.02 } )
+      }
+      \l_tc_chart_name_tl
+  }
+\cs_new_protected:Npn \@@_dd_ends:n #1
+  {
+    \tc_draw_point:nen { vertex }
+      { ( \@@_dd_x:n {#1} , \@@_dd_level:n { #1 - 1 } ) } { }
+    \tc_draw_point:nen { point }
+      { ( \@@_dd_x:n {#1} , \@@_dd_level:n {#1} ) } { }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

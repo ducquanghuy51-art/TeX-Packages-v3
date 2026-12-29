@@ -78,7 +78,7 @@ def urn(rng, i):
         rf"\ProbUrn{{o{i}}}[items={{red:{red},blue:{blue}}},draw={draw},event={{{ev}}}]"
         + _old_val(rf"c{i}.prob = \ProbVal{{o{i}.prob}}")
     )
-    return old, {"items": f"red:{red}, blue:{blue}", "draw": str(draw), "event": ev}, ["prob"]
+    return old, {"items": f"red:{red}, blue:{blue}", "draws": str(draw), "event": ev}, ["prob"]
 
 
 def incexc(rng, i):
@@ -91,7 +91,7 @@ def incexc(rng, i):
         rf"\ProbIncExc{{o{i}}}[sets={{A:{a},B:{b},A&B:{ab}}},universe={u}]"
         + _old_val(rf"c{i}.union = \ProbVal{{o{i}.union}}")
     )
-    return old, {"sets": {"A": a, "B": b, "A&B": ab}, "universe": str(u)}, ["union"]
+    return old, {"counts": f"A: {a}, B: {b}, A&B: {ab}", "universe": str(u)}, ["union"]
 
 
 def table(rng, i):
@@ -104,7 +104,7 @@ def table(rng, i):
         rf"\ProbTable{{o{i}}}[counts={{{{{a},{b}}},{{{c},{d}}}}},rows={{A,nA}},cols={{B,nB}}]"
         + _old_val(rf"c{i}.total = \ProbVal{{o{i}.total}}")
     )
-    return old, {"counts": f"{a}, {b}; {c}, {d}", "rows": "A, nA", "cols": "B, nB"}, ["total"]
+    return old, {"counts": f"{a}, {b}; {c}, {d}", "row-labels": "A, nA", "col-labels": "B, nB"}, ["total"]
 
 
 def distribution(rng, i):
@@ -133,7 +133,7 @@ def rv(rng, i):
         rf"\ProbRV{{o{i}}}[dist={{{dist_str}}}]"
         + _old_val(rf"c{i}.mean = \ProbVal{{o{i}.mean}}")
     )
-    return old, {"dist": dist_str}, ["mean"]
+    return old, {"probabilities": f"{x1}: {p1}, {x2}: {p2}, {x3}: auto"}, ["mean"]
 
 
 def normalize(field, text):

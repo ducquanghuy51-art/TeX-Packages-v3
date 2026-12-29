@@ -1,5 +1,4 @@
-% T1: RV (exact rational statistics, auto, linear, sum, Markov, Chebyshev, errors)
-% Fields: n, x, p, cdf, mean, mean-square, variance, sd, median, modes
+% T1: RV; messages raised here: bad-input, unknown object
 \input{regression-test.tex}
 \documentclass{article}
 \ExplSyntaxOn
@@ -7,47 +6,64 @@
 \msg_redirect_class:nn { warning } { info }
 \ExplSyntaxOff
 \usepackage{fastprob}
-\ProbSetup{ locale = en, on-error = warning }
+\ProbSetup{ locale = en }
 \begin{document}
 \START
-\TEST{rv-basic-and-auto}{
-  \ProbSolveRV{ id = r1, dist = {0/1/4, 1/1/2, 2/1/4} }
-  \ProbShow{ id = r1 }
-  \ProbSolveRV{ id = r2, dist = {1/1/4, 2/1/2, 3/auto}, var = Y }
-  \ProbShow{ id = r2 }
+\TEST{rv-fields}{
+  \ProbDefineRV{
+    id = s1,
+    probabilities = {0: 1/4, 1: 1/2, 2: 1/4}, at = 1, query = {X >= 1},
+    markov-a = 2, chebyshev-k = 2
+  }
+  \ProbSolveRV{ id = s1 }
+  \TYPE{n=\ProbVal{s1.n}}
+  \TYPE{x=\ProbVal{s1.x}}
+  \TYPE{p=\ProbVal{s1.p}}
+  \TYPE{cdf=\ProbVal{s1.cdf}}
+  \TYPE{mean=\ProbVal{s1.mean}}
+  \TYPE{mean-square=\ProbVal{s1.mean-square}}
+  \TYPE{variance=\ProbVal{s1.variance}}
+  \TYPE{sd=\ProbVal{s1.sd}}
+  \TYPE{median=\ProbVal{s1.median}}
+  \TYPE{modes=\ProbVal{s1.modes}}
+  \TYPE{pmf-at=\ProbVal{s1.pmf-at}}
+  \TYPE{cdf-at=\ProbVal{s1.cdf-at}}
+  \TYPE{sf-at=\ProbVal{s1.sf-at}}
+  \TYPE{query-prob=\ProbVal{s1.query-prob}}
+  \TYPE{markov-bound=\ProbVal{s1.markov-bound}}
+  \TYPE{chebyshev-bound=\ProbVal{s1.chebyshev-bound}}
 }
-\TEST{rv-negative-and-multimodal}{
-  \ProbSolveRV{ id = r3, dist = {-2/0.3, 0/0.4, 5/auto} }
-  \ProbShow{ id = r3 }
-  \ProbSolveRV{ id = r4, dist = {1/0.4, 2/0.4, 3/0.2} }
-  \ProbShow{ id = r4 }
+\TEST{rv-tables}{
+  \ProbSolveRV{
+    id = s2,
+    probabilities = {1: 1/4, 2: 1/2, 3: auto}, var = Y, query = {Y != 2}
+  }
+  \ProbShow{ id = s2 }
+  \ProbSolveRV{ id = s3, probabilities = {-2, 0, 5; 0.3, 0.4, auto} }
+  \ProbShow{ id = s3 }
+  \ProbSolveRV{ id = s4, probabilities = {1: 0.4, 2: 0.4, 3: 0.2} }
+  \ProbShow{ id = s4 }
+  \ProbSolveRV{ id = s5, cumulative = {1: 1/4, 2: 3/4, 3: 1} }
+  \ProbShow{ id = s5 }
 }
-\TEST{rv-linear-and-sum}{
-  \ProbSolveRV{ id = r5, dist = {1/0.5, 2/0.5}, linear = {2, -1} }
-  \ProbShow{ id = r5 }
-  \ProbSolveRV{ id = r6, dist = {1/0.5, 2/0.5}, linear = {0, 7} }
-  \ProbShow{ id = r6 }
-  \ProbSolveRV{ id = r7, dist = {0/1/3, 1/2/3}, sum = 4 }
-  \ProbShow{ id = r7 }
-}
-\TEST{rv-markov-chebyshev}{
-  \ProbSolveRV{ id = r8, dist = {0/1/2, 2/1/2}, markov-a = 1 }
-  \ProbShow{ id = r8 }
-  \ProbSolveRV{ id = r9, dist = {0/1/2, 2/1/2}, chebyshev-k = 2 }
-  \ProbShow{ id = r9 }
+\TEST{rv-from-others}{
+  \ProbSolveRV{ id = s6, of = s1, linear = {2, -1} }
+  \ProbShow{ id = s6 }
+  \ProbSolveRV{ id = s7, of = s1, copies = 3 }
+  \ProbShow{ id = s7 }
+  \ProbSolveRV{ id = s8, summands = {s1, s4} }
+  \ProbShow{ id = s8 }
+  \ProbSolveRV{ id = s9, of = s1, linear = {0, 7} }
+  \ProbShow{ id = s9 }
 }
 \TEST{rv-errors}{
-  \ProbSolveRV{ id = e1, dist = {1/0.5, 2/0.3} }
-  \ProbShow{ id = e1 }
-  \ProbSolveRV{ id = e2, dist = {1/auto, 2/auto} }
-  \ProbShow{ id = e2 }
-  \ProbSolveRV{ id = e3, dist = {-1/0.5, 2/0.5}, markov-a = 1 }
-  \ProbShow{ id = e3 }
-  \ProbSolveRV{ id = e4, dist = {5/1}, chebyshev-k = 2 }
-  \ProbShow{ id = e4 }
-  \ProbSolveRV{ id = e5, dist = {0/0.5, 1/0.5}, sum = 0 }
-  \ProbShow{ id = e5 }
-  \ProbSolveRV{ id = e6, dist = {0/0.5, 1/0.5}, linear = {2} }
-  \ProbShow{ id = e6 }
+  \ProbSetup{ on-error = warning }
+  \ProbSolveRV{ id = e1, probabilities = {1: 0.5, 2: 0.3} }
+  \ProbSolveRV{ id = e2, probabilities = {1: auto, 2: auto} }
+  \ProbSolveRV{ id = e3, probabilities = {-1: 0.5, 2: 0.5}, markov-a = 1 }
+  \ProbSolveRV{ id = e4, cumulative = {1: 1/2, 2: 1/4, 3: 1} }
+  \ProbSolveRV{ id = e5, of = s1, copies = 0 }
+  \ProbSolveRV{ id = e6, of = nobody, copies = 2 }
+  \ProbSolveRV{ id = e7, of = s1, linear = {2} }
 }
 \END

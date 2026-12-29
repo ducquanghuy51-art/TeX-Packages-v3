@@ -1,4 +1,4 @@
-% T1: Tree (total, bayes, define-only, errors, all 10 fields)
+% T1: Tree; messages raised here: bad-input, zero-division
 \input{regression-test.tex}
 \documentclass{article}
 \ExplSyntaxOn
@@ -6,85 +6,93 @@
 \msg_redirect_class:nn { warning } { info }
 \ExplSyntaxOff
 \usepackage{fastprob}
-\ProbSetup{ locale = en, on-error = warning }
+\ProbSetup{ locale = en }
 \begin{document}
 \START
-\TEST{tree-total}{
-  \ProbSolveTree{
-    id = t1,
-    branches = {A/0.6, B/0.4},
-    children = {A/X/0.2, A/Y/0.8, B/X/0.5, B/Y/0.5},
-    root-label = Start,
-    ask = total,
-    event = X
-  }
-  \TYPE{prob=\ProbVal{t1.prob}}
-  \TYPE{complement=\ProbVal{t1.complement}}
-  \TYPE{numerator=\ProbVal{t1.numerator}}
-  \TYPE{denominator=\ProbVal{t1.denominator}}
-  \TYPE{posterior=\ProbVal{t1.posterior}}
-  \TYPE{branch-names=\ProbVal{t1.branch-names}}
-  \TYPE{branch-probs=\ProbVal{t1.branch-probs}}
-  \TYPE{child-parents=\ProbVal{t1.child-parents}}
-  \TYPE{child-names=\ProbVal{t1.child-names}}
-  \TYPE{child-probs=\ProbVal{t1.child-probs}}
-}
-\TEST{tree-bayes}{
-  \ProbSolveTree{
-    id = t2,
-    branches = {A/0.6, B/0.4},
-    children = {A/X/0.2, A/Y/0.8, B/X/0.5, B/Y/0.5},
-    ask = bayes,
-    hypothesis = A,
-    evidence = X
-  }
-  \TYPE{prob=\ProbVal{t2.prob}}
-  \TYPE{complement=\ProbVal{t2.complement}}
-  \TYPE{numerator=\ProbVal{t2.numerator}}
-  \TYPE{denominator=\ProbVal{t2.denominator}}
-  \TYPE{posterior=\ProbVal{t2.posterior}}
-  \TYPE{branch-names=\ProbVal{t2.branch-names}}
-  \TYPE{branch-probs=\ProbVal{t2.branch-probs}}
-  \TYPE{child-parents=\ProbVal{t2.child-parents}}
-  \TYPE{child-names=\ProbVal{t2.child-names}}
-  \TYPE{child-probs=\ProbVal{t2.child-probs}}
-}
-\TEST{tree-bayes-three}{
+\TEST{tree-fields}{
   \ProbDefineTree{
-    id = t3,
-    branches = {A/1/3, B/1/3, C/1/3},
-    children = {A/D/1/10, A/N/9/10, B/D/1/5, B/N/4/5, C/D/3/10, C/N/7/10}
+    id = s1,
+    branches = {A: 1/3, B: 2/3},
+    children = {A/T: 1/2, A/F: 1/2, B/T: 1/4, B/F: 3/4}, event = T
   }
-  \ProbSolveTree{ id = t3, ask = bayes, hypothesis = C, evidence = D }
-  \TYPE{numerator=\ProbVal{t3.numerator}}
-  \TYPE{denominator=\ProbVal{t3.denominator}}
-  \TYPE{posterior=\ProbVal{t3.posterior}}
-  \TYPE{prob=\ProbVal{t3.prob}}
-  \TYPE{complement=\ProbVal{t3.complement}}
+  \ProbSolveTree{ id = s1 }
+  \TYPE{prob=\ProbVal{s1.prob}}
+  \TYPE{complement=\ProbVal{s1.complement}}
+  \TYPE{numerator=\ProbVal{s1.numerator}}
+  \TYPE{denominator=\ProbVal{s1.denominator}}
+  \TYPE{posterior=\ProbVal{s1.posterior}}
+  \TYPE{branch-names=\ProbVal{s1.branch-names}}
+  \TYPE{branch-probs=\ProbVal{s1.branch-probs}}
+  \TYPE{child-parents=\ProbVal{s1.child-parents}}
+  \TYPE{child-names=\ProbVal{s1.child-names}}
+  \TYPE{child-probs=\ProbVal{s1.child-probs}}
+  \TYPE{node-probs=\ProbVal{s1.node-probs}}
+  \TYPE{leaf-probs=\ProbVal{s1.leaf-probs}}
+  \TYPE{joint-probs=\ProbVal{s1.joint-probs}}
+  \TYPE{cond-probs=\ProbVal{s1.cond-probs}}
+  \TYPE{steps=\ProbVal{s1.steps}}
+  \ProbSolveTree{
+    id = s2,
+    branches = {A: 1/3, B: 2/3},
+    children = {A/T: 1/2, A/F: 1/2, B/T: 1/4, B/F: 3/4}, hypothesis = A,
+    evidence = T
+  }
+  \TYPE{prob=\ProbVal{s2.prob}}
+  \TYPE{complement=\ProbVal{s2.complement}}
+  \TYPE{numerator=\ProbVal{s2.numerator}}
+  \TYPE{denominator=\ProbVal{s2.denominator}}
+  \TYPE{posterior=\ProbVal{s2.posterior}}
+  \TYPE{branch-names=\ProbVal{s2.branch-names}}
+  \TYPE{branch-probs=\ProbVal{s2.branch-probs}}
+  \TYPE{child-parents=\ProbVal{s2.child-parents}}
+  \TYPE{child-names=\ProbVal{s2.child-names}}
+  \TYPE{child-probs=\ProbVal{s2.child-probs}}
+  \TYPE{node-probs=\ProbVal{s2.node-probs}}
+  \TYPE{leaf-probs=\ProbVal{s2.leaf-probs}}
+  \TYPE{joint-probs=\ProbVal{s2.joint-probs}}
+  \TYPE{cond-probs=\ProbVal{s2.cond-probs}}
+  \TYPE{steps=\ProbVal{s2.steps}}
+}
+\TEST{tree-more}{
+  \ProbSolveTree{
+    id = s3,
+    branches = {A: 0.6, B: auto},
+    children = {A/X: 0.2, A/Y: 0.8, B/X: 0.5, B/Y: 0.5}, event = {A and X},
+    root-label = Start
+  }
+  \ProbShow{ id = s3 }
+  \ProbSolveTree{
+    id = s4,
+    branches = {A: 1/2, B: 1/2},
+    children = {A/X: 1/3, A/Y: 2/3, A/X/P: 1/4, A/X/Q: 3/4}, event = {P or B}
+  }
+  \ProbShow{ id = s4 }
+  \ProbSolveTree{
+    id = s5,
+    branches = {A: 1/3, B: 2/3},
+    children = {A/T: 1/2, A/F: 1/2, B/T: 1/4, B/F: 3/4}
+  }
+  \ProbShow{ id = s5 }
+}
+\TEST{tree-reverse}{
+  \ProbSolveTree{ id = s6, reverse-of = s2 }
+  \ProbShow{ id = s6 }
 }
 \TEST{tree-errors}{
-  \ProbSolveTree{ id = e1, branches = {A/0.3, B/0.4} }
+  \ProbSetup{ on-error = warning }
+  \ProbSolveTree{ id = e1, branches = {A: 0.3, B: 0.4}, children = {A/X: 1} }
   \ProbSolveTree{
     id = e2,
-    branches = {A/0.6, B/0.4},
-    children = {A/X/0.3, A/Y/0.5},
-    ask = total,
-    event = X
+    branches = {A: 0.6, B: 0.4}, children = {A/X: 0.3, A/Y: 0.5}, event = X
   }
   \ProbSolveTree{
     id = e3,
-    branches = {A/0.6, B/0.4},
-    children = {C/X/1},
-    ask = total,
-    event = X
+    branches = {A: 0.6, B: 0.4}, children = {C/X: 1}, event = X
   }
   \ProbSolveTree{
     id = e4,
-    branches = {A/1/2, B/1/2},
-    children = {A/X/0, A/Y/1, B/X/0, B/Y/1},
-    ask = bayes,
-    hypothesis = A,
-    evidence = X
+    branches = {A: 1/2, B: 1/2}, children = {A/X: 0, A/Y: 1, B/X: 0, B/Y: 1},
+    hypothesis = A, evidence = X
   }
 }
 \END

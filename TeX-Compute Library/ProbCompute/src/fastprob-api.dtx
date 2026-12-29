@@ -9,81 +9,136 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastprob>
-\tc_object_declare:nnn { Count } { value } {  }
+\tc_object_forms:nnn { Count } { op }
+  {
+    { {fact} {op,n} {} }
+    { {perm} {op,n,k} {} }
+    { {comb} {op,n,k} {} }
+    { {comb-rep} {op,n,k} {} }
+    { {multinomial} {op,sizes} {} }
+    { {derangement} {op,n} {} }
+    { {stirling2} {op,n,k} {} }
+    { {catalan} {op,n} {} }
+  }
+\tc_object_choices:nnn { Count } { op }
+  {
+    fact, perm, comb, comb-rep, multinomial, derangement, stirling2,
+    catalan
+  }
+\tc_object_declare:nnn { Count } { value, steps } {  }
 \tc_command_new:nnn { ProbDefineCount }
-  { id!, op!, n, k, parts, locale, on-error, preset }
+  { id!, op, n, k, sizes, locale, on-error, preset }
   {
     \tc_object_begin:nnnn { Count } { define }
-      { ProbDefineCount } { op, n, k, parts }
+      { ProbDefineCount } { op, n, k, sizes }
     \fastprob_count_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { ProbSolveCount }
   {
-    id!, op, n, k, parts, limit, locale, on-error,
+    id!, op, n, k, sizes, limit, locale, on-error,
     preset
    }
   {
     \tc_object_begin:nnnn { Count } { solve }
-      { ProbSolveCount } { op, n, k, parts }
+      { ProbSolveCount } { op, n, k, sizes }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { op }
+        \tc_object_require:n {  }
         \tc_object_if_ok:T { \fastprob_count_define: }
       }
     \tc_object_if_ok:T { \fastprob_count_solve: }
     \tc_object_commit:
   }
+\tc_command_own:nn { ProbDefineCount }
+  { op, op, sizes }
+\tc_command_own:nn { ProbSolveCount }
+  { op, op, sizes }
+\tc_object_forms:nnn { Newton } {  }
+  {
+    { {binomial} {expr} {var,find-power,find-max-coeff,descending} }
+  }
+\tc_object_choices:nnn { Newton } { view }
+  {
+    coefficients, pascal
+  }
 \tc_object_declare:nnn { Newton }
   {
     n, term-count, other, coeffs, powers, powers2, found,
     found-index, found-coeff, max-coeff, max-coeff-index,
-    max-coeff-power
+    max-coeff-power, expansion, general-term, steps
    }
   { n, coeffs }
 \tc_command_new:nnn { ProbDefineNewton }
   {
-    id!, expr!, var, find-power, find-max-coeff, order,
-    locale, on-error, preset
+    id!, expr, var, find-power, find-max-coeff,
+    descending, locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { Newton } { define }
       { ProbDefineNewton }
-      { expr, var, find-power, find-max-coeff, order }
+      {
+        expr, var, find-power, find-max-coeff,
+        descending
+   }
     \fastprob_newton_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { ProbSolveNewton }
   {
-    id!, expr, var, find-power, find-max-coeff, order,
-    limit, locale, on-error, preset
+    id!, expr, var, find-power, find-max-coeff,
+    descending, limit, locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { Newton } { solve }
       { ProbSolveNewton }
-      { expr, var, find-power, find-max-coeff, order }
+      {
+        expr, var, find-power, find-max-coeff,
+        descending
+   }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { expr }
+        \tc_object_require:n {  }
         \tc_object_if_ok:T { \fastprob_newton_define: }
       }
     \tc_object_if_ok:T { \fastprob_newton_solve: }
     \tc_object_commit:
   }
 \tc_command_new:nnn { ProbDrawNewton }
-  { id! , theme , style , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { Newton } { draw } { ProbDrawNewton } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \fastprob_newton_draw: } }
-    \tc_object_commit:
+    id, expr, var, find-power, find-max-coeff,
+    descending, view, highlight, theme, style, locale,
+    on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Newton } { ProbDrawNewton }
+      {
+        expr, var, find-power, find-max-coeff,
+        descending
+   }
+      {
+        \fastprob_newton_define:
+        \tc_object_if_ok:T { \fastprob_newton_solve: }
+      }
+      { \tc_draw_scope:n { \fastprob_newton_draw: } }
+  }
+\tc_command_own:nn { ProbDefineNewton }
+  { view }
+\tc_command_own:nn { ProbSolveNewton }
+  { view }
+\tc_command_own:nn { ProbDrawNewton }
+  { view }
+\tc_object_forms:nnn { Classical } {  }
+  {
+    { {counts} {favorable,omega} {complement} }
   }
 \tc_object_declare:nnn { Classical }
   { n-a, n-omega, prob, complement-count, complement-prob }
   { n-a, n-omega }
 \tc_command_new:nnn { ProbDefineClassical }
   {
-    id!, favorable!, omega!, complement, locale,
-    on-error, preset
+    id!, favorable, omega, complement, locale, on-error,
+    preset
    }
   {
     \tc_object_begin:nnnn { Classical } { define }
@@ -101,217 +156,405 @@
       { ProbSolveClassical } { favorable, omega, complement }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { favorable, omega }
+        \tc_object_require:n {  }
         \tc_object_if_ok:T { \fastprob_classical_define: }
       }
     \tc_object_if_ok:T { \fastprob_classical_solve: }
     \tc_object_commit:
   }
 \tc_command_new:nnn { ProbDrawClassical }
-  { id! , theme , style , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { Classical } { draw } { ProbDrawClassical } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \fastprob_classical_draw: } }
-    \tc_object_commit:
+    id, favorable, omega, complement, theme, style,
+    locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Classical } { ProbDrawClassical }
+      { favorable, omega, complement }
+      {
+        \fastprob_classical_define:
+        \tc_object_if_ok:T { \fastprob_classical_solve: }
+      }
+      { \tc_draw_scope:n { \fastprob_classical_draw: } }
+  }
+\tc_object_forms:nnn { Urn } {  }
+  {
+    { {draws} {items,draws,event} {replace,ordered} }
   }
 \tc_object_declare:nnn { Urn }
   { n-a, n-omega, prob, complement-count, complement-prob }
-  { items, draw, n-a, n-omega }
+  { n-a, n-omega }
 \tc_command_new:nnn { ProbDefineUrn }
   {
-    id!, items!, draw!, event!, replace, ordered, locale,
+    id!, items, draws, event, replace, ordered, locale,
     on-error, preset
    }
   {
     \tc_object_begin:nnnn { Urn } { define }
-      { ProbDefineUrn } { items, draw, replace, ordered, event }
+      { ProbDefineUrn } { items, draws, event, replace, ordered }
     \fastprob_urn_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { ProbSolveUrn }
   {
-    id!, items, draw, replace, ordered, event, limit,
+    id!, items, draws, event, replace, ordered, limit,
     locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { Urn } { solve }
-      { ProbSolveUrn } { items, draw, replace, ordered, event }
+      { ProbSolveUrn } { items, draws, event, replace, ordered }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { items, draw, event }
+        \tc_object_require:n {  }
         \tc_object_if_ok:T { \fastprob_urn_define: }
       }
     \tc_object_if_ok:T { \fastprob_urn_solve: }
     \tc_object_commit:
   }
 \tc_command_new:nnn { ProbDrawUrn }
-  { id! , theme , style , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { Urn } { draw } { ProbDrawUrn } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \fastprob_urn_draw: } }
+    id, items, draws, event, replace, ordered, theme,
+    style, locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Urn } { ProbDrawUrn }
+      { items, draws, event, replace, ordered }
+      {
+        \fastprob_urn_define:
+        \tc_object_if_ok:T { \fastprob_urn_solve: }
+      }
+      { \tc_draw_scope:n { \fastprob_urn_draw: } }
+  }
+\tc_command_own:nn { ProbDefineUrn }
+  { draws }
+\tc_command_own:nn { ProbSolveUrn }
+  { draws }
+\tc_command_own:nn { ProbDrawUrn }
+  { draws }
+\tc_object_forms:nnn { SampleSpace } {  }
+  {
+    { {grid} {row-labels,col-labels} {event} }
+  }
+\tc_object_choices:nnn { SampleSpace } { view }
+  {
+    pair, sum, dot, symbol
+  }
+\tc_object_declare:nnn { SampleSpace }
+  { n-a, n-omega, prob, elements }
+  { n-a, n-omega }
+\tc_command_new:nnn { ProbDefineSampleSpace }
+  {
+    id!, row-labels, col-labels, event, locale, on-error,
+    preset
+   }
+  {
+    \tc_object_begin:nnnn { SampleSpace } { define }
+      { ProbDefineSampleSpace } { row-labels, col-labels, event }
+    \fastprob_samplespace_define:
     \tc_object_commit:
+  }
+\tc_command_new:nnn { ProbSolveSampleSpace }
+  {
+    id!, row-labels, col-labels, event, limit, locale,
+    on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { SampleSpace } { solve }
+      { ProbSolveSampleSpace } { row-labels, col-labels, event }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n {  }
+        \tc_object_if_ok:T { \fastprob_samplespace_define: }
+      }
+    \tc_object_if_ok:T { \fastprob_samplespace_solve: }
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { ProbDrawSampleSpace }
+  {
+    id, row-labels, col-labels, event, view, show, theme,
+    style, locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { SampleSpace } { ProbDrawSampleSpace }
+      { row-labels, col-labels, event }
+      {
+        \fastprob_samplespace_define:
+        \tc_object_if_ok:T { \fastprob_samplespace_solve: }
+      }
+      { \tc_draw_scope:n { \fastprob_samplespace_draw: } }
+  }
+\tc_command_own:nn { ProbDefineSampleSpace }
+  { view }
+\tc_command_own:nn { ProbSolveSampleSpace }
+  { view }
+\tc_command_own:nn { ProbDrawSampleSpace }
+  { view }
+\tc_object_forms:nnn { IncExc } {  }
+  {
+    { {counts} {counts} {universe} }
   }
 \tc_object_declare:nnn { IncExc }
   {
     universe, union, neither, prob-union, prob-neither,
     at-least, exactly, exactly-zero
    }
-  { sets, universe, union, neither }
+  { universe, neither }
 \tc_command_new:nnn { ProbDefineIncExc }
-  { id!, sets!, universe, locale, on-error, preset }
+  { id!, counts, universe, locale, on-error, preset }
   {
     \tc_object_begin:nnnn { IncExc } { define }
-      { ProbDefineIncExc } { sets, universe }
+      { ProbDefineIncExc } { counts, universe }
     \fastprob_incexc_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { ProbSolveIncExc }
-  { id!, sets, universe, limit, locale, on-error, preset }
+  {
+    id!, counts, universe, limit, locale, on-error,
+    preset
+   }
   {
     \tc_object_begin:nnnn { IncExc } { solve }
-      { ProbSolveIncExc } { sets, universe }
+      { ProbSolveIncExc } { counts, universe }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { sets }
+        \tc_object_require:n {  }
         \tc_object_if_ok:T { \fastprob_incexc_define: }
       }
     \tc_object_if_ok:T { \fastprob_incexc_solve: }
     \tc_object_commit:
   }
 \tc_command_new:nnn { ProbDrawIncExc }
-  { id! , theme , style , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { IncExc } { draw } { ProbDrawIncExc } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \fastprob_incexc_draw: } }
-    \tc_object_commit:
+    id, counts, universe, highlight, theme, style,
+    locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { IncExc } { ProbDrawIncExc }
+      { counts, universe }
+      {
+        \fastprob_incexc_define:
+        \tc_object_if_ok:T { \fastprob_incexc_solve: }
+      }
+      { \tc_draw_scope:n { \fastprob_incexc_draw: } }
+  }
+\tc_command_own:nn { ProbDefineIncExc }
+  { counts }
+\tc_command_own:nn { ProbSolveIncExc }
+  { counts }
+\tc_command_own:nn { ProbDrawIncExc }
+  { counts }
+\tc_object_forms:nnn { Events } {  }
+  {
+    { {events} {probabilities} {names,independent,exclusive,query,given} }
   }
 \tc_object_declare:nnn { Events }
   {
     names, regions, region-probs, is-independent,
     is-exclusive, p-union, p-neither, p-given, query-prob,
-    query-regions
+    query-regions, p-only
    }
   { names, region-probs }
 \tc_command_new:nnn { ProbDefineEvents }
   {
-    id!, event-probs!, count, names, independent,
-    mutually-exclusive, locale, on-error, preset
+    id!, probabilities, names, independent, exclusive,
+    query, given, locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { Events } { define }
       { ProbDefineEvents }
       {
-        count, names, event-probs, independent,
-        mutually-exclusive
+        probabilities, names, independent, exclusive,
+        query, given
    }
     \fastprob_events_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { ProbSolveEvents }
   {
-    id!, count, names, event-probs, independent,
-    mutually-exclusive, query, given, limit, locale,
-    on-error, preset
+    id!, probabilities, names, independent, exclusive,
+    query, given, limit, locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { Events } { solve }
       { ProbSolveEvents }
       {
-        count, names, event-probs, independent,
-        mutually-exclusive
+        probabilities, names, independent, exclusive,
+        query, given
    }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { event-probs }
+        \tc_object_require:n {  }
         \tc_object_if_ok:T { \fastprob_events_define: }
       }
     \tc_object_if_ok:T { \fastprob_events_solve: }
     \tc_object_commit:
   }
 \tc_command_new:nnn { ProbDrawEvents }
-  { id! , theme , style , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { Events } { draw } { ProbDrawEvents } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \fastprob_events_draw: } }
-    \tc_object_commit:
+    id, probabilities, names, independent, exclusive,
+    query, given, highlight, theme, style, locale,
+    on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Events } { ProbDrawEvents }
+      {
+        probabilities, names, independent, exclusive,
+        query, given
+   }
+      {
+        \fastprob_events_define:
+        \tc_object_if_ok:T { \fastprob_events_solve: }
+      }
+      { \tc_draw_scope:n { \fastprob_events_draw: } }
+  }
+\tc_command_own:nn { ProbDefineEvents }
+  { probabilities }
+\tc_command_own:nn { ProbSolveEvents }
+  { probabilities }
+\tc_command_own:nn { ProbDrawEvents }
+  { probabilities }
+\tc_object_forms:nnn { Tree } {  }
+  {
+    { {branches} {branches,children} {root-label} }
+    { {total} {branches,children,event} {root-label} }
+    { {bayes} {branches,children,hypothesis,evidence} {root-label} }
+    { {reverse} {reverse-of} {root-label} }
+  }
+\tc_object_choices:nnn { Tree } { orientation }
+  {
+    right, down
+  }
+\tc_object_choices:nnn { Tree } { layout }
+  {
+    straight, orthogonal, curved
+  }
+\tc_object_choices:nnn { Tree } { view }
+  {
+    tree, table
   }
 \tc_object_declare:nnn { Tree }
   {
     prob, complement, numerator, denominator, posterior,
     branch-names, branch-probs, child-parents, child-names,
-    child-probs
+    child-probs, node-probs, leaf-probs, joint-probs,
+    cond-probs, steps
    }
-  {
-    root-label, branch-names, branch-probs, child-parents,
-    child-names, child-probs
-   }
+  { branch-names, child-names }
 \tc_command_new:nnn { ProbDefineTree }
   {
-    id!, branches!, children, root-label, locale,
-    on-error, preset
+    id!, branches, children, root-label, event,
+    hypothesis, evidence, reverse-of, locale, on-error,
+    preset
    }
   {
     \tc_object_begin:nnnn { Tree } { define }
-      { ProbDefineTree } { branches, children, root-label }
+      { ProbDefineTree }
+      {
+        branches, children, root-label, event,
+        hypothesis, evidence, reverse-of
+   }
     \fastprob_tree_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { ProbSolveTree }
   {
-    id!, branches, children, root-label, ask, event,
-    hypothesis, evidence, limit, locale, on-error,
-    preset
+    id!, branches, children, root-label, event,
+    hypothesis, evidence, reverse-of, limit, locale,
+    on-error, preset
    }
   {
     \tc_object_begin:nnnn { Tree } { solve }
-      { ProbSolveTree } { branches, children, root-label }
+      { ProbSolveTree }
+      {
+        branches, children, root-label, event,
+        hypothesis, evidence, reverse-of
+   }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { branches }
+        \tc_object_require:n {  }
         \tc_object_if_ok:T { \fastprob_tree_define: }
       }
     \tc_object_if_ok:T { \fastprob_tree_solve: }
     \tc_object_commit:
   }
 \tc_command_new:nnn { ProbDrawTree }
-  { id! , theme , style , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { Tree } { draw } { ProbDrawTree } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \fastprob_tree_draw: } }
-    \tc_object_commit:
+    id, branches, children, root-label, event,
+    hypothesis, evidence, reverse-of, orientation,
+    layout, view, show, show-values, highlight, theme,
+    style, locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Tree } { ProbDrawTree }
+      {
+        branches, children, root-label, event,
+        hypothesis, evidence, reverse-of
+   }
+      {
+        \fastprob_tree_define:
+        \tc_object_if_ok:T { \fastprob_tree_solve: }
+      }
+      { \tc_draw_scope:n { \fastprob_tree_draw: } }
+  }
+\tc_command_own:nn { ProbDefineTree }
+  { orientation, layout, view, branches, children }
+\tc_command_own:nn { ProbSolveTree }
+  { orientation, layout, view, branches, children }
+\tc_command_own:nn { ProbDrawTree }
+  { orientation, layout, view, branches, children }
+\tc_object_forms:nnn { Table } {  }
+  {
+    { {counts} {counts} {row-labels,col-labels,first} }
+    { {probabilities} {probabilities} {row-labels,col-labels,first} }
+  }
+\tc_object_choices:nnn { Table } { first }
+  {
+    row, col
+  }
+\tc_object_choices:nnn { Table } { view }
+  {
+    table, tree
+  }
+\tc_object_choices:nnn { Table } { orientation }
+  {
+    right, down
+  }
+\tc_object_choices:nnn { Table } { layout }
+  {
+    straight, orthogonal, curved
   }
 \tc_object_declare:nnn { Table }
   {
     nrows, ncols, total, independent, row-sums, col-sums,
-    cells, branch-names, branch-probs
+    cells, branch-names, branch-probs, joint-probs,
+    cond-probs
    }
-  {  }
+  { cells, total }
 \tc_command_new:nnn { ProbDefineTable }
   {
-    id!, counts, probs, rows, cols, row-labels,
-    col-labels, locale, on-error, preset
+    id!, counts, row-labels, col-labels, first,
+    probabilities, locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { Table } { define }
       { ProbDefineTable }
       {
-        counts, probs, rows, cols, row-labels,
-        col-labels
+        counts, row-labels, col-labels, first,
+        probabilities
    }
     \fastprob_table_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { ProbSolveTable }
   {
-    id!, counts, probs, rows, cols, row-labels,
-    col-labels, first, limit, locale, on-error, preset
+    id!, counts, row-labels, col-labels, first,
+    probabilities, limit, locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { Table } { solve }
       { ProbSolveTable }
       {
-        counts, probs, rows, cols, row-labels,
-        col-labels
+        counts, row-labels, col-labels, first,
+        probabilities
    }
     \tc_object_if_input:T
       {
@@ -321,92 +564,200 @@
     \tc_object_if_ok:T { \fastprob_table_solve: }
     \tc_object_commit:
   }
+\tc_command_new:nnn { ProbDrawTable }
+  {
+    id, counts, row-labels, col-labels, first,
+    probabilities, view, show, orientation, layout,
+    show-values, theme, style, locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Table } { ProbDrawTable }
+      {
+        counts, row-labels, col-labels, first,
+        probabilities
+   }
+      {
+        \fastprob_table_define:
+        \tc_object_if_ok:T { \fastprob_table_solve: }
+      }
+      { \tc_draw_scope:n { \fastprob_table_draw: } }
+  }
+\tc_command_own:nn { ProbDefineTable }
+  { first, view, orientation, layout, counts, probabilities }
+\tc_command_own:nn { ProbSolveTable }
+  { first, view, orientation, layout, counts, probabilities }
+\tc_command_own:nn { ProbDrawTable }
+  { first, view, orientation, layout, counts, probabilities }
+\tc_object_forms:nnn { Distribution } { kind }
+  {
+    { {binomial} {kind,n,p} {at,max-k,var,query} }
+    { {bernoulli} {kind,p} {at,max-k,var,query} }
+    { {geometric} {kind,p} {at,max-k,var,query} }
+    { {poisson} {kind,lambda} {at,max-k,var,query} }
+    { {hypergeom} {kind,population,successes,draws} {at,max-k,var,query} }
+    { {uniform} {kind,lower,upper} {at,max-k,var,query} }
+  }
+\tc_object_choices:nnn { Distribution } { kind }
+  {
+    binomial, bernoulli, geometric, poisson, hypergeom, uniform
+  }
+\tc_object_choices:nnn { Distribution } { view }
+  {
+    bars, cdf, table
+  }
 \tc_object_declare:nnn { Distribution }
   {
     support, pmf, cdf, mass, tail, mean, variance, median,
-    mode, pmf-at, cdf-at, sf-at
+    mode, pmf-at, cdf-at, sf-at, query-prob, mean-square, sd
    }
-  { support, pmf, cdf, var }
+  { support, pmf, cdf }
 \tc_command_new:nnn { ProbDefineDistribution }
   {
-    id!, kind!, n, p, pop, success, draw, lambda, max-k,
-    var, locale, on-error, preset
+    id!, kind, n, p, at, max-k, var, query, lambda,
+    population, successes, draws, lower, upper, locale,
+    on-error, preset
    }
   {
     \tc_object_begin:nnnn { Distribution } { define }
       { ProbDefineDistribution }
       {
-        kind, n, p, pop, success, draw, lambda, max-k,
-        var
+        kind, n, p, at, max-k, var, query, lambda,
+        population, successes, draws, lower, upper
    }
     \fastprob_distribution_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { ProbSolveDistribution }
   {
-    id!, kind, n, p, pop, success, draw, lambda, max-k,
-    var, at, limit, locale, on-error, preset
+    id!, kind, n, p, at, max-k, var, query, lambda,
+    population, successes, draws, lower, upper, limit,
+    locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { Distribution } { solve }
       { ProbSolveDistribution }
       {
-        kind, n, p, pop, success, draw, lambda, max-k,
-        var
+        kind, n, p, at, max-k, var, query, lambda,
+        population, successes, draws, lower, upper
    }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { kind }
+        \tc_object_require:n {  }
         \tc_object_if_ok:T { \fastprob_distribution_define: }
       }
     \tc_object_if_ok:T { \fastprob_distribution_solve: }
     \tc_object_commit:
   }
 \tc_command_new:nnn { ProbDrawDistribution }
-  { id! , theme , style , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { Distribution } { draw }
-      { ProbDrawDistribution } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \fastprob_distribution_draw: } }
-    \tc_object_commit:
+    id, kind, n, p, at, max-k, var, query, lambda,
+    population, successes, draws, lower, upper, view,
+    show, show-values, highlight, theme, style, locale,
+    on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Distribution } { ProbDrawDistribution }
+      {
+        kind, n, p, at, max-k, var, query, lambda,
+        population, successes, draws, lower, upper
+   }
+      {
+        \fastprob_distribution_define:
+        \tc_object_if_ok:T { \fastprob_distribution_solve: }
+      }
+      { \tc_draw_scope:n { \fastprob_distribution_draw: } }
+  }
+\tc_command_own:nn { ProbDefineDistribution }
+  { kind, kind, view, n, p, lambda, population, successes, draws, lower, upper, at, max-k, var }
+\tc_command_own:nn { ProbSolveDistribution }
+  { kind, kind, view, n, p, lambda, population, successes, draws, lower, upper, at, max-k, var }
+\tc_command_own:nn { ProbDrawDistribution }
+  { kind, kind, view, n, p, lambda, population, successes, draws, lower, upper, at, max-k, var }
+\tc_object_forms:nnn { RV } {  }
+  {
+    { {table} {probabilities} {var,at,query,markov-a,chebyshev-k} }
+    { {cumulative} {cumulative} {var,at,query,markov-a,chebyshev-k} }
+    { {linear} {of,linear} {var,at,query,markov-a,chebyshev-k} }
+    { {sum} {of,copies} {var,at,query,markov-a,chebyshev-k} }
+    { {add} {summands} {var,at,query,markov-a,chebyshev-k} }
+  }
+\tc_object_choices:nnn { RV } { view }
+  {
+    bars, cdf, table
   }
 \tc_object_declare:nnn { RV }
   {
     n, x, p, cdf, mean, mean-square, variance, sd, median,
-    modes
+    modes, pmf-at, cdf-at, sf-at, query-prob, markov-bound,
+    chebyshev-bound
    }
-  { x, p, cdf, var }
+  { x, p, cdf }
 \tc_command_new:nnn { ProbDefineRV }
-  { id!, dist!, var, locale, on-error, preset }
+  {
+    id!, probabilities, var, at, query, markov-a,
+    chebyshev-k, cumulative, of, linear, copies,
+    summands, locale, on-error, preset
+   }
   {
     \tc_object_begin:nnnn { RV } { define }
-      { ProbDefineRV } { dist, var }
+      { ProbDefineRV }
+      {
+        probabilities, var, at, query, markov-a,
+        chebyshev-k, cumulative, of, linear, copies,
+        summands
+   }
     \fastprob_rv_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { ProbSolveRV }
   {
-    id!, dist, var, linear, sum, markov-a, chebyshev-k,
-    limit, locale, on-error, preset
+    id!, probabilities, var, at, query, markov-a,
+    chebyshev-k, cumulative, of, linear, copies,
+    summands, limit, locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { RV } { solve }
-      { ProbSolveRV } { dist, var }
+      { ProbSolveRV }
+      {
+        probabilities, var, at, query, markov-a,
+        chebyshev-k, cumulative, of, linear, copies,
+        summands
+   }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { dist }
+        \tc_object_require:n {  }
         \tc_object_if_ok:T { \fastprob_rv_define: }
       }
     \tc_object_if_ok:T { \fastprob_rv_solve: }
     \tc_object_commit:
   }
 \tc_command_new:nnn { ProbDrawRV }
-  { id! , theme , style , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { RV } { draw } { ProbDrawRV } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \fastprob_rv_draw: } }
-    \tc_object_commit:
+    id, probabilities, var, at, query, markov-a,
+    chebyshev-k, cumulative, of, linear, copies,
+    summands, view, show, show-values, highlight, theme,
+    style, locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { RV } { ProbDrawRV }
+      {
+        probabilities, var, at, query, markov-a,
+        chebyshev-k, cumulative, of, linear, copies,
+        summands
+   }
+      {
+        \fastprob_rv_define:
+        \tc_object_if_ok:T { \fastprob_rv_solve: }
+      }
+      { \tc_draw_scope:n { \fastprob_rv_draw: } }
   }
+\tc_command_own:nn { ProbDefineRV }
+  { view, probabilities, cumulative, at, markov-a, chebyshev-k, var }
+\tc_command_own:nn { ProbSolveRV }
+  { view, probabilities, cumulative, at, markov-a, chebyshev-k, var }
+\tc_command_own:nn { ProbDrawRV }
+  { view, probabilities, cumulative, at, markov-a, chebyshev-k, var }
+\tc_theme_new_role:nn { tree.label } { Xác suất ghi trên nhánh cây }
 %</code>
 %    \end{macrocode}
 % \end{implementation}

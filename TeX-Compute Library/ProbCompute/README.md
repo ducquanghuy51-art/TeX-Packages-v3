@@ -3,7 +3,7 @@
 Gói tổ hợp, xác suất và phân phối rời rạc của TeX-Compute Library.
 Toàn bộ phép đếm và xác suất dùng số nguyên lớn/số hữu tỉ chính xác từ `tccore`.
 
-Đối tượng: `Count`, `Newton`, `Classical`, `Urn`, `IncExc`, `Events`, `Tree`, `Table`, `Distribution`, `RV`.
+Đối tượng: `Count`, `Newton`, `Classical`, `Urn`, `SampleSpace`, `IncExc`, `Events`, `Tree`, `Table`, `Distribution`, `RV`.
 
 ```latex
 \usepackage[draw]{fastprob}

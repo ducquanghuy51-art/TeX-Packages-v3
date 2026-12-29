@@ -9,91 +9,77 @@
 \ProbSetup{ locale = en }
 \begin{document}
 \START
-\TEST{distribution-binomial}{
+\TEST{distribution-fields}{
   \ProbDefineDistribution{
-    id = b1, kind = binomial, n = 4, p = 1/2
+    id = s1,
+    kind = binomial, n = 4, p = 1/2, at = 2, query = {X >= 3}
   }
-  \ProbSolveDistribution{ id = b1, at = 2 }
-  \ProbShow{ id = b1 }
-  \ProbVal{b1.support}
-  \ProbVal{b1.mass}
-  \ProbVal{b1.tail}
-  \ProbVal{b1.mean}
-  \ProbVal{b1.variance}
-  \ProbVal{b1.pmf-at}
-  \ProbVal{b1.cdf-at}
-  \ProbVal{b1.sf-at}
-  \ProbSolveDistribution{
-    id = b2, kind = binomial, n = 2, p = 0, at = 0
-  }
-  \ProbShow{ id = b2 }
-  \ProbSolveDistribution{
-    id = b3, kind = binomial, n = 2, p = 1, at = 5
-  }
-  \ProbShow{ id = b3 }
+  \ProbSolveDistribution{ id = s1 }
+  \TYPE{support=\ProbVal{s1.support}}
+  \TYPE{pmf=\ProbVal{s1.pmf}}
+  \TYPE{cdf=\ProbVal{s1.cdf}}
+  \TYPE{mass=\ProbVal{s1.mass}}
+  \TYPE{tail=\ProbVal{s1.tail}}
+  \TYPE{mean=\ProbVal{s1.mean}}
+  \TYPE{variance=\ProbVal{s1.variance}}
+  \TYPE{median=\ProbVal{s1.median}}
+  \TYPE{mode=\ProbVal{s1.mode}}
+  \TYPE{pmf-at=\ProbVal{s1.pmf-at}}
+  \TYPE{cdf-at=\ProbVal{s1.cdf-at}}
+  \TYPE{sf-at=\ProbVal{s1.sf-at}}
+  \TYPE{query-prob=\ProbVal{s1.query-prob}}
+  \TYPE{mean-square=\ProbVal{s1.mean-square}}
+  \TYPE{sd=\ProbVal{s1.sd}}
 }
-\TEST{distribution-hypergeom}{
+\TEST{distribution-kinds}{
+  \ProbSolveDistribution{ id = s2, kind = bernoulli, p = 2/3 }
+  \ProbShow{ id = s2 }
   \ProbSolveDistribution{
-    id = h1, kind = hypergeom, pop = 4, success = 2,
-    draw = 2, at = 1
+    id = s3,
+    kind = geometric, p = 1/2, max-k = 3, at = 4, query = {X > 2}
   }
-  \ProbShow{ id = h1 }
+  \ProbShow{ id = s3 }
   \ProbSolveDistribution{
-    id = h2, kind = hypergeom, pop = 5, success = 0,
-    draw = 2, at = 0
+    id = s4,
+    kind = poisson, lambda = 2, max-k = 3, at = 5, query = {X >= 1}
   }
-  \ProbShow{ id = h2 }
+  \ProbShow{ id = s4 }
   \ProbSolveDistribution{
-    id = h3, kind = hypergeom, pop = 1, success = 1,
-    draw = 0, at = 1
+    id = s5,
+    kind = hypergeom, population = 4, successes = 2, draws = 2, at = 1
   }
-  \ProbShow{ id = h3 }
+  \ProbShow{ id = s5 }
+  \ProbSolveDistribution{
+    id = s6,
+    kind = uniform, lower = 1, upper = 6, var = Y, query = {Y = 1 or Y = 6}
+  }
+  \ProbShow{ id = s6 }
 }
-\TEST{distribution-geometric}{
+\TEST{distribution-edges}{
+  \ProbSolveDistribution{ id = s7, kind = binomial, n = 2, p = 0, at = 0 }
+  \ProbShow{ id = s7 }
+  \ProbSolveDistribution{ id = s8, kind = binomial, n = 2, p = 1, at = 5 }
+  \ProbShow{ id = s8 }
   \ProbSolveDistribution{
-    id = g1, kind = geometric, p = 1/2, max-k = 3, at = 2
+    id = s9,
+    kind = hypergeom, population = 1, successes = 1, draws = 0
   }
-  \ProbShow{ id = g1 }
-  \ProbSolveDistribution{
-    id = g2, kind = geometric, p = 1/2, max-k = 2, at = 4
-  }
-  \ProbShow{ id = g2 }
-  \ProbSolveDistribution{
-    id = g3, kind = geometric, p = 1, max-k = 3, at = 0
-  }
-  \ProbShow{ id = g3 }
-}
-\TEST{distribution-poisson}{
-  \ProbSolveDistribution{
-    id = p1, kind = poisson, lambda = 1, max-k = 3, at = 2
-  }
-  \ProbShow{ id = p1 }
-  \ProbSolveDistribution{
-    id = p2, kind = poisson, lambda = 2, max-k = 0, at = 1
-  }
-  \ProbShow{ id = p2 }
+  \ProbShow{ id = s9 }
+  \ProbSolveDistribution{ id = s10, kind = geometric, p = 1, max-k = 3 }
+  \ProbShow{ id = s10 }
 }
 \TEST{distribution-errors}{
   \ProbSetup{ on-error = warning }
   \ProbSolveDistribution{ id = e1 }
   \ProbSolveDistribution{ id = e2, kind = unknown }
+  \ProbSolveDistribution{ id = e3, kind = binomial, n = 0, p = 1/2 }
+  \ProbSolveDistribution{ id = e4, kind = binomial, n = 4, p = 3/2 }
   \ProbSolveDistribution{
-    id = e3, kind = binomial, n = 0, p = 1/2
+    id = e5,
+    kind = hypergeom, population = 5, successes = 6, draws = 2
   }
-  \ProbSolveDistribution{
-    id = e4, kind = binomial, n = 4, p = 3/2
-  }
-  \ProbSolveDistribution{
-    id = e5, kind = hypergeom, pop = 5, success = 6, draw = 2
-  }
-  \ProbSolveDistribution{
-    id = e6, kind = geometric, p = 0, max-k = 3
-  }
-  \ProbSolveDistribution{
-    id = e7, kind = poisson, lambda = 0, max-k = 3
-  }
-  \ProbSolveDistribution{
-    id = e8, kind = binomial, n = 4, p = 1/2, at = -1
-  }
+  \ProbSolveDistribution{ id = e6, kind = geometric, p = 0 }
+  \ProbSolveDistribution{ id = e7, kind = poisson, lambda = 0 }
+  \ProbSolveDistribution{ id = e8, kind = uniform, lower = 3, upper = 1 }
 }
 \END

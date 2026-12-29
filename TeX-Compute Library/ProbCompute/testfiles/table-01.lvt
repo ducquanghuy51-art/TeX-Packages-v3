@@ -9,86 +9,68 @@
 \ProbSetup{ locale = en }
 \begin{document}
 \START
-\TEST{table-counts-dependent}{
+\TEST{table-fields}{
   \ProbDefineTable{
-    id = t1,
-    counts = {38, 2; 12, 148},
-    rows = {A, nA},
-    cols = {B, nB},
-    row-labels = {Row A, Row nA},
-    col-labels = {Col B, Col nB}
+    id = s1,
+    counts = {38, 2; 12, 148}, row-labels = {A, nA}, col-labels = {B, nB}
   }
-  \ProbSolveTable{ id = t1 }
-  \ProbShow{ id = t1 }
-  \ProbVal{t1.nrows}
-  \ProbVal{t1.ncols}
-  \ProbVal{t1.total}
-  \ProbVal{t1.independent}
-  \ProbVal{t1.row-sums}
-  \ProbVal{t1.col-sums}
-  \ProbVal{t1.cells}
-  \ProbVal{t1.branch-names}
-  \ProbVal{t1.branch-probs}
+  \ProbSolveTable{ id = s1 }
+  \TYPE{nrows=\ProbVal{s1.nrows}}
+  \TYPE{ncols=\ProbVal{s1.ncols}}
+  \TYPE{total=\ProbVal{s1.total}}
+  \TYPE{independent=\ProbVal{s1.independent}}
+  \TYPE{row-sums=\ProbVal{s1.row-sums}}
+  \TYPE{col-sums=\ProbVal{s1.col-sums}}
+  \TYPE{cells=\ProbVal{s1.cells}}
+  \TYPE{branch-names=\ProbVal{s1.branch-names}}
+  \TYPE{branch-probs=\ProbVal{s1.branch-probs}}
+  \TYPE{joint-probs=\ProbVal{s1.joint-probs}}
+  \TYPE{cond-probs=\ProbVal{s1.cond-probs}}
   \ProbSolveTable{
-    id = t1c,
-    counts = {38, 2; 12, 148},
-    rows = {A, nA},
-    cols = {B, nB},
+    id = s2,
+    counts = {38, 2; 12, 148}, row-labels = {A, nA}, col-labels = {B, nB},
     first = col
   }
-  \ProbShow{ id = t1c }
-  \ProbVal{t1c.branch-names}
-  \ProbVal{t1c.branch-probs}
+  \TYPE{nrows=\ProbVal{s2.nrows}}
+  \TYPE{ncols=\ProbVal{s2.ncols}}
+  \TYPE{total=\ProbVal{s2.total}}
+  \TYPE{independent=\ProbVal{s2.independent}}
+  \TYPE{row-sums=\ProbVal{s2.row-sums}}
+  \TYPE{col-sums=\ProbVal{s2.col-sums}}
+  \TYPE{cells=\ProbVal{s2.cells}}
+  \TYPE{branch-names=\ProbVal{s2.branch-names}}
+  \TYPE{branch-probs=\ProbVal{s2.branch-probs}}
+  \TYPE{joint-probs=\ProbVal{s2.joint-probs}}
+  \TYPE{cond-probs=\ProbVal{s2.cond-probs}}
 }
-\TEST{table-counts-independent-and-shapes}{
-  \ProbSolveTable{ id = ti, counts = {10, 20; 20, 40} }
-  \ProbShow{ id = ti }
-  \ProbVal{ti.independent}
-  \ProbVal{ti.total}
-  \ProbVal{ti.branch-names}
-  \ProbVal{ti.branch-probs}
-  \ProbSolveTable{ id = tz, counts = {0, 0; 3, 5}, first = col }
-  \ProbShow{ id = tz }
-  \ProbSolveTable{ id = t11, counts = {5} }
-  \ProbShow{ id = t11 }
-  \ProbSolveTable{ id = t23, counts = {1, 2, 3; 4, 5, 6} }
-  \ProbShow{ id = t23 }
+\TEST{table-shapes}{
+  \ProbSolveTable{ id = s3, counts = {10, 20; 20, 40} }
+  \ProbShow{ id = s3 }
+  \ProbSolveTable{ id = s4, counts = {0, 0; 3, 5}, first = col }
+  \ProbShow{ id = s4 }
+  \ProbSolveTable{ id = s5, counts = {5} }
+  \ProbShow{ id = s5 }
+  \ProbSolveTable{ id = s6, counts = {1, 2, 3; 4, 5, 6} }
+  \ProbShow{ id = s6 }
 }
-\TEST{table-probs}{
-  \ProbSolveTable{ id = pi, probs = {1/4, 1/4; 1/4, 1/4} }
-  \ProbShow{ id = pi }
-  \ProbVal{pi.total}
-  \ProbVal{pi.independent}
-  \ProbVal{pi.row-sums}
-  \ProbVal{pi.col-sums}
-  \ProbVal{pi.cells}
-  \ProbVal{pi.branch-names}
-  \ProbVal{pi.branch-probs}
+\TEST{table-probabilities}{
+  \ProbSolveTable{ id = s7, probabilities = {1/4, 1/4; 1/4, 1/4} }
+  \ProbShow{ id = s7 }
   \ProbSolveTable{
-    id = pd,
-    probs = {0.2, 0.3; 0.1, 0.4},
-    rows = {R, S},
-    cols = {X, Y},
-    first = col
+    id = s8,
+    probabilities = {0.2, 0.3; 0.1, 0.4}, first = col
   }
-  \ProbShow{ id = pd }
-  \ProbVal{pd.branch-names}
-  \ProbVal{pd.branch-probs}
+  \ProbShow{ id = s8 }
 }
 \TEST{table-errors}{
   \ProbSetup{ on-error = warning }
-  \ProbSolveTable{
-    id = e1,
-    counts = {1, 2; 3, 4},
-    probs = {1/4, 1/4; 1/4, 1/4}
-  }
-  \ProbDefineTable{ id = e2 }
-  \ProbSolveTable{ id = e3, probs = {1/2, 1/2; 1/2, 1/2} }
-  \ProbSolveTable{ id = e4, probs = {-1/2, 1/2; 1/2, 1/2} }
-  \ProbSolveTable{ id = e5, counts = {1, 2; 3} }
-  \ProbSolveTable{ id = e6, counts = {1, -2; 3, 4} }
-  \ProbSolveTable{ id = e7, counts = {0, 0; 0, 0} }
-  \ProbSolveTable{ id = e8, counts = {1, 2; 3, 4}, rows = {A} }
-  \ProbSolveTable{ id = e9, counts = {1, 2; 3, 4}, first = diag }
+  \ProbSolveTable{ id = e1 }
+  \ProbSolveTable{ id = e2, probabilities = {1/2, 1/2; 1/2, 1/2} }
+  \ProbSolveTable{ id = e3, probabilities = {-1/2, 1/2; 1/2, 1/2} }
+  \ProbSolveTable{ id = e4, counts = {1, 2; 3} }
+  \ProbSolveTable{ id = e5, counts = {1, -2; 3, 4} }
+  \ProbSolveTable{ id = e6, counts = {0, 0; 0, 0} }
+  \ProbSolveTable{ id = e7, counts = {1, 2; 3, 4}, row-labels = {A} }
+  \ProbSolveTable{ id = e8, counts = {1, 2; 3, 4}, first = diag }
 }
 \END

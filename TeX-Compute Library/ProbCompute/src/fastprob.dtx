@@ -8,10 +8,14 @@
 \begin{document}
 \DocInput{fastprob.dtx}
 \DocInput{fastprob-msg.dtx}
+\DocInput{fastprob-common.dtx}
+\DocInput{fastprob-condition.dtx}
+\DocInput{fastprob-discrete.dtx}
 \DocInput{fastprob-count.dtx}
 \DocInput{fastprob-newton.dtx}
 \DocInput{fastprob-classical.dtx}
 \DocInput{fastprob-urn.dtx}
+\DocInput{fastprob-samplespace.dtx}
 \DocInput{fastprob-incexc.dtx}
 \DocInput{fastprob-events.dtx}
 \DocInput{fastprob-tree.dtx}
@@ -20,12 +24,16 @@
 \DocInput{fastprob-rv.dtx}
 \DocInput{fastprob-api.dtx}
 \DocInput{fastprob-draw.dtx}
+\DocInput{fastprob-draw-common.dtx}
+\DocInput{fastprob-draw-discrete.dtx}
 \DocInput{fastprob-draw-newton.dtx}
 \DocInput{fastprob-draw-classical.dtx}
 \DocInput{fastprob-draw-urn.dtx}
+\DocInput{fastprob-draw-samplespace.dtx}
 \DocInput{fastprob-draw-incexc.dtx}
 \DocInput{fastprob-draw-events.dtx}
 \DocInput{fastprob-draw-tree.dtx}
+\DocInput{fastprob-draw-table.dtx}
 \DocInput{fastprob-draw-distribution.dtx}
 \DocInput{fastprob-draw-rv.dtx}
 \end{document}
@@ -39,114 +47,131 @@
 %
 % \begin{documentation}
 %
-% Tổ hợp, xác suất và phân phối rời rạc
+% Phép đếm, xác suất, cây, phân phối rời rạc và biến ngẫu nhiên
 %
 % \section{Commands}
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{4.0cm}@{}}
 % Command & Group & Keys \\
-% \cs{ProbDefineCount} & N2 & id!, op!, n, k, parts, locale, on-error, preset \\
-% \cs{ProbSolveCount} & N3 & id!, op, n, k, parts, limit, locale, on-error, preset \\
-% \cs{ProbDefineNewton} & N2 & id!, expr!, var, find-power, find-max-coeff, order, locale, on-error, preset \\
-% \cs{ProbSolveNewton} & N3 & id!, expr, var, find-power, find-max-coeff, order, limit, locale, on-error, preset \\
-% \cs{ProbDrawNewton} & N5 & id!, theme, style, locale, on-error, preset \\
-% \cs{ProbDefineClassical} & N2 & id!, favorable!, omega!, complement, locale, on-error, preset \\
+% \cs{ProbDefineCount} & N2 & id!, op, n, k, sizes, locale, on-error, preset \\
+% \cs{ProbSolveCount} & N3 & id!, op, n, k, sizes, limit, locale, on-error, preset \\
+% \cs{ProbDefineNewton} & N2 & id!, expr, var, find-power, find-max-coeff, descending, locale, on-error, preset \\
+% \cs{ProbSolveNewton} & N3 & id!, expr, var, find-power, find-max-coeff, descending, limit, locale, on-error, preset \\
+% \cs{ProbDrawNewton} & N5 & id, expr, var, find-power, find-max-coeff, descending, view, highlight, theme, style, locale, on-error, preset \\
+% \cs{ProbDefineClassical} & N2 & id!, favorable, omega, complement, locale, on-error, preset \\
 % \cs{ProbSolveClassical} & N3 & id!, favorable, omega, complement, limit, locale, on-error, preset \\
-% \cs{ProbDrawClassical} & N5 & id!, theme, style, locale, on-error, preset \\
-% \cs{ProbDefineUrn} & N2 & id!, items!, draw!, event!, replace, ordered, locale, on-error, preset \\
-% \cs{ProbSolveUrn} & N3 & id!, items, draw, replace, ordered, event, limit, locale, on-error, preset \\
-% \cs{ProbDrawUrn} & N5 & id!, theme, style, locale, on-error, preset \\
-% \cs{ProbDefineIncExc} & N2 & id!, sets!, universe, locale, on-error, preset \\
-% \cs{ProbSolveIncExc} & N3 & id!, sets, universe, limit, locale, on-error, preset \\
-% \cs{ProbDrawIncExc} & N5 & id!, theme, style, locale, on-error, preset \\
+% \cs{ProbDrawClassical} & N5 & id, favorable, omega, complement, theme, style, locale, on-error, preset \\
+% \cs{ProbDefineUrn} & N2 & id!, items, draws, event, replace, ordered, locale, on-error, preset \\
+% \cs{ProbSolveUrn} & N3 & id!, items, draws, event, replace, ordered, limit, locale, on-error, preset \\
+% \cs{ProbDrawUrn} & N5 & id, items, draws, event, replace, ordered, theme, style, locale, on-error, preset \\
+% \cs{ProbDefineSampleSpace} & N2 & id!, row-labels, col-labels, event, locale, on-error, preset \\
+% \cs{ProbSolveSampleSpace} & N3 & id!, row-labels, col-labels, event, limit, locale, on-error, preset \\
+% \cs{ProbDrawSampleSpace} & N5 & id, row-labels, col-labels, event, view, show, theme, style, locale, on-error, preset \\
 % \end{tabular}}\par\medskip
 %
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{4.0cm}@{}}
 % Command & Group & Keys \\
-% \cs{ProbDefineEvents} & N2 & id!, event-probs!, count, names, independent, mutually-exclusive, locale, on-error, preset \\
-% \cs{ProbSolveEvents} & N3 & id!, count, names, event-probs, independent, mutually-exclusive, query, given, limit, locale, on-error, preset \\
-% \cs{ProbDrawEvents} & N5 & id!, theme, style, locale, on-error, preset \\
-% \cs{ProbDefineTree} & N2 & id!, branches!, children, root-label, locale, on-error, preset \\
-% \cs{ProbSolveTree} & N3 & id!, branches, children, root-label, ask, event, hypothesis, evidence, limit, locale, on-error, preset \\
-% \cs{ProbDrawTree} & N5 & id!, theme, style, locale, on-error, preset \\
-% \cs{ProbDefineTable} & N2 & id!, counts, probs, rows, cols, row-labels, col-labels, locale, on-error, preset \\
-% \cs{ProbSolveTable} & N3 & id!, counts, probs, rows, cols, row-labels, col-labels, first, limit, locale, on-error, preset \\
-% \cs{ProbDefineDistribution} & N2 & id!, kind!, n, p, pop, success, draw, lambda, max-k, var, locale, on-error, preset \\
-% \cs{ProbSolveDistribution} & N3 & id!, kind, n, p, pop, success, draw, lambda, max-k, var, at, limit, locale, on-error, preset \\
-% \cs{ProbDrawDistribution} & N5 & id!, theme, style, locale, on-error, preset \\
-% \cs{ProbDefineRV} & N2 & id!, dist!, var, locale, on-error, preset \\
-% \cs{ProbSolveRV} & N3 & id!, dist, var, linear, sum, markov-a, chebyshev-k, limit, locale, on-error, preset \\
-% \cs{ProbDrawRV} & N5 & id!, theme, style, locale, on-error, preset \\
+% \cs{ProbDefineIncExc} & N2 & id!, counts, universe, locale, on-error, preset \\
+% \cs{ProbSolveIncExc} & N3 & id!, counts, universe, limit, locale, on-error, preset \\
+% \cs{ProbDrawIncExc} & N5 & id, counts, universe, highlight, theme, style, locale, on-error, preset \\
+% \cs{ProbDefineEvents} & N2 & id!, probabilities, names, independent, exclusive, query, given, locale, on-error, preset \\
+% \cs{ProbSolveEvents} & N3 & id!, probabilities, names, independent, exclusive, query, given, limit, locale, on-error, preset \\
+% \cs{ProbDrawEvents} & N5 & id, probabilities, names, independent, exclusive, query, given, highlight, theme, style, locale, on-error, preset \\
+% \cs{ProbDefineTree} & N2 & id!, branches, children, root-label, event, hypothesis, evidence, reverse-of, locale, on-error, preset \\
+% \cs{ProbSolveTree} & N3 & id!, branches, children, root-label, event, hypothesis, evidence, reverse-of, limit, locale, on-error, preset \\
+% \cs{ProbDrawTree} & N5 & id, branches, children, root-label, event, hypothesis, evidence, reverse-of, orientation, layout, view, show, show-values, highlight, theme, style, locale, on-error, preset \\
+% \cs{ProbDefineTable} & N2 & id!, counts, row-labels, col-labels, first, probabilities, locale, on-error, preset \\
+% \cs{ProbSolveTable} & N3 & id!, counts, row-labels, col-labels, first, probabilities, limit, locale, on-error, preset \\
+% \cs{ProbDrawTable} & N5 & id, counts, row-labels, col-labels, first, probabilities, view, show, orientation, layout, show-values, theme, style, locale, on-error, preset \\
+% \cs{ProbDefineDistribution} & N2 & id!, kind, n, p, at, max-k, var, query, lambda, population, successes, draws, lower, upper, locale, on-error, preset \\
+% \end{tabular}}\par\medskip
+%
+% {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{4.0cm}@{}}
+% Command & Group & Keys \\
+% \cs{ProbSolveDistribution} & N3 & id!, kind, n, p, at, max-k, var, query, lambda, population, successes, draws, lower, upper, limit, locale, on-error, preset \\
+% \cs{ProbDrawDistribution} & N5 & id, kind, n, p, at, max-k, var, query, lambda, population, successes, draws, lower, upper, view, show, show-values, highlight, theme, style, locale, on-error, preset \\
+% \cs{ProbDefineRV} & N2 & id!, probabilities, var, at, query, markov-a, chebyshev-k, cumulative, of, linear, copies, summands, locale, on-error, preset \\
+% \cs{ProbSolveRV} & N3 & id!, probabilities, var, at, query, markov-a, chebyshev-k, cumulative, of, linear, copies, summands, limit, locale, on-error, preset \\
+% \cs{ProbDrawRV} & N5 & id, probabilities, var, at, query, markov-a, chebyshev-k, cumulative, of, linear, copies, summands, view, show, show-values, highlight, theme, style, locale, on-error, preset \\
 % \end{tabular}}\par\medskip
 %
 % \section{Keys}
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
 % Key & Type & Default & Meaning \\
-% ask & choice &  & Loại câu hỏi trên cây xác suất \\
-% at & int &  & Chỗ đang xét: giá trị cần tính pmf, cdf, sf; đỉnh của tam giác; hoặc điểm đặt nhãn \\
-% branches & list<text> &  & Danh sách nhánh cấp một (tên/xác-suất) \\
+% at & int &  & Chỗ đang xét: giá trị của biến; đỉnh của tam giác; hoặc điểm đặt nhãn \\
+% branches & list<text> &  & Các nhánh tầng một, mỗi mục là tên: xác suất; auto là phần còn lại \\
 % chebyshev-k & rat &  & Hệ số k trong bất đẳng thức Chebyshev \\
-% children & list<text> &  & Danh sách nhánh cấp hai (cha/con/xác-suất) \\
+% children & list<text> &  & Các nhánh tầng sau, mỗi mục là đường đi: xác suất \\
 % col-labels & list<text> &  & Nhãn hiển thị của các cột \\
-% cols & list<text> &  & Tên các cột của bảng chéo \\
-% complement & bool & false & Tính kèm biến cố đối \\
-% count & int & 2 & Số lượng: biến cố (2 hoặc 3), hoặc số vạch, số cung của dấu \\
-% counts & text &  & Bảng số lượng theo hàng cách nhau bởi dấu chấm phẩy \\
-% dist & list<text> &  & Bảng phân phối xác suất rời rạc dạng x/p hoặc x/auto \\
-% draw & int &  & Số phần tử rút ra trong bài toán hộp bóng hoặc siêu bội \\
-% event & text &  & Biểu thức mô tả biến cố cần tính xác suất \\
-% event-probs & list<text> &  & Các xác suất cho trước dạng tên:giá-trị \\
+% complement & bool & false & favorable đếm biến cố đối \\
+% copies & int &  & Số bản sao độc lập được cộng lại \\
+% counts & text &  & Các số lượng: tên tập hợp: số phần tử, hoặc bảng các hàng cách nhau bởi dấu chấm phẩy \\
+% cumulative & list<text> &  & Bảng tích lũy, mỗi mục là giá trị: tần số hoặc xác suất tích lũy \\
+% descending & bool & true & Xếp các hạng tử theo số mũ giảm dần \\
+% draws & int &  & Số vật lấy ra từ hộp hoặc từ tổng thể \\
+% event & text &  & Điều kiện mô tả biến cố cần tính \\
 % evidence & text &  & Bằng chứng quan sát được \\
+% exclusive & bool & false & Giả thiết các biến cố đôi một xung khắc \\
 % expr & text &  & Biểu thức đại số \\
 % favorable & text &  & Biểu thức đếm số kết quả thuận lợi \\
 % find-max-coeff & bool & false & Tìm hệ số lớn nhất trong khai triển Newton \\
 % find-power & int &  & Số mũ cần tìm hệ số trong khai triển Newton \\
 % first & choice &  & Chiều phân nhánh đầu tiên khi chuyển bảng thành cây \\
+% given & text &  & Biến cố điều kiện \\
 % \end{tabular}}\par\medskip
 %
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
 % Key & Type & Default & Meaning \\
-% given & text &  & Biến cố điều kiện \\
+% highlight & text &  & Phần được làm nổi: tên các mặt của khối, hoặc điều kiện của biến cố \\
 % hypothesis & text &  & Giả thiết cần tính xác suất hậu nghiệm Bayes \\
 % id & id &  & Tên đối tượng \\
 % independent & bool & false & Giả thiết các biến cố độc lập \\
 % items & list<text> &  & Danh sách loại phần tử và số lượng (tên:số) \\
 % k & int &  & Số phần tử được chọn \\
 % kind & choice &  & Loại; mỗi đối tượng có danh sách riêng \\
-% lambda & rat &  & Tham số trung bình của phân phối Poisson \\
+% lambda & rat &  & Tham số của phân phối Poisson \\
+% layout & choice & straight & Kiểu nét nối trong cây \\
 % limit & int &  & Nâng giới hạn đầu vào có chủ ý (theo đối tượng) \\
-% linear & text &  & Hệ số biến đổi tuyến tính a, b cho aX+b \\
+% linear & text &  & Biến đổi aX + b, viết 2X + 1 hoặc hai số 2, 1 \\
 % locale & choice & vi & Ngôn ngữ hiển thị và thông báo \\
+% lower & text &  & Cận dưới \\
 % markov-a & rat &  & Ngưỡng a trong bất đẳng thức Markov \\
 % max-k & int &  & Giá trị k lớn nhất khi lập bảng phân phối \\
-% mutually-exclusive & bool & false & Giả thiết các biến cố xung khắc \\
 % n & int &  & Số phần tử hoặc số phép thử \\
 % names & list<text> &  & Tên các biến cố \\
+% of & text &  & Tên biến ngẫu nhiên hoặc phân phối dùng để dựng biến mới \\
 % omega & text &  & Biểu thức đếm số phần tử không gian mẫu \\
 % on-error & choice & error & Cách xử lý khi gặp lỗi \\
-% op & choice &  & Phép toán cần thực hiện \\
-% order & choice & desc & Thứ tự sắp xếp các hạng tử, hoặc bậc của đa thức Taylor \\
 % \end{tabular}}\par\medskip
 %
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
 % Key & Type & Default & Meaning \\
+% op & choice &  & Phép toán cần thực hiện \\
 % ordered & bool & false & Rút có phân biệt thứ tự \\
+% orientation & choice & right & Hướng mọc của cây \\
 % p & rat &  & Xác suất thành công trong mỗi phép thử \\
-% parts & list<int> &  & Danh sách cỡ các nhóm trong hệ số đa thức \\
-% pop & int &  & Cỡ tổng thể trong phân phối siêu bội \\
+% population & int &  & Số phần tử của tổng thể \\
 % preset & text &  & Tên bộ thiết lập khóa đặt trước \\
-% probs & text &  & Bảng xác suất theo hàng cách nhau bởi dấu chấm phẩy \\
-% query & text &  & Biểu thức biến cố cần truy vấn \\
+% probabilities & text &  & Các xác suất đã cho: tên hoặc giá trị kèm xác suất, hoặc bảng các hàng cách nhau bởi dấu chấm phẩy \\
+% query & text &  & Điều kiện mô tả biến cố cần hỏi \\
 % replace & bool & false & Rút có hoàn lại \\
+% reverse-of & text &  & Cây hai tầng cần đảo thứ tự hai tầng \\
 % root-label & text &  & Nhãn gốc của cây xác suất \\
 % row-labels & list<text> &  & Nhãn hiển thị của các hàng \\
-% rows & list<text> &  & Tên các hàng của bảng chéo \\
-% sets & list<text> &  & Số lượng phần tử các tập hợp và phần giao (tên:số) \\
+% show & text &  & Các phần vẽ thêm, thay cho phần mặc định của đối tượng; none thì không vẽ phần nào \\
+% show-values & bool &  & Có ghi số lên hình hay không \\
+% sizes & list<real> &  & Các cỡ: ba cạnh của hình hộp theo Ox, Oy, Oz; cỡ các nhóm khi đếm \\
 % style & map<text> &  & Ghi đè kiểu theo vai trò: {vai-trò = {khóa TikZ}} \\
-% success & int &  & Số phần tử thành công trong tổng thể siêu bội \\
-% sum & int &  & Số bản sao độc lập cùng phân phối cần cộng \\
+% successes & int &  & Số phần tử loại cần đếm trong tổng thể \\
+% summands & list<text> &  & Tên các biến ngẫu nhiên độc lập được cộng lại \\
 % theme & text &  & Tên theme dùng khi vẽ \\
-% universe & int &  & Kích thước không gian mẫu hữu hạn \\
+% universe & int &  & Số phần tử của cả tập nền \\
+% \end{tabular}}\par\medskip
+%
+% {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
+% Key & Type & Default & Meaning \\
+% upper & text &  & Cận trên \\
 % var & text & X & Tên biến hoặc biến ngẫu nhiên \\
+% view & choice &  & Kiểu hình hoặc bảng; mỗi đối tượng có danh sách riêng \\
 % \end{tabular}}\par\medskip
 %
 % \section{Fields}
@@ -154,6 +179,7 @@
 % {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
 % Field & Type & Written by \\
 % value & int & \cs{ProbSolveCount} \\
+% steps & text & \cs{ProbSolveCount} \\
 % \end{tabular}}
 %
 % \subsection*{Newton}
@@ -171,6 +197,9 @@
 % max-coeff & rat & \cs{ProbSolveNewton} \\
 % max-coeff-index & int & \cs{ProbSolveNewton} \\
 % max-coeff-power & int & \cs{ProbSolveNewton} \\
+% expansion & text & \cs{ProbSolveNewton} \\
+% general-term & text & \cs{ProbSolveNewton} \\
+% steps & text & \cs{ProbSolveNewton} \\
 % \end{tabular}}
 %
 % \subsection*{Classical}
@@ -193,6 +222,15 @@
 % complement-prob & rat & \cs{ProbSolveUrn} \\
 % \end{tabular}}
 %
+% \subsection*{SampleSpace}
+% {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
+% Field & Type & Written by \\
+% n-a & int & \cs{ProbSolveSampleSpace} \\
+% n-omega & int & \cs{ProbSolveSampleSpace} \\
+% prob & rat & \cs{ProbSolveSampleSpace} \\
+% elements & text & \cs{ProbSolveSampleSpace} \\
+% \end{tabular}}
+%
 % \subsection*{IncExc}
 % {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
 % Field & Type & Written by \\
@@ -209,31 +247,37 @@
 % \subsection*{Events}
 % {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
 % Field & Type & Written by \\
-% names & list<text> & \cs{ProbSolveEvents} \\
+% names & text & \cs{ProbSolveEvents} \\
 % regions & int & \cs{ProbSolveEvents} \\
-% region-probs & list<rat> & \cs{ProbSolveEvents} \\
+% region-probs & list<real> & \cs{ProbSolveEvents} \\
 % is-independent & bool & \cs{ProbSolveEvents} \\
 % is-exclusive & bool & \cs{ProbSolveEvents} \\
-% p-union & rat & \cs{ProbSolveEvents} \\
-% p-neither & rat & \cs{ProbSolveEvents} \\
-% p-given & rat & \cs{ProbSolveEvents} \\
-% query-prob & rat & \cs{ProbSolveEvents} \\
-% query-regions & list<text> & \cs{ProbSolveEvents} \\
+% p-union & real & \cs{ProbSolveEvents} \\
+% p-neither & real & \cs{ProbSolveEvents} \\
+% p-given & real & \cs{ProbSolveEvents} \\
+% query-prob & real & \cs{ProbSolveEvents} \\
+% query-regions & text & \cs{ProbSolveEvents} \\
+% p-only & list<real> & \cs{ProbSolveEvents} \\
 % \end{tabular}}
 %
 % \subsection*{Tree}
 % {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
 % Field & Type & Written by \\
-% prob & rat & \cs{ProbSolveTree} \\
-% complement & rat & \cs{ProbSolveTree} \\
-% numerator & rat & \cs{ProbSolveTree} \\
-% denominator & rat & \cs{ProbSolveTree} \\
-% posterior & rat & \cs{ProbSolveTree} \\
-% branch-names & list<text> & \cs{ProbSolveTree} \\
-% branch-probs & list<rat> & \cs{ProbSolveTree} \\
-% child-parents & list<text> & \cs{ProbSolveTree} \\
-% child-names & list<text> & \cs{ProbSolveTree} \\
-% child-probs & list<rat> & \cs{ProbSolveTree} \\
+% prob & real & \cs{ProbSolveTree} \\
+% complement & real & \cs{ProbSolveTree} \\
+% numerator & real & \cs{ProbSolveTree} \\
+% denominator & real & \cs{ProbSolveTree} \\
+% posterior & real & \cs{ProbSolveTree} \\
+% branch-names & text & \cs{ProbSolveTree} \\
+% branch-probs & list<real> & \cs{ProbSolveTree} \\
+% child-parents & text & \cs{ProbSolveTree} \\
+% child-names & text & \cs{ProbSolveTree} \\
+% child-probs & list<real> & \cs{ProbSolveTree} \\
+% node-probs & list<real> & \cs{ProbSolveTree} \\
+% leaf-probs & list<real> & \cs{ProbSolveTree} \\
+% joint-probs & list<real> & \cs{ProbSolveTree} \\
+% cond-probs & list<real> & \cs{ProbSolveTree} \\
+% steps & text & \cs{ProbSolveTree} \\
 % \end{tabular}}
 %
 % \subsection*{Table}
@@ -241,45 +285,56 @@
 % Field & Type & Written by \\
 % nrows & int & \cs{ProbSolveTable} \\
 % ncols & int & \cs{ProbSolveTable} \\
-% total & rat & \cs{ProbSolveTable} \\
+% total & real & \cs{ProbSolveTable} \\
 % independent & bool & \cs{ProbSolveTable} \\
-% row-sums & list<rat> & \cs{ProbSolveTable} \\
-% col-sums & list<rat> & \cs{ProbSolveTable} \\
-% cells & list<rat> & \cs{ProbSolveTable} \\
-% branch-names & list<text> & \cs{ProbSolveTable} \\
-% branch-probs & list<rat> & \cs{ProbSolveTable} \\
+% row-sums & list<real> & \cs{ProbSolveTable} \\
+% col-sums & list<real> & \cs{ProbSolveTable} \\
+% cells & list<real> & \cs{ProbSolveTable} \\
+% branch-names & text & \cs{ProbSolveTable} \\
+% branch-probs & list<real> & \cs{ProbSolveTable} \\
+% joint-probs & list<real> & \cs{ProbSolveTable} \\
+% cond-probs & list<real> & \cs{ProbSolveTable} \\
 % \end{tabular}}
 %
 % \subsection*{Distribution}
 % {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
 % Field & Type & Written by \\
 % support & list<int> & \cs{ProbSolveDistribution} \\
-% pmf & list<rat> & \cs{ProbSolveDistribution} \\
-% cdf & list<rat> & \cs{ProbSolveDistribution} \\
-% mass & rat & \cs{ProbSolveDistribution} \\
-% tail & rat & \cs{ProbSolveDistribution} \\
-% mean & rat & \cs{ProbSolveDistribution} \\
-% variance & rat & \cs{ProbSolveDistribution} \\
-% median & rat & \cs{ProbSolveDistribution} \\
-% mode & int & \cs{ProbSolveDistribution} \\
-% pmf-at & rat & \cs{ProbSolveDistribution} \\
-% cdf-at & rat & \cs{ProbSolveDistribution} \\
-% sf-at & rat & \cs{ProbSolveDistribution} \\
+% pmf & list<real> & \cs{ProbSolveDistribution} \\
+% cdf & list<real> & \cs{ProbSolveDistribution} \\
+% mass & real & \cs{ProbSolveDistribution} \\
+% tail & real & \cs{ProbSolveDistribution} \\
+% mean & real & \cs{ProbSolveDistribution} \\
+% variance & real & \cs{ProbSolveDistribution} \\
+% median & real & \cs{ProbSolveDistribution} \\
+% mode & list<int> & \cs{ProbSolveDistribution} \\
+% pmf-at & real & \cs{ProbSolveDistribution} \\
+% cdf-at & real & \cs{ProbSolveDistribution} \\
+% sf-at & real & \cs{ProbSolveDistribution} \\
+% query-prob & real & \cs{ProbSolveDistribution} \\
+% mean-square & real & \cs{ProbSolveDistribution} \\
+% sd & real & \cs{ProbSolveDistribution} \\
 % \end{tabular}}
 %
 % \subsection*{RV}
 % {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
 % Field & Type & Written by \\
 % n & int & \cs{ProbSolveRV} \\
-% x & list<rat> & \cs{ProbSolveRV} \\
-% p & list<rat> & \cs{ProbSolveRV} \\
-% cdf & list<rat> & \cs{ProbSolveRV} \\
-% mean & rat & \cs{ProbSolveRV} \\
-% mean-square & rat & \cs{ProbSolveRV} \\
-% variance & rat & \cs{ProbSolveRV} \\
+% x & list<real> & \cs{ProbSolveRV} \\
+% p & list<real> & \cs{ProbSolveRV} \\
+% cdf & list<real> & \cs{ProbSolveRV} \\
+% mean & real & \cs{ProbSolveRV} \\
+% mean-square & real & \cs{ProbSolveRV} \\
+% variance & real & \cs{ProbSolveRV} \\
 % sd & real & \cs{ProbSolveRV} \\
-% median & rat & \cs{ProbSolveRV} \\
-% modes & list<rat> & \cs{ProbSolveRV} \\
+% median & real & \cs{ProbSolveRV} \\
+% modes & list<real> & \cs{ProbSolveRV} \\
+% pmf-at & real & \cs{ProbSolveRV} \\
+% cdf-at & real & \cs{ProbSolveRV} \\
+% sf-at & real & \cs{ProbSolveRV} \\
+% query-prob & real & \cs{ProbSolveRV} \\
+% markov-bound & real & \cs{ProbSolveRV} \\
+% chebyshev-bound & real & \cs{ProbSolveRV} \\
 % \end{tabular}}
 %
 % \section{Messages}
@@ -303,7 +358,7 @@
 %<@@=fastprob>
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesExplPackage{fastprob}{@DATE@}{@VERSION@}
-  {Tổ hợp, xác suất và phân phối rời rạc}
+  {Phép đếm, xác suất, cây, phân phối rời rạc và biến ngẫu nhiên}
 \keys_define:nn { fastprob }
   { draw .bool_gset:N = \g_@@_draw_bool }
 \ProcessKeyOptions [ fastprob ]
@@ -312,10 +367,14 @@
   { \RequirePackage { tccore } }
 \tc_command_prefix:n { Prob }
 \file_input:n { fastprob-msg.code.tex }
+\file_input:n { fastprob-common.code.tex }
+\file_input:n { fastprob-condition.code.tex }
+\file_input:n { fastprob-discrete.code.tex }
 \file_input:n { fastprob-count.code.tex }
 \file_input:n { fastprob-newton.code.tex }
 \file_input:n { fastprob-classical.code.tex }
 \file_input:n { fastprob-urn.code.tex }
+\file_input:n { fastprob-samplespace.code.tex }
 \file_input:n { fastprob-incexc.code.tex }
 \file_input:n { fastprob-events.code.tex }
 \file_input:n { fastprob-tree.code.tex }

@@ -1,4 +1,4 @@
-% T1: Distribution draw; trace of pmf bars and cdf path
+% T1: Distribution draw; messages raised here: not-solved
 \input{regression-test.tex}
 \documentclass{article}
 \ExplSyntaxOn
@@ -12,28 +12,47 @@
 \ProbSetup{ locale = en }
 \begin{document}
 \START
-\TEST{distribution-draw-binom}{
+\ProbSolveDistribution{
+  id = d1,
+  kind = binomial, n = 4, p = 1/2, var = Y, query = {Y >= 3}
+}
+\ProbSolveDistribution{ id = d2, kind = geometric, p = 1/2, max-k = 3 }
+\ProbSolveDistribution{ id = d3, kind = poisson, lambda = 2 }
+\TEST{distribution-draw-basic}{
   \par
-  \ProbSolveDistribution{
-    id = d1, kind = binomial, n = 2, p = 1/2, var = Y
-  }
   \ProbDrawDistribution{ id = d1 }
   \par
-}
-\TEST{distribution-draw-geom}{
-  \par
-  \ProbSolveDistribution{
-    id = d2, kind = geometric, p = 1/2, max-k = 3
-  }
   \ProbDrawDistribution{ id = d2 }
   \par
+  \ProbDrawDistribution{ id = d3, show-values = false }
+  \par
 }
-\TEST{distribution-draw-hyper}{
+\TEST{distribution-draw-views}{
   \par
-  \ProbSolveDistribution{
-    id = d3, kind = hypergeom, pop = 4, success = 2, draw = 2
+  \ProbDrawDistribution{ id = d1, view = cdf }
+  \par
+  \ProbDrawDistribution{ id = d1, view = table }
+  \par
+}
+\TEST{distribution-draw-show}{
+  \par
+  \ProbDrawDistribution{
+    id = d1,
+    show = {mean, sd-band}, highlight = {Y = 2}
   }
-  \ProbDrawDistribution{ id = d3 }
   \par
+  \ProbDrawDistribution{
+    id = d2,
+    view = cdf, show = {markers, jumps, guides}
+  }
+  \par
+}
+\TEST{distribution-draw-not-solved}{
+  \ProbSetup{ on-error = warning }
+  \ProbDefineDistribution{
+    id = n1,
+    kind = binomial, n = 4, p = 1/2, var = Y, query = {Y >= 3}
+  }
+  \ProbDrawDistribution{ id = n1 }
 }
 \END

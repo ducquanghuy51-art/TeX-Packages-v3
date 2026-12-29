@@ -1,0 +1,104 @@
+% \iffalse meta-comment
+% Part of fastprob. Typeset through fastprob.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Sample spaces}
+%
+% All the pairs of a row and a column, such as the faces of two dice. In
+% the event the row is |x| and the column is |y|.
+%
+% \begin{function}{\fastprob_samplespace_define:}
+%   \begin{syntax}
+%     \cs{fastprob_samplespace_define:}
+%   \end{syntax}
+%   Stores the keys that were written. Not expandable.
+% \end{function}
+%
+% \begin{function}{\fastprob_samplespace_solve:}
+%   \begin{syntax}
+%     \cs{fastprob_samplespace_solve:}
+%   \end{syntax}
+%   Counts and lists the pairs for which the event holds. Not
+%   expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Sample spaces}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastprob>
+\seq_new:N \l_@@_ss_row_seq
+\seq_new:N \l_@@_ss_col_seq
+\seq_new:N \l_@@_ss_hit_seq
+\seq_new:N \l_@@_ss_seq
+\cs_new_protected:Npn \fastprob_samplespace_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fastprob_samplespace_solve:
+  {
+    \@@_start:
+    \prop_clear:N \l_@@_env_prop
+    \seq_clear:N \l_@@_letter_seq
+    \seq_clear:N \l_@@_word_seq
+    \@@_ss_labels:nnN { row-labels } { x } \l_@@_ss_row_seq
+    \@@_ss_labels:nnN { col-labels } { y } \l_@@_ss_col_seq
+    \tc_key_if_given:nTF { event }
+      {
+        \tc_item_get:nN { event } \l_@@_text_tl
+        \@@_condition:Vn \l_@@_text_tl { event }
+      }
+      { \tl_set:Nn \l_@@_code_tl { \c_true_bool } }
+    \tc_object_if_ok:T { \@@_ss_walk: }
+  }
+\cs_new_protected:Npn \@@_ss_labels:nnN #1#2#3
+  {
+    \tc_item_list:nN {#1} #3
+    \int_compare:nF { 1 <= \seq_count:N #3 <= 20 }
+      { \tc_object_bad:en { \int_eval:n { \seq_count:N #3 } } {#1} }
+    \seq_put_right:Ne \l_@@_letter_seq { \tl_to_str:n {#2} }
+    \seq_map_inline:Nn #3
+      {
+        \regex_match:nnF { \A \-? \d+ (?: \. \d+ )? \Z } {##1}
+          { \seq_put_right:Ne \l_@@_word_seq { \tl_to_str:n {#2} } }
+      }
+  }
+\cs_new_protected:Npn \@@_ss_walk:
+  {
+    \seq_clear:N \l_@@_ss_hit_seq
+    \seq_clear:N \l_@@_ss_seq
+    \seq_map_inline:Nn \l_@@_ss_row_seq
+      {
+        \prop_put:Nen \l_@@_env_prop { \tl_to_str:n { x } } {##1}
+        \seq_map_inline:Nn \l_@@_ss_col_seq
+          {
+            \prop_put:Nen \l_@@_env_prop { \tl_to_str:n { y } } {####1}
+            \@@_if_holds:TF
+              {
+                \seq_put_right:Nn \l_@@_ss_hit_seq { 1 }
+                \seq_put_right:Nn \l_@@_ss_seq { (##1, ~ ####1) }
+              }
+              { \seq_put_right:Nn \l_@@_ss_hit_seq { 0 } }
+          }
+      }
+    \tc_item_keep:nN { _hits } \l_@@_ss_hit_seq
+    \@@_put_names:nN { elements } \l_@@_ss_seq
+    \tc_object_put:ne { n-omega } { \seq_count:N \l_@@_ss_hit_seq }
+    \tc_key_if_given:nTF { event }
+      {
+        \tc_object_put:ne { n-a } { \seq_count:N \l_@@_ss_seq }
+        \tc_x_put:nn { prob }
+          {
+            \tc_x_rat:nn { \seq_count:N \l_@@_ss_seq }
+              { \seq_count:N \l_@@_ss_hit_seq }
+          }
+      }
+      { \tc_x_put_none:n { n-a , prob } }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

@@ -88,24 +88,16 @@ def _catalan(n):
     return math.comb(2 * n, n) // (n + 1)
 
 
-def _multinomial(parts, n=None):
+def _multinomial(parts):
     plist = _parse_parts(parts)
-    total = sum(plist)
-    if n is not None:
-        n_val = _as_nonneg_int(n, "n")
-        if n_val != total:
-            raise Fail("bad-input")
-    else:
-        n_val = total
-    res = 1
-    rem = n_val
+    res, rem = 1, sum(plist)
     for p in plist:
         res *= math.comb(rem, p)
         rem -= p
     return res
 
 
-def solve(op, n=None, k=None, parts=None):
+def solve(op, n=None, k=None, sizes=None):
     op_name = str(op).strip() if op is not None else ""
     if op_name not in VALID_OPS:
         raise Fail("bad-input")
@@ -133,7 +125,7 @@ def solve(op, n=None, k=None, parts=None):
             return {"value": "0"}
         return {"value": str(math.comb(nv + kv - 1, kv))}
     if op_name == "multinomial":
-        return {"value": str(_multinomial(parts, n))}
+        return {"value": str(_multinomial(sizes))}
     if op_name == "derangement":
         nv = _as_nonneg_int(n, "n")
         return {"value": str(_derangement(nv))}
@@ -154,9 +146,9 @@ def keys(inputs):
         parts.append(f"n = {inputs['n']}")
     if inputs.get("k") is not None:
         parts.append(f"k = {inputs['k']}")
-    if inputs.get("parts") is not None:
-        plist = ",".join(str(x) for x in inputs["parts"])
-        parts.append(f"parts = {{{plist}}}")
+    if inputs.get("sizes") is not None:
+        plist = ",".join(str(x) for x in inputs["sizes"])
+        parts.append(f"sizes = {{{plist}}}")
     return ", ".join(parts)
 
 
@@ -177,11 +169,9 @@ EDGE = [
     {"op": "comb-rep", "n": 0, "k": 4},
     {"op": "comb-rep", "n": 5, "k": 0},
     {"op": "comb-rep", "n": 3, "k": 4},
-    {"op": "multinomial", "n": 0, "parts": [0]},
-    {"op": "multinomial", "n": 0, "parts": [0, 0]},
-    {"op": "multinomial", "n": 5, "parts": [2, 2, 1]},
-    {"op": "multinomial", "parts": [2, 2, 1]},
-    {"op": "multinomial", "n": 6, "parts": [2, 2, 1]},
+    {"op": "multinomial", "sizes": [0]},
+    {"op": "multinomial", "sizes": [0, 0]},
+    {"op": "multinomial", "sizes": [2, 2, 1]},
     {"op": "derangement", "n": 0},
     {"op": "derangement", "n": 1},
     {"op": "derangement", "n": 2},
@@ -211,9 +201,8 @@ EXAMPLES = [
     ({"op": "comb-rep", "n": 3, "k": 4}, {"value": "15"}),
     ({"op": "comb-rep", "n": 0, "k": 3}, {"value": "0"}),
     ({"op": "comb-rep", "n": 0, "k": 0}, {"value": "1"}),
-    ({"op": "multinomial", "n": 5, "parts": [2, 2, 1]}, {"value": "30"}),
-    ({"op": "multinomial", "parts": [3, 2, 1]}, {"value": "60"}),
-    ({"op": "multinomial", "n": 4, "parts": [2, 1]}, "bad-input"),
+    ({"op": "multinomial", "sizes": [2, 2, 1]}, {"value": "30"}),
+    ({"op": "multinomial", "sizes": [3, 2, 1]}, {"value": "60"}),
     ({"op": "derangement", "n": 4}, {"value": "9"}),
     ({"op": "derangement", "n": 5}, {"value": "44"}),
     ({"op": "stirling2", "n": 4, "k": 2}, {"value": "7"}),
@@ -243,9 +232,7 @@ def _random_case(rng):
     if op == "multinomial":
         m = rng.randint(1, 5)
         parts = [rng.randint(0, 5) for _ in range(m)]
-        if rng.random() < 0.7:
-            return {"op": op, "n": sum(parts), "parts": parts}
-        return {"op": op, "parts": parts}
+        return {"op": op, "sizes": parts}
     if op == "derangement":
         return {"op": op, "n": rng.randint(0, 24)}
     if op == "stirling2":

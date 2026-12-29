@@ -1,0 +1,187 @@
+% \iffalse meta-comment
+% Part of fastprob. Typeset through fastprob.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Lists of values and probabilities}
+%
+% What |Distribution| and |RV| share: sums, moments, median, modes and
+% questions.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Lists of values and probabilities}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastprob>
+\seq_new:N \l_@@_dc_x_seq
+\seq_new:N \l_@@_dc_p_seq
+\seq_new:N \l_@@_dc_c_seq
+\seq_new:N \l_@@_dc_seq
+\tl_new:N \l_@@_dc_tl
+\tl_new:N \l_@@_dc_mean_tl
+\tl_new:N \l_@@_dc_square_tl
+\tl_new:N \l_@@_dc_var_tl
+\tl_new:N \l_@@_dc_top_tl
+% From the values and their probabilities to the sums below each value.
+\cs_new_protected:Npn \@@_dc_cumulate:
+  {
+    \seq_clear:N \l_@@_dc_c_seq
+    \tl_set_eq:NN \l_@@_dc_tl \c_@@_zero_tl
+    \seq_map_inline:Nn \l_@@_dc_p_seq
+      {
+        \tl_set:Ne \l_@@_dc_tl { \tc_x_add:nn \l_@@_dc_tl {##1} }
+        \seq_put_right:NV \l_@@_dc_c_seq \l_@@_dc_tl
+      }
+  }
+\cs_new_protected:Npn \@@_dc_keep:
+  {
+    \tc_item_keep:nN { _values } \l_@@_dc_x_seq
+    \tc_item_keep:nN { _probs } \l_@@_dc_p_seq
+    \tc_item_keep:nN { _sums } \l_@@_dc_c_seq
+    \tc_object_put:ne { _decimal } { \bool_to_str:N \l_tc_x_decimal_bool }
+  }
+% The moments of the list.
+\cs_new_protected:Npn \@@_dc_moments:
+  {
+    \tl_set_eq:NN \l_@@_dc_mean_tl \c_@@_zero_tl
+    \tl_set_eq:NN \l_@@_dc_square_tl \c_@@_zero_tl
+    \int_step_inline:nn { \seq_count:N \l_@@_dc_x_seq }
+      {
+        \tl_set:Ne \l_@@_dc_tl
+          {
+            \tc_x_mul:nn { \seq_item:Nn \l_@@_dc_x_seq {##1} }
+              { \seq_item:Nn \l_@@_dc_p_seq {##1} }
+          }
+        \tl_set:Ne \l_@@_dc_mean_tl
+          { \tc_x_add:nn \l_@@_dc_mean_tl \l_@@_dc_tl }
+        \tl_set:Ne \l_@@_dc_square_tl
+          {
+            \tc_x_add:nn \l_@@_dc_square_tl
+              { \tc_x_mul:nn \l_@@_dc_tl { \seq_item:Nn \l_@@_dc_x_seq {##1} } }
+          }
+      }
+    \tl_set:Ne \l_@@_dc_var_tl
+      {
+        \tc_x_sub:nn \l_@@_dc_square_tl
+          { \tc_x_mul:nn \l_@@_dc_mean_tl \l_@@_dc_mean_tl }
+      }
+  }
+\cs_new_protected:Npn \@@_dc_put_moments:
+  {
+    \tc_x_put:nn { mean } { \l_@@_dc_mean_tl }
+    \tc_x_put:nn { mean-square } { \l_@@_dc_square_tl }
+    \tc_x_put:nn { variance } { \l_@@_dc_var_tl }
+    \tc_x_root:nN { \l_@@_dc_var_tl } \l_@@_dc_tl
+    \tc_x_put:nn { sd } { \l_@@_dc_tl }
+    \tc_object_put:ne { _mean } { \tc_x_fp:V \l_@@_dc_mean_tl }
+    \tc_object_put:ne { _sd } { \tc_x_fp:V \l_@@_dc_tl }
+  }
+% The least value whose sum reaches one half.
+\cs_new_protected:Npn \@@_dc_median:
+  {
+    \tc_x_put_none:n { median }
+    \seq_map_indexed_inline:Nn \l_@@_dc_c_seq
+      {
+        \fp_compare:nNnF { \tc_x_fp:n {##2} } < { 0.5 }
+          {
+            \tc_x_put:nn { median } { \seq_item:Nn \l_@@_dc_x_seq {##1} }
+            \seq_map_break:
+          }
+      }
+  }
+% All the values with the greatest probability, in |dc_seq|.
+\cs_new_protected:Npn \@@_dc_modes:
+  {
+    \seq_clear:N \l_@@_dc_seq
+    \tl_set_eq:NN \l_@@_dc_top_tl \c_@@_zero_tl
+    \seq_map_indexed_inline:Nn \l_@@_dc_p_seq
+      {
+        \int_case:nn
+          { \tc_x_sign:e { \tc_x_sub:nn {##2} \l_@@_dc_top_tl } }
+          {
+            { 1 }
+              {
+                \tl_set:Nn \l_@@_dc_top_tl {##2}
+                \seq_clear:N \l_@@_dc_seq
+                \seq_put_right:Ne \l_@@_dc_seq
+                  { \seq_item:Nn \l_@@_dc_x_seq {##1} }
+              }
+            { 0 }
+              {
+                \seq_put_right:Ne \l_@@_dc_seq
+                  { \seq_item:Nn \l_@@_dc_x_seq {##1} }
+              }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Asking}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_dc_letter:
+  {
+    \str_set:Nn \l_@@_dc_name_str { X }
+    \tc_key_if_given:nT { var }
+      {
+        \tc_item_get:nN { var } \l_@@_text_tl
+        \str_set:NV \l_@@_dc_name_str \l_@@_text_tl
+      }
+    \tc_object_put:nV { _var } \l_@@_dc_name_str
+    \seq_clear:N \l_@@_letter_seq
+    \seq_put_right:NV \l_@@_letter_seq \l_@@_dc_name_str
+    \seq_clear:N \l_@@_word_seq
+    \prop_clear:N \l_@@_env_prop
+  }
+\str_new:N \l_@@_dc_name_str
+% The sum of the probabilities of the values for which |code_tl| holds.
+\cs_new_protected:Npn \@@_dc_measure:N #1
+  {
+    \tl_set_eq:NN #1 \c_@@_zero_tl
+    \seq_map_indexed_inline:Nn \l_@@_dc_x_seq
+      {
+        \prop_put:NVe \l_@@_env_prop \l_@@_dc_name_str { \tc_x_fp:n {##2} }
+        \@@_if_holds:T
+          {
+            \tl_set:Ne #1
+              { \tc_x_add:nn #1 { \seq_item:Nn \l_@@_dc_p_seq {##1} } }
+          }
+      }
+  }
+\cs_generate_variant:Nn \prop_put:Nnn { NVe }
+% The probabilities at the value |at|, up to it and beyond it.
+\cs_new_protected:Npn \@@_dc_at:n #1
+  {
+    \clist_map_inline:nn
+      { { pmf-at } { = } , { cdf-at } { <= } , { sf-at } { > } }
+      { \@@_dc_at:nnn ##1 {#1} }
+  }
+\cs_new_protected:Npn \@@_dc_at:nnn #1#2#3
+  {
+    \tl_set:Ne \l_@@_code_tl
+      {
+        \exp_not:N \@@_rel_p:nnn
+          { \exp_not:N \@@_word:n { \l_@@_dc_name_str } } {#2} {#3}
+      }
+    \@@_dc_measure:N \l_@@_dc_top_tl
+    \tc_x_put:nn {#1} { \l_@@_dc_top_tl }
+  }
+\cs_new_protected:Npn \@@_dc_query:
+  {
+    \tc_item_get:nN { query } \l_@@_text_tl
+    \@@_condition:Vn \l_@@_text_tl { query }
+    \tc_object_if_ok:T
+      {
+        \@@_dc_measure:N \l_@@_dc_top_tl
+        \tc_x_put:nn { query-prob } { \l_@@_dc_top_tl }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

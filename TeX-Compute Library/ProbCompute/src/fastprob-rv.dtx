@@ -4,502 +4,383 @@
 %
 % \begin{documentation}
 %
-% \section{RV}
+% \section{Random variables}
 %
-% General discrete random variable using exact \pkg{tccore} rational
-% arithmetic (\cs{tc_rat_*}) for all |rat| fields. Floating point
-% (\cs{fp_eval:n}) is used only for |sd| (|real|).
+% A table of values and probabilities, sums below each value, or a
+% variable that is made from others.
 %
 % \begin{function}{\fastprob_rv_define:}
 %   \begin{syntax}
 %     \cs{fastprob_rv_define:}
 %   \end{syntax}
-%   Stores |dist| and optional |var| (default |X|) in the transaction
-%   buffer. Not expandable.
+%   Stores the keys that were written. Not expandable.
 % \end{function}
 %
 % \begin{function}{\fastprob_rv_solve:}
 %   \begin{syntax}
 %     \cs{fastprob_rv_solve:}
 %   \end{syntax}
-%   Computes all 10 fields of |RV|: |n|, |x|, |p|, |cdf|, |mean|,
-%   |mean-square|, |variance|, |sd|, |median|, and |modes|.
-%   Solve keys: |linear|, |sum|, |markov-a|, |chebyshev-k|.
-%   Not expandable.
+%   Finds the moments, the bounds and the answers. Not expandable.
 % \end{function}
 %
 % \end{documentation}
 %
 % \begin{implementation}
 %
-% \section{RV}
+% \section{Random variables}
 %
 %    \begin{macrocode}
 %<*code>
 %<@@=fastprob>
-\tl_new:N \l_@@_rv_raw_tl
-\tl_new:N \l_@@_rv_tmp_tl
-\tl_new:N \l_@@_rv_var_tl
-\tl_new:N \l_@@_rv_x_tl
-\tl_new:N \l_@@_rv_p_tl
-\tl_new:N \l_@@_rv_a_tl
-\tl_new:N \l_@@_rv_b_tl
-\tl_new:N \l_@@_rv_t_tl
-\tl_new:N \l_@@_rv_s_tl
-\tl_new:N \l_@@_rv_sum_tl
-\tl_new:N \l_@@_rv_mean_tl
-\tl_new:N \l_@@_rv_msq_tl
-\tl_new:N \l_@@_rv_v_tl
-\tl_new:N \l_@@_rv_med_tl
-\tl_new:N \l_@@_rv_maxp_tl
-\tl_new:N \l_@@_rv_m_tl
-\int_new:N \l_@@_rv_n_int
-\int_new:N \l_@@_rv_auto_int
-\int_new:N \l_@@_rv_m_int
-\bool_new:N \l_@@_rv_neg_bool
-\seq_new:N \l_@@_rv_items_seq
-\seq_new:N \l_@@_rv_match_seq
 \seq_new:N \l_@@_rv_x_seq
 \seq_new:N \l_@@_rv_p_seq
-\seq_new:N \l_@@_rv_cdf_seq
-\seq_new:N \l_@@_rv_mode_seq
-\prop_new:N \l_@@_rv_x_prop
-\prop_new:N \l_@@_rv_p_prop
-\tl_const:Nn \c_@@_rv_zero_tl { { 0 } { 1 } }
-\tl_const:Nn \c_@@_rv_one_tl { { 1 } { 1 } }
-\tl_const:Nn \c_@@_rv_half_tl { { 1 } { 2 } }
-\regex_const:Nn \c_@@_rv_item_regex
-  { \A \s* ( [^/]+? ) \s* / \s* ( .+? ) \s* \Z }
-\regex_const:Nn \c_@@_rv_dec_regex
-  { \A \s* [+\-]? \s* \d+ (?: [.,] \d+ )? \s* \Z }
-\cs_generate_variant:Nn \prop_put:Nnn { NeV }
-\cs_generate_variant:Nn \prop_get:NnN { NeN }
-\cs_generate_variant:Nn \regex_extract_once:NnNTF { NVNTF }
-\cs_generate_variant:Nn \regex_match:NnTF { NVTF }
-\cs_generate_variant:Nn \seq_put_right:Nn { Ne }
-\cs_generate_variant:Nn \seq_set_split:Nnn { NnV }
-\cs_generate_variant:Nn \tc_object_fail:nnn { nVn }
-\cs_generate_variant:Nn \tc_rat_add:nn { VV }
-\cs_generate_variant:Nn \tc_rat_sub:nn { VV }
-\cs_generate_variant:Nn \tc_rat_mul:nn { VV }
-\cs_generate_variant:Nn \tc_rat_cmp:nn { VV }
-\cs_generate_variant:Nn \tc_rat_sign:n { V }
-\cs_generate_variant:Nn \tc_value_read:nnNTF { nVNTF }
-\cs_generate_variant:Nn \tl_trim_spaces:n { e }
-%    \end{macrocode}
-%
-% \subsection{Formatting and arithmetic helpers}
-%
-%    \begin{macrocode}
-\cs_new:Npn \@@_rv_str:n #1
-  { \@@_rv_str_aux:nn #1 }
-\cs_new:Npn \@@_rv_str_aux:nn #1#2
-  { #1 \str_if_eq:nnF {#2} { 1 } { / #2 } }
-\cs_generate_variant:Nn \@@_rv_str:n { V }
-\cs_new:Npn \@@_rv_fl:nn #1#2 { #1 / #2 }
-\cs_new_protected:Npn \@@_rv_get:n #1
-  {
-    \prop_get:NeN \l_@@_rv_x_prop {#1} \l_@@_rv_x_tl
-    \prop_get:NeN \l_@@_rv_p_prop {#1} \l_@@_rv_p_tl
-  }
-\cs_new_protected:Npn \@@_rv_bad:nn #1#2
-  { \tc_object_fail:nnn { bad-input } {#1} {#2} }
-\cs_new_protected:Npn \@@_rv_bad:Vn #1#2
-  { \tc_object_fail:nVn { bad-input } #1 {#2} }
-\cs_new_protected:Npn \@@_rv_add:NNN #1#2#3
-  { \tl_set:Ne #1 { \tc_rat_add:VV #2 #3 } }
-\cs_new_protected:Npn \@@_rv_sub:NNN #1#2#3
-  { \tl_set:Ne #1 { \tc_rat_sub:VV #2 #3 } }
-\cs_new_protected:Npn \@@_rv_mul:NNN #1#2#3
-  { \tl_set:Ne #1 { \tc_rat_mul:VV #2 #3 } }
-\cs_new_protected:Npn \@@_rv_parse_rat:nN #1#2
-  {
-    \tl_set:Ne \l_@@_rv_tmp_tl
-      { \tl_trim_spaces:e { \tl_to_str:n {#1} } }
-    \tc_value_read:nVNTF { rat } \l_@@_rv_tmp_tl #2
-      { }
-      { \@@_rv_bad:Vn \l_@@_rv_tmp_tl { rat } }
-  }
-\cs_generate_variant:Nn \@@_rv_parse_rat:nN { VN, eN }
-\cs_new_protected:Npn \@@_rv_parse_prob:nN #1#2
-  {
-    \@@_rv_parse_rat:nN {#1} #2
-    \tc_object_if_ok:T
-      {
-        \bool_lazy_or:nnT
-          { \int_compare_p:nNn { \tc_rat_sign:V #2 } < { 0 } }
-          {
-            \int_compare_p:nNn
-              { \tc_rat_cmp:VV #2 \c_@@_rv_one_tl } > { 0 }
-          }
-          { \@@_rv_bad:nn {#1} { prob } }
-      }
-  }
-\cs_generate_variant:Nn \@@_rv_parse_prob:nN { VN }
-%    \end{macrocode}
-%
-% \subsection{Parsing dist}
-%
-%    \begin{macrocode}
-\cs_new_protected:Npn \@@_rv_parse_dist:
-  {
-    \int_zero:N \l_@@_rv_n_int
-    \int_zero:N \l_@@_rv_auto_int
-    \tl_set_eq:NN \l_@@_rv_sum_tl \c_@@_rv_zero_tl
-    \prop_clear:N \l_@@_rv_x_prop
-    \prop_clear:N \l_@@_rv_p_prop
-    \seq_set_split:NnV \l_@@_rv_items_seq { , } \l_@@_rv_raw_tl
-    \seq_map_inline:Nn \l_@@_rv_items_seq
-      {
-        \tc_object_if_ok:T
-          {
-            \tl_set:Ne \l_@@_rv_tmp_tl
-              { \tl_trim_spaces:e { \tl_to_str:n {##1} } }
-            \tl_if_empty:NF \l_@@_rv_tmp_tl
-              { \@@_rv_item:V \l_@@_rv_tmp_tl }
-          }
-      }
-    \tc_object_if_ok:T { \@@_rv_check_dist: }
-  }
-\cs_new_protected:Npn \@@_rv_item:n #1
-  {
-    \tl_set:Nn \l_@@_rv_t_tl {#1}
-    \regex_extract_once:NVNTF \c_@@_rv_item_regex
-      \l_@@_rv_t_tl \l_@@_rv_match_seq
-      {
-        \int_incr:N \l_@@_rv_n_int
-        \@@_rv_item_x:e { \seq_item:Nn \l_@@_rv_match_seq { 2 } }
-        \tc_object_if_ok:T
-          { \@@_rv_item_p:e { \seq_item:Nn \l_@@_rv_match_seq { 3 } } }
-      }
-      { \@@_rv_bad:nn {#1} { dist } }
-  }
-\cs_generate_variant:Nn \@@_rv_item:n { V }
-\cs_new_protected:Npn \@@_rv_item_x:n #1
-  {
-    \tl_set:Ne \l_@@_rv_tmp_tl
-      { \tl_trim_spaces:e { \tl_to_str:n {#1} } }
-    \regex_match:NVTF \c_@@_rv_dec_regex \l_@@_rv_tmp_tl
-      {
-        \tc_value_read:nVNTF { rat } \l_@@_rv_tmp_tl \l_@@_rv_x_tl
-          {
-            \prop_put:NeV \l_@@_rv_x_prop
-              { \int_use:N \l_@@_rv_n_int } \l_@@_rv_x_tl
-          }
-          { \@@_rv_bad:Vn \l_@@_rv_tmp_tl { dist } }
-      }
-      { \@@_rv_bad:Vn \l_@@_rv_tmp_tl { dist } }
-  }
-\cs_generate_variant:Nn \@@_rv_item_x:n { e }
-\cs_new_protected:Npn \@@_rv_item_p:n #1
-  {
-    \tl_set:Ne \l_@@_rv_tmp_tl
-      { \tl_trim_spaces:e { \tl_to_str:n {#1} } }
-    \str_if_eq:VnTF \l_@@_rv_tmp_tl { auto }
-      {
-        \int_compare:nNnTF \l_@@_rv_auto_int > { 0 }
-          { \@@_rv_bad:Vn \l_@@_rv_raw_tl { dist } }
-          { \int_set_eq:NN \l_@@_rv_auto_int \l_@@_rv_n_int }
-      }
-      {
-        \@@_rv_parse_prob:VN \l_@@_rv_tmp_tl \l_@@_rv_p_tl
-        \tc_object_if_ok:T
-          {
-            \prop_put:NeV \l_@@_rv_p_prop
-              { \int_use:N \l_@@_rv_n_int } \l_@@_rv_p_tl
-            \@@_rv_add:NNN \l_@@_rv_sum_tl
-              \l_@@_rv_sum_tl \l_@@_rv_p_tl
-          }
-      }
-  }
-\cs_generate_variant:Nn \@@_rv_item_p:n { e }
-\cs_new_protected:Npn \@@_rv_check_dist:
-  {
-    \int_compare:nNnTF \l_@@_rv_n_int = { 0 }
-      { \@@_rv_bad:Vn \l_@@_rv_raw_tl { dist } }
-      {
-        \int_compare:nNnTF \l_@@_rv_auto_int > { 0 }
-          {
-            \@@_rv_sub:NNN \l_@@_rv_t_tl
-              \c_@@_rv_one_tl \l_@@_rv_sum_tl
-            \int_compare:nNnTF
-              { \tc_rat_sign:V \l_@@_rv_t_tl } < { 0 }
-              { \@@_rv_bad:Vn \l_@@_rv_raw_tl { dist } }
-              {
-                \prop_put:NeV \l_@@_rv_p_prop
-                  { \int_use:N \l_@@_rv_auto_int } \l_@@_rv_t_tl
-              }
-          }
-          {
-            \str_if_eq:VnF \l_@@_rv_sum_tl { { 1 } { 1 } }
-              { \@@_rv_bad:Vn \l_@@_rv_raw_tl { dist } }
-          }
-      }
-  }
-%    \end{macrocode}
-%
-% \subsection{Transforms and checks}
-%
-%    \begin{macrocode}
-\cs_new_protected:Npn \@@_rv_linear:
-  {
-    \tc_key_get:nN { linear } \l_@@_rv_tmp_tl
-    \tl_set:Ne \l_@@_rv_tmp_tl
-      { \tl_trim_spaces:e { \tl_to_str:N \l_@@_rv_tmp_tl } }
-    \seq_set_split:NnV \l_@@_rv_items_seq { , } \l_@@_rv_tmp_tl
-    \int_compare:nNnTF { \seq_count:N \l_@@_rv_items_seq } = { 2 }
-      {
-        \@@_rv_parse_rat:eN
-          { \seq_item:Nn \l_@@_rv_items_seq { 1 } } \l_@@_rv_a_tl
-        \tc_object_if_ok:T
-          {
-            \@@_rv_parse_rat:eN
-              { \seq_item:Nn \l_@@_rv_items_seq { 2 } } \l_@@_rv_b_tl
-          }
-        \tc_object_if_ok:T { \@@_rv_linear_apply: }
-      }
-      { \@@_rv_bad:Vn \l_@@_rv_tmp_tl { linear } }
-  }
-\cs_new_protected:Npn \@@_rv_linear_apply:
-  {
-    \str_if_eq:VnTF \l_@@_rv_a_tl { { 0 } { 1 } }
-      {
-        \int_set:Nn \l_@@_rv_n_int { 1 }
-        \prop_clear:N \l_@@_rv_x_prop
-        \prop_clear:N \l_@@_rv_p_prop
-        \prop_put:NeV \l_@@_rv_x_prop { 1 } \l_@@_rv_b_tl
-        \prop_put:NeV \l_@@_rv_p_prop { 1 } \c_@@_rv_one_tl
-      }
-      {
-        \int_step_inline:nn { \l_@@_rv_n_int }
-          {
-            \prop_get:NeN \l_@@_rv_x_prop {##1} \l_@@_rv_x_tl
-            \@@_rv_mul:NNN \l_@@_rv_t_tl
-              \l_@@_rv_a_tl \l_@@_rv_x_tl
-            \@@_rv_add:NNN \l_@@_rv_t_tl
-              \l_@@_rv_t_tl \l_@@_rv_b_tl
-            \prop_put:NeV \l_@@_rv_x_prop {##1} \l_@@_rv_t_tl
-          }
-      }
-  }
-\cs_new_protected:Npn \@@_rv_markov:
-  {
-    \tc_key_get:nN { markov-a } \l_@@_rv_tmp_tl
-    \@@_rv_parse_rat:VN \l_@@_rv_tmp_tl \l_@@_rv_a_tl
-    \tc_object_if_ok:T
-      {
-        \int_compare:nNnF
-          { \tc_rat_sign:V \l_@@_rv_a_tl } > { 0 }
-          { \@@_rv_bad:Vn \l_@@_rv_tmp_tl { markov-a } }
-      }
-    \tc_object_if_ok:T { \@@_rv_markov_check: }
-  }
-\cs_new_protected:Npn \@@_rv_markov_check:
-  {
-    \bool_set_false:N \l_@@_rv_neg_bool
-    \int_step_inline:nn { \l_@@_rv_n_int }
-      {
-        \@@_rv_get:n {##1}
-        \int_compare:nNnT
-          { \tc_rat_sign:V \l_@@_rv_x_tl } < { 0 }
-          {
-            \int_compare:nNnT
-              { \tc_rat_sign:V \l_@@_rv_p_tl } > { 0 }
-              { \bool_set_true:N \l_@@_rv_neg_bool }
-          }
-      }
-    \bool_if:NT \l_@@_rv_neg_bool
-      { \@@_rv_bad:nn { negative-support } { markov-a } }
-  }
-\cs_new_protected:Npn \@@_rv_chebyshev:
-  {
-    \tc_key_get:nN { chebyshev-k } \l_@@_rv_tmp_tl
-    \@@_rv_parse_rat:VN \l_@@_rv_tmp_tl \l_@@_rv_a_tl
-    \tc_object_if_ok:T
-      {
-        \int_compare:nNnF
-          { \tc_rat_sign:V \l_@@_rv_a_tl } > { 0 }
-          { \@@_rv_bad:Vn \l_@@_rv_tmp_tl { chebyshev-k } }
-      }
-    \tc_object_if_ok:T
-      {
-        \str_if_eq:VnT \l_@@_rv_v_tl { { 0 } { 1 } }
-          { \@@_rv_bad:nn { zero-variance } { chebyshev-k } }
-      }
-  }
-\cs_new_protected:Npn \@@_rv_sum:
-  {
-    \tc_key_get:nN { sum } \l_@@_rv_tmp_tl
-    \tl_set:Ne \l_@@_rv_tmp_tl
-      { \tl_trim_spaces:e { \tl_to_str:N \l_@@_rv_tmp_tl } }
-    \tc_value_read:nVNTF { int } \l_@@_rv_tmp_tl \l_@@_rv_m_tl
-      {
-        \int_set:Nn \l_@@_rv_m_int { \l_@@_rv_m_tl }
-        \bool_lazy_or:nnTF
-          { \int_compare_p:nNn \l_@@_rv_m_int < { 1 } }
-          { \int_compare_p:nNn \l_@@_rv_m_int > { 50 } }
-          { \@@_rv_bad:Vn \l_@@_rv_tmp_tl { sum } }
-          { \@@_rv_sum_apply: }
-      }
-      { \@@_rv_bad:Vn \l_@@_rv_tmp_tl { sum } }
-  }
-\cs_new_protected:Npn \@@_rv_sum_apply:
-  {
-    \tl_set:Ne \l_@@_rv_a_tl
-      { { \int_use:N \l_@@_rv_m_int } { 1 } }
-    \@@_rv_mul:NNN \l_@@_rv_mean_tl
-      \l_@@_rv_mean_tl \l_@@_rv_a_tl
-    \@@_rv_mul:NNN \l_@@_rv_v_tl
-      \l_@@_rv_v_tl \l_@@_rv_a_tl
-    \@@_rv_mul:NNN \l_@@_rv_t_tl
-      \l_@@_rv_mean_tl \l_@@_rv_mean_tl
-    \@@_rv_add:NNN \l_@@_rv_msq_tl
-      \l_@@_rv_v_tl \l_@@_rv_t_tl
-  }
-%    \end{macrocode}
-%
-% \subsection{Moments, CDF, median, modes}
-%
-%    \begin{macrocode}
-\cs_new_protected:Npn \@@_rv_moments:
-  {
-    \tl_set_eq:NN \l_@@_rv_mean_tl \c_@@_rv_zero_tl
-    \tl_set_eq:NN \l_@@_rv_msq_tl \c_@@_rv_zero_tl
-    \int_step_inline:nn { \l_@@_rv_n_int }
-      {
-        \@@_rv_get:n {##1}
-        \@@_rv_mul:NNN \l_@@_rv_t_tl
-          \l_@@_rv_x_tl \l_@@_rv_p_tl
-        \@@_rv_add:NNN \l_@@_rv_mean_tl
-          \l_@@_rv_mean_tl \l_@@_rv_t_tl
-        \@@_rv_mul:NNN \l_@@_rv_t_tl
-          \l_@@_rv_t_tl \l_@@_rv_x_tl
-        \@@_rv_add:NNN \l_@@_rv_msq_tl
-          \l_@@_rv_msq_tl \l_@@_rv_t_tl
-      }
-    \@@_rv_mul:NNN \l_@@_rv_t_tl
-      \l_@@_rv_mean_tl \l_@@_rv_mean_tl
-    \@@_rv_sub:NNN \l_@@_rv_v_tl
-      \l_@@_rv_msq_tl \l_@@_rv_t_tl
-  }
-\cs_new_protected:Npn \@@_rv_cdf_and_lists:
-  {
-    \seq_clear:N \l_@@_rv_x_seq
-    \seq_clear:N \l_@@_rv_p_seq
-    \seq_clear:N \l_@@_rv_cdf_seq
-    \seq_clear:N \l_@@_rv_mode_seq
-    \tl_clear:N \l_@@_rv_med_tl
-    \tl_set_eq:NN \l_@@_rv_maxp_tl \c_@@_rv_zero_tl
-    \int_step_inline:nn { \l_@@_rv_n_int }
-      { \@@_rv_row_stats:n {##1} }
-    \int_step_inline:nn { \l_@@_rv_n_int }
-      {
-        \@@_rv_get:n {##1}
-        \int_compare:nNnT
-          { \tc_rat_cmp:VV \l_@@_rv_p_tl \l_@@_rv_maxp_tl } = { 0 }
-          {
-            \seq_put_right:Ne \l_@@_rv_mode_seq
-              { \@@_rv_str:V \l_@@_rv_x_tl }
-          }
-      }
-  }
-\cs_new_protected:Npn \@@_rv_row_stats:n #1
-  {
-    \@@_rv_get:n {#1}
-    \seq_put_right:Ne \l_@@_rv_x_seq { \@@_rv_str:V \l_@@_rv_x_tl }
-    \seq_put_right:Ne \l_@@_rv_p_seq { \@@_rv_str:V \l_@@_rv_p_tl }
-    \int_compare:nNnT
-      { \tc_rat_cmp:VV \l_@@_rv_p_tl \l_@@_rv_maxp_tl } > { 0 }
-      { \tl_set_eq:NN \l_@@_rv_maxp_tl \l_@@_rv_p_tl }
-    \tl_set_eq:NN \l_@@_rv_a_tl \l_@@_rv_x_tl
-    \tl_set_eq:NN \l_@@_rv_s_tl \c_@@_rv_zero_tl
-    \int_step_inline:nn { \l_@@_rv_n_int }
-      {
-        \@@_rv_get:n {##1}
-        \int_compare:nNnF
-          { \tc_rat_cmp:VV \l_@@_rv_x_tl \l_@@_rv_a_tl } > { 0 }
-          {
-            \@@_rv_add:NNN \l_@@_rv_s_tl
-              \l_@@_rv_s_tl \l_@@_rv_p_tl
-          }
-      }
-    \seq_put_right:Ne \l_@@_rv_cdf_seq { \@@_rv_str:V \l_@@_rv_s_tl }
-    \int_compare:nNnT
-      { \tc_rat_cmp:VV \l_@@_rv_s_tl \c_@@_rv_half_tl } > { 0 }
-      { \@@_rv_update_med: }
-  }
-\cs_new_protected:Npn \@@_rv_update_med:
-  {
-    \bool_lazy_or:nnT
-      { \tl_if_empty_p:N \l_@@_rv_med_tl }
-      {
-        \int_compare_p:nNn
-          { \tc_rat_cmp:VV \l_@@_rv_a_tl \l_@@_rv_med_tl } < { 0 }
-      }
-      { \tl_set_eq:NN \l_@@_rv_med_tl \l_@@_rv_a_tl }
-  }
-\cs_new_protected:Npn \@@_rv_store_all:
-  {
-    \tc_object_put:ne { n } { \int_use:N \l_@@_rv_n_int }
-    \tc_object_put:ne { x } { \seq_use:Nn \l_@@_rv_x_seq { ,~ } }
-    \tc_object_put:ne { p } { \seq_use:Nn \l_@@_rv_p_seq { ,~ } }
-    \tc_object_put:ne { cdf } { \seq_use:Nn \l_@@_rv_cdf_seq { ,~ } }
-    \tc_object_put:nV { mean } \l_@@_rv_mean_tl
-    \tc_object_put:nV { mean-square } \l_@@_rv_msq_tl
-    \tc_object_put:nV { variance } \l_@@_rv_v_tl
-    \str_if_eq:VnTF \l_@@_rv_v_tl { { 0 } { 1 } }
-      { \tc_object_put:nn { sd } { 0 } }
-      {
-        \tc_object_put:ne { sd }
-          {
-            \fp_eval:n
-              {
-                sqrt ( \exp_last_unbraced:NV
-                  \@@_rv_fl:nn \l_@@_rv_v_tl )
-              }
-          }
-      }
-    \tc_object_put:nV { median } \l_@@_rv_med_tl
-    \tc_object_put:ne { modes }
-      { \seq_use:Nn \l_@@_rv_mode_seq { ,~ } }
-  }
-%    \end{macrocode}
-%
-% \subsection{Transaction callbacks}
-%
-%    \begin{macrocode}
-\cs_new_protected:Npn \fastprob_rv_define:
-  {
-    \tc_key_get:nN { dist } \l_@@_rv_raw_tl
-    \tl_set:Ne \l_@@_rv_raw_tl
-      { \tl_trim_spaces:e { \tl_to_str:N \l_@@_rv_raw_tl } }
-    \tl_if_empty:NTF \l_@@_rv_raw_tl
-      { \@@_rv_bad:nn { } { dist } }
-      { \tc_object_put:nV { dist } \l_@@_rv_raw_tl }
-    \tc_key_if_given:nTF { var }
-      {
-        \tc_key_get:nN { var } \l_@@_rv_var_tl
-        \tc_object_put:nV { var } \l_@@_rv_var_tl
-      }
-      { \tc_object_put:nn { var } { X } }
-  }
+\seq_new:N \l_@@_rv_u_seq
+\seq_new:N \l_@@_rv_v_seq
+\seq_new:N \l_@@_rv_seq
+\tl_new:N \l_@@_rv_tl
+\tl_new:N \l_@@_rv_a_tl
+\tl_new:N \l_@@_rv_b_tl
+\int_new:N \l_@@_rv_int
+\cs_new_protected:Npn \fastprob_rv_define: { \tc_object_copy: }
 \cs_new_protected:Npn \fastprob_rv_solve:
   {
-    \tl_set:Ne \l_@@_rv_raw_tl { \tc_object_item:n { dist } }
-    \tl_set:Ne \l_@@_rv_raw_tl
-      { \tl_trim_spaces:e { \tl_to_str:N \l_@@_rv_raw_tl } }
-    \@@_rv_parse_dist:
+    \@@_start:
+    \seq_clear:N \l_@@_dc_x_seq
+    \seq_clear:N \l_@@_dc_p_seq
+    \str_case_e:nn { \tc_object_form: }
+      {
+        { table } { \@@_rv_read:n { probabilities } }
+        { cumulative } { \@@_rv_read:n { cumulative } }
+        { linear } { \@@_rv_linear: }
+        { sum } { \@@_rv_copies: }
+        { add } { \@@_rv_summands: }
+      }
+    \tc_object_if_ok:T { \@@_rv_store: }
+    \tc_object_if_ok:T { \@@_rv_bounds: }
+    \tc_object_if_ok:T { \@@_rv_ask: }
+  }
+%    \end{macrocode}
+%
+% \subsection{The table}
+%
+%    \begin{macrocode}
+% Either |{1: 1/4, 2: 3/4}|, or a row of values and a row of
+% probabilities.
+\cs_new_protected:Npn \@@_rv_read:n #1
+  {
+    \tc_item_get:nN {#1} \l_@@_text_tl
+    \tc_item_split:VnN \l_@@_text_tl { ; } \l_@@_rv_seq
+    \int_compare:nNnTF { \seq_count:N \l_@@_rv_seq } = { 2 }
+      {
+        \tc_item_list_text:eN { \seq_item:Nn \l_@@_rv_seq { 1 } }
+          \l_@@_rv_x_seq
+        \tc_item_list_text:eN { \seq_item:Nn \l_@@_rv_seq { 2 } }
+          \l_@@_rv_p_seq
+        \int_compare:nNnF { \seq_count:N \l_@@_rv_x_seq }
+          = { \seq_count:N \l_@@_rv_p_seq }
+          { \tc_object_bad:en { \seq_item:Nn \l_@@_rv_seq { 2 } } {#1} }
+      }
+      { \@@_pairs:nNN {#1} \l_@@_rv_x_seq \l_@@_rv_p_seq }
+    \str_if_eq:nnTF {#1} { cumulative }
+      { \@@_rv_steps: }
+      {
+        \tc_object_if_ok:T { \@@_system:Nn \l_@@_rv_p_seq { probabilities } }
+      }
     \tc_object_if_ok:T
-      { \tc_key_if_given:nT { linear } { \@@_rv_linear: } }
+      {
+        \seq_map_indexed_inline:Nn \l_@@_rv_x_seq
+          {
+            \tc_x_read_number:nnN {##2} {#1} \l_@@_rv_tl
+            \tc_object_if_ok:T
+              {
+                \@@_rv_put:ee \l_@@_rv_tl
+                  { \seq_item:Nn \l_@@_rv_p_seq {##1} }
+              }
+          }
+      }
+  }
+% The sums must not fall, and the last one is 1.
+\cs_new_protected:Npn \@@_rv_steps:
+  {
+    \seq_clear:N \l_@@_rv_seq
+    \tl_set_eq:NN \l_@@_rv_a_tl \c_@@_zero_tl
+    \seq_map_inline:Nn \l_@@_rv_p_seq
+      {
+        \@@_prob:nnN {##1} { cumulative } \l_@@_rv_b_tl
+        \tl_set:Ne \l_@@_rv_tl { \tc_x_sub:nn \l_@@_rv_b_tl \l_@@_rv_a_tl }
+        \int_compare:nNnT { \tc_x_sign:V \l_@@_rv_tl } < { 0 }
+          { \tc_object_bad:nn {##1} { cumulative } }
+        \seq_put_right:NV \l_@@_rv_seq \l_@@_rv_tl
+        \tl_set_eq:NN \l_@@_rv_a_tl \l_@@_rv_b_tl
+      }
+    \@@_if_zero:eF { \@@_minus:n \l_@@_rv_a_tl }
+      { \tc_object_bad:en { \tc_x_show:V \l_@@_rv_a_tl } { cumulative } }
+    \seq_set_eq:NN \l_@@_rv_p_seq \l_@@_rv_seq
+  }
+% One value more. The values stay in order, and a value that is there
+% already gets the sum.
+\cs_new_protected:Npn \@@_rv_put:nn #1#2
+  {
+    \seq_clear:N \l_@@_rv_u_seq
+    \seq_clear:N \l_@@_rv_v_seq
+    \int_zero:N \l_@@_rv_int
+    \seq_map_indexed_inline:Nn \l_@@_dc_x_seq
+      {
+        \int_compare:nNnT \l_@@_rv_int = { 0 }
+          {
+            \fp_compare:nNnF { \tc_x_fp:n {##2} } < { \tc_x_fp:n {#1} }
+              {
+                \int_set:Nn \l_@@_rv_int
+                  {
+                    \@@_if_zero:eTF { \tc_x_sub:nn {##2} {#1} } { ##1 } { -1 }
+                  }
+                \int_compare:nNnT \l_@@_rv_int < { 0 }
+                  {
+                    \seq_put_right:Nn \l_@@_rv_u_seq {#1}
+                    \seq_put_right:Nn \l_@@_rv_v_seq {#2}
+                  }
+              }
+          }
+        \seq_put_right:Nn \l_@@_rv_u_seq {##2}
+        \seq_put_right:Ne \l_@@_rv_v_seq
+          {
+            \int_compare:nNnTF \l_@@_rv_int = {##1}
+              { \tc_x_add:nn { \seq_item:Nn \l_@@_dc_p_seq {##1} } {#2} }
+              { \seq_item:Nn \l_@@_dc_p_seq {##1} }
+          }
+      }
+    \int_compare:nNnT \l_@@_rv_int = { 0 }
+      {
+        \seq_put_right:Nn \l_@@_rv_u_seq {#1}
+        \seq_put_right:Nn \l_@@_rv_v_seq {#2}
+      }
+    \seq_set_eq:NN \l_@@_dc_x_seq \l_@@_rv_u_seq
+    \seq_set_eq:NN \l_@@_dc_p_seq \l_@@_rv_v_seq
+  }
+\cs_generate_variant:Nn \@@_rv_put:nn { ee }
+%    \end{macrocode}
+%
+% \subsection{New variables from old ones}
+%
+%    \begin{macrocode}
+% The values and the probabilities of the object in |source_tl|.
+\cs_new_protected:Npn \@@_rv_source:
+  {
+    \str_if_eq:eeTF { \tc_source_item:n { type } } { Distribution }
+      { \tc_source_check:Vn \l_tc_source_tl { Distribution } }
+      { \tc_source_check:Vn \l_tc_source_tl { RV } }
     \tc_object_if_ok:T
-      { \tc_key_if_given:nT { markov-a } { \@@_rv_markov: } }
-    \tc_object_if_ok:T { \@@_rv_moments: }
+      {
+        \tc_source_take:nN { _values } \l_@@_rv_x_seq
+        \tc_source_take:nN { _probs } \l_@@_rv_p_seq
+        \str_if_eq:eeT { \tc_source_item:n { _decimal } } { true }
+          { \bool_set_true:N \l_tc_x_decimal_bool }
+        \@@_if_zero:eF
+          { \tc_x_sub:nn \c_@@_one_tl { \@@_rv_mass: } }
+          { \tc_object_bad:Vn \l_tc_source_tl { of } }
+      }
+  }
+\cs_new:Npn \@@_rv_mass:
+  {
+    {x}
+    {
+      \fp_eval:n { 0 \seq_map_function:NN \l_@@_rv_p_seq \@@_rv_mass:n }
+    }
+    { }
+  }
+\cs_new:Npn \@@_rv_mass:n #1 { + ( \tc_x_fp:n {#1} ) }
+\regex_const:Nn \c_@@_rv_linear_regex
+  {
+    \A \s* ([^A-Za-z]*?) \s* \*? \s* [A-Za-z] \w* \s*
+    (?: ([\+\-]) \s* (.+) )? \Z
+  }
+% |2x + 1|, or the two numbers |2, 1|.
+\cs_new_protected:Npn \@@_rv_linear:
+  {
+    \tc_item_get:nN { of } \l_tc_source_tl
+    \@@_rv_source:
+    \tc_item_get:nN { linear } \l_@@_text_tl
+    \regex_extract_once:NVNTF \c_@@_rv_linear_regex \l_@@_text_tl \l_@@_rv_seq
+      {
+        \tl_set:Ne \l_@@_rv_a_tl { \seq_item:Nn \l_@@_rv_seq { 2 } }
+        \str_case:VnT \l_@@_rv_a_tl { { } { } { + } { } { - } { } }
+          { \tl_put_right:Nn \l_@@_rv_a_tl { 1 } }
+        \tl_set:Ne \l_@@_rv_b_tl
+          {
+            \tl_if_empty:eTF { \seq_item:Nn \l_@@_rv_seq { 4 } } { 0 }
+              {
+                \seq_item:Nn \l_@@_rv_seq { 3 }
+                \seq_item:Nn \l_@@_rv_seq { 4 }
+              }
+          }
+      }
+      {
+        \tc_item_split:VnN \l_@@_text_tl { , } \l_@@_rv_seq
+        \int_compare:nNnF { \seq_count:N \l_@@_rv_seq } = { 2 }
+          { \tc_object_bad:Vn \l_@@_text_tl { linear } }
+        \tl_set:Ne \l_@@_rv_a_tl { \seq_item:Nn \l_@@_rv_seq { 1 } }
+        \tl_set:Ne \l_@@_rv_b_tl { \seq_item:Nn \l_@@_rv_seq { 2 } }
+      }
     \tc_object_if_ok:T
-      { \tc_key_if_given:nT { chebyshev-k } { \@@_rv_chebyshev: } }
-    \tc_object_if_ok:T { \@@_rv_cdf_and_lists: }
+      {
+        \tc_x_read_number:VnN \l_@@_rv_a_tl { linear } \l_@@_rv_a_tl
+        \tc_x_read_number:VnN \l_@@_rv_b_tl { linear } \l_@@_rv_b_tl
+      }
     \tc_object_if_ok:T
-      { \tc_key_if_given:nT { sum } { \@@_rv_sum: } }
-    \tc_object_if_ok:T { \@@_rv_store_all: }
+      {
+        \seq_map_indexed_inline:Nn \l_@@_rv_x_seq
+          {
+            \@@_rv_put:ee
+              {
+                \tc_x_add:nn { \tc_x_mul:nn \l_@@_rv_a_tl {##2} } \l_@@_rv_b_tl
+              }
+              { \seq_item:Nn \l_@@_rv_p_seq {##1} }
+          }
+      }
+  }
+\cs_generate_variant:Nn \tl_if_empty:nTF { e }
+\cs_generate_variant:Nn \str_case:nnT { V }
+% The sum of independent copies.
+\cs_new_protected:Npn \@@_rv_copies:
+  {
+    \tc_item_get:nN { of } \l_tc_source_tl
+    \@@_whole:nnnN { copies } { 1 } { 20 } \l_@@_auto_int
+    \tc_object_if_ok:T { \@@_rv_source: }
+    \tc_object_if_ok:T
+      {
+        \@@_rv_put:VV \c_@@_zero_tl \c_@@_one_tl
+        \prg_replicate:nn \l_@@_auto_int { \@@_rv_convolve: }
+      }
+  }
+\cs_generate_variant:Nn \@@_rv_put:nn { VV }
+\cs_new_protected:Npn \@@_rv_summands:
+  {
+    \tc_item_list:nN { summands } \l_@@_part_seq
+    \int_compare:nNnT { \seq_count:N \l_@@_part_seq } < { 2 }
+      {
+        \tc_object_bad:en { \seq_use:Nn \l_@@_part_seq { , ~ } } { summands }
+      }
+    \@@_rv_put:VV \c_@@_zero_tl \c_@@_one_tl
+    \seq_map_inline:Nn \l_@@_part_seq
+      {
+        \tl_set:Nn \l_tc_source_tl {##1}
+        \tc_object_if_ok:T { \@@_rv_source: }
+        \tc_object_if_ok:T { \@@_rv_convolve: }
+      }
+  }
+% Adds the independent variable |rv_x|, |rv_p| to the list. More than 400
+% values would take too long.
+\seq_new:N \l_@@_rv_old_seq
+\seq_new:N \l_@@_rv_mass_seq
+\cs_new_protected:Npn \@@_rv_convolve:
+  {
+    \seq_set_eq:NN \l_@@_rv_old_seq \l_@@_dc_x_seq
+    \seq_set_eq:NN \l_@@_rv_mass_seq \l_@@_dc_p_seq
+    \seq_clear:N \l_@@_dc_x_seq
+    \seq_clear:N \l_@@_dc_p_seq
+    \int_compare:nNnF { \seq_count:N \l_@@_rv_old_seq } < { 400 }
+      {
+        \tc_object_bad:en { \seq_count:N \l_@@_rv_old_seq } { copies }
+      }
+    \tc_object_if_ok:T
+      {
+        \seq_map_indexed_inline:Nn \l_@@_rv_old_seq
+          {
+            \seq_map_indexed_inline:Nn \l_@@_rv_x_seq
+              {
+                \@@_rv_put:ee { \tc_x_add:nn {##2} {####2} }
+                  {
+                    \tc_x_mul:nn { \seq_item:Nn \l_@@_rv_mass_seq {##1} }
+                      { \seq_item:Nn \l_@@_rv_p_seq {####1} }
+                  }
+              }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{The results}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_rv_store:
+  {
+    \@@_dc_cumulate:
+    \@@_dc_keep:
+    \tc_object_put:ne { n } { \seq_count:N \l_@@_dc_x_seq }
+    \tc_x_put_seq:nN { x } \l_@@_dc_x_seq
+    \tc_x_put_seq:nN { p } \l_@@_dc_p_seq
+    \tc_x_put_seq:nN { cdf } \l_@@_dc_c_seq
+    \@@_dc_moments:
+    \@@_dc_put_moments:
+    \@@_dc_median:
+    \@@_dc_modes:
+    \tc_x_put_seq:nN { modes } \l_@@_dc_seq
+  }
+% Markov: P(X >= a) <= E/a, for values that are not negative. Chebyshev:
+% P(|X - E| >= k sd) <= 1/k^2.
+\cs_new_protected:Npn \@@_rv_bounds:
+  {
+    \tc_x_put_none:n { markov-bound , chebyshev-bound }
+    \tc_key_if_given:nT { markov-a }
+      {
+        \@@_rv_positive:n { markov-a }
+        \int_compare:nNnT
+          { \tc_x_sign:e { \seq_item:Nn \l_@@_dc_x_seq { 1 } } } < { 0 }
+          {
+            \tc_object_bad:en
+              { \tc_x_show:e { \seq_item:Nn \l_@@_dc_x_seq { 1 } } }
+              { markov-a }
+          }
+        \tc_object_if_ok:T
+          {
+            \@@_rv_bound:nn { markov-bound }
+              { \tc_x_div:nn \l_@@_dc_mean_tl \l_@@_rv_a_tl }
+          }
+      }
+    \tc_key_if_given:nT { chebyshev-k }
+      {
+        \@@_rv_positive:n { chebyshev-k }
+        \tc_object_if_ok:T
+          {
+            \@@_rv_bound:nn { chebyshev-bound }
+              {
+                \tc_x_div:nn \c_@@_one_tl
+                  { \tc_x_mul:nn \l_@@_rv_a_tl \l_@@_rv_a_tl }
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_rv_positive:n #1
+  {
+    \@@_text:nN {#1} \l_@@_text_tl
+    \tc_x_quiet:n { \tc_x_read_number:VnN \l_@@_text_tl {#1} \l_@@_rv_a_tl }
+    \tc_object_if_ok:T
+      {
+        \int_compare:nNnF { \tc_x_sign:V \l_@@_rv_a_tl } = { 1 }
+          { \tc_object_bad:Vn \l_@@_text_tl {#1} }
+      }
+  }
+% A bound over one says no more than one.
+\cs_new_protected:Npn \@@_rv_bound:nn #1#2
+  {
+    \tl_set:Ne \l_@@_rv_tl {#2}
+    \int_compare:nNnT { \tc_x_sign:e { \@@_minus:n \l_@@_rv_tl } } < { 0 }
+      { \tl_set_eq:NN \l_@@_rv_tl \c_@@_one_tl }
+    \tc_x_put:nn {#1} { \l_@@_rv_tl }
+  }
+\cs_new_protected:Npn \@@_rv_ask:
+  {
+    \tc_x_put_none:n { pmf-at , cdf-at , sf-at , query-prob }
+    \@@_dc_letter:
+    \tc_key_if_given:nT { at }
+      {
+        \@@_text:nN { at } \l_@@_text_tl
+        \tc_x_quiet:n
+          { \tc_x_read_number:VnN \l_@@_text_tl { at } \l_@@_rv_tl }
+        \tc_object_if_ok:T
+          { \exp_args:Ne \@@_dc_at:n { \tc_x_fp:V \l_@@_rv_tl } }
+      }
+    \tc_key_if_given:nT { query } { \@@_dc_query: }
   }
 %</code>
 %    \end{macrocode}

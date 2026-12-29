@@ -1,0 +1,55 @@
+% T1: SampleSpace draw; messages raised here: not-solved
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage[draw]{fastprob}
+\ExplSyntaxOn
+\tc_draw_trace:n { on }
+\ExplSyntaxOff
+\ProbSetup{ locale = en }
+\begin{document}
+\START
+\ProbSolveSampleSpace{
+  id = d1,
+  row-labels = {1, 2, 3, 4, 5, 6}, col-labels = {1, 2, 3, 4, 5, 6},
+  event = {x + y >= 10}
+}
+\ProbSolveSampleSpace{
+  id = d2,
+  row-labels = {H, T}, col-labels = {H, T}, event = {x = H or y = H}
+}
+\ProbSolveSampleSpace{
+  id = d3,
+  row-labels = {1, 2}, col-labels = {1, 2, 3}
+}
+\TEST{samplespace-draw-views}{
+  \par
+  \ProbDrawSampleSpace{ id = d1 }
+  \par
+  \ProbDrawSampleSpace{ id = d1, view = sum }
+  \par
+  \ProbDrawSampleSpace{ id = d2, view = symbol }
+  \par
+  \ProbDrawSampleSpace{ id = d3, view = dot }
+  \par
+}
+\TEST{samplespace-draw-show}{
+  \par
+  \ProbDrawSampleSpace{ id = d1, show = count }
+  \par
+  \ProbDrawSampleSpace{ id = d1, view = sum, show = none }
+  \par
+}
+\TEST{samplespace-draw-not-solved}{
+  \ProbSetup{ on-error = warning }
+  \ProbDefineSampleSpace{
+    id = n1,
+    row-labels = {1, 2, 3, 4, 5, 6}, col-labels = {1, 2, 3, 4, 5, 6},
+    event = {x + y >= 10}
+  }
+  \ProbDrawSampleSpace{ id = n1 }
+}
+\END

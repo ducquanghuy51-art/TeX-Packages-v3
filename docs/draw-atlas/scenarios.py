@@ -297,43 +297,60 @@ SC["fastprob", "Prob", "Newton"] = [
     ("(2x-3)^5, hệ số đổi dấu", "expr={(2*x-3)^5}", [B(32, -240, 720, -1080, 810, -243)]),
     ("(x^2-1/x)^6", "expr={(x^2 - 1/x)^6}", [B(1, -6, 15, -20, 15, -6, 1)]),
     ("(3x+2y)^4", "expr={(3*x + 2*y)^4}", [B(81, 216, 216, 96, 16)]),
-    ("(x+1)^8, đối xứng", "expr={(x+1)^8}", [B(*[comb(8, k) for k in range(9)])])]
+    ("(x+1)^8, đối xứng", "expr={(x+1)^8}", [B(*[comb(8, k) for k in range(9)])]),
+    ("Tam giác Pascal tới hàng 6", "expr={(x+1)^6}", [N(*range(1, 7), 10, 15, 20)], "view = pascal, highlight = 6")]
 SC["fastprob", "Prob", "Classical"] = [
     (f"{a} thuận lợi trên {n}", f"favorable={{{a}}}, omega={{{n}}}", [W(a, n - a), T("A")]) for a, n in [(15, 42), (3, 10), (11, 12), (1, 6)]]
 SC["fastprob", "Prob", "Urn"] = [
-    ("Không hoàn lại, đúng 2 đỏ: 5/14", "items={red:4, blue:3, green:2}, draw=3, event={red=2}", [W(5, 9)]),
-    ("Có hoàn lại, đúng 2 đỏ: 80/243", "items={red:4, blue:3, green:2}, draw=3, replace=true, event={red=2}", [W(80, 163)]),
-    ("Có thứ tự, đúng 1 đỏ: 10/21", "items={red:4, blue:3, green:2}, draw=3, ordered=true, event={red=1}", [W(10, 11)]),
-    ("Hai màu cân bằng: 5/9", "items={red:5, blue:5}, draw=2, event={red=1}", [W(5, 4)])]
+    ("Không hoàn lại, đúng 2 đỏ: 5/14", "items={red: 4, blue: 3, green: 2}, draws=3, event={red = 2}", [W(5, 9)]),
+    ("Có hoàn lại, đúng 2 đỏ: 80/243", "items={red: 4, blue: 3, green: 2}, draws=3, replace=true, event={red = 2}", [W(80, 163)]),
+    ("Có thứ tự, đúng 1 đỏ: 10/21", "items={red: 4, blue: 3, green: 2}, draws=3, ordered=true, event={red = 1}", [W(10, 11)]),
+    ("Hai màu cân bằng: 5/9", "items={red: 5, blue: 5}, draws=2, event={red = 1}", [W(5, 4)])]
+_die = "{1, 2, 3, 4, 5, 6}"
+SC["fastprob", "Prob", "SampleSpace"] = [
+    ("Hai xúc xắc, tổng từ 10", f"row-labels={_die}, col-labels={_die}, event={{x + y >= 10}}", [T("(4, 6)", "(4,6)", "4,6"), T("(6, 6)", "(6,6)", "6,6")]),
+    ("Hai xúc xắc, ghi tổng", f"row-labels={_die}, col-labels={_die}, event={{x + y = 7}}", [N(*range(2, 13))], "view = sum"),
+    ("Tung hai đồng xu", "row-labels={S, N}, col-labels={S, N}, event={x = S or y = S}", [T("S"), T("N")], "view = symbol"),
+    ("Hai xúc xắc, đếm số ô thuận lợi", f"row-labels={_die}, col-labels={_die}, event={{x = y}}", [N(6, 36)], "show = count")]
 SC["fastprob", "Prob", "IncExc"] = [
-    ("Ba tập, ngoài hợp còn 15", "sets={A:45, B:38, C:30, A&B:14, A&C:10, B&C:8, A&B&C:4}, universe=100", [venn(100, 45, 38, 30, 14, 10, 8, 4)]),
-    ("Hai tập, ngoài hợp còn 37", "sets={A:40, B:35, A&B:12}, universe=100", [venn(100, 40, 35, None, 12)]),
-    ("Ba tập phủ kín vũ trụ", "sets={A:60, B:50, C:40, A&B:25, A&C:20, B&C:15, A&B&C:10}, universe=100", [venn(100, 60, 50, 40, 25, 20, 15, 10)]),
-    ("Hai tập rời nhau", "sets={A:30, B:20, A&B:0}, universe=60", [venn(60, 30, 20)])]
+    ("Ba tập, ngoài hợp còn 15", "counts={A: 45, B: 38, C: 30, A&B: 14, A&C: 10, B&C: 8, A&B&C: 4}, universe=100", [venn(100, 45, 38, 30, 14, 10, 8, 4)]),
+    ("Hai tập, ngoài hợp còn 37", "counts={A: 40, B: 35, A&B: 12}, universe=100", [venn(100, 40, 35, None, 12)]),
+    ("Ba tập phủ kín vũ trụ", "counts={A: 60, B: 50, C: 40, A&B: 25, A&C: 20, B&C: 15, A&B&C: 10}, universe=100", [venn(100, 60, 50, 40, 25, 20, 15, 10)]),
+    ("Hai tập rời nhau, tô phần hợp", "counts={A: 30, B: 20, A&B: 0}, universe=60", [venn(60, 30, 20)], "highlight = {A or B}")]
 SC["fastprob", "Prob", "Events"] = [
-    ("Ba biến cố độc lập 1/2; 2/5; 1/4", "count=3, names={A, B, C}, event-probs={A:1/2, B:2/5, C:1/4}, independent=true", [indep(Q(1, 2), Q(2, 5), Q(1, 4))]),
-    ("Hai biến cố xung khắc", "event-probs={A:2/5, B:1/4}, mutually-exclusive=true", [venn(1, Q(2, 5), Q(1, 4))]),
-    ("Biết P(AB)=1/10", "event-probs={A:1/3, B:1/2, A&B:1/10}", [venn(1, Q(1, 3), Q(1, 2), None, Q(1, 10))]),
-    ("Hai biến cố độc lập 3/4; 2/3", "count=2, names={A, B}, event-probs={A:3/4, B:2/3}, independent=true", [indep(Q(3, 4), Q(2, 3))])]
-def _tr(cap, br, ch, ask):
+    ("Ba biến cố độc lập 1/2; 2/5; 1/4", "probabilities={A: 1/2, B: 2/5, C: 1/4}, independent=true", [indep(Q(1, 2), Q(2, 5), Q(1, 4))]),
+    ("Hai biến cố xung khắc", "probabilities={A: 2/5, B: 1/4}, exclusive=true", [venn(1, Q(2, 5), Q(1, 4))]),
+    ("Biết P(AB)=1/10, tô A mà không B", "probabilities={A: 1/3, B: 1/2, A&B: 1/10}, query={A and not B}", [venn(1, Q(1, 3), Q(1, 2), None, Q(1, 10))]),
+    ("Hai biến cố độc lập 3/4; 2/3", "probabilities={A: 3/4, B: 2/3}, independent=true", [indep(Q(3, 4), Q(2, 3))])]
+def _tr(cap, br, ch, ask, *draw):
     names = {b.split("/")[0] for b in br.split()} | {c.split("/")[1] for c in ch.split()}
     nums = [b.split("/")[1] for b in br.split()] + [c.split("/")[2] for c in ch.split()]
-    return (cap, f"branches={{{', '.join(br.split())}}}, children={{{', '.join(ch.split())}}}, {ask}", [("tree", br.split(), ch.split()), *[T(n) for n in sorted(names)], N(*nums)])
+    pair = lambda s: ", ".join(": ".join(x.rsplit("/", 1)) for x in s.split())
+    return (cap, f"branches={{{pair(br)}}}, children={{{pair(ch)}}}, {ask}", [("tree", br.split(), ch.split()), *[T(n) for n in sorted(names)], N(*nums)], *draw)
 SC["fastprob", "Prob", "Tree"] = [
-    _tr("Bayes ba nguồn, phế phẩm D", "A/0.5 B/0.3 C/0.2", "A/D/0.02 A/G/0.98 B/D/0.05 B/G/0.95 C/D/0.1 C/G/0.9", "ask=bayes, hypothesis=C, evidence=D"),
-    _tr("Xác suất toàn phần, hai nhánh", "X/0.7 Y/0.3", "X/U/0.4 X/V/0.6 Y/U/0.8 Y/V/0.2", "ask=total, event=U"),
-    _tr("Bayes ba nhánh S và F", "M/0.2 N/0.5 P/0.3", "M/S/0.9 M/F/0.1 N/S/0.6 N/F/0.4 P/S/0.3 P/F/0.7", "ask=bayes, hypothesis=M, evidence=S"),
-    _tr("Nhánh lệch: bệnh hiếm và xét nghiệm", "D/0.01 H/0.99", "D/T/0.95 D/K/0.05 H/T/0.1 H/K/0.9", "ask=bayes, hypothesis=D, evidence=T")]
+    _tr("Bayes ba nguồn, phế phẩm D", "A/0.5 B/0.3 C/0.2", "A/D/0.02 A/G/0.98 B/D/0.05 B/G/0.95 C/D/0.1 C/G/0.9", "hypothesis=C, evidence=D"),
+    _tr("Xác suất toàn phần, hai nhánh", "X/0.7 Y/0.3", "X/U/0.4 X/V/0.6 Y/U/0.8 Y/V/0.2", "event=U"),
+    _tr("Bayes ba nhánh S và F", "M/0.2 N/0.5 P/0.3", "M/S/0.9 M/F/0.1 N/S/0.6 N/F/0.4 P/S/0.3 P/F/0.7", "hypothesis=M, evidence=S"),
+    _tr("Nhánh lệch: bệnh hiếm và xét nghiệm", "D/0.01 H/0.99", "D/T/0.95 D/K/0.05 H/T/0.1 H/K/0.9", "hypothesis=D, evidence=T"),
+    ("Bảng các nhánh, xác suất tích", "branches={A: 1/2, B: 1/2}, children={A/X: 1/3, A/Y: 2/3, B/X: 1/4, B/Y: 3/4}, event=X", [T("X"), T("Y"), N(1 / 6, 1 / 8)], "view = table")]
+SC["fastprob", "Prob", "Table"] = [
+    ("Bảng 2 x 2 có tổng 40; 160; 50; 150; 200", "counts={38, 2; 12, 148}, row-labels={Benh, Khoe}, col-labels={Duong, Am}", [N(38, 2, 12, 148, 40, 160, 50, 150, 200), T("Benh"), T("Am")]),
+    ("Bảng 2 x 3 không đặt tên", "counts={8, 5, 2; 3, 9, 6}", [N(8, 5, 2, 15, 18, 33)]),
+    ("Bảng đọc thành cây theo hàng", "counts={10, 30; 30, 30}, row-labels={M, F}, col-labels={X, Y}", [T("M"), T("F"), T("X"), N(.4, .6, .25, .75, .5)], "view = tree"),
+    ("Bảng xác suất", "probabilities={0.1, 0.2; 0.3, 0.4}, row-labels={M, F}, col-labels={X, Y}", [N(.1, .2, .3, .4, .7, .6), T("F"), T("Y")])]
 SC["fastprob", "Prob", "Distribution"] = [
     ("Nhị thức n=10, p=3/10", "kind=binomial, n=10, p=3/10", [B(*binom(10, .3)), AX]),
-    ("Siêu bội 20, 7, 5", "kind=hypergeom, pop=20, success=7, draw=5", [B(*[comb(7, k) * comb(13, 5 - k) for k in range(6)]), AX]),
+    ("Siêu bội 20, 7, 5", "kind=hypergeom, population=20, successes=7, draws=5", [B(*[comb(7, k) * comb(13, 5 - k) for k in range(6)]), AX]),
     ("Poisson 3,2 (k tới 10)", "kind=poisson, lambda=3.2, max-k=10", [B(*[3.2**k * exp(-3.2) / factorial(k) for k in range(11)]), AX]),
-    ("Nhị thức đối xứng n=4, p=1/2", "kind=binomial, n=4, p=1/2", [B(1, 4, 6, 4, 1), AX])]
+    ("Nhị thức đối xứng n=4, p=1/2", "kind=binomial, n=4, p=1/2, query={X >= 3}", [B(1, 4, 6, 4, 1), AX]),
+    ("Hàm phân phối bậc thang, B(2; 1/2)", "kind=binomial, n=2, p=1/2", [S((0, .25), (1, .25)), S((1, .75), (2, .75)), AX], "view = cdf"),
+    ("Bảng phân phối đều 1..4", "kind=uniform, lower=1, upper=4", [N(1, 2, 3, 4, .25)], "view = table")]
 SC["fastprob", "Prob", "RV"] = [
-    ("Bốn giá trị, xác suất cuối tự bù", "dist={-3/0.2, -1/0.15, 2/0.4, 6/auto}, var=X", [B(.2, .15, .4, .25), T("X"), AX]),
-    ("Số mặt ngửa của 3 đồng xu", "dist={0/1/8, 1/3/8, 2/3/8, 3/1/8}, var=Y", [B(1, 3, 3, 1), T("Y"), AX]),
-    ("Miền lệch âm", "dist={-5/0.1, 0/0.2, 2/0.3, 4/0.4}, var=Z", [B(1, 2, 3, 4), T("Z"), AX]),
-    ("Hai giá trị xa nhau", "dist={-3/0.2, 6/0.8}, var=W", [B(1, 4), T("W"), AX])]
+    ("Bốn giá trị, xác suất cuối tự bù", "probabilities={-3: 0.2, -1: 0.15, 2: 0.4, 6: auto}, var=X", [B(.2, .15, .4, .25), T("X"), AX]),
+    ("Số mặt ngửa của 3 đồng xu", "probabilities={0: 1/8, 1: 3/8, 2: 3/8, 3: 1/8}, var=Y", [B(1, 3, 3, 1), T("Y"), AX]),
+    ("Miền lệch âm", "probabilities={-5: 0.1, 0: 0.2, 2: 0.3, 4: 0.4}, var=Z", [B(1, 2, 3, 4), T("Z"), AX]),
+    ("Hai giá trị xa nhau", "probabilities={-3: 0.2, 6: 0.8}, var=W", [B(1, 4), T("W"), AX]),
+    ("Hàm phân phối bậc thang", "probabilities={1: 1/4, 2: 1/2, 4: 1/4}", [S((1, .25), (2, .25)), S((2, .75), (4, .75)), AX], "view = cdf")]
 # ---------------------------------------------------------------- SampleCompute
 SC["fastsample", "Sample", "Pair"] = [
     (f"a={a}, b={b}", f"a={a}, b={b}", [P(float(Q(a)), 0, "a"), P(float(Q(b)), 0, "b"), T("a"), T("b"), AX])

@@ -1,4 +1,4 @@
-% T1: Urn draw; trace of sample-space bar
+% T1: Urn draw; messages raised here: not-solved
 \input{regression-test.tex}
 \documentclass{article}
 \ExplSyntaxOn
@@ -12,31 +12,36 @@
 \ProbSetup{ locale = en }
 \begin{document}
 \START
+\ProbSolveUrn{
+  id = d1,
+  items = {red: 3, blue: 5}, draws = 2, event = {red = 2}
+}
+\ProbSolveUrn{
+  id = d2,
+  items = {red: 3, blue: 5}, draws = 0, event = {red = 1}
+}
+\ProbSolveUrn{
+  id = d3,
+  items = {red: 3, blue: 5}, draws = 0, event = {red = 0}
+}
 \TEST{urn-draw-mid}{
   \par
-  \ProbSolveUrn{
-    id = d1, items = {red:3, blue:5}, draw = 2,
-    event = {red=2}
-  }
   \ProbDrawUrn{ id = d1 }
   \par
 }
-\TEST{urn-draw-zero}{
+\TEST{urn-draw-ends}{
   \par
-  \ProbSolveUrn{
-    id = d2, items = {red:4, blue:4}, draw = 0,
-    event = {red=1}
-  }
   \ProbDrawUrn{ id = d2 }
   \par
-}
-\TEST{urn-draw-one}{
-  \par
-  \ProbSolveUrn{
-    id = d3, items = {red:4, blue:4}, draw = 0,
-    event = {red=0}
-  }
   \ProbDrawUrn{ id = d3 }
   \par
+}
+\TEST{urn-draw-not-solved}{
+  \ProbSetup{ on-error = warning }
+  \ProbDefineUrn{
+    id = n1,
+    items = {red: 3, blue: 5}, draws = 2, event = {red = 2}
+  }
+  \ProbDrawUrn{ id = n1 }
 }
 \END

@@ -1,0 +1,76 @@
+% T1: SampleSpace; messages raised here: bad-input, missing-key
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage{fastprob}
+\ProbSetup{ locale = en }
+\begin{document}
+\START
+\TEST{samplespace-fields}{
+  \ProbDefineSampleSpace{
+    id = s1,
+    row-labels = {1, 2, 3, 4, 5, 6}, col-labels = {1, 2, 3, 4, 5, 6},
+    event = {x + y >= 10}
+  }
+  \ProbSolveSampleSpace{ id = s1 }
+  \TYPE{n-a=\ProbVal{s1.n-a}}
+  \TYPE{n-omega=\ProbVal{s1.n-omega}}
+  \TYPE{prob=\ProbVal{s1.prob}}
+  \TYPE{elements=\ProbVal{s1.elements}}
+}
+\TEST{samplespace-events}{
+  \ProbSolveSampleSpace{
+    id = s2,
+    row-labels = {1, 2, 3, 4, 5, 6}, col-labels = {1, 2, 3, 4, 5, 6},
+    event = {x = y}
+  }
+  \ProbShow{ id = s2 }
+  \ProbSolveSampleSpace{
+    id = s3,
+    row-labels = {1, 2, 3, 4, 5, 6}, col-labels = {1, 2, 3, 4, 5, 6},
+    event = {mod(x + y, 3) = 0 and x < y}
+  }
+  \ProbShow{ id = s3 }
+  \ProbSolveSampleSpace{
+    id = s4,
+    row-labels = {1, 2, 3, 4, 5, 6}, col-labels = {1, 2, 3, 4, 5, 6},
+    event = {abs(x - y) <= 1 or max(x, y) = 6}
+  }
+  \ProbShow{ id = s4 }
+}
+\TEST{samplespace-words}{
+  \ProbSolveSampleSpace{
+    id = s5,
+    row-labels = {H, T}, col-labels = {H, T}, event = {x = H or y = H}
+  }
+  \ProbShow{ id = s5 }
+  \ProbSolveSampleSpace{
+    id = s6,
+    row-labels = {H, T}, col-labels = {1, 2, 3}, event = {x = H and y >= 2}
+  }
+  \ProbShow{ id = s6 }
+  \ProbSolveSampleSpace{ id = s7, row-labels = {1, 2}, col-labels = {1, 2} }
+  \ProbShow{ id = s7 }
+}
+\TEST{samplespace-errors}{
+  \ProbSetup{ on-error = warning }
+  \ProbSolveSampleSpace{ id = e1 }
+  \ProbSolveSampleSpace{
+    id = e2,
+    row-labels = {1, 2, 3, 4, 5, 6}, col-labels = {1, 2, 3, 4, 5, 6},
+    event = {z = 1}
+  }
+  \ProbSolveSampleSpace{
+    id = e3,
+    row-labels = {1, 2, 3, 4, 5, 6}, col-labels = {1, 2, 3, 4, 5, 6},
+    event = {x +}
+  }
+  \ProbSolveSampleSpace{
+    id = e4,
+    row-labels = {H, T}, col-labels = {1, 2}, event = {x > H}
+  }
+}
+\END

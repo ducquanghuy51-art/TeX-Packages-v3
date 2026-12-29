@@ -141,6 +141,8 @@ def solve(favorable=None, omega=None, complement=None):
     n_omega = omg.numerator
     if n_omega <= 0 or n_a < 0 or n_a > n_omega:
         raise Fail("bad-input")
+    if str(complement).lower() == "true":
+        n_a = n_omega - n_a
     prob = Fraction(n_a, n_omega)
     comp_count = n_omega - n_a
     comp_prob = Fraction(comp_count, n_omega)
@@ -210,11 +212,11 @@ EXAMPLES = [
     (
         {"favorable": "C(5,2)", "omega": "C(10,2)", "complement": True},
         {
-            "n-a": "10",
+            "n-a": "35",
             "n-omega": "45",
-            "prob": "2/9",
-            "complement-count": "35",
-            "complement-prob": "7/9",
+            "prob": "7/9",
+            "complement-count": "10",
+            "complement-prob": "2/9",
         },
     ),
     (

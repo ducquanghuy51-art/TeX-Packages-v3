@@ -1,4 +1,4 @@
-% T1: IncExc draw (2-set and 3-set Venn diagrams via tc_draw_*)
+% T1: IncExc draw; messages raised here: not-solved
 \input{regression-test.tex}
 \documentclass{article}
 \ExplSyntaxOn
@@ -9,27 +9,38 @@
 \ExplSyntaxOn
 \tc_draw_trace:n { on }
 \ExplSyntaxOff
-\ProbSetup{ locale = en, on-error = warning }
+\ProbSetup{ locale = en }
 \begin{document}
 \START
-\TEST{incexc-draw-two}{
+\ProbSolveIncExc{
+  id = d2,
+  counts = {A: 40, B: 35, A&B: 12}, universe = 100
+}
+\ProbSolveIncExc{
+  id = d3,
+  counts = {A: 30, B: 28, C: 25, A&B: 10, A&C: 8, B&C: 7, A&B&C: 3},
+  universe = 80
+}
+\TEST{incexc-draw-basic}{
   \par
-  \ProbSolveIncExc{
-    id = d2,
-    sets = {A:40, B:35, A&B:12},
-    universe = 100
-  }
   \ProbDrawIncExc{ id = d2 }
   \par
-}
-\TEST{incexc-draw-three}{
-  \par
-  \ProbSolveIncExc{
-    id = d3,
-    sets = {A:30, B:28, C:25, A&B:10, A&C:8, B&C:7, A&B&C:3},
-    universe = 80
-  }
   \ProbDrawIncExc{ id = d3 }
   \par
+}
+\TEST{incexc-draw-highlight}{
+  \par
+  \ProbDrawIncExc{ id = d2, highlight = {A&B} }
+  \par
+  \ProbDrawIncExc{ id = d3, highlight = {A and not B} }
+  \par
+}
+\TEST{incexc-draw-not-solved}{
+  \ProbSetup{ on-error = warning }
+  \ProbDefineIncExc{
+    id = n1,
+    counts = {A: 40, B: 35, A&B: 12}, universe = 100
+  }
+  \ProbDrawIncExc{ id = n1 }
 }
 \END

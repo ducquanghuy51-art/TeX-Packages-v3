@@ -8,9 +8,9 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | Gói | Tình trạng |
 | :--- | :--- |
 | fastgeo | xong, đã duyệt và gộp vào main |
-| fastfunc | mã xong, đạt trên cả ba engine; đang dựng tờ hình để gửi duyệt |
-| faststat | năm đối tượng đã viết xong, đã đối chiếu số; đang chốt test hình trên GitHub |
-| fastprob | đang viết lại 11 đối tượng, nhận thêm biến ngẫu nhiên từ faststat |
+| fastfunc | mã xong, đạt trên cả ba engine; đã gửi tờ hình, chờ duyệt |
+| faststat | năm đối tượng đã viết xong, đã đối chiếu số, đã chốt test hình; còn chạy đủ ba engine rồi gửi duyệt |
+| fastprob | mã, test và ví dụ của 11 đối tượng đã viết xong; đang chạy thử lần đầu trên GitHub |
 | fastgraph | chưa bắt đầu |
 | fastlinalg | chưa bắt đầu |
 | fastseq | chưa bắt đầu |
@@ -203,6 +203,98 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | Kiểu nhập (2/2) | `trace`, `optimize` | không |
 | Trường kết quả (7/7) | `points`, `value`, `at`, `max`, `min`, `max-at`, `min-at` | không |
 | Giá trị của goal (3/3) | `max`, `min`, `both` | không |
+
+## `Prob…Count`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (8/8) | `fact`, `perm`, `comb`, `comb-rep`, `multinomial`, `derangement`, `stirling2`, `catalan` | không |
+| Trường kết quả (2/2) | `value`, `steps` | không |
+
+## `Prob…Newton`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (1/1) | `binomial` | không |
+| Trường kết quả (15/15) | `n`, `term-count`, `other`, `coeffs`, `powers`, `powers2`, `found`, `found-index`, `found-coeff`, `max-coeff`, `max-coeff-index`, `max-coeff-power`, `expansion`, `general-term`, `steps` | không |
+| Giá trị của view (2/2) | `coefficients`, `pascal` | không |
+| Khóa vẽ (1/1) | `view` | không |
+
+## `Prob…Classical`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (1/1) | `counts` | không |
+| Trường kết quả (5/5) | `n-a`, `n-omega`, `prob`, `complement-count`, `complement-prob` | không |
+
+## `Prob…Urn`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (1/1) | `draws` | không |
+| Trường kết quả (5/5) | `n-a`, `n-omega`, `prob`, `complement-count`, `complement-prob` | không |
+
+## `Prob…SampleSpace`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (1/1) | `grid` | không |
+| Trường kết quả (4/4) | `n-a`, `n-omega`, `prob`, `elements` | không |
+| Giá trị của view (4/4) | `pair`, `sum`, `dot`, `symbol` | không |
+| Khóa vẽ (1/1) | `view` | không |
+
+## `Prob…IncExc`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (1/1) | `counts` | không |
+| Trường kết quả (8/8) | `universe`, `union`, `neither`, `prob-union`, `prob-neither`, `at-least`, `exactly`, `exactly-zero` | không |
+
+## `Prob…Events`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (1/1) | `events` | không |
+| Trường kết quả (11/11) | `names`, `regions`, `region-probs`, `is-independent`, `is-exclusive`, `p-union`, `p-neither`, `p-given`, `query-prob`, `query-regions`, `p-only` | không |
+
+## `Prob…Tree`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (4/4) | `branches`, `total`, `bayes`, `reverse` | không |
+| Trường kết quả (15/15) | `prob`, `complement`, `numerator`, `denominator`, `posterior`, `branch-names`, `branch-probs`, `child-parents`, `child-names`, `child-probs`, `node-probs`, `leaf-probs`, `joint-probs`, `cond-probs`, `steps` | không |
+| Giá trị của orientation (2/2) | `right`, `down` | không |
+| Giá trị của layout (3/3) | `straight`, `orthogonal`, `curved` | không |
+| Giá trị của view (2/2) | `tree`, `table` | không |
+| Khóa vẽ (3/3) | `orientation`, `layout`, `view` | không |
+
+## `Prob…Table`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (2/2) | `counts`, `probabilities` | không |
+| Trường kết quả (11/11) | `nrows`, `ncols`, `total`, `independent`, `row-sums`, `col-sums`, `cells`, `branch-names`, `branch-probs`, `joint-probs`, `cond-probs` | không |
+| Giá trị của first (2/2) | `row`, `col` | không |
+| Giá trị của view (2/2) | `table`, `tree` | không |
+| Khóa vẽ (1/1) | `view` | không |
+
+## `Prob…Distribution`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (6/6) | `binomial`, `bernoulli`, `geometric`, `poisson`, `hypergeom`, `uniform` | không |
+| Trường kết quả (15/15) | `support`, `pmf`, `cdf`, `mass`, `tail`, `mean`, `variance`, `median`, `mode`, `pmf-at`, `cdf-at`, `sf-at`, `query-prob`, `mean-square`, `sd` | không |
+| Giá trị của view (3/3) | `bars`, `cdf`, `table` | không |
+| Khóa vẽ (1/1) | `view` | không |
+
+## `Prob…RV`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (5/5) | `table`, `cumulative`, `linear`, `sum`, `add` | không |
+| Trường kết quả (14/14) | `n`, `x`, `p`, `cdf`, `mean`, `mean-square`, `variance`, `sd`, `median`, `modes`, `pmf-at`, `cdf-at`, `sf-at`, `query-prob` | không |
+| Giá trị của view (3/3) | `bars`, `cdf`, `table` | không |
+| Khóa vẽ (1/1) | `view` | không |
 
 ## `Stat…Dataset`
 

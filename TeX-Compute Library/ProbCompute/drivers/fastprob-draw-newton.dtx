@@ -4,24 +4,22 @@
 %
 % \begin{documentation}
 %
-% \section{Drawing a Newton}
+% \section{The drawing of an expansion}
 %
-% \cs{ProbDrawNewton} draws a bar chart of the binomial expansion
-% coefficients using only \cs{tc_draw_*} primitives. Roles: |axis|,
-% |bar|, and |label|.
+% Columns for the coefficients, or the triangle of Pascal.
 %
 % \begin{function}{\fastprob_newton_draw:}
 %   \begin{syntax}
 %     \cs{fastprob_newton_draw:}
 %   \end{syntax}
-%   Called inside a read-only transaction. Not expandable.
+%   Draws the coefficients or the triangle. Not expandable.
 % \end{function}
 %
 % \end{documentation}
 %
 % \begin{implementation}
 %
-% \section{Drawing a Newton}
+% \section{The drawing of an expansion}
 %
 %    \begin{macrocode}
 %<*code>
@@ -130,10 +128,102 @@
   }
 \cs_new_protected:Npn \fastprob_newton_draw:
   {
-    \@@_nwd_read:
-    \bool_if:NT \l_@@_nwd_ok_bool
-      { \@@_nwd_emit: }
+    \tc_chart_keys:n { }
+    \str_if_eq:VnTF \l_tc_chart_view_tl { pascal }
+      { \@@_nwd_pascal: }
+      {
+        \@@_nwd_read:
+        \bool_if:NT \l_@@_nwd_ok_bool { \@@_nwd_emit: }
+      }
   }
+%    \end{macrocode}
+%
+% \subsection{The triangle of Pascal}
+%
+%    \begin{macrocode}
+% The rows from 0 to the exponent. |highlight| takes a row (|4|), one
+% number (|4/2|) or a diagonal with its sum (|1-4|: the numbers of the
+% column 1 in the rows 1 to 4, and the number 2 of the row 5).
+\cs_new_protected:Npn \@@_nwd_pascal:
+  {
+    \int_set:Nn \l_@@_dr_n_int { \tc_object_item:n { n } }
+    \int_compare:nNnTF \l_@@_dr_n_int > { 12 }
+      { \tc_object_bad:en { \int_use:N \l_@@_dr_n_int } { view } }
+      {
+        \fp_set:Nn \l_@@_dr_fp { \l_@@_dr_n_int > 8 ? 1.2 : 0.9 }
+        \tc_draw_begin:e
+          {
+            \fp_eval:n { - ( \l_@@_dr_n_int + 1.2 ) * \l_@@_dr_fp / 2 } ,
+            \fp_eval:n { ( \l_@@_dr_n_int + 1.2 ) * \l_@@_dr_fp / 2 } ,
+            \fp_eval:n { -0.7 * \l_@@_dr_n_int - 0.45 } , 0.45
+          }
+        \tc_key_get:nN { highlight } \l_@@_text_tl
+        \tc_item_list_text:VN \l_@@_text_tl \l_@@_dr_text_seq
+        \seq_map_inline:Nn \l_@@_dr_text_seq { \@@_nwd_light:n {##1} }
+        \int_step_inline:nnn { 0 } \l_@@_dr_n_int
+          {
+            \int_step_inline:nnn { 0 } {##1}
+              {
+                \tc_draw_label:neee { label }
+                  {
+                    ( \@@_nwd_x:nn {##1} {####1} ,
+                      \fp_eval:n { -0.7 * ##1 } )
+                  }
+                  { anchor=center }
+                  { $ \fastprob_count_comb:nn {##1} {####1} $ }
+              }
+          }
+        \tc_draw_end:
+      }
+  }
+\cs_new:Npn \@@_nwd_x:nn #1#2
+  { \fp_eval:n { ( #2 - #1 / 2 ) * \l_@@_dr_fp } }
+\cs_new_protected:Npn \@@_nwd_light:n #1
+  {
+    \regex_extract_once:nnNTF { \A (\d+) (?: ([\/\-]) (\d+) )? \Z } {#1}
+      \l_@@_part_seq
+      {
+        \str_case_e:nn { \seq_item:Nn \l_@@_part_seq { 3 } }
+          {
+            { } { \@@_nwd_row:e { \seq_item:Nn \l_@@_part_seq { 2 } } }
+            { / }
+              {
+                \@@_nwd_cell:ee { \seq_item:Nn \l_@@_part_seq { 2 } }
+                  { \seq_item:Nn \l_@@_part_seq { 4 } }
+              }
+            { - }
+              {
+                \@@_nwd_stick:ee { \seq_item:Nn \l_@@_part_seq { 2 } }
+                  { \seq_item:Nn \l_@@_part_seq { 4 } }
+              }
+          }
+      }
+      { \tc_object_bad:nn {#1} { highlight } }
+  }
+\cs_new_protected:Npn \@@_nwd_row:n #1
+  { \int_step_inline:nnn { 0 } {#1} { \@@_nwd_cell:nn {#1} {##1} } }
+\cs_generate_variant:Nn \@@_nwd_row:n { e }
+\cs_new_protected:Npn \@@_nwd_stick:nn #1#2
+  {
+    \int_step_inline:nnn {#1} {#2} { \@@_nwd_cell:nn {##1} {#1} }
+    \int_compare:nNnT {#2} < \l_@@_dr_n_int
+      { \@@_nwd_cell:ee { \int_eval:n { #2 + 1 } } { \int_eval:n { #1 + 1 } } }
+  }
+\cs_generate_variant:Nn \@@_nwd_stick:nn { ee }
+% A number outside the triangle is an error.
+\cs_new_protected:Npn \@@_nwd_cell:nn #1#2
+  {
+    \int_compare:nTF { 0 <= #2 <= #1 <= \l_@@_dr_n_int }
+      {
+        \tc_chart_box:nnnnn { region.highlight }
+          { \@@_nwd_x:nn {#1} {#2} - 0.45 * \l_@@_dr_fp }
+          { -0.7 * #1 - 0.31 }
+          { \@@_nwd_x:nn {#1} {#2} + 0.45 * \l_@@_dr_fp }
+          { -0.7 * #1 + 0.31 }
+      }
+      { \tc_object_bad:nn { #1/#2 } { highlight } }
+  }
+\cs_generate_variant:Nn \@@_nwd_cell:nn { ee }
 %</code>
 %    \end{macrocode}
 %

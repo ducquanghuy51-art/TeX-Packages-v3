@@ -1,0 +1,122 @@
+% \iffalse meta-comment
+% Part of fastprob. Typeset through fastprob.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{The drawing of a table}
+%
+% The table with its sums, or its tree.
+%
+% \begin{function}{\fastprob_table_draw:}
+%   \begin{syntax}
+%     \cs{fastprob_table_draw:}
+%   \end{syntax}
+%   Draws the table. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{The drawing of a table}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastprob>
+\cs_new_protected:Npn \fastprob_table_draw:
+  {
+    \@@_dr_start:
+    \tc_chart_keys:n { totals }
+    \tc_item_take:nN { _cells } \l_@@_tb_cell_seq
+    \tc_item_take:nN { _rnames } \l_@@_tb_rname_seq
+    \tc_item_take:nN { _cnames } \l_@@_tb_cname_seq
+    \int_set:Nn \l_@@_tb_r_int { \tc_object_item:n { nrows } }
+    \int_set:Nn \l_@@_tb_c_int { \tc_object_item:n { ncols } }
+    \@@_tb_sums:
+    \str_if_eq:VnTF \l_tc_chart_view_tl { tree }
+      { \@@_tbd_tree: } { \@@_tbd_table: }
+  }
+\cs_new:Npn \@@_tbd_name:n #1 { {t} { \exp_not:n {#1} } { } }
+\cs_new:Npn \@@_tbd_sum: { {t} { $ \exp_not:N \sum $ } { } }
+\cs_new_protected:Npn \@@_tbd_table:
+  {
+    \tc_chart_tab_new:n { 1.6 }
+    \seq_set_map_e:NNn \l_@@_tb_line_seq \l_@@_tb_cname_seq
+      { \@@_tbd_name:n {##1} }
+    \tc_chart_usual:nT { totals }
+      { \seq_put_right:Ne \l_@@_tb_line_seq { \@@_tbd_sum: } }
+    \tc_chart_tab_line:nN { } \l_@@_tb_line_seq
+    \int_step_inline:nn \l_@@_tb_r_int
+      {
+        \seq_clear:N \l_@@_tb_line_seq
+        \int_step_inline:nn \l_@@_tb_c_int
+          {
+            \seq_put_right:Ne \l_@@_tb_line_seq
+              { \@@_tb_cell:nn {##1} {####1} }
+          }
+        \@@_tbd_line:ee { \seq_item:Nn \l_@@_tb_rname_seq {##1} }
+          { \seq_item:Nn \l_@@_tb_row_seq {##1} }
+      }
+    \tc_chart_usual:nT { totals }
+      {
+        \seq_set_eq:NN \l_@@_tb_line_seq \l_@@_tb_col_seq
+        \@@_tbd_line:ee { $ \exp_not:N \sum $ } { \l_@@_tb_total_tl }
+      }
+    \tc_chart_tab_show:
+  }
+\cs_new_protected:Npn \@@_tbd_line:nn #1#2
+  {
+    \tc_chart_usual:nT { totals }
+      { \seq_put_right:Nn \l_@@_tb_line_seq {#2} }
+    \tl_set:Nn \l_@@_dr_tl {#1}
+    \tc_item_rescan:N \l_@@_dr_tl
+    \tc_chart_tab_line:VN \l_@@_dr_tl \l_@@_tb_line_seq
+  }
+\cs_generate_variant:Nn \@@_tbd_line:nn { ee }
+\cs_generate_variant:Nn \tc_chart_tab_line:nN { V }
+% The table as a tree: |first| says which side comes first.
+\cs_new_protected:Npn \@@_tbd_tree:
+  {
+    \clist_map_inline:nn { path , up , name , prob , joint , leaf }
+      { \seq_clear:c { l_@@_tr_ ##1 _seq } }
+    \int_zero:N \l_@@_tr_n_int
+    \@@_if_columns:TF
+      { \@@_tbd_tree:NNN \l_@@_tb_cname_seq \l_@@_tb_rname_seq \@@_tbd_swap:nn }
+      { \@@_tbd_tree:NNN \l_@@_tb_rname_seq \l_@@_tb_cname_seq \@@_tb_share:nn }
+  }
+\cs_new:Npn \@@_tbd_swap:nn #1#2 { \@@_tb_share:nn {#2} {#1} }
+\cs_new_protected:Npn \@@_tbd_tree:NNN #1#2#3
+  {
+    \@@_if_columns:TF
+      { \seq_set_eq:NN \l_@@_tb_line_seq \l_@@_tb_col_seq }
+      { \seq_set_eq:NN \l_@@_tb_line_seq \l_@@_tb_row_seq }
+    \seq_map_indexed_inline:Nn #1
+      {
+        \@@_tr_node:eeee { ##1 } { 0 } { \exp_not:n {##2} }
+          {
+            \tc_x_div:nn { \seq_item:Nn \l_@@_tb_line_seq {##1} }
+              \l_@@_tb_total_tl
+          }
+      }
+    \int_set_eq:NN \l_@@_tr_top_int \l_@@_tr_n_int
+    \int_step_inline:nn \l_@@_tr_top_int
+      {
+        \@@_if_zero:eF { \seq_item:Nn \l_@@_tb_line_seq {##1} }
+          {
+            \seq_map_indexed_inline:Nn #2
+              {
+                \@@_tr_node:eeee { ##1/####1 } {##1} { \exp_not:n {####2} }
+                  { #3 {##1} {####1} }
+              }
+          }
+      }
+    \@@_tr_leaves:
+    \tl_clear:N \l_@@_tr_tl
+    \bool_set_false:N \l_@@_dr_lit_bool
+    \@@_trd_draw:
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

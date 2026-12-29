@@ -1,0 +1,191 @@
+% \iffalse meta-comment
+% Part of fastprob. Typeset through fastprob.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Parts of the drawings}
+%
+% The strip of a probability, Venn diagrams and the condition in
+% |highlight|.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Parts of the drawings}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastprob>
+\seq_new:N \l_@@_dr_name_seq
+\seq_new:N \l_@@_dr_text_seq
+\int_new:N \l_@@_dr_n_int
+\int_new:N \l_@@_dr_int
+\fp_new:N \l_@@_dr_fp
+\tl_new:N \l_@@_dr_tl
+\bool_new:N \l_@@_dr_lit_bool
+\cs_generate_variant:Nn \tc_draw_label:nnnn { nnne }
+% The object keeps whether its numbers are decimals.
+\cs_new_protected:Npn \@@_dr_start:
+  {
+    \bool_set:Nn \l_tc_x_decimal_bool
+      { \str_if_eq_p:ee { \tc_object_item:n { _decimal } } { true } }
+  }
+% The condition in |highlight|, or else in the field |#1|. Without one
+% nothing is lit.
+\cs_new_protected:Npn \@@_dr_highlight:n #1
+  {
+    \bool_set_false:N \l_@@_dr_lit_bool
+    \tc_key_get:nN { highlight } \l_@@_text_tl
+    \tl_if_empty:NTF \l_@@_text_tl
+      {
+        \tl_if_empty:nF {#1}
+          { \tl_set:Ne \l_@@_text_tl { \tc_object_item:n {#1} } }
+      }
+      { \tl_set:Ne \l_@@_text_tl { \tl_to_str:V \l_@@_text_tl } }
+    \tl_if_empty:NF \l_@@_text_tl
+      {
+        \bool_set_true:N \l_@@_dr_lit_bool
+        \regex_replace_all:nnN { \/ } { \& } \l_@@_text_tl
+        \@@_condition:Vn \l_@@_text_tl { highlight }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{A strip for a probability}
+%
+%    \begin{macrocode}
+% All the cases are a strip of the length 10; those of the event come
+% first.
+\cs_new_protected:Npn \@@_strip:
+  {
+    \fp_set:Nn \l_@@_dr_fp
+      {
+        10 * \tc_x_fp:e
+          {
+            \tc_x_rat:nn { \tc_object_item:n { n-a } }
+              { \tc_object_item:n { n-omega } }
+          }
+      }
+    \tc_draw_begin:n { 0 , 10 , -0.8 , 2.8 }
+    \tc_draw_polygon:nn { region } { (0,0) ; (10,0) ; (10,2) ; (0,2) }
+    \@@_strip_part:nnnn { bar } { 0 } { \l_@@_dr_fp } { $A$ }
+    \@@_strip_part:nnnn { region } { \l_@@_dr_fp } { 10 - \l_@@_dr_fp }
+      { $\bar{A}$ }
+    \tc_draw_label:nnnn { label } { (10,2) } { above~left } { $\Omega$ }
+  }
+\cs_new_protected:Npn \@@_strip_part:nnnn #1#2#3#4
+  {
+    \fp_compare:nNnT {#3} > { 0 }
+      {
+        \tc_draw_bar:neee {#1} { \fp_eval:n {#2} } { \fp_eval:n {#3} } { 2 }
+        \tc_draw_label:nenn { label }
+          { ( \fp_eval:n { #2 + (#3) / 2 } , 1 ) } { } {#4}
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Sets}
+%
+%    \begin{macrocode}
+% One to three circles, their names and a text in every part. The names
+% are in |name_seq| and the texts in |text_seq|, the part outside all the
+% circles first.
+\cs_new_protected:Npn \@@_venn:
+  {
+    \int_set:Nn \l_@@_dr_n_int { \seq_count:N \l_@@_dr_name_seq }
+    \tc_venn_set:nn { {-4.2} {4.2} {-2.6} {2.8} }
+      { {-1.1} {0.2} {1.7} ; {1.1} {0.2} {1.7} }
+    \int_case:nn \l_@@_dr_n_int
+      {
+        { 1 }
+          { \tc_venn_set:nn { {-4.2} {4.2} {-2.6} {2.8} } { {0} {0.2} {1.7} } }
+        { 3 }
+          {
+            \tc_venn_set:nn { {-4.2} {4.2} {-2.6} {2.8} }
+              {
+                {-0.953} {0.925} {1.7} ; {0.953} {0.925} {1.7} ;
+                {0} {-0.725} {1.7}
+              }
+          }
+      }
+    \tc_draw_begin:n { -4.4, 4.4, -2.8, 3.0 }
+    \bool_if:NT \l_@@_dr_lit_bool { \@@_venn_lit: }
+    \tc_venn_frame:n { line }
+    \tc_venn_circles:n { curve }
+    \int_case:nn \l_@@_dr_n_int
+      {
+        { 1 }
+          {
+            \@@_venn_names:n { (-1.9,1.7) }
+            \@@_venn_texts:n { (0,0.2) }
+          }
+        { 2 }
+          {
+            \@@_venn_names:n { (-1.9,2.2) , (1.9,2.2) }
+            \@@_venn_texts:n { (-1.6,0.2) , (1.6,0.2) , (0,0.2) }
+          }
+        { 3 }
+          {
+            \@@_venn_names:n { (-2.9,1.35) , (2.9,1.35) , (1.75,-1.9) }
+            \@@_venn_texts:n
+              {
+                (-1.69,1.35) , (1.69,1.35) , (0,1.675) , (0,-1.575) ,
+                (-1.126,-0.275) , (1.126,-0.275) , (0,0.375)
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_venn_lit:
+  {
+    \int_step_inline:nnn { 0 }
+      { \int_eval:n { \@@_two_to:n \l_@@_dr_n_int - 1 } }
+      {
+        \prop_clear:N \l_@@_env_prop
+        \seq_map_indexed_inline:Nn \l_@@_dr_name_seq
+          {
+            \prop_put:Nne \l_@@_env_prop {####2}
+              {
+                \int_mod:nn
+                  {
+                    \int_div_truncate:nn {##1}
+                      { \@@_two_to:n { ####1 - 1 } }
+                  }
+                  { 2 }
+              }
+          }
+        \@@_if_holds:T { \tc_venn_fill:nn { region.highlight } {##1} }
+      }
+  }
+% The places have a comma inside, so they are cut after the bracket.
+\cs_new_protected:Npn \@@_venn_each:nN #1#2
+  {
+    \regex_extract_all:nnN { \( [^\)]* \) } {#1} \l_@@_part_seq
+    \seq_map_indexed_function:NN \l_@@_part_seq #2
+  }
+\cs_new_protected:Npn \@@_venn_names:n #1
+  { \@@_venn_each:nN {#1} \@@_venn_name:nn }
+\cs_new_protected:Npn \@@_venn_name:nn #1#2
+  {
+    \tl_set:Ne \l_@@_dr_tl { \seq_item:Nn \l_@@_dr_name_seq {#1} }
+    \tc_item_rescan:N \l_@@_dr_tl
+    \tc_draw_label:nnnV { label } {#2} { anchor=center } \l_@@_dr_tl
+  }
+\cs_new_protected:Npn \@@_venn_texts:n #1
+  { \@@_venn_each:nN {#1} \@@_venn_text:nn }
+\cs_new_protected:Npn \@@_venn_text:nn #1#2
+  {
+    \tc_draw_label:nnne { label } {#2} { anchor=center }
+      { \seq_item:Nn \l_@@_dr_text_seq { #1 + 1 } }
+  }
+\cs_new_protected:Npn \@@_sets_light:n #1
+  {
+    \seq_set_eq:NN \l_@@_letter_seq \l_@@_dr_name_seq
+    \seq_clear:N \l_@@_word_seq
+    \@@_dr_highlight:n {#1}
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

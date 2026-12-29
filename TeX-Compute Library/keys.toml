@@ -228,12 +228,6 @@ meaning = "Số phần tử được chọn"
 owner   = "fastprob"
 example = "2"
 
-[keys.parts]
-type    = "list<int>"
-meaning = "Danh sách cỡ các nhóm trong hệ số đa thức"
-owner   = "fastprob"
-example = "{2, 3}"
-
 [keys.favorable]
 type    = "text"
 meaning = "Biểu thức đếm số kết quả thuận lợi"
@@ -248,7 +242,7 @@ example = "{C(10,2)}"
 
 [keys.complement]
 type    = "bool"
-meaning = "Tính kèm biến cố đối"
+meaning = "favorable đếm biến cố đối"
 owner   = "fastprob"
 default = "false"
 example = "false"
@@ -287,12 +281,6 @@ meaning = "Danh sách loại phần tử và số lượng (tên:số)"
 owner   = "fastprob"
 example = "{red:3, blue:2}"
 
-[keys.draw]
-type    = "int"
-meaning = "Số phần tử rút ra trong bài toán hộp bóng hoặc siêu bội"
-owner   = "fastprob"
-example = "2"
-
 [keys.replace]
 type    = "bool"
 meaning = "Rút có hoàn lại"
@@ -309,9 +297,9 @@ example = "false"
 
 [keys.event]
 type    = "text"
-meaning = "Biểu thức mô tả biến cố cần tính xác suất"
+meaning = "Điều kiện mô tả biến cố cần tính"
 owner   = "fastprob"
-example = "{red=2}"
+example = "{red = 2}"
 
 [keys.count]
 type    = "int"
@@ -326,12 +314,6 @@ meaning = "Tên các biến cố"
 owner   = "fastprob"
 example = "{A, B}"
 
-[keys.event-probs]
-type    = "list<text>"
-meaning = "Các xác suất cho trước dạng tên:giá-trị"
-owner   = "fastprob"
-example = "{A:1/2, B:1/3, A&B:1/6}"
-
 [keys.independent]
 type    = "bool"
 meaning = "Giả thiết các biến cố độc lập"
@@ -339,16 +321,9 @@ owner   = "fastprob"
 default = "false"
 example = "false"
 
-[keys.mutually-exclusive]
-type    = "bool"
-meaning = "Giả thiết các biến cố xung khắc"
-owner   = "fastprob"
-default = "false"
-example = "false"
-
 [keys.query]
 type    = "text"
-meaning = "Biểu thức biến cố cần truy vấn"
+meaning = "Điều kiện mô tả biến cố cần hỏi"
 owner   = "fastprob"
 example = "A|B"
 
@@ -366,34 +341,27 @@ example = "{A:40, B:30, A&B:12}"
 
 [keys.universe]
 type    = "int"
-meaning = "Kích thước không gian mẫu hữu hạn"
+meaning = "Số phần tử của cả tập nền"
 owner   = "fastprob"
 example = "100"
 
 [keys.branches]
 type    = "list<text>"
-meaning = "Danh sách nhánh cấp một (tên/xác-suất)"
+meaning = "Các nhánh tầng một, mỗi mục là tên: xác suất; auto là phần còn lại"
 owner   = "fastprob"
-example = "{A/1/3, B/2/3}"
+example = "{A: 1/3, B: 2/3}"
 
 [keys.children]
 type    = "list<text>"
-meaning = "Danh sách nhánh cấp hai (cha/con/xác-suất)"
+meaning = "Các nhánh tầng sau, mỗi mục là đường đi: xác suất"
 owner   = "fastprob"
-example = "{A/W/1/2, A/L/1/2}"
+example = "{A/T: 1/2, A/F: 1/2}"
 
 [keys.root-label]
 type    = "text"
 meaning = "Nhãn gốc của cây xác suất"
 owner   = "fastprob"
 example = "S"
-
-[keys.ask]
-type    = "choice"
-meaning = "Loại câu hỏi trên cây xác suất"
-owner   = "fastprob"
-choices = ["total", "bayes"]
-example = "total"
 
 [keys.hypothesis]
 type    = "text"
@@ -409,27 +377,9 @@ example = "W"
 
 [keys.counts]
 type    = "text"
-meaning = "Bảng số lượng theo hàng cách nhau bởi dấu chấm phẩy"
+meaning = "Các số lượng: tên tập hợp: số phần tử, hoặc bảng các hàng cách nhau bởi dấu chấm phẩy"
 owner   = "fastprob"
 example = "{10, 20; 30, 40}"
-
-[keys.probs]
-type    = "text"
-meaning = "Bảng xác suất theo hàng cách nhau bởi dấu chấm phẩy"
-owner   = "fastprob"
-example = "{1/4, 1/4; 1/4, 1/4}"
-
-[keys.rows]
-type    = "list<text>"
-meaning = "Tên các hàng của bảng chéo"
-owner   = "fastprob"
-example = "{R1, R2}"
-
-[keys.cols]
-type    = "list<text>"
-meaning = "Tên các cột của bảng chéo"
-owner   = "fastprob"
-example = "{C1, C2}"
 
 [keys.row-labels]
 type    = "list<text>"
@@ -454,7 +404,7 @@ example = "row"
 type    = "choice"
 meaning = "Loại; mỗi đối tượng có danh sách riêng"
 owner   = "fastprob"
-choices = ["binomial", "hypergeom", "geometric", "poisson", "discrete", "ap", "gp", "simple", "compound", "annuity", "loan", "savings", "compare", "translation", "rotation", "line-reflection", "point-reflection", "glide-reflection", "homothety", "spiral", "angle", "right-angle", "equal", "parallel", "length", "label", "inversion", "between", "ellipse", "hyperbola", "distance", "power", "tangent-length", "bisector", "collinear", "concurrent", "concyclic", "equal-distances", "equal-power", "has-power", "inside", "midpoint", "perpendicular", "supplementary", "tangent", "axis-rotation", "plane-reflection", "tetrahedron", "box", "pyramid", "prism", "cone", "cylinder", "polyhedron", "desargues", "pappus", "pascal", "newton", "miquel", "monge", "poncelet", "butterfly"]
+choices = ["binomial", "hypergeom", "geometric", "poisson", "discrete", "ap", "gp", "simple", "compound", "annuity", "loan", "savings", "compare", "translation", "rotation", "line-reflection", "point-reflection", "glide-reflection", "homothety", "spiral", "angle", "right-angle", "equal", "parallel", "length", "label", "inversion", "between", "ellipse", "hyperbola", "distance", "power", "tangent-length", "bisector", "collinear", "concurrent", "concyclic", "equal-distances", "equal-power", "has-power", "inside", "midpoint", "perpendicular", "supplementary", "tangent", "axis-rotation", "plane-reflection", "tetrahedron", "box", "pyramid", "prism", "cone", "cylinder", "polyhedron", "desargues", "pappus", "pascal", "newton", "miquel", "monge", "poncelet", "butterfly", "bernoulli", "uniform"]
 example = "binomial"
 
 [keys.p]
@@ -463,21 +413,9 @@ meaning = "Xác suất thành công trong mỗi phép thử"
 owner   = "fastprob"
 example = "1/2"
 
-[keys.pop]
-type    = "int"
-meaning = "Cỡ tổng thể trong phân phối siêu bội"
-owner   = "fastprob"
-example = "20"
-
-[keys.success]
-type    = "int"
-meaning = "Số phần tử thành công trong tổng thể siêu bội"
-owner   = "fastprob"
-example = "8"
-
 [keys.lambda]
 type    = "rat"
-meaning = "Tham số trung bình của phân phối Poisson"
+meaning = "Tham số của phân phối Poisson"
 owner   = "fastprob"
 example = "2"
 
@@ -489,27 +427,15 @@ example = "10"
 
 [keys.at]
 type    = "int"
-meaning = "Chỗ đang xét: giá trị cần tính pmf, cdf, sf; đỉnh của tam giác; hoặc điểm đặt nhãn"
+meaning = "Chỗ đang xét: giá trị của biến; đỉnh của tam giác; hoặc điểm đặt nhãn"
 owner   = "fastprob"
 example = "3"
 
-[keys.dist]
-type    = "list<text>"
-meaning = "Bảng phân phối xác suất rời rạc dạng x/p hoặc x/auto"
-owner   = "fastprob"
-example = "{0/1/4, 1/1/2, 2/1/4}"
-
 [keys.linear]
 type    = "text"
-meaning = "Hệ số biến đổi tuyến tính a, b cho aX+b"
+meaning = "Biến đổi aX + b, viết 2X + 1 hoặc hai số 2, 1"
 owner   = "fastprob"
-example = "{2, 1}"
-
-[keys.sum]
-type    = "int"
-meaning = "Số bản sao độc lập cùng phân phối cần cộng"
-owner   = "fastprob"
-example = "2"
+example = "{2X + 1}"
 
 [keys.markov-a]
 type    = "rat"
@@ -714,7 +640,7 @@ example = "{5: 0.3, 6: 0.7}"
 
 [keys.cumulative]
 type    = "list<text>"
-meaning = "Bảng tần số tích lũy, mỗi mục là giá trị: tần số tích lũy"
+meaning = "Bảng tích lũy, mỗi mục là giá trị: tần số hoặc xác suất tích lũy"
 owner   = "faststat"
 example = "{1: 3, 2: 7}"
 
@@ -1600,7 +1526,7 @@ example = "P"
 
 [keys.sizes]
 type    = "list<real>"
-meaning = "Ba cạnh của hình hộp chữ nhật theo Ox, Oy, Oz"
+meaning = "Các cỡ: ba cạnh của hình hộp theo Ox, Oy, Oz; cỡ các nhóm khi đếm"
 owner   = "fastgeo"
 example = "{3, 4, 5}"
 
@@ -1630,7 +1556,7 @@ example = "{{A, B, C}, {A, B, S}, {B, C, S}, {C, A, S}}"
 
 [keys.highlight]
 type    = "text"
-meaning = "Các mặt được làm nổi, viết bằng tên đỉnh"
+meaning = "Phần được làm nổi: tên các mặt của khối, hoặc điều kiện của biến cố"
 owner   = "fastgeo"
 example = "{SAB, ABCD}"
 
@@ -1812,7 +1738,7 @@ example = "equilateral"
 type    = "choice"
 meaning = "Kiểu hình hoặc bảng; mỗi đối tượng có danh sách riêng"
 owner   = "fastfunc"
-choices = ["graph", "variation-table", "sign-table", "value-table", "bars", "pie", "box", "points", "ogive", "cdf", "table", "histogram", "polygon", "scatter", "regression", "lines", "stacked"]
+choices = ["graph", "variation-table", "sign-table", "value-table", "bars", "pie", "box", "points", "ogive", "cdf", "table", "histogram", "polygon", "scatter", "regression", "lines", "stacked", "coefficients", "pascal", "pair", "sum", "dot", "symbol", "tree"]
 example = "variation-table"
 
 [keys.tangents-at]
@@ -1828,6 +1754,84 @@ owner   = "fastfunc"
 example = "6"
 
 # Khóa cũ và khóa thay nó. Gặp khóa cũ thì báo lỗi kèm tên mới.
+[keys.descending]
+type    = "bool"
+meaning = "Xếp các hạng tử theo số mũ giảm dần"
+owner   = "fastprob"
+default = "true"
+example = "true"
+
+[keys.draws]
+type    = "int"
+meaning = "Số vật lấy ra từ hộp hoặc từ tổng thể"
+owner   = "fastprob"
+example = "2"
+
+[keys.probabilities]
+type    = "text"
+meaning = "Các xác suất đã cho: tên hoặc giá trị kèm xác suất, hoặc bảng các hàng cách nhau bởi dấu chấm phẩy"
+owner   = "fastprob"
+example = "{A: 1/2, B: 1/3, A&B: 1/6}"
+
+[keys.exclusive]
+type    = "bool"
+meaning = "Giả thiết các biến cố đôi một xung khắc"
+owner   = "fastprob"
+default = "false"
+example = "false"
+
+[keys.reverse-of]
+type    = "text"
+meaning = "Cây hai tầng cần đảo thứ tự hai tầng"
+owner   = "fastprob"
+example = "T"
+
+[keys.population]
+type    = "int"
+meaning = "Số phần tử của tổng thể"
+owner   = "fastprob"
+example = "20"
+
+[keys.successes]
+type    = "int"
+meaning = "Số phần tử loại cần đếm trong tổng thể"
+owner   = "fastprob"
+example = "8"
+
+[keys.of]
+type    = "text"
+meaning = "Tên biến ngẫu nhiên hoặc phân phối dùng để dựng biến mới"
+owner   = "fastprob"
+example = "X"
+
+[keys.copies]
+type    = "int"
+meaning = "Số bản sao độc lập được cộng lại"
+owner   = "fastprob"
+example = "2"
+
+[keys.summands]
+type    = "list<text>"
+meaning = "Tên các biến ngẫu nhiên độc lập được cộng lại"
+owner   = "fastprob"
+example = "{X, Y}"
+
+[keys.orientation]
+type    = "choice"
+meaning = "Hướng mọc của cây"
+owner   = "fastprob"
+choices = ["right", "down"]
+default = "right"
+example = "right"
+
+[keys.layout]
+type    = "choice"
+meaning = "Kiểu nét nối trong cây"
+owner   = "fastprob"
+choices = ["straight", "orthogonal", "curved"]
+default = "straight"
+example = "straight"
+
 [renamed]
 target-obj = "object"
 center-3d = "center"
@@ -1838,3 +1842,15 @@ init-point = "initial"
 lower-bound = "lower"
 upper-bound = "upper"
 eval-at = "at"
+parts = "sizes"
+draw = "draws"
+event-probs = "probabilities"
+mutually-exclusive = "exclusive"
+probs = "probabilities"
+dist = "probabilities"
+pop = "population"
+success = "successes"
+ask = "event, hypothesis"
+rows = "row-labels"
+cols = "col-labels"
+sum = "copies"

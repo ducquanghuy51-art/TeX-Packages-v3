@@ -51,14 +51,14 @@ Lệnh: `\StatSolveDataset`, `\StatDrawDataset`.
 - `weights`: Trọng số hoặc tần số tương ứng với mẫu; ví dụ `weights={1, 2, 4, 2, 1}`
 - `sort`: Thứ tự các giá trị (một trong `none`, `ascending`, `descending`, `most-frequent`, `least-frequent`, `alphabetical`); ví dụ `sort=none`
 - `quantile-method`: Cách tính tứ phân vị: sách giáo khoa, hoặc nội suy có hay không kể hai đầu (một trong `school`, `inclusive`, `exclusive`); ví dụ `quantile-method=school`
-- `at`: Chỗ đang xét: giá trị cần tính pmf, cdf, sf; đỉnh của tam giác; hoặc điểm đặt nhãn; ví dụ `at=3`
+- `at`: Chỗ đang xét: giá trị của biến; đỉnh của tam giác; hoặc điểm đặt nhãn; ví dụ `at=3`
 - `outlier-method`: Cách nhận ra giá trị ngoại lệ (một trong `iqr`, `z-score`); ví dụ `outlier-method=iqr`
 - `pick`: Chọn theo giá trị hay theo tần số (một trong `highest`, `lowest`, `most-frequent`, `least-frequent`); ví dụ `pick=highest`
 - `outlier-threshold`: Hệ số của khoảng tứ phân vị (1.5) hoặc ngưỡng z (3) của giá trị ngoại lệ; ví dụ `outlier-threshold=1.5`
 - `freq-table`: Bảng tần số, mỗi mục là giá trị: tần số; ví dụ `freq-table={5: 4, 6: 9, 7: 12, 8: 10, 9: 5}`
 - `relative-table`: Bảng tần số tương đối, mỗi mục là giá trị: tần số tương đối; ví dụ `relative-table={5: 0.3, 6: 0.7}`
 - `n`: Số phần tử hoặc số phép thử; ví dụ `n=5`
-- `cumulative`: Bảng tần số tích lũy, mỗi mục là giá trị: tần số tích lũy; ví dụ `cumulative={1: 3, 2: 7}`
+- `cumulative`: Bảng tích lũy, mỗi mục là giá trị: tần số hoặc xác suất tích lũy; ví dụ `cumulative={1: 3, 2: 7}`
 - `relative`: Số đã cho là tần số tương đối; ví dụ `relative=true`
 - `lower`: Cận dưới; ví dụ `lower=0`
 - `upper`: Cận trên; ví dụ `upper=pi`
@@ -68,11 +68,11 @@ Lệnh: `\StatSolveDataset`, `\StatDrawDataset`.
 - `dataset`: Mẫu số liệu nguồn đã giải (Dataset); ví dụ `dataset=d`
 - `op`: Phép toán cần thực hiện (một trong `filter`, `slice`, `sort`, `map`, `linear`, `center`, `standardize`, `min-max`, `trim`, `trim-outliers`, `top`, `merge`, `append`, `expand`, `round`); ví dụ `op=add`
 - `where`: Điều kiện của x, hoặc vị trí cần lấy như 2..5; ví dụ `where=x >= 5`
-- `linear`: Hệ số biến đổi tuyến tính a, b cho aX+b; ví dụ `linear={2, 1}`
+- `linear`: Biến đổi aX + b, viết 2X + 1 hoặc hai số 2, 1; ví dụ `linear={2X + 1}`
 - `expr`: Biểu thức đại số; ví dụ `expr=2x+3y`
 - `with`: Đối tượng, số liệu hoặc nhãn dùng cùng phép toán op; ví dụ `with={d1, d2}`
 - `trim`: Tỉ lệ số liệu bị cắt ở mỗi đầu; ví dụ `trim=0.1`
-- `sizes`: Ba cạnh của hình hộp chữ nhật theo Ox, Oy, Oz; ví dụ `sizes={3, 4, 5}`
+- `sizes`: Các cỡ: ba cạnh của hình hộp theo Ox, Oy, Oz; cỡ các nhóm khi đếm; ví dụ `sizes={3, 4, 5}`
 - `round-to`: Làm tròn tới bội của số này; ví dụ `round-to=0.5`
 - `grouped`: Mẫu ghép nhóm nguồn đã giải (Grouped); ví dụ `grouped=g`
 - `view`: Kiểu hình hoặc bảng; mỗi đối tượng có danh sách riêng (một trong `bars`, `pie`, `box`, `points`, `ogive`, `cdf`, `table`); ví dụ `view=table`
@@ -123,7 +123,7 @@ Lệnh: `\StatSolveGrouped`, `\StatDrawGrouped`.
 - `freqs`: Tần số của từng khoảng lớp; ví dụ `freqs={6, 14, 18, 9, 3}`
 - `closed`: Đầu mút thuộc nhóm: trái hay phải (một trong `left`, `right`); ví dụ `closed=left`
 - `close-last`: Nhóm ở biên lấy cả hai đầu mút; ví dụ `close-last=true`
-- `at`: Chỗ đang xét: giá trị cần tính pmf, cdf, sf; đỉnh của tam giác; hoặc điểm đặt nhãn; ví dụ `at=3`
+- `at`: Chỗ đang xét: giá trị của biến; đỉnh của tam giác; hoặc điểm đặt nhãn; ví dụ `at=3`
 - `relative-freqs`: Tần số tương đối của từng nhóm; ví dụ `relative-freqs={0.4, 0.6}`
 - `n`: Số phần tử hoặc số phép thử; ví dụ `n=5`
 - `cumulative-freqs`: Tần số tích lũy của từng nhóm; ví dụ `cumulative-freqs={5, 13}`
@@ -174,7 +174,7 @@ Lệnh: `\StatSolveBivariate`, `\StatDrawBivariate`.
 - `x-vals`: Danh sách giá trị biến x; ví dụ `x-vals={1, 2, 3, 4, 5, 6}`
 - `y-vals`: Danh sách giá trị biến y; ví dụ `y-vals={3, 2, 5, 4, 7, 6}`
 - `weights`: Trọng số hoặc tần số tương ứng với mẫu; ví dụ `weights={1, 2, 1, 3, 1}`
-- `at`: Chỗ đang xét: giá trị cần tính pmf, cdf, sf; đỉnh của tam giác; hoặc điểm đặt nhãn; ví dụ `at=6`
+- `at`: Chỗ đang xét: giá trị của biến; đỉnh của tam giác; hoặc điểm đặt nhãn; ví dụ `at=6`
 - `x-data`: Mẫu số liệu cho biến x (Dataset); ví dụ `x-data=gio`
 - `y-data`: Mẫu số liệu cho biến y (Dataset); ví dụ `y-data=diem`
 - `bivariate`: Mẫu hai biến nguồn đã giải (Bivariate); ví dụ `bivariate=b`

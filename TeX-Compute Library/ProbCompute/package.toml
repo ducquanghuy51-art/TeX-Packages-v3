@@ -1,100 +1,209 @@
 name      = "fastprob"
 prefix    = "Prob"
-meaning   = "Tổ hợp, xác suất và phân phối rời rạc"
+meaning   = "Phép đếm, xác suất, cây, phân phối rời rạc và biến ngẫu nhiên"
 draw      = true
+shared    = ["condition", "discrete"]
+shared-draw = ["common", "discrete"]
 tolerance = 1e-9
 
 [objects.Count]
 module  = "count"
 meaning = "Phép đếm tổ hợp"
-input   = ["op!", "n", "k", "parts"]
-solve   = { keys = [], fields = { value = "int" } }
+by      = "op"
+own     = ["sizes"]
+input   = ["op", "n", "k", "sizes"]
+solve   = { keys = [], fields = { value = "int", steps = "text" } }
 limits  = {}
 uses    = []
 order_example = { op = "comb", n = "5", k = "2" }
 
+[objects.Count.choices]
+op = ["fact", "perm", "comb", "comb-rep", "multinomial", "derangement", "stirling2", "catalan"]
+
+[objects.Count.forms]
+fact = "n"
+perm = "n, k"
+comb = "n, k"
+comb-rep = "n, k"
+multinomial = "sizes"
+derangement = "n"
+stirling2 = "n, k"
+catalan = "n"
+
 [objects.Newton]
 module  = "newton"
 meaning = "Khai triển nhị thức Newton"
-input   = ["expr!", "var", "find-power", "find-max-coeff", "order"]
-solve   = { keys = [], fields = { n = "int", term-count = "int", other = "text", coeffs = "list<rat>", powers = "list<int>", powers2 = "list<int>", found = "bool", found-index = "int", found-coeff = "rat", max-coeff = "rat", max-coeff-index = "int", max-coeff-power = "int" } }
-draw    = { keys = [], reads = ["n", "coeffs"] }
+input   = ["expr", "var", "find-power", "find-max-coeff", "descending"]
+solve   = { keys = [], fields = { n = "int", term-count = "int", other = "text", coeffs = "list<rat>", powers = "list<int>", powers2 = "list<int>", found = "bool", found-index = "int", found-coeff = "rat", max-coeff = "rat", max-coeff-index = "int", max-coeff-power = "int", expansion = "text", general-term = "text", steps = "text" } }
+draw    = { keys = ["view", "highlight"], reads = ["n", "coeffs"] }
 limits  = {}
 uses    = ["count"]
+
+[objects.Newton.choices]
+view = ["coefficients", "pascal"]
+
+[objects.Newton.forms]
+binomial = "expr ; var, find-power, find-max-coeff, descending"
 
 [objects.Classical]
 module  = "classical"
 meaning = "Xác suất cổ điển từ biểu thức đếm"
-input   = ["favorable!", "omega!", "complement"]
+input   = ["favorable", "omega", "complement"]
 solve   = { keys = [], fields = { n-a = "int", n-omega = "int", prob = "rat", complement-count = "int", complement-prob = "rat" } }
 draw    = { keys = [], reads = ["n-a", "n-omega"] }
 limits  = {}
 uses    = ["count"]
 
+[objects.Classical.forms]
+counts = "favorable, omega ; complement"
+
 [objects.Urn]
 module  = "urn"
-meaning = "Bài toán rút bóng từ hộp"
-input   = ["items!", "draw!", "replace", "ordered", "event!"]
+meaning = "Lấy vật từ hộp"
+own     = ["draws"]
+input   = ["items", "draws", "event", "replace", "ordered"]
 solve   = { keys = [], fields = { n-a = "int", n-omega = "int", prob = "rat", complement-count = "int", complement-prob = "rat" } }
-draw    = { keys = [], reads = ["items", "draw", "n-a", "n-omega"] }
+draw    = { keys = [], reads = ["n-a", "n-omega"] }
 limits  = {}
 uses    = ["count"]
+
+[objects.Urn.forms]
+draws = "items, draws, event ; replace, ordered"
+
+[objects.SampleSpace]
+module  = "samplespace"
+meaning = "Không gian mẫu dạng bảng ô, ví dụ gieo hai xúc xắc"
+input   = ["row-labels", "col-labels", "event"]
+solve   = { keys = [], fields = { n-a = "int", n-omega = "int", prob = "rat", elements = "text" } }
+draw    = { keys = ["view", "show"], reads = ["n-a", "n-omega"] }
+limits  = {}
+uses    = []
+order_example = { row-labels = "{1, 2, 3}", col-labels = "{1, 2, 3}", event = "{x + y >= 5}" }
+
+[objects.SampleSpace.choices]
+view = ["pair", "sum", "dot", "symbol"]
+
+[objects.SampleSpace.forms]
+grid = "row-labels, col-labels ; event"
 
 [objects.IncExc]
 module  = "incexc"
-meaning = "Nguyên lý bao hàm - loại trừ"
-input   = ["sets!", "universe"]
+meaning = "Nguyên lý bù trừ cho 2 đến 6 tập hợp"
+own     = ["counts"]
+input   = ["counts", "universe"]
 solve   = { keys = [], fields = { universe = "int", union = "int", neither = "int", prob-union = "rat", prob-neither = "rat", at-least = "list<int>", exactly = "list<int>", exactly-zero = "int" } }
-draw    = { keys = [], reads = ["sets", "universe", "union", "neither"] }
+draw    = { keys = ["highlight"], reads = ["universe", "neither"] }
 limits  = {}
 uses    = []
+order_example = { counts = "{A: 40, B: 30, A&B: 12}", universe = "100" }
+
+[objects.IncExc.forms]
+counts = "counts ; universe"
 
 [objects.Events]
 module  = "events"
-meaning = "Hệ 2 hoặc 3 biến cố và truy vấn xác suất"
-input   = ["count", "names", "event-probs!", "independent", "mutually-exclusive"]
-solve   = { keys = ["query", "given"], fields = { names = "list<text>", regions = "int", region-probs = "list<rat>", is-independent = "bool", is-exclusive = "bool", p-union = "rat", p-neither = "rat", p-given = "rat", query-prob = "rat", query-regions = "list<text>" } }
-draw    = { keys = [], reads = ["names", "region-probs"] }
+meaning = "Xác suất của 1 đến 3 biến cố"
+own     = ["probabilities"]
+input   = ["probabilities", "names", "independent", "exclusive", "query", "given"]
+solve   = { keys = [], fields = { names = "text", regions = "int", region-probs = "list<real>", is-independent = "bool", is-exclusive = "bool", p-union = "real", p-neither = "real", p-given = "real", query-prob = "real", query-regions = "text", p-only = "list<real>" } }
+draw    = { keys = ["highlight"], reads = ["names", "region-probs"] }
 limits  = {}
 uses    = []
+order_example = { probabilities = "{A: 1/2, B: 1/3, A&B: 1/6}", query = "A|B" }
+
+[objects.Events.forms]
+events = "probabilities ; names, independent, exclusive, query, given"
 
 [objects.Tree]
 module  = "tree"
-meaning = "Sơ đồ cây xác suất, xác suất toàn phần và Bayes"
-input   = ["branches!", "children", "root-label"]
-solve   = { keys = ["ask", "event", "hypothesis", "evidence"], fields = { prob = "rat", complement = "rat", numerator = "rat", denominator = "rat", posterior = "rat", branch-names = "list<text>", branch-probs = "list<rat>", child-parents = "list<text>", child-names = "list<text>", child-probs = "list<rat>" } }
-draw    = { keys = [], reads = ["root-label", "branch-names", "branch-probs", "child-parents", "child-names", "child-probs"] }
+meaning = "Cây xác suất nhiều tầng, xác suất toàn phần và Bayes"
+own     = ["branches", "children"]
+input   = ["branches", "children", "root-label", "event", "hypothesis", "evidence", "reverse-of"]
+solve   = { keys = [], fields = { prob = "real", complement = "real", numerator = "real", denominator = "real", posterior = "real", branch-names = "text", branch-probs = "list<real>", child-parents = "text", child-names = "text", child-probs = "list<real>", node-probs = "list<real>", leaf-probs = "list<real>", joint-probs = "list<real>", cond-probs = "list<real>", steps = "text" } }
+draw    = { keys = ["orientation", "layout", "view", "show", "show-values", "highlight"], reads = ["branch-names", "child-names"] }
 limits  = {}
 uses    = []
+order_example = { branches = "{A: 1/3, B: 2/3}", children = "{A/T: 1/2, A/F: 1/2, B/T: 1/4, B/F: 3/4}", event = "T" }
+
+[objects.Tree.choices]
+orientation = ["right", "down"]
+layout = ["straight", "orthogonal", "curved"]
+view = ["tree", "table"]
+
+[objects.Tree.forms]
+branches = "branches, children ; root-label"
+total = "branches, children, event ; root-label"
+bayes = "branches, children, hypothesis, evidence ; root-label"
+reverse = "reverse-of ; root-label"
 
 [objects.Table]
 module  = "table"
-meaning = "Bảng chéo số lượng hoặc xác suất"
-input   = ["counts", "probs", "rows", "cols", "row-labels", "col-labels"]
-solve   = { keys = ["first"], fields = { nrows = "int", ncols = "int", total = "rat", independent = "bool", row-sums = "list<rat>", col-sums = "list<rat>", cells = "list<rat>", branch-names = "list<text>", branch-probs = "list<rat>" } }
+meaning = "Bảng xác suất hai chiều"
+own     = ["counts", "probabilities"]
+input   = ["counts", "row-labels", "col-labels", "first", "probabilities"]
+solve   = { keys = [], fields = { nrows = "int", ncols = "int", total = "real", independent = "bool", row-sums = "list<real>", col-sums = "list<real>", cells = "list<real>", branch-names = "text", branch-probs = "list<real>", joint-probs = "list<real>", cond-probs = "list<real>" } }
+draw    = { keys = ["view", "show", "orientation", "layout", "show-values"], reads = ["cells", "total"] }
 limits  = {}
-uses    = []
-order_example = { counts = "{10, 20; 30, 40}", rows = "{R1, R2}", cols = "{C1, C2}", row-labels = "{Male, Female}", col-labels = "{Pass, Fail}" }
+uses    = ["tree"]
+order_example = { counts = "{10, 20; 30, 40}", row-labels = "{M, F}", col-labels = "{yes, no}" }
+
+[objects.Table.choices]
+first = ["row", "col"]
+view = ["table", "tree"]
+orientation = ["right", "down"]
+layout = ["straight", "orthogonal", "curved"]
+
+[objects.Table.forms]
+counts = "counts ; row-labels, col-labels, first"
+probabilities = "probabilities ; row-labels, col-labels, first"
 
 [objects.Distribution]
 module  = "distribution"
-meaning = "Phân phối xác suất rời rạc chuẩn"
-input   = ["kind!", "n", "p", "pop", "success", "draw", "lambda", "max-k", "var"]
-solve   = { keys = ["at"], fields = { support = "list<int>", pmf = "list<rat>", cdf = "list<rat>", mass = "rat", tail = "rat", mean = "rat", variance = "rat", median = "rat", mode = "int", pmf-at = "rat", cdf-at = "rat", sf-at = "rat" } }
-draw    = { keys = [], reads = ["support", "pmf", "cdf", "var"] }
+meaning = "Phân phối rời rạc có tên"
+by      = "kind"
+own     = ["n", "p", "lambda", "population", "successes", "draws", "lower", "upper", "at", "max-k", "var"]
+input   = ["kind", "n", "p", "at", "max-k", "var", "query", "lambda", "population", "successes", "draws", "lower", "upper"]
+solve   = { keys = [], fields = { support = "list<int>", pmf = "list<real>", cdf = "list<real>", mass = "real", tail = "real", mean = "real", variance = "real", median = "real", mode = "list<int>", pmf-at = "real", cdf-at = "real", sf-at = "real", query-prob = "real", mean-square = "real", sd = "real" } }
+draw    = { keys = ["view", "show", "show-values", "highlight"], reads = ["support", "pmf", "cdf"] }
 limits  = {}
 uses    = ["count"]
+order_example = { kind = "binomial", n = "4", p = "1/2" }
+
+[objects.Distribution.choices]
+kind = ["binomial", "bernoulli", "geometric", "poisson", "hypergeom", "uniform"]
+view = ["bars", "cdf", "table"]
+
+[objects.Distribution.forms]
+binomial = "n, p ; at, max-k, var, query"
+bernoulli = "p ; at, max-k, var, query"
+geometric = "p ; at, max-k, var, query"
+poisson = "lambda ; at, max-k, var, query"
+hypergeom = "population, successes, draws ; at, max-k, var, query"
+uniform = "lower, upper ; at, max-k, var, query"
 
 [objects.RV]
 module  = "rv"
-meaning = "Biến ngẫu nhiên rời rạc tổng quát"
-input   = ["dist!", "var"]
-solve   = { keys = ["linear", "sum", "markov-a", "chebyshev-k"], fields = { n = "int", x = "list<rat>", p = "list<rat>", cdf = "list<rat>", mean = "rat", mean-square = "rat", variance = "rat", sd = "real", median = "rat", modes = "list<rat>" } }
-draw    = { keys = [], reads = ["x", "p", "cdf", "var"] }
+meaning = "Biến ngẫu nhiên rời rạc cho bằng bảng, hoặc dựng từ biến khác"
+own     = ["probabilities", "cumulative", "at", "markov-a", "chebyshev-k", "var"]
+input   = ["probabilities", "var", "at", "query", "markov-a", "chebyshev-k", "cumulative", "of", "linear", "copies", "summands"]
+solve   = { keys = [], fields = { n = "int", x = "list<real>", p = "list<real>", cdf = "list<real>", mean = "real", mean-square = "real", variance = "real", sd = "real", median = "real", modes = "list<real>", pmf-at = "real", cdf-at = "real", sf-at = "real", query-prob = "real", markov-bound = "real", chebyshev-bound = "real" } }
+draw    = { keys = ["view", "show", "show-values", "highlight"], reads = ["x", "p", "cdf"] }
 limits  = {}
 uses    = []
+order_example = { probabilities = "{0: 1/4, 1: 1/2, 2: 1/4}" }
+
+[objects.RV.choices]
+view = ["bars", "cdf", "table"]
+
+[objects.RV.forms]
+table = "probabilities ; var, at, query, markov-a, chebyshev-k"
+cumulative = "cumulative ; var, at, query, markov-a, chebyshev-k"
+linear = "of, linear ; var, at, query, markov-a, chebyshev-k"
+sum = "of, copies ; var, at, query, markov-a, chebyshev-k"
+add = "summands ; var, at, query, markov-a, chebyshev-k"
 
 [roles]
+"tree.label" = "Xác suất ghi trên nhánh cây"
 
 [messages]
 

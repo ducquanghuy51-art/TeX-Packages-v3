@@ -4,108 +4,49 @@
 %
 % \begin{documentation}
 %
-% \section{Drawing an IncExc}
+% \section{The drawing of sets}
 %
-% \cs{ProbDrawIncExc} draws a 2-set or 3-set Venn diagram using only
-% \cs{tc_draw_*} primitives. Roles: |venn.universe|, |venn.set|, and
-% |label|.
+% Two or three circles with the number in every part.
 %
 % \begin{function}{\fastprob_incexc_draw:}
 %   \begin{syntax}
 %     \cs{fastprob_incexc_draw:}
 %   \end{syntax}
-%   Called inside a read-only transaction. Not expandable.
+%   Draws the circles. Not expandable.
 % \end{function}
 %
 % \end{documentation}
 %
 % \begin{implementation}
 %
-% \section{Drawing an IncExc}
+% \section{The drawing of sets}
 %
 %    \begin{macrocode}
 %<*code>
 %<@@=fastprob>
-\cs_new_protected:Npn \@@_ie_draw_atom:nn #1#2
-  {
-    \exp_args:Nnnne \tc_draw_label:nnnn { label } {#1} { anchor=center }
-      { \prop_item:Nn \l_@@_ie_cn_prop {#2} }
-  }
-\cs_new_protected:Npn \@@_ie_draw_name:nn #1#2
-  {
-    \exp_args:Nnnne \tc_draw_label:nnnn { label } {#1} { anchor=center }
-      { \seq_item:Nn \l_@@_ie_nm_seq {#2} }
-  }
-\cs_new_protected:Npn \@@_ie_draw_two:
-  {
-    \tc_draw_circle:nnn { curve } { (-1.1,0.2) } { 1.7 }
-    \tc_draw_circle:nnn { curve } { (1.1,0.2) } { 1.7 }
-    \@@_ie_draw_name:nn { (-1.9,2.2) } { 1 }
-    \@@_ie_draw_name:nn { (1.9,2.2) } { 2 }
-    \@@_ie_draw_atom:nn { (-1.6,0.2) } { 1 }
-    \@@_ie_draw_atom:nn { (1.6,0.2) } { 2 }
-    \@@_ie_draw_atom:nn { (0,0.2) } { 3 }
-  }
-% Three sets in one frame, for |IncExc| and |Events|. The pairwise regions
-% are wide enough for a fraction, and each name stands outside its circle.
-% \#1 writes a name and \#2 a region, both as \Arg{(x,y)} \Arg{number}; the
-% regions come in the order A, B, AB, C, AC, BC, ABC.
-\cs_new_protected:Npn \@@_venn_three:NN #1#2
-  {
-    \tc_draw_circle:nnn { curve } { (-0.953,0.925) } { 1.7 }
-    \tc_draw_circle:nnn { curve } { (0.953,0.925) } { 1.7 }
-    \tc_draw_circle:nnn { curve } { (0,-0.725) } { 1.7 }
-    #1 { (-2.9,1.35) } { 1 }
-    #1 { (2.9,1.35) } { 2 }
-    #1 { (1.75,-1.9) } { 3 }
-    #2 { (-1.69,1.35) } { 1 }
-    #2 { (1.69,1.35) } { 2 }
-    #2 { (0,1.675) } { 3 }
-    #2 { (0,-1.575) } { 4 }
-    #2 { (-1.126,-0.275) } { 5 }
-    #2 { (1.126,-0.275) } { 6 }
-    #2 { (0,0.375) } { 7 }
-  }
-\cs_new_protected:Npn \@@_ie_draw_three:
-  {
-    \@@_venn_three:NN \@@_ie_draw_name:nn \@@_ie_draw_atom:nn
-  }
-\cs_new_protected:Npn \@@_ie_draw_universe:
-  {
-    \tc_draw_polygon:nn { line }
-      { (-4.2,-2.6);(4.2,-2.6);(4.2,2.8);(-4.2,2.8) }
-    \tl_set:Ne \l_@@_ie_u_tl { \tc_object_item:n { universe } }
-    \tl_if_blank:VF \l_@@_ie_u_tl
-      {
-        \tl_set:Ne \l_@@_ie_t_tl { \tc_object_item:n { neither } }
-        \tl_if_blank:VT \l_@@_ie_t_tl
-          {
-            \tl_set:Ne \l_@@_ie_t_tl
-              {
-                \tc_bigint_sub:nn
-                  { \l_@@_ie_u_tl } { \l_@@_ie_un_tl }
-              }
-          }
-        \exp_args:Nnnne \tc_draw_label:nnnn { label } { (-3.8,2.4) }
-          { right } { U=\l_@@_ie_u_tl }
-        \exp_args:Nnnne \tc_draw_label:nnnn { label } { (3.6,-2.2) }
-          { left } { \l_@@_ie_t_tl }
-      }
-  }
 \cs_new_protected:Npn \fastprob_incexc_draw:
   {
-    \bool_set_true:N \l_@@_ie_ok_bool
-    \tl_set:Ne \l_@@_ie_sets_tl { \tc_object_item:n { sets } }
-    \@@_ie_read:V \l_@@_ie_sets_tl
-    \bool_if:NT \l_@@_ie_ok_bool { \@@_ie_need: }
-    \bool_if:NT \l_@@_ie_ok_bool { \@@_ie_invert: }
-    \bool_if:NT \l_@@_ie_ok_bool
+    \tc_item_take:nN { _names } \l_@@_dr_name_seq
+    \int_compare:nNnTF { \seq_count:N \l_@@_dr_name_seq } > { 3 }
+      { \tc_object_bad:en { \tc_object_id: } { counts } }
+      { \@@_ie_draw: }
+  }
+% The number outside the circles needs the universe.
+\cs_new_protected:Npn \@@_ie_draw:
+  {
+    \tc_item_take:nN { _atoms } \l_@@_dr_text_seq
+    \seq_put_left:Nn \l_@@_dr_text_seq { }
+    \@@_sets_light:n { }
+    \tc_object_if_ok:T
       {
-        \tc_draw_begin:n { -4.4, 4.4, -2.8, 3.0 }
-        \@@_ie_draw_universe:
-        \int_compare:nNnTF { \l_@@_ie_n_int } = { 2 }
-          { \@@_ie_draw_two: }
-          { \@@_ie_draw_three: }
+        \@@_venn:
+        \str_if_eq:eeF { \tc_object_item:n { universe } } { undefined }
+          {
+            \tc_draw_label:nnne { label } { (-3.8,2.4) } { right }
+              { $ U = \tc_object_item:n { universe } $ }
+            \tc_draw_label:nnne { label } { (3.6,-2.2) } { left }
+              { \tc_object_item:n { neither } }
+          }
         \tc_draw_end:
       }
   }
