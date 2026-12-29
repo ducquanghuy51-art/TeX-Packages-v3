@@ -112,7 +112,7 @@
     \str_if_eq:nnF {#1} {#2}
       {
         \seq_put_right:Ne \l_@@_im_edge_seq
-          { {#3} { \int_eval:n {#4} } { \int_eval:n {#5} } }
+          { #3 , \int_eval:n {#4} , \int_eval:n {#5} }
       }
   }
 \cs_new_protected:Npn \@@_im_link:nn #1#2
@@ -161,8 +161,7 @@
       {
         \int_incr:N \l_@@_im_int
         \prop_pop:NVN \l_@@_im_link_prop \l_@@_im_edge_tl \l_@@_im_tl
-        \exp_last_unbraced:Ne \@@_im_point:nnn
-          { \tl_to_str:V \l_@@_im_edge_tl }
+        \exp_after:wN \@@_im_point:w \l_@@_im_edge_tl \q_stop
         \tl_clear:N \l_@@_im_edge_tl
         \tl_map_inline:Nn \l_@@_im_tl { \@@_im_next:n {##1} }
       }
@@ -177,11 +176,11 @@
         \bool_lazy_and:nnT
           { \str_if_eq_p:Vn \l_@@_im_start_tl {#1} }
           { \int_compare_p:nNn \l_@@_im_int > { 2 } }
-          { \tl_if_empty:NT \l_@@_im_edge_tl { \@@_im_point:nnn #1 } }
+          { \tl_if_empty:NT \l_@@_im_edge_tl { \@@_im_point:w #1 \q_stop } }
       }
   }
 % The place on one side, from the ends with a few steps.
-\cs_new_protected:Npn \@@_im_point:nnn #1#2#3
+\cs_new_protected:Npn \@@_im_point:w #1 , #2 , #3 \q_stop
   {
     \str_if_eq:nnTF {#1} { h }
       { \cs_set:Npn \@@_im_at:n ##1 { { ##1 } { \@@_im_place:n {#3} } } }
