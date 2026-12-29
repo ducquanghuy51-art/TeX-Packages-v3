@@ -19,9 +19,9 @@ BUOC = [
     ("faststat", "xong, đã duyệt và gộp vào main"),
     ("fastprob", "xong, đã duyệt và gộp vào main"),
     ("fastgraph", "xong 13 đối tượng, mọi bài kiểm đạt; đã gửi hình, chờ duyệt"),
-    ("fastlinalg", "xong 5 đối tượng, tính đúng, ảnh trùng ảnh chuẩn cũ; đang chờ kiểm lần cuối rồi gửi duyệt"),
-    ("fastseq", "viết xong mã, bài kiểm và ví dụ của 7 đối tượng; đang chạy thử lần đầu"),
-    ("fastset", "chưa bắt đầu"),
+    ("fastlinalg", "xong 5 đối tượng, tính đúng; đã sửa 4 lỗi trình bày hình, đang xem lại ảnh rồi gửi duyệt"),
+    ("fastseq", "14 trên 17 bài kiểm đã tính đúng; vừa sửa 3 lỗi cuối, đang chạy lần ba"),
+    ("fastset", "viết xong bài đối chiếu của 8 đối tượng; đang viết mã, được 4 đối tượng"),
     ("fasttrig", "chưa bắt đầu"),
     ("Hướng dẫn dùng (HUONG-DAN-AI)", "viết lại sau khi xong mọi gói"),
 ]

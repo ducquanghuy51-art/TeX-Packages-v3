@@ -57,6 +57,7 @@
     \tc_object_if_ok:T
       {
         \@@_view_open:nn { $n$ } { $u \sb n$ }
+        \tl_if_empty:NF \l_@@_od_band_tl { \@@_od_shade: }
         \@@_view_stems:
         \tc_chart_extra:nT { connect }
           { \@@_view_join:nN { line } \l_@@_view_v_seq }
@@ -71,6 +72,25 @@
           }
         \tc_draw_end:
       }
+  }
+%    \end{macrocode}
+%
+% The strip lies under everything else.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_od_shade:
+  {
+    \tc_draw_polygon:ne { area }
+      {
+        \@@_od_corner:Nn \l_@@_view_xa_fp { - } ;
+        \@@_od_corner:Nn \l_@@_view_xb_fp { - } ;
+        \@@_od_corner:Nn \l_@@_view_xb_fp { + } ;
+        \@@_od_corner:Nn \l_@@_view_xa_fp { + }
+      }
+  }
+\cs_new:Npn \@@_od_corner:Nn #1#2
+  {
+    ( \fp_use:N #1 ,
+    \fp_eval:n { \l_@@_od_limit_tl #2 \l_@@_od_band_tl } )
   }
 \cs_new_protected:Npn \@@_od_limit:
   {

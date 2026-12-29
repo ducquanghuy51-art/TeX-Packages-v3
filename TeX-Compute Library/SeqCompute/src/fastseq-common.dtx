@@ -79,6 +79,7 @@
 \cs_generate_variant:Nn \regex_match:nnF { nV }
 \cs_new_protected:Npn \@@_in_index:nN #1#2
   {
+    \tl_set:Nn \l_@@_shown_tl {#1}
     \@@_formula:nVN {#1} \l_@@_var_str #2
     \str_if_eq:VnF \l_@@_var_str { n }
       {
@@ -112,12 +113,16 @@
           {
             \str_case:enT { \tl_item:Nn #1 { 2 } }
               { { nan } { } { inf } { } { -inf } { } }
-              { \tc_object_bad:Vn \l_@@_shown_tl { seq-defined } }
+              {
+                \tc_object_bad:Vn \l_@@_shown_tl { seq-defined }
+                \tl_set:Nn #1 { {n}{0}{1} }
+              }
           }
         { n } { \exp_after:wN \@@_shorten:nnnN #1 #1 }
       }
   }
 \tl_new:N \l_@@_shown_tl
+\tl_new:N \l_@@_line_tl
 \cs_new_protected:Npn \@@_shorten:nnnN #1#2#3#4
   {
     \bool_lazy_or:nnT
@@ -197,8 +202,8 @@
   {
     \seq_if_empty:NF \l_@@_step_seq
       {
-        \tl_set:Ne \l_@@_shown_tl { \seq_use:Nn \l_@@_step_seq { , ~ } }
-        \tc_object_put:ne { steps } { \tl_to_str:V \l_@@_shown_tl }
+        \tl_set:Ne \l_@@_line_tl { \seq_use:Nn \l_@@_step_seq { , ~ } }
+        \tc_object_put:ne { steps } { \tl_to_str:V \l_@@_line_tl }
       }
   }
 %    \end{macrocode}

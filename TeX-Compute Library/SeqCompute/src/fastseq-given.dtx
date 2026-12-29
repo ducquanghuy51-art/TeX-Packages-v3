@@ -259,16 +259,8 @@
     \seq_map_inline:Nn \l_@@_pg_seq
       {
         \@@_pg_line:n {##1}
-        \regex_match:nVTF { \A u\_\d+ \Z } \l_@@_pg_text_tl
-          {
-            \@@_if_zero:VT \l_@@_pg_b_tl
-              { \tc_object_bad:nn {##1} { seq-two-terms } }
-            \seq_put_right:Ne \l_@@_pg_root_seq
-              {
-                { \int_eval:n { \l_@@_pg_other_int / 2 } } { \l_@@_pg_b_tl }
-              }
-          }
-          { \tc_object_bad:nn {##1} { seq-two-terms } }
+        \tc_object_if_ok:T
+          { \@@_pg_two_terms:n {##1} }
       }
     \tc_object_if_ok:T
       {
@@ -279,6 +271,19 @@
               \seq_item:Nn \l_@@_pg_root_seq { 2 }
           }
       }
+  }
+\cs_new_protected:Npn \@@_pg_two_terms:n #1
+  {
+    \regex_match:nVTF { \A u\_\d+ \Z } \l_@@_pg_text_tl
+      {
+        \@@_if_zero:VT \l_@@_pg_b_tl
+          { \tc_object_bad:nn {#1} { seq-two-terms } }
+        \seq_put_right:Ne \l_@@_pg_root_seq
+          {
+            { \int_eval:n { \l_@@_pg_other_int / 2 } } { \l_@@_pg_b_tl }
+          }
+      }
+      { \tc_object_bad:nn {#1} { seq-two-terms } }
   }
 %    \end{macrocode}
 %
