@@ -3,6 +3,21 @@
 Sinh bằng `tien_do.py` từ [`doi-tuong.toml`](doi-tuong.toml) (chuẩn) và `package.toml` (gói thật). Đừng sửa tay.
 Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh trên web.
 
+## Từng gói đang ở bước nào
+
+| Gói | Tình trạng |
+| :--- | :--- |
+| fastgeo | xong, đã duyệt và gộp vào main |
+| fastfunc | mã xong, đang kiểm lượt cuối trên GitHub; sau đó gửi duyệt hình và cách viết |
+| faststat | đang làm: có bản nháp phần tính và phần vẽ, chưa biên dịch thử |
+| fastprob | chưa bắt đầu |
+| fastgraph | chưa bắt đầu |
+| fastlinalg | chưa bắt đầu |
+| fastseq | chưa bắt đầu |
+| fastset | chưa bắt đầu |
+| fasttrig | chưa bắt đầu |
+| Hướng dẫn dùng (HUONG-DAN-AI) | viết lại sau khi xong mọi gói |
+
 ## `Calc…Function`
 
 | Nhóm | Đã có | Chưa có |

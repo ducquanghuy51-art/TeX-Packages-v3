@@ -12,6 +12,20 @@ LIB = ROOT / "TeX-Compute Library"
 PAGE = ROOT / "TeX-Guide App" / "content" / "pages" / "danh-muc-lenh.html"
 EXTENT = ["line", "segment", "ray", "vector"]   # driver tự kiểm khóa này
 
+# Sửa tay mỗi khi một gói sang bước khác, rồi chạy lại tệp này.
+BUOC = [
+    ("fastgeo", "xong, đã duyệt và gộp vào main"),
+    ("fastfunc", "mã xong, đang kiểm lượt cuối trên GitHub; sau đó gửi duyệt hình và cách viết"),
+    ("faststat", "đang làm: có bản nháp phần tính và phần vẽ, chưa biên dịch thử"),
+    ("fastprob", "chưa bắt đầu"),
+    ("fastgraph", "chưa bắt đầu"),
+    ("fastlinalg", "chưa bắt đầu"),
+    ("fastseq", "chưa bắt đầu"),
+    ("fastset", "chưa bắt đầu"),
+    ("fasttrig", "chưa bắt đầu"),
+    ("Hướng dẫn dùng (HUONG-DAN-AI)", "viết lại sau khi xong mọi gói"),
+]
+
 
 def doc(path):
     return tomllib.loads(path.read_text(encoding="utf-8"))
@@ -54,7 +68,8 @@ def markdown(du_lieu):
     o = lambda ds: ", ".join(f"`{x}`" for x in ds) or "không"
     ra = ["# Tiến độ theo chuẩn lệnh mới", "",
           "Sinh bằng `tien_do.py` từ [`doi-tuong.toml`](doi-tuong.toml) (chuẩn) và `package.toml` (gói thật). Đừng sửa tay.",
-          "Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh trên web.", ""]
+          "Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh trên web.", "",
+          "## Từng gói đang ở bước nào", "", "| Gói | Tình trạng |", "| :--- | :--- |", *(f"| {g} | {b} |" for g, b in BUOC), ""]
     for goi, lam, cac in du_lieu:
         for lenh, _, _, nhom in cac if lam else []:
             ra += [f"## `{lenh}`", "", "| Nhóm | Đã có | Chưa có |", "| :--- | :--- | :--- |"]
@@ -69,6 +84,8 @@ def trang(du_lieu):
           "<!-- Sinh bằng docs/design/design-001/tien_do.py. Đừng sửa tay. -->",
           '<p class="lead">Đối chiếu bản chuẩn lệnh với những gì các gói khai báo trong mã. Cột cuối là phần chưa có.</p>',
           "<p>Mỗi mục là một kiểu nhập, một trường kết quả, một giá trị chọn hoặc một khóa vẽ. Gói chưa chuyển sang chuẩn mới vẫn dùng khóa cũ, nên số ở đó chỉ đếm những tên trùng với chuẩn.</p>",
+          "<h2>Từng gói đang ở bước nào</h2>", "<table>", "<tr><th>Gói</th><th>Tình trạng</th></tr>",
+          *(f"<tr><td>{html.escape(g)}</td><td>{html.escape(b)}</td></tr>" for g, b in BUOC), "</table>",
           "<table>", "<tr><th>Gói</th><th>Trạng thái</th><th>Đã có / cần có</th></tr>"]
     for goi, lam, cac in du_lieu:
         co, can = map(sum, zip(*(dem(n) for *_, n in cac)))
