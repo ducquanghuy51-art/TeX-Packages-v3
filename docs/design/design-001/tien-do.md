@@ -12,7 +12,7 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | faststat | xong, đã duyệt và gộp vào main |
 | fastprob | xong, đã duyệt và gộp vào main |
 | fastgraph | xong 13 đối tượng, mọi bài kiểm đạt; đã gửi hình, chờ duyệt |
-| fastlinalg | xong 5 đối tượng, kết quả đã đối chiếu đúng; đang chụp hình để duyệt |
+| fastlinalg | xong 5 đối tượng, tính đúng, ảnh trùng ảnh chuẩn cũ; đang chốt bản ghi vẽ |
 | fastseq | xong bài đối chiếu 7 đối tượng, đang viết mã |
 | fastset | chưa bắt đầu |
 | fasttrig | chưa bắt đầu |
