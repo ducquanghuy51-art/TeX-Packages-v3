@@ -11,7 +11,8 @@
 - `Conic` nhận sáu kiểu nhập, cả hyperbol và parabol; `geo-params` đổi thành `semi-axes`, kèm `kind`. `Polygon` có đa giác đều, `vertices`, `centroid`.
 - Không gian: `Point`, `Line`, `Transform`, `Measure`, `Relation` nhận tọa độ ba chiều; hai đối tượng mới `Plane`, `Sphere`; `Solid` là khối (tứ diện, hộp, chóp, lăng trụ, nón, trụ, đa diện lồi). `center-3d` bỏ, mặt cầu nay là `Sphere` với `center`. Cạnh khuất vẽ nét đứt; góc nhìn đổi bằng `camera`.
 - `Theorem`: Desargues, Pappus, Pascal, Newton, Miquel, Monge, Poncelet, con bướm; `Locus`: quỹ tích và giá trị lớn nhất, nhỏ nhất của đại lượng phụ thuộc tham số.
-- Mới: `\GeoDrawMark`, vẽ chung trong `TCFigure`, khóa vẽ `labels`, `label-position`, `fill`, `extent`, nhánh theo điều kiện `\TCIf`, `\GeoExport` ra tệp `json` hoặc `csv`.
+- Mới: `\GeoDrawMark`, vẽ chung trong `TCFigure`, khóa vẽ `labels`, `label-position`, `fill`, `extent`, nhánh theo điều kiện `\TCIf`, `\GeoExport` ra tệp `json`, `csv` hoặc `tikz`.
+- `TCFigure` có thêm `fit`, `figure-height`, `ticks`, `axis-labels`, `title`, `legend`, `camera`, `file`.
 
 ### Sửa đổi (review-018 đợt 2)
 - `Transform`: thêm khóa `kind` với bốn phép `translate` (mặc định), `rotate`, `reflect`, `homothety`; `center` và `matrix` nay có tác dụng thật; mỗi phép có hình riêng.

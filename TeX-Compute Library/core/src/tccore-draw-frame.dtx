@@ -1,0 +1,355 @@
+% \iffalse meta-comment
+% Part of tccore. Typeset through tccore-draw.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Around a figure}
+%
+% The title, the legend, the names of the axes and the spacing of the ticks
+% of a \texttt{TCFigure}, and the file that keeps a figure as \TikZ{} code.
+%
+% \begin{variable}{\l_tc_draw_camera_tl}
+%   The viewpoint of the current \texttt{TCFigure}. A command that draws in
+%   space uses it when it has no |camera| of its own.
+% \end{variable}
+%
+% \begin{function}{\tc_draw_legend:nn}
+%   \begin{syntax}
+%     \cs{tc_draw_legend:nn} \Arg{role} \Arg{text}
+%   \end{syntax}
+%   A text in the upper right corner of the window. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Around a figure}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=tc>
+\tl_new:N \l_tc_draw_camera_tl
+\tl_new:N \l_@@_frame_title_tl
+\tl_new:N \l_@@_frame_legend_tl
+\tl_new:N \l_@@_frame_ticks_tl
+\tl_new:N \l_@@_frame_names_tl
+\tl_new:N \l_@@_frame_height_tl
+\tl_new:N \l_@@_frame_file_tl
+\tl_new:N \l_@@_frame_id_tl
+\tl_new:N \l_@@_frame_text_tl
+\tl_new:N \l_@@_frame_role_tl
+\seq_new:N \l_@@_frame_fit_seq
+\seq_new:N \l_@@_frame_seq
+\seq_new:N \l_@@_frame_pair_seq
+\prop_new:N \g_@@_frame_sample_prop
+\bool_new:N \l_@@_frame_clip_bool
+\dim_new:N \l_@@_frame_x_dim
+\dim_new:N \l_@@_frame_y_dim
+\cs_generate_variant:Nn \seq_set_split:Nnn { NVV }
+\cs_new_protected:Npn \@@_frame_read:
+  {
+    \tc_key_get:nN { title } \l_@@_frame_title_tl
+    \tc_key_get:nN { legend } \l_@@_frame_legend_tl
+    \tc_key_get:nN { ticks } \l_@@_frame_ticks_tl
+    \tc_key_get:nN { axis-labels } \l_@@_frame_names_tl
+    \tc_key_get:nN { figure-height } \l_@@_frame_height_tl
+    \tc_key_get:nN { camera } \l_tc_draw_camera_tl
+    \tc_key_get:nN { file } \l_@@_frame_file_tl
+    \tc_key_get:nN { fit } \l_@@_frame_text_tl
+    \seq_set_from_clist:NV \l_@@_frame_fit_seq \l_@@_frame_text_tl
+    \prop_gclear:N \g_@@_frame_sample_prop
+  }
+% Without |fit| every object makes the window grow.
+\prg_new_protected_conditional:Npnn \@@_frame_if_fit: { T }
+  {
+    \seq_if_empty:NTF \l_@@_frame_fit_seq
+      { \prg_return_true: }
+      {
+        \tc_key_get:nN { id } \l_@@_frame_id_tl
+        \seq_if_in:NVTF \l_@@_frame_fit_seq \l_@@_frame_id_tl
+          { \prg_return_true: } { \prg_return_false: }
+      }
+  }
+% The scale is the same on both axes, so a height only makes the figure
+% narrower.
+\cs_new_protected:Npn \@@_frame_limit:
+  {
+    \tl_if_empty:NF \l_@@_frame_height_tl
+      {
+        \tl_if_empty:NT \l_@@_draw_width_tl
+          {
+            \tl_set:Ne \l_@@_draw_width_tl
+              { \tc_theme_token:n { layout.figure } }
+            \tl_if_empty:NT \l_@@_draw_width_tl
+              { \tl_set:Nn \l_@@_draw_width_tl { 8cm } }
+          }
+        \seq_set_from_clist:NV \l_@@_frame_seq \l_@@_fig_window_tl
+        \fp_set:Nn \l_@@_draw_dx_fp
+          {
+            ( \seq_item:Nn \l_@@_frame_seq {2}
+              - ( \seq_item:Nn \l_@@_frame_seq {1} ) )
+            / ( \seq_item:Nn \l_@@_frame_seq {4}
+              - ( \seq_item:Nn \l_@@_frame_seq {3} ) )
+          }
+        \dim_set:Nn \l_@@_draw_fig_dim { \l_@@_frame_height_tl }
+        \tl_set:Ne \l_@@_draw_width_tl
+          {
+            \fp_to_dim:n
+              {
+                min ( \dim_eval:n { \l_@@_draw_width_tl } ,
+                  \l_@@_draw_dx_fp * \dim_use:N \l_@@_draw_fig_dim )
+              }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Ticks}
+%
+% One number is the step of both axes; two numbers are the step of $x$ and
+% the step of $y$. A step that gives more than 200 ticks is ignored.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_frame_step:nNN #1#2#3
+  {
+    \str_case:VnF \l_@@_frame_ticks_tl
+      { { } { } { true } { } { auto } { } { false } { } }
+      {
+        \seq_set_from_clist:NV \l_@@_frame_seq \l_@@_frame_ticks_tl
+        \fp_set:Nn \l_@@_draw_xb_fp
+          {
+            \str_if_eq:nnTF {#1} { y }
+              { \seq_item:Nn \l_@@_frame_seq { -1 } }
+              { \seq_item:Nn \l_@@_frame_seq { 1 } }
+          }
+        \fp_compare:nT { \l_@@_draw_xb_fp * 200 > #3 - #2 }
+          { \fp_set_eq:NN \l_@@_draw_step_fp \l_@@_draw_xb_fp }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Title, legend and names of the axes}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_frame_close:
+  {
+    \tl_if_empty:NF \l_@@_frame_names_tl { \@@_frame_names: }
+    \tl_if_empty:NF \l_@@_frame_title_tl
+      {
+        \@@_frame_node:nnnV { title } { south }
+          { (current~bounding~box.north) } \l_@@_frame_title_tl
+      }
+    \tl_if_empty:NF \l_@@_frame_legend_tl { \@@_frame_legend: }
+    \tl_if_empty:NF \l_@@_frame_file_tl { \@@_frame_record_close: }
+  }
+\cs_new_protected:Npn \@@_frame_node:nnnn #1#2#3#4
+  {
+    \tc_theme_role:nN {#1} \l_@@_frame_role_tl
+    \@@_draw_trace:nnn {#1} {#2} { \tl_to_str:n {#4} }
+    \use:e
+      {
+        \exp_not:N \node[anchor=#2,\exp_not:V \l_@@_frame_role_tl]
+          at #3 { \exp_not:n {#4} };
+      }
+  }
+\cs_generate_variant:Nn \@@_frame_node:nnnn { nnnV , nnee }
+\cs_new_protected:Npn \@@_frame_names:
+  {
+    \seq_set_from_clist:NV \l_@@_frame_seq \l_@@_frame_names_tl
+    \@@_frame_node:nnee { axis.label } { west }
+      {
+        ( \@@_draw_fmt:N \l_@@_draw_xmax_fp ,
+          \fp_eval:n
+            { min(max(0,\l_@@_draw_ymin_fp),\l_@@_draw_ymax_fp) } )
+      }
+      { \seq_item:Nn \l_@@_frame_seq { 1 } }
+    \@@_frame_node:nnee { axis.label } { south }
+      {
+        ( \fp_eval:n
+            { min(max(0,\l_@@_draw_xmin_fp),\l_@@_draw_xmax_fp) } ,
+          \@@_draw_fmt:N \l_@@_draw_ymax_fp )
+      }
+      { \seq_item:Nn \l_@@_frame_seq { 2 } }
+  }
+% The first stroke of an object is its sample in the legend.
+\cs_new_protected:Npn \@@_frame_sample:n #1
+  {
+    \tl_if_empty:NF \l_@@_frame_legend_tl
+      {
+        \tc_key_get:nN { id } \l_@@_frame_id_tl
+        \prop_if_in:NVF \g_@@_frame_sample_prop \l_@@_frame_id_tl
+          {
+            \prop_gput:NVe \g_@@_frame_sample_prop \l_@@_frame_id_tl
+              { {#1} { \exp_not:V \l_@@_draw_opt_tl } }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_frame_legend:
+  {
+    \path (current~bounding~box.south~west) coordinate~(tc-legend);
+    \dim_zero:N \l_@@_frame_x_dim
+    \dim_set:Nn \l_@@_frame_y_dim { -10pt }
+    \seq_set_from_clist:NV \l_@@_frame_seq \l_@@_frame_legend_tl
+    \seq_map_inline:Nn \l_@@_frame_seq
+      {
+        \tl_set:Nn \l_@@_frame_text_tl {##1}
+        \seq_set_split:NVV \l_@@_frame_pair_seq \c_colon_str
+          \l_@@_frame_text_tl
+        \seq_pop_left:NN \l_@@_frame_pair_seq \l_@@_frame_id_tl
+        \tl_set:Ne \l_@@_frame_text_tl
+          { \seq_use:Nn \l_@@_frame_pair_seq { : } }
+        \tl_if_empty:NT \l_@@_frame_text_tl
+          { \tl_set_eq:NN \l_@@_frame_text_tl \l_@@_frame_id_tl }
+        \@@_frame_entry:
+      }
+  }
+\cs_new_protected:Npn \@@_frame_entry:
+  {
+    \hbox_set:Nn \l_@@_draw_tick_box
+      {
+        \pgfinterruptpicture \small \l_@@_frame_text_tl
+        \endpgfinterruptpicture
+      }
+    \dim_compare:nNnT
+      { \l_@@_frame_x_dim + \box_wd:N \l_@@_draw_tick_box + 26pt }
+      > { \l_@@_draw_fig_dim }
+      {
+        \dim_compare:nNnT \l_@@_frame_x_dim > { 0pt }
+          {
+            \dim_zero:N \l_@@_frame_x_dim
+            \dim_sub:Nn \l_@@_frame_y_dim { 14pt }
+          }
+      }
+    \prop_get:NVNTF \g_@@_frame_sample_prop \l_@@_frame_id_tl
+      \l_@@_frame_role_tl
+      { \exp_after:wN \@@_frame_stroke:nn \l_@@_frame_role_tl }
+      {
+        \exp_args:Nne \tc_msg_report:nnn { bad-input }
+          { \tl_to_str:N \l_@@_frame_id_tl } { legend }
+      }
+    \exp_args:Nnne \@@_frame_node:nnnn { legend } { west }
+      { \@@_frame_at:n { 18pt } }
+      { \exp_not:N \small \c_space_tl \exp_not:V \l_@@_frame_text_tl }
+    \dim_add:Nn \l_@@_frame_x_dim
+      { \box_wd:N \l_@@_draw_tick_box + 38pt }
+  }
+\cs_new:Npn \@@_frame_at:n #1
+  {
+    ([xshift=\dim_eval:n { \l_@@_frame_x_dim + #1 },
+      yshift=\dim_use:N \l_@@_frame_y_dim]tc-legend)
+  }
+\cs_new_protected:Npn \@@_frame_stroke:nn #1#2
+  {
+    \str_if_eq:nnTF {#1} { point }
+      {
+        \use:e
+          {
+            \exp_not:N \fill[\exp_not:n {#2}]
+              \@@_frame_at:n { 8pt } circle~(2pt);
+          }
+      }
+      {
+        \use:e
+          {
+            \exp_not:N \draw[\exp_not:n {#2}]
+              \@@_frame_at:n { 0pt } -- \@@_frame_at:n { 16pt };
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{The figure as \TikZ{} code}
+%
+% Every command of \TikZ{} ends in \cs{path}, so what \cs{path} reads is the
+% whole figure.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_frame_open:
+  {
+    \tl_if_empty:NF \l_@@_frame_file_tl
+      {
+        \exp_args:NV \tl_if_in:nnF \l_@@_frame_file_tl { . }
+          { \tl_put_right:Nn \l_@@_frame_file_tl { .tikz } }
+        \exp_args:NNV \iow_open:Nn \g_@@_out_iow \l_@@_frame_file_tl
+        \tc_theme_map_colors:N \@@_frame_color:nnn
+        \iow_now:Ne \g_@@_out_iow
+          {
+            \c_backslash_str begin \c_left_brace_str tikzpicture
+            \c_right_brace_str
+            [x=\@@_draw_fmt:N \l_@@_draw_scale_fp cm,
+            y=\@@_draw_fmt:N \l_@@_draw_yscale_fp cm
+            \tl_to_str:N \l_@@_draw_txt_tl]
+          }
+        \cs_set_eq:NN \@@_frame_path:w \path
+        \cs_set_eq:NN \path \@@_frame_record:w
+      }
+  }
+\cs_new_protected:Npn \@@_frame_path:w { }
+\cs_new_protected:Npn \@@_frame_record:w #1 ;
+  {
+    \iow_now:Ne \g_@@_out_iow
+      { \c_backslash_str path \c_space_tl \tl_to_str:n {#1} ; }
+    \@@_frame_path:w #1 ;
+  }
+\cs_new_protected:Npn \@@_frame_color:nnn #1#2#3
+  {
+    \iow_now:Ne \g_@@_out_iow
+      { \c_backslash_str definecolor \tl_to_str:n { {#1} {#2} {#3} } }
+  }
+\cs_new_protected:Npn \@@_frame_record_close:
+  {
+    \cs_set_eq:NN \path \@@_frame_path:w
+    \iow_now:Ne \g_@@_out_iow
+      {
+        \c_backslash_str end \c_left_brace_str tikzpicture
+        \c_right_brace_str
+      }
+    \iow_close:N \g_@@_out_iow
+  }
+% A window that is asked for cuts the strokes; the letters come later.
+\cs_new_protected:Npn \@@_frame_body:n #1
+  {
+    \bool_if:NTF \l_@@_frame_clip_bool
+      {
+        \@@_frame_scope:n { begin }
+        \begin{scope}
+        \use:e
+          {
+            \exp_not:N \clip
+              ( \@@_draw_fmt:N \l_@@_draw_xmin_fp ,
+                \@@_draw_fmt:N \l_@@_draw_ymin_fp ) rectangle
+              ( \@@_draw_fmt:N \l_@@_draw_xmax_fp ,
+                \@@_draw_fmt:N \l_@@_draw_ymax_fp );
+          }
+        #1
+        \end{scope}
+        \@@_frame_scope:n { end }
+      }
+      {#1}
+  }
+\cs_new_protected:Npn \@@_frame_scope:n #1
+  {
+    \tl_if_empty:NF \l_@@_frame_file_tl
+      {
+        \iow_now:Ne \g_@@_out_iow
+          { \c_backslash_str #1 \tl_to_str:n { {scope} } }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{A text in the corner}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \tc_draw_legend:nn #1#2
+  {
+    \@@_draw_open:n { legend } \@@_draw_clear:
+    \tl_set:Nn \l_@@_draw_txt_tl {#2}
+    \@@_draw_emit:nnnN { legend } {#1} { \tl_to_str:n {#2} }
+      { \use:e { \exp_not:N \node[\exp_not:V \l_@@_draw_opt_tl]
+          at (\@@_draw_fmt:N \l_@@_draw_xmax_fp,
+              \@@_draw_fmt:N \l_@@_draw_ymax_fp) {\exp_not:n {#2}}; } }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

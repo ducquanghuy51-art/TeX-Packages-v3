@@ -138,7 +138,7 @@ Các khóa phải đổi tên ghi ở mục 9.
 
 | Nhóm | Khóa |
 | :--- | :--- |
-| Khung, đặt ở `TCFigure`, hoặc ở lệnh `Draw` đứng riêng | `window`, `figure-width`, `figure-height`, `grid`, `axes`, `ticks`, `axis-labels`, `title`, `legend`, `padding`, `focus` (đối tượng quyết định khung), `camera` (góc nhìn không gian) |
+| Khung, đặt ở `TCFigure` | `window`, `figure-width`, `figure-height`, `grid`, `axes`, `ticks`, `axis-labels`, `title`, `legend`, `padding`, `fit` (đối tượng quyết định khung; `focus` đã là tiêu điểm của conic), `camera` (góc nhìn không gian) |
 | Chung cho mọi lệnh `Draw` | `labels`, `show`, `highlight`, `fill`, `show-values`, `draw-step` |
 | Chọn kiểu hình | `view`: ví dụ `histogram`, `polygon`, `ogive`; hoặc `graph`, `variation-table`, `sign-table` |
 | Riêng | theo từng đối tượng, ở phụ lục B |

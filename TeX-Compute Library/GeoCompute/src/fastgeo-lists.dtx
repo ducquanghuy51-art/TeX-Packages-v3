@@ -27,7 +27,11 @@
 \seq_new:N \l_@@_os_item_seq
 \seq_new:N \l_@@_rs_seq
 \regex_const:Nn \c_@@_comma_regex
-  { \( ( (?: [^\(\)\,] | \( [^\(\)]* \) )+ ) \, }
+  {
+    \( ( (?: [^\(\)\,]
+        | \( (?: [^\(\)] | \( (?: [^\(\)] | \( [^\(\)]* \) )* \) )* \)
+      )+ ) \,
+  }
 \cs_new_protected:Npn \@@_split:nN #1#2
   {
     \tl_set:Nn \l_@@_os_tl {#1}

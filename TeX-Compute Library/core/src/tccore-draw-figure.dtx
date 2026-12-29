@@ -101,8 +101,15 @@
     \tc_key_get:nN { grid } \l_@@_fig_grid_tl
     \tc_key_get:nN { axes } \l_@@_fig_axes_tl
     \tc_key_get:nN { figure-width } \l_@@_draw_width_tl
+    \@@_frame_read:
+    \bool_set:Nn \l_@@_frame_clip_bool
+      {
+        ! \tl_if_empty_p:N \l_@@_fig_window_tl ||
+        ! \seq_if_empty_p:N \l_@@_frame_fit_seq
+      }
     \tl_if_empty:NT \l_@@_fig_window_tl
       { \@@_fig_measure: \@@_fig_window: }
+    \@@_frame_limit:
     \@@_fig_draw:
   }
 %    \end{macrocode}
@@ -130,21 +137,23 @@
   {
     \fp_zero:N \l_@@_draw_aspect_fp
     \bool_if:NT \l_@@_fig_measure_bool
+      { \@@_frame_if_fit:T { \@@_fig_note:n {#1} } }
+  }
+\cs_new_protected:Npn \@@_fig_note:n #1
+  {
+    \seq_set_from_clist:Nn \l_@@_draw_seq {#1}
+    \fp_set:Nn \l_@@_draw_xmin_fp { \seq_item:Nn \l_@@_draw_seq {1} }
+    \fp_set:Nn \l_@@_draw_xmax_fp { \seq_item:Nn \l_@@_draw_seq {2} }
+    \fp_set:Nn \l_@@_draw_ymin_fp { \seq_item:Nn \l_@@_draw_seq {3} }
+    \fp_set:Nn \l_@@_draw_ymax_fp { \seq_item:Nn \l_@@_draw_seq {4} }
+    \bool_if:NTF \g_@@_fig_seen_bool
+      { \@@_fig_grow: }
       {
-        \seq_set_from_clist:Nn \l_@@_draw_seq {#1}
-        \fp_set:Nn \l_@@_draw_xmin_fp { \seq_item:Nn \l_@@_draw_seq {1} }
-        \fp_set:Nn \l_@@_draw_xmax_fp { \seq_item:Nn \l_@@_draw_seq {2} }
-        \fp_set:Nn \l_@@_draw_ymin_fp { \seq_item:Nn \l_@@_draw_seq {3} }
-        \fp_set:Nn \l_@@_draw_ymax_fp { \seq_item:Nn \l_@@_draw_seq {4} }
-        \bool_if:NTF \g_@@_fig_seen_bool
-          { \@@_fig_grow: }
-          {
-            \bool_gset_true:N \g_@@_fig_seen_bool
-            \fp_gset_eq:NN \g_@@_fig_xa_fp \l_@@_draw_xmin_fp
-            \fp_gset_eq:NN \g_@@_fig_xb_fp \l_@@_draw_xmax_fp
-            \fp_gset_eq:NN \g_@@_fig_ya_fp \l_@@_draw_ymin_fp
-            \fp_gset_eq:NN \g_@@_fig_yb_fp \l_@@_draw_ymax_fp
-          }
+        \bool_gset_true:N \g_@@_fig_seen_bool
+        \fp_gset_eq:NN \g_@@_fig_xa_fp \l_@@_draw_xmin_fp
+        \fp_gset_eq:NN \g_@@_fig_xb_fp \l_@@_draw_xmax_fp
+        \fp_gset_eq:NN \g_@@_fig_ya_fp \l_@@_draw_ymin_fp
+        \fp_gset_eq:NN \g_@@_fig_yb_fp \l_@@_draw_ymax_fp
       }
   }
 \cs_new_protected:Npn \@@_fig_grow:
@@ -228,7 +237,7 @@
     \str_if_eq:VnT \l_@@_fig_axes_tl { true } { \tc_draw_axes:n { xy } }
     \bool_set_true:N \l_@@_fig_bool
     \@@_fig_points:
-    \l_@@_fig_body_tl
+    \@@_frame_body:n { \l_@@_fig_body_tl }
     \bool_set_false:N \l_@@_fig_bool
     \@@_draw_stop:
   }

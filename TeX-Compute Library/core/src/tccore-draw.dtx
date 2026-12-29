@@ -36,7 +36,7 @@
 %     \tc_draw_line:nn, \tc_draw_path:nn, \tc_draw_polygon:nn,
 %     \tc_draw_curve:nnnn, \tc_draw_circle:nnn, \tc_draw_arc:nnnnn,
 %     \tc_draw_label:nnnn, \tc_draw_node:nnnn, \tc_draw_edge:nnnn,
-%     \tc_draw_bar:nnnn, \tc_draw_legend:nn
+%     \tc_draw_bar:nnnn
 %   }
 %   \begin{syntax}
 %     \cs{tc_draw_point:nnn} \Arg{role} \Arg{(x,y)} \Arg{label}
@@ -51,7 +51,6 @@
 %     \cs{tc_draw_node:nnnn} \Arg{role} \Arg{name} \Arg{(x,y)} \Arg{text}
 %     \cs{tc_draw_edge:nnnn} \Arg{role} \Arg{name1} \Arg{name2} \Arg{label}
 %     \cs{tc_draw_bar:nnnn} \Arg{role} \Arg{x} \Arg{w} \Arg{h}
-%     \cs{tc_draw_legend:nn} \Arg{role} \Arg{role=text,...}
 %   \end{syntax}
 %   Core drawing primitives. Coordinate arguments also have |e|
 %   variants. Not expandable.
@@ -212,7 +211,7 @@
       }
       { #4 }
     \tc_theme_hook:nn {#2} { after }
-    \@@_draw_trace:nnn {#1} {#2} {#3}
+    \@@_frame_sample:n {#1} \@@_draw_trace:nnn {#1} {#2} {#3}
   }
 \cs_new_protected:Npn \@@_draw_seg:VNNNN #1#2#3#4#5
   {
@@ -337,7 +336,7 @@
         [x=\@@_draw_fmt:N \l_@@_draw_scale_fp cm,
          y=\@@_draw_fmt:N \l_@@_draw_yscale_fp cm
          \exp_not:V \l_@@_draw_txt_tl] }
-    \@@_draw_note_open:
+    \@@_frame_open: \@@_draw_note_open:
     \@@_draw_paint_set:
 \use:e { \bool_if:NTF \l_@@_draw_paint_bool
   { \exp_not:N \fill[\exp_not:V \l_@@_draw_bg_tl] } { \exp_not:N \path }
@@ -371,7 +370,7 @@
     \bool_if:NF \l_@@_draw_active_bool
       { \msg_error:nn { tccore } { draw-not-open } }
     \@@_draw_note_close:
-    \@@_draw_place_ticks:
+    \@@_draw_place_ticks: \@@_frame_close:
     \bool_if:NT \l_@@_draw_paint_bool { \@@_draw_canvas: }
     \end{tikzpicture} \group_end:
     \bool_set_false:N \l_@@_draw_active_bool
@@ -684,17 +683,10 @@
    (\l_@@_draw_x_tl,0) rectangle (\l_@@_draw_xb_tl,\l_@@_draw_y_tl); } }
   }
 \cs_generate_variant:Nn \tc_draw_bar:nnnn { neee }
-\cs_new_protected:Npn \tc_draw_legend:nn #1#2
-  {
-    \@@_draw_open:n { legend } \@@_draw_clear:
-    \tl_set:Nn \l_@@_draw_txt_tl {#2}
-    \@@_draw_emit:nnnN { legend } {#1} { \tl_to_str:n {#2} }
-      { \use:e { \exp_not:N \node[\exp_not:V \l_@@_draw_opt_tl]
-          at (\@@_draw_fmt:N \l_@@_draw_xmax_fp,
-              \@@_draw_fmt:N \l_@@_draw_ymax_fp) {\exp_not:n {#2}}; } }
-  }
 \file_input:n { tccore-draw-marks.code.tex }
 \file_input:n { tccore-draw-axes.code.tex }
+\file_input:n { tccore-draw-frame.code.tex }
+\file_input:n { tccore-draw-frame.code.tex }
 \file_input:n { tccore-draw-figure.code.tex }
 \tc_draw_load:
 %</code>
@@ -703,3 +695,5 @@
 % \end{implementation}
 % \DocInput{tccore-draw-axes.dtx}
 % \DocInput{tccore-draw-marks.dtx}
+% \DocInput{tccore-draw-frame.dtx}
+% \DocInput{tccore-draw-figure.dtx}

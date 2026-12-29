@@ -116,6 +116,9 @@ class Trace:
         elif kind == "circle" and pts:
             r = float(re.search(r"r=(-?[\d.]+)", arg)[1])
             self.circles.append((*pts[0], r)); self.verts.append(pts[0]); self.strokes.append(samples(("circ", *pts[0], r)))
+        elif kind == "arc" and pts:
+            r, a, b = (float(v) for v in re.search(r"r=(-?[\d.]+) (-?[\d.]+):(-?[\d.]+)", arg).groups())
+            self.strokes.append([(pts[0][0] + r * math.cos(math.radians(v)), pts[0][1] + r * math.sin(math.radians(v))) for v in lin(a, b, 60)])
         elif kind == "curve":
             m = re.match(r"(.*) (\S+) \[(\S+),(\S+)\]", arg)
             cur = []

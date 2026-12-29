@@ -38,14 +38,21 @@
 \cs_generate_variant:Nn \regex_match:nnTF { nV }
 \cs_generate_variant:Nn \str_case:nnF { e }
 \regex_const:Nn \c_@@_ps_regex
-  { \( ( [^\(\)\,\;]+ ) [\,\;] ( [^\(\)\,\;]+ ) \) }
+  {
+    \( ( (?: [^\(\)\,\;] | \( [^\(\)\,\;]* \) )+ ) [\,\;]
+       ( (?: [^\(\)\,\;] | \( [^\(\)\,\;]* \) )+ ) \)
+  }
 % One item of a list: |A = (0, 4)|, |(0, 4)|, |A| or |T.centroid|. A
-% coordinate may hold one level of parentheses.
+% coordinate may hold three levels of parentheses.
 \regex_const:Nn \c_@@_item_regex
   {
     (?: ( [A-Za-z] [A-Za-z0-9_\-\']* ) \s* = \s* )?
-    \( ( (?: [^\(\)\,\;] | \( [^\(\)]* \) )+ ) [\,\;]
-       ( (?: [^\(\)\,\;] | \( [^\(\)]* \) )+ ) \)
+    \( ( (?: [^\(\)\,\;]
+          | \( (?: [^\(\)] | \( (?: [^\(\)] | \( [^\(\)]* \) )* \) )* \)
+        )+ ) [\,\;]
+       ( (?: [^\(\)\,\;]
+          | \( (?: [^\(\)] | \( (?: [^\(\)] | \( [^\(\)]* \) )* \) )* \)
+        )+ ) \)
     | ( [A-Za-z] [A-Za-z0-9_\-\']* (?: \. [A-Za-z] [A-Za-z0-9\-]* )? )
   }
 \regex_const:Nn \c_@@_name_regex { \A [A-Za-z] [A-Za-z0-9_\-\']* \Z }

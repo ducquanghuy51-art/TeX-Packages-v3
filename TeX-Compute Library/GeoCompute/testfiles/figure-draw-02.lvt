@@ -1,0 +1,55 @@
+% Title, legend, ticks, names of the axes, frame, camera, TikZ file.
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage[draw]{fastgeo}
+\ExplSyntaxOn
+\msg_redirect_class:nn { warning } { info }
+\tc_draw_trace:n { on }
+\ior_new:N \l_test_ior
+\cs_new_protected:Npn \TestShowFile #1
+  {
+    \ior_open:Nn \l_test_ior {#1}
+    \ior_str_map_inline:Nn \l_test_ior { \iow_log:n {##1} }
+    \ior_close:N \l_test_ior
+  }
+\ExplSyntaxOff
+\GeoSetup{ locale = en }
+\begin{document}
+\START
+\GeoSolveCircle{id=c, center={I = (1, 1)}, radius=2}
+\GeoSolveLine{id=d, points={(3, 0), (3, 2)}}
+\GeoSolvePoint{id=M, coords={(3, 1)}}
+\TEST{Title, legend, ticks, axis labels}{
+  \begin{TCFigure}[axes, grid, ticks={1, 2}, axis-labels={$x$, $y$}, title=Tangent,
+      legend={c: circle, d: tangent, M}, figure-height=5cm]
+    \GeoDrawCircle{id=c}
+    \GeoDrawLine{id=d, extent=line}
+    \GeoDrawPoint{id=M, labels}
+  \end{TCFigure}\par
+}
+\TEST{Fit, no ticks, unknown name in the legend}{
+  \GeoSetup{ on-error = warning }
+  \begin{TCFigure}[axes, ticks=false, fit={M, I}, legend={e: none}]
+    \GeoDrawCircle{id=c}
+    \GeoDrawPoint{id=M}
+    \GeoDrawPoint{id=I}
+  \end{TCFigure}\par
+}
+\TEST{Camera}{
+  \GeoSolveSolid{id=K, kind=box, sizes={2, 3, 1}}
+  \begin{TCFigure}[camera=cabinet]
+    \GeoDrawSolid{id=K}
+  \end{TCFigure}\par
+}
+\TEST{TikZ files}{
+  \begin{TCFigure}[fit=c, title=Circle, legend={c: circle}, file=figure-draw-02-a]
+    \GeoDrawCircle{id=c}
+    \GeoDrawPoint{id=M, labels}
+    \draw (I) -- (M);
+  \end{TCFigure}\par
+  \TestShowFile{figure-draw-02-a.tikz}
+  \input{figure-draw-02-a.tikz}\par
+  \GeoExport{id=c, format=tikz, file=figure-draw-02-b}
+  \input{figure-draw-02-b.tikz}\par
+}
+\END

@@ -129,7 +129,8 @@
     \bool_if:NF \l_@@_sw_measure_bool
       { \tc_draw_polygon:ne { curve } { \l_@@_sw_tl } }
   }
-% The name of a plane stands inside, near the first corner.
+% The name of a plane stands inside, near the first edge, so that it is
+% clear of the axes.
 \cs_new_protected:Npn \@@_sw_patch_name:
   {
     \bool_if:NT \l_@@_view_label_bool
@@ -140,6 +141,12 @@
             \@@_sq_take:nn { t } {##1}
             \@@_s_each:nn { m }
               { ####1 { m } + ####1 { t } / \@@_sq_count: }
+          }
+        \int_step_inline:nn { 2 }
+          {
+            \@@_sq_take:nn { t } {##1}
+            \@@_s_each:nn { m }
+              { ####1 { m } * ( ##1 = 1 ? 0.6 : 1 ) + 0.2 * ####1 { t } }
           }
         \@@_view_name:nn { 1 } { \tc_object_id: }
         \@@_sw_letter:nnnV { m } { 0 } { 0 } \l_@@_view_name_tl

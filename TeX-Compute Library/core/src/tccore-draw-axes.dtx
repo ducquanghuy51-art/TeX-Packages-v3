@@ -49,8 +49,14 @@
         \@@_draw_seg:VNNNN \l_@@_draw_opt_tl
           \l_@@_draw_xa_fp #2 \l_@@_draw_xa_fp #3
       }
-    \bool_lazy_and:nnF
-      { \l_@@_draw_chart_bool } { \str_if_eq_p:nn {#1} { x } }
+    \bool_lazy_any:nF
+      {
+        { \str_if_eq_p:Vn \l_@@_frame_ticks_tl { false } }
+        {
+          \bool_lazy_and_p:nn { \l_@@_draw_chart_bool }
+            { \str_if_eq_p:nn {#1} { x } }
+        }
+      }
       { \@@_draw_ticks:nNN {#1} #2 #3 }
   }
 \cs_new_protected:Npn \@@_draw_ticks:nNN #1#2#3
@@ -58,6 +64,7 @@
     \str_if_eq:nnTF {#1} { x }
       { \@@_draw_auto_step:NNN #2 #3 \l_@@_draw_scale_fp }
       { \@@_draw_auto_step:NNN #2 #3 \l_@@_draw_yscale_fp }
+    \@@_frame_step:nNN {#1} #2 #3
     \fp_set:Nn \l_@@_draw_cur_fp
       { ceil(#2/\l_@@_draw_step_fp)*\l_@@_draw_step_fp }
     % A chart leaves a thin margin below zero, which needs no numbers.
@@ -137,9 +144,13 @@
           {
             \@@_draw_auto_step:NNN \l_@@_draw_xmin_fp
               \l_@@_draw_xmax_fp \l_@@_draw_scale_fp
+            \@@_frame_step:nNN { x } \l_@@_draw_xmin_fp
+              \l_@@_draw_xmax_fp
             \@@_draw_grid_x:
             \@@_draw_auto_step:NNN \l_@@_draw_ymin_fp
               \l_@@_draw_ymax_fp \l_@@_draw_yscale_fp
+            \@@_frame_step:nNN { y } \l_@@_draw_ymin_fp
+              \l_@@_draw_ymax_fp
             \@@_draw_grid_y:
           }
       }

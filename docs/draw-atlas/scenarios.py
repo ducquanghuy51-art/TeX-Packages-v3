@@ -159,12 +159,12 @@ SC["fastgeo", "Geo", "Solid"] = [
     ("Tứ diện vuông S.ABC", "kind=tetrahedron, points={S = (0, 0, 4), A = (0, 0, 0), B = (3, 0, 0), C = (0, 4, 0)}", _e3(((0, 0, 4), (0, 0, 0)), ((0, 0, 4), (3, 0, 0)), ((0, 0, 4), (0, 4, 0)), ((3, 0, 0), (0, 4, 0))) + [T("S"), T("A"), T("B"), T("C")]),
     ("Chóp tứ giác đều, đáy cạnh 4, cao 5", "kind=pyramid, base={A = (0, 0, 0), B = (4, 0, 0), C = (4, 4, 0), D = (0, 4, 0)}, apex={S = (2, 2, 5)}", _e3(((2, 2, 5), (0, 0, 0)), ((2, 2, 5), (4, 0, 0)), ((2, 2, 5), (4, 4, 0)), ((2, 2, 5), (0, 4, 0))) + [T("S"), T("D")]),
     ("Lăng trụ tam giác cao 4", "kind=prism, base={A = (0, 0, 0), B = (3, 0, 0), C = (0, 3, 0)}, height=4", _e3(((0, 0, 0), (0, 0, 4)), ((3, 0, 0), (3, 0, 4)), ((0, 3, 0), (0, 3, 4)), ((3, 0, 4), (0, 3, 4)))),
-    ("Hình nón bán kính 2, cao 4", "kind=cone, center={(0, 0, 0)}, radius=2, height=4", [P(0, 0), P(*_s3(0, 0, 4)), T("S"), T("O")]),
+    ("Hình nón bán kính 2, cao 4", "kind=cone, center={(0, 0, 0)}, radius=2, height=4", [P(0, 0), P(*_s3(0, 0, 4)), S((1.97512, .09434), (0, 3.81576)), S((-1.97512, .09434), (0, 3.81576)), T("S"), T("O")]),
     ("Hình trụ bán kính 2, cao 3", "kind=cylinder, center={(0, 0, 0)}, radius=2, height=3", _e3(((1, -(3**.5), 0), (1, -(3**.5), 3)), ((-1, 3**.5, 0), (-1, 3**.5, 3))) + [T("O")])]
 SC["fastgeo", "Geo", "Point"] += [
     ("Điểm (2;3;4) trong không gian", "coords={(2, 3, 4)}", [P(*_s3(2, 3, 4))] + _e3(((2, 3, 4), (2, 3, 0)), ((2, 3, 0), (2, 0, 0)), ((2, 3, 0), (0, 3, 0))))]
 SC["fastgeo", "Geo", "Line"] += [
-    ("Đoạn (1;0;2)-(3;3;0) trong không gian", "points={A = (1, 0, 2), B = (3, 3, 0)}, extent=segment", _e3(((1, 0, 2), (3, 3, 0))) + [T("A"), T("B")])]
+    ("Đoạn (1;0;2)-(3;3;0) trong không gian", "points={A = (1, 0, 2), B = (3, 3, 0)}", _e3(((1, 0, 2), (3, 3, 0))) + [T("A"), T("B")])]
 SC["fastgeo", "Geo", "Transform"] += [
     ("Đối xứng (1;2;3) qua mặt z = 0", "kind=plane-reflection, object={(1, 2, 3)}, plane={z = 0}", [P(*_s3(1, 2, 3)), P(*_s3(1, 2, -3))])]
 _th = lambda *ps: ", ".join(f"({x}, {y})" for x, y in ps)
