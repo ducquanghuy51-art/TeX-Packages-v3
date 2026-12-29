@@ -120,7 +120,7 @@
 \cs_new:Npn \use_iii:nnnnnn #1#2#3#4#5#6 { \exp_not:n {#3} }
 \cs_new_protected:Npn \@@_fn_piece:n #1
   {
-    \seq_set_split:Nnn \l_tmpa_seq { : } {#1}
+    \seq_set_split:Non \l_tmpa_seq { \c_colon_str } {#1}
     \int_compare:nNnTF { \seq_count:N \l_tmpa_seq } = { 2 }
       {
         \tl_set:Ne \l_@@_fn_text_tl { \seq_item:Nn \l_tmpa_seq { 2 } }
@@ -402,13 +402,40 @@
     \tl_put_right:Ne \l_@@_fn_text_tl
       {
         \int_if_zero:nTF {#1}
-          { \@@_shown:n {#3} } { \@@_shown:e { \tc_tree_diff:nn {#3} { x } } }
+          { \@@_shown:n {#3} }
+          { \@@_shown:e { \@@_slope_of:n {#3} } }
         \int_compare:nNnT { \seq_count:N \l_@@_fun_seq } > { 1 }
           {
             \c_space_tl : \c_space_tl
             \int_if_zero:nTF {#1}
               { \@@_condition_text:nnnn {#4} {#5} {#6} {#7} }
               { \@@_condition_text:nnnn {#4} {#5} { 0 } { 0 } }
+          }
+      }
+  }
+% The derivative; of a quotient of polynomials as one fraction.
+\cs_new:Npn \@@_slope_of:n #1
+  {
+    \exp_args:Ne \@@_slope_of:nn { \@@_rf:n {#1} } {#1}
+  }
+\cs_new:Npn \@@_slope_of:nn #1#2 { \@@_slope_of:nnn #1 {#2} }
+\cs_new:Npn \@@_slope_of:nnn #1#2#3
+  {
+    \int_compare:nNnTF { \tl_count:n {#2} } < { 2 }
+      { \tc_tree_diff:nn {#3} { x } }
+      {
+        \@@_t_div:nn
+          {
+            \exp_args:Ne \@@_po_tree:n
+              {
+                \exp_args:Nee \@@_po_sub:nn
+                  { \exp_args:Ne \@@_po_mul:nn { \@@_po_diff:n {#1} } {#2} }
+                  { \exp_args:Ne \@@_po_mul:nn { \@@_po_diff:n {#2} } {#1} }
+              }
+          }
+          {
+            \exp_args:Ne \tc_tree_pow:nn { \@@_po_tree:n {#2} }
+              { {n}{2}{1} }
           }
       }
   }
@@ -453,8 +480,12 @@
       { 1 = increasing , -1 = decreasing , 0 = constant }
     \@@_groups:Nnn \l_@@_bend_seq { concavity }
       { 1 = concave-up , -1 = concave-down }
+    \seq_set_eq:NN \l_@@_tr_seq \l_@@_holes_seq
+    \seq_map_inline:Nn \l_@@_roots_seq
+      { \seq_put_right:Ne \l_@@_holes_seq { \use_ii:nn ##1 } }
     \@@_groups:Nnn \l_@@_sign_seq { signs }
       { 1 = positive , -1 = negative }
+    \seq_set_eq:NN \l_@@_holes_seq \l_@@_tr_seq
   }
 % One mark on a period stands for infinitely many.
 \cs_new:Npn \@@_fn_count:N #1

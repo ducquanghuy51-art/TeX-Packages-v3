@@ -116,7 +116,7 @@
 \use:e
   {
     \cs_new_protected:Npn \exp_not:N \@@_items_field:w
-      ##1 \tl_to_str:n { . } ##2 \exp_not:N \q_stop ##3
+      #1 \tl_to_str:n { . } #2 \exp_not:N \q_stop #3
   }
   {
     \tl_set:Ne \l_@@_items_tl { \tc_store_item:nn {#1} {#2} }
@@ -361,13 +361,14 @@
 % \subsection{Parameters and the variable}
 %
 %    \begin{macrocode}
+\cs_generate_variant:Nn \seq_set_split:Nnn { No }
 \cs_new_protected:Npn \@@_params_read:
   {
     \prop_clear:N \l_@@_params_prop
     \@@_item:nN { params } \l_@@_params_tl
     \clist_map_inline:Nn \l_@@_params_tl
       {
-        \seq_set_split:Nnn \l_tmpa_seq { : } {##1}
+        \seq_set_split:Non \l_tmpa_seq { \c_colon_str } {##1}
         \int_compare:nNnTF { \seq_count:N \l_tmpa_seq } = { 2 }
           {
             \@@_raw:e { \seq_item:Nn \l_tmpa_seq { 2 } }
