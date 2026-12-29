@@ -208,14 +208,16 @@
   {
     \bool_while_do:nn
       {
-        \int_compare_p:nNn { \seq_count:N #1 } > { 1 }
-        &&
-        \int_compare_p:nNn
+        \bool_lazy_and_p:nn
+          { \int_compare_p:nNn { \seq_count:N #1 } > { 1 } }
           {
-            \@@_hl_turn:een { \seq_item:Nn #1 { -2 } }
-              { \seq_item:Nn #1 { -1 } } {#2}
+            \int_compare_p:nNn
+              {
+                \@@_hl_turn:een { \seq_item:Nn #1 { -2 } }
+                  { \seq_item:Nn #1 { -1 } } {#2}
+              }
+              < { 1 }
           }
-          < { 1 }
       }
       {
         \seq_pop_right:NN #1 \l_@@_hl_tl
