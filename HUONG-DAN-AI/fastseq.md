@@ -80,7 +80,7 @@ Lệnh: `\SeqSolveFormula`, `\SeqDrawFormula`.
 - `init`: các số hạng đầu của dãy truy hồi; ví dụ `init={0, 1}`
 - `n`: số số hạng cần tính; ví dụ `n=8`
 
-Kết quả: `terms` các số hạng; `diffs` hiệu của hai số hạng liên tiếp; `closed-form` công thức của số hạng tổng quát.
+Kết quả: `terms` các số hạng; `diffs` hiệu của hai số hạng liên tiếp; `limit` giới hạn của dãy, tìm bằng số; `converges` dãy có hội tụ không; `closed-form` công thức của số hạng tổng quát.
 
 Ví dụ: Liệt kê và vẽ dãy số
 
