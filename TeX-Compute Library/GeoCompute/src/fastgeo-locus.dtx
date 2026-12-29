@@ -1,0 +1,493 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Locus: points and sizes that depend on a number}
+%
+% The objects that move are defined, not solved: their keys hold the
+% letter of the variable. For every value the ones that matter are solved
+% again, in the order in which they were defined. Afterwards every object
+% is as it was.
+%
+% \begin{verbatim}
+% \GeoDefinePoint{id=M, coords={(4cos(t), 4sin(t))}}
+% \GeoDefinePoint{id=I, midpoint-of={A, M}}
+% \GeoSolveLocus{id=L, point=I, var=t, domain={[0, 2pi]}}
+% \end{verbatim}
+%
+% \begin{function}{\fastgeo_locus_define:}
+%   \begin{syntax}
+%     \cs{fastgeo_locus_define:}
+%   \end{syntax}
+%   Stores the given keys. Not expandable.
+% \end{function}
+%
+% \begin{function}{\fastgeo_locus_solve:}
+%   \begin{syntax}
+%     \cs{fastgeo_locus_solve:}
+%   \end{syntax}
+%   Computes |points|, or |value| and |at|. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Locus}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+\tl_new:N \l_@@_lc_t_tl
+\tl_new:N \l_@@_lc_var_tl
+\tl_new:N \l_@@_lc_goal_tl
+\tl_new:N \l_@@_lc_text_tl
+\tl_new:N \l_@@_lc_code_tl
+\tl_new:N \l_@@_lc_type_tl
+\regex_new:N \l_@@_lc_regex
+\seq_new:N \l_@@_lc_id_seq
+\seq_new:N \l_@@_lc_field_seq
+\seq_new:N \l_@@_lc_part_seq
+\seq_new:N \l_@@_lc_chain_seq
+\prop_new:N \l_@@_lc_type_prop
+\prop_new:N \l_@@_lc_code_prop
+\bool_new:N \g_@@_lc_ok_bool
+\seq_new:N \g_@@_lc_seq
+\int_new:N \l_@@_lc_n_int
+\fp_new:N \g_@@_lc_fp
+\clist_map_inline:nn { a , b , s , lo , hi , d , p , q , fp , fq , t , v }
+  { \fp_new:c { l_@@_lc_ #1 _fp } }
+\cs_new_protected:Npn \fastgeo_locus_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fastgeo_locus_solve:
+  {
+    \clist_map_inline:nn { points , value , at }
+      { \tc_object_put:nn {##1} { undefined } }
+    \str_if_eq:eeTF { \tc_object_form: } { trace }
+      { \@@_lc_setup:nn { point } { 60 } }
+      { \@@_lc_setup:nn { measure } { 24 } }
+    \tc_object_if_ok:T
+      {
+        \str_if_eq:eeTF { \tc_object_form: } { trace }
+          { \@@_lc_trace: } { \@@_lc_optimize: }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{What moves}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_lc_setup:nn #1#2
+  {
+    \tl_set:Ne \l_@@_lc_var_tl { \tc_object_item:n { var } }
+    \regex_match:nVTF { \A \s* [A-Za-z]+ \s* \Z } \l_@@_lc_var_tl
+      {
+        \exp_args:NNe \regex_set:Nn \l_@@_lc_regex
+          {
+            \exp_not:n { \c{@@_lc_word:} }
+            \tl_trim_spaces:V \l_@@_lc_var_tl
+            \exp_not:n { \c{@@_lc_word:} }
+          }
+      }
+      { \@@_bad:nn { var } { variable } }
+    \@@_lc_domain:
+    \tl_set:Ne \l_@@_lc_text_tl { \tc_object_item:n { steps } }
+    \int_set:Nn \l_@@_lc_n_int
+      { \tl_if_empty:NTF \l_@@_lc_text_tl {#2} { \l_@@_lc_text_tl } }
+    \int_compare:nNnT \l_@@_lc_n_int < { 2 }
+      { \@@_bad:nn { steps } { int } }
+    \tc_object_if_ok:T { \@@_lc_chain:n {#1} }
+  }
+% The variable may stand next to a digit, as in |2pi|, so an interval is
+% read by the parser for expressions.
+\cs_new_protected:Npn \@@_lc_domain:
+  {
+    \tl_set:Ne \l_@@_lc_text_tl { \tc_object_item:n { domain } }
+    \tl_set:Ne \l_@@_lc_text_tl { \tl_to_str:V \l_@@_lc_text_tl }
+    \regex_replace_all:nnN { [\[\]\{\}\s] } { } \l_@@_lc_text_tl
+    \regex_replace_all:nnN { [\:\;] } { , } \l_@@_lc_text_tl
+    \exp_args:NNV \seq_set_from_clist:Nn \l_@@_lc_part_seq
+      \l_@@_lc_text_tl
+    \int_compare:nNnTF { \seq_count:N \l_@@_lc_part_seq } = { 2 }
+      {
+        \@@_coord:eN { \seq_item:Nn \l_@@_lc_part_seq { 1 } }
+          \l_@@_ps_a_tl
+        \@@_coord:eN { \seq_item:Nn \l_@@_lc_part_seq { 2 } }
+          \l_@@_ps_b_tl
+        \tc_object_if_ok:T
+          {
+            \fp_set:Nn \l_@@_lc_a_fp { \l_@@_ps_a_tl }
+            \fp_set:Nn \l_@@_lc_b_fp { \l_@@_ps_b_tl }
+            \fp_compare:nNnF \l_@@_lc_a_fp < \l_@@_lc_b_fp
+              { \@@_bad:nn { domain } { interval } }
+          }
+      }
+      { \@@_bad:nn { domain } { interval } }
+  }
+% From the last object to the first, those that are defined and that the
+% key |#1| needs.
+\cs_new_protected:Npn \@@_lc_chain:n #1
+  {
+    \seq_clear:N \l_@@_lc_chain_seq
+    \prop_clear:N \l_@@_lc_type_prop
+    \prop_clear:N \l_@@_lc_code_prop
+    \tl_set:Ne \l_@@_lc_goal_tl { \tc_object_item:n {#1} }
+    \tl_set:Ne \l_@@_lc_text_tl { \tl_to_str:V \l_@@_lc_goal_tl }
+    \tc_store_ids:N \l_@@_lc_id_seq
+    \seq_reverse:N \l_@@_lc_id_seq
+    \seq_map_inline:Nn \l_@@_lc_id_seq
+      {
+        \str_if_eq:eeT { \tc_store_item:nn {##1} { state } } { defined }
+          {
+            \exp_args:NNe \tl_if_in:NnT \l_@@_lc_text_tl
+              { \tl_to_str:n {##1} }
+              { \@@_lc_take:n {##1} }
+          }
+      }
+    \@@_lc_words:N \l_@@_lc_text_tl
+    \regex_match:NVF \l_@@_lc_regex \l_@@_lc_text_tl
+      { \@@_bad:nn {#1} { moving } }
+    \@@_lc_mark:N \l_@@_lc_goal_tl
+  }
+\cs_generate_variant:Nn \regex_match:NnF { NV }
+\cs_new_protected:Npn \@@_lc_take:n #1
+  {
+    \seq_put_left:Nn \l_@@_lc_chain_seq {#1}
+    \prop_put:Nne \l_@@_lc_type_prop {#1} { \tc_store_item:nn {#1} { type } }
+    \@@_lc_fields:n {#1}
+    \tl_set:Nn \l_@@_lc_code_tl { id = {#1} }
+    \seq_map_inline:Nn \l_@@_lc_field_seq
+      {
+        \tl_set:Ne \l_@@_lc_type_tl { \tc_store_item:nn {#1} {##1} }
+        \tl_put_right:Ne \l_@@_lc_text_tl
+          { \c_space_tl \tl_to_str:V \l_@@_lc_type_tl }
+        \@@_lc_mark:N \l_@@_lc_type_tl
+        \tl_put_right:Ne \l_@@_lc_code_tl
+          { , \exp_not:n {##1} = { \exp_not:V \l_@@_lc_type_tl } }
+      }
+    \prop_put:NnV \l_@@_lc_code_prop {#1} \l_@@_lc_code_tl
+  }
+% The keys that were written for an object.
+\cs_new_protected:Npn \@@_lc_fields:n #1
+  {
+    \tc_store_fields:nN {#1} \l_@@_lc_part_seq
+    \seq_clear:N \l_@@_lc_field_seq
+    \seq_map_inline:Nn \l_@@_lc_part_seq
+      {
+        \bool_lazy_any:nF
+          {
+            { \str_if_eq_p:ee { \str_head:n {##1} } { _ } }
+            { \str_if_eq_p:nn {##1} { type } }
+            { \str_if_eq_p:nn {##1} { state } }
+          }
+          { \seq_put_right:Nn \l_@@_lc_field_seq {##1} }
+      }
+  }
+% A name or the name of a field is one word, but |2t| has the word |t|.
+% The words get a mark on both sides.
+\regex_const:Nn \c_@@_lc_word_regex
+  { [A-Za-z] [A-Za-z0-9_\']* (?: \. [A-Za-z] [A-Za-z0-9]* )? }
+\cs_new_protected:Npn \@@_lc_word: { }
+\cs_new_protected:Npn \@@_lc_words:N #1
+  {
+    \regex_replace_all:NnN \c_@@_lc_word_regex
+      { \c{@@_lc_word:} \0 \c{@@_lc_word:} } #1
+  }
+% The variable becomes a macro that holds its value.
+\cs_new_protected:Npn \@@_lc_mark:N #1
+  {
+    \@@_lc_words:N #1
+    \regex_replace_all:NnN \l_@@_lc_regex { \c{l_@@_lc_t_tl} } #1
+    \regex_replace_all:nnN { \c{@@_lc_word:} } { } #1
+  }
+%    \end{macrocode}
+%
+% \subsection{One value}
+%
+% An object that cannot be solved is gone, and so nothing can use the one
+% of the value before.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_lc_run:n #1
+  {
+    \tl_set:Ne \l_@@_lc_t_tl { ( \fp_to_decimal:n {#1} ) }
+    \seq_map_inline:Nn \l_@@_lc_chain_seq
+      {
+        \tc_store_clear:n {##1}
+        \prop_get:NnN \l_@@_lc_code_prop {##1} \l_@@_lc_code_tl
+        \exp_args:Nee \tc_command_run:nn
+          { GeoSolve \prop_item:Nn \l_@@_lc_type_prop {##1} }
+          { \l_@@_lc_code_tl }
+      }
+  }
+% The place of the point goes to the end of the list, or an empty item if
+% there is none.
+\cs_new_protected:Npn \@@_lc_place:n #1
+  {
+    \group_begin:
+      \@@_lc_run:n {#1}
+      \tc_object_if_ok:T
+        { \exp_args:Ne \@@_ob_read:nn { \l_@@_lc_goal_tl } { Point } }
+      \tc_object_if_ok:TF
+        {
+          \seq_gput_right:Ne \g_@@_lc_seq
+            {
+              { \seq_item:Nn \l_@@_ob_seq { 1 } }
+              { \seq_item:Nn \l_@@_ob_seq { 2 } }
+            }
+        }
+        { \seq_gput_right:Nn \g_@@_lc_seq { } }
+    \group_end:
+  }
+% The size at one value, with the sign that turns the search for the
+% smallest into one for the largest.
+\regex_const:Nn \c_@@_lc_long_regex
+  { ( [A-Za-z] [A-Za-z0-9_\']* ) \. ( [A-Za-z]+ (?: \- [a-z0-9]+ )+ ) }
+\regex_const:Nn \c_@@_lc_short_regex
+  { ( [A-Za-z] [A-Za-z0-9_\']* ) \. ( [A-Za-z]+ ) }
+\cs_new_protected:Npn \@@_lc_size:nN #1#2
+  {
+    \group_begin:
+      \int_set:Nn \l_@@_digits_int { 13 }
+      \bool_gset_false:N \g_@@_lc_ok_bool
+      \fp_gset:Nn \g_@@_lc_fp { -1e99 }
+      \@@_lc_run:n {#1}
+      \tl_set:Ne \l_@@_lc_text_tl { \l_@@_lc_goal_tl }
+      \tl_set:Ne \l_@@_lc_text_tl { \tl_to_str:V \l_@@_lc_text_tl }
+      \@@_lc_values:
+      \tc_object_if_ok:T
+        {
+          \tc_expr_fp:VnN \l_@@_lc_text_tl { } \l_@@_ps_a_tl
+          \tc_expr_if_ok:T
+            {
+              \bool_gset_true:N \g_@@_lc_ok_bool
+              \fp_gset:Nn \g_@@_lc_fp { \l_@@_lc_s_fp * ( \l_@@_ps_a_tl ) }
+            }
+        }
+    \group_end:
+    \fp_set_eq:NN #2 \g_@@_lc_fp
+  }
+% Fields become their values. In |T.area-2| the name of the field may end
+% before the sign.
+\cs_new_protected:Npn \@@_lc_values:
+  {
+    \regex_match:NVT \c_@@_lc_short_regex \l_@@_lc_text_tl
+      {
+        \tl_clear:N \l_@@_lc_type_tl
+        \@@_lc_value:N \c_@@_lc_long_regex
+        \tl_if_empty:NT \l_@@_lc_type_tl
+          { \@@_lc_value:N \c_@@_lc_short_regex }
+        \tl_if_empty:NTF \l_@@_lc_type_tl
+          { \tc_object_abort: } { \@@_lc_values: }
+      }
+  }
+\cs_new_protected:Npn \@@_lc_value:N #1
+  {
+    \regex_extract_once:NVNT #1 \l_@@_lc_text_tl \l_@@_lc_part_seq
+      {
+        \tl_set:Ne \l_@@_lc_type_tl
+          {
+            \exp_args:Nee \tc_store_item:nn
+              { \seq_item:Nn \l_@@_lc_part_seq { 2 } }
+              { \seq_item:Nn \l_@@_lc_part_seq { 3 } }
+          }
+        \regex_match:nVTF { \A \-? [\d\.]+ (?: e \-? \d+ )? \Z }
+          \l_@@_lc_type_tl
+          {
+            \tl_set:Ne \l_@@_lc_type_tl
+              { ( \fp_to_decimal:n { \l_@@_lc_type_tl } ) }
+            \regex_replace_once:NnN #1 { \u{l_@@_lc_type_tl} }
+              \l_@@_lc_text_tl
+          }
+          { \tl_clear:N \l_@@_lc_type_tl }
+      }
+  }
+\cs_generate_variant:Nn \regex_match:NnT { NV }
+\cs_generate_variant:Nn \regex_extract_once:NnNT { NV }
+%    \end{macrocode}
+%
+% \subsection{The path of a point}
+%
+%    \begin{macrocode}
+\cs_new:Npn \@@_lc_step:n #1
+  {
+    \l_@@_lc_a_fp
+    + ( #1 ) * ( \l_@@_lc_b_fp - \l_@@_lc_a_fp ) / \l_@@_lc_n_int
+  }
+\cs_new_protected:Npn \@@_lc_trace:
+  {
+    \seq_gclear:N \g_@@_lc_seq
+    \tc_object_inner:n
+      {
+        \int_step_inline:nnn { 0 } { \l_@@_lc_n_int }
+          { \@@_lc_place:n { \@@_lc_step:n {##1} } }
+      }
+    \tc_object_put:ne { _path }
+      { \seq_map_function:NN \g_@@_lc_seq \@@_ob_brace:n }
+    \seq_set_eq:NN \l_@@_pt_seq \g_@@_lc_seq
+    \seq_remove_all:Nn \l_@@_pt_seq { }
+    \int_compare:nNnTF { \seq_count:N \l_@@_pt_seq } > { 1 }
+      { \@@_put_points:nnN { points } { Polygon } \l_@@_pt_seq }
+      {
+        \tc_object_fail:ne { no-solution } { \tc_object_item:n { point } }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{The largest and the smallest value}
+%
+% The steps find the best one among them. A golden section search goes on
+% around it, and a parabola through three values gives the last digits.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_lc_optimize:
+  {
+    \fp_set:Nn \l_@@_lc_s_fp
+      { \str_if_eq:eeTF { \tc_object_item:n { goal } } { max } { 1 } { -1 } }
+    \fp_set:Nn \l_@@_lc_d_fp { \l_@@_lc_b_fp - \l_@@_lc_a_fp }
+    \seq_gclear:N \g_@@_lc_seq
+    \tc_object_inner:n
+      {
+        \fp_set:Nn \l_@@_lc_v_fp { -1e98 }
+        \int_step_inline:nnn { 0 } { \l_@@_lc_n_int }
+          { \@@_lc_grid:n { \@@_lc_step:n {##1} } }
+        \fp_compare:nNnT \l_@@_lc_v_fp > { -1e98 } { \@@_lc_search: }
+        \seq_gput_left:Ne \g_@@_lc_seq
+          { { \fp_use:N \l_@@_lc_t_fp } { \fp_use:N \l_@@_lc_v_fp } }
+      }
+    \seq_gpop_left:NN \g_@@_lc_seq \l_@@_lc_text_tl
+    \fp_set:Nn \l_@@_lc_t_fp { \exp_after:wN \use_i:nn \l_@@_lc_text_tl }
+    \fp_set:Nn \l_@@_lc_v_fp { \exp_after:wN \use_ii:nn \l_@@_lc_text_tl }
+    \fp_compare:nNnTF \l_@@_lc_v_fp > { -1e98 }
+      {
+        \tc_object_put:ne { value }
+          { \@@_num:n { \l_@@_lc_s_fp * \l_@@_lc_v_fp } }
+        \tc_object_put:ne { at } { \@@_num:n { \l_@@_lc_t_fp } }
+        \tc_object_put:ne { _path }
+          { \seq_map_function:NN \g_@@_lc_seq \@@_ob_brace:n }
+      }
+      {
+        \tc_object_fail:ne { no-solution }
+          { \tc_object_item:n { measure } }
+      }
+  }
+\cs_new_protected:Npn \@@_lc_grid:n #1
+  {
+    \fp_set:Nn \l_@@_lc_p_fp {#1}
+    \@@_lc_size:nN { \l_@@_lc_p_fp } \l_@@_lc_fp_fp
+    \bool_if:NTF \g_@@_lc_ok_bool
+      {
+        \seq_gput_right:Ne \g_@@_lc_seq
+          {
+            { \fp_use:N \l_@@_lc_p_fp }
+            { \fp_eval:n { \l_@@_lc_s_fp * \l_@@_lc_fp_fp } }
+          }
+      }
+      { \seq_gput_right:Nn \g_@@_lc_seq { } }
+    \@@_lc_better:nn { 1e-10 } { 0 }
+  }
+% The value at |p| wins if it is larger, or if it is as large and very
+% near.
+\cs_new_protected:Npn \@@_lc_better:nn #1#2
+  {
+    \fp_compare:nT
+      {
+        \l_@@_lc_fp_fp > \l_@@_lc_v_fp + #1 * ( 1 + abs ( \l_@@_lc_v_fp ) )
+        || ( abs ( \l_@@_lc_p_fp - \l_@@_lc_t_fp ) < #2 * \l_@@_lc_d_fp
+          && \l_@@_lc_fp_fp > \l_@@_lc_v_fp - 1e-12 )
+      }
+      {
+        \fp_set_eq:NN \l_@@_lc_t_fp \l_@@_lc_p_fp
+        \fp_set_eq:NN \l_@@_lc_v_fp \l_@@_lc_fp_fp
+      }
+  }
+\cs_new_protected:Npn \@@_lc_search:
+  {
+    \fp_set:Nn \l_@@_lc_lo_fp
+      {
+        max ( \l_@@_lc_a_fp ,
+          \l_@@_lc_t_fp - \l_@@_lc_d_fp / \l_@@_lc_n_int )
+      }
+    \fp_set:Nn \l_@@_lc_hi_fp
+      {
+        min ( \l_@@_lc_b_fp ,
+          \l_@@_lc_t_fp + \l_@@_lc_d_fp / \l_@@_lc_n_int )
+      }
+    \@@_lc_left:
+    \@@_lc_right:
+    \fp_while_do:nNnn { \l_@@_lc_hi_fp - \l_@@_lc_lo_fp }
+      > { 1e-5 * \l_@@_lc_d_fp }
+      {
+        \fp_compare:nNnTF \l_@@_lc_fp_fp < \l_@@_lc_fq_fp
+          {
+            \fp_set_eq:NN \l_@@_lc_lo_fp \l_@@_lc_p_fp
+            \fp_set_eq:NN \l_@@_lc_p_fp \l_@@_lc_q_fp
+            \fp_set_eq:NN \l_@@_lc_fp_fp \l_@@_lc_fq_fp
+            \@@_lc_right:
+          }
+          {
+            \fp_set_eq:NN \l_@@_lc_hi_fp \l_@@_lc_q_fp
+            \fp_set_eq:NN \l_@@_lc_q_fp \l_@@_lc_p_fp
+            \fp_set_eq:NN \l_@@_lc_fq_fp \l_@@_lc_fp_fp
+            \@@_lc_left:
+          }
+      }
+    \@@_lc_finish:
+  }
+\cs_new_protected:Npn \@@_lc_left:
+  {
+    \fp_set:Nn \l_@@_lc_p_fp
+      {
+        \l_@@_lc_hi_fp
+        - 0.6180339887498949 * ( \l_@@_lc_hi_fp - \l_@@_lc_lo_fp )
+      }
+    \@@_lc_size:nN { \l_@@_lc_p_fp } \l_@@_lc_fp_fp
+  }
+\cs_new_protected:Npn \@@_lc_right:
+  {
+    \fp_set:Nn \l_@@_lc_q_fp
+      {
+        \l_@@_lc_lo_fp
+        + 0.6180339887498949 * ( \l_@@_lc_hi_fp - \l_@@_lc_lo_fp )
+      }
+    \@@_lc_size:nN { \l_@@_lc_q_fp } \l_@@_lc_fq_fp
+  }
+% Three values at a distance of a ten thousandth of the interval. The ends
+% of the interval have the last word.
+\cs_new_protected:Npn \@@_lc_finish:
+  {
+    \fp_set:Nn \l_@@_lc_p_fp { ( \l_@@_lc_lo_fp + \l_@@_lc_hi_fp ) / 2 }
+    \@@_lc_size:nN { \l_@@_lc_p_fp } \l_@@_lc_fp_fp
+    \@@_lc_better:nn { 1e-12 } { 0 }
+    \fp_set:Nn \l_@@_lc_d_fp { 1e-4 * \l_@@_lc_d_fp }
+    \@@_lc_size:nN { \l_@@_lc_p_fp - \l_@@_lc_d_fp } \l_@@_lc_lo_fp
+    \@@_lc_size:nN { \l_@@_lc_p_fp + \l_@@_lc_d_fp } \l_@@_lc_hi_fp
+    \bool_lazy_and:nnT
+      { \fp_compare_p:nNn { min ( \l_@@_lc_lo_fp , \l_@@_lc_hi_fp ) }
+          > { -1e98 } }
+      {
+        \fp_compare_p:nNn
+          { max ( \l_@@_lc_lo_fp , \l_@@_lc_hi_fp ) } < \l_@@_lc_fp_fp
+      }
+      { \@@_lc_parabola: }
+    \fp_set:Nn \l_@@_lc_d_fp { 1e4 * \l_@@_lc_d_fp }
+    \clist_map_inline:nn { a , b }
+      {
+        \fp_set_eq:Nc \l_@@_lc_p_fp { l_@@_lc_##1_fp }
+        \@@_lc_size:nN { \l_@@_lc_p_fp } \l_@@_lc_fp_fp
+        \@@_lc_better:nn { 1e-12 } { 2e-5 }
+      }
+  }
+\cs_new_protected:Npn \@@_lc_parabola:
+  {
+    \fp_add:Nn \l_@@_lc_p_fp
+      {
+        \l_@@_lc_d_fp * ( \l_@@_lc_lo_fp - \l_@@_lc_hi_fp ) / 2
+        / ( \l_@@_lc_lo_fp - 2 * \l_@@_lc_fp_fp + \l_@@_lc_hi_fp )
+      }
+    \@@_lc_size:nN { \l_@@_lc_p_fp } \l_@@_lc_fp_fp
+    \@@_lc_better:nn { 1e-12 } { 0.1 }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

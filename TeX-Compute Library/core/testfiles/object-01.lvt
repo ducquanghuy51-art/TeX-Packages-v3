@@ -95,6 +95,21 @@
     \tc_object_begin:nnnn { Pair } { define } { ObjNested } { }
     \tc_object_commit:
   }
+\tc_command_new:nnn { ObjInner }
+  { id!, locale, on-error }
+  {
+    \tc_object_begin:nnnn { Pair } { define } { ObjInner } { }
+    \tc_object_inner:n
+      {
+        \ObjSolvePair { id = p1, alpha = 20, beta = 1, limit = 30 }
+        \ObjSolvePair { id = nope }
+        \tl_gset:Ne \g_test_tl { \tc_store_item:nn { p1 } { sum } }
+      }
+    \iow_log:e { inner = \g_test_tl ; id = \tc_object_id: }
+    \tc_object_if_ok:T { \tc_object_put:nn { alpha } { 6 } }
+    \tc_object_commit:
+  }
+\tl_new:N \g_test_tl
 \tc_command_new:nnn { ObjWriteInDraw }
   { id!, locale, on-error }
   {
@@ -168,5 +183,10 @@
   \TestShowState{p1}
   \ObjSolvePair{id=p1}
   \TestMissingField
+}
+\TEST{commands-inside-a-transaction}{
+  \ObjInner{id=inn}
+  \TestShowState{p1}
+  \TestShowState{inn}
 }
 \END

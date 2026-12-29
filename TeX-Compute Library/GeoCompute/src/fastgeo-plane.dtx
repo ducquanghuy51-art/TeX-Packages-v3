@@ -278,15 +278,19 @@
 % At a point of the sphere.
 \cs_new_protected:Npn \@@_pl_tangent:
   {
-    \@@_sp_arg_point:nn { through } { m }
     \@@_sp_arg:nn { tangent-to } { Sphere }
     \tc_object_if_ok:T
       {
         \@@_s_take:nn { c } { 0 }
+        \fp_set:Nn \l_@@_sp_r_fp { \@@_on:n { 4 } }
+      }
+    \@@_sp_arg_point:nn { through } { m }
+    \tc_object_if_ok:T
+      {
         \@@_s_each:nn { n } { ##1 { m } - ##1 { c } }
         \fp_compare:nNnF
-          { abs ( \@@_s_size:n { n } - \@@_on:n { 4 } ) }
-          < { 1e-6 * \@@_on:n { 4 } }
+          { abs ( \@@_s_size:n { n } - \l_@@_sp_r_fp ) }
+          < { 1e-6 * \l_@@_sp_r_fp }
           { \@@_bad:nn { through } { on-sphere } }
       }
   }

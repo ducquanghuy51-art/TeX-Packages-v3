@@ -74,13 +74,23 @@
 \GeoSolveSolid{id=kh2, kind=pyramid, base={A = (0, 0, 0), B = (4, 0, 0), C = (4, 4, 0), D = (0, 4, 0)}, apex={S = (2, 2, 5)}}
 \GeoSolveSolid{id=kh3, kind=cone, center={(0, 0, 0)}, radius=3, height=4}
 
+\GeoDefineTheorem{id=dl1, kind=newton, points={(0, 0), (4, 0), (3, 2), (1, 3)}}
+\GeoSolveTheorem{id=dl1}
+\GeoSolveTheorem{id=dl2, kind=pascal, points={A = (5, 0), B = (-3, 4), C = (-3, -4), D = (3, 4), E = (3, -4), F = (-5, 0)}}
+\GeoSolveTheorem{id=dl3, kind=butterfly, circle={x^2 + y^2 = 25}, midpoint={(0, 3)}, lines={{(0, 3), (1, 4)}, {(0, 3), (2, 2)}}}
+
+\GeoDefineLocus{id=qt1, point={(3cos(t), 2sin(t))}, var=t, domain={[0, 2pi]}, is-cycle}
+\GeoSolveLocus{id=qt1}
+\GeoSolveLocus{id=qt2, point={(t, t^2/2)}, var=t, domain={[-2, 2]}, steps=24}
+\GeoSolveLocus{id=qt3, measure={t*(6 - t)}, var=t, domain={[0, 6]}, goal=max}
+
 \GeoGet{from=tr1.area, into=\garea}
 \GeoShow{id=tr1}
 \GeoExport{id=ci1}
 
 \AuditTableStart
 \AuditCheck{fastgeo}{Transform}{quay 90}{image}{\GeoPrint{from=tf_rot.image}}{\GeoVal{tf_rot.image}}{(1,3)}
-\AuditCheck{fastgeo}{Point}{(-3,4)}{distance}{\GeoPrint{from=pt1.distance}}{\GeoVal{pt1.distance}}{5}
+\AuditCheck{fastgeo}{Point}{(-3,4)}{y}{\GeoPrint{from=pt1.y}}{\GeoVal{pt1.y}}{4}
 \AuditCheck{fastgeo}{Line}{(-2,-1)-(4,3)}{slope}{\GeoPrint{from=ln1.slope}}{\GeoVal{ln1.slope}}{CONTAINS:0.666}
 \AuditCheck{fastgeo}{Line}{eq-input}{slope}{\GeoPrint{from=ln3_eq.slope}}{\GeoVal{ln3_eq.slope}}{1.5}
 \AuditCheck{fastgeo}{Circle}{r=3}{area}{\GeoPrint{from=ci1.area}}{\GeoVal{ci1.area}}{CONTAINS:28.27}
@@ -96,10 +106,12 @@
 \AuditCheck{fastgeo}{Conic}{cn4}{eccentricity}{\GeoPrint{from=cn4.eccentricity}}{\GeoVal{cn4.eccentricity}}{1.25}
 \AuditCheck{fastgeo}{Arc}{ac2}{area}{\GeoPrint{from=ac2.area}}{\GeoVal{ac2.area}}{CONTAINS:3.66}
 \AuditCheck{fastgeo}{Measure}{ms1}{value}{\GeoPrint{from=ms1.value}}{\GeoVal{ms1.value}}{5}
-\AuditCheck{fastgeo}{Relation}{re2}{value}{\GeoPrint{from=re2.value}}{\GeoVal{re2.value}}{false}
+\AuditCheck{fastgeo}{Relation}{re2}{holds}{\GeoPrint{from=re2.holds}}{\GeoVal{re2.holds}}{false}
 \AuditCheck{fastgeo}{Plane}{mp1}{d}{\GeoPrint{from=mp1.d}}{\GeoVal{mp1.d}}{-12}
 \AuditCheck{fastgeo}{Solid}{kh1}{volume}{\GeoPrint{from=kh1.volume}}{\GeoVal{kh1.volume}}{60}
 \AuditCheck{fastgeo}{Solid}{kh3}{volume}{\GeoPrint{from=kh3.volume}}{\GeoVal{kh3.volume}}{CONTAINS:37.69}
+\AuditCheck{fastgeo}{Theorem}{dl1}{line}{\GeoPrint{from=dl1.line}}{\GeoVal{dl1.line}}{CONTAINS:2x - 4y}
+\AuditCheck{fastgeo}{Locus}{qt3}{value}{\GeoPrint{from=qt3.value}}{\GeoVal{qt3.value}}{9}
 \AuditTableEnd
 
 \begin{GeoScope}[decimals=2, locale=en]
@@ -130,5 +142,8 @@
 \AuditDrawTriplet{GeoDrawSphere}{Cầu r=2.5}{\GeoDrawSphere{id=sl1}}{Cầu r=4}{\GeoDrawSphere{id=sl2}}{Cầu r=1.2}{\GeoDrawSphere{id=sl3}}
 \AuditDrawTriplet{GeoDrawPlane}{Ba điểm trên trục}{\GeoDrawPlane{id=mp1}}{Mặt z = 2}{\GeoDrawPlane{id=mp2}}{Song song Oz}{\GeoDrawPlane{id=mp3}}
 \AuditDrawTriplet{GeoDrawSolid}{Hình hộp}{\GeoDrawSolid{id=kh1}}{Hình chóp}{\GeoDrawSolid{id=kh2}}{Hình nón}{\GeoDrawSolid{id=kh3}}
+\clearpage
+\AuditDrawTriplet{GeoDrawTheorem}{Đường thẳng Newton}{\GeoDrawTheorem{id=dl1}}{Pascal}{\GeoDrawTheorem{id=dl2}}{Con bướm}{\GeoDrawTheorem{id=dl3}}
+\AuditDrawTriplet{GeoDrawLocus}{Elip theo tham số}{\GeoDrawLocus{id=qt1}}{Parabol}{\GeoDrawLocus{id=qt2}}{Cực đại của t(6 - t)}{\GeoDrawLocus{id=qt3}}
 
 \end{document}

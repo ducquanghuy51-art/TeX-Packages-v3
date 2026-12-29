@@ -232,16 +232,26 @@
     \bool_set_false:N \l_@@_fig_bool
     \@@_draw_stop:
   }
-% A coordinate must not make the picture larger, so it is an overlay.
+% A coordinate must not make the picture larger, so it is an overlay. A
+% point in space has none, as its place depends on the camera.
+\prg_new_conditional:Npnn \@@_fig_if_flat:n #1 { p }
+  {
+    \str_case:enTF { \tc_store_item:nn {#1} { z } }
+      { { } { } { undefined } { } }
+      { \prg_return_true: } { \prg_return_false: }
+  }
 \cs_new_protected:Npn \@@_fig_points:
   {
     \seq_map_inline:Nn \g_@@_store_ids_seq
       {
-        \bool_lazy_and:nnT
-          { \str_if_eq_p:ee { \tc_store_item:nn {##1} { type } } { Point } }
+        \bool_lazy_all:nT
           {
-            \str_if_eq_p:ee
-              { \tc_store_item:nn {##1} { state } } { solved }
+            { \str_if_eq_p:ee { \tc_store_item:nn {##1} { type } } { Point } }
+            {
+              \str_if_eq_p:ee
+                { \tc_store_item:nn {##1} { state } } { solved }
+            }
+            { \@@_fig_if_flat_p:n {##1} }
           }
           {
             \use:e

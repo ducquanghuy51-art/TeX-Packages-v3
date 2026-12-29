@@ -1,0 +1,142 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a Theorem}
+%
+% \cs{GeoDrawTheorem} draws the line, the point and the circle of a
+% theorem. Alone, it also shows the lines and circles that lead to them.
+%
+% \begin{function}{\fastgeo_theorem_draw:}
+%   \begin{syntax}
+%     \cs{fastgeo_theorem_draw:}
+%   \end{syntax}
+%   Called inside a read-only transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a Theorem}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+\int_new:N \l_@@_tdr_given_int
+\tl_new:N \l_@@_tdr_tl
+\tl_new:N \l_@@_tdr_circles_tl
+\fp_new:N \l_@@_tdr_x_fp
+\fp_new:N \l_@@_tdr_y_fp
+\cs_new_protected:Npn \fastgeo_theorem_draw:
+  {
+    \@@_view_setup:
+    \int_set:Nn \l_@@_tdr_given_int { \tc_object_item:n { _given } }
+    \tl_clear:N \l_@@_tdr_circles_tl
+    \bool_if:NF \l_@@_view_bare_bool
+      {
+        \tl_set:Ne \l_@@_tdr_circles_tl { \tc_object_item:n { _circles } }
+      }
+    \@@_points:n { all }
+    \@@_view_start:
+    \@@_view_add_all:
+    \tl_map_inline:Nn \l_@@_tdr_circles_tl { \@@_tdr_room:nnn ##1 }
+    \@@_view_open:
+    \bool_if:NF \l_@@_view_bare_bool { \@@_tdr_strokes: }
+    \@@_tdr_line:
+    \@@_tdr_circle:
+    \@@_tdr_middle:
+    \int_step_function:nN { \@@_ps_count: } \@@_tdr_point:n
+    \tc_draw_end:
+  }
+\cs_new_protected:Npn \@@_tdr_room:nnn #1#2#3
+  {
+    \@@_view_add:nn { #1 - #3 } { #2 - #3 }
+    \@@_view_add:nn { #1 + #3 } { #2 + #3 }
+  }
+\cs_new_protected:Npn \@@_tdr_strokes:
+  {
+    \tl_map_inline:Nn \l_@@_tdr_circles_tl
+      { \@@_tdr_circle:nnnn { curve.secondary } ##1 }
+    \tl_set:Ne \l_@@_tdr_tl { \tc_object_item:n { _strokes } }
+    \tl_map_inline:Nn \l_@@_tdr_tl { \@@_tdr_stroke:nnnn ##1 }
+  }
+\cs_new_protected:Npn \@@_tdr_stroke:nnnn #1#2#3#4
+  {
+    \tc_draw_segment:nee { line }
+      { \@@_pair:nn {#1} {#2} } { \@@_pair:nn {#3} {#4} }
+  }
+\cs_new_protected:Npn \@@_tdr_circle:nnnn #1#2#3#4
+  {
+    \tc_draw_circle:nee {#1}
+      { \@@_pair:nn {#2} {#3} } { \fp_to_decimal:n {#4} }
+  }
+\cs_new_protected:Npn \@@_tdr_line:
+  {
+    \tl_set:Ne \l_@@_ob_tl { \tc_object_item:n { _geom-line } }
+    \tl_if_empty:NF \l_@@_ob_tl
+      {
+        \@@_ob_take:V \l_@@_ob_tl
+        \tc_draw_line:ne { curve }
+          {
+            \@@_num:n { \@@_on:n { 1 } } , \@@_num:n { \@@_on:n { 2 } } ,
+            \@@_num:n { - \@@_on:n { 3 } }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_tdr_circle:
+  {
+    \tl_set:Ne \l_@@_ob_tl { \tc_object_item:n { _geom-circle } }
+    \tl_if_empty:NF \l_@@_ob_tl
+      { \exp_after:wN \@@_tdr_circle_of:nnnn \l_@@_ob_tl }
+  }
+\cs_new_protected:Npn \@@_tdr_circle_of:nnnn #1#2#3#4
+  { \@@_tdr_circle:nnnn { curve } {#2} {#3} {#4} }
+% Letters point away from the middle of all points.
+\cs_new_protected:Npn \@@_tdr_middle:
+  {
+    \fp_zero:N \l_@@_tdr_x_fp
+    \fp_zero:N \l_@@_tdr_y_fp
+    \int_step_inline:nn { \@@_ps_count: }
+      {
+        \fp_add:Nn \l_@@_tdr_x_fp { \@@_px:n {##1} / \@@_ps_count: }
+        \fp_add:Nn \l_@@_tdr_y_fp { \@@_py:n {##1} / \@@_ps_count: }
+      }
+  }
+% In a figure with other objects, the points that were given belong to
+% those.
+\cs_new_protected:Npn \@@_tdr_point:n #1
+  {
+    \bool_lazy_and:nnF
+      { \l_@@_view_bare_bool }
+      { ! \int_compare_p:nNn {#1} > { \l_@@_tdr_given_int } }
+      { \@@_view_dot:nn { \@@_px:n {#1} } { \@@_py:n {#1} } }
+    \bool_if:NT \l_@@_view_label_bool
+      {
+        \@@_view_name:nn {#1}
+          {
+            \int_compare:nNnF {#1} > { \l_@@_tdr_given_int }
+              { \tc_draw_if_figure:F { \int_to_Alph:n {#1} } }
+          }
+        \tl_if_empty:NF \l_@@_view_name_tl { \@@_tdr_letter:n {#1} }
+      }
+  }
+\cs_new_protected:Npn \@@_tdr_letter:n #1
+  {
+    \fp_set:Nn \l_@@_view_ux_fp { \@@_px:n {#1} - \l_@@_tdr_x_fp }
+    \fp_set:Nn \l_@@_view_uy_fp { \@@_py:n {#1} - \l_@@_tdr_y_fp }
+    \fp_set:Nn \l_@@_view_gap_fp
+      {
+        max ( 1e-6 , sqrt ( \l_@@_view_ux_fp ^ 2
+          + \l_@@_view_uy_fp ^ 2 ) )
+      }
+    \@@_view_letter:nnnnV { \@@_px:n {#1} } { \@@_py:n {#1} }
+      { \l_@@_view_ux_fp / \l_@@_view_gap_fp }
+      { \l_@@_view_uy_fp / \l_@@_view_gap_fp } \l_@@_view_name_tl
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

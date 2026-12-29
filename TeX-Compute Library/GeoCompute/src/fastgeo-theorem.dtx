@@ -1,0 +1,667 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Theorem: configurations of many points}
+%
+% The key |kind| names the theorem. The line, the point and the circle
+% that it is about are fields of the object.
+%
+% \begin{function}{\fastgeo_theorem_define:}
+%   \begin{syntax}
+%     \cs{fastgeo_theorem_define:}
+%   \end{syntax}
+%   Stores the given keys. Not expandable.
+% \end{function}
+%
+% \begin{function}{\fastgeo_theorem_solve:}
+%   \begin{syntax}
+%     \cs{fastgeo_theorem_solve:}
+%   \end{syntax}
+%   Computes |line|, |point|, |circle|, its |radius|, and |points|. A
+%   field that the theorem does not speak of is |undefined|. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Theorem}
+%
+% The points of the configuration and those that are found go to one list
+% and are called by their number. The strokes and the circles of the
+% figure are kept for the drawing.
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+\tl_new:N \l_@@_th_strokes_tl
+\tl_new:N \l_@@_th_circles_tl
+\seq_new:N \l_@@_th_keep_seq
+\int_new:N \l_@@_th_given_int
+\int_new:N \l_@@_th_a_int
+\int_new:N \l_@@_th_b_int
+\clist_map_inline:nn { t , s , x , y , ux , uy }
+  { \fp_new:c { l_@@_th_ #1 _fp } }
+\cs_new_protected:Npn \fastgeo_theorem_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fastgeo_theorem_solve:
+  {
+    \tl_clear:N \l_@@_th_strokes_tl
+    \tl_clear:N \l_@@_th_circles_tl
+    \clist_map_inline:nn { line , point , circle , radius , points }
+      { \tc_object_put:nn {##1} { undefined } }
+    \str_case:en { \tc_object_form: }
+      {
+        { desargues } { \@@_th_desargues: }
+        { pappus } { \@@_th_pappus: }
+        { pascal } { \@@_th_pascal: }
+        { newton } { \@@_th_newton: }
+        { miquel } { \@@_th_miquel: }
+        { monge } { \@@_th_monge: }
+        { poncelet } { \@@_th_poncelet: }
+        { butterfly } { \@@_th_butterfly: }
+      }
+    \tc_object_if_ok:T
+      {
+        \tc_object_put:nV { _strokes } \l_@@_th_strokes_tl
+        \tc_object_put:nV { _circles } \l_@@_th_circles_tl
+        \tc_object_put:ne { _given } { \int_use:N \l_@@_th_given_int }
+        \@@_ps_keep_all:n { all }
+      }
+  }
+\cs_new_protected:Npn \@@_th_none:
+  {
+    \tc_object_if_ok:T
+      { \tc_object_fail:ne { no-solution } { \tc_object_form: } }
+  }
+\cs_new_protected:Npn \@@_th_read:nn #1#2
+  {
+    \@@_points:n { points }
+    \tc_object_if_ok:T
+      {
+        \int_compare:nNnF { \@@_ps_count: } = {#1}
+          { \@@_bad:nn { points } {#2} }
+      }
+    \int_set:Nn \l_@@_th_given_int {#1}
+  }
+%    \end{macrocode}
+%
+% \subsection{Tools}
+%
+% The product of the vectors from |#1| to |#2| and from |#3| to |#4|.
+%    \begin{macrocode}
+\cs_new:Npn \@@_th_cross:nnnn #1#2#3#4
+  {
+    ( ( \@@_px:n {#2} - \@@_px:n {#1} ) * ( \@@_py:n {#4} - \@@_py:n {#3} )
+    - ( \@@_py:n {#2} - \@@_py:n {#1} ) * ( \@@_px:n {#4} - \@@_px:n {#3} ) )
+  }
+\cs_new_protected:Npn \@@_th_add:nn #1#2
+  { \@@_ps_add:nee { } { \fp_eval:n {#1} } { \fp_eval:n {#2} } }
+% The common point of two lines becomes the next point of the list. The
+% argument |#5| is used if the lines have none.
+\cs_new_protected:Npn \@@_th_meet:nnnnn #1#2#3#4#5
+  {
+    \fp_set:Nn \l_@@_th_t_fp { \@@_th_cross:nnnn {#1} {#2} {#3} {#4} }
+    \fp_compare:nNnTF { abs ( \l_@@_th_t_fp ) }
+      > { 1e-9 * \@@_len:nn {#1} {#2} * \@@_len:nn {#3} {#4} }
+      {
+        \fp_set:Nn \l_@@_th_s_fp
+          { \@@_th_cross:nnnn {#1} {#3} {#3} {#4} / \l_@@_th_t_fp }
+        \@@_th_between:nnn {#1} {#2} { \l_@@_th_s_fp }
+      }
+      {#5}
+  }
+\cs_new_protected:Npn \@@_th_meet:nnnn #1#2#3#4
+  { \@@_th_meet:nnnnn {#1} {#2} {#3} {#4} { \@@_th_none: } }
+% The point at |#3| on the way from |#1| to |#2|.
+\cs_new_protected:Npn \@@_th_between:nnn #1#2#3
+  {
+    \@@_th_add:nn
+      { \@@_px:n {#1} + ( #3 ) * ( \@@_px:n {#2} - \@@_px:n {#1} ) }
+      { \@@_py:n {#1} + ( #3 ) * ( \@@_py:n {#2} - \@@_py:n {#1} ) }
+  }
+% The two of three points that are farthest from each other.
+\cs_new_protected:Npn \@@_th_far:nnn #1#2#3
+  {
+    \int_set:Nn \l_@@_th_a_int {#1}
+    \int_set:Nn \l_@@_th_b_int {#2}
+    \fp_compare:nNnT { \@@_len:nn {#1} {#3} } > { \@@_len:nn {#1} {#2} }
+      { \int_set:Nn \l_@@_th_b_int {#3} }
+    \fp_compare:nNnT { \@@_len:nn {#2} {#3} }
+      > { \@@_len:nn {#1} { \l_@@_th_b_int } }
+      {
+        \int_set:Nn \l_@@_th_a_int {#2}
+        \int_set:Nn \l_@@_th_b_int {#3}
+      }
+  }
+% Three points in line: a test for the size of their triangle.
+\prg_new_protected_conditional:Npnn \@@_th_if_line:nnn #1#2#3 { TF , F }
+  {
+    \@@_th_far:nnn {#1} {#2} {#3}
+    \fp_set:Nn \l_@@_th_t_fp
+      { \@@_len:nn { \l_@@_th_a_int } { \l_@@_th_b_int } }
+    \bool_lazy_and:nnTF
+      { \fp_compare_p:nNn \l_@@_th_t_fp > { 1e-9 } }
+      {
+        \fp_compare_p:nNn { abs ( \@@_th_cross:nnnn {#1} {#2} {#1} {#3} ) }
+          < { 1e-6 * \l_@@_th_t_fp * max ( 1 , \l_@@_th_t_fp ) }
+      }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_new_protected:Npn \@@_th_put_line:nn #1#2
+  {
+    \@@_ln_ends:nnnn { \@@_px:n {#1} } { \@@_py:n {#1} }
+      { \@@_px:n {#2} } { \@@_py:n {#2} }
+    \int_set:Nn \l_@@_ln_k_int { 2 }
+    \@@_ln_coefficients:
+    \@@_ln_normal:
+    \tc_object_put:ne { line } { \@@_ln_text: }
+    \tc_object_put:ne { _geom-line } { \@@_ln_geom: }
+  }
+% The line of three points that were found. Without one line for all of
+% them the points given do not fit the theorem.
+\cs_new_protected:Npn \@@_th_axis:nnn #1#2#3
+  {
+    \tc_object_if_ok:T
+      {
+        \@@_th_if_line:nnnTF {#1} {#2} {#3}
+          {
+            \@@_th_put_line:nn { \l_@@_th_a_int } { \l_@@_th_b_int }
+            \@@_th_put_points:n { #1 , #2 , #3 }
+          }
+          { \@@_th_none: }
+      }
+  }
+\cs_new_protected:Npn \@@_th_put_points:n #1
+  {
+    \seq_clear:N \l_@@_pk_seq
+    \clist_map_inline:nn {#1}
+      {
+        \seq_put_right:Ne \l_@@_pk_seq
+          { \seq_item:Nn \l_@@_ps_seq {##1} }
+      }
+    \@@_put_points:nnN { points } { Polygon } \l_@@_pk_seq
+  }
+\cs_new_protected:Npn \@@_th_put_point:n #1
+  {
+    \@@_put_point:nnn { point } { \@@_px:n {#1} } { \@@_py:n {#1} }
+  }
+% The circle that was found last goes to the field.
+\cs_new_protected:Npn \@@_th_put_circle:
+  {
+    \tc_object_put:ne { circle }
+      { \@@_eq_circle_text:nnn \l_@@_cc_x_fp \l_@@_cc_y_fp \l_@@_cc_r_fp }
+    \tc_object_put:ne { radius } { \@@_num:n { \l_@@_cc_r_fp } }
+    \tc_object_put:ne { _geom-circle } { { Circle } \@@_th_circle_braces: }
+  }
+\cs_new:Npn \@@_th_circle_braces:
+  {
+    { \fp_use:N \l_@@_cc_x_fp } { \fp_use:N \l_@@_cc_y_fp }
+    { \fp_use:N \l_@@_cc_r_fp }
+  }
+% The circle through three points of the list. Its centre joins the list.
+\cs_new_protected:Npn \@@_th_circum:nnn #1#2#3
+  {
+    \seq_set_eq:NN \l_@@_th_keep_seq \l_@@_ps_seq
+    \seq_clear:N \l_@@_ps_seq
+    \clist_map_inline:nn { #1 , #2 , #3 }
+      {
+        \seq_put_right:Ne \l_@@_ps_seq
+          { \seq_item:Nn \l_@@_th_keep_seq {##1} }
+      }
+    \@@_circum:
+    \seq_set_eq:NN \l_@@_ps_seq \l_@@_th_keep_seq
+    \fp_compare:nNnF \l_@@_cc_r_fp > { 0 } { \@@_th_none: }
+  }
+\cs_new_protected:Npn \@@_th_draw_circle:
+  { \tl_put_right:Ne \l_@@_th_circles_tl { { \@@_th_circle_braces: } } }
+% A stroke along two or three points in line.
+\cs_new_protected:Npn \@@_th_stroke:nn #1#2
+  {
+    \tc_object_if_ok:T
+      {
+        \tl_put_right:Ne \l_@@_th_strokes_tl
+          {
+            {
+              \seq_item:Nn \l_@@_ps_seq {#1} \seq_item:Nn \l_@@_ps_seq {#2}
+            }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_th_stroke:nnn #1#2#3
+  {
+    \tc_object_if_ok:T
+      {
+        \@@_th_far:nnn {#1} {#2} {#3}
+        \@@_th_stroke:nn { \l_@@_th_a_int } { \l_@@_th_b_int }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Desargues, Pappus, Pascal}
+%
+% The triangles are the points $1$, $2$, $3$ and $4$, $5$, $6$.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_th_desargues:
+  {
+    \@@_arg_same:nnn { objects } { 2 } { Triangle }
+    \tc_object_if_ok:T
+      {
+        \@@_th_two_triangles:
+        \@@_th_meet:nnnn { 2 } { 3 } { 5 } { 6 }
+        \tc_object_if_ok:T { \@@_th_meet:nnnn { 3 } { 1 } { 6 } { 4 } }
+        \tc_object_if_ok:T { \@@_th_meet:nnnn { 1 } { 2 } { 4 } { 5 } }
+        \@@_th_axis:nnn { 7 } { 8 } { 9 }
+        \@@_th_stroke:nnn { 2 } { 3 } { 7 }
+        \@@_th_stroke:nnn { 5 } { 6 } { 7 }
+        \@@_th_stroke:nnn { 3 } { 1 } { 8 }
+        \@@_th_stroke:nnn { 6 } { 4 } { 8 }
+        \@@_th_stroke:nnn { 1 } { 2 } { 9 }
+        \@@_th_stroke:nnn { 4 } { 5 } { 9 }
+        \tc_object_if_ok:T { \@@_th_perspector: }
+      }
+  }
+\cs_new_protected:Npn \@@_th_two_triangles:
+  {
+    \int_set:Nn \l_@@_th_given_int { 6 }
+    \@@_os_use:n { 1 }
+    \@@_ob_to_points:
+    \@@_os_use:n { 2 }
+    \int_step_inline:nn { 3 }
+      {
+        \@@_ps_add:eee { \tl_item:Nn \l_@@_ob_names_tl {##1} }
+          { \seq_item:Nn \l_@@_ob_seq { 2 * ##1 - 1 } }
+          { \seq_item:Nn \l_@@_ob_seq { 2 * ##1 } }
+      }
+  }
+% The lines of the pairs may be parallel. Then there is no centre.
+\cs_new_protected:Npn \@@_th_perspector:
+  {
+    \@@_th_meet:nnnnn { 1 } { 4 } { 2 } { 5 } { }
+    \int_compare:nNnTF { \@@_ps_count: } = { 10 }
+      {
+        \@@_th_put_point:n { 10 }
+        \int_step_inline:nn { 3 }
+          { \@@_th_stroke:nnn {##1} { ##1 + 3 } { 10 } }
+      }
+      { \int_step_inline:nn { 3 } { \@@_th_stroke:nn {##1} { ##1 + 3 } } }
+  }
+\cs_new_protected:Npn \@@_th_pappus:
+  {
+    \@@_th_read:nn { 6 } { in-line-triples }
+    \tc_object_if_ok:T
+      {
+        \@@_th_if_line:nnnF { 1 } { 2 } { 3 }
+          { \@@_bad:nn { points } { in-line-triples } }
+        \@@_th_if_line:nnnF { 4 } { 5 } { 6 }
+          { \@@_bad:nn { points } { in-line-triples } }
+      }
+    \@@_th_stroke:nnn { 1 } { 2 } { 3 }
+    \@@_th_stroke:nnn { 4 } { 5 } { 6 }
+    \@@_th_six:nnnnnn { 1 } { 5 } { 3 } { 4 } { 2 } { 6 }
+  }
+\cs_new_protected:Npn \@@_th_pascal:
+  {
+    \@@_th_read:nn { 6 } { six-points }
+    \@@_th_six:nnnnnn { 1 } { 2 } { 3 } { 4 } { 5 } { 6 }
+  }
+% The opposite sides of a hexagon meet in three points.
+\cs_new_protected:Npn \@@_th_six:nnnnnn #1#2#3#4#5#6
+  {
+    \tc_object_if_ok:T { \@@_th_meet:nnnn {#1} {#2} {#4} {#5} }
+    \tc_object_if_ok:T { \@@_th_meet:nnnn {#2} {#3} {#5} {#6} }
+    \tc_object_if_ok:T { \@@_th_meet:nnnn {#3} {#4} {#6} {#1} }
+    \@@_th_stroke:nnn {#1} {#2} { 7 }
+    \@@_th_stroke:nnn {#4} {#5} { 7 }
+    \@@_th_stroke:nnn {#2} {#3} { 8 }
+    \@@_th_stroke:nnn {#5} {#6} { 8 }
+    \@@_th_stroke:nnn {#3} {#4} { 9 }
+    \@@_th_stroke:nnn {#6} {#1} { 9 }
+    \@@_th_axis:nnn { 7 } { 8 } { 9 }
+  }
+%    \end{macrocode}
+%
+% \subsection{Newton, Miquel, Monge, Poncelet}
+%
+% The middles of the two diagonals, and of the third one, which joins the
+% points where opposite sides meet.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_th_newton:
+  {
+    \@@_th_read:nn { 4 } { four-corners }
+    \tc_object_if_ok:T
+      {
+        \@@_th_between:nnn { 1 } { 3 } { 0.5 }
+        \@@_th_between:nnn { 2 } { 4 } { 0.5 }
+        \fp_compare:nNnTF { \@@_len:nn { 5 } { 6 } } > { 1e-9 }
+          { \@@_th_newton_line: } { \@@_th_none: }
+      }
+  }
+\cs_new_protected:Npn \@@_th_newton_line:
+  {
+    \@@_th_put_line:nn { 5 } { 6 }
+    \int_step_inline:nn { 4 }
+      { \@@_th_stroke:nn {##1} { \int_mod:nn {##1} { 4 } + 1 } }
+    \@@_th_stroke:nn { 1 } { 3 }
+    \@@_th_stroke:nn { 2 } { 4 }
+    \@@_th_meet:nnnnn { 1 } { 2 } { 3 } { 4 } { }
+    \@@_th_meet:nnnnn { 2 } { 3 } { 4 } { 1 } { }
+    \int_compare:nNnTF { \@@_ps_count: } = { 8 }
+      {
+        \@@_th_between:nnn { 7 } { 8 } { 0.5 }
+        \@@_th_put_points:n { 5 , 6 , 9 }
+        \@@_th_stroke:nnn { 1 } { 2 } { 7 }
+        \@@_th_stroke:nnn { 3 } { 4 } { 7 }
+        \@@_th_stroke:nnn { 2 } { 3 } { 8 }
+        \@@_th_stroke:nnn { 4 } { 1 } { 8 }
+        \@@_th_stroke:nn { 7 } { 8 }
+      }
+      { \@@_th_put_points:n { 5 , 6 } }
+  }
+% The corners $1$ to $6$ are those of the lines $12$, $13$, $14$, $23$,
+% $24$, $34$. The circles of two triangles have the corner $1$ in common.
+% Its mirror image in the line of their centres is the other common point.
+\cs_new_protected:Npn \@@_th_miquel:
+  {
+    \@@_arg_same:nnn { objects } { 4 } { Line }
+    \tc_object_if_ok:T
+      {
+        \@@_ps_clear:
+        \int_set:Nn \l_@@_th_given_int { 0 }
+        \clist_map_inline:nn
+          { {1}{2} , {1}{3} , {1}{4} , {2}{3} , {2}{4} , {3}{4} }
+          { \tc_object_if_ok:T { \@@_th_cut:nn ##1 } }
+      }
+    \clist_map_inline:nn
+      { {1}{2}{4} , {1}{3}{5} , {2}{3}{6} , {4}{5}{6} }
+      { \tc_object_if_ok:T { \@@_th_centre:nnn ##1 } }
+    \tc_object_if_ok:T
+      {
+        \@@_th_mirror:nnn { 1 } { 7 } { 8 }
+        \@@_th_put_point:n { 11 }
+        \@@_th_put_points:n { 7 , 8 , 9 , 10 }
+        \@@_th_stroke:nnn { 1 } { 2 } { 3 }
+        \@@_th_stroke:nnn { 1 } { 4 } { 5 }
+        \@@_th_stroke:nnn { 2 } { 4 } { 6 }
+        \@@_th_stroke:nnn { 3 } { 5 } { 6 }
+        \@@_th_circum:nnn { 7 } { 8 } { 9 }
+        \tc_object_if_ok:T { \@@_th_put_circle: }
+      }
+  }
+\cs_new_protected:Npn \@@_th_cut:nn #1#2
+  {
+    \seq_set_eq:NN \l_@@_th_keep_seq \l_@@_ps_seq
+    \seq_clear:N \l_@@_ps_seq
+    \clist_map_inline:nn { #1 , #2 }
+      {
+        \@@_os_use:n {##1}
+        \@@_ob_to_line:
+        \@@_ps_put_ends:
+      }
+    \@@_th_meet:nnnn { 1 } { 2 } { 3 } { 4 }
+    \tc_object_if_ok:T
+      {
+        \seq_put_right:Ne \l_@@_th_keep_seq
+          { \seq_item:Nn \l_@@_ps_seq { 5 } }
+        \seq_set_eq:NN \l_@@_ps_seq \l_@@_th_keep_seq
+        \@@_th_no_names:
+      }
+  }
+\cs_new_protected:Npn \@@_ps_put_ends:
+  {
+    \@@_th_add:nn { \l_@@_la_x_fp } { \l_@@_la_y_fp }
+    \@@_th_add:nn { \l_@@_la_xx_fp } { \l_@@_la_yy_fp }
+  }
+\cs_new_protected:Npn \@@_th_no_names:
+  {
+    \seq_clear:N \l_@@_ps_name_seq
+    \seq_map_inline:Nn \l_@@_ps_seq
+      { \seq_put_right:Nn \l_@@_ps_name_seq { } }
+  }
+\cs_new_protected:Npn \@@_th_centre:nnn #1#2#3
+  {
+    \@@_th_circum:nnn {#1} {#2} {#3}
+    \tc_object_if_ok:T
+      {
+        \@@_th_draw_circle:
+        \@@_th_add:nn { \l_@@_cc_x_fp } { \l_@@_cc_y_fp }
+      }
+  }
+% The image of |#1| in the line through |#2| and |#3|.
+\cs_new_protected:Npn \@@_th_mirror:nnn #1#2#3
+  {
+    \fp_set:Nn \l_@@_th_s_fp { \@@_len:nn {#2} {#3} ^ 2 }
+    \fp_compare:nNnTF \l_@@_th_s_fp > { 1e-14 }
+      {
+        \fp_set:Nn \l_@@_th_t_fp
+          { 2 * \@@_th_cross:nnnn {#2} {#1} {#2} {#3} / \l_@@_th_s_fp }
+        \@@_th_add:nn
+          {
+            \@@_px:n {#1}
+            - \l_@@_th_t_fp * ( \@@_py:n {#3} - \@@_py:n {#2} )
+          }
+          {
+            \@@_py:n {#1}
+            + \l_@@_th_t_fp * ( \@@_px:n {#3} - \@@_px:n {#2} )
+          }
+      }
+      { \@@_th_none: }
+  }
+% Two circles of different size have an outer centre of similitude.
+\cs_new_protected:Npn \@@_th_monge:
+  {
+    \@@_arg_same:nnn { objects } { 3 } { Circle }
+    \tc_object_if_ok:T
+      {
+        \@@_ps_clear:
+        \seq_clear:N \l_@@_rs_seq
+        \int_set:Nn \l_@@_th_given_int { 3 }
+        \int_step_inline:nn { 3 }
+          {
+            \@@_os_use:n {##1}
+            \@@_ob_to_circle:
+            \@@_th_add:nn { \l_@@_ca_x_fp } { \l_@@_ca_y_fp }
+            \seq_put_right:Ne \l_@@_rs_seq { \fp_use:N \l_@@_ca_r_fp }
+            \fp_set_eq:NN \l_@@_cc_x_fp \l_@@_ca_x_fp
+            \fp_set_eq:NN \l_@@_cc_y_fp \l_@@_ca_y_fp
+            \fp_set_eq:NN \l_@@_cc_r_fp \l_@@_ca_r_fp
+            \@@_th_draw_circle:
+          }
+        \@@_th_similar:nn { 2 } { 3 }
+        \@@_th_similar:nn { 3 } { 1 }
+        \@@_th_similar:nn { 1 } { 2 }
+        \@@_th_axis:nnn { 4 } { 5 } { 6 }
+        \@@_th_stroke:nnn { 2 } { 3 } { 4 }
+        \@@_th_stroke:nnn { 3 } { 1 } { 5 }
+        \@@_th_stroke:nnn { 1 } { 2 } { 6 }
+      }
+  }
+\cs_new_protected:Npn \@@_th_similar:nn #1#2
+  {
+    \tc_object_if_ok:T
+      {
+        \fp_set:Nn \l_@@_th_s_fp { \@@_rn:n {#1} - \@@_rn:n {#2} }
+        \fp_compare:nNnTF { abs ( \l_@@_th_s_fp ) }
+          > { 1e-9 * \@@_rn:n {#1} }
+          { \@@_th_between:nnn {#1} {#2} { \@@_rn:n {#1} / \l_@@_th_s_fp } }
+          { \@@_th_none: }
+      }
+  }
+% The nine-point circles of the four triangles meet. Two of them have the
+% middle of the side $12$ in common.
+\cs_new_protected:Npn \@@_th_poncelet:
+  {
+    \@@_th_read:nn { 4 } { four-corners }
+    \clist_map_inline:nn
+      { {1}{2}{3} , {1}{2}{4} , {1}{3}{4} , {2}{3}{4} }
+      { \tc_object_if_ok:T { \@@_th_nine:nnn ##1 } }
+    \tc_object_if_ok:T
+      {
+        \@@_th_between:nnn { 1 } { 2 } { 0.5 }
+        \@@_th_mirror:nnn { 9 } { 5 } { 6 }
+      }
+    \tc_object_if_ok:T
+      {
+        \@@_th_put_point:n { 10 }
+        \@@_th_put_points:n { 5 , 6 , 7 , 8 }
+        \@@_th_drop:n { 9 }
+        \clist_map_inline:nn
+          { {1}{2} , {1}{3} , {1}{4} , {2}{3} , {2}{4} , {3}{4} }
+          { \@@_th_stroke:nn ##1 }
+      }
+  }
+% A point that only helped is left out of the figure.
+\cs_new_protected:Npn \@@_th_drop:n #1
+  {
+    \seq_set_eq:NN \l_@@_th_keep_seq \l_@@_ps_seq
+    \seq_clear:N \l_@@_ps_seq
+    \seq_map_indexed_inline:Nn \l_@@_th_keep_seq
+      {
+        \int_compare:nNnF {##1} = {#1}
+          { \seq_put_right:Nn \l_@@_ps_seq {##2} }
+      }
+  }
+\cs_new_protected:Npn \@@_th_nine:nnn #1#2#3
+  {
+    \@@_th_circum:nnn {#1} {#2} {#3}
+    \tc_object_if_ok:T
+      {
+        \fp_set:Nn \l_@@_cc_x_fp
+          {
+            ( \@@_px:n {#1} + \@@_px:n {#2} + \@@_px:n {#3}
+              - \l_@@_cc_x_fp ) / 2
+          }
+        \fp_set:Nn \l_@@_cc_y_fp
+          {
+            ( \@@_py:n {#1} + \@@_py:n {#2} + \@@_py:n {#3}
+              - \l_@@_cc_y_fp ) / 2
+          }
+        \fp_set:Nn \l_@@_cc_r_fp { \l_@@_cc_r_fp / 2 }
+        \@@_th_draw_circle:
+        \@@_th_add:nn { \l_@@_cc_x_fp } { \l_@@_cc_y_fp }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Butterfly}
+%
+% The middle is point $1$, the ends of its chord $2$ and $3$. Each line
+% cuts the circle in $4$, $5$ and in $6$, $7$, first on the side away from
+% the centre.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_th_butterfly:
+  {
+    \@@_arg_circle:n { circle }
+    \@@_arg_point:nNN { midpoint } \l_@@_th_x_fp \l_@@_th_y_fp
+    \tl_set_eq:NN \l_@@_os_tl \l_@@_ob_names_tl
+    \tc_object_if_ok:T
+      {
+        \@@_ps_clear:
+        \@@_ps_add:eee { \tl_item:Nn \l_@@_os_tl { 1 } }
+          { \fp_use:N \l_@@_th_x_fp } { \fp_use:N \l_@@_th_y_fp }
+        \int_set:Nn \l_@@_th_given_int { 1 }
+        \fp_set:Nn \l_@@_th_ux_fp { \l_@@_th_x_fp - \l_@@_ca_x_fp }
+        \fp_set:Nn \l_@@_th_uy_fp { \l_@@_th_y_fp - \l_@@_ca_y_fp }
+        \fp_set:Nn \l_@@_th_s_fp
+          { sqrt ( \l_@@_th_ux_fp ^ 2 + \l_@@_th_uy_fp ^ 2 ) }
+        \bool_lazy_and:nnTF
+          { \fp_compare_p:nNn \l_@@_th_s_fp > { 1e-9 } }
+          {
+            \fp_compare_p:nNn \l_@@_th_s_fp
+              < { \l_@@_ca_r_fp * ( 1 - 1e-9 ) }
+          }
+          { \@@_th_chord: }
+          { \@@_bad:nn { midpoint } { chord-middle } }
+      }
+  }
+\cs_new_protected:Npn \@@_th_chord:
+  {
+    \fp_set:Nn \l_@@_th_t_fp
+      { sqrt ( \l_@@_ca_r_fp ^ 2 - \l_@@_th_s_fp ^ 2 ) / \l_@@_th_s_fp }
+    \@@_th_add:nn { \l_@@_th_x_fp - \l_@@_th_t_fp * \l_@@_th_uy_fp }
+      { \l_@@_th_y_fp + \l_@@_th_t_fp * \l_@@_th_ux_fp }
+    \@@_th_add:nn { \l_@@_th_x_fp + \l_@@_th_t_fp * \l_@@_th_uy_fp }
+      { \l_@@_th_y_fp - \l_@@_th_t_fp * \l_@@_th_ux_fp }
+    \@@_arg_same:nnn { lines } { 2 } { Line }
+    \tc_object_if_ok:T { \@@_th_wing:n { 1 } }
+    \tc_object_if_ok:T { \@@_th_wing:n { 2 } }
+    \tc_object_if_ok:T
+      {
+        \fp_compare:nNnF { \@@_len:nn { 4 } { 6 } } > { 1e-9 }
+          { \@@_bad:nn { lines } { through-middle } }
+      }
+    \tc_object_if_ok:T { \@@_th_wings: }
+  }
+\cs_new_protected:Npn \@@_th_wing:n #1
+  {
+    \@@_os_use:n {#1}
+    \@@_ob_to_line:
+    \fp_set:Nn \l_@@_th_s_fp
+      { sqrt ( \l_@@_la_ux_fp ^ 2 + \l_@@_la_uy_fp ^ 2 ) }
+    \fp_set:Nn \l_@@_th_t_fp
+      {
+        ( \l_@@_la_ux_fp * \l_@@_th_ux_fp
+          + \l_@@_la_uy_fp * \l_@@_th_uy_fp ) / \l_@@_th_s_fp
+      }
+    \bool_lazy_and:nnTF
+      { \fp_compare_p:nNn { abs ( \l_@@_th_t_fp ) } > { 1e-9 } }
+      {
+        \fp_compare_p:nNn
+          {
+            abs ( \l_@@_la_ux_fp * ( \l_@@_th_y_fp - \l_@@_la_y_fp )
+              - \l_@@_la_uy_fp * ( \l_@@_th_x_fp - \l_@@_la_x_fp ) )
+          }
+          < { 1e-6 * \l_@@_th_s_fp }
+      }
+      { \@@_th_wing_cut: }
+      { \@@_bad:nn { lines } { through-middle } }
+  }
+% On the line through the middle at a signed distance $d$ to it, the
+% circle is met where $d^2+2td=r^2-|OM|^2$.
+\cs_new_protected:Npn \@@_th_wing_cut:
+  {
+    \fp_compare:nNnT \l_@@_th_t_fp < { 0 }
+      { \fp_set:Nn \l_@@_th_s_fp { - \l_@@_th_s_fp } }
+    \fp_set:Nn \l_@@_la_ux_fp { \l_@@_la_ux_fp / \l_@@_th_s_fp }
+    \fp_set:Nn \l_@@_la_uy_fp { \l_@@_la_uy_fp / \l_@@_th_s_fp }
+    \fp_set:Nn \l_@@_th_t_fp { abs ( \l_@@_th_t_fp ) }
+    \fp_set:Nn \l_@@_th_s_fp
+      {
+        sqrt ( \l_@@_th_t_fp ^ 2 + \l_@@_ca_r_fp ^ 2
+          - \l_@@_th_ux_fp ^ 2 - \l_@@_th_uy_fp ^ 2 )
+      }
+    \clist_map_inline:nn { 1 , -1 }
+      {
+        \@@_th_add:nn
+          {
+            \l_@@_th_x_fp
+            + ( ##1 * \l_@@_th_s_fp - \l_@@_th_t_fp ) * \l_@@_la_ux_fp
+          }
+          {
+            \l_@@_th_y_fp
+            + ( ##1 * \l_@@_th_s_fp - \l_@@_th_t_fp ) * \l_@@_la_uy_fp
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_th_wings:
+  {
+    \@@_th_meet:nnnn { 4 } { 7 } { 2 } { 3 }
+    \tc_object_if_ok:T { \@@_th_meet:nnnn { 6 } { 5 } { 2 } { 3 } }
+    \tc_object_if_ok:T
+      {
+        \@@_th_put_line:nn { 2 } { 3 }
+        \@@_th_put_point:n { 1 }
+        \@@_th_put_points:n { 8 , 9 }
+        \clist_map_inline:nn { {4}{5} , {6}{7} , {4}{7} , {6}{5} , {2}{3} }
+          { \@@_th_stroke:nn ##1 }
+        \fp_set_eq:NN \l_@@_cc_x_fp \l_@@_ca_x_fp
+        \fp_set_eq:NN \l_@@_cc_y_fp \l_@@_ca_y_fp
+        \fp_set_eq:NN \l_@@_cc_r_fp \l_@@_ca_r_fp
+        \@@_th_put_circle:
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

@@ -1,0 +1,33 @@
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage[draw]{fastgeo}
+\ExplSyntaxOn
+\tc_draw_trace:n { on }
+\ExplSyntaxOff
+\GeoSetup{ locale = en }
+\begin{document}
+\START
+\TEST{Locus drawings}{\par
+  \GeoDrawLocus{point={(2cos(t), sin(t))}, var=t, domain={[0, 2pi]}, steps=12, is-cycle}\par
+  \GeoDrawLocus{point={(t, 1/t)}, var=t, domain={[-2, 2]}, steps=16}\par
+  \GeoDrawLocus{measure={t*(6 - t)}, var=t, domain={[0, 6]}, goal=max, steps=6}\par
+}
+\TEST{Locus in a figure}{\par
+  \begin{TCFigure}
+    \GeoDrawCircle{center={O = (0, 0)}, radius=2}
+    \GeoSolvePoint{id=A, coords={(4, 0)}}
+    \GeoDefinePoint{id=M, coords={(2cos(t), 2sin(t))}}
+    \GeoDefinePoint{id=I, midpoint-of={A, M}}
+    \GeoDrawLocus{point=I, var=t, domain={[0, 2pi]}, steps=12}
+  \end{TCFigure}\par
+}
+\TEST{locus-draw-not-solved}{
+  \GeoSetup{ on-error = warning }
+  \GeoDefineLocus{id=p, point={(t, t)}, var=t, domain={[0, 1]}}
+  \GeoDrawLocus{id=p}
+}
+\END

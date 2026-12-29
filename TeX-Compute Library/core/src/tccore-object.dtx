@@ -101,6 +101,15 @@
 %   Not expandable.
 % \end{function}
 %
+% \begin{function}{\tc_object_inner:n}
+%   \begin{syntax}
+%     \cs{tc_object_inner:n} \Arg{code}
+%   \end{syntax}
+%   Runs commands inside an open transaction. They give no message, and
+%   afterwards every object is as it was. The code works in a group and
+%   returns its result in global variables. Not expandable.
+% \end{function}
+%
 % \end{documentation}
 %
 % \begin{implementation}
@@ -515,6 +524,16 @@
         \bool_set_false:N \l_@@_obj_open_bool
       }
       { \msg_error:nn { tccore } { object-not-open } }
+  }
+% Commands may run inside. They see the objects, and leave no trace.
+\cs_new_protected:Npn \tc_object_inner:n #1
+  {
+    \group_begin:
+      \bool_set_false:N \l_@@_obj_open_bool
+      \bool_set_true:N \l_tc_msg_mute_bool
+      \tl_clear:N \l_@@_obj_field_tl
+      \tc_store_keep:n {#1}
+    \group_end:
   }
 \cs_new:Npn \tc_object_id:
   { \exp_not:V \l_@@_obj_id_tl }

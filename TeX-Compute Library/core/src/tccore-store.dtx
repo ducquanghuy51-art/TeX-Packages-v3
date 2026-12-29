@@ -63,6 +63,15 @@
 %   Removes one object, or all of them. Not expandable.
 % \end{function}
 %
+% \begin{function}{\tc_store_ids:N, \tc_store_keep:n}
+%   \begin{syntax}
+%     \cs{tc_store_ids:N} \meta{seq var}
+%     \cs{tc_store_keep:n} \Arg{code}
+%   \end{syntax}
+%   The names of all objects, in the order they were made. The second one
+%   runs the code and then puts every object back. Not expandable.
+% \end{function}
+%
 % \end{documentation}
 %
 % \begin{implementation}
@@ -161,6 +170,40 @@
   }
 \cs_new_protected:Npn \tc_store_clear_all:
   { \seq_map_function:NN \g_@@_store_ids_seq \tc_store_clear:n }
+%    \end{macrocode}
+%
+% \subsection{Trying something out}
+%
+%    \begin{macrocode}
+\tl_new:N \l_@@_store_keep_tl
+\seq_new:N \l_@@_store_keep_seq
+\cs_new_protected:Npn \tc_store_ids:N #1
+  { \seq_set_eq:NN #1 \g_@@_store_ids_seq }
+\cs_new_protected:Npn \tc_store_keep:n #1
+  {
+    \tl_clear:N \l_@@_store_keep_tl
+    \seq_map_inline:Nn \g_@@_store_ids_seq
+      {
+        \tc_store_fields:nN {##1} \l_@@_store_keep_seq
+        \seq_map_inline:Nn \l_@@_store_keep_seq
+          {
+            \tl_put_right:Ne \l_@@_store_keep_tl
+              {
+                \exp_not:N \@@_store_back:nnn { \exp_not:n {##1} }
+                  { \exp_not:n {####1} } { \tc_store_item:nn {##1} {####1} }
+              }
+          }
+      }
+    #1
+    \tc_store_clear_all:
+    \tl_use:N \l_@@_store_keep_tl
+  }
+\cs_new_protected:Npn \@@_store_back:nnn #1#2#3
+  {
+    \tl_new:c { g_@@_obj_#1.#2 }
+    \tl_gset:cn { g_@@_obj_#1.#2 } {#3}
+    \seq_gput_right:cn { g_@@_fields_#1_seq } {#2}
+  }
 %</code>
 %    \end{macrocode}
 %

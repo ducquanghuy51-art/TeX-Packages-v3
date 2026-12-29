@@ -37,6 +37,8 @@
 \DocInput{fastgeo-measure.dtx}
 \DocInput{fastgeo-relation.dtx}
 \DocInput{fastgeo-mark.dtx}
+\DocInput{fastgeo-theorem.dtx}
+\DocInput{fastgeo-locus.dtx}
 \DocInput{fastgeo-api.dtx}
 \DocInput{fastgeo-draw.dtx}
 \DocInput{fastgeo-draw-space.dtx}
@@ -52,6 +54,8 @@
 \DocInput{fastgeo-draw-sphere.dtx}
 \DocInput{fastgeo-draw-solid.dtx}
 \DocInput{fastgeo-draw-mark.dtx}
+\DocInput{fastgeo-draw-theorem.dtx}
+\DocInput{fastgeo-draw-locus.dtx}
 \end{document}
 %</driver>
 % \fi
@@ -118,6 +122,16 @@
 % \cs{GeoDefineRelation} & N2 & id!, kind, objects, tolerance, assert, value, strict, locale, on-error, preset \\
 % \cs{GeoSolveRelation} & N3 & id!, kind, objects, tolerance, assert, value, strict, limit, locale, on-error, preset \\
 % \cs{GeoDrawMark} & N5 & id, kind, points, label, radius, count, directed, reflex, segments, offset, side, at, label-position, theme, style, locale, on-error, preset \\
+% \cs{GeoDefineTheorem} & N2 & id!, kind, points, objects, circle, midpoint, lines, locale, on-error, preset \\
+% \end{tabular}}\par\medskip
+%
+% {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{4.0cm}@{}}
+% Command & Group & Keys \\
+% \cs{GeoSolveTheorem} & N3 & id!, kind, points, objects, circle, midpoint, lines, limit, locale, on-error, preset \\
+% \cs{GeoDrawTheorem} & N5 & id, kind, points, objects, circle, midpoint, lines, labels, theme, style, locale, on-error, preset \\
+% \cs{GeoDefineLocus} & N2 & id!, point, measure, var, domain, goal, steps, is-cycle, locale, on-error, preset \\
+% \cs{GeoSolveLocus} & N3 & id!, point, measure, var, domain, goal, steps, is-cycle, limit, locale, on-error, preset \\
+% \cs{GeoDrawLocus} & N5 & id, point, measure, var, domain, goal, steps, is-cycle, theme, style, locale, on-error, preset \\
 % \end{tabular}}\par\medskip
 %
 % \section{Keys}
@@ -174,12 +188,14 @@
 % foot-of & obj<Point> &  & Điểm cần hạ vuông góc \\
 % from-angle & real &  & Góc bắt đầu \\
 % from-object & obj &  & Hình ban đầu \\
+% goal & choice & both & Mục tiêu tối ưu \\
 % harmonic-of & list<obj> &  & Ba điểm thẳng hàng cần tìm điểm điều hòa thứ tư \\
 % height & real &  & Chiều cao của khối \\
 % id & id &  & Tên đối tượng \\
 % index & int &  & Lấy nghiệm thứ mấy khi có nhiều nghiệm \\
 % inner-radius & real &  & Bán kính trong \\
 % inscribed-angle & real &  & Số đo góc nội tiếp chắn dây \\
+% is-cycle & bool &  & Quỹ tích là đường khép kín \\
 % isogonal-of & obj<Line> &  & Đường cần lấy đường đẳng giác \\
 % kind & choice &  & Loại; mỗi đối tượng có danh sách riêng \\
 % label & text &  & Chữ ghi trên dấu \\
@@ -189,13 +205,15 @@
 % limit & int &  & Nâng giới hạn đầu vào có chủ ý (theo đối tượng) \\
 % line & obj<Line> &  & Đường thẳng cần xét \\
 % lines & list<obj> &  & Các đường thẳng cho trước \\
-% locale & choice & vi & Ngôn ngữ hiển thị và thông báo \\
-% meet & list<obj> &  & Các đối tượng cần lấy giao \\
 % \end{tabular}}\par\medskip
 %
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
 % Key & Type & Default & Meaning \\
+% locale & choice & vi & Ngôn ngữ hiển thị và thông báo \\
+% measure & text &  & Đại lượng cần tối ưu: biểu thức của biến và của các trường, ví dụ T.area \\
+% meet & list<obj> &  & Các đối tượng cần lấy giao \\
 % midperp-of & list<obj> &  & Hai điểm cần lấy trung trực \\
+% midpoint & obj<Point> &  & Trung điểm của dây cung ban đầu \\
 % midpoint-of & list<obj> &  & Hai đầu đoạn thẳng \\
 % n & int &  & Số phần tử hoặc số phép thử \\
 % nearest-to & obj<Point> &  & Lấy nghiệm gần điểm này nhất \\
@@ -211,14 +229,15 @@
 % parallel-to & obj &  & Đường hoặc mặt phẳng cần song song \\
 % parallelogram-of & list<obj> &  & Ba đỉnh liên tiếp của hình bình hành; điểm là đỉnh thứ tư \\
 % perpendicular-to & obj &  & Đường hoặc mặt phẳng cần vuông góc \\
-% plane & obj &  & Mặt phẳng đối xứng \\
-% points & list<point> &  & Danh sách điểm cần kiểm tra \\
-% polar-of & obj<Point> &  & Điểm cần lấy đường đối cực \\
-% pole-of & obj<Line> &  & Đường cần lấy cực \\
 % \end{tabular}}\par\medskip
 %
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
 % Key & Type & Default & Meaning \\
+% plane & obj &  & Mặt phẳng đối xứng \\
+% point & obj<Point> &  & Điểm phụ thuộc tham số: tên một điểm đã khai bằng Define, hoặc tọa độ chứa biến \\
+% points & list<point> &  & Danh sách điểm cần kiểm tra \\
+% polar-of & obj<Point> &  & Điểm cần lấy đường đối cực \\
+% pole-of & obj<Line> &  & Đường cần lấy cực \\
 % position & real &  & Vị trí trên đối tượng: tỉ lệ trên đoạn, góc trên đường tròn \\
 % preset & text &  & Tên bộ thiết lập khóa đặt trước \\
 % radical-axis-of & list<obj> &  & Hai đường tròn (hoặc hai mặt cầu) cần lấy trục (mặt) đẳng phương \\
@@ -234,15 +253,16 @@
 % semi-major & real &  & Nửa độ dài trục đi qua hai tiêu điểm \\
 % shape & choice &  & Loại hình của cung \\
 % side & choice &  & Phía: trong, ngoài, trái, phải \\
+% \end{tabular}}\par\medskip
+%
+% {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
+% Key & Type & Default & Meaning \\
 % sides & list<real> &  & Độ dài các cạnh tam giác \\
 % similarity-of & list<obj> &  & Hai đường tròn cần lấy tâm vị tự \\
 % sizes & list<real> &  & Ba cạnh của hình hộp chữ nhật theo Ox, Oy, Oz \\
 % slope & real &  & Hệ số góc \\
 % spherical & point &  & Tọa độ cầu (r, φ, θ): φ quanh trục Oz, θ là góc nâng khỏi mặt phẳng Oxy, tính bằng độ \\
-% \end{tabular}}\par\medskip
-%
-% {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
-% Key & Type & Default & Meaning \\
+% steps & int &  & Số bước chia \\
 % strict & bool &  & Không tính biên \\
 % style & map<text> &  & Ghi đè kiểu theo vai trò: {vai-trò = {khóa TikZ}} \\
 % system & choice &  & Hệ tọa độ tỉ cự hay tam tuyến \\
@@ -256,6 +276,11 @@
 % unit & choice & rad & Đơn vị góc \\
 % unit-length & bool &  & Lấy vectơ cùng hướng có độ dài 1 \\
 % value & real &  & Giá trị đã biết \\
+% var & text & X & Tên biến hoặc biến ngẫu nhiên \\
+% \end{tabular}}\par\medskip
+%
+% {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
+% Key & Type & Default & Meaning \\
 % vector & obj &  & Vectơ tịnh tiến: tọa độ, tên một Line, hoặc hai điểm \\
 % vertex & obj<Point> &  & Đỉnh của parabol \\
 % weights & list<real> &  & Trọng số hoặc tần số tương ứng với mẫu \\
@@ -444,6 +469,24 @@
 % error & real & \cs{GeoSolveRelation} \\
 % \end{tabular}}
 %
+% \subsection*{Theorem}
+% {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
+% Field & Type & Written by \\
+% line & text & \cs{GeoSolveTheorem} \\
+% point & point & \cs{GeoSolveTheorem} \\
+% circle & text & \cs{GeoSolveTheorem} \\
+% radius & real & \cs{GeoSolveTheorem} \\
+% points & list<point> & \cs{GeoSolveTheorem} \\
+% \end{tabular}}
+%
+% \subsection*{Locus}
+% {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
+% Field & Type & Written by \\
+% points & list<point> & \cs{GeoSolveLocus} \\
+% value & real & \cs{GeoSolveLocus} \\
+% at & real & \cs{GeoSolveLocus} \\
+% \end{tabular}}
+%
 % \section{Messages}
 % \begin{tabular}{ll}
 % Message & Description \\
@@ -452,6 +495,7 @@
 % \section{Limits}
 % \begin{tabular}{lll}
 % Object & Key & Limit \\
+% Locus & steps & 500 \\
 % \end{tabular}
 %
 % \end{documentation}
@@ -503,6 +547,8 @@
 \file_input:n { fastgeo-measure.code.tex }
 \file_input:n { fastgeo-relation.code.tex }
 \file_input:n { fastgeo-mark.code.tex }
+\file_input:n { fastgeo-theorem.code.tex }
+\file_input:n { fastgeo-locus.code.tex }
 \file_input:n { fastgeo-api.code.tex }
 \bool_if:NT \g_@@_draw_bool
   { \file_input:n { fastgeo-draw.code.tex } }

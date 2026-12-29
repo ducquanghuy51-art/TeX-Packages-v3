@@ -76,5 +76,26 @@
     \tc_store_get:nnN { a } { p } \l_test_tl
     \iow_log:e { value = [ \exp_not:V \l_test_tl ] }
   }
+\TEST { ids-and-keep }
+  {
+    \tc_store_clear_all:
+    \prop_put:Nnn \l_test_prop { p } { 1 }
+    \prop_put:Nnn \l_test_prop { q } { \beta }
+    \tc_store_set:nN { a } \l_test_prop
+    \tc_store_keep:n
+      {
+        \tc_store_clear:n { a }
+        \prop_put:Nnn \l_test_prop { p } { 2 }
+        \tc_store_set:nN { fresh } \l_test_prop
+        \ShowExist { a }
+        \ShowItem { fresh } { p }
+      }
+    \ShowItem { a } { p }
+    \ShowItem { a } { q }
+    \ShowExist { fresh }
+    \seq_new:N \l_test_seq
+    \tc_store_ids:N \l_test_seq
+    \iow_log:e { first ~ id: ~ \seq_item:Nn \l_test_seq { 1 } }
+  }
 \ExplSyntaxOff
 \END

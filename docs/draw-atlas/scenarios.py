@@ -152,7 +152,8 @@ def _box(a, b, c):
 SC["fastgeo", "Geo", "Plane"] = [
     ("x/3 + y/4 + z/2 = 1 theo ba điểm trên trục", "points={(3, 0, 0), (0, 4, 0), (0, 0, 2)}", _e3(((3, 0, 0), (0, 4, 0)), ((0, 4, 0), (0, 0, 2)), ((0, 0, 2), (3, 0, 0)))),
     ("Mặt z = 2, song song với Oxy", "eq={z = 2}", _e3(((2, 2, 2), (-2, 2, 2)), ((-2, -2, 2), (2, -2, 2)))),
-    ("Trung trực của (1;0;0) và (3;2;2)", "midperp-of={(1, 0, 0), (3, 2, 2)}", _e3(((4, 0, 0), (0, 4, 0)), ((0, 4, 0), (0, 0, 4))))]
+    ("Trung trực của (1;0;0) và (3;2;2)", "midperp-of={(1, 0, 0), (3, 2, 2)}", _e3(((4, 0, 0), (0, 4, 0)), ((0, 4, 0), (0, 0, 4)))),
+    ("x + y + z = 2, nhìn đẳng cự", "eq={x + y + z = 2}", [T("x")], "camera=isometric")]
 SC["fastgeo", "Geo", "Solid"] = [
     ("Hình hộp chữ nhật 3, 4, 2", "kind=box, sizes={3, 4, 2}", _e3(*_box(3, 4, 2))),
     ("Tứ diện vuông S.ABC", "kind=tetrahedron, points={S = (0, 0, 4), A = (0, 0, 0), B = (3, 0, 0), C = (0, 4, 0)}", _e3(((0, 0, 4), (0, 0, 0)), ((0, 0, 4), (3, 0, 0)), ((0, 0, 4), (0, 4, 0)), ((3, 0, 0), (0, 4, 0))) + [T("S"), T("A"), T("B"), T("C")]),
@@ -166,6 +167,22 @@ SC["fastgeo", "Geo", "Line"] += [
     ("Đoạn (1;0;2)-(3;3;0) trong không gian", "points={A = (1, 0, 2), B = (3, 3, 0)}, extent=segment", _e3(((1, 0, 2), (3, 3, 0))) + [T("A"), T("B")])]
 SC["fastgeo", "Geo", "Transform"] += [
     ("Đối xứng (1;2;3) qua mặt z = 0", "kind=plane-reflection, object={(1, 2, 3)}, plane={z = 0}", [P(*_s3(1, 2, 3)), P(*_s3(1, 2, -3))])]
+_th = lambda *ps: ", ".join(f"({x}, {y})" for x, y in ps)
+SC["fastgeo", "Geo", "Theorem"] = [
+    ("Newton: ba trung điểm thẳng hàng", "kind=newton, points={A = (0, 0), B = (4, 0), C = (3, 2), D = (1, 3)}", poly((0, 0), (4, 0), (3, 2), (1, 3)) + [P(1.5, 1), P(2.5, 1.5), P(4.3, 2.4), S((1.5, 1), (4.3, 2.4)), T("A"), T("C")]),
+    ("Pascal trên đường tròn bán kính 5", "kind=pascal, points={A = (5, 0), B = (-3, 4), C = (-3, -4), D = (3, 4), E = (3, -4), F = (-5, 0)}", [P(5, 0), P(-3, 4), P(-3, -4), P(3, 4), P(3, -4), P(-5, 0), P(3, 1), P(-3, -1), P(0, 0), S((-3, -1), (3, 1)), T("A"), T("F")]),
+    ("Pappus trên hai đường thẳng", "kind=pappus, points={" + _th((0, 0), (2, 0), (5, 0), (0, 3), (1, 4), (4, 7)) + "}", [P(0, 0), P(2, 0), P(5, 0), P(0, 3), P(1, 4), P(4, 7), S((0, 0), (5, 0)), S((0, 3), (4, 7))]),
+    ("Desargues, tâm phối cảnh (-2; -1)", "kind=desargues, objects={{" + _th((0, 0), (4, 0), (1, 3)) + "}, {" + _th((2, 1), (16, 2), (2.5, 5)) + "}}", poly((0, 0), (4, 0), (1, 3)) + poly((2, 1), (16, 2), (2.5, 5)) + [P(-2, -1), P(-2, 6), P(3, 9), P(-12, 0), S((-12, 0), (3, 9))]),
+    ("Monge: ba tâm vị tự ngoài thẳng hàng", "kind=monge, objects={x^2 + y^2 = 1, (x - 5)^2 + y^2 = 4, (x - 2)^2 + (y - 5)^2 = 9}", [C(0, 0, 1), C(5, 0, 2), C(2, 5, 3), P(-5, 0), P(-1, -2.5), P(11, -10)]),
+    ("Miquel của bốn đường thẳng", "kind=miquel, objects={{" + "}, {".join(_th(*l) for l in (((0, 0), (1, 0)), ((0, 0), (1, 2)), ((4, 0), (3, 2)), ((0, 1), (5, 2)))) + "}}", [P(0, 0), P(4, 0), P(2, 4), P(.332075, 3.362264), C(2, 1.5, 2.5), C(-.310606, 1.108586, 2.343524)]),
+    ("Poncelet: bốn đường tròn chín điểm", "kind=poncelet, points={" + _th((0, 0), (4, 0), (1, 3), (5, 4)) + "}", poly((0, 0), (4, 0), (1, 3)) + [P(5, 4), P(2.28122, 1.799809), C(1.5, 1, 1.25**.5)]),
+    ("Con bướm: M là trung điểm của XY", "kind=butterfly, circle={x^2 + y^2 = 25}, midpoint={M = (0, 3)}, lines={{(0, 3), (1, 4)}, {(0, 3), (-1, 4)}}", [C(0, 0, 5), P(0, 3), P(2.49878, 3), P(-2.49878, 3), S((-4, 3), (4, 3)), T("M")])]
+SC["fastgeo", "Geo", "Locus"] = [
+    ("Elip (3cos t; 2sin t)", "point={(3cos(t), 2sin(t))}, var=t, domain={[0, 2pi]}, is-cycle", [PF("3*cos(t)", "2*sin(t)"), AX]),
+    ("Trung điểm của AM khi M chạy trên đường tròn", "point=%ID%i, var=t, domain={[0, 2pi]}", [PF("3+2*cos(t)", "2*sin(t)"), AX], "",
+     r"\GeoSolvePoint{id=%ID%a, coords={(6, 0)}}\GeoDefinePoint{id=%ID%m, coords={(4cos(t), 4sin(t))}}\GeoDefinePoint{id=%ID%i, midpoint-of={%ID%a, %ID%m}}"),
+    ("Hypebol (t; 1/t), đứt ở t = 0", "point={(t, 1/t)}, var=t, domain={[-3, 3]}, steps=60", [F("1/x", -3, -.3), F("1/x", .3, 3), AX]),
+    ("Diện tích t(6 - t) lớn nhất bằng 9 tại t = 3", "measure={t*(6 - t)}, var=t, domain={[0, 6]}, goal=max", [F("x*(6-x)", 0, 6), P(3, 9), AX])]
 # ---------------------------------------------------------------- GraphCompute
 def _gr(cap, v, e, d=False):
     return (cap, f"vertices={{{v}}}, edges={{{', '.join(e.split())}}}" + (", directed=true" if d else ""), [G(e, d)])

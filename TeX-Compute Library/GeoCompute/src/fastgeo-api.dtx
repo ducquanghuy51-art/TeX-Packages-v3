@@ -1113,6 +1113,138 @@
   }
 \tc_command_own:nn { GeoDrawMark }
   { kind, side, at }
+\tc_object_forms:nnn { Theorem } { kind }
+  {
+    { {desargues} {kind,objects} {} }
+    { {pappus} {kind,points} {} }
+    { {pascal} {kind,points} {} }
+    { {newton} {kind,points} {} }
+    { {miquel} {kind,objects} {} }
+    { {monge} {kind,objects} {} }
+    { {poncelet} {kind,points} {} }
+    { {butterfly} {kind,circle,midpoint,lines} {} }
+  }
+\tc_object_declare:nnn { Theorem }
+  { line, point, circle, radius, points }
+  {  }
+\tc_command_new:nnn { GeoDefineTheorem }
+  {
+    id!, kind, points, objects, circle, midpoint, lines,
+    locale, on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Theorem } { define }
+      { GeoDefineTheorem }
+      { kind, points, objects, circle, midpoint, lines }
+    \fastgeo_theorem_define:
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GeoSolveTheorem }
+  {
+    id!, kind, points, objects, circle, midpoint, lines,
+    limit, locale, on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Theorem } { solve }
+      { GeoSolveTheorem }
+      { kind, points, objects, circle, midpoint, lines }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n {  }
+        \tc_object_if_ok:T { \fastgeo_theorem_define: }
+      }
+    \tc_object_if_ok:T { \fastgeo_theorem_solve: }
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GeoDrawTheorem }
+  {
+    id, kind, points, objects, circle, midpoint, lines,
+    labels?, theme, style, locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Theorem } { GeoDrawTheorem }
+      { kind, points, objects, circle, midpoint, lines }
+      {
+        \fastgeo_theorem_define:
+        \tc_object_if_ok:T { \fastgeo_theorem_solve: }
+      }
+      { \tc_draw_scope:n { \fastgeo_theorem_draw: } }
+  }
+\tc_command_own:nn { GeoDefineTheorem }
+  { kind }
+\tc_command_own:nn { GeoSolveTheorem }
+  { kind }
+\tc_command_own:nn { GeoDrawTheorem }
+  { kind }
+\tc_object_forms:nnn { Locus } {  }
+  {
+    { {trace} {point,var,domain} {steps,is-cycle} }
+    { {optimize} {measure,var,domain,goal} {steps} }
+  }
+\tc_object_choices:nnn { Locus } { goal }
+  {
+    max, min
+  }
+\tc_object_declare:nnn { Locus } { points, value, at } {  }
+\tc_command_new:nnn { GeoDefineLocus }
+  {
+    id!, point, measure, var, domain, goal, steps,
+    is-cycle, locale, on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Locus } { define }
+      { GeoDefineLocus }
+      {
+        point, measure, var, domain, goal, steps,
+        is-cycle
+   }
+    \fastgeo_locus_define:
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GeoSolveLocus }
+  {
+    id!, point, measure, var, domain, goal, steps,
+    is-cycle, limit, locale, on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Locus } { solve }
+      { GeoSolveLocus }
+      {
+        point, measure, var, domain, goal, steps,
+        is-cycle
+   }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n {  }
+        \tc_object_if_ok:T { \fastgeo_locus_define: }
+      }
+    \tc_object_limit:nn { steps } { 500 }
+    \tc_object_if_ok:T { \fastgeo_locus_solve: }
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GeoDrawLocus }
+  {
+    id, point, measure, var, domain, goal, steps,
+    is-cycle, theme, style, locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Locus } { GeoDrawLocus }
+      {
+        point, measure, var, domain, goal, steps,
+        is-cycle
+   }
+      {
+        \fastgeo_locus_define:
+        \tc_object_if_ok:T { \fastgeo_locus_solve: }
+      }
+      { \tc_draw_scope:n { \fastgeo_locus_draw: } }
+  }
+\tc_command_own:nn { GeoDefineLocus }
+  { goal, domain }
+\tc_command_own:nn { GeoSolveLocus }
+  { goal, domain }
+\tc_command_own:nn { GeoDrawLocus }
+  { goal, domain }
 %</code>
 %    \end{macrocode}
 % \end{implementation}

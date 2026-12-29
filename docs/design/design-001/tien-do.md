@@ -44,12 +44,88 @@ Chỉ gồm đối tượng đã bắt đầu làm; đối tượng khác chưa 
 | Trường kết quả (47/48) | `vertices`, `area`, `perimeter`, `semiperimeter`, `sides`, `angles`, `circumradius`, `inradius`, `exradii`, `centroid`, `circumcenter`, `incenter`, `orthocenter`, `excenter-a`, `excenter-b`, `excenter-c`, `nine-point`, `nagel`, `gergonne`, `symmedian`, `spieker`, `mittenpunkt`, `bevan`, `de-longchamps`, `feuerbach`, `feuerbach-points`, `fermat-1`, `fermat-2`, `isodynamic-1`, `isodynamic-2`, `brocard-1`, `brocard-2`, `brocard-center`, `brocard-midpoint`, `schiffler`, `kosnita`, `taylor`, `musselman`, `soddy-inner`, `soddy-outer`, `apollonius-centers`, `contacts`, `midpoints`, `altitude-feet`, `bisector-feet`, `symmedian-feet`, `euler-points` | `johnson` |
 | Giá trị của `which` (18/19) | `medial`, `orthic`, `intouch`, `extouch`, `tangential`, `euler`, `polar`, `anticomplementary`, `cevian`, `pedal`, `antipedal`, `morley`, `excentral`, `symmedian`, `macbeath`, `napoleon-outer`, `napoleon-inner`, `johnson` | `cevian-nest` |
 
+## `Geo…Arc`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (4/4) | `angles`, `points`, `chord`, `inscribed` | không |
+| Trường kết quả (4/4) | `length`, `area`, `chord`, `midpoint` | không |
+| Giá trị của `shape` (0/4) | không | `arc`, `sector`, `segment`, `annulus` |
+| Giá trị của `side` (2/2) | `left`, `right` | không |
+
+## `Geo…Polygon`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (2/2) | `points`, `regular` | không |
+| Trường kết quả (6/6) | `vertices`, `area`, `signed-area`, `perimeter`, `is-convex`, `centroid` | không |
+
+## `Geo…Conic`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (6/6) | `axes`, `vertex`, `focus-directrix`, `foci`, `equation`, `points` | không |
+| Trường kết quả (11/11) | `kind`, `center`, `foci`, `vertices`, `directrices`, `asymptotes`, `eccentricity`, `area`, `arc-length`, `eq`, `canonical-eq` | không |
+| Giá trị của `kind` (2/2) | `ellipse`, `hyperbola` | không |
+
 ## `Geo…Transform`
 
 | Nhóm | Đã có | Chưa có |
 | :--- | :--- | :--- |
 | Kiểu nhập (11/11) | `translation`, `rotation`, `axis-rotation`, `line-reflection`, `plane-reflection`, `point-reflection`, `glide-reflection`, `homothety`, `spiral`, `inversion`, `between` | không |
 | Trường kết quả (5/5) | `image`, `matrix`, `center`, `angle`, `ratio` | không |
+
+## `Geo…Plane`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (11/11) | `points`, `lines`, `equation`, `normal`, `directions`, `parallel`, `perpendicular`, `perpendicular-bisector`, `bisector`, `tangent`, `radical-plane` | không |
+| Trường kết quả (5/5) | `a`, `b`, `c`, `d`, `normal` | không |
+| Khóa vẽ (0/1) | không | `label-position` |
+
+## `Geo…Sphere`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (6/6) | `center-radius`, `center-through`, `points`, `diameter`, `equation`, `tangent` | không |
+| Trường kết quả (5/5) | `center`, `radius`, `volume`, `surface-area`, `eq` | không |
+
+## `Geo…Solid`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (7/7) | `tetrahedron`, `box`, `pyramid`, `prism`, `cone`, `cylinder`, `polyhedron` | không |
+| Trường kết quả (5/5) | `volume`, `surface-area`, `lateral-area`, `center`, `radius` | không |
+
+## `Geo…Measure`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (4/4) | `distance`, `angle`, `power`, `tangent-length` | không |
+| Trường kết quả (3/3) | `value`, `sin`, `cos` | không |
+| Giá trị của `unit` (2/2) | `deg`, `rad` | không |
+
+## `Geo…Relation`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (14/14) | `between`, `bisector`, `collinear`, `concurrent`, `concyclic`, `equal-distances`, `equal-power`, `has-power`, `inside`, `midpoint`, `parallel`, `perpendicular`, `supplementary`, `tangent` | không |
+| Trường kết quả (2/2) | `holds`, `error` | không |
+
+## `Geo…Theorem`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (8/8) | `desargues`, `pappus`, `pascal`, `newton`, `miquel`, `monge`, `poncelet`, `butterfly` | không |
+| Trường kết quả (4/4) | `line`, `point`, `circle`, `points` | không |
+
+## `Geo…Locus`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (2/2) | `trace`, `optimize` | không |
+| Trường kết quả (3/3) | `points`, `value`, `at` | không |
+| Giá trị của `goal` (2/2) | `max`, `min` | không |
 
 ## `Geo…Mark`
 

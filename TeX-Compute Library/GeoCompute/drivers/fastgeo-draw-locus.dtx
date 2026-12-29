@@ -1,0 +1,126 @@
+% \iffalse meta-comment
+% Part of fastgeo. Typeset through fastgeo.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a Locus}
+%
+% \cs{GeoDrawLocus} draws the path of the point. With |measure| it draws
+% how the size depends on the variable, and marks the value that was
+% found.
+%
+% \begin{function}{\fastgeo_locus_draw:}
+%   \begin{syntax}
+%     \cs{fastgeo_locus_draw:}
+%   \end{syntax}
+%   Called inside a read-only transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a Locus}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgeo>
+\tl_new:N \l_@@_odr_path_tl
+\tl_new:N \l_@@_odr_part_tl
+\int_new:N \l_@@_odr_n_int
+\fp_new:N \l_@@_odr_x_fp
+\fp_new:N \l_@@_odr_y_fp
+\fp_new:N \l_@@_odr_far_fp
+\cs_new_protected:Npn \fastgeo_locus_draw:
+  {
+    \tl_set:Ne \l_@@_odr_path_tl { \tc_object_item:n { _path } }
+    \str_if_eq:eeT { \tc_object_item:n { is-cycle } } { true }
+      {
+        \tl_put_right:Ne \l_@@_odr_path_tl
+          { { \tl_item:Nn \l_@@_odr_path_tl { 1 } } }
+      }
+    \@@_view_start:
+    \tl_map_inline:Nn \l_@@_odr_path_tl
+      { \tl_if_empty:nF {##1} { \@@_view_add:nn ##1 } }
+    \str_if_eq:eeTF { \tc_object_form: } { trace }
+      { \@@_view_open: }
+      { \tc_draw_if_figure:TF { \@@_view_open: } { \@@_odr_open: } }
+    \@@_odr_path:
+    \str_if_eq:eeF { \tc_object_form: } { trace } { \@@_odr_best: }
+    \tc_draw_end:
+  }
+% The axes of this graph have units of their own.
+\cs_new_protected:Npn \@@_odr_open:
+  {
+    \@@_odr_margin:NN \l_@@_view_xa_fp \l_@@_view_xb_fp
+    \@@_odr_margin:NN \l_@@_view_ya_fp \l_@@_view_yb_fp
+    \tc_draw_aspect:n { 0.75 }
+    \@@_view_begin:
+    \tc_draw_grid:n { auto }
+    \tc_draw_axes:n { xy }
+  }
+\cs_new_protected:Npn \@@_odr_margin:NN #1#2
+  {
+    \fp_set:Nn \l_@@_view_gap_fp { max ( 1e-3 , 0.1 * ( #2 - #1 ) ) }
+    \fp_sub:Nn #1 { \l_@@_view_gap_fp }
+    \fp_add:Nn #2 { \l_@@_view_gap_fp }
+  }
+% The stroke stops where there is no point, and at a jump over a third of
+% the window.
+\cs_new_protected:Npn \@@_odr_path:
+  {
+    \fp_set:Nn \l_@@_odr_far_fp
+      {
+        max ( \l_@@_view_xb_fp - \l_@@_view_xa_fp ,
+          \l_@@_view_yb_fp - \l_@@_view_ya_fp ) / 3
+      }
+    \int_compare:nNnT { \tl_count:N \l_@@_odr_path_tl } < { 10 }
+      { \fp_set:Nn \l_@@_odr_far_fp { 1e9 } }
+    \@@_odr_clear:
+    \tl_map_inline:Nn \l_@@_odr_path_tl
+      { \tl_if_empty:nTF {##1} { \@@_odr_flush: } { \@@_odr_step:nn ##1 } }
+    \@@_odr_flush:
+  }
+\cs_new_protected:Npn \@@_odr_clear:
+  {
+    \tl_clear:N \l_@@_odr_part_tl
+    \int_zero:N \l_@@_odr_n_int
+  }
+\cs_new_protected:Npn \@@_odr_step:nn #1#2
+  {
+    \int_compare:nNnT \l_@@_odr_n_int > { 0 }
+      {
+        \fp_compare:nNnT
+          {
+            max ( abs ( #1 - \l_@@_odr_x_fp ) , abs ( #2 - \l_@@_odr_y_fp ) )
+          }
+          > \l_@@_odr_far_fp { \@@_odr_flush: }
+      }
+    \fp_set:Nn \l_@@_odr_x_fp {#1}
+    \fp_set:Nn \l_@@_odr_y_fp {#2}
+    \int_incr:N \l_@@_odr_n_int
+    \tl_put_right:Ne \l_@@_odr_part_tl { \@@_pair:nn {#1} {#2} ; }
+  }
+\cs_new_protected:Npn \@@_odr_flush:
+  {
+    \int_compare:nNnT \l_@@_odr_n_int > { 1 }
+      { \tc_draw_path:ne { curve } { \l_@@_odr_part_tl } }
+    \@@_odr_clear:
+  }
+\cs_new_protected:Npn \@@_odr_best:
+  {
+    \fp_set:Nn \l_@@_odr_x_fp { \tc_object_item:n { at } }
+    \fp_set:Nn \l_@@_odr_y_fp { \tc_object_item:n { value } }
+    \tl_set:Ne \l_@@_view_tl
+      { \@@_pair:nn { \l_@@_odr_x_fp } { \l_@@_odr_y_fp } }
+    \tc_draw_segment:nee { plot.asymptote } { \l_@@_view_tl }
+      { \@@_pair:nn { \l_@@_odr_x_fp } { 0 } }
+    \tc_draw_segment:nee { plot.asymptote } { \l_@@_view_tl }
+      { \@@_pair:nn { 0 } { \l_@@_odr_y_fp } }
+    \@@_view_dot:nn { \l_@@_odr_x_fp } { \l_@@_odr_y_fp }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

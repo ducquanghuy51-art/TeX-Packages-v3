@@ -51,7 +51,11 @@
 \regex_const:Nn \c_@@_name_regex { \A [A-Za-z] [A-Za-z0-9_\-\']* \Z }
 \regex_const:Nn \c_@@_field_regex
   { \A ( [A-Za-z] [A-Za-z0-9_\-\']* ) \. ( [A-Za-z] [A-Za-z0-9\-]* ) \Z }
-\cs_new:Npn \@@_num:n #1 { \fp_eval:n { round ( #1 , 6 ) + 0 } }
+% A search for the largest value needs more digits than a reader does.
+\int_new:N \l_@@_digits_int
+\int_set:Nn \l_@@_digits_int { 6 }
+\cs_new:Npn \@@_num:n #1
+  { \fp_eval:n { round ( #1 , \l_@@_digits_int ) + 0 } }
 \cs_new:Npn \@@_pair:nn #1#2 { ( \@@_num:n {#1} , \@@_num:n {#2} ) }
 % The coordinates of the point with a given number, in parentheses so
 % that a sign never meets an operator.

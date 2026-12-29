@@ -1,0 +1,80 @@
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage{fastgeo}
+\ExplSyntaxOn
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\GeoSetup{ locale = en }
+\begin{document}
+\START
+\TEST{Loci}{
+  \GeoSolveLocus{id=a1, point = {(2cos(t), sin(t))}, var = {t}, domain = {[0, 2pi]}, steps = {4}}
+  \GeoSolveLocus{id=a2, point = {(cos(2t), t/2)}, var = {t}, domain = {[0, pi]}, steps = {6}, is-cycle = {true}}
+  \GeoSolveLocus{id=a3, point = {(a, 1/a)}, var = {a}, domain = {[-1, 1]}, steps = {4}}
+  \GeoSolveLocus{id=a4, measure = {t*(6 - t)}, var = {t}, domain = {[0, 6]}, goal = {max}}
+  \GeoSolveLocus{id=a5, measure = {t*(6 - t)}, var = {t}, domain = {[0, 6]}, goal = {min}}
+  \GeoSolveLocus{id=a6, measure = {sqrt(t^2 + 1) + sqrt((4 - t)^2 + 4)}, var = {t}, domain = {[0, 4]}, goal = {min}}
+  \GeoSolveLocus{id=a7, measure = {x^3 - 3x}, var = {x}, domain = {[-2, 3]}, goal = {min}, steps = {40}}
+  \GeoSolveLocus{id=a8, measure = {x^3 - 3x}, var = {x}, domain = {[-2, 3]}, goal = {max}}
+  \TYPE{a1 points: \GeoVal{a1.points}}
+  \TYPE{a1 value: \GeoVal{a1.value}}
+  \TYPE{a1 at: \GeoVal{a1.at}}
+  \TYPE{a2 points: \GeoVal{a2.points}}
+  \TYPE{a2 value: \GeoVal{a2.value}}
+  \TYPE{a2 at: \GeoVal{a2.at}}
+  \TYPE{a3 points: \GeoVal{a3.points}}
+  \TYPE{a3 value: \GeoVal{a3.value}}
+  \TYPE{a3 at: \GeoVal{a3.at}}
+  \TYPE{a4 points: \GeoVal{a4.points}}
+  \TYPE{a4 value: \GeoVal{a4.value}}
+  \TYPE{a4 at: \GeoVal{a4.at}}
+  \TYPE{a5 points: \GeoVal{a5.points}}
+  \TYPE{a5 value: \GeoVal{a5.value}}
+  \TYPE{a5 at: \GeoVal{a5.at}}
+  \TYPE{a6 points: \GeoVal{a6.points}}
+  \TYPE{a6 value: \GeoVal{a6.value}}
+  \TYPE{a6 at: \GeoVal{a6.at}}
+  \TYPE{a7 points: \GeoVal{a7.points}}
+  \TYPE{a7 value: \GeoVal{a7.value}}
+  \TYPE{a7 at: \GeoVal{a7.at}}
+  \TYPE{a8 points: \GeoVal{a8.points}}
+  \TYPE{a8 value: \GeoVal{a8.value}}
+  \TYPE{a8 at: \GeoVal{a8.at}}
+}
+\TEST{Loci errors}{
+  \GeoSetup{ on-error = warning }
+  \GeoSolveLocus{id=e1, point = {(1/t, sqrt(t - 5))}, var = {t}, domain = {[0, 1]}, steps = {4}}
+  \GeoSolveLocus{id=e2, point = {(1, 2)}, var = {t}, domain = {[0, 1]}, steps = {4}}
+  \GeoSolveLocus{id=e3, point = {(t, t^2)}, var = {t}, domain = {[2, 1]}, steps = {4}}
+  \GeoSolveLocus{id=e4, point = {(t, t^2)}, var = {t}, domain = {[0, 3]}, steps = {1}}
+  \GeoSolveLocus{id=e5, measure = {5}, var = {t}, domain = {[0, 1]}, goal = {max}}
+}
+\TEST{Loci of defined objects}{
+  \GeoSolvePoint{id=A, coords={(6, 0)}}
+  \GeoDefinePoint{id=M, coords={(4cos(2t), 4sin(2t))}}
+  \GeoDefinePoint{id=I, midpoint-of={A, M}}
+  \GeoSolveLocus{id=L, point=I, var=t, domain={[0, pi]}, steps=4}
+  \TYPE{\GeoVal{L.points}}
+  \GeoDefinePoint{id=B, coords={(x, 0)}}
+  \GeoDefinePoint{id=C, coords={(x, 4 - x^2)}}
+  \GeoDefineTriangle{id=T, points={(0, 0), B, C}}
+  \GeoSolveLocus{id=S, measure=T.area, var=x, domain={[0.1, 1.9]}, goal=max}
+  \GeoSolveLocus{id=R, measure={2*T.area - x}, var=x, domain={[0.1, 1.9]}, goal=max, steps=10}
+  \GeoDefineCircle{id=k, center={(0, 0)}, radius=r}
+  \GeoSolveLocus{id=Q, measure={k.area - 2pi*r}, var=r, domain={[0.5, 3]}, goal=min, steps=10}
+  \TYPE{\GeoVal{S.value} \GeoVal{S.at} \GeoVal{R.value} \GeoVal{R.at} \GeoVal{Q.value} \GeoVal{Q.at}}
+  \TYPE{\GeoVal{A.coords} \GeoVal{B.state}}
+}
+\TEST{Loci of defined objects, errors}{
+  \GeoSetup{ on-error = warning }
+  \GeoSolveLocus{id=f, point=A, var=t, domain={[0, 1]}}
+  \GeoSolveLocus{id=f, point=Z, var=t, domain={[0, 1]}}
+  \GeoSolveLocus{id=f, measure=T.foo, var=x, domain={[0, 1]}, goal=max}
+  \GeoSolveLocus{id=f, point={(t, 1)}, var=2t, domain={[0, 1]}}
+  \GeoSolveLocus{id=f, point={(t, 1)}, var=t, domain={1}}
+  \GeoSolveLocus{id=f, point={(t, 1)}, var=t, domain={[0, 1]}, steps=501}
+  \GeoDefineLocus{id=g, point={(t, t^2)}, var=t, domain={[0, 1]}, steps=2}
+  \GeoSolveLocus{id=g}
+  \TYPE{\GeoVal{g.points}}
+}
+\END
