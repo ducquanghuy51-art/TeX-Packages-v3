@@ -11,7 +11,7 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | fastfunc | xong, đã duyệt và gộp vào main |
 | faststat | xong, đã duyệt và gộp vào main |
 | fastprob | xong, đã duyệt và gộp vào main |
-| fastgraph | đang viết 13 đối tượng: xong Farey; Lattice đang kiểm tra |
+| fastgraph | đang viết 13 đối tượng: xong Farey, Lattice; Hull đang kiểm tra |
 | fastlinalg | chưa bắt đầu |
 | fastseq | chưa bắt đầu |
 | fastset | chưa bắt đầu |
@@ -287,8 +287,8 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | Nhóm | Đã có | Chưa có |
 | :--- | :--- | :--- |
 | Kiểu nhập (0/1) | không | `points` |
-| Trường kết quả (0/13) | không | `vertices`, `area`, `perimeter`, `diameter`, `width`, `enclosing-circle`, `diameter-pair`, `antipodal-pairs`, `jung-bound`, `reuleaux-area`, `reuleaux-perimeter`, `lune`, `steps` |
-| Giá trị của method (0/3) | không | `graham`, `monotone-chain`, `jarvis` |
+| Trường kết quả (13/13) | `vertices`, `area`, `perimeter`, `diameter`, `width`, `enclosing-circle`, `diameter-pair`, `antipodal-pairs`, `jung-bound`, `reuleaux-area`, `reuleaux-perimeter`, `lune`, `steps` | không |
+| Giá trị của method (3/3) | `graham`, `monotone-chain`, `jarvis` | không |
 
 ## `Graph…Lattice`
 

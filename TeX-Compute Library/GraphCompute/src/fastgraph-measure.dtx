@@ -1,0 +1,381 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Measures of a convex hull}
+%
+% The area, the diameter, the width and the smallest circle round the
+% hull that \cs{fastgraph_hull_solve:} has found.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Measures of a convex hull}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\int_new:N \l_@@_hl_i_int
+\int_new:N \l_@@_hl_j_int
+\int_new:N \l_@@_hl_k_int
+\int_new:N \l_@@_hl_far_int
+\int_new:N \l_@@_hl_top_int
+\int_new:N \l_@@_hl_on_int
+\fp_new:N \l_@@_hl_best_fp
+\bool_new:N \l_@@_hl_go_bool
+% The corners go round: the one after the last is the first.
+\cs_new:Npn \@@_hl_at:n #1
+  {
+    \seq_item:Nn \l_@@_hl_hull_seq
+      { \int_mod:nn { #1 - 1 + \l_@@_hl_n_int } \l_@@_hl_n_int + 1 }
+  }
+\cs_new:Npn \@@_hl_side:n #1
+  { \@@_hl_far:ee { \@@_hl_at:n {#1} } { \@@_hl_at:n { #1 + 1 } } }
+% The length whose square is |#1| in whole numbers.
+\cs_new_protected:Npn \@@_hl_length:nN #1#2
+  {
+    \tc_x_root:nN
+      { \@@_rat:nn {#1} { \l_@@_hl_den_int * \l_@@_hl_den_int } } #2
+  }
+\cs_new_protected:Npn \@@_hl_measure:
+  {
+    \int_zero:N \l_@@_hl_top_int
+    \tl_set:Nn \l_@@_hl_x_tl { {n}{0}{1} }
+    \int_step_inline:nn \l_@@_hl_n_int
+      {
+        \int_add:Nn \l_@@_hl_top_int
+          {
+            \@@_hl_turn:eee { \@@_hl_at:n { 1 } } { \@@_hl_at:n {##1} }
+              { \@@_hl_at:n { ##1 + 1 } }
+          }
+        \@@_hl_length:nN { \@@_hl_side:n {##1} } \l_@@_hl_y_tl
+        \tl_set:Ne \l_@@_hl_x_tl { \tc_x_add:nn \l_@@_hl_x_tl \l_@@_hl_y_tl }
+        \tc_x_tidy:N \l_@@_hl_x_tl
+      }
+    \tc_x_put:nn { perimeter } { \l_@@_hl_x_tl }
+    \tc_x_put:nn { area }
+      {
+        \@@_rat:nn \l_@@_hl_top_int
+          { 2 * \l_@@_hl_den_int * \l_@@_hl_den_int }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Pairs of corners}
+%
+%    \begin{macrocode}
+% Two corners are antipodal if two parallel lines through them hold the
+% hull between them. The directions of such lines at a corner lie between
+% its two sides.
+\cs_new:Npn \@@_hl_edge:n #1
+  { \@@_hl_edge:ee { \@@_hl_at:n {#1} } { \@@_hl_at:n { #1 + 1 } } }
+\cs_new:Npn \@@_hl_edge:nn #1#2 { \@@_hl_edge:nnnn #1 #2 }
+\cs_generate_variant:Nn \@@_hl_edge:nn { ee }
+\cs_new:Npn \@@_hl_edge:nnnn #1#2#3#4
+  { { \int_eval:n { #3 - #1 } } { \int_eval:n { #4 - #2 } } }
+% The direction |#1|, or its opposite, lies between the sides at |#2|.
+\cs_new:Npn \@@_hl_between_p:nn #1#2
+  {
+    \int_compare_p:nNn
+      {
+        \int_min:nn
+          { \@@_hl_det:ee { \@@_hl_edge:n {#1} } { \@@_hl_edge:n { #2 - 1 } } }
+          { \@@_hl_det:ee { \@@_hl_edge:n {#2} } { \@@_hl_edge:n {#1} } }
+      }
+      > { -1 }
+  }
+\cs_new:Npn \@@_hl_det:nn #1#2 { \@@_hl_det:nnnn #1 #2 }
+\cs_generate_variant:Nn \@@_hl_det:nn { ee }
+\cs_new:Npn \@@_hl_det:nnnn #1#2#3#4 { ( (#1) * (#4) - (#2) * (#3) ) }
+\cs_new_protected:Npn \@@_hl_pairs:
+  {
+    \int_zero:N \l_@@_hl_far_int
+    \seq_clear:N \l_@@_hl_part_seq
+    \int_step_inline:nn { \l_@@_hl_n_int - 1 }
+      {
+        \int_step_inline:nnn { ##1 + 1 } \l_@@_hl_n_int
+          {
+            \bool_lazy_any:nT
+              {
+                { \@@_hl_between_p:nn { ####1 - 1 } {##1} }
+                { \@@_hl_between_p:nn {####1} {##1} }
+                { \@@_hl_between_p:nn { ##1 - 1 } {####1} }
+                { \@@_hl_between_p:nn {##1} {####1} }
+              }
+              { \@@_hl_pair:nnn {##1} {####1} { - } }
+          }
+      }
+    \tc_object_put:ne { antipodal-pairs }
+      { \seq_use:Nn \l_@@_hl_part_seq { , ~ } }
+    \@@_hl_diameter:
+  }
+\cs_new_protected:Npn \@@_hl_pair:nnn #1#2#3
+  {
+    \seq_put_right:Ne \l_@@_hl_part_seq { \@@_hl_text:nnn {#1} {#2} {#3} }
+    \int_set:Nn \l_@@_hl_top_int
+      { \@@_hl_far:ee { \@@_hl_at:n {#1} } { \@@_hl_at:n {#2} } }
+    \int_compare:nNnT \l_@@_hl_top_int > \l_@@_hl_far_int
+      {
+        \int_set_eq:NN \l_@@_hl_far_int \l_@@_hl_top_int
+        \int_set:Nn \l_@@_hl_i_int {#1}
+        \int_set:Nn \l_@@_hl_j_int {#2}
+      }
+  }
+\cs_new:Npn \@@_hl_text:nnn #1#2#3
+  {
+    \use:e { \exp_not:N \@@_hl_show:nn \@@_hl_at:n {#1} } #3
+    \use:e { \exp_not:N \@@_hl_show:nn \@@_hl_at:n {#2} }
+  }
+% The diameter joins two antipodal corners. The other measures belong to
+% every set with this diameter $d$: a circle with radius $d/\sqrt3$ holds
+% it, and the triangle of Reuleaux has the width $d$.
+\cs_new_protected:Npn \@@_hl_diameter:
+  {
+    \tc_object_put:ne { diameter-pair }
+      { \@@_hl_text:nnn \l_@@_hl_i_int \l_@@_hl_j_int { , ~ } }
+    \@@_hl_length:nN \l_@@_hl_far_int \l_@@_hl_x_tl
+    \tc_x_put:nn { diameter } { \l_@@_hl_x_tl }
+    \tc_x_root:nN
+      {
+        \@@_rat:nn \l_@@_hl_far_int
+          { 3 * \l_@@_hl_den_int * \l_@@_hl_den_int }
+      }
+      \l_@@_hl_y_tl
+    \tc_x_put:nn { jung-bound } { \l_@@_hl_y_tl }
+    \fp_set:Nn \l_@@_hl_best_fp { \tc_x_fp:V \l_@@_hl_x_tl }
+    \@@_hl_decimal:nn { reuleaux-perimeter } { pi * \l_@@_hl_best_fp }
+    \@@_hl_decimal:nn { reuleaux-area }
+      { ( pi - sqrt(3) ) / 2 * \l_@@_hl_best_fp ^ 2 }
+    \@@_hl_decimal:nn { lune }
+      { ( 2 * pi / 3 - sqrt(3) / 2 ) * \l_@@_hl_best_fp ^ 2 }
+  }
+\cs_new_protected:Npn \@@_hl_decimal:nn #1#2
+  { \tc_x_put:nn {#1} { {x} { \fp_eval:n {#2} } { } } }
+%    \end{macrocode}
+%
+% \subsection{Width}
+%
+%    \begin{macrocode}
+% The narrowest strip has a side of the hull on one of its lines.
+\cs_new_protected:Npn \@@_hl_width:
+  {
+    \fp_set:Nn \l_@@_hl_best_fp { inf }
+    \int_step_inline:nn \l_@@_hl_n_int
+      {
+        \int_zero:N \l_@@_hl_top_int
+        \int_step_inline:nn \l_@@_hl_n_int
+          {
+            \int_set:Nn \l_@@_hl_top_int
+              {
+                \int_max:nn \l_@@_hl_top_int
+                  {
+                    \@@_hl_turn:eee { \@@_hl_at:n {##1} }
+                      { \@@_hl_at:n { ##1 + 1 } } { \@@_hl_at:n {####1} }
+                  }
+              }
+          }
+        \fp_compare:nNnT
+          { \l_@@_hl_top_int / sqrt( \@@_hl_side:n {##1} ) }
+          < { \l_@@_hl_best_fp * ( 1 - 1e-12 ) }
+          {
+            \fp_set:Nn \l_@@_hl_best_fp
+              { \l_@@_hl_top_int / sqrt( \@@_hl_side:n {##1} ) }
+            \int_set_eq:NN \l_@@_hl_k_int \l_@@_hl_top_int
+            \int_set:Nn \l_@@_hl_far_int { \@@_hl_side:n {##1} }
+          }
+      }
+    \tc_x_root:nN { \tc_x_int:n \l_@@_hl_far_int } \l_@@_hl_x_tl
+    \tl_set:Ne \l_@@_hl_x_tl
+      { \tc_x_div:nn \l_@@_hl_x_tl { \tc_x_int:n \l_@@_hl_far_int } }
+    \tl_set:Ne \l_@@_hl_x_tl
+      {
+        \tc_x_mul:nn { \@@_rat:nn \l_@@_hl_k_int \l_@@_hl_den_int }
+          \l_@@_hl_x_tl
+      }
+    \tc_x_tidy:N \l_@@_hl_x_tl
+    \tc_x_put:nn { width } { \l_@@_hl_x_tl }
+  }
+%    \end{macrocode}
+%
+% \subsection{The smallest circle}
+%
+%    \begin{macrocode}
+% From a side of the hull, take the corner that sees it at the smallest
+% angle. If this angle is not acute, the side is a diameter. If another
+% angle of the triangle is not acute, go on with the side opposite to it;
+% otherwise the circle goes through the three corners.
+\cs_new_protected:Npn \@@_hl_circle:
+  {
+    \int_set:Nn \l_@@_hl_i_int { 1 }
+    \int_set:Nn \l_@@_hl_j_int { 2 }
+    \bool_set_true:N \l_@@_hl_go_bool
+    \bool_while_do:Nn \l_@@_hl_go_bool
+      {
+        \bool_set_false:N \l_@@_hl_go_bool
+        \@@_hl_view:
+        \fp_compare:nNnTF \l_@@_hl_best_fp > { 0 }
+          { \@@_hl_angles: }
+          { \int_zero:N \l_@@_hl_k_int }
+      }
+    \int_set_eq:NN \l_@@_hl_on_int \l_@@_hl_i_int
+    \int_compare:nNnTF \l_@@_hl_k_int = { 0 }
+      { \@@_hl_two: } { \@@_hl_three: }
+    \@@_hl_store_circle:
+  }
+% The greatest cotangent belongs to the smallest angle.
+\cs_new_protected:Npn \@@_hl_view:
+  {
+    \fp_set:Nn \l_@@_hl_best_fp { -inf }
+    \int_step_inline:nn \l_@@_hl_n_int
+      {
+        \bool_lazy_or:nnF
+          { \int_compare_p:nNn {##1} = \l_@@_hl_i_int }
+          { \int_compare_p:nNn {##1} = \l_@@_hl_j_int }
+          {
+            \fp_compare:nNnT
+              { \@@_hl_cot:nnn {##1} \l_@@_hl_i_int \l_@@_hl_j_int }
+              > \l_@@_hl_best_fp
+              {
+                \fp_set:Nn \l_@@_hl_best_fp
+                  { \@@_hl_cot:nnn {##1} \l_@@_hl_i_int \l_@@_hl_j_int }
+                \int_set:Nn \l_@@_hl_k_int {##1}
+              }
+          }
+      }
+  }
+\cs_new:Npn \@@_hl_dot:nnn #1#2#3
+  {
+    \int_eval:n
+      {
+        (
+          \@@_hl_far:ee { \@@_hl_at:n {#1} } { \@@_hl_at:n {#2} }
+          - \@@_hl_far:ee { \@@_hl_at:n {#2} } { \@@_hl_at:n {#3} }
+          + \@@_hl_far:ee { \@@_hl_at:n {#1} } { \@@_hl_at:n {#3} }
+        ) / 2
+      }
+  }
+\cs_new:Npn \@@_hl_cot:nnn #1#2#3
+  {
+    \@@_hl_dot:nnn {#1} {#2} {#3}
+    / abs
+      (
+        \@@_hl_turn:eee { \@@_hl_at:n {#1} } { \@@_hl_at:n {#2} }
+          { \@@_hl_at:n {#3} }
+      )
+  }
+\cs_new_protected:Npn \@@_hl_angles:
+  {
+    \int_compare:nNnTF
+      { \@@_hl_dot:nnn \l_@@_hl_i_int \l_@@_hl_j_int \l_@@_hl_k_int }
+      < { 0 }
+      {
+        \int_set_eq:NN \l_@@_hl_i_int \l_@@_hl_k_int
+        \bool_set_true:N \l_@@_hl_go_bool
+      }
+      {
+        \int_compare:nNnT
+          { \@@_hl_dot:nnn \l_@@_hl_j_int \l_@@_hl_i_int \l_@@_hl_k_int }
+          < { 0 }
+          {
+            \int_set_eq:NN \l_@@_hl_j_int \l_@@_hl_k_int
+            \bool_set_true:N \l_@@_hl_go_bool
+          }
+      }
+  }
+% The centre in |x| and |y|, as trees.
+\cs_new_protected:Npn \@@_hl_two:
+  {
+    \use:e
+      {
+        \exp_not:N \@@_hl_middle:nnnn
+          \@@_hl_at:n \l_@@_hl_i_int \@@_hl_at:n \l_@@_hl_j_int
+      }
+  }
+\cs_new_protected:Npn \@@_hl_middle:nnnn #1#2#3#4
+  {
+    \tl_set:Ne \l_@@_hl_x_tl { \@@_rat:nn { #1 + #3 } { 2 } }
+    \tl_set:Ne \l_@@_hl_y_tl { \@@_rat:nn { #2 + #4 } { 2 } }
+  }
+\cs_new_protected:Npn \@@_hl_three:
+  {
+    \use:e
+      {
+        \exp_not:N \@@_hl_centre:nnnnnn \@@_hl_at:n \l_@@_hl_i_int
+          \@@_hl_at:n \l_@@_hl_j_int \@@_hl_at:n \l_@@_hl_k_int
+      }
+  }
+\cs_new_protected:Npn \@@_hl_centre:nnnnnn #1#2#3#4#5#6
+  {
+    \int_set:Nn \l_@@_hl_top_int
+      { 2 * \@@_hl_turn:nnnnnn {#1} {#2} {#3} {#4} {#5} {#6} }
+    \int_set:Nn \l_@@_hl_i_int { \@@_hl_far:nnnn {#1} {#2} {#3} {#4} }
+    \int_set:Nn \l_@@_hl_j_int { \@@_hl_far:nnnn {#1} {#2} {#5} {#6} }
+    \@@_hl_place:Nnnn \l_@@_hl_x_tl {#1} { #6 - #2 } { #2 - #4 }
+    \@@_hl_place:Nnnn \l_@@_hl_y_tl {#2} { #1 - #5 } { #3 - #1 }
+  }
+\cs_new_protected:Npn \@@_hl_place:Nnnn #1#2#3#4
+  {
+    \tl_set:Ne #1
+      {
+        \tc_x_add:nn
+          { \tc_x_mul:nn { \tc_x_int:n \l_@@_hl_i_int } { \tc_x_int:n {#3} } }
+          { \tc_x_mul:nn { \tc_x_int:n \l_@@_hl_j_int } { \tc_x_int:n {#4} } }
+      }
+    \tl_set:Ne #1
+      {
+        \tc_x_add:nn { \tc_x_int:n {#2} }
+          { \tc_x_div:nn #1 { \tc_x_int:n \l_@@_hl_top_int } }
+      }
+  }
+% The equation, with the coordinates divided by |den|.
+\cs_new_protected:Npn \@@_hl_store_circle:
+  {
+    \use:e
+      { \exp_not:N \@@_hl_square:nn \@@_hl_at:n \l_@@_hl_on_int }
+    \tc_object_put:ne { enclosing-circle }
+      {
+        \@@_hl_term:nN { x } \l_@@_hl_x_tl \c_space_tl + ~
+        \@@_hl_term:nN { y } \l_@@_hl_y_tl \c_space_tl = ~
+        \tc_x_show:V \l_@@_hl_tl
+      }
+    \tc_object_put:ne { _circle }
+      {
+        { \tc_x_fp:V \l_@@_hl_x_tl } { \tc_x_fp:V \l_@@_hl_y_tl }
+        { \fp_eval:n { sqrt( \tc_x_fp:V \l_@@_hl_tl ) } }
+      }
+  }
+\cs_new_protected:Npn \@@_hl_square:nn #1#2
+  {
+    \@@_hl_shrink:N \l_@@_hl_x_tl
+    \@@_hl_shrink:N \l_@@_hl_y_tl
+    \tl_set:Ne \l_@@_hl_tl
+      {
+        \tc_x_add:nn { \@@_hl_gap:Nn \l_@@_hl_x_tl {#1} }
+          { \@@_hl_gap:Nn \l_@@_hl_y_tl {#2} }
+      }
+  }
+\cs_new_protected:Npn \@@_hl_shrink:N #1
+  { \tl_set:Ne #1 { \tc_x_div:nn #1 { \tc_x_int:n \l_@@_hl_den_int } } }
+\cs_new:Npn \@@_hl_gap:Nn #1#2
+  {
+    \exp_args:Ne \@@_hl_twice:n
+      { \tc_x_sub:nn #1 { \@@_rat:nn {#2} \l_@@_hl_den_int } }
+  }
+\cs_new:Npn \@@_hl_twice:n #1 { \tc_x_mul:nn {#1} {#1} }
+\cs_new:Npn \@@_hl_term:nN #1#2
+  {
+    \int_case:nn { \tc_x_sign:V #2 }
+      {
+        { 0 } {#1}
+        { 1 } { ( #1 ~ - ~ \tc_x_show:V #2 ) }
+        { -1 } { ( #1 ~ + ~ \tc_x_show:e { \tc_x_abs:n { #2 } } ) }
+      }
+    \c_circumflex_str 2
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

@@ -2,6 +2,7 @@ name      = "fastgraph"
 prefix    = "Graph"
 meaning   = "Đồ thị, đường đi ngắn nhất, cây khung và đồ thị lưới"
 draw      = true
+shared    = ["measure"]
 tolerance = 1e-9
 
 [objects.Graph]
@@ -43,6 +44,19 @@ draw    = { keys = [], reads = ["area", "interior-points", "boundary-points"] }
 limits  = {}
 uses    = []
 order_example = { points = "{(0,0), (2,0), (0,2)}" }
+
+[objects.Hull]
+module  = "hull"
+meaning = "Bao lồi của tập điểm, đường kính, bề rộng và đường tròn nhỏ nhất chứa các điểm"
+input   = ["points!", "method"]
+solve   = { keys = [], fields = { vertices = "list<point>", area = "rat", perimeter = "real", diameter = "real", width = "real", enclosing-circle = "text", diameter-pair = "list<point>", antipodal-pairs = "text", jung-bound = "real", reuleaux-area = "real", reuleaux-perimeter = "real", lune = "real", steps = "text" } }
+draw    = { keys = ["show"], reads = ["vertices", "diameter-pair"] }
+limits  = {}
+uses    = []
+order_example = { points = "{(0,0), (4,0), (4,3), (1,1), (0,3)}" }
+
+[objects.Hull.choices]
+method = ["monotone-chain", "graham", "jarvis"]
 
 [objects.Farey]
 module  = "farey"

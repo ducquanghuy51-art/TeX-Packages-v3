@@ -151,6 +151,58 @@
     \tc_object_if_ok:T { \tc_draw_scope:n { \fastgraph_lattice_draw: } }
     \tc_object_commit:
   }
+\tc_object_choices:nnn { Hull } { method }
+  {
+    monotone-chain, graham, jarvis
+  }
+\tc_object_declare:nnn { Hull }
+  {
+    vertices, area, perimeter, diameter, width,
+    enclosing-circle, diameter-pair, antipodal-pairs,
+    jung-bound, reuleaux-area, reuleaux-perimeter, lune,
+    steps
+   }
+  { vertices, diameter-pair }
+\tc_command_new:nnn { GraphDefineHull }
+  { id!, points!, method, locale, on-error, preset }
+  {
+    \tc_object_begin:nnnn { Hull } { define }
+      { GraphDefineHull } { points, method }
+    \fastgraph_hull_define:
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GraphSolveHull }
+  { id!, points, method, limit, locale, on-error, preset }
+  {
+    \tc_object_begin:nnnn { Hull } { solve }
+      { GraphSolveHull } { points, method }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n { points }
+        \tc_object_if_ok:T { \fastgraph_hull_define: }
+      }
+    \tc_object_if_ok:T { \fastgraph_hull_solve: }
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GraphDrawHull }
+  { id! , theme , style , show , locale , on-error , preset }
+  {
+    \tc_object_begin:nnnn { Hull } { draw } { GraphDrawHull } { }
+    \tc_object_if_ok:T { \tc_draw_scope:n { \fastgraph_hull_draw: } }
+    \tc_object_commit:
+  }
+\tc_command_own:nn { GraphDefineHull }
+  {
+    method
+  }
+\tc_command_own:nn { GraphSolveHull }
+  {
+    method
+  }
+\tc_command_own:nn { GraphDrawHull }
+  {
+    method
+  }
 \tc_object_forms:nnn { Farey } {  }
   {
     { {order} {order} {depth} }

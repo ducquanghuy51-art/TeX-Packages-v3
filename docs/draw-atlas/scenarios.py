@@ -268,6 +268,12 @@ SC["fastgraph", "Graph", "Lattice"] = [
     _lat("Tam giác nguyên", [(0, 0), (5, 0), (3, 4)], [(3, 3), (4, 2), (1, 1)]),
     _lat("Ngũ giác có tọa độ âm", [(-2, -1), (3, -1), (4, 2), (0, 3), (-3, 1)], [(0, 0), (-2, 1), (0, 2)]),
     _lat("Đa giác lõm", [(0, 0), (5, 0), (5, 4), (2, 2), (0, 4)], [(1, 2), (4, 3), (3, 0)])]
+def _hu(cap, pts, hull, extra=(), draw=None): return (cap, "points={" + ", ".join(f"({x},{y})" for x, y in pts) + "}", poly(*hull) + [P(*p) for p in pts] + list(extra)) + ((draw,) if draw else ())
+SC["fastgraph", "Graph", "Hull"] = [
+    _hu("Hình chữ nhật, một điểm trong", [(0, 0), (4, 0), (4, 3), (1, 1), (0, 3)], [(0, 0), (4, 0), (4, 3), (0, 3)]),
+    _hu("Đường kính 5", [(0, 0), (4, 0), (4, 3), (1, 1), (0, 3)], [(0, 0), (4, 0), (4, 3), (0, 3)], [S((0, 0), (4, 3))], "show = diameter"),
+    _hu("Tam giác tù: đường tròn có đường kính là cạnh dài", [(0, 0), (6, 0), (3, 1)], [(0, 0), (6, 0), (3, 1)], [C(3, 0, 3)], "show = circle"),
+    _hu("Tam giác nhọn: đường tròn ngoại tiếp", [(0, 0), (6, 0), (3, 9), (3, 3)], [(0, 0), (6, 0), (3, 9)], [C(3, 4, 5)], "show = circle")]
 # ---------------------------------------------------------------- LinAlgCompute
 SC["fastlinalg", "LP", "System"] = [
     ("Cắt nhau tại (1; -2)", "eq={3x + 2y = -1, x - 4y = 9}, vars={x, y}", [line(3, 2, -1), line(1, -4, 9), P(1, -2), AX]),

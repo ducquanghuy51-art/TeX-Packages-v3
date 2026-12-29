@@ -9,10 +9,12 @@
 \DocInput{fastgraph.dtx}
 \DocInput{fastgraph-msg.dtx}
 \DocInput{fastgraph-common.dtx}
+\DocInput{fastgraph-measure.dtx}
 \DocInput{fastgraph-graph.dtx}
 \DocInput{fastgraph-path.dtx}
 \DocInput{fastgraph-tree.dtx}
 \DocInput{fastgraph-lattice.dtx}
+\DocInput{fastgraph-hull.dtx}
 \DocInput{fastgraph-farey.dtx}
 \DocInput{fastgraph-api.dtx}
 \DocInput{fastgraph-draw.dtx}
@@ -20,6 +22,7 @@
 \DocInput{fastgraph-draw-path.dtx}
 \DocInput{fastgraph-draw-tree.dtx}
 \DocInput{fastgraph-draw-lattice.dtx}
+\DocInput{fastgraph-draw-hull.dtx}
 \end{document}
 %</driver>
 % \fi
@@ -48,6 +51,13 @@
 % \cs{GraphDefineLattice} & N2 & id!, points!, locale, on-error, preset \\
 % \cs{GraphSolveLattice} & N3 & id!, points, limit, locale, on-error, preset \\
 % \cs{GraphDrawLattice} & N5 & id!, theme, style, locale, on-error, preset \\
+% \cs{GraphDefineHull} & N2 & id!, points!, method, locale, on-error, preset \\
+% \cs{GraphSolveHull} & N3 & id!, points, method, limit, locale, on-error, preset \\
+% \end{tabular}}\par\medskip
+%
+% {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{4.0cm}@{}}
+% Command & Group & Keys \\
+% \cs{GraphDrawHull} & N5 & id!, theme, style, show, locale, on-error, preset \\
 % \cs{GraphDefineFarey} & N2 & id!, order, depth, coins, locale, on-error, preset \\
 % \cs{GraphSolveFarey} & N3 & id!, order, depth, coins, limit, locale, on-error, preset \\
 % \end{tabular}}\par\medskip
@@ -63,10 +73,12 @@
 % id & id &  & Tên đối tượng \\
 % limit & int &  & Nâng giới hạn đầu vào có chủ ý (theo đối tượng) \\
 % locale & choice & vi & Ngôn ngữ hiển thị và thông báo \\
+% method & choice &  & Phương pháp giải (theo đối tượng) \\
 % on-error & choice & error & Cách xử lý khi gặp lỗi \\
 % order & text &  & Cấp của đạo hàm, bậc của đa thức Taylor, hoặc cấp của dãy Farey \\
 % points & list<point> &  & Danh sách điểm cần kiểm tra \\
 % preset & text &  & Tên bộ thiết lập khóa đặt trước \\
+% show & text &  & Các phần vẽ thêm, thay cho phần mặc định của đối tượng; none thì không vẽ phần nào \\
 % source & text &  & Đỉnh xuất phát \\
 % style & map<text> &  & Ghi đè kiểu theo vai trò: {vai-trò = {khóa TikZ}} \\
 % target-node & text &  & Đỉnh đích \\
@@ -120,6 +132,24 @@
 % minkowski-point & point & \cs{GraphSolveLattice} \\
 % \end{tabular}}
 %
+% \subsection*{Hull}
+% {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
+% Field & Type & Written by \\
+% vertices & list<point> & \cs{GraphSolveHull} \\
+% area & rat & \cs{GraphSolveHull} \\
+% perimeter & real & \cs{GraphSolveHull} \\
+% diameter & real & \cs{GraphSolveHull} \\
+% width & real & \cs{GraphSolveHull} \\
+% enclosing-circle & text & \cs{GraphSolveHull} \\
+% diameter-pair & list<point> & \cs{GraphSolveHull} \\
+% antipodal-pairs & text & \cs{GraphSolveHull} \\
+% jung-bound & real & \cs{GraphSolveHull} \\
+% reuleaux-area & real & \cs{GraphSolveHull} \\
+% reuleaux-perimeter & real & \cs{GraphSolveHull} \\
+% lune & real & \cs{GraphSolveHull} \\
+% steps & text & \cs{GraphSolveHull} \\
+% \end{tabular}}
+%
 % \subsection*{Farey}
 % {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
 % Field & Type & Written by \\
@@ -161,10 +191,12 @@
 \tc_command_prefix:n { Graph }
 \file_input:n { fastgraph-msg.code.tex }
 \file_input:n { fastgraph-common.code.tex }
+\file_input:n { fastgraph-measure.code.tex }
 \file_input:n { fastgraph-graph.code.tex }
 \file_input:n { fastgraph-path.code.tex }
 \file_input:n { fastgraph-tree.code.tex }
 \file_input:n { fastgraph-lattice.code.tex }
+\file_input:n { fastgraph-hull.code.tex }
 \file_input:n { fastgraph-farey.code.tex }
 \file_input:n { fastgraph-api.code.tex }
 \bool_if:NT \g_@@_draw_bool

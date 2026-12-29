@@ -7,6 +7,7 @@
 - `Path`: `\GraphDefinePath`, `\GraphSolvePath`, `\GraphDrawPath` — Đường đi ngắn nhất, luồng cực đại và cặp ghép.
 - `Tree`: `\GraphDefineTree`, `\GraphSolveTree`, `\GraphDrawTree` — Cây khung nhỏ nhất, mã Prüfer, Euler/Hamilton và tô màu.
 - `Lattice`: `\GraphDefineLattice`, `\GraphSolveLattice`, `\GraphDrawLattice` — Đa giác trên lưới nguyên: định lý Pick, đa thức Ehrhart, định lý Minkowski.
+- `Hull`: `\GraphDefineHull`, `\GraphSolveHull`, `\GraphDrawHull` — Bao lồi của tập điểm, đường kính, bề rộng và đường tròn nhỏ nhất.
 - `Farey`: `\GraphDefineFarey`, `\GraphSolveFarey` — Dãy Farey, cây Stern–Brocot và bài toán đồng xu Frobenius.
 
 ## Tài liệu

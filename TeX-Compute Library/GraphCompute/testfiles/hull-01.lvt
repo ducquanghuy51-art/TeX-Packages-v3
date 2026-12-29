@@ -1,0 +1,39 @@
+% T1: Hull; messages raised here: bad-input
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage{fastgraph}
+\GraphSetup{ locale = en }
+\begin{document}
+\START
+\TEST{hull-fields}{
+  \GraphDefineHull{ id = s1, points = {(0,0), (4,0), (4,3), (1,1), (0,3)} }
+  \GraphSolveHull{ id = s1 }
+  \TYPE{vertices=\GraphVal{s1.vertices}}
+  \TYPE{area=\GraphVal{s1.area}}
+  \TYPE{perimeter=\GraphVal{s1.perimeter}}
+  \TYPE{diameter=\GraphVal{s1.diameter}}
+  \TYPE{width=\GraphVal{s1.width}}
+  \TYPE{enclosing-circle=\GraphVal{s1.enclosing-circle}}
+  \TYPE{diameter-pair=\GraphVal{s1.diameter-pair}}
+  \TYPE{antipodal-pairs=\GraphVal{s1.antipodal-pairs}}
+  \TYPE{jung-bound=\GraphVal{s1.jung-bound}}
+  \TYPE{reuleaux-area=\GraphVal{s1.reuleaux-area}}
+  \TYPE{reuleaux-perimeter=\GraphVal{s1.reuleaux-perimeter}}
+  \TYPE{lune=\GraphVal{s1.lune}}
+  \TYPE{steps=\GraphVal{s1.steps}}
+  \GraphSolveHull{ id = s2, points = {(1/2,0), (3,1/3), (2,5/2), (1,1), (-1,4)}, method = graham }
+  \GraphShow{ id = s2 }
+  \GraphSolveHull{ id = s3, points = {(0,0), (6,0), (3,1), (3,1/2)}, method = jarvis }
+  \GraphShow{ id = s3 }
+}
+\TEST{hull-errors}{
+  \GraphSetup{ on-error = warning }
+  \GraphSolveHull{ id = e1, points = {(0,0), (1,1), (2,2)} }
+  \GraphSolveHull{ id = e2, points = {(0,0), (a,1), (2,2)} }
+  \GraphSolveHull{ id = e3, points = {(0,0), (1,1,1), (2,2)} }
+}
+\END

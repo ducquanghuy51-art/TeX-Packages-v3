@@ -5,7 +5,7 @@
 \GraphSetup{on-error=warning, locale=vi}
 
 \begin{document}
-\AuditHeader{03 · GraphCompute (\texttt{fastgraph}, prefix \texttt{Graph})}{Kiểm tra đủ 5 đối tượng (\texttt{Graph}, \texttt{Path}, \texttt{Tree}, \texttt{Lattice}, \texttt{Farey}), 10 lệnh chung và 4 lệnh vẽ.}
+\AuditHeader{03 · GraphCompute (\texttt{fastgraph}, prefix \texttt{Graph})}{Kiểm tra đủ 6 đối tượng (\texttt{Graph}, \texttt{Path}, \texttt{Tree}, \texttt{Lattice}, \texttt{Hull}, \texttt{Farey}), 12 lệnh chung và 5 lệnh vẽ.}
 
 \GraphDefineGraph{id=g1, vertices={A, B, C, D, E, F}, edges={A-B:4, B-C:2, C-D:5, D-E:1, E-F:3, A-C:7, B-D:8, D-F:6}}
 \GraphSolveGraph{id=g1}
@@ -26,6 +26,11 @@
 \GraphSolveLattice{id=l1}
 \GraphSolveLattice{id=l2, points={(0,0), (5,0), (3,4)}}
 \GraphSolveLattice{id=l3, points={(-2,-1), (3,-1), (4,2), (0,3), (-3,1)}}
+
+\GraphDefineHull{id=h1, points={(0,0), (4,0), (4,3), (1,1), (0,3)}}
+\GraphSolveHull{id=h1}
+\GraphSolveHull{id=h2, points={(0,0), (6,0), (3,1)}, method=graham}
+\GraphSolveHull{id=h3, points={(1/2,0), (3,1/3), (2,5/2), (-1,4)}, method=jarvis}
 
 \GraphDefineFarey{id=y1, order=5}
 \GraphSolveFarey{id=y1}
@@ -49,6 +54,8 @@
 \AuditCheck{fastgraph}{Lattice}{6-pts}{area}{\GraphPrint{from=l1.area}}{\GraphVal{l1.area}}{NONEMPTY:area}
 \AuditCheck{fastgraph}{Lattice}{6-pts}{interior}{\GraphPrint{from=l1.interior}}{\GraphVal{l1.interior}}{NONEMPTY:interior}
 \AuditCheck{fastgraph}{Lattice}{6-pts}{boundary}{\GraphPrint{from=l1.boundary}}{\GraphVal{l1.boundary}}{NONEMPTY:boundary}
+\AuditCheck{fastgraph}{Hull}{rect}{area}{\GraphPrint{from=h1.area}}{\GraphVal{h1.area}}{12}
+\AuditCheck{fastgraph}{Hull}{rect}{diameter}{\GraphPrint{from=h1.diameter}}{\GraphVal{h1.diameter}}{5}
 \AuditCheck{fastgraph}{Farey}{order-5}{count}{\GraphPrint{from=y1.count}}{\GraphVal{y1.count}}{11}
 \AuditCheck{fastgraph}{Farey}{coins}{frobenius}{\GraphPrint{from=y2.frobenius}}{\GraphVal{y2.frobenius}}{43}
 \AuditTableEnd
@@ -79,6 +86,10 @@
   {$K_4$ đầy đủ có trọng số}{\GraphDrawTree{id=t2}}
   {Đồ thị 2 tam giác}{\GraphDrawTree{id=t3}}
 
+\AuditDrawTriplet{GraphDrawHull}
+  {Hình chữ nhật và một điểm trong}{\GraphDrawHull{id=h1, show=diameter}}
+  {Tam giác tù}{\GraphDrawHull{id=h2, show=circle}}
+  {Tọa độ hữu tỉ}{\GraphDrawHull{id=h3}}
 \AuditDrawTriplet{GraphDrawLattice}
   {Bao lồi 6 điểm}{\GraphDrawLattice{id=l1}}
   {Tam giác (0,0)-(5,0)-(3,4)}{\GraphDrawLattice{id=l2}}

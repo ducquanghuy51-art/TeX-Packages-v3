@@ -38,6 +38,7 @@ Biên dịch bằng `lualatex`. Tệp `.sty` lấy ở https://ducquanghuy51-art
 - **Path**: Đường đi ngắn nhất giữa hai đỉnh, kèm luồng cực đại; đường tìm được tô nổi trên hình.
 - **Tree**: Cây khung nhỏ nhất, chu trình Euler, Hamilton và số màu của đồ thị.
 - **Lattice**: Đa giác có đỉnh nguyên: diện tích, điểm nguyên bên trong và trên biên (định lý Pick), đa thức Ehrhart.
+- **Hull**: Bao lồi của một tập điểm, kèm chu vi, diện tích, hai điểm xa nhất, bề rộng và đường tròn nhỏ nhất chứa mọi điểm.
 - **Farey**: Dãy Farey, các tầng đầu của cây Stern–Brocot, và số tiền lớn nhất không trả được bằng hai hay nhiều loại đồng xu.
 
 ## 4. Từng đối tượng
@@ -119,6 +120,25 @@ Có $I = \GraphPrint{from=l.interior}$ điểm trong, $B = \GraphPrint{from=l.bo
 $S = I + \frac{B}{2} - 1 = \GraphPrint{from=l.area}$.
 
 \begin{center}\GraphDrawLattice{id=l}\end{center}
+```
+
+### Hull: Bao lồi của tập điểm, đường kính, bề rộng và đường tròn nhỏ nhất chứa các điểm
+
+Lệnh: `\GraphSolveHull`, `\GraphDrawHull`.
+
+- `points` **bắt buộc**: các điểm có tọa độ hữu tỉ, thứ tự tùy ý; ví dụ `points={(0,0), (5,1), (6,4), (3,2), (2,5), (4,3), (1,2)}`
+- `method`: Phương pháp giải (theo đối tượng) (một trong `monotone-chain`, `graham`, `jarvis`); ví dụ `method=auto`
+- `show`: phần vẽ thêm: diameter là đường kính, circle là đường tròn nhỏ nhất; ví dụ `show={diameter, circle}`
+
+Kết quả: `vertices`, `area`, `perimeter`, `diameter`, `width`, `enclosing-circle`, `diameter-pair`, `antipodal-pairs`, `jung-bound`, `reuleaux-area`, `reuleaux-perimeter`, `lune`, `steps`.
+
+Ví dụ: Hai điểm xa nhất và đường tròn nhỏ nhất
+
+```latex
+\GraphSolveHull{id=h, points={(0,0), (5,1), (6,4), (3,2), (2,5), (4,3), (1,2)}}
+Diện tích $\GraphPrint{from=h.area}$, đường kính $\GraphPrint{from=h.diameter}$.
+
+\begin{center}\GraphDrawHull{id=h, show={diameter, circle}}\end{center}
 ```
 
 ### Farey: Dãy Farey, cây Stern–Brocot và bài toán đồng xu Frobenius

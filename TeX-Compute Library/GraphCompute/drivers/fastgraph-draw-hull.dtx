@@ -1,0 +1,129 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a convex hull}
+%
+% \cs{GraphDrawHull} draws the points and their hull. With |show| it adds
+% the |diameter| and the smallest |circle| round the points.
+%
+% \begin{function}{\fastgraph_hull_draw:}
+%   \begin{syntax}
+%     \cs{fastgraph_hull_draw:}
+%   \end{syntax}
+%   Called inside a read-only transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a convex hull}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\tl_new:N \l_@@_hd_tl
+\seq_new:N \l_@@_hd_show_seq
+\cs_new_protected:Npn \fastgraph_hull_draw:
+  {
+    \tc_key_get:nN { show } \l_@@_hd_tl
+    \seq_set_from_clist:NV \l_@@_hd_show_seq \l_@@_hd_tl
+    \seq_map_inline:Nn \l_@@_hd_show_seq
+      {
+        \clist_if_in:nnF { none , diameter , circle } {##1}
+          {
+            \tc_object_fail:nnnnn { tccore } { bad-choice } { show }
+              {##1} { none , ~ diameter , ~ circle }
+          }
+      }
+    \clist_map_inline:nn { xa , ya }
+      { \fp_set:cn { l_@@_ld_ ##1 _fp } { inf } }
+    \clist_map_inline:nn { xb , yb }
+      { \fp_set:cn { l_@@_ld_ ##1 _fp } { -inf } }
+    \@@_hd_points:n { points }
+    \seq_map_inline:Nn \l_@@_ld_seq { \@@_ld_fit:nn ##1 }
+    \seq_if_in:NnT \l_@@_hd_show_seq { circle }
+      { \use:e { \@@_hd_fit:nnn \tc_object_item:n { _circle } } }
+    \@@_hd_room:
+    \@@_hd_draw:
+    \tc_draw_end:
+  }
+\cs_new_protected:Npn \@@_hd_fit:nnn #1#2#3
+  {
+    \use:e
+      {
+        \@@_ld_fit:nn { \fp_eval:n { #1 - #3 } } { \fp_eval:n { #2 - #3 } }
+        \@@_ld_fit:nn { \fp_eval:n { #1 + #3 } } { \fp_eval:n { #2 + #3 } }
+      }
+  }
+% A margin of one twelfth. The window is never higher than wide.
+\cs_new_protected:Npn \@@_hd_room:
+  {
+    \fp_set:Nn \l_@@_ld_gap_fp
+      {
+        max ( \l_@@_ld_xb_fp - \l_@@_ld_xa_fp ,
+          \l_@@_ld_yb_fp - \l_@@_ld_ya_fp ) / 12
+      }
+    \clist_map_inline:nn { xa , ya }
+      { \fp_sub:cn { l_@@_ld_ ##1 _fp } { \l_@@_ld_gap_fp } }
+    \clist_map_inline:nn { xb , yb }
+      { \fp_add:cn { l_@@_ld_ ##1 _fp } { \l_@@_ld_gap_fp } }
+    \fp_set:Nn \l_@@_ld_gap_fp
+      {
+        max ( 0 , ( \l_@@_ld_yb_fp - \l_@@_ld_ya_fp
+          - \l_@@_ld_xb_fp + \l_@@_ld_xa_fp ) / 2 )
+      }
+    \tc_draw_begin:e
+      {
+        \fp_eval:n { \l_@@_ld_xa_fp - \l_@@_ld_gap_fp } ,
+        \fp_eval:n { \l_@@_ld_xb_fp + \l_@@_ld_gap_fp } ,
+        \fp_use:N \l_@@_ld_ya_fp , \fp_use:N \l_@@_ld_yb_fp
+      }
+  }
+\cs_new_protected:Npn \@@_hd_draw:
+  {
+    \@@_hd_points:n { vertices }
+    \tl_clear:N \l_@@_ld_tl
+    \seq_map_inline:Nn \l_@@_ld_seq { \@@_ld_corner:nn ##1 }
+    \tc_draw_polygon:ne { plot.region } { \l_@@_ld_tl }
+    \tc_draw_axes:n { xy }
+    \seq_if_in:NnT \l_@@_hd_show_seq { circle }
+      { \use:e { \@@_hd_circle:nnn \tc_object_item:n { _circle } } }
+    \tc_draw_polygon:ne { curve } { \l_@@_ld_tl }
+    \seq_if_in:NnT \l_@@_hd_show_seq { diameter }
+      {
+        \@@_hd_points:n { diameter-pair }
+        \tl_clear:N \l_@@_ld_tl
+        \seq_map_inline:Nn \l_@@_ld_seq { \@@_ld_corner:nn ##1 }
+        \tc_draw_path:ne { plot.asymptote } { \l_@@_ld_tl }
+      }
+    \@@_hd_points:n { points }
+    \seq_map_inline:Nn \l_@@_ld_seq { \@@_ld_dot:nnn { point } ##1 }
+  }
+\cs_new_protected:Npn \@@_hd_circle:nnn #1#2#3
+  { \tc_draw_circle:nnn { plot.asymptote } { ( #1 , #2 ) } {#3} }
+% The points of a field, as decimals.
+\cs_new_protected:Npn \@@_hd_points:n #1
+  {
+    \seq_clear:N \l_@@_ld_seq
+    \tc_item_list_text:eN { \tc_object_item:n {#1} } \l_@@_g_item_seq
+    \seq_map_inline:Nn \l_@@_g_item_seq
+      {
+        \regex_extract_once:nnNT { \A \( (.*) , (.*) \) \Z } {##1}
+          \l_@@_g_mt_seq
+          {
+            \seq_put_right:Ne \l_@@_ld_seq
+              { { \@@_hd_number:n { 2 } } { \@@_hd_number:n { 3 } } }
+          }
+      }
+  }
+\cs_generate_variant:Nn \tc_item_list_text:nN { e }
+\cs_new:Npn \@@_hd_number:n #1
+  { \fp_eval:n { \seq_item:Nn \l_@@_g_mt_seq {#1} } }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}
