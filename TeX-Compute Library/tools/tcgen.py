@@ -63,7 +63,7 @@ def object_forms(spec):
 
 def own_keys(spec):
     """Khóa mà đối tượng tự kiểm giá trị: khóa chọn kiểu, khóa có giá trị riêng, khóa ghi ở `own`."""
-    return [*([spec["by"]] if spec.get("by") else []), *spec.get("choices", {}), *spec.get("own", [])]
+    return list(dict.fromkeys([*([spec["by"]] if spec.get("by") else []), *spec.get("choices", {}), *spec.get("own", [])]))
 
 
 def example_pairs(spec, keys):

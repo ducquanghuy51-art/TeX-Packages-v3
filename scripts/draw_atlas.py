@@ -228,7 +228,8 @@ def check(s, t):
         out = s[3] - sum(s[2].values())
         return check(("nums", [float(v) for v in [*s[2].values(), out] if v]), t)
     if k == "tree":
-        return "" if len(t.edges) == len(s[1]) + len(s[2]) else f"cây có {len(t.edges)} nhánh, cần {len(s[1]) + len(s[2])}"
+        got, need = sum(role == "tree.edge" for _, role, _ in t.sig), len(s[1]) + len(s[2])
+        return "" if got == need else f"cây có {got} nhánh, cần {need}"
     if k == "kmap":
         n = sum(x == "1" for x in texts)
         return "" if n == len(s[2]) else f"bảng có {n} ô mang số 1, cần {len(s[2])}"
