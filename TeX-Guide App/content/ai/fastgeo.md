@@ -38,8 +38,9 @@ Diện tích $S = \GeoPrint{from=T.area}$, bán kính $R \approx \GeoPrint{from=
 \end{center}
 ```
 
-- Tùy chọn của `TCFigure`: `axes`, `grid`, `ticks=1`, `axis-labels={$x$, $y$}`, `title={...}`, `legend={w: đường tròn, T: tam giác}`, `figure-width=8cm`, `figure-height=6cm`, `window={xmin, xmax, ymin, ymax}`, `file=tên` (ghi mã TikZ ra tệp).
-- Khóa của lệnh `Draw`: `labels` (hoặc `labels={A, B, C}` để tự đặt chữ, `labels=false` để tắt), `label-position=above left`, `fill`, `extent=line|segment|ray|vector` cho `Line`, `camera=isometric|cabinet|cavalier` hoặc `camera={30, 20}` cho hình không gian.
+- Tùy chọn của `TCFigure`: `axes`, `grid` (hoặc `grid={1, 0.5}`: bước chính, bước phụ), `ticks=1` (hoặc `ticks={pi/2, 1}`: bước trên Ox ghi theo π, bước trên Oy), `axis-labels={$x$, $y$}`, `title={...}`, `legend={w: đường tròn, T: tam giác}`, `figure-width=8cm`, `figure-height=6cm`, `window={xmin, xmax, ymin, ymax}`, `file=tên` (ghi mã TikZ ra tệp).
+- Khóa của lệnh `Draw`: `labels` (hoặc `labels={A, B, C}` để tự đặt chữ, `labels=false` để tắt), `label-position=above left`, `fill`, `extent=line|segment|ray|vector` cho `Line`, `camera=isometric|cabinet|cavalier|perspective` hoặc `camera={30, 20}` cho hình không gian; `camera={30, 20, 12}` là phối cảnh, mắt cách 12.
 - Trong `TCFigure`, mỗi điểm đã khai cũng là tọa độ TikZ cùng tên, nên thêm được nét riêng: `\draw[dashed] (A) -- (H);`.
-- Hình không gian: cạnh khuất tự vẽ nét đứt.
+- Khóa `show` chọn các phần vẽ thêm, `show=none` là không vẽ phần nào: `Conic` có `axes, center, foci, vertices, directrices, asymptotes`; `Circle` có `center, radius, points`; `Sphere` có `center, radius, equator`; `Polygon` có `vertices, centroid`; nón và trụ có `axis, radius`; `Locus` có `direction`. Ví dụ `\GeoDrawConic{id=e, show={axes, foci}}`.
+- Hình không gian: cạnh khuất tự vẽ nét đứt; `highlight={SAB, ABCD}` làm nổi các mặt; `axes` của `TCFigure` vẽ ba trục Ox, Oy, Oz.
 

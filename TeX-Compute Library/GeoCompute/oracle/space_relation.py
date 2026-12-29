@@ -68,7 +68,7 @@ def _check(k):
         if kinds != "PS":
             raise Fail("bad-input")
         d = gap(*items) - items[1][2][1]
-        return d, k.get("strict") != "true" or d < -1e-6
+        return max(0, d), k.get("strict") != "true" or d < -1e-6
     if kinds not in ("LS", "ES", "SS"):
         raise Fail("bad-input")
     d, t = gap(*items), items[1][2][1]

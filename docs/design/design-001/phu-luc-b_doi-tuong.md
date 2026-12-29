@@ -2,7 +2,7 @@
 
 Sinh từ `doi-tuong.toml`, `khoa.tsv`, `khoa-ve.tsv` bằng `kiem.py`.
 
-79 đối tượng, 341 kiểu nhập, 316 khóa nhập, 36 khóa vẽ, 809 trường.
+79 đối tượng, 342 kiểu nhập, 317 khóa nhập, 36 khóa vẽ, 813 trường.
 
 ## `fastgeo`
 
@@ -29,6 +29,7 @@ Sinh từ `doi-tuong.toml`, `khoa.tsv`, `khoa-ve.tsv` bằng `kiem.py`.
 | harmonic | `harmonic-of` |  |
 | pole | `circle`, `pole-of` |  |
 | similarity-center | `similarity-of` | `side` |
+| limit-point | `limit-of` | `index` |
 | arc-midpoint | `arc-midpoint-of`, `circle` | `avoids-point`, `index` |
 | random | `random-on` | `count`, `domain`, `seed` |
 | random-in | `random-in` | `count`, `seed` |
@@ -194,9 +195,9 @@ Khối trong không gian. Khóa `kind` chọn kiểu nhập.
 | tetrahedron | `points` |  |
 | box | `sizes` | `at` |
 | pyramid | `apex`, `base` |  |
-| prism | `base`, `height` |  |
-| cone | `center`, `height`, `radius` |  |
-| cylinder | `center`, `height`, `radius` |  |
+| prism | `base` | `height`, `vector` |
+| cone | `center`, `height`, `radius` | `direction` |
+| cylinder | `center`, `height`, `radius` | `direction` |
 | polyhedron | `faces` |  |
 
 - Trường: `volume`, `surface-area`, `lateral-area`, `center`, `radius`
@@ -215,7 +216,7 @@ Phép biến hình của điểm, đường, đường tròn, mặt cầu, đa g
 | point-reflection | `center`, `object` |  |
 | glide-reflection | `axis`, `object`, `vector` |  |
 | homothety | `center`, `object`, `ratio` |  |
-| spiral | `angle`, `center`, `object`, `ratio` |  |
+| spiral | `angle`, `center`, `object`, `ratio` | `axis` |
 | inversion | `circle`, `object` |  |
 | between | `from-object`, `to-object` |  |
 
@@ -300,8 +301,8 @@ Dấu trên hình: góc, góc vuông, đoạn bằng nhau, song song, độ dài
 | trace | `domain`, `point`, `var` | `is-cycle`, `steps` |
 | optimize | `domain`, `goal`, `measure`, `var` | `steps` |
 
-- `goal`: `max`, `min`
-- Trường: `points`, `value`, `at`
+- `goal`: `max`, `min`, `both`
+- Trường: `points`, `value`, `at`, `max`, `min`, `max-at`, `min-at`
 
 ## `fastfunc`
 
@@ -1349,6 +1350,7 @@ Giải tam giác từ cạnh và góc.
 | `lambda` | rat | Tham số của phân phối Poisson |
 | `left` | obj | Vế hoặc đối tượng bên trái |
 | `length` | real | Độ dài đoạn cần dựng |
+| `limit-of` | list<object> | Hai đường tròn không cắt nhau; kết quả là điểm giới hạn của chùm |
 | `line` | obj<Line> | Đường thẳng cần xét |
 | `linear` | expr | Phép biến đổi a*x + b |
 | `lines` | list<obj<Line>> | Các đường thẳng cho trước |
@@ -1536,15 +1538,15 @@ Giải tam giác từ cạnh và góc.
 | `window` | khung | Khung nhìn: {xmin, xmax, ymin, ymax}; không ghi thì tự tính |
 | `figure-width` | khung | Bề rộng hình |
 | `figure-height` | khung | Chiều cao hình |
-| `grid` | khung | Lưới: tắt, bật, hoặc bước lưới |
+| `grid` | khung | Lưới: tắt, bật, một bước, hoặc {bước chính, bước phụ} |
 | `axes` | khung | Có vẽ trục hay không |
-| `ticks` | khung | Bước chia vạch |
+| `ticks` | khung | Bước chia vạch, chung hoặc riêng từng trục; bước như pi/2 thì ghi số theo π |
 | `axis-labels` | khung | Tên hai trục |
 | `title` | khung | Tiêu đề |
 | `legend` | khung | Chú giải |
 | `labels` | đối tượng | Nhãn: tắt, tự động, hoặc danh sách chữ |
 | `show` | đối tượng | Các phần vẽ thêm; danh sách riêng của từng đối tượng |
-| `highlight` | đối tượng | Các phần được làm nổi |
+| `highlight` | đối tượng | Các phần được làm nổi; với khối là các mặt, viết bằng tên đỉnh |
 | `fill` | đối tượng | Có tô phần trong hay không |
 | `show-values` | đối tượng | Ghi số lên hình |
 | `draw-step` | đối tượng | Vẽ tới bước thứ mấy; all là mọi bước, dùng với overlay của beamer |
@@ -1566,6 +1568,6 @@ Giải tam giác từ cạnh và góc.
 | `overlay` | đối tượng | Các tập vẽ chồng |
 | `param-values` | đối tượng | Các giá trị tham số để vẽ họ đường |
 | `with` | đối tượng | Các đối tượng vẽ cùng, xếp chồng hoặc so sánh |
-| `camera` | khung | Góc nhìn không gian: phép chiếu, hướng nhìn, tỉ lệ |
+| `camera` | khung | Góc nhìn không gian: phép chiếu song song hoặc phối cảnh, hướng nhìn, khoảng cách tới mắt |
 | `padding` | khung | Lề quanh các đối tượng khi tự tính khung |
 | `focus` | khung | Chỉ các đối tượng này quyết định khung; phần khác bị cắt |

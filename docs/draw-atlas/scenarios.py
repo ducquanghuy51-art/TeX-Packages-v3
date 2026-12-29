@@ -184,6 +184,20 @@ SC["fastgeo", "Geo", "Locus"] = [
      r"\GeoSolvePoint{id=%ID%a, coords={(6, 0)}}\GeoDefinePoint{id=%ID%m, coords={(4cos(t), 4sin(t))}}\GeoDefinePoint{id=%ID%i, midpoint-of={%ID%a, %ID%m}}"),
     ("Hypebol (t; 1/t), đứt ở t = 0", "point={(t, 1/t)}, var=t, domain={[-3, 3]}, steps=60", [F("1/x", -3, -.3), F("1/x", .3, 3), AX]),
     ("Diện tích t(6 - t) lớn nhất bằng 9 tại t = 3", "measure={t*(6 - t)}, var=t, domain={[0, 6]}, goal=max", [F("x*(6-x)", 0, 6), P(3, 9), AX])]
+def _helix(t): return _s3(2 * cos(t), 2 * sin(t), t / pi)
+SC["fastgeo", "Geo", "Locus"] += [
+    ("Đường xoắn ốc (2cos t; 2sin t; t/pi)", "point={(2cos(t), 2sin(t), t/pi)}, var=t, domain={[0, 4pi]}, steps=72", [P(*_helix(0)), P(*_helix(4 * pi)), PF("-cos(t)+sin(t)*sqrt(3)", "-.3*(cos(t)*sqrt(3)+sin(t))+t/pi*sqrt(.91)", 0, 4 * pi)])]
+SC["fastgeo", "Geo", "Conic"] += [
+    ("Elip bán trục 5 và 3 cùng tiêu điểm, đường chuẩn x = ±25/4", "eq={x^2/25 + y^2/9 = 1}", [PF("5*cos(t)", "3*sin(t)"), P(-4, 0), P(4, 0), S((-6.25, -2), (-6.25, 2)), S((6.25, -2), (6.25, 2)), AX], "show={axes, foci, directrices}")]
+SC["fastgeo", "Geo", "Circle"] += [
+    ("Giao của x^2+y^2+z^2 = 25 và z = 3: tâm (0;0;3), bán kính 4", "meet={x^2 + y^2 + z^2 = 25, z = 3}", [PF("4*(-cos(t)+sin(t)*sqrt(3))/2", "-1.2*(cos(t)*sqrt(3)+sin(t))/2+3*sqrt(.91)")])]
+SC["fastgeo", "Geo", "Solid"] += [
+    ("Tứ diện, làm nổi mặt SBC", "kind=tetrahedron, points={S = (0, 0, 4), A = (0, 0, 0), B = (4, 0, 0), C = (0, 4, 0)}", _e3(((0, 0, 4), (4, 0, 0)), ((0, 0, 4), (0, 4, 0)), ((4, 0, 0), (0, 4, 0))) + [ROLE("region.highlight"), T("S")], "highlight=SBC"),
+    ("Lăng trụ xiên, cạnh bên (1;1;4)", "kind=prism, base={(0, 0, 0), (3, 0, 0), (0, 3, 0)}, vector={(1, 1, 4)}", _e3(((3, 0, 0), (4, 1, 4)), ((0, 3, 0), (1, 4, 4)), ((4, 1, 4), (1, 4, 4))))]
+SC["fastgeo", "Geo", "Transform"] += [
+    ("Đối xứng trượt (1;2;3) qua z = 0, vectơ (1;2;0)", "kind=glide-reflection, object={(1, 2, 3)}, axis={z = 0}, vector={(1, 2, 0)}", [P(*_s3(1, 2, 3)), P(*_s3(2, 4, -3))])]
+SC["fastgeo", "Geo", "Point"] += [
+    ("Giao thứ hai của x^2+4y^2 = 16 và x^2-y^2 = 1: (-2; 1,732)", "meet={x^2 + 4y^2 = 16, x^2 - y^2 = 1}, index=2", [P(-2, 3**.5), AX])]
 def _named(obj, like, opts, lead="", **points):
     """Thêm bản gọi theo tên của kịch bản viết thẳng giá trị có chú thích bắt đầu bằng like: khai điểm trước, hình chuẩn giữ nguyên."""
     rows = SC["fastgeo", "Geo", obj]

@@ -101,7 +101,7 @@ Lệnh: `\LPSolveRegion`, `\LPDrawRegion`.
 - `points`: các điểm muốn thử có thuộc miền không; ví dụ `points={(1,1), (4,3)}`
 - `window`: Khung cửa sổ vẽ {xmin, xmax, ymin, ymax}; ví dụ `window={-5, 5, -5, 5}`
 - `step`: Số bước hiển thị khi vẽ từng bất phương trình; ví dụ `step=2`
-- `show`: Chế độ hiển thị khi vẽ miền nghiệm (một trong `region`, `step`, `lattice`); ví dụ `show=lattice`
+- `show`: Các phần vẽ thêm, thay cho phần mặc định của đối tượng; none thì không vẽ phần nào (một trong `region`, `step`, `lattice`); ví dụ `show=lattice`
 - `show-projections`: Vẽ nét đứt chiếu đỉnh xuống trục tọa độ; ví dụ `show-projections=true`
 - `beamer`: Bọc từng bước vẽ trong overlay beamer (only<k>); ví dụ `beamer=true`
 

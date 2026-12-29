@@ -7,7 +7,7 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 
 | Nhóm | Đã có | Chưa có |
 | :--- | :--- | :--- |
-| Kiểu nhập (21/21) | `coords`, `polar`, `cylindrical`, `spherical`, `midpoint`, `centroid`, `divide`, `parallelogram`, `foot`, `intersection`, `on-object`, `weights`, `triangle-point`, `conjugate`, `harmonic`, `pole`, `similarity-center`, `arc-midpoint`, `random`, `random-in`, `random-box` | không |
+| Kiểu nhập (22/22) | `coords`, `polar`, `cylindrical`, `spherical`, `midpoint`, `centroid`, `divide`, `parallelogram`, `foot`, `intersection`, `on-object`, `weights`, `triangle-point`, `conjugate`, `harmonic`, `pole`, `similarity-center`, `limit-point`, `arc-midpoint`, `random`, `random-in`, `random-box` | không |
 | Trường kết quả (6/6) | `x`, `y`, `z`, `coords`, `barycentric`, `trilinear` | không |
 | Giá trị của within (3/3) | `line`, `ray`, `segment` | không |
 | Giá trị của system (2/2) | `barycentric`, `trilinear` | không |
@@ -31,7 +31,7 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 
 | Nhóm | Đã có | Chưa có |
 | :--- | :--- | :--- |
-| Kiểu nhập (10/11) | `center-radius`, `center-through`, `points`, `diameter`, `equation`, `triangle-circle`, `tangent`, `apollonius`, `coaxial`, `orthogonal` | `section` |
+| Kiểu nhập (11/11) | `center-radius`, `center-through`, `points`, `diameter`, `equation`, `section`, `triangle-circle`, `tangent`, `apollonius`, `coaxial`, `orthogonal` | không |
 | Trường kết quả (6/6) | `center`, `radius`, `area`, `circumference`, `eq`, `contacts` | không |
 | Giá trị của which (20/20) | `incircle`, `circumcircle`, `nine-point`, `excircle-a`, `excircle-b`, `excircle-c`, `mixtilinear-a`, `mixtilinear-b`, `mixtilinear-c`, `ex-mixtilinear-a`, `ex-mixtilinear-b`, `ex-mixtilinear-c`, `hagge`, `terquem`, `spieker`, `brocard`, `taylor`, `apollonius-a`, `apollonius-b`, `apollonius-c` | không |
 | Giá trị của contact (4/4) | `external`, `internal`, `soddy-outer`, `soddy-inner` | không |
@@ -57,8 +57,8 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | Nhóm | Đã có | Chưa có |
 | :--- | :--- | :--- |
 | Kiểu nhập (3/3) | `points`, `sides`, `derived` | không |
-| Trường kết quả (47/48) | `vertices`, `area`, `perimeter`, `semiperimeter`, `sides`, `angles`, `circumradius`, `inradius`, `exradii`, `centroid`, `circumcenter`, `incenter`, `orthocenter`, `excenter-a`, `excenter-b`, `excenter-c`, `nine-point`, `nagel`, `gergonne`, `symmedian`, `spieker`, `mittenpunkt`, `bevan`, `de-longchamps`, `feuerbach`, `feuerbach-points`, `fermat-1`, `fermat-2`, `isodynamic-1`, `isodynamic-2`, `brocard-1`, `brocard-2`, `brocard-center`, `brocard-midpoint`, `schiffler`, `kosnita`, `taylor`, `musselman`, `soddy-inner`, `soddy-outer`, `apollonius-centers`, `contacts`, `midpoints`, `altitude-feet`, `bisector-feet`, `symmedian-feet`, `euler-points` | `johnson` |
-| Giá trị của which (18/19) | `medial`, `orthic`, `intouch`, `extouch`, `tangential`, `euler`, `polar`, `anticomplementary`, `cevian`, `pedal`, `antipedal`, `morley`, `excentral`, `symmedian`, `macbeath`, `napoleon-outer`, `napoleon-inner`, `johnson` | `cevian-nest` |
+| Trường kết quả (48/48) | `vertices`, `area`, `perimeter`, `semiperimeter`, `sides`, `angles`, `circumradius`, `inradius`, `exradii`, `centroid`, `circumcenter`, `incenter`, `orthocenter`, `excenter-a`, `excenter-b`, `excenter-c`, `nine-point`, `nagel`, `gergonne`, `symmedian`, `spieker`, `mittenpunkt`, `bevan`, `de-longchamps`, `feuerbach`, `feuerbach-points`, `fermat-1`, `fermat-2`, `isodynamic-1`, `isodynamic-2`, `brocard-1`, `brocard-2`, `brocard-center`, `brocard-midpoint`, `schiffler`, `kosnita`, `taylor`, `johnson`, `musselman`, `soddy-inner`, `soddy-outer`, `apollonius-centers`, `contacts`, `midpoints`, `altitude-feet`, `bisector-feet`, `symmedian-feet`, `euler-points` | không |
+| Giá trị của which (19/19) | `medial`, `orthic`, `intouch`, `extouch`, `tangential`, `euler`, `polar`, `anticomplementary`, `cevian`, `pedal`, `antipedal`, `cevian-nest`, `morley`, `excentral`, `symmedian`, `macbeath`, `napoleon-outer`, `napoleon-inner`, `johnson` | không |
 
 ## `Geo…Polygon`
 
@@ -81,7 +81,7 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | :--- | :--- | :--- |
 | Kiểu nhập (11/11) | `points`, `lines`, `equation`, `normal`, `directions`, `parallel`, `perpendicular`, `perpendicular-bisector`, `bisector`, `tangent`, `radical-plane` | không |
 | Trường kết quả (5/5) | `a`, `b`, `c`, `d`, `normal` | không |
-| Khóa vẽ (0/1) | không | `label-position` |
+| Khóa vẽ (1/1) | `label-position` | không |
 
 ## `Geo…Solid`
 
@@ -132,5 +132,5 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | Nhóm | Đã có | Chưa có |
 | :--- | :--- | :--- |
 | Kiểu nhập (2/2) | `trace`, `optimize` | không |
-| Trường kết quả (3/3) | `points`, `value`, `at` | không |
-| Giá trị của goal (2/2) | `max`, `min` | không |
+| Trường kết quả (7/7) | `points`, `value`, `at`, `max`, `min`, `max-at`, `min-at` | không |
+| Giá trị của goal (3/3) | `max`, `min`, `both` | không |

@@ -32,6 +32,7 @@ parallelogram-of={A, B, C} | đỉnh D của hình bình hành ABCD
 foot-of=A, onto={B, C} | chân đường vuông góc hạ từ A xuống BC (onto nhận cả tên đường)
 meet={d, e} | giao điểm của hai đường
 meet={d, c}, index=2 | giao điểm thứ hai của đường và đường tròn (xếp theo x tăng dần)
+meet={{x^2/25 + y^2/9 = 1}, {x^2 + y^2 = 16}}, index=4 | giao điểm của hai conic, hoặc conic với đường, đường tròn
 meet={d, c}, nearest-to=A | giao điểm gần A nhất; tương tự farthest-from=A, other-than=A, within=segment
 triangle=T, which=orthocenter | điểm đặc biệt của tam giác T
 triangle=T, which=orthopole, line=d | trực cực của đường d
@@ -39,10 +40,11 @@ weights={1, 2, 3}, triangle=T | tọa độ tỉ cự đối với T; thêm syst
 conjugate-of=M, triangle=T, conjugate=isogonal | điểm liên hợp của M
 harmonic-of={B, C, I} | điểm liên hợp điều hòa của I đối với B, C
 pole-of=d, circle=c | cực của đường d đối với đường tròn c
+limit-of={c, k} | điểm giới hạn của chùm đường tròn sinh bởi hai đường tròn không cắt nhau; index=2 là điểm thứ hai
 similarity-of={c, k}, side=external | tâm vị tự ngoài của hai đường tròn (internal: trong)
 arc-midpoint-of={U, V}, circle=c, avoids-point=W | điểm chính giữa cung UV không chứa W; luôn ghi avoids-point, vì bỏ đi thì có thể ra cung còn lại
 random-on=c, seed=7 | điểm ngẫu nhiên trên đối tượng (seed cố định thì kết quả cố định)
-random-in=T, seed=7 | điểm ngẫu nhiên trong miền
+random-in=T, seed=7 | điểm ngẫu nhiên trong đường tròn, tam giác, đa giác, elip, mặt cầu hoặc khối
 random-box={0, 5, 0, 3}, seed=7 | điểm ngẫu nhiên trong hộp
 ! `which=orthopole` cần thêm `line`; `which=terquem` cần thêm `at` là một điểm.
 
@@ -167,7 +169,8 @@ kind=butterfly, circle=c, midpoint=M, lines={{M, I}, {M, D}} | định lý con b
 
 [Locus]
 point={(3cos(t), 2sin(t))}, var=t, domain={[0, 2pi]}, is-cycle | quỹ tích của điểm phụ thuộc t
-measure={t*(6 - t)}, var=t, domain={[0, 6]}, goal=max | giá trị lớn nhất (min: nhỏ nhất) của một đại lượng
+measure={t*(6 - t)}, var=t, domain={[0, 6]}, goal=max | giá trị lớn nhất của một đại lượng, đọc ở trường value và at; min là nhỏ nhất
+measure={t*(6 - t)}, var=t, domain={[0, 5]}, goal=both | cả hai, đọc ở max, max-at, min, min-at
 
 [= không gian]
 \GeoSolvePoint{id=A, coords={(0, 0, 0)}}
@@ -214,20 +217,28 @@ diameter={A, S} | đường kính AS
 eq={(x - 1)^2 + y^2 + (z + 2)^2 = 9} | theo phương trình
 center=S, tangent-to=Q | tâm S, tiếp xúc mặt phẳng Q
 
+[Circle: không gian]
+meet={m, {z = 1}} | đường tròn giao của mặt cầu với mặt phẳng, hoặc của hai mặt cầu
+
 [Solid]
 kind=pyramid, base={A, B, C, D}, apex=S | hình chóp S.ABCD
 kind=tetrahedron, points={S, A, B, C} | tứ diện
 kind=box, sizes={3, 4, 2} | hộp chữ nhật; thêm at=A để đặt chỗ
 kind=prism, base={A, B, C}, height=4 | lăng trụ đứng
-kind=cone, center=A, radius=2, height=4 | hình nón
+kind=prism, base={A, B, C}, vector={(1, 1, 4)} | lăng trụ xiên, vectơ là cạnh bên
+kind=cone, center=A, radius=2, height=4 | hình nón; thêm direction={(1, 0, 1)} thì trục nghiêng
 kind=cylinder, center=A, radius=2, height=3 | hình trụ
 kind=polyhedron, faces={{A, B, C}, {A, B, S}, {B, C, S}, {C, A, S}} | đa diện lồi theo các mặt
 
 [Transform: không gian]
 kind=plane-reflection, object=A, plane=P | đối xứng qua mặt phẳng
 kind=axis-rotation, object=S, axis={A, B}, angle=90 | quay quanh một trục
+kind=glide-reflection, object=S, axis=Q, vector={(1, 2, 0)} | đối xứng trượt qua mặt phẳng, vectơ song song với mặt phẳng
+kind=spiral, object=S, center=A, axis={(0, 0, 1)}, angle=90, ratio=2 | vị tự quay quanh trục
+kind=inversion, object=S, circle=m | nghịch đảo qua mặt cầu
 
 [Measure: không gian]
 kind=angle, objects={{S, A}, Q} | góc giữa đường và mặt phẳng
 kind=angle, objects={P, Q} | góc giữa hai mặt phẳng
 kind=distance, objects={{S, A}, {B, C}} | khoảng cách hai đường chéo nhau
+kind=distance, objects={m, Q} | khoảng cách tới mặt cầu tính tới mặt, không phải tới tâm

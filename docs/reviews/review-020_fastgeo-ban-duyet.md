@@ -7,9 +7,9 @@
 
 - **Hình:** tập Atlas, các mục `GEO-01` đến `GEO-14`. Bên trái là hình gói vẽ, bên phải là hình vẽ độc lập, dưới là đúng đoạn mã đã chạy.
 - **Cách viết:** mục 2 dưới đây.
-- **Phần chưa có và phần đã đổi nghĩa:** mục 3 và 4.
+- **Phần mới làm thêm và phần đã đổi nghĩa:** mục 3 và 4.
 
-Đã có 346/350 mục so với chuẩn.
+Đã có đủ mọi mục so với chuẩn.
 
 ## 2. Cách viết
 
@@ -62,24 +62,25 @@ Cùng bài, viết thẳng giá trị:
 
 Trên web, mỗi ví dụ có đối tượng làm dữ liệu hiện hai khung mã; CI chạy cả hai và báo lỗi nếu có trường khác nhau. Thêm test `names-01` so hai cách ở mọi loại đối tượng.
 
-## 3. Chưa có
+## 3. Đợt hoàn thiện
 
-Bốn mục trong chuẩn:
+Mọi mục trong chuẩn đã có. Những phần trước đây ghi là giới hạn nay đã làm:
 
-| Đối tượng | Mục | Ghi chú |
-| :--- | :--- | :--- |
-| Circle | `section` | Đường tròn giao của mặt cầu với mặt phẳng |
-| Plane | `label-position` | Tên mặt phẳng tự chọn chỗ |
-| Triangle | trường `johnson` (điểm) | Gói cũ cho kết quả trùng `de-longchamps`. Tam giác Johnson, `which=johnson`, thì đã có |
-| Triangle | `which=cevian-nest` | Gói cũ có tên này nhưng mã y hệt `cevian` |
+| Phần | Nay viết được |
+| :--- | :--- |
+| Giao điểm | `meet` nhận hai conic, conic với đường tròn; `limit-of` cho hai điểm giới hạn của chùm đường tròn |
+| Tam giác | `which=cevian-nest`, điểm `johnson` |
+| Miền | `inside` và `random-in` nhận đa giác, elip, mặt cầu, khối |
+| Biến hình | Ảnh của cung; trong không gian có thêm đối xứng trượt, vị tự quay, nghịch đảo |
+| Khối | Lăng trụ xiên (`vector`), nón và trụ có trục bất kỳ (`direction`) |
+| Đường tròn | `meet={m, P}`: giao của mặt cầu với mặt phẳng, hoặc của hai mặt cầu |
+| Quỹ tích | Quỹ tích trong không gian; `goal=both` cho cả lớn nhất và nhỏ nhất |
+| Khung nhìn | `camera=perspective` hoặc `camera={30, 20, 12}`: phối cảnh |
+| Phần vẽ thêm | `show={axes, foci, directrices}`; `show=none` |
+| Mặt nổi | `highlight={SAB, ABCD}` |
+| `TCFigure` | `axes` vẽ ba trục Oxyz; `ticks={pi/2, 1}` ghi vạch theo π; `grid={1, 0.5}` là lưới hai bước |
 
-Giới hạn khác:
-
-- **Mặt phẳng:** chưa có giao của hai conic, giao của conic với đường tròn; nghịch đảo chưa nhận conic; phép biến hình chưa nhận cung.
-- **Không gian:** chỉ có khối đa diện lồi, nón và trụ đứng. Chưa có đối xứng trượt, vị tự quay, nghịch đảo. `inside` chỉ nhận mặt cầu.
-- **Quỹ tích:** chưa có quỹ tích trong không gian; muốn cả lớn nhất lẫn nhỏ nhất thì phải viết hai lệnh.
-- **Hình:** chưa có phối cảnh hội tụ; vạch chia chưa ghi theo π; hình chung `TCFigure` chưa vẽ ba trục của không gian.
-- **`random-in`:** chỉ nhận đường tròn và tam giác.
+Không nhận, vì kết quả không còn là đối tượng của gói: nghịch đảo của conic và của cung. Lệnh báo lỗi rõ ràng.
 
 ## 4. Khác gói cũ về nghĩa
 
@@ -87,7 +88,7 @@ Giới hạn khác:
 | :--- | :--- | :--- |
 | `musselman` | Tính sai | Ảnh nghịch đảo của điểm Kosnita qua đường tròn ngoại tiếp |
 | `macbeath` | Thực ra là tam giác mixtilinear | Đúng tam giác MacBeath |
-| `poncelet` | Hai điểm giới hạn của hai đường tròn | Điểm Poncelet của bốn điểm; hai điểm giới hạn thì *chưa có* |
+| `poncelet` | Hai điểm giới hạn của hai đường tròn | Điểm Poncelet của bốn điểm; hai điểm giới hạn viết bằng `limit-of` |
 | `feuerbach` của tam giác đều | Lấy tâm nội tiếp | Báo `undefined`, vì hai đường tròn trùng nhau |
 | Hai đường thẳng trùng nhau | – | `parallel` trả về sai |
 | Tọa độ như `1/0` | – | Điểm không tồn tại, không thành số 0 |

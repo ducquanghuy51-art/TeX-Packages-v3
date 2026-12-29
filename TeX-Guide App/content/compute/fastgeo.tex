@@ -110,6 +110,15 @@ Tâm sai $e = \GeoPrint{from=e.eccentricity}$.
 Phương trình chính tắc: $\GeoPrint{from=y.canonical-eq}$. Tiệm cận: $\GeoPrint{from=y.asymptotes}$.
 
 \begin{center}\GeoDrawConic{id=y}\end{center}
+%! Conic: Elip với tiêu điểm và đường chuẩn
+%> Khóa show chọn các phần vẽ thêm; show=none là chỉ vẽ đường cong.
+\GeoSolvePoint{id=I, coords={(0, 0)}}
+\GeoSolveConic{id=e, kind=ellipse, center=I, semi-axes={5, 3}}
+Tiêu điểm: $\GeoPrint{from=e.foci}$. Đường chuẩn: $\GeoPrint{from=e.directrices}$.
+
+\begin{center}\GeoDrawConic{id=e, show={axes, foci, directrices}}\end{center}
+%=
+\GeoSolveConic{id=e, kind=ellipse, center={(0, 0)}, semi-axes={5, 3}}
 %! Conic: Parabol đi qua năm điểm
 \GeoSolvePoint{id=A, coords={(0, 0)}}
 \GeoSolvePoint{id=B, coords={(1, 1)}}
@@ -222,6 +231,35 @@ $\approx \GeoPrint{from=g.value, decimals=1}^\circ$.
 \begin{center}\GeoDrawSolid{id=K}\end{center}
 %=
 \GeoSolveSolid{id=K, kind=pyramid, base={(0, 0, 0), (4, 0, 0), (4, 4, 0), (0, 4, 0)}, apex={(2, 2, 5)}}
+%! Solid: Làm nổi một mặt, nhìn theo phối cảnh
+%> Mặt viết bằng tên các đỉnh. Số thứ ba của camera là khoảng cách từ mắt.
+\GeoSolvePoint{id=S, coords={(0, 0, 4)}}
+\GeoSolvePoint{id=A, coords={(0, 0, 0)}}
+\GeoSolvePoint{id=B, coords={(4, 0, 0)}}
+\GeoSolvePoint{id=C, coords={(0, 4, 0)}}
+\GeoSolveSolid{id=K, kind=tetrahedron, points={S, A, B, C}}
+$V \approx \GeoPrint{from=K.volume, decimals=2}$.
+
+\begin{center}\GeoDrawSolid{id=K, highlight=SBC, camera={30, 20, 14}}\end{center}
+%=
+\GeoSolveSolid{id=K, kind=tetrahedron, points={(0, 0, 4), (0, 0, 0), (4, 0, 0), (0, 4, 0)}}
+%! Circle: Thiết diện của mặt cầu
+\GeoSolvePoint{id=I, coords={(0, 0, 0)}}
+\GeoSolveSphere{id=m, center=I, radius=5}
+\GeoSolvePlane{id=P, eq={z = 3}}
+\GeoSolveCircle{id=c, meet={m, P}}
+Tâm $\GeoPrint{from=c.center}$, bán kính $\GeoPrint{from=c.radius}$.
+
+\begin{center}
+\begin{TCFigure}
+  \GeoDrawSphere{id=m}
+  \GeoDrawCircle{id=c}
+\end{TCFigure}
+\end{center}
+%=
+\GeoSolveSphere{id=m, center={(0, 0, 0)}, radius=5}
+\GeoSolvePlane{id=P, eq={z = 3}}
+\GeoSolveCircle{id=c, meet={x^2 + y^2 + z^2 = 25, z = 3}}
 %! Solid: Hình nón nhìn theo phép chiếu xiên
 \GeoSolvePoint{id=O, coords={(0, 0, 0)}}
 \GeoSolveSolid{id=N, kind=cone, center=O, radius=3, height=4}
@@ -299,6 +337,17 @@ Trung điểm ba đường chéo của tứ giác toàn phần nằm trên $\Geo
 Diện tích lớn nhất $\approx \GeoPrint{from=S.value, decimals=3}$ tại $x \approx \GeoPrint{from=S.at, decimals=3}$.
 %=
 \GeoSolveLocus{id=S, measure={x*(4 - x^2)/2}, var=x, domain={[0.1, 1.9]}, goal=max}
+%! Locus: Lớn nhất và nhỏ nhất trong một lần
+\GeoSolveLocus{id=S, measure={(t - 1)^2 + 4}, var=t, domain={[0, 5]}, goal=both}
+Lớn nhất $\GeoPrint{from=S.max}$ tại $t = \GeoPrint{from=S.max-at}$, nhỏ nhất $\GeoPrint{from=S.min}$ tại $t = \GeoPrint{from=S.min-at}$.
+%! Locus: Đường xoắn ốc trong không gian
+\GeoSolveLocus{id=L, point={(2cos(t), 2sin(t), t/pi)}, var=t, domain={[0, 4pi]}, steps=72}
+
+\begin{center}
+\begin{TCFigure}[axes]
+  \GeoDrawLocus{id=L}
+\end{TCFigure}
+\end{center}
 %# Mark | Dấu vẽ thêm lên hình: góc, góc vuông, đoạn bằng nhau, song song, độ dài, nhãn. Chỉ có lệnh vẽ.
 %! Mark: Tam giác, đường cao và đường tròn ngoại tiếp
 %> Các lệnh vẽ đặt trong TCFigure dùng chung một hệ trục.

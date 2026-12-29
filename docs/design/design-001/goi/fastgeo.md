@@ -1158,7 +1158,7 @@ Dùng ở: `\GeoDefineTheme`.
 | `parallelogram` | `\GeoSolvePoint{parallelogram-of}` |  |
 | `polar` | `\GeoSolvePoint{radius, angle, center}` |  |
 | `pole` | `\GeoSolvePoint{pole-of, circle}` |  |
-| `poncelet` | `\GeoSolveTheorem{kind=poncelet, points}` |  |
+| `poncelet` | `\GeoSolvePoint{limit-of}` |  |
 | `pos` | `\GeoSolvePoint{coords}` |  |
 | `projection` | `\GeoSolvePoint{foot-of, onto}` |  |
 | `radical-center` | `\GeoSolvePoint{meet}` của hai trục đẳng phương |  |
@@ -1560,7 +1560,7 @@ Kiểu nhập, khóa, trường của từng đối tượng: [phụ lục B](..
 
 | Lệnh | Nghĩa | Kiểu nhập | Khóa | Trường | Gói hiện nay |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `\GeoDefinePoint`, `\GeoSolvePoint`, `\GeoDrawPoint` | Điểm trong mặt phẳng hoặc không gian | 21 | 42 | 6 | có, sẽ mở rộng |
+| `\GeoDefinePoint`, `\GeoSolvePoint`, `\GeoDrawPoint` | Điểm trong mặt phẳng hoặc không gian | 22 | 43 | 6 | có, sẽ mở rộng |
 | `\GeoDefineLine`, `\GeoSolveLine`, `\GeoDrawLine` | Đường thẳng, đoạn, tia, vectơ | 17 | 25 | 9 | có, sẽ mở rộng |
 | `\GeoDefineCircle`, `\GeoSolveCircle`, `\GeoDrawCircle` | Đường tròn, trong mặt phẳng hoặc trong không gian | 11 | 18 | 6 | có, sẽ mở rộng |
 | `\GeoDefineSphere`, `\GeoSolveSphere`, `\GeoDrawSphere` | Mặt cầu | 6 | 7 | 5 | **mới** |
@@ -1569,10 +1569,10 @@ Kiểu nhập, khóa, trường của từng đối tượng: [phụ lục B](..
 | `\GeoDefinePolygon`, `\GeoSolvePolygon`, `\GeoDrawPolygon` | Đa giác | 2 | 4 | 6 | có, sẽ mở rộng |
 | `\GeoDefineConic`, `\GeoSolveConic`, `\GeoDrawConic` | Elip, hyperbol, parabol | 6 | 13 | 11 | có, sẽ mở rộng |
 | `\GeoDefinePlane`, `\GeoSolvePlane`, `\GeoDrawPlane` | Mặt phẳng trong không gian | 11 | 13 | 5 | **mới** |
-| `\GeoDefineSolid`, `\GeoSolveSolid`, `\GeoDrawSolid` | Khối trong không gian | 7 | 10 | 5 | có, sẽ mở rộng |
+| `\GeoDefineSolid`, `\GeoSolveSolid`, `\GeoDrawSolid` | Khối trong không gian | 7 | 12 | 5 | có, sẽ mở rộng |
 | `\GeoDefineTransform`, `\GeoSolveTransform`, `\GeoDrawTransform` | Phép biến hình của điểm, đường, đường tròn, mặt cầu, đa giác, conic | 11 | 11 | 5 | có, sẽ mở rộng |
 | `\GeoDefineMeasure`, `\GeoSolveMeasure`, `\GeoDrawMeasure` | Đại lượng giữa các đối tượng | 4 | 4 | 3 | **mới** |
 | `\GeoDefineRelation`, `\GeoSolveRelation`, `\GeoDrawRelation` | Kiểm tra một quan hệ hình học là đúng hay sai | 14 | 6 | 2 | **mới** |
 | `\GeoDefineTheorem`, `\GeoSolveTheorem`, `\GeoDrawTheorem` | Đường, điểm, đường tròn của một cấu hình nhiều điểm | 8 | 6 | 4 | **mới** |
 | `\GeoDefineMark`, `\GeoSolveMark`, `\GeoDrawMark` | Dấu trên hình: góc, góc vuông, đoạn bằng nhau, song song, độ dài, nhãn | 6 | 11 | 0 | **mới** |
-| `\GeoDefineLocus`, `\GeoSolveLocus`, `\GeoDrawLocus` | Điểm phụ thuộc tham số: quỹ tích, quét, giá trị lớn nhất hoặc nhỏ nhất | 2 | 7 | 3 | **mới** |
+| `\GeoDefineLocus`, `\GeoSolveLocus`, `\GeoDrawLocus` | Điểm phụ thuộc tham số: quỹ tích, quét, giá trị lớn nhất hoặc nhỏ nhất | 2 | 7 | 7 | **mới** |

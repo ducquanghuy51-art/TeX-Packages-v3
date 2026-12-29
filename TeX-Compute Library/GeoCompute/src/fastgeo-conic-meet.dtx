@@ -328,7 +328,8 @@
 %
 % \subsection{The points}
 %
-% Two steps of Newton make a point better, except where the curves touch.
+% Two steps of Newton make a point better, except where the curves touch:
+% there only six digits are sure.
 % A point that is there twice is kept once.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_km_check:
@@ -390,7 +391,7 @@
     \fp_set:Nn \l_@@_km_v_fp { \@@_km_grad:nnn { b } { b } { d } }
     \fp_set:Nn \l_@@_km_k_fp
       { \l_@@_km_p_fp * \l_@@_km_v_fp - \l_@@_km_q_fp * \l_@@_km_u_fp }
-    \fp_compare:nNnT { abs ( \l_@@_km_k_fp ) }
+    \fp_compare:nNnTF { abs ( \l_@@_km_k_fp ) }
       >
       {
         1e-5 * sqrt ( ( \l_@@_km_p_fp ^ 2 + \l_@@_km_q_fp ^ 2 )
@@ -409,6 +410,10 @@
             ( \l_@@_km_w_fp * \l_@@_km_p_fp
               - \l_@@_km_h_fp * \l_@@_km_u_fp ) / \l_@@_km_k_fp
           }
+      }
+      {
+        \fp_set:Nn \l_@@_km_x_fp { round ( \l_@@_km_x_fp , 6 ) + 0 }
+        \fp_set:Nn \l_@@_km_y_fp { round ( \l_@@_km_y_fp , 6 ) + 0 }
       }
   }
 %</code>

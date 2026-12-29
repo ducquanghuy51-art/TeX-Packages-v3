@@ -34,6 +34,7 @@
 \bool_new:N \l_@@_sw_wide_bool
 \fp_new:N \l_@@_sw_d_fp
 \tl_new:N \l_@@_sw_tl
+\tl_new:N \l_@@_sw_view_tl
 \tl_new:N \l_@@_sw_faces_tl
 \tl_new:N \l_@@_sw_hidden_tl
 \tl_new:N \l_@@_sw_shown_tl
@@ -64,6 +65,7 @@
     \tl_if_empty:NT \l_@@_sw_tl
       { \tl_set_eq:NN \l_@@_sw_tl \l_tc_draw_camera_tl }
     \tl_set:Ne \l_@@_sw_tl { \tl_to_str:V \l_@@_sw_tl }
+    \tl_set_eq:NN \l_@@_sw_view_tl \l_@@_sw_tl
     \str_case:VnF \l_@@_sw_tl
       {
         { } { \@@_sw_look:nn { 30 } { 0.3 } }
@@ -166,7 +168,11 @@
     \seq_set_eq:NN \l_@@_ob_seq \l_@@_sw_object_seq
     \bool_if:NT \l_@@_sw_wide_bool { \@@_sw_wide_close: }
     \bool_set_false:N \l_@@_sw_measure_bool
-    \bool_if:NT \l_@@_sw_near_bool { \@@_bad:nn { camera } { distance } }
+    \bool_if:NT \l_@@_sw_near_bool
+      {
+        \tc_object_fail:nVn { bad-input } \l_@@_sw_view_tl { distance }
+        \bool_set_false:N \l_@@_sw_far_bool
+      }
     \tc_draw_if_figure:TF { \@@_view_share: } { \@@_view_room: }
     #1
     \tc_draw_end:

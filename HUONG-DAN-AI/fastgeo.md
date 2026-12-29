@@ -72,10 +72,11 @@ Diện tích $S = \GeoPrint{from=T.area}$, bán kính $R \approx \GeoPrint{from=
 \end{center}
 ```
 
-- Tùy chọn của `TCFigure`: `axes`, `grid`, `ticks=1`, `axis-labels={$x$, $y$}`, `title={...}`, `legend={w: đường tròn, T: tam giác}`, `figure-width=8cm`, `figure-height=6cm`, `window={xmin, xmax, ymin, ymax}`, `file=tên` (ghi mã TikZ ra tệp).
-- Khóa của lệnh `Draw`: `labels` (hoặc `labels={A, B, C}` để tự đặt chữ, `labels=false` để tắt), `label-position=above left`, `fill`, `extent=line|segment|ray|vector` cho `Line`, `camera=isometric|cabinet|cavalier` hoặc `camera={30, 20}` cho hình không gian.
+- Tùy chọn của `TCFigure`: `axes`, `grid` (hoặc `grid={1, 0.5}`: bước chính, bước phụ), `ticks=1` (hoặc `ticks={pi/2, 1}`: bước trên Ox ghi theo π, bước trên Oy), `axis-labels={$x$, $y$}`, `title={...}`, `legend={w: đường tròn, T: tam giác}`, `figure-width=8cm`, `figure-height=6cm`, `window={xmin, xmax, ymin, ymax}`, `file=tên` (ghi mã TikZ ra tệp).
+- Khóa của lệnh `Draw`: `labels` (hoặc `labels={A, B, C}` để tự đặt chữ, `labels=false` để tắt), `label-position=above left`, `fill`, `extent=line|segment|ray|vector` cho `Line`, `camera=isometric|cabinet|cavalier|perspective` hoặc `camera={30, 20}` cho hình không gian; `camera={30, 20, 12}` là phối cảnh, mắt cách 12.
 - Trong `TCFigure`, mỗi điểm đã khai cũng là tọa độ TikZ cùng tên, nên thêm được nét riêng: `\draw[dashed] (A) -- (H);`.
-- Hình không gian: cạnh khuất tự vẽ nét đứt.
+- Khóa `show` chọn các phần vẽ thêm, `show=none` là không vẽ phần nào: `Conic` có `axes, center, foci, vertices, directrices, asymptotes`; `Circle` có `center, radius, points`; `Sphere` có `center, radius, equator`; `Polygon` có `vertices, centroid`; nón và trụ có `axis, radius`; `Locus` có `direction`. Ví dụ `\GeoDrawConic{id=e, show={axes, foci}}`.
+- Hình không gian: cạnh khuất tự vẽ nét đứt; `highlight={SAB, ABCD}` làm nổi các mặt; `axes` của `TCFigure` vẽ ba trục Ox, Oy, Oz.
 
 ## 5. Chọn đối tượng
 
@@ -115,6 +116,7 @@ Khai một trong các cách:
 - `foot-of=A, onto={B, C}`: chân đường vuông góc hạ từ A xuống BC (onto nhận cả tên đường)
 - `meet={d, e}`: giao điểm của hai đường
 - `meet={d, c}, index=2`: giao điểm thứ hai của đường và đường tròn (xếp theo x tăng dần)
+- `meet={{x^2/25 + y^2/9 = 1}, {x^2 + y^2 = 16}}, index=4`: giao điểm của hai conic, hoặc conic với đường, đường tròn
 - `meet={d, c}, nearest-to=A`: giao điểm gần A nhất; tương tự farthest-from=A, other-than=A, within=segment
 - `triangle=T, which=orthocenter`: điểm đặc biệt của tam giác T
 - `triangle=T, which=orthopole, line=d`: trực cực của đường d
@@ -122,10 +124,11 @@ Khai một trong các cách:
 - `conjugate-of=M, triangle=T, conjugate=isogonal`: điểm liên hợp của M
 - `harmonic-of={B, C, I}`: điểm liên hợp điều hòa của I đối với B, C
 - `pole-of=d, circle=c`: cực của đường d đối với đường tròn c
+- `limit-of={c, k}`: điểm giới hạn của chùm đường tròn sinh bởi hai đường tròn không cắt nhau; index=2 là điểm thứ hai
 - `similarity-of={c, k}, side=external`: tâm vị tự ngoài của hai đường tròn (internal: trong)
 - `arc-midpoint-of={U, V}, circle=c, avoids-point=W`: điểm chính giữa cung UV không chứa W; luôn ghi avoids-point, vì bỏ đi thì có thể ra cung còn lại
 - `random-on=c, seed=7`: điểm ngẫu nhiên trên đối tượng (seed cố định thì kết quả cố định)
-- `random-in=T, seed=7`: điểm ngẫu nhiên trong miền
+- `random-in=T, seed=7`: điểm ngẫu nhiên trong đường tròn, tam giác, đa giác, elip, mặt cầu hoặc khối
 - `random-box={0, 5, 0, 3}, seed=7`: điểm ngẫu nhiên trong hộp
 
 `which=orthopole` cần thêm `line`; `which=terquem` cần thêm `at` là một điểm.
@@ -138,7 +141,7 @@ Không gian:
 - `cylindrical={(2, 90, 3)}`: tọa độ trụ (r, góc, z)
 - `spherical={(2, 90, 30)}`: tọa độ cầu (r, góc quanh Oz, góc nâng)
 
-`which` nhận: `centroid`, `circumcenter`, `incenter`, `orthocenter`, `nine-point`, `excenter-a`, `excenter-b`, `excenter-c`, `gergonne`, `nagel`, `symmedian`, `spieker`, `mittenpunkt`, `bevan`, `de-longchamps`, `feuerbach`, `fermat-1`, `fermat-2`, `isodynamic-1`, `isodynamic-2`, `brocard-1`, `brocard-2`, `brocard-center`, `brocard-midpoint`, `schiffler`, `kosnita`, `taylor`, `musselman`, `soddy-inner`, `soddy-outer`, `orthopole`, `terquem`.
+`which` nhận: `centroid`, `circumcenter`, `incenter`, `orthocenter`, `nine-point`, `excenter-a`, `excenter-b`, `excenter-c`, `gergonne`, `nagel`, `symmedian`, `spieker`, `mittenpunkt`, `bevan`, `de-longchamps`, `feuerbach`, `fermat-1`, `fermat-2`, `isodynamic-1`, `isodynamic-2`, `brocard-1`, `brocard-2`, `brocard-center`, `brocard-midpoint`, `schiffler`, `kosnita`, `taylor`, `musselman`, `johnson`, `soddy-inner`, `soddy-outer`, `orthopole`, `terquem`.
 
 `within` nhận: `line`, `ray`, `segment`.
 
@@ -250,22 +253,31 @@ Khai một trong các cách:
 
 `which=hagge` và `which=terquem` cần thêm `at` là một điểm.
 
+Không gian:
+
+- `meet={m, {z = 1}}`: đường tròn giao của mặt cầu với mặt phẳng, hoặc của hai mặt cầu
+
 `which` nhận: `circumcircle`, `incircle`, `nine-point`, `excircle-a`, `excircle-b`, `excircle-c`, `mixtilinear-a`, `mixtilinear-b`, `mixtilinear-c`, `ex-mixtilinear-a`, `ex-mixtilinear-b`, `ex-mixtilinear-c`, `hagge`, `terquem`, `spieker`, `brocard`, `taylor`, `apollonius-a`, `apollonius-b`, `apollonius-c`.
 
 `contact` nhận: `external`, `internal`, `soddy-inner`, `soddy-outer`.
 
 Kết quả: `center` tâm; `radius` bán kính; `area` diện tích hình tròn; `circumference` chu vi; `eq` phương trình đường tròn; `contacts` các tiếp điểm, khi đường tròn tiếp xúc với đối tượng đã cho.
 
-Ví dụ: Đường tròn qua ba điểm
+Ví dụ: Thiết diện của mặt cầu
 
 ```latex
-\GeoSolvePoint{id=A, coords={(0, 0)}}
-\GeoSolvePoint{id=B, coords={(4, 0)}}
-\GeoSolvePoint{id=C, coords={(0, 2)}}
-\GeoSolveCircle{id=c, points={A, B, C}}
-Tâm $I\GeoPrint{from=c.center}$, bán kính $R \approx \GeoPrint{from=c.radius, decimals=3}$.
+\GeoSolvePoint{id=I, coords={(0, 0, 0)}}
+\GeoSolveSphere{id=m, center=I, radius=5}
+\GeoSolvePlane{id=P, eq={z = 3}}
+\GeoSolveCircle{id=c, meet={m, P}}
+Tâm $\GeoPrint{from=c.center}$, bán kính $\GeoPrint{from=c.radius}$.
 
-\begin{center}\GeoDrawCircle{id=c}\end{center}
+\begin{center}
+\begin{TCFigure}
+  \GeoDrawSphere{id=m}
+  \GeoDrawCircle{id=c}
+\end{TCFigure}
+\end{center}
 ```
 
 ### Arc: Cung tròn, hình quạt, hình viên phân, hình vành khăn
@@ -307,9 +319,9 @@ Khai một trong các cách:
 - `sides={b: 5, c: 8}, angles={A: 60}`: hai cạnh và góc xen giữa; một cạnh hai góc viết tương tự
 - `triangle=T, which=medial`: tam giác sinh từ T; cevian, pedal, antipedal cần thêm at=M; polar cần thêm circle=c
 
-`which` nhận: `medial`, `orthic`, `intouch`, `extouch`, `tangential`, `euler`, `polar`, `anticomplementary`, `cevian`, `pedal`, `antipedal`, `morley`, `excentral`, `symmedian`, `macbeath`, `napoleon-outer`, `napoleon-inner`, `johnson`.
+`which` nhận: `medial`, `orthic`, `intouch`, `extouch`, `tangential`, `euler`, `polar`, `anticomplementary`, `cevian`, `pedal`, `antipedal`, `cevian-nest`, `morley`, `excentral`, `symmedian`, `macbeath`, `napoleon-outer`, `napoleon-inner`, `johnson`.
 
-Kết quả: `vertices`, `area`, `perimeter`, `semiperimeter`, `sides`, `angles`, `circumradius`, `inradius`, `exradii`, `centroid`, `circumcenter`, `incenter`, `orthocenter`, `nine-point`, `excenter-a`, `excenter-b`, `excenter-c`, `gergonne`, `nagel`, `symmedian`, `spieker`, `mittenpunkt`, `bevan`, `de-longchamps`, `feuerbach`, `fermat-1`, `fermat-2`, `isodynamic-1`, `isodynamic-2`, `brocard-1`, `brocard-2`, `brocard-center`, `brocard-midpoint`, `schiffler`, `kosnita`, `taylor`, `musselman`, `soddy-inner`, `soddy-outer`, `feuerbach-points`, `apollonius-centers`, `contacts`, `midpoints`, `altitude-feet`, `bisector-feet`, `symmedian-feet`, `euler-points`.
+Kết quả: `vertices`, `area`, `perimeter`, `semiperimeter`, `sides`, `angles`, `circumradius`, `inradius`, `exradii`, `centroid`, `circumcenter`, `incenter`, `orthocenter`, `nine-point`, `excenter-a`, `excenter-b`, `excenter-c`, `gergonne`, `nagel`, `symmedian`, `spieker`, `mittenpunkt`, `bevan`, `de-longchamps`, `feuerbach`, `fermat-1`, `fermat-2`, `isodynamic-1`, `isodynamic-2`, `brocard-1`, `brocard-2`, `brocard-center`, `brocard-midpoint`, `schiffler`, `kosnita`, `taylor`, `musselman`, `johnson`, `soddy-inner`, `soddy-outer`, `feuerbach-points`, `apollonius-centers`, `contacts`, `midpoints`, `altitude-feet`, `bisector-feet`, `symmedian-feet`, `euler-points`.
 
 Ví dụ: Diện tích và trọng tâm của tam giác
 
@@ -392,6 +404,9 @@ Không gian:
 
 - `kind=plane-reflection, object=A, plane=P`: đối xứng qua mặt phẳng
 - `kind=axis-rotation, object=S, axis={A, B}, angle=90`: quay quanh một trục
+- `kind=glide-reflection, object=S, axis=Q, vector={(1, 2, 0)}`: đối xứng trượt qua mặt phẳng, vectơ song song với mặt phẳng
+- `kind=spiral, object=S, center=A, axis={(0, 0, 1)}, angle=90, ratio=2`: vị tự quay quanh trục
+- `kind=inversion, object=S, circle=m`: nghịch đảo qua mặt cầu
 
 Kết quả: `image` ảnh: tọa độ điểm, hoặc phương trình của đường; `matrix` phần tuyến tính của phép biến hình: bốn phần tử của ma trận 2×2, theo hàng; `center` tâm hoặc điểm bất động của phép; `angle` góc quay, tính bằng độ; `ratio` tỉ số đồng dạng.
 
@@ -472,7 +487,8 @@ Khai một trong các cách:
 - `kind=tetrahedron, points={S, A, B, C}`: tứ diện
 - `kind=box, sizes={3, 4, 2}`: hộp chữ nhật; thêm at=A để đặt chỗ
 - `kind=prism, base={A, B, C}, height=4`: lăng trụ đứng
-- `kind=cone, center=A, radius=2, height=4`: hình nón
+- `kind=prism, base={A, B, C}, vector={(1, 1, 4)}`: lăng trụ xiên, vectơ là cạnh bên
+- `kind=cone, center=A, radius=2, height=4`: hình nón; thêm direction={(1, 0, 1)} thì trục nghiêng
 - `kind=cylinder, center=A, radius=2, height=3`: hình trụ
 - `kind=polyhedron, faces={{A, B, C}, {A, B, S}, {B, C, S}, {C, A, S}}`: đa diện lồi theo các mặt
 
@@ -505,6 +521,7 @@ Không gian:
 - `kind=angle, objects={{S, A}, Q}`: góc giữa đường và mặt phẳng
 - `kind=angle, objects={P, Q}`: góc giữa hai mặt phẳng
 - `kind=distance, objects={{S, A}, {B, C}}`: khoảng cách hai đường chéo nhau
+- `kind=distance, objects={m, Q}`: khoảng cách tới mặt cầu tính tới mặt, không phải tới tâm
 
 `unit` nhận: `deg`, `rad`.
 
@@ -630,19 +647,21 @@ Lệnh: `\GeoSolveLocus`, `\GeoDrawLocus`.
 Khai một trong các cách:
 
 - `point={(3cos(t), 2sin(t))}, var=t, domain={[0, 2pi]}, is-cycle`: quỹ tích của điểm phụ thuộc t
-- `measure={t*(6 - t)}, var=t, domain={[0, 6]}, goal=max`: giá trị lớn nhất (min: nhỏ nhất) của một đại lượng
+- `measure={t*(6 - t)}, var=t, domain={[0, 6]}, goal=max`: giá trị lớn nhất của một đại lượng, đọc ở trường value và at; min là nhỏ nhất
+- `measure={t*(6 - t)}, var=t, domain={[0, 5]}, goal=both`: cả hai, đọc ở max, max-at, min, min-at
 
-`goal` nhận: `max`, `min`.
+`goal` nhận: `max`, `min`, `both`.
 
-Kết quả: `points` các vị trí của điểm theo từng bước; `value` giá trị lớn nhất hoặc nhỏ nhất; `at` giá trị của biến tại đó.
+Kết quả: `points` các vị trí của điểm theo từng bước; `value` giá trị lớn nhất hoặc nhỏ nhất; `at` giá trị của biến tại đó; `max` giá trị lớn nhất, khi goal=both; `min` giá trị nhỏ nhất, khi goal=both; `max-at` giá trị của biến tại chỗ lớn nhất; `min-at` giá trị của biến tại chỗ nhỏ nhất.
 
-Ví dụ: Tam giác nội tiếp parabol có diện tích lớn nhất
+Ví dụ: Đường xoắn ốc trong không gian
 
 ```latex
-\GeoSolvePoint{id=O, coords={(0, 0)}}
-\GeoDefinePoint{id=B, coords={(x, 0)}}
-\GeoDefinePoint{id=C, coords={(x, 4 - x^2)}}
-\GeoDefineTriangle{id=T, points={O, B, C}}
-\GeoSolveLocus{id=S, measure=T.area, var=x, domain={[0.1, 1.9]}, goal=max}
-Diện tích lớn nhất $\approx \GeoPrint{from=S.value, decimals=3}$ tại $x \approx \GeoPrint{from=S.at, decimals=3}$.
+\GeoSolveLocus{id=L, point={(2cos(t), 2sin(t), t/pi)}, var=t, domain={[0, 4pi]}, steps=72}
+
+\begin{center}
+\begin{TCFigure}[axes]
+  \GeoDrawLocus{id=L}
+\end{TCFigure}
+\end{center}
 ```
