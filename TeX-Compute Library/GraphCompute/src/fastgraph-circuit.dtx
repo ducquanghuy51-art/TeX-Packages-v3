@@ -1,0 +1,543 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Tours through a graph}
+%
+% A tour through every edge (Euler), through every vertex (Hamilton), or the
+% shortest closed walk through every edge (the postman). Of tours that are
+% equally good, the first in the order of the vertices is taken.
+%
+% \begin{function}{\fastgraph_circuit_define:, \fastgraph_circuit_solve:}
+%   \begin{syntax}
+%     \cs{fastgraph_circuit_define:}
+%     \cs{fastgraph_circuit_solve:}
+%   \end{syntax}
+%   Stores the keys that were written; finds the tour and stores the fields.
+%   Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Tours through a graph}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\intarray_new:Nn \g_@@_ck_best_intarray { 11000 }
+\intarray_new:Nn \g_@@_ck_used_intarray { 1000 }
+\int_const:Nn \c_@@_ck_max_int { 10 }
+\int_const:Nn \c_@@_ck_step_int { 2000 }
+\int_new:N \l_@@_ck_src_int
+\int_new:N \l_@@_ck_sum_int
+\int_new:N \l_@@_ck_try_int
+\int_new:N \l_@@_ck_low_int
+\int_new:N \l_@@_ck_pick_int
+\int_new:N \l_@@_ck_count_int
+\int_new:N \l_@@_ck_all_int
+\int_new:N \l_@@_ck_set_int
+\int_new:N \l_@@_ck_num_int
+\int_new:N \l_@@_ck_sign_int
+\int_new:N \l_@@_ck_last_int
+\int_new:N \l_@@_ck_edge_int
+\int_new:N \l_@@_ck_next_int
+\int_new:N \l_@@_ck_turn_int
+\bool_new:N \l_@@_ck_go_bool
+\bool_new:N \l_@@_ck_ok_bool
+\bool_new:N \l_@@_ck_stop_bool
+\bool_new:N \l_@@_ck_walk_bool
+\bool_new:N \l_@@_ck_ore_bool
+\seq_new:N \l_@@_ck_odd_seq
+\seq_new:N \l_@@_ck_path_seq
+\seq_new:N \l_@@_ck_stack_seq
+\seq_new:N \l_@@_ck_run_seq
+\seq_new:N \l_@@_ck_step_seq
+\seq_new:N \l_@@_ck_twice_seq
+\seq_new:N \l_@@_ck_node_seq
+\seq_new:N \l_@@_ck_in_seq
+\seq_new:N \l_@@_ck_out_seq
+\seq_new:N \l_@@_ck_seq
+\tl_new:N \l_@@_ck_tl
+\tl_new:N \l_@@_ck_item_tl
+\int_step_inline:nn { 30 }
+  { \int_new:c { l_@@_ck_deg_ #1 _int } \seq_new:c { l_@@_ck_at_ #1 _seq } }
+\cs_new:Npn \@@_ck_deg:n #1 { \int_use:c { l_@@_ck_deg_ #1 _int } }
+\cs_new:Npn \@@_ck_bit:n #1
+  {
+    \int_case:nn {#1}
+      {
+        { 1 } { 1 } { 2 } { 2 } { 3 } { 4 } { 4 } { 8 } { 5 } { 16 }
+        { 6 } { 32 } { 7 } { 64 } { 8 } { 128 } { 9 } { 256 } { 10 } { 512 }
+        { 11 } { 1024 }
+      }
+  }
+\cs_new_protected:Npn \fastgraph_circuit_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fastgraph_circuit_solve:
+  {
+    \@@_nt_open:
+    \seq_clear:N \l_@@_ck_step_seq
+    \seq_clear:N \l_@@_ck_path_seq
+    \seq_clear:N \l_@@_ck_twice_seq
+    \tc_object_if_ok:T
+      {
+        \@@_nt_end:nnN { source } { \@@_ck_first: } \l_@@_ck_src_int
+        \@@_nt_keep:
+        \str_case_e:nn { \tc_object_item:n { kind } }
+          {
+            { euler } { \@@_ck_euler: }
+            { hamilton } { \@@_ck_hamilton: }
+            { postman } { \@@_ck_postman: }
+          }
+      }
+  }
+% The first vertex with an edge.
+\cs_new:Npn \@@_ck_first:
+  {
+    0 \seq_if_empty:NTF \l_@@_nt_es_seq { 1 }
+      {
+        \int_step_function:nN \l_@@_nt_n_int \@@_ck_first:n
+        \prg_break_point:
+      }
+  }
+\cs_new:Npn \@@_ck_first:n #1
+  {
+    \seq_if_empty:cF { l_@@_nt_near_ #1 _seq } { #1 \prg_break: }
+  }
+\cs_new_protected:Npn \@@_ck_put_exists:n #1
+  { \@@_nt_put_bool:nn { exists } {#1} }
+\cs_new_protected:Npn \@@_ck_put_path:
+  { \@@_nt_put_names:nNn { path } \l_@@_ck_path_seq { , ~ } }
+\cs_new_protected:Npn \@@_ck_put_steps:
+  {
+    \tc_object_put:ne { steps } { \seq_use:Nn \l_@@_ck_step_seq { , ~ } }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{Euler}
+%
+%    \begin{macrocode}
+
+% |deg| is the degree, or the edges out without the edges in; the vertices
+% where it is odd, or not zero, are in |odd|.
+\cs_new_protected:Npn \@@_ck_degrees:
+  {
+    \int_step_inline:nn \l_@@_nt_n_int
+      { \int_zero:c { l_@@_ck_deg_ ##1 _int } }
+    \seq_map_inline:Nn \l_@@_nt_es_seq { \@@_ck_degree:nnnn ##1 }
+    \seq_clear:N \l_@@_ck_odd_seq
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \bool_if:NTF \l_@@_nt_dir_bool
+          { \int_compare:nNnF { \@@_ck_deg:n {##1} } = { 0 } }
+          { \int_if_odd:nT { \@@_ck_deg:n {##1} } }
+          { \seq_put_right:Nn \l_@@_ck_odd_seq {##1} }
+      }
+    \@@_nt_put_names:nNn { odd-vertices } \l_@@_ck_odd_seq { , ~ }
+  }
+\cs_new_protected:Npn \@@_ck_degree:nnnn #1#2#3#4
+  {
+    \int_incr:c { l_@@_ck_deg_ #1 _int }
+    \bool_if:NTF \l_@@_nt_dir_bool
+      { \int_decr:c { l_@@_ck_deg_ #2 _int } }
+      { \int_incr:c { l_@@_ck_deg_ #2 _int } }
+    \int_add:Nn \l_@@_ck_sum_int {#3}
+  }
+% Each vertex gets its edges as |{number}{other end}|.
+\cs_new_protected:Npn \@@_ck_at_vertices:
+  {
+    \int_step_inline:nn \l_@@_nt_n_int
+      { \seq_clear:c { l_@@_ck_at_ ##1 _seq } }
+    \intarray_gzero:N \g_@@_ck_used_intarray
+    \int_zero:N \l_@@_ck_num_int
+    \seq_map_inline:Nn \l_@@_nt_es_seq { \@@_ck_at_vertex:nnnn ##1 }
+  }
+\cs_new_protected:Npn \@@_ck_at_vertex:nnnn #1#2#3#4
+  {
+    \int_incr:N \l_@@_ck_num_int
+    \seq_put_right:ce { l_@@_ck_at_ #1 _seq }
+      { { \int_use:N \l_@@_ck_num_int } {#2} }
+    \bool_if:NF \l_@@_nt_dir_bool
+      {
+        \seq_put_right:ce { l_@@_ck_at_ #2 _seq }
+          { { \int_use:N \l_@@_ck_num_int } {#1} }
+      }
+  }
+\cs_new_protected:Npn \@@_ck_euler:
+  {
+    \tc_x_put_none:n
+      {
+        duplicate-edges , extra-weight , satisfies-dirac , satisfies-ore ,
+        longest-length
+      }
+    \int_zero:N \l_@@_ck_sum_int
+    \@@_ck_degrees:
+    \@@_ck_start:
+    \bool_if:NT \l_@@_ck_ok_bool
+      {
+        \@@_ck_at_vertices:
+        \str_if_eq:eeTF { \tc_object_item:n { method } } { fleury }
+          { \@@_ck_fleury: } { \@@_ck_hierholzer: }
+      }
+    \@@_ck_put_tour:
+  }
+% A walk that is not closed begins at one of the two odd vertices.
+\cs_new_protected:Npn \@@_ck_start:
+  {
+    \int_compare:nNnTF { \seq_count:N \l_@@_ck_odd_seq } = { 2 }
+      {
+        \tc_object_if_given:nTF { source } { }
+          { \@@_ck_odd_start: }
+        \bool_set:Nn \l_@@_ck_ok_bool
+          {
+            \bool_if_p:N \l_@@_nt_dir_bool
+            && \int_compare_p:nNn
+              { \@@_ck_deg:n { \int_use:N \l_@@_ck_src_int } } = { 1 }
+            || ! \bool_if_p:N \l_@@_nt_dir_bool
+            && \int_if_odd_p:n
+              { \@@_ck_deg:n { \int_use:N \l_@@_ck_src_int } }
+          }
+      }
+      {
+        \bool_set:Nn \l_@@_ck_ok_bool { \seq_if_empty_p:N \l_@@_ck_odd_seq }
+      }
+  }
+\cs_new_protected:Npn \@@_ck_odd_start:
+  {
+    \int_set:Nn \l_@@_ck_src_int { \seq_item:Nn \l_@@_ck_odd_seq { 1 } }
+    \int_compare:nNnT { \@@_ck_deg:n { \int_use:N \l_@@_ck_src_int } }
+      < { 0 }
+      { \int_set:Nn \l_@@_ck_src_int { \seq_item:Nn \l_@@_ck_odd_seq { 2 } } }
+  }
+% The walk is right if it has all edges.
+\cs_new_protected:Npn \@@_ck_put_tour:
+  {
+    \bool_lazy_and:nnTF { \bool_if_p:N \l_@@_ck_ok_bool }
+      {
+        \int_compare_p:nNn { \seq_count:N \l_@@_ck_path_seq }
+          = { \seq_count:N \l_@@_nt_es_seq + 1 }
+      }
+      {
+        \@@_ck_put_exists:n { \c_true_bool }
+        \@@_ck_put_path:
+        \@@_ck_put_steps:
+        \tc_object_put:ne { weight } { \@@_nt_show:n \l_@@_ck_sum_int }
+      }
+      {
+        \@@_ck_put_exists:n { \c_false_bool }
+        \tc_x_put_none:n { path , steps , weight }
+      }
+  }
+% Go on until no edge is free, then go back to a vertex that has one and
+% put another round in. A step is a round.
+\cs_new_protected:Npn \@@_ck_hierholzer:
+  {
+    \seq_clear:N \l_@@_ck_stack_seq
+    \seq_put_right:NV \l_@@_ck_stack_seq \l_@@_ck_src_int
+    \seq_clear:N \l_@@_ck_run_seq
+    \bool_until_do:nn { \seq_if_empty_p:N \l_@@_ck_stack_seq }
+      {
+        \seq_get_right:NN \l_@@_ck_stack_seq \l_@@_ck_tl
+        \@@_ck_free_edge:V \l_@@_ck_tl
+        \int_compare:nNnTF \l_@@_ck_next_int = { 0 }
+          { \@@_ck_back: }
+          {
+            \seq_if_empty:NT \l_@@_ck_run_seq
+              { \seq_put_right:NV \l_@@_ck_run_seq \l_@@_ck_tl }
+            \seq_put_right:NV \l_@@_ck_run_seq \l_@@_ck_next_int
+            \seq_put_right:NV \l_@@_ck_stack_seq \l_@@_ck_next_int
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ck_back:
+  {
+    \seq_pop_right:NN \l_@@_ck_stack_seq \l_@@_ck_tl
+    \seq_put_left:NV \l_@@_ck_path_seq \l_@@_ck_tl
+    \seq_if_empty:NF \l_@@_ck_run_seq
+      {
+        \seq_clear:N \l_@@_ck_seq
+        \seq_map_inline:Nn \l_@@_ck_run_seq
+          { \seq_put_right:Ne \l_@@_ck_seq { \@@_nt_name:n {##1} } }
+        \seq_put_right:Ne \l_@@_ck_step_seq
+          { \seq_use:Nn \l_@@_ck_seq { - } }
+        \seq_clear:N \l_@@_ck_run_seq
+      }
+  }
+% The other end of the first free edge at |#1| is |next|, or 0.
+\cs_new_protected:Npn \@@_ck_free_edge:n #1
+  {
+    \int_zero:N \l_@@_ck_next_int
+    \bool_set_true:N \l_@@_ck_go_bool
+    \bool_while_do:Nn \l_@@_ck_go_bool
+      {
+        \seq_pop_left:cNTF { l_@@_ck_at_ #1 _seq } \l_@@_ck_item_tl
+          { \exp_after:wN \@@_ck_free_edge:nn \l_@@_ck_item_tl }
+          { \bool_set_false:N \l_@@_ck_go_bool }
+      }
+  }
+\cs_generate_variant:Nn \@@_ck_free_edge:n { V }
+\cs_new_protected:Npn \@@_ck_free_edge:nn #1#2
+  {
+    \int_compare:nNnT { \intarray_item:Nn \g_@@_ck_used_intarray {#1} }
+      = { 0 }
+      {
+        \intarray_gset:Nnn \g_@@_ck_used_intarray {#1} { 1 }
+        \int_set:Nn \l_@@_ck_next_int {#2}
+        \bool_set_false:N \l_@@_ck_go_bool
+      }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{Fleury}
+%
+%    \begin{macrocode}
+
+% Take the first edge after which every other free edge can still be
+% reached. A step is an edge.
+\cs_new_protected:Npn \@@_ck_fleury:
+  {
+    \int_set_eq:NN \l_@@_ck_last_int \l_@@_ck_src_int
+    \seq_put_right:NV \l_@@_ck_path_seq \l_@@_ck_last_int
+    \int_step_inline:nn { \seq_count:N \l_@@_nt_es_seq }
+      {
+        \int_zero:N \l_@@_ck_next_int
+        \seq_map_inline:cn
+          { l_@@_ck_at_ \int_use:N \l_@@_ck_last_int _seq }
+          {
+            \int_compare:nNnT \l_@@_ck_next_int = { 0 }
+              { \@@_ck_try_edge:nn ####1 }
+          }
+        \int_compare:nNnF \l_@@_ck_next_int = { 0 }
+          {
+            \seq_put_right:Ne \l_@@_ck_step_seq
+              { \@@_nt_pair:nn \l_@@_ck_last_int \l_@@_ck_next_int }
+            \int_set_eq:NN \l_@@_ck_last_int \l_@@_ck_next_int
+            \seq_put_right:NV \l_@@_ck_path_seq \l_@@_ck_last_int
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ck_try_edge:nn #1#2
+  {
+    \int_compare:nNnT { \intarray_item:Nn \g_@@_ck_used_intarray {#1} }
+      = { 0 }
+      {
+        \intarray_gset:Nnn \g_@@_ck_used_intarray {#1} { 1 }
+        \@@_ck_reach:n {#2}
+        \bool_if:NTF \l_@@_ck_go_bool
+          { \int_set:Nn \l_@@_ck_next_int {#2} }
+          { \intarray_gset:Nnn \g_@@_ck_used_intarray {#1} { 0 } }
+      }
+  }
+% |go| tells whether all free edges are in reach from |#1|.
+\cs_new_protected:Npn \@@_ck_reach:n #1
+  {
+    \intarray_gzero:N \g_@@_mark_intarray
+    \@@_mark:nn {#1} { 1 }
+    \seq_set_from_clist:Nn \l_@@_ck_stack_seq {#1}
+    \bool_until_do:nn { \seq_if_empty_p:N \l_@@_ck_stack_seq }
+      {
+        \seq_pop_left:NN \l_@@_ck_stack_seq \l_@@_ck_tl
+        \seq_map_inline:cn { l_@@_ck_at_ \l_@@_ck_tl _seq }
+          { \@@_ck_reach:nn ##1 }
+      }
+    \bool_set_true:N \l_@@_ck_go_bool
+    \int_zero:N \l_@@_ck_num_int
+    \seq_map_inline:Nn \l_@@_nt_es_seq { \@@_ck_reached:nnnn ##1 }
+  }
+\cs_new_protected:Npn \@@_ck_reach:nn #1#2
+  {
+    \bool_lazy_and:nnT
+      { \int_compare_p:nNn { \@@_mark:n {#2} } = { 0 } }
+      {
+        \int_compare_p:nNn
+          { \intarray_item:Nn \g_@@_ck_used_intarray {#1} } = { 0 }
+      }
+      {
+        \@@_mark:nn {#2} { 1 }
+        \seq_put_right:Nn \l_@@_ck_stack_seq {#2}
+      }
+  }
+\cs_new_protected:Npn \@@_ck_reached:nnnn #1#2#3#4
+  {
+    \int_incr:N \l_@@_ck_num_int
+    \bool_lazy_and:nnT
+      { \int_compare_p:nNn { \@@_mark:n {#1} } = { 0 } }
+      {
+        \int_compare_p:nNn
+          { \intarray_item:Nn \g_@@_ck_used_intarray \l_@@_ck_num_int }
+          = { 0 }
+      }
+      { \bool_set_false:N \l_@@_ck_go_bool }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{The postman}
+%
+%    \begin{macrocode}
+
+% Pair the odd vertices so that the shortest paths between them have the
+% least sum, and walk along those paths a second time.
+\cs_new_protected:Npn \@@_ck_postman:
+  {
+    \bool_if:NT \l_@@_nt_dir_bool
+      { \tc_object_bad:nn { directed } { undirected } }
+    \@@_ck_weights:
+    \tc_object_if_ok:T
+      {
+        \tc_x_put_none:n
+          { satisfies-dirac , satisfies-ore , longest-length }
+        \int_zero:N \l_@@_ck_sum_int
+        \@@_ck_degrees:
+        \int_compare:nNnTF { \seq_count:N \l_@@_ck_odd_seq }
+          > \c_@@_ck_max_int
+          {
+            \tc_object_bad:en { \seq_count:N \l_@@_ck_odd_seq }
+              { odd-count }
+          }
+          { \@@_ck_postman_go: }
+      }
+  }
+\cs_new_protected:Npn \@@_ck_weights:
+  {
+    \seq_map_inline:Nn \l_@@_nt_es_seq { \@@_ck_weight:nnnn ##1 }
+  }
+\cs_new_protected:Npn \@@_ck_weight:nnnn #1#2#3#4
+  {
+    \int_compare:nNnF {#3} > { 0 }
+      { \tc_object_bad:en { \@@_nt_show:n {#3} } { weight-over-zero } }
+  }
+\cs_new_protected:Npn \@@_ck_postman_go:
+  {
+    \@@_st_floyd:
+    \int_set_eq:NN \l_@@_ck_try_int \l_@@_ck_sum_int
+    \@@_ck_pairs:
+    \bool_if:NT \l_@@_ck_ok_bool
+      { \@@_ck_at_vertices: \@@_ck_hierholzer: }
+    \@@_ck_put_tour:
+    \str_if_eq:eeTF { \tc_object_item:n { exists } } { true }
+      {
+        \@@_nt_put_edges:nN { duplicate-edges } \l_@@_ck_twice_seq
+        \tc_object_put:ne { extra-weight }
+          { \@@_nt_show:n { \l_@@_ck_sum_int - \l_@@_ck_try_int } }
+      }
+      { \tc_x_put_none:n { duplicate-edges , extra-weight } }
+  }
+% |best| of a set of odd vertices is the least sum; the first vertex of
+% the set takes each other one in turn.
+\cs_new_protected:Npn \@@_ck_pairs:
+  {
+    \int_set:Nn \l_@@_ck_count_int { \seq_count:N \l_@@_ck_odd_seq }
+    \int_set:Nn \l_@@_ck_all_int
+      { \@@_ck_bit:n { \l_@@_ck_count_int + 1 } - 1 }
+    \intarray_gset:Nnn \g_@@_ck_best_intarray { 1 } { 0 }
+    \int_step_inline:nn \l_@@_ck_all_int
+      {
+        \@@_ck_best_pair:n {##1}
+        \intarray_gset:Nnn \g_@@_ck_best_intarray { ##1 + 1 }
+          \l_@@_ck_low_int
+      }
+    \bool_set:Nn \l_@@_ck_ok_bool
+      {
+        \int_compare_p:nNn
+          { \intarray_item:Nn \g_@@_ck_best_intarray { \l_@@_ck_all_int + 1 } }
+          < \c_@@_far_int
+      }
+    \bool_if:NT \l_@@_ck_ok_bool
+      {
+        \int_until_do:nNnn \l_@@_ck_all_int = { 0 }
+          {
+            \exp_args:NV \@@_ck_best_pair:n \l_@@_ck_all_int
+            \@@_ck_double:ee
+              { \seq_item:Nn \l_@@_ck_odd_seq \l_@@_ck_last_int }
+              { \seq_item:Nn \l_@@_ck_odd_seq \l_@@_ck_pick_int }
+            \int_sub:Nn \l_@@_ck_all_int
+              {
+                \@@_ck_bit:n \l_@@_ck_last_int
+                + \@@_ck_bit:n \l_@@_ck_pick_int
+              }
+          }
+      }
+  }
+\cs_new:Npn \@@_ck_if_in:nnT #1#2
+  { \int_if_odd:nT { \int_div_truncate:nn {#1} { \@@_ck_bit:n {#2} } } }
+\cs_new_protected:Npn \@@_ck_best_pair:n #1
+  {
+    \int_set_eq:NN \l_@@_ck_low_int \c_@@_far_int
+    \int_zero:N \l_@@_ck_last_int
+    \int_step_inline:nn \l_@@_ck_count_int
+      {
+        \@@_ck_if_in:nnT {#1} {##1}
+          {
+            \int_compare:nNnTF \l_@@_ck_last_int = { 0 }
+              { \int_set:Nn \l_@@_ck_last_int {##1} }
+              { \@@_ck_best_pair:nn {#1} {##1} }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ck_best_pair:nn #1#2
+  {
+    \int_set:Nn \l_@@_ck_set_int
+      {
+        \int_min:nn \c_@@_far_int
+          {
+            \intarray_item:Nn \g_@@_ck_best_intarray
+              { #1 + 1 - \@@_ck_bit:n {#2} - \@@_ck_bit:n \l_@@_ck_last_int }
+            + \@@_dist:nn { \seq_item:Nn \l_@@_ck_odd_seq \l_@@_ck_last_int }
+              { \seq_item:Nn \l_@@_ck_odd_seq {#2} }
+          }
+      }
+    \int_compare:nNnT \l_@@_ck_set_int < \l_@@_ck_low_int
+      {
+        \int_set_eq:NN \l_@@_ck_low_int \l_@@_ck_set_int
+        \int_set:Nn \l_@@_ck_pick_int {#2}
+      }
+  }
+% The edges of a shortest path, once more in the graph.
+\cs_new_protected:Npn \@@_ck_double:nn #1#2
+  {
+    \int_set:Nn \l_@@_ck_next_int {#1}
+    \int_until_do:nNnn \l_@@_ck_next_int = {#2}
+      {
+        \bool_set_true:N \l_@@_ck_go_bool
+        \seq_map_inline:Nn \l_@@_nt_es_seq
+          { \@@_ck_double:nnnnn {#2} ##1 }
+        \seq_put_right:NV \l_@@_ck_twice_seq \l_@@_ck_item_tl
+        \int_set_eq:NN \l_@@_ck_next_int \l_@@_ck_edge_int
+      }
+  }
+\cs_generate_variant:Nn \@@_ck_double:nn { ee }
+\cs_new_protected:Npn \@@_ck_double:nnnnn #1#2#3#4#5
+  {
+    \bool_if:NT \l_@@_ck_go_bool
+      {
+        \int_compare:nNnT {#2} = \l_@@_ck_next_int
+          { \@@_ck_double:nnnnnn {#1} {#3} {#2} {#3} {#4} {#5} }
+      }
+    \bool_if:NT \l_@@_ck_go_bool
+      {
+        \int_compare:nNnT {#3} = \l_@@_ck_next_int
+          { \@@_ck_double:nnnnnn {#1} {#2} {#2} {#3} {#4} {#5} }
+      }
+  }
+\cs_new_protected:Npn \@@_ck_double:nnnnnn #1#2#3#4#5#6
+  {
+    \int_compare:nNnT { #5 + \@@_dist:nn {#2} {#1} }
+      = { \@@_dist:nn { \int_use:N \l_@@_ck_next_int } {#1} }
+      {
+        \bool_set_false:N \l_@@_ck_go_bool
+        \int_set:Nn \l_@@_ck_edge_int {#2}
+        \tl_set:Nn \l_@@_ck_item_tl { {#3} {#4} {#5} {#6} }
+        \seq_put_right:Nn \l_@@_nt_es_seq { {#3} {#4} {#5} {#6} }
+        \int_add:Nn \l_@@_ck_sum_int {#5}
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

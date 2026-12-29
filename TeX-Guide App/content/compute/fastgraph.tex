@@ -1,4 +1,4 @@
-%# Graph | Đồ thị gồm đỉnh và cạnh: bậc, số thành phần liên thông, thứ tự duyệt, và hình vẽ tự xếp chỗ các đỉnh.
+%# Graph | Đồ thị nhập theo bảy cách: danh sách cạnh, ma trận, họ quen thuộc, mã Prüfer, tập điểm, biến đổi đồ thị khác, dãy bậc. Tính bậc, liên thông, ma trận, phổ, tính phẳng.
 %! Graph: Vẽ đồ thị có trọng số
 %> Mỗi cạnh viết A-B:4, số sau dấu hai chấm là trọng số.
 \GraphSolveGraph{id=g, vertices={A, B, C, D, E, F},
@@ -7,23 +7,101 @@
 Đồ thị có $\GraphPrint{from=g.num-v}$ đỉnh, $\GraphPrint{from=g.num-e}$ cạnh.
 
 \begin{center}\GraphDrawGraph{id=g}\end{center}
-%# Path | Đường đi ngắn nhất giữa hai đỉnh, kèm luồng cực đại; đường tìm được tô nổi trên hình.
+%! Graph: Đồ thị có hướng và ma trận kề
+\GraphSolveGraph{id=h, edges={A-B, B-A, B-C, C-D, D-B}, directed=true}
+Thành phần liên thông mạnh: \GraphPrint{from=h.strong-components}.
+\begin{center}\GraphDrawGraph{id=h}\end{center}
+%! Graph: Nhập bằng ma trận
+%> Phẩy giữa các cột, chấm phẩy giữa các hàng; 0 là không có cạnh.
+\GraphSolveGraph{id=m, matrix={0, 3, 1, 0; 3, 0, 2, 5; 1, 2, 0, 4; 0, 5, 4, 0},
+  vertices={A, B, C, D}}
+Các cạnh: \GraphPrint{from=m.edges}.
+\begin{center}\GraphDrawGraph{id=m, layout=polygon}\end{center}
+%! Graph: Đồ thị Petersen
+\GraphSolveGraph{id=p, family=petersen}
+\begin{center}\GraphDrawGraph{id=p}\end{center}
+%! Graph: Lưới 3 hàng 4 cột
+\GraphSolveGraph{id=l, family=grid, sizes={3, 4}}
+Số cây khung: $\GraphPrint{from=l.spanning-trees}$.
+\begin{center}\GraphDrawGraph{id=l}\end{center}
+%! Graph: Đồ thị Turán
+\GraphSolveGraph{id=u, family=turan, n=7, k=3}
+Có $\GraphPrint{from=u.num-e}$ cạnh, nhiều nhất khi không chứa $K_4$.
+\begin{center}\GraphDrawGraph{id=u}\end{center}
+%! Graph: Cây từ mã Prüfer
+\GraphSolveGraph{id=t, prufer={4, 4, 4, 5}}
+\begin{center}\GraphDrawGraph{id=t, root=4}\end{center}
+%! Graph: Cây nằm ngang
+\GraphSolveGraph{id=v, edges={O-A, O-B, A-C, A-D, B-E, B-F}}
+\begin{center}\GraphDrawGraph{id=v, layout=tree, root=O, orientation=right}\end{center}
+%! Graph: Vẽ đồ thị phẳng không có cạnh cắt nhau
+%> Trường faces cho các mặt; is-planar cho biết đồ thị có phẳng không.
+\GraphSolveGraph{id=f, edges={A-B, B-C, C-D, D-A, A-C, E-A, E-B, E-C, E-D}}
+\begin{center}\GraphDrawGraph{id=f, layout=planar}\end{center}
+%! Graph: Nối các điểm ở gần nhau
+\GraphSolveGraph{id=d, points={(0,0), (2,0), (3,2), (1,3), (-1,2)},
+  join=within-distance, threshold=3}
+Có $\GraphPrint{from=d.num-e}$ cặp điểm cách nhau không quá 3.
+\begin{center}\GraphDrawGraph{id=d}\end{center}
+%! Graph: Đồ thị bù
+\GraphSolveGraph{id=a, edges={A-B, B-C, C-D, D-E}}
+\GraphSolveGraph{id=b, graph=a, op=complement}
+\begin{center}\GraphDrawGraph{id=b}\end{center}
+%! Graph: Dãy bậc có vẽ được không
+\GraphSolveGraph{id=s, degree-sequence={3, 3, 2, 2, 2}}
+\begin{center}\GraphDrawGraph{id=s}\end{center}
+%! Graph: Tự đặt chỗ các đỉnh
+\GraphSolveGraph{id=o, edges={A-B, B-C, C-D, D-E, E-A, B-E}, multiple=true}
+\begin{center}
+\GraphDrawGraph{id=o, positions={(0,0), (2,0), (2,2), (1,3), (0,2)}}
+\end{center}
+%! Graph: Đếm đường đi có độ dài 3
+\GraphSolveGraph{id=w, edges={A-B, B-C, C-A, C-D}, max-power=3}
+Các lũy thừa của ma trận kề: \GraphPrint{from=w.walks}.
+%# Path | Đường đi ngắn nhất giữa hai đỉnh, duyệt theo chiều rộng và chiều sâu; đường tìm được tô nổi trên hình, hoặc lập bảng từng bước.
 %! Path: Đường đi ngắn nhất từ A đến E
 %> Đường vòng qua C và D rẻ hơn cạnh nối thẳng A-B.
-\GraphSolvePath{id=p,
-  graph={A-B:10, A-C:2, C-D:2, D-B:2, B-E:1},
-  source=A, target-node=E}
+\GraphSolveGraph{id=g, edges={A-B:10, A-C:2, C-D:2, D-B:2, B-E:1}}
+\GraphSolvePath{id=p, graph=g, source=A, target=E}
 Đường đi \GraphPrint{from=p.path}, tổng độ dài $\GraphPrint{from=p.distance}$.
 
 \begin{center}\GraphDrawPath{id=p}\end{center}
-%# Tree | Cây khung nhỏ nhất, chu trình Euler, Hamilton và số màu của đồ thị.
+%=
+\GraphSolvePath{id=p,
+  graph={A-B:10, A-C:2, C-D:2, D-B:2, B-E:1},
+  source=A, target=E}
+\begin{center}\GraphDrawPath{id=p}\end{center}
+%! Path: Bảng các bước của Dijkstra
+%> Mỗi dòng ghi đỉnh vừa chốt và khoảng cách tạm tới các đỉnh.
+\GraphSolvePath{id=q,
+  graph={A-B:4, A-C:1, C-B:2, B-D:5, C-D:8}, method=dijkstra}
+\begin{center}\GraphDrawPath{id=q, view=table}\end{center}
+%! Path: Trọng số âm
+\GraphSolveGraph{id=n, edges={A-B:3, B-C:-2, C-D:1, A-D:4}, directed=true}
+\GraphSolvePath{id=r, graph=n, method=floyd-warshall}
+\begin{center}\GraphDrawPath{id=r, layout=line}\end{center}
+%! Path: Duyệt theo chiều rộng
+\GraphSolvePath{id=b, graph={A-B, A-C, B-D, B-E, C-F}, method=bfs, target=E}
+Thứ tự thăm: \GraphPrint{from=b.order}.
+\begin{center}\GraphDrawPath{id=b, layout=tree, root=A}\end{center}
+%# Tree | Cây khung nhỏ nhất hoặc lớn nhất, theo Kruskal hoặc Prim, kèm từng bước lấy cạnh.
 %! Tree: Nối 5 điểm với chi phí ít nhất
-\GraphSolveTree{id=t,
-  graph={A-B:4, B-C:2, C-D:5, D-E:1,
+\GraphSolveGraph{id=g, edges={A-B:4, B-C:2, C-D:5, D-E:1,
          A-C:7, B-D:3, C-E:6}}
+\GraphSolveTree{id=t, graph=g}
 Chi phí nhỏ nhất: $\GraphPrint{from=t.weight}$.
 
 \begin{center}\GraphDrawTree{id=t}\end{center}
+%=
+\GraphSolveTree{id=t,
+  graph={A-B:4, B-C:2, C-D:5, D-E:1,
+         A-C:7, B-D:3, C-E:6}}
+\begin{center}\GraphDrawTree{id=t}\end{center}
+%! Tree: Thuật toán Prim, cây lớn nhất
+\GraphSolveTree{id=u, method=prim, source=C, goal=max,
+  graph={A-B:4, B-C:2, C-D:5, D-E:1, A-C:7, B-D:3, C-E:6}}
+Các bước: \GraphPrint{from=u.steps}.
+\begin{center}\GraphDrawTree{id=u, layout=spring}\end{center}
 %# Lattice | Đa giác có đỉnh nguyên: diện tích, điểm nguyên bên trong và trên biên (định lý Pick), đa thức Ehrhart.
 %! Lattice: Định lý Pick
 %> Viết các đỉnh theo thứ tự nối. Chấm rỗng nằm trong, chấm đặc nằm trên biên.

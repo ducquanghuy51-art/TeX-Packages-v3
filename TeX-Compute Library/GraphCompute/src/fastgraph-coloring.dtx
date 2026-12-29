@@ -1,0 +1,404 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Colourings}
+%
+% The least number of colours for the vertices or the edges, colourings in a
+% given order, five colours for a plane graph, and colourings of the edges
+% without a clique in one colour (Ramsey).
+%
+% \begin{function}{\fastgraph_coloring_define:, \fastgraph_coloring_solve:}
+%   \begin{syntax}
+%     \cs{fastgraph_coloring_define:}
+%     \cs{fastgraph_coloring_solve:}
+%   \end{syntax}
+%   Stores the keys that were written; finds the colours and stores the fields.
+%   Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Colourings}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\int_const:Nn \c_@@_cl_step_int { 5000 }
+\int_new:N \l_@@_cl_try_int
+\int_new:N \l_@@_cl_k_int
+\int_new:N \l_@@_cl_max_int
+\int_new:N \l_@@_cl_pick_int
+\int_new:N \l_@@_cl_best_int
+\int_new:N \l_@@_cl_int
+\int_new:N \l_@@_cl_other_int
+\bool_new:N \l_@@_cl_ok_bool
+\bool_new:N \l_@@_cl_stop_bool
+\bool_new:N \l_@@_cl_fit_bool
+\seq_new:N \l_@@_cl_step_seq
+\seq_new:N \l_@@_cl_order_seq
+\seq_new:N \l_@@_cl_seq
+\seq_new:N \l_@@_cl_near_seq
+\seq_new:N \l_@@_cl_out_seq
+\seq_new:N \l_@@_cl_all_seq
+\seq_new:N \l_@@_cl_size_seq
+\tl_new:N \l_@@_cl_tl
+\intarray_new:Nn \g_@@_cl_edge_intarray { 435 }
+\int_step_inline:nn { 30 } { \int_new:c { l_@@_cl_c_ #1 _int } }
+\cs_new:Npn \@@_cl_c:n #1 { \int_use:c { l_@@_cl_c_ #1 _int } }
+\cs_new_protected:Npn \fastgraph_coloring_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fastgraph_coloring_solve:
+  {
+    \@@_nt_open:
+    \seq_clear:N \l_@@_cl_step_seq
+    \int_step_inline:nn \l_@@_nt_n_int
+      { \int_zero:c { l_@@_cl_c_ ##1 _int } }
+    \tc_object_if_ok:T
+      {
+        \@@_nt_keep:
+        \str_case_e:nn { \tc_object_item:n { kind } }
+          {
+            { vertex } { \@@_cl_vertices: }
+            { edge } { \@@_cl_edges: }
+            { ramsey } { \@@_cl_ramsey: }
+            { five-color } { \@@_cl_five: }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_cl_count:
+  {
+    \int_incr:N \l_@@_cl_try_int
+    \int_compare:nNnT \l_@@_cl_try_int > \c_@@_cl_step_int
+      { \bool_set_true:N \l_@@_cl_stop_bool }
+  }
+\cs_new_protected:Npn \@@_cl_put_steps:
+  {
+    \tc_object_put:ne { steps } { \seq_use:Nn \l_@@_cl_step_seq { , ~ } }
+  }
+% The field |exists| compares the least number with the key |colors|.
+\cs_new_protected:Npn \@@_cl_allowed:
+  {
+    \@@_whole:nnnnnN { colors } { 30 } { color-count } { 1 } { 30 }
+      \l_@@_cl_int
+  }
+\cs_new_protected:Npn \@@_cl_put_least:
+  {
+    \bool_if:NTF \l_@@_cl_stop_bool
+      { \tc_x_put_none:n { chromatic , exists } }
+      {
+        \tc_object_put:ne { chromatic } { \int_use:N \l_@@_cl_k_int }
+        \@@_nt_put_bool:nn { exists }
+          { ! \int_compare_p:nNn \l_@@_cl_k_int > \l_@@_cl_int }
+      }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{Vertices}
+%
+%    \begin{macrocode}
+
+% Try one, two, \dots\ colours; a new colour is always the next one.
+\cs_new_protected:Npn \@@_cl_vertices:
+  {
+    \tc_x_put_none:n { mono-clique }
+    \@@_cl_allowed:
+    \tc_object_if_ok:T
+      {
+        \int_zero:N \l_@@_cl_try_int
+        \int_zero:N \l_@@_cl_k_int
+        \bool_set_false:N \l_@@_cl_ok_bool
+        \bool_set_false:N \l_@@_cl_stop_bool
+        \bool_do_until:nn { \l_@@_cl_ok_bool || \l_@@_cl_stop_bool }
+          {
+            \int_incr:N \l_@@_cl_k_int
+            \@@_cl_try:nn { 1 } { 0 }
+          }
+        \@@_cl_put_least:
+        \str_case_e:nnF { \tc_object_item:n { method } }
+          {
+            { greedy } { \@@_cl_in_order: }
+            { dsatur } { \@@_cl_dsatur: }
+          }
+          {
+            \int_step_inline:nn \l_@@_nt_n_int
+              { \@@_cl_step:n {##1} }
+          }
+        \str_if_eq:eeF { \tc_object_item:n { exists } } { true }
+          { \bool_set_false:N \l_@@_cl_ok_bool }
+        \@@_cl_put_vertices:
+      }
+  }
+\cs_new_protected:Npn \@@_cl_try:nn #1#2
+  {
+    \@@_cl_count:
+    \int_compare:nNnTF {#1} > \l_@@_nt_n_int
+      { \bool_set_true:N \l_@@_cl_ok_bool }
+      {
+        \int_step_inline:nn { \int_min:nn { #2 + 1 } \l_@@_cl_k_int }
+          {
+            \bool_lazy_or:nnF { \bool_if_p:N \l_@@_cl_ok_bool }
+              { \bool_if_p:N \l_@@_cl_stop_bool }
+              { \@@_cl_try:nnn {#1} {##1} {#2} }
+          }
+        \bool_if:NF \l_@@_cl_ok_bool
+          { \int_zero:c { l_@@_cl_c_ #1 _int } }
+      }
+  }
+\cs_new_protected:Npn \@@_cl_try:nnn #1#2#3
+  {
+    \@@_cl_fit:nn {#1} {#2}
+    \bool_if:NT \l_@@_cl_fit_bool
+      {
+        \int_set:cn { l_@@_cl_c_ #1 _int } {#2}
+        \exp_args:Nee \@@_cl_try:nn { \int_eval:n { #1 + 1 } }
+          { \int_max:nn {#2} {#3} }
+      }
+  }
+% No neighbour of |#1| has the colour |#2|.
+\cs_new_protected:Npn \@@_cl_fit:nn #1#2
+  {
+    \bool_set_true:N \l_@@_cl_fit_bool
+    \seq_map_inline:cn { l_@@_nt_near_ #1 _seq }
+      {
+        \int_compare:nNnT { \@@_cl_c:n {##1} } = {#2}
+          { \bool_set_false:N \l_@@_cl_fit_bool \seq_map_break: }
+      }
+  }
+\cs_new_protected:Npn \@@_cl_step:n #1
+  {
+    \seq_put_right:Ne \l_@@_cl_step_seq
+      { \@@_nt_name:n {#1} \c_colon_str \c_space_tl \@@_cl_c:n {#1} }
+  }
+\cs_new_protected:Npn \@@_cl_clear:
+  {
+    \int_step_inline:nn \l_@@_nt_n_int
+      { \int_zero:c { l_@@_cl_c_ ##1 _int } }
+    \bool_set_true:N \l_@@_cl_ok_bool
+  }
+% The least colour that no neighbour has.
+\cs_new_protected:Npn \@@_cl_least:n #1
+  {
+    \int_zero:N \l_@@_cl_best_int
+    \bool_set_false:N \l_@@_cl_fit_bool
+    \bool_until_do:Nn \l_@@_cl_fit_bool
+      {
+        \int_incr:N \l_@@_cl_best_int
+        \exp_args:Nne \@@_cl_fit:nn {#1} { \int_use:N \l_@@_cl_best_int }
+      }
+    \int_set_eq:cN { l_@@_cl_c_ #1 _int } \l_@@_cl_best_int
+  }
+\cs_new_protected:Npn \@@_cl_in_order:
+  {
+    \@@_cl_clear:
+    \int_step_inline:nn \l_@@_nt_n_int
+      { \@@_cl_least:n {##1} \@@_cl_step:n {##1} }
+  }
+% Next is the vertex whose neighbours have the most colours, then the one
+% with the most neighbours.
+\cs_new_protected:Npn \@@_cl_dsatur:
+  {
+    \@@_cl_clear:
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \int_set:Nn \l_@@_cl_max_int { -1 }
+        \int_step_inline:nn \l_@@_nt_n_int
+          {
+            \int_compare:nNnT { \@@_cl_c:n {####1} } = { 0 }
+              { \@@_cl_dsatur:n {####1} }
+          }
+        \exp_args:NV \@@_cl_least:n \l_@@_cl_pick_int
+        \exp_args:NV \@@_cl_step:n \l_@@_cl_pick_int
+      }
+  }
+\cs_new_protected:Npn \@@_cl_dsatur:n #1
+  {
+    \seq_clear:N \l_@@_cl_seq
+    \seq_map_inline:cn { l_@@_nt_near_ #1 _seq }
+      {
+        \int_compare:nNnT { \@@_cl_c:n {##1} } > { 0 }
+          { \seq_put_right:Ne \l_@@_cl_seq { \@@_cl_c:n {##1} } }
+      }
+    \seq_remove_duplicates:N \l_@@_cl_seq
+    \int_set:Nn \l_@@_cl_other_int
+      {
+        100 * \seq_count:N \l_@@_cl_seq
+        + \seq_count:c { l_@@_nt_near_ #1 _seq }
+      }
+    \int_compare:nNnT \l_@@_cl_other_int > \l_@@_cl_max_int
+      {
+        \int_set_eq:NN \l_@@_cl_max_int \l_@@_cl_other_int
+        \int_set:Nn \l_@@_cl_pick_int {#1}
+      }
+  }
+% The colours in the order of the vertices, and the vertices of each
+% colour.
+\cs_new_protected:Npn \@@_cl_put_vertices:
+  {
+    \bool_if:NTF \l_@@_cl_ok_bool
+      {
+        \int_zero:N \l_@@_cl_max_int
+        \seq_clear:N \l_@@_cl_out_seq
+        \int_step_inline:nn \l_@@_nt_n_int
+          {
+            \seq_put_right:Ne \l_@@_cl_out_seq { \@@_cl_c:n {##1} }
+            \int_set:Nn \l_@@_cl_max_int
+              { \int_max:nn \l_@@_cl_max_int { \@@_cl_c:n {##1} } }
+          }
+        \@@_cl_put_colours:
+        \seq_clear:N \l_@@_cl_all_seq
+        \int_step_inline:nn \l_@@_cl_max_int
+          { \@@_cl_class:nn {##1} { \@@_nt_name:n {####1} } }
+        \@@_cl_put_classes:
+        \@@_cl_put_steps:
+      }
+      { \tc_x_put_none:n { colors , classes , steps } }
+  }
+\cs_new_protected:Npn \@@_cl_put_colours:
+  {
+    \tc_object_put:ne { colors } { \seq_use:Nn \l_@@_cl_out_seq { , ~ } }
+  }
+\cs_new_protected:Npn \@@_cl_put_classes:
+  {
+    \tc_object_put:ne { classes } { \seq_use:Nn \l_@@_cl_all_seq { , ~ } }
+  }
+% |#2| is the text of the place |##1| in |out|.
+\cs_new_protected:Npn \@@_cl_class:nn #1#2
+  {
+    \seq_clear:N \l_@@_cl_seq
+    \seq_map_indexed_inline:Nn \l_@@_cl_out_seq
+      {
+        \int_compare:nNnT {##2} = {#1}
+          { \seq_put_right:Ne \l_@@_cl_seq {#2} }
+      }
+    \seq_if_empty:NF \l_@@_cl_seq
+      {
+        \seq_put_right:Ne \l_@@_cl_all_seq
+          { ( \seq_use:Nn \l_@@_cl_seq { , ~ } ) }
+      }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{Five colours}
+%
+%    \begin{macrocode}
+
+% Take away vertices with at most five neighbours, then colour them in the
+% opposite order. If five neighbours have five colours, two of them can
+% change places on one side.
+\cs_new_protected:Npn \@@_cl_five:
+  {
+    \@@_pl_simple:
+    \@@_pl_test:N \l_@@_pl_left_seq
+    \bool_if:NTF \l_@@_pl_ok_bool
+      {
+        \tc_x_put_none:n { chromatic , mono-clique }
+        \tc_object_put:nn { exists } { true }
+        \@@_cl_clear:
+        \@@_cl_take_away:
+        \seq_map_inline:Nn \l_@@_cl_order_seq { \@@_cl_fifth:n {##1} }
+        \@@_cl_put_vertices:
+      }
+      {
+        \tc_object_bad:en { \int_use:N \l_@@_nt_m_int } { plane-graph }
+      }
+  }
+\cs_new_protected:Npn \@@_cl_take_away:
+  {
+    \intarray_gzero:N \g_@@_mark_intarray
+    \seq_clear:N \l_@@_cl_order_seq
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \bool_set_false:N \l_@@_cl_fit_bool
+        \int_step_inline:nn \l_@@_nt_n_int
+          {
+            \bool_lazy_or:nnF { \bool_if_p:N \l_@@_cl_fit_bool }
+              { \int_compare_p:nNn { \@@_mark:n {####1} } = { 1 } }
+              { \@@_cl_take_away:n {####1} }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_cl_take_away:n #1
+  {
+    \int_zero:N \l_@@_cl_int
+    \seq_map_inline:cn { l_@@_nt_near_ #1 _seq }
+      { \int_add:Nn \l_@@_cl_int { 1 - \@@_mark:n {##1} } }
+    \int_compare:nNnT \l_@@_cl_int < { 6 }
+      {
+        \bool_set_true:N \l_@@_cl_fit_bool
+        \@@_mark:nn {#1} { 1 }
+        \seq_put_left:Nn \l_@@_cl_order_seq {#1}
+      }
+  }
+\cs_new_protected:Npn \@@_cl_fifth:n #1
+  {
+    \@@_cl_least:n {#1}
+    \int_compare:nNnT \l_@@_cl_best_int > { 5 }
+      {
+        \bool_set_false:N \l_@@_cl_fit_bool
+        \int_step_inline:nn { 4 }
+          {
+            \int_step_inline:nnn { ##1 + 1 } { 5 }
+              {
+                \bool_if:NF \l_@@_cl_fit_bool
+                  { \@@_cl_swap:nnn {#1} {##1} {####1} }
+              }
+          }
+      }
+    \@@_cl_step:n {#1}
+  }
+% The part with the colours |#2| and |#3| that holds the neighbour with the
+% colour |#2| changes its colours if the neighbour with |#3| is not in it.
+\cs_new_protected:Npn \@@_cl_swap:nnn #1#2#3
+  {
+    \seq_map_inline:cn { l_@@_nt_near_ #1 _seq }
+      {
+        \int_compare:nNnT { \@@_cl_c:n {##1} } = {#2}
+          { \int_set:Nn \l_@@_cl_pick_int {##1} }
+        \int_compare:nNnT { \@@_cl_c:n {##1} } = {#3}
+          { \int_set:Nn \l_@@_cl_other_int {##1} }
+      }
+    \intarray_gzero:N \g_@@_mark_intarray
+    \@@_cl_chain:Vnn \l_@@_cl_pick_int {#2} {#3}
+    \int_compare:nNnT { \@@_mark:n \l_@@_cl_other_int } = { 0 }
+      {
+        \bool_set_true:N \l_@@_cl_fit_bool
+        \int_step_inline:nn \l_@@_nt_n_int
+          {
+            \int_compare:nNnT { \@@_mark:n {##1} } = { 1 }
+              {
+                \int_set:cn { l_@@_cl_c_ ##1 _int }
+                  { #2 + #3 - \@@_cl_c:n {##1} }
+              }
+          }
+        \int_set:cn { l_@@_cl_c_ #1 _int } {#2}
+        \seq_put_right:Ne \l_@@_cl_step_seq
+          { swap ~ #2-#3 ~ from ~ \@@_nt_name:n \l_@@_cl_pick_int }
+      }
+  }
+\cs_new_protected:Npn \@@_cl_chain:nnn #1#2#3
+  {
+    \@@_mark:nn {#1} { 1 }
+    \seq_map_inline:cn { l_@@_nt_near_ #1 _seq }
+      {
+        \bool_lazy_all:nT
+          {
+            { \int_compare_p:nNn { \@@_mark:n {##1} } = { 0 } }
+            {
+              \int_compare_p:nNn { \@@_cl_c:n {##1} } = {#2}
+              || \int_compare_p:nNn { \@@_cl_c:n {##1} } = {#3}
+            }
+          }
+          { \@@_cl_chain:nnn {##1} {#2} {#3} }
+      }
+  }
+\cs_generate_variant:Nn \@@_cl_chain:nnn { V }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

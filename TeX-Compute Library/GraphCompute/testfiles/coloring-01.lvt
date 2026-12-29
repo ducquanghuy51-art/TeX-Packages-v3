@@ -1,0 +1,48 @@
+% T1: Coloring; messages raised here: bad-input
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage{fastgraph}
+\GraphSetup{ locale = en }
+\begin{document}
+\START
+\TEST{coloring-fields}{
+  \GraphDefineColoring{ id = s1, kind = vertex, graph = {A-B, B-C, C-D, D-E, E-A} }
+  \GraphSolveColoring{ id = s1 }
+  \TYPE{chromatic=\GraphVal{s1.chromatic}}
+  \TYPE{colors=\GraphVal{s1.colors}}
+  \TYPE{exists=\GraphVal{s1.exists}}
+  \TYPE{classes=\GraphVal{s1.classes}}
+  \TYPE{mono-clique=\GraphVal{s1.mono-clique}}
+  \TYPE{steps=\GraphVal{s1.steps}}
+}
+\TEST{coloring-more}{
+  \GraphSolveColoring{ id = s2, kind = vertex, graph = {A-Y, B-X, A-Z, C-X, B-Z, C-Y}, method = greedy }
+  \GraphShow{ id = s2 }
+  \GraphSolveColoring{ id = s3, kind = vertex, graph = {A-Y, B-X, A-Z, C-X, B-Z, C-Y}, method = dsatur }
+  \GraphShow{ id = s3 }
+  \GraphSolveColoring{ id = s4, kind = vertex, graph = {A-B, B-C, C-A}, colors = 2 }
+  \GraphShow{ id = s4 }
+  \GraphSolveGraph{ id = k, family = complete, n = 5 }
+  \GraphSolveColoring{ id = s6, kind = edge, graph = k }
+  \GraphShow{ id = s6 }
+  \GraphSolveColoring{ id = s7, kind = ramsey, graph = k, colors = 2, sizes = {3, 3} }
+  \GraphShow{ id = s7 }
+  \GraphSolveColoring{ id = s8, kind = ramsey, graph = {A-B, B-C, C-A}, colors = {2, 2, 2}, sizes = {3, 3} }
+  \GraphShow{ id = s8 }
+  \GraphSolveGraph{ id = p, family = wheel, n = 6 }
+  \GraphSolveColoring{ id = s10, kind = five-color, graph = p }
+  \GraphShow{ id = s10 }
+}
+\TEST{coloring-errors}{
+  \GraphSetup{ on-error = warning }
+  \GraphSolveColoring{ id = e1, kind = five-color, graph = k }
+  \GraphSolveColoring{ id = e2, kind = vertex, graph = k, colors = 0 }
+  \GraphSolveColoring{ id = e3, kind = ramsey, graph = k, colors = 3, sizes = {3, 3} }
+  \GraphSolveColoring{ id = e4, kind = ramsey, graph = k, colors = 2, sizes = {3, x} }
+  \GraphSolveColoring{ id = e5, kind = ramsey, graph = k, colors = {1, 2}, sizes = {3, 3} }
+}
+\END

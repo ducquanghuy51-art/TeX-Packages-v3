@@ -1,0 +1,95 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a Flow}
+%
+% Every edge shows its flow and its room; the vertices on the side of the
+% source and the edges of the cut are in relief. Disjoint paths have
+% colours.
+%
+% \begin{function}{\fastgraph_flow_draw:}
+%   \begin{syntax}
+%     \cs{fastgraph_flow_draw:}
+%   \end{syntax}
+%   Called inside a read-only transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a Flow}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\int_new:N \l_@@_fd_int
+\cs_new_protected:Npn \fastgraph_flow_draw:
+  {
+    \@@_gd_open:
+    \str_if_eq:eeTF { \tc_object_item:n { disjoint-paths } } { undefined }
+      {
+        \tc_item_take:nN { _flows } \l_@@_nt_item_seq
+        \int_zero:N \l_@@_fd_int
+        \seq_map_inline:Nn \l_@@_nt_es_seq { \@@_fd_text:nnnn ##1 }
+        \@@_gd_hot_field:n { min-cut-edges }
+        \@@_gd_role_field:nn { min-cut } { graph.node.highlight }
+      }
+      { \@@_fd_paths: }
+    \@@_gd_draw:e { $ f \sb { \max } = \tc_object_item:n { value } $ }
+  }
+\cs_new_protected:Npn \@@_fd_text:nnnn #1#2#3#4
+  {
+    \int_incr:N \l_@@_fd_int
+    \prop_put:Nee \l_@@_gd_text_prop { \int_use:N \l_@@_fd_int }
+      {
+        \seq_item:Nn \l_@@_nt_item_seq \l_@@_fd_int / \@@_nt_show:n {#3}
+      }
+  }
+% A path is a text such as |A-C-B|.
+\cs_new_protected:Npn \@@_fd_paths:
+  {
+    \tl_set:Ne \l_@@_gd_tl { \tc_object_item:n { disjoint-paths } }
+    \seq_set_split:NnV \l_@@_nt_part_seq { , } \l_@@_gd_tl
+    \seq_map_indexed_inline:Nn \l_@@_nt_part_seq
+      {
+        \seq_set_split:Nnn \l_@@_nt_item_seq { - } {##2}
+        \int_step_inline:nn { \seq_count:N \l_@@_nt_item_seq - 1 }
+          {
+            \int_zero:N \l_@@_fd_int
+            \seq_map_inline:Nn \l_@@_nt_es_seq
+              {
+                \exp_args:Nee \@@_fd_paths:nnnnnnn
+                  {
+                    \@@_gd_number:e
+                      { \seq_item:Nn \l_@@_nt_item_seq {####1} }
+                  }
+                  {
+                    \@@_gd_number:e
+                      { \seq_item:Nn \l_@@_nt_item_seq { ####1 + 1 } }
+                  }
+                  {##1} ########1
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_fd_paths:nnnnnnn #1#2#3#4#5#6#7
+  {
+    \int_incr:N \l_@@_fd_int
+    \int_compare:nNnT { ( #1 - #4 ) * 100 + #2 - #5 } = { 0 }
+      { \@@_fd_paint:n {#3} }
+    \bool_if:NF \l_@@_nt_dir_bool
+      {
+        \int_compare:nNnT { ( #1 - #5 ) * 100 + #2 - #4 } = { 0 }
+          { \@@_fd_paint:n {#3} }
+      }
+  }
+\cs_new_protected:Npn \@@_fd_paint:n #1
+  { \prop_put:Nen \l_@@_gd_tint_prop { \int_use:N \l_@@_fd_int } {#1} }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

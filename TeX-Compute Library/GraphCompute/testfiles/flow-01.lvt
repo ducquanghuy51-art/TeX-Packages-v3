@@ -1,0 +1,39 @@
+% T1: Flow; messages raised here: bad-input
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage{fastgraph}
+\GraphSetup{ locale = en }
+\begin{document}
+\START
+\TEST{flow-fields}{
+  \GraphDefineFlow{ id = s1, graph = {S-A:10, S-B:5, A-B:15, A-C:9, B-C:8, A-D:4, C-D:15, C-T:10, D-T:10}, source = S, target = T }
+  \GraphSolveFlow{ id = s1 }
+  \TYPE{value=\GraphVal{s1.value}}
+  \TYPE{min-cut=\GraphVal{s1.min-cut}}
+  \TYPE{min-cut-edges=\GraphVal{s1.min-cut-edges}}
+  \TYPE{flows=\GraphVal{s1.flows}}
+  \TYPE{disjoint-paths=\GraphVal{s1.disjoint-paths}}
+  \TYPE{steps=\GraphVal{s1.steps}}
+}
+\TEST{flow-more}{
+  \GraphSolveFlow{ id = s2, graph = {S-A:10, S-B:5, A-B:15, A-C:9, B-C:8, A-D:4, C-D:15, C-T:10, D-T:10}, source = S, target = T, disjoint = edge }
+  \GraphShow{ id = s2 }
+  \GraphSolveFlow{ id = s3, graph = {S-A:10, S-B:5, A-B:15, A-C:9, B-C:8, A-D:4, C-D:15, C-T:10, D-T:10}, source = S, target = T, disjoint = vertex }
+  \GraphShow{ id = s3 }
+  \GraphSolveGraph{ id = g, edges = {S-A:4, S-B:2, A-B:1, B-T:5, A-T:2}, directed = true }
+  \GraphSolveFlow{ id = s5, graph = g, source = S, target = T }
+  \GraphShow{ id = s5 }
+  \GraphSolveFlow{ id = s6, graph = g, source = S, target = T, disjoint = vertex }
+  \GraphShow{ id = s6 }
+}
+\TEST{flow-errors}{
+  \GraphSetup{ on-error = warning }
+  \GraphSolveFlow{ id = e1, graph = {A-B:-1}, source = A, target = B }
+  \GraphSolveFlow{ id = e2, graph = {A-B}, source = A, target = A }
+  \GraphSolveFlow{ id = e3, graph = {A-B}, source = A, target = Z }
+}
+\END

@@ -262,6 +262,8 @@ def _same_text(got, want, tolerance):
 def _values_match(expected, got, field_type, tolerance):
     if got is None:
         return False
+    if str(got).strip() == str(expected).strip():
+        return True
     if field_type == "real":
         try:
             a, b = float(got), float(expected)

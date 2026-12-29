@@ -1,0 +1,305 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Matchings}
+%
+% A largest matching, one path that gains an edge at a time. For a graph with
+% two sides also a least cover of the edges by vertices (König) and, if some
+% vertex of the left side stays free, a set with too few neighbours (Hall).
+%
+% \begin{function}{\fastgraph_matching_define:, \fastgraph_matching_solve:}
+%   \begin{syntax}
+%     \cs{fastgraph_matching_define:}
+%     \cs{fastgraph_matching_solve:}
+%   \end{syntax}
+%   Stores the keys that were written; finds the matching and stores the
+% fields.
+%   Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Matchings}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\int_new:N \l_@@_mt_size_int
+\int_new:N \l_@@_mt_free_int
+\bool_new:N \l_@@_mt_two_bool
+\bool_new:N \l_@@_mt_ok_bool
+\seq_new:N \l_@@_mt_left_seq
+\seq_new:N \l_@@_mt_right_seq
+\seq_new:N \l_@@_mt_path_seq
+\seq_new:N \l_@@_mt_step_seq
+\seq_new:N \l_@@_mt_out_seq
+\seq_new:N \l_@@_mt_hall_seq
+\seq_new:N \l_@@_mt_queue_seq
+\tl_new:N \l_@@_mt_tl
+\int_step_inline:nn { 30 }
+  { \int_new:c { l_@@_mt_to_ #1 _int } \int_new:c { l_@@_mt_side_ #1 _int } }
+\cs_new:Npn \@@_mt_to:n #1 { \int_use:c { l_@@_mt_to_ #1 _int } }
+\cs_new:Npn \@@_mt_side:n #1 { \int_use:c { l_@@_mt_side_ #1 _int } }
+\cs_new_protected:Npn \fastgraph_matching_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fastgraph_matching_solve:
+  {
+    \@@_nt_open:
+    \tc_object_if_ok:T { \@@_mt_sides: }
+    \tc_object_if_ok:T
+      {
+        \bool_lazy_and:nnT { ! \bool_if_p:N \l_@@_mt_two_bool }
+          { \int_compare_p:nNn \l_@@_nt_n_int > \c_@@_small_int }
+          {
+            \tc_object_bad:en { \int_use:N \l_@@_nt_n_int } { graph-small }
+          }
+      }
+    \tc_object_if_ok:T
+      { \@@_nt_keep: \@@_mt_find: \@@_mt_put: }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{Sides}
+%
+%    \begin{macrocode}
+
+% The side is 1 for left and 2 for right. Without the keys the sides come
+% from a colouring with two colours, if there is one.
+\cs_new_protected:Npn \@@_mt_sides:
+  {
+    \int_step_inline:nn \l_@@_nt_n_int
+      { \int_zero:c { l_@@_mt_side_ ##1 _int } }
+    \tc_object_if_given:nTF { left }
+      {
+        \@@_mt_sides:nnn { left } { 1 } { 2 }
+        \tc_object_if_given:nTF { right }
+          { \@@_mt_sides:nnn { right } { 2 } { 1 } } { }
+      }
+      {
+        \tc_object_if_given:nTF { right }
+          { \@@_mt_sides:nnn { right } { 2 } { 1 } } { \@@_mt_colours: }
+      }
+    \bool_set_true:N \l_@@_mt_two_bool
+    \seq_map_inline:Nn \l_@@_nt_es_seq { \@@_mt_between:nnnn ##1 }
+    \bool_lazy_and:nnT { ! \bool_if_p:N \l_@@_mt_two_bool }
+      { \seq_if_empty_p:N \l_@@_mt_out_seq }
+      { \tc_object_bad:nn { left } { two-sides } }
+  }
+% The vertices that are not named are on the other side.
+\cs_new_protected:Npn \@@_mt_sides:nnn #1#2#3
+  {
+    \seq_clear:N \l_@@_mt_out_seq
+    \tc_item_list:nN {#1} \l_@@_nt_item_seq
+    \seq_map_inline:Nn \l_@@_nt_item_seq
+      {
+        \prop_get:NnNTF \l_@@_nt_ix_prop {##1} \l_@@_mt_tl
+          { \int_set:cn { l_@@_mt_side_ \l_@@_mt_tl _int } {#2} }
+          { \tc_object_bad:nn {##1} { graph-vertex } }
+      }
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \int_compare:nNnT { \@@_mt_side:n {##1} } = { 0 }
+          { \int_set:cn { l_@@_mt_side_ ##1 _int } {#3} }
+      }
+  }
+\cs_new_protected:Npn \@@_mt_colours:
+  {
+    \intarray_gzero:N \g_@@_mark_intarray
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \int_compare:nNnT { \@@_mark:n {##1} } = { 0 }
+          { \@@_mark:nn {##1} { 1 } \@@_mt_colour:n {##1} }
+      }
+    \int_step_inline:nn \l_@@_nt_n_int
+      { \int_set:cn { l_@@_mt_side_ ##1 _int } { \@@_mark:n {##1} } }
+    \seq_set_from_clist:Nn \l_@@_mt_out_seq { auto }
+  }
+\cs_new_protected:Npn \@@_mt_colour:n #1
+  {
+    \seq_map_inline:cn { l_@@_nt_near_ #1 _seq }
+      {
+        \int_compare:nNnT { \@@_mark:n {##1} } = { 0 }
+          {
+            \@@_mark:nn {##1} { 3 - \@@_mark:n {#1} }
+            \@@_mt_colour:n {##1}
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_mt_between:nnnn #1#2#3#4
+  {
+    \int_compare:nNnT { \@@_mt_side:n {#1} } = { \@@_mt_side:n {#2} }
+      { \bool_set_false:N \l_@@_mt_two_bool }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{Paths}
+%
+%    \begin{macrocode}
+
+% From each free vertex, of the left side if there are sides, look for a
+% path that takes edges out of the matching and into it in turn. A path
+% that fails frees its vertices again unless there are sides.
+\cs_new_protected:Npn \@@_mt_find:
+  {
+    \int_zero:N \l_@@_mt_size_int
+    \seq_clear:N \l_@@_mt_step_seq
+    \int_step_inline:nn \l_@@_nt_n_int
+      { \int_zero:c { l_@@_mt_to_ ##1 _int } }
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \bool_lazy_and:nnT
+          { \int_compare_p:nNn { \@@_mt_to:n {##1} } = { 0 } }
+          {
+            \bool_lazy_or_p:nn { ! \bool_if_p:N \l_@@_mt_two_bool }
+              { \int_compare_p:nNn { \@@_mt_side:n {##1} } = { 1 } }
+          }
+          { \@@_mt_from:n {##1} }
+      }
+  }
+\cs_new_protected:Npn \@@_mt_from:n #1
+  {
+    \intarray_gzero:N \g_@@_mark_intarray
+    \@@_mark:nn {#1} { 1 }
+    \bool_set_false:N \l_@@_mt_ok_bool
+    \seq_clear:N \l_@@_mt_path_seq
+    \@@_mt_try:n {#1}
+    \bool_if:NT \l_@@_mt_ok_bool
+      {
+        \int_incr:N \l_@@_mt_size_int
+        \seq_put_right:Ne \l_@@_mt_step_seq
+          { \seq_use:Nn \l_@@_mt_path_seq { - } }
+      }
+  }
+\cs_new_protected:Npn \@@_mt_try:n #1
+  {
+    \seq_map_inline:cn { l_@@_nt_near_ #1 _seq }
+      {
+        \bool_lazy_or:nnF { \bool_if_p:N \l_@@_mt_ok_bool }
+          { \int_compare_p:nNn { \@@_mark:n {##1} } = { 1 } }
+          { \@@_mt_try:nn {#1} {##1} }
+      }
+  }
+\cs_new_protected:Npn \@@_mt_try:nn #1#2
+  {
+    \@@_mark:nn {#2} { 1 }
+    \int_compare:nNnTF { \@@_mt_to:n {#2} } = { 0 }
+      { \bool_set_true:N \l_@@_mt_ok_bool }
+      { \@@_mt_try_mate:e { \@@_mt_to:n {#2} } }
+    \bool_if:NTF \l_@@_mt_ok_bool
+      {
+        \int_set:cn { l_@@_mt_to_ #1 _int } {#2}
+        \int_set:cn { l_@@_mt_to_ #2 _int } {#1}
+        \seq_put_left:Ne \l_@@_mt_path_seq { \@@_nt_name:n {#2} }
+        \seq_put_left:Ne \l_@@_mt_path_seq { \@@_nt_name:n {#1} }
+      }
+      { \bool_if:NF \l_@@_mt_two_bool { \@@_mark:nn {#2} { 0 } } }
+  }
+\cs_new_protected:Npn \@@_mt_try_mate:n #1
+  {
+    \@@_mark:nn {#1} { 1 }
+    \@@_mt_try:n {#1}
+    \bool_lazy_or:nnF { \bool_if_p:N \l_@@_mt_ok_bool }
+      { \bool_if_p:N \l_@@_mt_two_bool }
+      { \@@_mark:nn {#1} { 0 } }
+  }
+\cs_generate_variant:Nn \@@_mt_try_mate:n { e }
+
+%    \end{macrocode}
+%
+% \subsection{Fields}
+%
+%    \begin{macrocode}
+
+\cs_new_protected:Npn \@@_mt_put:
+  {
+    \tc_object_put:ne { size } { \int_use:N \l_@@_mt_size_int }
+    \tc_object_put:ne { steps } { \seq_use:Nn \l_@@_mt_step_seq { , ~ } }
+    \seq_clear:N \l_@@_mt_out_seq
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \int_compare:nNnT { \@@_mt_to:n {##1} } > {##1}
+          {
+            \seq_put_right:Ne \l_@@_mt_out_seq
+              { \@@_nt_pair:nn {##1} { \@@_mt_to:n {##1} } }
+          }
+      }
+    \tc_object_put:ne { edges } { \seq_use:Nn \l_@@_mt_out_seq { , ~ } }
+    \bool_if:NTF \l_@@_mt_two_bool
+      { \@@_mt_put_sides: } { \@@_mt_put_general: }
+  }
+% Mark what can be reached from the free vertices of the left side. The
+% cover is the rest of the left side and what is marked on the right.
+\cs_new_protected:Npn \@@_mt_put_sides:
+  {
+    \intarray_gzero:N \g_@@_mark_intarray
+    \seq_clear:N \l_@@_mt_hall_seq
+    \int_zero:N \l_@@_mt_free_int
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \int_compare:nNnT
+          { \@@_mt_side:n {##1} + 2 * \@@_mt_to:n {##1} + \@@_mark:n {##1} }
+          = { 1 }
+          {
+            \int_incr:N \l_@@_mt_free_int
+            \@@_mt_mark:n {##1}
+            \int_compare:nNnT \l_@@_mt_free_int = { 1 }
+              { \@@_mt_hall: }
+          }
+      }
+    \@@_nt_put_names:nNn { hall-violation } \l_@@_mt_hall_seq { , ~ }
+    \seq_clear:N \l_@@_mt_left_seq
+    \seq_clear:N \l_@@_mt_right_seq
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \int_compare:nNnTF
+          { \@@_mt_side:n {##1} - \@@_mark:n {##1} } = { 1 }
+          { \seq_put_right:Nn \l_@@_mt_left_seq {##1} }
+          { \seq_put_right:Nn \l_@@_mt_right_seq {##1} }
+      }
+    \@@_nt_put_names:nNn { vertex-cover } \l_@@_mt_left_seq { , ~ }
+    \@@_nt_put_names:nNn { max-independent } \l_@@_mt_right_seq { , ~ }
+  }
+\cs_new_protected:Npn \@@_mt_hall:
+  {
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \int_compare:nNnT { \@@_mt_side:n {##1} * \@@_mark:n {##1} } = { 1 }
+          { \seq_put_right:Nn \l_@@_mt_hall_seq {##1} }
+      }
+  }
+\cs_new_protected:Npn \@@_mt_mark:n #1
+  {
+    \@@_mark:nn {#1} { 1 }
+    \seq_map_inline:cn { l_@@_nt_near_ #1 _seq }
+      {
+        \int_compare:nNnT { \@@_mark:n {##1} } = { 0 }
+          {
+            \@@_mark:nn {##1} { 1 }
+            \exp_args:Ne \@@_mt_mark:n { \@@_mt_to:n {##1} }
+          }
+      }
+  }
+% Without sides, the cover is what a largest independent set leaves.
+\cs_new_protected:Npn \@@_mt_put_general:
+  {
+    \tc_x_put_none:n { hall-violation }
+    \@@_xt_clique:n { 0 }
+    \seq_clear:N \l_@@_mt_left_seq
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \seq_if_in:NnF \l_@@_xt_best_seq {##1}
+          { \seq_put_right:Nn \l_@@_mt_left_seq {##1} }
+      }
+    \@@_nt_put_names:nNn { vertex-cover } \l_@@_mt_left_seq { , ~ }
+    \@@_nt_put_names:nNn { max-independent } \l_@@_xt_best_seq { , ~ }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

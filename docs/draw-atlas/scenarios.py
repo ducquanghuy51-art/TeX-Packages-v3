@@ -250,7 +250,7 @@ SC["fastgraph", "Graph", "Graph"] = [
     _gr("Không liên thông: tam giác và một cạnh", "A, B, C, D, E", "A-B:2 B-C:3 C-A:1 D-E:4"),
     _gr("Chu trình có hướng 5 đỉnh", "1, 2, 3, 4, 5", "1-2:1 2-3:2 3-4:3 4-5:4 5-1:5", True),
     _gr("Hai phía đầy đủ K(3,3)", "A, B, C, X, Y, Z", "A-X:1 A-Y:2 A-Z:3 B-X:4 B-Y:5 B-Z:6 C-X:7 C-Y:8 C-Z:9")]
-def _pa(cap, e, s, t, hl): return (cap, f"graph={{{', '.join(e.split())}}}, source={s}, target-node={t}", [G(e), HL(hl)])
+def _pa(cap, e, s, t, hl): return (cap, f"graph={{{', '.join(e.split())}}}, source={s}, target={t}", [G(e), HL(hl)])
 SC["fastgraph", "Graph", "Path"] = [
     _pa("Đường vòng rẻ hơn cạnh trực tiếp: A-C-D-B-E = 7", "A-B:10 A-C:2 C-D:2 D-B:2 B-E:1", "A", "E", "A-C C-D D-B B-E"),
     _pa("Hai nhánh S đến T: S-B-C-T = 16", "S-A:6 S-B:3 A-C:4 B-C:6 C-T:7", "S", "T", "S-B B-C C-T"),

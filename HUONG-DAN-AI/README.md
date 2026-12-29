@@ -16,7 +16,7 @@ Mỗi gói một tệp, tự đủ: đọc một tệp là viết được mã, 
 | [`fastseq.md`](fastseq.md) | Cấp số, dãy số tổng quát, tổng riêng và toán tài chính | 7 KB |
 | [`fasttrig.md`](fasttrig.md) | Góc, phương trình, đồng nhất thức, hàm sóng và giải tam giác lượng giác | 7 KB |
 | [`fastset.md`](fastset.md) | Tập hợp hữu hạn, tập con của R, biểu đồ Venn, logic mệnh đề và bìa Karnaugh | 7 KB |
-| [`fastgraph.md`](fastgraph.md) | Đồ thị, đường đi ngắn nhất, cây khung và đồ thị lưới | 12 KB |
+| [`fastgraph.md`](fastgraph.md) | Đồ thị, đường đi ngắn nhất, cây khung và đồ thị lưới | 21 KB |
 | [`fastsample.md`](fastsample.md) | Gói mẫu của TeX-Compute Library | 3 KB |
 
 Các tệp do `TeX-Guide App/tools/ai_guide.py` sinh ra, đừng sửa tay. Mã mẫu trong tệp được chạy thử trên GitHub Actions.

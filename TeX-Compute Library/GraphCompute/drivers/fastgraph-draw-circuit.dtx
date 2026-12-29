@@ -1,0 +1,98 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a Circuit}
+%
+% A tour through the edges numbers them; a tour through the vertices is in
+% relief, and so are the edges that the postman takes twice.
+%
+% \begin{function}{\fastgraph_circuit_draw:}
+%   \begin{syntax}
+%     \cs{fastgraph_circuit_draw:}
+%   \end{syntax}
+%   Called inside a read-only transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a Circuit}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\int_new:N \l_@@_cd_int
+\int_new:N \l_@@_cd_from_int
+\bool_new:N \l_@@_cd_bool
+\cs_new_protected:Npn \fastgraph_circuit_draw:
+  {
+    \@@_gd_open:
+    \str_if_eq:eeTF { \tc_object_item:n { exists } } { true }
+      {
+        \str_case_e:nn { \tc_object_item:n { kind } }
+          {
+            { euler } { \@@_cd_numbers: \@@_gd_draw:n { } }
+            { hamilton } { \@@_gd_hot_path:n { path } \@@_cd_weight: }
+            { postman }
+              { \@@_gd_hot_field:n { duplicate-edges } \@@_cd_weight: }
+          }
+      }
+      { \@@_gd_draw:n { } }
+  }
+\cs_new_protected:Npn \@@_cd_weight:
+  { \@@_gd_draw:e { $ w = \tc_object_item:n { weight } $ } }
+% The next edge between two vertices of the tour that has no number yet.
+\cs_new_protected:Npn \@@_cd_numbers:
+  {
+    \tl_set:Ne \l_@@_gd_tl { \tc_object_item:n { path } }
+    \seq_set_split:NnV \l_@@_nt_item_seq { , } \l_@@_gd_tl
+    \int_zero:N \l_@@_cd_int
+    \seq_map_inline:Nn \l_@@_nt_item_seq
+      {
+        \int_compare:nNnT \l_@@_cd_int > { 0 }
+          {
+            \bool_set_true:N \l_@@_cd_bool
+            \seq_map_indexed_inline:Nn \l_@@_nt_es_seq
+              {
+                \exp_args:Ne \@@_cd_number:nnnnnn
+                  { \@@_gd_number:n {##1} } {####1} ####2
+              }
+          }
+        \int_set:Nn \l_@@_cd_from_int { \@@_gd_number:n {##1} }
+        \int_incr:N \l_@@_cd_int
+      }
+  }
+\cs_new_protected:Npn \@@_cd_number:nnnnnn #1#2#3#4#5#6
+  {
+    \bool_lazy_all:nT
+      {
+        { \bool_if_p:N \l_@@_cd_bool }
+        { ! \prop_if_in_p:Nn \l_@@_gd_text_prop {#2} }
+        {
+          \bool_lazy_or_p:nn
+            {
+              \int_compare_p:nNn { 100 * #3 + #4 }
+                = { 100 * \l_@@_cd_from_int + #1 }
+            }
+            {
+              \bool_lazy_and_p:nn { ! \bool_if_p:N \l_@@_nt_dir_bool }
+                {
+                  \int_compare_p:nNn { 100 * #4 + #3 }
+                    = { 100 * \l_@@_cd_from_int + #1 }
+                }
+            }
+        }
+      }
+      {
+        \bool_set_false:N \l_@@_cd_bool
+        \prop_put:Nne \l_@@_gd_text_prop {#2} { \int_use:N \l_@@_cd_int }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

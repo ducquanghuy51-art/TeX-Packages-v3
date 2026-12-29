@@ -1,0 +1,46 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a Coloring}
+%
+% Every colour of the Coloring is one of the six roles with a colour.
+%
+% \begin{function}{\fastgraph_coloring_draw:}
+%   \begin{syntax}
+%     \cs{fastgraph_coloring_draw:}
+%   \end{syntax}
+%   Called inside a read-only transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a Coloring}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\cs_new_protected:Npn \fastgraph_coloring_draw:
+  {
+    \@@_gd_open:
+    \tl_set:Ne \l_@@_gd_tl { \tc_object_item:n { colors } }
+    \exp_args:Ne \@@_gd_colours:n { \tc_object_item:n { kind } }
+    \str_case_e:nnF { \tc_object_item:n { chromatic } }
+      { { undefined } { \@@_gd_draw:n { } } }
+      {
+        \@@_gd_draw:e
+          {
+            $ \exp_not:N \chi
+            \str_if_eq:eeT { \tc_object_item:n { kind } } { edge } { ' }
+            = \tc_object_item:n { chromatic } $
+          }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

@@ -100,8 +100,8 @@
     id, edges, matrix, family, prufer, points, graph,
     degree-sequence, vertices, directed, multiple, n, k,
     sizes, join, threshold, op, max-power, layout,
-    positions, root, orientation, theme, style, locale,
-    on-error, preset
+    positions, root, orientation, colors-from, theme,
+    style, locale, on-error, preset
    }
   {
     \tc_object_draw:nnnnn { Graph } { GraphDrawGraph }
@@ -119,17 +119,20 @@
 \tc_command_own:nn { GraphDefineGraph }
   {
     family, join, op, layout, orientation, matrix, prufer, threshold,
-    multiple, max-power, degree-sequence, positions, root
+    multiple, max-power, degree-sequence, positions, root, colors-from,
+    closed-walk, disjoint, colors, subgraph, scores
   }
 \tc_command_own:nn { GraphSolveGraph }
   {
     family, join, op, layout, orientation, matrix, prufer, threshold,
-    multiple, max-power, degree-sequence, positions, root
+    multiple, max-power, degree-sequence, positions, root, colors-from,
+    closed-walk, disjoint, colors, subgraph, scores
   }
 \tc_command_own:nn { GraphDrawGraph }
   {
     family, join, op, layout, orientation, matrix, prufer, threshold,
-    multiple, max-power, degree-sequence, positions, root
+    multiple, max-power, degree-sequence, positions, root, colors-from,
+    closed-walk, disjoint, colors, subgraph, scores
   }
 \tc_object_choices:nnn { Path } { method }
   {
@@ -263,6 +266,433 @@
 \tc_command_own:nn { GraphDrawTree }
   {
     method, goal, layout, orientation
+  }
+\tc_object_forms:nnn { Circuit } { kind }
+  {
+    { {euler} {kind,graph} {source,method} }
+    { {hamilton} {kind,graph} {source,goal,closed-walk} }
+    { {postman} {kind,graph} {source} }
+  }
+\tc_object_choices:nnn { Circuit } { method }
+  {
+    fleury, hierholzer
+  }
+\tc_object_choices:nnn { Circuit } { goal }
+  {
+    min, max
+  }
+\tc_object_choices:nnn { Circuit } { layout }
+  {
+    circle, grid, tree, spring, bipartite, planar, polygon, line
+  }
+\tc_object_choices:nnn { Circuit } { orientation }
+  {
+    down, right, up, left
+  }
+\tc_object_declare:nnn { Circuit }
+  {
+    exists, path, weight, odd-vertices, duplicate-edges,
+    extra-weight, satisfies-dirac, satisfies-ore,
+    longest-length, steps
+   }
+  { kind, exists, path, weight, duplicate-edges }
+\tc_command_new:nnn { GraphDefineCircuit }
+  {
+    id!, kind, graph, source, method, goal, closed-walk,
+    locale, on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Circuit } { define }
+      { GraphDefineCircuit }
+      { kind, graph, source, method, goal, closed-walk }
+    \fastgraph_circuit_define:
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GraphSolveCircuit }
+  {
+    id!, kind, graph, source, method, goal, closed-walk,
+    limit, locale, on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Circuit } { solve }
+      { GraphSolveCircuit }
+      { kind, graph, source, method, goal, closed-walk }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n {  }
+        \tc_object_if_ok:T { \fastgraph_circuit_define: }
+      }
+    \tc_object_if_ok:T { \fastgraph_circuit_solve: }
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GraphDrawCircuit }
+  {
+    id, kind, graph, source, method, goal, closed-walk,
+    layout, positions, root, orientation, theme, style,
+    locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Circuit } { GraphDrawCircuit }
+      { kind, graph, source, method, goal, closed-walk }
+      {
+        \fastgraph_circuit_define:
+        \tc_object_if_ok:T { \fastgraph_circuit_solve: }
+      }
+      { \tc_draw_scope:n { \fastgraph_circuit_draw: } }
+  }
+\tc_command_own:nn { GraphDefineCircuit }
+  {
+    kind, method, goal, layout, orientation
+  }
+\tc_command_own:nn { GraphSolveCircuit }
+  {
+    kind, method, goal, layout, orientation
+  }
+\tc_command_own:nn { GraphDrawCircuit }
+  {
+    kind, method, goal, layout, orientation
+  }
+\tc_object_choices:nnn { Flow } { disjoint }
+  {
+    edge, vertex
+  }
+\tc_object_choices:nnn { Flow } { layout }
+  {
+    circle, grid, tree, spring, bipartite, planar, polygon, line
+  }
+\tc_object_choices:nnn { Flow } { orientation }
+  {
+    down, right, up, left
+  }
+\tc_object_declare:nnn { Flow }
+  {
+    value, min-cut, min-cut-edges, flows, disjoint-paths,
+    steps
+   }
+  { value, min-cut, min-cut-edges, disjoint-paths }
+\tc_command_new:nnn { GraphDefineFlow }
+  {
+    id!, graph!, source!, target!, disjoint, locale,
+    on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Flow } { define }
+      { GraphDefineFlow } { graph, source, target, disjoint }
+    \fastgraph_flow_define:
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GraphSolveFlow }
+  {
+    id!, graph, source, target, disjoint, limit, locale,
+    on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Flow } { solve }
+      { GraphSolveFlow } { graph, source, target, disjoint }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n { graph, source, target }
+        \tc_object_if_ok:T { \fastgraph_flow_define: }
+      }
+    \tc_object_if_ok:T { \fastgraph_flow_solve: }
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GraphDrawFlow }
+  { id! , theme , style , layout , positions , root , orientation , locale , on-error , preset }
+  {
+    \tc_object_begin:nnnn { Flow } { draw } { GraphDrawFlow } { }
+    \tc_object_if_ok:T { \tc_draw_scope:n { \fastgraph_flow_draw: } }
+    \tc_object_commit:
+  }
+\tc_command_own:nn { GraphDefineFlow }
+  {
+    disjoint, layout, orientation
+  }
+\tc_command_own:nn { GraphSolveFlow }
+  {
+    disjoint, layout, orientation
+  }
+\tc_command_own:nn { GraphDrawFlow }
+  {
+    disjoint, layout, orientation
+  }
+\tc_object_choices:nnn { Matching } { layout }
+  {
+    circle, grid, tree, spring, bipartite, planar, polygon, line
+  }
+\tc_object_choices:nnn { Matching } { orientation }
+  {
+    down, right, up, left
+  }
+\tc_object_declare:nnn { Matching }
+  {
+    size, edges, vertex-cover, hall-violation,
+    max-independent, steps
+   }
+  { edges, vertex-cover, hall-violation }
+\tc_command_new:nnn { GraphDefineMatching }
+  { id!, graph!, left, right, locale, on-error, preset }
+  {
+    \tc_object_begin:nnnn { Matching } { define }
+      { GraphDefineMatching } { graph, left, right }
+    \fastgraph_matching_define:
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GraphSolveMatching }
+  {
+    id!, graph, left, right, limit, locale, on-error,
+    preset
+   }
+  {
+    \tc_object_begin:nnnn { Matching } { solve }
+      { GraphSolveMatching } { graph, left, right }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n { graph }
+        \tc_object_if_ok:T { \fastgraph_matching_define: }
+      }
+    \tc_object_if_ok:T { \fastgraph_matching_solve: }
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GraphDrawMatching }
+  { id! , theme , style , layout , positions , root , orientation , locale , on-error , preset }
+  {
+    \tc_object_begin:nnnn { Matching } { draw } { GraphDrawMatching } { }
+    \tc_object_if_ok:T { \tc_draw_scope:n { \fastgraph_matching_draw: } }
+    \tc_object_commit:
+  }
+\tc_command_own:nn { GraphDefineMatching }
+  {
+    layout, orientation
+  }
+\tc_command_own:nn { GraphSolveMatching }
+  {
+    layout, orientation
+  }
+\tc_command_own:nn { GraphDrawMatching }
+  {
+    layout, orientation
+  }
+\tc_object_forms:nnn { Coloring } { kind }
+  {
+    { {vertex} {kind,graph} {colors,method} }
+    { {edge} {kind,graph} {colors} }
+    { {ramsey} {kind,graph,colors,sizes} {} }
+    { {five-color} {kind,graph} {} }
+  }
+\tc_object_choices:nnn { Coloring } { method }
+  {
+    greedy, dsatur, exact
+  }
+\tc_object_choices:nnn { Coloring } { layout }
+  {
+    circle, grid, tree, spring, bipartite, planar, polygon, line
+  }
+\tc_object_choices:nnn { Coloring } { orientation }
+  {
+    down, right, up, left
+  }
+\tc_object_declare:nnn { Coloring }
+  { chromatic, colors, exists, classes, mono-clique, steps }
+  { kind, colors, chromatic }
+\tc_command_new:nnn { GraphDefineColoring }
+  {
+    id!, kind, graph, colors, method, sizes, locale,
+    on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Coloring } { define }
+      { GraphDefineColoring } { kind, graph, colors, method, sizes }
+    \fastgraph_coloring_define:
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GraphSolveColoring }
+  {
+    id!, kind, graph, colors, method, sizes, limit,
+    locale, on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Coloring } { solve }
+      { GraphSolveColoring } { kind, graph, colors, method, sizes }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n {  }
+        \tc_object_if_ok:T { \fastgraph_coloring_define: }
+      }
+    \tc_object_if_ok:T { \fastgraph_coloring_solve: }
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GraphDrawColoring }
+  {
+    id, kind, graph, colors, method, sizes, layout,
+    positions, root, orientation, theme, style, locale,
+    on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Coloring } { GraphDrawColoring }
+      { kind, graph, colors, method, sizes }
+      {
+        \fastgraph_coloring_define:
+        \tc_object_if_ok:T { \fastgraph_coloring_solve: }
+      }
+      { \tc_draw_scope:n { \fastgraph_coloring_draw: } }
+  }
+\tc_command_own:nn { GraphDefineColoring }
+  {
+    kind, method, layout, orientation
+  }
+\tc_command_own:nn { GraphSolveColoring }
+  {
+    kind, method, layout, orientation
+  }
+\tc_command_own:nn { GraphDrawColoring }
+  {
+    kind, method, layout, orientation
+  }
+\tc_object_forms:nnn { Extremal } { kind }
+  {
+    { {clique} {kind,graph} {} }
+    { {independent} {kind,graph} {} }
+    { {max-cut} {kind,graph} {} }
+    { {forbidden} {kind,graph,subgraph} {} }
+  }
+\tc_object_choices:nnn { Extremal } { layout }
+  {
+    circle, grid, tree, spring, bipartite, planar, polygon, line
+  }
+\tc_object_choices:nnn { Extremal } { orientation }
+  {
+    down, right, up, left
+  }
+\tc_object_declare:nnn { Extremal }
+  {
+    value, vertices, edges, is-free, witness, turan-bound,
+    mantel-bound, zarankiewicz-bound
+   }
+  { kind, vertices, edges, witness }
+\tc_command_new:nnn { GraphDefineExtremal }
+  { id!, kind, graph, subgraph, locale, on-error, preset }
+  {
+    \tc_object_begin:nnnn { Extremal } { define }
+      { GraphDefineExtremal } { kind, graph, subgraph }
+    \fastgraph_extremal_define:
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GraphSolveExtremal }
+  {
+    id!, kind, graph, subgraph, limit, locale, on-error,
+    preset
+   }
+  {
+    \tc_object_begin:nnnn { Extremal } { solve }
+      { GraphSolveExtremal } { kind, graph, subgraph }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n {  }
+        \tc_object_if_ok:T { \fastgraph_extremal_define: }
+      }
+    \tc_object_if_ok:T { \fastgraph_extremal_solve: }
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GraphDrawExtremal }
+  {
+    id, kind, graph, subgraph, layout, positions, root,
+    orientation, theme, style, locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Extremal } { GraphDrawExtremal }
+      { kind, graph, subgraph }
+      {
+        \fastgraph_extremal_define:
+        \tc_object_if_ok:T { \fastgraph_extremal_solve: }
+      }
+      { \tc_draw_scope:n { \fastgraph_extremal_draw: } }
+  }
+\tc_command_own:nn { GraphDefineExtremal }
+  {
+    kind, layout, orientation
+  }
+\tc_command_own:nn { GraphSolveExtremal }
+  {
+    kind, layout, orientation
+  }
+\tc_command_own:nn { GraphDrawExtremal }
+  {
+    kind, layout, orientation
+  }
+\tc_object_forms:nnn { Tournament } {  }
+  {
+    { {edges} {edges} {vertices} }
+    { {scores} {scores} {} }
+    { {graph} {graph} {} }
+  }
+\tc_object_choices:nnn { Tournament } { layout }
+  {
+    circle, grid, tree, spring, bipartite, planar, polygon, line
+  }
+\tc_object_choices:nnn { Tournament } { orientation }
+  {
+    down, right, up, left
+  }
+\tc_object_declare:nnn { Tournament }
+  {
+    scores, is-valid-scores, kings, cyclic-triples,
+    max-cyclic-triples, path, circuit
+   }
+  { is-valid-scores, path, kings }
+\tc_command_new:nnn { GraphDefineTournament }
+  {
+    id!, edges, scores, graph, vertices, locale,
+    on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Tournament } { define }
+      { GraphDefineTournament } { edges, scores, graph, vertices }
+    \fastgraph_tournament_define:
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GraphSolveTournament }
+  {
+    id!, edges, scores, graph, vertices, limit, locale,
+    on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Tournament } { solve }
+      { GraphSolveTournament } { edges, scores, graph, vertices }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n {  }
+        \tc_object_if_ok:T { \fastgraph_tournament_define: }
+      }
+    \tc_object_if_ok:T { \fastgraph_tournament_solve: }
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GraphDrawTournament }
+  {
+    id, edges, scores, graph, vertices, layout,
+    positions, root, orientation, theme, style, locale,
+    on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Tournament } { GraphDrawTournament }
+      { edges, scores, graph, vertices }
+      {
+        \fastgraph_tournament_define:
+        \tc_object_if_ok:T { \fastgraph_tournament_solve: }
+      }
+      { \tc_draw_scope:n { \fastgraph_tournament_draw: } }
+  }
+\tc_command_own:nn { GraphDefineTournament }
+  {
+    layout, orientation
+  }
+\tc_command_own:nn { GraphSolveTournament }
+  {
+    layout, orientation
+  }
+\tc_command_own:nn { GraphDrawTournament }
+  {
+    layout, orientation
   }
 \tc_object_declare:nnn { Lattice }
   {

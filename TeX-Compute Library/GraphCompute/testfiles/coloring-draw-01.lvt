@@ -1,0 +1,35 @@
+% T1: Coloring draw; messages raised here: not-solved
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage[draw]{fastgraph}
+\ExplSyntaxOn
+\tc_draw_trace:n { on }
+\ExplSyntaxOff
+\GraphSetup{ locale = en }
+\begin{document}
+\START
+\TEST{coloring-draw-basic}{
+  \par
+  \GraphSolveColoring{ id = f1, kind = vertex, graph = {A-B, B-C, C-D, D-E, E-A} }
+  \GraphDrawColoring{ id = f1 }
+  \par
+  \GraphSolveColoring{ id = f2, kind = edge, graph = {A-B, A-C, A-D, B-C, B-D, C-D} }
+  \GraphDrawColoring{ id = f2 }
+  \par
+  \GraphSolveColoring{ id = f3, kind = ramsey, graph = {A-B, B-C, C-A}, colors = {1, 2, 2}, sizes = {3, 3} }
+  \GraphDrawColoring{ id = f3 }
+  \par
+  \GraphSolveColoring{ id = f4, kind = five-color, graph = {A-B, B-C, C-A} }
+  \GraphDrawColoring{ id = f4 }
+  \par
+}
+\TEST{coloring-draw-not-solved}{
+  \GraphSetup{ on-error = warning }
+  \GraphDefineColoring{ id = n1, kind = vertex, graph = {A-B} }
+  \GraphDrawColoring{ id = n1 }
+}
+\END

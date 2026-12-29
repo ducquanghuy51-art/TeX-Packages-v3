@@ -1,0 +1,49 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing an Extremal}
+%
+% The set of vertices that was found and its edges in relief; a cut has two
+% colours.
+%
+% \begin{function}{\fastgraph_extremal_draw:}
+%   \begin{syntax}
+%     \cs{fastgraph_extremal_draw:}
+%   \end{syntax}
+%   Called inside a read-only transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing an Extremal}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\cs_new_protected:Npn \fastgraph_extremal_draw:
+  {
+    \@@_gd_open:
+    \str_case_e:nnF { \tc_object_item:n { kind } }
+      {
+        { max-cut }
+          {
+            \int_step_inline:nn \l_@@_nt_n_int
+              { \prop_put:Nnn \l_@@_gd_role_prop {##1} { graph.node.2 } }
+            \@@_gd_role_field:nn { vertices } { graph.node.1 }
+          }
+        { forbidden }
+          { \@@_gd_role_field:nn { witness } { graph.node.highlight } }
+      }
+      { \@@_gd_role_field:nn { vertices } { graph.node.highlight } }
+    \@@_gd_hot_field:n { edges }
+    \@@_gd_draw:n { }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

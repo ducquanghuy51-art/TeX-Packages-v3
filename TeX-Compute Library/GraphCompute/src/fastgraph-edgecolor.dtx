@@ -1,0 +1,322 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Colours of edges}
+%
+% Edges with a common end need different colours, or no clique may have one
+% colour only. Not expandable.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Colours of edges}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\tl_new:N \l_@@_ec_tl
+\int_new:N \l_@@_ec_deg_int
+\cs_new:Npn \@@_ec_c:n #1
+  { \intarray_item:Nn \g_@@_cl_edge_intarray {#1} }
+% The table |dist| marks the colours at each vertex.
+\cs_new_protected:Npn \@@_cl_edges:
+  {
+    \tc_x_put_none:n { mono-clique , steps }
+    \@@_cl_allowed:
+    \tc_object_if_ok:T
+      {
+        \@@_ec_largest:
+        \int_zero:N \l_@@_cl_try_int
+        \int_set:Nn \l_@@_cl_k_int { \l_@@_ec_deg_int - 1 }
+        \bool_set_false:N \l_@@_cl_ok_bool
+        \bool_set_false:N \l_@@_cl_stop_bool
+        \intarray_gzero:N \g_@@_dist_intarray
+        \seq_set_eq:NN \l_@@_cl_order_seq \l_@@_nt_es_seq
+        \bool_do_until:nn { \l_@@_cl_ok_bool || \l_@@_cl_stop_bool }
+          {
+            \int_incr:N \l_@@_cl_k_int
+            \int_compare:nNnTF \l_@@_cl_k_int > { 30 }
+              { \bool_set_true:N \l_@@_cl_stop_bool }
+              { \@@_ec_try:nn { 1 } { 0 } }
+          }
+        \@@_cl_put_least:
+        \str_if_eq:eeF { \tc_object_item:n { exists } } { true }
+          { \bool_set_false:N \l_@@_cl_ok_bool }
+        \@@_ec_put:
+      }
+  }
+% At least as many colours as edges at one vertex are needed, and a colour
+% has at most one edge for two vertices.
+\cs_new_protected:Npn \@@_ec_largest:
+  {
+    \int_zero:N \l_@@_ec_deg_int
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \int_zero:N \l_@@_cl_other_int
+        \int_step_inline:nn \l_@@_nt_n_int
+          {
+            \int_add:Nn \l_@@_cl_other_int
+              {
+                \@@_nt_adj:nn {##1} {####1}
+                \bool_if:NT \l_@@_nt_dir_bool { + \@@_nt_adj:nn {####1} {##1} }
+              }
+          }
+        \int_set:Nn \l_@@_ec_deg_int
+          { \int_max:nn \l_@@_ec_deg_int \l_@@_cl_other_int }
+      }
+    \int_compare:nNnT \l_@@_nt_n_int > { 1 }
+      {
+        \int_set:Nn \l_@@_cl_other_int
+          { \int_div_truncate:nn \l_@@_nt_n_int { 2 } }
+        \int_set:Nn \l_@@_ec_deg_int
+          {
+            \int_max:nn \l_@@_ec_deg_int
+              {
+                \int_div_truncate:nn
+                  { \l_@@_nt_m_int + \l_@@_cl_other_int - 1 }
+                  \l_@@_cl_other_int
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ec_try:nn #1#2
+  {
+    \@@_cl_count:
+    \int_compare:nNnTF {#1} > \l_@@_nt_m_int
+      { \bool_set_true:N \l_@@_cl_ok_bool }
+      {
+        \tl_set:Ne \l_@@_ec_tl { \seq_item:Nn \l_@@_cl_order_seq {#1} }
+        \exp_args:Nno \use:n { \@@_ec_try:nnnnnn {#1} {#2} } \l_@@_ec_tl
+      }
+  }
+\cs_new_protected:Npn \@@_ec_try:nnnnnn #1#2#3#4#5#6
+  {
+    \int_step_inline:nn { \int_min:nn { #2 + 1 } \l_@@_cl_k_int }
+      {
+        \bool_lazy_any:nF
+          {
+            { \bool_if_p:N \l_@@_cl_ok_bool }
+            { \bool_if_p:N \l_@@_cl_stop_bool }
+            {
+              \int_compare_p:nNn
+                { \@@_dist:nn {#3} {##1} + \@@_dist:nn {#4} {##1} } > { 0 }
+            }
+          }
+          {
+            \@@_dist:nnn {#3} {##1} { 1 }
+            \@@_dist:nnn {#4} {##1} { 1 }
+            \intarray_gset:Nnn \g_@@_cl_edge_intarray {#1} {##1}
+            \exp_args:Nee \@@_ec_try:nn { \int_eval:n { #1 + 1 } }
+              { \int_max:nn {#2} {##1} }
+            \@@_dist:nnn {#3} {##1} { 0 }
+            \@@_dist:nnn {#4} {##1} { 0 }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ec_put:
+  {
+    \bool_if:NTF \l_@@_cl_ok_bool
+      {
+        \int_zero:N \l_@@_cl_max_int
+        \seq_clear:N \l_@@_cl_out_seq
+        \int_step_inline:nn \l_@@_nt_m_int
+          {
+            \seq_put_right:Ne \l_@@_cl_out_seq { \@@_ec_c:n {##1} }
+            \int_set:Nn \l_@@_cl_max_int
+              { \int_max:nn \l_@@_cl_max_int { \@@_ec_c:n {##1} } }
+          }
+        \@@_cl_put_colours:
+        \seq_clear:N \l_@@_cl_all_seq
+        \int_step_inline:nn \l_@@_cl_max_int
+          { \@@_cl_class:nn {##1} { \@@_ec_name:n {####1} } }
+        \@@_cl_put_classes:
+      }
+      { \tc_x_put_none:n { colors , classes } }
+  }
+\cs_new:Npn \@@_ec_name:n #1
+  {
+    \exp_last_unbraced:Ne \@@_ec_name:nnnn
+      { \seq_item:Nn \l_@@_nt_es_seq {#1} }
+  }
+\cs_new:Npn \@@_ec_name:nnnn #1#2#3#4 { \@@_nt_pair:nn {#1} {#2} }
+
+%    \end{macrocode}
+%
+% \subsection{Ramsey}
+%
+%    \begin{macrocode}
+
+% The key |colors| is a number of colours, or the colour of each edge. The
+% sizes tell which clique each colour must not have. The table |dist| has
+% the colour between two vertices.
+\cs_new_protected:Npn \@@_cl_ramsey:
+  {
+    \tc_x_put_none:n { chromatic , steps }
+    \tc_item_list:nN { sizes } \l_@@_nt_item_seq
+    \seq_clear:N \l_@@_cl_size_seq
+    \seq_map_inline:Nn \l_@@_nt_item_seq
+      {
+        \@@_whole_text:nnnnN {##1} { clique-size } { 2 } { 9 } \l_@@_cl_int
+        \seq_put_right:NV \l_@@_cl_size_seq \l_@@_cl_int
+      }
+    \intarray_gzero:N \g_@@_dist_intarray
+    \seq_set_eq:NN \l_@@_cl_order_seq \l_@@_nt_es_seq
+    \seq_clear:N \l_@@_cl_near_seq
+    \bool_set_false:N \l_@@_cl_stop_bool
+    \int_zero:N \l_@@_cl_try_int
+    \tc_item_list:nN { colors } \l_@@_nt_item_seq
+    \int_compare:nNnTF { \seq_count:N \l_@@_nt_item_seq } = { 1 }
+      { \@@_rm_search: } { \@@_rm_check: }
+  }
+\cs_new_protected:Npn \@@_rm_search:
+  {
+    \@@_whole:nnnnnN { colors } { 2 } { clique-colors }
+      { \seq_count:N \l_@@_cl_size_seq } { \seq_count:N \l_@@_cl_size_seq }
+      \l_@@_cl_k_int
+    \tc_object_if_ok:T
+      {
+        \bool_set_false:N \l_@@_cl_ok_bool
+        \@@_rm_try:nn { 1 } { 0 }
+        \bool_if:NTF \l_@@_cl_stop_bool
+          { \tc_x_put_none:n { exists } }
+          { \@@_nt_put_bool:nn { exists } { \l_@@_cl_ok_bool } }
+        \tc_x_put_none:n { mono-clique }
+        \@@_ec_put:
+      }
+  }
+% While all sizes are equal, a new colour is the next one.
+\cs_new_protected:Npn \@@_rm_try:nn #1#2
+  {
+    \@@_cl_count:
+    \int_compare:nNnTF {#1} > \l_@@_nt_m_int
+      { \bool_set_true:N \l_@@_cl_ok_bool }
+      {
+        \tl_set:Ne \l_@@_ec_tl { \seq_item:Nn \l_@@_cl_order_seq {#1} }
+        \exp_args:Nno \use:n { \@@_rm_try:nnnnnn {#1} {#2} } \l_@@_ec_tl
+      }
+  }
+\cs_new:Npn \@@_rm_colours:n #1
+  {
+    \int_compare:nNnTF
+      { 0 \seq_map_function:NN \l_@@_cl_size_seq \@@_rm_differ:n } = { 0 }
+      { \int_min:nn { #1 + 1 } \l_@@_cl_k_int } \l_@@_cl_k_int
+  }
+\cs_new:Npn \@@_rm_differ:n #1
+  {
+    \int_compare:nNnF {#1} = { \seq_item:Nn \l_@@_cl_size_seq { 1 } }
+      { + 1 }
+  }
+\cs_new_protected:Npn \@@_rm_try:nnnnnn #1#2#3#4#5#6
+  {
+    \int_step_inline:nn { \@@_rm_colours:n {#2} }
+      {
+        \bool_lazy_or:nnF { \bool_if_p:N \l_@@_cl_ok_bool }
+          { \bool_if_p:N \l_@@_cl_stop_bool }
+          {
+            \@@_rm_clique:nnn {#3} {#4} {##1}
+            \bool_if:NT \l_@@_cl_fit_bool
+              { \@@_rm_go_on:nnnnn {#1} {#2} {#3} {#4} {##1} }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_rm_join:nnn #1#2#3
+  { \@@_dist:nnn {#1} {#2} {#3} \@@_dist:nnn {#2} {#1} {#3} }
+\cs_new_protected:Npn \@@_rm_go_on:nnnnn #1#2#3#4#5
+  {
+    \@@_rm_join:nnn {#3} {#4} {#5}
+    \intarray_gset:Nnn \g_@@_cl_edge_intarray {#1} {#5}
+    \exp_args:Nee \@@_rm_try:nn { \int_eval:n { #1 + 1 } }
+      { \int_max:nn {#2} {#5} }
+    \@@_rm_join:nnn {#3} {#4} { 0 }
+  }
+% |fit| is false if the edge from |#1| to |#2| in the colour |#3| makes a
+% clique; its vertices are in |near|.
+\cs_new_protected:Npn \@@_rm_clique:nnn #1#2#3
+  {
+    \bool_set_true:N \l_@@_cl_fit_bool
+    \seq_set_from_clist:Nn \l_@@_cl_near_seq { #1 , #2 }
+    \int_set:Nn \l_@@_cl_other_int
+      { \seq_item:Nn \l_@@_cl_size_seq {#3} }
+    \@@_rm_more:nn { 1 } {#3}
+  }
+\cs_new_protected:Npn \@@_rm_more:nn #1#2
+  {
+    \int_compare:nNnTF { \seq_count:N \l_@@_cl_near_seq }
+      < \l_@@_cl_other_int
+      {
+        \int_step_inline:nnn {#1} \l_@@_nt_n_int
+          { \bool_if:NT \l_@@_cl_fit_bool { \@@_rm_more:nnn {##1} {#2} } }
+      }
+      { \bool_set_false:N \l_@@_cl_fit_bool }
+  }
+\cs_new_protected:Npn \@@_rm_more:nnn #1#2
+  {
+    \int_zero:N \l_@@_cl_int
+    \seq_map_inline:Nn \l_@@_cl_near_seq
+      {
+        \int_compare:nNnF { \@@_dist:nn {#1} {##1} } = {#2}
+          { \int_incr:N \l_@@_cl_int \seq_map_break: }
+      }
+    \int_compare:nNnT \l_@@_cl_int = { 0 }
+      {
+        \seq_put_right:Nn \l_@@_cl_near_seq {#1}
+        \exp_args:Ne \@@_rm_more:nn { \int_eval:n { #1 + 1 } } {#2}
+        \bool_if:NT \l_@@_cl_fit_bool
+          { \seq_pop_right:NN \l_@@_cl_near_seq \l_@@_cl_tl }
+      }
+  }
+% Given colours: put the edges in one after the other.
+\cs_new_protected:Npn \@@_rm_check:
+  {
+    \int_compare:nNnF { \seq_count:N \l_@@_nt_item_seq } = \l_@@_nt_m_int
+      {
+        \tc_object_bad:en { \seq_count:N \l_@@_nt_item_seq }
+          { edge-colors }
+      }
+    \int_zero:N \l_@@_cl_int
+    \tc_object_if_ok:T
+      {
+        \int_zero:N \l_@@_cl_pick_int
+        \seq_map_inline:Nn \l_@@_nt_item_seq
+          {
+            \int_incr:N \l_@@_cl_pick_int
+            \@@_whole_text:nnnnN {##1} { clique-colors } { 1 }
+              { \seq_count:N \l_@@_cl_size_seq } \l_@@_cl_int
+            \intarray_gset:Nnn \g_@@_cl_edge_intarray \l_@@_cl_pick_int
+              \l_@@_cl_int
+          }
+      }
+    \tc_object_if_ok:T
+      {
+        \bool_set_true:N \l_@@_cl_fit_bool
+        \seq_map_indexed_inline:Nn \l_@@_cl_order_seq
+          {
+            \bool_if:NT \l_@@_cl_fit_bool
+              { \@@_rm_check:ennnn { \@@_ec_c:n {##1} } ##2 }
+          }
+        \bool_set_true:N \l_@@_cl_ok_bool
+        \@@_ec_put:
+        \@@_nt_put_bool:nn { exists } { \l_@@_cl_fit_bool }
+        \bool_if:NT \l_@@_cl_fit_bool { \seq_clear:N \l_@@_cl_near_seq }
+        \seq_sort:Nn \l_@@_cl_near_seq
+          {
+            \int_compare:nNnTF {##1} > {##2}
+              { \sort_return_swapped: } { \sort_return_same: }
+          }
+        \@@_nt_put_names:nNn { mono-clique } \l_@@_cl_near_seq { , ~ }
+      }
+  }
+\cs_new_protected:Npn \@@_rm_check:nnnnn #1#2#3#4#5
+  {
+    \@@_rm_clique:nnn {#2} {#3} {#1}
+    \@@_rm_join:nnn {#2} {#3} {#1}
+  }
+\cs_generate_variant:Nn \@@_rm_check:nnnnn { e }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

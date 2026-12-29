@@ -214,7 +214,7 @@ Lệnh: `\ProbSolveTree`, `\ProbDrawTree`.
 - `evidence`: Bằng chứng quan sát được; ví dụ `evidence=T`
 - `reverse-of`: Cây hai tầng cần đảo thứ tự hai tầng; ví dụ `reverse-of=T`
 - `orientation`: Hướng mọc của cây (một trong `right`, `down`); ví dụ `orientation=right`
-- `layout`: Kiểu nét nối trong cây (một trong `straight`, `orthogonal`, `curved`); ví dụ `layout=straight`
+- `layout`: Kiểu nét nối trong cây, cách bố trí đỉnh của đồ thị (một trong `straight`, `orthogonal`, `curved`); ví dụ `layout=straight`
 - `show-values`: Có ghi số lên hình hay không; ví dụ `show-values=true`
 - `highlight`: Phần được làm nổi: tên các mặt của khối, điều kiện của biến cố, hoặc số mũ của hạng tử trong khai triển Newton; ví dụ `highlight={SAB, ABCD}`
 

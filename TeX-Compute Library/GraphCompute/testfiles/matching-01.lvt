@@ -1,0 +1,35 @@
+% T1: Matching; messages raised here: bad-input
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage{fastgraph}
+\GraphSetup{ locale = en }
+\begin{document}
+\START
+\TEST{matching-fields}{
+  \GraphDefineMatching{ id = s1, graph = {A-X, A-Y, B-X, C-X, C-Y, D-Y, D-Z}, left = {A, B, C, D} }
+  \GraphSolveMatching{ id = s1 }
+  \TYPE{size=\GraphVal{s1.size}}
+  \TYPE{edges=\GraphVal{s1.edges}}
+  \TYPE{vertex-cover=\GraphVal{s1.vertex-cover}}
+  \TYPE{hall-violation=\GraphVal{s1.hall-violation}}
+  \TYPE{max-independent=\GraphVal{s1.max-independent}}
+  \TYPE{steps=\GraphVal{s1.steps}}
+}
+\TEST{matching-more}{
+  \GraphSolveMatching{ id = s2, graph = {A-B, B-C, C-A, C-D, D-E, E-F, F-D} }
+  \GraphShow{ id = s2 }
+  \GraphSolveGraph{ id = p, family = petersen }
+  \GraphSolveMatching{ id = s4, graph = p }
+  \GraphShow{ id = s4 }
+}
+\TEST{matching-errors}{
+  \GraphSetup{ on-error = warning }
+  \GraphSolveMatching{ id = e1, graph = {A-B, B-C}, left = {A, B} }
+  \GraphSolveMatching{ id = e2, graph = {A-B}, right = Z }
+  \GraphSolveMatching{ id = e3, graph = nothing }
+}
+\END

@@ -1,0 +1,43 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a Tournament}
+%
+% An order of all players in which each beats the next one, and the kings, in
+% relief.
+%
+% \begin{function}{\fastgraph_tournament_draw:}
+%   \begin{syntax}
+%     \cs{fastgraph_tournament_draw:}
+%   \end{syntax}
+%   Called inside a read-only transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a Tournament}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\cs_new_protected:Npn \fastgraph_tournament_draw:
+  {
+    \str_if_eq:eeTF { \tc_object_item:n { is-valid-scores } } { true }
+      {
+        \@@_gd_open:
+        \@@_gd_shape:n { ring }
+        \@@_gd_hot_path:n { path }
+        \@@_gd_role_field:nn { kings } { graph.node.highlight }
+        \@@_gd_draw:n { }
+      }
+      { \tc_object_bad:nn { false } { score-sequence } }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

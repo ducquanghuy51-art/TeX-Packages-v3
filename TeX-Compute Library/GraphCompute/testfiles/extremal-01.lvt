@@ -1,0 +1,45 @@
+% T1: Extremal; messages raised here: bad-input
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage{fastgraph}
+\GraphSetup{ locale = en }
+\begin{document}
+\START
+\TEST{extremal-fields}{
+  \GraphDefineExtremal{ id = s1, kind = clique, graph = {A-B, A-C, A-D, B-C, B-D, C-D, D-E, E-A} }
+  \GraphSolveExtremal{ id = s1 }
+  \TYPE{value=\GraphVal{s1.value}}
+  \TYPE{vertices=\GraphVal{s1.vertices}}
+  \TYPE{edges=\GraphVal{s1.edges}}
+  \TYPE{is-free=\GraphVal{s1.is-free}}
+  \TYPE{witness=\GraphVal{s1.witness}}
+  \TYPE{turan-bound=\GraphVal{s1.turan-bound}}
+  \TYPE{mantel-bound=\GraphVal{s1.mantel-bound}}
+  \TYPE{zarankiewicz-bound=\GraphVal{s1.zarankiewicz-bound}}
+}
+\TEST{extremal-more}{
+  \GraphSolveGraph{ id = p, family = petersen }
+  \GraphSolveExtremal{ id = s3, kind = independent, graph = p }
+  \GraphShow{ id = s3 }
+  \GraphSolveExtremal{ id = s4, kind = max-cut, graph = {A-B:2, B-C:3, C-A:4, C-D:1/2} }
+  \GraphShow{ id = s4 }
+  \GraphSolveExtremal{ id = s5, kind = forbidden, graph = p, subgraph = C4 }
+  \GraphShow{ id = s5 }
+  \GraphSolveExtremal{ id = s6, kind = forbidden, graph = p, subgraph = C5 }
+  \GraphShow{ id = s6 }
+  \GraphSolveExtremal{ id = s7, kind = forbidden, graph = p, subgraph = {K2,3} }
+  \GraphShow{ id = s7 }
+  \GraphSolveExtremal{ id = s8, kind = forbidden, graph = {A-B, B-C, C-A}, subgraph = K3 }
+  \GraphShow{ id = s8 }
+}
+\TEST{extremal-errors}{
+  \GraphSetup{ on-error = warning }
+  \GraphSolveExtremal{ id = e1, kind = forbidden, graph = p, subgraph = K9 }
+  \GraphSolveExtremal{ id = e2, kind = forbidden, graph = p, subgraph = house }
+  \GraphSolveExtremal{ id = e3, kind = clique, graph = nothing }
+}
+\END

@@ -11,7 +11,7 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | fastfunc | xong, đã duyệt và gộp vào main |
 | faststat | xong, đã duyệt và gộp vào main |
 | fastprob | xong, đã duyệt và gộp vào main |
-| fastgraph | đang viết 13 đối tượng: xong Farey, Lattice, Hull; Tiling; đang làm Graph (lõi đồ thị) |
+| fastgraph | đang viết 13 đối tượng: xong Farey, Lattice, Hull, Tiling; đang kiểm Graph, Path, Tree, Circuit, Flow, Matching, Coloring, Extremal, Tournament |
 | fastlinalg | chưa bắt đầu |
 | fastseq | chưa bắt đầu |
 | fastset | chưa bắt đầu |
@@ -212,75 +212,75 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | Trường kết quả (36/37) | `num-v`, `num-e`, `degrees`, `components`, `is-connected`, `is-bipartite`, `bridges`, `adjacency`, `incidence`, `laplacian`, `spectrum`, `prufer`, `triangles`, `vertices`, `edges`, `weight-matrix`, `walks`, `distance-matrix`, `diameter`, `radius`, `centers`, `articulation-points`, `vertex-connectivity`, `edge-connectivity`, `is-strongly-connected`, `strong-components`, `odd-vertices`, `odd-cycle`, `is-planar`, `faces`, `kuratowski`, `is-tree`, `has-cycle`, `spanning-trees`, `is-graphical`, `is-friendship` | `size` |
 | Giá trị của preset (0/12) | không | `complete`, `bipartite`, `cycle`, `path`, `wheel`, `star`, `grid`, `regular`, `turan`, `petersen`, `windmill`, `tournament` |
 | Giá trị của op (8/8) | `complement`, `line-graph`, `subgraph`, `remove`, `contract`, `subdivide`, `closure`, `dual` | không |
-| Giá trị của layout (0/8) | không | `circle`, `grid`, `tree`, `spring`, `bipartite`, `planar`, `polygon`, `line` |
-| Giá trị của orientation (0/4) | không | `down`, `right`, `up`, `left` |
+| Giá trị của layout (8/8) | `circle`, `grid`, `tree`, `spring`, `bipartite`, `planar`, `polygon`, `line` | không |
+| Giá trị của orientation (4/4) | `down`, `right`, `up`, `left` | không |
 | Giá trị của join (5/5) | `within-distance`, `unit-distance`, `diameter`, `hull`, `triangulation` | không |
-| Khóa vẽ (0/5) | không | `layout`, `positions`, `root`, `colors-from`, `orientation` |
+| Khóa vẽ (5/5) | `layout`, `positions`, `root`, `colors-from`, `orientation` | không |
 
 ## `Graph…Path`
 
 | Nhóm | Đã có | Chưa có |
 | :--- | :--- | :--- |
 | Kiểu nhập (0/1) | không | `search` |
-| Trường kết quả (2/10) | `distance`, `path` | `distances`, `order`, `parents`, `steps`, `has-negative-cycle`, `diameter`, `radius`, `centers` |
-| Giá trị của method (0/4) | không | `dijkstra`, `floyd-warshall`, `bfs`, `dfs` |
-| Giá trị của view (0/2) | không | `graph`, `table` |
-| Khóa vẽ (0/1) | không | `view` |
+| Trường kết quả (10/10) | `distance`, `path`, `distances`, `order`, `parents`, `steps`, `has-negative-cycle`, `diameter`, `radius`, `centers` | không |
+| Giá trị của method (4/4) | `dijkstra`, `floyd-warshall`, `bfs`, `dfs` | không |
+| Giá trị của view (2/2) | `graph`, `table` | không |
+| Khóa vẽ (1/1) | `view` | không |
 
 ## `Graph…Tree`
 
 | Nhóm | Đã có | Chưa có |
 | :--- | :--- | :--- |
 | Kiểu nhập (0/1) | không | `spanning` |
-| Trường kết quả (2/4) | `weight`, `edges` | `steps`, `components` |
-| Giá trị của method (0/2) | không | `kruskal`, `prim` |
-| Giá trị của goal (0/2) | không | `min`, `max` |
+| Trường kết quả (4/4) | `weight`, `edges`, `steps`, `components` | không |
+| Giá trị của method (2/2) | `kruskal`, `prim` | không |
+| Giá trị của goal (2/2) | `min`, `max` | không |
 
 ## `Graph…Circuit`
 
 | Nhóm | Đã có | Chưa có |
 | :--- | :--- | :--- |
-| Kiểu nhập (0/3) | không | `euler`, `hamilton`, `postman` |
-| Trường kết quả (0/10) | không | `exists`, `path`, `weight`, `odd-vertices`, `duplicate-edges`, `extra-weight`, `satisfies-dirac`, `satisfies-ore`, `steps`, `longest-length` |
-| Giá trị của method (0/2) | không | `fleury`, `hierholzer` |
-| Giá trị của goal (0/2) | không | `min`, `max` |
+| Kiểu nhập (3/3) | `euler`, `hamilton`, `postman` | không |
+| Trường kết quả (10/10) | `exists`, `path`, `weight`, `odd-vertices`, `duplicate-edges`, `extra-weight`, `satisfies-dirac`, `satisfies-ore`, `steps`, `longest-length` | không |
+| Giá trị của method (2/2) | `fleury`, `hierholzer` | không |
+| Giá trị của goal (2/2) | `min`, `max` | không |
 
 ## `Graph…Flow`
 
 | Nhóm | Đã có | Chưa có |
 | :--- | :--- | :--- |
 | Kiểu nhập (0/2) | không | `flow`, `disjoint` |
-| Trường kết quả (0/6) | không | `value`, `min-cut`, `flows`, `steps`, `min-cut-edges`, `disjoint-paths` |
-| Giá trị của disjoint (0/2) | không | `edge`, `vertex` |
+| Trường kết quả (6/6) | `value`, `min-cut`, `flows`, `steps`, `min-cut-edges`, `disjoint-paths` | không |
+| Giá trị của disjoint (2/2) | `edge`, `vertex` | không |
 
 ## `Graph…Matching`
 
 | Nhóm | Đã có | Chưa có |
 | :--- | :--- | :--- |
 | Kiểu nhập (0/1) | không | `matching` |
-| Trường kết quả (0/6) | không | `size`, `edges`, `vertex-cover`, `hall-violation`, `max-independent`, `steps` |
+| Trường kết quả (6/6) | `size`, `edges`, `vertex-cover`, `hall-violation`, `max-independent`, `steps` | không |
 
 ## `Graph…Coloring`
 
 | Nhóm | Đã có | Chưa có |
 | :--- | :--- | :--- |
-| Kiểu nhập (0/4) | không | `vertex`, `edge`, `ramsey`, `five-color` |
-| Trường kết quả (0/6) | không | `chromatic`, `colors`, `exists`, `classes`, `mono-clique`, `steps` |
-| Giá trị của method (0/3) | không | `greedy`, `dsatur`, `exact` |
+| Kiểu nhập (4/4) | `vertex`, `edge`, `ramsey`, `five-color` | không |
+| Trường kết quả (6/6) | `chromatic`, `colors`, `exists`, `classes`, `mono-clique`, `steps` | không |
+| Giá trị của method (3/3) | `greedy`, `dsatur`, `exact` | không |
 
 ## `Graph…Extremal`
 
 | Nhóm | Đã có | Chưa có |
 | :--- | :--- | :--- |
-| Kiểu nhập (0/4) | không | `clique`, `independent`, `max-cut`, `forbidden` |
-| Trường kết quả (0/8) | không | `value`, `vertices`, `edges`, `is-free`, `witness`, `turan-bound`, `mantel-bound`, `zarankiewicz-bound` |
+| Kiểu nhập (4/4) | `clique`, `independent`, `max-cut`, `forbidden` | không |
+| Trường kết quả (8/8) | `value`, `vertices`, `edges`, `is-free`, `witness`, `turan-bound`, `mantel-bound`, `zarankiewicz-bound` | không |
 
 ## `Graph…Tournament`
 
 | Nhóm | Đã có | Chưa có |
 | :--- | :--- | :--- |
-| Kiểu nhập (0/2) | không | `edges`, `scores` |
-| Trường kết quả (0/7) | không | `scores`, `kings`, `cyclic-triples`, `path`, `max-cyclic-triples`, `is-valid-scores`, `circuit` |
+| Kiểu nhập (2/2) | `edges`, `scores` | không |
+| Trường kết quả (7/7) | `scores`, `kings`, `cyclic-triples`, `path`, `max-cyclic-triples`, `is-valid-scores`, `circuit` | không |
 
 ## `Graph…Hull`
 

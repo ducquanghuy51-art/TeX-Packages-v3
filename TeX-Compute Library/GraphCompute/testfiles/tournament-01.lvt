@@ -1,0 +1,38 @@
+% T1: Tournament; messages raised here: bad-input
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage{fastgraph}
+\GraphSetup{ locale = en }
+\begin{document}
+\START
+\TEST{tournament-fields}{
+  \GraphDefineTournament{ id = s1, edges = {A-B, B-C, C-A, A-D, B-D, D-C} }
+  \GraphSolveTournament{ id = s1 }
+  \TYPE{scores=\GraphVal{s1.scores}}
+  \TYPE{is-valid-scores=\GraphVal{s1.is-valid-scores}}
+  \TYPE{kings=\GraphVal{s1.kings}}
+  \TYPE{cyclic-triples=\GraphVal{s1.cyclic-triples}}
+  \TYPE{max-cyclic-triples=\GraphVal{s1.max-cyclic-triples}}
+  \TYPE{path=\GraphVal{s1.path}}
+  \TYPE{circuit=\GraphVal{s1.circuit}}
+}
+\TEST{tournament-more}{
+  \GraphSolveTournament{ id = s2, scores = {1, 1, 2, 2} }
+  \GraphShow{ id = s2 }
+  \GraphSolveTournament{ id = s3, scores = {0, 0, 3, 3} }
+  \GraphShow{ id = s3 }
+  \GraphSolveGraph{ id = g, family = tournament, n = 5 }
+  \GraphSolveTournament{ id = s5, graph = g }
+  \GraphShow{ id = s5 }
+}
+\TEST{tournament-errors}{
+  \GraphSetup{ on-error = warning }
+  \GraphSolveTournament{ id = e1, edges = {A-B, B-C} }
+  \GraphSolveTournament{ id = e2, graph = {A-B, B-C, C-A} }
+  \GraphSolveTournament{ id = e3, scores = {1, x} }
+}
+\END

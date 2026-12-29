@@ -1,0 +1,413 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Tournaments}
+%
+% Every two players meet once, and the edge goes from the winner. The input is
+% such a graph or only the scores.
+%
+% \begin{function}{\fastgraph_tournament_define:, \fastgraph_tournament_solve:}
+%   \begin{syntax}
+%     \cs{fastgraph_tournament_define:}
+%     \cs{fastgraph_tournament_solve:}
+%   \end{syntax}
+%   Stores the keys that were written; checks the scores, finds the orders and
+% stores the fields.
+%   Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Tournaments}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\int_new:N \l_@@_tn_int
+\int_new:N \l_@@_tn_sum_int
+\int_new:N \l_@@_tn_x_int
+\int_new:N \l_@@_tn_y_int
+\bool_new:N \l_@@_tn_ok_bool
+\bool_new:N \l_@@_tn_go_bool
+\seq_new:N \l_@@_tn_score_seq
+\seq_new:N \l_@@_tn_sort_seq
+\seq_new:N \l_@@_tn_path_seq
+\seq_new:N \l_@@_tn_ring_seq
+\seq_new:N \l_@@_tn_new_seq
+\seq_new:N \l_@@_tn_out_seq
+\tl_new:N \l_@@_tn_tl
+\cs_new_protected:Npn \fastgraph_tournament_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fastgraph_tournament_solve:
+  {
+    \tc_object_if_given:nTF { scores }
+      { \@@_tn_scores: }
+      {
+        \tc_object_if_given:nTF { edges }
+          {
+            \@@_nt_clear:
+            \bool_set_true:N \l_@@_nt_dir_bool
+            \tc_object_if_given:nTF { vertices }
+              { \@@_nt_vertices:n { vertices } } { }
+            \tc_item_get:nN { edges } \l_@@_nt_tl
+            \@@_nt_edges:V \l_@@_nt_tl
+            \@@_nt_weights:
+            \@@_nt_limit:
+          }
+          { \@@_nt_open: }
+        \tc_object_if_ok:T { \@@_tn_check: }
+        \tc_object_if_ok:T { \@@_tn_count: }
+      }
+    \tc_object_if_ok:T { \@@_tn_store: }
+  }
+% Every pair of vertices has one edge.
+\cs_new_protected:Npn \@@_tn_check:
+  {
+    \@@_nt_link:
+    \bool_set:Nn \l_@@_tn_ok_bool { \bool_if_p:N \l_@@_nt_dir_bool }
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \int_step_inline:nn { ##1 - 1 }
+          {
+            \int_compare:nNnF
+              { \@@_nt_adj:nn {##1} {####1} + \@@_nt_adj:nn {####1} {##1} }
+              = { 1 }
+              { \bool_set_false:N \l_@@_tn_ok_bool }
+          }
+      }
+    \bool_if:NF \l_@@_tn_ok_bool
+      {
+        \tc_object_bad:en { \int_use:N \l_@@_nt_m_int } { tournament }
+      }
+  }
+\cs_new_protected:Npn \@@_tn_count:
+  {
+    \seq_clear:N \l_@@_tn_score_seq
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \int_zero:N \l_@@_tn_int
+        \int_step_inline:nn \l_@@_nt_n_int
+          { \int_add:Nn \l_@@_tn_int { \@@_nt_adj:nn {##1} {####1} } }
+        \seq_put_right:NV \l_@@_tn_score_seq \l_@@_tn_int
+      }
+    \bool_set_true:N \l_@@_tn_ok_bool
+  }
+
+%    \end{macrocode}
+%
+% \subsection{Scores}
+%
+%    \begin{macrocode}
+
+% Landau: the $k$ smallest scores have at least the sum $k(k-1)/2$, and all
+% scores have the sum $n(n-1)/2$.
+\cs_new_protected:Npn \@@_tn_scores:
+  {
+    \@@_nt_clear:
+    \bool_set_true:N \l_@@_nt_dir_bool
+    \tc_item_list:nN { scores } \l_@@_nt_item_seq
+    \seq_clear:N \l_@@_tn_score_seq
+    \seq_map_inline:Nn \l_@@_nt_item_seq
+      {
+        \@@_whole_text:nnnnN {##1} { score } { 0 } { 100 } \l_@@_tn_int
+        \seq_put_right:NV \l_@@_tn_score_seq \l_@@_tn_int
+      }
+    \int_set:Nn \l_@@_tn_int { \seq_count:N \l_@@_tn_score_seq }
+    \bool_lazy_or:nnTF { \int_compare_p:nNn \l_@@_tn_int = { 0 } }
+      { \int_compare_p:nNn \l_@@_tn_int > \c_@@_nt_max_int }
+      { \tc_object_bad:en { \int_use:N \l_@@_tn_int } { graph-size } }
+      {
+        \int_step_inline:nn \l_@@_tn_int
+          {
+            \@@_nt_vertex:e
+              {
+                \int_compare:nNnTF \l_@@_tn_int > { 26 }
+                  {##1} { \int_to_Alph:n {##1} }
+              }
+          }
+      }
+    \tc_object_if_ok:T
+      {
+        \@@_tn_landau:
+        \bool_if:NT \l_@@_tn_ok_bool { \@@_tn_build: }
+        \@@_nt_link:
+      }
+  }
+\cs_new_protected:Npn \@@_tn_landau:
+  {
+    \seq_set_eq:NN \l_@@_tn_sort_seq \l_@@_tn_score_seq
+    \seq_sort:Nn \l_@@_tn_sort_seq
+      {
+        \int_compare:nNnTF {##1} > {##2}
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+    \int_zero:N \l_@@_tn_sum_int
+    \int_zero:N \l_@@_tn_int
+    \bool_set_true:N \l_@@_tn_ok_bool
+    \seq_map_inline:Nn \l_@@_tn_sort_seq
+      {
+        \int_add:Nn \l_@@_tn_sum_int {##1}
+        \int_compare:nNnT \l_@@_tn_sum_int
+          < { \l_@@_tn_int * ( \l_@@_tn_int + 1 ) / 2 }
+          { \bool_set_false:N \l_@@_tn_ok_bool }
+        \int_incr:N \l_@@_tn_int
+      }
+    \int_compare:nNnF \l_@@_tn_sum_int
+      = { \l_@@_nt_n_int * ( \l_@@_nt_n_int - 1 ) / 2 }
+      { \bool_set_false:N \l_@@_tn_ok_bool }
+  }
+% The player with the smallest score $s$ beats the $s$ smallest of the
+% others and loses to the rest, who need one win less.
+\cs_new_protected:Npn \@@_tn_build:
+  {
+    \seq_clear:N \l_@@_tn_sort_seq
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \seq_put_right:Ne \l_@@_tn_sort_seq
+          { { \seq_item:Nn \l_@@_tn_score_seq {##1} } {##1} }
+      }
+    \int_step_inline:nn { \l_@@_nt_n_int - 1 }
+      {
+        \seq_sort:Nn \l_@@_tn_sort_seq
+          {
+            \int_compare:nNnTF
+              { 100 * \use_i:nn ####1 + \use_ii:nn ####1 }
+              > { 100 * \use_i:nn ####2 + \use_ii:nn ####2 }
+              { \sort_return_swapped: } { \sort_return_same: }
+          }
+        \seq_pop_left:NN \l_@@_tn_sort_seq \l_@@_tn_tl
+        \int_set:Nn \l_@@_tn_x_int { \exp_after:wN \use_i:nn \l_@@_tn_tl }
+        \int_set:Nn \l_@@_tn_y_int { \exp_after:wN \use_ii:nn \l_@@_tn_tl }
+        \seq_clear:N \l_@@_tn_new_seq
+        \seq_map_inline:Nn \l_@@_tn_sort_seq { \@@_tn_meet:nn ####1 }
+        \seq_set_eq:NN \l_@@_tn_sort_seq \l_@@_tn_new_seq
+      }
+  }
+\cs_new_protected:Npn \@@_tn_meet:nn #1#2
+  {
+    \int_compare:nNnTF { \seq_count:N \l_@@_tn_new_seq } < \l_@@_tn_x_int
+      {
+        \seq_put_right:Nn \l_@@_tn_new_seq { {#1} {#2} }
+        \seq_put_right:Ne \l_@@_nt_es_seq
+          { { \int_use:N \l_@@_tn_y_int } {#2} { 1 } { 0 } }
+      }
+      {
+        \seq_put_right:Ne \l_@@_tn_new_seq
+          { { \int_eval:n { #1 - 1 } } {#2} }
+        \seq_put_right:Ne \l_@@_nt_es_seq
+          { {#2} { \int_use:N \l_@@_tn_y_int } { 1 } { 0 } }
+      }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{Fields}
+%
+%    \begin{macrocode}
+
+\cs_new_protected:Npn \@@_tn_store:
+  {
+    \@@_nt_keep:
+    \tc_object_put:ne { scores }
+      { \seq_use:Nn \l_@@_tn_score_seq { , ~ } }
+    \@@_nt_put_bool:nn { is-valid-scores } { \l_@@_tn_ok_bool }
+    \tc_object_put:ne { max-cyclic-triples }
+      {
+        \int_div_truncate:nn
+          {
+            \l_@@_nt_n_int * ( \l_@@_nt_n_int * \l_@@_nt_n_int
+              - \int_if_odd:nTF \l_@@_nt_n_int { 1 } { 4 } )
+          }
+          { 24 }
+      }
+    \bool_if:NTF \l_@@_tn_ok_bool
+      { \@@_tn_triples: \@@_tn_kings: \@@_tn_path: \@@_tn_ring: }
+      { \tc_x_put_none:n { cyclic-triples , kings , path , circuit } }
+  }
+% All triples without those in which one player beats the two others.
+\cs_new_protected:Npn \@@_tn_triples:
+  {
+    \int_set:Nn \l_@@_tn_int
+      {
+        \l_@@_nt_n_int * ( \l_@@_nt_n_int - 1 ) * ( \l_@@_nt_n_int - 2 ) / 6
+      }
+    \seq_map_inline:Nn \l_@@_tn_score_seq
+      { \int_sub:Nn \l_@@_tn_int { ##1 * ( ##1 - 1 ) / 2 } }
+    \tc_object_put:ne { cyclic-triples } { \int_use:N \l_@@_tn_int }
+  }
+% A king reaches every other player in at most two steps.
+\cs_new_protected:Npn \@@_tn_kings:
+  {
+    \seq_clear:N \l_@@_tn_out_seq
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \intarray_gzero:N \g_@@_mark_intarray
+        \@@_mark:nn {##1} { 1 }
+        \int_step_inline:nn \l_@@_nt_n_int
+          {
+            \int_compare:nNnT { \@@_nt_adj:nn {##1} {####1} } = { 1 }
+              { \@@_tn_reach:n {####1} }
+          }
+        \int_zero:N \l_@@_tn_int
+        \int_step_inline:nn \l_@@_nt_n_int
+          { \int_add:Nn \l_@@_tn_int { \@@_mark:n {####1} } }
+        \int_compare:nNnT \l_@@_tn_int = \l_@@_nt_n_int
+          { \seq_put_right:Nn \l_@@_tn_out_seq {##1} }
+      }
+    \@@_nt_put_names:nNn { kings } \l_@@_tn_out_seq { , ~ }
+  }
+\cs_new_protected:Npn \@@_tn_reach:n #1
+  {
+    \@@_mark:nn {#1} { 1 }
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \int_compare:nNnT { \@@_nt_adj:nn {#1} {##1} } = { 1 }
+          { \@@_mark:nn {##1} { 1 } }
+      }
+  }
+% R\'edei: put each player before the first one it beats.
+\cs_new_protected:Npn \@@_tn_path:
+  {
+    \seq_clear:N \l_@@_tn_path_seq
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \seq_clear:N \l_@@_tn_new_seq
+        \bool_set_true:N \l_@@_tn_go_bool
+        \seq_map_inline:Nn \l_@@_tn_path_seq
+          {
+            \bool_if:NT \l_@@_tn_go_bool
+              {
+                \int_compare:nNnT { \@@_nt_adj:nn {##1} {####1} } = { 1 }
+                  {
+                    \bool_set_false:N \l_@@_tn_go_bool
+                    \seq_put_right:Nn \l_@@_tn_new_seq {##1}
+                  }
+              }
+            \seq_put_right:Nn \l_@@_tn_new_seq {####1}
+          }
+        \bool_if:NT \l_@@_tn_go_bool
+          { \seq_put_right:Nn \l_@@_tn_new_seq {##1} }
+        \seq_set_eq:NN \l_@@_tn_path_seq \l_@@_tn_new_seq
+      }
+    \@@_nt_put_names:nNn { path } \l_@@_tn_path_seq { , ~ }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{The circuit}
+%
+%    \begin{macrocode}
+
+% Camion: a round goes through all players if and only if each can reach
+% each other. Close the longest beginning of the path that can be closed;
+% then every later player goes in where it fits, or two of them go in
+% together.
+\cs_new_protected:Npn \@@_tn_ring:
+  {
+    \seq_set_from_clist:Nn \l_@@_tn_ring_seq { 1 }
+    \bool_set_true:N \l_@@_tn_go_bool
+    \bool_while_do:Nn \l_@@_tn_go_bool
+      {
+        \bool_set_false:N \l_@@_tn_go_bool
+        \int_step_inline:nn \l_@@_nt_n_int
+          {
+            \seq_if_in:NnF \l_@@_tn_ring_seq {##1} { \@@_tn_insert:n {##1} }
+          }
+        \bool_if:NF \l_@@_tn_go_bool { \@@_tn_insert_two: }
+      }
+    \bool_lazy_and:nnTF
+      {
+        \int_compare_p:nNn { \seq_count:N \l_@@_tn_ring_seq }
+          = \l_@@_nt_n_int
+      }
+      { \int_compare_p:nNn \l_@@_nt_n_int > { 2 } }
+      {
+        \seq_get_left:NN \l_@@_tn_ring_seq \l_@@_tn_tl
+        \seq_put_right:NV \l_@@_tn_ring_seq \l_@@_tn_tl
+        \@@_nt_put_names:nNn { circuit } \l_@@_tn_ring_seq { , ~ }
+      }
+      { \tc_x_put_none:n { circuit } }
+  }
+% Between two neighbours of the round, the first beaten by and the second
+% beating nobody but |#1|.
+\cs_new_protected:Npn \@@_tn_insert:n #1
+  {
+    \seq_get_left:NN \l_@@_tn_ring_seq \l_@@_tn_tl
+    \seq_clear:N \l_@@_tn_new_seq
+    \bool_set_false:N \l_@@_tn_ok_bool
+    \seq_map_indexed_inline:Nn \l_@@_tn_ring_seq
+      {
+        \seq_put_right:Nn \l_@@_tn_new_seq {##2}
+        \bool_if:NF \l_@@_tn_ok_bool
+          {
+            \tl_set:Ne \l_@@_tn_tl
+              {
+                \seq_item:Nn \l_@@_tn_ring_seq
+                  {
+                    \int_compare:nNnTF {##1}
+                      = { \seq_count:N \l_@@_tn_ring_seq }
+                      { 1 } { ##1 + 1 }
+                  }
+              }
+            \int_compare:nNnT
+              {
+                \@@_nt_adj:nn {##2} {#1}
+                * \@@_nt_adj:nn {#1} { \l_@@_tn_tl }
+              }
+              = { 1 }
+              {
+                \bool_set_true:N \l_@@_tn_ok_bool
+                \seq_put_right:Nn \l_@@_tn_new_seq {#1}
+              }
+          }
+      }
+    \bool_if:NT \l_@@_tn_ok_bool
+      {
+        \seq_set_eq:NN \l_@@_tn_ring_seq \l_@@_tn_new_seq
+        \bool_set_true:N \l_@@_tn_go_bool
+      }
+  }
+% Nobody fits alone: each other player beats the whole round or loses to
+% it. A loser that beats a winner closes a longer round.
+\cs_new_protected:Npn \@@_tn_insert_two:
+  {
+    \int_set:Nn \l_@@_tn_x_int { \seq_item:Nn \l_@@_tn_ring_seq { 1 } }
+    \intarray_gzero:N \g_@@_mark_intarray
+    \seq_map_inline:Nn \l_@@_tn_ring_seq { \@@_mark:nn {##1} { 1 } }
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \int_step_inline:nn \l_@@_nt_n_int
+          {
+            \bool_lazy_all:nT
+              {
+                { ! \bool_if_p:N \l_@@_tn_go_bool }
+                {
+                  \int_compare_p:nNn
+                    { \@@_mark:n {##1} + \@@_mark:n {####1} } = { 0 }
+                }
+                {
+                  \int_compare_p:nNn
+                    {
+                      \@@_nt_adj:nn { \int_use:N \l_@@_tn_x_int } {##1}
+                      * \@@_nt_adj:nn {##1} {####1}
+                      * \@@_nt_adj:nn {####1} { \int_use:N \l_@@_tn_x_int }
+                    }
+                    = { 1 }
+                }
+              }
+              {
+                \bool_set_true:N \l_@@_tn_go_bool
+                \seq_put_right:Nn \l_@@_tn_ring_seq {##1}
+                \seq_put_right:Nn \l_@@_tn_ring_seq {####1}
+              }
+          }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

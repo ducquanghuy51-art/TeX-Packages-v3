@@ -1,0 +1,479 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Extremal numbers}
+%
+% The largest clique, independent set or cut, or a copy of a small graph that
+% should not be there, with the bounds of Tur\'an, Mantel and Zarankiewicz.
+%
+% \begin{function}{\fastgraph_extremal_define:, \fastgraph_extremal_solve:}
+%   \begin{syntax}
+%     \cs{fastgraph_extremal_define:}
+%     \cs{fastgraph_extremal_solve:}
+%   \end{syntax}
+%   Stores the keys that were written; finds the number and stores the fields.
+%   Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Extremal numbers}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\int_const:Nn \c_@@_xt_step_int { 4000 }
+\int_new:N \l_@@_xt_edge_int
+\int_new:N \l_@@_xt_best_int
+\int_new:N \l_@@_xt_try_int
+\int_new:N \l_@@_xt_sum_int
+\int_new:N \l_@@_xt_part_int
+\int_new:N \l_@@_xt_n_int
+\int_new:N \l_@@_xt_s_int
+\int_new:N \l_@@_xt_t_int
+\bool_new:N \l_@@_xt_ok_bool
+\bool_new:N \l_@@_xt_stop_bool
+\bool_new:N \l_@@_xt_fit_bool
+\seq_new:N \l_@@_xt_best_seq
+\seq_new:N \l_@@_xt_now_seq
+\seq_new:N \l_@@_xt_all_seq
+\seq_new:N \l_@@_xt_seq
+\seq_new:N \l_@@_xt_pair_seq
+\tl_new:N \l_@@_xt_tl
+\int_step_inline:nn { 30 } { \int_new:c { l_@@_xt_up_ #1 _int } }
+\int_new:c { l_@@_xt_up_0_int }
+\cs_new_protected:Npn \fastgraph_extremal_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fastgraph_extremal_solve:
+  {
+    \@@_nt_open:
+    \tc_object_if_ok:T
+      {
+        \@@_nt_keep:
+        \str_case_e:nn { \tc_object_item:n { kind } }
+          {
+            { clique } { \@@_xt_group:n { 1 } }
+            { independent } { \@@_xt_group:n { 0 } }
+            { max-cut } { \@@_xt_cut: }
+            { forbidden } { \@@_xt_forbidden: }
+          }
+      }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{Cliques}
+%
+%    \begin{macrocode}
+
+% |up| of a vertex $v$ is the size of the largest clique among the vertices
+% up to $v$. It bounds the search for a clique with a larger last vertex.
+% With |#1| equal to 0 the vertices must have no edges between them.
+\cs_new_protected:Npn \@@_xt_clique:n #1
+  {
+    \int_set:Nn \l_@@_xt_edge_int {#1}
+    \int_zero:N \l_@@_xt_best_int
+    \int_zero:N \l_@@_xt_try_int
+    \int_zero:c { l_@@_xt_up_0_int }
+    \seq_clear:N \l_@@_xt_best_seq
+    \bool_set_false:N \l_@@_xt_stop_bool
+    \int_step_inline:nn \l_@@_nt_n_int
+      {
+        \bool_set_false:N \l_@@_xt_ok_bool
+        \seq_set_from_clist:Nn \l_@@_xt_now_seq {##1}
+        \tl_clear:N \l_@@_xt_tl
+        \int_step_inline:nnnn { ##1 - 1 } { -1 } { 1 }
+          { \@@_xt_keep:nn {##1} {####1} }
+        \exp_args:NV \@@_xt_grow:n \l_@@_xt_tl
+        \int_set_eq:cN { l_@@_xt_up_ ##1 _int } \l_@@_xt_best_int
+      }
+  }
+\cs_new_protected:Npn \@@_xt_keep:nn #1#2
+  {
+    \int_compare:nNnT
+      {
+        \int_min:nn { 1 }
+          { \@@_nt_adj:nn {#1} {#2} + \@@_nt_adj:nn {#2} {#1} }
+      }
+      = \l_@@_xt_edge_int
+      { \tl_put_right:Nn \l_@@_xt_tl { {#2} } }
+  }
+% |#1| has the vertices that fit, the largest first.
+\cs_new_protected:Npn \@@_xt_grow:n #1
+  {
+    \int_incr:N \l_@@_xt_try_int
+    \int_compare:nNnT \l_@@_xt_try_int > \c_@@_xt_step_int
+      { \bool_set_true:N \l_@@_xt_stop_bool }
+    \int_compare:nNnT { \seq_count:N \l_@@_xt_now_seq } > \l_@@_xt_best_int
+      {
+        \int_incr:N \l_@@_xt_best_int
+        \seq_set_eq:NN \l_@@_xt_best_seq \l_@@_xt_now_seq
+        \bool_set_true:N \l_@@_xt_ok_bool
+      }
+    \tl_map_inline:nn {#1}
+      {
+        \bool_lazy_any:nF
+          {
+            { \bool_if_p:N \l_@@_xt_ok_bool }
+            { \bool_if_p:N \l_@@_xt_stop_bool }
+            {
+              \int_compare_p:nNn
+                {
+                  \seq_count:N \l_@@_xt_now_seq
+                  + \int_use:c { l_@@_xt_up_ ##1 _int }
+                }
+                < { \l_@@_xt_best_int + 1 }
+            }
+          }
+          { \@@_xt_grow:nn {#1} {##1} }
+      }
+  }
+\cs_new_protected:Npn \@@_xt_grow:nn #1#2
+  {
+    \tl_clear:N \l_@@_xt_tl
+    \tl_map_inline:nn {#1}
+      { \int_compare:nNnT {##1} < {#2} { \@@_xt_keep:nn {#2} {##1} } }
+    \seq_put_left:Nn \l_@@_xt_now_seq {#2}
+    \exp_args:NV \@@_xt_grow:n \l_@@_xt_tl
+    \seq_pop_left:NN \l_@@_xt_now_seq \l_@@_xt_tl
+  }
+\cs_new_protected:Npn \@@_xt_group:n #1
+  {
+    \tc_x_put_none:n { is-free , witness , zarankiewicz-bound }
+    \@@_xt_clique:n {#1}
+    \bool_if:NTF \l_@@_xt_stop_bool
+      { \tc_x_put_none:n { value , vertices , edges , turan-bound } }
+      {
+        \tc_object_put:ne { value } { \int_use:N \l_@@_xt_best_int }
+        \@@_nt_put_names:nNn { vertices } \l_@@_xt_best_seq { , ~ }
+        \@@_xt_inside:N \l_@@_xt_best_seq
+        \int_compare:nNnTF {#1} = { 1 }
+          { \exp_args:NV \@@_xt_turan:n \l_@@_xt_best_int }
+          { \tc_x_put_none:n { turan-bound } }
+      }
+    \int_compare:nNnTF {#1} = { 1 }
+      { \@@_xt_mantel: } { \tc_x_put_none:n { mantel-bound } }
+  }
+% The edges of the graph between the vertices in |#1|.
+\cs_new_protected:Npn \@@_xt_inside:N #1
+  {
+    \seq_clear:N \l_@@_xt_seq
+    \seq_map_inline:Nn \l_@@_nt_es_seq { \@@_xt_inside:Nnnnn #1 ##1 }
+    \@@_nt_put_edges:nN { edges } \l_@@_xt_seq
+  }
+\cs_new_protected:Npn \@@_xt_inside:Nnnnn #1#2#3#4#5
+  {
+    \seq_if_in:NnT #1 {#2}
+      {
+        \seq_if_in:NnT #1 {#3}
+          { \seq_put_right:Nn \l_@@_xt_seq { {#2} {#3} {#4} {#5} } }
+      }
+  }
+% The most edges that a graph without a clique of $r+1$ vertices can have:
+% $r$ groups whose sizes are as equal as they can be.
+\cs_new_protected:Npn \@@_xt_turan:n #1
+  {
+    \tc_object_put:ne { turan-bound }
+      {
+        \int_eval:n
+          {
+            (
+              \l_@@_nt_n_int * \l_@@_nt_n_int
+              - \int_mod:nn \l_@@_nt_n_int {#1}
+                * ( \int_div_truncate:nn \l_@@_nt_n_int {#1} + 1 )
+                * ( \int_div_truncate:nn \l_@@_nt_n_int {#1} + 1 )
+              - ( #1 - \int_mod:nn \l_@@_nt_n_int {#1} )
+                * \int_div_truncate:nn \l_@@_nt_n_int {#1}
+                * \int_div_truncate:nn \l_@@_nt_n_int {#1}
+            ) / 2
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_xt_mantel:
+  {
+    \tc_object_put:ne { mantel-bound }
+      { \int_div_truncate:nn { \l_@@_nt_n_int * \l_@@_nt_n_int } { 4 } }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{Cuts}
+%
+%    \begin{macrocode}
+
+% The mark is the side of a vertex; the first one is on the side 1. The
+% sum grows by the edges to the vertices before.
+\cs_new_protected:Npn \@@_xt_cut:
+  {
+    \tc_x_put_none:n
+      {
+        is-free , witness , turan-bound , mantel-bound , zarankiewicz-bound
+      }
+    \int_compare:nNnTF \l_@@_nt_n_int > \c_@@_small_int
+      { \tc_object_bad:en { \int_use:N \l_@@_nt_n_int } { graph-small } }
+      {
+        \int_set:Nn \l_@@_xt_best_int { - \c_max_int }
+        \@@_mark:nn { 1 } { 1 }
+        \int_step_inline:nn { 144 }
+          { \intarray_gset:Nnn \g_@@_dist_intarray {##1} { 0 } }
+        \seq_map_inline:Nn \l_@@_nt_es_seq { \@@_xt_add:nnnn ##1 }
+        \@@_xt_side:nn { 2 } { 0 }
+        \tc_object_put:ne { value } { \@@_nt_show:n \l_@@_xt_best_int }
+        \@@_nt_put_names:nNn { vertices } \l_@@_xt_best_seq { , ~ }
+        \intarray_gzero:N \g_@@_mark_intarray
+        \seq_map_inline:Nn \l_@@_xt_best_seq { \@@_mark:nn {##1} { 1 } }
+        \seq_clear:N \l_@@_xt_seq
+        \seq_map_inline:Nn \l_@@_nt_es_seq { \@@_xt_cross:nnnn ##1 }
+        \@@_nt_put_edges:nN { edges } \l_@@_xt_seq
+      }
+  }
+\cs_new:Npn \@@_xt_place:nn #1#2
+  { ( \int_max:nn {#1} {#2} - 1 ) * 12 + \int_min:nn {#1} {#2} }
+\cs_new_protected:Npn \@@_xt_add:nnnn #1#2#3#4
+  {
+    \intarray_gset:Nnn \g_@@_dist_intarray { \@@_xt_place:nn {#1} {#2} }
+      {
+        \intarray_item:Nn \g_@@_dist_intarray { \@@_xt_place:nn {#1} {#2} }
+        + #3
+      }
+  }
+\cs_new_protected:Npn \@@_xt_side:nn #1#2
+  {
+    \int_compare:nNnTF {#1} > \l_@@_nt_n_int
+      {
+        \int_compare:nNnT {#2} > \l_@@_xt_best_int
+          {
+            \int_set:Nn \l_@@_xt_best_int {#2}
+            \seq_clear:N \l_@@_xt_best_seq
+            \int_step_inline:nn \l_@@_nt_n_int
+              {
+                \int_compare:nNnT { \@@_mark:n {##1} } = { 1 }
+                  { \seq_put_right:Nn \l_@@_xt_best_seq {##1} }
+              }
+          }
+      }
+      {
+        \@@_xt_side:nnn {#1} {#2} { 1 }
+        \@@_xt_side:nnn {#1} {#2} { 2 }
+      }
+  }
+\cs_new_protected:Npn \@@_xt_side:nnn #1#2#3
+  {
+    \@@_mark:nn {#1} {#3}
+    \int_set:Nn \l_@@_xt_sum_int {#2}
+    \int_step_inline:nn { #1 - 1 }
+      {
+        \int_compare:nNnF { \@@_mark:n {##1} } = {#3}
+          {
+            \int_add:Nn \l_@@_xt_sum_int
+              {
+                \intarray_item:Nn \g_@@_dist_intarray
+                  { ( #1 - 1 ) * 12 + ##1 }
+              }
+          }
+      }
+    \exp_args:Nee \@@_xt_side:nn { \int_eval:n { #1 + 1 } }
+      { \int_use:N \l_@@_xt_sum_int }
+  }
+\cs_new_protected:Npn \@@_xt_cross:nnnn #1#2#3#4
+  {
+    \int_compare:nNnF { \@@_mark:n {#1} } = { \@@_mark:n {#2} }
+      { \seq_put_right:Nn \l_@@_xt_seq { {#1} {#2} {#3} {#4} } }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{A small graph}
+%
+%    \begin{macrocode}
+
+% The small graph is |Kr|, |Ks,t|, |Ck| or |Pk| with at most eight vertices.
+% Its edges are |{i}{j}| with $i<j$.
+\cs_new_protected:Npn \@@_xt_forbidden:
+  {
+    \tc_x_put_none:n { vertices , turan-bound , zarankiewicz-bound }
+    \seq_clear:N \l_@@_xt_pair_seq
+    \int_zero:N \l_@@_xt_n_int
+    \tc_item_get:nN { subgraph } \l_@@_xt_tl
+    \regex_extract_once:nVNT { \A (P|C|K)_? \{? (\d) (?: \, \s* (\d) )? \}? \Z }
+      \l_@@_xt_tl \l_@@_nt_part_seq
+      {
+        \@@_xt_small:eee { \seq_item:Nn \l_@@_nt_part_seq { 2 } }
+          { \seq_item:Nn \l_@@_nt_part_seq { 3 } }
+          { \seq_item:Nn \l_@@_nt_part_seq { 4 } }
+      }
+    \bool_lazy_and:nnTF { \int_compare_p:nNn \l_@@_xt_n_int > { 1 } }
+      { \int_compare_p:nNn \l_@@_xt_n_int < { 9 } }
+      {
+        \@@_xt_mantel:
+        \tc_object_put:ne { value } { \int_use:N \l_@@_nt_m_int }
+        \@@_xt_seek:
+      }
+      {
+        \tc_object_bad:en { \tc_object_item:n { subgraph } }
+          { small-graph-name }
+      }
+  }
+\cs_new_protected:Npn \@@_xt_pair:nn #1#2
+  { \seq_put_right:Nn \l_@@_xt_pair_seq { {#1} {#2} } }
+\cs_new_protected:Npn \@@_xt_small:nnn #1#2#3
+  {
+    \tl_if_blank:nTF {#3}
+      {
+        \int_set:Nn \l_@@_xt_n_int {#2}
+        \str_if_eq:nnTF {#1} { K }
+          {
+            \int_step_inline:nnn { 2 } {#2}
+              {
+                \int_step_inline:nn { ##1 - 1 }
+                  { \@@_xt_pair:nn {####1} {##1} }
+              }
+            \int_compare:nNnT {#2} > { 1 }
+              { \exp_args:Ne \@@_xt_turan:n { \int_eval:n { #2 - 1 } } }
+          }
+          {
+            \int_step_inline:nnn { 2 } {#2}
+              { \@@_xt_pair:en { \int_eval:n { ##1 - 1 } } {##1} }
+            \str_if_eq:nnT {#1} { C } { \@@_xt_ring:n {#2} }
+          }
+      }
+      { \str_if_eq:nnT {#1} { K } { \@@_xt_two_groups:nn {#2} {#3} } }
+  }
+\cs_generate_variant:Nn \@@_xt_pair:nn { e , ne }
+\cs_generate_variant:Nn \@@_xt_small:nnn { eee }
+\cs_new_protected:Npn \@@_xt_ring:n #1
+  {
+    \int_compare:nNnTF {#1} < { 3 }
+      { \int_zero:N \l_@@_xt_n_int }
+      {
+        \@@_xt_pair:nn { 1 } {#1}
+        \int_compare:nNnT {#1} = { 3 } { \@@_xt_turan:n { 2 } }
+        \int_compare:nNnT {#1} = { 4 } { \@@_xt_kst:nn { 2 } { 2 } }
+      }
+  }
+\cs_new_protected:Npn \@@_xt_two_groups:nn #1#2
+  {
+    \int_compare:nNnTF { \int_min:nn {#1} {#2} } > { 0 }
+      {
+        \int_set:Nn \l_@@_xt_n_int { #1 + #2 }
+        \int_step_inline:nn {#2}
+          {
+            \int_step_inline:nn {#1}
+              { \@@_xt_pair:ne {####1} { \int_eval:n { #1 + ##1 } } }
+          }
+        \int_compare:nNnTF {#1} > {#2}
+          { \@@_xt_kst:nn {#2} {#1} } { \@@_xt_kst:nn {#1} {#2} }
+      }
+      { \int_zero:N \l_@@_xt_n_int }
+  }
+% For two and $t$ vertices the count of paths with two edges gives
+% $\frac n4\bigl(1+\sqrt{4(t-1)(n-1)+1}\bigr)$; in general the bound of
+% K\"ov\'ari, S\'os and Tur\'an.
+\cs_new_protected:Npn \@@_xt_kst:nn #1#2
+  {
+    \tc_object_put:ne { zarankiewicz-bound }
+      {
+        \fp_eval:n
+          {
+            round (
+              \int_compare:nNnTF {#1} = { 2 }
+                {
+                  \l_@@_nt_n_int / 4
+                  * ( 1 + sqrt ( 4 * ( #2 - 1 ) * ( \l_@@_nt_n_int - 1 ) + 1 ) )
+                }
+                {
+                  ( ( #2 - 1 ) ^ ( 1 / #1 )
+                      * max ( 0 , \l_@@_nt_n_int - #1 + 1 )
+                      * \l_@@_nt_n_int ^ ( 1 - 1 / #1 )
+                    + ( #1 - 1 ) * \l_@@_nt_n_int ) / 2
+                }
+              , 6 )
+          }
+      }
+  }
+% Place the vertices of the small graph one after the other.
+\cs_new_protected:Npn \@@_xt_seek:
+  {
+    \bool_set_false:N \l_@@_xt_ok_bool
+    \bool_set_false:N \l_@@_xt_stop_bool
+    \int_zero:N \l_@@_xt_try_int
+    \intarray_gzero:N \g_@@_mark_intarray
+    \@@_xt_seek:n { 1 }
+    \bool_if:NTF \l_@@_xt_ok_bool
+      { \@@_xt_put_copy: }
+      {
+        \tc_object_put:nn { is-free } { true }
+        \tc_object_put:nn { witness } { }
+        \tc_object_put:nn { edges } { }
+        \bool_if:NT \l_@@_xt_stop_bool
+          { \tc_x_put_none:n { is-free , witness , edges } }
+      }
+  }
+\cs_new_protected:Npn \@@_xt_seek:n #1
+  {
+    \int_compare:nNnTF {#1} > \l_@@_xt_n_int
+      { \bool_set_true:N \l_@@_xt_ok_bool }
+      {
+        \int_step_inline:nn \l_@@_nt_n_int
+          {
+            \bool_lazy_any:nF
+              {
+                { \bool_if_p:N \l_@@_xt_ok_bool }
+                { \bool_if_p:N \l_@@_xt_stop_bool }
+                { \int_compare_p:nNn { \@@_mark:n {##1} } > { 0 } }
+              }
+              { \@@_xt_seek:nn {#1} {##1} }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_xt_seek:nn #1#2
+  {
+    \int_set:cn { l_@@_xt_up_ #1 _int } {#2}
+    \bool_set_true:N \l_@@_xt_fit_bool
+    \seq_map_inline:Nn \l_@@_xt_pair_seq { \@@_xt_fit:nnn {#1} ##1 }
+    \bool_if:NT \l_@@_xt_fit_bool
+      {
+        \int_incr:N \l_@@_xt_try_int
+        \int_compare:nNnT \l_@@_xt_try_int > \c_@@_xt_step_int
+          { \bool_set_true:N \l_@@_xt_stop_bool }
+        \@@_mark:nn {#2} { 1 }
+        \exp_args:Ne \@@_xt_seek:n { \int_eval:n { #1 + 1 } }
+        \@@_mark:nn {#2} { 0 }
+      }
+  }
+\cs_new:Npn \@@_xt_image:n #1 { \int_use:c { l_@@_xt_up_ #1 _int } }
+\cs_new_protected:Npn \@@_xt_fit:nnn #1#2#3
+  {
+    \int_compare:nNnT {#3} = {#1}
+      {
+        \int_compare:nNnT
+          {
+            \@@_nt_adj:nn { \@@_xt_image:n {#2} } { \@@_xt_image:n {#3} }
+            + \@@_nt_adj:nn { \@@_xt_image:n {#3} } { \@@_xt_image:n {#2} }
+          }
+          = { 0 }
+          { \bool_set_false:N \l_@@_xt_fit_bool }
+      }
+  }
+\cs_new_protected:Npn \@@_xt_put_copy:
+  {
+    \tc_object_put:nn { is-free } { false }
+    \seq_clear:N \l_@@_xt_seq
+    \int_step_inline:nn \l_@@_xt_n_int
+      { \seq_put_right:Ne \l_@@_xt_seq { \@@_xt_image:n {##1} } }
+    \@@_nt_put_names:nNn { witness } \l_@@_xt_seq { , ~ }
+    \seq_clear:N \l_@@_xt_seq
+    \seq_map_inline:Nn \l_@@_xt_pair_seq
+      { \seq_put_right:Ne \l_@@_xt_seq { \@@_xt_copy:nn ##1 } }
+    \tc_object_put:ne { edges } { \seq_use:Nn \l_@@_xt_seq { , ~ } }
+  }
+\cs_new:Npn \@@_xt_copy:nn #1#2
+  { \@@_nt_pair:nn { \@@_xt_image:n {#1} } { \@@_xt_image:n {#2} } }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

@@ -6,7 +6,8 @@
 %
 % \section{Drawing a Graph}
 %
-% The vertices and edges of the graph.
+% The vertices and edges of the graph, in the colours of a Coloring if the key
+% |colors-from| names one.
 %
 % \begin{function}{\fastgraph_graph_draw:}
 %   \begin{syntax}
@@ -28,7 +29,19 @@
   {
     \str_if_eq:eeTF { \tc_object_item:n { is-graphical } } { false }
       { \tc_object_bad:nn { false } { graphical } }
-      { \@@_gd_open: \tc_object_if_ok:T { \@@_gd_draw:n { } } }
+      {
+        \@@_gd_open:
+        \tc_key_if_given:nT { colors-from }
+          {
+            \tc_source_get:nn { colors-from } { Coloring }
+            \tc_object_if_ok:T
+              {
+                \tl_set:Ne \l_@@_gd_tl { \tc_source_item:n { colors } }
+                \exp_args:Ne \@@_gd_colours:n { \tc_source_item:n { kind } }
+              }
+          }
+        \tc_object_if_ok:T { \@@_gd_draw:n { } }
+      }
   }
 %</code>
 %    \end{macrocode}

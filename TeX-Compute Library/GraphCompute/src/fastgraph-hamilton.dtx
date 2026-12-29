@@ -1,0 +1,409 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Hamilton cycles}
+%
+% The table |best| has, for a set of vertices and one of them, the least weight
+% of a way from that vertex through the set and back to the start. It serves
+% up to ten vertices; larger graphs without weights are searched.
+% Not expandable.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Hamilton cycles}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\cs_new_protected:Npn \@@_ck_hamilton:
+  {
+    \tc_x_put_none:n { odd-vertices , duplicate-edges , extra-weight , steps }
+    \bool_set:Nn \l_@@_ck_walk_bool
+      { \str_if_eq_p:ee { \tc_object_item:n { closed-walk } } { true } }
+    \int_set:Nn \l_@@_ck_sign_int
+      {
+        \str_if_eq:eeTF { \tc_object_item:n { goal } } { max } { -1 } { 1 }
+      }
+    \@@_ck_criteria:
+    \int_compare:nNnTF \l_@@_nt_n_int > \c_@@_ck_max_int
+      {
+        \bool_lazy_any:nTF
+          {
+            { \bool_if_p:N \l_@@_nt_heavy_bool }
+            { \bool_if_p:N \l_@@_ck_walk_bool }
+          }
+          {
+            \tc_object_bad:en { \int_use:N \l_@@_nt_n_int } { graph-small }
+          }
+          { \@@_ck_large: }
+      }
+      { \@@_ck_small: }
+  }
+% Dirac: every degree is at least half of the number of vertices. Ore: two
+% vertices without an edge have degrees with at least that number as sum.
+\cs_new_protected:Npn \@@_ck_criteria:
+  {
+    \bool_if:NTF \l_@@_nt_dir_bool
+      { \tc_x_put_none:n { satisfies-dirac , satisfies-ore } }
+      {
+        \bool_set:Nn \l_@@_ck_ok_bool
+          { \int_compare_p:nNn \l_@@_nt_n_int > { 2 } }
+        \bool_set_eq:NN \l_@@_ck_ore_bool \l_@@_ck_ok_bool
+        \int_step_inline:nn \l_@@_nt_n_int
+          {
+            \int_compare:nNnT { 2 * \@@_ck_near:n {##1} } < \l_@@_nt_n_int
+              { \bool_set_false:N \l_@@_ck_ok_bool }
+            \int_step_inline:nnn { ##1 + 1 } \l_@@_nt_n_int
+              { \@@_ck_ore:nn {##1} {####1} }
+          }
+        \@@_nt_put_bool:nn { satisfies-dirac } { \l_@@_ck_ok_bool }
+        \@@_nt_put_bool:nn { satisfies-ore } { \l_@@_ck_ore_bool }
+      }
+  }
+\cs_new:Npn \@@_ck_near:n #1 { \seq_count:c { l_@@_nt_near_ #1 _seq } }
+\cs_new_protected:Npn \@@_ck_ore:nn #1#2
+  {
+    \bool_lazy_and:nnT
+      { \int_compare_p:nNn { \@@_nt_adj:nn {#1} {#2} } = { 0 } }
+      {
+        \int_compare_p:nNn { \@@_ck_near:n {#1} + \@@_ck_near:n {#2} }
+          < \l_@@_nt_n_int
+      }
+      { \bool_set_false:N \l_@@_ck_ore_bool }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{The table}
+%
+%    \begin{macrocode}
+
+\cs_new_protected:Npn \@@_ck_small:
+  {
+    \bool_if:NTF \l_@@_ck_walk_bool
+      {
+        \int_compare:nNnT \l_@@_ck_sign_int < { 0 }
+          { \tc_object_bad:nn { max } { goal-min } }
+        \@@_ck_weights:
+        \tc_x_put_none:n { longest-length }
+      }
+      { \@@_ck_longest: }
+    \tc_object_if_ok:T
+      {
+        \@@_ck_costs:
+        \bool_if:NT \l_@@_ck_walk_bool
+          { \int_step_inline:nn \l_@@_nt_n_int { \@@_st_through:n {##1} } }
+        \seq_clear:N \l_@@_ck_node_seq
+        \int_step_inline:nn \l_@@_nt_n_int
+          {
+            \int_compare:nNnF {##1} = \l_@@_ck_src_int
+              { \seq_put_right:Nn \l_@@_ck_node_seq {##1} }
+          }
+        \@@_ck_table:n { \@@_dist:nn {##1} { \int_use:N \l_@@_ck_src_int } }
+        \@@_ck_read:
+      }
+  }
+% The weights times the sign; the least one between two vertices counts.
+\cs_new_protected:Npn \@@_ck_costs:
+  {
+    \int_step_inline:nn { 900 }
+      { \intarray_gset:Nnn \g_@@_dist_intarray {##1} \c_@@_far_int }
+    \int_step_inline:nn \l_@@_nt_n_int { \@@_dist:nnn {##1} {##1} { 0 } }
+    \seq_map_inline:Nn \l_@@_nt_es_seq { \@@_ck_cost:nnnn ##1 }
+  }
+\cs_new_protected:Npn \@@_ck_cost:nnnn #1#2#3#4
+  {
+    \exp_args:Nnne \@@_st_floyd:nnnn {#1} {#2}
+      { \int_eval:n { \l_@@_ck_sign_int * (#3) } } { }
+  }
+\cs_new:Npn \@@_ck_best:nn #1#2
+  { \intarray_item:Nn \g_@@_ck_best_intarray { (#1) * 10 + #2 } }
+% |#1| is the weight of the last edge from the vertex |##1|.
+\cs_new_protected:Npn \@@_ck_table:n #1
+  {
+    \int_set:Nn \l_@@_ck_count_int { \seq_count:N \l_@@_ck_node_seq }
+    \int_set:Nn \l_@@_ck_all_int
+      { \@@_ck_bit:n { \l_@@_ck_count_int + 1 } - 1 }
+    \int_step_inline:nn { ( \l_@@_ck_all_int + 1 ) * 10 }
+      { \intarray_gset:Nnn \g_@@_ck_best_intarray {##1} \c_@@_far_int }
+    \int_zero:N \l_@@_ck_num_int
+    \seq_map_inline:Nn \l_@@_ck_node_seq
+      {
+        \int_incr:N \l_@@_ck_num_int
+        \intarray_gset:Nnn \g_@@_ck_best_intarray
+          { \@@_ck_bit:n \l_@@_ck_num_int * 10 + \l_@@_ck_num_int } {#1}
+      }
+    \int_step_inline:nn { \l_@@_ck_all_int - 1 } { \@@_ck_grow:n {##1} }
+  }
+\cs_new_protected:Npn \@@_ck_grow:n #1
+  {
+    \seq_clear:N \l_@@_ck_in_seq
+    \seq_clear:N \l_@@_ck_out_seq
+    \int_step_inline:nn \l_@@_ck_count_int
+      {
+        \int_if_odd:nTF { \int_div_truncate:nn {#1} { \@@_ck_bit:n {##1} } }
+          {
+            \int_compare:nNnT { \@@_ck_best:nn {#1} {##1} } < \c_@@_far_int
+              { \seq_put_right:Nn \l_@@_ck_in_seq {##1} }
+          }
+          { \seq_put_right:Nn \l_@@_ck_out_seq {##1} }
+      }
+    \seq_map_inline:Nn \l_@@_ck_in_seq { \@@_ck_grow:nn {#1} {##1} }
+  }
+\cs_new_protected:Npn \@@_ck_grow:nn #1#2
+  {
+    \int_set:Nn \l_@@_ck_low_int { \@@_ck_best:nn {#1} {#2} }
+    \int_set:Nn \l_@@_ck_edge_int { \seq_item:Nn \l_@@_ck_node_seq {#2} }
+    \seq_map_inline:Nn \l_@@_ck_out_seq { \@@_ck_grow:nnn {#1} {#2} {##1} }
+  }
+\cs_new_protected:Npn \@@_ck_grow:nnn #1#2#3
+  {
+    \int_set:Nn \l_@@_ck_set_int
+      {
+        \@@_dist:nn { \seq_item:Nn \l_@@_ck_node_seq {#3} }
+          { \int_use:N \l_@@_ck_edge_int }
+      }
+    \int_compare:nNnT \l_@@_ck_set_int < \c_@@_far_int
+      {
+        \int_add:Nn \l_@@_ck_set_int \l_@@_ck_low_int
+        \int_set:Nn \l_@@_ck_num_int { ( #1 + \@@_ck_bit:n {#3} ) * 10 + #3 }
+        \int_compare:nNnT \l_@@_ck_set_int
+          < { \intarray_item:Nn \g_@@_ck_best_intarray \l_@@_ck_num_int }
+          {
+            \intarray_gset:Nnn \g_@@_ck_best_intarray \l_@@_ck_num_int
+              \l_@@_ck_set_int
+          }
+      }
+  }
+% The way back through the table takes the first vertex that is as good as
+% the table says.
+\cs_new_protected:Npn \@@_ck_read:
+  {
+    \seq_put_right:NV \l_@@_ck_path_seq \l_@@_ck_src_int
+    \int_set_eq:NN \l_@@_ck_last_int \l_@@_ck_src_int
+    \int_set_eq:NN \l_@@_ck_low_int \c_@@_far_int
+    \int_compare:nNnT \l_@@_ck_count_int > { 1 } { \@@_ck_choose: }
+    \int_set_eq:NN \l_@@_ck_sum_int \l_@@_ck_low_int
+    \int_compare:nNnTF \l_@@_ck_sum_int < \c_@@_far_int
+      {
+        \int_step_inline:nn { \l_@@_ck_count_int - 1 }
+          { \@@_ck_follow: \@@_ck_choose: }
+        \@@_ck_follow:
+        \seq_put_right:NV \l_@@_ck_path_seq \l_@@_ck_src_int
+        \bool_if:NT \l_@@_ck_walk_bool { \@@_ck_fill_in: }
+        \@@_ck_put_exists:n { \c_true_bool }
+        \@@_ck_put_path:
+        \tc_object_put:ne { weight }
+          { \@@_nt_show:n { \l_@@_ck_sign_int * \l_@@_ck_sum_int } }
+      }
+      { \@@_ck_none: }
+  }
+\cs_new_protected:Npn \@@_ck_none:
+  {
+    \@@_ck_put_exists:n { \c_false_bool }
+    \tc_x_put_none:n { path , weight }
+  }
+\cs_new_protected:Npn \@@_ck_choose:
+  {
+    \int_set_eq:NN \l_@@_ck_low_int \c_@@_far_int
+    \int_step_inline:nn \l_@@_ck_count_int
+      { \@@_ck_if_in:nnT \l_@@_ck_all_int {##1} { \@@_ck_choose:n {##1} } }
+  }
+\cs_new_protected:Npn \@@_ck_choose:n #1
+  {
+    \int_set:Nn \l_@@_ck_set_int
+      {
+        \int_min:nn \c_@@_far_int
+          {
+            \@@_ck_best:nn \l_@@_ck_all_int {#1}
+            + \@@_dist:nn { \int_use:N \l_@@_ck_last_int }
+              { \seq_item:Nn \l_@@_ck_node_seq {#1} }
+          }
+      }
+    \int_compare:nNnT \l_@@_ck_set_int < \l_@@_ck_low_int
+      {
+        \int_set_eq:NN \l_@@_ck_low_int \l_@@_ck_set_int
+        \int_set:Nn \l_@@_ck_pick_int {#1}
+      }
+  }
+\cs_new_protected:Npn \@@_ck_follow:
+  {
+    \int_set:Nn \l_@@_ck_last_int
+      { \seq_item:Nn \l_@@_ck_node_seq \l_@@_ck_pick_int }
+    \seq_put_right:NV \l_@@_ck_path_seq \l_@@_ck_last_int
+    \int_sub:Nn \l_@@_ck_all_int { \@@_ck_bit:n \l_@@_ck_pick_int }
+  }
+% Between two vertices of the closed walk goes a shortest path.
+\cs_new_protected:Npn \@@_ck_fill_in:
+  {
+    \seq_set_eq:NN \l_@@_ck_run_seq \l_@@_ck_path_seq
+    \seq_pop_left:NN \l_@@_ck_run_seq \l_@@_ck_tl
+    \int_set:Nn \l_@@_ck_next_int { \l_@@_ck_tl }
+    \seq_set_eq:NN \l_@@_ck_seq \l_@@_nt_es_seq
+    \seq_clear:N \l_@@_ck_path_seq
+    \seq_put_right:NV \l_@@_ck_path_seq \l_@@_ck_next_int
+    \seq_map_inline:Nn \l_@@_ck_run_seq
+      {
+        \int_until_do:nNnn \l_@@_ck_next_int = {##1}
+          {
+            \bool_set_true:N \l_@@_ck_go_bool
+            \seq_map_inline:Nn \l_@@_ck_seq { \@@_ck_walk:nnnnn {##1} ####1 }
+            \int_set_eq:NN \l_@@_ck_next_int \l_@@_ck_edge_int
+            \seq_put_right:NV \l_@@_ck_path_seq \l_@@_ck_next_int
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ck_walk:nnnnn #1#2#3#4#5
+  {
+    \@@_ck_walk:nnnn {#1} {#2} {#3} {#4}
+    \bool_if:NF \l_@@_nt_dir_bool { \@@_ck_walk:nnnn {#1} {#3} {#2} {#4} }
+  }
+\cs_new_protected:Npn \@@_ck_walk:nnnn #1#2#3#4
+  {
+    \bool_lazy_all:nT
+      {
+        { \bool_if_p:N \l_@@_ck_go_bool }
+        { \int_compare_p:nNn {#2} = \l_@@_ck_next_int }
+        {
+          \int_compare_p:nNn { #4 + \@@_dist:nn {#3} {#1} }
+            = { \@@_dist:nn {#2} {#1} }
+        }
+      }
+      {
+        \bool_set_false:N \l_@@_ck_go_bool
+        \int_set:Nn \l_@@_ck_edge_int {#3}
+      }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{The longest path}
+%
+%    \begin{macrocode}
+
+% The same table with the opposite weights; a path may end anywhere, and
+% the best set is the answer.
+\cs_new_protected:Npn \@@_ck_longest:
+  {
+    \int_set_eq:NN \l_@@_ck_turn_int \l_@@_ck_sign_int
+    \int_set:Nn \l_@@_ck_sign_int { -1 }
+    \@@_ck_costs:
+    \seq_clear:N \l_@@_ck_node_seq
+    \int_step_inline:nn \l_@@_nt_n_int
+      { \seq_put_right:Nn \l_@@_ck_node_seq {##1} }
+    \@@_ck_table:n { 0 }
+    \int_zero:N \l_@@_ck_low_int
+    \int_step_inline:nn { ( \l_@@_ck_all_int + 1 ) * 10 }
+      {
+        \int_set:Nn \l_@@_ck_low_int
+          {
+            \int_min:nn \l_@@_ck_low_int
+              { \intarray_item:Nn \g_@@_ck_best_intarray {##1} }
+          }
+      }
+    \tc_object_put:ne { longest-length }
+      { \@@_nt_show:n { - \l_@@_ck_low_int } }
+    \int_set_eq:NN \l_@@_ck_sign_int \l_@@_ck_turn_int
+  }
+
+%    \end{macrocode}
+%
+% \subsection{Search}
+%
+%    \begin{macrocode}
+
+% In the order of the vertices. A vertex that is not on the way yet needs
+% two neighbours that are free or at an end of the way.
+\cs_new_protected:Npn \@@_ck_large:
+  {
+    \intarray_gzero:N \g_@@_mark_intarray
+    \bool_set_false:N \l_@@_ck_ok_bool
+    \bool_set_false:N \l_@@_ck_stop_bool
+    \int_zero:N \l_@@_ck_try_int
+    \seq_clear:N \l_@@_ck_path_seq
+    \exp_args:NV \@@_ck_visit:n \l_@@_ck_src_int
+    \bool_if:NTF \l_@@_ck_ok_bool
+      {
+        \seq_put_right:NV \l_@@_ck_path_seq \l_@@_ck_src_int
+        \@@_ck_put_exists:n { \c_true_bool }
+        \@@_ck_put_path:
+        \tc_object_put:ne { weight } { \int_use:N \l_@@_nt_n_int }
+        \tc_object_put:ne { longest-length }
+          { \int_eval:n { \l_@@_nt_n_int - 1 } }
+      }
+      {
+        \@@_ck_none:
+        \tc_x_put_none:n { longest-length }
+        \bool_if:NT \l_@@_ck_stop_bool { \tc_x_put_none:n { exists } }
+      }
+  }
+\cs_new_protected:Npn \@@_ck_visit:n #1
+  {
+    \int_incr:N \l_@@_ck_try_int
+    \int_compare:nNnT \l_@@_ck_try_int > \c_@@_ck_step_int
+      { \bool_set_true:N \l_@@_ck_stop_bool }
+    \@@_mark:nn {#1} { 1 }
+    \seq_put_right:Nn \l_@@_ck_path_seq {#1}
+    \int_compare:nNnTF { \seq_count:N \l_@@_ck_path_seq }
+      = \l_@@_nt_n_int
+      {
+        \bool_set:Nn \l_@@_ck_ok_bool
+          {
+            \int_compare_p:nNn
+              { \@@_nt_adj:nn {#1} { \int_use:N \l_@@_ck_src_int } } > { 0 }
+          }
+      }
+      {
+        \seq_map_inline:cn { l_@@_nt_near_ #1 _seq }
+          { \@@_ck_visit:nn {#1} {##1} }
+      }
+    \bool_if:NF \l_@@_ck_ok_bool
+      {
+        \@@_mark:nn {#1} { 0 }
+        \seq_pop_right:NN \l_@@_ck_path_seq \l_@@_ck_tl
+      }
+  }
+\cs_new_protected:Npn \@@_ck_visit:nn #1#2
+  {
+    \bool_lazy_any:nF
+      {
+        { \bool_if_p:N \l_@@_ck_ok_bool }
+        { \bool_if_p:N \l_@@_ck_stop_bool }
+        { \int_compare_p:nNn { \@@_mark:n {#2} } = { 1 } }
+        { \int_compare_p:nNn { \@@_nt_adj:nn {#1} {#2} } = { 0 } }
+      }
+      {
+        \bool_set_true:N \l_@@_ck_go_bool
+        \seq_map_inline:cn { l_@@_nt_near_ #1 _seq }
+          { \@@_ck_free:nn {#2} {##1} }
+        \bool_if:NT \l_@@_ck_go_bool { \@@_ck_visit:n {#2} }
+      }
+  }
+% The way goes to |#1|; is there still a way through the vertex |#2|?
+\cs_new_protected:Npn \@@_ck_free:nn #1#2
+  {
+    \bool_lazy_and:nnT
+      { \int_compare_p:nNn { \@@_mark:n {#2} } = { 0 } }
+      { ! \int_compare_p:nNn {#1} = {#2} }
+      {
+        \int_zero:N \l_@@_ck_count_int
+        \seq_map_inline:cn { l_@@_nt_near_ #2 _seq }
+          {
+            \bool_lazy_or:nnT
+              { \int_compare_p:nNn { \@@_mark:n {##1} } = { 0 } }
+              { \int_compare_p:nNn {##1} = \l_@@_ck_src_int }
+              { \int_incr:N \l_@@_ck_count_int }
+          }
+        \int_compare:nNnT \l_@@_ck_count_int < { 2 }
+          { \bool_set_false:N \l_@@_ck_go_bool }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

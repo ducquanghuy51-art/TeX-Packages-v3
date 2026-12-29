@@ -1,0 +1,370 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Flows}
+%
+% A greatest flow after Edmonds and Karp: each step takes a shortest path that
+% still has room. With the key |disjoint| every edge or vertex has room for
+% one path.
+%
+% \begin{function}{\fastgraph_flow_define:, \fastgraph_flow_solve:}
+%   \begin{syntax}
+%     \cs{fastgraph_flow_define:}
+%     \cs{fastgraph_flow_solve:}
+%   \end{syntax}
+%   Stores the keys that were written; finds the flow and stores the fields.
+%   Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Flows}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\intarray_new:Nn \g_@@_fw_to_intarray { 2000 }
+\intarray_new:Nn \g_@@_fw_room_intarray { 2000 }
+\int_new:N \l_@@_fw_src_int
+\int_new:N \l_@@_fw_dst_int
+\int_new:N \l_@@_fw_arc_int
+\int_new:N \l_@@_fw_value_int
+\int_new:N \l_@@_fw_room_int
+\int_new:N \l_@@_fw_at_int
+\int_new:N \l_@@_fw_k_int
+\int_new:N \l_@@_fw_t_int
+\bool_new:N \l_@@_fw_go_bool
+\bool_new:N \l_@@_fw_split_bool
+\bool_new:N \l_@@_fw_one_bool
+\seq_new:N \l_@@_fw_queue_seq
+\seq_new:N \l_@@_fw_path_seq
+\seq_new:N \l_@@_fw_arcs_seq
+\seq_new:N \l_@@_fw_step_seq
+\seq_new:N \l_@@_fw_out_seq
+\seq_new:N \l_@@_fw_cut_seq
+\seq_new:N \l_@@_fw_all_seq
+\tl_new:N \l_@@_fw_tl
+\int_step_inline:nn { 60 }
+  { \seq_new:c { l_@@_fw_from_ #1 _seq } \int_new:c { l_@@_fw_by_ #1 _int } }
+\cs_new:Npn \@@_fw_to:n #1 { \intarray_item:Nn \g_@@_fw_to_intarray {#1} }
+\cs_new:Npn \@@_fw_room:n #1
+  { \intarray_item:Nn \g_@@_fw_room_intarray {#1} }
+\cs_new:Npn \@@_fw_by:n #1 { \int_use:c { l_@@_fw_by_ #1 _int } }
+\cs_new_protected:Npn \fastgraph_flow_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fastgraph_flow_solve:
+  {
+    \@@_nt_open:
+    \tc_object_if_ok:T
+      {
+        \@@_nt_end:nnN { source } { 1 } \l_@@_fw_src_int
+        \@@_nt_end:nnN { target } { \l_@@_nt_n_int } \l_@@_fw_dst_int
+        \int_compare:nNnT \l_@@_fw_src_int = \l_@@_fw_dst_int
+          {
+            \tc_object_bad:en { \@@_nt_name:n \l_@@_fw_dst_int }
+              { other-vertex }
+          }
+        \seq_map_inline:Nn \l_@@_nt_es_seq { \@@_fw_check:nnnn ##1 }
+      }
+    \tc_object_if_ok:T
+      {
+        \@@_nt_keep:
+        \@@_fw_build:
+        \@@_fw_push:
+        \@@_fw_put:
+      }
+  }
+\cs_new_protected:Npn \@@_fw_check:nnnn #1#2#3#4
+  {
+    \int_compare:nNnT {#3} < { 0 }
+      { \tc_object_bad:en { \@@_nt_show:n {#3} } { positive-weight } }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{Arcs}
+%
+%    \begin{macrocode}
+
+% The arc |k| and the arc back have the numbers $2k-1$ and $2k$. If every
+% vertex takes one path, the vertex |v| is the arc from |v| to $v+30$, and only an
+% edge between the two ends has no more room than one.
+\cs_new_protected:Npn \@@_fw_build:
+  {
+    \tl_set:Ne \l_@@_fw_tl { \tc_object_item:n { disjoint } }
+    \bool_set:Nn \l_@@_fw_split_bool
+      { \str_if_eq_p:Vn \l_@@_fw_tl { vertex } }
+    \bool_set:Nn \l_@@_fw_one_bool { ! \tl_if_empty_p:N \l_@@_fw_tl }
+    \bool_if:NT \l_@@_fw_one_bool { \int_set:Nn \l_@@_nt_den_int { 1 } }
+    \int_step_inline:nn { 60 } { \seq_clear:c { l_@@_fw_from_ ##1 _seq } }
+    \int_zero:N \l_@@_fw_arc_int
+    \seq_map_inline:Nn \l_@@_nt_es_seq { \@@_fw_build:nnnn ##1 }
+    \bool_if:NT \l_@@_fw_split_bool
+      {
+        \int_step_inline:nn \l_@@_nt_n_int
+          { \@@_fw_arc:eenn {##1} { \int_eval:n { ##1 + 30 } } { 1 } { 0 } }
+        \int_add:Nn \l_@@_fw_src_int { 30 }
+      }
+  }
+\cs_new_protected:Npn \@@_fw_build:nnnn #1#2#3#4
+  {
+    \bool_if:NTF \l_@@_fw_split_bool
+      {
+        \tl_set:Ne \l_@@_fw_tl
+          {
+            \int_compare:nNnTF
+              { \int_max:nn {#1} {#2} * 30 + \int_min:nn {#1} {#2} }
+              =
+              {
+                \int_max:nn \l_@@_fw_src_int \l_@@_fw_dst_int * 30
+                + \int_min:nn \l_@@_fw_src_int \l_@@_fw_dst_int
+              }
+              { 1 } { \int_use:N \c_@@_far_int }
+          }
+        \@@_fw_arc:enVn { \int_eval:n { #1 + 30 } } {#2} \l_@@_fw_tl { 0 }
+        \bool_if:NTF \l_@@_nt_dir_bool
+          { \@@_fw_arc:nnnn { 60 } { 60 } { 0 } { 0 } }
+          { \@@_fw_arc:enVn { \int_eval:n { #2 + 30 } } {#1} \l_@@_fw_tl { 0 } }
+      }
+      {
+        \tl_set:Ne \l_@@_fw_tl { \bool_if:NTF \l_@@_fw_one_bool { 1 } {#3} }
+        \bool_if:NTF \l_@@_nt_dir_bool
+          { \@@_fw_arc:nnVn {#1} {#2} \l_@@_fw_tl { 0 } }
+          { \@@_fw_arc:nnVV {#1} {#2} \l_@@_fw_tl \l_@@_fw_tl }
+      }
+  }
+\cs_new_protected:Npn \@@_fw_arc:nnnn #1#2#3#4
+  {
+    \@@_fw_half:nnn {#1} {#2} {#3}
+    \@@_fw_half:nnn {#2} {#1} {#4}
+  }
+\cs_generate_variant:Nn \@@_fw_arc:nnnn { ee , enV , nnV , nnVV }
+\cs_new_protected:Npn \@@_fw_half:nnn #1#2#3
+  {
+    \int_incr:N \l_@@_fw_arc_int
+    \intarray_gset:Nnn \g_@@_fw_to_intarray \l_@@_fw_arc_int {#2}
+    \intarray_gset:Nnn \g_@@_fw_room_intarray \l_@@_fw_arc_int {#3}
+    \seq_put_right:cV { l_@@_fw_from_ #1 _seq } \l_@@_fw_arc_int
+  }
+
+%    \end{macrocode}
+%
+% \subsection{Steps}
+%
+%    \begin{macrocode}
+
+\cs_new_protected:Npn \@@_fw_push:
+  {
+    \int_zero:N \l_@@_fw_value_int
+    \seq_clear:N \l_@@_fw_step_seq
+    \@@_fw_search:
+    \bool_until_do:nn
+      { \int_compare_p:nNn { \@@_mark:n \l_@@_fw_dst_int } = { 0 } }
+      {
+        \@@_fw_trace:
+        \seq_map_inline:Nn \l_@@_fw_arcs_seq { \@@_fw_move:n {##1} }
+        \int_add:Nn \l_@@_fw_value_int \l_@@_fw_room_int
+        \@@_fw_search:
+      }
+  }
+% Breadth first along arcs with room; |by| is the arc into a vertex.
+\cs_new_protected:Npn \@@_fw_search:
+  {
+    \intarray_gzero:N \g_@@_mark_intarray
+    \@@_mark:nn \l_@@_fw_src_int { 1 }
+    \seq_clear:N \l_@@_fw_queue_seq
+    \seq_put_right:NV \l_@@_fw_queue_seq \l_@@_fw_src_int
+    \bool_until_do:nn { \seq_if_empty_p:N \l_@@_fw_queue_seq }
+      {
+        \seq_pop_left:NN \l_@@_fw_queue_seq \l_@@_fw_tl
+        \seq_map_inline:cn { l_@@_fw_from_ \l_@@_fw_tl _seq }
+          { \@@_fw_search:en { \@@_fw_to:n {##1} } {##1} }
+      }
+  }
+\cs_new_protected:Npn \@@_fw_search:nn #1#2
+  {
+    \bool_lazy_and:nnT
+      { \int_compare_p:nNn { \@@_mark:n {#1} } = { 0 } }
+      { \int_compare_p:nNn { \@@_fw_room:n {#2} } > { 0 } }
+      {
+        \@@_mark:nn {#1} { 1 }
+        \int_set:cn { l_@@_fw_by_ #1 _int } {#2}
+        \seq_put_right:Nn \l_@@_fw_queue_seq {#1}
+      }
+  }
+\cs_generate_variant:Nn \@@_fw_search:nn { e }
+\cs_new:Npn \@@_fw_back:n #1
+  { \int_eval:n { \int_if_odd:nTF {#1} { #1 + 1 } { #1 - 1 } } }
+% The path from its end, and the least room on it.
+\cs_new_protected:Npn \@@_fw_trace:
+  {
+    \seq_clear:N \l_@@_fw_arcs_seq
+    \seq_clear:N \l_@@_fw_path_seq
+    \int_set_eq:NN \l_@@_fw_room_int \c_max_int
+    \int_set_eq:NN \l_@@_fw_at_int \l_@@_fw_dst_int
+    \@@_fw_trace_name:
+    \int_until_do:nNnn \l_@@_fw_at_int = \l_@@_fw_src_int
+      {
+        \int_set:Nn \l_@@_fw_k_int
+          { \@@_fw_by:n { \int_use:N \l_@@_fw_at_int } }
+        \int_set:Nn \l_@@_fw_room_int
+          {
+            \int_min:nn \l_@@_fw_room_int
+              { \@@_fw_room:n \l_@@_fw_k_int }
+          }
+        \seq_put_left:NV \l_@@_fw_arcs_seq \l_@@_fw_k_int
+        \int_set:Nn \l_@@_fw_at_int
+          { \@@_fw_to:n { \@@_fw_back:n \l_@@_fw_k_int } }
+        \@@_fw_trace_name:
+      }
+    \seq_put_right:Ne \l_@@_fw_step_seq
+      {
+        \seq_use:Nn \l_@@_fw_path_seq { - } \c_colon_str \c_space_tl
+        \@@_nt_show:n \l_@@_fw_room_int
+      }
+  }
+\cs_new:Npn \@@_fw_vertex:n #1
+  { \int_eval:n { \int_compare:nNnTF {#1} > { 30 } { #1 - 30 } {#1} } }
+\cs_new_protected:Npn \@@_fw_trace_name:
+  {
+    \tl_set:Ne \l_@@_fw_tl
+      { \@@_nt_name:n { \@@_fw_vertex:n \l_@@_fw_at_int } }
+    \str_if_eq:eeF { \seq_item:Nn \l_@@_fw_path_seq { 1 } }
+      { \l_@@_fw_tl }
+      { \seq_put_left:NV \l_@@_fw_path_seq \l_@@_fw_tl }
+  }
+\cs_new_protected:Npn \@@_fw_move:n #1
+  {
+    \intarray_gset:Nnn \g_@@_fw_room_intarray {#1}
+      { \@@_fw_room:n {#1} - \l_@@_fw_room_int }
+    \intarray_gset:Nnn \g_@@_fw_room_intarray { \@@_fw_back:n {#1} }
+      { \@@_fw_room:n { \@@_fw_back:n {#1} } + \l_@@_fw_room_int }
+  }
+
+%    \end{macrocode}
+%
+% \subsection{Fields}
+%
+%    \begin{macrocode}
+
+% The marks of the last search are the side of the source.
+\cs_new_protected:Npn \@@_fw_put:
+  {
+    \tc_object_put:ne { value } { \@@_nt_show:n \l_@@_fw_value_int }
+    \tc_object_put:ne { steps } { \seq_use:Nn \l_@@_fw_step_seq { , ~ } }
+    \seq_clear:N \l_@@_fw_out_seq
+    \seq_clear:N \l_@@_fw_cut_seq
+    \seq_clear:N \l_@@_fw_all_seq
+    \int_zero:N \l_@@_fw_k_int
+    \int_step_inline:nn { 60 } { \seq_clear:c { l_@@_fw_from_ ##1 _seq } }
+    \seq_map_inline:Nn \l_@@_nt_es_seq { \@@_fw_edge:nnnn ##1 }
+    \tc_object_put:ne { flows } { \seq_use:Nn \l_@@_fw_out_seq { , ~ } }
+    \tc_item_keep:nN { _flows } \l_@@_fw_all_seq
+    \@@_nt_put_edges:nN { min-cut-edges } \l_@@_fw_cut_seq
+    \seq_clear:N \l_@@_fw_cut_seq
+    \int_step_inline:nn \l_@@_nt_n_int { \@@_fw_side:n {##1} }
+    \@@_nt_put_names:nNn { min-cut } \l_@@_fw_cut_seq { , ~ }
+    \bool_if:NTF \l_@@_fw_one_bool
+      { \@@_fw_paths: }
+      { \tc_x_put_none:n { disjoint-paths } }
+  }
+\cs_new_protected:Npn \@@_fw_side:n #1
+  {
+    \bool_if:NTF \l_@@_fw_split_bool
+      {
+        \int_compare:nNnT { \@@_mark:n {#1} } > { \@@_mark:n { #1 + 30 } }
+          { \seq_put_right:Nn \l_@@_fw_cut_seq {#1} }
+      }
+      {
+        \int_compare:nNnT { \@@_mark:n {#1} } > { 0 }
+          { \seq_put_right:Nn \l_@@_fw_cut_seq {#1} }
+      }
+  }
+% The flow of an edge is what is missing in the room of its arc. An edge
+% without a direction carries the flow of both ways.
+\cs_new_protected:Npn \@@_fw_edge:nnnn #1#2#3#4
+  {
+    \int_add:Nn \l_@@_fw_k_int { 2 }
+    \bool_if:NTF \l_@@_fw_split_bool
+      {
+        \int_add:Nn \l_@@_fw_k_int { 2 }
+        \int_set:Nn \l_@@_fw_t_int
+          {
+            \@@_fw_room:n { \l_@@_fw_k_int - 2 }
+            - \@@_fw_room:n \l_@@_fw_k_int
+          }
+      }
+      {
+        \int_set:Nn \l_@@_fw_t_int
+          {
+            \bool_if:NTF \l_@@_fw_one_bool { 1 } {#3}
+            - \@@_fw_room:n { \l_@@_fw_k_int - 1 }
+          }
+      }
+    \seq_put_right:Ne \l_@@_fw_all_seq
+      { \@@_nt_show:n { \int_abs:n \l_@@_fw_t_int } }
+    \int_compare:nNnT \l_@@_fw_t_int > { 0 }
+      { \@@_fw_carry:nn {#1} {#2} }
+    \int_compare:nNnT \l_@@_fw_t_int < { 0 }
+      { \@@_fw_carry:nn {#2} {#1} }
+    \@@_fw_across:nnn {#1} {#2} { {#1} {#2} {#3} {#4} }
+    \bool_if:NF \l_@@_nt_dir_bool
+      { \@@_fw_across:nnn {#2} {#1} { {#1} {#2} {#3} {#4} } }
+  }
+\cs_new_protected:Npn \@@_fw_carry:nn #1#2
+  {
+    \seq_put_right:Ne \l_@@_fw_out_seq
+      {
+        \@@_nt_pair:nn {#1} {#2} \c_colon_str
+        \@@_nt_show:n { \int_abs:n \l_@@_fw_t_int }
+      }
+    \seq_put_right:cn { l_@@_fw_from_ #1 _seq } {#2}
+  }
+\cs_new_protected:Npn \@@_fw_across:nnn #1#2#3
+  {
+    \int_compare:nNnT
+      { \@@_mark:n { #1 \bool_if:NT \l_@@_fw_split_bool { + 30 } } }
+      > { \@@_mark:n {#2} }
+      { \seq_put_right:Nn \l_@@_fw_cut_seq {#3} }
+  }
+% Follow the edges that carry a path; a round is cut out.
+\cs_new_protected:Npn \@@_fw_paths:
+  {
+    \seq_clear:N \l_@@_fw_out_seq
+    \int_step_inline:nn \l_@@_fw_value_int
+      {
+        \int_set:Nn \l_@@_fw_at_int { \@@_fw_vertex:n \l_@@_fw_src_int }
+        \seq_clear:N \l_@@_fw_path_seq
+        \seq_put_right:NV \l_@@_fw_path_seq \l_@@_fw_at_int
+        \int_until_do:nNnn \l_@@_fw_at_int = \l_@@_fw_dst_int
+          {
+            \seq_pop_left:cN
+              { l_@@_fw_from_ \int_use:N \l_@@_fw_at_int _seq } \l_@@_fw_tl
+            \int_set:Nn \l_@@_fw_at_int { \l_@@_fw_tl }
+            \seq_if_in:NVT \l_@@_fw_path_seq \l_@@_fw_at_int
+              { \@@_fw_cut_round: }
+            \seq_put_right:NV \l_@@_fw_path_seq \l_@@_fw_at_int
+          }
+        \seq_clear:N \l_@@_fw_arcs_seq
+        \seq_map_inline:Nn \l_@@_fw_path_seq
+          { \seq_put_right:Ne \l_@@_fw_arcs_seq { \@@_nt_name:n {####1} } }
+        \seq_put_right:Ne \l_@@_fw_out_seq
+          { \seq_use:Nn \l_@@_fw_arcs_seq { - } }
+      }
+    \tc_object_put:ne { disjoint-paths }
+      { \seq_use:Nn \l_@@_fw_out_seq { , ~ } }
+  }
+\cs_new_protected:Npn \@@_fw_cut_round:
+  {
+    \bool_do_until:nn
+      { \int_compare_p:nNn { \l_@@_fw_tl } = \l_@@_fw_at_int }
+      { \seq_pop_right:NN \l_@@_fw_path_seq \l_@@_fw_tl }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

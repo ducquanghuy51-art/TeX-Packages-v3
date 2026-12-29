@@ -1,0 +1,56 @@
+% T1: Circuit; messages raised here: bad-input
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage{fastgraph}
+\GraphSetup{ locale = en }
+\begin{document}
+\START
+\TEST{circuit-fields}{
+  \GraphDefineCircuit{ id = s1, kind = euler, graph = {A-B, B-C, C-D, D-A, A-C, B-D, C-E, D-E} }
+  \GraphSolveCircuit{ id = s1 }
+  \TYPE{exists=\GraphVal{s1.exists}}
+  \TYPE{path=\GraphVal{s1.path}}
+  \TYPE{weight=\GraphVal{s1.weight}}
+  \TYPE{odd-vertices=\GraphVal{s1.odd-vertices}}
+  \TYPE{duplicate-edges=\GraphVal{s1.duplicate-edges}}
+  \TYPE{extra-weight=\GraphVal{s1.extra-weight}}
+  \TYPE{satisfies-dirac=\GraphVal{s1.satisfies-dirac}}
+  \TYPE{satisfies-ore=\GraphVal{s1.satisfies-ore}}
+  \TYPE{longest-length=\GraphVal{s1.longest-length}}
+  \TYPE{steps=\GraphVal{s1.steps}}
+}
+\TEST{circuit-more}{
+  \GraphSolveCircuit{ id = s2, kind = euler, graph = {A-B, B-C, C-D, D-A, A-C, B-D, C-E, D-E}, method = fleury, source = B }
+  \GraphShow{ id = s2 }
+  \GraphSolveGraph{ id = g, edges = {A-B, B-C, C-A, A-D, D-C}, directed = true }
+  \GraphSolveCircuit{ id = s4, kind = euler, graph = g }
+  \GraphShow{ id = s4 }
+  \GraphSolveCircuit{ id = s5, kind = hamilton, graph = g }
+  \GraphShow{ id = s5 }
+  \GraphSolveCircuit{ id = s6, kind = hamilton, graph = {A-B:3, A-C:4, A-D:2, B-C:5, B-D:6, C-D:1, B-E:2, D-E:7, C-E:3} }
+  \GraphShow{ id = s6 }
+  \GraphSolveCircuit{ id = s7, kind = hamilton, graph = {A-B:1, B-C:2, B-D:3}, closed-walk = true }
+  \GraphShow{ id = s7 }
+  \GraphSolveCircuit{ id = s8, kind = postman, graph = {A-B:3, A-C:4, A-D:2, B-C:5, B-D:6, C-D:1, B-E:2, D-E:7, C-E:3} }
+  \GraphShow{ id = s8 }
+  \GraphSolveGraph{ id = r, family = grid, sizes = {3, 4} }
+  \GraphSolveCircuit{ id = s10, kind = hamilton, graph = r }
+  \GraphShow{ id = s10 }
+  \GraphSolveGraph{ id = m, edges = {A-B, A-B, B-C, B-C}, multiple = true }
+  \GraphSolveCircuit{ id = s12, kind = euler, graph = m }
+  \GraphShow{ id = s12 }
+}
+\TEST{circuit-errors}{
+  \GraphSetup{ on-error = warning }
+  \GraphSolveCircuit{ id = e1, kind = postman, graph = g }
+  \GraphSolveCircuit{ id = e2, kind = postman, graph = {A-B:0} }
+  \GraphSolveCircuit{ id = e3, kind = hamilton, graph = {A-B, B-C}, goal = max, closed-walk = true }
+  \GraphSolveCircuit{ id = e4, kind = euler, graph = {A-B}, source = Z }
+  \GraphSolveCircuit{ id = e5, kind = hamilton, graph = r, closed-walk = true }
+  \GraphSolveCircuit{ id = e6, kind = euler }
+}
+\END

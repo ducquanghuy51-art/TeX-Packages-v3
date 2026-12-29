@@ -3,16 +3,16 @@ prefix    = "Graph"
 meaning   = "Đồ thị, đường đi ngắn nhất, cây khung và đồ thị lưới"
 draw      = true
 shared-draw = ["net", "place", "shape", "face"]
-shared    = ["measure", "roots", "cover", "net", "structure", "algebra", "spectrum", "planar", "family", "points", "derive"]
+shared    = ["measure", "roots", "cover", "net", "structure", "algebra", "spectrum", "planar", "family", "points", "derive", "hamilton", "edgecolor"]
 tolerance = 1e-9
 
 [objects.Graph]
 module  = "graph"
 meaning = "Đồ thị: bảy cách nhập, ma trận, liên thông, phổ, tính phẳng"
-own     = ["family", "matrix", "prufer", "join", "threshold", "multiple", "max-power", "degree-sequence", "positions", "root"]
+own     = ["family", "matrix", "prufer", "join", "threshold", "multiple", "max-power", "degree-sequence", "positions", "root", "colors-from", "closed-walk", "disjoint", "colors", "subgraph", "scores"]
 input   = ["edges", "matrix", "family", "prufer", "points", "graph", "degree-sequence", "vertices", "directed", "multiple", "n", "k", "sizes", "join", "threshold", "op", "max-power"]
 solve   = { keys = [], fields = { num-v = "int", num-e = "int", degrees = "list<int>", vertices = "list<text>", edges = "list<text>", components = "int", is-connected = "bool", is-tree = "bool", has-cycle = "bool", is-bipartite = "bool", odd-cycle = "list<text>", odd-vertices = "list<text>", bridges = "list<text>", articulation-points = "list<text>", is-strongly-connected = "bool", strong-components = "text", vertex-connectivity = "int", edge-connectivity = "int", diameter = "real", radius = "real", centers = "list<text>", adjacency = "text", incidence = "text", laplacian = "text", weight-matrix = "text", distance-matrix = "text", walks = "text", spectrum = "text", spanning-trees = "int", prufer = "list<text>", triangles = "int", is-friendship = "bool", is-planar = "bool", faces = "text", kuratowski = "text", is-graphical = "bool" } }
-draw    = { keys = ["layout", "positions", "root", "orientation"], reads = ["is-graphical"] }
+draw    = { keys = ["layout", "positions", "root", "orientation", "colors-from"], reads = ["is-graphical"] }
 limits  = {}
 uses    = []
 order_example = { vertices = "{A, B, C}", edges = "{A-B:2, B-C:3}" }
@@ -62,6 +62,119 @@ order_example = { graph = "{A-B:2, B-C:3}", source = "A" }
 [objects.Tree.choices]
 method = ["kruskal", "prim"]
 goal = ["min", "max"]
+layout = ["circle", "grid", "tree", "spring", "bipartite", "planar", "polygon", "line"]
+orientation = ["down", "right", "up", "left"]
+
+[objects.Circuit]
+module  = "circuit"
+meaning = "Chu trình Euler, Hamilton và bài toán người đưa thư"
+by      = "kind"
+input   = ["kind", "graph", "source", "method", "goal", "closed-walk"]
+solve   = { keys = [], fields = { exists = "bool", path = "list<text>", weight = "real", odd-vertices = "list<text>", duplicate-edges = "list<text>", extra-weight = "real", satisfies-dirac = "bool", satisfies-ore = "bool", longest-length = "real", steps = "text" } }
+draw    = { keys = ["layout", "positions", "root", "orientation"], reads = ["kind", "exists", "path", "weight", "duplicate-edges"] }
+limits  = {}
+uses    = []
+order_example = { kind = "euler", graph = "{A-B, B-C, C-A}" }
+
+[objects.Circuit.forms]
+euler = "graph ; source, method"
+hamilton = "graph ; source, goal, closed-walk"
+postman = "graph ; source"
+
+[objects.Circuit.choices]
+method = ["fleury", "hierholzer"]
+goal = ["min", "max"]
+layout = ["circle", "grid", "tree", "spring", "bipartite", "planar", "polygon", "line"]
+orientation = ["down", "right", "up", "left"]
+
+[objects.Flow]
+module  = "flow"
+meaning = "Luồng cực đại, lát cắt nhỏ nhất, các đường đi rời nhau"
+input   = ["graph!", "source!", "target!", "disjoint"]
+solve   = { keys = [], fields = { value = "real", min-cut = "list<text>", min-cut-edges = "list<text>", flows = "list<text>", disjoint-paths = "list<text>", steps = "text" } }
+draw    = { keys = ["layout", "positions", "root", "orientation"], reads = ["value", "min-cut", "min-cut-edges", "disjoint-paths"] }
+limits  = {}
+uses    = []
+order_example = { graph = "{S-A:3, A-T:2}", source = "S", target = "T" }
+
+[objects.Flow.choices]
+disjoint = ["edge", "vertex"]
+layout = ["circle", "grid", "tree", "spring", "bipartite", "planar", "polygon", "line"]
+orientation = ["down", "right", "up", "left"]
+
+[objects.Matching]
+module  = "matching"
+meaning = "Cặp ghép lớn nhất, phủ đỉnh, điều kiện Hall"
+input   = ["graph!", "left", "right"]
+solve   = { keys = [], fields = { size = "int", edges = "list<text>", vertex-cover = "list<text>", hall-violation = "list<text>", max-independent = "list<text>", steps = "text" } }
+draw    = { keys = ["layout", "positions", "root", "orientation"], reads = ["edges", "vertex-cover", "hall-violation"] }
+limits  = {}
+uses    = []
+order_example = { graph = "{A-X, A-Y, B-X}", left = "{A, B}" }
+
+[objects.Matching.choices]
+layout = ["circle", "grid", "tree", "spring", "bipartite", "planar", "polygon", "line"]
+orientation = ["down", "right", "up", "left"]
+
+[objects.Coloring]
+module  = "coloring"
+meaning = "Tô màu đỉnh, tô màu cạnh, tô 5 màu, bài toán Ramsey"
+by      = "kind"
+input   = ["kind", "graph", "colors", "method", "sizes"]
+solve   = { keys = [], fields = { chromatic = "int", colors = "list<int>", exists = "bool", classes = "text", mono-clique = "list<text>", steps = "text" } }
+draw    = { keys = ["layout", "positions", "root", "orientation"], reads = ["kind", "colors", "chromatic"] }
+limits  = {}
+uses    = []
+order_example = { kind = "vertex", graph = "{A-B, B-C}" }
+
+[objects.Coloring.forms]
+vertex = "graph ; colors, method"
+edge = "graph ; colors"
+ramsey = "graph, colors, sizes"
+five-color = "graph"
+
+[objects.Coloring.choices]
+method = ["greedy", "dsatur", "exact"]
+layout = ["circle", "grid", "tree", "spring", "bipartite", "planar", "polygon", "line"]
+orientation = ["down", "right", "up", "left"]
+
+[objects.Extremal]
+module  = "extremal"
+meaning = "Nhóm đầy đủ, tập độc lập, lát cắt lớn nhất, đồ thị con cấm"
+by      = "kind"
+input   = ["kind", "graph", "subgraph"]
+solve   = { keys = [], fields = { value = "real", vertices = "list<text>", edges = "list<text>", is-free = "bool", witness = "list<text>", turan-bound = "int", mantel-bound = "int", zarankiewicz-bound = "real" } }
+draw    = { keys = ["layout", "positions", "root", "orientation"], reads = ["kind", "vertices", "edges", "witness"] }
+limits  = {}
+uses    = []
+order_example = { kind = "clique", graph = "{A-B, B-C, C-A}" }
+
+[objects.Extremal.forms]
+clique = "graph"
+independent = "graph"
+max-cut = "graph"
+forbidden = "graph, subgraph"
+
+[objects.Extremal.choices]
+layout = ["circle", "grid", "tree", "spring", "bipartite", "planar", "polygon", "line"]
+orientation = ["down", "right", "up", "left"]
+
+[objects.Tournament]
+module  = "tournament"
+meaning = "Giải đấu vòng tròn: điểm số, đường đi, chu trình qua mọi đội"
+input   = ["edges", "scores", "graph", "vertices"]
+solve   = { keys = [], fields = { scores = "list<int>", is-valid-scores = "bool", kings = "list<text>", cyclic-triples = "int", max-cyclic-triples = "int", path = "list<text>", circuit = "list<text>" } }
+draw    = { keys = ["layout", "positions", "root", "orientation"], reads = ["is-valid-scores", "path", "kings"] }
+limits  = {}
+uses    = []
+order_example = { edges = "{A-B, B-C, C-A}" }
+
+[objects.Tournament.forms]
+edges = "edges ; vertices"
+scores = "scores"
+graph = "graph"
+
+[objects.Tournament.choices]
 layout = ["circle", "grid", "tree", "spring", "bipartite", "planar", "polygon", "line"]
 orientation = ["down", "right", "up", "left"]
 
