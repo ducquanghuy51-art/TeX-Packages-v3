@@ -215,6 +215,7 @@ Lệnh: `\ProbSolveTree`, `\ProbDrawTree`.
 - `reverse-of`: Cây hai tầng cần đảo thứ tự hai tầng; ví dụ `reverse-of=T`
 - `orientation`: Hướng mọc của cây (một trong `right`, `down`); ví dụ `orientation=right`
 - `layout`: Kiểu nét nối trong cây (một trong `straight`, `orthogonal`, `curved`); ví dụ `layout=straight`
+- `show-values`: Có ghi số lên hình hay không; ví dụ `show-values=true`
 - `highlight`: Phần được làm nổi: tên các mặt của khối, hoặc điều kiện của biến cố; ví dụ `highlight={SAB, ABCD}`
 
 Kết quả: `prob`, `complement`, `numerator`, `denominator`, `posterior`, `branch-names`, `branch-probs`, `child-parents`, `child-names`, `child-probs`, `node-probs`, `leaf-probs`, `joint-probs`, `cond-probs`, `steps`.
@@ -237,6 +238,7 @@ Lệnh: `\ProbSolveTable`, `\ProbDrawTable`.
 - `col-labels`: Nhãn hiển thị của các cột; ví dụ `col-labels={Đạt, Trượt}`
 - `first`: Chiều phân nhánh đầu tiên khi chuyển bảng thành cây (một trong `row`, `col`); ví dụ `first=row`
 - `probabilities`: Các xác suất đã cho: tên hoặc giá trị kèm xác suất, hoặc bảng các hàng cách nhau bởi dấu chấm phẩy; ví dụ `probabilities={0.1, 0.2; 0.3, 0.4}`
+- `show-values`: Có ghi số lên hình hay không; ví dụ `show-values=true`
 
 Kết quả: `nrows` số hàng; `ncols` số cột; `total` tổng của cả bảng; `independent` hai chiều có độc lập không; `row-sums` tổng từng hàng; `col-sums` tổng từng cột; `cells` các ô, đọc theo hàng; `branch-names` tên nhánh khi chuyển bảng thành cây; `branch-probs` xác suất nhánh khi chuyển bảng thành cây; `joint-probs` các ô chia cho tổng, đọc theo hàng; `cond-probs` xác suất có điều kiện theo chiều ghi ở first.
 
@@ -267,6 +269,7 @@ Lệnh: `\ProbSolveDistribution`, `\ProbDrawDistribution`.
 - `draws`: Số vật lấy ra từ hộp hoặc từ tổng thể; ví dụ `draws=5`
 - `lower`: Cận dưới; ví dụ `lower=1`
 - `upper`: Cận trên; ví dụ `upper=4`
+- `show-values`: Có ghi số lên hình hay không; ví dụ `show-values=true`
 - `highlight`: Phần được làm nổi: tên các mặt của khối, hoặc điều kiện của biến cố; ví dụ `highlight={SAB, ABCD}`
 
 Kết quả: `support`, `pmf`, `cdf`, `mass`, `tail`, `mean`, `variance`, `median`, `mode`, `pmf-at`, `cdf-at`, `sf-at`, `query-prob`, `mean-square`, `sd`.
@@ -296,6 +299,7 @@ Lệnh: `\ProbSolveRV`, `\ProbDrawRV`.
 - `linear`: Biến đổi aX + b, viết 2X + 1 hoặc hai số 2, 1; ví dụ `linear={2X + 1}`
 - `copies`: Số bản sao độc lập được cộng lại; ví dụ `copies=2`
 - `summands`: Tên các biến ngẫu nhiên độc lập được cộng lại; ví dụ `summands={X, Y}`
+- `show-values`: Có ghi số lên hình hay không; ví dụ `show-values=true`
 - `highlight`: Phần được làm nổi: tên các mặt của khối, hoặc điều kiện của biến cố; ví dụ `highlight={SAB, ABCD}`
 
 Kết quả: `n`, `x`, `p`, `cdf`, `mean`, `mean-square`, `variance`, `sd`, `median`, `modes`, `pmf-at`, `cdf-at`, `sf-at`, `query-prob`, `markov-bound`, `chebyshev-bound`.

@@ -31,11 +31,12 @@
 % \end{function}
 %
 % \begin{function}[EXP]{\tc_chart_num:n, \tc_chart_math:nnn,
-%   \tc_chart_colour:n}
+%   \tc_chart_if_long:nnnTF, \tc_chart_colour:n}
 %   \begin{syntax}
 %     \cs{tc_chart_num:n} \Arg{number}
 %   \end{syntax}
-%   A short decimal, the formula of a tree, and the colour of a row.
+%   A short decimal, the formula of a tree, whether a fraction is too long
+%   for a drawing, and the colour of a row.
 %   Expandable.
 % \end{function}
 %
@@ -173,7 +174,22 @@
       { \tl_set:Ne #2 { $ \tc_chart_math:nnn #1 $ } }
   }
 \cs_generate_variant:Nn \tc_chart_value:nN { e }
+% A fraction with a long denominator is a decimal here: a drawing has no
+% room for it.
+\prg_new_conditional:Npnn \tc_chart_if_long:nnn #1#2#3 { p , TF }
+  {
+    \bool_lazy_and:nnTF
+      { \str_if_eq_p:nn {#1} { n } }
+      { \int_compare_p:nNn { \str_count:n {#3} } > { 4 } }
+      { \prg_return_true: } { \prg_return_false: }
+  }
 \cs_new:Npn \tc_chart_math:nnn #1#2#3
+  {
+    \tc_chart_if_long:nnnTF {#1} {#2} {#3}
+      { \tc_chart_num:e { \tc_x_fp:n { {#1} {#2} {#3} } } }
+      { \@@_chart_math:nnn {#1} {#2} {#3} }
+  }
+\cs_new:Npn \@@_chart_math:nnn #1#2#3
   {
     \bool_lazy_and:nnTF
       { \str_if_eq_p:nn {#1} { n } }

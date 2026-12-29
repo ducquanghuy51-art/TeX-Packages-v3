@@ -113,6 +113,7 @@
     \seq_map_indexed_inline:Nn \l_@@_dd_hit_seq { \@@_dd_bar:nn {##1} {##2} }
     \tc_draw_axes_chart:n { xy }
     \@@_dd_names:
+    \@@_dd_room:
     \seq_map_indexed_inline:Nn \l_@@_dc_p_seq
       {
         \tc_chart_over:een { \@@_dd_x:n {##1} }
@@ -122,6 +123,24 @@
     \tc_draw_end:
   }
 \cs_generate_variant:Nn \tc_chart_over:nnn { een }
+% Many bars leave no room for decimals over them: the axis is enough
+% there, but |show-values| still prints them.
+\cs_new_protected:Npn \@@_dd_room:
+  {
+    \tc_key_if_given:nF { show-values }
+      {
+        \int_compare:nNnT { \seq_count:N \l_@@_dc_p_seq } > { 6 }
+          {
+            \seq_map_inline:Nn \l_@@_dc_p_seq
+              {
+                \bool_lazy_or:nnT
+                  { \str_if_eq_p:ee { \use_i:nnn ##1 } { x } }
+                  { \tc_chart_if_long_p:nnn ##1 }
+                  { \bool_set_false:N \l_tc_chart_values_bool }
+              }
+          }
+      }
+  }
 \cs_new_protected:Npn \@@_dd_bar:nn #1#2
   {
     \tl_set:Nn \l_@@_dr_tl { bar }

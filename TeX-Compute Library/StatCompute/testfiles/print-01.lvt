@@ -1,0 +1,23 @@
+% Rounded numbers inside a list.
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\ExplSyntaxOff
+\usepackage{faststat}
+\newsavebox\PrintLeft
+\newsavebox\PrintRight
+\newcommand\SameWidth[2]{%
+  \sbox\PrintLeft{$#1$}\sbox\PrintRight{$#2$}%
+  \TYPE{\ifdim\wd\PrintLeft=\wd\PrintRight same\else
+    \the\wd\PrintLeft\space\the\wd\PrintRight\fi}}
+\begin{document}
+\sbox0{$x$}
+\START
+\TEST{Rounded lists}{
+  \StatSolveDataset{id=d, data={1/3, 2, 7/2, 5}}
+  \SameWidth{\StatPrint{from=d.values, decimals=2}}{0{,}33; 2; 3{,}5; 5}
+  \SameWidth{\StatPrint{from=d.values, decimals=2, locale=en}}{0.33, 2, 3.5, 5}
+  \SameWidth{\StatPrint{from=d.values}}{1/3, 2, 7/2, 5}
+}
+\END
