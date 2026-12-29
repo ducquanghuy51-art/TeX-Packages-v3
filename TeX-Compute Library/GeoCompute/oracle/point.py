@@ -95,8 +95,10 @@ def _harmonic(k):
 
 def _similarity(k):
     (c, r), (d, s) = map(_ring, k["_circles"])
-    if abs(c - d) < 1e-9:
-        raise Fail("no-solution")
+    if abs(c - d) < 1e-9:  # chung tâm: tâm ấy là tâm vị tự, trừ khi hai đường tròn trùng nhau
+        if r == s and k.get("side") != "internal":
+            raise Fail("no-solution")
+        return c
     side = -1 if k.get("side") == "internal" else 1  # nối hai đầu bán kính cùng hướng, hoặc ngược hướng
     up = 1j * (d - c) / abs(d - c)
     return g.cut(c, d, c + r * up, d + side * s * up)
