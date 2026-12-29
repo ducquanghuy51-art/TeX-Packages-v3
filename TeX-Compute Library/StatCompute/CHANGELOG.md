@@ -4,6 +4,7 @@
 
 ### Chuẩn lệnh mới (design-001)
 - `Bivariate` là mẫu hai biến, tương quan và hồi quy; trước đây phần này nằm trong `Contingency`. `Contingency` chỉ còn bảng tần số hai chiều.
+- Bỏ `RV`: biến ngẫu nhiên và phân phối nay ở `fastprob` (`\ProbSolveRV`, `\ProbSolveDistribution`).
 - `Series` là đối tượng mới: số liệu theo thời gian hoặc theo nhãn.
 - `Dataset` có 8 kiểu nhập (mẫu thô, bảng tần số, tần số tương đối, tích lũy, dãy cách đều, bảng, từ mẫu khác, từ mẫu ghép nhóm) và 15 phép `op`.
 - `Grouped` có 8 kiểu nhập, thêm `mode` là mốt nội suy trong nhóm chứa mốt.
@@ -16,7 +17,6 @@
 - `Dataset`: `\StatDefineDataset`, `\StatSolveDataset`, `\StatDrawDataset`.
 - `Grouped`: `\StatDefineGrouped`, `\StatSolveGrouped`, `\StatDrawGrouped`.
 - `Contingency`: `\StatDefineContingency`, `\StatSolveContingency`, `\StatDrawContingency`.
-- `RV`: `\StatDefineRV`, `\StatSolveRV`, `\StatDrawRV`.
 
 ### Sửa đổi (plan-014 C-B4)
 - Bốn lệnh vẽ đọc dữ liệu của đối tượng; trước đây mỗi lệnh in một hình cố định.

@@ -1,4 +1,4 @@
-# faststat: Thống kê mô tả, dữ liệu ghép nhóm, hồi quy, bảng hai chiều, dãy số liệu và biến ngẫu nhiên
+# faststat: Thống kê mô tả, dữ liệu ghép nhóm, hồi quy, bảng hai chiều và dãy số liệu
 
 Tệp này đủ để dùng gói `faststat`. Không cần đọc tệp nào khác trong kho.
 
@@ -39,7 +39,6 @@ Biên dịch bằng `lualatex`. Tệp `.sty` lấy ở https://ducquanghuy51-art
 - **Bivariate**: Mẫu hai biến: hiệp phương sai, hệ số tương quan, đường hồi quy, giá trị dự báo, phần dư và biểu đồ phân tán.
 - **Contingency**: Bảng tần số hai chiều: tổng hàng, tổng cột, tần số kỳ vọng, tỉ lệ theo hàng, theo cột và khi bình phương.
 - **Series**: Số liệu theo thời gian hoặc theo nhãn, một hay nhiều dãy: mức tăng, tốc độ tăng, trung bình; hình đường, cột, cột chồng và bảng.
-- **RV**: Phân phối nhị thức với xác suất dạng số thập phân.
 
 ## 4. Từng đối tượng
 
@@ -252,25 +251,4 @@ Ví dụ: So sánh hai dãy
 \StatSolveSeries{id=b, columns={28, 36, 33}, labels={T1, T2, T3}, row-labels={Lớp 11}}
 \StatSolveSeries{id=u, series=a, op=append, with=b}
 \begin{center}\StatDrawSeries{id=u, view=bars}\qquad\StatDrawSeries{id=u, view=stacked}\end{center}
-```
-
-### RV: Biến ngẫu nhiên rời rạc: phân phối nhị thức hoặc bảng phân phối
-
-Lệnh: `\StatSolveRV`, `\StatDrawRV`.
-
-- `kind` **bắt buộc**: phân phối nhị thức (binomial) hoặc bảng phân phối (discrete) (một trong `binomial`, `discrete`); ví dụ `kind=binomial`
-- `x-vals`: các giá trị của biến; với kind=binomial là hai mốc a, b để tính P(a ≤ X ≤ b); ví dụ `x-vals={0, 1, 2}`
-- `y-vals`: xác suất tương ứng, dùng với kind=discrete; ví dụ `y-vals={0.2, 0.5, 0.3}`
-- `n`: số phép thử; ví dụ `n=10`
-- `prob`: Xác suất thành công dạng số thực; ví dụ `prob=0.35`
-
-Kết quả: `mean` kỳ vọng; `variance` phương sai; `sd` độ lệch chuẩn; `cdf` xác suất tích lũy; `query-prob` xác suất biến nằm giữa hai mốc ở x-vals.
-
-Ví dụ: Phân phối nhị thức 10 lần thử
-
-```latex
-\StatSolveRV{id=r, kind=binomial, n=10, prob=0.35}
-$\mu = \StatPrint{from=r.mean, decimals=1}$, $\sigma \approx \StatPrint{from=r.sd, decimals=2}$
-
-\begin{center}\StatDrawRV{id=r}\end{center}
 ```

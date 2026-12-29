@@ -17,7 +17,6 @@
 \DocInput{faststat-bivariate.dtx}
 \DocInput{faststat-contingency.dtx}
 \DocInput{faststat-series.dtx}
-\DocInput{faststat-rv.dtx}
 \DocInput{faststat-api.dtx}
 \DocInput{faststat-draw.dtx}
 \DocInput{faststat-draw-common.dtx}
@@ -26,7 +25,6 @@
 \DocInput{faststat-draw-bivariate.dtx}
 \DocInput{faststat-draw-contingency.dtx}
 \DocInput{faststat-draw-series.dtx}
-\DocInput{faststat-draw-rv.dtx}
 \end{document}
 %</driver>
 % \fi
@@ -38,7 +36,7 @@
 %
 % \begin{documentation}
 %
-% Thống kê mô tả, dữ liệu ghép nhóm, hồi quy, bảng hai chiều, dãy số liệu và biến ngẫu nhiên
+% Thống kê mô tả, dữ liệu ghép nhóm, hồi quy, bảng hai chiều và dãy số liệu
 %
 % \section{Commands}
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{4.0cm}@{}}
@@ -62,9 +60,6 @@
 % \cs{StatDefineSeries} & N2 & id!, values, labels, columns, row-labels, series, op, with, locale, on-error, preset \\
 % \cs{StatSolveSeries} & N3 & id!, values, labels, columns, row-labels, series, op, with, limit, locale, on-error, preset \\
 % \cs{StatDrawSeries} & N5 & id, values, labels, columns, row-labels, series, op, with, view, show-values, theme, style, locale, on-error, preset \\
-% \cs{StatDefineRV} & N2 & id!, kind!, x-vals, y-vals, n, prob, locale, on-error, preset \\
-% \cs{StatSolveRV} & N3 & id!, kind, x-vals, y-vals, n, prob, limit, locale, on-error, preset \\
-% \cs{StatDrawRV} & N5 & id!, theme, style, locale, on-error, preset \\
 % \end{tabular}}\par\medskip
 %
 % \section{Keys}
@@ -97,7 +92,6 @@
 % given & text &  & Biến cố điều kiện \\
 % grouped & text &  & Mẫu ghép nhóm nguồn đã giải (Grouped) \\
 % id & id &  & Tên đối tượng \\
-% kind & choice &  & Loại; mỗi đối tượng có danh sách riêng \\
 % labels & text &  & Nhãn các điểm: true, false, hoặc danh sách chữ \\
 % limit & int &  & Nâng giới hạn đầu vào có chủ ý (theo đối tượng) \\
 % linear & text &  & Biến đổi aX + b, viết 2X + 1 hoặc hai số 2, 1 \\
@@ -111,15 +105,14 @@
 % outlier-threshold & text &  & Hệ số của khoảng tứ phân vị (1.5) hoặc ngưỡng z (3) của giá trị ngoại lệ \\
 % pick & choice &  & Chọn theo giá trị hay theo tần số \\
 % preset & text &  & Tên bộ thiết lập khóa đặt trước \\
-% prob & real &  & Xác suất thành công dạng số thực \\
 % quantile-method & choice &  & Cách tính tứ phân vị: sách giáo khoa, hoặc nội suy có hay không kể hai đầu \\
 % relative & bool &  & Số đã cho là tần số tương đối \\
+% relative-freqs & list<text> &  & Tần số tương đối của từng nhóm \\
+% relative-table & list<text> &  & Bảng tần số tương đối, mỗi mục là giá trị: tần số tương đối \\
 % \end{tabular}}\par\medskip
 %
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
 % Key & Type & Default & Meaning \\
-% relative-freqs & list<text> &  & Tần số tương đối của từng nhóm \\
-% relative-table & list<text> &  & Bảng tần số tương đối, mỗi mục là giá trị: tần số tương đối \\
 % round-to & text &  & Làm tròn tới bội của số này \\
 % row-labels & list<text> &  & Nhãn hiển thị của các hàng \\
 % series & text &  & Dãy số liệu nguồn đã giải (Series) \\
@@ -138,12 +131,12 @@
 % view & choice &  & Kiểu hình hoặc bảng; mỗi đối tượng có danh sách riêng \\
 % weights & list<real> &  & Trọng số hoặc tần số tương ứng với mẫu \\
 % where & text &  & Điều kiện của x, hoặc vị trí cần lấy như 2..5 \\
+% width & text &  & Độ rộng của mỗi nhóm \\
+% with & text &  & Đối tượng, số liệu hoặc nhãn dùng cùng phép toán op \\
 % \end{tabular}}\par\medskip
 %
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
 % Key & Type & Default & Meaning \\
-% width & text &  & Độ rộng của mỗi nhóm \\
-% with & text &  & Đối tượng, số liệu hoặc nhãn dùng cùng phép toán op \\
 % x-data & text &  & Mẫu số liệu cho biến x (Dataset) \\
 % x-map & text &  & Phép biến đổi của x \\
 % x-vals & list<real> &  & Danh sách giá trị biến x \\
@@ -293,16 +286,6 @@
 % average-growth-rate & list<real> & \cs{StatSolveSeries} \\
 % \end{tabular}}
 %
-% \subsection*{RV}
-% {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
-% Field & Type & Written by \\
-% mean & real & \cs{StatSolveRV} \\
-% variance & real & \cs{StatSolveRV} \\
-% sd & real & \cs{StatSolveRV} \\
-% cdf & list<real> & \cs{StatSolveRV} \\
-% query-prob & real & \cs{StatSolveRV} \\
-% \end{tabular}}
-%
 % \section{Messages}
 % \begin{tabular}{ll}
 % Message & Description \\
@@ -324,7 +307,7 @@
 %<@@=faststat>
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesExplPackage{faststat}{@DATE@}{@VERSION@}
-  {Thống kê mô tả, dữ liệu ghép nhóm, hồi quy, bảng hai chiều, dãy số liệu và biến ngẫu nhiên}
+  {Thống kê mô tả, dữ liệu ghép nhóm, hồi quy, bảng hai chiều và dãy số liệu}
 \keys_define:nn { faststat }
   { draw .bool_gset:N = \g_@@_draw_bool }
 \ProcessKeyOptions [ faststat ]
@@ -342,7 +325,6 @@
 \file_input:n { faststat-bivariate.code.tex }
 \file_input:n { faststat-contingency.code.tex }
 \file_input:n { faststat-series.code.tex }
-\file_input:n { faststat-rv.code.tex }
 \file_input:n { faststat-api.code.tex }
 \bool_if:NT \g_@@_draw_bool
   { \file_input:n { faststat-draw.code.tex } }

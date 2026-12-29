@@ -5,7 +5,7 @@
 \StatSetup{on-error=warning, locale=vi}
 
 \begin{document}
-\AuditHeader{08 · StatCompute (\texttt{faststat}, prefix \texttt{Stat})}{Kiểm tra đủ 6 đối tượng (\texttt{Dataset}, \texttt{Grouped}, \texttt{Bivariate}, \texttt{Contingency}, \texttt{Series}, \texttt{RV}), 8 lệnh chung và 6 lệnh vẽ.}
+\AuditHeader{08 · StatCompute (\texttt{faststat}, prefix \texttt{Stat})}{Kiểm tra đủ 5 đối tượng (\texttt{Dataset}, \texttt{Grouped}, \texttt{Bivariate}, \texttt{Contingency}, \texttt{Series}), 8 lệnh chung và 5 lệnh vẽ.}
 
 \StatDefineDataset{id=ds1, data={12, 15, 15, 18, 20, 20, 22, 24, 25, 28, 30, 95}}
 \StatSolveDataset{id=ds1}
@@ -31,10 +31,6 @@
 \StatSolveSeries{id=sr2, columns={3, 5, 8; 4, 6, 6}, labels={A, B, C}, row-labels={Lớp 1, Lớp 2}}
 \StatSolveSeries{id=sr3, values={3, -5, 8}, labels={T1, T2, T3}}
 
-\StatDefineRV{id=srv1, kind=binomial, n=10, prob=0.35}
-\StatSolveRV{id=srv1}
-\StatSolveRV{id=srv2, kind=binomial, n=6, prob=0.8}
-\StatSolveRV{id=srv3, kind=binomial, n=12, prob=0.5}
 
 \StatGet{from=ds1.mean, into=\dmean}
 \StatShow{id=ds1}
@@ -54,8 +50,6 @@
 \AuditCheck{faststat}{Contingency}{2x2}{total}{\StatPrint{from=tb1.total}}{\StatVal{tb1.total}}{100}
 \AuditCheck{faststat}{Contingency}{2x2}{row-totals}{\StatPrint{from=tb1.row-totals}}{\StatVal{tb1.row-totals}}{CONTAINS:30}
 \AuditCheck{faststat}{Series}{4 năm}{growth}{\StatPrint{from=sr1.growth}}{\StatVal{sr1.growth}}{CONTAINS:-15}
-\AuditCheck{faststat}{RV}{binom(10,0.35)}{mean}{\StatPrint{from=srv1.mean}}{\StatVal{srv1.mean}}{3.5}
-\AuditCheck{faststat}{RV}{binom(10,0.35)}{variance}{\StatPrint{from=srv1.variance}}{\StatVal{srv1.variance}}{2.275}
 \AuditTableEnd
 
 \begin{StatScope}[decimals=2, locale=en]
@@ -94,10 +88,5 @@
   {Một dãy theo năm}{\StatDrawSeries{id=sr1}}
   {Hai dãy, cột chồng}{\StatDrawSeries{id=sr2, view=stacked}}
   {Dãy có số âm, cột}{\StatDrawSeries{id=sr3, view=bars}}
-
-\AuditDrawTriplet{StatDrawRV}
-  {Binomial(10, 0.35)}{\StatDrawRV{id=srv1}}
-  {Binomial(6, 0.8)}{\StatDrawRV{id=srv2}}
-  {Binomial(12, 0.5)}{\StatDrawRV{id=srv3}}
 
 \end{document}

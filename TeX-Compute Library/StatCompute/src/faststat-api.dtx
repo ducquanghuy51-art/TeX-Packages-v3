@@ -501,41 +501,6 @@
   { op, view, values, labels, columns, row-labels, series, with }
 \tc_command_own:nn { StatDrawSeries }
   { op, view, values, labels, columns, row-labels, series, with }
-\tc_object_declare:nnn { RV } { mean, variance, sd, cdf, query-prob } { mean }
-\tc_command_new:nnn { StatDefineRV }
-  {
-    id!, kind!, x-vals, y-vals, n, prob, locale,
-    on-error, preset
-   }
-  {
-    \tc_object_begin:nnnn { RV } { define }
-      { StatDefineRV } { kind, x-vals, y-vals, n, prob }
-    \faststat_rv_define:
-    \tc_object_commit:
-  }
-\tc_command_new:nnn { StatSolveRV }
-  {
-    id!, kind, x-vals, y-vals, n, prob, limit, locale,
-    on-error, preset
-   }
-  {
-    \tc_object_begin:nnnn { RV } { solve }
-      { StatSolveRV } { kind, x-vals, y-vals, n, prob }
-    \tc_object_if_input:T
-      {
-        \tc_object_require:n { kind }
-        \tc_object_if_ok:T { \faststat_rv_define: }
-      }
-    \tc_object_if_ok:T { \faststat_rv_solve: }
-    \tc_object_commit:
-  }
-\tc_command_new:nnn { StatDrawRV }
-  { id! , theme , style , locale , on-error , preset }
-  {
-    \tc_object_begin:nnnn { RV } { draw } { StatDrawRV } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \faststat_rv_draw: } }
-    \tc_object_commit:
-  }
 %</code>
 %    \end{macrocode}
 % \end{implementation}

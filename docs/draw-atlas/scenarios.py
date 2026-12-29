@@ -426,8 +426,6 @@ SC["faststat", "Stat", "Series"] = [
     ("Cột của một dãy", "values={3, 5, 8}, labels={A, B, C}", [B(3, 5, 8), T("A"), AX], "view = bars"),
     ("Cột chồng của hai dãy", "columns={3, 5, 8; 4, 6, 2}, labels={A, B, C}", [P(.7, 3), P(.7, 7), P(1.7, 5), P(1.7, 11), P(2.7, 8), P(2.7, 10), AX], "view = stacked"),
     ("Bảng của hai dãy", "columns={3, 5, 8; 4, 6, 2}, labels={A, B, C}, row-labels={Nam, Lan}", [N(3, 5, 8, 4, 6, 2), T("Lan")], "view = table")]
-SC["faststat", "Stat", "RV"] = [
-    (f"Nhị thức n={n}, p={p}", f"kind=binomial, n={n}, prob={p}", [B(*binom(n, p)), AX]) for n, p in [(10, .35), (6, .8), (12, .5), (4, .1)]]
 # ---------------------------------------------------------------- TrigCompute
 SC["fasttrig", "Trig", "Angle"] = [
     (cap, f"angle={{{a}}}, unit={u}", [C(0, 0, 1), P(cos(r), sin(r), "M"), S((0, 0), (cos(r), sin(r))), AX]) for cap, a, u, r in [
