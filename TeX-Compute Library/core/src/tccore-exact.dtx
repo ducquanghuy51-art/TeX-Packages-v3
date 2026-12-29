@@ -87,10 +87,25 @@
 % The four operations on trees. The arguments may be code that expands to
 % a tree.
 \bool_new:N \l_tc_x_decimal_bool
-\cs_new:Npn \tc_x_add:nn #1#2 { \exp_args:Nee \tc_tree_add:nn {#1} {#2} }
-\cs_new:Npn \tc_x_sub:nn #1#2 { \exp_args:Nee \tc_tree_sub:nn {#1} {#2} }
-\cs_new:Npn \tc_x_mul:nn #1#2 { \exp_args:Nee \tc_tree_mul:nn {#1} {#2} }
-\cs_new:Npn \tc_x_div:nn #1#2 { \exp_args:Nee \tc_tree_div:nn {#1} {#2} }
+\cs_new:Npn \tc_x_add:nn #1#2
+  { \exp_args:Nee \@@_x_two:nnnN {#1} {#2} { + } \tc_tree_add:nn }
+\cs_new:Npn \tc_x_sub:nn #1#2
+  { \exp_args:Nee \@@_x_two:nnnN {#1} {#2} { - } \tc_tree_sub:nn }
+\cs_new:Npn \tc_x_mul:nn #1#2
+  { \exp_args:Nee \@@_x_two:nnnN {#1} {#2} { * } \tc_tree_mul:nn }
+\cs_new:Npn \tc_x_div:nn #1#2
+  { \exp_args:Nee \@@_x_two:nnnN {#1} {#2} { / } \tc_tree_div:nn }
+% With a decimal on one side the result is a decimal.
+\cs_new:Npn \@@_x_two:nnnN #1#2#3#4
+  {
+    \bool_lazy_or:nnTF
+      { \str_if_eq_p:ee { \tl_head:n {#1} } { x } }
+      { \str_if_eq_p:ee { \tl_head:n {#2} } { x } }
+      {
+        {x} { \fp_eval:n { ( \tc_x_fp:n {#1} ) #3 ( \tc_x_fp:n {#2} ) } } { }
+      }
+      { #4 {#1} {#2} }
+  }
 \cs_new:Npn \tc_x_int:n #1 { {n} { \int_eval:n {#1} } { 1 } }
 \cs_new:Npn \tc_x_rat:nn #1#2
   { {n} \exp_args:Nee \tc_rat_norm:nn {#1} {#2} }
@@ -224,7 +239,11 @@
 \cs_new_protected:Npn \tc_x_read_number:nnN #1#2#3
   {
     \tc_x_read:nN {#1} #3
-    \str_if_eq:eeT { \tl_head:N #3 } { t } { \tc_object_bad:nn {#1} {#2} }
+    \str_if_eq:eeT { \tl_head:N #3 } { t }
+      {
+        \tc_object_bad:nn {#1} {#2}
+        \tl_set:Nn #3 { {n} { 0 } { 1 } }
+      }
   }
 \cs_generate_variant:Nn \tc_x_read_number:nnN { V , e }
 % The number of the key |#1|, or |#2| without it. A level or a threshold

@@ -85,6 +85,14 @@
 %   Puts every input key that was written in the buffer. Not expandable.
 % \end{function}
 %
+% \begin{function}{\tc_object_if_given:nTF}
+%   \begin{syntax}
+%     \cs{tc_object_if_given:nTF} \Arg{key} \Arg{true} \Arg{false}
+%   \end{syntax}
+%   Tests if the object has this input key, whether it was written in this
+%   command or in the Define command before it. Not expandable.
+% \end{function}
+%
 % \begin{function}{\tc_object_extra:nn}
 %   \begin{syntax}
 %     \cs{tc_object_extra:nn} \Arg{id} \Arg{keyval list of fields}
@@ -361,6 +369,11 @@
             \prop_put:NnV \l_@@_obj_buf_prop {##1} \l_@@_obj_tmp_tl
           }
       }
+  }
+\prg_new_protected_conditional:Npnn \tc_object_if_given:n #1 { T , F , TF }
+  {
+    \prop_if_in:NnTF \l_@@_obj_buf_prop {#1}
+      { \prg_return_true: } { \prg_return_false: }
   }
 % Another object to be stored if this transaction succeeds.
 \cs_new_protected:Npn \tc_object_extra:nn #1#2
