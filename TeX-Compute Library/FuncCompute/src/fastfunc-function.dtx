@@ -109,14 +109,6 @@
     \seq_clear:N \l_@@_fn_seq
     \clist_map_inline:Nn \l_@@_fn_text_tl { \@@_fn_piece:n {##1} }
     \seq_set_eq:NN \l_@@_fun_seq \l_@@_fn_seq
-    \seq_sort:Nn \l_@@_fun_seq
-      {
-        \use:e
-          {
-            \exp_not:N \@@_part_order:nnnn
-              \@@_part_key:nnnnnn ##1 \@@_part_key:nnnnnn ##2
-          }
-      }
   }
 \cs_new_protected:Npn \@@_fn_piece:n #1
   {
@@ -288,8 +280,20 @@
 % \subsection{The study}
 %
 %    \begin{macrocode}
+\cs_new_protected:Npn \@@_fn_sort:
+  {
+    \seq_sort:Nn \l_@@_fun_seq
+      {
+        \use:e
+          {
+            \exp_not:N \@@_part_order:nnnn
+              \@@_part_key:nnnnnn ##1 \@@_part_key:nnnnnn ##2
+          }
+      }
+  }
 \cs_new_protected:Npn \@@_study:
   {
+    \@@_fn_sort:
     \@@_period:
     \bool_if:NT \l_@@_given_bool
       {
@@ -389,10 +393,20 @@
     \@@_fn_store_traits:
     \@@_fn_values:
   }
+\cs_new:Npn \@@_fn_simple:nnnnnn #1#2#3#4#5#6 { \exp_not:n {#2} }
 \cs_new_protected:Npn \@@_fn_put_expr:nn #1#2
   {
     \tl_clear:N \l_@@_fn_text_tl
-    \seq_map_inline:Nn \l_@@_fun_seq { \@@_fn_put_expr:nnnnnnn {#2} ##1 }
+    \seq_clear:N \l_@@_fn_seq
+    \seq_map_inline:Nn \l_@@_fun_seq
+      { \seq_put_right:Ne \l_@@_fn_seq { \@@_fn_simple:nnnnnn ##1 } }
+    \seq_remove_duplicates:N \l_@@_fn_seq
+    \seq_map_inline:Nn \l_@@_fun_seq
+      {
+        \@@_fn_put_expr:nnnnnnn {#2} ##1
+        \int_compare:nNnT { \seq_count:N \l_@@_fn_seq } = { 1 }
+          { \seq_map_break: }
+      }
     \tc_object_put:nV {#1} \l_@@_fn_text_tl
   }
 \cs_new_protected:Npn \@@_fn_put_expr:nnnnnnn #1#2#3#4#5#6#7
@@ -404,7 +418,7 @@
         \int_if_zero:nTF {#1}
           { \@@_shown:n {#3} }
           { \@@_shown:e { \@@_slope_of:n {#3} } }
-        \int_compare:nNnT { \seq_count:N \l_@@_fun_seq } > { 1 }
+        \int_compare:nNnT { \seq_count:N \l_@@_fn_seq } > { 1 }
           {
             \c_space_tl : \c_space_tl
             \int_if_zero:nTF {#1}
