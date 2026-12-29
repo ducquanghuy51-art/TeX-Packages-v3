@@ -11,7 +11,7 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | fastfunc | xong, đã duyệt và gộp vào main |
 | faststat | xong, đã duyệt và gộp vào main |
 | fastprob | xong, đã duyệt và gộp vào main |
-| fastgraph | đang viết 13 đối tượng: xong Farey, đang kiểm tra |
+| fastgraph | đang viết 13 đối tượng: xong Farey; Lattice đang kiểm tra |
 | fastlinalg | chưa bắt đầu |
 | fastseq | chưa bắt đầu |
 | fastset | chưa bắt đầu |
@@ -295,7 +295,7 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | Nhóm | Đã có | Chưa có |
 | :--- | :--- | :--- |
 | Kiểu nhập (0/1) | không | `polygon` |
-| Trường kết quả (3/8) | `area`, `interior`, `boundary` | `interior-points`, `ehrhart`, `boundary-points`, `minkowski`, `minkowski-point` |
+| Trường kết quả (8/8) | `area`, `interior`, `boundary`, `interior-points`, `ehrhart`, `boundary-points`, `minkowski`, `minkowski-point` | không |
 
 ## `Graph…Farey`
 

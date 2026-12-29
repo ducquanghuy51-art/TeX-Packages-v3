@@ -37,7 +37,7 @@ Biên dịch bằng `lualatex`. Tệp `.sty` lấy ở https://ducquanghuy51-art
 - **Graph**: Đồ thị gồm đỉnh và cạnh: bậc, số thành phần liên thông, thứ tự duyệt, và hình vẽ tự xếp chỗ các đỉnh.
 - **Path**: Đường đi ngắn nhất giữa hai đỉnh, kèm luồng cực đại; đường tìm được tô nổi trên hình.
 - **Tree**: Cây khung nhỏ nhất, chu trình Euler, Hamilton và số màu của đồ thị.
-- **Lattice**: Điểm nguyên trong mặt phẳng: bao lồi, diện tích, số điểm trong và trên biên (định lý Pick).
+- **Lattice**: Đa giác có đỉnh nguyên: diện tích, điểm nguyên bên trong và trên biên (định lý Pick), đa thức Ehrhart.
 - **Farey**: Dãy Farey, các tầng đầu của cây Stern–Brocot, và số tiền lớn nhất không trả được bằng hai hay nhiều loại đồng xu.
 
 ## 4. Từng đối tượng
@@ -103,19 +103,20 @@ Chi phí nhỏ nhất: $\GraphPrint{from=t.weight}$.
 \begin{center}\GraphDrawTree{id=t}\end{center}
 ```
 
-### Lattice: Đồ thị hình học/lưới: bao lồi, Pick, Farey, lát gạch
+### Lattice: Đa giác trên lưới nguyên: định lý Pick, đa thức Ehrhart, định lý Minkowski
 
 Lệnh: `\GraphSolveLattice`, `\GraphDrawLattice`.
 
-- `points`: các điểm có tọa độ nguyên; ví dụ `points={(0,0), (4,0), (4,3), (1,4), (0,2), (2,1)}`
+- `points` **bắt buộc**: các đỉnh có tọa độ nguyên, theo thứ tự nối; ví dụ `points={(0,0), (5,0), (5,4), (2,2), (0,4)}`
 
-Kết quả: `hull` các đỉnh của bao lồi; `area` diện tích bao lồi; `interior` số điểm nguyên nằm trong; `boundary` số điểm nguyên trên biên; `count` số đỉnh của bao lồi.
+Kết quả: `area` diện tích đa giác; `interior` số điểm nguyên nằm trong; `boundary` số điểm nguyên trên biên; `interior-points` các điểm nguyên nằm trong; undefined khi đa giác quá lớn; `boundary-points` các điểm nguyên trên biên; undefined khi có quá 200 điểm; `ehrhart` đa thức Ehrhart: số điểm nguyên của đa giác phóng to t lần; `minkowski` đa giác có thỏa giả thiết của định lý Minkowski không: lồi, đối xứng qua gốc tọa độ, diện tích lớn hơn 4; `minkowski-point` một điểm nguyên khác gốc tọa độ nằm trong, khi thỏa định lý Minkowski.
 
-Ví dụ: Bao lồi và định lý Pick
+Ví dụ: Định lý Pick
 
 ```latex
-\GraphSolveLattice{id=l, points={(0,0), (4,0), (4,3), (1,4), (0,2), (2,1)}}
-Diện tích bao lồi $\GraphPrint{from=l.area}$; trong hình có $\GraphPrint{from=l.interior}$ điểm nguyên, trên biên có $\GraphPrint{from=l.boundary}$.
+\GraphSolveLattice{id=l, points={(0,0), (5,0), (5,4), (2,2), (0,4)}}
+Có $I = \GraphPrint{from=l.interior}$ điểm trong, $B = \GraphPrint{from=l.boundary}$ điểm trên biên, nên
+$S = I + \frac{B}{2} - 1 = \GraphPrint{from=l.area}$.
 
 \begin{center}\GraphDrawLattice{id=l}\end{center}
 ```

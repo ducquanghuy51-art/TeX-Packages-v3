@@ -262,12 +262,12 @@ SC["fastgraph", "Graph", "Tree"] = [
     _mst("Trên K4, trọng số 6", "A-B:3 B-C:1 C-D:4 D-A:2 A-C:5 B-D:6", "B-C D-A A-B"),
     _mst("Hai tam giác nối cầu, trọng số 9", "A-B:1 B-C:2 C-A:3 C-D:4 D-E:2 E-C:5", "A-B B-C C-D D-E"),
     _mst("5 đỉnh, trọng số 15", "P-Q:9 P-R:4 Q-R:3 R-S:6 S-T:2 Q-T:8 R-T:7", "S-T Q-R P-R R-S")]
-def _lat(cap, pts, hull): return (cap, "points={" + ", ".join(f"({x},{y})" for x, y in pts) + "}", poly(*hull) + [P(*p) for p in pts if p not in hull])
+def _lat(cap, pts, dots): return (cap, "points={" + ", ".join(f"({x},{y})" for x, y in pts) + "}", poly(*pts) + [P(*p) for p in dots])
 SC["fastgraph", "Graph", "Lattice"] = [
-    _lat("Bao lồi 5 đỉnh, một điểm trong", [(0, 0), (4, 0), (4, 3), (1, 4), (0, 2), (2, 1)], [(0, 0), (4, 0), (4, 3), (1, 4), (0, 2)]),
-    _lat("Tam giác nguyên", [(0, 0), (5, 0), (3, 4)], [(0, 0), (5, 0), (3, 4)]),
-    _lat("Ngũ giác có tọa độ âm", [(-2, -1), (3, -1), (4, 2), (0, 3), (-3, 1)], [(-2, -1), (3, -1), (4, 2), (0, 3), (-3, 1)]),
-    _lat("Có điểm thẳng hàng và điểm trong", [(0, 0), (2, 0), (4, 0), (4, 4), (0, 4), (2, 2), (1, 3)], [(0, 0), (4, 0), (4, 4), (0, 4)])]
+    _lat("Ngũ giác lồi, 9 điểm trong", [(0, 0), (4, 0), (4, 3), (1, 4), (0, 2)], [(2, 1), (3, 3), (1, 3), (0, 1), (4, 2)]),
+    _lat("Tam giác nguyên", [(0, 0), (5, 0), (3, 4)], [(3, 3), (4, 2), (1, 1)]),
+    _lat("Ngũ giác có tọa độ âm", [(-2, -1), (3, -1), (4, 2), (0, 3), (-3, 1)], [(0, 0), (-2, 1), (0, 2)]),
+    _lat("Đa giác lõm", [(0, 0), (5, 0), (5, 4), (2, 2), (0, 4)], [(1, 2), (4, 3), (3, 0)])]
 # ---------------------------------------------------------------- LinAlgCompute
 SC["fastlinalg", "LP", "System"] = [
     ("Cắt nhau tại (1; -2)", "eq={3x + 2y = -1, x - 4y = 9}, vars={x, y}", [line(3, 2, -1), line(1, -4, 9), P(1, -2), AX]),

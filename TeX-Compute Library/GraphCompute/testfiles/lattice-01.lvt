@@ -1,14 +1,35 @@
+% T1: Lattice; messages raised here: bad-input
 \input{regression-test.tex}
 \documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
 \usepackage{fastgraph}
+\GraphSetup{ locale = en }
 \begin{document}
 \START
-\TEST{Lattice stub}{
-  \GraphSolveLattice{id=l1, points={(0,0), (2,0), (0,2)}}
-  \TYPE{\GraphVal{l1.hull}}
-  \TYPE{\GraphVal{l1.area}}
-  \TYPE{\GraphVal{l1.interior}}
-  \TYPE{\GraphVal{l1.boundary}}
-  \TYPE{\GraphVal{l1.count}}
+\TEST{lattice-fields}{
+  \GraphDefineLattice{ id = s1, points = {(0,0), (5,0), (5,4), (2,2), (0,4)} }
+  \GraphSolveLattice{ id = s1 }
+  \TYPE{area=\GraphVal{s1.area}}
+  \TYPE{interior=\GraphVal{s1.interior}}
+  \TYPE{boundary=\GraphVal{s1.boundary}}
+  \TYPE{interior-points=\GraphVal{s1.interior-points}}
+  \TYPE{boundary-points=\GraphVal{s1.boundary-points}}
+  \TYPE{ehrhart=\GraphVal{s1.ehrhart}}
+  \TYPE{minkowski=\GraphVal{s1.minkowski}}
+  \TYPE{minkowski-point=\GraphVal{s1.minkowski-point}}
+  \GraphSolveLattice{ id = s2, points = {(-2,-1), (2,-1), (2,1), (-2,1)} }
+  \GraphShow{ id = s2 }
+  \GraphSolveLattice{ id = s3, points = {(0,0), (300,1), (120,250)} }
+  \GraphShow{ id = s3 }
+}
+\TEST{lattice-errors}{
+  \GraphSetup{ on-error = warning }
+  \GraphSolveLattice{ id = e1, points = {(0,0), (1,0)} }
+  \GraphSolveLattice{ id = e2, points = {(0,0), (2,2), (2,0), (0,2)} }
+  \GraphSolveLattice{ id = e3, points = {(0,0), (2,0), (4,0)} }
+  \GraphSolveLattice{ id = e4, points = {(0,0), (1/2,0), (3,4)} }
 }
 \END

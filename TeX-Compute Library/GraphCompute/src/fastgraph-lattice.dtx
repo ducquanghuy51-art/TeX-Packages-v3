@@ -4,23 +4,24 @@
 %
 % \begin{documentation}
 %
-% \section{Lattice: convex hull and Pick's theorem}
+% \section{Lattice polygons}
 %
-% A |Lattice| computes the convex hull, shoelace area, and boundary
-% and interior integer lattice points of a finite 2D point set.
+% A polygon whose corners are points of the integer grid, given in the
+% order in which they are joined.
 %
 % \begin{function}{\fastgraph_lattice_define:}
 %   \begin{syntax}
 %     \cs{fastgraph_lattice_define:}
 %   \end{syntax}
-%   Stores |points|. Not expandable.
+%   Stores the keys that were written. Not expandable.
 % \end{function}
 %
 % \begin{function}{\fastgraph_lattice_solve:}
 %   \begin{syntax}
 %     \cs{fastgraph_lattice_solve:}
 %   \end{syntax}
-%   Computes |hull|, |area|, |interior|, |boundary|, and |count|.
+%   Finds the area, the grid points inside and on the boundary, the
+%   polynomial of Ehrhart, and a point for the theorem of Minkowski.
 %   Not expandable.
 % \end{function}
 %
@@ -28,197 +29,340 @@
 %
 % \begin{implementation}
 %
-% \section{Lattice}
+% \section{Lattice polygons}
 %
 %    \begin{macrocode}
 %<*code>
 %<@@=fastgraph>
-\tl_new:N \l_@@_lt_pts_tl
-\tl_new:N \l_@@_lt_tmp_tl
-\seq_new:N \l_@@_lt_raw_seq
-\seq_new:N \l_@@_lt_pts_seq
-\seq_new:N \l_@@_lt_lo_seq
-\seq_new:N \l_@@_lt_hi_seq
-\seq_new:N \l_@@_lt_hull_seq
+\seq_new:N \l_@@_lt_seq
 \seq_new:N \l_@@_lt_mt_seq
-\int_new:N \l_@@_lt_xa_int
-\int_new:N \l_@@_lt_ya_int
-\int_new:N \l_@@_lt_xb_int
-\int_new:N \l_@@_lt_yb_int
-\int_new:N \l_@@_lt_xc_int
-\int_new:N \l_@@_lt_yc_int
+\seq_new:N \l_@@_lt_in_seq
+\seq_new:N \l_@@_lt_on_seq
+\seq_new:N \l_@@_lt_side_seq
+\prop_new:N \l_@@_lt_on_prop
+\tl_new:N \l_@@_lt_tl
+\bool_new:N \l_@@_lt_in_bool
+\bool_new:N \l_@@_lt_round_bool
+\int_new:N \l_@@_lt_n_int
 \int_new:N \l_@@_lt_area_int
-\int_new:N \l_@@_lt_bnd_int
-\int_new:N \l_@@_lt_int_int
-\int_new:N \l_@@_lt_cnt_int
-\int_new:N \l_@@_lt_nx_int
-\regex_const:Nn \c_@@_lt_pt_regex
-  { \( \s* ( [+\-]? \d+ ) \s* , \s* ( [+\-]? \d+ ) \s* \) }
+\int_new:N \l_@@_lt_on_int
+\int_new:N \l_@@_lt_in_int
+\int_new:N \l_@@_lt_step_int
+\int_new:N \l_@@_lt_turn_int
+\clist_map_inline:nn { xa , xb , ya , yb }
+  { \int_new:c { l_@@_lt_ #1 _int } }
 \regex_const:Nn \c_@@_lt_pair_regex
-  { ( [+\-]? \d+ ) \s* , \s* ( [+\-]? \d+ ) }
-\cs_new_protected:Npn \@@_lt_xy:nNN #1#2#3
-  {
-    \regex_extract_once:NnNTF \c_@@_lt_pair_regex {#1} \l_@@_lt_mt_seq
-      {
-        \int_set:Nn #2 { \seq_item:Nn \l_@@_lt_mt_seq { 2 } }
-        \int_set:Nn #3 { \seq_item:Nn \l_@@_lt_mt_seq { 3 } }
-      }
-      {
-        \int_zero:N #2
-        \int_zero:N #3
-      }
-  }
-\cs_new:Npn \@@_lt_cross:
-  {
-    \int_eval:n
-      {
-        ( \l_@@_lt_xb_int - \l_@@_lt_xa_int )
-        * ( \l_@@_lt_yc_int - \l_@@_lt_ya_int )
-        - ( \l_@@_lt_yb_int - \l_@@_lt_ya_int )
-        * ( \l_@@_lt_xc_int - \l_@@_lt_xa_int )
-      }
-  }
-\bool_new:N \l_@@_lt_go_bool
-\cs_new_protected:Npn \@@_lt_push:Nn #1#2
-  {
-    \@@_lt_xy:nNN {#2} \l_@@_lt_xc_int \l_@@_lt_yc_int
-    \bool_set_true:N \l_@@_lt_go_bool
-    \bool_while_do:nn
-      {
-        \l_@@_lt_go_bool
-        && \int_compare_p:n { \seq_count:N #1 >= 2 }
-      }
-      {
-        \exp_args:Ne \@@_lt_xy:nNN { \seq_item:Nn #1 { -2 } }
-          \l_@@_lt_xa_int \l_@@_lt_ya_int
-        \exp_args:Ne \@@_lt_xy:nNN { \seq_item:Nn #1 { -1 } }
-          \l_@@_lt_xb_int \l_@@_lt_yb_int
-        \int_compare:nTF { \@@_lt_cross: <= 0 }
-          { \seq_pop_right:NN #1 \l_@@_lt_tmp_tl }
-          { \bool_set_false:N \l_@@_lt_go_bool }
-      }
-    \seq_put_right:Nn #1 {#2}
-  }
-\cs_new_protected:Npn \@@_lt_gcd:nnN #1#2#3
-  {
-    \int_set:Nn \l_@@_lt_xa_int { \int_abs:n {#1} }
-    \int_set:Nn \l_@@_lt_ya_int { \int_abs:n {#2} }
-    \int_compare:nNnTF { \l_@@_lt_ya_int } = { 0 }
-      { \int_set_eq:NN #3 \l_@@_lt_xa_int }
-      {
-        \bool_while_do:nn
-          { \int_compare_p:n { \l_@@_lt_ya_int > 0 } }
-          {
-            \int_set:Nn \l_@@_lt_xb_int
-              {
-                \l_@@_lt_xa_int
-                - \int_div_truncate:nn
-                    { \l_@@_lt_xa_int } { \l_@@_lt_ya_int }
-                  * \l_@@_lt_ya_int
-              }
-            \int_set_eq:NN \l_@@_lt_xa_int \l_@@_lt_ya_int
-            \int_set_eq:NN \l_@@_lt_ya_int \l_@@_lt_xb_int
-          }
-        \int_set_eq:NN #3 \l_@@_lt_xa_int
-      }
-  }
-\cs_generate_variant:Nn \@@_lt_gcd:nnN { eeN }
-\cs_new_protected:Npn \fastgraph_lattice_define:
-  {
-    \tc_key_if_given:nT { points }
-      {
-        \tc_key_get:nN { points } \l_@@_lt_pts_tl
-        \tc_object_put:nV { points } \l_@@_lt_pts_tl
-      }
-  }
-\regex_const:Nn \c_@@_lt_all_regex
-  { \( [^\(\)]+ \) }
+  { \A \( \s* ( \-? \d{1,3} ) \s* , \s* ( \-? \d{1,3} ) \s* \) \Z }
+\cs_new_protected:Npn \fastgraph_lattice_define: { \tc_object_copy: }
 \cs_new_protected:Npn \fastgraph_lattice_solve:
   {
-    \tl_set:Ne \l_@@_lt_pts_tl { \tc_object_item:n { points } }
-    \regex_extract_all:NVN \c_@@_lt_all_regex
-      \l_@@_lt_pts_tl \l_@@_lt_raw_seq
-    \seq_clear:N \l_@@_lt_pts_seq
-    \seq_map_inline:Nn \l_@@_lt_raw_seq
-      {
-        \tl_set:Nn \l_@@_lt_tmp_tl {##1}
-        \regex_replace_all:nnN { [\(\)\s+] } { } \l_@@_lt_tmp_tl
-        \seq_if_in:NVF \l_@@_lt_pts_seq \l_@@_lt_tmp_tl
-          { \seq_put_right:NV \l_@@_lt_pts_seq \l_@@_lt_tmp_tl }
-      }
-    \int_compare:nNnTF { \seq_count:N \l_@@_lt_pts_seq } < { 3 }
-      { \tc_object_fail:nnn { bad-input } { } { grid-points } }
-      { \@@_lt_compute: }
+    \bool_set_false:N \l_tc_x_decimal_bool
+    \@@_lt_read:
+    \tc_object_if_ok:T { \@@_lt_sides: }
+    \tc_object_if_ok:T { \@@_lt_simple: }
+    \tc_object_if_ok:T
+      { \@@_lt_pick: \@@_lt_boundary: \@@_lt_inside: \@@_lt_minkowski: }
   }
-\cs_new_protected:Npn \@@_lt_compute:
+%    \end{macrocode}
+%
+% \subsection{The polygon}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_lt_read:
   {
-    \seq_sort:Nn \l_@@_lt_pts_seq
+    \seq_clear:N \l_@@_lt_seq
+    \tc_item_list:nN { points } \l_@@_g_item_seq
+    \seq_map_inline:Nn \l_@@_g_item_seq
       {
-        \@@_lt_xy:nNN {##1} \l_@@_lt_xa_int \l_@@_lt_ya_int
-        \@@_lt_xy:nNN {##2} \l_@@_lt_xb_int \l_@@_lt_yb_int
-        \int_compare:nNnTF { \l_@@_lt_xa_int } = { \l_@@_lt_xb_int }
+        \regex_extract_once:NnNTF \c_@@_lt_pair_regex {##1}
+          \l_@@_lt_mt_seq
           {
-            \int_compare:nNnTF { \l_@@_lt_ya_int } > { \l_@@_lt_yb_int }
-              { \sort_return_swapped: } { \sort_return_same: }
+            \seq_put_right:Ne \l_@@_lt_seq
+              {
+                { \int_eval:n { \seq_item:Nn \l_@@_lt_mt_seq { 2 } } }
+                { \int_eval:n { \seq_item:Nn \l_@@_lt_mt_seq { 3 } } }
+              }
           }
+          { \tc_object_bad:nn {##1} { grid-points } }
+      }
+    \int_set:Nn \l_@@_lt_n_int { \seq_count:N \l_@@_lt_seq }
+    \bool_lazy_or:nnT
+      { \int_compare_p:nNn \l_@@_lt_n_int < { 3 } }
+      { \int_compare_p:nNn \l_@@_lt_n_int > { 30 } }
+      { \tc_object_bad:en { \int_use:N \l_@@_lt_n_int } { grid-points } }
+  }
+% A side is |{x}{y}{x}{y}|, from a corner to the next one. The variables
+% |xa| to |yb| bound the polygon.
+\cs_new:Npn \@@_lt_corner:n #1
+  { \seq_item:Nn \l_@@_lt_seq { \int_mod:nn { #1 - 1 } \l_@@_lt_n_int + 1 } }
+\cs_new_protected:Npn \@@_lt_sides:
+  {
+    \seq_clear:N \l_@@_lt_side_seq
+    \int_step_inline:nn \l_@@_lt_n_int
+      {
+        \seq_put_right:Ne \l_@@_lt_side_seq
+          { \@@_lt_corner:n {##1} \@@_lt_corner:n { ##1 + 1 } }
+      }
+    \clist_map_inline:nn { xa , ya }
+      { \int_set_eq:cN { l_@@_lt_ ##1 _int } \c_max_int }
+    \clist_map_inline:nn { xb , yb }
+      { \int_set:cn { l_@@_lt_ ##1 _int } { - \c_max_int } }
+    \seq_map_inline:Nn \l_@@_lt_seq { \@@_lt_bound:nn ##1 }
+  }
+\cs_generate_variant:Nn \int_set_eq:NN { cN }
+\cs_new_protected:Npn \@@_lt_bound:nn #1#2
+  {
+    \int_set:Nn \l_@@_lt_xa_int { \int_min:nn \l_@@_lt_xa_int {#1} }
+    \int_set:Nn \l_@@_lt_xb_int { \int_max:nn \l_@@_lt_xb_int {#1} }
+    \int_set:Nn \l_@@_lt_ya_int { \int_min:nn \l_@@_lt_ya_int {#2} }
+    \int_set:Nn \l_@@_lt_yb_int { \int_max:nn \l_@@_lt_yb_int {#2} }
+  }
+% The sign of the turn from the side |#1#2#3#4| to the point |#5#6|.
+\cs_new:Npn \@@_lt_turn:nnnnnn #1#2#3#4#5#6
+  {
+    \int_sign:n
+      { (#3 - #1) * (#6 - #2) - (#4 - #2) * (#5 - #1) }
+  }
+% Two sides may only meet in the corner that they share. |round| tells
+% whether all the turns have the same sign.
+\cs_new_protected:Npn \@@_lt_simple:
+  {
+    \bool_set_true:N \l_@@_lt_round_bool
+    \int_zero:N \l_@@_lt_turn_int
+    \int_step_inline:nn \l_@@_lt_n_int
+      {
+        \use:e
           {
-            \int_compare:nNnTF { \l_@@_lt_xa_int } > { \l_@@_lt_xb_int }
-              { \sort_return_swapped: } { \sort_return_same: }
+            \@@_lt_bend:nnnnnn \seq_item:Nn \l_@@_lt_side_seq {##1}
+              \@@_lt_corner:n { ##1 + 2 }
+          }
+        \int_step_inline:nnn { ##1 + 2 } \l_@@_lt_n_int
+          {
+            \bool_lazy_and:nnF
+              { \int_compare_p:nNn {##1} = { 1 } }
+              { \int_compare_p:nNn {####1} = \l_@@_lt_n_int }
+              {
+                \use:e
+                  {
+                    \@@_lt_cross:nnnnnnnn
+                      \seq_item:Nn \l_@@_lt_side_seq {##1}
+                      \seq_item:Nn \l_@@_lt_side_seq {####1}
+                  }
+              }
           }
       }
-    \seq_clear:N \l_@@_lt_lo_seq
-    \seq_map_inline:Nn \l_@@_lt_pts_seq
-      { \@@_lt_push:Nn \l_@@_lt_lo_seq {##1} }
-    \seq_clear:N \l_@@_lt_hi_seq
-    \seq_reverse:N \l_@@_lt_pts_seq
-    \seq_map_inline:Nn \l_@@_lt_pts_seq
-      { \@@_lt_push:Nn \l_@@_lt_hi_seq {##1} }
-    \seq_pop_right:NN \l_@@_lt_lo_seq \l_@@_lt_tmp_tl
-    \seq_pop_right:NN \l_@@_lt_hi_seq \l_@@_lt_tmp_tl
-    \seq_set_eq:NN \l_@@_lt_hull_seq \l_@@_lt_lo_seq
-    \seq_concat:NNN \l_@@_lt_hull_seq \l_@@_lt_hull_seq \l_@@_lt_hi_seq
-    \@@_lt_pick:
   }
+\cs_new_protected:Npn \@@_lt_tangled:
+  { \tc_object_bad:en { \tc_object_item:n { points } } { simple-polygon } }
+\cs_new_protected:Npn \@@_lt_bend:nnnnnn #1#2#3#4#5#6
+  {
+    \int_set:Nn \l_@@_lt_step_int
+      { \@@_lt_turn:nnnnnn {#1} {#2} {#3} {#4} {#5} {#6} }
+    \int_compare:nNnTF \l_@@_lt_step_int = { 0 }
+      {
+        \int_compare:nNnF
+          { (#3 - #1) * (#5 - #3) + (#4 - #2) * (#6 - #4) } > { 0 }
+          { \@@_lt_tangled: }
+      }
+      {
+        \int_compare:nNnT { \l_@@_lt_step_int * \l_@@_lt_turn_int } < { 0 }
+          { \bool_set_false:N \l_@@_lt_round_bool }
+        \int_set_eq:NN \l_@@_lt_turn_int \l_@@_lt_step_int
+      }
+  }
+% Boxes that meet, and no side with both ends of the other on one hand.
+\cs_new_protected:Npn \@@_lt_cross:nnnnnnnn #1#2#3#4#5#6#7#8
+  {
+    \bool_lazy_all:nT
+      {
+        { \@@_lt_near_p:nnnn {#1} {#3} {#5} {#7} }
+        { \@@_lt_near_p:nnnn {#2} {#4} {#6} {#8} }
+        {
+          \int_compare_p:nNn
+            {
+              \@@_lt_turn:nnnnnn {#1} {#2} {#3} {#4} {#5} {#6}
+              * \@@_lt_turn:nnnnnn {#1} {#2} {#3} {#4} {#7} {#8}
+            }
+            < { 1 }
+        }
+        {
+          \int_compare_p:nNn
+            {
+              \@@_lt_turn:nnnnnn {#5} {#6} {#7} {#8} {#1} {#2}
+              * \@@_lt_turn:nnnnnn {#5} {#6} {#7} {#8} {#3} {#4}
+            }
+            < { 1 }
+        }
+      }
+      { \@@_lt_tangled: }
+  }
+\prg_new_conditional:Npnn \@@_lt_near:nnnn #1#2#3#4 { p }
+  {
+    \bool_lazy_or:nnTF
+      {
+        \int_compare_p:nNn
+          { \int_max:nn {#1} {#2} } < { \int_min:nn {#3} {#4} }
+      }
+      {
+        \int_compare_p:nNn
+          { \int_max:nn {#3} {#4} } < { \int_min:nn {#1} {#2} }
+      }
+      { \prg_return_false: } { \prg_return_true: }
+  }
+%    \end{macrocode}
+%
+% \subsection{The theorem of Pick}
+%
+%    \begin{macrocode}
+% |area| is twice the area. With $b$ grid points on the boundary there are
+% $(|area|-b)/2+1$ inside, and $A t^2 + b t/2 + 1$ in the polygon that is
+% $t$ times as large.
 \cs_new_protected:Npn \@@_lt_pick:
   {
-    \int_set:Nn \l_@@_lt_cnt_int { \seq_count:N \l_@@_lt_hull_seq }
     \int_zero:N \l_@@_lt_area_int
-    \int_zero:N \l_@@_lt_bnd_int
-    \int_step_inline:nn { \l_@@_lt_cnt_int }
+    \int_zero:N \l_@@_lt_on_int
+    \seq_map_inline:Nn \l_@@_lt_side_seq { \@@_lt_side:nnnn ##1 }
+    \int_set:Nn \l_@@_lt_area_int { \int_abs:n \l_@@_lt_area_int }
+    \int_set:Nn \l_@@_lt_in_int
+      { ( \l_@@_lt_area_int - \l_@@_lt_on_int ) / 2 + 1 }
+    \tc_x_put:nn { area } { \tc_x_rat:nn \l_@@_lt_area_int { 2 } }
+    \tc_object_put:ne { interior } { \int_use:N \l_@@_lt_in_int }
+    \tc_object_put:ne { boundary } { \int_use:N \l_@@_lt_on_int }
+    \tc_object_put:ne { ehrhart }
       {
-        \int_set:Nn \l_@@_lt_nx_int
-          { \int_compare:nNnTF {##1} = { \l_@@_lt_cnt_int }
-              { 1 } { ##1 + 1 } }
-        \exp_args:Ne \@@_lt_xy:nNN
-          { \seq_item:Nn \l_@@_lt_hull_seq {##1} }
-          \l_@@_lt_xa_int \l_@@_lt_ya_int
-        \exp_args:Ne \@@_lt_xy:nNN
-          { \seq_item:Nn \l_@@_lt_hull_seq { \l_@@_lt_nx_int } }
-          \l_@@_lt_xb_int \l_@@_lt_yb_int
-        \int_add:Nn \l_@@_lt_area_int
-          { \l_@@_lt_xa_int * \l_@@_lt_yb_int
-            - \l_@@_lt_xb_int * \l_@@_lt_ya_int }
-        \@@_lt_gcd:eeN
-          { \int_eval:n { \l_@@_lt_xb_int - \l_@@_lt_xa_int } }
-          { \int_eval:n { \l_@@_lt_yb_int - \l_@@_lt_ya_int } }
-          \l_@@_lt_xc_int
-        \int_add:Nn \l_@@_lt_bnd_int { \l_@@_lt_xc_int }
+        \@@_lt_coeff:n \l_@@_lt_area_int t \c_circumflex_str 2 ~ + ~
+        \@@_lt_coeff:n \l_@@_lt_on_int t ~ + ~ 1
       }
-    \int_set:Nn \l_@@_lt_area_int { \int_abs:n { \l_@@_lt_area_int } }
-    \int_set:Nn \l_@@_lt_int_int
-      { ( \l_@@_lt_area_int - \l_@@_lt_bnd_int + 2 ) / 2 }
-    \int_compare:nNnT { \l_@@_lt_int_int } < { 0 }
-      { \int_zero:N \l_@@_lt_int_int }
-    \seq_clear:N \l_@@_lt_raw_seq
-    \seq_map_inline:Nn \l_@@_lt_hull_seq
-      { \seq_put_right:Nn \l_@@_lt_raw_seq { (##1) } }
-    \tc_object_put:ne { hull }
-      { \seq_use:Nn \l_@@_lt_raw_seq { , } }
-    \tc_object_put:ne { area }
-      { \tc_rat_norm:ee { \int_use:N \l_@@_lt_area_int } { 2 } }
-    \tc_object_put:ne { interior } { \int_use:N \l_@@_lt_int_int }
-    \tc_object_put:ne { boundary } { \int_use:N \l_@@_lt_bnd_int }
-    \tc_object_put:ne { count } { \int_use:N \l_@@_lt_cnt_int }
+  }
+\cs_new:Npn \@@_lt_coeff:n #1
+  {
+    \int_compare:nNnF {#1} = { 2 }
+      { \tc_x_show:e { \tc_x_rat:nn {#1} { 2 } } * }
+  }
+\cs_new_protected:Npn \@@_lt_side:nnnn #1#2#3#4
+  {
+    \int_add:Nn \l_@@_lt_area_int { (#1) * (#4) - (#3) * (#2) }
+    \int_add:Nn \l_@@_lt_on_int { \@@_lt_gcd:nnnn {#1} {#2} {#3} {#4} }
+  }
+\cs_new:Npn \@@_lt_gcd:nnnn #1#2#3#4
+  { \@@_gcd:ee { \int_abs:n { #3 - #1 } } { \int_abs:n { #4 - #2 } } }
+%    \end{macrocode}
+%
+% \subsection{The grid points}
+%
+%    \begin{macrocode}
+% The points are listed when there are at most 200 on the boundary and the
+% box round the polygon has at most 400.
+\cs_new_protected:Npn \@@_lt_boundary:
+  {
+    \seq_clear:N \l_@@_lt_on_seq
+    \prop_clear:N \l_@@_lt_on_prop
+    \int_compare:nNnTF \l_@@_lt_on_int > { 200 }
+      { \tc_x_put_none:n { boundary-points } }
+      {
+        \seq_map_inline:Nn \l_@@_lt_side_seq { \@@_lt_walk:nnnn ##1 }
+        \tc_object_put:ne { boundary-points }
+          { \seq_use:Nn \l_@@_lt_on_seq { , ~ } }
+      }
+  }
+\cs_new_protected:Npn \@@_lt_walk:nnnn #1#2#3#4
+  {
+    \int_set:Nn \l_@@_lt_step_int
+      { \@@_lt_gcd:nnnn {#1} {#2} {#3} {#4} }
+    \int_step_inline:nnn { 0 } { \l_@@_lt_step_int - 1 }
+      {
+        \tl_set:Ne \l_@@_lt_tl
+          {
+            ( \int_eval:n { #1 + (#3 - #1) / \l_@@_lt_step_int * ##1 } , ~
+              \int_eval:n { #2 + (#4 - #2) / \l_@@_lt_step_int * ##1 } )
+          }
+        \seq_put_right:NV \l_@@_lt_on_seq \l_@@_lt_tl
+        \prop_put:NVn \l_@@_lt_on_prop \l_@@_lt_tl { }
+      }
+  }
+\cs_new_protected:Npn \@@_lt_inside:
+  {
+    \seq_clear:N \l_@@_lt_in_seq
+    \bool_lazy_or:nnTF
+      { \int_compare_p:nNn \l_@@_lt_on_int > { 200 } }
+      {
+        \int_compare_p:nNn
+          {
+            ( \l_@@_lt_xb_int - \l_@@_lt_xa_int + 1 )
+            * ( \l_@@_lt_yb_int - \l_@@_lt_ya_int + 1 )
+          }
+          > { 400 }
+      }
+      { \tc_x_put_none:n { interior-points } }
+      {
+        \int_step_inline:nnn \l_@@_lt_xa_int \l_@@_lt_xb_int
+          {
+            \int_step_inline:nnn \l_@@_lt_ya_int \l_@@_lt_yb_int
+              { \@@_lt_test:nn {##1} {####1} }
+          }
+        \tc_object_put:ne { interior-points }
+          { \seq_use:Nn \l_@@_lt_in_seq { , ~ } }
+      }
+  }
+% A ray to the right of a point inside meets the sides an odd number of
+% times.
+\cs_new_protected:Npn \@@_lt_test:nn #1#2
+  {
+    \prop_if_in:NnF \l_@@_lt_on_prop { ( #1 , ~ #2 ) }
+      {
+        \bool_set_false:N \l_@@_lt_in_bool
+        \seq_map_inline:Nn \l_@@_lt_side_seq
+          { \@@_lt_ray:nnnnnn ##1 {#1} {#2} }
+        \bool_if:NT \l_@@_lt_in_bool
+          { \seq_put_right:Nn \l_@@_lt_in_seq { ( #1 , ~ #2 ) } }
+      }
+  }
+\cs_new_protected:Npn \@@_lt_ray:nnnnnn #1#2#3#4#5#6
+  {
+    \bool_xor:nnT
+      { \int_compare_p:nNn {#2} > {#6} } { \int_compare_p:nNn {#4} > {#6} }
+      {
+        \int_compare:nNnT
+          {
+            \@@_lt_turn:nnnnnn {#1} {#2} {#3} {#4} {#5} {#6}
+            * \int_sign:n { #4 - #2 }
+          }
+          > { 0 }
+          { \bool_set_inverse:N \l_@@_lt_in_bool }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{The theorem of Minkowski}
+%
+%    \begin{macrocode}
+% A convex polygon that is its own image in the origin and is larger than
+% $4$ has another grid point inside. The point is the first in the list.
+\cs_new_protected:Npn \@@_lt_minkowski:
+  {
+    \int_compare:nNnTF \l_@@_lt_area_int > { 8 }
+      { \@@_lt_symmetric: } { \bool_set_false:N \l_@@_lt_round_bool }
+    \tc_object_put:ne { minkowski }
+      { \bool_to_str:N \l_@@_lt_round_bool }
+    \tc_x_put_none:n { minkowski-point }
+    \bool_if:NT \l_@@_lt_round_bool
+      {
+        \seq_remove_all:Nn \l_@@_lt_in_seq { ( 0 , ~ 0 ) }
+        \seq_if_empty:NF \l_@@_lt_in_seq
+          {
+            \tc_object_put:ne { minkowski-point }
+              { \seq_item:Nn \l_@@_lt_in_seq { 1 } }
+          }
+      }
+  }
+% The image of every corner is a corner.
+\cs_new_protected:Npn \@@_lt_symmetric:
+  { \seq_map_inline:Nn \l_@@_lt_seq { \@@_lt_image:nn ##1 } }
+\cs_new_protected:Npn \@@_lt_image:nn #1#2
+  {
+    \tl_set:Ne \l_@@_lt_tl { { \int_eval:n { -#1 } } { \int_eval:n { -#2 } } }
+    \seq_if_in:NVF \l_@@_lt_seq \l_@@_lt_tl
+      { \bool_set_false:N \l_@@_lt_round_bool }
   }
 %</code>
 %    \end{macrocode}
