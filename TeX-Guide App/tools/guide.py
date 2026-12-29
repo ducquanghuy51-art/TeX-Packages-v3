@@ -98,12 +98,18 @@ def command_build(args):
     shutil.copytree(ai_guide.OUT, out / "huong-dan-ai")
     if compute:
         render.pack_library(compute, out / "tai-ve" / "tex-compute.zip")
-        ai_guide.compile_all(lambda label, text, stem: render.lualatex(label, text, compute, work / "ai", stem))
     for style, (root, _) in found.items():
         render.pdf_pages(root / "examples" / "unified-demo.pdf", images / "cover", style, render.COVER_DPI, last=1)
     with ThreadPoolExecutor(render.JOBS) as pool:
         jobs = {} if args.draft else {n: pool.submit(render.compile_examples, p, compute, work / n, images / n) for n, p in data["compute"].items()}
+        trials = [pool.submit(render.lualatex, label, text, compute, work / "ai", stem) for label, text, stem in ai_guide.trials()] if compute else []
         results_of = {n: job.result() for n, job in jobs.items()}
+    if wrong := [str(e) for job in trials if (e := job.exception())]:
+        raise sources.Problem("\n".join(wrong))
+    if args.logs and trials:   # PDF các tài liệu thử, để người xem lại từng dòng mẫu
+        Path(args.logs).mkdir(parents=True, exist_ok=True)
+        for job in trials:
+            shutil.copy(job.result(), args.logs)
     for name, package in data["compute"].items():
         results = results_of.get(name, {})
         for thing in package["objects"]:

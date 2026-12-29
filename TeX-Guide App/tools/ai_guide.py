@@ -165,12 +165,14 @@ def files():
     return found
 
 
-def compile_all(compile_one):
-    """Biên dịch thử mọi dòng mẫu và mã trong phần viết tay; compile_one(nhãn, mã, tên tệp)."""
+def trials():
+    """[(nhãn, mã, tên tệp)] của các tài liệu thử: mọi dòng mẫu và mã trong phần viết tay."""
+    found = []
     for name in sources.GUIDE["compute"]:
         package, objects = sources.compute_package(name), sources.packages()[name][1]["objects"]
         for number, text in enumerate(recipe_documents(name, package["prefix"], objects), 1):
-            compile_one(f"HUONG-DAN-AI/{name}.md, tài liệu thử {number}", text, f"{name}-{number}")
+            found.append((f"HUONG-DAN-AI/{name}.md, tài liệu thử {number}", text, f"{name}-{number}"))
+    return found
 
 
 def stale():
