@@ -102,18 +102,23 @@
       }
       { above }
       {
-        $ y = \@@_view_num:e { \l_@@_bvd_m_tl } x
-          \fp_compare:nNnF { \l_@@_bvd_b_tl } < { 0 } { + }
-          \@@_view_num:e { \l_@@_bvd_b_tl } $ ,
-        \c_space_tl $ r = \@@_bvd_corr: $
+        $ y = \@@_bvd_sum:ee { \@@_view_num:e { \l_@@_bvd_m_tl } }
+          { \@@_view_num:e { \l_@@_bvd_b_tl } } $
+        \tl_if_empty:eF { \tc_object_item:n { _r } }
+          { , \c_space_tl $ r = \@@_bvd_corr: $ }
       }
   }
 \cs_new:Npn \@@_bvd_corr:
+  { \fp_eval:n { round ( \tc_object_item:n { _r } , 3 ) } }
+% A slope of $0$ leaves the constant, an intercept of $0$ is left out.
+\cs_new:Npn \@@_bvd_sum:nn #1#2
   {
-    \tl_if_empty:eTF { \tc_object_item:n { _r } }
-      { \exp_not:N \emptyset }
-      { \fp_eval:n { round ( \tc_object_item:n { _r } , 3 ) } }
+    \str_case:nnF {#1} { { 0 } {#2} { 1 } { x } { -1 } { -x } }
+      { #1 x }
+    \fp_compare:nNnF { #1 * #2 } = { 0 }
+      { \fp_compare:nNnF {#2} < { 0 } { + } #2 }
   }
+\cs_generate_variant:Nn \@@_bvd_sum:nn { ee }
 % The line goes through the point of the two means.
 \cs_new_protected:Npn \@@_bvd_mean:
   {

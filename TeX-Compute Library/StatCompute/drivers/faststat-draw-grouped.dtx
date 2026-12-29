@@ -29,6 +29,7 @@
 \seq_new:N \l_@@_gpd_lo_seq
 \seq_new:N \l_@@_gpd_up_seq
 \int_new:N \l_@@_gpd_int
+\fp_new:N \l_@@_gpd_top_fp
 \cs_new_protected:Npn \faststat_grouped_draw:
   {
     \@@_view_keys:n { mean , quartiles }
@@ -162,17 +163,21 @@
       }
       { above } { $ \@@_view_sign: $ }
   }
+% The mean stands higher than the quartiles, to keep the names apart.
 \cs_new_protected:Npn \@@_gpd_mean:
   {
+    \fp_set:Nn \l_@@_gpd_top_fp { 1.18 }
+    \@@_view_extra:nT { quartiles }
+      { \fp_set:Nn \l_@@_gpd_top_fp { 1.36 } }
     \@@_gpd_upright:en { \fp_eval:n { \tc_object_item:n { mean } } }
       { \overline { x } }
   }
 \cs_new_protected:Npn \@@_gpd_upright:nn #1#2
   {
     \tc_draw_segment:nee { plot.asymptote } { ( #1 , 0 ) }
-      { ( #1 , \fp_eval:n { 1.18 * \l_@@_view_yb_fp } ) }
+      { ( #1 , \fp_eval:n { \l_@@_gpd_top_fp * \l_@@_view_yb_fp } ) }
     \@@_view_text:ene
-      { ( #1 , \fp_eval:n { 1.18 * \l_@@_view_yb_fp } ) } { above }
+      { ( #1 , \fp_eval:n { \l_@@_gpd_top_fp * \l_@@_view_yb_fp } ) } { above }
       { $ \exp_not:n {#2} = \@@_view_num:n {#1} $ }
   }
 \cs_generate_variant:Nn \@@_gpd_upright:nn { e }
@@ -180,6 +185,7 @@
   { \fp_eval:n { \clist_item:en { \tc_object_item:n { quartiles } } {#1} } }
 \cs_new_protected:Npn \@@_gpd_quartiles:
   {
+    \fp_set:Nn \l_@@_gpd_top_fp { 1.18 }
     \clist_map_inline:nn { 1 , 2 , 3 }
       { \@@_gpd_upright:en { \@@_gpd_quartile:n {##1} } { Q \sb ##1 } }
   }
