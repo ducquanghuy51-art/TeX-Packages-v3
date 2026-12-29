@@ -1,43 +1,93 @@
-"""Bảng đã có / chưa có của các đối tượng đang làm theo chuẩn mới: so doi-tuong.toml với package.toml.
+"""Bảng đã có / chưa có: so doi-tuong.toml (chuẩn) với package.toml (gói thật).
 
-    python docs/design/design-001/tien_do.py     # ghi lại tien-do.md
+    python docs/design/design-001/tien_do.py     # ghi lại tien-do.md và trang Danh mục lệnh của web
 """
+import html
 import tomllib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-GOI = {"Geo": ("GeoCompute", ["Point", "Line", "Circle", "Triangle", "Arc", "Polygon", "Conic", "Transform", "Plane", "Sphere", "Solid", "Measure", "Relation", "Theorem", "Locus", "Mark"])}
+ROOT = HERE.parents[2]
+LIB = ROOT / "TeX-Compute Library"
+PAGE = ROOT / "TeX-Guide App" / "content" / "pages" / "danh-muc-lenh.html"
+EXTENT = ["line", "segment", "ray", "vector"]   # driver tự kiểm khóa này
+
+
+def doc(path):
+    return tomllib.loads(path.read_text(encoding="utf-8"))
 
 
 def ten(ds):
-    return ds.split() if isinstance(ds, str) else list(ds)
+    return ds.replace(",", " ").split() if isinstance(ds, str) else list(ds)
 
 
-def o(ds):
-    return ", ".join(f"`{x}`" for x in ds) or "không"
+def so_sanh(chuan, that, khoa_chung):
+    """[(nhóm, đã có, chưa có)] của một đối tượng."""
+    if that is None:
+        that = {}
+    ve = that.get("draw", {}).get("keys", [])
+    khoa = {*that.get("input", []), *that.get("solve", {}).get("keys", []), *ve}
+    nhom = [("Kiểu nhập", list(chuan.get("kieu", {})), that.get("forms", {})),
+            ("Trường kết quả", ten(chuan.get("ket_qua", "")), that.get("solve", {}).get("fields", {}))]
+    for k, gia_tri in chuan.get("chon", {}).items():
+        co = that.get("choices", {}).get(k) or (khoa_chung.get(k, {}).get("choices", []) if k in khoa else [])
+        nhom.append((f"Giá trị của {k}", ten(gia_tri), co or (EXTENT if k == "extent" and k in khoa else [])))
+    nhom.append(("Khóa vẽ", ten(chuan.get("ve", "")), ve))
+    return [(n, [x for x in can if x in co], [x for x in can if x not in co]) for n, can, co in nhom if can]
+
+
+def bang():
+    """[(gói, đã chuyển sang chuẩn mới, [(lệnh, nghĩa, có đối tượng, so sánh)])]"""
+    chuan, khoa_chung, ra = doc(HERE / "doi-tuong.toml"), doc(LIB / "keys.toml")["keys"], []
+    for tep in sorted(LIB.glob("*/package.toml")):
+        goi = doc(tep)
+        if goi.get("prefix") not in chuan:
+            continue
+        that = goi["objects"]
+        cac = [(f"{goi['prefix']}…{n}", c.get("nghia", ""), n in that, so_sanh(c, that.get(n), khoa_chung))
+               for n, c in chuan[goi["prefix"]].items()]
+        ra.append((goi["name"], any("forms" in o for o in that.values()), cac))
+    return sorted(ra, key=lambda x: (not x[1], x[0]))
+
+
+def markdown(du_lieu):
+    o = lambda ds: ", ".join(f"`{x}`" for x in ds) or "không"
+    ra = ["# Tiến độ theo chuẩn lệnh mới", "",
+          "Sinh bằng `tien_do.py` từ [`doi-tuong.toml`](doi-tuong.toml) (chuẩn) và `package.toml` (gói thật). Đừng sửa tay.",
+          "Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh trên web.", ""]
+    for goi, lam, cac in du_lieu:
+        for lenh, _, _, nhom in cac if lam else []:
+            ra += [f"## `{lenh}`", "", "| Nhóm | Đã có | Chưa có |", "| :--- | :--- | :--- |"]
+            ra += [f"| {n} ({len(co)}/{len(co) + len(thieu)}) | {o(co)} | {o(thieu)} |" for n, co, thieu in nhom] + [""]
+    return "\n".join(ra)
+
+
+def trang(du_lieu):
+    o = lambda ds: ", ".join(f"<code>{html.escape(x)}</code>" for x in ds) or "không"
+    dem = lambda nhom: (sum(len(c) for _, c, _ in nhom), sum(len(c) + len(t) for _, c, t in nhom))
+    ra = ["<!-- title: Danh mục lệnh -->", "<!-- area: tinh-toan -->",
+          "<!-- Sinh bằng docs/design/design-001/tien_do.py. Đừng sửa tay. -->",
+          '<p class="lead">Đối chiếu bản chuẩn lệnh với những gì các gói khai báo trong mã. Cột cuối là phần chưa có.</p>',
+          "<p>Mỗi mục là một kiểu nhập, một trường kết quả, một giá trị chọn hoặc một khóa vẽ. Gói chưa chuyển sang chuẩn mới vẫn dùng khóa cũ, nên số ở đó chỉ đếm những tên trùng với chuẩn.</p>",
+          "<table>", "<tr><th>Gói</th><th>Trạng thái</th><th>Đã có / cần có</th></tr>"]
+    for goi, lam, cac in du_lieu:
+        co, can = map(sum, zip(*(dem(n) for *_, n in cac)))
+        ra.append(f"<tr><td><code>{goi}</code></td><td>{'đang theo chuẩn mới' if lam else 'chưa chuyển'}</td><td>{co} / {can}</td></tr>")
+    ra.append("</table>")
+    for goi, _, cac in du_lieu:
+        ra.append(f"<h2>{goi}</h2>")
+        for lenh, nghia, that, nhom in cac:
+            co, can = dem(nhom)
+            ra += ["<details>", f"<summary><code>{lenh}</code>: {co} / {can}{'' if that else ', chưa có đối tượng này'}</summary>", f"<p>{html.escape(nghia)}</p>",
+                   "<table>", "<tr><th>Nhóm</th><th>Đã có</th><th>Chưa có</th></tr>"]
+            ra += [f"<tr><td>{html.escape(n)}</td><td>{o(c)}</td><td>{o(t)}</td></tr>" for n, c, t in nhom] + ["</table>", "</details>"]
+    return "\n".join(ra) + "\n"
 
 
 def main():
-    chuan = tomllib.loads((HERE / "doi-tuong.toml").read_text(encoding="utf-8"))
-    ra = ["# Tiến độ theo chuẩn lệnh mới", "",
-          "Sinh bằng `tien_do.py` từ [`doi-tuong.toml`](doi-tuong.toml) (chuẩn) và `package.toml` (gói thật). Đừng sửa tay.",
-          "Chỉ gồm đối tượng đã bắt đầu làm; đối tượng khác chưa đổi gì.", ""]
-    for tien_to, (goi, cac) in GOI.items():
-        that = tomllib.loads((HERE.parents[2] / "TeX-Compute Library" / goi / "package.toml").read_text(encoding="utf-8"))["objects"]
-        for doi_tuong in cac:
-            c, t = chuan[tien_to][doi_tuong], that[doi_tuong]
-            nhom = {"Kiểu nhập": (list(c.get("kieu", {})), t.get("forms", {})), "Trường kết quả": (ten(c.get("ket_qua", "")), t.get("solve", {}).get("fields", {}))}
-            for khoa, gia_tri in c.get("chon", {}).items():
-                co = t.get("choices", {}).get(khoa) or (["line", "segment", "ray", "vector"] if khoa == "extent" and khoa in t.get("draw", {}).get("keys", []) else [])
-                nhom[f"Giá trị của `{khoa}`"] = (ten(gia_tri), co)
-            nhom["Khóa vẽ"] = (ten(c.get("ve", "").replace(",", " ")), t.get("draw", {}).get("keys", []))
-            ra += [f"## `{tien_to}…{doi_tuong}`", "", "| Nhóm | Đã có | Chưa có |", "| :--- | :--- | :--- |"]
-            for nhan, (can, co) in nhom.items():
-                xong = [x for x in can if x in co]
-                if can:
-                    ra.append(f"| {nhan} ({len(xong)}/{len(can)}) | {o(xong)} | {o([x for x in can if x not in co])} |")
-            ra.append("")
-    (HERE / "tien-do.md").write_text("\n".join(ra), encoding="utf-8", newline="\n")
+    du_lieu = bang()
+    (HERE / "tien-do.md").write_text(markdown(du_lieu), encoding="utf-8", newline="\n")
+    PAGE.write_text(trang(du_lieu), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

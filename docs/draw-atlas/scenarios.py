@@ -166,6 +166,7 @@ SC["fastgeo", "Geo", "Point"] += [
 SC["fastgeo", "Geo", "Line"] += [
     ("Đoạn (1;0;2)-(3;3;0) trong không gian", "points={A = (1, 0, 2), B = (3, 3, 0)}", _e3(((1, 0, 2), (3, 3, 0))) + [T("A"), T("B")])]
 SC["fastgeo", "Geo", "Transform"] += [
+    ("Nghịch đảo điểm (3;0) qua x^2+y^2=4", "kind=inversion, object={(3, 0)}, circle={x^2 + y^2 = 4}", [P(3, 0), P(4 / 3, 0), C(0, 0, 2)]),
     ("Đối xứng (1;2;3) qua mặt z = 0", "kind=plane-reflection, object={(1, 2, 3)}, plane={z = 0}", [P(*_s3(1, 2, 3)), P(*_s3(1, 2, -3))])]
 _th = lambda *ps: ", ".join(f"({x}, {y})" for x, y in ps)
 SC["fastgeo", "Geo", "Theorem"] = [

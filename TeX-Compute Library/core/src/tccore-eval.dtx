@@ -80,6 +80,7 @@
 \int_new:N \l_@@_expr_steps_int
 \bool_new:N \l_@@_expr_log_bool
 \fp_new:N \l_@@_expr_acc_fp
+\bool_new:N \g_@@_expr_undef_bool
 \fp_new:N \l_@@_expr_step_fp
 \fp_new:N \l_@@_expr_a_fp
 \fp_new:N \l_@@_expr_b_fp
@@ -174,6 +175,7 @@
     \fp_compare:nTF { abs ( \l_@@_expr_acc_fp ) < \c_inf_fp }
       { \tl_set:Ne #1 { \fp_to_decimal:N \l_@@_expr_acc_fp } }
       {
+        \bool_gset_true:N \g_@@_expr_undef_bool
         \tc_msg_report:nnn { undefined-value } { } { }
         \tl_set:Nn #1 { 0 }
       }
@@ -185,6 +187,7 @@
   { \fp_trap:nn { invalid_operation } { error } }
 \cs_new_protected:Npn \tc_expr_fp:nnN #1#2#3
   {
+    \bool_gset_false:N \g_@@_expr_undef_bool
     \@@_expr_prepare:nn {#1} {#2}
     \bool_if:NF \g_@@_expr_bad_bool { \@@_expr_build_fp: }
     \bool_if:NTF \g_@@_expr_bad_bool
@@ -207,6 +210,12 @@
 \prg_new_conditional:Npnn \tc_expr_if_ok: { p , T , F , TF }
   {
     \bool_if:NTF \g_@@_expr_bad_bool
+      { \prg_return_false: } { \prg_return_true: }
+  }
+% Whether the last value of \cs{tc_expr_fp:nnN} was a number.
+\prg_new_conditional:Npnn \tc_expr_if_defined: { p , T , F , TF }
+  {
+    \bool_lazy_or:nnTF { \g_@@_expr_bad_bool } { \g_@@_expr_undef_bool }
       { \prg_return_false: } { \prg_return_true: }
   }
 \cs_new_protected:Npn \@@_expr_warn:n #1

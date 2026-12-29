@@ -40,6 +40,7 @@
 \tl_new:N \l_@@_frame_id_tl
 \tl_new:N \l_@@_frame_text_tl
 \tl_new:N \l_@@_frame_role_tl
+\tl_new:N \l_@@_frame_path_tl
 \seq_new:N \l_@@_frame_fit_seq
 \seq_new:N \l_@@_frame_seq
 \seq_new:N \l_@@_frame_pair_seq
@@ -228,9 +229,9 @@
         \exp_args:Nne \tc_msg_report:nnn { bad-input }
           { \tl_to_str:N \l_@@_frame_id_tl } { legend }
       }
-    \exp_args:Nnne \@@_frame_node:nnnn { legend } { west }
+    \@@_frame_node:nnee { legend } { west }
       { \@@_frame_at:n { 18pt } }
-      { \exp_not:N \small \c_space_tl \exp_not:V \l_@@_frame_text_tl }
+      { \exp_not:N \small \exp_not:V \l_@@_frame_text_tl }
     \dim_add:Nn \l_@@_frame_x_dim
       { \box_wd:N \l_@@_draw_tick_box + 38pt }
   }
@@ -287,9 +288,34 @@
 \cs_new_protected:Npn \@@_frame_path:w { }
 \cs_new_protected:Npn \@@_frame_record:w #1 ;
   {
+    \tl_set:Nn \l_@@_frame_path_tl {#1}
+    \@@_frame_tokens:
     \iow_now:Ne \g_@@_out_iow
-      { \c_backslash_str path \c_space_tl \tl_to_str:n {#1} ; }
+      {
+        \c_backslash_str path \c_space_tl
+        \tl_to_str:V \l_@@_frame_path_tl ;
+      }
     \@@_frame_path:w #1 ;
+  }
+% The file must work without this library, so it holds the values of the
+% theme.
+\regex_const:Nn \c_@@_frame_token_regex
+  { \c{TCToken} \s* \cB. ([^\{\}]*) \cE. }
+\cs_generate_variant:Nn \regex_extract_once:NnNT { NV }
+\cs_new_protected:Npn \@@_frame_tokens:
+  {
+    \regex_extract_once:NVNT \c_@@_frame_token_regex
+      \l_@@_frame_path_tl \l_@@_frame_pair_seq
+      {
+        \tl_set:Ne \l_@@_frame_role_tl
+          {
+            \exp_args:Ne \tc_theme_token:n
+              { \seq_item:Nn \l_@@_frame_pair_seq { 2 } }
+          }
+        \regex_replace_once:NnN \c_@@_frame_token_regex
+          { \u{l_@@_frame_role_tl} } \l_@@_frame_path_tl
+        \@@_frame_tokens:
+      }
   }
 \cs_new_protected:Npn \@@_frame_color:nnn #1#2#3
   {

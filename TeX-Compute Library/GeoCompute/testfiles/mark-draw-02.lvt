@@ -1,0 +1,25 @@
+% Directed angle, side of a length, places of labels, inversion, between.
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage[draw]{fastgeo}
+\ExplSyntaxOn
+\tc_draw_trace:n { on }
+\ExplSyntaxOff
+\GeoSetup{ locale = en }
+\begin{document}
+\START
+\TEST{Marks}{
+  \GeoSolveTriangle{id=T, points={A = (0, 4), B = (-2, 0), C = (4, 0)}}
+  \par\GeoDrawMark{kind=angle, points={C, B, A}, directed}
+  \par\GeoDrawMark{kind=angle, points={A, B, C}, directed}
+  \par\GeoDrawMark{kind=length, points={A, B}, side=left}
+  \par\GeoDrawMark{kind=length, points={A, B}, side=right}
+  \par\GeoDrawMark{kind=label, at=A, label={A}, label-position=left}
+  \par\GeoDrawLine{points={A, C}, labels={d}, label-position=below}
+}
+\TEST{Transforms}{
+  \par\GeoDrawTransform{kind=inversion, object={(3, 0)}, circle={x^2 + y^2 = 4}}
+  \par\GeoDrawTransform{kind=inversion, object={x = 1}, circle={x^2 + y^2 = 4}}
+  \par\GeoDrawTransform{kind=between, from-object={(0, 0), (1, 0)}, to-object={(1, 1), (1, 3)}}
+}
+\END

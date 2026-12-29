@@ -48,6 +48,16 @@ class Examples(unittest.TestCase):
             self.assertEqual({x["object"] for x in found}, set(data["objects"]), name)
 
 
+class Catalogue(unittest.TestCase):
+    def test_page_is_fresh(self):
+        import importlib.util
+        path = sources.CONTENT.parents[1] / "docs/design/design-001/tien_do.py"
+        spec = importlib.util.spec_from_file_location("tien_do", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        self.assertEqual(module.PAGE.read_text(encoding="utf-8"), module.trang(module.bang()), "chạy lại tien_do.py")
+
+
 class Document(unittest.TestCase):
     def test_each_page_has_a_role(self):
         data = sources.compute_package("fastprob")
