@@ -234,7 +234,8 @@
   {
     \tl_clear:N \l_@@_po_quot_tl
     \tl_set:Nn \l_@@_po_rest_tl {#1}
-    \int_while_do:nNnn { \tl_count:N \l_@@_po_rest_tl } > { \tl_count:n {#2} - 1 }
+    \int_while_do:nNnn
+      { \tl_count:N \l_@@_po_rest_tl } > { \tl_count:n {#2} - 1 }
       { \@@_po_divide_step:n {#2} }
   }
 \cs_generate_variant:Nn \@@_po_divide:nn { VV , Vn , Ve }
@@ -277,7 +278,10 @@
     \tl_if_empty:nF {#1}
       {
         \exp_args:Ne \@@_po_scale:nn
-          { \exp_args:Nne \tc_rat_div:nn { {1}{1} } { \tl_item:nn {#1} { -1 } } }
+          {
+            \exp_args:Nne \tc_rat_div:nn { {1}{1} }
+              { \tl_item:nn {#1} { -1 } }
+          }
           {#1}
       }
   }
