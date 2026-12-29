@@ -43,7 +43,7 @@
         \@@_de_steps:
       }
       {
-        \@@_put_none:n
+        \tc_x_put_none:n
           {
             mean , median , variance , sample-variance , sd , cv ,
             quartiles , deciles , percentiles , trimmed-mean , fences ,
@@ -58,22 +58,22 @@
 \cs_new:Npn \@@_freq:n #1
   {
     \tl_if_empty:NF \l_@@_unit_tl
-      { \@@_mul:nn { \@@_int:n {#1} } \l_@@_unit_tl }
+      { \tc_x_mul:nn { \tc_x_int:n {#1} } \l_@@_unit_tl }
   }
 \cs_new:Npn \@@_ratio:n #1
-  { \@@_rat:nn { \int_eval:n {#1} } { \int_use:N \l_@@_sum_int } }
+  { \tc_x_rat:nn { \int_eval:n {#1} } { \int_use:N \l_@@_sum_int } }
 \cs_new_protected:Npn \@@_de_table:
   {
-    \@@_put:nn { n } { \l_@@_total_tl }
+    \tc_x_put:nn { n } { \l_@@_total_tl }
     \seq_set_map_e:NNn \l_@@_de_seq \l_@@_tb_seq
       { \exp_not:o { \use_i:nn ##1 } }
-    \@@_put_names:nN { values } \l_@@_de_seq
+    \tc_x_put_names:nN { values } \l_@@_de_seq
     \seq_set_map_e:NNn \l_@@_de_seq \l_@@_tb_seq
       { \exp_args:No \@@_freq:n { \use_ii:nn ##1 } }
     \@@_put_freqs:nN { freqs } \l_@@_de_seq
     \seq_set_map_e:NNn \l_@@_de_seq \l_@@_tb_seq
       { \@@_ratio:n { \use_ii:nn ##1 } }
-    \@@_put_seq:nN { relative } \l_@@_de_seq
+    \tc_x_put_seq:nN { relative } \l_@@_de_seq
     \int_zero:N \l_@@_run_int
     \seq_clear:N \l_@@_de_seq
     \seq_map_inline:Nn \l_@@_tb_seq { \@@_de_running:nn ##1 }
@@ -88,7 +88,7 @@
 \cs_new_protected:Npn \@@_put_freqs:nN #1#2
   {
     \tl_if_empty:NTF \l_@@_unit_tl
-      { \@@_put_none:n {#1} } { \@@_put_seq:nN {#1} #2 }
+      { \tc_x_put_none:n {#1} } { \tc_x_put_seq:nN {#1} #2 }
   }
 % A sample whose values are all equally frequent has no mode, unless it
 % has one value.
@@ -108,8 +108,8 @@
         \int_compare_p:nNn { \seq_count:N \l_@@_keep_seq }
           = { \seq_count:N \l_@@_tb_seq }
       }
-      { \@@_put_none:n { modes } }
-      { \@@_put_names:nN { modes } \l_@@_keep_seq }
+      { \tc_x_put_none:n { modes } }
+      { \tc_x_put_names:nN { modes } \l_@@_keep_seq }
   }
 \cs_new_protected:Npn \@@_de_mode:nn #1#2
   {
@@ -120,12 +120,12 @@
 % zero and one for |quantile|.
 \cs_new_protected:Npn \@@_de_at:
   {
-    \@@_put_none:n { freq-at , count-at , quantile }
-    \@@_items:nN { at } \l_@@_part_seq
+    \tc_x_put_none:n { freq-at , count-at , quantile }
+    \tc_item_list:nN { at } \l_@@_part_seq
     \seq_if_empty:NF \l_@@_part_seq
       {
-        \@@_quiet:n
-          { \@@_read:eN { \seq_item:Nn \l_@@_part_seq { 1 } } \l_@@_de_tl }
+        \tc_x_quiet:n
+          { \tc_x_read:eN { \seq_item:Nn \l_@@_part_seq { 1 } } \l_@@_de_tl }
         \@@_de_at_value:
       }
   }
@@ -133,16 +133,16 @@
   {
     \bool_lazy_and:nnTF { \l_@@_num_bool }
       { \str_if_eq_p:ee { \tl_head:N \l_@@_de_tl } { t } }
-      { \@@_bad:en { \use_ii:nnn \l_@@_de_tl } { at } }
+      { \tc_object_bad:en { \use_ii:nnn \l_@@_de_tl } { at } }
       {
         \int_zero:N \l_@@_run_int
         \int_zero:N \l_@@_de_int
         \seq_map_inline:Nn \l_@@_tb_seq { \@@_de_at:nn ##1 }
-        \@@_put:nn { freq-at }
+        \tc_x_put:nn { freq-at }
           { \exp_args:Ne \@@_freq:n { \int_use:N \l_@@_de_int } }
         \bool_if:NT \l_@@_num_bool
           {
-            \@@_put:nn { count-at }
+            \tc_x_put:nn { count-at }
               { \exp_args:Ne \@@_freq:n { \int_use:N \l_@@_run_int } }
             \@@_method_set:
             \str_if_eq:eeT { \tl_head:N \l_@@_de_tl } { n }
@@ -157,7 +157,7 @@
       { \int_set:Nn \l_@@_de_int {#2} }
     \bool_if:NT \l_@@_num_bool
       {
-        \fp_compare:nNnF { \@@_fp:n {#1} } > { \@@_fp:V \l_@@_de_tl }
+        \fp_compare:nNnF { \tc_x_fp:n {#1} } > { \tc_x_fp:V \l_@@_de_tl }
           { \int_add:Nn \l_@@_run_int {#2} }
       }
   }
@@ -168,7 +168,7 @@
       { \int_compare_p:nNn {#2} < {#3} }
       {
         \@@_quantile:nnN {#2} {#3} \l_@@_de_a_tl
-        \@@_put:nn { quantile } { \l_@@_de_a_tl }
+        \tc_x_put:nn { quantile } { \l_@@_de_a_tl }
       }
   }
 %    \end{macrocode}
@@ -178,12 +178,12 @@
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_de_centre:
   {
-    \@@_put:nn { mean } { \l_@@_mean_tl }
-    \@@_put:nn { median } { \l_@@_qb_tl }
+    \tc_x_put:nn { mean } { \l_@@_mean_tl }
+    \tc_x_put:nn { median } { \l_@@_qb_tl }
     \str_if_eq:eeTF { \tc_object_item:n { op } } { trim }
-      { \@@_put:nn { trimmed-mean } { \l_@@_mean_tl } }
-      { \@@_put_none:n { trimmed-mean } }
-    \@@_put_none:n { geometric-mean , harmonic-mean }
+      { \tc_x_put:nn { trimmed-mean } { \l_@@_mean_tl } }
+      { \tc_x_put_none:n { trimmed-mean } }
+    \tc_x_put_none:n { geometric-mean , harmonic-mean }
     \fp_compare:nNnT
       {
         \exp_last_unbraced:Ne \@@_first_fp:nn
@@ -196,9 +196,9 @@
     \tl_set:Nn \l_@@_de_tl { {n}{0}{1} }
     \fp_zero:N \l_@@_de_fp
     \seq_map_inline:Nn \l_@@_so_seq { \@@_de_means:nn ##1 }
-    \@@_put:nn { harmonic-mean }
-      { \@@_div:nn { \@@_int:n { \l_@@_sum_int } } \l_@@_de_tl }
-    \@@_put:nn { geometric-mean }
+    \tc_x_put:nn { harmonic-mean }
+      { \tc_x_div:nn { \tc_x_int:n { \l_@@_sum_int } } \l_@@_de_tl }
+    \tc_x_put:nn { geometric-mean }
       {
         {x} { \fp_eval:n { exp( \l_@@_de_fp / \l_@@_sum_int ) } } { }
       }
@@ -207,50 +207,53 @@
   {
     \tl_set:Ne \l_@@_de_tl
       {
-        \@@_add:nn \l_@@_de_tl
-          { \@@_div:nn { {n}{#2}{1} } { \exp_not:n {#1} } }
+        \tc_x_add:nn \l_@@_de_tl
+          { \tc_x_div:nn { {n}{#2}{1} } { \exp_not:n {#1} } }
       }
-    \@@_tidy:N \l_@@_de_tl
-    \fp_add:Nn \l_@@_de_fp { #2 * ln( \@@_fp:n {#1} ) }
+    \tc_x_tidy:N \l_@@_de_tl
+    \fp_add:Nn \l_@@_de_fp { #2 * ln( \tc_x_fp:n {#1} ) }
   }
 \cs_new_protected:Npn \@@_de_spread:
   {
-    \@@_put:nn { variance } { \l_@@_var_tl }
-    \@@_put:nn { sd } { \l_@@_sd_tl }
+    \tc_x_put:nn { variance } { \l_@@_var_tl }
+    \tc_x_put:nn { sd } { \l_@@_sd_tl }
     \@@_de_cv:nN { cv } \l_@@_sd_tl
     \tl_set:Ne \l_@@_de_a_tl
       { \exp_last_unbraced:Ne \use_i:nn { \seq_item:Nn \l_@@_so_seq { 1 } } }
     \tl_set:Ne \l_@@_de_b_tl
       { \exp_last_unbraced:Ne \use_i:nn { \seq_item:Nn \l_@@_so_seq { -1 } } }
-    \@@_put:nn { min } { \l_@@_de_a_tl }
-    \@@_put:nn { max } { \l_@@_de_b_tl }
-    \@@_put:nn { range } { \@@_sub:nn \l_@@_de_b_tl \l_@@_de_a_tl }
-    \@@_put:nn { iqr } { \@@_sub:nn \l_@@_qc_tl \l_@@_qa_tl }
-    \tl_set:Ne \l_@@_de_a_tl { \@@_add:nn \l_@@_qc_tl \l_@@_qa_tl }
-    \int_compare:nNnTF { \@@_sign:V \l_@@_de_a_tl } = { 0 }
-      { \@@_put_none:n { quartile-coefficient } }
+    \tc_x_put:nn { min } { \l_@@_de_a_tl }
+    \tc_x_put:nn { max } { \l_@@_de_b_tl }
+    \tc_x_put:nn { range } { \tc_x_sub:nn \l_@@_de_b_tl \l_@@_de_a_tl }
+    \tc_x_put:nn { iqr } { \tc_x_sub:nn \l_@@_qc_tl \l_@@_qa_tl }
+    \tl_set:Ne \l_@@_de_a_tl { \tc_x_add:nn \l_@@_qc_tl \l_@@_qa_tl }
+    \int_compare:nNnTF { \tc_x_sign:V \l_@@_de_a_tl } = { 0 }
+      { \tc_x_put_none:n { quartile-coefficient } }
       {
-        \@@_put:nn { quartile-coefficient }
-          { \@@_div:nn { \@@_sub:nn \l_@@_qc_tl \l_@@_qa_tl } \l_@@_de_a_tl }
+        \tc_x_put:nn { quartile-coefficient }
+          {
+            \tc_x_div:nn { \tc_x_sub:nn \l_@@_qc_tl \l_@@_qa_tl }
+              \l_@@_de_a_tl
+          }
       }
     \@@_de_deviation:N \l_@@_mean_tl
-    \@@_put:nn { mean-abs-dev } { \@@_part:n { \l_@@_de_tl } }
+    \tc_x_put:nn { mean-abs-dev } { \@@_part:n { \l_@@_de_tl } }
     \@@_de_deviation:N \l_@@_qb_tl
     \seq_set_eq:NN \l_@@_keep_seq \l_@@_so_seq
     \seq_set_eq:NN \l_@@_so_seq \l_@@_de_seq
     \@@_ascending:N \l_@@_so_seq
     \@@_place:nnN { \l_@@_sum_int } { 2 } \l_@@_de_a_tl
-    \@@_put:nn { median-abs-dev } { \l_@@_de_a_tl }
+    \tc_x_put:nn { median-abs-dev } { \l_@@_de_a_tl }
     \seq_set_eq:NN \l_@@_so_seq \l_@@_keep_seq
   }
 \cs_new_protected:Npn \@@_de_cv:nN #1#2
   {
-    \int_compare:nNnTF { \@@_sign:V \l_@@_mean_tl } = { 0 }
-      { \@@_put_none:n {#1} }
+    \int_compare:nNnTF { \tc_x_sign:V \l_@@_mean_tl } = { 0 }
+      { \tc_x_put_none:n {#1} }
       {
         \tl_set:Ne \l_@@_de_tl
-          { \@@_div:nn #2 { \@@_abs:n { \l_@@_mean_tl } } }
-        \@@_put:nn {#1} { \l_@@_de_tl }
+          { \tc_x_div:nn #2 { \tc_x_abs:n { \l_@@_mean_tl } } }
+        \tc_x_put:nn {#1} { \l_@@_de_tl }
       }
   }
 % The distances to |#1| with their weights, and their sum.
@@ -262,71 +265,74 @@
   }
 \cs_new_protected:Npn \@@_de_deviation:Nnn #1#2#3
   {
-    \tl_set:Ne \l_@@_de_b_tl { \@@_sub:nn { \exp_not:n {#2} } #1 }
-    \@@_tidy:N \l_@@_de_b_tl
-    \tl_set:Ne \l_@@_de_b_tl { \@@_abs:n { \l_@@_de_b_tl } }
+    \tl_set:Ne \l_@@_de_b_tl { \tc_x_sub:nn { \exp_not:n {#2} } #1 }
+    \tc_x_tidy:N \l_@@_de_b_tl
+    \tl_set:Ne \l_@@_de_b_tl { \tc_x_abs:n { \l_@@_de_b_tl } }
     \seq_put_right:Ne \l_@@_de_seq { { \l_@@_de_b_tl } {#3} }
     \tl_set:Ne \l_@@_de_tl
       {
-        \@@_add:nn \l_@@_de_tl
-          { \@@_mul:nn { {n}{#3}{1} } \l_@@_de_b_tl }
+        \tc_x_add:nn \l_@@_de_tl
+          { \tc_x_mul:nn { {n}{#3}{1} } \l_@@_de_b_tl }
       }
-    \@@_tidy:N \l_@@_de_tl
+    \tc_x_tidy:N \l_@@_de_tl
   }
 % The estimates from a sample divide by one less than its size.
 \cs_new_protected:Npn \@@_de_sample:
   {
     \tl_if_empty:NTF \l_@@_unit_tl
-      { \@@_put_none:n { sum , sum-squares , sum-dev-squares } }
+      { \tc_x_put_none:n { sum , sum-squares , sum-dev-squares } }
       {
-        \@@_put:nn { sum } { \@@_mul:nn \l_@@_sum_a_tl \l_@@_unit_tl }
-        \@@_put:nn { sum-squares }
-          { \@@_mul:nn \l_@@_sum_b_tl \l_@@_unit_tl }
-        \@@_put:nn { sum-dev-squares }
-          { \@@_mul:nn \l_@@_var_tl \l_@@_total_tl }
+        \tc_x_put:nn { sum } { \tc_x_mul:nn \l_@@_sum_a_tl \l_@@_unit_tl }
+        \tc_x_put:nn { sum-squares }
+          { \tc_x_mul:nn \l_@@_sum_b_tl \l_@@_unit_tl }
+        \tc_x_put:nn { sum-dev-squares }
+          { \tc_x_mul:nn \l_@@_var_tl \l_@@_total_tl }
       }
-    \@@_put_none:n
+    \tc_x_put_none:n
       { sample-variance , sample-sd , sample-cv , standard-error }
     \int_compare:nNnT { \@@_size: } > { 1 }
       {
         \tl_set:Ne \l_@@_de_a_tl
           {
-            \@@_mul:nn \l_@@_var_tl
-              { \@@_rat:nn { \@@_size: } { \int_eval:n { \@@_size: - 1 } } }
+            \tc_x_mul:nn \l_@@_var_tl
+              { \tc_x_rat:nn { \@@_size: } { \int_eval:n { \@@_size: - 1 } } }
           }
-        \@@_put:nn { sample-variance } { \l_@@_de_a_tl }
-        \@@_root:nN { \l_@@_de_a_tl } \l_@@_de_b_tl
-        \@@_put:nn { sample-sd } { \l_@@_de_b_tl }
+        \tc_x_put:nn { sample-variance } { \l_@@_de_a_tl }
+        \tc_x_root:nN { \l_@@_de_a_tl } \l_@@_de_b_tl
+        \tc_x_put:nn { sample-sd } { \l_@@_de_b_tl }
         \@@_de_cv:nN { sample-cv } \l_@@_de_b_tl
-        \@@_root:nN { \@@_div:nn \l_@@_de_a_tl \l_@@_total_tl }
+        \tc_x_root:nN { \tc_x_div:nn \l_@@_de_a_tl \l_@@_total_tl }
           \l_@@_de_b_tl
-        \@@_put:nn { standard-error } { \l_@@_de_b_tl }
+        \tc_x_put:nn { standard-error } { \l_@@_de_b_tl }
       }
   }
 % The third and the fourth moment about the mean, from the sums.
 \cs_new_protected:Npn \@@_de_shape:
   {
-    \int_compare:nNnTF { \@@_sign:V \l_@@_var_tl } = { 0 }
-      { \@@_put_none:n { skewness , kurtosis } }
+    \int_compare:nNnTF { \tc_x_sign:V \l_@@_var_tl } = { 0 }
+      { \tc_x_put_none:n { skewness , kurtosis } }
       {
         \tl_set:Ne \l_@@_de_a_tl
-          { \@@_mul:nn \l_@@_mean_tl \l_@@_mean_tl }
+          { \tc_x_mul:nn \l_@@_mean_tl \l_@@_mean_tl }
         \tl_set:Ne \l_@@_de_b_tl
           {
-            \@@_sub:nn { \@@_part:n { \l_@@_sum_c_tl } }
+            \tc_x_sub:nn { \@@_part:n { \l_@@_sum_c_tl } }
               {
-                \@@_mul:nn \l_@@_mean_tl
+                \tc_x_mul:nn \l_@@_mean_tl
                   {
-                    \@@_add:nn { \@@_mul:nn { {n}{3}{1} } \l_@@_var_tl }
+                    \tc_x_add:nn { \tc_x_mul:nn { {n}{3}{1} } \l_@@_var_tl }
                       \l_@@_de_a_tl
                   }
               }
           }
-        \@@_tidy:N \l_@@_de_b_tl
+        \tc_x_tidy:N \l_@@_de_b_tl
         \tl_set:Ne \l_@@_de_tl
-          { \@@_div:nn \l_@@_de_b_tl { \@@_mul:nn \l_@@_var_tl \l_@@_sd_tl } }
-        \@@_tidy:N \l_@@_de_tl
-        \@@_put:nn { skewness } { \l_@@_de_tl }
+          {
+            \tc_x_div:nn \l_@@_de_b_tl
+              { \tc_x_mul:nn \l_@@_var_tl \l_@@_sd_tl }
+          }
+        \tc_x_tidy:N \l_@@_de_tl
+        \tc_x_put:nn { skewness } { \l_@@_de_tl }
         \@@_de_kurtosis:
       }
   }
@@ -334,27 +340,27 @@
   {
     \tl_set:Ne \l_@@_de_tl
       {
-        \@@_sub:nn { \@@_part:n { \l_@@_sum_d_tl } }
+        \tc_x_sub:nn { \@@_part:n { \l_@@_sum_d_tl } }
           {
-            \@@_add:nn
+            \tc_x_add:nn
               {
-                \@@_mul:nn { \@@_mul:nn { {n}{4}{1} } \l_@@_mean_tl }
+                \tc_x_mul:nn { \tc_x_mul:nn { {n}{4}{1} } \l_@@_mean_tl }
                   \l_@@_de_b_tl
               }
               {
-                \@@_mul:nn \l_@@_de_a_tl
+                \tc_x_mul:nn \l_@@_de_a_tl
                   {
-                    \@@_add:nn { \@@_mul:nn { {n}{6}{1} } \l_@@_var_tl }
+                    \tc_x_add:nn { \tc_x_mul:nn { {n}{6}{1} } \l_@@_var_tl }
                       \l_@@_de_a_tl
                   }
               }
           }
       }
-    \@@_tidy:N \l_@@_de_tl
+    \tc_x_tidy:N \l_@@_de_tl
     \tl_set:Ne \l_@@_de_tl
-      { \@@_div:nn \l_@@_de_tl { \@@_mul:nn \l_@@_var_tl \l_@@_var_tl } }
-    \@@_tidy:N \l_@@_de_tl
-    \@@_put:nn { kurtosis } { \l_@@_de_tl }
+      { \tc_x_div:nn \l_@@_de_tl { \tc_x_mul:nn \l_@@_var_tl \l_@@_var_tl } }
+    \tc_x_tidy:N \l_@@_de_tl
+    \tc_x_put:nn { kurtosis } { \l_@@_de_tl }
   }
 %    \end{macrocode}
 %
@@ -373,7 +379,7 @@
     \seq_put_right:NV \l_@@_de_seq \l_@@_qa_tl
     \seq_put_right:NV \l_@@_de_seq \l_@@_qb_tl
     \seq_put_right:NV \l_@@_de_seq \l_@@_qc_tl
-    \@@_put_seq:nN { quartiles } \l_@@_de_seq
+    \tc_x_put_seq:nN { quartiles } \l_@@_de_seq
   }
 \cs_new_protected:Npn \@@_de_levels:nn #1#2
   {
@@ -383,18 +389,18 @@
         \@@_quantile:nnN {##1} {#2} \l_@@_de_tl
         \seq_put_right:NV \l_@@_de_seq \l_@@_de_tl
       }
-    \@@_put_seq:nN {#1} \l_@@_de_seq
+    \tc_x_put_seq:nN {#1} \l_@@_de_seq
   }
 \cs_new_protected:Npn \@@_de_outliers:
   {
     \@@_fences:
     \tc_object_put:ne { fences }
-      { \@@_show:V \l_@@_de_a_tl , ~ \@@_show:V \l_@@_de_b_tl }
+      { \tc_x_show:V \l_@@_de_a_tl , ~ \tc_x_show:V \l_@@_de_b_tl }
     \seq_clear:N \l_@@_de_seq
     \int_zero:N \l_@@_run_int
     \seq_map_inline:Nn \l_@@_so_seq { \@@_de_outlier:nn ##1 }
-    \@@_put_seq:nN { outliers } \l_@@_de_seq
-    \@@_put:nn { outlier-count }
+    \tc_x_put_seq:nN { outliers } \l_@@_de_seq
+    \tc_x_put:nn { outlier-count }
       { \exp_args:Ne \@@_freq:n { \int_use:N \l_@@_run_int } }
   }
 % The two limits of the usual values, in |de_a| and |de_b|.
@@ -402,34 +408,34 @@
   {
     \str_if_eq:eeTF { \tc_object_item:n { outlier-method } } { z-score }
       {
-        \@@_quiet:n
+        \tc_x_quiet:n
           {
-            \@@_number:nnN { outlier-threshold } { {n}{3}{1} } \l_@@_de_tl
+            \tc_x_key:nnN { outlier-threshold } { {n}{3}{1} } \l_@@_de_tl
           }
         \@@_fences:NNN \l_@@_mean_tl \l_@@_mean_tl \l_@@_sd_tl
       }
       {
-        \@@_quiet:n
+        \tc_x_quiet:n
           {
-            \@@_number:nnN { outlier-threshold } { {n}{3}{2} } \l_@@_de_tl
+            \tc_x_key:nnN { outlier-threshold } { {n}{3}{2} } \l_@@_de_tl
           }
-        \tl_set:Ne \l_@@_term_tl { \@@_sub:nn \l_@@_qc_tl \l_@@_qa_tl }
+        \tl_set:Ne \l_@@_term_tl { \tc_x_sub:nn \l_@@_qc_tl \l_@@_qa_tl }
         \@@_fences:NNN \l_@@_qa_tl \l_@@_qc_tl \l_@@_term_tl
       }
   }
 \cs_new_protected:Npn \@@_fences:NNN #1#2#3
   {
-    \tl_set:Ne \l_@@_de_tl { \@@_mul:nn \l_@@_de_tl #3 }
-    \tl_set:Ne \l_@@_de_a_tl { \@@_sub:nn #1 \l_@@_de_tl }
-    \tl_set:Ne \l_@@_de_b_tl { \@@_add:nn #2 \l_@@_de_tl }
-    \@@_tidy:N \l_@@_de_a_tl
-    \@@_tidy:N \l_@@_de_b_tl
+    \tl_set:Ne \l_@@_de_tl { \tc_x_mul:nn \l_@@_de_tl #3 }
+    \tl_set:Ne \l_@@_de_a_tl { \tc_x_sub:nn #1 \l_@@_de_tl }
+    \tl_set:Ne \l_@@_de_b_tl { \tc_x_add:nn #2 \l_@@_de_tl }
+    \tc_x_tidy:N \l_@@_de_a_tl
+    \tc_x_tidy:N \l_@@_de_b_tl
   }
 \prg_new_conditional:Npnn \@@_if_usual:n #1 { TF , T , F }
   {
     \bool_lazy_or:nnTF
-      { \fp_compare_p:nNn { \@@_fp:n {#1} } < { \@@_fp:V \l_@@_de_a_tl } }
-      { \fp_compare_p:nNn { \@@_fp:n {#1} } > { \@@_fp:V \l_@@_de_b_tl } }
+      { \fp_compare_p:nNn { \tc_x_fp:n {#1} } < { \tc_x_fp:V \l_@@_de_a_tl } }
+      { \fp_compare_p:nNn { \tc_x_fp:n {#1} } > { \tc_x_fp:V \l_@@_de_b_tl } }
       { \prg_return_false: } { \prg_return_true: }
   }
 \cs_new_protected:Npn \@@_de_outlier:nn #1#2
@@ -457,15 +463,15 @@
     \tc_object_put:ne { steps }
       {
         mean ~ = ~ ( \seq_use:Nn \l_@@_de_seq { ~ + ~ } ) /
-          \int_use:N \l_@@_sum_int \c_space_tl = ~ \@@_show:V \l_@@_mean_tl ,
+          \int_use:N \l_@@_sum_int \c_space_tl = ~ \tc_x_show:V \l_@@_mean_tl ,
         \c_space_tl
         variance ~ = ~ ( \seq_use:Nn \l_@@_keep_seq { ~ + ~ } ) /
           \int_use:N \l_@@_sum_int \c_space_tl
-          - ~ ( \@@_show:V \l_@@_mean_tl ) ^ 2 ~ = ~
-          \@@_show:V \l_@@_var_tl ,
+          - ~ ( \tc_x_show:V \l_@@_mean_tl ) ^ 2 ~ = ~
+          \tc_x_show:V \l_@@_var_tl ,
         \c_space_tl
-        sd ~ = ~ sqrt( \@@_show:V \l_@@_var_tl ) ~ = ~
-          \@@_show:V \l_@@_sd_tl
+        sd ~ = ~ sqrt( \tc_x_show:V \l_@@_var_tl ) ~ = ~
+          \tc_x_show:V \l_@@_sd_tl
       }
   }
 \cs_new:Npn \@@_de_product:nn #1#2
@@ -476,8 +482,8 @@
   {
     \bool_lazy_and:nnTF
       { ! \str_if_eq_p:ee { \use_i:nnn #1 } { s } }
-      { ! \int_compare_p:nNn { \@@_sign:n {#1} } < { 0 } }
-      { \@@_base:e { \@@_show:n {#1} } } { ( \@@_show:n {#1} ) }
+      { ! \int_compare_p:nNn { \tc_x_sign:n {#1} } < { 0 } }
+      { \@@_base:e { \tc_x_show:n {#1} } } { ( \tc_x_show:n {#1} ) }
   }
 % A fraction is in brackets too.
 \cs_new:Npn \@@_base:n #1

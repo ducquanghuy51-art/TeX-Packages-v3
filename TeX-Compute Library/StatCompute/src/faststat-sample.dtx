@@ -19,6 +19,8 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=faststat>
+\seq_new:N \l_@@_part_seq
+\tl_new:N \l_@@_items_tl
 \seq_new:N \l_@@_it_seq
 \seq_new:N \l_@@_tb_seq
 \seq_new:N \l_@@_so_seq
@@ -65,7 +67,7 @@
 \cs_new_protected:Npn \@@_table_word:nnn #1#2#3
   {
     \str_if_eq:eeT { \tl_head:n {#2} } { t }
-      { \@@_bad:en { \use_ii:nnn #2 } {#1} }
+      { \tc_object_bad:en { \use_ii:nnn #2 } {#1} }
   }
 \cs_new_protected:Npn \@@_table_scale:n #1
   {
@@ -76,7 +78,7 @@
     \seq_map_inline:Nn \l_@@_tb_seq { \@@_table_sum:nnn {#1} ##1 }
     \tc_object_if_ok:T
       {
-        \int_compare:nNnF \l_@@_sum_int > { 0 } { \@@_bad:nn { } {#1} }
+        \int_compare:nNnF \l_@@_sum_int > { 0 } { \tc_object_bad:nn { } {#1} }
       }
   }
 \cs_new_protected:Npn \@@_table_lcm:nn #1#2 { \@@_table_lcm:nnn #2 }
@@ -96,7 +98,7 @@
 \cs_new_protected:Npn \@@_table_sum:nnn #1#2#3
   {
     \int_add:Nn \l_@@_sum_int {#3}
-    \int_compare:nNnT {#3} < { 0 } { \@@_bad:nn {#3} {#1} }
+    \int_compare:nNnT {#3} < { 0 } { \tc_object_bad:nn {#3} {#1} }
   }
 % The same value in another place adds to its first weight.
 \cs_new_protected:Npn \@@_table_group:
@@ -138,7 +140,7 @@
           { \sort_return_swapped: } { \sort_return_same: }
       }
   }
-\cs_new:Npn \@@_first_fp:nn #1#2 { \@@_fp:n {#1} }
+\cs_new:Npn \@@_first_fp:nn #1#2 { \tc_x_fp:n {#1} }
 % The order of the table. Without |sort| numbers go up and names stay.
 \cs_new_protected:Npn \@@_table_sort:
   {
@@ -167,7 +169,7 @@
           { \sort_return_swapped: } { \sort_return_same: }
       }
   }
-\cs_new:Npn \@@_first_text:nn #1#2 { \@@_show:n {#1} }
+\cs_new:Npn \@@_first_text:nn #1#2 { \tc_x_show:n {#1} }
 \cs_new_protected:Npn \@@_table_often:N #1
   {
     \seq_sort:Nn \l_@@_tb_seq
@@ -200,7 +202,7 @@
       {
         \tl_set:Ne #3
           {
-            \@@_mul:nn { {n}{1}{2} } { \@@_add:nn \l_@@_lo_tl \l_@@_hi_tl }
+            \tc_x_mul:nn { {n}{1}{2} } { \tc_x_add:nn \l_@@_lo_tl \l_@@_hi_tl }
           }
       }
   }
@@ -272,14 +274,14 @@
         \@@_item_at:nN { \l_@@_at_int + 1 } \l_@@_hi_tl
         \tl_set:Ne #3
           {
-            \@@_add:nn \l_@@_lo_tl
+            \tc_x_add:nn \l_@@_lo_tl
               {
-                \@@_mul:nn
-                  { \@@_rat:nn { \int_use:N \l_@@_rest_int } {#2} }
-                  { \@@_sub:nn \l_@@_hi_tl \l_@@_lo_tl }
+                \tc_x_mul:nn
+                  { \tc_x_rat:nn { \int_use:N \l_@@_rest_int } {#2} }
+                  { \tc_x_sub:nn \l_@@_hi_tl \l_@@_lo_tl }
               }
           }
-        \@@_tidy:N #3
+        \tc_x_tidy:N #3
       }
   }
 % The quartiles of a school book are the medians of the two halves; the
@@ -327,28 +329,28 @@
     \tl_set:Ne \l_@@_mean_tl { \@@_part:n { \l_@@_sum_a_tl } }
     \tl_set:Ne \l_@@_var_tl
       {
-        \@@_sub:nn { \@@_part:n { \l_@@_sum_b_tl } }
-          { \@@_mul:nn \l_@@_mean_tl \l_@@_mean_tl }
+        \tc_x_sub:nn { \@@_part:n { \l_@@_sum_b_tl } }
+          { \tc_x_mul:nn \l_@@_mean_tl \l_@@_mean_tl }
       }
-    \@@_tidy:N \l_@@_var_tl
-    \int_compare:nNnT { \@@_sign:V \l_@@_var_tl } < { 0 }
+    \tc_x_tidy:N \l_@@_var_tl
+    \int_compare:nNnT { \tc_x_sign:V \l_@@_var_tl } < { 0 }
       { \tl_set:Nn \l_@@_var_tl { {n}{0}{1} } }
-    \@@_root:nN { \l_@@_var_tl } \l_@@_sd_tl
+    \tc_x_root:nN { \l_@@_var_tl } \l_@@_sd_tl
   }
 % |#1| divided by the whole weight.
 \cs_new:Npn \@@_part:n #1
-  { \@@_div:nn {#1} { \@@_int:n { \l_@@_sum_int } } }
+  { \tc_x_div:nn {#1} { \tc_x_int:n { \l_@@_sum_int } } }
 \cs_new_protected:Npn \@@_sums:nnn #1#2#3
   {
     \tl_set:Nn \l_@@_term_tl { {n}{#3}{1} }
     \clist_map_inline:nn {#1}
       {
         \tl_set:Ne \l_@@_term_tl
-          { \@@_mul:nn \l_@@_term_tl { \exp_not:n {#2} } }
-        \@@_tidy:N \l_@@_term_tl
+          { \tc_x_mul:nn \l_@@_term_tl { \exp_not:n {#2} } }
+        \tc_x_tidy:N \l_@@_term_tl
         \tl_set:ce { l_@@_sum_ ##1 _tl }
-          { \@@_add:nn { \use:c { l_@@_sum_ ##1 _tl } } \l_@@_term_tl }
-        \exp_args:Nc \@@_tidy:N { l_@@_sum_ ##1 _tl }
+          { \tc_x_add:nn { \use:c { l_@@_sum_ ##1 _tl } } \l_@@_term_tl }
+        \exp_args:Nc \tc_x_tidy:N { l_@@_sum_ ##1 _tl }
       }
   }
 %</code>

@@ -44,8 +44,8 @@
   {
     \seq_clear:N \l_@@_lo_seq
     \seq_clear:N \l_@@_up_seq
-    \@@_items:nN { bins } \l_@@_cl_seq
-    \seq_if_empty:NT \l_@@_cl_seq { \@@_bad:nn { } { bins } }
+    \tc_item_list:nN { bins } \l_@@_cl_seq
+    \seq_if_empty:NT \l_@@_cl_seq { \tc_object_bad:nn { } { bins } }
     \tl_set:Ne \l_@@_cl_tl { \seq_item:Nn \l_@@_cl_seq { 1 } }
     \regex_match:NVTF \c_@@_end_regex \l_@@_cl_tl
       { \@@_cl_ends: }
@@ -73,17 +73,17 @@
         \str_if_eq:eeT { \seq_item:Nn \l_@@_cl_part_seq { 2 } } { ( }
           { \bool_set_true:N \l_@@_right_bool }
       }
-      { \@@_bad:nn {#1} { bins } }
+      { \tc_object_bad:nn {#1} { bins } }
   }
 \cs_new_protected:Npn \@@_cl_read:nnN #1#2#3
   {
-    \@@_read_number:enN { \seq_item:Nn \l_@@_cl_part_seq {#1} } { bins } #3
+    \tc_x_read_number:enN { \seq_item:Nn \l_@@_cl_part_seq {#1} } { bins } #3
   }
 \cs_new_protected:Npn \@@_cl_ends:
   {
     \seq_map_inline:Nn \l_@@_cl_seq
       {
-        \@@_read_number:nnN {##1} { bins } \l_@@_cl_a_tl
+        \tc_x_read_number:nnN {##1} { bins } \l_@@_cl_a_tl
         \seq_put_right:NV \l_@@_lo_seq \l_@@_cl_a_tl
       }
     \@@_cl_from_ends:
@@ -94,7 +94,7 @@
     \seq_set_eq:NN \l_@@_up_seq \l_@@_lo_seq
     \seq_pop_left:NN \l_@@_up_seq \l_@@_cl_a_tl
     \seq_pop_right:NN \l_@@_lo_seq \l_@@_cl_a_tl
-    \seq_if_empty:NT \l_@@_lo_seq { \@@_bad:nn { } { bins } }
+    \seq_if_empty:NT \l_@@_lo_seq { \tc_object_bad:nn { } { bins } }
   }
 % The classes go up and do not overlap.
 \cs_new_protected:Npn \@@_cl_check:
@@ -108,22 +108,25 @@
   }
 \cs_new_protected:Npn \@@_cl_check:nn #1#2
   {
-    \fp_compare:nNnF { \@@_fp:n {#2} } > { \@@_fp:n {#1} }
-      { \@@_bad:en { \@@_show:n {#1} : \@@_show:n {#2} } { bins } }
+    \fp_compare:nNnF { \tc_x_fp:n {#2} } > { \tc_x_fp:n {#1} }
+      { \tc_object_bad:en { \tc_x_show:n {#1} : \tc_x_show:n {#2} } { bins } }
     \tl_if_empty:NF \l_@@_cl_tl
       {
-        \fp_compare:nNnT { \@@_fp:n {#1} } < { \@@_fp:V \l_@@_cl_tl }
-          { \@@_bad:en { \@@_show:n {#1} : \@@_show:n {#2} } { bins } }
+        \fp_compare:nNnT { \tc_x_fp:n {#1} } < { \tc_x_fp:V \l_@@_cl_tl }
+          {
+            \tc_object_bad:en { \tc_x_show:n {#1} : \tc_x_show:n {#2} }
+              { bins }
+          }
       }
     \tl_set:Nn \l_@@_cl_tl {#2}
   }
 % The number of frequencies is the number of classes.
 \cs_new_protected:Npn \@@_cl_freqs:n #1
   {
-    \@@_numbers:nN {#1} \l_@@_fr_seq
+    \tc_x_keys:nN {#1} \l_@@_fr_seq
     \int_compare:nNnF { \seq_count:N \l_@@_fr_seq }
       = { \seq_count:N \l_@@_lo_seq }
-      { \@@_bad:en { \int_eval:n { \seq_count:N \l_@@_fr_seq } } {#1} }
+      { \tc_object_bad:en { \int_eval:n { \seq_count:N \l_@@_fr_seq } } {#1} }
   }
 %    \end{macrocode}
 %
@@ -139,7 +142,7 @@
     \seq_map_inline:Nn \l_@@_cl_seq
       {
         \seq_put_right:Ne \l_@@_fr_seq
-          { \@@_sub:nn { \exp_not:n {##1} } \l_@@_cl_a_tl }
+          { \tc_x_sub:nn { \exp_not:n {##1} } \l_@@_cl_a_tl }
         \tl_set:Nn \l_@@_cl_a_tl {##1}
       }
   }
@@ -151,7 +154,7 @@
       {
         \seq_put_right:Ne \l_@@_cl_seq
           {
-            \@@_mul:nn { \seq_item:Nn \l_@@_fr_seq {##1} }
+            \tc_x_mul:nn { \seq_item:Nn \l_@@_fr_seq {##1} }
               { \@@_cl_width:n {##1} }
           }
       }
@@ -159,14 +162,14 @@
   }
 \cs_new:Npn \@@_cl_width:n #1
   {
-    \@@_sub:nn { \seq_item:Nn \l_@@_up_seq {#1} }
+    \tc_x_sub:nn { \seq_item:Nn \l_@@_up_seq {#1} }
       { \seq_item:Nn \l_@@_lo_seq {#1} }
   }
 \cs_new:Npn \@@_cl_middle:n #1
   {
-    \@@_mul:nn { {n}{1}{2} }
+    \tc_x_mul:nn { {n}{1}{2} }
       {
-        \@@_add:nn { \seq_item:Nn \l_@@_up_seq {#1} }
+        \tc_x_add:nn { \seq_item:Nn \l_@@_up_seq {#1} }
           { \seq_item:Nn \l_@@_lo_seq {#1} }
       }
   }
@@ -176,16 +179,17 @@
   {
     \seq_clear:N \l_@@_lo_seq
     \seq_clear:N \l_@@_up_seq
-    \@@_numbers:nN { midpoints } \l_@@_cl_seq
+    \tc_x_keys:nN { midpoints } \l_@@_cl_seq
     \int_compare:nNnTF { \seq_count:N \l_@@_cl_seq } > { 1 }
       {
         \tl_set:Ne \l_@@_cl_a_tl
           {
-            \@@_mul:nn { {n}{1}{2} }
+            \tc_x_mul:nn { {n}{1}{2} }
               {
-                \@@_sub:nn
+                \tc_x_sub:nn
                   {
-                    \@@_mul:nn { {n}{3}{1} } { \seq_item:Nn \l_@@_cl_seq { 1 } }
+                    \tc_x_mul:nn { {n}{3}{1} }
+                      { \seq_item:Nn \l_@@_cl_seq { 1 } }
                   }
                   { \seq_item:Nn \l_@@_cl_seq { 2 } }
               }
@@ -194,7 +198,7 @@
         \@@_cl_check:
       }
       {
-        \@@_bad:en { \seq_map_function:NN \l_@@_cl_seq \@@_show:n }
+        \tc_object_bad:en { \seq_map_function:NN \l_@@_cl_seq \tc_x_show:n }
           { midpoints }
       }
     \tc_object_if_ok:T { \@@_cl_freqs:n { freqs } }
@@ -204,16 +208,16 @@
     \seq_put_right:NV \l_@@_lo_seq \l_@@_cl_a_tl
     \tl_set:Ne \l_@@_cl_a_tl
       {
-        \@@_sub:nn { \@@_mul:nn { {n}{2}{1} } { \exp_not:n {#1} } }
+        \tc_x_sub:nn { \tc_x_mul:nn { {n}{2}{1} } { \exp_not:n {#1} } }
           \l_@@_cl_a_tl
       }
     \seq_put_right:NV \l_@@_up_seq \l_@@_cl_a_tl
   }
 \cs_new_protected:Npn \@@_cl_uniform:
   {
-    \@@_numbers:nN { freqs } \l_@@_fr_seq
-    \@@_number:nnN { start } { {n}{0}{1} } \l_@@_cl_a_tl
-    \@@_number:nnN { width } { {n}{1}{1} } \l_@@_cl_b_tl
+    \tc_x_keys:nN { freqs } \l_@@_fr_seq
+    \tc_x_key:nnN { start } { {n}{0}{1} } \l_@@_cl_a_tl
+    \tc_x_key:nnN { width } { {n}{1}{1} } \l_@@_cl_b_tl
     \tc_object_if_ok:T
       { \exp_args:Ne \@@_cl_steps:n { \seq_count:N \l_@@_fr_seq } }
   }
@@ -225,8 +229,8 @@
       {
         \seq_put_right:Ne \l_@@_lo_seq
           {
-            \@@_add:nn \l_@@_cl_a_tl
-              { \@@_mul:nn { {n}{##1}{1} } \l_@@_cl_b_tl }
+            \tc_x_add:nn \l_@@_cl_a_tl
+              { \tc_x_mul:nn { {n}{##1}{1} } \l_@@_cl_b_tl }
           }
       }
     \@@_cl_from_ends:
@@ -239,7 +243,7 @@
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_cl_group:
   {
-    \@@_source:nn { dataset } { Dataset }
+    \tc_source_get:nn { dataset } { Dataset }
     \tc_object_if_ok:T
       {
         \@@_dv_load:
@@ -267,7 +271,7 @@
       {
         \seq_put_right:Ne \l_@@_fr_seq
           {
-            \@@_rat:nn { \use:c { l_@@_cl_f_ ##1 _tl } }
+            \tc_x_rat:nn { \use:c { l_@@_cl_f_ ##1 _tl } }
               { \int_use:N \l_@@_scale_int }
           }
       }
@@ -277,7 +281,7 @@
     \int_zero:N \l_@@_cl_at_int
     #1 {#2} {#3}
     \int_compare:nNnTF \l_@@_cl_at_int = { 0 }
-      { \@@_bad:en { \@@_show:n {#2} } { bins } }
+      { \tc_object_bad:en { \tc_x_show:n {#2} } { bins } }
       {
         \tl_set:ce { l_@@_cl_f_ \int_use:N \l_@@_cl_at_int _tl }
           {
@@ -305,12 +309,12 @@
           {
             \bool_if:NTF \l_@@_right_bool
               {
-                \@@_cl_end:Nn \l_@@_lo_seq {#2} < \@@_fp:n {#1}
-                && \@@_fp:n {#1} <= \@@_cl_end:Nn \l_@@_up_seq {#2}
+                \@@_cl_end:Nn \l_@@_lo_seq {#2} < \tc_x_fp:n {#1}
+                && \tc_x_fp:n {#1} <= \@@_cl_end:Nn \l_@@_up_seq {#2}
               }
               {
-                \@@_cl_end:Nn \l_@@_lo_seq {#2} <= \@@_fp:n {#1}
-                && \@@_fp:n {#1} < \@@_cl_end:Nn \l_@@_up_seq {#2}
+                \@@_cl_end:Nn \l_@@_lo_seq {#2} <= \tc_x_fp:n {#1}
+                && \tc_x_fp:n {#1} < \@@_cl_end:Nn \l_@@_up_seq {#2}
               }
           }
       }
@@ -318,7 +322,7 @@
     \int_compare:nNnTF \l_@@_cl_int = { 1 }
       { \prg_return_true: } { \prg_return_false: }
   }
-\cs_new:Npn \@@_cl_end:Nn #1#2 { \@@_fp:e { \seq_item:Nn #1 {#2} } }
+\cs_new:Npn \@@_cl_end:Nn #1#2 { \tc_x_fp:e { \seq_item:Nn #1 {#2} } }
 % The outer end that the rule leaves out belongs to its class too.
 \cs_new_protected:Npn \@@_cl_edge:nn #1#2
   {
@@ -336,7 +340,7 @@
   {
     \int_compare:nNnT {#2} = {#4}
       {
-        \fp_compare:nNnT { \@@_fp:n {#1} } = { \@@_cl_end:Nn #3 {#2} }
+        \fp_compare:nNnT { \tc_x_fp:n {#1} } = { \@@_cl_end:Nn #3 {#2} }
           { \int_set:Nn \l_@@_cl_int { 1 } }
       }
   }
@@ -349,7 +353,7 @@
   {
     \tl_set:Ne \l_@@_cl_tl { \tc_object_item:n { bin-rule } }
     \@@_dv_ends:NN \l_@@_lo_tl \l_@@_hi_tl
-    \exp_args:NnV \@@_number:nnN { start } \l_@@_lo_tl \l_@@_cl_a_tl
+    \exp_args:NnV \tc_x_key:nnN { start } \l_@@_lo_tl \l_@@_cl_a_tl
     \@@_whole:nnN { count } { \@@_cl_rule_count: } \l_@@_cl_int
     \str_if_eq:VnTF \l_@@_cl_tl { equal-count }
       { \@@_cl_equal: }
@@ -359,12 +363,12 @@
             \bool_set_true:N \l_@@_last_bool
             \tl_set:Ne \l_@@_cl_b_tl
               {
-                \@@_div:nn
+                \tc_x_div:nn
                   {
-                    \@@_sub:nn { \@@_add:nn \l_@@_lo_tl \l_@@_hi_tl }
+                    \tc_x_sub:nn { \tc_x_add:nn \l_@@_lo_tl \l_@@_hi_tl }
                       \l_@@_cl_a_tl
                   }
-                  { \@@_int:n { \l_@@_cl_int } }
+                  { \tc_x_int:n { \l_@@_cl_int } }
               }
             \exp_args:NV \@@_cl_steps:n \l_@@_cl_int
           }
@@ -373,8 +377,8 @@
 % As many classes as it takes to hold the greatest value.
 \cs_new_protected:Npn \@@_cl_wide:
   {
-    \@@_number:nnN { width } { {n}{1}{1} } \l_@@_cl_b_tl
-    \fp_compare:nNnTF { \@@_fp:V \l_@@_cl_b_tl } > { 0 }
+    \tc_x_key:nnN { width } { {n}{1}{1} } \l_@@_cl_b_tl
+    \fp_compare:nNnTF { \tc_x_fp:V \l_@@_cl_b_tl } > { 0 }
       {
         \tc_key_if_given:nF { count }
           {
@@ -386,7 +390,7 @@
           }
         \exp_args:NV \@@_cl_steps:n \l_@@_cl_int
       }
-      { \@@_bad:en { \tc_object_item:n { width } } { width } }
+      { \tc_object_bad:en { \tc_object_item:n { width } } { width } }
   }
 \cs_new:Npn \@@_cl_wide_count:
   {
@@ -396,8 +400,8 @@
   }
 \cs_new:Npn \@@_cl_ratio:
   {
-    ( \@@_fp:V \l_@@_lo_tl + \@@_fp:V \l_@@_hi_tl
-      - \@@_fp:V \l_@@_cl_a_tl ) / \@@_fp:V \l_@@_cl_b_tl
+    ( \tc_x_fp:V \l_@@_lo_tl + \tc_x_fp:V \l_@@_hi_tl
+      - \tc_x_fp:V \l_@@_cl_a_tl ) / \tc_x_fp:V \l_@@_cl_b_tl
   }
 \cs_new:Npn \@@_cl_rule_count:
   {
@@ -409,12 +413,12 @@
               { rice } { 2 * \@@_cl_n: ^ ( 1 / 3 ) }
               { scott }
                 {
-                  \@@_fp:V \l_@@_hi_tl * \@@_cl_n: ^ ( 1 / 3 )
+                  \tc_x_fp:V \l_@@_hi_tl * \@@_cl_n: ^ ( 1 / 3 )
                   / ( 3.49 * \@@_source_fp:n { sample-sd } )
                 }
               { freedman-diaconis }
                 {
-                  \@@_fp:V \l_@@_hi_tl * \@@_cl_n: ^ ( 1 / 3 )
+                  \tc_x_fp:V \l_@@_hi_tl * \@@_cl_n: ^ ( 1 / 3 )
                   / ( 2 * \@@_source_fp:n { iqr } )
                 }
             }
@@ -426,7 +430,7 @@
   { \fp_eval:n { \l_@@_sum_int / \l_@@_scale_int } }
 % A field of the source as a number; the text may have a root.
 \cs_new:Npn \@@_source_fp:n #1
-  { ( \exp_args:Ne \@@_plain_fp:n { \@@_source_item:n {#1} } ) }
+  { ( \exp_args:Ne \@@_plain_fp:n { \tc_source_item:n {#1} } ) }
 \cs_new:Npn \@@_plain_fp:n #1
   { \str_if_eq:nnTF {#1} { undefined } { 1 } {#1} }
 % The ends are quantiles, so every class has about the same frequency.
@@ -436,7 +440,7 @@
     \tl_clear:N \l_@@_method_tl
     \seq_clear:N \l_@@_lo_seq
     \tl_set_eq:NN \l_@@_cl_a_tl \l_@@_lo_tl
-    \tl_set:Ne \l_@@_cl_b_tl { \@@_add:nn \l_@@_lo_tl \l_@@_hi_tl }
+    \tl_set:Ne \l_@@_cl_b_tl { \tc_x_add:nn \l_@@_lo_tl \l_@@_hi_tl }
     \seq_put_right:NV \l_@@_lo_seq \l_@@_cl_a_tl
     \int_step_inline:nn { \l_@@_cl_int - 1 }
       {
@@ -456,19 +460,19 @@
 % Every old class must lie inside one new class.
 \cs_new_protected:Npn \@@_cl_rebin:
   {
-    \@@_source:nn { grouped } { Grouped }
+    \tc_source_get:nn { grouped } { Grouped }
     \tc_object_if_ok:T { \@@_cl_bins: }
     \tc_object_if_ok:T
       {
-        \str_if_eq:eeT { \@@_source_item:n { _decimal } } { true }
-          { \bool_set_true:N \l_@@_dec_bool }
+        \str_if_eq:eeT { \tc_source_item:n { _decimal } } { true }
+          { \bool_set_true:N \l_tc_x_decimal_bool }
         \bool_set:Nn \l_@@_rel_bool
-          { \str_if_eq_p:ee { \@@_source_item:n { _relative } } { true } }
-        \tl_set:Ne \l_@@_total_tl { \@@_source_item:n { _total } }
-        \int_set:Nn \l_@@_scale_int { \@@_source_item:n { _scale } }
-        \@@_source_take:nN { _table } \l_@@_dv_seq
-        \@@_source_take:nN { _lowers } \l_@@_cl_seq
-        \@@_source_take:nN { _uppers } \l_@@_cl_part_seq
+          { \str_if_eq_p:ee { \tc_source_item:n { _relative } } { true } }
+        \tl_set:Ne \l_@@_total_tl { \tc_source_item:n { _total } }
+        \int_set:Nn \l_@@_scale_int { \tc_source_item:n { _scale } }
+        \tc_source_take:nN { _table } \l_@@_dv_seq
+        \tc_source_take:nN { _lowers } \l_@@_cl_seq
+        \tc_source_take:nN { _uppers } \l_@@_cl_part_seq
         \int_zero:N \l_@@_run_int
         \@@_cl_count:N \@@_cl_join:nn
       }

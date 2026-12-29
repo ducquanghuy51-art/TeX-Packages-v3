@@ -1,0 +1,216 @@
+% \iffalse meta-comment
+% Part of tccore. Typeset through tccore.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Lists and sources}
+%
+% Texts of keys are split at a character outside brackets. An item such as
+% |d.values| stands for the items of a field of another object.
+%
+% \begin{function}{\tc_object_bad:nn}
+%   \begin{syntax}
+%     \cs{tc_object_bad:nn} \Arg{value} \Arg{key}
+%   \end{syntax}
+%   Refuses the open object because of a value, unless it has failed
+%   already. Not expandable.
+% \end{function}
+%
+% \begin{function}{\tc_item_get:nN, \tc_item_split:nnN, \tc_item_list:nN,
+%   \tc_item_list_text:nN}
+%   \begin{syntax}
+%     \cs{tc_item_get:nN} \Arg{key} \meta{tl var}
+%     \cs{tc_item_split:nnN} \Arg{text} \Arg{character} \meta{seq var}
+%     \cs{tc_item_list:nN} \Arg{key} \meta{seq var}
+%   \end{syntax}
+%   The text of a key without braces, the parts of a text, and the items of
+%   a key. Not expandable.
+% \end{function}
+%
+% \begin{function}{\tc_item_keep:nN, \tc_item_take:nN, \tc_item_rescan:N}
+%   \begin{syntax}
+%     \cs{tc_item_keep:nN} \Arg{field} \meta{seq var}
+%   \end{syntax}
+%   Store a sequence in a hidden field and take it back; read a text again
+%   so that its letters print. Not expandable.
+% \end{function}
+%
+% \begin{function}{\tc_source_get:nn, \tc_source_check:nn,
+%   \tc_source_take:nN}
+%   \begin{syntax}
+%     \cs{tc_source_get:nn} \Arg{key} \Arg{type}
+%   \end{syntax}
+%   Opens the solved object that a key names, or refuses it, and takes a
+%   hidden field of it as a sequence. Its name is in |\l_tc_source_tl|. Not
+%   expandable.
+% \end{function}
+%
+% \begin{function}[EXP]{\tc_source_item:n}
+%   \begin{syntax}
+%     \cs{tc_source_item:n} \Arg{field}
+%   \end{syntax}
+%   A field of the source. Expandable.
+% \end{function}
+%
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Lists and sources}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=tc>
+\seq_new:N \l_@@_item_seq
+\tl_new:N \l_@@_item_tl
+\cs_new_protected:Npn \tc_object_bad:nn #1#2
+  { \tc_object_if_ok:T { \tc_object_fail:nnn { bad-input } {#1} {#2} } }
+\cs_generate_variant:Nn \tc_object_bad:nn { V , e }
+%    \end{macrocode}
+%
+% \subsection{Texts and items}
+%
+%    \begin{macrocode}
+\tl_new:N \l_@@_item_split_tl
+\int_new:N \l_@@_item_split_int
+\seq_new:N \l_@@_item_split_seq
+\seq_new:N \l_@@_item_part_seq
+\seq_new:N \l_@@_item_field_seq
+\tl_new:N \l_@@_item_list_tl
+\regex_const:Nn \c_@@_item_field_regex
+  { \A ( [A-Za-z] [A-Za-z0-9\'\-]* ) \. ( [a-z] [a-z\-]* ) \Z }
+\cs_new_protected:Npn \tc_item_get:nN #1#2
+  {
+    \tl_set:Ne #2 { \tc_object_item:n {#1} }
+    \tl_set:Ne #2 { \tl_to_str:V #2 }
+    \regex_replace_all:nnN { [\{\}] } { } #2
+    \tl_trim_spaces:N #2
+  }
+% Splits a text at the character |#2| outside brackets.
+\cs_new_protected:Npn \tc_item_split:nnN #1#2#3
+  {
+    \seq_clear:N \l_@@_item_split_seq
+    \tl_clear:N \l_@@_item_split_tl
+    \int_zero:N \l_@@_item_split_int
+    \str_map_inline:nn { #1 #2 } { \@@_item_split_char:nn {##1} {#2} }
+    \seq_set_eq:NN #3 \l_@@_item_split_seq
+  }
+\cs_generate_variant:Nn \tc_item_split:nnN { V , e }
+\cs_new_protected:Npn \@@_item_split_char:nn #1#2
+  {
+    \str_case:nn {#1}
+      {
+        { ( } { \int_incr:N \l_@@_item_split_int }
+        { [ } { \int_incr:N \l_@@_item_split_int }
+        { ) } { \int_decr:N \l_@@_item_split_int }
+        { ] } { \int_decr:N \l_@@_item_split_int }
+      }
+    \bool_lazy_and:nnTF
+      { \str_if_eq_p:nn {#1} {#2} }
+      { \int_compare_p:nNn \l_@@_item_split_int < { 1 } }
+      {
+        \tl_trim_spaces:N \l_@@_item_split_tl
+        \tl_if_empty:NF \l_@@_item_split_tl
+          { \seq_put_right:NV \l_@@_item_split_seq \l_@@_item_split_tl }
+        \tl_clear:N \l_@@_item_split_tl
+      }
+      { \tl_put_right:Nn \l_@@_item_split_tl {#1} }
+  }
+% The items of a key. A field such as |d.values| stands for its items.
+\cs_new_protected:Npn \tc_item_list:nN #1#2
+  {
+    \tc_item_get:nN {#1} \l_@@_item_list_tl
+    \tc_item_list_text:VN \l_@@_item_list_tl #2
+  }
+\cs_new_protected:Npn \tc_item_list_text:nN #1#2
+  {
+    \tc_item_split:nnN {#1} { , } \l_@@_item_seq
+    \seq_clear:N #2
+    \seq_map_inline:Nn \l_@@_item_seq
+      {
+        \regex_extract_once:NnNTF \c_@@_item_field_regex {##1}
+          \l_@@_item_field_seq
+          {
+            \exp_args:Nee \@@_item_field:nnN
+              { \seq_item:Nn \l_@@_item_field_seq { 2 } }
+              { \seq_item:Nn \l_@@_item_field_seq { 3 } } #2
+          }
+          { \seq_put_right:Nn #2 {##1} }
+      }
+  }
+\cs_generate_variant:Nn \tc_item_list_text:nN { V , e }
+\cs_new_protected:Npn \@@_item_field:nnN #1#2#3
+  {
+    \tl_set:Ne \l_@@_item_list_tl { \tc_store_item:nn {#1} {#2} }
+    \tl_if_empty:NTF \l_@@_item_list_tl
+      {
+        \tc_store_if_exist:nTF {#1}
+          { \tc_object_fail:nnn { unknown-field } {#1} {#2} }
+          { \tc_object_fail:nn { unknown-id } {#1} }
+      }
+      {
+        \tc_item_split:enN { \tl_to_str:V \l_@@_item_list_tl } { , }
+          \l_@@_item_split_seq
+        \seq_concat:NNN #3 #3 \l_@@_item_split_seq
+      }
+  }
+\cs_new_protected:Npn \tc_item_rescan:N #1
+  { \tl_set_rescan:NnV #1 { } #1 \tl_trim_spaces:N #1 }
+\cs_generate_variant:Nn \tl_set_rescan:Nnn { NnV }
+% A hidden field with the items of a sequence.
+\cs_new_protected:Npn \tc_item_keep:nN #1#2
+  { \tc_object_put:ne {#1} { \seq_map_function:NN #2 \@@_item_keep:n } }
+\cs_new:Npn \@@_item_keep:n #1 { { \exp_not:n {#1} } }
+\cs_new_protected:Npn \tc_item_take:nN #1#2
+  {
+    \seq_clear:N #2
+    \tl_set:Ne \l_@@_item_tl { \tc_object_item:n {#1} }
+    \tl_map_inline:Nn \l_@@_item_tl { \seq_put_right:Nn #2 {##1} }
+  }
+%    \end{macrocode}
+%
+% \subsection{Other objects}
+%
+%    \begin{macrocode}
+% Checks that |#1| is a solved object of the type |#2|.
+\tl_new:N \l_tc_source_tl
+\cs_new_protected:Npn \tc_source_get:nn #1#2
+  {
+    \tc_item_get:nN {#1} \l_tc_source_tl
+    \tc_source_check:Vn \l_tc_source_tl {#2}
+  }
+\cs_new_protected:Npn \tc_source_check:nn #1#2
+  {
+    \tc_store_if_exist:nTF {#1}
+      {
+        \str_if_eq:eeTF { \tc_store_item:nn {#1} { type } } {#2}
+          {
+            \str_if_eq:eeF { \tc_store_item:nn {#1} { state } } { solved }
+              { \tc_object_fail:nn { not-solved } {#1} }
+          }
+          {
+            \tl_set:Nn \l_tc_source_tl {#1}
+            \tl_set:Ne \l_@@_item_tl { \tc_store_item:nn {#1} { type } }
+            \tl_set:Nn \l_@@_item_split_tl {#2}
+            \tc_object_fail:nnVVV { tccore } { wrong-type }
+              \l_tc_source_tl \l_@@_item_tl \l_@@_item_split_tl
+          }
+      }
+      { \tc_object_fail:nn { unknown-id } {#1} }
+  }
+\cs_generate_variant:Nn \tc_source_check:nn { V }
+% A hidden field of the source as a sequence.
+\cs_new_protected:Npn \tc_source_take:nN #1#2
+  {
+    \seq_clear:N #2
+    \tl_set:Ne \l_@@_item_tl { \tc_store_item:Vn \l_tc_source_tl {#1} }
+    \tl_map_inline:Nn \l_@@_item_tl { \seq_put_right:Nn #2 {##1} }
+  }
+\cs_new:Npn \tc_source_item:n #1 { \tc_store_item:Vn \l_tc_source_tl {#1} }
+\cs_generate_variant:Nn \tc_store_item:nn { V }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

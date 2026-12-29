@@ -33,17 +33,17 @@
 \cs_new_protected:Npn \faststat_rv_draw:
   {
     \@@_rv_read:
-    \@@_view_range:NNN \l_@@_rv_q_seq \l_@@_view_v_fp \l_@@_view_yb_fp
+    \tc_chart_range:NNN \l_@@_rv_q_seq \l_tc_chart_v_fp \l_tc_chart_yb_fp
     \@@_rvd_keep:
-    \fp_set:Nn \l_@@_view_yb_fp { 100 * \l_@@_view_yb_fp }
+    \fp_set:Nn \l_tc_chart_yb_fp { 100 * \l_tc_chart_yb_fp }
     \@@_rvd_width:
-    \@@_view_range:NNN \l_@@_rvd_x_seq \l_@@_view_xa_fp \l_@@_view_xb_fp
+    \tc_chart_range:NNN \l_@@_rvd_x_seq \l_tc_chart_xa_fp \l_tc_chart_xb_fp
     \tc_draw_aspect:n { 0.62 }
     \tc_draw_begin:e
       {
-        \fp_eval:n { \l_@@_view_xa_fp - 1.2 * \l_@@_rvd_w_fp } ,
-        \fp_eval:n { \l_@@_view_xb_fp + 1.2 * \l_@@_rvd_w_fp } ,
-        0 , \fp_eval:n { 1.22 * \l_@@_view_yb_fp }
+        \fp_eval:n { \l_tc_chart_xa_fp - 1.2 * \l_@@_rvd_w_fp } ,
+        \fp_eval:n { \l_tc_chart_xb_fp + 1.2 * \l_@@_rvd_w_fp } ,
+        0 , \fp_eval:n { 1.22 * \l_tc_chart_yb_fp }
       }
     \int_step_function:nN { \l_@@_rvd_n_int } \@@_rvd_bar:n
     \tc_draw_axes_chart:n { xy }
@@ -67,7 +67,7 @@
   {
     \bool_lazy_or:nnT
       { \int_compare_p:n { \seq_count:N \l_@@_rv_x_seq < 16 } }
-      { \fp_compare_p:n { #2 > 0.002 * \l_@@_view_yb_fp } }
+      { \fp_compare_p:n { #2 > 0.002 * \l_tc_chart_yb_fp } }
       {
         \seq_put_right:Nn \l_@@_rvd_x_seq {#1}
         \seq_put_right:Ne \l_@@_rvd_q_seq { \fp_eval:n { 100 * (#2) } }
@@ -77,12 +77,12 @@
 \cs_new_protected:Npn \@@_rvd_width:
   {
     \fp_set:Nn \l_@@_rvd_w_fp { inf }
-    \fp_set:Nn \l_@@_view_v_fp { -inf }
+    \fp_set:Nn \l_tc_chart_v_fp { -inf }
     \seq_map_inline:Nn \l_@@_rvd_x_seq
       {
         \fp_set:Nn \l_@@_rvd_w_fp
-          { min ( \l_@@_rvd_w_fp , 0.7 * ( ##1 - \l_@@_view_v_fp ) ) }
-        \fp_set:Nn \l_@@_view_v_fp {##1}
+          { min ( \l_@@_rvd_w_fp , 0.7 * ( ##1 - \l_tc_chart_v_fp ) ) }
+        \fp_set:Nn \l_tc_chart_v_fp {##1}
       }
     \int_compare:nNnT \l_@@_rvd_n_int = { 1 }
       { \fp_set:Nn \l_@@_rvd_w_fp { 1 } }
@@ -98,19 +98,19 @@
     \int_compare:nNnT
       { \int_mod:nn { #1 - 1 } { \l_@@_rvd_skip_int } } = { 0 }
       {
-        \@@_view_text:ene { ( \seq_item:Nn \l_@@_rvd_x_seq {#1} , 0 ) }
+        \tc_chart_text:ene { ( \seq_item:Nn \l_@@_rvd_x_seq {#1} , 0 ) }
           { below } { $ \seq_item:Nn \l_@@_rvd_x_seq {#1} $ }
       }
   }
 \cs_new_protected:Npn \@@_rvd_count:n #1
   {
-    \@@_view_count:ee
+    \tc_chart_count:ee
       {
         ( \seq_item:Nn \l_@@_rvd_x_seq {#1} ,
           \fp_eval:n
             {
               \seq_item:Nn \l_@@_rvd_q_seq {#1}
-              + 0.02 * \l_@@_view_yb_fp
+              + 0.02 * \l_tc_chart_yb_fp
             } )
       }
       { $ \fp_eval:n { round ( \seq_item:Nn \l_@@_rvd_q_seq {#1} , 2 ) } $ }
@@ -122,23 +122,23 @@
       { ( \fp_use:N \l_@@_rvd_mn_fp , 0 ) }
       {
         ( \fp_use:N \l_@@_rvd_mn_fp ,
-          \fp_eval:n { 1.18 * \l_@@_view_yb_fp } )
+          \fp_eval:n { 1.18 * \l_tc_chart_yb_fp } )
       }
-    \@@_view_text:ene
+    \tc_chart_text:ene
       {
         ( \fp_use:N \l_@@_rvd_mn_fp ,
-          \fp_eval:n { 1.18 * \l_@@_view_yb_fp } )
+          \fp_eval:n { 1.18 * \l_tc_chart_yb_fp } )
       }
       { above }
-      { $ E(X) = \@@_view_num:e { \fp_use:N \l_@@_rvd_mn_fp } $ }
-    \@@_view_text:ene
+      { $ E(X) = \tc_chart_num:e { \fp_use:N \l_@@_rvd_mn_fp } $ }
+    \tc_chart_text:ene
       {
-        ( \fp_eval:n { \l_@@_view_xa_fp - 1.2 * \l_@@_rvd_w_fp } ,
-          \fp_eval:n { 1.27 * \l_@@_view_yb_fp } )
+        ( \fp_eval:n { \l_tc_chart_xa_fp - 1.2 * \l_@@_rvd_w_fp } ,
+          \fp_eval:n { 1.27 * \l_tc_chart_yb_fp } )
       }
       { above } { $P$ ~ ($\%$) }
-    \@@_view_text:ene
-      { ( \fp_eval:n { \l_@@_view_xb_fp + 1.2 * \l_@@_rvd_w_fp } , 0 ) }
+    \tc_chart_text:ene
+      { ( \fp_eval:n { \l_tc_chart_xb_fp + 1.2 * \l_@@_rvd_w_fp } , 0 ) }
       { right } { $k$ }
   }
 %</code>

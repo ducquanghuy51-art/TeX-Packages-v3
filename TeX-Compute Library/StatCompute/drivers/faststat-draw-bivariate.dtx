@@ -34,49 +34,49 @@
 \seq_new:N \l_@@_bvd_seq
 \cs_new_protected:Npn \faststat_bivariate_draw:
   {
-    \@@_view_keys:n { equation , residuals , mean }
-    \@@_take:nN { _x } \l_@@_bx_seq
-    \@@_take:nN { _y } \l_@@_by_seq
-    \@@_view_fps:NN \l_@@_bx_seq \l_@@_bvd_x_seq
-    \@@_view_fps:NN \l_@@_by_seq \l_@@_bvd_y_seq
+    \tc_chart_keys:n { equation , residuals , mean }
+    \tc_item_take:nN { _x } \l_@@_bx_seq
+    \tc_item_take:nN { _y } \l_@@_by_seq
+    \tc_chart_fps:NN \l_@@_bx_seq \l_@@_bvd_x_seq
+    \tc_chart_fps:NN \l_@@_by_seq \l_@@_bvd_y_seq
     \tl_set:Ne \l_@@_bvd_m_tl { \tc_object_item:n { _m } }
     \tl_set:Ne \l_@@_bvd_b_tl { \tc_object_item:n { _b } }
-    \str_if_eq:VnT \l_@@_view_tl { scatter }
+    \str_if_eq:VnT \l_tc_chart_view_tl { scatter }
       { \tl_clear:N \l_@@_bvd_m_tl }
     \@@_bvd_window:
     \tc_draw_axes:n { xy }
     \tl_if_empty:NF \l_@@_bvd_m_tl { \@@_bvd_line: }
-    \@@_view_extra:nT { mean } { \@@_bvd_mean: }
+    \tc_chart_extra:nT { mean } { \@@_bvd_mean: }
     \seq_map_pairwise_function:NNN \l_@@_bvd_x_seq \l_@@_bvd_y_seq
       \@@_bvd_point:nn
     \tc_draw_end:
   }
 \cs_new_protected:Npn \@@_bvd_window:
   {
-    \@@_view_range:NNN \l_@@_bvd_x_seq \l_@@_bvd_a_fp \l_@@_bvd_z_fp
-    \fp_set_eq:NN \l_@@_view_xa_fp \l_@@_bvd_a_fp
-    \fp_set_eq:NN \l_@@_view_xb_fp \l_@@_bvd_z_fp
+    \tc_chart_range:NNN \l_@@_bvd_x_seq \l_@@_bvd_a_fp \l_@@_bvd_z_fp
+    \fp_set_eq:NN \l_tc_chart_xa_fp \l_@@_bvd_a_fp
+    \fp_set_eq:NN \l_tc_chart_xb_fp \l_@@_bvd_z_fp
     \seq_set_eq:NN \l_@@_bvd_seq \l_@@_bvd_y_seq
     \tl_if_empty:NF \l_@@_bvd_m_tl
       {
         \seq_put_right:Ne \l_@@_bvd_seq { \@@_bvd_at:n \l_@@_bvd_a_fp }
         \seq_put_right:Ne \l_@@_bvd_seq { \@@_bvd_at:n \l_@@_bvd_z_fp }
       }
-    \@@_view_range:NNN \l_@@_bvd_seq \l_@@_view_ya_fp \l_@@_view_yb_fp
-    \@@_view_margin:NN \l_@@_view_xa_fp \l_@@_view_xb_fp
-    \@@_view_margin:NN \l_@@_view_ya_fp \l_@@_view_yb_fp
+    \tc_chart_range:NNN \l_@@_bvd_seq \l_tc_chart_ya_fp \l_tc_chart_yb_fp
+    \tc_chart_margin:NN \l_tc_chart_xa_fp \l_tc_chart_xb_fp
+    \tc_chart_margin:NN \l_tc_chart_ya_fp \l_tc_chart_yb_fp
     \tc_draw_aspect:n { 0.65 }
     \tc_draw_begin:e
       {
-        \fp_use:N \l_@@_view_xa_fp , \fp_use:N \l_@@_view_xb_fp ,
-        \fp_use:N \l_@@_view_ya_fp , \fp_use:N \l_@@_view_yb_fp
+        \fp_use:N \l_tc_chart_xa_fp , \fp_use:N \l_tc_chart_xb_fp ,
+        \fp_use:N \l_tc_chart_ya_fp , \fp_use:N \l_tc_chart_yb_fp
       }
   }
 \cs_new:Npn \@@_bvd_at:n #1
   { \fp_eval:n { \l_@@_bvd_m_tl * ( #1 ) + \l_@@_bvd_b_tl } }
 \cs_new_protected:Npn \@@_bvd_line:
   {
-    \@@_view_extra:nT { residuals }
+    \tc_chart_extra:nT { residuals }
       {
         \seq_map_pairwise_function:NNN \l_@@_bvd_x_seq \l_@@_bvd_y_seq
           \@@_bvd_residual:nn
@@ -84,7 +84,7 @@
     \tc_draw_segment:nee { curve }
       { ( \fp_use:N \l_@@_bvd_a_fp , \@@_bvd_at:n \l_@@_bvd_a_fp ) }
       { ( \fp_use:N \l_@@_bvd_z_fp , \@@_bvd_at:n \l_@@_bvd_z_fp ) }
-    \@@_view_usual:nT { equation } { \@@_bvd_equation: }
+    \tc_chart_usual:nT { equation } { \@@_bvd_equation: }
   }
 \cs_new_protected:Npn \@@_bvd_residual:nn #1#2
   {
@@ -95,15 +95,15 @@
   { \tc_draw_point:nnn { point } { ( #1 , #2 ) } { } }
 \cs_new_protected:Npn \@@_bvd_equation:
   {
-    \@@_view_text:ene
+    \tc_chart_text:ene
       {
-        ( \fp_eval:n { ( \l_@@_view_xa_fp + \l_@@_view_xb_fp ) / 2 } ,
-          \fp_use:N \l_@@_view_yb_fp )
+        ( \fp_eval:n { ( \l_tc_chart_xa_fp + \l_tc_chart_xb_fp ) / 2 } ,
+          \fp_use:N \l_tc_chart_yb_fp )
       }
       { above }
       {
-        $ y = \@@_bvd_sum:ee { \@@_view_num:e { \l_@@_bvd_m_tl } }
-          { \@@_view_num:e { \l_@@_bvd_b_tl } } $
+        $ y = \@@_bvd_sum:ee { \tc_chart_num:e { \l_@@_bvd_m_tl } }
+          { \tc_chart_num:e { \l_@@_bvd_b_tl } } $
         \tl_if_empty:eF { \tc_object_item:n { _r } }
           { , \c_space_tl $ r = \@@_bvd_corr: $ }
       }
@@ -122,14 +122,14 @@
 % The line goes through the point of the two means.
 \cs_new_protected:Npn \@@_bvd_mean:
   {
-    \fp_set:Nn \l_@@_view_u_fp { \tc_object_item:n { mean-x } }
-    \fp_set:Nn \l_@@_view_v_fp { \tc_object_item:n { mean-y } }
+    \fp_set:Nn \l_tc_chart_u_fp { \tc_object_item:n { mean-x } }
+    \fp_set:Nn \l_tc_chart_v_fp { \tc_object_item:n { mean-y } }
     \tc_draw_segment:nee { plot.asymptote }
-      { ( \fp_use:N \l_@@_view_u_fp , \fp_use:N \l_@@_view_ya_fp ) }
-      { ( \fp_use:N \l_@@_view_u_fp , \fp_use:N \l_@@_view_yb_fp ) }
+      { ( \fp_use:N \l_tc_chart_u_fp , \fp_use:N \l_tc_chart_ya_fp ) }
+      { ( \fp_use:N \l_tc_chart_u_fp , \fp_use:N \l_tc_chart_yb_fp ) }
     \tc_draw_segment:nee { plot.asymptote }
-      { ( \fp_use:N \l_@@_view_xa_fp , \fp_use:N \l_@@_view_v_fp ) }
-      { ( \fp_use:N \l_@@_view_xb_fp , \fp_use:N \l_@@_view_v_fp ) }
+      { ( \fp_use:N \l_tc_chart_xa_fp , \fp_use:N \l_tc_chart_v_fp ) }
+      { ( \fp_use:N \l_tc_chart_xb_fp , \fp_use:N \l_tc_chart_v_fp ) }
   }
 %</code>
 %    \end{macrocode}

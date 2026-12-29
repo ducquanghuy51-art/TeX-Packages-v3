@@ -46,7 +46,7 @@
 \cs_new_protected:Npn \faststat_contingency_define: { \tc_object_copy: }
 \cs_new_protected:Npn \faststat_contingency_solve:
   {
-    \bool_set_false:N \l_@@_dec_bool
+    \bool_set_false:N \l_tc_x_decimal_bool
     \@@_ct_read:
     \tc_object_if_ok:T { \@@_ct_totals: }
     \tc_object_if_ok:T
@@ -61,8 +61,8 @@
   {
     \seq_clear:N \l_@@_ct_seq
     \int_zero:N \l_@@_ct_c_int
-    \@@_item:nN { counts } \l_@@_items_tl
-    \@@_split:VnN \l_@@_items_tl { ; } \l_@@_ct_rows_seq
+    \tc_item_get:nN { counts } \l_@@_items_tl
+    \tc_item_split:VnN \l_@@_items_tl { ; } \l_@@_ct_rows_seq
     \int_set:Nn \l_@@_ct_r_int { \seq_count:N \l_@@_ct_rows_seq }
     \seq_map_inline:Nn \l_@@_ct_rows_seq { \@@_ct_row:n {##1} }
     \@@_ct_labels:nN { row-labels } \l_@@_ct_r_int
@@ -70,29 +70,29 @@
   }
 \cs_new_protected:Npn \@@_ct_row:n #1
   {
-    \@@_split:nnN {#1} { , } \l_@@_ct_line_seq
+    \tc_item_split:nnN {#1} { , } \l_@@_ct_line_seq
     \int_compare:nNnT \l_@@_ct_c_int = { 0 }
       { \int_set:Nn \l_@@_ct_c_int { \seq_count:N \l_@@_ct_line_seq } }
     \int_compare:nNnF { \seq_count:N \l_@@_ct_line_seq } = \l_@@_ct_c_int
-      { \@@_bad:nn {#1} { counts } }
+      { \tc_object_bad:nn {#1} { counts } }
     \seq_map_inline:Nn \l_@@_ct_line_seq
       {
-        \@@_read_number:nnN {##1} { counts } \l_@@_ct_tl
+        \tc_x_read_number:nnN {##1} { counts } \l_@@_ct_tl
         \tc_object_if_ok:T
           {
-            \int_compare:nNnT { \@@_sign:V \l_@@_ct_tl } < { 0 }
-              { \@@_bad:nn {##1} { counts } }
+            \int_compare:nNnT { \tc_x_sign:V \l_@@_ct_tl } < { 0 }
+              { \tc_object_bad:nn {##1} { counts } }
           }
         \seq_put_right:NV \l_@@_ct_seq \l_@@_ct_tl
       }
   }
 \cs_new_protected:Npn \@@_ct_labels:nN #1#2
   {
-    \@@_items:nN {#1} \l_@@_ct_names_seq
+    \tc_item_list:nN {#1} \l_@@_ct_names_seq
     \bool_lazy_or:nnF
       { \seq_if_empty_p:N \l_@@_ct_names_seq }
       { \int_compare_p:nNn { \seq_count:N \l_@@_ct_names_seq } = #2 }
-      { \@@_bad:en { \tc_object_item:n {#1} } {#1} }
+      { \tc_object_bad:en { \tc_object_item:n {#1} } {#1} }
   }
 % The cell in row |#1| and column |#2|.
 \cs_new:Npn \@@_ct_cell:nn #1#2
@@ -109,7 +109,7 @@
           { \@@_ct_sum:n { \@@_ct_cell:nn {##1} {####1} } }
         \seq_put_right:NV \l_@@_ct_row_seq \l_@@_ct_tl
         \tl_set:Ne \l_@@_ct_total_tl
-          { \@@_add:nn \l_@@_ct_total_tl \l_@@_ct_tl }
+          { \tc_x_add:nn \l_@@_ct_total_tl \l_@@_ct_tl }
       }
     \int_step_inline:nn { \l_@@_ct_c_int }
       {
@@ -118,11 +118,11 @@
           { \@@_ct_sum:n { \@@_ct_cell:nn {####1} {##1} } }
         \seq_put_right:NV \l_@@_ct_col_seq \l_@@_ct_tl
       }
-    \int_compare:nNnF { \@@_sign:V \l_@@_ct_total_tl } > { 0 }
-      { \@@_bad:nn { } { counts } }
+    \int_compare:nNnF { \tc_x_sign:V \l_@@_ct_total_tl } > { 0 }
+      { \tc_object_bad:nn { } { counts } }
   }
 \cs_new_protected:Npn \@@_ct_sum:n #1
-  { \tl_set:Ne \l_@@_ct_tl { \@@_add:nn \l_@@_ct_tl {#1} } }
+  { \tl_set:Ne \l_@@_ct_tl { \tc_x_add:nn \l_@@_ct_tl {#1} } }
 %    \end{macrocode}
 %
 % \subsection{Fields of the table}
@@ -138,7 +138,8 @@
         \seq_clear:N \l_@@_ct_line_seq
         \int_step_inline:nn { \l_@@_ct_c_int }
           { \seq_put_right:Ne \l_@@_ct_line_seq { #2 {##1} {####1} } }
-        \seq_put_right:Ne \l_@@_ct_out_seq { \@@_seq_show:N \l_@@_ct_line_seq }
+        \seq_put_right:Ne \l_@@_ct_out_seq
+          { \tc_x_seq_show:N \l_@@_ct_line_seq }
       }
     \tc_object_put:ne {#1} { \seq_use:Nn \l_@@_ct_out_seq { ; ~ } }
   }
@@ -146,12 +147,12 @@
 \cs_new:Npn \@@_ct_in_col:n #1 { \seq_item:Nn \l_@@_ct_col_seq {#1} }
 \cs_new:Npn \@@_ct_expected:nn #1#2
   {
-    \@@_div:nn
-      { \@@_mul:nn { \@@_ct_in_row:n {#1} } { \@@_ct_in_col:n {#2} } }
+    \tc_x_div:nn
+      { \tc_x_mul:nn { \@@_ct_in_row:n {#1} } { \@@_ct_in_col:n {#2} } }
       \l_@@_ct_total_tl
   }
 \cs_new:Npn \@@_ct_prob:nn #1#2
-  { \@@_div:nn { \@@_ct_cell:nn {#1} {#2} } \l_@@_ct_total_tl }
+  { \tc_x_div:nn { \@@_ct_cell:nn {#1} {#2} } \l_@@_ct_total_tl }
 \cs_new:Npn \@@_ct_row_part:nn #1#2
   { \@@_ct_part:ee { \@@_ct_cell:nn {#1} {#2} } { \@@_ct_in_row:n {#1} } }
 \cs_new:Npn \@@_ct_col_part:nn #1#2
@@ -159,28 +160,28 @@
 % A row without data has no profile.
 \cs_new:Npn \@@_ct_part:nn #1#2
   {
-    \int_compare:nNnTF { \@@_sign:n {#2} } = { 0 }
-      { {t} { undefined } { } } { \@@_div:nn {#1} {#2} }
+    \int_compare:nNnTF { \tc_x_sign:n {#2} } = { 0 }
+      { {t} { undefined } { } } { \tc_x_div:nn {#1} {#2} }
   }
 \cs_generate_variant:Nn \@@_ct_part:nn { ee }
 \cs_new_protected:Npn \@@_ct_fields:
   {
-    \@@_put:nn { total } { \l_@@_ct_total_tl }
-    \@@_put_seq:nN { row-totals } \l_@@_ct_row_seq
-    \@@_put_seq:nN { col-totals } \l_@@_ct_col_seq
+    \tc_x_put:nn { total } { \l_@@_ct_total_tl }
+    \tc_x_put_seq:nN { row-totals } \l_@@_ct_row_seq
+    \tc_x_put_seq:nN { col-totals } \l_@@_ct_col_seq
     \@@_ct_put:nN { cells } \@@_ct_cell:nn
     \@@_ct_put:nN { expected } \@@_ct_expected:nn
     \@@_ct_put:nN { cell-probs } \@@_ct_prob:nn
     \@@_ct_put:nN { row-profile } \@@_ct_row_part:nn
     \@@_ct_put:nN { col-profile } \@@_ct_col_part:nn
-    \@@_keep:nN { _cells } \l_@@_ct_seq
+    \tc_item_keep:nN { _cells } \l_@@_ct_seq
     \tc_object_put:ne { _rows } { \int_use:N \l_@@_ct_r_int }
     \tc_object_put:ne { _cols } { \int_use:N \l_@@_ct_c_int }
   }
 % The test of independence needs two rows and two columns with data.
 \cs_new_protected:Npn \@@_ct_test:
   {
-    \@@_put_none:n { chi-square , cramers-v , steps }
+    \tc_x_put_none:n { chi-square , cramers-v , steps }
     \bool_lazy_all:nT
       {
         { \int_compare_p:nNn \l_@@_ct_r_int > { 1 } }
@@ -196,25 +197,25 @@
             \int_step_inline:nn { \l_@@_ct_c_int }
               { \@@_ct_term:nn {##1} {####1} }
           }
-        \@@_put:nn { chi-square } { \l_@@_ct_tl }
+        \tc_x_put:nn { chi-square } { \l_@@_ct_tl }
         \tc_object_put:ne { steps }
           {
             chi-square ~ = ~ \seq_use:Nn \l_@@_ct_out_seq { ~ + ~ }
-            \c_space_tl = ~ \@@_show:V \l_@@_ct_tl
+            \c_space_tl = ~ \tc_x_show:V \l_@@_ct_tl
           }
         \tl_set:Ne \l_@@_ct_tl
           {
-            \@@_div:nn \l_@@_ct_tl
+            \tc_x_div:nn \l_@@_ct_tl
               {
-                \@@_mul:nn \l_@@_ct_total_tl
+                \tc_x_mul:nn \l_@@_ct_total_tl
                   {
-                    \@@_int:n
+                    \tc_x_int:n
                       { \int_min:nn \l_@@_ct_r_int \l_@@_ct_c_int - 1 }
                   }
               }
           }
-        \@@_root:nN { \l_@@_ct_tl } \l_@@_ct_tl
-        \@@_put:nn { cramers-v } { \l_@@_ct_tl }
+        \tc_x_root:nN { \l_@@_ct_tl } \l_@@_ct_tl
+        \tc_x_put:nn { cramers-v } { \l_@@_ct_tl }
       }
   }
 \prg_new_conditional:Npnn \@@_ct_if_full:N #1 { p }
@@ -222,27 +223,27 @@
     \int_compare:nNnTF { 1 \seq_map_function:NN #1 \@@_ct_times:n } = { 1 }
       { \prg_return_true: } { \prg_return_false: }
   }
-\cs_new:Npn \@@_ct_times:n #1 { * \@@_sign:n {#1} }
+\cs_new:Npn \@@_ct_times:n #1 { * \tc_x_sign:n {#1} }
 \cs_new_protected:Npn \@@_ct_term:nn #1#2
   {
     \tl_set:Ne \l_@@_dv_a_tl { \@@_ct_expected:nn {#1} {#2} }
     \tl_set:Ne \l_@@_dv_b_tl
-      { \@@_sub:nn { \@@_ct_cell:nn {#1} {#2} } \l_@@_dv_a_tl }
+      { \tc_x_sub:nn { \@@_ct_cell:nn {#1} {#2} } \l_@@_dv_a_tl }
     \@@_ct_sum:n
       {
-        \@@_div:nn { \@@_mul:nn \l_@@_dv_b_tl \l_@@_dv_b_tl } \l_@@_dv_a_tl
+        \tc_x_div:nn { \tc_x_mul:nn \l_@@_dv_b_tl \l_@@_dv_b_tl } \l_@@_dv_a_tl
       }
     \seq_put_right:Ne \l_@@_ct_out_seq
       {
-        ( \@@_show:e { \@@_ct_cell:nn {#1} {#2} } ~ - ~
-          \@@_show:V \l_@@_dv_a_tl ) ^ 2 / ( \@@_show:V \l_@@_dv_a_tl )
+        ( \tc_x_show:e { \@@_ct_cell:nn {#1} {#2} } ~ - ~
+          \tc_x_show:V \l_@@_dv_a_tl ) ^ 2 / ( \tc_x_show:V \l_@@_dv_a_tl )
       }
   }
 % One row or one column, named by its label, as parts of its total.
 \cs_new_protected:Npn \@@_ct_given:
   {
-    \@@_put_none:n { slice }
-    \@@_item:nN { given } \l_@@_ct_tl
+    \tc_x_put_none:n { slice }
+    \tc_item_get:nN { given } \l_@@_ct_tl
     \tl_if_empty:NF \l_@@_ct_tl
       {
         \seq_clear:N \l_@@_ct_out_seq
@@ -253,15 +254,15 @@
               \@@_ct_slice_col:nn
           }
         \seq_if_empty:NTF \l_@@_ct_out_seq
-          { \@@_bad:Vn \l_@@_ct_tl { given } }
-          { \@@_put_seq:nN { slice } \l_@@_ct_out_seq }
+          { \tc_object_bad:Vn \l_@@_ct_tl { given } }
+          { \tc_x_put_seq:nN { slice } \l_@@_ct_out_seq }
       }
   }
 \cs_new:Npn \@@_ct_slice_row:nn #1#2 { \@@_ct_row_part:nn {#1} {#2} }
 \cs_new:Npn \@@_ct_slice_col:nn #1#2 { \@@_ct_col_part:nn {#2} {#1} }
 \cs_new_protected:Npn \@@_ct_given:nNN #1#2#3
   {
-    \@@_items:nN {#1} \l_@@_ct_names_seq
+    \tc_item_list:nN {#1} \l_@@_ct_names_seq
     \seq_map_indexed_inline:Nn \l_@@_ct_names_seq
       {
         \str_if_eq:VnT \l_@@_ct_tl {##2}

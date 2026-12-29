@@ -44,7 +44,7 @@
 \cs_new_protected:Npn \faststat_bivariate_define: { \tc_object_copy: }
 \cs_new_protected:Npn \faststat_bivariate_solve:
   {
-    \bool_set_false:N \l_@@_dec_bool
+    \bool_set_false:N \l_tc_x_decimal_bool
     \seq_clear:N \l_@@_bw_seq
     \str_case_e:nn { \tc_object_form: }
       {
@@ -69,9 +69,9 @@
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_bv_pairs:
   {
-    \@@_numbers:nN { x-vals } \l_@@_bx_seq
-    \@@_numbers:nN { y-vals } \l_@@_by_seq
-    \@@_numbers:nN { weights } \l_@@_bw_seq
+    \tc_x_keys:nN { x-vals } \l_@@_bx_seq
+    \tc_x_keys:nN { y-vals } \l_@@_by_seq
+    \tc_x_keys:nN { weights } \l_@@_bw_seq
   }
 \cs_new_protected:Npn \@@_bv_datasets:
   {
@@ -82,7 +82,7 @@
 \cs_new_protected:Npn \@@_bv_dataset:nN #1#2
   {
     \seq_clear:N #2
-    \@@_source:nn {#1} { Dataset }
+    \tc_source_get:nn {#1} { Dataset }
     \tc_object_if_ok:T
       {
         \@@_dv_load:
@@ -96,29 +96,29 @@
               }
             \seq_map_inline:Nn \l_@@_it_seq { \@@_dv_now:nn ##1 }
           }
-          { \@@_bad:en { \tc_object_item:n {#1} } {#1} }
+          { \tc_object_bad:en { \tc_object_item:n {#1} } {#1} }
       }
   }
 \cs_new_protected:Npn \@@_bv_derive:
   {
-    \@@_source:nn { bivariate } { Bivariate }
+    \tc_source_get:nn { bivariate } { Bivariate }
     \tc_object_if_ok:T
       {
-        \bool_set:Nn \l_@@_dec_bool
-          { \str_if_eq_p:ee { \@@_source_item:n { _decimal } } { true } }
-        \@@_source_take:nN { _x } \l_@@_bx_seq
-        \@@_source_take:nN { _y } \l_@@_by_seq
-        \@@_source_take:nN { _w } \l_@@_bw_seq
+        \bool_set:Nn \l_tc_x_decimal_bool
+          { \str_if_eq_p:ee { \tc_source_item:n { _decimal } } { true } }
+        \tc_source_take:nN { _x } \l_@@_bx_seq
+        \tc_source_take:nN { _y } \l_@@_by_seq
+        \tc_source_take:nN { _w } \l_@@_bw_seq
         \@@_bv_map:nnN { x-map } { x } \l_@@_bx_seq
         \@@_bv_map:nnN { y-map } { y } \l_@@_by_seq
       }
   }
 \cs_new_protected:Npn \@@_bv_map:nnN #1#2#3
   {
-    \@@_item:nN {#1} \l_@@_dv_tl
+    \tc_item_get:nN {#1} \l_@@_dv_tl
     \tc_tree_read:VN \l_@@_dv_tl \l_@@_dv_b_tl
     \tl_if_empty:NTF \l_@@_dv_b_tl
-      { \@@_bad:Vn \l_@@_dv_tl {#1} }
+      { \tc_object_bad:Vn \l_@@_dv_tl {#1} }
       {
         \seq_clear:N \l_@@_bv_seq
         \seq_map_inline:Nn #3
@@ -127,9 +127,9 @@
               {
                 \exp_args:NV \tc_tree_subst:nnn \l_@@_dv_b_tl {#2} {##1}
               }
-            \fp_compare:nF { abs( \@@_fp:V \l_@@_dv_a_tl ) < inf }
-              { \@@_bad:Vn \l_@@_dv_tl {#1} }
-            \@@_tidy:N \l_@@_dv_a_tl
+            \fp_compare:nF { abs( \tc_x_fp:V \l_@@_dv_a_tl ) < inf }
+              { \tc_object_bad:Vn \l_@@_dv_tl {#1} }
+            \tc_x_tidy:N \l_@@_dv_a_tl
             \seq_put_right:NV \l_@@_bv_seq \l_@@_dv_a_tl
           }
         \seq_set_eq:NN #3 \l_@@_bv_seq
@@ -144,14 +144,14 @@
       }
     \int_compare:nNnF { \seq_count:N \l_@@_bx_seq }
       = { \seq_count:N \l_@@_by_seq }
-      { \@@_bad:en { \int_eval:n { \seq_count:N \l_@@_by_seq } } { y-vals } }
+      { \tc_object_bad:en { \seq_count:N \l_@@_by_seq } { y-vals } }
     \int_compare:nNnF { \seq_count:N \l_@@_bx_seq }
       = { \seq_count:N \l_@@_bw_seq }
-      { \@@_bad:en { \int_eval:n { \seq_count:N \l_@@_bw_seq } } { weights } }
+      { \tc_object_bad:en { \seq_count:N \l_@@_bw_seq } { weights } }
     \seq_map_inline:Nn \l_@@_bw_seq
       {
-        \int_compare:nNnT { \@@_sign:n {##1} } < { 0 }
-          { \@@_bad:en { \@@_show:n {##1} } { weights } }
+        \int_compare:nNnT { \tc_x_sign:n {##1} } < { 0 }
+          { \tc_object_bad:en { \tc_x_show:n {##1} } { weights } }
       }
   }
 %    \end{macrocode}
@@ -171,28 +171,28 @@
         \@@_bv_add:nn { n } { \c_@@_one_tl }
         \@@_bv_add:nn { x } { \l_@@_bv_sx_tl }
         \@@_bv_add:nn { y } { \l_@@_bv_sy_tl }
-        \@@_bv_add:nn { xx } { \@@_mul:nn \l_@@_bv_sx_tl \l_@@_bv_sx_tl }
-        \@@_bv_add:nn { yy } { \@@_mul:nn \l_@@_bv_sy_tl \l_@@_bv_sy_tl }
-        \@@_bv_add:nn { xy } { \@@_mul:nn \l_@@_bv_sx_tl \l_@@_bv_sy_tl }
+        \@@_bv_add:nn { xx } { \tc_x_mul:nn \l_@@_bv_sx_tl \l_@@_bv_sx_tl }
+        \@@_bv_add:nn { yy } { \tc_x_mul:nn \l_@@_bv_sy_tl \l_@@_bv_sy_tl }
+        \@@_bv_add:nn { xy } { \tc_x_mul:nn \l_@@_bv_sx_tl \l_@@_bv_sy_tl }
       }
-    \int_compare:nNnF { \@@_sign:V \l_@@_bs_n_tl } > { 0 }
-      { \@@_bad:nn { } { x-vals } }
+    \int_compare:nNnF { \tc_x_sign:V \l_@@_bs_n_tl } > { 0 }
+      { \tc_object_bad:nn { } { x-vals } }
   }
 \cs_new_protected:Npn \@@_bv_add:nn #1#2
   {
     \tl_set:ce { l_@@_bs_ #1 _tl }
       {
-        \@@_add:nn { \use:c { l_@@_bs_ #1 _tl } }
-          { \@@_mul:nn \l_@@_bv_a_tl {#2} }
+        \tc_x_add:nn { \use:c { l_@@_bs_ #1 _tl } }
+          { \tc_x_mul:nn \l_@@_bv_a_tl {#2} }
       }
-    \exp_args:Nc \@@_tidy:N { l_@@_bs_ #1 _tl }
+    \exp_args:Nc \tc_x_tidy:N { l_@@_bs_ #1 _tl }
   }
-\cs_new:Npn \@@_bv_mean:N #1 { \@@_div:nn #1 \l_@@_bs_n_tl }
+\cs_new:Npn \@@_bv_mean:N #1 { \tc_x_div:nn #1 \l_@@_bs_n_tl }
 % The mean of a product less the product of the means.
 \cs_new_protected:Npn \@@_bv_central:NNNN #1#2#3#4
   {
-    \tl_set:Ne #1 { \@@_sub:nn { \@@_bv_mean:N #2 } { \@@_mul:nn #3 #4 } }
-    \@@_tidy:N #1
+    \tl_set:Ne #1 { \tc_x_sub:nn { \@@_bv_mean:N #2 } { \tc_x_mul:nn #3 #4 } }
+    \tc_x_tidy:N #1
   }
 \cs_new_protected:Npn \@@_bv_places:
   {
@@ -206,8 +206,8 @@
       \l_@@_bv_mx_tl \l_@@_bv_my_tl
     \@@_bv_positive:N \l_@@_bv_vx_tl
     \@@_bv_positive:N \l_@@_bv_vy_tl
-    \@@_root:nN { \l_@@_bv_vx_tl } \l_@@_bv_sx_tl
-    \@@_root:nN { \l_@@_bv_vy_tl } \l_@@_bv_sy_tl
+    \tc_x_root:nN { \l_@@_bv_vx_tl } \l_@@_bv_sx_tl
+    \tc_x_root:nN { \l_@@_bv_vy_tl } \l_@@_bv_sy_tl
     \clist_map_inline:nn
       {
         {n} {bs_n} , {sum-x} {bs_x} , {sum-squares-x} {bs_xx} ,
@@ -216,15 +216,15 @@
         {covariance} {bv_cov}
       }
       { \@@_bv_put:nn ##1 }
-    \@@_put_seq:nN { x-vals } \l_@@_bx_seq
-    \@@_put_seq:nN { y-vals } \l_@@_by_seq
+    \tc_x_put_seq:nN { x-vals } \l_@@_bx_seq
+    \tc_x_put_seq:nN { y-vals } \l_@@_by_seq
   }
 \cs_new_protected:Npn \@@_bv_put:nn #1#2
-  { \@@_put:nn {#1} { \use:c { l_@@_ #2 _tl } } }
+  { \tc_x_put:nn {#1} { \use:c { l_@@_ #2 _tl } } }
 % Rounding in a decimal can leave a tiny negative variance.
 \cs_new_protected:Npn \@@_bv_positive:N #1
   {
-    \fp_compare:nNnT { \@@_fp:V #1 } < { 1e-13 }
+    \fp_compare:nNnT { \tc_x_fp:V #1 } < { 1e-13 }
       { \tl_set:Nn #1 { {n}{0}{1} } }
   }
 %    \end{macrocode}
@@ -236,27 +236,27 @@
 % does not change.
 \cs_new_protected:Npn \@@_bv_line:
   {
-    \@@_put_none:n
+    \tc_x_put_none:n
       {
         corr , r-squared , slope , intercept , predicted , residuals ,
         equation , steps
       }
     \tl_clear:N \l_@@_bv_m_tl
     \tl_clear:N \l_@@_bv_r_tl
-    \int_compare:nNnT { \@@_sign:V \l_@@_bv_vx_tl } > { 0 }
+    \int_compare:nNnT { \tc_x_sign:V \l_@@_bv_vx_tl } > { 0 }
       {
         \tl_set:Ne \l_@@_bv_m_tl
-          { \@@_div:nn \l_@@_bv_cov_tl \l_@@_bv_vx_tl }
-        \@@_tidy:N \l_@@_bv_m_tl
+          { \tc_x_div:nn \l_@@_bv_cov_tl \l_@@_bv_vx_tl }
+        \tc_x_tidy:N \l_@@_bv_m_tl
         \tl_set:Ne \l_@@_bv_b_tl
           {
-            \@@_sub:nn \l_@@_bv_my_tl
-              { \@@_mul:nn \l_@@_bv_m_tl \l_@@_bv_mx_tl }
+            \tc_x_sub:nn \l_@@_bv_my_tl
+              { \tc_x_mul:nn \l_@@_bv_m_tl \l_@@_bv_mx_tl }
           }
-        \@@_tidy:N \l_@@_bv_b_tl
-        \@@_put:nn { slope } { \l_@@_bv_m_tl }
-        \@@_put:nn { intercept } { \l_@@_bv_b_tl }
-        \int_compare:nNnT { \@@_sign:V \l_@@_bv_vy_tl } > { 0 }
+        \tc_x_tidy:N \l_@@_bv_b_tl
+        \tc_x_put:nn { slope } { \l_@@_bv_m_tl }
+        \tc_x_put:nn { intercept } { \l_@@_bv_b_tl }
+        \int_compare:nNnT { \tc_x_sign:V \l_@@_bv_vy_tl } > { 0 }
           { \@@_bv_correlation: }
         \@@_bv_residuals:
         \@@_bv_predict:
@@ -267,22 +267,22 @@
   {
     \tl_set:Ne \l_@@_bv_a_tl
       {
-        \@@_div:nn { \@@_mul:nn \l_@@_bv_cov_tl \l_@@_bv_cov_tl }
-          { \@@_mul:nn \l_@@_bv_vx_tl \l_@@_bv_vy_tl }
+        \tc_x_div:nn { \tc_x_mul:nn \l_@@_bv_cov_tl \l_@@_bv_cov_tl }
+          { \tc_x_mul:nn \l_@@_bv_vx_tl \l_@@_bv_vy_tl }
       }
-    \@@_tidy:N \l_@@_bv_a_tl
-    \@@_put:nn { r-squared } { \l_@@_bv_a_tl }
-    \@@_root:nN { \l_@@_bv_a_tl } \l_@@_bv_r_tl
-    \int_compare:nNnT { \@@_sign:V \l_@@_bv_cov_tl } < { 0 }
+    \tc_x_tidy:N \l_@@_bv_a_tl
+    \tc_x_put:nn { r-squared } { \l_@@_bv_a_tl }
+    \tc_x_root:nN { \l_@@_bv_a_tl } \l_@@_bv_r_tl
+    \int_compare:nNnT { \tc_x_sign:V \l_@@_bv_cov_tl } < { 0 }
       {
         \tl_set:Ne \l_@@_bv_r_tl
-          { \@@_mul:nn { {n}{-1}{1} } \l_@@_bv_r_tl }
+          { \tc_x_mul:nn { {n}{-1}{1} } \l_@@_bv_r_tl }
       }
-    \@@_put:nn { corr } { \l_@@_bv_r_tl }
+    \tc_x_put:nn { corr } { \l_@@_bv_r_tl }
   }
 \cs_new:Npn \@@_bv_at:n #1
   {
-    \@@_add:nn \l_@@_bv_b_tl { \@@_mul:nn \l_@@_bv_m_tl {#1} }
+    \tc_x_add:nn \l_@@_bv_b_tl { \tc_x_mul:nn \l_@@_bv_m_tl {#1} }
   }
 \cs_new_protected:Npn \@@_bv_residuals:
   {
@@ -291,30 +291,30 @@
       {
         \tl_set:Ne \l_@@_bv_a_tl
           {
-            \@@_sub:nn { \seq_item:Nn \l_@@_by_seq {##1} }
+            \tc_x_sub:nn { \seq_item:Nn \l_@@_by_seq {##1} }
               { \@@_bv_at:n { \seq_item:Nn \l_@@_bx_seq {##1} } }
           }
-        \@@_tidy:N \l_@@_bv_a_tl
+        \tc_x_tidy:N \l_@@_bv_a_tl
         \seq_put_right:NV \l_@@_bv_seq \l_@@_bv_a_tl
       }
-    \@@_put_seq:nN { residuals } \l_@@_bv_seq
+    \tc_x_put_seq:nN { residuals } \l_@@_bv_seq
   }
 \cs_new_protected:Npn \@@_bv_predict:
   {
-    \@@_numbers:nN { at } \l_@@_part_seq
+    \tc_x_keys:nN { at } \l_@@_part_seq
     \seq_clear:N \l_@@_bv_seq
     \seq_map_inline:Nn \l_@@_part_seq
       {
         \tl_set:Ne \l_@@_bv_a_tl { \@@_bv_at:n { \exp_not:n {##1} } }
-        \@@_tidy:N \l_@@_bv_a_tl
+        \tc_x_tidy:N \l_@@_bv_a_tl
         \seq_put_right:NV \l_@@_bv_seq \l_@@_bv_a_tl
       }
     \seq_if_empty:NF \l_@@_bv_seq
-      { \@@_put_seq:nN { predicted } \l_@@_bv_seq }
+      { \tc_x_put_seq:nN { predicted } \l_@@_bv_seq }
   }
 \cs_new_protected:Npn \@@_bv_equation:
   {
-    \tl_set:Ne \l_@@_bv_a_tl { \@@_show:V \l_@@_bv_m_tl }
+    \tl_set:Ne \l_@@_bv_a_tl { \tc_x_show:V \l_@@_bv_m_tl }
     \tc_object_put:ne { equation }
       {
         y ~ = ~
@@ -325,12 +325,12 @@
       }
     \tc_object_put:ne { steps }
       {
-        slope ~ = ~ ( \@@_show:V \l_@@_bv_cov_tl ) /
-          ( \@@_show:V \l_@@_bv_vx_tl ) ~ = ~ \@@_show:V \l_@@_bv_m_tl ,
+        slope ~ = ~ ( \tc_x_show:V \l_@@_bv_cov_tl ) /
+          ( \tc_x_show:V \l_@@_bv_vx_tl ) ~ = ~ \tc_x_show:V \l_@@_bv_m_tl ,
         \c_space_tl
-        intercept ~ = ~ \@@_show:V \l_@@_bv_my_tl \c_space_tl - ~
-          ( \@@_show:V \l_@@_bv_m_tl ) * ( \@@_show:V \l_@@_bv_mx_tl )
-          \c_space_tl = ~ \@@_show:V \l_@@_bv_b_tl
+        intercept ~ = ~ \tc_x_show:V \l_@@_bv_my_tl \c_space_tl - ~
+          ( \tc_x_show:V \l_@@_bv_m_tl ) * ( \tc_x_show:V \l_@@_bv_mx_tl )
+          \c_space_tl = ~ \tc_x_show:V \l_@@_bv_b_tl
       }
   }
 \cs_new:Npn \@@_base_signed:n #1
@@ -341,60 +341,60 @@
 \cs_generate_variant:Nn \@@_base_signed:n { V }
 \cs_new:Npn \@@_bv_constant:
   {
-    \int_case:nnF { \@@_sign:V \l_@@_bv_b_tl }
+    \int_case:nnF { \tc_x_sign:V \l_@@_bv_b_tl }
       {
         { 0 } { \str_if_eq:VnT \l_@@_bv_a_tl { 0 } { 0 } }
         { -1 }
           {
             \str_if_eq:VnTF \l_@@_bv_a_tl { 0 } { - } { ~ - ~ }
-            \@@_show:e { \@@_abs:n { \l_@@_bv_b_tl } }
+            \tc_x_show:e { \tc_x_abs:n { \l_@@_bv_b_tl } }
           }
       }
       {
         \str_if_eq:VnF \l_@@_bv_a_tl { 0 } { ~ + ~ }
-        \@@_show:V \l_@@_bv_b_tl
+        \tc_x_show:V \l_@@_bv_b_tl
       }
   }
 % The estimates from a sample divide by one less than its size.
 \cs_new_protected:Npn \@@_bv_sample:
   {
-    \@@_put_none:n
+    \tc_x_put_none:n
       {
         sample-var-x , sample-var-y , sample-sd-x , sample-sd-y ,
         sample-covariance
       }
-    \fp_compare:nNnT { \@@_fp:V \l_@@_bs_n_tl } > { 1 }
+    \fp_compare:nNnT { \tc_x_fp:V \l_@@_bs_n_tl } > { 1 }
       {
         \tl_set:Ne \l_@@_bv_a_tl
           {
-            \@@_div:nn \l_@@_bs_n_tl
-              { \@@_sub:nn \l_@@_bs_n_tl \c_@@_one_tl }
+            \tc_x_div:nn \l_@@_bs_n_tl
+              { \tc_x_sub:nn \l_@@_bs_n_tl \c_@@_one_tl }
           }
-        \@@_put:nn { sample-covariance }
-          { \@@_mul:nn \l_@@_bv_cov_tl \l_@@_bv_a_tl }
+        \tc_x_put:nn { sample-covariance }
+          { \tc_x_mul:nn \l_@@_bv_cov_tl \l_@@_bv_a_tl }
         \clist_map_inline:nn { x , y } { \@@_bv_sample:n {##1} }
       }
   }
 \cs_new_protected:Npn \@@_bv_sample:n #1
   {
     \tl_set:Ne \l_@@_dv_a_tl
-      { \@@_mul:nn { \use:c { l_@@_bv_v #1 _tl } } \l_@@_bv_a_tl }
-    \@@_put:nn { sample-var- #1 } { \l_@@_dv_a_tl }
-    \@@_root:nN { \l_@@_dv_a_tl } \l_@@_dv_b_tl
-    \@@_put:nn { sample-sd- #1 } { \l_@@_dv_b_tl }
+      { \tc_x_mul:nn { \use:c { l_@@_bv_v #1 _tl } } \l_@@_bv_a_tl }
+    \tc_x_put:nn { sample-var- #1 } { \l_@@_dv_a_tl }
+    \tc_x_root:nN { \l_@@_dv_a_tl } \l_@@_dv_b_tl
+    \tc_x_put:nn { sample-sd- #1 } { \l_@@_dv_b_tl }
   }
 \cs_new_protected:Npn \@@_bv_store:
   {
-    \@@_keep:nN { _x } \l_@@_bx_seq
-    \@@_keep:nN { _y } \l_@@_by_seq
-    \@@_keep:nN { _w } \l_@@_bw_seq
+    \tc_item_keep:nN { _x } \l_@@_bx_seq
+    \tc_item_keep:nN { _y } \l_@@_by_seq
+    \tc_item_keep:nN { _w } \l_@@_bw_seq
     \tc_object_put:ne { _m } { \@@_store_fp:N \l_@@_bv_m_tl }
     \tc_object_put:ne { _b } { \@@_store_fp:N \l_@@_bv_b_tl }
     \tc_object_put:ne { _r } { \@@_store_fp:N \l_@@_bv_r_tl }
-    \tc_object_put:ne { _decimal } { \bool_to_str:N \l_@@_dec_bool }
+    \tc_object_put:ne { _decimal } { \bool_to_str:N \l_tc_x_decimal_bool }
   }
 \cs_new:Npn \@@_store_fp:N #1
-  { \tl_if_empty:NF #1 { \@@_fp:V #1 } }
+  { \tl_if_empty:NF #1 { \tc_x_fp:V #1 } }
 %</code>
 %    \end{macrocode}
 %

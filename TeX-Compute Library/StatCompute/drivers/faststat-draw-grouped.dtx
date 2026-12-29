@@ -32,17 +32,17 @@
 \fp_new:N \l_@@_gpd_top_fp
 \cs_new_protected:Npn \faststat_grouped_draw:
   {
-    \@@_view_keys:n { mean , quartiles }
+    \tc_chart_keys:n { mean , quartiles }
     \@@_view_load:
-    \@@_take:nN { _lowers } \l_@@_lo_seq
-    \@@_take:nN { _uppers } \l_@@_up_seq
-    \@@_view_fps:NN \l_@@_lo_seq \l_@@_gpd_lo_seq
-    \@@_view_fps:NN \l_@@_up_seq \l_@@_gpd_up_seq
+    \tc_item_take:nN { _lowers } \l_@@_lo_seq
+    \tc_item_take:nN { _uppers } \l_@@_up_seq
+    \tc_chart_fps:NN \l_@@_lo_seq \l_@@_gpd_lo_seq
+    \tc_chart_fps:NN \l_@@_up_seq \l_@@_gpd_up_seq
     \int_set:Nn \l_@@_gpd_int { \seq_count:N \l_@@_lo_seq }
-    \fp_set:Nn \l_@@_view_xa_fp { \seq_item:Nn \l_@@_gpd_lo_seq { 1 } }
-    \fp_set:Nn \l_@@_view_xb_fp { \seq_item:Nn \l_@@_gpd_up_seq { -1 } }
-    \fp_set:Nn \l_@@_view_u_fp { \l_@@_view_xb_fp - \l_@@_view_xa_fp }
-    \str_case:VnF \l_@@_view_tl
+    \fp_set:Nn \l_tc_chart_xa_fp { \seq_item:Nn \l_@@_gpd_lo_seq { 1 } }
+    \fp_set:Nn \l_tc_chart_xb_fp { \seq_item:Nn \l_@@_gpd_up_seq { -1 } }
+    \fp_set:Nn \l_tc_chart_u_fp { \l_tc_chart_xb_fp - \l_tc_chart_xa_fp }
+    \str_case:VnF \l_tc_chart_view_tl
       {
         { polygon } { \@@_gpd_polygon: }
         { ogive } { \@@_gpd_ogive: }
@@ -72,13 +72,13 @@
           }
       }
       { \@@_view_heights: }
-    \@@_view_fps:NN \l_@@_view_h_seq \l_@@_view_fp_seq
-    \@@_view_range:NNN \l_@@_view_fp_seq \l_@@_view_v_fp \l_@@_view_yb_fp
+    \tc_chart_fps:NN \l_@@_view_h_seq \l_@@_view_fp_seq
+    \tc_chart_range:NNN \l_@@_view_fp_seq \l_tc_chart_v_fp \l_tc_chart_yb_fp
     \tc_draw_aspect:n { 0.62 }
   }
 \cs_new:Npn \@@_gpd_density:n #1
   {
-    \@@_fp:e { \@@_gp_share:n {#1} }
+    \tc_x_fp:e { \@@_gp_share:n {#1} }
     / ( \seq_item:Nn \l_@@_gpd_up_seq {#1}
       - \seq_item:Nn \l_@@_gpd_lo_seq {#1} )
   }
@@ -95,17 +95,17 @@
     \@@_gpd_scale:
     \tc_draw_begin:e
       {
-        \fp_eval:n { \l_@@_view_xa_fp - 0.08 * \l_@@_view_u_fp } ,
-        \fp_eval:n { \l_@@_view_xb_fp + 0.08 * \l_@@_view_u_fp } ,
-        0 , \fp_eval:n { 1.22 * \l_@@_view_yb_fp }
+        \fp_eval:n { \l_tc_chart_xa_fp - 0.08 * \l_tc_chart_u_fp } ,
+        \fp_eval:n { \l_tc_chart_xb_fp + 0.08 * \l_tc_chart_u_fp } ,
+        0 , \fp_eval:n { 1.22 * \l_tc_chart_yb_fp }
       }
     \int_step_function:nN { \l_@@_gpd_int } \@@_gpd_bar:n
     \tc_draw_axes_chart:n { xy }
     \@@_gpd_edges:
-    \@@_view_usual:nT { mean } { \@@_gpd_mean: }
-    \@@_view_extra:nT { quartiles } { \@@_gpd_quartiles: }
-    \@@_gpd_sign:n { \l_@@_view_xa_fp - 0.08 * \l_@@_view_u_fp }
-    \bool_if:NT \l_@@_view_values_bool
+    \tc_chart_usual:nT { mean } { \@@_gpd_mean: }
+    \tc_chart_extra:nT { quartiles } { \@@_gpd_quartiles: }
+    \@@_gpd_sign:n { \l_tc_chart_xa_fp - 0.08 * \l_tc_chart_u_fp }
+    \bool_if:NT \l_tc_chart_values_bool
       { \int_step_function:nN { \l_@@_gpd_int } \@@_gpd_count:n }
     \tc_draw_end:
   }
@@ -126,23 +126,23 @@
   {
     \str_if_eq:VnTF \l_@@_by_tl { density }
       {
-        \tl_set:Ne \l_@@_view_name_tl
+        \tl_set:Ne \l_tc_chart_name_tl
           {
             $ \tl_if_empty:NTF \l_@@_unit_tl { f } { n } =
-            \exp_last_unbraced:Ne \@@_view_math:nnn
+            \exp_last_unbraced:Ne \tc_chart_math:nnn
               { \@@_gp_share:n {#1} } $
           }
       }
       {
-        \@@_view_value:eN { \seq_item:Nn \l_@@_view_h_seq {#1} }
-          \l_@@_view_name_tl
+        \tc_chart_value:eN { \seq_item:Nn \l_@@_view_h_seq {#1} }
+          \l_tc_chart_name_tl
       }
-    \@@_view_count:eV
+    \tc_chart_count:eV
       {
         ( \@@_gpd_middle:n {#1} ,
-          \fp_eval:n { \@@_view_h:n {#1} + 0.02 * \l_@@_view_yb_fp } )
+          \fp_eval:n { \@@_view_h:n {#1} + 0.02 * \l_tc_chart_yb_fp } )
       }
-      \l_@@_view_name_tl
+      \l_tc_chart_name_tl
   }
 \cs_new_protected:Npn \@@_gpd_edges:
   {
@@ -150,16 +150,16 @@
     \seq_remove_duplicates:N \l_@@_gpd_edge_seq
     \seq_map_inline:Nn \l_@@_gpd_edge_seq
       {
-        \@@_view_value:nN {##1} \l_@@_view_name_tl
-        \@@_view_text:enV { ( \@@_fp:n {##1} , 0 ) } { below }
-          \l_@@_view_name_tl
+        \tc_chart_value:nN {##1} \l_tc_chart_name_tl
+        \tc_chart_text:enV { ( \tc_x_fp:n {##1} , 0 ) } { below }
+          \l_tc_chart_name_tl
       }
   }
 \cs_new_protected:Npn \@@_gpd_sign:n #1
   {
-    \@@_view_text:ene
+    \tc_chart_text:ene
       {
-        ( \fp_eval:n {#1} , \fp_eval:n { 1.27 * \l_@@_view_yb_fp } )
+        ( \fp_eval:n {#1} , \fp_eval:n { 1.27 * \l_tc_chart_yb_fp } )
       }
       { above } { $ \@@_view_sign: $ }
   }
@@ -167,7 +167,7 @@
 \cs_new_protected:Npn \@@_gpd_mean:
   {
     \fp_set:Nn \l_@@_gpd_top_fp { 1.18 }
-    \@@_view_extra:nT { quartiles }
+    \tc_chart_extra:nT { quartiles }
       { \fp_set:Nn \l_@@_gpd_top_fp { 1.36 } }
     \@@_gpd_upright:en { \fp_eval:n { \tc_object_item:n { mean } } }
       { \overline { x } }
@@ -175,10 +175,10 @@
 \cs_new_protected:Npn \@@_gpd_upright:nn #1#2
   {
     \tc_draw_segment:nee { plot.asymptote } { ( #1 , 0 ) }
-      { ( #1 , \fp_eval:n { \l_@@_gpd_top_fp * \l_@@_view_yb_fp } ) }
-    \@@_view_text:ene
-      { ( #1 , \fp_eval:n { \l_@@_gpd_top_fp * \l_@@_view_yb_fp } ) } { above }
-      { $ \exp_not:n {#2} = \@@_view_num:n {#1} $ }
+      { ( #1 , \fp_eval:n { \l_@@_gpd_top_fp * \l_tc_chart_yb_fp } ) }
+    \tc_chart_text:ene
+      { ( #1 , \fp_eval:n { \l_@@_gpd_top_fp * \l_tc_chart_yb_fp } ) } { above }
+      { $ \exp_not:n {#2} = \tc_chart_num:n {#1} $ }
   }
 \cs_generate_variant:Nn \@@_gpd_upright:nn { e }
 \cs_new:Npn \@@_gpd_quartile:n #1
@@ -198,42 +198,42 @@
 \cs_new_protected:Npn \@@_gpd_polygon:
   {
     \@@_gpd_scale:
-    \fp_set:Nn \l_@@_view_v_fp
+    \fp_set:Nn \l_tc_chart_v_fp
       {
-        ( \seq_item:Nn \l_@@_gpd_up_seq { 1 } - \l_@@_view_xa_fp ) / 2
+        ( \seq_item:Nn \l_@@_gpd_up_seq { 1 } - \l_tc_chart_xa_fp ) / 2
       }
-    \fp_set:Nn \l_@@_view_ya_fp
+    \fp_set:Nn \l_tc_chart_ya_fp
       {
-        ( \l_@@_view_xb_fp - \seq_item:Nn \l_@@_gpd_lo_seq { -1 } ) / 2
+        ( \l_tc_chart_xb_fp - \seq_item:Nn \l_@@_gpd_lo_seq { -1 } ) / 2
       }
     \tc_draw_begin:e
       {
         \fp_eval:n
-          { \l_@@_view_xa_fp - \l_@@_view_v_fp - 0.05 * \l_@@_view_u_fp } ,
+          { \l_tc_chart_xa_fp - \l_tc_chart_v_fp - 0.05 * \l_tc_chart_u_fp } ,
         \fp_eval:n
-          { \l_@@_view_xb_fp + \l_@@_view_ya_fp + 0.05 * \l_@@_view_u_fp } ,
-        0 , \fp_eval:n { 1.22 * \l_@@_view_yb_fp }
+          { \l_tc_chart_xb_fp + \l_tc_chart_ya_fp + 0.05 * \l_tc_chart_u_fp } ,
+        0 , \fp_eval:n { 1.22 * \l_tc_chart_yb_fp }
       }
     \tc_draw_path:ne { curve }
       {
-        ( \fp_eval:n { \l_@@_view_xa_fp - \l_@@_view_v_fp } , 0 ) ;
+        ( \fp_eval:n { \l_tc_chart_xa_fp - \l_tc_chart_v_fp } , 0 ) ;
         \int_step_tokens:nn { \l_@@_gpd_int } { \@@_gpd_place:n }
-        ( \fp_eval:n { \l_@@_view_xb_fp + \l_@@_view_ya_fp } , 0 )
+        ( \fp_eval:n { \l_tc_chart_xb_fp + \l_tc_chart_ya_fp } , 0 )
       }
     \tc_draw_axes_chart:n { xy }
     \int_step_inline:nn { \l_@@_gpd_int }
       {
         \tc_draw_point:nen { point }
           { ( \@@_gpd_middle:n {##1} , \@@_view_h:n {##1} ) } { }
-        \@@_view_value:eN { \@@_cl_middle:n {##1} } \l_@@_view_name_tl
-        \@@_view_text:enV { ( \@@_gpd_middle:n {##1} , 0 ) } { below }
-          \l_@@_view_name_tl
+        \tc_chart_value:eN { \@@_cl_middle:n {##1} } \l_tc_chart_name_tl
+        \tc_chart_text:enV { ( \@@_gpd_middle:n {##1} , 0 ) } { below }
+          \l_tc_chart_name_tl
       }
-    \@@_view_extra:nT { mean } { \@@_gpd_mean: }
-    \@@_view_extra:nT { quartiles } { \@@_gpd_quartiles: }
+    \tc_chart_extra:nT { mean } { \@@_gpd_mean: }
+    \tc_chart_extra:nT { quartiles } { \@@_gpd_quartiles: }
     \@@_gpd_sign:n
-      { \l_@@_view_xa_fp - \l_@@_view_v_fp - 0.05 * \l_@@_view_u_fp }
-    \bool_if:NT \l_@@_view_values_bool
+      { \l_tc_chart_xa_fp - \l_tc_chart_v_fp - 0.05 * \l_tc_chart_u_fp }
+    \bool_if:NT \l_tc_chart_values_bool
       { \int_step_function:nN { \l_@@_gpd_int } \@@_gpd_count:n }
     \tc_draw_end:
   }
@@ -249,17 +249,17 @@
       }
       { \tl_set:Nn \l_@@_by_tl { cumulative } }
     \@@_view_heights:
-    \fp_set:Nn \l_@@_view_yb_fp { \@@_view_h:n { -1 } }
+    \fp_set:Nn \l_tc_chart_yb_fp { \@@_view_h:n { -1 } }
     \tc_draw_aspect:n { 0.62 }
     \tc_draw_begin:e
       {
-        \fp_eval:n { \l_@@_view_xa_fp - 0.08 * \l_@@_view_u_fp } ,
-        \fp_eval:n { \l_@@_view_xb_fp + 0.08 * \l_@@_view_u_fp } ,
-        0 , \fp_eval:n { 1.22 * \l_@@_view_yb_fp }
+        \fp_eval:n { \l_tc_chart_xa_fp - 0.08 * \l_tc_chart_u_fp } ,
+        \fp_eval:n { \l_tc_chart_xb_fp + 0.08 * \l_tc_chart_u_fp } ,
+        0 , \fp_eval:n { 1.22 * \l_tc_chart_yb_fp }
       }
     \tc_draw_path:ne { curve }
       {
-        ( \fp_use:N \l_@@_view_xa_fp , 0 ) ;
+        ( \fp_use:N \l_tc_chart_xa_fp , 0 ) ;
         \int_step_tokens:nn { \l_@@_gpd_int } { \@@_gpd_upper:n }
       }
     \tc_draw_axes_chart:n { xy }
@@ -270,9 +270,9 @@
           { }
       }
     \@@_gpd_edges:
-    \@@_view_extra:nT { quartiles }
+    \tc_chart_extra:nT { quartiles }
       { \clist_map_inline:nn { 1 , 2 , 3 } { \@@_gpd_level:n {##1} } }
-    \@@_gpd_sign:n { \l_@@_view_xa_fp - 0.08 * \l_@@_view_u_fp }
+    \@@_gpd_sign:n { \l_tc_chart_xa_fp - 0.08 * \l_tc_chart_u_fp }
     \tc_draw_end:
   }
 \cs_new:Npn \@@_gpd_upper:n #1
@@ -282,19 +282,19 @@
   {
     \tc_draw_path:ne { plot.asymptote }
       {
-        ( \fp_eval:n { \l_@@_view_xa_fp - 0.08 * \l_@@_view_u_fp } ,
-          \fp_eval:n { #1 / 4 * \l_@@_view_yb_fp } ) ;
+        ( \fp_eval:n { \l_tc_chart_xa_fp - 0.08 * \l_tc_chart_u_fp } ,
+          \fp_eval:n { #1 / 4 * \l_tc_chart_yb_fp } ) ;
         ( \@@_gpd_quartile:n {#1} ,
-          \fp_eval:n { #1 / 4 * \l_@@_view_yb_fp } ) ;
+          \fp_eval:n { #1 / 4 * \l_tc_chart_yb_fp } ) ;
         ( \@@_gpd_quartile:n {#1} , 0 )
       }
-    \@@_view_text:ene
+    \tc_chart_text:ene
       {
         ( \@@_gpd_quartile:n {#1} ,
-          \fp_eval:n { #1 / 4 * \l_@@_view_yb_fp } )
+          \fp_eval:n { #1 / 4 * \l_tc_chart_yb_fp } )
       }
       { anchor=north~west }
-      { $ Q \sb #1 = \@@_view_num:e { \@@_gpd_quartile:n {#1} } $ }
+      { $ Q \sb #1 = \tc_chart_num:e { \@@_gpd_quartile:n {#1} } $ }
   }
 %    \end{macrocode}
 %
@@ -303,28 +303,28 @@
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_gpd_table:
   {
-    \@@_tab_new:n { 1.9 }
+    \tc_chart_tab_new:n { 1.9 }
     \bool_set:Nn \l_@@_right_bool
       { \str_if_eq_p:ee { \tc_object_item:n { _right } } { true } }
     \bool_set:Nn \l_@@_last_bool
       { \str_if_eq_p:ee { \tc_object_item:n { _last } } { true } }
     \int_set_eq:NN \l_@@_gp_n_int \l_@@_gpd_int
-    \seq_clear:N \l_@@_tab_line_seq
-    \seq_put_right:Nn \l_@@_tab_line_seq { }
+    \seq_clear:N \l_tc_chart_line_seq
+    \seq_put_right:Nn \l_tc_chart_line_seq { }
     \int_step_inline:nn { \l_@@_gpd_int }
       {
-        \seq_put_right:Ne \l_@@_tab_line_seq
+        \seq_put_right:Ne \l_tc_chart_line_seq
           { $ \@@_gp_class:n {##1} $ }
       }
-    \@@_tab_push:
+    \tc_chart_tab_push:
     \seq_clear:N \l_@@_gpd_edge_seq
     \int_step_inline:nn { \l_@@_gpd_int }
       { \seq_put_right:Ne \l_@@_gpd_edge_seq { \@@_cl_middle:n {##1} } }
-    \@@_tab_line:nN { $ x $ } \l_@@_gpd_edge_seq
+    \tc_chart_tab_line:nN { $ x $ } \l_@@_gpd_edge_seq
     \str_if_eq:VnTF \l_@@_by_tl { density }
       { \@@_gpd_scale: } { \@@_view_heights: }
     \@@_tab_height:
-    \@@_tab_show:
+    \tc_chart_tab_show:
   }
 %</code>
 %    \end{macrocode}

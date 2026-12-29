@@ -18,124 +18,19 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=faststat>
-\clist_map_inline:nn { xa , xb , ya , yb , u , v }
-  { \fp_new:c { l_@@_view_ #1 _fp } }
-\cs_generate_variant:Nn \tc_draw_label:nnnn { nenV , nnnV }
-\cs_new_protected:Npn \@@_view_text:nnn #1#2#3
-  { \tc_draw_label:nnnn { axis.label } {#1} {#2} {#3} }
-\cs_generate_variant:Nn \@@_view_text:nnn { ene , enV }
-% The number on a bar hides the line behind it.
-\cs_new_protected:Npn \@@_view_count:nn #1#2
-  { \tc_draw_label:nnnn { graph.label } {#1} { above } {#2} }
-\cs_generate_variant:Nn \@@_view_count:nn { ee , eV }
-\cs_new:Npn \@@_view_num:n #1
-  {
-    \fp_eval:n
-      {
-        round ( #1 , abs ( #1 ) >= 100 ? 1 : abs ( #1 ) >= 0.1 ? 2 : 4 )
-      }
-  }
-\cs_generate_variant:Nn \@@_view_num:n { e }
-% The smallest and the greatest item of a list.
-\cs_new_protected:Npn \@@_view_range:NNN #1#2#3
-  {
-    \fp_set:Nn #2 { inf }
-    \fp_set:Nn #3 { -inf }
-    \seq_map_inline:Nn #1
-      {
-        \fp_set:Nn #2 { min ( #2 , ##1 ) }
-        \fp_set:Nn #3 { max ( #3 , ##1 ) }
-      }
-  }
-% A margin round a range. Zero comes into view when it is close.
-\cs_new_protected:Npn \@@_view_margin:NN #1#2
-  {
-    \fp_set:Nn \l_@@_view_u_fp { #2 - #1 }
-    \fp_compare:nNnT \l_@@_view_u_fp = { 0 }
-      { \fp_set:Nn \l_@@_view_u_fp { max ( 1 , abs ( #1 ) ) } }
-    \bool_lazy_and:nnT
-      { \fp_compare_p:nNn #1 > { 0 } }
-      { \fp_compare_p:n { #1 < 0.5 * \l_@@_view_u_fp } }
-      { \fp_zero:N #1 }
-    \bool_lazy_and:nnT
-      { \fp_compare_p:nNn #2 < { 0 } }
-      { \fp_compare_p:n { - #2 < 0.5 * \l_@@_view_u_fp } }
-      { \fp_zero:N #2 }
-    \fp_sub:Nn #1 { 0.1 * \l_@@_view_u_fp }
-    \fp_add:Nn #2 { 0.1 * \l_@@_view_u_fp }
-  }
-%    \end{macrocode}
-%
-% \subsection{Keys and values}
-%
-%    \begin{macrocode}
-\tl_new:N \l_@@_view_tl
 \tl_new:N \l_@@_by_tl
-\tl_new:N \l_@@_view_name_tl
-\seq_new:N \l_@@_view_part_seq
 \seq_new:N \l_@@_view_h_seq
-\seq_new:N \l_@@_view_name_seq
-\bool_new:N \l_@@_view_values_bool
-% The keys of a drawing; |#1| are the parts that |show| can name.
-\cs_new_protected:Npn \@@_view_keys:n #1
-  {
-    \tc_key_get:nN { view } \l_@@_view_tl
-    \tc_key_get:nN { show } \l_@@_view_name_tl
-    \seq_set_from_clist:NV \l_@@_view_part_seq \l_@@_view_name_tl
-    \seq_map_inline:Nn \l_@@_view_part_seq
-      {
-        \clist_if_in:nnF { none , #1 } {##1}
-          {
-            \tc_object_fail:nnnne { tccore } { bad-choice } { show }
-              {##1} { \clist_use:nn { none , #1 } { , ~ } }
-          }
-      }
-    \tc_key_get:nN { show-values } \l_@@_view_name_tl
-    \bool_set:Nn \l_@@_view_values_bool
-      { ! \str_if_eq_p:Vn \l_@@_view_name_tl { false } }
-  }
-% |#2| if the part |#1| is asked for, or |show| is not given and |#1| is
-% a usual part.
-\cs_new_protected:Npn \@@_view_usual:nT #1#2
-  {
-    \seq_if_empty:NTF \l_@@_view_part_seq
-      {#2} { \@@_view_extra:nT {#1} {#2} }
-  }
-\cs_new_protected:Npn \@@_view_extra:nT #1#2
-  { \seq_if_in:NnT \l_@@_view_part_seq {#1} {#2} }
-% The text of a value: a formula for a number, words for a category.
-\cs_new_protected:Npn \@@_view_value:nN #1#2
-  {
-    \str_if_eq:eeTF { \use_i:nnn #1 } { t }
-      {
-        \tl_set:Ne #2 { \use_ii:nnn #1 }
-        \@@_rescan:N #2
-      }
-      { \tl_set:Ne #2 { $ \@@_view_math:nnn #1 $ } }
-  }
-\cs_generate_variant:Nn \@@_view_value:nN { e }
-\cs_new:Npn \@@_view_math:nnn #1#2#3
-  {
-    \bool_lazy_and:nnTF
-      { \str_if_eq_p:nn {#1} { n } }
-      { ! \str_if_eq_p:ee { \@@_show:n { {#1} {#2} {#3} } } { #2 / #3 } }
-      { \@@_show:n { {#1} {#2} {#3} } }
-      {
-        \str_if_eq:nnTF {#1} { x }
-          { \@@_view_num:n {#2} }
-          { \tc_tree_math:n { {#1} {#2} {#3} } }
-      }
-  }
+\seq_new:N \l_@@_view_fp_seq
 % The table of a sample, as the solver left it.
 \cs_new_protected:Npn \@@_view_load:
   {
-    \@@_take:nN { _table } \l_@@_tb_seq
+    \tc_item_take:nN { _table } \l_@@_tb_seq
     \int_set:Nn \l_@@_sum_int { \tc_object_item:n { _sum } }
     \int_set:Nn \l_@@_scale_int { \tc_object_item:n { _scale } }
     \tl_set:Ne \l_@@_unit_tl { \tc_object_item:n { _unit } }
     \bool_set:Nn \l_@@_num_bool
       { \str_if_eq_p:ee { \tc_object_item:n { _numeric } } { true } }
-    \bool_set:Nn \l_@@_dec_bool
+    \bool_set:Nn \l_tc_x_decimal_bool
       { \str_if_eq_p:ee { \tc_object_item:n { _decimal } } { true } }
     \tc_key_get:nN { by } \l_@@_by_tl
   }
@@ -184,220 +79,16 @@
       { n }
   }
 \cs_new:Npn \@@_view_h:n #1
-  { \@@_fp:e { \seq_item:Nn \l_@@_view_h_seq {#1} } }
-% The numbers of the sequence of trees |#1| in |#2|.
-\cs_new_protected:Npn \@@_view_fps:NN #1#2
-  { \seq_set_map_e:NNn #2 #1 { \@@_fp:n {##1} } }
-%    \end{macrocode}
-%
-% \subsection{Columns}
-%
-%    \begin{macrocode}
-% The window for |#1| columns, one unit each, up to the height |yb| and
-% down to |ya|.
-\seq_new:N \l_@@_view_fp_seq
-\cs_new_protected:Npn \@@_view_columns:n #1
-  {
-    \fp_set:Nn \l_@@_view_u_fp { \l_@@_view_yb_fp - \l_@@_view_ya_fp }
-    \fp_compare:nNnF \l_@@_view_u_fp > { 0 }
-      { \fp_set:Nn \l_@@_view_yb_fp { 1 } \fp_set:Nn \l_@@_view_u_fp { 1 } }
-    \tc_draw_aspect:n { 0.62 }
-    \tc_draw_begin:e
-      {
-        0.4 , \fp_eval:n { #1 + 0.6 } ,
-        \fp_eval:n
-          {
-            \l_@@_view_ya_fp < 0
-              ? \l_@@_view_ya_fp - 0.15 * \l_@@_view_u_fp : 0
-          } ,
-        \fp_eval:n { \l_@@_view_yb_fp + 0.22 * \l_@@_view_u_fp }
-      }
-  }
+  { \tc_x_fp:e { \seq_item:Nn \l_@@_view_h_seq {#1} } }
 \cs_new_protected:Npn \@@_view_sign_text:n #1
   {
-    \@@_view_text:ene
+    \tc_chart_text:ene
       {
         ( \fp_eval:n {#1} ,
-          \fp_eval:n { \l_@@_view_yb_fp + 0.27 * \l_@@_view_u_fp } )
+          \fp_eval:n { \l_tc_chart_yb_fp + 0.27 * \l_tc_chart_u_fp } )
       }
       { above } { $ \@@_view_sign: $ }
   }
-% The name |#2| under the column |#1|.
-\cs_new_protected:Npn \@@_view_under:nn #1#2
-  {
-    \@@_view_value:nN {#2} \l_@@_view_name_tl
-    \@@_view_text:enV
-      {
-        ( #1 , \fp_eval:n
-            {
-              \l_@@_view_ya_fp < 0
-                ? \l_@@_view_ya_fp - 0.15 * \l_@@_view_u_fp : 0
-            } )
-      }
-      { below } \l_@@_view_name_tl
-  }
-% The number |#3|, a tree, over the place |#1|, |#2|.
-\cs_new_protected:Npn \@@_view_over:nnn #1#2#3
-  {
-    \bool_if:NT \l_@@_view_values_bool
-      {
-        \@@_view_value:nN {#3} \l_@@_view_name_tl
-        \@@_view_count:eV
-          {
-            ( \fp_eval:n {#1} ,
-              \fp_eval:n { max( 0 , #2 ) + 0.02 * \l_@@_view_u_fp } )
-          }
-          \l_@@_view_name_tl
-      }
-  }
-\cs_generate_variant:Nn \@@_view_over:nnn { nne }
-% The names |view_name| of the rows with their colours, over the drawing.
-\cs_new_protected:Npn \@@_view_legend:n #1
-  {
-    \seq_map_indexed_inline:Nn \l_@@_view_name_seq
-      {
-        \fp_set:Nn \l_@@_view_v_fp
-          { 0.6 + ( ##1 - 1 ) * #1 / \seq_count:N \l_@@_view_name_seq }
-        \tc_draw_point:eee { chart.series. \@@_view_colour:n {##1} }
-          {
-            ( \fp_use:N \l_@@_view_v_fp ,
-              \fp_eval:n { \l_@@_view_yb_fp + 0.2 * \l_@@_view_u_fp } )
-          } { }
-        \@@_view_value:nN {##2} \l_@@_view_name_tl
-        \@@_view_text:enV
-          {
-            ( \fp_eval:n { \l_@@_view_v_fp + 0.05 } ,
-              \fp_eval:n { \l_@@_view_yb_fp + 0.2 * \l_@@_view_u_fp } )
-          }
-          { anchor=west } \l_@@_view_name_tl
-      }
-  }
-\cs_new:Npn \@@_view_colour:n #1
-  { \int_eval:n { \int_mod:nn { #1 - 1 } { 6 } + 1 } }
-\cs_generate_variant:Nn \tc_draw_point:nnn { eee }
-\cs_generate_variant:Nn \tc_draw_polygon:nn { ee }
-\cs_generate_variant:Nn \tc_draw_bar:nnnn { eeee }
-\cs_generate_variant:Nn \tc_draw_segment:nnn { eee }
-% A box from |#2|, |#3| to |#4|, |#5|.
-\cs_new_protected:Npn \@@_view_box:nnnnn #1#2#3#4#5
-  {
-    \tc_draw_polygon:ee {#1}
-      {
-        ( \fp_eval:n {#2} , \fp_eval:n {#3} ) ;
-        ( \fp_eval:n {#4} , \fp_eval:n {#3} ) ;
-        ( \fp_eval:n {#4} , \fp_eval:n {#5} ) ;
-        ( \fp_eval:n {#2} , \fp_eval:n {#5} )
-      }
-  }
-%    \end{macrocode}
-%
-% \subsection{Table}
-%
-%    \begin{macrocode}
-% Every line is a head and its cells, all of them ready texts. A long
-% table goes down the page.
-\seq_new:N \l_@@_tab_seq
-\seq_new:N \l_@@_tab_line_seq
-\int_new:N \l_@@_tab_n_int
-\int_new:N \l_@@_tab_m_int
-\fp_new:N \l_@@_tab_w_fp
-\bool_new:N \l_@@_tab_down_bool
-\cs_new_protected:Npn \@@_tab_new:n #1
-  {
-    \seq_clear:N \l_@@_tab_seq
-    \fp_set:Nn \l_@@_tab_w_fp {#1}
-  }
-% A line with the head |#1| and the trees in |#2|.
-\cs_new_protected:Npn \@@_tab_line:nN #1#2
-  {
-    \seq_clear:N \l_@@_tab_line_seq
-    \seq_put_right:Nn \l_@@_tab_line_seq {#1}
-    \seq_map_inline:Nn #2
-      {
-        \@@_view_value:nN {##1} \l_@@_view_name_tl
-        \seq_put_right:NV \l_@@_tab_line_seq \l_@@_view_name_tl
-      }
-    \@@_tab_push:
-  }
-\cs_new_protected:Npn \@@_tab_push:
-  {
-    \tl_clear:N \l_@@_view_name_tl
-    \seq_map_inline:Nn \l_@@_tab_line_seq
-      { \tl_put_right:Nn \l_@@_view_name_tl { {##1} } }
-    \seq_put_right:NV \l_@@_tab_seq \l_@@_view_name_tl
-  }
-\cs_new_protected:Npn \@@_tab_show:
-  {
-    \int_set:Nn \l_@@_tab_m_int { \seq_count:N \l_@@_tab_seq }
-    \int_set:Nn \l_@@_tab_n_int
-      { \exp_args:Ne \tl_count:n { \seq_item:Nn \l_@@_tab_seq { 1 } } }
-    \bool_set:Nn \l_@@_tab_down_bool
-      {
-        \fp_compare_p:nNn { \l_@@_tab_n_int * \l_@@_tab_w_fp } > { 13 }
-        && \int_compare_p:nNn \l_@@_tab_n_int > \l_@@_tab_m_int
-      }
-    \bool_if:NTF \l_@@_tab_down_bool
-      {
-        \fp_set:Nn \l_@@_view_xb_fp { \l_@@_tab_m_int * \l_@@_tab_w_fp }
-        \fp_set:Nn \l_@@_view_ya_fp { -0.8 * \l_@@_tab_n_int }
-      }
-      {
-        \fp_set:Nn \l_@@_view_xb_fp { \l_@@_tab_n_int * \l_@@_tab_w_fp }
-        \fp_set:Nn \l_@@_view_ya_fp { -0.8 * \l_@@_tab_m_int }
-      }
-    \tc_draw_width:n { \fp_use:N \l_@@_view_xb_fp + 0.1 }
-    \tc_draw_begin:e
-      {
-        -0.05 , \fp_eval:n { \l_@@_view_xb_fp + 0.05 } ,
-        \fp_eval:n { \l_@@_view_ya_fp - 0.05 } , 0.05
-      }
-    \@@_tab_rules:
-    \seq_map_indexed_inline:Nn \l_@@_tab_seq
-      {
-        \int_set:Nn \l_@@_run_int { 0 }
-        \tl_map_inline:nn {##2}
-          {
-            \int_incr:N \l_@@_run_int
-            \@@_tab_cell:nn {##1} {####1}
-          }
-      }
-    \tc_draw_end:
-  }
-\cs_new_protected:Npn \@@_tab_rules:
-  {
-    \int_step_inline:nnn { 0 }
-      { \fp_to_int:n { \l_@@_view_xb_fp / \l_@@_tab_w_fp } }
-      {
-        \tc_draw_segment:nee { line }
-          { ( \fp_eval:n { ##1 * \l_@@_tab_w_fp } , 0 ) }
-          {
-            ( \fp_eval:n { ##1 * \l_@@_tab_w_fp } ,
-              \fp_use:N \l_@@_view_ya_fp )
-          }
-      }
-    \int_step_inline:nnn { 0 }
-      { \fp_to_int:n { - \l_@@_view_ya_fp / 0.8 } }
-      {
-        \tc_draw_segment:nee { line } { ( 0 , \fp_eval:n { -0.8 * ##1 } ) }
-          { ( \fp_use:N \l_@@_view_xb_fp , \fp_eval:n { -0.8 * ##1 } ) }
-      }
-  }
-\cs_new_protected:Npn \@@_tab_cell:nn #1#2
-  {
-    \bool_if:NTF \l_@@_tab_down_bool
-      { \@@_tab_cell:een {#1} { \int_use:N \l_@@_run_int } {#2} }
-      { \@@_tab_cell:een { \int_use:N \l_@@_run_int } {#1} {#2} }
-  }
-\cs_new_protected:Npn \@@_tab_cell:nnn #1#2#3
-  {
-    \tc_draw_label:nenn { label }
-      {
-        ( \fp_eval:n { ( #1 - 0.5 ) * \l_@@_tab_w_fp } ,
-          \fp_eval:n { 0.4 - 0.8 * #2 } )
-      }
-      { anchor=center } {#3}
-  }
-\cs_generate_variant:Nn \@@_tab_cell:nnn { een }
 %</code>
 %    \end{macrocode}
 %

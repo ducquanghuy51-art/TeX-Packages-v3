@@ -1,0 +1,263 @@
+% \iffalse meta-comment
+% Part of tccore. Typeset through tccore.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Exact numbers}
+%
+% A value is a tree of \cs{tc_tree_add:nn}: a rational, a root, a decimal.
+% The same number is written as a decimal if the data have a decimal
+% point, and as a fraction otherwise.
+%
+% \begin{function}[EXP]{\tc_x_add:nn, \tc_x_sub:nn, \tc_x_mul:nn,
+%   \tc_x_div:nn, \tc_x_abs:n, \tc_x_int:n, \tc_x_rat:nn}
+%   \begin{syntax}
+%     \cs{tc_x_add:nn} \Arg{tree} \Arg{tree}
+%     \cs{tc_x_int:n} \Arg{integer expression}
+%     \cs{tc_x_rat:nn} \Arg{numerator} \Arg{denominator}
+%   \end{syntax}
+%   Arithmetic on trees. The arguments may be code that expands to a tree.
+%   Expandable.
+% \end{function}
+%
+% \begin{function}[EXP]{\tc_x_fp:n, \tc_x_sign:n}
+%   \begin{syntax}
+%     \cs{tc_x_fp:n} \Arg{tree}
+%   \end{syntax}
+%   The decimal value, and the sign as $-1$, $0$ or $1$. Expandable.
+% \end{function}
+%
+% \begin{function}{\tc_x_tidy:N, \tc_x_root:nN}
+%   \begin{syntax}
+%     \cs{tc_x_tidy:N} \meta{tl var}
+%     \cs{tc_x_root:nN} \Arg{tree} \meta{tl var}
+%   \end{syntax}
+%   Turns a sum of different roots into a decimal; the square root, exact
+%   when the number is short. Not expandable.
+% \end{function}
+%
+% \begin{function}[EXP]{\tc_x_show:n, \tc_x_seq_show:N}
+%   \begin{syntax}
+%     \cs{tc_x_show:n} \Arg{tree}
+%   \end{syntax}
+%   The text of a result, and of a sequence of results. Nothing gives
+%   |undefined|, and \{t\}\{text\}\{\} is a text. Expandable.
+% \end{function}
+%
+% \begin{function}{\tc_x_put:nn, \tc_x_put_seq:nN, \tc_x_put_names:nN,
+%   \tc_x_put_none:n}
+%   \begin{syntax}
+%     \cs{tc_x_put:nn} \Arg{field} \Arg{tree}
+%     \cs{tc_x_put_none:n} \Arg{fields}
+%   \end{syntax}
+%   Store a result, a sequence of results, a sequence of names, or
+%   |undefined| in the open object. Not expandable.
+% \end{function}
+%
+% \begin{function}{\tc_x_read:nN, \tc_x_read_number:nnN}
+%   \begin{syntax}
+%     \cs{tc_x_read:nN} \Arg{text} \meta{tl var}
+%     \cs{tc_x_read_number:nnN} \Arg{text} \Arg{key} \meta{tl var}
+%   \end{syntax}
+%   Read a number, a root or a percentage as a tree; another text is the
+%   name of a category. The second form refuses a name. Not expandable.
+% \end{function}
+%
+% \begin{function}{\tc_x_key:nnN, \tc_x_keys:nN, \tc_x_quiet:n}
+%   \begin{syntax}
+%     \cs{tc_x_key:nnN} \Arg{key} \Arg{default tree} \meta{tl var}
+%     \cs{tc_x_keys:nN} \Arg{key} \meta{seq var}
+%   \end{syntax}
+%   The number, or the list of numbers, of a key of the open object. Inside
+%   \cs{tc_x_quiet:n} a decimal point does not change how results are
+%   written. Not expandable.
+% \end{function}
+%
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Exact numbers}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=tc>
+% The four operations on trees. The arguments may be code that expands to
+% a tree.
+\bool_new:N \l_tc_x_decimal_bool
+\cs_new:Npn \tc_x_add:nn #1#2 { \exp_args:Nee \tc_tree_add:nn {#1} {#2} }
+\cs_new:Npn \tc_x_sub:nn #1#2 { \exp_args:Nee \tc_tree_sub:nn {#1} {#2} }
+\cs_new:Npn \tc_x_mul:nn #1#2 { \exp_args:Nee \tc_tree_mul:nn {#1} {#2} }
+\cs_new:Npn \tc_x_div:nn #1#2 { \exp_args:Nee \tc_tree_div:nn {#1} {#2} }
+\cs_new:Npn \tc_x_int:n #1 { {n} { \int_eval:n {#1} } { 1 } }
+\cs_new:Npn \tc_x_rat:nn #1#2
+  { {n} \exp_args:Nee \tc_rat_norm:nn {#1} {#2} }
+\cs_new:Npn \tc_x_fp:n #1 { \fp_to_tl:n { \tc_tree_fp:nnn {#1} { } { } } }
+\cs_generate_variant:Nn \tc_x_fp:n { V , e }
+\cs_new:Npn \tc_x_sign:n #1
+  { \fp_eval:n { sign( \tc_tree_fp:nnn {#1} { } { } ) } }
+\cs_generate_variant:Nn \tc_x_sign:n { V , e }
+\cs_new:Npn \tc_x_abs:n #1
+  {
+    \int_compare:nNnTF { \tc_x_sign:e {#1} } < { 0 }
+      { \tc_x_sub:nn { {n}{0}{1} } {#1} } {#1}
+  }
+% A sum of different roots, or anything else that is not one number,
+% becomes a decimal.
+\cs_new_protected:Npn \tc_x_tidy:N #1
+  {
+    \str_case:enF { \tl_head:N #1 } { { n } { } { s } { } { x } { } }
+      { \tl_set:Ne #1 { {x} { \tc_x_fp:V #1 } { } } }
+  }
+% The exact square root of a rational with at most seven digits.
+\cs_new_protected:Npn \tc_x_root:nN #1#2
+  {
+    \tl_set:Ne #2 {#1}
+    \str_if_eq:eeTF { \tl_head:N #2 } { n }
+      { \exp_after:wN \@@_x_root:nnnN #2 #2 }
+      { \tl_set:Ne #2 { {x} { \fp_eval:n { sqrt( \tc_x_fp:V #2 ) } } { } } }
+  }
+\cs_new_protected:Npn \@@_x_root:nnnN #1#2#3#4
+  {
+    \int_compare:nNnTF { \tl_count:n { #2 #3 } } < { 8 }
+      { \tl_set:Ne #4 { \tc_tree_fn:nn { sqrt } { {#1} {#2} {#3} } } }
+      { \tl_set:Ne #4 { {x} { \fp_eval:n { sqrt( #2 / #3 ) } } { } } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Text of a result}
+%
+%    \begin{macrocode}
+% A rational whose decimal ends is written as a decimal if the data have
+% a decimal point.
+\cs_new:Npn \tc_x_show:n #1
+  { \tl_if_empty:nTF {#1} { undefined } { \@@_x_show:nnn #1 } }
+\cs_generate_variant:Nn \tc_x_show:n { V , e }
+\cs_new:Npn \@@_x_show:nnn #1#2#3
+  {
+    \str_case:nnF {#1}
+      {
+        { t } { \tl_to_str:n {#2} }
+        { x } { \fp_eval:n { round( #2 , 9 ) + 0 } }
+        { n }
+          {
+            \str_if_eq:nnTF {#3} { 1 } {#2}
+              { \@@_x_show_part:nn {#2} {#3} }
+          }
+      }
+      { \tc_tree_text:n { {#1} {#2} {#3} } }
+  }
+\cs_new:Npn \@@_x_show_part:nn #1#2
+  {
+    \bool_lazy_all:nTF
+      {
+        { \l_tc_x_decimal_bool }
+        { \int_compare_p:nNn { \tl_count:n {#2} } < { 8 } }
+        { \int_compare_p:nNn { \tl_count:n {#1} } < { 10 } }
+        { \int_compare_p:nNn { \int_mod:nn { 1000000 } {#2} } = { 0 } }
+      }
+      { \fp_to_decimal:n { #1 / #2 } } { #1 / #2 }
+  }
+\cs_new_protected:Npn \tc_x_put:nn #1#2
+  { \tc_object_put:ne {#1} { \tc_x_show:e {#2} } }
+\cs_new_protected:Npn \tc_x_put_none:n #1
+  {
+    \clist_map_inline:nn {#1}
+      { \tc_object_put:nn {##1} { undefined } }
+  }
+\cs_new:Npn \tc_x_seq_show:N #1
+  { \int_step_tokens:nn { \seq_count:N #1 } { \@@_x_seq_show:Nn #1 } }
+\cs_new:Npn \@@_x_seq_show:Nn #1#2
+  {
+    \int_compare:nNnF {#2} = { 1 } { , ~ }
+    \tc_x_show:e { \seq_item:Nn #1 {#2} }
+  }
+\cs_new_protected:Npn \tc_x_put_seq:nN #1#2
+  { \tc_object_put:ne {#1} { \tc_x_seq_show:N #2 } }
+% Names of categories, with the letters as they were typed.
+\cs_new_protected:Npn \tc_x_put_names:nN #1#2
+  {
+    \tl_set:Ne \l_@@_item_split_tl { \tc_x_seq_show:N #2 }
+    \tc_item_rescan:N \l_@@_item_split_tl
+    \tc_object_put:nV {#1} \l_@@_item_split_tl
+  }
+%    \end{macrocode}
+%
+% \subsection{Reading a number}
+%
+%    \begin{macrocode}
+% A number becomes a tree; any other text is the name of a category.
+\regex_const:Nn \c_@@_x_root_regex { \A [\d\.\+\-\*\/\(\)\s\^]*(?:sqrt|pi) }
+\cs_new_protected:Npn \tc_x_read:nN #1#2
+  {
+    \regex_match:nnTF { \\? \% \s* \Z } {#1}
+      { \@@_x_read_percent:nN {#1} #2 }
+      {
+        \tc_value_read:nnNTF { rat } {#1} #2
+          {
+            \tl_set:Ne #2 { {n} \exp_not:V #2 }
+            \str_if_in:nnT {#1} { . } { \bool_set_true:N \l_tc_x_decimal_bool }
+          }
+          {
+            \regex_match:NnTF \c_@@_x_root_regex {#1}
+              {
+                \tc_tree_read:nN {#1} #2
+                \tl_set:Ne #2 { \exp_args:NV \tc_tree_simplify:n #2 }
+                \tl_if_empty:NF #2 { \tc_x_tidy:N #2 }
+              }
+              { \tl_set:Ne #2 { {t} { \tl_to_str:n {#1} } { } } }
+          }
+      }
+  }
+\cs_generate_variant:Nn \tc_x_read:nN { V , e }
+\cs_new_protected:Npn \@@_x_read_percent:nN #1#2
+  {
+    \tl_set:Nn #2 {#1}
+    \regex_replace_once:nnN { \s* \\? \% \s* \Z } { } #2
+    \tc_x_read:VN #2 #2
+    \str_if_eq:eeT { \tl_head:N #2 } { n }
+      { \tl_set:Ne #2 { \tc_x_div:nn #2 { {n}{100}{1} } } }
+  }
+% The same, but it must be a number; |#2| names the key.
+\cs_new_protected:Npn \tc_x_read_number:nnN #1#2#3
+  {
+    \tc_x_read:nN {#1} #3
+    \str_if_eq:eeT { \tl_head:N #3 } { t } { \tc_object_bad:nn {#1} {#2} }
+  }
+\cs_generate_variant:Nn \tc_x_read_number:nnN { V , e }
+% The number of the key |#1|, or |#2| without it. A level or a threshold
+% does not decide how the results are written.
+\tl_new:N \l_@@_x_key_tl
+\bool_new:N \l_@@_x_kept_bool
+\cs_new_protected:Npn \tc_x_quiet:n #1
+  {
+    \bool_set_eq:NN \l_@@_x_kept_bool \l_tc_x_decimal_bool
+    #1
+    \bool_set_eq:NN \l_tc_x_decimal_bool \l_@@_x_kept_bool
+  }
+\cs_new_protected:Npn \tc_x_key:nnN #1#2#3
+  {
+    \tc_item_list:nN {#1} \l_@@_item_part_seq
+    \seq_if_empty:NTF \l_@@_item_part_seq
+      { \tl_set:Nn #3 {#2} }
+      {
+        \tc_x_read_number:enN { \seq_item:Nn \l_@@_item_part_seq { 1 } }
+          {#1} #3
+      }
+  }
+\cs_new_protected:Npn \tc_x_keys:nN #1#2
+  {
+    \tc_item_list:nN {#1} \l_@@_item_part_seq
+    \seq_clear:N #2
+    \seq_map_inline:Nn \l_@@_item_part_seq
+      {
+        \tc_x_read_number:nnN {##1} {#1} \l_@@_x_key_tl
+        \seq_put_right:NV #2 \l_@@_x_key_tl
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

@@ -42,7 +42,7 @@
 \cs_new_protected:Npn \faststat_dataset_solve:
   {
     \seq_clear:N \l_@@_it_seq
-    \bool_set_false:N \l_@@_dec_bool
+    \bool_set_false:N \l_tc_x_decimal_bool
     \bool_set_false:N \l_@@_flat_bool
     \bool_set_false:N \l_@@_rel_bool
     \tl_clear:N \l_@@_total_tl
@@ -75,14 +75,14 @@
 % The items, for the objects and the figures made from this one.
 \cs_new_protected:Npn \@@_ds_store:
   {
-    \@@_keep:nN { _items } \l_@@_it_seq
-    \@@_keep:nN { _table } \l_@@_tb_seq
+    \tc_item_keep:nN { _items } \l_@@_it_seq
+    \tc_item_keep:nN { _table } \l_@@_tb_seq
     \tc_object_put:ne { _scale } { \int_use:N \l_@@_scale_int }
     \tc_object_put:ne { _sum } { \int_use:N \l_@@_sum_int }
     \tc_object_put:ne { _unit } { \exp_not:V \l_@@_unit_tl }
     \tc_object_put:ne { _total } { \exp_not:V \l_@@_total_tl }
     \tc_object_put:ne { _numeric } { \bool_to_str:N \l_@@_num_bool }
-    \tc_object_put:ne { _decimal } { \bool_to_str:N \l_@@_dec_bool }
+    \tc_object_put:ne { _decimal } { \bool_to_str:N \l_tc_x_decimal_bool }
     \tc_object_put:ne { _relative } { \bool_to_str:N \l_@@_rel_bool }
   }
 % One scaled weight as a frequency. Relative frequencies have none unless
@@ -100,10 +100,10 @@
       }
       {
         \tl_set:Ne \l_@@_unit_tl
-          { \@@_rat:nn { 1 } { \int_use:N \l_@@_scale_int } }
+          { \tc_x_rat:nn { 1 } { \int_use:N \l_@@_scale_int } }
         \tl_set:Ne \l_@@_total_tl
           {
-            \@@_rat:nn { \int_use:N \l_@@_sum_int }
+            \tc_x_rat:nn { \int_use:N \l_@@_sum_int }
               { \int_use:N \l_@@_scale_int }
           }
       }
@@ -123,9 +123,9 @@
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_ds_values:
   {
-    \@@_items:nN { data } \l_@@_ds_seq
+    \tc_item_list:nN { data } \l_@@_ds_seq
     \tc_key_if_given:nTF { weights }
-      { \@@_items:nN { weights } \l_@@_dw_seq }
+      { \tc_item_list:nN { weights } \l_@@_dw_seq }
       {
         \seq_set_map_e:NNn \l_@@_dw_seq \l_@@_ds_seq { 1 }
       }
@@ -136,19 +136,19 @@
           \@@_ds_item:nn
       }
       {
-        \@@_bad:en { \seq_use:Nn \l_@@_dw_seq { , ~ } } { weights }
+        \tc_object_bad:en { \seq_use:Nn \l_@@_dw_seq { , ~ } } { weights }
       }
   }
 \cs_new_protected:Npn \@@_ds_item:nn #1#2
   {
-    \@@_read:nN {#1} \l_@@_ds_tl
-    \@@_read_number:nnN {#2} { weights } \l_@@_dw_tl
+    \tc_x_read:nN {#1} \l_@@_ds_tl
+    \tc_x_read_number:nnN {#2} { weights } \l_@@_dw_tl
     \@@_it_put:VV \l_@@_ds_tl \l_@@_dw_tl
   }
 % The pairs |value: weight| of the key |#1|.
 \cs_new_protected:Npn \@@_ds_pairs:n #1
   {
-    \@@_items:nN {#1} \l_@@_ds_seq
+    \tc_item_list:nN {#1} \l_@@_ds_seq
     \seq_map_inline:Nn \l_@@_ds_seq { \@@_ds_pair:nn {##1} {#1} }
   }
 \cs_new_protected:Npn \@@_ds_pair:nn #1#2
@@ -156,18 +156,18 @@
     \regex_extract_once:nnNTF { \A \s* (.+?) \s* : \s* ([^:]+?) \s* \Z } {#1}
       \l_@@_part_seq
       {
-        \@@_read:eN { \seq_item:Nn \l_@@_part_seq { 2 } } \l_@@_ds_tl
-        \@@_read_number:enN { \seq_item:Nn \l_@@_part_seq { 3 } } {#2}
+        \tc_x_read:eN { \seq_item:Nn \l_@@_part_seq { 2 } } \l_@@_ds_tl
+        \tc_x_read_number:enN { \seq_item:Nn \l_@@_part_seq { 3 } } {#2}
           \l_@@_dw_tl
         \@@_it_put:VV \l_@@_ds_tl \l_@@_dw_tl
       }
-      { \@@_bad:nn {#1} {#2} }
+      { \tc_object_bad:nn {#1} {#2} }
   }
 \cs_new_protected:Npn \@@_ds_relative:
   {
     \bool_set_true:N \l_@@_rel_bool
     \@@_ds_pairs:n { relative-table }
-    \@@_number:nnN { n } { } \l_@@_total_tl
+    \tc_x_key:nnN { n } { } \l_@@_total_tl
   }
 % Differences of neighbours give back the frequencies.
 \cs_new_protected:Npn \@@_ds_cumulative:
@@ -184,20 +184,23 @@
   }
 \cs_new_protected:Npn \@@_ds_difference:nn #1#2
   {
-    \@@_it_put:ne {#1} { \@@_sub:nn { \exp_not:n {#2} } \l_@@_dw_tl }
+    \@@_it_put:ne {#1} { \tc_x_sub:nn { \exp_not:n {#2} } \l_@@_dw_tl }
     \tl_set:Nn \l_@@_dw_tl {#2}
   }
 \cs_generate_variant:Nn \@@_it_put:nn { ne }
 \cs_new_protected:Npn \@@_ds_range:
   {
-    \@@_number:nnN { lower } { } \l_@@_lo_tl
-    \@@_number:nnN { upper } { } \l_@@_hi_tl
-    \@@_number:nnN { step-size } { {n}{1}{1} } \l_@@_ds_tl
+    \tc_x_key:nnN { lower } { } \l_@@_lo_tl
+    \tc_x_key:nnN { upper } { } \l_@@_hi_tl
+    \tc_x_key:nnN { step-size } { {n}{1}{1} } \l_@@_ds_tl
     \tc_object_if_ok:T
       {
-        \fp_compare:nNnTF { \@@_fp:V \l_@@_ds_tl } > { 0 }
+        \fp_compare:nNnTF { \tc_x_fp:V \l_@@_ds_tl } > { 0 }
           { \@@_ds_range_all: }
-          { \@@_bad:en { \tc_object_item:n { step-size } } { step-size } }
+          {
+            \tc_object_bad:en { \tc_object_item:n { step-size } }
+              { step-size }
+          }
       }
   }
 \cs_new_protected:Npn \@@_ds_range_all:
@@ -207,16 +210,16 @@
         \fp_to_int:n
           {
             max( -1 , min( 5000 , floor(
-              ( \@@_fp:V \l_@@_hi_tl - \@@_fp:V \l_@@_lo_tl )
-              / \@@_fp:V \l_@@_ds_tl + 1e-9 ) ) )
+              ( \tc_x_fp:V \l_@@_hi_tl - \tc_x_fp:V \l_@@_lo_tl )
+              / \tc_x_fp:V \l_@@_ds_tl + 1e-9 ) ) )
           }
       }
     \int_step_inline:nnn { 0 } { \l_@@_run_int }
       {
         \@@_it_put:en
           {
-            \@@_add:nn \l_@@_lo_tl
-              { \@@_mul:nn { {n}{##1}{1} } \l_@@_ds_tl }
+            \tc_x_add:nn \l_@@_lo_tl
+              { \tc_x_mul:nn { {n}{##1}{1} } \l_@@_ds_tl }
           }
           { {n}{1}{1} }
       }
@@ -225,15 +228,15 @@
 \int_new:N \l_@@_col_int
 \cs_new_protected:Npn \@@_ds_column:
   {
-    \@@_item:nN { table } \l_@@_items_tl
-    \@@_split:VnN \l_@@_items_tl { ; } \l_@@_ds_seq
-    \@@_item:nN { column } \l_@@_ds_tl
+    \tc_item_get:nN { table } \l_@@_items_tl
+    \tc_item_split:VnN \l_@@_items_tl { ; } \l_@@_ds_seq
+    \tc_item_get:nN { column } \l_@@_ds_tl
     \regex_match:nVTF { \A \d+ \Z } \l_@@_ds_tl
       { \int_set:Nn \l_@@_col_int { \l_@@_ds_tl } }
       {
         \int_zero:N \l_@@_col_int
         \seq_pop_left:NN \l_@@_ds_seq \l_@@_dw_tl
-        \@@_split:VnN \l_@@_dw_tl { , } \l_@@_dw_seq
+        \tc_item_split:VnN \l_@@_dw_tl { , } \l_@@_dw_seq
         \seq_map_indexed_inline:Nn \l_@@_dw_seq
           {
             \str_if_eq:VnT \l_@@_ds_tl {##2}
@@ -244,27 +247,27 @@
   }
 \cs_new_protected:Npn \@@_ds_cell:n #1
   {
-    \@@_split:nnN {#1} { , } \l_@@_dw_seq
+    \tc_item_split:nnN {#1} { , } \l_@@_dw_seq
     \tl_set:Ne \l_@@_dw_tl { \seq_item:Nn \l_@@_dw_seq { \l_@@_col_int } }
     \tl_if_empty:NTF \l_@@_dw_tl
-      { \@@_bad:Vn \l_@@_ds_tl { column } }
+      { \tc_object_bad:Vn \l_@@_ds_tl { column } }
       {
-        \@@_read:VN \l_@@_dw_tl \l_@@_dw_tl
+        \tc_x_read:VN \l_@@_dw_tl \l_@@_dw_tl
         \@@_it_put:Vn \l_@@_dw_tl { {n}{1}{1} }
       }
   }
 % The midpoints of a grouped sample stand for its values.
 \cs_new_protected:Npn \@@_ds_grouped:
   {
-    \@@_source:nn { grouped } { Grouped }
+    \tc_source_get:nn { grouped } { Grouped }
     \tc_object_if_ok:T
       {
-        \bool_set:Nn \l_@@_dec_bool
-          { \str_if_eq_p:ee { \@@_source_item:n { _decimal } } { true } }
+        \bool_set:Nn \l_tc_x_decimal_bool
+          { \str_if_eq_p:ee { \tc_source_item:n { _decimal } } { true } }
         \bool_set:Nn \l_@@_rel_bool
-          { \str_if_eq_p:ee { \@@_source_item:n { _relative } } { true } }
-        \tl_set:Ne \l_@@_total_tl { \@@_source_item:n { _total } }
-        \@@_source_take:nN { _items } \l_@@_it_seq
+          { \str_if_eq_p:ee { \tc_source_item:n { _relative } } { true } }
+        \tl_set:Ne \l_@@_total_tl { \tc_source_item:n { _total } }
+        \tc_source_take:nN { _items } \l_@@_it_seq
       }
   }
 %</code>

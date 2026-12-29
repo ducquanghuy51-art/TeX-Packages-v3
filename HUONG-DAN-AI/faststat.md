@@ -77,8 +77,6 @@ Lệnh: `\StatSolveDataset`, `\StatDrawDataset`.
 - `grouped`: Mẫu ghép nhóm nguồn đã giải (Grouped); ví dụ `grouped=g`
 - `view`: Kiểu hình hoặc bảng; mỗi đối tượng có danh sách riêng (một trong `bars`, `pie`, `box`, `points`, `ogive`, `cdf`, `table`); ví dụ `view=table`
 - `by`: Đại lượng vẽ: tần số, tần số tương đối, tích lũy hoặc mật độ (một trong `frequency`, `relative`, `cumulative`, `cumulative-relative`); ví dụ `by=frequency`
-- `show`: Các phần vẽ thêm, thay cho phần mặc định của đối tượng; none thì không vẽ phần nào; ví dụ `show=none`
-- `show-values`: Có ghi số lên hình hay không; ví dụ `show-values=true`
 
 Kết quả: `n`, `values`, `freqs`, `relative`, `cumulative`, `mean`, `median`, `modes`, `variance`, `sample-variance`, `sd`, `cv`, `quartiles`, `deciles`, `percentiles`, `quantile`, `trimmed-mean`, `fences`, `outliers`, `count-at`, `freq-at`, `sum`, `sum-squares`, `sum-dev-squares`, `min`, `max`, `range`, `iqr`, `mean-abs-dev`, `geometric-mean`, `harmonic-mean`, `skewness`, `kurtosis`, `standard-error`, `quartile-coefficient`, `sample-sd`, `sample-cv`, `outlier-count`, `steps`, `median-abs-dev`.
 
@@ -137,10 +135,7 @@ Lệnh: `\StatSolveGrouped`, `\StatDrawGrouped`.
 - `count`: Số lượng: biến cố (2 hoặc 3), hoặc số vạch, số cung của dấu; ví dụ `count=2`
 - `bin-rule`: Luật chọn số nhóm (một trong `sturges`, `rice`, `scott`, `freedman-diaconis`, `equal-count`); ví dụ `bin-rule=sturges`
 - `grouped`: Mẫu ghép nhóm nguồn đã giải (Grouped); ví dụ `grouped=g`
-- `view`: Kiểu hình hoặc bảng; mỗi đối tượng có danh sách riêng (một trong `histogram`, `polygon`, `ogive`, `table`); ví dụ `view=ogive`
 - `by`: Đại lượng vẽ: tần số, tần số tương đối, tích lũy hoặc mật độ (một trong `frequency`, `relative`, `cumulative`, `cumulative-relative`, `density`); ví dụ `by=frequency`
-- `show`: Các phần vẽ thêm, thay cho phần mặc định của đối tượng; none thì không vẽ phần nào; ví dụ `show=quartiles`
-- `show-values`: Có ghi số lên hình hay không; ví dụ `show-values=true`
 
 Kết quả: `n`, `lowers`, `uppers`, `midpoints`, `widths`, `freqs`, `relative`, `cumulative`, `densities`, `percents`, `mean`, `median`, `mode`, `modal-class`, `variance`, `sd`, `quartiles`, `deciles`, `percentiles`, `quantile`, `quartile-class`, `range`, `iqr`, `cv`, `sample-variance`, `sample-sd`, `is-contiguous`, `is-equal-width`, `steps`, `min`, `max`.
 
@@ -185,8 +180,6 @@ Lệnh: `\StatSolveBivariate`, `\StatDrawBivariate`.
 - `bivariate`: Mẫu hai biến nguồn đã giải (Bivariate); ví dụ `bivariate=b`
 - `x-map`: Phép biến đổi của x; ví dụ `x-map=2x + 1`
 - `y-map`: Phép biến đổi của y; ví dụ `y-map=y/10`
-- `view`: Kiểu hình hoặc bảng; mỗi đối tượng có danh sách riêng (một trong `scatter`, `regression`); ví dụ `view=variation-table`
-- `show`: Các phần vẽ thêm, thay cho phần mặc định của đối tượng; none thì không vẽ phần nào; ví dụ `show={equation, residuals, mean}`
 
 Kết quả: `n`, `mean-x`, `mean-y`, `var-x`, `var-y`, `sd-x`, `sd-y`, `covariance`, `corr`, `slope`, `intercept`, `predicted`, `residuals`, `x-vals`, `y-vals`, `sum-x`, `sum-squares-x`, `sample-covariance`, `r-squared`, `equation`, `steps`, `sample-var-x`, `sample-var-y`, `sample-sd-x`, `sample-sd-y`.
 
@@ -216,8 +209,6 @@ Lệnh: `\StatSolveContingency`, `\StatDrawContingency`.
 - `row-labels`: Nhãn hiển thị của các hàng; ví dụ `row-labels={Nam, Nữ}`
 - `col-labels`: Nhãn hiển thị của các cột; ví dụ `col-labels={Đạt, Chưa đạt}`
 - `given`: Biến cố điều kiện; ví dụ `given=Nữ`
-- `view`: Kiểu hình hoặc bảng; mỗi đối tượng có danh sách riêng (một trong `table`, `bars`); ví dụ `view=bars`
-- `show-values`: Có ghi số lên hình hay không; ví dụ `show-values=true`
 
 Kết quả: `total` tổng số quan sát; `cells` tần số từng ô; `row-totals` tổng từng hàng; `col-totals` tổng từng cột; `expected` tần số kỳ vọng nếu hai biến độc lập; `row-profile` tỉ lệ của từng ô trong hàng; `col-profile` tỉ lệ của từng ô trong cột; `slice` phân phối của hàng hoặc cột ghi ở given; `chi-square` giá trị khi bình phương; `cramers-v` hệ số Cramér; `steps` công thức đã thế số; `cell-probs` tỉ lệ của từng ô trong cả bảng.
 
@@ -242,8 +233,6 @@ Lệnh: `\StatSolveSeries`, `\StatDrawSeries`.
 - `series`: Dãy số liệu nguồn đã giải (Series); ví dụ `series=s`
 - `op`: Phép toán cần thực hiện (một trong `append`, `slice`, `concat`, `pick`); ví dụ `op=add`
 - `with`: Đối tượng, số liệu hoặc nhãn dùng cùng phép toán op; ví dụ `with={d1, d2}`
-- `view`: Kiểu hình hoặc bảng; mỗi đối tượng có danh sách riêng (một trong `lines`, `bars`, `stacked`, `table`); ví dụ `view=bars`
-- `show-values`: Có ghi số lên hình hay không; ví dụ `show-values=true`
 
 Kết quả: `values` số liệu của từng dãy; `labels` các nhãn; `growth` mức tăng so với kỳ trước; `growth-rate` tốc độ tăng so với kỳ trước; `mean` trung bình từng dãy; `total` tổng từng dãy; `average-growth-rate` tốc độ tăng trung bình.
 

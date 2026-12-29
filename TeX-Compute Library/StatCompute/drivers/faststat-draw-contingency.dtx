@@ -29,8 +29,8 @@
 \seq_new:N \l_@@_ctd_seq
 \cs_new_protected:Npn \faststat_contingency_draw:
   {
-    \@@_view_keys:n { }
-    \@@_take:nN { _cells } \l_@@_ct_seq
+    \tc_chart_keys:n { }
+    \tc_item_take:nN { _cells } \l_@@_ct_seq
     \int_set:Nn \l_@@_ct_r_int { \tc_object_item:n { _rows } }
     \int_set:Nn \l_@@_ct_c_int { \tc_object_item:n { _cols } }
     \@@_ct_totals:
@@ -38,13 +38,13 @@
       \l_@@_ctd_row_seq
     \@@_ctd_names:nnNN { col-labels } { B } \l_@@_ct_c_int
       \l_@@_ctd_col_seq
-    \str_if_eq:VnTF \l_@@_view_tl { bars }
+    \str_if_eq:VnTF \l_tc_chart_view_tl { bars }
       { \@@_ctd_bars: } { \@@_ctd_table: }
   }
 % The labels as trees; without them the rows are A1, A2 and so on.
 \cs_new_protected:Npn \@@_ctd_names:nnNN #1#2#3#4
   {
-    \@@_items:nN {#1} \l_@@_ctd_seq
+    \tc_item_list:nN {#1} \l_@@_ctd_seq
     \seq_clear:N #4
     \int_step_inline:nn {#3}
       {
@@ -61,11 +61,11 @@
   }
 \cs_new_protected:Npn \@@_ctd_table:
   {
-    \@@_tab_new:n { 2 }
-    \@@_tab_line:nN { } \l_@@_ctd_col_seq
-    \seq_put_right:Nn \l_@@_tab_line_seq { $ \sum $ }
-    \seq_pop_right:NN \l_@@_tab_seq \l_@@_view_name_tl
-    \@@_tab_push:
+    \tc_chart_tab_new:n { 2 }
+    \tc_chart_tab_line:nN { } \l_@@_ctd_col_seq
+    \seq_put_right:Nn \l_tc_chart_line_seq { $ \sum $ }
+    \seq_pop_right:NN \l_tc_chart_table_seq \l_tc_chart_name_tl
+    \tc_chart_tab_push:
     \int_step_inline:nn { \l_@@_ct_r_int }
       {
         \seq_clear:N \l_@@_ctd_seq
@@ -78,27 +78,27 @@
         \@@_ctd_line:
       }
     \@@_tab_sum:
-    \@@_tab_show:
+    \tc_chart_tab_show:
   }
 % A line whose head is a tree too.
 \cs_new_protected:Npn \@@_ctd_line:
   {
     \seq_pop_left:NN \l_@@_ctd_seq \l_@@_ct_tl
-    \@@_view_value:VN \l_@@_ct_tl \l_@@_view_name_tl
-    \exp_args:NV \@@_tab_line:nN \l_@@_view_name_tl \l_@@_ctd_seq
+    \tc_chart_value:VN \l_@@_ct_tl \l_tc_chart_name_tl
+    \exp_args:NV \tc_chart_tab_line:nN \l_tc_chart_name_tl \l_@@_ctd_seq
   }
-\cs_generate_variant:Nn \@@_view_value:nN { V }
+\cs_generate_variant:Nn \tc_chart_value:nN { V }
 \cs_new_protected:Npn \@@_tab_sum:
   {
     \seq_put_right:NV \l_@@_ct_col_seq \l_@@_ct_total_tl
-    \@@_tab_line:nN { $ \sum $ } \l_@@_ct_col_seq
+    \tc_chart_tab_line:nN { $ \sum $ } \l_@@_ct_col_seq
   }
 \cs_new_protected:Npn \@@_ctd_bars:
   {
-    \@@_view_fps:NN \l_@@_ct_seq \l_@@_view_fp_seq
-    \@@_view_range:NNN \l_@@_view_fp_seq \l_@@_view_ya_fp \l_@@_view_yb_fp
-    \fp_zero:N \l_@@_view_ya_fp
-    \@@_view_columns:n { \l_@@_ct_r_int }
+    \tc_chart_fps:NN \l_@@_ct_seq \l_@@_view_fp_seq
+    \tc_chart_range:NNN \l_@@_view_fp_seq \l_tc_chart_ya_fp \l_tc_chart_yb_fp
+    \fp_zero:N \l_tc_chart_ya_fp
+    \tc_chart_columns:n { \l_@@_ct_r_int }
     \int_step_inline:nn { \l_@@_ct_r_int }
       {
         \int_step_inline:nn { \l_@@_ct_c_int }
@@ -107,18 +107,18 @@
     \tc_draw_axes_chart:n { xy }
     \int_step_inline:nn { \l_@@_ct_r_int }
       {
-        \exp_args:Nne \@@_view_under:nn {##1}
+        \exp_args:Nne \tc_chart_under:nn {##1}
           { \seq_item:Nn \l_@@_ctd_row_seq {##1} }
         \int_step_inline:nn { \l_@@_ct_c_int }
           {
-            \@@_view_over:nne
+            \tc_chart_over:nne
               { \@@_view_slot:nnN {##1} { ####1 + 0.5 } \l_@@_ct_c_int }
-              { \@@_fp:e { \@@_ct_cell:nn {##1} {####1} } }
+              { \tc_x_fp:e { \@@_ct_cell:nn {##1} {####1} } }
               { \@@_ct_cell:nn {##1} {####1} }
           }
       }
-    \seq_set_eq:NN \l_@@_view_name_seq \l_@@_ctd_col_seq
-    \@@_view_legend:n { \l_@@_ct_r_int }
+    \seq_set_eq:NN \l_tc_chart_name_seq \l_@@_ctd_col_seq
+    \tc_chart_legend:n { \l_@@_ct_r_int }
     \tc_draw_end:
   }
 % The left side of the bar |#2| of |#3| in the column |#1|.
@@ -126,10 +126,10 @@
   { #1 - 0.4 + 0.8 * ( #2 - 1 ) / #3 }
 \cs_new_protected:Npn \@@_ctd_bar:nn #1#2
   {
-    \tc_draw_bar:eeee { chart.series. \@@_view_colour:n {#2} }
+    \tc_draw_bar:eeee { chart.series. \tc_chart_colour:n {#2} }
       { \fp_eval:n { \@@_view_slot:nnN {#1} {#2} \l_@@_ct_c_int } }
       { \fp_eval:n { 0.8 / \l_@@_ct_c_int } }
-      { \@@_fp:e { \@@_ct_cell:nn {#1} {#2} } }
+      { \tc_x_fp:e { \@@_ct_cell:nn {#1} {#2} } }
   }
 %</code>
 %    \end{macrocode}

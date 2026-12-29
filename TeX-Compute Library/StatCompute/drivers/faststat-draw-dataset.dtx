@@ -38,11 +38,11 @@
 \seq_new:N \l_@@_dsd_out_seq
 \cs_new_protected:Npn \faststat_dataset_draw:
   {
-    \@@_view_keys:n { donut }
+    \tc_chart_keys:n { donut }
     \@@_view_load:
     \bool_set_true:N \l_@@_dsd_dots_bool
     \bool_set_true:N \l_@@_dsd_box_bool
-    \str_case:VnF \l_@@_view_tl
+    \str_case:VnF \l_tc_chart_view_tl
       {
         { bars } { \@@_dsd_bars: }
         { pie } { \@@_dsd_pie: }
@@ -69,7 +69,7 @@
   {
     \bool_if:NTF \l_@@_num_bool
       { \@@_ascending:N \l_@@_tb_seq #1 }
-      { \@@_bad:en { \tc_object_id: } { view } }
+      { \tc_object_bad:en { \tc_object_id: } { view } }
   }
 %    \end{macrocode}
 %
@@ -79,23 +79,23 @@
 \cs_new_protected:Npn \@@_dsd_plot:
   {
     \@@_dsd_rows:
-    \@@_view_range:NNN \l_@@_dsd_x_seq \l_@@_view_xa_fp \l_@@_view_xb_fp
-    \@@_view_margin:NN \l_@@_view_xa_fp \l_@@_view_xb_fp
+    \tc_chart_range:NNN \l_@@_dsd_x_seq \l_tc_chart_xa_fp \l_tc_chart_xb_fp
+    \tc_chart_margin:NN \l_tc_chart_xa_fp \l_tc_chart_xb_fp
     \fp_set:Nn \l_@@_dsd_h_fp { max ( 1 , \l_@@_dsd_top_int / 12 ) }
     \fp_set:Nn \l_@@_dsd_y_fp
       { \l_@@_dsd_top_int + 2.9 * \l_@@_dsd_h_fp }
-    \fp_set:Nn \l_@@_view_yb_fp
+    \fp_set:Nn \l_tc_chart_yb_fp
       {
         \bool_if:NTF \l_@@_dsd_box_bool
           { \l_@@_dsd_y_fp + 2.1 * \l_@@_dsd_h_fp }
           { \l_@@_dsd_top_int + \l_@@_dsd_h_fp }
       }
     \tc_draw_aspect:n
-      { min ( 0.7 , 0.045 * ( \l_@@_view_yb_fp ) ) }
+      { min ( 0.7 , 0.045 * ( \l_tc_chart_yb_fp ) ) }
     \tc_draw_begin:e
       {
-        \fp_use:N \l_@@_view_xa_fp , \fp_use:N \l_@@_view_xb_fp , 0 ,
-        \fp_use:N \l_@@_view_yb_fp
+        \fp_use:N \l_tc_chart_xa_fp , \fp_use:N \l_tc_chart_xb_fp , 0 ,
+        \fp_use:N \l_tc_chart_yb_fp
       }
     \tc_draw_axes:n { x }
     \bool_if:NT \l_@@_dsd_dots_bool
@@ -142,7 +142,7 @@
     \int_step_inline:nn {#2}
       {
         \tc_draw_point:nen { point }
-          { ( \@@_fp:n {#1} , \fp_eval:n { ##1 - 0.35 } ) } { }
+          { ( \tc_x_fp:n {#1} , \fp_eval:n { ##1 - 0.35 } ) } { }
       }
   }
 \cs_new:Npn \@@_dsd_quart:n #1
@@ -156,13 +156,13 @@
     \fp_set:Nn \l_@@_dsd_a_fp { inf }
     \fp_set:Nn \l_@@_dsd_b_fp { -inf }
     \seq_map_inline:Nn \l_@@_dsd_x_seq { \@@_dsd_side:n {##1} }
-    \fp_set:Nn \l_@@_view_ya_fp
+    \fp_set:Nn \l_tc_chart_ya_fp
       { \l_@@_dsd_y_fp - 0.7 * \l_@@_dsd_h_fp }
-    \fp_set:Nn \l_@@_view_yb_fp
+    \fp_set:Nn \l_tc_chart_yb_fp
       { \l_@@_dsd_y_fp + 0.7 * \l_@@_dsd_h_fp }
-    \@@_view_box:nnnnn { bar }
-      { \@@_dsd_quart:n { 1 } } { \l_@@_view_ya_fp }
-      { \@@_dsd_quart:n { 3 } } { \l_@@_view_yb_fp }
+    \tc_chart_box:nnnnn { bar }
+      { \@@_dsd_quart:n { 1 } } { \l_tc_chart_ya_fp }
+      { \@@_dsd_quart:n { 3 } } { \l_tc_chart_yb_fp }
     \@@_dsd_across:ee { \fp_use:N \l_@@_dsd_a_fp } { \@@_dsd_quart:n { 1 } }
     \@@_dsd_across:ee { \@@_dsd_quart:n { 3 } } { \fp_use:N \l_@@_dsd_b_fp }
     \@@_dsd_upright:en { \fp_use:N \l_@@_dsd_a_fp } { 0.35 }
@@ -173,7 +173,7 @@
         \tc_draw_point:nen { vertex }
           { ( ##1 , \fp_use:N \l_@@_dsd_y_fp ) } { }
       }
-    \bool_if:NT \l_@@_view_values_bool { \@@_dsd_names: }
+    \bool_if:NT \l_tc_chart_values_bool { \@@_dsd_names: }
   }
 \cs_new_protected:Npn \@@_dsd_side:n #1
   {
@@ -202,17 +202,17 @@
 % The quartiles lean outwards above the box, the median stands below it.
 \cs_new_protected:Npn \@@_dsd_names:
   {
-    \@@_view_text:ene
-      { ( \@@_dsd_quart:n { 1 } , \fp_use:N \l_@@_view_yb_fp ) }
+    \tc_chart_text:ene
+      { ( \@@_dsd_quart:n { 1 } , \fp_use:N \l_tc_chart_yb_fp ) }
       { anchor=south~east }
-      { $ Q \sb 1 = \@@_view_num:e { \@@_dsd_quart:n { 1 } } $ }
-    \@@_view_text:ene
-      { ( \@@_dsd_quart:n { 3 } , \fp_use:N \l_@@_view_yb_fp ) }
+      { $ Q \sb 1 = \tc_chart_num:e { \@@_dsd_quart:n { 1 } } $ }
+    \tc_chart_text:ene
+      { ( \@@_dsd_quart:n { 3 } , \fp_use:N \l_tc_chart_yb_fp ) }
       { anchor=south~west }
-      { $ Q \sb 3 = \@@_view_num:e { \@@_dsd_quart:n { 3 } } $ }
-    \@@_view_text:ene
-      { ( \@@_dsd_quart:n { 2 } , \fp_use:N \l_@@_view_ya_fp ) }
-      { below } { $ Q \sb 2 = \@@_view_num:e { \@@_dsd_quart:n { 2 } } $ }
+      { $ Q \sb 3 = \tc_chart_num:e { \@@_dsd_quart:n { 3 } } $ }
+    \tc_chart_text:ene
+      { ( \@@_dsd_quart:n { 2 } , \fp_use:N \l_tc_chart_ya_fp ) }
+      { below } { $ Q \sb 2 = \tc_chart_num:e { \@@_dsd_quart:n { 2 } } $ }
   }
 %    \end{macrocode}
 %
@@ -222,11 +222,11 @@
 \cs_new_protected:Npn \@@_dsd_bars:
   {
     \@@_view_heights:
-    \@@_view_fps:NN \l_@@_view_h_seq \l_@@_view_fp_seq
-    \@@_view_range:NNN \l_@@_view_fp_seq \l_@@_view_ya_fp \l_@@_view_yb_fp
-    \fp_zero:N \l_@@_view_ya_fp
+    \tc_chart_fps:NN \l_@@_view_h_seq \l_@@_view_fp_seq
+    \tc_chart_range:NNN \l_@@_view_fp_seq \l_tc_chart_ya_fp \l_tc_chart_yb_fp
+    \fp_zero:N \l_tc_chart_ya_fp
     \int_set:Nn \l_@@_dsd_int { \seq_count:N \l_@@_tb_seq }
-    \@@_view_columns:n { \l_@@_dsd_int }
+    \tc_chart_columns:n { \l_@@_dsd_int }
     \int_step_inline:nn { \l_@@_dsd_int }
       {
         \tc_draw_bar:neee { bar } { \fp_eval:n { ##1 - 0.3 } } { 0.6 }
@@ -235,8 +235,8 @@
     \tc_draw_axes_chart:n { xy }
     \int_step_inline:nn { \l_@@_dsd_int }
       {
-        \exp_args:Nne \@@_view_under:nn {##1} { \@@_dsd_value:n {##1} }
-        \@@_view_over:nne {##1} { \@@_view_h:n {##1} }
+        \exp_args:Nne \tc_chart_under:nn {##1} { \@@_dsd_value:n {##1} }
+        \tc_chart_over:nne {##1} { \@@_view_h:n {##1} }
           { \seq_item:Nn \l_@@_view_h_seq {##1} }
       }
     \@@_view_sign_text:n { 0.4 }
@@ -251,7 +251,7 @@
     \int_zero:N \l_@@_dsd_int
     \fp_zero:N \l_@@_dsd_a_fp
     \seq_map_inline:Nn \l_@@_tb_seq { \@@_dsd_sector:nn ##1 }
-    \@@_view_extra:nT { donut }
+    \tc_chart_extra:nT { donut }
       {
         \tc_draw_polygon:ne { background }
           { \@@_dsd_ring:nnn { 0.55 } { 0 } { 360 } }
@@ -266,7 +266,7 @@
     \int_compare:nNnT {#2} > { 0 }
       {
         \tc_draw_polygon:ee
-          { chart.series. \@@_view_colour:n { \l_@@_dsd_int } }
+          { chart.series. \tc_chart_colour:n { \l_@@_dsd_int } }
           {
             \int_compare:nNnF {#2} = \l_@@_sum_int { (0,0) ; }
             \@@_dsd_ring:nnn { 1 } { \l_@@_dsd_a_fp } { \l_@@_dsd_b_fp }
@@ -294,32 +294,32 @@
   }
 \cs_new_protected:Npn \@@_dsd_sector_name:nn #1#2
   {
-    \fp_set:Nn \l_@@_view_u_fp { ( \l_@@_dsd_a_fp + \l_@@_dsd_b_fp ) / 2 }
-    \@@_view_value:nN {#1} \l_@@_view_name_tl
-    \bool_if:NT \l_@@_view_values_bool
+    \fp_set:Nn \l_tc_chart_u_fp { ( \l_@@_dsd_a_fp + \l_@@_dsd_b_fp ) / 2 }
+    \tc_chart_value:nN {#1} \l_tc_chart_name_tl
+    \bool_if:NT \l_tc_chart_values_bool
       {
-        \tl_put_right:Ne \l_@@_view_name_tl
+        \tl_put_right:Ne \l_tc_chart_name_tl
           {
             : ~ $ \fp_eval:n { round( 100 * #2 / \l_@@_sum_int , 1 ) }
             \exp_not:N \% $
           }
       }
-    \@@_view_text:eeV { \@@_dsd_round:nn { 1.08 } { \l_@@_view_u_fp } }
+    \tc_chart_text:eeV { \@@_dsd_round:nn { 1.08 } { \l_tc_chart_u_fp } }
       {
         anchor =
-        \fp_compare:nTF { abs( sind( \l_@@_view_u_fp ) ) < 0.2 }
+        \fp_compare:nTF { abs( sind( \l_tc_chart_u_fp ) ) < 0.2 }
           {
-            \fp_compare:nNnTF { cosd( \l_@@_view_u_fp ) } > { 0 }
+            \fp_compare:nNnTF { cosd( \l_tc_chart_u_fp ) } > { 0 }
               { south } { north }
           }
           {
-            \fp_compare:nNnTF { sind( \l_@@_view_u_fp ) } > { 0 }
+            \fp_compare:nNnTF { sind( \l_tc_chart_u_fp ) } > { 0 }
               { west } { east }
           }
       }
-      \l_@@_view_name_tl
+      \l_tc_chart_name_tl
   }
-\cs_generate_variant:Nn \@@_view_text:nnn { eeV }
+\cs_generate_variant:Nn \tc_chart_text:nnn { eeV }
 %    \end{macrocode}
 %
 % \subsection{Cumulative drawings}
@@ -337,22 +337,22 @@
     \@@_view_heights:
     \seq_set_map_e:NNn \l_@@_dsd_x_seq \l_@@_tb_seq
       { \@@_first_fp:nn ##1 }
-    \@@_view_range:NNN \l_@@_dsd_x_seq \l_@@_view_xa_fp \l_@@_view_xb_fp
-    \@@_view_margin:NN \l_@@_view_xa_fp \l_@@_view_xb_fp
-    \fp_set:Nn \l_@@_view_yb_fp { \@@_view_h:n { -1 } }
-    \fp_set:Nn \l_@@_view_v_fp { \l_@@_view_yb_fp }
+    \tc_chart_range:NNN \l_@@_dsd_x_seq \l_tc_chart_xa_fp \l_tc_chart_xb_fp
+    \tc_chart_margin:NN \l_tc_chart_xa_fp \l_tc_chart_xb_fp
+    \fp_set:Nn \l_tc_chart_yb_fp { \@@_view_h:n { -1 } }
+    \fp_set:Nn \l_tc_chart_v_fp { \l_tc_chart_yb_fp }
     \tc_draw_aspect:n { 0.62 }
     \tc_draw_begin:e
       {
-        \fp_use:N \l_@@_view_xa_fp , \fp_use:N \l_@@_view_xb_fp , 0 ,
-        \fp_eval:n { 1.15 * \l_@@_view_yb_fp }
+        \fp_use:N \l_tc_chart_xa_fp , \fp_use:N \l_tc_chart_xb_fp , 0 ,
+        \fp_eval:n { 1.15 * \l_tc_chart_yb_fp }
       }
     \tc_draw_axes_chart:n { y }
     \tc_draw_axes:n { x }
-    \@@_view_text:ene
+    \tc_chart_text:ene
       {
-        ( \fp_use:N \l_@@_view_xa_fp ,
-          \fp_eval:n { 1.18 * \l_@@_view_yb_fp } )
+        ( \fp_use:N \l_tc_chart_xa_fp ,
+          \fp_eval:n { 1.18 * \l_tc_chart_yb_fp } )
       }
       { above } { $ \@@_view_sign: $ }
   }
@@ -381,7 +381,7 @@
     \tl_if_empty:NT \l_@@_by_tl
       { \tl_set:Nn \l_@@_by_tl { cumulative-relative } }
     \@@_dsd_window:
-    \fp_set_eq:NN \l_@@_dsd_a_fp \l_@@_view_xa_fp
+    \fp_set_eq:NN \l_@@_dsd_a_fp \l_tc_chart_xa_fp
     \fp_zero:N \l_@@_dsd_b_fp
     \int_step_inline:nn { \seq_count:N \l_@@_tb_seq }
       {
@@ -389,7 +389,7 @@
         \fp_set:Nn \l_@@_dsd_a_fp { \seq_item:Nn \l_@@_dsd_x_seq {##1} }
         \fp_set:Nn \l_@@_dsd_b_fp { \@@_view_h:n {##1} }
       }
-    \@@_dsd_step:e { \fp_use:N \l_@@_view_xb_fp }
+    \@@_dsd_step:e { \fp_use:N \l_tc_chart_xb_fp }
     \int_step_inline:nn { \seq_count:N \l_@@_tb_seq }
       {
         \tc_draw_point:nen { vertex }
@@ -413,10 +413,10 @@
 \cs_generate_variant:Nn \@@_dsd_step:n { e }
 \cs_new_protected:Npn \@@_dsd_table:
   {
-    \@@_tab_new:n { 1.3 }
+    \tc_chart_tab_new:n { 1.3 }
     \seq_set_map_e:NNn \l_@@_dsd_x_seq \l_@@_tb_seq
       { \exp_not:o { \use_i:nn ##1 } }
-    \@@_tab_line:nN { $ x $ } \l_@@_dsd_x_seq
+    \tc_chart_tab_line:nN { $ x $ } \l_@@_dsd_x_seq
     \@@_view_heights:
     \@@_tab_height:
     \tc_key_if_given:nF { by }
@@ -428,11 +428,11 @@
             \@@_tab_height:
           }
       }
-    \@@_tab_show:
+    \tc_chart_tab_show:
   }
 \cs_new_protected:Npn \@@_tab_height:
   {
-    \exp_args:Ne \@@_tab_line:nN { $ \@@_view_sign: $ } \l_@@_view_h_seq
+    \exp_args:Ne \tc_chart_tab_line:nN { $ \@@_view_sign: $ } \l_@@_view_h_seq
   }
 %</code>
 %    \end{macrocode}

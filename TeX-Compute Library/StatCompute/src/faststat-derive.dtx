@@ -28,7 +28,7 @@
 \bool_new:N \l_@@_dv_bool
 \cs_new_protected:Npn \@@_derive:
   {
-    \@@_source:nn { dataset } { Dataset }
+    \tc_source_get:nn { dataset } { Dataset }
     \tc_object_if_ok:T
       {
         \@@_dv_load:
@@ -45,16 +45,16 @@
 \cs_new_protected:Npn \@@_dv_load:
   {
     \bool_set:Nn \l_@@_num_bool
-      { \str_if_eq_p:ee { \@@_source_item:n { _numeric } } { true } }
-    \bool_set:Nn \l_@@_dec_bool
-      { \str_if_eq_p:ee { \@@_source_item:n { _decimal } } { true } }
+      { \str_if_eq_p:ee { \tc_source_item:n { _numeric } } { true } }
+    \bool_set:Nn \l_tc_x_decimal_bool
+      { \str_if_eq_p:ee { \tc_source_item:n { _decimal } } { true } }
     \bool_set:Nn \l_@@_rel_bool
-      { \str_if_eq_p:ee { \@@_source_item:n { _relative } } { true } }
-    \tl_set:Ne \l_@@_total_tl { \@@_source_item:n { _total } }
-    \int_set:Nn \l_@@_scale_int { \@@_source_item:n { _scale } }
-    \int_set:Nn \l_@@_sum_int { \@@_source_item:n { _sum } }
-    \@@_source_take:nN { _items } \l_@@_it_seq
-    \@@_source_take:nN { _table } \l_@@_tb_seq
+      { \str_if_eq_p:ee { \tc_source_item:n { _relative } } { true } }
+    \tl_set:Ne \l_@@_total_tl { \tc_source_item:n { _total } }
+    \int_set:Nn \l_@@_scale_int { \tc_source_item:n { _scale } }
+    \int_set:Nn \l_@@_sum_int { \tc_source_item:n { _sum } }
+    \tc_source_take:nN { _items } \l_@@_it_seq
+    \tc_source_take:nN { _table } \l_@@_tb_seq
     \seq_clear:N \l_@@_so_seq
     \bool_if:NT \l_@@_num_bool
       {
@@ -67,7 +67,7 @@
 \cs_new_protected:Npn \@@_dv_numbers:n #1
   {
     \bool_if:NTF \l_@@_num_bool {#1}
-      { \@@_bad:en { \tc_object_item:n { dataset } } { dataset } }
+      { \tc_object_bad:en { \tc_object_item:n { dataset } } { dataset } }
   }
 % Every item again, with the value that the code |#1| makes in |dv_a|.
 \cs_new_protected:Npn \@@_dv_each:n #1
@@ -77,7 +77,7 @@
       {
         \tl_set:Nn \l_@@_dv_a_tl {##1}
         #1
-        \@@_tidy:N \l_@@_dv_a_tl
+        \tc_x_tidy:N \l_@@_dv_a_tl
         \@@_it_put:Vn \l_@@_dv_a_tl {##2}
       }
     \seq_map_inline:Nn \l_@@_dv_seq { \@@_dv_now:nn ##1 }
@@ -95,7 +95,7 @@
   }
 \cs_new_protected:Npn \@@_dv_filter:
   {
-    \@@_item:nN { where } \l_@@_dv_tl
+    \tc_item_get:nN { where } \l_@@_dv_tl
     \regex_extract_once:NVNTF \c_@@_where_regex \l_@@_dv_tl
       \l_@@_dv_part_seq
       {
@@ -104,16 +104,19 @@
         \@@_dv_side:nN { 5 } \l_@@_dv_b_tl
         \seq_map_inline:Nn \l_@@_dv_seq { \@@_dv_filter:nn ##1 }
       }
-      { \@@_bad:Vn \l_@@_dv_tl { where } }
+      { \tc_object_bad:Vn \l_@@_dv_tl { where } }
   }
 \cs_new_protected:Npn \@@_dv_side:nN #1#2
   {
     \tl_set:Ne #2 { \seq_item:Nn \l_@@_dv_part_seq {#1} }
     \tl_if_empty:NF #2
       {
-        \@@_quiet:n { \@@_read:VN #2 #2 }
+        \tc_x_quiet:n { \tc_x_read:VN #2 #2 }
         \str_if_eq:eeT { \tl_head:N #2 } { t }
-          { \bool_if:NT \l_@@_num_bool { \@@_bad:Vn \l_@@_dv_tl { where } } }
+          {
+            \bool_if:NT \l_@@_num_bool
+              { \tc_object_bad:Vn \l_@@_dv_tl { where } }
+          }
       }
   }
 \cs_new_protected:Npn \@@_dv_filter:nn #1#2
@@ -145,17 +148,17 @@
       {
         \bool_if:NTF \l_@@_num_bool
           {
-            \fp_compare:nF { \@@_fp:n {#1} #2 \@@_fp:n {#3} }
+            \fp_compare:nF { \tc_x_fp:n {#1} #2 \tc_x_fp:n {#3} }
               { \bool_set_false:N \l_@@_dv_bool }
           }
-          { \@@_bad:Vn \l_@@_dv_tl { where } }
+          { \tc_object_bad:Vn \l_@@_dv_tl { where } }
       }
   }
 \cs_generate_variant:Nn \@@_dv_test:nnn { Ven , neV }
 % The places |2..5| or |1, 3| in the sample.
 \cs_new_protected:Npn \@@_dv_slice:
   {
-    \@@_item:nN { where } \l_@@_dv_tl
+    \tc_item_get:nN { where } \l_@@_dv_tl
     \regex_extract_once:nVNTF { \A (\d+) \s* \.\. \s* (\d+) \Z }
       \l_@@_dv_tl \l_@@_dv_part_seq
       {
@@ -166,7 +169,7 @@
           { \int_min:nn { \l_@@_dv_cut_int } { \seq_count:N \l_@@_dv_seq } }
           { \seq_put_right:Nn \l_@@_dv_part_seq {##1} }
       }
-      { \@@_items:nN { where } \l_@@_dv_part_seq }
+      { \tc_item_list:nN { where } \l_@@_dv_part_seq }
     \seq_clear:N \l_@@_it_seq
     \seq_map_inline:Nn \l_@@_dv_part_seq { \@@_dv_pick:n {##1} }
   }
@@ -176,10 +179,10 @@
       {
         \tl_set:Ne \l_@@_dv_a_tl { \seq_item:Nn \l_@@_dv_seq {#1} }
         \tl_if_empty:NTF \l_@@_dv_a_tl
-          { \@@_bad:nn {#1} { where } }
+          { \tc_object_bad:nn {#1} { where } }
           { \seq_put_right:NV \l_@@_it_seq \l_@@_dv_a_tl }
       }
-      { \@@_bad:nn {#1} { where } }
+      { \tc_object_bad:nn {#1} { where } }
   }
 % The values themselves are the items after a sort.
 \cs_new_protected:Npn \@@_dv_sort:
@@ -195,7 +198,7 @@
 \cs_new_protected:Npn \@@_dv_row:nn #1#2
   {
     \@@_it_put:ne {#1}
-      { \@@_rat:nn {#2} { \int_use:N \l_@@_scale_int } }
+      { \tc_x_rat:nn {#2} { \int_use:N \l_@@_scale_int } }
   }
 % The first |sizes| values: the greatest, or the most frequent.
 \cs_new_protected:Npn \@@_dv_top:
@@ -222,13 +225,13 @@
 % A positive integer from a key.
 \cs_new_protected:Npn \@@_whole:nnN #1#2#3
   {
-    \@@_item:nN {#1} \l_@@_items_tl
+    \tc_item_get:nN {#1} \l_@@_items_tl
     \tl_if_empty:NTF \l_@@_items_tl
       { \int_set:Nn #3 {#2} }
       {
         \regex_match:nVTF { \A 0* [1-9] \d{0,5} \Z } \l_@@_items_tl
           { \int_set:Nn #3 { \l_@@_items_tl } }
-          { \@@_bad:Vn \l_@@_items_tl {#1} \int_set:Nn #3 { 1 } }
+          { \tc_object_bad:Vn \l_@@_items_tl {#1} \int_set:Nn #3 { 1 } }
       }
   }
 %    \end{macrocode}
@@ -241,10 +244,10 @@
   {
     \@@_dv_numbers:n
       {
-        \@@_item:nN {#1} \l_@@_dv_tl
+        \tc_item_get:nN {#1} \l_@@_dv_tl
         \tc_tree_read:VN \l_@@_dv_tl \l_@@_dv_b_tl
         \tl_if_empty:NTF \l_@@_dv_b_tl
-          { \@@_bad:Vn \l_@@_dv_tl {#1} }
+          { \tc_object_bad:Vn \l_@@_dv_tl {#1} }
           { \@@_dv_each:n { \@@_apply:NN \l_@@_dv_b_tl \l_@@_dv_a_tl } }
       }
   }
@@ -256,24 +259,24 @@
       {
         \exp_args:Nee \@@_apply:nn { \exp_not:V #1 } { \exp_not:V #2 }
       }
-    \fp_compare:nF { abs( \@@_fp:V #2 ) < inf }
-      { \@@_bad:Vn \l_@@_dv_tl { expr } \tl_set:Nn #2 { {n}{0}{1} } }
+    \fp_compare:nF { abs( \tc_x_fp:V #2 ) < inf }
+      { \tc_object_bad:Vn \l_@@_dv_tl { expr } \tl_set:Nn #2 { {n}{0}{1} } }
   }
 \cs_new_protected:Npn \@@_dv_linear:
   {
-    \@@_items:nN { linear } \l_@@_dv_part_seq
+    \tc_item_list:nN { linear } \l_@@_dv_part_seq
     \int_compare:nNnTF { \seq_count:N \l_@@_dv_part_seq } = { 2 }
       {
         \@@_dv_numbers:n
           {
-            \@@_numbers:nN { linear } \l_@@_dv_part_seq
+            \tc_x_keys:nN { linear } \l_@@_dv_part_seq
             \@@_dv_each:n
               {
                 \tl_set:Ne \l_@@_dv_a_tl
                   {
-                    \@@_add:nn { \seq_item:Nn \l_@@_dv_part_seq { 2 } }
+                    \tc_x_add:nn { \seq_item:Nn \l_@@_dv_part_seq { 2 } }
                       {
-                        \@@_mul:nn { \seq_item:Nn \l_@@_dv_part_seq { 1 } }
+                        \tc_x_mul:nn { \seq_item:Nn \l_@@_dv_part_seq { 1 } }
                           \l_@@_dv_a_tl
                       }
                   }
@@ -285,7 +288,7 @@
 \cs_new_protected:Npn \@@_dv_shift:NN #1#2
   {
     \tl_set:Ne \l_@@_dv_a_tl
-      { \@@_div:nn { \@@_sub:nn \l_@@_dv_a_tl #1 } #2 }
+      { \tc_x_div:nn { \tc_x_sub:nn \l_@@_dv_a_tl #1 } #2 }
   }
 \tl_const:Nn \c_@@_one_tl { {n}{1}{1} }
 \cs_new_protected:Npn \@@_dv_center:
@@ -309,15 +312,15 @@
 % All values equal cannot be scaled.
 \cs_new_protected:Npn \@@_dv_spread:N #1
   {
-    \int_compare:nNnT { \@@_sign:V #1 } = { 0 }
-      { \@@_bad:en { \tc_object_item:n { dataset } } { dataset } }
+    \int_compare:nNnT { \tc_x_sign:V #1 } = { 0 }
+      { \tc_object_bad:en { \tc_object_item:n { dataset } } { dataset } }
   }
 \cs_new_protected:Npn \@@_dv_scale:
   {
     \@@_dv_numbers:n
       {
-        \@@_number:nnN { lower } { {n}{0}{1} } \l_@@_lo_tl
-        \@@_number:nnN { upper } { {n}{1}{1} } \l_@@_hi_tl
+        \tc_x_key:nnN { lower } { {n}{0}{1} } \l_@@_lo_tl
+        \tc_x_key:nnN { upper } { {n}{1}{1} } \l_@@_hi_tl
         \@@_dv_ends:NN \l_@@_mean_tl \l_@@_sd_tl
         \@@_dv_spread:N \l_@@_sd_tl
         \tc_object_if_ok:T
@@ -327,10 +330,10 @@
                 \@@_dv_shift:NN \l_@@_mean_tl \l_@@_sd_tl
                 \tl_set:Ne \l_@@_dv_a_tl
                   {
-                    \@@_add:nn \l_@@_lo_tl
+                    \tc_x_add:nn \l_@@_lo_tl
                       {
-                        \@@_mul:nn \l_@@_dv_a_tl
-                          { \@@_sub:nn \l_@@_hi_tl \l_@@_lo_tl }
+                        \tc_x_mul:nn \l_@@_dv_a_tl
+                          { \tc_x_sub:nn \l_@@_hi_tl \l_@@_lo_tl }
                       }
                   }
               }
@@ -344,26 +347,26 @@
       { \exp_last_unbraced:Ne \use_i:nn { \seq_item:Nn \l_@@_so_seq { 1 } } }
     \tl_set:Ne #2
       { \exp_last_unbraced:Ne \use_i:nn { \seq_item:Nn \l_@@_so_seq { -1 } } }
-    \tl_set:Ne #2 { \@@_sub:nn #2 #1 }
-    \@@_tidy:N #2
+    \tl_set:Ne #2 { \tc_x_sub:nn #2 #1 }
+    \tc_x_tidy:N #2
   }
 \cs_new_protected:Npn \@@_dv_round:
   {
     \@@_dv_numbers:n
       {
-        \@@_number:nnN { round-to } { {n}{1}{1} } \l_@@_dv_b_tl
-        \fp_compare:nNnTF { \@@_fp:V \l_@@_dv_b_tl } > { 0 }
+        \tc_x_key:nnN { round-to } { {n}{1}{1} } \l_@@_dv_b_tl
+        \fp_compare:nNnTF { \tc_x_fp:V \l_@@_dv_b_tl } > { 0 }
           {
             \@@_dv_each:n
               {
                 \tl_set:Ne \l_@@_dv_a_tl
                   {
-                    \@@_mul:nn \l_@@_dv_b_tl
+                    \tc_x_mul:nn \l_@@_dv_b_tl
                       { {n} { \@@_dv_nearest: } { 1 } }
                   }
               }
           }
-          { \@@_bad:en { \tc_object_item:n { round-to } } { round-to } }
+          { \tc_object_bad:en { \tc_object_item:n { round-to } } { round-to } }
       }
   }
 % Halves go away from zero.
@@ -371,8 +374,8 @@
   {
     \fp_to_int:n
       {
-        sign( \@@_fp:V \l_@@_dv_a_tl )
-        * floor( abs( \@@_fp:V \l_@@_dv_a_tl / \@@_fp:V \l_@@_dv_b_tl )
+        sign( \tc_x_fp:V \l_@@_dv_a_tl )
+        * floor( abs( \tc_x_fp:V \l_@@_dv_a_tl / \tc_x_fp:V \l_@@_dv_b_tl )
             + 0.5 + 1e-12 )
       }
   }
@@ -386,13 +389,13 @@
   {
     \@@_dv_numbers:n
       {
-        \@@_quiet:n
-          { \@@_number:nnN { trim } { {n}{1}{10} } \l_@@_dv_b_tl }
+        \tc_x_quiet:n
+          { \tc_x_key:nnN { trim } { {n}{1}{10} } \l_@@_dv_b_tl }
         \int_set:Nn \l_@@_dv_cut_int
           {
             \fp_to_int:n
               {
-                floor( \@@_fp:V \l_@@_dv_b_tl * \l_@@_sum_int
+                floor( \tc_x_fp:V \l_@@_dv_b_tl * \l_@@_sum_int
                   / \l_@@_scale_int + 1e-9 ) * \l_@@_scale_int
               }
           }
@@ -403,7 +406,7 @@
               > { \l_@@_sum_int }
           }
           {
-            \@@_bad:en { \tc_object_item:n { trim } } { trim }
+            \tc_object_bad:en { \tc_object_item:n { trim } } { trim }
           }
         \int_zero:N \l_@@_run_int
         \seq_clear:N \l_@@_it_seq
@@ -443,30 +446,30 @@
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_dv_merge:
   {
-    \@@_items:nN { with } \l_@@_dv_part_seq
-    \seq_if_empty:NT \l_@@_dv_part_seq { \@@_bad:nn { } { with } }
+    \tc_item_list:nN { with } \l_@@_dv_part_seq
+    \seq_if_empty:NT \l_@@_dv_part_seq { \tc_object_bad:nn { } { with } }
     \seq_map_inline:Nn \l_@@_dv_part_seq
       {
-        \tl_set:Nn \l_@@_source_tl {##1}
-        \@@_source_check:nn {##1} { Dataset }
+        \tl_set:Nn \l_tc_source_tl {##1}
+        \tc_source_check:nn {##1} { Dataset }
         \tc_object_if_ok:T { \@@_dv_join: }
       }
     \seq_set_eq:NN \l_@@_it_seq \l_@@_dv_seq
   }
 \cs_new_protected:Npn \@@_dv_join:
   {
-    \str_if_eq:eeT { \@@_source_item:n { _decimal } } { true }
-      { \bool_set_true:N \l_@@_dec_bool }
-    \@@_source_take:nN { _items } \l_@@_it_seq
+    \str_if_eq:eeT { \tc_source_item:n { _decimal } } { true }
+      { \bool_set_true:N \l_tc_x_decimal_bool }
+    \tc_source_take:nN { _items } \l_@@_it_seq
     \seq_concat:NNN \l_@@_dv_seq \l_@@_dv_seq \l_@@_it_seq
   }
 \cs_new_protected:Npn \@@_dv_append:
   {
-    \@@_items:nN { with } \l_@@_dv_part_seq
-    \seq_if_empty:NT \l_@@_dv_part_seq { \@@_bad:nn { } { with } }
+    \tc_item_list:nN { with } \l_@@_dv_part_seq
+    \seq_if_empty:NT \l_@@_dv_part_seq { \tc_object_bad:nn { } { with } }
     \seq_map_inline:Nn \l_@@_dv_part_seq
       {
-        \@@_read:nN {##1} \l_@@_dv_a_tl
+        \tc_x_read:nN {##1} \l_@@_dv_a_tl
         \@@_it_put:Vn \l_@@_dv_a_tl { {n}{1}{1} }
       }
   }
@@ -477,7 +480,7 @@
     \bool_lazy_or:nnTF
       { ! \int_compare_p:nNn \l_@@_scale_int = { 1 } }
       { \int_compare_p:nNn \l_@@_sum_int > { 5000 } }
-      { \@@_bad:en { \tc_object_item:n { dataset } } { dataset } }
+      { \tc_object_bad:en { \tc_object_item:n { dataset } } { dataset } }
       {
         \seq_clear:N \l_@@_it_seq
         \seq_map_inline:Nn \l_@@_dv_seq { \@@_dv_expand:nn ##1 }
