@@ -223,13 +223,14 @@ function M.integral(source, name, a, b, n)
   tex.sprint(ok and shown(s * h) or "nan")
 end
 
--- Evenly spaced value table with n points on [a, b].
+-- Evenly spaced value table with n points on [a, b]. The last one is b
+-- itself: a rounded place next to a pole would give a huge value.
 function M.table(source, name, a, b, n)
   local f = compile(source, name)
   local out = {}
   local step = (n == 1) and 0 or (b - a) / (n - 1)
   for i = 0, n - 1 do
-    local x = a + i * step
+    local x = (i > 0 and i == n - 1) and b or a + i * step
     local ok, y = false, nil
     if f then ok, y = pcall(f, x) end
     if ok and y == y and y ~= math.huge and y ~= -math.huge then

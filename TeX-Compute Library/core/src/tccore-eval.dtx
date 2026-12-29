@@ -384,7 +384,14 @@
     \int_step_inline:nn \l_@@_expr_steps_int
       {
         \fp_set:cn { l_@@_var_ #1 _fp }
-          { \l_@@_expr_a_fp + ( ##1 - 1 ) * \l_@@_expr_step_fp }
+          {
+            \int_compare:nNnTF {##1} = \l_@@_expr_steps_int
+              {
+                \int_compare:nNnTF {##1} = { 1 }
+                  { \l_@@_expr_a_fp } { \l_@@_expr_b_fp }
+              }
+              { \l_@@_expr_a_fp + ( ##1 - 1 ) * \l_@@_expr_step_fp }
+          }
         \fp_set:Nn \l_@@_expr_acc_fp { \l_@@_expr_fp_tl }
         \fp_compare:nTF { abs ( \l_@@_expr_acc_fp ) < \c_inf_fp }
           {
