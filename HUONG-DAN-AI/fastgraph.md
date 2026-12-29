@@ -38,6 +38,7 @@ Biên dịch bằng `lualatex`. Tệp `.sty` lấy ở https://ducquanghuy51-art
 - **Path**: Đường đi ngắn nhất giữa hai đỉnh, kèm luồng cực đại; đường tìm được tô nổi trên hình.
 - **Tree**: Cây khung nhỏ nhất, chu trình Euler, Hamilton và số màu của đồ thị.
 - **Lattice**: Điểm nguyên trong mặt phẳng: bao lồi, diện tích, số điểm trong và trên biên (định lý Pick).
+- **Farey**: Dãy Farey, các tầng đầu của cây Stern–Brocot, và số tiền lớn nhất không trả được bằng hai hay nhiều loại đồng xu.
 
 ## 4. Từng đối tượng
 
@@ -117,4 +118,28 @@ Ví dụ: Bao lồi và định lý Pick
 Diện tích bao lồi $\GraphPrint{from=l.area}$; trong hình có $\GraphPrint{from=l.interior}$ điểm nguyên, trên biên có $\GraphPrint{from=l.boundary}$.
 
 \begin{center}\GraphDrawLattice{id=l}\end{center}
+```
+
+### Farey: Dãy Farey, cây Stern–Brocot và bài toán đồng xu Frobenius
+
+Lệnh: `\GraphSolveFarey`. Không có lệnh vẽ.
+
+- `order`: Cấp của đạo hàm, bậc của đa thức Taylor, hoặc cấp của dãy Farey; ví dụ `order=5`
+- `depth`: Số tầng của cây Stern–Brocot, từ 1 đến 6; ví dụ `depth=3`
+- `coins`: Các loại đồng xu của bài toán Frobenius, số nguyên dương; ví dụ `coins={6, 9, 20}`
+
+Kết quả: `terms` các phân số tối giản từ 0 đến 1 có mẫu không quá order; `count` số phân số trong dãy; `tree` các tầng đầu của cây Stern–Brocot, cách nhau bởi dấu chấm phẩy; `frobenius` số tiền lớn nhất không trả được bằng các đồng xu; undefined khi các đồng xu có ước chung lớn hơn 1 hoặc có đồng 1; `representable-count` số số tiền từ 0 đến số Frobenius trả được.
+
+Ví dụ: Các phân số có mẫu không quá 5
+
+```latex
+\GraphSolveFarey{id=f, order=5}
+Dãy $F_5$ có $\GraphPrint{from=f.count}$ phân số: $\GraphPrint{from=f.terms}$.
+```
+
+Ví dụ: Bài toán đồng xu
+
+```latex
+\GraphSolveFarey{id=c, coins={6, 9, 20}}
+Số tiền lớn nhất không trả được là $\GraphPrint{from=c.frobenius}$.
 ```

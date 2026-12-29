@@ -114,7 +114,7 @@ Lệnh: `\CalcSolveCalculus`, `\CalcDrawCalculus`.
 - `params`: Giá trị của các chữ khác biến, dạng tên: giá trị; ví dụ `params={m: 2}`
 - `var`: Tên biến hoặc biến ngẫu nhiên; ví dụ `var=x`
 - `domain`: khoảng để xét, ví dụ [0, 2pi] (một trong `real`, `integer`); ví dụ `domain=real`
-- `order`: cấp của đạo hàm, hoặc bậc của khai triển Taylor (một trong `asc`, `desc`, `1`, `2`, `3`, `4`, `5`, `6`, `7`, `8`); ví dụ `order=3`
+- `order`: cấp của đạo hàm, hoặc bậc của khai triển Taylor; ví dụ `order=3`
 - `through`: điểm mà tiếp tuyến đi qua; ví dụ `through={(1, -3)}`
 - `slope`: Hệ số góc; ví dụ `slope=2`
 - `lower`: Cận dưới; ví dụ `lower=-2`

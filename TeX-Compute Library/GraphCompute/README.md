@@ -7,6 +7,7 @@
 - `Path`: `\GraphDefinePath`, `\GraphSolvePath`, `\GraphDrawPath` — Đường đi ngắn nhất, luồng cực đại và cặp ghép.
 - `Tree`: `\GraphDefineTree`, `\GraphSolveTree`, `\GraphDrawTree` — Cây khung nhỏ nhất, mã Prüfer, Euler/Hamilton và tô màu.
 - `Lattice`: `\GraphDefineLattice`, `\GraphSolveLattice`, `\GraphDrawLattice` — Đồ thị hình học/lưới: bao lồi, Pick, Farey, lát gạch.
+- `Farey`: `\GraphDefineFarey`, `\GraphSolveFarey` — Dãy Farey, cây Stern–Brocot và bài toán đồng xu Frobenius.
 
 ## Tài liệu
 - Chạy `l3build doc` trong `GraphCompute/` để dựng tài liệu đầy đủ.

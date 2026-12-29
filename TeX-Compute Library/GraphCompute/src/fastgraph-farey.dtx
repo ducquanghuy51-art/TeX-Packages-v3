@@ -1,0 +1,250 @@
+% \iffalse meta-comment
+% Part of fastgraph. Typeset through fastgraph.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Farey sequences}
+%
+% The fractions between 0 and 1 with a bounded denominator, the first
+% levels of the Stern--Brocot tree, and the coin problem of Frobenius.
+%
+% \begin{function}{\fastgraph_farey_define:}
+%   \begin{syntax}
+%     \cs{fastgraph_farey_define:}
+%   \end{syntax}
+%   Stores the keys that were written. Not expandable.
+% \end{function}
+%
+% \begin{function}{\fastgraph_farey_solve:}
+%   \begin{syntax}
+%     \cs{fastgraph_farey_solve:}
+%   \end{syntax}
+%   Finds the sequence and the tree, or the greatest amount that the coins
+%   cannot pay. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Farey sequences}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastgraph>
+\seq_new:N \l_@@_fy_seq
+\seq_new:N \l_@@_fy_coin_seq
+\tl_new:N \l_@@_fy_tl
+\int_new:N \l_@@_fy_n_int
+\int_new:N \l_@@_fy_a_int
+\int_new:N \l_@@_fy_b_int
+\int_new:N \l_@@_fy_c_int
+\int_new:N \l_@@_fy_d_int
+\int_new:N \l_@@_fy_k_int
+\int_new:N \l_@@_fy_gcd_int
+\cs_new_protected:Npn \fastgraph_farey_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fastgraph_farey_solve:
+  {
+    \bool_set_false:N \l_tc_x_decimal_bool
+    \tc_x_put_none:n
+      { terms , count , tree , frobenius , representable-count }
+    \tc_object_if_given:nTF { coins }
+      { \@@_fy_coins: }
+      {
+        \@@_whole:nnnnN { order } { } { 1 } { 40 } \l_@@_fy_n_int
+        \tc_object_if_ok:T { \@@_fy_terms: }
+        \@@_whole:nnnnN { depth } { 3 } { 1 } { 6 } \l_@@_fy_k_int
+        \tc_object_if_ok:T { \@@_fy_tree: }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{The sequence}
+%
+%    \begin{macrocode}
+% Two neighbours $a/b$ and $c/d$ give the next term $(kc-a)/(kd-b)$, where
+% $k$ is the whole part of $(n+b)/d$.
+\cs_new_protected:Npn \@@_fy_terms:
+  {
+    \int_zero:N \l_@@_fy_a_int
+    \int_set:Nn \l_@@_fy_b_int { 1 }
+    \int_set:Nn \l_@@_fy_c_int { 1 }
+    \int_set_eq:NN \l_@@_fy_d_int \l_@@_fy_n_int
+    \seq_set_from_clist:Nn \l_@@_fy_seq { { {n}{0}{1} } }
+    \int_do_until:nNnn \l_@@_fy_a_int = \l_@@_fy_b_int { \@@_fy_next: }
+    \tc_x_put_seq:nN { terms } \l_@@_fy_seq
+    \tc_object_put:ne { count } { \seq_count:N \l_@@_fy_seq }
+  }
+\cs_new_protected:Npn \@@_fy_next:
+  {
+    \int_set:Nn \l_@@_fy_k_int
+      {
+        \int_div_truncate:nn
+          { \l_@@_fy_n_int + \l_@@_fy_b_int } \l_@@_fy_d_int
+      }
+    \int_set:Nn \l_@@_fy_a_int
+      { \l_@@_fy_k_int * \l_@@_fy_c_int - \l_@@_fy_a_int }
+    \int_set:Nn \l_@@_fy_b_int
+      { \l_@@_fy_k_int * \l_@@_fy_d_int - \l_@@_fy_b_int }
+    \@@_fy_swap:NN \l_@@_fy_a_int \l_@@_fy_c_int
+    \@@_fy_swap:NN \l_@@_fy_b_int \l_@@_fy_d_int
+    \seq_put_right:Ne \l_@@_fy_seq
+      { {n} { \int_use:N \l_@@_fy_a_int } { \int_use:N \l_@@_fy_b_int } }
+  }
+\cs_new_protected:Npn \@@_fy_swap:NN #1#2
+  {
+    \int_set_eq:NN \l_tmpa_int #1
+    \int_set_eq:NN #1 #2
+    \int_set_eq:NN #2 \l_tmpa_int
+  }
+%    \end{macrocode}
+%
+% \subsection{The tree}
+%
+%    \begin{macrocode}
+% The levels from the root 1 down, with a semicolon between two of them.
+\cs_new_protected:Npn \@@_fy_tree:
+  {
+    \seq_clear:N \l_@@_fy_seq
+    \int_step_inline:nn \l_@@_fy_k_int
+      {
+        \seq_put_right:Ne \l_@@_fy_seq
+          {
+            \exp_args:Ne \tl_trim_spaces:n
+              {
+                \tl_tail:e
+                  { \@@_fy_level:nnnnn {##1} { 0 } { 1 } { 1 } { 0 } }
+              }
+          }
+      }
+    \tc_object_put:ne { tree } { \seq_use:Nn \l_@@_fy_seq { ; ~ } }
+  }
+\cs_generate_variant:Nn \tl_tail:n { e }
+% The fractions |#1| levels below the gap between |#2/#3| and |#4/#5|,
+% each after a comma.
+\cs_new:Npn \@@_fy_level:nnnnn #1#2#3#4#5
+  {
+    \int_compare:nNnTF {#1} = { 1 }
+      {
+        , ~ \tc_x_show:e
+          { {n} { \int_eval:n { #2 + #4 } } { \int_eval:n { #3 + #5 } } }
+      }
+      {
+        \@@_fy_level:eeeee { \int_eval:n { #1 - 1 } } {#2} {#3}
+          { \int_eval:n { #2 + #4 } } { \int_eval:n { #3 + #5 } }
+        \@@_fy_level:eeeee { \int_eval:n { #1 - 1 } }
+          { \int_eval:n { #2 + #4 } } { \int_eval:n { #3 + #5 } } {#4} {#5}
+      }
+  }
+\cs_generate_variant:Nn \@@_fy_level:nnnnn { eeeee }
+%    \end{macrocode}
+%
+% \subsection{The coins}
+%
+%    \begin{macrocode}
+% With the first coin $a$, the array holds in the place $r+1$ the least
+% amount that leaves the remainder $r$ modulo $a$ and can be paid, or $-1$.
+% Every larger amount with this remainder can be paid too.
+\intarray_new:Nn \g_@@_fy_intarray { 1000 }
+\cs_new_protected:Npn \@@_fy_coins:
+  {
+    \int_zero:N \l_@@_fy_gcd_int
+    \seq_clear:N \l_@@_fy_coin_seq
+    \tc_item_list:nN { coins } \l_@@_fy_seq
+    \bool_lazy_or:nnT
+      { \seq_if_empty_p:N \l_@@_fy_seq }
+      { \int_compare_p:nNn { \seq_count:N \l_@@_fy_seq } > { 10 } }
+      { \tc_object_bad:nn { } { coins } }
+    \seq_map_inline:Nn \l_@@_fy_seq
+      {
+        \@@_whole_text:nnnnN {##1} { coins } { 1 } { 1000 } \l_@@_fy_b_int
+        \seq_put_right:NV \l_@@_fy_coin_seq \l_@@_fy_b_int
+        \int_set:Nn \l_@@_fy_gcd_int
+          { \@@_gcd:ee { \int_use:N \l_@@_fy_gcd_int } {##1} }
+      }
+    \tc_object_if_ok:T
+      {
+        \seq_get_left:NN \l_@@_fy_coin_seq \l_@@_fy_tl
+        \int_set:Nn \l_@@_fy_a_int { \l_@@_fy_tl }
+        \int_compare:nNnT \l_@@_fy_gcd_int = { 1 }
+          {
+            \seq_if_in:NnF \l_@@_fy_coin_seq { 1 }
+              { \@@_fy_least: \@@_fy_frobenius: }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_fy_set:nn #1#2
+  { \intarray_gset:Nnn \g_@@_fy_intarray { #1 + 1 } {#2} }
+\cs_new:Npn \@@_fy_get:n #1
+  { \intarray_item:Nn \g_@@_fy_intarray { #1 + 1 } }
+\cs_new_protected:Npn \@@_fy_least:
+  {
+    \int_step_inline:nnn { 0 } { \l_@@_fy_a_int - 1 }
+      { \@@_fy_set:nn {##1} { -1 } }
+    \@@_fy_set:nn { 0 } { 0 }
+    \seq_map_inline:Nn \l_@@_fy_coin_seq
+      {
+        \int_set:Nn \l_@@_fy_b_int {##1}
+        \int_set:Nn \l_@@_fy_d_int
+          { \@@_gcd:ee { \int_use:N \l_@@_fy_a_int } {##1} }
+        \int_step_inline:nnn { 0 } { \l_@@_fy_d_int - 1 }
+          { \@@_fy_round:n {####1} }
+      }
+  }
+% The coin |b| moves among the remainders that are |#1| modulo |d|: from
+% the least amount among them, once round.
+\cs_new_protected:Npn \@@_fy_round:n #1
+  {
+    \int_set:Nn \l_@@_fy_n_int { -1 }
+    \int_step_inline:nnnn {#1} \l_@@_fy_d_int { \l_@@_fy_a_int - 1 }
+      {
+        \int_set:Nn \l_@@_fy_c_int { \@@_fy_get:n {##1} }
+        \int_compare:nNnF \l_@@_fy_c_int < { 0 }
+          { \@@_fy_lower:N \l_@@_fy_n_int }
+      }
+    \int_compare:nNnF \l_@@_fy_n_int < { 0 }
+      {
+        \int_step_inline:nn { \l_@@_fy_a_int / \l_@@_fy_d_int - 1 }
+          {
+            \int_add:Nn \l_@@_fy_n_int \l_@@_fy_b_int
+            \int_set:Nn \l_@@_fy_k_int
+              { \int_mod:nn \l_@@_fy_n_int \l_@@_fy_a_int }
+            \int_set:Nn \l_@@_fy_c_int { \@@_fy_get:n \l_@@_fy_k_int }
+            \int_compare:nNnF \l_@@_fy_c_int < { 0 }
+              { \@@_fy_lower:N \l_@@_fy_n_int }
+            \@@_fy_set:nn \l_@@_fy_k_int \l_@@_fy_n_int
+          }
+      }
+  }
+% |#1| takes the value |c| if it has none or a greater one.
+\cs_new_protected:Npn \@@_fy_lower:N #1
+  {
+    \bool_lazy_or:nnT
+      { \int_compare_p:nNn #1 < { 0 } }
+      { \int_compare_p:nNn \l_@@_fy_c_int < #1 }
+      { \int_set_eq:NN #1 \l_@@_fy_c_int }
+  }
+% Below the least amount $m$ of a remainder there are $m$ div $a$ amounts
+% that cannot be paid.
+\cs_new_protected:Npn \@@_fy_frobenius:
+  {
+    \int_zero:N \l_@@_fy_n_int
+    \int_zero:N \l_@@_fy_k_int
+    \int_step_inline:nnn { 0 } { \l_@@_fy_a_int - 1 }
+      {
+        \int_set:Nn \l_@@_fy_c_int { \@@_fy_get:n {##1} }
+        \int_set:Nn \l_@@_fy_n_int
+          { \int_max:nn \l_@@_fy_n_int \l_@@_fy_c_int }
+        \int_add:Nn \l_@@_fy_k_int
+          { \int_div_truncate:nn \l_@@_fy_c_int \l_@@_fy_a_int }
+      }
+    \int_sub:Nn \l_@@_fy_n_int \l_@@_fy_a_int
+    \tc_object_put:ne { frobenius } { \int_use:N \l_@@_fy_n_int }
+    \tc_object_put:ne { representable-count }
+      { \int_eval:n { \l_@@_fy_n_int + 1 - \l_@@_fy_k_int } }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

@@ -1,0 +1,34 @@
+% T1: Farey; messages raised here: bad-input
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage{fastgraph}
+\GraphSetup{ locale = en }
+\begin{document}
+\START
+\TEST{farey-order}{
+  \GraphDefineFarey{ id = s1, order = 5 }
+  \GraphSolveFarey{ id = s1, depth = 4 }
+  \TYPE{terms=\GraphVal{s1.terms}}
+  \TYPE{count=\GraphVal{s1.count}}
+  \TYPE{tree=\GraphVal{s1.tree}}
+  \GraphSolveFarey{ id = s2, order = 1 }
+  \GraphShow{ id = s2 }
+}
+\TEST{farey-coins}{
+  \GraphSolveFarey{ id = s3, coins = {6, 9, 20} }
+  \TYPE{frobenius=\GraphVal{s3.frobenius}}
+  \TYPE{representable-count=\GraphVal{s3.representable-count}}
+  \GraphSolveFarey{ id = s4, coins = {4, 6} }
+  \GraphShow{ id = s4 }
+}
+\TEST{farey-errors}{
+  \GraphSetup{ on-error = warning }
+  \GraphSolveFarey{ id = e1, order = 0 }
+  \GraphSolveFarey{ id = e2, order = 3, depth = 9 }
+  \GraphSolveFarey{ id = e3, coins = {3, x} }
+}
+\END

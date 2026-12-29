@@ -5,7 +5,7 @@
 \GraphSetup{on-error=warning, locale=vi}
 
 \begin{document}
-\AuditHeader{03 · GraphCompute (\texttt{fastgraph}, prefix \texttt{Graph})}{Kiểm tra đủ 4 đối tượng (\texttt{Graph}, \texttt{Path}, \texttt{Tree}, \texttt{Lattice}), 8 lệnh chung và 4 lệnh vẽ.}
+\AuditHeader{03 · GraphCompute (\texttt{fastgraph}, prefix \texttt{Graph})}{Kiểm tra đủ 5 đối tượng (\texttt{Graph}, \texttt{Path}, \texttt{Tree}, \texttt{Lattice}, \texttt{Farey}), 10 lệnh chung và 4 lệnh vẽ.}
 
 \GraphDefineGraph{id=g1, vertices={A, B, C, D, E, F}, edges={A-B:4, B-C:2, C-D:5, D-E:1, E-F:3, A-C:7, B-D:8, D-F:6}}
 \GraphSolveGraph{id=g1}
@@ -27,6 +27,10 @@
 \GraphSolveLattice{id=l2, points={(0,0), (5,0), (3,4)}}
 \GraphSolveLattice{id=l3, points={(-2,-1), (3,-1), (4,2), (0,3), (-3,1)}}
 
+\GraphDefineFarey{id=y1, order=5}
+\GraphSolveFarey{id=y1}
+\GraphSolveFarey{id=y2, coins={6, 9, 20}}
+
 \GraphGet{from=p1.distance, into=\pdist}
 \GraphShow{id=g1}
 \GraphExport{id=t1}
@@ -45,6 +49,8 @@
 \AuditCheck{fastgraph}{Lattice}{6-pts}{area}{\GraphPrint{from=l1.area}}{\GraphVal{l1.area}}{NONEMPTY:area}
 \AuditCheck{fastgraph}{Lattice}{6-pts}{interior}{\GraphPrint{from=l1.interior}}{\GraphVal{l1.interior}}{NONEMPTY:interior}
 \AuditCheck{fastgraph}{Lattice}{6-pts}{boundary}{\GraphPrint{from=l1.boundary}}{\GraphVal{l1.boundary}}{NONEMPTY:boundary}
+\AuditCheck{fastgraph}{Farey}{order-5}{count}{\GraphPrint{from=y1.count}}{\GraphVal{y1.count}}{11}
+\AuditCheck{fastgraph}{Farey}{coins}{frobenius}{\GraphPrint{from=y2.frobenius}}{\GraphVal{y2.frobenius}}{43}
 \AuditTableEnd
 
 \begin{GraphScope}[decimals=2, locale=en]

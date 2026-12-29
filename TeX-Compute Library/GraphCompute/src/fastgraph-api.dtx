@@ -148,6 +148,46 @@
     \tc_object_if_ok:T { \tc_draw_scope:n { \fastgraph_lattice_draw: } }
     \tc_object_commit:
   }
+\tc_object_forms:nnn { Farey } {  }
+  {
+    { {order} {order} {depth} }
+    { {frobenius} {coins} {} }
+  }
+\tc_object_declare:nnn { Farey }
+  { terms, count, tree, frobenius, representable-count }
+  {  }
+\tc_command_new:nnn { GraphDefineFarey }
+  { id!, order, depth, coins, locale, on-error, preset }
+  {
+    \tc_object_begin:nnnn { Farey } { define }
+      { GraphDefineFarey } { order, depth, coins }
+    \fastgraph_farey_define:
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { GraphSolveFarey }
+  {
+    id!, order, depth, coins, limit, locale, on-error,
+    preset
+   }
+  {
+    \tc_object_begin:nnnn { Farey } { solve }
+      { GraphSolveFarey } { order, depth, coins }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n {  }
+        \tc_object_if_ok:T { \fastgraph_farey_define: }
+      }
+    \tc_object_if_ok:T { \fastgraph_farey_solve: }
+    \tc_object_commit:
+  }
+\tc_command_own:nn { GraphDefineFarey }
+  {
+    order, depth, coins
+  }
+\tc_command_own:nn { GraphSolveFarey }
+  {
+    order, depth, coins
+  }
 %</code>
 %    \end{macrocode}
 % \end{implementation}

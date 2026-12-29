@@ -2,6 +2,9 @@
 
 ## Chưa phát hành
 
+### Chuẩn lệnh mới (design-001)
+- `Farey` là đối tượng mới: dãy Farey, cây Stern–Brocot, bài toán đồng xu Frobenius.
+
 ### Khóa bị bỏ (review-018 đợt 2)
 - Bỏ các khóa không có tác dụng: `op` ở cả bốn đối tượng, `prufer` ở `Tree`, `n` ở `Lattice`.
 
