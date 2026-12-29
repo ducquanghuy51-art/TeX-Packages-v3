@@ -388,10 +388,13 @@
           { \@@_raw_put:Vnn \g_@@_raw_tl {##1} {##2} }
       }
     \clist_set:Ne \l_tmpa_clist
-      { \exp_args:NV \@@_vars:n \g_@@_raw_tl }
+      { \tl_to_str:e { \exp_args:NV \@@_vars:n \g_@@_raw_tl } }
     \clist_remove_duplicates:N \l_tmpa_clist
     \tl_if_empty:NF \l_@@_fun_keep_tl
-      { \clist_remove_all:NV \l_tmpa_clist \l_@@_fun_keep_tl }
+      {
+        \clist_remove_all:Ne \l_tmpa_clist
+          { \tl_to_str:V \l_@@_fun_keep_tl }
+      }
     \tl_if_empty:NT \l_@@_fun_var_tl { \@@_raw_variable: }
     \str_if_eq:VnF \l_@@_fun_var_tl { x }
       {
@@ -401,18 +404,19 @@
               { \@@_raw_put:VVn \g_@@_raw_tl \l_@@_fun_var_tl { {v}{x}{ } } }
           }
       }
-    \clist_remove_all:NV \l_tmpa_clist \l_@@_fun_var_tl
+    \clist_remove_all:Ne \l_tmpa_clist { \tl_to_str:V \l_@@_fun_var_tl }
     \clist_if_empty:NF \l_tmpa_clist
       {
         \@@_bad:en { \clist_item:Nn \l_tmpa_clist { 1 } } { params }
         \bool_gset_true:N \g_@@_raw_bad_bool
       }
   }
-\cs_generate_variant:Nn \clist_remove_all:Nn { NV }
+\cs_generate_variant:Nn \clist_remove_all:Nn { Ne }
+\cs_generate_variant:Nn \tl_to_str:n { e }
 \cs_generate_variant:Nn \@@_bad:nn { en }
 \cs_new_protected:Npn \@@_raw_variable:
   {
-    \clist_map_inline:nn { x , t }
+    \clist_map_inline:en { \tl_to_str:n { x , t } }
       {
         \tl_if_empty:NT \l_@@_fun_var_tl
           {
@@ -513,6 +517,7 @@
       }
       { \@@_bad:Vn \g_@@_raw_name_tl { linear-argument } }
   }
+\exp_args_generate:n { Vee }
 \cs_new_protected:Npn \@@_fun_shifted:nnnnnn #1#2#3#4#5#6
   {
     \fp_compare:nNnTF
