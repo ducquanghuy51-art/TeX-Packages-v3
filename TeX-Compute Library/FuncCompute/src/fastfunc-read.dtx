@@ -1,0 +1,469 @@
+% \iffalse meta-comment
+% Part of fastfunc. Typeset through fastfunc.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Reading a function}
+%
+% A function is written as the name of a |Function|, as a field, or as an
+% expression that may call functions by name: |2*f(x - 1) + 3|, |f'(x)|.
+% Inside the package its variable is always |x|. It becomes a sequence of
+% pieces \Arg{raw}\Arg{tree}\Arg{lo}\Arg{hi}\Arg{c}\Arg{d}: the tree as it
+% was written, the tree simplified, and the part of the line it is for.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Reading a function}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastfunc>
+\seq_new:N \l_@@_fun_seq
+\tl_new:N \l_@@_fun_var_tl
+\tl_new:N \l_@@_fun_keep_tl
+\tl_new:N \l_@@_fun_tl
+\prop_new:N \l_@@_params_prop
+\tl_new:N \l_@@_params_tl
+\tl_new:N \g_@@_raw_tl
+\bool_new:N \g_@@_raw_bad_bool
+\int_new:N \g_@@_raw_pieces_int
+\tl_new:N \g_@@_raw_name_tl
+\tl_new:N \g_@@_raw_arg_tl
+\int_new:N \l_@@_raw_piece_int
+\int_new:N \l_@@_raw_depth_int
+\tl_new:N \l_@@_raw_text_tl
+\tl_new:N \l_@@_raw_head_tl
+\tl_new:N \l_@@_raw_prime_tl
+\tl_new:N \l_@@_raw_inner_tl
+\tl_new:N \l_@@_raw_tail_tl
+\tl_new:N \l_@@_raw_letter_tl
+\seq_new:N \l_@@_raw_part_seq
+\prop_new:N \l_@@_raw_calls_prop
+\regex_const:Nn \c_@@_name_regex
+  { \A [A-Za-z] [A-Za-z0-9\'\-]* \Z }
+\regex_const:Nn \c_@@_field_regex
+  { ( [A-Za-z] [A-Za-z0-9\'\-]* ) \. ( [a-z] [a-z\-]* ) }
+\cs_new_protected:Npn \@@_bad:nn #1#2
+  { \tc_object_if_ok:T { \tc_object_fail:nnn { bad-input } {#1} {#2} } }
+\cs_generate_variant:Nn \@@_bad:nn { V , e }
+% The text of a key without its outer braces.
+\cs_new_protected:Npn \@@_item:nN #1#2
+  {
+    \tl_set:Ne #2 { \tc_object_item:n {#1} }
+    \tl_set:Ne #2 { \tl_to_str:V #2 }
+    \regex_replace_all:nnN { [\{\}] } { } #2
+    \tl_trim_spaces:N #2
+  }
+%    \end{macrocode}
+%
+% \subsection{Raw trees}
+%
+% A raw tree is changed without being simplified.
+%    \begin{macrocode}
+\cs_new:Npn \@@_raw_put:nnn #1#2#3 { \@@_raw_put:nnnnn #1 {#2} {#3} }
+\cs_new:Npn \@@_raw_put:nnnnn #1#2#3#4#5
+  {
+    \str_case:nnF {#1}
+      {
+        { v }
+          {
+            \str_if_eq:nnTF {#2} {#4}
+              { \exp_not:n {#5} } { \exp_not:n { {#1}{#2}{#3} } }
+          }
+        { n } { \exp_not:n { {#1}{#2}{#3} } }
+        { s } { \exp_not:n { {#1}{#2}{#3} } }
+        { k } { \exp_not:n { {#1}{#2}{#3} } }
+        { x } { \exp_not:n { {#1}{#2}{#3} } }
+        { f } { {#1} {#2} { \@@_raw_put:nnn {#3} {#4} {#5} } }
+      }
+      {
+        {#1} { \@@_raw_put:nnn {#2} {#4} {#5} }
+        { \@@_raw_put:nnn {#3} {#4} {#5} }
+      }
+  }
+\cs_generate_variant:Nn \@@_raw_put:nnn { VnV , VVn , Vnn , Vno }
+\cs_new:Npn \@@_vars:n #1 { \@@_vars:nnn #1 }
+\cs_new:Npn \@@_vars:nnn #1#2#3
+  {
+    \str_case:nnF {#1}
+      {
+        { v } { #2 , } { n } { } { s } { } { k } { } { x } { }
+        { f } { \@@_vars:n {#3} }
+      }
+      { \@@_vars:n {#2} \@@_vars:n {#3} }
+  }
+%    \end{macrocode}
+%
+% \subsection{Calls}
+%
+% Reads a text into a raw tree. Every call is taken out first, from the
+% left; a capital letter that the text does not use stands for it.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_raw:n #1
+  {
+    \group_begin:
+      \prop_clear:N \l_@@_raw_calls_prop
+      \tl_set:Ne \l_@@_raw_text_tl { \tl_to_str:n {#1} }
+      \@@_raw_fields:
+      \@@_raw_names:
+      \tl_gclear:N \g_@@_raw_tl
+      \bool_if:NF \g_@@_raw_bad_bool
+        {
+          \tc_tree_read:VN \l_@@_raw_text_tl \l_@@_fun_tl
+          \tl_if_empty:NTF \l_@@_fun_tl
+            { \bool_gset_true:N \g_@@_raw_bad_bool }
+            {
+              \prop_map_inline:Nn \l_@@_raw_calls_prop
+                {
+                  \tl_set:Ne \l_@@_fun_tl
+                    { \@@_raw_put:Vnn \l_@@_fun_tl {##1} {##2} }
+                }
+            }
+          \tl_gset_eq:NN \g_@@_raw_tl \l_@@_fun_tl
+        }
+    \group_end:
+  }
+\cs_generate_variant:Nn \@@_raw:n { V , e }
+% |A.radius| stands for the value of a field.
+\cs_new_protected:Npn \@@_raw_fields:
+  {
+    \bool_do_while:Nn \l_tmpa_bool
+      {
+        \bool_set_false:N \l_tmpa_bool
+        \regex_extract_once:NVNT \c_@@_field_regex \l_@@_raw_text_tl
+          \l_@@_raw_part_seq
+          {
+            \exp_args:Nee \@@_raw_field:nn
+              { \seq_item:Nn \l_@@_raw_part_seq { 2 } }
+              { \seq_item:Nn \l_@@_raw_part_seq { 3 } }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_raw_field:nn #1#2
+  {
+    \tl_set:Ne \l_@@_raw_inner_tl { \tc_store_item:nn {#1} {#2} }
+    \tl_if_empty:NTF \l_@@_raw_inner_tl
+      {
+        \bool_gset_true:N \g_@@_raw_bad_bool
+        \tc_store_if_exist:nTF {#1}
+          { \tc_object_fail:nnn { unknown-field } {#1} {#2} }
+          { \tc_object_fail:nn { unknown-id } {#1} }
+        \tl_clear:N \l_@@_raw_text_tl
+      }
+      {
+        \tl_replace_once:Nee \l_@@_raw_text_tl { \tl_to_str:n { #1.#2 } }
+          { ( \tl_to_str:V \l_@@_raw_inner_tl ) }
+        \bool_set_true:N \l_tmpa_bool
+      }
+  }
+\cs_generate_variant:Nn \tl_replace_once:Nnn { Nee }
+\cs_new_protected:Npn \@@_raw_names:
+  {
+    \tc_store_ids:N \l_@@_raw_part_seq
+    \seq_map_inline:Nn \l_@@_raw_part_seq
+      {
+        \tl_if_empty:eF { \tc_store_item:nn {##1} { _fun } }
+          { \@@_raw_name:n {##1} }
+      }
+  }
+\cs_new_protected:Npn \@@_raw_name:n #1
+  {
+    \bool_set_true:N \l_tmpa_bool
+    \bool_while_do:Nn \l_tmpa_bool
+      {
+        \regex_extract_once:nVNTF
+          { \A ( (?:.*?[^A-Za-z])? ) #1 ( \'* ) \s* \( ( .* ) \Z }
+          \l_@@_raw_text_tl \l_tmpa_seq
+          { \@@_raw_call:n {#1} } { \bool_set_false:N \l_tmpa_bool }
+      }
+  }
+\cs_new_protected:Npn \@@_raw_call:n #1
+  {
+    \tl_set:Ne \l_@@_raw_head_tl { \seq_item:Nn \l_tmpa_seq { 2 } }
+    \tl_set:Ne \l_@@_raw_prime_tl { \seq_item:Nn \l_tmpa_seq { 3 } }
+    \int_set:Nn \l_@@_raw_depth_int { 1 }
+    \tl_clear:N \l_@@_raw_inner_tl
+    \tl_clear:N \l_@@_raw_tail_tl
+    \str_map_inline:en { \seq_item:Nn \l_tmpa_seq { 4 } }
+      { \@@_raw_char:n {##1} }
+    \@@_raw:V \l_@@_raw_inner_tl
+    \bool_if:NTF \g_@@_raw_bad_bool
+      {
+        \tl_clear:N \l_@@_raw_text_tl
+        \bool_set_false:N \l_tmpa_bool
+      }
+      {
+        \@@_raw_body:n {#1}
+        \@@_raw_letter:
+        \prop_put:NVV \l_@@_raw_calls_prop \l_@@_raw_letter_tl
+          \l_@@_raw_inner_tl
+        \tl_set:Ne \l_@@_raw_text_tl
+          {
+            \l_@@_raw_head_tl ( \l_@@_raw_letter_tl ) \l_@@_raw_tail_tl
+          }
+        \bool_set_true:N \l_tmpa_bool
+      }
+  }
+\cs_generate_variant:Nn \str_map_inline:nn { e }
+\cs_generate_variant:Nn \str_if_in:nnF { V }
+\cs_new_protected:Npn \@@_raw_char:n #1
+  {
+    \int_compare:nNnTF \l_@@_raw_depth_int = { 0 }
+      { \tl_put_right:Nn \l_@@_raw_tail_tl {#1} }
+      {
+        \str_case:nn {#1}
+          {
+            { ( } { \int_incr:N \l_@@_raw_depth_int }
+            { ) } { \int_decr:N \l_@@_raw_depth_int }
+          }
+        \int_compare:nNnF \l_@@_raw_depth_int = { 0 }
+          { \tl_put_right:Nn \l_@@_raw_inner_tl {#1} }
+      }
+  }
+\cs_new_protected:Npn \@@_raw_letter:
+  {
+    \clist_map_inline:nn
+      { Z , Y , X , W , V , U , T , S , R , Q , P , O , N , M , L , K }
+      {
+        \str_if_in:VnF \l_@@_raw_text_tl {##1}
+          {
+            \tl_set:Nn \l_@@_raw_letter_tl {##1}
+            \clist_map_break:
+          }
+      }
+  }
+%    \end{macrocode}
+% The body of the function |#1| with the argument in |g_raw_tl|. Of a
+% function with pieces the one with the number |raw_piece_int| is used.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_raw_body:n #1
+  {
+    \tl_set:Ne \l_@@_raw_inner_tl { \tc_store_item:nn {#1} { _fun } }
+    \int_compare:nNnTF { \tl_count:N \l_@@_raw_inner_tl } = { 1 }
+      {
+        \tl_set:Ne \l_@@_raw_inner_tl
+          {
+            \exp_last_unbraced:Ne \use_i:nnnnnn
+              { \tl_item:Nn \l_@@_raw_inner_tl { 1 } }
+          }
+      }
+      {
+        \tl_if_empty:NTF \g_@@_raw_name_tl
+          {
+            \tl_gset:Nn \g_@@_raw_name_tl {#1}
+            \tl_gset_eq:NN \g_@@_raw_arg_tl \g_@@_raw_tl
+            \int_gset:Nn \g_@@_raw_pieces_int
+              { \tl_count:N \l_@@_raw_inner_tl }
+          }
+          {
+            \bool_lazy_and:nnF
+              { \str_if_eq_p:Vn \g_@@_raw_name_tl {#1} }
+              { \tl_if_eq_p:NN \g_@@_raw_arg_tl \g_@@_raw_tl }
+              {
+                \@@_bad:nn { #1 (...) } { one-call }
+                \bool_gset_true:N \g_@@_raw_bad_bool
+              }
+          }
+        \tl_set:Ne \l_@@_raw_inner_tl
+          {
+            \exp_last_unbraced:Ne \use_i:nnnnnn
+              { \tl_item:Nn \l_@@_raw_inner_tl { \l_@@_raw_piece_int } }
+          }
+      }
+    \tl_map_inline:Nn \l_@@_raw_prime_tl
+      {
+        \tl_set:Ne \l_@@_raw_inner_tl
+          {
+            \exp_args:Ne \tc_tree_diff:nn
+              { \exp_args:NV \tc_tree_simplify:n \l_@@_raw_inner_tl } { x }
+          }
+      }
+    \tl_set:Ne \l_@@_raw_inner_tl
+      { \@@_raw_put:VnV \l_@@_raw_inner_tl { x } \g_@@_raw_tl }
+  }
+%    \end{macrocode}
+%
+% \subsection{Parameters and the variable}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_params_read:
+  {
+    \prop_clear:N \l_@@_params_prop
+    \@@_item:nN { params } \l_@@_params_tl
+    \clist_map_inline:Nn \l_@@_params_tl
+      {
+        \seq_set_split:Nnn \l_tmpa_seq { : } {##1}
+        \int_compare:nNnTF { \seq_count:N \l_tmpa_seq } = { 2 }
+          {
+            \@@_raw:e { \seq_item:Nn \l_tmpa_seq { 2 } }
+            \prop_put:NeV \l_@@_params_prop
+              { \seq_item:Nn \l_tmpa_seq { 1 } } \g_@@_raw_tl
+          }
+          { \@@_bad:nn {##1} { params } }
+      }
+  }
+\cs_generate_variant:Nn \prop_put:Nnn { NeV , NVV }
+% Puts the parameters into |g_raw_tl| and calls the variable |x|.
+\cs_new_protected:Npn \@@_raw_finish:
+  {
+    \prop_map_inline:Nn \l_@@_params_prop
+      {
+        \tl_gset:Ne \g_@@_raw_tl
+          { \@@_raw_put:Vnn \g_@@_raw_tl {##1} {##2} }
+      }
+    \clist_set:Ne \l_tmpa_clist
+      { \exp_args:NV \@@_vars:n \g_@@_raw_tl }
+    \clist_remove_duplicates:N \l_tmpa_clist
+    \tl_if_empty:NF \l_@@_fun_keep_tl
+      { \clist_remove_all:NV \l_tmpa_clist \l_@@_fun_keep_tl }
+    \tl_if_empty:NT \l_@@_fun_var_tl { \@@_raw_variable: }
+    \str_if_eq:VnF \l_@@_fun_var_tl { x }
+      {
+        \tl_if_empty:NF \l_@@_fun_var_tl
+          {
+            \tl_gset:Ne \g_@@_raw_tl
+              { \@@_raw_put:VVn \g_@@_raw_tl \l_@@_fun_var_tl { {v}{x}{ } } }
+          }
+      }
+    \clist_remove_all:NV \l_tmpa_clist \l_@@_fun_var_tl
+    \clist_if_empty:NF \l_tmpa_clist
+      {
+        \@@_bad:en { \clist_item:Nn \l_tmpa_clist { 1 } } { params }
+        \bool_gset_true:N \g_@@_raw_bad_bool
+      }
+  }
+\cs_generate_variant:Nn \clist_remove_all:Nn { NV }
+\cs_generate_variant:Nn \@@_bad:nn { en }
+\cs_new_protected:Npn \@@_raw_variable:
+  {
+    \clist_map_inline:nn { x , t }
+      {
+        \tl_if_empty:NT \l_@@_fun_var_tl
+          {
+            \clist_if_in:NnT \l_tmpa_clist {##1}
+              { \tl_set:Nn \l_@@_fun_var_tl {##1} }
+          }
+      }
+    \bool_lazy_and:nnT
+      { \tl_if_empty_p:N \l_@@_fun_var_tl }
+      { \int_compare_p:nNn { \clist_count:N \l_tmpa_clist } = { 1 } }
+      { \tl_set:Ne \l_@@_fun_var_tl { \clist_item:Nn \l_tmpa_clist { 1 } } }
+  }
+%    \end{macrocode}
+%
+% \subsection{The pieces of a function}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fun_put:nnnnn #1#2#3#4#5
+  {
+    \seq_put_right:Ne \l_@@_fun_seq
+      {
+        { \exp_not:n {#1} } { \tc_tree_simplify:n {#1} }
+        \exp_not:n { {#2}{#3}{#4}{#5} }
+      }
+  }
+\cs_generate_variant:Nn \@@_fun_put:nnnnn { V }
+\cs_new_protected:Npn \@@_fun_put_all:n #1
+  {
+    \@@_fun_put:nnnnn {#1} { {x}{-inf}{ } } { {x}{inf}{ } } { 0 } { 0 }
+  }
+\cs_generate_variant:Nn \@@_fun_put_all:n { V }
+% Reads the text of a function. The variable may be set before.
+\cs_new_protected:Npn \@@_fun_read:n #1
+  {
+    \seq_clear:N \l_@@_fun_seq
+    \bool_gset_false:N \g_@@_raw_bad_bool
+    \tl_if_empty:eTF { \tc_store_item:nn {#1} { _fun } }
+      {
+        \bool_lazy_and:nnTF
+          { \tc_store_if_exist_p:n {#1} }
+          { \str_if_eq_p:ee { \tc_store_item:nn {#1} { type } } { Function } }
+          { \tc_object_fail:nn { not-solved } {#1} }
+          { \@@_fun_expression:n {#1} }
+      }
+      {
+        \exp_args:Ne \tl_map_inline:nn { \tc_store_item:nn {#1} { _fun } }
+          { \seq_put_right:Nn \l_@@_fun_seq {##1} }
+        \tl_if_empty:NT \l_@@_fun_var_tl
+          { \tl_set:Ne \l_@@_fun_var_tl { \tc_store_item:nn {#1} { _var } } }
+      }
+  }
+\cs_generate_variant:Nn \@@_fun_read:n { V , e }
+\cs_new_protected:Npn \@@_fun_expression:n #1
+  {
+    \tl_gclear:N \g_@@_raw_name_tl
+    \int_gset:Nn \g_@@_raw_pieces_int { 1 }
+    \int_set:Nn \l_@@_raw_piece_int { 1 }
+    \@@_fun_piece:n {#1}
+    \int_step_inline:nnn { 2 } { \g_@@_raw_pieces_int }
+      {
+        \int_set:Nn \l_@@_raw_piece_int {##1}
+        \@@_fun_piece:n {#1}
+      }
+    \seq_if_empty:NT \l_@@_fun_seq { \@@_bad:nn {#1} { expression } }
+  }
+\cs_new_protected:Npn \@@_fun_piece:n #1
+  {
+    \bool_if:NF \g_@@_raw_bad_bool { \@@_raw:n {#1} }
+    \bool_if:NF \g_@@_raw_bad_bool { \@@_raw_finish: }
+    \bool_if:NF \g_@@_raw_bad_bool
+      {
+        \tl_if_empty:NTF \g_@@_raw_name_tl
+          { \@@_fun_put_all:V \g_@@_raw_tl }
+          { \@@_fun_shifted: }
+      }
+  }
+% The piece |raw_piece_int| of a named function, seen from its argument.
+\cs_new_protected:Npn \@@_fun_shifted:
+  {
+    \tl_set:Ne \l_@@_raw_inner_tl
+      {
+        \exp_args:Ne \tl_item:nn
+          {
+            \exp_args:NV \tc_store_item:nn \g_@@_raw_name_tl { _fun }
+          }
+          { \l_@@_raw_piece_int }
+      }
+    \tl_set_eq:NN \l_@@_fun_tl \g_@@_raw_tl
+    \tl_gset_eq:NN \g_@@_raw_tl \g_@@_raw_arg_tl
+    \@@_raw_finish:
+    \@@_rf_set:eNN { \exp_args:NV \tc_tree_simplify:n \g_@@_raw_tl }
+      \l_@@_ze_top_tl \l_@@_ze_low_tl
+    \@@_ze_if_linear:TF
+      {
+        \use:e
+          {
+            \exp_not:N \@@_fun_shifted:nnnnnn
+              \exp_not:V \l_@@_raw_inner_tl
+          }
+      }
+      { \@@_bad:Vn \g_@@_raw_name_tl { linear-argument } }
+  }
+\cs_new_protected:Npn \@@_fun_shifted:nnnnnn #1#2#3#4#5#6
+  {
+    \fp_compare:nNnTF
+      { \@@_const:e { \@@_linear:n { {n}{1}{1} } } }
+      > { \@@_const:e { \@@_linear:n { {n}{0}{1} } } }
+      {
+        \exp_args:NVee \@@_fun_put:nnnnn \l_@@_fun_tl
+          { \@@_shift_end:nn { - } {#3} } { \@@_shift_end:nn { } {#4} }
+          {#5} {#6}
+      }
+      {
+        \exp_args:NVee \@@_fun_put:nnnnn \l_@@_fun_tl
+          { \@@_shift_end:nn { - } {#4} } { \@@_shift_end:nn { } {#3} }
+          {#6} {#5}
+      }
+  }
+\cs_new:Npn \@@_shift_end:nn #1#2
+  {
+    \@@_if_finite:eTF { \@@_const:n {#2} }
+      { \@@_linear:n {#2} } { {x} { #1 inf } { } }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

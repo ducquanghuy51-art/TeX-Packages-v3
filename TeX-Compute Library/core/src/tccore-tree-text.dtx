@@ -311,8 +311,16 @@
           { \@@_tree_if_tag_p:nn {#2} { d } }
           {
             \bool_lazy_and_p:nn
-              { \@@_tree_if_tag_p:nn {#2} { k } }
-              { ! \@@_tree_if_int_p:n {#1} }
+              {
+                \bool_lazy_or_p:nn
+                  { \@@_tree_if_tag_p:nn {#2} { k } }
+                  { \@@_tree_if_tag_p:nn {#2} { f } }
+              }
+              {
+                \bool_lazy_and_p:nn
+                  { ! \@@_tree_if_int_p:n {#1} }
+                  { \int_compare_p:nNn { \@@_tree_free:nnn #2 } = { 0 } }
+              }
           }
       }
       { \prg_return_true: } { \prg_return_false: }

@@ -61,6 +61,18 @@
       {
         \@@_mark_put:Ne \l_@@_zeros_seq { {x} { \@@_const:n {#1} } { } }
       }
+      {
+        \str_if_in:nnTF {#1} { {f} }
+          { \@@_ze_put_plain:n {#1} }
+          { \@@_mark_put:Nn \l_@@_zeros_seq {#1} }
+      }
+  }
+% |ln(8)/ln(2)| is $3$.
+\cs_new_protected:Npn \@@_ze_put_plain:n #1
+  {
+    \@@_kn_fraction:nn { \@@_const:n {#1} } { 60 }
+    \bool_if:NTF \l_@@_kn_bool
+      { \@@_mark_put:Ne \l_@@_zeros_seq { {n} \@@_kn_pair: } }
       { \@@_mark_put:Nn \l_@@_zeros_seq {#1} }
   }
 \cs_generate_variant:Nn \@@_ze_put:n { V , e }
@@ -416,7 +428,7 @@
       {
         {f} {sin}
         {
-          \exp_args:Ne \tc_tree_mul:nn
+          \exp_args:Nee \tc_tree_mul:nn
             {
               \exp_args:NeV \tc_tree_div:nn { \@@_turn:n { 1 } }
                 \l_@@_ze_step_tl
