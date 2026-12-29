@@ -268,7 +268,7 @@ SC["fastgraph", "Graph", "Circuit"] = [
     ("Euler: các cạnh đánh số theo thứ tự đi", "kind=euler, graph={A-B, B-C, C-A, C-D, D-E, E-C}", [G("A-B:1 B-C:2 C-D:3 D-E:4 E-C:5 C-A:6")]),
     _net("Chu trình Hamilton ngắn nhất", "kind=hamilton, ", "A-B:3 A-C:4 A-D:2 B-C:5 B-D:6 C-D:1", HL("A-B B-C C-D D-A"), T("w=11")),
     _net("Người đưa thư đi lại hai cạnh", "kind=postman, ", "A-B:1 B-C:2 C-D:3 D-A:4 A-C:5", HL("A-B B-C"), T("w=18")),
-    _net("Hamilton dài nhất", "kind=hamilton, goal=max, ", "A-B:3 A-C:4 A-D:2 B-C:5 B-D:6 C-D:1", HL("A-C C-D D-B B-A"), T("w=14"))]
+    _net("Hamilton dài nhất", "kind=hamilton, goal=max, ", "A-B:3 A-C:4 A-D:2 B-C:5 B-D:6 C-D:1", HL("A-C C-B B-D D-A"), T("w=17"))]
 SC["fastgraph", "Graph", "Flow"] = [
     ("Nút thắt ở cạnh A-T", "graph={S-A:3, A-T:2}, source=S, target=T", [T("2/3"), T("2/2"), HL("A-T")]),
     ("Hai nhánh song song", "graph={S-A:3, A-T:2, S-B:4, B-T:5}, source=S, target=T", [T("2/3"), T("2/2"), T("4/4"), T("4/5"), HL("S-B A-T")]),
@@ -277,7 +277,7 @@ SC["fastgraph", "Graph", "Flow"] = [
 SC["fastgraph", "Graph", "Matching"] = [
     _net("Hai phía, ghép được hết", "", "A-X A-Y B-X C-Z", HL("A-Y B-X C-Z")),
     _net("Vi phạm điều kiện Hall: A, B, C chỉ kề X, Y", "", "A-X A-Y B-X C-X C-Y D-Y D-Z", HL("A-Y B-X D-Z"), draw="layout=bipartite"),
-    _net("Chu trình lẻ 5 đỉnh", "", "A-B B-C C-D D-E E-A", HL("A-B C-D")),
+    _net("Chu trình lẻ 5 đỉnh", "", "A-B B-C C-D D-E E-A", HL("E-A B-C")),
     _net("Hai tam giác nối cầu", "", "A-B B-C C-A C-D D-E E-F F-D", HL("A-B C-D E-F"))]
 SC["fastgraph", "Graph", "Coloring"] = [
     _net("Chu trình lẻ cần ba màu", "kind=vertex, ", "A-B B-C C-D D-E E-A", *[ROLE(f"graph.node.{k}") for k in (1, 2, 3)]),
