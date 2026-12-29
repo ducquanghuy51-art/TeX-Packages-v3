@@ -81,7 +81,10 @@
           { \@@_rc_names:NN \c_@@_rc_up_regex \c_@@_rc_here_regex }
       }
     \regex_match:nVTF { [_=] } \l_@@_rc_text_tl
-      { \tc_object_bad:Vn \l_@@_rc_text_tl { seq-recurrence } }
+      {
+        \tc_item_get:nN { recurrence } \l_@@_part_tl
+        \tc_object_bad:Vn \l_@@_part_tl { seq-recurrence }
+      }
       { \@@_rc_read_tree: }
   }
 \cs_new_protected:Npn \@@_rc_names:NN #1#2
@@ -328,8 +331,13 @@
   }
 \cs_new:Npn \@@_rc_equation:
   {
-    r^2 ~ = ~ \tc_x_show:V \l_@@_rc_a_tl *r ~ + ~
-    \@@_in_brackets:V \l_@@_rc_b_tl
+    r^2 ~ = ~
+    \tc_tree_text:e
+      {
+        \exp_args:Nee \tc_tree_add:nn
+          { \exp_args:NV \tc_tree_mul:nn \l_@@_rc_a_tl { {v}{r}{ } } }
+          { \exp_not:V \l_@@_rc_b_tl }
+      }
   }
 \cs_new_protected:Npn \@@_rc_second_shape:
   {
@@ -485,7 +493,8 @@
     \tl_set:Ne \l_@@_rc_t_tl
       {
         \exp_args:NVe \@@_po_sub:nn \l_@@_rc_x_tl
-          { \exp_args:NnV \@@_po_mul:nn { {0}{1} } \l_@@_rc_y_tl }
+          { \exp_args:NnV \@@_po_mul:nn { { {0}{1} } { {1}{1} } }
+              \l_@@_rc_y_tl }
       }
     \@@_roots:V \l_@@_rc_t_tl
     \seq_clear:N \l_@@_rc_step_seq

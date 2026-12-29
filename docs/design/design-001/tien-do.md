@@ -13,8 +13,8 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | fastprob | xong, đã duyệt và gộp vào main |
 | fastgraph | xong 13 đối tượng, mọi bài kiểm đạt; đã gửi hình, chờ duyệt |
 | fastlinalg | xong 5 đối tượng, tính đúng; đã sửa 4 lỗi trình bày hình, đang xem lại ảnh rồi gửi duyệt |
-| fastseq | 14 trên 17 bài kiểm đã tính đúng; vừa sửa 3 lỗi cuối, đang chạy lần ba |
-| fastset | viết xong bài đối chiếu của 8 đối tượng; đang viết mã, được 4 đối tượng |
+| fastseq | xong 6 đối tượng, 17/17 bài kiểm biên dịch sạch; đang đối chiếu bằng số ngẫu nhiên và xem ảnh |
+| fastset | viết xong phần tính của 8 đối tượng; đang viết phần vẽ, rồi chạy thử |
 | fasttrig | chưa bắt đầu |
 | Hướng dẫn dùng (HUONG-DAN-AI) | viết lại sau khi xong mọi gói |
 
