@@ -1,4 +1,4 @@
-% T1: System draw (numeric system and parametric family)
+% T1: drawings of System; messages raised here: bad-input
 \input{regression-test.tex}
 \documentclass{article}
 \ExplSyntaxOn
@@ -9,21 +9,26 @@
 \ExplSyntaxOn
 \tc_draw_trace:n { on }
 \ExplSyntaxOff
-\LPSetup{ locale = en, on-error = warning }
+\LPSetup{ locale = en }
 \begin{document}
 \START
-\TEST{system-draw-numeric}{
+\TEST{system-draw}{
   \par
-  \LPSolveSystem{ id = d1, eq = { 2x + y = 5, x - y = 1 },
-    vars = { x, y } }
-  \LPDrawSystem{ id = d1 }
+  \LPSolveSystem{ id = s, eq = {2x + y = 5, x - y = 1} }
+  \LPDrawSystem{ id = s }
+  \par
+  \LPDrawSystem{ id = s, line-labels = eq, labels = coords, window = {-1, 5, -2, 6} }
+  \par
+  \LPSolveSystem{ id = p, eq = {(m+1)x + y = 3 - m, x + my = 2}, param = m }
+  \LPDrawSystem{ id = p, param-values = {-1, 0, 1}, show = pivot }
   \par
 }
-\TEST{system-draw-param}{
+\TEST{system-draw-errors}{
+  \LPSetup{ on-error = warning }
+  \LPSolveSystem{ id = t, eq = {x + y + z = 1} }
+  \LPDrawSystem{ id = t }
   \par
-  \LPSolveSystem{ id = d2, eq = { mx + y = 2, x + my = 2 },
-    vars = { x, y }, param = m }
-  \LPDrawSystem{ id = d2, values = { -1, 0, 1 }, window = { -4, 4, -4, 4 } }
+  \LPDrawSystem{ id = s, show = nothing }
   \par
 }
 \END

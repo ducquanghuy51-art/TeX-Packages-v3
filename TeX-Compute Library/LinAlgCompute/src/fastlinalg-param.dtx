@@ -1,0 +1,446 @@
+% \iffalse meta-comment
+% Part of fastlinalg. Typeset through fastlinalg.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Systems with a parameter}
+%
+% Two equations in two unknowns whose coefficients are of the first degree in
+% the parameter. The determinants are polynomials |{p}{q}{r}| for $p+qm+rm^2$.
+% The special values of the parameter are the roots of the main one.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Systems with a parameter}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastlinalg>
+\tl_new:N \l_@@_sp_d_tl
+\tl_new:N \l_@@_sp_x_tl
+\tl_new:N \l_@@_sp_y_tl
+\tl_new:N \l_@@_sp_a_tl
+\tl_new:N \l_@@_sp_b_tl
+\tl_new:N \l_@@_sp_t_tl
+\tl_new:N \l_@@_sp_root_tl
+\tl_new:N \l_@@_sp_usual_tl
+\int_new:N \l_@@_sp_usual_int
+\int_new:N \l_@@_sp_sample_int
+\seq_new:N \l_@@_sp_roots_seq
+\seq_new:N \l_@@_sp_case_seq
+\seq_new:N \l_@@_sp_line_seq
+\cs_new_protected:Npn \@@_sp_solve:
+  {
+    \bool_lazy_and:nnF
+      { \int_compare_p:nNn \l_@@_sy_m_int = { 2 } }
+      { \int_compare_p:nNn \l_@@_sy_n_int = { 2 } }
+      { \tc_object_bad:Vn \l_@@_sy_tl { parameter-system } }
+    \clist_if_in:nVF { auto , cramer } \l_@@_sy_method_tl
+      { \tc_object_bad:Vn \l_@@_sy_method_tl { parameter-method } }
+    \tc_object_if_ok:T
+      { \@@_sp_dets: \@@_sp_values: \@@_sp_put: \@@_sp_solution: }
+  }
+%% Polynomials
+% The determinant of the columns |#1| and |#2| of the lines, where the
+% columns are 1, 2 and 3.
+\cs_new_protected:Npn \@@_sp_dets:
+  {
+    \seq_clear:N \l_@@_sy_step_seq
+    \@@_sp_det:nnnN { 1 } { 2 } { D } \l_@@_sp_d_tl
+    \@@_sp_det:nneN { 3 } { 2 } { D \@@_rg_name:n { 1 } } \l_@@_sp_x_tl
+    \@@_sp_det:nneN { 1 } { 3 } { D \@@_rg_name:n { 2 } } \l_@@_sp_y_tl
+  }
+\cs_new:Npn \@@_sp_cell:nn #1#2
+  {
+    { \@@_gd_cell:Nnn \l_@@_sy_lines_seq {#1} { 2 * #2 - 1 } }
+    { \@@_gd_cell:Nnn \l_@@_sy_lines_seq {#1} { 2 * #2 } }
+  }
+\cs_new_protected:Npn \@@_sp_det:nnnN #1#2#3#4
+  {
+    \tl_set:Ne #4
+      {
+        \use:e
+          {
+            \exp_not:N \@@_sp_det:nnnnnnnn
+              \@@_sp_cell:nn { 1 } {#1} \@@_sp_cell:nn { 2 } {#2}
+              \@@_sp_cell:nn { 1 } {#2} \@@_sp_cell:nn { 2 } {#1}
+          }
+      }
+    \seq_put_right:Ne \l_@@_sy_step_seq
+      {
+        #3 ~ = ~
+        | \@@_sp_entry:nn { 1 } {#1} , ~ \@@_sp_entry:nn { 1 } {#2} ; ~
+        \@@_sp_entry:nn { 2 } {#1} , ~ \@@_sp_entry:nn { 2 } {#2} |
+        \c_space_tl = \c_space_tl \exp_after:wN \@@_sp_text:nnn #4
+      }
+  }
+\cs_generate_variant:Nn \@@_sp_det:nnnN { nne }
+\cs_new:Npn \@@_sp_entry:nn #1#2
+  {
+    \use:e { \exp_not:N \@@_sp_text:nnn \@@_sp_cell:nn {#1} {#2} { {0}{1} } }
+  }
+% The product of the first two factors minus that of the others.
+\cs_new:Npn \@@_sp_det:nnnnnnnn #1#2#3#4#5#6#7#8
+  {
+    { \@@_pl_det:nnnn {#1} {#5} {#7} {#3} }
+    {
+      \@@_q_add:nn { \@@_pl_det:nnnn {#1} {#5} {#8} {#4} }
+        { \@@_pl_det:nnnn {#2} {#6} {#7} {#3} }
+    }
+    { \@@_pl_det:nnnn {#2} {#6} {#8} {#4} }
+  }
+% The text of a polynomial, from the highest power.
+\cs_new:Npn \@@_sp_text:nnn #1#2#3
+  {
+    \bool_lazy_all:nTF
+      {
+        { \@@_q_if_zero_p:n {#1} } { \@@_q_if_zero_p:n {#2} }
+        { \@@_q_if_zero_p:n {#3} }
+      }
+      { 0 }
+      {
+        \@@_sp_term:nnn {#3} { \l_@@_ln_param_str \c_circumflex_str 2 } { }
+        \@@_sp_term:nnn {#2} { \l_@@_ln_param_str }
+          { \@@_q_if_zero:nF {#3} { + } }
+        \@@_sp_term:nnn {#1} { }
+          {
+            \bool_lazy_and:nnF
+              { \@@_q_if_zero_p:n {#2} } { \@@_q_if_zero_p:n {#3} } { + }
+          }
+      }
+  }
+\cs_new:Npn \@@_sp_term:nnn #1#2#3
+  {
+    \@@_q_if_zero:nF {#1}
+      {
+        \int_compare:nNnTF { \@@_q_sign:n {#1} } < { 0 }
+          { \tl_if_empty:eTF {#3} { - } { ~ - ~ } }
+          { \tl_if_empty:eF {#3} { ~ + ~ } }
+        \@@_sum_term:en { \@@_q_abs:n {#1} } {#2}
+      }
+  }
+%% Roots
+% A root is a number of the core.
+\cs_new_protected:Npn \@@_sp_values:
+  {
+    \seq_clear:N \l_@@_sp_roots_seq
+    \exp_after:wN \@@_sp_roots:nnn \l_@@_sp_d_tl
+    \bool_lazy_and:nnTF
+      { \seq_if_empty_p:N \l_@@_sp_roots_seq }
+      { \str_if_eq_p:Vn \l_@@_sp_d_tl { {{0}{1}} {{0}{1}} {{0}{1}} } }
+      {
+        \exp_after:wN \@@_sp_roots:nnn \l_@@_sp_x_tl
+        \exp_after:wN \@@_sp_roots:nnn \l_@@_sp_y_tl
+        \seq_map_inline:Nn \l_@@_sy_lines_seq { \@@_sp_line_roots:nnnnnn ##1 }
+        \int_zero:N \l_@@_sp_sample_int
+        \@@_sp_sample:
+        \@@_sp_at:n { { \int_use:N \l_@@_sp_sample_int } {1} }
+        \tl_set_eq:NN \l_@@_sp_usual_tl \l_@@_sy_status_tl
+        \int_set_eq:NN \l_@@_sp_usual_int \l_@@_gd_rank_int
+      }
+      {
+        \tl_set:Nn \l_@@_sp_usual_tl { unique }
+        \int_set:Nn \l_@@_sp_usual_int { 2 }
+      }
+    \seq_sort:Nn \l_@@_sp_roots_seq
+      {
+        \int_compare:nNnTF { \tc_x_sign:n { \tc_x_sub:nn {##1} {##2} } } > { 0 }
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+  }
+\cs_new_protected:Npn \@@_sp_line_roots:nnnnnn #1#2#3#4#5#6
+  {
+    \@@_sp_roots:nnn {#1} {#2} { {0}{1} }
+    \@@_sp_roots:nnn {#3} {#4} { {0}{1} }
+    \@@_sp_roots:nnn {#5} {#6} { {0}{1} }
+  }
+% A whole number that is not a root.
+\cs_new_protected:Npn \@@_sp_sample:
+  {
+    \exp_args:NNe \seq_if_in:NnT \l_@@_sp_roots_seq
+      { {n} { \int_use:N \l_@@_sp_sample_int } { 1 } }
+      { \int_incr:N \l_@@_sp_sample_int \@@_sp_sample: }
+  }
+\cs_new_protected:Npn \@@_sp_roots:nnn #1#2#3
+  {
+    \@@_q_if_zero:nTF {#3}
+      {
+        \@@_q_if_zero:nF {#2}
+          {
+            \@@_sp_root:e
+              { {n} \@@_q_neg:n { \@@_q_div:nn {#1} {#2} } }
+          }
+      }
+      {
+        \tl_set:Ne \l_@@_sp_t_tl
+          {
+            \@@_q_sub:nn { \@@_q_mul:nn {#2} {#2} }
+              { \@@_q_mul:nn { {4}{1} } { \@@_q_mul:nn {#1} {#3} } }
+          }
+        \int_compare:nNnF { \@@_q_sign:n { \l_@@_sp_t_tl } } < { 0 }
+          {
+            \exp_args:Ne \tc_x_root:nN { {n} \l_@@_sp_t_tl } \l_@@_sp_t_tl
+            \clist_map_inline:nn { -1 , 1 }
+              { \@@_sp_square:nnn {##1} {#2} {#3} }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_sp_square:nnn #1#2#3
+  {
+    \@@_sp_root:e
+      {
+        \tc_x_div:nn
+          {
+            \tc_x_sub:nn
+              { \tc_x_mul:nn { {n}{#1}{1} } { \l_@@_sp_t_tl } } { {n} #2 }
+          }
+          { {n} \@@_q_mul:nn { {2}{1} } {#3} }
+      }
+  }
+\cs_new_protected:Npn \@@_sp_root:n #1
+  {
+    \seq_if_in:NnF \l_@@_sp_roots_seq {#1}
+      { \seq_put_right:Nn \l_@@_sp_roots_seq {#1} }
+  }
+\cs_generate_variant:Nn \@@_sp_root:n { e }
+%% Cases
+% The status for the value |#1| of the parameter.
+\cs_new_protected:Npn \@@_sp_at:n #1
+  {
+    \seq_set_map_e:NNn \l_@@_gd_seq \l_@@_sy_lines_seq
+      { \@@_sp_at:nnnnnnn ##1 {#1} }
+    \@@_gd_forward:n { 2 }
+    \@@_sy_status:
+  }
+\cs_generate_variant:Nn \@@_sp_at:n { e }
+\cs_new:Npn \@@_sp_at:nnnnnnn #1#2#3#4#5#6#7
+  {
+    { \@@_q_add:nn {#1} { \@@_q_mul:nn {#2} {#7} } }
+    { \@@_q_add:nn {#3} { \@@_q_mul:nn {#4} {#7} } }
+    { \@@_q_add:nn {#5} { \@@_q_mul:nn {#6} {#7} } }
+  }
+% At a root that is not rational, the other determinants are 0 only if they
+% are multiples of the main one.
+\cs_new_protected:Npn \@@_sp_case:n #1
+  {
+    \str_if_eq:eeTF { \tl_head:n {#1} } { n }
+      { \@@_sp_at:e { \tl_tail:n {#1} } }
+      {
+        \int_set:Nn \l_@@_gd_rank_int { 1 }
+        \tl_set:Ne \l_@@_sy_status_tl
+          {
+            \bool_lazy_and:nnTF
+              { \@@_sp_if_multiple_p:N \l_@@_sp_x_tl }
+              { \@@_sp_if_multiple_p:N \l_@@_sp_y_tl }
+              { infinite } { none }
+          }
+      }
+    \bool_lazy_and:nnF
+      { \str_if_eq_p:VV \l_@@_sy_status_tl \l_@@_sp_usual_tl }
+      { \int_compare_p:nNn \l_@@_gd_rank_int = \l_@@_sp_usual_int }
+      {
+        \seq_put_right:Ne \l_@@_sp_case_seq
+          {
+            \l_@@_ln_param_str \c_space_tl = \c_space_tl \tc_x_show:n {#1} : ~
+            \l_@@_sy_status_tl
+          }
+      }
+  }
+\prg_new_conditional:Npnn \@@_sp_if_multiple:N #1 { p }
+  {
+    \bool_lazy_and:nnTF
+      {
+        \@@_q_if_zero_p:n
+          {
+            \@@_pl_det:nnnn
+              { \tl_item:Nn #1 { 1 } } { \tl_item:Nn #1 { 3 } }
+              { \tl_item:Nn \l_@@_sp_d_tl { 1 } }
+              { \tl_item:Nn \l_@@_sp_d_tl { 3 } }
+          }
+      }
+      {
+        \@@_q_if_zero_p:n
+          {
+            \@@_pl_det:nnnn
+              { \tl_item:Nn #1 { 2 } } { \tl_item:Nn #1 { 3 } }
+              { \tl_item:Nn \l_@@_sp_d_tl { 2 } }
+              { \tl_item:Nn \l_@@_sp_d_tl { 3 } }
+          }
+      }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_new_protected:Npn \@@_sp_put:
+  {
+    \tc_object_put:nn { status } { parametric }
+    \tc_object_put:ne { det-polys }
+      {
+        \exp_after:wN \@@_sp_text:nnn \l_@@_sp_d_tl , ~
+        \exp_after:wN \@@_sp_text:nnn \l_@@_sp_x_tl , ~
+        \exp_after:wN \@@_sp_text:nnn \l_@@_sp_y_tl
+      }
+    \tc_object_put:ne { _of-det-polys }
+      { D , ~ D \@@_rg_name:n { 1 } , ~ D \@@_rg_name:n { 2 } }
+    \tc_object_put:nV { generic-status } \l_@@_sp_usual_tl
+    \seq_clear:N \l_@@_sp_case_seq
+    \seq_map_inline:Nn \l_@@_sp_roots_seq { \@@_sp_case:n {##1} }
+    \seq_if_empty:NF \l_@@_sp_case_seq
+      { \tc_object_put:ne { cases } { \seq_use:Nn \l_@@_sp_case_seq { , ~ } } }
+  }
+%% General solution
+% The quotients of the determinants, without common roots and with whole
+% coefficients.
+\cs_new_protected:Npn \@@_sp_solution:
+  {
+    \str_if_eq:VnT \l_@@_sp_usual_tl { unique }
+      {
+        \seq_clear:N \l_@@_sy_out_seq
+        \@@_sp_quotient:N \l_@@_sp_x_tl
+        \@@_sp_quotient:N \l_@@_sp_y_tl
+        \@@_sy_named:nN { general-solution } \l_@@_sy_out_seq
+        \seq_map_indexed_inline:Nn \l_@@_ln_names_seq
+          {
+            \seq_put_right:Ne \l_@@_sy_step_seq
+              { ##2 ~ = ~ D ##2 / D ~ = ~ \seq_item:Nn \l_@@_sy_out_seq {##1} }
+          }
+      }
+    \tc_object_put:ne { steps } { \seq_use:Nn \l_@@_sy_step_seq { , ~ } }
+  }
+\cs_new_protected:Npn \@@_sp_quotient:N #1
+  {
+    \tl_set_eq:NN \l_@@_sp_a_tl #1
+    \tl_set_eq:NN \l_@@_sp_b_tl \l_@@_sp_d_tl
+    \bool_if:nTF { \@@_sp_if_multiple_p:N #1 && ! \@@_sp_if_short_p: }
+      { \@@_sp_ratio:n { 3 } }
+      {
+        \prg_replicate:nn { 2 }
+          { \seq_map_inline:Nn \l_@@_sp_roots_seq { \@@_sp_cancel:n {##1} } }
+        \str_if_eq:eeTF { \tl_tail:N \l_@@_sp_b_tl } { {{0}{1}} {{0}{1}} }
+          { \@@_sp_over_number: }
+          { \@@_sp_whole: }
+      }
+    \seq_put_right:NV \l_@@_sy_out_seq \l_@@_sp_t_tl
+  }
+\prg_new_conditional:Npnn \@@_sp_if_short: { p }
+  {
+    \@@_q_if_zero:nTF { \tl_item:Nn \l_@@_sp_d_tl { 3 } }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_new_protected:Npn \@@_sp_ratio:n #1
+  {
+    \tl_set:Ne \l_@@_sp_t_tl
+      {
+        \@@_q_text:n
+          {
+            \@@_q_div:nn { \tl_item:Nn \l_@@_sp_a_tl {#1} }
+              { \tl_item:Nn \l_@@_sp_b_tl {#1} }
+          }
+      }
+  }
+% Divides both polynomials by $m-r$ if |r| is a rational root of both.
+\cs_new_protected:Npn \@@_sp_cancel:n #1
+  {
+    \str_if_eq:eeT { \tl_head:n {#1} } { n }
+      {
+        \tl_set:Ne \l_@@_sp_root_tl { \tl_tail:n {#1} }
+        \bool_lazy_and:nnT
+          { \exp_after:wN \@@_sp_if_root_p:nnn \l_@@_sp_a_tl }
+          { \exp_after:wN \@@_sp_if_root_p:nnn \l_@@_sp_b_tl }
+          {
+            \tl_set:Ne \l_@@_sp_a_tl
+              { \exp_after:wN \@@_sp_divide:nnn \l_@@_sp_a_tl }
+            \tl_set:Ne \l_@@_sp_b_tl
+              { \exp_after:wN \@@_sp_divide:nnn \l_@@_sp_b_tl }
+          }
+      }
+  }
+\cs_new:Npn \@@_sp_horner:nn #1#2
+  { \@@_q_add:nn {#1} { \@@_q_mul:nn {#2} { \l_@@_sp_root_tl } } }
+\prg_new_conditional:Npnn \@@_sp_if_root:nnn #1#2#3 { p }
+  {
+    \@@_q_if_zero:nTF
+      { \@@_sp_horner:nn {#1} { \@@_sp_horner:nn {#2} {#3} } }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_new:Npn \@@_sp_divide:nnn #1#2#3
+  { { \@@_sp_horner:nn {#2} {#3} } {#3} { {0}{1} } }
+\cs_new_protected:Npn \@@_sp_over_number:
+  {
+    \tl_set:Ne \l_@@_sp_b_tl { \tl_item:Nn \l_@@_sp_b_tl { 1 } }
+    \tl_set:Ne \l_@@_sp_t_tl
+      {
+        \use:e
+          {
+            \exp_not:N \@@_sp_text:nnn
+              \tl_map_function:NN \l_@@_sp_a_tl \@@_sp_part:n
+          }
+      }
+  }
+\cs_new:Npn \@@_sp_part:n #1
+  { { \@@_q_div:nn {#1} { \l_@@_sp_b_tl } } }
+% The product of the denominators over the greatest common divisor.
+\cs_new_protected:Npn \@@_sp_whole:
+  {
+    \tl_set:Nn \l_@@_sp_t_tl { {0}{1} }
+    \tl_map_inline:Nn \l_@@_sp_a_tl { \@@_sp_common:nn ##1 }
+    \tl_map_inline:Nn \l_@@_sp_b_tl { \@@_sp_common:nn ##1 }
+    \int_compare:nNnT { \@@_sp_lead: } < { 0 }
+      { \tl_set:Ne \l_@@_sp_t_tl { \@@_q_neg:n { \l_@@_sp_t_tl } } }
+    \tl_set_eq:NN \l_@@_sp_root_tl \l_@@_sp_b_tl
+    \tl_set_eq:NN \l_@@_sp_b_tl \l_@@_sp_t_tl
+    \tl_set:Ne \l_@@_sp_t_tl
+      {
+        \@@_sp_wrap:e
+          {
+            \use:e
+              {
+                \exp_not:N \@@_sp_text:nnn
+                  \tl_map_function:NN \l_@@_sp_a_tl \@@_sp_part:n
+              }
+          }
+        / (
+        \use:e
+          {
+            \exp_not:N \@@_sp_text:nnn
+              \tl_map_function:NN \l_@@_sp_root_tl \@@_sp_part:n
+          }
+        )
+      }
+    \str_if_eq:eeT { \str_range:Nnn \l_@@_sp_t_tl { 1 } { 2 } } { 0/ }
+      { \tl_set:Nn \l_@@_sp_t_tl { 0 } }
+  }
+% The greatest number of which |t| and |#1/#2| are multiples.
+\cs_new_protected:Npn \@@_sp_common:nn #1#2
+  {
+    \tl_set:Ne \l_@@_sp_t_tl
+      { \exp_after:wN \@@_sp_common:nnnn \l_@@_sp_t_tl {#1} {#2} }
+  }
+\cs_new:Npn \@@_sp_common:nnnn #1#2#3#4
+  {
+    \exp_args:Nee \tc_rat_norm:nn
+      {
+        \exp_args:Nee \tc_bigint_gcd:nn
+          { \tc_bigint_abs:e { \tc_bigint_mul:nn {#1} {#4} } }
+          { \tc_bigint_abs:e { \tc_bigint_mul:nn {#3} {#2} } }
+      }
+      { \tc_bigint_mul:nn {#2} {#4} }
+  }
+\cs_generate_variant:Nn \tc_bigint_abs:n { e }
+\cs_new:Npn \@@_sp_lead:
+  {
+    \@@_q_if_zero:nTF { \tl_item:Nn \l_@@_sp_b_tl { 3 } }
+      { \@@_q_sign:n { \tl_item:Nn \l_@@_sp_b_tl { 2 } } }
+      { \@@_q_sign:n { \tl_item:Nn \l_@@_sp_b_tl { 3 } } }
+  }
+\cs_new:Npn \@@_sp_wrap:n #1
+  {
+    \int_compare:nNnTF { \str_count:n {#1} }
+      = { \str_count_ignore_spaces:n {#1} } {#1} { (#1) }
+  }
+\cs_generate_variant:Nn \@@_sp_wrap:n { e }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

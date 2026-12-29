@@ -117,7 +117,7 @@ example = "{x, y}"
 
 [keys.param]
 type    = "text"
-meaning = "Tên tham số"
+meaning = "Tên tham số, một chữ cái"
 owner   = "fastlinalg"
 example = "m"
 
@@ -131,18 +131,18 @@ example = "{1, 2; 3, 4}"
 type    = "choice"
 meaning = "Phép toán cần thực hiện"
 owner   = "tccore"
-choices = ["add", "sub", "mul", "smul", "power", "transpose", "inv", "fact", "perm", "comb", "comb-rep", "multinomial", "derangement", "stirling2", "catalan", "union", "inter", "diff", "comp", "symdiff", "cartesian", "powerset", "between", "eval", "relation", "simplify", "negate", "cnf", "dnf", "equiv", "tautology", "limit", "deriv", "tangent", "normal", "taylor", "concavity", "area", "arc-length", "centroid", "surface-area", "solid", "riemann", "optimum", "kinematics", "accumulation", "filter", "slice", "sort", "map", "linear", "center", "standardize", "min-max", "trim", "trim-outliers", "top", "merge", "append", "expand", "round", "concat", "pick", "complement", "line-graph", "subgraph", "remove", "contract", "subdivide", "closure", "dual"]
+choices = ["add", "sub", "mul", "dot", "smul", "power", "transpose", "inv", "fact", "perm", "comb", "comb-rep", "multinomial", "derangement", "stirling2", "catalan", "union", "inter", "diff", "comp", "symdiff", "cartesian", "powerset", "between", "eval", "relation", "simplify", "negate", "cnf", "dnf", "equiv", "tautology", "limit", "deriv", "tangent", "normal", "taylor", "concavity", "area", "arc-length", "centroid", "surface-area", "solid", "riemann", "optimum", "kinematics", "accumulation", "filter", "slice", "sort", "map", "linear", "center", "standardize", "min-max", "trim", "trim-outliers", "top", "merge", "append", "expand", "round", "concat", "pick", "complement", "line-graph", "subgraph", "remove", "contract", "subdivide", "closure", "dual"]
 example = "add"
 
 [keys.left]
-type    = "ref"
-meaning = "Đối tượng bên trái trong phép toán hai ngôi, các đỉnh ở phía trái"
+type    = "text"
+meaning = "Ma trận bên trái: tên đã khai hoặc viết thẳng; các đỉnh ở phía trái"
 owner   = "fastlinalg"
 example = "m1"
 
 [keys.right]
-type    = "ref"
-meaning = "Đối tượng bên phải trong phép toán hai ngôi, các đỉnh ở phía phải"
+type    = "text"
+meaning = "Ma trận bên phải: tên đã khai hoặc viết thẳng; các đỉnh ở phía phải"
 owner   = "fastlinalg"
 example = "m2"
 
@@ -170,9 +170,15 @@ meaning = "Danh sách điểm cần kiểm tra"
 owner   = "fastlinalg"
 example = "{(1,1), (5,5)}"
 
+[keys.test-points]
+type    = "text"
+meaning = "Các điểm thử xem có thuộc miền hay không: tên điểm hoặc tọa độ"
+owner   = "fastlinalg"
+example = "{(1,1), (5,5)}"
+
 [keys.region]
-type    = "ref"
-meaning = "Mã đối tượng miền nghiệm Region"
+type    = "text"
+meaning = "Miền nghiệm: tên đã khai hoặc các bất phương trình"
 owner   = "fastlinalg"
 example = "r1"
 
@@ -192,6 +198,37 @@ default = "real"
 choices = ["real", "integer"]
 example = "real"
 
+[keys.integer]
+type    = "bool"
+meaning = "Chỉ xét các điểm có tọa độ nguyên"
+owner   = "fastlinalg"
+example = "true"
+
+[keys.outside]
+type    = "choice"
+meaning = "Cách đánh dấu phần ngoài miền nghiệm"
+owner   = "fastlinalg"
+choices = ["none", "hatch", "band", "fill"]
+example = "hatch"
+
+[keys.line-labels]
+type    = "text"
+meaning = "Tên các đường thẳng: true cho d1, d2, …; eq cho phương trình; hoặc danh sách"
+owner   = "fastlinalg"
+example = "eq"
+
+[keys.levels]
+type    = "text"
+meaning = "Các đường mức: max, min, các số, hoặc none"
+owner   = "fastlinalg"
+example = "{max, 6, 12}"
+
+[keys.overlay]
+type    = "bool"
+meaning = "Trong lớp beamer, mỗi bất phương trình hiện ở một trang"
+owner   = "fastlinalg"
+example = "true"
+
 [keys.window]
 type    = "list<real>"
 meaning = "Khung cửa sổ vẽ {xmin, xmax, ymin, ymax}"
@@ -204,9 +241,15 @@ meaning = "Danh sách giá trị tham số khi vẽ họ đường"
 owner   = "fastlinalg"
 example = "{-1, 0, 1}"
 
-[keys.step]
+[keys.param-values]
+type    = "list<rat>"
+meaning = "Các giá trị của tham số khi vẽ họ đường thẳng"
+owner   = "fastlinalg"
+example = "{-1, 0, 1}"
+
+[keys.draw-step]
 type    = "int"
-meaning = "Số bước hiển thị khi vẽ từng bất phương trình"
+meaning = "Chỉ vẽ chừng ấy bất phương trình đầu tiên"
 owner   = "fastlinalg"
 example = "2"
 
@@ -1025,18 +1068,6 @@ type    = "real"
 meaning = "Bán kính đường tròn hoặc mặt cầu"
 owner   = "fastgeo"
 example = "5"
-
-[keys.show-projections]
-type    = "bool"
-meaning = "Vẽ nét đứt chiếu đỉnh xuống trục tọa độ"
-owner   = "fastlinalg"
-example = "true"
-
-[keys.beamer]
-type    = "bool"
-meaning = "Bọc từng bước vẽ trong overlay beamer (only<k>)"
-owner   = "fastlinalg"
-example = "true"
 
 [keys.object]
 type    = "obj"

@@ -1,0 +1,497 @@
+% \iffalse meta-comment
+% Part of fastlinalg. Typeset through fastlinalg.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Lines and regions in a window}
+%
+% The parts that the drawings of this package share: the window, the lines with
+% their names, the region and what is outside of it. A line is
+% |{a}{b}{c}{sign}| with exact numbers. The names of the unknowns are in
+% |\l_@@_ln_names_seq|.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Lines and regions in a window}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastlinalg>
+\clist_map_inline:nn
+  { xa , xb , ya , yb , a , b , c , t , ta , tb , now , last , x , y , gap , n }
+  { \fp_new:c { l_@@_fr_ #1 _fp } }
+\seq_new:N \l_@@_fr_lines_seq
+\seq_new:N \l_@@_fr_rows_seq
+\seq_new:N \l_@@_fr_poly_seq
+\seq_new:N \l_@@_fr_old_seq
+\seq_new:N \l_@@_fr_show_seq
+\seq_new:N \l_@@_fr_label_seq
+\tl_new:N \l_@@_fr_tl
+\tl_new:N \l_@@_fr_path_tl
+\tl_new:N \l_@@_fr_text_tl
+\tl_new:N \l_@@_fr_outside_tl
+\tl_new:N \l_@@_fr_labels_tl
+\tl_new:N \l_@@_fr_role_tl
+\int_new:N \l_@@_fr_int
+\bool_new:N \l_@@_fr_ok_bool
+\bool_new:N \l_@@_fr_steps_bool
+\cs_generate_variant:Nn \seq_set_from_clist:Nn { NV , Ne }
+\cs_generate_variant:Nn \tc_draw_label:nnnn { neVe }
+\cs_new:Npn \@@_fr_fp:n #1 { \exp_args:Ne \@@_fr_quotient:n {#1} }
+\cs_new:Npn \@@_fr_quotient:n #1 { \fp_eval:n { \@@_fr_quotient:nn #1 } }
+\cs_new:Npn \@@_fr_quotient:nn #1#2 { (#1) / (#2) }
+\cs_new:Npn \@@_fr_place:nn #1#2 { ( \@@_fr_fp:n {#1} , \@@_fr_fp:n {#2} ) }
+%% Keys
+% The parts that |show| names must be in the list |#1|.
+\cs_new_protected:Npn \@@_fr_show:n #1
+  {
+    \tc_key_get:nN { show } \l_@@_fr_tl
+    \seq_set_from_clist:NV \l_@@_fr_show_seq \l_@@_fr_tl
+    \seq_map_inline:Nn \l_@@_fr_show_seq
+      {
+        \clist_if_in:nnF { none , #1 } {##1}
+          {
+            \tc_object_fail:nnnne { tccore } { bad-choice } { show }
+              {##1} { \clist_use:nn { none , #1 } { , ~ } }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_fr_part:nT #1#2
+  { \seq_if_in:NnT \l_@@_fr_show_seq {#1} {#2} }
+\cs_new_protected:Npn \@@_fr_usual:nT #1#2
+  {
+    \seq_if_empty:NTF \l_@@_fr_show_seq {#2} { \@@_fr_part:nT {#1} {#2} }
+  }
+% The names of the lines: |true| for |d1|, |d2|, the word |eq| for the
+% equations, or a list.
+\cs_new_protected:Npn \@@_fr_labels:
+  {
+    \tc_key_get:nN { line-labels } \l_@@_fr_labels_tl
+    \str_if_eq:VnT \l_@@_fr_labels_tl { false }
+      { \tl_set:Nn \l_@@_fr_labels_tl { none } }
+    \tl_if_empty:NT \l_@@_fr_labels_tl
+      { \tl_set:Nn \l_@@_fr_labels_tl { none } }
+    \seq_set_from_clist:NV \l_@@_fr_label_seq \l_@@_fr_labels_tl
+  }
+\cs_new_protected:Npn \@@_fr_name:nnnnn #1#2#3#4#5
+  {
+    \str_case:VnF \l_@@_fr_labels_tl
+      {
+        { none } { \tl_clear:N \l_@@_fr_text_tl }
+        { true } { \tl_set:Nn \l_@@_fr_text_tl { $ d \sb {#5} $ } }
+        { eq } { \@@_fr_equation:nnn {#1} {#2} {#3} }
+      }
+      {
+        \tl_set:Ne \l_@@_fr_text_tl
+          { \seq_item:Nn \l_@@_fr_label_seq {#5} }
+      }
+  }
+\cs_new_protected:Npn \@@_fr_equation:nnn #1#2#3
+  {
+    \@@_rg_side:nn {#1} {#2}
+    \tl_put_right:Ne \l_@@_rg_text_tl { ~ = ~ \@@_q_text:n {#3} }
+    \exp_args:NV \tc_math_text:nN \l_@@_rg_text_tl \l_@@_fr_text_tl
+    \tl_set:Ne \l_@@_fr_text_tl { $ \exp_not:V \l_@@_fr_text_tl $ }
+  }
+%% Window
+\cs_new_protected:Npn \@@_fr_fit_clear:
+  {
+    \clist_map_inline:nn { xa , ya }
+      { \fp_set:cn { l_@@_fr_ ##1 _fp } { inf } }
+    \clist_map_inline:nn { xb , yb }
+      { \fp_set:cn { l_@@_fr_ ##1 _fp } { -inf } }
+  }
+\cs_new_protected:Npn \@@_fr_fit:nn #1#2
+  {
+    \fp_set:Nn \l_@@_fr_x_fp { \@@_fr_fp:n {#1} }
+    \fp_set:Nn \l_@@_fr_y_fp { \@@_fr_fp:n {#2} }
+    \fp_set:Nn \l_@@_fr_xa_fp { min ( \l_@@_fr_xa_fp , \l_@@_fr_x_fp ) }
+    \fp_set:Nn \l_@@_fr_xb_fp { max ( \l_@@_fr_xb_fp , \l_@@_fr_x_fp ) }
+    \fp_set:Nn \l_@@_fr_ya_fp { min ( \l_@@_fr_ya_fp , \l_@@_fr_y_fp ) }
+    \fp_set:Nn \l_@@_fr_yb_fp { max ( \l_@@_fr_yb_fp , \l_@@_fr_y_fp ) }
+  }
+% The points where a line meets the axes.
+\cs_new_protected:Npn \@@_fr_fit_line:nnnn #1#2#3#4
+  {
+    \@@_q_if_zero:nF {#1}
+      { \@@_fr_fit:nn { \@@_q_div:nn {#3} {#1} } { {0}{1} } }
+    \@@_q_if_zero:nF {#2}
+      { \@@_fr_fit:nn { {0}{1} } { \@@_q_div:nn {#3} {#2} } }
+  }
+\cs_new_protected:Npn \@@_fr_window:
+  {
+    \tc_key_get:nN { window } \l_@@_fr_tl
+    \tl_if_empty:NF \l_@@_fr_tl
+      {
+        \seq_set_from_clist:NV \l_@@_fr_old_seq \l_@@_fr_tl
+        \int_zero:N \l_@@_fr_int
+        \clist_map_inline:nn { xa , xb , ya , yb }
+          {
+            \int_incr:N \l_@@_fr_int
+            \fp_set:ce { l_@@_fr_ ##1 _fp }
+              { \seq_item:Nn \l_@@_fr_old_seq \l_@@_fr_int }
+          }
+      }
+    \tc_draw_begin:e
+      {
+        \fp_use:N \l_@@_fr_xa_fp , \fp_use:N \l_@@_fr_xb_fp ,
+        \fp_use:N \l_@@_fr_ya_fp , \fp_use:N \l_@@_fr_yb_fp
+      }
+    \fp_set:Nn \l_@@_fr_gap_fp
+      {
+        max ( \l_@@_fr_xb_fp - \l_@@_fr_xa_fp ,
+          \l_@@_fr_yb_fp - \l_@@_fr_ya_fp ) / 24
+      }
+  }
+\cs_generate_variant:Nn \fp_set:Nn { ce }
+%% Lines
+% A border that does not belong to the region is dashed.
+\cs_new_protected:Npn \@@_fr_line:nnnnn #1#2#3#4#5
+  {
+    \tl_set:Ne \l_@@_fr_tl
+      {
+        \@@_fr_fp:n {#1} , \@@_fr_fp:n {#2} , \@@_fr_fp:n {#3}
+      }
+    \str_case:nnF {#4}
+      {
+        { < } { \tc_draw_line:nV { plot.asymptote } \l_@@_fr_tl }
+        { > } { \tc_draw_line:nV { plot.asymptote } \l_@@_fr_tl }
+        { = } { \tc_draw_line:nV { line } \l_@@_fr_tl }
+      }
+      { \tc_draw_line:nV { curve } \l_@@_fr_tl }
+    \@@_fr_name:nnnnn {#1} {#2} {#3} {#4} {#5}
+    \tl_if_empty:NF \l_@@_fr_text_tl { \@@_fr_line_name:nnn {#1} {#2} {#3} }
+  }
+\cs_generate_variant:Nn \tc_draw_line:nn { nV }
+% The part of the line in the window: from the point |x|, |y| along
+% |-b|, |a|, between |ta| and |tb|.
+\cs_new_protected:Npn \@@_fr_chord:nnn #1#2#3
+  {
+    \fp_set:Nn \l_@@_fr_a_fp { \@@_fr_fp:n {#1} }
+    \fp_set:Nn \l_@@_fr_b_fp { \@@_fr_fp:n {#2} }
+    \fp_set:Nn \l_@@_fr_n_fp
+      { sqrt ( \l_@@_fr_a_fp * \l_@@_fr_a_fp + \l_@@_fr_b_fp * \l_@@_fr_b_fp ) }
+    \fp_set:Nn \l_@@_fr_c_fp { \@@_fr_fp:n {#3} / \l_@@_fr_n_fp }
+    \fp_set:Nn \l_@@_fr_a_fp { \l_@@_fr_a_fp / \l_@@_fr_n_fp }
+    \fp_set:Nn \l_@@_fr_b_fp { \l_@@_fr_b_fp / \l_@@_fr_n_fp }
+    \fp_set:Nn \l_@@_fr_x_fp { \l_@@_fr_a_fp * \l_@@_fr_c_fp }
+    \fp_set:Nn \l_@@_fr_y_fp { \l_@@_fr_b_fp * \l_@@_fr_c_fp }
+    \fp_set:Nn \l_@@_fr_ta_fp { -inf }
+    \fp_set:Nn \l_@@_fr_tb_fp { inf }
+    \bool_set_true:N \l_@@_fr_ok_bool
+    \@@_fr_limit:nnnn { \l_@@_fr_x_fp } { - \l_@@_fr_b_fp }
+      { \l_@@_fr_xa_fp } { \l_@@_fr_xb_fp }
+    \@@_fr_limit:nnnn { \l_@@_fr_y_fp } { \l_@@_fr_a_fp }
+      { \l_@@_fr_ya_fp } { \l_@@_fr_yb_fp }
+    \fp_compare:nNnF \l_@@_fr_ta_fp < \l_@@_fr_tb_fp
+      { \bool_set_false:N \l_@@_fr_ok_bool }
+  }
+\cs_new_protected:Npn \@@_fr_limit:nnnn #1#2#3#4
+  {
+    \fp_compare:nNnTF { abs ( #2 ) } < { 0.000001 }
+      {
+        \bool_lazy_or:nnT
+          { \fp_compare_p:nNn {#1} < {#3} } { \fp_compare_p:nNn {#1} > {#4} }
+          { \bool_set_false:N \l_@@_fr_ok_bool }
+      }
+      {
+        \fp_set:Nn \l_@@_fr_now_fp { ( #3 - (#1) ) / ( #2 ) }
+        \fp_set:Nn \l_@@_fr_last_fp { ( #4 - (#1) ) / ( #2 ) }
+        \fp_set:Nn \l_@@_fr_ta_fp
+          {
+            max ( \l_@@_fr_ta_fp ,
+              min ( \l_@@_fr_now_fp , \l_@@_fr_last_fp ) )
+          }
+        \fp_set:Nn \l_@@_fr_tb_fp
+          {
+            min ( \l_@@_fr_tb_fp ,
+              max ( \l_@@_fr_now_fp , \l_@@_fr_last_fp ) )
+          }
+      }
+  }
+\cs_new:Npn \@@_fr_along:n #1
+  {
+    ( \fp_eval:n { \l_@@_fr_x_fp - ( #1 ) * \l_@@_fr_b_fp } ,
+      \fp_eval:n { \l_@@_fr_y_fp + ( #1 ) * \l_@@_fr_a_fp } )
+  }
+% The name stands beside the end that is higher, or on the right.
+\cs_new_protected:Npn \@@_fr_line_name:nnn #1#2#3
+  {
+    \@@_fr_chord:nnn {#1} {#2} {#3}
+    \bool_if:NT \l_@@_fr_ok_bool
+      {
+        \bool_lazy_or:nnTF
+          { \fp_compare_p:nNn \l_@@_fr_a_fp > { 0.000001 } }
+          {
+            \fp_compare_p:nNn { abs ( \l_@@_fr_a_fp ) } < { 0.000001 }
+            && \fp_compare_p:nNn \l_@@_fr_b_fp < { 0 }
+          }
+          { \fp_set:Nn \l_@@_fr_t_fp { \l_@@_fr_tb_fp - \l_@@_fr_gap_fp } }
+          { \fp_set:Nn \l_@@_fr_t_fp { \l_@@_fr_ta_fp + \l_@@_fr_gap_fp } }
+        \tl_set:Ne \l_@@_fr_tl
+          {
+            \fp_compare:nNnTF { abs ( \l_@@_fr_a_fp ) } < { 0.000001 }
+              { anchor=south~east }
+              {
+                \fp_compare:nNnTF { \l_@@_fr_a_fp * \l_@@_fr_b_fp }
+                  > { 0.000001 }
+                  { anchor=south~west } { anchor=north~west }
+              }
+          }
+        \tc_draw_label:neVV { label } { \@@_fr_along:n \l_@@_fr_t_fp }
+          \l_@@_fr_tl \l_@@_fr_text_tl
+      }
+  }
+%% The region
+\cs_new_protected:Npn \@@_fr_box:
+  {
+    \seq_clear:N \l_@@_fr_poly_seq
+    \clist_map_inline:nn { a.a , b.a , b.b , a.b }
+      { \@@_fr_corner:w ##1 \s_stop }
+  }
+\cs_new_protected:Npn \@@_fr_corner:w #1.#2 \s_stop
+  {
+    \seq_put_right:Ne \l_@@_fr_poly_seq
+      {
+        { \fp_use:c { l_@@_fr_x #1 _fp } } { \fp_use:c { l_@@_fr_y #2 _fp } }
+      }
+  }
+% Cuts the polygon by a border. It keeps the side of the region if |#5| is
+% 1, and the other side if |#5| is -1.
+\cs_new_protected:Npn \@@_fr_cut:nnnnn #1#2#3#4#5
+  {
+    \fp_set:Nn \l_@@_fr_a_fp { #5 * \@@_fr_fp:n {#1} }
+    \fp_set:Nn \l_@@_fr_b_fp { #5 * \@@_fr_fp:n {#2} }
+    \fp_set:Nn \l_@@_fr_c_fp { #5 * \@@_fr_fp:n {#3} }
+    \seq_set_eq:NN \l_@@_fr_old_seq \l_@@_fr_poly_seq
+    \seq_clear:N \l_@@_fr_poly_seq
+    \seq_if_empty:NF \l_@@_fr_old_seq
+      {
+        \exp_last_unbraced:Ne \@@_fr_cut_from:nn
+          { \seq_item:Nn \l_@@_fr_old_seq { -1 } }
+        \seq_map_inline:Nn \l_@@_fr_old_seq { \@@_fr_cut_to:nn ##1 }
+      }
+  }
+\cs_new:Npn \@@_fr_over:nn #1#2
+  { \l_@@_fr_a_fp * (#1) + \l_@@_fr_b_fp * (#2) - \l_@@_fr_c_fp }
+\cs_new_protected:Npn \@@_fr_cut_from:nn #1#2
+  {
+    \fp_set:Nn \l_@@_fr_x_fp {#1}
+    \fp_set:Nn \l_@@_fr_y_fp {#2}
+    \fp_set:Nn \l_@@_fr_last_fp { \@@_fr_over:nn {#1} {#2} }
+  }
+\cs_new_protected:Npn \@@_fr_cut_to:nn #1#2
+  {
+    \fp_set:Nn \l_@@_fr_now_fp { \@@_fr_over:nn {#1} {#2} }
+    \fp_compare:nNnT { \l_@@_fr_now_fp * \l_@@_fr_last_fp } < { 0 }
+      {
+        \fp_set:Nn \l_@@_fr_t_fp
+          { \l_@@_fr_last_fp / ( \l_@@_fr_last_fp - \l_@@_fr_now_fp ) }
+        \seq_put_right:Ne \l_@@_fr_poly_seq
+          {
+            { \@@_fr_between:nn \l_@@_fr_x_fp {#1} }
+            { \@@_fr_between:nn \l_@@_fr_y_fp {#2} }
+          }
+      }
+    \fp_compare:nNnF \l_@@_fr_now_fp > { 0 }
+      { \seq_put_right:Nn \l_@@_fr_poly_seq { {#1} {#2} } }
+    \@@_fr_cut_from:nn {#1} {#2}
+  }
+\cs_new:Npn \@@_fr_between:nn #1#2
+  { \fp_eval:n { #1 + \l_@@_fr_t_fp * ( (#2) - #1 ) } }
+\cs_new_protected:Npn \@@_fr_paint:
+  {
+    \int_compare:nNnT { \seq_count:N \l_@@_fr_poly_seq } > { 2 }
+      {
+        \tl_clear:N \l_@@_fr_path_tl
+        \seq_map_inline:Nn \l_@@_fr_poly_seq { \@@_fr_paint:nn ##1 }
+        \tc_draw_polygon:ne { plot.region } { \l_@@_fr_path_tl }
+      }
+  }
+\cs_new_protected:Npn \@@_fr_paint:nn #1#2
+  { \tl_put_right:Nn \l_@@_fr_path_tl { ( #1 , #2 ) ; } }
+% The region without an outline: the edges of the window are no borders.
+\cs_new_protected:Npn \@@_fr_inside:
+  {
+    \@@_fr_box:
+    \seq_map_inline:Nn \l_@@_fr_rows_seq { \@@_fr_cut:nnnnn ##1 { 1 } }
+    \@@_fr_paint:
+  }
+% A region with an end has the outline of its corners.
+\cs_new_protected:Npn \@@_fr_region:nN #1#2
+  {
+    \bool_lazy_and:nnTF
+      { \str_if_eq_p:nn {#1} { bounded } }
+      { \int_compare_p:nNn { \seq_count:N #2 } > { 2 } }
+      {
+        \tl_clear:N \l_@@_fr_path_tl
+        \seq_map_inline:Nn #2
+          {
+            \tl_put_right:Ne \l_@@_fr_path_tl
+              { \tl_if_empty:NF \l_@@_fr_path_tl { ; } \@@_fr_place:nn ##1 }
+          }
+        \tc_draw_polygon:ne { region } { \l_@@_fr_path_tl }
+      }
+      { \str_if_eq:nnT {#1} { unbounded } { \@@_fr_inside: } }
+  }
+\cs_generate_variant:Nn \@@_fr_region:nN { V }
+%% Outside of the region
+\cs_new_protected:Npn \@@_fr_outside:
+  {
+    \str_case:Vn \l_@@_fr_outside_tl
+      {
+        { fill } { \@@_fr_fill: }
+        { hatch } { \@@_fr_hatch: }
+        { band }
+          { \seq_map_inline:Nn \l_@@_fr_rows_seq { \@@_fr_band:nnnn ##1 } }
+      }
+  }
+% What a border cuts off from the rest is one part.
+\cs_new_protected:Npn \@@_fr_fill:
+  {
+    \int_step_inline:nn { \seq_count:N \l_@@_fr_rows_seq }
+      {
+        \@@_fr_box:
+        \int_zero:N \l_@@_fr_int
+        \seq_map_inline:Nn \l_@@_fr_rows_seq
+          {
+            \int_incr:N \l_@@_fr_int
+            \int_compare:nNnT \l_@@_fr_int < {##1}
+              { \@@_fr_cut:nnnnn ####1 { 1 } }
+            \int_compare:nNnT \l_@@_fr_int = {##1}
+              { \@@_fr_cut:nnnnn ####1 { -1 } }
+          }
+        \@@_fr_paint:
+      }
+  }
+% Rising lines, without the part in the region.
+\cs_new_protected:Npn \@@_fr_hatch:
+  {
+    \fp_set:Nn \l_@@_fr_n_fp
+      { \l_@@_fr_ya_fp - \l_@@_fr_xb_fp + \l_@@_fr_gap_fp / 2 }
+    \fp_while_do:nNnn \l_@@_fr_n_fp < { \l_@@_fr_yb_fp - \l_@@_fr_xa_fp }
+      {
+        \fp_set:Nn \l_@@_fr_ta_fp
+          { max ( \l_@@_fr_xa_fp , \l_@@_fr_ya_fp - \l_@@_fr_n_fp ) }
+        \fp_set:Nn \l_@@_fr_tb_fp
+          { min ( \l_@@_fr_xb_fp , \l_@@_fr_yb_fp - \l_@@_fr_n_fp ) }
+        \fp_set_eq:NN \l_@@_fr_x_fp \l_@@_fr_ta_fp
+        \fp_set_eq:NN \l_@@_fr_y_fp \l_@@_fr_tb_fp
+        \seq_map_inline:Nn \l_@@_fr_rows_seq { \@@_fr_hatch:nnnn ##1 }
+        \fp_compare:nNnTF \l_@@_fr_x_fp < \l_@@_fr_y_fp
+          {
+            \@@_fr_stroke:NN \l_@@_fr_ta_fp \l_@@_fr_x_fp
+            \@@_fr_stroke:NN \l_@@_fr_y_fp \l_@@_fr_tb_fp
+          }
+          { \@@_fr_stroke:NN \l_@@_fr_ta_fp \l_@@_fr_tb_fp }
+        \fp_add:Nn \l_@@_fr_n_fp { \l_@@_fr_gap_fp }
+      }
+  }
+% The part $x<t<y$ of the line $(t,t+n)$ in one half plane.
+\cs_new_protected:Npn \@@_fr_hatch:nnnn #1#2#3#4
+  {
+    \fp_set:Nn \l_@@_fr_a_fp { \@@_fr_fp:n {#1} + \@@_fr_fp:n {#2} }
+    \fp_set:Nn \l_@@_fr_c_fp
+      { \@@_fr_fp:n {#3} - \@@_fr_fp:n {#2} * \l_@@_fr_n_fp }
+    \fp_compare:nNnTF { abs ( \l_@@_fr_a_fp ) } < { 0.000001 }
+      {
+        \fp_compare:nNnT \l_@@_fr_c_fp < { 0 }
+          { \fp_set_eq:NN \l_@@_fr_y_fp \l_@@_fr_x_fp }
+      }
+      {
+        \fp_set:Nn \l_@@_fr_t_fp { \l_@@_fr_c_fp / \l_@@_fr_a_fp }
+        \fp_compare:nNnTF \l_@@_fr_a_fp > { 0 }
+          {
+            \fp_set:Nn \l_@@_fr_y_fp { min ( \l_@@_fr_y_fp , \l_@@_fr_t_fp ) }
+          }
+          {
+            \fp_set:Nn \l_@@_fr_x_fp { max ( \l_@@_fr_x_fp , \l_@@_fr_t_fp ) }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_fr_stroke:NN #1#2
+  {
+    \fp_compare:nNnT { #2 - #1 } > { \l_@@_fr_gap_fp / 20 }
+      {
+        \tc_draw_segment:nee { grid }
+          { ( \fp_use:N #1 , \fp_eval:n { #1 + \l_@@_fr_n_fp } ) }
+          { ( \fp_use:N #2 , \fp_eval:n { #2 + \l_@@_fr_n_fp } ) }
+      }
+  }
+% Short strokes along a border, on the side that does not count.
+\cs_new_protected:Npn \@@_fr_band:nnnn #1#2#3#4
+  {
+    \bool_lazy_and:nnF { \@@_q_if_zero_p:n {#1} } { \@@_q_if_zero_p:n {#2} }
+      {
+        \@@_fr_chord:nnn {#1} {#2} {#3}
+        \bool_if:NT \l_@@_fr_ok_bool
+          {
+            \fp_set:Nn \l_@@_fr_t_fp { \l_@@_fr_ta_fp + \l_@@_fr_gap_fp / 2 }
+            \fp_while_do:nNnn \l_@@_fr_t_fp < \l_@@_fr_tb_fp
+              {
+                \tc_draw_segment:nee { grid } { \@@_fr_along:n \l_@@_fr_t_fp }
+                  { \@@_fr_beside: }
+                \fp_add:Nn \l_@@_fr_t_fp { \l_@@_fr_gap_fp / 2 }
+              }
+          }
+      }
+  }
+\cs_new:Npn \@@_fr_beside:
+  {
+    (
+      \fp_eval:n
+        {
+          \l_@@_fr_x_fp - ( \l_@@_fr_t_fp - \l_@@_fr_gap_fp / 2 )
+          * \l_@@_fr_b_fp + \l_@@_fr_gap_fp * \l_@@_fr_a_fp / 2
+        } ,
+      \fp_eval:n
+        {
+          \l_@@_fr_y_fp + ( \l_@@_fr_t_fp - \l_@@_fr_gap_fp / 2 )
+          * \l_@@_fr_a_fp + \l_@@_fr_gap_fp * \l_@@_fr_b_fp / 2
+        }
+    )
+  }
+%% Points
+% The text of a point: its name, its coordinates, or both.
+\cs_new:Npn \@@_fr_math:nn #1#2
+  {
+    ( \exp_args:Ne \tc_tree_math:n { {n} #1 } , \exp_not:N \;
+      \exp_args:Ne \tc_tree_math:n { {n} #2 } )
+  }
+\cs_new_protected:Npn \@@_fr_point:nnnn #1#2#3#4
+  {
+    \tc_draw_point:nee {#1} { \@@_fr_place:nn {#2} {#3} } { \exp_not:n {#4} }
+  }
+\cs_generate_variant:Nn \tc_draw_point:nnn { nee }
+\cs_generate_variant:Nn \@@_fr_point:nnnn { nnnV , nnne }
+\cs_new_protected:Npn \@@_fr_shadow:nn #1#2
+  {
+    \@@_q_if_zero:nF {#1}
+      {
+        \tc_draw_segment:nee { grid } { \@@_fr_place:nn {#1} {#2} }
+          { \@@_fr_place:nn {#1} { {0}{1} } }
+      }
+    \@@_q_if_zero:nF {#2}
+      {
+        \tc_draw_segment:nee { grid } { \@@_fr_place:nn {#1} {#2} }
+          { \@@_fr_place:nn { {0}{1} } {#2} }
+      }
+  }
+\cs_new_protected:Npn \@@_fr_crossings:nnnn #1#2#3#4
+  {
+    \@@_q_if_zero:nF {#1}
+      {
+        \@@_fr_point:nnnn { point } { \@@_q_div:nn {#3} {#1} } { {0}{1} } { }
+      }
+    \@@_q_if_zero:nF {#2}
+      {
+        \@@_fr_point:nnnn { point } { {0}{1} } { \@@_q_div:nn {#3} {#2} } { }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

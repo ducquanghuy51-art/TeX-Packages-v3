@@ -2,45 +2,76 @@ name      = "fastlinalg"
 prefix    = "LP"
 meaning   = "Đại số tuyến tính và quy hoạch tuyến tính chính xác"
 draw      = true
+shared    = ["linear", "grid", "plane"]
+shared-draw = ["frame"]
 tolerance = 1e-9
 
 [objects.System]
 module  = "system"
-meaning = "Hệ phương trình tuyến tính (có thể chứa một tham số)"
-input   = ["eq!", "vars", "param"]
-solve   = { keys = ["method"], fields = { status = "text", rank = "int", rank-augmented = "int", det = "rat", solution = "list<rat>", cramer-dets = "list<rat>", inverse = "list<list<rat>>", free-vars = "list<text>", general-solution = "list<expr>", det-polys = "list<expr>", generic-status = "text", cases = "list<surd>" } }
-draw    = { keys = ["values", "window"], reads = ["eq", "vars", "param"] }
+meaning = "Hệ phương trình tuyến tính, có thể chứa một tham số"
+own     = ["param"]
+input   = ["eq!", "vars", "param", "method"]
+solve   = { keys = [], fields = { status = "text", rank = "int", rank-augmented = "int", det = "rat", solution = "list<rat>", cramer-dets = "list<rat>", inverse = "list<list<rat>>", free-vars = "list<text>", general-solution = "list<expr>", det-polys = "list<expr>", generic-status = "text", cases = "list<text>", steps = "text", casio-keys = "list<text>" } }
+draw    = { keys = ["param-values", "window", "line-labels"], reads = ["eq", "param"] }
 limits  = {}
 uses    = []
+order_example = { eq = "{x+y=3, x-y=1}", vars = "{x, y}" }
+
+[objects.System.choices]
+method = ["auto", "gauss", "cramer", "inverse"]
 
 [objects.Matrix]
 module  = "matrix"
 meaning = "Ma trận số hữu tỉ và các phép toán ma trận chính xác"
-input   = ["entries", "op", "left", "right", "scalar", "power"]
-solve   = { keys = [], fields = { rows = "int", cols = "int", entries = "list<list<rat>>", rank = "int", det = "rat", trace = "rat" } }
+by      = "op"
+input   = ["entries", "rows", "cols", "op", "left", "right", "scalar", "power"]
+solve   = { keys = [], fields = { rows = "int", cols = "int", entries = "list<list<rat>>", rank = "int", det = "rat", trace = "rat", value = "rat", steps = "text" } }
 limits  = {}
 uses    = []
+order_example = { entries = "{1, 2, 3, 4}", rows = "2" }
+
+[objects.Matrix.forms]
+entries = "entries ; rows, cols"
+sum = "op, left, right"
+power = "op, left, power"
+scale = "op, left, scalar"
+unary = "op, left"
+
+[objects.Matrix.choices]
+op = ["add", "sub", "mul", "dot", "smul", "power", "transpose", "inv"]
 
 [objects.Region]
 module  = "region"
-meaning = "Miền nghiệm trong mặt phẳng của hệ bất phương trình tuyến tính 2 ẩn"
-input   = ["ineq!", "vars", "points"]
-solve   = { keys = [], fields = { status = "text", vertex-count = "int", vertices = "list<point>", vertex-names = "list<text>", vertex-in = "list<bool>", area = "rat", lattice = "int", points-inside = "list<bool>" } }
-draw    = { keys = ["window", "step", "show", "show-projections", "beamer"], reads = ["ineq", "status", "vertices", "vertex-names", "vertex-in"] }
+meaning = "Miền nghiệm của hệ bất phương trình bậc nhất hai ẩn"
+input   = ["ineq!", "vars", "test-points"]
+solve   = { keys = [], fields = { status = "text", is-empty = "bool", is-bounded = "bool", vertex-count = "int", vertices = "list<point>", vertex-names = "list<text>", vertex-in = "list<bool>", area = "rat", lattice = "int", points-inside = "list<bool>", recession = "list<point>", steps = "text" } }
+draw    = { keys = ["window", "outside", "line-labels", "overlay", "draw-step"], reads = ["status"] }
 limits  = {}
 uses    = []
+order_example = { ineq = "{x>=0, y>=0, x+y<=4}", vars = "{x, y}" }
 
 [objects.Region.choices]
-show = ["region", "step", "lattice"]
+outside = ["none", "hatch", "band", "fill"]
 
 [objects.Objective]
 module  = "objective"
-meaning = "Hàm mục tiêu tuyến tính và bài toán tối ưu trên một Region"
-input   = ["expr!", "vars", "region!", "goal", "domain"]
-solve   = { keys = [], fields = { coeffs = "list<rat>", max-status = "text", max-value = "rat", max-point = "point", max-unique = "bool", min-status = "text", min-value = "rat", min-point = "point", min-unique = "bool", vertex-values = "list<rat>" } }
-draw    = { keys = ["window"], reads = ["region", "coeffs", "max-point", "min-point"] }
+meaning = "Giá trị lớn nhất, nhỏ nhất của biểu thức bậc nhất trên miền nghiệm"
+own     = ["region"]
+input   = ["expr", "region", "vars", "goal", "integer"]
+solve   = { keys = [], fields = { coeffs = "list<rat>", max-status = "text", max-value = "rat", max-point = "point", max-unique = "bool", min-status = "text", min-value = "rat", min-point = "point", min-unique = "bool", vertex-values = "list<rat>", steps = "text" } }
+draw    = { keys = ["view", "window", "levels", "outside", "line-labels"], reads = ["coeffs", "max-value", "min-value"] }
 limits  = {}
-uses    = ["region"]
+uses    = []
+order_example = { expr = "2x+3y", region = "{x>=0, y>=0, x+y<=4}" }
+
+[objects.Objective.forms]
+optimize = "expr, region ; vars, goal, integer"
+function = "expr ; vars"
+
+[objects.Objective.choices]
+goal = ["max", "min", "both"]
+outside = ["none", "hatch", "band", "fill"]
+view = ["graph", "table"]
 
 [objects.Reaction]
 module  = "reaction"

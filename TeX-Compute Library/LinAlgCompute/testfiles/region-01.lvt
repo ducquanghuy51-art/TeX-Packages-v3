@@ -1,4 +1,4 @@
-% T1: Region (empty, bounded, strict, unbounded, points, all 8 fields)
+% T1: Region; messages raised here: bad-input
 \input{regression-test.tex}
 \documentclass{article}
 \ExplSyntaxOn
@@ -6,50 +6,43 @@
 \msg_redirect_class:nn { warning } { info }
 \ExplSyntaxOff
 \usepackage{fastlinalg}
-\ExplSyntaxOn
-\tc_object_debug:n { on }
-\cs_new_protected:Npn \TestDump #1
-  {
-    \iow_log:e { #1.status=\LPVal{#1.status} }
-    \iow_log:e { #1.vertex-count=\LPVal{#1.vertex-count} }
-    \iow_log:e { #1.vertices=\LPVal{#1.vertices} }
-    \iow_log:e { #1.vertex-names=\LPVal{#1.vertex-names} }
-    \iow_log:e { #1.vertex-in=\LPVal{#1.vertex-in} }
-    \iow_log:e { #1.area=\LPVal{#1.area} }
-    \iow_log:e { #1.lattice=\LPVal{#1.lattice} }
-    \iow_log:e { #1.points-inside=\LPVal{#1.points-inside} }
-  }
-\ExplSyntaxOff
-\LPSetup{ locale = en, on-error = warning }
+\LPSetup{ locale = en }
 \begin{document}
 \START
-\TEST{region-empty}{
-  \LPSolveRegion{ id = r1, ineq = { x >= 2, x <= 1 }, points = { (0,0) } }
-  \TestDump{r1}
+\TEST{region-fields}{
+  \LPDefineRegion{ id = r, ineq = {x >= 0, y >= 0, x + y <= 4}, test-points = {(1, 1), (4, 0), (3, 3)} }
+  \LPSolveRegion{ id = r }
+  \TYPE{status=\LPVal{r.status}}
+  \TYPE{is-empty=\LPVal{r.is-empty}}
+  \TYPE{is-bounded=\LPVal{r.is-bounded}}
+  \TYPE{vertex-count=\LPVal{r.vertex-count}}
+  \TYPE{vertices=\LPVal{r.vertices}}
+  \TYPE{vertex-names=\LPVal{r.vertex-names}}
+  \TYPE{vertex-in=\LPVal{r.vertex-in}}
+  \TYPE{area=\LPVal{r.area}}
+  \TYPE{lattice=\LPVal{r.lattice}}
+  \TYPE{points-inside=\LPVal{r.points-inside}}
+  \TYPE{recession=\LPVal{r.recession}}
+  \TYPE{steps=\LPVal{r.steps}}
+  \TYPE{A=\LPVal{r.vertices.A}}
 }
-\TEST{region-bounded}{
-  \LPDefineRegion{
-    id = r2,
-    ineq = { x >= 0, y >= 0, x + y <= 4 },
-    points = { (1,1), (4,0), (3,3) }
-  }
-  \LPSolveRegion{ id = r2 }
-  \TestDump{r2}
+\TEST{region-kinds}{
+  \LPSolveRegion{ id = k1, ineq = {x >= 2, x <= 1}, test-points = {(0, 0)} }
+  \LPShow{ id = k1 }
+  \LPSolveRegion{ id = k2, ineq = {x > 0, y > 0, x + y < 2} }
+  \LPShow{ id = k2 }
+  \LPSolveRegion{ id = k3, ineq = {0 <= x <= 3, y >= 1/2} }
+  \LPShow{ id = k3 }
+  \LPSolveRegion{ id = k4, ineq = {1 <= x + y <= 3} }
+  \LPShow{ id = k4 }
+  \LPSolveRegion{ id = k5, ineq = {a + b = 3, 0 <= a <= 2}, vars = {a, b} }
+  \LPShow{ id = k5 }
 }
-\TEST{region-strict}{
-  \LPSolveRegion{
-    id = r3,
-    ineq = { x > 0, y > 0, x + y < 2 },
-    points = { (1/2,1/2), (0,0) }
-  }
-  \TestDump{r3}
-}
-\TEST{region-unbounded}{
-  \LPSolveRegion{
-    id = r4,
-    ineq = { x >= 0, y >= 1 },
-    points = { (2,2), (2,0) }
-  }
-  \TestDump{r4}
+\TEST{region-errors}{
+  \LPSetup{ on-error = warning }
+  \LPSolveRegion{ id = e1, ineq = {x + y} }
+  \LPSolveRegion{ id = e2, ineq = {x*y >= 0} }
+  \LPSolveRegion{ id = e3, ineq = {x >= 0, y >= 0, z >= 0} }
+  \LPSolveRegion{ id = e4, ineq = {x >= 0}, test-points = {(1, a)} }
 }
 \END

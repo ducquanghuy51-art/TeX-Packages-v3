@@ -1,4 +1,4 @@
-% T1: Objective full runtime tests over solved Region objects
+% T1: Objective; messages raised here: bad-input
 \input{regression-test.tex}
 \documentclass{article}
 \ExplSyntaxOn
@@ -6,65 +6,48 @@
 \msg_redirect_class:nn { warning } { info }
 \ExplSyntaxOff
 \usepackage{fastlinalg}
-\LPSetup{ locale = en, on-error = warning }
+\LPSetup{ locale = en }
 \begin{document}
 \START
-\TEST{objective-bounded}{
-  \LPSolveRegion{ id = r1, ineq = {x >= 0, y >= 0, x + y <= 4} }
-  \LPSolveObjective{ id = o1, region = r1, expr = {3x + 2y} }
-  \TYPE{o1.coeffs=\LPVal{o1.coeffs}}
-  \TYPE{o1.max-status=\LPVal{o1.max-status}}
-  \TYPE{o1.max-value=\LPVal{o1.max-value}}
-  \TYPE{o1.max-point=\LPVal{o1.max-point}}
-  \TYPE{o1.max-unique=\LPVal{o1.max-unique}}
-  \TYPE{o1.min-status=\LPVal{o1.min-status}}
-  \TYPE{o1.min-value=\LPVal{o1.min-value}}
-  \TYPE{o1.min-point=\LPVal{o1.min-point}}
-  \TYPE{o1.min-unique=\LPVal{o1.min-unique}}
-  \TYPE{o1.vertex-values=\LPVal{o1.vertex-values}}
+\TEST{objective-fields}{
+  \LPSolveRegion{ id = r, ineq = {x >= 0, y >= 0, x + y <= 4} }
+  \LPDefineObjective{ id = o, region = r, expr = {3x + 2y} }
+  \LPSolveObjective{ id = o }
+  \TYPE{coeffs=\LPVal{o.coeffs}}
+  \TYPE{max-status=\LPVal{o.max-status}}
+  \TYPE{max-value=\LPVal{o.max-value}}
+  \TYPE{max-point=\LPVal{o.max-point}}
+  \TYPE{max-unique=\LPVal{o.max-unique}}
+  \TYPE{min-status=\LPVal{o.min-status}}
+  \TYPE{min-value=\LPVal{o.min-value}}
+  \TYPE{min-point=\LPVal{o.min-point}}
+  \TYPE{min-unique=\LPVal{o.min-unique}}
+  \TYPE{vertex-values=\LPVal{o.vertex-values}}
+  \TYPE{steps=\LPVal{o.steps}}
 }
-\TEST{objective-multiple}{
-  \LPSolveRegion{ id = r2, ineq = {x >= 0, y >= 0, x + y <= 4} }
-  \LPSolveObjective{ id = o2, region = r2, expr = {2x + 2y} }
-  \LPShow{ id = o2 }
-}
-\TEST{objective-constant}{
-  \LPSolveRegion{ id = r3, ineq = {x >= 0, x <= 2, y >= 0, y <= 3} }
-  \LPSolveObjective{ id = o3, region = r3, expr = {5} }
-  \LPShow{ id = o3 }
-}
-\TEST{objective-infeasible}{
-  \LPSolveRegion{ id = r4, ineq = {x <= 0, x >= 2, y >= 0} }
-  \LPSolveObjective{ id = o4, region = r4, expr = {x + y} }
-  \LPShow{ id = o4 }
-}
-\TEST{objective-unbounded}{
-  \LPSolveRegion{ id = r5, ineq = {x >= 0, y >= 0} }
-  \LPSolveObjective{ id = o5, region = r5, expr = {x + y} }
-  \LPShow{ id = o5 }
-}
-\TEST{objective-strict}{
-  \LPSolveRegion{ id = r6, ineq = {x > 0, x < 3, y >= 0, y <= 2} }
-  \LPSolveObjective{ id = o6, region = r6, expr = {x} }
-  \LPShow{ id = o6 }
-}
-\TEST{objective-integer}{
-  \LPSolveRegion{ id = r7, ineq = {x >= 0, y >= 0, 2x + 3y <= 7} }
-  \LPSolveObjective{ id = o7, region = r7, expr = {x + y}, domain = integer }
-  \LPShow{ id = o7 }
-}
-\TEST{objective-vars}{
-  \LPSolveRegion{ id = r8, ineq = {a >= 0, b >= 0, a + b <= 3},
-    vars = {a, b} }
-  \LPSolveObjective{ id = o8, region = r8, expr = {4a - b + 2},
-    goal = max }
-  \LPShow{ id = o8 }
+\TEST{objective-kinds}{
+  \LPSolveObjective{ id = k1, expr = {2x + 2y}, region = r }
+  \LPShow{ id = k1 }
+  \LPSolveObjective{ id = k2, expr = {x + y}, region = {x >= 0, y >= 0} }
+  \LPShow{ id = k2 }
+  \LPSolveObjective{ id = k3, expr = {x}, region = {x > 0, x < 3, 0 <= y <= 2} }
+  \LPShow{ id = k3 }
+  \LPSolveObjective{ id = k4, expr = {x + y}, region = {x >= 0, y >= 0, 2x + 3y <= 7}, integer = true }
+  \LPShow{ id = k4 }
+  \LPSolveObjective{ id = k5, expr = {4a - b + 2}, region = {a >= 0, b >= 0, a + b <= 3}, vars = {a, b}, goal = max }
+  \LPShow{ id = k5 }
+  \LPSolveObjective{ id = k6, expr = {3x - y} }
+  \LPShow{ id = k6 }
+  \LPSolveObjective{ id = k7, expr = k6, region = r }
+  \LPShow{ id = k7 }
+  \LPSolveObjective{ id = k8, expr = {x + y}, region = {x <= 0, x >= 2} }
+  \LPShow{ id = k8 }
 }
 \TEST{objective-errors}{
-  \LPSolveObjective{ id = e1, region = no_such, expr = {3x + 2y} }
-  \LPDefineRegion{ id = rdef, ineq = {x >= 0, y >= 0, x + y <= 4} }
-  \LPSolveObjective{ id = e2, region = rdef, expr = {3x + 2y} }
-  \LPDefineMatrix{ id = m1, entries = {1, 0; 0, 1} }
-  \LPSolveObjective{ id = e3, region = m1, expr = {x + y} }
+  \LPSetup{ on-error = warning }
+  \LPSolveObjective{ id = e1, expr = {x*y}, region = r }
+  \LPSolveObjective{ id = e2, expr = {x + y}, region = nothing }
+  \LPSolveObjective{ id = e3, expr = {x + y}, region = {x >= 0, y >= 0}, integer = true }
+  \LPSolveObjective{ id = e4, expr = {x + z}, region = r }
 }
 \END

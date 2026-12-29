@@ -6,16 +6,8 @@
 %
 % \section{Drawing an Objective}
 %
-% \cs{LPDrawObjective} draws the referenced |Region| polygon, optimal
-% level lines for |max| and |min|, and the optimal points using only
-% |\tc_draw_*| primitives.
-%
-% \begin{function}{\fastlinalg_objective_draw:}
-%   \begin{syntax}
-%     \cs{fastlinalg_objective_draw:}
-%   \end{syntax}
-%   Called inside a read-only transaction. Not expandable.
-% \end{function}
+% The region with the lines on which the expression has its greatest and its
+% least value, or a table of the values at the corners.
 %
 % \end{documentation}
 %
@@ -26,195 +18,247 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastlinalg>
-\tl_new:N \l_@@_odraw_reg_tl
-\tl_new:N \l_@@_odraw_win_tl
-\tl_new:N \l_@@_odraw_cf_tl
-\tl_new:N \l_@@_odraw_oa_tl
-\tl_new:N \l_@@_odraw_ob_tl
-\tl_new:N \l_@@_odraw_oc_tl
-\tl_new:N \l_@@_odraw_val_tl
-\tl_new:N \l_@@_odraw_pt_tl
-\tl_new:N \l_@@_odraw_verts_tl
-\tl_new:N \l_@@_odraw_poly_tl
-\tl_new:N \l_@@_odraw_x_tl
-\tl_new:N \l_@@_odraw_y_tl
-\tl_new:N \l_@@_odraw_rhs_tl
-\int_new:N \l_@@_odraw_n_int
-\clist_map_inline:nn { x , y , xl , xh , yl , yh , pad }
-  { \fp_new:c { l_@@_odraw_ #1 _fp } }
-\cs_new:Npn \@@_odraw_coord:n #1
-  { \exp_args:Nne \tc_value_fp:nn { rat } {#1} }
-\cs_new_protected:Npn \@@_odraw_level:n #1
-  {
-    \tl_set:Ne \l_@@_odraw_val_tl { \tc_object_item:n { #1 -value } }
-    \bool_lazy_and:nnT
-      { ! \tl_if_empty_p:N \l_@@_odraw_val_tl }
-      {
-        \bool_lazy_or_p:nn
-          { ! \exp_args:Ne \tc_rat_if_zero_p:n { \l_@@_odraw_oa_tl } }
-          { ! \exp_args:Ne \tc_rat_if_zero_p:n { \l_@@_odraw_ob_tl } }
-      }
-      {
-        \exp_args:NV \tc_number_read:nN
-          \l_@@_odraw_val_tl \l_@@_odraw_rhs_tl
-        \tl_set:Ne \l_@@_odraw_rhs_tl
-          {
-            \exp_args:Nee \tc_rat_sub:nn
-              { \l_@@_odraw_rhs_tl }
-              { \l_@@_odraw_oc_tl }
-          }
-        \tc_draw_line:ne { curve }
-          {
-            \@@_odraw_coord:n { \l_@@_odraw_oa_tl } ,
-            \@@_odraw_coord:n { \l_@@_odraw_ob_tl } ,
-            \@@_odraw_coord:n { \l_@@_odraw_rhs_tl }
-          }
-      }
-  }
-\cs_new_protected:Npn \@@_odraw_opt_pt:n #1
-  {
-    \tl_set:Ne \l_@@_odraw_pt_tl { \tc_object_item:n { #1 -point } }
-    \tl_if_blank:VF \l_@@_odraw_pt_tl
-      {
-        \tl_set:Ne \l_@@_odraw_pt_tl
-          { \tl_to_str:V \l_@@_odraw_pt_tl }
-        \regex_replace_all:nnN { \s+ } { } \l_@@_odraw_pt_tl
-        \regex_extract_once:nVNT { \A \( ([^,]+) , ([^)]+) \) \Z }
-          \l_@@_odraw_pt_tl \l_tmpb_seq
-          {
-            \exp_args:Ne \tc_number_read:nN
-              { \seq_item:Nn \l_tmpb_seq {2} } \l_@@_odraw_x_tl
-            \exp_args:Ne \tc_number_read:nN
-              { \seq_item:Nn \l_tmpb_seq {3} } \l_@@_odraw_y_tl
-            \tc_draw_point:nen { point }
-              {
-                (
-                \@@_odraw_coord:n { \l_@@_odraw_x_tl } ,
-                \@@_odraw_coord:n { \l_@@_odraw_y_tl }
-                )
-              }
-              { #1 }
-          }
-      }
-  }
-% Reads the corners of the region: the polygon, and the box around it.
-\cs_new_protected:Npn \@@_odraw_region:
-  {
-    \tl_set:Ne \l_@@_odraw_verts_tl
-      { \tc_store_item:nn { \l_@@_odraw_reg_tl } { vertices } }
-    \tl_clear:N \l_@@_odraw_poly_tl
-    \int_zero:N \l_@@_odraw_n_int
-    \tl_if_blank:VF \l_@@_odraw_verts_tl
-      {
-        \tl_set:Ne \l_@@_odraw_verts_tl
-          { \tl_to_str:V \l_@@_odraw_verts_tl }
-        \regex_replace_all:nnN { \s+ } { } \l_@@_odraw_verts_tl
-        \regex_extract_all:nVN { \( [^(),]+ , [^(),]+ \) }
-          \l_@@_odraw_verts_tl \l_tmpa_seq
-        \seq_map_inline:Nn \l_tmpa_seq
-          {
-            \regex_extract_once:nnNT { \A \( ([^,]+) , ([^)]+) \) \Z } {##1}
-              \l_tmpb_seq
-              {
-                \exp_args:Ne \tc_number_read:nN
-                  { \seq_item:Nn \l_tmpb_seq {2} } \l_@@_odraw_x_tl
-                \exp_args:Ne \tc_number_read:nN
-                  { \seq_item:Nn \l_tmpb_seq {3} } \l_@@_odraw_y_tl
-                \@@_odraw_fit:
-                \tl_if_empty:NF \l_@@_odraw_poly_tl
-                  { \tl_put_right:Nn \l_@@_odraw_poly_tl { ; } }
-                \tl_put_right:Ne \l_@@_odraw_poly_tl
-                  {
-                    (
-                    \@@_odraw_coord:n { \l_@@_odraw_x_tl } ,
-                    \@@_odraw_coord:n { \l_@@_odraw_y_tl }
-                    )
-                  }
-              }
-          }
-      }
-  }
-\cs_new_protected:Npn \@@_odraw_fit:
-  {
-    \int_incr:N \l_@@_odraw_n_int
-    \fp_set:Nn \l_@@_odraw_x_fp { \@@_odraw_coord:n { \l_@@_odraw_x_tl } }
-    \fp_set:Nn \l_@@_odraw_y_fp { \@@_odraw_coord:n { \l_@@_odraw_y_tl } }
-    \int_compare:nNnT \l_@@_odraw_n_int = { 1 }
-      {
-        \fp_set_eq:NN \l_@@_odraw_xl_fp \l_@@_odraw_x_fp
-        \fp_set_eq:NN \l_@@_odraw_xh_fp \l_@@_odraw_x_fp
-        \fp_set_eq:NN \l_@@_odraw_yl_fp \l_@@_odraw_y_fp
-        \fp_set_eq:NN \l_@@_odraw_yh_fp \l_@@_odraw_y_fp
-      }
-    \fp_set:Nn \l_@@_odraw_xl_fp { min(\l_@@_odraw_xl_fp,\l_@@_odraw_x_fp) }
-    \fp_set:Nn \l_@@_odraw_xh_fp { max(\l_@@_odraw_xh_fp,\l_@@_odraw_x_fp) }
-    \fp_set:Nn \l_@@_odraw_yl_fp { min(\l_@@_odraw_yl_fp,\l_@@_odraw_y_fp) }
-    \fp_set:Nn \l_@@_odraw_yh_fp { max(\l_@@_odraw_yh_fp,\l_@@_odraw_y_fp) }
-  }
-% Without |window|, the frame leaves one unit around the corners, and three
-% more on the open side of an unbounded region, as |Region| does.
-\cs_new_protected:Npn \@@_odraw_window:
-  {
-    \tc_key_get:nN { window } \l_@@_odraw_win_tl
-    \tl_if_empty:NT \l_@@_odraw_win_tl
-      {
-        \int_compare:nNnTF \l_@@_odraw_n_int = { 0 }
-          { \tl_set:Nn \l_@@_odraw_win_tl { -5 , 5 , -5 , 5 } }
-          {
-            \str_if_eq:eeTF
-              { \tc_store_item:nn { \l_@@_odraw_reg_tl } { status } }
-              { unbounded }
-              { \fp_set:Nn \l_@@_odraw_pad_fp { 3 } }
-              { \fp_set:Nn \l_@@_odraw_pad_fp { 1 } }
-            \tl_set:Ne \l_@@_odraw_win_tl
-              {
-                \fp_eval:n { \l_@@_odraw_xl_fp - 1 } ,
-                \fp_eval:n { \l_@@_odraw_xh_fp + \l_@@_odraw_pad_fp } ,
-                \fp_eval:n { \l_@@_odraw_yl_fp - 1 } ,
-                \fp_eval:n { \l_@@_odraw_yh_fp + \l_@@_odraw_pad_fp }
-              }
-          }
-      }
-    \fp_set:Nn \l_@@_odraw_x_fp
-      { \clist_item:Nn \l_@@_odraw_win_tl { 2 }
-        - ( \clist_item:Nn \l_@@_odraw_win_tl { 1 } ) }
-    \fp_set:Nn \l_@@_odraw_y_fp
-      { \clist_item:Nn \l_@@_odraw_win_tl { 4 }
-        - ( \clist_item:Nn \l_@@_odraw_win_tl { 3 } ) }
-    \fp_compare:nNnT \l_@@_odraw_y_fp > { 2 * \l_@@_odraw_x_fp }
-      { \tc_draw_aspect:n { 1.2 } }
-  }
+\seq_new:N \l_@@_do_level_seq
+\seq_new:N \l_@@_do_cell_seq
+\tl_new:N \l_@@_do_a_tl
+\tl_new:N \l_@@_do_b_tl
+\tl_new:N \l_@@_do_c_tl
+\tl_new:N \l_@@_do_tl
 \cs_new_protected:Npn \fastlinalg_objective_draw:
   {
-    \tl_set:Ne \l_@@_odraw_reg_tl { \tc_object_item:n { region } }
-    \tl_set:Ne \l_@@_odraw_cf_tl { \tc_object_item:n { coeffs } }
-    \tl_if_empty:NTF \l_@@_odraw_cf_tl
-      { \tc_object_fail:nn { not-solved } { \tc_object_id: } }
+    \@@_fr_show:n { gradient , vertices , intercepts , projections }
+    \@@_fr_labels:
+    \@@_do_load:
+    \tc_key_get:nN { view } \l_@@_do_tl
+    \tc_object_if_ok:T
       {
-        \exp_args:Ne \tc_number_read:nN
-          { \clist_item:Nn \l_@@_odraw_cf_tl {1} }
-          \l_@@_odraw_oa_tl
-        \exp_args:Ne \tc_number_read:nN
-          { \clist_item:Nn \l_@@_odraw_cf_tl {2} }
-          \l_@@_odraw_ob_tl
-        \exp_args:Ne \tc_number_read:nN
-          { \clist_item:Nn \l_@@_odraw_cf_tl {3} }
-          \l_@@_odraw_oc_tl
-        \@@_odraw_region:
-        \@@_odraw_window:
-        \tc_draw_begin:e { \l_@@_odraw_win_tl }
+        \str_if_eq:VnTF \l_@@_do_tl { table }
+          { \@@_do_table: } { \@@_do_graph: }
+      }
+  }
+\cs_new_protected:Npn \@@_do_load:
+  {
+    \tc_item_take:nN { _lines } \l_@@_fr_lines_seq
+    \tc_item_take:nN { _rows } \l_@@_fr_rows_seq
+    \tc_item_take:nN { _verts } \l_@@_dr_verts_seq
+    \tc_item_take:nN { _names } \l_@@_dr_names_seq
+    \tl_set:Ne \l_@@_dr_status_tl { \tc_object_item:n { _status } }
+    \tc_item_split:enN { \tc_object_item:n { _vars } } { , }
+      \l_@@_ln_names_seq
+    \tc_key_get:nN { outside } \l_@@_fr_outside_tl
+    \tc_item_split:enN { \tc_object_item:n { coeffs } } { , }
+      \l_@@_do_cell_seq
+    \@@_do_number:nN { 1 } \l_@@_do_a_tl
+    \@@_do_number:nN { 2 } \l_@@_do_b_tl
+    \@@_do_number:nN { 3 } \l_@@_do_c_tl
+  }
+\cs_new_protected:Npn \@@_do_number:nN #1#2
+  { \exp_args:Ne \tc_number_read:nN { \seq_item:Nn \l_@@_do_cell_seq {#1} } #2 }
+%% Table
+\cs_new_protected:Npn \@@_do_table:
+  {
+    \seq_if_empty:NTF \l_@@_dr_verts_seq
+      { \tc_object_bad:nn { table } { corners } }
+      {
+        \tc_chart_tab_new:n { 2.2 }
+        \seq_clear:N \l_@@_do_cell_seq
+        \seq_map_indexed_inline:Nn \l_@@_dr_verts_seq
+          { \@@_do_head:nnn ##2 {##1} }
+        \tl_clear:N \l_tc_chart_name_tl
+        \@@_do_row:n { }
+        \seq_set_map_e:NNn \l_@@_do_cell_seq \l_@@_dr_verts_seq
+          {
+            $ \exp_args:Ne \tc_tree_math:n { {n} \@@_do_at:nn ##1 } $
+          }
+        \@@_do_row:n { $F$ }
+        \tc_chart_tab_show:
+      }
+  }
+\cs_new_protected:Npn \@@_do_head:nnn #1#2#3
+  {
+    \seq_put_right:Ne \l_@@_do_cell_seq
+      {
+        $ \exp_not:N \mathrm { \seq_item:Nn \l_@@_dr_names_seq {#3} }
+        \@@_fr_math:nn {#1} {#2} $
+      }
+  }
+\cs_new_protected:Npn \@@_do_row:n #1
+  {
+    \seq_set_eq:NN \l_tc_chart_line_seq \l_@@_do_cell_seq
+    \seq_put_left:Nn \l_tc_chart_line_seq {#1}
+    \tc_chart_tab_push:
+  }
+\cs_new:Npn \@@_do_at:nn #1#2
+  {
+    \@@_q_add:nn { \l_@@_do_c_tl }
+      { \@@_pl_dot:nnnn { \l_@@_do_a_tl } { \l_@@_do_b_tl } {#1} {#2} }
+  }
+%% Graph
+\cs_new_protected:Npn \@@_do_graph:
+  {
+    \@@_do_levels:
+    \tc_object_if_ok:T
+      {
+        \@@_do_fit:
+        \@@_fr_window:
         \tc_draw_axes:n { xy }
-        \fp_compare:nNnTF
-          { max ( \l_@@_odraw_x_fp , \l_@@_odraw_y_fp ) } > { 12 }
+        \fp_compare:nNnTF \l_@@_fr_gap_fp > { 0.5 }
           { \tc_draw_grid:n { auto } } { \tc_draw_grid:n { 1 } }
-        \int_compare:nNnT \l_@@_odraw_n_int > { 2 }
-          { \tc_draw_polygon:ne { region } { \l_@@_odraw_poly_tl } }
-        \@@_odraw_level:n { max }
-        \@@_odraw_level:n { min }
-        \@@_odraw_opt_pt:n { max }
-        \@@_odraw_opt_pt:n { min }
+        \str_if_eq:VnTF \l_@@_fr_outside_tl { none }
+          { \@@_fr_region:VN \l_@@_dr_status_tl \l_@@_dr_verts_seq }
+          { \@@_do_outside: }
+        \seq_map_indexed_inline:Nn \l_@@_do_level_seq
+          { \@@_do_level:nn {##2} {##1} }
+        \@@_do_points:
         \tc_draw_end:
       }
+  }
+\cs_new_protected:Npn \@@_do_outside:
+  {
+    \@@_fr_outside:
+    \tl_set_eq:NN \l_@@_do_tl \l_@@_fr_labels_tl
+    \tl_set:Nn \l_@@_fr_labels_tl { none }
+    \seq_map_inline:Nn \l_@@_fr_lines_seq { \@@_fr_line:nnnnn ##1 { 0 } }
+    \tl_set_eq:NN \l_@@_fr_labels_tl \l_@@_do_tl
+  }
+% The values of the key, where |max| and |min| stand for the results; these
+% two are the usual levels.
+\cs_new_protected:Npn \@@_do_levels:
+  {
+    \seq_clear:N \l_@@_do_level_seq
+    \tc_key_get:nN { levels } \l_@@_do_tl
+    \tl_if_empty:NT \l_@@_do_tl { \tl_set:Nn \l_@@_do_tl { max , min } }
+    \clist_map_inline:Nn \l_@@_do_tl
+      {
+        \str_case:nnF {##1}
+          {
+            { max } { \@@_do_result:n {##1} }
+            { min } { \@@_do_result:n {##1} }
+            { none } { }
+          }
+          {
+            \tc_value_read:nnNTF { rat } {##1} \l_@@_fr_tl
+              { \seq_put_right:NV \l_@@_do_level_seq \l_@@_fr_tl }
+              { \tc_object_bad:nn {##1} { matrix-number } }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_do_result:n #1
+  {
+    \tl_set:Ne \l_@@_fr_tl { \tc_object_item:n { #1 -value } }
+    \str_if_eq:VnF \l_@@_fr_tl { undefined }
+      {
+        \tl_if_empty:NF \l_@@_fr_tl
+          {
+            \exp_args:NV \tc_number_read:nN \l_@@_fr_tl \l_@@_fr_tl
+            \seq_put_right:NV \l_@@_do_level_seq \l_@@_fr_tl
+          }
+      }
+  }
+% An expression without an unknown has no such lines.
+\cs_new_protected:Npn \@@_do_level:nn #1#2
+  {
+    \bool_lazy_and:nnF
+      { \@@_q_if_zero_p:n { \l_@@_do_a_tl } }
+      { \@@_q_if_zero_p:n { \l_@@_do_b_tl } }
+      {
+        \use:e
+          {
+            \@@_do_line:nnnnn { \l_@@_do_a_tl } { \l_@@_do_b_tl }
+              { \@@_q_sub:nn {#1} { \l_@@_do_c_tl } } {#1} {#2}
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_do_line:nnnnn #1#2#3#4#5
+  {
+    \tc_draw_line:ne { curve }
+      { \@@_fr_fp:n {#1} , \@@_fr_fp:n {#2} , \@@_fr_fp:n {#3} }
+    \str_if_eq:VnTF \l_@@_fr_labels_tl { true }
+      {
+        \tl_set:Ne \l_@@_fr_text_tl { $ F = \tc_tree_math:n { {n} #4 } $ }
+      }
+      { \@@_fr_name:nnnnn {#1} {#2} {#3} { = } {#5} }
+    \tl_if_empty:NF \l_@@_fr_text_tl { \@@_fr_line_name:nnn {#1} {#2} {#3} }
+  }
+% One unit around the corners, and three more on the open side.
+\cs_new_protected:Npn \@@_do_fit:
+  {
+    \@@_fr_fit_clear:
+    \seq_map_inline:Nn \l_@@_dr_verts_seq { \@@_fr_fit:nn ##1 }
+    \fp_compare:nNnTF \l_@@_fr_xa_fp > \l_@@_fr_xb_fp
+      {
+        \clist_map_inline:nn { xa , ya }
+          { \fp_set:cn { l_@@_fr_ ##1 _fp } { -5 } }
+        \clist_map_inline:nn { xb , yb }
+          { \fp_set:cn { l_@@_fr_ ##1 _fp } { 5 } }
+      }
+      {
+        \clist_map_inline:nn { xa , ya }
+          { \fp_sub:cn { l_@@_fr_ ##1 _fp } { 1 } }
+        \clist_map_inline:nn { xb , yb }
+          {
+            \fp_add:cn { l_@@_fr_ ##1 _fp }
+              { \str_if_eq:VnTF \l_@@_dr_status_tl { unbounded } { 3 } { 1 } }
+          }
+      }
+    \fp_compare:nNnT { \l_@@_fr_yb_fp - \l_@@_fr_ya_fp }
+      > { 2 * ( \l_@@_fr_xb_fp - \l_@@_fr_xa_fp ) }
+      { \tc_draw_aspect:n { 1.2 } }
+  }
+\cs_new_protected:Npn \@@_do_points:
+  {
+    \@@_fr_part:nT { intercepts }
+      { \seq_map_inline:Nn \l_@@_fr_lines_seq { \@@_fr_crossings:nnnn ##1 } }
+    \@@_fr_part:nT { projections }
+      { \seq_map_inline:Nn \l_@@_dr_verts_seq { \@@_fr_shadow:nn ##1 } }
+    \@@_fr_part:nT { vertices }
+      {
+        \seq_map_indexed_inline:Nn \l_@@_dr_verts_seq
+          { \@@_do_vertex:nnn ##2 {##1} }
+      }
+    \@@_fr_part:nT { gradient } { \@@_do_gradient: }
+    \clist_map_inline:nn { max , min }
+      {
+        \tl_set:Ne \l_@@_fr_tl { \tc_object_item:n { _ ##1 } }
+        \tl_if_empty:NF \l_@@_fr_tl
+          { \exp_last_unbraced:NnV \@@_fr_result:nnn {##1} \l_@@_fr_tl }
+      }
+  }
+\cs_new_protected:Npn \@@_fr_result:nnn #1#2#3
+  { \@@_fr_point:nnnn { point } {#2} {#3} {#1} }
+\cs_new_protected:Npn \@@_do_vertex:nnn #1#2#3
+  {
+    \tl_set:Ne \l_@@_fr_text_tl { \seq_item:Nn \l_@@_dr_names_seq {#3} }
+    \@@_fr_point:nnnV { point } {#1} {#2} \l_@@_fr_text_tl
+  }
+% The arrow starts at the middle of the corners. It points to where the
+% value grows.
+\cs_new_protected:Npn \@@_do_gradient:
+  {
+    \fp_zero:N \l_@@_fr_x_fp
+    \fp_zero:N \l_@@_fr_y_fp
+    \seq_map_inline:Nn \l_@@_dr_verts_seq { \@@_do_middle:nn ##1 }
+    \fp_set:Nn \l_@@_fr_a_fp { \@@_fr_fp:n { \l_@@_do_a_tl } }
+    \fp_set:Nn \l_@@_fr_b_fp { \@@_fr_fp:n { \l_@@_do_b_tl } }
+    \fp_set:Nn \l_@@_fr_n_fp
+      { sqrt ( \l_@@_fr_a_fp * \l_@@_fr_a_fp + \l_@@_fr_b_fp * \l_@@_fr_b_fp ) }
+    \fp_compare:nNnT \l_@@_fr_n_fp > { 0 }
+      {
+        \fp_set:Nn \l_@@_fr_t_fp { 5 * \l_@@_fr_gap_fp / \l_@@_fr_n_fp }
+        \tc_draw_segment:nee { vector }
+          { ( \fp_use:N \l_@@_fr_x_fp , \fp_use:N \l_@@_fr_y_fp ) }
+          {
+            ( \fp_eval:n { \l_@@_fr_x_fp + \l_@@_fr_t_fp * \l_@@_fr_a_fp } ,
+              \fp_eval:n { \l_@@_fr_y_fp + \l_@@_fr_t_fp * \l_@@_fr_b_fp } )
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_do_middle:nn #1#2
+  {
+    \fp_add:Nn \l_@@_fr_x_fp
+      { \@@_fr_fp:n {#1} / \seq_count:N \l_@@_dr_verts_seq }
+    \fp_add:Nn \l_@@_fr_y_fp
+      { \@@_fr_fp:n {#2} / \seq_count:N \l_@@_dr_verts_seq }
   }
 %</code>
 %    \end{macrocode}

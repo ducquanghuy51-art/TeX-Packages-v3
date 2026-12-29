@@ -9,6 +9,9 @@
 \DocInput{fastlinalg.dtx}
 \DocInput{fastlinalg-msg.dtx}
 \DocInput{fastlinalg-common.dtx}
+\DocInput{fastlinalg-linear.dtx}
+\DocInput{fastlinalg-grid.dtx}
+\DocInput{fastlinalg-plane.dtx}
 \DocInput{fastlinalg-system.dtx}
 \DocInput{fastlinalg-matrix.dtx}
 \DocInput{fastlinalg-region.dtx}
@@ -16,6 +19,7 @@
 \DocInput{fastlinalg-reaction.dtx}
 \DocInput{fastlinalg-api.dtx}
 \DocInput{fastlinalg-draw.dtx}
+\DocInput{fastlinalg-draw-frame.dtx}
 \DocInput{fastlinalg-draw-system.dtx}
 \DocInput{fastlinalg-draw-region.dtx}
 \DocInput{fastlinalg-draw-objective.dtx}
@@ -35,17 +39,17 @@
 % \section{Commands}
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{4.0cm}@{}}
 % Command & Group & Keys \\
-% \cs{LPDefineSystem} & N2 & id!, eq!, vars, param, locale, on-error, preset \\
+% \cs{LPDefineSystem} & N2 & id!, eq!, vars, param, method, locale, on-error, preset \\
 % \cs{LPSolveSystem} & N3 & id!, eq, vars, param, method, limit, locale, on-error, preset \\
-% \cs{LPDrawSystem} & N5 & id!, theme, style, values, window, locale, on-error, preset \\
-% \cs{LPDefineMatrix} & N2 & id!, entries, op, left, right, scalar, power, locale, on-error, preset \\
-% \cs{LPSolveMatrix} & N3 & id!, entries, op, left, right, scalar, power, limit, locale, on-error, preset \\
-% \cs{LPDefineRegion} & N2 & id!, ineq!, vars, points, locale, on-error, preset \\
-% \cs{LPSolveRegion} & N3 & id!, ineq, vars, points, limit, locale, on-error, preset \\
-% \cs{LPDrawRegion} & N5 & id!, theme, style, window, step, show, show-projections, beamer, locale, on-error, preset \\
-% \cs{LPDefineObjective} & N2 & id!, expr!, region!, vars, goal, domain, locale, on-error, preset \\
-% \cs{LPSolveObjective} & N3 & id!, expr, vars, region, goal, domain, limit, locale, on-error, preset \\
-% \cs{LPDrawObjective} & N5 & id!, theme, style, window, locale, on-error, preset \\
+% \cs{LPDrawSystem} & N5 & id!, theme, style, param-values, window, line-labels, locale, on-error, preset \\
+% \cs{LPDefineMatrix} & N2 & id!, entries, rows, cols, op, left, right, scalar, power, locale, on-error, preset \\
+% \cs{LPSolveMatrix} & N3 & id!, entries, rows, cols, op, left, right, scalar, power, limit, locale, on-error, preset \\
+% \cs{LPDefineRegion} & N2 & id!, ineq!, vars, test-points, locale, on-error, preset \\
+% \cs{LPSolveRegion} & N3 & id!, ineq, vars, test-points, limit, locale, on-error, preset \\
+% \cs{LPDrawRegion} & N5 & id!, theme, style, window, outside, line-labels, overlay, draw-step, locale, on-error, preset \\
+% \cs{LPDefineObjective} & N2 & id!, expr, region, vars, goal, integer, locale, on-error, preset \\
+% \cs{LPSolveObjective} & N3 & id!, expr, region, vars, goal, integer, limit, locale, on-error, preset \\
+% \cs{LPDrawObjective} & N5 & id, expr, region, vars, goal, integer, view, window, levels, outside, line-labels, theme, style, locale, on-error, preset \\
 % \cs{LPDefineReaction} & N2 & id!, reaction!, locale, on-error, preset \\
 % \cs{LPSolveReaction} & N3 & id!, reaction, limit, locale, on-error, preset \\
 % \end{tabular}}\par\medskip
@@ -53,39 +57,43 @@
 % \section{Keys}
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
 % Key & Type & Default & Meaning \\
-% beamer & bool &  & Bọc từng bước vẽ trong overlay beamer (only<k>) \\
-% domain & choice & real & Miền giá trị của biến tối ưu \\
+% cols & int &  & Số cột của bảng, từ 1 đến 12 \\
+% draw-step & int &  & Chỉ vẽ chừng ấy bất phương trình đầu tiên \\
 % entries & text &  & Các phần tử của ma trận theo hàng \\
 % eq & list<text> &  & Danh sách phương trình tuyến tính \\
 % expr & text &  & Biểu thức đại số \\
 % goal & choice & both & Mục tiêu tối ưu \\
 % id & id &  & Tên đối tượng \\
 % ineq & list<text> &  & Danh sách bất phương trình tuyến tính 2 ẩn \\
-% left & ref &  & Đối tượng bên trái trong phép toán hai ngôi, các đỉnh ở phía trái \\
+% integer & bool &  & Chỉ xét các điểm có tọa độ nguyên \\
+% left & text &  & Ma trận bên trái: tên đã khai hoặc viết thẳng; các đỉnh ở phía trái \\
+% levels & text &  & Các đường mức: max, min, các số, hoặc none \\
 % limit & int &  & Nâng giới hạn đầu vào có chủ ý (theo đối tượng) \\
+% line-labels & text &  & Tên các đường thẳng: true cho d1, d2, …; eq cho phương trình; hoặc danh sách \\
 % locale & choice & vi & Ngôn ngữ hiển thị và thông báo \\
 % method & choice &  & Phương pháp giải (theo đối tượng) \\
 % on-error & choice & error & Cách xử lý khi gặp lỗi \\
 % op & choice &  & Phép toán cần thực hiện \\
-% param & text &  & Tên tham số \\
-% points & list<point> &  & Danh sách điểm cần kiểm tra \\
-% power & int &  & Số mũ nguyên không âm \\
-% preset & text &  & Tên bộ thiết lập khóa đặt trước \\
-% reaction & text &  & Phương trình phản ứng hóa học cần cân bằng \\
-% region & ref &  & Mã đối tượng miền nghiệm Region \\
+% outside & choice &  & Cách đánh dấu phần ngoài miền nghiệm \\
+% overlay & bool &  & Trong lớp beamer, mỗi bất phương trình hiện ở một trang \\
+% param & text &  & Tên tham số, một chữ cái \\
 % \end{tabular}}\par\medskip
 %
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
 % Key & Type & Default & Meaning \\
-% right & ref &  & Đối tượng bên phải trong phép toán hai ngôi, các đỉnh ở phía phải \\
+% param-values & list<rat> &  & Các giá trị của tham số khi vẽ họ đường thẳng \\
+% power & int &  & Số mũ nguyên không âm \\
+% preset & text &  & Tên bộ thiết lập khóa đặt trước \\
+% reaction & text &  & Phương trình phản ứng hóa học cần cân bằng \\
+% region & text &  & Miền nghiệm: tên đã khai hoặc các bất phương trình \\
+% right & text &  & Ma trận bên phải: tên đã khai hoặc viết thẳng; các đỉnh ở phía phải \\
+% rows & int &  & Số hàng của bảng, từ 1 đến 12 \\
 % scalar & rat &  & Hệ số nhân vô hướng \\
-% show & text &  & Các phần vẽ thêm, thay cho phần mặc định của đối tượng; none thì không vẽ phần nào \\
-% show-projections & bool &  & Vẽ nét đứt chiếu đỉnh xuống trục tọa độ \\
-% step & int &  & Số bước hiển thị khi vẽ từng bất phương trình \\
 % style & map<text> &  & Ghi đè kiểu theo vai trò: {vai-trò = {khóa TikZ}} \\
+% test-points & text &  & Các điểm thử xem có thuộc miền hay không: tên điểm hoặc tọa độ \\
 % theme & text &  & Tên theme dùng khi vẽ \\
-% values & list<rat> &  & Danh sách giá trị tham số khi vẽ họ đường \\
 % vars & list<text> &  & Danh sách tên biến \\
+% view & choice &  & Kiểu hình hoặc bảng; mỗi đối tượng có danh sách riêng \\
 % window & list<real> &  & Khung cửa sổ vẽ {xmin, xmax, ymin, ymax} \\
 % \end{tabular}}\par\medskip
 %
@@ -104,7 +112,9 @@
 % general-solution & list<expr> & \cs{LPSolveSystem} \\
 % det-polys & list<expr> & \cs{LPSolveSystem} \\
 % generic-status & text & \cs{LPSolveSystem} \\
-% cases & list<surd> & \cs{LPSolveSystem} \\
+% cases & list<text> & \cs{LPSolveSystem} \\
+% steps & text & \cs{LPSolveSystem} \\
+% casio-keys & list<text> & \cs{LPSolveSystem} \\
 % \end{tabular}}
 %
 % \subsection*{Matrix}
@@ -116,12 +126,16 @@
 % rank & int & \cs{LPSolveMatrix} \\
 % det & rat & \cs{LPSolveMatrix} \\
 % trace & rat & \cs{LPSolveMatrix} \\
+% value & rat & \cs{LPSolveMatrix} \\
+% steps & text & \cs{LPSolveMatrix} \\
 % \end{tabular}}
 %
 % \subsection*{Region}
 % {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
 % Field & Type & Written by \\
 % status & text & \cs{LPSolveRegion} \\
+% is-empty & bool & \cs{LPSolveRegion} \\
+% is-bounded & bool & \cs{LPSolveRegion} \\
 % vertex-count & int & \cs{LPSolveRegion} \\
 % vertices & list<point> & \cs{LPSolveRegion} \\
 % vertex-names & list<text> & \cs{LPSolveRegion} \\
@@ -129,6 +143,8 @@
 % area & rat & \cs{LPSolveRegion} \\
 % lattice & int & \cs{LPSolveRegion} \\
 % points-inside & list<bool> & \cs{LPSolveRegion} \\
+% recession & list<point> & \cs{LPSolveRegion} \\
+% steps & text & \cs{LPSolveRegion} \\
 % \end{tabular}}
 %
 % \subsection*{Objective}
@@ -144,6 +160,7 @@
 % min-point & point & \cs{LPSolveObjective} \\
 % min-unique & bool & \cs{LPSolveObjective} \\
 % vertex-values & list<rat> & \cs{LPSolveObjective} \\
+% steps & text & \cs{LPSolveObjective} \\
 % \end{tabular}}
 %
 % \subsection*{Reaction}
@@ -188,6 +205,9 @@
 \tc_command_prefix:n { LP }
 \file_input:n { fastlinalg-msg.code.tex }
 \file_input:n { fastlinalg-common.code.tex }
+\file_input:n { fastlinalg-linear.code.tex }
+\file_input:n { fastlinalg-grid.code.tex }
+\file_input:n { fastlinalg-plane.code.tex }
 \file_input:n { fastlinalg-system.code.tex }
 \file_input:n { fastlinalg-matrix.code.tex }
 \file_input:n { fastlinalg-region.code.tex }

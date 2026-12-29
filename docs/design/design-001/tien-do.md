@@ -11,8 +11,8 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | fastfunc | xong, đã duyệt và gộp vào main |
 | faststat | xong, đã duyệt và gộp vào main |
 | fastprob | xong, đã duyệt và gộp vào main |
-| fastgraph | xong 13 đối tượng; sửa 3 lỗi do bài đối chiếu bắt được, đang kiểm lại; sau đó gửi hình duyệt |
-| fastlinalg | đang viết; xong phần đọc từng phần tử và in ma trận ở lõi |
+| fastgraph | xong 13 đối tượng, mọi bài kiểm đạt; đang sửa cách in chữ rồi gửi hình duyệt |
+| fastlinalg | viết xong 5 đối tượng và hình vẽ, đang biên dịch thử |
 | fastseq | chưa bắt đầu |
 | fastset | chưa bắt đầu |
 | fasttrig | chưa bắt đầu |
@@ -313,6 +313,50 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | Giá trị của method (4/4) | `auto`, `chessboard`, `complex-roots`, `none` | không |
 | Giá trị của view (4/4) | `chessboard`, `complex-roots`, `diagonal`, `placement` | không |
 | Khóa vẽ (1/1) | `view` | không |
+
+## `LP…System`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (0/1) | không | `equations` |
+| Trường kết quả (14/14) | `status`, `rank`, `rank-augmented`, `det`, `solution`, `cramer-dets`, `inverse`, `free-vars`, `general-solution`, `det-polys`, `generic-status`, `cases`, `steps`, `casio-keys` | không |
+| Giá trị của method (4/4) | `auto`, `gauss`, `cramer`, `inverse` | không |
+| Khóa vẽ (1/1) | `param-values` | không |
+
+## `LP…Matrix`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (5/5) | `entries`, `sum`, `power`, `scale`, `unary` | không |
+| Trường kết quả (8/8) | `rows`, `cols`, `entries`, `rank`, `det`, `trace`, `value`, `steps` | không |
+| Giá trị của op (8/8) | `add`, `sub`, `mul`, `smul`, `power`, `transpose`, `inv`, `dot` | không |
+
+## `LP…Region`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (0/1) | không | `inequalities` |
+| Trường kết quả (12/12) | `status`, `vertex-count`, `vertices`, `vertex-names`, `vertex-in`, `area`, `lattice`, `points-inside`, `is-bounded`, `is-empty`, `recession`, `steps` | không |
+| Giá trị của outside (4/4) | `none`, `hatch`, `band`, `fill` | không |
+| Khóa vẽ (3/3) | `outside`, `line-labels`, `overlay` | không |
+
+## `LP…Objective`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (2/2) | `optimize`, `function` | không |
+| Trường kết quả (11/11) | `coeffs`, `max-status`, `max-value`, `max-point`, `max-unique`, `min-status`, `min-value`, `min-point`, `min-unique`, `vertex-values`, `steps` | không |
+| Giá trị của goal (3/3) | `max`, `min`, `both` | không |
+| Giá trị của outside (4/4) | `none`, `hatch`, `band`, `fill` | không |
+| Giá trị của view (2/2) | `graph`, `table` | không |
+| Khóa vẽ (4/4) | `levels`, `outside`, `line-labels`, `view` | không |
+
+## `LP…Reaction`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (0/1) | không | `equation` |
+| Trường kết quả (6/6) | `status`, `reactants`, `products`, `species`, `coefficients`, `equation` | không |
 
 ## `Prob…Count`
 

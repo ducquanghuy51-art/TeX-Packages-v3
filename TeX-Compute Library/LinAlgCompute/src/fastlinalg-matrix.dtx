@@ -6,31 +6,8 @@
 %
 % \section{Matrix}
 %
-% A |Matrix| holds an exact rational matrix defined either directly via
-% |entries| (rows separated by |;|, items by |,|) or as the result of an
-% operation |op| on existing matrix objects |left| and |right|.
-%
-% Supported operations: |add|, |sub|, |mul|, |smul|, |power|, |transpose|,
-% and |inv|. Solving writes |rows|, |cols|, |entries|, and |rank|; for
-% square matrices it also writes |det| and |trace|.
-%
-% \begin{function}{\fastlinalg_matrix_define:}
-%   \begin{syntax}
-%     \cs{fastlinalg_matrix_define:}
-%   \end{syntax}
-%   Called inside a transaction opened by the generated commands.
-%   Parses and validates |entries| or operation keys into the object.
-%   Not expandable.
-% \end{function}
-%
-% \begin{function}{\fastlinalg_matrix_solve:}
-%   \begin{syntax}
-%     \cs{fastlinalg_matrix_solve:}
-%   \end{syntax}
-%   Called inside a transaction opened by the generated commands.
-%   Executes any pending operation and writes matrix fields.
-%   Not expandable.
-% \end{function}
+% A matrix of rational numbers, written down or made from other matrices, with
+% its rank, determinant and trace.
 %
 % \end{documentation}
 %
@@ -41,566 +18,396 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastlinalg>
-\tl_const:Nn \c_@@_mat_zero_tl { { 0 } { 1 } }
-\tl_const:Nn \c_@@_mat_one_tl { { 1 } { 1 } }
-\prop_new:N \l_@@_mat_a_prop
-\prop_new:N \l_@@_mat_b_prop
-\prop_new:N \l_@@_mat_c_prop
-\prop_new:N \l_@@_mat_grid_prop
-\int_new:N \l_@@_mat_ar_int
-\int_new:N \l_@@_mat_ac_int
-\int_new:N \l_@@_mat_br_int
-\int_new:N \l_@@_mat_bc_int
-\int_new:N \l_@@_mat_m_int
-\int_new:N \l_@@_mat_n_int
-\int_new:N \l_@@_mat_w_int
-\int_new:N \l_@@_mat_rank_int
-\int_new:N \l_@@_mat_found_int
-\int_new:N \l_@@_mat_pow_int
-\tl_new:N \l_@@_mat_op_tl
-\tl_new:N \l_@@_mat_entries_tl
-\tl_new:N \l_@@_mat_left_tl
-\tl_new:N \l_@@_mat_right_tl
-\tl_new:N \l_@@_mat_scalar_tl
-\tl_new:N \l_@@_mat_power_tl
-\tl_new:N \l_@@_mat_cell_tl
-\tl_new:N \l_@@_mat_other_tl
-\tl_new:N \l_@@_mat_pivot_tl
-\tl_new:N \l_@@_mat_factor_tl
-\tl_new:N \l_@@_mat_det_tl
-\tl_new:N \l_@@_mat_sum_tl
-\tl_new:N \l_@@_mat_row_tl
-\tl_new:N \l_@@_mat_out_tl
-\tl_new:N \l_@@_mat_tmp_tl
-\seq_new:N \l_@@_mat_rows_seq
-\seq_new:N \l_@@_mat_cells_seq
-\seq_new:N \l_@@_mat_fields_seq
-\cs_new_protected:Npn \@@_mat_get:NnnN #1#2#3#4
-  {
-    \prop_get:NeN #1 { \int_eval:n {#2} . \int_eval:n {#3} } #4
-  }
-\cs_new_protected:Npn \@@_mat_put:Nnnn #1#2#3#4
-  {
-    \prop_put:Nee #1 { \int_eval:n {#2} . \int_eval:n {#3} }
-      { \exp_not:n {#4} }
-  }
-\cs_generate_variant:Nn \@@_mat_put:Nnnn { NnnV , Nnne }
-\cs_new_protected:Npn \@@_mat_pack:NNN #1#2#3
-  {
-    \tl_clear:N \l_@@_mat_out_tl
-    \int_step_inline:nn {#2}
-      {
-        \tl_clear:N \l_@@_mat_row_tl
-        \int_step_inline:nn {#3}
-          {
-            \@@_mat_get:NnnN #1 {##1} {####1} \l_@@_mat_cell_tl
-            \tl_put_right:Ne \l_@@_mat_row_tl
-              { { \exp_not:V \l_@@_mat_cell_tl } }
-          }
-        \tl_put_right:Ne \l_@@_mat_out_tl
-          { { \exp_not:V \l_@@_mat_row_tl } }
-      }
-  }
-\cs_new_protected:Npn \@@_mat_unpack:nNNN #1#2#3#4
-  {
-    \prop_clear:N #2
-    \int_set:Nn #3 { \tl_count:n {#1} }
-    \int_zero:N #4
-    \int_step_inline:nn {#3}
-      {
-        \tl_set:Ne \l_@@_mat_row_tl { \tl_item:nn {#1} {##1} }
-        \int_compare:nNnT {#4} = { 0 }
-          { \int_set:Nn #4 { \tl_count:N \l_@@_mat_row_tl } }
-        \int_step_inline:nn {#4}
-          {
-            \tl_set:Ne \l_@@_mat_cell_tl
-              { \tl_item:Nn \l_@@_mat_row_tl {####1} }
-            \@@_mat_put:NnnV #2 {##1} {####1} \l_@@_mat_cell_tl
-          }
-      }
-  }
-\cs_generate_variant:Nn \@@_mat_unpack:nNNN { V }
-\cs_new_protected:Npn \@@_mat_parse_row:nn #1#2
-  {
-    \tl_if_blank:nTF {#2}
-      { \tc_object_fail:nn { bad-input } { entries } }
-      {
-        \seq_set_split:Nnn \l_@@_mat_cells_seq { , } {#2}
-        \int_compare:nNnTF \l_@@_mat_ac_int = { 0 }
-          {
-            \int_set:Nn \l_@@_mat_ac_int
-              { \seq_count:N \l_@@_mat_cells_seq }
-          }
-          {
-            \int_compare:nNnF
-              { \seq_count:N \l_@@_mat_cells_seq } = \l_@@_mat_ac_int
-              { \tc_object_fail:nn { bad-input } { entries } }
-          }
-        \tc_object_if_ok:T { \@@_mat_parse_cells:n {#1} }
-      }
-  }
-\cs_new_protected:Npn \@@_mat_parse_cells:n #1
-  {
-    \seq_map_indexed_inline:Nn \l_@@_mat_cells_seq
-      {
-        \tc_object_if_ok:T
-          {
-            \tc_value_read:nnNTF { rat } {##2} \l_@@_mat_cell_tl
-              {
-                \@@_mat_put:NnnV \l_@@_mat_a_prop {#1} {##1}
-                  \l_@@_mat_cell_tl
-              }
-              { \tc_object_fail:nn { bad-input } { entries } }
-          }
-      }
-  }
-\cs_new_protected:Npn \@@_mat_parse_entries:n #1
-  {
-    \tl_set:Ne \l_@@_mat_tmp_tl { \tl_to_str:n {#1} }
-    \exp_args:NV \tl_if_blank:nTF \l_@@_mat_tmp_tl
-      { \tc_object_fail:nn { bad-input } { entries } }
-      {
-        \seq_set_split:NnV \l_@@_mat_rows_seq { ; } \l_@@_mat_tmp_tl
-        \int_set:Nn \l_@@_mat_ar_int { \seq_count:N \l_@@_mat_rows_seq }
-        \int_zero:N \l_@@_mat_ac_int
-        \prop_clear:N \l_@@_mat_a_prop
-        \seq_map_indexed_inline:Nn \l_@@_mat_rows_seq
-          {
-            \tc_object_if_ok:T { \@@_mat_parse_row:nn {##1} {##2} }
-          }
-        \int_compare:nNnT \l_@@_mat_ac_int = { 0 }
-          { \tc_object_if_ok:T
-              { \tc_object_fail:nn { bad-input } { entries } } }
-      }
-  }
-\cs_generate_variant:Nn \@@_mat_parse_entries:n { V }
-\cs_new_protected:Npn \@@_mat_load_ref:nNNN #1#2#3#4
-  {
-    \tc_store_if_exist:nTF {#1}
-      {
-        \tc_store_get:nnN {#1} { type } \l_@@_mat_tmp_tl
-        \str_if_eq:VnTF \l_@@_mat_tmp_tl { Matrix }
-          {
-            \tl_set:Ne \l_@@_mat_tmp_tl
-              { \tc_store_item:nn {#1} { entries } }
-            \tl_if_empty:NTF \l_@@_mat_tmp_tl
-              { \tc_object_fail:nn { not-solved } {#1} }
-              { \@@_mat_unpack:VNNN \l_@@_mat_tmp_tl #2 #3 #4 }
-          }
-          { \tc_object_fail:nn { wrong-type } {#1} }
-      }
-      { \tc_object_fail:nn { unknown-id } {#1} }
-  }
-\cs_generate_variant:Nn \@@_mat_load_ref:nNNN { V }
-\cs_new_protected:Npn \@@_mat_define_op:
-  {
-    \str_case:VnF \l_@@_mat_op_tl
-      {
-        { add } { }
-        { sub } { }
-        { mul } { }
-        { smul } { }
-        { power } { }
-        { transpose } { }
-        { inv } { }
-      }
-      { \tc_object_fail:nn { bad-input } { op } }
-    \tc_object_if_ok:T
-      {
-        \tc_object_put:nV { op } \l_@@_mat_op_tl
-        \tl_if_empty:NTF \l_@@_mat_left_tl
-          { \tc_object_fail:nn { missing-key } { left } }
-          { \tc_object_put:nV { left } \l_@@_mat_left_tl }
-      }
-    \tc_object_if_ok:T { \@@_mat_define_op_args: }
-  }
-\cs_new_protected:Npn \@@_mat_define_op_args:
-  {
-    \str_case:Vn \l_@@_mat_op_tl
-      {
-        { add } { \@@_mat_req_right: }
-        { sub } { \@@_mat_req_right: }
-        { mul } { \@@_mat_req_right: }
-        { smul } { \@@_mat_req_scalar: }
-        { power } { \@@_mat_req_power: }
-      }
-  }
-\cs_new_protected:Npn \@@_mat_req_right:
-  {
-    \tl_if_empty:NTF \l_@@_mat_right_tl
-      { \tc_object_fail:nn { missing-key } { right } }
-      { \tc_object_put:nV { right } \l_@@_mat_right_tl }
-  }
-\cs_new_protected:Npn \@@_mat_req_scalar:
-  {
-    \tl_if_empty:NTF \l_@@_mat_scalar_tl
-      { \tc_object_fail:nn { missing-key } { scalar } }
-      {
-        \exp_args:NnV \tc_value_read:nnNTF { rat } \l_@@_mat_scalar_tl
-          \l_@@_mat_tmp_tl
-          { \tc_object_put:nV { scalar } \l_@@_mat_tmp_tl }
-          { \tc_object_fail:nn { bad-input } { scalar } }
-      }
-  }
-\cs_new_protected:Npn \@@_mat_req_power:
-  {
-    \tl_if_empty:NTF \l_@@_mat_power_tl
-      { \tc_object_fail:nn { missing-key } { power } }
-      {
-        \exp_args:NnV \tc_value_read:nnNTF { int } \l_@@_mat_power_tl
-          \l_@@_mat_tmp_tl
-          {
-            \int_compare:nNnTF { \l_@@_mat_tmp_tl } < { 0 }
-              { \tc_object_fail:nn { bad-input } { power } }
-              { \tc_object_put:nV { power } \l_@@_mat_tmp_tl }
-          }
-          { \tc_object_fail:nn { bad-input } { power } }
-      }
-  }
-\cs_new_protected:Npn \fastlinalg_matrix_define:
-  {
-    \tc_key_get:nN { op } \l_@@_mat_op_tl
-    \tc_key_get:nN { entries } \l_@@_mat_entries_tl
-    \tc_key_get:nN { left } \l_@@_mat_left_tl
-    \tc_key_get:nN { right } \l_@@_mat_right_tl
-    \tc_key_get:nN { scalar } \l_@@_mat_scalar_tl
-    \tc_key_get:nN { power } \l_@@_mat_power_tl
-    \tl_if_empty:NTF \l_@@_mat_op_tl
-      {
-        \tl_if_empty:NTF \l_@@_mat_entries_tl
-          { \tc_object_fail:nn { missing-key } { entries } }
-          {
-            \@@_mat_parse_entries:V \l_@@_mat_entries_tl
-            \tc_object_if_ok:T
-              {
-                \@@_mat_pack:NNN \l_@@_mat_a_prop
-                  \l_@@_mat_ar_int \l_@@_mat_ac_int
-                \tc_object_put:ne { rows }
-                  { \int_use:N \l_@@_mat_ar_int }
-                \tc_object_put:ne { cols }
-                  { \int_use:N \l_@@_mat_ac_int }
-                \tc_object_put:nV { entries } \l_@@_mat_out_tl
-              }
-          }
-      }
-      { \@@_mat_define_op: }
-  }
-\cs_new_protected:Npn \@@_mat_swap_rows:
-  {
-    \tl_set:Ne \l_@@_mat_det_tl
-      { \exp_args:NV \tc_rat_neg:n \l_@@_mat_det_tl }
-    \int_step_inline:nn { \l_@@_mat_w_int }
-      {
-        \@@_mat_get:NnnN \l_@@_mat_grid_prop
-          \l_@@_mat_rank_int {##1} \l_@@_mat_cell_tl
-        \@@_mat_get:NnnN \l_@@_mat_grid_prop
-          \l_@@_mat_found_int {##1} \l_@@_mat_other_tl
-        \@@_mat_put:NnnV \l_@@_mat_grid_prop
-          \l_@@_mat_rank_int {##1} \l_@@_mat_other_tl
-        \@@_mat_put:NnnV \l_@@_mat_grid_prop
-          \l_@@_mat_found_int {##1} \l_@@_mat_cell_tl
-      }
-  }
-\cs_new_protected:Npn \@@_mat_elim_row:nn #1#2
-  {
-    \@@_mat_get:NnnN \l_@@_mat_grid_prop {#1} {#2} \l_@@_mat_factor_tl
-    \exp_args:NV \tc_rat_if_zero:nF \l_@@_mat_factor_tl
-      {
-        \int_step_inline:nn { \l_@@_mat_w_int }
-          {
-            \@@_mat_get:NnnN \l_@@_mat_grid_prop
-              \l_@@_mat_rank_int {##1} \l_@@_mat_other_tl
-            \@@_mat_get:NnnN \l_@@_mat_grid_prop
-              {#1} {##1} \l_@@_mat_cell_tl
-            \tl_set:Ne \l_@@_mat_other_tl
-              { \tc_rat_mul:VV \l_@@_mat_factor_tl \l_@@_mat_other_tl }
-            \@@_mat_put:Nnne \l_@@_mat_grid_prop {#1} {##1}
-              { \tc_rat_sub:VV \l_@@_mat_cell_tl \l_@@_mat_other_tl }
-          }
-      }
-  }
-\cs_new_protected:Npn \@@_mat_reduce_pivot:n #1
-  {
-    \int_incr:N \l_@@_mat_rank_int
-    \@@_mat_get:NnnN \l_@@_mat_grid_prop
-      \l_@@_mat_found_int {#1} \l_@@_mat_pivot_tl
-    \tl_set:Ne \l_@@_mat_det_tl
-      { \tc_rat_mul:VV \l_@@_mat_det_tl \l_@@_mat_pivot_tl }
-    \int_compare:nNnF \l_@@_mat_found_int = \l_@@_mat_rank_int
-      { \@@_mat_swap_rows: }
-    \int_step_inline:nn { \l_@@_mat_w_int }
-      {
-        \@@_mat_get:NnnN \l_@@_mat_grid_prop
-          \l_@@_mat_rank_int {##1} \l_@@_mat_cell_tl
-        \@@_mat_put:Nnne \l_@@_mat_grid_prop
-          \l_@@_mat_rank_int {##1}
-          { \tc_rat_div:VV \l_@@_mat_cell_tl \l_@@_mat_pivot_tl }
-      }
-    \int_step_inline:nn { \l_@@_mat_m_int }
-      {
-        \int_compare:nNnF {##1} = \l_@@_mat_rank_int
-          { \@@_mat_elim_row:nn {##1} {#1} }
-      }
-  }
-\cs_new_protected:Npn \@@_mat_reduce_col:n #1
-  {
-    \int_zero:N \l_@@_mat_found_int
-    \int_step_inline:nnn { \l_@@_mat_rank_int + 1 } { \l_@@_mat_m_int }
-      {
-        \int_compare:nNnT \l_@@_mat_found_int = { 0 }
-          {
-            \@@_mat_get:NnnN \l_@@_mat_grid_prop {##1} {#1}
-              \l_@@_mat_pivot_tl
-            \exp_args:NV \tc_rat_if_zero:nF \l_@@_mat_pivot_tl
-              { \int_set:Nn \l_@@_mat_found_int {##1} }
-          }
-      }
-    \int_compare:nNnT \l_@@_mat_found_int > { 0 }
-      { \@@_mat_reduce_pivot:n {#1} }
-  }
-\cs_new_protected:Npn \@@_mat_reduce:
-  {
-    \int_zero:N \l_@@_mat_rank_int
-    \tl_set_eq:NN \l_@@_mat_det_tl \c_@@_mat_one_tl
-    \int_step_inline:nn { \l_@@_mat_n_int }
-      {
-        \int_compare:nNnT \l_@@_mat_rank_int < \l_@@_mat_m_int
-          { \@@_mat_reduce_col:n {##1} }
-      }
-    \int_compare:nNnT \l_@@_mat_rank_int < \l_@@_mat_n_int
-      { \tl_set_eq:NN \l_@@_mat_det_tl \c_@@_mat_zero_tl }
-  }
-\cs_new_protected:Npn \@@_mat_elem:N #1
-  {
-    \tc_object_get:nN { right } \l_@@_mat_right_tl
-    \@@_mat_load_ref:VNNN \l_@@_mat_right_tl
-      \l_@@_mat_b_prop \l_@@_mat_br_int \l_@@_mat_bc_int
-    \tc_object_if_ok:T
-      {
-        \bool_lazy_and:nnTF
-          { \int_compare_p:nNn \l_@@_mat_ar_int = \l_@@_mat_br_int }
-          { \int_compare_p:nNn \l_@@_mat_ac_int = \l_@@_mat_bc_int }
-          {
-            \prop_map_inline:Nn \l_@@_mat_b_prop
-              {
-                \prop_get:NnN \l_@@_mat_a_prop {##1} \l_@@_mat_cell_tl
-                \tl_set:Ne \l_@@_mat_cell_tl
-                  { \exp_args:NV #1 \l_@@_mat_cell_tl {##2} }
-                \prop_put:NnV \l_@@_mat_a_prop {##1} \l_@@_mat_cell_tl
-              }
-          }
-          { \tc_object_fail:nn { bad-input } { size } }
-      }
-  }
-\cs_new_protected:Npn \@@_mat_mul_cell:nnn #1#2#3
-  {
-    \tl_set_eq:NN \l_@@_mat_sum_tl \c_@@_mat_zero_tl
-    \int_step_inline:nn {#3}
-      {
-        \@@_mat_get:NnnN \l_@@_mat_a_prop {#1} {##1} \l_@@_mat_cell_tl
-        \@@_mat_get:NnnN \l_@@_mat_b_prop {##1} {#2} \l_@@_mat_other_tl
-        \tl_set:Ne \l_@@_mat_cell_tl
-          { \tc_rat_mul:VV \l_@@_mat_cell_tl \l_@@_mat_other_tl }
-        \tl_set:Ne \l_@@_mat_sum_tl
-          { \tc_rat_add:VV \l_@@_mat_sum_tl \l_@@_mat_cell_tl }
-      }
-    \@@_mat_put:NnnV \l_@@_mat_c_prop {#1} {#2} \l_@@_mat_sum_tl
-  }
-\cs_new_protected:Npn \@@_mat_product:n #1
-  {
-    \prop_clear:N \l_@@_mat_c_prop
-    \int_step_inline:nn { \l_@@_mat_ar_int }
-      {
-        \int_step_inline:nn {#1}
-          { \@@_mat_mul_cell:nnn {##1} {####1} { \l_@@_mat_ac_int } }
-      }
-    \prop_set_eq:NN \l_@@_mat_a_prop \l_@@_mat_c_prop
-  }
-\cs_new_protected:Npn \@@_mat_op_mul:
-  {
-    \tc_object_get:nN { right } \l_@@_mat_right_tl
-    \@@_mat_load_ref:VNNN \l_@@_mat_right_tl
-      \l_@@_mat_b_prop \l_@@_mat_br_int \l_@@_mat_bc_int
-    \tc_object_if_ok:T
-      {
-        \int_compare:nNnTF \l_@@_mat_ac_int = \l_@@_mat_br_int
-          {
-            \@@_mat_product:n { \l_@@_mat_bc_int }
-            \int_set_eq:NN \l_@@_mat_ac_int \l_@@_mat_bc_int
-          }
-          { \tc_object_fail:nn { bad-input } { size } }
-      }
-  }
-\cs_new_protected:Npn \@@_mat_op_smul:
-  {
-    \tc_object_get:nN { scalar } \l_@@_mat_scalar_tl
-    \prop_map_inline:Nn \l_@@_mat_a_prop
-      {
-        \tl_set:Ne \l_@@_mat_cell_tl
-          { \exp_args:NV \tc_rat_mul:nn \l_@@_mat_scalar_tl {##2} }
-        \prop_put:NnV \l_@@_mat_a_prop {##1} \l_@@_mat_cell_tl
-      }
-  }
-\cs_new_protected:Npn \@@_mat_op_transpose:
-  {
-    \prop_clear:N \l_@@_mat_c_prop
-    \int_step_inline:nn { \l_@@_mat_ar_int }
-      {
-        \int_step_inline:nn { \l_@@_mat_ac_int }
-          {
-            \@@_mat_get:NnnN \l_@@_mat_a_prop {##1} {####1}
-              \l_@@_mat_cell_tl
-            \@@_mat_put:NnnV \l_@@_mat_c_prop {####1} {##1}
-              \l_@@_mat_cell_tl
-          }
-      }
-    \prop_set_eq:NN \l_@@_mat_a_prop \l_@@_mat_c_prop
-    \int_set_eq:NN \l_tmpa_int \l_@@_mat_ar_int
-    \int_set_eq:NN \l_@@_mat_ar_int \l_@@_mat_ac_int
-    \int_set_eq:NN \l_@@_mat_ac_int \l_tmpa_int
-  }
-\cs_new_protected:Npn \@@_mat_set_id:Nn #1#2
-  {
-    \prop_clear:N #1
-    \int_step_inline:nn {#2}
-      {
-        \int_step_inline:nn {#2}
-          {
-            \@@_mat_put:Nnne #1 {##1} {####1}
-              {
-                \int_compare:nNnTF {##1} = {####1}
-                  { \c_@@_mat_one_tl } { \c_@@_mat_zero_tl }
-              }
-          }
-      }
-  }
-\cs_new_protected:Npn \@@_mat_pow_step:
-  {
-    \int_if_odd:nT { \l_@@_mat_pow_int }
-      { \@@_mat_product:n { \l_@@_mat_ac_int } }
-    \int_set:Nn \l_@@_mat_pow_int
-      { \int_div_truncate:nn { \l_@@_mat_pow_int } { 2 } }
-    \int_compare:nNnT \l_@@_mat_pow_int > { 0 }
-      {
-        \prop_set_eq:NN \l_@@_mat_grid_prop \l_@@_mat_a_prop
-        \prop_set_eq:NN \l_@@_mat_a_prop \l_@@_mat_b_prop
-        \@@_mat_product:n { \l_@@_mat_ac_int }
-        \prop_set_eq:NN \l_@@_mat_b_prop \l_@@_mat_a_prop
-        \prop_set_eq:NN \l_@@_mat_a_prop \l_@@_mat_grid_prop
-        \@@_mat_pow_step:
-      }
-  }
-\cs_new_protected:Npn \@@_mat_op_power:
-  {
-    \int_compare:nNnTF \l_@@_mat_ar_int = \l_@@_mat_ac_int
-      {
-        \tc_object_get:nN { power } \l_@@_mat_power_tl
-        \int_set:Nn \l_@@_mat_pow_int { \l_@@_mat_power_tl }
-        \prop_set_eq:NN \l_@@_mat_b_prop \l_@@_mat_a_prop
-        \@@_mat_set_id:Nn \l_@@_mat_a_prop { \l_@@_mat_ar_int }
-        \@@_mat_pow_step:
-      }
-      { \tc_object_fail:nn { bad-input } { power } }
-  }
-\cs_new_protected:Npn \@@_mat_op_inv:
-  {
-    \int_compare:nNnTF \l_@@_mat_ar_int = \l_@@_mat_ac_int
-      {
-        \prop_set_eq:NN \l_@@_mat_grid_prop \l_@@_mat_a_prop
-        \int_set_eq:NN \l_@@_mat_m_int \l_@@_mat_ar_int
-        \int_set_eq:NN \l_@@_mat_n_int \l_@@_mat_ac_int
-        \int_set:Nn \l_@@_mat_w_int { 2 * \l_@@_mat_n_int }
-        \int_step_inline:nn { \l_@@_mat_n_int }
-          {
-            \int_step_inline:nn { \l_@@_mat_n_int }
-              {
-                \@@_mat_put:Nnne \l_@@_mat_grid_prop {##1}
-                  { \l_@@_mat_n_int + ####1 }
-                  {
-                    \int_compare:nNnTF {##1} = {####1}
-                      { \c_@@_mat_one_tl } { \c_@@_mat_zero_tl }
-                  }
-              }
-          }
-        \@@_mat_reduce:
-        \int_compare:nNnTF \l_@@_mat_rank_int = \l_@@_mat_n_int
-          {
-            \int_step_inline:nn { \l_@@_mat_n_int }
-              {
-                \int_step_inline:nn { \l_@@_mat_n_int }
-                  {
-                    \@@_mat_get:NnnN \l_@@_mat_grid_prop {##1}
-                      { \l_@@_mat_n_int + ####1 } \l_@@_mat_cell_tl
-                    \@@_mat_put:NnnV \l_@@_mat_a_prop {##1} {####1}
-                      \l_@@_mat_cell_tl
-                  }
-              }
-          }
-          { \tc_object_fail:nn { no-solution } { singular } }
-      }
-      { \tc_object_fail:nn { bad-input } { inv } }
-  }
-\cs_new_protected:Npn \@@_mat_run_op:
-  {
-    \tc_object_get:nN { left } \l_@@_mat_left_tl
-    \@@_mat_load_ref:VNNN \l_@@_mat_left_tl
-      \l_@@_mat_a_prop \l_@@_mat_ar_int \l_@@_mat_ac_int
-    \tc_object_if_ok:T
-      {
-        \str_case:VnF \l_@@_mat_op_tl
-          {
-            { add }       { \@@_mat_elem:N \tc_rat_add:nn }
-            { sub }       { \@@_mat_elem:N \tc_rat_sub:nn }
-            { mul }       { \@@_mat_op_mul: }
-            { smul }      { \@@_mat_op_smul: }
-            { transpose } { \@@_mat_op_transpose: }
-            { power }     { \@@_mat_op_power: }
-            { inv }       { \@@_mat_op_inv: }
-          }
-          { \tc_object_fail:nn { bad-input } { op } }
-      }
-  }
-\cs_new_protected:Npn \@@_mat_publish:
-  {
-    \@@_mat_pack:NNN \l_@@_mat_a_prop
-      \l_@@_mat_ar_int \l_@@_mat_ac_int
-    \tc_object_put:ne { rows } { \int_use:N \l_@@_mat_ar_int }
-    \tc_object_put:ne { cols } { \int_use:N \l_@@_mat_ac_int }
-    \tc_object_put:nV { entries } \l_@@_mat_out_tl
-    \prop_set_eq:NN \l_@@_mat_grid_prop \l_@@_mat_a_prop
-    \int_set_eq:NN \l_@@_mat_m_int \l_@@_mat_ar_int
-    \int_set_eq:NN \l_@@_mat_n_int \l_@@_mat_ac_int
-    \int_set_eq:NN \l_@@_mat_w_int \l_@@_mat_ac_int
-    \@@_mat_reduce:
-    \tc_object_put:ne { rank } { \int_use:N \l_@@_mat_rank_int }
-    \int_compare:nNnT \l_@@_mat_ar_int = \l_@@_mat_ac_int
-      {
-        \tc_object_put:nV { det } \l_@@_mat_det_tl
-        \tl_set_eq:NN \l_@@_mat_sum_tl \c_@@_mat_zero_tl
-        \int_step_inline:nn { \l_@@_mat_ar_int }
-          {
-            \@@_mat_get:NnnN \l_@@_mat_a_prop {##1} {##1}
-              \l_@@_mat_cell_tl
-            \tl_set:Ne \l_@@_mat_sum_tl
-              { \tc_rat_add:VV \l_@@_mat_sum_tl \l_@@_mat_cell_tl }
-          }
-        \tc_object_put:nV { trace } \l_@@_mat_sum_tl
-      }
-  }
+\seq_new:N \l_@@_mx_a_seq
+\seq_new:N \l_@@_mx_b_seq
+\seq_new:N \l_@@_mx_c_seq
+\seq_new:N \l_@@_mx_line_seq
+\seq_new:N \l_@@_mx_cell_seq
+\tl_new:N \l_@@_mx_tl
+\tl_new:N \l_@@_mx_row_tl
+\tl_new:N \l_@@_mx_op_tl
+\tl_new:N \l_@@_mx_step_tl
+\tl_new:N \l_@@_mx_scalar_tl
+\int_new:N \l_@@_mx_int
+\cs_new_protected:Npn \fastlinalg_matrix_define: { \tc_object_copy: }
 \cs_new_protected:Npn \fastlinalg_matrix_solve:
   {
-    \tl_set:Ne \l_@@_mat_op_tl { \tc_object_item:n { op } }
-    \tl_if_empty:NTF \l_@@_mat_op_tl
+    \bool_set_false:N \l_tc_x_decimal_bool
+    \tc_x_put_none:n { rank , det , trace , value , steps }
+    \tl_clear:N \l_@@_mx_step_tl
+    \tl_set:Ne \l_@@_mx_op_tl { \tc_object_item:n { op } }
+    \tl_if_empty:NTF \l_@@_mx_op_tl
+      { \@@_mx_written: }
       {
-        \tc_object_get:nN { entries } \l_@@_mat_tmp_tl
-        \tc_object_if_ok:T
+        \@@_mx_side:nN { left } \l_@@_mx_a_seq
+        \tc_object_if_ok:T { \use:c { @@_mx_ \l_@@_mx_op_tl : } }
+      }
+    \tc_object_if_ok:T { \@@_mx_put: }
+  }
+%% Input
+\cs_new_protected:Npn \@@_mx_bad:n #1 { \tc_object_bad:nn {#1} { matrix } }
+\cs_generate_variant:Nn \@@_mx_bad:n { V }
+\cs_new_protected:Npn \@@_mx_read:nN #1#2
+  {
+    \seq_clear:N #2
+    \int_zero:N \l_@@_mx_int
+    \tl_set:Nn \l_@@_mx_tl {#1}
+    \regex_replace_once:nnN { \A \[ (.*) \] \Z } { \1 } \l_@@_mx_tl
+    \tc_item_split:VnN \l_@@_mx_tl { ; } \l_@@_mx_line_seq
+    \seq_map_inline:Nn \l_@@_mx_line_seq
+      {
+        \tc_item_split:nnN {##1} { , } \l_@@_mx_cell_seq
+        \int_compare:nNnT \l_@@_mx_int = { 0 }
+          { \int_set:Nn \l_@@_mx_int { \seq_count:N \l_@@_mx_cell_seq } }
+        \int_compare:nNnF { \seq_count:N \l_@@_mx_cell_seq } = \l_@@_mx_int
+          { \@@_mx_bad:n {#1} }
+        \tl_clear:N \l_@@_mx_row_tl
+        \seq_map_inline:Nn \l_@@_mx_cell_seq
           {
-            \@@_mat_unpack:VNNN \l_@@_mat_tmp_tl
-              \l_@@_mat_a_prop \l_@@_mat_ar_int \l_@@_mat_ac_int
+            \tc_value_read:nnNTF { rat } {####1} \l_@@_mx_tl
+              {
+                \tl_put_right:Ne \l_@@_mx_row_tl
+                  { { \exp_not:V \l_@@_mx_tl } }
+              }
+              { \@@_mx_bad:n {#1} }
+          }
+        \seq_put_right:NV #2 \l_@@_mx_row_tl
+      }
+    \seq_if_empty:NT #2 { \@@_mx_bad:n {#1} }
+  }
+\cs_generate_variant:Nn \@@_mx_read:nN { V }
+% One row can be cut into |rows| rows of |cols| numbers.
+\cs_new_protected:Npn \@@_mx_written:
+  {
+    \tc_item_get:nN { entries } \l_@@_mx_tl
+    \@@_mx_read:VN \l_@@_mx_tl \l_@@_mx_c_seq
+    \tc_object_if_ok:T
+      {
+        \tl_set:Ne \l_@@_mx_tl
+          { \tc_object_item:n { rows } , \tc_object_item:n { cols } }
+        \str_if_eq:VnF \l_@@_mx_tl { , }
+          { \exp_last_unbraced:NV \@@_mx_shape:w \l_@@_mx_tl \s_stop }
+      }
+  }
+\cs_new_protected:Npn \@@_mx_shape:w #1,#2 \s_stop
+  {
+    \seq_set_eq:NN \l_@@_mx_line_seq \l_@@_mx_c_seq
+    \tl_set:Ne \l_@@_mx_row_tl { \seq_use:Nn \l_@@_mx_line_seq { } }
+    \int_set:Nn \l_@@_mx_int { \tl_count:N \l_@@_mx_row_tl }
+    \int_compare:nNnTF { \seq_count:N \l_@@_mx_c_seq } = { 1 }
+      {
+        \tl_if_empty:nTF {#2}
+          {
+            \exp_args:Nne \@@_mx_cut:nn {#1}
+              { \int_div_truncate:nn \l_@@_mx_int {#1} }
+          }
+          {
+            \tl_if_empty:nTF {#1}
+              {
+                \exp_args:Ne \@@_mx_cut:nn
+                  { \int_div_truncate:nn \l_@@_mx_int {#2} } {#2}
+              }
+              { \@@_mx_cut:nn {#1} {#2} }
           }
       }
-      { \@@_mat_run_op: }
-    \tc_object_if_ok:T { \@@_mat_publish: }
+      {
+        \bool_lazy_or:nnF
+          {
+            \str_if_eq_p:ee { #1, \@@_gd_cols:N \l_@@_mx_c_seq }
+              { \seq_count:N \l_@@_mx_c_seq ,
+                \tl_if_empty:nTF {#2} { \@@_gd_cols:N \l_@@_mx_c_seq } {#2} }
+          }
+          { \str_if_eq_p:ee { #1, #2 } { , \@@_gd_cols:N \l_@@_mx_c_seq } }
+          { \tc_object_bad:nn { #1 ~ x ~ #2 } { matrix-size } }
+      }
+  }
+\cs_new_protected:Npn \@@_mx_cut:nn #1#2
+  {
+    \int_compare:nNnTF { #1 * #2 } = \l_@@_mx_int
+      {
+        \seq_clear:N \l_@@_mx_c_seq
+        \int_step_inline:nn {#1}
+          {
+            \seq_put_right:Ne \l_@@_mx_c_seq
+              {
+                \tl_range:Nnn \l_@@_mx_row_tl { ( ##1 - 1 ) * #2 + 1 }
+                  { ##1 * #2 }
+              }
+          }
+      }
+      { \tc_object_bad:nn { #1 ~ x ~ #2 } { matrix-size } }
+  }
+% An operand is the name of a matrix, or a matrix.
+\cs_new_protected:Npn \@@_mx_side:nN #1#2
+  {
+    \tc_item_get:nN {#1} \l_@@_mx_tl
+    \regex_match:nVTF { \A \s* [A-Za-z] } \l_@@_mx_tl
+      {
+        \tc_source_get:nn {#1} { Matrix }
+        \tc_object_if_ok:T { \tc_source_take:nN { _grid } #2 }
+      }
+      { \@@_mx_read:VN \l_@@_mx_tl #2 }
+  }
+%% Operations
+\cs_new:Npn \@@_mx_size:N #1
+  { \seq_count:N #1 \c_space_tl x \c_space_tl \@@_gd_cols:N #1 }
+% |#1| builds the entry in the row |##1| and the column |##2|.
+\cs_new_protected:Npn \@@_mx_fill:nnn #1#2#3
+  {
+    \cs_set:Npn \@@_mx_entry:nn ##1##2 { {#3} }
+    \seq_clear:N \l_@@_mx_c_seq
+    \int_step_inline:nn {#1}
+      {
+        \seq_put_right:Ne \l_@@_mx_c_seq
+          { \int_step_tokens:nn {#2} { \@@_mx_entry:nn {##1} } }
+      }
+  }
+\cs_new:Npn \@@_mx_entry:nn #1#2 { }
+\cs_new_protected:Npn \@@_mx_add: { \@@_mx_sum:Nn \@@_q_add:nn { + } }
+\cs_new_protected:Npn \@@_mx_sub: { \@@_mx_sum:Nn \@@_q_sub:nn { - } }
+\cs_new_protected:Npn \@@_mx_sum:Nn #1#2
+  {
+    \@@_mx_side:nN { right } \l_@@_mx_b_seq
+    \tc_object_if_ok:T
+      {
+        \str_if_eq:eeTF { \@@_mx_size:N \l_@@_mx_a_seq }
+          { \@@_mx_size:N \l_@@_mx_b_seq }
+          {
+            \@@_mx_fill:nnn { \seq_count:N \l_@@_mx_a_seq }
+              { \@@_gd_cols:N \l_@@_mx_a_seq }
+              {
+                #1 { \@@_gd_cell:Nnn \l_@@_mx_a_seq {##1} {##2} }
+                  { \@@_gd_cell:Nnn \l_@@_mx_b_seq {##1} {##2} }
+              }
+            \@@_mx_steps:n {#2}
+          }
+          { \@@_mx_unfit: }
+      }
+  }
+\cs_new_protected:Npn \@@_mx_unfit:
+  {
+    \tc_object_bad:en
+      { \@@_mx_size:N \l_@@_mx_a_seq , ~ \@@_mx_size:N \l_@@_mx_b_seq }
+      { matrix-sizes }
+  }
+\cs_new_protected:Npn \@@_mx_steps:n #1
+  {
+    \tl_set:Ne \l_@@_mx_step_tl
+      {
+        \@@_gd_text:Nn \l_@@_mx_a_seq { 0 } ~ #1 ~
+        \@@_gd_text:Nn \l_@@_mx_b_seq { 0 } ~ = ~
+        \@@_gd_text:Nn \l_@@_mx_c_seq { 0 }
+      }
+  }
+\cs_new_protected:Npn \@@_mx_mul:
+  {
+    \@@_mx_side:nN { right } \l_@@_mx_b_seq
+    \tc_object_if_ok:T
+      {
+        \@@_mx_product:
+        \tc_object_if_ok:T { \@@_mx_steps:n { * } }
+      }
+  }
+\cs_new_protected:Npn \@@_mx_product:
+  {
+    \int_set:Nn \l_@@_mx_int { \@@_gd_cols:N \l_@@_mx_a_seq }
+    \int_compare:nNnTF \l_@@_mx_int = { \seq_count:N \l_@@_mx_b_seq }
+      {
+        \@@_mx_fill:nnn { \seq_count:N \l_@@_mx_a_seq }
+          { \@@_gd_cols:N \l_@@_mx_b_seq }
+          { \@@_mx_inner:nnn { 1 } {##1} {##2} }
+      }
+      { \@@_mx_unfit: }
+  }
+\cs_new:Npn \@@_mx_inner:nnn #1#2#3
+  {
+    \int_compare:nNnTF {#1} > \l_@@_mx_int { {0}{1} }
+      {
+        \@@_q_add:nn
+          {
+            \@@_q_mul:nn { \@@_gd_cell:Nnn \l_@@_mx_a_seq {#2} {#1} }
+              { \@@_gd_cell:Nnn \l_@@_mx_b_seq {#1} {#3} }
+          }
+          { \exp_args:Ne \@@_mx_inner:nnn { \int_eval:n { #1 + 1 } } {#2} {#3} }
+      }
+  }
+\cs_new_protected:Npn \@@_mx_smul:
+  {
+    \tc_item_get:nN { scalar } \l_@@_mx_tl
+    \exp_args:NnV \tc_value_read:nnNTF { rat } \l_@@_mx_tl \l_@@_mx_scalar_tl
+      {
+        \@@_mx_fill:nnn { \seq_count:N \l_@@_mx_a_seq }
+          { \@@_gd_cols:N \l_@@_mx_a_seq }
+          {
+            \@@_q_mul:nn { \l_@@_mx_scalar_tl }
+              { \@@_gd_cell:Nnn \l_@@_mx_a_seq {##1} {##2} }
+          }
+        \tl_set:Ne \l_@@_mx_step_tl
+          {
+            \@@_ob_factor:n { \l_@@_mx_scalar_tl } ~ * ~
+            \@@_gd_text:Nn \l_@@_mx_a_seq { 0 } ~ = ~
+            \@@_gd_text:Nn \l_@@_mx_c_seq { 0 }
+          }
+      }
+      { \tc_object_bad:Vn \l_@@_mx_tl { matrix-number } }
+  }
+\cs_new_protected:Npn \@@_mx_transpose:
+  {
+    \@@_mx_fill:nnn { \@@_gd_cols:N \l_@@_mx_a_seq }
+      { \seq_count:N \l_@@_mx_a_seq }
+      { \@@_gd_cell:Nnn \l_@@_mx_a_seq {##2} {##1} }
+    \tl_set:Ne \l_@@_mx_step_tl
+      {
+        A ~ = ~ \@@_gd_text:Nn \l_@@_mx_a_seq { 0 } , ~
+        A \c_circumflex_str T ~ = ~ \@@_gd_text:Nn \l_@@_mx_c_seq { 0 }
+      }
+  }
+% Two rows or columns with the same number of entries.
+\cs_new_protected:Npn \@@_mx_dot:
+  {
+    \@@_mx_side:nN { right } \l_@@_mx_b_seq
+    \tc_object_if_ok:T
+      {
+        \int_compare:nNnT { \seq_count:N \l_@@_mx_a_seq } > { 1 }
+          { \@@_mx_turn:N \l_@@_mx_a_seq }
+        \int_compare:nNnT { \@@_gd_cols:N \l_@@_mx_b_seq } > { 1 }
+          { \@@_mx_turn:N \l_@@_mx_b_seq }
+        \int_compare:nNnT
+          { \seq_count:N \l_@@_mx_a_seq * \@@_gd_cols:N \l_@@_mx_b_seq } > { 1 }
+          { \@@_mx_unfit: }
+        \tc_object_if_ok:T { \@@_mx_product: }
+        \tc_object_if_ok:T
+          {
+            \tc_object_put:ne { value }
+              { \@@_q_text:n { \@@_gd_cell:Nnn \l_@@_mx_c_seq { 1 } { 1 } } }
+            \tl_set:Ne \l_@@_mx_step_tl
+              {
+                \int_step_tokens:nn \l_@@_mx_int { \@@_mx_dot:n } ~ = ~
+                \@@_q_text:n { \@@_gd_cell:Nnn \l_@@_mx_c_seq { 1 } { 1 } }
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_mx_turn:N #1
+  {
+    \@@_mx_fill:nnn { \@@_gd_cols:N #1 } { \seq_count:N #1 }
+      { \@@_gd_cell:Nnn #1 {##2} {##1} }
+    \seq_set_eq:NN #1 \l_@@_mx_c_seq
+  }
+\cs_new:Npn \@@_mx_dot:n #1
+  {
+    \int_compare:nNnF {#1} = { 1 } { ~ + ~ }
+    \@@_ob_factor:n { \@@_gd_cell:Nnn \l_@@_mx_a_seq { 1 } {#1} } *
+    \@@_ob_factor:n { \@@_gd_cell:Nnn \l_@@_mx_b_seq {#1} { 1 } }
+  }
+%% Powers and the inverse
+\cs_new_protected:Npn \@@_mx_square:T #1
+  {
+    \int_compare:nNnTF { \seq_count:N \l_@@_mx_a_seq }
+      = { \@@_gd_cols:N \l_@@_mx_a_seq }
+      {#1}
+      {
+        \tc_object_bad:en { \@@_mx_size:N \l_@@_mx_a_seq } { square-matrix }
+      }
+  }
+% The steps have the powers from the second on.
+\cs_new_protected:Npn \@@_mx_power:
+  {
+    \@@_mx_square:T
+      {
+        \tl_set:Ne \l_@@_mx_tl { \tc_object_item:n { power } }
+        \bool_lazy_or:nnTF
+          { \int_compare_p:nNn \l_@@_mx_tl < { 0 } }
+          { \int_compare_p:nNn \l_@@_mx_tl > { 50 } }
+          { \tc_object_bad:Vn \l_@@_mx_tl { matrix-power } }
+          { \@@_mx_powers:V \l_@@_mx_tl }
+      }
+  }
+\cs_new_protected:Npn \@@_mx_powers:n #1
+  {
+    \@@_mx_fill:nnn { \seq_count:N \l_@@_mx_a_seq }
+      { \seq_count:N \l_@@_mx_a_seq }
+      { \int_compare:nNnTF {##1} = {##2} { {1}{1} } { {0}{1} } }
+    \seq_clear:N \l_@@_mx_line_seq
+    \int_step_inline:nn {#1}
+      {
+        \seq_set_eq:NN \l_@@_mx_b_seq \l_@@_mx_c_seq
+        \@@_mx_product:
+        \seq_put_right:Ne \l_@@_mx_line_seq
+          {
+            A \int_compare:nNnF {##1} = { 1 } { \c_circumflex_str ##1 } ~ = ~
+            \@@_gd_text:Nn \l_@@_mx_c_seq { 0 }
+          }
+      }
+    \int_compare:nNnT {#1} = { 0 }
+      {
+        \seq_put_right:Ne \l_@@_mx_line_seq
+          { A \c_circumflex_str 0 ~ = ~ \@@_gd_text:Nn \l_@@_mx_c_seq { 0 } }
+      }
+    \tl_set:Ne \l_@@_mx_step_tl { \seq_use:Nn \l_@@_mx_line_seq { , ~ } }
+  }
+\cs_generate_variant:Nn \@@_mx_powers:n { V }
+% The identity matrix beside the matrix becomes the inverse.
+\cs_new_protected:Npn \@@_mx_inv:
+  {
+    \@@_mx_square:T
+      {
+        \int_set:Nn \l_@@_sy_n_int { \seq_count:N \l_@@_mx_a_seq }
+        \int_zero:N \l_@@_sy_pivot_int
+        \seq_clear:N \l_@@_gd_seq
+        \seq_map_inline:Nn \l_@@_mx_a_seq
+          {
+            \int_incr:N \l_@@_sy_pivot_int
+            \tl_set:Ne \l_@@_mx_row_tl
+              {
+                \int_step_tokens:nn { 2 * \l_@@_sy_n_int }
+                  { \@@_gd_unit:nn {##1} }
+              }
+            \seq_put_right:NV \l_@@_gd_seq \l_@@_mx_row_tl
+          }
+        \@@_gd_forward:n \l_@@_sy_n_int
+        \@@_q_if_zero:nTF { \l_@@_gd_det_tl }
+          {
+            \tc_object_bad:en { \@@_gd_text:Nn \l_@@_mx_a_seq { 0 } }
+              { regular-matrix }
+          }
+          {
+            \@@_gd_back:
+            \tl_set_eq:NN \l_@@_mx_step_tl \l_@@_gd_step_tl
+            \@@_gd_right:n \l_@@_sy_n_int
+            \seq_set_eq:NN \l_@@_mx_c_seq \l_@@_gd_seq
+          }
+      }
+  }
+%% Fields
+\cs_new_protected:Npn \@@_mx_put:
+  {
+    \tc_item_keep:nN { _grid } \l_@@_mx_c_seq
+    \tc_object_put:ne { entries } { \@@_gd_text:Nn \l_@@_mx_c_seq { 0 } }
+    \tc_object_put:ne { rows } { \seq_count:N \l_@@_mx_c_seq }
+    \tc_object_put:ne { cols } { \@@_gd_cols:N \l_@@_mx_c_seq }
+    \seq_set_eq:NN \l_@@_gd_seq \l_@@_mx_c_seq
+    \int_set:Nn \l_@@_mx_int { \@@_gd_cols:N \l_@@_mx_c_seq }
+    \int_compare:nNnT \l_@@_mx_int = { \seq_count:N \l_@@_mx_c_seq }
+      {
+        \tl_set:Nn \l_@@_mx_tl { {0}{1} }
+        \int_step_inline:nn \l_@@_mx_int
+          {
+            \tl_set:Ne \l_@@_mx_tl
+              {
+                \@@_q_add:nn { \l_@@_mx_tl }
+                  { \@@_gd_cell:Nnn \l_@@_mx_c_seq {##1} {##1} }
+              }
+          }
+        \tc_object_put:ne { trace } { \@@_q_text:n { \l_@@_mx_tl } }
+      }
+    \@@_gd_forward:n \l_@@_mx_int
+    \tc_object_put:ne { rank } { \int_use:N \l_@@_gd_rank_int }
+    \int_compare:nNnT \l_@@_mx_int = { \seq_count:N \l_@@_mx_c_seq }
+      { \tc_object_put:ne { det } { \@@_q_text:n { \l_@@_gd_det_tl } } }
+    \tl_if_empty:NT \l_@@_mx_step_tl
+      { \tl_set_eq:NN \l_@@_mx_step_tl \l_@@_gd_step_tl }
+    \tc_object_put:nV { steps } \l_@@_mx_step_tl
   }
 %</code>
 %    \end{macrocode}

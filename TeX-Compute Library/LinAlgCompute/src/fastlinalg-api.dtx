@@ -9,18 +9,25 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastlinalg>
+\tc_object_choices:nnn { System } { method }
+  {
+    auto, gauss, cramer, inverse
+  }
 \tc_object_declare:nnn { System }
   {
     status, rank, rank-augmented, det, solution, cramer-dets,
     inverse, free-vars, general-solution, det-polys,
-    generic-status, cases
+    generic-status, cases, steps, casio-keys
    }
-  { eq, vars, param }
+  { eq, param }
 \tc_command_new:nnn { LPDefineSystem }
-  { id!, eq!, vars, param, locale, on-error, preset }
+  {
+    id!, eq!, vars, param, method, locale, on-error,
+    preset
+   }
   {
     \tc_object_begin:nnnn { System } { define }
-      { LPDefineSystem } { eq, vars, param }
+      { LPDefineSystem } { eq, vars, param, method }
     \fastlinalg_system_define:
     \tc_object_commit:
   }
@@ -31,7 +38,7 @@
    }
   {
     \tc_object_begin:nnnn { System } { solve }
-      { LPSolveSystem } { eq, vars, param }
+      { LPSolveSystem } { eq, vars, param, method }
     \tc_object_if_input:T
       {
         \tc_object_require:n { eq }
@@ -41,34 +48,66 @@
     \tc_object_commit:
   }
 \tc_command_new:nnn { LPDrawSystem }
-  { id! , theme , style , values , window , locale , on-error , preset }
+  { id! , theme , style , param-values , window , line-labels , locale , on-error , preset }
   {
     \tc_object_begin:nnnn { System } { draw } { LPDrawSystem } { }
     \tc_object_if_ok:T { \tc_draw_scope:n { \fastlinalg_system_draw: } }
     \tc_object_commit:
   }
+\tc_command_own:nn { LPDefineSystem }
+  {
+    method, param
+  }
+\tc_command_own:nn { LPSolveSystem }
+  {
+    method, param
+  }
+\tc_command_own:nn { LPDrawSystem }
+  {
+    method, param
+  }
+\tc_object_forms:nnn { Matrix } { op }
+  {
+    { {entries} {op,entries} {rows,cols} }
+    { {sum} {op,op,left,right} {} }
+    { {power} {op,op,left,power} {} }
+    { {scale} {op,op,left,scalar} {} }
+    { {unary} {op,op,left} {} }
+  }
+\tc_object_choices:nnn { Matrix } { op }
+  {
+    add, sub, mul, dot, smul, power, transpose, inv
+  }
 \tc_object_declare:nnn { Matrix }
-  { rows, cols, entries, rank, det, trace }
+  { rows, cols, entries, rank, det, trace, value, steps }
   {  }
 \tc_command_new:nnn { LPDefineMatrix }
   {
-    id!, entries, op, left, right, scalar, power, locale,
-    on-error, preset
+    id!, entries, rows, cols, op, left, right, scalar,
+    power, locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { Matrix } { define }
-      { LPDefineMatrix } { entries, op, left, right, scalar, power }
+      { LPDefineMatrix }
+      {
+        entries, rows, cols, op, left, right, scalar,
+        power
+   }
     \fastlinalg_matrix_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { LPSolveMatrix }
   {
-    id!, entries, op, left, right, scalar, power, limit,
-    locale, on-error, preset
+    id!, entries, rows, cols, op, left, right, scalar,
+    power, limit, locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { Matrix } { solve }
-      { LPSolveMatrix } { entries, op, left, right, scalar, power }
+      { LPSolveMatrix }
+      {
+        entries, rows, cols, op, left, right, scalar,
+        power
+   }
     \tc_object_if_input:T
       {
         \tc_object_require:n {  }
@@ -77,32 +116,44 @@
     \tc_object_if_ok:T { \fastlinalg_matrix_solve: }
     \tc_object_commit:
   }
-\tc_object_choices:nnn { Region } { show }
+\tc_command_own:nn { LPDefineMatrix }
   {
-    region, step, lattice
+    op
+  }
+\tc_command_own:nn { LPSolveMatrix }
+  {
+    op
+  }
+\tc_object_choices:nnn { Region } { outside }
+  {
+    none, hatch, band, fill
   }
 \tc_object_declare:nnn { Region }
   {
-    status, vertex-count, vertices, vertex-names, vertex-in,
-    area, lattice, points-inside
+    status, is-empty, is-bounded, vertex-count, vertices,
+    vertex-names, vertex-in, area, lattice, points-inside,
+    recession, steps
    }
-  { ineq, status, vertices, vertex-names, vertex-in }
+  { status }
 \tc_command_new:nnn { LPDefineRegion }
-  { id!, ineq!, vars, points, locale, on-error, preset }
+  {
+    id!, ineq!, vars, test-points, locale, on-error,
+    preset
+   }
   {
     \tc_object_begin:nnnn { Region } { define }
-      { LPDefineRegion } { ineq, vars, points }
+      { LPDefineRegion } { ineq, vars, test-points }
     \fastlinalg_region_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { LPSolveRegion }
   {
-    id!, ineq, vars, points, limit, locale, on-error,
-    preset
+    id!, ineq, vars, test-points, limit, locale,
+    on-error, preset
    }
   {
     \tc_object_begin:nnnn { Region } { solve }
-      { LPSolveRegion } { ineq, vars, points }
+      { LPSolveRegion } { ineq, vars, test-points }
     \tc_object_if_input:T
       {
         \tc_object_require:n { ineq }
@@ -112,7 +163,7 @@
     \tc_object_commit:
   }
 \tc_command_new:nnn { LPDrawRegion }
-  { id! , theme , style , window , step , show , show-projections , beamer , locale , on-error , preset }
+  { id! , theme , style , window , outside , line-labels , overlay , draw-step , locale , on-error , preset }
   {
     \tc_object_begin:nnnn { Region } { draw } { LPDrawRegion } { }
     \tc_object_if_ok:T { \tc_draw_scope:n { \fastlinalg_region_draw: } }
@@ -120,56 +171,93 @@
   }
 \tc_command_own:nn { LPDefineRegion }
   {
-    show
+    outside
   }
 \tc_command_own:nn { LPSolveRegion }
   {
-    show
+    outside
   }
 \tc_command_own:nn { LPDrawRegion }
   {
-    show
+    outside
+  }
+\tc_object_forms:nnn { Objective } {  }
+  {
+    { {optimize} {expr,region} {vars,goal,integer} }
+    { {function} {expr} {vars} }
+  }
+\tc_object_choices:nnn { Objective } { goal }
+  {
+    max, min, both
+  }
+\tc_object_choices:nnn { Objective } { outside }
+  {
+    none, hatch, band, fill
+  }
+\tc_object_choices:nnn { Objective } { view }
+  {
+    graph, table
   }
 \tc_object_declare:nnn { Objective }
   {
     coeffs, max-status, max-value, max-point, max-unique,
     min-status, min-value, min-point, min-unique,
-    vertex-values
+    vertex-values, steps
    }
-  { region, coeffs, max-point, min-point }
+  { coeffs, max-value, min-value }
 \tc_command_new:nnn { LPDefineObjective }
   {
-    id!, expr!, region!, vars, goal, domain, locale,
+    id!, expr, region, vars, goal, integer, locale,
     on-error, preset
    }
   {
     \tc_object_begin:nnnn { Objective } { define }
-      { LPDefineObjective } { expr, vars, region, goal, domain }
+      { LPDefineObjective } { expr, region, vars, goal, integer }
     \fastlinalg_objective_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { LPSolveObjective }
   {
-    id!, expr, vars, region, goal, domain, limit, locale,
-    on-error, preset
+    id!, expr, region, vars, goal, integer, limit,
+    locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { Objective } { solve }
-      { LPSolveObjective } { expr, vars, region, goal, domain }
+      { LPSolveObjective } { expr, region, vars, goal, integer }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { expr, region }
+        \tc_object_require:n {  }
         \tc_object_if_ok:T { \fastlinalg_objective_define: }
       }
     \tc_object_if_ok:T { \fastlinalg_objective_solve: }
     \tc_object_commit:
   }
 \tc_command_new:nnn { LPDrawObjective }
-  { id! , theme , style , window , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { Objective } { draw } { LPDrawObjective } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \fastlinalg_objective_draw: } }
-    \tc_object_commit:
+    id, expr, region, vars, goal, integer, view, window,
+    levels, outside, line-labels, theme, style, locale,
+    on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Objective } { LPDrawObjective }
+      { expr, region, vars, goal, integer }
+      {
+        \fastlinalg_objective_define:
+        \tc_object_if_ok:T { \fastlinalg_objective_solve: }
+      }
+      { \tc_draw_scope:n { \fastlinalg_objective_draw: } }
+  }
+\tc_command_own:nn { LPDefineObjective }
+  {
+    goal, outside, view, region
+  }
+\tc_command_own:nn { LPSolveObjective }
+  {
+    goal, outside, view, region
+  }
+\tc_command_own:nn { LPDrawObjective }
+  {
+    goal, outside, view, region
   }
 \tc_object_declare:nnn { Reaction }
   {

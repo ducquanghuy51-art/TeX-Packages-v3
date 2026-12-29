@@ -1,0 +1,215 @@
+% \iffalse meta-comment
+% Part of fastlinalg. Typeset through fastlinalg.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Elimination}
+%
+% A matrix is a sequence of rows, and a row is a list of braced numbers.
+% Forward
+% elimination uses the first row with a number other than 0, and never divides
+% a row; going back makes every pivot 1. Both write down what they do.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Elimination}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastlinalg>
+\seq_new:N \l_@@_gd_seq
+\seq_new:N \l_@@_gd_pivot_seq
+\seq_new:N \l_@@_gd_op_seq
+\int_new:N \l_@@_gd_n_int
+\int_new:N \l_@@_gd_rank_int
+\int_new:N \l_@@_gd_row_int
+\tl_new:N \l_@@_gd_det_tl
+\tl_new:N \l_@@_gd_step_tl
+\tl_new:N \l_@@_gd_fac_tl
+\tl_new:N \l_@@_gd_a_tl
+\tl_new:N \l_@@_gd_b_tl
+\cs_generate_variant:Nn \seq_set_item:Nnn { Nne , NnV }
+\cs_new:Npn \@@_gd_cell:nn #1#2 { \@@_gd_cell:Nnn \l_@@_gd_seq {#1} {#2} }
+\cs_new:Npn \@@_gd_cell:Nnn #1#2#3
+  { \exp_args:Ne \tl_item:nn { \seq_item:Nn #1 {#2} } {#3} }
+\cs_new:Npn \@@_gd_cols:N #1
+  { \exp_args:Ne \tl_count:n { \seq_item:Nn #1 { 1 } } }
+%% Forward
+% |#1| is the number of columns that can have a pivot.
+\cs_new_protected:Npn \@@_gd_forward:n #1
+  {
+    \int_set:Nn \l_@@_gd_n_int {#1}
+    \int_zero:N \l_@@_gd_rank_int
+    \seq_clear:N \l_@@_gd_pivot_seq
+    \tl_set:Nn \l_@@_gd_det_tl { {1}{1} }
+    \tl_set:Ne \l_@@_gd_step_tl
+      { \@@_gd_text:Nn \l_@@_gd_seq { \l_@@_gd_n_int } }
+    \int_step_inline:nn {#1} { \@@_gd_column:n {##1} }
+    \int_compare:nNnF \l_@@_gd_rank_int = \l_@@_gd_n_int
+      { \tl_set:Nn \l_@@_gd_det_tl { {0}{1} } }
+  }
+\cs_new_protected:Npn \@@_gd_column:n #1
+  {
+    \int_zero:N \l_@@_gd_row_int
+    \int_step_inline:nnn { \l_@@_gd_rank_int + 1 }
+      { \seq_count:N \l_@@_gd_seq }
+      {
+        \int_compare:nNnT \l_@@_gd_row_int = { 0 }
+          {
+            \@@_q_if_zero:nF { \@@_gd_cell:nn {##1} {#1} }
+              { \int_set:Nn \l_@@_gd_row_int {##1} }
+          }
+      }
+    \int_compare:nNnT \l_@@_gd_row_int > { 0 } { \@@_gd_pivot:n {#1} }
+  }
+\cs_new_protected:Npn \@@_gd_pivot:n #1
+  {
+    \int_incr:N \l_@@_gd_rank_int
+    \seq_put_right:Ne \l_@@_gd_pivot_seq
+      { { \int_use:N \l_@@_gd_rank_int } {#1} }
+    \int_compare:nNnF \l_@@_gd_row_int = \l_@@_gd_rank_int
+      { \@@_gd_swap: }
+    \tl_set:Ne \l_@@_gd_det_tl
+      {
+        \@@_q_mul:nn { \l_@@_gd_det_tl }
+          { \@@_gd_cell:nn { \l_@@_gd_rank_int } {#1} }
+      }
+    \int_step_inline:nnn { \l_@@_gd_rank_int + 1 }
+      { \seq_count:N \l_@@_gd_seq }
+      { \@@_gd_clear:nnn {##1} { \l_@@_gd_rank_int } {#1} }
+    \@@_gd_log:
+  }
+\cs_new_protected:Npn \@@_gd_swap:
+  {
+    \tl_set:Ne \l_@@_gd_a_tl
+      { \seq_item:Nn \l_@@_gd_seq \l_@@_gd_rank_int }
+    \tl_set:Ne \l_@@_gd_b_tl { \seq_item:Nn \l_@@_gd_seq \l_@@_gd_row_int }
+    \seq_set_item:NnV \l_@@_gd_seq \l_@@_gd_rank_int \l_@@_gd_b_tl
+    \seq_set_item:NnV \l_@@_gd_seq \l_@@_gd_row_int \l_@@_gd_a_tl
+    \tl_set:Ne \l_@@_gd_det_tl { \@@_q_neg:n { \l_@@_gd_det_tl } }
+    \seq_put_right:Ne \l_@@_gd_op_seq
+      {
+        R \int_use:N \l_@@_gd_rank_int \c_space_tl <-> \c_space_tl
+        R \int_use:N \l_@@_gd_row_int
+      }
+    \@@_gd_log:
+  }
+% Takes a multiple of the row |#2| from the row |#1|, so that the column
+% |#3| becomes 0.
+\cs_new_protected:Npn \@@_gd_clear:nnn #1#2#3
+  {
+    \tl_set:Ne \l_@@_gd_fac_tl
+      {
+        \@@_q_div:nn { \@@_gd_cell:nn {#1} {#3} }
+          { \@@_gd_cell:nn {#2} {#3} }
+      }
+    \@@_q_if_zero:nF { \l_@@_gd_fac_tl }
+      {
+        \seq_put_right:Ne \l_@@_gd_op_seq
+          {
+            R \int_eval:n {#1} \c_space_tl
+            \int_compare:nNnTF { \@@_q_sign:n { \l_@@_gd_fac_tl } } > { 0 }
+              { - } { + }
+            \c_space_tl
+            \@@_gd_factor:e { \@@_q_abs:n { \l_@@_gd_fac_tl } }
+            R \int_eval:n {#2}
+          }
+        \tl_set:Ne \l_@@_gd_a_tl
+          {
+            \int_step_tokens:nn { \@@_gd_cols:N \l_@@_gd_seq }
+              { \@@_gd_combine:nnn {#1} {#2} }
+          }
+        \seq_set_item:NnV \l_@@_gd_seq {#1} \l_@@_gd_a_tl
+      }
+  }
+\cs_new:Npn \@@_gd_combine:nnn #1#2#3
+  {
+    {
+      \@@_q_sub:nn { \@@_gd_cell:nn {#1} {#3} }
+        {
+          \@@_q_mul:nn { \l_@@_gd_fac_tl } { \@@_gd_cell:nn {#2} {#3} }
+        }
+    }
+  }
+\cs_new:Npn \@@_gd_factor:n #1
+  { \str_if_eq:nnF {#1} { {1}{1} } { \@@_q_text:n {#1} \c_space_tl } }
+\cs_generate_variant:Nn \@@_gd_factor:n { e }
+\cs_new_protected:Npn \@@_gd_log:
+  {
+    \seq_if_empty:NF \l_@@_gd_op_seq
+      {
+        \tl_put_right:Ne \l_@@_gd_step_tl
+          {
+            \c_space_tl => \c_space_tl
+            \seq_use:Nn \l_@@_gd_op_seq { , ~ }
+            \c_space_tl => \c_space_tl
+            \@@_gd_text:Nn \l_@@_gd_seq { \l_@@_gd_n_int }
+          }
+        \seq_clear:N \l_@@_gd_op_seq
+      }
+  }
+%% Back
+\cs_new_protected:Npn \@@_gd_back:
+  {
+    \seq_set_eq:NN \l_@@_gd_op_seq \l_@@_gd_pivot_seq
+    \seq_reverse:N \l_@@_gd_op_seq
+    \seq_map_inline:Nn \l_@@_gd_op_seq
+      { \seq_clear:N \l_@@_gd_op_seq \@@_gd_back:nn ##1 }
+    \seq_clear:N \l_@@_gd_op_seq
+  }
+\cs_new_protected:Npn \@@_gd_back:nn #1#2
+  {
+    \tl_set:Ne \l_@@_gd_fac_tl
+      { \@@_q_div:nn { {1}{1} } { \@@_gd_cell:nn {#1} {#2} } }
+    \str_if_eq:VnF \l_@@_gd_fac_tl { {1}{1} }
+      {
+        \seq_put_right:Ne \l_@@_gd_op_seq
+          { \@@_q_text:n { \l_@@_gd_fac_tl } \c_space_tl R #1 }
+        \tl_set:Ne \l_@@_gd_a_tl
+          {
+            \int_step_tokens:nn { \@@_gd_cols:N \l_@@_gd_seq }
+              { \@@_gd_scale:nn {#1} }
+          }
+        \seq_set_item:NnV \l_@@_gd_seq {#1} \l_@@_gd_a_tl
+        \@@_gd_log:
+      }
+    \int_step_inline:nn { #1 - 1 } { \@@_gd_clear:nnn {##1} {#1} {#2} }
+    \@@_gd_log:
+  }
+\cs_new:Npn \@@_gd_scale:nn #1#2
+  {
+    { \@@_q_mul:nn { \l_@@_gd_fac_tl } { \@@_gd_cell:nn {#1} {#2} } }
+  }
+%% Text
+% The matrix |#1| with a bar after the column |#2|.
+\cs_new:Npn \@@_gd_text:Nn #1#2
+  { [ \@@_gd_rows:Nn #1 {#2} ] }
+\cs_new:Npn \@@_gd_rows:Nn #1#2
+  {
+    \int_step_tokens:nn { \seq_count:N #1 } { \@@_gd_text_row:Nnn #1 {#2} }
+  }
+\cs_new:Npn \@@_gd_text_row:Nnn #1#2#3
+  {
+    \int_compare:nNnF {#3} = { 1 } { ; ~ }
+    \int_step_tokens:nn { \@@_gd_cols:N #1 }
+      { \@@_gd_text_cell:Nnnn #1 {#2} {#3} }
+  }
+\cs_new:Npn \@@_gd_text_cell:Nnnn #1#2#3#4
+  {
+    \int_compare:nNnF {#4} = { 1 }
+      { \int_compare:nNnTF {#4} = { #2 + 1 } { ~ | ~ } { , ~ } }
+    \@@_q_text:n { \@@_gd_cell:Nnn #1 {#3} {#4} }
+  }
+% The determinant of the matrix |#1|; for one number, the number.
+\cs_new:Npn \@@_gd_bars:N #1
+  {
+    \int_compare:nNnTF { \seq_count:N #1 } = { 1 }
+      { \@@_gd_rows:Nn #1 { 0 } } { | \@@_gd_rows:Nn #1 { 0 } | }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

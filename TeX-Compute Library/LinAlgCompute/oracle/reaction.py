@@ -150,8 +150,8 @@ def solve(reaction):
         "reactants": str(n_r),
         "products": str(n_p),
         "species": list_val(species),
-        "coefficients": list_val(coeffs) if status == "balanced" else "",
-        "equation": _equation(species, coeffs, n_r) if status == "balanced" else "",
+        "coefficients": list_val(coeffs) if status == "balanced" else "undefined",
+        "equation": _equation(species, coeffs, n_r) if status == "balanced" else "undefined",
     }
 
 
@@ -229,8 +229,8 @@ EXAMPLES = [
             "reactants": "2",
             "products": "1",
             "species": "H2, O2, CO2",
-            "coefficients": "",
-            "equation": "",
+            "coefficients": "undefined",
+            "equation": "undefined",
         },
     ),
     (
@@ -240,8 +240,8 @@ EXAMPLES = [
             "reactants": "2",
             "products": "2",
             "species": "Fe, O2, FeO, Fe2O3",
-            "coefficients": "",
-            "equation": "",
+            "coefficients": "undefined",
+            "equation": "undefined",
         },
     ),
     (

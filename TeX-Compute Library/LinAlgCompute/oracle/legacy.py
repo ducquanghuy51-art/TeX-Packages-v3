@@ -77,7 +77,7 @@ def region(rng, i):
         rf"\LPIneqSystem{{o{i}}}[ineq={{{','.join(ineq)}}}]"
         + _old_val(rf"c{i}.area = \LPVal{{o{i}.area}}")
     )
-    return old, {"ineq": [f"x >= 0", f"y >= 0", f"{b}x + {a}y <= {a * b}"]}, ["area"]
+    return old, {"ineq": f"x >= 0, y >= 0, {b}x + {a}y <= {a * b}"}, ["area"]
 
 
 def objective(rng, i):
@@ -88,7 +88,7 @@ def objective(rng, i):
     if p == 0 and q == 0:
         p = 1
     ineq_old = f"x>=0,y>=0,x+y<={s}"
-    ineq_new = ["x >= 0", "y >= 0", f"x + y <= {s}"]
+    ineq_new = f"x >= 0, y >= 0, x + y <= {s}"
     expr_old = f"{p}*x+{q}*y".replace("+-", "-")
     expr_new = f"{p}x + {q}y".replace("+ -", "- ")
     old = (
@@ -98,7 +98,7 @@ def objective(rng, i):
         + _old_val(rf"c{i}.max-value = \LPVal{{o{i}.max}}")
         + _old_val(rf"c{i}.min-value = \LPVal{{o{i}.min}}")
     )
-    return old, {"ineq": ineq_new, "expr": expr_new}, ["max-value", "min-value"]
+    return old, {"region": ineq_new, "expr": expr_new}, ["max-value", "min-value"]
 
 
 def reaction(rng, i):

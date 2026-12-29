@@ -6,16 +6,9 @@
 %
 % \section{Drawing a Region}
 %
-% \cs{LPDrawRegion} draws the feasible region of a solved |Region| using
-% only \cs{tc_draw_*} primitives. Supports |window|, |step|, and
-% |show = region| (default), |step|, or |lattice|.
-%
-% \begin{function}{\fastlinalg_region_draw:}
-%   \begin{syntax}
-%     \cs{fastlinalg_region_draw:}
-%   \end{syntax}
-%   Called inside a read-only transaction. Not expandable.
-% \end{function}
+% The region with its borders and corners, or what lies outside of it. The
+% borders can come one after the other, on the slides of a talk or by a
+% number.
 %
 % \end{documentation}
 %
@@ -26,388 +19,244 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastlinalg>
-\fp_new:N \l_@@_rdraw_xmin_fp
-\fp_new:N \l_@@_rdraw_xmax_fp
-\fp_new:N \l_@@_rdraw_ymin_fp
-\fp_new:N \l_@@_rdraw_ymax_fp
-\fp_new:N \l_@@_rdraw_x_fp
-\fp_new:N \l_@@_rdraw_a_fp
-\fp_new:N \l_@@_rdraw_b_fp
-\fp_new:N \l_@@_rdraw_c_fp
-\fp_new:N \l_@@_rdraw_t_fp
-\fp_new:N \l_@@_rdraw_now_fp
-\fp_new:N \l_@@_rdraw_last_fp
-\seq_new:N \l_@@_rdraw_box_seq
-\seq_new:N \l_@@_rdraw_cut_seq
-\seq_new:N \l_@@_rdraw_old_seq
-\fp_new:N \l_@@_rdraw_y_fp
-\tl_new:N \l_@@_rdraw_win_tl
-\tl_new:N \l_@@_rdraw_show_tl
-\tl_new:N \l_@@_rdraw_step_tl
-\tl_new:N \l_@@_rdraw_stat_tl
-\tl_new:N \l_@@_rdraw_poly_tl
-\tl_new:N \l_@@_rdraw_vstr_tl
-\tl_new:N \l_@@_rdraw_nstr_tl
-\tl_new:N \l_@@_rdraw_istr_tl
-\seq_new:N \l_@@_rdraw_vseq_seq
-\seq_new:N \l_@@_rdraw_nseq_seq
-\seq_new:N \l_@@_rdraw_iseq_seq
-\int_new:N \l_@@_rdraw_idx_int
-\int_new:N \l_@@_rdraw_step_int
-\tl_new:N \l_@@_rdraw_proj_tl
-\tl_new:N \l_@@_rdraw_bmr_tl
-\bool_new:N \l_@@_rdraw_first_bool
-\bool_new:N \l_@@_rdraw_proj_bool
-\bool_new:N \l_@@_rdraw_bmr_bool
-\cs_new:Npn \@@_rdraw_fp:n #1
-  { \fp_eval:n { \@@_rdraw_fp_aux:nn #1 } }
-\cs_new:Npn \@@_rdraw_fp_aux:nn #1#2 { (#1)/(#2) }
-\cs_new_protected:Npn \@@_rdraw_window:
-  {
-    \tc_key_get:nN { window } \l_@@_rdraw_win_tl
-    \tl_if_empty:NT \l_@@_rdraw_win_tl
-      {
-        \bool_set_true:N \l_@@_rdraw_first_bool
-        \seq_map_inline:Nn \l_@@_reg_pts_seq
-          { \@@_rdraw_fit_pt:nn ##1 }
-        \bool_if:NTF \l_@@_rdraw_first_bool
-          { \tl_set:Nn \l_@@_rdraw_win_tl { -1 , 5 , -1 , 5 } }
-          {
-            \tl_set:Ne \l_@@_rdraw_win_tl
-              {
-                \@@_rdraw_low:N \l_@@_rdraw_xmin_fp ,
-                \@@_rdraw_high:N \l_@@_rdraw_xmax_fp ,
-                \@@_rdraw_low:N \l_@@_rdraw_ymin_fp ,
-                \@@_rdraw_high:N \l_@@_rdraw_ymax_fp
-              }
-          }
-      }
-  }
-% An unbounded region needs room to show where it goes on, and the axes.
-\cs_new:Npn \@@_rdraw_low:N #1
-  {
-    \fp_eval:n
-      {
-        \str_if_eq:VnTF \l_@@_rdraw_stat_tl { unbounded }
-          { #1 > 0 && #1 <= 3 ? -1 : #1 - 1 } { #1 - 1 }
-      }
-  }
-\cs_new:Npn \@@_rdraw_high:N #1
-  {
-    \fp_eval:n
-      {
-        #1 + \str_if_eq:VnTF \l_@@_rdraw_stat_tl { unbounded } { 3 } { 1 }
-      }
-  }
-\cs_new_protected:Npn \@@_rdraw_fit_pt:nn #1#2
-  {
-    \fp_set:Nn \l_@@_rdraw_x_fp { \@@_rdraw_fp:n {#1} }
-    \fp_set:Nn \l_@@_rdraw_y_fp { \@@_rdraw_fp:n {#2} }
-    \bool_if:NTF \l_@@_rdraw_first_bool
-      {
-        \fp_set_eq:NN \l_@@_rdraw_xmin_fp \l_@@_rdraw_x_fp
-        \fp_set_eq:NN \l_@@_rdraw_xmax_fp \l_@@_rdraw_x_fp
-        \fp_set_eq:NN \l_@@_rdraw_ymin_fp \l_@@_rdraw_y_fp
-        \fp_set_eq:NN \l_@@_rdraw_ymax_fp \l_@@_rdraw_y_fp
-        \bool_set_false:N \l_@@_rdraw_first_bool
-      }
-      {
-        \fp_set:Nn \l_@@_rdraw_xmin_fp
-          { min(\l_@@_rdraw_xmin_fp, \l_@@_rdraw_x_fp) }
-        \fp_set:Nn \l_@@_rdraw_xmax_fp
-          { max(\l_@@_rdraw_xmax_fp, \l_@@_rdraw_x_fp) }
-        \fp_set:Nn \l_@@_rdraw_ymin_fp
-          { min(\l_@@_rdraw_ymin_fp, \l_@@_rdraw_y_fp) }
-        \fp_set:Nn \l_@@_rdraw_ymax_fp
-          { max(\l_@@_rdraw_ymax_fp, \l_@@_rdraw_y_fp) }
-      }
-  }
-\cs_new_protected:Npn \@@_rdraw_line:nnnn #1#2#3#4
-  {
-    \int_compare:nNnTF {#4} = 1
-      {
-        \tc_draw_line:ne { line }
-          {
-            \@@_rdraw_fp:n {#1} ,
-            \@@_rdraw_fp:n {#2} ,
-            \fp_eval:n { - ( \@@_rdraw_fp:n {#3} ) }
-          }
-      }
-      {
-        \tc_draw_line:ne { curve }
-          {
-            \@@_rdraw_fp:n {#1} ,
-            \@@_rdraw_fp:n {#2} ,
-            \fp_eval:n { - ( \@@_rdraw_fp:n {#3} ) }
-          }
-      }
-  }
-\cs_new_protected:Npn \@@_rdraw_poly:
-  {
-    \bool_lazy_and:nnT
-      { \str_if_eq_p:Vn \l_@@_rdraw_stat_tl { bounded } }
-      { ! \int_compare_p:nNn { \seq_count:N \l_@@_reg_pts_seq } < 3 }
-      {
-        \tl_clear:N \l_@@_rdraw_poly_tl
-        \seq_map_inline:Nn \l_@@_reg_pts_seq
-          { \@@_rdraw_poly_pt:nn ##1 }
-        \tc_draw_polygon:ne { region } { \l_@@_rdraw_poly_tl }
-      }
-  }
-\cs_new_protected:Npn \@@_rdraw_poly_pt:nn #1#2
-  {
-    \tl_if_empty:NF \l_@@_rdraw_poly_tl
-      { \tl_put_right:Nn \l_@@_rdraw_poly_tl { ; } }
-    \tl_put_right:Ne \l_@@_rdraw_poly_tl
-      { ( \@@_rdraw_fp:n {#1} , \@@_rdraw_fp:n {#2} ) }
-  }
-\cs_new_protected:Npn \@@_rdraw_verts:
-  {
-    \int_zero:N \l_@@_rdraw_idx_int
-    \seq_map_inline:Nn \l_@@_reg_pts_seq
-      {
-        \int_incr:N \l_@@_rdraw_idx_int
-        \@@_rdraw_vert:nn ##1
-      }
-  }
-\cs_new_protected:Npn \@@_rdraw_proj:nn #1#2
-  {
-    \bool_if:NT \l_@@_rdraw_proj_bool
-      {
-        \fp_set:Nn \l_@@_rdraw_x_fp { \@@_rdraw_fp:n {#1} }
-        \fp_set:Nn \l_@@_rdraw_y_fp { \@@_rdraw_fp:n {#2} }
-        \fp_compare:nNnF { \l_@@_rdraw_x_fp } = { 0 }
-          {
-            \tc_draw_segment:nee { grid }
-              { ( \fp_use:N \l_@@_rdraw_x_fp , \fp_use:N \l_@@_rdraw_y_fp ) }
-              { ( \fp_use:N \l_@@_rdraw_x_fp , 0 ) }
-          }
-        \fp_compare:nNnF { \l_@@_rdraw_y_fp } = { 0 }
-          {
-            \tc_draw_segment:nee { grid }
-              { ( \fp_use:N \l_@@_rdraw_x_fp , \fp_use:N \l_@@_rdraw_y_fp ) }
-              { ( 0 , \fp_use:N \l_@@_rdraw_y_fp ) }
-          }
-      }
-  }
-\cs_new_protected:Npn \@@_rdraw_vert:nn #1#2
-  {
-    \@@_rdraw_proj:nn {#1} {#2}
-    \use:e
-      {
-        \exp_not:N \tc_draw_point:nnn
-          {
-            \str_if_eq:eeTF
-              { \seq_item:Nn \l_@@_rdraw_iseq_seq
-                { \l_@@_rdraw_idx_int } }
-              { true }
-              { point } { point }
-          }
-          { ( \@@_rdraw_fp:n {#1} , \@@_rdraw_fp:n {#2} ) }
-          { \seq_item:Nn \l_@@_rdraw_nseq_seq
-            { \l_@@_rdraw_idx_int } }
-      }
-  }
-%    \end{macrocode}
-%
-% An unbounded region is the window cut by one half plane after another.
-% It has no outline: the edges of the window are not borders.
-%    \begin{macrocode}
-\cs_new_protected:Npn \@@_rdraw_unbounded:
-  {
-    \str_if_eq:VnT \l_@@_rdraw_stat_tl { unbounded }
-      {
-        \seq_set_from_clist:NV \l_@@_rdraw_box_seq \l_@@_rdraw_win_tl
-        \seq_clear:N \l_@@_rdraw_cut_seq
-        \clist_map_inline:nn { 13 , 23 , 24 , 14 }
-          {
-            \seq_put_right:Ne \l_@@_rdraw_cut_seq
-              {
-                { \seq_item:Ne \l_@@_rdraw_box_seq { \tl_head:n {##1} } }
-                { \seq_item:Ne \l_@@_rdraw_box_seq { \tl_tail:n {##1} } }
-              }
-          }
-        \seq_map_inline:Nn \l_@@_reg_hp_seq { \@@_rdraw_cut:nnnn ##1 }
-        \int_compare:nNnT { \seq_count:N \l_@@_rdraw_cut_seq } > { 2 }
-          {
-            \tl_clear:N \l_@@_rdraw_poly_tl
-            \seq_map_inline:Nn \l_@@_rdraw_cut_seq
-              { \@@_rdraw_cut_pt:nn ##1 }
-            \tc_draw_polygon:ne { plot.region } { \l_@@_rdraw_poly_tl }
-          }
-      }
-  }
-\cs_generate_variant:Nn \seq_item:Nn { Ne }
-\cs_generate_variant:Nn \seq_set_from_clist:Nn { NV }
-\cs_new_protected:Npn \@@_rdraw_cut_pt:nn #1#2
-  { \tl_put_right:Nn \l_@@_rdraw_poly_tl { ( #1 , #2 ) ; } }
-% Keeps the side where $ax+by+c\le 0$.
-\cs_new_protected:Npn \@@_rdraw_cut:nnnn #1#2#3#4
-  {
-    \fp_set:Nn \l_@@_rdraw_a_fp { \@@_rdraw_fp:n {#1} }
-    \fp_set:Nn \l_@@_rdraw_b_fp { \@@_rdraw_fp:n {#2} }
-    \fp_set:Nn \l_@@_rdraw_c_fp { \@@_rdraw_fp:n {#3} }
-    \seq_set_eq:NN \l_@@_rdraw_old_seq \l_@@_rdraw_cut_seq
-    \seq_clear:N \l_@@_rdraw_cut_seq
-    \seq_if_empty:NF \l_@@_rdraw_old_seq
-      {
-        \exp_last_unbraced:Ne \@@_rdraw_cut_set:nn
-          { \seq_item:Nn \l_@@_rdraw_old_seq { -1 } }
-        \seq_map_inline:Nn \l_@@_rdraw_old_seq
-          { \@@_rdraw_cut_edge:nn ##1 }
-      }
-  }
-\cs_new_protected:Npn \@@_rdraw_cut_set:nn #1#2
-  {
-    \fp_set:Nn \l_@@_rdraw_x_fp {#1}
-    \fp_set:Nn \l_@@_rdraw_y_fp {#2}
-    \fp_set:Nn \l_@@_rdraw_last_fp { \@@_rdraw_side:nn {#1} {#2} }
-  }
-\cs_new:Npn \@@_rdraw_side:nn #1#2
-  {
-    \l_@@_rdraw_a_fp * (#1) + \l_@@_rdraw_b_fp * (#2) + \l_@@_rdraw_c_fp
-  }
-\cs_new_protected:Npn \@@_rdraw_cut_edge:nn #1#2
-  {
-    \fp_set:Nn \l_@@_rdraw_now_fp { \@@_rdraw_side:nn {#1} {#2} }
-    \fp_compare:nNnT { \l_@@_rdraw_now_fp * \l_@@_rdraw_last_fp } < { 0 }
-      {
-        \fp_set:Nn \l_@@_rdraw_t_fp
-          {
-            \l_@@_rdraw_last_fp
-            / ( \l_@@_rdraw_last_fp - \l_@@_rdraw_now_fp )
-          }
-        \seq_put_right:Ne \l_@@_rdraw_cut_seq
-          {
-            {
-              \fp_eval:n
-                {
-                  \l_@@_rdraw_x_fp + \l_@@_rdraw_t_fp
-                  * ( (#1) - \l_@@_rdraw_x_fp )
-                }
-            }
-            {
-              \fp_eval:n
-                {
-                  \l_@@_rdraw_y_fp + \l_@@_rdraw_t_fp
-                  * ( (#2) - \l_@@_rdraw_y_fp )
-                }
-            }
-          }
-      }
-    \fp_compare:nNnF \l_@@_rdraw_now_fp > { 0 }
-      { \seq_put_right:Nn \l_@@_rdraw_cut_seq { {#1} {#2} } }
-    \@@_rdraw_cut_set:nn {#1} {#2}
-  }
-\cs_new_protected:Npn \@@_rdraw_lines:n #1
-  {
-    \int_step_inline:nn {#1}
-      {
-        \bool_lazy_and:nnTF
-          { \l_@@_rdraw_bmr_bool }
-          { \cs_if_exist_p:N \only }
-          {
-            \only<##1->
-              {
-                \use:e
-                  {
-                    \exp_not:N \@@_rdraw_line:nnnn
-                    \seq_item:Nn \l_@@_reg_hp_seq {##1}
-                  }
-              }
-          }
-          {
-            \use:e
-              {
-                \exp_not:N \@@_rdraw_line:nnnn
-                \seq_item:Nn \l_@@_reg_hp_seq {##1}
-              }
-          }
-      }
-  }
-\cs_new_protected:Npn \@@_rdraw_lattice:
-  {
-    \str_if_eq:VnT \l_@@_rdraw_stat_tl { bounded }
-      {
-        \fastlinalg_region_scan:n
-          {
-            \int_step_inline:nnn
-              { \l_@@_reg_bot_int } { \l_@@_reg_top_int }
-              {
-                \tc_draw_point:nen { point }
-                  { ( \int_use:N \l_@@_reg_col_int , ####1 ) } { }
-              }
-          }
-      }
-  }
-\cs_new_protected:Npn \@@_rdraw_body:
-  {
-    \str_case:VnF \l_@@_rdraw_show_tl
-      {
-        { step }
-        {
-          \tc_key_get:nN { step } \l_@@_rdraw_step_tl
-          \tl_if_empty:NTF \l_@@_rdraw_step_tl
-            { \int_set:Nn \l_@@_rdraw_step_int { 1 } }
-            { \int_set:Nn \l_@@_rdraw_step_int
-                { \l_@@_rdraw_step_tl } }
-          \int_set:Nn \l_@@_rdraw_step_int
-            {
-              \int_min:nn { \l_@@_rdraw_step_int }
-                { \seq_count:N \l_@@_reg_hp_seq }
-            }
-          \int_compare:nNnT \l_@@_rdraw_step_int > 0
-            { \@@_rdraw_lines:n { \l_@@_rdraw_step_int } }
-        }
-        { lattice }
-        {
-          \@@_rdraw_poly:
-          \@@_rdraw_lines:n
-            { \seq_count:N \l_@@_reg_hp_seq }
-          \@@_rdraw_lattice:
-          \@@_rdraw_verts:
-        }
-      }
-      {
-        \@@_rdraw_poly:
-        \@@_rdraw_lines:n { \seq_count:N \l_@@_reg_hp_seq }
-        \@@_rdraw_verts:
-      }
-  }
+\seq_new:N \l_@@_dr_verts_seq
+\seq_new:N \l_@@_dr_names_seq
+\seq_new:N \l_@@_dr_part_seq
+\tl_new:N \l_@@_dr_status_tl
+\tl_new:N \l_@@_dr_labels_tl
+\tl_new:N \l_@@_dr_step_tl
+\bool_new:N \l_@@_dr_edge_bool
+\bool_new:N \l_@@_dr_all_bool
 \cs_new_protected:Npn \fastlinalg_region_draw:
   {
-    \tl_set:Ne \l_@@_reg_ineq_tl { \tc_object_item:n { ineq } }
-    \tl_set:Ne \l_@@_reg_vars_tl { \tc_object_item:n { vars } }
-    \tl_set:Ne \l_@@_rdraw_stat_tl { \tc_object_item:n { status } }
-    \tl_set:Ne \l_@@_rdraw_vstr_tl { \tc_object_item:n { vertices } }
-    \tl_set:Ne \l_@@_rdraw_nstr_tl
-      { \tc_object_item:n { vertex-names } }
-    \tl_set:Ne \l_@@_rdraw_istr_tl
-      { \tc_object_item:n { vertex-in } }
-    \fastlinalg_region_load:VV
-      \l_@@_reg_ineq_tl \l_@@_reg_vars_tl
-    \fastlinalg_region_parse_pts:V \l_@@_rdraw_vstr_tl
-    \seq_set_from_clist:NV \l_@@_rdraw_nseq_seq
-      \l_@@_rdraw_nstr_tl
-    \seq_set_from_clist:NV \l_@@_rdraw_iseq_seq
-      \l_@@_rdraw_istr_tl
-    \tc_key_get:nN { show } \l_@@_rdraw_show_tl
-    \tl_if_empty:NT \l_@@_rdraw_show_tl
-      { \tl_set:Nn \l_@@_rdraw_show_tl { region } }
-    \tc_key_get:nN { show-projections } \l_@@_rdraw_proj_tl
-    \str_if_eq:VnTF \l_@@_rdraw_proj_tl { true }
-      { \bool_set_true:N \l_@@_rdraw_proj_bool }
-      { \bool_set_false:N \l_@@_rdraw_proj_bool }
-    \tc_key_get:nN { beamer } \l_@@_rdraw_bmr_tl
-    \str_if_eq:VnTF \l_@@_rdraw_bmr_tl { true }
-      { \bool_set_true:N \l_@@_rdraw_bmr_bool }
-      { \bool_set_false:N \l_@@_rdraw_bmr_bool }
-    \@@_rdraw_window:
-    \tc_draw_begin:e { \l_@@_rdraw_win_tl }
-    \tc_draw_axes:n { xy }
-    \str_if_eq:VnF \l_@@_rdraw_show_tl { step } { \@@_rdraw_unbounded: }
-    \@@_rdraw_body:
-    \tc_draw_end:
+    \@@_fr_show:n
+      {
+        vertices , lattice , lattice-interior , lattice-boundary ,
+        intercepts , projections
+      }
+    \@@_fr_labels:
+    \@@_dr_load:
+    \@@_dr_step:
+    \tc_object_if_ok:T
+      {
+        \@@_dr_fit:
+        \@@_fr_window:
+        \tc_draw_axes:n { xy }
+        \@@_dr_body:
+        \tc_draw_end:
+      }
+  }
+\cs_new_protected:Npn \@@_dr_load:
+  {
+    \tc_item_take:nN { _lines } \l_@@_fr_lines_seq
+    \tc_item_take:nN { _rows } \l_@@_fr_rows_seq
+    \tc_item_take:nN { _verts } \l_@@_dr_verts_seq
+    \tc_item_take:nN { _names } \l_@@_dr_names_seq
+    \tl_set:Ne \l_@@_dr_status_tl { \tc_object_item:n { status } }
+    \tc_item_split:enN { \tc_object_item:n { _vars } } { , }
+      \l_@@_ln_names_seq
+    \tc_key_get:nN { outside } \l_@@_fr_outside_tl
+    \tc_key_get:nN { labels } \l_@@_dr_labels_tl
+    \tc_key_get:nN { overlay } \l_@@_fr_tl
+    \bool_set:Nn \l_@@_fr_steps_bool
+      {
+        \str_if_eq_p:Vn \l_@@_fr_tl { true } && \cs_if_exist_p:N \only
+      }
+  }
+%% One step
+% With |draw-step| the drawing has only the first inequalities, and their
+% region has no corners.
+\cs_new_protected:Npn \@@_dr_step:
+  {
+    \bool_set_true:N \l_@@_dr_all_bool
+    \tc_key_get:nN { draw-step } \l_@@_dr_step_tl
+    \tl_if_empty:NF \l_@@_dr_step_tl
+      {
+        \int_compare:nNnT \l_@@_dr_step_tl < { 0 }
+          { \tc_object_bad:Vn \l_@@_dr_step_tl { draw-step } }
+        \int_compare:nNnT \l_@@_dr_step_tl
+          < { \seq_count:N \l_@@_fr_lines_seq }
+          { \bool_set_false:N \l_@@_dr_all_bool \@@_dr_first: }
+      }
+  }
+\cs_new_protected:Npn \@@_dr_first:
+  {
+    \seq_set_eq:NN \l_@@_dr_part_seq \l_@@_fr_lines_seq
+    \seq_clear:N \l_@@_fr_lines_seq
+    \seq_clear:N \l_@@_pl_rows_seq
+    \int_step_inline:nn \l_@@_dr_step_tl
+      {
+        \tl_set:Ne \l_@@_fr_tl { \seq_item:Nn \l_@@_dr_part_seq {##1} }
+        \seq_put_right:NV \l_@@_fr_lines_seq \l_@@_fr_tl
+        \exp_after:wN \@@_rg_rows:nnnn \l_@@_fr_tl
+      }
+    \seq_set_eq:NN \l_@@_fr_rows_seq \l_@@_pl_rows_seq
+    \tl_set:Nn \l_@@_dr_status_tl { unbounded }
+  }
+%% Window
+% One unit around the corners. A region without an end needs room to show
+% where it goes on, and the axes.
+\cs_new_protected:Npn \@@_dr_fit:
+  {
+    \@@_fr_fit_clear:
+    \seq_map_inline:Nn \l_@@_dr_verts_seq { \@@_fr_fit:nn ##1 }
+    \seq_if_empty:NT \l_@@_dr_verts_seq
+      { \seq_map_inline:Nn \l_@@_fr_lines_seq { \@@_fr_fit_line:nnnn ##1 } }
+    \fp_compare:nNnTF \l_@@_fr_xa_fp > \l_@@_fr_xb_fp
+      {
+        \clist_map_inline:nn { xa , ya }
+          { \fp_set:cn { l_@@_fr_ ##1 _fp } { -1 } }
+        \clist_map_inline:nn { xb , yb }
+          { \fp_set:cn { l_@@_fr_ ##1 _fp } { 5 } }
+      }
+      {
+        \str_set:Ne \l_@@_ln_str { \tc_object_item:n { status } }
+        \clist_map_inline:nn { xa , ya }
+          { \exp_args:Nc \@@_dr_low:N { l_@@_fr_ ##1 _fp } }
+        \clist_map_inline:nn { xb , yb }
+          {
+            \fp_add:cn { l_@@_fr_ ##1 _fp }
+              { \str_if_eq:VnTF \l_@@_ln_str { bounded } { 1 } { 3 } }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_dr_low:N #1
+  {
+    \bool_lazy_all:nTF
+      {
+        { ! \str_if_eq_p:Vn \l_@@_ln_str { bounded } }
+        { \fp_compare_p:nNn #1 > { 0 } }
+        { ! \fp_compare_p:nNn #1 > { 3 } }
+      }
+      { \fp_set:Nn #1 { -1 } } { \fp_sub:Nn #1 { 1 } }
+  }
+%% Parts
+\cs_new_protected:Npn \@@_dr_only:nn #1#2
+  { \bool_if:NTF \l_@@_fr_steps_bool { \only<#1->{#2} } {#2} }
+\cs_generate_variant:Nn \@@_dr_only:nn { e }
+\cs_new_protected:Npn \@@_dr_body:
+  {
+    \@@_dr_only:en { \seq_count:N \l_@@_fr_lines_seq }
+      {
+        \str_if_eq:VnTF \l_@@_fr_outside_tl { none }
+          { \@@_fr_region:VN \l_@@_dr_status_tl \l_@@_dr_verts_seq }
+          { \@@_fr_outside: }
+      }
+    \seq_map_indexed_inline:Nn \l_@@_fr_lines_seq
+      { \@@_dr_only:nn {##1} { \@@_fr_line:nnnnn ##2 {##1} } }
+    \@@_dr_only:en { \seq_count:N \l_@@_fr_lines_seq } { \@@_dr_points: }
+  }
+\cs_new_protected:Npn \@@_dr_points:
+  {
+    \@@_fr_part:nT { intercepts }
+      {
+        \seq_map_inline:Nn \l_@@_fr_lines_seq { \@@_fr_crossings:nnnn ##1 }
+      }
+    \bool_if:NT \l_@@_dr_all_bool
+      {
+        \str_if_eq:VnT \l_@@_dr_status_tl { bounded } { \@@_dr_lattice: }
+        \@@_fr_part:nT { projections }
+          { \seq_map_inline:Nn \l_@@_dr_verts_seq { \@@_fr_shadow:nn ##1 } }
+        \@@_fr_usual:nT { vertices } { \@@_dr_vertices: }
+      }
+    \@@_dr_tests:
+  }
+% The names stay with any part but |none|.
+\cs_new_protected:Npn \@@_dr_vertices:
+  {
+    \tc_item_list_text:VN \l_@@_dr_labels_tl \l_@@_dr_part_seq
+    \seq_map_indexed_inline:Nn \l_@@_dr_verts_seq
+      { \@@_dr_vertex:nnn ##2 {##1} }
+  }
+\cs_new_protected:Npn \@@_dr_vertex:nnn #1#2#3
+  {
+    \tl_set:Ne \l_@@_fr_text_tl
+      {
+        \str_case:VnF \l_@@_dr_labels_tl
+          {
+            { } { \seq_item:Nn \l_@@_dr_names_seq {#3} }
+            { true } { \seq_item:Nn \l_@@_dr_names_seq {#3} }
+            { false } { }
+            { coords } { $ \@@_fr_math:nn {#1} {#2} $ }
+            { both }
+              {
+                $ \exp_not:N \mathrm { \seq_item:Nn \l_@@_dr_names_seq {#3} }
+                \@@_fr_math:nn {#1} {#2} $
+              }
+          }
+          { \seq_item:Nn \l_@@_dr_part_seq {#3} }
+      }
+    \@@_fr_point:nnnV { point } {#1} {#2} \l_@@_fr_text_tl
+  }
+\cs_new_protected:Npn \@@_dr_lattice:
+  {
+    \seq_set_eq:NN \l_@@_pl_verts_seq \l_@@_dr_verts_seq
+    \seq_set_eq:NN \l_@@_pl_rows_seq \l_@@_fr_rows_seq
+    \@@_fr_part:nT { lattice } { \@@_pl_scan:n { \@@_dr_column:n { all } } }
+    \@@_fr_part:nT { lattice-interior }
+      { \@@_pl_scan:n { \@@_dr_column:n { inside } } }
+    \@@_fr_part:nT { lattice-boundary }
+      { \@@_pl_scan:n { \@@_dr_column:n { edge } } }
+  }
+\cs_new_protected:Npn \@@_dr_column:n #1
+  {
+    \int_step_inline:nnn \l_@@_pl_bot_int \l_@@_pl_top_int
+      {
+        \bool_set_false:N \l_@@_dr_edge_bool
+        \seq_map_inline:Nn \l_@@_fr_lines_seq
+          { \@@_dr_edge:nnnnn ####1 {##1} }
+        \str_case_e:nn { #1 \bool_if:NT \l_@@_dr_edge_bool { -edge } }
+          {
+            { all } { \@@_dr_dot:n {##1} }
+            { all-edge } { \@@_dr_dot:n {##1} }
+            { inside } { \@@_dr_dot:n {##1} }
+            { edge-edge } { \@@_dr_dot:n {##1} }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_dr_edge:nnnnn #1#2#3#4#5
+  {
+    \str_if_eq:eeT {#3}
+      {
+        \@@_pl_dot:nnnn {#1} {#2} { { \int_use:N \l_@@_pl_col_int } {1} }
+          { {#5}{1} }
+      }
+      { \bool_set_true:N \l_@@_dr_edge_bool }
+  }
+\cs_new_protected:Npn \@@_dr_dot:n #1
+  {
+    \tc_draw_point:nen { point } { ( \int_use:N \l_@@_pl_col_int , #1 ) } { }
+  }
+% A test point is a dot if it is in the region, and a cross if it is not.
+\cs_new_protected:Npn \@@_dr_tests:
+  {
+    \tc_item_take:nN { _tests } \l_@@_dr_part_seq
+    \seq_set_eq:NN \l_@@_pl_rows_seq \l_@@_fr_rows_seq
+    \seq_map_inline:Nn \l_@@_dr_part_seq { \@@_dr_test:nnn ##1 }
+  }
+\cs_new_protected:Npn \@@_dr_test:nnn #1#2#3
+  {
+    \@@_pl_test:nn {#1} {#2}
+    \str_if_eq:eeTF { \str_head:n {#3} } { ( }
+      { \tl_set:Ne \l_@@_fr_text_tl { $ \@@_fr_math:nn {#1} {#2} $ } }
+      { \tl_set:Nn \l_@@_fr_text_tl { $ #3 $ } }
+    \bool_if:NTF \l_@@_pl_in_bool
+      { \@@_fr_point:nnnV { vertex } {#1} {#2} \l_@@_fr_text_tl }
+      {
+        \clist_map_inline:nn { 1 , -1 }
+          {
+            \tc_draw_segment:nee { segment }
+              { \@@_dr_cross:nnnn {#1} {#2} { - } {##1} }
+              { \@@_dr_cross:nnnn {#1} {#2} { + } {##1} }
+          }
+        \tc_draw_label:nenV { label } { \@@_fr_place:nn {#1} {#2} }
+          { above~right } \l_@@_fr_text_tl
+      }
+  }
+\cs_new:Npn \@@_dr_cross:nnnn #1#2#3#4
+  {
+    ( \fp_eval:n { \@@_fr_fp:n {#1} #3 \l_@@_fr_gap_fp / 3 } ,
+      \fp_eval:n { \@@_fr_fp:n {#2} #3 #4 * \l_@@_fr_gap_fp / 3 } )
   }
 %</code>
 %    \end{macrocode}

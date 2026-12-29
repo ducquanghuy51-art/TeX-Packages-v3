@@ -24,9 +24,9 @@
 \LPSolveMatrix{id=msmul, op=smul, left=ma, scalar=-3/2}
 \LPSolveMatrix{id=minv, op=inv, left=ma}
 
-\LPDefineRegion{id=rpent, ineq={x >= 0, y >= 0, x <= 4, y <= 4, x + y <= 6}, points={(1,1), (4,3), (2,4)}}
+\LPDefineRegion{id=rpent, ineq={x >= 0, y >= 0, x <= 4, y <= 4, x + y <= 6}, test-points={(1,1), (4,3), (2,4)}}
 \LPSolveRegion{id=rpent}
-\LPSolveRegion{id=remp, ineq={x >= 3, x <= 1}, points={(0,0)}}
+\LPSolveRegion{id=remp, ineq={x >= 3, x <= 1}, test-points={(0,0)}}
 \LPSolveRegion{id=runb, ineq={x >= 1, y >= 2}}
 
 \LPDefineObjective{id=obj1, region=rpent, expr={3x + 5y}}
@@ -45,9 +45,9 @@
 \AuditTableStart
 \AuditCheck{fastlinalg}{System}{3x3-gauss}{status}{\LPPrint{from=sysd.status}}{\LPVal{sysd.status}}{unique}
 \AuditCheck{fastlinalg}{System}{3x3-gauss}{det}{\LPPrint{from=sysd.det}}{\LPVal{sysd.det}}{108}
-\AuditCheck{fastlinalg}{System}{3x3-gauss}{solution}{\LPPrint{from=sysd.solution}}{\LPVal{sysd.solution}}{{{1}{2}}{{-1}{3}}{{2}{1}}}
-\AuditCheck{fastlinalg}{System}{3x3-cramer}{solution}{\LPPrint{from=syscr.solution}}{\LPVal{syscr.solution}}{{{1}{2}}{{-1}{3}}{{2}{1}}}
-\AuditCheck{fastlinalg}{System}{3x3-inv}{solution}{\LPPrint{from=sysin.solution}}{\LPVal{sysin.solution}}{{{1}{2}}{{-1}{3}}{{2}{1}}}
+\AuditCheck{fastlinalg}{System}{3x3-gauss}{solution}{\LPPrint{from=sysd.solution}}{\LPVal{sysd.solution}}{1/2, -1/3, 2}
+\AuditCheck{fastlinalg}{System}{3x3-cramer}{solution}{\LPPrint{from=syscr.solution}}{\LPVal{syscr.solution}}{1/2, -1/3, 2}
+\AuditCheck{fastlinalg}{System}{3x3-inv}{solution}{\LPPrint{from=sysin.solution}}{\LPVal{sysin.solution}}{1/2, -1/3, 2}
 \AuditCheck{fastlinalg}{System}{param-m}{det-polys}{\LPPrint{from=sysp.det-polys}}{\LPVal{sysp.det-polys}}{NONEMPTY:det-polys}
 \AuditCheck{fastlinalg}{System}{param-m}{generic-status}{\LPPrint{from=sysp.generic-status}}{\LPVal{sysp.generic-status}}{NONEMPTY:status}
 \AuditCheck{fastlinalg}{System}{none}{status}{\LPPrint{from=sysno.status}}{\LPVal{sysno.status}}{none}
@@ -73,6 +73,11 @@
 \AuditCheck{fastlinalg}{Reaction}{KMnO4}{equation}{\LPPrint{from=rx1.equation}}{\LPVal{rx1.equation}}{NONEMPTY:equation}
 \AuditCheck{fastlinalg}{Reaction}{Fe2SO43}{status}{\LPPrint{from=rx2.status}}{\LPVal{rx2.status}}{balanced}
 \AuditCheck{fastlinalg}{Reaction}{CaOH2}{status}{\LPPrint{from=rx3.status}}{\LPVal{rx3.status}}{balanced}
+\AuditCheck{fastlinalg}{System}{3x3-gauss}{casio-keys}{\LPPrint{from=sysd.casio-keys}}{\LPVal{sysd.casio-keys}}{NONEMPTY:keys}
+\AuditCheck{fastlinalg}{System}{param-m}{cases}{\LPPrint{from=sysp.cases}}{\LPVal{sysp.cases}}{m = -1: none, m = 1: infinite}
+\AuditCheck{fastlinalg}{Matrix}{inv}{steps}{\LPPrint{from=minv.steps}}{\LPVal{minv.steps}}{NONEMPTY:steps}
+\AuditCheck{fastlinalg}{Region}{pentagon}{vertices}{\LPPrint{from=rpent.vertices}}{\LPVal{rpent.vertices}}{(0, 0), (4, 0), (4, 2), (2, 4), (0, 4)}
+\AuditCheck{fastlinalg}{Region}{unbounded}{recession}{\LPPrint{from=runb.recession}}{\LPVal{runb.recession}}{(0, 1), (1, 0)}
 \AuditTableEnd
 
 \begin{LPScope}[decimals=2, locale=en]
@@ -89,14 +94,14 @@
 \LPSolveSystem{id=dsC, eq={2x - 3y = -11, 5x + 2y = -1}, vars={x, y}}
 \AuditDrawTriplet{LPDrawSystem}
   {3x+2y=-1, x-4y=9}{\LPDrawSystem{id=dsA}}
-  {Tham số m in \{-2,0,2\}}{\LPDrawSystem{id=dsB, values={-2,0,2}, window={-6,6,-6,6}}}
+  {Tham số m in \{-2,0,2\}}{\LPDrawSystem{id=dsB, param-values={-2,0,2}, window={-6,6,-6,6}}}
   {2x-3y=-11, 5x+2y=-1}{\LPDrawSystem{id=dsC}}
 
-\LPSolveRegion{id=drA, ineq={x >= 0, y >= 0, x <= 4, y <= 4, x + y <= 6}, points={(1,1),(4,3)}}
+\LPSolveRegion{id=drA, ineq={x >= 0, y >= 0, x <= 4, y <= 4, x + y <= 6}, test-points={(1,1),(4,3)}}
 \LPSolveRegion{id=drB, ineq={x >= -2, y >= -1, 2x + y <= 4, y - x <= 3}}
 \LPSolveRegion{id=drC, ineq={x >= 0, y >= 0, 2x + 3y >= 6, x <= 5, y <= 4}}
 \AuditDrawTriplet{LPDrawRegion}
-  {Ngũ giác + show-projections}{\LPDrawRegion{id=drA, show-projections=true}}
+  {Ngũ giác + đường gióng}{\LPDrawRegion{id=drA, show={vertices, projections}}}
   {Tứ giác góc âm}{\LPDrawRegion{id=drB, window={-3,5,-2,5}}}
   {Miền dưới chặn 2x+3y>=6}{\LPDrawRegion{id=drC}}
 

@@ -12,7 +12,7 @@ Toàn bộ kết quả số là **chính xác** (`int`, `rat`, `surd`, `point`);
 \LPSolveRegion{ id = r, ineq = {x >= 0, y >= 0, x + y <= 4} }
 \LPSolveObjective{ id = o, region = r, expr = {3x + 2y} }
 \LPSolveReaction{ id = rx, reaction = {Fe + O2 -> Fe2O3} }
-\LPDrawObjective{ id = o }
+\LPDrawObjective{ id = o, levels = {max, 6} }
 ```
 
 Tài liệu đầy đủ: `fastlinalg.pdf` (người dùng & mã nguồn), `fastlinalg-user.pdf` sinh bởi `l3build doc`.

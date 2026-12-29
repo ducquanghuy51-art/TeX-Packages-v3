@@ -318,24 +318,30 @@ SC["fastlinalg", "LP", "System"] = [
     ("Nghiệm phân số (-25/19; 53/19)", "eq={2x - 3y = -11, 5x + 2y = -1}, vars={x, y}", [line(2, -3, -11), line(5, 2, -1), P(-25 / 19, 53 / 19), AX]),
     ("Song song, vô nghiệm", "eq={x + y = 2, 2x + 2y = 7}, vars={x, y}", [line(1, 1, 2), line(1, 1, 3.5), AX]),
     ("Trùng nhau, vô số nghiệm", "eq={x + y = 2, 2x + 2y = 4}, vars={x, y}", [line(1, 1, 2), AX]),
-    ("Tham số m vẽ tại m=2, cửa sổ tự chọn", "eq={mx + y = 2, x - my = 1}, vars={x, y}, param=m", [line(2, 1, 2), line(1, -2, 1), AX], "values={2}, window={-4, 4, -4, 4}")]
+    ("Tham số m vẽ tại m=2, cửa sổ tự chọn", "eq={mx + y = 2, x - my = 1}, vars={x, y}, param=m", [line(2, 1, 2), line(1, -2, 1), AX], "param-values={2}, window={-4, 4, -4, 4}"),
+    ("Họ đường, điểm cố định (1; 2)", "eq={mx + y = m + 2, x + 2y = 5}, vars={x, y}, param=m", [line(1, 1, 3), line(-1, 1, 1), line(1, 2, 5), P(1, 2), T("d_1", "d1", "d \\sb {1}"), AX], "param-values={-1, 1}, show=pivot, line-labels=true")]
 _R = {"a": "ineq={x >= 0, y >= 0, x <= 4, y <= 4, x + y <= 6}", "b": "ineq={x >= -2, y >= -1, 2x + y <= 4, y - x <= 3}",
       "c": "ineq={x >= 0, y >= 0, 2x + 3y >= 6, x <= 5, y <= 4}"}
 _V = {"a": [(0, 0), (4, 0), (4, 2), (2, 4), (0, 4)], "b": [(-2, -1), (2.5, -1), (1 / 3, 10 / 3), (-2, 1)], "c": [(3, 0), (5, 0), (5, 4), (0, 4), (0, 2)]}
 SC["fastlinalg", "LP", "Region"] = [
-    ("Ngũ giác, có hai điểm thử", _R["a"] + ", points={(1,1), (4,3)}", poly(*_V["a"]) + [AX]),
+    ("Ngũ giác, có hai điểm thử", _R["a"] + ", test-points={(1,1), (4,3)}", poly(*_V["a"]) + [AX]),
     ("Tứ giác đỉnh phân số", _R["b"], poly(*_V["b"]) + [AX]),
     ("Ngũ giác cắt góc gốc tọa độ", _R["c"], poly(*_V["c"]) + [AX]),
     ("Miền không bị chặn x>=1, y>=2", "ineq={x >= 1, y >= 2}", [P(1, 2), S((1, 2), (1, 2.8)), S((1, 2), (1.8, 2)), AX]),
     ("Hiện điểm nguyên", _R["a"], poly(*_V["a"]) + [P(1, 1), P(2, 2), P(3, 3), AX], "show=lattice"),
-    ("Dựng từng bước, step=2", _R["a"], [S((0, 0), (4, 0)), S((0, 0), (0, 4)), AX], "show=step, step=2")]
+    ("Hai bất phương trình đầu", _R["a"], [S((0, 0), (4, 0)), S((0, 0), (0, 4)), AX], "draw-step=2"),
+    ("Gạch phần bị loại", _R["a"], [line(1, 1, 6), ROLE("grid"), AX], "outside=hatch, line-labels=eq"),
+    ("Vạch dọc bờ, điểm nguyên bên trong", _R["a"], [P(1, 1), P(2, 2), P(3, 2), ROLE("grid"), AX], "outside=band, show=lattice-interior"),
+    ("Tô phần bị loại, giao điểm với trục", _R["c"], [P(3, 0), P(0, 2), ROLE("plot.region"), AX], "outside=fill, show=intercepts")]
 def _ob(cap, r, e, mx, mn, extra=""):
     return (cap, f"region=%ID%r, expr={{{e}}}", poly(*_V[r]) + [P(*mx, "max"), P(*mn, "min"), T("max"), T("min"), AX], extra, f"\\LPSolveRegion{{id=%ID%r, {_R[r]}}}")
 SC["fastlinalg", "LP", "Objective"] = [
     _ob("3x+5y: max 26 tại (2;4), min 0 tại (0;0)", "a", "3x + 5y", (2, 4), (0, 0)),
     _ob("-2x+4y: max tại (1/3;10/3), min tại (5/2;-1)", "b", "-2x + 4y", (1 / 3, 10 / 3), (2.5, -1)),
     _ob("x+2y: max 13 tại (5;4), min 3 tại (3;0)", "c", "x + 2y", (5, 4), (3, 0)),
-    _ob("Cửa sổ tự chọn", "a", "x + 3y", (2, 4), (0, 0), "window={-1, 7, -1, 7}")]
+    _ob("Cửa sổ tự chọn", "a", "x + 3y", (2, 4), (0, 0), "window={-1, 7, -1, 7}"),
+    ("Đường mức 6 và vectơ tăng", "region={x >= 0, y >= 0, x + y <= 4}, expr={2x + 3y}", [line(2, 3, 12), line(2, 3, 6), P(0, 4, "max"), ROLE("vector"), AX], "levels={max, 6}, show=gradient"),
+    ("Bảng giá trị tại các đỉnh", "region={x >= 0, y >= 0, x + y <= 4}, expr={2x + 3y}", [N(0, 8, 12)], "view=table")]
 # ---------------------------------------------------------------- ProbCompute
 SC["fastprob", "Prob", "Newton"] = [
     ("(2x-3)^5, hệ số đổi dấu", "expr={(2*x-3)^5}", [B(32, -240, 720, -1080, 810, -243), ROLE("chart.series.2")], "highlight = 3"),
