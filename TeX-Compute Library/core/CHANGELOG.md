@@ -2,6 +2,12 @@
 
 ## Chưa phát hành
 
+### Chuẩn lệnh mới, bản làm thử (design-001)
+- Đối tượng khai kiểu nhập (`forms`) trong `package.toml`; lõi chọn đúng một kiểu theo khóa đã viết, không khớp thì báo `no-form` kèm các kiểu viết được.
+- Khóa kiểu `obj` nhận tên đối tượng, trường của đối tượng hoặc giá trị viết trực tiếp.
+- `TCFigure`: nhiều lệnh vẽ chung một hình, tự đo khung; tùy chọn `axes`, `grid`, `window`, `figure-width`. Chữ của điểm vẽ sau cùng và tự xoay quanh điểm để tránh mọi nét (`\tc_draw_letter:nnnnn`).
+- `\TCIf` rẽ nhánh theo giá trị; lệnh `Export` ghi tệp `json` hoặc `csv`.
+
 ### In và vẽ (review-018 đợt 3)
 - Lệnh `Print` nhận dạng căn viết dạng chữ (`sqrt(3)/2`, `2*sqrt(5)`) và in thành căn thật; có `decimals` thì in số thập phân.
 - Số thập phân trong hình theo khóa `locale` như lệnh in: mặc định là dấu phẩy. Cặp tọa độ trong nhãn giữ dấu chấm.
