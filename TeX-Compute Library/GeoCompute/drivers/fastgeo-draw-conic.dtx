@@ -97,6 +97,29 @@
             \@@_ndr_add:nn { 2.42 * \l_@@_cs_p_fp } { -2.2 * \l_@@_cs_p_fp }
           }
       }
+    \@@_view_extra:nT { directrices } { \@@_ndr_room_directrices: }
+  }
+% The directrices of an ellipse are outside its box.
+\cs_new_protected:Npn \@@_ndr_room_directrices:
+  {
+    \@@_ndr_focal:
+    \bool_lazy_and:nnT
+      { \int_compare_p:nNn \l_@@_cs_k_int = { 0 } }
+      { \fp_compare_p:nNn \l_@@_ndr_c_fp > { 1e-6 * \l_@@_cs_p_fp } }
+      {
+        \clist_map_inline:nn { 1 , -1 }
+          {
+            \@@_ndr_if_tall:TF
+              {
+                \@@_ndr_add:nn { 0 }
+                  { ##1 * \l_@@_cs_q_fp ^ 2 / \l_@@_ndr_c_fp }
+              }
+              {
+                \@@_ndr_add:nn
+                  { ##1 * \l_@@_cs_p_fp ^ 2 / \l_@@_ndr_c_fp } { 0 }
+              }
+          }
+      }
   }
 \cs_new_protected:Npn \@@_ndr_room_ellipse:
   {

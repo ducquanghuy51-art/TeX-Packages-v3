@@ -104,7 +104,7 @@ def common(m, n):
     for z in found:
         if all(abs(z - w) > 1e-5 for w in out):
             out.append(z)
-    return g.order(out)
+    return sorted(out, key=lambda z: (round(z.real, 5), round(z.imag, 5)))
 
 
 def of_shape(kind, z, u, p, q):
