@@ -76,7 +76,7 @@
   }
 \cs_new:Npn \@@_tree_math_root:nnn #1#2#3
   {
-    \tc_number_format_multiple:nn { {#1} {#2} } { \exp_not:N \sqrt {#3} }
+    \tc_number_format_multiple:nn { {#1} {#2} } { \sqrt {#3} }
   }
 \cs_new:Npn \@@_tree_math_s:nnnnnn #1#2#3#4#5#6
   {
@@ -126,7 +126,7 @@
   {
     \tc_tree_if_minus:nTF {#1}
       { - \exp_args:Ne \@@_tree_math_ratio:nn { \tc_tree_neg:n {#1} } {#2} }
-      { \tc_tree_math:e { \@@_tree_ratio:nnnnnn #1 #2 } }
+      { \tc_tree_math:e { \@@_tree_ratio:nn {#1} {#2} } }
   }
 \cs_generate_variant:Nn \tc_tree_math:n { e , V }
 % Whether a factor starts with a digit.
@@ -142,7 +142,11 @@
   }
 \cs_new:Npn \@@_tree_math_d:nn #1#2
   {
-    \exp_not:N \frac { \tc_tree_math:n {#1} } { \tc_tree_math:n {#2} }
+    \tc_tree_if_minus:nTF {#1}
+      { - \exp_args:Ne \@@_tree_math_d:nn { \tc_tree_neg:n {#1} } {#2} }
+      {
+        \exp_not:N \frac { \tc_tree_math:n {#1} } { \tc_tree_math:n {#2} }
+      }
   }
 \cs_new:Npn \@@_tree_math_p:nn #1#2
   {
@@ -150,7 +154,13 @@
       { \str_if_eq_p:ee { \use_i:nnn #1 } { f } }
       { ! \str_if_eq_p:ee { \use_ii:nnn #1 } { exp } }
       { \@@_tree_math_call:nnnn #1 { ^ { \tc_tree_math:n {#2} } } }
-      { \@@_tree_math:nn {#1} { 4 } ^ { \tc_tree_math:n {#2} } }
+      {
+        \bool_lazy_and:nnTF
+          { \str_if_eq_p:ee { \tl_head:n {#2} \use_ii:nnn #2 } { n 1 } }
+          { ! \@@_tree_if_int_p:n {#2} }
+          { \exp_not:N \sqrt [ \use_iii:nnn #2 ] { \tc_tree_math:n {#1} } }
+          { \@@_tree_math:nn {#1} { 4 } ^ { \tc_tree_math:n {#2} } }
+      }
   }
 \cs_new:Npn \@@_tree_math_f:nn #1#2
   { \@@_tree_math_call:nnnn { f } {#1} {#2} { } }

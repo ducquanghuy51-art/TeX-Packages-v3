@@ -182,6 +182,7 @@
         { s } { \@@_tree_minus_root:nn #2 }
         { x } { \str_if_eq:eeTF { \str_head:n {#2} } { - } { 1 } { 0 } }
         { m } { \@@_tree_minus:nnn #2 }
+        { d } { \@@_tree_minus:nnn #2 }
       }
       { 0 }
   }
@@ -205,7 +206,9 @@
           }
         { s } { \@@_tree_level_root:nnn #2 {#3} }
         { x } { \str_if_eq:eeTF { \str_head:n {#2} } { - } { 1 } { 4 } }
-        { a } { 1 } { m } { 2 } { d } { 2 } { p } { 3 }
+        { a } { 1 } { m } { 2 } { p } { 3 }
+        { d }
+          { \int_compare:nNnTF { \@@_tree_minus:nnn #2 } > { 0 } { 1 } { 2 } }
       }
       { 4 }
   }
@@ -289,7 +292,7 @@
       { - \@@_tree_text:nn {#2} { 2 } }
       {
         \@@_tree_if_ratio:nnTF {#1} {#2}
-          { \tc_tree_text:e { \@@_tree_ratio:nnnnnn #1 #2 } }
+          { \tc_tree_text:e { \@@_tree_ratio:nn {#1} {#2} } }
           {
             \@@_tree_if_tag:nnTF {#1} { n }
               { \tc_tree_text:n {#1} } { \@@_tree_text:nn {#1} { 2 } }
@@ -298,12 +301,27 @@
       }
   }
 \cs_generate_variant:Nn \tc_tree_text:n { e , V }
-% |3/2| times |1/x| is |3/(2*x)|.
+% |3/2| times |1/x| is |3/(2*x)|, and a half of $\pi$ is |pi/2|.
 \prg_new_conditional:Npnn \@@_tree_if_ratio:nn #1#2 { TF }
   {
     \bool_lazy_and:nnTF
-      { \@@_tree_if_tag_p:nn {#1} { n } } { \@@_tree_if_tag_p:nn {#2} { d } }
+      { \@@_tree_if_tag_p:nn {#1} { n } }
+      {
+        \bool_lazy_or_p:nn
+          { \@@_tree_if_tag_p:nn {#2} { d } }
+          {
+            \bool_lazy_and_p:nn
+              { \@@_tree_if_tag_p:nn {#2} { k } }
+              { ! \@@_tree_if_int_p:n {#1} }
+          }
+      }
       { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_new:Npn \@@_tree_ratio:nn #1#2
+  {
+    \@@_tree_if_tag:nnTF {#2} { d }
+      { \@@_tree_ratio:nnnnnn #1 #2 }
+      { \@@_tree_ratio:nnnnnn #1 {d} {#2} { {n}{1}{1} } }
   }
 \cs_new:Npn \@@_tree_ratio:nnnnnn #1#2#3#4#5#6
   {
@@ -311,7 +329,14 @@
     { \tc_tree_mul:nn { {n} {#3} {1} } {#6} }
   }
 \cs_new:Npn \@@_tree_text_d:nn #1#2
-  { \@@_tree_text:nn {#1} { 2 } / \@@_tree_text:nn {#2} { 3 } }
+  {
+    \@@_tree_if_tag:nnTF {#1} { n }
+      { \tc_tree_text:n {#1} }
+      {
+        \tc_tree_if_minus:nTF {#1}
+          { \tc_tree_text:n {#1} } { \@@_tree_text:nn {#1} { 2 } }
+      }
+    / \@@_tree_text:nn {#2} { 3 } }
 \cs_new:Npn \@@_tree_text_p:nn #1#2
   { \@@_tree_text:nn {#1} { 4 } ^ \@@_tree_text:nn {#2} { 4 } }
 \cs_new:Npn \@@_tree_text_f:nn #1#2
@@ -352,7 +377,9 @@
 \cs_new_protected:Npn \tc_tree_eval:nnnN #1#2#3#4
   {
     \@@_expr_quiet:
-    \fp_set:Nn \l_@@_tree_fp { \tc_tree_fp:nnn {#1} {#2} {#3} }
+    \tl_if_empty:nTF {#1}
+      { \fp_set:Nn \l_@@_tree_fp { nan } }
+      { \fp_set:Nn \l_@@_tree_fp { \tc_tree_fp:nnn {#1} {#2} {#3} } }
     \@@_expr_loud:
     \tl_set:Ne #4 { \@@_tree_shown:n { \fp_to_tl:N \l_@@_tree_fp } }
   }
