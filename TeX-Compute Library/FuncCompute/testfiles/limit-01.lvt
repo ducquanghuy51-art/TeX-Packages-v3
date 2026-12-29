@@ -1,0 +1,83 @@
+% Domains and limits of expressions.
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage{fastfunc}
+\ExplSyntaxOn
+\tl_new:N \l_my_tree_tl
+\tl_new:N \l_my_out_tl
+\cs_new_protected:Npn \Where #1
+  {
+    \tc_tree_read:nN {#1} \l_my_tree_tl
+    \fp_set:Nn \l__fastfunc_win_lo_fp { -10 }
+    \fp_set:Nn \l__fastfunc_win_hi_fp { 10 }
+    \__fastfunc_quiet:
+    \__fastfunc_set_of:Vn \l_my_tree_tl
+      { { {x}{-inf}{} } { {x}{inf}{} } {0}{0} }
+    \__fastfunc_loud:
+    \iow_log:e
+      {
+        #1:~ \__fastfunc_set_text:Nn \l__fastfunc_set_seq { ~U~ } ;~
+        \seq_map_function:NN \l__fastfunc_hole_seq \my_hole:n
+      }
+  }
+\cs_new:Npn \my_hole:n #1 { ~ hole ~ \__fastfunc_text:n {#1} }
+\cs_new_protected:Npn \Limit #1#2#3
+  {
+    \tc_tree_read:nN {#1} \l_my_tree_tl
+    \tl_set:Ne \l_my_tree_tl { \exp_args:NV \tc_tree_simplify:n \l_my_tree_tl }
+    \tc_tree_read:nN {#2} \l_my_out_tl
+    \str_if_eq:nnT {#2} { inf } { \tl_set:Nn \l_my_out_tl { {x}{inf}{} } }
+    \str_if_eq:nnT {#2} { -inf } { \tl_set:Nn \l_my_out_tl { {x}{-inf}{} } }
+    \__fastfunc_quiet:
+    \__fastfunc_limit:VVnN \l_my_tree_tl \l_my_out_tl {#3} \l_my_out_tl
+    \__fastfunc_loud:
+    \iow_log:e
+      {
+        #1 ~ at ~ #2 ~ (#3):~
+        \tl_if_empty:NTF \l_my_out_tl { none }
+          { \__fastfunc_text:V \l_my_out_tl }
+      }
+  }
+\ExplSyntaxOff
+\begin{document}
+\START
+\TEST{Domains}{
+  \Where{x^2 - 1}
+  \Where{(x^2 - 1)/(x - 1)}
+  \Where{1/(x^2 - 1)}
+  \Where{sqrt(4 - x^2)}
+  \Where{sqrt(x)/(x - 2)}
+  \Where{ln(x^2 - 2)}
+  \Where{sqrt(-(x - 1)^2)}
+  \Where{1/sqrt(x + 3) + x^(1/2)}
+  \Where{sqrt(x^2) + (x + 1)^(-2)}
+  \Where{sqrt(-1 - x^2)}
+  \Where{sqrt(exp(x) - 1)}
+}
+\TEST{Limits}{
+  \Limit{(x^2 - 1)/(x - 1)}{1}{1}
+  \Limit{1/(x - 1)}{1}{-1}
+  \Limit{(2x^2 + 1)/(3x^2 - x)}{inf}{1}
+  \Limit{x^3 - x}{-inf}{1}
+  \Limit{sin(x)/x}{0}{1}
+  \Limit{(1 - cos(x))/x^2}{0}{1}
+  \Limit{x*ln(x)}{0}{1}
+  \Limit{ln(x)/x}{inf}{1}
+  \Limit{(1 + 1/x)^x}{inf}{1}
+  \Limit{x*exp(-x)}{inf}{1}
+  \Limit{exp(1/x)}{0}{-1}
+  \Limit{exp(1/x)}{0}{1}
+  \Limit{sqrt(x^2 + 1) - x}{inf}{1}
+  \Limit{sqrt(x^2 + 1)/x}{-inf}{1}
+  \Limit{sqrt(x^2 + 2x) - x}{inf}{1}
+  \Limit{tan(x)}{pi/2}{-1}
+  \Limit{sin(x)}{inf}{1}
+  \Limit{sin(x)/x}{inf}{1}
+  \Limit{abs(x)/x}{0}{-1}
+  \Limit{sqrt(x)}{0}{1}
+}
+\END

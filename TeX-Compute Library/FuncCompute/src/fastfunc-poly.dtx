@@ -109,12 +109,12 @@
 \cs_new:Npn \@@_po_fp:nn #1#2
   {
     \tl_if_empty:nTF {#1} { 0 }
-      { \@@_po_fp:w {#2} #1 \q_recursion_tail \q_recursion_stop }
-  }
-\cs_new:Npn \@@_po_fp:w #1#2#3
-  {
-    \quark_if_recursion_tail_stop_do:nn {#3} { \@@_po_ratio:nn #2 }
-    ( \@@_po_ratio:nn #2 + (#1) * \@@_po_fp:w {#1} {#3}
+      {
+        (
+          \exp_last_unbraced:Ne \@@_po_ratio:nn { \tl_head:n {#1} }
+          + (#2) * \exp_args:Ne \@@_po_fp:nn { \tl_tail:n {#1} } {#2}
+        )
+      }
   }
 \cs_new:Npn \@@_po_ratio:nn #1#2 { ( #1 / #2 ) }
 %    \end{macrocode}

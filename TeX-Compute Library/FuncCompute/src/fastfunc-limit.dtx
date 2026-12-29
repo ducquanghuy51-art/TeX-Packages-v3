@@ -1,0 +1,403 @@
+% \iffalse meta-comment
+% Part of fastfunc. Typeset through fastfunc.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Limits}
+%
+% The limit of a tree from one side is found from the limits of its parts.
+% $0/0$, $\infty/\infty$ and $0\cdot\infty$ are turned into the quotient of
+% the derivatives, four times at most. What is left is followed with
+% numbers, and the value is taken for the number it looks like. The result
+% is a tree, |{x}{inf}{}|, |{x}{-inf}{}|, or empty without a limit.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Limits}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastfunc>
+\tl_new:N \l_@@_li_tl
+\tl_new:N \l_@@_li_at_tl
+\tl_new:N \l_@@_li_dec_tl
+\tl_new:N \l_@@_li_side_tl
+\tl_new:N \l_@@_li_a_tl
+\tl_new:N \l_@@_li_b_tl
+\tl_new:N \l_@@_li_c_tl
+\int_new:N \l_@@_li_int
+\seq_new:N \l_@@_li_seq
+\seq_new:N \l_@@_li_stack_seq
+\cs_generate_variant:Nn \tc_tree_subst:nnn { nnV }
+% The limit of |#1| at the tree |#2| from the side |1| or |-1|.
+\cs_new_protected:Npn \@@_limit:nnnN #1#2#3#4
+  {
+    \tl_set:Nn \l_@@_li_at_tl {#2}
+    \tl_set:Ne \l_@@_li_dec_tl { \@@_const:n {#2} }
+    \tl_set:Nn \l_@@_li_side_tl {#3}
+    \int_zero:N \l_@@_li_int
+    \@@_li:n {#1}
+    \@@_li_tidy:
+    \tl_set_eq:NN #4 \l_@@_li_tl
+  }
+\cs_generate_variant:Nn \@@_limit:nnnN { nVn , VVn , enn , VnV , Vnn , eVn }
+\cs_new_protected:Npn \@@_li_tidy:
+  {
+    \tl_if_empty:NF \l_@@_li_tl
+      {
+        \str_if_in:VnT \l_@@_li_tl { {x} }
+          {
+            \tl_set:Ne \l_@@_li_tl { {x} { \@@_const:V \l_@@_li_tl } { } }
+            \str_if_in:VnT \l_@@_li_tl { nan } { \tl_clear:N \l_@@_li_tl }
+          }
+      }
+  }
+\cs_generate_variant:Nn \str_if_in:nnT { V }
+\cs_generate_variant:Nn \str_if_in:nnTF { V }
+\cs_new_protected:Npn \@@_li:n #1
+  {
+    \tc_tree_if_has:nnTF {#1} { x }
+      {
+        \@@_if_finite:VTF \l_@@_li_dec_tl
+          { \@@_li_finite:n {#1} } { \@@_li_far:n {#1} }
+      }
+      { \tl_set:Nn \l_@@_li_tl {#1} }
+  }
+\cs_generate_variant:Nn \@@_li:n { V , e }
+% At a point where every condition holds strictly the value is the limit.
+\cs_new_protected:Npn \@@_li_finite:n #1
+  {
+    \seq_clear:N \l_@@_cond_seq
+    \@@_conditions:n {#1}
+    \@@_li_strict:
+    \bool_if:NTF \l_@@_set_ok_bool
+      {
+        \tl_set:Ne \l_@@_li_tl
+          { \tc_tree_subst:nnV {#1} { x } \l_@@_li_at_tl }
+      }
+      { \@@_li:nnn #1 }
+  }
+\cs_new_protected:Npn \@@_li_strict:
+  {
+    \bool_set_true:N \l_@@_set_ok_bool
+    \seq_map_inline:Nn \l_@@_cond_seq { \@@_li_strict:nn ##1 }
+  }
+\cs_new_protected:Npn \@@_li_strict:nn #1#2
+  {
+    \tl_set:Ne \l_@@_set_value_tl { \@@_at:nV {#2} \l_@@_li_dec_tl }
+    \bool_lazy_or:nnT
+      { ! \@@_if_finite_p:V \l_@@_set_value_tl }
+      { \fp_compare_p:nNn { abs(\l_@@_set_value_tl) } < { 1e-9 } }
+      { \bool_set_false:N \l_@@_set_ok_bool \seq_map_break: }
+  }
+%    \end{macrocode}
+% Far away a rational function is ruled by its leading terms.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_li_far:n #1
+  {
+    \@@_rf_set:nNN {#1} \l_@@_li_a_tl \l_@@_li_b_tl
+    \tl_if_empty:NTF \l_@@_li_b_tl
+      { \@@_li:nnn #1 }
+      { \@@_li_leading: }
+  }
+\cs_new_protected:Npn \@@_li_leading:
+  {
+    \tl_set:Ne \l_@@_li_c_tl
+      {
+        \exp_args:Nee \tc_rat_div:nn { \tl_item:Nn \l_@@_li_a_tl { -1 } }
+          { \tl_item:Nn \l_@@_li_b_tl { -1 } }
+      }
+    \int_set:Nn \l_tmpa_int
+      { \tl_count:N \l_@@_li_a_tl - \tl_count:N \l_@@_li_b_tl }
+    \int_compare:nNnTF \l_tmpa_int = { 0 }
+      { \tl_set:Ne \l_@@_li_tl { {n} \exp_not:V \l_@@_li_c_tl } }
+      {
+        \int_compare:nNnTF \l_tmpa_int < { 0 }
+          { \tl_set:Nn \l_@@_li_tl { {n}{0}{1} } }
+          {
+            \@@_li_infinite:n
+              {
+                \exp_last_unbraced:NV \use_i:nn \l_@@_li_c_tl
+                * sign( \l_@@_li_dec_tl ) ^ \l_tmpa_int
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_li_infinite:n #1
+  {
+    \fp_compare:nNnTF {#1} < { 0 }
+      { \tl_set_eq:NN \l_@@_li_tl \c_@@_minus_inf_tl }
+      { \tl_set_eq:NN \l_@@_li_tl \c_@@_inf_tl }
+  }
+%    \end{macrocode}
+%
+% \subsection{Parts}
+%
+% The limits of two parts wait on a stack, because the parts have parts.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_li_two:nn #1#2
+  {
+    \@@_li:n {#1}
+    \seq_push:NV \l_@@_li_stack_seq \l_@@_li_tl
+    \@@_li:n {#2}
+    \tl_set_eq:NN \l_@@_li_b_tl \l_@@_li_tl
+    \seq_pop:NN \l_@@_li_stack_seq \l_@@_li_a_tl
+  }
+\cs_new:Npn \@@_li_size:N #1
+  { \tl_if_empty:NTF #1 { nan } { \@@_const:V #1 } }
+\cs_new_protected:Npn \@@_li:nnn #1#2#3
+  {
+    \str_case:nn {#1}
+      {
+        { v } { \tl_set_eq:NN \l_@@_li_tl \l_@@_li_at_tl }
+        { a } { \@@_li_two:nn {#2} {#3} \@@_li_sum:nn {#2} {#3} }
+        { m } { \@@_li_two:nn {#2} {#3} \@@_li_product:nn {#2} {#3} }
+        { d } { \@@_li_two:nn {#2} {#3} \@@_li_quotient:nn {#2} {#3} }
+        { p } { \@@_li_power:nn {#2} {#3} }
+        { f } { \@@_li:n {#3} \@@_li_fn:nn {#2} {#3} }
+      }
+  }
+\cs_new_protected:Npn \@@_li_combine:nn #1#2
+  {
+    \fp_set:Nn \l_tmpa_fp
+      { \@@_li_size:N \l_@@_li_a_tl #1 \@@_li_size:N \l_@@_li_b_tl }
+    \@@_if_finite:eTF { \fp_to_tl:N \l_tmpa_fp }
+      {
+        \tl_set:Ne \l_@@_li_tl
+          {
+            \exp_args:NVV #2 \l_@@_li_a_tl \l_@@_li_b_tl
+          }
+      }
+      { \@@_li_infinite:n { \l_tmpa_fp } }
+  }
+\cs_new_protected:Npn \@@_li_sum:nn #1#2
+  {
+    \fp_compare:nNnTF
+      { \@@_li_size:N \l_@@_li_a_tl + \@@_li_size:N \l_@@_li_b_tl } ? { 0 }
+      { \@@_li_follow:n { {a}{#1}{#2} } }
+      { \@@_li_combine:nn { + } \tc_tree_add:nn }
+  }
+\cs_new_protected:Npn \@@_li_product:nn #1#2
+  {
+    \fp_compare:nNnTF
+      { \@@_li_size:N \l_@@_li_a_tl * \@@_li_size:N \l_@@_li_b_tl } ? { 0 }
+      {
+        \bool_lazy_or:nnTF
+          { \tl_if_empty_p:N \l_@@_li_a_tl }
+          { \tl_if_empty_p:N \l_@@_li_b_tl }
+          { \@@_li_follow:n { {m}{#1}{#2} } }
+          { \@@_li_swap:nn {#1} {#2} }
+      }
+      { \@@_li_combine:nn { * } \tc_tree_mul:nn }
+  }
+% Of $f\cdot g$ the factor with a logarithm stays on top.
+\cs_new_protected:Npn \@@_li_swap:nn #1#2
+  {
+    \str_if_in:nnTF {#1} { {ln} }
+      { \@@_li_hospital:nn {#1} { \tc_tree_div:nn { {n}{1}{1} } {#2} } }
+      { \@@_li_hospital:nn {#2} { \tc_tree_div:nn { {n}{1}{1} } {#1} } }
+  }
+\cs_new_protected:Npn \@@_li_hospital:nn #1#2
+  {
+    \int_incr:N \l_@@_li_int
+    \int_compare:nNnTF \l_@@_li_int > { 4 }
+      { \@@_li_follow:e { \exp_args:Nne \tc_tree_div:nn {#1} {#2} } }
+      {
+        \exp_args:Ne \@@_li_hospital:nnn {#2} {#1}
+      }
+  }
+\cs_new_protected:Npn \@@_li_hospital:nnn #1#2
+  {
+    \@@_li:e
+      {
+        \exp_args:Nee \tc_tree_div:nn
+          { \tc_tree_diff:nn {#2} { x } } { \tc_tree_diff:nn {#1} { x } }
+      }
+  }
+\cs_new_protected:Npn \@@_li_quotient:nn #1#2
+  {
+    \fp_compare:nNnTF { \@@_li_size:N \l_@@_li_b_tl } = { 0 }
+      {
+        \tl_if_empty:NTF \l_@@_li_a_tl
+          { \@@_li_follow:n { {d}{#1}{#2} } }
+          {
+            \fp_compare:nNnTF { \@@_li_size:N \l_@@_li_a_tl } = { 0 }
+              { \@@_li_hospital:nn {#1} {#2} }
+              {
+                \@@_li_infinite:n
+                  { \@@_at:nn { {d}{#1}{#2} } { \@@_li_near:n { 6 } } }
+              }
+          }
+      }
+      { \@@_li_quotient_far:nn {#1} {#2} }
+  }
+\cs_new_protected:Npn \@@_li_quotient_far:nn #1#2
+  {
+    \fp_compare:nNnTF { \@@_li_size:N \l_@@_li_a_tl
+      / \@@_li_size:N \l_@@_li_b_tl } ? { 0 }
+      {
+        \bool_lazy_or:nnTF
+          { \tl_if_empty_p:N \l_@@_li_a_tl }
+          { \tl_if_empty_p:N \l_@@_li_b_tl }
+          { \@@_li_follow:n { {d}{#1}{#2} } }
+          { \@@_li_hospital:nn {#1} {#2} }
+      }
+      {
+        \@@_if_finite:eTF { \@@_li_size:N \l_@@_li_b_tl }
+          { \@@_li_combine:nn { / } \tc_tree_div:nn }
+          { \tl_set:Nn \l_@@_li_tl { {n}{0}{1} } }
+      }
+  }
+% A variable power is read as $e^{b\ln a}$.
+\cs_new_protected:Npn \@@_li_power:nn #1#2
+  {
+    \tc_tree_if_has:nnTF {#2} { x }
+      {
+        \@@_li:e
+          {
+            \exp_args:Nne \tc_tree_mul:nn {#2} { \tc_tree_fn:nn { ln } {#1} }
+          }
+        \@@_li_fn:nn { exp } { }
+      }
+      {
+        \@@_li:n {#1}
+        \tl_if_empty:NF \l_@@_li_tl
+          { \@@_li_power_of:nn {#1} {#2} }
+      }
+  }
+\cs_new_protected:Npn \@@_li_power_of:nn #1#2
+  {
+    \bool_lazy_and:nnTF
+      { \@@_if_finite_p:e { \@@_li_size:N \l_@@_li_tl } }
+      {
+        ! \fp_compare_p:nNn
+          {
+            abs( \@@_li_size:N \l_@@_li_tl )
+            + ( \@@_const:n {#2} > 0 ? 1 : 0 )
+          } = { 0 }
+      }
+      {
+        \tl_set:Ne \l_@@_li_tl
+          { \exp_args:NV \tc_tree_pow:nn \l_@@_li_tl {#2} }
+      }
+      {
+        \fp_compare:nNnTF
+          {
+            \@@_const:n {#2} * ( \@@_li_size:N \l_@@_li_tl = 0 ? -1 : 1 )
+          } < { 0 }
+          { \tl_set:Nn \l_@@_li_tl { {n}{0}{1} } }
+          {
+            \@@_li_infinite:n
+              { \@@_at:nn { {p}{#1}{#2} } { \@@_li_near:n { 6 } } }
+          }
+      }
+  }
+% The place |10^-k| from the point, or |10^k| far away.
+\cs_new:Npn \@@_li_near:n #1
+  {
+    \@@_if_finite:VTF \l_@@_li_dec_tl
+      { \l_@@_li_dec_tl + \l_@@_li_side_tl * 1e-#1 }
+      { sign( \l_@@_li_dec_tl ) * 1e#1 }
+  }
+\cs_new_protected:Npn \@@_li_fn:nn #1#2
+  {
+    \tl_if_empty:NF \l_@@_li_tl
+      {
+        \fp_set:Nn \l_tmpa_fp { \@@_li_size:N \l_@@_li_tl }
+        \str_case:nnF {#1}
+          {
+            { exp }
+              {
+                \fp_compare:nNnTF \l_tmpa_fp = { -inf }
+                  { \tl_set:Nn \l_@@_li_tl { {n}{0}{1} } }
+                  { \@@_li_apply:n { exp } }
+              }
+            { ln } { \@@_li_log:n { ln } }
+            { log } { \@@_li_log:n { log } }
+            { sqrt } { \@@_li_apply:n { sqrt } }
+            { abs }
+              {
+                \fp_compare:nNnTF { abs(\l_tmpa_fp) } = { inf }
+                  { \tl_set_eq:NN \l_@@_li_tl \c_@@_inf_tl }
+                  { \@@_li_apply:n { abs } }
+              }
+          }
+          { \@@_li_angle:nn {#1} {#2} }
+      }
+  }
+\cs_new_protected:Npn \@@_li_log:n #1
+  {
+    \fp_compare:nNnTF \l_tmpa_fp = { 0 }
+      { \tl_set_eq:NN \l_@@_li_tl \c_@@_minus_inf_tl }
+      { \@@_li_apply:n {#1} }
+  }
+\cs_new_protected:Npn \@@_li_apply:n #1
+  {
+    \fp_compare:nNnF \l_tmpa_fp = { inf }
+      {
+        \tl_set:Ne \l_@@_li_tl
+          { \exp_args:NnV \tc_tree_fn:nn {#1} \l_@@_li_tl }
+      }
+  }
+\cs_new_protected:Npn \@@_li_angle:nn #1#2
+  {
+    \@@_if_finite:eTF { \fp_to_tl:N \l_tmpa_fp }
+      {
+        \fp_set:Nn \l_tmpa_fp
+          { \@@_at:nn { {f}{#1}{#2} } { \@@_li_near:n { 7 } } }
+        \fp_compare:nNnTF { abs(\l_tmpa_fp) } > { 1e5 }
+          { \@@_li_infinite:n { \l_tmpa_fp } }
+          { \@@_li_apply:n {#1} }
+      }
+      { \tl_clear:N \l_@@_li_tl }
+  }
+%    \end{macrocode}
+%
+% \subsection{Following with numbers}
+%
+% Values at five places, each ten times nearer. The last three give the
+% limit of a geometric approach (Aitken).
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_li_follow:n #1
+  {
+    \seq_clear:N \l_@@_li_seq
+    \int_step_inline:nn { 4 }
+      {
+        \seq_put_right:Ne \l_@@_li_seq
+          { \@@_at:nn {#1} { \@@_li_near:n {##1} } }
+      }
+    \exp_last_unbraced:Ne \@@_li_follow:nnnn
+      { \seq_map_function:NN \l_@@_li_seq \@@_li_brace:n }
+  }
+\cs_new:Npn \@@_li_brace:n #1 { {#1} }
+\cs_generate_variant:Nn \@@_li_follow:n { e }
+\cs_new_protected:Npn \@@_li_follow:nnnn #1#2#3#4
+  {
+    \fp_compare:nNnTF { abs(#4) } > { max( 100 , 2 * abs(#3) , 4 * abs(#2) ) }
+      { \@@_li_infinite:n {#4} }
+      {
+        \fp_set:Nn \l_tmpa_fp
+          {
+            abs( (#4) - 2 * (#3) + (#2) ) < 1e-14 ? #4 :
+            (#4) - ( (#4) - (#3) ) ^ 2 / ( (#4) - 2 * (#3) + (#2) )
+          }
+        \tl_clear:N \l_@@_li_tl
+        \fp_compare:nNnT { abs( \l_tmpa_fp - (#4) ) }
+          < { max( 1e-9 , 0.5 * abs( (#4) - (#3) ) ) }
+          { \@@_li_known: }
+      }
+  }
+\cs_new_protected:Npn \@@_li_known:
+  {
+    \fp_set:Nn \l_tmpb_fp { round( \l_tmpa_fp * 120 ) / 120 }
+    \fp_compare:nNnTF { abs( \l_tmpa_fp - \l_tmpb_fp ) } < { 1e-6 }
+      { \@@_known:nN { \l_tmpb_fp } \l_@@_li_tl }
+      { \@@_known:nN { \l_tmpa_fp } \l_@@_li_tl }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

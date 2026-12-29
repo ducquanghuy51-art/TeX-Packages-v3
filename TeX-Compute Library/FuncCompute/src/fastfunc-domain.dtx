@@ -1,0 +1,344 @@
+% \iffalse meta-comment
+% Part of fastfunc. Typeset through fastfunc.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Sets of numbers}
+%
+% A part is \Arg{lo}\Arg{hi}\Arg{c}\Arg{d}: two trees, and |1| where the
+% end belongs to the part. An end may be |{x}{inf}{}| or |{x}{-inf}{}|. A
+% set is a sequence of parts from left to right. Where an expression has a
+% value is read from the tree as it was written, before anything cancels.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Sets of numbers}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastfunc>
+\tl_const:Nn \c_@@_inf_tl { {x} {inf} { } }
+\tl_const:Nn \c_@@_minus_inf_tl { {x} {-inf} { } }
+\seq_new:N \l_@@_cond_seq
+\seq_new:N \l_@@_cut_seq
+\seq_new:N \l_@@_set_seq
+\seq_new:N \l_@@_hole_seq
+\tl_new:N \l_@@_set_from_tl
+\tl_new:N \l_@@_set_left_tl
+\tl_new:N \l_@@_set_last_tl
+\bool_new:N \l_@@_set_open_bool
+\bool_new:N \l_@@_set_ok_bool
+\bool_new:N \l_@@_set_gap_bool
+% Conditions of a tree as pairs of a kind and a tree: |nz| for not zero,
+% |ge| for at least zero, |gt| for more than zero.
+\cs_new_protected:Npn \@@_conditions:n #1
+  { \tc_tree_if_has:nnT {#1} { x } { \@@_conditions:nnn #1 } }
+\cs_new_protected:Npn \@@_conditions:nnn #1#2#3
+  {
+    \str_case:nn {#1}
+      {
+        { a } { \@@_conditions:n {#2} \@@_conditions:n {#3} }
+        { m } { \@@_conditions:n {#2} \@@_conditions:n {#3} }
+        { d }
+          {
+            \@@_conditions:n {#2} \@@_conditions:n {#3}
+            \@@_condition:nn { nz } {#3}
+          }
+        { p } { \@@_condition_power:nn {#2} {#3} }
+        { f } { \@@_conditions:n {#3} \@@_condition_fn:nn {#2} {#3} }
+      }
+  }
+\cs_new_protected:Npn \@@_condition:nn #1#2
+  {
+    \tc_tree_if_has:nnT {#2} { x }
+      {
+        \seq_put_right:Ne \l_@@_cond_seq
+          { {#1} { \tc_tree_simplify:n {#2} } }
+      }
+  }
+\cs_generate_variant:Nn \@@_condition:nn { ne }
+% A power that is not whole needs a positive base.
+\cs_new_protected:Npn \@@_condition_power:nn #1#2
+  {
+    \@@_conditions:n {#1}
+    \@@_conditions:n {#2}
+    \@@_condition_power:en { \tc_tree_simplify:n {#2} } {#1}
+  }
+\cs_new_protected:Npn \@@_condition_power:nnnn #1#2#3#4
+  {
+    \str_if_eq:nnTF { {#1}{#3} } { {n}{1} }
+      {
+        \int_compare:nNnT {#2} < { 1 } { \@@_condition:nn { nz } {#4} }
+      }
+      { \@@_condition:nn { gt } {#4} }
+  }
+\cs_new_protected:Npn \@@_condition_power:en #1#2
+  {
+    \use:e
+      { \exp_not:N \@@_condition_power:nnnn #1 { \exp_not:n {#2} } }
+  }
+\cs_new_protected:Npn \@@_condition_fn:nn #1#2
+  {
+    \str_case:nn {#1}
+      {
+        { sqrt } { \@@_condition:nn { ge } {#2} }
+        { ln } { \@@_condition:nn { gt } {#2} }
+        { log } { \@@_condition:nn { gt } {#2} }
+        { tan } { \@@_condition:nn { nz } { {f}{cos}{#2} } }
+        { cot } { \@@_condition:nn { nz } { {f}{sin}{#2} } }
+      }
+  }
+% Whether every condition holds at a decimal.
+\cs_new_protected:Npn \@@_if_allowed:nTF #1#2#3
+  {
+    \bool_set_true:N \l_@@_set_ok_bool
+    \seq_map_inline:Nn \l_@@_cond_seq { \@@_allowed:nnn {#1} ##1 }
+    \bool_if:NTF \l_@@_set_ok_bool {#2} {#3}
+  }
+\cs_generate_variant:Nn \@@_if_allowed:nTF { e }
+\tl_new:N \l_@@_set_value_tl
+\cs_new_protected:Npn \@@_allowed:nnn #1#2#3
+  {
+    \tl_set:Ne \l_@@_set_value_tl { \@@_at:nn {#3} {#1} }
+    \fp_compare:nNnT { abs(\l_@@_set_value_tl) } < { 1e-9 }
+      { \tl_set:Nn \l_@@_set_value_tl { 0 } }
+    \bool_set_true:N \l_@@_set_ok_bool
+    \str_case:nn {#2}
+      {
+        { nz }
+          {
+            \fp_compare:nNnT { 1 / \l_@@_set_value_tl } ? { 0 }
+              { \bool_set_false:N \l_@@_set_ok_bool }
+            \fp_compare:nNnT { abs(\l_@@_set_value_tl) } = { 0 }
+              { \bool_set_false:N \l_@@_set_ok_bool }
+          }
+        { ge }
+          {
+            \fp_compare:nNnF \l_@@_set_value_tl > { -1e-20 }
+              { \bool_set_false:N \l_@@_set_ok_bool }
+          }
+        { gt }
+          {
+            \fp_compare:nNnF \l_@@_set_value_tl > { 0 }
+              { \bool_set_false:N \l_@@_set_ok_bool }
+          }
+      }
+    \bool_if:NF \l_@@_set_ok_bool { \seq_map_break: }
+  }
+%    \end{macrocode}
+%
+% \subsection{Building a set}
+%
+% The marks where a condition may change cut a part of the line. Each
+% open cell is tested once inside, each mark on its own. Marks that are
+% left out between two good cells are the holes.
+%    \begin{macrocode}
+\cs_new:Npn \@@_middle:nn #1#2
+  {
+    \@@_if_finite:nTF {#1}
+      {
+        \@@_if_finite:nTF {#2}
+          { \fp_to_tl:n { ( (#1) + (#2) ) / 2 } }
+          { \fp_to_tl:n { #1 + 1 } }
+      }
+      { \@@_if_finite:nTF {#2} { \fp_to_tl:n { #2 - 1 } } { 0 } }
+  }
+\cs_generate_variant:Nn \@@_middle:nn { ee , Ve , VV }
+% The set of a raw tree |#1| inside the part |#2|.
+\cs_new_protected:Npn \@@_set_of:nn #1#2
+  {
+    \seq_clear:N \l_@@_cond_seq
+    \@@_conditions:n {#1}
+    \seq_remove_duplicates:N \l_@@_cond_seq
+    \seq_clear:N \l_@@_cut_seq
+    \seq_map_inline:Nn \l_@@_cond_seq
+      {
+        \@@_zeros:e { \use_ii:nn ##1 }
+        \seq_concat:NNN \l_@@_cut_seq \l_@@_cut_seq \l_@@_zeros_seq
+      }
+    \@@_mark_sort:N \l_@@_cut_seq
+    \@@_set_walk:nnnn #2
+  }
+\cs_generate_variant:Nn \@@_set_of:nn { VV , VV , nV , Vn }
+\cs_new_protected:Npn \@@_set_walk:nnnn #1#2#3#4
+  {
+    \seq_clear:N \l_@@_set_seq
+    \seq_clear:N \l_@@_hole_seq
+    \bool_set_false:N \l_@@_set_open_bool
+    \bool_set_false:N \l_@@_set_gap_bool
+    \tl_set:Ne \l_@@_set_last_tl { \@@_const:n {#1} }
+    \tl_set:Ne \l_@@_set_value_tl { \@@_const:n {#2} }
+    \str_if_eq:nnTF {#1} {#2}
+      {
+        \@@_if_allowed:eTF { \@@_const:n {#1} }
+          { \seq_put_right:Nn \l_@@_set_seq { {#1}{#2}{1}{1} } } { }
+      }
+      {
+        \str_if_eq:nnT {#3} { 1 }
+          {
+            \@@_if_allowed:eTF { \@@_const:n {#1} }
+              { \@@_set_start:nn {#1} { 1 } } { }
+          }
+        \tl_set:Nn \l_@@_set_left_tl {#1}
+        \exp_args:NNe \seq_set_filter:NNn \l_@@_cut_seq \l_@@_cut_seq
+          {
+            \exp_not:N \@@_if_between_p:nnnn
+              { \@@_const:n {#1} } { \@@_const:n {#2} } ##1
+          }
+        \seq_map_inline:Nn \l_@@_cut_seq { \@@_set_cut:nn ##1 }
+        \@@_set_end:nn {#2} {#4}
+      }
+  }
+\prg_new_conditional:Npnn \@@_if_between:nnnn #1#2#3#4 { p }
+  {
+    \fp_compare:nNnTF { min( #3 - (#1) , #2 - (#3) ) } > { 1e-9 }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_new_protected:Npn \@@_set_start:nn #1#2
+  {
+    \bool_set_true:N \l_@@_set_open_bool
+    \tl_set:Nn \l_@@_set_from_tl { {#1} {#2} }
+  }
+\cs_new_protected:Npn \@@_set_stop:nn #1#2
+  {
+    \bool_set_false:N \l_@@_set_open_bool
+    \seq_put_right:Ne \l_@@_set_seq
+      { \exp_last_unbraced:NV \@@_set_part:nnnn \l_@@_set_from_tl {#1} {#2} }
+  }
+\cs_new:Npn \@@_set_part:nnnn #1#2#3#4 { \exp_not:n { {#1} {#3} {#2} {#4} } }
+% The cell from |last| to the next mark, a decimal and a tree.
+\cs_new_protected:Npn \@@_set_cell:n #1
+  {
+    \@@_if_allowed:eTF { \@@_middle:Ve \l_@@_set_last_tl {#1} }
+      {
+        \bool_if:NF \l_@@_set_open_bool
+          {
+            \bool_if:NT \l_@@_set_gap_bool
+              { \seq_put_right:NV \l_@@_hole_seq \l_@@_set_left_tl }
+            \exp_args:NV \@@_set_start:nn \l_@@_set_left_tl { 0 }
+          }
+      }
+      {
+        \bool_if:NT \l_@@_set_open_bool
+          { \exp_args:NV \@@_set_stop:nn \l_@@_set_left_tl { 1 } }
+      }
+    \bool_set_eq:NN \l_@@_set_gap_bool \l_@@_set_ok_bool
+  }
+\cs_new_protected:Npn \@@_set_cut:nn #1#2
+  {
+    \@@_set_cell:n {#1}
+    \@@_if_allowed:nTF {#1}
+      {
+        \bool_if:NF \l_@@_set_open_bool { \@@_set_start:nn {#2} { 1 } }
+        \bool_set_false:N \l_@@_set_gap_bool
+      }
+      {
+        \bool_if:NTF \l_@@_set_open_bool
+          { \@@_set_stop:nn {#2} { 0 } }
+          { \bool_set_false:N \l_@@_set_gap_bool }
+      }
+    \tl_set:Nn \l_@@_set_left_tl {#2}
+    \tl_set:Nn \l_@@_set_last_tl {#1}
+  }
+\cs_new_protected:Npn \@@_set_end:nn #1#2
+  {
+    \@@_set_cell:n { \@@_const:n {#1} }
+    \str_if_eq:nnTF {#2} { 1 }
+      {
+        \@@_if_allowed:eTF { \@@_const:n {#1} }
+          {
+            \bool_if:NF \l_@@_set_open_bool { \@@_set_start:nn {#1} { 1 } }
+            \@@_set_stop:nn {#1} { 1 }
+          }
+          {
+            \bool_if:NT \l_@@_set_open_bool { \@@_set_stop:nn {#1} { 0 } }
+          }
+      }
+      { \bool_if:NT \l_@@_set_open_bool { \@@_set_stop:nn {#1} { 0 } } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Text of a set}
+%
+%    \begin{macrocode}
+\cs_new:Npn \@@_text:n #1 { \@@_text:nnn #1 }
+\cs_new:Npn \@@_text:nnn #1#2#3
+  {
+    \str_if_eq:nnTF {#1} { x }
+      {
+        \str_case:nnF {#2}
+          {
+            { inf } { +infinity } { -inf } { -infinity }
+            { nan } { undefined }
+          }
+          { \@@_num:n {#2} }
+      }
+      { \tc_tree_text:n { {#1}{#2}{#3} } }
+  }
+\cs_generate_variant:Nn \@@_text:n { V , e }
+\cs_new:Npn \@@_part_text:nnnn #1#2#3#4
+  {
+    \str_if_eq:nnTF {#1} {#2}
+      { \exp_not:N \{ \@@_text:n {#1} \exp_not:N \} }
+      {
+        \str_if_eq:nnTF {#3} { 1 } { [ } { ( }
+        \@@_text:n {#1} , ~ \@@_text:n {#2}
+        \str_if_eq:nnTF {#4} { 1 } { ] } { ) }
+      }
+  }
+% The parts of a sequence with a separator between them.
+\cs_new:Npn \@@_set_text:Nn #1#2
+  {
+    \seq_if_empty:NTF #1 { empty }
+      {
+        \int_step_tokens:nn { \seq_count:N #1 } { \@@_set_text:Nnn #1 {#2} }
+      }
+  }
+\cs_new:Npn \@@_set_text:Nnn #1#2#3
+  {
+    \int_compare:nNnF {#3} = { 1 } {#2}
+    \exp_last_unbraced:Ne \@@_part_text:nnnn { \seq_item:Nn #1 {#3} }
+  }
+%    \end{macrocode}
+%
+% \subsection{Joining parts}
+%
+% Two neighbours that share an end become one part. A closed end meets an
+% open one; two open ends leave the point out.
+%    \begin{macrocode}
+\seq_new:N \l_@@_join_seq
+\tl_new:N \l_@@_join_tl
+\cs_new_protected:Npn \@@_set_join:N #1
+  {
+    \seq_clear:N \l_@@_join_seq
+    \tl_clear:N \l_@@_join_tl
+    \seq_map_inline:Nn #1
+      {
+        \tl_if_empty:NTF \l_@@_join_tl
+          { \tl_set:Nn \l_@@_join_tl {##1} }
+          { \exp_last_unbraced:NV \@@_set_join:nnnnn \l_@@_join_tl {##1} }
+      }
+    \tl_if_empty:NF \l_@@_join_tl
+      { \seq_put_right:NV \l_@@_join_seq \l_@@_join_tl }
+    \seq_set_eq:NN #1 \l_@@_join_seq
+  }
+\cs_new_protected:Npn \@@_set_join:nnnnn #1#2#3#4#5
+  { \@@_set_join:nnnnnnnn {#1}{#2}{#3}{#4} #5 }
+\cs_new_protected:Npn \@@_set_join:nnnnnnnn #1#2#3#4#5#6#7#8
+  {
+    \bool_lazy_and:nnTF
+      { \fp_compare_p:nNn { \@@_const:n {#2} } = { \@@_const:n {#5} } }
+      { \int_compare_p:nNn { #4 + #7 } > { 0 } }
+      { \tl_set:Nn \l_@@_join_tl { {#1}{#6}{#3}{#8} } }
+      {
+        \seq_put_right:Nn \l_@@_join_seq { {#1}{#2}{#3}{#4} }
+        \tl_set:Nn \l_@@_join_tl { {#5}{#6}{#7}{#8} }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}
