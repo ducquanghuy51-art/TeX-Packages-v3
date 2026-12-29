@@ -1,0 +1,453 @@
+% \iffalse meta-comment
+% Part of fastfunc. Typeset through fastfunc.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a Surface}
+%
+% A surface with a formula is a net of small faces, drawn from the back to
+% the front, so that a near face covers a far one. A solid of revolution
+% has its outline and the circles of its corners; the parts that the solid
+% itself covers are dashed.
+%
+% |camera| has the same values as in \pkg{fastgeo}. Without it a solid
+% shows its axis without a slant, as in a school book, and a net is seen
+% from the direction 30 degrees, a little above.
+%
+% \begin{function}{\fastfunc_surface_draw:}
+%   \begin{syntax}
+%     \cs{fastfunc_surface_draw:}
+%   \end{syntax}
+%   Called inside a read-only transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a Surface}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastfunc>
+\clist_map_inline:nn
+  {
+    rx , ry , rz , ux , uy , uz , ex , ey , ez , far , a , b , k ,
+    px , py , pz , qx , qy , qz , vx , vy , vz , x , y ,
+    xa , xb , ya , yb , za , zb , axis , place , wide , step ,
+    ga , gb , from , to , turn , open , near , size
+  }
+  { \fp_new:c { l_@@_sd_ #1 _fp } }
+\tl_new:N \l_@@_sd_tl
+\tl_new:N \l_@@_sd_run_tl
+\tl_new:N \l_@@_sd_side_tl
+\tl_new:N \l_@@_sd_camera_tl
+\tl_new:N \l_@@_sd_cell_tl
+\seq_new:N \l_@@_sd_seq
+\seq_new:N \l_@@_sd_stroke_seq
+\seq_new:N \l_@@_sd_fill_seq
+\seq_new:N \l_@@_sd_corner_seq
+\seq_new:N \l_@@_sd_shared_seq
+\int_new:N \l_@@_sd_n_int
+\bool_new:N \l_@@_sd_shown_bool
+\bool_new:N \l_@@_sd_inside_bool
+\bool_new:N \l_@@_sd_fill_bool
+\cs_new_protected:Npn \fastfunc_surface_draw:
+  {
+    \@@_quiet:
+    \bool_set:Nn \l_@@_view_bare_bool { \tc_draw_if_figure_p: }
+    \tc_key_get:nN { fill } \l_@@_sd_tl
+    \bool_set:Nn \l_@@_sd_fill_bool
+      { ! \str_if_eq_p:Vn \l_@@_sd_tl { false } }
+    \seq_clear:N \l_@@_sd_stroke_seq
+    \seq_clear:N \l_@@_sd_fill_seq
+    \clist_map_inline:nn { xa , ya , za }
+      { \fp_zero:c { l_@@_sd_##1_fp } }
+    \clist_map_inline:nn { xb , yb , zb }
+      { \fp_set:cn { l_@@_sd_##1_fp } { 1 } }
+    \fp_set:Nn \l_@@_view_xa_fp { inf }
+    \fp_set:Nn \l_@@_view_ya_fp { inf }
+    \fp_set:Nn \l_@@_view_xb_fp { -inf }
+    \fp_set:Nn \l_@@_view_yb_fp { -inf }
+    \tl_set:Ne \l_@@_sd_side_tl { \tc_object_item:n { _axis } }
+    \tl_if_empty:NTF \l_@@_sd_side_tl
+      { \@@_sd_net: }
+      {
+        \tl_set:Ne \l_@@_sd_tl { \tl_item:Nn \l_@@_sd_side_tl { 2 } }
+        \fp_set:Nn \l_@@_sd_axis_fp { \@@_const:V \l_@@_sd_tl }
+        \tl_set:Ne \l_@@_sd_side_tl { \tl_item:Nn \l_@@_sd_side_tl { 1 } }
+        \@@_sd_solid:
+      }
+    \@@_loud:
+  }
+%    \end{macrocode}
+%
+% \subsection{Camera}
+%
+%    \begin{macrocode}
+% |r| goes to the right of the picture, |u| to its top and |e| to the
+% viewer. A distance |far| above zero makes near things larger.
+\cs_new_protected:Npn \@@_sd_camera:n #1
+  {
+    \fp_zero:N \l_@@_sd_far_fp
+    \@@_view_key:nN { camera } \l_@@_sd_camera_tl
+    \tl_if_empty:NT \l_@@_sd_camera_tl
+      { \tl_set:Ne \l_@@_sd_camera_tl { \tl_to_str:V \l_tc_draw_camera_tl } }
+    \str_case:VnF \l_@@_sd_camera_tl
+      {
+        { } { #1 }
+        { isometric } { \@@_sd_look:nn { 45 } { 1 / sqrt(3) } }
+        { cabinet } { \@@_sd_slant:nn { cosd(45) / 2 } { cosd(45) / 2 } }
+        { cavalier } { \@@_sd_slant:nn { cosd(45) } { cosd(45) } }
+        { perspective }
+          {
+            \@@_sd_look:nn { 30 } { 0.3 }
+            \fp_set:Nn \l_@@_sd_far_fp { 20 }
+          }
+      }
+      { \@@_sd_angles: }
+  }
+\cs_new_protected:Npn \@@_sd_angles:
+  {
+    \regex_match:nVTF { \A [\d\.\-\s]+ (?: , [\d\.\-\s]+ ){1,2} \Z }
+      \l_@@_sd_camera_tl
+      {
+        \seq_set_from_clist:NV \l_@@_sd_seq \l_@@_sd_camera_tl
+        \@@_sd_look:nn { \seq_item:Nn \l_@@_sd_seq { 1 } }
+          { sind( \seq_item:Nn \l_@@_sd_seq { 2 } ) }
+        \int_compare:nNnT { \seq_count:N \l_@@_sd_seq } = { 3 }
+          {
+            \fp_set:Nn \l_@@_sd_far_fp
+              { max( 0 , \seq_item:Nn \l_@@_sd_seq { 3 } ) }
+          }
+      }
+      {
+        \@@_sd_look:nn { 30 } { 0.3 }
+        \@@_bad:Vn \l_@@_sd_camera_tl { camera }
+      }
+  }
+\cs_new_protected:Npn \@@_sd_look:nn #1#2
+  {
+    \fp_set:Nn \l_@@_sd_a_fp {#1}
+    \fp_set:Nn \l_@@_sd_b_fp {#2}
+    \fp_set:Nn \l_@@_sd_k_fp { sqrt( 1 - \l_@@_sd_b_fp ^ 2 ) }
+    \@@_sd_set:nnnn { r }
+      { - sind( \l_@@_sd_a_fp ) } { cosd( \l_@@_sd_a_fp ) } { 0 }
+    \@@_sd_set:nnnn { u }
+      { - \l_@@_sd_b_fp * cosd( \l_@@_sd_a_fp ) }
+      { - \l_@@_sd_b_fp * sind( \l_@@_sd_a_fp ) } { \l_@@_sd_k_fp }
+    \@@_sd_set:nnnn { e }
+      { \l_@@_sd_k_fp * cosd( \l_@@_sd_a_fp ) }
+      { \l_@@_sd_k_fp * sind( \l_@@_sd_a_fp ) } { \l_@@_sd_b_fp }
+  }
+% The plane of the paper keeps its shape; what is nearer moves by |#1| to
+% the left and by |#2| down.
+\cs_new_protected:Npn \@@_sd_slant:nn #1#2
+  {
+    \@@_sd_set:nnnn { r } { - (#1) } { 1 } { 0 }
+    \@@_sd_set:nnnn { u } { - (#2) } { 0 } { 1 }
+    \@@_sd_set:nnnn { e } { 1 } {#1} {#2}
+  }
+\cs_new_protected:Npn \@@_sd_set:nnnn #1#2#3#4
+  {
+    \fp_set:cn { l_@@_sd_#1x_fp } {#2}
+    \fp_set:cn { l_@@_sd_#1y_fp } {#3}
+    \fp_set:cn { l_@@_sd_#1z_fp } {#4}
+  }
+\cs_new:Npn \@@_sd_dot:nn #1#2
+  {
+    ( \use:c { l_@@_sd_#1x_fp } * \use:c { l_@@_sd_#2x_fp }
+      + \use:c { l_@@_sd_#1y_fp } * \use:c { l_@@_sd_#2y_fp }
+      + \use:c { l_@@_sd_#1z_fp } * \use:c { l_@@_sd_#2z_fp } )
+  }
+% The place |p| on the paper, and in the window.
+\cs_new_protected:Npn \@@_sd_place:
+  {
+    \fp_set:Nn \l_@@_sd_k_fp { 1 }
+    \fp_compare:nNnT \l_@@_sd_far_fp > { 0 }
+      {
+        \fp_set:Nn \l_@@_sd_k_fp
+          {
+            \l_@@_sd_far_fp / max( \l_@@_sd_far_fp / 10 ,
+              \l_@@_sd_far_fp - \@@_sd_dot:nn { p } { e } )
+          }
+      }
+    \fp_set:Nn \l_@@_sd_x_fp
+      { round( \l_@@_sd_k_fp * \@@_sd_dot:nn { p } { r } , 4 ) + 0 }
+    \fp_set:Nn \l_@@_sd_y_fp
+      { round( \l_@@_sd_k_fp * \@@_sd_dot:nn { p } { u } , 4 ) + 0 }
+    \fp_set:Nn \l_@@_view_xa_fp { min( \l_@@_view_xa_fp , \l_@@_sd_x_fp ) }
+    \fp_set:Nn \l_@@_view_xb_fp { max( \l_@@_view_xb_fp , \l_@@_sd_x_fp ) }
+    \fp_set:Nn \l_@@_view_ya_fp { min( \l_@@_view_ya_fp , \l_@@_sd_y_fp ) }
+    \fp_set:Nn \l_@@_view_yb_fp { max( \l_@@_view_yb_fp , \l_@@_sd_y_fp ) }
+  }
+\cs_new:Npn \@@_sd_pair:
+  { ( \fp_use:N \l_@@_sd_x_fp , \fp_use:N \l_@@_sd_y_fp ) }
+% The solid or the net goes this far along each axis.
+\cs_new_protected:Npn \@@_sd_reach:nnnn #1#2#3#4
+  {
+    \fp_set:cn { l_@@_sd_#1a_fp } { min( 0 , #4 * (#2) ) }
+    \fp_set:cn { l_@@_sd_#1b_fp } { max( #4 , #4 * (#3) ) }
+  }
+%    \end{macrocode}
+%
+% \subsection{Axes}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_sd_axes_mark:n #1
+  {
+    \tl_map_inline:nn {#1}
+      {
+        \@@_sd_axis_end:nn {##1} { a } \@@_sd_place:
+        \@@_sd_axis_end:nn {##1} { b } \@@_sd_place:
+      }
+  }
+\cs_new_protected:Npn \@@_sd_axis_end:nn #1#2
+  {
+    \@@_sd_set:nnnn { p } { 0 } { 0 } { 0 }
+    \fp_set_eq:cc { l_@@_sd_p#1_fp } { l_@@_sd_#1#2_fp }
+  }
+% In a figure the axes are drawn once, by the first drawing in space.
+\cs_new_protected:Npn \@@_sd_axes:nn #1#2
+  {
+    \tc_draw_if_figure:F
+      { \tl_map_inline:nn {#1} { \@@_sd_axis:nn {##1} {#2} } \@@_sd_origin: }
+  }
+\cs_new_protected:Npn \@@_sd_origin:
+  {
+    \@@_sd_set:nnnn { p } { 0 } { 0 } { 0 }
+    \@@_sd_place:
+    \tc_draw_label:nenn { label } { \@@_sd_pair: } { north~west } { $ O $ }
+  }
+% |#2| is |x| when the plane of the paper has the axes $x$ and $y$.
+\cs_new_protected:Npn \@@_sd_axis:nn #1#2
+  {
+    \@@_sd_axis_end:nn {#1} { a } \@@_sd_place:
+    \tl_set:Ne \l_@@_sd_tl { \@@_sd_pair: }
+    \@@_sd_axis_end:nn {#1} { b } \@@_sd_place:
+    \tc_draw_segment:nee { axis } { \l_@@_sd_tl } { \@@_sd_pair: }
+    \tc_draw_label:neee { axis.label } { \@@_sd_pair: }
+      { \str_if_eq:nnTF {#1} { z } { south } { west } }
+      {
+        \str_case:nn { #2 #1 }
+          {
+            { sx } { \@@_sd_letter:nn { 1 } { x } }
+            { sy } { \@@_sd_letter:nn { 2 } { y } }
+            { sz } { \@@_sd_letter:nn { 3 } { z } }
+            { py } { \@@_sd_letter:nn { 1 } { x } }
+            { pz } { \@@_sd_letter:nn { 2 } { y } }
+          }
+      }
+  }
+\cs_new:Npn \@@_sd_letter:nn #1#2
+  {
+    \bool_lazy_and:nnTF { \tc_draw_if_figure_p: }
+      { ! \tl_if_empty_p:e { \tc_draw_axis_name:n {#1} } }
+      { \tc_draw_axis_name:n {#1} } { $ #2 $ }
+  }
+\cs_new_protected:Npn \@@_sd_begin:
+  {
+    \tc_draw_if_figure:F
+      {
+        \@@_view_margin:NN \l_@@_view_xa_fp \l_@@_view_xb_fp
+        \@@_view_margin:NN \l_@@_view_ya_fp \l_@@_view_yb_fp
+      }
+    \tc_draw_begin:e
+      {
+        \fp_use:N \l_@@_view_xa_fp , \fp_use:N \l_@@_view_xb_fp ,
+        \fp_use:N \l_@@_view_ya_fp , \fp_use:N \l_@@_view_yb_fp
+      }
+  }
+\cs_new_protected:Npn \@@_sd_share:n #1
+  {
+    \bool_lazy_all:nT
+      {
+        { \tc_draw_if_figure_p: } { \tc_draw_if_axes_p: }
+        { \tl_if_empty_p:N \g_tc_draw_axes_tl }
+      }
+      {
+        \tl_gset:Ne \g_tc_draw_axes_tl
+          {
+            \exp_not:N \fastfunc_surface_axes:nn {#1}
+              {
+                \clist_map_function:nN
+                  {
+                    rx , ry , rz , ux , uy , uz , ex , ey , ez , far ,
+                    xa , xb , ya , yb , za , zb
+                  }
+                  \@@_sd_share_item:n
+              }
+          }
+      }
+  }
+\cs_new:Npn \@@_sd_share_item:n #1
+  { {#1} { \fp_use:c { l_@@_sd_#1_fp } } }
+\cs_new_protected:Npn \fastfunc_surface_axes:nn #1#2
+  {
+    \@@_sd_take:nn #2 \q_nil \q_nil
+    \tl_map_inline:nn { y z } { \@@_sd_axis:nn {##1} {#1} }
+    \str_if_eq:nnT {#1} { s } { \@@_sd_axis:nn { x } {#1} }
+  }
+\cs_new_protected:Npn \@@_sd_take:nn #1#2
+  {
+    \quark_if_nil:nF {#1}
+      { \fp_set:cn { l_@@_sd_#1_fp } {#2} \@@_sd_take:nn }
+  }
+%    \end{macrocode}
+%
+% \subsection{Net}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_sd_net:
+  {
+    \@@_sd_camera:n { \@@_sd_look:nn { 30 } { 0.3 } }
+    \tl_set:Ne \l_@@_sd_cell_tl { \tc_object_item:n { _box } }
+    \int_set:Nn \l_@@_sd_n_int { \tl_item:Nn \l_@@_sd_cell_tl { 5 } }
+    \tl_set:Ne \l_@@_sd_tl { \tc_object_item:n { _net } }
+    \@@_sd_heights:
+    \int_zero:N \l_@@_view_n_int
+    \tl_map_inline:Nn \l_@@_sd_tl
+      {
+        \fp_set:Nn \l_@@_sd_py_fp { \@@_sd_step:nn { 3 } { 4 } }
+        \int_zero:N \l_@@_view_m_int
+        \tl_map_inline:nn {##1} { \@@_sd_node:n {####1} }
+        \int_incr:N \l_@@_view_n_int
+      }
+    \bool_lazy_or:nnT
+      { ! \tc_draw_if_figure_p: } { \tc_draw_if_axes_p: }
+      { \@@_sd_axes_mark:n { x y z } }
+    \@@_sd_share:n { s }
+    \@@_sd_begin:
+    \@@_sd_axes:nn { x y z } { s }
+    \@@_sd_faces:
+    \tc_draw_end:
+  }
+\int_new:N \l_@@_view_m_int
+\cs_new:Npn \@@_sd_step:nn #1#2
+  {
+    \tl_item:Nn \l_@@_sd_cell_tl {#1}
+    + ( \tl_item:Nn \l_@@_sd_cell_tl {#2}
+      - ( \tl_item:Nn \l_@@_sd_cell_tl {#1} ) )
+    * \int_use:N \l_@@_view_n_int / \int_use:N \l_@@_sd_n_int
+  }
+% A surface that is higher than wide is pressed down, but not in a figure.
+\cs_new_protected:Npn \@@_sd_heights:
+  {
+    \fp_set:Nn \l_@@_sd_ga_fp { inf }
+    \fp_set:Nn \l_@@_sd_gb_fp { -inf }
+    \tl_map_inline:Nn \l_@@_sd_tl
+      {
+        \tl_map_inline:nn {##1}
+          {
+            \str_if_eq:nnF {####1} { nan }
+              {
+                \fp_set:Nn \l_@@_sd_ga_fp { min( \l_@@_sd_ga_fp , ####1 ) }
+                \fp_set:Nn \l_@@_sd_gb_fp { max( \l_@@_sd_gb_fp , ####1 ) }
+              }
+          }
+      }
+    \fp_set:Nn \l_@@_sd_size_fp { 1 }
+    \tc_draw_if_figure:F
+      {
+        \fp_set:Nn \l_@@_sd_wide_fp
+          {
+            max( \tl_item:Nn \l_@@_sd_cell_tl { 2 }
+              - ( \tl_item:Nn \l_@@_sd_cell_tl { 1 } ) ,
+              \tl_item:Nn \l_@@_sd_cell_tl { 4 }
+              - ( \tl_item:Nn \l_@@_sd_cell_tl { 3 } ) )
+          }
+        \fp_set:Nn \l_@@_sd_k_fp
+          { max( \l_@@_sd_gb_fp , 0 ) - min( \l_@@_sd_ga_fp , 0 ) }
+        \fp_compare:nNnT \l_@@_sd_k_fp > \l_@@_sd_wide_fp
+          { \fp_set:Nn \l_@@_sd_size_fp { \l_@@_sd_wide_fp / \l_@@_sd_k_fp } }
+      }
+    \exp_args:Nnee \@@_sd_reach:nnnn { x }
+      { \tl_item:Nn \l_@@_sd_cell_tl { 1 } }
+      { \tl_item:Nn \l_@@_sd_cell_tl { 2 } } { 1.25 }
+    \exp_args:Nnee \@@_sd_reach:nnnn { y }
+      { \tl_item:Nn \l_@@_sd_cell_tl { 3 } }
+      { \tl_item:Nn \l_@@_sd_cell_tl { 4 } } { 1.25 }
+    \@@_sd_reach:nnnn { z } { \l_@@_sd_ga_fp * \l_@@_sd_size_fp }
+      { \l_@@_sd_gb_fp * \l_@@_sd_size_fp } { 1.25 }
+    \fp_set:Nn \l_@@_sd_zb_fp
+      { min( \l_@@_sd_zb_fp , max( 1 , 1.25 * \l_@@_sd_gb_fp
+            * \l_@@_sd_size_fp ) ) }
+  }
+% The nodes are kept as pairs on the paper, by row and column.
+\cs_new_protected:Npn \@@_sd_node:n #1
+  {
+    \str_if_eq:nnTF {#1} { nan }
+      {
+        \cs_set_nopar:cpn
+          {
+            @@_sd_ \int_use:N \l_@@_view_n_int _ \int_use:N \l_@@_view_m_int :
+          }
+          { }
+      }
+      {
+        \fp_set:Nn \l_@@_sd_px_fp
+          {
+            \tl_item:Nn \l_@@_sd_cell_tl { 1 }
+            + ( \tl_item:Nn \l_@@_sd_cell_tl { 2 }
+              - ( \tl_item:Nn \l_@@_sd_cell_tl { 1 } ) )
+            * \int_use:N \l_@@_view_m_int / \int_use:N \l_@@_sd_n_int
+          }
+        \fp_set:Nn \l_@@_sd_pz_fp { #1 * \l_@@_sd_size_fp }
+        \@@_sd_place:
+        \cs_set_nopar:cpe
+          {
+            @@_sd_ \int_use:N \l_@@_view_n_int _ \int_use:N \l_@@_view_m_int :
+          }
+          { \@@_sd_pair: }
+      }
+    \int_incr:N \l_@@_view_m_int
+  }
+% From the back to the front along both directions.
+\cs_new_protected:Npn \@@_sd_faces:
+  {
+    \@@_sd_order:Nn \l_@@_sd_ey_fp
+      { \@@_sd_order:Nn \l_@@_sd_ex_fp { \@@_sd_face:nn {##1} {####1} } }
+  }
+\cs_new_protected:Npn \@@_sd_order:Nn #1#2
+  {
+    \fp_compare:nNnTF #1 < { 0 }
+      {
+        \int_step_inline:nnnn { \l_@@_sd_n_int - 1 } { -1 } { 0 }
+          {#2}
+      }
+      { \int_step_inline:nnn { 0 } { \l_@@_sd_n_int - 1 } {#2} }
+  }
+\cs_new_protected:Npn \@@_sd_face:nn #1#2
+  {
+    \bool_lazy_any:nF
+      {
+        { \tl_if_empty_p:e { \use:c { @@_sd_#1_#2: } } }
+        { \tl_if_empty_p:e { \use:c { @@_sd_#1_ \int_eval:n {#2+1} : } } }
+        { \tl_if_empty_p:e { \use:c { @@_sd_ \int_eval:n {#1+1} _#2: } } }
+        {
+          \tl_if_empty_p:e
+            {
+              \use:c
+                { @@_sd_ \int_eval:n {#1+1} _ \int_eval:n {#2+1} : }
+            }
+        }
+      }
+      {
+        \tl_set:Ne \l_@@_sd_run_tl
+          {
+            \use:c { @@_sd_#1_#2: } ;
+            \use:c { @@_sd_#1_ \int_eval:n {#2+1} : } ;
+            \use:c { @@_sd_ \int_eval:n {#1+1} _ \int_eval:n {#2+1} : } ;
+            \use:c { @@_sd_ \int_eval:n {#1+1} _#2: }
+          }
+        \tc_draw_polygon:ne { background } { \l_@@_sd_run_tl }
+        \bool_if:NTF \l_@@_sd_fill_bool
+          { \tc_draw_polygon:ne { area } { \l_@@_sd_run_tl } }
+          { \tc_draw_polygon:ne { line } { \l_@@_sd_run_tl } }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

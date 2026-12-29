@@ -279,6 +279,71 @@
   { domain, eq }
 \tc_command_own:nn { CalcDrawCurve }
   { domain, eq }
+\tc_object_forms:nnn { Surface } {  }
+  {
+    { {formula} {expr,domain} {steps,params} }
+    { {revolve} {between} {lower,upper,axis,params,var} }
+  }
+\tc_object_declare:nnn { Surface } { points } { points }
+\tc_command_new:nnn { CalcDefineSurface }
+  {
+    id!, expr, domain, steps, between, lower, upper,
+    axis, params, var, locale, on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Surface } { define }
+      { CalcDefineSurface }
+      {
+        expr, domain, steps, between, lower, upper, axis,
+        params, var
+   }
+    \fastfunc_surface_define:
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { CalcSolveSurface }
+  {
+    id!, expr, domain, steps, between, lower, upper,
+    axis, params, var, limit, locale, on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Surface } { solve }
+      { CalcSolveSurface }
+      {
+        expr, domain, steps, between, lower, upper, axis,
+        params, var
+   }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n {  }
+        \tc_object_if_ok:T { \fastfunc_surface_define: }
+      }
+    \tc_object_if_ok:T { \fastfunc_surface_solve: }
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { CalcDrawSurface }
+  {
+    id, expr, domain, steps, between, lower, upper, axis,
+    params, var, camera, fill, theme, style, locale,
+    on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Surface } { CalcDrawSurface }
+      {
+        expr, domain, steps, between, lower, upper, axis,
+        params, var
+   }
+      {
+        \fastfunc_surface_define:
+        \tc_object_if_ok:T { \fastfunc_surface_solve: }
+      }
+      { \tc_draw_scope:n { \fastfunc_surface_draw: } }
+  }
+\tc_command_own:nn { CalcDefineSurface }
+  { domain, expr, axis }
+\tc_command_own:nn { CalcSolveSurface }
+  { domain, expr, axis }
+\tc_command_own:nn { CalcDrawSurface }
+  { domain, expr, axis }
 \tc_object_choices:nnn { ODE } { method }
   {
     euler, rk4

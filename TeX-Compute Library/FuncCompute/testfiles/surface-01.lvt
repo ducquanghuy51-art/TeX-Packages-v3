@@ -1,0 +1,23 @@
+% Surface: a net, a region that turns
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage{fastfunc}
+\CalcSetup{ locale = en , on-error = warning }
+\newcommand{\Surface}[1]{%
+  \CalcSolveSurface{id = s, #1}%
+  \TYPE{\CalcVal{s.points}}}
+\begin{document}
+\START
+\TEST{Net}{
+  \Surface{expr = x*y, domain = {[0, 1] x [0, 2]}, steps = 2}
+  \Surface{expr = k/x, domain = {[0, 1] x [0, 1]}, steps = 1, params = {k : 3}}
+}
+\TEST{Region}{
+  \Surface{between = {sqrt(x)}, lower = 0, upper = 4}
+  \Surface{between = {x^2, x + 2}, axis = {y = -1}}
+  \Surface{between = {x^2, 4}, lower = 0, upper = 2, axis = Oy}
+}
+\TEST{Errors}{
+  \Surface{expr = x*y, domain = {[0, 1] x [2, 1]}}
+}
+\END

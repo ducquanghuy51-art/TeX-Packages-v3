@@ -2,8 +2,8 @@ name      = "fastfunc"
 prefix    = "Calc"
 meaning   = "Hàm số, giải tích, đường cong và phương trình vi phân thường"
 draw      = true
-shared    = ["poly", "solve", "zeros", "domain", "limit", "read", "study", "traits", "fields", "build", "primitive", "inside", "points", "integral", "measure", "along", "conic", "trace", "critical", "kinds"]
-shared-draw = ["view", "table"]
+shared    = ["poly", "solve", "zeros", "domain", "limit", "read", "study", "traits", "fields", "build", "primitive", "inside", "points", "integral", "measure", "along", "conic", "trace", "critical", "kinds", "net"]
+shared-draw = ["view", "table", "solid"]
 tolerance = 1e-6
 
 [objects.Function]
@@ -82,6 +82,21 @@ order_example = { eq = "{x^2 + y^2 = 1}" }
 implicit = "eq ; domain, params"
 parametric = "x-expr, y-expr ; domain, params, var"
 polar = "r-expr ; domain, params, var"
+
+[objects.Surface]
+module  = "surface"
+meaning = "Mặt cong z = f(x, y) và khối tròn xoay để vẽ"
+own     = ["domain", "expr", "axis"]
+input   = ["expr", "domain", "steps", "between", "lower", "upper", "axis", "params", "var"]
+solve   = { keys = [], fields = { points = "list<point>" } }
+draw    = { keys = ["camera", "fill"], reads = ["points"] }
+limits  = {}
+uses    = []
+order_example = { expr = "x^2 - y^2", domain = "{[-1, 1] x [-1, 1]}" }
+
+[objects.Surface.forms]
+formula = "expr, domain ; steps, params"
+revolve = "between ; lower, upper, axis, params, var"
 
 [objects.ODE]
 module  = "ode"

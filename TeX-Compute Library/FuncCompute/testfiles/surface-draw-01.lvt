@@ -1,0 +1,49 @@
+% Surfaces and solids of revolution
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage[draw]{fastfunc}
+\ExplSyntaxOn
+\tc_draw_trace:n { on }
+\ExplSyntaxOff
+\CalcSetup{ locale = en }
+\begin{document}
+\START
+\TEST{net}{
+  \CalcSolveSurface{id = g, expr = x^2 - y^2, domain = {[-1, 1] x [-1, 1]}, steps = 4}
+  \CalcDrawSurface{ id = g }
+  \CalcSolveSurface{id = g, expr = sqrt(4 - x^2 - y^2), domain = {[-2, 2] x [-2, 2]}, steps = 4}
+  \CalcDrawSurface{ id = g, camera = {60, 30}, fill = false }
+}
+\TEST{turned around a level line}{
+  \CalcSolveSurface{id = g, between = {sqrt(x)}, lower = 0, upper = 4}
+  \CalcDrawSurface{ id = g }
+  \CalcSolveSurface{id = g, between = {x^2, 1}, axis = {y = -1}}
+  \CalcDrawSurface{ id = g }
+  \CalcSolveSurface{id = g, between = {sqrt(4 - x^2)}, lower = -2, upper = 2}
+  \CalcDrawSurface{ id = g }
+}
+\TEST{turned around an upright line}{
+  \CalcSolveSurface{id = g, between = {x^2, 4}, lower = 0, upper = 2, axis = Oy}
+  \CalcDrawSurface{ id = g }
+  \CalcSolveSurface{id = g, between = {1}, lower = 1, upper = 2, axis = {x = 0}}
+  \CalcDrawSurface{ id = g, camera = isometric }
+}
+\TEST{perspective}{
+  \CalcSolveSurface{id = g, between = {x + 1}, lower = 0, upper = 2}
+  \CalcDrawSurface{ id = g, camera = perspective }
+}
+\TEST{figure}{
+  \begin{TCFigure}[camera = {30, 20}]
+    \CalcDrawSurface{expr = x*y, domain = {[0, 1] x [0, 1]}, steps = 2}
+  \end{TCFigure}
+}
+\TEST{errors}{
+  \CalcSetup{ on-error = warning }
+  \CalcSolveSurface{id = h, expr = x*y, domain = {[1, 0] x [0, 1]}}
+  \CalcSolveSurface{id = h, expr = x*y, domain = {[0, 1]}}
+}
+\END

@@ -1,0 +1,97 @@
+% \iffalse meta-comment
+% Part of fastfunc. Typeset through fastfunc.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Surface}
+%
+% A Surface is a figure in space. The first form is the surface $z=f(x,y)$
+% over a rectangle |[a, b] x [c, d]|, cut into |steps| parts each way (12
+% when nothing is given). The second form turns the region of the plane
+% between two graphs around an axis; one graph alone goes down to $Ox$.
+% |points| holds the places of the net, or the corners of the region.
+%
+% \begin{function}{\fastfunc_surface_define:, \fastfunc_surface_solve:}
+%   \begin{syntax}
+%     \cs{fastfunc_surface_solve:}
+%   \end{syntax}
+%   Called inside an object transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Surface}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastfunc>
+\cs_new_protected:Npn \fastfunc_surface_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fastfunc_surface_solve:
+  {
+    \@@_quiet:
+    \bool_gset_false:N \g_@@_raw_bad_bool
+    \@@_params_read:
+    \str_case:en { \tc_object_form: }
+      {
+        { formula } { \@@_sf_formula: }
+        { revolve } { \@@_sf_revolve: }
+      }
+    \@@_loud:
+  }
+%    \end{macrocode}
+%
+% \subsection{A region that turns}
+%
+%    \begin{macrocode}
+% The region is cut in the same way as for its volume.
+\cs_new_protected:Npn \@@_sf_revolve:
+  {
+    \@@_start:
+    \@@_interval:
+    \@@_ms_axis:
+    \tc_object_if_ok:T
+      {
+        \str_if_eq:VnTF \l_@@_ms_side_tl { y }
+          { \@@_ms_region:V \l_@@_ms_axis_tl }
+          { \@@_ms_region:n { {n}{0}{1} } }
+      }
+    \tc_object_if_ok:T
+      {
+        \str_if_eq:VnTF \l_@@_ms_side_tl { y }
+          { \@@_ms_washer_cut: } { \@@_ms_shell_cut: }
+        \seq_if_empty:NTF \l_@@_piece_seq
+          { \@@_bad:Vn \l_@@_fn_text_tl { bounded } }
+          { \@@_sf_keep: }
+      }
+  }
+\cs_new_protected:Npn \@@_sf_keep:
+  {
+    \@@_keep:nN { _pieces } \l_@@_piece_seq
+    \tc_object_put:ne { _axis }
+      { { \l_@@_ms_side_tl } { \exp_not:V \l_@@_ms_axis_tl } }
+    \seq_clear:N \l_@@_sf_seq
+    \seq_map_inline:Nn \l_@@_piece_seq { \@@_sf_corner:nnnn ##1 }
+    \seq_remove_duplicates:N \l_@@_sf_seq
+    \@@_sf_points:
+  }
+\cs_new_protected:Npn \@@_sf_corner:nnnn #1#2#3#4
+  {
+    \@@_sf_corner:nn {#1} {#3}
+    \@@_sf_corner:nn {#2} {#3}
+    \@@_sf_corner:nn {#1} {#4}
+    \@@_sf_corner:nn {#2} {#4}
+  }
+% The value of a tree at a place, as an exact number where it can be.
+\cs_new_protected:Npn \@@_sf_corner:nn #1#2
+  {
+    \@@_put_in:nnN {#1} {#2} \l_@@_sf_row_tl
+    \seq_put_right:Ne \l_@@_sf_seq
+      { ( \@@_text:n {#2} , ~ \@@_text:V \l_@@_sf_row_tl ) }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

@@ -1,0 +1,530 @@
+% \iffalse meta-comment
+% Part of fastfunc. Typeset through fastfunc.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a solid of revolution}
+%
+% The paper has the axes $x$ and $y$ of the region; the third direction
+% comes out of it. The solid is known by its pieces |{f}{g}{a}{b}|: the
+% region between two graphs over an interval.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a solid of revolution}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastfunc>
+\cs_new_protected:Npn \@@_sd_solid:
+  {
+    \str_if_eq:VnTF \l_@@_sd_side_tl { y }
+      { \@@_sd_camera:n { \@@_sd_slant:nn { 0.3 } { 0 } } }
+      { \@@_sd_camera:n { \@@_sd_slant:nn { 0 } { 0.3 } } }
+    \@@_view_take:nN { _pieces } \l_@@_piece_seq
+    \fp_set:Nn \l_@@_sd_ga_fp { inf }
+    \fp_set:Nn \l_@@_sd_gb_fp { -inf }
+    \fp_zero:N \l_@@_sd_wide_fp
+    \seq_map_inline:Nn \l_@@_piece_seq { \@@_sd_extent:nnnn ##1 }
+    \fp_set:Nn \l_@@_sd_size_fp
+      { max( \l_@@_sd_wide_fp , \l_@@_sd_gb_fp - \l_@@_sd_ga_fp ) }
+    \@@_sd_corners:
+    \seq_map_inline:Nn \l_@@_piece_seq { \@@_sd_piece:nnnn ##1 }
+    \@@_sd_walls:
+    \@@_sd_range:
+    \bool_lazy_or:nnT
+      { ! \tc_draw_if_figure_p: } { \tc_draw_if_axes_p: }
+      { \@@_sd_axes_mark:n { y z } }
+    \tl_if_empty:NF \l_@@_sd_camera_tl { \@@_sd_share:n { p } }
+    \@@_sd_begin:
+    \@@_sd_axes:nn { y z } { p }
+    \seq_map_inline:Nn \l_@@_sd_fill_seq
+      { \tc_draw_polygon:nn { region.highlight } {##1} }
+    \@@_sd_middle:
+    \seq_map_inline:Nn \l_@@_sd_stroke_seq { \tc_draw_path:nn ##1 }
+    \tc_draw_end:
+  }
+\cs_new_protected:Npn \@@_sd_range:
+  {
+    \fp_zero:N \l_@@_sd_xa_fp
+    \fp_zero:N \l_@@_sd_xb_fp
+    \str_if_eq:VnTF \l_@@_sd_side_tl { y }
+      { \@@_sd_range:nn { y } { z } } { \@@_sd_range:nn { z } { y } }
+  }
+\cs_new_protected:Npn \@@_sd_range:nn #1#2
+  {
+    \@@_sd_reach:nnnn {#1} { \l_@@_sd_ga_fp } { \l_@@_sd_gb_fp } { 1.25 }
+    \@@_sd_reach:nnnn {#2} { \l_@@_sd_axis_fp - \l_@@_sd_wide_fp }
+      { \l_@@_sd_axis_fp + \l_@@_sd_wide_fp } { 1.25 }
+  }
+% An axis of revolution that is not an axis of the plane is dashed.
+\cs_new_protected:Npn \@@_sd_middle:
+  {
+    \fp_compare:nNnF \l_@@_sd_axis_fp = { 0 }
+      {
+        \fp_set:Nn \l_@@_sd_step_fp
+          { 0.15 * ( \l_@@_sd_gb_fp - \l_@@_sd_ga_fp ) }
+        \@@_sd_at:nnn { \l_@@_sd_ga_fp - \l_@@_sd_step_fp } { 0 } { 0 }
+        \@@_sd_place:
+        \tl_set:Ne \l_@@_sd_tl { \@@_sd_pair: }
+        \@@_sd_at:nnn { \l_@@_sd_gb_fp + \l_@@_sd_step_fp } { 0 } { 0 }
+        \@@_sd_place:
+        \tc_draw_segment:nee { plot.asymptote }
+          { \l_@@_sd_tl } { \@@_sd_pair: }
+      }
+  }
+% The place at |#1| along the axis, |#2| away from it, turned by |#3|.
+\cs_new_protected:Npn \@@_sd_at:nnn #1#2#3
+  {
+    \fp_set:Nn \l_@@_sd_px_fp { (#2) * sind(#3) }
+    \str_if_eq:VnTF \l_@@_sd_side_tl { y }
+      {
+        \fp_set:Nn \l_@@_sd_py_fp {#1}
+        \fp_set:Nn \l_@@_sd_pz_fp { \l_@@_sd_axis_fp + (#2) * cosd(#3) }
+      }
+      {
+        \fp_set:Nn \l_@@_sd_pz_fp {#1}
+        \fp_set:Nn \l_@@_sd_py_fp { \l_@@_sd_axis_fp + (#2) * cosd(#3) }
+      }
+  }
+% The place |t| of the graph |#1|: |place| along the axis, |near| away.
+\cs_new_protected:Npn \@@_sd_graph:nn #1#2
+  {
+    \fp_set:Nn \l_@@_sd_step_fp {#2}
+    \tl_set:Ne \l_@@_sd_tl
+      { \@@_at:ne {#1} { \fp_use:N \l_@@_sd_step_fp } }
+    \str_if_eq:VnTF \l_@@_sd_side_tl { y }
+      {
+        \fp_set_eq:NN \l_@@_sd_place_fp \l_@@_sd_step_fp
+        \fp_set:Nn \l_@@_sd_near_fp
+          { abs( \l_@@_sd_tl - \l_@@_sd_axis_fp ) }
+      }
+      {
+        \fp_set:Nn \l_@@_sd_place_fp { \l_@@_sd_tl }
+        \fp_set:Nn \l_@@_sd_near_fp
+          { abs( \l_@@_sd_step_fp - \l_@@_sd_axis_fp ) }
+      }
+  }
+\cs_new_protected:Npn \@@_sd_extent:nnnn #1#2#3#4
+  {
+    \fp_set:Nn \l_@@_sd_from_fp { \@@_const:n {#3} }
+    \fp_set:Nn \l_@@_sd_to_fp { \@@_const:n {#4} }
+    \int_step_inline:nnn { 0 } { 12 }
+      {
+        \@@_sd_extent:nn {#1} {##1}
+        \@@_sd_extent:nn {#2} {##1}
+      }
+  }
+\cs_new_protected:Npn \@@_sd_extent:nn #1#2
+  {
+    \@@_sd_graph:nn {#1}
+      {
+        \l_@@_sd_from_fp
+        + ( \l_@@_sd_to_fp - \l_@@_sd_from_fp ) * #2 / 12
+      }
+    \fp_set:Nn \l_@@_sd_ga_fp { min( \l_@@_sd_ga_fp , \l_@@_sd_place_fp ) }
+    \fp_set:Nn \l_@@_sd_gb_fp { max( \l_@@_sd_gb_fp , \l_@@_sd_place_fp ) }
+    \fp_set:Nn \l_@@_sd_wide_fp { max( \l_@@_sd_wide_fp , \l_@@_sd_near_fp ) }
+  }
+%    \end{macrocode}
+%
+% \subsection{What is covered}
+%
+%    \begin{macrocode}
+% The way from the place |p| to the eye, tried at some places.
+\cs_new_protected:Npn \@@_sd_sight:
+  {
+    \fp_compare:nNnTF \l_@@_sd_far_fp > { 0 }
+      {
+        \@@_sd_set:nnnn { v }
+          { \l_@@_sd_far_fp * \l_@@_sd_ex_fp - \l_@@_sd_px_fp }
+          { \l_@@_sd_far_fp * \l_@@_sd_ey_fp - \l_@@_sd_py_fp }
+          { \l_@@_sd_far_fp * \l_@@_sd_ez_fp - \l_@@_sd_pz_fp }
+      }
+      {
+        \@@_sd_set:nnnn { v } { \l_@@_sd_ex_fp } { \l_@@_sd_ey_fp }
+          { \l_@@_sd_ez_fp }
+      }
+    \fp_set:Nn \l_@@_sd_k_fp
+      { 2.2 * \l_@@_sd_size_fp / sqrt( \@@_sd_dot:nn { v } { v } ) }
+  }
+\cs_new_protected:Npn \@@_sd_covered:
+  {
+    \@@_sd_sight:
+    \bool_set_true:N \l_@@_sd_shown_bool
+    \clist_map_inline:nn
+      { .007 , .028 , .06 , .11 , .17 , .25 , .34 , .44 , .56 , .7 , .85 }
+      {
+        \clist_map_inline:nn { x , y , z }
+          {
+            \fp_set:cn { l_@@_sd_q####1_fp }
+              {
+                \use:c { l_@@_sd_p####1_fp }
+                + ##1 * \l_@@_sd_k_fp * \use:c { l_@@_sd_v####1_fp }
+              }
+          }
+        \@@_sd_inside:
+        \bool_if:NT \l_@@_sd_inside_bool
+          {
+            \bool_set_false:N \l_@@_sd_shown_bool
+            \clist_map_break:
+          }
+        \bool_if:NT \l_@@_sd_out_bool { \clist_map_break: }
+      }
+  }
+\bool_new:N \l_@@_sd_out_bool
+% Is the place |q| inside, and is it still beside the solid?
+\cs_new_protected:Npn \@@_sd_inside:
+  {
+    \bool_set_false:N \l_@@_sd_inside_bool
+    \str_if_eq:VnTF \l_@@_sd_side_tl { y }
+      { \@@_sd_inside:NN \l_@@_sd_qy_fp \l_@@_sd_qz_fp }
+      { \@@_sd_inside:NN \l_@@_sd_qz_fp \l_@@_sd_qy_fp }
+  }
+\cs_new_protected:Npn \@@_sd_inside:NN #1#2
+  {
+    \fp_set:Nn \l_@@_sd_b_fp
+      { sqrt( \l_@@_sd_qx_fp ^ 2 + ( #2 - \l_@@_sd_axis_fp ) ^ 2 ) }
+    \bool_set:Nn \l_@@_sd_out_bool
+      {
+        \fp_compare_p:n
+          {
+            #1 < \l_@@_sd_ga_fp || #1 > \l_@@_sd_gb_fp
+            || \l_@@_sd_b_fp > \l_@@_sd_wide_fp
+          }
+      }
+    \bool_if:NF \l_@@_sd_out_bool
+      {
+        \str_if_eq:VnTF \l_@@_sd_side_tl { y }
+          { \@@_sd_between:NN #1 \l_@@_sd_b_fp }
+          {
+            \fp_set:Nn \l_@@_sd_a_fp { \l_@@_sd_axis_fp + \l_@@_sd_b_fp }
+            \@@_sd_between:NN \l_@@_sd_a_fp #1
+            \fp_set:Nn \l_@@_sd_a_fp { \l_@@_sd_axis_fp - \l_@@_sd_b_fp }
+            \@@_sd_between:NN \l_@@_sd_a_fp #1
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_sd_between:NN #1#2
+  { \seq_map_inline:Nn \l_@@_piece_seq { \@@_sd_between:NNnnnn #1#2 ##1 } }
+\cs_new_protected:Npn \@@_sd_between:NNnnnn #1#2#3#4#5#6
+  {
+    \fp_compare:nT { \@@_const:n {#5} < #1 < \@@_const:n {#6} }
+      {
+        \@@_sd_graph:nn {#3} { #1 }
+        \fp_set:Nn \l_@@_sd_open_fp { \@@_sd_level: }
+        \@@_sd_graph:nn {#4} { #1 }
+        \fp_set:Nn \l_@@_sd_step_fp { 0.015 * \l_@@_sd_size_fp }
+        \fp_compare:nT
+          {
+            min( \l_@@_sd_open_fp , \@@_sd_level: ) + \l_@@_sd_step_fp
+            < #2 <
+            max( \l_@@_sd_open_fp , \@@_sd_level: ) - \l_@@_sd_step_fp
+          }
+          { \bool_set_true:N \l_@@_sd_inside_bool }
+      }
+  }
+\cs_new:Npn \@@_sd_level:
+  {
+    \str_if_eq:VnTF \l_@@_sd_side_tl { y }
+      { \l_@@_sd_near_fp } { \l_@@_sd_place_fp }
+  }
+%    \end{macrocode}
+%
+% \subsection{Strokes}
+%
+%    \begin{macrocode}
+% A stroke changes from full to dashed where the solid begins to cover it.
+\bool_new:N \l_@@_sd_last_bool
+\cs_new_protected:Npn \@@_sd_stroke:nnn #1#2#3
+  {
+    \@@_sd_at:nnn {#1} {#2} {#3}
+    \@@_sd_covered:
+    \@@_sd_place:
+    \tl_if_empty:NTF \l_@@_sd_run_tl
+      { \bool_set_eq:NN \l_@@_sd_last_bool \l_@@_sd_shown_bool }
+      { \tl_put_right:Nn \l_@@_sd_run_tl { ; } }
+    \tl_put_right:Ne \l_@@_sd_run_tl { \@@_sd_pair: }
+    \bool_xor:nnT { \l_@@_sd_last_bool } { \l_@@_sd_shown_bool }
+      {
+        \@@_sd_stroke_end:
+        \tl_set:Ne \l_@@_sd_run_tl { \@@_sd_pair: }
+        \bool_set_eq:NN \l_@@_sd_last_bool \l_@@_sd_shown_bool
+      }
+  }
+\cs_new_protected:Npn \@@_sd_stroke_end:
+  {
+    \tl_if_in:NnT \l_@@_sd_run_tl { ; }
+      {
+        \seq_put_right:Ne \l_@@_sd_stroke_seq
+          {
+            { \bool_if:NTF \l_@@_sd_last_bool { curve } { plot.asymptote } }
+            { \exp_not:V \l_@@_sd_run_tl }
+          }
+      }
+    \tl_clear:N \l_@@_sd_run_tl
+  }
+%    \end{macrocode}
+%
+% \subsection{Circles}
+%
+%    \begin{macrocode}
+% A corner of the region turns along a circle, unless two pieces meet
+% there.
+\cs_new_protected:Npn \@@_sd_corners:
+  {
+    \seq_clear:N \l_@@_sd_corner_seq
+    \seq_clear:N \l_@@_sd_shared_seq
+    \seq_map_inline:Nn \l_@@_piece_seq { \@@_sd_corners:nnnn ##1 }
+    \seq_map_inline:Nn \l_@@_sd_corner_seq
+      {
+        \seq_if_in:NnF \l_@@_sd_shared_seq {##1} { \@@_sd_circle:nn ##1 }
+      }
+  }
+\cs_new_protected:Npn \@@_sd_corners:nnnn #1#2#3#4
+  {
+    \seq_clear:N \l_@@_sd_seq
+    \@@_sd_corner:nn {#1} {#3}
+    \@@_sd_corner:nn {#2} {#3}
+    \@@_sd_corner:nn {#1} {#4}
+    \@@_sd_corner:nn {#2} {#4}
+    \seq_remove_duplicates:N \l_@@_sd_seq
+    \seq_map_inline:Nn \l_@@_sd_seq
+      {
+        \seq_if_in:NnTF \l_@@_sd_corner_seq {##1}
+          { \seq_put_right:Nn \l_@@_sd_shared_seq {##1} }
+          { \seq_put_right:Nn \l_@@_sd_corner_seq {##1} }
+      }
+  }
+\cs_new_protected:Npn \@@_sd_corner:nn #1#2
+  {
+    \@@_sd_graph:nn {#1} { \@@_const:n {#2} }
+    \seq_put_right:Ne \l_@@_sd_seq
+      {
+        { \fp_eval:n { round( \l_@@_sd_place_fp , 4 ) + 0 } }
+        { \fp_eval:n { round( \l_@@_sd_near_fp , 4 ) + 0 } }
+      }
+  }
+\cs_new_protected:Npn \@@_sd_circle:nn #1#2
+  {
+    \fp_compare:nNnT {#2} > { 0.005 * \l_@@_sd_size_fp }
+      {
+        \int_step_inline:nnn { 0 } { 36 }
+          { \@@_sd_stroke:nnn {#1} {#2} { 10 * ##1 } }
+        \@@_sd_stroke_end:
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Outline}
+%
+%    \begin{macrocode}
+% The outline of a turned graph is where its normal is square to the way
+% to the eye. At one place along the axis these are the two directions
+% |turn| plus and minus |open|.
+\bool_new:N \l_@@_sd_rim_bool
+\bool_new:N \l_@@_sd_kept_bool
+\cs_new_protected:Npn \@@_sd_piece:nnnn #1#2#3#4
+  {
+    \fp_set:Nn \l_@@_sd_from_fp { \@@_const:n {#3} }
+    \fp_set:Nn \l_@@_sd_to_fp { \@@_const:n {#4} }
+    \@@_sd_section:nn {#1} {#2}
+    \@@_sd_outline:nn {#1} { + }
+    \@@_sd_outline:nn {#1} { - }
+    \@@_sd_outline:nn {#2} { + }
+    \@@_sd_outline:nn {#2} { - }
+  }
+\cs_new_protected:Npn \@@_sd_section:nn #1#2
+  {
+    \bool_if:NT \l_@@_sd_fill_bool
+      {
+        \tl_clear:N \l_@@_sd_cell_tl
+        \int_step_inline:nnn { 0 } { 24 } { \@@_sd_section_at:nn {#1} {##1} }
+        \int_step_inline:nnnn { 24 } { -1 } { 0 }
+          { \@@_sd_section_at:nn {#2} {##1} }
+        \seq_put_right:NV \l_@@_sd_fill_seq \l_@@_sd_cell_tl
+      }
+  }
+\cs_new_protected:Npn \@@_sd_section_at:nn #1#2
+  {
+    \fp_set:Nn \l_@@_sd_py_fp
+      {
+        \l_@@_sd_from_fp + ( \l_@@_sd_to_fp - \l_@@_sd_from_fp ) * #2 / 24
+      }
+    \tl_set:Ne \l_@@_sd_tl { \@@_at:ne {#1} { \fp_use:N \l_@@_sd_py_fp } }
+    \fp_zero:N \l_@@_sd_px_fp
+    \fp_set:Nn \l_@@_sd_pz_fp { \l_@@_sd_tl }
+    \@@_sd_place:
+    \tl_if_empty:NF \l_@@_sd_cell_tl { \tl_put_right:Nn \l_@@_sd_cell_tl { ; } }
+    \tl_put_right:Ne \l_@@_sd_cell_tl { \@@_sd_pair: }
+  }
+\fp_new:N \l_@@_sd_here_fp
+\fp_new:N \l_@@_sd_there_fp
+\fp_new:N \l_@@_sd_half_fp
+\cs_new_protected:Npn \@@_sd_outline:nn #1#2
+  {
+    \bool_set_false:N \l_@@_sd_kept_bool
+    \int_step_inline:nnn { 0 } { 24 }
+      {
+        \fp_set:Nn \l_@@_sd_there_fp
+          {
+            \l_@@_sd_from_fp
+            + ( \l_@@_sd_to_fp - \l_@@_sd_from_fp ) * ##1 / 24
+          }
+        \@@_sd_rim:nn {#1} { \l_@@_sd_there_fp }
+        \int_compare:nNnT {##1} > { 0 }
+          {
+            \bool_xor:nnT { \l_@@_sd_kept_bool } { \l_@@_sd_rim_bool }
+              { \@@_sd_meet:nn {#1} {#2} }
+          }
+        \bool_set_eq:NN \l_@@_sd_kept_bool \l_@@_sd_rim_bool
+        \bool_if:NT \l_@@_sd_rim_bool { \@@_sd_rim_put:n {#2} }
+        \fp_set_eq:NN \l_@@_sd_here_fp \l_@@_sd_there_fp
+      }
+    \@@_sd_stroke_end:
+  }
+\cs_new_protected:Npn \@@_sd_rim_put:n #1
+  {
+    \@@_sd_stroke:nnn { \l_@@_sd_place_fp } { \l_@@_sd_near_fp }
+      { \l_@@_sd_turn_fp #1 \l_@@_sd_open_fp }
+  }
+% The two sides of the outline meet between |here| and |there|.
+\cs_new_protected:Npn \@@_sd_meet:nn #1#2
+  {
+    \int_step_inline:nn { 8 }
+      {
+        \fp_set:Nn \l_@@_sd_half_fp
+          { ( \l_@@_sd_here_fp + \l_@@_sd_there_fp ) / 2 }
+        \@@_sd_rim:nn {#1} { \l_@@_sd_half_fp }
+        \bool_xor:nnTF { \l_@@_sd_kept_bool } { \l_@@_sd_rim_bool }
+          { \fp_set_eq:NN \l_@@_sd_there_fp \l_@@_sd_half_fp }
+          { \fp_set_eq:NN \l_@@_sd_here_fp \l_@@_sd_half_fp }
+      }
+    \@@_sd_rim:nn {#1}
+      {
+        \bool_if:NTF \l_@@_sd_kept_bool
+          { \l_@@_sd_here_fp } { \l_@@_sd_there_fp }
+      }
+    \bool_if:NT \l_@@_sd_rim_bool
+      {
+        \fp_set:Nn \l_@@_sd_open_fp { 180 * round( \l_@@_sd_open_fp / 180 ) }
+        \@@_sd_rim_put:n {#2}
+      }
+    \bool_if:NTF \l_@@_sd_kept_bool
+      { \@@_sd_stroke_end: \bool_set_false:N \l_@@_sd_rim_bool }
+      { \bool_set_true:N \l_@@_sd_rim_bool }
+  }
+\fp_new:N \l_@@_sd_slip_fp
+\fp_new:N \l_@@_sd_grow_fp
+\fp_new:N \l_@@_sd_level_fp
+\cs_new_protected:Npn \@@_sd_rim:nn #1#2
+  {
+    \bool_set_false:N \l_@@_sd_rim_bool
+    \fp_set:Nn \l_@@_sd_level_fp {#2}
+    \@@_sd_slope:nn {#1} { - }
+    \fp_set_eq:NN \l_@@_sd_slip_fp \l_@@_sd_place_fp
+    \fp_set_eq:NN \l_@@_sd_grow_fp \l_@@_sd_near_fp
+    \@@_sd_slope:nn {#1} { + }
+    \fp_set:Nn \l_@@_sd_slip_fp { \l_@@_sd_place_fp - \l_@@_sd_slip_fp }
+    \fp_set:Nn \l_@@_sd_grow_fp { \l_@@_sd_near_fp - \l_@@_sd_grow_fp }
+    \@@_sd_graph:nn {#1} { \l_@@_sd_level_fp }
+    \fp_compare:nT
+      {
+        abs( \l_@@_sd_slip_fp ) > 1e-9
+        && \l_@@_sd_near_fp > 0.002 * \l_@@_sd_size_fp
+      }
+      { \@@_sd_rim: }
+  }
+\cs_new_protected:Npn \@@_sd_slope:nn #1#2
+  {
+    \@@_sd_graph:nn {#1}
+      {
+        min( \l_@@_sd_to_fp , max( \l_@@_sd_from_fp ,
+          \l_@@_sd_level_fp
+          #2 ( \l_@@_sd_to_fp - \l_@@_sd_from_fp ) / 2000 ) )
+      }
+  }
+\cs_new_protected:Npn \@@_sd_rim:
+  {
+    \@@_sd_at:nnn { \l_@@_sd_place_fp } { 0 } { 0 }
+    \@@_sd_sight:
+    \str_if_eq:VnTF \l_@@_sd_side_tl { y }
+      { \@@_sd_rim:NN \l_@@_sd_vy_fp \l_@@_sd_vz_fp }
+      { \@@_sd_rim:NN \l_@@_sd_vz_fp \l_@@_sd_vy_fp }
+  }
+\cs_new_protected:Npn \@@_sd_rim:NN #1#2
+  {
+    \fp_set:Nn \l_@@_sd_turn_fp { atand( \l_@@_sd_vx_fp , #2 ) }
+    \fp_set:Nn \l_@@_sd_open_fp
+      {
+        (
+          \l_@@_sd_grow_fp / \l_@@_sd_slip_fp * #1
+          + ( \l_@@_sd_far_fp > 0 ? \l_@@_sd_near_fp : 0 )
+        )
+        / sqrt( \l_@@_sd_vx_fp ^ 2 + #2 ^ 2 )
+      }
+    \fp_compare:nT { abs( \l_@@_sd_open_fp ) <= 1 }
+      {
+        \fp_set:Nn \l_@@_sd_open_fp { acosd( \l_@@_sd_open_fp ) }
+        \bool_set_true:N \l_@@_sd_rim_bool
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Walls}
+%
+%    \begin{macrocode}
+% Turned around an upright axis, an end of the region with some height
+% makes a wall with the same radius everywhere.
+\cs_new_protected:Npn \@@_sd_walls:
+  {
+    \str_if_eq:VnT \l_@@_sd_side_tl { x }
+      {
+        \exp_last_unbraced:Ne \@@_sd_wall:nnnnn
+          { \seq_item:Nn \l_@@_piece_seq { 1 } } { 1 }
+        \exp_last_unbraced:Ne \@@_sd_wall:nnnnn
+          { \seq_item:Nn \l_@@_piece_seq { -1 } } { 2 }
+      }
+  }
+\cs_new_protected:Npn \@@_sd_wall:nnnnn #1#2#3#4#5
+  {
+    \fp_set:Nn \l_@@_sd_level_fp
+      {
+        \int_compare:nNnTF {#5} = { 1 }
+          { \@@_const:n {#3} } { \@@_const:n {#4} }
+      }
+    \@@_sd_graph:nn {#1} { \l_@@_sd_level_fp }
+    \fp_set_eq:NN \l_@@_sd_from_fp \l_@@_sd_place_fp
+    \@@_sd_graph:nn {#2} { \l_@@_sd_level_fp }
+    \fp_set_eq:NN \l_@@_sd_to_fp \l_@@_sd_place_fp
+    \fp_compare:nT
+      {
+        abs( \l_@@_sd_from_fp - \l_@@_sd_to_fp ) > 0.005 * \l_@@_sd_size_fp
+        && \l_@@_sd_near_fp > 0.005 * \l_@@_sd_size_fp
+      }
+      { \@@_sd_wall:n { + } \@@_sd_wall:n { - } }
+  }
+\cs_new_protected:Npn \@@_sd_wall:n #1
+  {
+    \fp_zero:N \l_@@_sd_grow_fp
+    \fp_set:Nn \l_@@_sd_slip_fp { 1 }
+    \int_step_inline:nnn { 0 } { 12 }
+      {
+        \fp_set:Nn \l_@@_sd_place_fp
+          {
+            \l_@@_sd_from_fp
+            + ( \l_@@_sd_to_fp - \l_@@_sd_from_fp ) * ##1 / 12
+          }
+        \bool_set_false:N \l_@@_sd_rim_bool
+        \@@_sd_rim:
+        \bool_if:NT \l_@@_sd_rim_bool { \@@_sd_rim_put:n {#1} }
+      }
+    \@@_sd_stroke_end:
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

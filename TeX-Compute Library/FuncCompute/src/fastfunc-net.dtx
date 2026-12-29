@@ -1,0 +1,131 @@
+% \iffalse meta-comment
+% Part of fastfunc. Typeset through fastfunc.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{A net over a rectangle}
+%
+% The values of a formula with two variables at the places of a net.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{A net over a rectangle}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastfunc>
+\seq_new:N \l_@@_sf_seq
+\tl_new:N \l_@@_sf_row_tl
+\int_new:N \l_@@_sf_n_int
+\tl_new:N \l_@@_sf_box_tl
+\clist_map_inline:nn { a , b , c , d , x , y , z }
+  { \fp_new:c { l_@@_sf_ #1 _fp } }
+\cs_new_protected:Npn \@@_sf_formula:
+  {
+    \@@_item:nN { expr } \l_@@_fn_text_tl
+    \tl_clear:N \l_@@_fun_var_tl
+    \tl_clear:N \l_@@_fun_var_tl
+    \@@_two_letters:VN \l_@@_fn_text_tl \l_@@_cv_xe_tl
+    \tc_object_if_ok:T { \@@_sf_box: }
+    \tc_object_if_ok:T
+      {
+        \@@_et_set:V \l_@@_cv_xe_tl
+        \@@_item:nN { steps } \l_@@_sf_row_tl
+        \tl_if_empty:NT \l_@@_sf_row_tl
+          { \tl_set:Nn \l_@@_sf_row_tl { 12 } }
+        \int_set:Nn \l_@@_sf_n_int { \l_@@_sf_row_tl }
+        \int_compare:nNnTF \l_@@_sf_n_int < { 1 }
+          { \@@_bad:Vn \l_@@_sf_row_tl { positive } }
+          { \@@_sf_net: }
+      }
+  }
+\cs_new_protected:Npn \@@_sf_box:
+  {
+    \@@_item:nN { domain } \l_@@_sf_box_tl
+    \regex_extract_once:nVNTF
+      {
+        \A \s* \[ ([^,\]]+) , ([^,\]]+) \] \s* (?: x | , | \\times ) \s*
+        \[ ([^,\]]+) , ([^,\]]+) \] \s* \Z
+      }
+      \l_@@_sf_box_tl \l_@@_sf_seq
+      {
+        \@@_sf_end:nN { 2 } \l_@@_sf_a_fp
+        \@@_sf_end:nN { 3 } \l_@@_sf_b_fp
+        \@@_sf_end:nN { 4 } \l_@@_sf_c_fp
+        \@@_sf_end:nN { 5 } \l_@@_sf_d_fp
+        \bool_lazy_and:nnF
+          { \fp_compare_p:nNn \l_@@_sf_a_fp < \l_@@_sf_b_fp }
+          { \fp_compare_p:nNn \l_@@_sf_c_fp < \l_@@_sf_d_fp }
+          { \@@_bad:Vn \l_@@_sf_box_tl { rectangle } }
+      }
+      { \@@_bad:Vn \l_@@_sf_box_tl { rectangle } }
+  }
+\cs_new_protected:Npn \@@_sf_end:nN #1#2
+  {
+    \@@_number:eN { \seq_item:Nn \l_@@_sf_seq {#1} } \l_@@_sf_row_tl
+    \fp_zero:N #2
+    \tl_if_empty:NF \l_@@_sf_row_tl
+      { \fp_set:Nn #2 { \@@_const:V \l_@@_sf_row_tl } }
+  }
+% One row for each |y|. A place without a value is |nan|.
+\cs_new_protected:Npn \@@_sf_net:
+  {
+    \seq_clear:N \l_@@_sf_seq
+    \tl_clear:N \l_@@_sf_box_tl
+    \int_step_inline:nnn { 0 } { \l_@@_sf_n_int }
+      {
+        \tl_clear:N \l_@@_sf_row_tl
+        \fp_set:Nn \l_@@_sf_y_fp
+          {
+            \l_@@_sf_c_fp
+            + ( \l_@@_sf_d_fp - \l_@@_sf_c_fp ) * ##1 / \l_@@_sf_n_int
+          }
+        \int_step_inline:nnn { 0 } { \l_@@_sf_n_int }
+          { \@@_sf_place:n {####1} }
+        \tl_put_right:Ne \l_@@_sf_box_tl
+          { { \exp_not:V \l_@@_sf_row_tl } }
+      }
+    \seq_if_empty:NTF \l_@@_sf_seq
+      { \@@_bad:Vn \l_@@_fn_text_tl { defined } }
+      {
+        \tc_object_put:nV { _net } \l_@@_sf_box_tl
+        \tc_object_put:ne { _box }
+          {
+            { \fp_use:N \l_@@_sf_a_fp } { \fp_use:N \l_@@_sf_b_fp }
+            { \fp_use:N \l_@@_sf_c_fp } { \fp_use:N \l_@@_sf_d_fp }
+            { \int_use:N \l_@@_sf_n_int }
+          }
+        \@@_sf_points:
+      }
+  }
+\cs_new_protected:Npn \@@_sf_points:
+  { \tc_object_put:ne { points } { \seq_use:Nn \l_@@_sf_seq { , ~ } } }
+\cs_new_protected:Npn \@@_sf_place:n #1
+  {
+    \fp_set:Nn \l_@@_sf_x_fp
+      {
+        \l_@@_sf_a_fp
+        + ( \l_@@_sf_b_fp - \l_@@_sf_a_fp ) * #1 / \l_@@_sf_n_int
+      }
+    \fp_set:Nn \l_@@_sf_z_fp
+      { \@@_et:nn { \l_@@_sf_x_fp } { \l_@@_sf_y_fp } }
+    \@@_if_finite:eTF { \fp_use:N \l_@@_sf_z_fp }
+      {
+        \tl_put_right:Ne \l_@@_sf_row_tl { { \fp_use:N \l_@@_sf_z_fp } }
+        \seq_put_right:Ne \l_@@_sf_seq
+          {
+            ( \@@_sf_round:N \l_@@_sf_x_fp , ~
+              \@@_sf_round:N \l_@@_sf_y_fp , ~
+              \@@_sf_round:N \l_@@_sf_z_fp )
+          }
+      }
+      { \tl_put_right:Nn \l_@@_sf_row_tl { { nan } } }
+  }
+\cs_new:Npn \@@_sf_round:N #1 { \fp_eval:n { round( #1 , 6 ) + 0 } }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

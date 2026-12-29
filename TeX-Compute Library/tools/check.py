@@ -35,7 +35,7 @@ MAX_FILE_LINES, MAX_FUNCTION_LINES, MAX_LINE_LEN = 600, 60, 80
 COMMON_KEYS = {"id", "from", "into", "decimals", "form", "locale", "on-error", "preset", "theme", "style", "method", "limit"}
 CORE_ROLES = {
     "axis", "grid", "point", "line", "segment", "vector", "curve", "region", "label",
-    "node", "edge", "bar", "tree.node", "tree.edge", "text", "frame", "highlight", "accent",
+    "node", "edge", "bar", "tree.node", "tree.edge", "text", "frame", "background", "accent",
     "area", "vertex", "curve.secondary", "plot.function", "plot.tangent", "plot.asymptote", "plot.region",
     "graph.node", "graph.edge", "graph.arc", "graph.edge.highlight", "graph.label",
     "axis.label", "karnaugh.group", "region.highlight", "grid.minor",

@@ -196,6 +196,7 @@
     \fp_set:Nn \l_@@_view_to_fp
       { min( \l_@@_view_xb_fp , \@@_const:n {#2} ) }
   }
+\fp_new:N \l_@@_view_tall_fp
 \cs_new_protected:Npn \@@_view_fit:
   {
     \@@_view_bulk:
@@ -205,15 +206,19 @@
           { \l_@@_view_fb_fp - \l_@@_view_fa_fp }
         \fp_compare:nNnT \l_@@_view_gap_fp > { 0 }
           {
+            \fp_set:Nn \l_@@_view_tall_fp
+              {
+                max( \l_@@_view_room_fp * \l_@@_view_gap_fp ,
+                  ( \l_@@_view_xb_fp - \l_@@_view_xa_fp
+                    - \l_@@_view_gap_fp ) / 2 )
+              }
             \fp_set:Nn \l_@@_view_ya_fp
               {
-                max( \l_@@_view_ya_fp , \l_@@_view_fa_fp
-                  - \l_@@_view_room_fp * \l_@@_view_gap_fp )
+                max( \l_@@_view_ya_fp , \l_@@_view_fa_fp - \l_@@_view_tall_fp )
               }
             \fp_set:Nn \l_@@_view_yb_fp
               {
-                min( \l_@@_view_yb_fp , \l_@@_view_fb_fp
-                  + \l_@@_view_room_fp * \l_@@_view_gap_fp )
+                min( \l_@@_view_yb_fp , \l_@@_view_fb_fp + \l_@@_view_tall_fp )
               }
           }
         \fp_set:Nn \l_@@_view_ya_fp
@@ -235,9 +240,9 @@
         \fp_add:Nn #2 { \l_@@_view_gap_fp }
         \fp_set:Nn \l_@@_view_gap_fp { #2 - #1 }
       }
-    \fp_compare:nNnT { #1 * ( 0.5 * \l_@@_view_gap_fp - #1 ) } > { 0 }
+    \fp_compare:nNnT { #1 * ( 0.7 * \l_@@_view_gap_fp - #1 ) } > { 0 }
       { \fp_zero:N #1 }
-    \fp_compare:nNnT { #2 * ( - 0.5 * \l_@@_view_gap_fp - #2 ) } > { 0 }
+    \fp_compare:nNnT { #2 * ( - 0.7 * \l_@@_view_gap_fp - #2 ) } > { 0 }
       { \fp_zero:N #2 }
     \fp_set:Nn \l_@@_view_gap_fp { 0.08 * ( #2 - #1 ) }
     \fp_sub:Nn #1 { \l_@@_view_gap_fp }
@@ -319,7 +324,7 @@
 \cs_new_protected:Npn \@@_view_line:nw #1#2#3 \q_stop
   {
     \str_if_eq:nnTF {#2} { v }
-      { \@@_view_upright:nn {#1} #3 } { \@@_view_slanted:nnn {#1} #3 }
+      { \@@_view_upright:nn {#1} {#3} } { \@@_view_slanted:nnn {#1} #3 }
   }
 \cs_new_protected:Npn \@@_view_upright:nn #1#2
   { \tc_draw_line:ne {#1} { 1 , 0 , \@@_const:n {#2} } }

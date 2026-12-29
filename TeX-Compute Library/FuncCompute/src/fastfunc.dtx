@@ -28,18 +28,22 @@
 \DocInput{fastfunc-trace.dtx}
 \DocInput{fastfunc-critical.dtx}
 \DocInput{fastfunc-kinds.dtx}
+\DocInput{fastfunc-net.dtx}
 \DocInput{fastfunc-function.dtx}
 \DocInput{fastfunc-calculus.dtx}
 \DocInput{fastfunc-curve.dtx}
+\DocInput{fastfunc-surface.dtx}
 \DocInput{fastfunc-ode.dtx}
 \DocInput{fastfunc-condition.dtx}
 \DocInput{fastfunc-api.dtx}
 \DocInput{fastfunc-draw.dtx}
 \DocInput{fastfunc-draw-view.dtx}
 \DocInput{fastfunc-draw-table.dtx}
+\DocInput{fastfunc-draw-solid.dtx}
 \DocInput{fastfunc-draw-function.dtx}
 \DocInput{fastfunc-draw-calculus.dtx}
 \DocInput{fastfunc-draw-curve.dtx}
+\DocInput{fastfunc-draw-surface.dtx}
 \DocInput{fastfunc-draw-ode.dtx}
 \DocInput{fastfunc-draw-condition.dtx}
 \end{document}
@@ -71,6 +75,9 @@
 %
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{4.0cm}@{}}
 % Command & Group & Keys \\
+% \cs{CalcDefineSurface} & N2 & id!, expr, domain, steps, between, lower, upper, axis, params, var, locale, on-error, preset \\
+% \cs{CalcSolveSurface} & N3 & id!, expr, domain, steps, between, lower, upper, axis, params, var, limit, locale, on-error, preset \\
+% \cs{CalcDrawSurface} & N5 & id, expr, domain, steps, between, lower, upper, axis, params, var, camera, fill, theme, style, locale, on-error, preset \\
 % \cs{CalcDefineODE} & N2 & id!, eq!, initial!, upper!, step-size, method, params, var, locale, on-error, preset \\
 % \cs{CalcSolveODE} & N3 & id!, eq, initial, upper, step-size, method, params, var, limit, locale, on-error, preset \\
 % \cs{CalcDrawODE} & N5 & id!, theme, style, show, labels, label-position, locale, on-error, preset \\
@@ -85,6 +92,7 @@
 % at & int &  & Chỗ đang xét: giá trị cần tính pmf, cdf, sf; đỉnh của tam giác; hoặc điểm đặt nhãn \\
 % axis & obj<Line> &  & Trục đối xứng hoặc trục quay: một đường thẳng \\
 % between & text &  & Hai đồ thị giới hạn hình phẳng, hoặc một đồ thị và trục Ox \\
+% camera & text &  & Góc nhìn không gian: isometric, cabinet, cavalier, perspective, hoặc {góc quanh Oz, góc nâng}; số thứ ba là khoảng cách tới mắt, cho hình phối cảnh \\
 % change & text &  & Đồ thị mới viết theo f, ví dụ f(x-1)+2 \\
 % compose & text &  & Các hàm lồng nhau, hàm ngoài viết trước \\
 % count & int & 2 & Số lượng: biến cố (2 hoặc 3), hoặc số vạch, số cung của dấu \\
@@ -101,11 +109,11 @@
 % interpolation & choice &  & Cách nối các điểm: đoạn thẳng hoặc đường bậc ba trơn \\
 % inverse-of & text &  & Hàm cần lấy hàm ngược \\
 % kind & choice &  & Loại; mỗi đối tượng có danh sách riêng \\
-% label-position & text &  & Vị trí nhãn quanh điểm, như above left \\
 % \end{tabular}}\par\medskip
 %
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
 % Key & Type & Default & Meaning \\
+% label-position & text &  & Vị trí nhãn quanh điểm, như above left \\
 % labels & text &  & Nhãn các điểm: true, false, hoặc danh sách chữ \\
 % limit & int &  & Nâng giới hạn đầu vào có chủ ý (theo đối tượng) \\
 % line & obj<Line> &  & Đường thẳng cần xét \\
@@ -125,11 +133,11 @@
 % relation & choice &  & Hệ thức giữa hoành độ hai cực trị \\
 % rhs & text &  & Vế phải của phương trình, có thể chứa tham số \\
 % sample & choice &  & Chỗ lấy chiều cao của mỗi dải \\
-% show & text &  & Các phần vẽ thêm, thay cho phần mặc định của đối tượng; none thì không vẽ phần nào \\
 % \end{tabular}}\par\medskip
 %
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
 % Key & Type & Default & Meaning \\
+% show & text &  & Các phần vẽ thêm, thay cho phần mặc định của đối tượng; none thì không vẽ phần nào \\
 % side & choice &  & Phía: trong, ngoài, trái, phải \\
 % slices & int &  & Số lát cắt \\
 % slope & real &  & Hệ số góc \\
@@ -218,6 +226,12 @@
 % period & real & \cs{CalcSolveCurve} \\
 % \end{tabular}}
 %
+% \subsection*{Surface}
+% {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
+% Field & Type & Written by \\
+% points & list<point> & \cs{CalcSolveSurface} \\
+% \end{tabular}}
+%
 % \subsection*{ODE}
 % {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
 % Field & Type & Written by \\
@@ -284,9 +298,11 @@
 \file_input:n { fastfunc-trace.code.tex }
 \file_input:n { fastfunc-critical.code.tex }
 \file_input:n { fastfunc-kinds.code.tex }
+\file_input:n { fastfunc-net.code.tex }
 \file_input:n { fastfunc-function.code.tex }
 \file_input:n { fastfunc-calculus.code.tex }
 \file_input:n { fastfunc-curve.code.tex }
+\file_input:n { fastfunc-surface.code.tex }
 \file_input:n { fastfunc-ode.code.tex }
 \file_input:n { fastfunc-condition.code.tex }
 \file_input:n { fastfunc-api.code.tex }
