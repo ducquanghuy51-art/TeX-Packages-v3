@@ -1,12 +1,20 @@
+% ODE: the default steps, the method of Euler, a way back
 \input{regression-test.tex}
 \documentclass{article}
 \usepackage{fastfunc}
+\CalcSetup{ locale = en , on-error = warning }
+\newcommand{\ODE}[1]{%
+  \CalcSolveODE{id = o, #1}%
+  \TYPE{\CalcVal{o.points}}%
+  \TYPE{\CalcVal{o.final-value}; \CalcVal{o.status}}}
 \begin{document}
 \START
-\TEST{ODE stub}{
-  \CalcSolveODE{id=o1, eq={y' = y}, init-point={(0, 1)}, lower-bound=0, upper-bound=1, step-size=0.1}
-  \TYPE{\CalcVal{o1.points}}
-  \TYPE{\CalcVal{o1.final-value}}
-  \TYPE{\CalcVal{o1.status}}
+\TEST{Steps}{
+  \ODE{eq = {y' = y}, initial = {(0, 1)}, upper = 1}
+  \ODE{eq = {y' = y}, initial = {(0, 1)}, upper = 1, step-size = 1/4, method = euler}
+  \ODE{eq = {dy/dx = -k*y}, params = {k : 2}, initial = {(1, 3)}, upper = 0, step-size = 0.25}
+}
+\TEST{Errors}{
+  \ODE{eq = {y' = y}, initial = {(0, 1)}, upper = 1, step-size = -1}
 }
 \END

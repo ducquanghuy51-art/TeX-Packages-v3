@@ -35,6 +35,8 @@
 \DocInput{fastfunc-condition.dtx}
 \DocInput{fastfunc-api.dtx}
 \DocInput{fastfunc-draw.dtx}
+\DocInput{fastfunc-draw-view.dtx}
+\DocInput{fastfunc-draw-table.dtx}
 \DocInput{fastfunc-draw-function.dtx}
 \DocInput{fastfunc-draw-calculus.dtx}
 \DocInput{fastfunc-draw-curve.dtx}
@@ -58,20 +60,20 @@
 % Command & Group & Keys \\
 % \cs{CalcDefineFunction} & N2 & id!, expr, pieces, compose, function, change, inverse-of, integral-of, lower, start-value, points, interpolation, slopes, var, params, domain, at, locale, on-error, preset \\
 % \cs{CalcSolveFunction} & N3 & id!, expr, pieces, compose, function, change, inverse-of, integral-of, lower, start-value, points, interpolation, slopes, var, params, domain, at, limit, locale, on-error, preset \\
-% \cs{CalcDrawFunction} & N5 & id, expr, pieces, compose, function, change, inverse-of, integral-of, lower, start-value, points, interpolation, slopes, var, params, domain, at, theme, style, locale, on-error, preset \\
+% \cs{CalcDrawFunction} & N5 & id, expr, pieces, compose, function, change, inverse-of, integral-of, lower, start-value, points, interpolation, slopes, var, params, domain, at, view, show, tangents-at, between, lower, upper, partition, sample, labels, label-position, fill, theme, style, locale, on-error, preset \\
 % \cs{CalcDefineCalculus} & N2 & id!, op, function, at, side, params, var, domain, order, through, slope, lower, upper, between, axis, method, slices, steps, sample, goal, locale, on-error, preset \\
 % \cs{CalcSolveCalculus} & N3 & id!, op, function, at, side, params, var, domain, order, through, slope, lower, upper, between, axis, method, slices, steps, sample, goal, limit, locale, on-error, preset \\
-% \cs{CalcDrawCalculus} & N5 & id, op, function, at, side, params, var, domain, order, through, slope, lower, upper, between, axis, method, slices, steps, sample, goal, theme, style, locale, on-error, preset \\
+% \cs{CalcDrawCalculus} & N5 & id, op, function, at, side, params, var, domain, order, through, slope, lower, upper, between, axis, method, slices, steps, sample, goal, show, labels, label-position, fill, theme, style, locale, on-error, preset \\
 % \cs{CalcDefineCurve} & N2 & id!, eq, x-expr, y-expr, r-expr, domain, params, var, locale, on-error, preset \\
 % \cs{CalcSolveCurve} & N3 & id!, eq, x-expr, y-expr, r-expr, domain, params, var, limit, locale, on-error, preset \\
-% \cs{CalcDrawCurve} & N5 & id, eq, x-expr, y-expr, r-expr, domain, params, var, theme, style, locale, on-error, preset \\
-% \cs{CalcDefineODE} & N2 & id!, eq!, initial!, upper!, step-size, method, params, var, locale, on-error, preset \\
+% \cs{CalcDrawCurve} & N5 & id, eq, x-expr, y-expr, r-expr, domain, params, var, show, labels, label-position, fill, theme, style, locale, on-error, preset \\
 % \end{tabular}}\par\medskip
 %
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{4.0cm}@{}}
 % Command & Group & Keys \\
+% \cs{CalcDefineODE} & N2 & id!, eq!, initial!, upper!, step-size, method, params, var, locale, on-error, preset \\
 % \cs{CalcSolveODE} & N3 & id!, eq, initial, upper, step-size, method, params, var, limit, locale, on-error, preset \\
-% \cs{CalcDrawODE} & N5 & id!, theme, style, locale, on-error, preset \\
+% \cs{CalcDrawODE} & N5 & id!, theme, style, show, labels, label-position, locale, on-error, preset \\
 % \cs{CalcDefineCondition} & N2 & id!, kind, function, param, rhs, count, domain, trend, line, extrema-sides, relation, triangle-shape, value, params, var, locale, on-error, preset \\
 % \cs{CalcSolveCondition} & N3 & id!, kind, function, param, rhs, count, domain, trend, line, extrema-sides, relation, triangle-shape, value, params, var, limit, locale, on-error, preset \\
 % \cs{CalcDrawCondition} & N5 & id, kind, function, param, rhs, count, domain, trend, line, extrema-sides, relation, triangle-shape, value, params, var, theme, style, locale, on-error, preset \\
@@ -90,6 +92,7 @@
 % eq & list<text> &  & Danh sách phương trình tuyến tính \\
 % expr & text &  & Biểu thức đại số \\
 % extrema-sides & choice &  & Hoành độ hai cực trị so với 0 \\
+% fill & bool &  & Có tô phần trong hay không \\
 % function & text &  & Hàm số: tên một hàm đã khai, hoặc biểu thức viết thẳng \\
 % goal & choice & both & Mục tiêu tối ưu \\
 % id & id &  & Tên đối tượng \\
@@ -98,12 +101,14 @@
 % interpolation & choice &  & Cách nối các điểm: đoạn thẳng hoặc đường bậc ba trơn \\
 % inverse-of & text &  & Hàm cần lấy hàm ngược \\
 % kind & choice &  & Loại; mỗi đối tượng có danh sách riêng \\
-% limit & int &  & Nâng giới hạn đầu vào có chủ ý (theo đối tượng) \\
-% line & obj<Line> &  & Đường thẳng cần xét \\
+% label-position & text &  & Vị trí nhãn quanh điểm, như above left \\
 % \end{tabular}}\par\medskip
 %
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
 % Key & Type & Default & Meaning \\
+% labels & text &  & Nhãn các điểm: true, false, hoặc danh sách chữ \\
+% limit & int &  & Nâng giới hạn đầu vào có chủ ý (theo đối tượng) \\
+% line & obj<Line> &  & Đường thẳng cần xét \\
 % locale & choice & vi & Ngôn ngữ hiển thị và thông báo \\
 % lower & text &  & Cận dưới \\
 % method & choice &  & Phương pháp giải (theo đối tượng) \\
@@ -112,6 +117,7 @@
 % order & choice & desc & Thứ tự sắp xếp các hạng tử, hoặc bậc của đa thức Taylor \\
 % param & text &  & Tên tham số \\
 % params & text &  & Giá trị của các chữ khác biến, dạng tên: giá trị \\
+% partition & int &  & Số dải của tổng tích phân được vẽ từ lower đến upper \\
 % pieces & text &  & Các khúc của hàm, mỗi khúc là biểu thức: điều kiện \\
 % points & list<point> &  & Danh sách điểm cần kiểm tra \\
 % preset & text &  & Tên bộ thiết lập khóa đặt trước \\
@@ -119,18 +125,20 @@
 % relation & choice &  & Hệ thức giữa hoành độ hai cực trị \\
 % rhs & text &  & Vế phải của phương trình, có thể chứa tham số \\
 % sample & choice &  & Chỗ lấy chiều cao của mỗi dải \\
+% show & text &  & Các phần vẽ thêm, thay cho phần mặc định của đối tượng; none thì không vẽ phần nào \\
+% \end{tabular}}\par\medskip
+%
+% {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
+% Key & Type & Default & Meaning \\
 % side & choice &  & Phía: trong, ngoài, trái, phải \\
 % slices & int &  & Số lát cắt \\
 % slope & real &  & Hệ số góc \\
 % slopes & text &  & Hệ số góc ở điểm đầu và điểm cuối \\
 % start-value & text &  & Giá trị tại cận dưới \\
-% \end{tabular}}\par\medskip
-%
-% {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
-% Key & Type & Default & Meaning \\
 % step-size & real &  & Bước tính số cho PTVP \\
 % steps & int &  & Số bước chia \\
 % style & map<text> &  & Ghi đè kiểu theo vai trò: {vai-trò = {khóa TikZ}} \\
+% tangents-at & text &  & Các hoành độ cần vẽ tiếp tuyến \\
 % theme & text &  & Tên theme dùng khi vẽ \\
 % through & list<obj> &  & Điểm phải đi qua \\
 % trend & choice &  & Chiều biến thiên cần có \\
@@ -138,6 +146,7 @@
 % upper & text &  & Cận trên \\
 % value & real &  & Giá trị đã biết \\
 % var & text & X & Tên biến hoặc biến ngẫu nhiên \\
+% view & choice &  & Cách trình bày hàm số: đồ thị, bảng biến thiên, bảng xét dấu hoặc bảng giá trị \\
 % x-expr & expr &  & Biểu thức tọa độ x(t) \\
 % y-expr & expr &  & Biểu thức tọa độ y(t) \\
 % \end{tabular}}\par\medskip

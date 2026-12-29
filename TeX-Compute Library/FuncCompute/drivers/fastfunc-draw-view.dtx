@@ -39,10 +39,8 @@
 \seq_new:N \l_@@_view_plot_seq
 \seq_new:N \l_@@_view_shade_seq
 \bool_new:N \l_@@_view_bare_bool
-\cs_generate_variant:Nn \tl_map_inline:nn { e }
 \cs_generate_variant:Nn \tc_expr_table:nnnnN { enenN }
 \cs_generate_variant:Nn \tc_draw_curve:nnnn { nene , Vene }
-\cs_generate_variant:Nn \tc_draw_label:nnnn { neVV }
 %    \end{macrocode}
 %
 % \subsection{Keys}
@@ -83,8 +81,8 @@
 \cs_new_protected:Npn \@@_view_take:nN #1#2
   {
     \seq_clear:N #2
-    \tl_map_inline:en { \tc_object_item:n {#1} }
-      { \seq_put_right:Nn #2 {##1} }
+    \tl_set:Ne \l_@@_view_tl { \tc_object_item:n {#1} }
+    \tl_map_inline:Nn \l_@@_view_tl { \seq_put_right:Nn #2 {##1} }
   }
 %    \end{macrocode}
 %
@@ -375,11 +373,12 @@
           { ( \fp_use:N \l_@@_view_from_fp , \l_@@_view_tl ) ; }
       }
   }
+\str_const:Nn \c_@@_self_str { *self* }
 % The region of the keys |between|, |lower| and |upper|, given as texts.
 \cs_new_protected:Npn \@@_view_between:nnn #1#2#3
   {
     \@@_params_read:
-    \tl_set:Nn \l_@@_two_text_tl {#1}
+    \tl_set:Ne \l_@@_two_text_tl {#1}
     \tl_set:Nn \l_@@_lo_tl {#2}
     \tl_set:Nn \l_@@_hi_tl {#3}
     \seq_clear:N \l_@@_dom_seq
@@ -388,7 +387,7 @@
     \tl_clear:N \l_@@_two_text_tl
     \tc_object_if_ok:T { \@@_view_pairs: }
   }
-\cs_generate_variant:Nn \@@_view_between:nnn { eVV }
+\cs_generate_variant:Nn \@@_view_between:nnn { nVV }
 \cs_new_protected:Npn \@@_view_pairs:
   {
     \seq_map_inline:Nn \l_@@_pair_seq
@@ -424,7 +423,7 @@
           { \@@_view_strip:nnn {##1} { -1 } { -1 } }
       }
   }
-\cs_generate_variant:Nn \@@_view_strips:nnnn { neeV , VeeV }
+\cs_generate_variant:Nn \@@_view_strips:nnnn { VeeV }
 \cs_new_protected:Npn \@@_view_strip:nnn #1#2#3
   {
     \@@_view_height:nN { #1 + #2 } \l_@@_view_tl
@@ -462,9 +461,16 @@
     \seq_put_right:Nn \l_@@_view_pts_seq { {#1} {#2} {#3} {#4} }
     \@@_view_mark:ee { \@@_const:n {#2} } { \@@_const:n {#3} }
   }
-\cs_generate_variant:Nn \@@_view_point:nnnn { nnV , nVV }
+\cs_generate_variant:Nn \@@_view_point:nnnn { nVV , nnV }
 \cs_new_protected:Npn \@@_view_dots:
   {
+    \seq_sort:Nn \l_@@_view_pts_seq
+      {
+        \fp_compare:nNnTF
+          { \@@_const:e { \use_ii:nnnn ##1 } }
+          > { \@@_const:e { \use_ii:nnnn ##2 } }
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
     \seq_map_inline:Nn \l_@@_view_pts_seq { \@@_view_dot:nnnn ##1 }
     \tc_key_get:nN { labels } \l_@@_view_label_tl
     \str_case:VnF \l_@@_view_label_tl
@@ -475,7 +481,7 @@
   {
     \tc_draw_point:nen {#1} { ( \@@_const:n {#2} , \@@_const:n {#3} ) } { }
   }
-% The points take the names of the key |labels| one by one; with
+% The points take the names of the key |labels| from left to right; with
 % |labels=true| each one gets its two numbers.
 \cs_new_protected:Npn \@@_view_names:n #1
   {

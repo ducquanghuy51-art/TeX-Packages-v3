@@ -4,9 +4,13 @@
 %
 % \begin{documentation}
 %
-% \section{Drawing a Function}
+% \section{Drawing a function}
 %
-% \cs{CalcDrawFunction} plots a curve sketch of the function.
+% \cs{CalcDrawFunction} draws the graph, or with |view| a table. Alone, the
+% graph has its asymptotes, its roots and its extrema; |show| chooses other
+% parts. |tangents-at| adds tangents, |between| or |fill| a region from
+% |lower| to |upper|, and |partition| the strips of a sum. A periodic
+% function is drawn over two periods.
 %
 % \begin{function}{\fastfunc_function_draw:}
 %   \begin{syntax}
@@ -19,303 +23,447 @@
 %
 % \begin{implementation}
 %
-% \section{Drawing a Function}
+% \section{Drawing a function}
 %
 %    \begin{macrocode}
 %<*code>
 %<@@=fastfunc>
-\fp_new:N \l_@@_view_xa_fp
-\fp_new:N \l_@@_view_xb_fp
-\fp_new:N \l_@@_view_ya_fp
-\fp_new:N \l_@@_view_yb_fp
-\fp_new:N \l_@@_view_fa_fp
-\fp_new:N \l_@@_view_fb_fp
-\fp_new:N \l_@@_view_room_fp
-\fp_new:N \l_@@_view_gap_fp
-\fp_new:N \l_@@_view_from_fp
-\int_new:N \l_@@_view_n_int
-\tl_new:N \l_@@_view_expr_tl
-\tl_new:N \l_@@_view_text_tl
-\tl_new:N \l_@@_view_m_tl
-\tl_new:N \l_@@_view_b_tl
-\seq_new:N \l_@@_view_vals_seq
-\seq_new:N \l_@@_view_cuts_seq
-\seq_new:N \l_@@_view_xs_seq
-\seq_new:N \l_@@_view_pts_seq
-\seq_new:N \l_@@_view_lines_seq
-\cs_generate_variant:Nn \tc_expr_table:nnnnN { VnenN }
-\cs_generate_variant:Nn \tc_draw_curve:nnnn { nVne }
-%    \end{macrocode}
-%
-% \subsection{Window}
-%
-% The features are the heights that must be seen. The window also follows
-% the bulk of the curve, but not further from the features than |room|
-% times their spread, so that a steep end does not flatten the rest.
-%    \begin{macrocode}
-\cs_new_protected:Npn \@@_view_reset:
-  {
-    \fp_set:Nn \l_@@_view_fa_fp { inf }
-    \fp_set:Nn \l_@@_view_fb_fp { -inf }
-    \fp_set:Nn \l_@@_view_room_fp { 0.8 }
-    \seq_clear:N \l_@@_view_cuts_seq
-  }
-\cs_new_protected:Npn \@@_view_feature:n #1
-  {
-    \fp_set:Nn \l_@@_view_fa_fp { min( \l_@@_view_fa_fp , #1 ) }
-    \fp_set:Nn \l_@@_view_fb_fp { max( \l_@@_view_fb_fp , #1 ) }
-  }
-\cs_new_protected:Npn \@@_view_bulk:
-  {
-    \tc_expr_table:VnenN \l_@@_view_expr_tl { x }
-      { \fp_use:N \l_@@_view_xa_fp , \fp_use:N \l_@@_view_xb_fp }
-      { 61 } \l_@@_view_vals_seq
-    \seq_remove_all:Nn \l_@@_view_vals_seq { nan }
-    \seq_sort:Nn \l_@@_view_vals_seq
-      {
-        \fp_compare:nNnTF {##1} > {##2}
-          { \sort_return_swapped: } { \sort_return_same: }
-      }
-    \int_set:Nn \l_@@_view_n_int { \seq_count:N \l_@@_view_vals_seq }
-    \int_compare:nNnTF \l_@@_view_n_int > { 10 }
-      {
-        \fp_set:Nn \l_@@_view_ya_fp
-          {
-            \seq_item:Nn \l_@@_view_vals_seq
-              { \int_div_truncate:nn { \l_@@_view_n_int } { 10 } }
-          }
-        \fp_set:Nn \l_@@_view_yb_fp
-          {
-            \seq_item:Nn \l_@@_view_vals_seq
-              { - \int_div_truncate:nn { \l_@@_view_n_int } { 10 } }
-          }
-      }
-      {
-        \fp_set:Nn \l_@@_view_ya_fp { -1 }
-        \fp_set:Nn \l_@@_view_yb_fp { 1 }
-      }
-  }
-\cs_new_protected:Npn \@@_view_fit:
-  {
-    \@@_view_bulk:
-    \fp_compare:nNnF \l_@@_view_fa_fp > \l_@@_view_fb_fp
-      {
-        \fp_set:Nn \l_@@_view_gap_fp
-          { \l_@@_view_fb_fp - \l_@@_view_fa_fp }
-        \fp_compare:nNnT \l_@@_view_gap_fp > { 0 }
-          {
-            \fp_set:Nn \l_@@_view_ya_fp
-              {
-                max( \l_@@_view_ya_fp , \l_@@_view_fa_fp
-                  - \l_@@_view_room_fp * \l_@@_view_gap_fp )
-              }
-            \fp_set:Nn \l_@@_view_yb_fp
-              {
-                min( \l_@@_view_yb_fp , \l_@@_view_fb_fp
-                  + \l_@@_view_room_fp * \l_@@_view_gap_fp )
-              }
-          }
-        \fp_set:Nn \l_@@_view_ya_fp
-          { min( \l_@@_view_ya_fp , \l_@@_view_fa_fp ) }
-        \fp_set:Nn \l_@@_view_yb_fp
-          { max( \l_@@_view_yb_fp , \l_@@_view_fb_fp ) }
-      }
-    \@@_view_open:
-  }
-% Opens the drawing with a margin; the horizontal axis is kept in view
-% when it is close.
-\cs_new_protected:Npn \@@_view_margin:NN #1#2
-  {
-    \fp_set:Nn \l_@@_view_gap_fp { #2 - #1 }
-    \fp_compare:nNnT \l_@@_view_gap_fp < { 1e-6 }
-      {
-        \fp_set:Nn \l_@@_view_gap_fp { max( 1 , abs( #1 ) ) }
-        \fp_sub:Nn #1 { \l_@@_view_gap_fp }
-        \fp_add:Nn #2 { \l_@@_view_gap_fp }
-        \fp_set:Nn \l_@@_view_gap_fp { #2 - #1 }
-      }
-    \fp_compare:nNnT { #1 * ( 0.5 * \l_@@_view_gap_fp - #1 ) } > { 0 }
-      { \fp_zero:N #1 }
-    \fp_compare:nNnT { #2 * ( - 0.5 * \l_@@_view_gap_fp - #2 ) } > { 0 }
-      { \fp_zero:N #2 }
-    \fp_set:Nn \l_@@_view_gap_fp { 0.08 * ( #2 - #1 ) }
-    \fp_sub:Nn #1 { \l_@@_view_gap_fp }
-    \fp_add:Nn #2 { \l_@@_view_gap_fp }
-  }
-\cs_new_protected:Npn \@@_view_open:
-  {
-    \@@_view_margin:NN \l_@@_view_ya_fp \l_@@_view_yb_fp
-    \tc_draw_aspect:n { 0.75 }
-    \@@_view_begin:
-  }
-\cs_new_protected:Npn \@@_view_begin:
-  {
-    \tc_draw_begin:e
-      {
-        \fp_use:N \l_@@_view_xa_fp , \fp_use:N \l_@@_view_xb_fp ,
-        \fp_use:N \l_@@_view_ya_fp , \fp_use:N \l_@@_view_yb_fp
-      }
-    \tc_draw_grid:n { auto }
-    \tc_draw_axes:n { xy }
-  }
-%    \end{macrocode}
-%
-% \subsection{Curve and lines}
-%
-% The curve is cut just before and after each point of |cuts|, given from
-% left to right.
-%    \begin{macrocode}
-\cs_new_protected:Npn \@@_view_curve:
-  {
-    \fp_set_eq:NN \l_@@_view_from_fp \l_@@_view_xa_fp
-    \fp_set:Nn \l_@@_view_gap_fp
-      { ( \l_@@_view_xb_fp - \l_@@_view_xa_fp ) / 1000 }
-    \seq_map_inline:Nn \l_@@_view_cuts_seq
-      {
-        \@@_view_piece:n { ##1 - \l_@@_view_gap_fp }
-        \fp_set:Nn \l_@@_view_from_fp
-          { max( \l_@@_view_xa_fp , ##1 + \l_@@_view_gap_fp ) }
-      }
-    \@@_view_piece:n { \l_@@_view_xb_fp }
-  }
-\cs_new_protected:Npn \@@_view_piece:n #1
-  {
-    \fp_compare:nNnT
-      { min( \l_@@_view_xb_fp , #1 ) } > { \l_@@_view_from_fp }
-      {
-        \tc_draw_curve:nVne { curve } \l_@@_view_expr_tl { x }
-          {
-            \fp_use:N \l_@@_view_from_fp ,
-            \fp_eval:n { min( \l_@@_view_xb_fp , #1 ) }
-          }
-      }
-  }
-% Slope and offset of a text |y = m*x + b|.
-\cs_new_protected:Npn \@@_view_read_line:n #1
-  {
-    \tl_set:Ne \l_@@_view_text_tl { \tl_to_str:n {#1} }
-    \regex_replace_once:nnN { \A \s* y \s* = } { } \l_@@_view_text_tl
-    \tc_expr_table:VnenN \l_@@_view_text_tl { x } { 0 , 1 } { 2 }
-      \l_@@_view_vals_seq
-    \tl_set:Ne \l_@@_view_b_tl { \seq_item:Nn \l_@@_view_vals_seq { 1 } }
-    \tl_set:Ne \l_@@_view_m_tl
-      {
-        \fp_eval:n
-          { \seq_item:Nn \l_@@_view_vals_seq { 2 } - \l_@@_view_b_tl }
-      }
-  }
-\cs_generate_variant:Nn \@@_view_read_line:n { e }
-\cs_new_protected:Npn \@@_view_draw_line:n #1
-  {
-    \tc_draw_line:ne {#1}
-      { \l_@@_view_m_tl , -1 , \fp_eval:n { - ( \l_@@_view_b_tl ) } }
-  }
-%    \end{macrocode}
-%
-% \subsection{Function}
-%
-%    \begin{macrocode}
-\regex_const:Nn \c_@@_view_pair_regex
-  { \( \s* ([^,()]+) , \s* ([^,()]+) \) }
-\cs_new_protected:Npn \@@_view_read_points:n #1
-  {
-    \seq_clear:N \l_@@_view_pts_seq
-    \regex_extract_all:NnN \c_@@_view_pair_regex {#1}
-      \l_@@_view_vals_seq
-    \int_step_inline:nnnn { 1 } { 3 } { \seq_count:N \l_@@_view_vals_seq }
-      {
-        \seq_put_right:Ne \l_@@_view_pts_seq
-          {
-            { \seq_item:Nn \l_@@_view_vals_seq { ##1 + 1 } }
-            { \seq_item:Nn \l_@@_view_vals_seq { ##1 + 2 } }
-          }
-      }
-  }
-\cs_generate_variant:Nn \@@_view_read_points:n { e }
-\cs_new_protected:Npn \@@_view_mark:nn #1#2
-  {
-    \seq_put_right:Nn \l_@@_view_xs_seq {#1}
-    \@@_view_feature:n {#2}
-  }
-\cs_new_protected:Npn \@@_view_asymptote:n #1
-  {
-    \str_if_eq:eeTF { \str_range:nnn {#1} { 1 } { 1 } } { x }
-      {
-        \tl_set:Nn \l_@@_view_text_tl {#1}
-        \regex_replace_once:nnN { \A [^=]* = \s* } { }
-          \l_@@_view_text_tl
-        \seq_put_right:NV \l_@@_view_cuts_seq \l_@@_view_text_tl
-        \seq_put_right:NV \l_@@_view_xs_seq \l_@@_view_text_tl
-      }
-      {
-        \@@_view_read_line:n {#1}
-        \fp_compare:nNnT { \l_@@_view_m_tl } = { 0 }
-          { \@@_view_feature:n { \l_@@_view_b_tl } }
-        \seq_put_right:Nn \l_@@_view_lines_seq {#1}
-      }
-  }
-% Horizontal window around the marked points.
-\cs_new_protected:Npn \@@_view_span:
-  {
-    \fp_set:Nn \l_@@_view_xa_fp { inf }
-    \fp_set:Nn \l_@@_view_xb_fp { -inf }
-    \seq_map_inline:Nn \l_@@_view_xs_seq
-      {
-        \fp_set:Nn \l_@@_view_xa_fp { min( \l_@@_view_xa_fp , ##1 ) }
-        \fp_set:Nn \l_@@_view_xb_fp { max( \l_@@_view_xb_fp , ##1 ) }
-      }
-    \seq_if_empty:NT \l_@@_view_xs_seq
-      {
-        \fp_set:Nn \l_@@_view_xa_fp { -2.5 }
-        \fp_set:Nn \l_@@_view_xb_fp { 2.5 }
-      }
-    \fp_set:Nn \l_@@_view_gap_fp
-      {
-        max( 1.5 , 0.35 * ( \l_@@_view_xb_fp - \l_@@_view_xa_fp ) ,
-          \seq_if_empty:NTF \l_@@_view_cuts_seq { 2 } { 4 }
-          - ( \l_@@_view_xb_fp - \l_@@_view_xa_fp ) / 2 )
-      }
-    \fp_sub:Nn \l_@@_view_xa_fp { \l_@@_view_gap_fp }
-    \fp_add:Nn \l_@@_view_xb_fp { \l_@@_view_gap_fp }
-  }
-\cs_new_protected:Npn \@@_view_dots:
-  {
-    \seq_map_inline:Nn \l_@@_view_pts_seq { \@@_view_dot:nn ##1 }
-  }
-\cs_new_protected:Npn \@@_view_dot:nn #1#2
-  { \tc_draw_point:nnn { point } { ( #1 , #2 ) } { } }
+\seq_new:N \l_@@_gdraw_line_seq
+\tl_new:N \l_@@_gdraw_from_tl
+\tl_new:N \l_@@_gdraw_to_tl
+\tl_new:N \l_@@_gdraw_tl
+\tl_new:N \l_@@_gdraw_strip_tl
+\tl_new:N \l_@@_gdraw_side_tl
+\prop_new:N \l_@@_gdraw_end_prop
 \cs_new_protected:Npn \fastfunc_function_draw:
   {
+    \@@_quiet:
+    \tc_key_get:nN { view } \l_@@_gdraw_tl
+    \str_case:VnF \l_@@_gdraw_tl
+      {
+        { variation-table } { \@@_table_variation: }
+        { sign-table } { \@@_table_sign: }
+        { value-table } { \@@_table_value: }
+      }
+      { \@@_gdraw: }
+    \@@_loud:
+  }
+\cs_new_protected:Npn \@@_gdraw:
+  {
+    \@@_view_setup:n
+      {
+        asymptotes , roots , extrema , inflections , endpoints ,
+        projections , tangent-points , concavity
+      }
     \@@_view_reset:
-    \seq_clear:N \l_@@_view_xs_seq
-    \seq_clear:N \l_@@_view_lines_seq
-    \tl_set:Ne \l_@@_view_expr_tl { \tc_object_item:n { expr } }
-    \@@_view_read_points:e { \tc_object_item:n { extrema } }
-    \clist_map_inline:en { \tc_object_item:n { roots } }
-      { \seq_put_right:Nn \l_@@_view_pts_seq { {##1} { 0 } } }
-    \seq_map_inline:Nn \l_@@_view_pts_seq { \@@_view_mark:nn ##1 }
-    \clist_map_inline:en { \tc_object_item:n { asymptotes } }
-      { \@@_view_asymptote:n {##1} }
-    \seq_if_empty:NF \l_@@_view_cuts_seq
-      { \fp_set:Nn \l_@@_view_room_fp { 2.5 } }
-    \@@_view_span:
-    \tl_set:Ne \l_@@_view_text_tl { \tc_object_item:n { range-spec } }
-    \tl_if_blank:VF \l_@@_view_text_tl
-      {
-        \@@_range:eNN { \l_@@_view_text_tl }
-          \l_@@_view_xa_fp \l_@@_view_xb_fp
-      }
+    \seq_clear:N \l_@@_gdraw_line_seq
+    \@@_gdraw_region:
+    \@@_gdraw_load:
+    \@@_gdraw_strips:
+    \@@_gdraw_tangents:
+    \@@_gdraw_plot:
+    \@@_gdraw_points:
+    \@@_gdraw_asymptotes:
+    \@@_gdraw_span:
     \@@_view_fit:
-    \seq_map_inline:Nn \l_@@_view_cuts_seq
-      { \tc_draw_line:nn { plot.asymptote } { 1 , 0 , ##1 } }
-    \seq_map_inline:Nn \l_@@_view_lines_seq
-      {
-        \@@_view_read_line:n {##1}
-        \@@_view_draw_line:n { plot.asymptote }
-      }
+    \@@_view_shade:
+    \tl_if_empty:NF \l_@@_gdraw_strip_tl { \@@_view_outline: }
+    \@@_view_part:nT { asymptotes }
+      { \@@_view_lines:Nn \l_@@_lines_seq { plot.asymptote } }
+    \@@_view_extra:nT { projections } { \@@_gdraw_feet: }
     \@@_view_curve:
+    \@@_view_lines:Nn \l_@@_gdraw_line_seq { plot.tangent }
     \@@_view_dots:
     \tc_draw_end:
+  }
+%    \end{macrocode}
+%
+% \subsection{The object}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_gdraw_load:
+  {
+    \@@_params_read:
+    \clist_map_inline:nn
+      { tops , flex , lines , holes , jumps , roots }
+      { \exp_args:Nnc \@@_view_take:nN { _##1 } { l_@@_##1_seq } }
+    \@@_view_take:nN { _bands } \l_@@_band_seq
+    \@@_view_take:nN { _bend } \l_@@_bend_seq
+    \tl_set:Ne \l_@@_fun_var_tl { \tc_object_item:n { _var } }
+    \tl_set:Ne \l_@@_free_tl { \tc_object_item:n { _period } }
+    \tl_if_empty:NF \l_@@_free_tl { \@@_gdraw_periods: }
+  }
+% The tree of a periodic function holds everywhere: its marks of one
+% period are copied to the period before.
+\cs_new_protected:Npn \@@_gdraw_periods:
+  {
+    \@@_number_period:N \l_@@_period_tl
+    \clist_map_inline:nn { tops , flex , lines , roots }
+      { \exp_args:Nnc \@@_gdraw_copy:nN {##1} { l_@@_##1_seq } }
+    \seq_clear:N \l_@@_band_seq
+    \seq_put_right:Ne \l_@@_band_seq
+      {
+        { \exp_not:V \l_@@_free_tl } { {x}{-inf}{ } } { {x}{inf}{ } }
+        { 0 } { 0 }
+      }
+    \seq_clear:N \l_@@_holes_seq
+    \seq_clear:N \l_@@_bend_seq
+  }
+\cs_new_protected:Npn \@@_number_period:N #1
+  {
+    \tl_set:Ne #1 { \tc_object_item:n { period } }
+    \@@_number:VN #1 #1
+  }
+\cs_new_protected:Npn \@@_gdraw_copy:nN #1#2
+  {
+    \seq_set_eq:NN \l_@@_view_some_seq #2
+    \seq_map_inline:Nn \l_@@_view_some_seq
+      {
+        \seq_put_right:Ne #2
+          {
+            \str_case:nn {#1}
+              {
+                { tops } { \@@_gdraw_back:nnn ##1 }
+                { flex } { \@@_gdraw_back:nnn ##1 }
+                { lines } { \@@_gdraw_back_line:nw ##1 \q_stop }
+                { roots } { \@@_gdraw_back_root:nn ##1 }
+              }
+          }
+      }
+    \seq_remove_all:Nn #2 { }
+    \seq_remove_duplicates:N #2
+  }
+\cs_new:Npn \@@_gdraw_back:n #1
+  { \exp_args:NnV \tc_tree_sub:nn {#1} \l_@@_period_tl }
+\cs_new:Npn \@@_gdraw_back:nnn #1#2#3
+  { { \@@_gdraw_back:n {#1} } \exp_not:n { {#2} {#3} } }
+\cs_new:Npn \@@_gdraw_back_root:nn #1#2
+  {
+    { \fp_eval:n { #1 - ( \@@_const:V \l_@@_period_tl ) } }
+    { \@@_gdraw_back:n {#2} }
+  }
+\cs_new:Npn \@@_gdraw_back_line:nw #1#2 \q_stop
+  { \str_if_eq:nnT {#1} { v } { {v} { \@@_gdraw_back:n #2 } } }
+%    \end{macrocode}
+%
+% \subsection{The curve}
+%
+%    \begin{macrocode}
+% The parts of one bend share a colour with |concavity|.
+\cs_new_protected:Npn \@@_gdraw_plot:
+  {
+    \@@_view_extra:nT { concavity }
+      { \seq_map_inline:Nn \l_@@_bend_seq { \@@_gdraw_bend:nnnnnn ##1 } }
+    \seq_if_empty:NT \l_@@_view_plot_seq
+      {
+        \seq_map_inline:Nn \l_@@_band_seq
+          { \@@_view_plot:n { { curve } ##1 } }
+      }
+  }
+\cs_new_protected:Npn \@@_gdraw_bend:nnnnnn #1#2#3#4#5#6
+  {
+    \int_compare:nNnTF {#1} < { 0 }
+      { \@@_view_plot:n { { curve.secondary } {#6} {#2} {#3} {#4} {#5} } }
+      { \@@_view_plot:n { { curve } {#6} {#2} {#3} {#4} {#5} } }
+  }
+% A bounded domain is shown as a whole; a half line from its end.
+\cs_new_protected:Npn \@@_gdraw_span:
+  {
+    \seq_map_inline:Nn \l_@@_band_seq { \@@_gdraw_ends:nnnnn ##1 }
+    \@@_view_span:
+    \tl_if_empty:NTF \l_@@_free_tl
+      {
+        \tl_set:Ne \l_@@_gdraw_from_tl
+          { \@@_gdraw_side:nN { 1 } \@@_gdraw_lo:nnnnn }
+        \tl_set:Ne \l_@@_gdraw_to_tl
+          { \@@_gdraw_side:nN { -1 } \@@_gdraw_hi:nnnnn }
+      }
+      {
+        \tl_set:Ne \l_@@_gdraw_to_tl { \@@_const:V \l_@@_period_tl }
+        \tl_set:Ne \l_@@_gdraw_from_tl { \fp_eval:n { - \l_@@_gdraw_to_tl } }
+      }
+    \fp_compare:nNnTF
+      { abs( \l_@@_gdraw_from_tl ) + abs( \l_@@_gdraw_to_tl ) } < { inf }
+      {
+        \fp_set:Nn \l_@@_view_xa_fp { \l_@@_gdraw_from_tl }
+        \fp_set:Nn \l_@@_view_xb_fp { \l_@@_gdraw_to_tl }
+        \fp_set:Nn \l_@@_view_gap_fp
+          { 0.06 * ( \l_@@_view_xb_fp - \l_@@_view_xa_fp ) }
+      }
+      {
+        \fp_set:Nn \l_@@_view_gap_fp
+          { 0.15 * ( \l_@@_view_xb_fp - \l_@@_view_xa_fp ) }
+      }
+    \fp_set:Nn \l_@@_view_xa_fp
+      { max( \l_@@_view_xa_fp , \l_@@_gdraw_from_tl - \l_@@_view_gap_fp ) }
+    \fp_set:Nn \l_@@_view_xb_fp
+      { min( \l_@@_view_xb_fp , \l_@@_gdraw_to_tl + \l_@@_view_gap_fp ) }
+    \fp_compare:nNnT
+      { abs( \l_@@_gdraw_from_tl ) + abs( \l_@@_gdraw_to_tl ) } < { inf }
+      {
+        \fp_set:Nn \l_@@_view_xa_fp { \l_@@_gdraw_from_tl - \l_@@_view_gap_fp }
+        \fp_set:Nn \l_@@_view_xb_fp { \l_@@_gdraw_to_tl + \l_@@_view_gap_fp }
+      }
+  }
+\cs_new:Npn \@@_gdraw_side:nN #1#2
+  {
+    \@@_const:e
+      { \exp_last_unbraced:Ne #2 { \seq_item:Nn \l_@@_band_seq {#1} } }
+  }
+\cs_new:Npn \@@_gdraw_lo:nnnnn #1#2#3#4#5 { \exp_not:n {#2} }
+\cs_new:Npn \@@_gdraw_hi:nnnnn #1#2#3#4#5 { \exp_not:n {#3} }
+\cs_new_protected:Npn \@@_gdraw_ends:nnnnn #1#2#3#4#5
+  {
+    \clist_map_inline:nn { {#2} , {#3} }
+      {
+        \@@_if_finite:eT { \@@_const:n {##1} }
+          { \seq_put_right:Ne \l_@@_view_xs_seq { \@@_const:n {##1} } }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Regions and strips}
+%
+%    \begin{macrocode}
+% Read before the object, because the pairs of graphs use the same
+% variables.
+\cs_new_protected:Npn \@@_gdraw_region:
+  {
+    \@@_view_key:nN { partition } \l_@@_gdraw_strip_tl
+    \@@_view_key:nN { between } \l_@@_view_text_tl
+    \@@_view_key:nN { lower } \l_@@_gdraw_from_tl
+    \@@_view_key:nN { upper } \l_@@_gdraw_to_tl
+    \tl_if_empty:NTF \l_@@_view_text_tl
+      {
+        \tc_key_get:nN { fill } \l_@@_gdraw_tl
+        \str_if_eq:VnT \l_@@_gdraw_tl { true }
+          {
+            \@@_view_between:nVV { \c_@@_self_str }
+              \l_@@_gdraw_from_tl \l_@@_gdraw_to_tl
+          }
+      }
+      {
+        \@@_view_between:nVV { \c_@@_self_str , \l_@@_view_text_tl }
+          \l_@@_gdraw_from_tl \l_@@_gdraw_to_tl
+      }
+  }
+\cs_new_protected:Npn \@@_gdraw_strips:
+  {
+    \tl_if_empty:NF \l_@@_gdraw_strip_tl
+      {
+        \tl_if_empty:NT \l_@@_gdraw_from_tl
+          { \tc_object_fail:nn { missing-key } { lower } }
+        \tl_if_empty:NT \l_@@_gdraw_to_tl
+          { \tc_object_fail:nn { missing-key } { upper } }
+        \tc_object_if_ok:T
+          {
+            \@@_number:VN \l_@@_gdraw_from_tl \l_@@_lo_tl
+            \@@_number:VN \l_@@_gdraw_to_tl \l_@@_hi_tl
+            \tc_key_get:nN { sample } \l_@@_gdraw_tl
+            \@@_view_strips:VeeV \l_@@_gdraw_strip_tl
+              { \@@_const:V \l_@@_lo_tl } { \@@_const:V \l_@@_hi_tl }
+              \l_@@_gdraw_tl
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Tangents}
+%
+%    \begin{macrocode}
+% A tangent stays visible over one unit on each side.
+\cs_new_protected:Npn \@@_gdraw_tangents:
+  {
+    \@@_view_key:nN { tangents-at } \l_@@_gdraw_tl
+    \@@_split:VN \l_@@_gdraw_tl \l_@@_view_some_seq
+    \seq_map_inline:Nn \l_@@_view_some_seq { \@@_gdraw_tangent:n {##1} }
+  }
+\cs_new_protected:Npn \@@_gdraw_tangent:n #1
+  {
+    \@@_number:nN {#1} \l_@@_ca_x_tl
+    \tl_if_empty:NF \l_@@_ca_x_tl
+      {
+        \@@_ca_slope:Vn \l_@@_ca_x_tl { 1 }
+        \tl_if_empty:NTF \l_@@_ca_m_tl
+          { \@@_bad:nn {#1} { smooth } }
+          {
+            \fp_set:Nn \l_@@_view_from_fp { \@@_const:V \l_@@_ca_y_tl }
+            \fp_set:Nn \l_@@_view_to_fp { \@@_const:V \l_@@_ca_m_tl }
+            \@@_gdraw_tangent:
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_gdraw_tangent:
+  {
+    \seq_put_right:Ne \l_@@_gdraw_line_seq
+      {
+        {l} { \exp_not:V \l_@@_ca_m_tl }
+        {
+          {x}
+          {
+            \fp_eval:n
+              {
+                \l_@@_view_from_fp - \l_@@_view_to_fp
+                * ( \@@_const:V \l_@@_ca_x_tl )
+              }
+          }
+          { }
+        }
+      }
+    \@@_view_mark:ee { \@@_const:V \l_@@_ca_x_tl }
+      { \fp_eval:n { \l_@@_view_from_fp + \l_@@_view_to_fp } }
+    \@@_view_mark:ee { \@@_const:V \l_@@_ca_x_tl }
+      { \fp_eval:n { \l_@@_view_from_fp - \l_@@_view_to_fp } }
+    \seq_if_empty:NTF \l_@@_view_part_seq
+      { \use:n } { \@@_view_extra:nT { tangent-points } }
+      {
+        \@@_view_point:nVVn { point } \l_@@_ca_x_tl \l_@@_ca_y_tl
+          { above~left }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Points}
+%
+%    \begin{macrocode}
+% The extrema and the roots shape the window, shown or not.
+\cs_new_protected:Npn \@@_gdraw_points:
+  {
+    \seq_map_inline:Nn \l_@@_tops_seq { \@@_gdraw_top:nnn ##1 }
+    \seq_map_inline:Nn \l_@@_roots_seq { \@@_gdraw_root:nn ##1 }
+    \@@_view_extra:nT { inflections }
+      { \seq_map_inline:Nn \l_@@_flex_seq { \@@_gdraw_flex:nnn ##1 } }
+    \bool_lazy_and:nnTF
+      { \seq_if_empty_p:N \l_@@_view_part_seq }
+      {
+        \seq_if_empty_p:N \l_@@_holes_seq
+        && \seq_if_empty_p:N \l_@@_jumps_seq
+      }
+      { } { \@@_view_part:nT { endpoints } { \@@_gdraw_endpoints: } }
+  }
+\cs_new_protected:Npn \@@_gdraw_top:nnn #1#2#3
+  {
+    \@@_view_mark:ee { \@@_const:n {#1} } { \@@_const:n {#2} }
+    \@@_view_part:nT { extrema }
+      {
+        \int_compare:nNnTF {#3} > { 0 }
+          { \@@_view_point:nnnn { point } {#1} {#2} { above } }
+          { \@@_view_point:nnnn { point } {#1} {#2} { below } }
+      }
+  }
+\cs_new_protected:Npn \@@_gdraw_root:nn #1#2
+  {
+    \@@_view_mark:ee { \@@_const:n {#2} } { 0 }
+    \@@_view_part:nT { roots }
+      { \@@_view_point:nnnn { point } {#2} { {n}{0}{1} } { above~right } }
+  }
+\cs_new_protected:Npn \@@_gdraw_flex:nnn #1#2#3
+  { \@@_view_point:nnnn { point } {#1} {#2} { above~right } }
+% An end that belongs to the curve is full, another one is hollow. Where
+% two parts meet without a gap there is no mark.
+\cs_new_protected:Npn \@@_gdraw_endpoints:
+  {
+    \prop_clear:N \l_@@_gdraw_end_prop
+    \seq_map_inline:Nn \l_@@_band_seq { \@@_gdraw_endpoints:nnnnn ##1 }
+    \prop_map_inline:Nn \l_@@_gdraw_end_prop { \@@_gdraw_endpoint:nnn ##2 }
+  }
+\cs_new_protected:Npn \@@_gdraw_endpoints:nnnnn #1#2#3#4#5
+  {
+    \@@_gdraw_end:nnnn {#1} {#2} { 1 } {#4}
+    \@@_gdraw_end:nnnn {#1} {#3} { -1 } {#5}
+  }
+\cs_new_protected:Npn \@@_gdraw_end:nnnn #1#2#3#4
+  {
+    \@@_if_finite:eT { \@@_const:n {#2} }
+      {
+        \str_if_eq:nnTF {#4} { 1 }
+          { \@@_put_in:nnN {#1} {#2} \l_@@_gdraw_tl }
+          { \@@_limit:nnnN {#1} {#2} {#3} \l_@@_gdraw_tl }
+        \tl_if_empty:NF \l_@@_gdraw_tl
+          {
+            \@@_if_finite:eT { \@@_const:V \l_@@_gdraw_tl }
+              { \@@_gdraw_end:nn {#2} {#4} }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_gdraw_end:nn #1#2
+  {
+    \tl_set:Ne \l_@@_gdraw_side_tl
+      {
+        \fp_eval:n { round( \@@_const:n {#1} , 6 ) } ;
+        \fp_eval:n { round( \@@_const:V \l_@@_gdraw_tl , 6 ) }
+      }
+    \prop_get:NVNTF \l_@@_gdraw_end_prop \l_@@_gdraw_side_tl
+      \l_@@_view_role_tl
+      {
+        \str_if_eq:eeF { \tl_item:Nn \l_@@_view_role_tl { 1 } } {#2}
+          { \@@_gdraw_end:n { none } }
+      }
+      { \@@_gdraw_end:nnn {#2} {#1} { \l_@@_gdraw_tl } }
+  }
+\cs_new_protected:Npn \@@_gdraw_end:n #1
+  {
+    \prop_put:NVn \l_@@_gdraw_end_prop \l_@@_gdraw_side_tl
+      { {#1} { } { } }
+  }
+\cs_new_protected:Npn \@@_gdraw_end:nnn #1#2#3
+  {
+    \prop_put:NVe \l_@@_gdraw_end_prop \l_@@_gdraw_side_tl
+      { {#1} { \exp_not:n {#2} } { \exp_not:V #3 } }
+  }
+\cs_new_protected:Npn \@@_gdraw_endpoint:nnn #1#2#3
+  {
+    \str_case:nn {#1}
+      {
+        { 1 } { \@@_view_point:nnnn { point } {#2} {#3} { above } }
+        { 0 } { \@@_view_point:nnnn { vertex } {#2} {#3} { above } }
+      }
+  }
+% The way from each point to the two axes.
+\cs_new_protected:Npn \@@_gdraw_feet:
+  { \seq_map_inline:Nn \l_@@_view_pts_seq { \@@_gdraw_foot:nnnn ##1 } }
+\cs_new_protected:Npn \@@_gdraw_foot:nnnn #1#2#3#4
+  { \@@_gdraw_foot:ee { \@@_const:n {#2} } { \@@_const:n {#3} } }
+\cs_new_protected:Npn \@@_gdraw_foot:nn #1#2
+  {
+    \fp_compare:nNnF { #1 * (#2) } = { 0 }
+      {
+        \tc_draw_path:nn { plot.asymptote }
+          { ( #1 , 0 ) ; ( #1 , #2 ) ; ( 0 , #2 ) }
+      }
+  }
+\cs_generate_variant:Nn \@@_gdraw_foot:nn { ee }
+%    \end{macrocode}
+%
+% \subsection{Asymptotes}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_gdraw_asymptotes:
+  {
+    \seq_map_inline:Nn \l_@@_lines_seq { \@@_gdraw_asymptote:nw ##1 \q_stop }
+    \seq_if_empty:NF \l_@@_view_cuts_seq
+      {
+        \fp_set:Nn \l_@@_view_room_fp { 2.5 }
+        \seq_sort:Nn \l_@@_view_cuts_seq
+          {
+            \fp_compare:nNnTF {##1} > {##2}
+              { \sort_return_swapped: } { \sort_return_same: }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_gdraw_asymptote:nw #1#2 \q_stop
+  {
+    \str_if_eq:nnTF {#1} { v }
+      {
+        \seq_put_right:Ne \l_@@_view_xs_seq { \@@_const:n #2 }
+        \seq_put_right:Ne \l_@@_view_cuts_seq { \@@_const:n #2 }
+      }
+      { \@@_gdraw_level:nn #2 }
+  }
+\cs_new_protected:Npn \@@_gdraw_level:nn #1#2
+  {
+    \fp_compare:nNnT { \@@_const:n {#1} } = { 0 }
+      { \@@_view_feature:e { \@@_const:n {#2} } }
   }
 %</code>
 %    \end{macrocode}

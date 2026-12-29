@@ -1,0 +1,456 @@
+% \iffalse meta-comment
+% Part of fastfunc. Typeset through fastfunc.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Tables of a function}
+%
+% The table of variations, of signs or of values. One unit is one
+% centimetre: the first column has the names, then the places of $x$ stand
+% two units apart. Each cell of the study goes from one place to the next;
+% between two cells with a gap the table is shaded.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Tables of a function}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastfunc>
+\seq_new:N \l_@@_tab_cell_seq
+\seq_new:N \l_@@_tab_place_seq
+\seq_new:N \l_@@_tab_run_seq
+\int_new:N \l_@@_tab_int
+\int_new:N \l_@@_tab_sign_int
+\fp_new:N \l_@@_tab_low_fp
+\tl_new:N \l_@@_tab_tl
+\tl_new:N \l_@@_tab_name_tl
+\tl_new:N \l_@@_tab_a_tl
+\tl_new:N \l_@@_tab_b_tl
+\tl_new:N \l_@@_tab_end_tl
+\tl_new:N \l_@@_tab_tree_tl
+\bool_new:N \l_@@_tab_slope_bool
+\bool_new:N \l_@@_tab_defined_bool
+%    \end{macrocode}
+%
+% \subsection{Frame}
+%
+%    \begin{macrocode}
+% The frame for |#1| places with rows down to |#2|.
+\cs_new_protected:Npn \@@_tab_open:nn #1#2
+  {
+    \fp_set:Nn \l_@@_tab_low_fp {#2}
+    \fp_set:Nn \l_@@_view_xb_fp { \@@_tab_x:n {#1} + 0.9 }
+    \tc_draw_width:n { \fp_use:N \l_@@_view_xb_fp + 0.1 }
+    \tc_draw_begin:e
+      {
+        -0.05 , \fp_eval:n { \l_@@_view_xb_fp + 0.05 } ,
+        \fp_eval:n { #2 - 0.05 } , 0.05
+      }
+  }
+\cs_new:Npn \@@_tab_x:n #1 { ( 0.5 + 2 * ( #1 ) ) }
+% The lines come after the shades, so they stay clean.
+\cs_new_protected:Npn \@@_tab_rules:n #1
+  {
+    \tc_draw_path:ne { line }
+      {
+        ( 0 , 0 ) ; ( \fp_use:N \l_@@_view_xb_fp , 0 ) ;
+        ( \fp_use:N \l_@@_view_xb_fp , \fp_use:N \l_@@_tab_low_fp ) ;
+        ( 0 , \fp_use:N \l_@@_tab_low_fp ) ; ( 0 , 0 )
+      }
+    \tc_draw_segment:nne { line } { ( 1.5 , 0 ) }
+      { ( 1.5 , \fp_use:N \l_@@_tab_low_fp ) }
+    \clist_map_inline:nn {#1}
+      {
+        \tc_draw_segment:nne { line } { ( 0 , ##1 ) }
+          { ( \fp_use:N \l_@@_view_xb_fp , ##1 ) }
+      }
+  }
+\cs_new_protected:Npn \@@_tab_text:nnn #1#2#3
+  {
+    \tc_draw_label:neee { label }
+      { ( \fp_eval:n {#1} , \fp_eval:n {#2} ) } { anchor=center } { $ #3 $ }
+  }
+% The name of the function in the first column.
+\cs_new_protected:Npn \@@_tab_names:
+  {
+    \tl_set:Ne \l_@@_fun_var_tl { \tc_object_item:n { _var } }
+    \tl_if_empty:NT \l_@@_fun_var_tl { \tl_set:Nn \l_@@_fun_var_tl { x } }
+    \tl_set:Ne \l_@@_tab_name_tl { \tc_object_id: }
+    \regex_match:nVF { \A [A-Za-z] \Z } \l_@@_tab_name_tl
+      { \tl_set:Nn \l_@@_tab_name_tl { f } }
+  }
+\cs_new_protected:Npn \@@_tab_name:nn #1#2
+  {
+    \@@_tab_text:nnn { 0.75 } {#1}
+      { \l_@@_tab_name_tl #2 ( \l_@@_fun_var_tl ) }
+  }
+%    \end{macrocode}
+%
+% \subsection{Cells}
+%
+%    \begin{macrocode}
+% Gives each cell its first and its last place, and whether it goes on
+% from the cell before.
+\cs_new_protected:Npn \@@_tab_read:n #1
+  {
+    \@@_params_read:
+    \@@_view_take:nN {#1} \l_@@_slope_seq
+    \@@_view_take:nN { _bands } \l_@@_band_seq
+    \tl_clear:N \l_@@_free_tl
+    \@@_tab_names:
+    \seq_clear:N \l_@@_tab_cell_seq
+    \seq_clear:N \l_@@_tab_place_seq
+    \int_zero:N \l_@@_tab_int
+    \tl_clear:N \l_@@_tab_end_tl
+    \seq_map_inline:Nn \l_@@_slope_seq { \@@_tab_read:nnnnnn ##1 }
+  }
+\cs_new_protected:Npn \@@_tab_read:nnnnnn #1#2#3#4#5#6
+  {
+    \str_if_eq:VnTF \l_@@_tab_end_tl {#2}
+      { \tl_set:Nn \l_@@_tab_tl { 1 } }
+      {
+        \tl_set:Nn \l_@@_tab_tl { 0 }
+        \@@_tab_place:n {#2}
+      }
+    \@@_tab_place:n {#3}
+    \tl_set:Nn \l_@@_tab_end_tl {#3}
+    \seq_put_right:Ne \l_@@_tab_cell_seq
+      {
+        { \int_eval:n { \l_@@_tab_int - 1 } } { \l_@@_tab_tl }
+        \exp_not:n { {#1} { {#2} {#3} {#4} {#5} } {#6} }
+      }
+  }
+\cs_new_protected:Npn \@@_tab_place:n #1
+  {
+    \int_incr:N \l_@@_tab_int
+    \seq_put_right:Nn \l_@@_tab_place_seq {#1}
+  }
+\cs_new_protected:Npn \@@_tab_places:n #1
+  {
+    \@@_tab_text:nnn { 0.75 } {#1} { \l_@@_fun_var_tl }
+    \seq_map_indexed_inline:Nn \l_@@_tab_place_seq
+      { \@@_tab_text:nnn { \@@_tab_x:n {##1} } {#1} { \@@_view_math:n {##2} } }
+  }
+% Two bars, or one where the function has a value.
+\cs_new_protected:Npn \@@_tab_bars:nnn #1#2#3
+  {
+    \clist_map_inline:nn { -0.04 , 0.04 }
+      { \@@_tab_bar:nnnn {#1} {##1} {#2} {#3} }
+  }
+\cs_new_protected:Npn \@@_tab_bar:nnnn #1#2#3#4
+  {
+    \tc_draw_segment:nee { line }
+      { ( \fp_eval:n { \@@_tab_x:n {#1} + #2 } , #3 ) }
+      { ( \fp_eval:n { \@@_tab_x:n {#1} + #2 } , #4 ) }
+  }
+% The parts outside the domain.
+\cs_new_protected:Npn \@@_tab_gaps:n #1
+  {
+    \seq_map_inline:Nn \l_@@_tab_cell_seq { \@@_tab_gap:nnnnnn {#1} ##1 }
+  }
+\cs_new_protected:Npn \@@_tab_gap:nnnnnn #1#2#3#4#5#6
+  {
+    \bool_lazy_and:nnT
+      { \int_compare_p:nNn {#2} > { 1 } } { \str_if_eq_p:nn {#3} { 0 } }
+      {
+        \tc_draw_polygon:ne { area }
+          {
+            ( \fp_eval:n { \@@_tab_x:n { #2 - 1 } } , #1 ) ;
+            ( \fp_eval:n { \@@_tab_x:n {#2} } , #1 ) ;
+            ( \fp_eval:n { \@@_tab_x:n {#2} } , \fp_use:N \l_@@_tab_low_fp ) ;
+            ( \fp_eval:n { \@@_tab_x:n { #2 - 1 } } ,
+              \fp_use:N \l_@@_tab_low_fp )
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Signs}
+%
+%    \begin{macrocode}
+% The row of signs between the heights |#1| and |#2|, of the function or
+% of its slope.
+\cs_new_protected:Npn \@@_tab_signs:nn #1#2
+  {
+    \tl_clear:N \l_@@_tab_b_tl
+    \seq_map_inline:Nn \l_@@_tab_cell_seq { \@@_tab_sign:nnnnnnn {#1} {#2} ##1 }
+  }
+\cs_new_protected:Npn \@@_tab_sign:nnnnnnn #1#2#3#4#5#6#7
+  {
+    \@@_tab_text:nnn { \@@_tab_x:n { #3 + 0.5 } } { ( #1 + #2 ) / 2 }
+      { \int_case:nnF {#5} { { 1 } { + } { -1 } { - } } { 0 } }
+    \tl_set:Nn \l_@@_tab_tree_tl {#7}
+    \bool_if:NT \l_@@_tab_slope_bool
+      { \tl_set:Ne \l_@@_tab_tree_tl { \tc_tree_diff:nn {#7} { x } } }
+    \@@_tab_sign_ends:nnnn #6
+    \str_if_eq:nnTF {#4} { 1 }
+      { \@@_tab_sign_join:nnn {#3} {#1} {#2} }
+      { \@@_tab_sign_end:Nnnnn \l_@@_tab_a_tl {#3} {#1} {#2} {#6} }
+    \tl_set_eq:NN \l_@@_tab_b_tl \l_@@_tab_end_tl
+    \int_compare:nNnT { #3 + 1 } = \l_@@_tab_int
+      { \@@_tab_sign_last:nnnn { #3 + 1 } {#1} {#2} {#6} }
+  }
+\cs_generate_variant:Nn \@@_limit:nnnN { V }
+\cs_new_protected:Npn \@@_tab_sign_ends:nnnn #1#2#3#4
+  {
+    \@@_limit:VnnN \l_@@_tab_tree_tl {#1} { 1 } \l_@@_tab_a_tl
+    \@@_limit:VnnN \l_@@_tab_tree_tl {#2} { -1 } \l_@@_tab_end_tl
+    \str_if_eq:nnTF {#3} { 1 } { \bool_set_true:N } { \bool_set_false:N }
+      \l_@@_tab_defined_bool
+  }
+% Where two cells meet: a zero on both sides, or bars.
+\cs_new_protected:Npn \@@_tab_sign_join:nnn #1#2#3
+  {
+    \@@_tab_if_zero:NTF \l_@@_tab_a_tl
+      {
+        \@@_tab_if_zero:NTF \l_@@_tab_b_tl
+          { \@@_tab_zero:nnn {#1} {#2} {#3} }
+          { \@@_tab_bars:nnn {#1} {#2} {#3} }
+      }
+      {
+        \@@_if_same:VVF \l_@@_tab_a_tl \l_@@_tab_b_tl
+          { \@@_tab_bars:nnn {#1} {#2} {#3} }
+      }
+  }
+\cs_new_protected:Npn \@@_tab_zero:nnn #1#2#3
+  { \@@_tab_text:nnn { \@@_tab_x:n {#1} } { ( #2 + #3 ) / 2 } { 0 } }
+\prg_new_protected_conditional:Npnn \@@_tab_if_zero:N #1 { TF }
+  {
+    \tl_if_empty:NTF #1 { \prg_return_false: }
+      {
+        \fp_compare:nNnTF { abs( \@@_const:V #1 ) } < { 1e-9 }
+          { \prg_return_true: } { \prg_return_false: }
+      }
+  }
+% The first or the last place of a part. The function may be zero there;
+% an end that does not belong to the domain has bars.
+\cs_new_protected:Npn \@@_tab_sign_end:Nnnnn #1#2#3#4#5
+  {
+    \@@_if_finite:eT { \@@_const:e { \use_i:nnnn #5 } }
+      { \@@_tab_sign_edge:Nennn #1 { \use_iii:nnnn #5 } {#2} {#3} {#4} }
+  }
+\cs_new_protected:Npn \@@_tab_sign_last:nnnn #1#2#3#4
+  {
+    \@@_if_finite:eT { \@@_const:e { \use_ii:nnnn #4 } }
+      {
+        \@@_tab_sign_edge:Nennn \l_@@_tab_end_tl { \use_iv:nnnn #4 }
+          {#1} {#2} {#3}
+      }
+  }
+\cs_new_protected:Npn \@@_tab_sign_edge:Nnnnn #1#2#3#4#5
+  {
+    \str_if_eq:nnTF {#2} { 0 }
+      { \@@_tab_bars:nnn {#3} {#4} {#5} }
+      { \@@_tab_if_zero:NTF #1 { \@@_tab_zero:nnn {#3} {#4} {#5} } { } }
+  }
+\cs_generate_variant:Nn \@@_tab_sign_edge:Nnnnn { Ne }
+\cs_new_protected:Npn \@@_table_sign:
+  {
+    \@@_tab_read:n { _signs }
+    \bool_set_false:N \l_@@_tab_slope_bool
+    \group_begin:
+      \@@_tab_open:nn { \l_@@_tab_int } { -1.6 }
+      \@@_tab_gaps:n { -0.8 }
+      \@@_tab_rules:n { -0.8 }
+      \@@_tab_places:n { -0.4 }
+      \@@_tab_name:nn { -1.2 } { }
+      \@@_tab_signs:nn { -0.8 } { -1.6 }
+      \tc_draw_end:
+    \group_end:
+  }
+%    \end{macrocode}
+%
+% \subsection{Variations}
+%
+%    \begin{macrocode}
+% A run is a chain of cells with the same sign and no break; it has one
+% arrow. It keeps its two places, the sign, the two values, and how it
+% starts and stops: |e| for a plain value, |b| for a value beside two
+% bars, |j| beside one bar, |c| when the run before has the value and |l|
+% when the next one draws the bars.
+\tl_new:N \l_@@_run_from_tl
+\tl_new:N \l_@@_run_sign_tl
+\tl_new:N \l_@@_run_value_tl
+\tl_new:N \l_@@_run_kind_tl
+\tl_new:N \l_@@_run_stop_tl
+\cs_new_protected:Npn \@@_table_variation:
+  {
+    \@@_tab_read:n { _slope }
+    \@@_tab_runs:
+    \bool_set_true:N \l_@@_tab_slope_bool
+    \group_begin:
+      \@@_tab_open:nn { \l_@@_tab_int } { -3.8 }
+      \@@_tab_gaps:n { -0.8 }
+      \@@_tab_rules:n { -0.8 , -1.6 }
+      \@@_tab_places:n { -0.4 }
+      \@@_tab_name:nn { -1.2 } { ' }
+      \@@_tab_name:nn { -2.7 } { }
+      \@@_tab_signs:nn { -0.8 } { -1.6 }
+      \seq_map_inline:Nn \l_@@_tab_run_seq { \@@_tab_run:nnnnnnn ##1 }
+      \tc_draw_end:
+    \group_end:
+  }
+\cs_new_protected:Npn \@@_tab_runs:
+  {
+    \seq_clear:N \l_@@_tab_run_seq
+    \tl_clear:N \l_@@_tab_b_tl
+    \tl_clear:N \l_@@_run_from_tl
+    \tl_clear:N \l_@@_run_stop_tl
+    \seq_map_inline:Nn \l_@@_tab_cell_seq { \@@_tab_runs:nnnnn ##1 }
+    \@@_tab_run_close:nV { \l_@@_tab_int } \l_@@_run_stop_tl
+  }
+\cs_new_protected:Npn \@@_tab_runs:nnnnn #1#2#3#4#5
+  {
+    \tl_set:Nn \l_@@_tab_tree_tl {#5}
+    \@@_tab_sign_ends:nnnn #4
+    \str_if_eq:nnTF {#2} { 1 }
+      { \@@_tab_run_join:nne {#1} {#3} { \use_i:nnnn #4 } }
+      {
+        \@@_tab_run_close:nV { #1 - 1 } \l_@@_run_stop_tl
+        \@@_tab_run_open:nne {#1} {#3}
+          { \@@_tab_edge:nn { \use_i:nnnn #4 } { \use_iii:nnnn #4 } }
+      }
+    \tl_set_eq:NN \l_@@_tab_b_tl \l_@@_tab_end_tl
+    \tl_set:Ne \l_@@_run_stop_tl
+      { \@@_tab_edge:nn { \use_ii:nnnn #4 } { \use_iv:nnnn #4 } }
+  }
+\cs_new:Npn \@@_tab_edge:nn #1#2
+  {
+    \@@_if_finite:eTF { \@@_const:e {#1} }
+      { \str_if_eq:eeTF {#2} { 1 } { e } { b } } { e }
+  }
+\cs_new_protected:Npn \@@_tab_run_open:nnn #1#2#3
+  {
+    \tl_set:Ne \l_@@_run_from_tl { \int_eval:n {#1} }
+    \tl_set:Nn \l_@@_run_sign_tl {#2}
+    \tl_set_eq:NN \l_@@_run_value_tl \l_@@_tab_a_tl
+    \tl_set:Nn \l_@@_run_kind_tl {#3}
+  }
+\cs_generate_variant:Nn \@@_tab_run_open:nnn { nne }
+\cs_new_protected:Npn \@@_tab_run_close:nn #1#2
+  {
+    \tl_if_empty:NF \l_@@_run_from_tl
+      {
+        \seq_put_right:Ne \l_@@_tab_run_seq
+          {
+            { \l_@@_run_from_tl } { \int_eval:n {#1} }
+            { \l_@@_run_sign_tl }
+            { \exp_not:V \l_@@_run_value_tl } { \exp_not:V \l_@@_tab_b_tl }
+            { \l_@@_run_kind_tl } {#2}
+          }
+      }
+  }
+\cs_generate_variant:Nn \@@_tab_run_close:nn { nV }
+% Two cells with a common place |#3|: is the function continuous there?
+\cs_new_protected:Npn \@@_tab_run_join:nnn #1#2#3
+  {
+    \@@_value:nN {#3} \l_@@_tab_tl
+    \tl_if_empty:NTF \l_@@_tab_tl
+      {
+        \@@_tab_run_close:nn {#1} { l }
+        \@@_tab_run_open:nnn {#1} {#2} { b }
+      }
+      {
+        \@@_if_same:VVTF \l_@@_tab_a_tl \l_@@_tab_b_tl
+          {
+            \str_if_eq:VnF \l_@@_run_sign_tl {#2}
+              {
+                \@@_tab_run_close:nn {#1} { e }
+                \@@_tab_run_open:nnn {#1} {#2} { c }
+              }
+          }
+          {
+            \@@_tab_run_close:nn {#1} { l }
+            \@@_tab_run_open:nnn {#1} {#2} { j }
+          }
+      }
+  }
+\cs_generate_variant:Nn \@@_tab_run_join:nnn { nne }
+% Draws one run; a rising one goes from the lower to the upper line.
+\cs_new_protected:Npn \@@_tab_run:nnnnnnn #1#2#3#4#5#6#7
+  {
+    \str_case:nn {#6}
+      {
+        { b } { \@@_tab_bars:nnn {#1} { -1.6 } { -3.8 } }
+        { j } { \@@_tab_bar:nnnn {#1} { 0 } { -1.6 } { -3.8 } }
+      }
+    \str_if_eq:nnT {#7} { b } { \@@_tab_bars:nnn {#2} { -1.6 } { -3.8 } }
+    \str_if_eq:nnF {#6} { c }
+      { \@@_tab_value:nnnnn {#1} { -2.7 - 0.75 * (#3) } {#4} {#6} { 1 } }
+    \@@_tab_value:nnnnn {#2} { -2.7 + 0.75 * (#3) } {#5} {#7} { -1 }
+    \tc_draw_segment:nee { vector }
+      {
+        ( \fp_eval:n { \@@_tab_x:n {#1} + \@@_tab_space:n {#6} } ,
+          \fp_eval:n { -2.7 - 0.65 * (#3) } )
+      }
+      {
+        ( \fp_eval:n { \@@_tab_x:n {#2} - \@@_tab_space:n {#7} } ,
+          \fp_eval:n { -2.7 + 0.65 * (#3) } )
+      }
+  }
+\cs_new:Npn \@@_tab_space:n #1
+  {
+    \str_case:nnF {#1} { { e } { 0.45 } { c } { 0.45 } } { 0.75 }
+  }
+\cs_new_protected:Npn \@@_tab_value:nnnnn #1#2#3#4#5
+  {
+    \tl_if_empty:nF {#3}
+      {
+        \str_if_eq:nnTF {#4} { e }
+          {
+            \@@_tab_text:nnn { \@@_tab_x:n {#1} } {#2}
+              { \@@_view_math:n {#3} }
+          }
+          {
+            \tc_draw_label:neee { label }
+              {
+                ( \fp_eval:n { \@@_tab_x:n {#1} + 0.06 * (#5) } ,
+                  \fp_eval:n {#2} )
+              }
+              { anchor = \int_compare:nNnTF {#5} > { 0 } { west } { east } }
+              { $ \@@_view_math:n {#3} $ }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Values}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_table_value:
+  {
+    \@@_params_read:
+    \@@_tab_names:
+    \@@_view_take:nN { _values } \l_@@_tab_cell_seq
+    \seq_if_empty:NTF \l_@@_tab_cell_seq
+      { \tc_object_fail:nn { missing-key } { at } }
+      {
+        \group_begin:
+          \@@_tab_open:nn { \seq_count:N \l_@@_tab_cell_seq } { -1.6 }
+          \@@_tab_rules:n { -0.8 }
+          \@@_tab_text:nnn { 0.75 } { -0.4 } { \l_@@_fun_var_tl }
+          \@@_tab_name:nn { -1.2 } { }
+          \seq_map_indexed_inline:Nn \l_@@_tab_cell_seq
+            { \@@_tab_pair:nnnn {##1} ##2 }
+          \tc_draw_end:
+        \group_end:
+      }
+  }
+\cs_new_protected:Npn \@@_tab_pair:nnnn #1#2#3#4
+  {
+    \@@_tab_text:nnn { \@@_tab_x:n {#1} } { -0.4 } { \@@_view_math:n {#2} }
+    \@@_if_finite:eTF { \@@_const:n {#3} }
+      {
+        \@@_tab_text:nnn { \@@_tab_x:n {#1} } { -1.2 }
+          { \@@_view_math:n {#3} }
+      }
+      { \@@_tab_bars:nnn {#1} { -0.8 } { -1.6 } }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

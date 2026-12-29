@@ -6,7 +6,9 @@
 %
 % \section{Drawing an ODE solution}
 %
-% \cs{CalcDrawODE} plots the numerical solution curve from the initial point.
+% \cs{CalcDrawODE} draws the solution through its points. Alone it also has
+% the |initial| point with its name; |show=field| adds a short stroke with
+% the slope at each place of a net.
 %
 % \begin{function}{\fastfunc_ode_draw:}
 %   \begin{syntax}
@@ -24,49 +26,106 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastfunc>
+\seq_new:N \l_@@_odraw_seq
 \tl_new:N \l_@@_odraw_path_tl
+\tl_new:N \l_@@_odraw_tl
+\fp_new:N \l_@@_odraw_dx_fp
+\fp_new:N \l_@@_odraw_dy_fp
 \cs_new_protected:Npn \fastfunc_ode_draw:
   {
+    \@@_quiet:
+    \@@_view_setup:n { initial , field }
     \@@_view_reset:
+    \@@_view_take:nN { _points } \l_@@_odraw_seq
+    \tl_clear:N \l_@@_odraw_path_tl
+    \seq_map_inline:Nn \l_@@_odraw_seq { \@@_odraw_add:nnn ##1 }
     \fp_set:Nn \l_@@_view_xa_fp { inf }
     \fp_set:Nn \l_@@_view_xb_fp { -inf }
-    \tl_clear:N \l_@@_odraw_path_tl
-    \@@_view_read_points:e { \tc_object_item:n { points } }
-    \seq_map_inline:Nn \l_@@_view_pts_seq { \@@_odraw_add:nn ##1 }
+    \seq_map_inline:Nn \l_@@_view_xs_seq
+      {
+        \fp_set:Nn \l_@@_view_xa_fp { min( \l_@@_view_xa_fp , ##1 ) }
+        \fp_set:Nn \l_@@_view_xb_fp { max( \l_@@_view_xb_fp , ##1 ) }
+      }
     \fp_set_eq:NN \l_@@_view_ya_fp \l_@@_view_fa_fp
     \fp_set_eq:NN \l_@@_view_yb_fp \l_@@_view_fb_fp
     \@@_view_margin:NN \l_@@_view_xa_fp \l_@@_view_xb_fp
     \@@_view_open:
+    \@@_view_extra:nT { field } { \@@_odraw_field: }
     \tc_draw_path:ne { curve } { \l_@@_odraw_path_tl }
-    \exp_last_unbraced:Ne \@@_odraw_start:nnnn
-      {
-        \seq_item:Nn \l_@@_view_pts_seq { 1 }
-        \seq_item:Nn \l_@@_view_pts_seq { 2 } { } { }
-      }
+    \@@_view_part:nT { initial } { \@@_odraw_start: }
     \tc_draw_end:
+    \@@_loud:
   }
-\cs_new_protected:Npn \@@_odraw_add:nn #1#2
+\cs_new_protected:Npn \@@_odraw_add:nnn #1#2#3
   {
-    \fp_set:Nn \l_@@_view_xa_fp { min( \l_@@_view_xa_fp , #1 ) }
-    \fp_set:Nn \l_@@_view_xb_fp { max( \l_@@_view_xb_fp , #1 ) }
-    \@@_view_feature:n {#2}
-    \tl_put_right:Nn \l_@@_odraw_path_tl { ( #1 , #2 ) ; }
+    \@@_view_mark:ee { \@@_const:n {#1} } { \@@_const:n {#2} }
+    \tl_put_right:Ne \l_@@_odraw_path_tl
+      { ( \@@_const:n {#1} , \@@_const:n {#2} ) ; }
   }
 % The name stands on the side that the curve leaves free.
-\cs_new_protected:Npn \@@_odraw_start:nnnn #1#2#3#4
+\cs_new_protected:Npn \@@_odraw_start:
   {
-    \tc_draw_point:nnn { point } { ( #1 , #2 ) } { }
-    \tl_if_empty:nF {#4}
+    \use:e
       {
-        \fp_compare:nNnTF {#4} > {#2}
-          { \@@_odraw_name:nnn {#1} {#2} { below~right } }
-          { \@@_odraw_name:nnn {#1} {#2} { above~right } }
+        \exp_not:N \@@_odraw_start:nnnnnn
+          \seq_item:Nn \l_@@_odraw_seq { 1 }
+          \seq_item:Nn \l_@@_odraw_seq { 2 }
+      }
+      { } { } { } \q_stop
+  }
+\cs_new_protected:Npn \@@_odraw_start:nnnnnn #1#2#3#4#5#6#7 \q_stop
+  {
+    \tl_set:Ne \l_@@_odraw_tl
+      {
+        \fp_compare:nNnTF
+          { ( 0 \tl_if_empty:nF {#5} { + \@@_const:n {#5} } ) }
+          > { \@@_const:n {#2} } { below~right } { above~right }
+      }
+    \@@_view_point:nnnV { point } {#1} {#2} \l_@@_odraw_tl
+    \tc_key_get:nN { labels } \l_@@_odraw_tl
+    \@@_view_dots:
+    \tl_if_empty:NT \l_@@_odraw_tl { \@@_view_names:n { $y \sb { 0 }$ } }
+  }
+\cs_generate_variant:Nn \@@_view_point:nnnn { nnnV }
+% A net of 15 by 11 strokes, all of the same length on the paper.
+\cs_new_protected:Npn \@@_odraw_field:
+  {
+    \@@_et_set:e { \tc_object_item:n { _slope } }
+    \fp_set:Nn \l_@@_odraw_dx_fp
+      { ( \l_@@_view_xb_fp - \l_@@_view_xa_fp ) / 15 }
+    \fp_set:Nn \l_@@_odraw_dy_fp
+      { ( \l_@@_view_yb_fp - \l_@@_view_ya_fp ) / 11 }
+    \int_step_inline:nn { 15 }
+      { \int_step_inline:nn { 11 } { \@@_odraw_stroke:nn {##1} {####1} } }
+  }
+\cs_generate_variant:Nn \@@_et_set:n { e }
+\cs_new_protected:Npn \@@_odraw_stroke:nn #1#2
+  {
+    \fp_set:Nn \l_@@_view_from_fp
+      { \l_@@_view_xa_fp + ( #1 - 0.5 ) * \l_@@_odraw_dx_fp }
+    \fp_set:Nn \l_@@_view_to_fp
+      { \l_@@_view_ya_fp + ( #2 - 0.5 ) * \l_@@_odraw_dy_fp }
+    \tl_set:Ne \l_@@_odraw_tl
+      {
+        \fp_to_tl:n
+          { \@@_et:nn { \l_@@_view_from_fp } { \l_@@_view_to_fp } }
+      }
+    \@@_if_finite:VT \l_@@_odraw_tl
+      {
+        \fp_set:Nn \l_@@_view_lo_fp
+          {
+            0.35 / sqrt( 1 / \l_@@_odraw_dx_fp ^ 2
+              + ( \l_@@_odraw_tl ) ^ 2 / \l_@@_odraw_dy_fp ^ 2 )
+          }
+        \tc_draw_segment:nee { curve.secondary }
+          { \@@_odraw_side:n { - } } { \@@_odraw_side:n { + } }
       }
   }
-\cs_new_protected:Npn \@@_odraw_name:nnn #1#2#3
+\cs_new:Npn \@@_odraw_side:n #1
   {
-    \tc_draw_label:nnnn { label } { ( #1 , #2 ) } {#3}
-      { $y \sb { 0 }$ }
+    ( \fp_eval:n { \l_@@_view_from_fp #1 \l_@@_view_lo_fp } ,
+      \fp_eval:n
+        { \l_@@_view_to_fp #1 ( \l_@@_odraw_tl ) * \l_@@_view_lo_fp } )
   }
 %</code>
 %    \end{macrocode}

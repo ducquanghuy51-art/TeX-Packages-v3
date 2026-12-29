@@ -21,6 +21,14 @@
 %   A text in the upper right corner of the window. Not expandable.
 % \end{function}
 %
+% \begin{function}{\tc_draw_width:n}
+%   \begin{syntax}
+%     \cs{tc_draw_width:n} \Arg{number}
+%   \end{syntax}
+%   The width in centimetres of the next drawing, up to |\linewidth|. It
+%   holds until the current group ends. Not expandable.
+% \end{function}
+%
 % \end{documentation}
 %
 % \begin{implementation}
@@ -71,6 +79,19 @@
         \tc_key_get:nN { id } \l_@@_frame_id_tl
         \seq_if_in:NVTF \l_@@_frame_fit_seq \l_@@_frame_id_tl
           { \prg_return_true: } { \prg_return_false: }
+      }
+  }
+% The width of a drawing in centimetres, but not more than the line.
+\cs_new_protected:Npn \tc_draw_width:n #1
+  {
+    \tl_set:Ne \l_@@_draw_width_tl
+      {
+        \fp_to_dim:n
+          {
+            min( ( #1 ) * 1cm ,
+              \dim_compare:nNnTF \linewidth > { 1cm }
+                { \dim_to_fp:n { \linewidth } } { inf } )
+          }
       }
   }
 % The scale is the same on both axes, so a height only makes the figure

@@ -12,10 +12,7 @@ from oracle import Fail, cli  # noqa: E402
 
 OBJECT = "Function"
 COMMAND = "CalcSolveFunction"
-FIELDS = [
-    "value", "domain", "symmetry", "continuity",
-    "roots", "extrema", "asymptotes",
-]
+FIELDS = ["value", "domain", "symmetry", "continuity", "roots", "extrema", "asymptotes"]
 
 
 def _fmt(x):
@@ -81,11 +78,14 @@ def _at(p, x):
     return out
 
 
-def _zeros(p, lo=-5, hi=5):
-    """Nghiệm thực khác nhau trên [lo, hi]: chặn bằng nghiệm của đạo hàm."""
+def _zeros(p, lo=None, hi=None):
+    """Nghiệm thực khác nhau: chặn bằng nghiệm của đạo hàm."""
     p = _trim(p)
     if len(p) < 2:
         return []
+    if lo is None:
+        hi = 1 + max(abs(c / p[-1]) for c in p)
+        lo = -hi
     p = _divmod(p, _gcd(p, _der(p)))[0]
     marks = [Fraction(lo), *_zeros(_der(p), lo, hi), Fraction(hi)]
     out = [m for m in (Fraction(lo), Fraction(hi)) if _at(p, m) == 0]
@@ -163,9 +163,9 @@ def _read(expr):
     return _Ratio._of(got)
 
 
-def solve(expr, range_spec=None, param=None):
+def solve(expr, at=None):
     f = _read(expr)
-    x0 = Fraction(str(param).strip()) if str(param or "").strip() else Fraction(0)
+    x0 = Fraction(str(at).strip())
     den0 = _at(f.den, x0)
     common = _gcd(f.num, f.den) if f.num else [Fraction(1)]
     num, den = _divmod(f.num, common)[0], _divmod(f.den, common)[0]
@@ -182,88 +182,66 @@ def solve(expr, range_spec=None, param=None):
 
     slope = _add(_mul(_der(num), den), _mul(num, _der(den)), -1)
     extrema = []
-    for r in _zeros(slope, -4, 4):
+    for r in _zeros(slope):
         step = Fraction(1, 10**6)
         if r not in gaps and _at(slope, r - step) * _at(slope, r + step) < 0:
             extrema.append(f"({_fmt(r)}, {_fmt(value(r))})")
-    asym = [f"x = {_fmt(p)}" for p in poles]
+    asym = []
     if len(den) > 1 and len(num) <= len(den) + 1:
         quo = [*_divmod(num, den)[0], 0, 0]
         asym.append(_line(quo[1], quo[0]))
+    asym += [f"x = {_fmt(p)}" for p in poles]
+    ends = ["-infinity", *[_fmt(g) for g in gaps], "+infinity"]
+    none = "undefined"
     return {
-        "value": _fmt(_at(f.num, x0) / den0) if den0 else "undefined",
-        "domain": ", ".join(f"x != {_fmt(g)}" for g in gaps) or "R",
+        "value": _fmt(_at(f.num, x0) / den0) if den0 else none,
+        "domain": " U ".join(f"({a}, {b})" for a, b in zip(ends, ends[1:])),
         "symmetry": "even" if mirror(1) else "odd" if mirror(-1) else "none",
-        "continuity": "discontinuous" if gaps else "continuous",
-        "roots": ", ".join(_fmt(r) for r in _zeros(num) if r not in gaps),
-        "extrema": ", ".join(extrema),
-        "asymptotes": ", ".join(asym),
+        "continuity": "discontinuous: " + ", ".join(f"x = {_fmt(g)}" for g in gaps) if gaps else "continuous",
+        "roots": ", ".join(_fmt(r) for r in _zeros(num) if r not in gaps) or none,
+        "extrema": ", ".join(extrema) or none,
+        "asymptotes": ", ".join(asym) or none,
     }
 
 
 def keys(inputs):
-    parts = [f"expr = {{{inputs['expr']}}}"]
-    if inputs.get("param") is not None:
-        parts.append(f"param = {inputs['param']}")
-    return ", ".join(parts)
+    return f"expr = {{{inputs['expr']}}}, at = {inputs['at']}, decimals = 6"
 
 
-EDGE = [
-    {"expr": "x^2 - 2*x", "param": "3"},
-    {"expr": "x^2", "param": "2"},
-    {"expr": "x^3", "param": "2"},
-    {"expr": "x^3 - 3*x^2 - x + 3", "param": "1"},
-    {"expr": "x^4 - 2*x^2", "param": "1"},
-    {"expr": "(2*x - 1)/(x + 1)", "param": "0"},
-    {"expr": "x + 1/x", "param": "0"},
-    {"expr": "(x^2 - 1)/(x - 1)", "param": "0"},
-    {"expr": "1/(x^2 + 1)", "param": "0"},
-    {"expr": "1/(x^2 - 4)", "param": "2"},
-    {"expr": "x/3", "param": "2"},
-    {"expr": "7", "param": "2"},
-]
+EDGE = [{"expr": e, "at": a} for e, a in [
+    ("x^2 - 2*x", "3"), ("x^2", "2"), ("x^3", "2"), ("x^3 - 3*x^2 - x + 3", "1/2"), ("x^4 - 2*x^2", "1"),
+    ("(2*x - 1)/(x + 1)", "0"), ("x + 1/x", "2"), ("(x^2 - 1)/(x - 1)", "0"), ("1/(x^2 + 1)", "0"),
+    ("1/(x^2 - 4)", "1"), ("(x^2 - x + 1)/(x - 1)", "3"), ("x/3", "2"), ("7", "2"), ("x^5 - 5*x + 1", "-1"),
+]]
 
 EXAMPLES = [
     (
-        {"expr": "x^2 - 2*x", "param": "3"},
-        {
-            "value": "3",
-            "domain": "R",
-            "symmetry": "none",
-            "continuity": "continuous",
-                "roots": "0, 2",
-            "extrema": "(1, -1)",
-            "asymptotes": "",
-        },
+        {"expr": "x^2 - 2*x", "at": "3"},
+        {"value": "3", "domain": "(-infinity, +infinity)", "symmetry": "none", "continuity": "continuous",
+         "roots": "0, 2", "extrema": "(1, -1)", "asymptotes": "undefined"},
     ),
     (
-        {"expr": "(2*x - 1)/(x + 1)", "param": "0"},
-        {
-            "value": "-1",
-            "domain": "x != -1",
-            "symmetry": "none",
-            "continuity": "discontinuous",
-                "roots": "0.5",
-            "extrema": "",
-            "asymptotes": "x = -1, y = 2",
-        },
+        {"expr": "(2*x - 1)/(x + 1)", "at": "0"},
+        {"value": "-1", "domain": "(-infinity, -1) U (-1, +infinity)", "symmetry": "none",
+         "continuity": "discontinuous: x = -1", "roots": "0.5", "extrema": "undefined", "asymptotes": "y = 2, x = -1"},
     ),
 ]
 
 
 def cases(rng, count):
     out = list(EDGE)
-    while len(out) < count:
-        a = rng.randint(-3, 3)
-        b = rng.randint(-3, 3)
-        c = rng.randint(-3, 3)
-        x0 = rng.randint(-4, 4)
-        if rng.random() < 0.25 and (a or b):
-            d = rng.randint(-3, 3)
-            e = f"(({a})*x + ({b}))/(x - ({d}))"
+    while len(out) < min(count, 100):
+        a, b, c = (rng.randint(-3, 3) for _ in range(3))
+        if not (a or b):
+            continue
+        d = rng.randint(-3, 3)
+        if rng.random() < 0.3:
+            expr = f"(({a})*x + ({b}))/(x - ({d}))"
+        elif rng.random() < 0.3:
+            expr = f"x^3 + ({a})*x^2 + ({b})*x + ({c})"
         else:
-            e = f"({a})*x^2 + ({b})*x + ({c})"
-        out.append({"expr": e, "param": str(x0)})
+            expr = f"({a})*x^2 + ({b})*x + ({c})"
+        out.append({"expr": expr, "at": f"{2 * d + 1}/2"})
     return out
 
 

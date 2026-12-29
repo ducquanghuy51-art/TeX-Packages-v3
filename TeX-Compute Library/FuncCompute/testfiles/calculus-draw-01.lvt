@@ -1,4 +1,4 @@
-% T1: Calculus draw; messages raised here: not-solved
+% T1: results of Calculus; messages raised here: not-solved
 \input{regression-test.tex}
 \documentclass{article}
 \ExplSyntaxOn
@@ -12,15 +12,57 @@
 \CalcSetup{ locale = en }
 \begin{document}
 \START
-\TEST{calculus-draw-basic}{
-  \par
-  \CalcSolveCalculus{id=c1, func={x^2}, op=deriv, eval-at=1}
-  \CalcDrawCalculus{ id = c1 }
-  \par
+\TEST{limits}{
+  \CalcSolveCalculus{id = g, op = limit, function = (x^2 - 1)/(x - 1), at = 1}
+  \CalcDrawCalculus{ id = g }
+  \CalcSolveCalculus{id = g, op = limit, function = 1/(x - 1)^2, at = 1}
+  \CalcDrawCalculus{ id = g }
+  \CalcSolveCalculus{id = g, op = limit, function = (2x + 1)/(x + 3), at = +infinity}
+  \CalcDrawCalculus{ id = g }
 }
-\TEST{calculus-draw-not-solved}{
+\TEST{derivative and lines}{
+  \CalcSolveCalculus{id = g, op = deriv, function = x^2, at = 1}
+  \CalcDrawCalculus{ id = g }
+  \CalcSolveCalculus{id = g, op = deriv, function = x^3 - 3x}
+  \CalcDrawCalculus{ id = g }
+  \CalcSolveCalculus{id = g, op = tangent, function = x^3 - 2x, at = {0, 1}}
+  \CalcDrawCalculus{ id = g, labels = {A, B} }
+  \CalcSolveCalculus{id = g, op = normal, function = x^2, at = 1}
+  \CalcDrawCalculus{ id = g }
+  \CalcSolveCalculus{id = g, op = tangent-through, function = x^2, through = {(1, -3)}}
+  \CalcDrawCalculus{ id = g }
+}
+\TEST{Taylor}{
+  \CalcSolveCalculus{id = g, op = taylor, function = sin(x), at = 0, order = 5}
+  \CalcDrawCalculus{ id = g }
+}
+\TEST{regions}{
+  \CalcSolveCalculus{id = g, op = area, between = {x^2, x + 2}}
+  \CalcDrawCalculus{ id = g }
+  \CalcSolveCalculus{id = g, op = integral, function = x^3 - 2x, lower = -2, upper = 3}
+  \CalcDrawCalculus{ id = g }
+  \CalcSolveCalculus{id = g, op = volume, between = {x^2, 1}, axis = {y = -1}}
+  \CalcDrawCalculus{ id = g, fill = false }
+  \CalcSolveCalculus{id = g, op = centroid, between = {4 - x^2}}
+  \CalcDrawCalculus{ id = g }
+}
+\TEST{strips and lengths}{
+  \CalcSolveCalculus{id = g, op = riemann, function = x^2 + 1, lower = 0, upper = 2, steps = 4, sample = trapezoid}
+  \CalcDrawCalculus{ id = g }
+  \CalcSolveCalculus{id = g, op = arc-length, function = x^2, lower = 0, upper = 1}
+  \CalcDrawCalculus{ id = g }
+}
+\TEST{whole curves}{
+  \CalcSolveCalculus{id = g, op = optimum, function = x^3 - 3x, lower = -2, upper = 3}
+  \CalcDrawCalculus{ id = g }
+  \CalcSolveCalculus{id = g, op = kinematics, function = t^3 - 6t^2 + 9t, var = t, at = 2, upper = 4}
+  \CalcDrawCalculus{ id = g }
+  \CalcSolveCalculus{id = g, op = intersections, between = {x^3 - 3x, x}}
+  \CalcDrawCalculus{ id = g }
+}
+\TEST{not solved}{
   \CalcSetup{ on-error = warning }
-  \CalcDefineCalculus{id = p2, func={x^2}, op=deriv, eval-at=1}
-  \CalcDrawCalculus{ id = p2 }
+  \CalcDefineCalculus{id = p, op = deriv, function = x^2, at = 1}
+  \CalcDrawCalculus{ id = p }
 }
 \END

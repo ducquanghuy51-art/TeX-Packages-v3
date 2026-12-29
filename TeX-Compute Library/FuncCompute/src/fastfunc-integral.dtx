@@ -211,6 +211,10 @@
   {
     \@@_item:nN { lower } \l_@@_lo_tl
     \@@_item:nN { upper } \l_@@_hi_tl
+    \@@_interval_ends:
+  }
+\cs_new_protected:Npn \@@_interval_ends:
+  {
     \bool_set_false:N \l_@@_back_bool
     \tl_if_empty:NF \l_@@_lo_tl
       { \@@_domain_end:eN { \l_@@_lo_tl } \l_@@_lo_tl }
@@ -250,10 +254,14 @@
 \seq_new:N \l_@@_first_seq
 \seq_new:N \l_@@_keep_dom_seq
 \tl_new:N \l_@@_other_tl
-% Reads |between|. A single graph is paired with the constant |#1|.
+% Reads |between|, or the text |two_text| of a drawing. A single graph is
+% paired with the constant |#1|.
+\tl_new:N \l_@@_two_text_tl
 \cs_new_protected:Npn \@@_two_read:n #1
   {
-    \@@_item:nN { between } \l_@@_fn_text_tl
+    \tl_if_empty:NTF \l_@@_two_text_tl
+      { \@@_item:nN { between } \l_@@_fn_text_tl }
+      { \tl_set_eq:NN \l_@@_fn_text_tl \l_@@_two_text_tl }
     \@@_split:VN \l_@@_fn_text_tl \l_@@_two_seq
     \int_compare:nNnTF { \seq_count:N \l_@@_two_seq } > { 2 }
       { \@@_bad:Vn \l_@@_fn_text_tl { two-graphs } }
@@ -281,7 +289,8 @@
 \cs_new_protected:Npn \@@_one_read:n #1
   {
     \seq_set_eq:NN \l_@@_dom_seq \l_@@_keep_dom_seq
-    \@@_fun_read:n {#1}
+    \str_if_eq:nnTF {#1} { *self* }
+      { \@@_one_self: } { \@@_fun_read:n {#1} }
     \seq_clear:N \l_@@_band_seq
     \tc_object_if_ok:T
       {
@@ -293,6 +302,14 @@
       }
   }
 \cs_generate_variant:Nn \@@_one_read:n { V , e }
+% The drawn function itself, under the name |*self*|.
+\cs_new_protected:Npn \@@_one_self:
+  {
+    \seq_clear:N \l_@@_fun_seq
+    \tl_set:Ne \l_@@_st_tl { \tc_object_item:n { _fun } }
+    \tl_map_inline:Nn \l_@@_st_tl
+      { \seq_put_right:Nn \l_@@_fun_seq {##1} }
+  }
 \cs_new_protected:Npn \@@_two_pair:
   {
     \seq_clear:N \l_@@_pair_seq

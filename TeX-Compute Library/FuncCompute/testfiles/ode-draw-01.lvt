@@ -1,4 +1,4 @@
-% T1: ODE draw; messages raised here: not-solved
+% T1: solutions of ODE; messages raised here: not-solved
 \input{regression-test.tex}
 \documentclass{article}
 \ExplSyntaxOn
@@ -12,15 +12,17 @@
 \CalcSetup{ locale = en }
 \begin{document}
 \START
-\TEST{ode-draw-basic}{
-  \par
-  \CalcSolveODE{id=o1, eq={y' = y}, init-point={(0, 1)}, lower-bound=0, upper-bound=1, step-size=0.1}
-  \CalcDrawODE{ id = o1 }
-  \par
+\TEST{solution}{
+  \CalcSolveODE{id = g, eq = {y' = y}, initial = {(0, 1)}, upper = 1}
+  \CalcDrawODE{ id = g }
 }
-\TEST{ode-draw-not-solved}{
+\TEST{field}{
+  \CalcSolveODE{id = g, eq = {y' = x - y}, initial = {(0, 1)}, upper = 3}
+  \CalcDrawODE{ id = g, show = {field, initial} }
+}
+\TEST{not solved}{
   \CalcSetup{ on-error = warning }
-  \CalcDefineODE{id = p2, eq={y' = y}, init-point={(0, 1)}, lower-bound=0, upper-bound=1, step-size=0.1}
-  \CalcDrawODE{ id = p2 }
+  \CalcDefineODE{id = p, eq = {y' = y}, initial = {(0, 1)}, upper = 1}
+  \CalcDrawODE{ id = p }
 }
 \END

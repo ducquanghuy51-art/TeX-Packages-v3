@@ -1,0 +1,48 @@
+% Tables of variations, signs and values
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage[draw]{fastfunc}
+\ExplSyntaxOn
+\tc_draw_trace:n { on }
+\ExplSyntaxOff
+\CalcSetup{ locale = en }
+\begin{document}
+\START
+\TEST{cubic}{
+  \CalcSolveFunction{id = g, expr = x^3 - 3x}
+  \CalcDrawFunction{ id = g, view = variation-table }
+  \CalcSolveFunction{id = g, expr = x^3 - 3x}
+  \CalcDrawFunction{ id = g, view = sign-table }
+}
+\TEST{quotient}{
+  \CalcSolveFunction{id = g, expr = (2x - 1)/(x + 1)}
+  \CalcDrawFunction{ id = g, view = variation-table }
+  \CalcSolveFunction{id = g, expr = (x^2 - 4)/(x - 1)}
+  \CalcDrawFunction{ id = g, view = sign-table }
+}
+\TEST{gap, corner, double root}{
+  \CalcSolveFunction{id = g, expr = sqrt(x^2 - 1)}
+  \CalcDrawFunction{ id = g, view = variation-table }
+  \CalcSolveFunction{id = g, expr = abs(x - 1)}
+  \CalcDrawFunction{ id = g, view = variation-table }
+  \CalcSolveFunction{id = g, expr = x^3}
+  \CalcDrawFunction{ id = g, view = variation-table }
+}
+\TEST{domain and jump}{
+  \CalcSolveFunction{id = g, expr = ln(x)}
+  \CalcDrawFunction{ id = g, view = variation-table }
+  \CalcSolveFunction{id = g, pieces = {x : x < 0, x + 1 : x >= 0}}
+  \CalcDrawFunction{ id = g, view = variation-table }
+}
+\TEST{values}{
+  \CalcSolveFunction{id = g, expr = 1/x, at = {-1, 0, 1/2, 2}}
+  \CalcDrawFunction{ id = g, view = value-table }
+  \CalcSetup{ on-error = warning }
+  \CalcSolveFunction{id = g, expr = x}
+  \CalcDrawFunction{ id = g, view = value-table }
+}
+\END

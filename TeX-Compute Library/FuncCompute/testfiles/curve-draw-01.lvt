@@ -1,4 +1,4 @@
-% T1: Curve draw; messages raised here: not-solved
+% T1: curves; messages raised here: not-solved
 \input{regression-test.tex}
 \documentclass{article}
 \ExplSyntaxOn
@@ -12,15 +12,27 @@
 \CalcSetup{ locale = en }
 \begin{document}
 \START
-\TEST{curve-draw-basic}{
-  \par
-  \CalcSolveCurve{id=u1, eq={x^2 + y^2 = 1}}
-  \CalcDrawCurve{ id = u1 }
-  \par
+\TEST{circle}{
+  \CalcSolveCurve{id = g, eq = {x^2 + y^2 = 1}}
+  \CalcDrawCurve{ id = g }
 }
-\TEST{curve-draw-not-solved}{
+\TEST{hyperbola}{
+  \CalcSolveCurve{id = g, eq = {x^2/4 - y^2/9 = 1}}
+  \CalcDrawCurve{ id = g }
+}
+\TEST{ellipse}{
+  \CalcSolveCurve{id = g, eq = {x^2/25 + y^2/9 = 1}}
+  \CalcDrawCurve{ id = g, show = foci, labels = {F1, F2}, fill = true }
+}
+\TEST{parameter and polar}{
+  \CalcSolveCurve{id = g, x-expr = 2cos(t), y-expr = sin(2t)}
+  \CalcDrawCurve{ id = g }
+  \CalcSolveCurve{id = g, r-expr = cos(3t)}
+  \CalcDrawCurve{ id = g }
+}
+\TEST{not solved}{
   \CalcSetup{ on-error = warning }
-  \CalcDefineCurve{id = p2, eq={x^2 + y^2 = 1}}
-  \CalcDrawCurve{ id = p2 }
+  \CalcDefineCurve{id = p, eq = {x^2 + y^2 = 1}}
+  \CalcDrawCurve{ id = p }
 }
 \END

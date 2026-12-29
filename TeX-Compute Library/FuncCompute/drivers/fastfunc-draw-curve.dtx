@@ -6,7 +6,9 @@
 %
 % \section{Drawing a Curve}
 %
-% \cs{CalcDrawCurve} draws a curve sketch on the plane.
+% \cs{CalcDrawCurve} draws the branches of the curve with the same unit on
+% both axes, so that a circle stays round. A hyperbola alone also has its
+% asymptotes. |show| adds the center, the foci or the vertices.
 %
 % \begin{function}{\fastfunc_curve_draw:}
 %   \begin{syntax}
@@ -24,24 +26,94 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastfunc>
-% Both axes keep the same unit, so a circle stays round.
+\seq_new:N \l_@@_vdraw_seq
+\seq_new:N \l_@@_vdraw_asym_seq
+\seq_new:N \l_@@_vdraw_pair_seq
+\tl_new:N \l_@@_vdraw_tl
+\regex_const:Nn \c_@@_view_pair_regex
+  { \( \s* ([^,()]+) , \s* ([^,()]+) \) }
 \cs_new_protected:Npn \fastfunc_curve_draw:
   {
-    \@@_cv_build:
-    \clist_map_inline:nn { x , y }
+    \@@_quiet:
+    \@@_view_setup:n { asymptotes , center , foci , vertices }
+    \@@_view_reset:
+    \@@_params_read:
+    \@@_view_take:nN { _branches } \l_@@_vdraw_seq
+    \@@_view_take:nN { _asymptotes } \l_@@_vdraw_asym_seq
+    \seq_map_inline:Nn \l_@@_vdraw_seq { \@@_vdraw_reach:n {##1} }
+    \@@_vdraw_points:
+    \@@_vdraw_open:
+    \tc_key_get:nN { fill } \l_@@_vdraw_tl
+    \str_if_eq:VnT \l_@@_vdraw_tl { true }
       {
-        \fp_set_eq:cc { l_@@_view_ ##1 a_fp } { l_@@_cv_ ##1 min_fp }
-        \fp_set_eq:cc { l_@@_view_ ##1 b_fp } { l_@@_cv_ ##1 max_fp }
+        \seq_map_inline:Nn \l_@@_vdraw_seq
+          { \tc_draw_polygon:nn { area } {##1} }
       }
+    \@@_view_part:nT { asymptotes }
+      {
+        \seq_map_inline:Nn \l_@@_vdraw_asym_seq
+          { \tc_draw_line:nn { plot.asymptote } {##1} }
+      }
+    \seq_map_inline:Nn \l_@@_vdraw_seq
+      { \tc_draw_path:nn { curve } {##1} }
+    \@@_view_dots:
+    \tc_draw_end:
+    \@@_loud:
+  }
+% The points of a branch give the window.
+\cs_new_protected:Npn \@@_vdraw_reach:n #1
+  {
+    \regex_extract_all:NnN \c_@@_view_pair_regex {#1}
+      \l_@@_vdraw_pair_seq
+    \int_step_inline:nnnn { 1 } { 3 }
+      { \seq_count:N \l_@@_vdraw_pair_seq }
+      {
+        \@@_view_mark:ee
+          { \seq_item:Nn \l_@@_vdraw_pair_seq { ##1 + 1 } }
+          { \seq_item:Nn \l_@@_vdraw_pair_seq { ##1 + 2 } }
+      }
+  }
+\cs_new_protected:Npn \@@_vdraw_points:
+  {
+    \clist_map_inline:nn { center , foci , vertices }
+      { \@@_view_extra:nT {##1} { \@@_vdraw_points:n {##1} } }
+  }
+\cs_new_protected:Npn \@@_vdraw_points:n #1
+  {
+    \str_if_eq:eeF { \tc_object_item:n {#1} } { undefined }
+      {
+        \@@_items:nN {#1} \l_@@_vdraw_pair_seq
+        \seq_map_inline:Nn \l_@@_vdraw_pair_seq
+          {
+            \@@_point_read:n {##1}
+            \tl_if_empty:NF \l_@@_pt_x_tl
+              {
+                \@@_view_point:nVVn { point } \l_@@_pt_x_tl \l_@@_pt_y_tl
+                  { below }
+              }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Window}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_vdraw_open:
+  {
+    \fp_set:Nn \l_@@_view_xa_fp { inf }
+    \fp_set:Nn \l_@@_view_xb_fp { -inf }
+    \seq_map_inline:Nn \l_@@_view_xs_seq
+      {
+        \fp_set:Nn \l_@@_view_xa_fp { min( \l_@@_view_xa_fp , ##1 ) }
+        \fp_set:Nn \l_@@_view_xb_fp { max( \l_@@_view_xb_fp , ##1 ) }
+      }
+    \fp_set_eq:NN \l_@@_view_ya_fp \l_@@_view_fa_fp
+    \fp_set_eq:NN \l_@@_view_yb_fp \l_@@_view_fb_fp
     \@@_view_margin:NN \l_@@_view_xa_fp \l_@@_view_xb_fp
     \@@_view_margin:NN \l_@@_view_ya_fp \l_@@_view_yb_fp
     \@@_curve_widen:
     \@@_view_begin:
-    \seq_map_inline:Nn \l_@@_cv_asym_seq
-      { \tc_draw_line:nn { plot.asymptote } {##1} }
-    \seq_map_inline:Nn \l_@@_cv_branch_seq
-      { \tc_draw_path:nn { curve } {##1} }
-    \tc_draw_end:
   }
 % The figure is never higher than wide, nor flatter than one to three.
 \cs_new_protected:Npn \@@_curve_widen:

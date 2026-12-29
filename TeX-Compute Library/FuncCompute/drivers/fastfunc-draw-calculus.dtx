@@ -6,7 +6,10 @@
 %
 % \section{Drawing a Calculus result}
 %
-% \cs{CalcDrawCalculus} plots the function and highlights the evaluation point.
+% \cs{CalcDrawCalculus} draws what the operation finds: a tangent, a
+% region, the strips of a sum, the Taylor polynomial. Alone it also has the
+% |curves| and the |points|; in a figure with several objects these come
+% only with |show|. |fill=false| leaves the region empty.
 %
 % \begin{function}{\fastfunc_calculus_draw:}
 %   \begin{syntax}
@@ -24,147 +27,399 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fastfunc>
-\fp_new:N \l_@@_cdraw_a_fp
-\fp_new:N \l_@@_cdraw_b_fp
-\int_new:N \l_@@_cdraw_i_int
-\tl_new:N \l_@@_cdraw_poly_tl
+\seq_new:N \l_@@_cdraw_line_seq
+\seq_new:N \l_@@_cdraw_dash_seq
+\seq_new:N \l_@@_cdraw_mark_seq
+\tl_new:N \l_@@_cdraw_op_tl
+\tl_new:N \l_@@_cdraw_half_tl
+\tl_new:N \l_@@_cdraw_tl
+\bool_new:N \l_@@_cdraw_region_bool
+\bool_new:N \l_@@_cdraw_strips_bool
 \cs_new_protected:Npn \fastfunc_calculus_draw:
   {
+    \@@_quiet:
+    \@@_view_setup:n { curves , points }
     \@@_view_reset:
-    \tl_set:Ne \l_@@_view_expr_tl { \tc_object_item:n { func } }
-    \tl_set:Ne \l_@@_cl_op_tl { \tc_object_item:n { op } }
-    \@@_view_read_points:e { \tc_object_item:n { points } }
-    \str_case:VnF \l_@@_cl_op_tl
+    \@@_params_read:
+    \@@_cdraw_load:
+    \str_case:VnF \l_@@_cdraw_op_tl
       {
-        { area } { \@@_cdraw_area: }
         { limit } { \@@_cdraw_limit: }
         { taylor } { \@@_cdraw_taylor: }
-        { concavity } { \@@_cdraw_concavity: }
+        { deriv } { \@@_cdraw_deriv: }
+        { optimum } { \@@_cdraw_whole: }
+        { kinematics } { \@@_cdraw_whole: }
+        { intersections } { \@@_cdraw_meet: }
+        { line-relation } { \@@_cdraw_meet: }
+        { arc-length } { \@@_cdraw_arc: }
+        { surface-area } { \@@_cdraw_arc: }
       }
-      { \@@_cdraw_tangent: }
-    \tc_draw_end:
+      { \@@_cdraw_other: }
+    \@@_cdraw_window:
+    \@@_cdraw_show:
+    \@@_loud:
   }
-% Window of half width |#1| around the point of interest.
-\cs_new_protected:Npn \@@_cdraw_around:n #1
+\cs_new_protected:Npn \@@_cdraw_load:
   {
-    \seq_map_inline:Nn \l_@@_view_pts_seq { \@@_cdraw_set:nn ##1 }
-    \fp_set:Nn \l_@@_view_xa_fp { \l_@@_cdraw_a_fp - #1 }
-    \fp_set:Nn \l_@@_view_xb_fp { \l_@@_cdraw_a_fp + #1 }
+    \bool_set_false:N \l_@@_cdraw_region_bool
+    \bool_set_false:N \l_@@_cdraw_strips_bool
+    \seq_clear:N \l_@@_cdraw_dash_seq
+    \tl_set:Nn \l_@@_cdraw_half_tl { 2.3 }
+    \tl_clear:N \l_@@_free_tl
+    \tl_set:Ne \l_@@_cdraw_op_tl { \tc_object_item:n { op } }
+    \@@_view_take:nN { _lines } \l_@@_cdraw_line_seq
+    \@@_view_take:nN { _points } \l_@@_cdraw_mark_seq
+    \@@_view_take:nN { _bands } \l_@@_band_seq
+    \@@_view_take:nN { _pairs } \l_@@_pair_seq
   }
-\cs_new_protected:Npn \@@_cdraw_set:nn #1#2
+% The curves and the points only make the figure if they are wanted.
+\cs_new_protected:Npn \@@_cdraw_show:
   {
-    \fp_set:Nn \l_@@_cdraw_a_fp {#1}
-    \fp_set:Nn \l_@@_cdraw_b_fp {#2}
-    \@@_view_feature:n {#2}
-  }
-% The tangent stays visible over one unit on each side.
-\cs_new_protected:Npn \@@_cdraw_tangent:
-  {
-    \@@_cdraw_around:n { 2.3 }
-    \@@_view_read_line:e { \tc_object_item:n { line } }
-    \@@_view_feature:n { \l_@@_cdraw_b_fp + \l_@@_view_m_tl }
-    \@@_view_feature:n { \l_@@_cdraw_b_fp - \l_@@_view_m_tl }
-    \@@_view_fit:
-    \@@_view_curve:
-    \@@_view_draw_line:n { plot.tangent }
-    \@@_view_dots:
-  }
-% A hollow point: the value there does not matter.
-\cs_new_protected:Npn \@@_cdraw_limit:
-  {
-    \@@_cdraw_around:n { 2.2 }
-    \seq_put_right:Ne \l_@@_view_cuts_seq { \fp_use:N \l_@@_cdraw_a_fp }
-    \@@_view_fit:
-    \@@_view_curve:
-    \tc_draw_point:nen { vertex }
-      {
-        ( \fp_use:N \l_@@_cdraw_a_fp , \fp_use:N \l_@@_cdraw_b_fp )
-      } { }
-  }
-\cs_new_protected:Npn \@@_cdraw_taylor:
-  {
-    \@@_cdraw_around:n { 3.2 }
-    \@@_view_fit:
-    \@@_view_curve:
-    \tl_set:Ne \l_@@_view_text_tl { \tc_object_item:n { expr } }
-    \tc_draw_curve:nVne { curve.secondary } \l_@@_view_text_tl { x }
-      { \fp_use:N \l_@@_view_xa_fp , \fp_use:N \l_@@_view_xb_fp }
-    \@@_view_dots:
-  }
-% The inflection points and 1.7 units on each side, or the whole range
-% when there are none.
-\cs_new_protected:Npn \@@_cdraw_concavity:
-  {
-    \@@_cl_input:nnN { lower-bound } { -5 } \l_@@_view_xa_fp
-    \@@_cl_input:nnN { upper-bound } { 5 } \l_@@_view_xb_fp
+    \@@_view_shade:
+    \bool_if:NT \l_@@_cdraw_strips_bool { \@@_view_outline: }
+    \@@_view_lines:Nn \l_@@_cdraw_dash_seq { plot.asymptote }
+    \seq_map_inline:Nn \l_@@_view_plot_seq { \@@_cdraw_curve:nnnnnn ##1 }
+    \@@_view_lines:Nn \l_@@_cdraw_line_seq { plot.tangent }
     \seq_if_empty:NF \l_@@_view_pts_seq
       {
-        \fp_set:Nn \l_@@_cdraw_a_fp { inf }
-        \fp_set:Nn \l_@@_cdraw_b_fp { -inf }
-        \seq_map_inline:Nn \l_@@_view_pts_seq { \@@_cdraw_reach:nn ##1 }
-        \fp_set:Nn \l_@@_view_xa_fp
-          { max( \l_@@_view_xa_fp , \l_@@_cdraw_a_fp - 1.7 ) }
-        \fp_set:Nn \l_@@_view_xb_fp
-          { min( \l_@@_view_xb_fp , \l_@@_cdraw_b_fp + 1.7 ) }
+        \str_if_in:nVTF { intersections , line-relation , limit , optimum }
+          \l_@@_cdraw_op_tl
+          { \@@_view_dots: } { \@@_view_part:nT { points } { \@@_view_dots: } }
+      }
+    \tc_draw_end:
+  }
+\prg_generate_conditional_variant:Nnn \str_if_in:nn { nV } { TF }
+\cs_new_protected:Npn \@@_cdraw_curve:nnnnnn #1#2#3#4#5#6
+  {
+    \str_if_eq:nnTF {#1} { curve.secondary }
+      { \use:n } { \@@_view_part:nT { curves } }
+      { \@@_view_curve:nnnnnn {#1} {#2} {#3} {#4} {#5} {#6} }
+  }
+% The curves of the function, and a point for each mark.
+\cs_new_protected:Npn \@@_cdraw_bands:
+  {
+    \seq_map_inline:Nn \l_@@_band_seq
+      { \@@_view_plot:n { { curve } ##1 } }
+  }
+\cs_new_protected:Npn \@@_cdraw_marks:n #1
+  {
+    \seq_map_inline:Nn \l_@@_cdraw_mark_seq { \@@_cdraw_mark:nnnn {#1} ##1 }
+  }
+\cs_new_protected:Npn \@@_cdraw_mark:nnnn #1#2#3#4
+  {
+    \bool_lazy_and:nnT
+      { \@@_if_finite_p:e { \@@_const:n {#2} } }
+      { \@@_if_finite_p:e { \@@_const:n {#3} } }
+      { \@@_view_point:nnnn {#1} {#2} {#3} { above } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Window}
+%
+%    \begin{macrocode}
+% The places of interest with |half| on each side; a region has less.
+\cs_new_protected:Npn \@@_cdraw_window:
+  {
+    \bool_lazy_or:nnTF
+      { \seq_if_empty_p:N \l_@@_view_xs_seq }
+      { \tl_if_empty_p:N \l_@@_cdraw_half_tl }
+      { \@@_gdraw_span: }
+      {
+        \fp_set:Nn \l_@@_view_xa_fp { inf }
+        \fp_set:Nn \l_@@_view_xb_fp { -inf }
+        \seq_map_inline:Nn \l_@@_view_xs_seq
+          {
+            \fp_set:Nn \l_@@_view_xa_fp { min( \l_@@_view_xa_fp , ##1 ) }
+            \fp_set:Nn \l_@@_view_xb_fp { max( \l_@@_view_xb_fp , ##1 ) }
+          }
+        \bool_if:NTF \l_@@_cdraw_region_bool
+          {
+            \fp_set:Nn \l_@@_view_gap_fp
+              { 0.15 * ( \l_@@_view_xb_fp - \l_@@_view_xa_fp ) }
+            \fp_zero:N \l_@@_view_room_fp
+          }
+          { \fp_set:Nn \l_@@_view_gap_fp { \l_@@_cdraw_half_tl } }
+        \fp_sub:Nn \l_@@_view_xa_fp { \l_@@_view_gap_fp }
+        \fp_add:Nn \l_@@_view_xb_fp { \l_@@_view_gap_fp }
       }
     \@@_view_fit:
-    \@@_view_curve:
-    \@@_view_dots:
+  }
+%    \end{macrocode}
+%
+% \subsection{Lines}
+%
+%    \begin{macrocode}
+% A tangent stays visible over one unit on each side of its point.
+\cs_new_protected:Npn \@@_cdraw_tangents:
+  {
+    \@@_cdraw_bands:
+    \@@_cdraw_marks:n { point }
+    \int_step_inline:nn
+      {
+        \int_min:nn { \seq_count:N \l_@@_cdraw_line_seq }
+          { \seq_count:N \l_@@_cdraw_mark_seq }
+      }
+      {
+        \use:e
+          {
+            \exp_not:N \@@_cdraw_reach:nnnw
+              \seq_item:Nn \l_@@_cdraw_mark_seq {##1}
+              \seq_item:Nn \l_@@_cdraw_line_seq {##1}
+          } \q_stop
+      }
+  }
+\cs_new_protected:Npn \@@_cdraw_reach:nnnw #1#2#3#4#5 \q_stop
+  {
+    \str_if_eq:nnT {#4} { l }
+      {
+        \@@_cdraw_reach:ee { \@@_const:n {#2} }
+          { \@@_const:e { \use_i:nn #5 } }
+      }
   }
 \cs_new_protected:Npn \@@_cdraw_reach:nn #1#2
   {
-    \fp_set:Nn \l_@@_cdraw_a_fp { min( \l_@@_cdraw_a_fp , #1 ) }
-    \fp_set:Nn \l_@@_cdraw_b_fp { max( \l_@@_cdraw_b_fp , #1 ) }
-    \@@_view_feature:n {#2}
+    \@@_view_feature:n { #1 + (#2) }
+    \@@_view_feature:n { #1 - (#2) }
   }
-\cs_new_protected:Npn \@@_cdraw_area:
+\cs_generate_variant:Nn \@@_cdraw_reach:nn { ee }
+% The first derivative at a place is the slope of the tangent there.
+% Without a place the derivative is the second curve.
+\cs_new_protected:Npn \@@_cdraw_deriv:
   {
-    \@@_cl_input:nnN { lower-bound } { 0 } \l_@@_cdraw_a_fp
-    \@@_cl_input:nnN { upper-bound } { 1 } \l_@@_cdraw_b_fp
-    \@@_cdraw_polygon:
-    \fp_set:Nn \l_@@_view_gap_fp
-      { 0.15 * abs( \l_@@_cdraw_b_fp - \l_@@_cdraw_a_fp ) }
-    \fp_set:Nn \l_@@_view_xa_fp
+    \seq_if_empty:NTF \l_@@_cdraw_mark_seq
       {
-        min( \l_@@_cdraw_a_fp , \l_@@_cdraw_b_fp ) - \l_@@_view_gap_fp
+        \tl_set:Ne \l_@@_cdraw_tl { \tc_object_item:n { order } }
+        \tl_if_empty:NT \l_@@_cdraw_tl { \tl_set:Nn \l_@@_cdraw_tl { 1 } }
+        \@@_cdraw_bands:
+        \seq_map_inline:Nn \l_@@_band_seq { \@@_cdraw_deriv:nnnnn ##1 }
       }
-    \fp_set:Nn \l_@@_view_xb_fp
       {
-        max( \l_@@_cdraw_a_fp , \l_@@_cdraw_b_fp ) + \l_@@_view_gap_fp
+        \seq_map_inline:Nn \l_@@_cdraw_mark_seq { \@@_cdraw_slope:nnn ##1 }
+        \@@_cdraw_tangents:
       }
-    \fp_zero:N \l_@@_view_room_fp
-    \@@_view_fit:
-    \tc_draw_polygon:ne { area } { \l_@@_cdraw_poly_tl }
-    \@@_view_curve:
   }
-\cs_new_protected:Npn \@@_cdraw_polygon:
+\cs_new_protected:Npn \@@_cdraw_deriv:nnnnn #1#2#3#4#5
   {
-    \tc_expr_table:VnenN \l_@@_view_expr_tl { x }
-      { \fp_use:N \l_@@_cdraw_a_fp , \fp_use:N \l_@@_cdraw_b_fp }
-      { 41 } \l_@@_view_vals_seq
-    \tl_set:Ne \l_@@_cdraw_poly_tl { ( \fp_use:N \l_@@_cdraw_a_fp , 0 ) }
-    \@@_view_feature:n { 0 }
-    \int_zero:N \l_@@_cdraw_i_int
-    \seq_map_inline:Nn \l_@@_view_vals_seq
+    \seq_put_right:Ne \l_@@_view_plot_seq
       {
-        \str_if_eq:nnF {##1} { nan }
+        { curve.secondary } { \@@_slope:nn { \l_@@_cdraw_tl } {#1} }
+        \exp_not:n { {#2} {#3} {#4} {#5} }
+      }
+  }
+\cs_new_protected:Npn \@@_cdraw_slope:nnn #1#2#3
+  {
+    \tl_set:Nn \l_@@_ca_x_tl {#1}
+    \@@_ca_slope:nn {#1} { 1 }
+    \tl_if_empty:NF \l_@@_ca_m_tl
+      {
+        \seq_set_eq:NN \l_@@_lines_seq \l_@@_cdraw_line_seq
+        \@@_ca_line_slope:
+        \seq_set_eq:NN \l_@@_cdraw_line_seq \l_@@_lines_seq
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Limit and Taylor polynomial}
+%
+%    \begin{macrocode}
+% The point is hollow where the function has another value or none.
+\cs_new_protected:Npn \@@_cdraw_limit:
+  {
+    \tl_set:Nn \l_@@_cdraw_half_tl { 2.2 }
+    \@@_cdraw_bands:
+    \@@_domain_end:eN { \tc_object_item:n { at } } \l_@@_ca_x_tl
+    \@@_if_finite:eTF { \@@_const:V \l_@@_ca_x_tl }
+      { \@@_cdraw_limit_at: } { \@@_cdraw_limit_far: }
+  }
+\cs_new_protected:Npn \@@_cdraw_limit_at:
+  {
+    \seq_put_right:Ne \l_@@_view_cuts_seq { \@@_const:V \l_@@_ca_x_tl }
+    \seq_put_right:Ne \l_@@_view_xs_seq { \@@_const:V \l_@@_ca_x_tl }
+    \@@_value:VN \l_@@_ca_x_tl \l_@@_ca_y_tl
+    \seq_if_empty:NF \l_@@_cdraw_mark_seq
+      {
+        \tl_set:Ne \l_@@_cdraw_tl
           {
-            \@@_view_feature:n {##1}
-            \tl_put_right:Ne \l_@@_cdraw_poly_tl
-              {
-                ; (
-                \fp_eval:n
-                  {
-                    \l_@@_cdraw_a_fp + \l_@@_cdraw_i_int
-                    * ( \l_@@_cdraw_b_fp - \l_@@_cdraw_a_fp ) / 40
-                  }
-                , ##1 )
-              }
+            \exp_last_unbraced:Ne \use_ii:nnn
+              { \seq_item:Nn \l_@@_cdraw_mark_seq { 1 } }
           }
-        \int_incr:N \l_@@_cdraw_i_int
+        \@@_if_finite:eTF { \@@_const:V \l_@@_cdraw_tl }
+          { \@@_cdraw_limit_mark: }
+          {
+            \fp_set:Nn \l_@@_view_room_fp { 2.5 }
+            \seq_put_right:Ne \l_@@_cdraw_dash_seq
+              { {v} { \exp_not:V \l_@@_ca_x_tl } }
+          }
       }
-    \tl_put_right:Ne \l_@@_cdraw_poly_tl
-      { ; ( \fp_use:N \l_@@_cdraw_b_fp , 0 ) }
+  }
+\cs_new_protected:Npn \@@_cdraw_limit_mark:
+  {
+    \@@_if_same:VVTF \l_@@_cdraw_tl \l_@@_ca_y_tl
+      { \@@_cdraw_marks:n { point } }
+      {
+        \@@_cdraw_marks:n { vertex }
+        \tl_if_empty:NF \l_@@_ca_y_tl
+          {
+            \@@_view_point:nVVn { point } \l_@@_ca_x_tl \l_@@_ca_y_tl
+              { above }
+          }
+      }
+  }
+% Far away a finite limit is a level line.
+\cs_new_protected:Npn \@@_cdraw_limit_far:
+  {
+    \fp_set:Nn \l_@@_view_from_fp { sign( \@@_const:V \l_@@_ca_x_tl ) }
+    \seq_put_right:Nn \l_@@_view_xs_seq { 0 }
+    \seq_put_right:Ne \l_@@_view_xs_seq
+      { \fp_eval:n { 10 * \l_@@_view_from_fp } }
+    \@@_number:eN { \tc_object_item:n { result } } \l_@@_cdraw_tl
+    \tl_if_empty:NF \l_@@_cdraw_tl
+      {
+        \@@_if_finite:eT { \@@_const:V \l_@@_cdraw_tl }
+          {
+            \seq_put_right:Ne \l_@@_cdraw_dash_seq
+              { {l} { {n}{0}{1} } { \exp_not:V \l_@@_cdraw_tl } }
+            \@@_view_feature:e { \@@_const:V \l_@@_cdraw_tl }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_cdraw_taylor:
+  {
+    \tl_set:Nn \l_@@_cdraw_half_tl { 3.2 }
+    \@@_cdraw_bands:
+    \@@_cdraw_marks:n { point }
+    \tl_set:Ne \l_@@_cdraw_tl { \tc_object_item:n { _tree } }
+    \seq_put_right:Ne \l_@@_view_plot_seq
+      {
+        { curve.secondary } { \exp_not:V \l_@@_cdraw_tl }
+        { {x}{-inf}{ } } { {x}{inf}{ } } { 0 } { 0 }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Regions}
+%
+%    \begin{macrocode}
+% The two curves go on a little outside the region.
+\cs_new_protected:Npn \@@_cdraw_other:
+  {
+    \seq_if_empty:NTF \l_@@_pair_seq
+      { \@@_cdraw_tangents: }
+      {
+        \str_if_eq:VnTF \l_@@_cdraw_op_tl { riemann }
+          { \@@_cdraw_strips: }
+          {
+            \tc_key_get:nN { fill } \l_@@_cdraw_tl
+            \@@_view_pairs:
+            \str_if_eq:VnT \l_@@_cdraw_tl { false }
+              { \seq_clear:N \l_@@_view_shade_seq }
+          }
+        \@@_cdraw_region:
+        \@@_cdraw_axis:
+        \@@_cdraw_marks:n { point }
+      }
+  }
+\cs_new_protected:Npn \@@_cdraw_region:
+  {
+    \bool_set_true:N \l_@@_cdraw_region_bool
+    \int_zero:N \l_@@_view_n_int
+    \seq_map_inline:Nn \l_@@_pair_seq { \@@_cdraw_pair:nnnnnn ##1 }
+  }
+\cs_new_protected:Npn \@@_cdraw_pair:nnnnnn #1#2#3#4#5#6
+  {
+    \int_incr:N \l_@@_view_n_int
+    \tl_set:Ne \l_@@_cdraw_tl
+      {
+        \int_compare:nNnTF \l_@@_view_n_int = { 1 }
+          { { {x}{-inf}{ } } } { \exp_not:n { {#3} } }
+        \int_compare:nNnTF \l_@@_view_n_int = { \seq_count:N \l_@@_pair_seq }
+          { { {x}{inf}{ } } } { \exp_not:n { {#4} } }
+        { 1 } { 1 }
+      }
+    \seq_put_right:Ne \l_@@_view_plot_seq
+      { \exp_not:n { { curve } {#1} } \exp_not:V \l_@@_cdraw_tl }
+    \str_if_eq:nnF {#2} { {n}{0}{1} }
+      {
+        \seq_put_right:Ne \l_@@_view_plot_seq
+          { \exp_not:n { { curve } {#2} } \exp_not:V \l_@@_cdraw_tl }
+      }
+  }
+\cs_new_protected:Npn \@@_cdraw_axis:
+  {
+    \tl_set:Ne \l_@@_cdraw_tl { \tc_object_item:n { _axis } }
+    \tl_if_empty:NF \l_@@_cdraw_tl
+      { \exp_after:wN \@@_cdraw_axis:nn \l_@@_cdraw_tl }
+  }
+\cs_new_protected:Npn \@@_cdraw_axis:nn #1#2
+  {
+    \str_if_eq:nnTF {#1} { x }
+      {
+        \seq_put_right:Nn \l_@@_cdraw_dash_seq { {v} {#2} }
+        \seq_put_right:Ne \l_@@_view_xs_seq { \@@_const:n {#2} }
+      }
+      {
+        \seq_put_right:Nn \l_@@_cdraw_dash_seq { {l} { {n}{0}{1} } {#2} }
+        \@@_view_feature:e { \@@_const:n {#2} }
+      }
+  }
+\cs_new_protected:Npn \@@_cdraw_strips:
+  {
+    \bool_set_true:N \l_@@_cdraw_strips_bool
+    \@@_number:eN { \tc_object_item:n { lower } } \l_@@_lo_tl
+    \@@_number:eN { \tc_object_item:n { upper } } \l_@@_hi_tl
+    \tl_set:Ne \l_@@_cdraw_tl { \tc_object_item:n { steps } }
+    \tl_set:Ne \l_@@_ms_kind_tl { \tc_object_item:n { _kind } }
+    \@@_view_strips:VeeV \l_@@_cdraw_tl { \@@_const:V \l_@@_lo_tl }
+      { \@@_const:V \l_@@_hi_tl } \l_@@_ms_kind_tl
+  }
+% The part that is measured has its two ends as points.
+\cs_new_protected:Npn \@@_cdraw_arc:
+  {
+    \seq_clear:N \l_@@_view_shade_seq
+    \seq_map_inline:Nn \l_@@_pair_seq { \@@_view_reach:nnnnnn ##1 }
+    \@@_cdraw_region:
+    \@@_cdraw_arc_end:e
+      {
+        \exp_last_unbraced:Ne \@@_arc_lo:nnnnnn
+          { \seq_item:Nn \l_@@_pair_seq { 1 } }
+      }
+    \@@_cdraw_arc_end:e
+      {
+        \exp_last_unbraced:Ne \@@_arc_hi:nnnnnn
+          { \seq_item:Nn \l_@@_pair_seq { -1 } }
+      }
+    \@@_cdraw_axis:
+  }
+\cs_new:Npn \@@_arc_lo:nnnnnn #1#2#3#4#5#6 { \exp_not:n {#3} }
+\cs_new:Npn \@@_arc_hi:nnnnnn #1#2#3#4#5#6 { \exp_not:n {#4} }
+\cs_new_protected:Npn \@@_cdraw_arc_end:n #1
+  {
+    \@@_value:nN {#1} \l_@@_cdraw_tl
+    \tl_if_empty:NF \l_@@_cdraw_tl
+      { \@@_view_point:nnVn { point } {#1} \l_@@_cdraw_tl { above } }
+  }
+\cs_generate_variant:Nn \@@_cdraw_arc_end:n { e }
+%    \end{macrocode}
+%
+% \subsection{Two graphs, whole domains}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_cdraw_meet:
+  {
+    \seq_map_inline:Nn \l_@@_pair_seq { \@@_cdraw_meet:nnnnnn ##1 }
+    \@@_cdraw_marks:n { point }
+  }
+\cs_new_protected:Npn \@@_cdraw_meet:nnnnnn #1#2#3#4#5#6
+  {
+    \@@_view_plot:n { { curve } {#1} {#3} {#4} {#5} {#6} }
+    \str_if_eq:nnF {#2} { {n}{0}{1} }
+      { \@@_view_plot:n { { curve } {#2} {#3} {#4} {#5} {#6} } }
+  }
+\cs_new_protected:Npn \@@_cdraw_whole:
+  {
+    \tl_clear:N \l_@@_cdraw_half_tl
+    \@@_cdraw_bands:
+    \@@_cdraw_marks:n { point }
   }
 %</code>
 %    \end{macrocode}

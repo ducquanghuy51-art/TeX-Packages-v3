@@ -104,13 +104,18 @@
 \cs_new_protected:Npn \@@_items:nN #1#2
   {
     \@@_item:nN {#1} \l_@@_items_tl
+    \@@_items:N #2
+  }
+% The same for the text in |items_tl|.
+\cs_new_protected:Npn \@@_items:N #1
+  {
     \@@_split:VN \l_@@_items_tl \l_@@_items_seq
-    \seq_clear:N #2
+    \seq_clear:N #1
     \seq_map_inline:Nn \l_@@_items_seq
       {
         \regex_match:NnTF \c_@@_only_field_regex {##1}
-          { \@@_items_field:w ##1 \q_stop #2 }
-          { \seq_put_right:Nn #2 {##1} }
+          { \@@_items_field:w ##1 \q_stop #1 }
+          { \seq_put_right:Nn #1 {##1} }
       }
   }
 \use:e

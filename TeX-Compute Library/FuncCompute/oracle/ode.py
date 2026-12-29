@@ -31,79 +31,59 @@ def _rhs(eq, x, y):
         raise Fail("bad-input") from exc
 
 
-def solve(eq, init_point=None, lower_bound=None, upper_bound=None, step_size=None, **kwargs):
-    if init_point is None:
-        init_point = kwargs.get("init-point", "(0, 1)")
-    if lower_bound is None:
-        lower_bound = kwargs.get("lower-bound")
-    if upper_bound is None:
-        upper_bound = kwargs.get("upper-bound", 1)
-    if step_size is None:
-        step_size = kwargs.get("step-size", 0.1)
-    m = _PT_RE.match(str(init_point).strip())
+def solve(eq, initial, upper, **kwargs):
+    m = _PT_RE.match(str(initial).strip())
     if not m:
         raise Fail("bad-input")
-    x = float(m.group(1))
-    y = float(m.group(2))
-    if lower_bound is not None and float(str(lower_bound).strip()) != x:
-        raise Fail("bad-input")  # nghiệm bắt đầu từ điểm đầu
-    xb = float(str(upper_bound).strip())
-    h = float(str(step_size).strip())
-    if h <= 0 or xb < x:
+    x, y = float(m.group(1)), float(m.group(2))
+    wide = float(upper) - x
+    raw = kwargs.get("step-size")
+    if raw is not None and float(raw) <= 0:
         raise Fail("bad-input")
-    steps = max(0, int(round((xb - x) / h)))
-    pts = [f"({_fmt(x)},{_fmt(y)})"]
+    steps = 10 if raw is None else max(1, round(abs(wide) / float(raw)))
+    h = wide / steps
+    pts = [f"({_fmt(x)}, {_fmt(y)})"]
     for _ in range(steps):
         k1 = _rhs(eq, x, y)
-        k2 = _rhs(eq, x + h / 2.0, y + h * k1 / 2.0)
-        k3 = _rhs(eq, x + h / 2.0, y + h * k2 / 2.0)
-        k4 = _rhs(eq, x + h, y + h * k3)
-        y = y + (h / 6.0) * (k1 + 2 * k2 + 2 * k3 + k4)
-        x = x + h
-        pts.append(f"({_fmt(x)},{_fmt(y)})")
-    return {
-        "points": ",".join(pts),
-        "final-value": _fmt(y),
-        "status": "ok",
-    }
+        if kwargs.get("method") == "euler":
+            y += h * k1
+        else:
+            k2 = _rhs(eq, x + h / 2, y + h * k1 / 2)
+            k3 = _rhs(eq, x + h / 2, y + h * k2 / 2)
+            k4 = _rhs(eq, x + h, y + h * k3)
+            y += h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+        x += h
+        pts.append(f"({_fmt(x)}, {_fmt(y)})")
+    return {"points": ", ".join(pts), "final-value": _fmt(y), "status": "ok"}
 
 
 def keys(inputs):
-    parts = [f"eq = {{{inputs['eq']}}}"]
-    for k in ("init-point", "lower-bound", "upper-bound", "step-size"):
-        if inputs.get(k) is not None:
-            v = inputs[k]
-            parts.append(f"{k} = {{{v}}}" if k == "init-point" else f"{k} = {v}")
-    return ", ".join(parts)
+    return ", ".join(f"{k} = {{{v}}}" for k, v in inputs.items()) + ", decimals = 6"
 
 
 EDGE = [
-    {"eq": "y' = y", "init-point": "(0, 1)", "lower-bound": "0", "upper-bound": "1", "step-size": "0.5"},
-    {"eq": "y' = x", "init-point": "(0, 0)", "lower-bound": "0", "upper-bound": "1", "step-size": "0.5"},
-    {"eq": "y' = x", "init-point": "(1, 2)", "lower-bound": "1", "upper-bound": "2", "step-size": "0.5"},
-    {"eq": "y' = x", "init-point": "(1, 2)", "lower-bound": "0", "upper-bound": "2", "step-size": "0.5"},
+    {"eq": "y' = y", "initial": "(0, 1)", "upper": "1", "step-size": "0.5"},
+    {"eq": "y' = x", "initial": "(0, 0)", "upper": "1"},
+    {"eq": "y' = x", "initial": "(1, 2)", "upper": "2", "step-size": "0.25", "method": "euler"},
+    {"eq": "y' = x - y", "initial": "(1, 2)", "upper": "0", "step-size": "0.25", "method": "rk4"},
+    {"eq": "y' = x", "initial": "(1, 2)", "upper": "2", "step-size": "-1"},
 ]
 
 EXAMPLES = [
     (
-        {"eq": "y' = y", "init-point": "(0, 1)", "lower-bound": "0", "upper-bound": "1", "step-size": "0.5"},
-        {
-            "points": "(0,1),(0.5,1.648438),(1,2.717346)",
-            "final-value": "2.717346",
-            "status": "ok",
-        },
+        {"eq": "y' = y", "initial": "(0, 1)", "upper": "1", "step-size": "0.5"},
+        {"points": "(0, 1), (0.5, 1.648438), (1, 2.717346)", "final-value": "2.717346", "status": "ok"},
     ),
 ]
 
 
 def cases(rng, count):
     out = list(EDGE)
-    while len(out) < count:
-        a = rng.randint(-1, 2)
-        b = rng.randint(-1, 1)
-        rhs = f"{a}*x + {b}*y".replace("+ -", "- ")
-        y0 = rng.randint(0, 3)
-        out.append({"eq": f"y' = {rhs}", "init-point": f"(0, {y0})", "lower-bound": "0", "upper-bound": "1", "step-size": "0.5"})
+    while len(out) < min(count, 60):
+        a, b = rng.randint(-1, 2), rng.randint(-1, 1)
+        case = {"eq": f"y' = ({a})*x + ({b})*y", "initial": f"(0, {rng.randint(0, 3)})", "upper": str(rng.randint(1, 2)),
+                "step-size": "0.5", "method": rng.choice(["rk4", "euler"])}
+        out.append(case)
     return out
 
 

@@ -1,4 +1,4 @@
-% T1: Function draw; messages raised here: not-solved
+% T1: graphs of functions; messages raised here: not-solved, missing-key, bad-choice
 \input{regression-test.tex}
 \documentclass{article}
 \ExplSyntaxOn
@@ -12,15 +12,54 @@
 \CalcSetup{ locale = en }
 \begin{document}
 \START
-\TEST{function-draw-basic}{
-  \par
-  \CalcSolveFunction{id=f1, expr={x^2 - 2*x}}
-  \CalcDrawFunction{ id = f1 }
-  \par
+\TEST{parabola}{
+  \CalcSolveFunction{id = g, expr = x^2 - 2x}
+  \CalcDrawFunction{ id = g }
 }
-\TEST{function-draw-not-solved}{
+\TEST{quotient}{
+  \CalcSolveFunction{id = g, expr = (2x - 1)/(x + 1)}
+  \CalcDrawFunction{ id = g }
+}
+\TEST{square root, domain and hole}{
+  \CalcSolveFunction{id = g, expr = sqrt(4 - x^2)}
+  \CalcDrawFunction{ id = g }
+  \CalcSolveFunction{id = g, expr = x^2, domain = {[-1, 2)}}
+  \CalcDrawFunction{ id = g, show = endpoints }
+  \CalcSolveFunction{id = g, expr = (x^2 - 1)/(x - 1)}
+  \CalcDrawFunction{ id = g }
+}
+\TEST{pieces and periods}{
+  \CalcSolveFunction{id = g, pieces = {x + 1 : x < 1, x^2 : x >= 1}}
+  \CalcDrawFunction{ id = g }
+  \CalcSolveFunction{id = g, expr = tan(x)}
+  \CalcDrawFunction{ id = g }
+  \CalcSolveFunction{id = g, expr = sin(t), var = t}
+  \CalcDrawFunction{ id = g }
+}
+\TEST{parts}{
+  \CalcSolveFunction{id = g, expr = x^3 - 3x}
+  \CalcDrawFunction{ id = g, show = {extrema, inflections, projections, concavity}, labels = {A, O, B} }
+  \CalcSolveFunction{id = g, expr = x^3 - 3x}
+  \CalcDrawFunction{ id = g, show = none }
+  \CalcSolveFunction{id = g, expr = x^3 - 3x}
+  \CalcDrawFunction{ id = g, show = extrema, labels = true }
+}
+\TEST{tangents and regions}{
+  \CalcSolveFunction{id = g, expr = x^2 - 2x}
+  \CalcDrawFunction{ id = g, tangents-at = {0, 3/2} }
+  \CalcSolveFunction{id = g, expr = x^2}
+  \CalcDrawFunction{ id = g, between = x + 2 }
+  \CalcSolveFunction{id = g, expr = x^2 + 1}
+  \CalcDrawFunction{ id = g, fill = true, lower = 0, upper = 1 }
+  \CalcSolveFunction{id = g, expr = x^2 + 1}
+  \CalcDrawFunction{ id = g, partition = 4, lower = 0, upper = 2, sample = midpoint }
+}
+\TEST{errors}{
   \CalcSetup{ on-error = warning }
-  \CalcDefineFunction{id = p2, expr={x^2 - 2*x}}
-  \CalcDrawFunction{ id = p2 }
+  \CalcDefineFunction{id = p, expr = x^2}
+  \CalcDrawFunction{ id = p }
+  \CalcSolveFunction{id = g, expr = x^2}
+  \CalcDrawFunction{ id = g, partition = 4 }
+  \CalcDrawFunction{ id = g, show = curve }
 }
 \END
