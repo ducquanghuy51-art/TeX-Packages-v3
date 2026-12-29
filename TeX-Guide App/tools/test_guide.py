@@ -159,7 +159,7 @@ class ShortGuides(unittest.TestCase):
         objects, blocks = sources.packages()["fastgeo"][1]["objects"], ai_guide.recipes("fastgeo")
         ai_guide.check_recipes("fastgeo", objects, blocks)
         groups = next(groups for _, groups in blocks)
-        lost = groups[0][2].pop(0)
+        lost = groups[0][2].pop(2)   # midpoint-of chỉ có một dòng
         with self.assertRaisesRegex(sources.Problem, "thiếu dòng mẫu"):
             ai_guide.check_recipes("fastgeo", objects, blocks)
         groups[0][2].append((lost[0] + ", radius=2", ""))
