@@ -182,7 +182,9 @@ EDGE = [
     {"data": "4, 4, 4", "op": "min-max"},
 ]
 
-EXAMPLES = []
+EXAMPLES = [
+    ({"data": "4, 6, 6, 8, 11"}, {"n": "5", "mean": "7", "median": "6", "modes": "6", "variance": "28/5", "sample-variance": "7", "quartiles": "5, 6, 19/2", "range": "7", "iqr": "9/2", "sum-squares": "273"}),
+]
 
 
 def some(rng):

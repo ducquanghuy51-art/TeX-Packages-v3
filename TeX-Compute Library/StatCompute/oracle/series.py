@@ -71,7 +71,9 @@ EDGE = [
     {"columns": "3, 5, 8; 4, 0, 6", "labels": "A, B, C", "op": "slice", "with": "C, A"},
 ]
 
-EXAMPLES = []
+EXAMPLES = [
+    ({"columns": "3, 5, 8", "labels": "2021, 2022, 2023"}, {"total": "16", "mean": "16/3", "growth": "2, 3", "growth-rate": "2/3, 3/5"}),
+]
 
 
 def some(rng):

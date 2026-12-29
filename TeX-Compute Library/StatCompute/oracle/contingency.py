@@ -72,7 +72,9 @@ EDGE = [
     {"counts": "0, 0"},
 ]
 
-EXAMPLES = []
+EXAMPLES = [
+    ({"counts": "10, 20; 30, 40"}, {"total": "100", "row-totals": "30, 70", "col-totals": "40, 60", "expected": "12, 18; 28, 42", "chi-square": "50/63"}),
+]
 
 
 def some(rng):

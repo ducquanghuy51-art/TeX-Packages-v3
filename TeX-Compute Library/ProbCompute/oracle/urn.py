@@ -1,6 +1,7 @@
 """Oracle của Urn (fastprob). Viết từ định nghĩa toán, không từ mã TeX (luật T11)."""
 import itertools
 import math
+import re
 import sys
 from fractions import Fraction as Fr
 from pathlib import Path
@@ -19,6 +20,8 @@ def solve(items, draws, event, replace="false", ordered="false"):
     size = [whole(v, 1, 100000) for _, v in got]
     names = [n for n, _ in got]
     bad(len(names) > 8 or len(set(names)) < len(names))
+    known = {*names, "all-same", "all-different", "and", "or", "not"}
+    bad(any(w not in known for w in re.findall(r"[^\W\d][\w-]*", event)))
     k = whole(draws, 0, 100 if replace == "true" else sum(size))
     good = 0
     for c in itertools.product(range(k + 1), repeat=len(names)):

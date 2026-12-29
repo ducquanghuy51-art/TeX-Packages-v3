@@ -141,7 +141,9 @@ EDGE = [
     {"data": "3, 7, 8, 12, 14, 15, 21, 22, 30", "count": "3"},
 ]
 
-EXAMPLES = []
+EXAMPLES = [
+    ({"ends": "0, 10, 20, 30", "freqs": "5, 8, 7"}, {"n": "20", "mean": "16", "median": "65/4", "mode": "35/2", "modal-class": "[10,20)", "variance": "59", "cumulative": "5, 13, 20"}),
+]
 
 
 def some(rng):

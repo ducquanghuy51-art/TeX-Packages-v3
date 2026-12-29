@@ -606,16 +606,16 @@ def _load_oracle_example_keys(root, module_name, cid="f1"):
     path = root / "oracle" / f"{module_name}.py"
     if not path.is_file():
         return None, []
-    try:
-        spec = importlib.util.spec_from_file_location(f"oracle_{module_name}", path)
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        if getattr(mod, "EXAMPLES", None) and callable(getattr(mod, "keys", None)):
-            inp = mod.EXAMPLES[0][0]
-            setup_lines = list(mod.setup(cid, inp)) if callable(getattr(mod, "setup", None)) else []
-            return mod.keys(inp), setup_lines
-    except Exception:
-        return None, []
+    # Hai gói có thể có tệp dùng chung cùng tên (oracle/_chung.py): bỏ bản đã nạp của gói khác.
+    for key in [k for k in sys.modules if k.startswith("_") and "/oracle/" in str(getattr(sys.modules[k], "__file__", ""))]:
+        del sys.modules[key]
+    spec = importlib.util.spec_from_file_location(f"oracle_{module_name}", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    if getattr(mod, "EXAMPLES", None) and callable(getattr(mod, "keys", None)):
+        inp = mod.EXAMPLES[0][0]
+        setup_lines = list(mod.setup(cid, inp)) if callable(getattr(mod, "setup", None)) else []
+        return mod.keys(inp), setup_lines
     return None, []
 
 
@@ -644,6 +644,8 @@ def render_figures_tex(root, manifest, keys):
         idx += 1
         key_str, setup_lines = _load_oracle_example_keys(root, spec["module"], f"f{idx}")
         if key_str is None:
+            if spec.get("forms"):
+                raise ValueError(f"{name}/oracle/{spec['module']}.py: EXAMPLES cần ít nhất một ca hợp lệ để sinh hình")
             all_in, _req, _rb, _opt = _split_inputs(spec.get("input", []))
             key_str = ", ".join(f"{k} = {_key_example(keys, k)}" for k in all_in)
         if idx > 1:

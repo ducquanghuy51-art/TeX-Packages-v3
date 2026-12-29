@@ -101,6 +101,8 @@ def _self_test(module):
             if expected != exc.args[0]:
                 raise AssertionError(f"EXAMPLE[{idx}]: mong đợi {expected!r}, gặp Fail({exc!r})")
             continue
+        if isinstance(expected, dict):  # ví dụ tính tay chỉ cần nêu vài trường
+            got = {k: got.get(k) for k in expected}
         if got != expected:
             raise AssertionError(f"EXAMPLE[{idx}]: mong đợi {expected!r}, nhận {got!r}")
     if callable(getattr(module, "cases", None)):

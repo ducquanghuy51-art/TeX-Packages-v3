@@ -80,7 +80,9 @@ EDGE = [
     {"x-vals": "5", "y-vals": "3"},
 ]
 
-EXAMPLES = []
+EXAMPLES = [
+    ({"x-vals": "1, 2, 3, 4", "y-vals": "2, 4, 5, 9"}, {"mean-x": "5/2", "mean-y": "5", "covariance": "11/4", "slope": "11/5", "intercept": "-1/2", "r-squared": "121/130"}),
+]
 
 
 def some(rng):

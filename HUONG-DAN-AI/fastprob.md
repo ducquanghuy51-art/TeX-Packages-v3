@@ -202,7 +202,7 @@ $P(A \cap \overline B) = \ProbPrint{from = e.query-prob}$
 \begin{center}\ProbDrawEvents{id = e}\end{center}
 ```
 
-### Tree: Cây xác suất nhiều tầng, xác suất toàn phần và Bayes
+### Tree: Sơ đồ cây xác suất nhiều tầng, xác suất toàn phần và Bayes
 
 Lệnh: `\ProbSolveTree`, `\ProbDrawTree`.
 

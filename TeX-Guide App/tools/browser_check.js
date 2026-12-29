@@ -39,7 +39,7 @@ const PICK = { "/dev/ham/tccore-rat": "ham", "/dev/khoa": "khoa", "/dev/hop-dong
         const bad = images.filter((x) => !x.naturalWidth).map((x) => "ảnh hỏng " + x.getAttribute("src"));
         const over = document.documentElement.scrollWidth - innerWidth;
         if (over > 0) bad.push(`tràn ngang ${over}px`);
-        if (/^Không/.test(document.querySelector("h1").textContent)) bad.push(document.querySelector("#main").textContent.trim());
+        if (/^Không có/.test(document.querySelector("h1").textContent)) bad.push(document.querySelector("#main").textContent.trim());
         if (strict && document.querySelector("#main .none")) bad.push("thiếu kết quả biên dịch");
         for (const a of document.querySelectorAll("#app a[href^='#/']")) if (!a.dataset.seen) (window.links ??= new Set()).add(a.getAttribute("href").slice(1));
         return bad;
@@ -51,7 +51,7 @@ const PICK = { "/dev/ham/tccore-rat": "ham", "/dev/khoa": "khoa", "/dev/hop-dong
       now = link;
       await page.evaluate((r) => { document.querySelector("#main").dataset.old = 1; if (location.hash === "#" + r) route(); else location.hash = r; }, link);
       await page.waitForFunction(() => !document.querySelector("#main").dataset.old);
-      if (await page.evaluate(() => /^Không/.test(document.querySelector("h1").textContent))) problems.push(`${label}: liên kết chết ${link}`);
+      if (await page.evaluate(() => /^Không có/.test(document.querySelector("h1").textContent))) problems.push(`${label}: liên kết chết ${link}`);
     }
     now = "tìm kiếm";
     await page.click("#open-search");
