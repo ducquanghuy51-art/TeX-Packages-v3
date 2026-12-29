@@ -132,7 +132,7 @@ class Trace:
             v = {k: float(x) for k, x in re.findall(r"([xwh])=(-?[\d.]+)", arg)}
             if len(v) == 3: self.bars.append((v["x"], v["w"], v["h"]))
         elif kind in ("label", "legend"):
-            self.texts.append(re.sub(r"^\([^)]*\)\s*(?:anchor=\S+|(?:above|below|left|right|~|\s)+)?", "", arg))
+            self.texts.append(re.sub(r"^\([^)]*\)\s*(?:anchor=(?:north|south|east|west|center|\s)+|(?:above|below|left|right|~|\s)+)?", "", arg))
         elif kind == "node" and pts:
             name, txt = arg.split("(", 1)[0].strip(), arg.split(")", 1)[1].strip()
             self.nodes[name] = norm(txt) or name; self.verts.append(pts[0]); self.texts.append(txt)
