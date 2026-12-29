@@ -1,0 +1,398 @@
+% \iffalse meta-comment
+% Part of fastfunc. Typeset through fastfunc.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Equations}
+%
+% The zeros of a tree in |x|. A polynomial gives fractions and square
+% roots; an unknown that occurs once is freed step by step; a product is
+% zero when a factor is. Everything else is searched in the window
+% |lo|\dots|hi| and a decimal is taken for the number that it looks like.
+%
+% A mark is a pair of a decimal and a tree. Marks are kept in increasing
+% order and without repetitions.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Equations}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastfunc>
+\fp_new:N \l_@@_win_lo_fp
+\fp_new:N \l_@@_win_hi_fp
+\bool_new:N \l_@@_win_bool
+\cs_new_protected:Npn \@@_quiet:
+  { \fp_trap:nn { invalid_operation } { none } }
+\cs_new_protected:Npn \@@_loud:
+  { \fp_trap:nn { invalid_operation } { error } }
+\cs_new:Npn \@@_ev:n #1 { nan }
+\cs_new_protected:Npn \@@_ev_set:n #1
+  { \cs_set:Npe \@@_ev:n ##1 { \tc_tree_fp:nnn {#1} { x } {##1} } }
+\cs_generate_variant:Nn \@@_ev_set:n { V , e }
+\cs_new_protected:Npn \@@_ev_poly:n #1
+  { \cs_set:Npe \@@_ev:n ##1 { \@@_po_fp:nn {#1} {##1} } }
+% The value of a tree at a decimal.
+\cs_new:Npn \@@_at:nn #1#2
+  { \fp_to_tl:n { \tc_tree_fp:nnn {#1} { x } {#2} } }
+\cs_new:Npn \@@_const:n #1 { \fp_to_tl:n { \tc_tree_fp:nnn {#1} { } { } } }
+\cs_generate_variant:Nn \@@_at:nn { Vn , VV , nV , Ve , ne }
+\cs_generate_variant:Nn \@@_const:n { V , e }
+\prg_new_conditional:Npnn \@@_if_finite:n #1 { p , T , F , TF }
+  {
+    \str_case:nnTF {#1} { { inf } { } { -inf } { } { nan } { } }
+      { \prg_return_false: } { \prg_return_true: }
+  }
+\prg_generate_conditional_variant:Nnn \@@_if_finite:n { V , e }
+  { p , T , F , TF }
+%    \end{macrocode}
+%
+% \subsection{Marks}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_mark_put:Nn #1#2
+  { \seq_put_right:Ne #1 { { \@@_const:n {#2} } { \exp_not:n {#2} } } }
+\cs_generate_variant:Nn \@@_mark_put:Nn { NV , Ne }
+\cs_new_protected:Npn \@@_mark_sort:N #1
+  {
+    \seq_sort:Nn #1
+      {
+        \fp_compare:nNnTF { \use_i:nn ##1 } > { \use_i:nn ##2 }
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+    \seq_clear:N \l_@@_mark_seq
+    \tl_set:Nn \l_@@_mark_tl { nan }
+    \seq_map_inline:Nn #1 { \@@_mark_once:nn ##1 }
+    \seq_set_eq:NN #1 \l_@@_mark_seq
+  }
+\seq_new:N \l_@@_mark_seq
+\tl_new:N \l_@@_mark_tl
+% Of two equal marks the one that is known better stays.
+\cs_new_protected:Npn \@@_mark_once:nn #1#2
+  {
+    \@@_if_finite:nT {#1}
+      {
+        \fp_compare:nNnTF
+          { abs( #1 - \l_@@_mark_tl ) } < { 1e-9 * max( 1 , abs(#1) ) }
+          {
+            \str_if_eq:eeF { \use_i:nnn #2 } { x }
+              {
+                \seq_pop_right:NN \l_@@_mark_seq \l_@@_mark_tl
+                \seq_put_right:Nn \l_@@_mark_seq { {#1} {#2} }
+              }
+          }
+          { \seq_put_right:Nn \l_@@_mark_seq { {#1} {#2} } }
+        \tl_set:Nn \l_@@_mark_tl {#1}
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{One sign change}
+%
+% Between two values with different signs the chord is cut, and an end
+% that stays too long counts half (the Illinois rule).
+%    \begin{macrocode}
+\clist_map_inline:nn { a , b , c , fa , fb , fc , d }
+  { \fp_new:c { l_@@_ze_ #1 _fp } }
+\int_new:N \l_@@_ze_int
+\int_new:N \l_@@_ze_side_int
+\cs_new_protected:Npn \@@_cross:nnN #1#2#3
+  {
+    \fp_set:Nn \l_@@_ze_a_fp {#1}
+    \fp_set:Nn \l_@@_ze_b_fp {#2}
+    \fp_set:Nn \l_@@_ze_fa_fp { \@@_ev:n { \l_@@_ze_a_fp } }
+    \fp_set:Nn \l_@@_ze_fb_fp { \@@_ev:n { \l_@@_ze_b_fp } }
+    \int_zero:N \l_@@_ze_int
+    \int_zero:N \l_@@_ze_side_int
+    \fp_set:Nn \l_@@_ze_d_fp { inf }
+    \bool_do_until:nn
+      {
+        \int_compare_p:nNn \l_@@_ze_int > { 80 } ||
+        \fp_compare_p:nNn \l_@@_ze_fc_fp = { 0 } ||
+        \fp_compare_p:nNn \l_@@_ze_d_fp
+          < { 1e-15 * max( 1 , abs(\l_@@_ze_c_fp) ) }
+      }
+      { \@@_cross_step: }
+    \fp_set_eq:NN #3 \l_@@_ze_c_fp
+  }
+\cs_new_protected:Npn \@@_cross_step:
+  {
+    \int_incr:N \l_@@_ze_int
+    \fp_set_eq:NN \l_@@_ze_d_fp \l_@@_ze_c_fp
+    \fp_set:Nn \l_@@_ze_c_fp
+      {
+        \int_if_odd:nTF { \l_@@_ze_int / 8 }
+          { ( \l_@@_ze_a_fp + \l_@@_ze_b_fp ) / 2 }
+          {
+            \l_@@_ze_b_fp - \l_@@_ze_fb_fp
+            * ( \l_@@_ze_b_fp - \l_@@_ze_a_fp )
+            / ( \l_@@_ze_fb_fp - \l_@@_ze_fa_fp )
+          }
+      }
+    \fp_set:Nn \l_@@_ze_fc_fp { \@@_ev:n { \l_@@_ze_c_fp } }
+    \fp_set:Nn \l_@@_ze_d_fp
+      {
+        min( abs( \l_@@_ze_c_fp - \l_@@_ze_d_fp ) ,
+          abs( \l_@@_ze_b_fp - \l_@@_ze_a_fp ) )
+      }
+    \fp_compare:nNnTF { \l_@@_ze_fc_fp * \l_@@_ze_fb_fp } > { 0 }
+      {
+        \fp_set_eq:NN \l_@@_ze_b_fp \l_@@_ze_c_fp
+        \fp_set_eq:NN \l_@@_ze_fb_fp \l_@@_ze_fc_fp
+        \int_compare:nNnT \l_@@_ze_side_int = { 1 }
+          { \fp_set:Nn \l_@@_ze_fa_fp { \l_@@_ze_fa_fp / 2 } }
+        \int_set:Nn \l_@@_ze_side_int { 1 }
+      }
+      {
+        \fp_set_eq:NN \l_@@_ze_a_fp \l_@@_ze_c_fp
+        \fp_set_eq:NN \l_@@_ze_fa_fp \l_@@_ze_fc_fp
+        \int_compare:nNnT \l_@@_ze_side_int = { -1 }
+          { \fp_set:Nn \l_@@_ze_fb_fp { \l_@@_ze_fb_fp / 2 } }
+        \int_set:Nn \l_@@_ze_side_int { -1 }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Roots of polynomials}
+%
+% The real roots of a polynomial lie between those of its derivative, so
+% they are found from the lowest derivative upwards.
+%    \begin{macrocode}
+\seq_new:N \l_@@_po_chain_seq
+\seq_new:N \l_@@_po_near_seq
+\seq_new:N \l_@@_po_next_seq
+\seq_new:N \l_@@_po_marks_seq
+\tl_new:N \l_@@_po_tl
+\tl_new:N \l_@@_po_part_tl
+\tl_new:N \l_@@_po_tree_tl
+\tl_new:N \l_@@_po_prev_tl
+\tl_new:N \l_@@_po_value_tl
+\fp_new:N \l_@@_po_fp
+\cs_new_protected:Npn \@@_po_near:n #1
+  {
+    \seq_clear:N \l_@@_po_near_seq
+    \seq_clear:N \l_@@_po_chain_seq
+    \tl_set:Nn \l_@@_po_part_tl {#1}
+    \bool_while_do:nn
+      { \int_compare_p:nNn { \tl_count:N \l_@@_po_part_tl } > { 1 } }
+      {
+        \seq_put_left:NV \l_@@_po_chain_seq \l_@@_po_part_tl
+        \tl_set:Ne \l_@@_po_part_tl
+          { \exp_args:NV \@@_po_diff:n \l_@@_po_part_tl }
+      }
+    \seq_map_inline:Nn \l_@@_po_chain_seq { \@@_po_level:n {##1} }
+  }
+\cs_new_protected:Npn \@@_po_level:n #1
+  {
+    \@@_ev_poly:n {#1}
+    \fp_zero:N \l_@@_po_fp
+    \tl_map_inline:nn {#1}
+      {
+        \fp_set:Nn \l_@@_po_fp
+          { max( \l_@@_po_fp , abs( \@@_po_ratio:nn ##1 ) ) }
+      }
+    \fp_set:Nn \l_@@_po_fp
+      {
+        1 + \l_@@_po_fp
+        / abs( \exp_last_unbraced:Ne \@@_po_ratio:nn
+            { \tl_item:nn {#1} { -1 } } )
+      }
+    \seq_put_right:Ne \l_@@_po_near_seq { \fp_to_tl:N \l_@@_po_fp }
+    \seq_clear:N \l_@@_po_next_seq
+    \tl_set:Ne \l_@@_po_prev_tl { \fp_to_tl:n { - \l_@@_po_fp } }
+    \seq_map_inline:Nn \l_@@_po_near_seq { \@@_po_gap:n {##1} }
+    \seq_set_eq:NN \l_@@_po_near_seq \l_@@_po_next_seq
+  }
+\cs_new_protected:Npn \@@_po_gap:n #1
+  {
+    \fp_compare:nNnT
+      { sign( \@@_ev:n { \l_@@_po_prev_tl } ) * sign( \@@_ev:n {#1} ) }
+      < { 0 }
+      {
+        \@@_cross:nnN { \l_@@_po_prev_tl } {#1} \l_@@_po_fp
+        \seq_put_right:Ne \l_@@_po_next_seq { \fp_to_tl:N \l_@@_po_fp }
+      }
+    \fp_compare:nNnT { \@@_ev:n {#1} } = { 0 }
+      { \seq_put_right:Nn \l_@@_po_next_seq {#1} }
+    \tl_set:Nn \l_@@_po_prev_tl {#1}
+  }
+%    \end{macrocode}
+% The roots without repetitions as marks in |marks|. Every fraction that
+% is a root is divided out; what remains names the others.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_po_roots:n #1
+  {
+    \seq_clear:N \l_@@_po_marks_seq
+    \int_compare:nNnT { \tl_count:n {#1} } > { 1 }
+      {
+        \tl_set:Ne \l_@@_po_part_tl { \@@_po_diff:n {#1} }
+        \@@_po_common:nVN {#1} \l_@@_po_part_tl \l_@@_po_tl
+        \@@_po_divide:nV {#1} \l_@@_po_tl
+        \tl_set:Ne \l_@@_po_tl
+          { \exp_args:NV \@@_po_monic:n \l_@@_po_quot_tl }
+        \exp_args:NV \@@_po_near:n \l_@@_po_tl
+        \seq_map_inline:Nn \l_@@_po_near_seq { \@@_po_fraction:n {##1} }
+        \seq_map_inline:Nn \l_@@_po_near_seq { \@@_po_irrational:n {##1} }
+        \@@_mark_sort:N \l_@@_po_marks_seq
+      }
+  }
+\cs_generate_variant:Nn \@@_po_divide:nn { nV }
+\cs_generate_variant:Nn \@@_po_roots:n { V }
+\cs_new_protected:Npn \@@_po_fraction:n #1
+  {
+    \@@_kn_fraction:nn {#1} { 9999 }
+    \bool_if:NT \l_@@_kn_bool
+      {
+        \tl_set:Ne \l_@@_po_value_tl { \@@_kn_pair: }
+        \str_if_eq:eeT
+          {
+            \exp_args:NVV \@@_po_value:nn \l_@@_po_tl \l_@@_po_value_tl
+          }
+          { {0}{1} }
+          {
+            \seq_remove_all:Nn \l_@@_po_near_seq {#1}
+            \@@_mark_put:Ne \l_@@_po_marks_seq
+              { {n} \exp_not:V \l_@@_po_value_tl }
+            \@@_po_divide:Ve \l_@@_po_tl
+              {
+                { \exp_args:NV \tc_rat_neg:n \l_@@_po_value_tl }
+                { {1} {1} }
+              }
+            \tl_set_eq:NN \l_@@_po_tl \l_@@_po_quot_tl
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_po_irrational:n #1
+  {
+    \tl_clear:N \l_@@_po_tree_tl
+    \int_case:nnF { \tl_count:N \l_@@_po_tl }
+      { { 3 } { \@@_po_quadratic:Vn \l_@@_po_tl {#1} } }
+      {
+        \@@_po_even:n {#1}
+        \tl_if_empty:NT \l_@@_po_tree_tl { \@@_po_power:n {#1} }
+        \tl_if_empty:NT \l_@@_po_tree_tl { \@@_po_factor:n {#1} }
+      }
+    \tl_if_empty:NT \l_@@_po_tree_tl
+      { \tl_set:Nn \l_@@_po_tree_tl { {x} {#1} { } } }
+    \@@_mark_put:NV \l_@@_po_marks_seq \l_@@_po_tree_tl
+  }
+% The root of $x^2+bx+c$ next to |#2|.
+\cs_new_protected:Npn \@@_po_quadratic:nn #1#2
+  { \@@_po_quadratic:nnnn #1 {#2} }
+\cs_generate_variant:Nn \@@_po_quadratic:nn { V }
+\cs_new_protected:Npn \@@_po_quadratic:nnnn #1#2#3#4
+  {
+    \tl_set:Ne \l_@@_po_part_tl { \tc_rat_mul:nn {#2} { {-1}{2} } }
+    \tl_set:Ne \l_@@_po_tree_tl
+      {
+        \exp_args:Nne \tc_tree_fn:nn { sqrt }
+          {
+            {n}
+            \exp_args:Ne \tc_rat_sub:nn
+              {
+                \exp_args:NVV \tc_rat_mul:nn
+                  \l_@@_po_part_tl \l_@@_po_part_tl
+              }
+              {#1}
+          }
+      }
+    \fp_compare:nNnT
+      {#4} < { \exp_last_unbraced:NV \@@_po_ratio:nn \l_@@_po_part_tl }
+      {
+        \tl_set:Ne \l_@@_po_tree_tl
+          { \exp_args:NV \tc_tree_neg:n \l_@@_po_tree_tl }
+      }
+    \tl_set:Ne \l_@@_po_tree_tl
+      {
+        \exp_args:NeV \tc_tree_add:nn { {n} \exp_not:V \l_@@_po_part_tl }
+          \l_@@_po_tree_tl
+      }
+  }
+% Only even powers up to four: a square root of a root.
+\cs_new_protected:Npn \@@_po_even:n #1
+  {
+    \bool_lazy_all:nT
+      {
+        { \int_compare_p:nNn { \tl_count:N \l_@@_po_tl } = { 5 } }
+        { \str_if_eq_p:ee { \tl_item:Nn \l_@@_po_tl { 2 } } { {0}{1} } }
+        { \str_if_eq_p:ee { \tl_item:Nn \l_@@_po_tl { 4 } } { {0}{1} } }
+      }
+      {
+        \exp_args:Ne \@@_po_quadratic:nn
+          {
+            { \tl_item:Nn \l_@@_po_tl { 1 } }
+            { \tl_item:Nn \l_@@_po_tl { 3 } } { {1}{1} }
+          }
+          { (#1)^2 }
+        \tl_set:Ne \l_@@_po_tree_tl
+          { \exp_args:NnV \tc_tree_fn:nn { sqrt } \l_@@_po_tree_tl }
+        \@@_po_signed:n {#1}
+      }
+  }
+\cs_new_protected:Npn \@@_po_signed:n #1
+  {
+    \fp_compare:nNnT {#1} < { 0 }
+      {
+        \tl_set:Ne \l_@@_po_tree_tl
+          { \exp_args:NV \tc_tree_neg:n \l_@@_po_tree_tl }
+      }
+  }
+% $x^n=c$.
+\cs_new_protected:Npn \@@_po_power:n #1
+  {
+    \str_if_eq:eeT
+      { \tl_range:Nnn \l_@@_po_tl { 2 } { -2 } }
+      { \prg_replicate:nn { \tl_count:N \l_@@_po_tl - 2 } { { {0}{1} } } }
+      {
+        \tl_set:Ne \l_@@_po_tree_tl { \tl_item:Nn \l_@@_po_tl { 1 } }
+        \tl_set:Ne \l_@@_po_tree_tl
+          {
+            \exp_args:Ne \tc_tree_pow:nn
+              {
+                {n} { \exp_last_unbraced:NV \@@_po_size:nn \l_@@_po_tree_tl }
+                { \exp_last_unbraced:NV \use_ii:nn \l_@@_po_tree_tl }
+              }
+              { {n} {1} { \exp_args:NV \@@_po_degree:n \l_@@_po_tl } }
+          }
+        \@@_po_signed:n {#1}
+      }
+  }
+\cs_new:Npn \@@_po_size:nn #1#2 { \tc_bigint_abs:n {#1} }
+% A factor $x^2-sx+p$ with fractions $s$ and $p$ that has the root |#1|.
+\cs_new_protected:Npn \@@_po_factor:n #1
+  {
+    \seq_map_inline:Nn \l_@@_po_near_seq
+      {
+        \str_if_eq:nnF {#1} {##1} { \@@_po_factor:nn {#1} {##1} }
+        \tl_if_empty:NF \l_@@_po_tree_tl { \seq_map_break: }
+      }
+  }
+\cs_new_protected:Npn \@@_po_factor:nn #1#2
+  {
+    \@@_kn_fraction:nn { #1 + #2 } { 99 }
+    \bool_if:NT \l_@@_kn_bool
+      {
+        \tl_set:Ne \l_@@_po_value_tl { \@@_kn_pair: }
+        \@@_kn_fraction:nn { #1 * #2 } { 99 }
+        \bool_if:NT \l_@@_kn_bool
+          {
+            \tl_set:Ne \l_@@_po_value_tl
+              {
+                { \@@_kn_pair: }
+                { \exp_args:NV \tc_rat_neg:n \l_@@_po_value_tl }
+                { {1}{1} }
+              }
+            \@@_po_divide:VV \l_@@_po_tl \l_@@_po_value_tl
+            \tl_if_empty:NT \l_@@_po_rest_tl
+              { \@@_po_quadratic:Vn \l_@@_po_value_tl {#1} }
+          }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

@@ -405,7 +405,31 @@
         \fp_compare:nNnT \l_@@_kn_tl < { 0 }
           { \tl_set:Ne #1 { \exp_args:NV \tc_tree_neg:n #1 } }
       }
-      { \tl_set:Ne #1 { {x} { \l_@@_kn_tl } { } } }
+      { \@@_known_log:N #1 }
+  }
+\cs_new_protected:Npn \@@_known_log:N #1
+  {
+    \tl_set:Ne #1 { {x} { \l_@@_kn_tl } { } }
+    \@@_kn_fraction:nn { exp( min( \l_@@_kn_tl , 9 ) ) } { 36 }
+    \bool_if:NTF \l_@@_kn_bool
+      {
+        \tl_set:Ne #1
+          { \exp_args:Nne \tc_tree_fn:nn { ln } { {n} \@@_kn_pair: } }
+      }
+      {
+        \fp_compare:nNnT \l_@@_kn_tl > { 0 }
+          {
+            \@@_kn_fraction:nn { ln( \l_@@_kn_tl ) } { 6 }
+            \bool_if:NT \l_@@_kn_bool
+              {
+                \tl_set:Ne #1
+                  {
+                    \exp_args:Nne \tc_tree_fn:nn { exp }
+                      { {n} \@@_kn_pair: }
+                  }
+              }
+          }
+      }
   }
 %</code>
 %    \end{macrocode}

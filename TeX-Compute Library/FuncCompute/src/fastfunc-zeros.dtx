@@ -1,0 +1,515 @@
+% \iffalse meta-comment
+% Part of fastfunc. Typeset through fastfunc.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Zeros of a tree}
+%
+% See the section on equations.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Zeros of a tree}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastfunc>
+\seq_new:N \l_@@_zeros_seq
+\seq_new:N \l_@@_ze_touch_seq
+\tl_new:N \l_@@_ze_top_tl
+\tl_new:N \l_@@_ze_low_tl
+\tl_new:N \l_@@_ze_tl
+\tl_new:N \l_@@_ze_old_tl
+\tl_new:N \l_@@_ze_mid_tl
+\tl_new:N \l_@@_ze_new_tl
+\tl_new:N \l_@@_ze_base_tl
+\tl_new:N \l_@@_ze_step_tl
+\fp_new:N \l_@@_ze_x_fp
+\fp_new:N \l_@@_ze_gap_fp
+\fp_new:N \l_@@_ze_r_fp
+\cs_generate_variant:Nn \tc_tree_if_const:nTF { V }
+\cs_generate_variant:Nn \tc_tree_if_has:nnTF { V }
+\cs_generate_variant:Nn \tc_tree_diff:nn { V }
+% The zeros of a tree as marks in |zeros|, in the window if it is set.
+\cs_new_protected:Npn \@@_zeros:n #1
+  {
+    \seq_clear:N \l_@@_zeros_seq
+    \@@_ze:n {#1}
+    \@@_mark_sort:N \l_@@_zeros_seq
+    \bool_if:NT \l_@@_win_bool { \@@_window:N \l_@@_zeros_seq }
+  }
+\cs_generate_variant:Nn \@@_zeros:n { V , e }
+\cs_new_protected:Npn \@@_window:N #1
+  {
+    \seq_set_filter:NNn #1 #1
+      { \@@_if_inside_p:nn ##1 }
+  }
+\prg_new_conditional:Npnn \@@_if_inside:nn #1#2 { p }
+  {
+    \fp_compare:nNnTF
+      { max( \l_@@_win_lo_fp - (#1) , (#1) - \l_@@_win_hi_fp ) }
+      < { 1e-9 }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+% A mark made of decimals becomes one decimal.
+\cs_new_protected:Npn \@@_ze_put:n #1
+  {
+    \str_if_in:nnTF {#1} { {x} }
+      {
+        \@@_mark_put:Ne \l_@@_zeros_seq { {x} { \@@_const:n {#1} } { } }
+      }
+      { \@@_mark_put:Nn \l_@@_zeros_seq {#1} }
+  }
+\cs_generate_variant:Nn \@@_ze_put:n { V , e }
+\cs_new_protected:Npn \@@_ze:n #1
+  {
+    \tc_tree_if_has:nnT {#1} { x }
+      {
+        \@@_rf_set:nNN {#1} \l_@@_ze_top_tl \l_@@_ze_low_tl
+        \tl_if_empty:NTF \l_@@_ze_low_tl
+          { \@@_ze:nnn #1 }
+          { \@@_ze_rational: }
+      }
+  }
+\cs_new_protected:Npn \@@_ze_rational:
+  {
+    \@@_rf_reduce:NN \l_@@_ze_top_tl \l_@@_ze_low_tl
+    \@@_po_roots:V \l_@@_ze_top_tl
+    \seq_concat:NNN \l_@@_zeros_seq \l_@@_zeros_seq \l_@@_po_marks_seq
+  }
+\cs_new_protected:Npn \@@_ze:nnn #1#2#3
+  {
+    \str_case:nn {#1}
+      {
+        { m } { \@@_ze:n {#2} \@@_ze:n {#3} }
+        { d } { \@@_ze:n {#2} }
+        { p }
+          {
+            \fp_compare:nNnT { \@@_const:n {#3} } > { 0 }
+              { \@@_ze:n {#2} }
+          }
+        { a } { \@@_ze_sum:nn {#2} {#3} }
+        { f } { \@@_ze_fn:nn {#2} {#3} }
+      }
+  }
+\cs_new_protected:Npn \@@_ze_fn:nn #1#2
+  {
+    \str_case:nnF {#1}
+      {
+        { exp } { }
+        { sqrt } { \@@_ze:n {#2} }
+        { abs } { \@@_ze:n {#2} }
+        { ln } { \@@_free:nn {#2} { {n}{1}{1} } }
+        { log } { \@@_free:nn {#2} { {n}{1}{1} } }
+      }
+      { \@@_free:nn { {f}{#1}{#2} } { {n}{0}{1} } }
+  }
+\cs_new_protected:Npn \@@_ze_sum:nn #1#2
+  {
+    \bool_lazy_and:nnTF
+      { ! \tc_tree_if_has_p:nn {#2} { x } }
+      { \int_compare_p:nNn { \@@_count:nnn #1 } = { 1 } }
+      { \@@_free:ne {#1} { \tc_tree_neg:n {#2} } }
+      { \@@_ze_scan:n { {a}{#1}{#2} } }
+  }
+% How often the unknown occurs.
+\cs_new:Npn \@@_count:nnn #1#2#3
+  {
+    \str_case:nnF {#1}
+      {
+        { n } { 0 } { s } { 0 } { k } { 0 } { x } { 0 }
+        { v } { \str_if_eq:nnTF {#2} { x } { 1 } { 0 } }
+        { f } { \@@_count:nnn #3 }
+      }
+      { \@@_count:nnn #2 + \@@_count:nnn #3 }
+  }
+%    \end{macrocode}
+%
+% \subsection{Freeing the unknown}
+%
+% Solves |tree = value|, where the value has no unknown.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_free:nn #1#2
+  {
+    \@@_rf_set:nNN {#1} \l_@@_ze_top_tl \l_@@_ze_low_tl
+    \bool_lazy_and:nnTF
+      { ! \tl_if_empty_p:N \l_@@_ze_low_tl }
+      {
+        \bool_lazy_or_p:nn
+          { \str_if_eq_p:ee { \use_i:nnn #2 } { n } }
+          { \@@_ze_if_linear_p: }
+      }
+      { \@@_free_rational:nn {#1} {#2} }
+      { \@@_free:nnnn {#2} #1 }
+  }
+\cs_generate_variant:Nn \@@_free:nn { ne , nV }
+\prg_new_conditional:Npnn \@@_ze_if_linear: { p , TF }
+  {
+    \bool_lazy_and:nnTF
+      { \int_compare_p:nNn { \tl_count:N \l_@@_ze_top_tl } = { 2 } }
+      { \int_compare_p:nNn { \tl_count:N \l_@@_ze_low_tl } = { 1 } }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_new_protected:Npn \@@_free_rational:nn #1#2
+  {
+    \str_if_eq:eeTF { \use_i:nnn #2 } { n }
+      {
+        \tl_set:Ne \l_@@_ze_top_tl
+          {
+            \exp_args:NVe \@@_po_sub:nn \l_@@_ze_top_tl
+              {
+                \exp_args:NeV \@@_po_scale:nn { \use_none:n #2 }
+                  \l_@@_ze_low_tl
+              }
+          }
+        \@@_ze_rational:
+      }
+      { \@@_ze_put:e { \@@_linear:n {#2} } }
+  }
+% The $x$ with $(c_0+c_1x)/d=v$.
+\cs_new:Npn \@@_linear:n #1
+  {
+    \exp_args:Nee \tc_tree_div:nn
+      {
+        \exp_args:Nee \tc_tree_sub:nn
+          {
+            \exp_args:Ne \tc_tree_mul:nn
+              { {n} \tl_item:Nn \l_@@_ze_low_tl { 1 } } {#1}
+          }
+          { {n} \tl_item:Nn \l_@@_ze_top_tl { 1 } }
+      }
+      { {n} \tl_item:Nn \l_@@_ze_top_tl { 2 } }
+  }
+\cs_generate_variant:Nn \@@_linear:n { V }
+\cs_new_protected:Npn \@@_free:nnnn #1#2#3#4
+  {
+    \str_case:nnF {#2}
+      {
+        { a } { \@@_free_part:nnnn { sub } {#1} {#4} {#3} }
+        { m } { \@@_free_part:nnnn { div } {#1} {#3} {#4} }
+        { d } { \@@_free_over:nnn {#1} {#3} {#4} }
+        { p } { \@@_free_power:nnn {#1} {#3} {#4} }
+        { f } { \@@_free_fn:nnn {#3} {#1} {#4} }
+      }
+      { \@@_ze_scan:e { \tc_tree_sub:nn { {#2}{#3}{#4} } {#1} } }
+  }
+% |#3| is the part that must be constant.
+\cs_new_protected:Npn \@@_free_part:nnnn #1#2#3#4
+  {
+    \tc_tree_if_has:nnTF {#3} { x }
+      {
+        \str_if_eq:nnTF {#1} { sub }
+          {
+            \@@_ze_scan:e
+              {
+                \exp_args:Ne \tc_tree_sub:nn
+                  { \tc_tree_add:nn {#4} {#3} } {#2}
+              }
+          }
+          {
+            \@@_ze_scan:e
+              {
+                \exp_args:Ne \tc_tree_sub:nn
+                  { \tc_tree_mul:nn {#3} {#4} } {#2}
+              }
+          }
+      }
+      { \@@_free:ne {#4} { \use:c { tc_tree_ #1 :nn } {#2} {#3} } }
+  }
+\cs_new_protected:Npn \@@_free_over:nnn #1#2#3
+  {
+    \tc_tree_if_has:nnTF {#2} { x }
+      {
+        \@@_ze_scan:e
+          { \exp_args:Ne \tc_tree_sub:nn { \tc_tree_div:nn {#2} {#3} } {#1} }
+      }
+      {
+        \fp_compare:nNnF { \@@_const:n {#1} } = { 0 }
+          { \@@_free:ne {#3} { \tc_tree_div:nn {#2} {#1} } }
+      }
+  }
+\cs_new_protected:Npn \@@_free_power:nnn #1#2#3
+  {
+    \tc_tree_if_has:nnTF {#2} { x }
+      {
+        \tc_tree_if_has:nnTF {#3} { x }
+          {
+            \@@_ze_scan:e
+              {
+                \exp_args:Ne \tc_tree_sub:nn { \tc_tree_pow:nn {#2} {#3} }
+                  {#1}
+              }
+          }
+          { \@@_free_base:nnn {#1} {#2} {#3} }
+      }
+      {
+        \fp_compare:nNnT { \@@_const:n {#1} } > { 0 }
+          {
+            \@@_free:ne {#3}
+              {
+                \exp_args:Nee \tc_tree_div:nn
+                  { \tc_tree_fn:nn { ln } {#1} }
+                  { \tc_tree_fn:nn { ln } {#2} }
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_free_base:nnn #1#2#3
+  {
+    \tl_set:Ne \l_@@_ze_tl
+      {
+        \exp_args:Nne \tc_tree_pow:nn {#1}
+          { \tc_tree_div:nn { {n}{1}{1} } {#3} }
+      }
+    \fp_compare:nNnTF { \@@_const:n {#1} } < { 0 }
+      {
+        \@@_if_odd:nT {#3}
+          {
+            \@@_free:ne {#2}
+              {
+                \exp_args:Ne \tc_tree_neg:n
+                  {
+                    \exp_args:Nee \tc_tree_pow:nn { \tc_tree_neg:n {#1} }
+                      { \tc_tree_div:nn { {n}{1}{1} } {#3} }
+                  }
+              }
+          }
+      }
+      {
+        \@@_if_even:nT {#3}
+          {
+            \@@_free:ne {#2}
+              { \exp_args:NV \tc_tree_neg:n \l_@@_ze_tl }
+            \tl_set:Ne \l_@@_ze_tl
+              {
+                \exp_args:Nne \tc_tree_pow:nn {#1}
+                  { \tc_tree_div:nn { {n}{1}{1} } {#3} }
+              }
+          }
+        \@@_free:nV {#2} \l_@@_ze_tl
+      }
+  }
+\prg_new_conditional:Npnn \@@_if_odd:n #1 { T , TF }
+  { \@@_parity:nnnn { 1 } #1 }
+\prg_new_conditional:Npnn \@@_if_even:n #1 { T , TF }
+  { \@@_parity:nnnn { 0 } #1 }
+\cs_new:Npn \@@_parity:nnnn #1#2#3#4
+  {
+    \str_if_eq:nnTF { {#2} {#4} } { {n} {1} }
+      {
+        \int_compare:nNnTF { \int_mod:nn { \int_abs:n {#3} } { 2 } } = {#1}
+          { \prg_return_true: } { \prg_return_false: }
+      }
+      { \prg_return_false: }
+  }
+% The function |#1| of |#3| has the value |#2|.
+\cs_new_protected:Npn \@@_free_fn:nnn #1#2#3
+  {
+    \tl_set:Ne \l_@@_ze_tl { \@@_const:n {#2} }
+    \str_case:nn {#1}
+      {
+        { exp }
+          {
+            \fp_compare:nNnT \l_@@_ze_tl > { 0 }
+              { \@@_free:ne {#3} { \tc_tree_fn:nn { ln } {#2} } }
+          }
+        { ln } { \@@_free:ne {#3} { \tc_tree_fn:nn { exp } {#2} } }
+        { log } { \@@_free:ne {#3} { \tc_tree_pow:nn { {n}{10}{1} } {#2} } }
+        { sqrt }
+          {
+            \fp_compare:nNnF \l_@@_ze_tl < { 0 }
+              { \@@_free:ne {#3} { \tc_tree_pow:nn {#2} { {n}{2}{1} } } }
+          }
+        { abs }
+          {
+            \fp_compare:nNnF \l_@@_ze_tl < { 0 }
+              {
+                \@@_free:nn {#3} {#2}
+                \@@_free:ne {#3} { \tc_tree_neg:n {#2} }
+              }
+          }
+        { sin } { \@@_free_angle:nnn { asin } { sub } {#3} }
+        { cos } { \@@_free_angle:nnn { acos } { neg } {#3} }
+        { tan } { \@@_free_angle:nnn { atan } { } {#3} }
+        { cot } { \@@_free_angle:nnn { acot } { } {#3} }
+      }
+  }
+\cs_new_protected:Npn \@@_free_angle:nnn #1#2#3
+  {
+    \bool_lazy_and:nnF
+      { ! \tl_if_empty_p:n {#2} }
+      { \fp_compare_p:nNn { abs( \l_@@_ze_tl ) } > { 1 } }
+      {
+        \@@_known:nN { #1 ( \l_@@_ze_tl ) } \l_@@_ze_base_tl
+        \tl_set:Ne \l_@@_ze_step_tl
+          { \tl_if_empty:nTF {#2} { \@@_turn:n { 1 } } { \@@_turn:n { 2 } } }
+        \@@_ze_angles:n {#3}
+        \str_case:nn {#2}
+          {
+            { sub }
+              {
+                \tl_set:Ne \l_@@_ze_base_tl
+                  {
+                    \exp_args:NeV \tc_tree_sub:nn { \@@_turn:n { 1 } }
+                      \l_@@_ze_base_tl
+                  }
+                \@@_ze_angles:n {#3}
+              }
+            { neg }
+              {
+                \tl_set:Ne \l_@@_ze_base_tl
+                  { \exp_args:NV \tc_tree_neg:n \l_@@_ze_base_tl }
+                \@@_ze_angles:n {#3}
+              }
+          }
+      }
+  }
+\cs_new:Npn \@@_turn:n #1 { \tc_tree_mul:nn { {n}{#1}{1} } { {k}{pi}{ } } }
+% Every $x$ of the window where a linear argument is |base| plus a multiple
+% of |step|.
+\cs_new_protected:Npn \@@_ze_angles:n #1
+  {
+    \@@_rf_set:nNN {#1} \l_@@_ze_top_tl \l_@@_ze_low_tl
+    \@@_ze_if_linear:TF
+      {
+        \fp_set:Nn \l_@@_ze_x_fp
+          { \exp_args:Ne \@@_const:n { \@@_linear:V \l_@@_ze_base_tl } }
+        \fp_set:Nn \l_@@_ze_gap_fp
+          {
+            \@@_const:V \l_@@_ze_step_tl
+            * \exp_last_unbraced:Ne \@@_po_ratio:nn
+              { \tl_item:Nn \l_@@_ze_low_tl { 1 } }
+            / \exp_last_unbraced:Ne \@@_po_ratio:nn
+              { \tl_item:Nn \l_@@_ze_top_tl { 2 } }
+          }
+        \fp_compare:nNnTF \l_@@_ze_gap_fp > { 0 }
+          { \@@_ze_turns:NN \l_@@_win_lo_fp \l_@@_win_hi_fp }
+          { \@@_ze_turns:NN \l_@@_win_hi_fp \l_@@_win_lo_fp }
+      }
+      { \@@_ze_angles_scan:n {#1} }
+  }
+\cs_new_protected:Npn \@@_ze_turns:NN #1#2
+  {
+    \int_step_inline:nnn
+      {
+        \fp_to_int:n
+          { ceil( ( #1 - \l_@@_ze_x_fp ) / \l_@@_ze_gap_fp - 1e-9 ) }
+      }
+      {
+        \fp_to_int:n
+          { floor( ( #2 - \l_@@_ze_x_fp ) / \l_@@_ze_gap_fp + 1e-9 ) }
+      }
+      { \@@_ze_put:e { \exp_args:Ne \@@_linear:n { \@@_ze_turn:n {##1} } } }
+  }
+\cs_new:Npn \@@_ze_turn:n #1
+  {
+    \exp_args:NVe \tc_tree_add:nn \l_@@_ze_base_tl
+      { \exp_args:NnV \tc_tree_mul:nn { {n}{#1}{1} } \l_@@_ze_step_tl }
+  }
+% Not linear: $\sin(u-b)=0$ has every turn, and is searched.
+\cs_new_protected:Npn \@@_ze_angles_scan:n #1
+  {
+    \@@_ze_scan:e
+      {
+        {f} {sin}
+        {
+          \exp_args:Ne \tc_tree_mul:nn
+            {
+              \exp_args:NeV \tc_tree_div:nn { \@@_turn:n { 1 } }
+                \l_@@_ze_step_tl
+            }
+            { \exp_args:NnV \tc_tree_sub:nn {#1} \l_@@_ze_base_tl }
+        }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Searching}
+%
+% Two hundred steps through the window. A change of sign holds a zero or a
+% pole. A smallest value without one may be a zero that only touches; there
+% the derivative changes its sign.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ze_scan:n #1
+  {
+    \@@_ev_set:n {#1}
+    \seq_clear:N \l_@@_ze_touch_seq
+    \tl_set:Nn \l_@@_ze_old_tl { nan }
+    \tl_set:Nn \l_@@_ze_mid_tl { nan }
+    \fp_set:Nn \l_@@_ze_gap_fp
+      { ( \l_@@_win_hi_fp - \l_@@_win_lo_fp ) / 200 }
+    \int_step_inline:nnn { 0 } { 200 }
+      {
+        \fp_set:Nn \l_@@_ze_x_fp
+          { \l_@@_win_lo_fp + ##1 * \l_@@_ze_gap_fp }
+        \tl_set:Ne \l_@@_ze_new_tl
+          { \fp_to_tl:n { \@@_ev:n { \l_@@_ze_x_fp } } }
+        \@@_ze_visit:
+        \tl_set_eq:NN \l_@@_ze_old_tl \l_@@_ze_mid_tl
+        \tl_set_eq:NN \l_@@_ze_mid_tl \l_@@_ze_new_tl
+      }
+    \@@_ze_end:N \l_@@_win_lo_fp
+    \@@_ze_end:N \l_@@_win_hi_fp
+    \seq_if_empty:NF \l_@@_ze_touch_seq { \@@_ze_touches:n {#1} }
+  }
+\cs_generate_variant:Nn \@@_ze_scan:n { e }
+\cs_new_protected:Npn \@@_ze_end:N #1
+  {
+    \fp_compare:nNnT { abs( \@@_ev:n {#1} ) } < { 1e-12 }
+      { \@@_ze_known:n {#1} }
+  }
+\cs_new_protected:Npn \@@_ze_known:n #1
+  {
+    \@@_known:nN {#1} \l_@@_ze_tl
+    \@@_mark_put:NV \l_@@_zeros_seq \l_@@_ze_tl
+  }
+\cs_new_protected:Npn \@@_ze_visit:
+  {
+    \fp_compare:nNnTF \l_@@_ze_new_tl = { 0 }
+      { \@@_ze_known:n { \l_@@_ze_x_fp } }
+      {
+        \fp_compare:nNnT { sign(\l_@@_ze_new_tl) * sign(\l_@@_ze_mid_tl) }
+          < { 0 }
+          {
+            \@@_cross:nnN { \l_@@_ze_x_fp - \l_@@_ze_gap_fp }
+              { \l_@@_ze_x_fp } \l_@@_ze_r_fp
+            \fp_compare:nNnT { abs( \@@_ev:n { \l_@@_ze_r_fp } ) } < { 1e-5 }
+              { \@@_ze_known:n { \l_@@_ze_r_fp } }
+          }
+      }
+    \bool_lazy_and:nnT
+      { \fp_compare_p:nNn { \l_@@_ze_old_tl * \l_@@_ze_new_tl } > { 0 } }
+      {
+        \fp_compare_p:nNn { abs(\l_@@_ze_mid_tl) }
+          < { min( abs(\l_@@_ze_old_tl) , abs(\l_@@_ze_new_tl) ) }
+      }
+      {
+        \seq_put_right:Ne \l_@@_ze_touch_seq
+          {
+            { \fp_to_tl:n { \l_@@_ze_x_fp - 2 * \l_@@_ze_gap_fp } }
+            { \fp_to_tl:N \l_@@_ze_x_fp }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ze_touches:n #1
+  {
+    \@@_ev_set:e { \tc_tree_diff:nn {#1} { x } }
+    \seq_map_inline:Nn \l_@@_ze_touch_seq { \@@_ze_touch:nnn {#1} ##1 }
+  }
+\cs_new_protected:Npn \@@_ze_touch:nnn #1#2#3
+  {
+    \fp_compare:nNnT { sign( \@@_ev:n {#2} ) * sign( \@@_ev:n {#3} ) } < { 0 }
+      {
+        \@@_cross:nnN {#2} {#3} \l_@@_ze_r_fp
+        \fp_compare:nNnT
+          { abs( \@@_at:nn {#1} { \l_@@_ze_r_fp } ) } < { 1e-10 }
+          { \@@_ze_known:n { \l_@@_ze_r_fp } }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}
