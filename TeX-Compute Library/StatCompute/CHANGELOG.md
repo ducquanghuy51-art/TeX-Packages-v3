@@ -3,6 +3,7 @@
 ## Chưa phát hành
 
 ### Chuẩn lệnh mới (design-001)
+- `show=quartiles` của đường tần số tích lũy ghi nhãn ở đầu nét dóng, không bị nét đứt cắt; `decimals` làm tròn cả danh sách phân số.
 - `Bivariate` là mẫu hai biến, tương quan và hồi quy; trước đây phần này nằm trong `Contingency`. `Contingency` chỉ còn bảng tần số hai chiều.
 - Bỏ `RV`: biến ngẫu nhiên và phân phối nay ở `fastprob` (`\ProbSolveRV`, `\ProbSolveDistribution`).
 - `Series` là đối tượng mới: số liệu theo thời gian hoặc theo nhãn.
