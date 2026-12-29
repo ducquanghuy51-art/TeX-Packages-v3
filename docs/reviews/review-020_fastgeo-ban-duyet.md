@@ -1,6 +1,6 @@
 # Review-020: `fastgeo` theo chuẩn lệnh mới, bản để duyệt
 
-> **Trạng thái:** chờ chủ dự án duyệt. Mã nằm trên nhánh làm việc `claude/eager-cannon-oucvb2`, chưa gộp vào `main`.
+> **Trạng thái:** chủ dự án đã duyệt hình, cách viết và 13 trang ảnh chuẩn ngày 2026-12-29; đã gộp vào `main`.
 > **Chuẩn:** [`design-001_command-standard.md`](../design/design-001_command-standard.md) · **Đếm từng mục:** [`tien-do.md`](../design/design-001/tien-do.md)
 
 ## 1. Bạn cần xem gì
