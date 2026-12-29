@@ -1,186 +1,204 @@
 This is a generated file for the l3build validation system.
 Don't change this file in any respect.
 ============================================================
-TEST 1: matrix-define-then-solve
+TEST 1: matrix-fields
 ============================================================
-object m1
+rows=2
+cols=2
+entries=[1, 2; 3, 4]
+rank=2
+det=-2
+trace=5
+value=undefined
+steps=[1, 2; 3, 4] => R2 - 3 R1 => [1, 2; 0, -2]
+============================================================
+============================================================
+TEST 2: matrix-shapes
+============================================================
+object b1
  type = Matrix
  state = solved
- rows = 2
- cols = 2
- entries = {{{1}{1}}{{2}{1}}}{{{3}{1}}{{4}{1}}}
+ entries = [1, 2, 3; 4, 5, 6]
  rank = 2
- det = {-2}{1}
- trace = {5}{1}
-============================================================
-============================================================
-TEST 2: matrix-direct-rect-and-frac
-============================================================
-object m2
- type = Matrix
- state = solved
+ det = undefined
+ trace = undefined
+ value = undefined
+ steps = [1, 2, 3; 4, 5, 6] => R2 - 4 R1 => [1, 2, 3; 0, -3, -6]
  rows = 2
  cols = 3
- entries = {{{1}{1}}{{2}{1}}{{3}{1}}}{{{4}{1}}{{5}{1}}{{6}{1}}}
- rank = 2
-object m3
+object b2
  type = Matrix
  state = solved
+ entries = [1, 2, 3; 4, 5, 6]
+ rows = 2
+ rank = 2
+ det = undefined
+ trace = undefined
+ value = undefined
+ steps = [1, 2, 3; 4, 5, 6] => R2 - 4 R1 => [1, 2, 3; 0, -3, -6]
+ cols = 3
+object b3
+ type = Matrix
+ state = solved
+ entries = [1/2, -1/3; 2/3, 4/5]
+ rank = 2
+ det = 28/45
+ trace = 13/10
+ value = undefined
+ steps = [1/2, -1/3; 2/3, 4/5] => R2 - 4/3 R1 => [1/2, -1/3; 0, 56/45]
  rows = 2
  cols = 2
- entries = {{{1}{2}}{{-1}{3}}}{{{2}{3}}{{4}{5}}}
- rank = 2
- det = {28}{45}
- trace = {13}{10}
-object m4
+object b4
  type = Matrix
  state = solved
- rows = 1
- cols = 1
- entries = {{{-7}{3}}}
- rank = 1
- det = {-7}{3}
- trace = {-7}{3}
-============================================================
-============================================================
-TEST 3: matrix-singular-and-3x3
-============================================================
-object ms
- type = Matrix
- state = solved
- rows = 2
- cols = 2
- entries = {{{1}{1}}{{2}{1}}}{{{2}{1}}{{4}{1}}}
- rank = 1
- det = {0}{1}
- trace = {5}{1}
-object m33
- type = Matrix
- state = solved
+ entries = [0, 1, 2; 1, 0, 3; 4, -3, 8]
+ rank = 3
+ det = -2
+ trace = 8
+ value = undefined
+ steps = [0, 1, 2; 1, 0, 3; 4, -3, 8] => R1 <-> R2 => [1, 0, 3; 0, 1, 2; 4, -3, 8] => R3 - 4 R1 => [1, 0, 3; 0, 1, 2; 0, -3, -4] => R3 + 3 R2 => [1, 0, 3; 0, 1, 2; 0, 0, 2]
  rows = 3
  cols = 3
- entries = {{{0}{1}}{{1}{1}}{{2}{1}}}{{{1}{1}}{{0}{1}}{{3}{1}}}{{{4}{1}}{{-3}{1}}{{8}{1}}}
- rank = 3
- det = {-2}{1}
- trace = {8}{1}
 ============================================================
 ============================================================
-TEST 4: matrix-ops-binary
+TEST 3: matrix-operations
 ============================================================
-object oadd
+object c1
  type = Matrix
  state = solved
  op = add
  left = a
- right = b
+ right = [5, -2; 1, 0]
+ rank = 2
+ det = 24
+ trace = 10
+ value = undefined
+ steps = [1, 2; 3, 4] + [5, -2; 1, 0] = [6, 0; 4, 4]
+ entries = [6, 0; 4, 4]
  rows = 2
  cols = 2
- entries = {{{6}{1}}{{0}{1}}}{{{4}{1}}{{4}{1}}}
- rank = 2
- det = {24}{1}
- trace = {10}{1}
-object osub
+object c2
  type = Matrix
  state = solved
  op = sub
  left = a
- right = b
+ right = a
+ rank = 0
+ det = 0
+ trace = 0
+ value = undefined
+ steps = [1, 2; 3, 4] - [1, 2; 3, 4] = [0, 0; 0, 0]
+ entries = [0, 0; 0, 0]
  rows = 2
  cols = 2
- entries = {{{-4}{1}}{{4}{1}}}{{{2}{1}}{{4}{1}}}
- rank = 2
- det = {-24}{1}
- trace = {0}{1}
-object omul
+object c3
  type = Matrix
  state = solved
  op = mul
  left = a
- right = c
- rows = 2
- cols = 2
- entries = {{{4}{1}}{{4}{1}}}{{{10}{1}}{{8}{1}}}
+ right = b1
  rank = 2
- det = {-8}{1}
- trace = {12}{1}
-============================================================
-============================================================
-TEST 5: matrix-ops-unary-and-power
-============================================================
-object osmul
+ det = undefined
+ trace = undefined
+ value = undefined
+ steps = [1, 2; 3, 4] * [1, 2, 3; 4, 5, 6] = [9, 12, 15; 19, 26, 33]
+ entries = [9, 12, 15; 19, 26, 33]
+ rows = 2
+ cols = 3
+object c4
+ type = Matrix
+ state = solved
+ op = dot
+ left = [1, 2, 3]
+ right = [4, 5, -6]
+ rank = 1
+ det = -4
+ trace = -4
+ value = -4
+ steps = 1*4 + 2*5 + 3*(-6) = -4
+ entries = [-4]
+ rows = 1
+ cols = 1
+object c5
  type = Matrix
  state = solved
  op = smul
  left = a
- scalar = {-3}{2}
+ scalar = -3/2
+ rank = 2
+ det = -9/2
+ trace = -15/2
+ value = undefined
+ steps = (-3/2) * [1, 2; 3, 4] = [-3/2, -3; -9/2, -6]
+ entries = [-3/2, -3; -9/2, -6]
  rows = 2
  cols = 2
- entries = {{{-3}{2}}{{-3}{1}}}{{{-9}{2}}{{-6}{1}}}
- rank = 2
- det = {-9}{2}
- trace = {-15}{2}
-object otr
+object c6
  type = Matrix
  state = solved
  op = transpose
- left = r
+ left = b1
+ rank = 2
+ det = undefined
+ trace = undefined
+ value = undefined
+ steps = A = [1, 2, 3; 4, 5, 6], A^T = [1, 4; 2, 5; 3, 6]
+ entries = [1, 4; 2, 5; 3, 6]
  rows = 3
  cols = 2
- entries = {{{1}{1}}{{4}{1}}}{{{2}{1}}{{5}{1}}}{{{3}{1}}{{6}{1}}}
- rank = 2
-object opow0
+object c7
  type = Matrix
  state = solved
  op = power
- left = fib
+ left = a
+ power = 3
+ rank = 2
+ det = -8
+ trace = 155
+ value = undefined
+ steps = A = [1, 2; 3, 4], A^2 = [7, 10; 15, 22], A^3 = [37, 54; 81, 118]
+ entries = [37, 54; 81, 118]
+ rows = 2
+ cols = 2
+object c8
+ type = Matrix
+ state = solved
+ op = power
+ left = a
  power = 0
+ rank = 2
+ det = 1
+ trace = 2
+ value = undefined
+ steps = A^0 = [1, 0; 0, 1]
+ entries = [1, 0; 0, 1]
  rows = 2
  cols = 2
- entries = {{{1}{1}}{{0}{1}}}{{{0}{1}}{{1}{1}}}
- rank = 2
- det = {1}{1}
- trace = {2}{1}
-object opow4
- type = Matrix
- state = solved
- op = power
- left = fib
- power = 4
- rows = 2
- cols = 2
- entries = {{{5}{1}}{{3}{1}}}{{{3}{1}}{{2}{1}}}
- rank = 2
- det = {1}{1}
- trace = {7}{1}
-object oinv
+object c9
  type = Matrix
  state = solved
  op = inv
  left = a
+ rank = 2
+ det = -1/2
+ trace = -5/2
+ value = undefined
+ steps = [1, 2 | 1, 0; 3, 4 | 0, 1] => R2 - 3 R1 => [1, 2 | 1, 0; 0, -2 | -3, 1] => -1/2 R2 => [1, 2 | 1, 0; 0, 1 | 3/2, -1/2] => R1 - 2 R2 => [1, 0 | -2, 1; 0, 1 | 3/2, -1/2]
+ entries = [-2, 1; 3/2, -1/2]
  rows = 2
  cols = 2
- entries = {{{-2}{1}}{{1}{1}}}{{{3}{2}}{{-1}{2}}}
- rank = 2
- det = {-1}{2}
- trace = {-5}{2}
 ============================================================
 ============================================================
-TEST 6: matrix-errors
+TEST 4: matrix-errors
 ============================================================
-Package tccore Info: There is no object 'e1'. Create it before reading it.
-Package tccore Info: Invalid value 'entries'. Expected another value of this key.
-Package tccore Info: Invalid value 'entries'. Expected another value of this key.
-Package tccore Info: No solution: singular.
-Package tccore Info: Invalid value 'inv'. Expected another value of this key.
-Package tccore Info: Invalid value 'size'. Expected another value of this key.
-Package tccore Info: Invalid value 'power'. Expected another value of this key.
-Package tccore Info: Invalid value 'power'. Expected another value of this key.
-Package tccore Info: Invalid value 'bogus'. Expected another value of this key.
-Package tccore Info: The key 'right' is required.
-Package tccore Info: The key 'scalar' is required.
-Package tccore Info: The key 'power' is required.
-Package tccore Info: There is no object 'missingid'. Create it before reading it.
-Package tccore Info: Object 'pend' is not solved yet. Run Solve first.
-Package tccore Info: There is no object 'e4'. Create it before reading it.
-Package tccore Info: There is no object 'e15'. Create it before reading it.
+Package tccore Info: Invalid value '1, 2; 3'. Expected rows of numbers of one length such as [1, 2; 3, 4].
+Package tccore Info: Invalid value '1, x'. Expected rows of numbers of one length such as [1, 2; 3, 4].
+Package tccore Info: Invalid value '2 x 1'. Expected rows and columns that fit the entries.
+Package tccore Info: Invalid value '[1, 2; 2, 4]'. Expected a matrix whose determinant is not 0.
+Package tccore Info: Invalid value '2 x 3'. Expected a matrix with as many rows as columns.
+Package tccore Info: Invalid value '2 x 2, 2 x 3'. Expected two matrices whose sizes fit this operation.
+Package tccore Info: Invalid value '2 x 3, 2 x 3'. Expected two matrices whose sizes fit this operation.
+Package tccore Info: Invalid value '-1'. Expected an integer from 0 to 50.
+Package tccore Info: Invalid value 'x'. Expected a number such as 2 or -3/4.
+Package tccore Info: There is no object 'nothing'. Create it before reading it.
 ============================================================

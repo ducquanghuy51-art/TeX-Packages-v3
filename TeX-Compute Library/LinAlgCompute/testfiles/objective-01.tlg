@@ -1,31 +1,28 @@
 This is a generated file for the l3build validation system.
 Don't change this file in any respect.
 ============================================================
-TEST 1: objective-bounded
+TEST 1: objective-fields
 ============================================================
-o1.coeffs=3, 2, 0
-o1.max-status=attained
-o1.max-value=12
-o1.max-point=(4, 0)
-o1.max-unique=true
-o1.min-status=attained
-o1.min-value=0
-o1.min-point=(0, 0)
-o1.min-unique=true
-o1.vertex-values=0, 12, 8
+coeffs=3, 2, 0
+max-status=attained
+max-value=12
+max-point=(4, 0)
+max-unique=true
+min-status=attained
+min-value=0
+min-point=(0, 0)
+min-unique=true
+vertex-values=0, 12, 8
+steps=(0, 0): 3*0 + 2*0 = 0, (4, 0): 3*4 + 2*0 = 12, (0, 4): 3*0 + 2*4 = 8
 ============================================================
 ============================================================
-TEST 2: objective-multiple
+TEST 2: objective-kinds
 ============================================================
-object o2
+object k1
  type = Objective
  state = solved
  expr = 2x + 2y
- region = r2
- vars = 
- goal = both
- domain = real
- coeffs = 2, 2, 0
+ region = r
  max-status = attained
  max-value = 8
  max-point = (4, 0)
@@ -35,107 +32,46 @@ object o2
  min-point = (0, 0)
  min-unique = true
  vertex-values = 0, 8, 8
-============================================================
-============================================================
-TEST 3: objective-constant
-============================================================
-object o3
- type = Objective
- state = solved
- expr = 5
- region = r3
- vars = 
- goal = both
- domain = real
- coeffs = 0, 0, 5
- max-status = attained
- max-value = 5
- max-point = (1, 3/2)
- max-unique = false
- min-status = attained
- min-value = 5
- min-point = (1, 3/2)
- min-unique = false
- vertex-values = 5, 5, 5, 5
-============================================================
-============================================================
-TEST 4: objective-infeasible
-============================================================
-object o4
+ steps = (0, 0): 2*0 + 2*0 = 0, (4, 0): 2*4 + 2*0 = 8, (0, 4): 2*0 + 2*4 = 8
+ coeffs = 2, 2, 0
+object k2
  type = Objective
  state = solved
  expr = x + y
- region = r4
- vars = 
- goal = both
- domain = real
- coeffs = 1, 1, 0
- max-status = infeasible
- max-value = 
- max-point = 
- max-unique = 
- min-status = infeasible
- min-value = 
- min-point = 
- min-unique = 
- vertex-values = 
-============================================================
-============================================================
-TEST 5: objective-unbounded
-============================================================
-object o5
- type = Objective
- state = solved
- expr = x + y
- region = r5
- vars = 
- goal = both
- domain = real
- coeffs = 1, 1, 0
+ region = x >= 0, y >= 0
  max-status = unbounded
- max-value = 
- max-point = 
- max-unique = 
+ max-value = undefined
+ max-point = undefined
+ max-unique = undefined
  min-status = attained
  min-value = 0
  min-point = (0, 0)
  min-unique = true
  vertex-values = 0
-============================================================
-============================================================
-TEST 6: objective-strict
-============================================================
-object o6
+ steps = (0, 0): 1*0 + 1*0 = 0
+ coeffs = 1, 1, 0
+object k3
  type = Objective
  state = solved
  expr = x
- region = r6
- vars = 
- goal = both
- domain = real
- coeffs = 1, 0, 0
+ region = x > 0, x < 3, 0 <= y <= 2
  max-status = unattained
  max-value = 3
- max-point = 
- max-unique = 
+ max-point = undefined
+ max-unique = undefined
  min-status = unattained
  min-value = 0
- min-point = 
- min-unique = 
+ min-point = undefined
+ min-unique = undefined
  vertex-values = 0, 3, 3, 0
-============================================================
-============================================================
-TEST 7: objective-integer
-============================================================
-object o7
+ steps = (0, 0): 1*0 + 0*0 = 0, (3, 0): 1*3 + 0*0 = 3, (3, 2): 1*3 + 0*2 = 3, (0, 2): 1*0 + 0*2 = 0
+ coeffs = 1, 0, 0
+object k4
  type = Objective
  state = solved
  expr = x + y
- region = r7
- vars = 
- goal = both
- domain = integer
- coeffs = 1, 1, 0
+ region = x >= 0, y >= 0, 2x + 3y <= 7
+ integer = true
  max-status = attained
  max-value = 3
  max-point = (2, 1)
@@ -145,33 +81,79 @@ object o7
  min-point = (0, 0)
  min-unique = true
  vertex-values = 0, 7/2, 7/3
-============================================================
-============================================================
-TEST 8: objective-vars
-============================================================
-object o8
+ steps = (0, 0): 1*0 + 1*0 = 0, (7/2, 0): 1*7/2 + 1*0 = 7/2, (0, 7/3): 1*0 + 1*7/3 = 7/3
+ coeffs = 1, 1, 0
+object k5
  type = Objective
  state = solved
  expr = 4a - b + 2
- region = r8
- vars = 
+ region = a >= 0, b >= 0, a + b <= 3
+ vars = a, b
  goal = max
- domain = real
- coeffs = 4, -1, 2
  max-status = attained
  max-value = 14
  max-point = (3, 0)
  max-unique = true
- min-status = 
- min-value = 
- min-point = 
- min-unique = 
+ min-status = undefined
+ min-value = undefined
+ min-point = undefined
+ min-unique = undefined
  vertex-values = 2, 14, -1
+ steps = (0, 0): 4*0 + (-1)*0 + 2 = 2, (3, 0): 4*3 + (-1)*0 + 2 = 14, (0, 3): 4*0 + (-1)*3 + 2 = -1
+ coeffs = 4, -1, 2
+object k6
+ type = Objective
+ state = solved
+ expr = 3x - y
+ max-status = undefined
+ max-value = undefined
+ max-point = undefined
+ max-unique = undefined
+ min-status = undefined
+ min-value = undefined
+ min-point = undefined
+ min-unique = undefined
+ vertex-values = undefined
+ steps = undefined
+ coeffs = 3, -1, 0
+object k7
+ type = Objective
+ state = solved
+ expr = k6
+ region = r
+ max-status = attained
+ max-value = 12
+ max-point = (4, 0)
+ max-unique = true
+ min-status = attained
+ min-value = -4
+ min-point = (0, 4)
+ min-unique = true
+ vertex-values = 0, 12, -4
+ steps = (0, 0): 3*0 + (-1)*0 = 0, (4, 0): 3*4 + (-1)*0 = 12, (0, 4): 3*0 + (-1)*4 = -4
+ coeffs = 3, -1, 0
+object k8
+ type = Objective
+ state = solved
+ expr = x + y
+ region = x <= 0, x >= 2
+ max-status = infeasible
+ max-value = undefined
+ max-point = undefined
+ max-unique = undefined
+ min-status = infeasible
+ min-value = undefined
+ min-point = undefined
+ min-unique = undefined
+ vertex-values = undefined
+ steps = undefined
+ coeffs = 1, 1, 0
 ============================================================
 ============================================================
-TEST 9: objective-errors
+TEST 3: objective-errors
 ============================================================
-Package tccore Info: There is no value 'no_such'.
-Package tccore Info: Object 'rdef' is not solved yet. Run Solve first.
-Package tccore Info: Object 'm1' has type 'Region', expected ''.
+Package tccore Info: Invalid value 'x*y'. Expected an expression of the first degree such as 3x+2y.
+Package tccore Info: There is no object 'nothing'. Create it before reading it.
+Package tccore Info: Invalid value 'integer'. Expected a region that is bounded, for whole numbers.
+Package tccore Info: Invalid value 'x + z'. Expected an expression of the first degree such as 3x+2y.
 ============================================================
