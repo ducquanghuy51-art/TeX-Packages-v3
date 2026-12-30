@@ -175,7 +175,7 @@ Tên biến cố, tên nhánh là của bạn đặt nên giữ nguyên.
 | Trường | Từ gốc | In ra |
 | :-- | :-- | :-- |
 | `steps` | mean = ... | x̄ = ... |
-| | variance = ... | s² = ... |
+| | variance = ... / sd = ... | s² = ... / s = ... |
 | | median = ... | Mₑ = ... |
 | | chi-square = ... | χ² = ... |
 | | slope = ... / intercept = ... | hệ số góc = ... / tung độ gốc = ... |

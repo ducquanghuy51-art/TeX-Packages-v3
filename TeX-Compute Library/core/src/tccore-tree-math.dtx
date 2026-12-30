@@ -234,6 +234,7 @@
 \str_new:N \l_@@_math_last_str
 \tl_new:N \l_@@_math_text_tl
 \tl_new:N \l_@@_math_kept_tl
+\bool_new:N \l_@@_math_work_bool
 \seq_new:N \l_@@_math_index_seq
 \seq_new:N \l_@@_math_match_seq
 \regex_const:Nn \c_@@_math_index_regex
@@ -568,12 +569,25 @@
       {
         \tl_if_in:nnF {#1} { ~ * ~ }
           {
-            \tl_set:Ne \l_@@_math_tree_tl
-              { \exp_args:NV \tc_tree_simplify:n \l_@@_math_tree_tl }
+            \@@_math_if_work:nF {#1}
+              {
+                \tl_set:Ne \l_@@_math_tree_tl
+                  { \exp_args:NV \tc_tree_simplify:n \l_@@_math_tree_tl }
+              }
           }
         \tl_put_right:Ne \l_@@_math_out_tl
           { \exp_args:NV \@@_math_shown:n \l_@@_math_tree_tl }
       }
+  }
+% In the steps of a solution a calculation with numbers stays as it is.
+\prg_new_protected_conditional:Npnn \@@_math_if_work:n #1 { F }
+  {
+    \bool_if:NTF \l_@@_math_work_bool
+      {
+        \regex_match:nnTF { \A (?: sqrt | [^A-Za-z] )+ \Z } {#1}
+          { \prg_return_true: } { \prg_return_false: }
+      }
+      { \prg_return_false: }
   }
 % With decimals a value without variables is one decimal number.
 \cs_new:Npn \@@_math_shown:n #1
