@@ -1,6 +1,6 @@
 # Review 021: lỗi trình bày cũ của các gói style
 
-Thấy khi soi 300 hình của trang lệnh riêng (13 kiểu, chưa kể Stewart). Đây là lỗi có sẵn trong gói, **chưa sửa**: sửa sẽ đổi hình in ra nên cần chủ dự án duyệt từng mục.
+Thấy khi soi 300 hình của trang lệnh riêng (13 kiểu, chưa kể Stewart). Đây là lỗi có sẵn trong gói. Chủ dự án đã giao sửa cả 12; **mã đã sửa, chờ duyệt hình** rồi mới thay ảnh chuẩn.
 
 ## Sai hoặc gây hiểu nhầm nội dung
 
@@ -24,7 +24,22 @@ Thấy khi soi 300 hình của trang lệnh riêng (13 kiểu, chưa kể Stewar
 | 11 | school-14 | `\igmcallout` | Nuốt khoảng trắng phía sau, câu tiếp theo dính vào câu trước |
 | 12 | solution-03 | `smcheck` | Dấu đúng, sai dính sát chữ theo sau |
 
-Mục 9, 10, 11 có cách viết tránh được, đã ghi hoặc dùng trong ví dụ trên web.
+## Cách sửa
+
+| # | Sửa |
+|---|---|
+| 1 | Co ngang đồ thị, vẽ từ x = −2,05 tới 2,05 nên thấy đủ hai nhánh ngoài |
+| 2 | Độ cao và mũi tên suy từ `signs`; bản học sinh để trống thì không vẽ, để không lộ chiều biến thiên |
+| 3 | Chia theo phần dư lớn nhất, nên tổng luôn đúng `time` và 100% |
+| 4 | Thước lấy số phút từ `scan`; `scan` không tính bằng phút thì thước không chia |
+| 5 | Canh giữa bằng `flush center`, không giãn khoảng cách trong dòng |
+| 6 | Chữ y hạ xuống dưới đầu mũi tên; nhãn dài xuống dòng trước trục |
+| 7 | Bề rộng cột tính từ khung, bỏ lề trong của khung |
+| 8 | Không có môn thì không in dấu gạch |
+| 9 | Có tab không có tiêu đề thì hàng đầu tính từ đáy tab; có tiêu đề thì hàng đầu dời theo `head` |
+| 10 | Dòng ngay sau tên bậc học tự chừa khoảng như sau lời ghi |
+| 11 | Xử lý dấu cách như `\label`: không nuốt, không sinh hai dấu cách |
+| 12 | Khe 4pt sau dấu đúng, sai; dùng chung cho `\smplaus`, `\smwrong`, `\smright` |
 
 ## Tài liệu đã sửa
 

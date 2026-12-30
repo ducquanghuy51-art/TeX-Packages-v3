@@ -42,7 +42,7 @@ Mẫu dùng đủ mọi tên dưới đây: [`examples/showcase.tex`](../example
 | `\cngraphsketchpad[width, height, axis, label]` | khung trống có lưới và trục để phác thảo |
 | `\cngeopad[width, height, grid, label, setup, teacher-overlay, student-overlay]{TikZ}` | khung vẽ hình, gốc tọa độ ở giữa; hai khóa `overlay` thêm nét riêng cho từng bản |
 | `\cngeosplit[...]{TikZ}{chữ}` | khung vẽ bên trái, chữ bên phải; nhận khóa của `\cngeopad` |
-| `\cnvariationcard[title, x, signs, values, student-blank]` | bảng biến thiên: `x` là các mốc, `signs` là dấu trên từng khoảng, `values` là giá trị tại từng mốc; bản học sinh để trống dấu và giá trị |
+| `\cnvariationcard[title, x, signs, values, student-blank]` | bảng biến thiên: `x` là các mốc, `signs` là dấu trên từng khoảng, `values` là giá trị tại từng mốc; độ cao và mũi tên suy từ `signs`; bản học sinh để trống dấu, giá trị và mũi tên |
 
 ## Tờ tra cứu nhanh
 

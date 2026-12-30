@@ -50,20 +50,21 @@
 
 %% ----------------------------------------------------------------------
 %% 35. Decision tree sized to one column
+%%     flush center: công thức không bị giãn theo dòng canh giữa
 %% ----------------------------------------------------------------------
 \newcommand\cncsdecisiontree[5]{%
   \par\addvspace{3pt}\dim_set:Nn \l__cn_scratch_width_dim {\linewidth}%
   \noindent\begin{tikzpicture}[baseline=(current~bounding~box.south),~
       dtroot/.style={fill=cnPrimary,text=white,rounded~corners=2pt,inner~xsep=3pt,inner~ysep=2.5pt,~
-        text~width=0.86\l__cn_scratch_width_dim,align=center,font=\sffamily\bfseries\fontsize{7.5pt}{9pt}\selectfont},~
+        text~width=0.86\l__cn_scratch_width_dim,align=flush~center,font=\sffamily\bfseries\fontsize{7.5pt}{9pt}\selectfont},~
       dtcA/.style={fill=cnAccent!12,draw=cnAccent,line~width=0.5pt,text=cnAccent,rounded~corners=2pt,~
-        inner~xsep=2pt,inner~ysep=2pt,text~width=0.42\l__cn_scratch_width_dim,align=center,~
+        inner~xsep=2pt,inner~ysep=2pt,text~width=0.42\l__cn_scratch_width_dim,align=flush~center,~
         font=\sffamily\bfseries\fontsize{7.5pt}{9pt}\selectfont},~
       dtcB/.style={fill=cnWarnBg,draw=cnWarn,line~width=0.5pt,text=cnWarn,rounded~corners=2pt,~
-        inner~xsep=2pt,inner~ysep=2pt,text~width=0.42\l__cn_scratch_width_dim,align=center,~
+        inner~xsep=2pt,inner~ysep=2pt,text~width=0.42\l__cn_scratch_width_dim,align=flush~center,~
         font=\sffamily\bfseries\fontsize{7.5pt}{9pt}\selectfont},~
       dtsol/.style={fill=white,draw=cnGrid,line~width=0.5pt,text=cnPrimary,rounded~corners=2pt,~
-        inner~xsep=2pt,inner~ysep=2.5pt,text~width=0.42\l__cn_scratch_width_dim,align=center,~
+        inner~xsep=2pt,inner~ysep=2.5pt,text~width=0.42\l__cn_scratch_width_dim,align=flush~center,~
         font=\sffamily\fontsize{7.5pt}{9pt}\selectfont},~
       dtarr/.style={-{Stealth[length=3.5pt]},line~width=0.5pt,cnPrimary!70}]~
     \node[dtroot,anchor=north]~(r)~at~(0.5\l__cn_scratch_width_dim,0)~{#1};~
@@ -106,9 +107,10 @@
   \ifx\cn@sa\cn@plus\def\cn@sg{1}\else\def\cn@sg{-1}\fi
   \ifx\cn@sd\cn@plus
     \cncsmicrograph{%
-      \draw[cnAccent,line~width=0.9pt,smooth]~plot[variable=\cn@plotx,domain/.expanded=-1.15\c_colon_str1.15,samples=40]~
-        ({0.7*\cn@plotx},{\cn@sg*0.27*(\cn@plotx*\cn@plotx*\cn@plotx-3*\cn@plotx)});~
-      \fill[cnWarn]~({0.7},{-\cn@sg*0.54})~circle~(1.6pt)~({-0.7},{\cn@sg*0.54})~circle~(1.6pt);}%
+      % cực trị ở x = ±1, vẽ tới ±2.05 để thấy đủ hai nhánh ngoài
+      \draw[cnAccent,line~width=0.9pt,smooth]~plot[variable=\cn@plotx,domain/.expanded=-2.05\c_colon_str2.05,samples=60]~
+        ({0.4*\cn@plotx},{\cn@sg*0.22*(\cn@plotx*\cn@plotx*\cn@plotx-3*\cn@plotx)});~
+      \fill[cnWarn]~({0.4},{-\cn@sg*0.44})~circle~(1.6pt)~({-0.4},{\cn@sg*0.44})~circle~(1.6pt);}%
   \else
     \cncsmicrograph{%
       \draw[cnAccent,line~width=0.9pt,smooth]~plot[variable=\cn@plotx,domain/.expanded=-1.15\c_colon_str1.15,samples=40]~

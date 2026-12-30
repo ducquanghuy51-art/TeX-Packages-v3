@@ -1,4 +1,6 @@
 ## [Unreleased]
+- `smexamreport`: số phút các mức luôn cộng lại đúng `time`, tỉ lệ cộng lại đúng 100%.
+- `\smplaus`, `\smwrong`, `\smright`: dấu đúng, sai cách chữ 4pt.
 - Chỉ biên dịch bằng `lualatex`; máy khác dừng ngay với một dòng báo lỗi của `tsengine`. Chép gói sang máy khác thì chép kèm `core/modules/tsengine.sty` và `tsoptions.sty`.
 - Người viết chỉ dùng `Book*` và thành phần riêng của gói. Lệnh trùng `Book*` hoặc chỉ phục vụ dàn trang thành nội bộ (`\sm@…`); danh sách công khai còn lại ở `docs/api-reference.md`.
 - `examples/showcase.tex` viết lại bằng `Book*`; bản cũ thành bài thử `tests/cases/native.tex`, trang in không đổi.

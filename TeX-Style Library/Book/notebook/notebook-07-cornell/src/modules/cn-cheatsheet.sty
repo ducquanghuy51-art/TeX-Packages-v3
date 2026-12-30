@@ -2,6 +2,23 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesExplPackage{cn-cheatsheet}{2026/11/17}{3.0}{notebook-07-cornell: cheatsheet}
 
+% Số phút trong scan= để chia thước ở đầu tờ; scan không tính bằng phút thì là 0 (thước không chia).
+\int_new:N \l__cn_cs_scan_int
+\seq_new:N \l__cn_cs_scan_seq
+\cs_new_protected:Npn \__cn_cs_scan:
+  {
+    \tl_if_empty:NTF \l__cn_cs_scan_tl
+      {
+        \tl_set:Nn \l__cn_cs_scan_tl { \cn@tx{csmin3}{3~phút} }
+        \int_set:Nn \l__cn_cs_scan_int { 3 }
+      }
+      {
+        \int_zero:N \l__cn_cs_scan_int
+        \exp_args:NnV \regex_extract_once:nnNT { \A \s* ([0-9]+) \s* (?: ph | [Mm]in ) } \l__cn_cs_scan_tl \l__cn_cs_scan_seq
+          { \int_set:Nn \l__cn_cs_scan_int { \seq_item:Nn \l__cn_cs_scan_seq { 2 } } }
+      }
+  }
+
 %% ----------------------------------------------------------------------
 %% 25. \begin{cncheatsheet}[cols=,title=,chapter-tag=,rule=,priority=]
 %% ----------------------------------------------------------------------
@@ -51,10 +68,16 @@
           font=\sffamily\bfseries\fontsize{6pt}{7pt}\selectfont]~at~(15.2cm,28.85cm)~
           {\cn@tx{cscanbefore}{QUÉT~\MakeUppercase{\l__cn_cs_scan_tl}~TRƯỚC~GIỜ~THI}};~
         \draw[cnGrid,line~width=2.5pt,line~cap=round]~(14.75cm,28.35cm)~--~(19.3cm,28.35cm);~
-        \draw[cnAccent,line~width=2.5pt,line~cap=round]~(14.75cm,28.35cm)~--~(16.3cm,28.35cm);~
+        % thước dài bằng scan; phần tô màu là phút đầu
+        \int_compare:nNnT { \l__cn_cs_scan_int } > { 0 }
+          {
+            \fp_set:Nn \l_tmpa_fp { 14.75 + min(4.55, 4.65/\l__cn_cs_scan_int) }
+            \draw[cnAccent,line~width=2.5pt,line~cap=round]~(14.75cm,28.35cm)~--~(\fp_use:N \l_tmpa_fp cm,28.35cm);~
+          }
         \node[inner~sep=0pt,text=cnMuted,font=\sffamily\fontsize{4.5pt}{5pt}\selectfont]~at~(14.75cm,28.12cm)~{0};~
-        \node[inner~sep=0pt,text=cnMuted,font=\sffamily\fontsize{4.5pt}{5pt}\selectfont]~at~(16.3cm,28.12cm)~{\cn@tx{csmin1}{1~phút}};~
-        \node[inner~sep=0pt,text=cnMuted,font=\sffamily\fontsize{4.5pt}{5pt}\selectfont]~at~(19.3cm,28.12cm)~{\cn@tx{csmin3}{3~phút}};~
+        \int_compare:nT { 1 < \l__cn_cs_scan_int < 13 }
+          { \node[inner~sep=0pt,text=cnMuted,font=\sffamily\fontsize{4.5pt}{5pt}\selectfont]~at~(\fp_use:N \l_tmpa_fp cm,28.12cm)~{\cn@tx{csmin1}{1~phút}};~ }
+        \node[anchor=east,inner~sep=0pt,text=cnMuted,font=\sffamily\fontsize{4.5pt}{5pt}\selectfont]~at~(19.4cm,28.12cm)~{\l__cn_cs_scan_tl};~
         \node[anchor=west,inner~sep=0pt,text=cnMuted,font=\sffamily\bfseries\fontsize{4.5pt}{5pt}\selectfont]~
           at~(14.75cm,27.62cm)~{LEGEND};~
         \node[anchor=west,inner~sep=0pt]~at~(15.55cm,27.62cm)~
@@ -105,8 +128,9 @@
   \bool_set_true:N \l__cn_cs_rule_bool
   \int_set:Nn \l__cn_cs_priority_int {3}
   \tl_clear:N \l__cn_cs_card_tl
-  \tl_set:Nn \l__cn_cs_scan_tl {\cn@tx{csmin3}{3~phút}}%
+  \tl_clear:N \l__cn_cs_scan_tl
   \cn@cs@keys{#1}%
+  \__cn_cs_scan:
   \if_predicate:w \tl_if_empty_p:N \l__cn_cs_card_tl \scan_stop:\ifnum\int_use:N \g__cn_active_chapter_int >0~\tl_set:Ne \l__cn_cs_card_tl {\two@digits{\int_use:N \g__cn_active_chapter_int}}\else\tl_set:Nn \l__cn_cs_card_tl {01}\fi\fi
   \if_predicate:w \tl_if_empty_p:N \l__cn_cs_chapter_tag_tl \scan_stop:\ifnum\int_use:N \g__cn_active_chapter_int >0~
     \tl_set:Ne \l__cn_cs_chapter_tag_tl {\cn@tx{idxchapter}{CHƯƠNG}~\two@digits{\int_use:N \g__cn_active_chapter_int}}\fi\fi

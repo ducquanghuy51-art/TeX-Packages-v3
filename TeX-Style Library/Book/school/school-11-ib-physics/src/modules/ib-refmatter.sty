@@ -178,8 +178,15 @@
 \newcommand*\ib@glnoteafter{54}    % VR-48c (trang mo)
 \def\ib@glnotegap{11}              % dinh cot -> dinh hop ghi chu (trang mo)
 \def\ib@glafter{54}
+% khoang cach sau hop ghi chu hoac sau ten bac hoc, truoc dong dau tien
+\newcommand\ib@glgap{%
+  \ifib@glafternote
+    \global\ib@glafternotefalse
+    % VR-48c: do tu DAY hop
+    \vskip\dimexpr\ib@do@px{\ib@glafter}-\ib@lead@cur\relax\prevdepth=\z@
+  \fi}
 \newcommand\ibgl[2]{%
-  \par
+  \par\ib@glgap
   \hangindent=\ib@do@px{\ib@glhang}\hangafter=1
   \noindent\textbf{#1} #2\par}
 % dong rieng trong mot muc (cong thuc, muc con), thut 8.6 bp
@@ -187,11 +194,7 @@
   \par\leftskip=\ib@do@px{\ib@glhang}\noindent#1\par\leftskip=\z@}
 \newcommand\ibglletter[1]{%
   \par\penalty-100
-  \ifib@glafternote
-    \global\ib@glafternotefalse
-    % VR-48c: do tu DAY hop
-    \vskip\dimexpr\ib@do@px{\ib@glafter}-\ib@lead@cur\relax\prevdepth=\z@
-  \fi
+  \ib@glgap
   {\noindent\ib@type{GL-LETTER}\ib@setlead{\ib@reflead}#1\par}\nobreak}
 \newsavebox\ib@notebox
 \newcommand\ibglnote[1]{%
@@ -227,7 +230,8 @@
    \noindent\vrule width\z@ height\ib@do@px{\fpeval{219-\ib@textareatop}}depth\z@
    \ib@type{GL-LEVEL}#1\par}%
   \nobreak
-  \gdef\ib@glnotegap{32}\gdef\ib@glafter{44}}
+  \gdef\ib@glnotegap{32}\gdef\ib@glafter{44}%
+  \global\ib@glafternotetrue}% khong co \ibglnote theo sau thi dong ke tiep tu chua khoang
 
 % ================= CMP-53, 54: Index =================
 \newif\ifib@ixafterletter

@@ -3,6 +3,11 @@
 Tất cả các thay đổi đáng chú ý của dự án được ghi nhận tại đây.
 
 ## [Unreleased]
+- `\cncscubiccurve` có hai cực trị: vẽ đủ hai nhánh ngoài, trước bị cắt ngay sau cực trị nên trông ngược chiều.
+- `\cnvariationcard`: giá trị của f(x) xếp cao thấp theo dấu đạo hàm, có mũi tên giữa các mốc; bản học sinh để trống thì không vẽ mũi tên.
+- `cncheatsheet`: thước ở đầu tờ chia theo `scan`, trước luôn ghi 3 phút.
+- `\cncsdecisiontree`, `\cnprintflashcards`: công thức không còn bị giãn.
+- `\cngraphsketchpad`: chữ y nằm trọn trong khung; nhãn dài tự xuống dòng trước trục.
 - Chỉ biên dịch bằng `lualatex`; máy khác dừng ngay với một dòng báo lỗi của `tsengine`. Chép gói sang máy khác thì chép kèm `core/modules/tsengine.sty` và `tsoptions.sty`.
 - Câu `type=short` đã in đáp án thì không in thêm hàng ô điền.
 - Người viết chỉ dùng `Book*` và thành phần riêng của gói. Lệnh trùng `Book*` hoặc chỉ phục vụ dàn trang thành nội bộ (`\cn@…`); danh sách công khai còn lại ở `docs/api-reference.md`.

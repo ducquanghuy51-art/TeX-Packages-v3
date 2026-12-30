@@ -19,6 +19,16 @@
     \group_end:
   }
 
+% Có trục thì nhãn dừng trước chữ y (chừa 18pt cho lề và chữ y), dài hơn thì xuống dòng.
+\newcommand\cn@gsp@label{%
+  \hbox_set:Nn \l_tmpa_box { \l__cn_gsp_label_tl }
+  \dim_set:Nn \l_tmpa_dim { \l__cn_gsp_width_dim/2 - 18pt }
+  \bool_lazy_and:nnTF
+    { \l__cn_gsp_axis_bool }
+    { \dim_compare_p:nNn { \box_wd:N \l_tmpa_box } > { \l_tmpa_dim } }
+    { \parbox[t]{\l_tmpa_dim}{\raggedright\l__cn_gsp_label_tl} }
+    { \box_use_drop:N \l_tmpa_box }}
+
 \newcommand\cn@gsp@draw{%
   \begin{tikzpicture}[baseline={(0,{-\l__cn_gsp_height_dim/2})}]~
     \path[fill=white,draw=cnGrid!80!cnPrimary,line~width=0.6pt,rounded~corners=3pt]~
@@ -45,7 +55,7 @@
         node[anchor=north~east,inner~sep=2pt,font=\scriptsize]~{$x$};~
       \draw[cnPrimary,line~width=0.6pt,-{Stealth[length=4pt,width=3.5pt]}]~
         (0,{-\l__cn_gsp_height_dim/2+3pt})~--~(0,{\l__cn_gsp_height_dim/2-3pt})~
-        node[anchor=east,inner~sep=2pt,font=\scriptsize]~{$y$};~
+        node[anchor=north~east,inner~sep=2pt,font=\scriptsize]~{$y$};~
       \node[anchor=north~east,inner~sep=1.5pt,font=\scriptsize]~at~(0,0)~{$O$};~
       \ifnum\cn@gnxd>0~
         \foreach \cn@i in~{1,...,\cn@gnxd}{%
@@ -61,7 +71,7 @@
     \if_predicate:w \tl_if_empty_p:N \l__cn_gsp_label_tl \scan_stop:\else
       \node[anchor=north~west,inner~sep=2pt,fill=white,~
         font=\sffamily\fontsize{6.5pt}{8pt}\selectfont\bfseries,text=cnAccent]~
-        at~({-\l__cn_gsp_width_dim/2+4pt},{\l__cn_gsp_height_dim/2-3pt})~{\l__cn_gsp_label_tl};~
+        at~({-\l__cn_gsp_width_dim/2+4pt},{\l__cn_gsp_height_dim/2-3pt})~{\cn@gsp@label};~
     \fi
   \end{tikzpicture}}
 
@@ -71,6 +81,49 @@
 \seq_new:N \l__cn_var_x_seq
 \seq_new:N \l__cn_var_fp_seq
 \seq_new:N \l__cn_var_fx_seq
+\seq_new:N \l__cn_var_level_seq
+\int_new:N \l__cn_var_level_int
+\int_new:N \l__cn_var_low_int
+\int_new:N \l__cn_var_high_int
+% Bậc cao thấp của từng mốc, suy từ dấu đạo hàm: + thì mốc sau cao hơn một bậc, - thì thấp hơn.
+\cs_new_protected:Npn \__cn_var_levels:
+  {
+    \int_zero:N \l__cn_var_level_int
+    \int_zero:N \l__cn_var_low_int
+    \int_zero:N \l__cn_var_high_int
+    \seq_clear:N \l__cn_var_level_seq
+    \seq_put_right:Nn \l__cn_var_level_seq { 0 }
+    \seq_map_inline:Nn \l__cn_var_fp_seq
+      {
+        \str_case:nn { ##1 }
+          {
+            { + } { \int_incr:N \l__cn_var_level_int }
+            { - } { \int_decr:N \l__cn_var_level_int }
+          }
+        \seq_put_right:NV \l__cn_var_level_seq \l__cn_var_level_int
+        \int_set:Nn \l__cn_var_low_int { \int_min:nn { \l__cn_var_low_int } { \l__cn_var_level_int } }
+        \int_set:Nn \l__cn_var_high_int { \int_max:nn { \l__cn_var_high_int } { \l__cn_var_level_int } }
+      }
+  }
+\cs_new_protected:Npn \__cn_var_arrow:nn #1#2
+  {
+    \draw[cnPrimary!70,line~width=0.5pt,-{Stealth[length=4pt,width=3.5pt]}]~(cnvar#1)~--~(cnvar#2);
+  }
+% Độ cao (cm) của mốc thứ #1 trong hàng f(x) cao 1.6cm; không có dấu nào thì ở giữa hàng.
+\cs_new:Npn \__cn_var_height:n #1
+  {
+    \bool_lazy_or:nnTF
+      { \int_compare_p:nNn { \l__cn_var_low_int } = { \l__cn_var_high_int } }
+      { \int_compare_p:nNn { #1 } > { \seq_count:N \l__cn_var_level_seq } }
+      { 0.80 }
+      {
+        \fp_eval:n
+          {
+            0.28 + 1.04 * ( \seq_item:Nn \l__cn_var_level_seq { #1 } - \int_use:N \l__cn_var_low_int )
+            / ( \int_use:N \l__cn_var_high_int - \int_use:N \l__cn_var_low_int )
+          }
+      }
+  }
 \NewDocumentCommand \cnvariationcard { O{} }
   {
     \group_begin:
@@ -92,6 +145,7 @@
         \int_set:Nn \l_tmpa_int { \seq_count:N \l__cn_var_x_seq }
         \fp_set:Nn \l_tmpa_fp { \dim_to_decimal_in_unit:nn { \linewidth - 4pt } { 1cm } }
         \fp_set:Nn \l_tmpb_fp { (\l_tmpa_fp - 1.5) / max(\l_tmpa_int - 1, 1) }
+        \__cn_var_levels:
         \noindent\begin{tikzpicture}
           \draw[cnPrimary,line~width=0.6pt]~(0,0)~rectangle~(\fp_use:N \l_tmpa_fp*1cm,3.0cm);
           \draw[cnPrimary!60,line~width=0.4pt]~(1.5cm,0)~--~(1.5cm,3.0cm)
@@ -130,9 +184,21 @@
                     {\dots};
                 }
                 {
-                  \node[font=\scriptsize] at
-                    ({\fp_eval:n {\int_compare:nNnTF {##1}={1} {\l_tmpc_fp+0.35} {\int_compare:nNnTF {##1}={\l_tmpa_int} {\l_tmpc_fp-0.35} {\l_tmpc_fp}}}*1cm},0.80cm)
+                  \node[font=\scriptsize] (cnvar##1) at
+                    ({\fp_eval:n {\int_compare:nNnTF {##1}={1} {\l_tmpc_fp+0.35} {\int_compare:nNnTF {##1}={\l_tmpa_int} {\l_tmpc_fp-0.35} {\l_tmpc_fp}}}*1cm},{\__cn_var_height:n {##1}*1cm})
                     {$##2$};
+                }
+            }
+          % mũi tên chỉ có ở bản đủ: vẽ ở bản để trống là lộ chiều biến thiên
+          \bool_if:NF \l_tmpa_bool
+            {
+              \seq_indexed_map_inline:Nn \l__cn_var_fp_seq
+                {
+                  \int_compare:nNnT { ##1 } < { \seq_count:N \l__cn_var_fx_seq }
+                    {
+                      \bool_lazy_or:nnT { \str_if_eq_p:nn { ##2 } { + } } { \str_if_eq_p:nn { ##2 } { - } }
+                        { \exp_args:Nee \__cn_var_arrow:nn { ##1 } { \int_eval:n { ##1 + 1 } } }
+                    }
                 }
             }
         \end{tikzpicture}

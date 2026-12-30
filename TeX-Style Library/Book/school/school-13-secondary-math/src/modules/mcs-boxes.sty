@@ -370,8 +370,16 @@
   \ifx\mcs@rowfirst\@empty
     \ifnum\mcs@dualrows=0
       \edef\mcs@tmphead{\mcs@dlefthead\mcs@drighthead}%
-      \ifx\mcs@tmphead\@empty \edef\mcs@rowfirst{\mcs@m{dual/first-plain}}%
-      \else \edef\mcs@rowfirst{\mcs@m{dual/first-head}}\fi
+      \ifx\mcs@tmphead\@empty
+        \edef\mcs@rowfirst{\mcs@m{dual/first-plain}}%
+        % có tab mà không có tiêu đề: tính từ đáy tab, không thì tab đè lên hàng
+        \edef\mcs@tmphead{\mcs@dtab}%
+        \ifx\mcs@tmphead\@empty\else
+          \mcs@ifdualfirst{\edef\mcs@rowfirst{\fpeval{\mcs@m{dual/first-plain}+\mcs@m{dual/tab-height}-\mcs@dtabup}}}{}%
+        \fi
+      \else % hàng đầu dời theo dòng tiêu đề
+        \edef\mcs@rowfirst{\fpeval{\mcs@m{dual/first-head}+\mcs@dhead-\mcs@m{dual/head}}}%
+      \fi
     \else \edef\mcs@rowfirst{\mcs@m{dual/row-first}}\fi
   \fi
   \ifnum\mcs@dualrows>0 \ifmcs@dualrules

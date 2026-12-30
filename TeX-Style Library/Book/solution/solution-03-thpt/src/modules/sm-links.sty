@@ -106,7 +106,30 @@
     \fill[white] (-0.04,-0.14) rectangle (0.04,0.1);
     \fill[white] (0.07,-0.14) rectangle (0.15,0.17);}}
 
-% Thanh tien trinh + thoi gian: so thu tu, nhan, so cau, mau, so phut
+% Chia số nguyên #1 theo tỉ lệ #2 (bốn số cách nhau bằng dấu phẩy): lấy phần nguyên, rồi cộng 1 cho các
+% phần dư lớn nhất, nên bốn phần luôn cộng lại đúng #1. Kết quả: \sm@ex@#3NB, …TH, …VD, …VDC.
+\newcommand{\sm@ex@split}[3]{%
+  \directlua{
+    local total, part, sum = math.floor((#1) + 0.5), {#2}, 0
+    for i = 1, 4 do sum = sum + part[i] end
+    local got, order, left = {}, {}, sum > 0 and total or 0
+    for i = 1, 4 do
+      local exact = sum > 0 and total * part[i] / sum or 0
+      got[i] = math.floor(exact + 1e-9)
+      order[i] = { i = i, rest = math.floor((exact - got[i]) * 1e6 + 0.5) }
+      left = left - got[i]
+    end
+    table.sort(order, function(a, b)
+      if a.rest == b.rest then return a.i < b.i end
+      return a.rest > b.rest
+    end)
+    for k = 1, left do got[order[k].i] = got[order[k].i] + 1 end
+    for i, name in ipairs({ "NB", "TH", "VD", "VDC" }) do
+      token.set_macro("sm@ex@#3" .. name, string.format("\@percentchar d", got[i]))
+    end
+  }}
+
+% Thanh tien trinh + thoi gian: so thu tu, nhan, so cau, mau, muc (NB, TH, VD, VDC)
 \newcommand{\sm@exbar}[5]{%
   \pgfmathsetmacro{\smexy}{-0.62-#1*0.64}%
   \node[anchor=west,font=\sm@sf\sm@fs{\sm@tk{F@caption}{7}}{8},text=#4!85!black] at (0,\smexy) {#2};
@@ -115,13 +138,12 @@
     \pgfmathsetmacro{\smexfw}{#3/\sm@ex@tot*\smexl}%
     \fill[#4,rounded corners=\sm@tk{R@s}{3pt}] (3.3,{\smexy-0.17}) rectangle ({3.3+\smexfw},{\smexy+0.17});
   \fi
-  \pgfmathtruncatemacro{\smexpc}{round(100*#3/\sm@ex@tot)}%
   \node[anchor=west,font=\sm@sfreg\sm@fs{\sm@tk{F@caption}{7.5}}{8}] at ({3.3+\smexl+0.2},\smexy)
-    {{\sm@mono #3}\,{\sm@sf\smtxt@exq}\ \ {\sm@mono\smexpc\%}};
+    {{\sm@mono #3}\,{\sm@sf\smtxt@exq}\ \ {\sm@mono\csname sm@ex@p#5\endcsname\%}};
   \draw[#4,line width=0.8pt,rounded corners=\sm@tk{R@s}{4pt},fill=#4!9]
     ({\smexw-1.9},{\smexy-0.2}) rectangle (\smexw,{\smexy+0.2});
   \node[text=#4!80!black,font=\sm@sf\sm@fs{\sm@tk{F@caption}{7.5}}{8}] at ({\smexw-0.95},\smexy)
-    {{\sm@mono #5}\,{\sm@sf\smtxt@exmin}};}
+    {{\sm@mono\csname sm@ex@m#5\endcsname}\,{\sm@sf\smtxt@exmin}};}
 
 % kieu container: headerbar
 \newenvironment{smexamreport}[1][]{%
@@ -129,16 +151,13 @@
   \def\sm@ex@nb{0}\def\sm@ex@th{0}\def\sm@ex@vd{0}\def\sm@ex@vdc{0}\def\sm@ex@time{90}%
   \pgfkeys{/smexam/.cd,#1}%
   \pgfmathtruncatemacro{\sm@ex@tot}{\sm@ex@nb+\sm@ex@th+\sm@ex@vd+\sm@ex@vdc}%
-  \pgfmathsetmacro{\sm@ex@wsum}{\sm@wnb*\sm@ex@nb+\sm@wth*\sm@ex@th+\sm@wvd*\sm@ex@vd+\sm@wvdc*\sm@ex@vdc}%
   \ifnum\sm@ex@tot<1
     \sm@report{EXAM-ZERO}{smexamreport khong co cau hoi nao (nb, th, vd, vdc deu bang 0)}%
       {Khai bao \string\begin{smexamreport}[nb=6,th=6,vd=6,vdc=4,time=90]}%
-    \def\sm@ex@tot{1}\def\sm@ex@wsum{1}%
+    \def\sm@ex@tot{1}%
   \fi
-  \pgfmathtruncatemacro{\sm@ex@mNB}{round(\sm@ex@time*\sm@wnb*\sm@ex@nb/\sm@ex@wsum)}%
-  \pgfmathtruncatemacro{\sm@ex@mTH}{round(\sm@ex@time*\sm@wth*\sm@ex@th/\sm@ex@wsum)}%
-  \pgfmathtruncatemacro{\sm@ex@mVD}{round(\sm@ex@time*\sm@wvd*\sm@ex@vd/\sm@ex@wsum)}%
-  \pgfmathtruncatemacro{\sm@ex@mVDC}{round(\sm@ex@time*\sm@wvdc*\sm@ex@vdc/\sm@ex@wsum)}%
+  \sm@ex@split{\sm@ex@time}{\sm@wnb*(\sm@ex@nb),\sm@wth*(\sm@ex@th),\sm@wvd*(\sm@ex@vd),\sm@wvdc*(\sm@ex@vdc)}{m}%
+  \sm@ex@split{100}{\sm@ex@nb,\sm@ex@th,\sm@ex@vd,\sm@ex@vdc}{p}%
   \setcounter{smstrat}{0}%
   \tcolorbox[enhanced,breakable,colframe=smPrimary,colback=white,
     colbacktitle=smPrimary,coltitle=white,fonttitle=\sm@sf\small,
@@ -154,10 +173,10 @@
       at ({3.3+\smexl+0.2},-0.15) {\sm@ex@tot\ \smtxt@exq};
     \node[anchor=east,font=\sm@sf\sm@fs{\sm@tk{F@caption}{6.5}}{7},text=smPrimary!75]
       at (\smexw,-0.15) {\smtxt@extime\ \sm@ex@time\ \smtxt@exmin};
-    \sm@exbar{0}{\smtxt@lvNB}{\sm@ex@nb}{smAnswer}{\sm@ex@mNB}
-    \sm@exbar{1}{\smtxt@lvTH}{\sm@ex@th}{smPhA}{\sm@ex@mTH}
-    \sm@exbar{2}{\smtxt@lvVD}{\sm@ex@vd}{smHack}{\sm@ex@mVD}
-    \sm@exbar{3}{\smtxt@lvVDC}{\sm@ex@vdc}{smScore}{\sm@ex@mVDC}
+    \sm@exbar{0}{\smtxt@lvNB}{\sm@ex@nb}{smAnswer}{NB}
+    \sm@exbar{1}{\smtxt@lvTH}{\sm@ex@th}{smPhA}{TH}
+    \sm@exbar{2}{\smtxt@lvVD}{\sm@ex@vd}{smHack}{VD}
+    \sm@exbar{3}{\smtxt@lvVDC}{\sm@ex@vdc}{smScore}{VDC}
   \end{tikzpicture}\par
   \vspace{1pt}
   {\sm@sfreg\sm@fs{\sm@tk{F@caption}{6.5}}{8}\color{smInkMuted}\itshape
