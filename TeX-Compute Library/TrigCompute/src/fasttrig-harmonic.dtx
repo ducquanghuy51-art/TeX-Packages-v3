@@ -1,0 +1,406 @@
+% \iffalse meta-comment
+% Part of fasttrig. Typeset through fasttrig.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Sums of sines and cosines}
+%
+% Every product of sines and cosines is a sum of sines and cosines of
+% multiple angles. In this form two expressions are equal exactly if all
+% their coefficients are. A term is \Arg{c}\Arg{angle}\Arg{coefficient} or
+% the same with |s|; a number is a term with the angle zero.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Sums of sines and cosines}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fasttrig>
+\tl_new:N \l_@@_ha_tl
+\tl_new:N \l_@@_ha_a_tl
+\tl_new:N \l_@@_ha_b_tl
+\tl_new:N \l_@@_ha_new_tl
+\bool_new:N \l_@@_ha_bool
+\prg_new_conditional:Npnn \@@_if_zero:n #1 { p , T , F , TF }
+  {
+    \str_if_eq:nnTF {#1} { {n}{0}{1} }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\prg_generate_conditional_variant:Nnn \@@_if_zero:n { e , V } { p , T , F , TF }
+\prg_new_conditional:Npnn \@@_if_number:n #1 { p , TF }
+  {
+    \tl_if_empty:eTF { \@@_letters:n {#1} }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\prg_generate_conditional_variant:Nnn \@@_if_number:n { V , e } { p , TF }
+%    \end{macrocode}
+%
+% The angle without its constant part: a sum of numbers times letters.
+%    \begin{macrocode}
+\seq_new:N \l_@@_letter_seq
+\cs_new_protected:Npn \@@_letter_list:n #1
+  {
+    \seq_clear:N \l_@@_letter_seq
+    \tl_map_inline:en { \@@_letters:n {#1} }
+      { \seq_put_right:Nn \l_@@_letter_seq {##1} }
+    \seq_remove_duplicates:N \l_@@_letter_seq
+    \seq_sort:Nn \l_@@_letter_seq
+      {
+        \str_compare:nNnTF {##1} > {##2}
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+  }
+\cs_new:Npn \@@_linear:n #1
+  {
+    \tl_map_tokens:en { \seq_map_function:NN \l_@@_letter_seq \@@_braced:n }
+      { \@@_linear:nn {#1} }
+  }
+\cs_generate_variant:Nn \tl_map_tokens:nn { e }
+\cs_new:Npn \@@_braced:n #1 { {#1} }
+\cs_new:Npn \@@_linear:nn #1#2
+  { { \tc_x_mul:nn { \tc_tree_diff:nn {#1} {#2} } { {v}{#2}{ } } } }
+\cs_new:Npn \@@_origin:n #1
+  { \exp_args:Ne \tc_tree_simplify:n { \@@_origin:nnn #1 } }
+\cs_new:Npn \@@_origin:nnn #1#2#3
+  {
+    \str_case:nnF {#1}
+      {
+        { v } { {n}{0}{1} } { n } { {#1}{#2}{#3} } { s } { {#1}{#2}{#3} }
+        { k } { {#1}{#2}{#3} } { x } { {#1}{#2}{#3} }
+        { f } { {f} {#2} { \@@_origin:nnn #3 } }
+      }
+      { {#1} { \@@_origin:nnn #2 } { \@@_origin:nnn #3 } }
+  }
+%    \end{macrocode}
+%
+% The two parts in |\l_@@_ha_a_tl| and |\l_@@_ha_b_tl|. An angle that is
+% not linear stays whole.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_angle_parts:n #1
+  {
+    \@@_letter_list:n {#1}
+    \tl_set:Nn \l_@@_ha_a_tl { {n}{0}{1} }
+    \tl_set:Ne \l_@@_ha_b_tl { \@@_origin:n {#1} }
+    \tl_map_inline:en { \@@_linear:n {#1} }
+      {
+        \tl_set:Ne \l_@@_ha_a_tl
+          { \tc_x_add:nn { \exp_not:V \l_@@_ha_a_tl } {##1} }
+      }
+    \@@_if_zero:eF
+      {
+        \@@_reduced:e
+          {
+            \tc_x_sub:nn {#1}
+              {
+                \tc_x_add:nn { \exp_not:V \l_@@_ha_a_tl }
+                  { \exp_not:V \l_@@_ha_b_tl }
+              }
+          }
+      }
+      {
+        \tl_set:Nn \l_@@_ha_a_tl {#1}
+        \tl_set:Nn \l_@@_ha_b_tl { {n}{0}{1} }
+      }
+  }
+\cs_generate_variant:Nn \@@_angle_parts:n { V }
+%    \end{macrocode}
+%
+% Zero if the difference vanishes at three places, otherwise the number.
+%    \begin{macrocode}
+\cs_new:Npn \@@_reduced:n #1
+  {
+    \fp_compare:nNnTF
+      {
+        abs( \@@_try_at:nn {#1} { 0.37 } ) + abs( \@@_try_at:nn {#1} { 1.21 } )
+        + abs( \@@_try_at:nn {#1} { -2.3 } )
+      } < { 1e-9 }
+      { {n}{0}{1} } { {n}{1}{1} }
+  }
+\cs_generate_variant:Nn \@@_reduced:n { e }
+%    \end{macrocode}
+%
+% The value with every letter replaced by a number of its own.
+%    \begin{macrocode}
+\cs_new:Npn \@@_try_at:nn #1#2
+  { \exp_args:Ne \tc_x_fp:n { \@@_try_at:nnnn #1 {#2} } }
+\cs_new:Npn \@@_try_at:nnnn #1#2#3#4
+  {
+    \str_case:nnF {#1}
+      {
+        { v }
+          {
+            {x}
+            {
+              \fp_to_decimal:n
+                { round( #4 * ( 1 + ( `#2 - `x ) * 0.1731 ) , 12 ) }
+            }
+            { }
+          }
+        { n } { {#1}{#2}{#3} } { s } { {#1}{#2}{#3} }
+        { k } { {#1}{#2}{#3} } { x } { {#1}{#2}{#3} }
+        { f } { {f} {#2} { \@@_try_at:nnnn #3 {#4} } }
+      }
+      { {#1} { \@@_try_at:nnnn #2 {#4} } { \@@_try_at:nnnn #3 {#4} } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Adding a term}
+% The term $c\sin u$ or $c\cos u$: a constant part of the angle goes into
+% the coefficients, a minus goes out.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ha_term:nnnN #1#2#3#4
+  {
+    \@@_if_zero:nF {#3}
+      {
+        \@@_angle_parts:n {#2}
+        \@@_if_zero:VTF \l_@@_ha_b_tl
+          { \@@_ha_sign:nVnN {#1} \l_@@_ha_a_tl {#3} #4 }
+          {
+            \use:e
+              {
+                \exp_not:N \@@_ha_moved:nnnnnN {#1}
+                  { \exp_not:V \l_@@_ha_a_tl }
+                  { \tc_tree_fn:nV { cos } \l_@@_ha_b_tl }
+                  { \tc_tree_fn:nV { sin } \l_@@_ha_b_tl }
+              }
+              {#3} #4
+          }
+      }
+  }
+\cs_generate_variant:Nn \@@_ha_term:nnnN { nee , nne , nen }
+\cs_new_protected:Npn \@@_ha_moved:nnnnnN #1#2#3#4#5#6
+  {
+    \str_if_eq:nnTF {#1} { s }
+      {
+        \@@_ha_sign:nneN { s } {#2} { \tc_x_mul:nn {#5} {#3} } #6
+        \@@_ha_sign:nneN { c } {#2} { \tc_x_mul:nn {#5} {#4} } #6
+      }
+      {
+        \@@_ha_sign:nneN { c } {#2} { \tc_x_mul:nn {#5} {#3} } #6
+        \@@_ha_sign:nneN { s } {#2}
+          { \tc_x_mul:nn { {n}{-1}{1} } { \tc_x_mul:nn {#5} {#4} } } #6
+      }
+  }
+\cs_new_protected:Npn \@@_ha_sign:nnnN #1#2#3#4
+  {
+    \tc_tree_if_minus:nTF {#2}
+      {
+        \str_if_eq:nnTF {#1} { s }
+          {
+            \@@_ha_add:neeN {#1} { \tc_tree_neg:n {#2} }
+              { \tc_tree_neg:n {#3} } #4
+          }
+          { \@@_ha_add:nenN {#1} { \tc_tree_neg:n {#2} } {#3} #4 }
+      }
+      { \@@_ha_add:nnnN {#1} {#2} {#3} #4 }
+  }
+\cs_generate_variant:Nn \@@_ha_sign:nnnN { nV , nne }
+\cs_new_protected:Npn \@@_ha_add:nnnN #1#2#3#4
+  {
+    \bool_lazy_or:nnF { \@@_if_zero_p:n {#3} }
+      {
+        \bool_lazy_and_p:nn { \str_if_eq_p:nn {#1} { s } }
+          { \@@_if_zero_p:n {#2} }
+      }
+      {
+        \tl_clear:N \l_@@_ha_new_tl
+        \bool_set_false:N \l_@@_ha_bool
+        \tl_map_inline:Nn #4 { \@@_ha_add:nnnnnn ##1 {#1} {#2} {#3} }
+        \bool_if:NF \l_@@_ha_bool
+          { \tl_put_right:Nn \l_@@_ha_new_tl { { {#1} {#2} {#3} } } }
+        \tl_set_eq:NN #4 \l_@@_ha_new_tl
+      }
+  }
+\cs_generate_variant:Nn \@@_ha_add:nnnN { nee , nen }
+\cs_new_protected:Npn \@@_ha_add:nnnnnn #1#2#3#4#5#6
+  {
+    \str_if_eq:nnTF { {#1} {#2} } { {#4} {#5} }
+      {
+        \bool_set_true:N \l_@@_ha_bool
+        \tl_set:Ne \l_@@_ha_tl { \tc_x_add:nn {#3} {#6} }
+        \@@_if_zero:VF \l_@@_ha_tl
+          {
+            \tl_put_right:Ne \l_@@_ha_new_tl
+              { { {#1} { \exp_not:n {#2} } { \exp_not:V \l_@@_ha_tl } } }
+          }
+      }
+      { \tl_put_right:Nn \l_@@_ha_new_tl { { {#1} {#2} {#3} } } }
+  }
+%    \end{macrocode}
+%
+% \subsection{A tree as a sum}
+% The result is local to a group, so that the parts do not disturb each
+% other. A function that is no sine or cosine is a coefficient.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_sum:nN #1#2
+  {
+    \group_begin:
+      \tl_clear:N \l_@@_tree_tl
+      \@@_sum:nnn #1
+      \exp_args:NNNV
+    \group_end:
+    \tl_set:Nn #2 \l_@@_tree_tl
+  }
+\cs_generate_variant:Nn \@@_sum:nN { V , e }
+\cs_new_protected:Npn \@@_sum:nnn #1#2#3
+  {
+    \str_case:nnF {#1}
+      {
+        { a }
+          {
+            \@@_sum:nN {#2} \l_@@_tree_tl
+            \@@_sum:nN {#3} \l_@@_keep_tl
+            \tl_map_inline:Nn \l_@@_keep_tl
+              { \@@_ha_add:nnnN ##1 \l_@@_tree_tl }
+          }
+        { m }
+          {
+            \@@_sum:nN {#2} \l_@@_keep_tl
+            \@@_sum:nN {#3} \l_@@_other_tl
+            \@@_sum_times:
+          }
+        { d } { \@@_sum_over:nn {#2} {#3} }
+        { p } { \@@_sum_power:nnnnn {#2} #3 {#3} }
+        { f }
+          {
+            \str_case:nnF {#2}
+              {
+                { sin }
+                  { \@@_ha_term:nnnN { s } {#3} { {n}{1}{1} } \l_@@_tree_tl }
+                { cos }
+                  { \@@_ha_term:nnnN { c } {#3} { {n}{1}{1} } \l_@@_tree_tl }
+              }
+              { \@@_sum_plain:n { {#1} {#2} {#3} } }
+          }
+      }
+      { \@@_sum_plain:n { {#1} {#2} {#3} } }
+  }
+\tl_new:N \l_@@_keep_tl
+\tl_new:N \l_@@_other_tl
+\cs_new_protected:Npn \@@_sum_plain:n #1
+  { \@@_ha_add:nnnN { c } { {n}{0}{1} } {#1} \l_@@_tree_tl }
+\cs_generate_variant:Nn \@@_sum_plain:n { e }
+\cs_new_protected:Npn \@@_sum_over:nn #1#2
+  {
+    \@@_if_trig_in:nTF {#2}
+      { \@@_sum_plain:n { {d} {#1} {#2} } }
+      {
+        \@@_sum:nN {#1} \l_@@_keep_tl
+        \tl_map_inline:Nn \l_@@_keep_tl { \@@_sum_over:nnnn ##1 {#2} }
+      }
+  }
+\cs_new_protected:Npn \@@_sum_over:nnnn #1#2#3#4
+  { \@@_ha_add:nneN {#1} {#2} { \tc_x_div:nn {#3} {#4} } \l_@@_tree_tl }
+\cs_generate_variant:Nn \@@_ha_add:nnnN { nne }
+\prg_new_conditional:Npnn \@@_if_trig_in:n #1 { p , TF }
+  {
+    \tl_if_empty:eTF { \@@_angles:n {#1} }
+      { \prg_return_false: } { \prg_return_true: }
+  }
+\cs_new_protected:Npn \@@_sum_power:nnnnn #1#2#3#4#5
+  {
+    \bool_lazy_all:nTF
+      {
+        { \str_if_eq_p:nn { {#2} {#4} } { {n} {1} } }
+        { \int_compare_p:nNn { 0 #3 } > { 0 } }
+        { \int_compare_p:nNn { 0 #3 } < { 13 } }
+      }
+      {
+        \@@_sum:nN {#1} \l_@@_other_tl
+        \tl_set_eq:NN \l_@@_tree_tl \l_@@_other_tl
+        \int_step_inline:nn { #3 - 1 }
+          {
+            \tl_set_eq:NN \l_@@_keep_tl \l_@@_tree_tl
+            \@@_sum_times:
+          }
+      }
+      { \@@_sum_plain:n { {p} {#1} {#5} } }
+  }
+%    \end{macrocode}
+%
+% The product of |keep| and |other|, term by term.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_sum_times:
+  {
+    \tl_clear:N \l_@@_tree_tl
+    \tl_map_inline:Nn \l_@@_keep_tl
+      {
+        \tl_map_inline:Nn \l_@@_other_tl
+          { \@@_sum_times:nnnnnn ##1 ####1 }
+      }
+  }
+\cs_new_protected:Npn \@@_sum_times:nnnnnn #1#2#3#4#5#6
+  {
+    \bool_lazy_or:nnTF { \@@_if_zero_p:n {#2} } { \@@_if_zero_p:n {#5} }
+      {
+        \@@_ha_add:neeN
+          { \@@_if_zero:nTF {#2} {#4} {#1} }
+          { \tc_x_add:nn {#2} {#5} } { \tc_x_mul:nn {#3} {#6} } \l_@@_tree_tl
+      }
+      {
+        \tl_set:Ne \l_@@_ha_tl
+          { \tc_x_mul:nn { {n}{1}{2} } { \tc_x_mul:nn {#3} {#6} } }
+        \use:c { @@_times_ #1 #4 :nn } {#2} {#5}
+      }
+  }
+\cs_generate_variant:Nn \@@_ha_add:nnnN { eee }
+%    \end{macrocode}
+%
+% $2\sin a\cos b=\sin(a+b)+\sin(a-b)$ and the others.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_times:nnnn #1#2#3#4
+  {
+    \use:e
+      {
+        \exp_not:N \@@_ha_sign:nnnN {#1} { \tc_x_add:nn {#3} {#4} }
+          { \exp_not:V \l_@@_ha_tl } \exp_not:N \l_@@_tree_tl
+        \exp_not:N \@@_ha_sign:nnnN {#1} { \tc_x_sub:nn {#3} {#4} }
+          { \tc_x_mul:nn { {n}{#2}{1} } { \exp_not:V \l_@@_ha_tl } }
+          \exp_not:N \l_@@_tree_tl
+      }
+  }
+\cs_new_protected:Npn \@@_times_sc:nn { \@@_times:nnnn { s } { 1 } }
+\cs_new_protected:Npn \@@_times_cs:nn #1#2
+  { \@@_times:nnnn { s } { 1 } {#2} {#1} }
+\cs_new_protected:Npn \@@_times_cc:nn { \@@_times:nnnn { c } { 1 } }
+\cs_new_protected:Npn \@@_times_ss:nn #1#2
+  {
+    \tl_set:Ne \l_@@_ha_tl { \tc_tree_neg:n { \exp_not:V \l_@@_ha_tl } }
+    \@@_times:nnnn { c } { -1 } {#1} {#2}
+  }
+%    \end{macrocode}
+%
+% \subsection{A sum as a tree}
+% Higher angles come later and the number is last.
+%    \begin{macrocode}
+\seq_new:N \l_@@_ha_seq
+\cs_new_protected:Npn \@@_sum_tree:NN #1#2
+  {
+    \tl_set:Nn #2 { {n}{0}{1} }
+    \tl_map_inline:Nn #1 { \@@_sum_tree:Nnnn #2 ##1 }
+  }
+\cs_new_protected:Npn \@@_sum_tree:Nnnn #1#2#3#4
+  {
+    \tl_set:Ne #1
+      {
+        \tc_x_add:nn { \exp_not:V #1 }
+          {
+            \@@_if_zero:nTF {#3} {#4}
+              {
+                \tc_x_mul:nn {#4}
+                  {
+                    \tc_tree_fn:nn
+                      { \str_if_eq:nnTF {#2} { s } { sin } { cos } } {#3}
+                  }
+              }
+          }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

@@ -9,51 +9,125 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fasttrig>
+\tc_object_forms:nnn { Angle } {  }
+  {
+    { {measure} {angle} {unit,domain} }
+    { {from-value} {ratio-name,value} {quadrant,domain,expr,unit} }
+    { {list} {angles} {unit,domain} }
+  }
+\tc_object_choices:nnn { Angle } { unit }
+  {
+    rad, deg
+  }
+\tc_object_choices:nnn { Angle } { ratio-name }
+  {
+    sin, cos, tan, cot
+  }
+\tc_object_choices:nnn { Angle } { view }
+  {
+    unit-circle, arc, axis-line, table
+  }
 \tc_object_declare:nnn { Angle }
-  { rad, deg, sin, cos, tan, cot, quadrant }
+  {
+    rad, deg, principal, sin, cos, tan, cot, quadrant,
+    candidates, turns, dms, range, count, result, steps
+   }
   { rad, deg }
 \tc_command_new:nnn { TrigDefineAngle }
-  { id!, angle!, unit, locale, on-error, preset }
+  {
+    id!, angle, angles, unit, ratio-name, value,
+    quadrant, domain, expr, locale, on-error, preset
+   }
   {
     \tc_object_begin:nnnn { Angle } { define }
-      { TrigDefineAngle } { angle, unit }
+      { TrigDefineAngle }
+      {
+        angle, angles, unit, ratio-name, value, quadrant,
+        domain, expr
+   }
     \fasttrig_angle_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { TrigSolveAngle }
-  { id!, angle, unit, limit, locale, on-error, preset }
+  {
+    id!, angle, angles, unit, ratio-name, value,
+    quadrant, domain, expr, limit, locale, on-error,
+    preset
+   }
   {
     \tc_object_begin:nnnn { Angle } { solve }
-      { TrigSolveAngle } { angle, unit }
+      { TrigSolveAngle }
+      {
+        angle, angles, unit, ratio-name, value, quadrant,
+        domain, expr
+   }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { angle }
+        \tc_object_require:n {  }
         \tc_object_if_ok:T { \fasttrig_angle_define: }
       }
     \tc_object_if_ok:T { \fasttrig_angle_solve: }
     \tc_object_commit:
   }
 \tc_command_new:nnn { TrigDrawAngle }
-  { id! , theme , style , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { Angle } { draw } { TrigDrawAngle } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \fasttrig_angle_draw: } }
-    \tc_object_commit:
+    id, angle, angles, unit, ratio-name, value, quadrant,
+    domain, expr, view, show, labels?, from-angle,
+    decimals, theme, style, locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Angle } { TrigDrawAngle }
+      {
+        angle, angles, unit, ratio-name, value, quadrant,
+        domain, expr
+   }
+      {
+        \fasttrig_angle_define:
+        \tc_object_if_ok:T { \fasttrig_angle_solve: }
+      }
+      { \tc_draw_scope:n { \fasttrig_angle_draw: } }
   }
-\tc_object_declare:nnn { Equation } { status, roots, count, general } {  }
+\tc_command_own:nn { TrigDefineAngle }
+  {
+    unit, ratio-name, view, angle, angles, domain, value, expr,
+    quadrant
+  }
+\tc_command_own:nn { TrigSolveAngle }
+  {
+    unit, ratio-name, view, angle, angles, domain, value, expr,
+    quadrant
+  }
+\tc_command_own:nn { TrigDrawAngle }
+  {
+    unit, ratio-name, view, angle, angles, domain, value, expr,
+    quadrant
+  }
+\tc_object_choices:nnn { Equation } { unit }
+  {
+    rad, deg
+  }
+\tc_object_declare:nnn { Equation }
+  { status, roots, count, general, families, excluded, steps }
+  {  }
 \tc_command_new:nnn { TrigDefineEquation }
-  { id!, eq!, range-spec, locale, on-error, preset }
+  {
+    id!, eq!, var, domain, unit, exclude, locale,
+    on-error, preset
+   }
   {
     \tc_object_begin:nnnn { Equation } { define }
-      { TrigDefineEquation } { eq, range-spec }
+      { TrigDefineEquation } { eq, var, domain, unit, exclude }
     \fasttrig_equation_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { TrigSolveEquation }
-  { id!, eq, range-spec, limit, locale, on-error, preset }
+  {
+    id!, eq, var, domain, unit, exclude, limit, locale,
+    on-error, preset
+   }
   {
     \tc_object_begin:nnnn { Equation } { solve }
-      { TrigSolveEquation } { eq, range-spec }
+      { TrigSolveEquation } { eq, var, domain, unit, exclude }
     \tc_object_if_input:T
       {
         \tc_object_require:n { eq }
@@ -62,81 +136,353 @@
     \tc_object_if_ok:T { \fasttrig_equation_solve: }
     \tc_object_commit:
   }
-\tc_object_declare:nnn { Transform } { result, is-valid } {  }
+\tc_command_own:nn { TrigDefineEquation }
+  {
+    unit, eq, domain, exclude
+  }
+\tc_command_own:nn { TrigSolveEquation }
+  {
+    unit, eq, domain, exclude
+  }
+\tc_object_choices:nnn { Inequality } { unit }
+  {
+    rad, deg
+  }
+\tc_object_declare:nnn { Inequality }
+  { status, general, intervals, steps, count }
+  {  }
+\tc_command_new:nnn { TrigDefineInequality }
+  {
+    id!, ineq!, var, domain, unit, locale, on-error,
+    preset
+   }
+  {
+    \tc_object_begin:nnnn { Inequality } { define }
+      { TrigDefineInequality } { ineq, var, domain, unit }
+    \fasttrig_arcs_define:
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { TrigSolveInequality }
+  {
+    id!, ineq, var, domain, unit, limit, locale,
+    on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Inequality } { solve }
+      { TrigSolveInequality } { ineq, var, domain, unit }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n { ineq }
+        \tc_object_if_ok:T { \fasttrig_arcs_define: }
+      }
+    \tc_object_if_ok:T { \fasttrig_arcs_solve: }
+    \tc_object_commit:
+  }
+\tc_command_own:nn { TrigDefineInequality }
+  {
+    unit, ineq, domain
+  }
+\tc_command_own:nn { TrigSolveInequality }
+  {
+    unit, ineq, domain
+  }
+\tc_object_forms:nnn { RootSet } {  }
+  {
+    { {families} {families} {exclude,domain,var} }
+    { {combine} {roots-of} {exclude,domain,var} }
+  }
+\tc_object_declare:nnn { RootSet }
+  {
+    families, roots, count, sum, points, sum-over-pi,
+    smallest-positive, largest-negative, steps, general,
+    excluded
+   }
+  { families }
+\tc_command_new:nnn { TrigDefineRootSet }
+  {
+    id!, families, roots-of, exclude, domain, var,
+    locale, on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { RootSet } { define }
+      { TrigDefineRootSet } { families, roots-of, exclude, domain, var }
+    \fasttrig_rootset_define:
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { TrigSolveRootSet }
+  {
+    id!, families, roots-of, exclude, domain, var, limit,
+    locale, on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { RootSet } { solve }
+      { TrigSolveRootSet } { families, roots-of, exclude, domain, var }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n {  }
+        \tc_object_if_ok:T { \fasttrig_rootset_define: }
+      }
+    \tc_object_if_ok:T { \fasttrig_rootset_solve: }
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { TrigDrawRootSet }
+  {
+    id, families, roots-of, exclude, domain, var, show,
+    labels?, decimals, theme, style, locale, on-error,
+    preset
+   }
+  {
+    \tc_object_draw:nnnnn { RootSet } { TrigDrawRootSet }
+      { families, roots-of, exclude, domain, var }
+      {
+        \fasttrig_rootset_define:
+        \tc_object_if_ok:T { \fasttrig_rootset_solve: }
+      }
+      { \tc_draw_scope:n { \fasttrig_rootset_draw: } }
+  }
+\tc_command_own:nn { TrigDefineRootSet }
+  {
+    families, roots-of, exclude, domain
+  }
+\tc_command_own:nn { TrigSolveRootSet }
+  {
+    families, roots-of, exclude, domain
+  }
+\tc_command_own:nn { TrigDrawRootSet }
+  {
+    families, roots-of, exclude, domain
+  }
+\tc_object_declare:nnn { Condition }
+  {
+    condition, intervals, integers, integer-count,
+    integer-sum, steps
+   }
+  {  }
+\tc_command_new:nnn { TrigDefineCondition }
+  {
+    id!, eq!, param!, count, domain, var, locale,
+    on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Condition } { define }
+      { TrigDefineCondition } { eq, param, count, domain, var }
+    \fasttrig_condition_define:
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { TrigSolveCondition }
+  {
+    id!, eq, param, count, domain, var, limit, locale,
+    on-error, preset
+   }
+  {
+    \tc_object_begin:nnnn { Condition } { solve }
+      { TrigSolveCondition } { eq, param, count, domain, var }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n { eq, param }
+        \tc_object_if_ok:T { \fasttrig_condition_define: }
+      }
+    \tc_object_if_ok:T { \fasttrig_condition_solve: }
+    \tc_object_commit:
+  }
+\tc_command_own:nn { TrigDefineCondition }
+  {
+    eq, param, count, domain
+  }
+\tc_command_own:nn { TrigSolveCondition }
+  {
+    eq, param, count, domain
+  }
+\tc_object_forms:nnn { Transform } {  }
+  {
+    { {rewrite} {expr} {form-of,var,target} }
+    { {verify} {left,right} {var} }
+  }
+\tc_object_choices:nnn { Transform } { form-of }
+  {
+    simplified, expanded, product, sum, reduced, single-wave,
+    lowered-power
+  }
+\tc_object_declare:nnn { Transform }
+  { result, is-valid, counterexample, steps }
+  {  }
 \tc_command_new:nnn { TrigDefineTransform }
-  { id!, expr!, locale, on-error, preset }
+  {
+    id!, expr, form-of, var, target, left, right, locale,
+    on-error, preset
+   }
   {
     \tc_object_begin:nnnn { Transform } { define }
-      { TrigDefineTransform } { expr }
+      { TrigDefineTransform }
+      { expr, form-of, var, target, left, right }
     \fasttrig_transform_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { TrigSolveTransform }
-  { id!, expr, limit, locale, on-error, preset }
+  {
+    id!, expr, form-of, var, target, left, right, limit,
+    locale, on-error, preset
+   }
   {
     \tc_object_begin:nnnn { Transform } { solve }
-      { TrigSolveTransform } { expr }
+      { TrigSolveTransform } { expr, form-of, var, target, left, right }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { expr }
+        \tc_object_require:n {  }
         \tc_object_if_ok:T { \fasttrig_transform_define: }
       }
     \tc_object_if_ok:T { \fasttrig_transform_solve: }
     \tc_object_commit:
   }
+\tc_command_own:nn { TrigDefineTransform }
+  {
+    form-of, expr, var, target, left, right
+  }
+\tc_command_own:nn { TrigSolveTransform }
+  {
+    form-of, expr, var, target, left, right
+  }
+\tc_object_forms:nnn { Wave } {  }
+  {
+    { {formula} {expr} {domain,var,at,threshold} }
+    { {motion} {amplitude,period} {phase,shift,at,threshold,domain} }
+    {
+      {wheel} {radius,center-height,period}
+      {start-position, at, threshold, domain}
+    }
+    { {elevation} {distance,angles} {eye-height} }
+  }
+\tc_object_choices:nnn { Wave } { view }
+  {
+    graph, scene, sign-table
+  }
+\tc_object_choices:nnn { Wave } { start-position }
+  {
+    bottom, right, top, left
+  }
 \tc_object_declare:nnn { Wave }
-  { amplitude, period, phase, min-val, max-val }
+  {
+    amplitude, period, phase, min-val, max-val, value-at,
+    reaches, height, range, max-at, min-at, parity, shift,
+    reach-times, distance, steps, asymptotes, roots
+   }
   { amplitude, period, phase }
 \tc_command_new:nnn { TrigDefineWave }
-  { id!, expr!, range-spec, locale, on-error, preset }
+  {
+    id!, expr, domain, var, amplitude, period, phase,
+    shift, at, threshold, radius, center-height,
+    start-position, eye-height, distance, angles, locale,
+    on-error, preset
+   }
   {
     \tc_object_begin:nnnn { Wave } { define }
-      { TrigDefineWave } { expr, range-spec }
+      { TrigDefineWave }
+      {
+        expr, domain, var, amplitude, period, phase,
+        shift, at, threshold, radius, center-height,
+        start-position, eye-height, distance, angles
+   }
     \fasttrig_wave_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { TrigSolveWave }
   {
-    id!, expr, range-spec, limit, locale, on-error,
-    preset
+    id!, expr, domain, var, amplitude, period, phase,
+    shift, at, threshold, radius, center-height,
+    start-position, eye-height, distance, angles, limit,
+    locale, on-error, preset
    }
   {
     \tc_object_begin:nnnn { Wave } { solve }
-      { TrigSolveWave } { expr, range-spec }
+      { TrigSolveWave }
+      {
+        expr, domain, var, amplitude, period, phase,
+        shift, at, threshold, radius, center-height,
+        start-position, eye-height, distance, angles
+   }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { expr }
+        \tc_object_require:n {  }
         \tc_object_if_ok:T { \fasttrig_wave_define: }
       }
     \tc_object_if_ok:T { \fasttrig_wave_solve: }
     \tc_object_commit:
   }
 \tc_command_new:nnn { TrigDrawWave }
-  { id! , theme , style , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { Wave } { draw } { TrigDrawWave } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \fasttrig_wave_draw: } }
-    \tc_object_commit:
+    id, expr, domain, var, amplitude, period, phase,
+    shift, at, threshold, radius, center-height,
+    start-position, eye-height, distance, angles, view,
+    show, with, fill, labels?, decimals, theme, style,
+    locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Wave } { TrigDrawWave }
+      {
+        expr, domain, var, amplitude, period, phase,
+        shift, at, threshold, radius, center-height,
+        start-position, eye-height, distance, angles
+   }
+      {
+        \fasttrig_wave_define:
+        \tc_object_if_ok:T { \fasttrig_wave_solve: }
+      }
+      { \tc_draw_scope:n { \fasttrig_wave_draw: } }
+  }
+\tc_command_own:nn { TrigDefineWave }
+  {
+    view, start-position, expr, domain, amplitude, period, phase,
+    shift, at, threshold, radius, center-height, eye-height, distance,
+    angles, with
+  }
+\tc_command_own:nn { TrigSolveWave }
+  {
+    view, start-position, expr, domain, amplitude, period, phase,
+    shift, at, threshold, radius, center-height, eye-height, distance,
+    angles, with
+  }
+\tc_command_own:nn { TrigDrawWave }
+  {
+    view, start-position, expr, domain, amplitude, period, phase,
+    shift, at, threshold, radius, center-height, eye-height, distance,
+    angles, with
+  }
+\tc_object_forms:nnn { Triangle } {  }
+  {
+    { {parts} {sides,angles} {branch} }
+    { {sides} {sides} {} }
+    { {points} {points} {} }
+  }
+\tc_object_choices:nnn { Triangle } { branch }
+  {
+    acute, obtuse
   }
 \tc_object_declare:nnn { Triangle }
   {
     a, b, c, angle-a, angle-b, angle-c, area, circumradius,
-    inradius
+    inradius, heights, medians, status, perimeter,
+    semiperimeter, is-right, solution-count, vertices, steps
    }
   { a, b, c, area }
 \tc_command_new:nnn { TrigDefineTriangle }
-  { id!, sides, angles, locale, on-error, preset }
+  {
+    id!, sides, angles, branch, points, locale, on-error,
+    preset
+   }
   {
     \tc_object_begin:nnnn { Triangle } { define }
-      { TrigDefineTriangle } { sides, angles }
+      { TrigDefineTriangle } { sides, angles, branch, points }
     \fasttrig_triangle_define:
     \tc_object_commit:
   }
 \tc_command_new:nnn { TrigSolveTriangle }
-  { id!, sides, angles, limit, locale, on-error, preset }
+  {
+    id!, sides, angles, branch, points, limit, locale,
+    on-error, preset
+   }
   {
     \tc_object_begin:nnnn { Triangle } { solve }
-      { TrigSolveTriangle } { sides, angles }
+      { TrigSolveTriangle } { sides, angles, branch, points }
     \tc_object_if_input:T
       {
         \tc_object_require:n {  }
@@ -146,11 +492,30 @@
     \tc_object_commit:
   }
 \tc_command_new:nnn { TrigDrawTriangle }
-  { id! , theme , style , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { Triangle } { draw } { TrigDrawTriangle } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \fasttrig_triangle_draw: } }
-    \tc_object_commit:
+    id, sides, angles, branch, points, show, labels?,
+    decimals, theme, style, locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Triangle } { TrigDrawTriangle }
+      { sides, angles, branch, points }
+      {
+        \fasttrig_triangle_define:
+        \tc_object_if_ok:T { \fasttrig_triangle_solve: }
+      }
+      { \tc_draw_scope:n { \fasttrig_triangle_draw: } }
+  }
+\tc_command_own:nn { TrigDefineTriangle }
+  {
+    branch, sides, angles, points
+  }
+\tc_command_own:nn { TrigSolveTriangle }
+  {
+    branch, sides, angles, points
+  }
+\tc_command_own:nn { TrigDrawTriangle }
+  {
+    branch, sides, angles, points
   }
 %</code>
 %    \end{macrocode}

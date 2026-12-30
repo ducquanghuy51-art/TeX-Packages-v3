@@ -1,4 +1,4 @@
-% T1: Triangle draw; messages raised here: not-solved
+% T1: Triangle draw; messages raised here: not-solved, bad-input
 \input{regression-test.tex}
 \documentclass{article}
 \ExplSyntaxOn
@@ -12,15 +12,23 @@
 \TrigSetup{ locale = en }
 \begin{document}
 \START
-\TEST{triangle-draw-basic}{
+\TrigSolveTriangle{ id = a, sides = {4, 5, 8} }
+\TrigSolveTriangle{ id = b, sides = {5, 12, 13} }
+\TrigSolveTriangle{ id = c, points = {(0, 0), (4, 0), (1, 3)} }
+\TrigSolveTriangle{ id = n, sides = {9, 2, 3} }
+\TEST{triangle-draw-shapes}{
   \par
-  \TrigSolveTriangle{id=r1, sides={3, 4, 5}}
-  \TrigDrawTriangle{ id = r1 }
+  \TrigDrawTriangle{ id = a }
+  \par
+  \TrigDrawTriangle{ id = b, show = {angles, sides} }
+  \par
+  \TrigDrawTriangle{ id = c, show = {altitudes, circumcircle}, labels = {M, N, P} }
   \par
 }
-\TEST{triangle-draw-not-solved}{
+\TEST{triangle-draw-bad}{
   \TrigSetup{ on-error = warning }
-  \TrigDefineTriangle{id = p2, sides={3, 4, 5}}
-  \TrigDrawTriangle{ id = p2 }
+  \TrigDrawTriangle{ id = n }
+  \TrigDefineTriangle{ id = n1, sides = {3, 4, 5} }
+  \TrigDrawTriangle{ id = n1 }
 }
 \END

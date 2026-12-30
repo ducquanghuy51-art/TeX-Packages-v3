@@ -1,129 +1,70 @@
-"""Oracle của Equation (fasttrig). Viết từ định nghĩa toán, không từ mã TeX (luật T11)."""
-import math
-import re
+"""Oracle của Equation (fasttrig). Viết từ định nghĩa toán (luật T11)."""
 import sys
-from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from oracle import Fail, cli  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _chung import NO, Interval, bad, excluded_by, families, flat, general, holes_in, join, keys, left_right, listed, make_cases, one_turn, period_of, row, window, zeros  # noqa: E402
+from oracle import cli  # noqa: E402
 
 OBJECT = "Equation"
 COMMAND = "TrigSolveEquation"
-FIELDS = ["status", "roots", "count", "general"]
-
-_EQ_RE = re.compile(r"^\s*(sin|cos|tan)\(\s*x\s*\)\s*=\s*([+-]?\d+(?:/\d+)?)\s*$")
+FIELDS = ["status", "roots", "count", "general", "families", "excluded"]
 
 
-def _fmt(x):
-    v = round(x, 6)
-    if v == 0:
-        return "0"
-    s = f"{v:.6f}".rstrip("0").rstrip(".")
-    return "0" if s in ("", "-0") else s
-
-
-def _end(text):
-    """Đầu mút như 2pi, -pi/2, 3*pi/4."""
-    t = text.replace(" ", "").replace("*", "")
-    t = re.sub(r"(?<=\d)pi", "*pi", t)
-    if not re.fullmatch(r"[-+*/().\dpi]+", t):
-        raise Fail("bad-input")
-    return float(eval(t, {"pi": math.pi, "__builtins__": {}}))
-
-
-def _range(spec):
-    m = re.fullmatch(r"\s*([\[(])([^,;]+)[,;]([^,;]+)([\])])\s*", spec)
-    if not m:
-        raise Fail("bad-input")
-    lo, hi = _end(m[2]), _end(m[3])
-    if lo > hi:
-        raise Fail("bad-input")
-    return lo, hi, m[1] == "[", m[4] == "]"
-
-
-def solve(**inputs):
-    m = _EQ_RE.match(str(inputs["eq"]))
-    if not m:
-        raise Fail("bad-input")
-    lo, hi, with_lo, with_hi = _range(str(inputs.get("range-spec") or "[0, 2pi)"))
-    fn, val_s = m.groups()
-    v = float(Fraction(val_s))
-    if fn != "tan" and abs(v) > 1.0:
-        return {"status": "none", "roots": "", "count": "0", "general": "none"}
-    base = {"sin": math.asin, "cos": math.acos, "tan": math.atan}[fn](v)
-    if fn == "sin":
-        starts, gen = (base, math.pi - base), f"x={_fmt(base)}+2k*pi"
-    elif fn == "cos":
-        starts, gen = (base, -base), f"x=+-{_fmt(base)}+2k*pi"
-    else:
-        starts, gen = (base, base + math.pi), f"x={_fmt(base)}+k*pi"
-
-    def inside(x):
-        if abs(x - lo) < 1e-9:
-            return with_lo and (with_hi or hi - lo > 1e-8)
-        if abs(x - hi) < 1e-9:
-            return with_hi
-        return lo < x < hi
-
-    turns = int(max(abs(lo), abs(hi)) / (2 * math.pi)) + 3
-    roots = {round(s + 2 * math.pi * k, 6) + 0.0 for s in starts for k in range(-turns, turns + 1)
-             if inside(s + 2 * math.pi * k)}
-    return {
-        "status": "ok",
-        "roots": ",".join(_fmt(r) for r in sorted(roots)),
-        "count": str(len(roots)),
-        "general": gen,
-    }
-
-
-def keys(inputs):
-    return ", ".join(f"{k} = {{{v}}}" for k, v in inputs.items())
+def solve(eq, var="x", domain=None, unit="rad", exclude=None):
+    deg = unit == "deg"
+    bad(len(var) != 1)
+    e = left_right(eq, (var,), deg)
+    more = excluded_by(exclude, var, deg)
+    where = Interval(domain) if domain else None
+    parts = [e.slopes(), *(s for _, s in more)]
+    T = None if None in parts else period_of([a for s in parts for a in s], deg)
+    lows, f = [*e.lows(), *(g for g, _ in more)], e.of(e.tree)
+    if T is None:
+        bad(where is None)
+        lo, hi = where.ends
+        roots = [x for x in zeros(f, lo, hi, holes_in(lows, lo, hi)) if x in where]
+        return {"status": "solvable" if roots else "none", "roots": row(roots) or "none", "count": str(len(roots)), "general": NO, "families": NO, "excluded": "none"}
+    lo, hi = window(T)
+    holes = holes_in(lows, lo, hi)
+    out = {"excluded": families(join([(x, 0) for x in holes], T)) or "none"}
+    if flat(f, lo, hi):
+        return out | {"status": "all", "general": "all", "roots": NO, "count": NO, "families": NO}
+    fam = join([(x, 0) for x in zeros(f, lo, hi, holes)], T)
+    roots = listed(fam, where or one_turn(T, deg))
+    return out | {"status": "solvable" if fam else "none", "roots": row(roots) or "none", "count": str(len(roots)), "general": general(fam, var), "families": families(fam) or "empty"}
 
 
 EDGE = [
-    {"eq": "sin(x) = 1/2"},
-    {"eq": "cos(x) = 1"},
-    {"eq": "sin(x) = 2"},
-    {"eq": "tan(x) = 1"},
-    {"eq": "sin(x) = 0", "range-spec": "[0, 2pi]"},
-    {"eq": "sin(x) = 0", "range-spec": "(0, 2pi)"},
-    {"eq": "cos(x) = 1/2", "range-spec": "[-pi; 3*pi]"},
-    {"eq": "sin(x) = 1", "range-spec": "[0, 1]"},
-    {"eq": "tan(x) = -1", "range-spec": "(-pi/4, 7pi/4]"},
-    {"eq": "sin(x) = 0", "range-spec": "[pi, pi]"},
-    {"eq": "sin(x) = 0", "range-spec": "[2pi, 0]"},
-    {"eq": "sin(x) = 0", "range-spec": "0..pi"},
+    {"eq": "sin(x) = 1/2"}, {"eq": "cos(x) = 1"}, {"eq": "sin(x) = 2"}, {"eq": "tan(x) = 1"}, {"eq": "cot(x) = -sqrt(3)"}, {"eq": "sin(x) = 0", "domain": "[0, 2pi]"},
+    {"eq": "sin(x) = 0", "domain": "(0, 2pi)"}, {"eq": "cos(x) = 1/2", "domain": "[-pi, 3*pi]"}, {"eq": "sin(x) = 1", "domain": "[0, 1]"}, {"eq": "tan(x) = -1", "domain": "(-pi/4, 7pi/4]"},
+    {"eq": "sin(x) = 0", "domain": "[2pi, 0]"}, {"eq": "sin(x) = 0", "domain": "0..pi"}, {"eq": "2cos(2x - pi/3) = sqrt(3)", "domain": "[0, 2pi)"}, {"eq": "sin(x) + sqrt(3)cos(x) = 1"},
+    {"eq": "2sin(x)^2 - 3sin(x) + 1 = 0"}, {"eq": "sin(3x) = sin(x)"}, {"eq": "sin(2x) = cos(x)"}, {"eq": "cos(x) = 1/2", "unit": "deg", "domain": "[0, 360)"},
+    {"eq": "sin(t) = -sqrt(2)/2", "var": "t"}, {"eq": "sin(x)^2 + cos(x)^2 = 1"}, {"eq": "sin(2x)/(1 + cos(2x)) = 0"}, {"eq": "tan(x)*cot(x) = 1"}, {"eq": "sin(x) = x/2", "domain": "[-3, 3]"},
+    {"eq": "sin(x) = x/2"}, {"eq": "sin(2x) = 0", "exclude": "sin(x) = 0"}, {"eq": "sin(2x) = 0", "exclude": "pi/2 + k*pi"}, {"eq": "sin(x) = 1/3"}, {"eq": "3sin(x) + 4cos(x) = 5"},
+    {"eq": "sin(x)^4 + cos(x)^4 = 1/2"}, {"eq": "cos(pi*x) = 0", "domain": "[0, 3]"}, {"eq": "cos(x) + cos(3x) + cos(5x) = 0"}, {"eq": "tan(2x) = tan(x)"}, {"eq": "sin(y) = 1"}, {"eq": "sin(x)"},
 ]
-
 EXAMPLES = [
-    (
-        {"eq": "sin(x) = 1/2"},
-        {"status": "ok", "roots": "0.523599,2.617994", "count": "2", "general": "x=0.523599+2k*pi"},
-    ),
-    (
-        {"eq": "sin(x) = 0", "range-spec": "[-pi, pi)"},
-        {"status": "ok", "roots": "-3.141593,0", "count": "2", "general": "x=0+2k*pi"},
-    ),
+    ({"eq": "sin(x) = 1/2"}, {"status": "solvable", "count": "2", "roots": "0.523598775598, 2.617993877991"}),
+    ({"eq": "cos(x) = 1/2", "unit": "deg"}, {"roots": "60, 300", "general": "x = 60 + k*360 or x = -60 + k*360"}),
+    ({"eq": "sin(2x) = 0", "exclude": "sin(x) = 0"}, {"count": "2", "status": "solvable"}),
+    ({"eq": "sin(x) = 2"}, {"status": "none", "families": "empty", "count": "0"}),
 ]
 
 
-def cases(rng, count):
-    out = list(EDGE)
-    while len(out) < count:
-        fn = rng.choice(["sin", "cos", "tan"])
-        num = rng.randint(-3, 3)
-        den = rng.choice([1, 2, 4])
-        f = Fraction(num, den)
-        v_s = str(f.numerator) if f.denominator == 1 else f"{f.numerator}/{f.denominator}"
-        case = {"eq": f"{fn}(x) = {v_s}"}
-        if rng.random() < 0.7:
-            lo = rng.randint(-6, 4)
-            hi = lo + rng.randint(1, 8)
-            case["range-spec"] = f"{rng.choice('[(')}{lo}pi/2, {hi}pi/2{rng.choice('])')}"
-        out.append(case)
-    return out
+def some(rng):
+    fn, k = rng.choice(["sin", "cos", "tan", "cot"]), rng.choice(["", "2", "3"])
+    v = rng.choice(["0", "1", "-1", "1/2", "-1/2", "sqrt(2)/2", "-sqrt(3)/2", "sqrt(3)", "-sqrt(3)/3", "1/4", "3/2"])
+    c = rng.choice(["", " + pi/6", " - pi/4", " + pi/3"])
+    eq = rng.choice([f"{fn}({k}x{c}) = {v}", f"{fn}({k}x{c}) = {v}", f"2cos(x)^2 + ({rng.choice([-1, 1, 3, -3])})cos(x) + ({rng.choice([-1, 1, 0])}) = 0", f"sin({k}x) = cos(x{c})"])
+    if rng.random() < .4:
+        return {"eq": eq}
+    lo = rng.randint(-6, 4)
+    return {"eq": eq, "domain": f"{rng.choice('[(')}{lo}pi/2, {lo + rng.randint(1, 8)}pi/2{rng.choice(')]')}"}
 
+
+cases = make_cases(EDGE, some, 90)
 
 if __name__ == "__main__":
     cli(sys.modules[__name__])

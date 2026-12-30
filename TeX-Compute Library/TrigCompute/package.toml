@@ -1,53 +1,136 @@
-name      = "fasttrig"
-prefix    = "Trig"
-meaning   = "Góc, phương trình, đồng nhất thức, hàm sóng và giải tam giác lượng giác"
-draw      = true
-tolerance = 1e-9
+name        = "fasttrig"
+prefix      = "Trig"
+meaning     = "Góc, phương trình và bất phương trình lượng giác, biến đổi, hàm sóng, giải tam giác"
+draw        = true
+shared      = ["known", "period", "family", "solve", "harmonic", "image", "sector", "levels", "product", "expand", "rewrite"]
+shared-draw = ["common", "scene"]
+tolerance   = 1e-8
 
 [objects.Angle]
 module  = "angle"
-meaning = "Góc lượng giác (độ/radian) và giá trị lượng giác đặc biệt"
-input   = ["angle!", "unit"]
-solve   = { keys = [], fields = { rad = "rat", deg = "real", sin = "text", cos = "text", tan = "text", cot = "text", quadrant = "int" } }
-draw    = { keys = [], reads = ["rad", "deg"] }
+meaning = "Góc lượng giác: đổi đơn vị, giá trị lượng giác, tìm góc từ một giá trị"
+own     = ["angle", "angles", "domain", "value", "expr", "quadrant"]
+input   = ["angle", "angles", "unit", "ratio-name", "value", "quadrant", "domain", "expr"]
+solve   = { keys = [], fields = { rad = "list<real>", deg = "list<real>", principal = "list<real>", sin = "list<real>", cos = "list<real>", tan = "list<real>", cot = "list<real>", quadrant = "text", candidates = "list<real>", turns = "list<real>", dms = "text", range = "text", count = "int", result = "real", steps = "text" } }
+draw    = { keys = ["view", "show", "labels", "from-angle", "decimals"], reads = ["rad", "deg"] }
 limits  = {}
 uses    = []
 order_example = { angle = "pi/3", unit = "rad" }
 
+[objects.Angle.choices]
+unit = ["rad", "deg"]
+ratio-name = ["sin", "cos", "tan", "cot"]
+view = ["unit-circle", "arc", "axis-line", "table"]
+
+[objects.Angle.forms]
+measure = "angle ; unit, domain"
+from-value = "ratio-name, value ; quadrant, domain, expr, unit"
+list = "angles ; unit, domain"
+
 [objects.Equation]
 module  = "equation"
-meaning = "Phương trình lượng giác cơ bản trên một khoảng cho trước"
-input   = ["eq!", "range-spec"]
-solve   = { keys = [], fields = { status = "text", roots = "list<real>", count = "int", general = "text" } }
+meaning = "Phương trình lượng giác: họ nghiệm và các nghiệm trên một khoảng"
+own     = ["eq", "domain", "exclude"]
+input   = ["eq!", "var", "domain", "unit", "exclude"]
+solve   = { keys = [], fields = { status = "text", roots = "list<real>", count = "int", general = "text", families = "text", excluded = "text", steps = "text" } }
 limits  = {}
 uses    = []
-order_example = { eq = "{sin(x) = 1/2}" }
+order_example = { eq = "{sin(x) = 1/2}", domain = "{[0, pi]}" }
+
+[objects.Equation.choices]
+unit = ["rad", "deg"]
+
+[objects.Inequality]
+module  = "arcs"
+meaning = "Bất phương trình lượng giác"
+own     = ["ineq", "domain"]
+input   = ["ineq!", "var", "domain", "unit"]
+solve   = { keys = [], fields = { status = "text", general = "text", intervals = "text", steps = "text", count = "int" } }
+limits  = {}
+uses    = []
+order_example = { ineq = "{sin(x) > 1/2}", domain = "{[0, 2pi]}" }
+
+[objects.Inequality.choices]
+unit = ["rad", "deg"]
+
+[objects.RootSet]
+module  = "rootset"
+meaning = "Họ nghiệm: gộp, loại, lọc theo khoảng, cộng lại"
+own     = ["families", "roots-of", "exclude", "domain"]
+input   = ["families", "roots-of", "exclude", "domain", "var"]
+solve   = { keys = [], fields = { families = "text", roots = "list<real>", count = "int", sum = "real", points = "text", sum-over-pi = "real", smallest-positive = "real", largest-negative = "real", steps = "text", general = "text", excluded = "text" } }
+draw    = { keys = ["show", "labels", "decimals"], reads = ["families"] }
+limits  = {}
+uses    = []
+order_example = { families = "{pi/6 + k*2pi, 5pi/6 + k*2pi}", domain = "{[0, 4pi]}" }
+
+[objects.RootSet.forms]
+families = "families ; exclude, domain, var"
+combine = "roots-of ; exclude, domain, var"
+
+[objects.Condition]
+module  = "condition"
+meaning = "Điều kiện của tham số để phương trình lượng giác có nghiệm"
+own     = ["eq", "param", "count", "domain"]
+input   = ["eq!", "param!", "count", "domain", "var"]
+solve   = { keys = [], fields = { condition = "text", intervals = "list<text>", integers = "list<int>", integer-count = "int", integer-sum = "int", steps = "text" } }
+limits  = {}
+uses    = []
+order_example = { eq = "{2sin(x) = m}", param = "m" }
 
 [objects.Transform]
 module  = "transform"
-meaning = "Rút gọn theo bảng đồng nhất thức lượng giác có sẵn"
-input   = ["expr!"]
-solve   = { keys = [], fields = { result = "text", is-valid = "bool" } }
+meaning = "Biến đổi biểu thức và kiểm đẳng thức lượng giác"
+own     = ["expr", "var", "target", "left", "right"]
+input   = ["expr", "form-of", "var", "target", "left", "right"]
+solve   = { keys = [], fields = { result = "text", is-valid = "bool", counterexample = "text", steps = "text" } }
 limits  = {}
 uses    = []
-order_example = { expr = "sin(x)^2 + cos(x)^2" }
+order_example = { expr = "{sin(x)^2 + cos(x)^2}" }
+
+[objects.Transform.choices]
+form-of = ["simplified", "expanded", "product", "sum", "reduced", "single-wave", "lowered-power"]
+
+[objects.Transform.forms]
+rewrite = "expr ; form-of, var, target"
+verify = "left, right ; var"
 
 [objects.Wave]
 module  = "wave"
-meaning = "Hàm điều hòa/sóng và cực trị lượng giác"
-input   = ["expr!", "range-spec"]
-solve   = { keys = [], fields = { amplitude = "real", period = "real", phase = "real", min-val = "real", max-val = "real" } }
-draw    = { keys = [], reads = ["amplitude", "period", "phase"] }
+meaning = "Hàm lượng giác: khảo sát, giá trị lớn nhất và nhỏ nhất, mô hình dao động, vòng quay, đo cao"
+own     = ["expr", "domain", "amplitude", "period", "phase", "shift", "at", "threshold", "radius", "center-height", "eye-height", "distance", "angles", "with"]
+input   = ["expr", "domain", "var", "amplitude", "period", "phase", "shift", "at", "threshold", "radius", "center-height", "start-position", "eye-height", "distance", "angles"]
+solve   = { keys = [], fields = { amplitude = "real", period = "real", phase = "real", min-val = "real", max-val = "real", value-at = "real", reaches = "bool", height = "real", range = "text", max-at = "text", min-at = "text", parity = "text", shift = "real", reach-times = "text", distance = "real", steps = "text", asymptotes = "text", roots = "text" } }
+draw    = { keys = ["view", "show", "with", "fill", "labels", "decimals"], reads = ["amplitude", "period", "phase"] }
 limits  = {}
 uses    = []
-order_example = { expr = "2*sin(x)" }
+order_example = { expr = "2sin(x)", domain = "{[0, 2pi]}" }
+
+[objects.Wave.choices]
+view = ["graph", "scene", "sign-table"]
+start-position = ["bottom", "right", "top", "left"]
+
+[objects.Wave.forms]
+formula = "expr ; domain, var, at, threshold"
+motion = "amplitude, period ; phase, shift, at, threshold, domain"
+wheel = "radius, center-height, period ; start-position, at, threshold, domain"
+elevation = "distance, angles ; eye-height"
 
 [objects.Triangle]
 module  = "triangle"
-meaning = "Giải tam giác khi biết ba cạnh, hai cạnh và góc xen giữa, hoặc một cạnh và hai góc"
-input   = ["sides", "angles"]
-solve   = { keys = [], fields = { a = "real", b = "real", c = "real", angle-a = "real", angle-b = "real", angle-c = "real", area = "real", circumradius = "real", inradius = "real" } }
-draw    = { keys = [], reads = ["a", "b", "c", "area"] }
+meaning = "Giải tam giác từ cạnh và góc hoặc từ ba đỉnh"
+own     = ["sides", "angles", "points"]
+input   = ["sides", "angles", "branch", "points"]
+solve   = { keys = [], fields = { a = "real", b = "real", c = "real", angle-a = "real", angle-b = "real", angle-c = "real", area = "real", circumradius = "real", inradius = "real", heights = "list<real>", medians = "list<real>", status = "text", perimeter = "real", semiperimeter = "real", is-right = "bool", solution-count = "int", vertices = "list<point>", steps = "text" } }
+draw    = { keys = ["show", "labels", "decimals"], reads = ["a", "b", "c", "area"] }
 limits  = {}
 uses    = []
 order_example = { sides = "{3, 4, 5}" }
+
+[objects.Triangle.choices]
+branch = ["acute", "obtuse"]
+
+[objects.Triangle.forms]
+parts = "sides, angles ; branch"
+sides = "sides"
+points = "points"

@@ -1,11 +1,111 @@
+% T1: Transform; messages raised here: bad-input, no-form
 \input{regression-test.tex}
 \documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
 \usepackage{fasttrig}
+\TrigSetup{ locale = en }
 \begin{document}
 \START
-\TEST{Transform stub}{
-  \TrigSolveTransform{id=t1, expr={sin(x)^2 + cos(x)^2}}
-  \TYPE{\TrigVal{t1.result}}
-  \TYPE{\TrigVal{t1.is-valid}}
+\TEST{transform-fields}{
+  \TrigSolveTransform{ id = s1, expr = {sin(x)^2 + cos(x)^2} }
+  \TYPE{result=\TrigVal{s1.result}}
+  \TYPE{is-valid=\TrigVal{s1.is-valid}}
+  \TYPE{counterexample=\TrigVal{s1.counterexample}}
+  \TYPE{steps=\TrigVal{s1.steps}}
+  \TrigSolveTransform{ id = s2, left = {sin(2x)}, right = {2sin(x)cos(x)} }
+  \TYPE{result=\TrigVal{s2.result}}
+  \TYPE{is-valid=\TrigVal{s2.is-valid}}
+  \TYPE{counterexample=\TrigVal{s2.counterexample}}
+  \TYPE{steps=\TrigVal{s2.steps}}
+  \TrigSolveTransform{ id = s3, left = {sin(a + b)}, right = {sin(a) + sin(b)} }
+  \TYPE{result=\TrigVal{s3.result}}
+  \TYPE{is-valid=\TrigVal{s3.is-valid}}
+  \TYPE{counterexample=\TrigVal{s3.counterexample}}
+  \TYPE{steps=\TrigVal{s3.steps}}
+}
+\TEST{transform-more}{
+  \TrigSolveTransform{ id = s4, expr = {1 - 2sin(x)^2} }
+  \TYPE{result=\TrigVal{s4.result}}
+  \TrigSolveTransform{ id = s5, expr = {sin(2x)/(1 + cos(2x))} }
+  \TYPE{result=\TrigVal{s5.result}}
+  \TrigSolveTransform{ id = s6, expr = {1 + tan(x)^2} }
+  \TYPE{result=\TrigVal{s6.result}}
+  \TrigSolveTransform{ id = s7, expr = {sin(x)^4 - cos(x)^4} }
+  \TYPE{result=\TrigVal{s7.result}}
+  \TrigSolveTransform{ id = s8, expr = {sin(x + pi/3) + sin(x - pi/3)} }
+  \TYPE{result=\TrigVal{s8.result}}
+  \TrigSolveTransform{ id = s9, expr = {(sin(x) + sin(3x))/(cos(x) + cos(3x))} }
+  \TYPE{result=\TrigVal{s9.result}}
+  \TrigSolveTransform{ id = s10, expr = {sin(x) + x^2} }
+  \TYPE{result=\TrigVal{s10.result}}
+  \TrigSolveTransform{ id = s11, expr = {sin(2x)}, form-of = expanded }
+  \TYPE{result=\TrigVal{s11.result}}
+  \TrigSolveTransform{ id = s12, expr = {cos(3x)}, form-of = expanded }
+  \TYPE{result=\TrigVal{s12.result}}
+  \TrigSolveTransform{ id = s13, expr = {sin(3x)}, form-of = expanded }
+  \TYPE{result=\TrigVal{s13.result}}
+  \TrigSolveTransform{ id = s14, expr = {sin(x + pi/6)}, form-of = expanded }
+  \TYPE{result=\TrigVal{s14.result}}
+  \TrigSolveTransform{ id = s15, expr = {cos(a - b)}, form-of = expanded }
+  \TYPE{result=\TrigVal{s15.result}}
+  \TrigSolveTransform{ id = s16, expr = {tan(a + b)}, form-of = expanded }
+  \TYPE{result=\TrigVal{s16.result}}
+  \TrigSolveTransform{ id = s17, expr = {cos(2x)}, form-of = expanded, target = sin }
+  \TYPE{result=\TrigVal{s17.result}}
+  \TrigSolveTransform{ id = s18, expr = {sin(x)}, form-of = expanded, target = tan }
+  \TYPE{result=\TrigVal{s18.result}}
+  \TrigSolveTransform{ id = s19, expr = {sin(3x) + sin(x)}, form-of = product }
+  \TYPE{result=\TrigVal{s19.result}}
+  \TrigSolveTransform{ id = s20, expr = {cos(3x) - cos(x)}, form-of = product }
+  \TYPE{result=\TrigVal{s20.result}}
+  \TrigSolveTransform{ id = s21, expr = {sin(x) + sin(2x) + sin(3x)}, form-of = product }
+  \TYPE{result=\TrigVal{s21.result}}
+  \TrigSolveTransform{ id = s22, expr = {1 + 2cos(x)}, form-of = product }
+  \TYPE{result=\TrigVal{s22.result}}
+  \TrigSolveTransform{ id = s23, expr = {sin(x) + cos(x)}, form-of = product }
+  \TYPE{result=\TrigVal{s23.result}}
+  \TrigSolveTransform{ id = s24, expr = {sin(3x)cos(x)}, form-of = sum }
+  \TYPE{result=\TrigVal{s24.result}}
+  \TrigSolveTransform{ id = s25, expr = {4sin(x)sin(2x)sin(3x)}, form-of = sum }
+  \TYPE{result=\TrigVal{s25.result}}
+  \TrigSolveTransform{ id = s26, expr = {cos(pi - x)}, form-of = reduced }
+  \TYPE{result=\TrigVal{s26.result}}
+  \TrigSolveTransform{ id = s27, expr = {tan(3pi/2 - x)}, form-of = reduced }
+  \TYPE{result=\TrigVal{s27.result}}
+  \TrigSolveTransform{ id = s28, expr = {sin(x + 5pi) + cos(x - pi/2)}, form-of = reduced }
+  \TYPE{result=\TrigVal{s28.result}}
+  \TrigSolveTransform{ id = s29, expr = {sin(x) + sqrt(3)cos(x)}, form-of = single-wave }
+  \TYPE{result=\TrigVal{s29.result}}
+  \TrigSolveTransform{ id = s30, expr = {3sin(x) + 4cos(x)}, form-of = single-wave }
+  \TYPE{result=\TrigVal{s30.result}}
+  \TrigSolveTransform{ id = s31, expr = {sin(x) + cos(x)}, form-of = single-wave, target = cos }
+  \TYPE{result=\TrigVal{s31.result}}
+  \TrigSolveTransform{ id = s32, expr = {sin(x)^2}, form-of = lowered-power }
+  \TYPE{result=\TrigVal{s32.result}}
+  \TrigSolveTransform{ id = s33, expr = {cos(x)^4}, form-of = lowered-power }
+  \TYPE{result=\TrigVal{s33.result}}
+  \TrigSolveTransform{ id = s34, expr = {sin(x)^2cos(x)^2}, form-of = lowered-power }
+  \TYPE{result=\TrigVal{s34.result}}
+  \TrigSolveTransform{ id = s35, left = {tan(A) + tan(B) + tan(C)}, right = {tan(A)tan(B)tan(C)}, var = {A, B, C} }
+  \TYPE{is-valid=\TrigVal{s35.is-valid}}
+  \TrigSolveTransform{ id = s36, left = {cos(A + B)}, right = {cos(C)}, var = {A, B, C} }
+  \TYPE{is-valid=\TrigVal{s36.is-valid}}
+  \TYPE{counterexample=\TrigVal{s36.counterexample}}
+}
+\TEST{transform-define}{
+  \TrigDefineTransform{ id = d1, expr = {2sin(x)cos(x)} }
+  \TrigSolveTransform{ id = d1 }
+  \TYPE{result=\TrigVal{d1.result}}
+  \TYPE{is-valid=\TrigVal{d1.is-valid}}
+  \TYPE{counterexample=\TrigVal{d1.counterexample}}
+}
+\TEST{transform-bad}{
+  \TrigSetup{ on-error = warning }
+  \TrigSolveTransform{ id = b1, expr = {sin(x} }
+  \TrigSolveTransform{ id = b2, expr = {sin(x) + x^2}, form-of = single-wave }
+  \TrigSolveTransform{ id = b3, expr = {sin(x) + 5cos(3x)}, form-of = product }
 }
 \END

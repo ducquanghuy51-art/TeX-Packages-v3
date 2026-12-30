@@ -1,0 +1,482 @@
+% \iffalse meta-comment
+% Part of fasttrig. Typeset through fasttrig.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Parts with one sign}
+%
+% The walk around one period that joins the parts of an Inequality.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Parts with one sign}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fasttrig>
+\tl_new:N \l_@@_iq_sign_tl
+\bool_new:N \l_@@_iq_equal_bool
+\seq_new:N \l_@@_mark_seq
+\seq_new:N \l_@@_arc_seq
+\tl_new:N \l_@@_iq_from_tl
+\tl_new:N \l_@@_iq_last_tl
+\bool_new:N \l_@@_iq_open_bool
+\bool_new:N \l_@@_iq_all_bool
+\tl_new:N \l_@@_iq_gap_tl
+\cs_new_protected:Npn \@@_iq_read:
+  {
+    \@@_raw:nN { ineq } \l_@@_part_tl
+    \regex_extract_once:nVNTF { \A ([^<>=]+) (<=|>=|<|>) ([^<>=]+) \Z }
+      \l_@@_part_tl \l_@@_end_seq
+      {
+        \tl_set:Ne \l_@@_iq_sign_tl
+          { \str_head:e { \seq_item:Nn \l_@@_end_seq { 3 } } }
+        \bool_set:Nn \l_@@_iq_equal_bool
+          {
+            \int_compare_p:nNn
+              { \str_count:e { \seq_item:Nn \l_@@_end_seq { 3 } } } = { 2 }
+          }
+        \@@_tree:eN { \seq_item:Nn \l_@@_end_seq { 2 } } \l_@@_split_tl
+        \tc_object_if_ok:T
+          { \@@_tree:eN { \seq_item:Nn \l_@@_end_seq { 4 } } \l_@@_eq_tl }
+        \@@_difference:N \l_@@_eq_tl
+      }
+      { \tc_object_bad:Vn \l_@@_part_tl { trig-inequality } }
+  }
+\cs_generate_variant:Nn \str_head:n { e }
+\cs_generate_variant:Nn \str_count:n { e }
+%    \end{macrocode}
+%
+% The marks are the zeros, with |1| if they solve the inequality, and the
+% holes, with |0|: a tree, the number, the value, and whether the parts
+% before and after it have the right sign.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_iq_solve:
+  {
+    \@@_period:e { { \exp_not:V \l_@@_eq_tl } \exp_not:V \l_@@_lows_tl }
+    \tl_if_empty:NTF \l_@@_per_tl
+      { \tc_object_bad:nn { ineq } { trig-periodic } }
+      {
+        \@@_window:
+        \@@_zeros_of:V \l_@@_eq_tl
+        \seq_clear:N \l_@@_mark_seq
+        \seq_map_inline:Nn \l_@@_zero_seq
+          {
+            \@@_iq_mark:ne {##1}
+              { \bool_if:NTF \l_@@_iq_equal_bool { 1 } { 0 } }
+          }
+        \seq_map_inline:Nn \l_@@_hole_seq { \@@_iq_mark:nn {##1} { 0 } }
+        \bool_if:NTF \l_@@_flat_bool
+          { \cs_set:Npn \@@_at:n ##1 { 0 } } { \@@_at_set:V \l_@@_eq_tl }
+        \seq_if_empty:NTF \l_@@_mark_seq
+          { \bool_set:Nn \l_@@_iq_all_bool { \@@_iq_if_sign_p:n { 0.0123 } } }
+          { \@@_iq_walk: }
+        \@@_iq_join:
+      }
+  }
+\cs_new_protected:Npn \@@_iq_mark:nn #1#2
+  {
+    \@@_place:nN {#1} \l_@@_spot_tl
+    \seq_put_right:Ne \l_@@_mark_seq
+      { { \exp_not:V \l_@@_spot_tl } {#2} {#1} }
+  }
+\cs_generate_variant:Nn \@@_iq_mark:nn { ne }
+\prg_new_conditional:Npnn \@@_iq_if_sign:n #1 { p , TF }
+  {
+    \fp_compare:nNnTF { \@@_iq_worth:n { \@@_at:n {#1} } } > { 0 }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+%    \end{macrocode}
+%
+% Positive if the inequality holds for this value.
+%    \begin{macrocode}
+\cs_new:Npn \@@_iq_worth:n #1
+  {
+    \fp_compare:nNnTF { abs(#1) } < { 1e-11 }
+      { \bool_if:NTF \l_@@_iq_equal_bool { 1 } { 0 } }
+      { \str_if_eq:VnT \l_@@_iq_sign_tl { < } { - } sign(#1) }
+  }
+%    \end{macrocode}
+%
+% The walk starts at a mark that is not inside a solution, and ends one
+% period later at the same mark.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_iq_walk:
+  {
+    \seq_sort:Nn \l_@@_mark_seq
+      {
+        \fp_compare:nNnTF { \use_iii:nnn ##1 } > { \use_iii:nnn ##2 }
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+    \bool_set_true:N \l_@@_iq_all_bool
+    \int_step_inline:nn { \seq_count:N \l_@@_mark_seq }
+      { \bool_if:NT \l_@@_iq_all_bool { \@@_iq_turn: } }
+    \bool_if:NF \l_@@_iq_all_bool
+      {
+        \seq_put_right:Ne \l_@@_mark_seq
+          { \@@_iq_later:e { \seq_item:Nn \l_@@_mark_seq { 1 } } }
+        \tl_clear:N \l_@@_iq_from_tl
+        \int_step_inline:nn { \seq_count:N \l_@@_mark_seq - 1 }
+          { \@@_iq_gap:n {##1} }
+        \exp_last_unbraced:Ne \@@_iq_end:nnn
+          { \seq_item:Nn \l_@@_mark_seq { -1 } }
+      }
+  }
+%    \end{macrocode}
+%
+% If the first mark lies inside a solution it moves to the end.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_iq_turn:
+  {
+    \bool_lazy_all:nTF
+      {
+        {
+          \str_if_eq_p:ee
+            {
+              \exp_last_unbraced:Ne \use_ii:nnn
+                { \seq_item:Nn \l_@@_mark_seq { 1 } }
+            } { 1 }
+        }
+        {
+          \@@_iq_if_sign_p:n
+            {
+              ( \@@_iq_x:n { 1 } + \@@_iq_x:n { -1 } - \l_@@_per_fp ) / 2
+            }
+        }
+        {
+          \@@_iq_if_sign_p:n
+            {
+              ( \@@_iq_x:n { 1 }
+                + \int_compare:nNnTF { \seq_count:N \l_@@_mark_seq } = { 1 }
+                    { \@@_iq_x:n { 1 } + \l_@@_per_fp } { \@@_iq_x:n { 2 } } )
+                      / 2
+            }
+        }
+      }
+      {
+        \seq_pop_left:NN \l_@@_mark_seq \l_@@_iq_gap_tl
+        \seq_put_right:Ne \l_@@_mark_seq { \@@_iq_later:V \l_@@_iq_gap_tl }
+      }
+      { \bool_set_false:N \l_@@_iq_all_bool }
+  }
+\cs_new:Npn \@@_iq_x:n #1
+  {
+    \exp_last_unbraced:Ne \use_iii:nnn { \seq_item:Nn \l_@@_mark_seq {#1} }
+  }
+\cs_new:Npn \@@_iq_later:n #1 { \@@_iq_later:nnn #1 }
+\cs_generate_variant:Nn \@@_iq_later:n { e , V }
+\cs_new:Npn \@@_iq_later:nnn #1#2#3
+  {
+    { \tc_x_add:nn {#1} { \exp_not:V \l_@@_per_tl } } {#2}
+    { \fp_to_tl:n { #3 + \l_@@_per_fp } }
+  }
+\cs_new_protected:Npn \@@_iq_gap:n #1
+  {
+    \tl_set:Ne \l_@@_iq_gap_tl
+      {
+        \@@_iq_if_sign:nTF
+          { ( \@@_iq_x:n {#1} + \@@_iq_x:n { #1 + 1 } ) / 2 } { 1 } { 0 }
+      }
+    \int_compare:nNnT {#1} = { 1 }
+      { \tl_set_eq:NN \l_@@_iq_last_tl \l_@@_iq_gap_tl }
+    \bool_set:Nn \l_@@_iq_open_bool { \int_compare_p:nNn {#1} > { 1 } }
+    \use:e
+      {
+        \exp_not:N \@@_iq_at:nnnn \seq_item:Nn \l_@@_mark_seq {#1}
+          { \l_@@_iq_gap_tl }
+      }
+  }
+%    \end{macrocode}
+%
+% At a mark: closes the interval that is open, and opens one if the next
+% part, |#4|, belongs to the solution.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_iq_at:nnnn #1#2#3#4
+  {
+    \bool_lazy_and:nnF
+      { \int_compare_p:nNn { #2 #4 } = { 11 } }
+      { ! \tl_if_empty_p:N \l_@@_iq_from_tl }
+      {
+        \tl_if_empty:NTF \l_@@_iq_from_tl
+          {
+            \bool_lazy_and:nnT { \l_@@_iq_open_bool }
+              { \int_compare_p:nNn { #2 #4 } = { 10 } }
+              { \@@_iq_add:nnnn {#1} { 1 } {#1} { 1 } }
+          }
+          { \exp_after:wN \@@_iq_add:nnnn \l_@@_iq_from_tl {#1} {#2} }
+        \int_compare:nNnTF {#4} = { 1 }
+          { \tl_set:Nn \l_@@_iq_from_tl { {#1} {#2} } }
+          { \tl_clear:N \l_@@_iq_from_tl }
+      }
+  }
+%    \end{macrocode}
+%
+% The first mark again: a single point if both parts next to it are wrong.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_iq_end:nnn #1#2#3
+  {
+    \tl_if_empty:NTF \l_@@_iq_from_tl
+      {
+        \int_compare:nNnT { #2 \l_@@_iq_last_tl } = { 10 }
+          { \@@_iq_add:nnnn {#1} { 1 } {#1} { 1 } }
+      }
+      { \exp_after:wN \@@_iq_add:nnnn \l_@@_iq_from_tl {#1} {#2} }
+  }
+%    \end{macrocode}
+%
+% An interval from |#1| to |#3|, moved so that its middle is next to zero.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_iq_add:nnnn #1#2#3#4
+  {
+    \int_set:Nn \l_@@_place_int
+      {
+        \fp_to_int:n
+          {
+            0 - ceil( ( \tc_x_fp:n {#1} + \tc_x_fp:n {#3} )
+              / ( 2 * \l_@@_per_fp ) - 0.5 - 1e-9 )
+          }
+      }
+    \seq_put_right:Ne \l_@@_arc_seq
+      { { \@@_iq_move:n {#1} } { \@@_iq_move:n {#3} } {#2} {#4} }
+  }
+\cs_new:Npn \@@_iq_move:n #1
+  {
+    \tc_x_add:nn {#1}
+      {
+        \tc_x_mul:nn { {n} { \int_use:N \l_@@_place_int } {1} }
+          { \exp_not:V \l_@@_per_tl }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Families of intervals}
+% The middle of an interval is a spot, its length and its ends are the mark.
+%    \begin{macrocode}
+\seq_new:N \l_@@_band_seq
+\cs_new_protected:Npn \@@_iq_join:
+  {
+    \seq_clear:N \l_@@_spot_seq
+    \seq_map_inline:Nn \l_@@_arc_seq
+      { \@@_spot:ee { \@@_arc_middle:nnnn ##1 } { \@@_arc_mark:nnnn ##1 } }
+    \@@_join:
+    \seq_clear:N \l_@@_band_seq
+    \seq_map_inline:Nn \l_@@_fam_seq { \@@_iq_band:nnnnn ##1 }
+  }
+\cs_generate_variant:Nn \@@_spot:nn { ee }
+\cs_new:Npn \@@_arc_middle:nnnn #1#2#3#4
+  { \tc_x_mul:nn { {n}{1}{2} } { \tc_x_add:nn {#1} {#2} } }
+\cs_new:Npn \@@_arc_mark:nnnn #1#2#3#4
+  {
+    { \fp_eval:n { round( \tc_x_fp:n {#2} - \tc_x_fp:n {#1} , 6 ) } }
+    {#3} {#4}
+  }
+%    \end{macrocode}
+%
+% The interval of a family is the one with the same middle.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_iq_band:nnnnn #1#2#3#4#5
+  {
+    \seq_map_inline:Nn \l_@@_arc_seq
+      {
+        \@@_iq_if_band:nnnnnnT {#3} {#5} ##1
+          {
+            \seq_put_right:Nn \l_@@_band_seq { ##1 {#2} {#4} }
+            \seq_map_break:
+          }
+      }
+  }
+\prg_new_conditional:Npnn \@@_iq_if_band:nnnnnn #1#2#3#4#5#6 { T }
+  {
+    \bool_lazy_and:nnTF
+      { \str_if_eq_p:ee { \exp_not:n {#2} }
+        { \@@_arc_mark:nnnn {#3}{#4}{#5}{#6} } }
+      {
+        \fp_compare_p:nNn
+          { abs( ( \tc_x_fp:n {#3} + \tc_x_fp:n {#4} ) / 2 - (#1) ) } < { 1e-6 }
+      }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_new:Npn \@@_band_text:nnnnnn #1#2#3#4#5#6
+  {
+    \str_if_eq:nnTF {#1} {#2}
+      { \c_left_brace_str \@@_family_text:nnnnn {#1} {#5} { } { } { }
+        \c_right_brace_str }
+      {
+        \@@_interval:eenn { \@@_family_text:nnnnn {#1} {#5} { } { } { } }
+          { \@@_family_text:nnnnn {#2} {#5} { } { } { } } {#3} {#4}
+      }
+  }
+\cs_new:Npn \@@_interval:nnnn #1#2#3#4
+  {
+    \str_if_eq:nnTF {#1} {#2} { \c_left_brace_str #1 \c_right_brace_str }
+      {
+        \int_compare:nNnTF {#3} = { 1 } { [ } { ( } #1 , ~ #2
+        \int_compare:nNnTF {#4} = { 1 } { ] } { ) }
+      }
+  }
+\cs_generate_variant:Nn \@@_interval:nnnn { ee }
+%    \end{macrocode}
+%
+% \subsection{Results}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_iq_put:
+  {
+    \tc_object_put:ne { _letter } { \l_@@_var_tl }
+    \tc_item_keep:nN { _bands } \l_@@_band_seq
+    \tc_object_put:ne { _all } { \@@_bool:n { \l_@@_iq_all_bool } }
+    \seq_set_map_e:NNn \l_@@_text_seq \l_@@_band_seq
+      { \@@_band_text:nnnnnn ##1 }
+    \tc_object_put:ne { general }
+      {
+        \bool_if:NTF \l_@@_iq_all_bool { (-infinity,~+infinity) }
+          { \seq_if_empty:NTF \l_@@_text_seq { empty }
+            { \seq_use:Nn \l_@@_text_seq { ~ U ~ } } }
+      }
+    \tc_object_put:ne { status }
+      {
+        \bool_if:NTF \l_@@_iq_all_bool { all }
+          { \seq_if_empty:NTF \l_@@_band_seq { none } { solvable } }
+      }
+    \@@_step:n { \@@_shown:V \l_@@_eq_tl \c_space_tl \l_@@_iq_sign_tl
+      \bool_if:NT \l_@@_iq_equal_bool { = } \c_space_tl 0 }
+    \seq_sort:Nn \l_@@_mark_seq
+      {
+        \fp_compare:nNnTF { \use_iii:nnn ##1 } > { \use_iii:nnn ##2 }
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+    \seq_map_inline:Nn \l_@@_mark_seq
+      { \@@_step:n { \l_@@_var_tl \c_space_tl = ~ \@@_iq_first:nnn ##1 } }
+    \@@_iq_list:
+    \@@_put_texts:nNn { intervals } \l_@@_text_seq { empty }
+    \tc_object_put:ne { count } { \seq_count:N \l_@@_text_seq }
+    \@@_put_steps:
+  }
+\cs_new:Npn \@@_iq_first:nnn #1#2#3 { \@@_value:n {#1} }
+%    \end{macrocode}
+%
+% The intervals inside |domain|; without it, those whose middle lies in one
+% turn around zero.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_iq_list:
+  {
+    \seq_clear:N \l_@@_out_seq
+    \bool_if:NTF \l_@@_iq_all_bool
+      {
+        \bool_if:NTF \l_@@_dom_bool
+          {
+            \seq_clear:N \l_@@_text_seq
+            \seq_put_right:Ne \l_@@_text_seq { \@@_iq_whole: }
+          }
+          {
+            \seq_clear:N \l_@@_text_seq
+            \seq_put_right:Nn \l_@@_text_seq { (-infinity,~+infinity) }
+          }
+      }
+      {
+        \bool_if:NF \l_@@_dom_bool
+          {
+            \@@_turn:
+            \fp_set:Nn \l_@@_hi_fp { \l_@@_hi_fp / 2 }
+            \fp_set:Nn \l_@@_lo_fp { - \l_@@_hi_fp }
+          }
+        \seq_map_inline:Nn \l_@@_band_seq { \@@_iq_list:nnnnnn ##1 }
+        \seq_sort:Nn \l_@@_out_seq
+          {
+            \fp_compare:nNnTF { \@@_iq_rank:nnnn ##1 } >
+              { \@@_iq_rank:nnnn ##2 }
+              { \sort_return_swapped: } { \sort_return_same: }
+          }
+        \seq_set_map_e:NNn \l_@@_text_seq \l_@@_out_seq { \@@_iq_text:nnnn ##1 }
+      }
+  }
+\cs_new:Npn \@@_iq_whole:
+  {
+    \bool_if:NTF \l_@@_lo_in_bool { [ } { ( } \@@_value:V \l_@@_lo_tl , ~
+    \@@_value:V \l_@@_hi_tl \bool_if:NTF \l_@@_hi_in_bool { ] } { ) }
+  }
+\cs_new:Npn \@@_iq_rank:nnnn #1#2#3#4 { \tc_x_fp:n {#1} }
+\cs_new:Npn \@@_iq_text:nnnn #1#2#3#4
+  { \@@_interval:eenn { \@@_value:n {#1} } { \@@_value:n {#2} } {#3} {#4} }
+\cs_new_protected:Npn \@@_iq_list:nnnnnn #1#2#3#4#5#6
+  {
+    \bool_if:NTF \l_@@_dom_bool
+      {
+        \@@_iq_range:een { \tc_x_fp:n {#2} } { \tc_x_fp:n {#1} } {#6}
+      }
+      {
+        \@@_iq_range:een { ( \tc_x_fp:n {#1} + \tc_x_fp:n {#2} ) / 2 - 1e-8 }
+          { ( \tc_x_fp:n {#1} + \tc_x_fp:n {#2} ) / 2 - 1e-8 } {#6}
+      }
+      {
+        \@@_iq_cut:eenn
+          { \tc_x_add:nn {#1} { \tc_x_mul:nn { {n}{##1}{1} } {#5} } }
+          { \tc_x_add:nn {#2} { \tc_x_mul:nn { {n}{##1}{1} } {#5} } }
+          {#3} {#4}
+      }
+  }
+%    \end{macrocode}
+%
+% Turns of an interval from |#2| to |#1| that meet the domain.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_iq_range:nnn #1#2#3
+  {
+    \int_step_inline:nnn
+      { \fp_to_int:n { ceil( ( \l_@@_lo_fp - (#1) ) / #3 - 1e-9 ) } }
+      { \fp_to_int:n { floor( ( \l_@@_hi_fp - (#2) ) / #3 + 1e-9 ) } }
+  }
+\cs_generate_variant:Nn \@@_iq_range:nnn { ee }
+\cs_new_protected:Npn \@@_iq_cut:nnnn #1#2#3#4
+  {
+    \bool_if:NTF \l_@@_dom_bool
+      {
+        \use:e
+          {
+            \exp_not:N \@@_iq_cut_low:nnnn
+              \@@_iq_edge:nnNNNn {#1} {#3} \l_@@_lo_fp \l_@@_lo_tl
+                \l_@@_lo_in_bool { 1 }
+              \@@_iq_edge:nnNNNn {#2} {#4} \l_@@_hi_fp \l_@@_hi_tl
+                \l_@@_hi_in_bool { -1 }
+          }
+      }
+      { \seq_put_right:Nn \l_@@_out_seq { {#1} {#2} {#3} {#4} } }
+  }
+\cs_generate_variant:Nn \@@_iq_cut:nnnn { ee }
+%    \end{macrocode}
+%
+% An end and its flag, or the end of the domain if that lies further in.
+%    \begin{macrocode}
+\cs_new:Npn \@@_iq_edge:nnNNNn #1#2#3#4#5#6
+  {
+    \fp_compare:nNnTF { #6 * ( \tc_x_fp:n {#1} - #3 ) } > { 1e-9 }
+      { {#1} {#2} }
+      {
+        { \exp_not:V #4 }
+        {
+          \bool_lazy_and:nnTF {#5}
+            {
+              \bool_lazy_or_p:nn
+                { \int_compare_p:nNn {#2} = { 1 } }
+                { \fp_compare_p:nNn { #6 * ( \tc_x_fp:n {#1} - #3 ) } <
+                  { -1e-9 } }
+            } { 1 } { 0 }
+        }
+      }
+  }
+\cs_new_protected:Npn \@@_iq_cut_low:nnnn #1#2#3#4
+  {
+    \bool_lazy_or:nnT
+      { \fp_compare_p:nNn { \tc_x_fp:n {#3} - \tc_x_fp:n {#1} } > { 1e-9 } }
+      {
+        \bool_lazy_and_p:nn { \int_compare_p:nNn { #2 #4 } = { 11 } }
+          { \fp_compare_p:nNn { \tc_x_fp:n {#3} - \tc_x_fp:n {#1} } >
+            { -1e-9 } }
+      }
+      { \seq_put_right:Nn \l_@@_out_seq { {#1} {#3} {#2} {#4} } }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

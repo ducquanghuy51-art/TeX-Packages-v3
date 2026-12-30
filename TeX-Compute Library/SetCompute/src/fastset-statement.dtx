@@ -276,6 +276,8 @@
   {
     \seq_set_eq:NN \l_@@_turn_seq \l_@@_point_seq
     \seq_clear:N \l_@@_point_seq
+    \@@_turn_bars:nnn #1
+    \@@_turn_bars:nnn #3
     \exp_args:Ne \@@_turn:n { \tc_tree_sub:nn {#1} {#3} }
     \seq_map_inline:Nn \l_@@_turn_seq { \@@_point_add:n {##1} }
   }
@@ -286,7 +288,26 @@
   }
 %    \end{macrocode}
 %
-% The zeros inside an absolute value come first.
+% The difference may lose a bar, so the zeros below the bars come first.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_turn_bars:nnn #1#2#3
+  {
+    \str_case:nn {#1}
+      {
+        { a } { \@@_turn_bars:nnn #2 \@@_turn_bars:nnn #3 }
+        { m } { \@@_turn_bars:nnn #2 \@@_turn_bars:nnn #3 }
+        { d }
+          {
+            \str_if_in:nnT {#3} { {v} } { \@@_turn:n {#3} }
+            \@@_turn_bars:nnn #2 \@@_turn_bars:nnn #3
+          }
+        { p } { \@@_turn_bars:nnn #2 }
+        { f } { \@@_turn_bars:nnn #3 }
+      }
+  }
+%    \end{macrocode}
+%
+% The zeros inside an absolute value come next.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_turn_walk:nnn #1#2#3
   {

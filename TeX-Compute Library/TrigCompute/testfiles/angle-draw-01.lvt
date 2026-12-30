@@ -1,4 +1,4 @@
-% T1: Angle draw; messages raised here: not-solved
+% T1: Angle draw; messages raised here: not-solved, bad-input
 \input{regression-test.tex}
 \documentclass{article}
 \ExplSyntaxOn
@@ -12,15 +12,39 @@
 \TrigSetup{ locale = en }
 \begin{document}
 \START
-\TEST{angle-draw-basic}{
+\TrigSolveAngle{ id = a, angle = -5pi/6 }
+\TrigSolveAngle{ id = b, angle = 420, unit = deg }
+\TrigSolveAngle{ id = c, angles = {0, 2pi/3, 4pi/3} }
+\TrigSolveAngle{ id = d, ratio-name = sin, value = 1/2 }
+\TrigSolveAngle{ id = e, ratio-name = tan, value = 2 }
+\TrigSolveAngle{ id = t, angles = {0, 30, 45, 60, 90}, unit = deg }
+\TEST{angle-draw-circle}{
   \par
-  \TrigSolveAngle{id=a1, angle=pi/3, unit=rad}
-  \TrigDrawAngle{ id = a1 }
+  \TrigDrawAngle{ id = a }
+  \par
+  \TrigDrawAngle{ id = b, show = {quadrants, projections} }
+  \par
+  \TrigDrawAngle{ id = c, show = {polygon, special-angles, tangent-axes}, labels = {A, B, C} }
   \par
 }
-\TEST{angle-draw-not-solved}{
+\TEST{angle-draw-views}{
+  \par
+  \TrigDrawAngle{ id = a, view = arc }
+  \par
+  \TrigDrawAngle{ id = a, view = arc, from-angle = pi/2 }
+  \par
+  \TrigDrawAngle{ id = d, view = axis-line }
+  \par
+  \TrigDrawAngle{ id = e, view = axis-line, labels = false }
+  \par
+  \TrigDrawAngle{ id = t, view = table }
+  \par
+}
+\TEST{angle-draw-bad}{
   \TrigSetup{ on-error = warning }
-  \TrigDefineAngle{id = p2, angle=pi/3, unit=rad}
-  \TrigDrawAngle{ id = p2 }
+  \TrigDrawAngle{ id = missing }
+  \TrigDrawAngle{ id = a, view = axis-line }
+  \TrigDefineAngle{ id = n1, angle = pi }
+  \TrigDrawAngle{ id = n1 }
 }
 \END

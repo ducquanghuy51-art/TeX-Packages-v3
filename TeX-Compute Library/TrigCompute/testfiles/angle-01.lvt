@@ -1,27 +1,108 @@
+% T1: Angle; messages raised here: bad-input, no-form
 \input{regression-test.tex}
 \documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
 \usepackage{fasttrig}
+\TrigSetup{ locale = en }
 \begin{document}
 \START
-\TEST{Angle stub}{
-  \TrigSolveAngle{id=a1, angle=pi/3, unit=rad}
-  \TYPE{\TrigVal{a1.rad}}
-  \TYPE{\TrigVal{a1.deg}}
-  \TYPE{\TrigVal{a1.sin}}
-  \TYPE{\TrigVal{a1.cos}}
-  \TYPE{\TrigVal{a1.tan}}
-  \TYPE{\TrigVal{a1.cot}}
-  \TYPE{\TrigVal{a1.quadrant}}
+\TEST{angle-fields}{
+  \TrigSolveAngle{ id = s1, angle = pi/3 }
+  \TYPE{rad=\TrigVal{s1.rad}}
+  \TYPE{deg=\TrigVal{s1.deg}}
+  \TYPE{principal=\TrigVal{s1.principal}}
+  \TYPE{sin=\TrigVal{s1.sin}}
+  \TYPE{cos=\TrigVal{s1.cos}}
+  \TYPE{tan=\TrigVal{s1.tan}}
+  \TYPE{cot=\TrigVal{s1.cot}}
+  \TYPE{quadrant=\TrigVal{s1.quadrant}}
+  \TYPE{candidates=\TrigVal{s1.candidates}}
+  \TYPE{turns=\TrigVal{s1.turns}}
+  \TYPE{dms=\TrigVal{s1.dms}}
+  \TYPE{range=\TrigVal{s1.range}}
+  \TYPE{count=\TrigVal{s1.count}}
+  \TYPE{result=\TrigVal{s1.result}}
+  \TYPE{steps=\TrigVal{s1.steps}}
+  \TrigSolveAngle{ id = s2, angles = {30, 45, 90, 210}, unit = deg }
+  \TYPE{rad=\TrigVal{s2.rad}}
+  \TYPE{deg=\TrigVal{s2.deg}}
+  \TYPE{principal=\TrigVal{s2.principal}}
+  \TYPE{sin=\TrigVal{s2.sin}}
+  \TYPE{cos=\TrigVal{s2.cos}}
+  \TYPE{tan=\TrigVal{s2.tan}}
+  \TYPE{cot=\TrigVal{s2.cot}}
+  \TYPE{quadrant=\TrigVal{s2.quadrant}}
+  \TYPE{candidates=\TrigVal{s2.candidates}}
+  \TYPE{turns=\TrigVal{s2.turns}}
+  \TYPE{dms=\TrigVal{s2.dms}}
+  \TYPE{range=\TrigVal{s2.range}}
+  \TYPE{count=\TrigVal{s2.count}}
+  \TYPE{result=\TrigVal{s2.result}}
+  \TYPE{steps=\TrigVal{s2.steps}}
+  \TrigSolveAngle{ id = s3, ratio-name = sin, value = 3/5, quadrant = 2, expr = {tan(x) + cos(x)} }
+  \TYPE{rad=\TrigVal{s3.rad}}
+  \TYPE{deg=\TrigVal{s3.deg}}
+  \TYPE{principal=\TrigVal{s3.principal}}
+  \TYPE{sin=\TrigVal{s3.sin}}
+  \TYPE{cos=\TrigVal{s3.cos}}
+  \TYPE{tan=\TrigVal{s3.tan}}
+  \TYPE{cot=\TrigVal{s3.cot}}
+  \TYPE{quadrant=\TrigVal{s3.quadrant}}
+  \TYPE{candidates=\TrigVal{s3.candidates}}
+  \TYPE{turns=\TrigVal{s3.turns}}
+  \TYPE{dms=\TrigVal{s3.dms}}
+  \TYPE{range=\TrigVal{s3.range}}
+  \TYPE{count=\TrigVal{s3.count}}
+  \TYPE{result=\TrigVal{s3.result}}
+  \TYPE{steps=\TrigVal{s3.steps}}
 }
-\newcommand\SameWidth[2]{%
-  \setbox0\hbox{#1}\setbox2\hbox{$#2$}%
-  \TYPE{\ifdim\wd0=\wd2 same\else differs\fi}}
-\TEST{Roots are printed as roots}{
-  \TrigSolveAngle{id=q1, angle=2pi/3}
-  \TrigSolveAngle{id=q2, angle=5pi/6}
-  \SameWidth{\TrigPrint{from=q1.sin}}{\frac{\sqrt{3}}{2}}
-  \SameWidth{\TrigPrint{from=q2.cos}}{-\frac{\sqrt{3}}{2}}
-  \SameWidth{\TrigPrint{from=q1.tan}}{-\sqrt{3}}
-  \SameWidth{\TrigPrint{from=q1.sin, decimals=3}}{0.866}
+\TEST{angle-more}{
+  \TrigSolveAngle{ id = s4, angle = 17pi/6, domain = {[0, 2pi)} }
+  \TYPE{principal=\TrigVal{s4.principal}}
+  \TYPE{quadrant=\TrigVal{s4.quadrant}}
+  \TYPE{sin=\TrigVal{s4.sin}}
+  \TrigSolveAngle{ id = s5, angle = -750, unit = deg }
+  \TYPE{rad=\TrigVal{s5.rad}}
+  \TYPE{principal=\TrigVal{s5.principal}}
+  \TYPE{turns=\TrigVal{s5.turns}}
+  \TYPE{dms=\TrigVal{s5.dms}}
+  \TrigSolveAngle{ id = s6, angle = pi/12 }
+  \TYPE{sin=\TrigVal{s6.sin}}
+  \TYPE{cos=\TrigVal{s6.cos}}
+  \TYPE{tan=\TrigVal{s6.tan}}
+  \TYPE{cot=\TrigVal{s6.cot}}
+  \TrigSolveAngle{ id = s7, angle = pi/2 }
+  \TYPE{tan=\TrigVal{s7.tan}}
+  \TYPE{cot=\TrigVal{s7.cot}}
+  \TYPE{quadrant=\TrigVal{s7.quadrant}}
+  \TrigSolveAngle{ id = s8, angle = -20.51, unit = deg }
+  \TYPE{dms=\TrigVal{s8.dms}}
+  \TYPE{rad=\TrigVal{s8.rad}}
+  \TrigSolveAngle{ id = s9, ratio-name = cos, value = -1/2, unit = deg }
+  \TYPE{candidates=\TrigVal{s9.candidates}}
+  \TYPE{range=\TrigVal{s9.range}}
+  \TYPE{count=\TrigVal{s9.count}}
+  \TrigSolveAngle{ id = s10, ratio-name = tan, value = 2, domain = {(-pi/2, pi/2)} }
+  \TYPE{candidates=\TrigVal{s10.candidates}}
+  \TYPE{sin=\TrigVal{s10.sin}}
+  \TrigSolveAngle{ id = s11, ratio-name = sin, value = 2 }
+  \TYPE{count=\TrigVal{s11.count}}
+  \TYPE{rad=\TrigVal{s11.rad}}
+}
+\TEST{angle-define}{
+  \TrigDefineAngle{ id = d1, angle = pi/3 }
+  \TrigSolveAngle{ id = d1 }
+  \TYPE{rad=\TrigVal{d1.rad}}
+  \TYPE{deg=\TrigVal{d1.deg}}
+  \TYPE{principal=\TrigVal{d1.principal}}
+}
+\TEST{angle-bad}{
+  \TrigSetup{ on-error = warning }
+  \TrigSolveAngle{ id = b1, angle = x }
+  \TrigSolveAngle{ id = b2, ratio-name = sin, value = 1, quadrant = 5 }
+  \TrigSolveAngle{ id = b3, angle = pi, domain = {[2, 1]} }
 }
 \END

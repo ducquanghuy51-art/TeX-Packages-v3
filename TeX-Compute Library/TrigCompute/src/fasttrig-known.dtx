@@ -1,0 +1,262 @@
+% \iffalse meta-comment
+% Part of fasttrig. Typeset through fasttrig.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Decimals that are known numbers}
+%
+% A zero found by searching is written exactly if it is a known number: a
+% fraction, a root, or a sum of both.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Decimals that are known numbers}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fasttrig>
+\tl_new:N \l_@@_kn_num_tl
+\tl_new:N \l_@@_kn_den_tl
+\tl_new:N \l_@@_kn_tl
+\fp_new:N \l_@@_kn_fp
+\fp_new:N \l_@@_kn_part_fp
+\bool_new:N \l_@@_kn_bool
+\int_new:N \l_@@_kn_a_int
+\int_new:N \l_@@_kn_b_int
+\int_new:N \l_@@_kn_c_int
+%    \end{macrocode}
+%
+% The fraction next to |#1| with a denominator up to |#2|, by continued
+% fractions.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fraction:nn #1#2
+  {
+    \bool_set_false:N \l_@@_kn_bool
+    \fp_set:Nn \l_@@_kn_fp {#1}
+    \fp_compare:nNnT { abs(\l_@@_kn_fp) } < { 1e7 }
+      {
+        \int_zero:N \l_@@_kn_a_int
+        \int_set:Nn \l_@@_kn_b_int { 1 }
+        \fp_set_eq:NN \l_@@_kn_part_fp \l_@@_kn_fp
+        \@@_fraction_step:n {#2}
+      }
+  }
+%    \end{macrocode}
+%
+% |a| and |b| are the last two denominators.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_fraction_step:n #1
+  {
+    \fp_compare:nNnTF
+      {
+        abs( \l_@@_kn_fp * \l_@@_kn_b_int
+          - round( \l_@@_kn_fp * \l_@@_kn_b_int ) )
+      } < { 1e-11 * \l_@@_kn_b_int * max( 1 , abs(\l_@@_kn_fp) ) }
+      {
+        \bool_set_true:N \l_@@_kn_bool
+        \tl_set:Ne \l_@@_kn_num_tl
+          { \fp_to_decimal:n { round( \l_@@_kn_fp * \l_@@_kn_b_int ) + 0 } }
+        \tl_set:Ne \l_@@_kn_den_tl { \int_use:N \l_@@_kn_b_int }
+      }
+      {
+        \fp_set:Nn \l_@@_kn_part_fp
+          { 1 / ( \l_@@_kn_part_fp - floor( \l_@@_kn_part_fp ) ) }
+        \fp_compare:nNnT
+          { floor( \l_@@_kn_part_fp ) * \l_@@_kn_b_int + \l_@@_kn_a_int }
+          < { #1 + 1 }
+          {
+            \int_set:Nn \l_@@_kn_c_int
+              {
+                \fp_to_int:n { floor( \l_@@_kn_part_fp ) }
+                * \l_@@_kn_b_int + \l_@@_kn_a_int
+              }
+            \int_set_eq:NN \l_@@_kn_a_int \l_@@_kn_b_int
+            \int_set_eq:NN \l_@@_kn_b_int \l_@@_kn_c_int
+            \@@_fraction_step:n {#1}
+          }
+      }
+  }
+\cs_new:Npn \@@_kn_tree:
+  { \exp_args:NVV \tc_x_rat:nn \l_@@_kn_num_tl \l_@@_kn_den_tl }
+%    \end{macrocode}
+%
+% The tree of a decimal; |{x}| when it is no known number.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_known:nN #1#2
+  {
+    \@@_known_short:nN {#1} #2
+    \tl_if_empty:NT #2
+      {
+        \@@_fraction:nn { \l_@@_kn_tl / pi } { 360 }
+        \bool_if:NTF \l_@@_kn_bool
+          { \tl_set:Ne #2 { \tc_x_mul:nn { \@@_kn_tree: } { {k}{pi}{ } } } }
+          { \@@_known_sum:N #2 }
+      }
+  }
+%    \end{macrocode}
+%
+% A fraction or the root of one; empty otherwise.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_known_short:nN #1#2
+  {
+    \fp_set:Nn \l_@@_kn_fp {#1}
+    \tl_set:Ne \l_@@_kn_tl { \fp_to_decimal:N \l_@@_kn_fp }
+    \tl_clear:N #2
+    \@@_fraction:nn { \l_@@_kn_tl } { 400 }
+    \bool_if:NTF \l_@@_kn_bool { \tl_set:Ne #2 { \@@_kn_tree: } }
+      {
+        \@@_fraction:nn { ( \l_@@_kn_tl ) ^ 2 } { 144 }
+        \bool_if:NT \l_@@_kn_bool { \@@_known_root:Nn #2 { {n}{0}{1} } }
+      }
+  }
+%    \end{macrocode}
+%
+% The root of the fraction, with the sign of the number, next to |#2|.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_known_root:Nn #1#2
+  {
+    \tl_set:Ne #1
+      { \exp_args:Nne \tc_tree_fn:nn { sqrt } { \@@_kn_tree: } }
+    \fp_compare:nNnT { \l_@@_kn_tl - ( \tc_x_fp:n {#2} ) } < { 0 }
+      { \tl_set:Ne #1 { \exp_args:NV \tc_tree_neg:n #1 } }
+    \tl_set:Ne #1 { \tc_x_add:nn {#2} { \exp_not:V #1 } }
+  }
+%    \end{macrocode}
+%
+% The number $a/d+\sqrt{p/q}$ with small $a$ and $d$.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_known_sum:N #1
+  {
+    \int_step_inline:nn { 4 }
+      {
+        \int_step_inline:nn { 8 }
+          { \@@_known_sum:nnN { ####1 } {##1} #1 \@@_known_sum:nnN { -####1 }
+            {##1} #1 }
+      }
+    \tl_if_empty:NT #1
+      { \tl_set:Ne #1 { {x} { \l_@@_kn_tl } { } } }
+  }
+\cs_new_protected:Npn \@@_known_sum:nnN #1#2#3
+  {
+    \tl_if_empty:NT #3
+      {
+        \@@_fraction:nn { ( \l_@@_kn_tl - #1 / #2 ) ^ 2 } { 36 }
+        \bool_if:NT \l_@@_kn_bool
+          { \@@_known_root:Nn #3 { \tc_x_rat:nn {#1} {#2} } }
+      }
+  }
+%    \end{macrocode}
+%
+% A function of an angle: a known number, or the function itself.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ratio:nnN #1#2#3
+  {
+    \@@_known:nN { #1 ( \tc_x_fp:n {#2} ) } #3
+    \str_if_eq:eeT { \tl_head:N #3 } { x }
+      { \tl_set:Ne #3 { \tc_tree_fn:nn {#1} {#2} } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Fractions}
+% The numerator and the denominator of a tree, where $\tan$ and $\cot$ are
+% quotients.
+%    \begin{macrocode}
+\cs_new:Npn \@@_over:n #1 { \@@_over:nnn #1 }
+\cs_new:Npn \@@_over:nnn #1#2#3
+  {
+    \str_case:nnF {#1}
+      {
+        { a } { \@@_over_two:Nnn \@@_over_add:nnnn {#2} {#3} }
+        { m } { \@@_over_two:Nnn \@@_over_mul:nnnn {#2} {#3} }
+        { d } { \@@_over_two:Nnn \@@_over_div:nnnn {#2} {#3} }
+        { p } { \@@_over_power:nnnnn {#2} {#3} #3 }
+        { f } { \@@_over_fn:nn {#2} {#3} }
+      }
+      { { {#1} {#2} {#3} } { {n}{1}{1} } }
+  }
+\cs_new:Npn \@@_over_two:Nnn #1#2#3
+  { \use:e { \exp_not:N #1 \@@_over:n {#2} \@@_over:n {#3} } }
+\cs_new:Npn \@@_over_add:nnnn #1#2#3#4
+  {
+    \str_if_eq:nnTF {#2} {#4}
+      { { \tc_tree_add:nn {#1} {#3} } {#2} }
+      {
+        { \tc_x_add:nn { \tc_x_mul:nn {#1} {#4} } { \tc_x_mul:nn {#3} {#2} } }
+        { \tc_x_mul:nn {#2} {#4} }
+      }
+  }
+\cs_new:Npn \@@_over_mul:nnnn #1#2#3#4
+  { { \tc_x_mul:nn {#1} {#3} } { \tc_x_mul:nn {#2} {#4} } }
+\cs_new:Npn \@@_over_div:nnnn #1#2#3#4
+  { { \tc_x_mul:nn {#1} {#4} } { \tc_x_mul:nn {#2} {#3} } }
+\cs_new:Npn \@@_over_power:nnnnn #1#2#3#4#5
+  {
+    \str_if_eq:nnTF { {#3} {#5} } { {n} {1} }
+      {
+        \use:e
+          {
+            \exp_not:N \@@_over_power:nnn {#4} \@@_over:n {#1}
+          }
+      }
+      { { {p} {#1} {#2} } { {n}{1}{1} } }
+  }
+\cs_generate_variant:Nn \tc_tree_pow:nn { ne }
+\cs_new:Npn \@@_over_power:nnn #1#2#3
+  {
+    \int_compare:nNnTF {#1} < { 0 }
+      {
+        { \tc_tree_pow:ne {#3} { \tc_x_int:n { 0 - (#1) } } }
+        { \tc_tree_pow:ne {#2} { \tc_x_int:n { 0 - (#1) } } }
+      }
+      { { \tc_tree_pow:nn {#2} { {n}{#1}{1} } }
+        { \tc_tree_pow:nn {#3} { {n}{#1}{1} } } }
+  }
+\cs_new:Npn \@@_over_fn:nn #1#2
+  {
+    \str_case:nnF {#1}
+      {
+        { tan }
+          { { \tc_tree_fn:nn { sin } {#2} } { \tc_tree_fn:nn { cos } {#2} } }
+        { cot }
+          { { \tc_tree_fn:nn { cos } {#2} } { \tc_tree_fn:nn { sin } {#2} } }
+      }
+      { { {f} {#1} {#2} } { {n}{1}{1} } }
+  }
+%    \end{macrocode}
+%
+% All that must not be zero, from the tree as it was typed.
+%    \begin{macrocode}
+\cs_new:Npn \@@_lows:n #1 { \@@_lows:nnn #1 }
+\cs_new:Npn \@@_lows:nnn #1#2#3
+  {
+    \str_case:nnF {#1}
+      {
+        { n } { } { s } { } { k } { } { x } { } { v } { }
+        { d } { { \tc_tree_simplify:n {#3} } \@@_lows:n {#2} \@@_lows:n {#3} }
+        { p }
+          {
+            \@@_lows:n {#2}
+            \tc_tree_if_minus:nT {#3} { { \tc_tree_simplify:n {#2} } }
+          }
+        { f }
+          {
+            \str_case:nn {#2}
+              {
+                { tan }
+                  { { \tc_tree_fn:ne { cos } { \tc_tree_simplify:n {#3} } } }
+                { cot }
+                  { { \tc_tree_fn:ne { sin } { \tc_tree_simplify:n {#3} } } }
+              }
+            \@@_lows:n {#3}
+          }
+      }
+      { \@@_lows:n {#2} \@@_lows:n {#3} }
+  }
+\cs_generate_variant:Nn \tc_tree_fn:nn { ne }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

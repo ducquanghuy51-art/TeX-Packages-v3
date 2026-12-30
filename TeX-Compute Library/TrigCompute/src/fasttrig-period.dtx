@@ -1,0 +1,492 @@
+% \iffalse meta-comment
+% Part of fasttrig. Typeset through fasttrig.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Periods and zeros}
+%
+% The angles of an expression give its period. Zeros are searched in one
+% period, or in an interval, and then written as known numbers.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Periods and zeros}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fasttrig>
+\tl_new:N \l_@@_per_tl
+\fp_new:N \l_@@_per_fp
+\fp_new:N \l_@@_top_fp
+\tl_new:N \l_@@_lead_tl
+\tl_new:N \l_@@_lead_low_tl
+\tl_new:N \l_@@_lead_b_tl
+\tl_new:N \l_@@_tree_tl
+\int_new:N \l_@@_ga_int
+\int_new:N \l_@@_gb_int
+\seq_new:N \l_@@_zero_seq
+\seq_new:N \l_@@_touch_seq
+\bool_new:N \l_@@_flat_bool
+%    \end{macrocode}
+%
+% The arguments of the functions with the variable; |{bad}| if the variable
+% stands outside of them.
+%    \begin{macrocode}
+\cs_new:Npn \@@_angles:n #1 { \@@_angles:nnn #1 }
+\cs_new:Npn \@@_angles:nnn #1#2#3
+  {
+    \str_case:nnF {#1}
+      {
+        { n } { } { s } { } { k } { } { x } { }
+        { v } { \str_if_eq:nnT {#2} { x } { {bad} } }
+        { f }
+          {
+            \@@_if_trig:nTF {#2}
+              { \tc_tree_if_has:nnT {#3} { x } { {#3} } }
+              { \@@_angles:n {#3} }
+          }
+      }
+      { \@@_angles:n {#2} \@@_angles:n {#3} }
+  }
+%    \end{macrocode}
+%
+% The common period of a list of trees; |\l_@@_per_tl| is empty if there is
+% none.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_period:n #1
+  {
+    \tl_set:Nn \l_@@_per_tl { ? }
+    \tl_clear:N \l_@@_lead_tl
+    \int_set:Nn \l_@@_ga_int { 1 }
+    \int_set:Nn \l_@@_gb_int { 1 }
+    \fp_set:Nn \l_@@_top_fp { 1 }
+    \tl_map_inline:en { \tl_map_function:nN {#1} \@@_angles:n }
+      { \@@_period_angle:n {##1} }
+    \tl_if_empty:NF \l_@@_per_tl
+      {
+        \tl_if_empty:NTF \l_@@_lead_tl
+          {
+            \tl_set:Nn \l_@@_lead_tl { {n}{1}{1} }
+            \tl_set:Nn \l_@@_lead_b_tl { {n}{0}{1} }
+            \bool_if:NTF \l_@@_deg_bool
+              { \tl_set:Nn \l_@@_per_tl { {n}{360}{1} } }
+              { \tl_set:Ne \l_@@_per_tl { \@@_pi:nn { 2 } { 1 } } }
+          }
+          { \@@_period_end: }
+        \fp_set:Nn \l_@@_per_fp { \tc_x_fp:V \l_@@_per_tl }
+      }
+  }
+\cs_generate_variant:Nn \@@_period:n { V , e }
+\cs_new_protected:Npn \@@_period_end:
+  {
+    \tl_set:Ne \l_@@_per_tl
+      {
+        \tc_x_div:nn { \@@_pi:nn { 2 } { 1 } }
+          {
+            \tc_x_mul:nn { \tc_x_abs:n { \exp_not:V \l_@@_lead_tl } }
+              { \tc_x_rat:nn { \l_@@_ga_int } { \l_@@_gb_int } }
+          }
+      }
+    \fp_set:Nn \l_@@_top_fp
+      { \l_@@_top_fp * \l_@@_gb_int / \l_@@_ga_int }
+  }
+\cs_new_protected:Npn \@@_period_angle:n #1
+  {
+    \tl_if_empty:NF \l_@@_per_tl
+      {
+        \str_if_eq:nnTF {#1} { bad } { \tl_clear:N \l_@@_per_tl }
+          {
+            \tl_set:Ne \l_@@_part_tl { \tc_tree_diff:nn {#1} { x } }
+            \tc_tree_if_has:VnTF \l_@@_part_tl { x }
+              { \tl_clear:N \l_@@_per_tl }
+              {
+                \tl_if_empty:NT \l_@@_lead_tl { \@@_period_lead:n {#1} }
+                \tl_set:Ne \l_@@_part_tl
+                  { \tc_x_div:nn { \exp_not:V \l_@@_part_tl }
+                    { \exp_not:V \l_@@_lead_tl } }
+                \str_if_eq:eeTF { \tl_head:N \l_@@_part_tl } { n }
+                  { \exp_after:wN \@@_period_join:nnn \l_@@_part_tl }
+                  { \tl_clear:N \l_@@_per_tl }
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_period_lead:n #1
+  {
+    \tl_set_eq:NN \l_@@_lead_tl \l_@@_part_tl
+    \tl_set:Ne \l_@@_lead_b_tl { \tc_tree_subst:nnn {#1} { x } { {n}{0}{1} } }
+  }
+%    \end{macrocode}
+%
+% The common part of $a/b$ and $p/q$ is a fraction over $bq$.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_period_join:nnn #1#2#3
+  {
+    \fp_set:Nn \l_@@_top_fp { max( \l_@@_top_fp , abs( #2 / #3 ) ) }
+    \int_set:Nn \l_@@_ga_int
+      {
+        \tc_bigint_gcd:ee { \int_eval:n { \l_@@_ga_int * #3 } }
+          { \int_abs:n { #2 * \l_@@_gb_int } }
+      }
+    \int_set:Nn \l_@@_gb_int { \l_@@_gb_int * #3 }
+  }
+\cs_generate_variant:Nn \tc_bigint_gcd:nn { ee }
+%    \end{macrocode}
+%
+% \subsection{Searching}
+% The function to search, and a search of one factor.
+%    \begin{macrocode}
+\cs_new:Npn \@@_at:n #1 { nan }
+\cs_new_protected:Npn \@@_at_set:n #1
+  { \cs_set:Npe \@@_at:n ##1 { \tc_tree_fp:nnn {#1} { x } {##1} } }
+\cs_generate_variant:Nn \@@_at_set:n { V , e }
+\fp_new:N \l_@@_sa_fp
+\fp_new:N \l_@@_sb_fp
+\fp_new:N \l_@@_fa_fp
+\fp_new:N \l_@@_fb_fp
+\fp_new:N \l_@@_sm_fp
+\fp_new:N \l_@@_fm_fp
+\fp_new:N \l_@@_big_fp
+\fp_new:N \l_@@_gap_fp
+\fp_new:N \l_@@_mid_fp
+\fp_new:N \l_@@_from_fp
+\fp_new:N \l_@@_to_fp
+\int_new:N \l_@@_scan_int
+%    \end{macrocode}
+%
+% The zeros from |from| to |to| are added to |\l_@@_zero_seq|. The flag
+% |flat| is set if the function is zero everywhere.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_zeros:n #1
+  {
+    \seq_clear:N \l_@@_zero_seq
+    \bool_set_false:N \l_@@_flat_bool
+    \tc_tree_if_has:nnTF {#1} { x }
+      {
+        \fp_trap:nn { invalid_operation } { none }
+        \fp_trap:nn { division_by_zero } { none }
+        \@@_zeros:nnn #1
+        \fp_trap:nn { invalid_operation } { error }
+        \fp_trap:nn { division_by_zero } { error }
+        \@@_zeros_sort:
+      }
+      {
+        \fp_compare:nNnT { \tc_x_fp:n {#1} } = { 0 }
+          { \bool_set_true:N \l_@@_flat_bool }
+      }
+  }
+\cs_generate_variant:Nn \@@_zeros:n { V , e }
+\cs_new_protected:Npn \@@_zeros_sort:
+  {
+    \seq_sort:Nn \l_@@_zero_seq
+      {
+        \fp_compare:nNnTF {##1} > {##2}
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+    \seq_clear:N \l_@@_touch_seq
+    \seq_map_inline:Nn \l_@@_zero_seq
+      {
+        \seq_get_right:NNF \l_@@_touch_seq \l_@@_split_tl
+          { \tl_set:Nn \l_@@_split_tl { -1e9 } }
+        \fp_compare:nNnT { ##1 - ( \l_@@_split_tl ) } > { 1e-7 }
+          { \seq_put_right:Nn \l_@@_touch_seq {##1} }
+      }
+    \seq_set_eq:NN \l_@@_zero_seq \l_@@_touch_seq
+  }
+\cs_new_protected:Npn \@@_zeros:nnn #1#2#3
+  {
+    \str_case:nnF {#1}
+      {
+        { n } { } { s } { } { k } { } { x } { }
+        { m } { \@@_zeros_part:n {#2} \@@_zeros_part:n {#3} }
+        { p } { \tc_tree_if_minus:nF {#3} { \@@_zeros_part:n {#2} } }
+        { d } { \@@_zeros_part:n {#2} }
+        { f }
+          {
+            \str_case:nnTF {#2} { { abs } { } { sqrt } { } }
+              { \@@_zeros_part:n {#3} }
+              { \@@_scan:n { {#1} {#2} {#3} } }
+          }
+      }
+      { \@@_scan:n { {#1} {#2} {#3} } }
+  }
+\cs_new_protected:Npn \@@_zeros_part:n #1
+  { \tc_tree_if_has:nnT {#1} { x } { \@@_zeros:nnn #1 } }
+%    \end{macrocode}
+%
+% Between 48 and 480 steps, 24 for each turn of the fastest function. The
+% first one starts a little before the interval.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_scan:n #1
+  {
+    \@@_at_set:n {#1}
+    \int_set:Nn \l_@@_scan_int
+      {
+        \fp_to_int:n
+          {
+            ceil( min( 480 , max( 48 ,
+              24 * \l_@@_top_fp * ( \l_@@_to_fp - \l_@@_from_fp )
+              / \l_@@_per_fp ) ) )
+          }
+      }
+    \fp_set:Nn \l_@@_gap_fp
+      { ( \l_@@_to_fp - \l_@@_from_fp ) / ( \l_@@_scan_int - 0.7 ) }
+    \fp_zero:N \l_@@_big_fp
+    \seq_clear:N \l_@@_touch_seq
+    \int_step_inline:nnn { 0 } { \l_@@_scan_int } { \@@_scan_step:n {##1} }
+    \fp_compare:nNnTF \l_@@_big_fp < { 1e-11 }
+      { \bool_set_true:N \l_@@_flat_bool }
+      {
+        \seq_if_empty:NF \l_@@_touch_seq
+          {
+            \@@_at_set:e { \tc_tree_diff:nn {#1} { x } }
+            \seq_map_inline:Nn \l_@@_touch_seq { \@@_touch:nnn {#1} ##1 }
+          }
+      }
+  }
+\cs_new:Npn \@@_scan_x:n #1
+  { \fp_to_tl:n { \l_@@_from_fp + ( #1 - 0.31 ) * \l_@@_gap_fp } }
+\tl_new:N \l_@@_ya_tl
+\tl_new:N \l_@@_yb_tl
+\tl_new:N \l_@@_yc_tl
+\cs_new_protected:Npn \@@_scan_step:n #1
+  {
+    \int_compare:nNnTF {#1} = { 0 }
+      { \tl_set:Nn \l_@@_ya_tl { nan } \tl_set:Nn \l_@@_yb_tl { nan } }
+      {
+        \tl_set_eq:NN \l_@@_ya_tl \l_@@_yb_tl
+        \tl_set_eq:NN \l_@@_yb_tl \l_@@_yc_tl
+      }
+    \tl_set:Ne \l_@@_yc_tl { \fp_to_tl:n { \@@_at:n { \@@_scan_x:n {#1} } } }
+    \str_if_eq:VnF \l_@@_yc_tl { nan }
+      {
+        \fp_set:Nn \l_@@_big_fp { max( \l_@@_big_fp , abs( \l_@@_yc_tl ) ) }
+        \fp_compare:nNnT { \l_@@_yb_tl * \l_@@_yc_tl } < { 0 }
+          {
+            \@@_cross:nn { \@@_scan_x:n { #1 - 1 } } { \@@_scan_x:n {#1} }
+            \@@_keep:N \l_@@_sm_fp
+          }
+        \bool_lazy_and:nnT
+          {
+            \fp_compare_p:nNn
+              { min( \l_@@_ya_tl * \l_@@_yb_tl , \l_@@_yb_tl * \l_@@_yc_tl ) }
+              > { 0 }
+          }
+          {
+            \fp_compare_p:nNn { abs( \l_@@_yb_tl ) }
+              < { min( abs( \l_@@_ya_tl ) , abs( \l_@@_yc_tl ) ) }
+          }
+          {
+            \seq_put_right:Ne \l_@@_touch_seq
+              { { \@@_scan_x:n { #1 - 2 } } { \@@_scan_x:n {#1} } }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_keep:N #1
+  {
+    \bool_lazy_and:nnT
+      { \fp_compare_p:nNn {#1} > { \l_@@_from_fp - 1e-9 } }
+      { \fp_compare_p:nNn {#1} < { \l_@@_to_fp + 1e-9 } }
+      { \seq_put_right:Ne \l_@@_zero_seq { \fp_to_tl:N #1 } }
+  }
+%    \end{macrocode}
+%
+% Where the derivative |\@@_at:n| is zero the function |#1| may touch the
+% axis, or cross it twice inside one step.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_touch:nnn #1#2#3
+  {
+    \fp_compare:nNnT { \@@_at:n {#2} * \@@_at:n {#3} } < { 0 }
+      {
+        \@@_cross:nn {#2} {#3}
+        \fp_set_eq:NN \l_@@_mid_fp \l_@@_sm_fp
+        \fp_set:Nn \l_@@_fm_fp
+          { \tc_tree_fp:nnn {#1} { x } { \l_@@_mid_fp } }
+        \fp_compare:nNnTF { abs( \l_@@_fm_fp ) } < { 1e-11 * \l_@@_big_fp }
+          { \@@_keep:N \l_@@_mid_fp }
+          {
+            \fp_compare:nNnT
+              { \l_@@_fm_fp * \tc_tree_fp:nnn {#1} { x } {#2} } < { 0 }
+              { \@@_touch_twice:nnn {#1} {#2} {#3} }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_touch_twice:nnn #1#2#3
+  {
+    \@@_at_set:n {#1}
+    \@@_cross:nn {#2} { \l_@@_mid_fp }
+    \@@_keep:N \l_@@_sm_fp
+    \@@_cross:nn { \l_@@_mid_fp } {#3}
+    \@@_keep:N \l_@@_sm_fp
+    \@@_at_set:e { \tc_tree_diff:nn {#1} { x } }
+  }
+%    \end{macrocode}
+%
+% The point between |#1| and |#2| where the sign changes, by secants that
+% never leave the interval.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_cross:nn #1#2
+  {
+    \fp_set:Nn \l_@@_sa_fp {#1}
+    \fp_set:Nn \l_@@_sb_fp {#2}
+    \fp_set:Nn \l_@@_fa_fp { \@@_at:n { \l_@@_sa_fp } }
+    \fp_set:Nn \l_@@_fb_fp { \@@_at:n { \l_@@_sb_fp } }
+    \int_zero:N \l_@@_split_int
+    \int_do_while:nNnn \l_@@_split_int < { 60 } { \@@_cross_step: }
+  }
+\cs_new_protected:Npn \@@_cross_step:
+  {
+    \fp_set:Nn \l_@@_sm_fp
+      {
+        \l_@@_sb_fp - \l_@@_fb_fp * ( \l_@@_sb_fp - \l_@@_sa_fp )
+        / ( \l_@@_fb_fp - \l_@@_fa_fp )
+      }
+    \fp_set:Nn \l_@@_fm_fp { \@@_at:n { \l_@@_sm_fp } }
+    \fp_compare:nNnTF { \l_@@_fm_fp * \l_@@_fb_fp } < { 0 }
+      {
+        \fp_set_eq:NN \l_@@_sa_fp \l_@@_sb_fp
+        \fp_set_eq:NN \l_@@_fa_fp \l_@@_fb_fp
+      }
+      { \fp_set:Nn \l_@@_fa_fp { \l_@@_fa_fp / 2 } }
+    \bool_lazy_or:nnTF
+      { \fp_compare_p:nNn \l_@@_fm_fp = { 0 } }
+      {
+        \fp_compare_p:nNn { abs( \l_@@_sm_fp - \l_@@_sb_fp ) }
+          < { 1e-15 * ( 1 + abs( \l_@@_sm_fp ) ) }
+      }
+      { \int_set:Nn \l_@@_split_int { 60 } }
+      { \int_incr:N \l_@@_split_int }
+    \fp_set_eq:NN \l_@@_sb_fp \l_@@_sm_fp
+    \fp_set_eq:NN \l_@@_fb_fp \l_@@_fm_fp
+  }
+%    \end{macrocode}
+%
+% \subsection{Writing a zero}
+% A part of the period, or an angle whose sine, cosine or tangent is known.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_place:nN #1#2
+  {
+    \tl_if_empty:NTF \l_@@_per_tl { \@@_known:nN {#1} #2 }
+      {
+        \@@_fraction:nn { (#1) / \l_@@_per_fp } { 720 }
+        \bool_if:NTF \l_@@_kn_bool
+          {
+            \tl_set:Ne #2
+              { \tc_x_mul:nn { \@@_kn_tree: } { \exp_not:V \l_@@_per_tl } }
+          }
+          {
+            \tl_set:Ne \l_@@_lead_low_tl
+              {
+                \tc_x_div:nn { \exp_args:NV \tc_tree_neg:n \l_@@_lead_b_tl }
+                  { \exp_not:V \l_@@_lead_tl }
+              }
+            \@@_fraction:nn
+              { ( #1 - \tc_x_fp:V \l_@@_lead_low_tl ) / \l_@@_per_fp } { 720 }
+            \bool_if:NTF \l_@@_kn_bool
+              {
+                \tl_set:Ne #2
+                  {
+                    \tc_x_add:nn { \exp_not:V \l_@@_lead_low_tl }
+                      { \tc_x_mul:nn { \@@_kn_tree: }
+                        { \exp_not:V \l_@@_per_tl } }
+                  }
+              }
+              { \@@_place_arc:nN {#1} #2 }
+          }
+      }
+  }
+\cs_generate_variant:Nn \@@_place:nN { e , V }
+\tl_new:N \l_@@_order_tl
+\cs_new_protected:Npn \@@_order:n #1
+  {
+    \regex_match:nnTF { tan | cot } {#1}
+      { \tl_set:Nn \l_@@_order_tl { {tan} {sin} {cos} } }
+      {
+        \str_if_in:nnTF {#1} { sin }
+          { \tl_set:Nn \l_@@_order_tl { {sin} {cos} {tan} } }
+          { \tl_set:Nn \l_@@_order_tl { {cos} {sin} {tan} } }
+      }
+  }
+\cs_generate_variant:Nn \@@_order:n { V , e }
+\tl_new:N \l_@@_arc_tl
+\fp_new:N \l_@@_arc_fp
+\cs_new_protected:Npn \@@_place_arc:nN #1#2
+  {
+    \tl_clear:N #2
+    \bool_if:NF \l_@@_deg_bool
+      {
+        \fp_set:Nn \l_@@_arc_fp
+          { ( \tc_x_fp:V \l_@@_lead_tl ) * (#1) + ( \tc_x_fp:V
+            \l_@@_lead_b_tl ) }
+        \tl_map_inline:Nn \l_@@_order_tl
+          {
+            \@@_known_short:nN { ##1 ( \l_@@_arc_fp ) } \l_@@_arc_tl
+            \tl_if_empty:NF \l_@@_arc_tl
+              {
+                \tl_set:Ne \l_@@_arc_tl { \use:c { @@_arc_##1: } }
+                \@@_place_moved:nN {#1} #2
+                \tl_map_break:
+              }
+          }
+      }
+    \tl_if_empty:NT #2 { \tl_set:Ne #2 { {x} { \fp_to_decimal:n {#1} } { } } }
+  }
+%    \end{macrocode}
+%
+% The angle whose sine is the known number, in the right quadrant.
+%    \begin{macrocode}
+\cs_new:Npn \@@_arc_sin:
+  {
+    \fp_compare:nNnTF { cos( \l_@@_arc_fp ) } < { 0 }
+      { \tc_x_sub:nn { {k}{pi}{ } } { \@@_arc_odd:n { arcsin } } }
+      { \@@_arc_odd:n { arcsin } }
+  }
+\cs_new:Npn \@@_arc_cos:
+  {
+    \fp_compare:nNnTF { sin( \l_@@_arc_fp ) } < { 0 }
+      { \exp_args:Ne \tc_tree_neg:n }
+      { \use:n }
+      { \tc_tree_fn:nV { arccos } \l_@@_arc_tl }
+  }
+\cs_new:Npn \@@_arc_tan: { \@@_arc_odd:n { arctan } }
+\cs_generate_variant:Nn \tc_tree_fn:nn { nV }
+\cs_new:Npn \@@_arc_odd:n #1
+  {
+    \int_compare:nNnTF { \tc_x_sign:V \l_@@_arc_tl } < { 0 }
+      {
+        \exp_args:Ne \tc_tree_neg:n
+          { \tc_tree_fn:ne {#1} { \exp_args:NV \tc_tree_neg:n \l_@@_arc_tl } }
+      }
+      { \tc_tree_fn:nV {#1} \l_@@_arc_tl }
+  }
+%    \end{macrocode}
+%
+% From the angle back to the variable, in the turn of |#1|.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_place_moved:nN #1#2
+  {
+    \tl_set:Ne #2
+      {
+        \tc_x_div:nn
+          { \tc_x_sub:nn { \exp_not:V \l_@@_arc_tl }
+            { \exp_not:V \l_@@_lead_b_tl } }
+          { \exp_not:V \l_@@_lead_tl }
+      }
+    \@@_fraction:nn { ( #1 - \tc_x_fp:V #2 ) / \l_@@_per_fp } { 720 }
+    \bool_if:NTF \l_@@_kn_bool
+      {
+        \tl_set:Ne #2
+          {
+            \tc_x_add:nn { \exp_not:V #2 }
+              { \tc_x_mul:nn { \@@_kn_tree: } { \exp_not:V \l_@@_per_tl } }
+          }
+      }
+      { \tl_clear:N #2 }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

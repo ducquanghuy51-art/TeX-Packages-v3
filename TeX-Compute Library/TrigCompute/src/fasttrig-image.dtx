@@ -1,0 +1,300 @@
+% \iffalse meta-comment
+% Part of fasttrig. Typeset through fasttrig.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Values of an expression}
+%
+% The breaks of an expression are its poles, its extreme points and the ends
+% of the domain. Between two breaks it only rises or only falls.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Values of an expression}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fasttrig>
+\seq_new:N \l_@@_break_seq
+\seq_new:N \l_@@_run_seq
+\bool_new:N \l_@@_ring_bool
+\tl_new:N \l_@@_im_tree_tl
+\tl_new:N \l_@@_im_a_tl
+\tl_new:N \l_@@_im_b_tl
+%    \end{macrocode}
+%
+% The breaks of |#1|. Without a domain one period is a ring: the last break
+% is the first one again. A break is a place, its value, and |1| if the
+% place counts, otherwise |0|.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_breaks:n #1
+  {
+    \tl_set:Nn \l_@@_im_tree_tl {#1}
+    \@@_period:e { {#1} \exp_not:V \l_@@_lows_tl }
+    \bool_set:Nn \l_@@_ring_bool { ! \l_@@_dom_bool }
+    \bool_if:NTF \l_@@_dom_bool
+      {
+        \tl_if_empty:NT \l_@@_per_tl
+          {
+            \fp_set:Nn \l_@@_per_fp { \l_@@_hi_fp - \l_@@_lo_fp }
+            \fp_set:Nn \l_@@_top_fp { 8 }
+          }
+        \@@_use_domain:
+      }
+      {
+        \tl_if_empty:NT \l_@@_per_tl
+          { \tc_object_bad:nn { domain } { trig-domain } }
+        \@@_window:
+      }
+    \tc_object_if_ok:T { \@@_breaks_find:n {#1} }
+  }
+\cs_generate_variant:Nn \@@_breaks:n { V }
+\cs_new_protected:Npn \@@_breaks_find:n #1
+  {
+    \seq_clear:N \l_@@_break_seq
+    \@@_zeros_of:e { \tc_tree_diff:nn {#1} { x } }
+    \seq_map_inline:Nn \l_@@_zero_seq
+      { \seq_put_right:Nn \l_@@_break_seq { {##1} { 1 } } }
+    \seq_map_inline:Nn \l_@@_hole_seq
+      { \seq_put_right:Nn \l_@@_break_seq { {##1} { 0 } } }
+    \bool_if:NTF \l_@@_ring_bool
+      {
+        \seq_if_empty:NT \l_@@_break_seq
+          { \seq_put_right:Nn \l_@@_break_seq { { 0 } { 1 } } }
+      }
+      {
+        \@@_breaks_end:NN \l_@@_lo_fp \l_@@_lo_in_bool
+        \@@_breaks_end:NN \l_@@_hi_fp \l_@@_hi_in_bool
+      }
+    \seq_sort:Nn \l_@@_break_seq
+      {
+        \fp_compare:nNnTF { \use_i:nn ##1 } > { \use_i:nn ##2 }
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+    \bool_if:NT \l_@@_ring_bool
+      {
+        \seq_put_right:Ne \l_@@_break_seq
+          {
+            {
+              \fp_to_tl:n
+                { \l_@@_per_fp + \@@_first_break:N \l_@@_break_seq }
+            }
+            { 0 }
+          }
+      }
+  }
+\cs_new:Npn \@@_first_break:N #1
+  { \exp_last_unbraced:Ne \use_i:nn { \seq_item:Nn #1 { 1 } } }
+\cs_generate_variant:Nn \@@_zeros_of:n { e }
+%    \end{macrocode}
+%
+% An end of the domain, unless a break is there already. A break outside of
+% an open end does not count.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_breaks_end:NN #1#2
+  {
+    \bool_set_false:N \l_@@_kn_bool
+    \seq_clear:N \l_@@_touch_seq
+    \seq_map_inline:Nn \l_@@_break_seq
+      {
+        \fp_compare:nNnTF { abs( \use_i:nn ##1 - #1 ) } < { 1e-7 }
+          {
+            \bool_set_true:N \l_@@_kn_bool
+            \seq_put_right:Ne \l_@@_touch_seq
+              {
+                { \fp_to_tl:N #1 }
+                { \bool_if:NTF #2 { \use_ii:nn ##1 } { 0 } }
+              }
+          }
+          { \seq_put_right:Nn \l_@@_touch_seq {##1} }
+      }
+    \seq_set_eq:NN \l_@@_break_seq \l_@@_touch_seq
+    \bool_if:NF \l_@@_kn_bool
+      {
+        \seq_put_right:Ne \l_@@_break_seq
+          { { \fp_to_tl:N #1 } { \bool_if:NTF #2 { 1 } { 0 } } }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Limits}
+% The value |#1| comes near to at the place |#2|, from the side |#3| that is
+% $1$ or $-1$: a decimal or |inf|, |-inf|.
+%    \begin{macrocode}
+\fp_new:N \l_@@_li_a_fp
+\fp_new:N \l_@@_li_b_fp
+\fp_new:N \l_@@_li_c_fp
+\seq_new:N \l_@@_li_seq
+\tl_new:N \l_@@_limit_tl
+\cs_new_protected:Npn \@@_limit:nn #1#2
+  {
+    \fp_set:Nn \l_@@_li_a_fp { \@@_at:n { #1 + #2 * 1e-3 * \l_@@_per_fp } }
+    \fp_set:Nn \l_@@_li_b_fp { \@@_at:n { #1 + #2 * 1e-6 * \l_@@_per_fp } }
+    \fp_set:Nn \l_@@_li_c_fp { \@@_at:n {#1} }
+    \fp_compare:nNnTF { abs( \l_@@_li_b_fp ) }
+      > { 100 * ( 1 + abs( \l_@@_li_a_fp ) ) }
+      {
+        \tl_set:Ne \l_@@_limit_tl
+          { \fp_compare:nNnT \l_@@_li_b_fp < { 0 } { - } inf }
+      }
+      {
+        \fp_compare:nNnTF { abs( \l_@@_li_b_fp - \l_@@_li_c_fp ) }
+          < { 1e-3 * ( 1 + abs( \l_@@_li_b_fp ) ) }
+          { \tl_set:Ne \l_@@_limit_tl { \fp_to_decimal:N \l_@@_li_c_fp } }
+          { \@@_limit_steps:nn {#1} {#2} }
+      }
+  }
+\cs_generate_variant:Nn \@@_limit:nn { e }
+%    \end{macrocode}
+%
+% Five values with half the distance each time; each round of means removes
+% one more power of the distance.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_limit_steps:nn #1#2
+  {
+    \seq_clear:N \l_@@_li_seq
+    \int_step_inline:nnn { 0 } { 4 }
+      {
+        \seq_put_right:Ne \l_@@_li_seq
+          {
+            \fp_to_tl:n
+              { \@@_at:n { #1 + #2 * 2e-3 * \l_@@_per_fp / 2 ^ ##1 } }
+          }
+      }
+    \int_step_inline:nn { 4 }
+      {
+        \seq_clear:N \l_@@_touch_seq
+        \int_step_inline:nn { 5 - ##1 }
+          {
+            \seq_put_right:Ne \l_@@_touch_seq
+              {
+                \fp_to_tl:n
+                  {
+                    ( 2 ^ ##1 * \seq_item:Nn \l_@@_li_seq { ####1 + 1 }
+                      - \seq_item:Nn \l_@@_li_seq { ####1 } ) / ( 2 ^ ##1 - 1 )
+                  }
+              }
+          }
+        \seq_set_eq:NN \l_@@_li_seq \l_@@_touch_seq
+      }
+    \tl_set:Ne \l_@@_limit_tl
+      { \fp_to_decimal:n { \seq_item:Nn \l_@@_li_seq { 1 } } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Runs}
+% A run is a pair of limits; the values at the breaks that count are the
+% marks. The levels are all these values, sorted.
+%    \begin{macrocode}
+\seq_new:N \l_@@_mark_value_seq
+\seq_new:N \l_@@_level_seq
+\cs_new_protected:Npn \@@_image:n #1
+  {
+    \@@_breaks:n {#1}
+    \tc_object_if_ok:T
+      {
+        \fp_trap:nn { invalid_operation } { none }
+        \fp_trap:nn { division_by_zero } { none }
+        \@@_at_set:n {#1}
+        \@@_image_runs:
+        \fp_trap:nn { invalid_operation } { error }
+        \fp_trap:nn { division_by_zero } { error }
+      }
+  }
+\cs_generate_variant:Nn \@@_image:n { V }
+\cs_new_protected:Npn \@@_image_runs:
+  {
+    \seq_clear:N \l_@@_run_seq
+    \seq_clear:N \l_@@_mark_value_seq
+    \seq_clear:N \l_@@_level_seq
+    \seq_map_inline:Nn \l_@@_break_seq { \@@_image_mark:nn ##1 }
+    \int_step_inline:nn { \seq_count:N \l_@@_break_seq - 1 }
+      {
+        \@@_limit:en { \@@_break_at:n {##1} } { 1 }
+        \@@_level:V \l_@@_limit_tl
+        \tl_set_eq:NN \l_@@_im_a_tl \l_@@_level_tl
+        \@@_limit:en { \@@_break_at:n { ##1 + 1 } } { -1 }
+        \@@_level:V \l_@@_limit_tl
+        \seq_put_right:Ne \l_@@_run_seq
+          { { \l_@@_im_a_tl } { \l_@@_level_tl } }
+      }
+    \seq_sort:Nn \l_@@_level_seq
+      {
+        \fp_compare:nNnTF {##1} > {##2}
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+  }
+\cs_new:Npn \@@_break_at:n #1
+  {
+    \exp_last_unbraced:Ne \use_i:nn { \seq_item:Nn \l_@@_break_seq {#1} }
+  }
+\cs_new_protected:Npn \@@_image_mark:nn #1#2
+  {
+    \int_compare:nNnT {#2} = { 1 }
+      {
+        \@@_level:e { \fp_to_decimal:n { \@@_at:n {#1} } }
+        \seq_put_right:Ne \l_@@_mark_value_seq { { \l_@@_level_tl } {#1} }
+      }
+  }
+%    \end{macrocode}
+%
+% The level that is equal to |#1|, or a new one.
+%    \begin{macrocode}
+\tl_new:N \l_@@_level_tl
+\cs_new_protected:Npn \@@_level:n #1
+  {
+    \tl_set:Nn \l_@@_level_tl {#1}
+    \bool_set_false:N \l_@@_kn_bool
+    \seq_map_inline:Nn \l_@@_level_seq
+      {
+        \bool_lazy_or:nnT { \str_if_eq_p:nn {#1} {##1} }
+          {
+            \fp_compare_p:nNn { abs( #1 - (##1) ) }
+              < { 1e-8 * ( 1 + min( abs(#1) , 1e6 ) ) }
+          }
+          {
+            \tl_set:Nn \l_@@_level_tl {##1}
+            \bool_set_true:N \l_@@_kn_bool
+            \seq_map_break:
+          }
+      }
+    \bool_if:NF \l_@@_kn_bool
+      { \seq_put_right:Nn \l_@@_level_seq {#1} }
+  }
+\cs_generate_variant:Nn \@@_level:n { V , e }
+%    \end{macrocode}
+%
+% How often the value |#1| is taken; |100000| for a whole piece.
+%    \begin{macrocode}
+\cs_new:Npn \@@_taken:n #1
+  {
+    \int_eval:n
+      {
+        0
+        \seq_map_tokens:Nn \l_@@_mark_value_seq { \@@_taken_mark:nn {#1} }
+        \seq_map_tokens:Nn \l_@@_run_seq { \@@_taken_run:nn {#1} }
+      }
+  }
+\cs_generate_variant:Nn \@@_taken:n { e }
+\cs_new:Npn \@@_taken_mark:nn #1#2 { \@@_taken_mark:nnn {#1} #2 }
+\cs_new:Npn \@@_taken_mark:nnn #1#2#3 { \str_if_eq:nnT {#1} {#2} { + 1 } }
+\cs_new:Npn \@@_taken_run:nn #1#2 { \@@_taken_run:nnn {#1} #2 }
+\cs_new:Npn \@@_taken_run:nnn #1#2#3
+  {
+    \str_if_eq:nnTF {#2} {#3} { \str_if_eq:nnT {#1} {#2} { + 100000 } }
+      {
+        \bool_lazy_or:nnF
+          { \str_if_eq_p:nn {#1} {#2} } { \str_if_eq_p:nn {#1} {#3} }
+          {
+            \fp_compare:nNnT { ( #1 - (#2) ) * ( #1 - (#3) ) } < { 0 }
+              { + 1 }
+          }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

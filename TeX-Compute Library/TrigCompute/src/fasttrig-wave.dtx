@@ -4,124 +4,575 @@
 %
 % \begin{documentation}
 %
-% \section{Wave: harmonic waves and extrema}
+% \section{Solving a Wave}
 %
-% A |Wave| extracts amplitude, period, phase shift, and extrema
-% of $A\sin(\omega x + \varphi) + c$ or $A\cos(\omega x + \varphi) + c$.
-%
-% \begin{function}{\fasttrig_wave_define:}
-%   \begin{syntax}
-%     \cs{fasttrig_wave_define:}
-%   \end{syntax}
-%   Stores |expr| and optional |range-spec|. Not expandable.
-% \end{function}
-%
-% \begin{function}{\fasttrig_wave_solve:}
-%   \begin{syntax}
-%     \cs{fasttrig_wave_solve:}
-%   \end{syntax}
-%   Computes |amplitude|, |period|, |phase|, |min-val|, and |max-val|.
-%   Not expandable.
-% \end{function}
+% A formula, a swinging motion and a Ferris wheel are all functions of one
+% variable. Their values, extreme points and roots are found in the same way.
+% A height from angles of elevation has two short formulas.
 %
 % \end{documentation}
 %
 % \begin{implementation}
 %
-% \section{Wave}
+% \section{Solving a Wave}
 %
 %    \begin{macrocode}
 %<*code>
 %<@@=fasttrig>
-\tl_new:N \l_@@_wv_expr_tl
-\tl_new:N \l_@@_wv_in_tl
-\tl_new:N \l_@@_wv_out_tl
-\tl_new:N \l_@@_wv_tmp_tl
-\seq_new:N \l_@@_wv_mt_seq
-\seq_new:N \l_@@_wv_test_seq
-\bool_new:N \l_@@_wv_ok_bool
-\fp_new:N \l_@@_wv_a_fp
-\fp_new:N \l_@@_wv_w_fp
-\fp_new:N \l_@@_wv_ph_fp
-\fp_new:N \l_@@_wv_c_fp
-\cs_generate_variant:Nn \tc_expr_fp:nnN { VnN }
-\cs_generate_variant:Nn \tc_expr_table:nnnnN { VnnnN }
-% The wave is |before sin(inside) after|, where the constants and the
-% phase may use |pi| and fractions.
-\regex_const:Nn \c_@@_wv_regex
-  {
-    \A ( (?: [\d\.\+\-\*\/\(\)] | pi )* ) (?: sin | cos )
-    \( ( (?: [\d\.\+\-\*\/\(\)x] | pi )* ) \)
-    ( (?: [\d\.\+\-\*\/] | pi )* ) \Z
-  }
-\cs_new_protected:Npn \fasttrig_wave_define:
-  {
-    \tc_key_get:nN { expr } \l_@@_wv_expr_tl
-    \tc_object_put:nV { expr } \l_@@_wv_expr_tl
-    \tc_key_if_given:nT { range-spec }
-      {
-        \tc_key_get:nN { range-spec } \l_@@_wv_tmp_tl
-        \tc_object_put:nV { range-spec } \l_@@_wv_tmp_tl
-      }
-  }
-% Reads |#1| $=$ |#3 #2 + #4|. The three values must lie on a line.
-\cs_new_protected:Npn \@@_wv_linear:NnNN #1#2#3#4
-  {
-    \tc_expr_table:VnnnN #1 {#2} { 0 , 2 } { 3 } \l_@@_wv_test_seq
-    \seq_if_empty:NT \l_@@_wv_test_seq
-      { \seq_put_right:Nn \l_@@_wv_test_seq { nan } }
-    \seq_if_in:NnTF \l_@@_wv_test_seq { nan }
-      { \bool_set_false:N \l_@@_wv_ok_bool }
-      {
-        \fp_compare:nNnF
-          {
-            abs( \seq_item:Nn \l_@@_wv_test_seq { 1 }
-              - 2 * ( \seq_item:Nn \l_@@_wv_test_seq { 2 } )
-              + ( \seq_item:Nn \l_@@_wv_test_seq { 3 } ) )
-          } < { 1e-6 }
-          { \bool_set_false:N \l_@@_wv_ok_bool }
-        \tc_expr_fp:VnN #1 { #2 = 0 } \l_@@_wv_tmp_tl
-        \fp_set:Nn #4 { \l_@@_wv_tmp_tl }
-        \tc_expr_fp:VnN #1 { #2 = 1 } \l_@@_wv_tmp_tl
-        \fp_set:Nn #3 { \l_@@_wv_tmp_tl - #4 }
-      }
-  }
+\tl_new:N \l_@@_wv_tree_tl
+\tl_new:N \l_@@_wv_at_tl
+\tl_new:N \l_@@_wv_goal_tl
+\tl_new:N \l_@@_wv_real_tl
+\tl_new:N \l_@@_wv_low_tl
+\tl_new:N \l_@@_wv_high_tl
+\cs_new_protected:Npn \fasttrig_wave_define: { \tc_object_copy: }
 \cs_new_protected:Npn \fasttrig_wave_solve:
   {
-    \bool_set_false:N \l_@@_wv_ok_bool
-    \tl_set:Ne \l_@@_wv_expr_tl { \tc_object_item:n { expr } }
-    \regex_replace_all:nnN { \s+ } { } \l_@@_wv_expr_tl
-    \regex_extract_once:NVNT \c_@@_wv_regex
-      \l_@@_wv_expr_tl \l_@@_wv_mt_seq
+    \tl_clear:N \l_@@_lows_tl
+    \tl_clear:N \l_@@_wv_at_tl
+    \tl_clear:N \l_@@_wv_goal_tl
+    \@@_if_key:nTF { angles } { \@@_wv_tower: }
       {
-        \bool_set_true:N \l_@@_wv_ok_bool
-        \tl_set:Ne \l_@@_wv_out_tl
-          {
-            \seq_item:Nn \l_@@_wv_mt_seq { 2 } (t)
-            \seq_item:Nn \l_@@_wv_mt_seq { 4 }
-          }
-        \tl_set:Ne \l_@@_wv_in_tl { \seq_item:Nn \l_@@_wv_mt_seq { 3 } }
-        \@@_wv_linear:NnNN \l_@@_wv_out_tl { t }
-          \l_@@_wv_a_fp \l_@@_wv_c_fp
-        \@@_wv_linear:NnNN \l_@@_wv_in_tl { x }
-          \l_@@_wv_w_fp \l_@@_wv_ph_fp
-        \fp_compare:nNnT { \l_@@_wv_w_fp } = { 0 }
-          { \bool_set_false:N \l_@@_wv_ok_bool }
+        \@@_if_key:nTF { expr } { \@@_wv_formula: } { \@@_wv_motion: }
+        \tc_object_if_ok:T { \@@_wv_levels: }
+        \tc_object_if_ok:T { \@@_wv_study: }
       }
-    \bool_if:NTF \l_@@_wv_ok_bool
-      { \@@_wv_store: }
-      { \tc_object_fail:nnn { bad-input } { } { expr } }
   }
-\cs_new_protected:Npn \@@_wv_put:nn #1#2
-  { \tc_object_put:ne {#1} { \fp_eval:n { round ( #2 , 6 ) + 0 } } }
-\cs_new_protected:Npn \@@_wv_store:
+\cs_new_protected:Npn \@@_wv_none:
   {
-    \fp_set:Nn \l_@@_wv_a_fp { abs ( \l_@@_wv_a_fp ) }
-    \@@_wv_put:nn { amplitude } { \l_@@_wv_a_fp }
-    \@@_wv_put:nn { period } { 2 * pi / abs ( \l_@@_wv_w_fp ) }
-    \@@_wv_put:nn { phase } { \l_@@_wv_ph_fp }
-    \@@_wv_put:nn { min-val } { \l_@@_wv_c_fp - \l_@@_wv_a_fp }
-    \@@_wv_put:nn { max-val } { \l_@@_wv_c_fp + \l_@@_wv_a_fp }
+    \tc_x_put_none:n
+      {
+        amplitude , period , phase , shift , min-val , max-val , range ,
+        max-at , min-at , value-at , reaches , reach-times , height ,
+        distance , parity , asymptotes , roots , steps
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Three functions}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_wv_formula:
+  {
+    \@@_start:n { x }
+    \tc_object_if_ok:T { \@@_domain:n { domain } }
+    \tc_object_if_ok:T
+      {
+        \@@_raw:nN { expr } \l_@@_part_tl
+        \@@_tree:VN \l_@@_part_tl \l_@@_wv_tree_tl
+      }
+    \@@_wv_none:
+    \tl_set:Ne \l_@@_lows_tl { \exp_args:NV \@@_lows:n \l_@@_wv_tree_tl }
+    \@@_order:e { \tl_to_str:N \l_@@_wv_tree_tl }
+    \tl_set:Ne \l_@@_wv_tree_tl
+      { \exp_args:NV \tc_tree_simplify:n \l_@@_wv_tree_tl }
+    \tc_object_if_ok:T
+      {
+        \tc_tree_if_has:VnF \l_@@_wv_tree_tl { x }
+          { \tc_object_bad:Vn \l_@@_part_tl { trig-function } }
+      }
+  }
+\cs_generate_variant:Nn \tc_tree_if_has:nnF { Vn }
+%    \end{macrocode}
+%
+% A swinging motion is $A\cos(2\pi t/T+\varphi)+C$. A wheel turns against
+% the clock; the cabin starts at one of four places.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_wv_motion:
+  {
+    \@@_start:n { t }
+    \@@_domain:n { domain }
+    \tl_set:Nn \l_@@_order_tl { {cos} {sin} {tan} }
+    \@@_positive_key:nN { period } \l_@@_wv_u_tl
+    \tl_set:Ne \l_@@_wv_u_tl
+      {
+        \tc_x_div:nn { \tc_x_mul:nn { \@@_pi:nn { 2 } { 1 } } { {v}{x}{ } } }
+          { \exp_not:V \l_@@_wv_u_tl }
+      }
+    \@@_if_key:nTF { radius } { \@@_wv_wheel: } { \@@_wv_swing: }
+    \@@_wv_none:
+  }
+\cs_new_protected:Npn \@@_wv_swing:
+  {
+    \@@_number_key:nnN { amplitude } { {n}{1}{1} } \l_@@_wv_a_tl
+    \fp_compare:nNnT { \tc_x_fp:V \l_@@_wv_a_tl } = { 0 }
+      { \tc_object_bad:Vn \l_@@_part_tl { trig-number } }
+    \@@_number_key:nnN { phase } { {n}{0}{1} } \l_@@_wv_b_tl
+    \@@_number_key:nnN { shift } { {n}{0}{1} } \l_@@_wv_c_tl
+    \@@_wv_build:nn { cos }
+      {
+        \tc_x_add:nn { \exp_not:V \l_@@_wv_u_tl } { \exp_not:V \l_@@_wv_b_tl }
+      }
+  }
+\cs_new_protected:Npn \@@_wv_wheel:
+  {
+    \@@_positive_key:nN { radius } \l_@@_wv_a_tl
+    \@@_number_key:nnN { center-height } { {n}{0}{1} } \l_@@_wv_c_tl
+    \tc_item_get:nN { start-position } \l_@@_split_tl
+    \str_case:VnF \l_@@_split_tl
+      {
+        { top } { \@@_wv_build:nn { cos } { \exp_not:V \l_@@_wv_u_tl } }
+        { right } { \@@_wv_build:nn { sin } { \exp_not:V \l_@@_wv_u_tl } }
+        { left }
+          { \@@_wv_negate: \@@_wv_build:nn { sin }
+            { \exp_not:V \l_@@_wv_u_tl } }
+      }
+      { \@@_wv_negate: \@@_wv_build:nn { cos } { \exp_not:V \l_@@_wv_u_tl } }
+  }
+\cs_new_protected:Npn \@@_wv_negate:
+  { \tl_set:Ne \l_@@_wv_a_tl { \exp_args:NV \tc_tree_neg:n \l_@@_wv_a_tl } }
+\cs_new_protected:Npn \@@_wv_build:nn #1#2
+  {
+    \tl_set:Ne \l_@@_wv_tree_tl
+      {
+        \tc_x_add:nn
+          { \tc_x_mul:nn { \exp_not:V \l_@@_wv_a_tl } { {f}{#1}{#2} } }
+          { \exp_not:V \l_@@_wv_c_tl }
+      }
+  }
+\cs_new_protected:Npn \@@_wv_levels:
+  {
+    \@@_if_key:nT { at }
+      { \@@_number_key:nnN { at } { {n}{0}{1} } \l_@@_wv_at_tl }
+    \@@_if_key:nT { threshold }
+      { \@@_number_key:nnN { threshold } { {n}{0}{1} } \l_@@_wv_goal_tl }
+  }
+%    \end{macrocode}
+%
+% \subsection{The study}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_wv_study:
+  {
+    \@@_step:n { y ~ = ~ \@@_shown:V \l_@@_wv_tree_tl }
+    \@@_image:V \l_@@_wv_tree_tl
+    \tc_object_if_ok:T
+      {
+        \tc_object_put:ne { _tree } { \exp_not:V \l_@@_wv_tree_tl }
+        \tc_object_put:ne { _letter } { \l_@@_var_tl }
+        \@@_wv_walls:
+        \@@_wv_period:
+        \@@_wv_harmonic:
+        \@@_wv_values:
+        \@@_wv_parity:
+        \@@_wv_extrema:
+        \@@_wv_roots:
+        \tl_if_empty:NF \l_@@_wv_at_tl { \@@_wv_at: }
+        \tl_if_empty:NF \l_@@_wv_goal_tl { \@@_wv_goal: }
+        \@@_put_steps:
+      }
+  }
+%    \end{macrocode}
+%
+% The smallest period: the common one, divided by the greatest number that
+% still gives a period.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_wv_period:
+  {
+    \tl_set_eq:NN \l_@@_wv_real_tl \l_@@_per_tl
+    \bool_lazy_or:nnF
+      { \tl_if_empty_p:N \l_@@_per_tl }
+      { \int_compare_p:nNn { \seq_count:N \l_@@_level_seq } < { 2 } }
+      {
+        \bool_set_true:N \l_@@_kn_bool
+        \int_step_inline:nnnn { 12 } { -1 } { 1 }
+          {
+            \bool_lazy_and:nnT { \l_@@_kn_bool }
+              { \@@_if_period_p:n { \l_@@_per_fp / ##1 } }
+              {
+                \bool_set_false:N \l_@@_kn_bool
+                \tl_set:Ne \l_@@_wv_real_tl
+                  {
+                    \tc_x_div:nn { \exp_not:V \l_@@_per_tl } { {n}{##1}{1} }
+                  }
+              }
+          }
+        \@@_put:nN { period } \l_@@_wv_real_tl
+        \tc_object_put:ne { _period } { \tc_x_fp:V \l_@@_wv_real_tl }
+        \@@_step:n { T ~ = ~ \@@_value:V \l_@@_wv_real_tl }
+      }
+  }
+\prg_new_conditional:Npnn \@@_if_period:n #1 { p }
+  {
+    \fp_compare:nNnTF
+      {
+        \@@_wv_gap:nn { 0.137 } {#1} + \@@_wv_gap:nn { 0.391 } {#1}
+        + \@@_wv_gap:nn { 0.713 } {#1}
+      } < { 1e-8 }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_new:Npn \@@_wv_gap:nn #1#2
+  {
+    abs( \@@_at:n { #1 * \l_@@_per_fp }
+      - ( \@@_at:n { #1 * \l_@@_per_fp + #2 } ) )
+  }
+%    \end{macrocode}
+%
+% A sum of one sine and one cosine of the same angle, and a number. The
+% phase of a single function is the one that was typed.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_wv_harmonic:
+  {
+    \@@_sum:VN \l_@@_wv_tree_tl \l_@@_tr_num_tl
+    \@@_wave_parts:N \l_@@_tr_num_tl
+    \bool_if:NT \l_@@_wv_bool
+      {
+        \tl_set:Ne \l_@@_split_tl
+          { \exp_args:NV \@@_angles:n \l_@@_wv_tree_tl }
+        \int_compare:nNnT { \tl_count:N \l_@@_split_tl } = { 1 }
+          { \@@_wv_typed: }
+        \@@_put_real:nN { amplitude } \l_@@_wv_amp_tl
+        \@@_put_real:nN { phase } \l_@@_wv_phase_tl
+        \@@_put_real:nN { shift } \l_@@_wv_c_tl
+        \@@_step:n { A ~ = ~ \tc_object_item:n { amplitude } }
+      }
+  }
+\cs_new_protected:Npn \@@_wv_typed:
+  {
+    \str_if_in:NnF \l_@@_wv_tree_tl { {p} }
+      {
+        \tl_set:Ne \l_@@_wv_phase_tl
+          {
+            \exp_args:Ne \tc_tree_subst:nnn
+              { \tl_item:Nn \l_@@_split_tl { 1 } } { x } { {n}{0}{1} }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% A decimal in place of a function of an angle that is no known number.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_put_real:nN #1#2
+  {
+    \@@_real:N #2
+    \@@_put:nN {#1} #2
+  }
+\cs_new_protected:Npn \@@_real:N #1
+  {
+    \regex_match:nVT { sin | cos | tan | cot } #1
+      { \tl_set:Ne #1 { {x} { \fp_to_decimal:n { \tc_x_fp:V #1 } } { } } }
+  }
+\cs_generate_variant:Nn \regex_match:nnT { nV }
+%    \end{macrocode}
+%
+% \subsection{Values}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_wv_values:
+  {
+    \tl_set:Ne \l_@@_wv_low_tl { \seq_item:Nn \l_@@_level_seq { 1 } }
+    \tl_set:Ne \l_@@_wv_high_tl { \seq_item:Nn \l_@@_level_seq { -1 } }
+    \@@_wv_value:nN { min-val } \l_@@_wv_low_tl
+    \@@_wv_value:nN { max-val } \l_@@_wv_high_tl
+    \int_set:Nn \l_@@_co_count_int { -1 }
+    \@@_co_pieces:
+    \@@_co_exact:
+    \@@_put_ranges:n { range }
+    \@@_step:n { range ~ = ~ \tc_object_item:n { range } }
+  }
+\cs_new_protected:Npn \@@_wv_value:nN #1#2
+  {
+    \str_if_in:NnF #2 { inf }
+      {
+        \int_compare:nNnT { \exp_args:NV \@@_taken:n #2 } > { 0 }
+          {
+            \@@_known:nN {#2} \l_@@_tree_tl
+            \@@_put:nN {#1} \l_@@_tree_tl
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_wv_parity:
+  {
+    \bool_lazy_and:nnTF { \l_@@_dom_bool }
+      {
+        \bool_lazy_or_p:nn
+          {
+            ! \fp_compare_p:nNn { abs( \l_@@_lo_fp + \l_@@_hi_fp ) } < { 1e-9 }
+          }
+          { \bool_xor_p:nn \l_@@_lo_in_bool \l_@@_hi_in_bool }
+      }
+      { \tc_object_put:nn { parity } { neither } }
+      {
+        \tc_object_put:ne { parity }
+          {
+            \fp_compare:nNnTF { \@@_wv_mirror:n { - } } < { 1e-8 } { even }
+              {
+                \fp_compare:nNnTF { \@@_wv_mirror:n { + } } < { 1e-8 }
+                  { odd } { neither }
+              }
+          }
+      }
+  }
+\cs_new:Npn \@@_wv_mirror:n #1
+  {
+    abs( \@@_at:n { 0.37 } #1 ( \@@_at:n { -0.37 } ) )
+    + abs( \@@_at:n { 1.21 } #1 ( \@@_at:n { -1.21 } ) )
+    + abs( \@@_at:n { 2.93 } #1 ( \@@_at:n { -2.93 } ) )
+  }
+%    \end{macrocode}
+%
+% \subsection{Points}
+% The points of |\l_@@_keep_seq| go to the field |#1| and, as trees with
+% their steps, to the hidden field |#2|.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_wv_points:nn #1#2
+  {
+    \bool_if:NTF \l_@@_dom_bool
+      {
+        \seq_clear:N \l_@@_out_seq
+        \seq_map_inline:Nn \l_@@_keep_seq
+          {
+            \@@_wv_place:nN {##1} \l_@@_spot_tl
+            \@@_list_add:V \l_@@_spot_tl
+          }
+        \@@_list_sort:
+        \@@_wv_put_list:nn {#1} {#2}
+      }
+      {
+        \seq_clear:N \l_@@_spot_seq
+        \seq_map_inline:Nn \l_@@_keep_seq
+          {
+            \@@_place:nN {##1} \l_@@_spot_tl
+            \@@_spot:Vn \l_@@_spot_tl { }
+          }
+        \@@_join:
+        \@@_wv_put_families:nn {#1} {#2}
+      }
+  }
+\cs_new_protected:Npn \@@_wv_put_list:nn #1#2
+  {
+    \tl_if_empty:nF {#1}
+      {
+        \seq_set_map_e:NNn \l_@@_text_seq \l_@@_out_seq
+          { \@@_value_first:nn ##1 }
+        \@@_put_texts:nNn {#1} \l_@@_text_seq { none }
+      }
+    \seq_set_map_e:NNn \l_@@_text_seq \l_@@_out_seq
+      { { \use_i:nn ##1 } { } }
+    \tc_item_keep:nN {#2} \l_@@_text_seq
+  }
+\cs_new_protected:Npn \@@_wv_put_families:nn #1#2
+  {
+    \tl_if_empty:nF {#1} { \@@_put_families:nn {#1} { none } }
+    \tc_object_put:ne {#2} { \seq_map_function:NN \l_@@_fam_seq \@@_hidden:n }
+  }
+%    \end{macrocode}
+%
+% A place in the domain; its ends are known.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_wv_place:nN #1#2
+  {
+    \fp_compare:nNnTF { abs( #1 - \l_@@_lo_fp ) } < { 1e-8 }
+      { \tl_set_eq:NN #2 \l_@@_lo_tl }
+      {
+        \fp_compare:nNnTF { abs( #1 - \l_@@_hi_fp ) } < { 1e-8 }
+          { \tl_set_eq:NN #2 \l_@@_hi_tl } { \@@_place:nN {#1} #2 }
+      }
+  }
+\cs_new_protected:Npn \@@_wv_extrema:
+  {
+    \@@_wv_extrema:nnn { max-at } { _tops } { \l_@@_wv_high_tl }
+    \@@_wv_extrema:nnn { min-at } { _bottoms } { \l_@@_wv_low_tl }
+  }
+\cs_new_protected:Npn \@@_wv_extrema:nnn #1#2#3
+  {
+    \seq_clear:N \l_@@_keep_seq
+    \int_compare:nNnT { \seq_count:N \l_@@_level_seq } > { 1 }
+      {
+        \seq_map_inline:Nn \l_@@_mark_value_seq
+          {
+            \str_if_eq:eeT { \use_i:nn ##1 } {#3}
+              { \seq_put_right:Ne \l_@@_keep_seq { \use_ii:nn ##1 } }
+          }
+      }
+    \@@_wv_points:nn {#1} {#2}
+  }
+%    \end{macrocode}
+%
+% The holes; a wall is one next to which the values have no bound.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_wv_walls:
+  {
+    \seq_set_eq:NN \l_@@_keep_seq \l_@@_hole_seq
+    \@@_wv_points:nn { } { _holes }
+    \@@_at_set:V \l_@@_wv_tree_tl
+    \fp_trap:nn { invalid_operation } { none }
+    \fp_trap:nn { division_by_zero } { none }
+    \seq_clear:N \l_@@_keep_seq
+    \seq_map_inline:Nn \l_@@_hole_seq
+      {
+        \@@_limit:nn {##1} { 1 }
+        \tl_set_eq:NN \l_@@_im_a_tl \l_@@_limit_tl
+        \@@_limit:nn {##1} { -1 }
+        \str_if_in:eeT { \l_@@_im_a_tl \l_@@_limit_tl } { inf }
+          { \seq_put_right:Nn \l_@@_keep_seq {##1} }
+      }
+    \fp_trap:nn { invalid_operation } { error }
+    \fp_trap:nn { division_by_zero } { error }
+    \@@_wv_points:nn { asymptotes } { _walls }
+  }
+\prg_generate_conditional_variant:Nnn \str_if_in:nn { ee } { T }
+\cs_new_protected:Npn \@@_wv_roots:
+  {
+    \@@_solve:V \l_@@_wv_tree_tl
+    \bool_if:NTF \l_@@_dom_bool
+      {
+        \tl_if_empty:NF \l_@@_per_tl { \@@_list: }
+        \@@_wv_put_list:nn { roots } { _zeros }
+      }
+      { \@@_wv_put_families:nn { roots } { _zeros } }
+  }
+%    \end{macrocode}
+%
+% \subsection{A moment and a level}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_wv_at:
+  {
+    \tl_set:Ne \l_@@_tree_tl
+      { \tc_tree_subst:VnV \l_@@_wv_tree_tl { x } \l_@@_wv_at_tl }
+    \@@_put_real:nN { value-at } \l_@@_tree_tl
+    \@@_if_key:nT { radius } { \@@_put:nN { height } \l_@@_tree_tl }
+    \@@_step:n
+      {
+        y( \@@_value:V \l_@@_wv_at_tl ) ~ = ~ \@@_value:V \l_@@_tree_tl
+      }
+  }
+%    \end{macrocode}
+%
+% The level is reached at the zeros of |tree - level| in the domain or in
+% the first period.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_wv_goal:
+  {
+    \@@_solve:e
+      {
+        \tc_x_sub:nn { \exp_not:V \l_@@_wv_tree_tl }
+          { \exp_not:V \l_@@_wv_goal_tl }
+      }
+    \bool_if:NF \l_@@_dom_bool
+      { \@@_domain_set:nn { {n}{0}{1} } { \exp_not:V \l_@@_per_tl } }
+    \tl_if_empty:NF \l_@@_per_tl { \@@_list: }
+    \seq_set_map_e:NNn \l_@@_text_seq \l_@@_out_seq { \@@_value_first:nn ##1 }
+    \tc_object_put:ne { reaches }
+      { \@@_bool:n { ! \seq_if_empty_p:N \l_@@_text_seq } }
+    \@@_put_texts:nNn { reach-times } \l_@@_text_seq { none }
+    \seq_map_inline:Nn \l_@@_text_seq
+      {
+        \@@_step:n
+          { y( \exp_not:n {##1} ) ~ = ~ \@@_value:V \l_@@_wv_goal_tl }
+      }
+  }
+\cs_generate_variant:Nn \@@_solve:n { e }
+%    \end{macrocode}
+%
+% \subsection{A height from angles}
+% One angle at a known distance, or two angles at two places in line, the
+% second one nearer. Plain numbers are degrees.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_wv_tower:
+  {
+    \@@_start:n { x }
+    \@@_positive_key:nN { distance } \l_@@_wv_a_tl
+    \@@_number_key:nnN { eye-height } { {n}{0}{1} } \l_@@_wv_c_tl
+    \@@_raw:nN { angles } \l_@@_part_tl
+    \regex_replace_all:nnN { [\{\}] } { } \l_@@_part_tl
+    \@@_split:VnN \l_@@_part_tl { , } \l_@@_end_seq
+    \seq_clear:N \l_@@_keep_seq
+    \seq_map_inline:Nn \l_@@_end_seq { \@@_wv_angle:n {##1} }
+    \@@_wv_none:
+    \tc_object_if_ok:T
+      {
+        \int_case:nnF { \seq_count:N \l_@@_keep_seq }
+          {
+            { 1 } { \@@_wv_tower_one: }
+            { 2 } { \@@_wv_tower_two: }
+          }
+          { \tc_object_bad:Vn \l_@@_part_tl { trig-elevation } }
+      }
+    \tc_object_if_ok:T { \@@_wv_tower_put: }
+  }
+\cs_new_protected:Npn \@@_wv_angle:n #1
+  {
+    \@@_number:nN {#1} \l_@@_split_tl
+    \str_if_in:nnF {#1} { pi }
+      {
+        \tl_set:Ne \l_@@_split_tl
+          {
+            \tc_x_mul:nn { \exp_not:V \l_@@_split_tl }
+              { \@@_pi:nn { 1 } { 180 } }
+          }
+      }
+    \fp_set:Nn \l_@@_arc_fp { \tc_x_fp:V \l_@@_split_tl }
+    \bool_lazy_and:nnTF
+      { \fp_compare_p:nNn \l_@@_arc_fp > { 0 } }
+      { \fp_compare_p:nNn \l_@@_arc_fp < { pi / 2 } }
+      { \seq_put_right:NV \l_@@_keep_seq \l_@@_split_tl }
+      { \tc_object_bad:nn {#1} { trig-elevation } }
+  }
+\cs_new:Npn \@@_wv_tangent:n #1
+  { \tc_tree_fn:ne { tan } { \seq_item:Nn \l_@@_keep_seq {#1} } }
+\cs_new_protected:Npn \@@_wv_tower_one:
+  {
+    \tl_set_eq:NN \l_@@_wv_b_tl \l_@@_wv_a_tl
+    \tl_set:Ne \l_@@_tree_tl
+      { \tc_x_mul:nn { \exp_not:V \l_@@_wv_a_tl } { \@@_wv_tangent:n { 1 } } }
+    \@@_step:n
+      {
+        h ~ = ~ \@@_value:V \l_@@_wv_a_tl * tan(
+        \@@_wv_degrees:e { \seq_item:Nn \l_@@_keep_seq { 1 } } ) ~ + ~
+        \@@_value:V \l_@@_wv_c_tl
+      }
+  }
+\cs_new:Npn \@@_wv_degrees:n #1
+  { \@@_value:e { \tc_x_div:nn {#1} { \@@_pi:nn { 1 } { 180 } } } }
+\cs_generate_variant:Nn \@@_wv_degrees:n { e }
+%    \end{macrocode}
+%
+% $h=d\,/\,(1/\tan a_1-1/\tan a_2)$ over the eyes.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_wv_tower_two:
+  {
+    \tl_set:Ne \l_@@_split_tl
+      {
+        \tc_x_sub:nn { \tc_x_div:nn { {n}{1}{1} } { \@@_wv_tangent:n { 1 } } }
+          { \tc_x_div:nn { {n}{1}{1} } { \@@_wv_tangent:n { 2 } } }
+      }
+    \fp_compare:nNnTF { \tc_x_fp:V \l_@@_split_tl } > { 1e-9 }
+      {
+        \tl_set:Ne \l_@@_tree_tl
+          {
+            \tc_x_div:nn { \exp_not:V \l_@@_wv_a_tl }
+              { \exp_not:V \l_@@_split_tl }
+          }
+        \tl_set:Ne \l_@@_wv_b_tl
+          {
+            \tc_x_div:nn { \exp_not:V \l_@@_tree_tl }
+              { \@@_wv_tangent:n { 2 } }
+          }
+        \@@_step:n
+          {
+            h ~ = ~ \@@_value:V \l_@@_wv_a_tl / ( 1/tan(
+            \@@_wv_degrees:e { \seq_item:Nn \l_@@_keep_seq { 1 } } ) ~ - ~
+            1/tan( \@@_wv_degrees:e { \seq_item:Nn \l_@@_keep_seq { 2 } } ) )
+            ~ + ~ \@@_value:V \l_@@_wv_c_tl
+          }
+      }
+      { \tc_object_bad:Vn \l_@@_part_tl { trig-elevation } }
+  }
+\cs_new_protected:Npn \@@_wv_tower_put:
+  {
+    \tl_set:Ne \l_@@_tree_tl
+      {
+        \tc_x_add:nn { \exp_not:V \l_@@_tree_tl } { \exp_not:V \l_@@_wv_c_tl }
+      }
+    \@@_put_real:nN { height } \l_@@_tree_tl
+    \@@_put_real:nN { distance } \l_@@_wv_b_tl
+    \@@_step:n { h ~ = ~ \tc_object_item:n { height } }
+    \tc_item_keep:nN { _looks } \l_@@_keep_seq
+    \tc_object_put:ne { _eye } { \exp_not:V \l_@@_wv_c_tl }
+    \tc_object_put:ne { _walk }
+      {
+        \int_compare:nNnTF { \seq_count:N \l_@@_keep_seq } = { 2 }
+          { \exp_not:V \l_@@_wv_a_tl } { {n}{0}{1} }
+      }
+    \@@_put_steps:
   }
 %</code>
 %    \end{macrocode}

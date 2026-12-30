@@ -1,0 +1,270 @@
+% \iffalse meta-comment
+% Part of fasttrig. Typeset through fasttrig.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Sets of Roots}
+%
+% Families are read from a text or taken from solved equations. Their union
+% is written with as few families as possible.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Sets of Roots}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fasttrig>
+\seq_new:N \l_@@_take_seq
+\cs_new_protected:Npn \fasttrig_rootset_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fasttrig_rootset_solve:
+  {
+    \@@_start:n { x }
+    \seq_clear:N \l_@@_take_seq
+    \tl_clear:N \l_@@_lows_tl
+    \@@_domain:n { domain }
+    \tc_object_if_ok:T
+      { \@@_if_key:nTF { families } { \@@_rs_read: } { \@@_rs_roots: } }
+    \tc_x_put_none:n
+      {
+        families , roots , count , sum , points , sum-over-pi ,
+        smallest-positive , largest-negative , steps , general , excluded
+      }
+    \tc_object_if_ok:T { \@@_exclude: }
+    \tc_object_if_ok:T { \@@_rs_join: }
+    \tc_object_if_ok:T { \@@_rs_put: }
+  }
+%    \end{macrocode}
+%
+% |x = pi/6 + k*2*pi or x = 5*pi/6 + k*2*pi| or a list.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_rs_read:
+  {
+    \@@_raw:nN { families } \l_@@_part_tl
+    \regex_replace_all:nnN { \A \{ (.*) \} \Z } { \1 } \l_@@_part_tl
+    \regex_replace_all:nnN { \s or \s } { , } \l_@@_part_tl
+    \@@_split:VnN \l_@@_part_tl { , } \l_@@_text_seq
+    \seq_map_inline:Nn \l_@@_text_seq
+      {
+        \tc_object_if_ok:T
+          {
+            \@@_split:nnN {##1} { = } \l_@@_end_seq
+            \@@_family_read:eN { \seq_item:Nn \l_@@_end_seq { -1 } }
+              \l_@@_tree_tl
+            \seq_put_right:NV \l_@@_take_seq \l_@@_tree_tl
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_rs_roots:
+  {
+    \@@_raw:nN { roots-of } \l_@@_part_tl
+    \regex_replace_all:nnN { [\{\}] } { } \l_@@_part_tl
+    \seq_set_from_clist:NV \l_@@_text_seq \l_@@_part_tl
+    \seq_map_inline:Nn \l_@@_text_seq
+      { \tc_object_if_ok:T { \@@_rs_take:n {##1} } }
+  }
+\cs_generate_variant:Nn \seq_set_from_clist:Nn { NV }
+\cs_new_protected:Npn \@@_rs_take:n #1
+  {
+    \tc_store_if_exist:nTF {#1}
+      {
+        \str_case_e:nnF { \tc_store_item:nn {#1} { type } }
+          { { Equation } { } { RootSet } { } }
+          { \tc_object_bad:nn {#1} { trig-solved-equation } }
+        \tl_set:Ne \l_@@_part_tl { \tc_store_item:nn {#1} { _families } }
+        \tc_object_if_ok:T
+          {
+            \tl_map_inline:Nn \l_@@_part_tl
+              { \seq_put_right:Nn \l_@@_take_seq {##1} }
+          }
+      }
+      { \tc_object_bad:nn {#1} { trig-solved-equation } }
+  }
+%    \end{macrocode}
+%
+% \subsection{One period for all}
+% The points of every family in the common period; those that must not be
+% there are kept apart.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_rs_join:
+  {
+    \@@_period:e
+      {
+        \seq_map_function:NN \l_@@_take_seq \@@_rs_zero:n
+        \exp_not:V \l_@@_lows_tl
+      }
+    \tl_if_empty:NTF \l_@@_per_tl
+      { \tc_object_bad:Vn \l_@@_part_tl { trig-periodic } }
+      {
+        \@@_window:
+        \@@_holes:
+        \seq_clear:N \l_@@_spot_seq
+        \@@_rs_spots:N \use_ii:nn
+        \@@_join:
+        \seq_set_eq:NN \l_@@_ban_seq \l_@@_fam_seq
+        \seq_clear:N \l_@@_spot_seq
+        \@@_rs_spots:N \use_i:nn
+        \@@_join:
+      }
+  }
+\cs_new:Npn \@@_rs_zero:n #1 { { \@@_family_zero:nn #1 } }
+%    \end{macrocode}
+%
+% |\use_i:nn| takes the points that are allowed, |\use_ii:nn| the others.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_rs_spots:N #1
+  {
+    \seq_map_inline:Nn \l_@@_take_seq { \@@_rs_spots:Nnn #1 ##1 }
+  }
+\cs_new_protected:Npn \@@_rs_spots:Nnn #1#2#3
+  {
+    \int_step_inline:nn
+      {
+        \int_min:nn { 400 }
+          { \fp_to_int:n { \l_@@_per_fp / ( \tc_x_fp:n {#3} ) } }
+      }
+      {
+        \tl_set:Ne \l_@@_spot_tl
+          { \tc_x_add:nn {#2} { \tc_x_mul:nn { {n}{##1}{1} } {#3} } }
+        \@@_if_hole:eTF { \@@_rs_inside:e { \tc_x_fp:V \l_@@_spot_tl } }
+          { #1 { } { \@@_spot:Vn \l_@@_spot_tl { } } }
+          { #1 { \@@_spot:Vn \l_@@_spot_tl { } } { } }
+      }
+  }
+\prg_generate_conditional_variant:Nnn \@@_if_hole:n { e } { TF }
+%    \end{macrocode}
+%
+% The same point in the window that was searched.
+%    \begin{macrocode}
+\cs_new:Npn \@@_rs_inside:n #1
+  {
+    \fp_to_tl:n
+      { #1 - \l_@@_per_fp * ceil( ( #1 ) / \l_@@_per_fp - 0.500001 ) }
+  }
+\cs_generate_variant:Nn \@@_rs_inside:n { e }
+%    \end{macrocode}
+%
+% \subsection{Results}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_rs_put:
+  {
+    \tc_object_put:ne { _letter } { \l_@@_var_tl }
+    \seq_map_inline:Nn \l_@@_take_seq
+      { \@@_step:n { \l_@@_var_tl \c_space_tl = ~ \@@_rs_text:nn ##1 } }
+    \@@_step_holes:
+    \@@_put_holes:
+    \@@_put_families:nn { families } { empty }
+    \@@_put_hidden:
+    \@@_put_general:
+    \seq_map_inline:Nn \l_@@_text_seq { \@@_step:n {##1} }
+    \@@_rs_near:
+    \@@_put_points:
+    \@@_rs_sum:
+    \@@_rs_circle:
+    \@@_put_steps:
+  }
+\cs_new:Npn \@@_rs_text:nn #1#2 { \@@_family_text:nnnnn {#1} {#2} { } { } { } }
+%    \end{macrocode}
+%
+% The roots next to zero on both sides.
+%    \begin{macrocode}
+\tl_new:N \l_@@_rs_up_tl
+\tl_new:N \l_@@_rs_down_tl
+\cs_new_protected:Npn \@@_rs_near:
+  {
+    \tl_clear:N \l_@@_rs_up_tl
+    \tl_clear:N \l_@@_rs_down_tl
+    \seq_map_inline:Nn \l_@@_fam_seq { \@@_rs_near:nnnnn ##1 }
+    \@@_put:nN { smallest-positive } \l_@@_rs_up_tl
+    \@@_put:nN { largest-negative } \l_@@_rs_down_tl
+  }
+\cs_new_protected:Npn \@@_rs_near:nnnnn #1#2#3#4#5
+  {
+    \@@_rs_nearer:enN
+      { \tc_x_add:nn {#1} { \tc_x_mul:nn {#2}
+        { \tc_x_int:n { \fp_to_int:n { 1 + floor( 1e-9 - #3 / #4 ) } } } } }
+      { < } \l_@@_rs_up_tl
+    \@@_rs_nearer:enN
+      { \tc_x_add:nn {#1} { \tc_x_mul:nn {#2}
+        { \tc_x_int:n { \fp_to_int:n { ceil( -1e-9 - #3 / #4 ) - 1 } } } } }
+      { > } \l_@@_rs_down_tl
+  }
+\cs_new_protected:Npn \@@_rs_nearer:nnN #1#2#3
+  {
+    \tl_if_empty:NTF #3 { \tl_set:Nn #3 {#1} }
+      {
+        \fp_compare:nNnT { \tc_x_fp:n {#1} } #2 { \tc_x_fp:V #3 }
+          { \tl_set:Nn #3 {#1} }
+      }
+  }
+\cs_generate_variant:Nn \@@_rs_nearer:nnN { e }
+\cs_new_protected:Npn \@@_rs_sum:
+  {
+    \tl_set:Nn \l_@@_tree_tl { {n}{0}{1} }
+    \seq_map_inline:Nn \l_@@_out_seq
+      {
+        \tl_set:Ne \l_@@_tree_tl
+          { \tc_x_add:nn { \exp_not:V \l_@@_tree_tl } { \use_i:nn ##1 } }
+      }
+    \@@_put:nN { sum } \l_@@_tree_tl
+    \tl_set:Ne \l_@@_split_tl
+      { \tc_x_div:nn { \exp_not:V \l_@@_tree_tl } { {k}{pi}{ } } }
+    \str_if_eq:eeT { \tl_head:N \l_@@_split_tl } { n }
+      { \@@_put:nN { sum-over-pi } \l_@@_split_tl }
+    \seq_if_empty:NF \l_@@_out_seq
+      { \@@_step:n { S ~ = ~ \@@_value:V \l_@@_tree_tl } }
+  }
+%    \end{macrocode}
+%
+% \subsection{On the unit circle}
+% Each family runs until it is back at its first point.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_rs_circle:
+  {
+    \tl_set:Ne \l_@@_per_tl { \@@_pi:nn { 2 } { 1 } }
+    \fp_set:Nn \l_@@_per_fp { 2 * pi }
+    \seq_clear:N \l_@@_spot_seq
+    \bool_set_true:N \l_@@_flat_bool
+    \seq_map_inline:Nn \l_@@_fam_seq { \@@_rs_circle:nnnnn ##1 }
+    \bool_if:NT \l_@@_flat_bool
+      {
+        \seq_sort:Nn \l_@@_spot_seq
+          {
+            \int_compare:nNnTF { \use_i:nnnn ##1 } > { \use_i:nnnn ##2 }
+              { \sort_return_swapped: } { \sort_return_same: }
+          }
+        \seq_clear:N \l_@@_text_seq
+        \seq_map_inline:Nn \l_@@_spot_seq { \@@_rs_place:nnnn ##1 }
+        \@@_put_texts:nNn { points } \l_@@_text_seq { empty }
+        \tc_object_put:ne { _places }
+          { \seq_map_function:NN \l_@@_spot_seq \@@_rs_value:n }
+      }
+  }
+\cs_new_protected:Npn \@@_rs_circle:nnnnn #1#2#3#4#5
+  {
+    \@@_fraction:nn { #4 / ( 2 * pi ) } { 60 }
+    \bool_if:NTF \l_@@_kn_bool
+      {
+        \int_step_inline:nn { \l_@@_kn_den_tl }
+          {
+            \@@_spot:en
+              { \tc_x_add:nn {#1} { \tc_x_mul:nn { {n}{##1}{1} } {#2} } } { }
+          }
+      }
+      { \bool_set_false:N \l_@@_flat_bool }
+  }
+\cs_new:Npn \@@_rs_value:n #1 { { \use_iii:nnnn #1 } }
+\cs_new_protected:Npn \@@_rs_place:nnnn #1#2#3#4
+  {
+    \@@_ratio:nnN { cos } {#3} \l_@@_tree_tl
+    \@@_ratio:nnN { sin } {#3} \l_@@_split_tl
+    \seq_put_right:Ne \l_@@_text_seq
+      { ( \@@_value:V \l_@@_tree_tl , ~ \@@_value:V \l_@@_split_tl ) }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

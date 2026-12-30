@@ -1,13 +1,24 @@
 # fasttrig (TrigCompute)
 
-Góc, phương trình, đồng nhất thức, hàm sóng và giải tam giác lượng giác.
+Góc lượng giác, phương trình và bất phương trình lượng giác, biến đổi biểu thức, hàm lượng giác và giải tam giác.
 
 ## Đối tượng
-- `Angle`: `\TrigDefineAngle`, `\TrigSolveAngle`, `\TrigDrawAngle` — Góc lượng giác (độ/radian) và giá trị lượng giác đặc biệt.
-- `Equation`: `\TrigDefineEquation`, `\TrigSolveEquation` — Phương trình lượng giác cơ bản trên một khoảng cho trước.
-- `Transform`: `\TrigDefineTransform`, `\TrigSolveTransform` — Rút gọn theo bảng mười đồng nhất thức có sẵn; biểu thức khác được trả lại nguyên vẹn.
-- `Wave`: `\TrigDefineWave`, `\TrigSolveWave`, `\TrigDrawWave` — Hàm điều hòa/sóng và cực trị lượng giác.
-- `Triangle`: `\TrigDefineTriangle`, `\TrigSolveTriangle`, `\TrigDrawTriangle` — Giải tam giác khi biết ba cạnh, hai cạnh và góc xen giữa, hoặc một cạnh và hai góc.
+- `Angle`: đổi độ và radian, giá trị lượng giác, tìm góc từ một giá trị. Có hình.
+- `Equation`: phương trình lượng giác, nghiệm tổng quát và nghiệm trên một khoảng.
+- `Inequality`: bất phương trình lượng giác.
+- `RootSet`: gộp họ nghiệm, loại điều kiện, tính tổng. Có hình.
+- `Condition`: tìm tham số để phương trình có nghiệm hoặc có đúng số nghiệm cho trước.
+- `Transform`: biến đổi biểu thức, kiểm đẳng thức.
+- `Wave`: chu kỳ, tập giá trị, đồ thị, bảng dấu; dao động, vòng quay, đo chiều cao. Có hình.
+- `Triangle`: giải tam giác. Có hình.
+
+```latex
+\usepackage[draw]{fasttrig}
+\TrigSolveEquation{ id = p, eq = {sin(x) = 0} }
+\TrigSolveRootSet{ id = s, roots-of = {p}, domain = {[0, 4pi]} }
+$\TrigPrint{ from = s.roots }$
+\TrigDrawRootSet{ id = s }
+```
 
 ## Tài liệu
 - Chạy `l3build doc` trong `TrigCompute/` để dựng tài liệu đầy đủ.

@@ -6,14 +6,8 @@
 %
 % \section{Drawing a Triangle}
 %
-% \cs{TrigDrawTriangle} draws a triangle sketch from its solved angles and sides.
-%
-% \begin{function}{\fasttrig_triangle_draw:}
-%   \begin{syntax}
-%     \cs{fasttrig_triangle_draw:}
-%   \end{syntax}
-%   Called inside a read-only transaction. Not expandable.
-% \end{function}
+% \cs{TrigDrawTriangle} puts the longest side at the bottom, so that every
+% figure sits the same way. A right angle always has its mark.
 %
 % \end{documentation}
 %
@@ -24,89 +18,238 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fasttrig>
-\fp_new:N \l_@@_tdraw_a_fp
-\fp_new:N \l_@@_tdraw_b_fp
-\fp_new:N \l_@@_tdraw_c_fp
-\fp_new:N \l_@@_tdraw_x_fp
-\fp_new:N \l_@@_tdraw_y_fp
-\fp_new:N \l_@@_tdraw_s_fp
-% The longest side is the base, so the figure is never higher than wide.
+\clist_map_inline:nn { a , b , c , x , y , s }
+  { \fp_new:c { l_@@_tdraw_ #1 _fp } }
 \cs_new_protected:Npn \fasttrig_triangle_draw:
+  {
+    \@@_view_keys:n { sides , angles , altitudes , circumcircle }
+    \tl_if_empty:eTF { \tc_object_item:n { _a } }
+      { \@@_view_none:n { trig-no-triangle } } { \@@_tdraw: }
+  }
+\cs_new_protected:Npn \@@_tdraw:
   {
     \clist_map_inline:nn { a , b , c }
       {
-        \fp_set:cn { l_@@_tdraw_ ##1 _fp } { \tc_object_item:n {##1} }
+        \fp_set:cn { l_@@_tdraw_ ##1 _fp }
+          { \tc_x_fp:e { \tc_object_item:n { _##1 } } }
       }
     \fp_compare:nNnTF
       { max( \l_@@_tdraw_a_fp , \l_@@_tdraw_b_fp ) } > \l_@@_tdraw_c_fp
       {
         \fp_compare:nNnTF \l_@@_tdraw_a_fp < \l_@@_tdraw_b_fp
-          {
-            \@@_tdraw:nnnNNN { C } { A } { B }
-              \l_@@_tdraw_b_fp \l_@@_tdraw_a_fp \l_@@_tdraw_c_fp
-          }
-          {
-            \@@_tdraw:nnnNNN { B } { C } { A }
-              \l_@@_tdraw_a_fp \l_@@_tdraw_c_fp \l_@@_tdraw_b_fp
-          }
+          { \@@_tdraw:nnn { c } { a } { b } }
+          { \@@_tdraw:nnn { b } { c } { a } }
       }
+      { \@@_tdraw:nnn { a } { b } { c } }
+  }
+%    \end{macrocode}
+%
+% The corners |#1|, |#2| at the bottom and |#3| on top; the sides have
+% the letters of the corners across from them.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_tdraw:nnn #1#2#3
+  {
+    \use:e
       {
-        \@@_tdraw:nnnNNN { A } { B } { C }
-          \l_@@_tdraw_c_fp \l_@@_tdraw_b_fp \l_@@_tdraw_a_fp
+        \exp_not:N \@@_tdraw:nnnNNN {#1} {#2} {#3}
+          \exp_not:c { l_@@_tdraw_ #3 _fp } \exp_not:c { l_@@_tdraw_ #2 _fp }
+          \exp_not:c { l_@@_tdraw_ #1 _fp }
       }
   }
-% Vertices |#1|, |#2| on the base and |#3| above it; then the lengths of
-% the base, of the side |#1#3| and of the side |#2#3|.
 \cs_new_protected:Npn \@@_tdraw:nnnNNN #1#2#3#4#5#6
   {
     \fp_set:Nn \l_@@_tdraw_x_fp { ( #5^2 + #4^2 - #6^2 ) / ( 2 * #4 ) }
-    \fp_set:Nn \l_@@_tdraw_y_fp { sqrt( #5^2 - \l_@@_tdraw_x_fp^2 ) }
-    \tc_draw_begin:e
-      {
-        \fp_eval:n { -0.15 * #4 } , \fp_eval:n { 1.15 * #4 } ,
-        \fp_eval:n { -0.15 * #4 } ,
-        \fp_eval:n { \l_@@_tdraw_y_fp + 0.13 * #4 }
-      }
+    \fp_set:Nn \l_@@_tdraw_y_fp
+      { sqrt( max( 0 , #5^2 - \l_@@_tdraw_x_fp^2 ) ) }
+    \@@_tdraw_window:N #4
+    \tc_chart_extra:nT { circumcircle } { \@@_tdraw_circle:N #4 }
     \fp_compare:nNnT { abs( #5^2 + #6^2 - #4^2 ) } < { 1e-6 * #4^2 }
       { \@@_tdraw_right:NNN #4 #5 #6 }
+    \tc_chart_extra:nT { altitudes } { \@@_tdraw_altitudes:NNN #4 #5 #6 }
     \tc_draw_polygon:ne { line }
       { (0,0) ; ( \fp_use:N #4 , 0 ) ; ( \@@_tdraw_apex:n { 1 } ) }
-    \tc_draw_point:nnn { point } { (0,0) } { }
-    \tc_draw_point:nen { point } { ( \fp_use:N #4 , 0 ) } { }
-    \tc_draw_point:nen { point } { ( \@@_tdraw_apex:n { 1 } ) } { }
-    \tc_draw_label:nenn { label }
+    \@@_tdraw_corners:nnnN {#1} {#2} {#3} #4
+    \tc_chart_usual:nT { sides }
+      { \bool_if:NT \l_@@_view_text_bool
+        { \@@_tdraw_sides:nnnN {#1} {#2} {#3} #4 } }
+    \tc_chart_extra:nT { angles } { \@@_tdraw_angles:nnnN {#1} {#2} {#3} #4 }
+    \tc_draw_end:
+  }
+%    \end{macrocode}
+%
+% The window has a little room on each side, and room for the circle when
+% it is drawn.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_tdraw_window:N #1
+  {
+    \fp_set:Nn \l_@@_tdraw_s_fp { \l_@@_tdraw_y_fp + 0.13 * #1 }
+    \tl_set:Nn \l_@@_view_y_tl { -0.15 }
+    \tl_set:Nn \l_@@_view_x_tl { -0.15 }
+    \tc_chart_extra:nT { circumcircle }
+      {
+        \fp_set:Nn \l_@@_tdraw_s_fp
+          { max( \l_@@_tdraw_s_fp , \@@_tdraw_mid:N #1 +
+            \@@_tdraw_radius:N #1 ) }
+        \tl_set:Ne \l_@@_view_y_tl
+          {
+            \fp_eval:n
+              { ( \@@_tdraw_mid:N #1 - \@@_tdraw_radius:N #1 ) / #1 - 0.05 }
+          }
+        \tl_set:Ne \l_@@_view_x_tl
+          { \fp_eval:n { min( -0.15 , 0.45 - \@@_tdraw_radius:N #1 / #1 ) } }
+      }
+    \tc_draw_begin:e
+      {
+        \fp_eval:n { \l_@@_view_x_tl * #1 } ,
+        \fp_eval:n { ( 1 - ( \l_@@_view_x_tl ) ) * #1 } ,
+        \fp_eval:n { min( -0.15 , \l_@@_view_y_tl ) * #1 } ,
+        \fp_use:N \l_@@_tdraw_s_fp
+      }
+  }
+%    \end{macrocode}
+%
+% The centre of the circle over the middle of the bottom, and its radius.
+%    \begin{macrocode}
+\cs_new:Npn \@@_tdraw_mid:N #1
+  {
+    ( \l_@@_tdraw_x_fp^2 + \l_@@_tdraw_y_fp^2 - #1 * \l_@@_tdraw_x_fp )
+    / ( 2 * \l_@@_tdraw_y_fp )
+  }
+\cs_new:Npn \@@_tdraw_radius:N #1
+  { sqrt( ( #1 / 2 )^2 + ( \@@_tdraw_mid:N #1 )^2 ) }
+\cs_new_protected:Npn \@@_tdraw_circle:N #1
+  {
+    \tc_draw_circle:nee { curve }
+      {
+        ( \fp_eval:n { #1 / 2 } ,
+          \fp_eval:n { round( \@@_tdraw_mid:N #1 , 6 ) } )
+      }
+      { \fp_eval:n { round( \@@_tdraw_radius:N #1 , 6 ) } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Corners}
+% |labels| gives the names of |A|, |B|, |C| in this order.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_tdraw_corners:nnnN #1#2#3#4
+  {
+    \@@_tdraw_corner:neen {#1} { ( 0 , 0 ) }
       { ( \fp_eval:n { -0.02 * #4 } , \fp_eval:n { -0.01 * #4 } ) }
-      { below~left } { $#1$ }
-    \tc_draw_label:nenn { label }
+      { below~left }
+    \@@_tdraw_corner:neen {#2} { ( \fp_use:N #4 , 0 ) }
       { ( \fp_eval:n { 1.02 * #4 } , \fp_eval:n { -0.01 * #4 } ) }
-      { below~right } { $#2$ }
-    \tc_draw_label:nenn { label }
+      { below~right }
+    \@@_tdraw_corner:neen {#3} { ( \@@_tdraw_apex:n { 1 } ) }
       {
         ( \fp_use:N \l_@@_tdraw_x_fp ,
           \fp_eval:n { \l_@@_tdraw_y_fp + 0.03 * #4 } )
       }
-      { above } { $#3$ }
-    \@@_tdraw_length:ene { \fp_eval:n { #4 / 2 } , 0 }
-      { below } { \fp_use:N #4 }
-    \@@_tdraw_length:ene { \@@_tdraw_apex:n { 0.5 } }
-      { above~left } { \fp_use:N #5 }
-    \@@_tdraw_length:ene
+      { above }
+  }
+\cs_new_protected:Npn \@@_tdraw_corner:nnnn #1#2#3#4
+  {
+    \tc_draw_point:nnn { point } {#2} { }
+    \bool_if:NT \l_@@_view_text_bool
+      { \@@_view_text:nne {#3} {#4} { $ \@@_tdraw_name:n {#1} $ } }
+  }
+\cs_generate_variant:Nn \@@_tdraw_corner:nnnn { nee }
+\cs_new:Npn \@@_tdraw_name:n #1
+  {
+    \seq_if_empty:NTF \l_@@_view_name_seq { \str_uppercase:n {#1} }
+      { \seq_item:Nn \l_@@_view_name_seq { \@@_ta_place:n {#1} } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Sides and angles}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_tdraw_sides:nnnN #1#2#3#4
+  {
+    \@@_tdraw_length:nen {#3} { \fp_eval:n { #4 / 2 } , 0 } { below }
+    \@@_tdraw_length:nen {#2} { \@@_tdraw_apex:n { 0.5 } } { above~left }
+    \@@_tdraw_length:nen {#1}
       {
         \fp_eval:n { ( #4 + \l_@@_tdraw_x_fp ) / 2 } ,
         \fp_eval:n { \l_@@_tdraw_y_fp / 2 }
       }
-      { above~right } { \fp_use:N #6 }
-    \tc_draw_end:
+      { above~right }
   }
 \cs_new_protected:Npn \@@_tdraw_length:nnn #1#2#3
-  { \tc_draw_label:nnnn { label } { (#1) } {#2} { $#3$ } }
-\cs_generate_variant:Nn \@@_tdraw_length:nnn { ene }
+  {
+    \@@_view_value:eN { \tc_object_item:n { _#1 } } \l_@@_view_x_tl
+    \@@_view_text:nne { (#2) } {#3} { $ \exp_not:V \l_@@_view_x_tl $ }
+  }
+\cs_generate_variant:Nn \@@_tdraw_length:nnn { ne }
+%    \end{macrocode}
+%
+% The angles in degrees near their corners, on a small arc.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_tdraw_angles:nnnN #1#2#3#4
+  {
+    \fp_set:Nn \l_@@_tdraw_s_fp { atand( \l_@@_tdraw_y_fp , \l_@@_tdraw_x_fp ) }
+    \@@_tdraw_angle:neeeN {#1} { 0 , 0 } { 0 } { \fp_use:N \l_@@_tdraw_s_fp } #4
+    \@@_tdraw_angle:neeeN {#2} { \fp_use:N #4 , 0 }
+      { \fp_eval:n { 180 - \@@_ta_degrees:n {#2} } } { 180 } #4
+    \@@_tdraw_angle:neeeN {#3} { \@@_tdraw_apex:n { 1 } }
+      { \fp_eval:n { 180 + \l_@@_tdraw_s_fp } }
+      { \fp_eval:n { 360 - \@@_ta_degrees:n {#2} } } #4
+  }
+\cs_new:Npn \@@_ta_degrees:n #1
+  { \tc_x_fp:e { \tc_object_item:n { _turn_#1 } } }
+\cs_new_protected:Npn \@@_tdraw_angle:nnnnN #1#2#3#4#5
+  {
+    \fp_compare:nNnF { abs( #4 - (#3) - 90 ) } < { 1e-6 }
+      {
+        \tc_draw_arc:neeee { curve } { (#2) } { \fp_eval:n { 0.09 * #5 } }
+          {#3} {#4}
+      }
+    \@@_view_value:eN { \tc_object_item:n { _turn_#1 } } \l_@@_view_x_tl
+    \tl_put_right:Nn \l_@@_view_x_tl { \sp \circ }
+    \@@_view_text:ene
+      {
+        ( \fp_eval:n
+            { \clist_item:nn {#2} { 1 } + 0.17 * #5 * cosd( ( #3 + #4 ) / 2 ) }
+              ,
+          \fp_eval:n
+            { \clist_item:nn {#2} { 2 } + 0.17 * #5 * sind( ( #3 + #4 )
+              / 2 ) } )
+      }
+      { anchor=center } { $ \exp_not:V \l_@@_view_x_tl $ }
+  }
+\cs_generate_variant:Nn \@@_tdraw_angle:nnnnN { neee }
+%    \end{macrocode}
+%
+% The altitudes from the three corners to the lines of the sides.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_tdraw_altitudes:NNN #1#2#3
+  {
+    \tc_draw_segment:nee { plot.asymptote } { ( \@@_tdraw_apex:n { 1 } ) }
+      { ( \fp_use:N \l_@@_tdraw_x_fp , 0 ) }
+    \tc_draw_segment:nne { plot.asymptote } { (0,0) }
+      {
+        ( \fp_eval:n { #1 * \l_@@_tdraw_y_fp^2 / #3^2 } ,
+          \fp_eval:n
+            { #1 * \l_@@_tdraw_y_fp * ( #1 - \l_@@_tdraw_x_fp ) / #3^2 } )
+      }
+    \tc_draw_segment:nee { plot.asymptote } { ( \fp_use:N #1 , 0 ) }
+      {
+        ( \fp_eval:n { #1 * \l_@@_tdraw_x_fp^2 / #2^2 } ,
+          \fp_eval:n { #1 * \l_@@_tdraw_x_fp * \l_@@_tdraw_y_fp / #2^2 } )
+      }
+  }
+%    \end{macrocode}
+%
+% A point on the way from the bottom left corner to the top.
+%    \begin{macrocode}
 \cs_new:Npn \@@_tdraw_apex:n #1
   {
     \fp_eval:n { #1 * \l_@@_tdraw_x_fp } ,
     \fp_eval:n { #1 * \l_@@_tdraw_y_fp }
   }
-% Square corner at the apex: steps |#1| and |#2| along both sides.
+%    \end{macrocode}
+%
+% \subsection{The right angle}
+% The longest side is at the bottom, so the right angle is always on top.
+%    \begin{macrocode}
 \cs_new:Npn \@@_tdraw_step:nnNNN #1#2#3#4#5
   {
     ( \fp_eval:n

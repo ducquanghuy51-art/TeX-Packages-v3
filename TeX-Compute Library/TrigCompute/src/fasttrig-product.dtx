@@ -1,0 +1,326 @@
+% \iffalse meta-comment
+% Part of fasttrig. Typeset through fasttrig.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Products, one wave and expanded forms}
+%
+% Sums become products, two functions of the same angle become one, and
+% functions of multiple angles become powers.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Products, one wave and expanded forms}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fasttrig>
+\seq_new:N \l_@@_pr_seq
+\tl_new:N \l_@@_pr_in_tl
+\tl_new:N \l_@@_pr_rest_tl
+\cs_new_protected:Npn \@@_tr_product:
+  {
+    \@@_tr_split:VNN \l_@@_tr_tree_tl \l_@@_tr_num_tl \l_@@_tr_den_tl
+    \@@_product:NN \l_@@_tr_num_tl \l_@@_ha_a_tl
+    \tl_set_eq:NN \l_@@_pr_rest_tl \l_@@_ha_a_tl
+    \@@_product:NN \l_@@_tr_den_tl \l_@@_ha_b_tl
+    \bool_lazy_or:nnF
+      { \tl_if_empty_p:N \l_@@_pr_rest_tl }
+      { \tl_if_empty_p:N \l_@@_ha_b_tl }
+      {
+        \tl_set:Ne \l_@@_tr_out_tl
+          {
+            \tc_x_div:nn { \exp_not:V \l_@@_pr_rest_tl }
+              { \exp_not:V \l_@@_ha_b_tl }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% One term is a product already. Two terms, or three with the middle one
+% half way between the others.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_product:NN #1#2
+  {
+    \seq_set_split:NnV \l_@@_pr_seq { } #1
+    \seq_sort:Nn \l_@@_pr_seq
+      {
+        \fp_compare:nNnTF { \@@_pr_size:nnn ##1 } > { \@@_pr_size:nnn ##2 }
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+    \tl_clear:N \l_@@_ha_tl
+    \int_case:nn { \seq_count:N \l_@@_pr_seq }
+      {
+        { 0 } { \tl_set:Nn \l_@@_ha_tl { {n}{0}{1} } }
+        { 1 } { \@@_sum_tree:NN #1 \l_@@_ha_tl }
+        { 2 }
+          {
+            \use:e
+              {
+                \exp_not:N \@@_pr_two:nnnnnn
+                  \seq_item:Nn \l_@@_pr_seq { 2 } \seq_item:Nn \l_@@_pr_seq
+                    { 1 }
+              }
+          }
+        { 3 } { \@@_pr_three: }
+      }
+    \tl_set_eq:NN #2 \l_@@_ha_tl
+  }
+\cs_new:Npn \@@_pr_size:nnn #1#2#3 { \@@_try_at:nn {#2} { 1 } }
+%    \end{macrocode}
+%
+% $a\,f(u)+b\,g(v)$ with $a=\pm b$. A number is a cosine of zero; a cosine
+% next to a sine is the sine of $\pi/2-v$.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_pr_two:nnnnnn #1#2#3#4#5#6
+  {
+    \str_if_eq:nnTF {#1} {#4} { \@@_pr_same:nnnnn {#1} {#2} {#5} {#3} {#6} }
+      {
+        \str_if_eq:nnTF {#1} { c }
+          {
+            \@@_pr_same:nennn { s }
+              { \tc_x_sub:nn { \@@_pi:nn { 1 } { 2 } } {#2} } {#5} {#3} {#6}
+          }
+          {
+            \@@_if_zero:nTF {#5}
+              {
+                \@@_pr_same:nnenn { s } {#2} { \@@_pi:nn { 1 } { 2 } } {#3} {#6}
+              }
+              {
+                \@@_pr_same:nnenn { s } {#2}
+                  { \tc_x_sub:nn { \@@_pi:nn { 1 } { 2 } } {#5} } {#3} {#6}
+              }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% For a number next to a function the angle that fits is wanted, as in
+% $1+2\cos u=2(\cos u+\cos(\pi/3))$.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_pr_same:nnnnn #1#2#3#4#5
+  {
+    \str_if_eq:eeTF { \tc_x_abs:n {#4} } { \tc_x_abs:n {#5} }
+      { \@@_pr_equal:nnnnn {#1} {#2} {#3} {#4} {#5} }
+      {
+        \bool_lazy_and:nnT { \@@_if_zero_p:n {#3} }
+          { \str_if_eq_p:nn {#1} { c } }
+          { \@@_pr_number:nnn {#2} {#4} {#5} }
+      }
+  }
+\exp_args_generate:n { neenn , nnenn , nennn }
+\cs_generate_variant:Nn \@@_pr_same:nnnnn { nennn , nnenn }
+\cs_new_protected:Npn \@@_pr_number:nnn #1#2#3
+  {
+    \tl_set:Ne \l_@@_pr_in_tl { \tc_x_div:nn {#3} {#2} }
+    \tl_set:Ne \l_@@_split_tl { \tc_x_fp:V \l_@@_pr_in_tl }
+    \fp_compare:nNnT { abs( \l_@@_split_tl ) } < { 1 }
+      {
+        \@@_fraction:nn { acos( \l_@@_split_tl ) / pi } { 12 }
+        \bool_if:NT \l_@@_kn_bool
+          {
+            \@@_pr_equal:neenn { c } {#1}
+              { \tc_x_mul:nn { \@@_kn_tree: } { {k}{pi}{ } } } {#2} {#2}
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_pr_equal:nnnnn #1#2#3#4#5
+  {
+    \tl_set:Ne \l_@@_pr_in_tl
+      { \tc_x_mul:nn { {n}{1}{2} } { \tc_x_add:nn {#2} {#3} } }
+    \tl_set:Ne \l_@@_split_tl
+      { \tc_x_mul:nn { {n}{1}{2} } { \tc_x_sub:nn {#2} {#3} } }
+    \str_if_eq:nnTF {#4} {#5}
+      {
+        \str_if_eq:nnTF {#1} { s }
+          { \@@_pr_put:nnnn { sin } { cos } { 2 } {#4} }
+          { \@@_pr_put:nnnn { cos } { cos } { 2 } {#4} }
+      }
+      {
+        \str_if_eq:nnTF {#1} { s }
+          { \@@_pr_put:nnnn { cos } { sin } { 2 } {#4} }
+          { \@@_pr_put:nnnn { sin } { sin } { -2 } {#4} }
+      }
+  }
+\cs_generate_variant:Nn \@@_pr_equal:nnnnn { neenn }
+\cs_new_protected:Npn \@@_pr_put:nnnn #1#2#3#4
+  {
+    \tl_set:Ne \l_@@_ha_tl
+      {
+        \tc_x_mul:nn { \tc_x_mul:nn { {n}{#3}{1} } {#4} }
+          {
+            \tc_x_mul:nn { \tc_tree_fn:nV {#1} \l_@@_pr_in_tl }
+              { \tc_tree_fn:nV {#2} \l_@@_split_tl }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% $af(u-d)+bf(u)+af(u+d)=f(u)(2a\cos d+b)$.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_pr_three:
+  {
+    \use:e
+      {
+        \exp_not:N \@@_pr_three:nnnnnnnnn
+          \seq_item:Nn \l_@@_pr_seq { 1 } \seq_item:Nn \l_@@_pr_seq { 2 }
+          \seq_item:Nn \l_@@_pr_seq { 3 }
+      }
+  }
+\cs_new_protected:Npn \@@_pr_three:nnnnnnnnn #1#2#3#4#5#6#7#8#9
+  {
+    \bool_lazy_all:nT
+      {
+        { \str_if_eq_p:nn { #1 #4 } { #4 #7 } }
+        { \str_if_eq_p:nn {#3} {#9} }
+        {
+          \str_if_eq_p:ee { \tc_x_add:nn {#2} {#8} }
+            { \tc_x_mul:nn { {n}{2}{1} } {#5} }
+        }
+      }
+      {
+        \tl_set:Ne \l_@@_ha_tl
+          {
+            \tc_x_mul:nn
+              {
+                \tc_tree_fn:nn
+                  { \str_if_eq:nnTF {#1} { s } { sin } { cos } } {#5}
+              }
+              {
+                \tc_x_add:nn
+                  {
+                    \tc_x_mul:nn { \tc_x_mul:nn { {n}{2}{1} } {#3} }
+                      { \tc_tree_fn:ne { cos } { \tc_x_sub:nn {#5} {#2} } }
+                  }
+                  {#6}
+              }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{One wave}
+% $a\sin u+b\cos u=\sqrt{a^2+b^2}\,\sin(u+\varphi)$, or a cosine if
+% |target| says so.
+%    \begin{macrocode}
+\tl_new:N \l_@@_wv_a_tl
+\tl_new:N \l_@@_wv_b_tl
+\tl_new:N \l_@@_wv_c_tl
+\tl_new:N \l_@@_wv_u_tl
+\tl_new:N \l_@@_wv_amp_tl
+\tl_new:N \l_@@_wv_phase_tl
+\bool_new:N \l_@@_wv_bool
+\cs_new_protected:Npn \@@_wave_parts:N #1
+  {
+    \clist_map_inline:nn { a , b , c }
+      { \tl_set:cn { l_@@_wv_##1_tl } { {n}{0}{1} } }
+    \tl_clear:N \l_@@_wv_u_tl
+    \bool_set_true:N \l_@@_wv_bool
+    \tl_map_inline:Nn #1 { \@@_wave_part:nnn ##1 }
+    \tl_if_empty:NT \l_@@_wv_u_tl { \bool_set_false:N \l_@@_wv_bool }
+    \bool_if:NT \l_@@_wv_bool { \@@_wave_amplitude: }
+  }
+\cs_new_protected:Npn \@@_wave_part:nnn #1#2#3
+  {
+    \@@_if_number:nF {#3} { \bool_set_false:N \l_@@_wv_bool }
+    \@@_if_zero:nTF {#2} { \tl_set:Nn \l_@@_wv_c_tl {#3} }
+      {
+        \tl_if_empty:NT \l_@@_wv_u_tl { \tl_set:Nn \l_@@_wv_u_tl {#2} }
+        \str_if_eq:VnF \l_@@_wv_u_tl {#2} { \bool_set_false:N \l_@@_wv_bool }
+        \str_if_eq:nnTF {#1} { s }
+          { \tl_set:Nn \l_@@_wv_a_tl {#3} } { \tl_set:Nn \l_@@_wv_b_tl {#3} }
+      }
+  }
+\cs_new:Npn \@@_squared:N #1 { \tc_tree_pow:Vn #1 { {n}{2}{1} } }
+\cs_generate_variant:Nn \tc_tree_pow:nn { Vn }
+\cs_new_protected:Npn \@@_wave_amplitude:
+  {
+    \tl_set:Ne \l_@@_wv_amp_tl
+      {
+        \tc_tree_fn:ne { sqrt }
+          { \tc_x_add:nn { \@@_squared:N \l_@@_wv_a_tl }
+            { \@@_squared:N \l_@@_wv_b_tl } }
+      }
+    \@@_if_known:VF \l_@@_wv_amp_tl
+      { \@@_known:nN { \tc_x_fp:V \l_@@_wv_amp_tl } \l_@@_wv_amp_tl }
+    \fp_set:Nn \l_@@_arc_fp
+      { atan( \tc_x_fp:V \l_@@_wv_b_tl , \tc_x_fp:V \l_@@_wv_a_tl ) }
+    \@@_wave_angle:N \l_@@_wv_phase_tl
+  }
+\prg_new_conditional:Npnn \@@_if_known:n #1 { F }
+  {
+    \str_if_eq:eeTF { \tl_head:n {#1} } { x }
+      { \prg_return_false: } { \prg_return_true: }
+  }
+\prg_generate_conditional_variant:Nnn \@@_if_known:n { V } { F }
+%    \end{macrocode}
+%
+% The phase in |\l_@@_arc_fp| as a part of $\pi$, or with |arctan|.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_wave_angle:N #1
+  {
+    \@@_fraction:nn { \l_@@_arc_fp / pi } { 360 }
+    \bool_if:NTF \l_@@_kn_bool
+      { \tl_set:Ne #1 { \tc_x_mul:nn { \@@_kn_tree: } { {k}{pi}{ } } } }
+      {
+        \tl_set:Ne \l_@@_arc_tl
+          { \tc_x_div:nn { \exp_not:V \l_@@_wv_b_tl }
+            { \exp_not:V \l_@@_wv_a_tl } }
+        \tl_set:Ne #1
+          {
+            \fp_compare:nNnTF { cos( \l_@@_arc_fp ) } < { 0 }
+              {
+                \fp_compare:nNnTF \l_@@_arc_fp > { 0 }
+                  { \tc_x_add:nn } { \tc_x_sub:nn }
+                  { \@@_arc_tan: } { {k}{pi}{ } }
+              }
+              { \@@_arc_tan: }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_tr_wave:
+  {
+    \@@_sum:VN \l_@@_tr_tree_tl \l_@@_tr_num_tl
+    \@@_wave_parts:N \l_@@_tr_num_tl
+    \bool_if:NT \l_@@_wv_bool
+      {
+        \str_if_eq:eeT { \tc_object_item:n { target } } { cos }
+          {
+            \fp_set:Nn \l_@@_arc_fp
+              { atan( -1 * \tc_x_fp:V \l_@@_wv_a_tl , \tc_x_fp:V
+                \l_@@_wv_b_tl ) }
+            \tl_set_eq:NN \l_@@_split_tl \l_@@_wv_a_tl
+            \tl_set_eq:NN \l_@@_wv_a_tl \l_@@_wv_b_tl
+            \tl_set:Ne \l_@@_wv_b_tl
+              { \exp_args:NV \tc_tree_neg:n \l_@@_split_tl }
+            \@@_wave_angle:N \l_@@_wv_phase_tl
+          }
+        \tl_set:Ne \l_@@_tr_out_tl { \@@_wave_tree: }
+      }
+  }
+\cs_new:Npn \@@_wave_tree:
+  {
+    \tc_x_add:nn
+      {
+        \tc_x_mul:nn { \exp_not:V \l_@@_wv_amp_tl }
+          {
+            {f}
+            {
+              \str_if_eq:eeTF { \tc_object_item:n { target } } { cos }
+                { cos } { sin }
+            }
+            {
+              \tc_x_add:nn { \exp_not:V \l_@@_wv_u_tl }
+                { \exp_not:V \l_@@_wv_phase_tl }
+            }
+          }
+      }
+      { \exp_not:V \l_@@_wv_c_tl }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

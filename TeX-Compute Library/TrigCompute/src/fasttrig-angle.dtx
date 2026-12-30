@@ -4,244 +4,377 @@
 %
 % \begin{documentation}
 %
-% \section{Angle: trigonometric angles and special values}
+% \section{Solving an Angle}
 %
-% An |Angle| converts between degrees and multiples of $\pi$, returning
-% exact surd expressions for standard angles on the unit circle.
-%
-% \begin{function}{\fasttrig_angle_define:}
-%   \begin{syntax}
-%     \cs{fasttrig_angle_define:}
-%   \end{syntax}
-%   Stores |angle|, |unit|, and optional |op|. Not expandable.
-% \end{function}
-%
-% \begin{function}{\fasttrig_angle_solve:}
-%   \begin{syntax}
-%     \cs{fasttrig_angle_solve:}
-%   \end{syntax}
-%   Computes |rad|, |deg|, |sin|, |cos|, |tan|, |cot|, and |quadrant|.
-%   Not expandable.
-% \end{function}
+% One angle, a list of angles, or the angles with a known ratio. Every result
+% has one item for each angle.
 %
 % \end{documentation}
 %
 % \begin{implementation}
 %
-% \section{Angle}
+% \section{Solving an Angle}
 %
 %    \begin{macrocode}
 %<*code>
 %<@@=fasttrig>
-\tl_new:N \l_@@_ag_ang_tl
-\tl_new:N \l_@@_ag_unit_tl
-\tl_new:N \l_@@_ag_pm_tl
-\tl_new:N \l_@@_ag_norm_tl
-\tl_new:N \l_@@_ag_nkey_tl
-\tl_new:N \l_@@_ag_deg_tl
-\tl_new:N \l_@@_ag_zero_tl
-\tl_new:N \l_@@_ag_two_tl
-\tl_new:N \l_@@_ag_hr_tl
-\tl_new:N \l_@@_ag_num_tl
-\tl_new:N \l_@@_ag_den_tl
-\tl_new:N \l_@@_ag_sin_tl
-\tl_new:N \l_@@_ag_cos_tl
-\tl_new:N \l_@@_ag_tan_tl
-\tl_new:N \l_@@_ag_cot_tl
-\seq_new:N \l_@@_ag_mt_seq
-\int_new:N \l_@@_ag_q_int
-\bool_new:N \l_@@_ag_ok_bool
-\regex_const:Nn \c_@@_ag_pi_regex
-  { \A ( [+\-]? \d* ) pi (?: / ( \d+ ) )? \Z }
-\cs_new:Npn \@@_ag_rat_key:nn #1#2
-  { \int_compare:nNnTF {#2} = { 1 } {#1} { #1 / #2 } }
-\cs_new:Npn \@@_ag_rat_fp:nn #1#2 { ( #1 ) / ( #2 ) }
-\cs_new_protected:Npn \@@_ag_parse_pi:
-  {
-    \tl_clear:N \l_@@_ag_pm_tl
-    \tl_set:Ne \l_@@_ag_ang_tl
-      { \exp_args:NV \str_lowercase:n \l_@@_ag_ang_tl }
-    \regex_replace_all:nnN { \s+ } { } \l_@@_ag_ang_tl
-    \str_case:VnF \l_@@_ag_ang_tl
-      {
-        { 0 } { \tl_set:Nn \l_@@_ag_pm_tl { { 0 } { 1 } } }
-        { 0pi } { \tl_set:Nn \l_@@_ag_pm_tl { { 0 } { 1 } } }
-      }
-      {
-        \regex_extract_once:NVNTF \c_@@_ag_pi_regex
-          \l_@@_ag_ang_tl \l_@@_ag_mt_seq
-          {
-            \tl_set:Ne \l_@@_ag_num_tl
-              { \seq_item:Nn \l_@@_ag_mt_seq { 2 } }
-            \tl_set:Ne \l_@@_ag_den_tl
-              { \seq_item:Nn \l_@@_ag_mt_seq { 3 } }
-            \str_case:Vn \l_@@_ag_num_tl
-              {
-                { } { \tl_set:Nn \l_@@_ag_num_tl { 1 } }
-                { + } { \tl_set:Nn \l_@@_ag_num_tl { 1 } }
-                { - } { \tl_set:Nn \l_@@_ag_num_tl { -1 } }
-              }
-            \tl_if_blank:VT \l_@@_ag_den_tl
-              { \tl_set:Nn \l_@@_ag_den_tl { 1 } }
-            \tl_set:Ne \l_@@_ag_pm_tl
-              { \tc_rat_norm:ee { \l_@@_ag_num_tl } { \l_@@_ag_den_tl } }
-          }
-          {
-            \bool_set_false:N \l_@@_ag_ok_bool
-            \tc_object_fail:nnn { bad-input } { } { angle }
-          }
-      }
-  }
-\cs_new_protected:Npn \@@_ag_set_vals:nnnn #1#2#3#4
-  {
-    \tl_set:Nn \l_@@_ag_sin_tl {#1}
-    \tl_set:Nn \l_@@_ag_cos_tl {#2}
-    \tl_set:Nn \l_@@_ag_tan_tl {#3}
-    \tl_set:Nn \l_@@_ag_cot_tl {#4}
-  }
-\cs_new_protected:Npn \@@_ag_lookup:
-  {
-    \str_case:VnF \l_@@_ag_nkey_tl
-      {
-        { 0 } { \@@_ag_set_vals:nnnn { 0 } { 1 } { 0 } { undefined } }
-        { 1/6 } { \@@_ag_set_vals:nnnn
-                  { 1/2 } { sqrt(3)/2 } { sqrt(3)/3 } { sqrt(3) } }
-        { 1/4 } { \@@_ag_set_vals:nnnn
-                  { sqrt(2)/2 } { sqrt(2)/2 } { 1 } { 1 } }
-        { 1/3 } { \@@_ag_set_vals:nnnn
-                  { sqrt(3)/2 } { 1/2 } { sqrt(3) } { sqrt(3)/3 } }
-        { 1/2 } { \@@_ag_set_vals:nnnn { 1 } { 0 } { undefined } { 0 } }
-        { 2/3 } { \@@_ag_set_vals:nnnn
-                  { sqrt(3)/2 } { -1/2 } { -sqrt(3) } { -sqrt(3)/3 } }
-        { 3/4 } { \@@_ag_set_vals:nnnn
-                  { sqrt(2)/2 } { -sqrt(2)/2 } { -1 } { -1 } }
-        { 5/6 } { \@@_ag_set_vals:nnnn
-                  { 1/2 } { -sqrt(3)/2 } { -sqrt(3)/3 } { -sqrt(3) } }
-        { 1 } { \@@_ag_set_vals:nnnn { 0 } { -1 } { 0 } { undefined } }
-        { 7/6 } { \@@_ag_set_vals:nnnn
-                  { -1/2 } { -sqrt(3)/2 } { sqrt(3)/3 } { sqrt(3) } }
-        { 5/4 } { \@@_ag_set_vals:nnnn
-                  { -sqrt(2)/2 } { -sqrt(2)/2 } { 1 } { 1 } }
-        { 4/3 } { \@@_ag_set_vals:nnnn
-                  { -sqrt(3)/2 } { -1/2 } { sqrt(3) } { sqrt(3)/3 } }
-        { 3/2 } { \@@_ag_set_vals:nnnn { -1 } { 0 } { undefined } { 0 } }
-        { 5/3 } { \@@_ag_set_vals:nnnn
-                  { -sqrt(3)/2 } { 1/2 } { -sqrt(3) } { -sqrt(3)/3 } }
-        { 7/4 } { \@@_ag_set_vals:nnnn
-                  { -sqrt(2)/2 } { sqrt(2)/2 } { -1 } { -1 } }
-        { 11/6 } { \@@_ag_set_vals:nnnn
-                   { -1/2 } { sqrt(3)/2 } { -sqrt(3)/3 } { -sqrt(3) } }
-      }
-      {
-        \tl_set:Ne \l_@@_ag_sin_tl
-          { \fp_eval:n
-            { round ( sind ( \exp_after:wN \@@_ag_rat_fp:nn
-              \l_@@_ag_deg_tl ) , 6 ) } }
-        \tl_set:Ne \l_@@_ag_cos_tl
-          { \fp_eval:n
-            { round ( cosd ( \exp_after:wN \@@_ag_rat_fp:nn
-              \l_@@_ag_deg_tl ) , 6 ) } }
-        \tl_set:Ne \l_@@_ag_tan_tl
-          { \fp_eval:n
-            { round ( tand ( \exp_after:wN \@@_ag_rat_fp:nn
-              \l_@@_ag_deg_tl ) , 6 ) } }
-        \tl_set:Ne \l_@@_ag_cot_tl
-          { \fp_eval:n
-            { round ( cotd ( \exp_after:wN \@@_ag_rat_fp:nn
-              \l_@@_ag_deg_tl ) , 6 ) } }
-      }
-  }
-\cs_new_protected:Npn \fasttrig_angle_define:
-  {
-    \tc_key_get:nN { angle } \l_@@_ag_ang_tl
-    \tc_object_put:nV { angle } \l_@@_ag_ang_tl
-    \tc_key_if_given:nT { unit }
-      {
-        \tc_key_get:nN { unit } \l_@@_ag_unit_tl
-        \tc_object_put:nV { unit } \l_@@_ag_unit_tl
-      }
-  }
+\seq_new:N \l_@@_ag_seq
+\bool_new:N \l_@@_ag_deg_bool
+\tl_new:N \l_@@_ag_name_tl
+\tl_new:N \l_@@_ag_value_tl
+\tl_new:N \l_@@_ag_quad_tl
+\int_new:N \l_@@_ag_int
+\cs_new_protected:Npn \fasttrig_angle_define: { \tc_object_copy: }
 \cs_new_protected:Npn \fasttrig_angle_solve:
   {
-    \tl_set:Nn \l_@@_ag_zero_tl { { 0 } { 1 } }
-    \tl_set:Nn \l_@@_ag_two_tl { { 2 } { 1 } }
-    \tl_set:Nn \l_@@_ag_hr_tl { { 180 } { 1 } }
-    \bool_set_true:N \l_@@_ag_ok_bool
-    \tl_set:Ne \l_@@_ag_ang_tl { \tc_object_item:n { angle } }
-    \tl_set:Ne \l_@@_ag_unit_tl { \tc_object_item:n { unit } }
-    \tl_if_blank:VT \l_@@_ag_unit_tl
-      { \tl_set:Nn \l_@@_ag_unit_tl { rad } }
-    \str_if_eq:VnTF \l_@@_ag_unit_tl { deg }
+    \@@_start:n { x }
+    \seq_clear:N \l_@@_ag_seq
+    \bool_set_eq:NN \l_@@_ag_deg_bool \l_@@_deg_bool
+    \bool_set_false:N \l_@@_deg_bool
+    \@@_ag_domain:
+    \@@_ag_quadrant:
+    \tc_x_put_none:n
       {
-        \exp_args:NnV \tc_value_read:nnNTF { rat } \l_@@_ag_ang_tl
-          \l_@@_ag_deg_tl
+        rad , deg , principal , sin , cos , tan , cot , quadrant ,
+        candidates , turns , dms , range , count , result , steps
+      }
+    \tc_object_if_ok:T
+      {
+        \@@_if_key:nTF { ratio-name } { \@@_ag_from_value: }
           {
-            \tl_set:Ne \l_@@_ag_pm_tl
-              { \tc_rat_div:VV \l_@@_ag_deg_tl \l_@@_ag_hr_tl }
-          }
-          {
-            \bool_set_false:N \l_@@_ag_ok_bool
-            \tc_object_fail:nnn { bad-input } { } { angle }
+            \@@_if_key:nTF { angles } { \@@_ag_read:n { angles } }
+              { \@@_ag_read:n { angle } }
           }
       }
-      {
-        \@@_ag_parse_pi:
-        \bool_if:NT \l_@@_ag_ok_bool
-          {
-            \tl_if_empty:NTF \l_@@_ag_pm_tl
-              {
-                \bool_set_false:N \l_@@_ag_ok_bool
-                \tc_object_fail:nnn { bad-input } { } { angle }
-              }
-              {
-                \tl_set:Ne \l_@@_ag_deg_tl
-                  { \tc_rat_mul:VV \l_@@_ag_pm_tl \l_@@_ag_hr_tl }
-              }
-          }
-      }
-    \bool_if:NT \l_@@_ag_ok_bool { \@@_ag_finish: }
+    \tc_object_if_ok:T { \@@_ag_put: }
   }
-\cs_new_protected:Npn \@@_ag_finish:
+%    \end{macrocode}
+%
+% An angle as a number of radians. A text with |pi| is in radians.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ag_number:nN #1#2
   {
-    \tl_set_eq:NN \l_@@_ag_norm_tl \l_@@_ag_pm_tl
-    \bool_while_do:nn
+    \@@_number:nN {#1} #2
+    \str_if_in:nnF {#1} { pi } { \@@_ag_scale:N #2 }
+  }
+\cs_new_protected:Npn \@@_ag_scale:N #1
+  {
+    \bool_if:NT \l_@@_ag_deg_bool
       {
-        \int_compare_p:n
-          { \tc_rat_cmp:VV \l_@@_ag_norm_tl \l_@@_ag_zero_tl < 0 }
+        \tl_set:Ne #1
+          { \tc_x_mul:nn { \exp_not:V #1 } { \@@_pi:nn { 1 } { 180 } } }
       }
+  }
+\cs_new_protected:Npn \@@_ag_domain:
+  {
+    \@@_domain:n { domain }
+    \tc_object_if_ok:F { \bool_set_false:N \l_@@_dom_bool }
+    \bool_if:NT \l_@@_dom_bool
       {
-        \tl_set:Ne \l_@@_ag_norm_tl
-          { \tc_rat_add:VV \l_@@_ag_norm_tl \l_@@_ag_two_tl }
+        \@@_raw:nN { domain } \l_@@_part_tl
+        \str_if_in:NnF \l_@@_part_tl { pi }
+          {
+            \@@_ag_scale:N \l_@@_lo_tl
+            \@@_ag_scale:N \l_@@_hi_tl
+            \fp_set:Nn \l_@@_lo_fp { \tc_x_fp:V \l_@@_lo_tl }
+            \fp_set:Nn \l_@@_hi_fp { \tc_x_fp:V \l_@@_hi_tl }
+          }
       }
-    \bool_while_do:nn
+  }
+\cs_new_protected:Npn \@@_ag_quadrant:
+  {
+    \tc_item_get:nN { quadrant } \l_@@_ag_quad_tl
+    \regex_match:nVF { \A [1-4]? \Z } \l_@@_ag_quad_tl
+      { \tc_object_bad:Vn \l_@@_ag_quad_tl { trig-quadrant } }
+  }
+\cs_new_protected:Npn \@@_ag_read:n #1
+  {
+    \@@_raw:nN {#1} \l_@@_part_tl
+    \regex_replace_all:nnN { [\{\}] } { } \l_@@_part_tl
+    \@@_split:VnN \l_@@_part_tl { , } \l_@@_end_seq
+    \seq_map_inline:Nn \l_@@_end_seq
       {
-        \int_compare_p:n
-          { \tc_rat_cmp:VV \l_@@_ag_norm_tl \l_@@_ag_two_tl >= 0 }
+        \@@_ag_number:nN {##1} \l_@@_tree_tl
+        \seq_put_right:NV \l_@@_ag_seq \l_@@_tree_tl
       }
+  }
+%    \end{macrocode}
+%
+% The quadrant of a value, |0| on an axis.
+%    \begin{macrocode}
+\cs_new:Npn \@@_quadrant:n #1
+  { \exp_args:Ne \@@_quadrant_turn:n
+    { \fp_eval:n { round( 2 * (#1) / pi , 9 ) } } }
+\cs_new:Npn \@@_quadrant_turn:n #1
+  {
+    \fp_compare:nNnTF {#1} = { round(#1) } { 0 }
+      { \fp_to_int:n { floor(#1) - 4 * floor( floor(#1) / 4 ) + 1 } }
+  }
+%    \end{macrocode}
+%
+% \subsection{From a ratio}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ag_from_value:
+  {
+    \tc_item_get:nN { ratio-name } \l_@@_ag_name_tl
+    \@@_number_key:nnN { value } { {n}{0}{1} } \l_@@_ag_value_tl
+    \bool_if:NF \l_@@_dom_bool
       {
-        \tl_set:Ne \l_@@_ag_norm_tl
-          { \tc_rat_sub:VV \l_@@_ag_norm_tl \l_@@_ag_two_tl }
+        \bool_set_true:N \l_@@_dom_bool
+        \@@_domain_set:nn { {n}{0}{1} } { \@@_pi:nn { 2 } { 1 } }
       }
-    \tl_set:Ne \l_@@_ag_nkey_tl
-      { \exp_after:wN \@@_ag_rat_key:nn \l_@@_ag_norm_tl }
-    \int_set:Nn \l_@@_ag_q_int
+    \@@_order:V \l_@@_ag_name_tl
+    \tl_clear:N \l_@@_lows_tl
+    \tc_object_if_ok:T
       {
+        \@@_solve:e
+          {
+            \tc_x_sub:nn { {f} { \l_@@_ag_name_tl } { {v}{x}{ } } }
+              { \exp_not:V \l_@@_ag_value_tl }
+          }
+        \@@_list:
+        \seq_map_inline:Nn \l_@@_out_seq { \@@_ag_keep:nn ##1 }
+        \@@_ag_put_range:
+        \@@_step:n
+          {
+            \l_@@_ag_name_tl ( x ) ~ = ~ \@@_value:V \l_@@_ag_value_tl
+            \tl_if_empty:NF \l_@@_ag_quad_tl
+              { , ~ quadrant ~ \l_@@_ag_quad_tl }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ag_keep:nn #1#2
+  {
+    \bool_lazy_or:nnT { \tl_if_empty_p:N \l_@@_ag_quad_tl }
+      { \str_if_eq_p:eV { \@@_quadrant:n {#2} } \l_@@_ag_quad_tl }
+      { \seq_put_right:Nn \l_@@_ag_seq {#1} }
+  }
+\prg_generate_conditional_variant:Nnn \str_if_eq:nn { eV } { p }
+\cs_new_protected:Npn \@@_ag_put_range:
+  {
+    \tc_object_put:ne { range }
+      {
+        \tl_if_empty:NTF \l_@@_ag_quad_tl
+          {
+            \@@_interval:eeee { \@@_ag_show:V \l_@@_lo_tl }
+              { \@@_ag_show:V \l_@@_hi_tl }
+              { \bool_if:NTF \l_@@_lo_in_bool { 1 } { 0 } }
+              { \bool_if:NTF \l_@@_hi_in_bool { 1 } { 0 } }
+          }
+          {
+            \@@_interval:eenn
+              {
+                \@@_ag_show:e { \@@_pi:nn { \l_@@_ag_quad_tl - 1 } { 2 } }
+              }
+              { \@@_ag_show:e { \@@_pi:nn { \l_@@_ag_quad_tl } { 2 } } }
+              { 0 } { 0 }
+          }
+      }
+  }
+\cs_generate_variant:Nn \@@_interval:nnnn { eeee }
+%    \end{macrocode}
+%
+% An angle in the unit of the user.
+%    \begin{macrocode}
+\cs_new:Npn \@@_ag_show:n #1
+  {
+    \bool_if:NTF \l_@@_ag_deg_bool { \@@_ag_degrees:n {#1} }
+      { \@@_value:n {#1} }
+  }
+\cs_generate_variant:Nn \@@_ag_show:n { V , e }
+\cs_new:Npn \@@_ag_degrees:n #1
+  { \@@_value:e
+    { \@@_ag_plain:e { \tc_x_div:nn {#1} { \@@_pi:nn { 1 } { 180 } } } } }
+%    \end{macrocode}
+%
+% A fraction stays; any other number of degrees is a decimal.
+%    \begin{macrocode}
+\cs_new:Npn \@@_ag_plain:n #1
+  {
+    \str_if_eq:eeTF { \tl_head:n {#1} } { n } {#1}
+      { {x} { \fp_to_decimal:n { \tc_x_fp:n {#1} } } { } }
+  }
+\cs_generate_variant:Nn \@@_ag_plain:n { e }
+%    \end{macrocode}
+%
+% \subsection{Results}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ag_put:
+  {
+    \tc_item_keep:nN { _angles } \l_@@_ag_seq
+    \tc_object_put:ne { count } { \seq_count:N \l_@@_ag_seq }
+    \seq_if_empty:NF \l_@@_ag_seq
+      {
+        \@@_ag_each:nn { rad } { \@@_value:n {##1} }
+        \@@_ag_each:nn { deg } { \@@_ag_degrees:n {##1} }
+        \@@_ag_each:nn { turns }
+          {
+            \@@_value:e
+              { \@@_ag_plain:e
+                { \tc_x_div:nn {##1} { \@@_pi:nn { 2 } { 1 } } } }
+          }
+        \@@_ag_each:nn { quadrant } { \@@_quadrant:n { \tc_x_fp:n {##1} } }
+        \@@_ag_ratios:
+        \@@_ag_principal:
+        \@@_if_key:nT { ratio-name }
+          { \@@_ag_each:nn { candidates } { \@@_ag_show:n {##1} } }
+        \int_compare:nNnT { \seq_count:N \l_@@_ag_seq } = { 1 }
+          { \@@_ag_minutes: }
+      }
+    \@@_if_key:nT { expr } { \@@_ag_expression: }
+    \@@_ag_steps:
+    \@@_put_steps:
+  }
+\cs_new_protected:Npn \@@_ag_each:nn #1#2
+  {
+    \seq_set_map_e:NNn \l_@@_text_seq \l_@@_ag_seq {#2}
+    \@@_put_texts:nNn {#1} \l_@@_text_seq { none }
+  }
+%    \end{macrocode}
+%
+% The exact ratio, a known number, or a decimal; empty if there is none.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ag_ratio:nnN #1#2#3
+  {
+    \fp_compare:nNnTF
+      {
+        abs( \str_case:nnF {#1} { { tan } { cos } { cot } { sin } } { 1 + 0 * }
+          ( \tc_x_fp:n {#2} ) )
+      } < { 1e-12 }
+      { \tl_clear:N #3 }
+      {
+        \tl_set:Ne #3 { \tc_tree_fn:nn {#1} {#2} }
+        \str_if_in:NnT #3 { {f} }
+          { \@@_known:nN { #1( \tc_x_fp:n {#2} ) } #3 }
+      }
+  }
+\cs_new_protected:Npn \@@_ag_ratios:
+  {
+    \clist_map_inline:nn { sin , cos , tan , cot }
+      {
+        \seq_clear:N \l_@@_text_seq
+        \seq_map_inline:Nn \l_@@_ag_seq
+          {
+            \@@_ag_ratio:nnN {##1} {####1} \l_@@_tree_tl
+            \seq_put_right:Ne \l_@@_text_seq
+              {
+                \tl_if_empty:NTF \l_@@_tree_tl { undefined }
+                  { \@@_value:V \l_@@_tree_tl }
+              }
+          }
+        \@@_put_texts:nNn {##1} \l_@@_text_seq { none }
+      }
+  }
+%    \end{macrocode}
+%
+% The angle of the same place in |domain|, or in $(-\pi,\pi]$.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ag_principal:
+  {
+    \bool_if:NF \l_@@_dom_bool
+      {
+        \@@_domain_set:nn { \@@_pi:nn { -1 } { 1 } } { \@@_pi:nn { 1 } { 1 } }
+        \bool_set_false:N \l_@@_lo_in_bool
+        \bool_set_true:N \l_@@_hi_in_bool
+      }
+    \seq_clear:N \l_@@_text_seq
+    \seq_map_inline:Nn \l_@@_ag_seq
+      {
+        \int_set:Nn \l_@@_ag_int
+          {
+            \fp_to_int:n
+              {
+                ceil( ( \l_@@_lo_fp - \tc_x_fp:n {##1} ) / ( 2 * pi ) - 1e-9 )
+              }
+          }
+        \@@_ag_moved:n {##1}
+        \bool_lazy_or:nnF
+          { \@@_if_inside_p:e { \tc_x_fp:V \l_@@_tree_tl } }
+          { \bool_if_p:N \l_@@_lo_in_bool }
+          { \int_incr:N \l_@@_ag_int \@@_ag_moved:n {##1} }
+        \seq_put_right:Ne \l_@@_text_seq
+          {
+            \@@_if_inside:eTF { \tc_x_fp:V \l_@@_tree_tl }
+              { \@@_ag_show:V \l_@@_tree_tl } { undefined }
+          }
+      }
+    \@@_put_texts:nNn { principal } \l_@@_text_seq { none }
+  }
+\cs_new_protected:Npn \@@_ag_moved:n #1
+  {
+    \tl_set:Ne \l_@@_tree_tl
+      { \tc_x_add:nn {#1} { \@@_pi:nn { 2 * \l_@@_ag_int } { 1 } } }
+  }
+%    \end{macrocode}
+%
+% Degrees, minutes and seconds. A negative angle has a minus before the
+% degrees.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ag_minutes:
+  {
+    \fp_set:Nn \l_@@_arc_fp
+      {
+        round( 648000 / pi
+          * ( \tc_x_fp:e { \seq_item:Nn \l_@@_ag_seq { 1 } } ) , 2 )
+      }
+    \tc_object_put:ne { dms }
+      {
+        \fp_compare:nNnT \l_@@_arc_fp < { 0 } { - }
+        \fp_eval:n { floor( abs( \l_@@_arc_fp ) / 3600 ) } , ~
         \fp_eval:n
-          { floor ( ( \exp_after:wN \@@_ag_rat_fp:nn \l_@@_ag_norm_tl )
-            * 2 ) + 1 }
+          {
+            floor( abs( \l_@@_arc_fp ) / 60 )
+              - 60 * floor( abs( \l_@@_arc_fp ) / 3600 )
+          } , ~
+        \fp_eval:n
+          { abs( \l_@@_arc_fp ) - 60 * floor( abs( \l_@@_arc_fp ) / 60 ) }
       }
-    \int_compare:nNnT { \l_@@_ag_q_int } > { 4 }
-      { \int_set:Nn \l_@@_ag_q_int { 1 } }
-    \@@_ag_lookup:
-    \tc_object_put:nV { rad } \l_@@_ag_norm_tl
-    \tc_object_put:ne { deg }
-      { \fp_eval:n
-        { \exp_after:wN \@@_ag_rat_fp:nn \l_@@_ag_deg_tl } }
-    \tc_object_put:nV { sin } \l_@@_ag_sin_tl
-    \tc_object_put:nV { cos } \l_@@_ag_cos_tl
-    \tc_object_put:nV { tan } \l_@@_ag_tan_tl
-    \tc_object_put:nV { cot } \l_@@_ag_cot_tl
-    \tc_object_put:ne { quadrant } { \int_use:N \l_@@_ag_q_int }
+  }
+%    \end{macrocode}
+%
+% The expression in |x|, if all angles give the same value.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ag_expression:
+  {
+    \@@_raw:nN { expr } \l_@@_part_tl
+    \@@_tree:VN \l_@@_part_tl \l_@@_eq_tl
+    \tc_object_if_ok:T
+      {
+        \fp_trap:nn { invalid_operation } { none }
+        \fp_trap:nn { division_by_zero } { none }
+        \@@_at_set:V \l_@@_eq_tl
+        \seq_set_map_e:NNn \l_@@_text_seq \l_@@_ag_seq
+          { \fp_to_tl:n { round( \@@_at:n { \tc_x_fp:n {##1} } , 12 ) } }
+        \fp_trap:nn { invalid_operation } { error }
+        \fp_trap:nn { division_by_zero } { error }
+        \seq_remove_duplicates:N \l_@@_text_seq
+        \int_compare:nNnT { \seq_count:N \l_@@_text_seq } = { 1 }
+          { \@@_ag_result:e { \seq_item:Nn \l_@@_text_seq { 1 } } }
+      }
+  }
+\cs_new_protected:Npn \@@_ag_result:n #1
+  {
+    \fp_compare:nNnT { abs( #1 ) } < { 1e12 }
+      {
+        \@@_known:nN {#1} \l_@@_tree_tl
+        \@@_put:nN { result } \l_@@_tree_tl
+        \@@_step:n
+          { \@@_shown:V \l_@@_eq_tl \c_space_tl = ~ \@@_value:V \l_@@_tree_tl }
+      }
+  }
+\cs_generate_variant:Nn \@@_ag_result:n { e }
+\cs_new_protected:Npn \@@_ag_steps:
+  {
+    \seq_map_inline:Nn \l_@@_ag_seq
+      {
+        \@@_step:n
+          { \@@_value:n {##1} ~ = ~ \@@_ag_degrees:n {##1} / 180 * pi }
+      }
+    \clist_map_inline:nn { sin , cos , tan , cot }
+      {
+        \int_compare:nNnT { \seq_count:N \l_@@_ag_seq } = { 1 }
+          { \@@_step:n { ##1 ~ = ~ \tc_object_item:n {##1} } }
+      }
   }
 %</code>
 %    \end{macrocode}

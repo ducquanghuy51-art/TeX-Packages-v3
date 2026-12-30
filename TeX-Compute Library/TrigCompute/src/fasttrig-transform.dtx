@@ -4,85 +4,27 @@
 %
 % \begin{documentation}
 %
-% \section{Transform: trigonometric identities}
+% \section{Transforming an expression}
 %
-% A |Transform| looks the expression up in a table of ten identities. It
-% does no algebra: any other expression comes back unchanged with
-% |is-valid| $=$ |false|.
-%
-% \begin{function}{\fasttrig_transform_define:}
-%   \begin{syntax}
-%     \cs{fasttrig_transform_define:}
-%   \end{syntax}
-%   Stores |expr|. Not expandable.
-% \end{function}
-%
-% \begin{function}{\fasttrig_transform_solve:}
-%   \begin{syntax}
-%     \cs{fasttrig_transform_solve:}
-%   \end{syntax}
-%   Computes |result| and |is-valid|. Not expandable.
-% \end{function}
+% A pair of expressions is compared through sums of sines and cosines. An
+% expression is written in the form of the key |form-of|.
 %
 % \end{documentation}
 %
 % \begin{implementation}
 %
-% \section{Transform}
+% \section{Transforming an expression}
 %
 %    \begin{macrocode}
 %<*code>
 %<@@=fasttrig>
-\tl_new:N \l_@@_tf_expr_tl
-\tl_new:N \l_@@_tf_key_tl
-\cs_new_protected:Npn \fasttrig_transform_define:
-  {
-    \tc_key_get:nN { expr } \l_@@_tf_expr_tl
-    \tc_object_put:nV { expr } \l_@@_tf_expr_tl
-  }
+\cs_new_protected:Npn \fasttrig_transform_define: { \tc_object_copy: }
 \cs_new_protected:Npn \fasttrig_transform_solve:
   {
-    \tl_set:Ne \l_@@_tf_expr_tl { \tc_object_item:n { expr } }
-    \tl_set:Ne \l_@@_tf_key_tl
-      { \exp_args:NV \str_lowercase:n \l_@@_tf_expr_tl }
-    \regex_replace_all:nnN { \s+ } { } \l_@@_tf_key_tl
-    \str_case:VnF \l_@@_tf_key_tl
-      {
-        { sin(x)^2+cos(x)^2 }
-          { \tc_object_put:nn { result } { 1 }
-            \tc_object_put:nn { is-valid } { true } }
-        { cos(x)^2+sin(x)^2 }
-          { \tc_object_put:nn { result } { 1 }
-            \tc_object_put:nn { is-valid } { true } }
-        { 1-sin(x)^2 }
-          { \tc_object_put:nn { result } { cos(x)^2 }
-            \tc_object_put:nn { is-valid } { true } }
-        { 1-cos(x)^2 }
-          { \tc_object_put:nn { result } { sin(x)^2 }
-            \tc_object_put:nn { is-valid } { true } }
-        { 1+tan(x)^2 }
-          { \tc_object_put:nn { result } { sec(x)^2 }
-            \tc_object_put:nn { is-valid } { true } }
-        { 1+cot(x)^2 }
-          { \tc_object_put:nn { result } { csc(x)^2 }
-            \tc_object_put:nn { is-valid } { true } }
-        { 2*sin(x)*cos(x) }
-          { \tc_object_put:nn { result } { sin(2*x) }
-            \tc_object_put:nn { is-valid } { true } }
-        { cos(x)^2-sin(x)^2 }
-          { \tc_object_put:nn { result } { cos(2*x) }
-            \tc_object_put:nn { is-valid } { true } }
-        { sin(x)/cos(x) }
-          { \tc_object_put:nn { result } { tan(x) }
-            \tc_object_put:nn { is-valid } { true } }
-        { cos(x)/sin(x) }
-          { \tc_object_put:nn { result } { cot(x) }
-            \tc_object_put:nn { is-valid } { true } }
-      }
-      {
-        \tc_object_put:nV { result } \l_@@_tf_expr_tl
-        \tc_object_put:nn { is-valid } { false }
-      }
+    \@@_start_letters:
+    \tc_x_put_none:n { result , is-valid , counterexample , steps }
+    \tc_object_if_ok:T
+      { \@@_if_key:nTF { expr } { \@@_tr_rewrite: } { \@@_tr_verify: } }
   }
 %</code>
 %    \end{macrocode}

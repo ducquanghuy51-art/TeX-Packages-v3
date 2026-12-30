@@ -54,9 +54,9 @@
     \seq_map_inline:Nn \l_@@_dl_head_seq
       {
         \int_set:Nn \l_@@_dl_long_int
-          { \int_max:nn \l_@@_dl_long_int { \str_count:n {##1} } }
+          { \int_max:nn \l_@@_dl_long_int { \@@_dl_length:n {##1} } }
       }
-    \tc_chart_tab_new:n { max( 1 , 0.16 * \l_@@_dl_long_int + 0.5 ) }
+    \tc_chart_tab_new:n { max( 1 , 0.15 * \l_@@_dl_long_int + 0.4 ) }
     \seq_clear:N \l_tc_chart_line_seq
     \seq_map_inline:Nn \l_@@_dl_name_seq { \@@_dl_head:n {##1} }
     \seq_map_indexed_inline:Nn \l_@@_dl_head_seq
@@ -67,6 +67,14 @@
       { \@@_dl_row:n {##1} }
     \tc_chart_tab_show:
   }
+%    \end{macrocode}
+%
+% The number of signs that are printed: an arrow is one sign.
+%    \begin{macrocode}
+\cs_new:Npn \@@_dl_length:n #1
+  { \int_eval:n { 0 \str_map_function:nN {#1} \@@_dl_length_one:n } }
+\cs_new:Npn \@@_dl_length_one:n #1
+  { \str_case:nnF {#1} { { ~ } { } { < } { } { - } { } } { + 1 } }
 %    \end{macrocode}
 %
 % A part that is a letter has its column already.

@@ -1,0 +1,62 @@
+% T1: Inequality; messages raised here: bad-input, no-form
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage{fasttrig}
+\TrigSetup{ locale = en }
+\begin{document}
+\START
+\TEST{arcs-fields}{
+  \TrigSolveInequality{ id = s1, ineq = {sin(x) >= 1/2}, domain = {[0, 2pi]} }
+  \TYPE{status=\TrigVal{s1.status}}
+  \TYPE{general=\TrigVal{s1.general}}
+  \TYPE{intervals=\TrigVal{s1.intervals}}
+  \TYPE{steps=\TrigVal{s1.steps}}
+  \TYPE{count=\TrigVal{s1.count}}
+  \TrigSolveInequality{ id = s2, ineq = {cos(x) < 0} }
+  \TYPE{status=\TrigVal{s2.status}}
+  \TYPE{general=\TrigVal{s2.general}}
+  \TYPE{intervals=\TrigVal{s2.intervals}}
+  \TYPE{steps=\TrigVal{s2.steps}}
+  \TYPE{count=\TrigVal{s2.count}}
+}
+\TEST{arcs-more}{
+  \TrigSolveInequality{ id = s3, ineq = {tan(x) >= 1} }
+  \TYPE{general=\TrigVal{s3.general}}
+  \TYPE{intervals=\TrigVal{s3.intervals}}
+  \TrigSolveInequality{ id = s4, ineq = {sin(x) <= 1} }
+  \TYPE{status=\TrigVal{s4.status}}
+  \TYPE{general=\TrigVal{s4.general}}
+  \TYPE{intervals=\TrigVal{s4.intervals}}
+  \TrigSolveInequality{ id = s5, ineq = {sin(x) >= 1} }
+  \TYPE{general=\TrigVal{s5.general}}
+  \TYPE{count=\TrigVal{s5.count}}
+  \TrigSolveInequality{ id = s6, ineq = {sin(x) > 1} }
+  \TYPE{status=\TrigVal{s6.status}}
+  \TYPE{general=\TrigVal{s6.general}}
+  \TYPE{intervals=\TrigVal{s6.intervals}}
+  \TrigSolveInequality{ id = s7, ineq = {cos(x) >= sqrt(3)/2}, unit = deg, domain = {[-180, 180]} }
+  \TYPE{general=\TrigVal{s7.general}}
+  \TYPE{intervals=\TrigVal{s7.intervals}}
+  \TrigSolveInequality{ id = s8, ineq = {2sin(x)^2 - sin(x) - 1 <= 0} }
+  \TYPE{general=\TrigVal{s8.general}}
+  \TYPE{steps=\TrigVal{s8.steps}}
+  \TrigSolveInequality{ id = s9, ineq = {tan(t)^2 <= 3}, var = t }
+  \TYPE{general=\TrigVal{s9.general}}
+}
+\TEST{arcs-define}{
+  \TrigDefineInequality{ id = d1, ineq = {sin(x) > 0} }
+  \TrigSolveInequality{ id = d1 }
+  \TYPE{status=\TrigVal{d1.status}}
+  \TYPE{general=\TrigVal{d1.general}}
+  \TYPE{intervals=\TrigVal{d1.intervals}}
+}
+\TEST{arcs-bad}{
+  \TrigSetup{ on-error = warning }
+  \TrigSolveInequality{ id = b1, ineq = {sin(x) = 1} }
+  \TrigSolveInequality{ id = b2, ineq = {sin(x) > x} }
+}
+\END

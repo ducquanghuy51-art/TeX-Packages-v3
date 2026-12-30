@@ -14,8 +14,8 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | fastgraph | xong 13 đối tượng, mọi bài kiểm đạt; đã gửi hình, chờ duyệt |
 | fastlinalg | xong 5 đối tượng, tính đúng; đã sửa 4 lỗi trình bày hình, đang xem lại ảnh rồi gửi duyệt |
 | fastseq | xong 6 đối tượng, 17/17 bài kiểm biên dịch sạch; số ngẫu nhiên đã khớp; đang chỉnh nhãn trên hình rồi gửi duyệt |
-| fastset | viết xong 8 đối tượng, 7 lệnh vẽ, ví dụ web và bộ kiểm; đang chạy thử trên GitHub Actions |
-| fasttrig | chưa bắt đầu |
+| fastset | viết xong 8 đối tượng, 7 lệnh vẽ; đang vá 4 lỗi mà bộ kiểm tìm ra rồi xem lại ảnh |
+| fasttrig | viết xong 8 đối tượng, 4 lệnh vẽ, ví dụ web và bộ kiểm; đang chạy thử trên GitHub Actions |
 | Hướng dẫn dùng (HUONG-DAN-AI) | viết lại sau khi xong mọi gói |
 
 ## `Calc…Function`
@@ -639,3 +639,69 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | Giá trị của op (4/4) | `append`, `slice`, `concat`, `pick` | không |
 | Giá trị của view (4/4) | `lines`, `bars`, `stacked`, `table` | không |
 | Khóa vẽ (1/1) | `view` | không |
+
+## `Trig…Angle`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (3/3) | `measure`, `from-value`, `list` | không |
+| Trường kết quả (15/15) | `rad`, `deg`, `principal`, `sin`, `cos`, `tan`, `cot`, `quadrant`, `candidates`, `turns`, `dms`, `range`, `count`, `result`, `steps` | không |
+| Giá trị của unit (2/2) | `deg`, `rad` | không |
+| Giá trị của ratio-name (4/4) | `sin`, `cos`, `tan`, `cot` | không |
+| Giá trị của view (4/4) | `unit-circle`, `arc`, `axis-line`, `table` | không |
+| Khóa vẽ (1/1) | `view` | không |
+
+## `Trig…Equation`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (0/1) | không | `equation` |
+| Trường kết quả (7/7) | `status`, `roots`, `count`, `general`, `families`, `excluded`, `steps` | không |
+| Giá trị của unit (2/2) | `deg`, `rad` | không |
+
+## `Trig…Inequality`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (0/1) | không | `inequality` |
+| Trường kết quả (5/5) | `status`, `general`, `intervals`, `steps`, `count` | không |
+| Giá trị của unit (2/2) | `deg`, `rad` | không |
+
+## `Trig…RootSet`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (2/3) | `families`, `combine` | `exclude` |
+| Trường kết quả (11/11) | `families`, `roots`, `count`, `sum`, `points`, `sum-over-pi`, `smallest-positive`, `largest-negative`, `steps`, `general`, `excluded` | không |
+
+## `Trig…Condition`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (0/1) | không | `solvable` |
+| Trường kết quả (6/6) | `condition`, `intervals`, `integers`, `integer-count`, `integer-sum`, `steps` | không |
+
+## `Trig…Transform`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (2/2) | `rewrite`, `verify` | không |
+| Trường kết quả (4/4) | `result`, `is-valid`, `counterexample`, `steps` | không |
+| Giá trị của form-of (7/7) | `simplified`, `expanded`, `product`, `sum`, `reduced`, `single-wave`, `lowered-power` | không |
+
+## `Trig…Wave`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (3/4) | `formula`, `motion`, `elevation` | `ferris-wheel` |
+| Trường kết quả (18/18) | `amplitude`, `period`, `phase`, `min-val`, `max-val`, `value-at`, `reaches`, `height`, `range`, `max-at`, `min-at`, `parity`, `shift`, `reach-times`, `distance`, `steps`, `asymptotes`, `roots` | không |
+| Giá trị của view (3/3) | `graph`, `scene`, `sign-table` | không |
+| Khóa vẽ (2/2) | `view`, `with` | không |
+
+## `Trig…Triangle`
+
+| Nhóm | Đã có | Chưa có |
+| :--- | :--- | :--- |
+| Kiểu nhập (3/3) | `parts`, `sides`, `points` | không |
+| Trường kết quả (18/18) | `a`, `b`, `c`, `angle-a`, `angle-b`, `angle-c`, `area`, `circumradius`, `inradius`, `heights`, `medians`, `status`, `perimeter`, `semiperimeter`, `is-right`, `solution-count`, `vertices`, `steps` | không |
+| Giá trị của branch (2/2) | `acute`, `obtuse` | không |

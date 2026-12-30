@@ -21,8 +21,8 @@ BUOC = [
     ("fastgraph", "xong 13 đối tượng, mọi bài kiểm đạt; đã gửi hình, chờ duyệt"),
     ("fastlinalg", "xong 5 đối tượng, tính đúng; đã sửa 4 lỗi trình bày hình, đang xem lại ảnh rồi gửi duyệt"),
     ("fastseq", "xong 6 đối tượng, 17/17 bài kiểm biên dịch sạch; số ngẫu nhiên đã khớp; đang chỉnh nhãn trên hình rồi gửi duyệt"),
-    ("fastset", "viết xong 8 đối tượng, 7 lệnh vẽ, ví dụ web và bộ kiểm; đang chạy thử trên GitHub Actions"),
-    ("fasttrig", "chưa bắt đầu"),
+    ("fastset", "viết xong 8 đối tượng, 7 lệnh vẽ; đang vá 4 lỗi mà bộ kiểm tìm ra rồi xem lại ảnh"),
+    ("fasttrig", "viết xong 8 đối tượng, 4 lệnh vẽ, ví dụ web và bộ kiểm; đang chạy thử trên GitHub Actions"),
     ("Hướng dẫn dùng (HUONG-DAN-AI)", "viết lại sau khi xong mọi gói"),
 ]
 

@@ -1,0 +1,181 @@
+% \iffalse meta-comment
+% Part of fasttrig. Typeset through fasttrig.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Texts and points of a drawing}
+%
+% The parts come from the key |show|. The key |labels| leaves out the texts
+% next to the points, or gives other ones.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Texts and points of a drawing}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fasttrig>
+\bool_new:N \l_@@_view_text_bool
+\tl_new:N \l_@@_view_tl
+\tl_new:N \l_@@_view_x_tl
+\tl_new:N \l_@@_view_y_tl
+\seq_new:N \l_@@_view_seq
+\seq_new:N \l_@@_view_name_seq
+\int_new:N \l_@@_view_int
+\cs_new_protected:Npn \@@_view_keys:n #1
+  {
+    \bool_set_false:N \l_tc_x_decimal_bool
+    \tc_chart_keys:n {#1}
+    \tc_key_get:nN { labels } \l_@@_view_tl
+    \bool_set:Nn \l_@@_view_text_bool
+      { ! \str_if_eq_p:Vn \l_@@_view_tl { false } }
+    \seq_clear:N \l_@@_view_name_seq
+    \int_zero:N \l_@@_view_int
+    \str_case:VnF \l_@@_view_tl { { } { } { true } { } { false } { } }
+      {
+        \tl_set:Ne \l_@@_view_tl { \tl_to_str:V \l_@@_view_tl }
+        \@@_split:VnN \l_@@_view_tl { , } \l_@@_view_name_seq
+      }
+  }
+\cs_new_protected:Npn \@@_view_text:nnn #1#2#3
+  { \tc_draw_label:nnnn { label } {#1} {#2} {#3} }
+\cs_generate_variant:Nn \@@_view_text:nnn { ene , enV , enn }
+%    \end{macrocode}
+%
+% A point with the text |#3|, or the next one of |labels|.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_view_point:nnn #1#2#3
+  {
+    \tc_draw_point:nnn { point } {#1} { }
+    \bool_if:NT \l_@@_view_text_bool
+      {
+        \int_incr:N \l_@@_view_int
+        \seq_if_empty:NTF \l_@@_view_name_seq
+          { \tl_set:Nn \l_@@_view_tl {#3} }
+          {
+            \tl_set:Ne \l_@@_view_tl
+              { \seq_item:Nn \l_@@_view_name_seq { \l_@@_view_int } }
+            \tl_if_empty:NF \l_@@_view_tl { \@@_view_letters:N \l_@@_view_tl }
+          }
+        \tl_if_empty:NF \l_@@_view_tl
+          { \@@_view_text:nnV {#1} {#2} \l_@@_view_tl }
+      }
+  }
+\cs_generate_variant:Nn \@@_view_text:nnn { nnV }
+\cs_generate_variant:Nn \@@_view_point:nnn { ene , eee , enV }
+\cs_new_protected:Npn \@@_view_letters:N #1
+  {
+    \exp_args:NV \tc_math_text:nN #1 #1
+    \tl_set:Ne #1 { $ \exp_not:V #1 $ }
+  }
+%    \end{macrocode}
+%
+% The printed form of a tree without the dollar signs.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_view_value:nN #1#2
+  {
+    \exp_args:Ne \tc_math_text:nN { \@@_value:n {#1} } #2
+  }
+\cs_generate_variant:Nn \@@_view_value:nN { V , e }
+\cs_new_protected:Npn \@@_view_none:n #1
+  {
+    \tl_set:Ne \l_@@_view_tl { \tc_object_item:n { id } }
+    \tc_object_bad:Vn \l_@@_view_tl {#1}
+  }
+%    \end{macrocode}
+%
+% \subsection{The unit circle}
+% The circle with its axes, as a base for angles and roots.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_view_circle:
+  {
+    \tc_draw_begin:n { -1.4 , 1.4 , -1.4 , 1.4 }
+    \tc_draw_axes:n { xy }
+    \tc_draw_circle:nnn { curve } { (0,0) } { 1 }
+    \tc_chart_extra:nT { quadrants }
+      {
+        \clist_map_inline:nn
+          { { 0.85 , 0.85 } { I } , { -0.85 , 0.85 } { II } ,
+            { -0.85 , -0.85 } { III } , { 0.85 , -0.85 } { IV } }
+          { \@@_view_quadrant:nn ##1 }
+      }
+    \tc_chart_extra:nT { special-angles } { \@@_view_special: }
+  }
+\cs_new_protected:Npn \@@_view_quadrant:nn #1#2
+  { \@@_view_text:nnn { (#1) } { anchor=center } { $\mathrm{#2}$ } }
+\cs_new:Npn \@@_view_on:nn #1#2
+  {
+    ( \fp_eval:n { round( #2 * cos(#1) , 4 ) } ,
+      \fp_eval:n { round( #2 * sin(#1) , 4 ) } )
+  }
+\cs_generate_variant:Nn \@@_view_on:nn { en }
+%    \end{macrocode}
+%
+% Ticks at the sixteen special angles.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_view_special:
+  {
+    \clist_map_inline:nn { 0 , 2 , 3 , 4 , 6 , 8 , 9 , 10 , 12 , 14 , 15 , 16 ,
+      18 , 20 , 21 , 22 }
+      {
+        \tc_draw_segment:nee { axis }
+          { \@@_view_on:nn { ##1 * pi / 12 } { 0.96 } }
+          { \@@_view_on:nn { ##1 * pi / 12 } { 1.04 } }
+        \int_if_zero:nF { \int_mod:nn {##1} { 6 } }
+          {
+            \@@_view_value:eN { \@@_pi:nn {##1} { 12 } } \l_@@_view_tl
+            \@@_view_text:ene { \@@_view_on:nn { ##1 * pi / 12 } { 1.22 } }
+              { anchor=center } { $ \exp_not:V \l_@@_view_tl $ }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% The side of a text next to the point with the angle |#1|.
+%    \begin{macrocode}
+\cs_new:Npn \@@_view_side:n #1
+  {
+    \fp_compare:nNnTF { sin(#1) } < { -0.1 } { below }
+      { \fp_compare:nNnT { sin(#1) } > { 0.1 } { above } }
+    \fp_compare:nNnTF { cos(#1) } < { -0.1 } { ~left }
+      { \fp_compare:nNnT { cos(#1) } > { 0.1 } { ~right } }
+  }
+%    \end{macrocode}
+%
+% The points of the circle with their feet on the axes and the polygon.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_view_marks:N #1
+  {
+    \tc_chart_extra:nT { polygon }
+      {
+        \int_compare:nNnT { \seq_count:N #1 } > { 1 }
+          {
+            \seq_set_map_e:NNn \l_@@_view_seq #1
+              { \@@_view_on:nn { \tc_x_fp:n {##1} } { 1 } }
+            \tc_draw_polygon:ne { segment }
+              { \seq_use:Nn \l_@@_view_seq { ; } }
+          }
+      }
+    \seq_map_inline:Nn #1
+      {
+        \tc_chart_extra:nT { projections }
+          { \@@_view_feet:e { \tc_x_fp:n {##1} } }
+      }
+  }
+\cs_new_protected:Npn \@@_view_feet:n #1
+  {
+    \tc_draw_path:ne { plot.asymptote }
+      {
+        ( \fp_eval:n { round( cos(#1) , 4 ) } , 0 ) ;
+        \@@_view_on:nn {#1} { 1 } ;
+        ( 0 , \fp_eval:n { round( sin(#1) , 4 ) } )
+      }
+  }
+\cs_generate_variant:Nn \@@_view_feet:n { e }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

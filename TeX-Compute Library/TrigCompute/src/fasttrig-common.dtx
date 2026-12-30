@@ -1,0 +1,342 @@
+% \iffalse meta-comment
+% Part of fasttrig. Typeset through fasttrig.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Reading keys and writing results}
+%
+% Texts are split outside every kind of bracket. Expressions become trees in
+% the letter |x|, whatever the key |var| says.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Reading keys and writing results}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fasttrig>
+\tl_new:N \l_@@_part_tl
+\tl_new:N \l_@@_split_tl
+\int_new:N \l_@@_split_int
+\seq_new:N \l_@@_split_seq
+\seq_new:N \l_@@_step_seq
+\tl_new:N \l_@@_var_tl
+\tl_new:N \l_@@_param_tl
+\bool_new:N \l_@@_deg_bool
+\exp_args_generate:n { nee , nne , enV , nnee , neV }
+\cs_generate_variant:Nn \tc_tree_subst:nnn { VVn , Vnn , VnV , nnV , Vne }
+\cs_generate_variant:Nn \tc_tree_diff:nn { V , VV }
+\cs_generate_variant:Nn \tc_tree_if_has:nnTF { VV , V }
+\cs_generate_variant:Nn \tc_tree_if_has:nnT { V }
+\cs_generate_variant:Nn \regex_match:nnTF { nV }
+\cs_generate_variant:Nn \regex_match:nnF { nV }
+\cs_generate_variant:Nn \regex_extract_once:nnNTF { nV }
+\prg_new_conditional:Npnn \@@_if_key:n #1 { p , T , F , TF }
+  {
+    \tl_if_empty:eTF { \tc_object_item:n {#1} }
+      { \prg_return_false: } { \prg_return_true: }
+  }
+%    \end{macrocode}
+%
+% The text of a key with its braces.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_raw:nN #1#2
+  {
+    \tl_set:Ne #2 { \tc_object_item:n {#1} }
+    \tl_set:Ne #2 { \tl_to_str:V #2 }
+    \regex_replace_all:nnN { \\ ([\{\}]) \s? } { \1 } #2
+    \tl_trim_spaces:N #2
+  }
+\cs_new:Npn \@@_bool:n #1 { \bool_if:nTF {#1} { true } { false } }
+%    \end{macrocode}
+%
+% Splits a text at the character |#2| outside every bracket.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_split:nnN #1#2#3
+  {
+    \seq_clear:N \l_@@_split_seq
+    \tl_clear:N \l_@@_split_tl
+    \int_zero:N \l_@@_split_int
+    \str_map_inline:nn {#1}
+      {
+        \int_add:Nn \l_@@_split_int { \@@_depth:n {##1} }
+        \bool_lazy_and:nnTF { \str_if_eq_p:nn {##1} {#2} }
+          { \int_compare_p:nNn \l_@@_split_int < { 1 } }
+          { \@@_split_end: }
+          { \tl_put_right:Nn \l_@@_split_tl {##1} }
+      }
+    \@@_split_end:
+    \seq_set_eq:NN #3 \l_@@_split_seq
+  }
+\cs_generate_variant:Nn \@@_split:nnN { V , e }
+\cs_new_protected:Npn \@@_split_end:
+  {
+    \tl_trim_spaces:N \l_@@_split_tl
+    \tl_if_empty:NF \l_@@_split_tl
+      { \seq_put_right:NV \l_@@_split_seq \l_@@_split_tl }
+    \tl_clear:N \l_@@_split_tl
+  }
+%    \end{macrocode}
+%
+% One more or one less open bracket.
+%    \begin{macrocode}
+\cs_new:Npn \@@_depth:n #1
+  {
+    \str_case:nnF {#1}
+      { { ( } { 1 } { [ } { 1 } { ) } { -1 } { ] } { -1 } }
+      {
+        \str_if_eq:VnTF \c_left_brace_str {#1} { 1 }
+          { \str_if_eq:VnTF \c_right_brace_str {#1} { -1 } { 0 } }
+      }
+  }
+%    \end{macrocode}
+%
+% The letter of the variable; |#2| without the key.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_start:n #1
+  {
+    \bool_set_false:N \l_tc_x_decimal_bool
+    \seq_clear:N \l_@@_step_seq
+    \tl_clear:N \l_@@_param_tl
+    \bool_set:Nn \l_@@_deg_bool
+      { \str_if_eq_p:ee { \tc_object_item:n { unit } } { deg } }
+    \tc_item_get:nN { var } \l_@@_var_tl
+    \tl_if_empty:NT \l_@@_var_tl { \tl_set:Nn \l_@@_var_tl {#1} }
+    \regex_match:nVF { \A [A-Za-z] \Z } \l_@@_var_tl
+      { \tc_object_bad:Vn \l_@@_var_tl { trig-letter } }
+  }
+%    \end{macrocode}
+%
+% An expression in the variable and in the parameter only.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_tree:nN #1#2
+  {
+    \tc_tree_read:nN {#1} #2
+    \tl_if_empty:NTF #2
+      { \tc_object_bad:nn {#1} { trig-expression } }
+      {
+        \tl_map_inline:en { \exp_args:NV \@@_letters:n #2 }
+          {
+            \bool_lazy_or:nnF
+              { \str_if_eq_p:nV {##1} \l_@@_var_tl }
+              { \str_if_eq_p:nV {##1} \l_@@_param_tl }
+              { \tc_object_bad:nn {#1} { trig-letters } }
+          }
+        \tl_set:Ne #2 { \exp_args:NV \@@_inner:n #2 }
+      }
+    \tc_object_if_ok:F { \tl_set:Nn #2 { {n}{0}{1} } }
+  }
+\cs_generate_variant:Nn \@@_tree:nN { V , e }
+\cs_generate_variant:Nn \tl_map_inline:nn { e }
+\cs_new:Npn \@@_letters:n #1 { \@@_letters:nnn #1 }
+\cs_new:Npn \@@_letters:nnn #1#2#3
+  {
+    \str_case:nnF {#1}
+      { { n } { } { s } { } { k } { } { x } { } { v } { {#2} } }
+      {
+        \str_if_eq:nnF {#1} { f } { \@@_letters:n {#2} }
+        \@@_letters:n {#3}
+      }
+  }
+%    \end{macrocode}
+%
+% The letter becomes |x|. With angles in degrees $\sin u$ is
+% $\sin(\pi u/180)$.
+%    \begin{macrocode}
+\cs_new:Npn \@@_inner:n #1 { \@@_inner:nnn #1 }
+\cs_new:Npn \@@_inner:nnn #1#2#3
+  {
+    \str_case:nnF {#1}
+      {
+        { n } { {n} {#2} {#3} } { s } { {s} {#2} {#3} }
+        { k } { {k} {#2} {#3} } { x } { {x} {#2} {#3} }
+        { v } { {v} { \str_if_eq:nVTF {#2} \l_@@_var_tl { x } {#2} } { } }
+        { f }
+          {
+            {f} {#2}
+            {
+              \bool_lazy_and:nnTF
+                { \l_@@_deg_bool } { \@@_if_trig_p:n {#2} }
+                {
+                  {m} { {m} { {n}{1}{180} } { {k}{pi}{ } } }
+                  { \@@_inner:n {#3} }
+                }
+                { \@@_inner:n {#3} }
+            }
+          }
+      }
+      { {#1} { \@@_inner:n {#2} } { \@@_inner:n {#3} } }
+  }
+\prg_generate_conditional_variant:Nnn \str_if_eq:nn { nV } { p , TF }
+\prg_new_conditional:Npnn \@@_if_trig:n #1 { p , TF }
+  {
+    \str_case:nnTF {#1} { { sin } { } { cos } { } { tan } { } { cot } { } }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+%    \end{macrocode}
+%
+% The simplified text of a tree with the letter of the user.
+%    \begin{macrocode}
+\cs_new:Npn \@@_shown:n #1
+  {
+    \str_if_eq:VnTF \l_@@_var_tl { x } { \tc_tree_text:n {#1} }
+      {
+        \exp_args:Ne \tc_tree_text:n
+          { \exp_args:Nnne \tc_tree_subst:nnn {#1} { x }
+            { {v} { \l_@@_var_tl } { } } }
+      }
+  }
+\cs_generate_variant:Nn \@@_shown:n { V , e }
+\cs_generate_variant:Nn \tc_tree_text:n { V , e }
+%    \end{macrocode}
+%
+% \subsection{Steps}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_step:n #1
+  {
+    \tl_set:Ne \l_@@_part_tl {#1}
+    \seq_if_in:NVF \l_@@_step_seq \l_@@_part_tl
+      { \seq_put_right:NV \l_@@_step_seq \l_@@_part_tl }
+  }
+\cs_new_protected:Npn \@@_put_steps:
+  { \@@_put_texts:nNn { steps } \l_@@_step_seq { none } }
+\cs_new_protected:Npn \@@_put_texts:nNn #1#2#3
+  {
+    \tc_object_put:ne {#1}
+      {
+        \seq_if_empty:NTF #2 {#3}
+          { \seq_use:Nn #2 { \str_if_eq:nnTF {#1} { steps } { ; ~ } { , ~ } } }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Intervals}
+% An interval of the variable: two trees, their values and whether the ends
+% belong to it.
+%    \begin{macrocode}
+\bool_new:N \l_@@_dom_bool
+\clist_map_inline:nn { lo , hi }
+  {
+    \tl_new:c { l_@@_ #1 _tl }
+    \fp_new:c { l_@@_ #1 _fp }
+    \bool_new:c { l_@@_ #1 _in_bool }
+  }
+\cs_new_protected:Npn \@@_domain:n #1
+  {
+    \@@_if_key:nTF {#1}
+      {
+        \bool_set_true:N \l_@@_dom_bool
+        \@@_raw:nN {#1} \l_@@_part_tl
+        \regex_extract_once:nVNTF
+          { \A \{? \s* ([\[\(]) (.*) ([\]\)]) \s* \}? \Z }
+          \l_@@_part_tl \l_@@_split_seq
+          { \@@_domain_ends: }
+          { \tc_object_bad:Vn \l_@@_part_tl { trig-interval } }
+      }
+      { \bool_set_false:N \l_@@_dom_bool }
+  }
+\seq_new:N \l_@@_end_seq
+\cs_new_protected:Npn \@@_domain_ends:
+  {
+    \bool_set:Nn \l_@@_lo_in_bool
+      { \str_if_eq_p:ee { \seq_item:Nn \l_@@_split_seq { 2 } } { [ } }
+    \bool_set:Nn \l_@@_hi_in_bool
+      { \str_if_eq_p:ee { \seq_item:Nn \l_@@_split_seq { 4 } } { ] } }
+    \@@_split:enN { \seq_item:Nn \l_@@_split_seq { 3 } } { , } \l_@@_end_seq
+    \int_compare:nNnTF { \seq_count:N \l_@@_end_seq } = { 2 }
+      {
+        \@@_domain_end:nn { 1 } { lo }
+        \@@_domain_end:nn { 2 } { hi }
+        \fp_compare:nNnF \l_@@_lo_fp < \l_@@_hi_fp
+          { \tc_object_bad:Vn \l_@@_part_tl { trig-interval } }
+      }
+      { \tc_object_bad:Vn \l_@@_part_tl { trig-interval } }
+  }
+\cs_new_protected:Npn \@@_domain_end:nn #1#2
+  {
+    \@@_number:eN { \seq_item:Nn \l_@@_end_seq {#1} } \l_@@_split_tl
+    \tl_set_eq:cN { l_@@_ #2 _tl } \l_@@_split_tl
+    \fp_set:cn { l_@@_ #2 _fp } { \tc_x_fp:V \l_@@_split_tl }
+  }
+\cs_new_protected:Npn \@@_domain_set:nn #1#2
+  {
+    \bool_set_true:N \l_@@_lo_in_bool
+    \bool_set_false:N \l_@@_hi_in_bool
+    \tl_set:Ne \l_@@_lo_tl {#1}
+    \tl_set:Ne \l_@@_hi_tl {#2}
+    \fp_set:Nn \l_@@_lo_fp { \tc_x_fp:V \l_@@_lo_tl }
+    \fp_set:Nn \l_@@_hi_fp { \tc_x_fp:V \l_@@_hi_tl }
+  }
+%    \end{macrocode}
+%
+% A number, which may have $\pi$ and roots.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_number:nN #1#2
+  {
+    \tc_tree_read:nN {#1} #2
+    \tl_if_empty:NF #2
+      {
+        \tl_set:Ne #2 { \exp_args:NV \tc_tree_simplify:n #2 }
+        \tl_if_empty:eF { \exp_args:NV \@@_letters:n #2 } { \tl_clear:N #2 }
+      }
+    \tl_if_empty:NTF #2
+      {
+        \tc_object_bad:nn {#1} { trig-number }
+        \tl_set:Nn #2 { {n}{0}{1} }
+      }
+      { \str_if_in:nnT {#1} { . } { \bool_set_true:N \l_tc_x_decimal_bool } }
+  }
+\cs_generate_variant:Nn \@@_number:nN { V , e }
+%    \end{macrocode}
+%
+% The number of a key, or the tree |#2|.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_number_key:nnN #1#2#3
+  {
+    \tc_item_get:nN {#1} \l_@@_part_tl
+    \tl_if_empty:NTF \l_@@_part_tl
+      { \tl_set:Nn #3 {#2} } { \@@_number:VN \l_@@_part_tl #3 }
+  }
+\cs_new_protected:Npn \@@_positive_key:nN #1#2
+  {
+    \@@_number_key:nnN {#1} { {n}{1}{1} } #2
+    \fp_compare:nNnF { \tc_x_fp:V #2 } > { 0 }
+      { \tc_object_bad:Vn \l_@@_part_tl { trig-positive } }
+  }
+%    \end{macrocode}
+%
+% A result: a tree of numbers, or a decimal of nine figures.
+%    \begin{macrocode}
+\cs_new:Npn \@@_value:n #1
+  { \str_if_eq:eeTF { \tl_head:n {#1} } { x } { \tc_x_show:n {#1} }
+    { \@@_exact:n {#1} } }
+\cs_generate_variant:Nn \@@_value:n { V , e }
+\cs_new:Npn \@@_exact:n #1
+  {
+    \str_if_eq:eeTF { \tl_head:n {#1} } { n }
+      { \tc_x_show:n {#1} } { \tc_tree_text:n {#1} }
+  }
+\cs_new_protected:Npn \@@_put:nN #1#2
+  { \tc_object_put:ne {#1}
+    { \tl_if_empty:NTF #2 { undefined } { \@@_value:V #2 } } }
+\cs_new:Npn \@@_pi:nn #1#2
+  { \tc_x_mul:nn { \tc_x_rat:nn {#1} {#2} } { {k}{pi}{ } } }
+%    \end{macrocode}
+%
+% Division by zero gives |inf| or |nan| inside the code.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_calm:n #1
+  {
+    \fp_trap:nn { invalid_operation } { none }
+    \fp_trap:nn { division_by_zero } { none }
+    #1
+    \fp_trap:nn { invalid_operation } { error }
+    \fp_trap:nn { division_by_zero } { error }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

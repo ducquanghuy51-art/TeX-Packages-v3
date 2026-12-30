@@ -2,6 +2,14 @@
 
 ## Chưa phát hành
 
+### Chuẩn lệnh mới (design-001)
+- `Angle`: nhiều góc một lúc (`angles`), tìm góc từ một giá trị (`ratio-name`, `value`), độ phút giây; hình trên trục sin, cos, tang, cotang; bảng giá trị.
+- `Equation`: `range-spec` đổi thành `domain`; tự loại điểm không xác định (`excluded`), thêm `exclude`; nghiệm in dạng bội của pi. `status` là `solvable`, `none` hoặc `all`.
+- `Transform`: chọn dạng bằng `form-of`; `left`, `right` để kiểm đẳng thức. `is-valid` nay nói đẳng thức có đúng không.
+- `Wave`: nhận mọi hàm lượng giác thường gặp; tiệm cận, bảng dấu, nhiều hàm trên một hình; dao động, vòng quay, đo chiều cao.
+- `Triangle`: viết tên cạnh và góc, cho ba đỉnh, trường hợp hai đáp số (`branch`), đường cao, trung tuyến, các đường tròn.
+- Đối tượng mới: `Inequality`, `RootSet`, `Condition`.
+
 ### Sửa đổi (review-018 đợt 3)
 - `\TrigPrint` in giá trị có căn thành căn thật (√3/2); có `decimals` thì in số thập phân.
 

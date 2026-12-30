@@ -1,4 +1,4 @@
-% T1: Wave draw; messages raised here: not-solved
+% T1: Wave draw; messages raised here: not-solved, bad-input
 \input{regression-test.tex}
 \documentclass{article}
 \ExplSyntaxOn
@@ -12,15 +12,46 @@
 \TrigSetup{ locale = en }
 \begin{document}
 \START
-\TEST{wave-draw-basic}{
+\TrigSolveWave{ id = a, expr = {2sin(x) + 1} }
+\TrigSolveWave{ id = b, expr = {tan(x)} }
+\TrigSolveWave{ id = c, expr = {sin(x)}, domain = {[0, 2pi]} }
+\TrigSolveInequality{ id = q, ineq = {sin(x) >= 1/2} }
+\TrigSolveWave{ id = w, radius = 50, center-height = 60, period = 30, at = 10, threshold = 85 }
+\TrigSolveWave{ id = m, amplitude = 3, period = 2, shift = 1 }
+\TrigSolveWave{ id = h, distance = 20, angles = {30, 45}, eye-height = 1.5 }
+\TEST{wave-draw-graph}{
   \par
-  \TrigSolveWave{id=w1, expr={2*sin(x)}}
-  \TrigDrawWave{ id = w1 }
+  \TrigDrawWave{ id = a, show = {extrema, roots} }
+  \par
+  \TrigDrawWave{ id = b }
+  \par
+  \TrigDrawWave{ id = c, with = {cos(x), q}, fill = true }
   \par
 }
-\TEST{wave-draw-not-solved}{
+\TEST{wave-draw-scene}{
+  \par
+  \TrigDrawWave{ id = w }
+  \par
+  \TrigDrawWave{ id = w, view = graph }
+  \par
+  \TrigDrawWave{ id = m, view = scene }
+  \par
+  \TrigDrawWave{ id = h }
+  \par
+}
+\TEST{wave-draw-signs}{
+  \par
+  \TrigDrawWave{ id = c, view = sign-table }
+  \par
+  \TrigDrawWave{ id = b, view = sign-table }
+  \par
+}
+\TEST{wave-draw-bad}{
   \TrigSetup{ on-error = warning }
-  \TrigDefineWave{id = p2, expr={2*sin(x)}}
-  \TrigDrawWave{ id = p2 }
+  \TrigDrawWave{ id = h, view = graph }
+  \TrigDrawWave{ id = a, view = scene }
+  \TrigDrawWave{ id = a, with = {cos(y)} }
+  \TrigDefineWave{ id = n1, expr = {sin(x)} }
+  \TrigDrawWave{ id = n1 }
 }
 \END

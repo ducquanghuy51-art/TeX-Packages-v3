@@ -1,28 +1,114 @@
+% T1: Triangle; messages raised here: bad-input, no-form
 \input{regression-test.tex}
 \documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
 \usepackage{fasttrig}
+\TrigSetup{ locale = en }
 \begin{document}
 \START
-\TEST{Triangle stub}{
-  \TrigSolveTriangle{id=r1, sides={3, 4, 5}}
-  \TYPE{\TrigVal{r1.a}}
-  \TYPE{\TrigVal{r1.b}}
-  \TYPE{\TrigVal{r1.c}}
-  \TYPE{\TrigVal{r1.angle-a}}
-  \TYPE{\TrigVal{r1.angle-b}}
-  \TYPE{\TrigVal{r1.angle-c}}
-  \TYPE{\TrigVal{r1.area}}
-  \TYPE{\TrigVal{r1.circumradius}}
-  \TYPE{\TrigVal{r1.inradius}}
+\TEST{triangle-fields}{
+  \TrigSolveTriangle{ id = s1, sides = {3, 4, 5} }
+  \TYPE{a=\TrigVal{s1.a}}
+  \TYPE{b=\TrigVal{s1.b}}
+  \TYPE{c=\TrigVal{s1.c}}
+  \TYPE{angle-a=\TrigVal{s1.angle-a}}
+  \TYPE{angle-b=\TrigVal{s1.angle-b}}
+  \TYPE{angle-c=\TrigVal{s1.angle-c}}
+  \TYPE{area=\TrigVal{s1.area}}
+  \TYPE{circumradius=\TrigVal{s1.circumradius}}
+  \TYPE{inradius=\TrigVal{s1.inradius}}
+  \TYPE{heights=\TrigVal{s1.heights}}
+  \TYPE{medians=\TrigVal{s1.medians}}
+  \TYPE{status=\TrigVal{s1.status}}
+  \TYPE{perimeter=\TrigVal{s1.perimeter}}
+  \TYPE{semiperimeter=\TrigVal{s1.semiperimeter}}
+  \TYPE{is-right=\TrigVal{s1.is-right}}
+  \TYPE{solution-count=\TrigVal{s1.solution-count}}
+  \TYPE{vertices=\TrigVal{s1.vertices}}
+  \TYPE{steps=\TrigVal{s1.steps}}
+  \TrigSolveTriangle{ id = s2, sides = {sqrt(3), 1, }, angles = { , 30, } }
+  \TYPE{a=\TrigVal{s2.a}}
+  \TYPE{b=\TrigVal{s2.b}}
+  \TYPE{c=\TrigVal{s2.c}}
+  \TYPE{angle-a=\TrigVal{s2.angle-a}}
+  \TYPE{angle-b=\TrigVal{s2.angle-b}}
+  \TYPE{angle-c=\TrigVal{s2.angle-c}}
+  \TYPE{area=\TrigVal{s2.area}}
+  \TYPE{circumradius=\TrigVal{s2.circumradius}}
+  \TYPE{inradius=\TrigVal{s2.inradius}}
+  \TYPE{heights=\TrigVal{s2.heights}}
+  \TYPE{medians=\TrigVal{s2.medians}}
+  \TYPE{status=\TrigVal{s2.status}}
+  \TYPE{perimeter=\TrigVal{s2.perimeter}}
+  \TYPE{semiperimeter=\TrigVal{s2.semiperimeter}}
+  \TYPE{is-right=\TrigVal{s2.is-right}}
+  \TYPE{solution-count=\TrigVal{s2.solution-count}}
+  \TYPE{vertices=\TrigVal{s2.vertices}}
+  \TYPE{steps=\TrigVal{s2.steps}}
+  \TrigSolveTriangle{ id = s3, points = {(0, 0), (4, 0), (1, 3)} }
+  \TYPE{a=\TrigVal{s3.a}}
+  \TYPE{b=\TrigVal{s3.b}}
+  \TYPE{c=\TrigVal{s3.c}}
+  \TYPE{angle-a=\TrigVal{s3.angle-a}}
+  \TYPE{angle-b=\TrigVal{s3.angle-b}}
+  \TYPE{angle-c=\TrigVal{s3.angle-c}}
+  \TYPE{area=\TrigVal{s3.area}}
+  \TYPE{circumradius=\TrigVal{s3.circumradius}}
+  \TYPE{inradius=\TrigVal{s3.inradius}}
+  \TYPE{heights=\TrigVal{s3.heights}}
+  \TYPE{medians=\TrigVal{s3.medians}}
+  \TYPE{status=\TrigVal{s3.status}}
+  \TYPE{perimeter=\TrigVal{s3.perimeter}}
+  \TYPE{semiperimeter=\TrigVal{s3.semiperimeter}}
+  \TYPE{is-right=\TrigVal{s3.is-right}}
+  \TYPE{solution-count=\TrigVal{s3.solution-count}}
+  \TYPE{vertices=\TrigVal{s3.vertices}}
+  \TYPE{steps=\TrigVal{s3.steps}}
 }
-\TEST{Two sides and the angle; one side and two angles}{
-  \TrigSolveTriangle{id=r2, sides={ , 3, 4}, angles={90, , }}
-  \TYPE{\TrigVal{r2.a}}
-  \TYPE{\TrigVal{r2.angle-b}}
-  \TYPE{\TrigVal{r2.area}}
-  \TrigSolveTriangle{id=r3, sides={ , , 6}, angles={30, 60, }}
-  \TYPE{\TrigVal{r3.a}}
-  \TYPE{\TrigVal{r3.b}}
-  \TYPE{\TrigVal{r3.angle-c}}
+\TEST{triangle-more}{
+  \TrigSolveTriangle{ id = s4, sides = {5, 8, }, angles = { , , 60} }
+  \TYPE{c=\TrigVal{s4.c}}
+  \TYPE{angle-a=\TrigVal{s4.angle-a}}
+  \TYPE{area=\TrigVal{s4.area}}
+  \TrigSolveTriangle{ id = s5, sides = {sqrt(3), 1, }, angles = { , 30, }, branch = obtuse }
+  \TYPE{angle-a=\TrigVal{s5.angle-a}}
+  \TYPE{c=\TrigVal{s5.c}}
+  \TYPE{status=\TrigVal{s5.status}}
+  \TrigSolveTriangle{ id = s6, sides = {10, , }, angles = { , 45, 60} }
+  \TYPE{b=\TrigVal{s6.b}}
+  \TYPE{c=\TrigVal{s6.c}}
+  \TYPE{angle-a=\TrigVal{s6.angle-a}}
+  \TrigSolveTriangle{ id = s7, sides = {a: 7, b: 5}, angles = {C: 60} }
+  \TYPE{c=\TrigVal{s7.c}}
+  \TYPE{circumradius=\TrigVal{s7.circumradius}}
+  \TrigSolveTriangle{ id = s8, sides = {9, 2, 3} }
+  \TYPE{status=\TrigVal{s8.status}}
+  \TYPE{solution-count=\TrigVal{s8.solution-count}}
+  \TYPE{a=\TrigVal{s8.a}}
+  \TYPE{area=\TrigVal{s8.area}}
+  \TrigSolveTriangle{ id = s9, sides = {5, 7, }, angles = {40, , } }
+  \TYPE{status=\TrigVal{s9.status}}
+  \TYPE{angle-b=\TrigVal{s9.angle-b}}
+  \TYPE{c=\TrigVal{s9.c}}
+  \TrigSolveTriangle{ id = s10, sides = {4, 6, }, angles = { , 100, } }
+  \TYPE{status=\TrigVal{s10.status}}
+  \TYPE{angle-a=\TrigVal{s10.angle-a}}
+}
+\TEST{triangle-define}{
+  \TrigDefineTriangle{ id = d1, sides = {5, 12, 13} }
+  \TrigSolveTriangle{ id = d1 }
+  \TYPE{a=\TrigVal{d1.a}}
+  \TYPE{b=\TrigVal{d1.b}}
+  \TYPE{c=\TrigVal{d1.c}}
+}
+\TEST{triangle-bad}{
+  \TrigSetup{ on-error = warning }
+  \TrigSolveTriangle{ id = b1, sides = {3, 4} }
+  \TrigSolveTriangle{ id = b2, sides = {3, -4, 5} }
+  \TrigSolveTriangle{ id = b3, points = {(0, 0), (1, 1)} }
+  \TrigSolveTriangle{ id = b4, sides = {3, 4, 5}, angles = { , , 90} }
 }
 \END

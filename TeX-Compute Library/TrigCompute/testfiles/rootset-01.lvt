@@ -1,0 +1,77 @@
+% T1: RootSet; messages raised here: bad-input, no-form
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage{fasttrig}
+\TrigSetup{ locale = en }
+\begin{document}
+\START
+\TEST{rootset-fields}{
+  \TrigSolveRootSet{ id = s1, families = {pi/6 + k*2pi, 5pi/6 + k*2pi}, domain = {[0, 4pi]} }
+  \TYPE{families=\TrigVal{s1.families}}
+  \TYPE{roots=\TrigVal{s1.roots}}
+  \TYPE{count=\TrigVal{s1.count}}
+  \TYPE{sum=\TrigVal{s1.sum}}
+  \TYPE{points=\TrigVal{s1.points}}
+  \TYPE{sum-over-pi=\TrigVal{s1.sum-over-pi}}
+  \TYPE{smallest-positive=\TrigVal{s1.smallest-positive}}
+  \TYPE{largest-negative=\TrigVal{s1.largest-negative}}
+  \TYPE{steps=\TrigVal{s1.steps}}
+  \TYPE{general=\TrigVal{s1.general}}
+  \TYPE{excluded=\TrigVal{s1.excluded}}
+  \TrigSolveRootSet{ id = s2, families = {k*pi/3}, exclude = {sin(x) = 0} }
+  \TYPE{families=\TrigVal{s2.families}}
+  \TYPE{roots=\TrigVal{s2.roots}}
+  \TYPE{count=\TrigVal{s2.count}}
+  \TYPE{sum=\TrigVal{s2.sum}}
+  \TYPE{points=\TrigVal{s2.points}}
+  \TYPE{sum-over-pi=\TrigVal{s2.sum-over-pi}}
+  \TYPE{smallest-positive=\TrigVal{s2.smallest-positive}}
+  \TYPE{largest-negative=\TrigVal{s2.largest-negative}}
+  \TYPE{steps=\TrigVal{s2.steps}}
+  \TYPE{general=\TrigVal{s2.general}}
+  \TYPE{excluded=\TrigVal{s2.excluded}}
+  \TrigSolveRootSet{ id = s3, families = {k*pi, pi/2 + k*pi} }
+  \TYPE{families=\TrigVal{s3.families}}
+  \TYPE{roots=\TrigVal{s3.roots}}
+  \TYPE{count=\TrigVal{s3.count}}
+  \TYPE{sum=\TrigVal{s3.sum}}
+  \TYPE{points=\TrigVal{s3.points}}
+  \TYPE{sum-over-pi=\TrigVal{s3.sum-over-pi}}
+  \TYPE{smallest-positive=\TrigVal{s3.smallest-positive}}
+  \TYPE{largest-negative=\TrigVal{s3.largest-negative}}
+  \TYPE{steps=\TrigVal{s3.steps}}
+  \TYPE{general=\TrigVal{s3.general}}
+  \TYPE{excluded=\TrigVal{s3.excluded}}
+}
+\TEST{rootset-more}{
+  \TrigSolveRootSet{ id = s4, families = {k*pi/2}, exclude = {k*pi} }
+  \TYPE{families=\TrigVal{s4.families}}
+  \TYPE{excluded=\TrigVal{s4.excluded}}
+  \TYPE{points=\TrigVal{s4.points}}
+  \TrigSolveRootSet{ id = s5, families = {x = pi/4 + k*pi or x = -pi/4 + k*pi} }
+  \TYPE{general=\TrigVal{s5.general}}
+  \TYPE{sum-over-pi=\TrigVal{s5.sum-over-pi}}
+  \TrigSolveRootSet{ id = s6, families = {k*pi}, exclude = {k*pi} }
+  \TYPE{families=\TrigVal{s6.families}}
+  \TYPE{roots=\TrigVal{s6.roots}}
+  \TYPE{sum=\TrigVal{s6.sum}}
+  \TYPE{smallest-positive=\TrigVal{s6.smallest-positive}}
+}
+\TEST{rootset-define}{
+  \TrigDefineRootSet{ id = d1, families = {k*pi} }
+  \TrigSolveRootSet{ id = d1 }
+  \TYPE{families=\TrigVal{d1.families}}
+  \TYPE{roots=\TrigVal{d1.roots}}
+  \TYPE{count=\TrigVal{d1.count}}
+}
+\TEST{rootset-bad}{
+  \TrigSetup{ on-error = warning }
+  \TrigSolveRootSet{ id = b1, roots-of = nothing }
+  \TrigSolveRootSet{ id = b2, families = {pi} }
+  \TrigSolveRootSet{ id = b3, families = {k*1} }
+}
+\END

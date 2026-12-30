@@ -1,22 +1,93 @@
+% T1: Equation; messages raised here: bad-input, no-form
 \input{regression-test.tex}
 \documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
 \usepackage{fasttrig}
+\TrigSetup{ locale = en }
 \begin{document}
 \START
-\TEST{Equation stub}{
-  \TrigSolveEquation{id=e1, eq={sin(x) = 1/2}}
-  \TYPE{\TrigVal{e1.status}}
-  \TYPE{\TrigVal{e1.roots}}
-  \TYPE{\TrigVal{e1.count}}
-  \TYPE{\TrigVal{e1.general}}
+\TEST{equation-fields}{
+  \TrigSolveEquation{ id = s1, eq = {sin(x) = 1/2} }
+  \TYPE{status=\TrigVal{s1.status}}
+  \TYPE{roots=\TrigVal{s1.roots}}
+  \TYPE{count=\TrigVal{s1.count}}
+  \TYPE{general=\TrigVal{s1.general}}
+  \TYPE{families=\TrigVal{s1.families}}
+  \TYPE{excluded=\TrigVal{s1.excluded}}
+  \TYPE{steps=\TrigVal{s1.steps}}
+  \TrigSolveEquation{ id = s2, eq = {2cos(2x - pi/3) = sqrt(3)}, domain = {[0, 2pi)} }
+  \TYPE{status=\TrigVal{s2.status}}
+  \TYPE{roots=\TrigVal{s2.roots}}
+  \TYPE{count=\TrigVal{s2.count}}
+  \TYPE{general=\TrigVal{s2.general}}
+  \TYPE{families=\TrigVal{s2.families}}
+  \TYPE{excluded=\TrigVal{s2.excluded}}
+  \TYPE{steps=\TrigVal{s2.steps}}
+  \TrigSolveEquation{ id = s3, eq = {cos(x) = 1/2}, unit = deg }
+  \TYPE{status=\TrigVal{s3.status}}
+  \TYPE{roots=\TrigVal{s3.roots}}
+  \TYPE{count=\TrigVal{s3.count}}
+  \TYPE{general=\TrigVal{s3.general}}
+  \TYPE{families=\TrigVal{s3.families}}
+  \TYPE{excluded=\TrigVal{s3.excluded}}
+  \TYPE{steps=\TrigVal{s3.steps}}
 }
-\TEST{Equation on a range}{
-  \TrigSolveEquation{id=e2, eq={sin(x) = 0}, range-spec={[-pi, pi)}}
-  \TYPE{\TrigVal{e2.status}}
-  \TYPE{\TrigVal{e2.roots}}
-  \TYPE{\TrigVal{e2.count}}
-  \TrigSolveEquation{id=e3, eq={cos(x) = 1/2}, range-spec={[2; 3]}}
-  \TYPE{\TrigVal{e3.status}}
-  \TYPE{\TrigVal{e3.count}}
+\TEST{equation-more}{
+  \TrigSolveEquation{ id = s4, eq = {sin(x) + sqrt(3)cos(x) = 1} }
+  \TYPE{general=\TrigVal{s4.general}}
+  \TYPE{roots=\TrigVal{s4.roots}}
+  \TYPE{steps=\TrigVal{s4.steps}}
+  \TrigSolveEquation{ id = s5, eq = {2sin(x)^2 - 3sin(x) + 1 = 0} }
+  \TYPE{general=\TrigVal{s5.general}}
+  \TYPE{count=\TrigVal{s5.count}}
+  \TrigSolveEquation{ id = s6, eq = {sin(3x) = sin(x)} }
+  \TYPE{general=\TrigVal{s6.general}}
+  \TrigSolveEquation{ id = s7, eq = {sin(2x) = cos(x)} }
+  \TYPE{general=\TrigVal{s7.general}}
+  \TrigSolveEquation{ id = s8, eq = {sin(2x)/(1 + cos(2x)) = 0} }
+  \TYPE{general=\TrigVal{s8.general}}
+  \TYPE{excluded=\TrigVal{s8.excluded}}
+  \TrigSolveEquation{ id = s9, eq = {sin(x) = 1/3} }
+  \TYPE{general=\TrigVal{s9.general}}
+  \TYPE{roots=\TrigVal{s9.roots}}
+  \TrigSolveEquation{ id = s10, eq = {3sin(x) + 4cos(x) = 5} }
+  \TYPE{general=\TrigVal{s10.general}}
+  \TrigSolveEquation{ id = s11, eq = {sin(x) = 2} }
+  \TYPE{status=\TrigVal{s11.status}}
+  \TYPE{roots=\TrigVal{s11.roots}}
+  \TYPE{general=\TrigVal{s11.general}}
+  \TYPE{families=\TrigVal{s11.families}}
+  \TrigSolveEquation{ id = s12, eq = {sin(x)^2 + cos(x)^2 = 1} }
+  \TYPE{status=\TrigVal{s12.status}}
+  \TYPE{general=\TrigVal{s12.general}}
+  \TYPE{roots=\TrigVal{s12.roots}}
+  \TrigSolveEquation{ id = s13, eq = {sin(2x) = 0}, exclude = {sin(x) = 0} }
+  \TYPE{general=\TrigVal{s13.general}}
+  \TYPE{excluded=\TrigVal{s13.excluded}}
+  \TrigSolveEquation{ id = s14, eq = {sin(x) = x/2}, domain = {[-3, 3]} }
+  \TYPE{status=\TrigVal{s14.status}}
+  \TYPE{roots=\TrigVal{s14.roots}}
+  \TYPE{general=\TrigVal{s14.general}}
+  \TrigSolveEquation{ id = s15, eq = {tan(t) = -1}, var = t }
+  \TYPE{general=\TrigVal{s15.general}}
+  \TYPE{roots=\TrigVal{s15.roots}}
+}
+\TEST{equation-define}{
+  \TrigDefineEquation{ id = d1, eq = {cos(x) = 1} }
+  \TrigSolveEquation{ id = d1 }
+  \TYPE{status=\TrigVal{d1.status}}
+  \TYPE{roots=\TrigVal{d1.roots}}
+  \TYPE{count=\TrigVal{d1.count}}
+}
+\TEST{equation-bad}{
+  \TrigSetup{ on-error = warning }
+  \TrigSolveEquation{ id = b1, eq = {sin(x)} }
+  \TrigSolveEquation{ id = b2, eq = {sin(y) = 1} }
+  \TrigSolveEquation{ id = b3, eq = {sin(x) = x/2} }
+  \TrigSolveEquation{ id = b4, eq = {sin(x) = 0}, domain = {[2pi, 0]} }
+  \TrigSolveEquation{ id = b5, eq = {sin(x = 1} }
 }
 \END

@@ -215,14 +215,14 @@ def _normalize_braced_val(got, field_type):
 
 
 _AT = {"n": 7, "k": 4, "t": 1.9, "S_k": 5.3, "S_m": 5.3, "u_k": 2.7, "L": 0.83, "q": 1.3, "r": 0.7, "d": 1.9, "u_1": 3.1}
-_MATH = {n: getattr(math, n) for n in ("sin", "cos", "tan", "exp", "sqrt", "pi", "e")} | {"ln": math.log, "abs": abs, "__builtins__": {}}
+_MATH = {n: getattr(math, n) for n in ("sin", "cos", "tan", "exp", "sqrt", "pi", "e")} | {"arcsin": math.asin, "arccos": math.acos, "arctan": math.atan, "cot": lambda v: 1 / math.tan(v), "ln": math.log, "abs": abs, "__builtins__": {}}
 
 
 def _split_top(text, mark):
     """Tách ở `mark` nằm ngoài mọi ngoặc."""
     parts, depth, start, i = [], 0, 0, 0
     while i < len(text):
-        depth += (text[i] in "([") - (text[i] in ")]")
+        depth += (text[i] in "([{") - (text[i] in ")]}")
         if depth == 0 and text.startswith(mark, i):
             parts.append(text[start:i])
             i = start = i + len(mark)
@@ -246,7 +246,7 @@ def _same_text(got, want, tolerance):
     got, want = got.strip(), want.strip()
     if got == want:
         return True
-    for mark in (";", " U ", ",", ":", "="):
+    for mark in (";", " U ", " or ", "<", ">", ",", ":", "="):
         a, b = _split_top(got, mark), _split_top(want, mark)
         if len(a) != len(b):
             return False
@@ -255,7 +255,7 @@ def _same_text(got, want, tolerance):
     a, b = _worth(got), _worth(want)
     if a and b:
         return all(abs(x - y) <= 4 * tolerance * max(1.0, abs(y)) for x, y in zip(a, b))
-    if got and want and got[0] + got[-1] == want[0] + want[-1] and got[0] in "([" and got[-1] in ")]":
+    if got and want and got[0] + got[-1] == want[0] + want[-1] and got[0] in "([{" and got[-1] in ")]}":
         return _same_text(got[1:-1], want[1:-1], tolerance)
     return False
 

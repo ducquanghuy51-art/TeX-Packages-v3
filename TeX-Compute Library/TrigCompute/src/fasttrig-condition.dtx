@@ -1,0 +1,49 @@
+% \iffalse meta-comment
+% Part of fasttrig. Typeset through fasttrig.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Conditions for a Parameter}
+%
+% An equation that is linear in the parameter |m| becomes |m = g(x)|. The
+% values of |g| on the domain, with their number, give the condition.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Conditions for a Parameter}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fasttrig>
+\cs_new_protected:Npn \fasttrig_condition_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fasttrig_condition_solve:
+  {
+    \@@_start:n { x }
+    \tc_x_put_none:n
+      {
+        condition , intervals , integers , integer-count , integer-sum , steps
+      }
+    \tl_clear:N \l_@@_lows_tl
+    \tc_item_get:nN { param } \l_@@_param_tl
+    \bool_lazy_or:nnT
+      { ! \int_compare_p:nNn { \tl_count:N \l_@@_param_tl } = { 1 } }
+      { \str_if_eq_p:VV \l_@@_param_tl \l_@@_var_tl }
+      { \tc_object_bad:Vn \l_@@_param_tl { trig-letter } }
+    \tc_object_if_ok:T { \@@_domain:n { domain } }
+    \tc_object_if_ok:T { \@@_co_count: }
+    \tc_object_if_ok:T
+      {
+        \@@_raw:nN { eq } \l_@@_part_tl
+        \@@_equation:VN \l_@@_part_tl \l_@@_eq_tl
+      }
+    \tc_object_if_ok:T { \@@_co_linear: }
+    \tc_object_if_ok:T { \@@_image:V \l_@@_co_g_tl }
+    \tc_object_if_ok:T { \@@_co_free: \@@_co_pieces: \@@_co_put: }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

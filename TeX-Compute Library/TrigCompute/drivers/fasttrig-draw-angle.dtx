@@ -6,14 +6,9 @@
 %
 % \section{Drawing an Angle}
 %
-% \cs{TrigDrawAngle} draws the unit circle and the terminal ray of the angle.
-%
-% \begin{function}{\fasttrig_angle_draw:}
-%   \begin{syntax}
-%     \cs{fasttrig_angle_draw:}
-%   \end{syntax}
-%   Called inside a read-only transaction. Not expandable.
-% \end{function}
+% \cs{TrigDrawAngle} draws the unit circle with the angle, only the arc, the
+% circle with the axis of a ratio, or with |view=table| the table of values.
+% More than one angle gives more than one point.
 %
 % \end{documentation}
 %
@@ -24,49 +19,122 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fasttrig>
-\tl_new:N \l_@@_ang_dd_tl
-\fp_new:N \l_@@_ang_da_fp
+\tl_new:N \l_@@_ang_from_tl
+\tl_new:N \l_@@_ang_to_tl
 \tl_new:N \l_@@_ang_path_tl
 \int_new:N \l_@@_ang_n_int
+\seq_new:N \l_@@_ang_seq
 \cs_new_protected:Npn \fasttrig_angle_draw:
   {
-    \tc_object_get:nN { deg } \l_@@_ang_dd_tl
-    \tl_if_blank:VT \l_@@_ang_dd_tl { \tl_set:Nn \l_@@_ang_dd_tl { 60 } }
-    \fp_set:Nn \l_@@_ang_da_fp { \l_@@_ang_dd_tl }
-    \tc_draw_begin:n { -1.4 , 1.4 , -1.4 , 1.4 }
-    \tc_draw_axes:n { xy }
-    \tc_draw_circle:nnn { curve } { (0,0) } { 1 }
-    \tc_draw_segment:nne { line } { (0,0) }
-      { ( \fp_eval:n { round(cosd(\l_@@_ang_da_fp),4) } ,
-          \fp_eval:n { round(sind(\l_@@_ang_da_fp),4) } ) }
-    \tc_draw_point:nen { point }
-      { ( \fp_eval:n { round(cosd(\l_@@_ang_da_fp),4) } ,
-          \fp_eval:n { round(sind(\l_@@_ang_da_fp),4) } ) } { $P$ }
-    \fp_compare:nNnTF { abs(\l_@@_ang_da_fp) } > { 360 }
-      { \@@_ang_spiral: }
+    \@@_view_keys:n
       {
-        \tc_draw_arc:neeee { curve } { (0,0) } { 0.3 } { 0 }
-          { \fp_eval:n { round(\l_@@_ang_da_fp,4) } }
+        quadrants , special-angles , tangent-axes , polygon , projections ,
+        arc , deg , rad , sin , cos , tan , cot
       }
+    \tc_item_take:nN { _angles } \l_@@_ang_seq
+    \seq_if_empty:NTF \l_@@_ang_seq { \@@_view_none:n { trig-no-graph } }
+      {
+        \str_case:VnF \l_tc_chart_view_tl
+          {
+            { table } { \@@_ang_table: }
+            { axis-line } { \@@_ang_axis: }
+            { arc } { \@@_ang_arc_only: }
+          }
+          { \@@_ang_circle: }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{The circle}
+% One angle has its arc; many angles have it only if |show| asks.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ang_circle:
+  {
+    \@@_view_circle:
+    \tc_chart_extra:nT { tangent-axes } { \@@_ang_tangents: }
+    \@@_view_marks:N \l_@@_ang_seq
+    \seq_map_inline:Nn \l_@@_ang_seq { \@@_ang_ray:e { \tc_x_fp:n {##1} } }
+    \int_compare:nNnTF { \seq_count:N \l_@@_ang_seq } = { 1 }
+      { \use:n } { \tc_chart_extra:nT { arc } }
+      { \@@_ang_arcs:n { 0.3 } }
     \tc_draw_end:
   }
-% More than one turn is a spiral, so that the turns can be counted. After
-% four turns the rest is left out.
+\cs_new_protected:Npn \@@_ang_ray:n #1
+  {
+    \tc_draw_segment:nne { line } { (0,0) } { \@@_view_on:nn {#1} { 1 } }
+    \@@_view_point:eee { \@@_view_on:nn {#1} { 1 } } { \@@_view_side:n {#1} }
+      { $ \@@_ang_letter: $ }
+  }
+\cs_generate_variant:Nn \@@_ang_ray:n { e }
+%    \end{macrocode}
+%
+% One point is |P|, more points have numbers.
+%    \begin{macrocode}
+\cs_new:Npn \@@_ang_letter:
+  {
+    P \int_compare:nNnT { \seq_count:N \l_@@_ang_seq } > { 1 }
+      { \exp_not:N \sb { \int_use:N \l_@@_view_int } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Arcs}
+% From |from-angle|, or from zero, to each angle. More than one turn is a
+% spiral, so that the turns can be counted; after four turns the rest is
+% left out.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ang_arcs:n #1
+  {
+    \tc_key_get:nN { from-angle } \l_@@_ang_from_tl
+    \tl_if_empty:NTF \l_@@_ang_from_tl { \tl_set:Nn \l_@@_ang_from_tl { 0 } }
+      {
+        \tl_set:Ne \l_@@_part_tl { \tl_to_str:V \l_@@_ang_from_tl }
+        \@@_number:VN \l_@@_part_tl \l_@@_tree_tl
+        \bool_lazy_and:nnT
+          { \str_if_eq_p:ee { \tc_object_item:n { unit } } { deg } }
+          { ! \str_if_eq_p:ee { \@@_ang_if_pi: } { pi } }
+          {
+            \tl_set:Ne \l_@@_tree_tl
+              { \tc_x_mul:nn { \exp_not:V \l_@@_tree_tl }
+                { \@@_pi:nn { 1 } { 180 } } }
+          }
+        \tl_set:Ne \l_@@_ang_from_tl { \@@_ang_degrees:V \l_@@_tree_tl }
+      }
+    \seq_map_inline:Nn \l_@@_ang_seq
+      {
+        \tl_set:Ne \l_@@_ang_to_tl { \@@_ang_degrees:n {##1} }
+        \@@_ang_arc:n {#1}
+      }
+  }
+\cs_new:Npn \@@_ang_if_pi: { \str_if_in:NnT \l_@@_part_tl { pi } { pi } }
+\cs_new:Npn \@@_ang_degrees:n #1
+  { \fp_eval:n { round( 180 * ( \tc_x_fp:n {#1} ) / pi , 4 ) } }
+\cs_generate_variant:Nn \@@_ang_degrees:n { V }
+\cs_new_protected:Npn \@@_ang_arc:n #1
+  {
+    \fp_compare:nNnTF { abs( \l_@@_ang_to_tl - ( \l_@@_ang_from_tl ) ) } >
+      { 360 }
+      { \@@_ang_spiral: }
+      {
+        \tc_draw_arc:neeee { curve } { (0,0) } {#1} { \l_@@_ang_from_tl }
+          { \l_@@_ang_to_tl }
+      }
+  }
 \cs_new_protected:Npn \@@_ang_spiral:
   {
+    \fp_set:Nn \l_@@_arc_fp { \l_@@_ang_to_tl }
     \bool_while_do:nn
-      { \fp_compare_p:nNn { abs(\l_@@_ang_da_fp) } > { 1440 } }
-      {
-        \fp_sub:Nn \l_@@_ang_da_fp { 360 * sign(\l_@@_ang_da_fp) }
-      }
+      { \fp_compare_p:nNn { abs( \l_@@_arc_fp ) } > { 1440 } }
+      { \fp_sub:Nn \l_@@_arc_fp { 360 * sign( \l_@@_arc_fp ) } }
     \int_set:Nn \l_@@_ang_n_int
-      { \fp_to_int:n { ceil( abs(\l_@@_ang_da_fp) / 10 ) } }
+      { \fp_to_int:n { ceil( abs( \l_@@_arc_fp ) / 10 ) } }
     \tl_clear:N \l_@@_ang_path_tl
     \int_step_inline:nnn { 0 } { \l_@@_ang_n_int }
       {
         \tl_put_right:Ne \l_@@_ang_path_tl
-          { ( \@@_ang_turn:nn { cosd } {##1} ,
-              \@@_ang_turn:nn { sind } {##1} ) ; }
+          {
+            ( \@@_ang_turn:nn { cosd } {##1} , \@@_ang_turn:nn { sind }
+              {##1} ) ;
+          }
       }
     \tc_draw_path:ne { curve } { \l_@@_ang_path_tl }
   }
@@ -75,9 +143,155 @@
     \fp_eval:n
       {
         round( ( 0.2 + 0.25 * #2 / \l_@@_ang_n_int )
-          * #1( \l_@@_ang_da_fp * #2 / \l_@@_ang_n_int ) , 4 )
+          * #1( \l_@@_ang_from_tl + ( \l_@@_arc_fp - ( \l_@@_ang_from_tl ) )
+            * #2 / \l_@@_ang_n_int ) , 4 )
       }
   }
+%    \end{macrocode}
+%
+% Only the directed arc and its two rays.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ang_arc_only:
+  {
+    \tc_draw_begin:n { -1.3 , 1.3 , -1.3 , 1.3 }
+    \seq_map_inline:Nn \l_@@_ang_seq { \@@_ang_ray:e { \tc_x_fp:n {##1} } }
+    \@@_ang_arcs:n { 0.5 }
+    \@@_ang_side:e { \fp_eval:n { \l_@@_ang_from_tl * pi / 180 } }
+    \tc_draw_end:
+  }
+\cs_new_protected:Npn \@@_ang_side:n #1
+  {
+    \tc_draw_segment:nne { line } { (0,0) } { \@@_view_on:nn {#1} { 1 } }
+    \tc_draw_point:nnn { point } { (0,0) } { }
+    \@@_view_text:enn { \@@_view_on:nn {#1} { 1 } } { right } { $A$ }
+    \@@_view_text:nnn { (0,0) } { below~left } { $O$ }
+  }
+\cs_generate_variant:Nn \@@_ang_side:n { e }
+%    \end{macrocode}
+%
+% \subsection{Axes of the ratios}
+% The axes of the tangent and the cotangent touch the circle.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ang_tangents:
+  {
+    \tc_draw_line:nn { segment } { 1 , 0 , 1 }
+    \tc_draw_line:nn { segment } { 0 , 1 , 1 }
+    \@@_view_text:nnn { (1,-1.25) } { right } { $\tan$ }
+    \@@_view_text:nnn { (-1.15,1) } { above } { $\cot$ }
+  }
+%    \end{macrocode}
+%
+% The points with the ratio |value| and the line that joins them.
+%    \begin{macrocode}
+\tl_new:N \l_@@_ang_ratio_tl
+\cs_new_protected:Npn \@@_ang_axis:
+  {
+    \tl_set:Ne \l_@@_ang_ratio_tl { \tc_object_item:n { ratio-name } }
+    \tl_if_empty:NTF \l_@@_ang_ratio_tl
+      { \@@_view_none:n { trig-no-ratio } } { \@@_ang_axis_draw: }
+  }
+\cs_new_protected:Npn \@@_ang_axis_draw:
+  {
+    \@@_raw:nN { value } \l_@@_part_tl
+    \@@_number:VN \l_@@_part_tl \l_@@_tree_tl
+    \tl_set:Ne \l_@@_ang_to_tl
+      { \fp_eval:n { round( \tc_x_fp:V \l_@@_tree_tl , 4 ) } }
+    \@@_view_value:VN \l_@@_tree_tl \l_@@_ang_path_tl
+    \@@_ang_axis_open:
+    \str_case:Vn \l_@@_ang_ratio_tl
+      {
+        { sin }
+          { \@@_ang_mark:nnn { 0 , 1 } { 0 , \l_@@_ang_to_tl } { above~left } }
+        { cos }
+          { \@@_ang_mark:nnn { 1 , 0 } { \l_@@_ang_to_tl , 0 } { below~right } }
+        { tan } { \@@_ang_through:nn { 1 , 0 } { 1 , \l_@@_ang_to_tl } }
+        { cot } { \@@_ang_through:nn { 0 , 1 } { \l_@@_ang_to_tl , 1 } }
+      }
+    \@@_view_marks:N \l_@@_ang_seq
+    \seq_map_inline:Nn \l_@@_ang_seq { \@@_ang_ray:e { \tc_x_fp:n {##1} } }
+    \tc_draw_end:
+  }
+%    \end{macrocode}
+%
+% The window has room for the value on the axis.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ang_axis_open:
+  {
+    \fp_set:Nn \l_@@_arc_fp
+      {
+        \str_if_in:nVTF { sincos } \l_@@_ang_ratio_tl { 1.4 }
+          { max( 1.4 , min( 3.5 , abs( \l_@@_ang_to_tl ) + 0.4 ) ) }
+      }
+    \tc_draw_begin:e
+      {
+        \fp_eval:n { - \l_@@_arc_fp } , \fp_eval:n { \l_@@_arc_fp } ,
+        \fp_eval:n { - \l_@@_arc_fp } , \fp_eval:n { \l_@@_arc_fp }
+      }
+    \tc_draw_axes:n { xy }
+    \tc_draw_circle:nnn { curve } { (0,0) } { 1 }
+  }
+%    \end{macrocode}
+%
+% A dashed line through the value, across its axis.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ang_mark:nnn #1#2#3
+  {
+    \tc_draw_line:ne { plot.asymptote } { #1 , \l_@@_ang_to_tl }
+    \@@_ang_value:nn {#2} {#3}
+  }
+\cs_new_protected:Npn \@@_ang_value:nn #1#2
+  {
+    \tc_draw_point:nen { point } { (#1) } { }
+    \@@_view_text:ene { (#1) } {#2} { $ \exp_not:V \l_@@_ang_path_tl $ }
+  }
+%    \end{macrocode}
+%
+% The axis of a tangent, and the line from the centre to the value.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ang_through:nn #1#2
+  {
+    \tc_draw_line:nn { segment } { #1 , 1 }
+    \use:e { \exp_not:N \@@_ang_line:nn #2 }
+    \@@_ang_value:nn {#2} { above~right }
+  }
+\cs_new_protected:Npn \@@_ang_line:nn #1#2
+  { \tc_draw_line:ne { plot.asymptote } { #2 , \fp_eval:n { - (#1) } , 0 } }
+%    \end{macrocode}
+%
+% \subsection{The table}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ang_table:
+  {
+    \tc_chart_tab_new:n { 1.3 }
+    \tc_chart_usual:nT { deg }
+      {
+        \seq_set_map_e:NNn \l_@@_view_seq \l_@@_ang_seq
+          { {x} { \@@_ang_degrees:n {##1} } { } }
+        \tc_chart_tab_line:nN { $x$~($ \sp \circ $) } \l_@@_view_seq
+      }
+    \tc_chart_usual:nT { rad } { \tc_chart_tab_line:nN { $x$ } \l_@@_ang_seq }
+    \clist_map_inline:nn { sin , cos , tan , cot }
+      { \tc_chart_usual:nT {##1} { \@@_ang_row:n {##1} } }
+    \tc_chart_tab_show:
+  }
+%    \end{macrocode}
+%
+% Two bars where the ratio has no value.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ang_row:n #1
+  {
+    \seq_clear:N \l_@@_view_seq
+    \seq_map_inline:Nn \l_@@_ang_seq
+      {
+        \@@_ag_ratio:nnN {#1} {##1} \l_@@_tree_tl
+        \tl_if_empty:NT \l_@@_tree_tl
+          { \tl_set:Nn \l_@@_tree_tl { {t} { $\Vert$ } { } } }
+        \seq_put_right:NV \l_@@_view_seq \l_@@_tree_tl
+      }
+    \exp_args:Nc \@@_ang_head:NN { #1 } \l_@@_view_seq
+  }
+\cs_new_protected:Npn \@@_ang_head:NN #1#2
+  { \tc_chart_tab_line:nN { $#1 x$ } #2 }
 %</code>
 %    \end{macrocode}
 %

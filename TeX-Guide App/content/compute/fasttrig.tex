@@ -1,38 +1,133 @@
-%# Angle | Góc lượng giác theo độ hoặc radian: giá trị đặc biệt, góc phần tư và hình trên đường tròn đơn vị.
+%# Angle | Góc lượng giác: đổi độ và radian, giá trị sin, cos, tan, cot, tìm góc từ một giá trị, hình trên đường tròn đơn vị, bảng giá trị.
 %! Angle: Góc 420 độ trên đường tròn đơn vị
-%> Góc quá một vòng vẫn cho giá trị đúng. Giá trị có căn được in thành căn; thêm decimals thì in số thập phân.
+%> Giá trị có căn được in thành căn; thêm decimals thì in số thập phân.
 \TrigSolveAngle{id=a, angle=420, unit=deg}
-Góc phần tư thứ $\TrigPrint{from=a.quadrant}$, $\cos 420^\circ = \TrigPrint{from=a.cos}$
+$420^\circ = \TrigPrint{from=a.rad}$, góc phần tư thứ $\TrigPrint{from=a.quadrant}$, $\cos 420^\circ = \TrigPrint{from=a.cos}$
 
 \begin{center}\TrigDrawAngle{id=a}\end{center}
-%# Equation | Phương trình lượng giác cơ bản: nghiệm trên một khoảng cho trước và họ nghiệm.
+%! Angle: Cho sin x = 3/5 và x ở góc phần tư II
+\TrigSolveAngle{id=b, ratio-name=sin, value=3/5, quadrant=2, expr={tan(x) + cos(x)}}
+$\cos x = \TrigPrint{from=b.cos}$, $\tan x = \TrigPrint{from=b.tan}$, $\tan x + \cos x = \TrigPrint{from=b.result}$.
+%! Angle: Các góc có sin bằng 1/2 trên trục sin
+\TrigSolveAngle{id=c, ratio-name=sin, value=1/2}
+Trong $[0; 2\pi)$: $\TrigPrint{from=c.candidates}$.
+
+\begin{center}\TrigDrawAngle{id=c, view=axis-line}\end{center}
+%! Angle: Bảng giá trị của các góc đặc biệt
+\TrigSolveAngle{id=d, angles={0, 30, 45, 60, 90}, unit=deg}
+\begin{center}\TrigDrawAngle{id=d, view=table}\end{center}
+%# Equation | Phương trình lượng giác: nghiệm tổng quát, nghiệm trên một khoảng, tự loại điểm không xác định.
 %! Equation: Giải phương trình sin x = 1/2
 \TrigSolveEquation{id=e, eq={sin(x) = 1/2}}
+$\TrigPrint{from=e.general}$
+
 Trong $[0; 2\pi)$ có $\TrigPrint{from=e.count}$ nghiệm: $\TrigPrint{from=e.roots}$.
 %! Equation: Nghiệm trên khoảng đề bài cho
 %> Ngoặc vuông lấy đầu mút, ngoặc tròn thì không.
-\TrigSolveEquation{id=k, eq={cos(x) = -1/2}, range-spec={[-pi, 3pi)}}
-Trên $[-\pi; 3\pi)$ có $\TrigPrint{from=k.count}$ nghiệm: $\TrigPrint{from=k.roots}$.
-%# Transform | Rút gọn biểu thức bằng các đồng nhất thức lượng giác thường gặp.
-%! Transform: Rút gọn 2 sin x cos x
-%> Thư viện nhận 10 đồng nhất thức cơ bản; biểu thức ngoài danh sách được trả lại nguyên vẹn.
-\TrigSolveTransform{id=t, expr={2*sin(x)*cos(x)}}
-Kết quả: \texttt{\TrigVal{t.result}}
-%# Wave | Hàm sóng dạng A sin(bx + c): biên độ, chu kỳ, pha, giá trị lớn nhất và nhỏ nhất.
-%! Wave: Biên độ và chu kỳ của một dao động
-\TrigSolveWave{id=w, expr={3*sin(2*x - pi/3)}}
-Biên độ $\TrigPrint{from=w.amplitude}$, chu kỳ $\approx \TrigPrint{from=w.period, decimals=3}$.
+\TrigSolveEquation{id=k, eq={2cos(2x - pi/3) = sqrt(3)}, domain={[-pi, pi)}}
+Có $\TrigPrint{from=k.count}$ nghiệm: $\TrigPrint{from=k.roots}$.
+%! Equation: Phương trình bậc hai đối với sin x
+\TrigSolveEquation{id=h, eq={2sin(x)^2 - 3sin(x) + 1 = 0}}
+$\TrigPrint{from=h.general}$
+%! Equation: Phương trình có mẫu
+%> Điểm làm mẫu bằng 0 tự bị loại, xem ở trường excluded.
+\TrigSolveEquation{id=m, eq={sin(2x)/(1 + cos(2x)) = 0}}
+Loại: $\TrigPrint{from=m.excluded}$. Nghiệm: $\TrigPrint{from=m.general}$
+%# Inequality | Bất phương trình lượng giác: tập nghiệm và các khoảng nghiệm trong một đoạn.
+%! Inequality: Giải sin x >= 1/2
+\TrigSolveInequality{id=q, ineq={sin(x) >= 1/2}, domain={[0, 2pi]}}
+Tập nghiệm: $\TrigPrint{from=q.general}$
 
-\begin{center}\TrigDrawWave{id=w}\end{center}
-%# Triangle | Giải tam giác khi biết ba cạnh, hai cạnh và góc xen giữa, hoặc một cạnh và hai góc: các cạnh, góc, diện tích, bán kính đường tròn ngoại tiếp và nội tiếp.
-%! Triangle: Giải tam giác 5, 12, 13
-\TrigSolveTriangle{id=t, sides={5, 12, 13}}
-$S = \TrigPrint{from=t.area}$, $R = \TrigPrint{from=t.circumradius}$, $r = \TrigPrint{from=t.inradius}$
+Trên $[0; 2\pi]$: $\TrigPrint{from=q.intervals}$
+%# RootSet | Họ nghiệm: gộp nhiều họ, loại điều kiện, lọc theo khoảng, tính tổng, vẽ trên đường tròn.
+%! RootSet: Gộp nghiệm của hai phương trình
+%> Gọi tên các phương trình đã giải, hoặc viết thẳng các họ nghiệm.
+\TrigSolveEquation{id=p, eq={sin(x) = 0}}
+\TrigSolveEquation{id=r, eq={cos(x) = 0}}
+\TrigSolveRootSet{id=s, roots-of={p, r}}
+Các họ: $\TrigPrint{from=s.families}$
 
-\begin{center}\TrigDrawTriangle{id=t}\end{center}
+\begin{center}\TrigDrawRootSet{id=s}\end{center}
+%=
+\TrigSolveRootSet{id=s, families={k*pi, pi/2 + k*pi}}
+Các họ: $\TrigPrint{from=s.families}$
+
+\begin{center}\TrigDrawRootSet{id=s}\end{center}
+%! RootSet: Tổng các nghiệm trên [0; 4pi]
+\TrigSolveRootSet{id=t, families={pi/6 + k*2pi, 5pi/6 + k*2pi}, domain={[0, 4pi]}}
+Có $\TrigPrint{from=t.count}$ nghiệm, tổng bằng $\TrigPrint{from=t.sum}$.
+%! RootSet: Loại các điểm làm sin x = 0
+\TrigSolveRootSet{id=u, families={k*pi/3}, exclude={sin(x) = 0}}
+Còn lại: $\TrigPrint{from=u.families}$
+
+\begin{center}\TrigDrawRootSet{id=u, show=polygon}\end{center}
+%# Condition | Tìm tham số để phương trình lượng giác có nghiệm, hoặc có đúng số nghiệm cho trước.
+%! Condition: Tìm m để 3sin x + 4cos x = m có nghiệm
+\TrigSolveCondition{id=v, eq={3sin(x) + 4cos(x) = m}, param=m}
+$\TrigPrint{from=v.condition}$, có $\TrigPrint{from=v.integer-count}$ giá trị nguyên của $m$.
+%! Condition: Tìm m để 2sin x = m có đúng 2 nghiệm trên [0; pi]
+\TrigSolveCondition{id=w, eq={2sin(x) = m}, param=m, count=2, domain={[0, pi]}}
+$\TrigPrint{from=w.condition}$
+%# Transform | Biến đổi biểu thức: rút gọn, khai triển, thành tích, thành tổng, hạ bậc, một sóng; kiểm đẳng thức.
+%! Transform: Đưa tổng về tích
+\TrigSolveTransform{id=x, expr={sin(x) + sin(2x) + sin(3x)}, form-of=product}
+$\sin x + \sin 2x + \sin 3x = \TrigPrint{from=x.result}$
+%! Transform: Hạ bậc
+\TrigSolveTransform{id=y, expr={cos(x)^4}, form-of=lowered-power}
+$\cos^4 x = \TrigPrint{from=y.result}$
+%! Transform: Viết thành một sóng
+\TrigSolveTransform{id=z, expr={sin(x) + sqrt(3)cos(x)}, form-of=single-wave}
+$\sin x + \sqrt3\cos x = \TrigPrint{from=z.result}$
+%! Transform: Kiểm đẳng thức trong tam giác
+%> Ghi var={A, B, C} thì A, B, C là ba góc của một tam giác.
+\TrigSolveTransform{id=i, left={tan(A) + tan(B) + tan(C)}, right={tan(A)tan(B)tan(C)}, var={A, B, C}}
+Đẳng thức đúng: \TrigPrint{from=i.is-valid}.
+%# Wave | Hàm lượng giác: chu kỳ, tập giá trị, chẵn lẻ, đồ thị, bảng dấu; dao động, vòng quay, đo chiều cao.
+%! Wave: Khảo sát y = 3sin(2x - pi/3) + 1
+\TrigSolveWave{id=w, expr={3sin(2x - pi/3) + 1}}
+Chu kỳ $\TrigPrint{from=w.period}$, tập giá trị $\TrigPrint{from=w.range}$, lớn nhất tại $x = \TrigPrint{from=w.max-at}$.
+
+\begin{center}\TrigDrawWave{id=w, show={extrema}}\end{center}
+%! Wave: Hai đồ thị và phần thỏa bất phương trình
+%> Khóa with nhận tên hàm, tên bất phương trình đã giải, hoặc viết thẳng biểu thức.
+\TrigSolveWave{id=f, expr={sin(x)}, domain={[0, 2pi]}}
+\TrigSolveWave{id=g, expr={cos(x)}}
+\TrigSolveInequality{id=q, ineq={sin(x) >= cos(x)}}
+\begin{center}\TrigDrawWave{id=f, with={g, q}, fill=true}\end{center}
+%=
+\TrigSolveWave{id=f, expr={sin(x)}, domain={[0, 2pi]}}
+\TrigSolveInequality{id=q, ineq={sin(x) >= cos(x)}}
+\begin{center}\TrigDrawWave{id=f, with={cos(x), q}, fill=true}\end{center}
+%! Wave: Bảng xét dấu
+\TrigSolveWave{id=l, expr={2sin(x) - 1}, domain={[0, 2pi]}}
+\begin{center}\TrigDrawWave{id=l, view=sign-table}\end{center}
+%! Wave: Vòng quay cao bao nhiêu sau 10 phút
+\TrigSolveWave{id=o, radius=50, center-height=60, period=30, at=10, threshold=85}
+Sau 10 phút cabin cao $\TrigPrint{from=o.height}$ m; đạt 85 m vào các phút $\TrigPrint{from=o.reach-times}$.
+
+\begin{center}\TrigDrawWave{id=o}\end{center}
+%! Wave: Đo chiều cao tháp từ hai chỗ đứng
+\TrigSolveWave{id=n, distance=20, angles={30, 45}, eye-height=1.5}
+Tháp cao $\TrigPrint{from=n.height, decimals=2}$ m.
+
+\begin{center}\TrigDrawWave{id=n}\end{center}
+%# Triangle | Giải tam giác từ ba dữ kiện hoặc ba đỉnh: cạnh, góc, diện tích, bán kính, đường cao, trung tuyến.
 %! Triangle: Hai cạnh và góc xen giữa
-%> Cạnh a, b, c và góc A, B, C giữ đúng chỗ; chỗ chưa biết để trống.
-\TrigSolveTriangle{id=u, sides={5, 8, }, angles={ , , 60}}
-$c = \TrigPrint{from=u.c}$, $\widehat A \approx \TrigPrint{from=u.angle-a, decimals=2}^\circ$
+%> Viết tên cạnh và góc, hoặc giữ đúng chỗ a, b, c và để trống chỗ chưa biết.
+\TrigSolveTriangle{id=u, sides={a: 5, b: 8}, angles={C: 60}}
+$c = \TrigPrint{from=u.c}$, $S = \TrigPrint{from=u.area}$, $R = \TrigPrint{from=u.circumradius}$
 
-\begin{center}\TrigDrawTriangle{id=u}\end{center}
+\begin{center}\TrigDrawTriangle{id=u, show={angles}}\end{center}
+%=
+\TrigSolveTriangle{id=u, sides={5, 8, }, angles={ , , 60}}
+$c = \TrigPrint{from=u.c}$, $S = \TrigPrint{from=u.area}$, $R = \TrigPrint{from=u.circumradius}$
+
+\begin{center}\TrigDrawTriangle{id=u, show={angles}}\end{center}
+%! Triangle: Tam giác có ba đỉnh cho trước
+\TrigSolveTriangle{id=t, points={(0, 0), (4, 0), (1, 3)}}
+$a = \TrigPrint{from=t.a}$, $b = \TrigPrint{from=t.b}$, $c = \TrigPrint{from=t.c}$
+
+\begin{center}\TrigDrawTriangle{id=t, show={altitudes, circumcircle}, labels={M, N, P}}\end{center}
+%! Triangle: Hai cạnh và góc đối diện, có hai tam giác
+\TrigSolveTriangle{id=v, sides={sqrt(3), 1, }, angles={ , 30, }, branch=obtuse}
+Có $\TrigPrint{from=v.solution-count}$ tam giác; tam giác có góc $A$ tù: $\widehat A = \TrigPrint{from=v.angle-a}^\circ$, $c = \TrigPrint{from=v.c}$.

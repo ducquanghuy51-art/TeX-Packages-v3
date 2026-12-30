@@ -1,0 +1,283 @@
+% \iffalse meta-comment
+% Part of fasttrig. Typeset through fasttrig.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Solving an equation}
+%
+% The equation |tree = 0|: its zeros without the points where the expression
+% has no value, joined to families.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Solving an equation}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fasttrig>
+\tl_new:N \l_@@_eq_tl
+\tl_new:N \l_@@_lows_tl
+\seq_new:N \l_@@_hole_seq
+\seq_new:N \l_@@_ban_seq
+\seq_new:N \l_@@_keep_seq
+%    \end{macrocode}
+%
+% Reads |left = right| into one tree and collects what must not be zero.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_equation:nN #1#2
+  {
+    \@@_split:nnN {#1} { = } \l_@@_end_seq
+    \int_compare:nNnTF { \seq_count:N \l_@@_end_seq } = { 2 }
+      {
+        \@@_tree:eN { \seq_item:Nn \l_@@_end_seq { 1 } } \l_@@_split_tl
+        \tc_object_if_ok:T
+          { \@@_tree:eN { \seq_item:Nn \l_@@_end_seq { 2 } } #2 }
+        \@@_difference:N #2
+      }
+      { \tc_object_bad:nn {#1} { trig-equation } }
+  }
+\cs_generate_variant:Nn \@@_equation:nN { V , e }
+%    \end{macrocode}
+%
+% The left part is in |\l_@@_split_tl|.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_difference:N #1
+  {
+    \tl_put_right:Ne \l_@@_lows_tl
+      {
+        \exp_args:NV \@@_lows:n \l_@@_split_tl
+        \exp_args:NV \@@_lows:n #1
+      }
+    \@@_order:e { \tl_to_str:N \l_@@_split_tl \tl_to_str:N #1 }
+    \tl_set:Ne #1
+      {
+        \tc_x_sub:nn { \exp_args:NV \tc_tree_simplify:n \l_@@_split_tl }
+          { \exp_args:NV \tc_tree_simplify:n #1 }
+      }
+  }
+%    \end{macrocode}
+%
+% The points where a part in |\l_@@_lows_tl| is zero.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_holes:
+  {
+    \seq_clear:N \l_@@_hole_seq
+    \tl_map_inline:Nn \l_@@_lows_tl
+      {
+        \@@_zeros:n {##1}
+        \seq_concat:NNN \l_@@_hole_seq \l_@@_hole_seq \l_@@_zero_seq
+      }
+    \seq_set_eq:NN \l_@@_zero_seq \l_@@_hole_seq
+    \@@_zeros_sort:
+    \seq_set_eq:NN \l_@@_hole_seq \l_@@_zero_seq
+  }
+%    \end{macrocode}
+%
+% Zeros of the numerator from |from| to |to| that are no holes.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_zeros_of:n #1
+  {
+    \@@_holes:
+    \@@_zeros:e { \exp_last_unbraced:Ne \use_i:nn { \@@_over:n {#1} } }
+    \seq_set_filter:NNn \l_@@_zero_seq \l_@@_zero_seq
+      { ! \@@_if_hole_p:n {##1} }
+  }
+\cs_generate_variant:Nn \@@_zeros_of:n { V }
+\prg_new_conditional:Npnn \@@_if_hole:n #1 { p , T , F , TF }
+  {
+    \int_compare:nNnTF
+      { 0 \seq_map_tokens:Nn \l_@@_hole_seq { \@@_hole_near:nn {#1} } } > { 0 }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_new:Npn \@@_hole_near:nn #1#2
+  { \fp_compare:nNnT { abs( #1 - (#2) ) } < { 1e-7 } { + 1 } }
+%    \end{macrocode}
+%
+% \subsection{One period}
+% Families of the zeros of |#1|; the families of the holes are kept in
+% |\l_@@_ban_seq|.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_solve:n #1
+  {
+    \@@_period:e { {#1} \exp_not:V \l_@@_lows_tl }
+    \tl_if_empty:NTF \l_@@_per_tl
+      { \@@_solve_window:n {#1} }
+      {
+        \@@_window:
+        \@@_zeros_of:n {#1}
+        \seq_set_eq:NN \l_@@_keep_seq \l_@@_zero_seq
+        \seq_set_eq:NN \l_@@_zero_seq \l_@@_hole_seq
+        \seq_clear:N \l_@@_spot_seq
+        \@@_spots:
+        \@@_join:
+        \seq_set_eq:NN \l_@@_ban_seq \l_@@_fam_seq
+        \seq_set_eq:NN \l_@@_zero_seq \l_@@_keep_seq
+        \seq_clear:N \l_@@_spot_seq
+        \@@_spots:
+        \@@_join:
+      }
+  }
+\cs_generate_variant:Nn \@@_solve:n { V }
+%    \end{macrocode}
+%
+% The variable outside of a function: only an interval can be searched, and
+% there are no families.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_solve_window:n #1
+  {
+    \seq_clear:N \l_@@_fam_seq
+    \seq_clear:N \l_@@_ban_seq
+    \seq_clear:N \l_@@_out_seq
+    \bool_if:NTF \l_@@_dom_bool
+      {
+        \fp_set:Nn \l_@@_per_fp { \l_@@_hi_fp - \l_@@_lo_fp }
+        \fp_set:Nn \l_@@_top_fp { 8 }
+        \@@_use_domain:
+        \@@_zeros_of:n {#1}
+        \seq_map_inline:Nn \l_@@_zero_seq
+          {
+            \@@_known:nN {##1} \l_@@_spot_tl
+            \@@_list_add:V \l_@@_spot_tl
+          }
+      }
+      { \tc_object_bad:nn { domain } { trig-domain } }
+  }
+\cs_new_protected:Npn \@@_use_domain:
+  {
+    \fp_set_eq:NN \l_@@_from_fp \l_@@_lo_fp
+    \fp_set_eq:NN \l_@@_to_fp \l_@@_hi_fp
+  }
+%    \end{macrocode}
+%
+% One turn from zero, or one period if the turn has nothing to do with it.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_turn:
+  {
+    \tl_set:Ne \l_@@_part_tl
+      {
+        \bool_if:NTF \l_@@_deg_bool { {n}{360}{1} } { \@@_pi:nn { 2 } { 1 } }
+      }
+    \str_if_eq:eeF
+      {
+        \exp_args:Ne \tl_head:n
+          { \tc_x_div:nn { \exp_not:V \l_@@_part_tl }
+            { \exp_not:V \l_@@_per_tl } }
+      }
+      { n }
+      { \tl_set_eq:NN \l_@@_part_tl \l_@@_per_tl }
+    \@@_domain_set:nn { {n}{0}{1} } { \exp_not:V \l_@@_part_tl }
+  }
+%    \end{macrocode}
+%
+% \subsection{Results}
+% The points in |domain|, or in one turn.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_put_points:
+  {
+    \bool_if:NTF \l_@@_flat_bool
+      { \tc_x_put_none:n { roots , count } }
+      {
+        \tl_if_empty:NF \l_@@_per_tl
+          {
+            \bool_if:NF \l_@@_dom_bool { \@@_turn: }
+            \@@_list:
+          }
+        \@@_put_list:n { roots }
+        \tc_object_put:ne { count } { \seq_count:N \l_@@_out_seq }
+      }
+  }
+%    \end{macrocode}
+%
+% Points outside of the domain of the expression.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_put_holes:
+  {
+    \seq_set_map_e:NNn \l_@@_text_seq \l_@@_ban_seq
+      { \@@_family_text:nnnnn ##1 }
+    \@@_put_texts:nNn { excluded } \l_@@_text_seq { none }
+  }
+%    \end{macrocode}
+%
+% \subsection{Exclusion}
+% A condition such as |sin(x) = 0| or families such as |k*pi|.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_exclude:
+  {
+    \@@_if_key:nT { exclude }
+      {
+        \@@_raw:nN { exclude } \l_@@_part_tl
+        \regex_replace_all:nnN { \A \{ (.*) \} \Z } { \1 } \l_@@_part_tl
+        \@@_split:VnN \l_@@_part_tl { , } \l_@@_text_seq
+        \seq_map_inline:Nn \l_@@_text_seq
+          { \tc_object_if_ok:T { \@@_exclude:n {##1} } }
+      }
+  }
+\cs_new_protected:Npn \@@_exclude:n #1
+  {
+    \@@_split:nnN {#1} { = } \l_@@_end_seq
+    \bool_lazy_and:nnTF
+      { \int_compare_p:nNn { \seq_count:N \l_@@_end_seq } = { 2 } }
+      { ! \str_if_eq_p:eV { \seq_item:Nn \l_@@_end_seq { 1 } } \l_@@_var_tl }
+      {
+        \@@_equation:nN {#1} \l_@@_tree_tl
+        \tl_put_right:Ne \l_@@_lows_tl { { \exp_not:V \l_@@_tree_tl } }
+      }
+      {
+        \@@_family_read:eN { \seq_item:Nn \l_@@_end_seq { -1 } } \l_@@_tree_tl
+        \tc_object_if_ok:T
+          {
+            \tl_put_right:Ne \l_@@_lows_tl
+              { { \exp_after:wN \@@_family_zero:nn \l_@@_tree_tl } }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% The families are the zeros of $\sin(\pi(x-b)/s)$.
+%    \begin{macrocode}
+\cs_new:Npn \@@_family_zero:nn #1#2
+  {
+    \tc_tree_fn:ne { sin }
+      {
+        \tc_x_div:nn
+          {
+            \tc_x_mul:nn { {k}{pi}{ } }
+              { \tc_x_sub:nn { {v}{x}{ } } { \exp_not:n {#1} } }
+          }
+          { \exp_not:n {#2} }
+      }
+  }
+%    \end{macrocode}
+%
+% A family |b + k*s| as the two trees \Arg{b}\Arg{s}.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_family_read:nN #1#2
+  {
+    \tc_tree_read:nN {#1} #2
+    \tl_if_empty:NF #2
+      {
+        \tl_set:Ne \l_@@_split_tl { \exp_args:NV \@@_letters:n #2 }
+        \tl_set:Ne \l_@@_split_tl { \tl_head:N \l_@@_split_tl }
+        \tl_if_empty:NT \l_@@_split_tl { \tl_set:Nn \l_@@_split_tl { k } }
+        \tl_set:Ne #2
+          {
+            { \tc_tree_subst:VVn #2 \l_@@_split_tl { {n}{0}{1} } }
+            { \tc_tree_subst:VVn #2 \l_@@_split_tl { {n}{1}{1} } }
+          }
+        \tl_set:Ne #2 { \exp_after:wN \@@_family_step:nn #2 }
+      }
+    \tl_if_empty:NT #2 { \tc_object_bad:nn {#1} { trig-family } }
+  }
+\cs_generate_variant:Nn \@@_family_read:nN { e , V }
+\cs_new:Npn \@@_family_step:nn #1#2
+  {
+    \str_if_eq:nnF {#1} {#2}
+      { { \exp_not:n {#1} } { \tc_x_abs:n { \tc_tree_sub:nn {#2} {#1} } } }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

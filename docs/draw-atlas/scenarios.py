@@ -524,12 +524,25 @@ SC["faststat", "Stat", "Series"] = [
     ("Cột chồng của hai dãy", "columns={3, 5, 8; 4, 6, 2}, labels={A, B, C}", [P(.7, 3), P(.7, 7), P(1.7, 5), P(1.7, 11), P(2.7, 8), P(2.7, 10), AX], "view = stacked"),
     ("Bảng của hai dãy", "columns={3, 5, 8; 4, 6, 2}, labels={A, B, C}, row-labels={Nam, Lan}", [N(3, 5, 8, 4, 6, 2), T("Lan")], "view = table")]
 # ---------------------------------------------------------------- TrigCompute
+def on(*ts): return [P(cos(t), sin(t)) for t in ts]                 # điểm trên đường tròn đơn vị
 SC["fasttrig", "Trig", "Angle"] = [
-    (cap, f"angle={{{a}}}, unit={u}", [C(0, 0, 1), P(cos(r), sin(r), "M"), S((0, 0), (cos(r), sin(r))), AX]) for cap, a, u, r in [
+    *((cap, f"angle={{{a}}}, unit={u}", [C(0, 0, 1), P(cos(r), sin(r), "P"), S((0, 0), (cos(r), sin(r))), AX]) for cap, a, u, r in [
         ("-5pi/6, góc phần tư III", "-5pi/6", "rad", -5 * pi / 6), ("420 độ, quá một vòng", "420", "deg", pi / 3),
-        ("3pi/4, góc phần tư II", "3pi/4", "rad", 3 * pi / 4), ("-90 độ, nằm trên trục", "-90", "deg", -pi / 2)]]
+        ("3pi/4, góc phần tư II", "3pi/4", "rad", 3 * pi / 4), ("-90 độ, nằm trên trục", "-90", "deg", -pi / 2)]),
+    ("Ba điểm đều, có đa giác", "angles={0, 2pi/3, 4pi/3}", [C(0, 0, 1), *on(0, 2 * pi / 3, 4 * pi / 3), S((1, 0), (-.5, .8660)), AX], "show=polygon"),
+    ("sin x = 1/2 trên trục sin", "ratio-name=sin, value=1/2", [C(0, 0, 1), *on(pi / 6, 5 * pi / 6), P(0, .5), AX], "view=axis-line"),
+    ("tan x = 2 trên trục tang", "ratio-name=tan, value=2", [C(0, 0, 1), P(1, 2), P(.4472, .8944), P(-.4472, -.8944), AX], "view=axis-line")]
+SC["fasttrig", "Trig", "RootSet"] = [
+    ("pi/6 + k2pi và 5pi/6 + k2pi", "families={pi/6 + k*2pi, 5pi/6 + k*2pi}", [C(0, 0, 1), *on(pi / 6, 5 * pi / 6), AX]),
+    ("Bốn điểm pi/4 + k pi/2", "families={pi/4 + k*pi/2}", [C(0, 0, 1), *on(pi / 4, 3 * pi / 4, 5 * pi / 4, 7 * pi / 4), AX]),
+    ("k pi/3 bỏ các điểm sin x = 0", "families={k*pi/3}, exclude={sin(x) = 0}", [C(0, 0, 1), *on(pi / 3, 2 * pi / 3, -pi / 3, -2 * pi / 3), AX]),
+    ("Gộp k pi và pi/2 + k pi, nối đa giác", "families={k*pi, pi/2 + k*pi}", [C(0, 0, 1), *on(0, pi / 2, pi, 3 * pi / 2), S((1, 0), (0, 1)), AX], "show=polygon")]
 SC["fasttrig", "Trig", "Wave"] = [
-    (f"y = {e}", f"expr={{{e}}}", [F(p, 0, 6.28), AX]) for e, p in [
-        ("3*sin(2*x - pi/3)", "3*sin(2*x-pi/3)"), ("-1.5*cos(x/2)", "-1.5*cos(x/2)"), ("0.5*sin(3*x)", "0.5*sin(3*x)"), ("2*cos(x) + 1", "2*cos(x)+1")]]
+    *((f"y = {e}", f"expr={{{e}}}", [F(p, 0, 6.28), AX]) for e, p in [
+        ("3*sin(2*x - pi/3)", "3*sin(2*x-pi/3)"), ("-1.5*cos(x/2)", "-1.5*cos(x/2)"), ("0.5*sin(3*x)", "0.5*sin(3*x)"), ("2*cos(x) + 1", "2*cos(x)+1")]),
+    ("y = tan x và các tiệm cận", "expr={tan(x)}", [F("tan(x)", 0, 1.3), F("tan(x)", 1.8, 4.4), S((pi / 2, -1), (pi / 2, 1)), AX]),
+    ("sin x và cos x trên cùng hình", "expr={sin(x)}, domain={[0, 2pi]}", [F("sin(x)", 0, 6.28), F("cos(x)", 0, 6.28), P(.7854, .7071), P(3.9270, -.7071), AX], "with={cos(x)}"),
+    ("Vòng quay bán kính 50, sau 10 phút cao 85", "radius=50, center-height=60, period=30, at=10", [C(0, 60, 50), P(43.3013, 85, "P")]),
+    ("Đo tháp: hai góc 30 và 45 độ, cách nhau 20", "distance=20, angles={30, 45}, eye-height=1.5", [S((-47.3205, 1.5), (0, 28.8205)), S((-27.3205, 1.5), (0, 28.8205))])]
 SC["fasttrig", "Trig", "Triangle"] = [
     (f"{k}, cạnh {a}; {b}; {c}", f"sides={{{a}, {b}, {c}}}", [TRI(a, b, c), T("A"), T("B"), T("C")]) for k, a, b, c in [("Tù", 4, 5, 8), ("Vuông", 5, 12, 13), ("Nhọn", 7, 8, 9), ("Đều", 5, 5, 5)]]

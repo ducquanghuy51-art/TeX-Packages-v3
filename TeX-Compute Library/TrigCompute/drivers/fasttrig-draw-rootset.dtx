@@ -1,0 +1,44 @@
+% \iffalse meta-comment
+% Part of fasttrig. Typeset through fasttrig.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a Set of Roots}
+%
+% \cs{TrigDrawRootSet} marks the roots on the unit circle.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a Set of Roots}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fasttrig>
+\cs_new_protected:Npn \fasttrig_rootset_draw:
+  {
+    \@@_view_keys:n
+      { quadrants , special-angles , projections , polygon }
+    \tc_item_take:nN { _places } \l_@@_out_seq
+    \seq_if_empty:NTF \l_@@_out_seq { \@@_view_none:n { trig-no-circle } }
+      {
+        \@@_view_circle:
+        \@@_view_marks:N \l_@@_out_seq
+        \seq_map_inline:Nn \l_@@_out_seq { \@@_rs_mark:n {##1} }
+        \tc_draw_end:
+      }
+  }
+\cs_new_protected:Npn \@@_rs_mark:n #1
+  {
+    \@@_view_value:nN {#1} \l_@@_view_x_tl
+    \@@_view_point:eee { \@@_view_on:en { \tc_x_fp:n {#1} } { 1 } }
+      { \@@_view_side:e { \tc_x_fp:n {#1} } }
+      { $ \exp_not:V \l_@@_view_x_tl $ }
+  }
+\cs_generate_variant:Nn \@@_view_side:n { e }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

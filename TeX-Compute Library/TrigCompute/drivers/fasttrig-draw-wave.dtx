@@ -6,14 +6,9 @@
 %
 % \section{Drawing a Wave}
 %
-% \cs{TrigDrawWave} plots one period of the sinusoidal wave.
-%
-% \begin{function}{\fasttrig_wave_draw:}
-%   \begin{syntax}
-%     \cs{fasttrig_wave_draw:}
-%   \end{syntax}
-%   Called inside a read-only transaction. Not expandable.
-% \end{function}
+% \cs{TrigDrawWave} draws the graph, the scene of a motion, a wheel or a
+% tower, or with |view=sign-table| the table of signs. |with| adds other
+% graphs, or the solution of an inequality as a shade.
 %
 % \end{documentation}
 %
@@ -24,81 +19,512 @@
 %    \begin{macrocode}
 %<*code>
 %<@@=fasttrig>
-\tl_new:N \l_@@_wdraw_expr_tl
-\fp_new:N \l_@@_wdraw_lo_fp
-\fp_new:N \l_@@_wdraw_hi_fp
-\fp_new:N \l_@@_wdraw_end_fp
-\fp_new:N \l_@@_wdraw_from_fp
-\tl_new:N \l_@@_wdraw_range_tl
-\seq_new:N \l_@@_wdraw_range_seq
-\fp_new:N \l_@@_wdraw_pad_fp
-\cs_generate_variant:Nn \tc_draw_curve:nnnn { nVne }
-% The curve runs over |range-spec|. Without it, one full turn, or one period when it is longer, or four when it is
-% much shorter. A dashed line shows the middle of a shifted wave.
+\tl_new:N \l_@@_gr_tree_tl
+\tl_new:N \l_@@_gr_tl
+\seq_new:N \l_@@_gr_wall_seq
+\seq_new:N \l_@@_gr_more_seq
+\clist_map_inline:nn { xa , xb , ya , yb , u }
+  { \fp_new:c { l_@@_gr_ #1 _fp } }
 \cs_new_protected:Npn \fasttrig_wave_draw:
   {
-    \tl_set:Ne \l_@@_wdraw_expr_tl { \tc_object_item:n { expr } }
-    \fp_set:Nn \l_@@_wdraw_lo_fp { \tc_object_item:n { min-val } }
-    \fp_set:Nn \l_@@_wdraw_hi_fp { \tc_object_item:n { max-val } }
-    \fp_set:Nn \l_@@_wdraw_end_fp { \tc_object_item:n { period } }
-    \fp_set:Nn \l_@@_wdraw_end_fp
+    \@@_view_keys:n { asymptotes , roots , extrema , annotations , target }
+    \str_case:VnF \l_tc_chart_view_tl
       {
-        max( \l_@@_wdraw_end_fp ,
-          min( 2 * pi , 4 * \l_@@_wdraw_end_fp ) )
+        { sign-table } { \@@_wd_if_tree:T { \@@_sign_table: } }
+        { scene } { \@@_scene: }
+        { graph } { \@@_wd_if_tree:T { \@@_graph: } }
       }
-    \fp_zero:N \l_@@_wdraw_from_fp
-    \@@_wdraw_range:
-    \fp_set:Nn \l_@@_wdraw_pad_fp
       {
-        0.12 * max( \l_@@_wdraw_hi_fp , 0 )
-        - 0.12 * min( \l_@@_wdraw_lo_fp , 0 )
+        \tl_if_empty:eTF { \tc_object_item:n { _tree } }
+          { \@@_scene: } { \@@_wd_if_tree:T { \@@_graph: } }
       }
-    \fp_compare:nNnT \l_@@_wdraw_pad_fp = { 0 }
-      { \fp_set:Nn \l_@@_wdraw_pad_fp { 1 } }
+  }
+\cs_new_protected:Npn \@@_wd_if_tree:T #1
+  {
+    \tl_set:Ne \l_@@_gr_tree_tl { \tc_object_item:n { _tree } }
+    \tl_if_empty:NTF \l_@@_gr_tree_tl
+      { \@@_view_none:n { trig-no-graph } }
+      {
+        \tl_set:Ne \l_@@_var_tl { \tc_object_item:n { _letter } }
+        \@@_domain:n { domain }
+        #1
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Points of a list}
+% The places in the hidden field |#1| that lie in the window, sorted.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_gr_take:nN #1#2
+  {
+    \seq_clear:N \l_@@_out_seq
+    \tl_set:Ne \l_@@_gr_tl { \tc_object_item:n {#1} }
+    \tl_map_inline:Nn \l_@@_gr_tl { \@@_gr_take:nn ##1 }
+    \@@_list_sort:
+    \seq_set_eq:NN #2 \l_@@_out_seq
+  }
+\cs_new_protected:Npn \@@_gr_take:nn #1#2
+  {
+    \tl_if_empty:nTF {#2} { \@@_list_add:n {#1} }
+      { \@@_list:nneen {#1} {#2} { \tc_x_fp:n {#1} } { \tc_x_fp:n {#2} } { } }
+  }
+\cs_generate_variant:Nn \@@_list:nnnnn { nnee }
+%    \end{macrocode}
+%
+% \subsection{The window}
+% The domain; without it one full turn, or one period when it is longer,
+% or four when it is much shorter.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_gr_window:
+  {
+    \bool_if:NTF \l_@@_dom_bool
+      {
+        \fp_set_eq:NN \l_@@_gr_xa_fp \l_@@_lo_fp
+        \fp_set_eq:NN \l_@@_gr_xb_fp \l_@@_hi_fp
+      }
+      {
+        \fp_zero:N \l_@@_gr_xa_fp
+        \tl_set:Ne \l_@@_gr_tl { \tc_object_item:n { _period } }
+        \tl_if_empty:NT \l_@@_gr_tl { \tl_set:Nn \l_@@_gr_tl { 6 } }
+        \fp_set:Nn \l_@@_gr_xb_fp
+          { max( \l_@@_gr_tl , min( 2 * pi , 4 * \l_@@_gr_tl ) ) }
+        \fp_set_eq:NN \l_@@_lo_fp \l_@@_gr_xa_fp
+        \fp_set_eq:NN \l_@@_hi_fp \l_@@_gr_xb_fp
+        \bool_set_true:N \l_@@_lo_in_bool
+        \bool_set_true:N \l_@@_hi_in_bool
+      }
+    \bool_set_true:N \l_@@_dom_bool
+    \@@_gr_take:nN { _holes } \l_@@_gr_wall_seq
+    \@@_gr_heights:
+  }
+%    \end{macrocode}
+%
+% The lowest and the highest place of the curve. Next to an asymptote only
+% the middle of a branch is looked at.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_gr_heights:
+  {
+    \fp_zero:N \l_@@_gr_ya_fp
+    \fp_zero:N \l_@@_gr_yb_fp
+    \@@_calm:n
+      {
+        \@@_at_set:V \l_@@_gr_tree_tl
+        \@@_gr_branches:n
+          {
+            \int_step_inline:nnnn
+              { \seq_if_empty:NTF \l_@@_gr_wall_seq { 0 } { 6 } } { 1 }
+              { \seq_if_empty:NTF \l_@@_gr_wall_seq { 48 } { 42 } }
+              {
+                \@@_gr_reach:e
+                  { \fp_to_tl:n
+                    { \@@_at:n { ##1 + ####1 * (##2-(##1)) / 48 } } }
+              }
+          }
+      }
+    \clist_map_inline:nn { min-val , max-val }
+      {
+        \tl_set:Ne \l_@@_gr_tl { \tc_object_item:n {##1} }
+        \str_if_in:NnF \l_@@_gr_tl { undef }
+          {
+            \@@_number:VN \l_@@_gr_tl \l_@@_tree_tl
+            \@@_gr_reach:e { \tc_x_fp:V \l_@@_tree_tl }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_gr_reach:n #1
+  {
+    \str_if_eq:nnF {#1} { nan }
+      {
+        \fp_set:Nn \l_@@_gr_ya_fp { min( \l_@@_gr_ya_fp , #1 ) }
+        \fp_set:Nn \l_@@_gr_yb_fp { max( \l_@@_gr_yb_fp , #1 ) }
+      }
+  }
+\cs_generate_variant:Nn \@@_gr_reach:n { e }
+%    \end{macrocode}
+%
+% The code |#1| for each part between two walls.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_gr_branch:nn #1#2 { }
+\cs_new_protected:Npn \@@_gr_branches:n #1
+  {
+    \cs_set_protected:Npn \@@_gr_branch:nn ##1##2 {#1}
+    \tl_set:Ne \l_@@_gr_tl { \fp_use:N \l_@@_gr_xa_fp }
+    \seq_set_eq:NN \l_@@_gr_more_seq \l_@@_gr_wall_seq
+    \seq_put_right:Ne \l_@@_gr_more_seq { { } { \fp_use:N \l_@@_gr_xb_fp } }
+    \seq_map_inline:Nn \l_@@_gr_more_seq { \@@_gr_branch_to:nn ##1 }
+  }
+\cs_new_protected:Npn \@@_gr_branch_to:nn #1#2
+  {
+    \fp_compare:nNnT { #2 - ( \l_@@_gr_tl ) } > { 1e-6 }
+      { \@@_gr_branch:Vn \l_@@_gr_tl {#2} }
+    \tl_set:Nn \l_@@_gr_tl {#2}
+  }
+\cs_generate_variant:Nn \@@_gr_branch:nn { V }
+%    \end{macrocode}
+%
+% \subsection{The graph}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_graph:
+  {
+    \@@_gr_window:
+    \@@_with_read:
+    \fp_set:Nn \l_@@_gr_u_fp { 0.12 * ( \l_@@_gr_yb_fp - \l_@@_gr_ya_fp ) }
+    \fp_compare:nNnT \l_@@_gr_u_fp = { 0 }
+      { \fp_set:Nn \l_@@_gr_u_fp { 1 } }
     \tc_draw_aspect:n { 0.55 }
     \tc_draw_begin:e
       {
-        \fp_eval:n
-          {
-            1.04 * \l_@@_wdraw_from_fp - 0.04 * \l_@@_wdraw_end_fp
-          } ,
-        \fp_eval:n
-          {
-            1.06 * \l_@@_wdraw_end_fp - 0.06 * \l_@@_wdraw_from_fp
-          } ,
-        \fp_eval:n { min( \l_@@_wdraw_lo_fp , 0 ) - \l_@@_wdraw_pad_fp } ,
-        \fp_eval:n { max( \l_@@_wdraw_hi_fp , 0 ) + \l_@@_wdraw_pad_fp }
+        \fp_eval:n { 1.04 * \l_@@_gr_xa_fp - 0.04 * \l_@@_gr_xb_fp } ,
+        \fp_eval:n { 1.06 * \l_@@_gr_xb_fp - 0.06 * \l_@@_gr_xa_fp } ,
+        \fp_eval:n { \l_@@_gr_ya_fp - \l_@@_gr_u_fp } ,
+        \fp_eval:n { \l_@@_gr_yb_fp + \l_@@_gr_u_fp }
       }
+    \@@_with_shade:
     \tc_draw_grid:n { auto }
     \tc_draw_axes:n { xy }
-    \fp_set:Nn \l_@@_wdraw_pad_fp
-      { round( ( \l_@@_wdraw_lo_fp + \l_@@_wdraw_hi_fp ) / 2 , 6 ) }
-    \fp_compare:nNnF \l_@@_wdraw_pad_fp = { 0 }
+    \@@_gr_middle:
+    \tc_chart_usual:nT { asymptotes } { \@@_gr_walls: }
+    \@@_with_curves:
+    \@@_calm:n
       {
-        \tc_draw_line:ne { plot.asymptote }
-          { 0 , 1 , \fp_use:N \l_@@_wdraw_pad_fp }
+        \@@_gr_branches:n
+          {
+            \tc_draw_curve:neVe { curve }
+              { \exp_args:NV \tc_tree_text:n \l_@@_gr_tree_tl } \c_@@_letter_tl
+              { \@@_gr_inner:nnn {##1} {##2} { 1 } , \@@_gr_inner:nnn {##2}
+                {##1} { -1 } }
+          }
       }
-    \tc_draw_curve:nVne { curve } \l_@@_wdraw_expr_tl { x }
-      {
-        \fp_use:N \l_@@_wdraw_from_fp , \fp_use:N \l_@@_wdraw_end_fp
-      }
+    \@@_gr_points:
     \tc_draw_end:
   }
-\cs_new_protected:Npn \@@_wdraw_range:
+\tl_const:Nn \c_@@_letter_tl { x }
+\cs_generate_variant:Nn \tc_draw_curve:nnnn { neVe }
+%    \end{macrocode}
+%
+% A place a little inside, if there is a wall.
+%    \begin{macrocode}
+\cs_new:Npn \@@_gr_inner:nnn #1#2#3
   {
-    \tl_set:Ne \l_@@_wdraw_range_tl { \tc_object_item:n { range-spec } }
-    \regex_replace_all:nnN { [\[\]\{\}\s] } { } \l_@@_wdraw_range_tl
-    \seq_set_split:NnV \l_@@_wdraw_range_seq { , } \l_@@_wdraw_range_tl
-    \int_compare:nNnT { \seq_count:N \l_@@_wdraw_range_seq } = { 2 }
+    \bool_lazy_or:nnTF
+      { \seq_if_empty_p:N \l_@@_gr_wall_seq }
       {
-        \fp_compare:nNnT { \seq_item:Nn \l_@@_wdraw_range_seq { 1 } }
-          < { \seq_item:Nn \l_@@_wdraw_range_seq { 2 } }
+        \fp_compare_p:nNn
+          { min( abs( #1 - \l_@@_gr_xa_fp ) , abs( #1 - \l_@@_gr_xb_fp ) ) }
+          < { 1e-9 }
+      }
+      {#1} { \fp_eval:n { #1 + #3 * 1e-3 * abs( #2 - (#1) ) } }
+  }
+%    \end{macrocode}
+%
+% A dashed line shows the middle of a wave that is moved up or down.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_gr_middle:
+  {
+    \tl_set:Ne \l_@@_gr_tl { \tc_object_item:n { shift } }
+    \str_if_in:NnF \l_@@_gr_tl { undef }
+      {
+        \@@_number:VN \l_@@_gr_tl \l_@@_tree_tl
+        \str_if_eq:VnF \l_@@_tree_tl { {n}{0}{1} }
           {
-            \fp_set:Nn \l_@@_wdraw_from_fp
-              { \seq_item:Nn \l_@@_wdraw_range_seq { 1 } }
-            \fp_set:Nn \l_@@_wdraw_end_fp
-              { \seq_item:Nn \l_@@_wdraw_range_seq { 2 } }
+            \tc_draw_line:ne { plot.asymptote }
+              { 0 , 1 , \fp_eval:n { round( \tc_x_fp:V \l_@@_tree_tl , 6 ) } }
           }
+      }
+  }
+\cs_new_protected:Npn \@@_gr_walls:
+  {
+    \@@_gr_take:nN { _walls } \l_@@_view_seq
+    \seq_map_inline:Nn \l_@@_view_seq
+      {
+        \tc_draw_line:ne { plot.asymptote }
+          { 1 , 0 , \fp_eval:n { round( \use_ii:nn ##1 , 6 ) } }
+      }
+  }
+\cs_new_protected:Npn \@@_gr_points:
+  {
+    \tc_chart_extra:nT { roots }
+      {
+        \@@_gr_take:nN { _zeros } \l_@@_view_seq
+        \seq_map_inline:Nn \l_@@_view_seq
+          { \@@_gr_point:nnnn { 0 } { above~right } ##1 }
+      }
+    \tc_chart_extra:nT { extrema }
+      {
+        \@@_gr_extrema:nnn { _tops } { max-val } { above }
+        \@@_gr_extrema:nnn { _bottoms } { min-val } { below }
+      }
+  }
+\cs_new_protected:Npn \@@_gr_extrema:nnn #1#2#3
+  {
+    \tl_set:Ne \l_@@_view_y_tl { \tc_object_item:n {#2} }
+    \str_if_in:NnF \l_@@_view_y_tl { undef }
+      {
+        \@@_gr_take:nN {#1} \l_@@_view_seq
+        \@@_number:VN \l_@@_view_y_tl \l_@@_tree_tl
+        \tl_set:Ne \l_@@_view_y_tl
+          { \fp_eval:n { round( \tc_x_fp:V \l_@@_tree_tl , 6 ) } }
+        \seq_map_inline:Nn \l_@@_view_seq
+          { \@@_gr_point:nnnn { \l_@@_view_y_tl } {#3} ##1 }
+      }
+  }
+%    \end{macrocode}
+%
+% The point |(#4, #1)|; its text is the place |#3|.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_gr_point:nnnn #1#2#3#4
+  {
+    \@@_view_value:nN {#3} \l_@@_view_x_tl
+    \@@_view_point:ene { ( \fp_eval:n { round( #4 , 6 ) } , #1 ) } {#2}
+      { $ \exp_not:V \l_@@_view_x_tl $ }
+  }
+%    \end{macrocode}
+%
+% \subsection{Other graphs}
+% |with| is a list of expressions, waves and inequalities.
+%    \begin{macrocode}
+\seq_new:N \l_@@_with_tree_seq
+\seq_new:N \l_@@_with_band_seq
+\cs_new_protected:Npn \@@_with_read:
+  {
+    \seq_clear:N \l_@@_with_tree_seq
+    \seq_clear:N \l_@@_with_band_seq
+    \tc_key_get:nN { with } \l_@@_gr_tl
+    \tl_set:Ne \l_@@_gr_tl { \tl_to_str:V \l_@@_gr_tl }
+    \regex_replace_all:nnN { [\{\}] } { } \l_@@_gr_tl
+    \@@_split:VnN \l_@@_gr_tl { , } \l_@@_view_seq
+    \seq_map_inline:Nn \l_@@_view_seq
+      {
+        \tc_store_if_exist:nTF {##1} { \@@_with_object:n {##1} }
+          {
+            \tl_clear:N \l_@@_param_tl
+            \@@_tree:nN {##1} \l_@@_tree_tl
+            \tc_object_if_ok:T { \@@_with_add: }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_with_object:n #1
+  {
+    \str_case_e:nnF { \tc_store_item:nn {#1} { type } }
+      {
+        { Wave }
+          {
+            \tl_set:Ne \l_@@_tree_tl { \tc_store_item:nn {#1} { _tree } }
+            \tl_if_empty:NTF \l_@@_tree_tl
+              { \tc_object_bad:nn {#1} { trig-with } } { \@@_with_add: }
+          }
+        { Inequality }
+          {
+            \tl_set:Ne \l_@@_gr_tl { \tc_store_item:nn {#1} { _bands } }
+            \tl_map_inline:Nn \l_@@_gr_tl
+              { \seq_put_right:Nn \l_@@_with_band_seq {##1} }
+          }
+      }
+      { \tc_object_bad:nn {#1} { trig-with } }
+  }
+%    \end{macrocode}
+%
+% The other graph makes the window higher, up to three times.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_with_add:
+  {
+    \seq_put_right:NV \l_@@_with_tree_seq \l_@@_tree_tl
+    \fp_set:Nn \l_@@_gr_u_fp
+      { max( 1 , \l_@@_gr_yb_fp - \l_@@_gr_ya_fp ) }
+    \@@_calm:n
+      {
+        \@@_at_set:V \l_@@_tree_tl
+        \int_step_inline:nnn { 0 } { 48 }
+          {
+            \@@_with_reach:e
+              {
+                \fp_to_tl:n
+                  {
+                    \@@_at:n
+                      {
+                        \l_@@_gr_xa_fp
+                        + ##1 * ( \l_@@_gr_xb_fp - \l_@@_gr_xa_fp ) / 48
+                      }
+                  }
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_with_reach:n #1
+  {
+    \fp_compare:nNnT { abs(#1) } < { 3 * \l_@@_gr_u_fp } { \@@_gr_reach:n {#1} }
+  }
+\cs_generate_variant:Nn \@@_with_reach:n { e }
+\cs_new_protected:Npn \@@_with_curves:
+  { \seq_map_inline:Nn \l_@@_with_tree_seq { \@@_with_curve:n {##1} } }
+\cs_new_protected:Npn \@@_with_curve:n #1
+  {
+    \@@_calm:n
+      {
+        \tc_draw_curve:neVe { curve.secondary } { \tc_tree_text:n {#1} }
+          \c_@@_letter_tl
+          { \fp_use:N \l_@@_gr_xa_fp , \fp_use:N \l_@@_gr_xb_fp }
+        \@@_with_meet:n {#1}
+      }
+  }
+%    \end{macrocode}
+%
+% Where the two graphs meet.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_with_meet:n #1
+  {
+    \@@_use_domain:
+    \fp_set:Nn \l_@@_per_fp { \l_@@_to_fp - \l_@@_from_fp }
+    \fp_set:Nn \l_@@_top_fp { 8 }
+    \tl_clear:N \l_@@_lows_tl
+    \@@_zeros_of:e { \tc_x_sub:nn { \exp_not:V \l_@@_gr_tree_tl } {#1} }
+    \@@_at_set:n {#1}
+    \seq_map_inline:Nn \l_@@_zero_seq
+      {
+        \tc_draw_point:nen { point }
+          {
+            ( \fp_eval:n { round( ##1 , 6 ) } ,
+              \fp_eval:n { round( \@@_at:n {##1} , 6 ) } )
+          }
+          { }
+      }
+  }
+%    \end{macrocode}
+%
+% The bands of an inequality over the whole height.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_with_shade:
+  {
+    \tc_key_get:nN { fill } \l_@@_gr_tl
+    \str_if_eq:VnF \l_@@_gr_tl { false }
+      { \seq_map_inline:Nn \l_@@_with_band_seq { \@@_with_shade:nnnnnn ##1 } }
+  }
+\cs_new_protected:Npn \@@_with_shade:nnnnnn #1#2#3#4#5#6
+  {
+    \int_step_inline:nnn
+      { \fp_to_int:n { ceil( ( \l_@@_gr_xa_fp - \tc_x_fp:n {#2} ) / #6 ) } }
+      { \fp_to_int:n { floor( ( \l_@@_gr_xb_fp - \tc_x_fp:n {#1} ) / #6 ) } }
+      {
+        \@@_with_box:ee
+          { \fp_eval:n { max( \l_@@_gr_xa_fp , \tc_x_fp:n {#1} + ##1 * #6 ) } }
+          { \fp_eval:n { min( \l_@@_gr_xb_fp , \tc_x_fp:n {#2} + ##1 * #6 ) } }
+      }
+  }
+\cs_new_protected:Npn \@@_with_box:nn #1#2
+  {
+    \fp_compare:nNnT { #2 - (#1) } > { 1e-9 }
+      {
+        \tl_set:Ne \l_@@_view_y_tl
+          { \fp_eval:n { \l_@@_gr_ya_fp - \l_@@_gr_u_fp } }
+        \tl_set:Ne \l_@@_view_x_tl
+          { \fp_eval:n { \l_@@_gr_yb_fp + \l_@@_gr_u_fp } }
+        \tc_draw_polygon:ne { area }
+          {
+            ( #1 , \l_@@_view_y_tl ) ; ( #2 , \l_@@_view_y_tl ) ;
+            ( #2 , \l_@@_view_x_tl ) ; ( #1 , \l_@@_view_x_tl )
+          }
+      }
+  }
+\cs_generate_variant:Nn \@@_with_box:nn { ee }
+%    \end{macrocode}
+%
+% \subsection{The table of signs}
+% The places are the roots, the holes and the ends of the domain or of one
+% period. A place has a tree and what stands under it.
+%    \begin{macrocode}
+\seq_new:N \l_@@_sg_seq
+\cs_new_protected:Npn \@@_sign_table:
+  {
+    \bool_if:NF \l_@@_dom_bool
+      {
+        \tl_set:Ne \l_@@_gr_tl { \tc_object_item:n { period } }
+        \@@_number:VN \l_@@_gr_tl \l_@@_tree_tl
+        \@@_domain_set:nn { {n}{0}{1} } { \exp_not:V \l_@@_tree_tl }
+        \bool_set_true:N \l_@@_hi_in_bool
+      }
+    \seq_clear:N \l_@@_sg_seq
+    \@@_gr_take:nN { _zeros } \l_@@_view_seq
+    \seq_map_inline:Nn \l_@@_view_seq { \@@_sg_add:nnn { 0 } ##1 }
+    \@@_gr_take:nN { _holes } \l_@@_view_seq
+    \seq_map_inline:Nn \l_@@_view_seq { \@@_sg_add:nnn { b } ##1 }
+    \@@_sg_end:NN \l_@@_lo_tl \l_@@_lo_fp
+    \@@_sg_end:NN \l_@@_hi_tl \l_@@_hi_fp
+    \seq_sort:Nn \l_@@_sg_seq
+      {
+        \fp_compare:nNnTF { \use_iii:nnn ##1 } > { \use_iii:nnn ##2 }
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+    \group_begin: \@@_sg_draw: \group_end:
+  }
+\cs_new_protected:Npn \@@_sg_add:nnn #1#2#3
+  { \seq_put_right:Nn \l_@@_sg_seq { {#1} {#2} {#3} } }
+\cs_new_protected:Npn \@@_sg_end:NN #1#2
+  {
+    \bool_set_true:N \l_@@_kn_bool
+    \seq_map_inline:Nn \l_@@_sg_seq
+      {
+        \fp_compare:nNnT { abs( \use_iii:nnn ##1 - #2 ) } < { 1e-7 }
+          { \bool_set_false:N \l_@@_kn_bool }
+      }
+    \bool_if:NT \l_@@_kn_bool
+      {
+        \seq_put_right:Ne \l_@@_sg_seq
+          { { } { \exp_not:V #1 } { \fp_to_tl:N #2 } }
+      }
+  }
+\cs_new:Npn \@@_sg_x:n #1 { \fp_eval:n { 0.5 + 2 * (#1) } }
+\cs_new_protected:Npn \@@_sg_draw:
+  {
+    \fp_set:Nn \l_@@_gr_xb_fp { 2 * \seq_count:N \l_@@_sg_seq + 1.4 }
+    \tc_draw_width:n { \fp_eval:n { \l_@@_gr_xb_fp + 0.1 } }
+    \tc_draw_begin:e
+      { -0.05 , \fp_eval:n { \l_@@_gr_xb_fp + 0.05 } , -1.65 , 0.05 }
+    \tl_set:Ne \l_@@_gr_tl { \fp_use:N \l_@@_gr_xb_fp }
+    \tc_draw_path:ne { line }
+      {
+        (0,0) ; ( \l_@@_gr_tl , 0 ) ; ( \l_@@_gr_tl , -1.6 ) ; (0,-1.6) ; (0,0)
+      }
+    \tc_draw_segment:nnn { line } { (1.5,0) } { (1.5,-1.6) }
+    \tc_draw_segment:nne { line } { (0,-0.8) } { ( \l_@@_gr_tl , -0.8 ) }
+    \@@_view_text:nne { (0.75,-0.4) } { anchor=center } { $ \l_@@_var_tl $ }
+    \@@_view_text:nne { (0.75,-1.2) } { anchor=center } { $f( \l_@@_var_tl )$ }
+    \@@_at_set:V \l_@@_gr_tree_tl
+    \seq_map_indexed_inline:Nn \l_@@_sg_seq { \@@_sg_place:nnnn {##1} ##2 }
+    \int_step_inline:nn { \seq_count:N \l_@@_sg_seq - 1 }
+      { \@@_sg_sign:n {##1} }
+    \tc_draw_end:
+  }
+\cs_generate_variant:Nn \@@_view_text:nnn { nne }
+\cs_new_protected:Npn \@@_sg_place:nnnn #1#2#3#4
+  {
+    \@@_view_value:nN {#3} \l_@@_view_x_tl
+    \@@_view_text:ene { ( \@@_sg_x:n {#1} , -0.4 ) } { anchor=center }
+      { $ \exp_not:V \l_@@_view_x_tl $ }
+    \str_case:nn {#2}
+      {
+        { 0 }
+          { \@@_view_text:enn { ( \@@_sg_x:n {#1} , -1.2 ) } { anchor=center }
+            { $0$ } }
+        { b }
+          {
+            \clist_map_inline:nn { -0.02 , 0.02 }
+              {
+                \tc_draw_segment:nee { line }
+                  { ( \@@_sg_x:n { #1 + ##1 } , -0.8 ) }
+                  { ( \@@_sg_x:n { #1 + ##1 } , -1.6 ) }
+              }
+          }
+      }
+  }
+\cs_new:Npn \@@_sg_at:n #1
+  { \exp_last_unbraced:Ne \use_iii:nnn { \seq_item:Nn \l_@@_sg_seq {#1} } }
+\cs_new_protected:Npn \@@_sg_sign:n #1
+  {
+    \@@_view_text:ene { ( \@@_sg_x:n { #1 + 0.5 } , -1.2 ) } { anchor=center }
+      {
+        \fp_compare:nNnTF
+          { \@@_at:n { ( \@@_sg_at:n {#1} + \@@_sg_at:n { #1 + 1 } ) / 2 } }
+          < { 0 } { $-$ } { $+$ }
       }
   }
 %</code>

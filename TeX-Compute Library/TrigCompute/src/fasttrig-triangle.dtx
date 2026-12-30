@@ -4,218 +4,620 @@
 %
 % \begin{documentation}
 %
-% \section{Triangle: solving triangles}
+% \section{Solving a Triangle}
 %
-% A |Triangle| needs exactly three data: three sides, two sides and the
-% angle between them, or one side and two angles. The sides $a$, $b$, $c$
-% and the opposite angles $A$, $B$, $C$ in degrees keep their places in
-% |sides| and |angles|, and an unknown one is left blank, as in
-% |sides={5, 7, }, angles={ , , 60}|. Two sides and an angle that is not
-% between them may fit two triangles and are refused.
-%
-% \begin{function}{\fasttrig_triangle_define:}
-%   \begin{syntax}
-%     \cs{fasttrig_triangle_define:}
-%   \end{syntax}
-%   Stores |sides| and |angles|. Not expandable.
-% \end{function}
-%
-% \begin{function}{\fasttrig_triangle_solve:}
-%   \begin{syntax}
-%     \cs{fasttrig_triangle_solve:}
-%   \end{syntax}
-%   Computes |a|, |b|, |c|, |angle-a|, |angle-b|, |angle-c|,
-%   |area|, |circumradius|, and |inradius|. Not expandable.
-% \end{function}
+% Three measures or three points. Sides and angles are fractions and roots as
+% long as they can be; the angles are degrees.
 %
 % \end{documentation}
 %
 % \begin{implementation}
 %
-% \section{Triangle}
+% \section{Solving a Triangle}
 %
 %    \begin{macrocode}
 %<*code>
 %<@@=fasttrig>
-\tl_new:N \l_@@_tr_tl
-\int_new:N \l_@@_tr_n_int
-\int_new:N \l_@@_tr_ns_int
-\int_new:N \l_@@_tr_na_int
-\seq_new:N \l_@@_tr_seq
-\fp_new:N \l_@@_tr_a_fp
-\fp_new:N \l_@@_tr_b_fp
-\fp_new:N \l_@@_tr_c_fp
-\fp_new:N \l_@@_tr_aa_fp
-\fp_new:N \l_@@_tr_ab_fp
-\fp_new:N \l_@@_tr_ac_fp
-\fp_new:N \l_@@_tr_s_fp
-\fp_new:N \l_@@_tr_q_fp
-\fp_new:N \l_@@_tr_area_fp
-\cs_new_protected:Npn \fasttrig_triangle_define:
+\clist_map_inline:nn { a , b , c }
   {
-    \clist_map_inline:nn { sides , angles }
-      {
-        \tc_key_if_given:nT {##1}
-          {
-            \tc_key_get:nN {##1} \l_@@_tr_tl
-            \tc_object_put:nV {##1} \l_@@_tr_tl
-          }
-      }
+    \tl_new:c { l_@@_side_ #1 _tl }
+    \tl_new:c { l_@@_turn_ #1 _tl }
   }
-% The three data of the key |#1|, with $0$ for a blank one. They go to the
-% variables whose names start with |#2|, and their number to |#3|; a list
-% that cannot be used counts as ninety-nine.
-\cs_new_protected:Npn \@@_tr_read:nnN #1#2#3
-  {
-    \int_zero:N \l_@@_tr_n_int
-    \tl_set:Ne \l_@@_tr_tl { \tc_object_item:n {#1} }
-    \tl_if_blank:VT \l_@@_tr_tl { \tl_set:Nn \l_@@_tr_tl { , , } }
-    \seq_set_split:NnV \l_@@_tr_seq { , } \l_@@_tr_tl
-    \int_compare:nNnTF { \seq_count:N \l_@@_tr_seq } = { 3 }
-      {
-        \int_step_inline:nn { 3 }
-          {
-            \@@_tr_item:nc {##1} { l_@@_tr_ #2 \int_to_alph:n {##1} _fp }
-          }
-      }
-      { \int_set:Nn \l_@@_tr_n_int { 99 } }
-    \int_set_eq:NN #3 \l_@@_tr_n_int
-  }
-\cs_new_protected:Npn \@@_tr_item:nN #1#2
-  {
-    \fp_zero:N #2
-    \tl_set:Ne \l_@@_tr_tl { \seq_item:Nn \l_@@_tr_seq {#1} }
-    \tl_if_blank:VF \l_@@_tr_tl
-      {
-        \fp_set:Nn #2 { \l_@@_tr_tl }
-        \int_add:Nn \l_@@_tr_n_int
-          { \fp_compare:nNnTF #2 > { 0 } { 1 } { 99 } }
-      }
-  }
-\cs_generate_variant:Nn \@@_tr_item:nN { nc }
+\int_new:N \l_@@_ta_side_int
+\int_new:N \l_@@_ta_turn_int
+\int_new:N \l_@@_ta_n_int
+\int_new:N \l_@@_ta_case_int
+\tl_new:N \l_@@_ta_tl
+\tl_new:N \l_@@_ta_last_tl
+\tl_new:N \l_@@_ta_name_tl
+\cs_new:Npn \@@_side:n #1 { \exp_not:v { l_@@_side_ #1 _tl } }
+\cs_new:Npn \@@_turn:n #1 { \exp_not:v { l_@@_turn_ #1 _tl } }
+\cs_new:Npn \@@_side_fp:n #1 { \tc_x_fp:v { l_@@_side_ #1 _tl } }
+\cs_new:Npn \@@_turn_fp:n #1 { \tc_x_fp:v { l_@@_turn_ #1 _tl } }
+\cs_generate_variant:Nn \tc_x_fp:n { v }
+\cs_new_protected:Npn \fasttrig_triangle_define: { \tc_object_copy: }
 \cs_new_protected:Npn \fasttrig_triangle_solve:
   {
-    \@@_tr_read:nnN { sides } { } \l_@@_tr_ns_int
-    \@@_tr_read:nnN { angles } { a } \l_@@_tr_na_int
-    \int_case:nnF { 10 * \l_@@_tr_ns_int + \l_@@_tr_na_int }
+    \bool_set_false:N \l_tc_x_decimal_bool
+    \seq_clear:N \l_@@_step_seq
+    \@@_ta_read:nnN { sides } { side } \l_@@_ta_side_int
+    \@@_ta_read:nnN { angles } { turn } \l_@@_ta_turn_int
+    \tc_x_put_none:n
       {
-        { 30 } { \@@_tr_check:n { sides } }
-        { 21 } { \@@_tr_cosines: \@@_tr_check:n { angles } }
-        { 12 } { \@@_tr_sines: \@@_tr_check:n { angles } }
+        a , b , c , angle-a , angle-b , angle-c , area , circumradius ,
+        inradius , heights , medians , status , perimeter , semiperimeter ,
+        is-right , solution-count , vertices , steps
       }
-      {
-        \int_compare:nNnTF \l_@@_tr_na_int = { 0 }
-          { \tc_object_fail:nnn { bad-input } { } { sides } }
-          { \tc_object_fail:nnn { bad-input } { } { angles } }
-      }
+    \int_set:Nn \l_@@_ta_case_int { 1 }
+    \tc_object_if_ok:T
+      { \@@_if_key:nTF { points } { \@@_ta_points: } { \@@_ta_measures: } }
+    \tc_object_if_ok:T { \@@_ta_check: }
   }
-\cs_new_protected:Npn \@@_tr_check:n #1
+%    \end{macrocode}
+%
+% \subsection{Data}
+% A list with three places, where an empty place is not known, or names:
+% |{a: 3, b: 4}|.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ta_read:nnN #1#2#3
   {
-    \fp_compare:nNnTF
-      {
-        min( \l_@@_tr_a_fp + \l_@@_tr_b_fp - \l_@@_tr_c_fp ,
-             \l_@@_tr_b_fp + \l_@@_tr_c_fp - \l_@@_tr_a_fp ,
-             \l_@@_tr_c_fp + \l_@@_tr_a_fp - \l_@@_tr_b_fp )
-      } > { 0 }
-      { \@@_tr_compute: }
-      { \tc_object_fail:nnn { bad-input } { } {#1} }
-  }
-% Law of cosines. The unknown side is $0$ and its angle must be the known
-% one. The square of the sum of the two sides gives twice their product.
-% A side left at $0$ is refused by the check that follows.
-\cs_new_protected:Npn \@@_tr_cosines:
-  {
-    \fp_set:Nn \l_@@_tr_s_fp
-      { \l_@@_tr_a_fp + \l_@@_tr_b_fp + \l_@@_tr_c_fp }
-    \fp_set:Nn \l_@@_tr_q_fp
-      { \l_@@_tr_a_fp^2 + \l_@@_tr_b_fp^2 + \l_@@_tr_c_fp^2 }
     \clist_map_inline:nn { a , b , c }
-      { \@@_tr_side:cc { l_@@_tr_ ##1 _fp } { l_@@_tr_a ##1 _fp } }
-  }
-\cs_new_protected:Npn \@@_tr_side:NN #1#2
-  {
-    \fp_compare:nT { #1 = 0 && 0 < #2 < 180 }
+      { \tl_clear:c { l_@@_ #2 _ ##1 _tl } }
+    \int_zero:N #3
+    \int_zero:N \l_@@_ta_n_int
+    \@@_raw:nN {#1} \l_@@_ta_tl
+    \regex_replace_all:nnN { [\{\}] } { } \l_@@_ta_tl
+    \seq_set_split:NnV \l_@@_end_seq { , } \l_@@_ta_tl
+    \seq_map_inline:Nn \l_@@_end_seq
       {
-        \fp_set:Nn #1
+        \int_incr:N \l_@@_ta_n_int
+        \tl_if_blank:nF {##1} { \@@_ta_item:nnN {##1} {#2} #3 }
+      }
+  }
+\cs_new_protected:Npn \@@_ta_item:nnN #1#2#3
+  {
+    \regex_extract_once:nnNTF { \A \s* ([A-Za-z]) \s* [\:\=] \s* (.*) \Z } {#1}
+      \l_@@_split_seq
+      {
+        \tl_set:Ne \l_@@_ta_name_tl
+          { \str_lowercase:e { \seq_item:Nn \l_@@_split_seq { 2 } } }
+        \tl_set:Ne \l_@@_ta_last_tl { \seq_item:Nn \l_@@_split_seq { 3 } }
+      }
+      {
+        \tl_set:Ne \l_@@_ta_name_tl { \int_to_alph:n \l_@@_ta_n_int }
+        \tl_set:Nn \l_@@_ta_last_tl {#1}
+      }
+    \@@_number:VN \l_@@_ta_last_tl \l_@@_tree_tl
+    \bool_lazy_and:nnTF
+      { \int_compare_p:nNn { 0 \@@_ta_place:V \l_@@_ta_name_tl } > { 0 } }
+      { \fp_compare_p:nNn { \tc_x_fp:V \l_@@_tree_tl } > { 0 } }
+      {
+        \int_incr:N #3
+        \tl_set_eq:cN { l_@@_ #2 _ \l_@@_ta_name_tl _tl } \l_@@_tree_tl
+      }
+      { \tc_object_bad:nn {#1} { trig-measure } }
+  }
+\cs_generate_variant:Nn \str_lowercase:n { e }
+\cs_new:Npn \@@_ta_place:n #1
+  { \str_case:nn {#1} { { a } { 1 } { b } { 2 } { c } { 3 } } }
+\cs_generate_variant:Nn \@@_ta_place:n { V }
+%    \end{macrocode}
+%
+% The letters of a triangle whose corner is a named point, or a pair.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ta_points:
+  {
+    \@@_raw:nN { points } \l_@@_ta_tl
+    \regex_replace_all:nnN { [\{\}] } { } \l_@@_ta_tl
+    \@@_split:VnN \l_@@_ta_tl { , } \l_@@_end_seq
+    \seq_clear:N \l_@@_keep_seq
+    \seq_map_inline:Nn \l_@@_end_seq { \@@_ta_point:n {##1} }
+    \tc_object_if_ok:T
+      {
+        \int_compare:nNnTF { \seq_count:N \l_@@_keep_seq } = { 3 }
           {
-            sqrt( \l_@@_tr_q_fp
-              - ( \l_@@_tr_s_fp^2 - \l_@@_tr_q_fp ) * cosd( #2 ) )
+            \@@_ta_length:nnn { a } { 2 } { 3 }
+            \@@_ta_length:nnn { b } { 1 } { 3 }
+            \@@_ta_length:nnn { c } { 1 } { 2 }
+            \@@_ta_three:
+          }
+          { \tc_object_bad:Vn \l_@@_ta_tl { trig-points } }
+      }
+  }
+\cs_new_protected:Npn \@@_ta_point:n #1
+  {
+    \tl_set:Nn \l_@@_part_tl {#1}
+    \tc_store_if_exist:nTF {#1}
+      { \tl_set:Ne \l_@@_part_tl { \tc_store_item:nn {#1} { coords } } } { }
+    \regex_extract_once:nVNTF
+      { \A \s* \( ([^\,\;]*) [\,\;] ([^\,\;]*) \) \s* \Z }
+      \l_@@_part_tl \l_@@_split_seq
+      {
+        \seq_set_eq:NN \l_@@_text_seq \l_@@_split_seq
+        \@@_number:eN { \seq_item:Nn \l_@@_text_seq { 2 } } \l_@@_im_a_tl
+        \@@_number:eN { \seq_item:Nn \l_@@_text_seq { 3 } } \l_@@_im_b_tl
+        \seq_put_right:Ne \l_@@_keep_seq
+          { { \exp_not:V \l_@@_im_a_tl } { \exp_not:V \l_@@_im_b_tl } }
+      }
+      { \tc_object_bad:nn {#1} { trig-points } }
+  }
+\cs_new_protected:Npn \@@_ta_length:nnn #1#2#3
+  {
+    \use:e
+      {
+        \exp_not:N \@@_ta_length:nnnnn {#1}
+          \seq_item:Nn \l_@@_keep_seq {#2} \seq_item:Nn \l_@@_keep_seq {#3}
+      }
+  }
+\cs_new_protected:Npn \@@_ta_length:nnnnn #1#2#3#4#5
+  {
+    \@@_ta_side:nn {#1}
+      {
+        \tc_tree_fn:ne { sqrt }
+          {
+            \tc_x_add:nn { \@@_raised:en { \tc_x_sub:nn {#2} {#4} } { 2 } }
+              { \@@_raised:en { \tc_x_sub:nn {#3} {#5} } { 2 } }
           }
       }
   }
-\cs_generate_variant:Nn \@@_tr_side:NN { cc }
-% Law of sines, with $2R$ from the only known side.
-\cs_new_protected:Npn \@@_tr_sines:
+\cs_generate_variant:Nn \@@_raised:nn { en }
+%    \end{macrocode}
+%
+% \subsection{Exact measures}
+% A fraction or a root stays; anything else is a decimal.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ta_tidy:N #1
   {
-    \fp_set:Nn \l_@@_tr_s_fp
-      { 180 - \l_@@_tr_aa_fp - \l_@@_tr_ab_fp - \l_@@_tr_ac_fp }
-    \fp_compare:nNnT \l_@@_tr_s_fp > { 0 }
+    \str_case:enF { \tl_head:N #1 } { { n } { } { s } { } { x } { } }
+      { \tl_set:Ne #1 { {x} { \fp_to_decimal:n { \tc_x_fp:V #1 } } { } } }
+  }
+\cs_new_protected:Npn \@@_ta_side:nn #1#2
+  {
+    \tl_set:Ne \l_@@_tree_tl {#2}
+    \@@_ta_tidy:N \l_@@_tree_tl
+    \tl_set_eq:cN { l_@@_side_ #1 _tl } \l_@@_tree_tl
+  }
+\cs_new_protected:Npn \@@_ta_turn:nn #1#2
+  {
+    \tl_set:Ne \l_@@_tree_tl {#2}
+    \@@_ta_tidy:N \l_@@_tree_tl
+    \tl_set_eq:cN { l_@@_turn_ #1 _tl } \l_@@_tree_tl
+  }
+\cs_new:Npn \@@_ta_fn:nn #1#2
+  {
+    \tc_tree_fn:ne {#1}
+      { \tc_x_mul:nn { \@@_turn:n {#2} } { \@@_pi:nn { 1 } { 180 } } }
+  }
+\cs_new:Npn \@@_square:n #1 { \@@_raised:en { \@@_side:n {#1} } { 2 } }
+%    \end{macrocode}
+%
+% The angle opposite to |#1| from the three sides: a whole number of
+% degrees, or a decimal.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ta_from_sides:nnn #1#2#3
+  {
+    \tl_if_empty:cT { l_@@_turn_ #1 _tl }
       {
-        \fp_zero:N \l_@@_tr_q_fp
-        \clist_map_inline:nn { a , b , c }
-          { \@@_tr_angle:cc { l_@@_tr_ ##1 _fp } { l_@@_tr_a ##1 _fp } }
+        \tl_set:Ne \l_@@_ta_tl
+          {
+            \fp_eval:n
+              {
+                acosd( max( -1 , min( 1 , ( \@@_side_fp:n {#2} ^ 2
+                  + \@@_side_fp:n {#3} ^ 2 - \@@_side_fp:n {#1} ^ 2 )
+                  / ( 2 * \@@_side_fp:n {#2} * \@@_side_fp:n {#3} ) ) ) )
+              }
+          }
+        \fp_compare:nNnTF { abs( \l_@@_ta_tl - round( \l_@@_ta_tl ) ) } <
+          { 1e-9 }
+          {
+            \@@_ta_turn:nn {#1}
+              { \tc_x_int:n { \fp_to_int:n { round( \l_@@_ta_tl ) } } }
+          }
+          { \@@_ta_turn:nn {#1} { {x} { \l_@@_ta_tl } { } } }
+      }
+  }
+\cs_new_protected:Npn \@@_ta_sides:
+  {
+    \@@_ta_from_sides:nnn { a } { b } { c }
+    \@@_ta_from_sides:nnn { b } { c } { a }
+    \@@_ta_from_sides:nnn { c } { a } { b }
+  }
+%    \end{macrocode}
+%
+% \subsection{Laws}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ta_measures:
+  {
+    \int_case:nnF { 10 * \l_@@_ta_side_int + \l_@@_ta_turn_int }
+      {
+        { 30 } { \@@_ta_three: }
+        { 21 } { \@@_ta_two: }
+        { 12 } { \@@_ta_last_turn: }
+      }
+      {
+        \tl_set:Ne \l_@@_ta_tl
+          {
+            \int_use:N \l_@@_ta_side_int \c_space_tl + ~
+            \int_use:N \l_@@_ta_turn_int
+          }
+        \tc_object_bad:Vn \l_@@_ta_tl { trig-three }
+      }
+  }
+\cs_new_protected:Npn \@@_ta_three:
+  {
+    \clist_map_inline:nn
+      { { a } { b } { c } , { b } { c } { a } , { c } { a } { b } }
+      { \@@_ta_three:nnn ##1 }
+    \int_compare:nNnT \l_@@_ta_case_int > { 0 }
+      { \@@_ta_sides: \@@_step:n { cos(A) ~ = ~ (b^2 + c^2 - a^2)/(2*b*c) } }
+  }
+\cs_new_protected:Npn \@@_ta_three:nnn #1#2#3
+  {
+    \fp_compare:nNnF
+      { \@@_side_fp:n {#1} + \@@_side_fp:n {#2} - ( \@@_side_fp:n {#3} ) }
+      > { 1e-9 }
+      { \int_zero:N \l_@@_ta_case_int }
+  }
+%    \end{macrocode}
+%
+% The angle that is left, and the law of sines.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ta_last_turn:
+  {
+    \tl_set:Nn \l_@@_ta_last_tl { {n}{180}{1} }
+    \clist_map_inline:nn { a , b , c }
+      {
+        \tl_if_empty:cTF { l_@@_turn_ ##1 _tl }
+          { \tl_set:Nn \l_@@_ta_name_tl {##1} }
+          {
+            \tl_set:Ne \l_@@_ta_last_tl
+              { \tc_x_sub:nn { \exp_not:V \l_@@_ta_last_tl }
+                { \@@_turn:n {##1} } }
+          }
+      }
+    \fp_compare:nNnTF { \tc_x_fp:V \l_@@_ta_last_tl } > { 1e-9 }
+      {
+        \tl_set_eq:cN { l_@@_turn_ \l_@@_ta_name_tl _tl } \l_@@_ta_last_tl
         \clist_map_inline:nn { a , b , c }
           {
-            \fp_set:cn { l_@@_tr_ ##1 _fp }
+            \tl_if_empty:cF { l_@@_side_ ##1 _tl }
+              { \tl_set:Nn \l_@@_ta_name_tl {##1} }
+          }
+        \clist_map_inline:nn { a , b , c }
+          { \@@_ta_sine:nV {##1} \l_@@_ta_name_tl }
+        \@@_step:n { a/sin(A) ~ = ~ b/sin(B) ~ = ~ c/sin(C) }
+      }
+      { \int_zero:N \l_@@_ta_case_int }
+  }
+%    \end{macrocode}
+%
+% The side |#1| from the side |#2|.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ta_sine:nn #1#2
+  {
+    \tl_if_empty:cT { l_@@_side_ #1 _tl }
+      {
+        \@@_ta_side:nn {#1}
+          {
+            \tc_x_div:nn
+              { \tc_x_mul:nn { \@@_side:n {#2} } { \@@_ta_fn:nn { sin } {#1} } }
+              { \@@_ta_fn:nn { sin } {#2} }
+          }
+      }
+  }
+\cs_generate_variant:Nn \@@_ta_sine:nn { nV }
+%    \end{macrocode}
+%
+% Two sides and the angle |#1|: between them, or opposite to one of them.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ta_two:
+  {
+    \tl_if_empty:NTF \l_@@_turn_a_tl
+      {
+        \tl_if_empty:NTF \l_@@_turn_b_tl
+          { \@@_ta_two:nnn { c } { a } { b } }
+          { \@@_ta_two:nnn { b } { c } { a } }
+      }
+      { \@@_ta_two:nnn { a } { b } { c } }
+  }
+\cs_new_protected:Npn \@@_ta_two:nnn #1#2#3
+  {
+    \fp_compare:nNnTF { \@@_turn_fp:n {#1} } < { 180 }
+      {
+        \tl_if_empty:cTF { l_@@_side_ #1 _tl }
+          { \@@_ta_between:nnn {#1} {#2} {#3} }
+          {
+            \tl_if_empty:cTF { l_@@_side_ #2 _tl }
+              { \@@_ta_facing:nnn {#1} {#3} {#2} }
+              { \@@_ta_facing:nnn {#1} {#2} {#3} }
+          }
+      }
+      { \int_zero:N \l_@@_ta_case_int }
+  }
+\cs_new_protected:Npn \@@_ta_between:nnn #1#2#3
+  {
+    \@@_ta_side:nn {#1}
+      {
+        \tc_tree_fn:ne { sqrt }
+          {
+            \tc_x_sub:nn
+              { \tc_x_add:nn { \@@_square:n {#2} } { \@@_square:n {#3} } }
               {
-                \l_@@_tr_q_fp
-                * sind( \fp_use:c { l_@@_tr_a ##1 _fp } )
+                \tc_x_mul:nn { \@@_twice:e { \@@_side:n {#2} } }
+                  {
+                    \tc_x_mul:nn { \@@_side:n {#3} }
+                      { \@@_ta_fn:nn { cos } {#1} }
+                  }
+              }
+          }
+      }
+    \@@_ta_sides:
+    \@@_step:n
+      { #1^2 ~ = ~ #2^2 + #3^2 - 2*#2*#3*cos( \str_uppercase:n {#1} ) }
+  }
+\cs_generate_variant:Nn \@@_twice:n { e }
+%    \end{macrocode}
+%
+% The side |#2| has a sine, so its angle is acute or obtuse. The key
+% |branch| chooses; the acute one is taken without it.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ta_facing:nnn #1#2#3
+  {
+    \tl_set:Ne \l_@@_ta_tl
+      {
+        \fp_eval:n
+          {
+            \@@_side_fp:n {#2} * sind( \@@_turn_fp:n {#1} ) / \@@_side_fp:n {#1}
+          }
+      }
+    \@@_step:n
+      {
+        sin( \str_uppercase:n {#2} ) ~ = ~
+        #2*sin( \str_uppercase:n {#1} )/#1
+      }
+    \fp_compare:nNnTF { \l_@@_ta_tl } > { 1 + 1e-10 }
+      { \int_zero:N \l_@@_ta_case_int }
+      {
+        \tl_set:Ne \l_@@_ta_tl
+          { \fp_eval:n { asind( min( 1 , \l_@@_ta_tl ) ) } }
+        \@@_ta_cases:nn {#1} {#2}
+        \int_compare:nNnT \l_@@_ta_case_int > { 0 }
+          { \@@_ta_facing_put:nnn {#1} {#2} {#3} }
+      }
+  }
+\cs_new_protected:Npn \@@_ta_cases:nn #1#2
+  {
+    \int_zero:N \l_@@_ta_case_int
+    \fp_compare:nNnT { \l_@@_ta_tl + \@@_turn_fp:n {#1} } < { 180 - 1e-7 }
+      { \int_incr:N \l_@@_ta_case_int }
+    \bool_lazy_and:nnT
+      { \fp_compare_p:nNn { \@@_turn_fp:n {#1} } < { \l_@@_ta_tl - 1e-7 } }
+      { \fp_compare_p:nNn { \l_@@_ta_tl } < { 90 - 1e-6 } }
+      { \int_set:Nn \l_@@_ta_case_int { 2 } }
+  }
+\cs_new_protected:Npn \@@_ta_facing_put:nnn #1#2#3
+  {
+    \bool_lazy_and:nnT { \int_compare_p:nNn \l_@@_ta_case_int = { 2 } }
+      { \str_if_eq_p:ee { \tc_object_item:n { branch } } { obtuse } }
+      { \tl_set:Ne \l_@@_ta_tl { \fp_eval:n { 180 - \l_@@_ta_tl } } }
+    \fp_compare:nNnTF { abs( \l_@@_ta_tl - round( \l_@@_ta_tl ) ) } < { 1e-9 }
+      {
+        \@@_ta_turn:nn {#2}
+          { \tc_x_int:n { \fp_to_int:n { round( \l_@@_ta_tl ) } } }
+      }
+      { \@@_ta_turn:nn {#2} { {x} { \l_@@_ta_tl } { } } }
+    \@@_ta_turn:nn {#3}
+      {
+        \tc_x_sub:nn { \tc_x_sub:nn { {n}{180}{1} } { \@@_turn:n {#1} } }
+          { \@@_turn:n {#2} }
+      }
+    \@@_ta_projected:nnn {#1} {#2} {#3}
+  }
+%    \end{macrocode}
+%
+% $c=b\cos A\pm\sqrt{a^2-b^2\sin^2A}$ keeps the roots.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ta_projected:nnn #1#2#3
+  {
+    \tl_set:Ne \l_@@_split_tl
+      {
+        \tc_tree_fn:ne { sqrt }
+          {
+            \tc_x_sub:nn { \@@_square:n {#1} }
+              {
+                \tc_x_mul:nn { \@@_square:n {#2} }
+                  { \@@_raised:en { \@@_ta_fn:nn { sin } {#1} } { 2 } }
+              }
+          }
+      }
+    \@@_ta_tidy:N \l_@@_split_tl
+    \@@_ta_side:nn {#3}
+      {
+        \fp_compare:nNnTF { \@@_turn_fp:n {#2} } > { 90 }
+          { \tc_x_sub:nn } { \tc_x_add:nn }
+          {
+            \tc_x_mul:nn { \@@_side:n {#2} } { \@@_ta_fn:nn { cos } {#1} }
+          }
+          { \exp_not:V \l_@@_split_tl }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Results}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ta_check:
+  {
+    \tc_object_put:ne { solution-count } { \int_use:N \l_@@_ta_case_int }
+    \tc_object_put:ne { status }
+      {
+        \int_case:nn \l_@@_ta_case_int
+          { { 0 } { none } { 1 } { unique } { 2 } { ambiguous } }
+      }
+    \int_compare:nNnT \l_@@_ta_case_int > { 0 } { \@@_ta_put: }
+    \@@_put_steps:
+  }
+\cs_new_protected:Npn \@@_ta_put:nn #1#2
+  {
+    \tl_set:Ne \l_@@_tree_tl {#2}
+    \@@_ta_tidy:N \l_@@_tree_tl
+    \@@_put:nN {#1} \l_@@_tree_tl
+  }
+\cs_new_protected:Npn \@@_ta_put:
+  {
+    \clist_map_inline:nn { a , b , c }
+      {
+        \@@_ta_put:nn {##1} { \@@_side:n {##1} }
+        \@@_ta_put:nn { angle-##1 } { \@@_turn:n {##1} }
+        \tc_object_put:ne { _##1 } { \@@_side:n {##1} }
+        \tc_object_put:ne { _turn_##1 } { \@@_turn:n {##1} }
+      }
+    \@@_ta_put:nn { perimeter }
+      {
+        \tc_x_add:nn { \@@_side:n { a } }
+          { \tc_x_add:nn { \@@_side:n { b } } { \@@_side:n { c } } }
+      }
+    \@@_ta_put:nn { semiperimeter }
+      { \tc_x_mul:nn { {n}{1}{2} } { \exp_not:V \l_@@_tree_tl } }
+    \tl_set_eq:NN \l_@@_im_a_tl \l_@@_tree_tl
+    \@@_ta_area:
+    \@@_ta_put:nn { circumradius }
+      {
+        \tc_x_div:nn
+          {
+            \tc_x_mul:nn { \@@_side:n { a } }
+              { \tc_x_mul:nn { \@@_side:n { b } } { \@@_side:n { c } } }
+          }
+          { \tc_x_mul:nn { {n}{4}{1} } { \exp_not:V \l_@@_im_b_tl } }
+      }
+    \@@_ta_put:nn { inradius }
+      { \tc_x_div:nn { \exp_not:V \l_@@_im_b_tl } { \exp_not:V \l_@@_im_a_tl } }
+    \@@_ta_lists:
+    \tc_object_put:ne { is-right }
+      {
+        \@@_bool:n
+          {
+            \fp_compare_p:nNn
+              {
+                min( abs( \@@_turn_fp:n { a } - 90 ) ,
+                  abs( \@@_turn_fp:n { b } - 90 ) ,
+                  abs( \@@_turn_fp:n { c } - 90 ) )
+              } < { 1e-7 }
+          }
+      }
+    \@@_ta_vertices:
+  }
+%    \end{macrocode}
+%
+% $16S^2=4a^2b^2-(a^2+b^2-c^2)^2$ has no roots of sums.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ta_area:
+  {
+    \@@_ta_put:nn { area }
+      {
+        \tc_x_mul:nn { {n}{1}{4} }
+          {
+            \tc_tree_fn:ne { sqrt }
+              {
+                \tc_x_sub:nn
+                  {
+                    \tc_x_mul:nn { {n}{4}{1} }
+                      { \tc_x_mul:nn { \@@_square:n { a } }
+                        { \@@_square:n { b } } }
+                  }
+                  {
+                    \@@_raised:en
+                      {
+                        \tc_x_sub:nn
+                          {
+                            \tc_x_add:nn { \@@_square:n { a } }
+                              { \@@_square:n { b } }
+                          }
+                          { \@@_square:n { c } }
+                      }
+                      { 2 }
+                  }
+              }
+          }
+      }
+    \tl_set_eq:NN \l_@@_im_b_tl \l_@@_tree_tl
+    \@@_step:n { S ~ = ~ \@@_value:V \l_@@_im_b_tl }
+  }
+\cs_new_protected:Npn \@@_ta_lists:
+  {
+    \@@_ta_list:nn { heights }
+      {
+        \tc_x_div:nn { \@@_twice:e { \exp_not:V \l_@@_im_b_tl } }
+          { \@@_side:n {##1} }
+      }
+    \@@_ta_list:nn { medians }
+      {
+        \tc_x_mul:nn { {n}{1}{2} }
+          {
+            \tc_tree_fn:ne { sqrt }
+              {
+                \tc_x_sub:nn
+                  {
+                    \@@_twice:e
+                      { \tc_x_add:nn { \@@_square:n {##2} }
+                        { \@@_square:n {##3} } }
+                  }
+                  { \@@_square:n {##1} }
               }
           }
       }
   }
-\cs_new_protected:Npn \@@_tr_angle:NN #1#2
+\cs_new:Npn \@@_ta_formula:nnn #1#2#3 { }
+\cs_new_protected:Npn \@@_ta_list:nn #1#2
   {
-    \fp_compare:nNnT #2 = { 0 } { \fp_set_eq:NN #2 \l_@@_tr_s_fp }
-    \fp_compare:nNnT #1 > { 0 }
-      { \fp_set:Nn \l_@@_tr_q_fp { #1 / sind( #2 ) } }
+    \cs_set:Npn \@@_ta_formula:nnn ##1##2##3 {#2}
+    \seq_clear:N \l_@@_text_seq
+    \@@_ta_list_add:nnn { a } { b } { c }
+    \@@_ta_list_add:nnn { b } { c } { a }
+    \@@_ta_list_add:nnn { c } { a } { b }
+    \@@_put_texts:nNn {#1} \l_@@_text_seq { none }
   }
-\cs_generate_variant:Nn \@@_tr_angle:NN { cc }
-\cs_new_protected:Npn \@@_tr_compute:
+\cs_new_protected:Npn \@@_ta_list_add:nnn #1#2#3
   {
-    \fp_set:Nn \l_@@_tr_aa_fp
-      {
-        acosd ( ( \l_@@_tr_b_fp^2 + \l_@@_tr_c_fp^2 - \l_@@_tr_a_fp^2 )
-                / ( 2 * \l_@@_tr_b_fp * \l_@@_tr_c_fp ) )
-      }
-    \fp_set:Nn \l_@@_tr_ab_fp
-      {
-        acosd ( ( \l_@@_tr_a_fp^2 + \l_@@_tr_c_fp^2 - \l_@@_tr_b_fp^2 )
-                / ( 2 * \l_@@_tr_a_fp * \l_@@_tr_c_fp ) )
-      }
-    \fp_set:Nn \l_@@_tr_ac_fp
-      { 180 - \l_@@_tr_aa_fp - \l_@@_tr_ab_fp }
-    \fp_set:Nn \l_@@_tr_s_fp
-      { ( \l_@@_tr_a_fp + \l_@@_tr_b_fp + \l_@@_tr_c_fp ) / 2 }
-    \fp_set:Nn \l_@@_tr_area_fp
-      {
-        sqrt ( \l_@@_tr_s_fp * ( \l_@@_tr_s_fp - \l_@@_tr_a_fp )
-               * ( \l_@@_tr_s_fp - \l_@@_tr_b_fp )
-               * ( \l_@@_tr_s_fp - \l_@@_tr_c_fp ) )
-      }
-    \tc_object_put:ne { a } { \fp_eval:n { round ( \l_@@_tr_a_fp , 6 ) } }
-    \tc_object_put:ne { b } { \fp_eval:n { round ( \l_@@_tr_b_fp , 6 ) } }
-    \tc_object_put:ne { c } { \fp_eval:n { round ( \l_@@_tr_c_fp , 6 ) } }
-    \tc_object_put:ne { angle-a }
-      { \fp_eval:n { round ( \l_@@_tr_aa_fp , 6 ) } }
-    \tc_object_put:ne { angle-b }
-      { \fp_eval:n { round ( \l_@@_tr_ab_fp , 6 ) } }
-    \tc_object_put:ne { angle-c }
-      { \fp_eval:n { round ( \l_@@_tr_ac_fp , 6 ) } }
-    \tc_object_put:ne { area }
-      { \fp_eval:n { round ( \l_@@_tr_area_fp , 6 ) } }
-    \tc_object_put:ne { circumradius }
-      {
-        \fp_eval:n
-          { round ( ( \l_@@_tr_a_fp * \l_@@_tr_b_fp * \l_@@_tr_c_fp )
-                    / ( 4 * \l_@@_tr_area_fp ) , 6 ) }
-      }
-    \tc_object_put:ne { inradius }
-      {
-        \fp_eval:n
-          { round ( \l_@@_tr_area_fp / \l_@@_tr_s_fp , 6 ) }
-      }
+    \tl_set:Ne \l_@@_tree_tl { \@@_ta_formula:nnn {#1} {#2} {#3} }
+    \@@_ta_tidy:N \l_@@_tree_tl
+    \seq_put_right:Ne \l_@@_text_seq { \@@_value:V \l_@@_tree_tl }
   }
+%    \end{macrocode}
+%
+% The corners |A|, |B|, |C|. Without |points|, |B| is the origin and |C|
+% is on the axis of $x$.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ta_vertices:
+  {
+    \@@_if_key:nF { points }
+      {
+        \tl_set:Ne \l_@@_split_tl
+          {
+            \tc_x_div:nn
+              {
+                \tc_x_sub:nn
+                  { \tc_x_add:nn { \@@_square:n { a } } { \@@_square:n { c } } }
+                  { \@@_square:n { b } }
+              }
+              { \@@_twice:e { \@@_side:n { a } } }
+          }
+        \@@_ta_tidy:N \l_@@_split_tl
+        \tl_set:Ne \l_@@_tree_tl
+          {
+            \tc_x_div:nn { \@@_twice:e { \exp_not:V \l_@@_im_b_tl } }
+              { \@@_side:n { a } }
+          }
+        \@@_ta_tidy:N \l_@@_tree_tl
+        \seq_clear:N \l_@@_keep_seq
+        \seq_put_right:Ne \l_@@_keep_seq
+          { { \exp_not:V \l_@@_split_tl } { \exp_not:V \l_@@_tree_tl } }
+        \seq_put_right:Nn \l_@@_keep_seq { { {n}{0}{1} } { {n}{0}{1} } }
+        \seq_put_right:Ne \l_@@_keep_seq { { \@@_side:n { a } } { {n}{0}{1} } }
+      }
+    \seq_set_map_e:NNn \l_@@_text_seq \l_@@_keep_seq { \@@_ta_pair:nn ##1 }
+    \@@_put_texts:nNn { vertices } \l_@@_text_seq { none }
+  }
+\cs_new:Npn \@@_ta_pair:nn #1#2 { ( \@@_value:n {#1} , ~ \@@_value:n {#2} ) }
 %</code>
 %    \end{macrocode}
 %

@@ -1,0 +1,360 @@
+% \iffalse meta-comment
+% Part of fasttrig. Typeset through fasttrig.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Expanded forms}
+%
+% Functions of the multiples of one angle are polynomials in its sine and its
+% cosine. Other angles are taken apart with the addition formulas.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Expanded forms}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fasttrig>
+\tl_new:N \l_@@_ex_target_tl
+\tl_new:N \l_@@_ex_base_tl
+\tl_new:N \l_@@_ex_mode_tl
+\prop_new:N \l_@@_ex_prop
+\seq_new:N \l_@@_ex_seq
+\bool_new:N \l_@@_ex_bool
+\cs_new_protected:Npn \@@_tr_expand:
+  {
+    \tc_item_get:nN { target } \l_@@_ex_target_tl
+    \str_if_eq:VnTF \l_@@_ex_target_tl { tan }
+      {
+        \tl_set:Ne \l_@@_tr_out_tl
+          { \exp_args:NV \@@_half:n \l_@@_tr_tree_tl }
+      }
+      {
+        \@@_ex_base:
+        \bool_if:NTF \l_@@_ex_bool { \@@_ex_powers: }
+          {
+            \tl_set:Ne \l_@@_tr_out_tl
+              { \exp_args:NV \@@_open:n \l_@@_tr_tree_tl }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Addition formulas}
+%    \begin{macrocode}
+\cs_new:Npn \@@_open:n #1 { \@@_open:nnn #1 }
+\cs_new:Npn \@@_open:nnn #1#2#3
+  { \@@_walk:Nnnnn \@@_open:n {#1} {#2} {#3} { \@@_open_fn:nn {#2} {#3} } }
+%    \end{macrocode}
+%
+% The same walk over a tree with |#5| for sines, cosines and tangents.
+%    \begin{macrocode}
+\cs_new:Npn \@@_walk:Nnnnn #1#2#3#4#5
+  {
+    \str_case:nnF {#2}
+      {
+        { a } { \tc_x_add:nn { #1 {#3} } { #1 {#4} } }
+        { m } { \tc_x_mul:nn { #1 {#3} } { #1 {#4} } }
+        { d } { \tc_x_div:nn { #1 {#3} } { #1 {#4} } }
+        { p } { \tc_tree_pow:ee { #1 {#3} } { #1 {#4} } }
+        { f }
+          {
+            \@@_if_trig:nTF {#3} {#5} { \tc_tree_fn:ne {#3} { #1 {#4} } }
+          }
+      }
+      { {#2} {#3} {#4} }
+  }
+\cs_new:Npn \@@_open_fn:nn #1#2 { \@@_open_fn:nnnn {#1} #2 }
+\cs_new:Npn \@@_open_fn:nnnn #1#2#3#4
+  {
+    \str_case:nnF {#2}
+      {
+        { a } { \@@_open_two:nnn {#1} {#3} {#4} }
+        { m }
+          {
+            \bool_lazy_and:nnTF
+              { \str_if_eq_p:ee { \tl_head:n {#3} } { n } }
+              { \int_compare_p:nNn { \int_abs:n { \use_ii:nnn #3 } } > { 1 } }
+              { \@@_open_many:nnnnn {#1} #3 {#4} }
+              { \tc_tree_fn:nn {#1} { {#2} {#3} {#4} } }
+          }
+      }
+      { \tc_tree_fn:nn {#1} { {#2} {#3} {#4} } }
+  }
+\cs_new:Npn \@@_open_many:nnnnn #1#2#3#4#5
+  {
+    \use:e
+      {
+        \exp_not:N \@@_open_two:nnn {#1}
+          {
+            \tc_x_mul:nn
+              { \tc_x_rat:nn { \int_eval:n { #3 - \int_sign:n {#3} } } {#4} }
+              {#5}
+          }
+          { \tc_x_mul:nn { \tc_x_rat:nn { \int_sign:n {#3} } {#4} } {#5} }
+      }
+  }
+\cs_new:Npn \@@_open_two:nnn #1#2#3
+  {
+    \str_case:nn {#1}
+      {
+        { sin }
+          {
+            \tc_x_add:nn { \@@_open_pair:nnnn { sin } {#2} { cos } {#3} }
+              { \@@_open_pair:nnnn { cos } {#2} { sin } {#3} }
+          }
+        { cos }
+          {
+            \tc_x_sub:nn { \@@_open_pair:nnnn { cos } {#2} { cos } {#3} }
+              { \@@_open_pair:nnnn { sin } {#2} { sin } {#3} }
+          }
+        { tan }
+          {
+            \tc_x_div:nn
+              {
+                \tc_x_add:nn
+                  { \@@_open_fn:nn { tan } {#2} }
+                    { \@@_open_fn:nn { tan } {#3} }
+              }
+              {
+                \tc_x_sub:nn { {n}{1}{1} }
+                  { \@@_open_pair:nnnn { tan } {#2} { tan } {#3} }
+              }
+          }
+        { cot }
+          {
+            \tc_x_div:nn
+              {
+                \tc_x_sub:nn { \@@_open_pair:nnnn { cot } {#2} { cot } {#3} }
+                  { {n}{1}{1} }
+              }
+              {
+                \tc_x_add:nn
+                  { \@@_open_fn:nn { cot } {#2} }
+                    { \@@_open_fn:nn { cot } {#3} }
+              }
+          }
+      }
+  }
+\cs_new:Npn \@@_open_pair:nnnn #1#2#3#4
+  { \tc_x_mul:nn { \@@_open_fn:nn {#1} {#2} } { \@@_open_fn:nn {#3} {#4} } }
+%    \end{macrocode}
+%
+% \subsection{The tangent of the half angle}
+%    \begin{macrocode}
+\cs_new:Npn \@@_half:n #1 { \@@_half:nnn #1 }
+\cs_new:Npn \@@_half:nnn #1#2#3
+  { \@@_walk:Nnnnn \@@_half:n {#1} {#2} {#3} { \@@_half_fn:nn {#2} {#3} } }
+\cs_new:Npn \@@_half_fn:nn #1#2
+  {
+    \exp_args:Nne \@@_half_of:nn {#1}
+      { \tc_tree_fn:ne { tan } { \tc_x_mul:nn { {n}{1}{2} } {#2} } }
+  }
+\cs_new:Npn \@@_half_of:nn #1#2
+  {
+    \str_case:nn {#1}
+      {
+        { sin }
+          { \tc_x_div:nn { \@@_twice:n {#2} } { \@@_one_and:nn { 1 } {#2} } }
+        { cos }
+          {
+            \tc_x_div:nn { \@@_one_and:nn { -1 } {#2} }
+              { \@@_one_and:nn { 1 } {#2} }
+          }
+        { tan }
+          { \tc_x_div:nn { \@@_twice:n {#2} } { \@@_one_and:nn { -1 } {#2} } }
+        { cot }
+          { \tc_x_div:nn { \@@_one_and:nn { -1 } {#2} } { \@@_twice:n {#2} } }
+      }
+  }
+\cs_new:Npn \@@_twice:n #1 { \tc_x_mul:nn { {n}{2}{1} } {#1} }
+\cs_new:Npn \@@_one_and:nn #1#2
+  {
+    \tc_x_add:nn { {n}{1}{1} }
+      { \tc_x_mul:nn { {n}{#1}{1} } { \@@_raised:nn {#2} { 2 } } }
+  }
+%    \end{macrocode}
+%
+% \subsection{Multiples of one angle}
+% The angle that all others are whole multiples of.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ex_base:
+  {
+    \regex_match:nVTF { tan | cot } \l_@@_tr_tree_tl
+      { \bool_set_false:N \l_@@_ex_bool }
+      {
+        \@@_tr_split:VNN \l_@@_tr_tree_tl \l_@@_tr_num_tl \l_@@_tr_den_tl
+        \bool_set_true:N \l_@@_ex_bool
+        \tl_clear:N \l_@@_ex_base_tl
+        \int_set:Nn \l_@@_ga_int { 1 }
+        \int_set:Nn \l_@@_gb_int { 1 }
+        \tl_map_inline:Nn \l_@@_tr_num_tl { \@@_ex_angle:nnn ##1 }
+        \tl_map_inline:Nn \l_@@_tr_den_tl { \@@_ex_angle:nnn ##1 }
+        \tl_if_empty:NTF \l_@@_ex_base_tl
+          { \bool_set_false:N \l_@@_ex_bool }
+          {
+            \tl_set:Ne \l_@@_ex_base_tl
+              {
+                \tc_x_mul:nn { \tc_x_rat:nn { \l_@@_ga_int } { \l_@@_gb_int } }
+                  { \exp_not:V \l_@@_ex_base_tl }
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_ex_angle:nnn #1#2#3
+  {
+    \@@_if_zero:nF {#2}
+      {
+        \tl_if_empty:NT \l_@@_ex_base_tl { \tl_set:Nn \l_@@_ex_base_tl {#2} }
+        \tl_set:Ne \l_@@_split_tl
+          { \tc_x_div:nn {#2} { \exp_not:V \l_@@_ex_base_tl } }
+        \str_if_eq:eeTF { \tl_head:N \l_@@_split_tl } { n }
+          { \exp_after:wN \@@_period_join:nnn \l_@@_split_tl }
+          { \bool_set_false:N \l_@@_ex_bool }
+      }
+  }
+\cs_new_protected:Npn \@@_ex_powers:
+  {
+    \@@_ex_part:NN \l_@@_tr_num_tl \l_@@_ha_a_tl
+    \tl_set_eq:NN \l_@@_pr_rest_tl \l_@@_ha_a_tl
+    \@@_ex_part:NN \l_@@_tr_den_tl \l_@@_ha_b_tl
+    \tl_set:Ne \l_@@_tr_out_tl
+      {
+        \tc_x_div:nn { \exp_not:V \l_@@_pr_rest_tl }
+          { \exp_not:V \l_@@_ha_b_tl }
+      }
+  }
+\cs_new_protected:Npn \@@_ex_part:NN #1#2
+  {
+    \prop_clear:N \l_@@_ex_prop
+    \tl_map_inline:Nn #1 { \@@_ex_term:nnn ##1 }
+    \seq_clear:N \l_@@_ex_seq
+    \prop_map_inline:Nn \l_@@_ex_prop
+      {
+        \seq_put_right:Ne \l_@@_ex_seq
+          { { \clist_item:nn {##1} { 1 } } { \clist_item:nn {##1} { 2 } }
+            {##2} }
+      }
+    \seq_sort:Nn \l_@@_ex_seq
+      {
+        \int_compare:nNnTF { \@@_ex_rank:nnn ##1 } < { \@@_ex_rank:nnn ##2 }
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+    \tl_set:Nn #2 { {n}{0}{1} }
+    \seq_map_inline:Nn \l_@@_ex_seq
+      {
+        \tl_set:Ne #2
+          { \tc_x_add:nn { \exp_not:V #2 } { \@@_ex_tree:nnn ##1 } }
+      }
+  }
+\cs_new:Npn \@@_ex_rank:nnn #1#2#3 { 100 * ( #1 + #2 ) + #2 }
+\cs_new:Npn \@@_ex_tree:nnn #1#2#3
+  {
+    \tc_x_mul:nn {#3}
+      {
+        \tc_x_mul:nn
+          { \@@_raised:nn { \tc_tree_fn:nV { sin } \l_@@_ex_base_tl } {#1} }
+          { \@@_raised:nn { \tc_tree_fn:nV { cos } \l_@@_ex_base_tl } {#2} }
+      }
+  }
+%    \end{macrocode}
+%
+% The function of the |n|-fold angle. Without a target, $\sin 3u$ is
+% written with sines, and cosines from $\cos 3u$ on with cosines.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ex_term:nnn #1#2#3
+  {
+    \int_set:Nn \l_@@_part_int
+      {
+        \fp_to_int:n
+          {
+            round( \tc_x_fp:e
+              { \tc_x_div:nn {#2} { \exp_not:V \l_@@_ex_base_tl } } )
+          }
+      }
+    \tl_set_eq:NN \l_@@_ex_mode_tl \l_@@_ex_target_tl
+    \bool_lazy_and:nnT { \tl_if_empty_p:N \l_@@_ex_mode_tl }
+      { \int_compare_p:nNn \l_@@_part_int > { 2 } }
+      {
+        \str_if_eq:nnTF {#1} { c }
+          { \tl_set:Nn \l_@@_ex_mode_tl { cos } }
+          {
+            \int_if_odd:nT \l_@@_part_int
+              { \tl_set:Nn \l_@@_ex_mode_tl { sin } }
+          }
+      }
+    \int_step_inline:nnnn
+      { \str_if_eq:nnTF {#1} { c } { 0 } { 1 } } { 2 } \l_@@_part_int
+      {
+        \@@_ex_reduce:nee {##1} { \int_eval:n { \l_@@_part_int - ##1 } }
+          {
+            \tc_x_mul:nn {#3}
+              {
+                \tc_x_int:n
+                  {
+                    \int_if_odd:nT { \int_div_truncate:nn {##1} { 2 } } { - }
+                    \@@_choose:nn { \l_@@_part_int } {##1}
+                  }
+              }
+          }
+      }
+  }
+\cs_new:Npn \@@_choose:nn #1#2
+  {
+    \fp_to_int:n
+      { fact( \int_eval:n {#1} ) / fact(#2) / fact( \int_eval:n { #1 - #2 } ) }
+  }
+%    \end{macrocode}
+%
+% The term $a\sin^iu\cos^ju$, where even powers of the function that is not
+% wanted are written with the other one.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_ex_reduce:nnn #1#2#3
+  {
+    \str_case:VnF \l_@@_ex_mode_tl
+      {
+        { sin }
+          {
+            \int_step_inline:nnn { 0 } { \int_div_truncate:nn {#2} { 2 } }
+              {
+                \@@_ex_add:eee { \int_eval:n { #1 + 2 * ##1 } }
+                  { \int_mod:nn {#2} { 2 } }
+                  { \@@_ex_minus:nnn {#3} { \int_div_truncate:nn {#2} { 2 } }
+                    {##1} }
+              }
+          }
+        { cos }
+          {
+            \int_step_inline:nnn { 0 } { \int_div_truncate:nn {#1} { 2 } }
+              {
+                \@@_ex_add:eee { \int_mod:nn {#1} { 2 } }
+                  { \int_eval:n { #2 + 2 * ##1 } }
+                  { \@@_ex_minus:nnn {#3} { \int_div_truncate:nn {#1} { 2 } }
+                    {##1} }
+              }
+          }
+      }
+      { \@@_ex_add:eee {#1} {#2} {#3} }
+  }
+\cs_generate_variant:Nn \@@_ex_reduce:nnn { nee }
+\cs_new:Npn \@@_ex_minus:nnn #1#2#3
+  {
+    \tc_x_mul:nn {#1}
+      { \tc_x_int:n { \int_if_odd:nT {#3} { - } \@@_choose:nn {#2} {#3} } }
+  }
+\cs_new_protected:Npn \@@_ex_add:nnn #1#2#3
+  {
+    \prop_get:NnNF \l_@@_ex_prop { #1 , #2 } \l_@@_split_tl
+      { \tl_set:Nn \l_@@_split_tl { {n}{0}{1} } }
+    \tl_set:Ne \l_@@_split_tl
+      { \tc_x_add:nn { \exp_not:V \l_@@_split_tl } {#3} }
+    \prop_put:NnV \l_@@_ex_prop { #1 , #2 } \l_@@_split_tl
+  }
+\cs_generate_variant:Nn \@@_ex_add:nnn { eee }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

@@ -1,0 +1,323 @@
+% \iffalse meta-comment
+% Part of fasttrig. Typeset through fasttrig.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Scenes}
+%
+% The wheel with its cabin, the swinging point on its line, and the tower
+% with the lines of sight.
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Scenes}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fasttrig>
+\tl_new:N \l_@@_sc_r_tl
+\tl_new:N \l_@@_sc_h_tl
+\tl_new:N \l_@@_sc_at_tl
+\tl_new:N \l_@@_sc_goal_tl
+\cs_new_protected:Npn \@@_scene:
+  {
+    \@@_sc_key:nnN { at } { 0 } \l_@@_sc_at_tl
+    \@@_sc_key:nnN { threshold } { } \l_@@_sc_goal_tl
+    \@@_if_key:nTF { radius } { \@@_sc_wheel: }
+      {
+        \@@_if_key:nTF { angles } { \@@_sc_tower: }
+          {
+            \@@_if_key:nTF { expr } { \@@_view_none:n { trig-no-scene } }
+              { \@@_sc_swing: }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% The decimal of a key, or |#2| without it.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_sc_key:nnN #1#2#3
+  {
+    \@@_if_key:nTF {#1}
+      {
+        \@@_raw:nN {#1} \l_@@_part_tl
+        \@@_number:VN \l_@@_part_tl \l_@@_tree_tl
+        \tl_set:Ne #3 { \fp_eval:n { round( \tc_x_fp:V \l_@@_tree_tl , 9 ) } }
+      }
+      { \tl_set:Nn #3 {#2} }
+  }
+%    \end{macrocode}
+%
+% The value of the motion at |at|.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_sc_value:N #1
+  {
+    \tl_set:Ne \l_@@_gr_tree_tl { \tc_object_item:n { _tree } }
+    \@@_at_set:V \l_@@_gr_tree_tl
+    \tl_set:Ne #1 { \fp_eval:n { round( \@@_at:n { \l_@@_sc_at_tl } , 6 ) } }
+  }
+\cs_new_protected:Npn \@@_sc_length:nN #1#2
+  { \@@_view_value:eN { {x} { \fp_eval:n { round( #1 , 6 ) } } { } } #2 }
+%    \end{macrocode}
+%
+% \subsection{The wheel}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_sc_wheel:
+  {
+    \@@_sc_key:nnN { radius } { 1 } \l_@@_sc_r_tl
+    \@@_sc_key:nnN { center-height } { 0 } \l_@@_sc_h_tl
+    \tl_set:Ne \l_@@_gr_tl { \tc_object_item:n { start-position } }
+    \fp_set:Nn \l_@@_gr_u_fp
+      {
+        \str_case:VnF \l_@@_gr_tl
+          { { top } { 90 } { right } { 0 } { left } { 180 } } { 270 }
+        + 360 * ( \l_@@_sc_at_tl ) / ( \tc_object_item:n { _period } )
+      }
+    \fp_set:Nn \l_@@_gr_ya_fp { min( 0 , \l_@@_sc_h_tl - \l_@@_sc_r_tl ) }
+    \tc_draw_begin:e
+      {
+        \fp_eval:n { -1.45 * \l_@@_sc_r_tl } , \fp_eval:n
+          { 1.45 * \l_@@_sc_r_tl } ,
+        \fp_eval:n { \l_@@_gr_ya_fp - 0.15 * \l_@@_sc_r_tl } ,
+        \fp_eval:n { \l_@@_sc_h_tl + 1.25 * \l_@@_sc_r_tl }
+      }
+    \tc_draw_segment:nee { axis }
+      { ( \fp_eval:n { -1.4 * \l_@@_sc_r_tl } , 0 ) }
+      { ( \fp_eval:n { 1.4 * \l_@@_sc_r_tl } , 0 ) }
+    \clist_map_inline:nn { -0.45 , 0.45 }
+      {
+        \tc_draw_segment:nee { edge } { ( 0 , \l_@@_sc_h_tl ) }
+          { ( \fp_eval:n { ##1 * \l_@@_sc_r_tl } , 0 ) }
+      }
+    \int_step_inline:nnnn { 0 } { 45 } { 315 }
+      {
+        \tc_draw_segment:nee { grid } { ( 0 , \l_@@_sc_h_tl ) }
+          { \@@_sc_rim:n {##1} }
+      }
+    \tc_draw_circle:nen { curve } { ( 0 , \l_@@_sc_h_tl ) } { \l_@@_sc_r_tl }
+    \tc_draw_point:nen { point } { ( 0 , \l_@@_sc_h_tl ) } { }
+    \tl_if_empty:NF \l_@@_sc_goal_tl
+      { \tc_chart_usual:nT { target } { \@@_sc_level: } }
+    \@@_sc_cabin:
+    \tc_draw_end:
+  }
+\cs_new:Npn \@@_sc_rim:n #1
+  {
+    ( \fp_eval:n { round( \l_@@_sc_r_tl * cosd(#1) , 6 ) } ,
+      \fp_eval:n { round( \l_@@_sc_h_tl + \l_@@_sc_r_tl * sind(#1) , 6 ) } )
+  }
+\cs_new_protected:Npn \@@_sc_level:
+  {
+    \tc_draw_line:ne { plot.asymptote } { 0 , 1 , \l_@@_sc_goal_tl }
+    \@@_sc_length:nN { \l_@@_sc_goal_tl } \l_@@_view_x_tl
+    \@@_view_text:ene
+      { ( \fp_eval:n { -1.4 * \l_@@_sc_r_tl } , \l_@@_sc_goal_tl ) }
+      { above~right } { $ \exp_not:V \l_@@_view_x_tl $ }
+  }
+%    \end{macrocode}
+%
+% The cabin, and its height over the ground.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_sc_cabin:
+  {
+    \@@_sc_value:N \l_@@_view_y_tl
+    \tl_set:Ne \l_@@_gr_tl
+      { \fp_eval:n { round( \l_@@_sc_r_tl * cosd( \l_@@_gr_u_fp ) , 6 ) } }
+    \tc_draw_segment:nee { line } { ( 0 , \l_@@_sc_h_tl ) }
+      { ( \l_@@_gr_tl , \l_@@_view_y_tl ) }
+    \tc_chart_usual:nT { annotations }
+      {
+        \tc_draw_segment:nee { plot.asymptote } { ( \l_@@_gr_tl , 0 ) }
+          { ( \l_@@_gr_tl , \l_@@_view_y_tl ) }
+        \bool_if:NT \l_@@_view_text_bool
+          {
+            \@@_sc_length:nN { \l_@@_view_y_tl } \l_@@_view_x_tl
+            \fp_compare:nNnT \l_@@_view_y_tl > { 0 }
+              {
+                \@@_view_text:ene
+                  { ( \l_@@_gr_tl , \fp_eval:n { \l_@@_view_y_tl / 2 } ) }
+                  { right } { $ \exp_not:V \l_@@_view_x_tl $ }
+              }
+            \@@_sc_radius:
+          }
+      }
+    \@@_view_point:eee { ( \l_@@_gr_tl , \l_@@_view_y_tl ) }
+      { \@@_view_side:n { \l_@@_gr_u_fp * pi / 180 } } { $P$ }
+  }
+\cs_new_protected:Npn \@@_sc_radius:
+  {
+    \@@_sc_length:nN { \l_@@_sc_r_tl } \l_@@_view_x_tl
+    \@@_view_text:ene
+      {
+        ( \fp_eval:n { \l_@@_gr_tl / 2 } ,
+          \fp_eval:n { ( \l_@@_view_y_tl + \l_@@_sc_h_tl ) / 2 } )
+      }
+      { left } { $ R = \exp_not:V \l_@@_view_x_tl $ }
+  }
+%    \end{macrocode}
+%
+% \subsection{The swinging point}
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_sc_swing:
+  {
+    \@@_sc_key:nnN { amplitude } { 1 } \l_@@_sc_r_tl
+    \tl_set:Ne \l_@@_sc_r_tl { \fp_eval:n { abs( \l_@@_sc_r_tl ) } }
+    \@@_sc_key:nnN { shift } { 0 } \l_@@_sc_h_tl
+    \@@_sc_value:N \l_@@_view_y_tl
+    \tc_draw_begin:e
+      {
+        \fp_eval:n { \l_@@_sc_h_tl - 1.3 * \l_@@_sc_r_tl } ,
+        \fp_eval:n { \l_@@_sc_h_tl + 1.3 * \l_@@_sc_r_tl } ,
+        \fp_eval:n { -0.35 * \l_@@_sc_r_tl } , \fp_eval:n
+          { 0.35 * \l_@@_sc_r_tl }
+      }
+    \tc_draw_segment:nee { axis }
+      { ( \fp_eval:n { \l_@@_sc_h_tl - 1.25 * \l_@@_sc_r_tl } , 0 ) }
+      { ( \fp_eval:n { \l_@@_sc_h_tl + 1.25 * \l_@@_sc_r_tl } , 0 ) }
+    \tc_draw_segment:nee { curve }
+      { ( \fp_eval:n { \l_@@_sc_h_tl - \l_@@_sc_r_tl } , 0 ) }
+      { ( \fp_eval:n { \l_@@_sc_h_tl + \l_@@_sc_r_tl } , 0 ) }
+    \clist_map_inline:nn { -1 , 0 , 1 }
+      { \@@_sc_stop:e { \fp_eval:n { \l_@@_sc_h_tl + ##1 * \l_@@_sc_r_tl } } }
+    \@@_view_point:ene { ( \l_@@_view_y_tl , 0 ) } { above } { $P$ }
+    \tc_draw_end:
+  }
+\cs_new_protected:Npn \@@_sc_stop:n #1
+  {
+    \tc_draw_segment:nee { line }
+      { ( #1 , \fp_eval:n { -0.05 * \l_@@_sc_r_tl } ) }
+      { ( #1 , \fp_eval:n { 0.05 * \l_@@_sc_r_tl } ) }
+    \tc_chart_usual:nT { annotations }
+      {
+        \@@_sc_length:nN {#1} \l_@@_view_x_tl
+        \@@_view_text:ene { ( #1 , \fp_eval:n { -0.05 * \l_@@_sc_r_tl } ) }
+          { below } { $ \exp_not:V \l_@@_view_x_tl $ }
+      }
+  }
+\cs_generate_variant:Nn \@@_sc_stop:n { e }
+%    \end{macrocode}
+%
+% \subsection{The tower}
+% The tower stands at zero; the places of the eyes are to its left.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_sc_tower:
+  {
+    \tc_item_take:nN { _looks } \l_@@_view_seq
+    \seq_if_empty:NTF \l_@@_view_seq { \@@_view_none:n { trig-no-graph } }
+      { \@@_sc_tower_draw: }
+  }
+\cs_new_protected:Npn \@@_sc_tower_draw:
+  {
+    \@@_sc_key:nnN { eye-height } { 0 } \l_@@_sc_h_tl
+    \@@_sc_key:nnN { distance } { 1 } \l_@@_sc_r_tl
+    \tl_set:Ne \l_@@_tree_tl { \seq_item:Nn \l_@@_view_seq { -1 } }
+    \fp_set:Nn \l_@@_gr_xb_fp { \l_@@_sc_r_tl }
+    \int_compare:nNnT { \seq_count:N \l_@@_view_seq } = { 2 }
+      { \@@_sc_near: }
+    \fp_set:Nn \l_@@_gr_xa_fp
+      {
+        \l_@@_gr_xb_fp
+        + ( \seq_count:N \l_@@_view_seq - 1 ) * \l_@@_sc_r_tl
+      }
+    \fp_set:Nn \l_@@_gr_yb_fp
+      { \l_@@_sc_h_tl + \l_@@_gr_xb_fp * tan( \tc_x_fp:V \l_@@_tree_tl ) }
+    \fp_set:Nn \l_@@_gr_u_fp { 0.1 * max( \l_@@_gr_xa_fp , \l_@@_gr_yb_fp ) }
+    \tc_draw_begin:e
+      {
+        \fp_eval:n { - \l_@@_gr_xa_fp - \l_@@_gr_u_fp } ,
+        \fp_eval:n { 2 * \l_@@_gr_u_fp } , \fp_eval:n { - \l_@@_gr_u_fp } ,
+        \fp_eval:n { \l_@@_gr_yb_fp + \l_@@_gr_u_fp }
+      }
+    \tc_draw_segment:nee { axis }
+      { ( \fp_eval:n { - \l_@@_gr_xa_fp - \l_@@_gr_u_fp } , 0 ) }
+      { ( \fp_eval:n { \l_@@_gr_u_fp } , 0 ) }
+    \tc_draw_segment:nne { curve } { (0,0) } { ( 0 , \@@_sc_top: ) }
+    \fp_compare:nNnT \l_@@_sc_h_tl > { 0 }
+      {
+        \tc_draw_segment:nee { plot.asymptote }
+          { ( \fp_eval:n { - \l_@@_gr_xa_fp } , \l_@@_sc_h_tl ) }
+          { ( 0 , \l_@@_sc_h_tl ) }
+      }
+    \@@_sc_look:Nn \l_@@_gr_xa_fp { 1 }
+    \int_compare:nNnT { \seq_count:N \l_@@_view_seq } = { 2 }
+      { \@@_sc_look:Nn \l_@@_gr_xb_fp { 2 } }
+    \tc_chart_usual:nT { annotations }
+      { \bool_if:NT \l_@@_view_text_bool { \@@_sc_tower_texts: } }
+    \tc_draw_end:
+  }
+\cs_new:Npn \@@_sc_top: { \fp_eval:n { round( \l_@@_gr_yb_fp , 6 ) } }
+%    \end{macrocode}
+%
+% The distance of the nearer eyes.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_sc_near:
+  {
+    \fp_set:Nn \l_@@_gr_xb_fp
+      { tan( \tc_x_fp:e { \seq_item:Nn \l_@@_view_seq { 1 } } ) }
+    \fp_set:Nn \l_@@_gr_xb_fp
+      {
+        \l_@@_sc_r_tl * \l_@@_gr_xb_fp
+        / ( tan( \tc_x_fp:V \l_@@_tree_tl ) - \l_@@_gr_xb_fp )
+      }
+  }
+\cs_new_protected:Npn \@@_sc_look:Nn #1#2
+  {
+    \tl_set:Ne \l_@@_gr_tl { \fp_eval:n { round( - #1 , 6 ) } }
+    \fp_compare:nNnT \l_@@_sc_h_tl > { 0 }
+      {
+        \tc_draw_segment:nee { line } { ( \l_@@_gr_tl , 0 ) }
+          { ( \l_@@_gr_tl , \l_@@_sc_h_tl ) }
+      }
+    \tc_draw_segment:nee { segment } { ( \l_@@_gr_tl , \l_@@_sc_h_tl ) }
+      { ( 0 , \@@_sc_top: ) }
+    \tl_set:Ne \l_@@_sc_at_tl
+      {
+        \fp_eval:n
+          {
+            round( 180 / pi
+              * ( \tc_x_fp:e { \seq_item:Nn \l_@@_view_seq {#2} } ) , 6 )
+          }
+      }
+    \tc_draw_arc:neeee { line } { ( \l_@@_gr_tl , \l_@@_sc_h_tl ) }
+      { \fp_eval:n { 0.9 * \l_@@_gr_u_fp } } { 0 } { \l_@@_sc_at_tl }
+    \bool_if:NT \l_@@_view_text_bool
+      {
+        \@@_sc_length:nN { \l_@@_sc_at_tl } \l_@@_view_x_tl
+        \@@_view_text:ene
+          {
+            ( \fp_eval:n { \l_@@_gr_tl + 1.6 * \l_@@_gr_u_fp
+                * cosd( \l_@@_sc_at_tl / 2 ) } ,
+              \fp_eval:n { \l_@@_sc_h_tl + 1.6 * \l_@@_gr_u_fp
+                * sind( \l_@@_sc_at_tl / 2 ) } )
+          }
+          { anchor=center } { $ \exp_not:V \l_@@_view_x_tl \sp \circ $ }
+      }
+    \tc_draw_point:nen { point } { ( \l_@@_gr_tl , \l_@@_sc_h_tl ) } { }
+  }
+\cs_new_protected:Npn \@@_sc_tower_texts:
+  {
+    \@@_view_value:eN
+      { {x} { \fp_eval:n { round( \l_@@_gr_yb_fp , 2 ) } } { } } \l_@@_view_x_tl
+    \@@_view_text:ene { ( 0 , \fp_eval:n { \l_@@_gr_yb_fp / 2 } ) } { right }
+      { $ \exp_not:V \l_@@_view_x_tl $ }
+    \@@_sc_length:nN { \l_@@_sc_r_tl } \l_@@_view_x_tl
+    \@@_view_text:ene
+      {
+        (
+          \fp_eval:n
+            {
+              \int_compare:nNnTF { \seq_count:N \l_@@_view_seq } = { 2 }
+                { - ( \l_@@_gr_xa_fp + \l_@@_gr_xb_fp ) / 2 }
+                { - \l_@@_gr_xa_fp / 2 }
+            } , 0
+        )
+      }
+      { below } { $ \exp_not:V \l_@@_view_x_tl $ }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}
