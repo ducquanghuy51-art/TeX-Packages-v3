@@ -17,7 +17,7 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | fastset | xong, đã duyệt và gộp vào main |
 | fasttrig | xong, đã duyệt và gộp vào main |
 | Hướng dẫn dùng (HUONG-DAN-AI) | đã viết lại cho 10 gói: mỗi cách khai một dòng mẫu; mọi dòng chạy được |
-| Print in từ bằng tiếng Việt | bảng từ đã duyệt, đã viết mã cho 10 gói; đã gửi hình, chờ duyệt |
+| Print in từ bằng tiếng Việt | bảng từ đã duyệt, đã viết mã cho 10 gói; đã duyệt và gộp vào main |
 
 ## `Calc…Function`
 
