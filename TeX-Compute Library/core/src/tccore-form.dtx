@@ -12,23 +12,23 @@
 %
 % \begin{function}{\tc_object_forms:nnn}
 %   \begin{syntax}
-%     \cs{tc_object_forms:nnn} \Arg{type} \Arg{selector}
+%     \cs{tc_object_forms:nnn} \Arg{prefix and type} \Arg{selector}
 %     ~~|{| \{\meta{form}\}\{\meta{needed keys}\}\{\meta{other keys}\} \ldots |}|
 %   \end{syntax}
-%   Declares the forms of a type. The selector may be empty. If it is a
+%   Declares the forms of a type, such as |SetFinite|. The selector may be empty. If it is a
 %   key, its value must be the name of the form. Not expandable.
 % \end{function}
 %
 % \begin{function}{\tc_object_choices:nnn}
 %   \begin{syntax}
-%     \cs{tc_object_choices:nnn} \Arg{type} \Arg{key} \Arg{values}
+%     \cs{tc_object_choices:nnn} \Arg{prefix and type} \Arg{key} \Arg{values}
 %   \end{syntax}
 %   The values a key may take for one type. Not expandable.
 % \end{function}
 %
 % \begin{function}{\tc_object_shared:nn}
 %   \begin{syntax}
-%     \cs{tc_object_shared:nn} \Arg{type} \Arg{keys}
+%     \cs{tc_object_shared:nn} \Arg{prefix and type} \Arg{keys}
 %   \end{syntax}
 %   Input keys that are also drawing keys, such as |lower|. Alone in a
 %   \texttt{Draw} command, they do not build a new object. Not expandable.
@@ -58,6 +58,7 @@
 \tl_new:N \l_@@_form_value_tl
 \tl_new:N \l_@@_form_text_tl
 \tl_new:N \l_@@_form_type_tl
+\tl_new:N \l_@@_form_key_tl
 \int_new:N \l_@@_form_int
 \bool_new:N \l_@@_form_ok_bool
 \bool_new:N \l_@@_form_quick_bool
@@ -76,14 +77,23 @@
   }
 \cs_new_protected:Npn \tc_object_shared:nn #1#2
   { \clist_const:cn { c_@@_form_#1_shared_clist } {#2} }
+% Two packages may have a type of the same name, so the declarations go by
+% the prefix and the type: the command without its verb.
+\cs_new_protected:Npn \@@_form_key:nn #1#2
+  {
+    \tl_set:Nn \l_@@_form_key_tl {#2}
+    \clist_map_inline:nn { Define , Solve , Draw }
+      { \tl_replace_once:Nnn \l_@@_form_key_tl { ##1 #1 } {#1} }
+  }
 \cs_new_protected:Npn \@@_form_match:
   {
     \tl_clear:N \l_@@_obj_form_tl
     \tl_set_eq:NN \l_@@_form_type_tl \l_@@_obj_type_tl
-    \seq_if_exist:cT { g_@@_form_ \l_@@_form_type_tl _seq }
+    \exp_args:NVV \@@_form_key:nn \l_@@_obj_type_tl \l_@@_obj_cmd_tl
+    \seq_if_exist:cT { g_@@_form_ \l_@@_form_key_tl _seq }
       {
         \@@_form_given:
-        \seq_map_inline:cn { g_@@_form_ \l_@@_form_type_tl _seq }
+        \seq_map_inline:cn { g_@@_form_ \l_@@_form_key_tl _seq }
           { \@@_form_try:nnn ##1 }
         \tl_if_empty:NTF \l_@@_obj_form_tl
           { \@@_form_none: }
@@ -102,7 +112,7 @@
           { \seq_put_right:Ne \l_@@_form_given_seq { \tl_to_str:n {##1} } }
       }
     \tl_set_eq:Nc \l_@@_form_by_tl
-      { g_@@_form_ \l_@@_form_type_tl _by_tl }
+      { g_@@_form_ \l_@@_form_key_tl _by_tl }
     \tl_clear:N \l_@@_form_value_tl
     \tl_if_empty:NF \l_@@_form_by_tl
       {
@@ -142,7 +152,7 @@
 \cs_new_protected:Npn \@@_form_none:
   {
     \seq_clear:N \l_@@_form_text_seq
-    \seq_map_inline:cn { g_@@_form_ \l_@@_form_type_tl _seq }
+    \seq_map_inline:cn { g_@@_form_ \l_@@_form_key_tl _seq }
       { \@@_form_note:nnn ##1 }
     \bool_lazy_and:nnTF
       { ! \tl_if_empty_p:N \l_@@_form_by_tl }
@@ -175,7 +185,7 @@
     \tl_if_empty:NTF \l_@@_form_value_tl
       { \tc_object_fail:nV { missing-key } \l_@@_form_by_tl }
       {
-        \seq_map_inline:cn { g_@@_form_ \l_@@_form_type_tl _seq }
+        \seq_map_inline:cn { g_@@_form_ \l_@@_form_key_tl _seq }
           { \seq_put_right:Ne \l_@@_form_text_seq { \use_i:nnn ##1 } }
         \tl_set:Ne \l_@@_form_text_tl
           { \seq_use:Nn \l_@@_form_text_seq { ,~ } }
@@ -185,17 +195,17 @@
   }
 \cs_new_protected:Npn \@@_form_choice:n #1
   {
-    \clist_if_exist:cT { g_@@_form_ \l_@@_form_type_tl _#1_clist }
+    \clist_if_exist:cT { g_@@_form_ \l_@@_form_key_tl _#1_clist }
       {
         \tc_key_get:nN {#1} \l_@@_form_value_tl
-        \clist_if_in:cVF { g_@@_form_ \l_@@_form_type_tl _#1_clist }
+        \clist_if_in:cVF { g_@@_form_ \l_@@_form_key_tl _#1_clist }
           \l_@@_form_value_tl
           {
             \tl_set:Nn \l_@@_form_by_tl {#1}
             \tl_set:Ne \l_@@_form_text_tl
               {
                 \clist_use:cn
-                  { g_@@_form_ \l_@@_form_type_tl _#1_clist } { ,~ }
+                  { g_@@_form_ \l_@@_form_key_tl _#1_clist } { ,~ }
               }
             \tc_object_fail:nnVVV { tccore } { bad-choice }
               \l_@@_form_by_tl \l_@@_form_value_tl \l_@@_form_text_tl
@@ -210,11 +220,12 @@
 %    \begin{macrocode}
 \cs_new_protected:Npn \tc_object_draw:nnnnn #1#2#3#4#5
   {
+    \@@_form_key:nn {#1} {#2}
     \bool_set_true:N \l_@@_form_quick_bool
     \bool_set_false:N \l_@@_form_ok_bool
     \clist_map_inline:nn {#3}
       {
-        \@@_form_if_shared:nnF {#1} {##1}
+        \@@_form_if_shared:nF {##1}
           {
             \tc_key_if_given:nT {##1}
               { \bool_set_true:N \l_@@_form_ok_bool }
@@ -237,10 +248,13 @@
         \tc_object_commit:
       }
   }
-\cs_new_protected:Npn \@@_form_if_shared:nnF #1#2
+\cs_new_protected:Npn \@@_form_if_shared:nF #1
   {
-    \clist_if_exist:cTF { c_@@_form_#1_shared_clist }
-      { \clist_if_in:cnF { c_@@_form_#1_shared_clist } {#2} }
+    \clist_if_exist:cTF { c_@@_form_ \l_@@_form_key_tl _shared_clist }
+      {
+        \clist_if_in:cnF
+          { c_@@_form_ \l_@@_form_key_tl _shared_clist } {#1}
+      }
       { \use:n }
   }
 % An object without a name is kept as |tc-draw| until the next one.

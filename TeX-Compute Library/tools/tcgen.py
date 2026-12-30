@@ -396,7 +396,7 @@ def render_api_dtx(manifest):
                 return rows[0]
             return "\n" + "\n".join(indent + r for r in rows) + "\n  "
 
-        lines += _form_lines(obj, spec)
+        lines += _form_lines(prefix + obj, spec)
         only_draw = spec.get("only") == "draw"
         fields_str = _wrap_csv(fields)
         reads_str = _wrap_csv(reads)
