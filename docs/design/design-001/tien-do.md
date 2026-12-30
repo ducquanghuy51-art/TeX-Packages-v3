@@ -11,7 +11,7 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | fastfunc | xong, đã duyệt và gộp vào main |
 | faststat | xong, đã duyệt và gộp vào main |
 | fastprob | xong, đã duyệt và gộp vào main |
-| fastgraph | xong 13 đối tượng, mọi bài kiểm đạt; đã gửi hình, chờ duyệt |
+| fastgraph | xong 13 đối tượng, đã duyệt; chờ gộp vào main |
 | fastlinalg | xong 5 đối tượng, đã sửa mọi lỗi thấy trên hình; đang chụp lại ảnh chuẩn, sắp gửi duyệt |
 | fastseq | xong 6 đối tượng, mọi bài kiểm đạt; sắp gửi duyệt |
 | fastset | xong 8 đối tượng, 7 lệnh vẽ, đã sửa mọi lỗi thấy trên hình; đang chụp lại ảnh chuẩn, sắp gửi duyệt |
