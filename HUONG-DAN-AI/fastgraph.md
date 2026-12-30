@@ -529,7 +529,7 @@ Khai một trong các cách:
 
 - `edges={A-B, B-C, C-A}`: mỗi cặp một trận, bên trái thắng
 - `scores={1, 1, 2, 2}`: dãy điểm có xảy ra được không
-- `graph={A-B, B-C, C-A}`: từ một đồ thị có hướng đã khai, hoặc viết thẳng
+- `graph=t`: từ một đồ thị có hướng đã khai
 
 Thêm vào lệnh vẽ:
 

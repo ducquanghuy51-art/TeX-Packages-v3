@@ -134,7 +134,7 @@ Lệnh: `\SetSolveRelation`, `\SetDrawRelation`.
 Khai một trong các cách:
 
 - `sets={A, B}`: so sánh hai tập: is-subset, is-disjoint; nhận cả hai khoảng
-- `sets={{1, 2, 3, 4, 6, 12}}, rule={a`: b} | quan hệ hai ngôi trên một tập: phản xạ, đối xứng, bắc cầu, thứ tự
+- `sets={{1, 2, 3, 4, 6, 12}}, rule={a | b}`: quan hệ hai ngôi trên một tập: phản xạ, đối xứng, bắc cầu, thứ tự
 - `sets={{1..4}, {2, 3}}, rule={a >= b}`: quan hệ giữa hai tập
 - `pairs={(1, 1), (2, 2), (1, 2), (2, 1)}, base-set={{1, 2}}`: quan hệ cho bằng các cặp
 
@@ -329,9 +329,9 @@ Lệnh: `\SetSolveLogic`, `\SetDrawLogic`.
 
 Khai một trong các cách:
 
-- `expr={(p -> q) <-> (!p`: q)} | bảng chân trị; & và, | hoặc, ! phủ định, -> kéo theo, <-> tương đương, xor
-- `expr={p -> (q`: r)}, form-of=negation | phủ định; form-of còn nhận các dạng ở dưới
-- `left={!(p & q)}, right={!p`: !q} | hai mệnh đề có tương đương không
+- `expr={(p -> q) <-> (!p | q)}`: bảng chân trị; & và, | hoặc, ! phủ định, -> kéo theo, <-> tương đương, xor
+- `expr={p -> (q | r)}, form-of=negation`: phủ định; form-of còn nhận các dạng ở dưới
+- `left={!(p & q)}, right={!p | !q}`: hai mệnh đề có tương đương không
 - `premises={p -> q, p}, conclusion=q`: suy luận có đúng không
 - `left={x > 2}, right={x^2 > 4}, var=x, domain=R`: left có là điều kiện đủ, điều kiện cần của right không
 - `quantifier=forall, expr={x^2 > x}, var=x, domain=R`: mệnh đề với mọi (exists: tồn tại); có phản ví dụ và phủ định

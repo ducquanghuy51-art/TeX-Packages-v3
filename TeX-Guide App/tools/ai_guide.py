@@ -15,6 +15,16 @@ AI, OUT = sources.CONTENT / "ai", sources.ROOT / "HUONG-DAN-AI"
 LIMIT = 36000   # số ký tự tối đa của một tệp, để mô hình nhỏ đọc trọn trong một lượt
 
 
+def outside(line):
+    """Chỗ của dấu ' | ' đầu tiên nằm ngoài ngoặc nhọn."""
+    depth = 0
+    for i, ch in enumerate(line):
+        depth += (ch == "{") - (ch == "}")
+        if not depth and line.startswith(" | ", i):
+            return i
+    return None
+
+
 def recipes(name):
     """[(mã chuẩn bị, [(nhãn, đối tượng, [(khóa, nghĩa)])])] của một gói, rỗng nếu gói chưa có tệp dòng mẫu."""
     path = AI / f"{name}.txt"
@@ -28,8 +38,8 @@ def recipes(name):
             blocks[-1][0].append(line)
         elif line.startswith("! "):
             blocks[-1][1][-1][2].append(("", line[2:]))
-        elif " | " in line and not line.startswith("#"):
-            blocks[-1][1][-1][2].append(tuple(line.split(" | ", 1)))
+        elif not line.startswith("#") and (cut := outside(line)) is not None:
+            blocks[-1][1][-1][2].append((line[:cut], line[cut + 3:]))
         elif line.strip() and not line.startswith("#"):
             raise sources.Problem(f"{path.name}:{number}: dòng không đúng dạng 'khóa | nghĩa'")
     return blocks
@@ -74,13 +84,13 @@ def recipe_documents(name, prefix, objects):
     for setup, groups in recipes(name):
         lines = ["\\documentclass{article}", "\\usepackage{amsmath,fontspec}", f"\\usepackage[draw]{{{name}}}", "\\begin{document}", *setup]
         for _, thing, rows in groups:
-            for keys, _ in filter(lambda row: row[0], rows):
+            for keys, about in filter(lambda row: row[0], rows):
                 count += 1
                 if objects[thing].get("only") != "draw":
                     lines.append(f"\\{prefix}Solve{thing}{{id=mau{count}, {keys}}}")
                 if objects[thing].get("only") == "draw":
                     lines.append(f"\\{prefix}Draw{thing}{{{keys}}}\\par")
-                elif "draw" in objects[thing]:
+                elif "draw" in objects[thing] and "không có hình" not in about:
                     lines.append(f"\\{prefix}Draw{thing}{{id=mau{count}}}\\par")
         found.append("\n".join([*lines, "\\end{document}", ""]))
     guide = AI / f"{name}.md"

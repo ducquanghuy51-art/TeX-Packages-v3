@@ -57,7 +57,7 @@ Khai một trong các cách:
 - `kind=gp, given={u_2 = 6, u_4 = 24}, sign=positive, n=5`: cấp số nhân từ hai số hạng; sign chọn dấu của công bội
 - `kind=ap, between={2, 20}, insert=5`: chèn 5 số vào giữa 2 và 20 (kind=gp cũng được)
 - `terms={3, 6, 12}`: xét ba số hạng trở lên có lập thành cấp số không: is-ap, is-gp
-- `terms={m-1, 2m+1, m^2+3}, param=m`: tìm m để ba số lập thành cấp số cộng: param-values
+- `terms={m-1, 2m+1, m^2+3}, param=m`: tìm m để ba số lập thành cấp số cộng: param-values (không có hình)
 
 `sign` nhận: `positive`, `negative`.
 
