@@ -27,9 +27,9 @@ BUOC = [
     ("Print in từ bằng tiếng Việt", "bảng từ đã duyệt, đã viết mã cho 10 gói; đã duyệt và gộp vào main"),
     ("Gói style chỉ dùng LuaLaTeX", "xong cả 14 gói; ảnh Stewart đã duyệt, gộp vào main"),
     ("Tài liệu chuẩn thiết kế (docs/standards)", "đã viết, chờ chủ dự án đọc"),
-    ("Lệnh riêng của kiểu sách trên web", "Stewart: 37 lệnh, 44 hình, chờ duyệt; 13 kiểu còn lại chưa làm"),
-    ("Stewart: stgraph, stpitfall, stconcept", "đã sửa, đã xem ảnh, chờ chủ dự án duyệt"),
-    ("Stewart: chữ Chứng minh trơ cuối trang", "đã sửa, đã xem ảnh, chờ chủ dự án duyệt"),
+    ("Lệnh riêng của kiểu sách trên web", "Stewart xong, đã duyệt (37 lệnh, 44 hình); 13 kiểu còn lại chưa làm"),
+    ("Stewart: stgraph, stpitfall, stconcept", "xong, đã duyệt"),
+    ("Stewart: chữ Chứng minh trơ cuối trang", "xong, đã duyệt"),
 ]
 
 
