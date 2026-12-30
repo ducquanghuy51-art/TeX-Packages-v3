@@ -259,12 +259,31 @@
       {
         \int_step_inline:nn { \l_@@_kn_den_tl }
           {
-            \@@_spot:en
-              { \tc_x_add:nn {#1} { \tc_x_mul:nn { {n}{##1}{1} } {#2} } } { }
+            \tl_set:Ne \l_@@_spot_tl
+              { \tc_x_add:nn {#1} { \tc_x_mul:nn { {n}{##1}{1} } {#2} } }
+            \tl_set:Ne \l_@@_spot_tl
+              { \@@_rs_turned:e { \tc_x_fp:V \l_@@_spot_tl } }
+            \@@_spot:Vn \l_@@_spot_tl { }
           }
       }
       { \bool_set_false:N \l_@@_flat_bool }
   }
+%    \end{macrocode}
+%
+% The point |\l_@@_spot_tl| with the value |#1|, moved into $[0;2\pi)$.
+%    \begin{macrocode}
+\cs_new:Npn \@@_rs_turned:n #1
+  {
+    \tc_x_sub:nn { \exp_not:V \l_@@_spot_tl }
+      {
+        \tc_x_mul:nn { {k}{pi}{ } }
+          {
+            \tc_x_int:n
+              { \fp_to_int:n { 2 * floor( ( #1 ) / 2 / pi + 1e-7 ) } }
+          }
+      }
+  }
+\cs_generate_variant:Nn \@@_rs_turned:n { e }
 \cs_new:Npn \@@_rs_value:n #1 { { \use_iii:nnnn #1 } }
 \cs_new_protected:Npn \@@_rs_place:nnnn #1#2#3#4
   {

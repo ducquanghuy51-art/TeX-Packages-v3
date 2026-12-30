@@ -42,7 +42,7 @@
 % The angle without its constant part: a sum of numbers times letters.
 %    \begin{macrocode}
 \seq_new:N \l_@@_letter_seq
-\prg_generate_conditional_variant:Nnn \tc_tree_if_minus:n { V } { TF }
+\prg_generate_conditional_variant:Nnn \tc_tree_if_minus:n { e } { TF }
 \cs_new_protected:Npn \@@_letter_list:n #1
   {
     \seq_clear:N \l_@@_letter_seq
@@ -213,6 +213,10 @@
           { \tc_x_mul:nn { {n}{-1}{1} } { \tc_x_mul:nn {#5} {#4} } } #6
       }
   }
+\cs_new:Npn \@@_first:n #1 { \@@_first:nnn #1 }
+\cs_generate_variant:Nn \@@_first:n { V }
+\cs_new:Npn \@@_first:nnn #1#2#3
+  { \str_if_eq:nnTF {#1} { a } { \@@_first:nnn #2 } { {#1} {#2} {#3} } }
 %    \end{macrocode}
 %
 % The letters of a sum stand in the order of the alphabet, so that equal
@@ -223,7 +227,7 @@
     \str_if_eq:eeTF { \tl_head:n {#2} } { a }
       {
         \@@_angle_parts:n {#2}
-        \tc_tree_if_minus:VTF \l_@@_ha_a_tl
+        \tc_tree_if_minus:eTF { \@@_first:V \l_@@_ha_a_tl }
           {
             \@@_angle_parts:e { \exp_args:NV \tc_tree_neg:n \l_@@_ha_a_tl }
             \str_if_eq:nnTF {#1} { s }

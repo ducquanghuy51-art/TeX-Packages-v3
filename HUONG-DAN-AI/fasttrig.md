@@ -59,6 +59,7 @@ Lệnh: `\TrigSolveAngle`, `\TrigDrawAngle`.
 - `expr`: biểu thức theo x cần tính tại góc tìm được; ví dụ `expr={sin(2x) + cos(x)}`
 - `labels`: Nhãn các điểm: true, false, hoặc danh sách chữ; ví dụ `labels=true`
 - `from-angle`: Góc bắt đầu; ví dụ `from-angle=0`
+- `decimals`: Số chữ số thập phân khi in hoặc vẽ (không có: in chính xác); ví dụ `decimals=2`
 
 Kết quả: `rad`, `deg`, `principal`, `sin`, `cos`, `tan`, `cot`, `quadrant`, `candidates`, `turns`, `dms`, `range`, `count`, `result`, `steps`.
 
@@ -166,6 +167,7 @@ Lệnh: `\TrigSolveRootSet`, `\TrigDrawRootSet`.
 - `domain`: khoảng để liệt kê nghiệm, mặc định một vòng tính từ 0 (một trong `real`, `integer`); ví dụ `domain={[0, 4pi]}`
 - `var`: Tên biến hoặc biến ngẫu nhiên; ví dụ `var=x`
 - `labels`: Nhãn các điểm: true, false, hoặc danh sách chữ; ví dụ `labels=true`
+- `decimals`: Số chữ số thập phân khi in hoặc vẽ (không có: in chính xác); ví dụ `decimals=2`
 
 Kết quả: `families` các họ sau khi gộp; `roots` các nghiệm trong khoảng; `count` số nghiệm trong khoảng; `sum` tổng các nghiệm trong khoảng; `points` tọa độ các điểm trên đường tròn đơn vị; `sum-over-pi` tổng các nghiệm chia cho pi; `smallest-positive` nghiệm dương nhỏ nhất; `largest-negative` nghiệm âm lớn nhất; `steps` các bước gộp và loại; `general` nghiệm tổng quát, k là số nguyên; `excluded` các họ đã bị loại.
 
@@ -285,6 +287,7 @@ Lệnh: `\TrigSolveWave`, `\TrigDrawWave`.
 - `with`: Đối tượng, số liệu hoặc nhãn dùng cùng phép toán op; ví dụ `with={g, q}`
 - `fill`: Có tô phần trong hay không; ví dụ `fill=true`
 - `labels`: Nhãn các điểm: true, false, hoặc danh sách chữ; ví dụ `labels=true`
+- `decimals`: Số chữ số thập phân khi in hoặc vẽ (không có: in chính xác); ví dụ `decimals=2`
 
 Kết quả: `amplitude`, `period`, `phase`, `min-val`, `max-val`, `value-at`, `reaches`, `height`, `range`, `max-at`, `min-at`, `parity`, `shift`, `reach-times`, `distance`, `steps`, `asymptotes`, `roots`.
 
@@ -340,6 +343,7 @@ Lệnh: `\TrigSolveTriangle`, `\TrigDrawTriangle`.
 - `branch`: chọn tam giác khi hai cạnh và một góc cho hai đáp số (một trong `acute`, `obtuse`); ví dụ `branch=obtuse`
 - `points`: ba đỉnh: tọa độ hoặc tên điểm đã khai; ví dụ `points={(0, 0), (4, 0), (1, 3)}`
 - `labels`: Nhãn các điểm: true, false, hoặc danh sách chữ; ví dụ `labels={M, N, P}`
+- `decimals`: Số chữ số thập phân khi in hoặc vẽ (không có: in chính xác); ví dụ `decimals=2`
 
 Kết quả: `a`, `b`, `c`, `angle-a`, `angle-b`, `angle-c`, `area`, `circumradius`, `inradius`, `heights`, `medians`, `status`, `perimeter`, `semiperimeter`, `is-right`, `solution-count`, `vertices`, `steps`.
 

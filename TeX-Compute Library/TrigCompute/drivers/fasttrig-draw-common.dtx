@@ -77,12 +77,20 @@
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_view_value:nN #1#2
   {
-    \exp_args:Ne \tc_math_text:nN { \@@_value:n {#1} } #2
+    \tc_key_get:nN { decimals } #2
+    \bool_lazy_and:nnTF { \tl_if_empty_p:N #2 }
+      { \str_if_eq_p:ee { \tl_head:n {#1} } { x } }
+      {
+        \tl_set:Ne #2 { \fp_eval:n { round( \tc_x_fp:n {#1} , 2 ) } }
+        \str_if_eq:VnF \l_tc_locale_tl { en }
+          { \tl_replace_all:Nnn #2 { . } { {,} } }
+      }
+      { \exp_args:Ne \tc_math_text:nN { \@@_value:n {#1} } #2 }
   }
 \cs_generate_variant:Nn \@@_view_value:nN { V , e }
 \cs_new_protected:Npn \@@_view_none:n #1
   {
-    \tl_set:Ne \l_@@_view_tl { \tc_object_item:n { id } }
+    \tl_set:Ne \l_@@_view_tl { \tc_object_id: }
     \tc_object_bad:Vn \l_@@_view_tl {#1}
   }
 %    \end{macrocode}
@@ -134,14 +142,13 @@
   }
 %    \end{macrocode}
 %
-% The side of a text next to the point with the angle |#1|.
+% The side of a text next to the point with the angle |#1|, never on an
+% axis.
 %    \begin{macrocode}
 \cs_new:Npn \@@_view_side:n #1
   {
-    \fp_compare:nNnTF { sin(#1) } < { -0.1 } { below }
-      { \fp_compare:nNnT { sin(#1) } > { 0.1 } { above } }
-    \fp_compare:nNnTF { cos(#1) } < { -0.1 } { ~left }
-      { \fp_compare:nNnT { cos(#1) } > { 0.1 } { ~right } }
+    \fp_compare:nNnTF { sin(#1) } < { -0.1 } { below } { above }
+    \fp_compare:nNnTF { cos(#1) } < { -0.1 } { ~left } { ~right }
   }
 %    \end{macrocode}
 %

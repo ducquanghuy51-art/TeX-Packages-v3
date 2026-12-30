@@ -217,8 +217,8 @@
   { \tc_tree_if_has:nnT {#1} { x } { \@@_zeros:nnn #1 } }
 %    \end{macrocode}
 %
-% Between 48 and 480 steps, 24 for each turn of the fastest function. The
-% first one starts a little before the interval.
+% Between 48 and 480 steps, 24 for each turn of the fastest function. Two
+% more reach over the ends, where the function may touch the axis.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_scan:n #1
   {
@@ -236,7 +236,8 @@
       { ( \l_@@_to_fp - \l_@@_from_fp ) / ( \l_@@_scan_int - 0.7 ) }
     \fp_zero:N \l_@@_big_fp
     \seq_clear:N \l_@@_touch_seq
-    \int_step_inline:nnn { 0 } { \l_@@_scan_int } { \@@_scan_step:n {##1} }
+    \int_step_inline:nnn { -1 } { \l_@@_scan_int + 1 }
+      { \@@_scan_step:n {##1} }
     \fp_compare:nNnTF \l_@@_big_fp < { 1e-11 }
       { \bool_set_true:N \l_@@_flat_bool }
       {
@@ -254,7 +255,7 @@
 \tl_new:N \l_@@_yc_tl
 \cs_new_protected:Npn \@@_scan_step:n #1
   {
-    \int_compare:nNnTF {#1} = { 0 }
+    \int_compare:nNnTF {#1} < { 0 }
       { \tl_set:Nn \l_@@_ya_tl { nan } \tl_set:Nn \l_@@_yb_tl { nan } }
       {
         \tl_set_eq:NN \l_@@_ya_tl \l_@@_yb_tl

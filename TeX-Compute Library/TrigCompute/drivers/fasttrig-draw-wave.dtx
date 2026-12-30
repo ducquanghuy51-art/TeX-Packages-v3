@@ -35,7 +35,9 @@
         { graph } { \@@_wd_if_tree:T { \@@_graph: } }
       }
       {
-        \tl_if_empty:eTF { \tc_object_item:n { _tree } }
+        \bool_lazy_or:nnTF
+          { \tl_if_empty_p:e { \tc_object_item:n { _tree } } }
+          { ! \tl_if_empty_p:e { \tc_object_item:n { radius } } }
           { \@@_scene: } { \@@_wd_if_tree:T { \@@_graph: } }
       }
   }
@@ -172,6 +174,7 @@
     \fp_compare:nNnT \l_@@_gr_u_fp = { 0 }
       { \fp_set:Nn \l_@@_gr_u_fp { 1 } }
     \tc_draw_aspect:n { 0.55 }
+    \@@_gr_ticks:
     \tc_draw_begin:e
       {
         \fp_eval:n { 1.04 * \l_@@_gr_xa_fp - 0.04 * \l_@@_gr_xb_fp } ,
@@ -200,6 +203,28 @@
   }
 \tl_const:Nn \c_@@_letter_tl { x }
 \cs_generate_variant:Nn \tc_draw_curve:nnnn { neVe }
+%    \end{macrocode}
+%
+% The ticks of $x$ are parts of $\pi$ if the period is one.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_gr_ticks:
+  {
+    \tl_set:Ne \l_@@_gr_tl { \tc_object_item:n { period } }
+    \exp_args:NNe \str_if_in:NnT \l_@@_gr_tl { \tl_to_str:n { pi } }
+      {
+        \tl_set:Ne \l_@@_gr_tl
+          { \fp_eval:n { ( \l_@@_gr_xb_fp - \l_@@_gr_xa_fp ) / pi } }
+        \tc_draw_ticks:e
+          {
+            \fp_compare:nNnTF \l_@@_gr_tl < { 1.1 } { pi/4 }
+              {
+                \fp_compare:nNnTF \l_@@_gr_tl < { 2.6 } { pi/2 }
+                  { \fp_eval:n { ceil( \l_@@_gr_tl / 5 ) } * pi }
+              } , auto
+          }
+      }
+  }
+\cs_generate_variant:Nn \tc_draw_ticks:n { e }
 %    \end{macrocode}
 %
 % A place a little inside, if there is a wall.

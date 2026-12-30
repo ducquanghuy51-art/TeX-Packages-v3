@@ -228,6 +228,7 @@
 \int_new:N \l_@@_math_group_int
 \tl_new:N \l_@@_math_part_tl
 \tl_new:N \l_@@_math_tree_tl
+\tl_new:N \l_@@_math_step_tl
 \tl_new:N \l_@@_math_out_tl
 \tl_new:N \g_@@_math_out_tl
 \str_new:N \l_@@_math_last_str
@@ -434,7 +435,31 @@
         \exp_not:N \right \str_item:nn {#1} { -1 }
       }
   }
+% In Vietnamese a family is written as in |pi/6 + k2pi|, with the step last.
+\regex_const:Nn \c_@@_math_family_regex
+  { \A (?: (.*) \s \+ \s )? k \* ([^\+\-A-Za-oq-z]* (?: pi [^\+\-a-z]* )?) \Z }
 \cs_new_protected:Npn \@@_math_tree:n #1
+  {
+    \str_if_eq:VnTF \l_tc_locale_tl { en } { \@@_math_one:n {#1} }
+      {
+        \regex_extract_once:NnNTF \c_@@_math_family_regex {#1}
+          \l_@@_math_match_seq { \@@_math_family: } { \@@_math_one:n {#1} }
+      }
+  }
+\cs_new_protected:Npn \@@_math_family:
+  {
+    \tl_set:Ne \l_@@_math_step_tl
+      { \seq_item:Nn \l_@@_math_match_seq { 3 } }
+    \tl_set:Ne \l_@@_math_kept_tl
+      { \seq_item:Nn \l_@@_math_match_seq { 2 } }
+    \tl_if_empty:NF \l_@@_math_kept_tl
+      { \exp_args:NV \@@_math_one:n \l_@@_math_kept_tl \@@_math_put:n { + } }
+    \@@_math_put:n { k }
+    \exp_args:NNe \str_if_in:NnF \l_@@_math_step_tl { \tl_to_str:n { pi } }
+      { \@@_math_put:n { \cdot } }
+    \exp_args:NV \@@_math_one:n \l_@@_math_step_tl
+  }
+\cs_new_protected:Npn \@@_math_one:n #1
   {
     \regex_match:nnTF { \A [^HJQVWXYZ]* [A-GIK-PR-Ua-z]\_ [^HJQVWXYZ]* \Z }
       {#1} { \@@_math_indexed:n {#1} } { \@@_math_plain:n {#1} }

@@ -331,7 +331,7 @@ SC["fastlinalg", "LP", "Region"] = [
     ("Hiện điểm nguyên", _R["a"], poly(*_V["a"]) + [P(1, 1), P(2, 2), P(3, 3), AX], "show=lattice"),
     ("Hai bất phương trình đầu", _R["a"], [S((0, 0), (4, 0)), S((0, 0), (0, 4)), AX], "draw-step=2"),
     ("Gạch phần bị loại", _R["a"], [line(1, 1, 6), ROLE("grid"), AX], "outside=hatch, line-labels=eq"),
-    ("Vạch dọc bờ, điểm nguyên bên trong", _R["a"], [P(1, 1), P(2, 2), P(3, 2), ROLE("grid"), AX], "outside=band, show=lattice-interior"),
+    ("Vạch dọc bờ, điểm nguyên bên trong", _R["a"], [P(1, 1), P(2, 2), P(3, 2), ROLE("line"), AX], "outside=band, show=lattice-interior"),
     ("Tô phần bị loại, giao điểm với trục", _R["c"], [P(3, 0), P(0, 2), ROLE("plot.region"), AX], "outside=fill, show=intercepts")]
 def _ob(cap, r, e, mx, mn, extra=""):
     return (cap, f"region=%ID%r, expr={{{e}}}", poly(*_V[r]) + [P(*mx, "max"), P(*mn, "min"), T("max"), T("min"), AX], extra, f"\\LPSolveRegion{{id=%ID%r, {_R[r]}}}")

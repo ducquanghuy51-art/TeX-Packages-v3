@@ -29,6 +29,14 @@
 %   holds until the current group ends. Not expandable.
 % \end{function}
 %
+% \begin{function}{\tc_draw_ticks:n}
+%   \begin{syntax}
+%     \cs{tc_draw_ticks:n} \Arg{step of x, step of y}
+%   \end{syntax}
+%   The ticks of the next drawing if the key |ticks| is not given. A step
+%   |auto| is found from the window. Not expandable.
+% \end{function}
+%
 % \end{documentation}
 %
 % \begin{implementation}
@@ -42,6 +50,7 @@
 \tl_new:N \l_@@_frame_title_tl
 \tl_new:N \l_@@_frame_legend_tl
 \tl_new:N \l_@@_frame_ticks_tl
+\tl_new:N \l_@@_frame_usual_tl
 \tl_new:N \l_@@_frame_names_tl
 \tl_new:N \l_@@_frame_height_tl
 \tl_new:N \l_@@_frame_file_tl
@@ -62,6 +71,8 @@
     \tc_key_get:nN { title } \l_@@_frame_title_tl
     \tc_key_get:nN { legend } \l_@@_frame_legend_tl
     \tc_key_get:nN { ticks } \l_@@_frame_ticks_tl
+    \tl_if_empty:NT \l_@@_frame_ticks_tl
+      { \tl_set_eq:NN \l_@@_frame_ticks_tl \l_@@_frame_usual_tl }
     \tc_key_get:nN { axis-labels } \l_@@_frame_names_tl
     \tc_key_get:nN { figure-height } \l_@@_frame_height_tl
     \tc_key_get:nN { camera } \l_tc_draw_camera_tl
@@ -82,6 +93,8 @@
       }
   }
 % The width of a drawing in centimetres, but not more than the line.
+\cs_new_protected:Npn \tc_draw_ticks:n #1
+  { \tl_set:Nn \l_@@_frame_usual_tl {#1} }
 \cs_new_protected:Npn \tc_draw_width:n #1
   {
     \tl_set:Ne \l_@@_draw_width_tl
@@ -151,14 +164,19 @@
               { \seq_item:Nn \l_@@_frame_seq { 1 } }
           }
         \tl_replace_all:Nnn \l_@@_frame_step_tl { \pi } { pi }
-        \fp_set:Nn \l_@@_draw_xb_fp { \l_@@_frame_step_tl }
-        \fp_compare:nT { \l_@@_draw_xb_fp * 200 > #3 - #2 }
-          {
-            \fp_set_eq:NN \l_@@_draw_step_fp \l_@@_draw_xb_fp
-            \exp_args:NNe \str_if_in:NnT \l_@@_frame_step_tl
-              { \tl_to_str:n { pi } }
-              { \bool_set_true:N \l_@@_frame_pi_bool }
-          }
+        \str_if_eq:VnF \l_@@_frame_step_tl { auto }
+          { \@@_frame_step_set:n { #3 - #2 } }
+      }
+  }
+\cs_new_protected:Npn \@@_frame_step_set:n #1
+  {
+    \fp_set:Nn \l_@@_draw_xb_fp { \l_@@_frame_step_tl }
+    \fp_compare:nT { \l_@@_draw_xb_fp * 200 > #1 }
+      {
+        \fp_set_eq:NN \l_@@_draw_step_fp \l_@@_draw_xb_fp
+        \exp_args:NNe \str_if_in:NnT \l_@@_frame_step_tl
+          { \tl_to_str:n { pi } }
+          { \bool_set_true:N \l_@@_frame_pi_bool }
       }
   }
 % A number as a fraction of $\pi$: the denominator is the first one that

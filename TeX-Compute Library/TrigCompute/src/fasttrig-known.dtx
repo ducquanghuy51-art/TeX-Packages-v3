@@ -109,7 +109,34 @@
     \bool_if:NTF \l_@@_kn_bool { \tl_set:Ne #2 { \@@_kn_tree: } }
       {
         \@@_fraction:nn { ( \l_@@_kn_tl ) ^ 2 } { 144 }
-        \bool_if:NT \l_@@_kn_bool { \@@_known_root:Nn #2 { {n}{0}{1} } }
+        \bool_if:NTF \l_@@_kn_bool { \@@_known_root:Nn #2 { {n}{0}{1} } }
+          { \@@_known_twelfth:nN { 1 } #2 \@@_known_twelfth:nN { -1 } #2 }
+      }
+  }
+%    \end{macrocode}
+%
+% A multiple of $\sqrt6\pm\sqrt2$, as in the sine of $\pi/12$.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_known_twelfth:nN #1#2
+  {
+    \tl_if_empty:NT #2
+      {
+        \@@_fraction:nn { \l_@@_kn_tl / ( sqrt(6) + #1 * sqrt(2) ) } { 4 }
+        \bool_if:NT \l_@@_kn_bool
+          {
+            \tl_set:Ne #2
+              {
+                \tc_x_mul:nn { \@@_kn_tree: }
+                  {
+                    {a} { {f}{sqrt}{ {n}{6}{1} } }
+                    {
+                      \int_compare:nNnTF {#1} > { 0 }
+                        { {f}{sqrt}{ {n}{2}{1} } }
+                        { {m} { {n}{-1}{1} } { {f}{sqrt}{ {n}{2}{1} } } }
+                    }
+                  }
+              }
+          }
       }
   }
 %    \end{macrocode}

@@ -158,7 +158,7 @@
         \fp_compare_p:n
           {
             \l_@@_dl_wide_fp > max( 12 , \l_@@_dl_most_fp
-              + \seq_count:N \l_tc_chart_table_seq - 1 )
+              + \@@_dl_cell_wide: * ( \seq_count:N \l_tc_chart_table_seq - 1 ) )
           }
       }
     \bool_if:NT \l_@@_dl_down_bool
@@ -166,7 +166,7 @@
         \seq_clear:N \l_@@_dl_wide_seq
         \seq_put_right:NV \l_@@_dl_wide_seq \l_@@_dl_most_fp
         \int_step_inline:nn { \seq_count:N \l_tc_chart_table_seq - 1 }
-          { \seq_put_right:Nn \l_@@_dl_wide_seq { 1 } }
+          { \seq_put_right:Ne \l_@@_dl_wide_seq { \@@_dl_cell_wide: } }
       }
     \@@_dl_places:
     \@@_dl_rules:
@@ -182,6 +182,19 @@
           }
       }
     \tc_draw_end:
+  }
+%    \end{macrocode}
+%
+% Room for one digit, or for the longer one of two words.
+%    \begin{macrocode}
+\cs_new:Npn \@@_dl_cell_wide:
+  {
+    \fp_eval:n
+      {
+        max( 0.7 , 0.4 + 0.2 *
+          \int_max:nn { \str_count:e { \seq_item:Nn \l_@@_dl_word_seq { 1 } } }
+            { \str_count:e { \seq_item:Nn \l_@@_dl_word_seq { 2 } } } - 0.4 )
+      }
   }
 %    \end{macrocode}
 %
