@@ -139,7 +139,7 @@ EXAMPLES = [
 
 def some(rng):
     a, w, b, c = rng.randint(1, 2), rng.randint(1, 5), rng.randint(-4, 3), rng.randint(1, 6)
-    s = f"{rng.choice('[(')}{a}m + ({b}), {rng.choice([a, a, a + 1])}m + ({b + w}){rng.choice(')]')}, {rng.choice('[(')}{b}, {b + c}{rng.choice(')]')}"
+    s = f"{rng.choice('[(')}{a}m{b:+d}, {rng.choice([a, a, a + 1])}m{b + w:+d}{rng.choice(')]')}, {rng.choice('[(')}{b}, {b + c}{rng.choice(')]')}"
     kind = rng.choice(["subset", "disjoint", "equal", "meets", "nonempty", "interval", "length", "integer-count"])
     more = {"interval": {"op": rng.choice(["inter", "union"])}, "length": {"value": str(rng.randint(1, 4))},
             "integer-count": {"count": str(rng.randint(0, 3))}}.get(kind, {})

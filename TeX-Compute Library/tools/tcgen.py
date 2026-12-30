@@ -30,7 +30,7 @@ FREE = {"labels"}  # khóa vẽ viết được không cần giá trị
 
 
 def _esc_tex(text):
-    return str(text).replace("_", r"\_").replace("#", r"\#").replace("&", r"\&")
+    return str(text).replace("_", r"\_").replace("#", r"\#").replace("&", r"\&").replace("^", r"\textasciicircum{}")
 
 
 def _strip_bang(key):

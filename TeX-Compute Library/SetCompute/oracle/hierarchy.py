@@ -16,6 +16,8 @@ FIELDS = ["smallest"]
 def place(x):
     v = number(x)
     bad(v in (float("inf"), -float("inf")))
+    if isinstance(v, float) and abs(v - round(v)) < 1e-12:
+        v = Fr(round(v))
     if not isinstance(v, Fr):
         return "R"
     return "Q" if v.denominator > 1 else "N" if v >= 0 else "Z"
