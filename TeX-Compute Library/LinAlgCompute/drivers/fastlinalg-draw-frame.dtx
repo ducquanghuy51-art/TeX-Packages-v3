@@ -253,13 +253,15 @@
   }
 \cs_new_protected:Npn \@@_fr_clear:
   {
+    \int_set:Nn \l_@@_fr_int { \tl_count:N \l_@@_fr_text_tl }
+    \tl_if_in:NnT \l_@@_fr_text_tl { = } { \int_add:Nn \l_@@_fr_int { 1 } }
     \fp_set:Nn \l_@@_fr_now_fp
       { \l_@@_fr_x_fp - \l_@@_fr_t_fp * \l_@@_fr_b_fp }
     \bool_lazy_all:nT
       {
         { \fp_compare_p:n { \l_@@_fr_a_fp * \l_@@_fr_b_fp > 0.000001 } }
         { \fp_compare_p:n { \l_@@_fr_now_fp < 0 < \l_@@_fr_xb_fp } }
-        { \int_compare_p:nNn { \tl_count:N \l_@@_fr_text_tl } > { 5 } }
+        { \int_compare_p:nNn \l_@@_fr_int > { 5 } }
       }
       {
         \fp_set:Nn \l_@@_fr_t_fp
@@ -491,11 +493,27 @@
             \fp_while_do:nNnn \l_@@_fr_t_fp < \l_@@_fr_tb_fp
               {
                 \tc_draw_segment:nee { line }
-                  { \@@_fr_along:n \l_@@_fr_t_fp } { \@@_fr_beside: }
+                  { \@@_fr_off: } { \@@_fr_beside: }
                 \fp_add:Nn \l_@@_fr_t_fp { \l_@@_fr_gap_fp / 2 }
               }
           }
       }
+  }
+% The strokes leave a small gap, so that a dashed border stays clear.
+\cs_new:Npn \@@_fr_off:
+  {
+    (
+      \fp_eval:n
+        {
+          \l_@@_fr_x_fp - \l_@@_fr_t_fp * \l_@@_fr_b_fp
+          + 0.15 * \l_@@_fr_gap_fp * \l_@@_fr_a_fp
+        } ,
+      \fp_eval:n
+        {
+          \l_@@_fr_y_fp + \l_@@_fr_t_fp * \l_@@_fr_a_fp
+          + 0.15 * \l_@@_fr_gap_fp * \l_@@_fr_b_fp
+        }
+    )
   }
 \cs_new:Npn \@@_fr_beside:
   {

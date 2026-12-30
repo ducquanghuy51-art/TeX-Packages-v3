@@ -166,15 +166,39 @@
 \cs_new_protected:Npn \@@_ds_name:
   {
     \fp_set:Nn \l_@@_fr_last_fp { -inf }
+    \@@_ds_sides:n { 0 }
+    \fp_compare:nNnT \l_@@_fr_last_fp < { 0 } { \@@_ds_sides:n { 0.05 } }
+    \tc_draw_label:nVVV { label } \l_@@_ds_spot_tl
+      \l_@@_fr_tl \l_@@_fr_text_tl
+  }
+\tl_new:N \l_@@_ds_spot_tl
+\tl_new:N \l_@@_ds_far_tl
+\cs_generate_variant:Nn \tc_draw_label:nnnn { nVVV }
+% The text is |#1| of the window further away from the point.
+\cs_new_protected:Npn \@@_ds_sides:n #1
+  {
+    \tl_set:Nn \l_@@_ds_far_tl {#1}
     \clist_map_inline:nn
       {
         1.0.west , -1.0.east , 0.1.south , 0.-1.north ,
         1.1.south~west , -1.1.south~east , 1.-1.north~west , -1.-1.north~east
       }
       { \@@_ds_side:w ##1 \s_stop }
-    \tc_draw_label:neVV { label }
-      { \@@_fr_place:nn { \l_@@_ds_x_tl } { \l_@@_ds_y_tl } }
-      \l_@@_fr_tl \l_@@_fr_text_tl
+  }
+\cs_new:Npn \@@_ds_spot:nn #1#2
+  {
+    (
+      \fp_eval:n
+        {
+          \@@_fr_fp:n { \l_@@_ds_x_tl } + #1 * \l_@@_ds_far_tl
+          * ( \l_@@_fr_xb_fp - \l_@@_fr_xa_fp )
+        } ,
+      \fp_eval:n
+        {
+          \@@_fr_fp:n { \l_@@_ds_y_tl } + #2 * \l_@@_ds_far_tl
+          * ( \l_@@_fr_yb_fp - \l_@@_fr_ya_fp )
+        }
+    )
   }
 \cs_new_protected:Npn \@@_ds_side:w #1.#2.#3 \s_stop
   {
@@ -186,6 +210,7 @@
       {
         \fp_set_eq:NN \l_@@_fr_last_fp \l_@@_fr_now_fp
         \tl_set:Nn \l_@@_fr_tl { anchor=#3 }
+        \tl_set:Ne \l_@@_ds_spot_tl { \@@_ds_spot:nn {#1} {#2} }
       }
   }
 % How far a line stays away from the box of the text.
@@ -204,7 +229,8 @@
     \fp_set:Nn \l_@@_fr_now_fp
       {
         min ( \l_@@_fr_now_fp , (
-          abs ( 0.13 * #1 * \l_@@_fr_a_fp + 0.07 * #2 * \l_@@_fr_b_fp
+          abs ( ( 0.13 + \l_@@_ds_far_tl ) * #1 * \l_@@_fr_a_fp
+            + ( 0.07 + \l_@@_ds_far_tl ) * #2 * \l_@@_fr_b_fp
             - \l_@@_fr_c_fp )
           - 0.11 * abs ( \l_@@_fr_a_fp ) - 0.05 * abs ( \l_@@_fr_b_fp )
         ) / sqrt ( \l_@@_fr_a_fp ^ 2 + \l_@@_fr_b_fp ^ 2 ) )
