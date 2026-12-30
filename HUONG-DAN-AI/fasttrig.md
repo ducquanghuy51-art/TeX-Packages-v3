@@ -143,6 +143,16 @@ Ví dụ: Phương trình bậc hai đối với sin x
 $\TrigPrint{from=h.general}$
 ```
 
+Ví dụ: Hai họ nghiệm đối nhau viết chung một dấu ±
+
+```latex
+\TrigSolveEquation{id=c, eq={2cos(x)^2 - cos(x) - 1 = 0}}
+$\TrigPrint{from=c.general}$
+
+\TrigSolveEquation{id=c, eq={3cos(2x) = 1}}
+$\TrigPrint{from=c.general}$
+```
+
 Ví dụ: Phương trình có mẫu
 
 ```latex

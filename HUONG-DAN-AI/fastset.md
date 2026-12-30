@@ -192,7 +192,7 @@ Ví dụ: Nửa khoảng trên trục số
 
 ```latex
 \SetSolveRealSet{id=r, expr={(-2, 5]}, at=3}
-Số 3 có thuộc tập này không: \SetPrint{from=r.contains}.
+Số 3 \TCIf{r.contains}{thuộc}{không thuộc} tập này.
 
 \begin{center}\SetDrawRealSet{id=r}\end{center}
 ```
@@ -351,7 +351,7 @@ Ví dụ: Kiểm tra một mệnh đề hằng đúng
 
 ```latex
 \SetSolveLogic{id=l, expr={(p -> q) <-> (!p | q)}, vars={p, q}}
-Luôn đúng: \SetPrint{from=l.is-tautology}.
+Mệnh đề \TCIf{l.is-tautology}{luôn đúng}{không luôn đúng}.
 
 \begin{center}\SetDrawLogic{id=l}\end{center}
 ```

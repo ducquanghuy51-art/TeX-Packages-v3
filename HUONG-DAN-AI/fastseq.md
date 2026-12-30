@@ -248,7 +248,7 @@ Ví dụ: Chia hết cho 3
 
 ```latex
 \SeqSolveInduction{id=d, kind=divisibility, expr={n^3 + 2n}, divisor=3}
-Mệnh đề đúng với các số đã thử: \SeqPrint{from=d.holds}.
+Các số đã thử \TCIf{d.holds}{đều chia hết}{không cùng chia hết} cho 3.
 ```
 
 Ví dụ: Một mệnh đề sai
