@@ -12,10 +12,10 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | faststat | xong, đã duyệt và gộp vào main |
 | fastprob | xong, đã duyệt và gộp vào main |
 | fastgraph | xong 13 đối tượng, đã duyệt; chờ gộp vào main |
-| fastlinalg | xong 5 đối tượng, đã sửa mọi lỗi thấy trên hình; đang chụp lại ảnh chuẩn, sắp gửi duyệt |
-| fastseq | xong 6 đối tượng, mọi bài kiểm đạt; sắp gửi duyệt |
-| fastset | xong 8 đối tượng, 7 lệnh vẽ, đã sửa mọi lỗi thấy trên hình; đang chụp lại ảnh chuẩn, sắp gửi duyệt |
-| fasttrig | xong 8 đối tượng, 4 lệnh vẽ, đã sửa mọi lỗi thấy trên hình; đang chạy lần kiểm cuối rồi gửi duyệt |
+| fastlinalg | xong, mọi bài kiểm đạt; đã gửi tờ hình, chờ duyệt |
+| fastseq | xong, mọi bài kiểm đạt; đã gửi tờ hình, chờ duyệt |
+| fastset | xong, mọi bài kiểm đạt; đã gửi tờ hình, chờ duyệt |
+| fasttrig | xong, mọi bài kiểm đạt; đã gửi tờ hình, chờ duyệt |
 | Hướng dẫn dùng (HUONG-DAN-AI) | đã viết lại cho 10 gói: mỗi cách khai một dòng mẫu; máy đang chạy thử từng dòng |
 
 ## `Calc…Function`
