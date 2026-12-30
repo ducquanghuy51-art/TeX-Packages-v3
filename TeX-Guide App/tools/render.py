@@ -287,22 +287,41 @@ def cut_book(commands, style, pdf, marks_file, shots, images):
     return found
 
 
+def compile_commands(style, label, text, mode, commands, chosen, compute, work, images, logs):
+    """Dựng một tệp lệnh với một kiểu sách rồi cắt ảnh từng lệnh."""
+    root, manifest = chosen[style]
+    folder, kept = conform.prepare(root, manifest, work / style, compute), logs / style
+    (folder / f"{label}.tex").write_text(conform.with_options(text, style, mode), encoding="utf-8")
+    result, pdf = build.compile_doc(folder, manifest, {"doc": f"{label}.tex", "theme": "", "stem": label}, kept)
+    if pdf is None or result["missing_chars"]:
+        raise sources.Problem(f"{label} với {style}: {result['error'] if pdf is None else result['missing_sample']}")
+    kept.mkdir(parents=True, exist_ok=True)
+    for path in (pdf, pdf.with_suffix(".pos")):   # giữ lại để chỉnh cách cắt mà không cần dựng lại
+        shutil.copy(path, kept)
+    return cut_book(commands, style, pdf, pdf.with_suffix(".pos"), work / f"{style}-trang", images)
+
+
+def compile_own(pages, book, chosen, compute, work, images, logs):
+    """Dựng lệnh riêng của các kiểu đã có tệp ví dụ, bản giáo viên; ghi ảnh thẳng vào từng ví dụ."""
+    opening = [x for x in book if x["id"] in ("chapter", "section")]   # để có số chương và các trang trống
+
+    def one(style):
+        examples = [{**x, "id": x["key"], "command": f"{x['key']} ({x['title']})"} for item in pages[style]["own"] for x in item["examples"]]
+        found = compile_commands(style, "lenh-rieng", book_document(opening + examples), "teacher", examples, chosen, compute, work, images, logs)
+        for item in pages[style]["own"]:
+            for x in item["examples"]:
+                x["image"] = found[x["key"]]
+
+    with ThreadPoolExecutor(JOBS) as pool:
+        list(pool.map(one, [s for s, page in pages.items() if page["own"]]))
+
+
 def compile_book(commands, chosen, compute, work, images, logs):
     """Dựng mọi lệnh Book* với mọi kiểu sách. Trả {lệnh: {kiểu: [ảnh, rộng, cao]}}."""
     text = book_document(commands)
 
     def one(style):
-        root, manifest = chosen[style]
-        folder = conform.prepare(root, manifest, work / style, compute)
-        (folder / "lenh.tex").write_text(conform.with_options(text, style, "student"), encoding="utf-8")
-        result, pdf = build.compile_doc(folder, manifest, {"doc": "lenh.tex", "theme": "", "stem": "lenh"}, logs / style)
-        if pdf is None or result["missing_chars"]:
-            raise sources.Problem(f"lệnh Book* với {style}: {result['error'] if pdf is None else result['missing_sample']}")
-        kept = logs / style
-        kept.mkdir(parents=True, exist_ok=True)
-        for path in (pdf, pdf.with_suffix(".pos")):   # giữ lại để chỉnh cách cắt mà không cần dựng lại
-            shutil.copy(path, kept)
-        return style, cut_book(commands, style, pdf, pdf.with_suffix(".pos"), work / f"{style}-trang", images)
+        return style, compile_commands(style, "lenh", text, "student", commands, chosen, compute, work, images, logs)
 
     table, problems = {x["id"]: {} for x in commands}, []
     with ThreadPoolExecutor(JOBS) as pool:

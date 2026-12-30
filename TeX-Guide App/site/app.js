@@ -148,7 +148,24 @@ function styleList() {
 ${styles.map((s) => `<figure data-kind="${s.group}"><a href="${href("kieu-sach", s.id)}"><img src="img/cover/${s.id}-1.webp" alt="" loading="lazy"><b>${esc(s.meaning)}</b><small>${esc(s.group)}, ${s.themes.length > 1 ? `${s.themes.length} bảng màu` : "một bảng màu"}</small></a></figure>`).join("")}</div>`;
 }
 const shot = (folder, file, label, big) => `<figure><button type="button" data-zoom="img/${folder}/${file}" aria-label="Phóng to: ${esc(label)}"><img src="img/${folder}/${file}" alt="${esc(label)}"${big ? "" : ' loading="lazy"'}></button><figcaption>${esc(label)}</figcaption></figure>`;
-async function stylePage(id, tab = "trang-mau") {
+/* Lệnh riêng: trang tổng hợp có hình nhỏ, rồi mỗi lệnh một trang. */
+const ownImage = (x, lazy) => x.image ? `<img src="img/own/${x.image[0]}" width="${Math.round(x.image[1] * 0.8)}" height="${Math.round(x.image[2] * 0.8)}" alt="Kết quả: ${esc(x.title)}"${lazy ? ' loading="lazy"' : ""}>` : '<p class="none">Chưa có kết quả: bản này dựng không qua TeX.</p>';
+function ownList(s) {
+  const count = s.own.reduce((n, x) => n + x.names.length, 0);
+  return `<p>${count} lệnh và môi trường chỉ kiểu này có, dùng xen với <a href="#/kieu-sach/lenh-chung">lệnh dùng chung</a>. Bấm vào tên để xem mã, tham số và mọi hình.</p>
+${[...new Set(s.own.map((x) => x.group))].map((g) => `<h2>${esc(g)}</h2><div class="looks own">${s.own.filter((x) => x.group === g).map((x) => `<figure><a href="${href("kieu-sach", s.id, "lenh-rieng", x.id)}" aria-hidden="true" tabindex="-1"><div class="out">${ownImage(x.examples[0], true)}</div></a><figcaption><a href="${href("kieu-sach", s.id, "lenh-rieng", x.id)}"><code>${x.id}</code></a> ${esc(x.names[0].about)}${x.names.length > 1 ? `<small>Dùng bên trong: ${x.names.slice(1).map((n) => `<code>${n.name}</code>`).join(", ")}</small>` : ""}</figcaption></figure>`).join("")}</div>`).join("")}
+<details><summary>Bảng tra gọn, màu và lỗi thường gặp</summary><div class="body">${s.api}</div></details>`;
+}
+function ownPage(s, x) {
+  const near = s.own.filter((y) => y.group === x.group && y !== x);
+  const about = (n) => `${n.args.length ? `<div class="scroll"><table><tr><th>Đối số</th><th>Ý nghĩa</th></tr>${n.args.map((a) => `<tr><td class="key"><code>${esc(a.arg)}</code></td><td>${first(a.about)}</td></tr>`).join("")}</table></div>` : "<p>Không có đối số.</p>"}
+${n.keys.length ? `<div class="scroll"><table><tr><th>Khóa</th><th>Ý nghĩa</th><th>Nhận</th></tr>${n.keys.map((k) => `<tr><td class="key"><code>${k.key}</code></td><td>${first(k.about)}</td><td class="opt">${k.values.length ? k.values.map((v) => `<code>${esc(v)}</code>`).join(", ") : esc(k.kind)}; mặc định <code>${esc(k.default)}</code></td></tr>`).join("")}</table></div>` : ""}`;
+  return `<h2><code>${x.id}</code></h2><p>${esc(x.names[0].about)}</p>
+${x.examples.map((e) => `<section class="example"><h3>${esc(e.title)}</h3>${e.note ? `<p>${esc(e.note)}</p>` : ""}<div class="pair"><div><div class="cap"><span>Mã bạn viết</span><button type="button" data-copy>Sao chép</button></div><pre>${tex(e.code)}</pre></div><div><div class="cap"><span>Kết quả, bản giáo viên</span></div><div class="out">${ownImage(e)}</div></div></div></section>`).join("")}
+<h2>Bạn khai gì</h2>${x.names.map((n) => `<h3><code>${esc(n.sign)}</code></h3>${n === x.names[0] ? "" : `<p>${esc(n.about)}</p>`}${about(n)}`).join("")}
+${near.length ? `<h2>Cùng nhóm: ${esc(x.group.toLowerCase())}</h2><p>${near.map((y) => `<a href="${href("kieu-sach", s.id, "lenh-rieng", y.id)}"><code>${y.id}</code></a>`).join(", ")}</p>` : ""}<p><a href="${href("kieu-sach", s.id, "lenh-rieng")}">Tất cả lệnh riêng của kiểu này</a></p>`;
+}
+async function stylePage(id, tab = "trang-mau", name = "") {
   const s = await load(`style-${id}`), demo = await load(`demo-${GUIDE.data.index.demos[0].id}`), pages = demo.pages[id] || {};
   const extra = s.themes.slice(1), tabs = [["trang-mau", "Trang mẫu"], ...(extra.length ? [["bang-mau", "So bảng màu"]] : []), ["hai-ban", "Học sinh và giáo viên"], ["tuy-chon", "Tùy chọn"], ...(s.usage ? [["cach-dung", "Cách dùng"]] : []), ["lenh-rieng", "Lệnh riêng"]];
   const folder = `demo-${demo.id}/${id}`, none = '<p class="none">Chưa có kết quả: bản này dựng không qua TeX.</p>';
@@ -158,8 +175,9 @@ async function stylePage(id, tab = "trang-mau") {
     "hai-ban": () => !pages.student ? none : `<p>Một tệp nguồn, đổi khóa <code>mode</code>.</p>${range(Math.max(pages.student.length, pages.teacher.length)).map((i) => `<div class="pages two">${["student", "teacher"].map((v) => pages[v][i] ? shot(folder, pages[v][i], `${v === "student" ? "Học sinh" : "Giáo viên"}, trang ${i + 1}`) : "<figure></figure>").join("")}</div>`).join("")}`,
     "tuy-chon": () => `<p>Viết trong <code>\\documentclass[style=${id},...]{tsbook}</code>. Giá trị đầu là mặc định.</p><div class="scroll"><table><tr><th>Tùy chọn</th><th>Ý nghĩa</th><th>Kiểu này nhận</th></tr>${s.options.map((o) => `<tr><td class="key"><code>${o.key}</code></td><td>${first(o.about)}</td><td class="opt">${o.values.map((v) => `<code>${esc(v)}</code>`).join(", ")}</td></tr>`).join("")}</table></div>`,
     "cach-dung": () => `<div class="body">${s.usage}</div>`,
-    "lenh-rieng": () => `<div class="body">${s.api}</div>`,
+    "lenh-rieng": () => !s.own ? `<div class="body">${s.api}</div>` : name ? ownPage(s, s.own.find((x) => x.id === name)) : ownList(s),
   };
+  if (tab === "lenh-rieng" && name && !s.own?.some((x) => x.id === name)) return missing();
   const now = views[tab] ? tab : "trang-mau";
   return `<h1>${esc(s.meaning)}</h1><p class="lead"><code>style=${id}</code>, biên dịch bằng LuaLaTeX. Bảng màu: ${s.themes.map(esc).join(", ")}.</p>
 <nav class="tabs" aria-label="Nội dung">${tabs.map(([k, label]) => `<a href="${href("kieu-sach", id, k)}"${k === now ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>${views[now]()}`;
@@ -287,7 +305,7 @@ async function route() {
   if (list && now.offsetTop > list.clientHeight - 80) list.scrollTop = now.offsetTop - list.clientHeight / 2;
   document.title = area ? `${$("h1", app).textContent} · TeX Guide` : "TeX Guide";
   $("#open-menu").setAttribute("aria-expanded", "false");
-  const same = (p) => p.split("/").slice(0, /\/(lenh-chung|ham)\//.test(p) ? 4 : 3).join("/");
+  const same = (p) => p.split("/").slice(0, /\/lenh-rieng\//.test(p) ? 5 : /\/(lenh-chung|ham)\//.test(p) ? 4 : 3).join("/");
   if (same(path) !== same(last)) { scrollTo(0, 0); if (last) $("#main").focus({ preventScroll: true }); }
   last = path;
 }

@@ -295,6 +295,124 @@ def book_commands():
     return rows
 
 
+# --- lệnh riêng của từng kiểu sách ------------------------------------------------------------------
+
+def own_rows(text, name):
+    """Tệp lệnh riêng: '%@ nhóm', '%# tên | nghĩa', '%- đối số | nghĩa', '%- khóa= | giá trị | mặc định | nghĩa', '%- = tên' (chép khóa),
+    rồi ví dụ như parse_examples. Tên không có ví dụ riêng là lệnh con của tên đứng trước. Trả [{group, name, about, args, keys}], [ví dụ]."""
+    rows, rest, group = [], [], ""
+    for number, line in enumerate(text.splitlines(), 1):
+        if m := re.match(r"%@ (.+)", line):
+            group = m[1]
+        elif m := re.match(r"%# (\w+) \| (.+)", line):
+            rows.append({"group": group, "name": m[1], "about": m[2], "args": [], "keys": []})
+            rest.append(line)
+        elif m := re.match(r"%- = (\w+)", line):
+            twin = next((r for r in rows if r["name"] == m[1]), None)
+            if twin is None:
+                raise Problem(f"{name}:{number}: chưa có {m[1]} để chép khóa")
+            rows[-1]["keys"] += [{**k, "copied": True} for k in twin["keys"]]
+        elif line.startswith("%- "):
+            what, *parts = [x.strip() for x in line[3:].split(" | ")]   # đối số không có mặc định thì ghi –
+            if not rows or len(parts) not in (1, 3) or (what.endswith("=") and len(parts) != 3):
+                raise Problem(f"{name}:{number}: dòng '%-' sai dạng")
+            values = [v.strip() for v in parts[0].split(",")] if len(parts) == 3 and "," in parts[0] else []
+            row = {"about": parts[-1], "values": values}
+            if what.endswith("="):
+                rows[-1]["keys"].append({"key": what[:-1], **row, "kind": "" if values else parts[0], "default": parts[1]})
+            else:
+                rows[-1]["args"].append({"arg": what, **row})
+        else:
+            rest.append(line)
+    return rows, parse_examples("\n".join(rest), name)[1]
+
+
+def signature(code, name, environment):
+    """(số đối số bắt buộc, số đối số tùy chọn, có dấu * không) của một định nghĩa; không tìm thấy thì None."""
+    start = re.search(rf"\\NewDocument{'Environment' if environment else 'Command'}\s*\{{\\?{name}\}}\s*\{{", code)
+    if start:
+        depth, spec = 1, ""
+        for char in code[start.end():]:
+            depth += (char == "{") - (char == "}")
+            if not depth:
+                break
+            spec += char
+        kinds, depth = "", 0
+        for char in spec:   # bỏ giá trị mặc định trong ngoặc
+            depth += (char == "{") - (char == "}")
+            kinds += char if not depth and char != "}" else ""
+        kinds = re.sub(r"[+!\s]", "", kinds)
+        return len(re.findall("[mb]", kinds)) - (kinds.endswith("b")), len(re.findall("[oO]", kinds)), "s" in kinds
+    if m := re.search(rf"\\newcommand\*?\{{\\{name}\}}(?:\[(\d)\])?", code):
+        return int(m[1] or 0), 0, False
+    return (0, 0, False) if re.search(rf"\\newlist\{{{name}\}}", code) else None
+
+
+def key_families(code):
+    """[tập khóa] mỗi họ /họ/khóa của \\pgfkeys."""
+    found = {}
+    for family, key in re.findall(r"/(\w+)/(\w+)/\.(?:store in|code|is choice)", code):
+        found.setdefault(family, set()).add(key)
+    return list(found.values())
+
+
+def own_commands(style, root, manifest):
+    """Lệnh riêng của một kiểu, theo content/book/styles/<kiểu>.tex; chưa có tệp thì None. Mọi điều ghi trong tệp đều đối chiếu với src/."""
+    path = CONTENT / "book" / "styles" / f"{style}.tex"
+    if not path.is_file():
+        return None
+    rows, examples = own_rows(path.read_text(encoding="utf-8"), path.name)
+    code = "\n".join(p.read_text(encoding="utf-8") for p in sorted((root / "src").rglob("*.sty")))
+    table = json.loads((root / "docs" / "api-map.json").read_text(encoding="utf-8"))
+    public = {n for kind in ("commands", "environments") for n in table[kind] if n.startswith(manifest["prefix"])}
+    names, problems, items = [r["name"] for r in rows], [], []
+    if lost := public - set(names):
+        problems.append(f"chưa giới thiệu {', '.join(sorted(lost))}")
+    if twice := {n for n in names if names.count(n) > 1}:
+        problems.append(f"ghi hai lần {', '.join(sorted(twice))}")
+    families = key_families(code)
+    for row in rows:
+        name, keys = row["name"], {k["key"] for k in row["keys"]}
+        row["environment"] = name in table["environments"]
+        own = [x for x in examples if x["object"] == name]
+        if own:
+            items.append({"id": name, "group": row.pop("group"), "names": [row], "examples": own})
+        elif items:
+            row.pop("group")
+            items[-1]["names"].append(row)
+        shown = "\n".join(x["code"] for x in items[-1]["examples"]) if items else ""
+        used = rf"\\begin\{{{name}\}}" if row["environment"] else rf"\\{name}(?![A-Za-z])"
+        if not re.search(used, shown):
+            problems.append(f"{name}: chưa có ví dụ")
+        if name not in public and not re.search(rf"\\{name}(?![A-Za-z@])", code):
+            problems.append(f"{name}: không có trong mã nguồn")
+        args = [a["arg"] for a in row["args"]]
+        found = (sum(a[0] == "{" for a in args), sum(a[0] == "[" for a in args), "*" in args)
+        if (real := signature(code, name, row["environment"])) and real != found:
+            problems.append(f"{name}: ghi {found} đối số (bắt buộc, tùy chọn, dấu sao), trong mã là {real}")
+        if keys and not (family := next((f for f in families if keys <= f), None)):
+            problems.append(f"{name}: khóa không có trong mã: {', '.join(sorted(keys))}")
+        elif keys and (lost := family - {k["key"] for r in rows for k in r["keys"]}):
+            problems.append(f"{name}: chưa ghi khóa {', '.join(sorted(lost))}")
+        for k in row["keys"]:
+            if k.pop("copied", False):   # đã có hình ở lệnh được chép
+                continue
+            wanted = [v for v in k["values"] if v != k["default"]] or [None]
+            for v in wanted:
+                if not re.search(rf"[\[,\s]{k['key']}={re.escape(v) if v else ''}", shown):
+                    problems.append(f"{name}: chưa có hình cho {k['key']}={v or '...'}")
+        for a in row["args"]:
+            problems += [f"{name}: chưa có hình cho {v}" for v in a["values"] if f"{{{v}}}" not in shown]
+        row["sign"] = (f"\\begin{{{name}}}" if row["environment"] else f"\\{name}") + "".join(args)
+    if problems:
+        raise Problem("\n".join(f"{path.name}: {p}" for p in problems))
+    for item in items:
+        for i, x in enumerate(item["examples"]):
+            x["key"] = f"{item['id']}-{i}"
+            del x["object"], x["direct"]
+    return items
+
+
 def markdown_page(path):
     """Tệp Markdown của kho thành HTML; liên kết tương đối trỏ về GitHub."""
     import markdown

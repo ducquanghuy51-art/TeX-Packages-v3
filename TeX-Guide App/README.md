@@ -15,6 +15,7 @@ App trình bày hai thư viện của kho: cách dùng cho người viết, các
 | `content/compute/<gói>.tex` | lời giới thiệu và ví dụ của từng đối tượng |
 | `content/compute/notes.toml` | nghĩa của các trường kết quả |
 | `content/book/commands.tex` | ví dụ của từng lệnh `Book*`, dựng với mọi kiểu sách |
+| `content/book/styles/<kiểu>.tex` | lệnh riêng của một kiểu sách: nghĩa, đối số, khóa, ví dụ |
 | `content/demos/`, `content/pages/` | tài liệu mẫu, bài viết |
 | `site/` | HTML, CSS, JavaScript của app |
 | `content/ai/` | phần viết tay và dòng mẫu của các tệp trong `HUONG-DAN-AI/` |
@@ -37,6 +38,20 @@ Ví dụ trong `content/compute/<gói>.tex` viết như sau; ví dụ đầu ti�
 Phần sau dòng `%=` là cách viết thứ hai: phía trên gọi đối tượng theo tên (`points={A, B}`), phía dưới viết thẳng giá trị (`points={(-2, -1), (4, 3)}`). Khóa nhận đối tượng thì ví dụ có đủ hai cách; `fastgeo` đã theo, các gói khác theo khi làm lại lệnh. App hiện hai khung, CI chạy cả hai và báo lỗi nếu có trường khác nhau.
 
 Kiểu sách không phải khai: app tự lấy mọi gói trong `TeX-Style Library/`, danh sách lệnh `Book*` lấy từ `contract.toml`. Lệnh mới thì thêm một ví dụ vào `content/book/commands.tex`, thiếu là phép kiểm báo lỗi. Ảnh từng lệnh do `tools/render.py` tự cắt khi CI chạy.
+
+Lệnh riêng của một kiểu sách viết ở `content/book/styles/<kiểu>.tex`; kiểu chưa có tệp thì trang của nó hiện bảng tra `api-reference.md`:
+
+```latex
+%@ Tên nhóm
+%# stimmini | Nghĩa của lệnh.
+%- {chữ} | nghĩa đối số
+%- align= | auto, t, c, b | auto | giá trị, mặc định, nghĩa của khóa
+%- = tên_lệnh_khác            (chép các khóa của lệnh khác)
+%! stimmini: Tên ví dụ
+mã TeX
+```
+
+Tên không có ví dụ riêng là lệnh con của tên đứng trước, như `ststep` trong `ststrategy`. Phép kiểm đối chiếu tệp với `src/`: thiếu một tên, sai số đối số, thiếu khóa, hay có giá trị chưa có hình đều là lỗi. CI dựng mọi ví dụ ở bản giáo viên rồi cắt ảnh.
 
 Demo có hai loại. Dùng kiểu sách thì viết `\documentclass[style=none,mode=student]{tsbook}`, app tự dựng với mọi kiểu. Chỉ dùng gói tính toán thì viết lớp thường; thêm dòng `\newif\ifteacher \teacherfalse` nếu có bản giáo viên. Tên demo và bài viết ghi vào `content/guide.toml`.
 

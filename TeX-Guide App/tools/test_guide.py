@@ -154,6 +154,40 @@ class Book(unittest.TestCase):
             self.assertEqual([o["key"] for o in sources.option_rows(root, manifest)], list(sources.style_options.CONTRACT_KEYS), name)
 
 
+class OwnCommands(unittest.TestCase):
+    STYLE = "university-01-stewart"
+
+    def setUp(self):
+        self.path = sources.CONTENT / "book" / "styles" / f"{self.STYLE}.tex"
+        self.text = self.path.read_text(encoding="utf-8")
+
+    def load(self, text):
+        import tempfile
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "book" / "styles" / f"{self.STYLE}.tex"
+            path.parent.mkdir(parents=True)
+            path.write_text(text, encoding="utf-8")
+            with mock.patch.object(sources, "CONTENT", Path(folder)):
+                return sources.own_commands(self.STYLE, *sources.styles()[self.STYLE])
+
+    def test_the_file_covers_the_source(self):
+        items = self.load(self.text)
+        steps = next(x for x in items if x["id"] == "ststrategy")
+        self.assertEqual([n["name"] for n in steps["names"]], ["ststrategy", "ststep"])
+        self.assertEqual(steps["names"][1]["sign"], "\\ststep{số}{tên bước}{nội dung}")
+        document = render.book_document([{"id": "section", "code": ""}, *({"id": e["key"], "code": e["code"]} for x in items for e in x["examples"])])
+        self.assertEqual(document.count("\\GuideMark{"), 2 * (1 + sum(len(x["examples"]) for x in items)) + render.BLANKS)
+
+    def test_every_gap_is_named(self):
+        for old, new, said in (("%# stresult |", "%# stxyz |", "stresult"), ("%- {kết luận} | chữ\n", "", "stconclusion: ghi"),
+                               ("linhvuc=Sinh học", "linhvuc=Vật lý", "linhvuc=Sinh học"), ("%- gap=", "%- khe=", "stimmini: khóa không có"),
+                               ("%- unit= | số dương (cm) | 0.6 | độ dài một đơn vị\n", "", "chưa ghi khóa unit")):
+            self.assertIn(old, self.text)
+            with self.assertRaisesRegex(sources.Problem, said):
+                self.load(self.text.replace(old, new, 1))
+
+
 class ShortGuides(unittest.TestCase):
     def test_every_form_of_geometry_has_a_line(self):
         objects, blocks = sources.packages()["fastgeo"][1]["objects"], ai_guide.recipes("fastgeo")

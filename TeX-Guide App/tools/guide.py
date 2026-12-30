@@ -32,7 +32,7 @@ def collect():
         for key, name in (("usage", "user-guide.md"), ("api", "api-reference.md")):
             path = root / "docs" / name
             page[key] = sources.markdown_page(path) if path.is_file() else ""
-        page["options"] = sources.option_rows(root, manifest)
+        page["options"], page["own"] = sources.option_rows(root, manifest), sources.own_commands(style, root, manifest)
         data["styles"][style] = page
     data["book"], data["reference"] = sources.book_commands(), reference.collect()
     data["index"] = {
@@ -61,6 +61,9 @@ def search_index(data):
     for x in data["book"]:
         route = f"/kieu-sach/lenh-chung/{x['id']}"
         rows += [["Lệnh", f"\\{x['command']}", x["about"], route], *(["Khóa", k["key"], f"{k['about'] or 'khóa của lệnh sách'} ({x['command']})", route] for k in x["keys"])]
+    for s in data["styles"].values():
+        for x in s["own"] or []:
+            rows += [["Lệnh", n["sign"].split("{")[0].split("[")[0] if not n["environment"] else n["name"], f"{n['about']} ({s['id']})", f"/kieu-sach/{s['id']}/lenh-rieng/{x['id']}"] for n in x["names"]]
     rows += [["Kiểu sách", s["id"], s["meaning"], f"/kieu-sach/{s['id']}"] for s in data["styles"].values()]
     rows += [["Demo", d["title"], f"{d['about']} ({', '.join(d['uses'])})", f"/demo/{d['id']}"] for d in data["demos"].values()]
     rows += [["Bài", p["title"], "", f"/{p['area']}/{p['id']}"] for p in data["pages"].values()]
@@ -83,8 +86,10 @@ def command_check(_):
     data = collect()
     if old := ai_guide.stale():
         raise sources.Problem(f"HUONG-DAN-AI chưa khớp với khai báo: {', '.join(old)}; chạy python tools/ai_guide.py")
+    own = [x for s in data["styles"].values() for x in s["own"] or []]
     things = [t for p in data["compute"].values() for t in p["objects"]]
-    print(f"ĐẠT: {len(data['compute'])} gói, {len(things)} đối tượng, {sum(len(t['examples']) for t in things)} ví dụ, {sum(len(t['scenes']) for t in things)} hình Atlas, {len(data['styles'])} kiểu sách, {len(data['book'])} lệnh Book*, {len(data['demos'])} demo, "
+    print(f"ĐẠT: {len(data['compute'])} gói, {len(things)} đối tượng, {sum(len(t['examples']) for t in things)} ví dụ, {sum(len(t['scenes']) for t in things)} hình Atlas, {len(data['styles'])} kiểu sách, "
+          f"{sum(len(x['names']) for x in own)} lệnh riêng của {sum(1 for s in data['styles'].values() if s['own'])} kiểu với {sum(len(x['examples']) for x in own)} hình, {len(data['book'])} lệnh Book*, {len(data['demos'])} demo, "
           f"{len(data['pages'])} bài, {len(data['index']['search'])} mục tìm kiếm")
 
 
@@ -119,10 +124,12 @@ def command_build(args):
                 x["images"] = results.get(x["key"], {"images": {}})["images"]
                 del x["solve"], x["draw"]
         write(out, f"compute-{name}", package)
+    logs = Path(args.logs or work / "logs")
+    if not args.draft:
+        render.compile_own(data["styles"], data["book"], found, compute, work / "own", images / "own", logs)
     for style, page in data["styles"].items():
         page["showcase"] = render.pdf_pages(found[style][0] / "examples" / "showcase.pdf", images / style, "mau")
         write(out, f"style-{style}", page)
-    logs = Path(args.logs or work / "logs")
     shown = {} if args.draft else render.compile_book(data["book"], found, compute, work / "book", images / "book", logs)
     for x in data["book"]:
         x["images"] = shown.get(x["id"], {})

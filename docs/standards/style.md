@@ -78,13 +78,14 @@ Khai ở `contract.toml`, là nguồn duy nhất cho tên, khóa, mặc định.
 
 ### Lệnh riêng của gói
 
-Chỉ công khai thứ `Book*` **không có**: trục số, thẻ hoạt động, khung chấm điểm… Trùng nghĩa với `Book*` thì để nội bộ. Mỗi tên công khai phải có đủ ba nơi:
+Chỉ công khai thứ `Book*` **không có**: trục số, thẻ hoạt động, khung chấm điểm… Trùng nghĩa với `Book*` thì để nội bộ. Mỗi tên công khai phải có đủ ba nơi, và nơi thứ tư khi kiểu đó đã có tệp ví dụ web:
 
 | Nơi | Kiểm |
 | :--- | :--- |
 | `docs/api-reference.md` | P2 |
 | một tài liệu trong `[baseline] docs`, thường là `examples/showcase.tex` | B2 |
 | `docs/api-map.json` (máy sinh) | A1 |
+| `TeX-Guide App/content/book/styles/<kiểu>.tex`: nghĩa, đối số, khóa, mỗi giá trị của khóa một hình | `guide.py check` |
 
 Lệnh riêng phải đứng được giữa văn bản tự chảy: không dính khối bên cạnh, không để tên mục ở cuối trang, nhãn đổi theo `locale`.
 

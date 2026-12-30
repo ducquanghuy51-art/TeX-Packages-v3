@@ -4,6 +4,7 @@ Tất cả các thay đổi đáng chú ý của dự án được ghi nhận t�
 
 ## [Unreleased]
 - Chỉ biên dịch bằng `lualatex`; máy khác dừng ngay với một dòng báo lỗi của `tsengine`. Chép gói sang máy khác thì chép kèm `core/modules/tsengine.sty` và `tsoptions.sty`. Phần chữ chuyển sang TeX Gyre Termes và TeX Gyre Heros; công thức giữ phông cũ.
+- Chữ “Chứng minh” không còn nằm một mình ở cuối trang: khối chứng minh sang trang mới khi chỗ còn lại không đủ bốn dòng.
 - Tên tiểu mục không còn nằm trơ ở cuối trang khi ngay sau nó là một khung.
 - Câu hỏi ngắn hơn nhãn ở lề (có cả `level` và `marks`) được chừa thêm chỗ, để nhãn của câu sau không đè lên.
 - Người viết chỉ dùng `Book*` và thành phần riêng của gói. Lệnh trùng `Book*` hoặc chỉ phục vụ dàn trang thành nội bộ (`\st@…`); danh sách công khai còn lại ở `docs/api-reference.md`.
