@@ -178,7 +178,8 @@
   {
     \str_case:nnF {#1}
       {
-        { n } { \int_compare:nNnTF {#2} < { 0 } { 1 } { 0 } }
+        { n }
+          { \int_compare:nNnTF { \tc_bigint_sign:n {#2} } < { 0 } { 1 } { 0 } }
         { s } { \@@_tree_minus_root:nn #2 }
         { x } { \str_if_eq:eeTF { \str_head:n {#2} } { - } { 1 } { 0 } }
         { m } { \@@_tree_minus:nnn #2 }
@@ -190,8 +191,11 @@
   {
     \int_compare:nNnTF
       {
-        \str_if_eq:eeTF { \use_i:nn #1 } { 0 }
-          { \use_i:nn #2 } { \use_i:nn #1 }
+        \exp_args:Ne \tc_bigint_sign:n
+          {
+            \str_if_eq:eeTF { \use_i:nn #1 } { 0 }
+              { \use_i:nn #2 } { \use_i:nn #1 }
+          }
       }
       < { 0 } { 1 } { 0 }
   }
@@ -202,7 +206,11 @@
         { n }
           {
             \str_if_eq:nnTF {#3} { 1 }
-              { \int_compare:nNnTF {#2} < { 0 } { 1 } { 4 } } { 2 }
+              {
+                \int_compare:nNnTF { \tc_bigint_sign:n {#2} } < { 0 }
+                  { 1 } { 4 }
+              }
+              { 2 }
           }
         { s } { \@@_tree_level_root:nnn #2 {#3} }
         { x } { \str_if_eq:eeTF { \str_head:n {#2} } { - } { 1 } { 4 } }

@@ -466,7 +466,24 @@
     \regex_extract_once:NnNTF \c_@@_math_family_regex {#1}
       \l_@@_math_match_seq { \@@_math_family: } { \@@_math_one:n {#1} }
   }
+% An angle written as |60/180*pi| is shown in degrees.
+\regex_const:Nn \c_@@_math_degree_regex
+  { \A ( \-? \d+ (?: \. \d+ )? ) / 180 \* pi \Z }
 \cs_new_protected:Npn \@@_math_single:n #1
+  {
+    \regex_extract_once:NnNTF \c_@@_math_degree_regex {#1}
+      \l_@@_math_match_seq
+      {
+        \tl_put_right:Ne \l_@@_math_out_tl
+          {
+            \exp_args:Ne \@@_tree_math_x:nn
+              { \seq_item:Nn \l_@@_math_match_seq { 2 } } { }
+          }
+        \@@_math_put:n { ^ { \circ } }
+      }
+      { \@@_math_alone:n {#1} }
+  }
+\cs_new_protected:Npn \@@_math_alone:n #1
   {
     \str_if_eq:VnTF \l_tc_locale_tl { en } { \@@_math_one:n {#1} }
       { \@@_math_step:n {#1} }
