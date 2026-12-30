@@ -18,11 +18,11 @@ BUOC = [
     ("fastfunc", "xong, đã duyệt và gộp vào main"),
     ("faststat", "xong, đã duyệt và gộp vào main"),
     ("fastprob", "xong, đã duyệt và gộp vào main"),
-    ("fastgraph", "xong 13 đối tượng, đã duyệt; chờ gộp vào main"),
-    ("fastlinalg", "xong, đã duyệt; chờ gộp vào main"),
-    ("fastseq", "xong, đã duyệt; chờ gộp vào main"),
-    ("fastset", "xong, đã duyệt; chờ gộp vào main"),
-    ("fasttrig", "xong, đã duyệt; chờ gộp vào main"),
+    ("fastgraph", "xong 13 đối tượng, đã duyệt và gộp vào main"),
+    ("fastlinalg", "xong, đã duyệt và gộp vào main"),
+    ("fastseq", "xong, đã duyệt và gộp vào main"),
+    ("fastset", "xong, đã duyệt và gộp vào main"),
+    ("fasttrig", "xong, đã duyệt và gộp vào main"),
     ("Hướng dẫn dùng (HUONG-DAN-AI)", "đã viết lại cho 10 gói: mỗi cách khai một dòng mẫu; máy đang chạy thử từng dòng"),
 ]
 
