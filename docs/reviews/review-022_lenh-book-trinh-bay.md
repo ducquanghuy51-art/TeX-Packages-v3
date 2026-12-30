@@ -34,3 +34,10 @@ Lỗi có sẵn trong gói. Đã sửa cả chín, chủ dự án đã duyệt h
 | 7 | Sao và mức nằm trong một dòng, rộng hơn nhãn thì thu vừa |
 | 8 | Số từ 10 trở lên lùi sang trái, chữ số cuối thẳng cột |
 | 9 | Chữ đứng ngay sau tên chương được chừa khoảng như khi có lời dẫn; mục và khung giữ nguyên khoảng cách |
+
+## Thấy thêm khi dựng mẫu cho HUONG-DAN-AI (chưa sửa)
+
+| # | Gói | Chỗ | Hiện tượng |
+|---|---|---|---|
+| 10 | school-02 | Bìa, tên sách | Khoảng cách giữa các chữ quá hẹp so với cỡ chữ: `Hàm số và đồ thị` nhìn như dính nhau |
+| 11 | university-09 | Tên chương ở trang mở chương | Như trên |
