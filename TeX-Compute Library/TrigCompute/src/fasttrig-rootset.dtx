@@ -25,6 +25,7 @@
     \@@_start:n { x }
     \seq_clear:N \l_@@_take_seq
     \tl_clear:N \l_@@_lows_tl
+    \bool_set_false:N \l_@@_flat_bool
     \@@_domain:n { domain }
     \tc_object_if_ok:T
       { \@@_if_key:nTF { families } { \@@_rs_read: } { \@@_rs_roots: } }
@@ -129,7 +130,9 @@
       {
         \tl_set:Ne \l_@@_spot_tl
           { \tc_x_add:nn {#2} { \tc_x_mul:nn { {n}{##1}{1} } {#3} } }
-        \@@_if_hole:eTF { \@@_rs_inside:e { \tc_x_fp:V \l_@@_spot_tl } }
+        \tl_set:Ne \l_@@_spot_tl
+          { \@@_rs_inside:e { \tc_x_fp:V \l_@@_spot_tl } }
+        \@@_if_hole:eTF { \tc_x_fp:V \l_@@_spot_tl }
           { #1 { } { \@@_spot:Vn \l_@@_spot_tl { } } }
           { #1 { \@@_spot:Vn \l_@@_spot_tl { } } { } }
       }
@@ -137,12 +140,18 @@
 \prg_generate_conditional_variant:Nnn \@@_if_hole:n { e } { TF }
 %    \end{macrocode}
 %
-% The same point in the window that was searched.
+% The point |\l_@@_spot_tl| with the value |#1|, moved into the window.
 %    \begin{macrocode}
 \cs_new:Npn \@@_rs_inside:n #1
   {
-    \fp_to_tl:n
-      { #1 - \l_@@_per_fp * ceil( ( #1 ) / \l_@@_per_fp - 0.500001 ) }
+    \tc_x_sub:nn { \exp_not:V \l_@@_spot_tl }
+      {
+        \tc_x_mul:nn { \exp_not:V \l_@@_per_tl }
+          {
+            \tc_x_int:n
+              { \fp_to_int:n { ceil( ( #1 ) / \l_@@_per_fp - 0.500001 ) } }
+          }
+      }
   }
 \cs_generate_variant:Nn \@@_rs_inside:n { e }
 %    \end{macrocode}

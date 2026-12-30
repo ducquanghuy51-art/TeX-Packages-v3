@@ -22,7 +22,12 @@
 \seq_new:N \l_@@_dl_head_seq
 \seq_new:N \l_@@_dl_column_seq
 \seq_new:N \l_@@_dl_word_seq
-\int_new:N \l_@@_dl_long_int
+\seq_new:N \l_@@_dl_wide_seq
+\seq_new:N \l_@@_dl_place_seq
+\fp_new:N \l_@@_dl_wide_fp
+\fp_new:N \l_@@_dl_most_fp
+\bool_new:N \l_@@_dl_down_bool
+\int_new:N \l_@@_dl_run_int
 \cs_new_protected:Npn \fastset_logic_draw:
   {
     \tl_if_empty:eTF { \tc_object_item:n { _columns } } { \@@_view_none: }
@@ -50,13 +55,8 @@
   }
 \cs_new_protected:Npn \@@_dl_table:
   {
-    \int_zero:N \l_@@_dl_long_int
-    \seq_map_inline:Nn \l_@@_dl_head_seq
-      {
-        \int_set:Nn \l_@@_dl_long_int
-          { \int_max:nn \l_@@_dl_long_int { \@@_dl_length:n {##1} } }
-      }
-    \tc_chart_tab_new:n { max( 1 , 0.15 * \l_@@_dl_long_int + 0.4 ) }
+    \seq_clear:N \l_tc_chart_table_seq
+    \seq_clear:N \l_@@_dl_wide_seq
     \seq_clear:N \l_tc_chart_line_seq
     \seq_map_inline:Nn \l_@@_dl_name_seq { \@@_dl_head:n {##1} }
     \seq_map_indexed_inline:Nn \l_@@_dl_head_seq
@@ -65,7 +65,7 @@
     \int_step_inline:nn
       { \str_count:e { \seq_item:Nn \l_@@_dl_column_seq { 1 } } }
       { \@@_dl_row:n {##1} }
-    \tc_chart_tab_show:
+    \@@_dl_show:
   }
 %    \end{macrocode}
 %
@@ -86,6 +86,8 @@
   }
 \cs_new_protected:Npn \@@_dl_head:n #1
   {
+    \seq_put_right:Ne \l_@@_dl_wide_seq
+      { \fp_eval:n { max( 1 , 0.2 * \@@_dl_length:n {#1} + 0.5 ) } }
     \@@_dl_math:nN {#1} \l_@@_view_text_tl
     \seq_put_right:NV \l_tc_chart_line_seq \l_@@_view_text_tl
   }
@@ -136,6 +138,112 @@
       { \seq_item:Nn \l_@@_dl_word_seq { 2 - #1 } }
   }
 \cs_generate_variant:Nn \@@_dl_cell:n { e }
+%    \end{macrocode}
+%
+% \subsection{The table}
+% A column is as wide as its heading. When that is too wide for a page,
+% the headings stand on the left.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_dl_show:
+  {
+    \fp_zero:N \l_@@_dl_wide_fp
+    \fp_zero:N \l_@@_dl_most_fp
+    \seq_map_inline:Nn \l_@@_dl_wide_seq
+      {
+        \fp_add:Nn \l_@@_dl_wide_fp {##1}
+        \fp_set:Nn \l_@@_dl_most_fp { max( \l_@@_dl_most_fp , ##1 ) }
+      }
+    \bool_set:Nn \l_@@_dl_down_bool
+      {
+        \fp_compare_p:n
+          {
+            \l_@@_dl_wide_fp > max( 12 , \l_@@_dl_most_fp
+              + \seq_count:N \l_tc_chart_table_seq - 1 )
+          }
+      }
+    \bool_if:NT \l_@@_dl_down_bool
+      {
+        \seq_clear:N \l_@@_dl_wide_seq
+        \seq_put_right:NV \l_@@_dl_wide_seq \l_@@_dl_most_fp
+        \int_step_inline:nn { \seq_count:N \l_tc_chart_table_seq - 1 }
+          { \seq_put_right:Nn \l_@@_dl_wide_seq { 1 } }
+      }
+    \@@_dl_places:
+    \@@_dl_rules:
+    \seq_map_indexed_inline:Nn \l_tc_chart_table_seq
+      {
+        \int_zero:N \l_@@_dl_run_int
+        \tl_map_inline:nn {##2}
+          {
+            \int_incr:N \l_@@_dl_run_int
+            \bool_if:NTF \l_@@_dl_down_bool
+              { \@@_dl_put:nen {##1} { \int_use:N \l_@@_dl_run_int } {####1} }
+              { \@@_dl_put:enn { \int_use:N \l_@@_dl_run_int } {##1} {####1} }
+          }
+      }
+    \tc_draw_end:
+  }
+%    \end{macrocode}
+%
+% The places of the upright rules.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_dl_places:
+  {
+    \fp_zero:N \l_@@_dl_wide_fp
+    \seq_set_from_clist:Nn \l_@@_dl_place_seq { 0 }
+    \seq_map_inline:Nn \l_@@_dl_wide_seq
+      {
+        \fp_add:Nn \l_@@_dl_wide_fp {##1}
+        \seq_put_right:Ne \l_@@_dl_place_seq { \fp_use:N \l_@@_dl_wide_fp }
+      }
+    \int_set:Nn \l_@@_dl_run_int
+      {
+        \bool_if:NTF \l_@@_dl_down_bool
+          {
+            \exp_args:Ne \tl_count:n
+              { \seq_item:Nn \l_tc_chart_table_seq { 1 } }
+          }
+          { \seq_count:N \l_tc_chart_table_seq }
+      }
+  }
+\cs_new_protected:Npn \@@_dl_rules:
+  {
+    \tc_draw_width:n { \fp_use:N \l_@@_dl_wide_fp + 0.1 }
+    \tc_draw_begin:e
+      {
+        -0.05 , \fp_eval:n { \l_@@_dl_wide_fp + 0.05 } ,
+        \fp_eval:n { -0.8 * \l_@@_dl_run_int - 0.05 } , 0.05
+      }
+    \seq_map_inline:Nn \l_@@_dl_place_seq
+      {
+        \tc_draw_segment:nne { line } { (##1,0) }
+          { ( ##1 , \fp_eval:n { -0.8 * \l_@@_dl_run_int } ) }
+      }
+    \int_step_inline:nnn { 0 } { \l_@@_dl_run_int }
+      {
+        \tc_draw_segment:nee { line } { ( 0 , \fp_eval:n { -0.8 * ##1 } ) }
+          { ( \fp_use:N \l_@@_dl_wide_fp , \fp_eval:n { -0.8 * ##1 } ) }
+      }
+  }
+%    \end{macrocode}
+%
+% The text |#3| in the column |#1| and the row |#2|.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_dl_put:nnn #1#2#3
+  {
+    \@@_view_text:enn
+      {
+        ( \fp_eval:n
+            {
+              ( \seq_item:Nn \l_@@_dl_place_seq {#1}
+                + \seq_item:Nn \l_@@_dl_place_seq { #1 + 1 } ) / 2
+            } ,
+          \fp_eval:n { 0.4 - 0.8 * #2 } )
+      }
+      { anchor=center } {#3}
+  }
+\exp_args_generate:n { nen }
+\cs_generate_variant:Nn \@@_dl_put:nnn { nen , enn }
 %</code>
 %    \end{macrocode}
 %

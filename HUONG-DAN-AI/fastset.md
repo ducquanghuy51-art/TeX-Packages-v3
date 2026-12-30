@@ -189,6 +189,15 @@ Ví dụ: Giao của hai khoảng
 \SetSolveRealSet{id=C, op=inter, sets={A, B}}
 $A \cap B = \SetPrint{from=C.normalized}$.
 
+\begin{center}\SetDrawRealSet{id=C}\end{center}
+```
+
+Ví dụ: Nhiều tập trên cùng một trục
+
+```latex
+\SetSolveRealSet{id=A, expr={[0, 3]}}
+\SetSolveRealSet{id=B, expr={(1, 5]}}
+\SetSolveRealSet{id=C, op=union, sets={A, B}}
 \begin{center}\SetDrawRealSet{id=A, with={B, C}}\end{center}
 ```
 

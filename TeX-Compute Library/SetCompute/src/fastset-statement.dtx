@@ -178,9 +178,33 @@
 \cs_new:Npn \@@_st_fill:nnnnn #1#2#3#4#5
   {
     {
-      { \tc_tree_subst:nnn {#3} {#1} {#2} } {#4}
-      { \tc_tree_subst:nnn {#5} {#1} {#2} }
+      { \@@_st_put:nnn {#3} {#1} {#2} } {#4}
+      { \@@_st_put:nnn {#5} {#1} {#2} }
     }
+  }
+%    \end{macrocode}
+%
+% Another letter leaves the tree as it is, with its bars.
+%    \begin{macrocode}
+\cs_new:Npn \@@_st_put:nnn #1#2#3
+  {
+    \str_if_eq:eeTF { \tl_head:n {#3} } { v }
+      { \@@_st_rename:nnnnn #1 {#2} {#3} }
+      { \tc_tree_subst:nnn {#1} {#2} {#3} }
+  }
+\cs_new:Npn \@@_st_rename:nnnnn #1#2#3#4#5
+  {
+    \str_case:nnF {#1}
+      {
+        { v } { \str_if_eq:nnTF {#2} {#4} {#5} { {#1} {#2} {#3} } }
+        { n } { {#1} {#2} {#3} } { s } { {#1} {#2} {#3} }
+        { k } { {#1} {#2} {#3} } { x } { {#1} {#2} {#3} }
+        { f } { {f} {#2} { \@@_st_rename:nnnnn #3 {#4} {#5} } }
+      }
+      {
+        {#1} { \@@_st_rename:nnnnn #2 {#4} {#5} }
+        { \@@_st_rename:nnnnn #3 {#4} {#5} }
+      }
   }
 %    \end{macrocode}
 %

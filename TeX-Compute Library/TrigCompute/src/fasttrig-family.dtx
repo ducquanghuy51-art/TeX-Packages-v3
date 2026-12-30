@@ -55,12 +55,36 @@
         \seq_put_right:Ne \l_@@_spot_seq
           {
             { \int_use:N \l_@@_place_int } { \exp_not:n {#2} }
-              { \exp_not:n {#1} }
+              { \@@_spread:n {#1} }
             { \tc_x_fp:n {#1} }
           }
       }
   }
 \cs_generate_variant:Nn \@@_spot:nn { Vn , en , VV }
+%    \end{macrocode}
+%
+% A number times a sum becomes a sum.
+%    \begin{macrocode}
+\cs_new:Npn \@@_spread:n #1 { \@@_spread:nnn #1 }
+\cs_new:Npn \@@_spread:nnn #1#2#3
+  {
+    \str_case:nnF {#1}
+      {
+        { a } { \tc_x_add:nn { \@@_spread:n {#2} } { \@@_spread:n {#3} } }
+        { m }
+          {
+            \str_if_eq:eeTF { \tl_head:n {#2} \tl_head:n {#3} } { na }
+              { \@@_spread:nnnn {#2} #3 } { \exp_not:n { {#1} {#2} {#3} } }
+          }
+      }
+      { \exp_not:n { {#1} {#2} {#3} } }
+  }
+\cs_new:Npn \@@_spread:nnnn #1#2#3#4
+  {
+    \tc_x_add:nn { \@@_spread:e { \tc_x_mul:nn {#1} {#3} } }
+      { \@@_spread:e { \tc_x_mul:nn {#1} {#4} } }
+  }
+\cs_generate_variant:Nn \@@_spread:n { e }
 %    \end{macrocode}
 %
 % Whether a spot has the mark |#1| and the place |\l_@@_place_int|.

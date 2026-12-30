@@ -40,7 +40,7 @@ def solve(families_=None, exclude=None, domain=None, var="x", **more):
         for k in range(1, min(400, round(T / s)) + 1):
             x = b + k * s
             y = x - T * math.ceil(x / T - .500001)
-            (drop if any(abs(f(y)) < 1e-9 for f, _ in ban) else keep).append((x, 0))
+            (drop if any(abs(f(y)) < 1e-9 for f, _ in ban) else keep).append((y, 0))
     fam, out = join(keep, T), {"excluded": families(join(drop, T)) or "none"}
     roots = listed(fam, where or one_turn(T))
     total = math.fsum(roots)

@@ -175,7 +175,14 @@
       { \@@_command_format_grids:nN {#1} #2 }
       { \@@_command_format_plain:nN {#1} #2 }
   }
+\regex_const:Nn \c_@@_command_upright_regex { \c{mathrm} }
 \cs_new_protected:Npn \@@_command_format_plain:nN #1#2
+  {
+    \regex_match:NnTF \c_@@_command_upright_regex {#1}
+      { \tl_set:Nn #2 {#1} }
+      { \@@_command_format_words:nN {#1} #2 }
+  }
+\cs_new_protected:Npn \@@_command_format_words:nN #1#2
   {
     \regex_match:NnTF \c_@@_command_math_regex {#1}
       { \tc_math_text:nN {#1} #2 }

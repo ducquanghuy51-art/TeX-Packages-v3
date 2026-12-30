@@ -174,8 +174,8 @@
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_ang_tangents:
   {
-    \tc_draw_line:nn { segment } { 1 , 0 , 1 }
-    \tc_draw_line:nn { segment } { 0 , 1 , 1 }
+    \tc_draw_line:nn { line } { 1 , 0 , 1 }
+    \tc_draw_line:nn { line } { 0 , 1 , 1 }
     \@@_view_text:nnn { (1,-1.25) } { right } { $\tan$ }
     \@@_view_text:nnn { (-1.15,1) } { above } { $\cot$ }
   }
@@ -219,7 +219,7 @@
   {
     \fp_set:Nn \l_@@_arc_fp
       {
-        \str_if_in:nVTF { sincos } \l_@@_ang_ratio_tl { 1.4 }
+        \str_case:VnF \l_@@_ang_ratio_tl { { sin } { 1.4 } { cos } { 1.4 } }
           { max( 1.4 , min( 3.5 , abs( \l_@@_ang_to_tl ) + 0.4 ) ) }
       }
     \tc_draw_begin:e
@@ -250,7 +250,7 @@
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_ang_through:nn #1#2
   {
-    \tc_draw_line:nn { segment } { #1 , 1 }
+    \tc_draw_line:nn { line } { #1 , 1 }
     \use:e { \exp_not:N \@@_ang_line:nn #2 }
     \@@_ang_value:nn {#2} { above~right }
   }

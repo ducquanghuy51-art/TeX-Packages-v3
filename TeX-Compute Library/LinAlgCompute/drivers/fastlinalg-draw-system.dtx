@@ -159,8 +159,56 @@
           }
           { \exp_not:V \l_@@_ds_tl }
       }
-    \@@_fr_point:nnnV { point } { \l_@@_ds_x_tl } { \l_@@_ds_y_tl }
-      \l_@@_fr_text_tl
+    \@@_fr_point:nnnn { point } { \l_@@_ds_x_tl } { \l_@@_ds_y_tl } { }
+    \tl_if_empty:NF \l_@@_fr_text_tl { \@@_ds_name: }
+  }
+% The text stands on the side where the lines and the axes leave most room.
+\cs_new_protected:Npn \@@_ds_name:
+  {
+    \fp_set:Nn \l_@@_fr_last_fp { -inf }
+    \clist_map_inline:nn
+      {
+        1.0.west , -1.0.east , 0.1.south , 0.-1.north ,
+        1.1.south~west , -1.1.south~east , 1.-1.north~west , -1.-1.north~east
+      }
+      { \@@_ds_side:w ##1 \s_stop }
+    \tc_draw_label:neVV { label }
+      { \@@_fr_place:nn { \l_@@_ds_x_tl } { \l_@@_ds_y_tl } }
+      \l_@@_fr_tl \l_@@_fr_text_tl
+  }
+\cs_new_protected:Npn \@@_ds_side:w #1.#2.#3 \s_stop
+  {
+    \fp_set:Nn \l_@@_fr_now_fp { inf }
+    \seq_map_inline:Nn \l_@@_fr_lines_seq { \@@_ds_near:nnnnnn {#1} {#2} ##1 }
+    \@@_ds_near:nnnnnn {#1} {#2} { {1}{1} } { {0}{1} } { {0}{1} } { = }
+    \@@_ds_near:nnnnnn {#1} {#2} { {0}{1} } { {1}{1} } { {0}{1} } { = }
+    \fp_compare:nNnT \l_@@_fr_now_fp > { \l_@@_fr_last_fp + 0.01 }
+      {
+        \fp_set_eq:NN \l_@@_fr_last_fp \l_@@_fr_now_fp
+        \tl_set:Nn \l_@@_fr_tl { anchor=#3 }
+      }
+  }
+% How far a line stays away from the box of the text.
+\cs_new_protected:Npn \@@_ds_near:nnnnnn #1#2#3#4#5#6
+  {
+    \fp_set:Nn \l_@@_fr_a_fp
+      { \@@_fr_fp:n {#3} * ( \l_@@_fr_xb_fp - \l_@@_fr_xa_fp ) }
+    \fp_set:Nn \l_@@_fr_b_fp
+      { \@@_fr_fp:n {#4} * ( \l_@@_fr_yb_fp - \l_@@_fr_ya_fp ) }
+    \fp_set:Nn \l_@@_fr_c_fp
+      {
+        \@@_fr_fp:n {#5}
+        - \@@_fr_fp:n {#3} * \@@_fr_fp:n { \l_@@_ds_x_tl }
+        - \@@_fr_fp:n {#4} * \@@_fr_fp:n { \l_@@_ds_y_tl }
+      }
+    \fp_set:Nn \l_@@_fr_now_fp
+      {
+        min ( \l_@@_fr_now_fp , (
+          abs ( 0.13 * #1 * \l_@@_fr_a_fp + 0.07 * #2 * \l_@@_fr_b_fp
+            - \l_@@_fr_c_fp )
+          - 0.11 * abs ( \l_@@_fr_a_fp ) - 0.05 * abs ( \l_@@_fr_b_fp )
+        ) / sqrt ( \l_@@_fr_a_fp ^ 2 + \l_@@_fr_b_fp ^ 2 ) )
+      }
   }
 \cs_new:Npn \@@_ds_text:
   {
