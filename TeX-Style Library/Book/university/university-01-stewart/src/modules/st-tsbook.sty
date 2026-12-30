@@ -164,7 +164,13 @@
 \BookDeclareRenderer{recall}{\st@ts@openbar{}}{\st@ts@closebar}
 \BookDeclareRenderer{summary}
   {\BookWithValue{title}{\st@ts@summary}}
-  {\par\vspace{6pt}\noindent{\color{stGold}\rule{\linewidth}{1.2pt}}\par\vspace{2pt}}
+  {\par\st@ts@endrule}
+% Nét kết là khoảng trắng có hình (\leaders): chữ hết đúng cuối trang thì nét bị bỏ, không rơi sang trang sau.
+\newcommand{\st@ts@endrule}{%
+  \vskip\dimexpr 4.8pt+\baselineskip-\ifdim\prevdepth<\z@\z@\else\prevdepth\fi\relax
+  \vskip\parskip
+  \leaders\hbox to\linewidth{\color{stGold}\vrule\@width\linewidth\@height1.2pt\@depth\z@}\vskip1.2pt\relax
+  \prevdepth\z@\vspace{2pt}}
 \newcommand{\st@ts@summary}[1]{%
   \st@do@section{\BookText{stewart.review}}{\ifblank{#1}{\BookName}{#1}}\st@bodyfont}
 

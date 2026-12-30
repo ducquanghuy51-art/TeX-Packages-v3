@@ -333,7 +333,9 @@
   \par\ifigc@ts@col\global\igc@ts@colfalse\else\columnbreak\fi
   {\noindent\color{igcCOL01}\igc@TYPSUMH#2\par}\nobreak
   \begin{itemize}#3\end{itemize}}
-\BookDeclareRenderer{summary}{\igc@ts@wide{\BookTitleOrName}\global\igc@ts@coltrue\igc@TYPSUMB\ignorespaces}{\par\igc@ts@endwide}
+% đoạn ngắn không bị chẻ đôi sang hai cột
+\BookDeclareRenderer{summary}{\igc@ts@wide{\BookTitleOrName}\global\igc@ts@coltrue\igc@TYPSUMB
+  \clubpenalty\@M\widowpenalty\@M\ignorespaces}{\par\igc@ts@endwide}
 
 %% --- hình: chú thích đậm của gói; hình rộng chiếm cả cột lề ---
 \newcommand\igc@ts@caption{%
@@ -392,10 +394,11 @@
    \protected@xdef\igc@ts@exname{\igc@ts@numbered}%
    \global\igc@exheadtrue\global\igc@qfirsttrue
    \BookIfValueTF{title}{\igc@ts@leadline}{\BookIfValueTF{lead}{\igc@ts@leadline}{}}}
-  {\par\global\igc@exheadfalse}
+  {\par\global\igc@exheadfalse\global\igc@ts@leadfalse}
+\newif\ifigc@ts@lead % vừa in đầu đề hay lời dẫn: câu đầu tiên phải ở cùng trang
 \newcommand\igc@ts@leadline{%
   \igc@ts@before\noindent\igc@exheading
-  \BookIfValueTF{title}{{\bfseries\BookValue{title}}\BookIfValueTF{lead}{\enspace}{}}{}\BookValue{lead}\par\nobreak}
+  \BookIfValueTF{title}{{\bfseries\BookValue{title}}\BookIfValueTF{lead}{\enspace}{}}{}\BookValue{lead}\par\nobreak\global\igc@ts@leadtrue}
 
 %% --- đề thi: bảng trắng trên nền xanh của Examination practice, sang nhiều tờ được ---
 \let\igc@ts@latexitem\item
@@ -427,7 +430,9 @@
    \settowidth\igc@ts@qw{\igc@TYPQN\BookValue{number}\enspace}%
    \ifdim\igc@ts@qw<\igc@ts@qmin\relax\igc@ts@qw=\igc@ts@qmin\relax\fi
    \begin{list}{}{\leftmargin\igc@ts@qw\labelwidth\igc@ts@qw\labelsep\z@\topsep\z@\partopsep\z@\parsep\z@\itemsep\z@
-     \itemindent\z@\listparindent\z@\let\makelabel\@firstofone}\item[\igc@ts@qlabel]%
+     \itemindent\z@\listparindent\z@\let\makelabel\@firstofone}%
+   \ifigc@ts@lead\global\igc@ts@leadfalse\@beginparpenalty\@M\fi
+   \item[\igc@ts@qlabel]\@beginparpenalty-\@lowpenalty
    \BookIfValueTF{marks}{[\BookValue{marks}]\enspace}{}\BookIfValueTF{title}{{\bfseries\BookValue{title}.}\ }{}\ignorespaces}
   {\end{list}}
 \BookDeclareRenderer{parts}

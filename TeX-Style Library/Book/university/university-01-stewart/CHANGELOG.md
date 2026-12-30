@@ -3,6 +3,7 @@
 Tất cả các thay đổi đáng chú ý của dự án được ghi nhận tại đây.
 
 ## [Unreleased]
+- `BookSummary` hết đúng cuối trang thì nét vàng kết thúc không rơi sang trang sau.
 - Mục lục dùng tên ngắn `short` của chương và mục, như đầu trang.
 - Câu hỏi mức vận dụng cao: bốn sao và chữ VDC nằm trên một dòng.
 - Chỉ biên dịch bằng `lualatex`; máy khác dừng ngay với một dòng báo lỗi của `tsengine`. Chép gói sang máy khác thì chép kèm `core/modules/tsengine.sty` và `tsoptions.sty`. Phần chữ chuyển sang TeX Gyre Termes và TeX Gyre Heros; công thức giữ phông cũ.
