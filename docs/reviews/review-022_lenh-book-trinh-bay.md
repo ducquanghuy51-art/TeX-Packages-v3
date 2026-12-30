@@ -1,6 +1,6 @@
 # Review 022: lỗi thấy khi soi 60 ví dụ của 27 lệnh `Book*` ở 14 kiểu
 
-Lỗi có sẵn trong gói. Chủ dự án đã đồng ý sửa cả chín; hình sau khi sửa chờ duyệt.
+Lỗi có sẵn trong gói. Đã sửa cả chín, chủ dự án đã duyệt hình.
 
 ## Sai hoặc không nhất quán nội dung
 
