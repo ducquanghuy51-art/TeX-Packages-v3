@@ -198,14 +198,50 @@
       { \@@_family_text:nnnnn ##1 }
     \@@_put_texts:nNn {#1} \l_@@_text_seq {#2}
   }
+% Two families with opposite bases and the same step are one: |+-pi/3|.
 \cs_new_protected:Npn \@@_put_general:
   {
-    \seq_set_map_e:NNn \l_@@_text_seq \l_@@_fam_seq
-      { \l_@@_var_tl \c_space_tl = ~ \@@_family_text:nnnnn ##1 }
+    \seq_clear:N \l_@@_text_seq
+    \seq_clear:N \l_@@_same_seq
+    \seq_map_inline:Nn \l_@@_fam_seq
+      {
+        \seq_if_in:NnF \l_@@_same_seq {##1} { \@@_general:nnnnn ##1 }
+      }
     \tc_object_put:ne { general }
       {
         \seq_if_empty:NTF \l_@@_fam_seq { none }
           { \seq_use:Nn \l_@@_text_seq { ~ or ~ } }
+      }
+  }
+\cs_new_protected:Npn \@@_general:nnnnn #1#2#3#4#5
+  {
+    \bool_set_false:N \l_@@_kn_bool
+    \fp_compare:nNnT {#3} > { 1e-9 }
+      {
+        \seq_map_inline:Nn \l_@@_fam_seq
+          { \@@_opposite:nnnnnnn {#3} {#4} ##1 }
+      }
+    \tl_set:Ne \l_@@_base_tl { \@@_value:n {#1} }
+    \bool_if:NT \l_@@_kn_bool
+      {
+        \tl_if_in:NnT \l_@@_base_tl { ~ }
+          { \tl_set:Ne \l_@@_base_tl { ( \l_@@_base_tl ) } }
+        \tl_put_left:Nn \l_@@_base_tl { + - }
+      }
+    \seq_put_right:Ne \l_@@_text_seq
+      {
+        \l_@@_var_tl \c_space_tl = ~
+        \bool_if:NTF \l_@@_kn_bool
+          { \l_@@_base_tl \c_space_tl + ~ k * \@@_value:n {#2} }
+          { \@@_family_text:nnnnn {#1} {#2} {#3} {#4} {#5} }
+      }
+  }
+\cs_new_protected:Npn \@@_opposite:nnnnnnn #1#2#3#4#5#6#7
+  {
+    \fp_compare:nNnT { abs( #5 + #1 ) + abs( #6 - #2 ) } < { 1e-9 }
+      {
+        \bool_set_true:N \l_@@_kn_bool
+        \seq_put_right:Nn \l_@@_same_seq { {#3} {#4} {#5} {#6} {#7} }
       }
   }
 %    \end{macrocode}

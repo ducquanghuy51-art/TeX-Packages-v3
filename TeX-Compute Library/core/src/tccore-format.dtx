@@ -44,7 +44,7 @@
       { \tl_set:Nn #2 {#1} \@@_command_apply_decimals:N #2 }
       {
         \@@_command_fmt_plist:nNTF {#1} #2 { }
-          { \@@_command_format_text:nN {#1} #2 }
+          { \@@_command_format_text:nN {#1} #2 \@@_command_translate:N #2 }
       }
   }
 \cs_generate_variant:Nn \@@_command_format_value:nN { e , V }
@@ -151,6 +151,40 @@
   { #1 \str_if_eq:nnF {#2} { 1 } { / #2 } }
 \cs_new:Npn \@@_command_value:n #1
   { \exp_args:Ne \@@_command_plain:n { \tc_store_value:n {#1} } }
+% In Vietnamese the answers |true|, |yes|, |false| and |no| are printed as
+% words, if the font has the letter \cs{dj}. |Val| and \cs{TCIf} keep them.
+\tl_const:Nn \c_@@_command_right_tl { \dj \' { u } ng }
+\tl_const:Nn \c_@@_command_wrong_tl { sai }
+\regex_const:Nn \c_@@_command_answer_regex
+  {
+    (?: \c{mbox|textrm} \cB. | \: \s* | \c{colon} \s* )
+    (?: true | yes | false | no ) \b
+  }
+\regex_const:Nn \c_@@_command_right_regex
+  {
+    (?: \c{mbox|textrm} \cB. (?: true | yes ) \cE. )
+    | (?: ( \: | \c{colon} ) \s* (?: true | yes ) \b )
+  }
+\regex_const:Nn \c_@@_command_wrong_regex
+  {
+    (?: \c{mbox|textrm} \cB. (?: false | no ) \cE. )
+    | (?: ( \: | \c{colon} ) \s* (?: false | no ) \b )
+  }
+\cs_new_protected:Npn \@@_command_translate:N #1
+  {
+    \bool_lazy_and:nnT
+      { ! \str_if_eq_p:Vn \l_tc_locale_tl { en } }
+      { \cs_if_exist_p:c { \use:c { f@encoding } \token_to_str:N \dj } }
+      {
+        \regex_match:NVT \c_@@_command_answer_regex #1
+          {
+            \regex_replace_all:NnN \c_@@_command_right_regex
+              { \1 \c{mbox} \cB\{ \u{c_@@_command_right_tl} \cE\} } #1
+            \regex_replace_all:NnN \c_@@_command_wrong_regex
+              { \1 \c{mbox} \cB\{ \u{c_@@_command_wrong_tl} \cE\} } #1
+          }
+      }
+  }
 \cs_new_protected:Npn \@@_command_format_text:nN #1#2
   {
     \regex_match:nnTF

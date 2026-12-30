@@ -435,16 +435,41 @@
         \exp_not:N \right \str_item:nn {#1} { -1 }
       }
   }
-% In Vietnamese a family is written as in |pi/6 + k2pi|, with the step last.
+% In Vietnamese a family is written as in |pi/6 + k2pi|, with the step last,
+% and so are two families with one sign |+-|.
 \regex_const:Nn \c_@@_math_family_regex
   { \A (?: (.*) \s \+ \s )? k \* ([^\+\-A-Za-oq-z]* (?: pi [^\+\-a-z]* )?) \Z }
 \cs_new_protected:Npn \@@_math_tree:n #1
   {
-    \str_if_eq:VnTF \l_tc_locale_tl { en } { \@@_math_one:n {#1} }
+    \str_if_eq:eeTF { \str_range:nnn {#1} { 1 } { 2 } } { + - }
+      { \exp_args:Ne \@@_math_both:n { \str_range:nnn {#1} { 3 } { -1 } } }
+      { \@@_math_single:n {#1} }
+  }
+% Two families with opposite bases: |+-pi/3 + k*2*pi|.
+\cs_new_protected:Npn \@@_math_both:n #1
+  {
+    \@@_math_put:n { \pm }
+    \regex_extract_once:nnNTF { \A \( (.*) \) \s \+ \s ( k \* .* ) \Z }
+      {#1} \l_@@_math_match_seq
       {
-        \regex_extract_once:NnNTF \c_@@_math_family_regex {#1}
-          \l_@@_math_match_seq { \@@_math_family: } { \@@_math_one:n {#1} }
+        \@@_math_put:n { \left ( }
+        \exp_args:Ne \@@_math_one:n
+          { \seq_item:Nn \l_@@_math_match_seq { 2 } }
+        \@@_math_put:n { \right ) + }
+        \exp_args:Ne \@@_math_step:n
+          { \seq_item:Nn \l_@@_math_match_seq { 3 } }
       }
+      { \@@_math_step:n {#1} }
+  }
+\cs_new_protected:Npn \@@_math_step:n #1
+  {
+    \regex_extract_once:NnNTF \c_@@_math_family_regex {#1}
+      \l_@@_math_match_seq { \@@_math_family: } { \@@_math_one:n {#1} }
+  }
+\cs_new_protected:Npn \@@_math_single:n #1
+  {
+    \str_if_eq:VnTF \l_tc_locale_tl { en } { \@@_math_one:n {#1} }
+      { \@@_math_step:n {#1} }
   }
 \cs_new_protected:Npn \@@_math_family:
   {

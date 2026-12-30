@@ -47,7 +47,7 @@ EDGE = [
 ]
 EXAMPLES = [
     ({"eq": "sin(x) = 1/2"}, {"status": "solvable", "count": "2", "roots": "0.523598775598, 2.617993877991"}),
-    ({"eq": "cos(x) = 1/2", "unit": "deg"}, {"roots": "60, 300", "general": "x = 60 + k*360 or x = -60 + k*360"}),
+    ({"eq": "cos(x) = 1/2", "unit": "deg"}, {"roots": "60, 300", "general": "x = +-60 + k*360"}),
     ({"eq": "sin(2x) = 0", "exclude": "sin(x) = 0"}, {"count": "2", "status": "solvable"}),
     ({"eq": "sin(x) = 2"}, {"status": "none", "families": "empty", "count": "0"}),
 ]

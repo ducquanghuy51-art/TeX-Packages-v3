@@ -244,7 +244,10 @@ def families(fam):
 
 
 def general(fam, var):
-    return " or ".join(f"{var} = {family(b, s)}" for b, s, _ in fam) or "none"
+    """Hai họ có gốc đối nhau, cùng bước thì viết chung một dấu +-."""
+    def twin(b, s):
+        return abs(b) > 1e-9 and any(abs(c + b) < 1e-9 and abs(u - s) < 1e-9 for c, u, _ in fam)
+    return " or ".join(f"{var} = {'+-' if twin(b, s) else ''}{family(b, s)}" for b, s, _ in fam if b > 0 or not twin(b, s)) or "none"
 
 
 class Interval:
