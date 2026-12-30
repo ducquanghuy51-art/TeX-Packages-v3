@@ -17,7 +17,8 @@ LOANS = ("loan", "loan-by-payment")
 
 def setup(cid, inputs):
     """Các phương án p1, p2, … là đối tượng Finance dựng lại trước mỗi ca."""
-    return [f"\\SeqSolveFinance{{id = p{k}, {p}}}" for k, p in enumerate(inputs["plans"], 1)]
+    lines = [f"\\SeqSolveFinance{{id = p{k}, {p}}}" for k, p in enumerate(inputs["plans"], 1)]
+    return [line.replace("%", r"\%") for line in lines]
 
 
 def keys(inputs):
