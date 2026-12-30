@@ -323,6 +323,8 @@ def solve(n=None, start="1", var="n", where=None, epsilon=None, sequence=None, o
             out["fixed-point"] = text(value)
     elif q.expr:
         out["limit-form"] = form(q.expr, q.var)
+        if len(a) > 2 and len(set(a)) == 1 and isinstance(a[0], Fr):
+            out["limit-form"] = "constant"   # rút gọn thành một số, như (1^n + 5^n)/(1^n + 5^n)
         status, value = lim(q.expr, q.var)
     out["limit-status"], out["converges"] = status, NO if status == "unknown" else text(status == "finite")
     out["limit"] = NO if value is None else text(value)
@@ -336,7 +338,7 @@ def solve(n=None, start="1", var="n", where=None, epsilon=None, sequence=None, o
     if epsilon is not None:
         bad(num(epsilon) <= 0)
         for j, u in enumerate(reach(q, MOST, len(a)) if status == "finite" else []):
-            if abs(float(u) - value) < float(num(epsilon)):
+            if abs(float(u) - value) < float(num(epsilon)) - 1e-10:   # đúng bằng epsilon thì chưa đạt
                 out["epsilon-index"] = str(s + j)
                 break
     return out

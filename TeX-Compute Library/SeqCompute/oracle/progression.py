@@ -177,6 +177,7 @@ def check(kind, n, terms, param, out):
     if kind == "gp":
         found = [m for m in found if all(abs(g(m)) > 1e-9 for g in f)]
     notes = [f"{param} = {text(m)}: [{row(g(m) for g in f)}]" for m in found]
+    out["terms"] = terms   # các số hạng giữ nguyên tham số
     return out | {"param-values": row(found) or NO, "solutions": str(len(found)), "steps": ", ".join(notes) or NO}
 
 

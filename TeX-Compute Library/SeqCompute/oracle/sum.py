@@ -12,6 +12,7 @@ OBJECT = "Sum"
 COMMAND = "SeqSolveSum"
 FIELDS = ["total", "partials", "closed-form", "found-index", "infinite-sum", "sum-kind"]
 MOST = 1000
+BATCH = 10   # mỗi ca cộng phân số lớn, chia nhỏ để không quá giờ
 
 
 def exact(vals):

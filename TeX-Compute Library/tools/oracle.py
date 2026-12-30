@@ -12,6 +12,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from fractions import Fraction
 from pathlib import Path
 
@@ -234,6 +235,7 @@ def _split_top(text, mark):
 def _worth(text):
     """Giá trị của một biểu thức tại vài chỗ, hoặc None."""
     try:
+        text = re.sub(r"(?<![\w.])(\d+(?:\.\d+)?)(?=[A-Za-z(])(?!e[-+]?\d)", r"\1*", text)   # 2n là 2*n
         code = compile(text.replace("^", "**"), "", "eval")
         found = [eval(code, dict(_MATH), _AT | {"x": x, "y": 1.7 - x, "m": x + 2.1}) for x in (0.37, 1.61)]
     except Exception:
@@ -336,8 +338,9 @@ def check_object(root, manifest, oracle_path, count=COUNT, seed=SEED):
 
     errors = []
     for engine in engines:
-        for start in range(0, len(all_cases), BATCH_SIZE):
-            chunk = all_cases[start : start + BATCH_SIZE]
+        size = getattr(mod, "BATCH", BATCH_SIZE)
+        for start in range(0, len(all_cases), size):
+            chunk = all_cases[start : start + size]
             expectations = []
             lines = []
             for offset, ca in enumerate(chunk):
@@ -368,9 +371,12 @@ def check_object(root, manifest, oracle_path, count=COUNT, seed=SEED):
                     )
                     lines.append(r"\ExplSyntaxOff")
             try:
+                began = time.monotonic()
                 found = compare_batch({"preamble": preamble, "body": "\n".join(lines) + "\n"}, env, engine=engine)
+                print(f"    {obj} ({engine}) ca {start}–{start + len(chunk) - 1}: {time.monotonic() - began:.0f} s", flush=True)
             except subprocess.TimeoutExpired:
-                return [f"[G1] {root.name}/{obj} ({engine}) batch@{start}: TIMEOUT after 120s"]
+                errors.append(f"[G1] {root.name}/{obj} ({engine}) batch@{start}: TIMEOUT after 120s")
+                continue
             except RuntimeError:
                 warn_preamble = f"\\usepackage{{{name}}}\n\\{prefix}Setup{{on-error = warning}}\n"
                 try:
