@@ -254,7 +254,7 @@ def derived(base, op, second, by):
             spec = iu.spec_from_file_location("o_sum", Path(__file__).with_name("sum.py"))
             mod = iu.module_from_spec(spec)
             spec.loader.exec_module(mod)
-            shape = mod.shape(function(e, (var,)), s)[1]
+            shape = mod.kind_of(function(e, (var,)), s)[1]
             shape = shape and shape.replace("n", var)
     else:
         odd = op == "odd-terms"
