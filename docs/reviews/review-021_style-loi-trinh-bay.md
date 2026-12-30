@@ -1,6 +1,6 @@
 # Review 021: lỗi trình bày cũ của các gói style
 
-Thấy khi soi 300 hình của trang lệnh riêng (13 kiểu, chưa kể Stewart). Đây là lỗi có sẵn trong gói. Chủ dự án đã giao sửa cả 12; **mã đã sửa, chờ duyệt hình** rồi mới thay ảnh chuẩn.
+Thấy khi soi 300 hình của trang lệnh riêng (13 kiểu, chưa kể Stewart). Đây là lỗi có sẵn trong gói. Chủ dự án đã giao sửa cả 12; **đã sửa xong, đã duyệt hình** và thay ảnh chuẩn.
 
 ## Sai hoặc gây hiểu nhầm nội dung
 
