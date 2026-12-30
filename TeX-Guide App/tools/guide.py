@@ -107,13 +107,17 @@ def command_build(args):
     shutil.copytree(ai_guide.OUT, out / "huong-dan-ai")
     if compute:
         render.pack_library(compute, out / "tai-ve" / "tex-compute.zip")
+        for style, (root, _) in found.items():
+            render.pack_style(root, compute, out / "tai-ve" / f"{style}.zip")
     for style, (root, _) in found.items():
         render.pdf_pages(root / "examples" / "unified-demo.pdf", images / "cover", style, render.COVER_DPI, last=1)
     with ThreadPoolExecutor(render.JOBS) as pool:
         jobs = {} if args.draft else {n: pool.submit(render.compile_examples, p, compute, work / n, images / n) for n, p in data["compute"].items()}
         trials = [pool.submit(render.lualatex, label, text, compute, work / "ai", stem) for label, text, stem in ai_guide.trials()] if compute else []
+        books = [pool.submit(render.compile_download, s, out / "tai-ve" / f"{s}.zip", ai_guide.style_trials(s), work / "tai-ve", Path(args.logs) / "huong-dan-ai" if args.logs else None)
+                 for s in found] if compute else []
         results_of = {n: job.result() for n, job in jobs.items()}
-    if wrong := [str(e) for job in trials if (e := job.exception())]:
+    if wrong := [str(e) for job in [*trials, *books] if (e := job.exception())]:
         raise sources.Problem("\n".join(wrong))
     if args.logs and trials:   # PDF các tài liệu thử, để người xem lại từng dòng mẫu
         Path(args.logs).mkdir(parents=True, exist_ok=True)

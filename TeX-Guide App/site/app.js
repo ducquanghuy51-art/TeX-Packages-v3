@@ -180,6 +180,7 @@ async function stylePage(id, tab = "trang-mau", name = "") {
   if (tab === "lenh-rieng" && name && !s.own?.some((x) => x.id === name)) return missing();
   const now = views[tab] ? tab : "trang-mau";
   return `<h1>${esc(s.meaning)}</h1><p class="lead"><code>style=${id}</code>, biên dịch bằng LuaLaTeX. Bảng màu: ${s.themes.map(esc).join(", ")}.</p>
+<p>Nhờ AI soạn: đưa cho nó <a href="huong-dan-ai/${id}.md" download>tệp hướng dẫn ${id}.md</a> kèm nội dung. Để biên dịch, tải <a href="tai-ve/${id}.zip" download>bộ tệp của kiểu sách</a>.</p>
 <nav class="tabs" aria-label="Nội dung">${tabs.map(([k, label]) => `<a href="${href("kieu-sach", id, k)}"${k === now ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>${views[now]()}`;
 }
 

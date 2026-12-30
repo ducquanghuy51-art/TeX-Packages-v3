@@ -11,7 +11,7 @@ Tài liệu và công cụ quanh hai thư viện:
 
 | Đường dẫn | Vai trò |
 | :--- | :--- |
-| [`HUONG-DAN-AI/`](HUONG-DAN-AI/README.md) | Mỗi gói tính toán một tệp ngắn, tự đủ: đưa cho AI kèm đề bài là viết được mã |
+| [`HUONG-DAN-AI/`](HUONG-DAN-AI/README.md) | Mỗi gói tính toán, mỗi kiểu sách một tệp ngắn, tự đủ: đưa cho AI kèm đề bài là viết được mã |
 | [`docs/standards/`](docs/standards/README.md) | Chuẩn thiết kế của gói tính toán và kiểu sách: đọc trước khi sửa mã |
 | `docs/plans/` | Kế hoạch đang làm; bản hiện hành của phần style là `plan-016_clean-standard.md` |
 | `docs/reviews/` | Báo cáo tình trạng |

@@ -1,7 +1,9 @@
 """Kiểm phần đọc nguồn và ghép dữ liệu; không cần TeX."""
 import re
 import sys
+import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -239,6 +241,31 @@ class ShortGuides(unittest.TestCase):
         groups[0][2].append((lost[0] + ", radius=2", ""))
         with self.assertRaisesRegex(sources.Problem, "không khớp kiểu nhập"):
             ai_guide.check_recipes("fastgeo", objects, blocks)
+
+    def test_every_style_file_names_each_command_and_key(self):
+        book = sources.book_commands()
+        for style, (root, manifest) in sources.styles().items():
+            text = ai_guide.style_files()[f"{style}.md"] if style.startswith("school-13") else (ai_guide.OUT / f"{style}.md").read_text(encoding="utf-8")
+            shared, own = text.split("## 5. Lệnh chung")[1].split("## 6. Lệnh riêng")
+            for item in book:
+                self.assertIn(item["command"], shared)
+                for k in item["keys"]:
+                    self.assertIn(f"`{k['key']}`", shared, f"{style} {item['command']}")
+            for item in sources.own_commands(style, root, manifest):
+                for row in item["names"]:
+                    self.assertIn(row["sign"], own)
+                    for k in row["keys"]:
+                        self.assertRegex(own, rf"`{k['key']}=?`", f"{style} {row['name']}")
+
+    def test_download_of_a_style_is_flat_and_complete(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for style, (root, _) in sources.styles().items():
+                path = Path(folder) / f"{style}.zip"
+                render.pack_style(root, Path(folder) / "trong", path)
+                names = zipfile.ZipFile(path).namelist()
+                self.assertIn("tsbook.cls", names)
+                self.assertIn(f"tsstyle-{style}.def", names)
+                self.assertFalse([n for n in names if "/" in n])
 
     def test_files_in_the_repository_are_current(self):
         self.assertEqual(ai_guide.stale(), [])

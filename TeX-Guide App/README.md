@@ -59,6 +59,8 @@ Demo có hai loại. Dùng kiểu sách thì viết `\documentclass[style=none,m
 
 Mỗi gói tính toán có một tệp hướng dẫn ngắn trong [`HUONG-DAN-AI/`](../HUONG-DAN-AI/README.md) cho AI và người mới. Tệp do `tools/ai_guide.py` sinh từ `package.toml`, `keys.toml`, ví dụ của web và `content/ai/`; khai báo đổi thì chạy lại lệnh đó. `content/ai/<gói>.txt` ghi mỗi kiểu nhập ít nhất một dòng mẫu, thiếu là phép kiểm báo lỗi, và CI biên dịch từng dòng.
 
+Mỗi kiểu sách cũng có một tệp: phần chung ở `content/ai/sach.md`, hai tài liệu mẫu ở `content/ai/mau/`, lệnh chung lấy từ `contract.toml`, lệnh riêng từ `content/book/styles/`. CI đóng gói từng kiểu thành `tai-ve/<kiểu>.zip`, rồi biên dịch hai mẫu ngay trong thư mục giải nén, không đặt đường dẫn nào.
+
 Danh sách hàm, bảng khóa, hợp đồng `Book*` và bản đồ mã nguồn ở phần Nhà phát triển do `tools/reference.py` đọc thẳng từ mã, không phải viết tay.
 
 Trong bài viết, `<src path="..." find="...">` tạo liên kết tới đúng dòng mã, `<code-from path from to>` chép đoạn mã nguyên văn, `<example ref="gói/ĐốiTượng">` nhúng ví dụ. Đường dẫn hay dòng không còn thì phép kiểm báo lỗi.

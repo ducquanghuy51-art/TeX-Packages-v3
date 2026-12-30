@@ -111,6 +111,41 @@ def pack_library(compute, path):
             pack.write(file, file.name)
 
 
+def pack_style(root, compute, path):
+    """Đóng gói một kiểu sách, lõi tsbook và các gói tính toán, đặt phẳng trong một thư mục. Hai tệp khác nhau trùng tên là lỗi."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    kept = {}
+    for base, kinds in ((root / "src", None), (conform.build.CORE, (".cls", ".sty", ".def")), (compute, (".sty", ".tex", ".lua"))):
+        for file in sorted(p for p in base.rglob("*") if p.is_file() and p.name != ".gitkeep" and p.suffix != ".py" and p.suffix != ".md"):
+            if kinds and file.suffix not in kinds:
+                continue
+            if file.name in kept and kept[file.name].read_bytes() != file.read_bytes():
+                raise sources.Problem(f"{path.name}: hai tệp cùng tên {file.name}")
+            kept[file.name] = file
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as pack:
+        for name, file in kept.items():
+            pack.write(file, name)
+
+
+def compile_download(style, archive, trials, work, logs):
+    """Giải nén tệp tải về rồi biên dịch hai tài liệu mẫu ngay cạnh, đúng như người dùng làm: chạy hai lần, không đặt đường dẫn nào."""
+    folder = work / style
+    with zipfile.ZipFile(archive) as pack:
+        pack.extractall(folder)
+    env = {k: v for k, v in os.environ.items() if k not in ("TEXINPUTS", "LUAINPUTS")} | {"max_print_line": "1000", "SOURCE_DATE_EPOCH": "1767225600"}
+    for label, text, stem in trials:
+        (folder / f"{stem}.tex").write_text(text, encoding="utf-8")
+        for _ in range(2):
+            subprocess.run(["lualatex", "-interaction=nonstopmode", "-file-line-error", f"{stem}.tex"], cwd=folder, env=env, capture_output=True, timeout=900)
+        log = (folder / f"{stem}.log").read_text(encoding="utf-8", errors="replace")
+        errors = re.findall(r"^(?:!|\S+\.\w+:\d+:) .+(?:\n.+){0,2}", log, re.M) + re.findall(r"^Missing character: .+|^LaTeX Warning: There were undefined references.*", log, re.M)
+        if errors or not (folder / f"{stem}.pdf").is_file():
+            raise sources.Problem(f"{label}:\n" + "\n".join(errors[:8] or [log[-1500:]]))
+        if logs:
+            logs.mkdir(parents=True, exist_ok=True)
+            shutil.copy(folder / f"{stem}.pdf", logs / f"{style}-{stem}.pdf")
+
+
 def compile_examples(data, compute, work, images):
     """Biên dịch ví dụ của một gói, ghi SVG vào images. Trả {ví dụ: {values, images}}."""
     text, pages = example_document(data, sources.compute_themes())
