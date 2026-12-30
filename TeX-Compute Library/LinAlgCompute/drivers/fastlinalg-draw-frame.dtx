@@ -246,9 +246,23 @@
               }
           }
         \@@_fr_clear:
+        \str_if_eq:VnT \l_@@_fr_outside_tl { band } { \@@_fr_past: }
         \@@_fr_avoid:
         \tc_draw_label:neVV { label } { \@@_fr_along:n \l_@@_fr_t_fp }
           \l_@@_fr_tl \l_@@_fr_text_tl
+      }
+  }
+% With strokes along the borders the name stands past the right end.
+\cs_new_protected:Npn \@@_fr_past:
+  {
+    \fp_compare:nNnF { abs ( \l_@@_fr_a_fp * \l_@@_fr_b_fp ) } < { 0.000001 }
+      {
+        \fp_set:Nn \l_@@_fr_t_fp
+          {
+            \fp_compare:nNnTF \l_@@_fr_b_fp > { 0 }
+              { \l_@@_fr_ta_fp } { \l_@@_fr_tb_fp }
+          }
+        \tl_set:Nn \l_@@_fr_tl { anchor=west }
       }
   }
 \cs_new_protected:Npn \@@_fr_clear:

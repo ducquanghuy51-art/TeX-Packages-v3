@@ -207,15 +207,32 @@
     \@@_view_text:ene
       {
         ( \fp_eval:n
-            { \clist_item:nn {#2} { 1 } + 0.17 * #5 * cosd( ( #3 + #4 ) / 2 ) }
+            { \clist_item:nn {#2} { 1 }
+              + \@@_tdraw_far:n { #4 - (#3) } * #5 * cosd( ( #3 + #4 ) / 2 ) }
               ,
           \fp_eval:n
-            { \clist_item:nn {#2} { 2 } + 0.17 * #5 * sind( ( #3 + #4 )
-              / 2 ) } )
+            { \clist_item:nn {#2} { 2 }
+              + \@@_tdraw_far:n { #4 - (#3) } * #5 * sind( ( #3 + #4 ) / 2 ) } )
       }
       { anchor=center } { $ \exp_not:V \l_@@_view_x_tl $ }
   }
 \cs_generate_variant:Nn \@@_tdraw_angle:nnnnN { neee }
+%    \end{macrocode}
+%
+% The text is farther from a sharp corner, where the sides leave less room.
+%    \begin{macrocode}
+\cs_new:Npn \@@_tdraw_far:n #1
+  {
+    \fp_compare:nNnTF {#1} < { 75 }
+      {
+        \fp_eval:n
+          {
+            min( 0.4 , max( 0.17 , ( 0.085 * tand(#1) + 0.04 )
+              / ( tand(#1) - tand( (#1) / 2 ) ) / cosd( (#1) / 2 ) ) )
+          }
+      }
+      { 0.17 }
+  }
 %    \end{macrocode}
 %
 % The altitudes from the three corners to the lines of the sides.

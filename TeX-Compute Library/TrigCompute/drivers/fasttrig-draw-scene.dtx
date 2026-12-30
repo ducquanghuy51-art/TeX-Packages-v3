@@ -137,9 +137,9 @@
             \@@_sc_length:nN { \l_@@_view_y_tl } \l_@@_view_x_tl
             \fp_compare:nNnT \l_@@_view_y_tl > { 0 }
               {
-                \@@_view_text:ene
+                \@@_view_text:eee
                   { ( \l_@@_gr_tl , \fp_eval:n { \l_@@_view_y_tl / 2 } ) }
-                  { right } { $ \exp_not:V \l_@@_view_x_tl $ }
+                  { \@@_sc_side: } { $ \exp_not:V \l_@@_view_x_tl $ }
               }
             \@@_sc_radius:
           }
@@ -147,15 +147,30 @@
     \@@_view_point:eee { ( \l_@@_gr_tl , \l_@@_view_y_tl ) }
       { \@@_view_side:n { \l_@@_gr_u_fp * pi / 180 } } { $P$ }
   }
+%    \end{macrocode}
+%
+% The height stands inside the wheel, unless the cabin is over the legs.
+%    \begin{macrocode}
+\cs_new:Npn \@@_sc_side:
+  {
+    \fp_compare:nNnTF { \l_@@_gr_tl } > { 0.5 * \l_@@_sc_r_tl }
+      { left } { right }
+  }
 \cs_new_protected:Npn \@@_sc_radius:
   {
     \@@_sc_length:nN { \l_@@_sc_r_tl } \l_@@_view_x_tl
-    \@@_view_text:ene
+    \@@_view_text:eee
       {
         ( \fp_eval:n { \l_@@_gr_tl / 2 } ,
           \fp_eval:n { ( \l_@@_view_y_tl + \l_@@_sc_h_tl ) / 2 } )
       }
-      { left } { $ R = \exp_not:V \l_@@_view_x_tl $ }
+      {
+        above ~
+        \fp_compare:nNnTF
+          { \l_@@_gr_tl * ( \l_@@_view_y_tl - \l_@@_sc_h_tl ) } > { 0 }
+          { left } { right }
+      }
+      { $ R = \exp_not:V \l_@@_view_x_tl $ }
   }
 %    \end{macrocode}
 %
