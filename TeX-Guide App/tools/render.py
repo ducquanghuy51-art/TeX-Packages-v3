@@ -310,15 +310,23 @@ def compile_own(pages, book, chosen, compute, work, images, logs):
     opening = [x for x in book if x["id"] in ("chapter", "section")]   # để có số chương và các trang trống
 
     def one(style):
-        examples = [{**x, "id": x["key"], "command": f"{x['key']} ({x['title']})"} for item in pages[style]["own"] for x in item["examples"]]
+        examples = [{**x, "id": x["key"], "command": f"{x['key']} ({x['title']})"} for item in pages[style]["own"] for x in item["examples"] if not x.get("still")]
         examples.sort(key=is_whole)   # lệnh tự mở trang để sau cùng, khỏi đổi số chương của các ví dụ khác
         found = compile_commands(style, "lenh-rieng", book_document(opening + examples), "teacher", examples, chosen, compute, work, images, logs)
         for item in pages[style]["own"]:
             for x in item["examples"]:
-                x["image"] = found[x["key"]]
+                if not x.get("still"):
+                    x["image"] = found[x["key"]]
 
+    problems = []
     with ThreadPoolExecutor(JOBS) as pool:
-        list(pool.map(one, [s for s, page in pages.items() if page["own"]]))
+        for job in [pool.submit(one, s) for s, page in pages.items() if page["own"]]:   # chạy hết rồi mới báo, để một lượt thấy mọi lỗi
+            try:
+                job.result()
+            except sources.Problem as error:
+                problems.append(str(error))
+    if problems:
+        raise sources.Problem("\n".join(problems))
 
 
 def compile_book(commands, chosen, compute, work, images, logs):

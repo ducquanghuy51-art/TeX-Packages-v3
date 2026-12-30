@@ -49,7 +49,7 @@ Lệnh riêng của một kiểu sách viết ở `content/book/styles/<kiểu>.
 %- = tên_lệnh_khác            (chép các khóa của lệnh khác; thêm ` | khóa=giá trị` nếu mặc định khác)
 %- ~ khóa | lý do             (khóa có trong mã nhưng cố ý không ghi)
 %! stimmini: Tên ví dụ
-%* cả trang                   (chỉ khi lệnh tự mở trang: ảnh lấy cả trang)
+%* cả trang                   (chỉ khi lệnh tự mở trang: ảnh lấy cả trang; phần không dựng chung được thì ghi `%* chỉ mã | lý do`)
 mã TeX
 ```
 

@@ -60,7 +60,7 @@ Mẫu dùng đủ mọi tên dưới đây: [`examples/showcase.tex`](../example
 | `\cncsvisualpair{hình}{chữ}` | hình nhỏ cạnh chữ |
 | `\cncsmicrograph{TikZ}` | khung đồ thị 1,8 × 1,2 cm có trục |
 | `\cncscubiccurve{dấu a}{dấu Δ}` | dáng đồ thị bậc ba |
-| `\cncsquarticcurve{dấu a}{dấu b}` | dáng đồ thị trùng phương |
+| `\cncsquarticcurve{dấu a}{dấu ab}` | dáng đồ thị trùng phương |
 | `\cncsrationalcurve{dấu}` | dáng đồ thị bậc nhất trên bậc nhất: `+` đồng biến, `-` nghịch biến |
 | `\cncsquadlinearcurve{dấu a}{dấu Δ}` | dáng đồ thị bậc hai trên bậc nhất |
 

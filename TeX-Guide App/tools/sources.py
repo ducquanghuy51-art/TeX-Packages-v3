@@ -108,6 +108,8 @@ def parse_examples(text, name=""):
             current["note"] = m[1]
         elif line == "%* cả trang" and current is not None:   # lệnh tự mở trang: ảnh là cả trang
             current["whole"] = True
+        elif (m := re.match(r"%\* chỉ mã \| (.+)", line)) and current is not None:   # không dựng hình được, kèm lý do
+            current["still"] = m[1]
         elif line == "%=" and current is not None:
             part = "direct"
         elif current is not None:
@@ -344,30 +346,46 @@ def balanced(text, start):
 
 def signature(code, name, environment):
     """(số đối số bắt buộc, số đối số tùy chọn, có dấu * không) của một định nghĩa; không tìm thấy thì None."""
-    head = rf"\\(?:NewDocumentEnvironment|NewTColorBox)\s*\{{{name}\}}" if environment else rf"\\NewDocumentCommand\s*\{{?\s*\\{name}\s*\}}?"
+    head = rf"\\(?:NewDocumentEnvironment|NewTColorBox)\s*\{{\s*{name}\s*\}}" if environment else rf"\\NewDocumentCommand\s*\{{?\s*\\{name}\s*\}}?"
     if m := re.search(head + r"\s*\{", code):
         kinds, depth = "", 0
         for char in balanced(code, m.end()):   # bỏ giá trị mặc định trong ngoặc
             depth += (char == "{") - (char == "}")
             kinds += char if not depth and char != "}" else ""
         kinds = re.sub(r"[+!\s]", "", kinds)
-        return len(re.findall("[mb]", kinds)) - (kinds.endswith("b")), len(re.findall("[oO]", kinds)), "s" in kinds
-    head = rf"\\newenvironment\*?\{{{name}\}}" if environment else rf"\\(?:newcommand|DeclareRobustCommand)\*?\s*\{{?\\{name}(?![A-Za-z@])\}}?"
+        return len(re.findall("[mbg]", kinds)) - (kinds.endswith("b")), len(re.findall("[oO]", kinds)), "s" in kinds
+    head = rf"\\(?:newenvironment\*?|newtcolorbox)\{{{name}\}}" if environment else rf"\\(?:newcommand|providecommand|DeclareRobustCommand)\*?\s*\{{?\\{name}(?![A-Za-z@])\}}?"
+    if m := re.search(rf"\\newcommand\*?\{{?\\{name}\}}?\{{\\@ifstar\{{\\([\w@]+)((?:\{{\w*\}})*)\}}", code):   # dạng có sao gọi lệnh trong
+        return signature(code, m[1], False)[0] - m[2].count("{"), 0, True
     if m := re.search(head + r"(?:\[(\d)\](\[)?)?", code):
-        return int(m[1] or 0) - bool(m[2]), int(bool(m[2])), False
-    return (0, 0, False) if re.search(rf"\\newlist\{{{name}\}}", code) else None
+        found = int(m[1] or 0) - bool(m[2]), int(bool(m[2]))
+        if environment and (tail := re.search(r"\\([A-Za-z@]+)\}\s*\{", code[m.end():m.end() + 1500])):   # phần mở đầu gọi một lệnh đọc tiếp đối số
+            more = re.search(rf"\\newcommand\*?\{{?\\{tail[1]}\}}?\[(\d)\]\{{", code)
+            found = found[0] + int(more[1] if more else 0), found[1]
+        return *found, False
+    if m := re.search(rf"\\cs_\w+:Npn\s*\\{name}(?![A-Za-z@])((?:\s*#+\d)*)", code):
+        return len(re.findall(r"#+\d", m[1])), 0, False
+    if re.search(rf"\\DeclarePairedDelimiter\\{name}(?![A-Za-z@])", code):
+        return 1, 1, True
+    if re.search(rf"\\newtheorem\{{{name}\}}", code):
+        return 0, 1, False
+    return (0, 0, False) if re.search(rf"\\newlist\s*\{{\s*{name}\s*\}}|\\def\\{name}(?=\{{)", code) else None
 
 
 def key_families(code):
     """[tập khóa] mỗi họ khóa của \\pgfkeys (viết đủ đường dẫn hoặc qua .cd) và của \\keys_define:nn."""
-    found, kinds = {}, r"/\.(?:store in|code|is choice)"
-    for family, key in re.findall(r"/(\w+)/(\w+)" + kinds, code):
-        found.setdefault(family, set()).add(key)
-    for m in re.finditer(r"\\pgfkeys\{/([\w/]+)/\.cd,", code):
-        found.setdefault(m[1], set()).update(re.findall(r"(?:^|[,\s])([\w-]+)" + kinds, balanced(code, m.end())))
+    found, kinds = {}, r"/\.(?:store in|code|is choice|is if)"
+
+    def add(path, keys):
+        found.setdefault(path.strip("/").rsplit("/", 1)[-1], set()).update(keys)
+
+    for family, key in re.findall(r"/([\w-]+)/([\w-]+)" + kinds, code) + re.findall(r"\\define@key\{(\w+)\}\{(\w+)\}", code):
+        add(family, [key])
+    for m in re.finditer(r"\\pgf(?:keys\{/([\w/]+)(?:/\.cd|/\.is family,/[\w/]+|),|qkeys\{/([\w/]+)\}\{)", code):
+        add(m[1] or m[2], re.findall(r"(?:^|[,\s])([\w-]+)" + kinds, balanced(code, m.end())))
     for m in re.finditer(r"\\keys_define:nn\s*\{\s*([\w/ -]+?)\s*\}\s*\{", code):
-        found.setdefault(m[1], set()).update(re.findall(r"([\w-]+)\s*\.(?!value|initial|default|groups)\w+:", balanced(code, m.end())))
-    return list(found.values())
+        found.setdefault(m[1], set()).update(re.findall(r"(?<![\w/-])(?<!/ )([\w-]+)\s*\.(?!value|initial|default|groups)\w+:", balanced(code, m.end())))
+    return [keys - {"unknown"} for keys in found.values()]
 
 
 def own_commands(style, root, manifest):
@@ -376,9 +394,9 @@ def own_commands(style, root, manifest):
     if not path.is_file():
         return None
     rows, examples = own_rows(path.read_text(encoding="utf-8"), path.name)
-    code = "\n".join(p.read_text(encoding="utf-8") for p in sorted((root / "src").rglob("*.sty")))
+    code = "\n".join(p.read_text(encoding="utf-8") for p in sorted((root / "src").rglob("*")) if p.suffix in (".sty", ".tex", ".def"))
     table = json.loads((root / "docs" / "api-map.json").read_text(encoding="utf-8"))
-    public = {n for kind in ("commands", "environments") for n in table[kind] if n.startswith(manifest["prefix"])}
+    public = {n for kind in ("commands", "environments") for n in table[kind] if n.startswith(manifest["prefix"]) and n != "small"}   # \small của LaTeX trùng tiền tố sm
     names, problems, items = [r["name"] for r in rows], [], []
     if lost := public - set(names):
         problems.append(f"chưa giới thiệu {', '.join(sorted(lost))}")
@@ -407,7 +425,7 @@ def own_commands(style, root, manifest):
             problems.append(f"{name}: không đọc được định nghĩa để đối chiếu đối số")
         elif real and real != found:
             problems.append(f"{name}: ghi {found} đối số (bắt buộc, tùy chọn, dấu sao), trong mã là {real}")
-        if keys and not (family := next((f for f in families if keys <= f), None)):
+        if keys and not (family := min((f for f in families if keys <= f), key=len, default=None)):
             problems.append(f"{name}: khóa không có trong mã: {', '.join(sorted(keys))}")
         elif keys and (lost := family - {k["key"] for r in rows for k in r["keys"]} - set().union(*(r["skip"] for r in rows))):
             problems.append(f"{name}: chưa ghi khóa {', '.join(sorted(lost))}")
@@ -416,7 +434,7 @@ def own_commands(style, root, manifest):
                 continue
             wanted = [v for v in k["values"] if v != k["default"]] or [None]
             for v in wanted:
-                if not re.search(rf"[\[,\s]{k['key']}={re.escape(v) if v else ''}", shown):
+                if not re.search(rf"[\[{{,\s]{k['key']}{'' if k['kind'] == 'không cần giá trị' else '='}{re.escape(v) if v else ''}", shown):
                     problems.append(f"{name}: chưa có hình cho {k['key']}={v or '...'}")
         for a in row["args"]:
             problems += [f"{name}: chưa có hình cho {v}" for v in a["values"] if not {f"{{{v}}}", f"[{v}]"} & set(re.findall(r"\{[^{}]*\}|\[[^\[\]]*\]", shown)) and v != a["default"]]

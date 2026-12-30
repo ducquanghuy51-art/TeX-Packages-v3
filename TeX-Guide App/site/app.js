@@ -149,7 +149,7 @@ ${styles.map((s) => `<figure data-kind="${s.group}"><a href="${href("kieu-sach",
 }
 const shot = (folder, file, label, big) => `<figure><button type="button" data-zoom="img/${folder}/${file}" aria-label="Phóng to: ${esc(label)}"><img src="img/${folder}/${file}" alt="${esc(label)}"${big ? "" : ' loading="lazy"'}></button><figcaption>${esc(label)}</figcaption></figure>`;
 /* Lệnh riêng: trang tổng hợp có hình nhỏ, rồi mỗi lệnh một trang. */
-const ownImage = (x, lazy) => x.image ? `<img src="img/own/${x.image[0]}" width="${Math.round(x.image[1] * 0.8)}" height="${Math.round(x.image[2] * 0.8)}" alt="Kết quả: ${esc(x.title)}"${lazy ? ' loading="lazy"' : ""}>` : '<p class="none">Chưa có kết quả: bản này dựng không qua TeX.</p>';
+const ownImage = (x, lazy) => x.image ? `<img src="img/own/${x.image[0]}" width="${Math.round(x.image[1] * 0.8)}" height="${Math.round(x.image[2] * 0.8)}" alt="Kết quả: ${esc(x.title)}"${lazy ? ' loading="lazy"' : ""}>` : x.still ? `<p class="none">${esc(x.still)}</p>` : '<p class="none">Chưa có kết quả: bản này dựng không qua TeX.</p>';
 function ownList(s) {
   const count = s.own.reduce((n, x) => n + x.names.length, 0);
   return `<p>${count} lệnh và môi trường chỉ kiểu này có, dùng xen với <a href="#/kieu-sach/lenh-chung">lệnh dùng chung</a>. Bấm vào tên để xem mã, tham số và mọi hình.</p>
