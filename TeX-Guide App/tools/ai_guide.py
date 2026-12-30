@@ -39,6 +39,8 @@ def form_of(spec, keys):
     """Tên kiểu nhập khớp với một dòng mẫu, theo luật K9 của design-001."""
     given, by = sources.options(f"\\X{{{keys}}}", "X") | {k.strip(): "true" for k in bare(keys)}, spec.get("by")
     extra = set(spec.get("draw", {}).get("keys", [])) if spec.get("only") == "draw" else set()
+    if not spec.get("forms"):
+        return "only"
     for form, text in spec["forms"].items():
         need, _, more = ([k.strip() for k in part.split(",") if k.strip()] if part != ";" else part for part in re.split(r"(;)", text + (";" if ";" not in text else "")))
         names = set(given) - ({by} if by else set())
@@ -90,16 +92,24 @@ def listing(values):
     return ", ".join(f"`{v}`" for v in values)
 
 
-def field_line(thing):
+def field_line(thing, brief):
     rows = [f for f in thing["fields"] if not f["fixed"]]
-    if len(rows) > 12:
+    if brief and len(rows) > 12:
         return f"Kết quả: {listing(f['name'] for f in rows)}."
     return "Kết quả: " + "; ".join(f"`{f['name']}` {f['about']}" for f in rows) + "." if rows else ""
+
+
+def draw_keys(thing, spec):
+    """Khóa chỉ dùng khi vẽ, với gói không có phần viết tay về vẽ."""
+    rows = [k for k in thing["keys"] if k["command"] == "Draw" and not k["idle"]] if thing["draw"] else []
+    text = [f"- `{k['key']}`: {k['about']}" + (f" (một trong {listing(k['values'])})" if k["values"] else "") + f"; ví dụ `{k['key']}={k['example']}`" for k in rows]
+    return ["Thêm vào lệnh vẽ:", "", *text, ""] if rows else []
 
 
 def object_text(name, prefix, thing, spec, groups):
     """Một mục: lệnh, cách khai, giá trị lựa chọn, kết quả, ví dụ."""
     verbs = [f"`\\{prefix}{v}{thing['name']}`" for v, on in (("Solve", thing["solve"]), ("Draw", thing["draw"])) if on]
+    special = (AI / f"{name}.md").is_file()
     lines = [f"### {thing['name']}: {thing['meaning']}", "", f"Lệnh: {', '.join(verbs)}." + ("" if thing["draw"] else " Không có lệnh vẽ."), ""]
     for label, rows in groups:
         lines += [f"{label.partition(': ')[2].capitalize() or 'Khai một trong các cách'}:" if len(groups) > 1 or ":" in label else "Khai một trong các cách:", ""]
@@ -114,12 +124,15 @@ def object_text(name, prefix, thing, spec, groups):
         lines.append("")
     else:
         shown = " ".join(keys for _, rows in groups for keys, _ in rows)
+        drawn = set() if special else {k["key"] for k in thing["keys"] if k["command"] == "Draw"}
         for key, values in spec.get("choices", {}).items():
-            if any(not re.search(rf"{key}={re.escape(v)}\b", shown) for v in values):
+            if key not in drawn and any(not re.search(rf"{key}={re.escape(v)}\b", shown) for v in values):
                 lines += [f"`{key}` nhận: {listing(values)}.", ""]
-    if text := field_line(thing):
+        if not special:
+            lines += draw_keys(thing, spec)
+    if text := field_line(thing, special):
         lines += [text, ""]
-    examples = thing["examples"][-1:] if groups else thing["examples"]
+    examples = thing["examples"][-1:] if groups and special else thing["examples"]
     for x in examples:
         lines += [f"Ví dụ: {x['title']}", "", "```latex", x["code"], "```", ""]
     return lines

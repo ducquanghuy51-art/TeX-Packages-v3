@@ -187,10 +187,10 @@ def key_rows(package, name, spec, codes, code, prefix, twins=()):
     for command, keys in groups:
         for key in keys:
             bare = key.rstrip("!?")
-            info = KEYS[bare]
-            values = notes.get("choices", {}).get(bare) or spec.get("choices", {}).get(bare) or (list(spec["forms"]) if spec.get("by") == bare else None) or info.get("choices")
-            rows.append({"key": bare, "need": key.endswith("!"), "command": command, "type": type_name(info["type"]),
-                         "values": values, "default": notes.get("defaults", {}).get(bare) or info.get("default"), "example": notes.get("examples", {}).get(bare) or given.get(bare) or info.get("example"),
+            info, own = KEYS[bare], spec.get("own", ())   # khóa trong own do gói tự đọc, không theo kiểu chung
+            values = notes.get("choices", {}).get(bare) or spec.get("choices", {}).get(bare) or (list(spec["forms"]) if spec.get("by") == bare else None) or (None if bare in own else info.get("choices"))
+            rows.append({"key": bare, "need": key.endswith("!"), "command": command, "type": type_name("text" if bare in own and not values and info["type"] in ("choice", "choice-list") else info["type"]),
+                         "values": values, "default": notes.get("defaults", {}).get(bare) or (None if bare in own else info.get("default")), "example": notes.get("examples", {}).get(bare) or given.get(bare) or info.get("example"),
                          "direct": plain[bare] if plain.get(bare, given.get(bare)) != given.get(bare) else None,
                          "idle": key_is_idle(code, bare),
                          "about": notes.get("keys", {}).get(bare) or info["meaning"]})

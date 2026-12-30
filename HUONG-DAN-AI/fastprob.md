@@ -28,7 +28,8 @@ Biên dịch bằng `lualatex`. Tệp `.sty` lấy ở https://ducquanghuy51-art
 | Vẽ | `\ProbDraw<Đối tượng>{id=TÊN}` | mỗi lệnh ra một hình |
 
 - Giá trị có dấu phẩy, dấu `=` hoặc ngoặc vuông phải bọc ngoặc nhọn: `khóa={...}`.
-- Kết quả có căn, số pi hay góc lẻ: luôn ghi `decimals` và dùng dấu `\approx`.
+- Kết quả giữ dạng đúng: phân số, căn, số pi. Muốn số thập phân thì ghi `decimals=2` và dùng dấu `\approx`.
+- Khóa cần một đối tượng khác thì nhận tên đã khai (`id`) hoặc giá trị viết thẳng. Dùng lại từ hai lần trở lên thì khai trước rồi gọi tên.
 - Trường là chữ hoặc đúng/sai (`true`, `false`) thì lấy bằng `\ProbVal{TÊN.trường}`, đặt ngoài công thức.
 - Đặt chung cho cả tài liệu: `\ProbSetup{decimals=2}`. Đổi màu hình: `\TCTheme{name=sgk-vietnam}`; in đen trắng: `\TCTheme{mode=bw}`.
 
@@ -52,9 +53,16 @@ Biên dịch bằng `lualatex`. Tệp `.sty` lấy ở https://ducquanghuy51-art
 
 Lệnh: `\ProbSolveCount`. Không có lệnh vẽ.
 
-- `n`: Số phần tử hoặc số phép thử; ví dụ `n=12`
-- `k`: Số phần tử được chọn; ví dụ `k=5`
-- `sizes`: Các cỡ: ba cạnh của hình hộp theo Ox, Oy, Oz; cỡ các nhóm khi đếm; ví dụ `sizes={3, 4, 5}`
+Khai một trong các cách:
+
+- `op=fact, n=5`: giai thừa
+- `op=perm, n=5, k=3`: chỉnh hợp
+- `op=comb, n=12, k=5`: tổ hợp
+- `op=comb-rep, n=3, k=4`: tổ hợp lặp
+- `op=multinomial, sizes={2, 2, 1}`: hoán vị lặp
+- `op=derangement, n=5`: số cách xếp không phần tử nào đúng chỗ
+- `op=stirling2, n=5, k=3`: số cách chia 5 phần tử thành 3 nhóm
+- `op=catalan, n=5`: số Catalan
 
 Kết quả: `value` kết quả đếm, đủ mọi chữ số; `steps` công thức đã thế số.
 
@@ -72,15 +80,17 @@ $30! = \ProbPrint{from = g.value}$
 
 Lệnh: `\ProbSolveNewton`, `\ProbDrawNewton`.
 
-- `expr`: lũy thừa của một nhị thức, ví dụ (2*x-3)^5; ví dụ `expr={(2*x-3)^5}`
-- `var`: biến dùng để xếp số mũ; ví dụ `var=x`
-- `find-power`: Số mũ cần tìm hệ số trong khai triển Newton; ví dụ `find-power=3`
-- `find-max-coeff`: Tìm hệ số lớn nhất trong khai triển Newton; ví dụ `find-max-coeff=false`
-- `descending`: Xếp các hạng tử theo số mũ giảm dần; ví dụ `descending=true`
+Khai một trong các cách:
+
+- `expr={(2x - 3)^5}, find-power=3`: khai triển nhị thức, hệ số của x^3
+- `expr={(x + 2/x)^4}, find-power=0`: số hạng không chứa x
+
+Thêm vào lệnh vẽ:
+
 - `view`: Kiểu hình hoặc bảng; mỗi đối tượng có danh sách riêng (một trong `coefficients`, `pascal`); ví dụ `view=pascal`
 - `highlight`: Phần được làm nổi: tên các mặt của khối, điều kiện của biến cố, số mũ của hạng tử trong khai triển Newton, hoặc số hàng đầu và cuối của bảng trả góp; ví dụ `highlight=3`
 
-Kết quả: `n`, `term-count`, `other`, `coeffs`, `powers`, `powers2`, `found`, `found-index`, `found-coeff`, `max-coeff`, `max-coeff-index`, `max-coeff-power`, `expansion`, `general-term`, `steps`.
+Kết quả: `n` số mũ của nhị thức; `term-count` số hạng tử; `other` biến thứ hai, nếu có; `coeffs` các hệ số; `powers` số mũ của biến ở từng hạng tử; `powers2` số mũ của biến thứ hai; `found` có hạng tử với số mũ cần tìm hay không; `found-index` vị trí k của hạng tử tìm được; `found-coeff` hệ số của hạng tử tìm được; `max-coeff` hệ số lớn nhất; `max-coeff-index` vị trí k của hệ số lớn nhất; `max-coeff-power` số mũ đi cùng hệ số lớn nhất; `expansion` khai triển viết đầy đủ; `general-term` số hạng tổng quát; `steps` lời giải tìm hệ số, có khi dùng find-power.
 
 Ví dụ: Hệ số của một lũy thừa trong khai triển
 
@@ -102,9 +112,9 @@ Ví dụ: Tam giác Pascal
 
 Lệnh: `\ProbSolveClassical`, `\ProbDrawClassical`.
 
-- `favorable`: Biểu thức đếm số kết quả thuận lợi; ví dụ `favorable={C(5,2)}`
-- `omega`: Biểu thức đếm số phần tử không gian mẫu; ví dụ `omega={C(10,2)}`
-- `complement`: favorable đếm biến cố đối; ví dụ `complement=false`
+Khai một trong các cách:
+
+- `favorable={C(5,2)}, omega={C(10,2)}`: số kết quả thuận lợi và số kết quả có thể; nhận C(n,k), A(n,k), P(n), n!
 
 Kết quả: `n-a` số kết quả thuận lợi; `n-omega` số phần tử không gian mẫu; `prob` xác suất của biến cố; `complement-count` số kết quả của biến cố đối; `complement-prob` xác suất của biến cố đối.
 
@@ -122,11 +132,13 @@ $P(\overline A) = \ProbPrint{from = p.complement-prob}$.
 
 Lệnh: `\ProbSolveUrn`, `\ProbDrawUrn`.
 
-- `items`: Danh sách loại phần tử và số lượng (tên:số); ví dụ `items={red: 4, blue: 3, green: 2}`
-- `draws`: Số vật lấy ra từ hộp hoặc từ tổng thể; ví dụ `draws=3`
-- `event`: Điều kiện mô tả biến cố cần tính; ví dụ `event={red = 2}`
-- `replace`: Rút có hoàn lại; ví dụ `replace=true`
-- `ordered`: Rút có phân biệt thứ tự; ví dụ `ordered=true`
+Khai một trong các cách:
+
+- `items={red: 4, blue: 3, green: 2}, draws=3, event={red = 2}`: lấy 3 viên cùng lúc, có đúng 2 viên đỏ
+- `items={red: 3, blue: 5}, draws=2, replace=true, event={red >= 1}`: lấy lần lượt có hoàn lại
+- `items={red: 3, blue: 2, green: 4}, draws=3, event=all-different`: ba viên khác màu; all-same là cùng màu
+
+Tên màu trong items viết không dấu và không có khoảng trắng.
 
 Kết quả: `n-a` số cách rút thuận lợi; `n-omega` tổng số cách rút; `prob` xác suất của biến cố; `complement-count` số cách rút của biến cố đối; `complement-prob` xác suất của biến cố đối.
 
@@ -143,9 +155,12 @@ $P = \dfrac{\ProbPrint{from = u.n-a}}{\ProbPrint{from = u.n-omega}} = \ProbPrint
 
 Lệnh: `\ProbSolveSampleSpace`, `\ProbDrawSampleSpace`.
 
-- `row-labels`: Nhãn hiển thị của các hàng; ví dụ `row-labels={1, 2, 3, 4, 5, 6}`
-- `col-labels`: Nhãn hiển thị của các cột; ví dụ `col-labels={1, 2, 3, 4, 5, 6}`
-- `event`: Điều kiện mô tả biến cố cần tính; ví dụ `event={x + y >= 10}`
+Khai một trong các cách:
+
+- `row-labels={1, 2, 3, 4, 5, 6}, col-labels={1, 2, 3, 4, 5, 6}, event={x + y >= 10}`: bảng hai lần thử; x là hàng, y là cột
+
+Thêm vào lệnh vẽ:
+
 - `view`: Kiểu hình hoặc bảng; mỗi đối tượng có danh sách riêng (một trong `pair`, `sum`, `dot`, `symbol`); ví dụ `view=sum`
 
 Kết quả: `n-a` số ô thuộc biến cố; `n-omega` số ô của cả bảng; `prob` xác suất của biến cố; `elements` các kết quả thuộc biến cố; không ghi event thì là mọi kết quả.
@@ -163,8 +178,12 @@ Có $\ProbPrint{from = s.n-a}$ kết quả thuận lợi trên $\ProbPrint{from 
 
 Lệnh: `\ProbSolveIncExc`, `\ProbDrawIncExc`.
 
-- `counts`: Các số lượng: tên tập hợp: số phần tử, hoặc bảng các hàng cách nhau bởi dấu chấm phẩy; ví dụ `counts={A: 45, B: 38, C: 30, A&B: 14, A&C: 10, B&C: 8, A&B&C: 4}`
-- `universe`: Số phần tử của cả tập nền; ví dụ `universe=100`
+Khai một trong các cách:
+
+- `counts={A: 45, B: 38, C: 30, A&B: 14, A&C: 10, B&C: 8, A&B&C: 4}, universe=100`: đếm phần hợp của hai hoặc ba tập
+
+Thêm vào lệnh vẽ:
+
 - `highlight`: Phần được làm nổi: tên các mặt của khối, điều kiện của biến cố, số mũ của hạng tử trong khai triển Newton, hoặc số hàng đầu và cuối của bảng trả góp; ví dụ `highlight={A or B}`
 
 Kết quả: `universe` tổng số phần tử; `union` số phần tử thuộc ít nhất một tập; `neither` số phần tử không thuộc tập nào; `prob-union` tỉ lệ của phần hợp; `prob-neither` tỉ lệ của phần ngoài; `at-least` số phần tử thuộc ít nhất 1, 2, 3… tập; `exactly` số phần tử thuộc đúng 1, 2, 3… tập; `exactly-zero` số phần tử không thuộc tập nào.
@@ -183,12 +202,14 @@ $\ProbPrint{from = i.neither}$ bạn không học môn nào.
 
 Lệnh: `\ProbSolveEvents`, `\ProbDrawEvents`.
 
-- `probabilities`: Các xác suất đã cho: tên hoặc giá trị kèm xác suất, hoặc bảng các hàng cách nhau bởi dấu chấm phẩy; ví dụ `probabilities={A: 3/4, B: 2/3}`
-- `names`: Tên các biến cố; ví dụ `names={A, B}`
-- `independent`: Giả thiết các biến cố độc lập; ví dụ `independent=true`
-- `exclusive`: Giả thiết các biến cố đôi một xung khắc; ví dụ `exclusive=true`
-- `query`: Điều kiện mô tả biến cố cần hỏi; ví dụ `query={A and not B}`
-- `given`: Điều đã biết: biến cố điều kiện, hoặc hai hệ thức của cấp số; ví dụ `given=B`
+Khai một trong các cách:
+
+- `probabilities={A: 1/2, B: 1/3, A&B: 1/6}, query={A and not B}`: xác suất của một biến cố ghép bằng and, or, not
+- `probabilities={A: 3/4, B: 2/3}, independent=true, query={A or B}`: hai biến cố độc lập
+- `probabilities={B: 1/4, A/B: 1/2, A/not B: 1/3}, query=B, given=A`: A/B là xác suất của A khi có B; given là điều kiện
+
+Thêm vào lệnh vẽ:
+
 - `highlight`: Phần được làm nổi: tên các mặt của khối, điều kiện của biến cố, số mũ của hạng tử trong khai triển Newton, hoặc số hàng đầu và cuối của bảng trả góp; ví dụ `highlight={SAB, ABCD}`
 
 Kết quả: `names` tên các biến cố; `regions` số miền rời nhau; `region-probs` xác suất từng miền rời nhau; `is-independent` các biến cố có độc lập không; `is-exclusive` các biến cố có xung khắc không; `p-union` xác suất có ít nhất một biến cố xảy ra; `p-neither` xác suất không biến cố nào xảy ra; `p-given` xác suất của điều kiện given; `query-prob` xác suất của biến cố ở khóa query; `query-regions` các miền tạo nên biến cố query (1: xảy ra, 0: không); `p-only` xác suất chỉ riêng từng biến cố xảy ra.
@@ -206,19 +227,21 @@ $P(A \cap \overline B) = \ProbPrint{from = e.query-prob}$
 
 Lệnh: `\ProbSolveTree`, `\ProbDrawTree`.
 
-- `branches`: Các nhánh tầng một, mỗi mục là tên: xác suất; auto là phần còn lại; ví dụ `branches={D: 0.01, H: 0.99}`
-- `children`: Các nhánh tầng sau, mỗi mục là đường đi: xác suất; ví dụ `children={D/T: 0.95, D/K: 0.05, H/T: 0.1, H/K: 0.9}`
-- `root-label`: Nhãn gốc của cây xác suất; ví dụ `root-label=S`
-- `event`: Điều kiện mô tả biến cố cần tính; ví dụ `event=U`
-- `hypothesis`: Giả thiết cần tính xác suất hậu nghiệm Bayes; ví dụ `hypothesis=D`
-- `evidence`: Bằng chứng quan sát được; ví dụ `evidence=T`
-- `reverse-of`: Cây hai tầng cần đảo thứ tự hai tầng; ví dụ `reverse-of=T`
+Khai một trong các cách:
+
+- `branches={A: 0.6, B: 0.4}, children={A/X: 0.3, A/Y: 0.7, B/X: 0.5, B/Y: 0.5}`: sơ đồ cây hai tầng
+- `branches={A: 0.6, B: 0.4}, children={A/X: 0.3, A/Y: 0.7, B/X: 0.5, B/Y: 0.5}, event=X`: xác suất toàn phần của X
+- `branches={D: 0.01, H: 0.99}, children={D/T: 0.95, D/K: 0.05, H/T: 0.1, H/K: 0.9}, hypothesis=D, evidence=T`: Bayes: xác suất của D khi có T
+- `reverse-of=b`: cây đảo của cây b
+
+Thêm vào lệnh vẽ:
+
 - `orientation`: Hướng mọc của cây, hoặc hướng của bảng (một trong `right`, `down`); ví dụ `orientation=right`
 - `layout`: Kiểu nét nối trong cây, cách bố trí đỉnh của đồ thị (một trong `straight`, `orthogonal`, `curved`); ví dụ `layout=straight`
 - `show-values`: Có ghi số lên hình hay không; ví dụ `show-values=true`
 - `highlight`: Phần được làm nổi: tên các mặt của khối, điều kiện của biến cố, số mũ của hạng tử trong khai triển Newton, hoặc số hàng đầu và cuối của bảng trả góp; ví dụ `highlight={SAB, ABCD}`
 
-Kết quả: `prob`, `complement`, `numerator`, `denominator`, `posterior`, `branch-names`, `branch-probs`, `child-parents`, `child-names`, `child-probs`, `node-probs`, `leaf-probs`, `joint-probs`, `cond-probs`, `steps`.
+Kết quả: `prob` xác suất cần tìm; `complement` 1 trừ xác suất cần tìm; `numerator` tử số trong công thức Bayes; `denominator` mẫu số: xác suất toàn phần của bằng chứng; `posterior` xác suất hậu nghiệm; `branch-names` tên các nhánh cấp một; `branch-probs` xác suất các nhánh cấp một; `child-parents` đường dẫn tới nhánh cha của từng nhánh con; `child-names` tên các nhánh con; `child-probs` xác suất có điều kiện ghi trên nhánh con; `node-probs` xác suất tới từng nút, theo thứ tự các tầng; `leaf-probs` xác suất tới từng lá; `joint-probs` xác suất các lá thuộc biến cố đang xét; `cond-probs` xác suất từng nhánh cấp một khi biết biến cố đang xét; `steps` lời giải bằng công thức đã thế số.
 
 Ví dụ: Xét nghiệm dương tính thì khả năng mắc bệnh là bao nhiêu?
 
@@ -233,11 +256,15 @@ $P(D \mid T) = \ProbPrint{from = b.posterior} \approx \ProbPrint{from = b.poster
 
 Lệnh: `\ProbSolveTable`, `\ProbDrawTable`.
 
-- `counts`: Các số lượng: tên tập hợp: số phần tử, hoặc bảng các hàng cách nhau bởi dấu chấm phẩy; ví dụ `counts={10, 20; 30, 40}`
-- `row-labels`: Nhãn hiển thị của các hàng; ví dụ `row-labels={Nam, Nữ}`
-- `col-labels`: Nhãn hiển thị của các cột; ví dụ `col-labels={Đạt, Trượt}`
-- `first`: Chiều phân nhánh đầu tiên khi chuyển bảng thành cây (một trong `row`, `col`); ví dụ `first=row`
-- `probabilities`: Các xác suất đã cho: tên hoặc giá trị kèm xác suất, hoặc bảng các hàng cách nhau bởi dấu chấm phẩy; ví dụ `probabilities={0.1, 0.2; 0.3, 0.4}`
+Khai một trong các cách:
+
+- `counts={10, 20; 30, 40}, row-labels={Nam, Nữ}, col-labels={Đạt, Trượt}`: bảng số đếm; dấu chấm phẩy hết một hàng
+- `probabilities={0.2, 0.3; 0.1, 0.4}, row-labels={A, B}, col-labels={X, Y}`: bảng xác suất
+
+`first` nhận: `row`, `col`.
+
+Thêm vào lệnh vẽ:
+
 - `show-values`: Có ghi số lên hình hay không; ví dụ `show-values=true`
 
 Kết quả: `nrows` số hàng; `ncols` số cột; `total` tổng của cả bảng; `independent` hai chiều có độc lập không; `row-sums` tổng từng hàng; `col-sums` tổng từng cột; `cells` các ô, đọc theo hàng; `branch-names` tên nhánh khi chuyển bảng thành cây; `branch-probs` xác suất nhánh khi chuyển bảng thành cây; `joint-probs` các ô chia cho tổng, đọc theo hàng; `cond-probs` xác suất có điều kiện theo chiều ghi ở first.
@@ -257,22 +284,21 @@ theo cột: $\ProbPrint{from = t.col-sums}$.
 
 Lệnh: `\ProbSolveDistribution`, `\ProbDrawDistribution`.
 
-- `n`: số phép thử; ví dụ `n=10`
-- `p`: Xác suất thành công trong mỗi phép thử; ví dụ `p=3/10`
-- `at`: Chỗ đang xét: giá trị của biến; đỉnh của tam giác; hoặc điểm đặt nhãn; ví dụ `at=3`
-- `max-k`: Giá trị k lớn nhất khi lập bảng phân phối; ví dụ `max-k=10`
-- `var`: Tên biến hoặc biến ngẫu nhiên; ví dụ `var=x`
-- `query`: Điều kiện mô tả biến cố cần hỏi; ví dụ `query={X >= 5}`
-- `lambda`: Tham số của phân phối Poisson; ví dụ `lambda=3.2`
-- `population`: Số phần tử của tổng thể; ví dụ `population=20`
-- `successes`: Số phần tử loại cần đếm trong tổng thể; ví dụ `successes=7`
-- `draws`: Số vật lấy ra từ hộp hoặc từ tổng thể; ví dụ `draws=5`
-- `lower`: Cận dưới; ví dụ `lower=1`
-- `upper`: Cận trên; ví dụ `upper=4`
+Khai một trong các cách:
+
+- `kind=binomial, n=10, p=3/10, query={X >= 5}`: nhị thức; at=3 cho P(X = 3)
+- `kind=bernoulli, p=2/3`: Bernoulli
+- `kind=geometric, p=1/2, max-k=5`: hình học; max-k là giá trị cuối được liệt kê
+- `kind=poisson, lambda=2, max-k=6`: Poisson
+- `kind=hypergeom, population=20, successes=5, draws=4`: siêu bội: 20 vật có 5 vật tốt, lấy 4
+- `kind=uniform, lower=1, upper=6, query={X = 1 or X = 6}`: đều trên các số nguyên
+
+Thêm vào lệnh vẽ:
+
 - `show-values`: Có ghi số lên hình hay không; ví dụ `show-values=true`
 - `highlight`: Phần được làm nổi: tên các mặt của khối, điều kiện của biến cố, số mũ của hạng tử trong khai triển Newton, hoặc số hàng đầu và cuối của bảng trả góp; ví dụ `highlight={SAB, ABCD}`
 
-Kết quả: `support`, `pmf`, `cdf`, `mass`, `tail`, `mean`, `variance`, `median`, `mode`, `pmf-at`, `cdf-at`, `sf-at`, `query-prob`, `mean-square`, `sd`.
+Kết quả: `support` các giá trị của biến; `pmf` xác suất tại từng giá trị; `cdf` xác suất tích lũy; `mass` tổng xác suất đã liệt kê; `tail` phần xác suất ngoài bảng; `mean` kỳ vọng; `variance` phương sai; `median` trung vị; `mode` giá trị có xác suất lớn nhất; `pmf-at` xác suất biến bằng at; `cdf-at` xác suất biến không vượt quá at; `sf-at` xác suất biến lớn hơn at; `query-prob` xác suất của điều kiện ở khóa query; `mean-square` kỳ vọng của bình phương; `sd` độ lệch chuẩn.
 
 Ví dụ: Đoán mò 10 câu, đúng ít nhất 5 câu
 
@@ -288,21 +314,21 @@ $P(X \ge 5) \approx \ProbPrint{from = d.query-prob, decimals = 4}$
 
 Lệnh: `\ProbSolveRV`, `\ProbDrawRV`.
 
-- `probabilities`: Các xác suất đã cho: tên hoặc giá trị kèm xác suất, hoặc bảng các hàng cách nhau bởi dấu chấm phẩy; ví dụ `probabilities={-3: 0.2, -1: 0.15, 2: 0.4, 6: auto}`
-- `var`: Tên biến hoặc biến ngẫu nhiên; ví dụ `var=X`
-- `at`: Chỗ đang xét: giá trị của biến; đỉnh của tam giác; hoặc điểm đặt nhãn; ví dụ `at=3`
-- `query`: Điều kiện mô tả biến cố cần hỏi; ví dụ `query=A|B`
-- `markov-a`: Ngưỡng a trong bất đẳng thức Markov; ví dụ `markov-a=2`
-- `chebyshev-k`: Hệ số k trong bất đẳng thức Chebyshev; ví dụ `chebyshev-k=2`
-- `cumulative`: Bảng tích lũy, mỗi mục là giá trị: tần số hoặc xác suất tích lũy; ví dụ `cumulative={1: 3, 2: 7}`
-- `of`: Tên biến ngẫu nhiên hoặc phân phối dùng để dựng biến mới; ví dụ `of=X`
-- `linear`: Biến đổi aX + b, viết 2X + 1 hoặc hai số 2, 1; ví dụ `linear={2X + 1}`
-- `copies`: Số bản sao độc lập được cộng lại; ví dụ `copies=2`
-- `summands`: Tên các biến ngẫu nhiên độc lập được cộng lại; ví dụ `summands={X, Y}`
+Khai một trong các cách:
+
+- `probabilities={-3: 0.2, -1: 0.15, 2: 0.4, 6: auto}`: bảng phân bố; auto là phần còn thiếu
+- `probabilities={0: 1/4, 1: 1/2, 2: 1/4}, query={X >= 1}`: xác suất của một điều kiện
+- `cumulative={1: 1/4, 2: 3/4, 3: 1}`: cho hàm phân bố tích lũy
+- `of=x, linear={2, -1}`: biến 2X - 1
+- `of=x, copies=3`: tổng của 3 biến độc lập cùng phân bố với x
+- `summands={x, y}`: tổng hai biến độc lập
+
+Thêm vào lệnh vẽ:
+
 - `show-values`: Có ghi số lên hình hay không; ví dụ `show-values=true`
 - `highlight`: Phần được làm nổi: tên các mặt của khối, điều kiện của biến cố, số mũ của hạng tử trong khai triển Newton, hoặc số hàng đầu và cuối của bảng trả góp; ví dụ `highlight={SAB, ABCD}`
 
-Kết quả: `n`, `x`, `p`, `cdf`, `mean`, `mean-square`, `variance`, `sd`, `median`, `modes`, `pmf-at`, `cdf-at`, `sf-at`, `query-prob`, `markov-bound`, `chebyshev-bound`.
+Kết quả: `n` số giá trị; `x` các giá trị; `p` xác suất từng giá trị; `cdf` xác suất tích lũy; `mean` kỳ vọng; `mean-square` kỳ vọng của bình phương; `variance` phương sai; `sd` độ lệch chuẩn; `median` trung vị; `modes` các giá trị có xác suất lớn nhất; `pmf-at` xác suất biến bằng at; `cdf-at` xác suất biến không vượt quá at; `sf-at` xác suất biến lớn hơn at; `query-prob` xác suất của điều kiện ở khóa query; `markov-bound` chặn trên của P(X ≥ markov-a) theo Markov; `chebyshev-bound` chặn trên của P(|X - E(X)| ≥ kσ) theo Chebyshev.
 
 Ví dụ: Trò chơi có thưởng, kỳ vọng là bao nhiêu?
 

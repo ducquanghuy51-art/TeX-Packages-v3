@@ -214,7 +214,7 @@ def _normalize_braced_val(got, field_type):
     return None
 
 
-_AT = {"n": 7, "k": 4, "t": 1.9, "S_k": 5.3, "S_m": 5.3, "u_k": 2.7, "L": 0.83, "q": 1.3, "r": 0.7, "d": 1.9, "u_1": 3.1}
+_AT = {"a": 0.9, "b": 1.3, "n": 7, "k": 4, "t": 1.9, "S_k": 5.3, "S_m": 5.3, "u_k": 2.7, "L": 0.83, "q": 1.3, "r": 0.7, "d": 1.9, "u_1": 3.1}
 _MATH = {n: getattr(math, n) for n in ("sin", "cos", "tan", "exp", "sqrt", "pi", "e")} | {"arcsin": math.asin, "arccos": math.acos, "arctan": math.atan, "cot": lambda v: 1 / math.tan(v), "ln": math.log, "abs": abs, "__builtins__": {}}
 
 
@@ -293,7 +293,7 @@ def _values_match(expected, got, field_type, tolerance):
     norm = _normalize_braced_val(got_s, field_type)
     if norm is not None and norm == exp_s:
         return True
-    return field_type in ("real", "list<real>", "point", "list<point>", "text", "list<text>") and _same_text(norm or got_s, exp_s, tolerance)
+    return field_type in ("real", "list<real>", "point", "list<point>", "text", "list<text>") and any(_same_text(g, exp_s, tolerance) for g in (norm or got_s, got_s))
 
 
 def compare_batch(batch_tex, env, engine="pdflatex", timeout=120):

@@ -28,7 +28,8 @@ Biên dịch bằng `lualatex`. Tệp `.sty` lấy ở https://ducquanghuy51-art
 | Vẽ | `\GraphDraw<Đối tượng>{id=TÊN}` | mỗi lệnh ra một hình |
 
 - Giá trị có dấu phẩy, dấu `=` hoặc ngoặc vuông phải bọc ngoặc nhọn: `khóa={...}`.
-- Kết quả có căn, số pi hay góc lẻ: luôn ghi `decimals` và dùng dấu `\approx`.
+- Kết quả giữ dạng đúng: phân số, căn, số pi. Muốn số thập phân thì ghi `decimals=2` và dùng dấu `\approx`.
+- Khóa cần một đối tượng khác thì nhận tên đã khai (`id`) hoặc giá trị viết thẳng. Dùng lại từ hai lần trở lên thì khai trước rồi gọi tên.
 - Trường là chữ hoặc đúng/sai (`true`, `false`) thì lấy bằng `\GraphVal{TÊN.trường}`, đặt ngoài công thức.
 - Đặt chung cho cả tài liệu: `\GraphSetup{decimals=2}`. Đổi màu hình: `\TCTheme{name=sgk-vietnam}`; in đen trắng: `\TCTheme{mode=bw}`.
 
@@ -54,30 +55,37 @@ Biên dịch bằng `lualatex`. Tệp `.sty` lấy ở https://ducquanghuy51-art
 
 Lệnh: `\GraphSolveGraph`, `\GraphDrawGraph`.
 
-- `edges`: danh sách cạnh, viết A-B hoặc A-B:trọng số; với op thì là các cạnh cần xử lý; ví dụ `edges={A-B:4, B-C:2, C-D:5, D-E:1, E-F:3, A-C:7, B-D:8, D-F:6}`
-- `matrix`: ma trận kề hoặc ma trận trọng số; phẩy giữa các cột, chấm phẩy giữa các hàng, 0 là không có cạnh; ví dụ `matrix={0, 3, 1, 0; 3, 0, 2, 5; 1, 2, 0, 4; 0, 5, 4, 0}`
-- `family`: đồ thị có tên quen thuộc, cỡ lấy ở n, k, sizes (một trong `complete`, `bipartite`, `cycle`, `path`, `wheel`, `star`, `grid`, `regular`, `turan`, `petersen`, `windmill`, `tournament`); ví dụ `family=petersen`
-- `prufer`: mã Prüfer; cây có số đỉnh bằng số mục cộng 2; ví dụ `prufer={4, 4, 4, 5}`
-- `points`: các điểm (x, y); join cho biết hai điểm nào được nối; ví dụ `points={(0,0), (2,0), (3,2), (1,3), (-1,2)}`
-- `graph`: đồ thị ban đầu: tên đồ thị đã giải hoặc danh sách cạnh; ví dụ `graph=A-B:2, B-C:3`
-- `degree-sequence`: dãy bậc; kiểm có đồ thị đơn nào như vậy không và dựng một đồ thị; ví dụ `degree-sequence={3, 3, 2, 2, 2}`
-- `vertices`: tên và thứ tự các đỉnh; với op=subgraph, remove thì là các đỉnh cần giữ, cần bỏ; ví dụ `vertices={A, B, C, D, E, F}`
-- `directed`: cạnh có hướng; ví dụ `directed=true`
-- `multiple`: cho phép nhiều cạnh nối cùng hai đỉnh; ví dụ `multiple=true`
-- `n`: cỡ của họ đồ thị: số đỉnh, số cánh; ví dụ `n=7`
-- `k`: bậc của đồ thị đều, số nhóm của đồ thị Turán; ví dụ `k=3`
-- `sizes`: cỡ từng nhóm đỉnh, hoặc số hàng và số cột của lưới; ví dụ `sizes={3, 4}`
-- `join`: within-distance nối khi khoảng cách không quá threshold, unit-distance khi bằng threshold, diameter khi xa nhau nhất, hull nối biên bao lồi, triangulation chia thành tam giác (một trong `within-distance`, `unit-distance`, `diameter`, `hull`, `triangulation`); ví dụ `join=within-distance`
-- `threshold`: khoảng cách dùng cho join; ví dụ `threshold=3`
-- `op`: phép biến đổi đồ thị ban đầu (một trong `complement`, `line-graph`, `subgraph`, `remove`, `contract`, `subdivide`, `closure`, `dual`); ví dụ `op=add`
-- `max-power`: tính các lũy thừa ma trận kề tới số mũ này, là số đường đi có độ dài ấy; ví dụ `max-power=3`
+Khai một trong các cách:
+
+- `edges={A-B:4, A-C:1, C-B:2, B-D:5}`: mỗi cạnh là A-B, có trọng số thì A-B:4
+- `edges={A-B, B-C, C-A}, directed=true, vertices={A, B, C, D}`: có hướng từ trái sang phải; vertices thêm đỉnh cô lập
+- `edges={A-B, A-B, B-C}, multiple=true`: cho phép cạnh lặp
+- `matrix={0, 1, 1; 1, 0, 1; 1, 1, 0}`: ma trận kề
+- `family=complete, n=5`: họ có sẵn: complete, cycle, path, star, wheel... với n đỉnh
+- `family=bipartite, sizes={3, 3}`: hai phía đầy đủ; family=grid, sizes={2, 3} là lưới
+- `family=regular, n=6, k=3`: đều bậc 3
+- `prufer={4, 4, 5}`: cây từ mã Prüfer
+- `points={(0,0), (4,0), (5,3), (1,1), (0,3)}, join=triangulation`: nối các điểm trong mặt phẳng
+- `points={(0,0), (1,0), (1,1), (3,1)}, join=within-distance, threshold=2`: nối các điểm cách nhau không quá 2
+- `graph=g, op=complement`: đồ thị mới từ g: complement, line-graph, dual, closure, subdivide
+- `graph=g, op=remove, edges={A-C}`: bỏ cạnh hoặc bỏ đỉnh (vertices={A}); subgraph, contract viết tương tự
+- `degree-sequence={2, 2, 2, 1, 1}`: dựng đồ thị có dãy bậc cho trước
+
+`family` nhận: `complete`, `bipartite`, `cycle`, `path`, `wheel`, `star`, `grid`, `regular`, `turan`, `petersen`, `windmill`, `tournament`.
+
+`join` nhận: `within-distance`, `unit-distance`, `diameter`, `hull`, `triangulation`.
+
+`op` nhận: `complement`, `line-graph`, `subgraph`, `remove`, `contract`, `subdivide`, `closure`, `dual`.
+
+Thêm vào lệnh vẽ:
+
 - `layout`: cách xếp đỉnh; không ghi thì tự chọn (một trong `circle`, `grid`, `tree`, `spring`, `bipartite`, `planar`, `polygon`, `line`); ví dụ `layout=polygon`
 - `positions`: tự đặt chỗ từng đỉnh, theo thứ tự các đỉnh; ví dụ `positions={(0,0), (2,0), (2,2), (1,3), (0,2)}`
 - `root`: đỉnh gốc, dùng với layout=tree; ví dụ `root=4`
 - `orientation`: hướng từ gốc ra lá, dùng với layout=tree (một trong `down`, `right`, `up`, `left`); ví dụ `orientation=right`
 - `colors-from`: tên phép tô màu đã giải, dùng để tô đồ thị khi vẽ; ví dụ `colors-from=c`
 
-Kết quả: `num-v`, `num-e`, `degrees`, `vertices`, `edges`, `components`, `is-connected`, `is-tree`, `has-cycle`, `is-bipartite`, `odd-cycle`, `odd-vertices`, `bridges`, `articulation-points`, `is-strongly-connected`, `strong-components`, `vertex-connectivity`, `edge-connectivity`, `diameter`, `radius`, `centers`, `adjacency`, `incidence`, `laplacian`, `weight-matrix`, `distance-matrix`, `walks`, `spectrum`, `spanning-trees`, `prufer`, `triangles`, `is-friendship`, `is-planar`, `faces`, `kuratowski`, `is-graphical`.
+Kết quả: `num-v` số đỉnh; `num-e` số cạnh; `degrees` bậc của từng đỉnh; `vertices` các đỉnh; `edges` các cạnh, kèm trọng số nếu có; `components` số thành phần liên thông; `is-connected` đồ thị có liên thông không; `is-tree` đồ thị có là cây không; `has-cycle` đồ thị có chu trình không; `is-bipartite` đồ thị có hai phía không; `odd-cycle` một chu trình lẻ, khi đồ thị không hai phía; `odd-vertices` các đỉnh bậc lẻ; `bridges` các cầu: cạnh mà bỏ đi thì tăng số thành phần; `articulation-points` các đỉnh khớp: đỉnh mà bỏ đi thì tăng số thành phần; `is-strongly-connected` đồ thị có hướng có liên thông mạnh không; `strong-components` các thành phần liên thông mạnh; `vertex-connectivity` số đỉnh ít nhất phải bỏ để mất liên thông; tính tới 12 đỉnh; `edge-connectivity` số cạnh ít nhất phải bỏ để mất liên thông; tính tới 12 đỉnh; `diameter` khoảng cách lớn nhất giữa hai đỉnh; `radius` bán kính: độ lệch tâm nhỏ nhất; `centers` các tâm: đỉnh có độ lệch tâm nhỏ nhất; `adjacency` ma trận kề; `incidence` ma trận liên thuộc đỉnh – cạnh; `laplacian` ma trận Laplace; `weight-matrix` ma trận trọng số; `distance-matrix` ma trận khoảng cách; `walks` các lũy thừa ma trận kề, từ mũ 1 tới max-power; `spectrum` các giá trị riêng của ma trận kề; tính tới 12 đỉnh; `spanning-trees` số cây khung, theo định lý Kirchhoff; `prufer` mã Prüfer, khi đồ thị là cây; `triangles` số tam giác; `is-friendship` hai đỉnh nào cũng có đúng một bạn chung không; `is-planar` đồ thị có phẳng không; `faces` các mặt của đồ thị phẳng, mỗi mặt là dãy đỉnh; `kuratowski` phần chứng tỏ không phẳng: K5 hoặc K3,3 cùng các cạnh; tính tới 12 đỉnh; `is-graphical` dãy bậc có là dãy bậc của một đồ thị đơn không.
 
 Ví dụ: Vẽ đồ thị có trọng số
 
@@ -195,10 +203,15 @@ Các lũy thừa của ma trận kề: \GraphPrint{from=w.walks}.
 
 Lệnh: `\GraphSolvePath`, `\GraphDrawPath`.
 
-- `graph` **bắt buộc**: tên đồ thị đã giải hoặc danh sách cạnh A-B:độ dài; ví dụ `graph=g`
-- `source`: đỉnh xuất phát; không ghi thì là đỉnh đầu; ví dụ `source=A`
-- `target`: đỉnh đích; không ghi thì là đỉnh cuối; ví dụ `target=E`
-- `method`: dijkstra, floyd-warshall (cho phép trọng số âm), bfs duyệt theo chiều rộng, dfs theo chiều sâu; auto tự chọn (một trong `auto`, `dijkstra`, `floyd-warshall`, `bfs`, `dfs`); ví dụ `method=dijkstra`
+Khai một trong các cách:
+
+- `graph=g, source=A, target=D`: đường ngắn nhất
+- `graph=g, source=A, method=bfs`: duyệt theo chiều rộng; dfs là theo chiều sâu
+
+`method` nhận: `auto`, `dijkstra`, `floyd-warshall`, `bfs`, `dfs`.
+
+Thêm vào lệnh vẽ:
+
 - `view`: graph vẽ đồ thị và tô đường đi, table lập bảng từng bước (một trong `graph`, `table`); ví dụ `view=table`
 - `layout`: cách xếp đỉnh; không ghi thì tự chọn (một trong `circle`, `grid`, `tree`, `spring`, `bipartite`, `planar`, `polygon`, `line`); ví dụ `layout=line`
 - `positions`: tự đặt chỗ từng đỉnh, theo thứ tự các đỉnh; ví dụ `positions={(0,0), (2,0), (1,1)}`
@@ -245,10 +258,17 @@ Thứ tự thăm: \GraphPrint{from=b.order}.
 
 Lệnh: `\GraphSolveTree`, `\GraphDrawTree`.
 
-- `graph` **bắt buộc**: tên đồ thị đã giải hoặc danh sách cạnh A-B:chi phí; ví dụ `graph=g`
-- `source`: đỉnh bắt đầu của prim; ví dụ `source=C`
-- `method`: kruskal lấy dần cạnh nhẹ nhất không tạo chu trình, prim lan dần từ một đỉnh (một trong `kruskal`, `prim`); ví dụ `method=prim`
-- `goal`: min tìm cây nhỏ nhất, max tìm cây lớn nhất (một trong `min`, `max`); ví dụ `goal=max`
+Khai một trong các cách:
+
+- `graph=g`: cây khung nhỏ nhất; goal=max là lớn nhất
+- `graph=g, method=prim, source=D`: thuật toán Prim từ đỉnh D
+
+`method` nhận: `kruskal`, `prim`.
+
+`goal` nhận: `min`, `max`.
+
+Thêm vào lệnh vẽ:
+
 - `layout`: cách xếp đỉnh; không ghi thì tự chọn (một trong `circle`, `grid`, `tree`, `spring`, `bipartite`, `planar`, `polygon`, `line`); ví dụ `layout=spring`
 - `positions`: tự đặt chỗ từng đỉnh, theo thứ tự các đỉnh; ví dụ `positions={(0,0), (2,0), (1,1)}`
 - `root`: đỉnh gốc, dùng với layout=tree; ví dụ `root=A`
@@ -280,12 +300,18 @@ Các bước: \GraphPrint{from=u.steps}.
 
 Lệnh: `\GraphSolveCircuit`, `\GraphDrawCircuit`.
 
-- `kind`: euler đi qua mỗi cạnh một lần, hamilton qua mỗi đỉnh một lần, postman qua mọi cạnh rồi về chỗ cũ với tổng nhỏ nhất (một trong `euler`, `hamilton`, `postman`); ví dụ `kind=euler`
-- `graph`: tên đồ thị đã giải hoặc danh sách cạnh A-B, A-B:trọng số; ví dụ `graph=g`
-- `source`: đỉnh xuất phát; ví dụ `source=A`
-- `method`: hierholzer ghép các vòng, fleury đi từng cạnh và tránh cầu (một trong `fleury`, `hierholzer`); ví dụ `method=auto`
-- `goal`: min tìm chu trình Hamilton ngắn nhất, max dài nhất (một trong `min`, `max`); ví dụ `goal=max`
-- `closed-walk`: true thì được đi lại đỉnh và cạnh đã qua, miễn là qua mọi đỉnh rồi về chỗ cũ; ví dụ `closed-walk=true`
+Khai một trong các cách:
+
+- `kind=euler, graph=h`: đường hoặc chu trình Euler
+- `kind=hamilton, graph=h`: chu trình Hamilton; có trọng số thì tìm chu trình ngắn nhất
+- `kind=postman, graph=g`: bài toán người đưa thư
+
+`method` nhận: `fleury`, `hierholzer`.
+
+`goal` nhận: `min`, `max`.
+
+Thêm vào lệnh vẽ:
+
 - `layout`: cách xếp đỉnh; không ghi thì tự chọn (một trong `circle`, `grid`, `tree`, `spring`, `bipartite`, `planar`, `polygon`, `line`); ví dụ `layout=straight`
 - `positions`: tự đặt chỗ từng đỉnh, theo thứ tự các đỉnh; ví dụ `positions={(0,0), (2,0), (1,1)}`
 - `root`: đỉnh gốc, dùng với layout=tree; ví dụ `root=A`
@@ -324,10 +350,15 @@ Phải đi thêm $\GraphPrint{from=p.extra-weight}$, tổng cộng $\GraphPrint{
 
 Lệnh: `\GraphSolveFlow`, `\GraphDrawFlow`.
 
-- `graph` **bắt buộc**: tên đồ thị đã giải hoặc danh sách cạnh A-B:sức chứa; ví dụ `graph=g`
-- `source` **bắt buộc**: đỉnh phát; ví dụ `source=S`
-- `target` **bắt buộc**: đỉnh thu; ví dụ `target=T`
-- `disjoint`: tìm các đường không chung cạnh (edge) hoặc không chung đỉnh (vertex); khi đó mỗi cạnh chỉ dùng một lần (một trong `edge`, `vertex`); ví dụ `disjoint=vertex`
+Khai một trong các cách:
+
+- `graph={S-A:10, S-B:5, A-B:15, A-T:9, B-T:8}, source=S, target=T`: luồng cực đại, lát cắt nhỏ nhất
+- `graph={S-A:10, S-B:5, A-B:15, A-T:9, B-T:8}, source=S, target=T, disjoint=edge`: nhiều đường nhất không chung cạnh
+
+`disjoint` nhận: `edge`, `vertex`.
+
+Thêm vào lệnh vẽ:
+
 - `layout`: cách xếp đỉnh; không ghi thì tự chọn (một trong `circle`, `grid`, `tree`, `spring`, `bipartite`, `planar`, `polygon`, `line`); ví dụ `layout=straight`
 - `positions`: tự đặt chỗ từng đỉnh, theo thứ tự các đỉnh; ví dụ `positions={(0,0), (2,0), (1,1)}`
 - `root`: đỉnh gốc, dùng với layout=tree; ví dụ `root=A`
@@ -357,9 +388,12 @@ Có $\GraphPrint{from=d.value}$ đường: \GraphPrint{from=d.disjoint-paths}.
 
 Lệnh: `\GraphSolveMatching`, `\GraphDrawMatching`.
 
-- `graph` **bắt buộc**: tên đồ thị đã giải hoặc danh sách cạnh; ví dụ `graph=g`
-- `left`: các đỉnh ở phía trái; không ghi thì tự chia hai phía; ví dụ `left={A, B, C, D}`
-- `right`: các đỉnh ở phía phải; ví dụ `right=m2`
+Khai một trong các cách:
+
+- `graph={A-X, A-Y, B-X, C-X, C-Y, D-Y, D-Z}`: cặp ghép lớn nhất; hai phía tự nhận ra
+
+Thêm vào lệnh vẽ:
+
 - `layout`: cách xếp đỉnh; không ghi thì tự chọn (một trong `circle`, `grid`, `tree`, `spring`, `bipartite`, `planar`, `polygon`, `line`); ví dụ `layout=bipartite`
 - `positions`: tự đặt chỗ từng đỉnh, theo thứ tự các đỉnh; ví dụ `positions={(0,0), (2,0), (1,1)}`
 - `root`: đỉnh gốc, dùng với layout=tree; ví dụ `root=A`
@@ -388,11 +422,17 @@ Các cặp: \GraphPrint{from=n.edges}.
 
 Lệnh: `\GraphSolveColoring`, `\GraphDrawColoring`.
 
-- `kind`: vertex tô đỉnh, edge tô cạnh, ramsey tô cạnh tránh nhóm một màu, five-color tô đồ thị phẳng không quá 5 màu (một trong `vertex`, `edge`, `ramsey`, `five-color`); ví dụ `kind=vertex`
-- `graph`: tên đồ thị đã giải hoặc danh sách cạnh; ví dụ `graph=g`
-- `colors`: số màu được dùng; với ramsey là số màu, hoặc màu của từng cạnh để kiểm tra; ví dụ `colors=2`
-- `method`: exact ít màu nhất, greedy tô lần lượt, dsatur ưu tiên đỉnh kề nhiều màu nhất (một trong `greedy`, `dsatur`, `exact`); ví dụ `method=auto`
-- `sizes`: cỡ nhóm cần tránh của mỗi màu, dùng với ramsey; ví dụ `sizes={3, 3}`
+Khai một trong các cách:
+
+- `kind=vertex, graph=h`: tô đỉnh bằng ít màu nhất; method=greedy, dsatur là theo thuật toán
+- `kind=edge, graph=h`: tô cạnh
+- `kind=ramsey, graph={A-B, B-C, C-A}, colors={1, 2, 2}, sizes={3, 3}`: màu của từng cạnh: có tam giác một màu không
+- `kind=five-color, graph={A-B, B-C, C-A}`: tô đồ thị phẳng bằng năm màu
+
+`method` nhận: `greedy`, `dsatur`, `exact`.
+
+Thêm vào lệnh vẽ:
+
 - `layout`: cách xếp đỉnh; không ghi thì tự chọn (một trong `circle`, `grid`, `tree`, `spring`, `bipartite`, `planar`, `polygon`, `line`); ví dụ `layout=straight`
 - `positions`: tự đặt chỗ từng đỉnh, theo thứ tự các đỉnh; ví dụ `positions={(0,0), (2,0), (1,1)}`
 - `root`: đỉnh gốc, dùng với layout=tree; ví dụ `root=A`
@@ -438,9 +478,15 @@ Ví dụ: Dùng màu đã tô khi vẽ đồ thị
 
 Lệnh: `\GraphSolveExtremal`, `\GraphDrawExtremal`.
 
-- `kind`: clique nhóm đầy đủ, independent tập độc lập, max-cut lát cắt lớn nhất, forbidden đồ thị con cấm (một trong `clique`, `independent`, `max-cut`, `forbidden`); ví dụ `kind=clique`
-- `graph`: tên đồ thị đã giải hoặc danh sách cạnh A-B, A-B:trọng số; ví dụ `graph=g`
-- `subgraph`: đồ thị con cần tránh: K4, K2,3, C4, P5; tên có dấu phẩy thì đặt trong ngoặc nhọn; ví dụ `subgraph=C4`
+Khai một trong các cách:
+
+- `kind=clique, graph=h`: tập đỉnh đôi một kề nhau lớn nhất
+- `kind=independent, graph=h`: tập đỉnh đôi một không kề lớn nhất
+- `kind=max-cut, graph=g`: chia đỉnh thành hai phần nhiều cạnh nối nhất
+- `kind=forbidden, graph=h, subgraph=C4`: có chứa đồ thị con này không: K3, C5, P3, {K2,3}
+
+Thêm vào lệnh vẽ:
+
 - `layout`: cách xếp đỉnh; không ghi thì tự chọn (một trong `circle`, `grid`, `tree`, `spring`, `bipartite`, `planar`, `polygon`, `line`); ví dụ `layout=straight`
 - `positions`: tự đặt chỗ từng đỉnh, theo thứ tự các đỉnh; ví dụ `positions={(0,0), (2,0), (1,1)}`
 - `root`: đỉnh gốc, dùng với layout=tree; ví dụ `root=A`
@@ -479,10 +525,14 @@ Không chứa C4: \GraphPrint{from=y.is-free}; số cạnh $\GraphPrint{from=y.v
 
 Lệnh: `\GraphSolveTournament`, `\GraphDrawTournament`.
 
-- `edges`: các trận đấu, viết A-B là A thắng B; ví dụ `edges={A-B, B-C, C-A, A-D, B-D, D-C}`
-- `scores`: số trận thắng của từng đội; nếu có giải đấu như vậy thì dựng một giải mẫu; ví dụ `scores={1, 1, 2, 3, 3}`
-- `graph`: tên đồ thị có hướng đã giải; ví dụ `graph=A-B:2, B-C:3`
-- `vertices`: tên và thứ tự các đội; ví dụ `vertices={A, B, C}`
+Khai một trong các cách:
+
+- `edges={A-B, B-C, C-A}`: mỗi cặp một trận, bên trái thắng
+- `scores={1, 1, 2, 2}`: dãy điểm có xảy ra được không
+- `graph={A-B, B-C, C-A}`: từ một đồ thị có hướng đã khai, hoặc viết thẳng
+
+Thêm vào lệnh vẽ:
+
 - `layout`: cách xếp đỉnh; không ghi thì tự chọn (một trong `circle`, `grid`, `tree`, `spring`, `bipartite`, `planar`, `polygon`, `line`); ví dụ `layout=straight`
 - `positions`: tự đặt chỗ từng đỉnh, theo thứ tự các đỉnh; ví dụ `positions={(0,0), (2,0), (1,1)}`
 - `root`: đỉnh gốc, dùng với layout=tree; ví dụ `root=A`
@@ -510,7 +560,9 @@ Có giải đấu như vậy: \GraphPrint{from=s.is-valid-scores}.
 
 Lệnh: `\GraphSolveLattice`, `\GraphDrawLattice`.
 
-- `points` **bắt buộc**: các đỉnh có tọa độ nguyên, theo thứ tự nối; ví dụ `points={(0,0), (5,0), (5,4), (2,2), (0,4)}`
+Khai một trong các cách:
+
+- `points={(0,0), (4,0), (4,3), (0,3)}`: đa giác đỉnh nguyên: diện tích, điểm nguyên, công thức Pick
 
 Kết quả: `area` diện tích đa giác; `interior` số điểm nguyên nằm trong; `boundary` số điểm nguyên trên biên; `interior-points` các điểm nguyên nằm trong; undefined khi đa giác quá lớn; `boundary-points` các điểm nguyên trên biên; undefined khi có quá 200 điểm; `ehrhart` đa thức Ehrhart: số điểm nguyên của đa giác phóng to t lần; `minkowski` đa giác có thỏa giả thiết của định lý Minkowski không: lồi, đối xứng qua gốc tọa độ, diện tích lớn hơn 4; `minkowski-point` một điểm nguyên khác gốc tọa độ nằm trong, khi thỏa định lý Minkowski.
 
@@ -528,11 +580,17 @@ $S = I + \frac{B}{2} - 1 = \GraphPrint{from=l.area}$.
 
 Lệnh: `\GraphSolveHull`, `\GraphDrawHull`.
 
-- `points` **bắt buộc**: các điểm có tọa độ hữu tỉ, thứ tự tùy ý; ví dụ `points={(0,0), (5,1), (6,4), (3,2), (2,5), (4,3), (1,2)}`
-- `method`: Phương pháp giải (theo đối tượng) (một trong `monotone-chain`, `graham`, `jarvis`); ví dụ `method=auto`
+Khai một trong các cách:
+
+- `points={(0,0), (4,0), (4,3), (1,1), (0,3)}`: bao lồi; method=jarvis, graham
+
+`method` nhận: `monotone-chain`, `graham`, `jarvis`.
+
+Thêm vào lệnh vẽ:
+
 - `show`: phần vẽ thêm: diameter là đường kính, circle là đường tròn nhỏ nhất; ví dụ `show={diameter, circle}`
 
-Kết quả: `vertices`, `area`, `perimeter`, `diameter`, `width`, `enclosing-circle`, `diameter-pair`, `antipodal-pairs`, `jung-bound`, `reuleaux-area`, `reuleaux-perimeter`, `lune`, `steps`.
+Kết quả: `vertices` các đỉnh của bao lồi, từ đỉnh trái nhất đi ngược chiều kim đồng hồ; `area` diện tích bao lồi; `perimeter` chu vi bao lồi; `diameter` khoảng cách lớn nhất giữa hai điểm; `width` bề rộng của dải song song hẹp nhất chứa các điểm; `enclosing-circle` phương trình đường tròn nhỏ nhất chứa các điểm; `diameter-pair` hai điểm xa nhau nhất; `antipodal-pairs` các cặp đỉnh có hai đường thẳng song song đi qua kẹp cả bao lồi; `jung-bound` cận Jung: bán kính d/√3 luôn đủ phủ tập có đường kính d; `reuleaux-area` diện tích tam giác Reuleaux có bề rộng bằng đường kính; `reuleaux-perimeter` chu vi tam giác Reuleaux ấy; `lune` diện tích phần chung của hai hình tròn bán kính d có tâm ở hai điểm xa nhất; `steps` các bước: + là thêm điểm, - là loại điểm.
 
 Ví dụ: Hai điểm xa nhất và đường tròn nhỏ nhất
 
@@ -547,11 +605,14 @@ Diện tích $\GraphPrint{from=h.area}$, đường kính $\GraphPrint{from=h.dia
 
 Lệnh: `\GraphSolveTiling`, `\GraphDrawTiling`.
 
-- `rows` **bắt buộc**: Số hàng của bảng, từ 1 đến 12; ví dụ `rows=8`
-- `cols` **bắt buộc**: Số cột của bảng, từ 1 đến 12; ví dụ `cols=8`
-- `tile` **bắt buộc**: Hình của quân lát: 1x2, 1x3, 2x3… hoặc L3, L4, S4, T4; ví dụ `tile=1x2`
-- `holes`: Các ô bỏ đi, mỗi ô ghi (hàng, cột); hàng đếm từ trên xuống; ví dụ `holes={(1,1), (8,8)}`
-- `method`: bất biến được dùng; auto thử hết, none chỉ tìm cách lát (một trong `auto`, `chessboard`, `complex-roots`, `none`); ví dụ `method=auto`
+Khai một trong các cách:
+
+- `rows=5, cols=5, tile=L3, holes={(3,3)}`: lát bảng bằng quân L3, 1x2, T4...; holes là các ô bỏ
+
+`method` nhận: `auto`, `chessboard`, `complex-roots`, `none`.
+
+Thêm vào lệnh vẽ:
+
 - `view`: placement vẽ cách lát, chessboard tô bàn cờ, diagonal ghi số lớp đường chéo, complex-roots ghi lũy thừa căn của đơn vị (một trong `placement`, `chessboard`, `diagonal`, `complex-roots`); ví dụ `view=chessboard`
 
 Kết quả: `exists` bảng có lát được không; undefined khi phải dừng sau 3000 bước; `placement` một cách lát, mỗi quân là dãy ô (hàng, cột); `invariant` lý do không lát được: area (số ô), chessboard, complex-roots; none khi không có bất biến nào cản; `cells` số ô phải lát; `black` số ô đen, ô góc trên bên trái là đen; `white` số ô trắng; `invariant-sum` tổng w^(hàng + cột) trên các ô, w là căn bậc k của đơn vị, k là cạnh dài của quân; khác 0 thì không lát được; `reason` hệ thức chứng tỏ không lát được; search khi đã thử hết mọi cách.
@@ -576,9 +637,10 @@ Ví dụ: Lát bằng quân chữ L
 
 Lệnh: `\GraphSolveFarey`. Không có lệnh vẽ.
 
-- `order`: Cấp của đạo hàm, bậc của đa thức Taylor, hoặc cấp của dãy Farey; ví dụ `order=5`
-- `depth`: Số tầng của cây Stern–Brocot, từ 1 đến 6; ví dụ `depth=3`
-- `coins`: Các loại đồng xu của bài toán Frobenius, số nguyên dương; ví dụ `coins={6, 9, 20}`
+Khai một trong các cách:
+
+- `order=5`: dãy Farey bậc 5
+- `coins={6, 9, 20}`: số tiền lớn nhất không đổi được bằng các loại xu này
 
 Kết quả: `terms` các phân số tối giản từ 0 đến 1 có mẫu không quá order; `count` số phân số trong dãy; `tree` các tầng đầu của cây Stern–Brocot, cách nhau bởi dấu chấm phẩy; `frobenius` số tiền lớn nhất không trả được bằng các đồng xu; undefined khi các đồng xu có ước chung lớn hơn 1 hoặc có đồng 1; `representable-count` số số tiền từ 0 đến số Frobenius trả được.
 

@@ -1,0 +1,70 @@
+# Mỗi dòng: "khóa | nghĩa". Dòng "! ..." là ghi chú. Mọi dòng được biên dịch thật trên CI; mọi kiểu nhập của gói phải có ít nhất một dòng.
+
+[= chung]
+\GraphSolveGraph{id=g, edges={A-B:4, A-C:1, C-B:2, B-D:5, C-D:8}}
+\GraphSolveGraph{id=h, edges={A-B, B-C, C-D, D-A, A-C, B-D, C-E, D-E}}
+
+[Graph]
+edges={A-B:4, A-C:1, C-B:2, B-D:5} | mỗi cạnh là A-B, có trọng số thì A-B:4
+edges={A-B, B-C, C-A}, directed=true, vertices={A, B, C, D} | có hướng từ trái sang phải; vertices thêm đỉnh cô lập
+edges={A-B, A-B, B-C}, multiple=true | cho phép cạnh lặp
+matrix={0, 1, 1; 1, 0, 1; 1, 1, 0} | ma trận kề
+family=complete, n=5 | họ có sẵn: complete, cycle, path, star, wheel... với n đỉnh
+family=bipartite, sizes={3, 3} | hai phía đầy đủ; family=grid, sizes={2, 3} là lưới
+family=regular, n=6, k=3 | đều bậc 3
+prufer={4, 4, 5} | cây từ mã Prüfer
+points={(0,0), (4,0), (5,3), (1,1), (0,3)}, join=triangulation | nối các điểm trong mặt phẳng
+points={(0,0), (1,0), (1,1), (3,1)}, join=within-distance, threshold=2 | nối các điểm cách nhau không quá 2
+graph=g, op=complement | đồ thị mới từ g: complement, line-graph, dual, closure, subdivide
+graph=g, op=remove, edges={A-C} | bỏ cạnh hoặc bỏ đỉnh (vertices={A}); subgraph, contract viết tương tự
+degree-sequence={2, 2, 2, 1, 1} | dựng đồ thị có dãy bậc cho trước
+
+[Path]
+graph=g, source=A, target=D | đường ngắn nhất
+graph=g, source=A, method=bfs | duyệt theo chiều rộng; dfs là theo chiều sâu
+
+[Tree]
+graph=g | cây khung nhỏ nhất; goal=max là lớn nhất
+graph=g, method=prim, source=D | thuật toán Prim từ đỉnh D
+
+[Circuit]
+kind=euler, graph=h | đường hoặc chu trình Euler
+kind=hamilton, graph=h | chu trình Hamilton; có trọng số thì tìm chu trình ngắn nhất
+kind=postman, graph=g | bài toán người đưa thư
+
+[Flow]
+graph={S-A:10, S-B:5, A-B:15, A-T:9, B-T:8}, source=S, target=T | luồng cực đại, lát cắt nhỏ nhất
+graph={S-A:10, S-B:5, A-B:15, A-T:9, B-T:8}, source=S, target=T, disjoint=edge | nhiều đường nhất không chung cạnh
+
+[Matching]
+graph={A-X, A-Y, B-X, C-X, C-Y, D-Y, D-Z} | cặp ghép lớn nhất; hai phía tự nhận ra
+
+[Coloring]
+kind=vertex, graph=h | tô đỉnh bằng ít màu nhất; method=greedy, dsatur là theo thuật toán
+kind=edge, graph=h | tô cạnh
+kind=ramsey, graph={A-B, B-C, C-A}, colors={1, 2, 2}, sizes={3, 3} | màu của từng cạnh: có tam giác một màu không
+kind=five-color, graph={A-B, B-C, C-A} | tô đồ thị phẳng bằng năm màu
+
+[Extremal]
+kind=clique, graph=h | tập đỉnh đôi một kề nhau lớn nhất
+kind=independent, graph=h | tập đỉnh đôi một không kề lớn nhất
+kind=max-cut, graph=g | chia đỉnh thành hai phần nhiều cạnh nối nhất
+kind=forbidden, graph=h, subgraph=C4 | có chứa đồ thị con này không: K3, C5, P3, {K2,3}
+
+[Tournament]
+edges={A-B, B-C, C-A} | mỗi cặp một trận, bên trái thắng
+scores={1, 1, 2, 2} | dãy điểm có xảy ra được không
+graph={A-B, B-C, C-A} | từ một đồ thị có hướng đã khai, hoặc viết thẳng
+
+[Lattice]
+points={(0,0), (4,0), (4,3), (0,3)} | đa giác đỉnh nguyên: diện tích, điểm nguyên, công thức Pick
+
+[Hull]
+points={(0,0), (4,0), (4,3), (1,1), (0,3)} | bao lồi; method=jarvis, graham
+
+[Tiling]
+rows=5, cols=5, tile=L3, holes={(3,3)} | lát bảng bằng quân L3, 1x2, T4...; holes là các ô bỏ
+
+[Farey]
+order=5 | dãy Farey bậc 5
+coins={6, 9, 20} | số tiền lớn nhất không đổi được bằng các loại xu này

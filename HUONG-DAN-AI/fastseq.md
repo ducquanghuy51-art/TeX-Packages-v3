@@ -28,7 +28,8 @@ Biên dịch bằng `lualatex`. Tệp `.sty` lấy ở https://ducquanghuy51-art
 | Vẽ | `\SeqDraw<Đối tượng>{id=TÊN}` | mỗi lệnh ra một hình |
 
 - Giá trị có dấu phẩy, dấu `=` hoặc ngoặc vuông phải bọc ngoặc nhọn: `khóa={...}`.
-- Kết quả có căn, số pi hay góc lẻ: luôn ghi `decimals` và dùng dấu `\approx`.
+- Kết quả giữ dạng đúng: phân số, căn, số pi. Muốn số thập phân thì ghi `decimals=2` và dùng dấu `\approx`.
+- Khóa cần một đối tượng khác thì nhận tên đã khai (`id`) hoặc giá trị viết thẳng. Dùng lại từ hai lần trở lên thì khai trước rồi gọi tên.
 - Trường là chữ hoặc đúng/sai (`true`, `false`) thì lấy bằng `\SeqVal{TÊN.trường}`, đặt ngoài công thức.
 - Đặt chung cho cả tài liệu: `\SeqSetup{decimals=2}`. Đổi màu hình: `\TCTheme{name=sgk-vietnam}`; in đen trắng: `\TCTheme{mode=bw}`.
 
@@ -48,22 +49,25 @@ Biên dịch bằng `lualatex`. Tệp `.sty` lấy ở https://ducquanghuy51-art
 
 Lệnh: `\SeqSolveProgression`, `\SeqDrawProgression`.
 
-- `kind`: cấp số cộng (ap) hoặc cấp số nhân (gp) (một trong `ap`, `gp`); ví dụ `kind=ap`
-- `first-term`: Số hạng đầu của cấp số; ví dụ `first-term=12`
-- `diff`: công sai, khi kind=ap; ví dụ `diff=-3`
-- `ratio`: công bội, khi kind=gp; ví dụ `ratio=1/2`
-- `given`: hai điều kiện: u_3 = 7 là số hạng, S_4 = 28 là tổng; cấp số nhân chỉ nhận hai số hạng; ví dụ `given={u_2 + u_5 = 20, S_4 = 28}`
-- `sign`: chọn công bội dương hay âm khi có hai đáp số (một trong `positive`, `negative`); ví dụ `sign=positive`
-- `between`: hai số ở hai đầu; ví dụ `between={2, 20}`
-- `insert`: số các số chèn vào giữa; ví dụ `insert=5`
-- `terms`: từ ba số hạng liên tiếp trở lên, để xem có là cấp số không; ví dụ `terms={m-1, 2m+1, m^2+3}`
-- `param`: tên tham số có trong các số hạng; ví dụ `param=m`
-- `n`: số số hạng; không ghi thì số hạng và tổng viết theo n; ví dụ `n=8`
+Khai một trong các cách:
+
+- `kind=ap, first-term=12, diff=-3, n=8`: cấp số cộng cho u1 và công sai; n là số số hạng
+- `kind=gp, first-term=4, ratio=1/2, n=5`: cấp số nhân cho u1 và công bội; |q| < 1 thì có trường infinite-sum
+- `kind=ap, given={u_2 + u_5 = 20, S_4 = 28}, n=10`: hai điều kiện về số hạng (u_k) và tổng (S_k); tìm được first-term và diff
+- `kind=gp, given={u_2 = 6, u_4 = 24}, sign=positive, n=5`: cấp số nhân từ hai số hạng; sign chọn dấu của công bội
+- `kind=ap, between={2, 20}, insert=5`: chèn 5 số vào giữa 2 và 20 (kind=gp cũng được)
+- `terms={3, 6, 12}`: xét ba số hạng trở lên có lập thành cấp số không: is-ap, is-gp
+- `terms={m-1, 2m+1, m^2+3}, param=m`: tìm m để ba số lập thành cấp số cộng: param-values
+
+`sign` nhận: `positive`, `negative`.
+
+Thêm vào lệnh vẽ:
+
 - `draw-step`: Chỉ vẽ chừng ấy phần đầu tiên: bất phương trình, số hạng, bước của mạng nhện hoặc kì; ví dụ `draw-step=2`
 - `window`: Khung cửa sổ vẽ {xmin, xmax, ymin, ymax}; ví dụ `window={-5, 5, -5, 5}`
 - `orientation`: Hướng mọc của cây, hoặc hướng của bảng (một trong `right`, `down`); ví dụ `orientation=right`
 
-Kết quả: `first-term`, `diff`, `ratio`, `common`, `terms`, `term-n`, `sum-n`, `is-ap`, `is-gp`, `infinite-sum`, `inserted`, `param-values`, `solutions`, `steps`.
+Kết quả: `first-term` số hạng đầu; `diff` công sai; `ratio` công bội; `common` công sai hoặc công bội; `terms` các số hạng đầu, nhiều nhất 30; `term-n` số hạng thứ n; `sum-n` tổng n số hạng đầu; `is-ap` dãy có là cấp số cộng không; `is-gp` dãy có là cấp số nhân không; `infinite-sum` tổng của cấp số nhân lùi vô hạn; `inserted` các số được chèn vào; `param-values` các giá trị của tham số; `solutions` số đáp số; `steps` lời giải từng bước.
 
 Ví dụ: Số hạng thứ n và tổng
 
@@ -122,26 +126,29 @@ Ví dụ: Quả bóng nảy
 
 Lệnh: `\SeqSolveFormula`, `\SeqDrawFormula`.
 
-- `expr`: công thức của số hạng thứ n; ví dụ `expr={(3n-2)/(n+1)}`
-- `recurrence`: hệ thức như u_(n+1) = 2u_n + 1, lùi nhiều nhất hai số hạng; ví dụ `recurrence={u_(n+1) = u_n/2 + 3}`
-- `init`: các số hạng đầu của dãy truy hồi; ví dụ `init=1`
-- `sequence`: dãy ban đầu: tên một dãy đã giải, hoặc công thức; ví dụ `sequence=n^2`
-- `op`: phép toán trên dãy (một trong `add`, `sub`, `mul`, `div`, `shift`, `reciprocal`, `partial-sum`, `difference`, `even-terms`, `odd-terms`); ví dụ `op=partial-sum`
-- `second`: dãy thứ hai khi cộng, trừ, nhân, chia; ví dụ `second=2n + 1`
-- `shift-by`: số bậc dời, khi op=shift; ví dụ `shift-by=2`
-- `terms`: vài số hạng đầu, để tìm công thức; ví dụ `terms={1, 3, 6, 10, 15}`
-- `var`: chữ chỉ số, thường là n; ví dụ `var=x`
-- `n`: số số hạng cần tính, mặc định 10; ví dụ `n=9`
-- `start`: chỉ số của số hạng đầu, mặc định 1; ví dụ `start=0`
-- `where`: điều kiện cần tìm: u_n > 100, hoặc S_n >= 50 với tổng; ví dụ `where={u_n > 100}`
-- `epsilon`: khoảng cách tới giới hạn; ví dụ `epsilon=1/2`
-- `max-order`: số bậc sai phân, mặc định 3; ví dụ `max-order=3`
+Khai một trong các cách:
+
+- `expr={(3n-2)/(n+1)}, n=8`: dãy cho bằng công thức: terms, limit, is-monotonic
+- `expr={(3n-2)/(n+1)}, epsilon=1/100`: từ n nào thì u_n cách giới hạn chưa tới 1/100: epsilon-index
+- `expr=2n - 1, where={S_n >= 50}`: n nhỏ nhất thỏa điều kiện trên u_n hoặc S_n: found-index
+- `expr=k^2, var=k, start=0, n=4`: đổi chữ chỉ số, đổi chỉ số đầu
+- `recurrence={u_(n+1) = u_n/2 + 3}, init=2, n=5`: dãy truy hồi: closed-form, limit
+- `recurrence={u_(n+2) = u_(n+1) + u_n}, init={1, 1}, n=8`: truy hồi cấp hai, cho hai số hạng đầu
+- `sequence=s, op=partial-sum, n=5`: dãy mới từ dãy s; sequence nhận cả công thức như n^2
+- `sequence=n^2, op=shift, shift-by=2, n=4`: dời chỉ số
+- `sequence=1/n, op=add, second=3, n=4`: add, sub, mul, div cần thêm second
+- `terms={1, 3, 6, 10, 15}`: đoán công thức từ vài số hạng: closed-form
+
+`op` nhận: `add`, `sub`, `mul`, `div`, `shift`, `reciprocal`, `partial-sum`, `difference`, `even-terms`, `odd-terms`.
+
+Thêm vào lệnh vẽ:
+
 - `show-values`: Có ghi số lên hình hay không; ví dụ `show-values=true`
 - `draw-step`: Chỉ vẽ chừng ấy phần đầu tiên: bất phương trình, số hạng, bước của mạng nhện hoặc kì; ví dụ `draw-step=2`
 - `window`: Khung cửa sổ vẽ {xmin, xmax, ymin, ymax}; ví dụ `window={-5, 5, -5, 5}`
 - `orientation`: Hướng mọc của cây, hoặc hướng của bảng (một trong `right`, `down`); ví dụ `orientation=right`
 
-Kết quả: `terms`, `diffs`, `limit`, `limit-status`, `limit-form`, `converges`, `closed-form`, `found-index`, `epsilon-index`, `is-monotonic`, `trend`, `poly-degree`, `char-roots`, `fixed-point`, `steps`.
+Kết quả: `terms` các số hạng; `diffs` các sai phân, mỗi bậc trong một ngoặc vuông; `limit` giới hạn; `limit-status` hữu hạn (finite), vô cực (infinite), không có (none) hoặc chưa kết luận được (unknown); `limit-form` dạng của dãy: rational, radical, exponential, power, trig, logarithm, constant, recurrence; `converges` dãy có giới hạn hữu hạn không; `closed-form` công thức của số hạng thứ n; `found-index` chỉ số đầu tiên thỏa where; `epsilon-index` chỉ số đầu tiên mà dãy cách giới hạn chưa tới epsilon; `is-monotonic` dãy có chỉ tăng hoặc chỉ giảm không, xét 200 số hạng đầu; `trend` tăng (increasing), giảm (decreasing), không đổi (constant), non-decreasing, non-increasing, hoặc none; `poly-degree` bậc, khi dãy là đa thức của n; `char-roots` nghiệm của phương trình đặc trưng; `fixed-point` các số L mà u_n = L thì dãy đứng yên; `steps` lời giải từng bước.
 
 Ví dụ: Giới hạn, và từ đâu dãy gần giới hạn
 
@@ -194,11 +201,11 @@ $n = \SeqPrint{from=w.found-index}$.
 
 Lệnh: `\SeqSolveSum`. Không có lệnh vẽ.
 
-- `expr`: số hạng cần cộng, hoặc tên một Formula đã giải; ví dụ `expr=n^2`
-- `lower`: chỉ số bắt đầu; ví dụ `lower=1`
-- `upper`: chỉ số kết thúc; ví dụ `upper=8`
-- `var`: chữ chỉ số, thường là n; ví dụ `var=k`
-- `threshold`: số mà tổng cần đạt; ví dụ `threshold=100`
+Khai một trong các cách:
+
+- `expr=n^2, lower=1, upper=5`: tổng có số hạng thứ n là n^2, n từ 1 đến 5
+- `expr={1/(k*(k+1))}, var=k, lower=1, upper=9`: chữ chỉ số khác
+- `expr={3*2^n}, lower=0, upper=8, threshold=1000`: chỉ số đầu tiên mà tổng đạt 1000
 
 Kết quả: `total` tổng; `partials` các tổng riêng, nhiều nhất 30; `closed-form` tổng viết theo n; `found-index` chỉ số đầu tiên mà tổng đạt threshold; `infinite-sum` số mà tổng tới gần khi cộng mãi; `sum-kind` đa thức (polynomial), cấp số nhân (geometric), rút gọn được (telescoping) hoặc other.
 
@@ -220,16 +227,12 @@ Tổng bằng $\SeqPrint{from=t.total}$; cộng mãi thì tới $\SeqPrint{from=
 
 Lệnh: `\SeqSolveInduction`. Không có lệnh vẽ.
 
-- `kind`: tổng (sum), chia hết (divisibility), bất đẳng thức (inequality) hoặc dãy truy hồi (strong) (một trong `sum`, `divisibility`, `inequality`, `strong`); ví dụ `kind=sum`
-- `expr`: số hạng của tổng, hoặc biểu thức cần chia hết; ví dụ `expr=n^2`
-- `rhs`: vế phải cần chứng minh; ví dụ `rhs={n(n+1)(2n+1)/6}`
-- `divisor`: số chia; ví dụ `divisor=3`
-- `ineq`: bất đẳng thức cần chứng minh; ví dụ `ineq={2^n > n^2}`
-- `recurrence`: hệ thức truy hồi của dãy; ví dụ `recurrence=u_(n+1) = u_n/2 + 3`
-- `init`: các số hạng đầu của dãy; ví dụ `init={0, 1}`
-- `start`: số bắt đầu, mặc định 1; ví dụ `start=0`
-- `var`: chữ chỉ số, thường là n; ví dụ `var=x`
-- `n`: số trường hợp thử tiếp sau start, mặc định 20; ví dụ `n=5`
+Khai một trong các cách:
+
+- `kind=sum, expr=n^2, rhs={n(n+1)(2n+1)/6}`: chứng minh tổng các số hạng expr bằng rhs
+- `kind=divisibility, expr={n^3 + 2n}, divisor=3`: expr chia hết cho divisor
+- `kind=inequality, ineq={2^n > n^2}, start=5`: bất đẳng thức với mọi n từ start; sai thì chỉ ra n sai đầu tiên
+- `kind=strong, recurrence={u_(n+2) = 3u_(n+1) - 2u_n}, init={3, 5}, rhs={2^n + 1}`: công thức tổng quát của dãy truy hồi
 
 Kết quả: `holds` mệnh đề đúng với mọi số đã thử; `base-holds` bước cơ sở có đúng không; `step-holds` đúng ở k thì có đúng ở k + 1 không, với các số đã thử; `base-left` vế trái ở bước cơ sở; `base-right` vế phải ở bước cơ sở; `first-failure` số đầu tiên làm mệnh đề sai; `steps` bước cơ sở, giả thiết và điều cần chứng minh.
 
@@ -258,7 +261,10 @@ Sai lần đầu ở $n = \SeqPrint{from=b.first-failure}$.
 
 Lệnh: `\SeqSolveDecimal`. Không có lệnh vẽ.
 
-- `decimal` **bắt buộc**: số thập phân, phần lặp lại viết trong ngoặc tròn; dấu thập phân là chấm hoặc phẩy; ví dụ `decimal={2.1(45)}`
+Khai một trong các cách:
+
+- `decimal={0.(3)}`: phần tuần hoàn đặt trong ngoặc tròn
+- `decimal={2.1(45)}`: 2,1454545...
 
 Kết quả: `fraction` phân số tối giản; `period` chu kì; `numerator` tử số; `denominator` mẫu số; `steps` lời giải từng bước.
 
@@ -273,25 +279,38 @@ $2{,}1(45) = \SeqPrint{from=x.fraction}$, chu kì \SeqPrint{from=x.period}.
 
 Lệnh: `\SeqSolveFinance`, `\SeqDrawFinance`.
 
-- `kind`: lãi đơn (simple), lãi kép (compound), gửi góp (savings), rút dần (annuity), vay (loan), tìm số còn thiếu (…-goal), vay với tiền trả đã biết (loan-by-payment) (một trong `simple`, `compound`, `savings`, `annuity`, `loan`, `simple-goal`, `compound-goal`, `savings-goal`, `loan-by-payment`); ví dụ `kind=compound`
-- `principal`: số tiền ban đầu; ví dụ `principal=10`
-- `rate`: lãi suất trong một rate-unit, viết 8% hoặc 0.08; ví dụ `rate=8\%`
-- `periods`: số kì; ví dụ `periods=5`
-- `payment`: số tiền góp hoặc trả mỗi kì; ví dụ `payment=5`
-- `withdraw`: số tiền rút mỗi kì; không ghi thì rút đều cho hết; ví dụ `withdraw=300`
-- `threshold`: số tiền cần có; ví dụ `threshold=200`
-- `method`: trả đều cả gốc lẫn lãi (equal-payment) hoặc trả gốc đều (equal-principal) (một trong `equal-payment`, `equal-principal`); ví dụ `method=equal-principal`
-- `period-unit`: độ dài một kì; không ghi thì bằng rate-unit (một trong `year`, `half-year`, `quarter`, `month`); ví dụ `period-unit=month`
-- `rate-unit`: lãi suất tính theo năm, nửa năm, quý hay tháng (một trong `year`, `half-year`, `quarter`, `month`); ví dụ `rate-unit=month`
-- `compounding`: bao lâu nhập lãi một lần; không ghi thì mỗi kì một lần (một trong `year`, `half-year`, `quarter`, `month`, `continuous`); ví dụ `compounding=quarter`
-- `inflation`: lạm phát mỗi năm; ví dụ `inflation=3%`
-- `timing`: góp, rút, trả ở cuối kì (end) hay đầu kì (start) (một trong `end`, `start`); ví dụ `timing=start`
-- `round-to`: làm tròn mọi số tiền tới bội của số này; ví dụ `round-to=0.5`
+Khai một trong các cách:
+
+- `kind=simple, principal=1000, rate=6\%, periods=3`: lãi đơn
+- `kind=compound, principal=1000, rate=8\%, periods=2, compounding=quarter`: lãi kép, nhập lãi theo quý; không ghi compounding thì nhập lãi mỗi kì
+- `kind=compound, principal=1000, rate=6\%, periods=5, inflation=3\%`: có lạm phát
+- `kind=savings, payment=100, rate=1/10, periods=5`: mỗi kì gửi thêm 100; timing=start là gửi đầu kì
+- `kind=annuity, principal=1000, rate=1/10, withdraw=300`: rút dần mỗi kì 300: rút được mấy kì
+- `kind=annuity, principal=1000, rate=1/10, periods=5`: rút dần hết trong 5 kì: mỗi kì bao nhiêu
+- `kind=loan, principal=1000, rate=1/10, periods=4`: trả góp đều; method=equal-principal là trả gốc đều
+- `kind=loan, principal=1000, rate=12\%, periods=3, period-unit=month, round-to=1`: kì theo tháng, lãi suất theo năm, làm tròn đến đơn vị
+- `kind=loan-by-payment, principal=1000, rate=1/100, payment=300`: biết tiền trả mỗi kì, tìm số kì
+- `kind=simple-goal, threshold=1500, principal=1000, periods=5`: thiếu một trong principal, rate, periods thì tìm cái đó
+- `kind=compound-goal, threshold=200, principal=100, rate=1/10`: sau mấy kì thì đủ 200
+- `kind=savings-goal, threshold=331, rate=1/10, periods=3`: mỗi kì gửi bao nhiêu để đủ 331; ghi payment thay periods thì tìm số kì
+
+`method` nhận: `equal-payment`, `equal-principal`.
+
+`period-unit` nhận: `year`, `half-year`, `quarter`, `month`.
+
+`rate-unit` nhận: `year`, `half-year`, `quarter`, `month`.
+
+`compounding` nhận: `year`, `half-year`, `quarter`, `month`, `continuous`.
+
+`timing` nhận: `end`, `start`.
+
+Thêm vào lệnh vẽ:
+
 - `draw-step`: Chỉ vẽ chừng ấy phần đầu tiên: bất phương trình, số hạng, bước của mạng nhện hoặc kì; ví dụ `draw-step=2`
 - `window`: Khung cửa sổ vẽ {xmin, xmax, ymin, ymax}; ví dụ `window={-5, 5, -5, 5}`
 - `highlight`: Phần được làm nổi: tên các mặt của khối, điều kiện của biến cố, số mũ của hạng tử trong khai triển Newton, hoặc số hàng đầu và cuối của bảng trả góp; ví dụ `highlight={SAB, ABCD}`
 
-Kết quả: `future-value`, `present-value`, `interest`, `payment`, `deposit`, `real-value`, `found-periods`, `found-rate`, `schedule`, `effective-rate`, `total-paid`, `first-payment`, `last-payment`, `steps`.
+Kết quả: `future-value` số tiền ở cuối; `present-value` số tiền ban đầu, hoặc giá trị ban đầu của các khoản góp; `interest` tổng tiền lãi; `payment` số tiền góp hoặc trả mỗi kì; `deposit` tổng tiền đã gửi vào; `real-value` số tiền cuối tính theo giá lúc đầu, khi có inflation; `found-periods` số kì tìm được; infinity là không bao giờ đạt; `found-rate` lãi suất tìm được; `schedule` số dư sau từng kì; `effective-rate` lãi suất thực của một năm; `total-paid` tổng tiền phải trả, hoặc tổng tiền rút ra; `first-payment` khoản đầu tiên; `last-payment` khoản cuối cùng; `steps` từng kì: số dư đầu, lãi, tiền trả, số dư cuối.
 
 Ví dụ: Gửi 10 triệu, lãi kép 8% mỗi năm
 
@@ -336,8 +355,12 @@ Ví dụ: Dòng tiền của gửi góp
 
 Lệnh: `\SeqSolvePlans`, `\SeqDrawPlans`.
 
-- `plans`: tên các bài toán Finance đã giải; ví dụ `plans={a, b}`
-- `names`: tên ghi lên hình và kết quả; không ghi thì dùng tên đối tượng; ví dụ `names={A, B}`
+Khai một trong các cách:
+
+- `plans={p, q}, names={Trả đều, Gốc đều}`: so sánh các bài toán Finance đã giải, gọi theo tên
+
+Thêm vào lệnh vẽ:
+
 - `by`: Đại lượng vẽ: tần số, tần số tương đối, tích lũy, mật độ; hoặc tiền lãi, tiền trả, tổng tiền (một trong `interest`, `payment`, `total`); ví dụ `by=interest`
 - `window`: Khung cửa sổ vẽ {xmin, xmax, ymin, ymax}; ví dụ `window={-5, 5, -5, 5}`
 

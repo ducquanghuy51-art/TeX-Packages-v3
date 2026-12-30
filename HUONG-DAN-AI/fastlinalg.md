@@ -28,7 +28,8 @@ Biên dịch bằng `lualatex`. Tệp `.sty` lấy ở https://ducquanghuy51-art
 | Vẽ | `\LPDraw<Đối tượng>{id=TÊN}` | mỗi lệnh ra một hình |
 
 - Giá trị có dấu phẩy, dấu `=` hoặc ngoặc vuông phải bọc ngoặc nhọn: `khóa={...}`.
-- Kết quả có căn, số pi hay góc lẻ: luôn ghi `decimals` và dùng dấu `\approx`.
+- Kết quả giữ dạng đúng: phân số, căn, số pi. Muốn số thập phân thì ghi `decimals=2` và dùng dấu `\approx`.
+- Khóa cần một đối tượng khác thì nhận tên đã khai (`id`) hoặc giá trị viết thẳng. Dùng lại từ hai lần trở lên thì khai trước rồi gọi tên.
 - Trường là chữ hoặc đúng/sai (`true`, `false`) thì lấy bằng `\LPVal{TÊN.trường}`, đặt ngoài công thức.
 - Đặt chung cho cả tài liệu: `\LPSetup{decimals=2}`. Đổi màu hình: `\TCTheme{name=sgk-vietnam}`; in đen trắng: `\TCTheme{mode=bw}`.
 
@@ -46,17 +47,23 @@ Biên dịch bằng `lualatex`. Tệp `.sty` lấy ở https://ducquanghuy51-art
 
 Lệnh: `\LPSolveSystem`, `\LPDrawSystem`.
 
-- `eq` **bắt buộc**: các phương trình tuyến tính; ví dụ `eq={2x - 3y = -11, 5x + 2y = -1}`
-- `vars`: tên các ẩn; không ghi thì lấy các chữ có trong phương trình; ví dụ `vars={x, y}`
-- `param`: tên tham số để biện luận hệ hai ẩn; ví dụ `param=m`
-- `method`: gauss khử dần (auto cũng vậy), cramer dùng định thức, inverse dùng ma trận nghịch đảo (một trong `auto`, `gauss`, `cramer`, `inverse`); ví dụ `method=cramer`
+Khai một trong các cách:
+
+- `eq={2x - 3y = -11, 5x + 2y = -1}`: hệ phương trình bậc nhất, số ẩn tùy ý; hai ẩn thì vẽ được
+- `eq={2x + y = 5, x - y = 1}, method=cramer`: cách giải: cho steps theo định thức, ma trận nghịch đảo hoặc khử Gauss
+- `eq={mx + y = 2, x + my = 2}, param=m`: biện luận theo tham số
+
+`method` nhận: `auto`, `gauss`, `cramer`, `inverse`.
+
+Thêm vào lệnh vẽ:
+
 - `param-values`: các giá trị của tham số cần vẽ; không ghi thì là 0; ví dụ `param-values={-1, 0, 1}`
 - `show`: Các phần vẽ thêm, thay cho phần mặc định của đối tượng; none thì không vẽ phần nào; ví dụ `show=pivot`
 - `labels`: Nhãn các điểm: true, false, hoặc danh sách chữ; ví dụ `labels=true`
 - `line-labels`: tên các đường: true ghi d1, d2, …; eq ghi phương trình; hoặc một danh sách tên; ví dụ `line-labels=eq`
 - `window`: khung hình: xmin, xmax, ymin, ymax; không ghi thì tự chọn; ví dụ `window={-3, 5, -2, 6}`
 
-Kết quả: `status`, `rank`, `rank-augmented`, `det`, `solution`, `cramer-dets`, `inverse`, `free-vars`, `general-solution`, `det-polys`, `generic-status`, `cases`, `steps`, `casio-keys`.
+Kết quả: `status` một nghiệm (unique), vô nghiệm (none), vô số nghiệm (infinite) hoặc có tham số (parametric); `rank` hạng của ma trận hệ số; `rank-augmented` hạng của ma trận bổ sung; `det` định thức của ma trận hệ số, khi số phương trình bằng số ẩn; `solution` nghiệm, theo thứ tự các ẩn; solution.x là giá trị của ẩn x; `cramer-dets` các định thức Cramer, theo thứ tự các ẩn; `inverse` ma trận nghịch đảo của ma trận hệ số; `free-vars` các ẩn tự do khi có vô số nghiệm; `general-solution` nghiệm tổng quát, viết theo ẩn tự do hoặc theo tham số; `det-polys` D, Dx, Dy viết theo tham số; `generic-status` tình trạng của hệ với hầu hết giá trị của tham số; `cases` các giá trị đặc biệt của tham số và tình trạng của hệ khi đó; `steps` lời giải từng bước theo cách đã chọn; `casio-keys` dãy phím nhập hệ 2 đến 4 ẩn vào máy tính Casio fx-880BTG.
 
 Ví dụ: Giải hệ hai ẩn và minh họa bằng hai đường thẳng
 
@@ -121,14 +128,17 @@ Ví dụ: Dãy phím máy tính
 
 Lệnh: `\LPSolveMatrix`. Không có lệnh vẽ.
 
-- `entries`: các phần tử: phẩy giữa các cột, chấm phẩy giữa các hàng; ví dụ `entries={2, 1, 0; 1, 3, -1; 0, -1, 2}`
-- `rows`: số hàng, khi viết mọi phần tử thành một hàng; ví dụ `rows=8`
-- `cols`: số cột, khi viết mọi phần tử thành một hàng; ví dụ `cols=8`
-- `op`: phép toán; dot là tích vô hướng của hai hàng hoặc cột (một trong `add`, `sub`, `mul`, `dot`, `smul`, `power`, `transpose`, `inv`); ví dụ `op=add`
-- `left`: tên ma trận bên trái, hoặc viết thẳng [1, 2; 3, 4]; ví dụ `left=m1`
-- `right`: tên ma trận bên phải, hoặc viết thẳng; ví dụ `right=m2`
-- `scalar`: số nhân với ma trận, dùng với op=smul; ví dụ `scalar=2`
-- `power`: số mũ từ 0 đến 50, dùng với op=power; ví dụ `power=2`
+Khai một trong các cách:
+
+- `entries={1, 2, 3; 4, 5, 6}`: dấu chấm phẩy hết một hàng
+- `entries={1, 2, 3, 4, 5, 6}, rows=2`: hoặc ghi số hàng
+- `op=mul, left=a, right=b`: add, sub, mul, dot với hai ma trận đã khai
+- `op=add, left=a, right={[5, -2; 1, 0]}`: viết thẳng một ma trận trong ngoặc vuông
+- `op=power, left=a, power=3`: lũy thừa
+- `op=smul, left=a, scalar=-3/2`: nhân với một số
+- `op=inv, left=a`: nghịch đảo; transpose là chuyển vị
+
+`op` nhận: `add`, `sub`, `mul`, `dot`, `smul`, `power`, `transpose`, `inv`.
 
 Kết quả: `rows` số hàng; `cols` số cột; `entries` các phần tử, đọc theo hàng; entries.2.1 là phần tử hàng 2 cột 1; `rank` hạng; `det` định thức, khi ma trận vuông; `trace` vết, khi ma trận vuông; `value` kết quả của tích vô hướng; `steps` các phép biến đổi hàng, hoặc phép tính đã viết ra.
 
@@ -162,9 +172,14 @@ $B^{-1} = \LPPrint{from=c.entries, form=bracket}$.
 
 Lệnh: `\LPSolveRegion`, `\LPDrawRegion`.
 
-- `ineq` **bắt buộc**: các bất phương trình; viết được 0 <= x <= 3 và dấu =; ví dụ `ineq={0 <= x <= 4, 0 <= y <= 4, x + y <= 6}`
-- `vars`: tên hai ẩn; không ghi thì là x, y hoặc các chữ có mặt; ví dụ `vars={x, y}`
-- `test-points`: các điểm muốn thử: tên điểm hoặc tọa độ; ví dụ `test-points={(3, 2), (0, 0)}`
+Khai một trong các cách:
+
+- `ineq={x >= 0, y >= 0, x + y <= 4}`: miền nghiệm của hệ bất phương trình hai ẩn, các đỉnh, diện tích
+- `ineq={x + y >= 2, x - 2y < 2}, test-points={(3, 2), (0, 0)}`: xét điểm có thuộc miền không
+- `ineq={a >= 0, b >= 0, a + b <= 3}, vars={a, b}`: tên hai ẩn khác
+
+Thêm vào lệnh vẽ:
+
 - `outside`: phần ngoài miền: none để trống, hatch gạch chéo, band vạch ngắn dọc bờ, fill tô màu (một trong `none`, `hatch`, `band`, `fill`); ví dụ `outside=hatch`
 - `show`: Các phần vẽ thêm, thay cho phần mặc định của đối tượng; none thì không vẽ phần nào; ví dụ `show=lattice`
 - `labels`: Nhãn các điểm: true, false, hoặc danh sách chữ; ví dụ `labels=false`
@@ -217,11 +232,17 @@ Ví dụ: Dựng từng bước
 
 Lệnh: `\LPSolveObjective`, `\LPDrawObjective`.
 
-- `expr`: biểu thức cần xét, hoặc tên một Objective đã có; ví dụ `expr={3x + 5y}`
-- `region`: tên miền đã giải bằng Region, hoặc các bất phương trình; ví dụ `region=m`
-- `vars`: tên hai ẩn; ví dụ `vars={x, y}`
-- `goal`: max tìm lớn nhất, min tìm nhỏ nhất, both tìm cả hai (một trong `max`, `min`, `both`); ví dụ `goal=both`
-- `integer`: true thì chỉ xét các điểm có tọa độ nguyên; ví dụ `integer=true`
+Khai một trong các cách:
+
+- `expr={3x + 5y}, region=r`: giá trị lớn nhất, nhỏ nhất trên miền đã khai
+- `expr={3x + 5y - 1}`: một biểu thức bậc nhất chưa gắn với miền nào
+- `expr={2x + 3y}, region={x >= 0, y >= 0, x + y <= 5}`: viết thẳng miền
+- `expr={x + y}, region={x >= 0, y >= 0, 2x + 3y <= 7}, integer=true`: chỉ xét x, y nguyên
+
+`goal` nhận: `max`, `min`, `both`.
+
+Thêm vào lệnh vẽ:
+
 - `view`: graph vẽ miền và đường mức, table lập bảng giá trị tại các đỉnh (một trong `graph`, `table`); ví dụ `view=table`
 - `levels`: các đường mức: max, min, các số, hoặc none; không ghi thì vẽ max và min; ví dụ `levels={max, 6, 12}`
 - `outside`: phần ngoài miền: none để trống, hatch gạch chéo, band vạch ngắn dọc bờ, fill tô màu (một trong `none`, `hatch`, `band`, `fill`); ví dụ `outside=hatch`
@@ -266,7 +287,9 @@ Giá trị nguyên lớn nhất: $\LPPrint{from=i.max-value}$ tại $\LPPrint{fr
 
 Lệnh: `\LPSolveReaction`. Không có lệnh vẽ.
 
-- `reaction` **bắt buộc**: Phương trình phản ứng hóa học cần cân bằng; ví dụ `reaction={KMnO4 + HCl -> KCl + MnCl2 + H2O + Cl2}`
+Khai một trong các cách:
+
+- `reaction={KMnO4 + HCl -> KCl + MnCl2 + H2O + Cl2}`: cân bằng phản ứng; viết công thức không hệ số
 
 Kết quả: `status` cân bằng được (balanced), không cân bằng được (none) hoặc nhiều cách (ambiguous); `reactants` số chất tham gia; `products` số chất sản phẩm; `species` các chất, theo thứ tự đã viết; `coefficients` hệ số của từng chất; `equation` phương trình đã cân bằng, in được ngay bằng lệnh Print.
 

@@ -12,11 +12,11 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | faststat | xong, đã duyệt và gộp vào main |
 | fastprob | xong, đã duyệt và gộp vào main |
 | fastgraph | xong 13 đối tượng, mọi bài kiểm đạt; đã gửi hình, chờ duyệt |
-| fastlinalg | xong 5 đối tượng, tính đúng; đã sửa cách in phương trình hóa học, vị trí nhãn nghiệm và vạch dọc bờ, xem lại ảnh rồi gửi duyệt |
-| fastseq | xong 6 đối tượng, 17/17 bài kiểm biên dịch sạch; số ngẫu nhiên đã khớp; đang chỉnh nhãn trên hình rồi gửi duyệt |
-| fastset | viết xong 8 đối tượng, 7 lệnh vẽ; đã vá Karnaugh và bảng chân trị, đang chạy lại |
-| fasttrig | viết xong 8 đối tượng, 4 lệnh vẽ; đã vá đợt lỗi chạy thử đầu tiên, đang chạy lại |
-| Hướng dẫn dùng (HUONG-DAN-AI) | viết lại sau khi xong mọi gói |
+| fastlinalg | xong 5 đối tượng, đã sửa mọi lỗi thấy trên hình; đang chụp lại ảnh chuẩn, sắp gửi duyệt |
+| fastseq | xong 6 đối tượng, mọi bài kiểm đạt; sắp gửi duyệt |
+| fastset | xong 8 đối tượng, 7 lệnh vẽ, đã sửa mọi lỗi thấy trên hình; đang chụp lại ảnh chuẩn, sắp gửi duyệt |
+| fasttrig | xong 8 đối tượng, 4 lệnh vẽ, đã sửa mọi lỗi thấy trên hình; đang chạy lần kiểm cuối rồi gửi duyệt |
+| Hướng dẫn dùng (HUONG-DAN-AI) | đã viết lại cho 10 gói: mỗi cách khai một dòng mẫu; máy đang chạy thử từng dòng |
 
 ## `Calc…Function`
 

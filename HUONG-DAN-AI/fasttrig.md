@@ -28,7 +28,8 @@ Biên dịch bằng `lualatex`. Tệp `.sty` lấy ở https://ducquanghuy51-art
 | Vẽ | `\TrigDraw<Đối tượng>{id=TÊN}` | mỗi lệnh ra một hình |
 
 - Giá trị có dấu phẩy, dấu `=` hoặc ngoặc vuông phải bọc ngoặc nhọn: `khóa={...}`.
-- Kết quả có căn, số pi hay góc lẻ: luôn ghi `decimals` và dùng dấu `\approx`.
+- Kết quả giữ dạng đúng: phân số, căn, số pi. Muốn số thập phân thì ghi `decimals=2` và dùng dấu `\approx`.
+- Khóa cần một đối tượng khác thì nhận tên đã khai (`id`) hoặc giá trị viết thẳng. Dùng lại từ hai lần trở lên thì khai trước rồi gọi tên.
 - Trường là chữ hoặc đúng/sai (`true`, `false`) thì lấy bằng `\TrigVal{TÊN.trường}`, đặt ngoài công thức.
 - Đặt chung cho cả tài liệu: `\TrigSetup{decimals=2}`. Đổi màu hình: `\TCTheme{name=sgk-vietnam}`; in đen trắng: `\TCTheme{mode=bw}`.
 
@@ -49,19 +50,27 @@ Biên dịch bằng `lualatex`. Tệp `.sty` lấy ở https://ducquanghuy51-art
 
 Lệnh: `\TrigSolveAngle`, `\TrigDrawAngle`.
 
-- `angle`: một góc: có pi thì tính bằng radian, số thường theo unit; ví dụ `angle=420`
-- `angles`: nhiều góc cùng lúc; ví dụ `angles={30, 45, 60}`
-- `unit`: Đơn vị góc (một trong `rad`, `deg`); ví dụ `unit=deg`
-- `ratio-name`: Tên tỉ số lượng giác đã biết giá trị (một trong `sin`, `cos`, `tan`, `cot`); ví dụ `ratio-name=sin`
-- `value`: giá trị đã biết của tỉ số ghi ở ratio-name; ví dụ `value=3/5`
-- `quadrant`: góc phần tư của góc cần tìm; ví dụ `quadrant=2`
-- `domain`: khoảng để quy góc về hoặc để tìm góc; không ghi thì (-pi, pi], còn tìm góc thì [0, 2pi) (một trong `real`, `integer`); ví dụ `domain={[0, 2pi)}`
-- `expr`: biểu thức theo x cần tính tại góc tìm được; ví dụ `expr={sin(2x) + cos(x)}`
+Khai một trong các cách:
+
+- `angle=17pi/6`: góc theo radian; các giá trị sin, cos, tan, cot đúng dạng căn thức
+- `angle=420, unit=deg`: góc theo độ
+- `angle=17pi/6, domain={[0, 2pi)}`: góc có cùng điểm cuối nằm trong domain
+- `angle=pi/3, expr={2sin(x)^2 - cos(2x)}`: giá trị của biểu thức tại góc: result
+- `ratio-name=sin, value=3/5, quadrant=2`: biết một giá trị lượng giác và góc phần tư
+- `ratio-name=cos, value=-1/2, unit=deg`: tìm góc từ một giá trị
+- `angles={0, 30, 45, 60, 90}, unit=deg`: bảng giá trị của nhiều góc
+
+`unit` nhận: `rad`, `deg`.
+
+`ratio-name` nhận: `sin`, `cos`, `tan`, `cot`.
+
+Thêm vào lệnh vẽ:
+
 - `labels`: Nhãn các điểm: true, false, hoặc danh sách chữ; ví dụ `labels=true`
 - `from-angle`: Góc bắt đầu; ví dụ `from-angle=0`
 - `decimals`: Số chữ số thập phân khi in hoặc vẽ (không có: in chính xác); ví dụ `decimals=2`
 
-Kết quả: `rad`, `deg`, `principal`, `sin`, `cos`, `tan`, `cot`, `quadrant`, `candidates`, `turns`, `dms`, `range`, `count`, `result`, `steps`.
+Kết quả: `rad` góc theo radian; `deg` góc theo độ; `principal` góc cùng tia cuối nằm trong khoảng ghi ở domain; `sin` sin, dạng căn với góc đặc biệt; `cos` cos; `tan` tan; `cot` cot; `quadrant` góc phần tư, 0 nếu nằm trên trục; `candidates` các góc tìm được từ giá trị đã cho; `turns` số vòng; `dms` độ, phút, giây; `range` khoảng đã tìm góc; `count` số góc; `result` giá trị của biểu thức ghi ở expr; `steps` các bước tính.
 
 Ví dụ: Góc 420 độ trên đường tròn đơn vị
 
@@ -99,11 +108,14 @@ Ví dụ: Bảng giá trị của các góc đặc biệt
 
 Lệnh: `\TrigSolveEquation`. Không có lệnh vẽ.
 
-- `eq` **bắt buộc**: phương trình có sin, cos, tan, cot của các góc bậc nhất theo biến; ví dụ `eq={sin(x) = 1/2}`
-- `var`: Tên biến hoặc biến ngẫu nhiên; ví dụ `var=x`
-- `domain`: khoảng cần tìm nghiệm, mặc định một vòng tính từ 0. Ngoặc vuông là lấy đầu mút, ngoặc tròn là không lấy (một trong `real`, `integer`); ví dụ `domain={[-pi, pi)}`
-- `unit`: Đơn vị góc (một trong `rad`, `deg`); ví dụ `unit=rad`
-- `exclude`: điều kiện phải bỏ, viết như sin(x) = 0 hoặc k*pi; ví dụ `exclude={sin(x) = 0}`
+Khai một trong các cách:
+
+- `eq={sin(x) = 1/2}`: mọi nghiệm: general; nghiệm trong một vòng: roots
+- `eq={2cos(2x - pi/3) = sqrt(3)}, domain={[0, 2pi)}`: thêm nghiệm trong domain
+- `eq={cos(x) = 1/2}, unit=deg`: nghiệm theo độ
+- `eq={sin(2x) = 0}, exclude={sin(x) = 0}`: loại nghiệm của phương trình khác; điều kiện mẫu khác 0 thì gói tự loại
+
+`unit` nhận: `rad`, `deg`.
 
 Kết quả: `status` có nghiệm (solvable), vô nghiệm (none) hoặc nghiệm là mọi số (all); `roots` các nghiệm trong khoảng; `count` số nghiệm trong khoảng; `general` nghiệm tổng quát, k là số nguyên; `families` các họ nghiệm, không kèm tên biến; `excluded` các điểm bị loại vì biểu thức không xác định hoặc vì exclude; `steps` các bước giải.
 
@@ -141,10 +153,12 @@ Loại: $\TrigPrint{from=m.excluded}$. Nghiệm: $\TrigPrint{from=m.general}$
 
 Lệnh: `\TrigSolveInequality`. Không có lệnh vẽ.
 
-- `ineq` **bắt buộc**: bất phương trình có một dấu <, <=, > hoặc >=; ví dụ `ineq={sin(x) >= 1/2}`
-- `var`: Tên biến hoặc biến ngẫu nhiên; ví dụ `var=x`
-- `domain`: khoảng cần lấy nghiệm, mặc định một vòng quanh 0 (một trong `real`, `integer`); ví dụ `domain={[0, 2pi]}`
-- `unit`: Đơn vị góc (một trong `rad`, `deg`); ví dụ `unit=rad`
+Khai một trong các cách:
+
+- `ineq={sin(x) >= 1/2}`: tập nghiệm theo chu kì
+- `ineq={2sin(x)^2 - sin(x) - 1 <= 0}, domain={[0, 2pi]}`: tập nghiệm trong một đoạn
+
+`unit` nhận: `rad`, `deg`.
 
 Kết quả: `status` có nghiệm (solvable), vô nghiệm (none) hoặc nghiệm là mọi số (all); `general` tập nghiệm, k là số nguyên; `intervals` các khoảng nghiệm trong domain; `steps` các mốc đổi dấu; `count` số khoảng nghiệm.
 
@@ -161,11 +175,14 @@ Trên $[0; 2\pi]$: $\TrigPrint{from=q.intervals}$
 
 Lệnh: `\TrigSolveRootSet`, `\TrigDrawRootSet`.
 
-- `families`: các họ nghiệm b + k*s; ví dụ `families={pi/6 + k*2pi, 5pi/6 + k*2pi}`
-- `roots-of`: tên các phương trình đã giải, để gộp nghiệm; ví dụ `roots-of={p, r}`
-- `exclude`: họ hoặc điều kiện phải bỏ; ví dụ `exclude={k*pi}`
-- `domain`: khoảng để liệt kê nghiệm, mặc định một vòng tính từ 0 (một trong `real`, `integer`); ví dụ `domain={[0, 4pi]}`
-- `var`: Tên biến hoặc biến ngẫu nhiên; ví dụ `var=x`
+Khai một trong các cách:
+
+- `families={pi/6 + k*2pi, 5pi/6 + k*2pi}, domain={[0, 4pi]}`: các họ nghiệm viết tay; k là số nguyên
+- `families={k*pi/2}, exclude={k*pi}`: bỏ bớt một họ, hoặc bỏ nghiệm của một phương trình
+- `roots-of=p`: các nghiệm của phương trình đã giải
+
+Thêm vào lệnh vẽ:
+
 - `labels`: Nhãn các điểm: true, false, hoặc danh sách chữ; ví dụ `labels=true`
 - `decimals`: Số chữ số thập phân khi in hoặc vẽ (không có: in chính xác); ví dụ `decimals=2`
 
@@ -202,11 +219,10 @@ Còn lại: $\TrigPrint{from=u.families}$
 
 Lệnh: `\TrigSolveCondition`. Không có lệnh vẽ.
 
-- `eq` **bắt buộc**: phương trình bậc nhất đối với tham số; ví dụ `eq={2sin(x) = m}`
-- `param` **bắt buộc**: tên tham số; ví dụ `param=m`
-- `count`: số nghiệm cần có trong khoảng; không ghi thì chỉ cần có nghiệm; ví dụ `count=2`
-- `domain`: khoảng của biến; có count mà không ghi thì là [0, 2pi) (một trong `real`, `integer`); ví dụ `domain={[0, pi]}`
-- `var`: Tên biến hoặc biến ngẫu nhiên; ví dụ `var=x`
+Khai một trong các cách:
+
+- `eq={2sin(x) = m}, param=m`: m để phương trình có nghiệm
+- `eq={2sin(x) = m}, param=m, count=2, domain={[0, pi]}`: m để có đúng 2 nghiệm trong domain
 
 Kết quả: `condition` điều kiện của tham số; `intervals` tập giá trị của tham số; `integers` các giá trị nguyên của tham số; `integer-count` số giá trị nguyên; `integer-sum` tổng các giá trị nguyên; `steps` các mốc và số nghiệm tại từng mốc.
 
@@ -228,12 +244,19 @@ $\TrigPrint{from=w.condition}$
 
 Lệnh: `\TrigSolveTransform`. Không có lệnh vẽ.
 
-- `expr`: biểu thức cần biến đổi; ví dụ `expr={sin(3x) + sin(x)}`
-- `form-of`: Dạng cần viết của mệnh đề hoặc biểu thức lượng giác (một trong `simplified`, `expanded`, `product`, `sum`, `reduced`, `single-wave`, `lowered-power`); ví dụ `form-of=product`
-- `var`: các chữ trong biểu thức; ghi ba chữ như {A, B, C} thì đó là ba góc của một tam giác; ví dụ `var={A, B, C}`
-- `target`: hàm muốn dùng trong kết quả: sin, cos, hoặc tan của góc chia đôi; ví dụ `target=10`
-- `left`: vế trái của đẳng thức; ví dụ `left={sin(2x)}`
-- `right`: vế phải của đẳng thức; ví dụ `right={2sin(x)cos(x)}`
+Khai một trong các cách:
+
+- `expr={sin(x)^4 - cos(x)^4}`: rút gọn
+- `expr={sin(3x) + sin(x)}, form-of=product`: biến tổng thành tích
+- `expr={sin(3x)cos(x)}, form-of=sum`: biến tích thành tổng
+- `expr={cos(3x)}, form-of=expanded`: khai triển góc nhân, góc cộng; thêm target=sin là chỉ theo sin
+- `expr={sin(x)^2}, form-of=lowered-power`: hạ bậc
+- `expr={sin(x) + sqrt(3)cos(x)}, form-of=single-wave`: đưa về một hàm sin; target=cos là về cos
+- `expr={cos(pi - x)}, form-of=reduced`: dùng góc liên quan đặc biệt
+- `left={sin(2x)}, right={2sin(x)cos(x)}`: hai vế có luôn bằng nhau không; sai thì có phản ví dụ
+- `left={cos(A + B)}, right={-cos(C)}, var={A, B, C}`: đẳng thức trong tam giác: ba biến thì hiểu là ba góc của tam giác
+
+`form-of` nhận: `simplified`, `expanded`, `product`, `sum`, `reduced`, `single-wave`, `lowered-power`.
 
 Kết quả: `result` biểu thức sau khi biến đổi; `is-valid` đẳng thức có đúng không; `counterexample` chỗ hai vế khác nhau, khi đẳng thức sai; `steps` các bước biến đổi.
 
@@ -269,27 +292,26 @@ Ví dụ: Kiểm đẳng thức trong tam giác
 
 Lệnh: `\TrigSolveWave`, `\TrigDrawWave`.
 
-- `expr`: hàm lượng giác cần khảo sát; ví dụ `expr={3sin(2x - pi/3) + 1}`
-- `domain`: khoảng cần khảo sát, mặc định mọi số (một trong `real`, `integer`); ví dụ `domain={[0, 2pi]}`
-- `var`: Tên biến hoặc biến ngẫu nhiên; ví dụ `var=x`
-- `amplitude`: biên độ của dao động; ví dụ `amplitude=3`
-- `period`: chu kỳ, hoặc thời gian quay hết một vòng; ví dụ `period=30`
-- `phase`: pha ban đầu; ví dụ `phase=pi/6`
-- `shift`: vị trí cân bằng; ví dụ `shift=1`
-- `at`: thời điểm cần tính; ví dụ `at=10`
-- `threshold`: mức cần đạt; ví dụ `threshold=85`
-- `radius`: bán kính vòng quay; ví dụ `radius=50`
-- `center-height`: độ cao của tâm vòng quay; ví dụ `center-height=60`
-- `start-position`: Vị trí lúc bắt đầu trên vòng quay (một trong `bottom`, `right`, `top`, `left`); ví dụ `start-position=bottom`
-- `eye-height`: độ cao của mắt người đo; ví dụ `eye-height=1.5`
-- `distance`: khoảng cách tới chân tháp; có hai góc thì là khoảng cách giữa hai chỗ đứng; ví dụ `distance=20`
-- `angles`: góc nâng tính bằng độ; hai góc thì ghi chỗ đứng xa trước; ví dụ `angles={30, 45}`
+Khai một trong các cách:
+
+- `expr={3sin(2x - pi/3) + 1}`: hàm lượng giác: biên độ, chu kì, giá trị lớn nhất, nhỏ nhất, đồ thị
+- `expr={2sin(x) + 1}, at=pi/6, threshold=2`: giá trị tại at; các nơi đạt threshold
+- `expr={cos(2x) - 2cos(x)}, domain={[0, pi]}`: xét trên một đoạn
+- `amplitude=5, period=12, phase=-pi/3, shift=10, at=4`: dao động biết biên độ, chu kì, pha, vị trí giữa
+- `radius=50, center-height=60, period=30, at=10, threshold=85`: vòng quay: độ cao sau 10 phút, lúc nào cao 85
+- `distance=30, angles=60`: đo chiều cao từ một góc nâng (độ)
+- `distance=20, angles={30, 45}, eye-height=1.5`: từ hai chỗ đứng cách nhau 20
+
+`start-position` nhận: `bottom`, `right`, `top`, `left`.
+
+Thêm vào lệnh vẽ:
+
 - `with`: Đối tượng, số liệu hoặc nhãn dùng cùng phép toán op; ví dụ `with={g, q}`
 - `fill`: Có tô phần trong hay không; ví dụ `fill=true`
 - `labels`: Nhãn các điểm: true, false, hoặc danh sách chữ; ví dụ `labels=true`
 - `decimals`: Số chữ số thập phân khi in hoặc vẽ (không có: in chính xác); ví dụ `decimals=2`
 
-Kết quả: `amplitude`, `period`, `phase`, `min-val`, `max-val`, `value-at`, `reaches`, `height`, `range`, `max-at`, `min-at`, `parity`, `shift`, `reach-times`, `distance`, `steps`, `asymptotes`, `roots`.
+Kết quả: `amplitude` biên độ, khi hàm là một sóng; `period` chu kỳ nhỏ nhất; `phase` pha, khi hàm là một sóng; `min-val` giá trị nhỏ nhất; `max-val` giá trị lớn nhất; `value-at` giá trị tại thời điểm at; `reaches` có đạt mức threshold không; `height` độ cao tìm được; `range` tập giá trị; `max-at` các chỗ đạt giá trị lớn nhất; `min-at` các chỗ đạt giá trị nhỏ nhất; `parity` chẵn (even), lẻ (odd) hoặc không chẵn không lẻ (neither); `shift` đường giữa của sóng; `reach-times` các lúc đạt mức threshold trong một chu kỳ hoặc trong domain; `distance` khoảng cách từ người đứng gần tới chân tháp; `steps` các bước tính; `asymptotes` các tiệm cận đứng; `roots` các nghiệm của hàm.
 
 Ví dụ: Khảo sát y = 3sin(2x - pi/3) + 1
 
@@ -338,14 +360,22 @@ Tháp cao $\TrigPrint{from=n.height, decimals=2}$ m.
 
 Lệnh: `\TrigSolveTriangle`, `\TrigDrawTriangle`.
 
-- `sides`: ba cạnh a, b, c theo thứ tự, cạnh chưa biết để trống; hoặc viết tên như a: 7, b: 5; ví dụ `sides={5, 8, }`
-- `angles`: ba góc A, B, C tính bằng độ, góc chưa biết để trống; hoặc viết tên như C: 60; ví dụ `angles={ , , 60}`
-- `branch`: chọn tam giác khi hai cạnh và một góc cho hai đáp số (một trong `acute`, `obtuse`); ví dụ `branch=obtuse`
-- `points`: ba đỉnh: tọa độ hoặc tên điểm đã khai; ví dụ `points={(0, 0), (4, 0), (1, 3)}`
+Khai một trong các cách:
+
+- `sides={7, 8, 9}`: ba cạnh a, b, c
+- `sides={5, 8, }, angles={ , , 60}`: bỏ trống chỗ chưa biết; thứ tự a, b, c và A, B, C; góc theo độ
+- `sides={a: 7, b: 5}, angles={C: 60}`: hoặc ghi tên cạnh, tên góc
+- `sides={sqrt(3), 1, }, angles={ , 30, }, branch=obtuse`: có hai tam giác thì branch chọn
+- `points={(0, 0), (4, 0), (1, 3)}`: ba đỉnh
+
+`branch` nhận: `acute`, `obtuse`.
+
+Thêm vào lệnh vẽ:
+
 - `labels`: Nhãn các điểm: true, false, hoặc danh sách chữ; ví dụ `labels={M, N, P}`
 - `decimals`: Số chữ số thập phân khi in hoặc vẽ (không có: in chính xác); ví dụ `decimals=2`
 
-Kết quả: `a`, `b`, `c`, `angle-a`, `angle-b`, `angle-c`, `area`, `circumradius`, `inradius`, `heights`, `medians`, `status`, `perimeter`, `semiperimeter`, `is-right`, `solution-count`, `vertices`, `steps`.
+Kết quả: `a` cạnh a; `b` cạnh b; `c` cạnh c; `angle-a` góc đối diện cạnh a, tính bằng độ; `angle-b` góc đối diện cạnh b; `angle-c` góc đối diện cạnh c; `area` diện tích; `circumradius` bán kính đường tròn ngoại tiếp; `inradius` bán kính đường tròn nội tiếp; `heights` ba đường cao ứng với a, b, c; `medians` ba đường trung tuyến ứng với a, b, c; `status` một tam giác (unique), hai tam giác (ambiguous) hoặc không có (none); `perimeter` chu vi; `semiperimeter` nửa chu vi; `is-right` có góc vuông không; `solution-count` số tam giác thỏa đề; `vertices` tọa độ ba đỉnh A, B, C; `steps` các công thức đã dùng.
 
 Ví dụ: Hai cạnh và góc xen giữa
 

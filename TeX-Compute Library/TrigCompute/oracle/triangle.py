@@ -89,7 +89,7 @@ def solve(sides=None, angles=None, branch="acute", points=None):
             half, d = L[i] * math.cos(w), L[k] ** 2 - (L[i] * math.sin(w)) ** 2
             if d < -1e-9:
                 return none()
-            d = max(d, 0)
+            d = 0 if d < 1e-9 else d
             roots = [half + math.sqrt(d), half - math.sqrt(d)]
             if d < 1e-9:
                 roots.pop()

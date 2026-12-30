@@ -230,6 +230,23 @@
     \seq_map_inline:Nn \l_@@_fam_seq { \@@_list:nnnnn ##1 }
     \@@_list_sort:
   }
+%    \end{macrocode}
+%
+% The code |#1| with both ends of the domain inside, for places next to
+% which the function has no bound.
+%    \begin{macrocode}
+\bool_new:N \l_@@_lo_kept_bool
+\bool_new:N \l_@@_hi_kept_bool
+\cs_new_protected:Npn \@@_closed:n #1
+  {
+    \bool_set_eq:NN \l_@@_lo_kept_bool \l_@@_lo_in_bool
+    \bool_set_eq:NN \l_@@_hi_kept_bool \l_@@_hi_in_bool
+    \bool_set_true:N \l_@@_lo_in_bool
+    \bool_set_true:N \l_@@_hi_in_bool
+    #1
+    \bool_set_eq:NN \l_@@_lo_in_bool \l_@@_lo_kept_bool
+    \bool_set_eq:NN \l_@@_hi_in_bool \l_@@_hi_kept_bool
+  }
 \cs_new_protected:Npn \@@_list_sort:
   {
     \seq_sort:Nn \l_@@_out_seq
@@ -280,7 +297,7 @@
   {
     \seq_set_map_e:NNn \l_@@_text_seq \l_@@_out_seq
       { \exp_last_unbraced:Ne \@@_value:n { { \use_i:nn ##1 } } }
-    \@@_put_texts:nNn {#1} \l_@@_text_seq { empty }
+    \@@_put_texts:nNn {#1} \l_@@_text_seq { none }
   }
 %</code>
 %    \end{macrocode}

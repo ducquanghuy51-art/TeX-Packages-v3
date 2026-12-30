@@ -28,7 +28,8 @@ Biên dịch bằng `lualatex`. Tệp `.sty` lấy ở https://ducquanghuy51-art
 | Vẽ | `\StatDraw<Đối tượng>{id=TÊN}` | mỗi lệnh ra một hình |
 
 - Giá trị có dấu phẩy, dấu `=` hoặc ngoặc vuông phải bọc ngoặc nhọn: `khóa={...}`.
-- Kết quả có căn, số pi hay góc lẻ: luôn ghi `decimals` và dùng dấu `\approx`.
+- Kết quả giữ dạng đúng: phân số, căn, số pi. Muốn số thập phân thì ghi `decimals=2` và dùng dấu `\approx`.
+- Khóa cần một đối tượng khác thì nhận tên đã khai (`id`) hoặc giá trị viết thẳng. Dùng lại từ hai lần trở lên thì khai trước rồi gọi tên.
 - Trường là chữ hoặc đúng/sai (`true`, `false`) thì lấy bằng `\StatVal{TÊN.trường}`, đặt ngoài công thức.
 - Đặt chung cho cả tài liệu: `\StatSetup{decimals=2}`. Đổi màu hình: `\TCTheme{name=sgk-vietnam}`; in đen trắng: `\TCTheme{mode=bw}`.
 
@@ -46,38 +47,39 @@ Biên dịch bằng `lualatex`. Tệp `.sty` lấy ở https://ducquanghuy51-art
 
 Lệnh: `\StatSolveDataset`, `\StatDrawDataset`.
 
-- `data`: Các số liệu: số, hoặc tên loại; ví dụ `data={12, 15, 15, 18, 20, 20, 22, 24, 25, 28, 30, 95}`
-- `weights`: Trọng số hoặc tần số tương ứng với mẫu; ví dụ `weights={1, 2, 4, 2, 1}`
-- `sort`: Thứ tự các giá trị (một trong `none`, `ascending`, `descending`, `most-frequent`, `least-frequent`, `alphabetical`); ví dụ `sort=none`
-- `quantile-method`: Cách tính tứ phân vị: sách giáo khoa, hoặc nội suy có hay không kể hai đầu (một trong `school`, `inclusive`, `exclusive`); ví dụ `quantile-method=school`
-- `at`: Chỗ đang xét: giá trị của biến; đỉnh của tam giác; hoặc điểm đặt nhãn; ví dụ `at=3`
-- `outlier-method`: Cách nhận ra giá trị ngoại lệ (một trong `iqr`, `z-score`); ví dụ `outlier-method=iqr`
-- `pick`: Chọn theo giá trị hay theo tần số (một trong `highest`, `lowest`, `most-frequent`, `least-frequent`); ví dụ `pick=highest`
-- `outlier-threshold`: Hệ số của khoảng tứ phân vị (1.5) hoặc ngưỡng z (3) của giá trị ngoại lệ; ví dụ `outlier-threshold=1.5`
-- `freq-table`: Bảng tần số, mỗi mục là giá trị: tần số; ví dụ `freq-table={5: 4, 6: 9, 7: 12, 8: 10, 9: 5}`
-- `relative-table`: Bảng tần số tương đối, mỗi mục là giá trị: tần số tương đối; ví dụ `relative-table={5: 0.3, 6: 0.7}`
-- `n`: Số phần tử hoặc số phép thử; ví dụ `n=5`
-- `cumulative`: Bảng tích lũy, mỗi mục là giá trị: tần số hoặc xác suất tích lũy; ví dụ `cumulative={1: 3, 2: 7}`
-- `relative`: Số đã cho là tần số tương đối; ví dụ `relative=true`
-- `lower`: Cận dưới; ví dụ `lower=0`
-- `upper`: Cận trên; ví dụ `upper=pi`
-- `step-size`: Bước tính số cho PTVP; ví dụ `step-size=0.1`
-- `table`: Bảng số liệu thô, hàng cách nhau bởi dấu chấm phẩy; ví dụ `table={An, 7; Bình, 8}`
-- `column`: Số thứ tự cột, hoặc tên cột ghi ở hàng đầu của bảng; ví dụ `column=2`
-- `dataset`: Mẫu số liệu nguồn đã giải (Dataset); ví dụ `dataset=d`
-- `op`: Phép toán cần thực hiện (một trong `filter`, `slice`, `sort`, `map`, `linear`, `center`, `standardize`, `min-max`, `trim`, `trim-outliers`, `top`, `merge`, `append`, `expand`, `round`); ví dụ `op=add`
-- `where`: Điều kiện của x, hoặc vị trí cần lấy như 2..5; ví dụ `where=x >= 5`
-- `linear`: Biến đổi aX + b, viết 2X + 1 hoặc hai số 2, 1; ví dụ `linear={2X + 1}`
-- `expr`: Biểu thức đại số; ví dụ `expr=2x+3y`
-- `with`: Đối tượng, số liệu hoặc nhãn dùng cùng phép toán op; ví dụ `with={d1, d2}`
-- `trim`: Tỉ lệ số liệu bị cắt ở mỗi đầu; ví dụ `trim=0.1`
-- `sizes`: Các cỡ: ba cạnh của hình hộp theo Ox, Oy, Oz; cỡ các nhóm khi đếm; ví dụ `sizes={3, 4, 5}`
-- `round-to`: Làm tròn tới bội của số này; ví dụ `round-to=0.5`
-- `grouped`: Mẫu ghép nhóm nguồn đã giải (Grouped); ví dụ `grouped=g`
+Khai một trong các cách:
+
+- `data={12, 15, 15, 18, 20}`: số liệu liệt kê
+- `data={5, 6, 7}, weights={4, 9, 12}`: mỗi giá trị kèm số lần
+- `freq-table={5: 3, 6: 7, 8: 2}`: bảng tần số; giá trị nhận cả chữ, ví dụ {Đi bộ: 8, Xe đạp: 15}
+- `relative-table={5: 0.3, 6: 0.7}, n=20`: bảng tần số tương đối
+- `cumulative={1: 3, 2: 7, 4: 10}`: bảng tần số tích lũy
+- `lower=1, upper=9, step-size=2`: các số cách đều
+- `table={ten, diem; An, 7; Bình, 8}, column=diem`: lấy một cột của bảng; dòng đầu là tên cột
+- `dataset=d, op=trim-outliers`: mẫu mới từ mẫu d: bỏ giá trị ngoại lệ
+- `dataset=d, op=filter, where={x >= 20}`: giữ các giá trị thỏa điều kiện trên x
+- `dataset=d, op=linear, linear={2x + 1}`: đổi mỗi giá trị theo công thức bậc nhất; op=map, expr={x^2} là công thức bất kì
+- `dataset=d, op=top, sizes=3`: ba giá trị lớn nhất
+- `dataset=d, op=append, with={1, 2}`: thêm số liệu; op=merge, with=x là gộp với mẫu khác
+- `dataset=d, op=slice, where=2..4`: lấy các số liệu từ thứ 2 đến thứ 4
+- `grouped=g`: mẫu gồm các giá trị giữa của một bảng ghép nhóm
+
+`op` nhận: `filter`, `slice`, `sort`, `map`, `linear`, `center`, `standardize`, `min-max`, `trim`, `trim-outliers`, `top`, `merge`, `append`, `expand`, `round`.
+
+`sort` nhận: `none`, `ascending`, `descending`, `most-frequent`, `least-frequent`, `alphabetical`.
+
+`quantile-method` nhận: `school`, `inclusive`, `exclusive`.
+
+`outlier-method` nhận: `iqr`, `z-score`.
+
+`pick` nhận: `highest`, `lowest`, `most-frequent`, `least-frequent`.
+
+Thêm vào lệnh vẽ:
+
 - `view`: Kiểu hình hoặc bảng; mỗi đối tượng có danh sách riêng (một trong `bars`, `pie`, `box`, `points`, `ogive`, `cdf`, `table`); ví dụ `view=table`
 - `by`: Đại lượng vẽ: tần số, tần số tương đối, tích lũy, mật độ; hoặc tiền lãi, tiền trả, tổng tiền (một trong `frequency`, `relative`, `cumulative`, `cumulative-relative`); ví dụ `by=frequency`
 
-Kết quả: `n`, `values`, `freqs`, `relative`, `cumulative`, `mean`, `median`, `modes`, `variance`, `sample-variance`, `sd`, `cv`, `quartiles`, `deciles`, `percentiles`, `quantile`, `trimmed-mean`, `fences`, `outliers`, `count-at`, `freq-at`, `sum`, `sum-squares`, `sum-dev-squares`, `min`, `max`, `range`, `iqr`, `mean-abs-dev`, `geometric-mean`, `harmonic-mean`, `skewness`, `kurtosis`, `standard-error`, `quartile-coefficient`, `sample-sd`, `sample-cv`, `outlier-count`, `steps`, `median-abs-dev`.
+Kết quả: `n` cỡ mẫu; `values` các giá trị khác nhau, đã xếp; `freqs` tần số của từng giá trị; `relative` tần số tương đối của từng giá trị; `cumulative` tần số tích lũy; `mean` số trung bình; `median` trung vị; `modes` các mốt; không xác định khi mọi tần số bằng nhau; `variance` phương sai, chia cho n; `sample-variance` phương sai hiệu chỉnh, chia cho n - 1; `sd` độ lệch chuẩn; `cv` hệ số biến thiên; `quartiles` ba tứ phân vị; `deciles` chín thập phân vị; `percentiles` 99 bách phân vị; `quantile` phân vị ở mức ghi tại at; `trimmed-mean` trung bình sau khi cắt hai đầu, có khi dùng op=trim; `fences` hai ngưỡng ngoại lệ; `outliers` các giá trị ngoại lệ; `count-at` số số liệu không vượt quá at; `freq-at` tần số của giá trị at; `sum` tổng; `sum-squares` tổng bình phương; `sum-dev-squares` tổng bình phương độ lệch; `min` giá trị nhỏ nhất; `max` giá trị lớn nhất; `range` khoảng biến thiên; `iqr` khoảng tứ phân vị; `mean-abs-dev` độ lệch tuyệt đối trung bình; `geometric-mean` trung bình nhân; `harmonic-mean` trung bình điều hòa; `skewness` độ lệch của phân phối; `kurtosis` độ nhọn của phân phối; `standard-error` sai số chuẩn của số trung bình; `quartile-coefficient` hệ số tứ phân vị; `sample-sd` độ lệch chuẩn hiệu chỉnh; `sample-cv` hệ số biến thiên theo độ lệch chuẩn hiệu chỉnh; `outlier-count` số số liệu ngoại lệ; `steps` công thức đã thế số; `median-abs-dev` trung vị của độ lệch tuyệt đối quanh trung vị.
 
 Ví dụ: Điểm bất thường trong 12 số liệu
 
@@ -118,25 +120,26 @@ Bỏ ngoại lệ, trung bình từ $\StatPrint{from=d.mean, decimals=2}$ còn $
 
 Lệnh: `\StatSolveGrouped`, `\StatDrawGrouped`.
 
-- `bins`: Danh sách khoảng lớp cho dữ liệu ghép nhóm; ví dụ `bins={[0,10), [10,20), [20,35), [35,50), [50,80)}`
-- `freqs`: Tần số của từng khoảng lớp; ví dụ `freqs={6, 14, 18, 9, 3}`
-- `closed`: Đầu mút thuộc nhóm: trái hay phải (một trong `left`, `right`); ví dụ `closed=left`
-- `close-last`: Nhóm ở biên lấy cả hai đầu mút; ví dụ `close-last=true`
-- `at`: Chỗ đang xét: giá trị của biến; đỉnh của tam giác; hoặc điểm đặt nhãn; ví dụ `at=3`
-- `relative-freqs`: Tần số tương đối của từng nhóm; ví dụ `relative-freqs={0.4, 0.6}`
-- `n`: Số phần tử hoặc số phép thử; ví dụ `n=5`
-- `cumulative-freqs`: Tần số tích lũy của từng nhóm; ví dụ `cumulative-freqs={5, 13}`
-- `densities`: Mật độ của từng nhóm; ví dụ `densities={0.5, 0.8}`
-- `midpoints`: Giá trị đại diện của từng nhóm; ví dụ `midpoints={5, 15}`
-- `start`: Đầu mút trái của nhóm thứ nhất; ví dụ `start=0`
-- `width`: Độ rộng của mỗi nhóm; ví dụ `width=10`
-- `dataset`: Mẫu số liệu nguồn đã giải (Dataset); ví dụ `dataset=d`
-- `count`: Số lượng: biến cố (2 hoặc 3), hoặc số vạch, số cung của dấu; ví dụ `count=2`
-- `bin-rule`: Luật chọn số nhóm (một trong `sturges`, `rice`, `scott`, `freedman-diaconis`, `equal-count`); ví dụ `bin-rule=sturges`
-- `grouped`: Mẫu ghép nhóm nguồn đã giải (Grouped); ví dụ `grouped=g`
+Khai một trong các cách:
+
+- `bins={0, 10, 20, 30, 40}, freqs={4, 15, 11, 5}`: các đầu mút của nhóm và tần số
+- `bins={0, 10, 20}, relative-freqs={0.4, 0.6}, n=50`: tần số tương đối
+- `bins={0, 10, 20}, cumulative-freqs={4, 10}`: tần số tích lũy
+- `bins={0, 10, 20}, densities={0.05, 0.05}, n=40`: mật độ
+- `midpoints={5, 15, 25}, freqs={2, 6, 1}`: các giá trị giữa
+- `start=0, width=10, freqs={4, 15, 11, 5}`: các nhóm rộng bằng nhau
+- `dataset=d, start=0, width=20`: ghép nhóm một mẫu; hoặc cho bins, count, bin-rule=sturges
+- `grouped=g, bins={0, 20, 40}`: gộp lại các nhóm
+
+`closed` nhận: `left`, `right`.
+
+`bin-rule` nhận: `sturges`, `rice`, `scott`, `freedman-diaconis`, `equal-count`.
+
+Thêm vào lệnh vẽ:
+
 - `by`: Đại lượng vẽ: tần số, tần số tương đối, tích lũy, mật độ; hoặc tiền lãi, tiền trả, tổng tiền (một trong `frequency`, `relative`, `cumulative`, `cumulative-relative`, `density`); ví dụ `by=frequency`
 
-Kết quả: `n`, `lowers`, `uppers`, `midpoints`, `widths`, `freqs`, `relative`, `cumulative`, `densities`, `percents`, `mean`, `median`, `mode`, `modal-class`, `variance`, `sd`, `quartiles`, `deciles`, `percentiles`, `quantile`, `quartile-class`, `range`, `iqr`, `cv`, `sample-variance`, `sample-sd`, `is-contiguous`, `is-equal-width`, `steps`, `min`, `max`.
+Kết quả: `n` cỡ mẫu; `lowers` đầu mút trái của từng nhóm; `uppers` đầu mút phải của từng nhóm; `midpoints` giá trị đại diện của từng nhóm; `widths` độ dài từng nhóm; `freqs` tần số từng nhóm; `relative` tần số tương đối; `cumulative` tần số tích lũy; `densities` mật độ tần số: tần số chia cho độ dài nhóm; `percents` phần trăm của từng nhóm; `mean` số trung bình; `median` trung vị; `mode` mốt, nội suy trong nhóm chứa mốt; `modal-class` nhóm chứa mốt: nhóm có mật độ tần số cao nhất; `variance` phương sai, chia cho n; `sd` độ lệch chuẩn; `quartiles` ba tứ phân vị; `deciles` chín thập phân vị; `percentiles` 99 bách phân vị; `quantile` phân vị ở mức ghi tại at; `quartile-class` ba nhóm chứa tứ phân vị; `range` khoảng biến thiên; `iqr` khoảng tứ phân vị; `cv` hệ số biến thiên; `sample-variance` phương sai hiệu chỉnh, chia cho n - 1; `sample-sd` độ lệch chuẩn hiệu chỉnh; `is-contiguous` các nhóm có liền nhau không; `is-equal-width` các nhóm có dài bằng nhau không; `steps` công thức đã thế số; `min` đầu mút trái của nhóm đầu; `max` đầu mút phải của nhóm cuối.
 
 Ví dụ: Thời gian tự học của 50 học sinh
 
@@ -170,17 +173,13 @@ Ví dụ: Ghép nhóm một mẫu đã đặt tên
 
 Lệnh: `\StatSolveBivariate`, `\StatDrawBivariate`.
 
-- `x-vals`: Danh sách giá trị biến x; ví dụ `x-vals={1, 2, 3, 4, 5, 6}`
-- `y-vals`: Danh sách giá trị biến y; ví dụ `y-vals={3, 2, 5, 4, 7, 6}`
-- `weights`: Trọng số hoặc tần số tương ứng với mẫu; ví dụ `weights={1, 2, 1, 3, 1}`
-- `at`: Chỗ đang xét: giá trị của biến; đỉnh của tam giác; hoặc điểm đặt nhãn; ví dụ `at=6`
-- `x-data`: Mẫu số liệu cho biến x (Dataset); ví dụ `x-data=gio`
-- `y-data`: Mẫu số liệu cho biến y (Dataset); ví dụ `y-data=diem`
-- `bivariate`: Mẫu hai biến nguồn đã giải (Bivariate); ví dụ `bivariate=b`
-- `x-map`: Phép biến đổi của x; ví dụ `x-map=2x + 1`
-- `y-map`: Phép biến đổi của y; ví dụ `y-map=y/10`
+Khai một trong các cách:
 
-Kết quả: `n`, `mean-x`, `mean-y`, `var-x`, `var-y`, `sd-x`, `sd-y`, `covariance`, `corr`, `slope`, `intercept`, `predicted`, `residuals`, `x-vals`, `y-vals`, `sum-x`, `sum-squares-x`, `sample-covariance`, `r-squared`, `equation`, `steps`, `sample-var-x`, `sample-var-y`, `sample-sd-x`, `sample-sd-y`.
+- `x-vals={1, 2, 3, 4, 5}, y-vals={2.1, 3.9, 6.2, 7.8, 10.1}, at=6`: hai dãy số liệu, hệ số tương quan, đường hồi quy, dự báo tại at
+- `x-data=x, y-data=y`: hai mẫu đã khai
+- `bivariate=b, x-map={2x + 1}, y-map={y/2}`: đổi đơn vị của hai dãy
+
+Kết quả: `n` cỡ mẫu; `mean-x` trung bình của x; `mean-y` trung bình của y; `var-x` phương sai của x; `var-y` phương sai của y; `sd-x` độ lệch chuẩn của x; `sd-y` độ lệch chuẩn của y; `covariance` hiệp phương sai; `corr` hệ số tương quan; `slope` hệ số góc của đường hồi quy; `intercept` tung độ gốc của đường hồi quy; `predicted` giá trị dự báo tại các x ghi ở at; `residuals` phần dư của từng điểm; `x-vals` các giá trị x; `y-vals` các giá trị y; `sum-x` tổng các x; `sum-squares-x` tổng bình phương các x; `sample-covariance` hiệp phương sai hiệu chỉnh; `r-squared` hệ số xác định: bình phương hệ số tương quan; `equation` phương trình đường hồi quy; `steps` công thức đã thế số; `sample-var-x` phương sai hiệu chỉnh của x; `sample-var-y` phương sai hiệu chỉnh của y; `sample-sd-x` độ lệch chuẩn hiệu chỉnh của x; `sample-sd-y` độ lệch chuẩn hiệu chỉnh của y.
 
 Ví dụ: Đường hồi quy của số giờ học và điểm
 
@@ -204,10 +203,9 @@ Ví dụ: Phần dư và điểm trung bình
 
 Lệnh: `\StatSolveContingency`, `\StatDrawContingency`.
 
-- `counts`: bảng tần số, mỗi hàng cách nhau bởi dấu chấm phẩy; ví dụ `counts={18, 12; 24, 6}`
-- `row-labels`: Nhãn hiển thị của các hàng; ví dụ `row-labels={Nam, Nữ}`
-- `col-labels`: Nhãn hiển thị của các cột; ví dụ `col-labels={Đạt, Chưa đạt}`
-- `given`: Điều đã biết: biến cố điều kiện, hoặc hai hệ thức của cấp số; ví dụ `given=Nữ`
+Khai một trong các cách:
+
+- `counts={18, 12; 24, 6}, row-labels={Nam, Nữ}, col-labels={Thích, Không}`: bảng hai chiều; dấu chấm phẩy hết một hàng
 
 Kết quả: `total` tổng số quan sát; `cells` tần số từng ô; `row-totals` tổng từng hàng; `col-totals` tổng từng cột; `expected` tần số kỳ vọng nếu hai biến độc lập; `row-profile` tỉ lệ của từng ô trong hàng; `col-profile` tỉ lệ của từng ô trong cột; `slice` phân phối của hàng hoặc cột ghi ở given; `chi-square` giá trị khi bình phương; `cramers-v` hệ số Cramér; `steps` công thức đã thế số; `cell-probs` tỉ lệ của từng ô trong cả bảng.
 
@@ -225,13 +223,13 @@ Trong các bạn nữ, tỉ lệ đạt và chưa đạt là $\StatPrint{from=t.
 
 Lệnh: `\StatSolveSeries`, `\StatDrawSeries`.
 
-- `values`: Danh sách giá trị tham số khi vẽ họ đường; ví dụ `values={120, 150, 135, 180}`
-- `labels`: Nhãn các điểm: true, false, hoặc danh sách chữ; ví dụ `labels={2021, 2022, 2023, 2024}`
-- `columns`: Nhiều dãy số, cách nhau bởi dấu chấm phẩy; ví dụ `columns={30, 34, 40}`
-- `row-labels`: Nhãn hiển thị của các hàng; ví dụ `row-labels={Lớp 10}`
-- `series`: Dãy số liệu nguồn đã giải (Series); ví dụ `series=s`
-- `op`: Phép toán cần thực hiện (một trong `append`, `slice`, `concat`, `pick`); ví dụ `op=add`
-- `with`: Đối tượng, số liệu hoặc nhãn dùng cùng phép toán op; ví dụ `with={d1, d2}`
+Khai một trong các cách:
+
+- `values={120, 150, 135, 180}, labels={2021, 2022, 2023, 2024}`: một dãy theo thời gian
+- `columns={30, 34, 40; 28, 36, 33}, labels={T1, T2, T3}, row-labels={Lớp 10, Lớp 11}`: nhiều dãy, mỗi dãy một hàng
+- `series=s, op=append, with=u`: thêm dãy u vào hình của s; op=slice, with={T1, T2} là lấy vài nhãn
+
+`op` nhận: `append`, `slice`, `concat`, `pick`.
 
 Kết quả: `values` số liệu của từng dãy; `labels` các nhãn; `growth` mức tăng so với kỳ trước; `growth-rate` tốc độ tăng so với kỳ trước; `mean` trung bình từng dãy; `total` tổng từng dãy; `average-growth-rate` tốc độ tăng trung bình.
 

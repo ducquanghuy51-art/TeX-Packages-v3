@@ -1,0 +1,63 @@
+# Mỗi dòng: "khóa | nghĩa". Dòng "! ..." là ghi chú. Mọi dòng được biên dịch thật trên CI; mọi kiểu nhập của gói phải có ít nhất một dòng.
+
+[= chung]
+\SetSolveFinite{id=A, elements={1, 2, 3, 4}}
+\SetSolveFinite{id=B, elements={3, 4, 5}}
+\SetSolveRealSet{id=I, expr={[0, 3]}}
+\SetSolveRealSet{id=J, expr={(1, 5]}}
+
+[Finite]
+elements={3, 1, 2, 3}, sort=ascending | liệt kê phần tử; {2..6} là các số nguyên từ 2 đến 6
+rule={x^2 < 10}, domain={-5..5} | các phần tử của domain thỏa điều kiện; nhận cả {3 | n} (chia hết)
+rule=2n + 1, domain={0..4} | các giá trị của biểu thức
+op=union, sets={A, B} | phép toán trên tập đã khai: union, inter, diff, symdiff, cartesian
+op=comp, sets={{1, 2, 3}}, universe={{1..6}} | phần bù; tập viết thẳng thì mỗi tập một cặp ngoặc nhọn
+op=cartesian, sets={{1..4}, {1..4}}, where={a + b = 5} | tích Descartes có điều kiện trên cặp (a, b)
+expr={({1, 2} U {3}) \ {1}} | biểu thức: U hợp, & giao, \ hiệu, ' phần bù (cần universe)
+powerset-of={{a, b, c}} | mọi tập con; thêm sizes=2 là chỉ tập 2 phần tử
+powerset-of={{1..5}}, contains={{1}}, avoids={{2}} | tập con chứa 1, không chứa 2
+lower-set={{1, 2}}, upper-set={{1..4}}, open-ends=lower | các tập X nằm giữa hai tập; open-ends: bên nào là con thực sự
+
+[Relation]
+sets={A, B} | so sánh hai tập: is-subset, is-disjoint; nhận cả hai khoảng
+sets={{1, 2, 3, 4, 6, 12}}, rule={a | b} | quan hệ hai ngôi trên một tập: phản xạ, đối xứng, bắc cầu, thứ tự
+sets={{1..4}, {2, 3}}, rule={a >= b} | quan hệ giữa hai tập
+pairs={(1, 1), (2, 2), (1, 2), (2, 1)}, base-set={{1, 2}} | quan hệ cho bằng các cặp
+
+[RealSet]
+expr={(-2, 5]}, at=3 | khoảng, đoạn; at kiểm một số có thuộc tập không; vô cực viết -inf, +inf
+expr={[0, 5] \ (2, 3)} | biểu thức với U, &, \, '; R là tập số thực
+ineq={x^2 - 5x + 6 <= 0} | tập nghiệm của bất phương trình; nối bằng and, or
+ineq={x^2 >= 4}, domain={[-3, 5)} | tập nghiệm trong một miền
+op=inter, sets={I, J} | union, inter, diff trên các tập đã khai; comp với một tập là phần bù trong R
+
+[Condition]
+kind=subset, sets={[m-1, m+3], [0, 10]}, param=m | tìm m để tập thứ nhất là con của tập thứ hai
+kind=disjoint, sets={[m-1, m+3], [0, 5]}, param=m | để giao rỗng
+kind=meets, sets={[m, m+2], (1, 4)}, param=m, domain={[0, 10]} | để giao khác rỗng, m thuộc domain
+kind=nonempty, sets={(2m-1, m+3)}, param=m | để khoảng khác rỗng
+kind=equal, sets={[m, 2m+1], [3, 7]}, param=m | để hai tập bằng nhau
+kind=interval, sets={[m, m+2], (1, 4)}, op=union, param=m | để hợp là một khoảng
+kind=length, sets={[m, m+4], [0, 5]}, value=3, param=m | để giao có độ dài 3
+kind=integer-count, sets={[m, m+4], [0, 5]}, count=3, param=m | để giao có đúng 3 số nguyên
+
+[Venn]
+counts={A:10, B:8, A&B:3}, universe=20 | số phần tử của các tập và phần chung (đã tính cả phần ba tập chung)
+counts={T:20, L:18, H:15, T&L:9, T&H:7, L&H:6, neither:2}, universe=36 | tìm phần chung của cả ba: neither là số không thuộc tập nào
+counts={A:7, B:5, A&B:3}, exact=true, universe=18 | exact: các số chỉ đếm riêng từng vùng
+sets={A, B}, universe=8 | đếm từ hai hoặc ba tập đã khai
+
+[Hierarchy]
+samples={0, -3, 1/2, sqrt(2), pi} | mỗi số thuộc N, Z, Q hay R
+
+[Logic]
+expr={(p -> q) <-> (!p | q)} | bảng chân trị; & và, | hoặc, ! phủ định, -> kéo theo, <-> tương đương, xor
+expr={p -> (q | r)}, form-of=negation | phủ định; form-of còn nhận các dạng ở dưới
+left={!(p & q)}, right={!p | !q} | hai mệnh đề có tương đương không
+premises={p -> q, p}, conclusion=q | suy luận có đúng không
+left={x > 2}, right={x^2 > 4}, var=x, domain=R | left có là điều kiện đủ, điều kiện cần của right không
+quantifier=forall, expr={x^2 > x}, var=x, domain=R | mệnh đề với mọi (exists: tồn tại); có phản ví dụ và phủ định
+
+[Karnaugh]
+minterms={0, 2, 5, 7}, vars={a, b, c} | rút gọn từ các ô bằng 1; 2 đến 4 biến
+expr={ab + a'c + bc} | rút gọn từ biểu thức: ab là a và b, a' là phủ định của a

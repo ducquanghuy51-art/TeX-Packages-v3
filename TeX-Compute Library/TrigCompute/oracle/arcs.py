@@ -67,7 +67,7 @@ def solve(ineq, var="x", domain=None, unit="rad"):
         for k in range(-400, 401):
             u, v, r, s = a + k * step, b + k * step, p, q
             if where is None:
-                if -turn / 2 - 1e-7 < (u + v) / 2 <= turn / 2 - 1e-7 or abs((u + v) / 2 + turn / 2) < 1e-7:
+                if -turn / 2 + 1e-7 < (u + v) / 2 <= turn / 2 + 1e-7:   # tâm của khoảng nằm trong (-pi; pi]
                     out.append((u, v, r, s))
                 continue
             (x, y), (g, h) = where.ends, where.shut

@@ -1,0 +1,49 @@
+# Mỗi dòng: "khóa | nghĩa". Dòng "! ..." là ghi chú. Mọi dòng được biên dịch thật trên CI; mọi kiểu nhập của gói phải có ít nhất một dòng.
+
+[= chung]
+\StatSolveDataset{id=d, data={12, 15, 15, 18, 20, 20, 22, 24, 25, 28, 30, 95}}
+\StatSolveDataset{id=x, data={1, 2, 3, 4, 5}}
+\StatSolveDataset{id=y, data={2.1, 3.9, 6.2, 7.8, 10.1}}
+\StatSolveGrouped{id=g, bins={0, 10, 20, 30, 40}, freqs={4, 15, 11, 5}}
+\StatSolveBivariate{id=b, x-data=x, y-data=y}
+\StatSolveSeries{id=s, columns={30, 34, 40}, labels={T1, T2, T3}, row-labels={Lớp 10}}
+\StatSolveSeries{id=u, columns={28, 36, 33}, labels={T1, T2, T3}, row-labels={Lớp 11}}
+
+[Dataset]
+data={12, 15, 15, 18, 20} | số liệu liệt kê
+data={5, 6, 7}, weights={4, 9, 12} | mỗi giá trị kèm số lần
+freq-table={5: 3, 6: 7, 8: 2} | bảng tần số; giá trị nhận cả chữ, ví dụ {Đi bộ: 8, Xe đạp: 15}
+relative-table={5: 0.3, 6: 0.7}, n=20 | bảng tần số tương đối
+cumulative={1: 3, 2: 7, 4: 10} | bảng tần số tích lũy
+lower=1, upper=9, step-size=2 | các số cách đều
+table={ten, diem; An, 7; Bình, 8}, column=diem | lấy một cột của bảng; dòng đầu là tên cột
+dataset=d, op=trim-outliers | mẫu mới từ mẫu d: bỏ giá trị ngoại lệ
+dataset=d, op=filter, where={x >= 20} | giữ các giá trị thỏa điều kiện trên x
+dataset=d, op=linear, linear={2x + 1} | đổi mỗi giá trị theo công thức bậc nhất; op=map, expr={x^2} là công thức bất kì
+dataset=d, op=top, sizes=3 | ba giá trị lớn nhất
+dataset=d, op=append, with={1, 2} | thêm số liệu; op=merge, with=x là gộp với mẫu khác
+dataset=d, op=slice, where=2..4 | lấy các số liệu từ thứ 2 đến thứ 4
+grouped=g | mẫu gồm các giá trị giữa của một bảng ghép nhóm
+
+[Grouped]
+bins={0, 10, 20, 30, 40}, freqs={4, 15, 11, 5} | các đầu mút của nhóm và tần số
+bins={0, 10, 20}, relative-freqs={0.4, 0.6}, n=50 | tần số tương đối
+bins={0, 10, 20}, cumulative-freqs={4, 10} | tần số tích lũy
+bins={0, 10, 20}, densities={0.05, 0.05}, n=40 | mật độ
+midpoints={5, 15, 25}, freqs={2, 6, 1} | các giá trị giữa
+start=0, width=10, freqs={4, 15, 11, 5} | các nhóm rộng bằng nhau
+dataset=d, start=0, width=20 | ghép nhóm một mẫu; hoặc cho bins, count, bin-rule=sturges
+grouped=g, bins={0, 20, 40} | gộp lại các nhóm
+
+[Bivariate]
+x-vals={1, 2, 3, 4, 5}, y-vals={2.1, 3.9, 6.2, 7.8, 10.1}, at=6 | hai dãy số liệu, hệ số tương quan, đường hồi quy, dự báo tại at
+x-data=x, y-data=y | hai mẫu đã khai
+bivariate=b, x-map={2x + 1}, y-map={y/2} | đổi đơn vị của hai dãy
+
+[Contingency]
+counts={18, 12; 24, 6}, row-labels={Nam, Nữ}, col-labels={Thích, Không} | bảng hai chiều; dấu chấm phẩy hết một hàng
+
+[Series]
+values={120, 150, 135, 180}, labels={2021, 2022, 2023, 2024} | một dãy theo thời gian
+columns={30, 34, 40; 28, 36, 33}, labels={T1, T2, T3}, row-labels={Lớp 10, Lớp 11} | nhiều dãy, mỗi dãy một hàng
+series=s, op=append, with=u | thêm dãy u vào hình của s; op=slice, with={T1, T2} là lấy vài nhãn
