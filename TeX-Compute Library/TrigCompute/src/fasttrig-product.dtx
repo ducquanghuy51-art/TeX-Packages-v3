@@ -127,12 +127,15 @@
           }
       }
   }
+\cs_new:Npn \@@_pr_half:n #1
+  { \@@_spread:e { \tc_x_mul:nn { {n}{1}{2} } {#1} } }
+\cs_generate_variant:Nn \@@_pr_half:n { e }
 \cs_new_protected:Npn \@@_pr_equal:nnnnn #1#2#3#4#5
   {
     \tl_set:Ne \l_@@_pr_in_tl
-      { \tc_x_mul:nn { {n}{1}{2} } { \tc_x_add:nn {#2} {#3} } }
+      { \@@_pr_half:e { \tc_x_add:nn {#2} {#3} } }
     \tl_set:Ne \l_@@_split_tl
-      { \tc_x_mul:nn { {n}{1}{2} } { \tc_x_sub:nn {#2} {#3} } }
+      { \@@_pr_half:e { \tc_x_sub:nn {#2} {#3} } }
     \str_if_eq:nnTF {#4} {#5}
       {
         \str_if_eq:nnTF {#1} { s }

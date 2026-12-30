@@ -79,10 +79,23 @@
               { \str_if_eq_p:ee { \tl_head:n {#3} } { n } }
               { \int_compare_p:nNn { \int_abs:n { \use_ii:nnn #3 } } > { 1 } }
               { \@@_open_many:nnnnn {#1} #3 {#4} }
-              { \tc_tree_fn:nn {#1} { {#2} {#3} {#4} } }
+              { \@@_open_leaf:nn {#1} { {#2} {#3} {#4} } }
           }
       }
-      { \tc_tree_fn:nn {#1} { {#2} {#3} {#4} } }
+      { \@@_open_leaf:nn {#1} { {#2} {#3} {#4} } }
+  }
+%    \end{macrocode}
+%
+% A minus of the angle goes out.
+%    \begin{macrocode}
+\cs_new:Npn \@@_open_leaf:nn #1#2
+  {
+    \tc_tree_if_minus:nTF {#2}
+      {
+        \str_if_eq:nnTF {#1} { cos } { \use:n } { \exp_args:Ne \tc_tree_neg:n }
+          { \tc_tree_fn:ne {#1} { \tc_tree_neg:n {#2} } }
+      }
+      { \tc_tree_fn:nn {#1} {#2} }
   }
 \cs_new:Npn \@@_open_many:nnnnn #1#2#3#4#5
   {
@@ -208,13 +221,32 @@
   {
     \@@_if_zero:nF {#2}
       {
-        \tl_if_empty:NT \l_@@_ex_base_tl { \tl_set:Nn \l_@@_ex_base_tl {#2} }
+        \tl_if_empty:NT \l_@@_ex_base_tl
+          {
+            \tl_set:Ne \l_@@_ex_base_tl { \@@_ex_part_of:nnn #2 }
+            \exp_args:Nne \str_if_in:nnF { vm }
+              { \tl_head:N \l_@@_ex_base_tl }
+              { \bool_set_false:N \l_@@_ex_bool }
+          }
         \tl_set:Ne \l_@@_split_tl
           { \tc_x_div:nn {#2} { \exp_not:V \l_@@_ex_base_tl } }
         \str_if_eq:eeTF { \tl_head:N \l_@@_split_tl } { n }
           { \exp_after:wN \@@_period_join:nnn \l_@@_split_tl }
           { \bool_set_false:N \l_@@_ex_bool }
       }
+  }
+%    \end{macrocode}
+%
+% The angle $u/3$ for $2u/3$, so that $\sin2x$ has the angle $x$.
+%    \begin{macrocode}
+\cs_new:Npn \@@_ex_part_of:nnn #1#2#3
+  {
+    \bool_lazy_and:nnTF { \str_if_eq_p:nn {#1} { m } }
+      { \str_if_eq_p:ee { \tl_head:n {#2} } { n } }
+      {
+        \tc_x_mul:nn { \tc_x_rat:nn { 1 } { \use_iii:nnn #2 } } {#3}
+      }
+      { \exp_not:n { {#1} {#2} {#3} } }
   }
 \cs_new_protected:Npn \@@_ex_powers:
   {

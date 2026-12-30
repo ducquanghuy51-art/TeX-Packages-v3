@@ -390,6 +390,11 @@ def check_object(root, manifest, oracle_path, count=COUNT, seed=SEED):
                         ftype = obj_fields.get(field, "rat")
                         if not _values_match(want, got, ftype, tolerance):
                             errors.append(f"[G1] {root.name}/{obj} ({engine}) {cid}.{field}: mong đợi {want!r}, nhận {got!r}")
+                    # `shape(ca, found)`: điều kiện về dạng viết mà so giá trị không thấy.
+                    if hasattr(mod, "shape"):
+                        wrong = mod.shape(all_cases[int(cid[1:])], lambda field: found.get(f"{cid}.{field}", ""))
+                        if wrong:
+                            errors.append(f"[G1] {root.name}/{obj} ({engine}) {cid}: {wrong}")
     return errors
 
 

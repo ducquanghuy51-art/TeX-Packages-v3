@@ -1,4 +1,5 @@
 """Oracle của Transform (fasttrig). Viết từ định nghĩa toán (luật T11): kết quả phải bằng biểu thức đã cho."""
+import ast
 import math
 import sys
 from pathlib import Path
@@ -30,6 +31,31 @@ def solve(expr=None, var="x", target=None, left=None, right=None, **more):
             v[2] = math.pi - v[0] - v[1]
         ok = ok and abs(p(*v) - q(*v)) < 1e-8 * (1 + abs(p(*v)))
     return {"result": "undefined", "is-valid": "true" if ok else "false"}
+
+
+def shape(ca, value):
+    """Kết quả có đúng dạng của `form-of` không; so giá trị thì không thấy."""
+    form = ca.get("form-of")
+    if not form or form == "simplified":
+        return None
+    got = value("result")
+    top = ast.parse(python_of(got), mode="eval").body
+    calls = [n for n in ast.walk(top) if isinstance(n, ast.Call) and n.func.id in ("sin", "cos", "tan", "cot")]
+    has = lambda n: any(isinstance(x, ast.Call) and x in calls for x in ast.walk(n))
+    pairs = [n for n in ast.walk(top) if isinstance(n, ast.BinOp)]
+    names = lambda n: sum(isinstance(x, ast.Name) for x in ast.walk(n))
+
+    def whole(n):
+        numbers = [x.value for x in ast.walk(n) if isinstance(x, ast.Constant) and isinstance(x.value, int)]
+        return names(n) > 1 or max(numbers, default=1) > 1 and "/" not in ast.unparse(n)
+    ok = {
+        "expanded": lambda: ca.get("target") == "tan" or not any(whole(n.args[0]) for n in calls),
+        "product": lambda: not (isinstance(top, ast.BinOp) and isinstance(top.op, (ast.Add, ast.Sub))),
+        "sum": lambda: not any(isinstance(n.op, ast.Pow) and has(n) or isinstance(n.op, ast.Mult) and has(n.left) and has(n.right) for n in pairs),
+        "reduced": lambda: not any("pi" in ast.unparse(n) for n in calls),
+        "single-wave": lambda: len(calls) == 1,
+    }
+    return None if ok["sum" if form == "lowered-power" else form]() else f"không đúng dạng {form}: {got}"
 
 
 REWRITE = {
