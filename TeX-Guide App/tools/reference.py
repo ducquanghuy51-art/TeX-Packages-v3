@@ -152,6 +152,19 @@ def contract():
     return {"rows": rows, "adapters": adapters}
 
 
+def ignored():
+    """{(thành phần, khóa): [kiểu sách khai là không dùng khóa đó]}. Khóa mà mọi kiểu đều khai là do lõi lo, như resume, nên không tính."""
+    said = lambda text: {m[2]: re.split(r"\s*,\s*", m[1].strip()) for m in re.finditer(r"\\BookDeclareRenderer\s*\[ignores=\{([^}]*)\}\]\s*\{(\w+)\}", text)}  # noqa: E731
+    fallback, table = STYLE / "core" / "modules" / "tsbook-fallback.sty", {}
+    spare, adapters = said(fallback.read_text(encoding="utf-8")), contract()["adapters"]
+    for style, (root, _) in sources.styles().items():
+        text = (root / "src" / "modules" / adapters[style]["file"]).read_text(encoding="utf-8")
+        for name, keys in {**{k: v for k, v in spare.items() if k not in adapters[style]["lines"]}, **said(text)}.items():
+            for key in keys:
+                table.setdefault((name, key), []).append(style)
+    return {k: v for k, v in table.items() if len(v) < len(adapters)}
+
+
 def source_map(style, root):
     """Mọi tên công khai của một gói style, mỗi tên một dòng mã."""
     api, groups = json.loads((root / "docs" / "api-map.json").read_text(encoding="utf-8")), []

@@ -37,7 +37,7 @@ Ví dụ trong `content/compute/<gói>.tex` viết như sau; ví dụ đầu ti�
 
 Phần sau dòng `%=` là cách viết thứ hai: phía trên gọi đối tượng theo tên (`points={A, B}`), phía dưới viết thẳng giá trị (`points={(-2, -1), (4, 3)}`). Khóa nhận đối tượng thì ví dụ có đủ hai cách; `fastgeo` đã theo, các gói khác theo khi làm lại lệnh. App hiện hai khung, CI chạy cả hai và báo lỗi nếu có trường khác nhau.
 
-Kiểu sách không phải khai: app tự lấy mọi gói trong `TeX-Style Library/`, danh sách lệnh `Book*` lấy từ `contract.toml`. Lệnh mới thì thêm một ví dụ vào `content/book/commands.tex`, thiếu là phép kiểm báo lỗi. Ảnh từng lệnh do `tools/render.py` tự cắt khi CI chạy.
+Kiểu sách không phải khai: app tự lấy mọi gói trong `TeX-Style Library/`, danh sách lệnh `Book*` lấy từ `contract.toml`. Ví dụ ở `content/book/commands.tex`, một lệnh có thể có nhiều ví dụ; mỗi khóa và mỗi giá trị khác mặc định phải có hình, thiếu là phép kiểm báo lỗi. Ảnh mà ví dụ gọi tên đặt ở `content/book/hinh/`. Ảnh từng lệnh do `tools/render.py` tự cắt khi CI chạy.
 
 Lệnh riêng của một kiểu sách viết ở `content/book/styles/<kiểu>.tex`; kiểu chưa có tệp thì trang của nó hiện bảng tra `api-reference.md`:
 

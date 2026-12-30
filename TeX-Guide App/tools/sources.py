@@ -281,21 +281,44 @@ def option_rows(root, manifest):
     return [{"key": k, "values": v, "about": CONTRACT["options"][k].get("about", "")} for k, v in table.items()]
 
 
+def bracket_options(code, command):
+    """Mọi cặp (khóa, giá trị) trong [...] của \\<command>[...] hay \\begin{<command>}[...]; khóa không có giá trị là true."""
+    pairs = []
+    for m in re.finditer(rf"\\(?:begin\{{{command}\}}|{command}(?![A-Za-z]))\[", code):
+        parts, depth = [""], 0
+        for char in code[m.end():]:
+            depth += (char == "{") - (char == "}")
+            if char == "]" and not depth:
+                break
+            if char == "," and not depth:
+                parts.append("")
+            else:
+                parts[-1] += char
+        pairs += [(k.strip(), v.strip() if eq else "true") for k, eq, v in (x.partition("=") for x in parts)]
+    return pairs
+
+
 def book_commands():
-    """Các lệnh Book*: hợp đồng lấy từ contract.toml, ví dụ từ content/book/commands.tex. Thiếu ví dụ là lỗi."""
+    """Các lệnh Book*: hợp đồng lấy từ contract.toml, ví dụ từ content/book/commands.tex. Khóa hay giá trị chưa có hình là lỗi."""
     path = CONTENT / "book" / "commands.tex"
     intros, examples = parse_examples(path.read_text(encoding="utf-8"), path.name)
-    found = {x["object"]: x for x in examples}
-    if odd := set(CONTRACT["component"]) ^ set(found) | set(intros) ^ set(found) or len(found) != len(examples):
-        raise Problem(f"{path.name}: mỗi lệnh Book* cần đúng một ví dụ và một lời giới thiệu; xem lại {odd}")
-    rows = []
+    if odd := set(CONTRACT["component"]) ^ {x["object"] for x in examples} | set(CONTRACT["component"]) ^ set(intros):
+        raise Problem(f"{path.name}: mỗi lệnh Book* cần một lời giới thiệu và ít nhất một ví dụ; xem lại {', '.join(sorted(odd))}")
+    rows, problems = [], []
     for name, spec in CONTRACT["component"].items():
-        x = found[name]
-        if spec["command"] not in x["code"]:
-            raise Problem(f"{path.name}: ví dụ của {name} không dùng {spec['command']}")
+        own, keys = [x for x in examples if x["object"] == name], spec.get("keys", {})
+        problems += [f"ví dụ “{x['title']}” của {name} không dùng {spec['command']}" for x in own if spec["command"] not in x["code"]]
+        shown = [pair for x in own for pair in bracket_options(x["code"], spec["command"])]
+        problems += [f"{name}: hợp đồng không có khóa {k}" for k in sorted({k for k, _ in shown} - set(keys))]
+        for key, v in keys.items():
+            wanted = [x for x in (v["values"] if v["type"] == "choice" else ["true"] if v["type"] == "bool" else [None]) if x is None or x != v.get("default")]
+            problems += [f"{name}: chưa có hình cho {key}={x or '...'}" for x in wanted if not any(k == key and x in (None, got) for k, got in shown)]
         rows.append({"id": name, "command": spec["command"], "about": spec["about"], "intro": intros[name], "level": LEVELS[spec["level"]],
-                     "environment": spec["form"] in ("environment", "body"), "title": x["title"], "note": x["note"], "code": x["code"],
-                     "keys": [{"key": k, "about": v.get("about", ""), **value_type(v)} for k, v in spec.get("keys", {}).items()]})
+                     "environment": spec["form"] in ("environment", "body"),
+                     "examples": [{"key": f"{name}-{i}" if i else name, **{k: x[k] for k in ("title", "note", "code", "whole") if k in x}} for i, x in enumerate(own)],
+                     "keys": [{"key": k, "about": v.get("about", ""), **value_type(v)} for k, v in keys.items()]})
+    if problems:
+        raise Problem("\n".join(f"{path.name}: {p}" for p in problems))
     return rows
 
 

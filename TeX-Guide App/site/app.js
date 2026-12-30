@@ -183,7 +183,7 @@ async function stylePage(id, tab = "trang-mau", name = "") {
 <nav class="tabs" aria-label="Nội dung">${tabs.map(([k, label]) => `<a href="${href("kieu-sach", id, k)}"${k === now ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>${views[now]()}`;
 }
 
-const bookImage = (x, s, lazy) => x.images[s.id] ? `<img src="img/book/${x.images[s.id][0]}" width="${Math.round(x.images[s.id][1] * 0.8)}" height="${Math.round(x.images[s.id][2] * 0.8)}" alt="${x.command} ở kiểu ${esc(s.meaning)}"${lazy ? ' loading="lazy"' : ""}>` : '<p class="none">Chưa có kết quả: bản này dựng không qua TeX.</p>';
+const bookImage = (x, s, lazy) => x.images[s.id] ? `<img src="img/book/${x.images[s.id][0]}" width="${Math.round(x.images[s.id][1] * 0.8)}" height="${Math.round(x.images[s.id][2] * 0.8)}" alt="${esc(x.title)} ở kiểu ${esc(s.meaning)}"${lazy ? ' loading="lazy"' : ""}>` : '<p class="none">Chưa có kết quả: bản này dựng không qua TeX.</p>';
 function commandList() {
   const { commands } = GUIDE.data.index;
   return `<h1>${commands.length} lệnh dùng chung</h1><p class="lead">Viết sách bằng các lệnh này thì đổi sang kiểu nào cũng chạy. Số thứ tự và tham chiếu giữ nguyên.</p>
@@ -194,10 +194,10 @@ async function commandPage(id) {
   if (!x) return missing();
   const kind = (k) => k.values ? k.values.map((v) => `<code>${esc(v)}</code>`).join(", ") : k.kind === "true, false" ? "<code>true</code>, <code>false</code>" : esc(k.kind);
   return `<h1>${x.command}</h1><p class="lead">${esc(x.intro)}</p><p>${x.environment ? "Môi trường" : "Lệnh"} thuộc nhóm ${x.level.toLowerCase()}, chạy ở cả ${styles.length} kiểu sách.</p>
-<section class="example" data-book="${id}"><h3>${esc(x.title)}</h3>${x.note ? `<p>${esc(x.note)}</p>` : ""}<div class="pair"><div><div class="cap"><span>Mã bạn viết</span><button type="button" data-copy>Sao chép</button></div><pre>${tex(x.code)}</pre></div>
-<div><div class="cap"><label>Kiểu sách <select data-style>${styles.map((s) => `<option value="${s.id}">${esc(s.meaning)}</option>`).join("")}</select></label></div><div class="out">${bookImage(x, styles[0])}</div></div></div></section>
-${x.keys.length ? `<h2>Bạn khai gì</h2><div class="scroll"><table><tr><th>Khóa</th><th>Ý nghĩa</th><th>Nhận</th></tr>${x.keys.map((k) => `<tr><td class="key"><code>${k.key}</code></td><td>${first(k.about || KEY_NAMES[k.key] || "")}</td><td class="opt">${kind(k)}${k.default ? `; mặc định <code>${esc(k.default)}</code>` : ""}</td></tr>`).join("")}</table></div>` : "<p>Lệnh này không có khóa.</p>"}
-<h2>Cùng mã này ở ${styles.length} kiểu sách</h2><div class="looks">${styles.map((s) => `<figure><div class="out">${bookImage(x, s, true)}</div><figcaption><a href="${href("kieu-sach", s.id)}">${esc(s.meaning)}</a></figcaption></figure>`).join("")}</div>`;
+${x.examples.map((e) => `<section class="example" data-book="${e.key}"><h3>${esc(e.title)}</h3>${e.note ? `<p>${esc(e.note)}</p>` : ""}<div class="pair"><div><div class="cap"><span>Mã bạn viết</span><button type="button" data-copy>Sao chép</button></div><pre>${tex(e.code)}</pre></div>
+<div><div class="cap"><label>Kiểu sách <select data-style>${styles.map((s) => `<option value="${s.id}">${esc(s.meaning)}</option>`).join("")}</select></label></div><div class="out">${bookImage(e, styles[0])}</div></div></div>
+<details class="all"><summary>Xem ở cả ${styles.length} kiểu sách</summary><div class="looks">${styles.map((s) => `<figure><div class="out">${bookImage(e, s, true)}</div><figcaption><a href="${href("kieu-sach", s.id)}">${esc(s.meaning)}</a></figcaption></figure>`).join("")}</div></details></section>`).join("")}
+${x.keys.length ? `<h2>Bạn khai gì</h2><div class="scroll"><table><tr><th>Khóa</th><th>Ý nghĩa</th><th>Nhận</th></tr>${x.keys.map((k) => `<tr><td class="key"><code>${k.key}</code></td><td>${first(k.about || KEY_NAMES[k.key] || "")}</td><td class="opt">${kind(k)}${k.default ? `; mặc định <code>${esc(k.default)}</code>` : ""}${k.idle.length ? `<details><summary>${k.idle.length} kiểu không dùng khóa này</summary>${k.idle.map((s) => esc(styles.find((x) => x.id === s).meaning)).join("; ")}</details>` : ""}</td></tr>`).join("")}</table></div>` : "<p>Lệnh này không có khóa.</p>"}`;
 }
 /* Khóa có nghĩa hiển nhiên nên hợp đồng không ghi chú. */
 const KEY_NAMES = { title: "tên hiện ở đầu", subtitle: "tên phụ", author: "tác giả", publisher: "nơi phát hành", year: "năm", number: "số thứ tự; none là không đánh số", label: "nhãn để gọi lại bằng BookRef", short: "tên ngắn cho đầu trang và mục lục", kind: "loại", form: "cách viết tham chiếu", caption: "chú thích của hình", place: "chỗ đặt hình", type: "loại câu hỏi", correct: "đánh dấu đáp án đúng" };
@@ -344,8 +344,11 @@ document.addEventListener("click", async (event) => {
 document.addEventListener("change", async ({ target }) => {
   if (target.matches("[data-goto]")) location.hash = target.value;
   if (target.matches("[data-style]")) {
-    const box = target.closest("[data-book]"), x = (await load("book")).find((c) => c.id === box.dataset.book);
-    $(".out", box).innerHTML = bookImage(x, GUIDE.data.index.styles.find((s) => s.id === target.value));
+    const all = (await load("book")).flatMap((c) => c.examples), style = GUIDE.data.index.styles.find((s) => s.id === target.value);
+    document.querySelectorAll("[data-book]").forEach((box) => {   // đổi một chỗ thì mọi ví dụ trên trang đổi theo
+      $("[data-style]", box).value = target.value;
+      $(".out", box).innerHTML = bookImage(all.find((x) => x.key === box.dataset.book), style);
+    });
   }
 });
 document.addEventListener("change", (event) => {

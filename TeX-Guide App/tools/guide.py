@@ -35,6 +35,10 @@ def collect():
         page["options"], page["own"] = sources.option_rows(root, manifest), sources.own_commands(style, root, manifest)
         data["styles"][style] = page
     data["book"], data["reference"] = sources.book_commands(), reference.collect()
+    idle = reference.ignored()
+    for x in data["book"]:
+        for k in x["keys"]:
+            k["idle"] = idle.get((x["id"], k["key"]), [])
     data["index"] = {
         "compute": sources.compute_index(), "styles": [sources.style_card(s, *x) for s, x in found.items()],
         "commands": [{k: x[k] for k in ("id", "command", "about", "level")} for x in data["book"]],
@@ -89,7 +93,7 @@ def command_check(_):
     own = [x for s in data["styles"].values() for x in s["own"] or []]
     things = [t for p in data["compute"].values() for t in p["objects"]]
     print(f"ĐẠT: {len(data['compute'])} gói, {len(things)} đối tượng, {sum(len(t['examples']) for t in things)} ví dụ, {sum(len(t['scenes']) for t in things)} hình Atlas, {len(data['styles'])} kiểu sách, "
-          f"{sum(len(x['names']) for x in own)} lệnh riêng của {sum(1 for s in data['styles'].values() if s['own'])} kiểu với {sum(len(x['examples']) for x in own)} hình, {len(data['book'])} lệnh Book*, {len(data['demos'])} demo, "
+          f"{sum(len(x['names']) for x in own)} lệnh riêng của {sum(1 for s in data['styles'].values() if s['own'])} kiểu với {sum(len(x['examples']) for x in own)} hình, {len(data['book'])} lệnh Book* với {sum(len(x['examples']) for x in data['book'])} ví dụ, {len(data['demos'])} demo, "
           f"{len(data['pages'])} bài, {len(data['index']['search'])} mục tìm kiếm")
 
 
@@ -131,8 +135,8 @@ def command_build(args):
         page["showcase"] = render.pdf_pages(found[style][0] / "examples" / "showcase.pdf", images / style, "mau")
         write(out, f"style-{style}", page)
     shown = {} if args.draft else render.compile_book(data["book"], found, compute, work / "book", images / "book", logs)
-    for x in data["book"]:
-        x["images"] = shown.get(x["id"], {})
+    for x in (x for item in data["book"] for x in item["examples"]):
+        x["images"] = shown.get(x["key"], {})
     write(out, "book", data["book"])
     problems = []
     for name, demo in sorted(data["demos"].items(), key=lambda d: not d[1]["plain"]):   # demo nhẹ trước; gom lỗi để một lượt thấy hết

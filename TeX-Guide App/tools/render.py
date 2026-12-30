@@ -168,6 +168,12 @@ FOOT = 0.9                            # dưới mức này của trang là chân
 EDGE = 0.05                           # nhãn dán ở mép giấy không phải của lệnh
 
 
+def book_examples(book):
+    """Mọi ví dụ của lệnh Book* theo thứ tự dựng: ví dụ đầu của từng lệnh, các ví dụ thêm, rồi các ví dụ thêm tự mở trang để khỏi đổi số chương."""
+    rows = [{**x, "id": x["key"], "command": f"{item['command']} ({x['title']})", "extra": i > 0} for item in book for i, x in enumerate(item["examples"])]
+    return sorted(rows, key=lambda x: x["extra"] + (x["extra"] and is_whole(x)))
+
+
 def book_document(commands):
     """Mọi lệnh Book*, mỗi lệnh một trang, có mốc đầu và cuối để cắt ảnh; sau mục đầu tiên là các trang trống."""
     lines = ["\\documentclass[style=none,mode=student]{tsbook}", MARKS, "\\begin{document}"]
@@ -297,6 +303,8 @@ def compile_commands(style, label, text, mode, commands, chosen, compute, work, 
     """Dựng một tệp lệnh với một kiểu sách rồi cắt ảnh từng lệnh."""
     root, manifest = chosen[style]
     folder, kept = conform.prepare(root, manifest, work / style, compute), logs / style
+    for picture in (sources.CONTENT / "book" / "hinh").iterdir():   # ảnh mà ví dụ gọi tên
+        shutil.copy(picture, folder)
     (folder / f"{label}.tex").write_text(conform.with_options(text, style, mode), encoding="utf-8")
     result, pdf = build.compile_doc(folder, manifest, {"doc": f"{label}.tex", "theme": "", "stem": label}, kept)
     if pdf is None or result["missing_chars"]:
@@ -309,7 +317,7 @@ def compile_commands(style, label, text, mode, commands, chosen, compute, work, 
 
 def compile_own(pages, book, chosen, compute, work, images, logs):
     """Dựng lệnh riêng của các kiểu đã có tệp ví dụ, bản giáo viên; ghi ảnh thẳng vào từng ví dụ."""
-    opening = [x for x in book if x["id"] in ("chapter", "section")]   # để có số chương và các trang trống
+    opening = [x for x in book_examples(book) if x["id"] in ("chapter", "section")]   # để có số chương và các trang trống
 
     def one(style):
         examples = [{**x, "id": x["key"], "command": f"{x['key']} ({x['title']})"} for item in pages[style]["own"] for x in item["examples"] if not x.get("still")]
@@ -331,8 +339,9 @@ def compile_own(pages, book, chosen, compute, work, images, logs):
         raise sources.Problem("\n".join(problems))
 
 
-def compile_book(commands, chosen, compute, work, images, logs):
-    """Dựng mọi lệnh Book* với mọi kiểu sách. Trả {lệnh: {kiểu: [ảnh, rộng, cao]}}."""
+def compile_book(book, chosen, compute, work, images, logs):
+    """Dựng mọi ví dụ của lệnh Book* với mọi kiểu sách. Trả {ví dụ: {kiểu: [ảnh, rộng, cao]}}."""
+    commands = book_examples(book)
     text = book_document(commands)
 
     def one(style):

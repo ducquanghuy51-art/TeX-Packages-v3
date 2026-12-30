@@ -81,11 +81,37 @@ class Document(unittest.TestCase):
 
 class Book(unittest.TestCase):
     def test_every_command_is_marked_once_at_both_ends(self):
-        commands = sources.book_commands()
+        commands = render.book_examples(sources.book_commands())
         text = render.book_document(commands)
         for x in commands:
             self.assertEqual([text.count(f"\\GuideMark{{{x['id']}|{n}}}") for n in (0, 1)], [1, 1], x["id"])
         self.assertLessEqual(render.WHOLE, {x["id"] for x in commands})
+
+    def test_extra_examples_come_after_the_first_ones(self):
+        """Ví dụ thêm không được đổi số của ví dụ đầu; ví dụ tự mở trang để sau cùng."""
+        order = render.book_examples(sources.book_commands())
+        first = len(sources.CONTRACT["component"])
+        self.assertEqual([x["id"] for x in order[:first]], list(sources.CONTRACT["component"]))
+        whole = [render.is_whole(x) for x in order[first:]]
+        self.assertEqual(whole, sorted(whole))
+
+    def test_every_key_and_value_has_a_picture(self):
+        import tempfile
+        from unittest import mock
+        text = (sources.CONTENT / "book" / "commands.tex").read_text(encoding="utf-8")
+        for old, new, said in (("kind=lemma", "kind=rule", "theorem: chưa có hình cho kind=lemma"), ("[resume]", "", "exercise: chưa có hình cho resume=true"),
+                               ("publisher=", "nxb=", "cover: hợp đồng không có khóa nxb"), ("place=wide, ", "", "figure: chưa có hình cho place=wide")):
+            self.assertIn(old, text)
+            with tempfile.TemporaryDirectory() as folder, mock.patch.object(sources, "CONTENT", Path(folder)):
+                (Path(folder) / "book").mkdir()
+                (Path(folder) / "book" / "commands.tex").write_text(text.replace(old, new), encoding="utf-8")
+                with self.assertRaisesRegex(sources.Problem, said):
+                    sources.book_commands()
+
+    def test_idle_keys_are_read_from_the_renderers(self):
+        idle = reference.ignored()
+        self.assertIn("school-11-ib-physics", idle["chapter", "image"])
+        self.assertNotIn(("exercise", "resume"), idle)
 
     def test_marks_give_page_and_height(self):
         (page, top), end = render.read_marks("toc|0|3|4736286\ntoc|1|4|0\n")["toc"]

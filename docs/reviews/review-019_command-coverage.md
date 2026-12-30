@@ -20,7 +20,7 @@ Phụ lục để bạn đối chiếu từng lệnh:
 | Lệnh đối xứng nhận trục không phải là đường? | **Đúng, là lỗi thiết kế.** Trục phải viết thành ba con số. Lỗi này không riêng một lệnh, xem mục 5. |
 | Các gói khác cũng vậy? | **Có, mức khác nhau.** `faststat` và `fastfunc` mất nhiều; `fastlinalg` và `fastprob` còn gần đủ phần tính, nhưng mất phần lớn tùy chọn vẽ. |
 | Đã liệt kê lệnh riêng của từng kiểu sách chưa? | **Mới có bảng chữ, chưa có hình nào.** 453 lệnh riêng, trong đó 445 đã có trong tệp PDF mẫu của gói nhưng web không đưa lên. |
-| Lệnh chung `Book*` đã in hết cách hiển thị chưa? | **Chưa.** 27 lệnh đều có mẫu, nhưng mẫu chỉ dùng 25 trên 64 khóa và 7 trên 29 giá trị. |
+| Lệnh chung `Book*` đã in hết cách hiển thị chưa? | **Chưa.** 27 lệnh đều có mẫu, nhưng mẫu chỉ dùng 25 trên 64 khóa và 7 trên 29 giá trị. Đã bổ sung: 60 ví dụ, đủ 64 khóa và 29 giá trị, dựng ở cả 14 kiểu; `guide.py check` báo lỗi khi thiếu. |
 
 ## 2. Mức nghiêm trọng
 
