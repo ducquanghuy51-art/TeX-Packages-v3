@@ -76,9 +76,50 @@
   }
 %    \end{macrocode}
 %
-% The polynomial through the exact numbers of |#1| at |#2|, $|#2|+1$, \dots
+% The polynomial through the exact numbers of |#1| at |#2|, $|#2|+1$, \dots{}
+% Most lists of terms are not a polynomial at all, and the exact differences
+% of such a list are long fractions. So the tenth difference is first taken
+% with decimals: if it is far from zero, the degree is above nine and the
+% result is only a list of more than nine empty coefficients.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_through:Nn #1#2
+  {
+    \bool_lazy_and:nnTF
+      { \int_compare_p:nNn { \seq_count:N #1 } > { 10 } }
+      { \@@_if_far_p:N #1 }
+      {
+        \tl_set:Ne \l_@@_sh_poly_tl
+          {
+            \prg_replicate:nn { \int_max:nn { 14 } { \seq_count:N #1 } }
+              { { } }
+          }
+      }
+      { \@@_through_exact:Nn #1 {#2} }
+  }
+\prg_new_conditional:Npnn \@@_if_far:N #1 { p }
+  {
+    \fp_compare:nNnTF
+      { abs( 0 \@@_far:NN #1 \use_i:nn ) } >
+      { 1e-9 * ( 0 \@@_far:NN #1 \use_ii:nn ) }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+% The sum of eleven terms with binomial coefficients, or of their sizes.
+\cs_new:Npn \@@_far:NN #1#2
+  {
+    \@@_far:NNnn #1 #2 { 1 } { 1 } \@@_far:NNnn #1 #2 { 2 } { -10 }
+    \@@_far:NNnn #1 #2 { 3 } { 45 } \@@_far:NNnn #1 #2 { 4 } { -120 }
+    \@@_far:NNnn #1 #2 { 5 } { 210 } \@@_far:NNnn #1 #2 { 6 } { -252 }
+    \@@_far:NNnn #1 #2 { 7 } { 210 } \@@_far:NNnn #1 #2 { 8 } { -120 }
+    \@@_far:NNnn #1 #2 { 9 } { 45 } \@@_far:NNnn #1 #2 { 10 } { -10 }
+    \@@_far:NNnn #1 #2 { 11 } { 1 }
+  }
+\cs_new:Npn \@@_far:NNnn #1#2#3#4
+  {
+    + \exp_args:Ne \@@_far:nNn { \seq_item:Nn #1 {#3} } #2 {#4}
+  }
+\cs_new:Npn \@@_far:nNn #1#2#3
+  { #2 { (#3) * (\tc_x_fp:n {#1}) } { abs( (#3) * (\tc_x_fp:n {#1}) ) } }
+\cs_new_protected:Npn \@@_through_exact:Nn #1#2
   {
     \seq_set_eq:NN \l_@@_sh_diff_seq #1
     \tl_clear:N \l_@@_sh_poly_tl
