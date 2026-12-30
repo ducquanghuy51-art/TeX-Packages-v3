@@ -106,6 +106,8 @@ def parse_examples(text, name=""):
             part = "code"
         elif m := re.match(r"%> (.+)", line):
             current["note"] = m[1]
+        elif line == "%* cả trang" and current is not None:   # lệnh tự mở trang: ảnh là cả trang
+            current["whole"] = True
         elif line == "%=" and current is not None:
             part = "direct"
         elif current is not None:
@@ -298,28 +300,31 @@ def book_commands():
 # --- lệnh riêng của từng kiểu sách ------------------------------------------------------------------
 
 def own_rows(text, name):
-    """Tệp lệnh riêng: '%@ nhóm', '%# tên | nghĩa', '%- đối số | nghĩa', '%- khóa= | giá trị | mặc định | nghĩa', '%- = tên' (chép khóa),
+    """Tệp lệnh riêng: '%@ nhóm', '%# tên | nghĩa', '%- đối số | nghĩa', '%- khóa= | giá trị | mặc định | nghĩa', '%- = tên | khóa=mặc định khác' (chép khóa), '%- ~ khóa | lý do' (khóa cố ý không ghi),
     rồi ví dụ như parse_examples. Tên không có ví dụ riêng là lệnh con của tên đứng trước. Trả [{group, name, about, args, keys}], [ví dụ]."""
     rows, rest, group = [], [], ""
     for number, line in enumerate(text.splitlines(), 1):
         if m := re.match(r"%@ (.+)", line):
             group = m[1]
         elif m := re.match(r"%# (\w+) \| (.+)", line):
-            rows.append({"group": group, "name": m[1], "about": m[2], "args": [], "keys": []})
+            rows.append({"group": group, "name": m[1], "about": m[2], "args": [], "keys": [], "skip": set()})
             rest.append(line)
-        elif m := re.match(r"%- = (\w+)", line):
+        elif m := re.match(r"%- = (\w+)(?: \| (.+))?", line):
             twin = next((r for r in rows if r["name"] == m[1]), None)
             if twin is None:
                 raise Problem(f"{name}:{number}: chưa có {m[1]} để chép khóa")
-            rows[-1]["keys"] += [{**k, "copied": True} for k in twin["keys"]]
+            other = dict(x.split("=") for x in (m[2] or "").split(", ") if x)
+            rows[-1]["keys"] += [{**k, "copied": True, "default": other.get(k["key"], k["default"])} for k in twin["keys"]]
+        elif m := re.match(r"%- ~ ([\w, -]+) \| .+", line):
+            rows[-1]["skip"] |= set(m[1].split(", "))
         elif line.startswith("%- "):
             what, *parts = [x.strip() for x in line[3:].split(" | ")]   # đối số không có mặc định thì ghi –
             if not rows or len(parts) not in (1, 3) or (what.endswith("=") and len(parts) != 3):
                 raise Problem(f"{name}:{number}: dòng '%-' sai dạng")
             values = [v.strip() for v in parts[0].split(",")] if len(parts) == 3 and "," in parts[0] else []
-            row = {"about": parts[-1], "values": values}
+            row = {"about": parts[-1], "values": values, "default": parts[1] if len(parts) == 3 else ""}
             if what.endswith("="):
-                rows[-1]["keys"].append({"key": what[:-1], **row, "kind": "" if values else parts[0], "default": parts[1]})
+                rows[-1]["keys"].append({"key": what[:-1], **row, "kind": "" if values else parts[0]})
             else:
                 rows[-1]["args"].append({"arg": what, **row})
         else:
@@ -327,32 +332,41 @@ def own_rows(text, name):
     return rows, parse_examples("\n".join(rest), name)[1]
 
 
+def balanced(text, start):
+    """Phần nằm trong cặp ngoặc nhọn mở ngay trước vị trí start."""
+    depth = 1
+    for i in range(start, len(text)):
+        depth += (text[i] == "{") - (text[i] == "}")
+        if not depth:
+            return text[start:i]
+    return text[start:]
+
+
 def signature(code, name, environment):
     """(số đối số bắt buộc, số đối số tùy chọn, có dấu * không) của một định nghĩa; không tìm thấy thì None."""
-    start = re.search(rf"\\NewDocument{'Environment' if environment else 'Command'}\s*\{{\\?{name}\}}\s*\{{", code)
-    if start:
-        depth, spec = 1, ""
-        for char in code[start.end():]:
-            depth += (char == "{") - (char == "}")
-            if not depth:
-                break
-            spec += char
+    head = rf"\\(?:NewDocumentEnvironment|NewTColorBox)\s*\{{{name}\}}" if environment else rf"\\NewDocumentCommand\s*\{{?\s*\\{name}\s*\}}?"
+    if m := re.search(head + r"\s*\{", code):
         kinds, depth = "", 0
-        for char in spec:   # bỏ giá trị mặc định trong ngoặc
+        for char in balanced(code, m.end()):   # bỏ giá trị mặc định trong ngoặc
             depth += (char == "{") - (char == "}")
             kinds += char if not depth and char != "}" else ""
         kinds = re.sub(r"[+!\s]", "", kinds)
         return len(re.findall("[mb]", kinds)) - (kinds.endswith("b")), len(re.findall("[oO]", kinds)), "s" in kinds
-    if m := re.search(rf"\\newcommand\*?\{{\\{name}\}}(?:\[(\d)\])?", code):
-        return int(m[1] or 0), 0, False
+    head = rf"\\newenvironment\*?\{{{name}\}}" if environment else rf"\\(?:newcommand|DeclareRobustCommand)\*?\s*\{{?\\{name}(?![A-Za-z@])\}}?"
+    if m := re.search(head + r"(?:\[(\d)\](\[)?)?", code):
+        return int(m[1] or 0) - bool(m[2]), int(bool(m[2])), False
     return (0, 0, False) if re.search(rf"\\newlist\{{{name}\}}", code) else None
 
 
 def key_families(code):
-    """[tập khóa] mỗi họ /họ/khóa của \\pgfkeys."""
-    found = {}
-    for family, key in re.findall(r"/(\w+)/(\w+)/\.(?:store in|code|is choice)", code):
+    """[tập khóa] mỗi họ khóa của \\pgfkeys (viết đủ đường dẫn hoặc qua .cd) và của \\keys_define:nn."""
+    found, kinds = {}, r"/\.(?:store in|code|is choice)"
+    for family, key in re.findall(r"/(\w+)/(\w+)" + kinds, code):
         found.setdefault(family, set()).add(key)
+    for m in re.finditer(r"\\pgfkeys\{/([\w/]+)/\.cd,", code):
+        found.setdefault(m[1], set()).update(re.findall(r"(?:^|[,\s])([\w-]+)" + kinds, balanced(code, m.end())))
+    for m in re.finditer(r"\\keys_define:nn\s*\{\s*([\w/ -]+?)\s*\}\s*\{", code):
+        found.setdefault(m[1], set()).update(re.findall(r"([\w-]+)\s*\.(?!value|initial|default|groups)\w+:", balanced(code, m.end())))
     return list(found.values())
 
 
@@ -388,11 +402,14 @@ def own_commands(style, root, manifest):
             problems.append(f"{name}: không có trong mã nguồn")
         args = [a["arg"] for a in row["args"]]
         found = (sum(a[0] == "{" for a in args), sum(a[0] == "[" for a in args), "*" in args)
-        if (real := signature(code, name, row["environment"])) and real != found:
+        real = signature(code, name, row["environment"])
+        if real is None and name in public:
+            problems.append(f"{name}: không đọc được định nghĩa để đối chiếu đối số")
+        elif real and real != found:
             problems.append(f"{name}: ghi {found} đối số (bắt buộc, tùy chọn, dấu sao), trong mã là {real}")
         if keys and not (family := next((f for f in families if keys <= f), None)):
             problems.append(f"{name}: khóa không có trong mã: {', '.join(sorted(keys))}")
-        elif keys and (lost := family - {k["key"] for r in rows for k in r["keys"]}):
+        elif keys and (lost := family - {k["key"] for r in rows for k in r["keys"]} - set().union(*(r["skip"] for r in rows))):
             problems.append(f"{name}: chưa ghi khóa {', '.join(sorted(lost))}")
         for k in row["keys"]:
             if k.pop("copied", False):   # đã có hình ở lệnh được chép
@@ -402,10 +419,12 @@ def own_commands(style, root, manifest):
                 if not re.search(rf"[\[,\s]{k['key']}={re.escape(v) if v else ''}", shown):
                     problems.append(f"{name}: chưa có hình cho {k['key']}={v or '...'}")
         for a in row["args"]:
-            problems += [f"{name}: chưa có hình cho {v}" for v in a["values"] if f"{{{v}}}" not in shown]
+            problems += [f"{name}: chưa có hình cho {v}" for v in a["values"] if not {f"{{{v}}}", f"[{v}]"} & set(re.findall(r"\{[^{}]*\}|\[[^\[\]]*\]", shown)) and v != a["default"]]
         row["sign"] = (f"\\begin{{{name}}}" if row["environment"] else f"\\{name}") + "".join(args)
     if problems:
         raise Problem("\n".join(f"{path.name}: {p}" for p in problems))
+    for row in rows:
+        del row["skip"]
     for item in items:
         for i, x in enumerate(item["examples"]):
             x["key"] = f"{item['id']}-{i}"

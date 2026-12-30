@@ -159,6 +159,10 @@ MARKS = r"""\usepackage{tikz}
 WHOLE = {"cover", "toc", "chapter"}   # lệnh tự mở trang: lấy cả trang
 
 
+def is_whole(x):
+    return x["id"] in WHOLE or x.get("whole", False)
+
+
 BLANKS = 4                            # trang trống để so: hai trang cho mỗi phía trái, phải
 FOOT = 0.9                            # dưới mức này của trang là chân trang
 EDGE = 0.05                           # nhãn dán ở mép giấy không phải của lệnh
@@ -168,7 +172,7 @@ def book_document(commands):
     """Mọi lệnh Book*, mỗi lệnh một trang, có mốc đầu và cuối để cắt ảnh; sau mục đầu tiên là các trang trống."""
     lines = ["\\documentclass[style=none,mode=student]{tsbook}", MARKS, "\\begin{document}"]
     for x in commands:
-        lines += ["\\clearpage" if x["id"] in WHOLE else "\\clearpage\\null\\vskip2\\baselineskip",
+        lines += ["\\clearpage" if is_whole(x) else "\\clearpage\\null\\vskip2\\baselineskip",
                   f"\\GuideMark{{{x['id']}|0}}", x["code"], "\\par", f"\\GuideMark{{{x['id']}|1}}", "\\BookSetup{solutions=auto,answers=auto}"]
         if x["id"] == "section":
             lines += [f"\\clearpage\\null\\GuideMark{{trong-{n}|0}}" for n in range(BLANKS)]
@@ -187,7 +191,7 @@ def read_marks(text):
 class Cutter:
     """Cắt phần do một lệnh vẽ ra: chỗ khác với trang trống cùng phía, trừ những chỗ tự đổi theo số trang."""
 
-    def __init__(self, paths, marks):
+    def __init__(self, paths, marks, whole=WHOLE):
         from PIL import Image, ImageChops, ImageFilter
         self.chops, self.new, self.blend = ImageChops, Image.new, Image.blend
         self.pages = [Image.open(p).convert("RGB") for p in paths]
@@ -197,10 +201,10 @@ class Cutter:
             blank.setdefault(marks[f"trong-{n}"][0][0] % 2, []).append(self.pages[marks[f"trong-{n}"][0][0] - 1])
         self.blank = {side: (one, self.differ(one, two).filter(ImageFilter.MaxFilter(31))) for side, (one, two) in blank.items()}
         for side, (one, moving) in self.blank.items():
-            fixed = self.fixed([m[0][0] for name, m in marks.items() if name not in WHOLE and not name.startswith("trong-") and m[0][0] % 2 == side])
+            fixed = self.fixed([m[0][0] for name, m in marks.items() if name not in whole and not name.startswith("trong-") and m[0][0] % 2 == side])
             if fixed:
                 self.blank[side] = (one, self.chops.lighter(moving, fixed.filter(ImageFilter.MaxFilter(9))))
-        self.top = max(m[0][1] for name, m in marks.items() if name not in WHOLE and not name.startswith("trong-"))
+        self.top = max(m[0][1] for name, m in marks.items() if name not in whole and not name.startswith("trong-"))
 
     def fixed(self, numbers, share=0.7):
         """Nét trang trí mà trang trống không có nhưng hầu hết các trang có chữ đều có."""
@@ -272,11 +276,11 @@ def cut_book(commands, style, pdf, marks_file, shots, images):
     """Cắt ảnh mọi lệnh từ một tệp PDF đã dựng. Trả {lệnh: [ảnh, rộng, cao]}."""
     shots.mkdir(parents=True)
     subprocess.run(["pdftoppm", "-r", str(DPI), "-png", str(pdf), str(shots / "t")], check=True, capture_output=True)
-    cutter = Cutter(sorted(shots.glob("*.png"), key=lambda p: int(p.stem.rsplit("-", 1)[1])), read_marks(marks_file.read_text(encoding="utf-8")))
+    cutter = Cutter(sorted(shots.glob("*.png"), key=lambda p: int(p.stem.rsplit("-", 1)[1])), read_marks(marks_file.read_text(encoding="utf-8")), WHOLE | {x["id"] for x in commands if is_whole(x)})
     (images / style).mkdir(parents=True, exist_ok=True)
     found, silent = {}, []
     for x in commands:
-        image = cutter.whole(x["id"]) if x["id"] in WHOLE else cutter.cut(x["id"])
+        image = cutter.whole(x["id"]) if is_whole(x) else cutter.cut(x["id"])
         if image is None:
             silent.append(x["command"])
             continue
@@ -307,6 +311,7 @@ def compile_own(pages, book, chosen, compute, work, images, logs):
 
     def one(style):
         examples = [{**x, "id": x["key"], "command": f"{x['key']} ({x['title']})"} for item in pages[style]["own"] for x in item["examples"]]
+        examples.sort(key=is_whole)   # lệnh tự mở trang để sau cùng, khỏi đổi số chương của các ví dụ khác
         found = compile_commands(style, "lenh-rieng", book_document(opening + examples), "teacher", examples, chosen, compute, work, images, logs)
         for item in pages[style]["own"]:
             for x in item["examples"]:

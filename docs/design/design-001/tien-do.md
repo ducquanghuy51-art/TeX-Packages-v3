@@ -20,7 +20,7 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | Print in từ bằng tiếng Việt | bảng từ đã duyệt, đã viết mã cho 10 gói; đã duyệt và gộp vào main |
 | Gói style chỉ dùng LuaLaTeX | xong cả 14 gói; ảnh Stewart đã duyệt, gộp vào main |
 | Tài liệu chuẩn thiết kế (docs/standards) | đã viết, chờ chủ dự án đọc |
-| Lệnh riêng của kiểu sách trên web | Stewart xong, đã duyệt (37 lệnh, 44 hình); 13 kiểu còn lại chưa làm |
+| Lệnh riêng của kiểu sách trên web | Stewart đã duyệt. Đợt 1 (university-08, university-09, school-02, school-10: 86 lệnh, 73 hình) đang kiểm, chờ duyệt; 9 kiểu còn lại chưa làm |
 | Stewart: stgraph, stpitfall, stconcept | xong, đã duyệt |
 | Stewart: chữ Chứng minh trơ cuối trang | xong, đã duyệt |
 

@@ -187,6 +187,20 @@ class OwnCommands(unittest.TestCase):
             with self.assertRaisesRegex(sources.Problem, said):
                 self.load(self.text.replace(old, new, 1))
 
+    def test_every_way_of_declaring_is_read(self):
+        for code, name, environment, wanted in (
+                (r"\NewDocumentCommand\ab{O{x{y}} s m +m}{", "ab", False, (2, 1, True)), (r"\NewDocumentCommand{\ab}{}{", "ab", False, (0, 0, False)),
+                (r"\newcommand\ab[2][0]{", "ab", False, (1, 1, False)), (r"\DeclareRobustCommand\ab{", "ab", False, (0, 0, False)),
+                (r"\newcommand\abc[2]{", "ab", False, None), (r"\newenvironment{ab}[1][]", "ab", True, (0, 1, False)),
+                (r"\NewTColorBox{ab}{O{\x{y}}}{", "ab", True, (0, 1, False)), (r"\NewDocumentEnvironment{ab}{!O{} m +b}{", "ab", True, (1, 1, False))):
+            self.assertEqual(sources.signature(code, name, environment), wanted, code)
+
+    def test_keys_are_read_from_both_systems(self):
+        code = r"""\pgfkeys{/a/gp/.cd,width/.store in=\x,step/.code={\y{1}},
+          ox/.store in=\z, width=1}
+        \keys_define:nn { a / box } { wide .code:n = { \q } , wide .value_forbidden:n = true , eqat .dim_set:N = \d , }"""
+        self.assertEqual(sorted(map(sorted, sources.key_families(code))), [["eqat", "wide"], ["ox", "step", "width"]])
+
 
 class ShortGuides(unittest.TestCase):
     def test_every_form_of_geometry_has_a_line(self):
