@@ -1,0 +1,62 @@
+% T1: Sum; timing only
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage{fastseq}
+\SeqSetup{ locale = en }
+\begin{document}
+\START
+\ExplSyntaxOn
+\fp_new:N \g_zz_fp
+\cs_new_protected:Npn \zzin #1 { \fp_gsub:cn { g_zz_#1_fp } { \sys_timer: } }
+\cs_new_protected:Npn \zzout #1 { \fp_gadd:cn { g_zz_#1_fp } { \sys_timer: } }
+\clist_map_inline:nn { shape , differences , through , partial_sums , shape_split , sm_steps , sm_threshold , sm_add , shape_ratio , shape_geometric , shape_polynomial }
+  { \fp_new:c { g_zz_#1_fp } }
+\cs_new_protected:Npn \zzone #1#2
+  {
+    \cs_set_eq:cc { zz_#1 } { __fastseq_#1:#2 }
+    \exp_args:Nc \cs_set_protected:Npn { __fastseq_#1:#2 } ##1
+      { \zzin {#1} \use:c { zz_#1 } {##1} \zzout {#1} }
+  }
+\cs_new_protected:Npn \zztwo #1#2
+  {
+    \cs_set_eq:cc { zz_#1 } { __fastseq_#1:#2 }
+    \exp_args:Nc \cs_set_protected:Npn { __fastseq_#1:#2 } ##1##2
+      { \zzin {#1} \use:c { zz_#1 } {##1} {##2} \zzout {#1} }
+  }
+\cs_new_protected:Npn \zznone #1#2
+  {
+    \cs_set_eq:cc { zz_#1 } { __fastseq_#1:#2 }
+    \exp_args:Nc \cs_set_protected:Npn { __fastseq_#1:#2 }
+      { \zzin {#1} \use:c { zz_#1 } \zzout {#1} }
+  }
+\zztwo { shape } { nn }
+\zztwo { differences } { NN }
+\zztwo { through } { Nn }
+\zztwo { partial_sums } { NN }
+\zzone { shape_split } { n }
+\zzone { shape_geometric } { n }
+\zzone { shape_polynomial } { n }
+\zzone { sm_add } { n }
+\zznone { sm_steps } { }
+\zznone { sm_threshold } { }
+\zznone { shape_ratio } { }
+\cs_new_protected:Npn \zzrun #1
+  {
+    \clist_map_inline:nn { shape , differences , through , partial_sums , shape_split , sm_steps , sm_threshold , sm_add , shape_ratio , shape_geometric , shape_polynomial }
+      { \fp_gzero:c { g_zz_##1_fp } }
+    \fp_gset:Nn \g_zz_fp { \sys_timer: }
+    \SeqSolveSum{ id = z, #1 }
+    \fp_gset:Nn \g_zz_fp { \sys_timer: - \g_zz_fp }
+    \iow_term:n { TIME ~ #1 }
+    \iow_term:e { TIME ~ all ~ \fp_eval:n { round( \g_zz_fp , 2 ) } }
+    \clist_map_inline:nn { shape , differences , through , partial_sums , shape_split , sm_steps , sm_threshold , sm_add , shape_ratio , shape_geometric , shape_polynomial }
+      { \iow_term:e { TIME ~ ~ ##1 ~ \fp_eval:n { round( \fp_use:c { g_zz_##1_fp } , 2 ) } } }
+  }
+\zzrun { expr = n^2, lower = 1, upper = 20 }
+\zzrun { expr = {1/(n*(n+1))}, lower = 1, upper = 20 }
+\zzrun { expr = {(1/2)^n}, lower = 1, upper = 20, threshold = 9/10 }
+\zzrun { expr = 1/n, lower = 1, upper = 20, threshold = 3 }
+\zzrun { expr = {(-2/3)^n}, lower = 0, upper = 20 }
+\zzrun { expr = 1/n^2, lower = 1, upper = 60 }
+\ExplSyntaxOff
+\END
