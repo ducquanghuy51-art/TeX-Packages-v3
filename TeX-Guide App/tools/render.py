@@ -153,9 +153,11 @@ MARKS = r"""\usepackage{tikz}
 \makeatletter
 \newwrite\GuideOut \immediate\openout\GuideOut=\jobname.pos
 \ifdefined\pdfsavepos \let\GuideSave\pdfsavepos \def\GuideY{\the\pdflastypos}\else \let\GuideSave\savepos \def\GuideY{\the\lastypos}\fi
+\newcommand\GuideFlush{\ifx\@deferlist\@empty\else\clearpage\fi}
 \newcommand\GuideMark[1]{\GuideSave\write\GuideOut{#1|\the\ReadonlyShipoutCounter|\GuideY}}
 \makeatother
 """
+HEADLESS = {"notebook-07-cornell"}     # kiểu đặt đề thi, lời giải ở trang riêng không có dòng đầu trang: lấy trang đó từ mép trên
 WHOLE = {"cover", "toc", "chapter"}   # lệnh tự mở trang: lấy cả trang
 
 
@@ -179,7 +181,7 @@ def book_document(commands):
     lines = ["\\documentclass[style=none,mode=student]{tsbook}", MARKS, "\\begin{document}"]
     for x in commands:
         lines += ["\\clearpage" if is_whole(x) else "\\clearpage\\null\\vskip2\\baselineskip",
-                  f"\\GuideMark{{{x['id']}|0}}", x["code"], "\\par", f"\\GuideMark{{{x['id']}|1}}", "\\BookSetup{solutions=auto,answers=auto}"]
+                  f"\\GuideMark{{{x['id']}|0}}", x["code"], "\\par\\GuideFlush", f"\\GuideMark{{{x['id']}|1}}", "\\BookSetup{solutions=auto,answers=auto}"]
         if x["id"] == "section":
             lines += [f"\\clearpage\\null\\GuideMark{{trong-{n}|0}}" for n in range(BLANKS)]
     return "\n".join([*lines, "\\end{document}", ""])
@@ -197,11 +199,11 @@ def read_marks(text):
 class Cutter:
     """Cắt phần do một lệnh vẽ ra: chỗ khác với trang trống cùng phía, trừ những chỗ tự đổi theo số trang."""
 
-    def __init__(self, paths, marks, whole=WHOLE):
+    def __init__(self, paths, marks, whole=WHOLE, headless=False):
         from PIL import Image, ImageChops, ImageFilter
         self.chops, self.new, self.blend = ImageChops, Image.new, Image.blend
         self.pages = [Image.open(p).convert("RGB") for p in paths]
-        self.marks = marks
+        self.marks, self.headless = marks, headless
         blank = {}
         for n in range(BLANKS):
             blank.setdefault(marks[f"trong-{n}"][0][0] % 2, []).append(self.pages[marks[f"trong-{n}"][0][0] - 1])
@@ -234,8 +236,10 @@ class Cutter:
         ground = max(page.resize((60, 60), 0).getcolors(3600))[1]
         own = self.differ(page, self.new("RGB", page.size, ground))   # trang riêng có thể bỏ nền trang trí: chỗ trống không phải nội dung
         ink = self.chops.darker(self.chops.subtract(self.differ(page, blank), moving), own) if page.size == blank.size else own
-        for edge in (0, page.width - round(EDGE * page.width)):
-            ink.paste(0, (edge, 0, edge + round(EDGE * page.width), page.height))
+        wide, rim = round(EDGE * page.width), max(1, round(0.03 * page.width))
+        for edge, side in ((0, 0), (page.width - wide, page.width - rim)):
+            if ink.crop((side, 0, side + rim, page.height)).getbbox():   # không chạm mép giấy thì là cột lề hẹp, phải giữ
+                ink.paste(0, (edge, 0, edge + wide, page.height))
         return ink
 
     def whole(self, name, nth=1):
@@ -262,7 +266,7 @@ class Cutter:
         parts = []
         for number in range(first, last + 1):
             page, ink = self.pages[number - 1], self.ink(number)
-            upper = 0 if header and number != first else page.height - (start * DPI if number == first else self.top * DPI + 30) - 12
+            upper = 0 if number != first and (header or self.headless and number != last) else page.height - (start * DPI if number == first else self.top * DPI + 30) - 12
             lower = page.height - end * DPI + 4 if number == last and shared else page.height * FOOT
             if lower <= upper:
                 continue
@@ -284,7 +288,7 @@ def cut_book(commands, style, pdf, marks_file, shots, images):
     """Cắt ảnh mọi lệnh từ một tệp PDF đã dựng. Trả {lệnh: [ảnh, rộng, cao]}."""
     shots.mkdir(parents=True)
     subprocess.run(["pdftoppm", "-r", str(DPI), "-png", str(pdf), str(shots / "t")], check=True, capture_output=True)
-    cutter = Cutter(sorted(shots.glob("*.png"), key=lambda p: int(p.stem.rsplit("-", 1)[1])), read_marks(marks_file.read_text(encoding="utf-8")), WHOLE | {x["id"] for x in commands if is_whole(x)})
+    cutter = Cutter(sorted(shots.glob("*.png"), key=lambda p: int(p.stem.rsplit("-", 1)[1])), read_marks(marks_file.read_text(encoding="utf-8")), WHOLE | {x["id"] for x in commands if is_whole(x)}, style in HEADLESS)
     (images / style).mkdir(parents=True, exist_ok=True)
     found, silent = {}, []
     for x in commands:
