@@ -106,8 +106,8 @@ def parse_examples(text, name=""):
             part = "code"
         elif m := re.match(r"%> (.+)", line):
             current["note"] = m[1]
-        elif line == "%* cả trang" and current is not None:   # lệnh tự mở trang: ảnh là cả trang
-            current["whole"] = True
+        elif (m := re.fullmatch(r"%\* cả trang(?: \| (\d+))?", line)) and current is not None:   # lệnh tự mở trang: ảnh là trang có nội dung thứ mấy
+            current["whole"] = int(m[1] or 1)
         elif (m := re.match(r"%\* chỉ mã \| (.+)", line)) and current is not None:   # không dựng hình được, kèm lý do
             current["still"] = m[1]
         elif line == "%=" and current is not None:

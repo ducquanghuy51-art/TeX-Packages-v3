@@ -160,7 +160,7 @@ WHOLE = {"cover", "toc", "chapter"}   # lệnh tự mở trang: lấy cả trang
 
 
 def is_whole(x):
-    return x["id"] in WHOLE or x.get("whole", False)
+    return x["id"] in WHOLE or bool(x.get("whole"))
 
 
 BLANKS = 4                            # trang trống để so: hai trang cho mỗi phía trái, phải
@@ -232,13 +232,15 @@ class Cutter:
             ink.paste(0, (edge, 0, edge + round(EDGE * page.width), page.height))
         return ink
 
-    def whole(self, name):
-        """Trang đầu tiên có nội dung, dành cho lệnh tự mở trang."""
+    def whole(self, name, nth=1):
+        """Trang có nội dung thứ `nth`, dành cho lệnh tự mở trang."""
         first = self.marks[name][0][0]
-        for number in range(first, min(first + 3, len(self.pages)) + 1):
+        for number in range(first, min(first + 2 + nth, len(self.pages)) + 1):
             ink = self.ink(number)
             if sum(ink.histogram()[1:]) > 0.0015 * ink.width * ink.height:
-                return self.pages[number - 1]
+                nth -= 1
+                if not nth:
+                    return self.pages[number - 1]
         return None
 
     @staticmethod
@@ -280,7 +282,7 @@ def cut_book(commands, style, pdf, marks_file, shots, images):
     (images / style).mkdir(parents=True, exist_ok=True)
     found, silent = {}, []
     for x in commands:
-        image = cutter.whole(x["id"]) if is_whole(x) else cutter.cut(x["id"])
+        image = cutter.whole(x["id"], x.get("whole") or 1) if is_whole(x) else cutter.cut(x["id"])
         if image is None:
             silent.append(x["command"])
             continue
