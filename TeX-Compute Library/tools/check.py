@@ -17,6 +17,7 @@ import oracle
 import tcgen
 from tcgen import object_forms
 from texrun import LIBRARY, TEMPLATES, compile_tex, discover, load_keys, load_package, run, tex_env
+from words import faults as word_faults
 
 ENGINES = ("pdftex", "xetex", "luatex")
 PARTS = (*ENGINES, "rest")
@@ -340,6 +341,8 @@ def rule_K5(report, root, manifest, keys):
         for k in sorted(used):
             if k not in keys:
                 report.add("K5", root.name, f"khóa `{k}` của `{obj}` chưa khai trong keys.toml")
+    for fault in word_faults(manifest):
+        report.add("K5", root.name, fault)
 
 
 def rule_K6(report, root, manifest, keys):

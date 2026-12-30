@@ -1,6 +1,6 @@
-# Bảng từ tiếng Việt cho lệnh `Print` (bản chờ duyệt)
+# Bảng từ tiếng Việt cho lệnh `Print` (đã duyệt)
 
-Trạng thái: **chờ chủ dự án duyệt**. Chưa sửa mã.
+Trạng thái: **đã duyệt**, bốn chỗ C1–C4 theo đề nghị. Bảng thật nằm ở `[words]` và `[words-inside]` trong `package.toml` của mỗi gói; mã ở `core/src/tccore-words.dtx`.
 
 ## Cách làm
 
@@ -37,6 +37,7 @@ Trạng thái: **chờ chủ dự án duyệt**. Chưa sửa mã.
 | Trường | Từ gốc | In ra |
 | :-- | :-- | :-- |
 | `symmetry` | even / odd / none | chẵn / lẻ / không chẵn không lẻ |
+| `root-count`, `turning-count` | infinite | vô số |
 | `continuity` | continuous | liên tục |
 | `continuity` | discontinuous: x = 1 | gián đoạn tại x = 1 |
 | `differentiability` | differentiable | có đạo hàm |
@@ -111,6 +112,7 @@ Các trường khác của fastgeo là số, điểm và phương trình, không
 | Trường | Từ gốc | In ra |
 | :-- | :-- | :-- |
 | `steps` của Tree | P(A and X) | P(A ∩ X) (xem C3) |
+| `steps` của Tree | P(P or B) | P(P ∪ B) |
 
 Tên biến cố, tên nhánh là của bạn đặt nên giữ nguyên.
 
@@ -160,6 +162,7 @@ Tên biến cố, tên nhánh là của bạn đặt nên giữ nguyên.
 | `negation` và các dạng viết lại | !, &, \|, xor | ¬, ∧, ∨, ⊕ |
 | | and / or giữa hai điều kiện | và / hoặc |
 | | exists / forall ... in R | ∃ / ∀ ... ∈ ℝ (xem C4) |
+| | -> / <-> / != | ⇒ / ⇔ / ≠ |
 | `smallest` | N, Z, Q, R | ℕ, ℤ, ℚ, ℝ |
 | `steps` của Relation | reflexive / symmetric | phản xạ / đối xứng |
 | | antisymmetric / transitive | phản đối xứng / bắc cầu |
@@ -184,9 +187,9 @@ Nhãn của dữ liệu là của bạn đặt nên giữ nguyên.
 | Trường | Từ gốc | In ra |
 | :-- | :-- | :-- |
 | `status` của Equation, Inequality | solvable / none | có nghiệm / vô nghiệm |
-| | all | nghiệm đúng với mọi x |
+| | all | nghiệm đúng với mọi giá trị |
 | `general` | none | vô nghiệm |
-| | all | mọi x |
+| | all | mọi giá trị |
 | `parity` | even / odd | chẵn / lẻ |
 | | neither | không chẵn không lẻ |
 | `status` của Triangle | unique | một tam giác |

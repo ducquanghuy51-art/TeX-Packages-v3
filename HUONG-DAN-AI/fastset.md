@@ -31,6 +31,7 @@ Biên dịch bằng `lualatex`. Tệp `.sty` lấy ở https://ducquanghuy51-art
 - Kết quả giữ dạng đúng: phân số, căn, số pi. Muốn số thập phân thì ghi `decimals=2` và dùng dấu `\approx`.
 - Khóa cần một đối tượng khác thì nhận tên đã khai (`id`) hoặc giá trị viết thẳng. Dùng lại từ hai lần trở lên thì khai trước rồi gọi tên.
 - Trường đúng/sai: `$\SetPrint{from=TÊN.trường}$` in ra "đúng" hoặc "sai". Muốn tự chọn chữ: `\TCIf{TÊN.trường}{chữ khi đúng}{chữ khi sai}`.
+- Trường là từ tiếng Anh (`none`, `increasing`, `unique`...): `\SetPrint{from=TÊN.trường}` in ra tiếng Việt (vô nghiệm, đồng biến, nghiệm duy nhất...). `\SetVal{TÊN.trường}` cho từ gốc, dùng để so sánh.
 - Trường là chữ thì lấy bằng `\SetVal{TÊN.trường}`, đặt ngoài công thức.
 - Đặt chung cho cả tài liệu: `\SetSetup{decimals=2}`. Đổi màu hình: `\TCTheme{name=sgk-vietnam}`; in đen trắng: `\TCTheme{mode=bw}`.
 
@@ -165,6 +166,13 @@ Là quan hệ thứ tự: \SetPrint{from=d.is-partial-order}.
 \begin{center}\SetDrawRelation{id=d}\end{center}
 ```
 
+Ví dụ: Từng tính chất và phản ví dụ
+
+```latex
+\SetSolveRelation{id=q, pairs={(1, 1), (2, 2), (3, 3), (1, 2), (2, 1)}, base-set={{1, 2, 3}}}
+\SetPrint{from=q.steps}
+```
+
 ### RealSet: Tập con của tập số thực: khoảng, hợp, giao, tập nghiệm
 
 Lệnh: `\SetSolveRealSet`, `\SetDrawRealSet`.
@@ -226,6 +234,14 @@ Tập nghiệm: $\SetPrint{from=n.normalized}$.
 \begin{center}\SetDrawRealSet{id=n, outside=hatch}\end{center}
 ```
 
+Ví dụ: Tập nghiệm là loại tập nào
+
+```latex
+\SetSolveRealSet{id=a, expr={[0, 2) U (1, 5]}}
+\SetSolveRealSet{id=b, expr={(3, 1)}}
+$\SetPrint{from=a.normalized}$ là \SetPrint{from=a.kind}; $(3; 1)$ là \SetPrint{from=b.kind}: $\SetPrint{from=b.normalized}$.
+```
+
 ### Condition: Điều kiện của tham số để các tập có quan hệ cho trước
 
 Lệnh: `\SetSolveCondition`. Không có lệnh vẽ.
@@ -257,6 +273,13 @@ Ví dụ: Tìm m để hai tập rời nhau
 ```latex
 \SetSolveCondition{id=m, kind=disjoint, sets={[m-1, m+3], [0, 5]}, param=m}
 Điều kiện: $\SetPrint{from=m.condition}$.
+```
+
+Ví dụ: Không có giá trị nào của tham số
+
+```latex
+\SetSolveCondition{id=c, kind=equal, sets={[m, 2m], [3, 7]}, param=m}
+Điều kiện: \SetPrint{from=c.condition}.
 ```
 
 ### Venn: Đếm bằng biểu đồ Ven, 2 hoặc 3 tập
@@ -307,6 +330,13 @@ Ví dụ: Từ hai tập đã khai
 \begin{center}\SetDrawVenn{id=v}\end{center}
 ```
 
+Ví dụ: Lời giải từng bước
+
+```latex
+\SetSolveVenn{id=v, counts={A:10, B:8, A&B:3}, universe=20}
+\SetPrint{from=v.steps}
+```
+
 ### Hierarchy: Sơ đồ bao hàm N, Z, Q, R
 
 Lệnh: `\SetSolveHierarchy`, `\SetDrawHierarchy`.
@@ -322,6 +352,13 @@ Ví dụ: Mỗi số thuộc tập nào
 ```latex
 \SetSolveHierarchy{id=s, samples={0, -3, 1/2, sqrt(2), sqrt(9)}}
 \begin{center}\SetDrawHierarchy{id=s}\end{center}
+```
+
+Ví dụ: Tập nhỏ nhất chứa từng số
+
+```latex
+\SetSolveHierarchy{id=h, samples={0, 7, -3, 1/2, sqrt(2), pi}}
+Lần lượt là \SetPrint{from=h.smallest}.
 ```
 
 ### Logic: Mệnh đề, so sánh hai mệnh đề, suy luận, lượng từ và điều kiện
@@ -368,6 +405,22 @@ Ví dụ: Điều kiện cần, điều kiện đủ
 ```latex
 \SetSolveLogic{id=l, left={x > 2}, right={x^2 > 4}, var=x, domain=R}
 $x > 2$ là điều kiện đủ của $x^2 > 4$: \SetPrint{from=l.is-sufficient}; là điều kiện cần: \SetPrint{from=l.is-necessary}.
+```
+
+Ví dụ: Kết luận và ký hiệu lôgic
+
+```latex
+\SetSolveLogic{id=a, expr={(p -> q) <-> (!p | q)}}
+\SetSolveLogic{id=b, expr={p -> (q | r)}, form-of=negation}
+\SetSolveLogic{id=c, quantifier=forall, expr={x^2 > x}, var=x, domain=R}
+\SetSolveLogic{id=d, left={x > 2}, right={x^2 > 4}, var=x, domain=R}
+Mệnh đề thứ nhất: \SetPrint{from=a.result}; phủ định: \SetPrint{from=a.negation}.
+
+Mệnh đề thứ hai: phủ định là \SetPrint{from=b.result}.
+
+Mệnh đề thứ ba: phủ định là \SetPrint{from=c.negation}.
+
+Mệnh đề thứ tư: \SetPrint{from=d.result}, vì \SetPrint{from=d.steps}.
 ```
 
 ### Karnaugh: Rút gọn hàm Boole bằng bìa Karnaugh

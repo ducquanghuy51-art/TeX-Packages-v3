@@ -31,6 +31,7 @@ Biên dịch bằng `lualatex`. Tệp `.sty` lấy ở https://ducquanghuy51-art
 - Kết quả giữ dạng đúng: phân số, căn, số pi. Muốn số thập phân thì ghi `decimals=2` và dùng dấu `\approx`.
 - Khóa cần một đối tượng khác thì nhận tên đã khai (`id`) hoặc giá trị viết thẳng. Dùng lại từ hai lần trở lên thì khai trước rồi gọi tên.
 - Trường đúng/sai: `$\GeoPrint{from=TÊN.trường}$` in ra "đúng" hoặc "sai". Muốn tự chọn chữ: `\TCIf{TÊN.trường}{chữ khi đúng}{chữ khi sai}`.
+- Trường là từ tiếng Anh (`none`, `increasing`, `unique`...): `\GeoPrint{from=TÊN.trường}` in ra tiếng Việt (vô nghiệm, đồng biến, nghiệm duy nhất...). `\GeoVal{TÊN.trường}` cho từ gốc, dùng để so sánh.
 - Trường là chữ thì lấy bằng `\GeoVal{TÊN.trường}`, đặt ngoài công thức.
 - Đặt chung cho cả tài liệu: `\GeoSetup{decimals=2}`. Đổi màu hình: `\TCTheme{name=sgk-vietnam}`; in đen trắng: `\TCTheme{mode=bw}`.
 
@@ -374,16 +375,11 @@ Khai một trong các cách:
 
 Kết quả: `kind` loại đường: ellipse, circle, hyperbola hoặc parabola; `center` tâm; parabol thì không có; `foci` các tiêu điểm; `vertices` các đỉnh; `directrices` các đường chuẩn; `asymptotes` hai tiệm cận của hyperbol; `eccentricity` tâm sai; `area` diện tích của elip; `arc-length` chu vi của elip; `eq` phương trình tổng quát; `canonical-eq` phương trình chính tắc, trong hệ trục của đường.
 
-Ví dụ: Parabol đi qua năm điểm
+Ví dụ: Tên loại đường
 
 ```latex
-\GeoSolvePoint{id=A, coords={(0, 0)}}
-\GeoSolvePoint{id=B, coords={(1, 1)}}
-\GeoSolvePoint{id=C, coords={(-1, 1)}}
-\GeoSolvePoint{id=D, coords={(2, 4)}}
-\GeoSolvePoint{id=E, coords={(-2, 4)}}
-\GeoSolveConic{id=b, points={A, B, C, D, E}}
-Phương trình: $\GeoPrint{from=b.eq}$, tiêu điểm $\GeoPrint{from=b.foci, decimals=2}$.
+\GeoSolveConic{id=y, eq={4x^2 - 9y^2 = 36}}
+Đây là \GeoPrint{from=y.kind}.
 ```
 
 ### Transform: Ảnh của điểm, đường, đường tròn, đa giác, conic, mặt phẳng, mặt cầu, khối qua một phép biến hình

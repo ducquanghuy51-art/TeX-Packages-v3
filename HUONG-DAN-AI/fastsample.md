@@ -31,6 +31,7 @@ Biên dịch bằng `lualatex`. Tệp `.sty` lấy ở https://ducquanghuy51-art
 - Kết quả giữ dạng đúng: phân số, căn, số pi. Muốn số thập phân thì ghi `decimals=2` và dùng dấu `\approx`.
 - Khóa cần một đối tượng khác thì nhận tên đã khai (`id`) hoặc giá trị viết thẳng. Dùng lại từ hai lần trở lên thì khai trước rồi gọi tên.
 - Trường đúng/sai: `$\SamplePrint{from=TÊN.trường}$` in ra "đúng" hoặc "sai". Muốn tự chọn chữ: `\TCIf{TÊN.trường}{chữ khi đúng}{chữ khi sai}`.
+- Trường là từ tiếng Anh (`none`, `increasing`, `unique`...): `\SamplePrint{from=TÊN.trường}` in ra tiếng Việt (vô nghiệm, đồng biến, nghiệm duy nhất...). `\SampleVal{TÊN.trường}` cho từ gốc, dùng để so sánh.
 - Trường là chữ thì lấy bằng `\SampleVal{TÊN.trường}`, đặt ngoài công thức.
 - Đặt chung cho cả tài liệu: `\SampleSetup{decimals=2}`. Đổi màu hình: `\TCTheme{name=sgk-vietnam}`; in đen trắng: `\TCTheme{mode=bw}`.
 

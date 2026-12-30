@@ -31,6 +31,7 @@ Biên dịch bằng `lualatex`. Tệp `.sty` lấy ở https://ducquanghuy51-art
 - Kết quả giữ dạng đúng: phân số, căn, số pi. Muốn số thập phân thì ghi `decimals=2` và dùng dấu `\approx`.
 - Khóa cần một đối tượng khác thì nhận tên đã khai (`id`) hoặc giá trị viết thẳng. Dùng lại từ hai lần trở lên thì khai trước rồi gọi tên.
 - Trường đúng/sai: `$\SeqPrint{from=TÊN.trường}$` in ra "đúng" hoặc "sai". Muốn tự chọn chữ: `\TCIf{TÊN.trường}{chữ khi đúng}{chữ khi sai}`.
+- Trường là từ tiếng Anh (`none`, `increasing`, `unique`...): `\SeqPrint{from=TÊN.trường}` in ra tiếng Việt (vô nghiệm, đồng biến, nghiệm duy nhất...). `\SeqVal{TÊN.trường}` cho từ gốc, dùng để so sánh.
 - Trường là chữ thì lấy bằng `\SeqVal{TÊN.trường}`, đặt ngoài công thức.
 - Đặt chung cho cả tài liệu: `\SeqSetup{decimals=2}`. Đổi màu hình: `\TCTheme{name=sgk-vietnam}`; in đen trắng: `\TCTheme{mode=bw}`.
 
@@ -198,6 +199,15 @@ Ví dụ: Số hạng đầu tiên lớn hơn 100
 $n = \SeqPrint{from=w.found-index}$.
 ```
 
+Ví dụ: Kết luận về dãy số, in bằng chữ
+
+```latex
+\SeqSolveFormula{id=u, expr={(3n-2)/(n+1)}}
+\SeqPrint{from=u.trend}, \SeqPrint{from=u.limit-status}, dạng \SeqPrint{from=u.limit-form}.
+
+$\SeqPrint{from=u.steps}$
+```
+
 ### Sum: Tổng hữu hạn
 
 Lệnh: `\SeqSolveSum`. Không có lệnh vẽ.
@@ -222,6 +232,13 @@ Ví dụ: Tổng rút gọn được
 ```latex
 \SeqSolveSum{id=t, expr={1/(k(k+1))}, var=k, lower=1, upper=99}
 Tổng bằng $\SeqPrint{from=t.total}$; cộng mãi thì tới $\SeqPrint{from=t.infinite-sum}$.
+```
+
+Ví dụ: Loại tổng
+
+```latex
+\SeqSolveSum{id=t, expr={1/(k(k+1))}, var=k, lower=1, upper=99}
+Tổng này thuộc loại \SeqPrint{from=t.sum-kind}.
 ```
 
 ### Induction: Mệnh đề quy nạp: bước cơ sở và bước chuyển

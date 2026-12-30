@@ -1,0 +1,270 @@
+% \iffalse meta-comment
+%
+% Part of tccore. Typeset through tccore.dtx.
+%
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Words of a field}
+%
+% A solver stores words such as |even| or |none|. In Vietnamese |Print|
+% shows them as Vietnamese words or as signs. |Val| and \cs{TCIf} keep the
+% stored word. The words are declared in |package.toml|.
+%
+% \begin{function}{\tc_words_new:nnnn}
+%   \begin{syntax}
+%     \cs{tc_words_new:nnnn} \Arg{type} \Arg{field} \Arg{word} \Arg{text}
+%   \end{syntax}
+%   The text for a word of a field. Not expandable.
+% \end{function}
+%
+% \begin{function}{\tc_words_inside:nnn}
+%   \begin{syntax}
+%     \cs{tc_words_inside:nnn} \Arg{type} \Arg{field} \Arg{regex}
+%   \end{syntax}
+%   The words of the field that can stand inside a longer text.
+%   Not expandable.
+% \end{function}
+%
+% \begin{function}{\tc_words_blackboard:n, \tc_words_empty:}
+%   The letter of a number set and the sign of the empty set.
+%   Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Words of a field}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=tc>
+\prop_new:N \g_@@_words_prop
+\tl_new:N \l_@@_words_key_tl
+\tl_new:N \l_@@_words_regex_tl
+\regex_new:N \l_@@_words_regex
+\tl_new:N \l_@@_words_out_tl
+\tl_new:N \l_@@_words_item_tl
+\seq_new:N \l_@@_words_piece_seq
+\seq_new:N \l_@@_words_open_seq
+\int_new:N \l_@@_words_place_int
+\int_new:N \l_@@_words_cut_int
+\bool_new:N \l_@@_words_even_bool
+\bool_new:N \l_@@_words_math_bool
+\bool_new:N \l_@@_words_answer_bool
+\cs_generate_variant:Nn \prop_gput:Nnn { Ne }
+\prg_generate_conditional_variant:Nnn \prop_get:NnN { Ne } { TF , F }
+\cs_new_protected:Npn \tc_words_new:nnnn #1#2#3#4
+  { \prop_gput:Nen \g_@@_words_prop { #1.#2. \tl_to_str:n {#3} } {#4} }
+\cs_new_protected:Npn \tc_words_inside:nnn #1#2#3
+  {
+    \tl_if_exist:cF { g_@@_words_#1.#2_tl }
+      { \tl_new:c { g_@@_words_#1.#2_tl } }
+    \tl_gput_right:cn { g_@@_words_#1.#2_tl } { #3 | }
+  }
+\cs_new_protected:Npn \tc_words_blackboard:n #1
+  { \cs_if_exist:NTF \mathbb { \mathbb {#1} } { \mathbf {#1} } }
+\cs_new_protected:Npn \tc_words_empty:
+  { \cs_if_exist:NTF \varnothing { \varnothing } { \emptyset } }
+%    \end{macrocode}
+%
+% These words mean the same in most fields. A field can have its own text.
+%    \begin{macrocode}
+\prop_gput:Nnn \g_@@_words_prop { undefined }
+  { \mbox { không~xác~định } }
+\prop_gput:Nnn \g_@@_words_prop { none } { \mbox { không~có } }
+\prop_gput:Nnn \g_@@_words_prop { all } { \mbox { mọi~giá~trị } }
+\prop_gput:Nnn \g_@@_words_prop { infinite } { \mbox { vô~số } }
+\prop_gput:Nnn \g_@@_words_prop { empty } { \tc_words_empty: }
+%    \end{macrocode}
+%
+% Only the encodings |T5| and |TU| have every Vietnamese letter.
+%    \begin{macrocode}
+\prg_new_conditional:Npnn \@@_words_if_on: { TF }
+  {
+    \str_if_eq:VnTF \l_tc_locale_tl { en }
+      { \prg_return_false: }
+      {
+        \str_case_e:nnTF { \use:c { f@encoding } } { { T5 } { } { TU } { } }
+          { \prg_return_true: } { \prg_return_false: }
+      }
+  }
+% The arguments are the name, the field, the value and the result.
+\cs_new_protected:Npn \@@_words_format:nnnN #1#2#3#4
+  {
+    \@@_words_if_on:TF
+      {
+        \tl_set:Ne \l_@@_words_key_tl
+          { \tc_store_item:nn {#1} { type } . \@@_part_first:w #2 . \q_stop }
+        \exp_args:Ne \@@_words_whole:nnN { \tl_to_str:n {#3} } {#3} #4
+      }
+      { \tc_command_format:nN {#3} #4 }
+  }
+\cs_generate_variant:Nn \@@_words_format:nnnN { VVV }
+\cs_new_protected:Npn \@@_words_whole:nnN #1#2#3
+  {
+    \prop_get:NeNF \g_@@_words_prop { \l_@@_words_key_tl . #1 } #3
+      {
+        \prop_get:NnNF \g_@@_words_prop {#1} #3
+          { \@@_words_look:nnN {#1} {#2} #3 }
+      }
+  }
+\cs_new_protected:Npn \@@_words_look:nnN #1#2#3
+  {
+    \seq_clear:N \l_@@_words_piece_seq
+    \tl_if_exist:cT { g_@@_words_ \l_@@_words_key_tl _tl }
+      {
+        \tl_set_eq:Nc \l_@@_words_regex_tl
+          { g_@@_words_ \l_@@_words_key_tl _tl }
+        \tl_put_left:Nn \l_@@_words_regex_tl { ( }
+        \tl_put_right:Nn \l_@@_words_regex_tl
+          { \b (?: yes | no | true | false ) \b ) }
+        \exp_args:NNV \regex_set:Nn \l_@@_words_regex
+          \l_@@_words_regex_tl
+        \regex_split:NnN \l_@@_words_regex {#1} \l_@@_words_piece_seq
+      }
+    \int_compare:nNnTF { \seq_count:N \l_@@_words_piece_seq } > { 1 }
+      { \@@_words_join:nN {#1} #3 }
+      { \tc_command_format:nN {#2} #3 }
+  }
+%    \end{macrocode}
+%
+% The items are a text, a word, a text, and so on.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_words_join:nN #1#2
+  {
+    \tl_clear:N \l_@@_words_out_tl
+    \bool_set_false:N \l_@@_words_even_bool
+    \bool_set_false:N \l_@@_words_answer_bool
+    \regex_match:NnTF \c_@@_command_math_regex {#1}
+      { \bool_set_true:N \l_@@_words_math_bool }
+      { \bool_set_false:N \l_@@_words_math_bool }
+    \seq_map_inline:Nn \l_@@_words_piece_seq
+      {
+        \bool_if:NTF \l_@@_words_even_bool
+          { \@@_words_word:n {##1} } { \@@_words_piece:n {##1} }
+        \bool_set_inverse:N \l_@@_words_even_bool
+      }
+    \tl_set_eq:NN #2 \l_@@_words_out_tl
+  }
+\cs_new_protected:Npn \@@_words_put:n #1
+  { \tl_put_right:Nn \l_@@_words_out_tl {#1} }
+\cs_new_protected:Npn \@@_words_word:n #1
+  {
+    \prop_get:NeNTF \g_@@_words_prop { \l_@@_words_key_tl . #1 }
+      \l_@@_words_item_tl
+      { \tl_put_right:NV \l_@@_words_out_tl \l_@@_words_item_tl }
+      {
+        \bool_set_true:N \l_@@_words_answer_bool
+        \str_case:nnTF {#1} { { yes } { } { true } { } }
+          { \@@_words_answer:V \c_@@_command_right_tl }
+          { \@@_words_answer:V \c_@@_command_wrong_tl }
+      }
+  }
+\cs_new_protected:Npn \@@_words_answer:n #1
+  { \@@_words_put:n { \mbox {#1} } }
+\cs_generate_variant:Nn \@@_words_answer:n { V }
+%    \end{macrocode}
+%
+% A comma, a semicolon or a colon at an end of a text is a sign between two
+% words. So is a bracket whose pair is in another text.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_words_piece:n #1
+  {
+    \tl_if_blank:nF {#1}
+      { \exp_args:Ne \@@_words_first:n { \tl_trim_spaces:n {#1} } }
+  }
+\cs_generate_variant:Nn \@@_words_piece:n { e }
+\prg_new_conditional:Npnn \@@_words_if_sign:n #1 { TF }
+  {
+    \str_case:nnTF {#1} { { , } { } { ; } { } { : } { } }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\cs_generate_variant:Nn \@@_words_if_sign:nTF { e }
+\cs_new_protected:Npn \@@_words_first:n #1
+  {
+    \@@_words_if_sign:eTF { \str_head:n {#1} }
+      {
+        \exp_args:Ne \@@_words_sign:n { \str_head:n {#1} }
+        \@@_words_piece:e { \str_range:nnn {#1} { 2 } { -1 } }
+      }
+      { \@@_words_last:n {#1} }
+  }
+\cs_new_protected:Npn \@@_words_last:n #1
+  {
+    \@@_words_if_sign:eTF { \str_item:nn {#1} { -1 } }
+      {
+        \@@_words_piece:e { \str_range:nnn {#1} { 1 } { -2 } }
+        \exp_args:Ne \@@_words_sign:n { \str_item:nn {#1} { -1 } }
+      }
+      { \@@_words_bracket:n {#1} }
+  }
+\cs_new_protected:Npn \@@_words_sign:n #1
+  {
+    \bool_set_false:N \l_@@_words_answer_bool
+    \str_case:nn {#1}
+      {
+        { : } { \@@_words_put:n { \colon } }
+        { ; } { \@@_words_put:n { ; \; } }
+        { , }
+          {
+            \tc_command_get:nNTF { decimals } \l_@@_words_item_tl
+              { \@@_words_put:n { ; \; } } { \@@_words_put:n { , \; } }
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_words_bracket:n #1
+  {
+    \int_zero:N \l_@@_words_place_int
+    \int_zero:N \l_@@_words_cut_int
+    \seq_clear:N \l_@@_words_open_seq
+    \str_map_inline:nn {#1}
+      {
+        \int_incr:N \l_@@_words_place_int
+        \str_case:nn {##1}
+          {
+            { ( } { \@@_words_open: } { [ } { \@@_words_open: }
+            { ) } { \@@_words_close: } { ] } { \@@_words_close: }
+          }
+        \int_compare:nNnT \l_@@_words_cut_int > { 0 } { \str_map_break: }
+      }
+    \bool_lazy_and:nnT
+      { \int_compare_p:nNn \l_@@_words_cut_int = { 0 } }
+      { ! \seq_if_empty_p:N \l_@@_words_open_seq }
+      {
+        \int_set:Nn \l_@@_words_cut_int
+          { \seq_item:Nn \l_@@_words_open_seq { -1 } }
+      }
+    \int_compare:nNnTF \l_@@_words_cut_int = { 0 }
+      { \@@_words_core:n {#1} }
+      { \exp_args:NnV \@@_words_cut:nn {#1} \l_@@_words_cut_int }
+  }
+\cs_new_protected:Npn \@@_words_open:
+  { \seq_push:NV \l_@@_words_open_seq \l_@@_words_place_int }
+\cs_new_protected:Npn \@@_words_close:
+  {
+    \seq_pop:NNF \l_@@_words_open_seq \l_@@_words_item_tl
+      { \int_set_eq:NN \l_@@_words_cut_int \l_@@_words_place_int }
+  }
+\cs_new_protected:Npn \@@_words_cut:nn #1#2
+  {
+    \int_compare:nNnT {#2} > { 1 }
+      { \@@_words_piece:e { \str_range:nnn {#1} { 1 } { #2 - 1 } } }
+    \tl_put_right:Ne \l_@@_words_out_tl { \str_item:nn {#1} {#2} }
+    \@@_words_piece:e { \str_range:nnn {#1} { #2 + 1 } { -1 } }
+  }
+\cs_new_protected:Npn \@@_words_core:n #1
+  {
+    \bool_if:NT \l_@@_words_answer_bool { \@@_words_put:n { \; } }
+    \bool_set_false:N \l_@@_words_answer_bool
+    \bool_if:NTF \l_@@_words_math_bool
+      { \tc_math_text:nN {#1} \l_@@_words_item_tl }
+      { \@@_command_format_text:nN {#1} \l_@@_words_item_tl }
+    \tl_put_right:NV \l_@@_words_out_tl \l_@@_words_item_tl
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

@@ -50,6 +50,9 @@ $A$ là tập con của $B$: \SetPrint{from=r.is-subset}.
 Là quan hệ thứ tự: \SetPrint{from=d.is-partial-order}.
 
 \begin{center}\SetDrawRelation{id=d}\end{center}
+%! Relation: Từng tính chất và phản ví dụ
+\SetSolveRelation{id=q, pairs={(1, 1), (2, 2), (3, 3), (1, 2), (2, 1)}, base-set={{1, 2, 3}}}
+\SetPrint{from=q.steps}
 %# RealSet | Khoảng, đoạn, nửa khoảng, tia; hợp, giao, hiệu, phần bù; nghiệm của bất phương trình; hình trên trục số.
 %! RealSet: Nửa khoảng trên trục số
 %> Ngoặc vuông là lấy đầu mút, ngoặc tròn là không lấy.
@@ -79,6 +82,10 @@ $A \cap B = \SetPrint{from=C.normalized}$.
 Tập nghiệm: $\SetPrint{from=n.normalized}$.
 
 \begin{center}\SetDrawRealSet{id=n, outside=hatch}\end{center}
+%! RealSet: Tập nghiệm là loại tập nào
+\SetSolveRealSet{id=a, expr={[0, 2) U (1, 5]}}
+\SetSolveRealSet{id=b, expr={(3, 1)}}
+$\SetPrint{from=a.normalized}$ là \SetPrint{from=a.kind}; $(3; 1)$ là \SetPrint{from=b.kind}: $\SetPrint{from=b.normalized}$.
 %# Condition | Tìm tham số để hai tập có quan hệ cho trước.
 %! Condition: Tìm m để A là tập con của B
 \SetSolveCondition{id=m, kind=subset, sets={[m-1, m+3], [0, 10]}, param=m}
@@ -86,6 +93,9 @@ Tập nghiệm: $\SetPrint{from=n.normalized}$.
 %! Condition: Tìm m để hai tập rời nhau
 \SetSolveCondition{id=m, kind=disjoint, sets={[m-1, m+3], [0, 5]}, param=m}
 Điều kiện: $\SetPrint{from=m.condition}$.
+%! Condition: Không có giá trị nào của tham số
+\SetSolveCondition{id=c, kind=equal, sets={[m, 2m], [3, 7]}, param=m}
+Điều kiện: \SetPrint{from=c.condition}.
 %# Venn | Biểu đồ Ven 2 hoặc 3 tập: số phần tử từng vùng, từ số liệu hoặc từ chính các tập.
 %! Venn: Lớp 40 bạn chơi ba môn thể thao
 \SetSolveVenn{id=v, universe=40,
@@ -107,10 +117,16 @@ Có $\SetPrint{from=v.neither}$ bạn không chơi môn nào.
 %=
 \SetSolveVenn{id=v, sets={{1, 2, 3, 4}, {3, 4, 5}}, universe=8}
 \begin{center}\SetDrawVenn{id=v}\end{center}
+%! Venn: Lời giải từng bước
+\SetSolveVenn{id=v, counts={A:10, B:8, A&B:3}, universe=20}
+\SetPrint{from=v.steps}
 %# Hierarchy | Sơ đồ bao hàm N, Z, Q, R và chỗ đứng của từng số.
 %! Hierarchy: Mỗi số thuộc tập nào
 \SetSolveHierarchy{id=s, samples={0, -3, 1/2, sqrt(2), sqrt(9)}}
 \begin{center}\SetDrawHierarchy{id=s}\end{center}
+%! Hierarchy: Tập nhỏ nhất chứa từng số
+\SetSolveHierarchy{id=h, samples={0, 7, -3, 1/2, sqrt(2), pi}}
+Lần lượt là \SetPrint{from=h.smallest}.
 %# Logic | Mệnh đề logic: bảng chân trị, phủ định, tương đương, suy luận, lượng từ, điều kiện cần và đủ.
 %! Logic: Kiểm tra một mệnh đề hằng đúng
 %> Phép nối: & và, | hoặc, ! phủ định, -> kéo theo, <-> tương đương.
@@ -124,6 +140,18 @@ Mệnh đề sai, phản ví dụ $x = \SetPrint{from=l.counterexample}$. Phủ 
 %! Logic: Điều kiện cần, điều kiện đủ
 \SetSolveLogic{id=l, left={x > 2}, right={x^2 > 4}, var=x, domain=R}
 $x > 2$ là điều kiện đủ của $x^2 > 4$: \SetPrint{from=l.is-sufficient}; là điều kiện cần: \SetPrint{from=l.is-necessary}.
+%! Logic: Kết luận và ký hiệu lôgic
+\SetSolveLogic{id=a, expr={(p -> q) <-> (!p | q)}}
+\SetSolveLogic{id=b, expr={p -> (q | r)}, form-of=negation}
+\SetSolveLogic{id=c, quantifier=forall, expr={x^2 > x}, var=x, domain=R}
+\SetSolveLogic{id=d, left={x > 2}, right={x^2 > 4}, var=x, domain=R}
+Mệnh đề thứ nhất: \SetPrint{from=a.result}; phủ định: \SetPrint{from=a.negation}.
+
+Mệnh đề thứ hai: phủ định là \SetPrint{from=b.result}.
+
+Mệnh đề thứ ba: phủ định là \SetPrint{from=c.negation}.
+
+Mệnh đề thứ tư: \SetPrint{from=d.result}, vì \SetPrint{from=d.steps}.
 %# Karnaugh | Rút gọn hàm Boole 2 đến 4 biến bằng bìa Karnaugh, khoanh nhóm trên hình.
 %! Karnaugh: Rút gọn hàm ba biến
 \SetSolveKarnaugh{id=k, minterms={0, 2, 5, 7}, vars={a, b, c}}

@@ -31,6 +31,7 @@ Biên dịch bằng `lualatex`. Tệp `.sty` lấy ở https://ducquanghuy51-art
 - Kết quả giữ dạng đúng: phân số, căn, số pi. Muốn số thập phân thì ghi `decimals=2` và dùng dấu `\approx`.
 - Khóa cần một đối tượng khác thì nhận tên đã khai (`id`) hoặc giá trị viết thẳng. Dùng lại từ hai lần trở lên thì khai trước rồi gọi tên.
 - Trường đúng/sai: `$\TrigPrint{from=TÊN.trường}$` in ra "đúng" hoặc "sai". Muốn tự chọn chữ: `\TCIf{TÊN.trường}{chữ khi đúng}{chữ khi sai}`.
+- Trường là từ tiếng Anh (`none`, `increasing`, `unique`...): `\TrigPrint{from=TÊN.trường}` in ra tiếng Việt (vô nghiệm, đồng biến, nghiệm duy nhất...). `\TrigVal{TÊN.trường}` cho từ gốc, dùng để so sánh.
 - Trường là chữ thì lấy bằng `\TrigVal{TÊN.trường}`, đặt ngoài công thức.
 - Đặt chung cho cả tài liệu: `\TrigSetup{decimals=2}`. Đổi màu hình: `\TCTheme{name=sgk-vietnam}`; in đen trắng: `\TCTheme{mode=bw}`.
 
@@ -105,6 +106,13 @@ Ví dụ: Bảng giá trị của các góc đặc biệt
 \begin{center}\TrigDrawAngle{id=d, view=table}\end{center}
 ```
 
+Ví dụ: Lời giải từng bước
+
+```latex
+\TrigSolveAngle{id=s, ratio-name=sin, value=3/5, quadrant=2}
+\TrigPrint{from=s.steps}
+```
+
 ### Equation: Phương trình lượng giác: họ nghiệm và các nghiệm trên một khoảng
 
 Lệnh: `\TrigSolveEquation`. Không có lệnh vẽ.
@@ -158,6 +166,14 @@ Ví dụ: Phương trình có mẫu
 ```latex
 \TrigSolveEquation{id=m, eq={sin(2x)/(1 + cos(2x)) = 0}}
 Loại: $\TrigPrint{from=m.excluded}$. Nghiệm: $\TrigPrint{from=m.general}$
+```
+
+Ví dụ: Phương trình có nghiệm hay không
+
+```latex
+\TrigSolveEquation{id=a, eq={sin(x) = 1/2}}
+\TrigSolveEquation{id=b, eq={sin(x) = 2}}
+Phương trình thứ nhất: \TrigPrint{from=a.status}. Phương trình thứ hai: \TrigPrint{from=b.status}.
 ```
 
 ### Inequality: Bất phương trình lượng giác
@@ -299,6 +315,13 @@ Ví dụ: Kiểm đẳng thức trong tam giác
 Đẳng thức đúng: \TrigPrint{from=i.is-valid}.
 ```
 
+Ví dụ: Chứng minh đẳng thức
+
+```latex
+\TrigSolveTransform{id=i, left={sin(2x)}, right={2sin(x)cos(x)}}
+\TrigPrint{from=i.steps}
+```
+
 ### Wave: Hàm lượng giác: khảo sát, giá trị lớn nhất và nhỏ nhất, mô hình dao động, vòng quay, đo cao
 
 Lệnh: `\TrigSolveWave`, `\TrigDrawWave`.
@@ -367,6 +390,16 @@ Tháp cao $\TrigPrint{from=n.height, decimals=2}$ m.
 \begin{center}\TrigDrawWave{id=n}\end{center}
 ```
 
+Ví dụ: Tính chẵn lẻ và lời giải
+
+```latex
+\TrigSolveWave{id=w, expr={3sin(2x - pi/3) + 1}}
+\TrigSolveWave{id=c, expr={cos(x)}}
+Hàm thứ nhất \TrigPrint{from=w.parity}, hàm thứ hai \TrigPrint{from=c.parity}.
+
+\TrigPrint{from=w.steps}
+```
+
 ### Triangle: Giải tam giác từ cạnh và góc hoặc từ ba đỉnh
 
 Lệnh: `\TrigSolveTriangle`, `\TrigDrawTriangle`.
@@ -411,4 +444,11 @@ Ví dụ: Hai cạnh và góc đối diện, có hai tam giác
 ```latex
 \TrigSolveTriangle{id=v, sides={sqrt(3), 1, }, angles={ , 30, }, branch=obtuse}
 Có $\TrigPrint{from=v.solution-count}$ tam giác; tam giác có góc $A$ tù: $\widehat A = \TrigPrint{from=v.angle-a}^\circ$, $c = \TrigPrint{from=v.c}$.
+```
+
+Ví dụ: Bài toán có mấy tam giác
+
+```latex
+\TrigSolveTriangle{id=v, sides={sqrt(3), 1, }, angles={ , 30, }}
+Có \TrigPrint{from=v.status} thỏa mãn đề bài.
 ```

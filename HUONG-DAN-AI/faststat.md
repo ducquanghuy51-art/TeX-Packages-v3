@@ -31,6 +31,7 @@ Biên dịch bằng `lualatex`. Tệp `.sty` lấy ở https://ducquanghuy51-art
 - Kết quả giữ dạng đúng: phân số, căn, số pi. Muốn số thập phân thì ghi `decimals=2` và dùng dấu `\approx`.
 - Khóa cần một đối tượng khác thì nhận tên đã khai (`id`) hoặc giá trị viết thẳng. Dùng lại từ hai lần trở lên thì khai trước rồi gọi tên.
 - Trường đúng/sai: `$\StatPrint{from=TÊN.trường}$` in ra "đúng" hoặc "sai". Muốn tự chọn chữ: `\TCIf{TÊN.trường}{chữ khi đúng}{chữ khi sai}`.
+- Trường là từ tiếng Anh (`none`, `increasing`, `unique`...): `\StatPrint{from=TÊN.trường}` in ra tiếng Việt (vô nghiệm, đồng biến, nghiệm duy nhất...). `\StatVal{TÊN.trường}` cho từ gốc, dùng để so sánh.
 - Trường là chữ thì lấy bằng `\StatVal{TÊN.trường}`, đặt ngoài công thức.
 - Đặt chung cho cả tài liệu: `\StatSetup{decimals=2}`. Đổi màu hình: `\TCTheme{name=sgk-vietnam}`; in đen trắng: `\TCTheme{mode=bw}`.
 
@@ -117,6 +118,13 @@ Bỏ ngoại lệ, trung bình từ $\StatPrint{from=d.mean, decimals=2}$ còn $
 \begin{center}\StatDrawDataset{id=e, view=box}\end{center}
 ```
 
+Ví dụ: Lời giải từng bước
+
+```latex
+\StatSolveDataset{id=s, data={2, 4, 4, 6}}
+\StatPrint{from=s.steps}
+```
+
 ### Grouped: Mẫu số liệu ghép nhóm
 
 Lệnh: `\StatSolveGrouped`, `\StatDrawGrouped`.
@@ -200,6 +208,13 @@ Ví dụ: Phần dư và điểm trung bình
 \begin{center}\StatDrawBivariate{id=b, show={equation, residuals, mean}}\end{center}
 ```
 
+Ví dụ: Lời giải từng bước
+
+```latex
+\StatSolveBivariate{id=s, x-vals={1, 2, 3}, y-vals={1, 3, 2}}
+\StatPrint{from=s.steps}
+```
+
 ### Contingency: Bảng tần số hai chiều
 
 Lệnh: `\StatSolveContingency`, `\StatDrawContingency`.
@@ -218,6 +233,13 @@ Ví dụ: Kết quả thi theo giới tính
 Trong các bạn nữ, tỉ lệ đạt và chưa đạt là $\StatPrint{from=t.slice}$; $\chi^2 = \StatPrint{from=t.chi-square, decimals=2}$.
 
 \begin{center}\StatDrawContingency{id=t}\par\medskip\StatDrawContingency{id=t, view=bars}\end{center}
+```
+
+Ví dụ: Lời giải từng bước
+
+```latex
+\StatSolveContingency{id=s, counts={18, 12; 24, 6}, row-labels={Nam, Nữ}, col-labels={Có, Không}}
+\StatPrint{from=s.steps}
 ```
 
 ### Series: Một hoặc nhiều dãy số liệu theo thời gian hay nhóm

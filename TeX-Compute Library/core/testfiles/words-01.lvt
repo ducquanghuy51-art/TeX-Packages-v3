@@ -1,0 +1,72 @@
+% The words of a field in Print.
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\msg_redirect_class:nn { error } { info }
+\ExplSyntaxOff
+\usepackage{tccore}
+\ExplSyntaxOn
+\tl_set:Nn \l_tc_locale_tl { vi }
+\cs_new_protected:Npn \Vietnamese
+  { \cs_set:cpn { f@encoding } { T5 } }
+\prop_new:N \l_test_prop
+\prop_put:Nnn \l_test_prop { type } { Pair }
+\prop_put:Nnn \l_test_prop { kind } { even }
+\prop_put:Nnn \l_test_prop { other } { even }
+\prop_put:Nnn \l_test_prop { set } { empty }
+\prop_put:Nnn \l_test_prop { value } { {1}{2} }
+\prop_put:Nnn \l_test_prop { smooth } { not~smooth:~x~=~1,~x~=~2 }
+\prop_put:Nnn \l_test_prop { cases } { m~=~-1:~none,~m~!=~1~or~m~>~3:~one }
+\prop_put:Nnn \l_test_prop { steps }
+  { p~->~q:~no~x~=~-3,~!(p~&~q)~<->~(!p~|~!q):~yes }
+\prop_put:Nnn \l_test_prop { tree } { P(A~and~X)~=~0.6~*~0.2~=~0.12 }
+\prop_put:Nnn \l_test_prop { plain } { x~=~1 }
+\tc_store_set:nN { p } \l_test_prop
+\tc_command_prefix:n { Obj }
+\tc_words_new:nnnn { Pair } { kind } { even } { \mbox { chan } }
+\tc_words_new:nnnn { Pair } { smooth } { not~smooth: } { \mbox { tai~ } }
+\tc_words_new:nnnn { Pair } { smooth } { smooth } { \mbox { tron } }
+\tc_words_inside:nnn { Pair } { smooth }
+  { \b not\ smooth\: | \b smooth\b }
+\tc_words_new:nnnn { Pair } { cases } { none } { \mbox { vo } }
+\tc_words_new:nnnn { Pair } { cases } { one } { \mbox { mot } }
+\tc_words_inside:nnn { Pair } { cases } { \b none\b | \b one\b }
+\tc_words_new:nnnn { Pair } { steps } { <-> } { \Leftrightarrow }
+\tc_words_new:nnnn { Pair } { steps } { -> } { \Rightarrow }
+\tc_words_new:nnnn { Pair } { steps } { & } { \land }
+\tc_words_new:nnnn { Pair } { steps } { | } { \lor }
+\tc_words_new:nnnn { Pair } { steps } { ! } { \neg }
+\tc_words_inside:nnn { Pair } { steps }
+  { \<\-\> | \-\> | \& | \| | \! }
+\tc_words_new:nnnn { Pair } { tree } { and } { \cap }
+\tc_words_inside:nnn { Pair } { tree } { \b and\b }
+\cs_new_protected:Npn \TestPrint #1
+  {
+    \hbox_set:Nn \l_tmpa_box
+      {
+        \cs_set_protected:Npn \ensuremath ##1
+          { \iow_log:e { #1: ~ \exp_args:No \tl_to_str:n {##1} } }
+        \ObjPrint { from = p.#1 }
+      }
+  }
+\ExplSyntaxOff
+\begin{document}
+\START
+\TEST{on}{
+  \Vietnamese
+  \TestPrint{kind}
+  \TestPrint{set}
+  \TestPrint{value}
+  \TestPrint{smooth}
+  \TestPrint{cases}
+  \TestPrint{steps}
+  \TestPrint{tree}
+  \TestPrint{plain}
+  \TYPE{\ObjVal{p.kind}|\ObjVal{p.smooth}}
+}
+\TEST{off}{
+  \TestPrint{kind}
+  \TestPrint{set}
+  \TestPrint{smooth}
+}
+\END

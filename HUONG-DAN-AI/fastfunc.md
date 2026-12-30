@@ -31,6 +31,7 @@ Biên dịch bằng `lualatex`. Tệp `.sty` lấy ở https://ducquanghuy51-art
 - Kết quả giữ dạng đúng: phân số, căn, số pi. Muốn số thập phân thì ghi `decimals=2` và dùng dấu `\approx`.
 - Khóa cần một đối tượng khác thì nhận tên đã khai (`id`) hoặc giá trị viết thẳng. Dùng lại từ hai lần trở lên thì khai trước rồi gọi tên.
 - Trường đúng/sai: `$\CalcPrint{from=TÊN.trường}$` in ra "đúng" hoặc "sai". Muốn tự chọn chữ: `\TCIf{TÊN.trường}{chữ khi đúng}{chữ khi sai}`.
+- Trường là từ tiếng Anh (`none`, `increasing`, `unique`...): `\CalcPrint{from=TÊN.trường}` in ra tiếng Việt (vô nghiệm, đồng biến, nghiệm duy nhất...). `\CalcVal{TÊN.trường}` cho từ gốc, dùng để so sánh.
 - Trường là chữ thì lấy bằng `\CalcVal{TÊN.trường}`, đặt ngoài công thức.
 - Đặt chung cho cả tài liệu: `\CalcSetup{decimals=2}`. Đổi màu hình: `\TCTheme{name=sgk-vietnam}`; in đen trắng: `\TCTheme{mode=bw}`.
 
@@ -105,6 +106,22 @@ Ví dụ: Miền giữa hai đồ thị đã đặt tên
 \begin{center}\CalcDrawFunction{id = p, between = d}\end{center}
 ```
 
+Ví dụ: Tính chất của hàm số, in bằng chữ
+
+```latex
+\CalcSolveFunction{id = g, expr = (2x - 1)/(x + 1)}
+\CalcSolveFunction{id = h, expr = x^3 - 3x}
+$g$ là \CalcPrint{from = g.func-class}, \CalcPrint{from = g.continuity}.
+
+$h$ là \CalcPrint{from = h.func-class}, có tính \CalcPrint{from = h.symmetry}, \CalcPrint{from = h.differentiability}.
+
+Chiều biến thiên của $h$: \CalcPrint{from = h.monotonic}.
+
+Bề lõm của $h$: \CalcPrint{from = h.concavity}.
+
+Dấu của $h$: \CalcPrint{from = h.signs}.
+```
+
 ### Calculus: Giới hạn, đạo hàm, tiếp tuyến, tích phân, diện tích, thể tích, giá trị lớn nhất và chuyển động
 
 Lệnh: `\CalcSolveCalculus`, `\CalcDrawCalculus`.
@@ -177,6 +194,13 @@ Ví dụ: Giá trị lớn nhất và nhỏ nhất trên một đoạn
 Lớn nhất $\CalcPrint{from = m.range-max}$, nhỏ nhất $\CalcPrint{from = m.range-min}$.
 
 \begin{center}\CalcDrawCalculus{id = m}\end{center}
+```
+
+Ví dụ: Vị trí tương đối của hai đường thẳng
+
+```latex
+\CalcSolveCalculus{id = r, op = line-relation, between = {2x + 1, -x/2}}
+Hai đường thẳng \CalcPrint{from = r.relation}.
 ```
 
 ### Curve: Đường cong phẳng cho bởi phương trình, tham số hoặc tọa độ cực; tự nhận conic
@@ -283,4 +307,11 @@ Ví dụ: Tìm m để phương trình có ba nghiệm
 Điều kiện: $\CalcPrint{from = c.condition}$.
 
 \begin{center}\CalcDrawCondition{id = c}\end{center}
+```
+
+Ví dụ: Số nghiệm theo từng khoảng của tham số
+
+```latex
+\CalcSolveCondition{id = c, kind = roots, function = x^3 - 3x, param = m, rhs = m}
+\CalcPrint{from = c.cases}
 ```

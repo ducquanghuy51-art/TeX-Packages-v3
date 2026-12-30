@@ -31,6 +31,7 @@ Biên dịch bằng `lualatex`. Tệp `.sty` lấy ở https://ducquanghuy51-art
 - Kết quả giữ dạng đúng: phân số, căn, số pi. Muốn số thập phân thì ghi `decimals=2` và dùng dấu `\approx`.
 - Khóa cần một đối tượng khác thì nhận tên đã khai (`id`) hoặc giá trị viết thẳng. Dùng lại từ hai lần trở lên thì khai trước rồi gọi tên.
 - Trường đúng/sai: `$\LPPrint{from=TÊN.trường}$` in ra "đúng" hoặc "sai". Muốn tự chọn chữ: `\TCIf{TÊN.trường}{chữ khi đúng}{chữ khi sai}`.
+- Trường là từ tiếng Anh (`none`, `increasing`, `unique`...): `\LPPrint{from=TÊN.trường}` in ra tiếng Việt (vô nghiệm, đồng biến, nghiệm duy nhất...). `\LPVal{TÊN.trường}` cho từ gốc, dùng để so sánh.
 - Trường là chữ thì lấy bằng `\LPVal{TÊN.trường}`, đặt ngoài công thức.
 - Đặt chung cho cả tài liệu: `\LPSetup{decimals=2}`. Đổi màu hình: `\TCTheme{name=sgk-vietnam}`; in đen trắng: `\TCTheme{mode=bw}`.
 
@@ -123,6 +124,16 @@ Ví dụ: Dãy phím máy tính
 ```latex
 \LPSolveSystem{id=k, eq={2x + y = 5, x - y = 1}}
 \LPVal{k.casio-keys}
+```
+
+Ví dụ: Kết luận về số nghiệm
+
+```latex
+\LPSolveSystem{id=h, eq={2x - 3y = -11, 5x + 2y = -1}}
+\LPSolveSystem{id=m, eq={mx + y = 1, x + my = 1}, param=m}
+Hệ thứ nhất: \LPPrint{from=h.status}.
+
+Hệ thứ hai: \LPPrint{from=m.status}. Trường hợp riêng: \LPPrint{from=m.cases}.
 ```
 
 ### Matrix: Ma trận số hữu tỉ và các phép toán ma trận chính xác
@@ -284,6 +295,14 @@ Ví dụ: Chỉ xét số nguyên
 Giá trị nguyên lớn nhất: $\LPPrint{from=i.max-value}$ tại $\LPPrint{from=i.max-point}$.
 ```
 
+Ví dụ: Miền nghiệm và giá trị nhỏ nhất, lớn nhất
+
+```latex
+\LPSolveRegion{id=r, ineq={x >= 0, y >= 0}}
+\LPSolveObjective{id=z, region=r, expr={x + y}}
+Miền nghiệm \LPPrint{from=r.status}. Giá trị nhỏ nhất: \LPPrint{from=z.min-status}. Giá trị lớn nhất: \LPPrint{from=z.max-status}.
+```
+
 ### Reaction: Cân bằng phương trình phản ứng hóa học trung hòa điện
 
 Lệnh: `\LPSolveReaction`. Không có lệnh vẽ.
@@ -301,4 +320,11 @@ Ví dụ: Cân bằng phản ứng thuốc tím với axit clohiđric
   reaction={KMnO4 + HCl -> KCl + MnCl2 + H2O + Cl2}}
 \[ \LPPrint{from=k.equation} \]
 Các hệ số: $\LPPrint{from=k.coefficients}$.
+```
+
+Ví dụ: Phản ứng có cân bằng được không
+
+```latex
+\LPSolveReaction{id=k, reaction={Fe + O2 -> Fe3O4}}
+Phản ứng \LPPrint{from=k.status}.
 ```
