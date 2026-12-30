@@ -18,7 +18,7 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | fasttrig | xong, đã duyệt và gộp vào main |
 | Hướng dẫn dùng (HUONG-DAN-AI) | đã viết lại cho 10 gói: mỗi cách khai một dòng mẫu; mọi dòng chạy được |
 | Print in từ bằng tiếng Việt | bảng từ đã duyệt, đã viết mã cho 10 gói; đã duyệt và gộp vào main |
-| Gói style chỉ dùng LuaLaTeX | đã bỏ nhánh máy khác ở 14 gói; đang kiểm trên CI, Stewart chờ duyệt ảnh |
+| Gói style chỉ dùng LuaLaTeX | xong cả 14 gói; ảnh Stewart đã duyệt, gộp vào main |
 | Tài liệu chuẩn thiết kế (docs/standards) | đã viết, chờ chủ dự án đọc |
 
 ## `Calc…Function`
