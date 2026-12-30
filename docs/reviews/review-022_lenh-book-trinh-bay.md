@@ -41,3 +41,6 @@ Lỗi có sẵn trong gói. Đã sửa cả chín, chủ dự án đã duyệt h
 |---|---|---|---|
 | 10 | school-02 | Bìa, tên sách | Khoảng cách giữa các chữ quá hẹp so với cỡ chữ: `Hàm số và đồ thị` nhìn như dính nhau |
 | 11 | university-09 | Tên chương ở trang mở chương | Như trên |
+| 12 | university-01 | `BookSummary` | Tóm tắt nằm sát cuối trang thì nét vàng kết thúc rơi sang trang sau, thành một trang gần trống |
+| 13 | school-12 | `BookExercise` | Đầu đề tập bài nằm trơ ở cuối trang, câu 1 sang trang sau |
+| 14 | school-12 | `BookSummary` | Nội dung ngắn bị chia hai cột giữa câu |
