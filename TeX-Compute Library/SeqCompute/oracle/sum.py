@@ -19,7 +19,7 @@ def exact(vals):
     return all(isinstance(v, Fr) for v in vals)
 
 
-def shape(f, lo):
+def kind_of(f, lo):
     """Dạng của số hạng: đa thức, cấp số nhân, hiệu của hai số hạng, hoặc dạng khác."""
     try:
         a = [f(Fr(lo + k)) for k in range(14)]
@@ -62,7 +62,7 @@ def solve(expr, lower="1", upper=None, var="n", threshold=None):
     bad(hi < lo or hi - lo >= MOST)
     f = function(expr, (var,))
     vals = [f(Fr(k)) for k in range(lo, hi + 1)]
-    kind, closed = shape(f, lo)
+    kind, closed = kind_of(f, lo)
     parts, s = [], Fr(0)
     if kind == "other" and hi - lo >= 200:      # quá dài để giữ phân số
         s = 0.0

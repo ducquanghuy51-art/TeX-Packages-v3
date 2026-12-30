@@ -25,6 +25,8 @@
 \tl_new:N \l_@@_sm_total_tl
 \tl_new:N \l_@@_sm_term_tl
 \tl_new:N \l_@@_sm_goal_tl
+\fp_new:N \l_@@_sm_goal_fp
+\fp_new:N \l_@@_sm_sum_fp
 \seq_new:N \l_@@_sm_part_seq
 \bool_new:N \l_@@_sm_exact_bool
 \cs_new_protected:Npn \fastseq_sum_define: { \tc_object_copy: }
@@ -61,7 +63,7 @@
     \tl_if_empty:NF \l_@@_sh_closed_tl
       {
         \tc_object_put:ne { closed-form }
-          { \@@_index_text:V \l_@@_sh_closed_tl }
+          { \tc_tree_text:V \l_@@_sh_closed_tl }
       }
     \tc_x_put:nn { infinite-sum } { \l_@@_sh_limit_tl }
     \bool_set:Nn \l_@@_sm_exact_bool
@@ -107,7 +109,7 @@
     \seq_clear:N \l_@@_step_seq
     \tl_if_empty:NF \l_@@_sh_closed_tl
       {
-        \@@_step:n { S_n ~ = ~ \@@_index_text:V \l_@@_sh_closed_tl }
+        \@@_step:n { S_n ~ = ~ \tc_tree_text:V \l_@@_sh_closed_tl }
       }
     \@@_step:n
       {
@@ -132,13 +134,20 @@
     \@@_in_brackets:e
       { \tc_tree_subst:Vne \l_@@_sm_tree_tl { n } { \tc_x_int:n {#1} } }
   }
+% The first index with a sum of at least the threshold. The sums are
+% decimals here, since a thousand of them may be needed.
 \cs_new_protected:Npn \@@_sm_threshold:
   {
     \tc_x_key:nnN { threshold } { } \l_@@_sm_goal_tl
     \tl_if_empty:NF \l_@@_sm_goal_tl
       {
-        \tl_set:Nn \l_@@_sm_total_tl { {n}{0}{1} }
-        \bool_set_false:N \l_@@_sm_exact_bool
+        \fp_zero:N \l_@@_sm_sum_fp
+        \fp_set:Nn \l_@@_sm_goal_fp { \tc_x_fp:V \l_@@_sm_goal_tl }
+        \tl_set:Ne \l_@@_sm_term_tl
+          {
+            \exp_args:NV \tc_tree_fp:nnn \l_@@_sm_tree_tl
+              { n } { \exp_not:N \l_@@_sm_int }
+          }
         \int_set_eq:NN \l_@@_sm_int \l_@@_sm_from_int
         \bool_set_false:N \l_@@_sh_bool
         \int_step_inline:nn { 1000 }
@@ -147,9 +156,17 @@
   }
 \cs_new_protected:Npn \@@_sm_reach:
   {
-    \tc_object_if_ok:T { \@@_sm_add:n \l_@@_sm_int }
-    \fp_compare:nNnTF { \tc_x_fp:V \l_@@_sm_total_tl + 1e-12 }
-      < { \tc_x_fp:V \l_@@_sm_goal_tl }
+    \fp_add:Nn \l_@@_sm_sum_fp { \l_@@_sm_term_tl }
+    \fp_compare:nNnF { abs( \l_@@_sm_sum_fp ) } < { inf }
+      {
+        \tc_object_bad:en { \tc_object_item:n { expr } } { seq-defined }
+        \bool_set_true:N \l_@@_sh_bool
+      }
+    \bool_if:NF \l_@@_sh_bool { \@@_sm_meet: }
+  }
+\cs_new_protected:Npn \@@_sm_meet:
+  {
+    \fp_compare:nNnTF { \l_@@_sm_sum_fp + 1e-12 } < \l_@@_sm_goal_fp
       { \int_incr:N \l_@@_sm_int }
       {
         \bool_set_true:N \l_@@_sh_bool
