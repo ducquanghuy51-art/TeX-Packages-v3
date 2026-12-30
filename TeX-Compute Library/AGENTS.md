@@ -1,7 +1,8 @@
+- Chuẩn thiết kế đầy đủ, quy trình thêm đối tượng và khóa: [`docs/standards/compute.md`](../docs/standards/compute.md).
 - Kiến trúc và đường đi của một lệnh: các bài trong [`TeX-Guide App/content/pages`](../TeX-Guide%20App/content/pages). Tiến độ kiểm định: [`plan-014`](../docs/plans/plan-014_compute-full-audit.md). Lỗi đã biết: [`review-018`](../docs/reviews/review-018_library-findings.md).
 - Khóa, trường, lệnh khai ở `package.toml` của gói và `keys.toml`; sửa xong chạy `python tools/tcgen.py` rồi `python tools/check.py fast`. Không sửa tay `src/*-api.dtx`, `core/src/tccore-keys.dtx`, test `contract-*`.
 - Oracle trong `oracle/` viết từ định nghĩa toán, không chép từ mã TeX; sửa xong chạy `--self-test`.
-- Mỗi khóa phải có tác dụng, mỗi trường phải được tính thật; không làm được thì bỏ.
+- Mỗi khóa phải có tác dụng, mỗi trường phải được tính thật; không làm được thì ghi *chưa có* và báo chủ dự án, không tự bỏ.
 - Ảnh chuẩn `testfiles/figures.md5` đổi thì phải được người dùng duyệt ảnh trước khi gộp vào `main`.
 - Không biên dịch TeX hay chạy test nặng ở máy cục bộ; test chạy trên GitHub Actions.
 - Sửa riêng một gói thì ghi `[only <Gói>]` trong thông điệp commit để CI chỉ chạy gói ấy; chỉ chạy đủ khi đụng `core/` hoặc trước khi gộp vào `main`.

@@ -2,6 +2,7 @@
 
 Kho độc lập gồm `TeX-Compute Library/` và `TeX-Style Library/`. Ưu tiên chuẩn chung hơn tương thích với bản cũ, nhưng không được làm đổi thẩm mỹ của các gói.
 
+- **Chuẩn thiết kế**, đọc trước khi sửa mã: [`docs/standards/compute.md`](docs/standards/compute.md) cho gói tính toán, [`docs/standards/style.md`](docs/standards/style.md) cho kiểu sách. Đổi quy tắc thì sửa tệp chuẩn trong cùng commit. Kiểu sách chỉ chạy bằng `lualatex`; gói tính toán chạy trên cả ba máy.
 - Khi làm việc trong `TeX-Compute Library/`, tuân thủ thêm [`TeX-Compute Library/AGENTS.md`](TeX-Compute%20Library/AGENTS.md).
 - Tiến độ nền kiểm định `TeX-Compute Library`: [`docs/reviews/review-014_compute-audit-baseline.md`](docs/reviews/review-014_compute-audit-baseline.md) và [`docs/plans/plan-014_compute-full-audit.md`](docs/plans/plan-014_compute-full-audit.md).
 - PDF duyệt lệnh vẽ (Atlas): đặc tả ở `docs/draw-atlas/scenarios.py`, bộ chấm `scripts/draw_atlas.py`, kết quả trên nhánh `ci-report` thư mục `previews/`.

@@ -55,6 +55,8 @@ Tên style cũng là tên gói LaTeX: dùng thẳng bằng `\documentclass{<styl
 
 ## Tạo gói mới
 
+Chuẩn thiết kế đầy đủ: [`docs/standards/style.md`](../docs/standards/style.md).
+
 ```bash
 python tools/new_style.py notebook so-tay-ly --prefix stl --meaning "Sổ tay Vật lý"
 ```
