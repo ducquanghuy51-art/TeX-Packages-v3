@@ -347,6 +347,19 @@
   }
   { \end{igm@assessment} }
 %% câu hỏi đứng ngoài tập bài dùng cột của tập bài
+%% số từ hai chữ số trở lên lùi sang trái, để chữ số cuối thẳng cột và không chạm chữ
+\cs_new_protected:Npn \__igm_tsb_hang_number:
+  {
+    \int_compare:nNnT { \value { igmquestion } } > { 9 }
+      {
+        \hbox_set:Nn \l_tmpa_box { \igm@font { ex-num } 0 }
+        \hbox_gset:Nn \g__igm_number_box
+          {
+            \skip_horizontal:n { \box_wd:N \l_tmpa_box - \box_wd:N \g__igm_number_box }
+            \hbox_unpack:N \g__igm_number_box
+          }
+      }
+  }
 \BookDeclareRenderer[ignores={level}]{question}
   {
     \bool_if:NF \l__igm_in_questions_bool
@@ -358,6 +371,7 @@
       }
     \int_gincr:N \g__igm_tsb_target_int
     \igm@question
+    \__igm_tsb_hang_number:
     \BookIfValueTF{marks} { \emph { ( \BookValue{marks} \nobreakspace \BookText{marks} ) } \c_space_tl } { }
     \__igm_tsb_title:
   }

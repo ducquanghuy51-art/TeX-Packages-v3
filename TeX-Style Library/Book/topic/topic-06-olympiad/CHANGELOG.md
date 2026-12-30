@@ -3,6 +3,7 @@
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
 ## [Unreleased]
+- `BookQuestion` mức cao nhất chỉ ghi tên mức một lần.
 - `oltechniqueatlas`: nền của hàng phủ đúng từ viền trái tới viền phải, ba cột chữ rộng bằng nhau, hàng tiêu đề không còn khoảng trống thừa phía trên.
 - Chỉ biên dịch bằng `lualatex`; máy khác dừng ngay với một dòng báo lỗi của `tsengine`. Chép gói sang máy khác thì chép kèm `core/modules/tsengine.sty` và `tsoptions.sty`.
 - Người viết chỉ dùng `Book*` và thành phần riêng của gói. Lệnh trùng `Book*` hoặc chỉ phục vụ dàn trang thành nội bộ (`\ol@…`); danh sách công khai còn lại ở `docs/api-reference.md`.

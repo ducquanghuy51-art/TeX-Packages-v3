@@ -1,6 +1,6 @@
 # Review 022: lỗi thấy khi soi 60 ví dụ của 27 lệnh `Book*` ở 14 kiểu
 
-Lỗi có sẵn trong gói, chưa sửa: sửa sẽ đổi hình thức nên chờ chủ dự án duyệt.
+Lỗi có sẵn trong gói. Chủ dự án đã đồng ý sửa cả chín; hình sau khi sửa chờ duyệt.
 
 ## Sai hoặc không nhất quán nội dung
 
@@ -20,3 +20,17 @@ Lỗi có sẵn trong gói, chưa sửa: sửa sẽ đổi hình thức nên ch�
 | 7 | university-01 | `BookQuestion` | Mức `advanced`: bốn sao đẩy chữ VDC xuống dòng, ba mức kia nằm một dòng |
 | 8 | school-14 | `BookQuestion` | Số câu có hai chữ số dính vào chữ đầu câu |
 | 9 | school-11 | `\BookChapter` | Chương không có lời dẫn thì chữ ngay sau chạm tên chương |
+
+## Cách sửa
+
+| # | Sửa |
+|---|---|
+| 1 | Mục lục lấy tên ngắn đã dùng cho đầu trang; không có `short` thì vẫn là tên đầy đủ |
+| 2 | Số tiểu mục trong mục lục lấy từ lõi, nên trùng với `\BookRef`; `number=none` thì không kèm số. Đầu đề trong trang vẫn không in số như thiết kế gốc |
+| 3 | Không có `title` thì bỏ dòng tên; nhãn nằm trên một dòng để vừa khung ngắn |
+| 4 | Mức cao nhất chỉ ghi ở nhãn trên viền khung |
+| 5 | Dòng đầu lấy cùng khoảng cách với ghi chú lề khác |
+| 6 | Canh giữa bằng `flush center`, không giãn khoảng cách trong dòng |
+| 7 | Sao và mức nằm trong một dòng, rộng hơn nhãn thì thu vừa |
+| 8 | Số từ 10 trở lên lùi sang trái, chữ số cuối thẳng cột |
+| 9 | Chữ đứng ngay sau tên chương được chừa khoảng như khi có lời dẫn; mục và khung giữ nguyên khoảng cách |

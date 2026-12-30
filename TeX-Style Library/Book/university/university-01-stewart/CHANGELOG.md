@@ -3,6 +3,8 @@
 Tất cả các thay đổi đáng chú ý của dự án được ghi nhận tại đây.
 
 ## [Unreleased]
+- Mục lục dùng tên ngắn `short` của chương và mục, như đầu trang.
+- Câu hỏi mức vận dụng cao: bốn sao và chữ VDC nằm trên một dòng.
 - Chỉ biên dịch bằng `lualatex`; máy khác dừng ngay với một dòng báo lỗi của `tsengine`. Chép gói sang máy khác thì chép kèm `core/modules/tsengine.sty` và `tsoptions.sty`. Phần chữ chuyển sang TeX Gyre Termes và TeX Gyre Heros; công thức giữ phông cũ.
 - Chữ “Chứng minh” không còn nằm một mình ở cuối trang: khối chứng minh sang trang mới khi chỗ còn lại không đủ bốn dòng.
 - `stgraph`: chữ $x$, $y$ nằm ngoài đầu mũi tên, không đè lên số trên trục. `stpitfall`: hai cột sai, đúng cách nhau. `stconcept`: câu hỏi thẳng hàng với câu trả lời.

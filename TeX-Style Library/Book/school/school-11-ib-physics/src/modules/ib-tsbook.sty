@@ -71,7 +71,13 @@
   \BookIfValueTF{number}
     {\BookIfValueTF{short}{\BookWithValue{short}{\ib@ts@chapter}{#1}}{\ib@chapter{#1}}}
     {\BookIfValueTF{short}{\BookWithValue{short}{\ib@ts@fmchapter}{#1}}{\ib@ts@fmchapter{#1}{#1}}}%
-  \BookIfValueTF{intro}{\nobreak\vskip\ib@bp{16}{\noindent\ib@type{BODY-IT}\BookValue{intro}\par}\ib@noindentnext}{}}
+  \BookIfValueTF{intro}{\nobreak\vskip\ib@bp{16}{\noindent\ib@type{BODY-IT}\BookValue{intro}\par}\ib@noindentnext}
+    {\nobreak\global\ib@ts@chtotal\pagetotal\AddToHookNext{para/before}{\ib@ts@bodygap}}}
+% Chữ thường đứng ngay sau tên chương thì chừa khoảng như lời dẫn. Đầu đề và khung tự chừa,
+% nên so \pagetotal lúc mở đoạn với lúc vừa in tên chương.
+\newdimen\ib@ts@chtotal
+\newcommand\ib@ts@bodygap{\ifinner\else\ifdim\dimexpr\pagetotal-\ib@ts@chtotal\relax<\ib@bp{8}
+  \nobreak\vskip\ib@bp{16}\relax\fi\fi}
 \newcommand\ib@ts@fmchapter[2]{\ib@fmtitle[{#1}]{#2}\ib@tocentry{#1}}
 % Lời dẫn của mục là dòng nghiêng chạy liền sau tên mục, đúng kiểu "1.1 Title -- idea" của gói.
 \newcommand\ib@ts@section[2]{\ib@section{#2}{#1}}
@@ -94,7 +100,10 @@
 \BookDeclareRenderer{definition}{\ib@ts@band{\ib@ts@numbered\ib@ts@paren}}{\end{ibbandbox}}
 \BookDeclareRenderer{theorem}{\ib@ts@band{\ib@ts@numbered\ib@ts@paren}}{\end{ibbandbox}}
 \BookDeclareRenderer{concept}
-  {\begin{ibpanel}{\parbox{\ib@do@px{200}}{\centering\BookName}}{\BookTitleOrName}\ib@ts@loose}{\end{ibpanel}}
+  {\BookIfValueTF{title}{\begin{ibpanel}{\parbox{\ib@do@px{200}}{\centering\BookName}}{\BookValue{title}}}{\begin{ibpanel}{\ib@ts@oneline}{}}%
+   \ib@ts@loose}{\end{ibpanel}}
+\newcommand\ib@ts@oneline{% không có tiêu đề thì hộp có thể chỉ một dòng chữ, nên nhãn cũng phải nằm trên một dòng
+  \sbox\z@{\BookName}\ifdim\wd\z@>\ib@do@px{204}\resizebox{\ib@do@px{204}}{!}{\usebox\z@}\else\usebox\z@\fi}
 \BookDeclareRenderer{proof}
   {\par\noindent{\ib@type{BODY-KEY}\BookTitleOrName.}\enspace\ignorespaces}
   {\unskip\nobreak\hfill{\color{ibChapter}\rule{\ib@bp{5.85}}{\ib@bp{5.85}}}\par\ib@vs{\iblistafter}\ib@noindentnext}

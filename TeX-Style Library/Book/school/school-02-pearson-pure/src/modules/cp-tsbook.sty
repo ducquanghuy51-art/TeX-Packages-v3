@@ -7,9 +7,11 @@
 %% --- số: lõi quyết định, gói chỉ in; bộ đếm của gói chạy theo để liên kết không trùng ---
 \renewcommand\thechapter{\BookNumber{chapter}}
 \renewcommand\thesection{\BookNumber{section}}
+\renewcommand\thesubsection{\BookNumber{subsection}}
 \renewcommand\thecpexample{\BookNumber{example}}
 \BookSyncCounter{chapter}{chapter}
 \BookSyncCounter{section}{section}
+\BookSyncCounter{subsection}{subsection}
 \BookSyncCounter[exact]{example}{cpexample}
 \BookDeclareText{vi}{cp1.cont}{(tiếp)}
 \BookDeclareText{en}{cp1.cont}{(continued)}
@@ -124,8 +126,11 @@
     {\section*{#1}\addcontentsline{toc}{section}{\BookIfValueTF{short}{\BookValue{short}}{#1}}}%
   \BookIfValueTF{intro}{{\noindent\itshape\color{cpTextMuted}\BookValue{intro}\par}\addvspace{\cpparagraphsep}\@afterindentfalse\@afterheading}{}}
 \newcommand\cp@ts@subsection[2]{\subsection[{#1}]{#2}}
-\BookDeclareRenderer[ignores={number}]{subsection}{%
-  \BookIfValueTF{short}{\BookWithValue{short}{\cp@ts@subsection}{#1}}{\subsection{#1}}}
+% Đầu đề tiểu mục của gói không in số; số chỉ hiện ở mục lục.
+\BookDeclareRenderer{subsection}{%
+  \BookIfValueTF{number}
+    {\BookIfValueTF{short}{\BookWithValue{short}{\cp@ts@subsection}{#1}}{\subsection{#1}}}
+    {\subsection*{#1}\addcontentsline{toc}{subsection}{\BookIfValueTF{short}{\BookValue{short}}{#1}}}}
 
 %% --- mục tiêu: trong trang mở chương khi đứng ngay sau tên chương, còn lại là khung rộng bằng dòng ---
 \newcommand\cp@ts@objbegin[1]{%
