@@ -265,7 +265,7 @@ class ShortGuides(unittest.TestCase):
                 names = zipfile.ZipFile(path).namelist()
                 self.assertIn("tsbook.cls", names)
                 self.assertIn(f"tsstyle-{style}.def", names)
-                self.assertFalse([n for n in names if "/" in n])
+                self.assertFalse([n for n in names if "/" in n and not n.startswith("assets/")])
 
     def test_files_in_the_repository_are_current(self):
         self.assertEqual(ai_guide.stale(), [])

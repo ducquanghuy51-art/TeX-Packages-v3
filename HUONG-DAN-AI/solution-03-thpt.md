@@ -16,7 +16,7 @@ Tệp này đủ để soạn tài liệu bằng kiểu sách `solution-03-thpt`
 \end{document}
 ```
 
-Biên dịch bằng `lualatex`, chạy hai lần để mục lục và số tham chiếu đúng. Tải https://ducquanghuy51-art.github.io/TeX-Packages-v3/tai-ve/solution-03-thpt.zip, giải nén cạnh tài liệu; tệp nén có sẵn các gói tính toán. Không nạp gói nào khác bằng `\usepackage` để đổi phông, lề hay màu.
+Biên dịch bằng `latexmk -lualatex tên-tệp.tex`, hoặc chạy `lualatex` ba lần; chạy ít hơn thì mục lục, số tham chiếu và khung trang trí chưa đúng chỗ. Tải https://ducquanghuy51-art.github.io/TeX-Packages-v3/tai-ve/solution-03-thpt.zip, giải nén cạnh tài liệu; tệp nén có sẵn các gói tính toán. Không nạp gói nào khác bằng `\usepackage` để đổi phông, lề hay màu.
 
 Tùy chọn viết trong ngoặc vuông của `\documentclass`:
 
