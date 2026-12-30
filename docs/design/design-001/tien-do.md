@@ -16,7 +16,7 @@ Chỉ gồm gói đã bắt đầu làm; gói khác xem trang Danh mục lệnh 
 | fastseq | xong, đã duyệt và gộp vào main |
 | fastset | xong, đã duyệt và gộp vào main |
 | fasttrig | xong, đã duyệt và gộp vào main |
-| Hướng dẫn dùng (HUONG-DAN-AI) | đã viết lại cho 10 gói: mỗi cách khai một dòng mẫu; máy đang chạy thử từng dòng |
+| Hướng dẫn dùng (HUONG-DAN-AI) | đã viết lại cho 10 gói: mỗi cách khai một dòng mẫu; mọi dòng chạy được |
 
 ## `Calc…Function`
 
