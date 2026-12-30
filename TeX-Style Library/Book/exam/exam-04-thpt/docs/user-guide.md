@@ -29,7 +29,7 @@ Sách luyện thi THPT: mỗi đề có câu nhiều lựa chọn, Đúng/Sai, t
 \end{document}
 ```
 
-Chạy `latexmk <tệp>.tex` từ thư mục gói; cần ít nhất hai lượt. Dùng LuaLaTeX hoặc XeLaTeX.
+Chạy `latexmk <tệp>.tex` từ thư mục gói; cần ít nhất hai lượt. Chỉ dùng LuaLaTeX.
 
 ## Ba bản từ một nguồn
 

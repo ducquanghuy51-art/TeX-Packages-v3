@@ -295,7 +295,7 @@ def compile_book(commands, chosen, compute, work, images, logs):
         root, manifest = chosen[style]
         folder = conform.prepare(root, manifest, work / style, compute)
         (folder / "lenh.tex").write_text(conform.with_options(text, style, "student"), encoding="utf-8")
-        result, pdf = build.compile_doc(folder, manifest, {"doc": "lenh.tex", "theme": "", "engine": manifest["engine"]["default"], "stem": "lenh"}, logs / style)
+        result, pdf = build.compile_doc(folder, manifest, {"doc": "lenh.tex", "theme": "", "stem": "lenh"}, logs / style)
         if pdf is None or result["missing_chars"]:
             raise sources.Problem(f"lệnh Book* với {style}: {result['error'] if pdf is None else result['missing_sample']}")
         kept = logs / style
@@ -334,7 +334,7 @@ def compile_demo(demo, chosen, compute, work, images, logs):
 
     def one(job):
         style, variant, folder, manifest, stem = job
-        task = {"doc": f"{stem}.tex", "theme": "", "engine": manifest["engine"]["default"], "stem": stem}
+        task = {"doc": f"{stem}.tex", "theme": "", "stem": stem}
         result, pdf = build.compile_doc(folder, manifest, task, logs / style)
         if pdf is None:
             raise sources.Problem(f"demo {stem} với {style}: {result['error']}")

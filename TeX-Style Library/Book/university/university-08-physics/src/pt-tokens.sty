@@ -2,9 +2,7 @@
 %  pt-tokens.sty
 %  Phase 1 — Step 1.1 (design tokens) + Step 1.2 (mirrored page grid engine)
 %  Single source of truth for University Physics (Pearson edition) layout.
-%  Engines: XeLaTeX or LuaLaTeX (EB Garamond, Source Sans Pro, Libertinus Math;
-%  Vietnamese supported). pdfLaTeX stops with an error unless the option
-%  allowpdftex is given, and is then only for documents without accents.
+%  Fonts: EB Garamond, Source Sans Pro, Libertinus Math (Vietnamese supported).
 % =============================================================================
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{pt-tokens}[2026/11/27 v1.1 design tokens and page engine]
@@ -25,15 +23,11 @@
 \DeclareOption{nobodydefaults}{\pt@bodydefaultsfalse}
 \DeclareOption{nopagestyle}{\pt@pagestylefalse}
 \DeclareOption{nomathsizes}{\pt@mathsizesfalse}
-%   allowpdftex     let pdfLaTeX use the fallback fonts (documents without accents only)
-\newif\ifpt@allowpdftex \pt@allowpdftexfalse
-\DeclareOption{allowpdftex}{\pt@allowpdftextrue}
 \ProcessOptions\relax
 
 % Nhãn cố định: \pt@tx{<tên>}{<nhãn mặc định>}; \pt@text@<tên> nếu có thì in nhãn thay thế.
 \newcommand\pt@tx[2]{\ifcsname pt@text@#1\endcsname\csname pt@text@#1\endcsname\else#2\fi}
 
-\RequirePackage{iftex}
 \RequirePackage{xcolor}
 \RequirePackage{geometry}
 \RequirePackage[strict]{changepage}   % \checkoddpage / \ifoddpage (strict: đọc tính chẵn lẻ qua nhãn, đúng cả khi khối bị đẩy trang)
@@ -46,53 +40,26 @@
 \RequirePackage{setspace}
 
 % -----------------------------------------------------------------------------
-% 0. FONT INFRASTRUCTURE (plan-002 Phase 2) — hai nhánh theo engine
-%    * pdfTeX   : Times/Helvetica (psnfss) — nhánh dự phòng, KHÔNG có glyph tiếng Việt.
-%    * XeTeX/LuaTeX: EB Garamond (thân) + Source Sans Pro (sans) + Libertinus Math (toán),
-%      đủ glyph tiếng Việt. Đây là nhánh dùng để xuất bản.
-%    Điểm thay thế phông duy nhất: \ptseriffile... bên dưới (nhánh Unicode) hoặc mathptmx/helvet (pdfTeX).
+% 0. FONT INFRASTRUCTURE (plan-002 Phase 2)
+%    EB Garamond (thân) + Source Sans Pro (sans) + Libertinus Math (toán), đủ glyph tiếng Việt.
 % -----------------------------------------------------------------------------
-% ADR-023: pdfLaTeX cannot set accented text with these fonts. Stop with ONE
-% clear error instead of hundreds, unless the document asks for the fallback.
-\ifPDFTeX
-  \ifpt@allowpdftex\else
-    \PackageError{pt-tokens}%
-      {This package needs XeLaTeX or LuaLaTeX, not pdfLaTeX}%
-      {Compile with xelatex or lualatex. For a document WITHOUT accented letters you may instead\MessageBreak
-       load the package with the option [allowpdftex] (Times and Helvetica; not for publishing).\MessageBreak
-       The run stops here.}%
-    \csname @@end\expandafter\endcsname
-  \fi
-\fi
-
-\ifPDFTeX
-  \RequirePackage[T1]{fontenc}
-  \RequirePackage[utf8]{inputenc}
-  \RequirePackage{mathptmx}            % Serif dự phòng (Times)
-  \RequirePackage[scaled=0.92]{helvet} % Sans dự phòng (Helvetica)
-  \RequirePackage{microtype}
-  \newcommand{\pt@track}[1]{\textls[30]{#1}}   % +30/1000 em cho nhãn in hoa (plan-002 Step 4.3)
-  \newcommand{\pt@enginefonts}{pdfTeX fallback: Times + Helvetica}
-\else
-  \RequirePackage{fontspec}
-  \RequirePackage{unicode-math}
-  % Scale=1.1: EB Garamond có x-height nhỏ (~0.40 em) so với Times (~0.45 em); 1.1 làm thân 10pt
-  % đọc tương đương Times ~10pt mà không phải đổi mọi cỡ chữ khác trong gói (hộp 9.2pt, v.v.).
-  \setmainfont{EBGaramond-Regular.otf}[
-    Scale          = 1.1,
-    BoldFont       = EBGaramond-Bold.otf,
-    ItalicFont     = EBGaramond-Italic.otf,
-    BoldItalicFont = EBGaramond-BoldItalic.otf,
-    Ligatures      = TeX]
-  \setsansfont{SourceSansPro-Regular.otf}[
-    BoldFont       = SourceSansPro-Bold.otf,
-    ItalicFont     = SourceSansPro-RegularIt.otf,
-    BoldItalicFont = SourceSansPro-BoldIt.otf,
-    Ligatures      = TeX]
-  \setmathfont{LibertinusMath-Regular.otf}
-  \newcommand{\pt@track}[1]{{\addfontfeature{LetterSpace=3.0}#1}}   % tương đương +30/1000 em
-  \newcommand{\pt@enginefonts}{Unicode: EB Garamond + Source Sans Pro + Libertinus Math}
-\fi
+\RequirePackage{fontspec}
+\RequirePackage{unicode-math}
+% Scale=1.1: EB Garamond có x-height nhỏ (~0.40 em) so với Times (~0.45 em); 1.1 làm thân 10pt
+% đọc tương đương Times ~10pt mà không phải đổi mọi cỡ chữ khác trong gói (hộp 9.2pt, v.v.).
+\setmainfont{EBGaramond-Regular.otf}[
+  Scale          = 1.1,
+  BoldFont       = EBGaramond-Bold.otf,
+  ItalicFont     = EBGaramond-Italic.otf,
+  BoldItalicFont = EBGaramond-BoldItalic.otf,
+  Ligatures      = TeX]
+\setsansfont{SourceSansPro-Regular.otf}[
+  BoldFont       = SourceSansPro-Bold.otf,
+  ItalicFont     = SourceSansPro-RegularIt.otf,
+  BoldItalicFont = SourceSansPro-BoldIt.otf,
+  Ligatures      = TeX]
+\setmathfont{LibertinusMath-Regular.otf}
+\newcommand{\pt@track}[1]{{\addfontfeature{LetterSpace=3.0}#1}}   % tương đương +30/1000 em
 
 % -----------------------------------------------------------------------------
 % 1. PAGE FORMAT & MARGINS (Step 1.1)

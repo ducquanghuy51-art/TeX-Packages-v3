@@ -1,6 +1,7 @@
 %% tsbook.cls -- một văn bản Book*, đổi style bằng khóa style=<id> (plan-015, mục 3 và 4)
 \NeedsTeXFormat{LaTeX2e}[2023-11-01]
 \ProvidesClass{tsbook}[2026/12/26 v2.0 Lop chung cho cac goi style]
+\RequirePackage{tsengine}
 \RequirePackage{tsbook-keys}
 \RequirePackage{tsbook-locale}
 \RequirePackage{tsbook-semantics}

@@ -28,7 +28,7 @@ Giáo trình giải tích: cột chữ kèm cột lề hẹp, trang mở chươn
 \end{document}
 ```
 
-Chạy `latexmk <tệp>.tex` từ thư mục gói; cần ít nhất hai lượt. Gói chạy bằng LuaLaTeX hoặc XeLaTeX.
+Chạy `latexmk <tệp>.tex` từ thư mục gói; cần ít nhất hai lượt. Chỉ dùng LuaLaTeX.
 
 ## Phần lề
 

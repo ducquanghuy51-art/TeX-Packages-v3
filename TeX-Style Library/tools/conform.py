@@ -3,7 +3,7 @@
 
     python tools/conform.py run --out DIR     # dựng conformance/*.tex với mọi style, so chữ ký, thử thông báo
     python tools/conform.py list              # các style và văn bản sẽ chạy
-Chỉ dẫn nằm ngay trong chú thích đầu mỗi văn bản: modes, engines, text[<phạm vi>] has|lacks, log has.
+Chỉ dẫn nằm ngay trong chú thích đầu mỗi văn bản: modes, text[<phạm vi>] has|lacks, log has.
 Phạm vi là all, một mode, một style, hoặc ghép bằng dấu hai chấm: text[none:teacher]. Cách viết nhãn chỉ đòi ở
 style none; nội dung và việc không lộ đáp án thì đòi ở mọi style. So chữ không phân biệt hoa thường.
 log[<phạm vi>] has: dòng phải có trong log. themes: all dựng thêm bản giáo viên với từng theme mà gói khai;
@@ -44,12 +44,12 @@ def styles(library=check.LIBRARY):
 
 def directives(text):
     """Đọc chỉ dẫn trong chú thích đầu văn bản."""
-    found = {"modes": ["student"], "engines": None, "themes": False, "has": [], "lacks": [], "log": [], "logs": []}
+    found = {"modes": ["student"], "themes": False, "has": [], "lacks": [], "log": [], "logs": []}
     for line in text.splitlines():
         if not line.startswith("%"):
             break
-        if m := re.match(r"% (modes|engines): (.+)", line):
-            found[m[1]] = m[2].split()
+        if m := re.match(r"% modes: (.+)", line):
+            found["modes"] = m[1].split()
         elif m := re.match(r"% text\[([\w:-]+)\] (has|lacks): (.+)", line):
             found[m[2]].append((m[1], [x.strip() for x in m[3].split(" | ")]))
         elif line == "% themes: all":
@@ -135,14 +135,14 @@ def prepare(root, manifest, work, compute):
     return work
 
 
-def run_one(work, manifest, style, name, mode, engine, theme, out):
+def run_one(work, manifest, style, name, mode, theme, out):
     """Một lần dựng: trả (nhãn, danh sách lỗi, chữ ký)."""
     source = (FOLDER / f"{name}.tex").read_text(encoding="utf-8")
-    stem = f"{name}-{mode}" + ("" if engine == manifest["engine"]["default"] else f"-{engine}") + (f"-{theme}" if theme else "")
+    stem = f"{name}-{mode}" + (f"-{theme}" if theme else "")
     (work / f"{stem}.tex").write_text(with_options(source, style, mode, theme), encoding="utf-8")
     dest = out / style
     dest.mkdir(parents=True, exist_ok=True)
-    result, pdf = build.compile_doc(work, manifest, {"doc": f"{stem}.tex", "theme": "", "engine": engine, "stem": stem}, dest)
+    result, pdf = build.compile_doc(work, manifest, {"doc": f"{stem}.tex", "theme": "", "stem": stem}, dest)
     label = f"{style}/{stem}"
     if pdf is None:
         return label, [result["error"]], None
@@ -198,12 +198,12 @@ def paper_size(value):
 
 def run_option(work, manifest, table, option):
     """Nạp gói gốc với một tùy chọn chung: phải nhận đúng như gói khai, và khổ giấy phải đúng số đo."""
-    name, engine = manifest["name"], manifest["engine"]["default"]
+    name = manifest["name"]
     stem = "opt-" + option.replace("=", "-")
     head = (f"\\documentclass[{option}]{{{name}}}" if manifest["kind"] == "class"
             else f"\\documentclass{{{manifest['base']}}}\\usepackage[{option}]{{{name}}}")
     (work / f"{stem}.tex").write_text(head + "\n\\begin{document}x\\end{document}\n", encoding="utf-8")
-    done = subprocess.run([engine, "-interaction=nonstopmode", "-halt-on-error", f"{stem}.tex"], cwd=work,
+    done = subprocess.run(["lualatex", "-interaction=nonstopmode", "-halt-on-error", f"{stem}.tex"], cwd=work,
                           env=build.tex_env(work, f"{stem}.tex"), capture_output=True, timeout=120)
     path = work / f"{stem}.log"
     log = unwrap(path.read_text(encoding="utf-8", errors="replace")) if path.is_file() else ""
@@ -225,6 +225,23 @@ def run_option(work, manifest, table, option):
         if any(abs(a - b) > 1 for a, b in zip(size, paper)):
             found.append(f"paper={value} ra khổ {size[0]:.0f} x {size[1]:.0f} pt")
     return label, found
+
+
+def run_refusal(work, manifest, engine):
+    """Dùng nhầm máy biên dịch thì phải dừng bằng đúng một thông báo của tsengine, không phải bằng lỗi khác."""
+    folder = work / f"refuse-{engine}"
+    folder.mkdir()
+    head = (f"\\documentclass{{{manifest['name']}}}" if manifest.get("kind") == "class"
+            else f"\\documentclass{{{manifest['base']}}}\\usepackage{{{manifest['name']}}}" if manifest else "\\documentclass{tsbook}")
+    (folder / "x.tex").write_text(head + "\n\\begin{document}x\\end{document}\n", encoding="utf-8")
+    env = build.tex_env(work, "x.tex")
+    env["TEXINPUTS"] = f".:{work}/src//:"
+    subprocess.run([engine, "-interaction=nonstopmode", "x.tex"], cwd=folder, env=env, capture_output=True, timeout=120)
+    path = folder / "x.log"
+    log = unwrap(path.read_text(encoding="utf-8", errors="replace")) if path.is_file() else ""
+    errors = [x for x in log.splitlines() if x.startswith("!")]
+    fine = "hay bien dich bang lenh lualatex".replace(" ", "") in squash(log) and "tsengine" in "".join(errors[:1])
+    return f"{manifest.get('id', 'none')}/{engine}", [] if fine else [f"máy khác không bị từ chối rõ ràng: {errors[:1] or 'không có lỗi'}"]
 
 
 def from_template(library):
@@ -267,22 +284,22 @@ def command_run(args):
     chosen = dict(list(styles().items())[part - 1::parts])
     if first:
         chosen[SAMPLE] = from_template(temp / "library")
-    probes, contract = [], options.load_contract(check.LIBRARY)
+    refusals, probes, contract = [], [], options.load_contract(check.LIBRARY)
     jobs, natives, core, compute = [], [], None, compute_library(temp / "tc-compute")
     for style, root in chosen.items():
-        manifest = check.load_manifest(root) if root else {"engine": {"default": "lualatex"}}
+        manifest = check.load_manifest(root) if root else {}
         work = prepare(root, manifest, temp / style, compute)
         core = core or work
+        refusals += [(work, manifest, engine) for engine in ("pdflatex", "xelatex")]
         if root:
             table = options.declared(root, manifest)
             probes += [(work, manifest, table, x) for x in options.probes(contract, table)]
         natives += [(work, manifest, x, out / style) for x in build.tasks_of(manifest)] if style == SAMPLE else []
         for path in sorted(FOLDER.glob("*.tex")):
             rules = directives(path.read_text(encoding="utf-8"))
-            engines = rules["engines"] if root is None and rules["engines"] else [manifest["engine"]["default"]]
-            jobs += [(work, manifest, style, path.stem, mode, engine, "", out) for mode in rules["modes"] for engine in engines]
+            jobs += [(work, manifest, style, path.stem, mode, "", out) for mode in rules["modes"]]
             if rules["themes"]:
-                jobs += [(work, manifest, style, path.stem, "teacher", engines[0], theme, out)
+                jobs += [(work, manifest, style, path.stem, "teacher", theme, out)
                          for theme in manifest.get("theme", {}).get("names", [])[1:]]
     bad, count = {}, 0
     with ThreadPoolExecutor(build.JOBS) as pool:
@@ -290,9 +307,10 @@ def command_run(args):
             count += 1
             for text in problems:
                 bad.setdefault(text, []).append(label)
-        for label, problems in pool.map(lambda job: run_option(*job), probes):
-            for text in problems:
-                bad.setdefault(text, []).append(label)
+        for test, cases in ((run_option, probes), (run_refusal, refusals)):
+            for label, problems in pool.map(lambda job: test(*job), cases):
+                for text in problems:
+                    bad.setdefault(text, []).append(label)
         for job, problems in zip(natives, pool.map(lambda job: run_showcase(*job), natives)):
             for text in problems:
                 bad.setdefault(text, []).append(f"{SAMPLE}/{job[2]['stem']}")
@@ -303,7 +321,7 @@ def command_run(args):
     lines = [f"LỖI {what} · {len(w)}: {', '.join(w)}" for what, w in bad.items()][:check.MAX_LINES]
     if first:
         lines.append(load_time(core))
-    lines.append(f"Lõi {args.shard}: {', '.join(chosen)} · {count} lượt dựng · {len(probes)} lần thử tùy chọn"
+    lines.append(f"Lõi {args.shard}: {', '.join(chosen)} · {count} lượt dựng · {len(probes)} lần thử tùy chọn · {len(refusals)} lần thử máy khác"
                  + (f" · {len(messages)} văn bản thử thông báo" if first else "") + f" · {len(bad)} loại lỗi")
     print("\n".join(lines))
     (out / "conform.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")

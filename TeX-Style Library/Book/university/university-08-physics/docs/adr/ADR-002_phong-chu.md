@@ -1,5 +1,7 @@
 # ADR-002 — Phông chữ và engine
 
+> Phần nói về pdfLaTeX và XeLaTeX hết hiệu lực từ 30/12/2026: mọi gói style chỉ dùng LuaLaTeX, xem [chuẩn gói style](../../../../../../docs/standards/style.md).
+
 - **Trạng thái:** ĐÃ DUYỆT
 - **Nguồn duyệt:** Lệnh "Làm Phase 2" (plan-002).
 - **Hình thức:** Duyệt theo gói: chủ dự án ra lệnh thực hiện phase tương ứng, không ký duyệt từng mục.

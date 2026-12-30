@@ -259,7 +259,7 @@ def styles():
 def style_card(style, root, manifest):
     kind = style.split("-")[0]
     return {"id": style, "number": manifest["number"], "group": KIND[kind], "meaning": manifest["meaning"],
-            "engine": manifest["engine"]["default"], "themes": manifest.get("theme", {}).get("names") or ["default"]}
+            "themes": manifest.get("theme", {}).get("names") or ["default"]}
 
 
 CONTRACT = load(STYLE / "contract.toml")

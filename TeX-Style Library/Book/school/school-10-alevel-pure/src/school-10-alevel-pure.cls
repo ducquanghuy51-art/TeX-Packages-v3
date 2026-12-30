@@ -4,18 +4,10 @@
 \NeedsTeXFormat{LaTeX2e}[2022/06/01]
 \ProvidesClass{school-10-alevel-pure}[2026/11/27 v0.1 A Level Pure Mathematics 1]
 
-% --- Kiểm engine (APM-E00) ---------------------------------------------------
-\ifx\directlua\@undefined
-  \ClassError{school-10-alevel-pure}{[APM-E00] LuaLaTeX is required}
-    {Compile with lualatex.}%
-  \expandafter\stop
-\fi
-
 % output=auto: có tràn lề, chưa dùng dấu in; screen: đúng khổ trim; print: có tràn lề và chế độ in
 \RequirePackage{tsoptions}   % bảy tùy chọn chung; giá trị đầu là mặc định
 \BookPackageOptions{mode={student}, output={auto,screen,print}, theme={default},
   locale={en}, paper={auto}, fonts={free,licensed}, draft={false,true}}
-\RequirePackage{iftex}
 % Module trong sty/ và lua/ được tìm qua TEXINPUTS/LUAINPUTS (xem .latexmkrc).
 
 % --- Option (II.3.d) -----------------------------------------------------------

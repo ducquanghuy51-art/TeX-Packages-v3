@@ -72,84 +72,34 @@
 %%    Tang 2  : Sans-Serif dam   (nhan buoc giai, barem, meo giai nhanh)
 %%    Tang 3  : Monospace dam    (diem so 0.25d, ma de, so cau)
 %% ----------------------------------------------------------------------
-\ifsm@unicode
-  \RequirePackage{fontspec}
-  % Uu tien font di kem TeX Live (khong phu thuoc font he dieu hanh);
-  % toan dung cung ho voi chu than de khong lech (unicode-math).
-  \def\sm@mathfont{Latin Modern Math}
-  \IfFontExistsTF{TeX Gyre Termes}%
-    {\setmainfont{TeX Gyre Termes}\def\sm@mathfont{TeX Gyre Termes Math}}%
-    {\IfFontExistsTF{Liberation Serif}%
-      {\setmainfont{Liberation Serif}}%
-      {\setmainfont{Latin Modern Roman}}}
-  \IfFontExistsTF{TeX Gyre Heros}%
-    {\setsansfont{TeX Gyre Heros}}%
-    {\IfFontExistsTF{Liberation Sans}%
-      {\setsansfont{Liberation Sans}}%
-      {\setsansfont{Latin Modern Sans}}}
-  \IfFontExistsTF{DejaVu Sans Mono}%
-    {\setmonofont[Scale=0.86]{DejaVu Sans Mono}}%
-    {\setmonofont{Latin Modern Mono}}
-  \IfFileExists{unicode-math.sty}%
-    {\RequirePackage{unicode-math}%
-     \IfFontExistsTF{\sm@mathfont}{\setmathfont{\sm@mathfont}}{}}%
-    {\PackageWarning{solution-03-thpt}{Khong tim thay unicode-math: cong thuc dung font toan mac dinh}}
-  % Font sans khong co glyph ky hieu trong nhan phim Casio (U+222B, U+21D4):
-  % phim bam dung DejaVu Sans Bold neu co (xem \sm@keysf). Khong dung newunicodechar:
-  % ky tu active xung dot voi unicode-math (\int la chinh ky tu U+222B) gay lap vo han.
-  \IfFontExistsTF{DejaVu Sans}%
-    {\newfontfamily\sm@keyfont{DejaVu Sans}%
-     \gdef\sm@keysf{\sm@keyfont\bfseries}}%
-    {}
-\else
-  \IfFileExists{t5enc.def}%
-    {\def\sm@enc{t5}\RequirePackage[T5]{fontenc}}%
-    {\def\sm@enc{t1}%
-     \PackageWarning{solution-03-thpt}{Khong tim thay ma hoa T5 (goi vntex). Dang dung T1: dau tieng Viet se KHONG hien thi dung}%
-     \RequirePackage[T1]{fontenc}}
-  \RequirePackage[utf8]{inputenc}
-  % Font chu than (Times-like). newtxtext KHONG co t5ntxtlf.fd nen voi T5 se roi ve
-  % T5/cmr (chu Computer Modern ben canh toan Times). Chon theo thu tu:
-  %   1. newtxtext        neu co .fd cho ma hoa hien hanh (vi du T1)
-  %   2. TeX Gyre Termes  (t5qtm.fd)
-  %   3. Nimbus Roman Vn  (t5ptm.fd)
-  %   4. Latin Modern
-  \edef\sm@fdntx{\sm@enc ntxtlf.fd}%
-  \edef\sm@fdqtm{\sm@enc qtm.fd}%
-  \edef\sm@fdptm{\sm@enc ptm.fd}%
-  \def\sm@timesmath{0}%
-  \IfFileExists{newtxtext.sty}%
-    {\IfFileExists{\sm@fdntx}{\RequirePackage{newtxtext}\def\sm@timesmath{1}}{}}{}%
-  \ifnum\sm@timesmath=0
-    \IfFileExists{tgtermes.sty}%
-      {\IfFileExists{\sm@fdqtm}%
-        {\RequirePackage{tgtermes}\def\sm@timesmath{1}}{}}{}%
-  \fi
-  \ifnum\sm@timesmath=0
-    \IfFileExists{\sm@fdptm}%
-      {\renewcommand{\rmdefault}{ptm}\def\sm@timesmath{1}}{}%
-  \fi
-  \ifnum\sm@timesmath=1
-    \IfFileExists{newtxmath.sty}%
-      {\RequirePackage{newtxmath}}%
-      {\PackageWarning{solution-03-thpt}{Khong tim thay newtxmath: cong thuc dung font toan mac dinh}}%
-  \else
-    \PackageWarning{solution-03-thpt}{Khong co font Times cho ma hoa \sm@enc: dung Latin Modern}%
-    \IfFileExists{lmodern.sty}{\RequirePackage{lmodern}}{}%
-  \fi
-  % Sans-serif: Helvetica clone neu co fd cho ma hoa hien hanh, neu khong dung LM Sans
-  \edef\sm@fdphv{\sm@enc phv.fd}%
-  \edef\sm@fdlmss{\sm@enc lmss.fd}%
-  \edef\sm@fdpcr{\sm@enc pcr.fd}%
-  \edef\sm@fdlmtt{\sm@enc lmtt.fd}%
-  \IfFileExists{\sm@fdphv}%
-    {\IfFileExists{helvet.sty}{\RequirePackage[scaled=0.92]{helvet}}{}}%
-    {\IfFileExists{\sm@fdlmss}{\renewcommand{\sfdefault}{lmss}}{}}
-  % Monospace
-  \IfFileExists{\sm@fdpcr}%
-    {\renewcommand{\ttdefault}{pcr}}%
-    {\IfFileExists{\sm@fdlmtt}{\renewcommand{\ttdefault}{lmtt}}{}}
-\fi
+\RequirePackage{fontspec}
+% Uu tien font di kem TeX Live (khong phu thuoc font he dieu hanh);
+% toan dung cung ho voi chu than de khong lech (unicode-math).
+\def\sm@mathfont{Latin Modern Math}
+\IfFontExistsTF{TeX Gyre Termes}%
+  {\setmainfont{TeX Gyre Termes}\def\sm@mathfont{TeX Gyre Termes Math}}%
+  {\IfFontExistsTF{Liberation Serif}%
+    {\setmainfont{Liberation Serif}}%
+    {\setmainfont{Latin Modern Roman}}}
+\IfFontExistsTF{TeX Gyre Heros}%
+  {\setsansfont{TeX Gyre Heros}}%
+  {\IfFontExistsTF{Liberation Sans}%
+    {\setsansfont{Liberation Sans}}%
+    {\setsansfont{Latin Modern Sans}}}
+\IfFontExistsTF{DejaVu Sans Mono}%
+  {\setmonofont[Scale=0.86]{DejaVu Sans Mono}}%
+  {\setmonofont{Latin Modern Mono}}
+\IfFileExists{unicode-math.sty}%
+  {\RequirePackage{unicode-math}%
+   \IfFontExistsTF{\sm@mathfont}{\setmathfont{\sm@mathfont}}{}}%
+  {\PackageWarning{solution-03-thpt}{Khong tim thay unicode-math: cong thuc dung font toan mac dinh}}
+% Font sans khong co glyph ky hieu trong nhan phim Casio (U+222B, U+21D4):
+% phim bam dung DejaVu Sans Bold neu co (xem \sm@keysf). Khong dung newunicodechar:
+% ky tu active xung dot voi unicode-math (\int la chinh ky tu U+222B) gay lap vo han.
+\IfFontExistsTF{DejaVu Sans}%
+  {\newfontfamily\sm@keyfont{DejaVu Sans}%
+   \gdef\sm@keysf{\sm@keyfont\bfseries}}%
+  {}
 
 % Lenh font cong khai
 \newcommand{\sm@sffont}{\sffamily\bfseries}
@@ -158,7 +108,7 @@
 \newcommand{\sm@do@mono}[1]{{\sm@monofont #1}}
 % noi bo
 \newcommand{\sm@sf}{\sm@sffont}
-\providecommand{\sm@keysf}{\sm@sffont}   % font nhan phim may tinh (nhanh unicode co the doi)
+\providecommand{\sm@keysf}{\sm@sffont}   % font nhan phim may tinh (DejaVu Sans neu co)
 \newcommand{\sm@sfreg}{\sffamily}
 \newcommand{\sm@mono}{\sm@monofont}
 

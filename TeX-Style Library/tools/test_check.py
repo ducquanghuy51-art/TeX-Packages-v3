@@ -20,9 +20,6 @@ kind = "class"
 base = "book"
 meaning = "Gói thử"
 profiles = ["core"]
-[engine]
-default = "lualatex"
-supports = ["lualatex"]
 [theme]
 color = "static"
 names = []
@@ -172,6 +169,11 @@ class Seeded(LibraryCase):
     def test_engine_mismatch(self):
         (self.root / ".latexmkrc").write_text("$pdf_mode = 1;\n")
         self.assertEqual(self.codes(), {"M3"})
+
+    def test_engine_branch(self):
+        for code, bad in (("\\ifPDFTeX x\\fi", True), ("\\sys_if_engine_xetex:T {x}", True), ("% \\ifXeTeX", False), ("\\directlua{x}", False)):
+            (self.root / "src" / "exam-01-demo.cls").write_text(SOURCE + code + "\n", encoding="utf-8")
+            self.assertEqual("M3" in self.codes(), bad, code)
 
     def test_theme_names(self):
         self.replace("package.toml", 'color = "static"', 'color = "theme"')

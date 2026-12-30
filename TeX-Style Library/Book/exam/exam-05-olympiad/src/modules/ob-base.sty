@@ -5,32 +5,13 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% 1. MÃ HOÁ, TIẾNG VIỆT VÀ FONT CHỮ
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\ifPDFTeX
-  \ifdefstring{\ob@opt@locale}{vi}{%
-    \IfFileExists{t5enc.def}{%
-      \RequirePackage[T1,T5]{fontenc}%
-    }{%
-      \ob@warnnl{not5}{}{}%
-      \RequirePackage[T1]{fontenc}%
-    }%
-  }{\RequirePackage[T1]{fontenc}}%
-  \RequirePackage[utf8]{inputenc}%
-  \ifdefstring{\ob@opt@font}{lm}{\IfFileExists{lmodern.sty}{\RequirePackage{lmodern}}{}}{}%
-  \ifdefstring{\ob@opt@font}{pagella}{%
-    \IfFileExists{tgpagella.sty}{%
-      \RequirePackage{tgpagella}%
-      \IfFileExists{newpxmath.sty}{\RequirePackage{newpxmath}}{}%
-    }{\IfFileExists{lmodern.sty}{\RequirePackage{lmodern}}{}}%
-  }{}%
-\else
-  \RequirePackage{fontspec}%
-  \defaultfontfeatures{Ligatures=TeX}%
-  \ifdefstring{\ob@opt@font}{pagella}{%
-    \IfFontExistsTF{TeX Gyre Heros}{\setsansfont{TeX Gyre Heros}[Scale=MatchLowercase]}{}%
-    \IfFontExistsTF{TeX Gyre Pagella}{\setmainfont{TeX Gyre Pagella}}{%
-      \ob@warnnl{nofont}{TeX Gyre Pagella}{}}%
-  }{}%
-\fi
+\RequirePackage{fontspec}
+\defaultfontfeatures{Ligatures=TeX}
+\ifdefstring{\ob@opt@font}{pagella}{%
+  \IfFontExistsTF{TeX Gyre Heros}{\setsansfont{TeX Gyre Heros}[Scale=MatchLowercase]}{}%
+  \IfFontExistsTF{TeX Gyre Pagella}{\setmainfont{TeX Gyre Pagella}}{%
+    \ob@warnnl{nofont}{TeX Gyre Pagella}{}}%
+}{}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% 2. CÁC GÓI PHỤ THUỘC
@@ -42,14 +23,12 @@
   \ifdefstring{\ob@opt@printmodel}{cmyk}{\selectcolormodel{cmyk}}{\selectcolormodel{gray}}%
 \fi
 \RequirePackage{amsmath,amssymb,mathtools,amsthm}
-\ifPDFTeX\else
-  \ifdefstring{\ob@opt@font}{pagella}{%
-    \IfFontExistsTF{TeX Gyre Pagella Math}{%
-      \RequirePackage{unicode-math}%
-      \setmathfont{TeX Gyre Pagella Math}%
-    }{\ob@warnnl{nofont}{TeX Gyre Pagella Math}{}}%
-  }{}%
-\fi
+\ifdefstring{\ob@opt@font}{pagella}{%
+  \IfFontExistsTF{TeX Gyre Pagella Math}{%
+    \RequirePackage{unicode-math}%
+    \setmathfont{TeX Gyre Pagella Math}%
+  }{\ob@warnnl{nofont}{TeX Gyre Pagella Math}{}}%
+}{}
 \RequirePackage{enumitem}
 \RequirePackage{verbatim}   % cung cấp \verbatim@start, \verbatim@line (ghi nguyên văn)
 \RequirePackage{graphicx}

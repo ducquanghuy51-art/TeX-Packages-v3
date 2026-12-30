@@ -161,7 +161,7 @@ async function stylePage(id, tab = "trang-mau") {
     "lenh-rieng": () => `<div class="body">${s.api}</div>`,
   };
   const now = views[tab] ? tab : "trang-mau";
-  return `<h1>${esc(s.meaning)}</h1><p class="lead"><code>style=${id}</code>, biên dịch bằng ${{ pdflatex: "pdfLaTeX", lualatex: "LuaLaTeX", xelatex: "XeLaTeX" }[s.engine]}. Bảng màu: ${s.themes.map(esc).join(", ")}.</p>
+  return `<h1>${esc(s.meaning)}</h1><p class="lead"><code>style=${id}</code>, biên dịch bằng LuaLaTeX. Bảng màu: ${s.themes.map(esc).join(", ")}.</p>
 <nav class="tabs" aria-label="Nội dung">${tabs.map(([k, label]) => `<a href="${href("kieu-sach", id, k)}"${k === now ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>${views[now]()}`;
 }
 

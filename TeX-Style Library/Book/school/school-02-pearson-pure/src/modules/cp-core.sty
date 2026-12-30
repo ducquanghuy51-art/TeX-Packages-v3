@@ -31,42 +31,24 @@
 
 % ---------------------------------------------------------------------------
 % Font stack (section 1.3).
-% LuaTeX / XeTeX: OpenType text fonts, with a built-in fallback.
-% pdfTeX: Times-like text and math, Helvetica for sans (badges and headings).
+% OpenType text fonts, with a built-in fallback.
 % ---------------------------------------------------------------------------
-\RequirePackage{ifluatex}
-\RequirePackage{ifxetex}
-
-\newcommand{\cp@setupunicodefonts}{%
-  \RequirePackage{fontspec}%
-  \IfFontExistsTF{TeX Gyre Termes}%
-    {\setmainfont{TeX Gyre Termes}}%
-    {\setmainfont{Latin Modern Roman}}%
-  \IfFontExistsTF{TeX Gyre Heros}%
-    {\setsansfont{TeX Gyre Heros}}%
-    {\setsansfont{Latin Modern Sans}}%
-  \RequirePackage{unicode-math}%
-  \IfFontExistsTF{TeX Gyre Termes Math}%
-    {\setmathfont{TeX Gyre Termes Math}}%
-    {\setmathfont{Latin Modern Math}}%
-}
-
-\ifluatex
-  \cp@setupunicodefonts
-\else
-  \ifxetex
-    \cp@setupunicodefonts
-  \else
-    \RequirePackage{newtxtext}
-    \RequirePackage{newtxmath}
-    \RequirePackage[scaled=0.92]{helvet}
-  \fi
-\fi
+\RequirePackage{fontspec}
+\IfFontExistsTF{TeX Gyre Termes}%
+  {\setmainfont{TeX Gyre Termes}}%
+  {\setmainfont{Latin Modern Roman}}
+\IfFontExistsTF{TeX Gyre Heros}%
+  {\setsansfont{TeX Gyre Heros}}%
+  {\setsansfont{Latin Modern Sans}}
+\RequirePackage{unicode-math}
+\IfFontExistsTF{TeX Gyre Termes Math}%
+  {\setmathfont{TeX Gyre Termes Math}}%
+  {\setmathfont{Latin Modern Math}}
 
 % Text roles select family/weight only. Existing component sizes and leading
 % are configured independently below. Explicit rmfamily
 % remains available for documents that need Termes text. Mathematical glyphs
-% continue to come from Termes Math (or the existing engine fallback).
+% continue to come from Termes Math (or the Latin Modern fallback).
 \renewcommand{\familydefault}{\sfdefault}
 \newcommand{\cp@bodyfont}{\sffamily}
 \newcommand{\cp@headingfont}{\sffamily\bfseries}

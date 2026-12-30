@@ -9,12 +9,6 @@
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
 \ProvidesClass{school-12-igcse-math}[2026-11-27 v0.1 IGCSE mathematics coursebook (M1)]
 
-\RequirePackage{iftex}
-\ifluatex\else
-  \ClassError{school-12-igcse-math}{LuaLaTeX is required}
-    {Compile this document with lualatex.}%
-  \expandafter\stop
-\fi
 \RequirePackage{etoolbox}
 \RequirePackage{tsoptions}   % bảy tùy chọn chung; giá trị đầu là mặc định
 \BookPackageOptions{mode={student}, output={print,screen}, theme={default},

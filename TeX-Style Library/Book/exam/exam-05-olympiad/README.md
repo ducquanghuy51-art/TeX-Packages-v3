@@ -12,7 +12,7 @@ Viết bằng lệnh chung `Book*`, đổi được sang gói khác bằng một
 
 Thêm thành phần chỉ gói này có (khẳng định, mốc điểm và thang điểm, ghi chú sau câu, hình cạnh đề, bảng thống kê, bảng tra cứu chuyên đề, ký hiệu toán) thẳng vào giữa văn bản, như trong bản mẫu.
 
-Biên dịch bằng LuaLaTeX (cũng khai hỗ trợ pdfLaTeX), ít nhất hai lượt: `latexmk examples/showcase.tex`. PDF ra ở `build/`.
+Biên dịch bằng LuaLaTeX, ít nhất hai lượt: `latexmk examples/showcase.tex`. PDF ra ở `build/`.
 
 Tùy chọn chung gói này nhận khi nạp:
 

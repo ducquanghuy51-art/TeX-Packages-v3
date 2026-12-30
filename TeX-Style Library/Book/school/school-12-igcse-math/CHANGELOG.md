@@ -3,6 +3,7 @@
 Tất cả các thay đổi đáng chú ý của dự án được ghi nhận tại đây.
 
 ## [Unreleased]
+- Chỉ biên dịch bằng `lualatex`; máy khác dừng ngay với một dòng báo lỗi của `tsengine`. Chép gói sang máy khác thì chép kèm `core/modules/tsengine.sty` và `tsoptions.sty`.
 - Khung ở lề đặt ngay trước chỗ sang trang nay in ở trang đó, không trôi sang trang sau.
 - Nạp `amsmath` và `amssymb`, nên `\dfrac`, `\mathbb` dùng được như ở các style khác; `align`, `gather` giữ nhịp dòng thường.
 - Người viết chỉ dùng `Book*` và thành phần riêng của gói. Lệnh trùng `Book*` hoặc chỉ phục vụ dàn trang thành nội bộ (`\igc@…`); danh sách công khai còn lại ở `docs/api-reference.md`.

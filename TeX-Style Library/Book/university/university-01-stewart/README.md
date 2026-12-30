@@ -12,7 +12,7 @@ Viết bằng lệnh chung `Book*`, đổi được sang gói khác bằng một
 
 Thêm thành phần chỉ gói này có (bảng biến thiên, lời giải có giải thích, hộp phương pháp, mô hình hóa, dự án, sơ đồ tổng kết) thẳng vào giữa văn bản, như trong bản mẫu.
 
-Biên dịch bằng pdfLaTeX, ít nhất hai lượt: `latexmk examples/showcase.tex`. PDF ra ở `build/`.
+Biên dịch bằng LuaLaTeX, ít nhất hai lượt: `latexmk examples/showcase.tex`. PDF ra ở `build/`.
 
 Tùy chọn chung gói này nhận khi nạp:
 

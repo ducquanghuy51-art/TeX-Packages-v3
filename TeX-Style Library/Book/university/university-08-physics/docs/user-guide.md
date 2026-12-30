@@ -28,7 +28,7 @@ Giáo trình vật lý đại học: cột chữ 65,5% kèm cột lề ngoài 31
 \end{document}
 ```
 
-Chạy `latexmk <tệp>.tex` từ thư mục gói; cần ít nhất hai lượt. Dùng LuaLaTeX hoặc XeLaTeX.
+Chạy `latexmk <tệp>.tex` từ thư mục gói; cần ít nhất hai lượt. Chỉ dùng LuaLaTeX.
 
 ## Mở chương
 

@@ -27,7 +27,7 @@ Sách lời giải đề thi THPT khổ A4: câu hỏi có nhãn, sao mức đ�
 \end{document}
 ```
 
-Chạy `latexmk <tệp>.tex` từ thư mục gói; cần ít nhất hai lượt. Nên dùng LuaLaTeX; pdfLaTeX cũng chạy.
+Chạy `latexmk <tệp>.tex` từ thư mục gói; cần ít nhất hai lượt. Chỉ dùng LuaLaTeX.
 
 ## Trình tự một lời giải
 

@@ -63,7 +63,7 @@ jobs:
           package-file: TeX-Style Library/tools/texlive.txt
 
   # Tầng T1/T2: dựng tài liệu chuẩn, so ảnh từng trang. Gói không đổi thì dùng lại kết quả xanh.
-  # Thẻ trong lời commit: [engines] thử mọi engine đã khai, [fresh] bỏ kết quả nhớ, [bench] đo tốc độ.
+  # Thẻ trong lời commit: [fresh] bỏ kết quả nhớ, [bench] đo tốc độ.
   build:
     needs: texlive
     runs-on: ubuntu-latest
@@ -88,7 +88,7 @@ jobs:
           path: ${{ runner.temp }}/results
           key: ts-results-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: ts-results-${{ matrix.shard }}-
-      - name: Cho XeTeX thấy phông của TeX Live theo tên
+      - name: Tìm được phông của TeX Live theo tên
         run: |
           mkdir -p ~/.config/fontconfig
           cp "$(kpsewhich -var-value TEXMFSYSVAR)/fonts/conf/texlive-fontconfig.conf" ~/.config/fontconfig/fonts.conf
@@ -97,7 +97,7 @@ jobs:
         run: |
           flags=()
           [ "$GITHUB_EVENT_NAME" = schedule ] && flags+=(--fresh)
-          case "$MESSAGE" in *"[engines]"*) flags+=(--engines --fresh);; *"[fresh]"*) flags+=(--fresh);; esac
+          case "$MESSAGE" in *"[fresh]"*) flags+=(--fresh);; esac
           if [ "$GITHUB_JOB" = bench ]; then
             python "$LIBRARY/tools/build.py" bench --out "$RUNNER_TEMP/out" --shard "${{ matrix.shard }}/5"
           else

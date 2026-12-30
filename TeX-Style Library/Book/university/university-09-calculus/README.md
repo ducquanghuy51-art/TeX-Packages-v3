@@ -12,7 +12,7 @@ Viết bằng lệnh chung `Book*`, đổi được sang gói khác bằng một
 
 Thêm thành phần chỉ gói này có (kiểm tra nhanh, khung khái niệm, trang liên hệ, tiểu sử, đồ thị có lưới…) thẳng vào giữa văn bản, như trong bản mẫu.
 
-Biên dịch bằng LuaLaTeX (cũng khai hỗ trợ XeLaTeX), ít nhất hai lượt: `latexmk examples/showcase.tex`. PDF ra ở `build/`.
+Biên dịch bằng LuaLaTeX, ít nhất hai lượt: `latexmk examples/showcase.tex`. PDF ra ở `build/`.
 
 Tùy chọn chung gói này nhận khi nạp:
 

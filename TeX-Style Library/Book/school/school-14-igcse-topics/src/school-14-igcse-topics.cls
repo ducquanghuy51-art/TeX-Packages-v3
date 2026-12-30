@@ -1,20 +1,15 @@
-%% school-14-igcse-topics.cls -- entry point: options, engine check, load order.
+%% school-14-igcse-topics.cls -- entry point: options, load order.
 %% No measurements and no colours live here (Token Contract, blueprint II.3).
 %% The "10pt" passed to book is a class-option name, not a measurement.
 \NeedsTeXFormat{LaTeX2e}[2023-06-01]
 \ProvidesExplClass{school-14-igcse-topics}{2026-11-28}{1.0}{IGCSE-style mathematics textbook class}
 
-\msg_new:nnn { school-14-igcse-topics } { need-luatex }
-  { This~class~needs~LuaLaTeX~(ADR-03).~Compile~with~lualatex. }
 \msg_new:nnn { school-14-igcse-topics } { no-oneside }
   { Option~'oneside'~is~not~supported:~mirrored~margins~are~mandatory~(GEO-02). }
 \msg_new:nnn { school-14-igcse-topics } { unknown-option }
   { Unknown~class~option~'#1'. }
 \msg_new:nnn { school-14-igcse-topics } { unknown-query }
   { Unknown~option~name~'#1'~in~\token_to_str:N \igm@option . }
-
-%% Engine check first: nothing below is meant to run on another engine.
-\sys_if_engine_luatex:F { \msg_fatal:nn { school-14-igcse-topics } { need-luatex } }
 
 %% ---------------------------------------------------------------- options
 \RequirePackage{tsoptions}   %% bảy tùy chọn chung; giá trị đầu là mặc định

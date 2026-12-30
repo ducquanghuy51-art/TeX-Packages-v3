@@ -23,7 +23,7 @@ Sổ ghi chép Cornell: cột gợi nhớ bên trái, cột ghi chép bên phả
 \end{document}
 ```
 
-Chạy `latexmk <tệp>.tex` từ thư mục gói; cần ít nhất hai lượt để cột gợi nhớ và các bảng tra cứu đúng chỗ. Nên dùng LuaLaTeX; pdfLaTeX cũng chạy.
+Chạy `latexmk <tệp>.tex` từ thư mục gói; cần ít nhất hai lượt để cột gợi nhớ và các bảng tra cứu đúng chỗ. Chỉ dùng LuaLaTeX.
 
 ## Bản học sinh, bản giáo viên
 

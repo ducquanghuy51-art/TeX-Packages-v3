@@ -1,5 +1,5 @@
 # Cấu hình latexmk chuẩn cho dự án LaTeX Book Styles
-$pdf_mode = 1; # 4 = lualatex, 5 = xelatex, 1 = pdflatex
+$pdf_mode = 4;   # LuaLaTeX, máy biên dịch duy nhất của gói style
 $out_dir = 'build';
 $aux_dir = 'build';
 $recorder = 1;

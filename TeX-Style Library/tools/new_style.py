@@ -70,7 +70,7 @@ def create(library, kind, slug, prefix, meaning, number=0, day=None):
     (root / "docs" / "api-map.json").write_text(apimap.render(root), encoding="utf-8")
     readme = library / "README.md"
     if readme.is_file():
-        row = f"| [`{ident}`]({root.relative_to(library).as_posix()}/) | `{prefix}` | {meaning} | LuaLaTeX | `blue`, `green` |\n"
+        row = f"| [`{ident}`]({root.relative_to(library).as_posix()}/) | `{prefix}` | {meaning} | `blue`, `green` |\n"
         readme.write_text(readme.read_text(encoding="utf-8").replace(TABLE_END, row + TABLE_END), encoding="utf-8")
     return root
 

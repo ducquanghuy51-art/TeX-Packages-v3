@@ -29,7 +29,7 @@ Tuyển tập đề thi Olympic: đề có khung đầu, câu có thẻ và sao 
 \end{document}
 ```
 
-Chạy `latexmk <tệp>.tex` từ thư mục gói; cần ít nhất hai lượt. Nên dùng LuaLaTeX; pdfLaTeX cũng chạy.
+Chạy `latexmk <tệp>.tex` từ thư mục gói; cần ít nhất hai lượt. Chỉ dùng LuaLaTeX.
 
 ## Đề và lời giải tách rời
 

@@ -1,13 +1,9 @@
 %% university-09-calculus.cls -- Calculus: Early Transcendentals 10e (reproduction class)
-%% Milestone M1: class frame, options, tokens, fonts.  Engine: LuaLaTeX (XeLaTeX compatible).
+%% Milestone M1: class frame, options, tokens, fonts.
 \NeedsTeXFormat{LaTeX2e}[2022-11-01]
 \ProvidesClass{university-09-calculus}[2026/11/26 v0.1.0 calcet class (M1)]
 
 \RequirePackage{etoolbox}
-\RequirePackage{iftex}
-\ifLuaTeX\else\ifXeTeX\else
-  \ClassError{university-09-calculus}{LuaLaTeX or XeLaTeX is required}{Compile with lualatex (preferred) or xelatex.}
-\fi\fi
 
 \RequirePackage{tsoptions}   % bảy tùy chọn chung; giá trị đầu là mặc định
 \BookPackageOptions{mode={teacher,student}, output={print,screen}, theme={default},

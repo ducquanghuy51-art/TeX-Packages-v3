@@ -38,11 +38,11 @@ SRC_DIRS = {"modules", "def", "lua", "assets"}
 TEST_DIRS = {"cases", "fixtures", "expected"}
 AUX = {".aux", ".log", ".out", ".fls", ".fdb_latexmk", ".xdv", ".toc", ".idx", ".ind", ".ilg",
        ".stdout", ".pubanchors", ".vndata", ".vnsol", ".sig"}
-PDF_MODE = {"pdflatex": "1", "lualatex": "4", "xelatex": "5"}
+PDF_MODE = "4"   # latexmk: LuaLaTeX, máy biên dịch duy nhất của gói style
 PROFILES = {"core", "exam", "notebook"}
 COLORS = {"static", "theme", "chapter"}
 FIELDS = {"id": str, "number": int, "created": date, "prefix": str, "name": str, "kind": str, "entry": str, "base": str,
-          "meaning": str, "profiles": list, "engine": dict, "theme": dict, "baseline": dict}
+          "meaning": str, "profiles": list, "theme": dict, "baseline": dict}
 OPTIONAL_FIELDS = {"fonts"}  # phông thay thế dùng khi kiểm
 MAX_LINES = 40
 PREFIX = re.compile(r"[a-z]{2,6}")
@@ -171,7 +171,7 @@ def check_manifest(report, root, manifest):
         report.add("M1", who, "profiles phải có core và chỉ gồm core, exam, notebook")
     check_entry(report, root, manifest)
     check_prefix(report, root, manifest["prefix"])
-    check_engine(report, root, manifest)
+    check_engine(report, root)
     check_baseline(report, root, manifest)
     theme = manifest["theme"]
     if set(theme) != {"color", "names"} or theme["color"] not in COLORS:
@@ -230,16 +230,19 @@ def check_prefix(report, root, prefix):
             report.add("P2", who, f"tên công khai không có trong docs/api-reference.md: {name}")
 
 
-def check_engine(report, root, manifest):
-    who, engine = key_of(root), manifest["engine"]
-    default, supports = engine.get("default"), engine.get("supports")
-    if not isinstance(supports, list) or default not in supports or set(supports) - set(PDF_MODE):
-        report.add("M3", who, "[engine] cần default nằm trong supports; giá trị: pdflatex, lualatex, xelatex")
-        return
-    rc = root / ".latexmkrc"
+OTHER_ENGINE = re.compile(r"\\(?:if(?:pdf|xe|lua|tu)(?:la)?tex|sys_if_engine\w*|Require(?:pdf|xe|lua|tu)tex|XeTeX\w+)|\{(?:iftex|ifxetex|ifluatex|ifpdf|inputenc)\}", re.I)
+
+
+def check_engine(report, root):
+    """Chỉ LuaLaTeX: .latexmkrc chọn đúng máy và src/ không rẽ nhánh theo máy; chốt chặn nằm ở core/modules/tsengine.sty."""
+    who, rc = key_of(root), root / ".latexmkrc"
     mode = re.search(r"^\s*\$pdf_mode\s*=\s*(\d)", rc.read_text(encoding="utf-8"), re.M) if rc.is_file() else None
-    if not mode or mode.group(1) != PDF_MODE[default]:
-        report.add("M3", who, f"$pdf_mode trong .latexmkrc không khớp engine mặc định {default}")
+    if not mode or mode.group(1) != PDF_MODE:
+        report.add("M3", who, ".latexmkrc phải có $pdf_mode = 4 (LuaLaTeX)")
+    for path in sorted(p for p in (root / "src").rglob("*") if p.suffix in (".sty", ".cls", ".tex", ".def")):
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if found := OTHER_ENGINE.search(re.sub(r"(?<!\\)%.*", "", line)):
+                report.add("M3", who, f"rẽ nhánh theo máy biên dịch: {path.name}:{number} {found[0]}")
 
 
 def check_baseline(report, root, manifest):
@@ -344,7 +347,7 @@ def main(argv):
     if command == "list":
         for root in discover():
             m = load_manifest(root) or {}
-            print(f"{key_of(root)}  {m.get('id', '?'):20} {m.get('entry', '?'):36} {m.get('engine', {}).get('default', '?')}")
+            print(f"{key_of(root)}  {m.get('id', '?'):20} {m.get('entry', '?'):36}")
         return 0
     print(__doc__)
     return 2

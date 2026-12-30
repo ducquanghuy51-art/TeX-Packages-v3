@@ -2,9 +2,6 @@
 \NeedsTeXFormat{LaTeX2e}[2022/06/01]
 \ProvidesClass{school-13-secondary-math}[2026/11/29 v0.1 mcs textbook class]
 
-\RequirePackage{iftex}
-\RequireLuaTeX % ADR-001
-
 \RequirePackage{tsoptions}   % bảy tùy chọn chung; giá trị đầu là mặc định
 \BookPackageOptions{mode={student}, output={screen}, theme={default},
   locale={en}, paper={210x275,195x255}, fonts={free}, draft={false}}

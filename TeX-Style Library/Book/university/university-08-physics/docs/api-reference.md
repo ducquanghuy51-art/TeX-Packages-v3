@@ -13,7 +13,6 @@ Gói có một bảng màu và một khổ sách, nên các tùy chọn chung `t
 | `nobodydefaults` | giữ phông, cỡ và màu chữ thân của lớp tài liệu |
 | `nopagestyle` | giữ kiểu đầu trang, chân trang của lớp tài liệu |
 | `nomathsizes` | không khai cỡ chỉ số cho nhãn hình 8,5pt |
-| `allowpdftex` | cho chạy bằng pdfLaTeX với phông thay thế; chỉ dùng cho văn bản không dấu |
 
 ## Lời giải và ký hiệu
 

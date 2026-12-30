@@ -14,7 +14,7 @@ Các gói style sách LaTeX dùng chung một bộ lệnh `Book*`. Viết văn b
 \end{document}
 ```
 
-Đổi `style=university-01-stewart` thành tên khác trong bảng là đổi kiểu sách. Cần LaTeX thấy `core/` và `src/` của gói đang dùng; `.latexmkrc` trong mỗi gói đã khai sẵn.
+Mọi gói style biên dịch bằng `lualatex`; máy khác thì dừng ngay với một dòng báo lỗi. Đổi `style=university-01-stewart` thành tên khác trong bảng là đổi kiểu sách. Cần LaTeX thấy `core/` và `src/` của gói đang dùng; `.latexmkrc` trong mỗi gói đã khai sẵn.
 
 ## Các gói
 
@@ -26,22 +26,22 @@ Tên style có dạng `<loại>-<số>-<đặc điểm>`, trùng tên thư mục
 
 Tên style cũng là tên gói LaTeX: dùng thẳng bằng `\documentclass{<style>}` (gói dạng lớp) hoặc `\usepackage{<style>}`. Mọi tệp mô-đun, lệnh, môi trường, bộ đếm, màu của gói bắt đầu bằng **tiền tố**; sau tiền tố lệnh viết chữ thường. `check.py fast` kiểm quy tắc này.
 
-| Style | Tiền tố | Loại sách | Engine | Theme (đầu là mặc định) |
-| :--- | :--- | :--- | :--- | :--- |
-| [`university-01-stewart`](Book/university/university-01-stewart/) | `st` | Giáo trình STEM kiểu Stewart, tiếng Việt | pdfLaTeX | `stewart`, `cambridge`, `oxford`, `monochrome` |
-| [`school-02-pearson-pure`](Book/school/school-02-pearson-pure/) | `cp` | Giáo khoa A Level kiểu Pearson Core Pure | LuaLaTeX | một bảng màu |
-| [`solution-03-thpt`](Book/solution/solution-03-thpt/) | `sm` | Sách lời giải đề thi THPT | LuaLaTeX | `aops`, `zkai`, `cambridge`, `monochrome` |
-| [`exam-04-thpt`](Book/exam/exam-04-thpt/) | `vnthpt` | Sách luyện thi THPT | LuaLaTeX | `ocean`, `crimson`, `forest`, `monochrome` |
-| [`exam-05-olympiad`](Book/exam/exam-05-olympiad/) | `ob` | Tuyển tập đề thi Olympic | LuaLaTeX | `navy`, `crimson`, `emerald`, `monochrome` |
-| [`topic-06-olympiad`](Book/topic/topic-06-olympiad/) | `ol` | Chuyên đề Olympic | LuaLaTeX | `egmo`, `springer`, `aops`, `classicbw` |
-| [`notebook-07-cornell`](Book/notebook/notebook-07-cornell/) | `cn` | Sổ ghi chép Cornell | LuaLaTeX | `obsidian`, `classicbw` |
-| [`university-08-physics`](Book/university/university-08-physics/) | `pt` | Giáo trình Vật lý đại học | LuaLaTeX | một bảng màu |
-| [`university-09-calculus`](Book/university/university-09-calculus/) | `calcet` | Giáo trình Giải tích | LuaLaTeX | một bảng màu |
-| [`school-10-alevel-pure`](Book/school/school-10-alevel-pure/) | `apm` | Giáo khoa A Level Pure Mathematics 1 | LuaLaTeX | một bảng màu |
-| [`school-11-ib-physics`](Book/school/school-11-ib-physics/) | `ib` | Giáo khoa Vật lý IB Diploma | LuaLaTeX | một bảng màu |
-| [`school-12-igcse-math`](Book/school/school-12-igcse-math/) | `igc` | Giáo khoa Toán Cambridge IGCSE | LuaLaTeX | một bảng màu |
-| [`school-13-secondary-math`](Book/school/school-13-secondary-math/) | `mcs` | Giáo khoa Toán Cambridge Secondary | LuaLaTeX | một bảng màu |
-| [`school-14-igcse-topics`](Book/school/school-14-igcse-topics/) | `igm` | Giáo khoa Toán IGCSE theo chủ đề | LuaLaTeX | một bảng màu |
+| Style | Tiền tố | Loại sách | Theme (đầu là mặc định) |
+| :--- | :--- | :--- | :--- |
+| [`university-01-stewart`](Book/university/university-01-stewart/) | `st` | Giáo trình STEM kiểu Stewart, tiếng Việt | `stewart`, `cambridge`, `oxford`, `monochrome` |
+| [`school-02-pearson-pure`](Book/school/school-02-pearson-pure/) | `cp` | Giáo khoa A Level kiểu Pearson Core Pure | một bảng màu |
+| [`solution-03-thpt`](Book/solution/solution-03-thpt/) | `sm` | Sách lời giải đề thi THPT | `aops`, `zkai`, `cambridge`, `monochrome` |
+| [`exam-04-thpt`](Book/exam/exam-04-thpt/) | `vnthpt` | Sách luyện thi THPT | `ocean`, `crimson`, `forest`, `monochrome` |
+| [`exam-05-olympiad`](Book/exam/exam-05-olympiad/) | `ob` | Tuyển tập đề thi Olympic | `navy`, `crimson`, `emerald`, `monochrome` |
+| [`topic-06-olympiad`](Book/topic/topic-06-olympiad/) | `ol` | Chuyên đề Olympic | `egmo`, `springer`, `aops`, `classicbw` |
+| [`notebook-07-cornell`](Book/notebook/notebook-07-cornell/) | `cn` | Sổ ghi chép Cornell | `obsidian`, `classicbw` |
+| [`university-08-physics`](Book/university/university-08-physics/) | `pt` | Giáo trình Vật lý đại học | một bảng màu |
+| [`university-09-calculus`](Book/university/university-09-calculus/) | `calcet` | Giáo trình Giải tích | một bảng màu |
+| [`school-10-alevel-pure`](Book/school/school-10-alevel-pure/) | `apm` | Giáo khoa A Level Pure Mathematics 1 | một bảng màu |
+| [`school-11-ib-physics`](Book/school/school-11-ib-physics/) | `ib` | Giáo khoa Vật lý IB Diploma | một bảng màu |
+| [`school-12-igcse-math`](Book/school/school-12-igcse-math/) | `igc` | Giáo khoa Toán Cambridge IGCSE | một bảng màu |
+| [`school-13-secondary-math`](Book/school/school-13-secondary-math/) | `mcs` | Giáo khoa Toán Cambridge Secondary | một bảng màu |
+| [`school-14-igcse-topics`](Book/school/school-14-igcse-topics/) | `igm` | Giáo khoa Toán IGCSE theo chủ đề | một bảng màu |
 <!-- hết bảng gói -->
 
 ## Tra cứu

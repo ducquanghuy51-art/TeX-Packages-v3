@@ -25,6 +25,8 @@ BUOC = [
     ("fasttrig", "xong, đã duyệt và gộp vào main"),
     ("Hướng dẫn dùng (HUONG-DAN-AI)", "đã viết lại cho 10 gói: mỗi cách khai một dòng mẫu; mọi dòng chạy được"),
     ("Print in từ bằng tiếng Việt", "bảng từ đã duyệt, đã viết mã cho 10 gói; đã duyệt và gộp vào main"),
+    ("Gói style chỉ dùng LuaLaTeX", "đã bỏ nhánh máy khác ở 14 gói; đang kiểm trên CI, Stewart chờ duyệt ảnh"),
+    ("Tài liệu chuẩn thiết kế (docs/standards)", "đang viết"),
 ]
 
 

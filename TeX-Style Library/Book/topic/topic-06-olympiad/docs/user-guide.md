@@ -23,7 +23,7 @@ Chuyên đề bồi dưỡng học sinh giỏi: mỗi chương là một chuyên
 \end{document}
 ```
 
-Chạy `latexmk <tệp>.tex` từ thư mục gói; cần ít nhất hai lượt. Nên dùng LuaLaTeX; pdfLaTeX cũng chạy.
+Chạy `latexmk <tệp>.tex` từ thư mục gói; cần ít nhất hai lượt. Chỉ dùng LuaLaTeX.
 
 ## Chứng minh nhiều bước
 

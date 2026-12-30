@@ -32,7 +32,7 @@ PIXELS = 12     # số điểm khác tối đa còn coi là giống
 TIMEOUT = 420
 JOBS = 4
 CORE = check.LIBRARY / "core"
-OPTIONS_STY = CORE / "modules" / "tsoptions.sty"
+SHARED = [CORE / "modules" / name for name in ("tsengine.sty", "tsoptions.sty")]   # phần lõi mà mọi gói đều nạp
 ENV_FILE = check.LIBRARY / "tools" / "texlive.txt"
 WORKFLOW = check.LIBRARY.parent / ".github" / "workflows" / "ts-style.yml"  # nơi ghim bản TeX Live
 BASELINE = Path("tests/expected/baseline")
@@ -40,7 +40,6 @@ COPY = ("src", "examples", "tests")
 SKIP = {"tests": ("expected", "scripts", "golden", "out", "ui-after", "ui-baseline")}  # nặng, không dùng khi dựng
 # Nhiều tiến trình cùng ghi cache phông luaotfload; latexmk không được coi đó là nguồn đã đổi.
 IGNORE_FONT_CACHE = "$hash_calc_ignore_pattern{'luc'} = '^';"
-ENGINE_FLAG = {"pdflatex": "-pdf", "lualatex": "-pdflua", "xelatex": "-pdfxe"}
 
 
 # --- danh sách việc -------------------------------------------------------------------------------
@@ -54,11 +53,10 @@ def stem_of(doc, theme=""):
 
 def tasks_of(manifest):
     base = manifest["baseline"]
-    engine = manifest["engine"]
-    tasks = [{"doc": d, "theme": "", "engine": engine["default"], "stem": stem_of(d)} for d in base["docs"]]
+    tasks = [{"doc": d, "theme": "", "stem": stem_of(d)} for d in base["docs"]]
     native = "tests/cases/native.tex"
     themed = native if native in base["docs"] else "examples/showcase.tex"
-    tasks += [{"doc": themed, "theme": t, "engine": engine["default"], "stem": stem_of(themed, t)} for t in base.get("themes", [])]
+    tasks += [{"doc": themed, "theme": t, "stem": stem_of(themed, t)} for t in base.get("themes", [])]
     return tasks
 
 
@@ -73,7 +71,7 @@ def cache_key(root):
     own = sorted(n for n in check.tracked_files(root)
                  if n.startswith(("src/", "examples/", "tests/")) or n in ("package.toml", ".latexmkrc"))
     files = [root / n for n in own] + [check.LIBRARY / "tools" / n for n in ("apimap.py", "build.py", "check.py")] + [ENV_FILE, WORKFLOW]
-    files += sorted(p for p in CORE.rglob("*") if p.suffix in (".cls", ".sty", ".def")) if uses_core(root, check.load_manifest(root)) else [OPTIONS_STY]
+    files += sorted(p for p in CORE.rglob("*") if p.suffix in (".cls", ".sty", ".def")) if uses_core(root, check.load_manifest(root)) else SHARED
     for path in files:
         if path.is_file():
             digest.update(path.name.encode() + b"\0" + hashlib.sha256(path.read_bytes()).digest())
@@ -116,7 +114,8 @@ def prepare(root, manifest, work):
     if uses_core(root, manifest):
         shutil.copytree(CORE, work / "src" / "tsbook-core", ignore=shutil.ignore_patterns("docs"))
     else:
-        shutil.copy(OPTIONS_STY, work / "src")   # phần lõi mà mọi gói đều nạp
+        for path in SHARED:
+            shutil.copy(path, work / "src")
     fonts = manifest.get("fonts", {})
     if fonts:
         (work / "fonts").mkdir()
@@ -170,10 +169,10 @@ def compile_doc(work, manifest, task, out):
         variant = source.with_name(f"{source.stem}-{task['theme']}.tex")
         variant.write_text(with_theme(source.read_text(encoding="utf-8"), manifest, task["theme"]), encoding="utf-8")
         doc = variant.relative_to(work).as_posix()
-    build = work / "build" / (task["stem"] + "-" + task["engine"])
+    build = work / "build" / task["stem"]
     build.mkdir(parents=True)
     started = time.monotonic()
-    command = ["latexmk", "-norc", "-r", ".latexmkrc", "-e", IGNORE_FONT_CACHE, ENGINE_FLAG[task["engine"]], "-interaction=nonstopmode", "-halt-on-error",
+    command = ["latexmk", "-norc", "-r", ".latexmkrc", "-e", IGNORE_FONT_CACHE, "-pdflua", "-interaction=nonstopmode", "-halt-on-error",
                "-file-line-error", "-recorder", f"-outdir={build.relative_to(work).as_posix()}", f"-auxdir={build.relative_to(work).as_posix()}", doc]
     try:
         done = subprocess.run(command, cwd=work, env=tex_env(work, doc), capture_output=True, text=True,
@@ -192,9 +191,9 @@ def compile_doc(work, manifest, task, out):
     if not result["ok"]:
         result["error"] = f"quá {TIMEOUT} giây" if code == "timeout" else first_error(log, said)
         (out / "logs").mkdir(parents=True, exist_ok=True)
-        (out / "logs" / f"{task['stem']}-{task['engine']}.latexmk.txt").write_text(said[-6000:], encoding="utf-8")
+        (out / "logs" / f"{task['stem']}.latexmk.txt").write_text(said[-6000:], encoding="utf-8")
         if log.is_file():
-            shutil.copy(log, out / "logs" / f"{task['stem']}-{task['engine']}.log")
+            shutil.copy(log, out / "logs" / f"{task['stem']}.log")
         return result, None
     return result, pdf
 
@@ -290,19 +289,16 @@ def self_test(library_root, work, out):
 
 # --- chạy -----------------------------------------------------------------------------------------
 
-def run_package(root, manifest, work, out, engines=False):
+def run_package(root, manifest, work, out):
     who = check.key_of(root)
     dest = out / who
     dest.mkdir(parents=True, exist_ok=True)
     copy = prepare(root, manifest, work / who)
     tasks = tasks_of(manifest)
-    if engines:
-        tasks += [{"doc": "examples/showcase.tex", "theme": "", "engine": e, "stem": "showcase", "probe": True}
-                  for e in manifest["engine"]["supports"] if e != manifest["engine"]["default"]]
 
     def one(task):
         result, pdf = compile_doc(copy, manifest, task, dest)
-        if pdf is None or task.get("probe"):
+        if pdf is None:
             return result
         shutil.copy(pdf, dest / f"{task['stem']}.pdf")
         baseline = root / BASELINE / f"{task['stem']}.pdf"
@@ -332,13 +328,13 @@ def settles(attempt):
 
 
 def rebuild(work, manifest, task, out, baseline):
-    shutil.rmtree(work / "build" / (task["stem"] + "-" + task["engine"]))
+    shutil.rmtree(work / "build" / task["stem"])
     _, pdf = compile_doc(work, manifest, task, out)
     return pdf is not None and not compare(baseline, pdf)["changed"]
 
 
 def is_green(results):
-    return all(r["ok"] and not r.get("missing_chars") and (r.get("probe") or (r["against"] == "baseline" and not r["changed"])) for r in results)
+    return all(r["ok"] and not r.get("missing_chars") and r["against"] == "baseline" and not r["changed"] for r in results)
 
 
 def command_run(args):
@@ -357,9 +353,9 @@ def command_run(args):
             data = {**json.loads(stored.read_text(encoding="utf-8")), "reused": True}
         else:
             try:
-                data = {"package": who, "docs": run_package(root, manifest, work, out, args.engines)}
+                data = {"package": who, "docs": run_package(root, manifest, work, out)}
             except (OSError, ValueError, subprocess.SubprocessError) as error:
-                data = {"package": who, "docs": [{"doc": "-", "stem": "-", "engine": "-", "ok": False, "error": str(error)}]}
+                data = {"package": who, "docs": [{"doc": "-", "stem": "-", "ok": False, "error": str(error)}]}
             data["green"] = is_green(data["docs"])
             if stored and data["green"]:
                 cache.mkdir(parents=True, exist_ok=True)
@@ -382,13 +378,11 @@ def report_lines(folder):
         for doc in item["docs"]:
             docs += 1
             pages += doc.get("pages", 0)
-            where = f"{item['package']}/{doc['stem']}" + (f" ({doc['engine']})" if doc.get("probe") else "")
+            where = f"{item['package']}/{doc['stem']}"
             if not doc["ok"]:
                 errors.setdefault(doc["error"], []).append(where)
             elif doc.get("missing_chars"):
                 errors.setdefault(f"mất ký tự vì phông không có: {'; '.join(doc.get('missing_sample', []))}", []).append(where)
-            elif doc.get("probe"):
-                continue
             elif doc["against"] == "baseline" and doc["changed"]:
                 errors.setdefault(f"ảnh khác bản chuẩn, trang {short(doc['changed'])}", []).append(where)
             elif doc.get("unstable"):
@@ -422,7 +416,7 @@ def bench_lines(folder):
     if not rows:
         return []
     lines = ["Tốc độ, giây (trung vị): lớp gốc / nạp gói / một lượt showcase"]
-    return lines + [f"  {r['package']} {r['engine']}: {r['plain']} / {r['load']} / {r['showcase']}"
+    return lines + [f"  {r['package']}: {r['plain']} / {r['load']} / {r['showcase']}"
                     for r in sorted(rows, key=lambda r: r["package"])]
 
 
@@ -434,7 +428,7 @@ def command_bless(args):
         if args.only and data["package"] not in args.only.split(","):
             continue
         root = next(r for r in check.discover() if check.key_of(r) == data["package"])
-        good = [d["stem"] for d in data["docs"] if d["ok"] and not d.get("probe")]
+        good = [d["stem"] for d in data["docs"] if d["ok"]]
         target = root / BASELINE
         target.mkdir(parents=True, exist_ok=True)
         for old in target.glob("*.pdf"):
@@ -486,14 +480,14 @@ def command_bench(args):
     for root in check.discover()[index - 1::total]:
         manifest = check.load_manifest(root)
         copy = prepare(root, manifest, work / check.key_of(root))
-        engine, doc = manifest["engine"]["default"], "examples/showcase.tex"
+        doc = "examples/showcase.tex"
         head = (copy / doc).read_text(encoding="utf-8").split(r"\begin{document}")[0]
         (copy / "load.tex").write_text(head + "\\begin{document}x\\end{document}\n", encoding="utf-8")
         plain = "\\documentclass{%s}\\begin{document}x\\end{document}\n" % manifest["base"]
         (copy / "plain.tex").write_text(plain, encoding="utf-8")
-        flags = [engine, "-interaction=nonstopmode", "-halt-on-error"]
+        flags = ["lualatex", "-interaction=nonstopmode", "-halt-on-error"]
         timed(flags + ["load.tex"], copy, doc, 1)  # làm nóng bộ nhớ phông
-        row = {"package": check.key_of(root), "engine": engine,
+        row = {"package": check.key_of(root),
                "plain": timed(flags + ["plain.tex"], copy, doc, 5), "load": timed(flags + ["load.tex"], copy, doc, 5)}
         timed(flags + [doc], copy, doc, 2)
         row["showcase"] = timed(flags + [doc], copy, doc, 3)
@@ -514,7 +508,6 @@ def main(argv):
     run.add_argument("--shard", default="1/1")
     run.add_argument("--only")
     run.add_argument("--fresh", action="store_true", help="bỏ qua kết quả nhớ")
-    run.add_argument("--engines", action="store_true", help="thử thêm các engine khác mà gói khai hỗ trợ")
     sub.add_parser("report").add_argument("folder")
     bless = sub.add_parser("bless")
     bless.add_argument("folder")
