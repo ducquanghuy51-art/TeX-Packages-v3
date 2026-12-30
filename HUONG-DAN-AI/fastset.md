@@ -333,8 +333,8 @@ Khai một trong các cách:
 - `expr={p -> (q | r)}, form-of=negation`: phủ định; form-of còn nhận các dạng ở dưới
 - `left={!(p & q)}, right={!p | !q}`: hai mệnh đề có tương đương không
 - `premises={p -> q, p}, conclusion=q`: suy luận có đúng không
-- `left={x > 2}, right={x^2 > 4}, var=x, domain=R`: left có là điều kiện đủ, điều kiện cần của right không
-- `quantifier=forall, expr={x^2 > x}, var=x, domain=R`: mệnh đề với mọi (exists: tồn tại); có phản ví dụ và phủ định
+- `left={x > 2}, right={x^2 > 4}, var=x, domain=R`: left có là điều kiện đủ, điều kiện cần của right không (không có hình)
+- `quantifier=forall, expr={x^2 > x}, var=x, domain=R`: mệnh đề với mọi (exists: tồn tại); có phản ví dụ và phủ định (không có hình)
 
 `form-of` nhận: `simplified`, `negation`, `de-morgan`, `cnf`, `dnf`, `converse`, `contrapositive`, `inverse`.
 
