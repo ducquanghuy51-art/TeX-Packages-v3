@@ -149,6 +149,8 @@ Bốn khóa dùng ở nhiều lệnh: `title` là tên in ở đầu; `number` l
 - `\BookSubsection[khóa]{tên}`: Một tiểu mục trong mục. Khóa `short`, `number`, `label`. Kiểu sách này không dùng `number`, `short`.
 - `\BookRef[khóa]{nhãn}`: Nhắc lại một định lý, ví dụ hay hình theo nhãn. Số luôn đúng, kể cả khi bạn thêm bớt nội dung.
   - `form`: in đủ chữ và số, chỉ số, hay số trang; nhận `full`, `number`, `page`, bỏ trống là `full`.
+- `\BookTerm{thuật ngữ}`: Thuật ngữ trong câu, viết ở chỗ nêu tên lần đầu.
+- `\BookKey{chữ trên phím}`: Một phím máy tính cầm tay; viết liền nhau thành dãy phím.
 - `\begin{BookObjectives}[khóa] ... \end{BookObjectives}`: Danh sách mục tiêu, thường đặt đầu chương. Khóa `title`.
 - `\begin{BookSummary}[khóa] ... \end{BookSummary}`: Phần tóm tắt cuối chương. Khóa `title`.
 - `\begin{BookDefinition}[khóa] ... \end{BookDefinition}`: Định nghĩa có đánh số. Khóa `title`, `number`, `label`.
@@ -266,8 +268,8 @@ Hai đoạn dài 200 và 400 đơn vị.
 Phím máy tính rộng hơn.
 
 ```latex
-\mcskey{6} \mcskey{$\times$} \mcskey{7}\par\bigskip
-\mcssetmetric{key/width}{60}\mcskey{6} \mcskey{$\times$} \mcskey{7}\mcssetmetric{key/width}{24}
+\BookKey{6} \BookKey{$\times$} \BookKey{7}\par\bigskip
+\mcssetmetric{key/width}{60}\BookKey{6} \BookKey{$\times$} \BookKey{7}\mcssetmetric{key/width}{24}
 ```
 
 ### Hộp hoạt động
@@ -424,8 +426,6 @@ Bảng nhân.
 
 - `\mcsneg`: Dấu âm viết cao, đứng trước số.
 - `\mcsblank`: Ô trống cần điền.
-- `\mcskey{chữ}`: Phím máy tính.
-  - `{chữ}`: chữ trên phím
 - `\mcsqbox*{số}`: Số câu đóng khung.
   - `*`: khung nền đặc
   - `{số}`: số câu
@@ -433,7 +433,7 @@ Bảng nhân.
 Bốn ký hiệu trong dòng.
 
 ```latex
-$\mcsneg 2 + 9 = 7$, \quad $7 + \mcsblank = 12$, \quad \mcskey{6} \mcskey{$\times$} \mcskey{7} \mcskey{$=$}, \quad
+$\mcsneg 2 + 9 = 7$, \quad $7 + \mcsblank = 12$, \quad \BookKey{6} \BookKey{$\times$} \BookKey{7} \BookKey{$=$}, \quad
 câu \mcsqbox{2} và câu \mcsqbox*{3}
 ```
 

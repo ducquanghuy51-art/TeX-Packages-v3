@@ -53,7 +53,6 @@ Nội dung có `layout=auto` được dựng hai lần để đo. Lệnh ghi ra 
 | `\begin{sttip}{tên}` | mẹo giải nhanh |
 | `\sttipitem{điều kiện}{công thức}` | một dòng trong `sttip` |
 | `\sttipcasio{phím}{ghi chú}` | cách bấm máy trong `sttip` |
-| `\stkey{chữ}` | một phím máy tính |
 
 ## Bài toán thực tế
 

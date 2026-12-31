@@ -35,6 +35,8 @@ Giá trị có dấu phẩy, dấu bằng hoặc `]` thì bọc trong `{ }`. Vi�
 | `\BookSection[...]{...}` | `short`: chữ<br>`number`: `auto`, `none` hoặc số nguyên, mặc định `auto`<br>`label`: nhãn<br>`intro`: chữ (lời dẫn) | mục |
 | `\BookSubsection[...]{...}` | `short`: chữ<br>`number`: `auto`, `none` hoặc số nguyên, mặc định `auto`<br>`label`: nhãn | tiểu mục |
 | `\BookRef[...]{...}` | `form`: `full`, `number`, `page`, mặc định `full` | tham chiếu theo nhãn, ví dụ: Ví dụ 1.2 |
+| `\BookTerm{...}` | - | thuật ngữ trong câu |
+| `\BookKey{...}` | - | một phím máy tính cầm tay |
 | `\begin{BookObjectives}[...]` | `title`: chữ | mục tiêu; mỗi mục tiêu là một \item |
 | `\begin{BookSummary}[...]` | `title`: chữ | tóm tắt cuối chương |
 | `\begin{BookDefinition}[...]` | `title`: chữ<br>`number`: `auto`, `none` hoặc số nguyên, mặc định `auto`<br>`label`: nhãn | định nghĩa; đếm chung với BookTheorem |

@@ -3,6 +3,7 @@
 Tất cả các thay đổi đáng chú ý của dự án được ghi nhận tại đây.
 
 ## [Unreleased]
+- `\stkey` thành lệnh chung `\BookKey`, nét vẽ giữ nguyên; tên cũ không còn nhận.
 - `BookSummary` hết đúng cuối trang thì nét vàng kết thúc không rơi sang trang sau.
 - Mục lục dùng tên ngắn `short` của chương và mục, như đầu trang.
 - Câu hỏi mức vận dụng cao: bốn sao và chữ VDC nằm trên một dòng.

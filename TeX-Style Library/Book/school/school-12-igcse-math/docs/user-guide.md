@@ -22,7 +22,7 @@ Giáo khoa toán theo chương trình Cambridge IGCSE: cột chữ kèm cột l�
   \item nhận ra số nguyên tố
 \end{BookObjectives}
 \BookSection{Các loại số}
-Số lớn hơn 1 chỉ có hai ước gọi là \igckeyword{số nguyên tố}.
+Số lớn hơn 1 chỉ có hai ước gọi là \BookTerm{số nguyên tố}.
 \begin{BookExample}
   Rút gọn tỉ số $24 : 36$.
   \igcwecell{$24 : 36 = 2 : 3$}{Chia cả hai số cho 12.}

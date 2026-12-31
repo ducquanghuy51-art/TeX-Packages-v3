@@ -149,6 +149,8 @@ Bốn khóa dùng ở nhiều lệnh: `title` là tên in ở đầu; `number` l
 - `\BookSubsection[khóa]{tên}`: Một tiểu mục trong mục. Khóa `short`, `number`, `label`. Kiểu sách này không dùng `number`, `short`.
 - `\BookRef[khóa]{nhãn}`: Nhắc lại một định lý, ví dụ hay hình theo nhãn. Số luôn đúng, kể cả khi bạn thêm bớt nội dung.
   - `form`: in đủ chữ và số, chỉ số, hay số trang; nhận `full`, `number`, `page`, bỏ trống là `full`.
+- `\BookTerm{thuật ngữ}`: Thuật ngữ trong câu, viết ở chỗ nêu tên lần đầu.
+- `\BookKey{chữ trên phím}`: Một phím máy tính cầm tay; viết liền nhau thành dãy phím.
 - `\begin{BookObjectives}[khóa] ... \end{BookObjectives}`: Danh sách mục tiêu, thường đặt đầu chương. Khóa `title`.
 - `\begin{BookSummary}[khóa] ... \end{BookSummary}`: Phần tóm tắt cuối chương. Khóa `title`.
 - `\begin{BookDefinition}[khóa] ... \end{BookDefinition}`: Định nghĩa có đánh số. Khóa `title`, `number`, `label`.
@@ -432,10 +434,8 @@ Hai cặp sai, đúng và lời giải thích.
   - `{điều kiện}`: chữ ở cột trái
   - `{công thức}`: không cần dấu đô la
 - `\sttipcasio{phím}{ghi chú}`: Cách bấm máy trong sttip.
-  - `{phím}`: dãy phím, mỗi phím viết bằng \stkey
+  - `{phím}`: dãy phím, mỗi phím viết bằng \BookKey
   - `{ghi chú}`: cần nhập gì, máy cho gì
-- `\stkey{chữ}`: Một phím máy tính, dùng được cả trong đoạn văn.
-  - `{chữ}`: chữ trên phím
 
 Công thức nhanh và cách bấm máy.
 
@@ -443,7 +443,7 @@ Công thức nhanh và cách bấm máy.
 \begin{sttip}{Cực trị của hàm bậc hai}
   \sttipitem{Hoành độ đỉnh}{x_0=-\dfrac{b}{2a}}
   \sttipitem{Tung độ đỉnh}{y_0=-\dfrac{\Delta}{4a}}
-  \sttipcasio{\stkey{MENU} \stkey{9} \stkey{2} \stkey{2}}
+  \sttipcasio{\BookKey{MENU} \BookKey{9} \BookKey{2} \BookKey{2}}
     {Nhập $a$, $b$, $c$; máy cho nghiệm rồi tới tọa độ đỉnh.}
 \end{sttip}
 ```

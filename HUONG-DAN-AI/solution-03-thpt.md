@@ -150,6 +150,8 @@ Bốn khóa dùng ở nhiều lệnh: `title` là tên in ở đầu; `number` l
 - `\BookSubsection[khóa]{tên}`: Một tiểu mục trong mục. Khóa `short`, `number`, `label`. Kiểu sách này không dùng `number`, `short`.
 - `\BookRef[khóa]{nhãn}`: Nhắc lại một định lý, ví dụ hay hình theo nhãn. Số luôn đúng, kể cả khi bạn thêm bớt nội dung.
   - `form`: in đủ chữ và số, chỉ số, hay số trang; nhận `full`, `number`, `page`, bỏ trống là `full`.
+- `\BookTerm{thuật ngữ}`: Thuật ngữ trong câu, viết ở chỗ nêu tên lần đầu.
+- `\BookKey{chữ trên phím}`: Một phím máy tính cầm tay; viết liền nhau thành dãy phím.
 - `\begin{BookObjectives}[khóa] ... \end{BookObjectives}`: Danh sách mục tiêu, thường đặt đầu chương. Khóa `title`.
 - `\begin{BookSummary}[khóa] ... \end{BookSummary}`: Phần tóm tắt cuối chương. Khóa `title`.
 - `\begin{BookDefinition}[khóa] ... \end{BookDefinition}`: Định nghĩa có đánh số. Khóa `title`, `number`, `label`.
@@ -392,8 +394,6 @@ Có thời gian và thử phương án.
 - `\smcstep{số}{nội dung}`: Một bước bấm.
   - `{số}`: số thứ tự
   - `{nội dung}`: nội dung
-- `\smkey{chữ}`: Phím thường.
-  - `{chữ}`: chữ trên phím
 - `\smshift{chữ}`: Phím SHIFT rồi phím chức năng.
   - `{chữ}`: chữ của chức năng
 - `\smalpha{chữ}`: Phím ALPHA rồi phím chữ.
@@ -407,8 +407,8 @@ Hai bước và màn hình.
 
 ```latex
 \begin{smcasio}{Kiểm tra dấu của $y'$ khi $m=4$}
-  \smcstep{1}{Nhập \smkey{3}\smalpha{X}\smkey{x²}\smkey{-}\smkey{6}\smalpha{X}\smkey{+}\smkey{4}}
-  \smcstep{2}{Bấm \smkey{CALC}\smthen nhập $1$\smthen\smkey{=}; tìm nghiệm thì bấm \smshift{SOLVE}.}
+  \smcstep{1}{Nhập \BookKey{3}\smalpha{X}\BookKey{x²}\BookKey{-}\BookKey{6}\smalpha{X}\BookKey{+}\BookKey{4}}
+  \smcstep{2}{Bấm \BookKey{CALC}\smthen nhập $1$\smthen\BookKey{=}; tìm nghiệm thì bấm \smshift{SOLVE}.}
   \smscreen{3X^2-6X+4}{1}
 \end{smcasio}
 ```

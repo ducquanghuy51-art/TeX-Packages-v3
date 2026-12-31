@@ -20,7 +20,7 @@ Giáo khoa vật lý theo chương trình IB: cột chữ bên phải, lề trá
   \item Ghi được kết quả đo kèm sai số.
 \end{BookObjectives}
 \BookSection[intro={sai số cho biết có thể tin con số tới đâu}]{Sai số của phép đo}
-Khi nhân hai đại lượng, các \ibkey{sai số tương đối} cộng lại:
+Khi nhân hai đại lượng, các \BookTerm{sai số tương đối} cộng lại:
 \begin{ibbandbox}
   \ibbandeq{\frac{\Delta y}{y} = \frac{\Delta a}{a} + \frac{\Delta b}{b}}
 \end{ibbandbox}

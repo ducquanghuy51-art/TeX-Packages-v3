@@ -137,7 +137,15 @@
           { \exp_args:Nc \NewDocumentCommand {#2} { O{} +m } { \__tsbook_content:nnn {#1} {##1} {##2} } }
         { command }
           { \exp_args:Nc \NewDocumentCommand {#2} { O{} } { \__tsbook_content:nnn {#1} {##1} { } } }
+        { inline } { \exp_args:Nc \__tsbook_inline:Nn {#2} {#1} }
       }
+  }
+% Chữ trong câu: không khóa, không chữ ký, không mở nhóm; giá trị của khối bao ngoài giữ nguyên.
+% Trong dấu trang PDF chỉ còn chữ.
+\cs_new_protected:Npn \__tsbook_inline:Nn #1#2
+  {
+    \NewDocumentCommand #1 { m } { \__tsbook_render:nn {#2} {##1} }
+    \AddToHook { package/hyperref/after } { \pdfstringdefDisableCommands { \cs_set_eq:NN #1 \use:n } }
   }
 \file_input:n { tsbook-contract.def }
 

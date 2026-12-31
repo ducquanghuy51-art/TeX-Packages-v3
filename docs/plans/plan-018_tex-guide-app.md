@@ -36,7 +36,7 @@ Tủ bìa sách, bốn số liệu chính, ba lối vào (dùng, xem thành ph�
 ### Kiểu sách (người dùng cuối)
 - Tủ 14 kiểu, lọc theo loại sách.
 - Trang từng kiểu: bìa và mục lục, so các bảng màu, bản giáo viên và học sinh, lệnh riêng, tùy chọn.
-- 27 lệnh chung `Book*`: mã và hình của cùng một lệnh ở các kiểu sách khác nhau.
+- 29 lệnh chung `Book*`: mã và hình của cùng một lệnh ở các kiểu sách khác nhau.
 
 ### Demo
 Tài liệu hoàn chỉnh, xem từng trang cạnh mã nguồn, đổi được kiểu sách và bản giáo viên/học sinh:

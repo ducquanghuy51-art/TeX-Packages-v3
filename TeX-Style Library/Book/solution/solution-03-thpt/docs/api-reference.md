@@ -63,7 +63,7 @@ Dùng trong `BookSolution`. Lời giải có `\smstep`, `\smphase` hay `smtfsolu
 | `\smopt{chữ cái}{lý do}{ok hoặc no}` | thử một phương án |
 | `\begin{smcasio}{tên}` | quy trình bấm máy |
 | `\smcstep{số}{nội dung}` | một bước bấm |
-| `\smkey{chữ}`, `\smshift{chữ}`, `\smalpha{chữ}` | phím thường, phím màu SHIFT, phím màu ALPHA |
+| `\smshift{chữ}`, `\smalpha{chữ}` | phím màu SHIFT, phím màu ALPHA |
 | `\smthen` | mũi tên nối hai thao tác |
 | `\smscreen{nhập}{kết quả}` | màn hình máy tính |
 

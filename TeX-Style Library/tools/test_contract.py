@@ -30,6 +30,7 @@ class Contract(unittest.TestCase):
             lambda c: c["example"].pop("scope"),
             lambda c: c["example"]["keys"].pop("number"),
             lambda c: c["exercise"]["keys"]["resume"].update(default="co"),
+            lambda c: c["term"].update(keys={"title": {"type": "text"}}),
         ):
             self.assertTrue(bad(change))
 

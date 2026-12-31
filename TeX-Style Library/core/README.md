@@ -45,6 +45,8 @@ Xem \BookRef{ex:1}.
 \BookDeclareText{vi}{example}{VÍ DỤ}
 ```
 
+Cách vẽ của lệnh dạng `inline` (`term`, `key`) nhận chữ ở `#1` và phải tự đóng nhóm khi đổi phông, màu; `\BookValue` lúc đó là của khối bao ngoài.
+
 | Lệnh | Việc |
 | :--- | :--- |
 | `\BookValue{khóa}` | giá trị đã đọc; thêm `number` (số đầy đủ), `index` (số thứ tự), `state` (phương án: `true`, `false`, trống khi không được lộ) |

@@ -62,7 +62,6 @@ Dùng trong `BookSolution` của `BookExample`:
 
 | Tên | Ý nghĩa |
 | :--- | :--- |
-| `\apmterm{chữ}` | thuật ngữ đậm, có màu |
 | `\apmfrac{a}{b}` | phân số cỡ lớn; dạng `*` không đẩy dòng, dùng giữa dòng chữ |
 | `\apmarrows` | hai mũi tên chéo, từ một tích tách ra hai trường hợp |
 | `\begin{apmfigure}[khóa TikZ]` | `tikzpicture` theo nét và cỡ chữ của gói; đặt trong `BookFigure` để có chú thích |

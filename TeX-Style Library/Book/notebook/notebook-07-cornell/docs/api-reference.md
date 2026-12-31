@@ -55,7 +55,7 @@ Mẫu dùng đủ mọi tên dưới đây: [`examples/showcase.tex`](../example
 | `\cncsalert{chữ}` | dải cảnh báo |
 | `\cncsbadge{core}`, `{vdc}`, `{trap}`, `{fast}` | thẻ: cốt lõi, vận dụng cao, hay sai, giải nhanh |
 | `\cncspriority{1..3}` | số sao ưu tiên |
-| `\cncskey{phím}`, `\cncskeyseq{phím, phím}` | phím máy tính, chuỗi phím |
+| `\cncskeyseq{phím, phím}` | chuỗi phím máy tính |
 | `\cncsdecisiontree{gốc}{điều kiện}{kết luận}{điều kiện}{kết luận}` | cây hai nhánh |
 | `\cncsvisualpair{hình}{chữ}` | hình nhỏ cạnh chữ |
 | `\cncsmicrograph{TikZ}` | khung đồ thị 1,8 × 1,2 cm có trục |

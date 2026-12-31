@@ -3,6 +3,7 @@
 Tất cả các thay đổi đáng chú ý của dự án được ghi nhận tại đây.
 
 ## [Unreleased]
+- `\cncskey` thành lệnh chung `\BookKey`, nét vẽ giữ nguyên; tên cũ không còn nhận.
 - `BookFigure`: công thức trong chú thích không còn bị giãn.
 - `\cncscubiccurve` có hai cực trị: vẽ đủ hai nhánh ngoài, trước bị cắt ngay sau cực trị nên trông ngược chiều.
 - `\cnvariationcard`: giá trị của f(x) xếp cao thấp theo dấu đạo hàm, có mũi tên giữa các mốc; bản học sinh để trống thì không vẽ mũi tên.

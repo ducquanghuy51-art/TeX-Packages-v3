@@ -29,7 +29,6 @@ Tùy chọn kỹ thuật của lớp đặt trước `\documentclass`, ví dụ 
 | Tên | Ý nghĩa |
 | :--- | :--- |
 | `\calcetrunin{tiêu đề}` | tiêu đề nhỏ nằm ngay đầu đoạn |
-| `\calcetterm{chữ}` | thuật ngữ đậm nghiêng |
 | `\calcetann{biểu thức}{lời}` | lời chú dưới một phần của công thức |
 | `\calcetexampledisplayend` | đặt sau công thức riêng dòng khi ví dụ kết thúc bằng công thức đó, để dấu kết nằm đúng chỗ |
 | `\begin{calcetbiography}` | khung tiểu sử hai cột |

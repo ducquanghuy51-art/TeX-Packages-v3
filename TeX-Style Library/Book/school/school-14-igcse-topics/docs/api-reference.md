@@ -73,7 +73,6 @@ Tùy chọn kỹ thuật của lớp đặt trước `\documentclass`, ví dụ 
 | `\igmrset` | tập số thực |
 | `\igmminus` | dấu trừ trong dòng chữ |
 | `\igmdegreesc` | độ C, viết sau số |
-| `\igmkeyterm{chữ}` | thuật ngữ in đậm |
 | `\igmleadin{chữ}` | câu dẫn vào danh sách |
 | `\igmdim{tên}` | số đo của gói, ví dụ `\igmdim{col/body-w}` là bề rộng cột thân |
 

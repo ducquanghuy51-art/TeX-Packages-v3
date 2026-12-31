@@ -150,6 +150,8 @@ Bốn khóa dùng ở nhiều lệnh: `title` là tên in ở đầu; `number` l
 - `\BookSubsection[khóa]{tên}`: Một tiểu mục trong mục. Khóa `short`, `number`, `label`. Kiểu sách này không dùng `number`.
 - `\BookRef[khóa]{nhãn}`: Nhắc lại một định lý, ví dụ hay hình theo nhãn. Số luôn đúng, kể cả khi bạn thêm bớt nội dung.
   - `form`: in đủ chữ và số, chỉ số, hay số trang; nhận `full`, `number`, `page`, bỏ trống là `full`.
+- `\BookTerm{thuật ngữ}`: Thuật ngữ trong câu, viết ở chỗ nêu tên lần đầu.
+- `\BookKey{chữ trên phím}`: Một phím máy tính cầm tay; viết liền nhau thành dãy phím.
 - `\begin{BookObjectives}[khóa] ... \end{BookObjectives}`: Danh sách mục tiêu, thường đặt đầu chương. Khóa `title`.
 - `\begin{BookSummary}[khóa] ... \end{BookSummary}`: Phần tóm tắt cuối chương. Khóa `title`.
 - `\begin{BookDefinition}[khóa] ... \end{BookDefinition}`: Định nghĩa có đánh số. Khóa `title`, `number`, `label`.
@@ -244,16 +246,6 @@ Tiêu đề đầu đoạn.
 ```latex
 \calcetrunin{Cách đọc phần lề.}Cột hẹp bên cạnh cột chữ dành cho ghi chú, hình nhỏ và lời nhắc về công
 cụ tính. Lần đọc đầu có thể bỏ qua phần này.
-```
-
-- `\calcetterm{chữ}`: Thuật ngữ đậm nghiêng.
-  - `{chữ}`: thuật ngữ
-
-Trong câu.
-
-```latex
-Giá trị của hàm số \calcetterm{tại} $a$ không ảnh hưởng tới giới hạn: chỉ các giá trị
-\calcetterm{gần} $a$ là có ý nghĩa.
 ```
 
 - `\calcetann{biểu thức}{lời}`: Lời chú dưới một phần của công thức.

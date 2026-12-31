@@ -32,7 +32,7 @@ Số trang là số in trên trang.
 | Mục lục, trang đầu sách | i – iv | `\tableofcontents`, `\igmtocfront`, `\chapter*` |
 | Trang đôi mở Topic (3 kiểu: Syllabus chia hai mảnh; Syllabus trọn; thẻ ở các vị trí khác nhau) | 2–3, 10–11, 16–17 | `igmtopicopener`, `\igmpanelchapter`, `igmsyllabus`, `\igmsylentry`, `igmhistorycard`, `\igmportrait`, `\igmhistvar`, `\igmhistop` |
 | Mở chương, tiêu đề mục, đầu trang, đường lề Core / Extended | 4–20 | `\chapter`, `\section`, `igmextended` |
-| Chữ thân, gạch đầu dòng, dòng dẫn, thuật ngữ | 4 trở đi | `itemize`, `\igmleadin`, `\igmkeyterm` |
+| Chữ thân, gạch đầu dòng, dòng dẫn, thuật ngữ | 4 trở đi | `itemize`, `\igmleadin`, `\igm@keyterm` |
 | Phân số, số tuần hoàn, tập số, hàng đẳng thức, đẳng thức căn `=` | 7–8 | `\igmbookfrac`, `\igmrecur`, `\igmnset`, `igmeqrow`, `aligned` |
 | Bài tập, lưới ý, hình trong câu | 4–19 | `igmexercise`, `\igmquestion`, `igmparts`, `igmquestionfigure`, `\figitem` |
 | Worked example, Student assessment | 4–20 | `igmworkedexample`, `\igmexample`, `igmassessment` |

@@ -3,6 +3,8 @@
 Tất cả các thay đổi đáng chú ý của dự án được ghi nhận tại đây.
 
 ## [Unreleased]
+- `\igckeyword` thành lệnh chung `\BookTerm`, nét vẽ giữ nguyên; tên cũ không còn nhận.
+- `\igccalckey` thành lệnh chung `\BookKey`, nét vẽ giữ nguyên; tên cũ không còn nhận.
 - Đầu đề tập bài luôn ở cùng trang với câu đầu tiên; đoạn ngắn trong `BookSummary` không bị chia sang hai cột.
 - Chỉ biên dịch bằng `lualatex`; máy khác dừng ngay với một dòng báo lỗi của `tsengine`. Chép gói sang máy khác thì chép kèm `core/modules/tsengine.sty` và `tsoptions.sty`.
 - Khung ở lề đặt ngay trước chỗ sang trang nay in ở trang đó, không trôi sang trang sau.

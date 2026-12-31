@@ -20,7 +20,6 @@ Số đo trong các bảng dưới là px của sách mẫu: 1569 px bằng bề
 | Tên | Ý nghĩa |
 | :--- | :--- |
 | `\ibhthree{tên}`, `\ibhfour{tên}` | tiêu đề nhỏ dưới `\BookSubsection`, bậc ba và bậc bốn |
-| `\ibkey{chữ}` | thuật ngữ đậm |
 | `\begin{ibbullets}` | danh sách đầu dòng ô vuông màu chương |
 | `\ibvec{F}` | ký hiệu vectơ, dùng trong công thức |
 | `\ibeq[thụt]{công thức}` | công thức riêng dòng thụt theo đoạn |

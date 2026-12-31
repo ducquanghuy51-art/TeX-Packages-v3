@@ -150,6 +150,8 @@ Bốn khóa dùng ở nhiều lệnh: `title` là tên in ở đầu; `number` l
 - `\BookSubsection[khóa]{tên}`: Một tiểu mục trong mục. Khóa `short`, `number`, `label`. Kiểu sách này không dùng `number`, `short`.
 - `\BookRef[khóa]{nhãn}`: Nhắc lại một định lý, ví dụ hay hình theo nhãn. Số luôn đúng, kể cả khi bạn thêm bớt nội dung.
   - `form`: in đủ chữ và số, chỉ số, hay số trang; nhận `full`, `number`, `page`, bỏ trống là `full`.
+- `\BookTerm{thuật ngữ}`: Thuật ngữ trong câu, viết ở chỗ nêu tên lần đầu.
+- `\BookKey{chữ trên phím}`: Một phím máy tính cầm tay; viết liền nhau thành dãy phím.
 - `\begin{BookObjectives}[khóa] ... \end{BookObjectives}`: Danh sách mục tiêu, thường đặt đầu chương. Khóa `title`.
 - `\begin{BookSummary}[khóa] ... \end{BookSummary}`: Phần tóm tắt cuối chương. Khóa `title`.
 - `\begin{BookDefinition}[khóa] ... \end{BookDefinition}`: Định nghĩa có đánh số. Khóa `title`, `number`, `label`.
@@ -219,15 +221,6 @@ Phần, chương và từ khóa.
 
 ### Trong cột chữ
 
-- `\igckeyword{chữ}`: Thuật ngữ đậm.
-  - `{chữ}`: thuật ngữ
-
-Trong câu.
-
-```latex
-Số tự nhiên lớn hơn 1 chỉ có hai ước là 1 và chính nó gọi là \igckeyword{số nguyên tố}.
-```
-
 - `\igcrunin{chữ}`: Chữ đậm đầu đoạn, tự thêm dấu hai chấm.
   - `{chữ}`: chữ đầu đoạn
 
@@ -283,15 +276,6 @@ Trong phép tính.
 
 ```latex
 $18 = 2 \times 3 \times{}$\igcblank
-```
-
-- `\igccalckey{ký hiệu}`: Phím máy tính cầm tay.
-  - `{ký hiệu}`: chữ trên phím
-
-Một dãy phím.
-
-```latex
-Muốn tính $3 + 4 \times 5$, bấm \igccalckey{3} \igccalckey{+} \igccalckey{4} \igccalckey{×} \igccalckey{5} \igccalckey{=}
 ```
 
 ### Ví dụ, bài tập, cuối chương

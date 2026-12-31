@@ -37,14 +37,12 @@ Ba tên này khai trước `\documentclass`, chỉ cần khi dùng `fonts=licens
 
 | Tên | Ý nghĩa |
 | :--- | :--- |
-| `\igckeyword{chữ}` | thuật ngữ đậm |
 | `\igcrunin{chữ}` | chữ đậm đầu đoạn, kèm dấu hai chấm |
 | `\igclivingmaths` | tiêu đề nhỏ "Toán trong đời sống" |
 | `\igcfastforward{chữ}` | ghi chú lề báo phần sẽ gặp ở sau; chiều ngược lại là `BookRecall` |
 | `\igcdefinitiontable{đầu 1}{đầu 2}{đầu 3}{các hàng}` | bảng định nghĩa ba cột |
 | `\igcdefrow{ô 1}{ô 2}{ô 3}` | một hàng của bảng |
 | `\igcblank` | ô trống để điền |
-| `\igccalckey{=}` | phím máy tính cầm tay |
 
 ## Ví dụ, bài tập, cuối chương
 

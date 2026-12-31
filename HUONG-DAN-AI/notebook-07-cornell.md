@@ -151,6 +151,8 @@ Bốn khóa dùng ở nhiều lệnh: `title` là tên in ở đầu; `number` l
 - `\BookSubsection[khóa]{tên}`: Một tiểu mục trong mục. Khóa `short`, `number`, `label`. Kiểu sách này không dùng `number`, `short`.
 - `\BookRef[khóa]{nhãn}`: Nhắc lại một định lý, ví dụ hay hình theo nhãn. Số luôn đúng, kể cả khi bạn thêm bớt nội dung.
   - `form`: in đủ chữ và số, chỉ số, hay số trang; nhận `full`, `number`, `page`, bỏ trống là `full`.
+- `\BookTerm{thuật ngữ}`: Thuật ngữ trong câu, viết ở chỗ nêu tên lần đầu.
+- `\BookKey{chữ trên phím}`: Một phím máy tính cầm tay; viết liền nhau thành dãy phím.
 - `\begin{BookObjectives}[khóa] ... \end{BookObjectives}`: Danh sách mục tiêu, thường đặt đầu chương. Khóa `title`.
 - `\begin{BookSummary}[khóa] ... \end{BookSummary}`: Phần tóm tắt cuối chương. Khóa `title`.
 - `\begin{BookDefinition}[khóa] ... \end{BookDefinition}`: Định nghĩa có đánh số. Khóa `title`, `number`, `label`.
@@ -475,13 +477,11 @@ Ba mức.
 
 - `\cncskeyseq{các phím}`: Chuỗi phím nối bằng mũi tên.
   - `{các phím}`: cách nhau bằng dấu phẩy
-- `\cncskey{phím}`: Phím máy tính.
-  - `{phím}`: chữ trên phím
 
 Bấm đạo hàm tại một điểm.
 
 ```latex
-\cncskeyseq{SHIFT, d/dx, CALC} rồi \cncskey{=}
+\cncskeyseq{SHIFT, d/dx, CALC} rồi \BookKey{=}
 ```
 
 - `\cncsdecisiontree{gốc}{điều kiện 1}{kết luận 1}{điều kiện 2}{kết luận 2}`: Cây hai nhánh, rộng hết cột.

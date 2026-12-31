@@ -5,7 +5,7 @@ from pathlib import Path
 
 LIBRARY = Path(__file__).resolve().parent.parent
 TYPES = {"text", "label", "bool", "choice", "number", "dim"}
-FORMS = {"environment", "content", "command", "body"}
+FORMS = {"environment", "content", "command", "body", "inline"}
 LEVELS = {"core": "Lõi", "exam": "Đề thi", "notebook": "Ghi chép"}
 SCOPES = {"book", "chapter", "section", "set"}
 KEY = re.compile(r"[a-z]+(?:-[a-z]+)*")
@@ -53,6 +53,8 @@ def problems(contract):
             check_key(name, name_key, key)
         if item.get("form") not in FORMS or item.get("level") not in LEVELS:
             found.append(f"{name}: form hoặc level lạ")
+        if item.get("form") == "inline" and (item.get("keys") or "counter" in item):
+            found.append(f"{name}: dạng inline không có khóa và bộ đếm")
         if not re.fullmatch(r"Book[A-Z][A-Za-z]*", item.get("command", "")):
             found.append(f"{name}: tên lệnh phải có dạng BookXxx")
         if item.get("command") in commands:
@@ -110,7 +112,7 @@ def usage(item):
     name, keys = item["command"], "[...]" if item.get("keys") else ""
     if item["form"] in ("environment", "body"):
         return f"\\begin{{{name}}}{keys}"
-    return f"\\{name}{keys}" + ("{...}" if item["form"] == "content" else "")
+    return f"\\{name}{keys}" + ("{...}" if item["form"] in ("content", "inline") else "")
 
 
 def key_line(name, key):
@@ -136,6 +138,8 @@ def expected_strings(contract):
     """Mọi thành phần có tiêu đề phải có tên trong từng ngôn ngữ; loại con (kind) cũng vậy."""
     names = set()
     for name, item in contract["component"].items():
+        if item["form"] == "inline":
+            continue
         names.add(name)
         names |= {f"{name}.{v}" for v in item.get("keys", {}).get("kind", {}).get("values", [])}
     return names - {"ref", "cover", "choice"}

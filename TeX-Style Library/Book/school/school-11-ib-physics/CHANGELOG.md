@@ -3,6 +3,7 @@
 Tất cả các thay đổi đáng chú ý của dự án được ghi nhận tại đây.
 
 ## [Unreleased]
+- `\ibkey` thành lệnh chung `\BookTerm`, nét vẽ giữ nguyên; tên cũ không còn nhận.
 - `BookConcept` không có `title` thì không in lặp tên khung ở dòng đầu.
 - `BookChapter` không có `intro`: chữ đứng ngay sau không còn chạm tên chương.
 - `\ibgllevel` không có `\ibglnote` theo sau thì chữ cái hoặc mục từ kế tiếp tự cách ra, không đè lên tên bậc học.
