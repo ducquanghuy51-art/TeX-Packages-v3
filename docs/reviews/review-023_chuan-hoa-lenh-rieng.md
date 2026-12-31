@@ -8,7 +8,7 @@
 
 | Việc | Trạng thái |
 | :--- | :--- |
-| `\BookKey`, `\BookTerm` (A2) | xong ở nhánh `claude/style-bookkey-bookterm`; chưa gộp vào `main` |
+| `\BookKey`, `\BookTerm` (A2) | xong, đã gộp vào `main` (2026-12-31) |
 | Duyệt 14 ảnh `book--textbook` | đã duyệt cả 14 ảnh (2026-12-31), đã thay bản chuẩn |
 | `\BookSideFigure`, `\BookExplain`, `\BookBlank` (A2) | chưa làm |
 | Thống nhất cú pháp (A3) | chưa làm |
