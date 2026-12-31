@@ -83,26 +83,39 @@
     \end {center}
   }
 
-% Hình rộng quá phần của mình thì thu lại; mép trên của hình ngang dòng chữ đầu.
+% Bề rộng trừ cả lề mà gói đặt bằng \leftskip, \rightskip, \hangindent, nên đo khi đã vào đoạn. Hình rộng quá phần của mình thì thu lại; mép trên
+% của hình ngang dòng chữ đầu. Khối kết thúc bằng một dòng rỗng sâu như dòng chữ thường, vì nhiều gói đặt nét kẻ
+% theo \prevdepth.
 \box_new:N \l__tsbook_side_box
+\dim_new:N \l__tsbook_side_line_dim
 \dim_new:N \l__tsbook_side_dim
 \BookDeclareRenderer {sidefigure}
   {
-    \par \addvspace { \medskipamount }
-    \dim_set:Nn \l__tsbook_side_dim { \BookIfValueTF {width} { \BookValue {width} } { 0.4 } \linewidth }
+    \par \addvspace { \medskipamount } \noindent
+    \dim_set:Nn \l__tsbook_side_line_dim { \linewidth - \leftskip - \rightskip - \dim_abs:n { \tex_hangindent:D } }
+    \dim_set:Nn \l__tsbook_side_dim { \BookIfValueTF {width} { \BookValue {width} } { 0.4 } \l__tsbook_side_line_dim }
     \hbox_set:Nn \l__tsbook_side_box { \color_group_begin: \ignorespaces #2 \unskip \color_group_end: }
     \dim_compare:nNnT { \box_wd:N \l__tsbook_side_box } > { \l__tsbook_side_dim }
       { \box_resize_to_wd:Nn \l__tsbook_side_box { \l__tsbook_side_dim } }
-    \noindent
-    \begin {minipage} [t] { \dim_eval:n { \linewidth - \l__tsbook_side_dim - 1.2em } }
-      \ignorespaces #1 \par
-    \end {minipage}
-    \hfill
-    \begin {minipage} [t] { \l__tsbook_side_dim }
-      \centering
-      \raisebox { \dim_eval:n { \ht \strutbox - \box_ht:N \l__tsbook_side_box } } { \box_use:N \l__tsbook_side_box }
-    \end {minipage}
-    \par \addvspace { \medskipamount }
+    \hbox_set_to_wd:Nnn \l__tsbook_side_box { \l__tsbook_side_line_dim }
+      {
+        \begin {minipage} [t] { \dim_eval:n { \l__tsbook_side_line_dim - \l__tsbook_side_dim - 1.2em } }
+          \skip_set:Nn \rightskip { 0pt plus 2em }
+          \ignorespaces #1 \par
+        \end {minipage}
+        \hfill
+        \begin {minipage} [t] { \l__tsbook_side_dim }
+          \centering
+          \raisebox { \dim_eval:n { \ht \strutbox - \box_ht:N \l__tsbook_side_box } } { \box_use:N \l__tsbook_side_box }
+        \end {minipage}
+      }
+    \dim_set:Nn \l__tsbook_side_dim { \dim_max:nn { \box_dp:N \l__tsbook_side_box - \dp \strutbox } { 0pt } }
+    \box_set_dp:Nn \l__tsbook_side_box { 0pt }
+    \box_use_drop:N \l__tsbook_side_box \par
+    \nobreak \nointerlineskip \skip_vertical:n { \l__tsbook_side_dim }
+    \hbox_set:Nn \l__tsbook_side_box { } \box_set_dp:Nn \l__tsbook_side_box { \dp \strutbox }
+    \nointerlineskip \box_use_drop:N \l__tsbook_side_box
+    \addvspace { \medskipamount }
   }
 
 % --- bài tập, đề thi, lời giải ---
