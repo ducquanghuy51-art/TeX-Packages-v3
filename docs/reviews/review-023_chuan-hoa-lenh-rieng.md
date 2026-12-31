@@ -15,6 +15,35 @@
 | Thống nhất cú pháp (A3) | chưa làm |
 | Phần B | chưa làm |
 
+## Bàn giao để làm tiếp
+
+**Mốc (2026-12-31).** `main` ở `491f3bf`, đã có `\BookKey`, `\BookTerm`, `\BookSideFigure`; `ts-style` trên `main` xanh, `TeX Guide` trên `main` chưa xong lúc ghi (cùng commit đã xanh trên nhánh). Nhánh `claude/style-bookkey-bookterm` hơn `main` vài commit, chỉ sửa tệp này. Không có việc dở ngoài kho.
+
+**Việc kế tiếp: `\BookExplain{công thức}{lý do}`**, chưa viết dòng mã nào. Bốn lệnh cần gộp:
+
+| Lệnh | Mã | Khác nhau |
+| :--- | :--- | :--- |
+| `\smexplain{}{}` | `sm-solutions.sty:244` | hai cột cố định 0.585 và 0.385; bản cho công thức nhiều dòng là lệnh riêng `\smexplainwide` |
+| `\stexplain[khóa]{}{}` | `st-examples.sty:243` | khóa `layout` (`auto`, `columns`, `stacked`), `trial`; `auto` tự xếp chồng khi công thức dài. `\sttwocolsol` dùng chung khóa |
+| `\cpexstep{}{}` | `cp-example.sty:192` | nét chấm tới khung chú thích; lý do trống thì dòng rộng hết khung; họ hàng: `\cpexstepcont`, `\cpextextstep`, dùng trong `ExMethodBlock` |
+| `\apmsolrow[ý]{}{}` | `apm-boxes.sty:653` | căn theo `&=`, có nhãn ý, lời bình tối đa 3 dòng; `\apmsolline` là bản không lời bình |
+
+Cần chủ dự án quyết trước khi viết mã: `\apmsolrow` có gộp hay giữ riêng (công thức có `&` không dùng chung được với ba gói kia); các lệnh họ hàng gộp hay giữ; khóa `layout` bỏ hay thành khóa chung.
+
+**Khuôn đã dùng, làm lại y như vậy** (xem commit `908d403`, `f8b2490`, `159bc6d`):
+
+1. Khai ở `contract.toml` (`inline`: chữ trong câu; `pair`: hai nội dung, không chữ ký, chỉ dàn trang), `check.py contract`.
+2. Bản dự phòng ở `core/modules/tsbook-fallback.sty`; nét cũ của từng gói đổi thành tên nội bộ `\<tiền tố>@…`, nối trong `<tiền tố>-tsbook.sty`. Tên cũ bỏ hẳn, không bí danh.
+3. Sửa hết chỗ dùng: `showcase.tex` (viết bằng `Book*`), `tests/cases/` (tên nội bộ), `api-reference.md`, `user-guide.md`, `CHANGELOG.md`, `TeX-Guide App/content/book/commands.tex` và `styles/*.tex`, `FILLED` trong `ai_guide.py`; tìm cả trong `test_guide.py`, `browser_check.js`.
+4. Thêm lệnh vào `conformance/textbook.tex`. Chạy `check.py api-map`, `check.py fast`, unit test ở `TeX-Style Library/tools` và `TeX-Guide App/tools`, `ai_guide.py`, `guide.py check` (cần `pip install markdown`).
+5. Đẩy lên nhánh. `ts-style` sẽ đỏ vì ảnh `book--textbook` đổi; mọi ảnh khác phải giữ nguyên.
+6. Lấy ảnh ở nhánh `ci-report`, `previews/claude_style-bookkey-bookterm/style/build-*/book-*/changed/`. Xem đủ 14 ảnh, và trang của ví dụ web ở `guide-check/logs/<kiểu>/lenh.pdf`, rồi mới gửi chủ dự án.
+7. Được duyệt mới chạy `build.py bless <thư mục style đã tải>`, commit, chờ CI xanh. Gộp `main` là một lần hỏi riêng.
+
+**Bẫy đã gặp ở bản dự phòng:** bề ngang thật là `\linewidth` trừ `\leftskip`, `\rightskip`, `\hangindent`, đo sau `\noindent`; khối phải kết thúc với `\prevdepth` như dòng chữ thường, vì nhiều gói đặt nét kẻ theo số này; mã vẽ chạy trong nhóm nên thiết lập cho đoạn kế tiếp phải qua `\aftergroup`.
+
+**Để ngỏ, chưa ai yêu cầu làm:** `\BookSideFigure` đứng ngay đầu câu hỏi thì ở một số gói số câu nằm riêng một dòng phía trên.
+
 Hai điểm giữ nguyên khi duyệt, đều là nét gốc của gói: thuật ngữ cam trên nền cam nhạt ở `school-10-alevel-pure`; phím `=` thấp hơn phím `2` ở `university-01-stewart`.
 
 Đây là **hai việc độc lập**:
