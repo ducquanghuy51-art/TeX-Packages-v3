@@ -53,3 +53,15 @@ Lỗi có sẵn trong gói. Đã sửa cả chín, chủ dự án đã duyệt h
 | 12 | Nét kết bị bỏ khi rơi đúng chỗ sang trang |
 | 13 | Không cho sang trang giữa đầu đề và câu đầu tiên |
 | 14 | Đoạn văn hai, ba dòng không bị chia sang hai cột |
+
+## Thấy thêm khi soi ba văn bản chung (`book--*`)
+
+Lỗi có sẵn, chưa sửa, chờ chủ dự án quyết định:
+
+| # | Gói | Chỗ | Hiện tượng |
+|---|---|---|---|
+| 15 | university-01 | Ghi chú lề cạnh `BookExample` | Đường kẻ đầu ví dụ chạy hết cả cột lề, cắt ngang đầu đề của ghi chú |
+| 16 | solution-03 | Tab lề trang | Chữ dọc nằm đè lên viền cam, không nằm trong phần xanh. Đã có trong ảnh chuẩn cũ `showcase.pdf` |
+| 17 | topic-06 | Thanh đầu đề Mục lục | Chữ `MỤC LỤC` dính mép trên của thanh, mép dưới thừa |
+
+Đã xem và không tính là lỗi: school-10 không đánh số công thức (gói cảnh báo W13); chữ "Mục lục" ở chân trang exam-04 là nút quay về mục lục; bảy kiểu không in mức độ câu hỏi vì đã khai `ignores={level}`.
