@@ -31,6 +31,7 @@ class Contract(unittest.TestCase):
             lambda c: c["example"]["keys"].pop("number"),
             lambda c: c["exercise"]["keys"]["resume"].update(default="co"),
             lambda c: c["term"].update(keys={"title": {"type": "text"}}),
+            lambda c: c["sidefigure"]["keys"].update(label={"type": "label"}),
         ):
             self.assertTrue(bad(change))
 

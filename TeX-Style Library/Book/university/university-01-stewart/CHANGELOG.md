@@ -3,6 +3,7 @@
 Tất cả các thay đổi đáng chú ý của dự án được ghi nhận tại đây.
 
 ## [Unreleased]
+- `\stimmini` thành lệnh chung `\BookSideFigure[width=]{chữ}{hình}`, nét vẽ giữ nguyên; tên cũ không còn nhận. Khóa `align`, `gap` bỏ; gói tự canh như trước.
 - `\stkey` thành lệnh chung `\BookKey`, nét vẽ giữ nguyên; tên cũ không còn nhận.
 - `BookSummary` hết đúng cuối trang thì nét vàng kết thúc không rơi sang trang sau.
 - Mục lục dùng tên ngắn `short` của chương và mục, như đầu trang.

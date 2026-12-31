@@ -83,6 +83,28 @@
     \end {center}
   }
 
+% Hình rộng quá phần của mình thì thu lại; mép trên của hình ngang dòng chữ đầu.
+\box_new:N \l__tsbook_side_box
+\dim_new:N \l__tsbook_side_dim
+\BookDeclareRenderer {sidefigure}
+  {
+    \par \addvspace { \medskipamount }
+    \dim_set:Nn \l__tsbook_side_dim { \BookIfValueTF {width} { \BookValue {width} } { 0.4 } \linewidth }
+    \hbox_set:Nn \l__tsbook_side_box { \color_group_begin: \ignorespaces #2 \unskip \color_group_end: }
+    \dim_compare:nNnT { \box_wd:N \l__tsbook_side_box } > { \l__tsbook_side_dim }
+      { \box_resize_to_wd:Nn \l__tsbook_side_box { \l__tsbook_side_dim } }
+    \noindent
+    \begin {minipage} [t] { \dim_eval:n { \linewidth - \l__tsbook_side_dim - 1.2em } }
+      \ignorespaces #1 \par
+    \end {minipage}
+    \hfill
+    \begin {minipage} [t] { \l__tsbook_side_dim }
+      \centering
+      \raisebox { \dim_eval:n { \ht \strutbox - \box_ht:N \l__tsbook_side_box } } { \box_use:N \l__tsbook_side_box }
+    \end {minipage}
+    \par \addvspace { \medskipamount }
+  }
+
 % --- bài tập, đề thi, lời giải ---
 \BookDeclareRenderer {exercise}
   {

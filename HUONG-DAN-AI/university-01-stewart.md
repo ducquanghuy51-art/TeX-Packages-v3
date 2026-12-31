@@ -164,6 +164,8 @@ Bốn khóa dùng ở nhiều lệnh: `title` là tên in ở đầu; `number` l
 - `\begin{BookFigure}[khóa] ... \end{BookFigure}`: Hình có chú thích và số. Bên trong là hình bất kỳ, kể cả hình do gói tính toán vẽ. Khóa `number`, `label`.
   - `caption`: chú thích.
   - `place`: trong khối chữ, ở lề, hay tràn rộng; nhận `text`, `margin`, `wide`, bỏ trống là `text`.
+- `\BookSideFigure[khóa]{chữ}{hình}`: Chữ bên trái, hình bên phải, cho đề bài hay lời giải ngắn. Khối không ngắt trang và hình không có số; hình cần số, chú thích thì dùng BookFigure.
+  - `width`: phần bề ngang dòng dành cho hình; bỏ trống thì theo kiểu sách.
 - `\begin{BookExercise}[khóa] ... \end{BookExercise}`: Một tập bài; các câu hỏi bên trong đếm lại từ 1. Khóa `title`, `number`, `label`.
   - `lead`: lời dẫn chung cho các câu.
   - `resume`: đếm câu tiếp theo tập bài trước; nhận `true`, `false`, bỏ trống là `false`.
@@ -670,51 +672,6 @@ Hệ số a âm.
     plot ({\x},{\x*\x-4*\x+3});
   \fill[stCrimson] (2,-1) circle (2.4pt);
 \end{stgraph}
-```
-
-- `\stimmini[khóa]{chữ}{hình}`: Chữ bên trái, hình bên phải; tự chừa chỗ theo bề rộng hình.
-  - `[khóa]`: các khóa ratio, align, gap
-  - `{chữ}`: đoạn văn
-  - `{hình}`: tikzpicture, stgraph, bảng hoặc \includegraphics
-  - `ratio=`: phần bề rộng dành cho hình; 0 là giữ cỡ thật; số từ 0 đến dưới 1, bỏ trống là `0`
-  - `align=`: canh theo chiều cao: auto tự chọn, t trên, c giữa, b dưới; nhận `auto`, `t`, `c`, `b`, bỏ trống là `auto`
-  - `gap=`: khoảng cách giữa chữ và hình; số từ 0 đến dưới 1, bỏ trống là `0.035`
-
-Tự canh.
-
-```latex
-\stimmini{Đồ thị hàm số $y=x^2-2$ là parabol có đỉnh $(0;-2)$, bề lõm quay lên trên
-  và nhận trục tung làm trục đối xứng.}
-  {\begin{stgraph}[ymin=-3, ymax=3, unit=0.5]
-    \draw[stBlue,very thick,domain=-2.2:2.2,smooth,variable=\x] plot ({\x},{\x*\x-2});
-  \end{stgraph}}
-```
-
-Canh trên, đổi bề rộng và khoảng cách.
-
-```latex
-\stimmini[ratio=0.3, align=t, gap=0.08]{Chữ bắt đầu ngang mép trên của hình. Hình chiếm $30\%$ bề rộng dòng.}
-  {\begin{stgraph}[ymin=-3, ymax=3, unit=0.5]
-    \draw[stBlue,very thick,domain=-2.2:2.2,smooth,variable=\x] plot ({\x},{\x*\x-2});
-  \end{stgraph}}
-```
-
-Canh giữa.
-
-```latex
-\stimmini[align=c]{Chữ nằm giữa chiều cao của hình.}
-  {\begin{stgraph}[ymin=-3, ymax=3, unit=0.5]
-    \draw[stBlue,very thick,domain=-2.2:2.2,smooth,variable=\x] plot ({\x},{\x*\x-2});
-  \end{stgraph}}
-```
-
-Canh dưới.
-
-```latex
-\stimmini[align=b]{Dòng cuối của chữ ngang mép dưới của hình.}
-  {\begin{stgraph}[ymin=-3, ymax=3, unit=0.5]
-    \draw[stBlue,very thick,domain=-2.2:2.2,smooth,variable=\x] plot ({\x},{\x*\x-2});
-  \end{stgraph}}
 ```
 
 ### Bài tập và tổng kết

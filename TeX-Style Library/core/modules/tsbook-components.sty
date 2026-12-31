@@ -7,6 +7,7 @@
 % --- khai báo cách vẽ ---
 % Môi trường:       \BookDeclareRenderer{example}{<mở>}{<đóng>}
 % Lệnh, lời giải:   \BookDeclareRenderer{note}{<mã, nội dung là #1>}
+% Chữ cạnh hình:    \BookDeclareRenderer{sidefigure}{<mã, chữ là #1, hình là #2>}
 % Khóa mà gói không dùng khai ở ignores để ghi vào log: \BookDeclareRenderer[ignores={image}]{...}
 \seq_new:N \g__tsbook_fallback_seq
 \bool_new:N \g__tsbook_fallback_bool
@@ -21,8 +22,9 @@
         \clist_gset_eq:cN { g__tsbook_ignores_#2_clist } \l__tsbook_ignores_clist
         \seq_gremove_all:Nn \g__tsbook_fallback_seq {#2}
         \bool_if:NT \g__tsbook_fallback_bool { \seq_gput_right:Nn \g__tsbook_fallback_seq {#2} }
-        \str_if_eq:eeTF { \tl_use:c { c__tsbook_form_#2_tl } } { environment }
-          { \__tsbook_declare:nnn {#2} } { \__tsbook_declare:nn {#2} }
+        \str_case_e:nnF { \tl_use:c { c__tsbook_form_#2_tl } }
+          { { environment } { \__tsbook_declare:nnn {#2} } { pair } { \__tsbook_declare_pair:nn {#2} } }
+          { \__tsbook_declare:nn {#2} }
       }
       {
         \msg_error:nnnee { tsbook } { component-unknown } {#2} { \seq_use:Nn \g__tsbook_components_seq { ,~ } } { }
@@ -35,6 +37,8 @@
   }
 \cs_new_protected:Npn \__tsbook_declare:nn #1#2
   { \cs_gset_protected:cpn { __tsbook_render_#1:n } ##1 {#2} }
+\cs_new_protected:Npn \__tsbook_declare_pair:nn #1#2
+  { \cs_gset_protected:cpn { __tsbook_render_#1:nn } ##1##2 {#2} }
 \cs_new_protected:Npn \__tsbook_render:nn #1#2 { \use:c { __tsbook_render_#1:n } {#2} }
 
 % --- thứ tự chung: đọc khóa, đánh số, việc riêng, ghi chữ ký, đồng bộ bộ đếm, vẽ, đặt nhãn ---
@@ -137,8 +141,20 @@
           { \exp_args:Nc \NewDocumentCommand {#2} { O{} +m } { \__tsbook_content:nnn {#1} {##1} {##2} } }
         { command }
           { \exp_args:Nc \NewDocumentCommand {#2} { O{} } { \__tsbook_content:nnn {#1} {##1} { } } }
+        { pair }
+          { \exp_args:Nc \NewDocumentCommand {#2} { O{} +m +m } { \__tsbook_pair:nnnn {#1} {##1} {##2} {##3} } }
         { inline } { \exp_args:Nc \__tsbook_inline:Nn {#2} {#1} }
       }
+  }
+% Hai nội dung cạnh nhau: chỉ dàn trang nên không chữ ký, giá trị của khối bao ngoài giữ nguyên.
+% Phương án viết ở phần chữ được xếp ngay trong phần chữ.
+\cs_new_protected:Npn \__tsbook_pair:nnnn #1#2#3#4
+  {
+    \__tsbook_flush_choices:
+    \group_begin:
+      \__tsbook_read_keys:nn {#1} {#2}
+      \use:c { __tsbook_render_#1:nn } { #3 \__tsbook_flush_choices: } {#4}
+    \group_end:
   }
 % Chữ trong câu: không khóa, không chữ ký, không mở nhóm; giá trị của khối bao ngoài giữ nguyên.
 % Trong dấu trang PDF chỉ còn chữ.

@@ -271,7 +271,7 @@ LEVELS = {"core": "Sách", "exam": "Đề thi", "notebook": "Sổ ghi chép"}
 
 
 def value_type(spec):
-    return {"kind": TYPES.get(spec["type"], {"label": "nhãn", "number": "số, auto hoặc none", "dim": "độ dài"}.get(spec["type"], spec["type"])),
+    return {"kind": TYPES.get(spec["type"], {"label": "nhãn", "number": "số, auto hoặc none", "dim": "độ dài", "ratio": "số từ 0.1 đến dưới 1"}.get(spec["type"], spec["type"])),
             "values": spec.get("values"), "default": spec.get("default")}
 
 

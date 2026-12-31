@@ -42,5 +42,5 @@ Chạy `latexmk <tệp>.tex` từ thư mục gói; cần ít nhất hai lượt.
 
 ## Giới hạn
 
-- `BookFigure` luôn đứng giữa dòng. Muốn hình cạnh lời giải thì dùng `\smimmini`.
-- Khối `\smimmini` và `smtwoways` không ngắt trang.
+- `BookFigure` luôn đứng giữa dòng. Muốn hình cạnh lời giải thì dùng `\BookSideFigure`.
+- Khối `\BookSideFigure` và `smtwoways` không ngắt trang.

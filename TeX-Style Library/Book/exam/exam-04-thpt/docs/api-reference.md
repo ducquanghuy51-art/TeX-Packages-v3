@@ -44,7 +44,6 @@ Mẫu: [`examples/showcase.tex`](../examples/showcase.tex); riêng bìa áo ở 
 | Tên | Ý nghĩa |
 | :--- | :--- |
 | `\vnthptheva{x=1\\y=2}`, `\vnthpthoac{x=1\\x=2}` | hệ, tuyển |
-| `\vnthptimmini[tỉ lệ]{chữ}{hình}` | chữ bên trái, hình bên phải |
 | `\vnthptgraphic{mô tả}{hình}` | hình kèm mô tả cho trình đọc màn hình |
 | `\vnthptmathtext{cách đọc}{công thức}` | công thức kèm cách đọc |
 | `\vnthptdecorative{nội dung}` | phần trang trí, trình đọc màn hình bỏ qua |

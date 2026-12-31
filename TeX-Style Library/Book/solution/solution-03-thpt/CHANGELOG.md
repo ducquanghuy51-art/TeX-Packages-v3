@@ -1,4 +1,5 @@
 ## [Unreleased]
+- `\smimmini` thành lệnh chung `\BookSideFigure[width=]{chữ}{hình}`, nét vẽ giữ nguyên; tên cũ không còn nhận. Bề rộng ghi bằng số, bỏ tên `small`, `medium`, `wide`.
 - `\smkey` thành lệnh chung `\BookKey`, nét vẽ giữ nguyên; tên cũ không còn nhận.
 - `smexamreport`: số phút các mức luôn cộng lại đúng `time`, tỉ lệ cộng lại đúng 100%.
 - `\smplaus`, `\smwrong`, `\smright`: dấu đúng, sai cách chữ 4pt.

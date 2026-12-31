@@ -3,6 +3,7 @@
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
 ## [Unreleased]
+- `\olimmini` thành lệnh chung `\BookSideFigure[width=]{chữ}{hình}`, nét vẽ giữ nguyên; tên cũ không còn nhận.
 - `BookQuestion` mức cao nhất chỉ ghi tên mức một lần.
 - `oltechniqueatlas`: nền của hàng phủ đúng từ viền trái tới viền phải, ba cột chữ rộng bằng nhau, hàng tiêu đề không còn khoảng trống thừa phía trên.
 - Chỉ biên dịch bằng `lualatex`; máy khác dừng ngay với một dòng báo lỗi của `tsengine`. Chép gói sang máy khác thì chép kèm `core/modules/tsengine.sty` và `tsoptions.sty`.

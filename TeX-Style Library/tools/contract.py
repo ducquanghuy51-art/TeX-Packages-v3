@@ -4,8 +4,8 @@ import tomllib
 from pathlib import Path
 
 LIBRARY = Path(__file__).resolve().parent.parent
-TYPES = {"text", "label", "bool", "choice", "number", "dim"}
-FORMS = {"environment", "content", "command", "body", "inline"}
+TYPES = {"text", "label", "bool", "choice", "number", "dim", "ratio"}
+FORMS = {"environment", "content", "command", "body", "inline", "pair"}
 LEVELS = {"core": "Lõi", "exam": "Đề thi", "notebook": "Ghi chép"}
 SCOPES = {"book", "chapter", "section", "set"}
 KEY = re.compile(r"[a-z]+(?:-[a-z]+)*")
@@ -55,6 +55,8 @@ def problems(contract):
             found.append(f"{name}: form hoặc level lạ")
         if item.get("form") == "inline" and (item.get("keys") or "counter" in item):
             found.append(f"{name}: dạng inline không có khóa và bộ đếm")
+        if item.get("form") == "pair" and ("counter" in item or {"title", "label"} & set(item.get("keys", {}))):
+            found.append(f"{name}: dạng pair chỉ dàn trang, không có bộ đếm, title, label")
         if not re.fullmatch(r"Book[A-Z][A-Za-z]*", item.get("command", "")):
             found.append(f"{name}: tên lệnh phải có dạng BookXxx")
         if item.get("command") in commands:
@@ -112,7 +114,7 @@ def usage(item):
     name, keys = item["command"], "[...]" if item.get("keys") else ""
     if item["form"] in ("environment", "body"):
         return f"\\begin{{{name}}}{keys}"
-    return f"\\{name}{keys}" + ("{...}" if item["form"] in ("content", "inline") else "")
+    return f"\\{name}{keys}" + {"content": "{...}", "inline": "{...}", "pair": "{...}{...}"}.get(item["form"], "")
 
 
 def key_line(name, key):
@@ -122,7 +124,8 @@ def key_line(name, key):
 
 
 def describe(key):
-    names = {"text": "chữ", "label": "nhãn", "bool": "`true`, `false`", "number": "`auto`, `none` hoặc số nguyên", "dim": "độ dài"}
+    names = {"text": "chữ", "label": "nhãn", "bool": "`true`, `false`", "number": "`auto`, `none` hoặc số nguyên", "dim": "độ dài",
+             "ratio": "số từ 0.1 đến dưới 1"}
     return ", ".join(f"`{v}`" for v in key["values"]) if key["type"] == "choice" else names[key["type"]]
 
 
@@ -138,7 +141,7 @@ def expected_strings(contract):
     """Mọi thành phần có tiêu đề phải có tên trong từng ngôn ngữ; loại con (kind) cũng vậy."""
     names = set()
     for name, item in contract["component"].items():
-        if item["form"] == "inline":
+        if item["form"] in ("inline", "pair"):
             continue
         names.add(name)
         names |= {f"{name}.{v}" for v in item.get("keys", {}).get("kind", {}).get("values", [])}

@@ -165,6 +165,8 @@ Bốn khóa dùng ở nhiều lệnh: `title` là tên in ở đầu; `number` l
   - `kind`: loại; nhận `note`, `tip`, `warning`, bỏ trống là `note`.
 - `\begin{BookFigure}[khóa] ... \end{BookFigure}`: Hình có chú thích và số. Bên trong là hình bất kỳ, kể cả hình do gói tính toán vẽ. Khóa `number`, `label`. Kiểu sách này không dùng `place`.
   - `caption`: chú thích.
+- `\BookSideFigure[khóa]{chữ}{hình}`: Chữ bên trái, hình bên phải, cho đề bài hay lời giải ngắn. Khối không ngắt trang và hình không có số; hình cần số, chú thích thì dùng BookFigure.
+  - `width`: phần bề ngang dòng dành cho hình; bỏ trống thì theo kiểu sách.
 - `\begin{BookExercise}[khóa] ... \end{BookExercise}`: Một tập bài; các câu hỏi bên trong đếm lại từ 1. Khóa `title`, `number`, `label`.
   - `lead`: lời dẫn chung cho các câu.
   - `resume`: đếm câu tiếp theo tập bài trước; nhận `true`, `false`, bỏ trống là `false`.
@@ -348,18 +350,14 @@ Hệ và tuyển.
 \[\vnthptheva{x+y=3\\x-y=1}\qquad\vnthpthoac{x=1\\x=-3}\]
 ```
 
-- `\vnthptimmini[tỉ lệ]{chữ}{hình}`: Chữ bên trái, hình bên phải.
-  - `[tỉ lệ]`: phần bề ngang dành cho hình; bỏ trống là 0.36
-  - `{chữ}`: phần bên trái
-  - `{hình}`: phần bên phải
 - `\vnthptgraphic{mô tả}{hình}`: Hình kèm mô tả cho trình đọc màn hình.
   - `{mô tả}`: lời mô tả, không in ra
   - `{hình}`: mã TikZ hoặc ảnh
 
-Đề bài cạnh hình.
+Đồ thị kèm mô tả, đặt cạnh đề bài.
 
 ```latex
-\vnthptimmini{Miền phẳng được giới hạn bởi $y=x^2$, trục hoành và đường thẳng $x=2$. Tính diện tích của miền.}{%
+\BookSideFigure{Miền phẳng được giới hạn bởi $y=x^2$, trục hoành và đường thẳng $x=2$. Tính diện tích của miền.}{%
   \vnthptgraphic{Đồ thị y bằng x bình phương, phần dưới đồ thị tới x bằng 2 được tô nhạt.}{%
     \begin{tikzpicture}[scale=.72]
       \fill[vnthptbglight] (0,0)--plot[domain=0:2,samples=40](\x,{\x*\x})--(2,0)--cycle;
@@ -368,13 +366,6 @@ Hệ và tuyển.
       \draw[vnthptmaincolor,thick,domain=0:2.1,samples=40] plot(\x,{\x*\x});
       \draw[dashed] (2,0) node[below]{$2$}--(2,4);
     \end{tikzpicture}}}
-```
-
-Hình hẹp hơn.
-
-```latex
-\vnthptimmini[.2]{Tính đường chéo của hình vuông cạnh $1$.}{%
-  \begin{tikzpicture} \draw (0,0) rectangle (1.4,1.4) (0,0)--(1.4,1.4); \end{tikzpicture}}
 ```
 
 - `\vnthptmathtext{cách đọc}{công thức}`: Công thức kèm cách đọc cho trình đọc màn hình.

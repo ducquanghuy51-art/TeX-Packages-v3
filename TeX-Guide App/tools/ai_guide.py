@@ -187,14 +187,14 @@ COMMON = {"title": "tên in ở đầu", "number": "số thứ tự, bỏ trốn
 MEANING = {"kind": "loại", "form": "in đủ chữ và số, chỉ số, hay số trang", "caption": "chú thích", "place": "trong khối chữ, ở lề, hay tràn rộng",
            "type": "tự luận, trắc nghiệm, đúng sai, trả lời ngắn, viết dài", "correct": "đánh dấu phương án đúng"}
 FILLED = {"BookChapter": "tên", "BookSection": "tên", "BookSubsection": "tên", "BookNote": "chữ", "BookAnswer": "đáp án", "BookChoice": "phương án", "BookRef": "nhãn",
-          "BookTerm": "thuật ngữ", "BookKey": "chữ trên phím"}
+          "BookTerm": "thuật ngữ", "BookKey": "chữ trên phím", "BookSideFigure": "chữ|hình"}
 
 
 def shared_command(item, dead):
     """Một lệnh Book*: cú pháp, việc, các khóa quen, rồi mỗi khóa khác một dòng."""
     name, unused = item["command"], dead.get(item["id"], ())
     keys = "[khóa]" if item["keys"] else ""
-    head = f"\\begin{{{name}}}{keys} ... \\end{{{name}}}" if item["environment"] else f"\\{name}{keys}" + (f"{{{FILLED[name]}}}" if name in FILLED else "")
+    head = f"\\begin{{{name}}}{keys} ... \\end{{{name}}}" if item["environment"] else f"\\{name}{keys}" + "".join(f"{{{x}}}" for x in FILLED.get(name, "").split("|") if x)
     known = [k["key"] for k in item["keys"] if k["key"] in COMMON or name == "BookCover"]
     lines = [f"- `{head}`: {item['intro']}" + (f" Khóa {listing(known)}." if known else "") + (f" Kiểu sách này không dùng {listing(sorted(unused))}." if unused else "")]
     for k in item["keys"]:

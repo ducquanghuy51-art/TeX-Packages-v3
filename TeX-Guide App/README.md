@@ -43,12 +43,12 @@ Lệnh riêng của một kiểu sách viết ở `content/book/styles/<kiểu>.
 
 ```latex
 %@ Tên nhóm
-%# stimmini | Nghĩa của lệnh.
+%# stbbt | Nghĩa của lệnh.
 %- {chữ} | nghĩa đối số
 %- align= | auto, t, c, b | auto | giá trị, mặc định, nghĩa của khóa
 %- = tên_lệnh_khác            (chép các khóa của lệnh khác; thêm ` | khóa=giá trị` nếu mặc định khác)
 %- ~ khóa | lý do             (khóa có trong mã nhưng cố ý không ghi)
-%! stimmini: Tên ví dụ
+%! stbbt: Tên ví dụ
 %* cả trang                   (chỉ khi lệnh tự mở trang: ảnh lấy cả trang; thêm `| 2` để lấy trang có nội dung thứ hai; phần không dựng chung được thì ghi `%* chỉ mã | lý do`)
 mã TeX
 ```

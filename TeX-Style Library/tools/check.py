@@ -52,7 +52,7 @@ addcontentsline arraystretch backmatter baselinestretch bibname blacksquare bm c
 contentsline contentsname crefpairconjunction crefpairgroupconjunction crefrangeconjunction csname dfrac do equation familydefault
 figurename footnotesize footrule footrulewidth frac frontmatter headrule headrulewidth id ifconvertcolorsD ifconvertcolorsU item
 label DefaultLoversize LettrineFontHook LettrineTextFont leftmark lozenge mainmatter makelabel markboth markright Needspace normalsize numberline part partmark partname
-phantomsection proofname qedsymbol refname rightmark rmdefault scriptsize section sectionmark sfdefault square string subsection
+phantomsection proofname qedsymbol refname rightmark rmdefault scriptsize section sectionmark sfdefault small square string subsection
 subsubsection tablename tableofcontents tcthemenext texorpdfstring textsuperscript tfrac thechapter theequation thefigure
 theHchapter theHequation theHsection thepart thesection thesubsection tiny ttdefault vec write
 """.split())
@@ -227,7 +227,7 @@ def check_prefix(report, root, prefix):
     reference = root / "docs" / "api-reference.md"
     written = set(re.findall(r"[A-Za-z]+", reference.read_text(encoding="utf-8"))) if reference.is_file() else set()
     for name in [*found["commands"], *found["environments"]]:
-        if name.startswith(prefix) and name.rstrip("*") not in written:
+        if name.startswith(prefix) and name not in FOREIGN and name.rstrip("*") not in written:
             report.add("P2", who, f"tên công khai không có trong docs/api-reference.md: {name}")
 
 

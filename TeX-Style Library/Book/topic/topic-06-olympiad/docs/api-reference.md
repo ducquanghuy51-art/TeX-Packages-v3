@@ -49,7 +49,6 @@ Dùng trong `tikzpicture`; đổi cỡ bằng `[olympscale=1cm]` để chấm đ
 | `\olcircumcenter{O}{A}{B}{C}`, `\olorthocenter{H}{A}{B}{C}` | tâm ngoại tiếp, trực tâm |
 | `\olfoot{D}{A}{B}{C}` | chân đường vuông góc từ `A` xuống `BC` |
 | `\olcircumcircle[kiểu]{A}{B}{C}` | vẽ đường tròn ngoại tiếp |
-| `\olimmini[tỉ lệ]{chữ}{hình}` | chữ bên trái, hình bên phải |
 
 Kiểu nét: `olympline`, `olympaux`, `olympcircle`, `olympconcyclic`, `olympradaxis`, `olymppolygon`.
 

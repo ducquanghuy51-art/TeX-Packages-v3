@@ -1,8 +1,8 @@
 # Hợp đồng lệnh Book* v2: nơi DUY NHẤT khai báo lệnh, khóa, mặc định (plan-015, mục 4 và 7).
 # Sửa xong chạy: python tools/check.py contract   (sinh lại core/def/tsbook-contract.def và core/docs/contract.md)
 #
-# Kiểu khóa: text · label · bool · choice (kèm values) · number (auto | none | số nguyên) · dim
-# Dạng: environment · body (gom cả thân) · content (khóa và nội dung) · command (chỉ khóa) · inline (chỉ chữ trong câu, không khóa)
+# Kiểu khóa: text · label · bool · choice (kèm values) · number (auto | none | số nguyên) · dim · ratio (từ 0.1 đến dưới 1)
+# Dạng: environment · body (gom cả thân) · content (khóa và nội dung) · command (chỉ khóa) · inline (chỉ chữ trong câu, không khóa) · pair (khóa và hai nội dung đặt cạnh nhau, không chữ ký)
 # counter: bộ đếm của lõi; scope: phạm vi đánh số lại (book · chapter · section · set = trong một tập bài hoặc một đề)
 
 version = "2.0"
@@ -200,6 +200,14 @@ caption = { type = "text" }
 place   = { type = "choice", values = ["text", "margin", "wide"], default = "text" }
 number  = { type = "number", default = "auto" }
 label   = { type = "label" }
+
+[component.sidefigure]
+command = "BookSideFigure"
+form = "pair"
+level = "core"
+about = "chữ bên trái, hình bên phải; không đánh số, không ngắt trang"
+[component.sidefigure.keys]
+width = { type = "ratio", about = "phần bề ngang dòng dành cho hình; bỏ trống thì theo kiểu sách" }
 
 # --- bài tập và lời giải --------------------------------------------------------------------------
 

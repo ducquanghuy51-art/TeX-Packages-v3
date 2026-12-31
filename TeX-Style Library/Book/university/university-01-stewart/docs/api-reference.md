@@ -73,7 +73,6 @@ Nội dung có `layout=auto` được dựng hai lần để đo. Lệnh ghi ra 
 | `\stbbtcubic[khóa]{x1}{x2}{y1}{y2}` | hàm bậc ba có hai cực trị |
 | `\stbbtquartic[khóa]{x1}{x2}{x3}{y1}{y2}{y3}` | hàm bậc bốn có ba cực trị |
 | `\begin{stgraph}[xmin=, xmax=, ymin=, ymax=, unit=, ticks=]` | hệ trục có lưới; bên trong là mã TikZ |
-| `\stimmini[ratio=, align=, gap=]{chữ}{hình}` | chữ bên trái, hình bên phải; `align` nhận `auto`, `t`, `c`, `b` |
 
 Thêm dấu `*` ngay sau tên lệnh bảng (`\stbbt*`) để căn giữa cả bảng.
 

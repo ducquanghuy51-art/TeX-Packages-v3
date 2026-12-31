@@ -36,4 +36,4 @@ Trong `BookProof` hoặc `BookSolution`, tách từng ý bằng `olclaim` rồi 
 ## Giới hạn
 
 - `\olcircumcenter` báo lỗi khi ba điểm thẳng hàng.
-- `BookFigure` luôn đứng giữa dòng; hình cạnh chữ dùng `\olimmini`, khối này không ngắt trang và không đánh số hình.
+- `BookFigure` luôn đứng giữa dòng; hình cạnh chữ dùng `\BookSideFigure`, khối này không ngắt trang và không đánh số hình.

@@ -23,13 +23,18 @@
         { bool }   { \clist_if_in:nnTF {#2} {#3} { \prg_return_true: } { \prg_return_false: } }
         { number }
           { \regex_match:nnTF { \A (auto|none|[0-9]+) \Z } {#3} { \prg_return_true: } { \prg_return_false: } }
+        { ratio }
+          { \regex_match:nnTF { \A 0? \. [1-9] [0-9]* \Z } {#3} { \prg_return_true: } { \prg_return_false: } }
       }
       { \prg_return_true: }
   }
 \cs_new_protected:Npn \__tsbook_bad_value:nnnn #1#2#3#4
   {
     \msg_error:nneee { tsbook } { key-value } { \tl_to_str:n {#1} } { \tl_to_str:n {#4} }
-      { \str_if_eq:nnTF {#2} { number } { auto,~none,~so~nguyen } { \clist_use:nn {#3} { ,~ } } }
+      {
+        \str_case:nnF {#2} { { number } { auto,~none,~so~nguyen } { ratio } { so~tu~0.1~den~duoi~1 } }
+          { \clist_use:nn {#3} { ,~ } }
+      }
   }
 \cs_generate_variant:Nn \msg_error:nnnnn { nneee , nnnee }
 \cs_generate_variant:Nn \msg_warning:nnnn { nnee , nnen }
@@ -117,6 +122,10 @@
     \tl_set:Nn \l__tsbook_component_tl {#1}
     \bool_set_true:N \l__tsbook_sign_bool
     \clist_map_inline:Nn \c__tsbook_common_clist { \tl_clear:c { l__tsbook_value_##1_tl } }
+    \__tsbook_read_keys:nn {#1} {#2}
+  }
+\cs_new_protected:Npn \__tsbook_read_keys:nn #1#2
+  {
     \seq_map_inline:cn { g__tsbook_keys_#1_seq }
       { \tl_set_eq:cc { l__tsbook_value_##1_tl } { c__tsbook_default_#1_##1_tl } }
     \tl_if_blank:nF {#2} { \keys_set:nn { tsbook/component/#1 } {#2} }

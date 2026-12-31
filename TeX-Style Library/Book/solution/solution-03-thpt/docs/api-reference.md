@@ -24,7 +24,6 @@ Dùng trong `BookSolution`. Lời giải có `\smstep`, `\smphase` hay `smtfsolu
 | `\smconc{ý}{Đ hoặc S}{lý do}` | dòng kết luận một ý đúng sai |
 | `\begin{smtwoways}{cách 1}{cách 2}` | hai cách giải cạnh nhau |
 | `\smwaybreak` | ngăn hai cách trong `smtwoways` |
-| `\smimmini[rộng]{lời giải}{hình}` | lời giải bên trái, hình bên phải; rộng là tỉ lệ của hình, hoặc `small`, `medium`, `wide` |
 
 ## Câu đúng sai xét từng ý
 

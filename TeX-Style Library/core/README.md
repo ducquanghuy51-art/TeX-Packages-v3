@@ -47,6 +47,8 @@ Xem \BookRef{ex:1}.
 
 Cách vẽ của lệnh dạng `inline` (`term`, `key`) nhận chữ ở `#1` và phải tự đóng nhóm khi đổi phông, màu; `\BookValue` lúc đó là của khối bao ngoài.
 
+Cách vẽ của dạng `pair` (`sidefigure`) nhận chữ ở `#1`, hình ở `#2`, mỗi thứ chỉ được dùng một lần. Mã chạy trong nhóm: thiết lập cần cho đoạn văn kế tiếp thì đặt sau `\aftergroup`. `width` trống nghĩa là theo mặc định của gói.
+
 | Lệnh | Việc |
 | :--- | :--- |
 | `\BookValue{khóa}` | giá trị đã đọc; thêm `number` (số đầy đủ), `index` (số thứ tự), `state` (phương án: `true`, `false`, trống khi không được lộ) |

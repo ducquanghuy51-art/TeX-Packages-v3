@@ -164,6 +164,8 @@ Bốn khóa dùng ở nhiều lệnh: `title` là tên in ở đầu; `number` l
   - `kind`: loại; nhận `note`, `tip`, `warning`, bỏ trống là `note`.
 - `\begin{BookFigure}[khóa] ... \end{BookFigure}`: Hình có chú thích và số. Bên trong là hình bất kỳ, kể cả hình do gói tính toán vẽ. Khóa `number`, `label`. Kiểu sách này không dùng `place`.
   - `caption`: chú thích.
+- `\BookSideFigure[khóa]{chữ}{hình}`: Chữ bên trái, hình bên phải, cho đề bài hay lời giải ngắn. Khối không ngắt trang và hình không có số; hình cần số, chú thích thì dùng BookFigure.
+  - `width`: phần bề ngang dòng dành cho hình; bỏ trống thì theo kiểu sách.
 - `\begin{BookExercise}[khóa] ... \end{BookExercise}`: Một tập bài; các câu hỏi bên trong đếm lại từ 1. Khóa `title`, `number`, `label`.
   - `lead`: lời dẫn chung cho các câu.
   - `resume`: đếm câu tiếp theo tập bài trước; nhận `true`, `false`, bỏ trống là `false`.
@@ -472,27 +474,6 @@ Tâm ngoại tiếp, trực tâm, đường cao và các dấu góc. Đổi cỡ
   \olpoint{A}{A}{above} \olpoint{B}{B}{below left} \olpoint{C}{C}{below right}
   \olpoint{D}{D}{below} \olpoint{H}{H}{right} \olpoint{O}{O}{right}
 \end{tikzpicture}
-```
-
-- `\olimmini[tỉ lệ]{chữ}{hình}`: Chữ bên trái, hình bên phải.
-  - `[tỉ lệ]`: phần bề ngang của hình; bỏ trống là 0.44
-  - `{chữ}`: phần bên trái
-  - `{hình}`: phần bên phải
-
-Đề bài cạnh hình.
-
-```latex
-\olimmini[0.36]{%
-  Trong tam giác nhọn $ABC$ nội tiếp đường tròn bán kính $R$ với trực tâm $H$, ta có $AH=2R\cos A$.
-}{%
-  \begin{tikzpicture}[olympscale=0.5cm]
-    \coordinate (A) at (1.5,4.6); \coordinate (B) at (0,0); \coordinate (C) at (6,0);
-    \olorthocenter{H}{A}{B}{C}
-    \olcircumcircle[olympconcyclic]{A}{B}{C}
-    \draw[olympline] (A)--(B)--(C)--cycle;
-    \draw[olympaux] (A)--(H);
-    \olpoint{A}{A}{above} \olpoint{B}{B}{below left} \olpoint{C}{C}{below right} \olpoint{H}{H}{right}
-  \end{tikzpicture}}
 ```
 
 ### Đồ thị, bàn cờ, đồ thị tổ hợp
