@@ -56,12 +56,18 @@ Lỗi có sẵn trong gói. Đã sửa cả chín, chủ dự án đã duyệt h
 
 ## Thấy thêm khi soi ba văn bản chung (`book--*`)
 
-Lỗi có sẵn, chưa sửa, chờ chủ dự án quyết định:
+Lỗi có sẵn; đã sửa, chờ chủ dự án duyệt hình:
 
 | # | Gói | Chỗ | Hiện tượng |
 |---|---|---|---|
 | 15 | university-01 | Ghi chú lề cạnh `BookExample` | Đường kẻ đầu ví dụ chạy hết cả cột lề, cắt ngang đầu đề của ghi chú |
 | 16 | solution-03 | Tab lề trang | Chữ dọc nằm đè lên viền cam, không nằm trong phần xanh. Đã có trong ảnh chuẩn cũ `showcase.pdf` |
 | 17 | topic-06 | Thanh đầu đề Mục lục | Chữ `MỤC LỤC` dính mép trên của thanh, mép dưới thừa |
+
+| # | Sửa |
+|---|---|
+| 15 | Có ghi chú lề nằm ngang tầm thì đường kẻ dừng ở mép cột chữ; không có thì vẫn kẻ hết cột lề như thiết kế gốc. Cần ba lần biên dịch, `latexmk` tự chạy đủ |
+| 16 | Tab rộng thêm đúng bằng đoạn chữ được đẩy vào trong; chữ vẫn giữ khoảng cách in an toàn tới mép giấy |
+| 17 | Phần chừa phía trên chữ hoa bằng phần chừa phía dưới dòng chân |
 
 Đã xem và không tính là lỗi: school-10 không đánh số công thức (gói cảnh báo W13); chữ "Mục lục" ở chân trang exam-04 là nút quay về mục lục; bảy kiểu không in mức độ câu hỏi vì đã khai `ignores={level}`.

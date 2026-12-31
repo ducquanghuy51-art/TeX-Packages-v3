@@ -14,9 +14,9 @@
 % -- [10.01] Ghi chú lề cơ bản
 %  \st@margin[Tieu de]{noi dung}
 \NewDocumentCommand{\st@margin}{o m}{%
-  \marginpar{%
+  \st@marginpar{%
     \raggedright\sffamily\st@supportfont\color{stSlate}\parindent=0pt
-      {\color{stBlue}\rule{\marginparwidth}{0.9pt}}\par\nointerlineskip\vspace{4pt}%
+      {\leavevmode\st@savenotetop\color{stBlue}\rule{\marginparwidth}{0.9pt}}\par\nointerlineskip\vspace{4pt}%
     \IfValueT{#1}{{\bfseries\color{stBlue}\st@ls{80}{\MakeUppercase{#1}}}\par\vspace{3pt}}%
     #2\par}}
 
@@ -24,11 +24,11 @@
 % Common margin prose uses the support reading role.
 \newcommand*{\st@marginstart}[1]{%
   \raggedright\sffamily\st@supportfont\color{stSlate}\parindent=0pt
-  {\color{#1}\rule{\marginparwidth}{0.9pt}}\par\nointerlineskip\vspace{4pt}}
+  {\leavevmode\st@savenotetop\color{#1}\rule{\marginparwidth}{0.9pt}}\par\nointerlineskip\vspace{4pt}}
 
 %% ---- 13. \st@marginnote{Tieu de nho}{Noi dung} -------------------------------
 \newcommand{\st@marginnote}[2]{%
-  \marginpar{%
+  \st@marginpar{%
     \st@marginstart{stBlue}%
     \ifblank{#1}{}{{\bfseries\color{stBlue}\st@ls{80}{\MakeUppercase{#1}}}\par\vspace{3pt}}%
     #2\par}}
@@ -39,7 +39,7 @@
 \newcommand*{\st@marginfigh}{3.0cm}
 \newcommand{\st@marginfig}[2]{%
   \st@checkpositivedim{stmarginfigh}{\st@marginfigh}\st@ifinputvalid{}{\renewcommand*{\st@marginfigh}{3cm}}%
-  \marginpar{%
+  \st@marginpar{%
     \st@marginstart{stBlue}%
     \noindent\begin{tikzpicture}[baseline=0pt,font=\scriptsize\sffamily]
       \fill[white] (0,0) rectangle (\marginparwidth,-\st@marginfigh);
@@ -55,12 +55,12 @@
 
 %% ---- 15. \stbiobox{Ten}{Nam sinh - Nam mat}{Dong gop} -----------------------
 \newcommand{\stbiobox}[3]{%
-  \marginpar{%
+  \st@marginpar{%
     \raggedright\st@supportfont\parindent=0pt
     \begin{tcolorbox}[enhanced,width=\marginparwidth,
         colback=stWarmBg,colframe=stGold,boxrule=0.9pt,arc=0pt,
         left=6pt,right=6pt,top=5pt,bottom=6pt,before skip=0pt,after skip=0pt]
-      {\sffamily\bfseries\st@labelfont\color{stGold!70!black}%
+      {\leavevmode\st@savenotetop\sffamily\bfseries\st@labelfont\color{stGold!70!black}%
        \st@ls{160}{\st@lab{bio}}\par}\vspace{2pt}%
       {\sffamily\bfseries\fontsize{10}{12}\selectfont\color{stCrimson}#1\par}%
       {\sffamily\st@labelfont\color{stSlate!80}#2\par}\vspace{2pt}%
@@ -77,7 +77,7 @@
   \end{tikzpicture}}
 
 \newcommand{\st@warningmargin}[1]{%
-  \marginpar{%
+  \st@marginpar{%
     \st@marginstart{stGold}%
     \st@warntri\hspace{6pt}%
     {\bfseries\st@labelfont\color{stCrimson}\st@ls{140}{CẢNH BÁO}}\par

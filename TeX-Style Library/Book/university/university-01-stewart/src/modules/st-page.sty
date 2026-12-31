@@ -56,7 +56,48 @@
   \if@twoside\checkoddpage\ifoddpage\else
     \setlength{\st@ruleleft}{-\dimexpr\marginparsep+\marginparwidth\relax}%
     \setlength{\st@ruleright}{\textwidth}%
-  \fi\fi}
+  \fi\fi
+  \st@checkruleroom
+  \ifst@ruleblocked\setlength{\st@ruleleft}{0pt}\setlength{\st@ruleright}{\textwidth}\fi}
+% Một ghi chú lề nằm ngang tầm thì đường kẻ dừng ở mép cột chữ, không gạch qua ghi chú.
+% Vị trí thật chỉ biết khi đẩy trang nên được ghi vào aux và dùng ở lần chạy sau; đổi độ
+% dài đường kẻ không làm dời chữ, vì vậy kết quả ổn định.
+\newif\ifst@ruleblocked
+\newcount\st@ruleid
+\newcommand*{\st@writepos}[1]{\if@filesw\savepos\write\@auxout{#1}\fi}
+\newcommand*{\st@savenotetop}{\st@writepos{\string\st@notetop{\the\lastypos}}}
+\newcommand*{\st@savenotebottom}{%
+  \st@writepos{\string\st@notebottom{\the\ReadonlyShipoutCounter}{\the\lastypos}}}
+\newcommand{\st@marginpar}[1]{\marginpar{#1\par\st@savenotebottom}}
+\newcommand*{\st@notetop}[1]{\gdef\st@lasttop{#1}}
+\newcommand*{\st@notebottom}[2]{%
+  \expandafter\xdef\csname st@notes@#1\endcsname{%
+    \ifcsname st@notes@#1\endcsname\csname st@notes@#1\endcsname\fi{\st@lasttop}{#2}}}
+\newcommand*{\st@rulepos}[3]{\expandafter\gdef\csname st@rule@#1\endcsname{{#2}{#3}}}
+\AtBeginDocument{\if@filesw\immediate\write\@auxout{%
+  \@backslashchar providecommand\string\st@notetop[1]{}^^J%
+  \@backslashchar providecommand\string\st@notebottom[2]{}^^J%
+  \@backslashchar providecommand\string\st@rulepos[3]{}}\fi}
+\newcommand*{\st@checkruleroom}{%
+  \global\advance\st@ruleid\@ne
+  \edef\st@tempa{\string\st@rulepos{\the\st@ruleid}}%
+  \expandafter\st@writepos\expandafter{\st@tempa{\the\ReadonlyShipoutCounter}{\the\lastypos}}%
+  \st@ruleblockedfalse
+  \ifcsname st@rule@\the\st@ruleid\endcsname
+    \expandafter\expandafter\expandafter\st@scannotes\csname st@rule@\the\st@ruleid\endcsname
+  \fi}
+\newcommand*{\st@scannotes}[2]{% trang, độ cao của đường kẻ
+  \ifcsname st@notes@#1\endcsname
+    \def\st@ruley{#2}%
+    \expandafter\expandafter\expandafter\st@scannote\csname st@notes@#1\endcsname\relax\relax
+  \fi}
+\newcommand*{\st@scannote}[2]{% mép trên và mép dưới của từng ghi chú; chừa 6pt mỗi phía
+  \ifx\relax#1\else
+    \ifdim\st@ruley sp<\dimexpr#1sp+6pt\relax
+      \ifdim\st@ruley sp>\dimexpr#2sp-6pt\relax\st@ruleblockedtrue\fi
+    \fi
+    \expandafter\st@scannote
+  \fi}
 \newcommand{\st@bodywidebox}[1]{%
   \makebox[\textwidth][l]{\st@bodyrulebounds #1}}
 \newcommand{\st@partwidebox}[1]{%
