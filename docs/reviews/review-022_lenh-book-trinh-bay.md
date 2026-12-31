@@ -56,7 +56,7 @@ Lỗi có sẵn trong gói. Đã sửa cả chín, chủ dự án đã duyệt h
 
 ## Thấy thêm khi soi ba văn bản chung (`book--*`)
 
-Lỗi có sẵn; đã sửa, chờ chủ dự án duyệt hình:
+Lỗi có sẵn; đã sửa, chủ dự án đã duyệt hình:
 
 | # | Gói | Chỗ | Hiện tượng |
 |---|---|---|---|
