@@ -172,6 +172,7 @@ def check_manifest(report, root, manifest):
     check_entry(report, root, manifest)
     check_prefix(report, root, manifest["prefix"])
     check_engine(report, root)
+    check_font_order(report, root, manifest)
     check_baseline(report, root, manifest)
     theme = manifest["theme"]
     if set(theme) != {"color", "names"} or theme["color"] not in COLORS:
@@ -243,6 +244,28 @@ def check_engine(report, root):
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if found := OTHER_ENGINE.search(re.sub(r"(?<!\\)%.*", "", line)):
                 report.add("M3", who, f"rẽ nhánh theo máy biên dịch: {path.name}:{number} {found[0]}")
+
+
+def fonts_after_math(text):
+    """Dòng khai phông chữ nằm sau lệnh nạp unicode-math trong cùng một tệp."""
+    seen, late = False, []
+    for number, line in enumerate(text.splitlines(), 1):
+        line = re.sub(r"(?<!\\)%.*", "", line)
+        if re.search(r"\\set(?:main|sans|mono)font", line) and seen:
+            late.append(number)
+        seen = seen or bool(re.search(r"\\RequirePackage\s*(?:\[[^]]*\])?\s*\{\s*unicode-math\s*\}", line))
+    return late, seen
+
+
+def check_font_order(report, root, manifest):
+    """Khai phông chữ trước unicode-math: khai sau thì fontspec nạp thêm một bộ phông cho toán, chậm vô ích."""
+    who = key_of(root)
+    for path in sorted(p for p in (root / "src").rglob("*") if p.suffix in (".sty", ".cls", ".tex", ".def")):
+        late, loads = fonts_after_math(path.read_text(encoding="utf-8"))
+        for number in late:
+            report.add("M4", who, f"khai phông chữ sau unicode-math: {path.name}:{number}")
+        if loads and path.name == manifest["entry"]:
+            report.add("M4", who, f"{path.name} nạp unicode-math; để mô-đun phông nạp, sau khi khai phông chữ")
 
 
 def check_baseline(report, root, manifest):

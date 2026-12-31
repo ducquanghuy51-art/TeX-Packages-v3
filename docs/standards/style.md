@@ -7,6 +7,8 @@
 - Mọi gói dừng ngay với một thông báo nếu chạy bằng máy khác. Chỗ kiểm duy nhất là `core/modules/tsengine.sty`, do `tsoptions.sty` và `tsbook.cls` nạp.
 - Trong `src/` không rẽ nhánh theo máy, không nạp `iftex`, `inputenc` (M3). `.latexmkrc` có `$pdf_mode = 4`.
 - Phông khai bằng `fontspec`. Không dùng mã phông `T5`. Phông công thức kiểu cũ (`mathptmx` ở `university-01-stewart`) vẫn dùng được trên LuaLaTeX.
+- Thứ tự khai phông: `fontspec` → phông chữ (`\setmainfont`, `\setsansfont`, `\setmonofont`, `\newfontfamily`) → `unicode-math` → `\setmathfont` (M4). Nạp `unicode-math` trước thì `fontspec` nạp thêm một bộ phông chữ cho toán, chậm vô ích.
+- Mỗi gói chỉ đặt phông toán toàn bộ (`\setmathfont` không có `range`) một lần cho mỗi `version`: mỗi lần đặt phải lập lại cả bảng ký hiệu. Đo bằng thẻ `[bench]` trong lời commit.
 - Lý do không giữ ba máy: 13 trong 14 gói vốn đã khai LuaLaTeX là máy chính, và mỗi máy thêm một nhánh phông, một bộ ngắt dòng, một bộ ảnh phải duyệt.
 
 Gói tính toán vẫn chạy trên cả ba máy, xem [compute.md](compute.md).

@@ -566,7 +566,8 @@ def command_bench(args):
                 break
             ended = time.time()
             text = (copy / "trace.txt").read_text(encoding="utf-8")
-            first, last = (float(line.split(" ", 2)[1]) for line in (text.splitlines()[0], text.splitlines()[-1]))
+            marks = [line for line in text.splitlines() if not line.startswith("f ")]
+            first, last = (float(line.split(" ", 2)[1]) for line in (marks[0], marks[-1]))
             runs.append(self_times(text) | {"(khởi động LuaLaTeX)": first - started, "(xuất trang, nhúng phông)": ended - last})
         if runs:
             row["parts"] = {k: round(statistics.median(r.get(k, 0) for r in runs), 3) for k in runs[0]}

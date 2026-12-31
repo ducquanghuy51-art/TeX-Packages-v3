@@ -62,7 +62,6 @@
 \RequirePackage { mathtools }
 \PassOptionsToPackage { no-math } { fontspec }
 \RequirePackage { fontspec }
-\RequirePackage { unicode-math }
 \RequirePackage { graphicx }
 \RequirePackage { tikz }                                  %% before tcolorbox
 \RequirePackage { tcolorbox }

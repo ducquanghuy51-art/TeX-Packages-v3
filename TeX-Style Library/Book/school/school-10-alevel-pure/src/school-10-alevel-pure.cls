@@ -63,7 +63,6 @@
 \RequirePackage{mathtools}
 % --- 4-5 ---
 \RequirePackage{fontspec}
-\RequirePackage{unicode-math}
 \RequirePackage{luaotfload}
 \RequirePackage[british]{babel} % GR-1; ngắt từ tắt ở apm-text (GR-14)
 \RequirePackage{apm-fonts}

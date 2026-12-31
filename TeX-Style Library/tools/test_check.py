@@ -201,6 +201,14 @@ class Seeded(LibraryCase):
         self.assertEqual(self.codes(), {"A1", "P2"})
 
 
+class FontOrder(unittest.TestCase):
+    def test_text_fonts_after_unicode_math_are_reported(self):
+        good = "\\setmainfont{A}\n\\RequirePackage{unicode-math}\n\\setmathfont{B}\n"
+        bad = "\\RequirePackage[x=y]{unicode-math}\n% \\setmonofont{C}\n\\setsansfont{A}\n"
+        self.assertEqual(check.fonts_after_math(good), ([], True))
+        self.assertEqual(check.fonts_after_math(bad), ([3], True))
+
+
 class Debt(LibraryCase):
     def test_debt_hides_only_itself_and_must_be_removed_when_paid(self):
         (self.library / "tools").mkdir()
