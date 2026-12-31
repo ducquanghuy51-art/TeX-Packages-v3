@@ -8,13 +8,13 @@
 
 | Việc | Trạng thái |
 | :--- | :--- |
-| `\BookKey`, `\BookTerm` (A2) | mã xong ở nhánh `claude/style-bookkey-bookterm`; CI chỉ còn khác ảnh `book--textbook` ở 14 gói, đúng hai chỗ có lệnh mới, không xô trang |
-| Duyệt 14 ảnh `book--textbook` | **chờ chủ dự án duyệt**; chưa thay bản chuẩn nào, chưa gộp vào `main` |
+| `\BookKey`, `\BookTerm` (A2) | xong ở nhánh `claude/style-bookkey-bookterm`; chưa gộp vào `main` |
+| Duyệt 14 ảnh `book--textbook` | đã duyệt cả 14 ảnh (2026-12-31), đã thay bản chuẩn |
 | `\BookSideFigure`, `\BookExplain`, `\BookBlank` (A2) | chưa làm |
 | Thống nhất cú pháp (A3) | chưa làm |
 | Phần B | chưa làm |
 
-Hai điểm cần nhìn khi duyệt ảnh, đều là nét gốc của gói: thuật ngữ cam trên nền cam nhạt ở `school-10-alevel-pure`; phím `=` thấp hơn phím `2` ở `university-01-stewart`.
+Hai điểm giữ nguyên khi duyệt, đều là nét gốc của gói: thuật ngữ cam trên nền cam nhạt ở `school-10-alevel-pure`; phím `=` thấp hơn phím `2` ở `university-01-stewart`.
 
 Đây là **hai việc độc lập**:
 
