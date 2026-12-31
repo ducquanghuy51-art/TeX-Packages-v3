@@ -439,6 +439,8 @@ def bench_lines(folder):
         parts = sorted(r.get("parts", {}).items(), key=lambda kv: -kv[1])[:12]
         if parts:
             lines.append("      " + " · ".join(f"{k} {v:.2f}" for k, v in parts))
+            fonts = r.get("fonts", [])
+            lines.append(f"      phông: {len(fonts)} lần nạp, {sum(f[2] for f in fonts):.2f} giây")
     return lines
 
 
@@ -486,7 +488,15 @@ def command_report(args):
 TRACE = r"""\directlua{
   tstrace = io.open("trace.txt", "w")
   function tsmark(kind, name) tstrace:write(kind, " ", os.gettimeofday(), " ", name, "\string\n") end
-  tsmark("=", "bat-dau")}
+  tsmark("=", "bat-dau")
+  local name = luatexbase.callback_descriptions("define_font")[1]
+  local load = luatexbase.remove_from_callback("define_font", name)
+  luatexbase.add_to_callback("define_font", function(font, size, ...)
+    local from = os.gettimeofday()
+    local result = load(font, size, ...)
+    tstrace:write("f ", os.gettimeofday() - from, " ", size, " ", font, "\string\n")
+    return result
+  end, name)}
 \AddToHook{file/before}{\directlua{tsmark("<", "\luaescapestring{\CurrentFile}")}}
 \AddToHook{file/after}{\directlua{tsmark(">", "\luaescapestring{\CurrentFile}")}}
 \AddToHook{begindocument/before}{\directlua{tsmark("<", "(mở văn bản)")}}
@@ -500,6 +510,8 @@ def self_times(text):
     total, stack, last = {}, ["(phần đầu)"], None
     for line in text.splitlines():
         kind, now, name = line.split(" ", 2)
+        if kind == "f":
+            continue
         now = float(now)
         if last is not None:
             total[stack[-1]] = total.get(stack[-1], 0) + now - last
@@ -509,6 +521,12 @@ def self_times(text):
         elif kind == ">" and len(stack) > 1:
             stack.pop()
     return total
+
+
+def font_times(text):
+    """Từng lần nạp phông theo thứ tự: tên kèm đặc tính, cỡ (sp), giây."""
+    rows = [line.split(" ", 3)[1:] for line in text.splitlines() if line.startswith("f ")]
+    return [[name, int(size), round(float(spent), 4)] for spent, size, name in rows]
 
 
 def command_bench(args):
@@ -552,6 +570,7 @@ def command_bench(args):
             runs.append(self_times(text) | {"(khởi động LuaLaTeX)": first - started, "(xuất trang, nhúng phông)": ended - last})
         if runs:
             row["parts"] = {k: round(statistics.median(r.get(k, 0) for r in runs), 3) for k in runs[0]}
+            row["fonts"] = font_times(text)
         timed(flags + [doc], copy, doc, 2)
         row["showcase"] = timed(flags + [doc], copy, doc, 3)
         rows.append(row)
