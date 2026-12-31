@@ -71,8 +71,8 @@
 \newcommand{\st@marginpar}[1]{\marginpar{#1\par\st@savenotebottom}}
 \newcommand*{\st@notetop}[1]{\gdef\st@lasttop{#1}}
 \newcommand*{\st@notebottom}[2]{%
-  \expandafter\xdef\csname st@notes@#1\endcsname{%
-    \ifcsname st@notes@#1\endcsname\csname st@notes@#1\endcsname\fi{\st@lasttop}{#2}}}
+  \edef\st@tempa{\ifcsname st@notes@#1\endcsname\csname st@notes@#1\endcsname\fi{\st@lasttop}{#2}}%
+  \expandafter\global\expandafter\let\csname st@notes@#1\endcsname\st@tempa}
 \newcommand*{\st@rulepos}[3]{\expandafter\gdef\csname st@rule@#1\endcsname{{#2}{#3}}}
 \AtBeginDocument{\if@filesw\immediate\write\@auxout{%
   \@backslashchar providecommand\string\st@notetop[1]{}^^J%
