@@ -1,12 +1,15 @@
 """Unit test phần không cần TeX của build.py. So ảnh cần numpy và Pillow."""
 import json
+import re
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402
+import coverage  # noqa: E402
 
 try:
     import numpy
@@ -26,6 +29,21 @@ class Naming(unittest.TestCase):
         for root in build.check.discover():
             for doc in build.check.load_manifest(root)["baseline"]["docs"]:
                 self.assertTrue((root / doc).is_file(), f"{root.name}/{doc}")
+
+
+class BookCommands(unittest.TestCase):
+    def test_every_contract_command_is_compared(self):
+        """Lệnh nào của hợp đồng cũng phải có mặt trong văn bản chung, vì chỉ văn bản này so ảnh ở mọi gói."""
+        contract = tomllib.loads((build.check.LIBRARY / "contract.toml").read_text(encoding="utf-8"))
+        text = "\n".join(coverage.strip(build.book_source(n)) for n in build.BOOK_DOCS)
+        used = set(re.findall(r"\\(?:begin\{)?(Book[A-Za-z]+)", text))
+        self.assertEqual({c["command"] for c in contract["component"].values()} - used, set())
+
+    def test_documents_are_written_for_the_style(self):
+        with tempfile.TemporaryDirectory() as folder:
+            build.write_book_docs("demo", Path(folder) / "book")
+            for name in build.BOOK_DOCS:
+                self.assertIn("[style=demo,mode=teacher", (Path(folder) / "book" / f"{name}.tex").read_text(encoding="utf-8"))
 
 
 class Theme(unittest.TestCase):

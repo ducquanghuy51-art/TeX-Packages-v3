@@ -7,6 +7,7 @@
     python tools/build.py bench --out DIR     # đo thời gian nạp và biên dịch
 
 Tài liệu chuẩn khai ở `[baseline]` trong package.toml; bản chuẩn nằm ở tests/expected/baseline/<tên>.pdf.
+Ngoài ra mọi gói đều dựng các văn bản ở BOOK_DOCS, gộp lại đủ mọi lệnh Book* của hợp đồng: tệp book--<tên>.pdf.
 """
 import argparse
 import hashlib
@@ -37,6 +38,7 @@ ENV_FILE = check.LIBRARY / "tools" / "texlive.txt"
 WORKFLOW = check.LIBRARY.parent / ".github" / "workflows" / "ts-style.yml"  # nơi ghim bản TeX Live
 BASELINE = Path("tests/expected/baseline")
 COPY = ("src", "examples", "tests")
+BOOK_DOCS = ("textbook", "exam", "notebook")   # conformance/<tên>.tex, dựng ở bản giáo viên để hiện cả đáp án
 SKIP = {"tests": ("expected", "scripts", "golden", "out", "ui-after", "ui-baseline")}  # nặng, không dùng khi dựng
 # Nhiều tiến trình cùng ghi cache phông luaotfload; latexmk không được coi đó là nguồn đã đổi.
 IGNORE_FONT_CACHE = "$hash_calc_ignore_pattern{'luc'} = '^';"
@@ -54,10 +56,24 @@ def stem_of(doc, theme=""):
 def tasks_of(manifest):
     base = manifest["baseline"]
     tasks = [{"doc": d, "theme": "", "stem": stem_of(d)} for d in base["docs"]]
+    tasks += [{"doc": f"tests/cases/book/{name}.tex", "theme": "", "stem": f"book--{name}"} for name in BOOK_DOCS]
     native = "tests/cases/native.tex"
     themed = native if native in base["docs"] else "examples/showcase.tex"
     tasks += [{"doc": themed, "theme": t, "stem": stem_of(themed, t)} for t in base.get("themes", [])]
     return tasks
+
+
+def book_source(name):
+    return check.LIBRARY / "conformance" / f"{name}.tex"
+
+
+def write_book_docs(style, folder):
+    folder.mkdir(parents=True)
+    for name in BOOK_DOCS:
+        text = book_source(name).read_text(encoding="utf-8")
+        if text.count("style=none,mode=student") != 1:
+            raise ValueError(f"{name}.tex phải có [style=none,mode=student")
+        (folder / f"{name}.tex").write_text(text.replace("style=none,mode=student", f"style={style},mode=teacher"), encoding="utf-8")
 
 
 def uses_core(root, manifest):
@@ -71,6 +87,7 @@ def cache_key(root):
     own = sorted(n for n in check.tracked_files(root)
                  if n.startswith(("src/", "examples/", "tests/")) or n in ("package.toml", ".latexmkrc"))
     files = [root / n for n in own] + [check.LIBRARY / "tools" / n for n in ("apimap.py", "build.py", "check.py")] + [ENV_FILE, WORKFLOW]
+    files += map(book_source, BOOK_DOCS)
     files += sorted(p for p in CORE.rglob("*") if p.suffix in (".cls", ".sty", ".def")) if uses_core(root, check.load_manifest(root)) else SHARED
     for path in files:
         if path.is_file():
@@ -111,6 +128,7 @@ def prepare(root, manifest, work):
         if (root / name).is_dir():
             shutil.copytree(root / name, work / name, ignore=shutil.ignore_patterns(*SKIP.get(name, ())))
     shutil.copy(root / ".latexmkrc", work)
+    write_book_docs(manifest["name"], work / "tests" / "cases" / "book")
     if uses_core(root, manifest):
         shutil.copytree(CORE, work / "src" / "tsbook-core", ignore=shutil.ignore_patterns("docs"))
     else:

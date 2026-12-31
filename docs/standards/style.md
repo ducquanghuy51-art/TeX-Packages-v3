@@ -48,7 +48,7 @@ Book/<loại>/<loại>-<số>-<đặc điểm>/
 `id`, `number`, `created`, `prefix`, `kind` (`class` hoặc `package`), `base`, `meaning`, `profiles`, `[theme]`, `[baseline]` (M1).
 
 - `[theme] color`: `static` (một bảng màu), `theme` (nhiều theme, khai đủ ở `names`), `chapter` (màu đổi theo chương) (M4).
-- `[baseline] docs`: tài liệu được so ảnh; phải có `examples/showcase.tex`. `exempt`: lệnh không vẽ gì, ghi kèm lý do (B1, B2).
+- `[baseline] docs`: tài liệu được so ảnh; phải có `examples/showcase.tex`. `exempt`: lệnh không vẽ gì, ghi kèm lý do (B1, B2). Ba văn bản chung có đủ mọi lệnh `Book*` luôn được so thêm, không phải khai; bản chuẩn của chúng là `book--*.pdf`.
 
 ## 5. Tùy chọn chung
 
@@ -74,7 +74,7 @@ Khai ở `contract.toml`, là nguồn duy nhất cho tên, khóa, mặc định.
 1. Khai trong `contract.toml`; `python tools/check.py contract`.
 2. Viết bản dự phòng trong `core/modules/tsbook-fallback.sty`: lệnh chạy được ở mọi kiểu ngay.
 3. Vẽ riêng trong adapter của kiểu cần khác.
-4. Dùng lệnh trong `conformance/*.tex`; thêm ví dụ vào `TeX-Guide App/content/book/commands.tex`.
+4. Dùng lệnh trong `conformance/textbook.tex`, `exam.tex` hoặc `notebook.tex`: ba văn bản này được so ảnh ở mọi kiểu (`BOOK_DOCS` trong `tools/build.py`), thiếu lệnh nào thì unit test báo; thêm ví dụ vào `TeX-Guide App/content/book/commands.tex`.
 
 ### Lệnh riêng của gói
 
