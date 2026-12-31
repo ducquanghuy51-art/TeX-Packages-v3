@@ -35,7 +35,7 @@ Lỗi có sẵn trong gói. Đã sửa cả chín, chủ dự án đã duyệt h
 | 8 | Số từ 10 trở lên lùi sang trái, chữ số cuối thẳng cột |
 | 9 | Chữ đứng ngay sau tên chương được chừa khoảng như khi có lời dẫn; mục và khung giữ nguyên khoảng cách |
 
-## Thấy thêm khi dựng mẫu cho HUONG-DAN-AI (chưa sửa)
+## Thấy thêm khi dựng mẫu cho HUONG-DAN-AI
 
 | # | Gói | Chỗ | Hiện tượng |
 |---|---|---|---|
@@ -44,3 +44,12 @@ Lỗi có sẵn trong gói. Đã sửa cả chín, chủ dự án đã duyệt h
 | 12 | university-01 | `BookSummary` | Tóm tắt nằm sát cuối trang thì nét vàng kết thúc rơi sang trang sau, thành một trang gần trống |
 | 13 | school-12 | `BookExercise` | Đầu đề tập bài nằm trơ ở cuối trang, câu 1 sang trang sau |
 | 14 | school-12 | `BookSummary` | Nội dung ngắn bị chia hai cột giữa câu |
+
+Đã sửa cả năm, chờ chủ dự án duyệt hình và chín trang ảnh chuẩn của 10, 11:
+
+| # | Sửa |
+|---|---|
+| 10, 11 | Khoảng cách chữ theo cỡ chữ của tên; TikZ giữ nó theo cỡ 10pt. Tên chương dài của university-09 có thể xuống dòng |
+| 12 | Nét kết bị bỏ khi rơi đúng chỗ sang trang |
+| 13 | Không cho sang trang giữa đầu đề và câu đầu tiên |
+| 14 | Đoạn văn hai, ba dòng không bị chia sang hai cột |
