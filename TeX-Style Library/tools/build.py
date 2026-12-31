@@ -433,9 +433,13 @@ def bench_lines(folder):
     rows = [r for p in sorted(folder.rglob("bench-*.json")) for r in json.loads(p.read_text(encoding="utf-8"))]
     if not rows:
         return []
-    lines = ["Tốc độ, giây (trung vị): lớp gốc / nạp gói / một lượt showcase"]
-    return lines + [f"  {r['package']}: {r['plain']} / {r['load']} / {r['showcase']}"
-                    for r in sorted(rows, key=lambda r: r["package"])]
+    lines = ["Tốc độ, giây (trung vị): lớp gốc / nạp gói / một lượt showcase; dòng dưới: thời gian riêng của tệp tốn nhất"]
+    for r in sorted(rows, key=lambda r: r["package"]):
+        lines.append(f"  {r['package']}: {r['plain']} / {r['load']} / {r['showcase']}")
+        parts = sorted(r.get("parts", {}).items(), key=lambda kv: -kv[1])[:12]
+        if parts:
+            lines.append("      " + " · ".join(f"{k} {v:.2f}" for k, v in parts))
+    return lines
 
 
 def command_bless(args):
@@ -478,6 +482,35 @@ def command_report(args):
 
 # --- đo tốc độ ------------------------------------------------------------------------------------
 
+# Ghi giờ mỗi khi mở và đóng một tệp trong lúc nạp, để biết thời gian nằm ở tệp nào.
+TRACE = r"""\directlua{
+  tstrace = io.open("trace.txt", "w")
+  function tsmark(kind, name) tstrace:write(kind, " ", os.gettimeofday(), " ", name, "\string\n") end
+  tsmark("=", "bat-dau")}
+\AddToHook{file/before}{\directlua{tsmark("<", "\luaescapestring{\CurrentFile}")}}
+\AddToHook{file/after}{\directlua{tsmark(">", "\luaescapestring{\CurrentFile}")}}
+\AddToHook{begindocument/before}{\directlua{tsmark("<", "(mở văn bản)")}}
+\AddToHook{begindocument/end}{\directlua{tsmark(">", "(mở văn bản)") tstrace:flush()}}
+\input{load.tex}
+"""
+
+
+def self_times(text):
+    """Thời gian riêng của từng tệp, đã trừ các tệp nó gọi tới."""
+    total, stack, last = {}, ["(phần đầu)"], None
+    for line in text.splitlines():
+        kind, now, name = line.split(" ", 2)
+        now = float(now)
+        if last is not None:
+            total[stack[-1]] = total.get(stack[-1], 0) + now - last
+        last = now
+        if kind == "<":
+            stack.append(name)
+        elif kind == ">" and len(stack) > 1:
+            stack.pop()
+    return total
+
+
 def command_bench(args):
     """Trung vị của 5 lần nạp phần mở đầu và 3 lần dựng lại một lượt showcase, chạy lần lượt."""
     out, work = Path(args.out).resolve(), Path(tempfile.mkdtemp(prefix="ts-"))
@@ -507,6 +540,18 @@ def command_bench(args):
         timed(flags + ["load.tex"], copy, doc, 1)  # làm nóng bộ nhớ phông
         row = {"package": check.key_of(root),
                "plain": timed(flags + ["plain.tex"], copy, doc, 5), "load": timed(flags + ["load.tex"], copy, doc, 5)}
+        (copy / "trace.tex").write_text(TRACE, encoding="utf-8")
+        runs = []
+        for _ in range(3):
+            started = time.time()
+            if timed(flags + ["trace.tex"], copy, doc, 1) is None:
+                break
+            ended = time.time()
+            text = (copy / "trace.txt").read_text(encoding="utf-8")
+            first, last = (float(line.split(" ", 2)[1]) for line in (text.splitlines()[0], text.splitlines()[-1]))
+            runs.append(self_times(text) | {"(khởi động LuaLaTeX)": first - started, "(xuất trang, nhúng phông)": ended - last})
+        if runs:
+            row["parts"] = {k: round(statistics.median(r.get(k, 0) for r in runs), 3) for k in runs[0]}
         timed(flags + [doc], copy, doc, 2)
         row["showcase"] = timed(flags + [doc], copy, doc, 3)
         rows.append(row)

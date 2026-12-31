@@ -31,6 +31,12 @@ class Naming(unittest.TestCase):
                 self.assertTrue((root / doc).is_file(), f"{root.name}/{doc}")
 
 
+class LoadTimes(unittest.TestCase):
+    def test_nested_files_are_not_counted_twice(self):
+        text = "= 10 bat-dau\n< 11 a.sty\n< 12 b.sty\n> 15 b.sty\n> 16 a.sty\n< 18 c.sty\n> 19 c.sty\n"
+        self.assertEqual(build.self_times(text), {"(phần đầu)": 3.0, "a.sty": 2.0, "b.sty": 3.0, "c.sty": 1.0})
+
+
 class BookCommands(unittest.TestCase):
     def test_every_contract_command_is_compared(self):
         """Lệnh nào của hợp đồng cũng phải có mặt trong văn bản chung, vì chỉ văn bản này so ảnh ở mọi gói."""
