@@ -1,0 +1,38 @@
+%% tsfonts.sty -- khai phông chữ mà không nạp thừa bộ phông dành cho công thức.
+%% \ts@setmainfont, \ts@setsansfont, \ts@setmonofont dùng như \setmainfont, \setsansfont, \setmonofont.
+%% Khi có unicode-math, fontspec cần thêm một bộ của mỗi phông chữ cho \mathrm, \mathsf, \mathtt (Renderer=Basic)
+%% và nạp cả bốn kiểu ngay lúc khai. Ở đây bộ đó mang tên tsmathrm, tsmathsf, tsmathtt; LaTeX chỉ đọc tệp
+%% tutsmathrm.fd... khi một công thức dùng tới, nên hình không đổi mà văn bản không dùng thì không tốn gì.
+%% Phải gọi trước khi nạp unicode-math (kiểm tĩnh M4).
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesExplPackage{tsfonts}{2026-12-31}{1.0}{Khai phong chu khong nap thua}
+\RequirePackage{fontspec}
+
+\cs_new_protected:Npn \__tsfonts_declare:Nnnn #1#2#3#4
+  {
+    \IfPackageLoadedTF { unicode-math } { }
+      {
+        \tl_gset:cn { g__tsfonts_ #2 _tl } { {#3} {#4} }
+        \tl_gset_eq:cN { g__tsfonts_ #2 _size_tl } \f@size
+        % Cùng biến mà \setmathrm của fontspec đặt và unicode-math đọc.
+        \tl_gset:cn { g__fontspec_math #2 _tl } { tsmath #2 }
+      }
+    #1 {#3} [#4]
+  }
+\NewDocumentCommand \ts@setmainfont { m O{} } { \__tsfonts_declare:Nnnn \setmainfont { rm } {#1} {#2} }
+\NewDocumentCommand \ts@setsansfont { m O{} } { \__tsfonts_declare:Nnnn \setsansfont { sf } {#1} {#2} }
+\NewDocumentCommand \ts@setmonofont { m O{} } { \__tsfonts_declare:Nnnn \setmonofont { tt } {#1} {#2} }
+
+% Gọi từ tutsmath??.fd, giữa lúc LaTeX đang chọn phông: trả lại \escapechar và cỡ chữ như lúc khai.
+\tl_new:N \g__tsfonts_family_tl
+\cs_new_protected:Npn \ts@loadmathtext #1
+  {
+    \group_begin:
+      \int_set:Nn \tex_escapechar:D { 92 }
+      \tl_set_eq:Nc \f@size { g__tsfonts_ #1 _size_tl }
+      \exp_last_unbraced:Nv \__tsfonts_load:nnn { g__tsfonts_ #1 _tl } {#1}
+    \group_end:
+  }
+\cs_new_protected:Npn \__tsfonts_load:nnn #1#2#3
+  { \fontspec_gset_family:Nnn \g__tsfonts_family_tl { NFSSFamily = tsmath #3 , Renderer = Basic , #2 } {#1} }
+\endinput

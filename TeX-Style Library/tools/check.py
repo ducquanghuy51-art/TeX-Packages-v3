@@ -251,7 +251,7 @@ def fonts_after_math(text):
     seen, late = False, []
     for number, line in enumerate(text.splitlines(), 1):
         line = re.sub(r"(?<!\\)%.*", "", line)
-        if re.search(r"\\set(?:main|sans|mono)font", line) and seen:
+        if re.search(r"\\(?:ts@)?set(?:main|sans|mono)font", line) and seen:
             late.append(number)
         seen = seen or bool(re.search(r"\\RequirePackage\s*(?:\[[^]]*\])?\s*\{\s*unicode-math\s*\}", line))
     return late, seen

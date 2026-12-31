@@ -33,7 +33,7 @@ PIXELS = 12     # số điểm khác tối đa còn coi là giống
 TIMEOUT = 420
 JOBS = 4
 CORE = check.LIBRARY / "core"
-SHARED = [CORE / "modules" / name for name in ("tsengine.sty", "tsoptions.sty")]   # phần lõi mà mọi gói đều nạp
+SHARED = [CORE / "modules" / name for name in ("tsengine.sty", "tsoptions.sty", "tsfonts.sty")] + sorted((CORE / "def").glob("*.fd"))   # phần lõi mà mọi gói đều nạp
 ENV_FILE = check.LIBRARY / "tools" / "texlive.txt"
 WORKFLOW = check.LIBRARY.parent / ".github" / "workflows" / "ts-style.yml"  # nơi ghim bản TeX Live
 BASELINE = Path("tests/expected/baseline")
@@ -88,7 +88,7 @@ def cache_key(root):
                  if n.startswith(("src/", "examples/", "tests/")) or n in ("package.toml", ".latexmkrc"))
     files = [root / n for n in own] + [check.LIBRARY / "tools" / n for n in ("apimap.py", "build.py", "check.py")] + [ENV_FILE, WORKFLOW]
     files += map(book_source, BOOK_DOCS)
-    files += sorted(p for p in CORE.rglob("*") if p.suffix in (".cls", ".sty", ".def")) if uses_core(root, check.load_manifest(root)) else SHARED
+    files += sorted(p for p in CORE.rglob("*") if p.suffix in (".cls", ".sty", ".def", ".fd")) if uses_core(root, check.load_manifest(root)) else SHARED
     for path in files:
         if path.is_file():
             digest.update(path.name.encode() + b"\0" + hashlib.sha256(path.read_bytes()).digest())

@@ -18,6 +18,7 @@ Xem \BookRef{ex:1}.
 | :--- | :--- |
 | `tsbook.cls` | tách tùy chọn, đọc `tsstyle-<id>.def`, nạp lớp nền, gói và adapter |
 | `modules/tsengine.sty` | dừng nếu không chạy bằng LuaLaTeX; chỗ kiểm duy nhất |
+| `modules/tsfonts.sty`, `def/tutsmath*.fd` | `\ts@setmainfont`… khai phông chữ; bộ phông cho `\mathrm`, `\mathsf`, `\mathtt` chỉ nạp khi công thức dùng |
 | `modules/tsoptions.sty` | bảy tùy chọn chung cho mọi gói; nạp `tsengine` |
 | `modules/tsbook-keys.sty` | đọc và kiểm khóa |
 | `modules/tsbook-locale.sty`, `def/tslocale-*.def` | nhãn theo ngôn ngữ |

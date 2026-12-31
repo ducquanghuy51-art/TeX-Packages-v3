@@ -204,7 +204,7 @@ class Seeded(LibraryCase):
 class FontOrder(unittest.TestCase):
     def test_text_fonts_after_unicode_math_are_reported(self):
         good = "\\setmainfont{A}\n\\RequirePackage{unicode-math}\n\\setmathfont{B}\n"
-        bad = "\\RequirePackage[x=y]{unicode-math}\n% \\setmonofont{C}\n\\setsansfont{A}\n"
+        bad = "\\RequirePackage[x=y]{unicode-math}\n% \\setmonofont{C}\n\\ts@setsansfont{A}\n"
         self.assertEqual(check.fonts_after_math(good), ([], True))
         self.assertEqual(check.fonts_after_math(bad), ([3], True))
 
