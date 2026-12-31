@@ -23,14 +23,17 @@
 \NewDocumentCommand \ts@setsansfont { m O{} } { \__tsfonts_declare:Nnnn \setsansfont { sf } {#1} {#2} }
 \NewDocumentCommand \ts@setmonofont { m O{} } { \__tsfonts_declare:Nnnn \setmonofont { tt } {#1} {#2} }
 
-% Gọi từ tutsmath??.fd, giữa lúc LaTeX đang chọn phông: trả lại \escapechar và cỡ chữ như lúc khai.
+% Gọi từ tutsmath??.fd, giữa lúc LaTeX đang chọn phông: trả lại \escapechar và cỡ chữ như lúc khai,
+% và giữ \font@name: fontspec ghi đè biến chung này, còn LaTeX sắp gán phông vừa nạp cho đúng tên đó.
 \tl_new:N \g__tsfonts_family_tl
 \cs_new_protected:Npn \ts@loadmathtext #1
   {
     \group_begin:
+      \cs_set_eq:NN \__tsfonts_name: \font@name
       \int_set:Nn \tex_escapechar:D { 92 }
       \tl_set_eq:Nc \f@size { g__tsfonts_ #1 _size_tl }
       \exp_last_unbraced:Nv \__tsfonts_load:nnn { g__tsfonts_ #1 _tl } {#1}
+      \cs_gset_eq:NN \font@name \__tsfonts_name:
     \group_end:
   }
 \cs_new_protected:Npn \__tsfonts_load:nnn #1#2#3
