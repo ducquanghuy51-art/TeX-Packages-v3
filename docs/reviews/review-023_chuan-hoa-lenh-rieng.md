@@ -10,7 +10,7 @@
 | :--- | :--- |
 | `\BookKey`, `\BookTerm` (A2) | xong, đã gộp vào `main` (2026-12-31) |
 | Duyệt 14 ảnh `book--textbook` | đã duyệt cả 14 ảnh (2026-12-31), đã thay bản chuẩn |
-| `\BookSideFigure` (A2) | mã xong ở nhánh `claude/style-bookkey-bookterm`: chỉ một khóa `width`; `align`, `gap` của `\stimmini` và tên cỡ của `\smimmini` bỏ. Ảnh `book--textbook` của 14 gói đổi, chờ duyệt |
+| `\BookSideFigure` (A2) | xong ở nhánh `claude/style-bookkey-bookterm`, chưa gộp vào `main`: chỉ một khóa `width`; `align`, `gap` của `\stimmini` và tên cỡ của `\smimmini` bỏ. Đã duyệt 14 ảnh `book--textbook` (2026-12-31), đã thay bản chuẩn |
 | `\BookExplain`, `\BookBlank` (A2) | chưa làm |
 | Thống nhất cú pháp (A3) | chưa làm |
 | Phần B | chưa làm |
