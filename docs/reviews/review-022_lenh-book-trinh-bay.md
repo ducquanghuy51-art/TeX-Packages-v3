@@ -45,7 +45,7 @@ Lỗi có sẵn trong gói. Đã sửa cả chín, chủ dự án đã duyệt h
 | 13 | school-12 | `BookExercise` | Đầu đề tập bài nằm trơ ở cuối trang, câu 1 sang trang sau |
 | 14 | school-12 | `BookSummary` | Nội dung ngắn bị chia hai cột giữa câu |
 
-Đã sửa cả năm, chờ chủ dự án duyệt hình và chín trang ảnh chuẩn của 10, 11:
+Đã sửa cả năm, chủ dự án đã duyệt hình và chín trang ảnh chuẩn của 10, 11:
 
 | # | Sửa |
 |---|---|
