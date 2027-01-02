@@ -369,6 +369,13 @@ Cho hàm số $y = f(x)$ có bảng biến thiên như hình. Tìm các khoảng
 Lời giải. Chiều biến thiên: \CalcPrint{from = f.monotonic}. Các điểm cực trị của đồ thị: $\CalcPrint{from = f.extrema}$.
 ```
 
+Ví dụ: Bảng biến thiên viết gọn trong một lệnh
+
+```latex
+\CalcSolveVariation{id = f, at = {-inf, -1, 1, +inf}, signs = {+, -, +}, values = {-inf, 2, -2, +inf}}
+\begin{center}\CalcDrawVariation{id = f}\end{center}
+```
+
 Ví dụ: Hàm số không xác định tại một mốc
 
 ```latex

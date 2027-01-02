@@ -525,12 +525,16 @@
   {
     kind, domain, line, count, value
   }
+\tc_object_forms:nnn { CalcVariation } {  }
+  {
+    { {table} {at,signs,values} {var} }
+  }
 \tc_object_declare:nnn { Variation }
   { monotonic, extrema, asymptotes, range-min, range-max }
   { extrema }
 \tc_command_new:nnn { CalcDefineVariation }
   {
-    id!, at!, signs!, values!, var, locale, on-error,
+    id!, at, signs, values, var, locale, on-error,
     preset
    }
   {
@@ -549,18 +553,25 @@
       { CalcSolveVariation } { at, signs, values, var }
     \tc_object_if_input:T
       {
-        \tc_object_require:n { at, signs, values }
+        \tc_object_require:n {  }
         \tc_object_if_ok:T { \fastfunc_variation_define: }
       }
     \tc_object_if_ok:T { \fastfunc_variation_solve: }
     \tc_object_commit:
   }
 \tc_command_new:nnn { CalcDrawVariation }
-  { id! , theme , style , show , row-labels , figure-width , locale , on-error , preset }
   {
-    \tc_object_begin:nnnn { Variation } { draw } { CalcDrawVariation } { }
-    \tc_object_if_ok:T { \tc_draw_scope:n { \fastfunc_variation_draw: } }
-    \tc_object_commit:
+    id, at, signs, values, var, show, row-labels,
+    figure-width, theme, style, locale, on-error, preset
+   }
+  {
+    \tc_object_draw:nnnnn { Variation } { CalcDrawVariation }
+      { at, signs, values, var }
+      {
+        \fastfunc_variation_define:
+        \tc_object_if_ok:T { \fastfunc_variation_solve: }
+      }
+      { \tc_draw_scope:n { \fastfunc_variation_draw: } }
   }
 \tc_command_own:nn { CalcDefineVariation }
   {
