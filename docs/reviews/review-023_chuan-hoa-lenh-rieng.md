@@ -31,7 +31,7 @@
 
 **Bẫy đã gặp ở bản dự phòng:** bề ngang thật là `\linewidth` trừ `\leftskip`, `\rightskip`, `\hangindent`, đo sau `\noindent`; khối phải kết thúc với `\prevdepth` như dòng chữ thường, vì nhiều gói đặt nét kẻ theo số này; mã vẽ chạy trong nhóm nên thiết lập cho đoạn kế tiếp phải qua `\aftergroup`.
 
-**Để ngỏ, chưa ai yêu cầu làm:** `\BookSideFigure` đứng ngay đầu câu hỏi thì ở một số gói số câu nằm riêng một dòng phía trên.
+**Để ngỏ, chưa ai yêu cầu làm:** `\BookSideFigure` đứng ngay đầu câu hỏi thì ở một số gói số câu nằm riêng một dòng phía trên. Ở `university-09`, tập bài bắt đầu gần cuối trang mà câu đầu cao hơn phần còn lại thì câu tràn xuống chân trang, vì mỗi câu là một hộp không ngắt (`\calcet@explace`); cần chuyển cả đầu đề và câu sang trang sau.
 
 Hai điểm giữ nguyên khi duyệt, đều là nét gốc của gói: thuật ngữ cam trên nền cam nhạt ở `school-10-alevel-pure`; phím `=` thấp hơn phím `2` ở `university-01-stewart`.
 
