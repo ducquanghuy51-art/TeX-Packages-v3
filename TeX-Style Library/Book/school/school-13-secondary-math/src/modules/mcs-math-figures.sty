@@ -39,18 +39,21 @@
   \kern\mcs@d{math/ng-after}}
 
 % ---------------------------------------------------------------- ô cần điền
-\DeclareRobustCommand\mcsblank{%
-  \ifmmode\mathord{\mcs@blank}\else\mcs@blank\fi}
-\newcommand\mcs@blank{%
+\DeclareRobustCommand\mcs@blank{%
+  \ifmmode\mathord{\mcs@blankbox}\else\mcs@blankbox\fi}
+\newcommand\mcs@blankbox{%
   \leavevmode
   \kern\mcs@d{math/blank-side}%
-  \lower\mcs@d{math/blank-depth}\hbox{%
+  \mcs@blankframe{\mcs@d{math/blank-width}}{\mcs@d{math/blank-height}}{\mcs@d{math/blank-depth}}{}%
+  \kern\mcs@d{math/blank-side}}
+% #1 rộng, #2 cao cả ô, #3 phần dưới dòng chữ, #4 nội dung đặt giữa ô.
+\newcommand\mcs@blankframe[4]{%
+  \lower#3\hbox{%
     \fboxsep=0pt \fboxrule=\mcs@d{math/blank-rule}%
     % Nét ô trên bản gốc mảnh và nhạt hơn chữ.
     \color{black!75}%
-    \fbox{\rule{0pt}{\dimexpr\mcs@d{math/blank-height}-2\fboxrule\relax}%
-      \kern\dimexpr\mcs@d{math/blank-width}-2\fboxrule\relax}}%
-  \kern\mcs@d{math/blank-side}}
+    \fbox{\rule{0pt}{\dimexpr#2-2\fboxrule\relax}%
+      \hbox to\dimexpr#1-2\fboxrule\relax{\hss#4\hss}}}}
 
 % ---------------------------------------------------------------- CMP-29
 % 29A, bảng dữ liệu: kẻ đủ lưới, tô xen theo CỘT.

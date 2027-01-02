@@ -20,7 +20,7 @@ Giáo trình giải tích: cột chữ kèm cột lề hẹp, trang mở chươn
   Ta viết $\lim_{x \to a} f(x) = L$ nếu $f(x)$ gần $L$ tùy ý khi $x$ đủ gần $a$.
 \end{BookDefinition}
 \begin{calcetquickcheck}
-  \begin{BookQuestion} $\lim_{x \to 3} (2x - 1) =$ \calcetexblank. \end{BookQuestion}
+  \begin{BookQuestion} $\lim_{x \to 3} (2x - 1) =$ \BookBlank{5}. \end{BookQuestion}
 \end{calcetquickcheck}
 \begin{calcetquickcheckanswers}
   \calcetqcanswer{1}{$5$}

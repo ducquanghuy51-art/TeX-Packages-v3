@@ -261,10 +261,14 @@
   }
 
 %% ----------------------------------------------------------------------
-%% 13. \cnfillblank[<width>]{<hidden answer>}   (mode = student | teacher)
+%% 13. \cn@fillblank[<width>]{<hidden answer>}   (mode = student | teacher)
 %% ----------------------------------------------------------------------
 \newsavebox\cn@bx
-\NewDocumentCommand\cnfillblank{O{3cm}~m}{%
+%% \cn@blankline{<width>}{<answer box, baseline at the dots>}
+\newcommand\cn@blankline[2]{%
+  \rlap{\hbox to#1{\color{cnPrimary!45}\dotfill}}%
+  \hbox to#1{\hss\raisebox{\dimexpr\dp#2+2.5pt\relax}{\usebox#2}\hss}}
+\NewDocumentCommand\cn@fillblank{O{3cm}~m}{%
   \leavevmode
   \dim_set:Nn \l__cn_fill_width_dim {#1}%
   \if_predicate:w \str_if_eq_p:Vn \g__cn_mode_str { teacher } \scan_stop:
@@ -272,8 +276,7 @@
     \ifdim\wd\cn@bx>\dimexpr\l__cn_fill_width_dim-8pt\relax
       \dim_set:Nn \l__cn_fill_width_dim {\dimexpr\wd\cn@bx+8pt\relax}%
     \fi
-    \rlap{\hbox to\l__cn_fill_width_dim{\color{cnPrimary!45}\dotfill}}%
-    \hbox to\l__cn_fill_width_dim{\hss\raisebox{\dimexpr\dp\cn@bx+2.5pt\relax}{\usebox\cn@bx}\hss}%
+    \cn@blankline{\l__cn_fill_width_dim}{\cn@bx}%
   \else
     \hbox to\l__cn_fill_width_dim{\color{cnPrimary!45}\dotfill}%
   \fi}

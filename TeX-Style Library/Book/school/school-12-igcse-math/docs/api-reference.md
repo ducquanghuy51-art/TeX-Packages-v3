@@ -42,7 +42,6 @@ Ba tên này khai trước `\documentclass`, chỉ cần khi dùng `fonts=licens
 | `\igcfastforward{chữ}` | ghi chú lề báo phần sẽ gặp ở sau; chiều ngược lại là `BookRecall` |
 | `\igcdefinitiontable{đầu 1}{đầu 2}{đầu 3}{các hàng}` | bảng định nghĩa ba cột |
 | `\igcdefrow{ô 1}{ô 2}{ô 3}` | một hàng của bảng |
-| `\igcblank` | ô trống để điền |
 
 ## Ví dụ, bài tập, cuối chương
 

@@ -3,6 +3,7 @@
 Tất cả các thay đổi đáng chú ý của dự án được ghi nhận tại đây.
 
 ## [Unreleased]
+- `\mcsblank` thành lệnh chung `\BookBlank{đáp án}`: ô vuông giữ nguyên, nới khi đáp án dài; bản giáo viên in đáp án. Tên cũ không còn nhận.
 - `\mcskey` thành lệnh chung `\BookKey`, nét vẽ giữ nguyên; tên cũ không còn nhận.
 - `mcsdual`: có `tab` mà không có tiêu đề hai bên thì hàng đầu nằm dưới tab; đổi `head` thì hàng đầu dời theo. Hàng đã khai dòng đầu bằng tay không đổi.
 - Chỉ biên dịch bằng `lualatex`; máy khác dừng ngay với một dòng báo lỗi của `tsengine`. Chép gói sang máy khác thì chép kèm `core/modules/tsengine.sty` và `tsoptions.sty`.

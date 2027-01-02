@@ -49,6 +49,8 @@ Cách vẽ của lệnh dạng `inline` (`term`, `key`) nhận chữ ở `#1` v�
 
 Cách vẽ của dạng `pair` nhận hai nội dung ở `#1`, `#2`: `sidefigure` là chữ và hình, mỗi thứ chỉ được dùng một lần; `explain` là công thức chưa có dấu đô la và lý do, lý do trống thì công thức chiếm cả dòng, công thức không vừa cột thì lý do xuống dưới. Mã chạy trong nhóm: thiết lập cần cho đoạn văn kế tiếp thì đặt sau `\aftergroup`. `width` trống nghĩa là theo mặc định của gói.
 
+Cách vẽ của dạng `field` (`blank`) nhận đáp án ở `#1`, chạy trong một hộp ngang ở chế độ chữ, kể cả khi lệnh đứng trong công thức. Gọi `\BookSetBlank` trước, rồi vẽ ô hay nét rộng `\BookBlankWidth` và đặt `\usebox\BookBlankBox` vào; đừng in thẳng `#1`, vì bản học sinh không được thấy.
+
 | Lệnh | Việc |
 | :--- | :--- |
 | `\BookValue{khóa}` | giá trị đã đọc; thêm `number` (số đầy đủ), `index` (số thứ tự), `state` (phương án: `true`, `false`, trống khi không được lộ) |
@@ -57,6 +59,7 @@ Cách vẽ của dạng `pair` nhận hai nội dung ở `#1`, `#2`: `sidefigure
 | `\BookOption{khóa}`, `\BookOnOption{khóa}{mã}` | đọc tùy chọn chung; chạy mã khi tùy chọn đổi |
 | `\BookWithValue{khóa}{mã}` | chạy `mã{<giá trị>}`, cho lệnh của gói cất hay đo tham số trước khi in |
 | `\BookIfFitsTF{bề rộng}{nội dung}{vừa}{không vừa}` | nội dung viết trên một dòng có vừa không; nội dung được dựng thử nên không chứa nhãn hay bộ đếm |
+| `\BookSetBlank{bề rộng mặc định}{lề}{đáp án}` | đặt `\BookBlankWidth` (theo `width`, nới khi đáp án cộng lề dài hơn) và hộp `\BookBlankBox`; không được lộ đáp án thì hộp rỗng nhưng giữ kích thước |
 | `\BookValue{owner}` | trong cách vẽ `solution`: `example` hoặc `question` |
 | `\BookPlaceChoice[<thụt trái>]{<số cột tối đa>}{<nhãn>}{<nội dung>}` | gom phương án rồi xếp 4, 2 hay 1 cột theo phương án dài nhất |
 | `\BookAwaitObjectives{mã}`, `\BookIfAwaitingTF` | gọi trong cách vẽ `chapter` khi trang mở chương có khung mục tiêu: `mã` (vẽ trang) chạy sau `BookObjectives` đứng ngay sau tên chương, hoặc chạy ngay nếu không có; cách vẽ `objectives` hỏi `\BookIfAwaitingTF` để biết có đang chờ |

@@ -144,6 +144,7 @@
         { pair }
           { \exp_args:Nc \NewDocumentCommand {#2} { O{} +m +m } { \__tsbook_pair:nnnn {#1} {##1} {##2} {##3} } }
         { inline } { \exp_args:Nc \__tsbook_inline:Nn {#2} {#1} }
+        { field } { \exp_args:Nc \__tsbook_field:Nn {#2} {#1} }
       }
   }
 % Hai nội dung cạnh nhau: chỉ dàn trang nên không chữ ký, giá trị của khối bao ngoài giữ nguyên.
@@ -157,10 +158,14 @@
     \group_end:
   }
 % \BookIfFitsTF{<bề rộng>}{<nội dung>}{<vừa>}{<không vừa>}: nội dung viết trên một dòng có vừa không.
+% Chỗ trống dựng thử không được đếm.
 \box_new:N \l__tsbook_fit_box
+\int_new:N \l__tsbook_fit_int
 \cs_new_protected:Npn \BookIfFitsTF #1#2
   {
+    \int_set:Nn \l__tsbook_fit_int { \value { tsbook@blank } }
     \hbox_set:Nn \l__tsbook_fit_box { \color_group_begin: #2 \color_group_end: }
+    \int_gset_eq:cN { c@tsbook@blank } \l__tsbook_fit_int
     \dim_compare:nNnTF { \box_wd:N \l__tsbook_fit_box } > {#1} { \use_ii:nn } { \use_i:nn }
   }
 % Chữ trong câu: không khóa, không chữ ký, không mở nhóm; giá trị của khối bao ngoài giữ nguyên.
@@ -169,6 +174,29 @@
   {
     \NewDocumentCommand #1 { m } { \__tsbook_render:nn {#2} {##1} }
     \AddToHook { package/hyperref/after } { \pdfstringdefDisableCommands { \cs_set_eq:NN #1 \use:n } }
+  }
+% Chỗ điền trong câu hay trong công thức: có khóa, không chữ ký. Cách vẽ chạy trong một hộp ngang, chế độ chữ.
+% Trong dấu trang PDF chỉ còn dấu chấm lửng.
+\box_new:N \l__tsbook_field_box
+\cs_new:Npn \__tsbook_field_string:w #1# { ... \use_none:n }
+\cs_new_protected:Npn \__tsbook_field:Nn #1#2
+  {
+    \NewDocumentCommand #1 { O{} m } { \__tsbook_field:nnn {#2} {##1} {##2} }
+    \AddToHook { package/hyperref/after }
+      { \pdfstringdefDisableCommands { \cs_set_eq:NN #1 \__tsbook_field_string:w } }
+  }
+\cs_new_protected:Npn \__tsbook_field:nnn #1#2#3
+  {
+    \mode_if_math:F { \mode_leave_vertical: }
+    \group_begin:
+      \__tsbook_read_keys:nn {#1} {#2}
+      \use:c { __tsbook_enter_#1:n } {#3}
+      \hbox_set:Nn \l__tsbook_field_box
+        { \color_group_begin: \__tsbook_render:nn {#1} {#3} \color_group_end: }
+      \mode_if_math:TF
+        { \mathord { \box_use:N \l__tsbook_field_box } }
+        { \box_use:N \l__tsbook_field_box }
+    \group_end:
   }
 \file_input:n { tsbook-contract.def }
 

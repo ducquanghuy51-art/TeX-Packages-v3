@@ -45,6 +45,8 @@
     \tl_set_eq:NN \l__tsbook_value_kind_tl \l__tsbook_value_type_tl
     \int_gzero:N \g__tsbook_choice_int
     \seq_gclear:N \g__tsbook_correct_seq
+    \setcounter { tsbook@blank } { 0 }
+    \bool_gset_false:N \g__tsbook_answered_bool
   }
 \cs_new_protected:Npn \__tsbook_enter_set:
   {
@@ -134,6 +136,7 @@
     \bool_if:NTF \l__tsbook_in_solution_bool
       { \__tsbook_render:nn { answer } {#1} }
       {
+        \bool_gset_true:N \g__tsbook_answered_bool
         \str_case_e:nn { \__tsbook_policy:n { answers } }
           { { inline } { \__tsbook_render:nn { answer } {#1} } { end } { \__tsbook_store_answer:n {#1} } }
       }
@@ -164,11 +167,66 @@
     \str_if_eq:eeT { \__tsbook_policy:n { answers } } { inline }
       { \tl_set_eq:NN \l__tsbook_value_state_tl \l__tsbook_value_correct_tl }
   }
+% Chỗ trống: \BookValue{state} là true khi được phép in đáp án. Đáp án cất theo số thứ tự của bộ đếm LaTeX, vì
+% bảng và công thức nhiều dòng dựng nội dung nhiều lần nhưng trả bộ đếm về chỗ cũ.
+\newcounter { tsbook@blank }
+\bool_new:N \g__tsbook_answered_bool
+\cs_new_protected:Npn \__tsbook_enter_blank:n #1
+  {
+    \tl_clear:N \l__tsbook_value_state_tl
+    \tl_if_blank:nF {#1}
+      {
+        \bool_if:NTF \l__tsbook_in_solution_bool
+          { \tl_set:Nn \l__tsbook_value_state_tl { true } }
+          {
+            \str_if_eq:eeT { \__tsbook_policy:n { answers } } { inline }
+              { \tl_set:Nn \l__tsbook_value_state_tl { true } }
+            \str_if_eq:VnT \l__tsbook_owner_tl { question }
+              {
+                \stepcounter { tsbook@blank }
+                \tl_gclear_new:c { g__tsbook_blank_ \arabic { tsbook@blank } _tl }
+                \tl_gset:cn { g__tsbook_blank_ \arabic { tsbook@blank } _tl } {#1}
+              }
+          }
+      }
+  }
+% \BookSetBlank{<bề rộng mặc định>}{<lề hai bên cộng lại>}{<đáp án đã đặt phông, màu>} đặt \BookBlankWidth và hộp
+% \BookBlankBox. Không được lộ đáp án thì hộp rỗng nhưng giữ kích thước, để các bản ngắt dòng, ngắt trang như nhau.
+\newsavebox \BookBlankBox
+\newlength \BookBlankWidth
+\cs_new_protected:Npn \BookSetBlank #1#2#3
+  {
+    \hbox_set:Nn \BookBlankBox { \color_group_begin: #3 \color_group_end: }
+    \dim_set:Nn \BookBlankWidth
+      { \dim_max:nn { \BookIfValueTF { width } { \BookValue { width } } {#1} } { \box_wd:N \BookBlankBox + #2 } }
+    \BookIfTrueTF { state } { }
+      {
+        \hbox_set:Nn \l_tmpa_box { }
+        \box_set_wd:Nn \l_tmpa_box { \box_wd:N \BookBlankBox }
+        \box_set_ht:Nn \l_tmpa_box { \box_ht:N \BookBlankBox }
+        \box_set_dp:Nn \l_tmpa_box { \box_dp:N \BookBlankBox }
+        \box_set_eq:NN \BookBlankBox \l_tmpa_box
+      }
+  }
+% Câu không có phương án đúng và không có BookAnswer thì đáp án là các chỗ trống.
+\cs_new_protected:Npn \__tsbook_leave_blanks:
+  {
+    \bool_lazy_or:nnF { \g__tsbook_answered_bool } { \int_compare_p:nNn { \value { tsbook@blank } } = { 0 } }
+      {
+        \seq_clear:N \l_tmpa_seq
+        \int_step_inline:nn { \value { tsbook@blank } }
+          { \seq_put_right:Nv \l_tmpa_seq { g__tsbook_blank_##1_tl } }
+        \tl_set:Ne \l__tsbook_key_tl { \seq_use:Nn \l_tmpa_seq { ;~ } }
+        \__tsbook_sign:nVVn { answer } \l__tsbook_owner_number_tl \l__tsbook_key_tl { }
+        \str_if_eq:eeT { \__tsbook_policy:n { answers } } { end } { \__tsbook_store_answer:V \l__tsbook_key_tl }
+      }
+  }
 % Đáp án của câu trắc nghiệm suy ra từ phương án đúng.
 \tl_new:N \l__tsbook_key_tl
 \cs_new_protected:Npn \__tsbook_leave_question:
   {
-    \seq_if_empty:NF \g__tsbook_correct_seq
+    \seq_if_empty:NTF \g__tsbook_correct_seq
+      { \__tsbook_leave_blanks: }
       {
         \tl_set:Ne \l__tsbook_key_tl { \seq_use:Nn \g__tsbook_correct_seq { ,~ } }
         \__tsbook_sign:nVVn { answer } \l__tsbook_owner_number_tl \l__tsbook_key_tl { }

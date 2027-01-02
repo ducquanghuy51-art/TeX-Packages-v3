@@ -152,6 +152,8 @@ Bốn khóa dùng ở nhiều lệnh: `title` là tên in ở đầu; `number` l
   - `form`: in đủ chữ và số, chỉ số, hay số trang; nhận `full`, `number`, `page`, bỏ trống là `full`.
 - `\BookTerm{thuật ngữ}`: Thuật ngữ trong câu, viết ở chỗ nêu tên lần đầu.
 - `\BookKey{chữ trên phím}`: Một phím máy tính cầm tay; viết liền nhau thành dãy phím.
+- `\BookBlank[khóa]{đáp án}`: Chỗ trống để điền. Bản học sinh để trống; bản giáo viên và lời giải in đáp án tại chỗ, trong ô hay trên nét gạch tùy kiểu sách. Đáp án là chữ thường: công thức thì viết trong dấu đô la. Trong BookQuestion, đáp án tự vào bảng đáp án cuối sách; câu có BookAnswer thì bảng chỉ lấy BookAnswer.
+  - `width`: bỏ trống thì theo kiểu sách; đáp án dài hơn thì tự nới.
 - `\begin{BookObjectives}[khóa] ... \end{BookObjectives}`: Danh sách mục tiêu, thường đặt đầu chương. Khóa `title`.
 - `\begin{BookSummary}[khóa] ... \end{BookSummary}`: Phần tóm tắt cuối chương. Khóa `title`.
 - `\begin{BookDefinition}[khóa] ... \end{BookDefinition}`: Định nghĩa có đánh số. Khóa `title`, `number`, `label`.
@@ -486,14 +488,13 @@ Hàm số $\frac{x^2-1}{x-1}$ bằng $x+1$ với mọi $x$ khác $1$.
 - `\calcetqcanswer{số}{đáp án}`: Một đáp án trong dòng đó.
   - `{số}`: số câu
   - `{đáp án}`: đáp án
-- `\calcetexblank`: Chỗ trống để điền.
 
 Hai câu và dòng đáp án.
 
 ```latex
 \begin{calcetquickcheck}
-  \begin{BookQuestion} Hàm số $f$ liên tục tại $c$ nếu $\lim_{x \to c} f(x) =$ \calcetexblank. \end{BookQuestion}
-  \begin{BookQuestion} Hàm số $\frac{1}{x - 5}$ gián đoạn tại $x =$ \calcetexblank. \end{BookQuestion}
+  \begin{BookQuestion} Hàm số $f$ liên tục tại $c$ nếu $\lim_{x \to c} f(x) =$ \BookBlank{$f(c)$}. \end{BookQuestion}
+  \begin{BookQuestion} Hàm số $\frac{1}{x - 5}$ gián đoạn tại $x =$ \BookBlank{5}. \end{BookQuestion}
 \end{calcetquickcheck}
 \begin{calcetquickcheckanswers}
   \calcetqcanswer{1}{$f(c)$} \calcetqcanswer{2}{$5$}

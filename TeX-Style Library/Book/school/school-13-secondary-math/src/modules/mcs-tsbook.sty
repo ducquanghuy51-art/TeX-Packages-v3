@@ -274,6 +274,14 @@
   \par\vskip8\mcsu\mcs@ts@owntrue
   \begin{mcscallout}[ts]{ts#1}\mcs@ts@boxedtrue\mcs@ts@loose#2\end{mcscallout}\vskip8\mcsu}
 \BookDeclareRenderer{key}{\mcs@key{#1}}
+% ô vuông, nới theo đáp án
+\BookDeclareRenderer{blank}{%
+  \BookSetBlank{\mcs@d{math/blank-width}}{4\mcsu}{\color{mcsAccent}#1}%
+  \edef\mcs@bd{\the\dimexpr\mcs@d{math/blank-depth}\relax}%
+  \dimen@=\dimexpr\dp\BookBlankBox+2\mcsu\relax\ifdim\dimen@>\mcs@bd\relax\edef\mcs@bd{\the\dimen@}\fi
+  \edef\mcs@bh{\the\dimexpr\mcs@d{math/blank-height}\relax}%
+  \dimen@=\dimexpr\ht\BookBlankBox+\mcs@bd+2\mcsu\relax\ifdim\dimen@>\mcs@bh\relax\edef\mcs@bh{\the\dimen@}\fi
+  \mcs@blankframe{\BookBlankWidth}{\mcs@bh}{\mcs@bd}{\raisebox{\mcs@bd}[\z@][\z@]{\usebox\BookBlankBox}}}
 \BookDeclareRenderer{note}{%
   \BookCase{kind}{{tip}{\mcs@ts@call{tip}{#1}}{warning}{\mcs@ts@call{warning}{#1}}}{\mcs@ts@call{note}{#1}}}
 \BookDeclareRenderer{cue}

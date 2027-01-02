@@ -64,7 +64,6 @@ Câu hỏi bên trong vẫn viết bằng `BookQuestion`, đếm lại từ 1 �
 | `\begin{calcetmakingconnections}[title=, accent=]` | trang bài liên hệ, có dải nền |
 | `\begin{calcetfocusonconcepts}` | khung câu hỏi khái niệm, đặt trong `BookExercise` |
 | `\calcetexgroup[biểu tượng]{1--4}{đề chung}` | dòng dẫn cho một nhóm câu trong `BookExercise` |
-| `\calcetexblank` | chỗ trống để điền |
 | `\calcetexwriting` | nhãn "Viết" ở đầu câu tự luận |
 | `\calcettechicon{loại}` | biểu tượng `graph` (vẽ đồ thị) hoặc `cas` (đại số ký hiệu) |
 

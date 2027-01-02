@@ -37,6 +37,7 @@ Giá trị có dấu phẩy, dấu bằng hoặc `]` thì bọc trong `{ }`. Vi�
 | `\BookRef[...]{...}` | `form`: `full`, `number`, `page`, mặc định `full` | tham chiếu theo nhãn, ví dụ: Ví dụ 1.2 |
 | `\BookTerm{...}` | - | thuật ngữ trong câu |
 | `\BookKey{...}` | - | một phím máy tính cầm tay |
+| `\BookBlank[...]{...}` | `width`: độ dài (bỏ trống thì theo kiểu sách; đáp án dài hơn thì tự nới) | chỗ trống để điền, trong câu hay trong công thức; bản giáo viên và lời giải in đáp án tại chỗ. Trong BookQuestion, đáp án vào bảng đáp án cuối sách khi câu không có BookAnswer |
 | `\begin{BookObjectives}[...]` | `title`: chữ | mục tiêu; mỗi mục tiêu là một \item |
 | `\begin{BookSummary}[...]` | `title`: chữ | tóm tắt cuối chương |
 | `\begin{BookDefinition}[...]` | `title`: chữ<br>`number`: `auto`, `none` hoặc số nguyên, mặc định `auto`<br>`label`: nhãn | định nghĩa; đếm chung với BookTheorem |

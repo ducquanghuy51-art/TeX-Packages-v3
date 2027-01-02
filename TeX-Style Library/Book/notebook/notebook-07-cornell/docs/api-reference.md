@@ -32,7 +32,6 @@ Mẫu dùng đủ mọi tên dưới đây: [`examples/showcase.tex`](../example
 | `\begin{cnformulacard}[mã]{tên}` | thẻ công thức có mã ở góc |
 | `\cnformulasplit{công thức}{điều kiện}` | công thức bên trái, điều kiện bên phải |
 | `\begin{cnformulacompare}[sidebyside]{tên}{nhãn trái}{nhãn phải}` | so sánh hai công thức, tách bằng `\tcblower`; `stack-on-narrow` thì xếp chồng khi cột hẹp |
-| `\cnfillblank[rộng]{đáp án}` | chỗ điền; `mode=teacher` thì hiện đáp án |
 | `\cnhandwritingspace[cao][nền]` | khung viết tay; mặc định `4cm`, `dot` |
 
 ## Khung vẽ và bảng biến thiên

@@ -130,21 +130,22 @@
 
 % o trong de dien so (thay glyph Webdings cua mau): rong .98, cao .8 tren va
 % .16 duoi baseline, tinh theo co chu; net 0.5
-\newcommand\igcblank{%
-  \leavevmode\begingroup
+\newcommand\igc@blanksize{%
   \dimen@=\dimexpr\f@size pt\relax
   \edef\igc@bw{\the\dimexpr.98\dimen@\relax}%
   \edef\igc@bh{\the\dimexpr.80\dimen@\relax}%
-  \edef\igc@bd{\the\dimexpr.16\dimen@\relax}%
+  \edef\igc@bd{\the\dimexpr.16\dimen@\relax}}
+% Khung o theo \igc@bw, \igc@bh, \igc@bd; #1 la noi dung, dat giua o
+\newcommand\igc@blankframe[1]{%
   \hbox{%
     \vrule\@width\igc@dim{rul.frac}\@height\igc@bh \@depth\igc@bd
     \rlap{\vrule\@width\igc@bw
       \@height\igc@bh \@depth\dimexpr\igc@dim{rul.frac}-\igc@bh\relax}%
     \rlap{\vrule\@width\igc@bw
       \@height\dimexpr\igc@dim{rul.frac}-\igc@bd\relax \@depth\igc@bd}%
-    \kern\dimexpr\igc@bw-\igc@dim{rul.frac}*2\relax
-    \vrule\@width\igc@dim{rul.frac}\@height\igc@bh \@depth\igc@bd}%
-  \endgroup}
+    \hbox to\dimexpr\igc@bw-\igc@dim{rul.frac}*2\relax{\hss#1\hss}%
+    \vrule\@width\igc@dim{rul.frac}\@height\igc@bh \@depth\igc@bd}}
+\newcommand\igc@blank{\leavevmode\begingroup\igc@blanksize\igc@blankframe{}\endgroup}
 
 % ---------------- ADR-14: khoang hep trong "22 000", "25 m", "4 p.m." -------
 % 0.12 co chu (do tren mau: 1.2 voi chu than co 10; HEP hon 1/6 em ma ADR-14

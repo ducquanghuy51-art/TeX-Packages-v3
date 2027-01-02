@@ -34,5 +34,7 @@ example | 5.4 |  |
 example | 5.5 |  | 
 exercise | 5.1 |  | 
 question.open | 1 |  | 
+question.open | 2 |  | 
+answer | 2 | 3; SỐ KHÔNG | 
 solutions |  |  | 
 answers |  |  | 

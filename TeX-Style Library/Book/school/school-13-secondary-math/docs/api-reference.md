@@ -55,7 +55,6 @@ Khóa của `mcsdual` (số đo tính bằng U):
 | `\begin{mcsdatatable}[kiểu chữ]{cột}{cao hàng}` | bảng số liệu tô xen kẽ cột; cột viết theo `tabularray`, cao hàng tính bằng U |
 | `\begin{mcsgridtable}{cột}{cao hàng}` | bảng lưới, hàng đầu và cột đầu in đậm |
 | `\mcsneg` | dấu âm viết cao, đứng trước số: `$\mcsneg 3$` |
-| `\mcsblank` | ô trống cần điền |
 | `\mcsqbox{số}` | số câu đóng khung; `\mcsqbox*` là khung nền đặc |
 | `\mcsdotleader` | đường chấm hết bề rộng |
 | `\mcsnote[mũi tên]{chữ}` | chú thích nền xanh có mũi tên lên trên |
