@@ -3,6 +3,7 @@
 Tất cả các thay đổi đáng chú ý của dự án được ghi nhận tại đây.
 
 ## [Unreleased]
+- Theme của gói khai thêm nét cho bảng biến thiên của TeX-Compute (`\CalcDrawVariation`, `\CalcDrawFunction`): khung, nền, dấu, mũi tên, cực trị.
 - `\cnfillblank[rộng]{đáp án}` thành lệnh chung `\BookBlank[width=rộng]{đáp án}`, nét vẽ giữ nguyên; bản học sinh cũng nới theo đáp án dài. Tên cũ không còn nhận.
 - `\cncskey` thành lệnh chung `\BookKey`, nét vẽ giữ nguyên; tên cũ không còn nhận.
 - `BookFigure`: công thức trong chú thích không còn bị giãn.

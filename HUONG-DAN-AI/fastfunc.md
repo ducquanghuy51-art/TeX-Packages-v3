@@ -101,7 +101,7 @@ Ví dụ: Bảng biến thiên của hàm phân thức
 Các đường tiệm cận: \CalcPrint{from = g.asymptotes}.
 ```
 
-Ví dụ: Bảng có thêm mốc mà đạo hàm bằng 0 nhưng không đổi dấu
+Ví dụ: Bảng ghi cả giá trị tại mốc không đổi dấu
 
 ```latex
 \CalcSolveFunction{id = h, expr = x^3}
@@ -384,7 +384,7 @@ Ví dụ: Hàm số không xác định tại một mốc
 Các đường tiệm cận: \CalcPrint{from = g.asymptotes}.
 ```
 
-Ví dụ: Cực tiểu tại chỗ không có đạo hàm
+Ví dụ: Cực tiểu tại điểm gãy của đồ thị
 
 ```latex
 \CalcSolveVariation{id = h, at = {-inf, 0, +inf}, signs = {-, |, +}, values = {+inf, 0, +inf}}
