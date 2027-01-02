@@ -153,8 +153,15 @@
     \__tsbook_flush_choices:
     \group_begin:
       \__tsbook_read_keys:nn {#1} {#2}
-      \use:c { __tsbook_render_#1:nn } { #3 \__tsbook_flush_choices: } {#4}
+      \use:c { __tsbook_render_#1:nn } { #3 \str_if_eq:nnT {#1} { sidefigure } { \__tsbook_flush_choices: } } {#4}
     \group_end:
+  }
+% \BookIfFitsTF{<bề rộng>}{<nội dung>}{<vừa>}{<không vừa>}: nội dung viết trên một dòng có vừa không.
+\box_new:N \l__tsbook_fit_box
+\cs_new_protected:Npn \BookIfFitsTF #1#2
+  {
+    \hbox_set:Nn \l__tsbook_fit_box { \color_group_begin: #2 \color_group_end: }
+    \dim_compare:nNnTF { \box_wd:N \l__tsbook_fit_box } > {#1} { \use_ii:nn } { \use_i:nn }
   }
 % Chữ trong câu: không khóa, không chữ ký, không mở nhóm; giá trị của khối bao ngoài giữ nguyên.
 % Trong dấu trang PDF chỉ còn chữ.

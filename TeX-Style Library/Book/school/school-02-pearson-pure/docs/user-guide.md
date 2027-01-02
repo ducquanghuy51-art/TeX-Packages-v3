@@ -22,7 +22,7 @@ Sách giáo khoa toán khổ 195 × 265 mm: trang mở chương có thẻ mục 
 \begin{BookExample}
   Viết $\sqrt{-36}$ theo $\mathrm{i}$.
   \begin{BookSolution}
-    \cpexstep{\sqrt{-36} = 6\mathrm{i}}{Dùng $\sqrt{-1} = \mathrm{i}$.}
+    \BookExplain{\sqrt{-36} = 6\mathrm{i}}{Dùng $\sqrt{-1} = \mathrm{i}$.}
   \end{BookSolution}
 \end{BookExample}
 \end{document}

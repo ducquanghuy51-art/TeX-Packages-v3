@@ -89,10 +89,51 @@
 \box_new:N \l__tsbook_side_box
 \dim_new:N \l__tsbook_side_line_dim
 \dim_new:N \l__tsbook_side_dim
+% Bề ngang thật của dòng đang viết (gọi sau \noindent, khi gói đã đặt lề treo).
+\cs_new_protected:Npn \__tsbook_side_line:
+  {
+    \dim_set:Nn \l__tsbook_side_line_dim { \linewidth - \leftskip - \rightskip - \dim_abs:n { \tex_hangindent:D } }
+  }
+% In hộp thành một dòng rồi trả \prevdepth về như dòng chữ thường.
+\cs_new_protected:Npn \__tsbook_side_ship:
+  {
+    \dim_set:Nn \l__tsbook_side_dim { \dim_max:nn { \box_dp:N \l__tsbook_side_box - \dp \strutbox } { 0pt } }
+    \box_set_dp:Nn \l__tsbook_side_box { 0pt }
+    \box_use_drop:N \l__tsbook_side_box \par
+    \nobreak \nointerlineskip \skip_vertical:n { \l__tsbook_side_dim }
+    \hbox_set:Nn \l__tsbook_side_box { } \box_set_dp:Nn \l__tsbook_side_box { \dp \strutbox }
+    \nointerlineskip \box_use_drop:N \l__tsbook_side_box
+  }
+\BookDeclareRenderer {explain}
+  {
+    \par \addvspace { \smallskipamount } \noindent
+    \__tsbook_side_line:
+    \tl_if_blank:nTF {#2}
+      { $ \displaystyle #1 $ \par }
+      {
+        \dim_set:Nn \l__tsbook_side_dim { 0.56 \l__tsbook_side_line_dim }
+        \dim_compare:nNnT { \l__tsbook_side_line_dim } < { 18em } { \dim_zero:N \l__tsbook_side_dim }
+        \BookIfFitsTF { \l__tsbook_side_dim } { $ \displaystyle #1 $ }
+          {
+            \hbox_set_to_wd:Nnn \l__tsbook_side_box { \l__tsbook_side_line_dim }
+              {
+                \begin {minipage} [t] { 0.58 \l__tsbook_side_line_dim } \raggedright $ \displaystyle #1 $ \end {minipage}
+                \hfill
+                \begin {minipage} [t] { 0.38 \l__tsbook_side_line_dim } \raggedright \small #2 \end {minipage}
+              }
+            \__tsbook_side_ship:
+          }
+          {
+            $ \displaystyle #1 $ \par \nobreak
+            \skip_add:Nn \leftskip { 1.5em } \small \noindent #2 \par
+          }
+      }
+    \addvspace { \smallskipamount }
+  }
 \BookDeclareRenderer {sidefigure}
   {
     \par \addvspace { \medskipamount } \noindent
-    \dim_set:Nn \l__tsbook_side_line_dim { \linewidth - \leftskip - \rightskip - \dim_abs:n { \tex_hangindent:D } }
+    \__tsbook_side_line:
     \dim_set:Nn \l__tsbook_side_dim { \BookIfValueTF {width} { \BookValue {width} } { 0.4 } \l__tsbook_side_line_dim }
     \hbox_set:Nn \l__tsbook_side_box { \color_group_begin: \ignorespaces #2 \unskip \color_group_end: }
     \dim_compare:nNnT { \box_wd:N \l__tsbook_side_box } > { \l__tsbook_side_dim }
@@ -109,12 +150,7 @@
           \raisebox { \dim_eval:n { \ht \strutbox - \box_ht:N \l__tsbook_side_box } } { \box_use:N \l__tsbook_side_box }
         \end {minipage}
       }
-    \dim_set:Nn \l__tsbook_side_dim { \dim_max:nn { \box_dp:N \l__tsbook_side_box - \dp \strutbox } { 0pt } }
-    \box_set_dp:Nn \l__tsbook_side_box { 0pt }
-    \box_use_drop:N \l__tsbook_side_box \par
-    \nobreak \nointerlineskip \skip_vertical:n { \l__tsbook_side_dim }
-    \hbox_set:Nn \l__tsbook_side_box { } \box_set_dp:Nn \l__tsbook_side_box { \dp \strutbox }
-    \nointerlineskip \box_use_drop:N \l__tsbook_side_box
+    \__tsbook_side_ship:
     \addvspace { \medskipamount }
   }
 

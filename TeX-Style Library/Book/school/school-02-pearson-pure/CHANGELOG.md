@@ -3,6 +3,7 @@
 Tất cả các thay đổi đáng chú ý của dự án được ghi nhận tại đây.
 
 ## [Unreleased]
+- `\cpexstep` thành lệnh chung `\BookExplain{công thức}{lý do}`, nét vẽ giữ nguyên; công thức dài hơn cột trái thì khung chú thích xuống dưới. Tên cũ không còn nhận.
 - Bìa: khoảng cách giữa các chữ của tên sách theo đúng cỡ chữ, trước quá hẹp.
 - Mục lục ghi đủ số tiểu mục (1.2.1), trước chỉ ghi phần cuối; tiểu mục `number=none` vào mục lục không kèm số.
 - Chỉ biên dịch bằng `lualatex`; máy khác dừng ngay với một dòng báo lỗi của `tsengine`. Chép gói sang máy khác thì chép kèm `core/modules/tsengine.sty` và `tsoptions.sty`.

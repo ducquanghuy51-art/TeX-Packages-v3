@@ -17,18 +17,7 @@
 
 ## Bàn giao để làm tiếp
 
-**Mốc (2026-12-31).** `main` ở `491f3bf`, đã có `\BookKey`, `\BookTerm`, `\BookSideFigure`; `ts-style` trên `main` xanh, `TeX Guide` trên `main` chưa xong lúc ghi (cùng commit đã xanh trên nhánh). Nhánh `claude/style-bookkey-bookterm` hơn `main` vài commit, chỉ sửa tệp này. Không có việc dở ngoài kho.
-
-**Việc kế tiếp: `\BookExplain{công thức}{lý do}`**, chưa viết dòng mã nào. Bốn lệnh cần gộp:
-
-| Lệnh | Mã | Khác nhau |
-| :--- | :--- | :--- |
-| `\smexplain{}{}` | `sm-solutions.sty:244` | hai cột cố định 0.585 và 0.385; bản cho công thức nhiều dòng là lệnh riêng `\smexplainwide` |
-| `\stexplain[khóa]{}{}` | `st-examples.sty:243` | khóa `layout` (`auto`, `columns`, `stacked`), `trial`; `auto` tự xếp chồng khi công thức dài. `\sttwocolsol` dùng chung khóa |
-| `\cpexstep{}{}` | `cp-example.sty:192` | nét chấm tới khung chú thích; lý do trống thì dòng rộng hết khung; họ hàng: `\cpexstepcont`, `\cpextextstep`, dùng trong `ExMethodBlock` |
-| `\apmsolrow[ý]{}{}` | `apm-boxes.sty:653` | căn theo `&=`, có nhãn ý, lời bình tối đa 3 dòng; `\apmsolline` là bản không lời bình |
-
-Cần chủ dự án quyết trước khi viết mã: `\apmsolrow` có gộp hay giữ riêng (công thức có `&` không dùng chung được với ba gói kia); các lệnh họ hàng gộp hay giữ; khóa `layout` bỏ hay thành khóa chung.
+**Mốc (2027-01-02).** `main` ở `491f3bf`, CI xanh, đã có `\BookKey`, `\BookTerm`, `\BookSideFigure`. Nhánh `claude/style-bookkey-bookterm` có thêm `\BookExplain`, mã xong, chờ CI và chờ duyệt ảnh `book--textbook`. Sau đó là `\BookBlank`.
 
 **Khuôn đã dùng, làm lại y như vậy** (xem commit `908d403`, `f8b2490`, `159bc6d`):
 
@@ -70,7 +59,7 @@ Tên là đề xuất. Mã của 5 nhóm đã được đối chiếu.
 | `\BookKey{chữ}` | `\smkey`, `\stkey`, `\cncskey`, `\igccalckey`, `\mcskey` | không vướng: cả năm nhận một đối số. `\smshift`, `\smalpha` vẫn riêng |
 | `\BookTerm{chữ}` | `\apmterm`, `\ibkey`, `\igckeyword`, `\calcetterm`, `\igmkeyterm` | không vướng: cả năm chỉ đổi kiểu chữ |
 | `\BookSideFigure[width=]{chữ}{hình}` | `\smimmini`, `\vnthptimmini`, `\stimmini`, `\olimmini` | cùng thứ tự đối số. `\stimmini` có thêm `align`, `gap`; `\smimmini` nhận tên cỡ `small`, `medium`, `wide` |
-| `\BookExplain{công thức}{lý do}` | `\smexplain`, `\stexplain`, `\cpexstep`, `\apmsolrow` | `\apmsolrow` căn theo `&=` và có nhãn ý; `\stexplain` tự xếp chồng khi công thức dài |
+| `\BookExplain{công thức}{lý do}` | `\smexplain`, `\smexplainwide`, `\stexplain`, `\cpexstep` | mã xong ở nhánh `claude/style-bookkey-bookterm`, chờ duyệt ảnh. Chủ dự án đã chọn (2027-01-02): giữ `\apmsolrow`, `\apmsolline` cho lời giải căn theo `&=`; lý do tự xuống dưới khi công thức dài, không có khóa; giữ `\cpexstepcont`, `\cpextextstep` |
 | `\BookBlank[width=]{đáp án}` | `\cnfillblank`, `\igcblank`, `\mcsblank`, `\calcetexblank` | chỉ `\cnfillblank` nhận đáp án và hiện ở bản giáo viên; `\igcblank`, `\mcsblank` là ô vuông, `\calcetexblank` là nét gạch, đều không có đối số. Khó gộp nhất |
 
 `\BookKey` và `\BookTerm` nên làm đầu tiên. Các gói chưa có lệnh tương ứng sẽ dùng bản dự phòng của lõi. Theo `style.md` mục 6, mỗi lệnh mới cần khai ở `contract.toml`, có bản dự phòng, adapter và ví dụ trong văn bản chung.

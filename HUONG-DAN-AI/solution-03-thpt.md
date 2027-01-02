@@ -166,6 +166,7 @@ Bốn khóa dùng ở nhiều lệnh: `title` là tên in ở đầu; `number` l
   - `caption`: chú thích.
 - `\BookSideFigure[khóa]{chữ}{hình}`: Chữ bên trái, hình bên phải, cho đề bài hay lời giải ngắn. Khối không ngắt trang và hình không có số; hình cần số, chú thích thì dùng BookFigure.
   - `width`: phần bề ngang dòng dành cho hình; bỏ trống thì theo kiểu sách.
+- `\BookExplain{công thức}{lý do}`: Một dòng biến đổi kèm lý do. Công thức không cần dấu đô la; dài quá thì lý do tự xuống dưới, lý do để trống thì công thức chiếm cả dòng.
 - `\begin{BookExercise}[khóa] ... \end{BookExercise}`: Một tập bài; các câu hỏi bên trong đếm lại từ 1. Khóa `title`, `number`, `label`.
   - `lead`: lời dẫn chung cho các câu.
   - `resume`: đếm câu tiếp theo tập bài trước; nhận `true`, `false`, bỏ trống là `false`.
@@ -205,20 +206,14 @@ Chỉ `solution-03-thpt` có các lệnh dưới đây; đổi `style` thì ph�
   - `{số}`: số thứ tự
   - `{tên}`: tên bước
   - `{nội dung}`: lời giải của bước
-- `\smexplain{công thức}{lý do}`: Công thức bên trái, lý do bên phải.
-  - `{công thức}`: không cần dấu đô la
-  - `{lý do}`: lời giải thích
-- `\smexplainwide{công thức}{lý do}`: Công thức dài, lý do ở dưới.
-  - `{công thức}`: không cần dấu đô la
-  - `{lý do}`: lời giải thích
 
 Ba bước có điểm từng bước.
 
 ```latex
 \begin{BookSolution}[show=inline]
-  \smstep{1}{Tính đạo hàm}{\smexplain{y'=3x^2-6x+m}{Tham số $m$ giữ nguyên.} \smscore{0.25}}
-  \smstep{2}{Đặt điều kiện}{\smexplain{\Delta'=9-3m>0\iff m<3}{Hai nghiệm phân biệt.} \smscore{0.25}}
-  \smstep{3}{Kết luận}{\smexplainwide{x^3-3x^2+mx-1 \text{ có hai điểm cực trị}\iff m<3}{Dòng dài thì đặt lời giải thích bên dưới.}}
+  \smstep{1}{Tính đạo hàm}{\BookExplain{y'=3x^2-6x+m}{Tham số $m$ giữ nguyên.} \smscore{0.25}}
+  \smstep{2}{Đặt điều kiện}{\BookExplain{\Delta'=9-3m>0\iff m<3}{Hai nghiệm phân biệt.} \smscore{0.25}}
+  \smstep{3}{Kết luận}{\BookExplain{x^3-3x^2+mx-1 \text{ có hai điểm cực trị}\iff m<3}{Dòng dài thì đặt lời giải thích bên dưới.}}
 \end{BookSolution}
 ```
 

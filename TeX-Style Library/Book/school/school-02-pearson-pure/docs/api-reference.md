@@ -42,8 +42,7 @@ Dùng trong `BookSolution` của `BookExample`.
 
 | Tên | Ý nghĩa |
 | :--- | :--- |
-| `\cpexstep{công thức}{chú thích}` | một dòng tính, nối bằng nét có chấm tới khung chú thích; chú thích trống thì dòng rộng hết khung |
-| `\cpexstepcont{công thức}{chú thích}` | như trên, sát dòng trước |
+| `\cpexstepcont{công thức}{chú thích}` | như `\BookExplain`, sát dòng trước, không tự xuống dòng |
 | `\cpextextstep{chữ}{chú thích}` | dòng chữ thường |
 | `\begin{cpexmethodblock}{tên}` | một cách giải, có thanh tên |
 | `\begin{cpexmethodpair}` | hai cách giải đặt cạnh nhau |

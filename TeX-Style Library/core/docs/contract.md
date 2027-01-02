@@ -47,6 +47,7 @@ Giá trị có dấu phẩy, dấu bằng hoặc `]` thì bọc trong `{ }`. Vi�
 | `\BookNote[...]{...}` | `kind`: `note`, `tip`, `warning`, mặc định `note`<br>`title`: chữ | ghi chú ngắn |
 | `\begin{BookFigure}[...]` | `caption`: chữ<br>`place`: `text`, `margin`, `wide`, mặc định `text`<br>`number`: `auto`, `none` hoặc số nguyên, mặc định `auto`<br>`label`: nhãn | hình |
 | `\BookSideFigure[...]{...}{...}` | `width`: số từ 0.1 đến dưới 1 (phần bề ngang dòng dành cho hình; bỏ trống thì theo kiểu sách) | chữ bên trái, hình bên phải; không đánh số, không ngắt trang |
+| `\BookExplain{...}{...}` | - | một dòng biến đổi: công thức (không cần dấu đô la), rồi lý do; công thức dài thì lý do xuống dưới, lý do trống thì công thức chiếm cả dòng |
 | `\begin{BookExercise}[...]` | `title`: chữ<br>`lead`: chữ (lời dẫn chung cho các câu)<br>`resume`: `true`, `false`, mặc định `false` (đếm câu tiếp theo tập bài trước)<br>`number`: `auto`, `none` hoặc số nguyên, mặc định `auto`<br>`label`: nhãn | tập bài; câu hỏi bên trong đếm lại từ 1 |
 | `\begin{BookQuestion}[...]` | `type`: `open`, `mcq`, `tf`, `short`, `essay`, mặc định `open`<br>`title`: chữ<br>`marks`: chữ (điểm)<br>`level`: `none`, `recall`, `understand`, `apply`, `advanced`, mặc định `none` (mức độ)<br>`number`: `auto`, `none` hoặc số nguyên, mặc định `auto`<br>`label`: nhãn | một câu hỏi |
 | `\begin{BookParts}` | - | các ý a, b, c; mỗi ý là một \item |

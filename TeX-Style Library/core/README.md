@@ -47,7 +47,7 @@ Xem \BookRef{ex:1}.
 
 Cách vẽ của lệnh dạng `inline` (`term`, `key`) nhận chữ ở `#1` và phải tự đóng nhóm khi đổi phông, màu; `\BookValue` lúc đó là của khối bao ngoài.
 
-Cách vẽ của dạng `pair` (`sidefigure`) nhận chữ ở `#1`, hình ở `#2`, mỗi thứ chỉ được dùng một lần. Mã chạy trong nhóm: thiết lập cần cho đoạn văn kế tiếp thì đặt sau `\aftergroup`. `width` trống nghĩa là theo mặc định của gói.
+Cách vẽ của dạng `pair` nhận hai nội dung ở `#1`, `#2`: `sidefigure` là chữ và hình, mỗi thứ chỉ được dùng một lần; `explain` là công thức chưa có dấu đô la và lý do, lý do trống thì công thức chiếm cả dòng, công thức không vừa cột thì lý do xuống dưới. Mã chạy trong nhóm: thiết lập cần cho đoạn văn kế tiếp thì đặt sau `\aftergroup`. `width` trống nghĩa là theo mặc định của gói.
 
 | Lệnh | Việc |
 | :--- | :--- |
@@ -56,6 +56,7 @@ Cách vẽ của dạng `pair` (`sidefigure`) nhận chữ ở `#1`, hình ở `
 | `\BookName`, `\BookTitleOrName`, `\BookText{khóa}` | nhãn theo ngôn ngữ |
 | `\BookOption{khóa}`, `\BookOnOption{khóa}{mã}` | đọc tùy chọn chung; chạy mã khi tùy chọn đổi |
 | `\BookWithValue{khóa}{mã}` | chạy `mã{<giá trị>}`, cho lệnh của gói cất hay đo tham số trước khi in |
+| `\BookIfFitsTF{bề rộng}{nội dung}{vừa}{không vừa}` | nội dung viết trên một dòng có vừa không; nội dung được dựng thử nên không chứa nhãn hay bộ đếm |
 | `\BookValue{owner}` | trong cách vẽ `solution`: `example` hoặc `question` |
 | `\BookPlaceChoice[<thụt trái>]{<số cột tối đa>}{<nhãn>}{<nội dung>}` | gom phương án rồi xếp 4, 2 hay 1 cột theo phương án dài nhất |
 | `\BookAwaitObjectives{mã}`, `\BookIfAwaitingTF` | gọi trong cách vẽ `chapter` khi trang mở chương có khung mục tiêu: `mã` (vẽ trang) chạy sau `BookObjectives` đứng ngay sau tên chương, hoặc chạy ngay nếu không có; cách vẽ `objectives` hỏi `\BookIfAwaitingTF` để biết có đang chờ |

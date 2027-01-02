@@ -266,6 +266,13 @@
    \small\color{cpExplanationText}\ignorespaces}
   {\par}
 \BookDeclareRenderer{answer}{\cp@ts@runin{\BookName:}#1\par}
+% dòng biến đổi kèm lý do: công thức dài thì chiếm cả dòng, khung chú thích xuống dưới
+\BookDeclareRenderer{explain}{%
+  \cp@ex@setcolumns
+  \ifblank{#2}{\cp@exstep{#1}{}}{%
+    \BookIfFitsTF{\cpexleftw}{$\displaystyle #1$}{\cp@exstep{#1}{#2}}{%
+      \cp@exstep{#1}{}\nobreak\vskip\cpparagraphsep
+      \noindent\hfill\parbox[t]{\cpexrightw}{\leavevmode\cp@AnnotBox{#2}}\par}}}
 \BookDeclareRenderer{solution}{%
   \cp@ts@runin{\BookName\BookIfValueTF{title}{ (\BookValue{title})}{}}\BookCase{owner}{{question}{}}{\par\nobreak\cp@ex@setcolumns\noindent\ignorespaces}#1\par}
 \newcommand\cp@ts@set@name[1]{\par\addvspace{\cpboxsep}\needspace{4\baselineskip}\noindent\cp@secondarylabel{#1}\par\nobreak\vspace{\cpgapsmall}}

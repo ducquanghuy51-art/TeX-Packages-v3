@@ -19,8 +19,6 @@ Dùng trong `BookSolution`. Lời giải có `\smstep`, `\smphase` hay `smtfsolu
 | Tên | Ý nghĩa |
 | :--- | :--- |
 | `\smstep{số}{tên}{nội dung}` | một bước trên trục mốc |
-| `\smexplain{công thức}{lý do}` | công thức bên trái, lý do bên phải |
-| `\smexplainwide{công thức}{lý do}` | công thức dài hoặc nhiều dòng, lý do ở dưới |
 | `\smconc{ý}{Đ hoặc S}{lý do}` | dòng kết luận một ý đúng sai |
 | `\begin{smtwoways}{cách 1}{cách 2}` | hai cách giải cạnh nhau |
 | `\smwaybreak` | ngăn hai cách trong `smtwoways` |

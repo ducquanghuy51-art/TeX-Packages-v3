@@ -18,8 +18,8 @@ Sách lời giải đề thi THPT khổ A4: câu hỏi có nhãn, sao mức đ�
     Tìm $m$ để hàm số $y=x^3-3x^2+mx-1$ có hai điểm cực trị.
     \BookChoice{$m\ge 3$}\BookChoice{$m>3$}\BookChoice[correct]{$m<3$}\BookChoice{$m\le 3$}
     \begin{BookSolution}
-      \smstep{1}{Tính đạo hàm}{\smexplain{y'=3x^2-6x+m}{Tham số $m$ giữ nguyên.}}
-      \smstep{2}{Đặt điều kiện}{\smexplain{\Delta'=9-3m>0}{Hai nghiệm phân biệt.}}
+      \smstep{1}{Tính đạo hàm}{\BookExplain{y'=3x^2-6x+m}{Tham số $m$ giữ nguyên.}}
+      \smstep{2}{Đặt điều kiện}{\BookExplain{\Delta'=9-3m>0}{Hai nghiệm phân biệt.}}
     \end{BookSolution}
   \end{BookQuestion}
 \end{BookExam}

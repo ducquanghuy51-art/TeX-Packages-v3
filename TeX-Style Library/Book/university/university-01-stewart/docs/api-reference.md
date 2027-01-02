@@ -27,13 +27,12 @@ Dùng trong `BookSolution`.
 | Tên | Ý nghĩa |
 | :--- | :--- |
 | `\stsolstep{tên bước}` | tên bước, luôn đi cùng dòng sau |
-| `\stexplain[khóa]{công thức}{lý do}` | một dòng biến đổi, lý do ở cột phải |
 | `\sttwocolsol[tên cột phải][khóa]{bài làm}{phân tích}` | hai cột: bài làm và phân tích |
 | `\stconclusion{chữ}` | dòng "Kết luận", không tách khỏi dòng trước |
 | `\stresult{tính toán}{kết luận}` | bước tính cuối và kết luận trong một khối không ngắt trang |
 | `\stpractice{đề}{đáp số}` | bài luyện tương tự, đặt cuối `BookExample`; đáp số in ở mọi chế độ |
 
-Khóa của `\stexplain` và `\sttwocolsol`:
+Khóa của `\sttwocolsol`:
 
 | Khóa | Giá trị | Mặc định | Ý nghĩa |
 | :--- | :--- | :--- | :--- |

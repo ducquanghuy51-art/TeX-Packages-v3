@@ -166,6 +166,7 @@ Bốn khóa dùng ở nhiều lệnh: `title` là tên in ở đầu; `number` l
   - `place`: trong khối chữ, ở lề, hay tràn rộng; nhận `text`, `margin`, `wide`, bỏ trống là `text`.
 - `\BookSideFigure[khóa]{chữ}{hình}`: Chữ bên trái, hình bên phải, cho đề bài hay lời giải ngắn. Khối không ngắt trang và hình không có số; hình cần số, chú thích thì dùng BookFigure.
   - `width`: phần bề ngang dòng dành cho hình; bỏ trống thì theo kiểu sách.
+- `\BookExplain{công thức}{lý do}`: Một dòng biến đổi kèm lý do. Công thức không cần dấu đô la; dài quá thì lý do tự xuống dưới, lý do để trống thì công thức chiếm cả dòng.
 - `\begin{BookExercise}[khóa] ... \end{BookExercise}`: Một tập bài; các câu hỏi bên trong đếm lại từ 1. Khóa `title`, `number`, `label`.
   - `lead`: lời dẫn chung cho các câu.
   - `resume`: đếm câu tiếp theo tập bài trước; nhận `true`, `false`, bỏ trống là `false`.
@@ -259,46 +260,6 @@ Hai bước giải.
   $y'=3x^2-6x=3x(x-2)$.
   \stsolstep{Bước 2. Nghiệm}
   $y'=0$ khi $x=0$ hoặc $x=2$.
-\end{BookSolution}
-```
-
-- `\stexplain[khóa]{công thức}{lý do}`: Một dòng biến đổi, kèm lý do ở cột phải.
-  - `[khóa]`: các khóa layout, trial
-  - `{công thức}`: dòng biến đổi, không cần dấu đô la
-  - `{lý do}`: lời giải thích
-  - `layout=`: cách xếp. auto: vừa thì xếp hai cột, dài thì xếp chồng; columns: luôn hai cột; stacked: luôn xếp chồng; nhận `auto`, `columns`, `stacked`, bỏ trống là `auto`
-  - `trial=`: có dựng thử để đo hay không; false thì auto thành stacked; nhận `true`, `false`, bỏ trống là `true`
-
-Tự chọn cách xếp.
-
-```latex
-\begin{BookSolution}
-  \stexplain{y'=3x^2-6x=3x(x-2)}{Phân tích thành nhân tử để thấy ngay nghiệm và dấu.}
-  \stexplain{y'=0\iff x=0 \text{ hoặc } x=2}{Đây là các điểm tới hạn.}
-\end{BookSolution}
-```
-
-Ép xếp hai cột.
-
-```latex
-\begin{BookSolution}
-  \stexplain[layout=columns]{x^2-4x+3=(x-1)(x-3)}{Tổng hai nghiệm bằng $4$, tích bằng $3$.}
-\end{BookSolution}
-```
-
-Ép xếp chồng.
-
-```latex
-\begin{BookSolution}
-  \stexplain[layout=stacked]{x^2-4x+3=(x-1)(x-3)}{Tổng hai nghiệm bằng $4$, tích bằng $3$.}
-\end{BookSolution}
-```
-
-Tắt đo thử. Dùng khi lời giải thích có lệnh ghi ra tệp hoặc đổi giá trị toàn cục.
-
-```latex
-\begin{BookSolution}
-  \stexplain[trial=false]{x^2-4x+3=(x-1)(x-3)}{Tổng hai nghiệm bằng $4$, tích bằng $3$.}
 \end{BookSolution}
 ```
 

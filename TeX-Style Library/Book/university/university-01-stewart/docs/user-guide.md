@@ -19,7 +19,7 @@ Giáo trình khổ A4 có cột ghi chú ở lề ngoài, màu đỏ thẫm và 
 \begin{BookExample}[title={Cực trị của hàm bậc hai}]
   Tìm cực trị của $y=x^2-4x+3$.
   \begin{BookSolution}
-    \stexplain{y'=2x-4}{Đạo hàm của hàm bậc hai.}
+    \BookExplain{y'=2x-4}{Đạo hàm của hàm bậc hai.}
     \stconclusion{hàm số đạt cực tiểu tại $x=2$.}
   \end{BookSolution}
 \end{BookExample}
@@ -41,7 +41,7 @@ Chạy `latexmk <tệp>.tex` từ thư mục gói; cần ít nhất hai lượt,
 
 ## Lời giải
 
-- `\stexplain` và `\sttwocolsol` tự chọn hai cột hay xếp chồng theo độ dài. Muốn cố định thì dùng khóa `layout`.
+- `\BookExplain` và `\sttwocolsol` tự chọn hai cột hay xếp chồng theo độ dài. Muốn cố định thì dùng khóa `layout`.
 - Lời giải, ví dụ và các hộp phương pháp ngắt trang được; `stdiscovery` và `\stresult` thì không.
 
 ## Giới hạn

@@ -165,6 +165,7 @@ Bốn khóa dùng ở nhiều lệnh: `title` là tên in ở đầu; `number` l
   - `caption`: chú thích.
 - `\BookSideFigure[khóa]{chữ}{hình}`: Chữ bên trái, hình bên phải, cho đề bài hay lời giải ngắn. Khối không ngắt trang và hình không có số; hình cần số, chú thích thì dùng BookFigure.
   - `width`: phần bề ngang dòng dành cho hình; bỏ trống thì theo kiểu sách.
+- `\BookExplain{công thức}{lý do}`: Một dòng biến đổi kèm lý do. Công thức không cần dấu đô la; dài quá thì lý do tự xuống dưới, lý do để trống thì công thức chiếm cả dòng.
 - `\begin{BookExercise}[khóa] ... \end{BookExercise}`: Một tập bài; các câu hỏi bên trong đếm lại từ 1. Khóa `title`, `number`, `label`.
   - `lead`: lời dẫn chung cho các câu.
   - `resume`: đếm câu tiếp theo tập bài trước; nhận `true`, `false`, bỏ trống là `false`.
@@ -357,10 +358,7 @@ Nhãn có sẵn.
 
 ### Lời giải có chú thích
 
-- `\cpexstep{công thức}{chú thích}`: Một dòng tính, nối bằng nét có chấm tới khung chú thích.
-  - `{công thức}`: không cần dấu đô la
-  - `{chú thích}`: để trống thì dòng rộng hết khung
-- `\cpexstepcont{công thức}{chú thích}`: Như cpexstep nhưng sát dòng trước.
+- `\cpexstepcont{công thức}{chú thích}`: Một dòng tính như BookExplain nhưng sát dòng trước.
   - `{công thức}`: không cần dấu đô la
   - `{chú thích}`: để trống được
 - `\cpextextstep{chữ}{chú thích}`: Một dòng chữ thường, có thể kèm chú thích.
@@ -373,8 +371,8 @@ Lời giải có chú thích từng dòng. Nét nối cần biên dịch hai l�
 \begin{BookExample}[title={Căn của số âm}]
   Viết $\sqrt{-36} + \sqrt{-28}$ theo $\mathrm{i}$.
   \begin{BookSolution}
-    \cpexstep{\sqrt{-36} = \sqrt{36 \times (-1)} = 6\mathrm{i}}{Dùng $\sqrt{-1} = \mathrm{i}$.}
-    \cpexstep{\sqrt{-28} = \sqrt{28}\,\mathrm{i} = 2\sqrt{7}\,\mathrm{i}}{Tách $28 = 4 \times 7$.}
+    \BookExplain{\sqrt{-36} = \sqrt{36 \times (-1)} = 6\mathrm{i}}{Dùng $\sqrt{-1} = \mathrm{i}$.}
+    \BookExplain{\sqrt{-28} = \sqrt{28}\,\mathrm{i} = 2\sqrt{7}\,\mathrm{i}}{Tách $28 = 4 \times 7$.}
     \cpexstepcont{\sqrt{-36} + \sqrt{-28} = (6 + 2\sqrt{7})\mathrm{i}}{}
     \cpextextstep{Kết quả là số thuần ảo.}{Phần thực bằng $0$.}
   \end{BookSolution}
@@ -394,12 +392,12 @@ Hai cách giải cạnh nhau.
   \begin{BookSolution}
     \begin{cpexmethodpair}
       \begin{cpexmethodblock}{Cách 1}
-        \cpexstep{z^2 = -9}{}
+        \BookExplain{z^2 = -9}{}
         \cpexstepcont{z = \pm 3\mathrm{i}}{}
       \end{cpexmethodblock}
       \cpexmethodnext
       \begin{cpexmethodblock}{Cách 2}
-        \cpexstep{(z - 3\mathrm{i})(z + 3\mathrm{i}) = 0}{}
+        \BookExplain{(z - 3\mathrm{i})(z + 3\mathrm{i}) = 0}{}
         \cpexstepcont{z = \pm 3\mathrm{i}}{}
       \end{cpexmethodblock}
     \end{cpexmethodpair}
