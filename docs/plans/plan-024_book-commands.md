@@ -220,6 +220,19 @@ title = { type = "text" }
 | C-4 | `\BookIndex`, `\BookPrintIndex` | lớn | 13 lệnh cũ không còn; bài thử xếp chữ Việt đạt |
 | C-5 | Thống nhất cách viết của các cặp ở mục 2 | nhỏ | bảng tên cũ, tên mới được duyệt trước khi sửa |
 
+### C-5: bảng tên đề xuất (chờ duyệt, chưa sửa mã)
+
+| Mục | Tên đang có | Đề xuất |
+| :--- | :--- | :--- |
+| Dòng kết luận | `\stconclusion{…}`, `\vnthptconclusion{…}` | không đổi: đã cùng đuôi, cùng chữ ký |
+| Hai cách giải | `smtwoways`, `\smwaybreak`; `cpexmethodpair`, `\cpexmethodnext` | `cpexmethodpair` → `cptwoways`; `\cpexmethodnext` → `\cpwaybreak` |
+| Bài làm cạnh giải thích | `\sttwocolsol`, `\igcwecell` | `\igcwecell` → `\igctwocolsol`; thứ tự đối số đã giống nhau |
+| Đoạn rộng | `igmfullwidth`, `calcetwidepar` | `calcetwidepar` → `calcetfullwidth` |
+| Thống kê đề | `\vnthptprintmatrix`, môi trường `smexamreport` | giữ cả hai: bản `exam-04` tự đếm, bản `solution-03` nhận số gõ tay và chia thời gian |
+| Nguồn tư liệu | `ibcredits` + `\ibcreditentry`; `igccredits` + `\igccredit` | `\igccredit` → `\igccreditentry` |
+
+Năm tên đổi, chỉ đổi tên, ảnh không đổi.
+
 Thứ tự đi từ dễ tới khó; C-3 và C-4 độc lập nhau. Mỗi bước là một lần đẩy, một lần duyệt ảnh, một lần hỏi gộp `main`.
 
 **Văn bản chung thứ tư.** Năm lệnh trước thêm vào `textbook.tex` nên mỗi đợt phải duyệt lại cả 14 ảnh của văn bản cũ. Lệnh mới đặt ở `enrich.tex` thì ảnh đang có không đổi, người duyệt chỉ xem phần mới. Đổi lại CI dựng thêm một tài liệu cho mỗi kiểu.
