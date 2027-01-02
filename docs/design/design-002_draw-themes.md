@@ -208,7 +208,7 @@ Mã HTML đo từ bản mặc định; sách đổi màu theo chương thì đo 
 | 10 A Level | 0.5 | 1 | 1 | 2 | 9 cm | 8.03 pt, TeX Gyre Termes | nhọn dài (Stealth) |
 | 11 IB Physics | 0.51 | 0.7 | 0.94 | 2 | 8 cm | 8.43 pt, Source Sans Pro | nhọn (stealth) |
 | 12 IGCSE | 0.25 | 0.5 | 1 | 2 | 8 cm | 8.03 pt, TeX Gyre Termes | nhọn (stealth) |
-| 13 Secondary | 0.6 | 1.19 | 2.17 | 2 | 8 cm | 10.82 pt, TeX Gyre Termes | nhọn (stealth) |
+| 13 Secondary | 0.6 | 1.19 | 2.16 | 2 | 8 cm | 10.82 pt, TeX Gyre Termes | nhọn (stealth) |
 | 14 IGCSE Topics | 0.5 | 0.57 | 1 | 2 | 8 cm | 9.03 pt, Fira Sans | nhọn (stealth) |
 
 ## 3. Theme ngoài sách
