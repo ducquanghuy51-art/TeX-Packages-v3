@@ -2,7 +2,7 @@
 # Sửa xong chạy: python tools/check.py contract   (sinh lại core/def/tsbook-contract.def và core/docs/contract.md)
 #
 # Kiểu khóa: text · label · bool · choice (kèm values) · number (auto | none | số nguyên) · dim · ratio (từ 0.1 đến dưới 1)
-# Dạng: environment · body (gom cả thân) · content (khóa và nội dung) · command (chỉ khóa) · inline (chỉ chữ trong câu, không khóa) · pair (khóa và hai nội dung đặt cạnh nhau, không chữ ký)
+# Dạng: environment · body (gom cả thân) · content (khóa và nội dung) · command (chỉ khóa) · inline (chỉ chữ trong câu, không khóa) · mark (ghi lại để dùng sau, không in) · pair (khóa và hai nội dung đặt cạnh nhau, không chữ ký)
 # counter: bộ đếm của lõi; scope: phạm vi đánh số lại (book · chapter · section · set = trong một tập bài hoặc một đề)
 
 version = "2.0"
@@ -342,4 +342,102 @@ form = "environment"
 level = "notebook"
 about = "phần tự nhắc lại"
 [component.recall.keys]
+title = { type = "text" }
+
+# --- làm giàu nội dung (plan-024) -------------------------------------------------------------------
+
+[component.source]
+command = "BookSource"
+form = "content"
+level = "core"
+about = "nguồn của câu hỏi hay tư liệu; đặt cuối nội dung"
+
+[component.score]
+command = "BookScore"
+form = "inline"
+level = "core"
+about = "điểm của một bước, chỉ ghi số; số âm là mức trừ"
+
+[component.similar]
+command = "BookSimilar"
+form = "environment"
+level = "core"
+about = "bài luyện tương tự, đặt sau ví dụ hoặc lời giải"
+[component.similar.keys]
+title  = { type = "text" }
+answer = { type = "text", about = "đáp số để tự kiểm tra; in ở mọi bản" }
+
+[component.extend]
+command = "BookExtend"
+form = "environment"
+level = "core"
+about = "phần mở rộng, không bắt buộc với mọi người học"
+[component.extend.keys]
+kind  = { type = "choice", values = ["extension", "challenge"], default = "extension" }
+title = { type = "text" }
+
+[component.step]
+command = "BookStep"
+form = "content"
+level = "core"
+about = "một bước của lời giải hay phương pháp; lõi tự đếm lại ở mỗi khối chứa nó"
+[component.step.keys]
+title = { type = "text" }
+
+[component.explore]
+command = "BookExplore"
+form = "environment"
+level = "core"
+counter = "explore"
+scope = "chapter"
+about = "hoạt động khám phá trước khi vào kiến thức"
+[component.explore.keys]
+title  = { type = "text" }
+number = { type = "number", default = "auto" }
+label  = { type = "label" }
+
+[component.biography]
+command = "BookBiography"
+form = "environment"
+level = "core"
+about = "tiểu sử một nhân vật; nội dung là lời giới thiệu"
+[component.biography.keys]
+title  = { type = "text", about = "dòng chữ trên cùng; bỏ trống thì theo ngôn ngữ" }
+name   = { type = "text", about = "tên nhân vật" }
+years  = { type = "text", about = "năm sinh, năm mất" }
+role   = { type = "text", about = "nghề hoặc nơi công tác" }
+image  = { type = "text", about = "tệp chân dung" }
+credit = { type = "text", about = "nguồn của ảnh" }
+
+[component.table]
+command = "BookTable"
+form = "body"
+level = "core"
+counter = "table"
+scope = "chapter"
+about = "bảng có số; nội dung là các hàng, ô ngăn bằng &, hàng ngăn bằng \\\\"
+[component.table.keys]
+caption = { type = "text" }
+columns = { type = "text", about = "canh cột: l, c, r, X (tự xuống dòng); ví dụ l c X" }
+head    = { type = "text", about = "hàng đầu, ô ngăn bằng &" }
+note    = { type = "text", about = "ghi chú dưới bảng" }
+number  = { type = "number", default = "auto" }
+label   = { type = "label" }
+
+[component.index]
+command = "BookIndex"
+form = "mark"
+level = "core"
+about = "ghi một mục vào chỉ mục, không in tại chỗ; mục con viết sau dấu chấm than"
+[component.index.keys]
+see   = { type = "text", about = "mục cần xem, thay cho số trang" }
+sort  = { type = "text", about = "chữ dùng để xếp thứ tự; bỏ trống thì theo mục" }
+range = { type = "choice", values = ["none", "begin", "end"], default = "none", about = "mục kéo dài nhiều trang" }
+
+[component.printindex]
+command = "BookPrintIndex"
+form = "command"
+level = "core"
+about = "in chỉ mục"
+[component.printindex.keys]
 title = { type = "text" }

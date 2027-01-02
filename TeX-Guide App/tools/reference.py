@@ -147,7 +147,8 @@ def contract():
         adapters[style] = {"file": path.name, "url": sources.source_url(rel(path)), "lines": renderers(path)}
     rows = [{"id": name, "command": spec["command"], "about": spec["about"], "url": sources.source_url(toml, f"[component.{name}]"),
              "fallback": at(rel(fallback), spare[name]) if name in spare else ""} for name, spec in sources.CONTRACT["component"].items()]
-    if lost := [x["id"] for x in rows if not x["fallback"]]:
+    silent = {k for k, v in sources.CONTRACT["component"].items() if v["form"] == "mark"}   # chỉ ghi lại, không có cách vẽ
+    if lost := [x["id"] for x in rows if not x["fallback"] and x["id"] not in silent]:
         raise Problem(f"tsbook-fallback.sty: không thấy cách vẽ dự phòng của {', '.join(lost)}")
     return {"rows": rows, "adapters": adapters}
 

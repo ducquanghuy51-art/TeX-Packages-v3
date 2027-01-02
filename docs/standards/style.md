@@ -74,10 +74,10 @@ Bảy tùy chọn mọi gói đều nhận: `mode`, `output`, `theme`, `locale`,
 
 Khai ở `contract.toml`, là nguồn duy nhất cho tên, khóa, mặc định. `Book*` mới chỉ nên thêm khi nhiều loại sách cần; một thay đổi ở đây chạm cả 14 kiểu.
 
-1. Khai trong `contract.toml`; `python tools/check.py contract`. Chữ trong câu (thuật ngữ, phím) dùng `form = "inline"`: không khóa, không chữ ký. Hai nội dung đặt cạnh nhau (chữ và hình, công thức và lý do) dùng `form = "pair"`: có khóa, không chữ ký. Chỗ điền trong câu dùng `form = "field"`: có khóa, nội dung là đáp án.
+1. Khai trong `contract.toml`; `python tools/check.py contract`. Chữ trong câu (thuật ngữ, phím) dùng `form = "inline"`: không khóa, không chữ ký. Hai nội dung đặt cạnh nhau (chữ và hình, công thức và lý do) dùng `form = "pair"`: có khóa, không chữ ký. Chỗ điền trong câu dùng `form = "field"`: có khóa, nội dung là đáp án. Ghi lại để dùng sau mà không in (mục của chỉ mục) dùng `form = "mark"`: có khóa, không chữ ký.
 2. Viết bản dự phòng trong `core/modules/tsbook-fallback.sty`: lệnh chạy được ở mọi kiểu ngay.
 3. Vẽ riêng trong adapter của kiểu cần khác.
-4. Dùng lệnh trong `conformance/textbook.tex`, `exam.tex` hoặc `notebook.tex`: ba văn bản này được so ảnh ở mọi kiểu (`BOOK_DOCS` trong `tools/build.py`), thiếu lệnh nào thì unit test báo; thêm ví dụ vào `TeX-Guide App/content/book/commands.tex`.
+4. Dùng lệnh trong `conformance/textbook.tex`, `exam.tex`, `notebook.tex` hoặc `enrich.tex`: bốn văn bản này được so ảnh ở mọi kiểu (`BOOK_DOCS` trong `tools/build.py`), thiếu lệnh nào thì unit test báo; thêm ví dụ vào `TeX-Guide App/content/book/commands.tex`.
 
 ### Lệnh riêng của gói
 

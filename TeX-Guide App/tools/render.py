@@ -115,7 +115,7 @@ def pack_style(root, compute, path):
     """Đóng gói một kiểu sách, lõi tsbook và các gói tính toán, đặt phẳng trong một thư mục; riêng ảnh trang trí giữ thư mục assets/ vì mã gọi theo đường dẫn. Hai tệp khác nhau trùng tên là lỗi."""
     path.parent.mkdir(parents=True, exist_ok=True)
     kept = {}
-    for base, kinds in ((root / "src", None), (conform.build.CORE, (".cls", ".sty", ".def", ".fd")), (compute, (".sty", ".tex", ".lua"))):
+    for base, kinds in ((root / "src", None), (conform.build.CORE, (".cls", ".sty", ".def", ".fd", ".lua")), (compute, (".sty", ".tex", ".lua"))):
         for file in sorted(p for p in base.rglob("*") if p.is_file() and p.name != ".gitkeep" and p.suffix != ".py" and p.suffix != ".md"):
             if kinds and file.suffix not in kinds:
                 continue

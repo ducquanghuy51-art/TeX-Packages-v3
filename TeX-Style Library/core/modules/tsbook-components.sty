@@ -50,6 +50,7 @@
 \cs_new_protected:Npn \__tsbook_ready:n #1
   {
     \clist_if_in:nnF { choice , ref } {#1} { \__tsbook_flush_choices: }
+    \clist_if_in:NnT \c__tsbook_steps_clist {#1} { \setcounter { tsbook@step } { 0 } }
     \cs_if_exist_use:c { __tsbook_enter_#1: }
     \__tsbook_sign:
     \__tsbook_sync:n {#1}
@@ -145,6 +146,7 @@
           { \exp_args:Nc \NewDocumentCommand {#2} { O{} +m +m } { \__tsbook_pair:nnnn {#1} {##1} {##2} {##3} } }
         { inline } { \exp_args:Nc \__tsbook_inline:Nn {#2} {#1} }
         { field } { \exp_args:Nc \__tsbook_field:Nn {#2} {#1} }
+        { mark } { \exp_args:Nc \__tsbook_mark:Nn {#2} {#1} }
       }
   }
 % Hai nội dung cạnh nhau: chỉ dàn trang nên không chữ ký, giá trị của khối bao ngoài giữ nguyên.
@@ -172,7 +174,7 @@
 % Trong dấu trang PDF chỉ còn chữ.
 \cs_new_protected:Npn \__tsbook_inline:Nn #1#2
   {
-    \NewDocumentCommand #1 { m } { \__tsbook_render:nn {#2} {##1} }
+    \NewDocumentCommand #1 { m } { \cs_if_exist_use:cF { __tsbook_special_#2:n } { \__tsbook_render:nn {#2} } {##1} }
     \AddToHook { package/hyperref/after } { \pdfstringdefDisableCommands { \cs_set_eq:NN #1 \use:n } }
   }
 % Chỗ điền trong câu hay trong công thức: có khóa, không chữ ký. Cách vẽ chạy trong một hộp ngang, chế độ chữ.
@@ -197,6 +199,19 @@
         { \mathord { \box_use:N \l__tsbook_field_box } }
         { \box_use:N \l__tsbook_field_box }
     \group_end:
+  }
+% Ghi lại để dùng sau: không in, không đổi khoảng cách chữ, không chữ ký.
+\cs_new:Npn \__tsbook_mark_string:w #1# { \use_none:n }
+\cs_new_protected:Npn \__tsbook_mark:Nn #1#2
+  {
+    \NewDocumentCommand #1 { O{} m }
+      {
+        \@bsphack
+        \group_begin: \__tsbook_read_keys:nn {#2} {##1} \use:c { __tsbook_special_#2:n } {##2} \group_end:
+        \@esphack
+      }
+    \AddToHook { package/hyperref/after }
+      { \pdfstringdefDisableCommands { \cs_set_eq:NN #1 \__tsbook_mark_string:w } }
   }
 \file_input:n { tsbook-contract.def }
 

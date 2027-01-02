@@ -232,4 +232,87 @@
     \BookCase {kind} { {tf} { \BookIfValueTF {state} { \c_space_tl \__tsbook_strong:n { ( \BookText { \BookValue {state} } ) } } { } } } { }
     \par
   }
+
+% --- làm giàu nội dung ---
+\BookDeclareRenderer {source}
+  { \par { \raggedleft \small \itshape \color { tsbook-muted } ( #1 ) \par } }
+\BookDeclareRenderer {score}
+  {
+    \mode_leave_vertical:
+    { \small \color { tsbook-primary } ( \BookIfDeductionTF { $ - $ } { } #1 \nobreakspace \BookText {marks} ) }
+  }
+\BookDeclareRenderer {step}
+  {
+    \par \addvspace { \smallskipamount } \noindent
+    \__tsbook_strong:n
+      { \BookName \nobreakspace \BookValue {number} \BookIfValueTF {title} { : ~ \BookValue {title} } { } . }
+    \c_space_tl #1 \par \addvspace { \smallskipamount }
+  }
+% Mượn khung concept mà gói đã vẽ: tiêu đề thành "Khám phá 1.1: tiêu đề".
+\cs_new_protected:Npn \__tsbook_borrow:
+  {
+    \tl_set:Ne \l__tsbook_value_title_tl
+      {
+        \exp_not:N \BookName
+        \tl_if_empty:NF \l__tsbook_value_number_tl { \exp_not:n { \nobreakspace } \exp_not:V \l__tsbook_value_number_tl }
+        \tl_if_empty:NF \l__tsbook_value_title_tl { : ~ \exp_not:V \l__tsbook_value_title_tl }
+      }
+    \use:c { __tsbook_render_concept_begin: }
+  }
+\cs_new_protected:Npn \__tsbook_unborrow: { \use:c { __tsbook_render_concept_end: } }
+\clist_map_inline:nn { extend , explore }
+  { \BookDeclareRenderer {#1} { \__tsbook_borrow: } { \__tsbook_unborrow: } }
+\BookDeclareRenderer {similar}
+  { \__tsbook_borrow: }
+  {
+    \BookIfValueTF {answer}
+      { \par \noindent \__tsbook_strong:n { \BookText {result} : } \c_space_tl \BookValue {answer} } { }
+    \__tsbook_unborrow:
+  }
+\BookDeclareRenderer {biography}
+  {
+    \__tsbook_borrow:
+    \BookIfValueTF {name}
+      {
+        \noindent \__tsbook_strong:n { \BookValue {name} }
+        \BookIfValueTF {years} { \c_space_tl ( \BookValue {years} ) } { }
+        \BookIfValueTF {role} { ,~ \BookValue {role} } { } . \par
+      }
+      { }
+    \BookIfValueTF {image}
+      {
+        \noindent \includegraphics [ width = .25 \linewidth ] { \BookValue {image} }
+        \BookIfValueTF {credit} { \par \noindent { \footnotesize \color { tsbook-muted } \BookValue {credit} } } { }
+        \par
+      }
+      { }
+    \noindent \ignorespaces
+  }
+  { \__tsbook_unborrow: }
+\BookDeclareRenderer {table}
+  {
+    \par \addvspace { \medskipamount }
+    \begin {center}
+      \__tsbook_strong:n { \BookName \BookIfValueTF {number} { \nobreakspace \BookValue {number} } { } . }
+      \BookIfValueTF {caption} { \c_space_tl \BookValue {caption} } { } \par \nobreak \smallskip
+      \BookStyleTableHead { \textbf {##1} }
+      \BookTabular { } { } { \hline \BookIfValueTF {head} { \BookTableHead \\ \hline } { } #1 \hline }
+      \BookIfValueTF {note} { \par \nobreak \smallskip { \small \BookValue {note} } } { }
+    \end {center}
+  }
+\BookDeclareRenderer {printindex}
+  {
+    \section * { \BookTitleOrName }
+    \begin {multicols} {2}
+      \raggedright
+      \BookMapIndex
+        { \par \addvspace { \medskipamount } \noindent \__tsbook_strong:n {##1} \par \nobreak }
+        {
+          \par \noindent \hangindent = 2em \relax
+          \hspace* { \dim_eval:n { ##1 em - 1em } } ##2
+          \tl_if_empty:nF {##3} { ,~ ##3 }
+          \tl_if_empty:nF {##4} { ,~ { \itshape \BookText {see} } ~ ##4 } \par
+        }
+    \end {multicols}
+  }
 \bool_gset_false:N \g__tsbook_fallback_bool

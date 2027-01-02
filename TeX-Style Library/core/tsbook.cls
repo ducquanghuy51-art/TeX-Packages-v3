@@ -7,6 +7,7 @@
 \RequirePackage{tsbook-semantics}
 \RequirePackage{tsbook-exercises}
 \RequirePackage{tsbook-components}
+\RequirePackage{tsbook-enrich}
 \RequirePackage{tsbook-fallback}
 \ExplSyntaxOn
 \msg_new:nnn { tsbook } { style-missing }
@@ -116,6 +117,9 @@
 \tsbook@loadclass
 \tsbook@loadpackage
 \RequirePackage{xcolor}% sau gói style, để gói tự chọn tùy chọn của xcolor
+\RequirePackage{tabularx}% cho \BookTabular
+\RequirePackage{multicol}% cho chỉ mục
+\RequirePackage{graphicx}% cho chân dung ở BookBiography
 \providecolor{tsbook-primary}{HTML}{1F4E79}
 \providecolor{tsbook-muted}{HTML}{5F6B76}
 \tsbook@loadadapter

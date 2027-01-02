@@ -1,0 +1,220 @@
+%% tsbook-enrich.sty -- phần lõi của nguồn, điểm từng bước, bước giải, bảng và chỉ mục
+\ProvidesExplPackage {tsbook-enrich} {2027/01/02} {2.0} {Nguon, diem, buoc, bang, chi muc}
+
+\msg_new:nnn { tsbook } { score-value } { \token_to_str:N \BookScore~chi~nhan~so,~khong~nhan~'#1'. }
+\msg_new:nnn { tsbook } { score-sum } { Loi~giai~cau~#1:~cac~muc~diem~cong~lai~la~#2,~khac~marks=#3. }
+\msg_new:nnn { tsbook } { table-cells } { BookTable~co~#1~cot,~nhung~mot~hang~co~#2~o:~#3 }
+\msg_new:nnn { tsbook } { index-empty } { Chi~muc~chua~co~muc~nao:~can~\token_to_str:N \BookIndex,~va~dich~hai~lan. }
+\msg_new:nnn { tsbook } { index-rerun } { Chi~muc~da~doi.~Dich~lai~de~so~trang~dung~(Rerun). }
+\cs_generate_variant:Nn \msg_warning:nnnnn { nneee }
+
+\cs_new_protected:Npn \__tsbook_special_source:n #1
+  { \tl_if_blank:nF {#1} { \__tsbook_render:nn { source } {#1} } }
+
+% --- điểm từng bước ---
+% Cách vẽ nhận số không dấu ở #1; \BookIfDeductionTF cho biết đó là mức trừ. Các mốc dương trong một lời giải được
+% cộng theo phần nghìn bằng bộ đếm LaTeX, vì bảng và công thức nhiều dòng trả bộ đếm về chỗ cũ sau mỗi lần dựng thử.
+\newcounter { tsbook@score }
+\bool_new:N \l__tsbook_deduct_bool
+\tl_new:N \l__tsbook_score_tl
+\tl_new:N \l__tsbook_sum_tl
+\regex_const:Nn \c__tsbook_score_regex { \A \-? \d+ ([.,]\d+)? \Z }
+\NewExpandableDocumentCommand \BookIfDeductionTF { +m +m } { \bool_if:NTF \l__tsbook_deduct_bool {#1} {#2} }
+\cs_new:Npn \__tsbook_thousandths:n #1 { \fp_to_int:n { round ( 1000 * ( #1 ) , 0 ) } }
+\cs_generate_variant:Nn \__tsbook_thousandths:n { V }
+\cs_new_protected:Npn \__tsbook_special_score:n #1
+  {
+    \tl_set:Ne \l__tsbook_score_tl { \tl_trim_spaces:n {#1} }
+    \bool_set_false:N \l__tsbook_deduct_bool
+    \regex_match:NVTF \c__tsbook_score_regex \l__tsbook_score_tl
+      {
+        \str_if_eq:eeTF { \tl_head:N \l__tsbook_score_tl } { - }
+          {
+            \bool_set_true:N \l__tsbook_deduct_bool
+            \tl_set:Ne \l__tsbook_score_tl { \tl_tail:N \l__tsbook_score_tl }
+          }
+          {
+            \tl_set_eq:NN \l__tsbook_sum_tl \l__tsbook_score_tl
+            \tl_replace_all:Nnn \l__tsbook_sum_tl { , } { . }
+            \addtocounter { tsbook@score } { \__tsbook_thousandths:V \l__tsbook_sum_tl }
+          }
+      }
+      { \msg_warning:nnn { tsbook } { score-value } {#1} }
+    \exp_args:NnV \__tsbook_render:nn { score } \l__tsbook_score_tl
+  }
+\cs_generate_variant:Nn \regex_match:NnTF { NV }
+% Cộng các mốc rồi so với marks của câu; câu không ghi marks, hay lời giải không ghi mốc nào, thì thôi.
+\cs_new_protected:Npn \__tsbook_check_score:
+  {
+    \bool_lazy_and:nnT
+      { \int_compare_p:nNn { \value { tsbook@score } } > { 0 } }
+      { ! \tl_if_empty_p:N \l__tsbook_owner_marks_tl }
+      {
+        \regex_match:NVTF \c__tsbook_score_regex \l__tsbook_owner_marks_tl
+          {
+            \tl_set_eq:NN \l__tsbook_sum_tl \l__tsbook_owner_marks_tl
+            \tl_replace_all:Nnn \l__tsbook_sum_tl { , } { . }
+            \int_compare:nNnF { \value { tsbook@score } } = { \__tsbook_thousandths:V \l__tsbook_sum_tl }
+              {
+                \msg_warning:nneee { tsbook } { score-sum } { \l__tsbook_owner_number_tl }
+                  { \fp_eval:n { \value { tsbook@score } / 1000 } } { \l__tsbook_owner_marks_tl }
+              }
+          }
+          { }
+      }
+  }
+
+% --- bước: đếm lại khi mở mỗi khối dưới đây; khung riêng của gói gọi \BookOpenSteps ---
+\newcounter { tsbook@step }
+\clist_const:Nn \c__tsbook_steps_clist
+  { chapter , section , subsection , concept , theorem , example , question , solution , proof , hint , note , similar , extend , explore }
+\NewDocumentCommand \BookOpenSteps { } { \setcounter { tsbook@step } { 0 } }
+\cs_new_protected:Npn \__tsbook_enter_step:
+  {
+    \stepcounter { tsbook@step }
+    \tl_set:Ne \l__tsbook_value_number_tl { \arabic { tsbook@step } }
+    % Lời giải có thể bị giấu, nên bước trong lời giải không vào chữ ký.
+    \bool_if:NT \l__tsbook_in_solution_bool { \bool_set_false:N \l__tsbook_sign_bool }
+  }
+
+% --- bảng ---
+\seq_new:N \l__tsbook_rows_seq
+\seq_new:N \l__tsbook_cells_seq
+\tl_new:N \l__tsbook_row_tl
+\tl_new:N \l__tsbook_table_tl
+\int_new:N \l__tsbook_columns_int
+\tl_new:N \BookTableHead
+\cs_generate_variant:Nn \seq_set_split:Nnn { NnV }
+\cs_generate_variant:Nn \regex_count:nnN { nV }
+\cs_new_protected:Npn \__tsbook_special_table:n #1
+  {
+    \seq_set_split:Nnn \l__tsbook_rows_seq { \\ } {#1}
+    \seq_get_right:NN \l__tsbook_rows_seq \l__tsbook_row_tl
+    \tl_remove_all:Nn \l__tsbook_row_tl { \par }
+    \tl_set:Nn \l__tsbook_table_tl {#1}
+    % Hàng cuối thiếu dấu ngắt hàng thì thêm vào, để gói kẻ nét dưới được.
+    \tl_if_blank:VF \l__tsbook_row_tl
+      {
+        \regex_match:nVTF { \A \s* (\*|\[[^\]]*\]) \s* \Z } \l__tsbook_row_tl
+          { } { \tl_put_right:Nn \l__tsbook_table_tl { \\ } }
+      }
+    \__tsbook_table_columns:
+    \tl_if_in:nnF {#1} { \begin }
+      {
+        \__tsbook_table_check:V \l__tsbook_value_head_tl
+        \seq_map_inline:Nn \l__tsbook_rows_seq { \__tsbook_table_check:n {##1} }
+      }
+    \exp_args:NnV \__tsbook_render:nn { table } \l__tsbook_table_tl
+  }
+\cs_generate_variant:Nn \regex_match:nnTF { nV }
+% Số cột theo columns; có ký hiệu lạ thì không kiểm. Bỏ trống columns thì theo hàng đầu, mọi cột canh trái.
+\cs_new_protected:Npn \__tsbook_table_columns:
+  {
+    \tl_if_blank:VTF \l__tsbook_value_columns_tl
+      {
+        \tl_if_blank:VTF \l__tsbook_value_head_tl
+          { \seq_get_left:NN \l__tsbook_rows_seq \l__tsbook_row_tl }
+          { \tl_set_eq:NN \l__tsbook_row_tl \l__tsbook_value_head_tl }
+        \seq_set_split:NnV \l__tsbook_cells_seq { & } \l__tsbook_row_tl
+        \int_set:Nn \l__tsbook_columns_int { \seq_count:N \l__tsbook_cells_seq }
+        \tl_set:Ne \l__tsbook_value_columns_tl { \prg_replicate:nn { \l__tsbook_columns_int } { l } }
+      }
+      {
+        \regex_match:nVTF { \A [lcrX\ \|]+ \Z } \l__tsbook_value_columns_tl
+          { \regex_count:nVN { [lcrX] } \l__tsbook_value_columns_tl \l__tsbook_columns_int }
+          { \int_zero:N \l__tsbook_columns_int }
+      }
+  }
+\cs_new_protected:Npn \__tsbook_table_check:n #1
+  {
+    \seq_set_split:Nnn \l__tsbook_cells_seq { & } {#1}
+    \bool_lazy_any:nF
+      {
+        { \int_compare_p:nNn \l__tsbook_columns_int = 0 }
+        { \int_compare_p:nNn { \seq_count:N \l__tsbook_cells_seq } = 1 }
+        { \int_compare_p:nNn { \seq_count:N \l__tsbook_cells_seq } = \l__tsbook_columns_int }
+      }
+      {
+        \tl_if_in:nnF {#1} { \multicolumn }
+          {
+            \msg_warning:nneee { tsbook } { table-cells } { \int_use:N \l__tsbook_columns_int }
+              { \seq_count:N \l__tsbook_cells_seq } { \tl_to_str:n {#1} }
+          }
+      }
+  }
+\cs_generate_variant:Nn \__tsbook_table_check:n { V }
+% Cho cách vẽ table. \BookStyleTableHead{\textbf{##1}} đặt \BookTableHead: hàng đầu, từng ô đã bọc mã.
+\NewDocumentCommand \BookStyleTableHead { +m }
+  {
+    \cs_set:Npn \__tsbook_head_cell:n ##1 {#1}
+    \seq_set_split:NnV \l__tsbook_cells_seq { & } \l__tsbook_value_head_tl
+    \tl_clear:N \BookTableHead
+    \seq_map_indexed_inline:Nn \l__tsbook_cells_seq
+      {
+        \int_compare:nNnT {##1} > 1 { \tl_put_right:Nn \BookTableHead { & } }
+        \tl_put_right:Nn \BookTableHead { \__tsbook_head_cell:n {##2} }
+      }
+  }
+% \BookTabular{<trước các cột>}{<sau các cột>}{<các hàng, nét kẻ>}: có cột X thì rộng hết dòng.
+\NewDocumentCommand \BookTabular { +m +m +m }
+  {
+    \tl_if_in:NnTF \l__tsbook_value_columns_tl { X }
+      {
+        \group_begin:
+        \cs_set:Npn \tabularxcolumn ##1 { > { \raggedright \arraybackslash } p {##1} }
+        \__tsbook_tabular:nnn { \begin {tabularx} { \linewidth } } {#1} {#2} #3 \end {tabularx}
+        \group_end:
+      }
+      { \__tsbook_tabular:nnn { \begin {tabular} } {#1} {#2} #3 \end {tabular} }
+  }
+\cs_new_protected:Npn \__tsbook_tabular:nnn #1#2#3
+  { \use:e { \exp_not:n {#1} { \exp_not:n {#2} \exp_not:V \l__tsbook_value_columns_tl \exp_not:n {#3} } } }
+
+% --- chỉ mục: ghi vào .aux, lần dịch sau đọc lại và xếp bằng tsbook-index.lua ---
+\seq_new:N \g__tsbook_index_seq
+\seq_new:N \g__tsbook_index_read_seq
+\lua_now:n { tsbook_index = dofile(kpse.find_file("tsbook-index.lua", "tex")) }
+\cs_new_protected:Npn \__tsbook_special_index:n #1
+  {
+    \protected@write \@auxout { }
+      {
+        \token_to_str:N \BookIndexItem
+        { \tl_to_str:n {#1} } { \tl_to_str:V \l__tsbook_value_sort_tl } { \tl_to_str:V \l__tsbook_value_see_tl }
+        { \l__tsbook_value_range_tl } { \thepage }
+      }
+  }
+\NewDocumentCommand \BookIndexItem { m m m m m }
+  { \seq_gput_right:Nn \g__tsbook_index_read_seq { {#1} {#2} {#3} {#4} {#5} } }
+\AddToHook { begindocument }
+  {
+    \seq_gset_eq:NN \g__tsbook_index_seq \g__tsbook_index_read_seq
+    \seq_gclear:N \g__tsbook_index_read_seq
+  }
+\AddToHook { enddocument/afteraux }
+  { \tl_if_eq:NNF \g__tsbook_index_seq \g__tsbook_index_read_seq { \msg_warning:nn { tsbook } { index-rerun } } }
+\cs_new_protected:Npn \__tsbook_index_send:nnnnn #1#2#3#4#5
+  {
+    \lua_now:e
+      {
+        tsbook_index.add("\lua_escape:n {#1}", "\lua_escape:n {#2}", "\lua_escape:n {#3}",
+          "\lua_escape:n {#4}", "\lua_escape:n {#5}")
+      }
+  }
+\cs_new_protected:Npn \__tsbook_special_printindex:n #1
+  {
+    \seq_if_empty:NTF \g__tsbook_index_seq
+      { \msg_warning:nn { tsbook } { index-empty } }
+      { \__tsbook_render:nn { printindex } { } }
+  }
+% Cho cách vẽ printindex: #1 mã khi sang chữ cái mới, nhận chữ cái; #2 mã của một mục, nhận cấp (1, 2...), mục,
+% các trang, mục cần xem. Trang hay mục cần xem có thể trống.
+\NewDocumentCommand \BookMapIndex { +m +m }
+  {
+    \cs_set_protected:Npn \__tsbook_index_group:n ##1 {#1}
+    \cs_set_protected:Npn \BookIndexGroupItem ##1
+      { \tl_if_empty:nTF {##1} { \__tsbook_index_group:n { \BookText {symbols} } } { \__tsbook_index_group:n {##1} } }
+    \cs_set_protected:Npn \BookIndexEntryItem ##1##2##3##4 {#2}
+    \lua_now:n { tsbook_index.clear() }
+    \seq_map_inline:Nn \g__tsbook_index_seq { \__tsbook_index_send:nnnnn ##1 }
+    \lua_now:n { tsbook_index.print() }
+  }

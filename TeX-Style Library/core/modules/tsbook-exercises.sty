@@ -8,6 +8,7 @@
 \tl_new:N \l__tsbook_owner_tl
 \tl_new:N \l__tsbook_owner_number_tl
 \tl_new:N \l__tsbook_owner_type_tl
+\tl_new:N \l__tsbook_owner_marks_tl
 \tl_new:N \l__tsbook_set_tl
 \tl_new:N \l__tsbook_last_set_tl
 \bool_new:N \l__tsbook_in_solution_bool
@@ -36,12 +37,14 @@
   {
     \tl_set:Nn \l__tsbook_owner_tl { example }
     \tl_set_eq:NN \l__tsbook_owner_number_tl \l__tsbook_value_number_tl
+    \tl_clear:N \l__tsbook_owner_marks_tl
   }
 \cs_new_protected:Npn \__tsbook_enter_question:
   {
     \tl_set:Nn \l__tsbook_owner_tl { question }
     \tl_set_eq:NN \l__tsbook_owner_number_tl \l__tsbook_value_number_tl
     \tl_set_eq:NN \l__tsbook_owner_type_tl \l__tsbook_value_type_tl
+    \tl_set_eq:NN \l__tsbook_owner_marks_tl \l__tsbook_value_marks_tl
     \tl_set_eq:NN \l__tsbook_value_kind_tl \l__tsbook_value_type_tl
     \int_gzero:N \g__tsbook_choice_int
     \seq_gclear:N \g__tsbook_correct_seq
@@ -81,7 +84,12 @@
     \str_case:Vn \l__tsbook_place_tl
       {
         { inline }
-          { \bool_set_true:N \l__tsbook_in_solution_bool \__tsbook_render:nn { solution } {#1} }
+          {
+            \bool_set_true:N \l__tsbook_in_solution_bool
+            \setcounter { tsbook@score } { 0 }
+            \__tsbook_render:nn { solution } {#1}
+            \__tsbook_check_score:
+          }
         { end }
           {
             \seq_gput_right:Ne \g__tsbook_solutions_seq
@@ -103,6 +111,7 @@
   {
     \tl_set:Nn \l__tsbook_owner_tl {#2}
     \tl_set:Nn \l__tsbook_owner_number_tl {#3}
+    \BookOpenSteps
     \__tsbook_new_set:nTF {#1}
       { \__tsbook_solution_user:nnnn {#1} } { \__tsbook_solution_user:nnnn { } }
       { \tl_if_empty:nF {#2} { \BookText {#2} \nobreakspace } #3 } {#4} {#5}

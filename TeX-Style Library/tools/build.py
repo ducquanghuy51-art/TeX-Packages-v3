@@ -39,7 +39,7 @@ ENV_FILE = check.LIBRARY / "tools" / "texlive.txt"
 WORKFLOW = check.LIBRARY.parent / ".github" / "workflows" / "ts-style.yml"  # nơi ghim bản TeX Live
 BASELINE = Path("tests/expected/baseline")
 COPY = ("src", "examples", "tests")
-BOOK_DOCS = ("textbook", "exam", "notebook")   # conformance/<tên>.tex, dựng ở bản giáo viên để hiện cả đáp án
+BOOK_DOCS = ("textbook", "exam", "notebook", "enrich")   # conformance/<tên>.tex, dựng ở bản giáo viên để hiện cả đáp án
 SKIP = {"tests": ("expected", "scripts", "golden", "out", "ui-after", "ui-baseline")}  # nặng, không dùng khi dựng
 # Nhiều tiến trình cùng ghi cache phông luaotfload; latexmk không được coi đó là nguồn đã đổi.
 IGNORE_FONT_CACHE = "$hash_calc_ignore_pattern{'luc'} = '^';"
@@ -123,7 +123,7 @@ def cache_key(root):
     files = [root / n for n in own] + [check.LIBRARY / "tools" / n for n in ("apimap.py", "build.py", "check.py")] + [ENV_FILE, WORKFLOW]
     files += map(book_source, BOOK_DOCS)
     files += [*compute_sources(), COMPUTE / "VERSION"] if uses_compute(root, check.load_manifest(root)) else []
-    files += sorted(p for p in CORE.rglob("*") if p.suffix in (".cls", ".sty", ".def", ".fd")) if uses_core(root, check.load_manifest(root)) else SHARED
+    files += sorted(p for p in CORE.rglob("*") if p.suffix in (".cls", ".sty", ".def", ".fd", ".lua")) if uses_core(root, check.load_manifest(root)) else SHARED
     for path in files:
         if path.is_file():
             digest.update(path.name.encode() + b"\0" + hashlib.sha256(path.read_bytes()).digest())

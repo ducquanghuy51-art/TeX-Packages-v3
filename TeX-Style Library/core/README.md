@@ -24,6 +24,7 @@ Xem \BookRef{ex:1}.
 | `modules/tsbook-locale.sty`, `def/tslocale-*.def` | nhãn theo ngôn ngữ |
 | `modules/tsbook-semantics.sty` | số, nhãn, tham chiếu, chữ ký `.sig` |
 | `modules/tsbook-exercises.sty` | câu hỏi, phương án, kho lời giải và đáp án |
+| `modules/tsbook-enrich.sty`, `modules/tsbook-index.lua` | nguồn, điểm, bước, bảng; chỉ mục xếp theo chữ Việt |
 | `modules/tsbook-components.sty` | sinh lệnh `Book*`, nối với cách vẽ |
 | `modules/tsbook-fallback.sty` | bản vẽ dự phòng |
 
@@ -50,6 +51,15 @@ Cách vẽ của lệnh dạng `inline` (`term`, `key`) nhận chữ ở `#1` v�
 Cách vẽ của dạng `pair` nhận hai nội dung ở `#1`, `#2`: `sidefigure` là chữ và hình, mỗi thứ chỉ được dùng một lần; `explain` là công thức chưa có dấu đô la và lý do, lý do trống thì công thức chiếm cả dòng, công thức không vừa cột thì lý do xuống dưới. Mã chạy trong nhóm: thiết lập cần cho đoạn văn kế tiếp thì đặt sau `\aftergroup`. `width` trống nghĩa là theo mặc định của gói.
 
 Cách vẽ của dạng `field` (`blank`) nhận đáp án ở `#1`, chạy trong một hộp ngang ở chế độ chữ, kể cả khi lệnh đứng trong công thức. Gọi `\BookSetBlank` trước, rồi vẽ ô hay nét rộng `\BookBlankWidth` và đặt `\usebox\BookBlankBox` vào; đừng in thẳng `#1`, vì bản học sinh không được thấy.
+
+Cách vẽ của `score` nhận số không dấu ở `#1`; `\BookIfDeductionTF` cho biết đó là mức trừ. `step` nhận nội dung ở `#1`, số thứ tự ở `\BookValue{number}`; khung riêng của gói chứa `\BookStep` thì gọi `\BookOpenSteps` lúc mở để đếm lại từ 1. `table` nhận các hàng ở `#1`, hàng cuối luôn có `\\`:
+
+```latex
+\BookDeclareRenderer{table}{\BookStyleTableHead{\textbf{##1}}% mã bọc mỗi ô của hàng đầu
+  \BookTabular{@{}}{@{}}{\toprule \BookIfValueTF{head}{\BookTableHead\\\midrule}{} #1\bottomrule}}
+```
+
+`printindex` gọi `\BookMapIndex{mã khi sang chữ cái, nhận chữ cái}{mã một mục}`; mã một mục nhận cấp, mục, các trang, mục cần xem. Kiểu không vẽ `extend`, `explore`, `similar`, `biography` thì lõi mượn khung `concept`, tên khối đi vào `\BookValue{title}`.
 
 | Lệnh | Việc |
 | :--- | :--- |

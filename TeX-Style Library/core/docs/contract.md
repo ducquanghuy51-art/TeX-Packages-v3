@@ -56,6 +56,16 @@ Giá trị có dấu phẩy, dấu bằng hoặc `]` thì bọc trong `{ }`. Vi�
 | `\begin{BookHint}[...]` | `title`: chữ | gợi ý |
 | `\BookAnswer{...}` | - | đáp án ngắn của câu hỏi; đặt trong BookQuestion, ngoài BookSolution |
 | `\BookPrintSolutions[...]` | `title`: chữ | in các lời giải đã gom, rồi xóa kho |
+| `\BookSource{...}` | - | nguồn của câu hỏi hay tư liệu; đặt cuối nội dung |
+| `\BookScore{...}` | - | điểm của một bước, chỉ ghi số; số âm là mức trừ |
+| `\begin{BookSimilar}[...]` | `title`: chữ<br>`answer`: chữ (đáp số để tự kiểm tra; in ở mọi bản) | bài luyện tương tự, đặt sau ví dụ hoặc lời giải |
+| `\begin{BookExtend}[...]` | `kind`: `extension`, `challenge`, mặc định `extension`<br>`title`: chữ | phần mở rộng, không bắt buộc với mọi người học |
+| `\BookStep[...]{...}` | `title`: chữ | một bước của lời giải hay phương pháp; lõi tự đếm lại ở mỗi khối chứa nó |
+| `\begin{BookExplore}[...]` | `title`: chữ<br>`number`: `auto`, `none` hoặc số nguyên, mặc định `auto`<br>`label`: nhãn | hoạt động khám phá trước khi vào kiến thức |
+| `\begin{BookBiography}[...]` | `title`: chữ (dòng chữ trên cùng; bỏ trống thì theo ngôn ngữ)<br>`name`: chữ (tên nhân vật)<br>`years`: chữ (năm sinh, năm mất)<br>`role`: chữ (nghề hoặc nơi công tác)<br>`image`: chữ (tệp chân dung)<br>`credit`: chữ (nguồn của ảnh) | tiểu sử một nhân vật; nội dung là lời giới thiệu |
+| `\begin{BookTable}[...]` | `caption`: chữ<br>`columns`: chữ (canh cột: l, c, r, X (tự xuống dòng); ví dụ l c X)<br>`head`: chữ (hàng đầu, ô ngăn bằng &)<br>`note`: chữ (ghi chú dưới bảng)<br>`number`: `auto`, `none` hoặc số nguyên, mặc định `auto`<br>`label`: nhãn | bảng có số; nội dung là các hàng, ô ngăn bằng &, hàng ngăn bằng \\ |
+| `\BookIndex[...]{...}` | `see`: chữ (mục cần xem, thay cho số trang)<br>`sort`: chữ (chữ dùng để xếp thứ tự; bỏ trống thì theo mục)<br>`range`: `none`, `begin`, `end`, mặc định `none` (mục kéo dài nhiều trang) | ghi một mục vào chỉ mục, không in tại chỗ; mục con viết sau dấu chấm than |
+| `\BookPrintIndex[...]` | `title`: chữ | in chỉ mục |
 
 ## Mức Đề thi
 
