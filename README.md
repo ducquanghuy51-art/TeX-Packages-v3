@@ -14,6 +14,7 @@ Tài liệu và công cụ quanh hai thư viện:
 | [`HUONG-DAN-AI/`](HUONG-DAN-AI/README.md) | Mỗi gói tính toán, mỗi kiểu sách một tệp ngắn, tự đủ: đưa cho AI kèm đề bài là viết được mã |
 | [`docs/standards/`](docs/standards/README.md) | Chuẩn thiết kế của gói tính toán và kiểu sách: đọc trước khi sửa mã |
 | `docs/plans/` | Kế hoạch đang làm; bản hiện hành của phần style là `plan-016_clean-standard.md` |
+| [`docs/design/`](docs/design/design-002_draw-themes.md) | Danh mục theme hình có ảnh minh họa; chuẩn lệnh compute |
 | `docs/reviews/` | Báo cáo tình trạng |
 | `docs/draw-atlas/`, `docs/compute-audit/`, `scripts/` | Đặc tả và bộ chấm hình của TeX-Compute |
 | `.github/workflows/` | Kiểm bằng TeX Live 2025: `ts-style.yml` (style), `tc-library.yml` và `tc-audit.yml` (compute) |

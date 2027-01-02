@@ -41,5 +41,6 @@ Không có trường hợp thứ ba: gói chỉ chạy được hai trong ba má
 ## Tài liệu khác
 
 - [design-001](../design/design-001_command-standard.md): lý do của chuẩn lệnh compute, tên khóa cũ và mới, danh sách đối tượng. Khi khác nhau, `compute.md` và mã là bản hiện hành.
+- [design-002](../design/design-002_draw-themes.md): hình mẫu và phân loại mọi theme hình, chỗ các sách chưa đồng bộ. Tệp máy sinh.
 - [plan-016](../plans/plan-016_clean-standard.md): vì sao thư viện style có cấu trúc hiện nay.
 - App [TeX Guide](../../TeX-Guide%20App/README.md): mẫu lệnh kèm kết quả chạy, bản đồ mã nguồn.

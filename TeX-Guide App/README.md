@@ -17,6 +17,7 @@ App trình bày hai thư viện của kho: cách dùng cho người viết, các
 | `content/book/commands.tex` | ví dụ của từng lệnh `Book*`, dựng với mọi kiểu sách |
 | `content/book/styles/<kiểu>.tex` | lệnh riêng của một kiểu sách: nghĩa, đối số, khóa, ví dụ |
 | `content/book/compare.toml` | bảng đối chiếu lệnh riêng của mọi kiểu sách, xếp theo nhu cầu |
+| `content/themes.toml` | 8 hình mẫu, phân loại theme dùng chung, câu tả theme của từng sách |
 | `content/demos/`, `content/pages/` | tài liệu mẫu, bài viết |
 | `site/` | HTML, CSS, JavaScript của app |
 | `content/ai/` | phần viết tay và dòng mẫu của các tệp trong `HUONG-DAN-AI/` |
@@ -63,6 +64,12 @@ Demo có hai loại. Dùng kiểu sách thì viết `\documentclass[style=none,m
 Mỗi gói tính toán có một tệp hướng dẫn ngắn trong [`HUONG-DAN-AI/`](../HUONG-DAN-AI/README.md) cho AI và người mới. Tệp do `tools/ai_guide.py` sinh từ `package.toml`, `keys.toml`, ví dụ của web và `content/ai/`; khai báo đổi thì chạy lại lệnh đó. `content/ai/<gói>.txt` ghi mỗi kiểu nhập ít nhất một dòng mẫu, thiếu là phép kiểm báo lỗi, và CI biên dịch từng dòng.
 
 Mỗi kiểu sách cũng có một tệp: phần chung ở `content/ai/sach.md`, hai tài liệu mẫu ở `content/ai/mau/`, lệnh chung lấy từ `contract.toml`, lệnh riêng từ `content/book/styles/`. CI đóng gói từng kiểu thành `tai-ve/<kiểu>.zip`, rồi biên dịch hai mẫu ngay trong thư mục giải nén, không đặt đường dẫn nào.
+
+Theme hình (`#/tinh-toan/theme-hinh`) và tệp [design-002](../docs/design/design-002_draw-themes.md) cùng sinh từ các `\TCDefineTheme` trong kho và `content/themes.toml`. Thêm theme ngoài sách thì thêm một mục `[[shared]]`; thêm kiểu sách thì thêm một câu ở `[book]`; thiếu là phép kiểm báo lỗi. Sửa theme xong:
+
+1. chạy `python "TeX-Guide App/tools/theme_page.py"`, đẩy nhánh;
+2. CI vẽ lại hình, số đo khác bản đang lưu thì báo lỗi ở bước cuối;
+3. chạy lại lệnh với `--take <nhánh>` để lấy hình và số đo mới, xem ảnh, đẩy lần nữa.
 
 Danh sách hàm, bảng khóa, hợp đồng `Book*` và bản đồ mã nguồn ở phần Nhà phát triển do `tools/reference.py` đọc thẳng từ mã, không phải viết tay.
 
