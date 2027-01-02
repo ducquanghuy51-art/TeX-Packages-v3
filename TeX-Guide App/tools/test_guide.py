@@ -13,6 +13,31 @@ import render  # noqa: E402
 import sources  # noqa: E402
 
 
+class Compare(unittest.TestCase):
+    def setUp(self):
+        name = lambda n, env=False: {"name": n, "sign": "\\" + n, "about": "việc", "environment": env, "keys": []}  # noqa: E731
+        page = lambda number, *items: {"group": "Nhóm", "number": number, "meaning": "Kiểu", "themes": ["default"], "own": [{"id": x[0], "names": [name(n) for n in x]} for x in items]}  # noqa: E731
+        self.pages = {"b": page(2, ["bx"]), "a": page(1, ["ax", "ay", "az"])}
+
+    def make(self, *topics, short=()):
+        table = {"short": dict.fromkeys(short, "tên"), "topic": [{"id": i, "area": "Phần", "title": i, "commands": c} for i, c in topics]}
+        return sources.own_compare(self.pages, table, {"a": 1, "b": 2})
+
+    def test_children_follow_the_name_before_them(self):
+        found = self.make(("x", "ax bx"), ("y", "ay"))
+        first, second = (t["cells"] for t in found["topics"])
+        self.assertEqual([[x["name"], x["more"]] for x in first["a"]], [["ax", []]])
+        self.assertEqual([m["name"] for m in second["a"][0]["more"]], ["az"])
+        self.assertEqual([(s["id"], s["commands"], s["topics"], s["alone"]) for s in found["styles"]], [("a", 3, 2, 1), ("b", 1, 1, 0)])
+
+    def test_gaps_repeats_and_lost_names_are_errors(self):
+        for topics, word in (((("x", "ax"),), "bx"), ((("x", "ax bx ax"),), "hai lần"), ((("x", "ax bx cx"),), "cx"), ((("x", "ax"), ("x", "bx")), "trùng id")):
+            with self.assertRaisesRegex(sources.Problem, word):
+                self.make(*topics)
+        with self.assertRaisesRegex(sources.Problem, "không có kiểu c"):
+            self.make(("x", "ax bx"), short=["c"])
+
+
 class Examples(unittest.TestCase):
     def test_reads_intro_title_note_and_code(self):
         intros, found = sources.parse_examples("%# A | giới thiệu\n%! A: tên\n%> ghi chú\n\\PSolveA{id=x}\nchữ\n")

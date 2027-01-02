@@ -473,6 +473,42 @@ def own_commands(style, root, manifest):
     return items
 
 
+def own_compare(pages, table, native):
+    """Bảng đối chiếu lệnh riêng theo nhu cầu (content/book/compare.toml). pages là {kiểu: trang đã có own}; native là {kiểu: số lệnh Book* gói tự vẽ}.
+    Trả {styles, topics}: mỗi nhu cầu có cells {kiểu: [{name, item, sign, about, more}]}, more là các lệnh con đi theo."""
+    places = {name: topic["id"] for topic in table["topic"] for name in topic["commands"].split()}
+    listed = [name for topic in table["topic"] for name in topic["commands"].split()]
+    problems = [f"{n} ghi hai lần" for n in sorted({n for n in listed if listed.count(n) > 1})]
+    cells, known = {topic["id"]: {} for topic in table["topic"]}, set()
+    if len(cells) < len(table["topic"]):
+        problems.append("hai nhu cầu trùng id")
+    for style, page in pages.items():
+        for item in page["own"] or []:
+            now = None
+            for i, row in enumerate(item["names"]):
+                known.add(row["name"])
+                if row["name"] in places:
+                    now = {"name": row["name"], "item": item["id"], "sign": row["sign"], "about": row["about"], "more": []}
+                    cells[places[row["name"]]].setdefault(style, []).append(now)
+                elif now:
+                    now["more"].append({"name": row["name"], "about": row["about"]})
+                elif not i:
+                    problems.append(f"{row['name']} ({style}) chưa thuộc nhu cầu nào")
+    problems += [f"không có lệnh {n}" for n in sorted(set(listed) - known)]
+    problems += [f"{topic['id']}: hợp đồng không có lệnh chung {b}" for topic in table["topic"] for b in topic.get("book", []) if b not in CONTRACT["component"]]
+    problems += [f"[short]: không có kiểu {s}" for s in sorted(set(table["short"]) - set(pages))]
+    if problems:
+        raise Problem("\n".join(f"compare.toml: {p}" for p in problems))
+    groups = list(dict.fromkeys(page["group"] for page in pages.values()))
+    rows = []
+    for style, page in sorted(pages.items(), key=lambda x: (groups.index(x[1]["group"]), x[1]["number"])):
+        names, mine = [n for x in page["own"] or [] for n in x["names"]], [t for t, c in cells.items() if style in c]
+        rows.append({"id": style, "number": page["number"], "short": table["short"].get(style, page["meaning"]), "group": page["group"], "listed": page["own"] is not None,
+                     "commands": sum(not n["environment"] for n in names), "environments": sum(n["environment"] for n in names), "keys": sum(len(n["keys"]) for n in names),
+                     "topics": len(mine), "alone": sum(len(cells[t]) == 1 for t in mine), "themes": len(page["themes"]), "native": native[style]})
+    return {"styles": rows, "topics": [{"id": t["id"], "area": t["area"], "title": t["title"], "book": t.get("book", []), "cells": cells[t["id"]]} for t in table["topic"]]}
+
+
 def markdown_page(path):
     """Tệp Markdown của kho thành HTML; liên kết tương đối trỏ về GitHub."""
     import markdown

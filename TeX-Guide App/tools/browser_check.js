@@ -8,14 +8,14 @@ const root = path.resolve(args[0]), shots = args[1];
 const box = { data: {}, put(name, value) { this.data[name] = value; } };
 for (const file of fs.readdirSync(path.join(root, "data"))) vm.runInNewContext(fs.readFileSync(path.join(root, "data", file), "utf8"), { GUIDE: box });
 const index = box.data.index;
-const routes = new Set(["/", "/tinh-toan", "/kieu-sach", "/demo", "/dev", "/kieu-sach/lenh-chung", ...index.search.map((r) => r[3])]);
+const routes = new Set(["/", "/tinh-toan", "/kieu-sach", "/demo", "/dev", "/kieu-sach/lenh-chung", "/kieu-sach/lenh-rieng", ...index.search.map((r) => r[3])]);
 for (const s of index.styles) {
   for (const tab of ["bang-mau", "hai-ban", "tuy-chon", "cach-dung", "lenh-rieng"]) routes.add(`/kieu-sach/${s.id}/${tab}`);
   for (const d of index.demos.filter((x) => !x.plain)) for (const v of ["student", "teacher", ...s.themes.slice(1)]) routes.add(`/demo/${d.id}/${s.id}/${v}`);
 }
 for (const d of index.demos.filter((x) => x.plain)) for (const v of d.modes) routes.add(`/demo/${d.id}/none/${v}`);
 for (const s of index.styles) routes.add(`/dev/hop-dong/${s.id}`).add(`/dev/ma-nguon/${s.id}`);
-const PICK = { "/dev/ham/tccore-rat": "ham", "/dev/khoa": "khoa", "/dev/hop-dong/notebook-07-cornell": "hop-dong", "/dev/kien-truc": "kien-truc", "/demo/phieu-xac-suat/none/teacher": "demo-tinh-toan", "/": "tong-quan", "/tinh-toan/fastprob/Tree": "trang-lenh", "/tinh-toan/fastfunc/Function": "ham-so", "/kieu-sach": "tu-sach", "/kieu-sach/lenh-chung/example": "lenh-chung", "/kieu-sach/topic-06-olympiad/tuy-chon": "tuy-chon", "/dev": "nha-phat-trien", "/tinh-toan/bat-dau": "bat-dau",
+const PICK = { "/dev/ham/tccore-rat": "ham", "/dev/khoa": "khoa", "/dev/hop-dong/notebook-07-cornell": "hop-dong", "/dev/kien-truc": "kien-truc", "/demo/phieu-xac-suat/none/teacher": "demo-tinh-toan", "/": "tong-quan", "/tinh-toan/fastprob/Tree": "trang-lenh", "/tinh-toan/fastfunc/Function": "ham-so", "/kieu-sach": "tu-sach", "/kieu-sach/lenh-chung/example": "lenh-chung", "/kieu-sach/lenh-rieng": "so-lenh-rieng", "/kieu-sach/lenh-rieng/tieu-su": "so-mot-nhu-cau", "/kieu-sach/topic-06-olympiad/tuy-chon": "tuy-chon", "/dev": "nha-phat-trien", "/tinh-toan/bat-dau": "bat-dau",
   "/kieu-sach/university-01-stewart/bang-mau": "bang-mau", "/demo/ham-so/exam-04-thpt/teacher": "demo", "/kieu-sach/notebook-07-cornell/lenh-rieng": "lenh-rieng", "/kieu-sach/university-01-stewart/lenh-rieng": "stewart-lenh-rieng", "/kieu-sach/university-01-stewart/lenh-rieng/sttwocolsol": "stewart-mot-lenh" };
 
 (async () => {
@@ -53,6 +53,18 @@ const PICK = { "/dev/ham/tccore-rat": "ham", "/dev/khoa": "khoa", "/dev/hop-dong
       await page.waitForFunction(() => !document.querySelector("#main").dataset.old);
       if (await page.evaluate(() => /^Không có/.test(document.querySelector("h1").textContent))) problems.push(`${label}: liên kết chết ${link}`);
     }
+    now = "bảng đối chiếu";
+    await page.evaluate(() => { location.hash = "/kieu-sach/lenh-rieng"; });
+    await page.waitForSelector(".matrix");
+    const visible = (q) => page.locator(`.matrix ${q}`).evaluateAll((all) => all.filter((x) => x.offsetParent).length);
+    const every = await visible("tr[data-spread]");
+    await page.click('[data-spread="3"]:is(button)');
+    const many = await visible("tr[data-spread]");
+    await page.click('[data-cell="names"]');
+    if (!(many > 0 && many < every) || !(await visible(".names")) || await visible(".count")) problems.push(`${label}: nút lọc của bảng đối chiếu không chạy (${many}/${every} dòng)`);
+    if (shots) await page.screenshot({ path: path.join(shots, `${label}-so-ten-lenh.png`) });
+    await page.click('[data-kind="Đại học"]:is(button)');
+    if ((await visible("thead th")) !== 2 + index.styles.filter((s) => s.group === "Đại học").length) problems.push(`${label}: lọc kiểu sách của bảng đối chiếu không chạy`);
     now = "tìm kiếm";
     await page.click("#open-search");
     await page.fill("#query", "so do cay");

@@ -16,6 +16,7 @@ App trình bày hai thư viện của kho: cách dùng cho người viết, các
 | `content/compute/notes.toml` | nghĩa của các trường kết quả |
 | `content/book/commands.tex` | ví dụ của từng lệnh `Book*`, dựng với mọi kiểu sách |
 | `content/book/styles/<kiểu>.tex` | lệnh riêng của một kiểu sách: nghĩa, đối số, khóa, ví dụ |
+| `content/book/compare.toml` | bảng đối chiếu lệnh riêng của mọi kiểu sách, xếp theo nhu cầu |
 | `content/demos/`, `content/pages/` | tài liệu mẫu, bài viết |
 | `site/` | HTML, CSS, JavaScript của app |
 | `content/ai/` | phần viết tay và dòng mẫu của các tệp trong `HUONG-DAN-AI/` |
@@ -54,6 +55,8 @@ mã TeX
 ```
 
 Tên không có ví dụ riêng là lệnh con của tên đứng trước, như `ststep` trong `ststrategy`. Phép kiểm đối chiếu tệp với `src/`: thiếu một tên, sai số đối số, thiếu khóa, hay có giá trị chưa có hình đều là lỗi. CI dựng mọi ví dụ ở bản giáo viên rồi cắt ảnh.
+
+Mỗi lệnh riêng thuộc một nhu cầu trong `content/book/compare.toml`; trang `#/kieu-sach/lenh-rieng` lấy bảng đối chiếu từ đó. Thêm lệnh có ví dụ riêng thì ghi tên vào `commands` của nhu cầu phù hợp, hoặc thêm một `[[topic]]`; lệnh con tự đi theo lệnh đứng trước. Lệnh chưa xếp, ghi hai lần hay không còn trong mã đều là lỗi của `guide.py check`. Khóa `book` ghi lệnh chung gần nghĩa nhất.
 
 Demo có hai loại. Dùng kiểu sách thì viết `\documentclass[style=none,mode=student]{tsbook}`, app tự dựng với mọi kiểu. Chỉ dùng gói tính toán thì viết lớp thường; thêm dòng `\newif\ifteacher \teacherfalse` nếu có bản giáo viên. Tên demo và bài viết ghi vào `content/guide.toml`.
 

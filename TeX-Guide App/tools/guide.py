@@ -35,6 +35,7 @@ def collect():
         page["options"], page["own"] = sources.option_rows(root, manifest), sources.own_commands(style, root, manifest)
         data["styles"][style] = page
     data["book"], data["reference"] = sources.book_commands(), reference.collect()
+    data["compare"] = sources.own_compare(data["styles"], sources.load(sources.CONTENT / "book" / "compare.toml"), {s: len(a["lines"]) for s, a in data["reference"]["contract"]["adapters"].items()})
     idle = reference.ignored()
     for x in data["book"]:
         for k in x["keys"]:
@@ -42,6 +43,7 @@ def collect():
     data["index"] = {
         "compute": sources.compute_index(), "styles": [sources.style_card(s, *x) for s, x in found.items()],
         "commands": [{k: x[k] for k in ("id", "command", "about", "level")} for x in data["book"]],
+        "own": {"count": sum(x["commands"] + x["environments"] for x in data["compare"]["styles"]), "topics": [{k: t[k] for k in ("id", "area", "title")} for t in data["compare"]["topics"]]},
         "demos": [{k: d[k] for k in ("id", "title", "about", "uses", "plain", "modes")} for d in data["demos"].values()],
         "pages": [{k: p[k] for k in ("id", "title", "area", "group")} for p in data["pages"].values()],
         "modules": [{**{k: m[k] for k in ("id", "package", "title")}, "count": sum(len(f["names"]) for f in m["functions"])} for m in data["reference"]["functions"].values()],
@@ -68,6 +70,7 @@ def search_index(data):
     for s in data["styles"].values():
         for x in s["own"] or []:
             rows += [["Lệnh", n["sign"].split("{")[0].split("[")[0] if not n["environment"] else n["name"], f"{n['about']} ({s['id']})", f"/kieu-sach/{s['id']}/lenh-rieng/{x['id']}"] for n in x["names"]]
+    rows += [["So lệnh", t["title"], f"{len(t['cells'])} kiểu sách có lệnh riêng", f"/kieu-sach/lenh-rieng/{t['id']}"] for t in data["compare"]["topics"]]
     rows += [["Kiểu sách", s["id"], s["meaning"], f"/kieu-sach/{s['id']}"] for s in data["styles"].values()]
     rows += [["Demo", d["title"], f"{d['about']} ({', '.join(d['uses'])})", f"/demo/{d['id']}"] for d in data["demos"].values()]
     rows += [["Bài", p["title"], "", f"/{p['area']}/{p['id']}"] for p in data["pages"].values()]
@@ -93,7 +96,7 @@ def command_check(_):
     own = [x for s in data["styles"].values() for x in s["own"] or []]
     things = [t for p in data["compute"].values() for t in p["objects"]]
     print(f"ĐẠT: {len(data['compute'])} gói, {len(things)} đối tượng, {sum(len(t['examples']) for t in things)} ví dụ, {sum(len(t['scenes']) for t in things)} hình Atlas, {len(data['styles'])} kiểu sách, "
-          f"{sum(len(x['names']) for x in own)} lệnh riêng của {sum(1 for s in data['styles'].values() if s['own'])} kiểu với {sum(len(x['examples']) for x in own)} hình, {len(data['book'])} lệnh Book* với {sum(len(x['examples']) for x in data['book'])} ví dụ, {len(data['demos'])} demo, "
+          f"{sum(len(x['names']) for x in own)} lệnh riêng của {sum(1 for s in data['styles'].values() if s['own'])} kiểu với {sum(len(x['examples']) for x in own)} hình, {len(data['compare']['topics'])} nhu cầu đối chiếu, {len(data['book'])} lệnh Book* với {sum(len(x['examples']) for x in data['book'])} ví dụ, {len(data['demos'])} demo, "
           f"{len(data['pages'])} bài, {len(data['index']['search'])} mục tìm kiếm")
 
 
@@ -142,6 +145,7 @@ def command_build(args):
     for x in (x for item in data["book"] for x in item["examples"]):
         x["images"] = shown.get(x["key"], {})
     write(out, "book", data["book"])
+    write(out, "compare", data["compare"])
     problems = []
     for name, demo in sorted(data["demos"].items(), key=lambda d: not d[1]["plain"]):   # demo nhẹ trước; gom lỗi để một lượt thấy hết
         make = render.compile_plain if demo["plain"] else render.compile_demo

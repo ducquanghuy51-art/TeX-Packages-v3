@@ -40,10 +40,11 @@ function side(area, here) {
     body += group("Tất cả", [item("/tinh-toan", "Danh sách các gói", here)]);
   }
   if (area === "kieu-sach") {
-    const inside = here.startsWith("/kieu-sach/lenh-chung");
-    body += group("Tra cứu", [item("/kieu-sach", `Tủ ${index.styles.length} kiểu sách`, here), item("/kieu-sach/lenh-chung", `${index.commands.length} lệnh dùng chung`, here)]);
+    const inside = here.startsWith("/kieu-sach/lenh-chung"), own = here.startsWith("/kieu-sach/lenh-rieng"), { topics } = index.own;
+    body += group("Tra cứu", [item("/kieu-sach", `Tủ ${index.styles.length} kiểu sách`, here), item("/kieu-sach/lenh-chung", `${index.commands.length} lệnh dùng chung`, here), item("/kieu-sach/lenh-rieng", `${index.own.count} lệnh riêng`, here)]);
+    if (own) for (const area of new Set(topics.map((t) => t.area))) body += group(area, topics.filter((t) => t.area === area).map((t) => item(`/kieu-sach/lenh-rieng/${t.id}`, t.title, here)));
     if (inside) for (const level of new Set(index.commands.map((x) => x.level))) body += group(level, index.commands.filter((x) => x.level === level).map((x) => item(`/kieu-sach/lenh-chung/${x.id}`, x.command, here)));
-    else body += group("Từng kiểu", index.styles.map((s) => item(`/kieu-sach/${s.id}`, `${String(s.number).padStart(2, "0")} ${s.meaning}`, here)));
+    else if (!own) body += group("Từng kiểu", index.styles.map((s) => item(`/kieu-sach/${s.id}`, `${String(s.number).padStart(2, "0")} ${s.meaning}`, here)));
   }
   if (area === "demo") body += group("Có kiểu sách", index.demos.filter((d) => !d.plain).map((d) => item(`/demo/${d.id}`, d.title, here))) + group("Chỉ dùng gói tính toán", index.demos.filter((d) => d.plain).map((d) => item(`/demo/${d.id}`, d.title, here)));
   if (area === "dev") {
@@ -152,7 +153,7 @@ const shot = (folder, file, label, big) => `<figure><button type="button" data-z
 const ownImage = (x, lazy) => x.image ? `<img src="img/own/${x.image[0]}" width="${Math.round(x.image[1] * 0.8)}" height="${Math.round(x.image[2] * 0.8)}" alt="Kết quả: ${esc(x.title)}"${lazy ? ' loading="lazy"' : ""}>` : x.still ? `<p class="still">${esc(x.still)}</p>` : '<p class="none">Chưa có kết quả: bản này dựng không qua TeX.</p>';
 function ownList(s) {
   const count = s.own.reduce((n, x) => n + x.names.length, 0);
-  return `<p>${count} lệnh và môi trường chỉ kiểu này có, dùng xen với <a href="#/kieu-sach/lenh-chung">lệnh dùng chung</a>. Bấm vào tên để xem mã, tham số và mọi hình.</p>
+  return `<p>${count} lệnh và môi trường chỉ kiểu này có, dùng xen với <a href="#/kieu-sach/lenh-chung">lệnh dùng chung</a>; <a href="#/kieu-sach/lenh-rieng">so với các kiểu khác</a>. Bấm vào tên để xem mã, tham số và mọi hình.</p>
 ${[...new Set(s.own.map((x) => x.group))].map((g) => `<h2>${esc(g)}</h2><div class="looks own">${s.own.filter((x) => x.group === g).map((x) => `<figure><a href="${href("kieu-sach", s.id, "lenh-rieng", x.id)}" aria-hidden="true" tabindex="-1"><div class="out">${ownImage(x.examples[0], true)}</div></a><figcaption><a href="${href("kieu-sach", s.id, "lenh-rieng", x.id)}"><code>${x.id}</code></a> ${esc(x.names[0].about)}${x.names.length > 1 ? `<small>Dùng bên trong: ${x.names.slice(1).map((n) => `<code>${n.name}</code>`).join(", ")}</small>` : ""}</figcaption></figure>`).join("")}</div>`).join("")}
 <details><summary>Bảng tra gọn, màu và lỗi thường gặp</summary><div class="body">${s.api}</div></details>`;
 }
@@ -199,6 +200,44 @@ ${x.examples.map((e) => `<section class="example" data-book="${e.key}"><h3>${esc
 <div><div class="cap"><label>Kiểu sách <select data-style>${styles.map((s) => `<option value="${s.id}">${esc(s.meaning)}</option>`).join("")}</select></label></div><div class="out">${bookImage(e, styles[0])}</div></div></div>
 <details class="all"><summary>Xem ở cả ${styles.length} kiểu sách</summary><div class="looks">${styles.map((s) => `<figure><div class="out">${bookImage(e, s, true)}</div><figcaption><a href="${href("kieu-sach", s.id)}">${esc(s.meaning)}</a></figcaption></figure>`).join("")}</div></details></section>`).join("")}
 ${x.keys.length ? `<h2>Bạn khai gì</h2><div class="scroll"><table><tr><th>Khóa</th><th>Ý nghĩa</th><th>Nhận</th></tr>${x.keys.map((k) => `<tr><td class="key"><code>${k.key}</code></td><td>${first(k.about || KEY_NAMES[k.key] || "")}</td><td class="opt">${kind(k)}${k.default ? `; mặc định <code>${esc(k.default)}</code>` : ""}${k.idle.length ? `<details><summary>${k.idle.length} kiểu không dùng khóa này</summary>${k.idle.map((s) => esc(styles.find((x) => x.id === s).meaning)).join("; ")}</details>` : ""}</td></tr>`).join("")}</table></div>` : "<p>Lệnh này không có khóa.</p>"}`;
+}
+/* Đối chiếu lệnh riêng của mọi kiểu: bảng theo nhu cầu, rồi mỗi nhu cầu một trang đặt hình cạnh nhau. */
+const two = (n) => String(n).padStart(2, "0");
+const ownLink = (style, x) => `<a href="${href("kieu-sach", style, "lenh-rieng", x.item)}"><code>${x.name}</code></a>`;
+async function comparePage() {
+  const { styles, topics } = await load("compare"), kinds = [...new Set(styles.map((s) => s.group))], { commands } = GUIDE.data.index;
+  const sum = (key) => styles.reduce((n, s) => n + s[key], 0), spread = (t) => Object.keys(t.cells).length;
+  const buttons = (name, rows) => rows.map(([value, label], i) => `<button type="button" data-${name}="${value}" aria-pressed="${!i}">${label}</button>`).join("");
+  const many = topics.filter((t) => spread(t) >= 3), ideas = many.filter((t) => !t.book.length).sort((a, b) => spread(b) - spread(a));
+  return `<h1>So lệnh riêng của ${styles.length} kiểu sách</h1><p class="lead">${sum("commands") + sum("environments")} lệnh và môi trường ngoài <a href="#/kieu-sach/lenh-chung">${commands.length} lệnh dùng chung</a>, xếp theo ${topics.length} nhu cầu. Bấm vào tên nhu cầu để xem hình của các kiểu cạnh nhau.</p>
+<div class="picks" data-matrix><span>Kiểu sách</span>${buttons("kind", [["", "Tất cả"], ...kinds.map((k) => [k, k])])}</div>
+<div class="picks" data-matrix><span>Nhu cầu</span>${buttons("spread", [["", "Tất cả"], ["3", `Từ ba kiểu (${many.length})`], ["2", `Hai kiểu (${topics.filter((t) => spread(t) === 2).length})`], ["1", `Một kiểu (${topics.filter((t) => spread(t) === 1).length})`]])}</div>
+<div class="picks" data-matrix><span>Trong ô</span>${buttons("cell", [["count", "Số lệnh"], ["names", "Tên lệnh"]])}</div>
+<div class="matrix" tabindex="0" role="region" aria-label="Bảng đối chiếu lệnh riêng"><table><thead><tr><th scope="col">Nhu cầu</th>${styles.map((s) => `<th scope="col" data-kind="${s.group}"><a href="${href("kieu-sach", s.id, "lenh-rieng")}"><b>${two(s.number)}</b><span>${esc(s.short)}</span></a></th>`).join("")}<th scope="col" class="sum">Số kiểu</th></tr></thead>
+${[...new Set(topics.map((t) => t.area))].map((area) => `<tbody><tr class="area"><th colspan="${styles.length + 2}" scope="rowgroup"><span>${esc(area)}</span></th></tr>${topics.filter((t) => t.area === area).map((t) => `<tr data-spread="${Math.min(spread(t), 3)}"><th scope="row"><a href="${href("kieu-sach", "lenh-rieng", t.id)}">${esc(t.title)}</a></th>${styles.map((s) => {
+    const list = t.cells[s.id] || [], all = list.reduce((n, x) => n + 1 + x.more.length, 0);
+    return `<td data-kind="${s.group}">${all ? `<a class="count" href="${href("kieu-sach", "lenh-rieng", t.id)}" title="${list.map((x) => x.name).join(", ")}" aria-label="${esc(s.short)}: ${all} lệnh">${all}</a><span class="names">${list.map((x) => ownLink(s.id, x) + (x.more.length ? ` <small>+${x.more.length}</small>` : "")).join("<br>")}</span>` : ""}</td>`;
+  }).join("")}<td class="sum">${spread(t)}</td></tr>`).join("")}</tbody>`).join("")}</table></div>
+<p class="opt">Ô trống: kiểu đó chưa có lệnh riêng cho nhu cầu này. Ở chế độ tên lệnh, +2 nghĩa là có thêm hai lệnh con dùng bên trong.</p>
+<h2>Có thể thành lệnh dùng chung</h2><p>${ideas.length} nhu cầu có ở từ ba kiểu sách trở lên mà chưa có lệnh <code>Book*</code> gần nghĩa. Cùng nhu cầu chưa chắc cùng cách viết: mở từng trang để so đối số và hình.</p>
+<div class="scroll"><table><tr><th>Nhu cầu</th><th>Số kiểu</th><th>Lệnh</th></tr>${ideas.map((t) => `<tr><td><a href="${href("kieu-sach", "lenh-rieng", t.id)}">${esc(t.title)}</a></td><td>${spread(t)}</td><td class="opt">${styles.filter((s) => t.cells[s.id]).map((s) => ownLink(s.id, t.cells[s.id][0])).join(", ")}</td></tr>`).join("")}</table></div>
+<h2>Từng kiểu sách</h2><p>“Nhu cầu riêng” là nhu cầu chỉ kiểu đó đáp ứng. “Tự vẽ” là số lệnh dùng chung có cách vẽ của gói, còn lại dùng bản dự phòng.</p>
+<div class="scroll"><table class="tally"><tr><th>Kiểu sách</th><th>Lệnh</th><th>Môi trường</th><th>Khóa</th><th>Nhu cầu</th><th>Nhu cầu riêng</th><th>Bảng màu</th><th>Tự vẽ</th></tr>${styles.map((s) => `<tr><td><a href="${href("kieu-sach", s.id, "lenh-rieng")}">${two(s.number)} ${esc(s.short)}</a>${s.listed ? "" : '<span class="need">Chưa khai lệnh riêng</span>'}</td>${["commands", "environments", "keys", "topics", "alone", "themes"].map((k) => `<td>${s[k]}</td>`).join("")}<td>${s.native}/${commands.length}</td></tr>`).join("")}
+<tr><th>Cộng</th>${["commands", "environments", "keys"].map((k) => `<th>${sum(k)}</th>`).join("")}<th>${topics.length}</th><th>${sum("alone")}</th><th></th><th></th></tr></table></div>`;
+}
+const bookLinks = (t) => t.book.map((id) => GUIDE.data.index.commands.find((c) => c.id === id)).map((c) => `<a href="${href("kieu-sach", "lenh-chung", c.id)}"><code>${c.command}</code></a>`).join(", ");
+async function topicPage(id) {
+  const { styles, topics } = await load("compare"), t = topics.find((x) => x.id === id);
+  if (!t) return missing();
+  const have = styles.filter((s) => t.cells[s.id]), lack = styles.filter((s) => !t.cells[s.id]), near = topics.filter((x) => x.area === t.area && x !== t);
+  const pages = Object.fromEntries(await Promise.all(have.map(async (s) => [s.id, await load(`style-${s.id}`)])));
+  const look = (s, x) => pages[s.id].own.find((y) => y.id === x.item);
+  const uses = (x, code) => new RegExp(`\\\\(?:begin\\{)?${x.name}(?![A-Za-z])`).test(code);
+  return `<h1>${esc(t.title)}</h1><p class="lead">${have.length}/${styles.length} kiểu sách có lệnh riêng cho nhu cầu này.${t.book.length ? ` Lệnh dùng chung gần nhất: ${bookLinks(t)}.` : " Chưa có lệnh dùng chung."}</p>
+<div class="scroll"><table><tr><th>Kiểu sách</th><th>Cách viết</th><th>Việc</th></tr>${have.map((s) => t.cells[s.id].map((x, i) => `<tr><td>${i ? "" : `<a href="${href("kieu-sach", s.id, "lenh-rieng")}">${two(s.number)} ${esc(s.short)}</a>`}</td><td><a href="${href("kieu-sach", s.id, "lenh-rieng", x.item)}"><code>${esc(x.sign)}</code></a></td><td>${esc(x.about)}${x.more.length ? `<span class="need">Dùng bên trong: ${x.more.map((m) => `<code title="${esc(m.about)}">${m.name}</code>`).join(", ")}</span>` : ""}</td></tr>`).join("")).join("")}</table></div>
+<h2>Hình cạnh nhau</h2><div class="looks own">${have.map((s) => t.cells[s.id].map((x) => { const examples = look(s, x).examples, e = examples.find((y) => uses(x, y.code)) || examples[0]; return `<figure><a href="${href("kieu-sach", s.id, "lenh-rieng", x.item)}" aria-hidden="true" tabindex="-1"><div class="out">${ownImage(e, true)}</div></a><figcaption><b>${two(s.number)} ${esc(s.short)}</b><br>${ownLink(s.id, x)} ${esc(x.about)}</figcaption></figure>`; }).join("")).join("")}</div>
+${lack.length ? `<h2>Chưa có lệnh riêng</h2><p>${lack.map((s) => `<a href="${href("kieu-sach", s.id)}">${two(s.number)} ${esc(s.short)}</a>`).join(", ")}</p>` : ""}
+<h2>Cùng nhóm: ${esc(t.area.toLowerCase())}</h2><p>${near.map((x) => `<a href="${href("kieu-sach", "lenh-rieng", x.id)}">${esc(x.title)}</a>`).join("; ")}</p><p><a href="#/kieu-sach/lenh-rieng">Về bảng đối chiếu</a></p>`;
 }
 /* Khóa có nghĩa hiển nhiên nên hợp đồng không ghi chú. */
 const KEY_NAMES = { title: "tên hiện ở đầu", subtitle: "tên phụ", author: "tác giả", publisher: "nơi phát hành", year: "năm", number: "số thứ tự; none là không đánh số", label: "nhãn để gọi lại bằng BookRef", short: "tên ngắn cho đầu trang và mục lục", kind: "loại", form: "cách viết tham chiếu", caption: "chú thích của hình", place: "chỗ đặt hình", type: "loại câu hỏi", correct: "đánh dấu đáp án đúng" };
@@ -278,7 +317,7 @@ async function view(area, rest) {
   const index = GUIDE.data.index, post = index.pages.some((p) => p.area === area && p.id === rest[0]);
   if (post) return article(rest[0]);
   if (area === "tinh-toan") return !rest.length ? computeList() : index.compute.some((p) => p.ready && p.name === rest[0]) ? computeObject(rest[0], rest[1] || index.compute.find((p) => p.name === rest[0]).objects[0].name) : missing();
-  if (area === "kieu-sach") return !rest.length ? styleList() : rest[0] === "lenh-chung" ? (rest[1] ? commandPage(rest[1]) : commandList()) : index.styles.some((s) => s.id === rest[0]) ? stylePage(...rest) : missing();
+  if (area === "kieu-sach") return !rest.length ? styleList() : rest[0] === "lenh-chung" ? (rest[1] ? commandPage(rest[1]) : commandList()) : rest[0] === "lenh-rieng" ? (rest[1] ? topicPage(rest[1]) : comparePage()) : index.styles.some((s) => s.id === rest[0]) ? stylePage(...rest) : missing();
   if (area === "demo") return !rest.length ? demoList() : index.demos.some((d) => d.id === rest[0]) ? demoPage(...rest) : missing();
   if (area === "dev" && rest[0] === "ham") return !rest[1] ? functionList() : index.modules.some((m) => m.id === rest[1]) ? functionPage(rest[1]) : missing();
   if (area === "dev" && rest[0] === "khoa") return keyList();
@@ -296,7 +335,7 @@ async function route() {
   try { page = area ? await view(area, rest) : home(); } catch (error) { page = `<h1>Không mở được trang</h1><p>${esc(error.message)}</p>`; }
   if (mine !== turn) return;
   const app = $("#app"), lead = GUIDE.data.index.pages.find((p) => p.area === "dev").id;
-  const here = area === "dev" && !rest.length ? `/dev/${lead}` : `/${[area, ...rest.slice(0, area === "tinh-toan" || ["lenh-chung", "ham"].includes(rest[0]) ? 2 : 1)].filter(Boolean).join("/")}`;
+  const here = area === "dev" && !rest.length ? `/dev/${lead}` : `/${[area, ...rest.slice(0, area === "tinh-toan" || ["lenh-chung", "lenh-rieng", "ham"].includes(rest[0]) ? 2 : 1)].filter(Boolean).join("/")}`;
   $("#nav").innerHTML = AREAS.map(([id, label]) => `<a href="#/${id}"${id === area ? ' aria-current="page"' : ""}>${label}</a>`).join("");
   app.innerHTML = area ? `<div class="with-side"><aside class="side" id="side"><div>${side(area, here)}</div></aside><main id="main" tabindex="-1">${page}</main></div>`
     : `<aside class="side home" id="side" hidden><div><div class="areas">${areas("")}</div></div></aside><main id="main" class="wide" tabindex="-1">${page}</main>`;
@@ -306,7 +345,7 @@ async function route() {
   if (list && now.offsetTop > list.clientHeight - 80) list.scrollTop = now.offsetTop - list.clientHeight / 2;
   document.title = area ? `${$("h1", app).textContent} · TeX Guide` : "TeX Guide";
   $("#open-menu").setAttribute("aria-expanded", "false");
-  const same = (p) => p.split("/").slice(0, /\/lenh-rieng\//.test(p) ? 5 : /\/(lenh-chung|ham)\//.test(p) ? 4 : 3).join("/");
+  const same = (p) => p.split("/").slice(0, /\/[^/]+-\d[^/]*\/lenh-rieng\//.test(p) ? 5 : /\/(lenh-chung|lenh-rieng|ham)\//.test(p) ? 4 : 3).join("/");
   if (same(path) !== same(last)) { scrollTo(0, 0); if (last) $("#main").focus({ preventScroll: true }); }
   last = path;
 }
@@ -335,6 +374,13 @@ document.addEventListener("click", async (event) => {
   } else if ((node = at("[data-filter] button"))) {
     for (const b of node.parentNode.querySelectorAll("button")) b.setAttribute("aria-pressed", b === node);
     for (const f of document.querySelectorAll(".covers figure")) f.hidden = Boolean(node.dataset.kind) && f.dataset.kind !== node.dataset.kind;
+  } else if ((node = at("[data-matrix] button"))) {
+    for (const b of node.parentNode.querySelectorAll("button")) b.setAttribute("aria-pressed", b === node);
+    const picked = (name) => $(`[data-matrix] button[data-${name}][aria-pressed=true]`).dataset[name], kind = picked("kind"), spread = picked("spread"), box = $(".matrix");
+    box.classList.toggle("wide-names", picked("cell") === "names");
+    for (const x of box.querySelectorAll("[data-kind]")) x.hidden = Boolean(kind) && x.dataset.kind !== kind;
+    for (const row of box.querySelectorAll("tr[data-spread]")) row.hidden = (Boolean(spread) && row.dataset.spread !== spread) || ![...row.querySelectorAll("td[data-kind]:not([hidden])")].some((x) => x.firstChild);
+    for (const body of box.querySelectorAll("tbody")) body.hidden = !$("tr[data-spread]:not([hidden])", body);
   } else if ((node = at("[data-zoom]"))) { $("#zoom img").src = node.dataset.zoom; $("#zoom img").alt = $("img", node).alt; $("#zoom").showModal(); $("#zoom").scrollTop = 0; }
   else if ((node = at("[data-go]"))) location.hash = node.dataset.go;
   else if (at("#open-search")) openSearch();
