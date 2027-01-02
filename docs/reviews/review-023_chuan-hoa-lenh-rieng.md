@@ -11,13 +11,13 @@
 | `\BookKey`, `\BookTerm` (A2) | xong, đã gộp vào `main` (2026-12-31) |
 | Duyệt 14 ảnh `book--textbook` | đã duyệt cả 14 ảnh (2026-12-31), đã thay bản chuẩn |
 | `\BookSideFigure` (A2) | xong, đã gộp vào `main` (2026-12-31): chỉ một khóa `width`; `align`, `gap` của `\stimmini` và tên cỡ của `\smimmini` bỏ. Đã duyệt 14 ảnh `book--textbook` (2026-12-31), đã thay bản chuẩn |
-| `\BookBlank` (A2) | đã viết ở nhánh `claude/style-bookkey-bookterm`, chờ duyệt ảnh |
+| `\BookBlank` (A2) | xong ở nhánh `claude/style-bookkey-bookterm`, chưa gộp vào `main`; đã duyệt 18 ảnh (2027-01-02) |
 | Thống nhất cú pháp (A3) | chưa làm |
 | Phần B | chưa làm |
 
 ## Bàn giao để làm tiếp
 
-**Mốc (2027-01-02).** `main` ở `092e158`, đã có `\BookKey`, `\BookTerm`, `\BookSideFigure`, `\BookExplain`. `\BookBlank` đã viết ở nhánh `claude/style-bookkey-bookterm`, chờ duyệt ảnh.
+**Mốc (2027-01-02).** `main` ở `092e158`, đã có `\BookKey`, `\BookTerm`, `\BookSideFigure`, `\BookExplain`. `\BookBlank` xong ở nhánh `claude/style-bookkey-bookterm`, đã duyệt ảnh, chưa gộp. Kế tiếp là A3.
 
 **Khuôn đã dùng, làm lại y như vậy** (xem commit `908d403`, `f8b2490`, `159bc6d`):
 
