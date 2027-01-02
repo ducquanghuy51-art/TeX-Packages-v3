@@ -22,7 +22,7 @@ Giáo trình vật lý đại học: cột chữ 65,5% kèm cột lề ngoài 31
 \begin{BookExample}[title={Đổi vận tốc}]
   Đổi $90\,\mathrm{km/h}$ sang mét trên giây.
   \begin{BookSolution}
-    \ptstep{Thực hiện}{$90/3{,}6=25$, vậy tốc độ là $25\,\mathrm{m/s}$.}
+    \BookStep[title={Thực hiện}]{$90/3{,}6=25$, vậy tốc độ là $25\,\mathrm{m/s}$.}
   \end{BookSolution}
 \end{BookExample}
 \end{document}
@@ -38,14 +38,21 @@ Chạy `latexmk <tệp>.tex` từ thư mục gói; cần ít nhất hai lượt.
 
 ## Cột lề
 
-`\BookNote`, `BookCue`, `BookFigure` với `place=margin` và `\ptfrontierssidebar` nằm ở cột lề, tự xếp chồng. Cột lề hết chỗ thì ghi chú chờ sang trang sau, gần đoạn văn đầu tiên. Trong hộp hoặc trong hai cột thì chúng đứng trong dòng chữ. Hình rộng trọn trang dùng `place=wide`.
+`\BookNote`, `BookCue`, `BookBiography` và `BookFigure` với `place=margin` nằm ở cột lề, tự xếp chồng. Cột lề hết chỗ thì ghi chú chờ sang trang sau, gần đoạn văn đầu tiên. Trong hộp hoặc trong hai cột thì chúng đứng trong dòng chữ. Hình rộng trọn trang dùng `place=wide`.
 
 ## Tóm tắt chương
 
 `BookSummary` là trang riêng nền kem. Đoạn chữ thường xếp hai cột; từ `\ptsummaryrow` đầu tiên trở đi, nội dung rộng trọn trang. Vì vậy viết đoạn chữ trước, hàng sau. `\ptkeytermsblock` đặt ngay sau `BookSummary`, ở đầu trang bài tập.
 
+## Bảng và bước
+
+- `BookTable` rộng trọn cột chính. Cột `l`, `c`, `r` rộng theo chữ, cột `X` chia phần còn lại; bảng `l X` giữ tỉ lệ 32 : 68. Gói tự kẻ giữa các hàng, nên nét kẻ viết tay (`\hline`) bị bỏ.
+- Bảng dài tự sang trang, hàng đầu lặp lại.
+- Tên của `\BookStep` in đỏ, chữ hoa, không số; bước không tên thì ghi "Bước 2".
+- `image` của `BookBiography` trỏ tới tệp chưa có, ví dụ `image=none`, thì để khối xám 3:4; bỏ trống thì không có ảnh.
+
 ## Giới hạn
 
 - Một hàng `\ptsummaryrow` và khối `\ptkeytermsblock` không ngắt trang; dài hơn một trang thì gói báo lỗi.
-- Bảng `ptacademiczebratable` trong hộp hoặc trong hai cột không lặp lại hàng tiêu đề khi sang trang.
+- `BookTable` trong hộp hoặc trong hai cột không lặp lại hàng tiêu đề khi sang trang.
 - Quyết định thiết kế nằm ở [adr/](adr/).

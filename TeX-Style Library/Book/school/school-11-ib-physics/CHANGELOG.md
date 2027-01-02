@@ -3,6 +3,19 @@
 Tất cả các thay đổi đáng chú ý của dự án được ghi nhận tại đây.
 
 ## [Unreleased]
+- Tám lệnh riêng thành lệnh chung, nét vẽ giữ nguyên; tên cũ không còn nhận:
+
+  | Tên cũ | Cách viết mới |
+  | :--- | :--- |
+  | `\ibcredit{nguồn}` | `\BookSource{nguồn}`, đặt trong `BookQuestion` |
+  | `\ibtablefloat{chú thích}{\begin{ibtable}{cột}{tiêu đề}…}` | `\begin{BookTable}[caption={chú thích}, columns={l c X}, head={tiêu đề}]…` |
+  | `\ibtablefloat[mode=M2]` | `BookTable`: bảng rộng hơn cột chữ tự trải hết khối |
+  | `\ibtablefloat[mode=M3]`, `before`, `after`, `shift` | bỏ |
+  | `\ibix{từ}{trang}` | `\BookIndex{từ}` trong bài |
+  | `\ibixsub{từ}{trang}` | `\BookIndex{mục cha!từ}` |
+  | `\ibixsee{từ}{từ khác}` | `\BookIndex[see={từ khác}]{từ}` |
+  | `\ibixletter`, `\ibindexstyle` và trang `Chỉ mục` tự dựng | `\BookPrintIndex` |
+- Vẽ riêng `BookExplore`, `BookExtend`, `BookBiography` (hộp chuyên đề) và `BookSimilar` (hộp xanh của câu hỏi). `\ibtablepair` đếm chung số với `BookTable`.
 - `\ibkey` thành lệnh chung `\BookTerm`, nét vẽ giữ nguyên; tên cũ không còn nhận.
 - `BookConcept` không có `title` thì không in lặp tên khung ở dòng đầu.
 - `BookChapter` không có `intro`: chữ đứng ngay sau không còn chạm tên chương.

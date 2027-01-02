@@ -231,9 +231,9 @@ class OwnCommands(unittest.TestCase):
 
     def test_the_file_covers_the_source(self):
         items = self.load(self.text)
-        steps = next(x for x in items if x["id"] == "ststrategy")
-        self.assertEqual([n["name"] for n in steps["names"]], ["ststrategy", "ststep"])
-        self.assertEqual(steps["names"][1]["sign"], "\\ststep{số}{tên bước}{nội dung}")
+        steps = next(x for x in items if x["id"] == "sttrap")
+        self.assertEqual([n["name"] for n in steps["names"]], ["sttrap", "stcompare", "stwhy"])
+        self.assertEqual(steps["names"][1]["sign"], "\\stcompare{sai}{đúng}")
         document = render.book_document([{"id": "section", "code": ""}, *({"id": e["key"], "code": e["code"]} for x in items for e in x["examples"])])
         self.assertEqual(document.count("\\GuideMark{"), 2 * (1 + sum(len(x["examples"]) for x in items)) + render.BLANKS)
 

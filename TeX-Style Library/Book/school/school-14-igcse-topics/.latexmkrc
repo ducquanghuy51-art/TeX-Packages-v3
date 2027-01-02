@@ -9,10 +9,3 @@ $halt_on_error = 1;
 # Tự động thêm src/ và các thư mục con vào TEXINPUTS và LUAINPUTS
 ensure_path('TEXINPUTS', './src//', './examples//', '../../../core//');
 ensure_path('LUAINPUTS', './src/lua//', './src//');
-
-# Chỉ mục phải qua igm-index.lua; makeindex thường sinh .ind mà gói không đọc được.
-# latexmk chuyển vào thư mục build trước khi gọi, nên phải dùng đường dẫn tuyệt đối.
-use Cwd ();
-my $igm_script = Cwd::getcwd() . '/src/lua/igm-index.lua';
-$makeindex = 'internal igm_index %S %D';
-sub igm_index { return system('texlua', $igm_script, $_[0], '-o', $_[1]); }

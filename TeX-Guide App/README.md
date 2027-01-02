@@ -54,7 +54,7 @@ Lệnh riêng của một kiểu sách viết ở `content/book/styles/<kiểu>.
 mã TeX
 ```
 
-Tên không có ví dụ riêng là lệnh con của tên đứng trước, như `ststep` trong `ststrategy`. Phép kiểm đối chiếu tệp với `src/`: thiếu một tên, sai số đối số, thiếu khóa, hay có giá trị chưa có hình đều là lỗi. CI dựng mọi ví dụ ở bản giáo viên rồi cắt ảnh.
+Tên không có ví dụ riêng là lệnh con của tên đứng trước, như `stcompare` trong `sttrap`. Phép kiểm đối chiếu tệp với `src/`: thiếu một tên, sai số đối số, thiếu khóa, hay có giá trị chưa có hình đều là lỗi. CI dựng mọi ví dụ ở bản giáo viên rồi cắt ảnh.
 
 Mỗi lệnh riêng thuộc một nhu cầu trong `content/book/compare.toml`; trang `#/kieu-sach/lenh-rieng` lấy bảng đối chiếu từ đó. Thêm lệnh có ví dụ riêng thì ghi tên vào `commands` của nhu cầu phù hợp, hoặc thêm một `[[topic]]`; lệnh con tự đi theo lệnh đứng trước. Lệnh chưa xếp, ghi hai lần hay không còn trong mã đều là lỗi của `guide.py check`. Khóa `book` ghi lệnh chung gần nghĩa nhất.
 

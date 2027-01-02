@@ -138,46 +138,11 @@ Vận tốc trung bình là
 \end{ibtable}
 
 %! ibtable: Rộng hết khối chữ
-%> Bảng rộng hơn cột chữ nên đặt trong \ibtablefloat với mode=M2.
-\ibtablefloat[mode=M2]{Khối lượng và trọng lượng}{%
+%> Bảng rộng hơn cột chữ nên lùi sang lề một đoạn \ibtextoff. Bảng có số thì viết BookTable, gói tự trải ra.
+\noindent\hspace*{-\ibtextoff}%
 \begin{ibtable}[width=full]{qkkkk}{$m$/kg & 1 & 2 & 3 & 4}
   $P$/N & 10 & 20 & 30 & 40 \\
-\end{ibtable}}
-
-%# ibtablefloat | Bảng có số và chú thích.
-%- [khóa] | các khóa mode, before, after, shift
-%- {chú thích} | lời chú thích
-%- {bảng} | một ibtable
-%- mode= | M1, M2, M3 | M1 | M1: trong cột chữ, chú thích ở lề; M2: rộng hết khối, chú thích ở dưới; M3: trong cột lề
-%- before= | số (px) | 26 | khoảng trên
-%- after= | số (px) | 43 | khoảng dưới
-%- shift= | số (px) | 0 | dời ngang
-%! ibtablefloat: Trong cột chữ
-\ibtablefloat{Một số đơn vị dẫn xuất}{%
-\begin{ibtable}[width=column]{L{340}L{273}L{400}}{Đại lượng & Đơn vị & Theo đơn vị cơ bản}
-  Lực & N & $\mathrm{kg\,m\,s^{-2}}$ \\
-  Công suất & W & $\mathrm{kg\,m^{2}\,s^{-3}}$ \\
-\end{ibtable}}
-%! ibtablefloat: Rộng hết khối
-\ibtablefloat[mode=M2]{Khối lượng và trọng lượng}{%
-\begin{ibtable}[width=full]{qkkkk}{$m$/kg & 1 & 2 & 3 & 4}
-  $P$/N & 10 & 20 & 30 & 40 \\
-\end{ibtable}}
-%! ibtablefloat: Trong cột lề
-\ibtablefloat[mode=M3]{Bội của đơn vị}{%
-\begin{ibtable}[dense=compact]{qk}{Tiền tố & Bội}
-  kilô & $10^{3}$ \\
-  mili & $10^{-3}$ \\
-\end{ibtable}}
-Bảng ở lề không chiếm chỗ trong cột chữ. Đoạn văn chạy bên cạnh nó như bình thường. Người đọc tra bảng
-mà không phải ngắt mạch đọc. Bảng ở lề nên có ít cột và ít hàng.
-%! ibtablefloat: Đổi khoảng cách, dời ngang
-Dòng trước bảng.
-\ibtablefloat[before=60, after=80, shift=100]{Bảng dời sang phải}{%
-\begin{ibtable}{qk}{Đại lượng & Đơn vị}
-  Lực & N \\
-\end{ibtable}}
-Dòng sau bảng.
+\end{ibtable}
 
 %# ibtablepair | Hai bảng cạnh nhau.
 %- [khóa] | các khóa span, offset, before, after, shift
@@ -187,8 +152,19 @@ Dòng sau bảng.
 %- {bảng 2} | bảng phải
 %- span= | full, column | full | hết khối hay trong cột chữ
 %- offset= | số (px) | 636, trong cột là 542 | khoảng giữa hai mép trái
+%- before= | số (px) | 26 | khoảng trên
+%- after= | số (px) | 43 | khoảng dưới
+%- shift= | số (px) | 0 | dời ngang
 %! ibtablepair: Hết khối
 \ibtablepair{Xe thứ nhất}{%
+\begin{ibtable}[dense=compact]{kkkk}{$t$/s & 0 & 1 & 2}
+  $s$/m & 0 & 1 & 4 \\
+\end{ibtable}}{Xe thứ hai}{%
+\begin{ibtable}[dense=compact]{kkkk}{$t$/s & 0 & 1 & 2}
+  $s$/m & 0 & 2 & 4 \\
+\end{ibtable}}
+%! ibtablepair: Đổi khoảng cách, dời ngang
+\ibtablepair[before=60, after=80, shift=40]{Xe thứ nhất}{%
 \begin{ibtable}[dense=compact]{kkkk}{$t$/s & 0 & 1 & 2}
   $s$/m & 0 & 1 & 4 \\
 \end{ibtable}}{Xe thứ hai}{%
@@ -317,8 +293,6 @@ Dòng sau bảng.
 %@ Đề thi
 %# ibexampaper | Tên phần đề trong BookExam.
 %- {tên} | tên phần
-%# ibcredit | Ghi nguồn, canh phải, đặt sau câu hỏi.
-%- {nguồn} | tên nguồn
 %! ibexampaper: Một phần đề có nguồn
 \begin{BookExam}[title={Câu hỏi kiểu đề thi}]
   \ibexampaper{Đề 1}
@@ -328,8 +302,8 @@ Dòng sau bảng.
     \BookChoice{6 m}
     \BookChoice[correct]{9 m}
     \BookChoice{18 m}
+    \BookSource{Nhóm Biên soạn}
   \end{BookQuestion}
-  \ibcredit{Nhóm Biên soạn}
 \end{BookExam}
 
 %@ Mục lục
@@ -413,33 +387,3 @@ Dòng sau bảng.
   \ibcreditalso{phải}{Phòng thí nghiệm của trường}
   \ibcreditentry{8}{}{Dữ liệu đo của học sinh}
 \end{ibcredits}
-
-%# ibindexstyle | Cỡ chữ chỉ mục, viết đầu ibbackcolumns.
-%# ibixletter | Chữ cái của chỉ mục.
-%- {chữ} | một chữ cái
-%# ibix | Một mục của chỉ mục.
-%- {từ} | mục từ
-%- {trang} | số trang
-%# ibixsub | Mục con.
-%- {từ} | mục từ
-%- {trang} | số trang
-%# ibixsee | Mục “xem”.
-%- {từ} | mục từ
-%- {từ khác} | mục cần xem
-%! ibindexstyle: Chỉ mục ba cột
-%* cả trang
-\ibbackmattertitle{Chỉ mục}
-\begin{ibbackcolumns}{3}
-  \ibindexstyle
-  \ibixletter{Đ}
-  \ibix{đơn vị}{4}
-  \ibixsub{cơ bản}{4}
-  \ibixsub{dẫn xuất}{4, 5}
-  \columnbreak
-  \ibixletter{G}
-  \ibix{gia tốc}{6, 8}
-  \columnbreak
-  \ibixletter{S}
-  \ibix{sai số}{5--6}
-  \ibixsee{sai lệch}{sai số}
-\end{ibbackcolumns}

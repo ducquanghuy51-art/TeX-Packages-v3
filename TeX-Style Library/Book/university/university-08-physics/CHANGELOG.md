@@ -3,6 +3,17 @@
 Tất cả các thay đổi đáng chú ý của dự án được ghi nhận tại đây.
 
 ## [Unreleased]
+- Bỏ các lệnh riêng đã có lệnh chung; tên cũ không còn nhận:
+
+  | Tên cũ | Cách viết mới |
+  | :--- | :--- |
+  | `\ptstep{tên}{nội dung}` | `\BookStep[title={tên}]{nội dung}` |
+  | `\ptfrontierssidebar{chủ đề}{tên}{đơn vị}{ảnh}{nội dung}` | `\begin{BookBiography}[title={chủ đề}, name={tên}, role={đơn vị}, image={ảnh}] nội dung \end{BookBiography}` |
+  | `\begin{ptacademiczebratable}[tên][số]{cột 1}{cột 2}` | `\begin{BookTable}[caption={tên}, columns={l X}, head={cột 1 & cột 2}, label=...]`; bảng không tên, không số thì thêm `number=none` |
+  | `\ptzebrarow{ô 1}{ô 2}` | `ô 1 & ô 2 \\` |
+  | `\ptzebratablenote{chữ}` | khóa `note={chữ}` của `BookTable` |
+
+  `BookTable` vẫn ngắt trang và lặp lại hàng đầu, nay nhận số cột tùy ý. `BookBiography` có thêm `years`, `credit`. Ảnh chân dung thật nay thẳng mép trên với tên.
 - Chỉ biên dịch bằng `lualatex`; máy khác dừng ngay với một dòng báo lỗi của `tsengine`. Chép gói sang máy khác thì chép kèm `core/modules/tsengine.sty` và `tsoptions.sty`. Bỏ tùy chọn `allowpdftex`.
 - Người viết chỉ dùng `Book*` và thành phần riêng của gói. Lệnh trùng `Book*` hoặc chỉ phục vụ dàn trang thành nội bộ (`\pt@…`); danh sách công khai còn lại ở `docs/api-reference.md`.
 - `examples/showcase.tex` viết lại bằng `Book*`; bản cũ thành bài thử `tests/cases/native.tex`, trang in không đổi.

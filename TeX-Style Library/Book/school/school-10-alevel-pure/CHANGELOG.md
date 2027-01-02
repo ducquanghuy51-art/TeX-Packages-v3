@@ -3,6 +3,13 @@
 Tất cả các thay đổi đáng chú ý của dự án được ghi nhận tại đây.
 
 ## [Unreleased]
+- Hai lệnh riêng thành lệnh chung, nét vẽ giữ nguyên; tên cũ không còn nhận:
+
+  | Tên cũ | Cách viết mới |
+  | :--- | :--- |
+  | `\apmcite{nguồn}` | `\BookSource{nguồn}` |
+  | `\begin{apmexplore}` | `\begin{BookExplore}[title={...}]`; bỏ khóa `wide` |
+- `BookSimilar`, `BookExtend`, `BookBiography` vẽ bằng khung có nhãn màu của gói.
 - `\BookExplain{công thức}{lý do}` vẽ như một hàng `\apmsolrow` không căn cột; `\apmsolrow`, `\apmsolline` giữ cho lời giải căn theo `&=` và có nhãn ý.
 - `\apmterm` thành lệnh chung `\BookTerm`, nét vẽ giữ nguyên; tên cũ không còn nhận.
 - `BookCue`: dòng đầu cách dải tiêu đề như ghi chú lề khác, trước chạm vào dải.

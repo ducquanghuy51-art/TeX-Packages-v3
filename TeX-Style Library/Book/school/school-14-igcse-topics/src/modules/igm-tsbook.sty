@@ -38,8 +38,6 @@
 \__igm_tsb_vi:nn { syllabus } { Yêu~cầu~cần~đạt }
 \__igm_tsb_vi:nn { inv_title } { Khám~phá \\ toán~học~và~công~nghệ }
 \__igm_tsb_vi:nn { inv_name } { Khám~phá~toán~học~và~công~nghệ }
-\__igm_tsb_vi:nn { index } { Chỉ~mục }
-\__igm_tsb_vi:nn { idx_numbers } { Số }
 \__igm_tsb_vi:nn { idx_see } { xem~thêm }
 
 %% ================================================================ nhãn ở cột lề
@@ -248,7 +246,7 @@
 \BookDeclareRenderer{objectives}
   { \__igm_tsb_open:nnnn { ex-label } { igmInk } { igmTopic } { \BookTitleOrName } \begin{itemize} }
   { \end{itemize} \__igm_tsb_close: }
-\clist_map_inline:nn { definition , theorem }
+\clist_map_inline:nn { definition , theorem , explore }
   {
     \BookDeclareRenderer{#1}
       { \__igm_tsb_open:nnnn { ex-label } { igmInk } { igmTopic } { \__igm_tsb_name: } \__igm_tsb_title: }
@@ -259,6 +257,32 @@
   { \__igm_tsb_close: }
 \BookDeclareRenderer{concept}
   { \__igm_tsb_open:nnnn { ex-label } { igmWeBlue } { igmWeBlue } { \BookName } \__igm_tsb_title: }
+  { \__igm_tsb_close: }
+\BookDeclareRenderer{extend}
+  { \__igm_tsb_open:nnnn { ex-label } { igmMarginExt } { igmMarginExt } { \BookName } \__igm_tsb_title: }
+  { \__igm_tsb_close: }
+\BookDeclareRenderer{similar}
+  { \__igm_tsb_open:nnnn { ex-label } { igmExPurple } { igmExPurple } { \BookName } \__igm_tsb_title: }
+  {
+    \BookIfValueTF{answer}
+      { \__igm_tsb_reply:nn { igmExPurple } { \BookText{result} : } \BookValue{answer} \par } { }
+    \__igm_tsb_close:
+  }
+\BookDeclareRenderer{biography}
+  {
+    \__igm_tsb_open:nnnn { ex-label } { igmHistInk } { igmHistInk } { \BookTitleOrName }
+    \BookIfValueTF{name}
+      {
+        \igm@keyterm { \BookValue{name} }
+        \BookIfValueTF{years} { \c_space_tl ( \BookValue{years} ) } { }
+        \BookIfValueTF{role} { , ~ \BookValue{role} } { } . \par
+      } { }
+    \BookIfValueTF{image}
+      {
+        \noindent \includegraphics [ width = \igmdim { col/margin-w } ] { \BookValue{image} } \par
+        \BookIfValueTF{credit} { \group_begin: \noindent \igm@style { cap } \BookValue{credit} \par \group_end: } { }
+      } { }
+  }
   { \__igm_tsb_close: }
 \BookDeclareRenderer{summary}
   { \__igm_tsb_open:nnnn { ex-label } { igmSaRed } { igmSaRed } { \BookTitleOrName } }
@@ -276,8 +300,31 @@
     \__igm_tsb_open:nnnn { callout } { \igm@rolecolour { callout } } { } { \BookName }
     \__igm_tsb_title: #1 \__igm_tsb_close:
   }
+%% Bước có tên viết thẳng trong trang khám phá là tiêu đề bước của gói; ở chỗ khác nhãn đứng trong dòng,
+%% theo màu của khối chứa nó.
+\tl_new:N \l__igm_tsb_step_tl
+\tl_set:Nn \l__igm_tsb_step_tl { igmTopic }
+\cs_new_protected:Npn \__igm_tsb_step_head:n #1
+  {
+    \igm@invstep { \BookValue{number} . } { \BookValue{title} }
+    %% bước chỉ có tên: đoạn sau bước vẫn là đoạn ngay dưới tiêu đề
+    \tl_if_blank:nTF {#1} { \group_insert_after:N \@afterheading } { #1 \par }
+  }
+\cs_new_protected:Npn \__igm_tsb_step_line:n #1
+  {
+    \__igm_tsb_reply:nn { \l__igm_tsb_step_tl }
+      { \BookName \nobreakspace \BookValue{number} \BookIfValueTF{title} { : ~ \BookValue{title} } { } . }
+    #1 \par
+  }
+\BookDeclareRenderer{step}
+  {
+    \bool_lazy_and:nnTF { \g__igm_inv_open_bool } { \str_if_eq_p:ee { \@currenvir } { document } }
+      { \BookIfValueTF{title} { \__igm_tsb_step_head:n } { \__igm_tsb_step_line:n } }
+      { \__igm_tsb_step_line:n }
+      {#1}
+  }
 \BookDeclareRenderer{example}
-  { \__igm_tsb_string:nn { we_one } { \__igm_tsb_name: } \begin{igm@workedexample} \__igm_tsb_title: }
+  { \tl_set:Nn \l__igm_tsb_step_tl { igmWeBlue } \__igm_tsb_string:nn { we_one } { \__igm_tsb_name: } \begin{igm@workedexample} \__igm_tsb_title: }
   { \end{igm@workedexample} }
 
 %% ================================================================ hình
@@ -370,6 +417,7 @@
           { \igmdim { parts/ex-origin } } { \igmdim { parts/ex-width } } { igmExPurple }
         \__igm_ex_text_settings:
       }
+    \tl_set:Nn \l__igm_tsb_step_tl { \l__igm_qcolour_tl }
     \int_gincr:N \g__igm_tsb_target_int
     \igm@question
     \__igm_tsb_hang_number:
@@ -441,6 +489,8 @@
 \BookDeclareRenderer{solutions}
   {
     \exp_args:Ne \section { \BookTitleOrName }
+    \bool_gset_false:N \g__igm_inv_open_bool
+    \tl_set:Nn \l__igm_tsb_step_tl { igmExPurple }
     \BookMapSolutions
       {
         \__igm_tsb_set:n {##1}
@@ -458,4 +508,13 @@
         \leavevmode \mbox { \__igm_tsb_runin:nn { igmExPurple } {##2} ##3 } \hskip 2em plus 1em \relax
       }
     \par
+  }
+
+%% ================================================================ chỉ mục
+%% Lõi ghi, gộp trang và xếp thứ tự; gói dàn ba cột. Tên chỉ mục còn in ở mép trang, lúc xuất trang.
+\BookDeclareRenderer{printindex}
+  {
+    \__igm_tsb_string:nn { index } { \BookTitleOrName }
+    \igm@printindex
+      { \BookMapIndex { \igm@idxletter {##1} } { \igm@idxentry {##1} {##2} {##3} {##4} } }
   }

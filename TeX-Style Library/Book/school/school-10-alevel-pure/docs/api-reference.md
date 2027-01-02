@@ -22,10 +22,9 @@ Tùy chọn kỹ thuật của lớp đặt trước `\documentclass`, ví dụ 
 | `\apmprereqrow{ở đâu}{cần làm được gì}{câu kiểm tra}` | một hàng của bảng |
 | `\apmcellq{số}{câu hỏi}` | câu hỏi trong cột thứ ba |
 | `\apmcellpart[thêm]{chữ}{nội dung}` | một ý của câu hỏi; `[thêm]` là khoảng cộng phía trên khi ý có phân số |
-| `\begin{apmexplore}[wide]` | hộp khám phá, tự đánh số theo chương; `wide` cho hộp rộng |
-| `\apmpills{hàng thẻ}` | hàng thẻ ở đầu hộp khám phá, ngăn bằng `\hfill`; dạng `*` là thẻ lớn |
+| `\apmpills{hàng thẻ}` | hàng thẻ ở đầu `BookExplore`, ngăn bằng `\hfill`; dạng `*` là thẻ lớn |
 | `\apmpill[màu]{nội dung}` | một thẻ bo tròn; dạng `*` là thẻ lớn |
-| `\apmhandrow{lời}{vế trái}{vế phải}` | một dòng "viết tay", dấu bằng thẳng cột |
+| `\apmhandrow{lời}{vế trái}{vế phải}` | một dòng "viết tay" trong `BookExplore`, dấu bằng thẳng cột |
 
 ## Lời giải có lời bình
 
@@ -41,7 +40,6 @@ Dùng trong `BookSolution` của `BookExample`:
 | Tên | Ý nghĩa |
 | :--- | :--- |
 | `\apmmarker{loại}` | dấu tròn ở lề câu hỏi, đặt đầu `BookQuestion`; `ps` là giải quyết vấn đề, `past` là đề thi cũ |
-| `\apmcite{nguồn}` | dòng ghi nguồn đề, sát mép phải |
 | `\begin{apmcrosstopic}[số]` | khối ôn tập liên chủ đề trên trang riêng, tự vào mục lục; mỗi câu một `\item` |
 | `\apmmark{điểm}` | điểm của câu trong `apmcrosstopic` |
 

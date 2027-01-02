@@ -42,8 +42,9 @@ Tùy chọn kỹ thuật của lớp đặt trước `\documentclass`, ví dụ 
 | Tên | Ý nghĩa |
 | :--- | :--- |
 | `\igminvestigation` | trang khám phá cuối chủ đề; cần có chủ đề trước đó |
-| `\igminvestigationstep{số}{tên bước}` | tiêu đề một bước |
 | `\begin{igminvquestions}[spaced]` | câu hỏi đánh số, mỗi câu một `\item`; lồng được hai cấp |
+
+Bước của trang khám phá viết bằng `\BookStep[title={tên bước}]{nội dung}`: đặt thẳng trong trang thì tên bước thành tiêu đề, số đếm lại từ 1 ở mỗi trang khám phá. Ở chỗ khác, hoặc khi bỏ trống `title`, nhãn "Bước 1" đứng ngay trong dòng.
 
 ## Lời ghi lề và hình
 
@@ -80,12 +81,9 @@ Tùy chọn kỹ thuật của lớp đặt trước `\documentclass`, ví dụ 
 
 | Tên | Ý nghĩa |
 | :--- | :--- |
-| `\igmidx[sort=, range=]{mục!mục con}` | ghi một mục; tiếng Việt phải có `sort=` viết không dấu; `range=begin` và `range=end` cho dải trang |
-| `\igmidxsee{mục}{đích}` | dòng "xem thêm" |
-| `\igmprintbookindex` | in trang chỉ mục |
 | `\igmtocback{tên}{trang}` | thêm dòng cuối sách vào mục lục; trang để trống là trang hiện tại |
 
-Không dùng `\index` chuẩn.
+`\BookIndex` ghi mục, `\BookPrintIndex` in trang chỉ mục ba cột. Không dùng `\index` chuẩn.
 
 ## Lỗi thường gặp
 
@@ -95,5 +93,4 @@ Không dùng `\index` chuẩn.
 | `no-target`, `anchor-lost` | mốc và lời ghi lề phải cùng trang, sau mốc phải có chữ |
 | `widths`, `too-wide` | khai `widths` đủ số cột, hoặc thu hẹp bảng |
 | `overflow` ở trang mở chủ đề | rút bớt chữ: các khối này không tự co |
-| `empty` ở chỉ mục | biên dịch bằng `latexmk` để chạy bước sắp chỉ mục |
 | `amssymb` xung đột | bỏ gói đó: `unicode-math` đã có các ký hiệu |

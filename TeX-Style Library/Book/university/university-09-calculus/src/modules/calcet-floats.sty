@@ -36,7 +36,9 @@
 \newcounter{calcetextab}
 \renewcommand\thecalcetextab{Ex-\arabic{calcetexnum}}
 \def\theHcalcetextab{extab.\the\calcet@blk.\arabic{calcetextab}}
-\NewDocumentEnvironment{calcettable}{O{} m +b}{\calcet@anytable{grid}{#1}{#2}{#3}}{}
+%% \calcet@tablestep numbers a table of the body text; the tsbook adapter lets the core do it
+\newcommand\calcet@tablestep{\refstepcounter{table}}
+\NewDocumentEnvironment{calcet@table}{O{} m +b}{\calcet@anytable{grid}{#1}{#2}{#3}}{}
 \NewDocumentEnvironment{calcetopentable}{O{} m +b}{\calcet@anytable{open}{#1}{#2}{#3}}{}
 \def\calcet@anytable#1#2#3#4{\par
   \ifcalcet@inxs\calcet@extabletrue\else\calcet@extablefalse\fi
@@ -50,7 +52,7 @@
     \expandafter\calcet@blkkeysex\calcet@tmpb{#2}%
     \refstepcounter{calcetextab}%
   \else
-    \calcet@blkkeys{right}{true}{auto}{#2}\refstepcounter{table}%
+    \calcet@blkkeys{right}{true}{auto}{#2}\calcet@tablestep
   \fi
   \calcet@settable{#1}{#3}{#4}%
   \ifcalcet@extable\expandafter\calcet@exfinish\else\expandafter\calcet@tablefinish\fi
@@ -69,7 +71,7 @@
   \let\@currentcounter\calcet@lab@counter
   \let\@currentlabelname\calcet@lab@name
   \let\cref@currentlabel\calcet@lab@cref}
-\AddToHook{env/calcettable/after}{\calcet@importlabel}
+\AddToHook{env/calcet@table/after}{\calcet@importlabel}
 \AddToHook{env/calcetopentable/after}{\calcet@importlabel}
 \newcommand\calcet@blkkeysex[3]{\expandafter\calcet@blkkeys@\expandafter{\calcet@tmp}{#1}{#2}{#3}}
 \newcommand\calcet@blkkeys@[4]{\calcet@blkkeys{#2}{#3}{#1}{#4}}

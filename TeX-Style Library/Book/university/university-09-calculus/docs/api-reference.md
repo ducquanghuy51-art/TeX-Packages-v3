@@ -31,24 +31,22 @@ Tùy chọn kỹ thuật của lớp đặt trước `\documentclass`, ví dụ 
 | `\calcetrunin{tiêu đề}` | tiêu đề nhỏ nằm ngay đầu đoạn |
 | `\calcetann{biểu thức}{lời}` | lời chú dưới một phần của công thức |
 | `\calcetexampledisplayend` | đặt sau công thức riêng dòng khi ví dụ kết thúc bằng công thức đó, để dấu kết nằm đúng chỗ |
-| `\begin{calcetbiography}` | khung tiểu sử hai cột |
-| `\calcetbiographyimage{tệp}` | chân dung, viết trước khung |
-| `\calcetbiographycredit{chữ}` | nguồn ảnh, viết trước khung |
-| `\calcetbioname{tên}` | tên nhân vật trong khung |
-| `\calcetbioyears{năm}` | năm sinh, năm mất trong khung |
+
+`BookBiography` là khung rộng hai cột, chân dung ở góc trái; không có `image` thì chữ chiếm cả khung. Khung mở đầu bằng `name`, nên dòng "Tiểu sử" không in; muốn có dòng chữ riêng thì đặt `title`.
 
 ## Bảng, đồ thị, ảnh lề
 
 | Tên | Ý nghĩa |
 | :--- | :--- |
-| `\begin{calcettable}[khóa]{cột}` | bảng có khung, tự đánh số; khóa `align` (`left`, `center`, `right`, `block`), `width`, `size`, `caption` |
-| `\begin{calcetopentable}[khóa]{cột}` | bảng chỉ có nét ngang, dùng `\toprule`, `\midrule`, `\bottomrule` |
+| `\begin{calcetopentable}[khóa]{cột}` | bảng chỉ có nét ngang, dùng `\toprule`, `\midrule`, `\bottomrule`; khóa `align` (`left`, `center`, `right`, `block`), `width`, `size`, `caption`, `first` (bề rộng cột đầu, trong khối bài) |
 | `\calcetvdots` | ba chấm dọc trong ô |
 | `\begin{calcetgraphpanel}[khóa]` | nền lưới có hai trục, vẽ tiếp bằng TikZ, đơn vị bp; khóa `width`, `height`, `step`, `ox`, `oy`, `frame` |
 | `\calcetsubfig{(a)}{hình}` | hình con có nhãn, đặt trong `BookFigure` |
 | `\calcetmarginphoto[lệch]{nguồn}{chú thích}` | ảnh ở lề |
 | `\calcetmarginphotoimage{tệp}` | tệp của ảnh lề kế tiếp; không khai thì in khung xám |
 | `\calcettechmastery[lệch]{chữ}` | hộp lề về công cụ tính |
+
+Bảng có khung viết bằng `BookTable`: gói tự kẻ mọi nét nên các hàng không có `\hline`. `BookTable` và `calcetopentable` chung một dãy số; trong khối bài, `calcetopentable` mang số của câu (`Ex-5`).
 
 Kiểu nét dùng trong `calcetgraphpanel`: `calcet curve`, `calcet area`, `calcet arrow`, `calcet dot`, `calcet open dot`, `calcet figtext`.
 

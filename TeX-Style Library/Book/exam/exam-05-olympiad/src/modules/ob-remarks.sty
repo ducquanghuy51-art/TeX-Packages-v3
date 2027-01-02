@@ -37,16 +37,18 @@
   \par\nobreak\vspace{3pt}\noindent\ignorespaces
 }{%
   \ifx\ob@s@ans\@empty\else
-    \par\nobreak\vspace{4pt}\noindent\hfill
-    {\sffamily\small\bfseries\color{ob@accent}\ob@answerlabel:}\enspace\ob@s@ans\par
+    \ob@simanswer{\ob@answerlabel}{\ob@s@ans}%
   \fi
   \end{ob@remarkbox}}
-% Tên công khai: định tuyến sang phần lời giải hoặc in tại chỗ.
+\newcommand\ob@simanswer[2]{% nhãn, đáp số ở góc dưới bên phải
+  \par\nobreak\vspace{4pt}\noindent\hfill
+  {\sffamily\small\bfseries\color{ob@accent}#1:}\enspace#2\par}
+% Định tuyến sang phần lời giải hoặc in tại chỗ. Mở rộng và bài tương tự viết bằng BookExtend, BookSimilar.
 \NewDocumentEnvironment{obremark}{!O{}}{\ob@env@begin{note}{remark}{#1}}{\ob@env@end}
-\NewDocumentEnvironment{obextension}{!O{}}{\ob@env@begin{note}{extension}{#1}}{\ob@env@end}
+\NewDocumentEnvironment{ob@extension}{!O{}}{\ob@env@begin{note}{extension}{#1}}{\ob@env@end}
 \NewDocumentEnvironment{obcommentary}{!O{}}{\ob@env@begin{note}{commentary}{#1}}{\ob@env@end}
 \NewDocumentEnvironment{obgeneralization}{!O{}}{\ob@env@begin{note}{generalization}{#1}}{\ob@env@end}
-\NewDocumentEnvironment{obsimilarprob}{!O{}}{\ob@env@begin{note}{similarprob}{#1}}{\ob@env@end}
+\NewDocumentEnvironment{ob@similarprob}{!O{}}{\ob@env@begin{note}{similarprob}{#1}}{\ob@env@end}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% 20. BỔ ĐỀ, KHẲNG ĐỊNH (obclaim), CHỨNG MINH KHẲNG ĐỊNH (obclaimproof)
@@ -105,28 +107,27 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% 22. MỐC ĐIỂM (SCORE) VÀ THANG ĐIỂM (obrubric)
-%%     \obscore{1.0}  : mốc +1.0đ nằm ở lề ngoài, ngay hàng đang gõ (dùng được
-%%                    trong align, tabular, đoạn văn...).  Tổng các mốc của một
-%%                    lời giải được TỰ KIỂM TRA với điểm của bài (cảnh báo trong
-%%                    log nếu lệch).
+%%     \ob@score{1.0} : mốc +1.0đ nằm ở lề ngoài, ngay hàng đang gõ (dùng được
+%%                    trong align, tabular, đoạn văn...).  Người viết dùng
+%%                    \BookScore; lõi so tổng các mốc với điểm của câu.
 %%     obrubric     : bảng thang điểm vắn tắt, mỗi dòng  \obrubricitem{điểm}{ý chấm}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % (amsmath chạy nội dung ô của align hai lần: một lần đo, một lần in; \ifmeasuring@
-%  chặn lần đo để mốc điểm không bị cộng đôi.)
+%  chặn lần đo để mốc điểm không bị vẽ đôi.)
 \newcommand\ob@ifdry[2]{%
   \ifmeasuring@ #1\else
     \ifx\@footnotetext\TX@trial@ftn #1\else #2\fi
   \fi}
-\NewDocumentCommand\obscore{m}{\ob@ifdry{}{\ob@score@real{#1}}}
-\newcommand\ob@score@real[1]{%
-  \ob@scoreadd{#1}%
+\NewDocumentCommand\ob@score{m}{\ob@scoretag{+#1}}
+\newrobustcmd\ob@scoretag[1]{\ob@ifdry{}{\ob@scoretag@real{#1}}}% số có dấu
+\newcommand\ob@scoretag@real[1]{%
   \ifob@opt@marks
     \ifvmode
       % Giữa hai khối: không sinh dòng trống, nhãn bám vào dòng ngay phía trên
-      \nointerlineskip\hbox to\z@{\raise\dp\strutbox\hbox{\ob@margintag{+#1\ob@scoreunit}}\hss}%
+      \nointerlineskip\hbox to\z@{\raise\dp\strutbox\hbox{\ob@margintag{#1\ob@scoreunit}}\hss}%
       \nointerlineskip
     \else
-      \ob@margintag{+#1\ob@scoreunit}%
+      \ob@margintag{#1\ob@scoreunit}%
     \fi
   \fi}
 \newtcolorbox{ob@markbox}{enhanced,colback=white,colframe=ob@rule,boxrule=0.4pt,%

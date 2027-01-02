@@ -360,39 +360,38 @@
     {\BookWithValue{number}{\pt@ts@mcq}{#1}}}
 
 %% --- gợi ý, đáp án, lời giải: nhãn in hoa của gói ---
+% Bước: nhãn đỏ in hoa, không số; bước không tên thì nhãn là "Bước 2". Bước đầu đứng cùng dòng với nhãn "Lời giải",
+% mà \pt@ts@start đánh dấu bằng một khoảng 1sp; bước cuối để ngỏ đoạn cho dấu hết chứng minh.
+\newcommand\pt@ts@start{\kern1sp\relax\ignorespaces}
+\newcommand\pt@ts@stepend{\@ifnextchar\end{}{\par}}
+\BookDeclareRenderer{step}{%
+  \ifhmode\ifdim\lastkern=1sp \unkern\else\par\fi\fi
+  {\pt@label{\pt@sizeboxbody}{\BookIfValueTF{title}{\BookValue{title}}{\BookName\ \BookValue{number}}}}\ #1%
+  \aftergroup\pt@ts@stepend}
 \newcommand\pt@ts@soltitle{\BookName\BookIfValueTF{title}{ (\BookValue{title})}{}}
 \newcommand\pt@ts@run[2]{\par\noindent{\pt@fontsans\bfseries\color{#1}#2:}\ \ignorespaces}
 \BookDeclareRenderer{hint}{\pt@ts@run{ptVermilionText}{\BookTitleOrName}\itshape}{\par}
 \BookDeclareRenderer{answer}{\par\nobreak\pt@ts@run{ptNavy}{\BookName}#1\par}
 \BookDeclareRenderer{solution}{%
-  \BookCase{owner}{{question}{\pt@ts@run{ptNavy}{\pt@ts@soltitle}#1\par}}
-    {\par\begingroup\clubpenalty\@M\noindent{\pt@label[ptNavy]{\pt@sizeboxbody}{\pt@ts@soltitle}}\\*[4.5pt]\ignorespaces#1\par\endgroup}}
+  \BookCase{owner}{{question}{\pt@ts@run{ptNavy}{\pt@ts@soltitle}\pt@ts@start#1\par}}
+    {\par\begingroup\clubpenalty\@M\noindent{\pt@label[ptNavy]{\pt@sizeboxbody}{\pt@ts@soltitle}}\\*[4.5pt]\pt@ts@start#1\par\endgroup}}
 \newcommand\pt@ts@back[1]{{\pt@ts@full\protected@edef\pt@ts@name{\BookTitleOrName}\parskip\z@
   \expandafter\pt@ts@bigtitle\expandafter{\pt@ts@name}\vskip4.5pt
   \columnsep0.03\ptfullw\begin{multicols}{2}\pt@setsize{\pt@base}{\pt@leadbody}\pt@fontserif\color{ptInk}\emergencystretch1em\relax#1\end{multicols}\clearpage}}
 \BookDeclareRenderer{solutions}{%
   \pt@ts@back{\BookMapSolutions{%
     \ifblank{##1}{}{\pt@answerhead{##1}}%
-    \par\addvspace{4.5pt}\noindent{\pt@fontsans\bfseries##2.}\ \ifblank{##3}{}{\textit{(##3)}\ }\ignorespaces##4\par}}}
+    \par\addvspace{4.5pt}\noindent{\pt@fontsans\bfseries##2.}\ \ifblank{##3}{}{\textit{(##3)}\ }\pt@ts@start##4\par}}}
 \BookDeclareRenderer{answers}{%
   \pt@ts@back{\BookMapAnswers{%
     \ifblank{##1}{}{\pt@answerhead{##1}}%
     \par\noindent\hangindent24pt\hb@xt@24pt{\pt@fontsans\bfseries##2\hss}##3\par}}}
 
 %% --- thành phần riêng của gói đặt giữa văn bản ---
-\BookDeclareText{vi}{ptp-table}{Bảng}\BookDeclareText{en}{ptp-table}{Table}
 \BookDeclareText{vi}{ptp-keyterms}{Thuật ngữ}\BookDeclareText{en}{ptp-keyterms}{Key Terms}
 \BookDeclareText{vi}{ptp-note}{Ghi chú:}\BookDeclareText{en}{ptp-note}{Note:}
-\newcommand\pt@text@table{\BookText{ptp-table}}
 \newcommand\pt@text@keyterms{\BookText{ptp-keyterms}}
 \renewcommand\pt@zebranotelabel{\BookText{ptp-note}}
-\let\pt@ts@frontier\ptfrontierssidebar
-\renewcommand\ptfrontierssidebar[5]{%
-  \pt@ts@ifmargin
-    {\sbox\pt@ts@box{\begin{minipage}[t]{\marginparwidth}\kern\z@\tcbset{before skip=0pt,after skip=0pt}%
-       \pt@ts@frontier{#1}{#2}{#3}{#4}{#5}\end{minipage}}%
-     \pt@ts@marginpar{\usebox\pt@ts@box}}
-    {\pt@ts@frontier{#1}{#2}{#3}{#4}{#5}}}
 % Hàng tóm tắt và khối thuật ngữ rộng trọn khổ chữ: trong BookSummary thì khép hai cột, ở trang thường thì lấn sang cột lề.
 \newif\ifpt@ts@insummary \newif\ifpt@ts@rows
 \renewcommand\pt@beforewide{%
@@ -403,6 +402,271 @@
 \renewcommand\pt@wideline[1]{\ifdim\textwidth<\ptfullw
   \sbox\pt@ts@box{#1}\ifdim\dimexpr\ht\pt@ts@box+\dp\pt@ts@box\relax>20pt \pt@ts@room\fi
   \pt@ts@wide{\usebox\pt@ts@box}\else\noindent#1\par\fi}
+
+%% --- tiểu sử: khung nhà nghiên cứu của gói, ở cột lề; image chưa có tệp thì để khối xám ---
+\newcommand\pt@ts@biotext{%
+  \BookIfValueTF{name}{{\BookWithValue{name}{\pt@sidebarname}\par}}{}%
+  \BookIfValueTF{years}{\vspace{4.5pt}{\pt@setsize{\pt@sizecaption}{\pt@leadcaption}\pt@fontsans\color{ptInkMuted}\BookValue{years}\par}}{}%
+  \BookIfValueTF{role}{\BookIfValueTF{years}{}{\vspace{4.5pt}}\pt@frontierrole{\BookValue{role}}}{}}
+\newcommand\pt@ts@bioimage{%
+  \BookWithValue{image}{\pt@portrait}%
+  \BookIfValueTF{credit}{\par\vspace{2pt}{\raggedright\pt@setsize{\pt@sizecopyright}{\pt@leadcopyright}\pt@fontsans\color{ptInkMuted}\BookValue{credit}\par}}{}}
+\BookDeclareRenderer{biography}
+  {\pt@ts@ifmargin
+     {\def\pt@ts@end{\end{minipage}\end{lrbox}\pt@ts@marginpar{\usebox\pt@ts@box}}%
+      \begin{lrbox}{\pt@ts@box}\begin{minipage}[t]{\marginparwidth}\kern\z@\tcbset{before skip=0pt,after skip=0pt}}%
+     {\def\pt@ts@end{}}%
+   \par\noindent
+   \begin{pt@frontierframe}{\BookTitleOrName}\pt@ts@boxedtrue
+   \BookIfValueTF{image}{\pt@frontiertop{\pt@ts@bioimage}{\pt@ts@biotext}\pt@frontierrule}%
+     {\ifnum0\BookIfValueTF{name}{1}{}\BookIfValueTF{years}{1}{}\BookIfValueTF{role}{1}{}>\z@
+        {\raggedright\pt@ts@biotext}\pt@frontierrule\fi}%
+   \pt@frontierbody\ignorespaces}
+  {\end{pt@frontierframe}\pt@ts@end}
+
+%% --- bảng: hàng đầu nền xanh, hàng xen kẽ, không nét dọc, rộng trọn cột chính, ngắt trang và lặp lại hàng đầu ---
+\newcommand\pt@ts@tabtitle{%
+  {\pt@setsize{\pt@sizeboxtitle}{\pt@leadbox}\pt@fontsans\bfseries\raggedright
+   \BookIfValueTF{number}{\color{ptNavy}\pt@ts@numbered\BookIfValueTF{caption}{\hspace{6pt}}{}}{}%
+   \color{ptInk}\BookValue{caption}}}
+% Ô gộp cột: \multicolumn phải đứng đầu ô nên chữ bên trong mới nhận kiểu ô.
+\newcommand\pt@ts@multicell[5]{\multicolumn{#3}{#4}{#1{#5}}}
+\ExplSyntaxOn
+\seq_new:N \l__pt_lines_seq
+\seq_new:N \l__pt_rows_seq   % mỗi phần tử là một hàng, mỗi ô trong một cặp ngoặc
+\seq_new:N \l__pt_cells_seq
+\seq_new:N \l__pt_parts_seq
+\seq_new:N \l__pt_widths_seq
+\tl_new:N \l__pt_part_tl
+\tl_new:N \l__pt_head_tl
+\tl_new:N \l__pt_row_tl
+\tl_new:N \l__pt_types_tl    % l, c, r, X của từng cột
+\tl_new:N \l__pt_body_tl
+\bool_new:N \l__pt_first_bool
+\int_new:N \l__pt_cell_int
+\int_new:N \l__pt_columns_int
+\int_new:N \l__pt_flex_int
+\int_new:N \l__pt_num_int
+\int_new:N \l__pt_den_int
+\dim_new:N \l__pt_cell_dim
+\dim_new:N \l__pt_fixed_dim
+\dim_new:N \l__pt_limit_dim
+\dim_new:N \l__pt_pad_dim
+\dim_new:N \l__pt_flex_dim
+\box_new:N \l__pt_cell_box
+\regex_const:Nn \c__pt_begin_regex { \c{begin} }
+\regex_const:Nn \c__pt_end_regex { \c{end} }
+% Gói tự kẻ giữa các hàng, nên nét kẻ viết tay bị bỏ; sau dấu ngắt hàng thì bỏ cả dấu sao và khoảng cách thêm.
+\regex_const:Nn \c__pt_rule_regex { \A (?: \s | \c{par} | \c{hline} | \c{toprule} | \c{midrule} | \c{bottomrule} )+ }
+\regex_const:Nn \c__pt_skip_regex { \A \s* \*? \s* (?: \[ [^\]]* \] )? }
+\cs_generate_variant:Nn \regex_count:NnN { NV }
+% Tách #3 theo dấu #2 vào dãy #1; dấu nằm trong một môi trường lồng thì giữ nguyên.
+\cs_new_protected:Npn \__pt_split:Nnn #1#2#3
+  {
+    \seq_clear:N #1
+    \tl_clear:N \l__pt_part_tl
+    \seq_set_split:Nnn \l__pt_parts_seq {#2} {#3}
+    \seq_map_inline:Nn \l__pt_parts_seq
+      {
+        \tl_put_right:Nn \l__pt_part_tl {##1}
+        \regex_count:NVN \c__pt_begin_regex \l__pt_part_tl \l_tmpa_int
+        \regex_count:NVN \c__pt_end_regex \l__pt_part_tl \l_tmpb_int
+        \int_compare:nNnTF \l_tmpa_int > \l_tmpb_int
+          { \tl_put_right:Nn \l__pt_part_tl {#2} }
+          { \seq_put_right:NV #1 \l__pt_part_tl \tl_clear:N \l__pt_part_tl }
+      }
+  }
+\cs_new_protected:Npn \__pt_cells:Nn #1#2
+  {
+    \__pt_split:Nnn \l__pt_cells_seq { & } {#2}
+    \tl_clear:N #1
+    \seq_map_inline:Nn \l__pt_cells_seq { \tl_put_right:Nn #1 { {##1} } }
+  }
+\cs_generate_variant:Nn \__pt_cells:Nn { NV }
+\cs_new_protected:Npn \__pt_rows:n #1
+  {
+    \seq_clear:N \l__pt_rows_seq
+    \bool_set_true:N \l__pt_first_bool
+    \__pt_split:Nnn \l__pt_lines_seq { \\ } {#1}
+    \seq_map_inline:Nn \l__pt_lines_seq
+      {
+        \tl_set:Nn \l__pt_row_tl {##1}
+        \bool_if:NF \l__pt_first_bool { \regex_replace_once:NnN \c__pt_skip_regex { } \l__pt_row_tl }
+        \bool_set_false:N \l__pt_first_bool
+        \regex_replace_once:NnN \c__pt_rule_regex { } \l__pt_row_tl
+        \tl_if_blank:VF \l__pt_row_tl
+          {
+            \__pt_cells:NV \l__pt_row_tl \l__pt_row_tl
+            \seq_put_right:NV \l__pt_rows_seq \l__pt_row_tl
+          }
+      }
+  }
+% Loại cột; p, m, b coi như X, ký hiệu khác bỏ qua. Thiếu cột so với hàng dài nhất thì thêm cột l.
+\cs_new_protected:Npn \__pt_types:n #1
+  {
+    \tl_clear:N \l__pt_types_tl
+    \tl_map_inline:nn {#1}
+      {
+        \str_case:nn {##1}
+          {
+            { l } { \tl_put_right:Nn \l__pt_types_tl { l } }
+            { c } { \tl_put_right:Nn \l__pt_types_tl { c } }
+            { r } { \tl_put_right:Nn \l__pt_types_tl { r } }
+            { X } { \tl_put_right:Nn \l__pt_types_tl { X } }
+            { p } { \tl_put_right:Nn \l__pt_types_tl { X } }
+            { m } { \tl_put_right:Nn \l__pt_types_tl { X } }
+            { b } { \tl_put_right:Nn \l__pt_types_tl { X } }
+          }
+      }
+    \int_set:Nn \l__pt_columns_int { \tl_count:N \l__pt_types_tl }
+    \exp_args:NV \__pt_widen:n \l__pt_head_tl
+    \seq_map_inline:Nn \l__pt_rows_seq { \__pt_widen:n {##1} }
+  }
+\cs_new_protected:Npn \__pt_widen:n #1
+  {
+    \tl_if_in:nnF {#1} { \multicolumn }
+      {
+        \int_while_do:nNnn { \tl_count:n {#1} } > \l__pt_columns_int
+          { \int_incr:N \l__pt_columns_int \tl_put_right:Nn \l__pt_types_tl { l } }
+      }
+  }
+% Bề rộng viết trên một dòng của cột #1, kể cả lề ô.
+\cs_new_protected:Npn \__pt_measure:n #1
+  {
+    \dim_zero:N \l__pt_cell_dim
+    \exp_args:NnV \__pt_measure_cell:nnN {#1} \l__pt_head_tl \pt@headcell
+    \seq_map_inline:Nn \l__pt_rows_seq { \__pt_measure_cell:nnN {#1} {##1} \pt@datacell }
+    \dim_add:Nn \l__pt_cell_dim { 2 \tabcolsep + 1pt }
+  }
+\cs_new_protected:Npn \__pt_measure_cell:nnN #1#2#3
+  {
+    \tl_if_in:nnF {#2} { \multicolumn }
+      {
+        \hbox_set:Nn \l__pt_cell_box { \exp_args:Ne #3 { \tl_item:nn {#2} {#1} } }
+        \dim_set:Nn \l__pt_cell_dim { \dim_max:nn { \l__pt_cell_dim } { \box_wd:N \l__pt_cell_box } }
+      }
+  }
+% Cột l, c, r rộng theo chữ, cột X chia phần còn lại; không có cột X thì các cột chia đều chỗ thừa. Bảng l X giữ
+% tỉ lệ 32 : 68 của gói khi chữ cột đầu cho phép. Chữ dài quá thì cột l, c, r co lại và xuống dòng.
+\cs_new_protected:Npn \__pt_widths:
+  {
+    \seq_clear:N \l__pt_widths_seq
+    \int_zero:N \l__pt_flex_int
+    \dim_zero:N \l__pt_fixed_dim
+    \dim_zero:N \l__pt_pad_dim
+    \dim_zero:N \l__pt_flex_dim
+    \int_set:Nn \l__pt_num_int { 1 }
+    \int_set:Nn \l__pt_den_int { 1 }
+    \int_step_inline:nn { \l__pt_columns_int }
+      {
+        \str_if_eq:eeTF { \tl_item:Nn \l__pt_types_tl {##1} } { X }
+          { \int_incr:N \l__pt_flex_int \dim_zero:N \l__pt_cell_dim }
+          {
+            \__pt_measure:n {##1}
+            \bool_lazy_all:nT
+              {
+                { \int_compare_p:nNn \l__pt_columns_int = 2 }
+                { \int_compare_p:nNn {##1} = 1 }
+                { \str_if_eq_p:ee { \tl_item:Nn \l__pt_types_tl { 2 } } { X } }
+              }
+              { \dim_set:Nn \l__pt_cell_dim { \dim_max:nn { \l__pt_cell_dim } { 0.32 \pt@zebraw } } }
+            \dim_add:Nn \l__pt_fixed_dim { \l__pt_cell_dim }
+          }
+        \seq_put_right:Ne \l__pt_widths_seq { \dim_use:N \l__pt_cell_dim }
+      }
+    \dim_set:Nn \l__pt_limit_dim
+      { \pt@zebraw - \pt@zebraw * \l__pt_flex_int / \int_eval:n { 2 * \l__pt_columns_int } }
+    \dim_compare:nNnTF \l__pt_fixed_dim > \l__pt_limit_dim
+      {
+        \int_set:Nn \l__pt_num_int { \l__pt_limit_dim }
+        \int_set:Nn \l__pt_den_int { \l__pt_fixed_dim }
+        \dim_set_eq:NN \l__pt_fixed_dim \l__pt_limit_dim
+      }
+      {
+        \int_compare:nNnT \l__pt_flex_int = 0
+          { \dim_set:Nn \l__pt_pad_dim { ( \pt@zebraw - \l__pt_fixed_dim ) / \l__pt_columns_int } }
+      }
+    \int_compare:nNnF \l__pt_flex_int = 0
+      { \dim_set:Nn \l__pt_flex_dim { ( \pt@zebraw - \l__pt_fixed_dim ) / \l__pt_flex_int } }
+    \tl_clear:N \pt@zebracols
+    \seq_map_indexed_inline:Nn \l__pt_widths_seq
+      { \tl_put_right:Ne \pt@zebracols { \__pt_column:en { \tl_item:Nn \l__pt_types_tl {##1} } {##2} } }
+  }
+\cs_new:Npn \__pt_column:nn #1#2
+  {
+    >
+      {
+        \str_case:nnF {#1} { { c } { \exp_not:N \centering } { r } { \exp_not:N \raggedleft } }
+          { \exp_not:N \raggedright }
+        \exp_not:N \arraybackslash
+      }
+    p
+      {
+        \dim_eval:n
+          {
+            \str_if_eq:nnTF {#1} { X }
+              { \l__pt_flex_dim }
+              { #2 * \l__pt_num_int / \l__pt_den_int + \l__pt_pad_dim }
+            - 2 \tabcolsep
+          }
+      }
+  }
+\cs_generate_variant:Nn \__pt_column:nn { e }
+% Nối các ô của một hàng vào #1, mỗi ô bọc bằng #2.
+\cs_new_protected:Npn \__pt_line:NNn #1#2#3
+  {
+    \tl_clear:N #1
+    \int_zero:N \l__pt_cell_int
+    \tl_map_inline:nn {#3}
+      {
+        \int_compare:nNnT \l__pt_cell_int > 0 { \tl_put_right:Nn #1 { & } }
+        \int_incr:N \l__pt_cell_int
+        \tl_if_head_eq_meaning:nNTF {##1} \multicolumn
+          { \tl_put_right:Nn #1 { \pt@ts@multicell #2 ##1 } }
+          { \tl_put_right:Nn #1 { #2 {##1} } }
+      }
+    \tl_if_in:nnF {#3} { \multicolumn }
+      {
+        \int_while_do:nNnn \l__pt_cell_int < \l__pt_columns_int
+          { \tl_put_right:Nn #1 { & #2 { } } \int_incr:N \l__pt_cell_int }
+      }
+  }
+\cs_generate_variant:Nn \__pt_line:NNn { NNV }
+\newcommand \pt@ts@table [1]
+  {
+    \pt@zebrastart
+    \__pt_rows:n {#1}
+    \tl_clear:N \l__pt_head_tl
+    \BookIfValueTF {head} { \BookWithValue {head} { \__pt_cells:Nn \l__pt_head_tl } } { }
+    \BookWithValue {columns} { \__pt_types:n }
+    % Ô được dựng thử để đo, nên trả các bộ đếm về chỗ cũ.
+    \group_begin:
+      \cs_set:Npn \@elt ##1 { \global \value {##1} \the \value {##1} \scan_stop: }
+      \tl_gset:Ne \pt@ts@ckpt { \cl@@ckpt }
+    \group_end:
+    \__pt_widths:
+    \pt@ts@ckpt
+    \tl_clear:N \pt@zebraheadrow
+    \tl_if_empty:NF \l__pt_head_tl { \__pt_line:NNV \pt@zebraheadrow \pt@headcell \l__pt_head_tl }
+    \tl_clear:N \l__pt_body_tl
+    \seq_map_inline:Nn \l__pt_rows_seq
+      {
+        \__pt_line:NNn \l__pt_row_tl \pt@datacell {##1}
+        \tl_put_right:Nn \l__pt_body_tl { \pt@zebraput }
+        \tl_put_right:Ne \l__pt_body_tl { { \exp_not:V \l__pt_row_tl } }
+      }
+    \BookIfValueTF {note} { \BookWithValue {note} { \pt@ts@set \pt@zebranote } } { }
+    \pt@tabtitledfalse
+    \BookIfValueTF {number} { \pt@tabtitledtrue } { }
+    \BookIfValueTF {caption} { \pt@tabtitledtrue } { }
+    \ifpt@zebrarows \parskip \z@ \fi
+    \exp_args:NV \pt@zebraopen \l__pt_columns_int { \pt@ts@tabtitle }
+    \l__pt_body_tl
+    \pt@zebraclose
+  }
+\tl_new:N \pt@ts@ckpt
+\ExplSyntaxOff
+\BookDeclareRenderer{table}{\pt@ts@table{#1}}
 
 %% --- tóm tắt: trang nền kem của gói ---
 \BookDeclareRenderer{summary}

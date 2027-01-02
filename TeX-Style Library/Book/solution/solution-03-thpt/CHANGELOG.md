@@ -1,4 +1,13 @@
 ## [Unreleased]
+- Bốn lệnh riêng thành lệnh chung, nét vẽ giữ nguyên; tên cũ không còn nhận:
+
+  | Tên cũ | Viết mới |
+  | :--- | :--- |
+  | `\smstep{1}{tên}{nội dung}` | `\BookStep[title={tên}]{nội dung}`, số tự đếm |
+  | `\smscore{0.25}`, `\smscore{-0.25}` | `\BookScore{0,25}`, `\BookScore{-0,25}` |
+  | `\begin{smextend}{tên}` | `\begin{BookExtend}[title={tên}]`; `kind=challenge` in nhãn THỬ THÁCH |
+  | `\smsimilar{đề}{đáp số}` | `\begin{BookSimilar}[answer={đáp số}]` đề `\end{BookSimilar}`; đứng ngoài `BookExtend` thì không có số |
+
 - Bỏ `\smaxes`, `\smplot` và các style `sm axis`, `sm label`, `sm curve`: đồ thị dùng `TCFigure` với `\CalcDrawFunction{..., show=monotonicity}` của TeX-Compute, nhánh tăng xanh, nhánh giảm đỏ, theme `monochrome` vẽ nhánh giảm nét đứt. `\smhl`, `\smnote` giữ nguyên, đặt được trong `TCFigure`.
 - Bỏ `\smbbt`: bảng biến thiên dùng `\CalcDrawVariation` hoặc `\CalcDrawFunction` của TeX-Compute (`\usepackage[draw]{fastfunc}`), nét theo theme của gói.
 - Theme của gói khai thêm nét cho bảng biến thiên của TeX-Compute (`\CalcDrawVariation`, `\CalcDrawFunction`): khung, nền, dấu, mũi tên, cực trị.

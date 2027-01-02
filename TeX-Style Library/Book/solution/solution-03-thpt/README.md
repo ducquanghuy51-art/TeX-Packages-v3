@@ -10,7 +10,7 @@ Viết bằng lệnh chung `Book*`, đổi được sang gói khác bằng một
 \documentclass[style=solution-03-thpt]{tsbook}
 ```
 
-Thêm thành phần chỉ gói này có (trục mốc lời giải, xét từng ý đúng sai, barem, mẹo và máy tính, bẫy mất điểm, bảng biến thiên, phân tích đề) thẳng vào giữa văn bản, như trong bản mẫu.
+Thêm thành phần chỉ gói này có (xét từng ý đúng sai, hai cách giải, barem, mẹo và máy tính, bẫy mất điểm, phân tích đề) thẳng vào giữa văn bản, như trong bản mẫu.
 
 Biên dịch bằng LuaLaTeX, ít nhất hai lượt: `latexmk examples/showcase.tex`. PDF ra ở `build/`.
 

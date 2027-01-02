@@ -13,6 +13,8 @@
 
 \NewMarkClass { igm-investigation }   %% yes inside a section, no from the next chapter on
 
+\bool_new:N \g__igm_inv_open_bool     %% the same for the code of the section itself
+
 %% ================================================================ the opener
 \box_new:N \g__igm_inv_label_box
 \dim_new:N \g__igm_cap_dim
@@ -59,6 +61,8 @@
     %% R4: until a section starts, a recto head shows the name of the section
     \markright { \c_igm_string_inv_name_tl }
     \InsertMark { igm-investigation } { yes }
+    \bool_gset_true:N \g__igm_inv_open_bool
+    \cs_if_exist_use:N \BookOpenSteps      %% tsbook counts the steps of each section from 1
     \tl_gset:Nx \g__igm_chapter_label_tl { \int_use:N \c@igmtopic }
     \__igm_set_chapter_title:nn { \c_igm_string_inv_title_tl }
       { \igmdim { text/width } - \igmdim { chap/title-x } }
@@ -80,7 +84,8 @@
 
 %% R3: no margin rule anywhere in the section. Every chapter marks itself when it starts,
 %% which ends the section. A page asks the rule not to be drawn through its public page call.
-\AddToHook { cmd/igm@markchapter/before } { \InsertMark { igm-investigation } { no } }
+\AddToHook { cmd/igm@markchapter/before }
+  { \InsertMark { igm-investigation } { no } \bool_gset_false:N \g__igm_inv_open_bool }
 \cs_new_protected:Npn \__igm_inv_page:
   {
     \tl_set:Nx \l_tmpa_tl { \LastMark { igm-investigation } }
@@ -90,7 +95,7 @@
 \DeclareHookRule { shipout/background } { igm/investigation } { after } { igm/coverage-page }
 
 %% ================================================================ R1 step headings
-%% \igminvestigationstep{1/2.}{Try simple cases:} -- seen in the first topic's section only.
+%% \igm@invstep{1/2.}{Try simple cases:} -- seen in the first topic's section only.
 %% Not a section: nothing goes to the running head or to the contents.
 \box_new:N \l__igm_step_box
 \cs_new:Npn \__igm_step_after:
@@ -105,7 +110,7 @@
       { \skip_if_eq_p:nn { \tex_lastskip:D } { \__igm_sec_after: } }
       { \skip_vertical:n { - \tex_lastskip:D } }
   }
-\NewDocumentCommand \igminvestigationstep { m m }
+\NewDocumentCommand \igm@invstep { m m }
   {
     \par
     \bool_set_eq:NN \l__igm_first_heading_bool \g__igm_after_opener_bool

@@ -18,18 +18,8 @@ Gói có một bảng màu và một khổ sách, nên các tùy chọn chung `t
 
 | Tên | Ý nghĩa |
 | :--- | :--- |
-| `\ptstep{nhãn}{nội dung}` | một bước có nhãn đỏ in hoa; dùng trong `BookConcept` và lời giải |
 | `\ptcancelunit{đơn vị}` | gạch chéo đơn vị đã giản ước; dùng được trong công thức |
 | `\ptsigfig{số}` | tô hồng chữ số có nghĩa |
-
-## Bảng và cột lề
-
-| Tên | Ý nghĩa |
-| :--- | :--- |
-| `\begin{ptacademiczebratable}[tên][số]{cột 1}{cột 2}` | bảng hai cột 32% và 68%, hàng tô xen kẽ, ngắt trang được; có `tên` mà bỏ `số` thì tự đánh số, đặt `\label` ngay sau bảng |
-| `\ptzebrarow{ô 1}{ô 2}` | một hàng của bảng |
-| `\ptzebratablenote{chữ}` | ghi chú dưới bảng |
-| `\ptfrontierssidebar{chủ đề}{tên}{đơn vị}{ảnh}{nội dung}` | khung giới thiệu nhà nghiên cứu ở cột lề; ảnh ghi `none` thì để khối xám 3:4 |
 
 ## Tóm tắt và bài tập
 

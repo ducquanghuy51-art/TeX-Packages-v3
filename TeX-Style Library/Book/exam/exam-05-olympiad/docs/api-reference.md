@@ -17,7 +17,6 @@ Mẫu dùng đủ mọi tên dưới đây: [`examples/showcase.tex`](../example
 | :--- | :--- |
 | `\begin{obclaim}[tên]` | khẳng định, đánh số lại ở mỗi lời giải |
 | `\begin{obclaimproof}[tên]` | chứng minh khẳng định, kết thúc bằng hình thoi |
-| `\obscore{điểm}` | mốc điểm ở lề ngoài; tổng các mốc được so với `marks` của câu |
 | `\begin{obrubric}` | thang điểm, tự cộng tổng |
 | `\obrubricitem{điểm}{ý chấm}` | một dòng của thang điểm |
 
@@ -28,10 +27,8 @@ Mỗi môi trường nhận `[tên]` để thay nhãn mặc định.
 | Tên | Ý nghĩa |
 | :--- | :--- |
 | `\begin{obremark}` | nhận xét |
-| `\begin{obextension}` | mở rộng |
 | `\begin{obcommentary}` | bình luận |
 | `\begin{obgeneralization}` | bài toán tổng quát |
-| `\begin{obsimilarprob}[title=..., answer=...]` | bài toán tương tự, có đáp số ngắn |
 
 ## Hình cạnh đề
 
@@ -66,6 +63,6 @@ Gói tự ghi lại mọi `BookExam` và các `BookQuestion` bên trong. Số sa
 
 | Hiện tượng | Cách sửa |
 | :--- | :--- |
-| Cảnh báo tổng mốc điểm lệch | sửa các `\obscore` hoặc `marks` của câu cho khớp |
+| Cảnh báo tổng mốc điểm lệch | sửa các `\BookScore`, `\obrubricitem` hoặc `marks` của câu cho khớp |
 | Mốc điểm hay số trang hiện sai chỗ, hiện `?` | biên dịch thêm một lượt |
 | Câu không có trong bảng tra cứu | đặt `\obtopics` ngay trước câu; câu phải nằm trong `BookExam` |

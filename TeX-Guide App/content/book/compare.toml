@@ -2,6 +2,7 @@
 # Mỗi [[topic]] là một nhu cầu của người viết; commands là tên các lệnh riêng đáp ứng nhu cầu đó, của mọi kiểu sách.
 # Lệnh con không ghi ở đây thì đi theo lệnh đứng ngay trước nó trong content/book/styles/<kiểu>.tex.
 # Lệnh có ví dụ riêng mà chưa nằm trong nhu cầu nào là lỗi của guide.py check. Khóa book: lệnh chung (tên trong contract.toml) gần nghĩa nhất.
+# Khóa keep: đã xét mà không làm thành lệnh chung, kèm lý do (plan-024).
 
 [short]   # tên cột; kiểu chưa ghi thì dùng tên đầy đủ
 university-01-stewart = "Stewart"
@@ -37,6 +38,7 @@ commands = """ibtocgroup ollistoftheorems igmtocback"""
 id = "trang-phu"
 area = "Đầu và cuối sách"
 title = "Lời cảm ơn, người phản biện, nguồn tư liệu"
+keep = "Chỉ hai kiểu có cùng nghĩa: ibcredits và igccredits đều ghi nguồn tư liệu. Danh sách người phản biện và lời cảm ơn là việc khác."
 commands = """calcetreviewers igcacknowledgements ibbackmattertitle ibcredits"""
 
 [[topic]]
@@ -49,12 +51,14 @@ commands = """ibglnote olnotationtable"""
 id = "chi-muc"
 area = "Đầu và cuối sách"
 title = "Chỉ mục, bảng tra cứu"
-commands = """ibindexstyle mcsindexpage igmidx cnindextable cnprinttagindex"""
+book = ["index", "printindex"]
+commands = """cnindextable cnprinttagindex"""
 
 [[topic]]
 id = "tham-khao"
 area = "Đầu và cuối sách"
 title = "Tài liệu tham khảo, địa chỉ mạng"
+keep = "Chỉ một kiểu có danh mục tài liệu; lệnh cite và url của LaTeX đã đủ."
 commands = """olbib iburl mcsurl"""
 
 [[topic]]
@@ -96,6 +100,7 @@ commands = """ibhthree igcrunin calcetrunin"""
 id = "doan-danh-sach"
 area = "Bài học"
 title = "Đoạn rộng, danh sách, câu dẫn"
+keep = "Năm việc khác nhau; chỉ hai kiểu có đoạn rộng hết trang."
 commands = """calcetwidepar ibbullets igmleadin igmfullwidth mcsdotleader"""
 
 [[topic]]
@@ -109,7 +114,8 @@ commands = """stformula smformula cnformulacard cnformulacompare ibeq ibboxeq ib
 id = "kham-pha"
 area = "Bài học"
 title = "Khám phá, đặt vấn đề"
-commands = """stdiscovery apmexplore igminvestigation"""
+book = ["explore"]
+commands = """apmpills igminvestigation"""
 
 [[topic]]
 id = "khung-nhac"
@@ -128,19 +134,22 @@ commands = """igclivingmaths ibnos ibtok ibpanel"""
 id = "tieu-su"
 area = "Bài học"
 title = "Tiểu sử, lịch sử toán học"
-commands = """stbiobox ptfrontierssidebar calcetbiography igmhistorycard"""
+book = ["biography"]
+commands = """igmhistorycard"""
 
 [[topic]]
 id = "loi-ghi"
 area = "Bài học"
 title = "Lời ghi có mũi tên, lời chú dưới công thức"
+keep = "Bốn cơ chế khác nhau: trong hình, dưới công thức, trong bài và ở lề."
 commands = """smnote igmcalloutanchor igmcallout mcsnote calcetann"""
 
 [[topic]]
 id = "mo-rong"
 area = "Bài học"
 title = "Mở rộng, thử thách, phân hóa"
-commands = """cpchallenge smextend obextension obgeneralization igmcore"""
+book = ["extend"]
+commands = """smgeneral obgeneralization igmcore"""
 
 [[topic]]
 id = "goi-nho"
@@ -160,14 +169,15 @@ commands = """cnhandwritingspace cngraphsketchpad cngeopad cngeosplit"""
 id = "phuong-phap"
 area = "Lời giải"
 title = "Phương pháp, cách nghĩ"
+book = ["step"]
 commands = """ststrategy olmotivation oltechniqueatlas cpproblemsolving smstrategy"""
 
 [[topic]]
 id = "tung-buoc"
 area = "Lời giải"
 title = "Lời giải theo từng bước"
-book = ["solution"]
-commands = """stsolstep smstep ptstep vnthptargumentblock"""
+book = ["solution", "step"]
+commands = """vnthptargumentblock"""
 
 [[topic]]
 id = "bien-doi"
@@ -180,13 +190,15 @@ commands = """cpexstepcont apmsolrow"""
 id = "hai-cach"
 area = "Lời giải"
 title = "Hai cách giải, lời giải hai cột"
+keep = "Hai nghĩa: hai cách giải cạnh nhau, và bài làm cạnh lời giải thích. Mỗi nghĩa có ở hai kiểu."
 commands = """sttwocolsol smtwoways cpexmethodblock igcwecell"""
 
 [[topic]]
 id = "ket-luan"
 area = "Lời giải"
 title = "Dòng kết luận, kết quả"
-commands = """stconclusion stresult smconc vnthptconclusion"""
+keep = "Chỉ hai kiểu có dòng kết luận của bài; stresult là khung kết quả."
+commands = """stconclusion stresult vnthptconclusion"""
 
 [[topic]]
 id = "khang-dinh"
@@ -199,7 +211,7 @@ commands = """obclaim olclaim"""
 id = "dung-sai"
 area = "Lời giải"
 title = "Giải câu đúng sai theo từng ý"
-commands = """smtfsolution vnthpttfsol"""
+commands = """smtfsolution vnthpttfsol smconc"""
 
 [[topic]]
 id = "sai-lam"
@@ -228,12 +240,6 @@ book = ["note"]
 commands = """obremark obcommentary olpostmortem"""
 
 [[topic]]
-id = "bai-tuong-tu"
-area = "Lời giải"
-title = "Bài luyện tương tự"
-commands = """stpractice smsimilar obsimilarprob"""
-
-[[topic]]
 id = "thuc-te"
 area = "Lời giải"
 title = "Bài toán thực tế theo giai đoạn"
@@ -260,12 +266,6 @@ book = ["question"]
 commands = """sticon sticonlegend cptag apmmarker calcetexwriting mcsqbox"""
 
 [[topic]]
-id = "nguon-de"
-area = "Bài tập và đề thi"
-title = "Nguồn của câu hỏi"
-commands = """apmcite ibcredit igcexamsource"""
-
-[[topic]]
 id = "do-kho"
 area = "Bài tập và đề thi"
 title = "Độ khó, chuyên đề của câu"
@@ -290,7 +290,8 @@ commands = """calcetquickcheck calcetfocusonconcepts calcetmakingconnections apm
 id = "diem"
 area = "Bài tập và đề thi"
 title = "Điểm thành phần, mốc điểm"
-commands = """obscore vnthptscoring smscore apmmark"""
+book = ["score"]
+commands = """smtotalscore apmmark"""
 
 [[topic]]
 id = "barem"
@@ -302,6 +303,7 @@ commands = """obrubric smrubric"""
 id = "thong-ke-de"
 area = "Bài tập và đề thi"
 title = "Ma trận đề, thống kê, tra theo chuyên đề"
+keep = "Hai kiểu đếm số câu theo mức độ; hai lệnh kia là bảng tổng của nhiều đề và bảng tra chuyên đề."
 commands = """vnthptprintmatrix obprintexamstats obprinttopicindex smexamreport"""
 
 [[topic]]
@@ -334,12 +336,14 @@ commands = """cncheatsheet cncsbadge cncspriority cncsvisualpair"""
 id = "bang"
 area = "Bảng và hình"
 title = "Bảng số liệu, bảng định nghĩa"
-commands = """calcettable calcetopentable ibtable ibtablefloat ibtablepair ptacademiczebratable mcsdatatable mcsgridtable mcsaxistable igmdottedtable igcdefinitiontable"""
+book = ["table"]
+commands = """calcetopentable ibtable ibtablepair mcsdatatable mcsgridtable mcsaxistable igmdottedtable igcdefinitiontable"""
 
 [[topic]]
 id = "he-truc"
 area = "Bảng và hình"
 title = "Hệ trục, khung đồ thị"
+keep = "Vẽ hình là việc của gói tính toán. Nếu chuẩn hóa thì làm ở FuncCompute."
 commands = """stgraph igcgraph olplot calcetgraphpanel smhl"""
 
 [[topic]]
@@ -358,6 +362,7 @@ commands = """igcnumberline mcsnumberline"""
 id = "luoi-o"
 area = "Bảng và hình"
 title = "Lưới ô vuông, bàn cờ, bảng số"
+keep = "Bàn cờ, sàng số nguyên tố và lưới ô là ba hình khác nhau; vẽ hình là việc của gói tính toán."
 commands = """olgrid olgridmod mcscellgrid igcsieve"""
 
 [[topic]]
@@ -409,6 +414,7 @@ commands = """obsumcyc olsumcyc"""
 id = "ky-hieu-hinh"
 area = "Ký hiệu toán"
 title = "Góc, vectơ, phương tích"
+keep = "Ký hiệu toán của từng môn, kiểu sách không có gì để vẽ khác."
 commands = """obang apmrightangle ibvec olpow"""
 
 [[topic]]
@@ -421,12 +427,14 @@ commands = """obfloor igmnset"""
 id = "so"
 area = "Ký hiệu toán"
 title = "Phân số, số âm, chữ số, đơn vị"
+keep = "Gần như mỗi lệnh một việc."
 commands = """apmfrac igmbookfrac igmrecur igmminus mcsneg ptcancelunit ptsigfig"""
 
 [[topic]]
 id = "phep-tinh"
 area = "Ký hiệu toán"
 title = "Hệ phương trình, minh họa phép tính"
+keep = "Mỗi lệnh một việc."
 commands = """vnthptheva apmarrows igmfactorladder igmeqrow igcbodmasline"""
 
 [[topic]]
@@ -439,6 +447,7 @@ commands = """vnthptgraphic vnthptmathtext vnthptdecorative"""
 id = "trinh-bay"
 area = "Thiết lập"
 title = "Đổi cách trình bày, số đo của gói"
+keep = "Số đo và thiết lập nội bộ của từng gói."
 commands = """vnthptsetup cnsetup mcsu mcssetmetric igmdim calcetexampledisplayend"""
 
 [[topic]]

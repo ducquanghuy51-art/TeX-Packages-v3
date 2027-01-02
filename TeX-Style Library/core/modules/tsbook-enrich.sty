@@ -64,15 +64,27 @@
       }
   }
 
-% --- bước: đếm lại khi mở mỗi khối dưới đây; khung riêng của gói gọi \BookOpenSteps ---
-\newcounter { tsbook@step }
+% --- bước: mỗi khối dưới đây mở một cấp đếm mới từ 1, đóng khối thì cấp ngoài đếm tiếp ---
+\int_new:N \l__tsbook_step_level_int
+\newcounter { tsbook@step0 }
 \clist_const:Nn \c__tsbook_steps_clist
-  { chapter , section , subsection , concept , theorem , example , question , solution , proof , hint , note , similar , extend , explore }
-\NewDocumentCommand \BookOpenSteps { } { \setcounter { tsbook@step } { 0 } }
+  { concept , theorem , example , question , solution , proof , hint , note , similar , extend , explore , biography }
+\cs_new:Npn \__tsbook_step_name: { tsbook@step \int_use:N \l__tsbook_step_level_int }
+\cs_new_protected:Npn \__tsbook_reset_steps: { \setcounter { \__tsbook_step_name: } { 0 } }
+% Khung riêng của gói chứa \BookStep gọi lệnh này sau khi mở nhóm của mình.
+\NewDocumentCommand \BookOpenSteps { }
+  {
+    \int_incr:N \l__tsbook_step_level_int
+    \cs_if_exist:cF { c@ \__tsbook_step_name: } { \exp_args:Ne \newcounter { \__tsbook_step_name: } }
+    \__tsbook_reset_steps:
+  }
+\clist_map_inline:nn { chapter , section , subsection }
+  { \cs_new_protected:cpn { __tsbook_steps_#1: } { \__tsbook_reset_steps: } }
+\clist_map_inline:Nn \c__tsbook_steps_clist { \cs_new_protected:cpn { __tsbook_steps_#1: } { \BookOpenSteps } }
 \cs_new_protected:Npn \__tsbook_enter_step:
   {
-    \stepcounter { tsbook@step }
-    \tl_set:Ne \l__tsbook_value_number_tl { \arabic { tsbook@step } }
+    \stepcounter { \__tsbook_step_name: }
+    \tl_set:Ne \l__tsbook_value_number_tl { \arabic { \__tsbook_step_name: } }
     % Lời giải có thể bị giấu, nên bước trong lời giải không vào chữ ký.
     \bool_if:NT \l__tsbook_in_solution_bool { \bool_set_false:N \l__tsbook_sign_bool }
   }
@@ -158,14 +170,21 @@
 % \BookTabular{<trước các cột>}{<sau các cột>}{<các hàng, nét kẻ>}: có cột X thì rộng hết dòng.
 \NewDocumentCommand \BookTabular { +m +m +m }
   {
+    \group_begin:
+    \__tsbook_table_strut:
     \tl_if_in:NnTF \l__tsbook_value_columns_tl { X }
       {
-        \group_begin:
         \cs_set:Npn \tabularxcolumn ##1 { > { \raggedright \arraybackslash } p {##1} }
         \__tsbook_tabular:nnn { \begin {tabularx} { \linewidth } } {#1} {#2} #3 \end {tabularx}
-        \group_end:
       }
       { \__tsbook_tabular:nnn { \begin {tabular} } {#1} {#2} #3 \end {tabular} }
+    \group_end:
+  }
+% Gói tự đặt giãn dòng mà không qua \fontsize thì \strutbox bằng không, các hàng sẽ đè nhau.
+\cs_new_protected:Npn \__tsbook_table_strut:
+  {
+    \dim_compare:nNnT { \box_ht:N \strutbox + \box_dp:N \strutbox } < { .5 \baselineskip }
+      { \hbox_set:Nn \strutbox { \vrule height .7\baselineskip depth .3\baselineskip width 0pt } }
   }
 \cs_new_protected:Npn \__tsbook_tabular:nnn #1#2#3
   { \use:e { \exp_not:n {#1} { \exp_not:n {#2} \exp_not:V \l__tsbook_value_columns_tl \exp_not:n {#3} } } }

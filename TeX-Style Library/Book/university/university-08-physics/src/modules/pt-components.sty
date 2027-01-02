@@ -174,7 +174,7 @@
 \newdimen\pt@pc@inner
 \newcommand{\pt@strategytitle}[2]{{\bfseries Problem-Solving Strategy #1}\hspace{6pt}{\mdseries #2}}
 \newif\ifpt@twocol
-\newcommand{\ptstep}[2]{{\pt@label{\pt@sizeboxbody}{#1}}\ #2\par}
+\newcommand{\pt@step}[2]{{\pt@label{\pt@sizeboxbody}{#1}}\ #2\par}
 \NewDocumentCommand{\pt@strategybox}{O{1} m m +m +m +m +m}{%
   \par\vspace{\ptcalloutgap}%
   \pt@number{ptstrategynum}{#2}\let\pt@stnum\pt@num
@@ -198,8 +198,8 @@
     \setlength{\ptstrategyw}{\ptfullw}%
     % inner width of the frame: width minus rules, boxsep and the 10pt side padding
     \pt@pc@inner=\dimexpr\ptfullw-\pt@padx-\pt@padx-\pt@strokebox-\pt@strokebox-2mm\relax
-    \pt@galley\pt@colA{0.485\pt@pc@inner}{\pt@setsize{\pt@sizeboxbody}{\pt@leadbox}\pt@fontserif\ptstep{IDENTIFY}{#4}\ptstep{SET UP}{#5}}%
-    \pt@galley\pt@colB{0.485\pt@pc@inner}{\pt@setsize{\pt@sizeboxbody}{\pt@leadbox}\pt@fontserif\ptstep{EXECUTE}{#6}\ptstep{EVALUATE}{#7}}%
+    \pt@galley\pt@colA{0.485\pt@pc@inner}{\pt@setsize{\pt@sizeboxbody}{\pt@leadbox}\pt@fontserif\pt@step{IDENTIFY}{#4}\pt@step{SET UP}{#5}}%
+    \pt@galley\pt@colB{0.485\pt@pc@inner}{\pt@setsize{\pt@sizeboxbody}{\pt@leadbox}\pt@fontserif\pt@step{EXECUTE}{#6}\pt@step{EVALUATE}{#7}}%
     \setbox\pt@colC=\box\voidb@x
     \pt@overhead=68pt % title bar (20pt) + frame padding + callout gap
     \def\pt@pc@emitstrategy{%
@@ -213,7 +213,7 @@
     \ifdim\linewidth<\ptmainw \setlength{\ptstrategyw}{\linewidth}\fi
     \begin{pt@strategyframe}{\pt@strategytitle{\pt@stnum}{#3}}
       \pt@setsize{\pt@sizeboxbody}{\pt@leadbox}\pt@fontserif
-      \ptstep{IDENTIFY}{#4}\ptstep{SET UP}{#5}\ptstep{EXECUTE}{#6}\ptstep{EVALUATE}{#7}
+      \pt@step{IDENTIFY}{#4}\pt@step{SET UP}{#5}\pt@step{EXECUTE}{#6}\pt@step{EVALUATE}{#7}
     \end{pt@strategyframe}
   \fi
   \par\vspace{\ptcalloutgap}%
@@ -278,9 +278,9 @@
   % nhãn SOLUTION nằm cùng đoạn với bước đầu: \\* và \clubpenalty cấm tách cột ngay sau nhãn
   \clubpenalty=10000\relax
   {\pt@label[ptNavy]{\pt@sizeboxbody}{Solution}}\\*[4.5pt]%
-  \ptstep{IDENTIFY AND SET UP:}{#2}%
-  \ptstep{EXECUTE:}{#3}%
-  \ptstep{EVALUATE:}{#4}%
+  \pt@step{IDENTIFY AND SET UP:}{#2}%
+  \pt@step{EXECUTE:}{#3}%
+  \pt@step{EVALUATE:}{#4}%
 }
 % Two flowing columns for the example (ADR-020). multicols could fill a page so
 % exactly that nothing was left for the next one: the closing rule then stood
@@ -460,12 +460,14 @@
 %      / #F5FAFC (even) with 0.6pt #8FBED1 separators; closing 1.0pt #1B5E80
 %      rule; columns 32% | 68%; optional note 8.2pt with a bold "Note:".
 %      Usage:
-%        \begin{ptacademiczebratable}[Table name][number]{Header A}{Header B}
-%          \ptzebrarow{a}{b} \ptzebrarow{c}{d}
-%          \ptzebratablenote{text of the note}
-%        \end{ptacademiczebratable}
+%        \begin{pt@academiczebratable}[Table name][number]{Header A}{Header B}
+%          \pt@zebrarow{a}{b} \pt@zebrarow{c}{d}
+%          \pt@zebratablenote{text of the note}
+%        \end{pt@academiczebratable}
 %      Both optional arguments may be left out. A name without a number gets an
 %      automatic number; \label works inside or right after the table.
+%      BookTable (pt-tsbook.sty) draws any number of columns with the same pieces:
+%      \pt@zebrastart, \pt@zebraopen, \pt@zebraput, \pt@zebraclose.
 % =============================================================================
 \newcounter{ptzebra}
 \newdimen\pt@zebraw % rộng cột chính; chỗ hẹp hơn thì theo dòng
@@ -481,34 +483,88 @@
   \rule[-\pt@headstrutd]{0pt}{\dimexpr\pt@headstruth+\pt@headstrutd\relax}%
   \pt@setsize{\pt@sizetablehead}{\pt@leadnote}\pt@fontsans\bfseries\color{white}#1%
 }
-\newcommand{\pt@zebrahead}[2]{%
-  \rowcolor{ptSlateBlue}\pt@headcell{#1} & \pt@headcell{#2} \tabularnewline
-}
 \newcommand{\pt@datacell}[1]{%
   \rule{0pt}{\pt@cellstruth}%
   \pt@setsize{\pt@sizecaption}{\pt@leadcaption}\pt@fontsans\color{ptInk}#1%
   % bottom padding goes on the LAST line of the cell
   \ifhmode\unskip\fi\rule[-\pt@cellstrutd]{0pt}{\pt@cellstrutd}%
 }
-\newcommand{\pt@zebracells}[2]{%
-  \ifodd\value{ptzebra}\rowcolor{ptIceCyan}\else\rowcolor{ptZebraEven}\fi
-  \pt@datacell{#1} & \pt@datacell{#2} \tabularnewline
-}
+\newcommand{\pt@zebracolor}{\ifodd\value{ptzebra}\rowcolor{ptIceCyan}\else\rowcolor{ptZebraEven}\fi}
+% \pt@zebracols: column preamble; \pt@zebraheadrow: cells of the header row, empty = no header row.
+\newcommand{\pt@zebratabular}[1]{\expandafter\pt@zebratabular@\expandafter{\pt@zebracols}{#1}}
+\newcommand{\pt@zebratabular@}[2]{\noindent\begin{tabular}{#1}#2\end{tabular}\par}
+\newcommand{\pt@zebralongtable}{\expandafter\pt@zebralongtable@\expandafter{\pt@zebracols}}
+\newcommand{\pt@zebralongtable@}[1]{\begin{longtable}{#1}}
+\newcommand{\pt@zebraheadline}{\rowcolor{ptSlateBlue}\pt@zebraheadrow\tabularnewline}
 % Mode 1 (normal one-column flow): longtable, breakable, header row repeated.
-\newcommand{\pt@zebrarowLT}[2]{%
-  \noalign{\penalty0 \stepcounter{ptzebra}{\color{ptBoxBorder}\hrule height \pt@strokefine width \pt@zebraw}}%
-  \pt@zebracells{#1}{#2}%
+% \pt@zebrafirst: penalty above the first data row
+\newcommand{\pt@zebraputLT}[1]{%
+  \noalign{\penalty\ifnum\value{ptzebra}=0 \pt@zebrafirst\else0\fi\relax
+    \stepcounter{ptzebra}{\color{ptBoxBorder}\hrule height \pt@strokefine width \pt@zebraw}}%
+  \pt@zebracolor#1\tabularnewline
 }
 % Mode 2 (inside a paracol column, a box or multicols, where longtable cannot run):
 % every row is its own one-row table, so the page may break between rows.
 % The header row is NOT repeated in this mode.
-\newcommand{\pt@zebrarowBox}[2]{%
+\newcommand{\pt@zebraputBox}[1]{%
   \stepcounter{ptzebra}%
   \noindent{\color{ptBoxBorder}\rule{\pt@zebraw}{\pt@strokefine}}\par
-  \noindent\begin{tabular}{Z{0.32}Z{0.68}}\pt@zebracells{#1}{#2}\end{tabular}\par
+  \pt@zebratabular{\pt@zebracolor#1\tabularnewline}%
 }
-\newcommand{\ptzebrarow}[2]{\pt@zebrarowLT{#1}{#2}}
-\newcommand{\ptzebratablenote}[1]{\noalign{\gdef\pt@zebranote{#1}}}
+% \pt@zebraput{cells}: one data row, the cells already wrapped in \pt@datacell
+\newcommand{\pt@zebraput}{\ifpt@zebrarows\expandafter\pt@zebraputBox\else\expandafter\pt@zebraputLT\fi}
+\newcommand{\pt@zebrarow}[2]{\pt@zebraput{\pt@datacell{#1} & \pt@datacell{#2}}}
+\newcommand{\pt@zebratablenote}[1]{%
+  \ifpt@zebrarows\expandafter\@firstofone\else\expandafter\noalign\fi{\gdef\pt@zebranote{#1}}}
+% space above, width and mode
+\newcommand{\pt@zebrastart}{%
+  \par\vspace{\ptcalloutgap}\setcounter{ptzebra}{0}\gdef\pt@zebranote{}%
+  \pt@zebraw=\ptmainw \ifdim\linewidth<\dimexpr\ptmainw-1pt\relax \pt@zebraw=\linewidth\fi
+  \setlength{\tabcolsep}{\pt@padcellx}\renewcommand{\arraystretch}{1}%
+  \pt@zebrarowsfalse
+  \ifinner\pt@zebrarowstrue\fi
+  \ifpt@incolumns\pt@zebrarowstrue\fi
+  \ifnum\col@number>\@ne\pt@zebrarowstrue\fi
+}
+% \pt@zebraopen{number of columns}{title, used when \ifpt@tabtitled}
+\newcommand{\pt@zebraopen}[2]{%
+  \ifpt@zebrarows
+    \ifpt@tabtitled
+      \noindent#2\par\nobreak\vspace{4.5pt}\nobreak
+    \fi
+    \offinterlineskip
+    \ifx\pt@zebraheadrow\@empty\else\pt@zebratabular{\pt@zebraheadline}\nobreak\fi
+  \else
+    \setlength{\LTpre}{0pt}\setlength{\LTpost}{0pt}\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}%
+    % without a header row nothing else ties the title to the first data row
+    \def\pt@zebrafirst{0}%
+    \ifpt@tabtitled\ifx\pt@zebraheadrow\@empty\def\pt@zebrafirst{10000}\fi\fi
+    \pt@zebralongtable
+    \ifpt@tabtitled
+      % first page: title + header row, so the title never stays alone at a page foot
+      \multicolumn{#1}{@{}p{\pt@zebraw}@{}}{#2\rule[-6pt]{0pt}{0pt}}\tabularnewline*
+      \ifx\pt@zebraheadrow\@empty\else
+        \pt@zebraheadline
+        \endfirsthead
+      \fi
+    \fi
+    \ifx\pt@zebraheadrow\@empty\else
+      \pt@zebraheadline
+      \endhead
+    \fi
+  \fi
+}
+\newcommand{\pt@zebraclose}{%
+  \ifpt@zebrarows
+    \noindent{\color{ptSlateBlue}\rule{\pt@zebraw}{\pt@strokeclose}}\par
+  \else
+      \noalign{{\color{ptSlateBlue}\hrule height \pt@strokeclose width \pt@zebraw}}%
+    \end{longtable}%
+  \fi
+  \par
+  \ifx\pt@zebranote\empty\else\nobreak\vskip4.5pt\noindent\begin{minipage}{\pt@zebraw}\pt@setsize{\pt@sizenote}{\pt@leadnote}\pt@fontsans\color{ptInk}\pt@printnote\pt@zebranote\end{minipage}\par\fi
+  \vspace{\ptcalloutgap}%
+}
 % print the note with one bold label, also when the caller typed "Note:" already
 \ExplSyntaxOn
 \tl_new:N \l__pt_note_tl
@@ -520,7 +576,7 @@
   }
 \cs_generate_variant:Nn \tl_set:Nn { NV }
 \ExplSyntaxOff
-% \label right after \end{ptacademiczebratable}: carry the label data out of the group
+% \label right after \end{pt@academiczebratable}: carry the label data out of the group
 \newcommand{\pt@keeplabel}{%
   \global\let\pt@savedlabel\@currentlabel
   \ifdefined\cref@currentlabel \global\let\pt@savedcref\cref@currentlabel \fi
@@ -531,50 +587,19 @@
   \ifdefined\cref@currentlabel \let\cref@currentlabel\pt@savedcref \fi
   \ifdefined\@currentcounter \let\@currentcounter\pt@savedcounter \fi
 }
-\NewDocumentEnvironment{ptacademiczebratable}{o o m m}{%
-  \par\vspace{\ptcalloutgap}\setcounter{ptzebra}{0}\gdef\pt@zebranote{}%
-  \pt@zebraw=\ptmainw \ifdim\linewidth<\dimexpr\ptmainw-1pt\relax \pt@zebraw=\linewidth\fi
+\NewDocumentEnvironment{pt@academiczebratable}{o o m m}{%
+  \pt@zebrastart
   \pt@tabtitledfalse
   \IfValueT{#1}{\pt@tabtitledtrue}%
   \ifpt@tabtitled
     \IfValueTF{#2}{\pt@number{pttablenum}{#2}}{\pt@number{pttablenum}{}}\let\pt@tabnum\pt@num
   \fi
   \newcolumntype{Z}[1]{>{\raggedright\arraybackslash}p{\dimexpr##1\pt@zebraw-2\tabcolsep\relax}}%
-  \setlength{\tabcolsep}{\pt@padcellx}\renewcommand{\arraystretch}{1}%
-  \pt@zebrarowsfalse
-  \ifinner\pt@zebrarowstrue\fi
-  \ifpt@incolumns\pt@zebrarowstrue\fi
-  \ifnum\col@number>\@ne\pt@zebrarowstrue\fi
-  \ifpt@zebrarows
-    \renewcommand{\ptzebrarow}[2]{\pt@zebrarowBox{##1}{##2}}%
-    \renewcommand{\ptzebratablenote}[1]{\gdef\pt@zebranote{##1}}%
-    \ifpt@tabtitled
-      \noindent\pt@tabtitle{#1}\par\nobreak\vspace{4.5pt}\nobreak
-    \fi
-    \offinterlineskip
-    \noindent\begin{tabular}{Z{0.32}Z{0.68}}\pt@zebrahead{#3}{#4}\end{tabular}\par\nobreak
-  \else
-    \setlength{\LTpre}{0pt}\setlength{\LTpost}{0pt}\setlength{\LTleft}{0pt}\setlength{\LTright}{\fill}%
-    \begin{longtable}{Z{0.32}Z{0.68}}%
-    \ifpt@tabtitled
-      % first page: title + header row, so the title never stays alone at a page foot
-      \multicolumn{2}{@{}p{\pt@zebraw}@{}}{\pt@tabtitle{#1}\rule[-6pt]{0pt}{0pt}}\tabularnewline*
-      \pt@zebrahead{#3}{#4}%
-      \endfirsthead
-    \fi
-      \pt@zebrahead{#3}{#4}%
-    \endhead
-  \fi
+  \def\pt@zebracols{Z{0.32}Z{0.68}}%
+  \def\pt@zebraheadrow{\pt@headcell{#3} & \pt@headcell{#4}}%
+  \pt@zebraopen{2}{\pt@tabtitle{#1}}%
 }{%
-  \ifpt@zebrarows
-    \noindent{\color{ptSlateBlue}\rule{\pt@zebraw}{\pt@strokeclose}}\par
-  \else
-      \noalign{{\color{ptSlateBlue}\hrule height \pt@strokeclose width \pt@zebraw}}%
-    \end{longtable}%
-  \fi
-  \par
-  \ifx\pt@zebranote\empty\else\nobreak\vskip4.5pt\noindent\begin{minipage}{\pt@zebraw}\pt@setsize{\pt@sizenote}{\pt@leadnote}\pt@fontsans\color{ptInk}\pt@printnote\pt@zebranote\end{minipage}\par\fi
-  \vspace{\ptcalloutgap}%
+  \pt@zebraclose
   \ifpt@tabtitled
     \pt@keeplabel
     \aftergroup\pt@restorelabel
@@ -586,7 +611,7 @@
 %      #EEF3F6, frame 0.75pt #0F3D5E, navy title bar (uppercase 9.5pt bold),
 %      portrait 42% of width at 3:4, name (10.5pt bold) + affiliation (8.5pt
 %      italic), 0.5pt divider, body in 8.6pt sans below, padding 10pt.
-%      Usage: \ptfrontierssidebar{Title}{NAME}{Affiliation}{portrait file or none}{body}
+%      Usage: \pt@frontierssidebar{Title}{NAME}{Affiliation}{portrait file or none}{body}
 % =============================================================================
 \newtcolorbox{pt@frontierframe}[1]{
   enhanced, breakable, arc=0pt, boxrule=\pt@strokebox,
@@ -632,23 +657,28 @@
   \hyphenpenalty=10000\relax
   \MakeUppercase{#1}%
 }
-\newcommand{\ptfrontierssidebar}[5]{%
+% \kern0pt keeps both columns hanging from the top line, whatever comes first in them
+\newcommand{\pt@portrait}[1]{%
+  \IfFileExists{#1}{%
+    \includegraphics[width=\linewidth,height=\dimexpr\linewidth*4/3\relax]{#1}%
+  }{%
+    {\color{ptRuleLight}\rule{\linewidth}{\dimexpr\linewidth*4/3\relax}}% khối xám placeholder (không dùng \rule mặc định đen)
+  }%
+}
+\newcommand{\pt@frontiertop}[2]{% portrait column, name column
+  \noindent
+  \begin{minipage}[t]{0.42\linewidth}\kern0pt#1\end{minipage}\hspace*{0.03\linewidth}%
+  \begin{minipage}[t]{0.55\linewidth}\kern0pt\raggedright#2\end{minipage}\par
+}
+\newcommand{\pt@frontierrole}[1]{{\pt@setsize{\pt@sizecaption}{\pt@leadcaption}\pt@fontsans\itshape\color{ptInkMuted}#1\par}}
+\newcommand{\pt@frontierrule}{\vspace{4.5pt}{\color{ptNavy}\rule{\linewidth}{\pt@strokehair}}\par\vspace{4.5pt}}
+\newcommand{\pt@frontierbody}{\pt@setsize{\pt@sizesidebarbody}{\pt@leadsidebarbody}\pt@fontsans\raggedright}
+\newcommand{\pt@frontierssidebar}[5]{%
   \par\noindent
   \begin{pt@frontierframe}{#1}
-    \noindent
-    \begin{minipage}[t]{0.42\linewidth}%
-      \IfFileExists{#4}{%
-        \includegraphics[width=\linewidth,height=\dimexpr\linewidth*4/3\relax]{#4}%
-      }{%
-        {\color{ptRuleLight}\rule{\linewidth}{\dimexpr\linewidth*4/3\relax}}% % khối xám placeholder (không dùng \rule mặc định đen)
-      }%
-    \end{minipage}\hspace*{0.03\linewidth}%
-    \begin{minipage}[t]{0.55\linewidth}\raggedright
-      {\pt@sidebarname{#2}\par}\vspace{4.5pt}
-      {\pt@setsize{\pt@sizecaption}{\pt@leadcaption}\pt@fontsans\itshape\color{ptInkMuted}#3\par}
-    \end{minipage}\par\vspace{4.5pt}
-    {\color{ptNavy}\rule{\linewidth}{\pt@strokehair}}\par\vspace{4.5pt}
-    \pt@setsize{\pt@sizesidebarbody}{\pt@leadsidebarbody}\pt@fontsans\raggedright #5
+    \pt@frontiertop{\pt@portrait{#4}}{{\pt@sidebarname{#2}\par}\vspace{4.5pt}\pt@frontierrole{#3}}%
+    \pt@frontierrule
+    \pt@frontierbody #5
   \end{pt@frontierframe}%
 }
 

@@ -27,7 +27,7 @@ Màu theo bộ màu đang dùng: `mcsBase`, `mcsAccent`, `mcsPanel`, `mcsCheck`,
 
 | Tên | Ý nghĩa |
 | :--- | :--- |
-| `\begin{mcscallout}[column]{loại}` | hộp có tab: `tech`, `invest`, `activity`; bề rộng `column` hoặc `full`; không ngắt trang |
+| `\begin{mcscallout}[column]{loại}` | hộp có tab: `tech`, `activity` (khám phá: `BookExplore`); bề rộng `column` hoặc `full`; không ngắt trang |
 | `\mcsboxhead{chữ}` | tiêu đề nhỏ trong hộp |
 | `\mcsboxpart{nhãn}{chữ}` | ý có nhãn trong hộp |
 | `\mcsurl{địa chỉ}` | địa chỉ web, in màu |
@@ -77,21 +77,10 @@ Gốc ở góc trên bên trái trang, đơn vị U. Các lệnh này không chi
 | `\mcsbubble[kiểu chữ][baseline]{x0}{y0}{x1}{y1}{đuôi x}{đuôi y}{chữ}` | bóng thoại |
 | `\mcspinnedphoto{x}{y}{rộng}{cao}{góc}` | khung ảnh ghim, hiện là hình giữ chỗ |
 
-## Trang chỉ mục
-
-| Tên | Ý nghĩa |
-| :--- | :--- |
-| `\mcsindexpage[top=, bottom=]{cột 1}{cột 2}{cột 3}{cột 4}` | trang chỉ mục bốn cột; `bottom` khác `0` thì các cột giãn cho bằng đáy |
-| `\mcsentry[cấp]{chữ}` | một mục, cấp `0`, `1`, `2` |
-| `\mcsseealso[cấp]{chữ}` | dòng "xem thêm" |
-| `\mcsindexgap` | khoảng ngăn hai nhóm chữ cái |
-| `\mcsindexragged` | cột này không giãn cho bằng đáy |
-
 ## Lỗi thường gặp
 
 | Thông báo | Cách sửa |
 | :--- | :--- |
 | Panel đôi tràn quá vùng thân | chia hàng sang mảnh sau: `part=first` rồi `part=last` |
 | Nội dung panel đôi cao quá đáy đã khai | bớt hàng hoặc tăng `bottom` |
-| Cột chỉ mục tràn vùng thân, thấp hơn đáy đã khai | chuyển mục sang cột sau |
 | Loại hộp không có, bộ màu không tồn tại | dùng một trong các tên ở bảng trên |

@@ -53,7 +53,7 @@ contentsline contentsname crefpairconjunction crefpairgroupconjunction crefrange
 figurename footnotesize footrule footrulewidth frac frontmatter headrule headrulewidth id ifconvertcolorsD ifconvertcolorsU item
 label DefaultLoversize LettrineFontHook LettrineTextFont leftmark lozenge mainmatter makelabel markboth markright Needspace normalsize numberline part partmark partname
 phantomsection proofname qedsymbol refname rightmark rmdefault scriptsize section sectionmark sfdefault small square string subsection
-subsubsection tablename tableofcontents tcthemenext texorpdfstring textsuperscript tfrac thechapter theequation thefigure
+subsubsection tablename tableofcontents tcthemenext texorpdfstring textsuperscript tfrac thechapter theequation thefigure thetable
 theHchapter theHequation theHsection thepart thesection thesubsection tiny ttdefault vec write
 """.split())
 

@@ -63,20 +63,21 @@
 
 %% ----------------------------------------------------------------------
 %% 38. Hop mo rong va bai toan tuong tu tu luyen (dat cuoi cac cau VDC):
-%%        \begin{smextend}{Huong phat trien bai toan}
+%%        \begin{sm@extend}{Huong phat trien bai toan}      (BookExtend)
 %%           van ban dan dat
 %%           \smgeneral{Cong thuc tong quat}
-%%           \smsimilar{De bai tuong tu}{Dap so nhanh}     (danh so tu dong)
-%%        \end{smextend}
+%%           \sm@similar{De bai tuong tu}{Dap so nhanh}     (BookSimilar; danh so tu dong)
+%%        \end{sm@extend}
 %% ----------------------------------------------------------------------
 \newcounter{smsim}
+\newif\ifsm@inextend
 
 % kieu container: headerbar
-\newenvironment{smextend}[1]{%
-  \par\Needspace{8\baselineskip}\setcounter{smsim}{0}%
+\newenvironment{sm@extend}[1]{%
+  \par\Needspace{8\baselineskip}\setcounter{smsim}{0}\sm@inextendtrue
   \tcolorbox[enhanced,breakable,colframe=smPrimary,colback=smPrimary!\sm@tk{T@1}{3},
     colbacktitle=smPrimary,coltitle=white,fonttitle=\sm@sf\small,
-    title={\sm@upicon\hspace{6pt}\smtxt@extend\ \textperiodcentered\ #1},
+    title={\sm@upicon\hspace{6pt}\smtxt@extend\ifblank{#1}{}{\ \textperiodcentered\ #1}},
     boxrule=\sm@tk{B@base}{1pt},arc=\sm@tk{R@s}{3pt},left=\sm@tk{S@4}{11pt},right=\sm@tk{S@4}{11pt},top=\sm@sp{\sm@tk{S@2}{7pt}},bottom=\sm@sp{\sm@tk{S@3}{8pt}},
     toptitle=\sm@sp{\sm@tk{S@1}{3.5pt}},bottomtitle=\sm@sp{\sm@tk{S@1}{3.5pt}},before skip=\sm@sp{\sm@tk{S@3}{10pt}},after skip=\sm@sp{\sm@tk{S@3}{8pt}}]%
 }{%
@@ -93,18 +94,25 @@
     \end{tabular}}%
   \hfil\par\vskip\sm@tk{S@1}{4pt}}
 
-\newcommand{\smsimilar}[2]{%
-  \stepcounter{smsim}%
-  \par\vskip\sm@tk{S@2}{5pt}\noindent\begingroup
+% Bai tu luyen: trong hop mo rong thi danh so 1, 2...; dung rieng thi khong so.
+% \sm@simopen ... \sm@simclose{dap so} om noi dung (BookSimilar); dap so trong thi khong in dong dap so.
+\newsavebox\sm@simbox
+\newcommand{\sm@simopen}{%
+  \par\ifsm@inextend\stepcounter{smsim}\vskip\sm@tk{S@2}{5pt}\relax\else\addvspace{\sm@tk{S@3}{10pt}}\fi
+  \noindent\begingroup
   \setlength{\fboxsep}{7pt}\setlength{\fboxrule}{0.7pt}%
-  \fcolorbox{smPrimary!35}{white}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+  \begin{lrbox}{\sm@simbox}\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}%
     \tikz[baseline=(smsb.base)]\node[fill=smPrimary,text=white,rounded corners=\sm@tk{R@s}{3pt},
       inner xsep=6pt,inner ysep=2.4pt,font=\sm@sf\sm@fs{\sm@tk{F@caption}{7.5}}{8}](smsb){%
-      \smtxt@similar\ \thesmsim};\hspace{7pt}#1%
-    \par\vskip\sm@tk{S@2}{5pt}\noindent
-    \colorbox{smAnswer!\sm@tk{T@2}{10}}{\ {\sm@sf\small\color{smAnswerText}\smtxt@fastans}\
-      {\normalfont\sffamily\small\color{smPrimary}#2}\ }}}%
-  \endgroup\par}
+      \smtxt@similar\ifsm@inextend\ \thesmsim\fi};\hspace{7pt}}
+\newcommand{\sm@simclose}[1]{%
+    \ifblank{#1}{}{\par\vskip\sm@tk{S@2}{5pt}\noindent
+      \colorbox{smAnswer!\sm@tk{T@2}{10}}{\ {\sm@sf\small\color{smAnswerText}\smtxt@fastans}\
+        {\normalfont\sffamily\small\color{smPrimary}#1}\ }}%
+  \end{minipage}\end{lrbox}%
+  \fcolorbox{smPrimary!35}{white}{\usebox\sm@simbox}%
+  \endgroup\par\ifsm@inextend\else\addvspace{\sm@tk{S@3}{10pt}}\fi}
+\newcommand{\sm@similar}[2]{\sm@simopen#1\sm@simclose{#2}}
 
 
 %% ======================================================================

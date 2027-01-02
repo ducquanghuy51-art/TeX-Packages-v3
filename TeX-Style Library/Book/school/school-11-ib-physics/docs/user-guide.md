@@ -36,12 +36,13 @@ Chạy `latexmk <tệp>.tex` từ thư mục gói; cần ít nhất hai lượt 
 ## Hình và bảng
 
 - Hình và bảng không trôi: chúng đứng đúng chỗ bạn viết. Chú thích nằm ở lề trái.
+- Bảng có số viết bằng `BookTable`; `ibtable` là bảng không số, `\ibtablepair` là hai bảng cạnh nhau.
 - Hai hình nhỏ dùng `\ibfigurepair`; hình đứng cạnh đoạn chữ dùng `ibfigureside`. Đoạn chữ trong `ibfigureside` không ngắt trang, nên giữ nó ngắn.
 - Màu của chương lấy theo số chương; dùng màu `ibChapter` trong hình để đi theo.
 
 ## Cuối sách
 
-`\BookPrintAnswers` và `\BookPrintSolutions` in đáp án, lời giải. Thuật ngữ, nguồn tư liệu và chỉ mục mở bằng `\ibbackmattertitle`, thân đặt trong `ibbackcolumns`. Phần viết thẳng không xếp cột thì mở bằng `\ibbackmattertitle[origin=text]{…}`. Số trang của chỉ mục bạn tự ghi.
+`\BookPrintAnswers` và `\BookPrintSolutions` in đáp án, lời giải. Thuật ngữ và nguồn tư liệu mở bằng `\ibbackmattertitle`, thân đặt trong `ibbackcolumns`. Phần viết thẳng không xếp cột thì mở bằng `\ibbackmattertitle[origin=text]{…}`. Chỉ mục ghi bằng `\BookIndex` trong bài, in bằng `\BookPrintIndex`; số trang tự lấy, cần dịch hai lượt.
 
 ## Giới hạn
 

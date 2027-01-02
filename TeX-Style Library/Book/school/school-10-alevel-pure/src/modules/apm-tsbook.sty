@@ -10,11 +10,13 @@
 \renewcommand\thesection{\BookNumber{section}}
 \renewcommand\theapmworked{\BookNumber{example}}
 \renewcommand\theapmkeypoint{\BookNumber{statement}}
+\renewcommand\theapmexplore{\BookNumber{explore}}
 \BookSyncCounter{chapter}{chapter}
 \BookSyncCounter{section}{section}
 \BookSyncCounter{example}{apmworked}
 \BookSyncCounter{definition}{apmkeypoint}
 \BookSyncCounter{theorem}{apmkeypoint}
+\BookSyncCounter{explore}{apmexplore}
 
 %% --- mảnh dùng chung ---
 \newcommand\apm@ts@upper[1]{\MakeUppercase{#1}}
@@ -32,7 +34,6 @@
 \apm@ts@vi{prefrom}{Where it comes from}{Đã học ở đâu}
 \apm@ts@vi{preskill}{What you should be able to do}{Bạn cần làm được gì}
 \apm@ts@vi{precheck}{Check your skills}{Tự kiểm tra}
-\apm@ts@vi{explore}{EXPLORE}{KHÁM PHÁ}
 \apm@ts@vi{cross}{CROSS-TOPIC REVIEW EXERCISE}{ÔN TẬP LIÊN CHỦ ĐỀ}
 \apm@ts@vi{crosstoc}{Cross-topic review exercise}{Ôn tập liên chủ đề}
 % Khối liên chủ đề tự sang trang mới và nằm trong thân sách.
@@ -121,10 +122,10 @@
     after upper={\apm@boxclose{\apm@BOXlastbase}}}}
 \newcommand\apm@ts@keypoint{\apm@boxbegin\apm@boxkeys{}\apm@setwidth\begin{tcolorbox}[tsap keypoint]\apm@ts@title}
 \newcommand\apm@ts@endbox{\end{tcolorbox}\apm@boxend}
-\newcommand\apm@ts@framed[2]{% màu, nhãn
+\newcommand\apm@ts@framed[3][\apm@BOXwelabelH]{% cao của nhãn, màu, nhãn
   \apm@boxbegin\apm@boxkeys{}\apm@setwidth
-  \setlength\apm@labelH{\apm@BOXwelabelH}\apm@fitlabel{\apm@ts@upper{#2}}%
-  \begin{tcolorbox}[tsap framed={#1}{\apm@ts@upper{#2}}]}
+  \setlength\apm@labelH{#1}\apm@fitlabel{\apm@ts@upper{#3}}%
+  \begin{tcolorbox}[tsap framed={#2}{\apm@ts@upper{#3}}]}
 \BookDeclareRenderer{definition}{\refstepcounter{apmkeypoint}\apm@ts@keypoint}{\apm@ts@endbox}
 \BookDeclareRenderer{theorem}{\refstepcounter{apmkeypoint}\apm@ts@keypoint}{\apm@ts@endbox}
 \BookDeclareRenderer{concept}{\apm@ts@keypoint}{\apm@ts@endbox}
@@ -133,6 +134,19 @@
 \BookDeclareRenderer{example}
   {\refstepcounter{apmworked}\apm@ts@framed{apmCOL07}{\apm@ts@numbered}\apm@ts@title}{\apm@ts@endbox}
 \BookDeclareRenderer{recall}{\apm@ts@framed{apmCOL10}{\BookTitleOrName}}{\apm@ts@endbox}
+\BookDeclareRenderer{explore}
+  {\refstepcounter{apmexplore}\apm@ts@framed[\apm@BOXexplabelHa]{apmCOL10}{\apm@ts@numbered}\apm@ts@title}{\apm@ts@endbox}
+% bài tương tự màu của tập bài, phần mở rộng màu của ghi chú web, tiểu sử màu của trang bảng kiểm
+\BookDeclareRenderer{similar}
+  {\apm@ts@framed{apmCOL11}{\BookName}\apm@ts@title}
+  {\BookIfValueTF{answer}{\apm@ts@runin{\BookText{result}:}{\color{apmCOL08}\BookValue{answer}}\par}{}\apm@ts@endbox}
+\BookDeclareRenderer{extend}{\apm@ts@framed{apmCOL12}{\BookName}\apm@ts@title}{\apm@ts@endbox}
+\newcommand\apm@ts@person{%
+  \BookIfValueTF{name}{\noindent{\apm@TYPans\BookValue{name}}\BookIfValueTF{years}{ (\BookValue{years})}{}%
+    \BookIfValueTF{role}{, \BookValue{role}}{}.\par}{}%
+  \BookIfValueTF{image}{\noindent\includegraphics[width=.25\linewidth]{\BookValue{image}}\par
+    \BookIfValueTF{credit}{\noindent{\apm@TYPfig\BookValue{credit}\par}}{}}{}}
+\BookDeclareRenderer{biography}{\apm@ts@framed{apmCOL19}{\BookTitleOrName}\apm@ts@person}{\apm@ts@endbox}
 % Tóm tắt: trang Checklist của gói, chiếm trọn một trang; dài hơn một trang thì gói báo lỗi APM-E06.
 \BookDeclareRenderer{summary}
   {\begin{apm@checklist}[\BookTitleOrName]\apm@ckline{0bp}\apm@ts@loose\ignorespaces}{\end{apm@checklist}}
@@ -256,6 +270,9 @@
    \apm@inexfalse\interlinepenalty150\relax
    \leavevmode\BookIfValueTF{marks}{\apm@ts@marks}{}\BookIfValueTF{title}{{\apm@TYPans\BookValue{title}.}\ }{}\ignorespaces}
   {\end{\apm@ts@qlist}}
+% nguồn: sát mép phải vùng chữ, dưới cột điểm; trong hộp thì sát mép phải của hộp
+\BookDeclareRenderer{source}{\par
+  \ifinner{\raggedleft\noindent\apm@TYPcite\frenchspacing#1\par}\else\apm@cite{#1}\fi}
 \BookDeclareRenderer{parts}
   {\begin{enumerate}[label=\apm@TYPitem\alph*,align=left,labelindent=0bp,leftmargin=\apm@subhang,labelwidth=\apm@subhang,
      labelsep=0bp,itemsep=0bp,parsep=0bp,topsep=0bp]}

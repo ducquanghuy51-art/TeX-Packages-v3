@@ -19,7 +19,7 @@ Tuyển tập đề thi Olympic: đề có khung đầu, câu có thẻ và sao 
   \begin{BookQuestion}[level=apply, marks=7]
     Tìm tất cả số nguyên dương $n$ sao cho $3\obdivides 2^n+1$.
     \begin{BookSolution}
-      Ta có $\obequivmod{2^n+1}{(-1)^n+1}{3}$ nên $n$ lẻ.\obscore{7}
+      Ta có $\obequivmod{2^n+1}{(-1)^n+1}{3}$ nên $n$ lẻ.\BookScore{7}
     \end{BookSolution}
   \end{BookQuestion}
 \end{BookExam}

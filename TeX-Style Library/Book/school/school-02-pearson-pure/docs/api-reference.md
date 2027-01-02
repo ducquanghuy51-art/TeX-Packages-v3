@@ -30,7 +30,6 @@ Các nhãn in sẵn theo `locale` của `tsbook`. Màu của gói, để vẽ h�
 | `\begin{cpproblemsolving}[vị trí][rộng]` | cách nghĩ khi giải toán |
 | `\begin{cpcallout}[vị trí]{nhãn}[rộng]` | khung có nhãn tự đặt |
 | `\cpsidebyside[rộng trái]{chữ}{nhãn}{nội dung khung}` | chữ bên trái, khung nhắc bên phải |
-| `\begin{cpchallenge}[nhãn]` | hộp thử thách màu tím |
 
 Vị trí: `i` (mặc định) đứng riêng sát lề phải; `f` để chữ chạy vòng quanh, đặt ngay trước đoạn văn dài, không đặt trong danh sách hay hộp. Bề rộng mặc định là 0,42 dòng.
 

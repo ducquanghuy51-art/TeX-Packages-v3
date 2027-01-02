@@ -3,6 +3,17 @@
 Tất cả các thay đổi đáng chú ý của dự án được ghi nhận tại đây.
 
 ## [Unreleased]
+- Ba lệnh chỉ mục và lệnh tên bước thành lệnh chung; tên cũ không còn nhận:
+
+  | Tên cũ | Cách viết mới |
+  | :--- | :--- |
+  | `\igminvestigationstep{1.}{tên}` rồi nội dung | `\BookStep[title={tên}]{nội dung}`; số tự đếm |
+  | `\igmidx[sort=, range=]{mục!mục con}` | `\BookIndex[range=]{mục!mục con}`; tiếng Việt không cần `sort` |
+  | `\igmidxsee{mục}{đích}` | `\BookIndex[see={đích}]{mục}` |
+  | `\igmprintbookindex` | `\BookPrintIndex` |
+
+- Chỉ mục do lõi xếp theo chữ Việt ngay trong LuaLaTeX: bỏ `igm-index.lua`, tệp `.ind` và phần gọi trong `.latexmkrc`. Cách dàn ba cột giữ nguyên. Các trang liền nhau tự gộp; khoảng trang in đủ số (`127–128`); nhóm không có chữ cái mang tên "Ký hiệu".
+- Cách vẽ riêng cho `BookExplore`, `BookExtend`, `BookSimilar`, `BookBiography`: nhãn ở cột lề như các khối khác.
 - `\igmkeyterm` thành lệnh chung `\BookTerm`, nét vẽ giữ nguyên; tên cũ không còn nhận.
 - Số câu từ 10 trở lên lùi sang trái, không chạm chữ của câu.
 - `\igmcallout` không nuốt dấu cách phía sau nữa.

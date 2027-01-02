@@ -303,99 +303,10 @@ Ví dụ kết thúc bằng công thức.
 Đạo hàm tại một điểm là hệ số góc của tiếp tuyến tại điểm đó.
 ```
 
-- `\begin{calcetbiography}`: Khung tiểu sử hai cột.
-- `\calcetbiographyimage{tệp}`: Chân dung, viết trước khung.
-  - `{tệp}`: tên tệp ảnh
-- `\calcetbiographycredit{chữ}`: Nguồn ảnh, viết trước khung.
-  - `{chữ}`: nguồn
-- `\calcetbioname{tên}`: Tên nhân vật trong khung.
-  - `{tên}`: họ tên
-- `\calcetbioyears{năm}`: Năm sinh, năm mất trong khung.
-  - `{năm}`: viết cả ngoặc
-
-Tiểu sử có chân dung.
-
-```latex
-\calcetbiographyimage{portrait.png}
-\calcetbiographycredit{Hình minh họa}
-\begin{calcetbiography}
-  \calcetbioname{Augustin-Louis Cauchy} \calcetbioyears{(1789--1857)} Nhà toán học Pháp, sinh ở Paris
-  đúng năm cách mạng nổ ra. Giáo trình giải tích năm 1821 của ông lấy khái niệm giới hạn làm điểm xuất
-  phát cho tính liên tục và sự hội tụ của chuỗi.
-
-  Công trình của Cauchy trải từ giải tích phức, phương trình vi phân tới lý thuyết đàn hồi, quang học
-  và lý thuyết hoán vị.
-\end{calcetbiography}
-```
-
 ### Bảng, đồ thị, ảnh lề
 
-- `\begin{calcettable}[khóa]{cột}`: Bảng có khung, tự đánh số.
+- `\begin{calcetopentable}[khóa]{cột}`: Bảng chỉ có nét ngang, chung dãy số với BookTable.
   - `[khóa]`: các khóa align, width, size, caption, first
-  - `{cột}`: như của tabular
-  - `align=`: chỗ đặt bảng; block là sát mép trái khối chữ; nhận `left`, `center`, `right`, `block`, bỏ trống là `right`
-  - `width=`: bề rộng bảng, tự giãn cột; độ dài, bỏ trống là `tự tính`
-  - `size=`: cỡ chữ; số, bỏ trống là `9`
-  - `caption=`: có dòng số bảng hay không; nhận `true`, `false`, bỏ trống là `true`
-  - `first=`: bề rộng cột đầu, chỉ có tác dụng với bảng trong khối bài; độ dài hoặc auto, bỏ trống là `auto`
-
-Mặc định, sát bên phải.
-
-```latex
-\begin{calcettable}{|c|c|c|c|}
-  \hline
-  $x$ & $1$ & $0.1$ & $0.01$ \\ \hline
-  $\sin x / x$ & $0.8415$ & $0.9983$ & $1.0000$ \\ \hline
-\end{calcettable}
-```
-
-Đặt giữa, giãn bề rộng, chữ lớn.
-
-```latex
-\begin{calcettable}[align=center, width=280bp, size=11]{|c|c|c|c|}
-  \hline
-  $x$ & $1$ & $0.1$ & $0.01$ \\ \hline
-  $\sin x / x$ & $0.8415$ & $0.9983$ & $1.0000$ \\ \hline
-\end{calcettable}
-```
-
-Sát trái, không có dòng số bảng.
-
-```latex
-\begin{calcettable}[align=left, caption=false]{|c|c|c|c|}
-  \hline
-  $x$ & $1$ & $0.1$ & $0.01$ \\ \hline
-  $\sin x / x$ & $0.8415$ & $0.9983$ & $1.0000$ \\ \hline
-\end{calcettable}
-```
-
-Sát mép khối chữ.
-
-```latex
-\begin{calcettable}[align=block]{|c|c|c|c|}
-  \hline
-  $x$ & $1$ & $0.1$ & $0.01$ \\ \hline
-  $\sin x / x$ & $0.8415$ & $0.9983$ & $1.0000$ \\ \hline
-\end{calcettable}
-```
-
-Trong khối bài, đặt bề rộng cột đầu.
-
-```latex
-\begin{BookExercise}
-  \begin{BookQuestion}
-    Dùng bảng để dự đoán $\lim_{x \to 2} f(x)$.
-    \begin{calcettable}[first=50bp]{|c|c|c|}
-      \hline
-      $x$ & $1.9$ & $2.1$ \\ \hline
-      $f(x)$ & $3.9$ & $4.1$ \\ \hline
-    \end{calcettable}
-  \end{BookQuestion}
-\end{BookExercise}
-```
-
-- `\begin{calcetopentable}[khóa]{cột}`: Bảng chỉ có nét ngang.
-  - `[khóa]`: các khóa của calcettable
   - `{cột}`: như của tabular
   - `align=`: chỗ đặt bảng; block là sát mép trái khối chữ; nhận `left`, `center`, `right`, `block`, bỏ trống là `right`
   - `width=`: bề rộng bảng, tự giãn cột; độ dài, bỏ trống là `tự tính`
@@ -416,6 +327,71 @@ Dãy giá trị kéo dài.
   \calcetvdots & \calcetvdots \\
   \bottomrule
 \end{calcetopentable}
+```
+
+Mặc định, sát bên phải.
+
+```latex
+\begin{calcetopentable}{cccc}
+  \toprule
+  $x$ & $1$ & $0.1$ & $0.01$ \\
+  \midrule
+  $\sin x / x$ & $0.8415$ & $0.9983$ & $1.0000$ \\
+  \bottomrule
+\end{calcetopentable}
+```
+
+Đặt giữa, giãn bề rộng, chữ lớn.
+
+```latex
+\begin{calcetopentable}[align=center, width=280bp, size=11]{cccc}
+  \toprule
+  $x$ & $1$ & $0.1$ & $0.01$ \\
+  \midrule
+  $\sin x / x$ & $0.8415$ & $0.9983$ & $1.0000$ \\
+  \bottomrule
+\end{calcetopentable}
+```
+
+Sát trái, không có dòng số bảng.
+
+```latex
+\begin{calcetopentable}[align=left, caption=false]{cccc}
+  \toprule
+  $x$ & $1$ & $0.1$ & $0.01$ \\
+  \midrule
+  $\sin x / x$ & $0.8415$ & $0.9983$ & $1.0000$ \\
+  \bottomrule
+\end{calcetopentable}
+```
+
+Sát mép khối chữ.
+
+```latex
+\begin{calcetopentable}[align=block]{cccc}
+  \toprule
+  $x$ & $1$ & $0.1$ & $0.01$ \\
+  \midrule
+  $\sin x / x$ & $0.8415$ & $0.9983$ & $1.0000$ \\
+  \bottomrule
+\end{calcetopentable}
+```
+
+Trong khối bài, đặt bề rộng cột đầu.
+
+```latex
+\begin{BookExercise}
+  \begin{BookQuestion}
+    Dùng bảng để dự đoán $\lim_{x \to 2} f(x)$.
+    \begin{calcetopentable}[first=50bp]{ccc}
+      \toprule
+      $x$ & $1.9$ & $2.1$ \\
+      \midrule
+      $f(x)$ & $3.9$ & $4.1$ \\
+      \bottomrule
+    \end{calcetopentable}
+  \end{BookQuestion}
+\end{BookExercise}
 ```
 
 - `\begin{calcetgraphpanel}[khóa]`: Nền lưới có hai trục, vẽ tiếp bằng TikZ. Đơn vị là bp.

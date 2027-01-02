@@ -1,6 +1,6 @@
 # Plan 024 · Lệnh dùng chung mới rút từ lệnh riêng
 
-> **Ngày:** 2027-01-02 · **Trạng thái:** thiết kế xong, chờ chủ dự án duyệt; chưa sửa mã.
+> **Ngày:** 2027-01-02 · **Trạng thái:** chủ dự án duyệt làm song song; C-0 đến C-4 đã viết, chờ CI và duyệt ảnh; C-5 chưa làm.
 > **Yêu cầu:** chuẩn hóa 22 mục ở bảng "Có thể thành lệnh dùng chung" của trang `#/kieu-sach/lenh-rieng`.
 > **Liên quan:** `review-023` (khuôn đã làm với 5 lệnh trước), `docs/standards/style.md` mục 6.
 

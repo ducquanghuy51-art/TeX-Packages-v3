@@ -115,7 +115,9 @@
   \tikz[baseline=(tssmc.base)]\node[draw=smPrimary!45,text=smPrimary,rounded corners=\sm@tk{R@m}{6pt},
     inner xsep=7pt,inner ysep=2.6pt,font=\sm@sfreg\sm@fLbl](tssmc){#1};}
 \newcommand\sm@ts@rule{\unskip\nobreak\hskip8pt{\color{smPrimary!30}\leaders\hrule\@height.5pt\hskip\z@\@plus1fill}\hbox{}}
-\newcommand\sm@ts@inbox{\tcbset{breakable/.style={}}\let\Needspace\@gobble\let\sm@need\@gobble\setlength\parindent{\z@}\setlength\parskip{3pt plus 1pt}}
+% Trong hộp: khối con không tự ngắt trang, không đòi chỗ trống của trang.
+\newcommand\sm@ts@nobreak{\tcbset{breakable/.style={}}\let\Needspace\@gobble\let\sm@need\@gobble}
+\newcommand\sm@ts@inbox{\sm@ts@nobreak\setlength\parindent{\z@}\setlength\parskip{3pt plus 1pt}}
 \newcommand\sm@ts@label[2]{{\sm@sf\sm@fs{\sm@tk{F@caption}{7.5}}{10}\color{#1}\raggedright\sm@ts@upper{#2}\par}\nobreak\vspace{\sm@tk{S@1}{3pt}}}
 \newcommand\sm@ts@head[2]{\sm@ts@upper{#1}\BookIfValueTF{#2}{\ \textperiodcentered\ \BookValue{#2}}{}}
 \setlist{topsep=\sm@tk{S@1}{3pt},itemsep=2pt,parsep=0pt,partopsep=0pt}
@@ -241,7 +243,7 @@
      {\sm@ts@open{tssm frame,colframe=smPrimary!35}}%
    \sm@ts@label{smPrimary}{\sm@ts@head{\sm@ts@numbered}{title}}\ignorespaces}
   {\end{tcolorbox}}
-\newcommand\sm@ts@stepopen[1]{% nền nhạt, chấm mốc và nhãn của \smstep
+\newcommand\sm@ts@stepopen[1]{% nền nhạt, chấm mốc và nhãn của \sm@step
   \Needspace{5\baselineskip}\sm@ts@open{tssm step}\noindent
   \tikz[baseline=(smsb.base)]\node[fill=smPrimary,text=white,rounded corners=\sm@tk{R@s}{2.5pt},
     inner xsep=6pt,inner ysep=2.6pt,font=\sm@sf\sm@fLbl](smsb){\sm@ts@upper{#1}};\par\nobreak\vspace{\sm@tk{S@1}{4pt}}\ignorespaces}
@@ -349,14 +351,35 @@
     \tikz[baseline=(smsb.base)]\node[fill=smPrimary,text=white,rounded corners=\sm@tk{R@s}{2.5pt},
       inner xsep=6pt,inner ysep=2.6pt,font=\sm@sf\sm@fLbl](smsb){\sm@ts@upper{\BookName\BookIfValueTF{title}{\ \textperiodcentered\ \BookValue{title}}{}}};%
     \sm@ts@rule\par\nobreak\vspace{\sm@tk{S@1}{4pt}}%
-  {\setlength\parindent{\z@}#1\par}}
+  {\let\sm@ts@stepgap\relax\setlength\parindent{\z@}#1\par}}
 \ExplSyntaxOn
 \cs_new_protected:Npn \sm@ts@ifflat #1#2#3
-  { \str_if_in:nnTF {#1} { smstep } {#2}
+  { \str_if_in:nnTF {#1} { BookStep } {#2}
       { \str_if_in:nnTF {#1} { smphase } {#2} { \str_if_in:nnTF {#1} { smtfsolution } {#2} {#3} } } }
 \ExplSyntaxOff
 \BookDeclareRenderer{solution}{\sm@ts@ifflat{#1}{\sm@ts@flat{#1}}{%
   \sm@ts@stepopen{\BookName\BookIfValueTF{title}{\ \textperiodcentered\ \BookValue{title}}{}}#1\end{tcolorbox}}}
+
+%% --- bước, điểm, mở rộng, tự luyện ---
+% Bước đầu tiên đứng ngoài lời giải thì cách đoạn văn phía trên; trong lời giải đã có khoảng hở dưới nhãn.
+\newcommand\sm@ts@stepgap{\par\addvspace{\sm@tk{S@2}{6pt}}}
+\BookDeclareRenderer{step}{%
+  \ifnum\BookValue{number}=\@ne\sm@ts@stepgap\fi
+  \BookIfValueTF{title}{\sm@step{\BookValue{number}}{\BookValue{title}}{#1}}{\sm@step{\BookValue{number}}{}{#1}}}
+\BookDeclareRenderer{score}{\BookIfDeductionTF{\sm@score{-#1}}{\sm@score{#1}}}
+\BookDeclareRenderer{extend}
+  {\BookCase{kind}{{challenge}{\def\smtxt@extend{\sm@ts@upper{\BookName}}}}{}\BookWithValue{title}{\begin{sm@extend}}\sm@ts@nobreak}
+  {\end{sm@extend}}
+\BookDeclareRenderer{similar}
+  {\sm@ts@nobreak\sm@simopen\BookIfValueTF{title}{{\sm@sf\small\color{smPrimary}\BookValue{title}.}\ }{}}
+  {\BookIfValueTF{answer}{\sm@simclose{\BookValue{answer}}}{\sm@simclose{}}}
+% Khung riêng có thể chứa bước: đếm lại từ 1 ở mỗi cách giải, mỗi giai đoạn, mỗi ý.
+\AddToHook{env/smtwoways/begin}{\BookOpenSteps}
+\renewcommand\smwaybreak{\tcblower\BookOpenSteps}
+\let\sm@ts@phase\smphase
+\renewcommand\smphase[3]{\BookOpenSteps\sm@ts@phase{#1}{#2}{#3}}
+\let\sm@ts@tfitem\smtfitem
+\renewcommand\smtfitem[4]{\BookOpenSteps\sm@ts@tfitem{#1}{#2}{#3}{#4}}
 
 %% --- đề thi, trang lời giải, ma trận đáp án nhanh ---
 \newcommand\sm@ts@info[2]{\BookIfValueTF{#1}{\sm@ts@sep\BookText{#2}: \BookValue{#1}\def\sm@ts@sep{\ \textperiodcentered\ }}{}}
@@ -378,7 +401,7 @@
     \sm@ts@room{0}{6}\addvspace{\sm@tk{S@4}{12pt}}\noindent\sm@ts@badge[\sm@fLbl]{##2}\ifblank{##3}{}{\hskip8pt{\sm@sfreg\small\color{smPrimary}##3}}\sm@ts@rule\par\nobreak
     \begin{tcolorbox}[tssm step,before skip=\sm@tk{S@2}{6pt},top=\sm@tk{S@2}{6pt},bottom=\sm@tk{S@2}{6pt},
       overlay unbroken and first={\fill[smPrimary]([xshift=13pt,yshift=-13pt]frame.north west) circle (4pt);
-        \fill[white]([xshift=13pt,yshift=-13pt]frame.north west) circle (1.5pt);}]\sm@ts@inbox\ignorespaces##4\end{tcolorbox}}}
+        \fill[white]([xshift=13pt,yshift=-13pt]frame.north west) circle (1.5pt);}]\sm@ts@inbox\let\sm@ts@stepgap\relax\ignorespaces##4\end{tcolorbox}}}
 \newcommand\sm@ts@span[1]{\dimexpr(\linewidth+\sm@kgap-1pt)*#1/8-\sm@kgap\relax}
 \newcommand\sm@ts@card[2]{% ô "số | đáp án" của ma trận; rộng 1, 2, 4 hay cả 8 cột theo đáp án
   \sm@s=.44\dimexpr\sm@ts@span1\relax

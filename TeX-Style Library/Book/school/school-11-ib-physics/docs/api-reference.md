@@ -40,10 +40,11 @@ Số đo trong các bảng dưới là px của sách mẫu: 1569 px bằng bề
 
 ## Bảng
 
+Bảng có số viết bằng `BookTable`: nét ngang, chú thích ở lề. Bảng rộng hơn cột chữ thì trải ra hết khối, chú thích xuống dưới; trong hộp hoặc trang nhiều cột, chú thích nằm ngay dưới bảng. Bảng đôi đếm chung một dãy số với nó. Khóa `columns` nhận thêm kiểu cột rộng cố định của `ibtable` (`L{340}`…); dùng thì đổi kiểu sách phải viết lại khóa này.
+
 | Tên | Ý nghĩa |
 | :--- | :--- |
 | `\begin{ibtable}[khóa]{cột}{tiêu đề & …}` | bảng dữ liệu; mọi hàng kết thúc bằng `\\`, kể cả hàng cuối |
-| `\ibtablefloat[khóa]{chú thích}{bảng}` | bảng có số, chú thích ở lề |
 | `\ibtablepair[khóa]{chú thích}{bảng}{chú thích}{bảng}` | hai bảng cạnh nhau |
 
 - Khóa của `ibtable`: `dense` là `compact`, `relaxed` hoặc `exam`; `width` là `natural`, `column`, `full`, `pair` hoặc một số px.
@@ -68,10 +69,11 @@ Hình đơn viết bằng `BookFigure`. Hình đôi và hình cạnh chữ đế
 
 ## Đề thi
 
+Nguồn của câu hỏi viết bằng `\BookSource` ở cuối câu: dòng nghiêng sát phải, có dấu ©.
+
 | Tên | Ý nghĩa |
 | :--- | :--- |
 | `\ibexampaper{tên}` | tên phần đề trong `BookExam` |
-| `\ibcredit{nguồn}` | ghi nguồn, canh phải, đặt sau câu hỏi |
 
 ## Mục lục
 
@@ -84,14 +86,14 @@ Hình đơn viết bằng `BookFigure`. Hình đôi và hình cạnh chữ đế
 
 ## Cuối sách
 
+Chỉ mục ghi bằng `\BookIndex` trong bài và in bằng `\BookPrintIndex`: trang riêng ba cột, tự ghi mục lục và đầu trang.
+
 | Tên | Ý nghĩa |
 | :--- | :--- |
 | `\ibbackmattertitle[khóa]{tên}` | mở một phần cuối sách; tự ghi mục lục và đầu trang. Tên có `\\` thì ghi thêm `toc={tên một dòng}`. Phần không xếp cột, như `ibcredits`, thì ghi `origin=text` |
 | `\begin{ibbackcolumns}{2 hoặc 3}` | thân phần cuối sách, xếp 2 hoặc 3 cột |
 | `\ibglletter{A}`, `\ibgl{từ}{nghĩa}`, `\ibglsub{chữ}` | chữ cái, mục từ, dòng thêm của bảng thuật ngữ |
 | `\ibglnote{chữ}`, `\ibgllevel{chữ}` | lời ghi đầu bảng, tên bậc học |
-| `\ibindexstyle` | cỡ chữ chỉ mục, viết đầu `ibbackcolumns` |
-| `\ibixletter{A}`, `\ibix{từ}{trang}`, `\ibixsub{từ}{trang}`, `\ibixsee{từ}{từ khác}` | chữ cái, mục, mục con, mục "xem" của chỉ mục |
 | `\begin{ibcredits}` | đoạn ghi nguồn chạy liền |
 | `\ibcreditentry{trang}{vị trí}{nguồn}`, `\ibcreditalso{vị trí}{nguồn}` | một nguồn; nguồn khác ở cùng trang |
 

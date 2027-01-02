@@ -340,9 +340,6 @@ Hai phần nối nhau.
 ### Trang khám phá
 
 - `\igminvestigation`: Trang khám phá cuối chủ đề; cần có chủ đề trước đó.
-- `\igminvestigationstep{số}{tên bước}`: Tiêu đề một bước.
-  - `{số}`: viết cả dấu chấm
-  - `{tên bước}`: tên
 - `\begin{igminvquestions}`: Câu hỏi đánh số, mỗi câu một \item; lồng được hai cấp.
 
 Hai bước.
@@ -351,16 +348,18 @@ Hai bước.
 \igmtopic{Dãy số}
 \igminvestigation
 Cộng vài số lẻ đầu tiên rồi quan sát kết quả.
-\igminvestigationstep{1.}{Thử trường hợp nhỏ}
-\begin{igminvquestions}
-  \item Tính $1 + 3$, rồi $1 + 3 + 5$, rồi $1 + 3 + 5 + 7$.
-  \item Các kết quả có điểm gì chung?
-\end{igminvquestions}
-\igminvestigationstep{2.}{Nêu quy tắc}
-\begin{igminvquestions}[spaced]
-  \item Viết quy tắc tính tổng $n$ số lẻ đầu tiên.
-  \item Dùng quy tắc để tính tổng $50$ số lẻ đầu tiên.
-\end{igminvquestions}
+\BookStep[title={Thử trường hợp nhỏ}]{%
+  \begin{igminvquestions}
+    \item Tính $1 + 3$, rồi $1 + 3 + 5$, rồi $1 + 3 + 5 + 7$.
+    \item Các kết quả có điểm gì chung?
+  \end{igminvquestions}
+}
+\BookStep[title={Nêu quy tắc}]{%
+  \begin{igminvquestions}[spaced]
+    \item Viết quy tắc tính tổng $n$ số lẻ đầu tiên.
+    \item Dùng quy tắc để tính tổng $50$ số lẻ đầu tiên.
+  \end{igminvquestions}
+}
 ```
 
 ### Lời ghi lề và hình
@@ -591,30 +590,20 @@ Số tự nhiên lớn hơn $1$ không phải số nguyên tố gọi là \BookT
 \noindent\rule{\igmdim{col/body-w}}{1bp}
 ```
 
-### Chỉ mục
+### Cuối sách
 
-- `\igmidx[khóa]{mục}`: Ghi một mục vào chỉ mục, không in ra tại chỗ.
-  - `[khóa]`: các khóa sort, range
-  - `{mục}`: mục con viết sau dấu chấm than
-  - `sort=`: chữ dùng để sắp thứ tự; tiếng Việt phải khai; chữ không dấu, bỏ trống là `theo mục`
-  - `range=`: đầu và cuối của một dải trang; nhận `begin`, `end`, bỏ trống là `trống`
-- `\igmidxsee{mục}{đích}`: Dòng “xem thêm” dưới một mục.
-  - `{mục}`: mục từ
-  - `{đích}`: mục cần xem
-- `\igmprintbookindex`: In trang chỉ mục.
 - `\igmtocback{tên}{trang}`: Thêm dòng cuối sách vào mục lục, không in ra tại chỗ.
   - `{tên}`: tên dòng
   - `{trang}`: để trống là trang hiện tại
 
-Ghi mục rồi in chỉ mục.
+Chỉ mục ba cột có dòng riêng trong mục lục.
 
 ```latex
 \clearpage
-Số nguyên tố\igmidx[sort=so nguyen to, range=begin]{số nguyên tố} và hợp số\igmidx[sort=hop so]{hợp số}.
-Số thập phân tuần hoàn\igmidx[sort=so thap phan]{số thập phân!tuần hoàn}.
+Số nguyên tố\BookIndex[range=begin]{số nguyên tố} và hợp số\BookIndex{hợp số}.
+Số thập phân tuần hoàn\BookIndex{số thập phân!tuần hoàn}.
 \clearpage
-Phép sàng\igmidx[sort=phep sang]{phép sàng}\igmidx[sort=so nguyen to, range=end]{số nguyên tố}.
-\igmidxsee{phép sàng}{số nguyên tố}
+Phép sàng\BookIndex[see={số nguyên tố}]{phép sàng}\BookIndex[range=end]{số nguyên tố}.
 \igmtocback{Chỉ mục}{}
-\igmprintbookindex
+\BookPrintIndex
 ```

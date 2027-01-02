@@ -41,13 +41,14 @@
 \BookDeclareText{en}{stewart.key}{A}
 \BookDeclareText{vi}{stewart.review}{TK}
 \BookDeclareText{en}{stewart.review}{R}
+\BookDeclareText{vi}{similar}{Luyện tập}
+\BookDeclareText{en}{similar}{Practice}
 % nhãn của thành phần riêng: tiếng Việt lấy nguyên từ bảng nhãn của gói, ở đây chỉ thêm tiếng Anh
 \newcommand{\st@ts@own}[2]{%
   \expandafter\let\expandafter\st@tmp\csname st@lab@#1\endcsname
   \expanded{\noexpand\BookDeclareText{vi}{stewart.own.#1}{\unexpanded\expandafter{\st@tmp}}}%
   \BookDeclareText{en}{stewart.own.#1}{#2}\st@setlabel{#1}{\BookText{stewart.own.#1}}}
 \st@ts@own{figure}{Figure}
-\st@ts@own{bio}{BIOGRAPHY}
 \st@ts@own{modeling}{MODELING}
 \st@ts@own{fieldVL}{PHYSICS}
 \st@ts@own{fieldSH}{BIOLOGY}
@@ -69,8 +70,6 @@
 \st@ts@own{conclusion}{Conclusion}
 \st@ts@own{thinkingcaps}{REASONING}
 \st@ts@own{thinking}{Reasoning}
-\st@ts@own{practice}{PRACTICE}
-\st@ts@own{practiceanswer}{ANSWER}
 \st@ts@own{formula}{Formula}
 \st@ts@own{icongraph}{Draw or read a graph}
 \st@ts@own{iconcas}{Use a calculator}
@@ -162,6 +161,11 @@
 \newcommand{\st@ts@closebar}{\par\end{tcolorbox}\st@thmend}
 \BookDeclareRenderer{concept}{\st@ts@openbar{}}{\st@ts@closebar}
 \BookDeclareRenderer{recall}{\st@ts@openbar{}}{\st@ts@closebar}
+\BookDeclareRenderer{extend}{\st@ts@openbar{}}{\st@ts@closebar}
+\BookDeclareRenderer{explore}
+  {\st@setlabel{discovery}{\st@ts@upper{\BookName}\BookIfValueTF{number}{ \BookValue{number}}{}}%
+   \BookWithValue{title}{\begin{st@discovery}}}
+  {\end{st@discovery}}
 \BookDeclareRenderer{summary}
   {\BookWithValue{title}{\st@ts@summary}}
   {\par\st@ts@endrule}
@@ -174,12 +178,33 @@
 \newcommand{\st@ts@summary}[1]{%
   \st@do@section{\BookText{stewart.review}}{\ifblank{#1}{\BookName}{#1}}\st@bodyfont}
 
+\newif\ifst@ts@inexample
 %% --- ví dụ: gói bắt buộc có mức độ, hợp đồng thì không, nên bỏ phần sao và tên mức ---
 \BookDeclareRenderer{example}
-  {\st@setlabel{example}{\st@ts@upper{\BookName}}%
+  {\st@ts@inexampletrue\st@setlabel{example}{\st@ts@upper{\BookName}}%
    \def\st@exsetlevel{\def\st@exn{0}\def\st@exname{}\colorlet{stExCol}{stVD}}\let\st@exstars\@gobble
    \BookWithValue{title}{\begin{st@example}}}
   {\end{st@example}}
+% Bài tương tự nằm sát lời giải trong ví dụ; đứng riêng thì cách khối trên và khối dưới.
+\newcommand{\st@ts@practicegap}{\ifst@ts@inexample\else\par\addvspace{0.7\baselineskip}\fi}
+\BookDeclareRenderer{similar}
+  {\st@ts@practicegap
+   \st@setlabel{practice}{\st@ts@upper{\BookName}}\st@setlabel{practiceanswer}{\st@ts@upper{\BookText{result}}}%
+   \BookWithValue{answer}{\BookWithValue{title}{\begin{st@practice}}}}
+  {\end{st@practice}\st@ts@practicegap}
+
+%% --- bước: trong ststrategy thì gom lại để vẽ số và mũi tên; nơi khác là dòng chữ đậm ---
+\newif\ifst@ts@collect
+\renewcommand*{\st@openstrategy}{\BookOpenSteps\st@ts@collecttrue}
+\BookDeclareRenderer{step}{%
+  \ifst@ts@collect
+    \BookWithValue{title}{\BookWithValue{number}{\st@step}}{#1}%
+  \else
+    \parindent\z@
+    \BookIfValueTF{title}{\st@solstep{\BookName\space\BookValue{number}. \BookValue{title}}}%
+      {\par\addvspace{3pt}\noindent\textbf{\BookName\space\BookValue{number}.}\enspace\ignorespaces}%
+    #1\par\addvspace{3pt}%
+  \fi}
 
 %% --- lề: chữ đi vào cột lề; ở trong hộp, nơi không đặt được ghi chú lề, thì in tại chỗ ---
 \newif\ifst@ts@margin
@@ -214,6 +239,29 @@
   {\st@ts@checkmargin
    \ifst@ts@margin\st@ts@grab\st@ts@asidelabel{stBlue}{\st@ts@name}\else\par\noindent\st@ts@label{stBlue}{\st@ts@name}\hspace{6pt}\fi}
   {\ifst@ts@margin\st@ts@endgrab\st@marginpar{\st@marginstart{stBlue}\noindent\usebox{\st@ts@box}\par}\else\par\fi}
+
+% Tiểu sử: đặt được ngay giữa đoạn văn, nên không ngắt đoạn khi chữ đang ở dòng chính của trang.
+% Mức lồng 0 là trang, 1 là đoạn văn của trang; sâu hơn là trong hộp, nơi không có cột lề.
+\newcommand{\st@ts@biohead}{%
+  \BookIfValueTF{image}{%
+    \noindent\BookWithValue{image}{\includegraphics[width=\linewidth,height=4.2cm,keepaspectratio]}\par
+    \BookIfValueTF{credit}{\vspace{1pt}\st@bioline{\BookValue{credit}}}{}\vspace{4pt}}{}%
+  \BookIfValueTF{name}{\st@bioname{\BookValue{name}}}{}%
+  \BookIfValueTF{years}{\st@bioline{\BookValue{years}}}{}%
+  \BookIfValueTF{role}{\st@bioline{\BookValue{role}}}{}}
+\BookDeclareRenderer{biography}
+  {\ifnum\directlua{tex.sprint(tex.nest.ptr)}>\ifhmode 1 \else 0 \fi\st@ts@marginfalse\else\st@ts@margintrue\fi
+   \st@setlabel{bio}{\st@ts@name}%
+   \ifst@ts@margin
+     \setbox\st@ts@box\vbox\bgroup\color@begingroup
+       \hsize\marginparwidth\@parboxrestore\@marginparreset
+       \raggedright\st@supportfont\parindent=0pt
+       \begin{st@biobox}{\st@ts@biohead}%
+   \else
+     \par\begin{st@biobox}[width=\linewidth,before skip=6pt,after skip=6pt]{\st@ts@biohead}%
+   \fi}
+  {\end{st@biobox}%
+   \ifst@ts@margin\color@endgroup\egroup\st@marginpar{\unvbox\st@ts@box}\fi}
 
 %% --- hình ---
 \newcommand{\st@ts@caption}{%

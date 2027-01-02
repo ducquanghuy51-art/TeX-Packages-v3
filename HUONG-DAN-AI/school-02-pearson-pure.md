@@ -363,25 +363,6 @@ Thu hẹp phần chữ.
   {Hint}{Dùng $|z|=\sqrt{a^2+b^2}$.}
 ```
 
-- `\begin{cpchallenge}[nhãn]`: Hộp thử thách màu tím.
-  - `[nhãn]`: bỏ trống thì dùng nhãn có sẵn
-
-Nhãn có sẵn.
-
-```latex
-\begin{cpchallenge}
-  Tìm mọi số phức $z$ thỏa mãn $z^2 = 3 + 4\mathrm{i}$.
-\end{cpchallenge}
-```
-
-Đổi nhãn.
-
-```latex
-\begin{cpchallenge}[Câu hỏi mở]
-  Có số phức nào bằng chính nghịch đảo của nó không?
-\end{cpchallenge}
-```
-
 ### Lời giải có chú thích
 
 - `\cpexstepcont{công thức}{chú thích}`: Một dòng tính như BookExplain nhưng sát dòng trước.

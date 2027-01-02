@@ -18,18 +18,18 @@ Sách giáo khoa toán chia theo **chủ đề**: mỗi chủ đề một màu, 
 \BookChapter{Số nguyên tố}
 \BookSection{Các loại số}
 \begin{BookDefinition}
-  Số nguyên tố\igmidx[sort=so nguyen to]{số nguyên tố} chỉ có hai ước.
+  Số nguyên tố\BookIndex{số nguyên tố} chỉ có hai ước.
 \end{BookDefinition}
 \begin{BookExercise}
   \begin{BookQuestion} Liệt kê các số nguyên tố nhỏ hơn $20$. \end{BookQuestion}
 \end{BookExercise}
 \backmatter
 \igmtocback{Chỉ mục}{}
-\igmprintbookindex
+\BookPrintIndex
 \end{document}
 ```
 
-Chạy `latexmk <tệp>.tex` từ thư mục gói; bước sắp chỉ mục được chạy tự động. PDF ra ở `build/`. Gói chỉ chạy bằng LuaLaTeX và luôn in hai mặt.
+Chạy `latexmk <tệp>.tex` từ thư mục gói. PDF ra ở `build/`. Gói chỉ chạy bằng LuaLaTeX và luôn in hai mặt.
 
 ## Chủ đề và chương
 
@@ -46,9 +46,9 @@ Chạy `latexmk <tệp>.tex` từ thư mục gói; bước sắp chỉ mục đ�
 
 Mốc và lời phải ở cùng trang. Đường mũi tên cắt qua chữ thì chỉnh bằng `shift`, `bend`, `tail`, `tip`.
 
-## Chỉ mục tiếng Việt
+## Chỉ mục
 
-Mục có dấu phải kèm khóa xếp không dấu: `\igmidx[sort=hop so]{hợp số}`. Mục con viết sau dấu `!`. Hai trang liền nhau không tự gộp thành khoảng: dùng `range=begin` và `range=end`.
+`\BookIndex{hợp số}` ghi một mục, mục con viết sau dấu `!`; `\BookPrintIndex` in chỉ mục ba cột. Thứ tự theo bảng chữ cái tiếng Việt, không cần khóa `sort`. Các trang liền nhau tự gộp thành khoảng. Chỉ mục có từ lượt biên dịch thứ hai.
 
 ## Giới hạn
 

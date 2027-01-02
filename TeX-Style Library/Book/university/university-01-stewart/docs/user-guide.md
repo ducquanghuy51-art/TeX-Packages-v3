@@ -42,8 +42,9 @@ Chạy `latexmk <tệp>.tex` từ thư mục gói; cần ít nhất hai lượt,
 ## Lời giải
 
 - `\BookExplain` và `\sttwocolsol` tự chọn hai cột hay xếp chồng theo độ dài. Muốn cố định thì dùng khóa `layout`.
-- Lời giải, ví dụ và các hộp phương pháp ngắt trang được; `stdiscovery` và `\stresult` thì không.
+- Lời giải, ví dụ và các hộp phương pháp ngắt trang được; `BookExplore` và `\stresult` thì không.
 
 ## Giới hạn
 
-- `BookNote` và `\stbiobox` nằm ở cột lề. Trong hộp không có cột lề: `BookNote` in tại chỗ, còn `\stbiobox` thì không dùng được.
+- `BookNote` và `BookBiography` nằm ở cột lề. Trong hộp không có cột lề nên cả hai in tại chỗ.
+- `BookBiography` đặt được ngay giữa đoạn văn: đoạn văn không bị ngắt.

@@ -51,7 +51,6 @@ Ba tên này khai trước `\documentclass`, chỉ cần khi dùng `fonts=licens
 | `\igcnumberbox{2,9,15}` | khung số cho sẵn, đặt đầu `BookExercise` |
 | `\igcsummarycolumn{tên cột}{\item …}` | một cột của `BookSummary`; dùng hai lần cho hai cột |
 | `\igcexamsection{tên}` | tên nhóm câu trong `BookExam` |
-| `\igcexamsource{nguồn}` | nguồn của câu hỏi, chữ nghiêng canh phải |
 
 ## Hình
 

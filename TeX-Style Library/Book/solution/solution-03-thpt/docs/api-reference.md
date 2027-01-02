@@ -12,13 +12,12 @@ Mẫu dùng đủ mọi tên dưới đây: [`examples/showcase.tex`](../example
 
 Các nhãn in sẵn theo `locale` của `tsbook`. Màu theo bảng màu đang dùng, để vẽ hình: `smPrimary` (cấu trúc), `smAnswer` (đúng), `smScore` (sai, điểm trừ), `smHack` (nhấn), `smBg` (nền nhạt).
 
-## Lời giải từng bước
+## Kết luận và hai cách giải
 
-Dùng trong `BookSolution`. Lời giải có `\smstep`, `\smphase` hay `smtfsolution` thì các khối nối nhau trên nền trang; lời giải thường nằm trong một khối nền nhạt.
+Dùng trong `BookSolution`. Lời giải có `\BookStep`, `\smphase` hay `smtfsolution` thì các khối nối nhau trên nền trang; lời giải thường nằm trong một khối nền nhạt. `\BookStep` đếm lại từ 1 ở mỗi lời giải, mỗi cách trong `smtwoways`, mỗi `\smphase` và mỗi `\smtfitem`.
 
 | Tên | Ý nghĩa |
 | :--- | :--- |
-| `\smstep{số}{tên}{nội dung}` | một bước trên trục mốc |
 | `\smconc{ý}{true hoặc false}{lý do}` | dòng kết luận một ý đúng sai |
 | `\begin{smtwoways}{cách 1}{cách 2}` | hai cách giải cạnh nhau |
 | `\smwaybreak` | ngăn hai cách trong `smtwoways` |
@@ -44,7 +43,6 @@ Dùng trong `BookSolution`. Lời giải có `\smstep`, `\smphase` hay `smtfsolu
 
 | Tên | Ý nghĩa |
 | :--- | :--- |
-| `\smscore{điểm}` | huy hiệu điểm; số âm là điểm trừ |
 | `\smtotalscore{điểm}` | tổng điểm |
 | `\begin{smrubric}[tên]{tổng}` | bảng barem, tự kiểm tổng các mốc |
 | `\smrubrichead{tên nhóm}` | đầu nhóm |
@@ -70,9 +68,9 @@ Dùng trong `BookSolution`. Lời giải có `\smstep`, `\smphase` hay `smtfsolu
 | :--- | :--- |
 | `\begin{smtrap}{tên}` | hộp bẫy mất điểm |
 | `\smwrong[điểm trừ]{chữ}`, `\smright{chữ}` | cách làm sai, cách làm chuẩn |
-| `\begin{smextend}{tên}` | hộp mở rộng |
-| `\smgeneral[nhãn]{công thức}` | công thức tổng quát |
-| `\smsimilar{đề}{đáp số}` | bài tự luyện |
+| `\smgeneral[nhãn]{công thức}` | công thức tổng quát, thường đặt trong `BookExtend` |
+
+`BookSimilar` đặt trong `BookExtend` thì được đánh số: TỰ LUYỆN 1, 2…; đứng một mình thì không có số.
 
 ## Đồ thị và bảng biến thiên
 

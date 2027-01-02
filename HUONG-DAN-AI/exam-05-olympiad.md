@@ -233,8 +233,6 @@ Chỉ `exam-05-olympiad` có các lệnh dưới đây; đổi `style` thì ph�
   - `[tên]`: tên khẳng định, in trong ngoặc
 - `\begin{obclaimproof}[tên]`: Chứng minh khẳng định, kết thúc bằng hình thoi.
   - `[tên]`: nhãn thay cho nhãn có sẵn
-- `\obscore{điểm}`: Mốc điểm ở lề ngoài. Tổng các mốc được so với điểm của câu; lệch thì có cảnh báo khi dựng.
-  - `{điểm}`: số điểm của bước
 
 Khẳng định, chứng minh và mốc điểm. Câu có marks=7 nên các mốc cộng lại phải bằng 7.
 
@@ -246,11 +244,11 @@ Khẳng định, chứng minh và mốc điểm. Câu có marks=7 nên các mố
       Với mọi $a,b,c>0$ ta có $(a+b+c)^2\ge 3(ab+bc+ca)$.
     \end{obclaim}
     \begin{obclaimproof}
-      Bất đẳng thức tương đương với $\frac12\obsumcyc(a-b)^2\ge 0$.\obscore{2}
+      Bất đẳng thức tương đương với $\frac12\obsumcyc(a-b)^2\ge 0$.\BookScore{2}
     \end{obclaimproof}
     Theo Cauchy--Schwarz,
-    \[ \obsumcyc \frac{a}{b+c}\ge\frac{(a+b+c)^2}{2(ab+bc+ca)}.\obscore{3} \]
-    Kết hợp với khẳng định trên ta được điều phải chứng minh.\obscore{2}
+    \[ \obsumcyc \frac{a}{b+c}\ge\frac{(a+b+c)^2}{2(ab+bc+ca)}.\BookScore{3} \]
+    Kết hợp với khẳng định trên ta được điều phải chứng minh.\BookScore{2}
   \end{BookSolution}
 \end{BookQuestion}
 ```
@@ -308,17 +306,6 @@ Nhãn có sẵn.
 \end{obremark}
 ```
 
-- `\begin{obextension}[tên]`: Mở rộng.
-  - `[tên]`: nhãn thay cho nhãn có sẵn
-
-Nhãn có sẵn.
-
-```latex
-\begin{obextension}
-  Thay số $3$ bằng số nguyên tố lẻ $p$ bất kỳ thì kết quả đổi thế nào?
-\end{obextension}
-```
-
 - `\begin{obcommentary}[tên]`: Bình luận.
   - `[tên]`: nhãn thay cho nhãn có sẵn
 
@@ -339,27 +326,6 @@ Nhãn có sẵn.
 \begin{obgeneralization}
   Với $x_1,\dots,x_n>0$ có tổng $s$ thì $\sum_{i=1}^n \frac{x_i}{s-x_i}\ge\frac{n}{n-1}$.
 \end{obgeneralization}
-```
-
-- `\begin{obsimilarprob}[khóa]`: Bài toán tương tự, có đáp số ngắn.
-  - `[khóa]`: các khóa title, answer
-  - `title=`: nhãn của khung; chữ, bỏ trống là `nhãn có sẵn`
-  - `answer=`: đáp số in ở góc dưới; chữ, bỏ trống là `trống`
-
-Có đáp số.
-
-```latex
-\begin{obsimilarprob}[answer={$2$}]
-  Tìm giá trị nhỏ nhất của $\frac{a}{b}+\frac{b}{a}$ với $a,b>0$.
-\end{obsimilarprob}
-```
-
-Đổi nhãn.
-
-```latex
-\begin{obsimilarprob}[title={Tự luyện}]
-  Chứng minh rằng $a^2+b^2+c^2\ge ab+bc+ca$ với mọi số thực $a,b,c$.
-\end{obsimilarprob}
 ```
 
 ### Hình cạnh đề

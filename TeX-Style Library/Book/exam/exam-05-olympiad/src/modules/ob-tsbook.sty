@@ -134,6 +134,23 @@
   \ob@ts@box{}{\BookCase{kind}{{tip}{\ob@icon@bulb}{warning}{\ob@ts@icon@alert}}{\ob@icon@comment}}{\BookTitleOrName}%
   \ob@ts@rowend#1\end{ob@remarkbox}}
 
+%% --- mở rộng, bài tương tự: ô ghi chú của gói, biểu tượng theo loại ---
+\BookDeclareText{vi}{similar}{Bài toán tương tự}
+\newcommand\ob@ts@noteopen[2]{% khóa tcolorbox, biểu tượng
+  \ob@ts@box{#1}{#2}{\BookName\BookIfValueTF{title}{\hspace{8pt}{\normalfont\itshape\color{ob@gray}\BookValue{title}}}{}}%
+  \par\nobreak\vspace{3pt}\noindent\ignorespaces}
+\BookDeclareRenderer{extend}
+  {\ob@ts@noteopen{}{\BookCase{kind}{{challenge}{\ob@icon@spark}}{\ob@icon@pencil}}}
+  {\end{ob@remarkbox}}
+\BookDeclareRenderer{similar}
+  {\ob@ts@noteopen{tsob plain}{\ob@icon@target}}
+  {\BookIfValueTF{answer}{\ob@simanswer{\BookText{result}}{\BookValue{answer}}}{}\end{ob@remarkbox}}
+
+%% --- mốc điểm ở lề ngoài: bỏ khoảng trắng đứng trước để mốc không rớt xuống dòng riêng ---
+\BookDeclareRenderer{score}{%
+  \ifhmode\ifdim\lastskip>\z@\unskip\nobreak\fi\fi
+  \ob@scoretag{\BookIfDeductionTF{$-$}{+}#1}}
+
 %% --- ví dụ và câu hỏi: thẻ "Bài" của gói, vạch dọc trái, sao độ khó ---
 \newcommand\ob@ts@openprob{\par\if@nobreak\else\ob@needspace{6\baselineskip}\fi\begin{ob@pbox}\noindent\ob@ts@tag{\ob@ts@numbered}}
 \BookDeclareRenderer{example}{\ob@ts@openprob\ob@ts@source\ob@ts@rowend}{\end{ob@pbox}}
@@ -172,7 +189,7 @@
 \newcommand\ob@ts@head[2]{% tên khối, màu
   \BookIfValueTF{title}{\def\ob@ts@way{\BookValue{title}}}{\let\ob@ts@way\@empty}\ob@anshead{#1}{\ob@ts@way}{#2}}
 \BookDeclareRenderer{hint}{\ob@ts@head{\BookName}{ob@accent}\begin{ob@hintbox}\ignorespaces}{\end{ob@hintbox}}
-% Khẳng định đánh số lại ở mỗi lời giải; tổng các mốc \obscore được so với điểm của câu.
+% Khẳng định đánh số lại ở mỗi lời giải; tổng của obrubric được so với điểm của câu.
 \BookDeclareRenderer{solution}{\ob@ans@reset\ob@ts@head{\BookName}{ob@main}\pushQED{\qed}\ignorespaces#1\popQED\par\ob@checkscores}
 \BookDeclareRenderer{answer}{%
   \par\nobreak\vspace{4pt}\noindent{\sffamily\small\bfseries\color{ob@accent}\BookName:}\enspace\ignorespaces#1\par}

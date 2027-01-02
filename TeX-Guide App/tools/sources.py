@@ -506,7 +506,7 @@ def own_compare(pages, table, native):
         rows.append({"id": style, "number": page["number"], "short": table["short"].get(style, page["meaning"]), "group": page["group"], "listed": page["own"] is not None,
                      "commands": sum(not n["environment"] for n in names), "environments": sum(n["environment"] for n in names), "keys": sum(len(n["keys"]) for n in names),
                      "topics": len(mine), "alone": sum(len(cells[t]) == 1 for t in mine), "themes": len(page["themes"]), "native": native[style]})
-    return {"styles": rows, "topics": [{"id": t["id"], "area": t["area"], "title": t["title"], "book": t.get("book", []), "cells": cells[t["id"]]} for t in table["topic"]]}
+    return {"styles": rows, "topics": [{"id": t["id"], "area": t["area"], "title": t["title"], "book": t.get("book", []), "keep": t.get("keep", ""), "cells": cells[t["id"]]} for t in table["topic"]]}
 
 
 def markdown_page(path):

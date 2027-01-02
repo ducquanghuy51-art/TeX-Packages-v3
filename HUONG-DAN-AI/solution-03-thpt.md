@@ -226,22 +226,7 @@ Bốn khóa dùng ở nhiều lệnh: `title` là tên in ở đầu; `number` l
 
 Chỉ `solution-03-thpt` có các lệnh dưới đây; đổi `style` thì phải bỏ chúng. Dùng xen với lệnh chung.
 
-### Lời giải từng bước
-
-- `\smstep{số}{tên}{nội dung}`: Một bước trên trục mốc.
-  - `{số}`: số thứ tự
-  - `{tên}`: tên bước
-  - `{nội dung}`: lời giải của bước
-
-Ba bước có điểm từng bước.
-
-```latex
-\begin{BookSolution}[show=inline]
-  \smstep{1}{Tính đạo hàm}{\BookExplain{y'=3x^2-6x+m}{Tham số $m$ giữ nguyên.} \smscore{0.25}}
-  \smstep{2}{Đặt điều kiện}{\BookExplain{\Delta'=9-3m>0\iff m<3}{Hai nghiệm phân biệt.} \smscore{0.25}}
-  \smstep{3}{Kết luận}{\BookExplain{x^3-3x^2+mx-1 \text{ có hai điểm cực trị}\iff\Delta'=9-3m>0\iff m<3}{Dòng dài thì đặt lời giải thích bên dưới.}}
-\end{BookSolution}
-```
+### Kết luận và hai cách giải
 
 - `\smconc{ý}{đúng sai}{lý do}`: Dòng kết luận một ý đúng sai.
   - `{ý}`: ví dụ a)
@@ -330,16 +315,14 @@ Một dòng hợp lý, một dòng vô lý.
 
 ### Barem
 
-- `\smscore{điểm}`: Huy hiệu điểm ở cuối dòng.
-  - `{điểm}`: số âm là điểm trừ
 - `\smtotalscore{điểm}`: Tổng điểm. Ngay sau smrubric cùng số điểm thì không in lại.
   - `{điểm}`: tổng số điểm
 
-Cộng, trừ và tổng.
+Đặt sau các mốc điểm.
 
 ```latex
-Tính đúng đạo hàm. \smscore{0.50}\par
-Lấy cả dấu bằng. \smscore{-0.25}\par
+Tính đúng đạo hàm. \BookScore{0.50}\par
+Lấy cả dấu bằng. \BookScore{-0.25}\par
 Cả câu. \smtotalscore{1.0}
 ```
 
@@ -440,23 +423,20 @@ Sai và đúng.
 \end{smtrap}
 ```
 
-- `\begin{smextend}{tên}`: Hộp mở rộng.
-  - `{tên}`: tên phần mở rộng
 - `\smgeneral[nhãn]{công thức}`: Công thức tổng quát.
   - `[nhãn]`: bỏ trống là nhãn có sẵn
   - `{công thức}`: không cần dấu đô la
-- `\smsimilar{đề}{đáp số}`: Bài tự luyện.
-  - `{đề}`: đề bài
-  - `{đáp số}`: đáp số
 
-Công thức và bài tương tự.
+Trong phần mở rộng, kèm bài tự luyện.
 
 ```latex
-\begin{smextend}{Từ một bài toán đến công thức}
+\begin{BookExtend}[title={Từ một bài toán đến công thức}]
   Parabol $y=a(x-x_1)(x-x_2)$ và trục hoành giới hạn một hình phẳng có diện tích
   \smgeneral{S=\dfrac{|a|\,(x_2-x_1)^3}{6}}
-  \smsimilar{Tính diện tích hình phẳng giới hạn bởi $y=x^2-2x$ và $y=x$.}{$S=\dfrac{9}{2}$}
-\end{smextend}
+  \begin{BookSimilar}[answer={$S=\dfrac{9}{2}$}]
+    Tính diện tích hình phẳng giới hạn bởi $y=x^2-2x$ và $y=x$.
+  \end{BookSimilar}
+\end{BookExtend}
 ```
 
 ### Đồ thị

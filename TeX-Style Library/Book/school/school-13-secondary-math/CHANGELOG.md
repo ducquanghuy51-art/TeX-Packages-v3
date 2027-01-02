@@ -3,6 +3,15 @@
 Tất cả các thay đổi đáng chú ý của dự án được ghi nhận tại đây.
 
 ## [Unreleased]
+- Hộp khám phá và trang chỉ mục thành lệnh chung; tên cũ không còn nhận:
+
+  | Tên cũ | Cách viết mới |
+  | :--- | :--- |
+  | `\begin{mcscallout}{invest}`, `\mcsboxhead{tiêu đề}` bên trong | `\begin{BookExplore}[title={tiêu đề}]`; hộp như cũ, tab thêm số |
+  | `\mcsentry{mục, trang}`, cấp `1`, `2` | `\BookIndex{mục}` tại chỗ nhắc tới; `\BookIndex{mục!mục con}` |
+  | `\mcsseealso{đích}` | `\BookIndex[see={đích}]{mục}` |
+  | `\mcsindexpage`, `\mcshero` và `\mcstheme{back}` đi kèm | `\BookPrintIndex`: cùng lưới bốn cột, tự xếp, tự chia cột và sang trang |
+  | `\mcsindexgap`, `\mcsindexragged` | bỏ; khoảng giữa hai chữ cái tự đặt, các cột cao tự nhiên |
 - `\mcsblank` thành lệnh chung `\BookBlank{đáp án}`: ô vuông giữ nguyên, nới khi đáp án dài; bản giáo viên in đáp án. Tên cũ không còn nhận.
 - `\mcskey` thành lệnh chung `\BookKey`, nét vẽ giữ nguyên; tên cũ không còn nhận.
 - `mcsdual`: có `tab` mà không có tiêu đề hai bên thì hàng đầu nằm dưới tab; đổi `head` thì hàng đầu dời theo. Hàng đã khai dòng đầu bằng tay không đổi.

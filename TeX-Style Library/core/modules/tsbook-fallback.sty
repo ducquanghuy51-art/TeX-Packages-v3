@@ -291,20 +291,23 @@
   { \__tsbook_unborrow: }
 \BookDeclareRenderer {table}
   {
-    \par \addvspace { \medskipamount }
-    \begin {center}
+    \par \addvspace { \medskipamount } \noindent
+    \__tsbook_side_line:
+    \begin {minipage} { \l__tsbook_side_line_dim }
+      \centering
       \__tsbook_strong:n { \BookName \BookIfValueTF {number} { \nobreakspace \BookValue {number} } { } . }
       \BookIfValueTF {caption} { \c_space_tl \BookValue {caption} } { } \par \nobreak \smallskip
       \BookStyleTableHead { \textbf {##1} }
       \BookTabular { } { } { \hline \BookIfValueTF {head} { \BookTableHead \\ \hline } { } #1 \hline }
-      \BookIfValueTF {note} { \par \nobreak \smallskip { \small \BookValue {note} } } { }
-    \end {center}
+      \BookIfValueTF {note} { \par \nobreak \smallskip { \small \BookValue {note} \par } } { }
+    \end {minipage}
+    \par \addvspace { \medskipamount }
   }
 \BookDeclareRenderer {printindex}
   {
-    \section * { \BookTitleOrName }
-    \begin {multicols} {2}
-      \raggedright
+    \begin {multicols} {2} [ \section * { \BookTitleOrName } ]
+      \raggedcolumns \raggedright
+      \skip_zero:N \parskip
       \BookMapIndex
         { \par \addvspace { \medskipamount } \noindent \__tsbook_strong:n {##1} \par \nobreak }
         {

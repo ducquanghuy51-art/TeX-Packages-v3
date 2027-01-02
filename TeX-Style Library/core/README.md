@@ -52,7 +52,7 @@ Cách vẽ của dạng `pair` nhận hai nội dung ở `#1`, `#2`: `sidefigure
 
 Cách vẽ của dạng `field` (`blank`) nhận đáp án ở `#1`, chạy trong một hộp ngang ở chế độ chữ, kể cả khi lệnh đứng trong công thức. Gọi `\BookSetBlank` trước, rồi vẽ ô hay nét rộng `\BookBlankWidth` và đặt `\usebox\BookBlankBox` vào; đừng in thẳng `#1`, vì bản học sinh không được thấy.
 
-Cách vẽ của `score` nhận số không dấu ở `#1`; `\BookIfDeductionTF` cho biết đó là mức trừ. `step` nhận nội dung ở `#1`, số thứ tự ở `\BookValue{number}`; khung riêng của gói chứa `\BookStep` thì gọi `\BookOpenSteps` lúc mở để đếm lại từ 1. `table` nhận các hàng ở `#1`, hàng cuối luôn có `\\`:
+Cách vẽ của `score` nhận số không dấu ở `#1`; `\BookIfDeductionTF` cho biết đó là mức trừ. `step` nhận nội dung ở `#1`, số thứ tự ở `\BookValue{number}`; khung riêng của gói chứa `\BookStep` thì gọi `\BookOpenSteps` ngay sau khi mở nhóm: bên trong đếm từ 1, đóng khung thì bên ngoài đếm tiếp. `table` nhận các hàng ở `#1`, hàng cuối luôn có `\\`:
 
 ```latex
 \BookDeclareRenderer{table}{\BookStyleTableHead{\textbf{##1}}% mã bọc mỗi ô của hàng đầu

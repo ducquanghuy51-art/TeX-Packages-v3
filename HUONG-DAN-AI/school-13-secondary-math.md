@@ -305,7 +305,7 @@ Phím máy tính rộng hơn.
 
 - `\begin{mcscallout}[bề rộng]{loại}`: Hộp có tab; không ngắt trang.
   - `[bề rộng]`: rộng bằng cột chữ hay hết khối chữ; nhận `column`, `full`, bỏ trống là `column`
-  - `{loại}`: tech: công nghệ; invest: khảo sát; activity: hoạt động; nhận `tech`, `invest`, `activity`
+  - `{loại}`: tech: công nghệ; activity: hoạt động; nhận `tech`, `activity`
 - `\mcsboxhead{chữ}`: Tiêu đề nhỏ trong hộp.
   - `{chữ}`: tiêu đề
 - `\mcsboxpart{nhãn}{chữ}`: Ý có nhãn trong hộp.
@@ -323,10 +323,10 @@ Công nghệ.
 \end{mcscallout}
 ```
 
-Khảo sát, có tiêu đề nhỏ và các ý.
+Hoạt động, có tiêu đề nhỏ và các ý.
 
 ```latex
-\begin{mcscallout}{invest}
+\begin{mcscallout}{activity}
   \mcsboxhead{Dùng quân đếm}
   \mcsboxpart{a}{Tạo mọi mảng có thể\\với mười hai quân đếm.}
   \mcsboxpart{b}{Những số nào chỉ cho đúng hai mảng?}
@@ -602,36 +602,4 @@ Bóng thoại và khung ảnh.
 \mcsbubble{200}{460}{410}{512}{160}{545}{Hãy đếm số bước nhảy,\\đừng đếm số vạch!}
 \mcspinnedphoto{640}{520}{300}{190}{7}
 Hai hình dưới đây đặt theo tọa độ trang.
-```
-
-### Trang chỉ mục
-
-- `\mcsindexpage[khóa]{cột 1}{cột 2}{cột 3}{cột 4}`: Trang chỉ mục bốn cột.
-  - `[khóa]`: các khóa top, bottom
-  - `{cột 1}`: các mục
-  - `{cột 2}`: các mục
-  - `{cột 3}`: các mục
-  - `{cột 4}`: các mục
-  - `top=`: dòng đầu cách mép trên trang; số (mcsu), bỏ trống là `111`
-  - `bottom=`: khác 0 thì các cột giãn cho bằng đáy ở đó; số (mcsu), bỏ trống là `0`
-- `\mcsentry[cấp]{chữ}`: Một mục.
-  - `[cấp]`: 0, 1 hoặc 2; bỏ trống là 0
-  - `{chữ}`: mục từ và số trang
-- `\mcsseealso[cấp]{chữ}`: Dòng “xem thêm”.
-  - `[cấp]`: bỏ trống là 1
-  - `{chữ}`: mục cần xem
-- `\mcsindexgap`: Khoảng ngăn hai nhóm chữ cái.
-- `\mcsindexragged`: Cột này không giãn cho bằng đáy.
-
-Chỉ mục có bốn cột.
-
-```latex
-\mcstheme{back}\pagestyle{mcs-index}
-\mcshero[filled]{Chỉ mục}
-\mcsindexpage[top=207, bottom=407]
-  {\mcsentry{bảng số liệu, 4}\mcsentry[1]{bảng lưới, 4}\mcsentry[2]{tiêu đề đậm, 4}
-   \mcsentry{bước nhảy, 4}}
-  {\mcsentry{lưới ô, 4}\mcsindexgap\mcsentry{mảng, 4}\mcsentry{máy tính, 4}\mcsseealso{phép nhân}}
-  {\mcsentry{nhiệt kế, 5}\mcsindexgap\mcsentry{phép nhân, 4}}
-  {\mcsindexragged\mcsentry{thước đo, 5}\mcsindexgap\mcsentry{trục số, 4}}
 ```

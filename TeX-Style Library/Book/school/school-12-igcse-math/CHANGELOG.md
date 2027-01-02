@@ -3,6 +3,12 @@
 Tất cả các thay đổi đáng chú ý của dự án được ghi nhận tại đây.
 
 ## [Unreleased]
+- Dòng nguồn thành lệnh chung, nét vẽ giữ nguyên; tên cũ không còn nhận:
+
+  | Tên cũ | Cách viết mới |
+  | :--- | :--- |
+  | `\igcexamsource{nguồn}` | `\BookSource{nguồn}` |
+- `\BookPrintIndex` in trên trang hai cột như lời giải cuối sách.
 - `\igcblank` thành lệnh chung `\BookBlank{đáp án}`: ô vuông giữ nguyên, nới khi đáp án dài; bản giáo viên in đáp án. Tên cũ không còn nhận.
 - `\igckeyword` thành lệnh chung `\BookTerm`, nét vẽ giữ nguyên; tên cũ không còn nhận.
 - `\igccalckey` thành lệnh chung `\BookKey`, nét vẽ giữ nguyên; tên cũ không còn nhận.

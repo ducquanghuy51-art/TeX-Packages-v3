@@ -1,11 +1,20 @@
 # Nhật ký thay đổi `olympiadbook.sty`
 
 ## [Unreleased]
+- Ba lệnh riêng thành lệnh chung, nét vẽ giữ nguyên; tên cũ không còn nhận:
+
+  | Tên cũ | Cách viết mới |
+  | :--- | :--- |
+  | `\obscore{2}` | `\BookScore{2}`; số âm là mức trừ, in dấu trừ ở lề |
+  | `\begin{obextension}[tên]` | `\begin{BookExtend}[title={tên}]`; thêm `kind=challenge` cho phần thử thách |
+  | `\begin{obsimilarprob}[title=..., answer=...]` | `\begin{BookSimilar}[title=..., answer=...]` |
+
+  `title` nay in sau nhãn có sẵn, không thay nhãn. Tổng các mốc điểm do lõi so với `marks`; gói chỉ còn so tổng của `obrubric`.
 - `obproofofclaim` → `obclaimproof`; `obmarkscheme`, `\obmarkitem` → `obrubric`, `\obrubricitem`. Khóa của `obsimilarprob`: `tieude`, `dapso` → `title`, `answer`; khóa lạ báo lỗi. Tên cũ không còn nhận.
 - Chỉ biên dịch bằng `lualatex`; máy khác dừng ngay với một dòng báo lỗi của `tsengine`. Chép gói sang máy khác thì chép kèm `core/modules/tsengine.sty` và `tsoptions.sty`.
 - Người viết chỉ dùng `Book*` và thành phần riêng của gói. Lệnh trùng `Book*` hoặc chỉ phục vụ dàn trang thành nội bộ (`\ob@…`); danh sách công khai còn lại ở `docs/api-reference.md`.
 - `examples/showcase.tex` viết lại bằng `Book*`; bản cũ thành bài thử `tests/cases/native.tex`, trang in không đổi.
-- Bảng thống kê và bảng tra cứu chuyên đề chạy được với `BookExam`, `BookQuestion`; chuyên đề khai bằng `\obtopics`. Tổng các mốc `\obscore` được so với `marks` của câu.
+- Bảng thống kê và bảng tra cứu chuyên đề chạy được với `BookExam`, `BookQuestion`; chuyên đề khai bằng `\obtopics`. Tổng các mốc `\BookScore` được so với `marks` của câu.
 - Tên gói LaTeX trùng tên style: `\usepackage{exam-05-olympiad}` thay cho `olympiadbook`. Mọi tệp mô-đun, lệnh, môi trường, bộ đếm, màu bắt đầu bằng tiền tố `ob`, sau tiền tố viết chữ thường (`\bookauthor` → `\obbookauthor`, `\bookedition` → `\obbookedition`). Tên cũ không còn nhận; bảng tên hiện hành ở `docs/api-map.json`.
 - Xóa hồ sơ duyệt cũ, bộ kiểm riêng và kế hoạch cũ của gói; bản in không đổi. README theo mẫu chung của thư viện.
 - Tên style và thư mục đổi thành `exam-05-olympiad`; `tsstyle` và `tctheme` đổi theo. Tên cũ trong `style=` không còn nhận; tên gói LaTeX không đổi.

@@ -261,7 +261,7 @@ Lỗi có sẵn, không thuộc hồ sơ kiểm toán; sửa theo yêu cầu "S�
 
 | Mã | Nguyên nhân | Cách sửa |
 |---|---|---|
-| LEAD-02 | `calcettable`, `calcetopentable`: số được tăng trong nhóm của môi trường, nên `\label` đặt sau bảng lấy số của thứ đứng trước, không cảnh báo | Dữ liệu mà `\label` đọc được đưa ra ngoài nhóm. Hành vi nay giống `\calcetfigure`: **trong bài tập, `\label` đặt sau bảng trỏ vào bảng (`Ex-k`)** |
+| LEAD-02 | `calcet@table`, `calcetopentable`: số được tăng trong nhóm của môi trường, nên `\label` đặt sau bảng lấy số của thứ đứng trước, không cảnh báo | Dữ liệu mà `\label` đọc được đưa ra ngoài nhóm. Hành vi nay giống `\calcetfigure`: **trong bài tập, `\label` đặt sau bảng trỏ vào bảng (`Ex-k`)** |
 | LEAD-03 | `\subfig` đọc bề rộng hộp sau khi đã dùng hộp (bằng 0) | Đọc bề rộng trước |
 | LEAD-04 | `\calcetbulletrow`: ô trái rộng đúng bằng bước cột; ô và dòng chứa hàng nhận được dấu ◀ | Thêm khoảng hở `CMP-07/col-gap`; trong hàng không nhận dấu |
 | LEAD-05 | Sau tiêu đề không cấm ngắt trang. Phạm vi **rộng hơn hai lỗi thấy trong demo**: `\section`, `\subsection`, `\calcetsubheading`, `\calcetsubhead` và đáp án Quick Check đều có thể nằm lẻ cuối trang (quét 34 độ cao mỗi loại: 1–8 vị trí lỗi) | `\nobreak` sau tiêu đề, sau lời dẫn mục và vạch của nó. Quét lại: 0 trên 374 vị trí, hai engine. Tiêu đề khối bài tập vốn không lỗi |

@@ -360,10 +360,8 @@ Hai cột.
 
 - `\igcexamsection{tên}`: Tên nhóm câu trong BookExam.
   - `{tên}`: tên nhóm
-- `\igcexamsource{nguồn}`: Nguồn của câu hỏi, chữ nghiêng canh phải.
-  - `{nguồn}`: tên đề, số câu
 
-Hai nhóm câu, có nguồn.
+Hai nhóm câu.
 
 ```latex
 \begin{BookExam}[title={Luyện tập cuối phần}, time={30 phút}]
@@ -374,7 +372,7 @@ Hai nhóm câu, có nguồn.
   \igcexamsection{Câu hỏi tổng hợp}
   \begin{BookQuestion}[marks=3]
     Một người đi 45 km trong 2 giờ 30 phút. Tính vận tốc trung bình.
-    \igcexamsource{Nhóm Biên soạn, đề số 1, câu 3}
+    \BookSource{Nhóm Biên soạn, đề số 1, câu 3}
   \end{BookQuestion}
 \end{BookExam}
 ```

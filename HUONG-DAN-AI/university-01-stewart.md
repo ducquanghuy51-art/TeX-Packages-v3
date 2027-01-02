@@ -228,18 +228,6 @@ Chỉ `university-01-stewart` có các lệnh dưới đây; đổi `style` thì
 
 ### Lý thuyết
 
-- `\begin{stdiscovery}{tên}`: Hộp khám phá: đặt câu hỏi để người đọc tự thử trước khi vào định lý.
-  - `{tên}`: tên hoạt động
-
-Hộp khám phá. Hộp không ngắt trang: để nội dung ngắn hơn một trang.
-
-```latex
-\begin{stdiscovery}{Đỉnh của quỹ đạo}
-  Một quả bóng có độ cao $h(t)=-5t^2+20t$ (mét).
-  Hãy tính $h(1)$, $h(2)$, $h(3)$ và dự đoán lúc bóng lên cao nhất.
-\end{stdiscovery}
-```
-
 - `\stformula[nhãn]{số}{công thức}`: Công thức đóng khung, có số ở mép phải.
   - `[nhãn]`: nhãn để gọi lại bằng \ref
   - `{số}`: số bạn tự đặt, hoặc auto để tự đánh số
@@ -258,36 +246,7 @@ Tự đặt số.
 \stformula{2.5}{\left(\frac{u}{v}\right)' = \frac{u'v-uv'}{v^2}}
 ```
 
-- `\stbiobox{tên}{năm}{đóng góp}`: Hộp tiểu sử ở cột lề. Đặt ngay trong đoạn văn, không đặt trong hộp khác.
-  - `{tên}`: tên nhân vật
-  - `{năm}`: năm sinh, năm mất
-  - `{đóng góp}`: một hai câu
-
-Tiểu sử bên lề.
-
-```latex
-Tại điểm cao nhất, vận tốc của quả bóng bằng không. Nhận xét này dẫn tới một định lý
-mang tên nhà toán học Pháp Pierre de Fermat.%
-\stbiobox{Pierre de Fermat}{1607 -- 1665}{Tìm cực trị bằng cách
-  xét tiếp tuyến nằm ngang, trước khi có phép tính vi phân.}
-Định lý chỉ cho điều kiện cần: đạo hàm bằng không chưa chắc đã có cực trị.
-```
-
 ### Lời giải có giải thích
-
-- `\stsolstep{tên bước}`: Tên một bước trong lời giải; luôn đi cùng dòng sau, không nằm một mình ở cuối trang.
-  - `{tên bước}`: chữ hiện ở đầu bước
-
-Hai bước giải.
-
-```latex
-\begin{BookSolution}
-  \stsolstep{Bước 1. Đạo hàm}
-  $y'=3x^2-6x=3x(x-2)$.
-  \stsolstep{Bước 2. Nghiệm}
-  $y'=0$ khi $x=0$ hoặc $x=2$.
-\end{BookSolution}
-```
 
 - `\sttwocolsol[tên cột phải][khóa]{bài làm}{phân tích}`: Hai cột trong lời giải: bài làm bên trái, phân tích bên phải.
   - `[tên cột phải]`: bỏ trống thì dùng nhãn có sẵn
@@ -365,39 +324,19 @@ Tính rồi kết luận.
 \end{BookSolution}
 ```
 
-- `\stpractice{đề}{đáp số}`: Bài luyện tương tự, đặt cuối một ví dụ. Đáp số in ở cả bản học sinh.
-  - `{đề}`: bài tương tự
-  - `{đáp số}`: in ở góc phải
-
-Luyện tập ngay sau ví dụ.
-
-```latex
-\begin{BookExample}[title={Cực trị của hàm bậc ba}]
-  Tìm các điểm cực trị của $y=x^3-3x^2+1$.
-  \begin{BookSolution}
-    $y'=3x(x-2)$ đổi dấu tại $x=0$ và $x=2$.
-  \end{BookSolution}
-  \stpractice{Tìm các điểm cực trị của hàm số $y=x^3-3x$.}{$x=-1$ và $x=1$}
-\end{BookExample}
-```
-
 ### Phương pháp
 
-- `\begin{ststrategy}{tên}`: Phương pháp giải theo từng bước, có số và mũi tên nối.
+- `\begin{ststrategy}{tên}`: Phương pháp giải theo từng bước, có số và mũi tên nối. Mỗi bước viết bằng \BookStep.
   - `{tên}`: tên phương pháp hoặc dạng toán
-- `\ststep{số}{tên bước}{nội dung}`: Một bước trong ststrategy.
-  - `{số}`: số của bước
-  - `{tên bước}`: chữ đậm
-  - `{nội dung}`: việc cần làm
 
 Phương pháp ba bước.
 
 ```latex
 \begin{ststrategy}{Tìm giá trị lớn nhất trên một đoạn}
   Áp dụng cho hàm số liên tục trên đoạn $[a;b]$.
-  \ststep{1}{Tìm điểm tới hạn}{Giải $f'(x)=0$ trên khoảng $(a;b)$.}
-  \ststep{2}{Tính giá trị}{Tính $f$ tại các điểm tới hạn và tại hai đầu mút.}
-  \ststep{3}{So sánh}{Số lớn nhất trong các giá trị đó là giá trị cần tìm.}
+  \BookStep[title={Tìm điểm tới hạn}]{Giải $f'(x)=0$ trên khoảng $(a;b)$.}
+  \BookStep[title={Tính giá trị}]{Tính $f$ tại các điểm tới hạn và tại hai đầu mút.}
+  \BookStep[title={So sánh}]{Số lớn nhất trong các giá trị đó là giá trị cần tìm.}
 \end{ststrategy}
 ```
 

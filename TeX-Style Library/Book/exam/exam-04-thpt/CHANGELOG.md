@@ -3,6 +3,12 @@
 Tất cả các thay đổi đáng chú ý của dự án được ghi nhận tại đây.
 
 ## [Unreleased]
+- Điểm thành phần thành lệnh chung, nét vẽ giữ nguyên; tên cũ không còn nhận. Tổng các mốc được so với `marks` của câu.
+
+  | Tên cũ | Cách viết mới |
+  | :--- | :--- |
+  | `\vnthptscoring{0,5 điểm}` | `\BookScore{0,5}`: chỉ ghi số, chữ "điểm" do gói thêm; số âm là mức trừ |
+
 - `\vnthpttfitem`: giá trị ý là `true` hoặc `false` thay cho `D`, `S`; giá trị khác báo lỗi.
 - `\vnthptimmini` thành lệnh chung `\BookSideFigure[width=]{chữ}{hình}`, nét vẽ giữ nguyên; tên cũ không còn nhận.
 - `\vnthptprintanswersheet`: đề không khai môn thì đầu phiếu không in dấu gạch thừa.

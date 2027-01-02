@@ -3,6 +3,12 @@
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
 ## [Unreleased]
+- Bỏ lệnh riêng đã có lệnh chung; tên cũ không còn nhận:
+
+  | Tên cũ | Cách viết mới |
+  | :--- | :--- |
+  | `\olwalkstep{1}{tên}` rồi tới nội dung | `\BookStep[title={tên}]{nội dung}`; số tự đếm, đếm lại ở mỗi `olmotivation` |
+
 - Bỏ `\olpoint`, `\olright`, `\olangle`, `\olcircumcenter`, `\olorthocenter`, `\olfoot`, `\olcircumcircle` và kiểu `olympscale`: hình học phẳng dùng `fastgeo` của TeX-Compute trong `TCFigure`, nét theo theme của gói. Cạnh tam giác nay dày 1pt (trước 0.8pt), chấm điểm của mọi hình TeX-Compute có bán kính 1pt. Sáu kiểu nét `olymp…` giữ nguyên. Gói không còn nạp các thư viện TikZ `calc`, `intersections`, `through`, `angles`, `quotes`, `backgrounds`.
 - `tests/cases/native.tex`: trục đẳng phương nay đúng chỗ ($x=2{,}2$, trước vẽ nhầm ở $x=1{,}75$), chú thích ghi hai đường tròn.
 - Bỏ `\oltangent`, `\olcobweb`: tiếp tuyến dùng `\CalcDrawCalculus{op=tangent}`, đường mạng nhện dùng `\SeqDrawFormula{view=cobweb}` của TeX-Compute, đặt chung trong `TCFigure`; nét theo theme của gói. `olplot`, `olympcurve`, `olympidentity` giữ nguyên.

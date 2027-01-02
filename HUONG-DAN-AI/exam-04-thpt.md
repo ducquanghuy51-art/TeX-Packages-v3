@@ -332,16 +332,6 @@ Bốn ý.
 \end{BookQuestion}
 ```
 
-- `\vnthptscoring{điểm}`: Điểm thành phần ở cuối dòng.
-  - `{điểm}`: viết cả chữ “điểm”
-
-Hai bước, hai mốc điểm.
-
-```latex
-Cộng hai phương trình được $x=2$.\vnthptscoring{0,5 điểm}\par
-Thay vào phương trình đầu được $y=1$.\vnthptscoring{0,5 điểm}
-```
-
 - `\begin{vnthptargumentblock}`: Khối lập luận ngắn không ngắt trang.
 - `\vnthptconclusion{câu kết}`: Dòng kết luận, không tách khỏi bước trước.
   - `{câu kết}`: câu trả lời

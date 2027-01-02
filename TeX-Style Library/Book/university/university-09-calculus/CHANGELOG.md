@@ -3,6 +3,19 @@
 Tất cả các thay đổi đáng chú ý của dự án được ghi nhận tại đây.
 
 ## [Unreleased]
+- Bảng có khung và tiểu sử thành lệnh chung, nét vẽ giữ nguyên; tên cũ không còn nhận:
+
+  | Tên cũ | Cách viết mới |
+  | :--- | :--- |
+  | `\begin{calcettable}{\|c\|c\|} \hline … \\ \hline` | `\begin{BookTable}[columns={c c}] … \\`; gói tự kẻ khung, đặt giữa |
+  | `calcettable` với `align`, `width`, `size`, `caption`, `first` | bỏ; `caption` của `BookTable` là chú thích; cần rộng hết cột chữ thì dùng cột `X` |
+  | `\begin{calcetbiography}` | `\begin{BookBiography}` |
+  | `\calcetbioname{tên}`, `\calcetbioyears{(năm)}` | khóa `name`, `years` (không viết ngoặc) |
+  | `\calcetbiographyimage{tệp}`, `\calcetbiographycredit{chữ}` | khóa `image`, `credit` |
+
+- Dùng qua `tsbook`: số bảng theo chương (`1.1`) thay cho theo mục (`1.1.1`); `calcetopentable` chung dãy số với `BookTable`.
+- Tiểu sử không có chân dung: bỏ ô xám giữ chỗ, chữ chiếm cả khung.
+- `BookExplore`, `BookExtend`, `BookSimilar` vẽ bằng khung của `BookConcept`, không lặp tên khối.
 - `\calcetexblank` thành lệnh chung `\BookBlank{đáp án}`: nét gạch giữ nguyên, nới khi đáp án dài; bản giáo viên in đáp án. Tên cũ không còn nhận.
 - `\calcetterm` thành lệnh chung `\BookTerm`, nét vẽ giữ nguyên; tên cũ không còn nhận.
 - Trang mở chương: khoảng cách giữa các chữ của tên chương theo đúng cỡ chữ, trước quá hẹp.

@@ -23,7 +23,6 @@
 \cp@ts@label{Watch out}{Cẩn thận}
 \cp@ts@label{Hint}{Gợi ý}
 \cp@ts@label{Problem-solving}{Cách nghĩ}
-\cp@ts@label{Challenge}{Thử thách}
 \cp@ts@label{Prior knowledge check}{Kiểm tra kiến thức cũ}
 \cp@ts@label{Do not use your calculator in this exercise.}{Không dùng máy tính cầm tay trong bài tập này.}
 \renewcommand{\cp@setmarks}{%
@@ -151,6 +150,24 @@
 \BookDeclareRenderer{definition}{\begin{cp@keypoint}\cp@ts@head{\cp@ts@full}}{\end{cp@keypoint}}
 \BookDeclareRenderer{theorem}{\begin{cp@keypoint}\cp@ts@head{\cp@ts@full}}{\end{cp@keypoint}}
 \BookDeclareRenderer{concept}{\begin{cp@keypoint}\cp@ts@head{\cp@ts@full}}{\end{cp@keypoint}}
+\BookDeclareRenderer{explore}{\begin{cp@keypoint}\cp@ts@head{\cp@ts@full}}{\end{cp@keypoint}}
+\BookDeclareRenderer{similar}
+  {\begin{cp@keypoint}\cp@ts@head{\cp@ts@full}}
+  {\BookIfValueTF{answer}{\cp@ts@runin{\BookText{result}:}\BookValue{answer}\par}{}\end{cp@keypoint}}
+\newcommand\cp@ts@person{%
+  \BookIfValueTF{name}{\noindent{\cp@labelfont\BookValue{name}}\BookIfValueTF{years}{ (\BookValue{years})}{}%
+    \BookIfValueTF{role}{, \BookValue{role}}{}.\par}{}%
+  \BookIfValueTF{image}{\noindent\includegraphics[width=.25\linewidth]{\BookValue{image}}\par
+    \BookIfValueTF{credit}{\noindent{\footnotesize\cp@annotationfont\color{cpTextMuted}\BookValue{credit}\par}}{}}{}%
+  \noindent\ignorespaces}
+\BookDeclareRenderer{biography}{\begin{cp@keypoint}\cp@ts@head{\BookTitleOrName}\cp@ts@person}{\end{cp@keypoint}}
+% mở rộng, thử thách: cùng một khung bo tròn có viên nhãn; thử thách màu tím
+\newcommand\cp@ts@extend[2]{% màu viền, màu nền
+  \begin{tcolorbox}[cp/extend={#1}{#2}{\BookName}]%
+  \BookIfValueTF{title}{\noindent{\cp@labelfont\color{#1}\BookValue{title}\par}\nobreak\vspace{\cprowsep}}{}}
+\BookDeclareRenderer{extend}
+  {\BookCase{kind}{{challenge}{\cp@ts@extend{cpPurple}{cpPurpleFill}}}{\cp@ts@extend{cpStructure}{cpKnowledgeFill}}}
+  {\end{tcolorbox}}
 \BookDeclareRenderer{proof}
   {\cp@ts@runin{\BookTitleOrName.}}
   {\unskip\nobreak\hfill{\color{cpStructure}\scriptsize$\blacksquare$}\par\addvspace{\cpboxsep}}

@@ -332,20 +332,16 @@ Số sao.
 \end{BookExample}
 ```
 
-- `\begin{olmotivation}[tên]`: Phân tích cách nghĩ.
+- `\begin{olmotivation}[tên]`: Phân tích cách nghĩ; các bước viết bằng \BookStep, đếm lại từ 1.
   - `[tên]`: bỏ trống là tên có sẵn
-- `\olwalkstep{số}{tên bước}`: Một bước trong olmotivation.
-  - `{số}`: số thứ tự
-  - `{tên bước}`: tên
 
 Hai bước.
 
 ```latex
 \begin{olmotivation}
-  \olwalkstep{1}{Nhận diện cấu trúc}
-  Bất đẳng thức thuần nhất bậc $0$, dấu bằng tại $a=b=c$.
-  \olwalkstep{2}{Tìm đánh giá từng số hạng}
-  Tìm $r$ sao cho $\dfrac{a}{\sqrt{a^2+8bc}}\ge\dfrac{a^r}{a^r+b^r+c^r}$; thử được $r=\frac43$.
+  \BookStep[title={Nhận diện cấu trúc}]{Bất đẳng thức thuần nhất bậc $0$, dấu bằng tại $a=b=c$.}
+  \BookStep[title={Tìm đánh giá từng số hạng}]{Tìm $r$ sao cho
+    $\dfrac{a}{\sqrt{a^2+8bc}}\ge\dfrac{a^r}{a^r+b^r+c^r}$; thử được $r=\frac43$.}
 \end{olmotivation}
 ```
 

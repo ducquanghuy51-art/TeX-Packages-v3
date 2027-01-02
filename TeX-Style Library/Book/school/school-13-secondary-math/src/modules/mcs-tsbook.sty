@@ -74,11 +74,13 @@
   \gdef\mcs@underlay{\mcs@ts@drawcard\mcs@ts@drawbody{145}{420}}%
   \mcs@ts@emptypage\mcstheme{front}\pagestyle{mcs-front}}
 
-%% --- trang có tiêu đề lớn: mục lục, đề thi, lời giải, đáp án ---
+%% --- trang có tiêu đề lớn: mục lục, đề thi, lời giải, đáp án, chỉ mục ---
+\newcommand\mcs@ts@herobox[2]{% tên, kiểu
+  \mcshero[#2]{\mcs@ts@fit{\dimexpr\mcs@d{geo/column}-2\dimexpr\mcs@d{hero/pad}\relax-1sp\relax}{#1}}}
 \newcommand\mcs@ts@hero[3]{% kiểu, bộ màu (có thể rỗng), tên
   \ifblank{#2}{\clearpage}{\mcstheme{#2}}%
   \mcs@runningtitle{#3}\pagestyle{mcs-front}%
-  \mcshero[#1]{\mcs@ts@fit{\dimexpr\mcs@d{geo/column}-2\dimexpr\mcs@d{hero/pad}\relax-1sp\relax}{#3}}%
+  \mcs@ts@herobox{#3}{#1}%
   \twocolumn[{\vbox to\dimexpr\mcs@d{toc/first-hero}-\mcs@d{geo/first-baseline}\relax{}}]}
 \newcommand\mcs@ts@herotitled[2]{% bung tên tại đây vì tiêu đề chỉ vẽ lúc xuất trang
   \protected@edef\mcs@ts@name{\BookTitleOrName}\global\let\mcs@ts@name\mcs@ts@name
@@ -265,14 +267,22 @@
 \AddToHook{env/mcsclipping/before}{\mcs@ts@gap}\AddToHook{env/mcsclipping/after}{\mcs@ts@gap}
 \newcommand\mcs@ts@vi[2]{\edef\mcs@ts@k{\BookOption{locale}}\ifdefstring\mcs@ts@k{vi}{#2}{#1}}
 \def\mcs@name@tech{\mcs@ts@vi{TECHNOLOGY}{CÔNG NGHỆ}}
-\def\mcs@name@invest{\mcs@ts@vi{INVESTIGATION}{KHÁM PHÁ}}
 \def\mcs@name@activity{\mcs@ts@vi{ACTIVITY}{HOẠT ĐỘNG}}
 \renewcommand\mcs@name@seealso{\mcs@ts@vi{see also}{xem thêm}}
-\newcommand\mcs@ts@call[2]{%
+% Hộp rộng bằng chỗ đang có.
+\newcommand\mcs@ts@callfit{%
   \expandafter\mcssetmetric\expandafter{\expandafter t\expandafter s\expandafter/\expandafter c\expandafter a\expandafter l\expandafter l\expandafter}%
-    \expandafter{\expanded{\mcs@ts@units{\linewidth}}}%
-  \par\vskip8\mcsu\mcs@ts@owntrue
+    \expandafter{\expanded{\mcs@ts@units{\linewidth}}}}
+\newcommand\mcs@ts@call[2]{%
+  \mcs@ts@callfit\par\vskip8\mcsu\mcs@ts@owntrue
   \begin{mcscallout}[ts]{ts#1}\mcs@ts@boxedtrue\mcs@ts@loose#2\end{mcscallout}\vskip8\mcsu}
+% Khám phá: hộp có tab, tên và số trên tab, tiêu đề đầu thân hộp.
+\BookDeclareText{en}{explore}{Investigation}
+\def\mcs@call@tsexplore{{mcs-col-17}{mcs-col-18}{\mcs@ts@fit{190\mcsu}{\mcs@ts@upper{\mcs@ts@numbered}}}{arrows}}
+\BookDeclareRenderer{explore}
+  {\mcs@ts@callfit\par\begin{mcscallout}[ts]{tsexplore}\mcs@ts@boxedtrue\mcs@ts@loose
+   \BookIfValueTF{title}{\mcsboxhead{\BookValue{title}}}{}\ignorespaces}
+  {\end{mcscallout}}
 \BookDeclareRenderer{key}{\mcs@key{#1}}
 % ô vuông, nới theo đáp án
 \BookDeclareRenderer{blank}{%
@@ -368,4 +378,26 @@
   \mcs@ts@back{\BookMapAnswers{%
     \ifblank{##1}{}{\mcs@ts@setname{##1}}%
     \par\noindent\hangindent40\mcsu\hb@xt@40\mcsu{\mcs@type{q-label}\color{mcsAccent}##2\hss}##3\par}}}
+
+%% --- chỉ mục: trang riêng, tiêu đề lớn đặc màu, bốn cột theo lưới của gói; sang chữ cái mới thì cách nửa dòng ---
+\newcommand\mcs@ts@idxlevel[1]{\ifnum\numexpr#1\relax>2 2\else\the\numexpr#1\relax\fi}% gói có ba cấp thụt
+\newcommand\mcs@ts@idxgap{\par\vskip\mcs@d{idx/group}\relax}
+\newcommand\mcs@ts@idxfirst{\let\mcs@ts@idxgroup\mcs@ts@idxgap}% nhóm đầu không cách
+\BookDeclareRenderer{printindex}{{%
+  \protected@edef\mcs@ts@name{\BookTitleOrName}%
+  \mcstheme{back}\pagestyle{mcs-index}%
+  \expandafter\mcs@ts@herobox\expandafter{\mcs@ts@name}{filled}%
+  \onecolumn % multicols không chạy trong \twocolumn
+  \vbox to\dimexpr\mcs@d{idx/first-hero}-\mcs@d{geo/first-baseline}\relax{}\nointerlineskip
+  \linewidth=\dimexpr\mcs@d{idx/col4}+\mcs@d{idx/colwidth}\relax
+  \columnsep=\dimexpr(\linewidth-4\dimexpr\mcs@d{idx/colwidth}\relax)/3\relax
+  \multicolsep\z@skip\raggedcolumns
+  \begin{multicols}{4}%
+    \mcs@idxstyle\mcs@ts@loose\let\mcs@ts@idxgroup\mcs@ts@idxfirst
+    \BookMapIndex{\mcs@ts@idxgroup}{%
+      \mcs@idxentry[\mcs@ts@idxlevel{##1-1}]{##2%
+        \ifblank{##3}{\ifblank{##4}{}{, \textit{\BookText{see}} ##4}}{, ##3}}%
+      \ifblank{##3}{}{\ifblank{##4}{}{\nobreak\mcs@idxseealso[\mcs@ts@idxlevel{##1}]{##4}}}}%
+  \end{multicols}%
+  \twocolumn\relax}}
 \endinput

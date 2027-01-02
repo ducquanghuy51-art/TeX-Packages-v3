@@ -39,8 +39,8 @@ Số trang là số in trên trang.
 | Bảng: thang thừa số, bảng độ rộng tự đặt, bảng kiểu sao kê | 5, 7, 9, 13, 18 | `igmfactorladder`, `igmdottedtable` |
 | Hình lề, hình trong thân | 4–18 | `\igmmarginfig`, `\igmimage` |
 | Callouts | 4, 7, 12, 19 | `\igmcalloutanchor`, `\igmcallout` |
-| Investigation | 9, 15, 21 | `\igminvestigation`, `\igminvestigationstep`, `igminvquestions` |
-| Index: mục con, khoảng trang, "see also", khoá sắp xếp, ký hiệu toán | 22 | `\igmidx`, `\igmidxsee`, `\igmprintbookindex` |
+| Investigation | 9, 15, 21 | `\igminvestigation`, `\igm@invstep`, `igminvquestions` |
+| Index: cách dàn ba cột, mục con, khoảng trang, "see also", ký hiệu toán | 22 | `\igm@printindex`, `\igm@idxletter`, `\igm@idxentry` |
 | Liên kết và bookmark | cả sách | option `links=true` |
 
 **Không thể hiện trong ví dụ:** option `output=print`, `draft`, `pagegroup`, `showframe`, profile font `licensed`; bảng `xy`; nhãn "(cont)" chỉ xuất hiện khi một Exercise tự tràn sang trang chẵn.

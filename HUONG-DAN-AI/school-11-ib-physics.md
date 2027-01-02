@@ -428,64 +428,13 @@ Rộng bằng một bảng trong cặp.
 \end{ibtable}
 ```
 
-Rộng hết khối chữ. Bảng rộng hơn cột chữ nên đặt trong \ibtablefloat với mode=M2.
+Rộng hết khối chữ. Bảng rộng hơn cột chữ nên lùi sang lề một đoạn \ibtextoff. Bảng có số thì viết BookTable, gói tự trải ra.
 
 ```latex
-\ibtablefloat[mode=M2]{Khối lượng và trọng lượng}{%
+\noindent\hspace*{-\ibtextoff}%
 \begin{ibtable}[width=full]{qkkkk}{$m$/kg & 1 & 2 & 3 & 4}
   $P$/N & 10 & 20 & 30 & 40 \\
-\end{ibtable}}
-```
-
-- `\ibtablefloat[khóa]{chú thích}{bảng}`: Bảng có số và chú thích.
-  - `[khóa]`: các khóa mode, before, after, shift
-  - `{chú thích}`: lời chú thích
-  - `{bảng}`: một ibtable
-  - `mode=`: M1: trong cột chữ, chú thích ở lề; M2: rộng hết khối, chú thích ở dưới; M3: trong cột lề; nhận `M1`, `M2`, `M3`, bỏ trống là `M1`
-  - `before=`: khoảng trên; số (px), bỏ trống là `26`
-  - `after=`: khoảng dưới; số (px), bỏ trống là `43`
-  - `shift=`: dời ngang; số (px), bỏ trống là `0`
-
-Trong cột chữ.
-
-```latex
-\ibtablefloat{Một số đơn vị dẫn xuất}{%
-\begin{ibtable}[width=column]{L{340}L{273}L{400}}{Đại lượng & Đơn vị & Theo đơn vị cơ bản}
-  Lực & N & $\mathrm{kg\,m\,s^{-2}}$ \\
-  Công suất & W & $\mathrm{kg\,m^{2}\,s^{-3}}$ \\
-\end{ibtable}}
-```
-
-Rộng hết khối.
-
-```latex
-\ibtablefloat[mode=M2]{Khối lượng và trọng lượng}{%
-\begin{ibtable}[width=full]{qkkkk}{$m$/kg & 1 & 2 & 3 & 4}
-  $P$/N & 10 & 20 & 30 & 40 \\
-\end{ibtable}}
-```
-
-Trong cột lề.
-
-```latex
-\ibtablefloat[mode=M3]{Bội của đơn vị}{%
-\begin{ibtable}[dense=compact]{qk}{Tiền tố & Bội}
-  kilô & $10^{3}$ \\
-  mili & $10^{-3}$ \\
-\end{ibtable}}
-Bảng ở lề không chiếm chỗ trong cột chữ. Đoạn văn chạy bên cạnh nó như bình thường. Người đọc tra bảng
-mà không phải ngắt mạch đọc. Bảng ở lề nên có ít cột và ít hàng.
-```
-
-Đổi khoảng cách, dời ngang.
-
-```latex
-Dòng trước bảng.
-\ibtablefloat[before=60, after=80, shift=100]{Bảng dời sang phải}{%
-\begin{ibtable}{qk}{Đại lượng & Đơn vị}
-  Lực & N \\
-\end{ibtable}}
-Dòng sau bảng.
+\end{ibtable}
 ```
 
 - `\ibtablepair[khóa]{chú thích 1}{bảng 1}{chú thích 2}{bảng 2}`: Hai bảng cạnh nhau.
@@ -496,11 +445,26 @@ Dòng sau bảng.
   - `{bảng 2}`: bảng phải
   - `span=`: hết khối hay trong cột chữ; nhận `full`, `column`, bỏ trống là `full`
   - `offset=`: khoảng giữa hai mép trái; số (px), bỏ trống là `636, trong cột là 542`
+  - `before=`: khoảng trên; số (px), bỏ trống là `26`
+  - `after=`: khoảng dưới; số (px), bỏ trống là `43`
+  - `shift=`: dời ngang; số (px), bỏ trống là `0`
 
 Hết khối.
 
 ```latex
 \ibtablepair{Xe thứ nhất}{%
+\begin{ibtable}[dense=compact]{kkkk}{$t$/s & 0 & 1 & 2}
+  $s$/m & 0 & 1 & 4 \\
+\end{ibtable}}{Xe thứ hai}{%
+\begin{ibtable}[dense=compact]{kkkk}{$t$/s & 0 & 1 & 2}
+  $s$/m & 0 & 2 & 4 \\
+\end{ibtable}}
+```
+
+Đổi khoảng cách, dời ngang.
+
+```latex
+\ibtablepair[before=60, after=80, shift=40]{Xe thứ nhất}{%
 \begin{ibtable}[dense=compact]{kkkk}{$t$/s & 0 & 1 & 2}
   $s$/m & 0 & 1 & 4 \\
 \end{ibtable}}{Xe thứ hai}{%
@@ -531,6 +495,9 @@ Trong cột chữ, gần nhau hơn.
   - `{hình 2}`: hình phải
   - `span=`: hết khối hay trong cột chữ; nhận `full`, `column`, bỏ trống là `full`
   - `offset=`: khoảng giữa hai mép trái; số (px), bỏ trống là `636, trong cột là 542`
+  - `before=`: khoảng trên; số (px), bỏ trống là `26`
+  - `after=`: khoảng dưới; số (px), bỏ trống là `43`
+  - `shift=`: dời ngang; số (px), bỏ trống là `0`
 - `\ibpart[màu]{chữ}{hình}`: Nhãn a, b ở góc trên trái của hình.
   - `[màu]`: màu chữ của nhãn; bỏ trống là đen
   - `{chữ}`: a, b
@@ -661,8 +628,6 @@ Trong hộp, đổi khe và hạ hình.
 
 - `\ibexampaper{tên}`: Tên phần đề trong BookExam.
   - `{tên}`: tên phần
-- `\ibcredit{nguồn}`: Ghi nguồn, canh phải, đặt sau câu hỏi.
-  - `{nguồn}`: tên nguồn
 
 Một phần đề có nguồn.
 
@@ -675,8 +640,8 @@ Một phần đề có nguồn.
     \BookChoice{6 m}
     \BookChoice[correct]{9 m}
     \BookChoice{18 m}
+    \BookSource{Nhóm Biên soạn}
   \end{BookQuestion}
-  \ibcredit{Nhóm Biên soạn}
 \end{BookExam}
 ```
 
@@ -772,37 +737,4 @@ Nguồn tư liệu, không xếp cột.
   \ibcreditalso{phải}{Phòng thí nghiệm của trường}
   \ibcreditentry{8}{}{Dữ liệu đo của học sinh}
 \end{ibcredits}
-```
-
-- `\ibindexstyle`: Cỡ chữ chỉ mục, viết đầu ibbackcolumns.
-- `\ibixletter{chữ}`: Chữ cái của chỉ mục.
-  - `{chữ}`: một chữ cái
-- `\ibix{từ}{trang}`: Một mục của chỉ mục.
-  - `{từ}`: mục từ
-  - `{trang}`: số trang
-- `\ibixsub{từ}{trang}`: Mục con.
-  - `{từ}`: mục từ
-  - `{trang}`: số trang
-- `\ibixsee{từ}{từ khác}`: Mục “xem”.
-  - `{từ}`: mục từ
-  - `{từ khác}`: mục cần xem
-
-Chỉ mục ba cột.
-
-```latex
-\ibbackmattertitle{Chỉ mục}
-\begin{ibbackcolumns}{3}
-  \ibindexstyle
-  \ibixletter{Đ}
-  \ibix{đơn vị}{4}
-  \ibixsub{cơ bản}{4}
-  \ibixsub{dẫn xuất}{4, 5}
-  \columnbreak
-  \ibixletter{G}
-  \ibix{gia tốc}{6, 8}
-  \columnbreak
-  \ibixletter{S}
-  \ibix{sai số}{5--6}
-  \ibixsee{sai lệch}{sai số}
-\end{ibbackcolumns}
 ```

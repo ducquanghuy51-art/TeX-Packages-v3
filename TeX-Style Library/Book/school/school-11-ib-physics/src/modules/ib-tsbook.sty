@@ -12,18 +12,19 @@
 \renewcommand\theibexample{\BookNumber{example}}
 \renewcommand\thefigure{\BookValue{number}}
 \renewcommand\figurename{\BookText{figure}}
+\renewcommand\thetable{\BookValue{number}}
+\renewcommand\tablename{\BookText{table}}
 \BookSyncCounter{chapter}{chapter}
 \BookSyncCounter{section}{section}
 \BookSyncCounter{example}{ibexample}
 \BookSyncCounter{figure}{figure}
+\BookSyncCounter{table}{table}
 
 %% --- nhãn cố định theo ngôn ngữ ---
 \BookDeclareText{en}{ibp-tok}{ToK Link}\BookDeclareText{vi}{ibp-tok}{Liên hệ ToK}
 \@namedef{ib@text@tok}{\BookText{ibp-tok}}
 \BookDeclareText{en}{ibp-nos}{Nature of Science}\BookDeclareText{vi}{ibp-nos}{Bản chất khoa học}
 \@namedef{ib@text@nos}{\BookText{ibp-nos}}
-\BookDeclareText{en}{ibp-see}{see}\BookDeclareText{vi}{ibp-see}{xem}
-\@namedef{ib@text@see}{\BookText{ibp-see}}
 \BookDeclareText{en}{ibp-page}{p.}\BookDeclareText{vi}{ibp-page}{tr.~}
 \@namedef{ib@text@page}{\BookText{ibp-page}}
 \BookDeclareText{en}{ibp-option}{Option}\BookDeclareText{vi}{ibp-option}{Lựa chọn}
@@ -31,8 +32,6 @@
 \@namedef{ib@text@chapter}{\BookText{chapter}}
 \@namedef{ib@text@essential}{\ib@ts@esslabel}
 \@namedef{ib@text@example}{\BookText{example}}
-\renewcommand\tablename{\BookText{ibp-table}}
-\BookDeclareText{en}{ibp-table}{Table}\BookDeclareText{vi}{ibp-table}{Bảng}
 
 %% --- mảnh dùng chung ---
 \newcommand\ib@ts@numbered{\BookName\BookIfValueTF{number}{ \BookValue{number}}{}}
@@ -99,16 +98,48 @@
 \newcommand\ib@ts@band[1]{\begin{ibbandbox}[def]\ib@ts@loose\noindent\ib@keyterm{#1.}\enspace\ignorespaces}
 \BookDeclareRenderer{definition}{\ib@ts@band{\ib@ts@numbered\ib@ts@paren}}{\end{ibbandbox}}
 \BookDeclareRenderer{theorem}{\ib@ts@band{\ib@ts@numbered\ib@ts@paren}}{\end{ibbandbox}}
-\BookDeclareRenderer{concept}
-  {\BookIfValueTF{title}{\begin{ibpanel}{\parbox{\ib@do@px{200}}{\centering\BookName}}{\BookValue{title}}}{\begin{ibpanel}{\ib@ts@oneline}{}}%
-   \ib@ts@loose}{\end{ibpanel}}
-\newcommand\ib@ts@oneline{% không có tiêu đề thì hộp có thể chỉ một dòng chữ, nên nhãn cũng phải nằm trên một dòng
-  \sbox\z@{\BookName}\ifdim\wd\z@>\ib@do@px{204}\resizebox{\ib@do@px{204}}{!}{\usebox\z@}\else\usebox\z@\fi}
+\newcommand\ib@ts@panel[1]{% #1 chữ trong nhãn tím
+  \BookIfValueTF{title}{\begin{ibpanel}{\ib@ts@tab{#1}}{\BookValue{title}}}{\begin{ibpanel}{\ib@ts@oneline{#1}}{}}\ib@ts@loose}
+\newcommand\ib@ts@tab[1]{\parbox{\ib@do@px{200}}{\centering#1}}
+\newcommand\ib@ts@oneline[1]{% không có tiêu đề thì hộp có thể chỉ một dòng chữ, nên nhãn cũng phải nằm trên một dòng
+  \sbox\z@{#1}\ifdim\wd\z@>\ib@do@px{204}\resizebox{\ib@do@px{204}}{!}{\usebox\z@}\else\usebox\z@\fi}
+\BookDeclareRenderer{concept}{\ib@ts@panel{\BookName}}{\end{ibpanel}}
+\BookDeclareRenderer{extend}{\ib@ts@panel{\BookName}}{\end{ibpanel}}
+\BookDeclareRenderer{explore}{\ib@ts@panel{\ib@ts@numbered}}{\end{ibpanel}}
 \BookDeclareRenderer{proof}
   {\par\noindent{\ib@type{BODY-KEY}\BookTitleOrName.}\enspace\ignorespaces}
   {\unskip\nobreak\hfill{\color{ibChapter}\rule{\ib@bp{5.85}}{\ib@bp{5.85}}}\par\ib@vs{\iblistafter}\ib@noindentnext}
 \BookDeclareRenderer{recall}
   {\def\ib@text@tok{\BookName}\begin{ibtok}{\BookValue{title}}\ib@ts@loose\noindent\ignorespaces}{\end{ibtok}}
+
+%% --- tiểu sử: hộp chuyên đề, tên người là tiêu đề, chân dung nằm dưới nhãn tím ---
+\newif\ifib@ts@portrait
+\BookDeclareRenderer{biography}
+  {\BookIfValueTF{name}
+     {\begin{ibpanel}{\ib@ts@tab{\BookTitleOrName}}{\BookValue{name}\BookIfValueTF{years}{ (\BookValue{years})}{}}}
+     {\begin{ibpanel}{\ib@ts@oneline{\BookTitleOrName}}{}}%
+   \ib@ts@loose
+   \BookIfValueTF{image}{\ib@ts@portraittrue\ib@ts@portraitopen}{\ib@ts@portraitfalse}%
+   \BookIfValueTF{role}{\noindent\textit{\BookValue{role}}\par\nobreak}{}%
+   \noindent\ignorespaces}
+  {\par\ifib@ts@portrait\ib@ts@portraitclose\fi\end{ibpanel}}
+% Chữ được gom vào một hộp để biết có cao bằng chân dung không, rồi trả ra nên vẫn ngắt trang được.
+\newcommand\ib@ts@portraitopen{%
+  \setbox\ib@ts@boxa\vtop{\hsize\ib@do@px{218.5}\linewidth\hsize
+    \leftskip\z@\raggedright\parskip\z@\kern\z@
+    \hbox{\includegraphics[width=\ib@do@px{218.5},height=\ib@do@px{320},keepaspectratio]{\BookValue{image}}}%
+    \BookIfValueTF{credit}{\nobreak\vskip\ib@bp{2}{\noindent\ib@type{CREDIT}\BookValue{credit}\par}}{}}%
+  \@tempdima=\ib@do@px{\ib@plabelh+\BookIfValueTF{name}{-6}{20}}%
+  \edef\ib@ts@need{\the\dimexpr\@tempdima+\ht\ib@ts@boxa+\dp\ib@ts@boxa\relax}%
+  \edef\ib@ts@pd{\the\prevdepth}%
+  \setbox\ib@ts@box\vbox\bgroup
+    \hbox{\rlap{\kern\dimexpr\ib@do@px{14}-\ibtextoff\relax\smash{\lower\@tempdima\hbox{\box\ib@ts@boxa}}}}%
+    \ifdim\ib@ts@pd>-1000pt \prevdepth=\ib@ts@pd\relax\else\prevdepth=\z@\fi}
+\newcommand\ib@ts@portraitclose{%
+  \xdef\ib@ts@pd{\the\prevdepth}\egroup
+  \@tempdima=\dimexpr\ib@ts@need-\ht\ib@ts@box-\dp\ib@ts@box\relax
+  \nointerlineskip\unvbox\ib@ts@box
+  \ifdim\@tempdima>\z@\nobreak\kern\@tempdima\prevdepth=\z@\else\prevdepth=\ib@ts@pd\relax\fi}
 
 %% --- lề trái: nhãn xanh cho câu hỏi gợi nhớ, biểu tượng cho ghi chú ---
 \BookDeclareRenderer{cue}
@@ -136,6 +167,8 @@
     \node[anchor=base west, inner sep=0pt] at ([xshift=\ib@do@px{9},yshift=-\ib@do@px{28}]frame.north west)
       {\ib@type{WE-LABEL}\BookName};}}
 \newdimen\ib@ts@hang
+\newcommand\ib@ts@keepskip{% mã nguyên văn giữ lề của hộp
+  \edef\ib@ts@keep{\leftskip\the\leftskip\relax}\expandafter\def\expandafter\@verbatim\expandafter{\@verbatim\ib@ts@keep}}
 \BookDeclareRenderer{example}
   {\global\ib@wesolfalse
    \begin{ib@ts@webox}%
@@ -147,7 +180,7 @@
    \ifdim\ib@ts@hang<\ib@do@px{33}\ib@ts@hang\ib@do@px{33}\fi
    \leftskip=\dimexpr\ib@ts@hang+\ib@do@px{9-\ib@werule}\relax\rightskip=\ib@do@px{9} plus 1fil
    \ib@partbase=\leftskip
-  \edef\ib@ts@keep{\leftskip\the\leftskip\relax}\expandafter\def\expandafter\@verbatim\expandafter{\@verbatim\ib@ts@keep}%
+   \ib@ts@keepskip
    \noindent\llap{\makebox[\ib@ts@hang][l]{\textcolor{ibWE}{\bfseries\BookValue{number}}}}%
    \BookIfValueTF{title}{{\bfseries\BookValue{title}\par}\noindent}{}\ignorespaces}
   {\ifib@wesol\par\kern\ib@do@px{17-\ib@werule}\else\ib@boxend{16}\fi\end{ib@ts@webox}}
@@ -168,11 +201,13 @@
        \nobreak\vskip\ib@bp{2}\noindent{\bfseries\color{\ib@captioncolor}\ib@ts@numbered}\enspace\BookValue{caption}\par}\vskip\ib@bp{4}%
    \fi\fi}
 % Gói cấm ngắt trang ngay sau hình; nhiều hình liền nhau vì thế dính thành một khối quá trang.
-\newcommand\ib@ts@figure[1]{\ib@figure[mode=#1]{\BookValue{caption}}{\usebox\ib@ts@box}%
+\newcommand\ib@ts@figure[1]{\ib@figure[mode=#1]{\BookValue{caption}}{\usebox\ib@ts@box}\ib@ts@unglue}
+\newcommand\ib@ts@unglue{%
   \ifvmode\ifdim\lastskip=\z@\else\@tempskipa\lastskip\vskip-\@tempskipa\penalty\z@\vskip\@tempskipa\fi\fi}
 
-% Hình đôi, hình cạnh chữ của gói: mượn BookFigure để lấy số, nên hình nào cũng đếm chung một dãy.
+% Hình đôi, hình cạnh chữ, bảng đôi của gói: mượn BookFigure, BookTable để lấy số, nên đếm chung một dãy.
 \newcommand\ib@ts@grabfig[1]{{\ib@ts@grabtrue\begin{BookFigure}#1\end{BookFigure}}}
+\newcommand\ib@ts@grabtab{{\ib@ts@grabtrue\begin{BookTable}x\end{BookTable}}}
 \let\ib@ts@pair\ib@pair
 \long\def\ib@pair#1#2#3#4#5{%
   \def\ib@ts@kind{#1}\def\ib@a{figure}%
@@ -181,13 +216,117 @@
     \ib@ts@grabfig{#5}\edef\ib@ts@base{\the\value{figure}}%
     \def\thefigure{\ifnum\value{figure}>\numexpr\ib@ts@base+1\relax\ib@ts@grabnum\else\ib@ts@numa\fi}%
     \ib@ts@pair{#1}{#2}{\box\ib@ts@boxa}{#4}{\box\ib@ts@grabbox}%
-  \else\ib@ts@pair{#1}{#2}{#3}{#4}{#5}\fi}
+  \else
+    \ib@ts@grabtab\let\ib@ts@numa\ib@ts@grabnum
+    \ib@ts@grabtab\edef\ib@ts@base{\the\value{table}}%
+    \def\thetable{\ifnum\value{table}>\numexpr\ib@ts@base+1\relax\ib@ts@grabnum\else\ib@ts@numa\fi}%
+    \ib@ts@pair{#1}{#2}{#3}{#4}{#5}%
+  \fi}
 \NewEnvironmentCopy{ib@ts@side}{ibfigureside}
 \RenewDocumentEnvironment{ibfigureside}{O{} +m +m}
   {\def\ib@a{#2}\ifx\ib@a\@empty\def\ib@ts@next{\begin{ib@ts@side}[#1]{}{#3}}\else
      \ib@ts@grabfig{#3}\def\thefigure{\ib@ts@grabnum}\def\ib@ts@next{\begin{ib@ts@side}[#1]{#2}{\box\ib@ts@grabbox}}\fi
    \ib@ts@next}
   {\end{ib@ts@side}}
+
+%% --- bảng: nét ngang của ibtable, chú thích ở lề ---
+% Cột: l, c, r của lệnh chung thành q, k, v của gói; X và p tự ngắt dòng, có lề trong ô. Nét dọc bỏ.
+\newcommand\ib@ts@pcell{\ib@pcell\leftskip=\ib@do@px{\ib@tabpad}\relax\rightskip=0pt plus 1fil\relax}
+\newif\ifib@ts@xcol \newif\ifib@ts@arg
+\ExplSyntaxOn
+\tl_new:N \ib@ts@cols
+\tl_new:N \ib@ts@body
+\cs_new_protected:Npn \ib@ts@addcol #1 { \tl_put_right:Nn \ib@ts@cols {#1} }
+\cs_new_protected:Npn \ib@ts@columns #1
+  {
+    \tl_clear:N \ib@ts@cols \ib@ts@xcolfalse \ib@ts@argfalse
+    \tl_map_inline:nn {#1}
+      {
+        \ifib@ts@arg
+          \ib@ts@argfalse \ib@ts@addcol { {##1} }
+        \else
+          \str_case:nnF {##1}
+            {
+              { l } { \ib@ts@addcol { q } }
+              { c } { \ib@ts@addcol { k } }
+              { r } { \ib@ts@addcol { v } }
+              { X } { \ib@ts@xcoltrue \ib@ts@addcol { > { \ib@ts@pcell } X } }
+              { p } { \ib@ts@argtrue \ib@ts@addcol { > { \ib@ts@pcell } p } }
+              { | } { }
+            }
+            {
+              \tl_if_single:nTF {##1}
+                { \ib@ts@addcol {##1} \str_if_in:nnT { mbLCREA@!<> } {##1} { \ib@ts@argtrue } }
+                { \ib@ts@addcol { {##1} } }
+            }
+        \fi
+      }
+  }
+% Dấu ngắt hàng ngoài cùng mang theo nét kẻ, kể cả sau \multicolumn. Trong bảng lồng thì để nguyên.
+\cs_new_protected:Npn \ib@ts@rows #1
+  {
+    \tl_set:Nn \ib@ts@body {#1}
+    \tl_if_in:nnF {#1} { \begin } { \tl_replace_all:Nnn \ib@ts@body { \\ } { \ib@ts@cr } }
+  }
+\ExplSyntaxOff
+\newcommand\ib@ts@sethead[1]{\def\ib@ts@headrow{#1\ib@endrow}}
+% \\* và \\[2pt] nhận như trong tabular; khoảng thêm bỏ qua vì nhịp hàng cố định.
+\newcommand\ib@ts@cr{{\ifnum0=`}\fi\@ifstar\ib@ts@xcr\ib@ts@xcr}
+\newcommand\ib@ts@xcr{\@ifnextchar[\ib@ts@argcr{\ifnum0=`{\fi}\ib@endrow}}
+\def\ib@ts@argcr[#1]{\ifnum0=`{\fi}\ib@endrow}
+\newcommand\ib@ts@tabbegin{\noalign{%
+  \ib@tabrule{\ib@theavy}%
+  \ifx\ib@ts@headrow\@empty
+    \global\ib@trow\@ne \ib@setcellfont{\ib@tbodyname}\ib@rowstrut{\ib@trp}{\ib@trb}{\ib@theavy}{\ib@tthin}%
+  \else
+    \global\ib@trow\z@ \ib@setcellfont{\ib@theadname}\ib@rowstrut{\ib@thp}{\ib@thb}{\ib@theavy}{\ib@theavy}%
+  \fi}}
+\newcommand\ib@ts@tabular{%
+  \ib@type{\ib@tbodyname}%
+  \setlength\tabcolsep{0pt}\setlength\arrayrulewidth{0pt}\setlength\extrarowheight{0pt}\renewcommand\arraystretch{1}%
+  \def\ib@cellsetup{\ib@cellfont\let\\\ib@ts@cr}%
+  \edef\ib@ts@next{%
+    \ifib@ts@xcol\noexpand\begin{tabularx}{\the\ib@ts@avail}\else\noexpand\begin{tabular}\fi
+    [t]{@{}\unexpanded\expandafter{\ib@ts@cols}@{}}%
+    \unexpanded{\ib@ts@tabbegin\ib@ts@headrow}\unexpanded\expandafter{\ib@ts@body}%
+    \noexpand\end{\ifib@ts@xcol tabularx\else tabular\fi}}%
+  \ib@ts@next}
+\newcommand\ib@ts@tabnote{% ghi chú dưới bảng, rộng bằng bảng; bảng hẹp thì ít nhất nửa dòng
+  \@tempdima=\wd\ib@ts@box\relax
+  \ifdim\@tempdima<.5\ib@ts@avail \@tempdima=.5\ib@ts@avail\fi
+  \sbox\ib@ts@box{\vtop{\hsize\@tempdima\linewidth\hsize \raggedright\parskip\z@
+    \kern\z@\box\ib@ts@box\prevdepth\z@\nobreak\vskip\ib@bp{2}%
+    {\leftskip\ib@do@px{\ib@tabpad}\noindent\ib@type{BOX}\BookValue{note}\par}}}}
+\newif\ifib@ts@inplace \newdimen\ib@ts@avail
+\newcommand\ib@ts@table[1]{%
+  \par
+  % trong hộp, minipage hay trang nhiều cột thì không có lề để đặt chú thích
+  \ib@ts@inplacefalse
+  \ifx\ib@boxref\@empty\else\ib@ts@inplacetrue\fi
+  \ifinner\ib@ts@inplacetrue\fi
+  \ifdim\columnwidth<\textwidth \ib@ts@inplacetrue\fi
+  \ib@ts@avail=\ifib@ts@inplace\dimexpr\linewidth-\leftskip-\rightskip\relax\else\ibtextw\fi
+  \ib@tabpreset{relaxed}%
+  \BookWithValue{columns}{\ib@ts@columns}\ib@ts@rows{#1}%
+  \let\ib@ts@headrow\@empty\BookIfValueTF{head}{\BookWithValue{head}{\ib@ts@sethead}}{}%
+  \sbox\ib@ts@box{\ib@ts@tabular}%
+  % rộng hơn cột chữ: trải ra hết khối, chú thích xuống dưới; vẫn không vừa thì thu nhỏ
+  \def\ib@ts@mode{M1}%
+  \ifdim\wd\ib@ts@box>\dimexpr\ib@ts@avail+1pt\relax
+    \ifib@ts@inplace\else\def\ib@ts@mode{M2}\ib@ts@avail=\dimexpr\ibblockw-\ib@do@px{\ib@fullin}\relax\fi
+    \ifdim\wd\ib@ts@box>\ib@ts@avail\sbox\ib@ts@box{\resizebox{\ib@ts@avail}{!}{\usebox\ib@ts@box}}\fi
+  \fi
+  \BookIfValueTF{note}{\ib@ts@tabnote}{}%
+  \ifib@ts@inplace
+    \nobreak{\leftskip=\dimexpr\leftskip\relax plus 1fil\relax\rightskip=\dimexpr\rightskip\relax plus 1fil\relax
+      \parfillskip\z@\noindent\usebox\ib@ts@box\par
+      \nobreak\vskip\ib@bp{4}\noindent{\bfseries\color{\ib@captioncolor}\ib@ts@numbered}\enspace\BookValue{caption}\par}%
+    \vskip\ib@bp{4}%
+  \else
+    \edef\ib@ts@next{\noexpand\ib@tablefloat[mode=\ib@ts@mode]}%
+    \ib@ts@next{\BookValue{caption}}{\usebox\ib@ts@box}\ib@ts@unglue
+  \fi}
+\BookDeclareRenderer{table}{\ifib@ts@grab\xdef\ib@ts@grabnum{\BookValue{number}}\else\ib@ts@table{#1}\fi}
 
 %% --- tập bài: hộp xanh của gói ---
 \newif\ifib@ts@first
@@ -201,6 +340,17 @@
    \ib@ts@head{{\ib@type{TOK-TITLE}\color{ibCyan}\ib@ts@numbered}\BookIfValueTF{title}{\enspace{\bfseries\BookValue{title}}}{}}%
    \BookIfValueTF{lead}{\ib@ts@head{\BookValue{lead}}}{}}
   {\ib@boxend{15}\end{ib@qbox}}
+
+%% --- bài tương tự: cùng hộp xanh, không đánh số ---
+\BookDeclareRenderer{similar}
+  {\begin{ib@qbox}\ib@type{BOX}\ib@boxbegin{29}{\ibboxlead}\ib@ts@loose
+   \def\ib@qcolor{ibCyan}\def\ib@captioncolor{ibCyan}%
+   \leftskip=\ib@do@px{9}\rightskip=\ib@do@px{9} plus 1fil\relax\ib@partbase=\leftskip
+   \ib@ts@keepskip
+   \noindent{\ib@type{TOK-TITLE}\color{ibCyan}\BookName}\BookIfValueTF{title}{\enspace{\bfseries\BookValue{title}}}{}\par
+   \nobreak\vskip\ibboxpar\noindent\parskip=\ibboxpar\ignorespaces}
+  {\BookIfValueTF{answer}{\par\nobreak\noindent{\bfseries\color{ibCyan}\BookText{result}:}\enspace\BookValue{answer}\par}{}%
+   \ib@boxend{15}\end{ib@qbox}}
 
 %% --- đề thi: trang toàn khối của phần thi ---
 \newcommand\ib@ts@examq{% câu trong đề
@@ -245,7 +395,8 @@
   \BookCase{kind}{{tf}{\BookWithValue{state}{\BookWithValue{number}{\ib@ts@tf}}{#1}}}
     {\BookWithValue{number}{\ib@ts@mcq}{#1}}}
 
-%% --- gợi ý, đáp án, lời giải ---
+%% --- nguồn, gợi ý, đáp án, lời giải ---
+\BookDeclareRenderer{source}{\ib@credit{#1}}
 \BookDeclareRenderer{hint}{\ib@ts@runin{\BookTitleOrName.}\itshape}{\par}
 \BookDeclareRenderer{answer}{\ib@ts@runin{\BookName:}#1\par}
 \BookDeclareRenderer{solution}{%
@@ -271,5 +422,16 @@
 \BookDeclareRenderer{answers}{%
   \clearpage\expandafter\ib@ts@back\expandafter{\expanded{\BookTitleOrName}}%
   \BookMapAnswers{\ifblank{##1}{}{\ib@ts@setname{##1}}\ib@ans{##2}{}{##3}}%
+  \end{ibbackcolumns}}
+
+%% --- chỉ mục: trang ba cột ---
+\newcommand\ib@ts@ixentry[4]{% cấp, mục, các trang, mục cần xem; từ cấp 3 trở đi thụt như nhau
+  \def\ib@ts@ixline{\ib@ixline{min(#1-1,2)*\ib@ixsubin}}%
+  \ifblank{#4}{\ib@ts@ixline{#2}{#3}}
+    {\ifblank{#3}{\ib@ts@ixline{#2 \textit{\BookText{see}} #4}{}}{\ib@ts@ixline{#2}{#3 \textit{\BookText{see}} #4}}}}
+\BookDeclareRenderer{printindex}{%
+  \clearpage\expandafter\ibbackmattertitle\expandafter{\expanded{\BookTitleOrName}}%
+  \begin{ibbackcolumns}{3}\ib@ts@loose\ib@ixstyle
+  \BookMapIndex{\ib@ixletter{##1}}{\ib@ts@ixentry{##1}{##2}{##3}{##4}}%
   \end{ibbackcolumns}}
 \endinput

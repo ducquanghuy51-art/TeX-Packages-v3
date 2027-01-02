@@ -8,7 +8,7 @@
 %       \item de bai  \begin{ib@opts} \item ... \end{ib@opts}
 %       \item de bai  \ib@examfigure{do thi}  doan de tiep  \begin{ib@opts}...
 %       \item de bai  \ib@examtable{\begin{ibtable}[dense=exam,...]...}
-%             \ibcredit{IB Organization}
+%             \ib@credit{IB Organization}
 %     \end{ib@exam}
 %   \end{ib@examsection}
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
@@ -144,14 +144,16 @@
   \AddToHookNext{para/after}{\global\ib@exaftertablefalse}}
 
 % ---- CMP-41 ----
-\NewDocumentCommand\ibcredit{m}{%
+\NewDocumentCommand\ib@credit{+m}{%
   \par\nobreak
   \ifib@exaftertable
     \global\ib@exaftertablefalse     % khoang VR-42b da nam trong bang
   \else
     \vskip\dimexpr\ib@do@px{\ib@excredit}-\ib@do@px{\ib@exlead}\relax
   \fi
-  {\leftskip=0pt plus 1fil \rightskip=\z@ \parfillskip=\z@
+  % trong hop giu le cua hop, chi bo phan co gian
+  {\leftskip=\dimexpr\leftskip\relax plus 1fil\relax
+   \rightskip=\dimexpr\rightskip\relax \parfillskip=\z@
    % \noindent TRUOC mau: whatsit mau giua \nobreak va doan se tao diem ngat
    \noindent\ib@type{CREDIT}\baselineskip=\ib@do@px{\ib@exlead}%
    \textup{\textcopyright}~#1\par}%

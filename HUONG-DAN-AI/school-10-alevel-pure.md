@@ -254,9 +254,7 @@ Hai hàng.
 \end{apmprereq}
 ```
 
-- `\begin{apmexplore}[khóa]`: Hộp khám phá, tự đánh số theo chương.
-  - `[khóa]`: ghi wide cho hộp rộng, lấn sang cột ghi chú
-- `\apmpills*{hàng thẻ}`: Hàng thẻ ở đầu hộp khám phá.
+- `\apmpills*{hàng thẻ}`: Hàng thẻ ở đầu BookExplore.
   - `*`: thẻ lớn
   - `{hàng thẻ}`: các \apmpill, ngăn bằng \hfill
 - `\apmpill[màu]*{nội dung}`: Một thẻ bo tròn.
@@ -271,21 +269,21 @@ Hai hàng.
 Thẻ và dòng viết tay.
 
 ```latex
-\begin{apmexplore}
+\begin{BookExplore}
   \apmpills{\apmpill{$x^2 + 4x$}\hfill\apmpill{$x^2 - 6x$}\hfill\apmpill{$x^2 + 10x$}}
   Cần cộng thêm số nào vào mỗi biểu thức để được một bình phương đúng?
   \apmhandrow{Cộng $4$}{x^2 + 4x + 4}{= (x+2)^2}
   \apmhandrow{Cộng $9$}{x^2 - 6x + 9}{= (x-3)^2}
-\end{apmexplore}
+\end{BookExplore}
 ```
 
-Hộp rộng, một thẻ lớn.
+Một thẻ lớn.
 
 ```latex
-\begin{apmexplore}[wide]
+\begin{BookExplore}
   \apmpills*{\apmpill*{$ax^2 + bx + c = 0$}}
   Phương trình có mấy nghiệm khi $b^2 - 4ac$ bằng $0$?
-\end{apmexplore}
+\end{BookExplore}
 ```
 
 ### Lời giải có lời bình
@@ -327,10 +325,8 @@ Lời giải nhiều ý.
 
 - `\apmmarker{loại}`: Dấu tròn ở lề câu hỏi, đặt đầu BookQuestion.
   - `{loại}`: ps: giải quyết vấn đề; past: đề thi cũ; nhận `ps`, `past`
-- `\apmcite{nguồn}`: Dòng ghi nguồn đề, sát mép phải.
-  - `{nguồn}`: tên đề, số câu
 
-Hai loại dấu và dòng nguồn.
+Hai loại dấu.
 
 ```latex
 \begin{BookExercise}
@@ -339,7 +335,7 @@ Hai loại dấu và dòng nguồn.
   \end{BookQuestion}
   \begin{BookQuestion}[marks=5]
     \apmmarker{past}Tìm $k$ để phương trình $x^2 + kx + 9 = 0$ có nghiệm kép.
-    \apmcite{Đề tự soạn, câu 5}
+    \BookSource{Đề tự soạn, câu 5}
   \end{BookQuestion}
 \end{BookExercise}
 ```

@@ -17,5 +17,6 @@ question.open | 1 |  |
 source |  |  | 
 solution | 1 |  | 
 step | 1 |  | 
+note.note |  |  | 
 step | 2 | Bình phương CẢ HAI VẾ | 
 printindex |  |  | 

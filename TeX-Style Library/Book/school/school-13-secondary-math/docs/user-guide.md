@@ -33,7 +33,7 @@ Chạy `latexmk <tệp>.tex` từ thư mục gói; PDF ra ở `build/`. Gói ch�
 Đặt thẳng giữa các lệnh `Book*`:
 
 ```latex
-\begin{mcscallout}{invest}
+\begin{mcscallout}{activity}
   \mcsboxhead{Dùng quân đếm}
   \mcsboxpart{a}{Tạo mọi mảng có thể với mười hai quân đếm.}
 \end{mcscallout}
@@ -53,7 +53,7 @@ Trục số, bảng hai trục và các thang đo vẽ quanh chỗ gọi. Chừa
 
 ## Khối theo tọa độ trang
 
-`mcsdual`, `\mcsbubble`, `\mcspinnedphoto`, `\mcshero` và `\mcsindexpage` đặt theo tọa độ trang và không đẩy nội dung khác. Để `mcsdual` và chỉ mục trên trang riêng, giữa hai lệnh `\clearpage`. Panel đôi dài hơn một trang thì chia giữa hai hàng:
+`mcsdual`, `\mcsbubble`, `\mcspinnedphoto` và `\mcshero` đặt theo tọa độ trang và không đẩy nội dung khác. Để `mcsdual` trên trang riêng, giữa hai lệnh `\clearpage`. Panel đôi dài hơn một trang thì chia giữa hai hàng:
 
 ```latex
 \begin{mcsdual}[part=first, tab=Tóm tắt, lefthead=Cần nhớ, righthead=Kiểm tra]
@@ -71,16 +71,12 @@ Khối theo tọa độ cao quá trang thì bản dựng dừng với lỗi, kh�
 ## Chỉ mục
 
 ```latex
-\mcstheme{back}\pagestyle{mcs-index}
-\mcshero[filled]{Chỉ mục}
-\mcsindexpage[top=207, bottom=407]
-  {\mcsentry{biểu thức, 8}\mcsentry[1]{rút gọn, 9}}
-  {\mcsentry{lưới tọa độ, 16}\mcsseealso{điểm}}
-  {\mcsentry{trục số, 11}}
-  {\mcsindexragged\mcsentry{thước đo, 12}}
+Mảng\BookIndex{mảng} gồm các hàng bằng nhau; xem thêm bảng lưới\BookIndex{bảng số liệu!bảng lưới}.
+...
+\BookPrintIndex
 ```
 
-Người viết tự chia mục vào bốn cột và tự ghi số trang.
+Chỉ mục ra trang riêng, bốn cột, tự xếp thứ tự và ghi số trang sau hai lượt dịch. Gói vẽ ba cấp thụt; cấp sâu hơn nằm ngang cấp ba.
 
 ## Đổi hình thức
 

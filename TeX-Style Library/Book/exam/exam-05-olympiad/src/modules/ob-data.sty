@@ -106,7 +106,6 @@
 % Quy ước: biến và hàm chỉ dùng trong expl3 mang tiền tố __ob_;
 % hàm \ob@... là giao diện được mã LaTeX2e của gói gọi.
 \ExplSyntaxOn
-\fp_new:N \g__ob_scoresum_fp
 \fp_new:N \g__ob_ms_fp
 \fp_new:N \g__ob_mssum_fp
 \fp_new:N \g__ob_exampts_fp
@@ -125,37 +124,22 @@
 \cs_new_protected:Npn \__ob_normnum:Nn #1 #2
   { \tl_set:Nn #1 {#2} \tl_replace_all:Nnn #1 { , } { . } }
 
-% -- cộng dồn mốc điểm \obscore trong một lời giải ----------------------------
-\cs_new_protected:Npn \ob@scorereset { \fp_gzero:N \g__ob_scoresum_fp \fp_gzero:N \g__ob_mssum_fp }
-\cs_new_protected:Npn \ob@scoreadd #1
-  {
-    \__ob_if_num:nnn {#1}
-      {
-        \__ob_normnum:Nn \l__ob_tmp_tl {#1}
-        \fp_gadd:Nn \g__ob_scoresum_fp { \l__ob_tmp_tl }
-      }
-      { \ob@warn {badscore} {#1} {} }
-  }
-% -- kiểm tra tổng các mốc điểm có bằng điểm của bài hay không ---------------
+% -- tổng của obrubric trong một lời giải phải bằng điểm của bài; các mốc \BookScore do lõi so -----
+\cs_new_protected:Npn \ob@scorereset { \fp_gzero:N \g__ob_mssum_fp }
 \cs_new_protected:Npn \ob@checkscores
-  {
-    \__ob_check_one_sum:N \g__ob_scoresum_fp
-    \__ob_check_one_sum:N \g__ob_mssum_fp
-  }
-\cs_new_protected:Npn \__ob_check_one_sum:N #1
   {
     \cs_if_exist:cT { ob@d@ppts@ \ob@curkey }
       {
         \tl_set_eq:Nc \l__ob_tmp_tl { ob@d@ppts@ \ob@curkey }
-        \fp_compare:nNnF {#1} = { 0 }
+        \fp_compare:nNnF { \g__ob_mssum_fp } = { 0 }
           {
             \exp_args:NV \__ob_if_num:nnn \l__ob_tmp_tl
               {
                 \tl_replace_all:Nnn \l__ob_tmp_tl { , } { . }
                 \fp_compare:nNnF
-                  { abs ( #1 - \l__ob_tmp_tl ) } < { 0.0005 }
+                  { abs ( \g__ob_mssum_fp - \l__ob_tmp_tl ) } < { 0.0005 }
                   {
-                    \ob@warn {sum} { \fp_to_decimal:N #1 } { \l__ob_tmp_tl }
+                    \ob@warn {sum} { \fp_to_decimal:N \g__ob_mssum_fp } { \l__ob_tmp_tl }
                   }
               }
               { }

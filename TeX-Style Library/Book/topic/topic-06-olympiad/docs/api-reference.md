@@ -25,8 +25,7 @@ Mẫu dùng đủ mọi tên dưới đây: [`examples/showcase.tex`](../example
 | Tên | Ý nghĩa |
 | :--- | :--- |
 | `\olrating{mohs=30, stars=3, tag={...}}` | độ khó MOHS hoặc số sao, và phân môn; đặt ngay trước `BookExample` hoặc `BookQuestion`, dùng cho một bài |
-| `\begin{olmotivation}[tên]` | phân tích cách nghĩ |
-| `\olwalkstep{số}{tên bước}` | một bước trong `olmotivation` |
+| `\begin{olmotivation}[tên]` | phân tích cách nghĩ; các bước viết bằng `\BookStep`, đếm lại từ 1 |
 | `\begin{olpostmortem}[tên]` | bình luận sau lời giải |
 | `\begin{olclaim}[tên]` | khẳng định trung gian, đếm lại ở mỗi `BookProof` và `BookSolution` |
 | `\begin{olclaimproof}[tên]` | chứng minh của khẳng định |

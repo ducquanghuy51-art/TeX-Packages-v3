@@ -226,32 +226,6 @@ Chỉ `university-08-physics` có các lệnh dưới đây; đổi `style` thì
 
 ### Lời giải và ký hiệu
 
-- `\ptstep{nhãn}{nội dung}`: Một bước có nhãn đỏ in hoa, dùng trong khung phương pháp và lời giải.
-  - `{nhãn}`: tên bước, tự đổi thành chữ in hoa
-  - `{nội dung}`: việc làm ở bước đó
-
-Trong lời giải.
-
-```latex
-\begin{BookExample}[title={Đổi đơn vị vận tốc}]
-  Hãy viết $90\,\mathrm{km/h}$ theo mét trên giây.
-  \begin{BookSolution}
-    \ptstep{Nhận diện}{Cần đổi kilômét sang mét và giờ sang giây.}
-    \ptstep{Thực hiện}{$90:3{,}6=25$, vậy tốc độ là $25\,\mathrm{m/s}$.}
-  \end{BookSolution}
-\end{BookExample}
-```
-
-Trong khung phương pháp.
-
-```latex
-\begin{BookConcept}[title={Cộng vectơ theo thành phần}]
-  \ptstep{Thiết lập}{Chọn hệ trục $Oxy$ và chiếu từng vectơ lên hai trục.}
-  \ptstep{Thực hiện}{Tính $R_x=\sum A_x$, $R_y=\sum A_y$ và $R=\sqrt{R_x^2+R_y^2}$.}
-  \ptstep{Đánh giá}{Kiểm tra đơn vị, dấu và góc phần tư.}
-\end{BookConcept}
-```
-
 - `\ptcancelunit{đơn vị}`: Gạch chéo một đơn vị đã giản ước; dùng được trong công thức.
   - `{đơn vị}`: viết chữ thường, tự đứng thẳng
 
@@ -270,64 +244,6 @@ Phép chia giữ ba chữ số có nghĩa.
 
 ```latex
 $\dfrac{\ptsigfig{4{,}24}}{\ptsigfig{1{,}35}}=\ptsigfig{3{,}14}$ và $0{,}0\ptsigfig{450}$ có ba chữ số có nghĩa.
-```
-
-### Bảng và cột lề
-
-- `\begin{ptacademiczebratable}[tên][số]{cột 1}{cột 2}`: Bảng hai cột, hàng tô xen kẽ, ngắt trang được.
-  - `[tên]`: tên bảng; bỏ trống thì bảng không tên, không số
-  - `[số]`: số bạn tự đặt; bỏ trống thì tự đánh số
-  - `{cột 1}`: tên cột trái, rộng 32%
-  - `{cột 2}`: tên cột phải, rộng 68%
-- `\ptzebrarow{ô 1}{ô 2}`: Một hàng của bảng.
-  - `{ô 1}`: nội dung cột trái
-  - `{ô 2}`: nội dung cột phải
-- `\ptzebratablenote{chữ}`: Ghi chú dưới bảng.
-  - `{chữ}`: nội dung ghi chú
-
-Tự đánh số, có ghi chú. Đặt \label ngay sau bảng để gọi lại bằng \ref.
-
-```latex
-\begin{ptacademiczebratable}[Quy tắc chữ số có nghĩa]{Phép tính}{Chữ số có nghĩa của kết quả}
-  \ptzebrarow{Nhân, chia}{Bằng thừa số có ít chữ số có nghĩa nhất: $4{,}24/1{,}35=3{,}14$.}
-  \ptzebrarow{Cộng, trừ}{Theo số hạng có ít chữ số thập phân nhất: $27{,}153+138{,}2=165{,}4$.}
-  \ptzebratablenote{đáp số thường ghi với ba chữ số có nghĩa.}
-\end{ptacademiczebratable}
-```
-
-Tự đặt số.
-
-```latex
-\begin{ptacademiczebratable}[Đơn vị cơ bản trong cơ học][1.9]{Đại lượng}{Đơn vị}
-  \ptzebrarow{Chiều dài}{mét (m)}
-  \ptzebrarow{Khối lượng}{kilôgam (kg)}
-  \ptzebrarow{Thời gian}{giây (s)}
-\end{ptacademiczebratable}
-```
-
-Không tên, không số.
-
-```latex
-\begin{ptacademiczebratable}{Tiền tố}{Nghĩa}
-  \ptzebrarow{kilô}{$10^3$}
-  \ptzebrarow{mili}{$10^{-3}$}
-\end{ptacademiczebratable}
-```
-
-- `\ptfrontierssidebar{chủ đề}{tên}{đơn vị}{ảnh}{nội dung}`: Khung giới thiệu một nhà nghiên cứu.
-  - `{chủ đề}`: dòng chữ trên cùng
-  - `{tên}`: tên người
-  - `{đơn vị}`: nơi công tác
-  - `{ảnh}`: tên tệp ảnh; ghi none thì để khối xám tỉ lệ 3:4
-  - `{nội dung}`: lời giới thiệu
-
-Chưa có ảnh.
-
-```latex
-\ptfrontierssidebar{Góc nghiên cứu}{Tên nhà nghiên cứu}{Đơn vị công tác}{none}{%
-  Chỗ dành cho một bài giới thiệu ngắn về nghiên cứu hiện đại. Khối xám là vị trí ảnh chân dung.}
-Đo một đại lượng là so sánh nó với một chuẩn đã được thống nhất. Hệ đơn vị quốc tế SI chọn một số
-đơn vị cơ bản, trong đó cơ học dùng ba đơn vị: mét, kilôgam và giây.
 ```
 
 ### Tóm tắt và bài tập

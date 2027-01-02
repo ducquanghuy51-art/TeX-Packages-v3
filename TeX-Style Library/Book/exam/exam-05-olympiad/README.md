@@ -10,7 +10,7 @@ Viết bằng lệnh chung `Book*`, đổi được sang gói khác bằng một
 \documentclass[style=exam-05-olympiad]{tsbook}
 ```
 
-Thêm thành phần chỉ gói này có (khẳng định, mốc điểm và thang điểm, ghi chú sau câu, hình cạnh đề, bảng thống kê, bảng tra cứu chuyên đề, ký hiệu toán) thẳng vào giữa văn bản, như trong bản mẫu.
+Thêm thành phần chỉ gói này có (khẳng định, thang điểm, ghi chú sau câu, hình cạnh đề, bảng thống kê, bảng tra cứu chuyên đề, ký hiệu toán) thẳng vào giữa văn bản, như trong bản mẫu.
 
 Biên dịch bằng LuaLaTeX, ít nhất hai lượt: `latexmk examples/showcase.tex`. PDF ra ở `build/`.
 

@@ -3,6 +3,15 @@
 Tất cả các thay đổi đáng chú ý của dự án được ghi nhận tại đây.
 
 ## [Unreleased]
+- Năm lệnh riêng thành lệnh chung `Book*`, nét vẽ giữ nguyên; tên cũ không còn nhận:
+
+  | Tên cũ | Cách viết mới |
+  | :--- | :--- |
+  | `\stpractice{đề}{đáp số}` | `\begin{BookSimilar}[title=, answer={đáp số}] đề \end{BookSimilar}` |
+  | `\begin{stdiscovery}{tên}` | `\begin{BookExplore}[title={tên}, label=]`; nay có số theo chương |
+  | `\stbiobox{tên}{năm}{đóng góp}` | `\begin{BookBiography}[name=, years=, role=, image=, credit=] đóng góp \end{BookBiography}`; trong hộp thì in tại chỗ |
+  | `\stsolstep{Bước 1. Tên}` | `\BookStep[title={Tên}]{nội dung}`; số tự đếm |
+  | `\ststep{1}{tên}{nội dung}` trong `ststrategy` | `\BookStep[title={tên}]{nội dung}` |
 - Bỏ `\stbbt`, `\stbbtquad`, `\stbbtcubic`, `\stbbtquartic`: bảng biến thiên dùng `\CalcDrawVariation` hoặc `\CalcDrawFunction` của TeX-Compute (`\usepackage[draw]{fastfunc}`), nét theo theme của gói.
 - Theme của gói khai thêm nét cho bảng biến thiên của TeX-Compute (`\CalcDrawVariation`, `\CalcDrawFunction`): khung, nền, dấu, mũi tên, cực trị.
 - `stpitfall` → `sttrap`; khóa `linhvuc` của `stmodeling` → `field`, nhận `economics`, `physics`, `biology`, `engineering`. Nhãn in ra không đổi; tên cũ không còn nhận.

@@ -429,7 +429,7 @@
 
 \RenewDocumentCommand\igcexamsection{m}{%
   \igc@vgap{\igc@dim{exam.past.gap}}{\noindent\color{igcCOL29}\igc@TYPSECTwo#1\par}\nobreak}
-\RenewDocumentCommand\igcexamsource{m}{%
+\BookDeclareRenderer{source}{%
   \igc@vgap{\igc@dim{exam.src.gap}+\igc@dim{base}-\igc@dim{typ.SRC.lead}}%
   {\parfillskip\z@\leftskip\z@\@plus1fil\rightskip\z@\noindent\igc@TYPSRC[#1]\par}}
 
@@ -490,5 +490,12 @@
   \BookMapAnswers{%
     \ifblank{##1}{}{\igc@ts@setname{##1}}%
     \par\noindent\hangindent26bp\hb@xt@26bp{\igc@TYPQN\color{igcAccent}##2\hss}##3\par}%
+  \igc@ts@endwide}}
+% chỉ mục: cũng trang hai cột đó; \section của gói luôn in số mục nên không dùng bản dự phòng
+\BookDeclareRenderer{printindex}{{%
+  \igc@ts@wide{\BookTitleOrName}\igc@TYPBODY
+  \BookMapIndex{\igc@ts@setname{##1}}{%
+    \par\noindent\hangindent2em\relax\hspace*{\dimexpr##1em-1em\relax}##2%
+    \ifblank{##3}{}{, ##3}\ifblank{##4}{}{, {\itshape\BookText{see}} ##4}\par}%
   \igc@ts@endwide}}
 \endinput

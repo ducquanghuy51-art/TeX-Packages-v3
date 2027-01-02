@@ -1,7 +1,6 @@
-%% igm-index.sty -- index entries and the three-column index (GEO-09, 10, RHY-09,
-%% CMP-33..35, MIC-17, 20, HR-18..20, GR-17, ADR-19). The page furniture (CMP-30..32) is
-%% the page style igmindex. tools/igm-index.lua sorts the entries between two runs; latexmk
-%% calls it through latexmkrc.
+%% igm-index.sty -- the three-column index (GEO-09, 10, RHY-09, CMP-33..35, MIC-17, 20,
+%% HR-18..20, GR-17). The page furniture (CMP-30..32) is the page style igmindex. The entries
+%% come sorted from tsbook, through igm-tsbook.sty.
 %% No measurements here: see igm-tokens.sty.
 \ProvidesExplPackage{igm-index}{2026-11-28}{0.1-m6b}{Index}
 \RequirePackage{igm-tokens}
@@ -9,55 +8,8 @@
 \RequirePackage{igm-furniture}
 \RequirePackage{igm-chapter}
 
-\msg_new:nnn { igm-index } { empty }
-  { The~index~is~empty:~run~latexmk~with~latex/latexmkrc,~or~run~
-    'texlua~igm-index.lua~\c_sys_jobname_str .idx'~and~compile~again. }
 \msg_new:nnn { igm-index } { too-tall }
   { An~index~entry~of~#1~lines~does~not~fit~into~one~column. }
-
-\use:c { makeindex }
-
-%% ================================================================ writing the records
-%% {kind}{display}{sort}{extra}{page}: see the head of igm-index.lua. The texts are written
-%% as strings: \write expands once more when the page is shipped, and would otherwise turn
-%% \pi into the name the maths package uses inside.
-\cs_new_protected:Npn \__igm_idx_write:nnnn #1#2#3#4
-  {
-    \@bsphack
-    \protected@write \@indexfile { }
-      { \token_to_str:N \indexentry
-        { {#1} { \tl_to_str:n {#2} } { \tl_to_str:n {#3} } { \tl_to_str:n {#4} } } { \thepage } }
-    \@esphack
-  }
-\cs_generate_variant:Nn \__igm_idx_write:nnnn { VnVn }
-%% the words ignored at the start of a sub-entry travel with the records (ADR-19)
-\AtBeginDocument
-  {
-    \iow_now:cx { @indexfile }
-      { \token_to_str:N \indexentry
-        { { config } { \c_igm_string_idx_stopwords_tl } { } { } } { 0 } }
-  }
-
-\tl_new:N \l__igm_idx_sort_tl
-\tl_new:N \l__igm_idx_kind_tl
-\keys_define:nn { igm / idx }
-  {
-    sort .tl_set:N = \l__igm_idx_sort_tl ,
-    range .choices:nn = { begin , end } { \tl_set_eq:NN \l__igm_idx_kind_tl \l_keys_choice_tl } ,
-  }
-%% \igmidx[sort=, range=begin|end]{main} or {main!sub}. Pages that follow each other stay
-%% apart; a range is printed only between range=begin and range=end.
-\NewDocumentCommand \igmidx { O{} m }
-  {
-    \group_begin:
-      \tl_clear:N \l__igm_idx_sort_tl
-      \tl_set:Nn \l__igm_idx_kind_tl { page }
-      \keys_set:nn { igm / idx } {#1}
-      \__igm_idx_write:VnVn \l__igm_idx_kind_tl {#2} \l__igm_idx_sort_tl { }
-    \group_end:
-  }
-%% \igmidxsee{term}{target}: 'see also target' below the term
-\NewDocumentCommand \igmidxsee { m m } { \__igm_idx_write:nnnn { see } {#1} { } {#2} }
 
 %% ================================================================ the entries as boxes
 %% A unit is one entry with all its turned lines, together with the group letter above it
@@ -70,7 +22,6 @@
 \dim_new:N \g__igm_idx_lastdepth_dim
 \int_new:N \g__igm_idx_lines_int
 
-\cs_new:Npn \igm@idxnumbers { \c_igm_string_idx_numbers_tl }
 \cs_new_protected:Npn \__igm_idx_letter:n #1
   {
     \hbox_gset:Nn \g__igm_idx_letter_box { \igm@style { idx-letter } #1 }
@@ -133,20 +84,38 @@
       { #2 \tl_if_blank:nF {#3} { \skip_horizontal:n { \igmdim { idx/term-sep } } #3 } }
   }
 
-\NewDocumentEnvironment { igm@index } { }
+%% What the code given to \igm@printindex may use:
+%% \igm@idxletter{letter}, before the first entry of a group
+%% \igm@idxentry{level}{term}{pages}{see also}; level 1 is a main entry, 2 a sub-entry
+\cs_new:Npn \__igm_idx_indent:n #1
+  { \igmdim { idx/indent-main } + \igmdim { idx/indent-sub } * ( #1 - 1 ) }
+%% CMP-35: only the words 'see also' are italic
+\cs_new_protected:Npn \__igm_idx_see:nn #1#2   %% level of the entry, target
   {
-    \cs_set_protected:Npn \igm@idxletter ##1 { \__igm_idx_letter:n {##1} }
-    \cs_set_protected:Npn \igm@idxmain ##1##2
-      { \__igm_idx_line:nnn { \igmdim { idx/indent-main } } {##1} {##2} }
-    \cs_set_protected:Npn \igm@idxsub ##1##2
-      { \__igm_idx_line:nnn { \igmdim { idx/indent-sub } } {##1} {##2} }
-    %% CMP-35: only the words 'see also' are italic
-    \cs_set_protected:Npn \igm@idxseeline ##1
-      { \__igm_idx_entry:nn { \igmdim { idx/indent-sub } }
-          { \group_begin: \igm@font { idx-xref } \c_igm_string_idx_see_tl \group_end: \c_space_tl ##1 } }
-    \ignorespaces
+    \__igm_idx_entry:nn { \__igm_idx_indent:n { #1 + 1 } }
+      { \group_begin: \igm@font { idx-xref } \c_igm_string_idx_see_tl \group_end: \c_space_tl #2 }
   }
-  { }
+%% the 'see also' of a main entry stands below its sub-entries
+\tl_new:N \l__igm_idx_see_tl
+\cs_new_protected:Npn \__igm_idx_flush_see:
+  {
+    \tl_if_empty:NF \l__igm_idx_see_tl
+      {
+        \exp_args:NnV \__igm_idx_see:nn { 1 } \l__igm_idx_see_tl
+        \tl_clear:N \l__igm_idx_see_tl
+      }
+  }
+\cs_new_protected:Npn \igm@idxletter #1 { \__igm_idx_flush_see: \__igm_idx_letter:n {#1} }
+\cs_new_protected:Npn \igm@idxentry #1#2#3#4
+  {
+    \int_compare:nNnT {#1} = { 1 } { \__igm_idx_flush_see: }
+    \__igm_idx_line:nnn { \__igm_idx_indent:n {#1} } {#2} {#3}
+    \tl_if_blank:nF {#4}
+      {
+        \int_compare:nNnTF {#1} = { 1 }
+          { \tl_set:Nn \l__igm_idx_see_tl {#4} } { \__igm_idx_see:nn {#1} {#4} }
+      }
+  }
 
 %% ================================================================ columns and pages
 \int_new:N \g__igm_idx_page_int
@@ -311,7 +280,7 @@
     \int_gincr:N \g__igm_idx_page_int
   }
 
-\NewDocumentCommand \igmprintbookindex { }
+\cs_new_protected:Npn \igm@printindex #1   %% the entries
   {
     \igm@endchapter
     \clearpage
@@ -319,11 +288,8 @@
       \int_gzero:N \g__igm_idx_count_int
       \int_gzero:N \g__igm_idx_page_int
       \bool_gset_false:N \g__igm_idx_letter_bool
-      %% the kernel reports a missing file, which is what makes latexmk run the sorting step
-      \use:c { makeatletter }   %% tệp .ind gọi lệnh nội bộ \igm@...
-      \use:c { @input } { \c_sys_jobname_str .ind }
-      \int_compare:nNnT { \g__igm_idx_count_int } = { 0 }
-        { \msg_warning:nn { igm-index } { empty } }
+      #1
+      \__igm_idx_flush_see:
       \int_set:Nn \l__igm_ip_next_int { 1 }
       \__igm_ip_page:
       \int_while_do:nNnn { \l__igm_ip_next_int } < { \g__igm_idx_count_int + 1 } { \__igm_ip_page: }

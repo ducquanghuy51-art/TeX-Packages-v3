@@ -286,6 +286,14 @@
 \BookDeclareRenderer{answer}{\par\smallskip\noindent{\bfseries\color{olCrimson}\BookName:}\ \ignorespaces#1\par}
 \BookDeclareRenderer{solution}{\ol@ts@newproof\begin{ol@chungminh}[\ol@ts@soltitle]\ol@ts@inbox#1\end{ol@chungminh}}
 
+%% --- bước: số trong hình tròn; có tên thì tên đứng riêng một dòng ---
+\AtBeginEnvironment{olmotivation}{\BookOpenSteps}
+\newcommand\ol@ts@stepend{\@ifnextchar\end{}{\par}}% bước cuối để ngỏ đoạn, cho dấu hết chứng minh nằm cùng dòng
+\BookDeclareRenderer{step}{%
+  \BookIfValueTF{title}{\ol@walkstep{\BookValue{number}}{\BookValue{title}}}{\ol@stepopen{\BookValue{number}}}%
+  \parindent\z@\ignorespaces#1%
+  \aftergroup\ol@ts@stepend}
+
 %% --- đề thi, trang lời giải, bảng đáp án ---
 \BookDeclareRenderer{exam}
   {\ol@ts@tomain

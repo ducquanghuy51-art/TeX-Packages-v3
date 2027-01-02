@@ -34,7 +34,6 @@ Mẫu: [`examples/showcase.tex`](../examples/showcase.tex); riêng bìa áo ở 
 | :--- | :--- |
 | `\begin{vnthpttfsol}` | giải thích từng ý của câu Đúng/Sai |
 | `\vnthpttfitem{ý}{true hoặc false}{giải thích}` | một ý trong `vnthpttfsol` |
-| `\vnthptscoring{0,5 điểm}` | điểm thành phần ở cuối dòng |
 | `\vnthptconclusion{câu kết}` | dòng kết luận, không tách khỏi bước trước |
 | `\begin{vnthptargumentblock}` | khối lập luận ngắn không ngắt trang |
 | `\vnthptcasio{mẹo}` | mẹo máy tính cầm tay |

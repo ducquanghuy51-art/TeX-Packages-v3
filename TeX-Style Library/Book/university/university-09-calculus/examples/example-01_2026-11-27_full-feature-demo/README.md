@@ -24,12 +24,12 @@ latexmk main.tex
 | 3 | `calcetsupplements`, địa chỉ web tự ngắt, `\calcetisbnline` |
 | 5 | Mục lục tự động và dòng nhập tay (`\calcettocitem`, `\calcettocappendix`, `\calcettocweb`) |
 | 7 | Mở chương: ảnh, ghi chú lề, hộp tóm tắt, `\calcetsectionintro`, `\subsection`, `\calcetmarginbox` |
-| 8 | `calcetgraphpanel`, `\calcetmarginfigure`, `calcetdefinition`, `calcetexample`, `calcettable` |
+| 8 | `calcetgraphpanel`, `\calcetmarginfigure`, `calcetdefinition`, `calcetexample`, bảng có khung |
 | 9 | `calcetopentable`, `\calcetvdots`, `calcetwarning`, `calcetremark`, `\calcetexampledisplayend`, `\calcetbulletrow` |
 | 10 | Quick Check và đáp án, `calcettheorem`, `calcetproof`, `\calcettechmastery`, chú thích chân trang, `align`, `\calcetsolution[...]` |
 | 11 | `\calcetsubheading`, `calcetproof*`, `\calcetann`, `itemize`, `calcetnote` |
 | 12 | `\calcetmarginphoto`, `\calcetsubfig`, bảng đặt `width=`, hình `dir=l` |
-| 13 | Hình `dir=r`, `\calcetwidefigure`, `calcetbiography`, bắt đầu bộ bài tập |
+| 13 | Hình `dir=r`, `\calcetwidefigure`, khung tiểu sử, bắt đầu bộ bài tập |
 | 14 | `\calcetexgroup`, biểu tượng graph/CAS, `calcetexparts`, `\calcetexroman`, `\calcetexfigure`, bảng bài tập, Focus on Concepts, ôn chương |
 | 15 | Making Connections với dải nền |
 | 17 | Chương 2: đoạn văn đứng trước mục đầu |

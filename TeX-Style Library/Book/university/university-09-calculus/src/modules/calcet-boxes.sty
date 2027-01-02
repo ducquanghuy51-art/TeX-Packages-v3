@@ -241,28 +241,30 @@
 \NewDocumentCommand\calcettechmastery{O{0}m}{\calcet@mbplace{t}{#1}{#2}{}}
 
 %% ---------- CMP-42 biography ----------
-\newcommand\calcetbioname[1]{{\bfseries\color{calcet-blue}#1}}
-\newcommand\calcetbioyears[1]{{\bfseries #1}}
+\newcommand\calcet@bioname[1]{{\bfseries\color{calcet-blue}#1}}
+\newcommand\calcet@bioyears[1]{{\bfseries #1}}
 \def\calcet@bio@image{}\def\calcet@bio@credit{}
-\newcommand\calcetbiographyimage[1]{\gdef\calcet@bio@image{#1}}
-\newcommand\calcetbiographycredit[1]{\gdef\calcet@bio@credit{#1}}
-\newcommand\calcet@bioimage{%
+%% without an image the text takes the whole frame; a file that is not found leaves a grey place for the picture
+\newcommand\calcet@biographyimage[1]{\gdef\calcet@bio@image{#1}}
+\newcommand\calcet@biographycredit[1]{\gdef\calcet@bio@credit{#1}}
+\newcommand\calcet@bioimage{\ifx\calcet@bio@image\@empty\else\calcet@bioportrait\fi}
+\newcommand\calcet@bioportrait{%
   \edef\calcet@bt{\calcet@num{STR-27/thickness}}%
   \edef\calcet@bw{\fpeval{\calcet@num{BIO/img-w}+2*\calcet@bt}}\edef\calcet@bh{\fpeval{\calcet@num{BIO/img-h}+2*\calcet@bt}}%
   \fill[calcet-orange]([xshift=-\calcet@num{BIO/img-hang}bp,yshift=-\calcet@num{BIO/img-top}bp]frame.north west)rectangle++(\calcet@bw bp,-\calcet@bh bp);
-  \IfFileExists{\ifx\calcet@bio@image\@empty calcet-no-such-file\else\calcet@bio@image\fi}{%
+  \IfFileExists{\calcet@bio@image}{%
     \node[anchor=north west,inner sep=0]at([xshift=-\calcet@num{BIO/img-hang}bp+\calcet@bt bp,yshift=-\calcet@num{BIO/img-top}bp-\calcet@bt bp]frame.north west)
       {\includegraphics[width=\calcet@tok{BIO/img-w},height=\calcet@tok{BIO/img-h}]{\calcet@bio@image}};}{%
     \fill[calcet-gray30]([xshift=-\calcet@num{BIO/img-hang}bp+\calcet@bt bp,yshift=-\calcet@num{BIO/img-top}bp-\calcet@bt bp]frame.north west)
       rectangle++(\calcet@tok{BIO/img-w},-\calcet@tok{BIO/img-h});}%
   \ifx\calcet@bio@credit\@empty\else
     \node[anchor=south east,inner sep=0]at([xshift=-\calcet@tok{BIO/pad},yshift=\calcet@tok{BIO/credit-up}]frame.south east){\calcet@typ{BIOCRED}\calcet@bio@credit};\fi}
-\NewDocumentEnvironment{calcetbiography}{}{\par\calcet@vskipto{\calcet@tok{BIO/before}}%
+\NewDocumentEnvironment{calcet@biography}{}{\par\calcet@vskipto{\calcet@tok{BIO/before}}%
   \begin{tcolorbox}[enhanced,colback=calcet-paleyellow,colframe=calcet-paleyellow,boxrule=\z@,sharp corners,boxsep=\z@,
      grow to left by=\calcet@leftzone,left=\calcet@tok{BIO/pad},right=\calcet@tok{BIO/pad},top=\calcet@tok{BIO/pad-top},
      bottom=\calcet@tok{BIO/pad-bottom},before skip=\z@,after skip=\z@,overlay={\calcet@bioimage}]%
   \calcet@typ{BIO}\setlength\columnsep{\calcet@tok{BIO/sep}}\begin{multicols}{2}\raggedcolumns
-  \hangindent=\calcet@tok{BIO/wrap-indent}\hangafter=-\calcet@tok{BIO/wrap-lines}\relax\noindent\ignorespaces}
+  \ifx\calcet@bio@image\@empty\else\hangindent=\calcet@tok{BIO/wrap-indent}\hangafter=-\calcet@tok{BIO/wrap-lines}\relax\fi\noindent\ignorespaces}
  {\end{multicols}\end{tcolorbox}\par\nointerlineskip\vskip\dimexpr\calcet@tok{BIO/after}-\baselineskip\relax\prevdepth=\z@
   \gdef\calcet@bio@image{}\gdef\calcet@bio@credit{}}
 \makeatother

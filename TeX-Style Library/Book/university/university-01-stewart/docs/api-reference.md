@@ -16,21 +16,17 @@ Các nhãn in sẵn theo `locale` của `tsbook`. Màu theo bảng màu đang d�
 
 | Tên | Ý nghĩa |
 | :--- | :--- |
-| `\begin{stdiscovery}{tên}` | hộp khám phá; không ngắt trang |
 | `\stformula[nhãn]{số hoặc auto}{công thức}` | công thức đóng khung, có số; `auto` là tự đánh số |
-| `\stbiobox{tên}{năm}{đóng góp}` | hộp tiểu sử ở cột lề; đặt trong đoạn văn, không đặt trong hộp khác |
 
 ## Lời giải có giải thích
 
-Dùng trong `BookSolution`.
+Dùng trong `BookSolution`. Chia bước bằng `\BookStep`, kể cả trong hai cột của `\sttwocolsol`.
 
 | Tên | Ý nghĩa |
 | :--- | :--- |
-| `\stsolstep{tên bước}` | tên bước, luôn đi cùng dòng sau |
 | `\sttwocolsol[tên cột phải][khóa]{bài làm}{phân tích}` | hai cột: bài làm và phân tích |
 | `\stconclusion{chữ}` | dòng "Kết luận", không tách khỏi dòng trước |
 | `\stresult{tính toán}{kết luận}` | bước tính cuối và kết luận trong một khối không ngắt trang |
-| `\stpractice{đề}{đáp số}` | bài luyện tương tự, đặt cuối `BookExample`; đáp số in ở mọi chế độ |
 
 Khóa của `\sttwocolsol`:
 
@@ -45,7 +41,7 @@ Nội dung có `layout=auto` được dựng hai lần để đo. Lệnh ghi ra 
 
 | Tên | Ý nghĩa |
 | :--- | :--- |
-| `\begin{ststrategy}{tên}` | phương pháp từng bước; mỗi bước là `\ststep{số}{tên bước}{nội dung}` |
+| `\begin{ststrategy}{tên}` | phương pháp từng bước; mỗi bước là `\BookStep[title={tên bước}]{nội dung}`, số tự đếm |
 | `\begin{sttrap}{tên}` | sai lầm thường gặp |
 | `\stcompare{sai}{đúng}` | một cặp trong `sttrap`, lặp lại được |
 | `\stwhy{chữ}` | giải thích trong `sttrap` |
