@@ -1,0 +1,458 @@
+% \iffalse meta-comment
+% Part of fastfunc. Typeset through fastfunc.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Tables of variations without a formula}
+%
+% The places, the signs of the derivative between them and the values are
+% given. A value with a bar between two limits has one on each side:
+% the function is not defined there. The same holds for one infinite value
+% at a finite place. Between two places the values must rise or fall as
+% the sign tells.
+%
+% \begin{function}{\fastfunc_variation_define:}
+%   \begin{syntax}
+%     \cs{fastfunc_variation_define:}
+%   \end{syntax}
+%   Stores the input keys. Not expandable.
+% \end{function}
+% \begin{function}{\fastfunc_variation_solve:}
+%   \begin{syntax}
+%     \cs{fastfunc_variation_solve:}
+%   \end{syntax}
+%   Checks the table and reads the extrema, the asymptotes and the range
+%   from it. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Tables of variations without a formula}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastfunc>
+\seq_new:N \l_@@_va_text_seq
+\seq_new:N \l_@@_va_place_seq
+\seq_new:N \l_@@_va_side_seq
+\seq_new:N \l_@@_va_step_seq
+\seq_new:N \l_@@_va_mark_seq
+\seq_new:N \l_@@_va_node_seq
+\seq_new:N \l_@@_va_line_seq
+\tl_new:N \l_@@_va_tl
+\tl_new:N \l_@@_va_left_tl
+\tl_new:N \l_@@_va_right_tl
+\tl_new:N \l_@@_va_mark_tl
+\cs_new_protected:Npn \fastfunc_variation_define: { \tc_object_copy: }
+\cs_new_protected:Npn \fastfunc_variation_solve:
+  {
+    \@@_quiet:
+    \bool_gset_false:N \g_@@_raw_bad_bool
+    \prop_clear:N \l_@@_params_prop
+    \@@_item:nN { var } \l_@@_fun_var_tl
+    \tl_if_empty:NT \l_@@_fun_var_tl { \tl_set:Nn \l_@@_fun_var_tl { x } }
+    \@@_va_places:
+    \tc_object_if_ok:T { \@@_va_values: }
+    \tc_object_if_ok:T { \@@_va_steps: }
+    \tc_object_if_ok:T { \@@_va_nodes: }
+    \tc_object_if_ok:T { \@@_va_check: }
+    \tc_object_if_ok:T { \@@_va_store: }
+    \@@_loud:
+  }
+\cs_new_protected:Npn \@@_va_bad:n #1
+  { \@@_bad:en { \seq_use:Nn \l_@@_va_text_seq { , ~ } } {#1} }
+%    \end{macrocode}
+%
+% \subsection{Places and values}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_va_places:
+  {
+    \seq_clear:N \l_@@_va_place_seq
+    \@@_items:nN { at } \l_@@_va_text_seq
+    \int_compare:nNnT { \seq_count:N \l_@@_va_text_seq } < { 2 }
+      { \@@_va_bad:n { rising-places } }
+    \seq_map_inline:Nn \l_@@_va_text_seq
+      { \tc_object_if_ok:T { \@@_va_place:n {##1} } }
+  }
+\cs_new_protected:Npn \@@_va_place:n #1
+  {
+    \@@_domain_end:nN {#1} \l_@@_va_tl
+    \tc_object_if_ok:T
+      {
+        \seq_if_empty:NF \l_@@_va_place_seq
+          {
+            \fp_compare:nNnF
+              { \@@_const:e { \seq_item:Nn \l_@@_va_place_seq { -1 } } }
+              < { \@@_const:V \l_@@_va_tl }
+              { \@@_va_bad:n { rising-places } }
+          }
+        \seq_put_right:NV \l_@@_va_place_seq \l_@@_va_tl
+      }
+  }
+\cs_new_protected:Npn \@@_va_values:
+  {
+    \seq_clear:N \l_@@_va_side_seq
+    \@@_items:nN { values } \l_@@_va_text_seq
+    \int_compare:nNnTF
+      { \seq_count:N \l_@@_va_text_seq } = { \seq_count:N \l_@@_va_place_seq }
+      {
+        \seq_map_indexed_inline:Nn \l_@@_va_text_seq
+          { \tc_object_if_ok:T { \@@_va_value:nn {##1} {##2} } }
+      }
+      { \@@_va_bad:n { value-list } }
+  }
+\cs_new_protected:Npn \@@_va_value:nn #1#2
+  {
+    \seq_set_split:Nnn \l_tmpa_seq { | } {#2}
+    \int_case:nnF { \seq_count:N \l_tmpa_seq }
+      {
+        { 1 } { \@@_va_one:nn {#1} {#2} }
+        { 2 }
+          {
+            \@@_va_two:neen {#1} { \seq_item:Nn \l_tmpa_seq { 1 } }
+              { \seq_item:Nn \l_tmpa_seq { 2 } } {#2}
+          }
+      }
+      { \@@_bad:nn {#2} { value-list } }
+  }
+\prg_new_conditional:Npnn \@@_va_if_near:n #1 { p , TF , T }
+  {
+    \@@_if_finite:eTF
+      { \@@_const:e { \seq_item:Nn \l_@@_va_place_seq {#1} } }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+% One value is taken by the function if both it and the place are finite.
+\cs_new_protected:Npn \@@_va_one:nn #1#2
+  {
+    \@@_domain_end:nN {#2} \l_@@_va_left_tl
+    \tc_object_if_ok:T
+      {
+        \tl_set_eq:NN \l_@@_va_right_tl \l_@@_va_left_tl
+        \@@_va_if_near:nTF {#1}
+          {
+            \@@_if_finite:eTF { \@@_const:V \l_@@_va_left_tl }
+              { \@@_va_side:n { 1 } } { \@@_va_side:n { 0 } }
+          }
+          { \@@_va_side:n { 0 } }
+      }
+  }
+\cs_new_protected:Npn \@@_va_side:n #1
+  {
+    \seq_put_right:Ne \l_@@_va_side_seq
+      {
+        { \exp_not:V \l_@@_va_left_tl } { \exp_not:V \l_@@_va_right_tl } {#1}
+      }
+  }
+% Two limits: the side outside the table, and only that one, is empty.
+\cs_new_protected:Npn \@@_va_two:nnnn #1#2#3#4
+  {
+    \bool_lazy_any:nTF
+      {
+        { ! \@@_va_if_near_p:n {#1} }
+        {
+          \bool_xor_p:nn { \tl_if_empty_p:n {#2} }
+            { \int_compare_p:nNn {#1} = { 1 } }
+        }
+        {
+          \bool_xor_p:nn { \tl_if_empty_p:n {#3} }
+            {
+              \int_compare_p:nNn
+                {#1} = { \seq_count:N \l_@@_va_place_seq }
+            }
+        }
+      }
+      { \@@_bad:nn {#4} { value-list } }
+      {
+        \@@_va_limit:nN {#2} \l_@@_va_left_tl
+        \@@_va_limit:nN {#3} \l_@@_va_right_tl
+        \@@_va_side:n { 0 }
+      }
+  }
+\cs_generate_variant:Nn \@@_va_two:nnnn { neen }
+\cs_new_protected:Npn \@@_va_limit:nN #1#2
+  {
+    \tl_if_empty:nTF {#1}
+      { \tl_clear:N #2 } { \@@_domain_end:nN {#1} #2 }
+  }
+%    \end{macrocode}
+%
+% \subsection{Signs}
+%
+% Between two signs a mark may tell about the place: |0| or a bar.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_va_steps:
+  {
+    \seq_clear:N \l_@@_va_step_seq
+    \seq_clear:N \l_@@_va_mark_seq
+    \tl_clear:N \l_@@_va_mark_tl
+    \@@_items:nN { signs } \l_@@_va_text_seq
+    \seq_map_inline:Nn \l_@@_va_text_seq
+      {
+        \str_case:nnF {##1}
+          {
+            { + } { \@@_va_step:n { 1 } }
+            { - } { \@@_va_step:n { -1 } }
+            { 0 } { \@@_va_mark:n { 0 } }
+            { | } { \@@_va_mark:n { | } }
+          }
+          { \@@_bad:nn {##1} { sign-list } }
+      }
+    \bool_lazy_and:nnF
+      { \tl_if_empty_p:N \l_@@_va_mark_tl }
+      {
+        \int_compare_p:nNn { \seq_count:N \l_@@_va_step_seq + 1 }
+          = { \seq_count:N \l_@@_va_place_seq }
+      }
+      { \@@_va_bad:n { sign-list } }
+  }
+\cs_new_protected:Npn \@@_va_step:n #1
+  {
+    \seq_if_empty:NF \l_@@_va_step_seq
+      { \seq_put_right:NV \l_@@_va_mark_seq \l_@@_va_mark_tl }
+    \tl_clear:N \l_@@_va_mark_tl
+    \seq_put_right:Nn \l_@@_va_step_seq {#1}
+  }
+\cs_new_protected:Npn \@@_va_mark:n #1
+  {
+    \bool_lazy_or:nnT
+      { \seq_if_empty_p:N \l_@@_va_step_seq }
+      { ! \tl_if_empty_p:N \l_@@_va_mark_tl }
+      { \@@_va_bad:n { sign-list } }
+    \tl_set:Nn \l_@@_va_mark_tl {#1}
+  }
+%    \end{macrocode}
+%
+% \subsection{Nodes}
+%
+% A node is a place, the limits on its left and right, |1| if the function
+% has a value there, and the mark in the row of the derivative.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_va_nodes:
+  {
+    \seq_clear:N \l_@@_va_node_seq
+    \seq_map_indexed_inline:Nn \l_@@_va_place_seq
+      {
+        \use:e
+          {
+            \exp_not:N \@@_va_node:nnnnn { \exp_not:n {##1} }
+              { \exp_not:n {##2} } \seq_item:Nn \l_@@_va_side_seq {##1}
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_va_node:nnnnn #1#2#3#4#5
+  {
+    \bool_lazy_or:nnTF
+      { \int_compare_p:nNn {#1} = { 1 } }
+      { \int_compare_p:nNn {#1} = { \seq_count:N \l_@@_va_place_seq } }
+      {
+        \tl_clear:N \l_@@_va_mark_tl
+        \str_if_eq:nnT {#5} { 0 }
+          { \@@_va_if_near:nT {#1} { \tl_set:Nn \l_@@_va_mark_tl { | } } }
+      }
+      {
+        \tl_set:Ne \l_@@_va_mark_tl
+          { \seq_item:Nn \l_@@_va_mark_seq { #1 - 1 } }
+        \str_if_eq:eeT { #5 \l_@@_va_mark_tl } { 00 }
+          { \@@_bad:nn { 0 } { sign-list } }
+        \tl_if_empty:NT \l_@@_va_mark_tl
+          {
+            \tl_set:Ne \l_@@_va_mark_tl
+              { \str_if_eq:nnTF {#5} { 1 } { 0 } { | } }
+          }
+      }
+    \seq_put_right:Ne \l_@@_va_node_seq
+      { \exp_not:n { {#2} {#3} {#4} {#5} } { \l_@@_va_mark_tl } }
+  }
+% The part |#1| of the node |#2|.
+\cs_new:Npn \@@_va_part:Nn #1#2
+  { \exp_last_unbraced:Ne #1 { \seq_item:Nn \l_@@_va_node_seq {#2} } }
+\cs_new:Npn \@@_va_size:Nn #1#2
+  { \@@_const:e { \@@_va_part:Nn #1 {#2} } }
+\cs_new:Npn \@@_va_sign:n #1 { \seq_item:Nn \l_@@_va_step_seq {#1} }
+\cs_new_protected:Npn \@@_va_check:
+  {
+    \int_step_inline:nn { \seq_count:N \l_@@_va_step_seq }
+      {
+        \fp_compare:nNnF
+          { \@@_va_sign:n {##1} * ( \@@_va_size:Nn \use_iii:nnnnn {##1} ) }
+          <
+          {
+            \@@_va_sign:n {##1}
+            * ( \@@_va_size:Nn \use_ii:nnnnn { ##1 + 1 } )
+          }
+          {
+            \@@_items:nN { values } \l_@@_va_text_seq
+            \@@_va_bad:n { rise-and-fall }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Fields}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_va_store:
+  {
+    \tc_object_put:nV { _var } \l_@@_fun_var_tl
+    \@@_keep:nN { _nodes } \l_@@_va_node_seq
+    \@@_keep:nN { _steps } \l_@@_va_step_seq
+    \@@_va_monotonic:
+    \@@_va_extrema:
+    \@@_va_asymptotes:
+    \@@_va_range:nn { range-min } { < }
+    \@@_va_range:nn { range-max } { > }
+  }
+\cs_new_protected:Npn \@@_va_monotonic:
+  {
+    \tl_clear:N \l_@@_va_tl
+    \@@_va_group:nn { 1 } { increasing }
+    \@@_va_group:nn { -1 } { decreasing }
+    \tc_object_put:nV { monotonic } \l_@@_va_tl
+  }
+% The steps with the sign |#1|. A chain ends before another sign or at a
+% place without a value.
+\cs_new_protected:Npn \@@_va_group:nn #1#2
+  {
+    \seq_clear:N \l_@@_group_seq
+    \tl_clear:N \l_@@_join_tl
+    \seq_map_indexed_inline:Nn \l_@@_va_step_seq
+      { \str_if_eq:nnT {#1} {##2} { \@@_va_chain:nn {##1} {#1} } }
+    \seq_if_empty:NF \l_@@_group_seq
+      {
+        \tl_if_empty:NF \l_@@_va_tl { \tl_put_right:Nn \l_@@_va_tl { ; ~ } }
+        \tl_put_right:Ne \l_@@_va_tl
+          { #2 : ~ \@@_set_text:Nn \l_@@_group_seq { , ~ } }
+      }
+  }
+\cs_new_protected:Npn \@@_va_chain:nn #1#2
+  {
+    \tl_if_empty:NT \l_@@_join_tl
+      { \tl_set:Ne \l_@@_join_tl { \@@_va_part:Nn \use_i:nnnnn {#1} } }
+    \str_if_eq:eeF
+      { \@@_va_part:Nn \use_iv:nnnnn { #1 + 1 } \@@_va_sign:n { #1 + 1 } }
+      { 1 #2 }
+      {
+        \seq_put_right:Ne \l_@@_group_seq
+          {
+            { \exp_not:V \l_@@_join_tl }
+            { \@@_va_part:Nn \use_i:nnnnn { #1 + 1 } } { 0 } { 0 }
+          }
+        \tl_clear:N \l_@@_join_tl
+      }
+  }
+\cs_new_protected:Npn \@@_va_extrema:
+  {
+    \seq_clear:N \l_@@_va_line_seq
+    \int_step_inline:nnn { 2 } { \seq_count:N \l_@@_va_step_seq }
+      {
+        \bool_lazy_and:nnT
+          {
+            \str_if_eq_p:ee
+              { \@@_va_part:Nn \use_iv:nnnnn {##1} } { 1 }
+          }
+          {
+            ! \str_if_eq_p:ee
+              { \@@_va_sign:n { ##1 - 1 } } { \@@_va_sign:n {##1} }
+          }
+          {
+            \seq_put_right:Ne \l_@@_va_line_seq
+              {
+                \exp_last_unbraced:Ne \@@_va_point:nnnnn
+                  { \seq_item:Nn \l_@@_va_node_seq {##1} }
+              }
+          }
+      }
+    \@@_va_put:nN { extrema } \l_@@_va_line_seq
+  }
+\cs_new:Npn \@@_va_point:nnnnn #1#2#3#4#5 { \@@_point_text:nnn {#1} {#2} { } }
+\cs_new_protected:Npn \@@_va_put:nN #1#2
+  {
+    \tc_object_put:ne {#1}
+      { \seq_if_empty:NTF #2 { undefined } { \seq_use:Nn #2 { , ~ } } }
+  }
+\cs_new_protected:Npn \@@_va_asymptotes:
+  {
+    \seq_clear:N \l_@@_va_line_seq
+    \int_step_inline:nn { \seq_count:N \l_@@_va_node_seq }
+      { \@@_va_if_near:nT {##1} { \@@_va_upright:n {##1} } }
+    \clist_map_inline:nn { 1 , -1 }
+      { \@@_va_if_near:nTF {##1} { } { \@@_va_level:n {##1} } }
+    \seq_remove_duplicates:N \l_@@_va_line_seq
+    \@@_va_put:nN { asymptotes } \l_@@_va_line_seq
+  }
+\cs_new_protected:Npn \@@_va_upright:n #1
+  {
+    \str_if_eq:eeT { \@@_va_part:Nn \use_iv:nnnnn {#1} } { 0 }
+      {
+        \bool_lazy_or:nnT
+          { \@@_va_if_far_p:Nn \use_ii:nnnnn {#1} }
+          { \@@_va_if_far_p:Nn \use_iii:nnnnn {#1} }
+          {
+            \seq_put_right:Ne \l_@@_va_line_seq
+              { \@@_line_upright:e { \@@_va_part:Nn \use_i:nnnnn {#1} } }
+          }
+      }
+  }
+\cs_generate_variant:Nn \@@_line_upright:n { e }
+% An infinite limit on one side; the outer side of an end has none.
+\prg_new_conditional:Npnn \@@_va_if_far:Nn #1#2 { p }
+  {
+    \tl_if_empty:eTF { \@@_va_part:Nn #1 {#2} }
+      { \prg_return_false: }
+      {
+        \@@_if_finite:eTF { \@@_va_size:Nn #1 {#2} }
+          { \prg_return_false: } { \prg_return_true: }
+      }
+  }
+\cs_new_protected:Npn \@@_va_level:n #1
+  {
+    \@@_if_finite:eT { \@@_va_size:Nn \use_ii:nnnnn {#1} }
+      {
+        \seq_put_right:Ne \l_@@_va_line_seq
+          { y ~ = ~ \@@_text:e { \@@_va_part:Nn \use_ii:nnnnn {#1} } }
+      }
+  }
+% The least or the greatest value, if the function takes it.
+\cs_new_protected:Npn \@@_va_range:nn #1#2
+  {
+    \tl_set:Nn \l_@@_va_tl { undefined }
+    \tl_clear:N \l_@@_va_left_tl
+    \seq_map_inline:Nn \l_@@_va_node_seq { \@@_va_range:nnnnnn {#2} ##1 }
+    \tc_object_put:nV {#1} \l_@@_va_tl
+  }
+\cs_new_protected:Npn \@@_va_range:nnnnnn #1#2#3#4#5#6
+  {
+    \@@_va_range:nnn {#1} {#3} {#5}
+    \@@_va_range:nnn {#1} {#4} {#5}
+  }
+\cs_new_protected:Npn \@@_va_range:nnn #1#2#3
+  {
+    \tl_if_empty:nF {#2}
+      {
+        \tl_set:Ne \l_@@_va_right_tl { \@@_const:n {#2} }
+        \bool_lazy_or:nnT
+          { \tl_if_empty_p:N \l_@@_va_left_tl }
+          {
+            \fp_compare_p:nNn
+              { \l_@@_va_right_tl } #1 { \l_@@_va_left_tl }
+          }
+          {
+            \tl_set_eq:NN \l_@@_va_left_tl \l_@@_va_right_tl
+            \tl_set:Nn \l_@@_va_tl { undefined }
+          }
+        \bool_lazy_and:nnT
+          { \str_if_eq_p:nn {#3} { 1 } }
+          {
+            \fp_compare_p:nNn { \l_@@_va_left_tl } = { \l_@@_va_right_tl }
+          }
+          { \tl_set:Ne \l_@@_va_tl { \@@_text:n {#2} } }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

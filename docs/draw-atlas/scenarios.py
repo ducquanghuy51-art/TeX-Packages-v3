@@ -103,6 +103,18 @@ SC["fastfunc", "Calc", "Condition"] = [
     ("x^2 - 2x = m có 2 nghiệm: m > -1", "kind = roots, function = x^2 - 2x, param = m, rhs = m, count = 2", [N(-1)]),
     ("x^3 - 3mx có 2 cực trị: m > 0", "kind = extrema, function = x^3 - 3*m*x, param = m, count = 2", [N(0)]),
 ]
+SC["fastfunc", "Calc", "Variation"] = [
+    ("Bảng bậc ba: cực tiểu (0; -1), cực đại (2; 3)", "at = {-inf, 0, 2, +inf}, signs = {-, +, -}, values = {+inf, -1, 3, -inf}",
+     [N(0, 2, -1, 3), T("+\\infty"), T("-\\infty"), ROLE("table.arrow.up"), ROLE("table.arrow.down"), ROLE("table.extremum"), ROLE("table.sign.plus"), ROLE("table.sign.minus"), ROLE("table.sign.zero")]),
+    ("Hàm nghịch biến, vạch kép tại x=1, tiệm cận y=2", "at = {-inf, 1, +inf}, signs = {-, -}, values = {2, -inf | +inf, 2}",
+     [N(1, 2), T("+\\infty"), T("-\\infty"), ROLE("table.arrow.down"), ROLE("table.sign.minus")]),
+    ("Không có đạo hàm tại cực tiểu (1/2; -3/4)", "at = {-inf, 1/2, +inf}, signs = {-, |, +}, values = {+inf, -3/4, +inf}",
+     [N(.5, -.75), T("+\\infty"), ROLE("table.arrow.up"), ROLE("table.arrow.down"), ROLE("table.extremum")]),
+    ("Trên đoạn [0; 5], lớn nhất 2000/27, nhãn V' và V", "at = {0, 5/3, 5}, signs = {+, -}, values = {0, 2000/27, 0}",
+     [N(0, 5 / 3, 5, 2000 / 27), T("V'", "V^\\prime"), T("V"), ROLE("table.arrow.up"), ROLE("table.arrow.down"), ROLE("table.sign.zero")], "row-labels = V, figure-width = 9cm"),
+    ("Đạo hàm bằng 0 mà không đổi dấu tại (1; 4), biến t", "at = {-2, 1, 6}, signs = {+, +}, values = {-5, 4, 9 |}, var = t",
+     [N(-2, 1, 6, -5, 4, 9), T("t"), ROLE("table.arrow.up"), ROLE("table.sign.plus"), ROLE("table.sign.zero")]),
+]
 # ---------------------------------------------------------------- GeoCompute
 SC["fastgeo", "Geo", "Point"] = [
     (f"Điểm {c}", f"coords={{{c}}}", [P(x, y, "M"), AX])

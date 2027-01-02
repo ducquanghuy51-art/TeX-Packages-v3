@@ -10,7 +10,7 @@ Mỗi gói tính toán, mỗi kiểu sách một tệp, tự đủ: đọc một
 
 | Tệp | Dùng cho | Cỡ |
 | :-- | :-- | --: |
-| [`fastfunc.md`](fastfunc.md) | Hàm số, giải tích, đường cong và phương trình vi phân thường | 18 KB |
+| [`fastfunc.md`](fastfunc.md) | Hàm số, giải tích, đường cong và phương trình vi phân thường | 23 KB |
 | [`fastgeo.md`](fastgeo.md) | Hình học phẳng và không gian (điểm, đường, tròn, tam giác, đa giác, conic, biến hình, khối) | 37 KB |
 | [`fastlinalg.md`](fastlinalg.md) | Đại số tuyến tính và quy hoạch tuyến tính chính xác | 17 KB |
 | [`fastprob.md`](fastprob.md) | Phép đếm, xác suất, cây, phân phối rời rạc và biến ngẫu nhiên | 21 KB |

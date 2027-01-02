@@ -41,6 +41,8 @@ CORE_ROLES = {
     "graph.node", "graph.edge", "graph.arc", "graph.edge.highlight", "graph.label",
     "graph.arc.highlight", *(f"graph.{part}.{k}" for part in ("node", "edge") for k in range(1, 7)), "graph.node.highlight",
     "axis.label", "karnaugh.group", "region.highlight", "grid.minor",
+    *(f"table.{part}" for part in ("frame", "rule", "guide", "head", "label", "value", "extremum", "sign", "sign.plus",
+                                   "sign.minus", "sign.zero", "arrow", "arrow.up", "arrow.down")),
 }
 
 FORBIDDEN_PRIMITIVES = re.compile(

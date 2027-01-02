@@ -43,6 +43,7 @@ Biên dịch bằng `lualatex`. Tệp `.sty` lấy ở https://ducquanghuy51-art
 - **Surface**: Mặt cong z = f(x, y) và khối tròn xoay, để vẽ trong không gian.
 - **ODE**: Giải số phương trình vi phân bậc nhất từ một điểm ban đầu, bằng Runge-Kutta hoặc Euler, rồi vẽ đường nghiệm.
 - **Condition**: Tìm tham số để phương trình có đủ số nghiệm, hoặc hàm số có đủ số cực trị.
+- **Variation**: Bảng biến thiên cho sẵn mốc, dấu và giá trị, không cần công thức: vẽ bảng, đọc khoảng đơn điệu, cực trị, tiệm cận, giá trị lớn nhất và nhỏ nhất.
 
 ## 4. Từng đối tượng
 
@@ -67,7 +68,7 @@ Khai một trong các cách:
 Thêm vào lệnh vẽ:
 
 - `view`: Kiểu hình hoặc bảng; mỗi đối tượng có danh sách riêng (một trong `graph`, `variation-table`, `sign-table`, `value-table`); ví dụ `view=variation-table`
-- `show`: Các phần vẽ thêm, thay cho phần mặc định của đối tượng; none thì không vẽ phần nào; ví dụ `show={extrema, inflections, projections}`
+- `show`: Các phần vẽ thêm, thay cho phần mặc định của đối tượng; none thì không vẽ phần nào; ví dụ `show={signs, values, arrows, stationary}`
 - `tangents-at`: Các hoành độ cần vẽ tiếp tuyến; ví dụ `tangents-at={0, 3/2}`
 - `between`: Hai đồ thị giới hạn hình phẳng, hoặc hai số cần chèn thêm số vào giữa; ví dụ `between=d`
 - `lower`: Cận dưới; ví dụ `lower=0`
@@ -77,6 +78,8 @@ Thêm vào lệnh vẽ:
 - `labels`: Nhãn các điểm: true, false, hoặc danh sách chữ; ví dụ `labels={A, O, B}`
 - `label-position`: Vị trí nhãn quanh điểm, như above left; ví dụ `label-position=above left`
 - `fill`: Có tô phần trong hay không; ví dụ `fill=true`
+- `row-labels`: nhãn của hàng đạo hàm và của hàng hàm số trong bảng, ví dụ {y', y}; viết một nhãn y thì hàng đạo hàm là y'; ví dụ `row-labels={y', y}`
+- `figure-width`: bề rộng của bảng, các cột tự giãn; với đồ thị là bề rộng của hình; ví dụ `figure-width=12cm`
 
 Kết quả: `expr` công thức đã thu gọn; `value` giá trị tại số đầu tiên của at; `domain` tập xác định; `range` tập giá trị; `symmetry` chẵn (even), lẻ (odd) hoặc không (none); `continuity` liên tục, hoặc các điểm gián đoạn; `differentiability` có đạo hàm, hoặc các điểm không có đạo hàm; `roots` các nghiệm; `extrema` các điểm cực trị; `inflections` các điểm uốn; `asymptotes` các đường tiệm cận; `monotonic` các khoảng đồng biến và nghịch biến; `concavity` các khoảng lồi và lõm; `signs` các khoảng hàm số dương và âm; `values` bảng giá trị tại at, hoặc tại các điểm đáng chú ý; `derivative` công thức đạo hàm; `func-class` loại hàm: linear, quadratic, cubic, biquadratic, linear-fractional...; `excluded` các số không thuộc tập xác định; `period` chu kỳ; `center` tâm hoặc trục đối xứng của đồ thị; `intercept` giao điểm với trục tung; `root-count` số nghiệm; `turning-count` số điểm cực trị.
 
@@ -96,6 +99,27 @@ Ví dụ: Bảng biến thiên của hàm phân thức
 \CalcSolveFunction{id = g, expr = (2x - 1)/(x + 1)}
 \begin{center}\CalcDrawFunction{id = g, view = variation-table}\end{center}
 Các đường tiệm cận: \CalcPrint{from = g.asymptotes}.
+```
+
+Ví dụ: Bảng có thêm mốc mà đạo hàm bằng 0 nhưng không đổi dấu
+
+```latex
+\CalcSolveFunction{id = h, expr = x^3}
+\begin{center}\CalcDrawFunction{id = h, view = variation-table, show = {signs, values, arrows, stationary}}\end{center}
+```
+
+Ví dụ: Đổi nhãn hàng của bảng biến thiên
+
+```latex
+\CalcSolveFunction{id = f, expr = x^3 - 3x}
+\begin{center}\CalcDrawFunction{id = f, view = variation-table, row-labels = {y', y}}\end{center}
+```
+
+Ví dụ: Bảng biến thiên rộng theo ý muốn
+
+```latex
+\CalcSolveFunction{id = f, expr = x^4 - 2x^2}
+\begin{center}\CalcDrawFunction{id = f, view = variation-table, figure-width = 12cm}\end{center}
 ```
 
 Ví dụ: Miền giữa hai đồ thị đã đặt tên
@@ -314,4 +338,68 @@ Ví dụ: Số nghiệm theo từng khoảng của tham số
 ```latex
 \CalcSolveCondition{id = c, kind = roots, function = x^3 - 3x, param = m, rhs = m}
 \CalcPrint{from = c.cases}
+```
+
+### Variation: Bảng biến thiên cho sẵn mốc, dấu và giá trị, không cần công thức
+
+Lệnh: `\CalcSolveVariation`, `\CalcDrawVariation`.
+
+Khai một trong các cách:
+
+- `at={-inf, 0, 2, +inf}, signs={-, +, -}, values={+inf, -1, 3, -inf}`: bảng biến thiên cho sẵn: các mốc, dấu của đạo hàm trên từng khoảng, giá trị tại từng mốc
+- `at={-inf, 1, +inf}, signs={-, -}, values={2, -inf | +inf, 2}`: hàm số không xác định tại mốc: ghi giới hạn trái, dấu gạch đứng, giới hạn phải
+- `at={-inf, 0, +inf}, signs={-, |, +}, values={+inf, 0, +inf}`: gạch đứng xen giữa hai dấu: hàm số không có đạo hàm tại mốc
+
+Thêm vào lệnh vẽ:
+
+- `show`: các phần được vẽ trong số signs, values, arrows; none để trống các ô cho học sinh điền; ví dụ `show=none`
+- `row-labels`: nhãn của hàng đạo hàm và của hàng hàm số, ví dụ {y', y}; viết một nhãn y thì hàng đạo hàm là y'; ví dụ `row-labels={f'(x), f(x)}`
+- `figure-width`: bề rộng của bảng, các cột tự giãn; ví dụ `figure-width=12cm`
+
+Kết quả: `monotonic` các khoảng đồng biến và nghịch biến; `extrema` các điểm cực trị, không tính hai đầu bảng; `asymptotes` các tiệm cận đứng, rồi các tiệm cận ngang; `range-min` giá trị nhỏ nhất, nếu hàm số đạt được; `range-max` giá trị lớn nhất, nếu hàm số đạt được.
+
+Ví dụ: Cho hàm số có bảng biến thiên như hình
+
+```latex
+\CalcSolveVariation{id = f, at = {-inf, 0, 2, +inf}, signs = {-, +, -}, values = {+inf, -1, 3, -inf}}
+Cho hàm số $y = f(x)$ có bảng biến thiên như hình. Tìm các khoảng đồng biến, nghịch biến và các điểm cực trị của đồ thị hàm số.
+
+\begin{center}\CalcDrawVariation{id = f, row-labels = {f'(x), f(x)}}\end{center}
+
+Lời giải. Chiều biến thiên: \CalcPrint{from = f.monotonic}. Các điểm cực trị của đồ thị: $\CalcPrint{from = f.extrema}$.
+```
+
+Ví dụ: Hàm số không xác định tại một mốc
+
+```latex
+\CalcSolveVariation{id = g, at = {-inf, 1, +inf}, signs = {-, -}, values = {2, -inf | +inf, 2}}
+\begin{center}\CalcDrawVariation{id = g, row-labels = y}\end{center}
+Các đường tiệm cận: \CalcPrint{from = g.asymptotes}.
+```
+
+Ví dụ: Cực tiểu tại chỗ không có đạo hàm
+
+```latex
+\CalcSolveVariation{id = h, at = {-inf, 0, +inf}, signs = {-, |, +}, values = {+inf, 0, +inf}}
+\begin{center}\CalcDrawVariation{id = h}\end{center}
+Giá trị nhỏ nhất của hàm số là $\CalcPrint{from = h.range-min}$.
+```
+
+Ví dụ: Giá trị lớn nhất trên một đoạn
+
+```latex
+\CalcSolveVariation{id = V, at = {0, 5/3, 5}, signs = {+, -}, values = {0, 2000/27, 0}}
+Xét hàm số $V(x) = x(10 - 2x)^2$ trên đoạn $[0; 5]$.
+
+\begin{center}\CalcDrawVariation{id = V}\end{center}
+Thể tích lớn nhất là $\CalcPrint{from = V.range-max}$.
+```
+
+Ví dụ: Bảng để trống cho học sinh điền
+
+```latex
+\CalcSolveVariation{id = f, at = {-inf, -1, 1, +inf}, signs = {+, -, +}, values = {-inf, 2, -2, +inf}}
+Hoàn thành bảng biến thiên của hàm số $y = x^3 - 3x$.
+
+\begin{center}\CalcDrawVariation{id = f, row-labels = y, show = none, figure-width = 12cm}\end{center}
 ```

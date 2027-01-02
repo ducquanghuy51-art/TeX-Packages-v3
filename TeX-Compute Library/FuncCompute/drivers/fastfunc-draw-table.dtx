@@ -8,8 +8,12 @@
 %
 % The table of variations, of signs or of values. One unit is one
 % centimetre: the first column has the names, then the places of $x$ stand
-% two units apart. Each cell of the study goes from one place to the next;
-% between two cells with a gap the table is shaded.
+% two units apart, or more in a wider table. Each cell of the study goes
+% from one place to the next; between two cells with a gap the table is
+% shaded. Roles: |table.frame|, |table.rule|, |table.head|, |table.label|,
+% |table.value|, |table.extremum|, |table.sign.plus|, |table.sign.minus|,
+% |table.sign.zero|, |table.guide|, |table.arrow.up|, |table.arrow.down|
+% and |area|.
 %
 % \end{documentation}
 %
@@ -25,7 +29,14 @@
 \seq_new:N \l_@@_tab_run_seq
 \int_new:N \l_@@_tab_int
 \int_new:N \l_@@_tab_sign_int
+\int_new:N \l_@@_tab_chain_int
+\int_new:N \l_@@_tab_part_int
 \fp_new:N \l_@@_tab_low_fp
+\fp_new:N \l_@@_tab_step_fp
+\fp_new:N \l_@@_tab_from_fp
+\fp_new:N \l_@@_tab_to_fp
+\seq_new:N \l_@@_tab_label_seq
+\prop_new:N \l_@@_tab_chain_prop
 \tl_new:N \l_@@_tab_tl
 \tl_new:N \l_@@_tab_name_tl
 \tl_new:N \l_@@_tab_a_tl
@@ -34,6 +45,38 @@
 \tl_new:N \l_@@_tab_tree_tl
 \bool_new:N \l_@@_tab_slope_bool
 \bool_new:N \l_@@_tab_defined_bool
+\bool_new:N \l_@@_tab_still_bool
+\tl_const:Nn \c_@@_tab_anchor_tl { anchor=center }
+%    \end{macrocode}
+%
+% \subsection{Keys}
+%
+%    \begin{macrocode}
+% The parts |#1| of |show|. A table also has its usual parts inside a
+% figure. The part |stationary| adds to the others.
+\cs_new_protected:Npn \@@_tab_setup:n #1
+  {
+    \@@_view_setup:n {#1}
+    \bool_set_false:N \l_@@_view_bare_bool
+    \bool_set_false:N \l_@@_tab_still_bool
+    \seq_if_in:NnT \l_@@_view_part_seq { stationary }
+      {
+        \bool_set_true:N \l_@@_tab_still_bool
+        \seq_remove_all:Nn \l_@@_view_part_seq { stationary }
+      }
+    \tc_key_get:nN { row-labels } \l_@@_tab_tl
+    \seq_set_from_clist:NV \l_@@_tab_label_seq \l_@@_tab_tl
+  }
+% The width asked for, in centimetres, or |#2|.
+\cs_new_protected:Npn \@@_tab_width:Nn #1#2
+  {
+    \tc_key_get:nN { figure-width } \l_@@_tab_tl
+    \fp_set:Nn #1
+      {
+        \tl_if_empty:NTF \l_@@_tab_tl
+          {#2} { \dim_to_fp:n { \l_@@_tab_tl } / cm }
+      }
+  }
 %    \end{macrocode}
 %
 % \subsection{Frame}
@@ -43,37 +86,54 @@
 \cs_new_protected:Npn \@@_tab_open:nn #1#2
   {
     \fp_set:Nn \l_@@_tab_low_fp {#2}
+    \@@_tab_width:Nn \l_@@_view_gap_fp { 1.5 + 2 * ( #1 ) }
+    \fp_set:Nn \l_@@_tab_step_fp
+      { max( 2 , ( \l_@@_view_gap_fp - 3.5 ) / max( 1 , #1 - 1 ) ) }
     \fp_set:Nn \l_@@_view_xb_fp { \@@_tab_x:n {#1} + 0.9 }
-    \tc_draw_width:n { \fp_use:N \l_@@_view_xb_fp + 0.1 }
+    \tc_draw_width:n { \fp_use:N \l_@@_view_gap_fp }
     \tc_draw_begin:e
       {
         -0.05 , \fp_eval:n { \l_@@_view_xb_fp + 0.05 } ,
         \fp_eval:n { #2 - 0.05 } , 0.05
       }
   }
-\cs_new:Npn \@@_tab_x:n #1 { ( 0.5 + 2 * ( #1 ) ) }
+\cs_new:Npn \@@_tab_x:n #1
+  { ( 2.5 + \fp_use:N \l_@@_tab_step_fp * ( ( #1 ) - 1 ) ) }
 % The lines come after the shades, so they stay clean.
 \cs_new_protected:Npn \@@_tab_rules:n #1
   {
-    \tc_draw_path:ne { line }
+    \tc_draw_polygon:ne { table.head }
+      {
+        ( 0 , 0 ) ; ( \fp_use:N \l_@@_view_xb_fp , 0 ) ;
+        ( \fp_use:N \l_@@_view_xb_fp , -0.8 ) ; ( 0 , -0.8 )
+      }
+    \tc_draw_polygon:ne { table.head }
+      {
+        ( 0 , -0.8 ) ; ( 1.5 , -0.8 ) ;
+        ( 1.5 , \fp_use:N \l_@@_tab_low_fp ) ;
+        ( 0 , \fp_use:N \l_@@_tab_low_fp )
+      }
+    \tc_draw_polygon:ne { table.frame }
       {
         ( 0 , 0 ) ; ( \fp_use:N \l_@@_view_xb_fp , 0 ) ;
         ( \fp_use:N \l_@@_view_xb_fp , \fp_use:N \l_@@_tab_low_fp ) ;
-        ( 0 , \fp_use:N \l_@@_tab_low_fp ) ; ( 0 , 0 )
+        ( 0 , \fp_use:N \l_@@_tab_low_fp )
       }
-    \tc_draw_segment:nne { line } { ( 1.5 , 0 ) }
+    \tc_draw_segment:nne { table.rule } { ( 1.5 , 0 ) }
       { ( 1.5 , \fp_use:N \l_@@_tab_low_fp ) }
     \clist_map_inline:nn {#1}
       {
-        \tc_draw_segment:nne { line } { ( 0 , ##1 ) }
+        \tc_draw_segment:nne { table.rule } { ( 0 , ##1 ) }
           { ( \fp_use:N \l_@@_view_xb_fp , ##1 ) }
       }
   }
-\cs_new_protected:Npn \@@_tab_text:nnn #1#2#3
+% A text in the middle of |(#2, #3)| with the role |#1|.
+\cs_new_protected:Npn \@@_tab_text:nnnn #1#2#3#4
   {
-    \tc_draw_label:neee { label }
-      { ( \fp_eval:n {#1} , \fp_eval:n {#2} ) } { anchor=center } { $ #3 $ }
+    \tc_draw_label:neee {#1}
+      { ( \fp_eval:n {#2} , \fp_eval:n {#3} ) } { anchor=center } { $ #4 $ }
   }
+\cs_new_protected:Npn \@@_tab_text:nnn { \@@_tab_text:nnnn { table.label } }
 % The name of the function in the first column.
 \cs_new_protected:Npn \@@_tab_names:
   {
@@ -83,10 +143,31 @@
     \regex_match:nVF { \A [A-Za-z] \Z } \l_@@_tab_name_tl
       { \tl_set:Nn \l_@@_tab_name_tl { f } }
   }
+% The label of the function is the last of |row-labels|, the label of the
+% derivative comes before it or gets a prime.
 \cs_new_protected:Npn \@@_tab_name:nn #1#2
   {
-    \@@_tab_text:nnn { 0.75 } {#1}
-      { \l_@@_tab_name_tl #2 ( \l_@@_fun_var_tl ) }
+    \seq_if_empty:NTF \l_@@_tab_label_seq
+      {
+        \@@_tab_text:nnn { 0.75 } {#1}
+          { \l_@@_tab_name_tl #2 ( \l_@@_fun_var_tl ) }
+      }
+      {
+        \tl_set:Ne \l_@@_tab_tl
+          {
+            \seq_item:Nn \l_@@_tab_label_seq
+              { \tl_if_empty:nTF {#2} { -1 } { -2 } }
+          }
+        \tl_if_empty:NT \l_@@_tab_tl
+          {
+            \tl_set:Ne \l_@@_tab_tl
+              { \seq_item:Nn \l_@@_tab_label_seq { 1 } #2 }
+          }
+        \tl_put_left:Nn \l_@@_tab_tl { $ }
+        \tl_put_right:Nn \l_@@_tab_tl { $ }
+        \tc_draw_label:neVV { table.label } { ( 0.75 , #1 ) }
+          \c_@@_tab_anchor_tl \l_@@_tab_tl
+      }
   }
 %    \end{macrocode}
 %
@@ -143,7 +224,7 @@
   }
 \cs_new_protected:Npn \@@_tab_bar:nnnn #1#2#3#4
   {
-    \tc_draw_segment:nee { line }
+    \tc_draw_segment:nee { table.rule }
       { ( \fp_eval:n { \@@_tab_x:n {#1} + #2 } , #3 ) }
       { ( \fp_eval:n { \@@_tab_x:n {#1} + #2 } , #4 ) }
   }
@@ -181,18 +262,29 @@
   }
 \cs_new_protected:Npn \@@_tab_sign:nnnnnnn #1#2#3#4#5#6#7
   {
-    \@@_tab_text:nnn { \@@_tab_x:n { #3 + 0.5 } } { ( #1 + #2 ) / 2 }
-      { \int_case:nnF {#5} { { 1 } { + } { -1 } { - } } { 0 } }
+    \@@_tab_glyph:nnn { \@@_tab_x:n { #3 + 0.5 } } { ( #1 + #2 ) / 2 } {#5}
     \tl_set:Nn \l_@@_tab_tree_tl {#7}
     \bool_if:NT \l_@@_tab_slope_bool
       { \tl_set:Ne \l_@@_tab_tree_tl { \tc_tree_diff:nn {#7} { x } } }
     \@@_tab_sign_ends:nnnn #6
     \str_if_eq:nnTF {#4} { 1 }
-      { \@@_tab_sign_join:nnn {#3} {#1} {#2} }
+      {
+        \@@_value:eN { \use_i:nnnn #6 } \l_@@_tab_tl
+        \@@_tab_sign_join:nnn {#3} {#1} {#2}
+      }
       { \@@_tab_sign_end:Nnnnn \l_@@_tab_a_tl {#3} {#1} {#2} {#6} }
     \tl_set_eq:NN \l_@@_tab_b_tl \l_@@_tab_end_tl
     \int_compare:nNnT { #3 + 1 } = \l_@@_tab_int
       { \@@_tab_sign_last:nnnn { #3 + 1 } {#1} {#2} {#6} }
+  }
+\cs_new_protected:Npn \@@_tab_glyph:nnn #1#2#3
+  {
+    \int_case:nnF {#3}
+      {
+        { 1 } { \@@_tab_text:nnnn { table.sign.plus } {#1} {#2} { + } }
+        { -1 } { \@@_tab_text:nnnn { table.sign.minus } {#1} {#2} { - } }
+      }
+      { \@@_tab_text:nnnn { table.sign.zero } {#1} {#2} { 0 } }
   }
 \cs_generate_variant:Nn \@@_limit:nnnN { V }
 \cs_new_protected:Npn \@@_tab_sign_ends:nnnn #1#2#3#4
@@ -202,22 +294,34 @@
     \str_if_eq:nnTF {#3} { 1 } { \bool_set_true:N } { \bool_set_false:N }
       \l_@@_tab_defined_bool
   }
-% Where two cells meet: a zero on both sides, or bars.
+% Where two cells meet: nothing if both sides have the same finite limit,
+% a zero if it is zero. Without a value in |tab_tl|, or with an infinite
+% limit, there are bars.
 \cs_new_protected:Npn \@@_tab_sign_join:nnn #1#2#3
   {
-    \@@_tab_if_zero:NTF \l_@@_tab_a_tl
+    \tl_if_empty:NTF \l_@@_tab_tl
+      { \@@_tab_bars:nnn {#1} {#2} {#3} }
       {
-        \@@_tab_if_zero:NTF \l_@@_tab_b_tl
-          { \@@_tab_zero:nnn {#1} {#2} {#3} }
-          { \@@_tab_bars:nnn {#1} {#2} {#3} }
-      }
-      {
-        \@@_if_same:VVF \l_@@_tab_a_tl \l_@@_tab_b_tl
+        \@@_if_same:VVTF \l_@@_tab_a_tl \l_@@_tab_b_tl
+          {
+            \@@_if_finite:eTF { \@@_const:V \l_@@_tab_a_tl }
+              {
+                \@@_tab_if_zero:NTF \l_@@_tab_a_tl
+                  { \@@_tab_zero:nnn {#1} {#2} {#3} } { }
+              }
+              { \@@_tab_bars:nnn {#1} {#2} {#3} }
+          }
           { \@@_tab_bars:nnn {#1} {#2} {#3} }
       }
   }
+% The guide goes down from the zero; the default theme does not show it.
 \cs_new_protected:Npn \@@_tab_zero:nnn #1#2#3
-  { \@@_tab_text:nnn { \@@_tab_x:n {#1} } { ( #2 + #3 ) / 2 } { 0 } }
+  {
+    \tc_draw_segment:nee { table.guide }
+      { ( \fp_eval:n { \@@_tab_x:n {#1} } , #2 ) }
+      { ( \fp_eval:n { \@@_tab_x:n {#1} } , \fp_use:N \l_@@_tab_low_fp ) }
+    \@@_tab_glyph:nnn { \@@_tab_x:n {#1} } { ( #2 + #3 ) / 2 } { 0 }
+  }
 \prg_new_protected_conditional:Npnn \@@_tab_if_zero:N #1 { TF }
   {
     \tl_if_empty:NTF #1 { \prg_return_false: }
@@ -250,6 +354,7 @@
 \cs_generate_variant:Nn \@@_tab_sign_edge:Nnnnn { Ne }
 \cs_new_protected:Npn \@@_table_sign:
   {
+    \@@_tab_setup:n { signs }
     \@@_tab_read:n { _signs }
     \bool_set_false:N \l_@@_tab_slope_bool
     \group_begin:
@@ -258,7 +363,7 @@
       \@@_tab_rules:n { -0.8 }
       \@@_tab_places:n { -0.4 }
       \@@_tab_name:nn { -1.2 } { }
-      \@@_tab_signs:nn { -0.8 } { -1.6 }
+      \@@_view_part:nT { signs } { \@@_tab_signs:nn { -0.8 } { -1.6 } }
       \tc_draw_end:
     \group_end:
   }
@@ -267,11 +372,13 @@
 % \subsection{Variations}
 %
 %    \begin{macrocode}
-% A run is a chain of cells with the same sign and no break; it has one
+% A run is a row of cells with the same sign and no break; it has one
 % arrow. It keeps its two places, the sign, the two values, and how it
-% starts and stops: |e| for a plain value, |b| for a value beside two
-% bars, |j| beside one bar, |c| when the run before has the value and |l|
-% when the next one draws the bars.
+% starts and stops: |e| for a plain value, |t| for an extremum, |b| for a
+% value beside two bars, |j| beside one bar, |c| when the run before has
+% the value and |l| when the next one draws the bars. Runs that go on with
+% the same sign make a chain and share the height; the last two items are
+% the chain and the number of the run in it.
 \tl_new:N \l_@@_run_from_tl
 \tl_new:N \l_@@_run_sign_tl
 \tl_new:N \l_@@_run_value_tl
@@ -279,9 +386,15 @@
 \tl_new:N \l_@@_run_stop_tl
 \cs_new_protected:Npn \@@_table_variation:
   {
+    \@@_tab_setup:n { signs , values , arrows , stationary }
     \@@_tab_read:n { _slope }
     \@@_tab_runs:
     \bool_set_true:N \l_@@_tab_slope_bool
+    \@@_tab_variation:n { \@@_tab_signs:nn { -0.8 } { -1.6 } }
+  }
+% The table of the runs; |#1| draws the row of the derivative.
+\cs_new_protected:Npn \@@_tab_variation:n #1
+  {
     \group_begin:
       \@@_tab_open:nn { \l_@@_tab_int } { -3.8 }
       \@@_tab_gaps:n { -0.8 }
@@ -289,16 +402,22 @@
       \@@_tab_places:n { -0.4 }
       \@@_tab_name:nn { -1.2 } { ' }
       \@@_tab_name:nn { -2.7 } { }
-      \@@_tab_signs:nn { -0.8 } { -1.6 }
-      \seq_map_inline:Nn \l_@@_tab_run_seq { \@@_tab_run:nnnnnnn ##1 }
+      \@@_view_part:nT { signs } {#1}
+      \seq_map_inline:Nn \l_@@_tab_run_seq { \@@_tab_run:nnnnnnnnn ##1 }
       \tc_draw_end:
     \group_end:
   }
-\cs_new_protected:Npn \@@_tab_runs:
+\cs_new_protected:Npn \@@_tab_runs_clear:
   {
     \seq_clear:N \l_@@_tab_run_seq
-    \tl_clear:N \l_@@_tab_b_tl
+    \prop_clear:N \l_@@_tab_chain_prop
+    \int_zero:N \l_@@_tab_chain_int
     \tl_clear:N \l_@@_run_from_tl
+  }
+\cs_new_protected:Npn \@@_tab_runs:
+  {
+    \@@_tab_runs_clear:
+    \tl_clear:N \l_@@_tab_b_tl
     \tl_clear:N \l_@@_run_stop_tl
     \seq_map_inline:Nn \l_@@_tab_cell_seq { \@@_tab_runs:nnnnn ##1 }
     \@@_tab_run_close:nV { \l_@@_tab_int } \l_@@_run_stop_tl
@@ -323,8 +442,15 @@
     \@@_if_finite:eTF { \@@_const:e {#1} }
       { \str_if_eq:eeTF {#2} { 1 } { e } { b } } { e }
   }
-\cs_new_protected:Npn \@@_tab_run_open:nnn #1#2#3
+\cs_new_protected:Npn \@@_tab_run_open:nnn
   {
+    \int_incr:N \l_@@_tab_chain_int
+    \int_zero:N \l_@@_tab_part_int
+    \@@_tab_run_next:nnn
+  }
+\cs_new_protected:Npn \@@_tab_run_next:nnn #1#2#3
+  {
+    \int_incr:N \l_@@_tab_part_int
     \tl_set:Ne \l_@@_run_from_tl { \int_eval:n {#1} }
     \tl_set:Nn \l_@@_run_sign_tl {#2}
     \tl_set_eq:NN \l_@@_run_value_tl \l_@@_tab_a_tl
@@ -335,16 +461,20 @@
   {
     \tl_if_empty:NF \l_@@_run_from_tl
       {
+        \prop_put:NVV \l_@@_tab_chain_prop \l_@@_tab_chain_int
+          \l_@@_tab_part_int
         \seq_put_right:Ne \l_@@_tab_run_seq
           {
             { \l_@@_run_from_tl } { \int_eval:n {#1} }
             { \l_@@_run_sign_tl }
             { \exp_not:V \l_@@_run_value_tl } { \exp_not:V \l_@@_tab_b_tl }
             { \l_@@_run_kind_tl } {#2}
+            { \int_use:N \l_@@_tab_chain_int }
+            { \int_use:N \l_@@_tab_part_int }
           }
       }
   }
-\cs_generate_variant:Nn \@@_tab_run_close:nn { nV }
+\cs_generate_variant:Nn \@@_tab_run_close:nn { nV , ne }
 % Two cells with a common place |#3|: is the function continuous there?
 \cs_new_protected:Npn \@@_tab_run_join:nnn #1#2#3
   {
@@ -357,9 +487,20 @@
       {
         \@@_if_same:VVTF \l_@@_tab_a_tl \l_@@_tab_b_tl
           {
-            \str_if_eq:VnF \l_@@_run_sign_tl {#2}
+            \str_if_eq:VnTF \l_@@_run_sign_tl {#2}
               {
-                \@@_tab_run_close:nn {#1} { e }
+                \bool_if:NT \l_@@_tab_still_bool
+                  {
+                    \@@_tab_run_close:nn {#1} { e }
+                    \@@_tab_run_next:nnn {#1} {#2} { c }
+                  }
+              }
+              {
+                \@@_tab_run_close:ne {#1}
+                  {
+                    \int_compare:nNnTF { \l_@@_run_sign_tl * ( #2 ) }
+                      = { -1 } { t } { e }
+                  }
                 \@@_tab_run_open:nnn {#1} {#2} { c }
               }
           }
@@ -370,51 +511,84 @@
       }
   }
 \cs_generate_variant:Nn \@@_tab_run_join:nnn { nne }
-% Draws one run; a rising one goes from the lower to the upper line.
-\cs_new_protected:Npn \@@_tab_run:nnnnnnn #1#2#3#4#5#6#7
+% Draws one run. The heights go from $-1$ to $1$; a rising chain goes up.
+\cs_new_protected:Npn \@@_tab_run:nnnnnnnnn #1#2#3#4#5#6#7#8#9
   {
-    \str_case:nn {#6}
+    \fp_set:Nn \l_@@_tab_from_fp
+      { ( 2 * ( #9 - 1 ) / \prop_item:Nn \l_@@_tab_chain_prop {#8} - 1 ) * #3 }
+    \fp_set:Nn \l_@@_tab_to_fp
+      { ( 2 * #9 / \prop_item:Nn \l_@@_tab_chain_prop {#8} - 1 ) * #3 }
+    \@@_view_part:nT { values }
+      { \@@_tab_run_values:nnnnnn {#1} {#2} {#4} {#5} {#6} {#7} }
+    \@@_view_part:nT { arrows }
+      {
+        \int_case:nnF {#3}
+          {
+            { 1 } { \@@_tab_arrow:nnnnn { table.arrow.up } }
+            { -1 } { \@@_tab_arrow:nnnnn { table.arrow.down } }
+          }
+          { \@@_tab_arrow:nnnnn { table.arrow } }
+          {#1} {#2} {#6} {#7}
+      }
+  }
+\cs_new_protected:Npn \@@_tab_run_values:nnnnnn #1#2#3#4#5#6
+  {
+    \str_case:nn {#5}
       {
         { b } { \@@_tab_bars:nnn {#1} { -1.6 } { -3.8 } }
         { j } { \@@_tab_bar:nnnn {#1} { 0 } { -1.6 } { -3.8 } }
       }
-    \str_if_eq:nnT {#7} { b } { \@@_tab_bars:nnn {#2} { -1.6 } { -3.8 } }
-    \str_if_eq:nnF {#6} { c }
-      { \@@_tab_value:nnnnn {#1} { -2.7 - 0.75 * (#3) } {#4} {#6} { 1 } }
-    \@@_tab_value:nnnnn {#2} { -2.7 + 0.75 * (#3) } {#5} {#7} { -1 }
-    \tc_draw_segment:nee { vector }
+    \str_if_eq:nnT {#6} { b } { \@@_tab_bars:nnn {#2} { -1.6 } { -3.8 } }
+    \str_if_eq:nnF {#5} { c }
+      { \@@_tab_value:nNnnn {#1} \l_@@_tab_from_fp {#3} {#5} { 1 } }
+    \@@_tab_value:nNnnn {#2} \l_@@_tab_to_fp {#4} {#6} { -1 }
+  }
+\cs_new_protected:Npn \@@_tab_arrow:nnnnn #1#2#3#4#5
+  {
+    \tc_draw_segment:nee {#1}
       {
-        ( \fp_eval:n { \@@_tab_x:n {#1} + \@@_tab_space:n {#6} } ,
-          \fp_eval:n { -2.7 - 0.65 * (#3) } )
+        ( \fp_eval:n { \@@_tab_x:n {#2} + \@@_tab_space:n {#4} } ,
+          \fp_eval:n { -2.7 + 0.65 * \l_@@_tab_from_fp } )
       }
       {
-        ( \fp_eval:n { \@@_tab_x:n {#2} - \@@_tab_space:n {#7} } ,
-          \fp_eval:n { -2.7 + 0.65 * (#3) } )
+        ( \fp_eval:n { \@@_tab_x:n {#3} - \@@_tab_space:n {#5} } ,
+          \fp_eval:n { -2.7 + 0.65 * \l_@@_tab_to_fp } )
       }
   }
 \cs_new:Npn \@@_tab_space:n #1
   {
-    \str_case:nnF {#1} { { e } { 0.45 } { c } { 0.45 } } { 0.98 }
+    \str_case:nnF {#1}
+      { { e } { 0.45 } { t } { 0.45 } { c } { 0.45 } } { 0.98 }
   }
-\cs_new_protected:Npn \@@_tab_value:nnnnn #1#2#3#4#5
+% The value |#3| at the place |#1| and the height |#2|.
+\cs_new_protected:Npn \@@_tab_value:nNnnn #1#2#3#4#5
   {
     \tl_if_empty:nF {#3}
       {
-        \str_if_eq:nnTF {#4} { e }
+        \str_case:nnF {#4}
           {
-            \@@_tab_text:nnn { \@@_tab_x:n {#1} } {#2}
-              { \@@_view_math:n {#3} }
+            { e } { \@@_tab_value:nnNn { table.value } }
+            { t } { \@@_tab_value:nnNn { table.extremum } }
           }
-          {
-            \tc_draw_label:neee { label }
-              {
-                ( \fp_eval:n { \@@_tab_x:n {#1} + 0.14 * (#5) } ,
-                  \fp_eval:n {#2} )
-              }
-              { anchor = \int_compare:nNnTF {#5} > { 0 } { west } { east } }
-              { $ \@@_view_math:n {#3} $ }
-          }
+          { \@@_tab_limit:nnNn {#5} }
+          {#1} #2 {#3}
       }
+  }
+\cs_new_protected:Npn \@@_tab_value:nnNn #1#2#3#4
+  {
+    \@@_tab_text:nnnn {#1} { \@@_tab_x:n {#2} } { -2.7 + 0.75 * #3 }
+      { \@@_view_math:n {#4} }
+  }
+% A limit stands beside the bars, on the side |#1|.
+\cs_new_protected:Npn \@@_tab_limit:nnNn #1#2#3#4
+  {
+    \tc_draw_label:neee { table.value }
+      {
+        ( \fp_eval:n { \@@_tab_x:n {#2} + 0.14 * (#1) } ,
+          \fp_eval:n { -2.7 + 0.75 * #3 } )
+      }
+      { anchor = \int_compare:nNnTF {#1} > { 0 } { west } { east } }
+      { $ \@@_view_math:n {#4} $ }
   }
 %    \end{macrocode}
 %
@@ -429,23 +603,27 @@
     \seq_if_empty:NTF \l_@@_tab_cell_seq
       { \tc_object_fail:nn { missing-key } { at } }
       {
+        \@@_tab_setup:n { values }
         \group_begin:
           \@@_tab_open:nn { \seq_count:N \l_@@_tab_cell_seq } { -1.6 }
           \@@_tab_rules:n { -0.8 }
           \@@_tab_text:nnn { 0.75 } { -0.4 } { \l_@@_fun_var_tl }
           \@@_tab_name:nn { -1.2 } { }
           \seq_map_indexed_inline:Nn \l_@@_tab_cell_seq
-            { \@@_tab_pair:nnnn {##1} ##2 }
+            {
+              \@@_tab_text:nnn { \@@_tab_x:n {##1} } { -0.4 }
+                { \exp_args:Ne \@@_view_math:n { \use_i:nnn ##2 } }
+              \@@_view_part:nT { values } { \@@_tab_pair:nnnn {##1} ##2 }
+            }
           \tc_draw_end:
         \group_end:
       }
   }
 \cs_new_protected:Npn \@@_tab_pair:nnnn #1#2#3#4
   {
-    \@@_tab_text:nnn { \@@_tab_x:n {#1} } { -0.4 } { \@@_view_math:n {#2} }
     \@@_if_finite:eTF { \@@_const:n {#3} }
       {
-        \@@_tab_text:nnn { \@@_tab_x:n {#1} } { -1.2 }
+        \@@_tab_text:nnnn { table.value } { \@@_tab_x:n {#1} } { -1.2 }
           { \@@_view_math:n {#3} }
       }
       { \@@_tab_bars:nnn {#1} { -0.8 } { -1.6 } }

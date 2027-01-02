@@ -1,0 +1,51 @@
+% Variation: the fields of a table without a formula
+% messages raised here: bad-input
+\input{regression-test.tex}
+\documentclass{article}
+\usepackage{fastfunc}
+\ExplSyntaxOn
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\CalcSetup{ locale = en , on-error = warning }
+\ExplSyntaxOn
+\NewDocumentCommand \variation { m }
+  {
+    \CalcSolveVariation { id = v , #1 }
+    \TYPE { \tl_to_str:n {#1} }
+    \clist_map_inline:nn
+      { monotonic , extrema , asymptotes , range-min , range-max }
+      { \TYPE { ~~ ##1 :~ \tc_store_item:nn { v } {##1} } }
+  }
+\NewDocumentCommand \refused { m }
+  { \CalcSolveVariation { id = w , #1 } }
+\ExplSyntaxOff
+\begin{document}
+\START
+\TEST{smooth tables}{
+  \variation{at = {-inf, 0, 2, +inf}, signs = {-, +, -}, values = {+inf, -1, 3, -inf}}
+  \variation{at = {-inf, 0, +inf}, signs = {+, +}, values = {-inf, 0, +inf}}
+  \variation{at = {0, 5/3, 5}, signs = {+, -}, values = {0, 2000/27, 0}, var = t}
+  \variation{at = {-sqrt(2), 0, sqrt(2)}, signs = {-, +}, values = {2, 0, 2}}
+}
+\TEST{bars}{
+  \variation{at = {-inf, 1, +inf}, signs = {-, -}, values = {2, -inf | +inf, 2}}
+  \variation{at = {-inf, 0, +inf}, signs = {-, |, +}, values = {+inf, 0, +inf}}
+  \variation{at = {-inf, 0, +inf}, signs = {+, -}, values = {0, +inf, 0}}
+  \variation{at = {0, 1, +inf}, signs = {+, +}, values = {| -inf, 0, +inf}}
+  \variation{at = {0, 1, 3}, signs = {+, -}, values = {| -2, 4, 1 |}}
+  \variation{at = {-inf, 0, +inf}, signs = {+, +}, values = {-1, 1 | 2, 5}}
+}
+\TEST{refused}{
+  \refused{at = {0, 2, 1}, signs = {+, -}, values = {0, 1, 0}}
+  \refused{at = {0}, signs = {+}, values = {0}}
+  \refused{at = {0, 1, 2}, signs = {+, -}, values = {0, 1}}
+  \refused{at = {0, 1, 2}, signs = {+}, values = {0, 1, 0}}
+  \refused{at = {0, 1, 2}, signs = {+, x}, values = {0, 1, 0}}
+  \refused{at = {0, 1, 2}, signs = {0, +, -}, values = {0, 1, 0}}
+  \refused{at = {0, 1, 2}, signs = {+, 0, -}, values = {0, +inf, 0}}
+  \refused{at = {0, 1, 2}, signs = {+, -}, values = {0, 1, 3}}
+  \refused{at = {0, 1, 2}, signs = {+, -}, values = {0, 1 |, 0}}
+  \refused{at = {-inf, 1, 2}, signs = {+, -}, values = {| 0, 1, 0}}
+  \refused{at = {0, 1, 2}, signs = {+, -}, values = {0, m, 0}}
+}
+\END

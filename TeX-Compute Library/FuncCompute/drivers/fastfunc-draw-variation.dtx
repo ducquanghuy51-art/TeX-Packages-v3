@@ -1,0 +1,99 @@
+% \iffalse meta-comment
+% Part of fastfunc. Typeset through fastfunc.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Drawing a table without a formula}
+%
+% The same table as for a function, made from the nodes of the object. A
+% place where the derivative keeps its sign always shows its value.
+%
+% \begin{function}{\fastfunc_variation_draw:}
+%   \begin{syntax}
+%     \cs{fastfunc_variation_draw:}
+%   \end{syntax}
+%   Called inside a read-only transaction. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Drawing a table without a formula}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=fastfunc>
+\cs_new_protected:Npn \fastfunc_variation_draw:
+  {
+    \@@_quiet:
+    \@@_tab_setup:n { signs , values , arrows }
+    \@@_tab_names:
+    \@@_view_take:nN { _nodes } \l_@@_va_node_seq
+    \@@_view_take:nN { _steps } \l_@@_va_step_seq
+    \seq_clear:N \l_@@_tab_cell_seq
+    \seq_clear:N \l_@@_tab_place_seq
+    \int_zero:N \l_@@_tab_int
+    \seq_map_inline:Nn \l_@@_va_node_seq
+      { \exp_args:Ne \@@_tab_place:n { \use_i:nnnnn ##1 } }
+    \@@_tab_runs_clear:
+    \seq_map_indexed_inline:Nn \l_@@_va_step_seq
+      { \@@_tab_va_run:nn {##1} {##2} }
+    \@@_tab_variation:n { \@@_tab_va_signs: }
+    \@@_loud:
+  }
+\cs_new_protected:Npn \@@_tab_va_signs:
+  {
+    \seq_map_indexed_inline:Nn \l_@@_va_step_seq
+      { \@@_tab_glyph:nnn { \@@_tab_x:n { ##1 + 0.5 } } { -1.2 } {##2} }
+    \int_step_inline:nn \l_@@_tab_int
+      {
+        \str_case_e:nn { \@@_va_part:Nn \use_v:nnnnn {##1} }
+          {
+            { 0 } { \@@_tab_zero:nnn {##1} { -0.8 } { -1.6 } }
+            { | } { \@@_tab_bars:nnn {##1} { -0.8 } { -1.6 } }
+          }
+      }
+  }
+% One run from the place |#1| to the next one.
+\cs_new_protected:Npn \@@_tab_va_run:nn #1#2
+  {
+    \tl_set:Ne \l_@@_tab_a_tl { \@@_va_part:Nn \use_iii:nnnnn {#1} }
+    \tl_set:Ne \l_@@_tab_b_tl { \@@_va_part:Nn \use_ii:nnnnn { #1 + 1 } }
+    \str_case_e:nn { \@@_tab_va_kind:nn {#1} { #1 - 1 } }
+      {
+        { e } { \@@_tab_run_open:nnn {#1} {#2} { e } }
+        { l } { \@@_tab_run_open:nnn {#1} {#2} { b } }
+        { b } { \@@_tab_run_open:nnn {#1} {#2} { b } }
+        { t } { \@@_tab_run_open:nnn {#1} {#2} { c } }
+        { s } { \@@_tab_run_next:nnn {#1} {#2} { c } }
+      }
+    \tl_set:Ne \l_@@_tab_end_tl
+      { \@@_tab_va_kind:nn { #1 + 1 } { #1 } }
+    \str_if_eq:VnT \l_@@_tab_end_tl { s } { \tl_set:Nn \l_@@_tab_end_tl { e } }
+    \@@_tab_run_close:nV { #1 + 1 } \l_@@_tab_end_tl
+  }
+% How the function passes the place |#1| after the step |#2|: the end of
+% the table, |e|, or with bars, |b|; inside, |l| without a value, |t| with
+% a turn and |s| with the same sign on both sides.
+\cs_new:Npn \@@_tab_va_kind:nn #1#2
+  {
+    \bool_lazy_or:nnTF
+      { \int_compare_p:nNn {#1} = { 1 } }
+      { \int_compare_p:nNn {#1} = \l_@@_tab_int }
+      {
+        \tl_if_empty:eTF { \@@_va_part:Nn \use_v:nnnnn {#1} } { e } { b }
+      }
+      {
+        \str_if_eq:eeTF { \@@_va_part:Nn \use_iv:nnnnn {#1} } { 0 } { l }
+          {
+            \str_if_eq:eeTF { \@@_va_sign:n {#2} } { \@@_va_sign:n {#1} }
+              { s } { t }
+          }
+      }
+  }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}

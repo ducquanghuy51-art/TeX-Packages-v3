@@ -2,6 +2,12 @@
 
 ## Chưa phát hành
 
+### Bảng biến thiên (review-023, phần B)
+- Đối tượng mới `Variation`: `\CalcDefineVariation`, `\CalcSolveVariation`, `\CalcDrawVariation`. Cho sẵn mốc `at`, dấu `signs`, giá trị `values`; dấu và giá trị không khớp nhau thì báo `bad-input`.
+- Sửa lỗi: hàng đạo hàm thiếu vạch đôi tại mốc hàm không xác định khi hai giới hạn của đạo hàm bằng nhau, như `(2x-1)/(x+1)` tại −1.
+- Bảng của `Function` nhận thêm `row-labels`, `figure-width`, `show` (`signs`, `values`, `arrows`, `stationary`, `none`); đồ thị nhận `figure-width`.
+- Bảng dùng vai trò riêng `table.*` nên theme đổi được khung, nền, mũi tên, dấu, cực trị.
+
 ### Sửa đổi (review-018 đợt 3)
 - `ODE`: `lower-bound` khác hoành độ của `init-point` thì báo `bad-input`; trước đây bị bỏ qua.
 

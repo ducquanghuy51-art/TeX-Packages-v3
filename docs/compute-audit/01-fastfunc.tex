@@ -5,7 +5,7 @@
 \CalcSetup{on-error=warning, locale=vi}
 
 \begin{document}
-\AuditHeader{01 · FuncCompute (\texttt{fastfunc}, prefix \texttt{Calc})}{Kiểm tra đủ 6 đối tượng (\texttt{Function}, \texttt{Calculus}, \texttt{Curve}, \texttt{Surface}, \texttt{ODE}, \texttt{Condition}), 8 lệnh chung và 6 lệnh vẽ.}
+\AuditHeader{01 · FuncCompute (\texttt{fastfunc}, prefix \texttt{Calc})}{Kiểm tra đủ 7 đối tượng (\texttt{Function}, \texttt{Calculus}, \texttt{Curve}, \texttt{Surface}, \texttt{ODE}, \texttt{Condition}, \texttt{Variation}), 8 lệnh chung và 7 lệnh vẽ.}
 
 \CalcDefineFunction{id=fn1, expr={x^3 - 3*x^2 - x + 3}, at=2}
 \CalcSolveFunction{id=fn1}
@@ -39,6 +39,11 @@
 \CalcSolveCondition{id=cd2, kind=extrema, function={x^4 + m*x^2 + 1}, param=m, count=3}
 \CalcSolveCondition{id=cd3, kind=roots, function={x^2 - 2*m*x + m + 2}, param=m, count=0}
 
+\CalcDefineVariation{id=vt1, at={-inf, 0, 2, +inf}, signs={-, +, -}, values={+inf, -1, 3, -inf}}
+\CalcSolveVariation{id=vt1}
+\CalcSolveVariation{id=vt2, at={-inf, 1, +inf}, signs={-, -}, values={2, -inf | +inf, 2}}
+\CalcSolveVariation{id=vt3, at={0, 5/3, 5}, signs={+, -}, values={0, 2000/27, 0}}
+
 \CalcGet{from=fn1.value, into=\fval}
 \CalcShow{id=fn1}
 \CalcExport{id=od1}
@@ -65,6 +70,10 @@
 \AuditCheck{fastfunc}{ODE}{logistic}{status}{\CalcPrint{from=od3.status}}{\CalcVal{od3.status}}{NONEMPTY:status}
 \AuditCheck{fastfunc}{Surface}{sqrt-revolve}{points}{\CalcPrint{from=sf2.points}}{\CalcVal{sf2.points}}{CONTAINS:(4, 2)}
 \AuditCheck{fastfunc}{Condition}{three-roots}{condition}{\CalcPrint{from=cd1.condition}}{\CalcVal{cd1.condition}}{-2 < m < 2}
+\AuditCheck{fastfunc}{Variation}{cubic}{monotonic}{\CalcPrint{from=vt1.monotonic}}{\CalcVal{vt1.monotonic}}{CONTAINS:increasing: (0, 2)}
+\AuditCheck{fastfunc}{Variation}{cubic}{extrema}{\CalcPrint{from=vt1.extrema}}{\CalcVal{vt1.extrema}}{NONEMPTY:extrema}
+\AuditCheck{fastfunc}{Variation}{double-bar}{asymptotes}{\CalcPrint{from=vt2.asymptotes}}{\CalcVal{vt2.asymptotes}}{CONTAINS:y = 2}
+\AuditCheck{fastfunc}{Variation}{segment}{range-max}{\CalcPrint{from=vt3.range-max}}{\CalcVal{vt3.range-max}}{2000/27}
 \AuditTableEnd
 
 \begin{CalcScope}[decimals=2, locale=en]
@@ -108,5 +117,10 @@
   {3 nghiệm}{\CalcDrawCondition{id=cd1}}
   {3 cực trị}{\CalcDrawCondition{id=cd2}}
   {Vô nghiệm}{\CalcDrawCondition{id=cd3}}
+
+\AuditDrawTriplet{CalcDrawVariation}
+  {Bảng của hàm bậc ba}{\CalcDrawVariation{id=vt1}}
+  {Vạch kép tại 1}{\CalcDrawVariation{id=vt2}}
+  {Trên đoạn $[0,5]$}{\CalcDrawVariation{id=vt3}}
 
 \end{document}

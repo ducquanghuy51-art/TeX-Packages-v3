@@ -35,6 +35,7 @@
 \DocInput{fastfunc-surface.dtx}
 \DocInput{fastfunc-ode.dtx}
 \DocInput{fastfunc-condition.dtx}
+\DocInput{fastfunc-variation.dtx}
 \DocInput{fastfunc-api.dtx}
 \DocInput{fastfunc-draw.dtx}
 \DocInput{fastfunc-draw-view.dtx}
@@ -46,6 +47,7 @@
 \DocInput{fastfunc-draw-surface.dtx}
 \DocInput{fastfunc-draw-ode.dtx}
 \DocInput{fastfunc-draw-condition.dtx}
+\DocInput{fastfunc-draw-variation.dtx}
 \end{document}
 %</driver>
 % \fi
@@ -64,17 +66,17 @@
 % Command & Group & Keys \\
 % \cs{CalcDefineFunction} & N2 & id!, expr, pieces, compose, function, change, inverse-of, integral-of, lower, start-value, points, interpolation, slopes, var, params, domain, at, locale, on-error, preset \\
 % \cs{CalcSolveFunction} & N3 & id!, expr, pieces, compose, function, change, inverse-of, integral-of, lower, start-value, points, interpolation, slopes, var, params, domain, at, limit, locale, on-error, preset \\
-% \cs{CalcDrawFunction} & N5 & id, expr, pieces, compose, function, change, inverse-of, integral-of, lower, start-value, points, interpolation, slopes, var, params, domain, at, view, show, tangents-at, between, lower, upper, partition, sample, labels, label-position, fill, theme, style, locale, on-error, preset \\
+% \cs{CalcDrawFunction} & N5 & id, expr, pieces, compose, function, change, inverse-of, integral-of, lower, start-value, points, interpolation, slopes, var, params, domain, at, view, show, tangents-at, between, lower, upper, partition, sample, labels, label-position, fill, row-labels, figure-width, theme, style, locale, on-error, preset \\
 % \cs{CalcDefineCalculus} & N2 & id!, op, function, at, side, params, var, domain, order, through, slope, lower, upper, between, axis, method, slices, steps, sample, goal, locale, on-error, preset \\
 % \cs{CalcSolveCalculus} & N3 & id!, op, function, at, side, params, var, domain, order, through, slope, lower, upper, between, axis, method, slices, steps, sample, goal, limit, locale, on-error, preset \\
 % \cs{CalcDrawCalculus} & N5 & id, op, function, at, side, params, var, domain, order, through, slope, lower, upper, between, axis, method, slices, steps, sample, goal, show, labels, label-position, fill, theme, style, locale, on-error, preset \\
 % \cs{CalcDefineCurve} & N2 & id!, eq, x-expr, y-expr, r-expr, domain, params, var, locale, on-error, preset \\
 % \cs{CalcSolveCurve} & N3 & id!, eq, x-expr, y-expr, r-expr, domain, params, var, limit, locale, on-error, preset \\
-% \cs{CalcDrawCurve} & N5 & id, eq, x-expr, y-expr, r-expr, domain, params, var, show, labels, label-position, fill, theme, style, locale, on-error, preset \\
 % \end{tabular}}\par\medskip
 %
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{4.0cm}@{}}
 % Command & Group & Keys \\
+% \cs{CalcDrawCurve} & N5 & id, eq, x-expr, y-expr, r-expr, domain, params, var, show, labels, label-position, fill, theme, style, locale, on-error, preset \\
 % \cs{CalcDefineSurface} & N2 & id!, expr, domain, steps, between, lower, upper, axis, params, var, locale, on-error, preset \\
 % \cs{CalcSolveSurface} & N3 & id!, expr, domain, steps, between, lower, upper, axis, params, var, limit, locale, on-error, preset \\
 % \cs{CalcDrawSurface} & N5 & id, expr, domain, steps, between, lower, upper, axis, params, var, camera, fill, theme, style, locale, on-error, preset \\
@@ -84,6 +86,9 @@
 % \cs{CalcDefineCondition} & N2 & id!, kind, function, param, rhs, count, domain, trend, line, extrema-sides, relation, triangle-shape, value, params, var, locale, on-error, preset \\
 % \cs{CalcSolveCondition} & N3 & id!, kind, function, param, rhs, count, domain, trend, line, extrema-sides, relation, triangle-shape, value, params, var, limit, locale, on-error, preset \\
 % \cs{CalcDrawCondition} & N5 & id, kind, function, param, rhs, count, domain, trend, line, extrema-sides, relation, triangle-shape, value, params, var, theme, style, locale, on-error, preset \\
+% \cs{CalcDefineVariation} & N2 & id!, at!, signs!, values!, var, locale, on-error, preset \\
+% \cs{CalcSolveVariation} & N3 & id!, at, signs, values, var, limit, locale, on-error, preset \\
+% \cs{CalcDrawVariation} & N5 & id!, theme, style, show, row-labels, figure-width, locale, on-error, preset \\
 % \end{tabular}}\par\medskip
 %
 % \section{Keys}
@@ -100,6 +105,7 @@
 % eq & list<text> &  & Danh sách phương trình tuyến tính \\
 % expr & text &  & Biểu thức đại số \\
 % extrema-sides & choice &  & Hoành độ hai cực trị so với 0 \\
+% figure-width & text &  & Bề rộng hình \\
 % fill & bool &  & Có tô phần trong hay không \\
 % function & text &  & Hàm số: tên một hàm đã khai, hoặc biểu thức viết thẳng \\
 % goal & choice & both & Mục tiêu tối ưu \\
@@ -108,11 +114,11 @@
 % integral-of & text &  & Hàm dưới dấu tích phân, cận trên là biến \\
 % interpolation & choice &  & Cách nối các điểm: đoạn thẳng hoặc đường bậc ba trơn \\
 % inverse-of & text &  & Hàm cần lấy hàm ngược \\
-% kind & choice &  & Loại; mỗi đối tượng có danh sách riêng \\
 % \end{tabular}}\par\medskip
 %
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
 % Key & Type & Default & Meaning \\
+% kind & choice &  & Loại; mỗi đối tượng có danh sách riêng \\
 % label-position & text &  & Vị trí nhãn quanh điểm, như above left \\
 % labels & text &  & Nhãn các điểm: true, false, hoặc danh sách chữ \\
 % limit & int &  & Nâng giới hạn đầu vào có chủ ý (theo đối tượng) \\
@@ -132,13 +138,15 @@
 % r-expr & text &  & Bán kính theo góc trong tọa độ cực \\
 % relation & choice &  & Hệ thức giữa hoành độ hai cực trị \\
 % rhs & text &  & Vế phải của phương trình, có thể chứa tham số \\
-% sample & choice &  & Chỗ lấy chiều cao của mỗi dải \\
 % \end{tabular}}\par\medskip
 %
 % {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
 % Key & Type & Default & Meaning \\
+% row-labels & list<text> &  & Nhãn hiển thị của các hàng \\
+% sample & choice &  & Chỗ lấy chiều cao của mỗi dải \\
 % show & text &  & Các phần vẽ thêm, thay cho phần mặc định của đối tượng; none thì không vẽ phần nào \\
 % side & choice &  & Phía: trong, ngoài, trái, phải \\
+% signs & list<text> &  & Dấu của đạo hàm trên từng khoảng; xen giữa có thể ghi 0 hoặc \textbar{} cho mốc \\
 % slices & int &  & Số lát cắt \\
 % slope & real &  & Hệ số góc \\
 % slopes & text &  & Hệ số góc ở điểm đầu và điểm cuối \\
@@ -153,6 +161,11 @@
 % triangle-shape & choice &  & Tam giác tạo bởi ba điểm cực trị \\
 % upper & text &  & Cận trên \\
 % value & real &  & Giá trị đã biết \\
+% values & list<rat> &  & Danh sách giá trị: của tham số khi vẽ họ đường, của hàm số trong bảng biến thiên \\
+% \end{tabular}}\par\medskip
+%
+% {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{3.4cm}@{}}
+% Key & Type & Default & Meaning \\
 % var & text & X & Tên biến hoặc biến ngẫu nhiên \\
 % view & choice &  & Kiểu hình hoặc bảng; mỗi đối tượng có danh sách riêng \\
 % x-expr & expr &  & Biểu thức tọa độ x(t) \\
@@ -248,6 +261,16 @@
 % cases & list<text> & \cs{CalcSolveCondition} \\
 % \end{tabular}}
 %
+% \subsection*{Variation}
+% {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lll@{}}
+% Field & Type & Written by \\
+% monotonic & text & \cs{CalcSolveVariation} \\
+% extrema & list<point> & \cs{CalcSolveVariation} \\
+% asymptotes & list<text> & \cs{CalcSolveVariation} \\
+% range-min & real & \cs{CalcSolveVariation} \\
+% range-max & real & \cs{CalcSolveVariation} \\
+% \end{tabular}}
+%
 % \section{Messages}
 % \begin{tabular}{ll}
 % Message & Description \\
@@ -305,6 +328,7 @@
 \file_input:n { fastfunc-surface.code.tex }
 \file_input:n { fastfunc-ode.code.tex }
 \file_input:n { fastfunc-condition.code.tex }
+\file_input:n { fastfunc-variation.code.tex }
 \file_input:n { fastfunc-api.code.tex }
 \bool_if:NT \g_@@_draw_bool
   { \file_input:n { fastfunc-draw.code.tex } }

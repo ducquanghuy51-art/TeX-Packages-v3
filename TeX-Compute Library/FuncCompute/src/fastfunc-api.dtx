@@ -86,8 +86,8 @@
     inverse-of, integral-of, lower, start-value, points,
     interpolation, slopes, var, params, domain, at, view,
     show, tangents-at, between, lower, upper, partition,
-    sample, labels?, label-position, fill, theme, style,
-    locale, on-error, preset
+    sample, labels?, label-position, fill, row-labels,
+    figure-width, theme, style, locale, on-error, preset
    }
   {
     \tc_object_draw:nnnnn { Function } { CalcDrawFunction }
@@ -525,6 +525,55 @@
   {
     kind, domain, line, count, value
   }
+\tc_object_declare:nnn { Variation }
+  { monotonic, extrema, asymptotes, range-min, range-max }
+  { extrema }
+\tc_command_new:nnn { CalcDefineVariation }
+  {
+    id!, at!, signs!, values!, var, locale, on-error,
+    preset
+   }
+  {
+    \tc_object_begin:nnnn { Variation } { define }
+      { CalcDefineVariation } { at, signs, values, var }
+    \fastfunc_variation_define:
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { CalcSolveVariation }
+  {
+    id!, at, signs, values, var, limit, locale, on-error,
+    preset
+   }
+  {
+    \tc_object_begin:nnnn { Variation } { solve }
+      { CalcSolveVariation } { at, signs, values, var }
+    \tc_object_if_input:T
+      {
+        \tc_object_require:n { at, signs, values }
+        \tc_object_if_ok:T { \fastfunc_variation_define: }
+      }
+    \tc_object_if_ok:T { \fastfunc_variation_solve: }
+    \tc_object_commit:
+  }
+\tc_command_new:nnn { CalcDrawVariation }
+  { id! , theme , style , show , row-labels , figure-width , locale , on-error , preset }
+  {
+    \tc_object_begin:nnnn { Variation } { draw } { CalcDrawVariation } { }
+    \tc_object_if_ok:T { \tc_draw_scope:n { \fastfunc_variation_draw: } }
+    \tc_object_commit:
+  }
+\tc_command_own:nn { CalcDefineVariation }
+  {
+    at, signs, values
+  }
+\tc_command_own:nn { CalcSolveVariation }
+  {
+    at, signs, values
+  }
+\tc_command_own:nn { CalcDrawVariation }
+  {
+    at, signs, values
+  }
 \tc_words_new:nnnn { Function } { symmetry }
   { even } { \mbox { chẵn } }
 \tc_words_new:nnnn { Function } { symmetry }
@@ -617,6 +666,10 @@
   { positive } { \mbox { dương } }
 \tc_words_new:nnnn { Function } { signs }
   { negative } { \mbox { âm } }
+\tc_words_new:nnnn { Variation } { monotonic }
+  { increasing } { \mbox { đồng~biến } }
+\tc_words_new:nnnn { Variation } { monotonic }
+  { decreasing } { \mbox { nghịch~biến } }
 \tc_words_new:nnnn { Condition } { cases }
   { all } { \mbox { mọi~giá~trị } }
 \tc_words_new:nnnn { Condition } { cases }
@@ -644,6 +697,11 @@
   {
     \b positive\b  |
     \b negative\b
+  }
+\tc_words_inside:nnn { Variation } { monotonic }
+  {
+    \b increasing\b  |
+    \b decreasing\b
   }
 \tc_words_inside:nnn { Condition } { cases }
   {
