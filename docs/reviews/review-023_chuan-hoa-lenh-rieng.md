@@ -17,7 +17,7 @@
 
 ## Bàn giao để làm tiếp
 
-**Mốc (2027-01-02).** `main` ở `add4700`, đã có `\BookKey`, `\BookTerm`, `\BookSideFigure`, `\BookExplain`, `\BookBlank`. A3 đã gộp `main` (`d129c754`).
+**Mốc (2027-01-02).** `main` ở `d129c754`, đã có `\BookKey`, `\BookTerm`, `\BookSideFigure`, `\BookExplain`, `\BookBlank`. A3 đã gộp `main` (`d129c754`).
 
 **Khuôn đã dùng, làm lại y như vậy** (xem commit `908d403`, `f8b2490`, `159bc6d`):
 
