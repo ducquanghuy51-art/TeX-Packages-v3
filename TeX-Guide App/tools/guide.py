@@ -19,6 +19,8 @@ import ai_guide  # noqa: E402
 import reference  # noqa: E402
 import render  # noqa: E402
 import sources  # noqa: E402
+import theme_page  # noqa: E402
+import themes  # noqa: E402
 
 
 def collect():
@@ -40,6 +42,7 @@ def collect():
     for x in data["book"]:
         for k in x["keys"]:
             k["idle"] = idle.get((x["id"], k["key"]), [])
+    data["themes"] = themes.catalogue()
     data["index"] = {
         "compute": sources.compute_index(), "styles": [sources.style_card(s, *x) for s, x in found.items()],
         "commands": [{k: x[k] for k in ("id", "command", "about", "level")} for x in data["book"]],
@@ -47,7 +50,8 @@ def collect():
         "demos": [{k: d[k] for k in ("id", "title", "about", "uses", "plain", "modes")} for d in data["demos"].values()],
         "pages": [{k: p[k] for k in ("id", "title", "area", "group")} for p in data["pages"].values()],
         "modules": [{**{k: m[k] for k in ("id", "package", "title")}, "count": sum(len(f["names"]) for f in m["functions"])} for m in data["reference"]["functions"].values()],
-        "themes": sources.compute_themes(), "status": sources.ci_status(), "plans": sources.plans(),
+        "themes": sources.compute_themes(), "figureThemes": [{k: t.get(k) for k in ("id", "kind", "number", "short", "group")} for t in data["themes"]["themes"]], "themeGroups": [{k: g[k] for k in ("id", "title")} for g in data["themes"]["table"]["group"]],
+        "status": sources.ci_status(), "plans": sources.plans(),
         "build": {"sha": sources.SHA, "repo": sources.REPO, "date": datetime.now(timezone.utc).strftime("%Y-%m-%d")}}
     data["index"]["search"] = search_index(data)
     return data
@@ -72,6 +76,7 @@ def search_index(data):
             rows += [["Lệnh", n["sign"].split("{")[0].split("[")[0] if not n["environment"] else n["name"], f"{n['about']} ({s['id']})", f"/kieu-sach/{s['id']}/lenh-rieng/{x['id']}"] for n in x["names"]]
     rows += [["So lệnh", t["title"], f"{len(t['cells'])} kiểu sách có lệnh riêng", f"/kieu-sach/lenh-rieng/{t['id']}"] for t in data["compare"]["topics"]]
     rows += [["Kiểu sách", s["id"], s["meaning"], f"/kieu-sach/{s['id']}"] for s in data["styles"].values()]
+    rows += [["Theme", t["id"], f"màu và nét của hình: {t['about']}", f"/tinh-toan/theme-hinh/{t['id']}"] for t in data["themes"]["themes"]]
     rows += [["Demo", d["title"], f"{d['about']} ({', '.join(d['uses'])})", f"/demo/{d['id']}"] for d in data["demos"].values()]
     rows += [["Bài", p["title"], "", f"/{p['area']}/{p['id']}"] for p in data["pages"].values()]
     for module in data["reference"]["functions"].values():
@@ -93,10 +98,12 @@ def command_check(_):
     data = collect()
     if old := ai_guide.stale():
         raise sources.Problem(f"HUONG-DAN-AI chưa khớp với khai báo: {', '.join(old)}; chạy python tools/ai_guide.py")
+    if theme_page.stale():
+        raise sources.Problem(f"{themes.rel(theme_page.PAGE)} chưa khớp với mã; chạy python tools/theme_page.py")
     own = [x for s in data["styles"].values() for x in s["own"] or []]
     things = [t for p in data["compute"].values() for t in p["objects"]]
     print(f"ĐẠT: {len(data['compute'])} gói, {len(things)} đối tượng, {sum(len(t['examples']) for t in things)} ví dụ, {sum(len(t['scenes']) for t in things)} hình Atlas, {len(data['styles'])} kiểu sách, "
-          f"{sum(len(x['names']) for x in own)} lệnh riêng của {sum(1 for s in data['styles'].values() if s['own'])} kiểu với {sum(len(x['examples']) for x in own)} hình, {len(data['compare']['topics'])} nhu cầu đối chiếu, {len(data['book'])} lệnh Book* với {sum(len(x['examples']) for x in data['book'])} ví dụ, {len(data['demos'])} demo, "
+          f"{sum(len(x['names']) for x in own)} lệnh riêng của {sum(1 for s in data['styles'].values() if s['own'])} kiểu với {sum(len(x['examples']) for x in own)} hình, {len(data['compare']['topics'])} nhu cầu đối chiếu, {len(data['book'])} lệnh Book* với {sum(len(x['examples']) for x in data['book'])} ví dụ, {len(data['themes']['themes'])} theme hình, {len(data['demos'])} demo, "
           f"{len(data['pages'])} bài, {len(data['index']['search'])} mục tìm kiếm")
 
 
@@ -135,7 +142,11 @@ def command_build(args):
                 x["images"] = results.get(x["key"], {"images": {}})["images"]
                 del x["solve"], x["draw"]
         write(out, f"compute-{name}", package)
-    logs = Path(args.logs or work / "logs")
+    logs, looks = Path(args.logs or work / "logs"), {}
+    if not args.draft:   # theme của hình, kèm các tấm ghép cho tệp .md
+        looks = themes.compile_themes(data["themes"], found, compute, work / "theme", images / "theme", logs)
+        themes.sheets(data["themes"], looks, images / "theme", logs.parent / "theme-hinh")
+    write(out, "themes", themes.page_data(data["themes"], looks))
     if not args.draft:
         render.compile_own(data["styles"], data["book"], found, compute, work / "own", images / "own", logs)
     for style, page in data["styles"].items():
@@ -166,6 +177,8 @@ def command_build(args):
     for style, table in data["reference"]["maps"].items():
         write(out, f"map-{style}", table)
     write(out, "index", data["index"])
+    if looks and themes.numbers_text(looks) != themes.numbers_text(theme_page.stored()):   # app đã dựng đủ để xem, chỉ tệp .md là cũ
+        raise sources.Problem(f"màu hay nét của theme đã khác {themes.rel(theme_page.STORE)}; xem hình mới ở ci-report rồi chạy python tools/theme_page.py --take <nhánh>")
     shutil.rmtree(work, ignore_errors=True)
     size = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
     print(f"ĐẠT: dựng {sum(1 for p in out.rglob('*') if p.is_file())} tệp, {size / 1e6:.1f} MB")

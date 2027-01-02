@@ -1,0 +1,251 @@
+# Theme của hình vẽ: nguồn viết tay của trang "Theme của hình" và của docs/design/design-002_draw-themes.md.
+# Theme của kiểu sách không phải khai ở đây: máy tự đọc mọi tệp tctheme-<id>.code.tex, chỉ cần một câu ở [book].
+# Theme ngoài sách thì phải có một [[shared]]; thiếu hay thừa đều là lỗi của guide.py check.
+
+# --- bộ hình mẫu: mọi theme vẽ cùng các hình này, hình đầu dùng để so nhanh ------------------------
+
+[[figure]]
+id    = "do-thi"
+title = "Đồ thị và tiếp tuyến"
+about = "trục, đường cong, tiếp tuyến, tiếp điểm"
+solve = '\CalcSolveCalculus{id=hta, op=tangent, function={x^3 - 2*x}, at=1/2}'
+draw  = '\CalcDrawCalculus{id=hta}'
+
+[[figure]]
+id    = "dien-tich"
+title = "Miền diện tích"
+about = "miền tô dưới đường cong"
+solve = '\CalcSolveCalculus{id=hdt, op=integral, function={x^3 - 2*x}, lower=-2, upper=3}'
+draw  = '\CalcDrawCalculus{id=hdt}'
+
+[[figure]]
+id    = "bien-thien"
+title = "Bảng biến thiên"
+about = "khung, vạch, dấu, mũi tên, cực trị"
+solve = '\CalcSolveFunction{id=hbt, expr={x^3 - 3*x^2 - x + 3}}'
+draw  = '\CalcDrawFunction{id=hbt, view=variation-table}'
+
+[[figure]]
+id    = "hinh-hoc"
+title = "Tam giác và đường tròn ngoại tiếp"
+about = "cạnh, đường tròn, chấm điểm, dấu góc vuông"
+solve = '''\GeoSolveTriangle{id=hhT, points={(-2, 0), (4, 0), (0, 4)}}
+\GeoSolveCircle{id=hhw, triangle=hhT, which=circumcircle}
+\GeoSolvePoint{id=H, coords={(0, 0)}}'''
+draw  = '''\begin{TCFigure}
+  \GeoDrawCircle{id=hhw}
+  \GeoDrawTriangle{points={(-2, 0), (4, 0), (0, 4)}}
+  \GeoDrawLine{points={(0, 4), (0, 0)}}
+  \GeoDrawMark{kind=right-angle, points={(0, 4), (0, 0), (4, 0)}}
+  \GeoDrawPoint{id=H, labels}
+\end{TCFigure}'''
+
+[[figure]]
+id    = "so-do-cay"
+title = "Sơ đồ cây xác suất"
+about = "nút, nhánh, số trên nhánh, nhánh được chọn"
+solve = '\ProbSolveTree{id=hca, branches={X: 0.7, Y: 0.3}, children={X/U: 0.4, X/V: 0.6, Y/U: 0.8, Y/V: 0.2}, event=U}'
+draw  = '\ProbDrawTree{id=hca}'
+
+[[figure]]
+id    = "bieu-do"
+title = "Biểu đồ cột"
+about = "cột, trục của biểu đồ"
+solve = '\ProbSolveDistribution{id=hbd, kind=binomial, n=10, p=3/10}'
+draw  = '\ProbDrawDistribution{id=hbd}'
+
+[[figure]]
+id    = "ven"
+title = "Biểu đồ Ven"
+about = "tập hợp, tập vũ trụ"
+solve = '\SetSolveVenn{id=hve, counts={A:18, B:14, C:12, A&B:6, A&C:5, B&C:4, A&B&C:2}, universe=40}'
+draw  = '\SetDrawVenn{id=hve}'
+
+[[figure]]
+id    = "dinh-canh"
+title = "Đường đi ngắn nhất"
+about = "đỉnh, cạnh, trọng số, cạnh được chọn"
+solve = '\GraphSolvePath{id=hdd, graph={A-B:10, A-C:2, C-D:2, D-B:2, B-E:1}, source=A, target=E}'
+draw  = '\GraphDrawPath{id=hdd}'
+
+# --- token của lõi ---------------------------------------------------------------------------------
+
+[tokens]
+"color.canvas"     = "nền hình"
+"color.ink"        = "chữ, nét đen"
+"color.primary"    = "màu chính: đường cong, cột, tập hợp"
+"color.secondary"  = "màu phụ: nhánh giảm, véctơ, phần được chọn"
+"color.accent"     = "màu thứ ba: tiếp tuyến, dãy số thứ ba"
+"color.highlight"  = "màu tô miền, tô đỉnh"
+"color.muted"      = "nét phụ: tiệm cận, khung"
+"color.axis"       = "trục tọa độ"
+"color.grid"       = "lưới"
+"color.source"     = "nơi lấy màu: theme hay lớp tài liệu"
+"line.thin"        = "nét mảnh: lưới, vạch chia"
+"line.normal"      = "nét thường: trục, cạnh, khung"
+"line.thick"       = "nét đậm: đường cong, véctơ"
+"font.label"       = "chữ trên hình"
+"font.title"       = "tên hình"
+"mark.size"        = "cỡ dấu chấm của dữ liệu"
+"mark.radius"      = "bán kính chấm điểm"
+"layout.label-sep" = "khoảng cách nhãn tới nét"
+"layout.sep"       = "khoảng cách giữa các phần"
+"layout.figure"    = "bề rộng hình"
+
+# --- nhóm vai trò: mỗi vai trò của lõi thuộc đúng một nhóm; tên cuối bằng .* là cả họ ----------------
+
+[[family]]
+title = "Nét chung"
+roles = "line edge"
+[[family]]
+title = "Trục, lưới"
+roles = "axis.* grid.*"
+[[family]]
+title = "Đường cong"
+roles = "curve.* plot.function plot.tangent plot.asymptote plot.identity plot.cobweb"
+[[family]]
+title = "Miền tô"
+roles = "area fill bar region.* plot.region"
+[[family]]
+title = "Chữ, nhãn"
+roles = "text label title legend"
+[[family]]
+title = "Điểm, véctơ"
+roles = "point.* vertex node vector"
+[[family]]
+title = "Nền"
+roles = "background"
+[[family]]
+title = "Hình học"
+roles = "geo.*"
+[[family]]
+title = "Bảng"
+roles = "table.*"
+[[family]]
+title = "Cây"
+roles = "tree.*"
+[[family]]
+title = "Biểu đồ"
+roles = "chart.*"
+[[family]]
+title = "Ven, Karnaugh"
+roles = "venn.* karnaugh.*"
+[[family]]
+title = "Đỉnh, cạnh"
+roles = "graph.*"
+
+# --- theme ngoài sách ------------------------------------------------------------------------------
+
+[[group]]
+id    = "nen-trang"
+title = "Dùng chung, nền trắng"
+about = "Tài liệu in thường, không dùng kiểu sách nào."
+[[group]]
+id    = "giay-mau"
+title = "Dùng chung, giấy màu"
+about = "Sổ tay, phiếu học tập. Hình có nền kem riêng, nên hợp với trang cùng màu nền."
+[[group]]
+id    = "bang-toi"
+title = "Dùng chung, nền tối"
+about = "Trình chiếu. Không dùng để in: hình là một ô tối trên giấy trắng."
+[[group]]
+id    = "muon-mau"
+title = "Dùng chung, không có màu riêng"
+about = "Lấy màu từ nơi khác hoặc đổi màu của theme đang dùng."
+[[group]]
+id    = "kiem-thu"
+title = "Chỉ để kiểm thử"
+about = "Dùng trong bộ chấm hình Atlas và ảnh chuẩn. Người viết tài liệu không gọi được vì gói tải về không kèm."
+[[group]]
+id    = "khuon"
+title = "Khuôn cho gói mới"
+about = "Không phải theme chạy được; công cụ tạo gói chép thành theme của sách mới."
+
+[[shared]]
+id    = "default"
+group = "nen-trang"
+path  = "TeX-Compute Library/core/src/tctheme-default.dtx"
+about = "Theme gốc: khai đủ mọi token và vai trò. Theme nào không khai một mục thì lấy mục đó ở đây."
+[[shared]]
+id    = "sgk-vietnam"
+group = "nen-trang"
+path  = "TeX-Compute Library/core/src/tctheme-sgk-vietnam.dtx"
+about = "Kiểu sách giáo khoa: xanh và đỏ tươi hơn theme gốc, đường cong đậm hơn một chút."
+[[shared]]
+id    = "cornell-pastel"
+group = "giay-mau"
+path  = "TeX-Compute Library/core/src/tctheme-cornell-pastel.dtx"
+about = "Màu dịu trên giấy kem. Khác với theme của sổ Cornell số 07: hai theme không dùng chung màu nào."
+[[shared]]
+id    = "handwriting-sketch"
+group = "giay-mau"
+path  = "TeX-Compute Library/core/src/tctheme-handwriting-sketch.dtx"
+about = "Bút mực trên giấy kem: nét dày, đầu nét tròn."
+[[shared]]
+id    = "chalkboard-edu"
+group = "bang-toi"
+path  = "TeX-Compute Library/core/src/tctheme-chalkboard-edu.dtx"
+about = "Phấn sáng trên bảng xanh đậm."
+[[shared]]
+id      = "class-sync"
+group   = "muon-mau"
+path    = "TeX-Compute Library/core/src/tctheme-class-sync.dtx"
+about   = "Không có bảng màu: dùng các màu tcPrimary, tcSecondary... do tài liệu đặt; màu nào chưa đặt thì lấy của theme gốc. Hình minh họa đặt ba màu tím, cam, lục."
+prelude = '\definecolor{tcPrimary}{HTML}{6D28D9}\definecolor{tcSecondary}{HTML}{D97706}\definecolor{tcAccent}{HTML}{047857}'
+[[shared]]
+id    = "bw"
+group = "muon-mau"
+mode  = true
+path  = "TeX-Compute Library/core/src/tccore-theme.dtx"
+about = "Là chế độ mode=bw, không phải theme: đổi mọi màu của theme đang chọn sang xám và thêm nét đứt ở chỗ dễ lẫn. Hình minh họa đổi từ theme gốc."
+[[shared]]
+id    = "audit-academic"
+group = "kiem-thu"
+path  = "docs/compute-audit/audit-themes.tex"
+about = "Nền trắng, kiểu bài báo."
+[[shared]]
+id    = "audit-blueprint"
+group = "kiem-thu"
+path  = "docs/compute-audit/audit-themes.tex"
+about = "Nền xanh rất nhạt, kiểu bản vẽ kỹ thuật."
+[[shared]]
+id    = "audit-chalkboard"
+group = "kiem-thu"
+path  = "docs/compute-audit/audit-themes.tex"
+about = "Nền tối, để bắt lỗi chữ đen trên nền tối."
+[[shared]]
+id    = "audit-child"
+group = "kiem-thu"
+still = true
+path  = "docs/compute-audit/00-core-and-themes.tex"
+about = "Theme con của audit-academic, chỉ để thử thừa kế."
+[[shared]]
+id    = "probe"
+group = "kiem-thu"
+still = true
+path  = "TeX-Compute Library/tools/templates/tctheme-probe.code.tex"
+about = "Màu chói, nét rất dày: lộ ra chỗ nào trong mã vẽ không đi qua theme."
+[[shared]]
+id    = "@id@"
+group = "khuon"
+still = true
+path  = "TeX-Style Library/Book/_template-book-project/src/def/tctheme-@id@.code.tex"
+about = "Khuôn mà tools/new_style.py dùng: chỉ nối màu chính, màu tô và bề rộng hình."
+
+# --- một câu cho theme của mỗi kiểu sách -----------------------------------------------------------
+
+[book]
+university-01-stewart     = "Đường cong đỏ sậm, đường phụ xanh dương. Bảng biến thiên có nét riêng: tiêu đề nền xám, cực trị viền xanh, mũi tên đỏ."
+school-02-pearson-pure    = "Xanh ngọc đậm, cam và tím của sách Pearson; độ dày nét lấy từ số đo đường kẻ của sách."
+solution-03-thpt          = "Khai nhiều nét riêng nhất: nhánh tăng và nhánh giảm khác màu, bảng biến thiên bo góc, cực trị khoanh tròn."
+exam-04-thpt              = "Xanh mực và vàng đồng; hai màu đầu cùng họ xanh nên hình nhã, ít tương phản."
+exam-05-olympiad          = "Sách chỉ có hai màu, nên màu thứ ba pha từ hai màu ấy."
+topic-06-olympiad         = "Bộ nét hình học riêng: đường tròn đỏ mảnh, dấu góc mảnh, chấm điểm nhỏ viền trắng, chữ trên hình màu đen."
+notebook-07-cornell       = "Đường cong chàm trên nét than, nét đậm chỉ hơn nét thường một chút. Bảng biến thiên kẻ mảnh, dấu màu chàm."
+university-08-physics     = "Theo bộ véctơ của sách Vật lý: độ dày nét và đầu mũi tên lấy từ số đo véctơ."
+university-09-calculus    = "Đường cong xanh da trời sáng, chữ không chân nhỏ, hình rộng 7 cm."
+school-10-alevel-pure     = "Xanh ngọc nhạt, góc nhọn không bo; mọi nét dày bằng nhau, hình rộng 9 cm."
+school-11-ib-physics      = "Giống đồ thị trên giấy kẻ của sách: đường số liệu đỏ, đường khớp xanh."
+school-12-igcse-math      = "Màu chính là màu của chương đang mở; lưới và chấm điểm theo đồ thị của sách."
+school-13-secondary-math  = "Màu chính là màu nhấn của chương đang mở, các màu khác giữ nguyên."
+school-14-igcse-topics    = "Màu chính là màu của chủ đề đang mở, đổi qua chín màu."

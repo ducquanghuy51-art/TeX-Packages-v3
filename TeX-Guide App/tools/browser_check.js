@@ -9,13 +9,15 @@ const box = { data: {}, put(name, value) { this.data[name] = value; } };
 for (const file of fs.readdirSync(path.join(root, "data"))) vm.runInNewContext(fs.readFileSync(path.join(root, "data", file), "utf8"), { GUIDE: box });
 const index = box.data.index;
 const routes = new Set(["/", "/tinh-toan", "/kieu-sach", "/demo", "/dev", "/kieu-sach/lenh-chung", "/kieu-sach/lenh-rieng", ...index.search.map((r) => r[3])]);
+for (const tab of ["", "/dung-chung", "/dong-bo", "/sua-theme"]) routes.add(`/tinh-toan/theme-hinh${tab}`);
+for (const t of box.data.themes.themes) for (const x of t.looks.slice(1)) routes.add(`/tinh-toan/theme-hinh/${t.id}/${x.id}`);
 for (const s of index.styles) {
   for (const tab of ["bang-mau", "hai-ban", "tuy-chon", "cach-dung", "lenh-rieng"]) routes.add(`/kieu-sach/${s.id}/${tab}`);
   for (const d of index.demos.filter((x) => !x.plain)) for (const v of ["student", "teacher", ...s.themes.slice(1)]) routes.add(`/demo/${d.id}/${s.id}/${v}`);
 }
 for (const d of index.demos.filter((x) => x.plain)) for (const v of d.modes) routes.add(`/demo/${d.id}/none/${v}`);
 for (const s of index.styles) routes.add(`/dev/hop-dong/${s.id}`).add(`/dev/ma-nguon/${s.id}`);
-const PICK = { "/dev/ham/tccore-rat": "ham", "/dev/khoa": "khoa", "/dev/hop-dong/notebook-07-cornell": "hop-dong", "/dev/kien-truc": "kien-truc", "/demo/phieu-xac-suat/none/teacher": "demo-tinh-toan", "/": "tong-quan", "/tinh-toan/fastprob/Tree": "trang-lenh", "/tinh-toan/fastfunc/Function": "ham-so", "/kieu-sach": "tu-sach", "/kieu-sach/lenh-chung/example": "lenh-chung", "/kieu-sach/lenh-rieng": "so-lenh-rieng", "/kieu-sach/lenh-rieng/tieu-su": "so-mot-nhu-cau", "/kieu-sach/topic-06-olympiad/tuy-chon": "tuy-chon", "/dev": "nha-phat-trien", "/tinh-toan/bat-dau": "bat-dau",
+const PICK = { "/dev/ham/tccore-rat": "ham", "/dev/khoa": "khoa", "/dev/hop-dong/notebook-07-cornell": "hop-dong", "/dev/kien-truc": "kien-truc", "/demo/phieu-xac-suat/none/teacher": "demo-tinh-toan", "/": "tong-quan", "/tinh-toan/fastprob/Tree": "trang-lenh", "/tinh-toan/fastfunc/Function": "ham-so", "/kieu-sach": "tu-sach", "/kieu-sach/lenh-chung/example": "lenh-chung", "/kieu-sach/lenh-rieng": "so-lenh-rieng", "/kieu-sach/lenh-rieng/tieu-su": "so-mot-nhu-cau", "/kieu-sach/topic-06-olympiad/tuy-chon": "tuy-chon", "/dev": "nha-phat-trien", "/tinh-toan/theme-hinh": "theme-sach", "/tinh-toan/theme-hinh/dung-chung": "theme-chung", "/tinh-toan/theme-hinh/dong-bo": "theme-dong-bo", "/tinh-toan/theme-hinh/sua-theme": "theme-sua", "/tinh-toan/theme-hinh/solution-03-thpt": "theme-mot-sach", "/tinh-toan/theme-hinh/school-14-igcse-topics/chuong-3": "theme-chuong", "/tinh-toan/bat-dau": "bat-dau",
   "/kieu-sach/university-01-stewart/bang-mau": "bang-mau", "/demo/ham-so/exam-04-thpt/teacher": "demo", "/kieu-sach/notebook-07-cornell/lenh-rieng": "lenh-rieng", "/kieu-sach/university-01-stewart/lenh-rieng": "stewart-lenh-rieng", "/kieu-sach/university-01-stewart/lenh-rieng/sttwocolsol": "stewart-mot-lenh" };
 
 (async () => {
@@ -65,6 +67,16 @@ const PICK = { "/dev/ham/tccore-rat": "ham", "/dev/khoa": "khoa", "/dev/hop-dong
     if (shots) await page.screenshot({ path: path.join(shots, `${label}-so-ten-lenh.png`) });
     await page.click('[data-kind="Đại học"]:is(button)');
     if ((await visible("thead th")) !== 2 + index.styles.filter((s) => s.group === "Đại học").length) problems.push(`${label}: lọc kiểu sách của bảng đối chiếu không chạy`);
+    if (!draft) {
+      now = "theme của hình";
+      await page.evaluate(() => { location.hash = "/tinh-toan/theme-hinh"; });
+      await page.waitForSelector("[data-figure]");
+      const cards = () => page.locator(".themes figure").evaluateAll((all) => all.filter((x) => x.offsetParent).length), all = await cards();
+      await page.selectOption("[data-figure]", "ven");
+      if (!/-ven\.webp$/.test(await page.locator(".themes img").first().getAttribute("src"))) problems.push(`${label}: đổi hình mẫu của theme không chạy`);
+      await page.locator("[data-hues] button").nth(1).click();
+      if (!((await cards()) > 0 && (await cards()) < all)) problems.push(`${label}: lọc theme theo màu không chạy`);
+    }
     now = "tìm kiếm";
     await page.click("#open-search");
     await page.fill("#query", "so do cay");

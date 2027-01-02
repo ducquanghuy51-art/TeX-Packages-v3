@@ -34,10 +34,14 @@ function side(area, here) {
   const posts = group("Đọc trước", index.pages.filter((p) => p.area === area).map((p) => item(`/${area}/${p.id}`, p.title, here)));
   let body = posts;
   if (area === "tinh-toan") {
-    const now = index.compute.find((p) => p.name === here.split("/")[2]);
+    const now = index.compute.find((p) => p.name === here.split("/")[2]), figures = here.startsWith("/tinh-toan/theme-hinh");
+    if (figures) {
+      body += group("Theme của hình", [["", "Theo kiểu sách"], ["/dung-chung", "Theme ngoài sách"], ["/dong-bo", "Bảng đồng bộ"], ["/sua-theme", "Sửa và thêm theme"]].map(([to, label]) => item(`/tinh-toan/theme-hinh${to}`, label, here)));
+      body += group("Từng theme", index.figureThemes.map((t) => item(`/tinh-toan/theme-hinh/${t.id}`, themeTitle(t), here)));
+    }
     if (now) body += group(now.short, now.objects.map((o, i) => item(`/tinh-toan/${now.name}/${o.name}`, o.meaning, here === `/tinh-toan/${now.name}` && !i ? `/tinh-toan/${now.name}/${o.name}` : here)));
-    body += group(now ? "Gói khác" : "Các gói", index.compute.filter((p) => p.ready && p !== now).map((p) => item(`/tinh-toan/${p.name}/${p.objects[0].name}`, p.short, here)));
-    body += group("Tất cả", [item("/tinh-toan", "Danh sách các gói", here)]);
+    else body += group(now ? "Gói khác" : "Các gói", index.compute.filter((p) => p.ready && p !== now).map((p) => item(`/tinh-toan/${p.name}/${p.objects[0].name}`, p.short, here)));
+    body += group("Tất cả", [item("/tinh-toan", "Danh sách các gói", here), ...(figures ? [] : [item("/tinh-toan/theme-hinh", "Theme của hình", here)])]);
   }
   if (area === "kieu-sach") {
     const inside = here.startsWith("/kieu-sach/lenh-chung"), own = here.startsWith("/kieu-sach/lenh-rieng"), { topics } = index.own;
@@ -97,7 +101,7 @@ ${Object.entries(status.compute).map(([name, x]) => `<tr><td>${esc(name)}</td>${
 
 /* --- tính toán --- */
 function computeList() {
-  return `<h1>Mười gói tính toán</h1><p class="lead">Mỗi gói lo một mảng toán và dùng cùng một cách viết lệnh.</p><ul class="packs">
+  return `<h1>Mười gói tính toán</h1><p class="lead">Mỗi gói lo một mảng toán và dùng cùng một cách viết lệnh. Màu và nét của hình nằm ở <a href="#/tinh-toan/theme-hinh">theme của hình</a>.</p><ul class="packs">
 ${GUIDE.data.index.compute.map((p) => `<li><div><h2>${esc(p.meaning)}</h2><p><code>${p.name}</code>, lệnh bắt đầu bằng <code>\\${p.prefix}</code></p></div>
 <div>${p.objects.map((o) => `<p class="objs">${p.ready ? `<a href="${href("tinh-toan", p.name, o.name)}">${esc(o.meaning)}</a>` : esc(o.meaning)}</p>`).join("")}${p.ready ? "" : "<p>Trang hướng dẫn đang được viết.</p>"}</div></li>`).join("")}</ul>`;
 }
@@ -141,6 +145,71 @@ ${thing.fields.map((f) => `<tr><td class="key"><code>${f.name}</code></td><td>${
 <p class="opt">Mã nguồn: ${thing.sources.map((s) => `<a class="src" href="${s.url}">${esc(s.label)}</a>`).join(", ")}</p>`;
 }
 
+/* --- theme của hình --- */
+const themeTitle = (t) => t.kind === "book" ? `${two(t.number)} ${t.short}` : t.id === "@id@" ? "khuôn gói mới" : t.id;
+const themeLink = (t) => `<a href="${href("tinh-toan", "theme-hinh", t.id)}">${t.kind === "book" ? esc(themeTitle(t)) : `<code>${esc(t.id)}</code>`}</a>`;
+const swatches = (data, m) => `<span class="swatches">${data.colors.map((c) => `<i style="background:#${m[c]}" title="${data.names[c]}: #${m[c]}"></i>`).join("")}</span>`;
+const themeImage = (row, label, lazy = true) => row ? `<img src="img/theme/${row[0]}" width="${Math.round(row[1] * 0.56)}" height="${Math.round(row[2] * 0.56)}" alt="${esc(label)}"${lazy ? ' loading="lazy"' : ""}>` : '<p class="none">Chưa có kết quả: bản này dựng không qua TeX.</p>';
+const figurePick = (data) => `<div class="picks"><label><span>Hình mẫu</span><select data-figure>${data.figures.map((f) => `<option value="${f.id}">${esc(f.title)}</option>`).join("")}</select></label></div>`;
+function themeCard(data, t, look) {
+  const label = t.kind === "book" ? look?.name || "bản mặc định" : t.id, images = look?.images || {};
+  return `<figure data-hue="${look?.hue || ""}"><a href="${href("tinh-toan", "theme-hinh", t.id)}" aria-hidden="true" tabindex="-1"><div class="out" data-images="${esc(JSON.stringify(images))}" data-label="${esc(`${themeTitle(t)}, ${label}`)}"${look ? ` style="background:#${look.measure.canvas}"` : ""}>${themeImage(images[data.figures[0].id], `${themeTitle(t)}, ${label}`)}</div></a><figcaption><b>${esc(label)}</b>${look ? swatches(data, look.measure) : ""}</figcaption></figure>`;
+}
+function themesOfBooks(data) {
+  const books = data.themes.filter((t) => t.kind === "book"), looks = books.flatMap((t) => t.looks), hues = [...new Set(looks.map((x) => x.hue))];
+  return `<h1>Theme của hình</h1><p class="lead">Gói tính toán chỉ nói vẽ trục, vẽ đường cong. Theme quyết định trục và đường cong màu gì, dày bao nhiêu. Mỗi kiểu sách có một theme riêng, tự chọn theo khóa <code>style</code>.</p>
+${figurePick(data)}${looks.length ? `<div class="picks" data-hues><span>Màu chính</span>${["", ...hues].map((h, i) => `<button type="button" data-hue="${h}" aria-pressed="${!i}">${h ? `${first(h)} (${looks.filter((x) => x.hue === h).length})` : `Tất cả (${looks.length})`}</button>`).join("")}</div>` : ""}
+${books.map((t) => `<section class="theme-row"><h2>${themeLink(t)}</h2><p>${esc(t.about)} <span class="opt">Đổi màu: ${data.sources[t.source]}.</span></p><div class="scenes themes">${(t.looks.length ? t.looks : [null]).map((x) => themeCard(data, t, x)).join("")}</div></section>`).join("")}`;
+}
+function themesShared(data) {
+  return `<h1>Theme ngoài sách</h1><p class="lead">Dùng khi viết tài liệu thường, hoặc muốn một hình khác với kiểu sách. Chọn bằng <code>\\TCTheme{name=...}</code>.</p>${figurePick(data)}
+${data.groups.map((g) => { const list = data.themes.filter((t) => t.group === g.id); return `<section class="theme-row"><h2>${esc(g.title)}</h2><p>${esc(g.about)}</p>${list.some((t) => !t.still) ? `<div class="scenes themes">${list.filter((t) => !t.still).map((t) => themeCard(data, t, t.looks[0])).join("")}</div>` : ""}<ul>${list.map((t) => `<li>${themeLink(t)}: ${esc(t.about)}</li>`).join("")}</ul></section>`; }).join("")}`;
+}
+function themesSync(data) {
+  const books = data.themes.filter((t) => t.kind === "book"), rows = [...books, ...data.themes.filter((t) => t.kind === "shared" && Object.keys(t.tokens).length > 1 && !["kiem-thu", "khuon"].includes(t.group))];
+  const name = (id) => themeLink(books.find((t) => t.id === id)), by = (key, label) => [...new Set(books.map((t) => t[key]))].map((v) => `<tr><td>${first(label(v))}</td><td>${books.filter((t) => t[key] === v).map(themeLink).join(", ")}</td></tr>`).join("");
+  return `<h1>Bảng đồng bộ</h1><p class="lead">Theme nào tự khai phần nào, và chỗ nào các sách còn lệch nhau.</p>
+<h2>Theme khai những gì</h2><p>Mỗi ô là số vai trò theme tự khai trong nhóm. Ô trống là dùng nét của theme gốc <code>default</code>.</p>
+<div class="matrix" tabindex="0" role="region" aria-label="Bảng đồng bộ theme"><table><thead><tr><th scope="col">Theme</th><th scope="col"><a><span>Màu</span></a></th>${data.families.map((f) => `<th scope="col"><a title="${f.roles} vai trò; gói dùng: ${f.users.join(", ") || "lõi"}"><span>${esc(f.title)}</span></a></th>`).join("")}</tr></thead>
+<tbody>${rows.map((t) => `<tr data-spread><th scope="row">${themeLink(t)}</th><td>${data.colors.filter((c) => t.tokens[`color.${c}`]).length}/${data.colors.length}</td>${t.families.map((n) => `<td>${n ? `<span class="count">${n}</span>` : ""}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+<h2>Xếp theo cách đổi màu</h2><div class="scroll"><table><tr><th>Cách đổi</th><th>Kiểu sách</th></tr>${by("source", (v) => data.sources[v])}</table></div>
+<h2>Xếp theo mức can thiệp vào nét</h2><div class="scroll"><table><tr><th>Mức</th><th>Kiểu sách</th></tr>${by("depth", (v) => v)}</table></div>
+<h2>Chỗ chưa đồng bộ</h2><p>Máy soát từ số đo của hình. Chưa sửa gì: đổi màu hay nét là đổi hình thức, phải duyệt ảnh trước.</p>
+${data.gaps.map((g) => `<h3>${esc(g.title)} (${g.rows.length})</h3><p>${esc(g.why)}</p><p>${g.rows.map(([id, more]) => name(id) + (more ? `: ${esc(more)}` : "")).join("; ")}</p>`).join("")}
+<h2>Nét và chữ</h2><div class="scroll"><table class="tally"><tr><th>Theme</th><th>Mảnh</th><th>Thường</th><th>Đậm</th><th>Chấm điểm</th><th>Bề rộng</th><th>Chữ</th><th>Đầu trục</th></tr>${rows.filter((t) => t.looks.length).map((t) => { const m = t.looks[0].measure; return `<tr><td>${themeLink(t)}</td>${["line.thin", "line.normal", "line.thick", "mark.radius"].map((k) => `<td>${m[k]} pt</td>`).join("")}<td>${(m["layout.figure"] / 28.4528).toFixed(1)} cm</td><td>${m.size} pt, ${esc(m.font)}</td><td>${esc(t.arrow)}</td></tr>`; }).join("")}</table></div>`;
+}
+function themesEdit(data) {
+  const code = (text) => `<pre>${tex(text)}</pre>`;
+  return `<h1>Sửa và thêm theme</h1><div class="body"><p class="lead">Theme chỉ khai phần khác với theme gốc.</p>
+<h2>Sửa theme của một sách</h2><p>Sửa tệp <code>tctheme-&lt;style&gt;.code.tex</code> trong <code>src/def/</code> của gói. Màu trỏ tới tên màu của sách, không chép mã màu; nhờ vậy đổi <code>theme</code> hay sang chương thì hình tự đổi.</p>
+${code("\\TCDefineTheme{\n  name = university-01-stewart, parent = default,\n  tokens = { color.primary = {named}{stCrimson}, line.thick = 1.2pt },\n  roles  = { table.arrow = {draw=stCrimson, line width=1pt} }\n}")}
+<h2>Đổi riêng trong một tài liệu</h2>${code("\\TCTheme{name=sgk-vietnam}              % chọn theme khác\n\\TCTheme{mode=bw}                       % in đen trắng\n\\TCStyle{role=curve, style={dashed}}    % đổi một vai trò")}
+<h2>Thêm theme dùng chung</h2><ol><li>Tạo <code>tctheme-&lt;tên&gt;.dtx</code> trong <code>TeX-Compute Library/core/src/</code>.</li><li>Ghi tên vào <code>themes</code> của <code>core/package.toml</code> và vào <code>tccore.dtx</code>.</li><li>Thêm một mục <code>[[shared]]</code> trong <code>TeX-Guide App/content/themes.toml</code>; quên thì CI báo lỗi.</li></ol>
+<h2>Sau khi sửa</h2><ol><li>Chạy <code>python "TeX-Guide App/tools/theme_page.py"</code> rồi đẩy nhánh.</li><li>CI dựng lại hình; số đo đổi thì CI báo.</li><li>Chạy lại lệnh trên với <code>--take &lt;nhánh&gt;</code> để chép hình mới, xem ảnh rồi đẩy lần nữa.</li></ol>
+<p>Cách ghép token và vai trò: <a href="#/dev/mau-va-theme">Màu, vai trò và theme</a>.</p></div>
+<h2>Các token</h2><div class="scroll"><table><tr><th>Token</th><th>Dùng cho</th></tr>${Object.entries(data.tokens).map(([k, v]) => `<tr><td class="key"><code>${k}</code></td><td>${first(v)}</td></tr>`).join("")}</table></div>
+<h2>Các nhóm vai trò</h2><div class="scroll"><table><tr><th>Nhóm</th><th>Số vai trò</th><th>Gói dùng</th></tr>${data.families.map((f) => `<tr><td>${esc(f.title)}</td><td>${f.roles}</td><td>${f.users.map((u) => `<code>${u}</code>`).join(", ") || "lớp vẽ của lõi"}</td></tr>`).join("")}</table></div>`;
+}
+function themePage(data, t, variant) {
+  const now = t.looks.find((x) => x.id === variant) || t.looks[0], book = t.kind === "book", at = (v) => `/tinh-toan/theme-hinh/${t.id}/${v}`;
+  const chapter = now?.id.startsWith("chuong-"), option = now && t.variants.indexOf(now.id) > 0 ? `,theme=${now.id}` : "";
+  const use = book ? `\\documentclass[style=${t.id}${option}]{tsbook}\n\\usepackage[draw]{fastfunc}   % hình tự theo theme này` : t.mode ? "\\TCTheme{mode=bw}" : `\\TCTheme{name=${t.id}}`;
+  const own = Object.entries(t.roles), named = (v) => /^\{named\}\{(.+)\}$/.exec(v || "")?.[1];
+  return `<h1>${book ? esc(themeTitle(t)) : `<code>${esc(t.id)}</code>`}</h1><p class="lead">${esc(t.about)}</p>
+${["kiem-thu", "khuon"].includes(t.group) ? "" : `<div class="cap use"><span>Cách chọn</span><button type="button" data-copy>Sao chép</button></div><pre>${tex(use)}</pre>`}
+${t.looks.length > 1 ? `<div class="picks"><span>Bản màu</span>${t.looks.map((x) => `<button type="button" data-go="${at(x.id)}" aria-pressed="${x === now}">${esc(x.name)}</button>`).join("")}</div>` : ""}
+${now ? `<h2>Hình mẫu${t.looks.length > 1 ? `: ${esc(now.name)}` : ""}</h2>${chapter ? "<p>Chỉ đồ thị được dựng ở từng chương; các hình khác đổi màu chính theo cùng cách.</p>" : ""}<div class="scenes themes big">${data.figures.filter((f) => now.images[f.id]).map((f) => `<figure><div class="out" style="background:#${now.measure.canvas}">${themeImage(now.images[f.id], f.title)}</div><figcaption><b>${esc(f.title)}</b><small>${esc(f.about)}</small></figcaption></figure>`).join("")}</div>` : t.still ? "" : '<p class="none">Chưa có kết quả: bản này dựng không qua TeX.</p>'}
+${now ? `<h2>Màu</h2><div class="scroll"><table><tr><th>Token</th><th>Dùng cho</th><th>${book ? "Tên màu trong gói" : "Khai là"}</th>${t.looks.map((x) => `<th>${esc(x.name)}</th>`).join("")}</tr>${data.colors.map((c) => { const raw = t.tokens[`color.${c}`]; return `<tr><td class="key"><code>color.${c}</code></td><td>${first(data.tokens[`color.${c}`])}</td><td>${raw ? `<code>${esc(named(raw) || raw)}</code>` : '<span class="opt">của theme gốc</span>'}</td>${t.looks.map((x) => `<td class="hex"><i style="background:#${x.measure[c]}"></i><code>${x.measure[c]}</code></td>`).join("")}</tr>`; }).join("")}</table></div>
+<h2>Nét, chữ, kích thước</h2><p>Nét mảnh ${now.measure["line.thin"]} pt, nét thường ${now.measure["line.normal"]} pt, nét đậm ${now.measure["line.thick"]} pt. Chấm điểm bán kính ${now.measure["mark.radius"]} pt. Chữ trên hình ${now.measure.size} pt, phông <code>${esc(now.measure.font)}</code>. Hình rộng nhất ${(now.measure["layout.figure"] / 28.4528).toFixed(1)} cm.</p>` : ""}
+<h2>Vai trò tự khai</h2>${own.length ? `<p>${own.length} vai trò; phần còn lại dùng nét của theme ${esc(t.parent || "gốc")}.</p><div class="scroll"><table>${own.map(([k, v]) => `<tr><td class="key"><code>${esc(k)}</code></td><td><code>${esc(v)}</code></td></tr>`).join("")}</table></div>` : "<p>Không khai vai trò nào: chỉ đổi token.</p>"}
+<p class="opt">Mã nguồn: <a class="src" href="${t.url}">${esc(t.path.split("/").pop())}</a>${book ? `. Xem cả cuốn: <a href="${href("kieu-sach", t.id)}">trang của kiểu sách</a>` : ""}</p>`;
+}
+async function themePages(id = "", variant = "") {
+  const data = await load("themes"), t = data.themes.find((x) => x.id === id);
+  const pages = { "": themesOfBooks, "dung-chung": themesShared, "dong-bo": themesSync, "sua-theme": themesEdit };
+  return pages[id] ? pages[id](data) : t ? themePage(data, t, variant) : missing();
+}
+
 /* --- kiểu sách --- */
 function styleList() {
   const { styles, commands } = GUIDE.data.index, kinds = [...new Set(styles.map((s) => s.group))];
@@ -172,7 +241,7 @@ async function stylePage(id, tab = "trang-mau", name = "") {
   const folder = `demo-${demo.id}/${id}`, none = '<p class="none">Chưa có kết quả: bản này dựng không qua TeX.</p>';
   const views = {
     "trang-mau": () => `<p>Bản mẫu dùng đủ các thành phần của kiểu này. Bấm vào trang để phóng to.</p><div class="pages">${s.showcase.map((f, i) => shot(id, f, `Trang ${i + 1}`)).join("")}</div>`,
-    "bang-mau": () => !pages.student ? none : `<p>Cùng một chương, chỉ đổi khóa <code>theme</code>. Đồ thị do gói tính toán vẽ và đổi màu theo.</p>${range(pages.student.length).slice(0, 2).map((i) => `<h3>Trang ${i + 1}</h3><div class="pages">${[["student", `${s.themes[0]} (mặc định)`], ...extra.map((t) => [t, t])].map(([v, label]) => pages[v]?.[i] ? shot(folder, pages[v][i], label) : "").join("")}</div>`).join("")}`,
+    "bang-mau": () => !pages.student ? none : `<p>Cùng một chương, chỉ đổi khóa <code>theme</code>. Đồ thị do gói tính toán vẽ và đổi màu theo; xem <a href="${href("tinh-toan", "theme-hinh", id)}">theme hình của kiểu này</a>.</p>${range(pages.student.length).slice(0, 2).map((i) => `<h3>Trang ${i + 1}</h3><div class="pages">${[["student", `${s.themes[0]} (mặc định)`], ...extra.map((t) => [t, t])].map(([v, label]) => pages[v]?.[i] ? shot(folder, pages[v][i], label) : "").join("")}</div>`).join("")}`,
     "hai-ban": () => !pages.student ? none : `<p>Một tệp nguồn, đổi khóa <code>mode</code>.</p>${range(Math.max(pages.student.length, pages.teacher.length)).map((i) => `<div class="pages two">${["student", "teacher"].map((v) => pages[v][i] ? shot(folder, pages[v][i], `${v === "student" ? "Học sinh" : "Giáo viên"}, trang ${i + 1}`) : "<figure></figure>").join("")}</div>`).join("")}`,
     "tuy-chon": () => `<p>Viết trong <code>\\documentclass[style=${id},...]{tsbook}</code>. Giá trị đầu là mặc định.</p><div class="scroll"><table><tr><th>Tùy chọn</th><th>Ý nghĩa</th><th>Kiểu này nhận</th></tr>${s.options.map((o) => `<tr><td class="key"><code>${o.key}</code></td><td>${first(o.about)}</td><td class="opt">${o.values.map((v) => `<code>${esc(v)}</code>`).join(", ")}</td></tr>`).join("")}</table></div>`,
     "cach-dung": () => `<div class="body">${s.usage}</div>`,
@@ -316,6 +385,7 @@ const missing = () => '<h1>Không có trang này</h1><p>Địa chỉ có thể �
 async function view(area, rest) {
   const index = GUIDE.data.index, post = index.pages.some((p) => p.area === area && p.id === rest[0]);
   if (post) return article(rest[0]);
+  if (area === "tinh-toan" && rest[0] === "theme-hinh") return themePages(rest[1], rest[2]);
   if (area === "tinh-toan") return !rest.length ? computeList() : index.compute.some((p) => p.ready && p.name === rest[0]) ? computeObject(rest[0], rest[1] || index.compute.find((p) => p.name === rest[0]).objects[0].name) : missing();
   if (area === "kieu-sach") return !rest.length ? styleList() : rest[0] === "lenh-chung" ? (rest[1] ? commandPage(rest[1]) : commandList()) : rest[0] === "lenh-rieng" ? (rest[1] ? topicPage(rest[1]) : comparePage()) : index.styles.some((s) => s.id === rest[0]) ? stylePage(...rest) : missing();
   if (area === "demo") return !rest.length ? demoList() : index.demos.some((d) => d.id === rest[0]) ? demoPage(...rest) : missing();
@@ -345,7 +415,7 @@ async function route() {
   if (list && now.offsetTop > list.clientHeight - 80) list.scrollTop = now.offsetTop - list.clientHeight / 2;
   document.title = area ? `${$("h1", app).textContent} · TeX Guide` : "TeX Guide";
   $("#open-menu").setAttribute("aria-expanded", "false");
-  const same = (p) => p.split("/").slice(0, /\/[^/]+-\d[^/]*\/lenh-rieng\//.test(p) ? 5 : /\/(lenh-chung|lenh-rieng|ham)\//.test(p) ? 4 : 3).join("/");
+  const same = (p) => p.split("/").slice(0, /\/[^/]+-\d[^/]*\/lenh-rieng\//.test(p) ? 5 : /\/(lenh-chung|lenh-rieng|ham|theme-hinh)\//.test(p) ? 4 : 3).join("/");
   if (same(path) !== same(last)) { scrollTo(0, 0); if (last) $("#main").focus({ preventScroll: true }); }
   last = path;
 }
@@ -374,6 +444,10 @@ document.addEventListener("click", async (event) => {
   } else if ((node = at("[data-filter] button"))) {
     for (const b of node.parentNode.querySelectorAll("button")) b.setAttribute("aria-pressed", b === node);
     for (const f of document.querySelectorAll(".covers figure")) f.hidden = Boolean(node.dataset.kind) && f.dataset.kind !== node.dataset.kind;
+  } else if ((node = at("[data-hues] button"))) {
+    for (const b of node.parentNode.querySelectorAll("button")) b.setAttribute("aria-pressed", b === node);
+    for (const f of document.querySelectorAll(".themes figure")) f.hidden = Boolean(node.dataset.hue) && f.dataset.hue !== node.dataset.hue;
+    for (const row of document.querySelectorAll(".theme-row")) row.hidden = !$("figure:not([hidden])", row);
   } else if ((node = at("[data-matrix] button"))) {
     for (const b of node.parentNode.querySelectorAll("button")) b.setAttribute("aria-pressed", b === node);
     const picked = (name) => $(`[data-matrix] button[data-${name}][aria-pressed=true]`).dataset[name], kind = picked("kind"), spread = picked("spread"), box = $(".matrix");
@@ -390,6 +464,7 @@ document.addEventListener("click", async (event) => {
 });
 document.addEventListener("change", async ({ target }) => {
   if (target.matches("[data-goto]")) location.hash = target.value;
+  if (target.matches("[data-figure]")) for (const box of document.querySelectorAll("[data-images]")) box.innerHTML = themeImage(JSON.parse(box.dataset.images)[target.value], box.dataset.label);
   if (target.matches("[data-style]")) {
     const all = (await load("book")).flatMap((c) => c.examples), style = GUIDE.data.index.styles.find((s) => s.id === target.value);
     document.querySelectorAll("[data-book]").forEach((box) => {   // đổi một chỗ thì mọi ví dụ trên trang đổi theo

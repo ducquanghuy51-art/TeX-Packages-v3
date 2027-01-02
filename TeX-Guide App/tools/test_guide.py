@@ -11,6 +11,8 @@ import ai_guide  # noqa: E402
 import reference  # noqa: E402
 import render  # noqa: E402
 import sources  # noqa: E402
+import theme_page  # noqa: E402
+import themes  # noqa: E402
 
 
 class Compare(unittest.TestCase):
@@ -299,6 +301,58 @@ class ShortGuides(unittest.TestCase):
 
     def test_files_in_the_repository_are_current(self):
         self.assertEqual(ai_guide.stale(), [])
+
+
+class FigureThemes(unittest.TestCase):
+    def setUp(self):
+        self.data = themes.catalogue()
+        self.book = next(t for t in self.data["themes"] if t["id"] == "school-10-alevel-pure")
+
+    def measure(self, **other):
+        plain = dict(zip(themes.COLORS, ("1F4E99", "B03A2E", "1E7B4F", "FFE8A3", "1A1A1A", "333333", "666666", "CCCCCC", "FFFFFF")))
+        return {**plain, "line.thin": "0.3", "line.normal": "0.6", "line.thick": "1.1", "mark.radius": "2", "layout.figure": "227.6", "size": "9", "font": "x", **other}
+
+    def test_wrapped_definitions_are_read_like_plain_ones(self):
+        """Tệp dùng \\edef và \\unexpanded vẫn ra đủ token và vai trò, có dòng đúng."""
+        self.assertEqual(self.book["tokens"]["color.primary"], "{named}{apmCOL01}")
+        self.assertEqual(self.book["tokens"]["line.thick"], "\\the\\apm@STRtwelveline")
+        self.assertEqual(sorted(self.book["roles"]), ["area", "axis", "line"])
+        line = int(self.book["url"].rpartition("#L")[2])
+        self.assertIn("\\TCDefineTheme", (sources.ROOT / self.book["path"]).read_text(encoding="utf-8").splitlines()[line - 1])
+
+    def test_every_book_has_one_theme(self):
+        self.assertEqual({t["id"] for t in self.data["themes"] if t["kind"] == "book"}, set(sources.styles()))
+
+    def test_unlisted_and_lost_themes_are_errors(self):
+        from unittest import mock
+        text = (sources.CONTENT / "themes.toml").read_text(encoding="utf-8")
+        compare = (sources.CONTENT / "book" / "compare.toml").read_text(encoding="utf-8")
+        for old, new, said in (('id    = "probe"', 'id    = "prob"', "không có theme prob"), ('id    = "audit-child"', 'id    = "audit-academic"', "theme audit-child chưa khai"),
+                               ('roles = "background"', 'roles = ""', "background chưa thuộc nhóm"), ("university-01-stewart     =", "university-99 =", "chưa có câu giới thiệu university-01")):
+            self.assertIn(old, text)
+            with tempfile.TemporaryDirectory() as folder, mock.patch.object(themes, "CONTENT", Path(folder)):
+                (Path(folder) / "book").mkdir()
+                (Path(folder) / "book" / "compare.toml").write_text(compare, encoding="utf-8")
+                (Path(folder) / "themes.toml").write_text(text.replace(old, new, 1), encoding="utf-8")
+                with self.assertRaisesRegex(sources.Problem, said):
+                    themes.catalogue()
+
+    def test_gaps_follow_the_numbers(self):
+        def ids(**other):
+            return {g["id"] for g in themes.gaps(self.data, {self.book["id"]: {"default": {"measure": self.measure(**other), "images": {}}}})}
+        self.assertFalse(ids() & {"trung", "nhat", "net"})
+        self.assertIn("trung", ids(secondary="1F5099"))
+        self.assertIn("nhat", ids(accent="FFE000"))
+        self.assertIn("net", ids(**{"line.normal": "1.1"}))
+
+    def test_measures_are_read_back(self):
+        numbers, pages = themes.read_pages('do|a|Primary|a51c30\ndo|a|line.thin|0.30002pt\ndo|a|font|8.50 "file:texgyreheros-regular.otf:mode=node;+tlig" at 8.5pt\npage|a|ven|12\n')
+        self.assertEqual((numbers["a"], pages), ({"primary": "A51C30", "line.thin": "0.3", "size": "8.5", "font": "texgyreheros-regular"}, [("a", "ven", 12)]))
+        self.assertEqual([themes.hue(x) for x in ("A51C30", "1F4E99", "1E7B4F", "808080")], ["đỏ", "xanh dương", "lục", "xám, đen"])
+        self.assertAlmostEqual(themes.contrast("000000", "FFFFFF"), 21)
+
+    def test_the_page_in_the_repository_is_current(self):
+        self.assertFalse(theme_page.stale())
 
 
 class Links(unittest.TestCase):
