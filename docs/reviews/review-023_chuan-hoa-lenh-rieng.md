@@ -17,7 +17,7 @@
 
 ## Bàn giao để làm tiếp
 
-**Mốc (2027-01-02).** `main` ở `491f3bf`, CI xanh, đã có `\BookKey`, `\BookTerm`, `\BookSideFigure`. Nhánh `claude/style-bookkey-bookterm` có thêm `\BookExplain`, đã xong và đã thay bản chuẩn, chưa gộp vào `main`. Kế tiếp là `\BookBlank`.
+**Mốc (2027-01-02).** `main` ở `092e158`, đã có `\BookKey`, `\BookTerm`, `\BookSideFigure`, `\BookExplain`. Kế tiếp là `\BookBlank`, chưa viết dòng mã nào.
 
 **Khuôn đã dùng, làm lại y như vậy** (xem commit `908d403`, `f8b2490`, `159bc6d`):
 
@@ -59,7 +59,7 @@ Tên là đề xuất. Mã của 5 nhóm đã được đối chiếu.
 | `\BookKey{chữ}` | `\smkey`, `\stkey`, `\cncskey`, `\igccalckey`, `\mcskey` | không vướng: cả năm nhận một đối số. `\smshift`, `\smalpha` vẫn riêng |
 | `\BookTerm{chữ}` | `\apmterm`, `\ibkey`, `\igckeyword`, `\calcetterm`, `\igmkeyterm` | không vướng: cả năm chỉ đổi kiểu chữ |
 | `\BookSideFigure[width=]{chữ}{hình}` | `\smimmini`, `\vnthptimmini`, `\stimmini`, `\olimmini` | cùng thứ tự đối số. `\stimmini` có thêm `align`, `gap`; `\smimmini` nhận tên cỡ `small`, `medium`, `wide` |
-| `\BookExplain{công thức}{lý do}` | `\smexplain`, `\smexplainwide`, `\stexplain`, `\cpexstep` | xong ở nhánh `claude/style-bookkey-bookterm`, chưa gộp vào `main`; đã duyệt 15 ảnh (2027-01-02). Chủ dự án đã chọn (2027-01-02): giữ `\apmsolrow`, `\apmsolline` cho lời giải căn theo `&=`; lý do tự xuống dưới khi công thức dài, không có khóa; giữ `\cpexstepcont`, `\cpextextstep` |
+| `\BookExplain{công thức}{lý do}` | `\smexplain`, `\smexplainwide`, `\stexplain`, `\cpexstep` | xong, đã gộp vào `main` (2027-01-02); đã duyệt 15 ảnh (2027-01-02). Chủ dự án đã chọn (2027-01-02): giữ `\apmsolrow`, `\apmsolline` cho lời giải căn theo `&=`; lý do tự xuống dưới khi công thức dài, không có khóa; giữ `\cpexstepcont`, `\cpextextstep` |
 | `\BookBlank[width=]{đáp án}` | `\cnfillblank`, `\igcblank`, `\mcsblank`, `\calcetexblank` | chỉ `\cnfillblank` nhận đáp án và hiện ở bản giáo viên; `\igcblank`, `\mcsblank` là ô vuông, `\calcetexblank` là nét gạch, đều không có đối số. Khó gộp nhất |
 
 `\BookKey` và `\BookTerm` nên làm đầu tiên. Các gói chưa có lệnh tương ứng sẽ dùng bản dự phòng của lõi. Theo `style.md` mục 6, mỗi lệnh mới cần khai ở `contract.toml`, có bản dự phòng, adapter và ví dụ trong văn bản chung.
