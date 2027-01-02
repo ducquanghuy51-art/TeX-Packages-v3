@@ -14,11 +14,11 @@
 | `\BookBlank` (A2) | xong, đã gộp vào `main` (2027-01-02); đã duyệt 18 ảnh |
 | Thống nhất cú pháp (A3) | xong, đã gộp `main` (`d129c754`); không ảnh chuẩn nào đổi |
 | Phần B, bảng biến thiên | hình đã duyệt (2027-01-02); đã bỏ 6 lệnh cũ, mọi nơi dùng `\CalcDrawVariation` hoặc `\CalcDrawFunction`; đã duyệt, thay 14 bản chuẩn và gộp `main` (2027-01-02) |
-| Phần B, đồ thị và hình học | đã bỏ cả 11 lệnh, mọi nơi dùng lệnh tính toán trong `TCFigure`; đã duyệt và thay 11 bản chuẩn cùng ảnh mặt cầu GeoCompute (2027-01-02); trên nhánh, chưa gộp `main` |
+| Phần B, đồ thị và hình học | đã bỏ cả 11 lệnh, mọi nơi dùng lệnh tính toán trong `TCFigure`; đã duyệt và thay 11 bản chuẩn cùng ảnh mặt cầu GeoCompute và gộp `main` (2027-01-02) |
 
 ## Bàn giao để làm tiếp
 
-**Mốc (2027-01-02).** Phần A và phần B đã làm hết. Cần gộp `main`: nhóm đồ thị và hình học. Các khóa và bài học dưới đây giữ để tra lại.
+**Mốc (2027-01-02).** Phần A và phần B đã làm hết và đã gộp `main`. Các khóa và bài học dưới đây giữ để tra lại.
 
 **Khuôn đã dùng, làm lại y như vậy** (xem commit `908d403`, `f8b2490`, `159bc6d`):
 
