@@ -293,15 +293,20 @@
   {
     \par \addvspace { \medskipamount } \noindent
     \__tsbook_side_line:
-    \begin {minipage} { \l__tsbook_side_line_dim }
-      \centering
-      \__tsbook_strong:n { \BookName \BookIfValueTF {number} { \nobreakspace \BookValue {number} } { } . }
-      \BookIfValueTF {caption} { \c_space_tl \BookValue {caption} } { } \par \nobreak \smallskip
-      \BookStyleTableHead { \textbf {##1} }
-      \BookTabular { } { } { \hline \BookIfValueTF {head} { \BookTableHead \\ \hline } { } #1 \hline }
-      \BookIfValueTF {note} { \par \nobreak \smallskip { \small \BookValue {note} \par } } { }
-    \end {minipage}
-    \par \addvspace { \medskipamount }
+    \hbox_set:Nn \l__tsbook_side_box
+      {
+        \begin {minipage} [t] { \l__tsbook_side_line_dim }
+          \centering
+          \__tsbook_strong:n { \BookName \BookIfValueTF {number} { \nobreakspace \BookValue {number} } { } . }
+          \BookIfValueTF {caption} { \c_space_tl \BookValue {caption} } { } \par
+          \nointerlineskip \skip_vertical:n { \dp \strutbox + 3pt }
+          \BookStyleTableHead { \textbf {##1} }
+          \BookTabular { } { } { \hline \BookIfValueTF {head} { \BookTableHead \\ \hline } { } #1 \hline } \par
+          \BookIfValueTF {note} { \nointerlineskip \skip_vertical:n {3pt} { \small \strut \BookValue {note} \par } } { }
+        \end {minipage}
+      }
+    \__tsbook_side_ship:
+    \addvspace { \medskipamount }
   }
 \BookDeclareRenderer {printindex}
   {
