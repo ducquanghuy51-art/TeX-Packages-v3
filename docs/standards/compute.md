@@ -117,9 +117,9 @@ Mỗi lệnh là một giao dịch: chỉ ghi kho khi không có lỗi nào. Kh�
 
 - Driver chỉ gọi `\tc_draw_…` với **vai trò** (`curve`, `tree.edge`), không viết TikZ, tên màu hay số đo (H1). Vai trò phải có trong lõi hoặc khai ở `[roles]` của gói (H2).
 - Driver không ghi kho, không gọi phần tính (O3).
-- Mọi lệnh vẽ phải chạy được cả đứng một mình lẫn trong `TCFigure`. `TCFigure` có `aspect` thì hai trục khác đơn vị: khoảng cách đặt nhãn phải tính riêng theo bề rộng và bề cao của khung.
-- Đường có chiều hay có nghĩa riêng thì dùng vai trò riêng, không mượn: `curve.up`, `curve.down` (đồng biến, nghịch biến), `plot.identity` (đường y = x), `plot.cobweb` (các bậc mạng nhện).
-- Màu, nét, cỡ chữ là token của theme: `color.primary`, `line.thick`, `font.label`. Theme mới khai phần khác với theme cha bằng `\TCDefineTheme`. Bản đầy đủ: `core/src/tctheme-default.dtx`.
+- Mọi lệnh vẽ phải chạy được cả đứng một mình lẫn trong `TCFigure`. `TCFigure` có `aspect` thì hai trục khác đơn vị: khoảng cách tính theo đơn vị trục ngang, đem sang trục dọc thì nhân với `\tc_draw_ratio:`.
+- Đường có chiều hay có nghĩa riêng thì dùng vai trò riêng, không mượn: `curve.up`, `curve.down` (đồng biến, nghịch biến), `plot.identity` (đường y = x), `plot.cobweb` (các bậc mạng nhện), `geo.circle`, `geo.point`, `geo.mark` (đường tròn, chấm điểm, dấu góc và dấu đoạn của hình học).
+- Màu, nét, cỡ chữ là token của theme: `color.primary`, `line.thick`, `font.label`, `mark.radius` (bán kính chấm điểm). Theme mới khai phần khác với theme cha bằng `\TCDefineTheme`. Bản đầy đủ: `core/src/tctheme-default.dtx`.
 - Thứ tự ghép: theme `default` → theme con → `\TCStyle` và khóa `style`. Trong mỗi lớp, vai trò chung đứng trước vai trò riêng.
 
 ## 9. Mã nguồn

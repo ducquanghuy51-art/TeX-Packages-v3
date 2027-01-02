@@ -39,18 +39,24 @@ Mẫu dùng đủ mọi tên dưới đây: [`examples/showcase.tex`](../example
 
 ## Hình học phẳng
 
-Dùng trong `tikzpicture`; đổi cỡ bằng `[olympscale=1cm]` để chấm điểm và cung góc giữ nguyên cỡ.
+Nạp `\usepackage[draw]{fastgeo}` của TeX-Compute rồi vẽ trong `TCFigure`; hình tự theo nét của gói. Ngoài `tsbook` thì gọi `\TCTheme{name=topic-06-olympiad}` sau `\begin{document}`. Lệnh `\GeoSolve…` đặt trước `TCFigure`: trong hình, mỗi điểm đã khai là tọa độ TikZ cùng tên. `radius` của dấu góc tính theo đơn vị tọa độ. Ba điểm thẳng hàng thì báo lỗi.
 
-| Tên | Ý nghĩa |
-| :--- | :--- |
-| `\olpoint{điểm}{nhãn}{hướng}` | chấm và ghi tên điểm |
-| `\olright[cạnh]{P}{Q}{R}` | góc vuông tại `Q` |
-| `\olangle[số cung]{P}{Q}{R}{bán kính}` | góc tại `Q`, ngược chiều kim đồng hồ từ `QP` tới `QR` |
-| `\olcircumcenter{O}{A}{B}{C}`, `\olorthocenter{H}{A}{B}{C}` | tâm ngoại tiếp, trực tâm |
-| `\olfoot{D}{A}{B}{C}` | chân đường vuông góc từ `A` xuống `BC` |
-| `\olcircumcircle[kiểu]{A}{B}{C}` | vẽ đường tròn ngoại tiếp |
+```latex
+\GeoSolveTriangle{id=T, points={A = (1.5, 4.6), B = (0, 0), C = (6, 0)}}
+\GeoSolvePoint{id=H, triangle=T, which=orthocenter}
+\GeoSolvePoint{id=D, foot-of=A, onto={B, C}}
+\begin{TCFigure}[figure-width=4.8cm, padding=0.5]
+  \GeoDrawCircle{triangle=T, which=circumcircle}
+  \GeoDrawTriangle{id=T, labels}
+  \draw[olympaux] (A)--(D);
+  \GeoDrawMark{kind=right-angle, points={A, D, C}, radius=0.35}
+  \GeoDrawMark{kind=angle, points={B, A, C}, count=2, radius=0.8}
+  \GeoDrawPoint{id=D, labels, label-position=below}
+  \GeoDrawPoint{id=H, labels, label-position=right}
+\end{TCFigure}
+```
 
-Kiểu nét: `olympline`, `olympaux`, `olympcircle`, `olympconcyclic`, `olympradaxis`, `olymppolygon`.
+Kiểu nét cho `\draw`, `\fill` tự viết: `olympline`, `olympaux`, `olympcircle`, `olympconcyclic`, `olympradaxis`, `olymppolygon`.
 
 ## Đồ thị, bàn cờ, đồ thị tổ hợp
 
@@ -66,7 +72,7 @@ Kiểu nét: `olympline`, `olympaux`, `olympcircle`, `olympconcyclic`, `olymprad
 Tiếp tuyến và đường mạng nhện: nạp `\usepackage[draw]{fastseq}`, `\usepackage[draw]{fastfunc}` của TeX-Compute; hình tự theo nét của gói. Ngoài `tsbook` thì gọi `\TCTheme{name=topic-06-olympiad}` sau `\begin{document}`. `view=cobweb` vẽ luôn đường cong và đường thẳng `y=x`, nên tiếp tuyến chỉ cần `show=points`; `n` số hạng cho `n-1` bậc.
 
 ```latex
-\begin{TCFigure}[aspect=0.85, figure-width=7cm, window={0, 1, 0, 0.8}, axes, grid, axis-labels={$x$, $y$}]
+\begin{TCFigure}[aspect=0.82, figure-width=5.4cm, window={0, 1, 0, 0.8}, axes, grid, axis-labels={$x$, $y$}]
   \SeqDrawFormula{recurrence={u_(n+1) = 2.8*u_n*(1 - u_n)}, init=0.2, n=8, view=cobweb, show=none}
   \CalcDrawCalculus{op=tangent, function=2.8*x*(1 - x), at=0.3, show=points}
 \end{TCFigure}

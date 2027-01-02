@@ -30,6 +30,13 @@
 %   scale, as charts need. Not expandable.
 % \end{function}
 %
+% \begin{function}[EXP]{\tc_draw_ratio:}
+%   The printed length of one unit of $x$ over that of one unit of $y$, in
+%   the frame that is open. A distance $d$ in units of $x$ is as long as
+%   $d$ times this number in units of $y$. It is 1 while a
+%   \texttt{TCFigure} is measured. Expandable.
+% \end{function}
+%
 % \begin{function}
 %   {
 %     \tc_draw_point:nnn, \tc_draw_segment:nnn,
@@ -86,7 +93,7 @@
 \tl_new:N \l_@@_draw_xb_tl \tl_new:N \l_@@_draw_yb_tl
 \tl_new:N \l_@@_draw_txt_tl \tl_new:N \l_@@_draw_pts_tl
 \seq_new:N \l_@@_draw_seq \seq_new:N \l_@@_draw_pts_seq
-\seq_new:N \l_@@_draw_eval_seq \prop_new:N \l_@@_draw_style_prop
+\seq_new:N \l_@@_draw_eval_seq
 \int_new:N \l_@@_draw_n_int \int_new:N \l_@@_draw_idx_int
 \msg_new:nnn { tccore } { draw-outside }
   { Drawing~command~`#1'~called~outside~tc_draw_begin~/~tc_draw_end. }
@@ -130,15 +137,21 @@
             \tc_key_get:nN { style } \l_@@_draw_tmp_tl
             \tl_if_empty:NF \l_@@_draw_tmp_tl
               {
-                \exp_args:NnV \tc_parse_map:nnN { text }
-                  \l_@@_draw_tmp_tl \l_@@_draw_style_prop
-                \prop_map_inline:Nn \l_@@_draw_style_prop
-                  { \tc_theme_style:nn {##1} {##2} }
+                \keyval_parse:NNV \@@_parse_map_alone:n \@@_draw_style:nn
+                  \l_@@_draw_tmp_tl
               }
           }
       }
     #1
     \group_end:
+  }
+% The value is a list of \TikZ{} keys, so it is not read as a text: the
+% braces around it go away and an equals sign inside it is kept.
+\cs_new_protected:Npn \@@_draw_style:nn #1#2
+  {
+    \exp_args:Ne \tc_theme_if_role:nTF { \tl_to_str:n {#1} }
+      { \exp_args:Ne \tc_theme_style:nn { \tl_to_str:n {#1} } {#2} }
+      { \tc_msg_report:nnn { unknown-role } {#1} { } }
   }
 %    \end{macrocode}
 %
@@ -365,6 +378,14 @@
   }
 \cs_new_protected:Npn \tc_draw_aspect:n #1
   { \fp_set:Nn \l_@@_draw_aspect_fp {#1} }
+\cs_new:Npn \tc_draw_ratio:
+  {
+    \bool_lazy_or:nnTF
+      { \l_@@_fig_measure_bool }
+      { ! \fp_compare_p:nNn \l_@@_draw_yscale_fp > { 0 } }
+      { 1 }
+      { \fp_eval:n { \l_@@_draw_scale_fp / \l_@@_draw_yscale_fp } }
+  }
 % Labels may leave the window, so the canvas is extended behind them.
 \cs_new_protected:Npn \@@_draw_canvas:
   {
@@ -402,7 +423,8 @@
       { (\l_@@_draw_x_tl,\l_@@_draw_y_tl)~\tl_to_str:n {#3} }
       {
         \use:e { \exp_not:N \fill[\exp_not:V \l_@@_draw_opt_tl]
-          (\l_@@_draw_x_tl,\l_@@_draw_y_tl) circle (2pt); }
+          (\l_@@_draw_x_tl,\l_@@_draw_y_tl)
+          circle (\tc_theme_token:n { mark.radius }); }
         \tl_if_empty:nF {#3}
           {
             \@@_draw_named:

@@ -2,6 +2,7 @@
 \documentclass[style=topic-06-olympiad, mode=teacher]{tsbook}
 \usepackage[draw]{fastseq}
 \usepackage[draw]{fastfunc}
+\usepackage[draw]{fastgeo}
 \BookSetup{
   title={Chuyên đề Toán Olympic},
   subtitle={Bản mẫu của gói topic-06-olympiad},
@@ -10,16 +11,16 @@
   year=2026
 }
 \olcoverfigure{%
-  \begin{tikzpicture}[olympscale=0.62cm]
-    \coordinate (A) at (2.2,5.2); \coordinate (B) at (0,0); \coordinate (C) at (7,0);
-    \olcircumcenter{O}{A}{B}{C}
-    \olorthocenter{H}{A}{B}{C}
-    \olcircumcircle{A}{B}{C}
-    \draw[olympline] (A)--(B)--(C)--cycle;
+  \GeoSolveTriangle{id=T, points={A = (2.2, 5.2), B = (0, 0), C = (7, 0)}}
+  \GeoSolvePoint{id=O, triangle=T, which=circumcenter}
+  \GeoSolvePoint{id=H, triangle=T, which=orthocenter}
+  \begin{TCFigure}[figure-width=5.4cm, padding=0.5]
+    \GeoDrawCircle{triangle=T, which=circumcircle}
+    \GeoDrawTriangle{id=T, labels}
     \draw[olympaux] (A)--(H) (B)--(H) (C)--(H);
-    \olpoint{A}{A}{above} \olpoint{B}{B}{below left} \olpoint{C}{C}{below right}
-    \olpoint{O}{O}{right} \olpoint{H}{H}{left}
-  \end{tikzpicture}}
+    \GeoDrawPoint{id=O, labels, label-position=right}
+    \GeoDrawPoint{id=H, labels, label-position=left}
+  \end{TCFigure}}
 \begin{document}
 \BookCover
 \BookToc
@@ -104,22 +105,22 @@
   Trong tam giác nhọn $ABC$ nội tiếp đường tròn bán kính $R$ với trực tâm $H$, ta có $AH=2R\cos A$. Hai cung đánh dấu góc
   $\widehat{BAC}$, ô vuông đánh dấu chân đường cao $D$.
 }{%
-  \begin{tikzpicture}[olympscale=0.62cm]
-    \coordinate (A) at (1.5,4.6); \coordinate (B) at (0,0); \coordinate (C) at (6,0);
-    \olorthocenter{H}{A}{B}{C}
-    \olfoot{D}{A}{B}{C}
-    \olcircumcircle{A}{B}{C}
-    \draw[olympline] (A)--(B)--(C)--cycle;
+  \GeoSolveTriangle{id=T, points={A = (1.5, 4.6), B = (0, 0), C = (6, 0)}}
+  \GeoSolvePoint{id=H, triangle=T, which=orthocenter}
+  \GeoSolvePoint{id=D, foot-of=A, onto={B, C}}
+  \begin{TCFigure}[figure-width=4.8cm, padding=0.5]
+    \GeoDrawCircle{triangle=T, which=circumcircle}
+    \GeoDrawTriangle{id=T, labels}
     \draw[olympaux] (A)--(D);
-    \olright{A}{D}{C}
-    \olangle[2]{B}{A}{C}{5mm}
-    \olpoint{A}{A}{above} \olpoint{B}{B}{below left} \olpoint{C}{C}{below right}
-    \olpoint{D}{D}{below} \olpoint{H}{H}{right}
-  \end{tikzpicture}}
+    \GeoDrawMark{kind=right-angle, points={A, D, C}, radius=0.35}
+    \GeoDrawMark{kind=angle, points={B, A, C}, count=2, radius=0.8}
+    \GeoDrawPoint{id=D, labels, label-position=below}
+    \GeoDrawPoint{id=H, labels, label-position=right}
+  \end{TCFigure}}
 
 \BookSection{Đồ thị và dãy lặp}
 \begin{BookFigure}[caption={Dãy $x_{n+1}=2{,}8\,x_n(1-x_n)$ hội tụ về điểm bất động}]
-  \begin{TCFigure}[aspect=0.85, figure-width=7cm, window={0, 1, 0, 0.8}, axes, grid, axis-labels={$x$, $y$}]
+  \begin{TCFigure}[aspect=0.82, figure-width=5.4cm, window={0, 1, 0, 0.8}, axes, grid, axis-labels={$x$, $y$}]
     \SeqDrawFormula{recurrence={u_(n+1) = 2.8*u_n*(1 - u_n)}, init=0.2, n=8, view=cobweb, show=none}
     \CalcDrawCalculus{op=tangent, function=2.8*x*(1 - x), at=0.3, show=points}
   \end{TCFigure}

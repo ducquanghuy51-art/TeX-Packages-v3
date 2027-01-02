@@ -1,6 +1,6 @@
 # Hướng dẫn dùng `topic-06-olympiad`
 
-Chuyên đề bồi dưỡng học sinh giỏi: mỗi chương là một chuyên đề có trang mở và tóm tắt, định lý có vạch màu theo loại, bài toán ghi nguồn và độ khó, hình vẽ bằng TikZ. Người viết dùng lệnh chung `Book*`; gói lo hình thức.
+Chuyên đề bồi dưỡng học sinh giỏi: mỗi chương là một chuyên đề có trang mở và tóm tắt, định lý có vạch màu theo loại, bài toán ghi nguồn và độ khó, hình học phẳng vẽ bằng `fastgeo` của TeX-Compute. Người viết dùng lệnh chung `Book*`; gói lo hình thức.
 
 - Lệnh chung: [hợp đồng `Book*`](../../../../core/docs/contract.md)
 - Phần riêng của gói: [api-reference.md](api-reference.md)
@@ -35,5 +35,5 @@ Trong `BookProof` hoặc `BookSolution`, tách từng ý bằng `olclaim` rồi 
 
 ## Giới hạn
 
-- `\olcircumcenter` báo lỗi khi ba điểm thẳng hàng.
+- Đường tròn và tâm ngoại tiếp (`\GeoSolveCircle`, `\GeoSolvePoint`) báo lỗi khi ba điểm thẳng hàng.
 - `BookFigure` luôn đứng giữa dòng; hình cạnh chữ dùng `\BookSideFigure`, khối này không ngắt trang và không đánh số hình.

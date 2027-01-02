@@ -1,0 +1,69 @@
+% Radius of a point from the token mark.radius; ratio of the two axes.
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\ExplSyntaxOff
+\usepackage[draw]{tccore}
+\TCDefineTheme{name=big, parent=default, tokens={mark.radius=5pt}}
+\ExplSyntaxOn
+\box_new:N \l_test_box
+% How far a point at the corner of the window leaves it, in points.
+\cs_new_protected:Npn \Radius
+  {
+    \hbox_set:Nn \l_test_box
+      {
+        \tc_draw_begin:n { 0 , 1 , 0 , 1 }
+        \tc_draw_point:nnn { geo.point } { (1, 1) } { }
+        \tc_draw_end:
+      }
+    \iow_log:e
+      {
+        radius:~
+        \fp_eval:n
+          { round ( \dim_to_fp:n { \box_wd:N \l_test_box } - 7cm , 1 ) }
+      }
+  }
+\cs_new_protected:Npn \Ratio
+  { \iow_log:e { ratio:~ \fp_eval:n { round ( \tc_draw_ratio: , 3 ) } } }
+\cs_new_protected:Npn \Frame #1
+  {
+    \hbox_set:Nn \l_test_box
+      { #1 \tc_draw_begin:n { 0 , 10 , 0 , 100 } \Ratio \tc_draw_end: }
+  }
+\cs_new_protected:Npn \Styles
+  {
+    \clist_map_inline:nn { line , label }
+      { \tc_theme_role:nN {##1} \l_tmpa_tl \TYPE { ##1:~\tl_to_str:N \l_tmpa_tl } }
+  }
+\ExplSyntaxOff
+\TCSetup{locale=en}
+\begin{document}
+\START
+\TEST{The token gives the radius}{
+  \Radius
+  \begingroup \TCTheme{name=big} \Radius \endgroup
+}
+\ExplSyntaxOn
+\TEST{Ratio~of~the~axes}
+  {
+    \Ratio
+    \Frame { }
+    \Frame { \tc_draw_aspect:n { 1 } }
+    \Frame { \tc_draw_aspect:n { 0.5 } }
+  }
+\ExplSyntaxOff
+\TEST{Ratio in a figure, measured first}{
+  \begin{TCFigure}[window={0, 10, 0, 100}, aspect=1, axes]
+    \Ratio
+  \end{TCFigure}\par
+}
+\TEST{The key style takes keys with values}{
+  \TCSetup{on-error=warning}
+  \begin{TCFigure}[window={0, 1, 0, 1}, style={line={draw=blue, line width=2pt}, label={dashed}}]
+    \Styles
+  \end{TCFigure}\par
+  \begin{TCFigure}[window={0, 1, 0, 1}, style={nothing.here={red}}]
+  \end{TCFigure}\par
+}
+\END

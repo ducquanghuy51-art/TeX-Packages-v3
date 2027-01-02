@@ -1,0 +1,46 @@
+% Labels in a figure whose axes have units of their own. One unit of x is
+% printed as long as ten units of y, and a letter stands 0.5 units of x
+% from its point.
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage[draw]{fastgeo}
+\ExplSyntaxOn
+\tc_draw_trace:n { on }
+\ExplSyntaxOff
+\GeoSetup{ locale = en }
+\begin{document}
+\sbox0{$x$ {\small $x$} {\scriptsize $x$}}
+\START
+\GeoSolvePoint{id=A, coords={(2, 20)}}
+\GeoSolvePoint{id=B, coords={(8, 20)}}
+\GeoSolvePoint{id=C, coords={(2, 80)}}
+\GeoSolvePoint{id=D, coords={(8, 80)}}
+\TEST{Lengths, level and upright}{
+  \begin{TCFigure}[window={0, 10, 0, 100}, aspect=1]
+    \GeoDrawMark{kind=length, points={(2, 50), (8, 50)}}
+    \GeoDrawMark{kind=length, points={(5, 20), (5, 80)}}
+    \GeoDrawMark{kind=length, points={(2, 20), (8, 80)}, side=right}
+  \end{TCFigure}\par
+}
+\TEST{Angle, ticks and arrows}{
+  \begin{TCFigure}[window={0, 10, 0, 100}, aspect=1]
+    \GeoDrawMark{kind=angle, points={B, A, C}, label={$a$}, radius=1}
+    \GeoDrawMark{kind=equal, segments={A-B, C-D}}
+    \GeoDrawMark{kind=parallel, segments={A-C, B-D}}
+    \GeoDrawMark{kind=label, at={(5, 50)}, label={P}, label-position=above}
+  \end{TCFigure}\par
+}
+\TEST{Line, arc and circle}{
+  \begin{TCFigure}[window={0, 10, 0, 100}, aspect=1]
+    \GeoDrawLine{points={A, D}, labels}
+  \end{TCFigure}\par
+  \begin{TCFigure}[window={-5, 5, -50, 50}, aspect=1]
+    \GeoDrawArc{circle={x^2 + y^2 = 16}, from-angle=45, to-angle=90, labels={O, P, Q}}
+    \GeoDrawCircle{center={(0, 0)}, radius=3, show={center, radius}, labels}
+  \end{TCFigure}\par
+}
+\END

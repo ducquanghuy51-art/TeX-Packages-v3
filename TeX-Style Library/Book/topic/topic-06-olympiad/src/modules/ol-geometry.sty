@@ -3,12 +3,11 @@
 \ProvidesPackage{ol-geometry}[2026/11/16 v3.1.1 topic-06-olympiad: geometry]
 
 %% --------------------------------------------------------------------------
-%% 7C. [MODULE 2 - PHẦN 1] ENGINE ĐỒ HỌA VECTOR HÌNH HỌC PHẲNG OLYMPIC
-%%     Style TikZ, macro điểm / góc / dựng hình, bố cục hình + văn bản.
-%%     Lưu ý: dùng [olympscale=1.2cm] (đặt x,y) thay cho [scale=...] để
-%%     chấm điểm, bán kính cung góc và nét vẽ không bị phóng to theo.
+%% 7C. [MODULE 2 - PHẦN 1] HÌNH HỌC PHẲNG OLYMPIC
+%%     Kiểu nét cho hình TikZ tự vẽ, bố cục hình + văn bản. Dựng điểm, đường tròn, dấu góc, tên điểm
+%%     do GeoCompute làm (\usepackage[draw]{fastgeo}); nét theo tctheme-topic-06-olympiad.
 %% --------------------------------------------------------------------------
-\usetikzlibrary{calc,intersections,through,angles,quotes,backgrounds,arrows.meta}
+\usetikzlibrary{arrows.meta}
 
 \tikzset{
   olympline/.style={line width=0.8pt,color=olNavy,line cap=round,line join=round},
@@ -17,62 +16,6 @@
   olympconcyclic/.style={densely dotted,line width=0.65pt,color=olTeal},
   olympradaxis/.style={dashdotted,line width=0.8pt,color=olCrimson!85},
   olymppolygon/.style={fill=olNavy!7,opacity=0.8},
-  olymp angle/.style={draw=olSlate,line width=0.5pt,solid},
-  olymplabel/.style={inner sep=2.4pt,font=\small},
-  olympscale/.style={x=#1,y=#1},
-}
-
-% --- Điểm chuẩn Olympic: chấm đặc olNavy đường kính 1.6pt, viền trắng mảnh
-%     \olpoint{toạ độ hoặc tên điểm}{nhãn (toán học)}{hướng nhãn}
-\NewDocumentCommand{\olpoint}{+m +m +m}{%
-  \path[fill=olNavy,draw=white,line width=0.35pt] (#1) circle (0.8pt);%
-  \node[#3,olymplabel] at (#1) {$#2$};%
-}
-
-% --- Góc vuông: \olright[cạnh]{P}{Q}{R}  (góc tại Q, quay ngược chiều kim đồng hồ từ QP đến QR)
-\NewDocumentCommand{\olright}{O{2.2mm} +m +m +m}{%
-  \path pic[olymp angle,angle radius=#1]{right angle=#2--#3--#4};%
-}
-
-% --- Góc bằng nhau: \olangle[số cung]{P}{Q}{R}{bán kính}  (góc tại Q, ngược chiều kim đồng hồ từ QP đến QR)
-\NewDocumentCommand{\olangle}{O{1} +m +m +m +m}{%
-  \foreach \ol@angi in {1,...,#1}{%
-    \edef\ol@angr{\the\dimexpr#5+0.9mm*\numexpr\ol@angi-1\relax\relax}%
-    \path pic[olymp angle,angle radius=\ol@angr]{angle=#2--#3--#4};%
-  }%
-}
-
-% --- Dựng hình: tâm ngoại tiếp, trực tâm, chân đường vuông góc, đường tròn ngoại tiếp
-% [v2.1 · P0·D4] Kiểm tra suy biến: |sin| của góc giữa AB và AC (tính theo cm để tránh tràn số);
-% nếu < 0.002 (ba điểm gần thẳng hàng) thì báo \PackageError rõ ràng thay vì lỗi số học của PGF.
-\NewDocumentCommand{\olcircumcenter}{+m +m +m +m}{%
-  \path let \p1=($(#3)-(#2)$), \p2=($(#4)-(#2)$) in
-    \pgfextra{\pgfmathparse{abs((\x1/1cm)*(\y2/1cm)-(\x2/1cm)*(\y1/1cm))
-      /(veclen(\x1/1cm,\y1/1cm)*veclen(\x2/1cm,\y2/1cm)+0.000001)<0.002?1:0}%
-      \xdef\ol@degen{\pgfmathresult}};%
-  \ifnum\ol@degen>0
-    \PackageError{topic-06-olympiad}{Ba diem #2, #3, #4 thang hang: khong co duong tron ngoai tiep}%
-      {\string\olcircumcenter\space can ba diem khong thang hang.}%
-    \coordinate (#1) at (#2);%
-  \else
-    \coordinate (ol@m1) at ($(#2)!.5!(#3)$);%
-    \coordinate (ol@m2) at ($(#3)!.5!(#4)$);%
-    \coordinate (ol@p1) at ($(ol@m1)!1!90:(#3)$);%
-    \coordinate (ol@p2) at ($(ol@m2)!1!90:(#4)$);%
-    \coordinate (#1) at (intersection of ol@m1--ol@p1 and ol@m2--ol@p2);%
-  \fi
-}
-\NewDocumentCommand{\olorthocenter}{+m +m +m +m}{%
-  \olcircumcenter{ol@o}{#2}{#3}{#4}%
-  \coordinate (#1) at ($(#2)+(#3)+(#4)-2*(ol@o)$);%
-}
-\NewDocumentCommand{\olfoot}{+m +m +m +m}{%
-  \coordinate (#1) at ($(#3)!(#2)!(#4)$);%
-}
-\NewDocumentCommand{\olcircumcircle}{O{olympcircle} +m +m +m}{%
-  \olcircumcenter{ol@cc}{#2}{#3}{#4}%
-  \draw[#1] let \p1=(ol@cc),\p2=(#2),\n1={veclen(\x1-\x2,\y1-\y2)}
-    in (ol@cc) circle (\n1);%
 }
 
 % --- Bố cục: văn bản bên trái, hình vẽ bên phải

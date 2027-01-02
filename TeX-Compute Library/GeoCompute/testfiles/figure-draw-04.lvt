@@ -1,0 +1,56 @@
+% Roles of circles, points and marks, and the token of the points.
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage[draw]{fastgeo}
+\TCDefineTheme{name=parents, parent=default,
+  tokens={mark.radius=1pt},
+  roles={line={draw=red}, curve={draw=blue}, point={fill=green}}}
+\TCDefineTheme{name=children, parent=parents,
+  roles={geo.mark={densely dotted}, geo.circle={dashed}, geo.point={draw=black}}}
+\ExplSyntaxOn
+\tl_new:N \l_test_tl
+\cs_new_protected:Npn \Role #1
+  {
+    \tc_theme_role:nN {#1} \l_test_tl
+    \iow_log:e { #1 :~ \exp_not:V \l_test_tl }
+  }
+\cs_new_protected:Npn \Roles
+  {
+    \clist_map_function:nN
+      { curve , geo.circle , point , geo.point , line , geo.mark } \Role
+    \iow_log:e { radius:~ \tc_theme_token:n { mark.radius } }
+  }
+\cs_new_protected:Npn \Trace { \tc_draw_trace:n { on } }
+\ExplSyntaxOff
+\GeoSetup{ locale = en }
+\begin{document}
+\sbox0{$x$ {\small $x$} {\scriptsize $x$}}
+\START
+\TEST{The shipped theme adds nothing}{\Roles}
+\TEST{A theme sets the parents, then the roles}{
+  \begingroup \TCTheme{name=parents} \Roles \endgroup
+  \begingroup \TCTheme{name=children} \Roles \endgroup
+}
+\TEST{Roles in one figure}{
+  \GeoSolvePoint{id=O, coords={(0, 0)}}
+  \GeoSolvePoint{id=A, coords={(3, 4)}}
+  \GeoSolvePoint{id=B, coords={(-5, 0)}}
+  \GeoSolvePoint{id=C, coords={(5, 0)}}
+  \GeoSolvePoint{id=D, coords={(-3, -4)}}
+  \GeoSolvePoint{id=E, coords={(2, -4)}}
+  \Trace
+  \TCTheme{name=children}
+  \begin{TCFigure}
+    \GeoDrawCircle{center={(0, 0)}, radius=5}
+    \GeoDrawPoint{id=A}
+    \GeoDrawMark{kind=right-angle, points={B, A, C}}
+    \GeoDrawMark{kind=angle, points={A, B, C}}
+    \GeoDrawMark{kind=equal, segments={O-A, O-C}}
+    \GeoDrawMark{kind=parallel, segments={O-C, D-E}}
+  \end{TCFigure}\par
+}
+\END

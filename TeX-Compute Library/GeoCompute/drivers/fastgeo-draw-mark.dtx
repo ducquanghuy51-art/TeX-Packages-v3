@@ -30,6 +30,8 @@
 \fp_new:N \l_@@_mdr_b_fp
 \fp_new:N \l_@@_mdr_x_fp
 \fp_new:N \l_@@_mdr_y_fp
+\fp_new:N \l_@@_mdr_nx_fp
+\fp_new:N \l_@@_mdr_ny_fp
 \int_new:N \l_@@_mdr_n_int
 \tl_new:N \l_@@_mdr_tl
 \cs_new_protected:Npn \fastgeo_mark_draw:
@@ -113,7 +115,7 @@
       {
         \str_if_eq:eeTF { \tc_object_item:n { directed } } { true }
           { \tc_draw_arc:neeee { vector } }
-          { \tc_draw_arc:neeee { line } }
+          { \tc_draw_arc:neeee { geo.mark } }
           { \@@_pair:nn { \@@_px:n { 2 } } { \@@_py:n { 2 } } }
           {
             \@@_num:n
@@ -128,15 +130,21 @@
   {
     atand ( \@@_py:n {#1} - \@@_py:n { 2 } , \@@_px:n {#1} - \@@_px:n { 2 } )
   }
+% The label leaves the arc in the printed direction of the bisector.
 \cs_new_protected:Npn \@@_mdr_angle_label:
   {
     \fp_add:Nn \l_@@_mdr_a_fp { \l_@@_mdr_b_fp / 2 }
     \fp_add:Nn \l_@@_mdr_r_fp
       { 0.25 * ( \l_@@_mdr_n_int - 1 ) * \l_@@_view_u_fp }
+    \fp_set:Nn \l_@@_mdr_x_fp { cosd ( \l_@@_mdr_a_fp ) }
+    \fp_set:Nn \l_@@_mdr_y_fp { sind ( \l_@@_mdr_a_fp ) / \tc_draw_ratio: }
+    \fp_set:Nn \l_@@_mdr_b_fp
+      { sqrt ( \l_@@_mdr_x_fp ^ 2 + \l_@@_mdr_y_fp ^ 2 ) }
     \@@_view_tag:nnnnV
       { \@@_px:n { 2 } + \l_@@_mdr_r_fp * cosd ( \l_@@_mdr_a_fp ) }
       { \@@_py:n { 2 } + \l_@@_mdr_r_fp * sind ( \l_@@_mdr_a_fp ) }
-      { 0.9 * cosd ( \l_@@_mdr_a_fp ) } { 0.8 * sind ( \l_@@_mdr_a_fp ) }
+      { 0.9 * \l_@@_mdr_x_fp / \l_@@_mdr_b_fp }
+      { 0.8 * \l_@@_mdr_y_fp / \l_@@_mdr_b_fp }
       \l_@@_mdr_tl
   }
 \cs_new_protected:Npn \@@_mdr_square:
@@ -144,7 +152,7 @@
     \@@_mdr_side:nn { 2 } { 1 }
     \@@_mdr_side:nn { 2 } { 3 }
     \@@_mdr_radius:n { 0.6 }
-    \tc_draw_path:ne { line }
+    \tc_draw_path:ne { geo.mark }
       {
         \@@_mdr_corner:nn { 1 } { 0 } ; \@@_mdr_corner:nn { 1 } { 1 } ;
         \@@_mdr_corner:nn { 0 } { 1 }
@@ -165,8 +173,9 @@
 %
 % \subsection{Segments}
 %
-% The unit vector along a segment goes to |x| and |y|. Parallel segments
-% all take the side of the first one.
+% The vector along a segment goes to |x| and |y|, the one to its left to
+% |nx| and |ny|. Both are printed as long as one unit of $x$, and square
+% to each other. Parallel segments all take the side of the first one.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_mdr_segments:N #1
   {
@@ -193,12 +202,15 @@
             * ( \@@_px:n { 2 } - \@@_px:n { 1 } )
           + ( \@@_py:n {#2} - \@@_py:n {#1} )
             * ( \@@_py:n { 2 } - \@@_py:n { 1 } ) < 0 ? -1 : 1 )
-        / \@@_len:nn {#1} {#2}
+        / sqrt ( ( \@@_px:n {#2} - \@@_px:n {#1} ) ^ 2
+          + ( ( \@@_py:n {#2} - \@@_py:n {#1} ) / \tc_draw_ratio: ) ^ 2 )
       }
     \fp_set:Nn \l_@@_mdr_x_fp
       { ( \@@_px:n {#2} - \@@_px:n {#1} ) * \l_@@_mdr_b_fp }
     \fp_set:Nn \l_@@_mdr_y_fp
       { ( \@@_py:n {#2} - \@@_py:n {#1} ) * \l_@@_mdr_b_fp }
+    \fp_set:Nn \l_@@_mdr_nx_fp { - \l_@@_mdr_y_fp / \tc_draw_ratio: }
+    \fp_set:Nn \l_@@_mdr_ny_fp { \l_@@_mdr_x_fp * \tc_draw_ratio: }
   }
 % The point that is |#3| along the segment and |#4| to its left, from the
 % place of the mark.
@@ -208,23 +220,23 @@
       {
         ( \@@_px:n {#1} + \@@_px:n {#2} ) / 2
         + ( \l_@@_mdr_a_fp + #3 * \l_@@_view_u_fp ) * \l_@@_mdr_x_fp
-        - #4 * \l_@@_view_u_fp * \l_@@_mdr_y_fp
+        + #4 * \l_@@_view_u_fp * \l_@@_mdr_nx_fp
       }
       {
         ( \@@_py:n {#1} + \@@_py:n {#2} ) / 2
         + ( \l_@@_mdr_a_fp + #3 * \l_@@_view_u_fp ) * \l_@@_mdr_y_fp
-        + #4 * \l_@@_view_u_fp * \l_@@_mdr_x_fp
+        + #4 * \l_@@_view_u_fp * \l_@@_mdr_ny_fp
       }
   }
 \cs_new_protected:Npn \@@_mdr_ticks:nn #1#2
   {
-    \tc_draw_segment:nee { line }
+    \tc_draw_segment:nee { geo.mark }
       { \@@_mdr_near:nnnn {#1} {#2} { 0 } { -0.3 } }
       { \@@_mdr_near:nnnn {#1} {#2} { 0 } { 0.3 } }
   }
 \cs_new_protected:Npn \@@_mdr_arrows:nn #1#2
   {
-    \tc_draw_path:ne { line }
+    \tc_draw_path:ne { geo.mark }
       {
         \@@_mdr_near:nnnn {#1} {#2} { -0.15 } { 0.25 } ;
         \@@_mdr_near:nnnn {#1} {#2} { 0.15 } { 0 } ;
@@ -250,11 +262,11 @@
     \@@_view_tag:nnnnV
       {
         ( \@@_px:n { 1 } + \@@_px:n { 2 } ) / 2
-        - \l_@@_mdr_r_fp * \l_@@_mdr_y_fp
+        + \l_@@_mdr_r_fp * \l_@@_mdr_nx_fp
       }
       {
         ( \@@_py:n { 1 } + \@@_py:n { 2 } ) / 2
-        + \l_@@_mdr_r_fp * \l_@@_mdr_x_fp
+        + \l_@@_mdr_r_fp * \l_@@_mdr_ny_fp
       }
       { 0 } { 0 } \l_@@_mdr_tl
   }

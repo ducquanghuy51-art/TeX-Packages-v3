@@ -2,6 +2,10 @@
 
 ## Chưa phát hành
 
+### Vai trò riêng, nhãn khi hai trục khác đơn vị
+- `\GeoDrawCircle` vẽ nét đường tròn bằng vai trò `geo.circle`; mọi chấm điểm dùng `geo.point`; dấu góc, góc vuông, đoạn bằng nhau, song song của `\GeoDrawMark` dùng `geo.mark`. Ba vai trò thừa kế `curve`, `point`, `line` nên hình và theme cũ không đổi; riêng hook `tc/draw/...` gắn theo tên vai trò cũ thì phải đổi tên.
+- Trong `TCFigure` có `aspect`, nhãn độ dài, nhãn góc, nhãn bán kính, chữ của đường thẳng, cung, đường tròn, đa giác đứng cách nét đúng khoảng như khi hai trục cùng đơn vị. Vạch và mũi tên của dấu cũng giữ cỡ và vuông góc với đoạn. Hai khóa `radius`, `offset` của dấu tính theo đơn vị trục ngang.
+
 ### Chuẩn lệnh mới, bản làm thử (design-001)
 - `Point`, `Line`, `Circle`, `Triangle`, `Transform` nhận nhiều kiểu nhập; khóa viết phải khớp đúng một kiểu, không khớp thì báo `no-form`.
 - Khóa nhập nhận tên đối tượng (`through=A`, `triangle=T`), trường của đối tượng khác (`T.orthocenter`), tọa độ hoặc phương trình. Đỉnh đặt tên được ngay trong `points`.

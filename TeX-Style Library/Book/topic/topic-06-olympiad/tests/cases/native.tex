@@ -4,6 +4,7 @@
 \usepackage{topic-06-olympiad}
 \usepackage[draw]{fastseq}
 \usepackage[draw]{fastfunc}
+\usepackage[draw]{fastgeo}
 \ol@shorttitle{Toán Olympic -- Bản minh hoạ topic-06-olympiad}
 
 \begin{document}
@@ -18,24 +19,17 @@
   {Nguyễn Minh Anh}
   {Tài liệu bồi dưỡng VMO $\cdot$ TST $\cdot$ IMO}
   {%
-  \begin{tikzpicture}[olympscale=0.62cm]
-    \coordinate (A) at (2.2,5.2);
-    \coordinate (B) at (0,0);
-    \coordinate (C) at (7,0);
-    \olcircumcenter{O}{A}{B}{C}
-    \olorthocenter{H}{A}{B}{C}
-    \begin{scope}[on background layer]
-      \fill[olymppolygon] (A)--(B)--(C)--cycle;
-    \end{scope}
-    \olcircumcircle{A}{B}{C}
-    \draw[olympline] (A)--(B)--(C)--cycle;
+  \GeoSolveTriangle{id=T, points={A = (2.2, 5.2), B = (0, 0), C = (7, 0)}}
+  \GeoSolvePoint{id=O, triangle=T, which=circumcenter}
+  \GeoSolvePoint{id=H, triangle=T, which=orthocenter}
+  \begin{TCFigure}[figure-width=5.4cm, padding=0.5]
+    \fill[olymppolygon] (A)--(B)--(C)--cycle;
+    \GeoDrawCircle{triangle=T, which=circumcircle}
+    \GeoDrawTriangle{id=T, labels}
     \draw[olympaux] (A)--(H) (B)--(H) (C)--(H);
-    \olpoint{A}{A}{above}
-    \olpoint{B}{B}{below left}
-    \olpoint{C}{C}{below right}
-    \olpoint{O}{O}{below}
-    \olpoint{H}{H}{right}
-  \end{tikzpicture}}
+    \GeoDrawPoint{id=O, labels, label-position=below}
+    \GeoDrawPoint{id=H, labels, label-position=right}
+  \end{TCFigure}}
 
 \ol@frontmatter
 \ol@tableofcontents
@@ -68,7 +62,7 @@
   {Nguyễn Minh Anh -- Trường THPT Chuyên Khoa học Tự nhiên}
   {Tổng hợp}
   {Chuyên đề minh hoạ toàn bộ tính năng của gói \texttt{topic-06-olympiad}: hệ thống định lý, chứng minh lồng nhau,
-   bài toán Olympic có nguồn đề và độ khó, phân tích động cơ tư duy, hình vẽ hình học bằng TikZ, đồ thị hàm số,
+   bài toán Olympic có nguồn đề và độ khó, phân tích động cơ tư duy, hình học phẳng, đồ thị hàm số,
    lưới tổ hợp và hệ thống bài tập phân cấp có Gợi ý và Lời giải chi tiết.
 
    Mỗi mục dưới đây đi kèm ví dụ thật, có thể biên dịch và dùng làm khuôn mẫu cho tài liệu của riêng bạn.}
@@ -228,7 +222,7 @@ Ký hiệu $P(x,y)$ là phép khẳng định của đề bài. Ta thực hiện
 \end{ol@chungminh}
 
 %% --------------------------------------------------------------------------
-\ol@section{Hình học phẳng với TikZ}
+\ol@section{Hình học phẳng}
 
 \ol@subsection{Tam giác, tâm ngoại tiếp và trực tâm}
 
@@ -238,42 +232,39 @@ Ký hiệu $P(x,y)$ là phép khẳng định của đề bài. Ta thực hiện
 
   Hình bên minh hoạ tam giác $ABC$ với chân đường cao $D$, các điểm $O,H$ và góc $\angle BAC$ được đánh dấu bằng hai cung.
 }{%
-  \begin{tikzpicture}[olympscale=0.66cm]
-    \coordinate (A) at (1.5,4.6);
-    \coordinate (B) at (0,0);
-    \coordinate (C) at (6,0);
-    \olcircumcenter{O}{A}{B}{C}
-    \olorthocenter{H}{A}{B}{C}
-    \olfoot{D}{A}{B}{C}
-    \olcircumcircle{A}{B}{C}
-    \draw[olympline] (A)--(B)--(C)--cycle;
-    \draw[olympaux] (A)--(D);
-    \draw[olympaux] (O)--(A);
-    \olright{A}{D}{C}
-    \olangle[2]{B}{A}{C}{5mm}
-    \olpoint{A}{A}{above}
-    \olpoint{B}{B}{below left}
-    \olpoint{C}{C}{below right}
-    \olpoint{D}{D}{below}
-    \olpoint{O}{O}{right}
-    \olpoint{H}{H}{left}
-  \end{tikzpicture}%
+  \GeoSolveTriangle{id=T, points={A = (1.5, 4.6), B = (0, 0), C = (6, 0)}}
+  \GeoSolvePoint{id=O, triangle=T, which=circumcenter}
+  \GeoSolvePoint{id=H, triangle=T, which=orthocenter}
+  \GeoSolvePoint{id=D, foot-of=A, onto={B, C}}
+  \begin{TCFigure}[figure-width=5.1cm, padding=0.5]
+    \GeoDrawCircle{triangle=T, which=circumcircle}
+    \GeoDrawTriangle{id=T, labels}
+    \draw[olympaux] (A)--(D) (O)--(A);
+    \GeoDrawMark{kind=right-angle, points={A, D, C}, radius=0.35}
+    \GeoDrawMark{kind=angle, points={B, A, C}, count=2, radius=0.8}
+    \GeoDrawPoint{id=D, labels, label-position=below}
+    \GeoDrawPoint{id=O, labels, label-position=right}
+    \GeoDrawPoint{id=H, labels, label-position=left}
+  \end{TCFigure}%
   \ol@caption{Tam giác $ABC$, tâm ngoại tiếp $O$, trực tâm $H$.}%
 }
 
 \ol@subsection{Hình có chú thích chuẩn học thuật}
 
-\begin{ol@figure}{Ba đường tròn và trục đẳng phương}
-  \begin{tikzpicture}[olympscale=0.9cm]
-    \coordinate (O1) at (0,0);
-    \coordinate (O2) at (4,0);
-    \draw[olympcircle] (O1) circle (2.2);
-    \draw[olympcircle,color=olTeal] (O2) circle (1.8);
-    \draw[olympradaxis] (1.75,-2.2)--(1.75,2.2);
+\GeoSolveCircle{id=c1, center={O1 = (0, 0)}, radius=2.2}
+\GeoSolveCircle{id=c2, center={O2 = (4, 0)}, radius=1.8}
+\GeoSolveLine{id=d, radical-axis-of={c1, c2}}
+\begin{ol@figure}{Hai đường tròn và trục đẳng phương}
+  \begin{TCFigure}[figure-width=7.2cm, padding=0]
+    \GeoDrawCircle{id=c1}
+    \TCStyle{role=geo.circle, style={draw=tcAccent}}
+    \GeoDrawCircle{id=c2}
+    \TCStyle{role=curve, style={draw=tcSecondary!85, dashdotted, line width=0.8pt}}
+    \GeoDrawLine{id=d, extent=line}
     \draw[olympconcyclic] (O1)--(O2);
-    \olpoint{O1}{O_1}{below left}
-    \olpoint{O2}{O_2}{below right}
-  \end{tikzpicture}
+    \GeoDrawPoint{id=O1, labels, label-position=below left}
+    \GeoDrawPoint{id=O2, labels, label-position=below right}
+  \end{TCFigure}
 \end{ol@figure}
 
 %% --------------------------------------------------------------------------
@@ -283,7 +274,7 @@ Xét dãy $x_{n+1}=f(x_n)$ với $f(x)=2{,}8\,x(1-x)$. Đồ thị $y=f(x)$, đ�
 và đường mạng nhện xuất phát từ $x_0=0{,}2$ cho thấy dãy hội tụ về điểm bất động $x^*=1-\frac1{2{,}8}\approx0{,}643$.
 
 \begin{center}
-\begin{TCFigure}[aspect=0.85, figure-width=7cm, window={0, 1, 0, 0.8}, axes, grid, axis-labels={$x$, $y$}]
+\begin{TCFigure}[aspect=0.82, figure-width=5.4cm, window={0, 1, 0, 0.8}, axes, grid, axis-labels={$x$, $y$}]
   \SeqDrawFormula{recurrence={u_(n+1) = 2.8*u_n*(1 - u_n)}, init=0.2, n=8, view=cobweb, show=none}
   \CalcDrawCalculus{op=tangent, function=2.8*x*(1 - x), at=0.3, show=points}
 \end{TCFigure}

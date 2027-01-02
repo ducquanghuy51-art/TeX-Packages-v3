@@ -132,13 +132,16 @@
       { 0.05 * ( \l_@@_view_xb_fp - \l_@@_view_xa_fp ) }
     \@@_view_begin:
   }
-% A text whose middle is moved from the point by |#3| and |#4| units.
+% A text whose middle is moved from the point by |#3| and |#4| units. The
+% printed length of |u| is the same in both directions, also in a figure
+% whose axes have units of their own.
 \cs_new_protected:Npn \@@_view_tag:nnnnn #1#2#3#4#5
   {
     \@@_view_text:enn
       {
         ( \fp_eval:n { #1 + ( #3 ) * \l_@@_view_u_fp } ,
-          \fp_eval:n { #2 + ( #4 ) * \l_@@_view_u_fp } )
+          \fp_eval:n
+            { #2 + ( #4 ) * \l_@@_view_u_fp * \tc_draw_ratio: } )
       }
       { anchor=center } {#5}
   }
@@ -212,7 +215,7 @@
       }
   }
 \cs_new_protected:Npn \@@_view_dot:nn #1#2
-  { \tc_draw_point:nen { point } { \@@_pair:nn {#1} {#2} } { } }
+  { \tc_draw_point:nen { geo.point } { \@@_pair:nn {#1} {#2} } { } }
 %    \end{macrocode}
 %
 % \subsection{Labels}
@@ -376,13 +379,16 @@
       { - \l_@@_view_ux_fp * \l_@@_view_gap_fp }
       \l_@@_view_name_tl
   }
+% The direction of a side as it is printed.
 \cs_new_protected:Npn \@@_view_unit:nnNN #1#2#3#4
   {
-    \fp_set:Nn \l_@@_view_gap_fp { max ( 1e-6 , \@@_len:nn {#1} {#2} ) }
-    \fp_set:Nn #3
-      { ( \@@_px:n {#2} - \@@_px:n {#1} ) / \l_@@_view_gap_fp }
+    \fp_set:Nn #3 { \@@_px:n {#2} - \@@_px:n {#1} }
     \fp_set:Nn #4
-      { ( \@@_py:n {#2} - \@@_py:n {#1} ) / \l_@@_view_gap_fp }
+      { ( \@@_py:n {#2} - \@@_py:n {#1} ) / \tc_draw_ratio: }
+    \fp_set:Nn \l_@@_view_gap_fp
+      { max ( 1e-6 , sqrt ( #3 ^ 2 + #4 ^ 2 ) ) }
+    \fp_set:Nn #3 { #3 / \l_@@_view_gap_fp }
+    \fp_set:Nn #4 { #4 / \l_@@_view_gap_fp }
   }
 %    \end{macrocode}
 %

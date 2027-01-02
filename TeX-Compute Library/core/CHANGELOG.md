@@ -6,7 +6,11 @@
 - `TCFigure` có khóa `aspect` (số dương, chiều cao chia chiều rộng): hai trục co giãn riêng, khung tự đo lấy lề theo từng trục. Có thêm `figure-height` thì hai cạnh không vượt hai số ấy. Không có `aspect` thì hình như cũ.
 - Chữ của điểm trong `TCFigure` giữ khoảng cách in ra khi hai trục khác đơn vị; lưới có bước cho trước bỏ các đường ngang khi chúng nhiều hơn 200.
 - Vai trò mới: `curve.up`, `curve.down` (nền `curve`, bản đen trắng thì `curve.down` nét đứt), `plot.identity` (nền `line`), `plot.cobweb` (nền `graph.edge.2`).
+- Vai trò mới cho hình học phẳng: `geo.circle` (nền `curve`), `geo.point` (nền `point`), `geo.mark` (nền `line`). Theme mặc định không đặt gì thêm cho chúng.
+- Bán kính chấm điểm, cả trong chú giải, lấy từ token `mark.radius`, trước đây vẽ cứng 2pt. Giá trị mặc định của token đổi từ 1.5pt thành 2pt nên hình như cũ.
+- Hàm mới `\tc_draw_ratio:`: tỉ số đơn vị in ra của trục ngang và trục dọc, để driver đặt nhãn đúng khoảng cách khi hai trục khác đơn vị.
 - Sửa lỗi đường cong nét đứt trông như nét liền: các đoạn nối tiếp của đường cong có kiểu `dashed`, `dotted` nay là một nét. Đường cong nét liền và đường gióng một, hai đoạn vẽ như cũ.
+- Sửa khóa `style` của lệnh vẽ: `style={plot.cobweb={draw=blue, line width=1pt}}` trước báo lỗi khóa TikZ lạ; nay nhận mọi khóa TikZ, tên vai trò sai thì báo `unknown-role`.
 
 ### Chuẩn lệnh mới, bản làm thử (design-001)
 - Đối tượng khai kiểu nhập (`forms`) trong `package.toml`; lõi chọn đúng một kiểu theo khóa đã viết, không khớp thì báo `no-form` kèm các kiểu viết được.

@@ -207,17 +207,17 @@ Chỉ `topic-06-olympiad` có các lệnh dưới đây; đổi `style` thì ph�
 - `\olcoverfigure{hình}`: Hình giữa bìa; đặt trước \BookCover.
   - `{hình}`: mã TikZ hoặc ảnh
 
-Bìa có hình.
+Bìa có hình. Hình học phẳng vẽ bằng gói tính toán: nạp thêm fastgeo với tùy chọn draw. Nét theo kiểu sách; điểm đã khai là tọa độ TikZ cùng tên.
 
 ```latex
 \olcoverfigure{%
-  \begin{tikzpicture}[olympscale=0.62cm]
-    \coordinate (A) at (2.2,5.2); \coordinate (B) at (0,0); \coordinate (C) at (7,0);
-    \olcircumcenter{O}{A}{B}{C}
-    \olcircumcircle{A}{B}{C}
-    \draw[olympline] (A)--(B)--(C)--cycle;
-    \olpoint{A}{A}{above} \olpoint{B}{B}{below left} \olpoint{C}{C}{below right} \olpoint{O}{O}{right}
-  \end{tikzpicture}}
+  \GeoSolveTriangle{id=T, points={A = (2.2, 5.2), B = (0, 0), C = (7, 0)}}
+  \GeoSolvePoint{id=O, triangle=T, which=circumcenter}
+  \begin{TCFigure}[figure-width=5.4cm, padding=0.5]
+    \GeoDrawCircle{triangle=T, which=circumcircle}
+    \GeoDrawTriangle{id=T, labels}
+    \GeoDrawPoint{id=O, labels, label-position=right}
+  \end{TCFigure}}
 \BookCover
 ```
 
@@ -421,62 +421,6 @@ Hai dòng.
   \olatlasrow{Tổng dạng $\frac{a^2}{x}$}{Cauchy--Schwarz}{Đưa về $\frac{(\sum a)^2}{\sum x}$}
   \olatlasrow{Bàn cờ, lát gạch}{Tô màu, bất biến}{Đếm số ô mỗi màu}
 \end{oltechniqueatlas}
-```
-
-### Hình học phẳng
-
-- `\olpoint{điểm}{nhãn}{hướng}`: Chấm và ghi tên điểm.
-  - `{điểm}`: tên điểm hoặc tọa độ
-  - `{nhãn}`: không cần dấu đô la
-  - `{hướng}`: above, below left, right, …
-- `\olright[cạnh]{P}{Q}{R}`: Góc vuông tại điểm giữa.
-  - `[cạnh]`: cạnh ô vuông; bỏ trống là 2.2mm
-  - `{P}`: điểm trên cạnh thứ nhất
-  - `{Q}`: đỉnh góc
-  - `{R}`: điểm trên cạnh thứ hai
-- `\olangle[số cung]{P}{Q}{R}{bán kính}`: Cung góc tại điểm giữa, ngược chiều kim đồng hồ.
-  - `[số cung]`: bỏ trống là 1
-  - `{P}`: điểm trên cạnh thứ nhất
-  - `{Q}`: đỉnh góc
-  - `{R}`: điểm trên cạnh thứ hai
-  - `{bán kính}`: bán kính cung
-- `\olcircumcenter{O}{A}{B}{C}`: Đặt tên tâm đường tròn ngoại tiếp.
-  - `{O}`: tên điểm mới
-  - `{A}`: đỉnh
-  - `{B}`: đỉnh
-  - `{C}`: đỉnh
-- `\olorthocenter{H}{A}{B}{C}`: Đặt tên trực tâm.
-  - `{H}`: tên điểm mới
-  - `{A}`: đỉnh
-  - `{B}`: đỉnh
-  - `{C}`: đỉnh
-- `\olfoot{D}{A}{B}{C}`: Đặt tên chân đường vuông góc.
-  - `{D}`: tên điểm mới
-  - `{A}`: điểm hạ vuông góc
-  - `{B}`: đầu cạnh
-  - `{C}`: đầu cạnh
-- `\olcircumcircle[kiểu]{A}{B}{C}`: Vẽ đường tròn ngoại tiếp.
-  - `[kiểu]`: bỏ trống là olympcircle
-  - `{A}`: đỉnh
-  - `{B}`: đỉnh
-  - `{C}`: đỉnh
-
-Tâm ngoại tiếp, trực tâm, đường cao và các dấu góc. Đổi cỡ hình bằng [olympscale=...]: chấm điểm và cung góc giữ nguyên cỡ.
-
-```latex
-\begin{tikzpicture}[olympscale=0.8cm]
-  \coordinate (A) at (1.5,4.6); \coordinate (B) at (0,0); \coordinate (C) at (6,0);
-  \olcircumcenter{O}{A}{B}{C}
-  \olorthocenter{H}{A}{B}{C}
-  \olfoot{D}{A}{B}{C}
-  \olcircumcircle{A}{B}{C}
-  \draw[olympline] (A)--(B)--(C)--cycle;
-  \draw[olympaux] (A)--(D);
-  \olright{A}{D}{C}
-  \olangle[2]{B}{A}{C}{5mm}
-  \olpoint{A}{A}{above} \olpoint{B}{B}{below left} \olpoint{C}{C}{below right}
-  \olpoint{D}{D}{below} \olpoint{H}{H}{right} \olpoint{O}{O}{right}
-\end{tikzpicture}
 ```
 
 ### Đồ thị, bàn cờ, đồ thị tổ hợp

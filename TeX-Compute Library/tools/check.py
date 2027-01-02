@@ -38,7 +38,7 @@ CORE_ROLES = {
     "axis", "grid", "point", "line", "segment", "vector", "curve", "region", "label",
     "node", "edge", "bar", "tree.node", "tree.edge", "text", "frame", "background", "accent",
     "area", "vertex", "curve.secondary", "curve.up", "curve.down", "plot.function", "plot.tangent", "plot.asymptote", "plot.region",
-    "plot.identity", "plot.cobweb",
+    "plot.identity", "plot.cobweb", "geo.circle", "geo.point", "geo.mark",
     "graph.node", "graph.edge", "graph.arc", "graph.edge.highlight", "graph.label",
     "graph.arc.highlight", *(f"graph.{part}.{k}" for part in ("node", "edge") for k in range(1, 7)), "graph.node.highlight",
     "axis.label", "karnaugh.group", "region.highlight", "grid.minor",
