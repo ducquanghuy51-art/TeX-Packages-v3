@@ -5,7 +5,7 @@
 %% ============================================================================
 %% [M10] THÀNH PHẦN HỖ TRỢ VÀ CÔNG CỤ TRỰC QUAN
 %% Vai trò: Ghi chú, mô hình, dự án, hình/bảng, công cụ tư duy.
-%% Công khai: stmargin*, stbiobox, stwarningmargin; stmodeling, stproject; stbbt*, immini, stgraph, ststrategy, sttrap, sttip.
+%% Công khai: stmargin*, stbiobox, stwarningmargin; stmodeling, stproject; immini, stgraph, ststrategy, sttrap, sttip.
 %% Sở hữu: Tham số khung; st@mod*, st@im*, st@g*; bước chiến lược.
 %% Phụ thuộc: M03--M09; màu lĩnh vực thuộc M03.
 %% Kiểm chứng: Ghi chú lề, hình/bảng, Sai/Đúng, bước qua trang.
@@ -182,161 +182,10 @@
   \end{tcolorbox}%
   \par\vspace{1.1\baselineskip plus 0.4\baselineskip}}
 
-% -- [10.07] Bảng biến thiên
-%% ---- 34. VARIATION TABLE (Bang bien thien) ----------------------------------
-%  \stbbt[options]{x-list}{sign-list}{y-list}      (star version = centred block)
-%     x-list    : n labels, e.g.  {$-\infty$,$-2$,$1$,$+\infty$}
-%     sign-list : n-1 signs of y' between the columns, e.g.  {+,-,+}
-%     y-list    : n values of y,  e.g.  {$-\infty$,$21$,$-6$,$+\infty$}
-%  Interior columns get y'=0 automatically.  The height of every y-value is
-%  worked out from the signs: ends and extrema sit high/low, the rest in the
-%  middle.  Arrows are stCrimson; extreme points (x, 0, y) are stBlue.
-%  Options (all optional):  colw=1.7 (cm, column step)   lw=1.15 (cm, label column)
-%                           xlabel={$x$}  dlabel={$y'$}  flabel={$y$}
-%                           a=+|-  (only for \stbbtquad / \stbbtcubic / \stbbtquartic)
-\pgfkeys{/stbbt/colw/.store in=\st@bbtcolw,
-         /stbbt/lw/.store in=\st@bbtlw,
-         /stbbt/xlabel/.store in=\st@bbtxl,
-         /stbbt/dlabel/.store in=\st@bbtdl,
-         /stbbt/flabel/.store in=\st@bbtfl,
-         /stbbt/a/.code={\def\st@bbta{#1}%
-           \st@checkenum{stbbt/a}{\st@bbta}{+,-}\st@ifinputvalid{\st@normalizeenum\st@bbta}{\def\st@bbta{+}}}}
-
-\newcommand*{\st@plus}{+}
-\newcommand*{\st@ifplus}[3]{\expandafter\ifx\csname st@bs#1\endcsname\st@plus #2\else #3\fi}
-\newcommand*{\st@setcol}[3]{%
-  \expandafter\gdef\csname st@bY#1\endcsname{#2}%
-  \expandafter\gdef\csname st@bE#1\endcsname{#3}}
-% \st@bbtsave{csname}{macro}: global definition  \csname <csname> \endcsname := content of <macro>
-\newcommand*{\st@bbtsave}[2]{%
-  \expandafter\gdef\csname #1\expandafter\endcsname\expandafter{#2}}
-
-\newcommand*{\st@bbtparse}[3]{%
-  \st@checkbbtlists{#1}{#2}{#3}%
-  \gdef\st@bbtn{0}%
-  \foreach \st@t [count=\st@i] in {#1}{\st@bbtsave{st@bx\st@i}{\st@t}\xdef\st@bbtn{\st@i}}%
-  \foreach \st@t [count=\st@i] in {#2}{\st@bbtsave{st@bs\st@i}{\st@t}}%
-  \foreach \st@t [count=\st@i] in {#3}{\st@bbtsave{st@by\st@i}{\st@t}}}
-
-% classify every column: y-coordinate of the value and "is an extremum" flag
-\newcommand*{\st@bbtprep}{%
-  \@tempcntb=\st@bbtn\relax \advance\@tempcntb\@ne
-  \@tempcnta=\@ne
-  \@whilenum\@tempcnta<\@tempcntb\do{%
-    \ifnum\@tempcnta=\@ne
-      \st@ifplus{1}{\st@setcol{1}{-3.6}{0}}{\st@setcol{1}{-2.0}{0}}%
-    \else
-      \ifnum\@tempcnta=\st@bbtn\relax
-        \st@ifplus{\the\numexpr\@tempcnta-1\relax}%
-          {\st@setcol{\the\@tempcnta}{-2.0}{0}}%
-          {\st@setcol{\the\@tempcnta}{-3.6}{0}}%
-      \else
-        \st@ifplus{\the\numexpr\@tempcnta-1\relax}{%
-          \st@ifplus{\the\@tempcnta}%
-            {\st@setcol{\the\@tempcnta}{-2.8}{0}}%
-            {\st@setcol{\the\@tempcnta}{-2.0}{1}}}{%
-          \st@ifplus{\the\@tempcnta}%
-            {\st@setcol{\the\@tempcnta}{-3.6}{1}}%
-            {\st@setcol{\the\@tempcnta}{-2.8}{0}}}%
-      \fi
-    \fi
-    \advance\@tempcnta\@ne}}
-
-\tikzset{
-  stbbt node/.style={inner sep=2pt,fill=white,text=stSlate},
-  stbbt ext/.style={inner sep=2.2pt,fill=white,text=stBlue,draw=stBlue!55,
-                    rounded corners=2pt,line width=0.5pt}}
-
-\newcommand*{\st@bbtbox}[4]{%
-  \begingroup
-  \def\st@bbtcolw{1.7}\def\st@bbtlw{1.15}%
-  \def\st@bbtxl{$x$}\def\st@bbtdl{$y'$}\def\st@bbtfl{$y$}%
-  \pgfkeys{/stbbt/.cd,#1}%
-  \st@checkpositive{stbbt/colw}{\st@bbtcolw}\st@ifinputvalid{}{\def\st@bbtcolw{1.7}}%
-  \st@checkpositive{stbbt/lw}{\st@bbtlw}\st@ifinputvalid{}{\def\st@bbtlw{1.15}}%
-  \st@bbtparse{#2}{#3}{#4}%
-  \st@bbtprep
-  \pgfmathtruncatemacro\st@bbtm{\st@bbtn-1}%
-  \pgfmathsetmacro\st@bbtR{\st@bbtlw+1.2+(\st@bbtn-1)*\st@bbtcolw}%
-  \begin{tikzpicture}[x=1cm,y=1cm,font=\small,line width=0.4pt,
-                      line cap=round,line join=round]
-    % backgrounds and grid of the table
-    \fill[stWarmBg] (0,0) rectangle (\st@bbtlw,-4);
-    \fill[stSlate!7] (\st@bbtlw,0) rectangle (\st@bbtR,-0.8);
-    \draw[stSlate] (0,-0.8) -- (\st@bbtR,-0.8) (0,-1.6) -- (\st@bbtR,-1.6)
-                   (\st@bbtlw,0) -- (\st@bbtlw,-4);
-    \draw[stSlate,line width=0.7pt] (0,0) rectangle (\st@bbtR,-4);
-    \node[text=stSlate] at ({\st@bbtlw/2},-0.4) {\st@bbtxl};
-    \node[text=stSlate] at ({\st@bbtlw/2},-1.2) {\st@bbtdl};
-    \node[text=stSlate] at ({\st@bbtlw/2},-2.8) {\st@bbtfl};
-    % columns
-    \foreach \i in {1,...,\st@bbtn}{%
-      \pgfmathsetmacro\px{\st@bbtlw+0.6+(\i-1)*\st@bbtcolw}%
-      \edef\py{\csname st@bY\i\endcsname}%
-      \ifnum\i>1 \ifnum\i<\st@bbtn
-        \draw[stSlate] (\px,-0.8) -- (\px,-4);
-      \fi\fi
-      \ifnum\csname st@bE\i\endcsname=1
-        \node[text=stBlue] at (\px,-0.4) {\csname st@bx\i\endcsname};
-        \node[text=stBlue,fill=white,inner sep=1.5pt] at (\px,-1.2) {$0$};
-        \node[stbbt ext] (stby\i) at (\px,\py) {\csname st@by\i\endcsname};
-      \else
-        \node[text=stSlate] at (\px,-0.4) {\csname st@bx\i\endcsname};
-        \ifnum\i>1 \ifnum\i<\st@bbtn
-          \node[text=stSlate,fill=white,inner sep=1.5pt] at (\px,-1.2) {$0$};
-        \fi\fi
-        \node[stbbt node] (stby\i) at (\px,\py) {\csname st@by\i\endcsname};
-      \fi}%
-    % signs of y'
-    \foreach \i in {1,...,\st@bbtm}{%
-      \pgfmathsetmacro\mx{\st@bbtlw+0.6+(\i-0.5)*\st@bbtcolw}%
-      \node[text=stSlate] at (\mx,-1.2) {\st@ifplus{\i}{$+$}{$-$}};}%
-    % monotonicity arrows (stCrimson)
-    \foreach \i in {1,...,\st@bbtm}{%
-      \pgfmathtruncatemacro\j{\i+1}%
-      \draw[-{Stealth[length=5.5pt,width=5pt]},stCrimson,line width=1pt,
-            shorten <=2pt,shorten >=2pt] (stby\i) -- (stby\j);}%
-  \end{tikzpicture}%
-  \endgroup}
-
-\newcommand*{\st@bbtdo}[5]{%
-  \IfBooleanTF{#1}%
-    {\par\vspace{0.7\baselineskip}\centerline{\st@bbtbox{#2}{#3}{#4}{#5}}%
-     \par\vspace{0.7\baselineskip}}%
-    {\st@bbtbox{#2}{#3}{#4}{#5}}}
-
-\NewDocumentCommand{\stbbt}{s O{} m m m}{\st@bbtdo{#1}{#2}{#3}{#4}{#5}}
-
-% a>0 (default) or a<0 :  y = ax^2+bx+c      \stbbtquad{x0}{y0}
-\NewDocumentCommand{\stbbtquad}{s O{} m m}{%
-  \begingroup\def\st@bbta{+}\pgfkeys{/stbbt/.cd,#2}%
-  \ifdefstring{\st@bbta}{-}%
-    {\st@bbtdo{#1}{#2}{$-\infty$,#3,$+\infty$}{+,-}{$-\infty$,#4,$-\infty$}}%
-    {\st@bbtdo{#1}{#2}{$-\infty$,#3,$+\infty$}{-,+}{$+\infty$,#4,$+\infty$}}%
-  \endgroup}
-
-% y = ax^3+bx^2+cx+d with two extrema      \stbbtcubic{x1}{x2}{y(x1)}{y(x2)}
-\NewDocumentCommand{\stbbtcubic}{s O{} m m m m}{%
-  \begingroup\def\st@bbta{+}\pgfkeys{/stbbt/.cd,#2}%
-  \ifdefstring{\st@bbta}{-}%
-    {\st@bbtdo{#1}{#2}{$-\infty$,#3,#4,$+\infty$}{-,+,-}{$+\infty$,#5,#6,$-\infty$}}%
-    {\st@bbtdo{#1}{#2}{$-\infty$,#3,#4,$+\infty$}{+,-,+}{$-\infty$,#5,#6,$+\infty$}}%
-  \endgroup}
-
-% y = ax^4+bx^2+c with three extrema   \stbbtquartic{x1}{x2}{x3}{y1}{y2}{y3}
-\NewDocumentCommand{\stbbtquartic}{s O{} m m m m m m}{%
-  \begingroup\def\st@bbta{+}\pgfkeys{/stbbt/.cd,#2}%
-  \ifdefstring{\st@bbta}{-}%
-    {\st@bbtdo{#1}{#2}{$-\infty$,#3,#4,#5,$+\infty$}{+,-,+,-}%
-       {$-\infty$,#6,#7,#8,$-\infty$}}%
-    {\st@bbtdo{#1}{#2}{$-\infty$,#3,#4,#5,$+\infty$}{-,+,-,+}%
-       {$+\infty$,#6,#7,#8,$+\infty$}}%
-  \endgroup}
-
 % -- [10.08] Hình cạnh văn bản
 %% ---- 35. \st@immini : text on the left, figure on the right --------------------
 %  \st@immini[options]{text}{figure}      figure = tikzpicture, \includegraphics,
-%  \stbbt..., tabular ... (anything that typesets in a horizontal box).
+%  tabular ... (anything that typesets in a horizontal box).
 %  The figure keeps its natural width (shrunk to at most 55% of the line);
 %  the text takes the rest.  Height alignment (align=auto):
 %     figure taller than the text  -> text centred vertically beside the figure

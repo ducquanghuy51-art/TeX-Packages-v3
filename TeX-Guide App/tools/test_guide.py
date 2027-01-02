@@ -209,7 +209,7 @@ class OwnCommands(unittest.TestCase):
 
     def test_every_gap_is_named(self):
         for old, new, said in (("%# stresult |", "%# stxyz |", "stresult"), ("%- {kết luận} | chữ\n", "", "stconclusion: ghi"),
-                               ("field=biology", "field=physics", "field=biology"), ("%- colw=", "%- khe=", "stbbt: khóa không có"),
+                               ("field=biology", "field=physics", "field=biology"), ("%- ticks=", "%- khe=", "stgraph: khóa không có"),
                                ("%- unit= | số dương (cm) | 0.6 | độ dài một đơn vị\n", "", "chưa ghi khóa unit")):
             self.assertIn(old, self.text)
             with self.assertRaisesRegex(sources.Problem, said):

@@ -111,7 +111,8 @@ Lệnh riêng phải đứng được giữa văn bản tự chảy: không dín
 
 - Màu và số đo khai một chỗ trong gói (tệp `design`, `tokens`, `colors` hoặc `metrics` tùy gói); nơi khác gọi tên.
 - Theme hình trỏ tới màu của sách bằng `{named}{<tên màu>}`, không chép mã màu. Nhờ vậy đổi `theme=` hay đổi chương thì hình đổi theo.
-- Kiểu sách không gọi lệnh của gói tính toán; `tsbook` chỉ chọn theme theo tên.
+- Kiểu sách (`src/`) không gọi lệnh của gói tính toán; `tsbook` chỉ chọn theme theo tên.
+- Hình mà gói tính toán vẽ được, như bảng biến thiên, thì không tạo lệnh riêng: văn bản gọi thẳng `\Calc…`, gói chỉ khai nét ở `tctheme-<id>`. Trang mẫu và bài thử được nạp gói tính toán; `build.py` tự đưa thư viện vào.
 
 ## 9. Quy trình
 

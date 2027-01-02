@@ -444,4 +444,4 @@ def compile_plain(demo, chosen, compute, work, images, logs):
 
 def compute_library(dest):
     shutil.rmtree(dest, ignore_errors=True)
-    return conform.compute_library(dest)
+    return conform.build.compute_library(dest)

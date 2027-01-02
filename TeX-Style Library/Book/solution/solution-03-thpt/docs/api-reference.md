@@ -82,7 +82,8 @@ Dùng trong `BookSolution`. Lời giải có `\smstep`, `\smphase` hay `smtfsolu
 | `\smplot[màu]{từ}{đến}{biểu thức theo \x}` | một nhánh đồ thị |
 | `\smhl{(điểm)}` | chấm nổi bật |
 | `\smnote[rộng]{(đích)}{(chỗ đặt)}{chữ}` | chú thích có mũi tên |
-| `\smbbt[tên hàm, asym={…}, zero={…}]{mốc x}{dấu}{giá trị}` | bảng biến thiên; `asym` là số thứ tự mốc có tiệm cận, mỗi tiệm cận cần hai giá trị |
+
+Bảng biến thiên: nạp `\usepackage[draw]{fastfunc}` của TeX-Compute rồi viết `\CalcDrawVariation{at={-inf, 0, 2, +inf}, signs={-, +, -}, values={+inf, -1, 3, -inf}}`; bảng tự theo nét của gói. Cho công thức thì `\CalcDrawFunction{expr=..., view=variation-table}` tự tính cả bảng.
 
 ## Phân tích đề
 
@@ -97,7 +98,6 @@ Dùng trong `BookSolution`. Lời giải có `\smstep`, `\smphase` hay `smtfsolu
 | :--- | :--- |
 | `TF-VALUE` | giá trị ý phải là `true` hoặc `false` |
 | `TF-ITEMS`, `TF-COUNT` | `smtfsolution` cần đúng bốn `\smtfitem` |
-| `BBT-LIST` | bảng có $n$ mốc thì cần $n-1$ dấu và $n$ giá trị, cộng một giá trị cho mỗi tiệm cận |
 | `IMMINI-TALL` | khối cao hơn một trang nên hình bị xếp xuống dưới: chia nhỏ lời giải |
 | `EXAM-ZERO`, `STRATEGY` | tổng số câu phải lớn hơn 0; tối đa ba thẻ chiến lược |
 | Tổng barem khác tổng khai báo | sửa điểm các mốc hoặc tổng của `smrubric` |

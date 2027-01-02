@@ -13,7 +13,7 @@
 | `\BookSideFigure` (A2) | xong, đã gộp vào `main` (2026-12-31): chỉ một khóa `width`; `align`, `gap` của `\stimmini` và tên cỡ của `\smimmini` bỏ. Đã duyệt 14 ảnh `book--textbook` (2026-12-31), đã thay bản chuẩn |
 | `\BookBlank` (A2) | xong, đã gộp vào `main` (2027-01-02); đã duyệt 18 ảnh |
 | Thống nhất cú pháp (A3) | xong, đã gộp `main` (`d129c754`); không ảnh chuẩn nào đổi |
-| Phần B, bảng biến thiên | đang làm trên nhánh: đã có `\CalcDrawVariation`, vai trò `table.*`, nét ba gói; chờ duyệt ảnh rồi mới bỏ 6 lệnh cũ |
+| Phần B, bảng biến thiên | hình đã duyệt (2027-01-02); đã bỏ 6 lệnh cũ trên nhánh, mọi nơi dùng `\CalcDrawVariation` hoặc `\CalcDrawFunction`; chờ duyệt các trang chuẩn đổi theo |
 | Phần B, đồ thị và hình học | chưa làm |
 
 ## Bàn giao để làm tiếp

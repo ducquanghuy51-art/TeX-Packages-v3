@@ -63,23 +63,13 @@ Nội dung có `layout=auto` được dựng hai lần để đo. Lệnh ghi ra 
 | `\stprojfig[cao]{mã TikZ}{chú thích}` | hình của dự án, gốc tọa độ ở tâm khung; cao mặc định `4.6cm` |
 | `\begin{stprojq}` | danh sách câu hỏi của dự án, mỗi câu là một `\item` |
 
-## Bảng biến thiên và đồ thị
+## Đồ thị
 
 | Tên | Ý nghĩa |
 | :--- | :--- |
-| `\stbbt[khóa]{mốc x}{dấu}{giá trị}` | bảng tổng quát: $n$ mốc, $n-1$ dấu, $n$ giá trị, ngăn bằng dấu phẩy |
-| `\stbbtquad[khóa]{x0}{y0}` | hàm bậc hai |
-| `\stbbtcubic[khóa]{x1}{x2}{y1}{y2}` | hàm bậc ba có hai cực trị |
-| `\stbbtquartic[khóa]{x1}{x2}{x3}{y1}{y2}{y3}` | hàm bậc bốn có ba cực trị |
 | `\begin{stgraph}[xmin=, xmax=, ymin=, ymax=, unit=, ticks=]` | hệ trục có lưới; bên trong là mã TikZ |
 
-Thêm dấu `*` ngay sau tên lệnh bảng (`\stbbt*`) để căn giữa cả bảng.
-
-| Khóa của bảng | Mặc định | Ý nghĩa |
-| :--- | :--- | :--- |
-| colw, lw | `1.7`, `1.15` | bề rộng một khoảng và cột nhãn (cm) |
-| xlabel, dlabel, flabel | $x$, $y'$, $y$ | nhãn ba hàng |
-| a | `+` | dấu hệ số cao nhất, chỉ ở ba lệnh tắt |
+Bảng biến thiên: nạp `\usepackage[draw]{fastfunc}` của TeX-Compute rồi viết `\CalcDrawVariation{at={-inf, 0, 2, +inf}, signs={-, +, -}, values={+inf, -1, 3, -inf}}`; bảng tự theo nét của gói. Cho công thức thì `\CalcDrawFunction{expr=..., view=variation-table}` tự tính cả bảng.
 
 ## Bài tập và tổng kết
 

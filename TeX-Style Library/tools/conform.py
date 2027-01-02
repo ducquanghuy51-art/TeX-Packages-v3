@@ -29,7 +29,6 @@ import new_style  # noqa: E402
 import options  # noqa: E402
 
 FOLDER = check.LIBRARY / "conformance"
-COMPUTE = check.LIBRARY.parent / "TeX-Compute Library"
 SAMPLE = "notebook-99-khung-mau"   # gói thử tạo từ khung mẫu, xem from_template
 
 
@@ -99,29 +98,6 @@ def with_options(text, style, mode, theme=""):
     if n != 1:
         raise ValueError("văn bản phải có [style=none,mode=student")
     return text
-
-
-def compute_library(dest):
-    """Bung mã nguồn .dtx của TeX-Compute bằng docstrip, cùng quy tắc đặt tên với build-common.lua."""
-    dest.mkdir(parents=True)
-    sources = [p for name in ("src", "drivers") for p in sorted(COMPUTE.glob(f"*/{name}/*.dtx"))]
-    lines = ["\\input docstrip.tex", "\\keepsilent", "\\askforoverwritefalse"]
-    for path in sources:
-        shutil.copy(path, dest)
-        text = path.read_text(encoding="utf-8")
-        for guard, name in (("package", f"{path.stem}.sty"), ("code", f"{path.stem}.code.tex"), ("lua", f"{path.stem}.lua")):
-            if f"%<*{guard}>" in text:
-                plain = "\\nopreamble\\nopostamble" if guard == "lua" else ""
-                lines.append(f"\\generate{{\\file{{{name}}}{{{plain}\\from{{{path.name}}}{{{guard}}}}}}}")
-    (dest / "unpack.ins").write_text("\n".join(lines + ["\\endbatchfile", ""]), encoding="utf-8")
-    subprocess.run(["pdftex", "-interaction=batchmode", "unpack.ins"], cwd=dest, capture_output=True, check=True, timeout=300)
-    version, date = (COMPUTE / "VERSION").read_text(encoding="utf-8").split()[:2]
-    for path in [*dest.glob("*.sty"), *dest.glob("*.code.tex")]:
-        text = path.read_text(encoding="utf-8")
-        path.write_text(text.replace("@VERSION@", version).replace("@DATE@", date), encoding="utf-8")
-    for path in dest.glob("*.dtx"):
-        path.unlink()
-    return dest
 
 
 def prepare(root, manifest, work, compute):
@@ -285,7 +261,7 @@ def command_run(args):
     if first:
         chosen[SAMPLE] = from_template(temp / "library")
     refusals, probes, contract = [], [], options.load_contract(check.LIBRARY)
-    jobs, natives, core, compute = [], [], None, compute_library(temp / "tc-compute")
+    jobs, natives, core, compute = [], [], None, build.compute_library(temp / "tc-compute")
     for style, root in chosen.items():
         manifest = check.load_manifest(root) if root else {}
         work = prepare(root, manifest, temp / style, compute)

@@ -99,7 +99,7 @@ Tùy chọn viết trong ngoặc vuông của `\documentclass`:
 \end{document}
 ```
 
-Trong mẫu, `fastfunc` là gói tính toán: tự giải, in số và vẽ hình. Cần nó thì đưa thêm tệp `fastfunc.md` cho AI. Không dùng gói tính toán thì đặt hình TikZ hoặc `\includegraphics` vào `BookFigure`.
+Trong mẫu, `fastfunc` là gói tính toán: tự giải, in số và vẽ hình. Cần nó thì đưa thêm tệp `fastfunc.md` cho AI. Bảng biến thiên luôn vẽ bằng gói này, hình tự theo nét của kiểu sách: `\CalcDrawVariation{at={-inf, 0, 2, +inf}, signs={-, +, -}, values={+inf, -1, 3, -inf}}`. Không dùng gói tính toán thì đặt hình TikZ hoặc `\includegraphics` vào `BookFigure`.
 
 ## 4. Mẫu một đề thi
 
@@ -435,7 +435,7 @@ Công thức và bài tương tự.
 \end{smextend}
 ```
 
-### Đồ thị và bảng biến thiên
+### Đồ thị
 
 - `\smaxes{xmin}{xmax}{ymin}{ymax}`: Hệ trục, dùng trong tikzpicture.
   - `{xmin}`: đầu trái trục hoành
@@ -466,32 +466,6 @@ Công thức và bài tương tự.
   \smhl{(0,-1)}\smhl{(2,3)}
   \smnote[1.75cm]{(2,3)}{(3.05,3.55)}{Điểm cực đại $(2;3)$}
 \end{tikzpicture}
-```
-
-- `\smbbt[khóa]{mốc x}{dấu}{giá trị}`: Bảng biến thiên; tự vẽ mũi tên theo dấu.
-  - `[khóa]`: tên hàm, viết không có dấu bằng; và các khóa asym, zero
-  - `{mốc x}`: cách nhau bằng dấu phẩy
-  - `{dấu}`: dấu trên từng khoảng, ít hơn số mốc một
-  - `{giá trị}`: một giá trị mỗi mốc, thêm một giá trị cho mỗi tiệm cận đứng
-  - `asym=`: các mốc là tiệm cận đứng; danh sách số thứ tự, bỏ trống là `trống`
-  - `zero=`: các mốc có đạo hàm bằng 0 nhưng không đổi dấu; danh sách số thứ tự, bỏ trống là `trống`
-
-Hàm bậc ba.
-
-```latex
-\smbbt{$-\infty$,$0$,$2$,$+\infty$}{-,+,-}{$+\infty$,$-1$,$3$,$-\infty$}
-```
-
-Có tiệm cận đứng, hàm tên f.
-
-```latex
-\smbbt[f, asym={2}]{$-\infty$,$1$,$+\infty$}{-,-}{$2$,$-\infty$,$+\infty$,$2$}
-```
-
-Đạo hàm bằng 0 nhưng không đổi dấu.
-
-```latex
-\smbbt[zero={2}]{$-\infty$,$0$,$+\infty$}{+,+}{$-\infty$,$0$,$+\infty$}
 ```
 
 ### Phân tích đề

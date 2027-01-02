@@ -26,17 +26,17 @@ Mỗi gói tính toán, mỗi kiểu sách một tệp, tự đủ: đọc một
 | Tệp | Kiểu sách | Cỡ |
 | :-- | :-- | --: |
 | [`exam-04-thpt.md`](exam-04-thpt.md) | Sách luyện thi THPT | 29 KB |
-| [`exam-05-olympiad.md`](exam-05-olympiad.md) | Tuyển tập đề thi Olympic | 22 KB |
-| [`notebook-07-cornell.md`](notebook-07-cornell.md) | Sổ ghi chép Cornell | 32 KB |
+| [`exam-05-olympiad.md`](exam-05-olympiad.md) | Tuyển tập đề thi Olympic | 23 KB |
+| [`notebook-07-cornell.md`](notebook-07-cornell.md) | Sổ ghi chép Cornell | 30 KB |
 | [`school-02-pearson-pure.md`](school-02-pearson-pure.md) | Giáo khoa A Level kiểu Pearson Core Pure | 23 KB |
 | [`school-10-alevel-pure.md`](school-10-alevel-pure.md) | Giáo khoa A Level Pure Mathematics 1 | 22 KB |
-| [`school-11-ib-physics.md`](school-11-ib-physics.md) | Giáo khoa Vật lý IB Diploma | 34 KB |
+| [`school-11-ib-physics.md`](school-11-ib-physics.md) | Giáo khoa Vật lý IB Diploma | 35 KB |
 | [`school-12-igcse-math.md`](school-12-igcse-math.md) | Giáo khoa Toán Cambridge IGCSE | 24 KB |
 | [`school-13-secondary-math.md`](school-13-secondary-math.md) | Giáo khoa Toán Cambridge Secondary | 28 KB |
-| [`school-14-igcse-topics.md`](school-14-igcse-topics.md) | Giáo khoa Toán IGCSE theo chủ đề | 30 KB |
-| [`solution-03-thpt.md`](solution-03-thpt.md) | Sách lời giải đề thi THPT | 26 KB |
-| [`topic-06-olympiad.md`](topic-06-olympiad.md) | Chuyên đề Olympic | 28 KB |
-| [`university-01-stewart.md`](university-01-stewart.md) | Giáo trình STEM kiểu Stewart, tiếng Việt | 33 KB |
+| [`school-14-igcse-topics.md`](school-14-igcse-topics.md) | Giáo khoa Toán IGCSE theo chủ đề | 31 KB |
+| [`solution-03-thpt.md`](solution-03-thpt.md) | Sách lời giải đề thi THPT | 25 KB |
+| [`topic-06-olympiad.md`](topic-06-olympiad.md) | Chuyên đề Olympic | 29 KB |
+| [`university-01-stewart.md`](university-01-stewart.md) | Giáo trình STEM kiểu Stewart, tiếng Việt | 30 KB |
 | [`university-08-physics.md`](university-08-physics.md) | Giáo trình Vật lý đại học | 21 KB |
 | [`university-09-calculus.md`](university-09-calculus.md) | Giáo trình Giải tích | 28 KB |
 

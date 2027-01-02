@@ -33,6 +33,7 @@ PIXELS = 12     # số điểm khác tối đa còn coi là giống
 TIMEOUT = 420
 JOBS = 4
 CORE = check.LIBRARY / "core"
+COMPUTE = check.LIBRARY.parent / "TeX-Compute Library"
 SHARED = [CORE / "modules" / name for name in ("tsengine.sty", "tsoptions.sty", "tsfonts.sty")] + sorted((CORE / "def").glob("*.fd"))   # phần lõi mà mọi gói đều nạp
 ENV_FILE = check.LIBRARY / "tools" / "texlive.txt"
 WORKFLOW = check.LIBRARY.parent / ".github" / "workflows" / "ts-style.yml"  # nơi ghim bản TeX Live
@@ -81,6 +82,39 @@ def uses_core(root, manifest):
     return any("{tsbook}" in (root / d).read_text(encoding="utf-8") for d in manifest["baseline"]["docs"] if (root / d).is_file())
 
 
+def uses_compute(root, manifest):
+    """Có tài liệu chuẩn nạp gói của TeX-Compute: khi đó thư viện tính toán đổi thì phải dựng lại."""
+    return any(re.search(r"^\\usepackage(\[[^]]*\])?\{fast\w+\}", (root / d).read_text(encoding="utf-8"), re.M)
+               for d in manifest["baseline"]["docs"] if (root / d).is_file())
+
+
+def compute_sources():
+    return [p for name in ("src", "drivers") for p in sorted(COMPUTE.glob(f"*/{name}/*.dtx"))]
+
+
+def compute_library(dest):
+    """Bung mã nguồn .dtx của TeX-Compute bằng docstrip, cùng quy tắc đặt tên với build-common.lua."""
+    dest.mkdir(parents=True)
+    sources = compute_sources()
+    lines = ["\\input docstrip.tex", "\\keepsilent", "\\askforoverwritefalse"]
+    for path in sources:
+        shutil.copy(path, dest)
+        text = path.read_text(encoding="utf-8")
+        for guard, name in (("package", f"{path.stem}.sty"), ("code", f"{path.stem}.code.tex"), ("lua", f"{path.stem}.lua")):
+            if f"%<*{guard}>" in text:
+                plain = "\\nopreamble\\nopostamble" if guard == "lua" else ""
+                lines.append(f"\\generate{{\\file{{{name}}}{{{plain}\\from{{{path.name}}}{{{guard}}}}}}}")
+    (dest / "unpack.ins").write_text("\n".join(lines + ["\\endbatchfile", ""]), encoding="utf-8")
+    subprocess.run(["pdftex", "-interaction=batchmode", "unpack.ins"], cwd=dest, capture_output=True, check=True, timeout=300)
+    version, date = (COMPUTE / "VERSION").read_text(encoding="utf-8").split()[:2]
+    for path in [*dest.glob("*.sty"), *dest.glob("*.code.tex")]:
+        text = path.read_text(encoding="utf-8")
+        path.write_text(text.replace("@VERSION@", version).replace("@DATE@", date), encoding="utf-8")
+    for path in dest.glob("*.dtx"):
+        path.unlink()
+    return dest
+
+
 def cache_key(root):
     """Mã băm của mọi thứ ảnh hưởng tới kết quả của một gói."""
     digest = hashlib.sha256()
@@ -88,6 +122,7 @@ def cache_key(root):
                  if n.startswith(("src/", "examples/", "tests/")) or n in ("package.toml", ".latexmkrc"))
     files = [root / n for n in own] + [check.LIBRARY / "tools" / n for n in ("apimap.py", "build.py", "check.py")] + [ENV_FILE, WORKFLOW]
     files += map(book_source, BOOK_DOCS)
+    files += [*compute_sources(), COMPUTE / "VERSION"] if uses_compute(root, check.load_manifest(root)) else []
     files += sorted(p for p in CORE.rglob("*") if p.suffix in (".cls", ".sty", ".def", ".fd")) if uses_core(root, check.load_manifest(root)) else SHARED
     for path in files:
         if path.is_file():
@@ -119,8 +154,8 @@ def with_theme(text, manifest, theme):
     return "\n".join(lines) + "\n"
 
 
-def prepare(root, manifest, work):
-    """Bản sao sạch ở đường dẫn không có khoảng trắng; tạo phông thay thế nếu gói cần."""
+def prepare(root, manifest, work, compute=None):
+    """Bản sao sạch ở đường dẫn không có khoảng trắng; tạo phông thay thế nếu gói cần. `compute`: thư viện tính toán đã bung."""
     if work.exists():
         shutil.rmtree(work)
     work.mkdir(parents=True)
@@ -134,6 +169,8 @@ def prepare(root, manifest, work):
     else:
         for path in SHARED:
             shutil.copy(path, work / "src")
+    if compute:
+        shutil.copytree(compute, work / "src" / "tc-compute")
     fonts = manifest.get("fonts", {})
     if fonts:
         (work / "fonts").mkdir()
@@ -307,11 +344,19 @@ def self_test(library_root, work, out):
 
 # --- chạy -----------------------------------------------------------------------------------------
 
+def library_for(root, manifest, work):
+    """Thư viện tính toán đã bung, chung cho mọi gói của một lượt chạy; None nếu gói không dùng."""
+    if not uses_compute(root, manifest):
+        return None
+    dest = work / "tc-compute"
+    return dest if dest.is_dir() else compute_library(dest)
+
+
 def run_package(root, manifest, work, out):
     who = check.key_of(root)
     dest = out / who
     dest.mkdir(parents=True, exist_ok=True)
-    copy = prepare(root, manifest, work / who)
+    copy = prepare(root, manifest, work / who, library_for(root, manifest, work))
     tasks = tasks_of(manifest)
 
     def one(task):
@@ -548,7 +593,7 @@ def command_bench(args):
 
     for root in check.discover()[index - 1::total]:
         manifest = check.load_manifest(root)
-        copy = prepare(root, manifest, work / check.key_of(root))
+        copy = prepare(root, manifest, work / check.key_of(root), library_for(root, manifest, work))
         doc = "examples/showcase.tex"
         head = (copy / doc).read_text(encoding="utf-8").split(r"\begin{document}")[0]
         (copy / "load.tex").write_text(head + "\\begin{document}x\\end{document}\n", encoding="utf-8")

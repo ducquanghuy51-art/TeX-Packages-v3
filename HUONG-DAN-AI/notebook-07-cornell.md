@@ -100,7 +100,7 @@ Tùy chọn viết trong ngoặc vuông của `\documentclass`:
 \end{document}
 ```
 
-Trong mẫu, `fastfunc` là gói tính toán: tự giải, in số và vẽ hình. Cần nó thì đưa thêm tệp `fastfunc.md` cho AI. Không dùng gói tính toán thì đặt hình TikZ hoặc `\includegraphics` vào `BookFigure`.
+Trong mẫu, `fastfunc` là gói tính toán: tự giải, in số và vẽ hình. Cần nó thì đưa thêm tệp `fastfunc.md` cho AI. Bảng biến thiên luôn vẽ bằng gói này, hình tự theo nét của kiểu sách: `\CalcDrawVariation{at={-inf, 0, 2, +inf}, signs={-, +, -}, values={+inf, -1, 3, -inf}}`. Không dùng gói tính toán thì đặt hình TikZ hoặc `\includegraphics` vào `BookFigure`.
 
 ## 4. Mẫu một đề thi
 
@@ -283,7 +283,7 @@ Ba loại nền.
 \cnhandwritingspace[2cm][ruled]
 ```
 
-### Khung vẽ và bảng biến thiên
+### Khung vẽ
 
 - `\cngraphsketchpad[khóa]`: Khung trống có lưới và trục để phác thảo.
   - `[khóa]`: các khóa bên dưới
@@ -346,37 +346,6 @@ Mặt phẳng cắt mặt cầu.
 }{
   Mặt phẳng cách tâm một khoảng $d<R$ cắt mặt cầu theo đường tròn bán kính $r=\sqrt{R^{2}-d^{2}}$.
 }
-```
-
-- `\cnvariationcard[khóa]`: Bảng biến thiên của hàm số có đạo hàm bằng 0 tại các mốc ở giữa.
-  - `[khóa]`: các khóa bên dưới
-  - `title=`: tên bảng; chữ, bỏ trống là `Bảng biến thiên`
-  - `x=`: các mốc, không cần dấu đô la; danh sách mốc, bỏ trống là `trống`
-  - `signs=`: dấu của đạo hàm trên từng khoảng; + thì mũi tên đi lên, - thì đi xuống; danh sách dấu, bỏ trống là `trống`
-  - `values=`: giá trị tại từng mốc; danh sách giá trị, bỏ trống là `trống`
-  - `student-blank=`: bản học sinh để trống dấu, giá trị và mũi tên; nhận `true`, `false`, bỏ trống là `true`
-
-Bản giáo viên.
-
-```latex
-\cnvariationcard[title={Bảng biến thiên của $y=x^3-3x+1$},
-  x={-\infty,-1,1,+\infty}, signs={+,-,+}, values={-\infty,3,-1,+\infty}]
-```
-
-Bản học sinh, để trống.
-
-```latex
-\cnsetup{mode=student}
-\cnvariationcard[x={-\infty,-1,1,+\infty}, signs={+,-,+}, values={-\infty,3,-1,+\infty}]
-\cnsetup{mode=teacher}
-```
-
-Bản học sinh, vẫn in đủ.
-
-```latex
-\cnsetup{mode=student}
-\cnvariationcard[x={-\infty,-1,1,+\infty}, signs={+,-,+}, values={-\infty,3,-1,+\infty}, student-blank=false]
-\cnsetup{mode=teacher}
 ```
 
 ### Tờ tra cứu nhanh

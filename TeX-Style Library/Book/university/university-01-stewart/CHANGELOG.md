@@ -3,6 +3,7 @@
 Tất cả các thay đổi đáng chú ý của dự án được ghi nhận tại đây.
 
 ## [Unreleased]
+- Bỏ `\stbbt`, `\stbbtquad`, `\stbbtcubic`, `\stbbtquartic`: bảng biến thiên dùng `\CalcDrawVariation` hoặc `\CalcDrawFunction` của TeX-Compute (`\usepackage[draw]{fastfunc}`), nét theo theme của gói.
 - Theme của gói khai thêm nét cho bảng biến thiên của TeX-Compute (`\CalcDrawVariation`, `\CalcDrawFunction`): khung, nền, dấu, mũi tên, cực trị.
 - `stpitfall` → `sttrap`; khóa `linhvuc` của `stmodeling` → `field`, nhận `economics`, `physics`, `biology`, `engineering`. Nhãn in ra không đổi; tên cũ không còn nhận.
 - Ví dụ hết đúng cuối trang thì nét kết không rơi sang trang sau; nhãn "Tư duy" không rời dòng công thức.

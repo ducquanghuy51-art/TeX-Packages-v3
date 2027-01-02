@@ -1,4 +1,5 @@
 ## [Unreleased]
+- Bỏ `\smbbt`: bảng biến thiên dùng `\CalcDrawVariation` hoặc `\CalcDrawFunction` của TeX-Compute (`\usepackage[draw]{fastfunc}`), nét theo theme của gói.
 - Theme của gói khai thêm nét cho bảng biến thiên của TeX-Compute (`\CalcDrawVariation`, `\CalcDrawFunction`): khung, nền, dấu, mũi tên, cực trị.
 - `smfasttip` → `smtip`; tên cũ không còn nhận. `\smtfitem`, `\smconc`: giá trị ý là `true` hoặc `false` thay cho `Đ`, `S`; giá trị khác báo lỗi `TF-VALUE`.
 - `\smexplain`, `\smexplainwide` thành lệnh chung `\BookExplain{công thức}{lý do}`, nét vẽ giữ nguyên; công thức dài hơn cột trái thì lý do tự xuống dưới. Tên cũ không còn nhận.

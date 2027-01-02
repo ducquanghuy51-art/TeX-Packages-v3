@@ -34,14 +34,15 @@ Mẫu dùng đủ mọi tên dưới đây: [`examples/showcase.tex`](../example
 | `\begin{cnformulacompare}[sidebyside]{tên}{nhãn trái}{nhãn phải}` | so sánh hai công thức, tách bằng `\tcblower`; `stack-on-narrow` thì xếp chồng khi cột hẹp |
 | `\cnhandwritingspace[cao][nền]` | khung viết tay; mặc định `4cm`, `dot` |
 
-## Khung vẽ và bảng biến thiên
+## Khung vẽ
 
 | Tên | Ý nghĩa |
 | :--- | :--- |
 | `\cngraphsketchpad[width, height, axis, label]` | khung trống có lưới và trục để phác thảo |
 | `\cngeopad[width, height, grid, label, setup, teacher-overlay, student-overlay]{TikZ}` | khung vẽ hình, gốc tọa độ ở giữa; hai khóa `overlay` thêm nét riêng cho từng bản |
 | `\cngeosplit[...]{TikZ}{chữ}` | khung vẽ bên trái, chữ bên phải; nhận khóa của `\cngeopad` |
-| `\cnvariationcard[title, x, signs, values, student-blank]` | bảng biến thiên: `x` là các mốc, `signs` là dấu trên từng khoảng, `values` là giá trị tại từng mốc; độ cao và mũi tên suy từ `signs`; bản học sinh để trống dấu, giá trị và mũi tên |
+
+Bảng biến thiên: nạp `\usepackage[draw]{fastfunc}` của TeX-Compute rồi viết `\CalcDrawVariation{at={-inf, 0, 2, +inf}, signs={-, +, -}, values={+inf, -1, 3, -inf}}`; bảng tự theo nét của gói. Cho công thức thì `\CalcDrawFunction{expr=..., view=variation-table}` tự tính cả bảng. `show=none` để trống bảng cho học sinh điền.
 
 ## Tờ tra cứu nhanh
 

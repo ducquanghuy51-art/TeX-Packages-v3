@@ -98,7 +98,7 @@ Tùy chọn viết trong ngoặc vuông của `\documentclass`:
 \end{document}
 ```
 
-Trong mẫu, `fastfunc` là gói tính toán: tự giải, in số và vẽ hình. Cần nó thì đưa thêm tệp `fastfunc.md` cho AI. Không dùng gói tính toán thì đặt hình TikZ hoặc `\includegraphics` vào `BookFigure`.
+Trong mẫu, `fastfunc` là gói tính toán: tự giải, in số và vẽ hình. Cần nó thì đưa thêm tệp `fastfunc.md` cho AI. Bảng biến thiên luôn vẽ bằng gói này, hình tự theo nét của kiểu sách: `\CalcDrawVariation{at={-inf, 0, 2, +inf}, signs={-, +, -}, values={+inf, -1, 3, -inf}}`. Không dùng gói tính toán thì đặt hình TikZ hoặc `\includegraphics` vào `BookFigure`.
 
 ## 4. Mẫu một đề thi
 
@@ -289,7 +289,11 @@ Bài làm và phân tích.
 
 ```latex
 \begin{BookSolution}
-  \sttwocolsol[Cách đọc bảng][layout=columns]{\stbbtcubic{$0$}{$2$}{$1$}{$-3$}}
+  \sttwocolsol[Cách đọc bảng][layout=columns]{%
+    \begin{tabular}{c|ccccccc}
+      $x$ & $-\infty$ & & $0$ & & $2$ & & $+\infty$ \\ \hline
+      $y'$ & & $+$ & $0$ & $-$ & $0$ & $+$ &
+    \end{tabular}}
     {$y'$ đổi dấu từ $+$ sang $-$ tại $x=0$ nên đó là điểm cực đại.}
 \end{BookSolution}
 ```
@@ -503,110 +507,7 @@ Dự án có hình và câu hỏi.
 \end{stproject}
 ```
 
-### Bảng biến thiên và đồ thị
-
-- `\stbbt*[khóa]{mốc x}{dấu}{giá trị}`: Bảng biến thiên tổng quát: n mốc, n-1 dấu, n giá trị, ngăn nhau bằng dấu phẩy.
-  - `*`: căn giữa cả bảng
-  - `[khóa]`: các khóa colw, lw, xlabel, dlabel, flabel
-  - `{mốc x}`: các mốc, mỗi mốc một $...$
-  - `{dấu}`: + hoặc - giữa hai mốc
-  - `{giá trị}`: giá trị của hàm số tại mỗi mốc
-  - `colw=`: bề rộng một khoảng; số dương (cm), bỏ trống là `1.7`
-  - `lw=`: bề rộng cột nhãn; số dương (cm), bỏ trống là `1.15`
-  - `xlabel=`: nhãn hàng trên; chữ, bỏ trống là `$x$`
-  - `dlabel=`: nhãn hàng dấu; chữ, bỏ trống là `$y'$`
-  - `flabel=`: nhãn hàng giá trị; chữ, bỏ trống là `$y$`
-
-Ba khoảng.
-
-```latex
-\stbbt{$-\infty$,$-2$,$1$,$+\infty$}{+,-,+}{$-\infty$,$21$,$-6$,$+\infty$}
-```
-
-Căn giữa, đổi nhãn và bề rộng.
-
-```latex
-\stbbt*[colw=2.4, lw=1.5, xlabel={$t$}, dlabel={$h'(t)$}, flabel={$h(t)$}]
-  {$0$,$2$,$4$}{+,-}{$0$,$20$,$0$}
-```
-
-- `\stbbtquad*[khóa]{x0}{y0}`: Bảng biến thiên của hàm bậc hai: chỉ cần tọa độ đỉnh.
-  - `*`: căn giữa cả bảng
-  - `[khóa]`: khóa a và các khóa của stbbt
-  - `{x0}`: hoành độ đỉnh
-  - `{y0}`: tung độ đỉnh
-  - `a=`: dấu của hệ số cao nhất; nhận `+`, `-`, bỏ trống là `+`
-  - `colw=`: bề rộng một khoảng; số dương (cm), bỏ trống là `1.7`
-  - `lw=`: bề rộng cột nhãn; số dương (cm), bỏ trống là `1.15`
-  - `xlabel=`: nhãn hàng trên; chữ, bỏ trống là `$x$`
-  - `dlabel=`: nhãn hàng dấu; chữ, bỏ trống là `$y'$`
-  - `flabel=`: nhãn hàng giá trị; chữ, bỏ trống là `$y$`
-
-Hệ số a dương.
-
-```latex
-\stbbtquad{$2$}{$-1$}
-```
-
-Hệ số a âm.
-
-```latex
-\stbbtquad[a=-]{$2$}{$20$}
-```
-
-- `\stbbtcubic*[khóa]{x1}{x2}{y1}{y2}`: Bảng biến thiên của hàm bậc ba có hai cực trị.
-  - `*`: căn giữa cả bảng
-  - `[khóa]`: khóa a và các khóa của stbbt
-  - `{x1}`: điểm cực trị thứ nhất
-  - `{x2}`: điểm cực trị thứ hai
-  - `{y1}`: giá trị tại x1
-  - `{y2}`: giá trị tại x2
-  - `a=`: dấu của hệ số cao nhất; nhận `+`, `-`, bỏ trống là `+`
-  - `colw=`: bề rộng một khoảng; số dương (cm), bỏ trống là `1.7`
-  - `lw=`: bề rộng cột nhãn; số dương (cm), bỏ trống là `1.15`
-  - `xlabel=`: nhãn hàng trên; chữ, bỏ trống là `$x$`
-  - `dlabel=`: nhãn hàng dấu; chữ, bỏ trống là `$y'$`
-  - `flabel=`: nhãn hàng giá trị; chữ, bỏ trống là `$y$`
-
-Hệ số a dương.
-
-```latex
-\stbbtcubic{$0$}{$2$}{$1$}{$-3$}
-```
-
-Hệ số a âm.
-
-```latex
-\stbbtcubic[a=-]{$-1$}{$1$}{$-2$}{$2$}
-```
-
-- `\stbbtquartic*[khóa]{x1}{x2}{x3}{y1}{y2}{y3}`: Bảng biến thiên của hàm bậc bốn có ba cực trị.
-  - `*`: căn giữa cả bảng
-  - `[khóa]`: khóa a và các khóa của stbbt
-  - `{x1}`: điểm cực trị thứ nhất
-  - `{x2}`: điểm cực trị thứ hai
-  - `{x3}`: điểm cực trị thứ ba
-  - `{y1}`: giá trị tại x1
-  - `{y2}`: giá trị tại x2
-  - `{y3}`: giá trị tại x3
-  - `a=`: dấu của hệ số cao nhất; nhận `+`, `-`, bỏ trống là `+`
-  - `colw=`: bề rộng một khoảng; số dương (cm), bỏ trống là `1.7`
-  - `lw=`: bề rộng cột nhãn; số dương (cm), bỏ trống là `1.15`
-  - `xlabel=`: nhãn hàng trên; chữ, bỏ trống là `$x$`
-  - `dlabel=`: nhãn hàng dấu; chữ, bỏ trống là `$y'$`
-  - `flabel=`: nhãn hàng giá trị; chữ, bỏ trống là `$y$`
-
-Hệ số a dương.
-
-```latex
-\stbbtquartic{$-1$}{$0$}{$1$}{$-3$}{$-2$}{$-3$}
-```
-
-Hệ số a âm.
-
-```latex
-\stbbtquartic[a=-]{$-1$}{$0$}{$1$}{$3$}{$2$}{$3$}
-```
+### Đồ thị
 
 - `\begin{stgraph}[khóa]`: Hệ trục tọa độ có lưới và vạch chia; bên trong là lệnh vẽ TikZ.
   - `[khóa]`: các khóa xmin, xmax, ymin, ymax, unit, ticks

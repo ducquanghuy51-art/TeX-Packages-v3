@@ -189,34 +189,5 @@
       }
     }
   }
-\clist_new:N \l__st_xlabels_clist
-\clist_new:N \l__st_signs_clist
-\clist_new:N \l__st_ylabels_clist
-\cs_new_protected:Npn \st@checkbbtlists #1#2#3
-  {
-    \clist_set:No \l__st_xlabels_clist {#1}
-    \clist_set:No \l__st_signs_clist {#2}
-    \clist_set:No \l__st_ylabels_clist {#3}
-    \int_set:Nn\l_tmpa_int{\clist_count:N\l__st_xlabels_clist}
-    \int_compare:nNnTF{\l_tmpa_int}<{2}{
-      \st@inputerror{STV-BBT-LIST}{stbbt:~at~least~two~x~labels~are~required}
-        {Supply~n~x~labels,~n-1~signs~and~n~y~values.}
-    }{
-      \int_compare:nNnF{\clist_count:N\l__st_signs_clist}={\l_tmpa_int-1}{
-        \st@inputerror{STV-BBT-LIST}{stbbt:~wrong~number~of~interval~signs}
-          {For~n~x~labels,~supply~exactly~n-1~signs.}
-      }
-      \int_compare:nNnF{\clist_count:N\l__st_ylabels_clist}={\l_tmpa_int}{
-        \st@inputerror{STV-BBT-LIST}{stbbt:~wrong~number~of~y~values}
-          {Supply~one~y~value~for~each~x~label.}
-      }
-    }
-    \clist_map_inline:Nn\l__st_signs_clist{
-      \str_if_eq:nnF{##1}{+}{\str_if_eq:nnF{##1}{-}{
-        \st@inputerror{STV-BBT-SIGN}{stbbt:~invalid~interval~sign}
-          {Use~only~+~or~-~for~interval~signs.}
-      }}
-    }
-  }
 \ExplSyntaxOff
 \endinput
