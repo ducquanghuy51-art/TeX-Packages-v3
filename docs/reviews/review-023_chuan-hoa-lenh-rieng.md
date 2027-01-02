@@ -14,7 +14,7 @@
 | `\BookBlank` (A2) | xong, đã gộp vào `main` (2027-01-02); đã duyệt 18 ảnh |
 | Thống nhất cú pháp (A3) | xong, đã gộp `main` (`d129c754`); không ảnh chuẩn nào đổi |
 | Phần B, bảng biến thiên | hình đã duyệt (2027-01-02); đã bỏ 6 lệnh cũ, mọi nơi dùng `\CalcDrawVariation` hoặc `\CalcDrawFunction`; đã duyệt, thay 14 bản chuẩn và gộp `main` (2027-01-02) |
-| Phần B, đồ thị và hình học | đã bỏ cả 11 lệnh, mọi nơi dùng lệnh tính toán trong `TCFigure`; trên nhánh, chờ duyệt ảnh solution-03 và topic-06 |
+| Phần B, đồ thị và hình học | đã bỏ cả 11 lệnh, mọi nơi dùng lệnh tính toán trong `TCFigure`; đã duyệt và thay 11 bản chuẩn cùng ảnh mặt cầu GeoCompute (2027-01-02); trên nhánh, chưa gộp `main` |
 
 ## Bàn giao để làm tiếp
 
