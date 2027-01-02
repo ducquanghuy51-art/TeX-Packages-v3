@@ -3,7 +3,7 @@
 Tất cả các thay đổi đáng chú ý của dự án được ghi nhận tại đây.
 
 ## [Unreleased]
-- Tập bài, đề thi bắt đầu gần cuối trang: câu đầu không vừa phần còn lại thì đầu đề và câu cùng sang trang sau (kéo theo tên mục đứng ngay trên); trước đây câu rơi vào cột phải và tràn xuống số trang. Câu đầu cao hơn cả cột thì được phép gãy. Bài thử: `tests/cases/exercise-page-end.tex`.
+- Tập bài, đề thi bắt đầu gần cuối trang: câu đầu không vừa phần còn lại thì đầu đề và câu cùng sang trang sau (kéo theo tên mục đứng ngay trên); trước đây câu rơi vào cột phải và tràn xuống số trang. Câu mở đầu cột phải mà cao hơn phần còn lại thì cũng vậy. Câu cao hơn cả cột dưới đầu đề thì được phép gãy. Bài thử: `tests/cases/exercise-page-end.tex`, `tests/cases/exercise-right-column.tex`.
 - `\calcetterm` thành lệnh chung `\BookTerm`, nét vẽ giữ nguyên; tên cũ không còn nhận.
 - Trang mở chương: khoảng cách giữa các chữ của tên chương theo đúng cỡ chữ, trước quá hẹp.
 - Chỉ biên dịch bằng `lualatex`; máy khác dừng ngay với một dòng báo lỗi của `tsengine`. Chép gói sang máy khác thì chép kèm `core/modules/tsengine.sty` và `tsoptions.sty`.

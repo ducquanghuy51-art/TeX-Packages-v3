@@ -32,26 +32,40 @@
 \newcommand\calcet@xsfirst[2]{\par\nointerlineskip
   \begingroup\calcet@typ{#2}\global\calcet@xslead=\baselineskip\endgroup
   \kern\dimexpr#1-\calcet@tok{STR-20/thickness}/2-\calcet@xslead\relax\prevdepth=\z@}
-%% The first exercise is an unbreakable box that is not known yet when the heading is set.  Its need (top of the
-%% column -> bottom of the box) is written to the .aux by \calcet@explace; here the last run's value decides whether
-%% heading and exercise still fit, otherwise both go to the next page.  Needs two engine passes.
-\newdimen\calcet@xshigh      % previous baseline -> bottom of the first exercise
-\newdimen\calcet@xsroom      % height of a column under a heading at the top of a page
+%% An exercise is an unbreakable box that is not known yet when the heading is set.  With a room R under the heading
+%% a box overflows the page in two cases: the first one if it ends below R, a later one if it starts the right
+%% column (the left one is filled up to its start: start <= R) and is itself higher than R.  \calcet@explace writes
+%% these spans {start}{height} to the .aux; here the spans of the last run decide whether the block may start on
+%% this page, otherwise heading and exercises go to the next one.  Needs two engine passes.
+\newdimen\calcet@xshead@ht   % previous baseline -> top of the columns
+\newdimen\calcet@xshigh      % previous baseline -> bottom of the exercise that decides
+\newdimen\calcet@xsavail     % room under the heading on this page
+\newdimen\calcet@xsroom      % the same at the top of a page
 \newdimen\calcet@xsneed
 \newif\ifcalcet@exfirst      % set globally: the next exercise box is the first one of its block
-\newcommand\calcet@setneed[2]{\global\@namedef{calcet@need@#1}{#2}}
-\AtBeginDocument{\if@filesw\immediate\write\@mainaux{\string\providecommand\string\calcet@setneed[2]{}}\fi}
-\newcommand\calcet@needof[1]{\ifcsname calcet@need@#1\endcsname\csname calcet@need@#1\endcsname\else\z@\fi}
+\newif\ifcalcet@exspans      % set globally: the block is still on its first page, spans are recorded
+\newdimen\calcet@xsstart     % set globally: start of the last exercise box
+\gdef\calcet@xslist{}        % spans of this block in this run
+\newcommand\calcet@setspan[3]{\ifcsname calcet@spans@#1\endcsname\else\global\@namedef{calcet@spans@#1}{}\fi
+  \expandafter\g@addto@macro\csname calcet@spans@#1\endcsname{\calcet@span{#2}{#3}}}
+\AtBeginDocument{\if@filesw\immediate\write\@mainaux{\string\providecommand\string\calcet@setspan[3]{}}\fi}
+\newcommand\calcet@span[2]{\ifdim#1>\calcet@xsavail\else\ifdim#2>\calcet@xsavail
+  \ifdim\dimexpr\calcet@xshead@ht+#2\relax>\calcet@xshigh\calcet@xshigh=\dimexpr\calcet@xshead@ht+#2\relax\fi\fi\fi}
 %% \par: the page builder takes in pending glue (the negative skip of \needspace) before \pagetotal is read
-\newcommand\calcet@ifblockfits{\par\ifdim\dimexpr\pagetotal+\pagedepth+\calcet@xshigh\relax>\pagegoal
+\newcommand\calcet@ifblockfits{\par
+  \calcet@xsavail=\dimexpr\pagegoal-\pagetotal-\pagedepth-\calcet@xshead@ht\relax
+  \calcet@xshigh=\calcet@xshead@ht
+  \ifcsname calcet@spans@\the\numexpr\calcet@blk+1\relax\endcsname
+    \csname calcet@spans@\the\numexpr\calcet@blk+1\relax\endcsname\fi
+  \ifdim\dimexpr\pagetotal+\pagedepth+\calcet@xshigh\relax>\pagegoal
   \expandafter\@secondoftwo\else\expandafter\@firstoftwo\fi}
 %% where a block heading goes (GR-19): in the flow, #1 = previous baseline -> heading baseline; at the top of a
 %% page the heading takes the page-top position (baseline 69.0) instead.  #2 = centre of the rule -> first baseline
 \newif\ifcalcet@blocktop
-\newcommand\calcet@blockstart[2]{\par\global\calcet@exfirsttrue
+\newcommand\calcet@blockstart[2]{\par\global\calcet@exfirsttrue\global\calcet@exspanstrue
   \calcet@xsroom=\dimexpr\textheight-\calcet@tok{XS/ex-top}-\calcet@tok{STR-20/dy}-#2\relax
-  \calcet@xshigh=\dimexpr#1+\calcet@tok{STR-20/dy}+#2-\topskip+\calcet@needof{\the\numexpr\calcet@blk+1\relax}\relax
-  \ifdim\prevdepth>\z@\advance\calcet@xshigh-\prevdepth\fi
+  \calcet@xshead@ht=\dimexpr#1+\calcet@tok{STR-20/dy}+#2-\topskip\relax
+  \ifdim\prevdepth>\z@\advance\calcet@xshead@ht-\prevdepth\fi
   % right under a section title: no break allowed here, so the title goes along
   \calcet@ifblockfits{}{\if@nobreak\nobreak\vskip\calcet@xshigh\penalty9999\vskip-\calcet@xshigh\fi}%
   \needspace{\calcet@tok{XS/head-need}}\calcet@ifblockfits{}{\newpage}%
@@ -88,7 +102,7 @@
 \AddToHook{para/before}{\ifcalcet@afterlist\global\calcet@afterlistfalse\vskip-\parskip\fi}
 \NewDocumentEnvironment{calcet@xscols}{}{\begin{calcet@wide}\setlength\columnsep{\calcet@tok{GEO-06/col-sep}}\multicolsep=\z@\premulticols=\calcet@tok{XS/col-need}\relax%
   \raggedcolumns\calcet@xslists\begin{multicols}{2}\calcet@inxstrue\global\advance\calcet@blk\@ne\calcet@savemark{calcet-blk\the\calcet@blk-top}\calcet@xs@typ\rightskip=\z@ plus \calcet@tok{XS/rag-stretch}\relax\hyphenpenalty=10000\exhyphenpenalty=10000\parindent=\z@\parskip=\calcet@tok{XS/ex-gap}}
-  {\calcet@exdone\global\calcet@exfirstfalse\end{multicols}\calcet@savemark{calcet-blk\the\calcet@blk-end}\end{calcet@wide}}
+  {\calcet@exdone\calcet@endspans\end{multicols}\calcet@savemark{calcet-blk\the\calcet@blk-end}\end{calcet@wide}}
 %% ---------- keeping an exercise in one column (ADR-15) ----------
 %% Outside Quick Check each exercise is set into a \vtop: whatever it holds (sub-parts, items, displays, its
 %% figure) cannot be broken between columns or pages.  \calcet@exercise* allows one exercise to break.  The box is
@@ -114,27 +128,45 @@
     \egroup
     \expandafter\calcet@explace
   \fi}
-%% first exercise of a block: what it needs from the top of its column, for \calcet@blockstart in the next run.
+%% the span of the box that is about to be placed, for \calcet@blockstart in the next run.  Inside multicols
+%% \pagetotal runs through both columns from the top of the left one; it falls back when a page has been shipped.
 %% \immediate: a whatsit here would be a place to break between a lead line and the exercise.
-\newcommand\calcet@exmeasure{\global\calcet@exfirstfalse
-  \ifdim\pagetotal=\z@
-    \calcet@xsneed=\ifdim\ht\calcet@exbox>\topskip\ht\calcet@exbox\else\topskip\fi
-  \else
-    \calcet@xsneed=\dimexpr\pagetotal+\pagedepth+\parskip+\ht\calcet@exbox\relax
-    \ifdim\prevdepth>-\@m\p@
-      \dimen@=\dimexpr\baselineskip-\prevdepth-\ht\calcet@exbox\relax
-      \ifdim\dimen@<\lineskiplimit\dimen@=\lineskip\fi
-      \advance\calcet@xsneed\dimen@
+\newcommand\calcet@exmeasure{%
+  \ifcalcet@exfirst\else\ifdim\pagetotal<\calcet@xsstart\global\calcet@exspansfalse\fi\fi
+  \ifcalcet@exspans\calcet@exspan\fi}
+\newcommand\calcet@exspan{%
+  \global\calcet@xsstart=\pagetotal
+  \calcet@xsneed=\ifdim\ht\calcet@exbox>\topskip\ht\calcet@exbox\else\topskip\fi
+  \ifcalcet@exfirst
+    \ifdim\pagetotal=\z@\else   % below a lead line or a group description
+      \calcet@xsneed=\dimexpr\pagetotal+\pagedepth+\parskip+\ht\calcet@exbox\relax
+      \ifdim\prevdepth>-\@m\p@
+        \dimen@=\dimexpr\baselineskip-\prevdepth-\ht\calcet@exbox\relax
+        \ifdim\dimen@<\lineskiplimit\dimen@=\lineskip\fi
+        \advance\calcet@xsneed\dimen@
+      \fi
     \fi
+    \dimen@=\z@
+  \else
+    \dimen@=\dimexpr\pagetotal-\lastskip\relax
   \fi
   \advance\calcet@xsneed\dp\calcet@exbox   % the last line may hang below the column by \@maxdepth
   \advance\calcet@xsneed-\ifdim\dp\calcet@exbox>\@maxdepth\@maxdepth\else\dp\calcet@exbox\fi
-  \ifdim\calcet@xsneed>\calcet@xsroom\@tempswatrue\calcet@xsneed=\z@\fi
-  \if@filesw\immediate\write\@auxout{\string\calcet@setneed{\the\calcet@blk}{\the\calcet@xsneed}}\fi
-  \ifdim\calcet@needof{\the\calcet@blk}=\calcet@xsneed\else
-    \PackageWarning{calcet-exercises}{Rerun to get the exercise block on the right page}\fi}
+  \global\calcet@exfirstfalse
+  \ifdim\calcet@xsneed>\calcet@xsroom\@tempswatrue
+  \else\ifdim\calcet@xsneed>\dimen@
+    \xdef\calcet@xslist{\expandonce\calcet@xslist\noexpand\calcet@span{\the\dimen@}{\the\calcet@xsneed}}%
+    \if@filesw\immediate\write\@auxout{\string\calcet@setspan{\the\calcet@blk}{\the\dimen@}{\the\calcet@xsneed}}\fi
+  \fi\fi}
+\newcommand\calcet@endspans{\global\calcet@exfirstfalse\global\calcet@exspansfalse
+  \ifcsname calcet@spans@\the\calcet@blk\endcsname
+    \expandafter\let\expandafter\calcet@tmpa\csname calcet@spans@\the\calcet@blk\endcsname
+  \else\let\calcet@tmpa\@empty\fi
+  \ifdefstrequal\calcet@tmpa\calcet@xslist{}{%
+    \PackageWarning{calcet-exercises}{Rerun to get the exercise block on the right page}}%
+  \gdef\calcet@xslist{}}
 \newcommand\calcet@explace{%
-  \@tempswafalse\ifcalcet@exfirst\calcet@exmeasure\fi
+  \@tempswafalse\ifcalcet@exspans\calcet@exmeasure\fi
   \vskip\parskip
   \ifdim\dimexpr\ht\calcet@exbox+\dp\calcet@exbox\relax>\textheight\@tempswatrue\fi
   \if@tempswa
