@@ -10,7 +10,7 @@ Mỗi gói tính toán, mỗi kiểu sách một tệp, tự đủ: đọc một
 
 | Tệp | Dùng cho | Cỡ |
 | :-- | :-- | --: |
-| [`fastfunc.md`](fastfunc.md) | Hàm số, giải tích, đường cong và phương trình vi phân thường | 23 KB |
+| [`fastfunc.md`](fastfunc.md) | Hàm số, giải tích, đường cong và phương trình vi phân thường | 24 KB |
 | [`fastgeo.md`](fastgeo.md) | Hình học phẳng và không gian (điểm, đường, tròn, tam giác, đa giác, conic, biến hình, khối) | 37 KB |
 | [`fastlinalg.md`](fastlinalg.md) | Đại số tuyến tính và quy hoạch tuyến tính chính xác | 17 KB |
 | [`fastprob.md`](fastprob.md) | Phép đếm, xác suất, cây, phân phối rời rạc và biến ngẫu nhiên | 21 KB |
@@ -35,7 +35,7 @@ Mỗi gói tính toán, mỗi kiểu sách một tệp, tự đủ: đọc một
 | [`school-13-secondary-math.md`](school-13-secondary-math.md) | Giáo khoa Toán Cambridge Secondary | 28 KB |
 | [`school-14-igcse-topics.md`](school-14-igcse-topics.md) | Giáo khoa Toán IGCSE theo chủ đề | 31 KB |
 | [`solution-03-thpt.md`](solution-03-thpt.md) | Sách lời giải đề thi THPT | 25 KB |
-| [`topic-06-olympiad.md`](topic-06-olympiad.md) | Chuyên đề Olympic | 29 KB |
+| [`topic-06-olympiad.md`](topic-06-olympiad.md) | Chuyên đề Olympic | 28 KB |
 | [`university-01-stewart.md`](university-01-stewart.md) | Giáo trình STEM kiểu Stewart, tiếng Việt | 30 KB |
 | [`university-08-physics.md`](university-08-physics.md) | Giáo trình Vật lý đại học | 21 KB |
 | [`university-09-calculus.md`](university-09-calculus.md) | Giáo trình Giải tích | 28 KB |

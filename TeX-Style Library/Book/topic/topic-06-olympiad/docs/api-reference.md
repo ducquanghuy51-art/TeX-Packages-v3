@@ -57,13 +57,20 @@ Kiểu nét: `olympline`, `olympaux`, `olympcircle`, `olympconcyclic`, `olymprad
 | Tên | Ý nghĩa |
 | :--- | :--- |
 | `\begin{olplot}[tùy chọn pgfplots]` | hệ trục của gói; nét `olympcurve`, `olympidentity` |
-| `\oltangent[kiểu]{f}{df}{x0}{a}{b}` | tiếp tuyến tại `x0`, vẽ trên đoạn từ `a` tới `b` |
-| `\olcobweb[kiểu]{f}{x0}{số bước}` | đường mạng nhện của dãy lặp |
 | `\olgrid[cell, chess, swap, dark, light, font]{hàng}{cột}{r/c/màu/chữ, ...}` | lưới ô vuông |
 | `\olgridmod[...]{hàng}{cột}{k}` | tô màu theo `(r+c) mod k`, `k` tối đa 4 |
 | `\olbrick[kiểu]{r1}{c1}{r2}{c2}` | viên gạch phủ các ô |
 | `\olngon[kiểu]{n}{R}{tên}`, `\olngonat[kiểu]{góc}{n}{R}{tên}` | `n` đỉnh đều trên đường tròn |
 | `\olngonlabel{số}` | nhãn đỉnh, đổi bằng `\renewcommand` |
+
+Tiếp tuyến và đường mạng nhện: nạp `\usepackage[draw]{fastseq}`, `\usepackage[draw]{fastfunc}` của TeX-Compute; hình tự theo nét của gói. Ngoài `tsbook` thì gọi `\TCTheme{name=topic-06-olympiad}` sau `\begin{document}`. `view=cobweb` vẽ luôn đường cong và đường thẳng `y=x`, nên tiếp tuyến chỉ cần `show=points`; `n` số hạng cho `n-1` bậc.
+
+```latex
+\begin{TCFigure}[aspect=0.85, figure-width=7cm, window={0, 1, 0, 0.8}, axes, grid, axis-labels={$x$, $y$}]
+  \SeqDrawFormula{recurrence={u_(n+1) = 2.8*u_n*(1 - u_n)}, init=0.2, n=8, view=cobweb, show=none}
+  \CalcDrawCalculus{op=tangent, function=2.8*x*(1 - x), at=0.3, show=points}
+\end{TCFigure}
+```
 
 Kiểu đỉnh và cạnh: `gvertex`, `gvertex A`, `gvertex B`, `gedge`, `garc`, `ghighlight`, `gweak`.
 

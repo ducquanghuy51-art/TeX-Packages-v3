@@ -78,10 +78,18 @@ Dùng trong `BookSolution`. Lời giải có `\smstep`, `\smphase` hay `smtfsolu
 
 | Tên | Ý nghĩa |
 | :--- | :--- |
-| `\smaxes{xmin}{xmax}{ymin}{ymax}` | hệ trục, trong `tikzpicture` |
-| `\smplot[màu]{từ}{đến}{biểu thức theo \x}` | một nhánh đồ thị |
-| `\smhl{(điểm)}` | chấm nổi bật |
+| `\smhl{(điểm)}` | chấm nổi bật, trong `TCFigure` hoặc `tikzpicture` |
 | `\smnote[rộng]{(đích)}{(chỗ đặt)}{chữ}` | chú thích có mũi tên |
+
+Đồ thị: nạp `\usepackage[draw]{fastfunc}` của TeX-Compute rồi vẽ trong `TCFigure`. Trục và đường cong tự theo nét của gói; `show=monotonicity` tô xanh khoảng đồng biến, đỏ khoảng nghịch biến (theme `monochrome`: nét đứt). `aspect` là chiều cao chia chiều rộng của hình. Tọa độ viết theo trục:
+
+```latex
+\begin{TCFigure}[figure-width=5.8cm, aspect=0.75, axes, ticks=false, axis-labels={$x$, $y$}]
+  \CalcDrawFunction{expr=-x^3+3x^2-1, domain={[-0.9, 2.9]}, show=monotonicity}
+  \smhl{(0,-1)}\smhl{(2,3)}
+  \smnote[1.75cm]{(2,3)}{(3.05,3.55)}{Điểm cực đại $(2;3)$}
+\end{TCFigure}
+```
 
 Bảng biến thiên: nạp `\usepackage[draw]{fastfunc}` của TeX-Compute rồi viết `\CalcDrawVariation{at={-inf, 0, 2, +inf}, signs={-, +, -}, values={+inf, -1, 3, -inf}}`; bảng tự theo nét của gói. Cho công thức thì `\CalcDrawFunction{expr=..., view=variation-table}` tự tính cả bảng.
 

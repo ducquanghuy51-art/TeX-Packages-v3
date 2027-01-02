@@ -2,6 +2,11 @@
 
 ## Chưa phát hành
 
+### Hình mạng nhện
+- Đường `y = x` dùng vai trò `plot.identity`, các bậc dùng `plot.cobweb`; hình vẫn như cũ.
+- `show=none` bỏ chấm và nhãn của số hạng đầu; ghi thêm được, như `show={none, arrows}`.
+- Trong `TCFigure`, đường cong vẽ hết khung của hình; tên trục chỉ hiện khi hình có `axes`.
+
 ### Chuẩn lệnh mới (design-001)
 - `Progression`: tìm cấp số từ hai điều kiện (`given`), chèn số (`between`, `insert`), nhận dạng dãy và tìm tham số (`terms`, `param`), lời giải (`steps`); hình lồng nhau, bóng nảy, bảng. `fraction` chuyển sang `Decimal`, tổng vô hạn là `infinite-sum`.
 - `Formula`: truy hồi viết như sách, `recurrence={u_(n+1) = u_n/2 + 3}`, thay cho biến `u`, `v` trong `expr`; dãy dựng từ dãy khác (`sequence`, `op`); `where`, `epsilon`; dạng giới hạn, tính tăng giảm, công thức tổng quát, điểm cố định; hình mạng nhện và bảng.

@@ -1,4 +1,4 @@
-%% sm-figures.sty -- solution-03-thpt: khung hình, trợ giúp đồ thị
+%% sm-figures.sty -- solution-03-thpt: khung hình, chấm và chú thích trên đồ thị
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{sm-figures}[2026/11/16 v1.3 solution-03-thpt: figures]
 
@@ -22,33 +22,18 @@
   \end{tcolorbox}}
 
 %% ----------------------------------------------------------------------
-%% 33. Lenh ho tro ve do thi va chu thich truc quan (dung ben trong tikzpicture)
-%%        \smaxes{xmin}{xmax}{ymin}{ymax}     hai truc toa do
-%%        \smplot[mau]{a}{b}{bieu thuc theo \x}   duong cong, mau theo tinh don dieu
+%% 33. Cham va chu thich tren do thi (dung ben trong TCFigure hoac tikzpicture);
+%%     truc va duong cong do TeX-Compute ve, net o src/def/tctheme-solution-03-thpt.code.tex
 %%        \smhl{(x,y)}                         khoanh tron highlight vang smHack
 %%        \smnote[rong]{(dich)}{(vi tri chu)}{Noi dung}   chu thich + mui ten
 %% ----------------------------------------------------------------------
 \tikzset{smnote/.style={sm note look,draw=smHack,line width=0.6pt,rounded corners=\sm@tk{R@s}{2pt},
   inner sep=\sm@tk{S@1}{2.5pt},align=left,text=smPrimary,font=\sm@sfreg\sm@fs{\sm@tk{F@caption}{6.8}}{8}}}
 
-% Style TikZ chuan (P6): nguoi dung tuy bien bang \tikzset{sm curve/.append style={...}}
-\def\sm@axlw{0.7pt}\def\sm@curvelw{1.5pt}   % look modern: 0.75pt / 1.25pt (xem \sm@look@modern)
+% Style TikZ chuan (P6): nguoi dung tuy bien bang \tikzset{sm point/.append style={...}}
 \tikzset{
-  sm axis/.style={-{Stealth[length=5pt]},smPrimary!75,line width=\sm@axlw},
-  sm label/.style={below left,font=\scriptsize,inner sep=2pt},
-  sm curve/.style={line width=\sm@curvelw,line cap=round,smooth},
-  sm curve inc/.style={sm curve,color=smRoleSuccess},
-  sm curve dec/.style={sm curve,color=smRoleDanger},
-  sm point/.style={smHack,line width=1.1pt,fill=smPointFill}}
-
-\newcommand{\smaxes}[4]{%
-  \draw[sm axis] (#1,0) -- (#2,0) node[sm label]{$x$};
-  \draw[sm axis] (0,#3) -- (0,#4) node[sm label]{$y$};
-  \node[sm label] at (0,0) {$O$};}
-
-\newcommand{\smplot}[4][smPrimary]{%
-  \draw[sm curve,color=#1,domain=#2:#3,samples=60,variable=\x]
-    plot ({\x},{#4});}
+  sm point/.style={smHack,line width=1.1pt,fill=smPointFill},
+  sm curve dashed/.style={}}   % them vao nhanh giam cua do thi; monochrome dat net dut (xem \sm@thememono)
 
 \newcommand{\smhl}[1]{\draw[sm point] #1 circle (3.4pt);}
 \newcommand{\smnote}[4][2.4cm]{%

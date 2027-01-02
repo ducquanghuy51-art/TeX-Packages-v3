@@ -2,6 +2,12 @@
 
 ## Chưa phát hành
 
+### Đồ thị hai trục khác đơn vị, vai trò mới
+- `TCFigure` có khóa `aspect` (số dương, chiều cao chia chiều rộng): hai trục co giãn riêng, khung tự đo lấy lề theo từng trục. Có thêm `figure-height` thì hai cạnh không vượt hai số ấy. Không có `aspect` thì hình như cũ.
+- Chữ của điểm trong `TCFigure` giữ khoảng cách in ra khi hai trục khác đơn vị; lưới có bước cho trước bỏ các đường ngang khi chúng nhiều hơn 200.
+- Vai trò mới: `curve.up`, `curve.down` (nền `curve`, bản đen trắng thì `curve.down` nét đứt), `plot.identity` (nền `line`), `plot.cobweb` (nền `graph.edge.2`).
+- Sửa lỗi đường cong nét đứt trông như nét liền: các đoạn nối tiếp của đường cong có kiểu `dashed`, `dotted` nay là một nét. Đường cong nét liền và đường gióng một, hai đoạn vẽ như cũ.
+
 ### Chuẩn lệnh mới, bản làm thử (design-001)
 - Đối tượng khai kiểu nhập (`forms`) trong `package.toml`; lõi chọn đúng một kiểu theo khóa đã viết, không khớp thì báo `no-form` kèm các kiểu viết được.
 - Khóa kiểu `obj` nhận tên đối tượng, trường của đối tượng hoặc giá trị viết trực tiếp.

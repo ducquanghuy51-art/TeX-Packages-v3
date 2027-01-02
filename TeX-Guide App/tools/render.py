@@ -212,9 +212,16 @@ def book_examples(book):
     return sorted(rows, key=lambda x: x["extra"] + (x["extra"] and is_whole(x)))
 
 
+def compute_packages(commands):
+    """Dòng nạp các gói tính toán mà ví dụ dùng, nhận theo tiền tố lệnh như \\CalcDraw..."""
+    code = "\n".join(x["code"] for x in commands)
+    return [f"\\usepackage[draw]{{{name}}}" for name, (_, info) in sources.packages().items()
+            if re.search(rf"\\{info['prefix']}(Solve|Draw|Define)[A-Z]", code)]
+
+
 def book_document(commands):
     """Mọi lệnh Book*, mỗi lệnh một trang, có mốc đầu và cuối để cắt ảnh; sau mục đầu tiên là các trang trống."""
-    lines = ["\\documentclass[style=none,mode=student]{tsbook}", MARKS, "\\begin{document}"]
+    lines = ["\\documentclass[style=none,mode=student]{tsbook}", *compute_packages(commands), MARKS, "\\begin{document}"]
     for x in commands:
         lines += ["\\clearpage" if is_whole(x) else "\\clearpage\\null\\vskip2\\baselineskip",
                   f"\\GuideMark{{{x['id']}|0}}", x["code"], "\\par\\GuideFlush", f"\\GuideMark{{{x['id']}|1}}", "\\BookSetup{solutions=auto,answers=auto}"]

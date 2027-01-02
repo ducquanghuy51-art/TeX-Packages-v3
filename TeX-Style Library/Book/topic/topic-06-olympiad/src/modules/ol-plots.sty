@@ -5,18 +5,14 @@
 %% --------------------------------------------------------------------------
 %% 7D. [MODULE 2 - PHẦN 2] ĐỒ THỊ HÀM SỐ, LƯỚI Ô VUÔNG TỔ HỢP, LÝ THUYẾT ĐỒ THỊ
 %% --------------------------------------------------------------------------
-\usetikzlibrary{decorations.markings}
+\usetikzlibrary{decorations.markings}% mũi tên của plot.cobweb trong tctheme-topic-06-olympiad
 \RequirePackage{pgfplots}
 \pgfplotsset{compat=newest}
 
-% ---- 7D.1 Đồ thị hàm số: hệ trục, tiếp tuyến, đồ thị mạng nhện -----------
+% ---- 7D.1 Đồ thị hàm số: hệ trục; tiếp tuyến, mạng nhện do TeX-Compute vẽ
 \tikzset{
   olympcurve/.style={color=olNavy,line width=1pt,smooth},
-  olymp tangent/.style={color=olCrimson,line width=0.8pt},
   olympidentity/.style={color=olSlate!80,dashed,line width=0.55pt},
-  olympcobweb/.style={color=olTeal,line width=0.6pt,
-    decoration={markings,mark=at position 0.55 with {\arrow{Stealth[length=1.5mm]}}},
-    postaction={decorate}},
 }
 \pgfplotsset{
   olympaxis/.style={
@@ -38,35 +34,6 @@
   \begin{tikzpicture}\begin{axis}[olympaxis,#1]%
 }{%
   \end{axis}\end{tikzpicture}%
-}
-%  Tiếp tuyến tại x0 của hàm f với đạo hàm df:  \oltangent[tuỳ chọn]{f}{df}{x0}{a}{b}
-\NewDocumentCommand{\oltangent}{O{} +m +m +m +m +m}{%
-  \addplot[olymp tangent,domain=#5:#6,samples=2,#1] {#2(#4)+#3(#4)*(x-#4)};
-  \addplot[only marks,mark=*,mark size=1.1pt,color=olNavy,
-    mark options={fill=olNavy,draw=white,line width=0.3pt}] coordinates {(#4,{#2(#4)})};%
-}
-%  Đồ thị mạng nhện của x_{n+1}=f(x_n):  \olcobweb[tuỳ chọn]{f}{x0}{số bước}
-\NewDocumentCommand{\olcobweb}{O{} +m +m +m}{%
-  % Dùng \addplot (đọc dữ liệu ngay) thay cho \draw, vì pgfplots trì hoãn các lệnh \draw trong axis.
-  % [v2.1 · P0·D5] Biến tạm cục bộ (\ol@cobx, \ol@coby) trong nhóm; vòng \@whilenum không tạo nhóm
-  % nên \def/\let cục bộ vẫn giữ giá trị giữa các bước. Không còn \xdef toàn cục \olcx/\olcy.
-  \begingroup
-    \ifnum#4<\@ne
-      \PackageError{topic-06-olympiad}{\string\olcobweb: so buoc phai >= 1 (nhan #4)}%
-        {Tham so thu tu la so nguyen duong.}%
-    \fi
-    \pgfmathparse{#3}\edef\ol@cobx{\pgfmathresult}%
-    \pgfmathparse{#2(\ol@cobx)}\edef\ol@coby{\pgfmathresult}%
-    \addplot[olympcobweb,mark=none,#1] coordinates {(\ol@cobx,0) (\ol@cobx,\ol@coby)};
-    \@tempcnta=\z@
-    \@whilenum\@tempcnta<#4\do{%
-      \advance\@tempcnta\@ne
-      \addplot[olympcobweb,mark=none,#1] coordinates {(\ol@cobx,\ol@coby) (\ol@coby,\ol@coby)};
-      \let\ol@cobx\ol@coby
-      \pgfmathparse{#2(\ol@cobx)}\edef\ol@coby{\pgfmathresult}%
-      \addplot[olympcobweb,mark=none,#1] coordinates {(\ol@cobx,\ol@cobx) (\ol@cobx,\ol@coby)};
-    }%
-  \endgroup
 }
 
 % ---- 7D.2 Lưới ô vuông tổ hợp: tô màu bàn cờ, điền trọng số, lát domino ---

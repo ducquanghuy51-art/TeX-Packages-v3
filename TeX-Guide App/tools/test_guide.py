@@ -89,6 +89,11 @@ class Book(unittest.TestCase):
             self.assertEqual([text.count(f"\\GuideMark{{{x['id']}|{n}}}") for n in (0, 1)], [1, 1], x["id"])
         self.assertLessEqual(render.WHOLE, {x["id"] for x in commands})
 
+    def test_compute_packages_are_loaded_when_used(self):
+        row = {"id": "x", "code": "\\CalcDrawFunction{expr=x}"}
+        self.assertIn("\\usepackage[draw]{fastfunc}", render.book_document([row]))
+        self.assertNotIn("{fast", render.book_document([{"id": "x", "code": "\\BookKey{a}"}]))
+
     def test_extra_examples_come_after_the_first_ones(self):
         """Ví dụ thêm không được đổi số của ví dụ đầu; ví dụ tự mở trang để sau cùng."""
         order = render.book_examples(sources.book_commands())

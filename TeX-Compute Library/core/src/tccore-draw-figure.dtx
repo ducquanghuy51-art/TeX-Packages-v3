@@ -18,6 +18,8 @@
 % \begin{function}{\tc_draw_figure:}
 %   Draws the contents of a \texttt{TCFigure} environment. They run twice:
 %   the first time only measures, so that the window holds every object.
+%   With the key |aspect| each axis has a scale of its own, and the window
+%   has the height |aspect| times its width; a circle is then an ellipse.
 %   Each solved \texttt{Point} is a coordinate of the picture with the
 %   same name. Not expandable.
 % \end{function}
@@ -37,8 +39,9 @@
 %     ~~\Arg{text}
 %   \end{syntax}
 %   The letter of a point of a \texttt{TCFigure}, in a direction and at a
-%   distance in units of the axes. It is drawn last, and turns to another
-%   side if a stroke is in its way. Not expandable.
+%   distance in units of the $x$ axis, which is also the printed distance
+%   in every other direction. It is drawn last, and turns to another side
+%   if a stroke is in its way. Not expandable.
 % \end{function}
 %
 % \begin{variable}{\g_tc_draw_axes_tl}
@@ -82,6 +85,8 @@
 \tl_new:N \l_@@_fig_grid_tl
 \tl_new:N \l_@@_fig_axes_tl
 \tl_new:N \l_@@_fig_padding_tl
+\tl_new:N \l_@@_fig_aspect_tl
+\tl_new:N \l_@@_fig_number_tl
 \prg_new_conditional:Npnn \tc_draw_if_figure: { p , T , F , TF }
   {
     \bool_if:NTF \l_@@_fig_bool
@@ -117,6 +122,34 @@
     \tc_key_get:nN { axes } \l_@@_fig_axes_tl
     \tc_key_get:nN { figure-width } \l_@@_draw_width_tl
     \@@_frame_read:
+    \@@_fig_aspect:T { \@@_fig_run: }
+  }
+% The key |aspect| becomes a number; empty means one scale for both axes.
+\prg_new_protected_conditional:Npnn \@@_fig_aspect: { T }
+  {
+    \tc_key_get:nN { aspect } \l_@@_fig_aspect_tl
+    \tl_if_empty:NTF \l_@@_fig_aspect_tl
+      { \prg_return_true: }
+      {
+        \exp_args:NnV \tc_value_read:nnNF { rat } \l_@@_fig_aspect_tl
+          \l_@@_fig_number_tl
+          { \tl_set:Nn \l_@@_fig_number_tl { {0} {1} } }
+        \tl_set:Ne \l_@@_fig_number_tl
+          { \exp_args:Nno \tc_value_fp:nn { rat } \l_@@_fig_number_tl }
+        \fp_compare:nNnTF { \l_@@_fig_number_tl } > { 0 }
+          {
+            \tl_set_eq:NN \l_@@_fig_aspect_tl \l_@@_fig_number_tl
+            \prg_return_true:
+          }
+          {
+            \exp_args:NnV \tc_msg_report:nnn { bad-input }
+              \l_@@_fig_aspect_tl { positive }
+            \prg_return_false:
+          }
+      }
+  }
+\cs_new_protected:Npn \@@_fig_run:
+  {
     \bool_set:Nn \l_@@_frame_clip_bool
       {
         ! \tl_if_empty_p:N \l_@@_fig_window_tl ||
@@ -185,7 +218,8 @@
       { max ( \g_@@_fig_yb_fp , \l_@@_draw_ymax_fp ) }
   }
 % The window is never higher than wide, nor flatter than one to two. With
-% axes, it also holds the origin.
+% |aspect| it follows the objects on each axis instead. With axes, it also
+% holds the origin.
 \cs_new_protected:Npn \@@_fig_window:
   {
     \bool_if:NF \g_@@_fig_seen_bool
@@ -200,11 +234,18 @@
         \fp_gset:Nn \g_@@_fig_ya_fp { min ( 0 , \g_@@_fig_ya_fp ) }
         \fp_gset:Nn \g_@@_fig_yb_fp { max ( 0 , \g_@@_fig_yb_fp ) }
       }
-    \@@_fig_gap:
-    \@@_fig_pad:NNn \g_@@_fig_xa_fp \g_@@_fig_xb_fp
-      { \g_@@_fig_yb_fp - \g_@@_fig_ya_fp }
-    \@@_fig_pad:NNn \g_@@_fig_ya_fp \g_@@_fig_yb_fp
-      { ( \g_@@_fig_xb_fp - \g_@@_fig_xa_fp ) / 2 }
+    \tl_if_empty:NTF \l_@@_fig_aspect_tl
+      {
+        \@@_fig_gap:
+        \@@_fig_pad:NNn \g_@@_fig_xa_fp \g_@@_fig_xb_fp
+          { \g_@@_fig_yb_fp - \g_@@_fig_ya_fp }
+        \@@_fig_pad:NNn \g_@@_fig_ya_fp \g_@@_fig_yb_fp
+          { ( \g_@@_fig_xb_fp - \g_@@_fig_xa_fp ) / 2 }
+      }
+      {
+        \@@_fig_gap:NN \g_@@_fig_xa_fp \g_@@_fig_xb_fp
+        \@@_fig_gap:NN \g_@@_fig_ya_fp \g_@@_fig_yb_fp
+      }
     \tl_set:Ne \l_@@_fig_window_tl
       {
         \fp_use:N \g_@@_fig_xa_fp , \fp_use:N \g_@@_fig_xb_fp ,
@@ -229,6 +270,17 @@
     \fp_gsub:Nn \g_@@_fig_ya_fp { \l_@@_fig_gap_fp }
     \fp_gadd:Nn \g_@@_fig_yb_fp { \l_@@_fig_gap_fp }
   }
+% The margin of one axis, in its own units. An axis never has length zero.
+\cs_new_protected:Npn \@@_fig_gap:NN #1#2
+  {
+    \tl_if_empty:NTF \l_@@_fig_padding_tl
+      { \fp_set:Nn \l_@@_fig_gap_fp { 0.12 * ( #2 - #1 ) } }
+      { \fp_set:Nn \l_@@_fig_gap_fp { \l_@@_fig_padding_tl } }
+    \fp_compare:nNnF { #2 - #1 + 2 * \l_@@_fig_gap_fp } > { 0 }
+      { \fp_set:Nn \l_@@_fig_gap_fp { 1 } }
+    \fp_gsub:Nn #1 { \l_@@_fig_gap_fp }
+    \fp_gadd:Nn #2 { \l_@@_fig_gap_fp }
+  }
 \cs_new_protected:Npn \@@_fig_pad:NNn #1#2#3
   {
     \fp_set:Nn \l_@@_fig_gap_fp { max ( 0 , ( #3 - #2 + #1 ) / 2 ) }
@@ -242,6 +294,8 @@
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_fig_draw:
   {
+    \tl_if_empty:NF \l_@@_fig_aspect_tl
+      { \tc_draw_aspect:n { \l_@@_fig_aspect_tl } }
     \exp_args:NV \@@_draw_start:n \l_@@_fig_window_tl
     \str_case:VnF \l_@@_fig_grid_tl
       {
@@ -360,7 +414,11 @@
 \cs_new_protected:Npn \@@_fig_letter_try:nnnn #1#2#3#4
   {
     \fp_set:Nn \l_@@_fig_x_fp { #1 + #4 * cosd ( #3 ) }
-    \fp_set:Nn \l_@@_fig_y_fp { #2 + #4 * sind ( #3 ) }
+    \fp_set:Nn \l_@@_fig_y_fp
+      {
+        #2 + #4 * ( \l_@@_draw_scale_fp / \l_@@_draw_yscale_fp )
+        * sind ( #3 )
+      }
     \dim_set:Nn \l_@@_draw_mx_dim
       { \@@_draw_fmt:N \l_@@_fig_x_fp \l_@@_draw_ux_dim }
     \dim_set:Nn \l_@@_draw_my_dim

@@ -3,6 +3,7 @@
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/), phiên bản theo SemVer.
 
 ## [Unreleased]
+- Bỏ `\oltangent`, `\olcobweb`: tiếp tuyến dùng `\CalcDrawCalculus{op=tangent}`, đường mạng nhện dùng `\SeqDrawFormula{view=cobweb}` của TeX-Compute, đặt chung trong `TCFigure`; nét theo theme của gói. `olplot`, `olympcurve`, `olympidentity` giữ nguyên.
 - `olsubproof` → `olclaimproof`; `\olcyc`, `\olsym` → `\olsumcyc`, `\olsumsym`. Tên cũ không còn nhận.
 - `\olimmini` thành lệnh chung `\BookSideFigure[width=]{chữ}{hình}`, nét vẽ giữ nguyên; tên cũ không còn nhận.
 - `BookQuestion` mức cao nhất chỉ ghi tên mức một lần.

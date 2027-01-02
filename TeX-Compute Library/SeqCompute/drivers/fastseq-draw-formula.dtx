@@ -7,7 +7,8 @@
 % \section{Drawing a Formula sequence}
 %
 % The terms over their numbers with the limit, the steps of a recurrence
-% between its curve and the line $y=x$, or a table.
+% between its curve and the line $y=x$, or a table. The line has the role
+% |plot.identity|, the steps |plot.cobweb|, or |vector| with arrows.
 %
 % \end{documentation}
 %
@@ -127,6 +128,8 @@
 %    \end{macrocode}
 %
 % \subsection{Steps of a recurrence}
+% In a figure the curve goes on through the window of the figure. With
+% |show=none| the first term has no mark and no name.
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_od_cobweb:
   {
@@ -147,6 +150,11 @@
         \fp_set_eq:NN \l_@@_view_hi_fp \l_tc_chart_xb_fp
         \tc_draw_aspect:n { 1 }
         \@@_view_begin:
+        \tc_draw_if_figure:T
+          {
+            \tc_draw_window:NNNN \l_@@_view_xa_fp \l_@@_view_xb_fp
+              \l_@@_view_lo_fp \l_@@_view_hi_fp
+          }
         \@@_od_cobweb_draw:
         \tc_draw_end:
       }
@@ -170,7 +178,7 @@
 \cs_generate_variant:Nn \tc_draw_curve:nnnn { nene }
 \cs_new_protected:Npn \@@_od_cobweb_draw:
   {
-    \tc_draw_line:nn { line } { 1 , -1 , 0 }
+    \tc_draw_line:nn { plot.identity } { 1 , -1 , 0 }
     \tc_draw_curve:nene { curve }
       {
         \tc_tree_text:e
@@ -180,6 +188,21 @@
       { \fp_use:N \l_@@_view_xa_fp , \fp_use:N \l_@@_view_xb_fp }
     \int_step_inline:nn { \seq_count:N \l_@@_od_fp_seq - 1 }
       { \@@_od_step:n {##1} }
+    \seq_if_in:NnF \l_tc_chart_part_seq { none } { \@@_od_first: }
+    \tc_chart_extra:nT { fixed-point }
+      {
+        \seq_map_inline:Nn \l_@@_view_row_seq { \@@_od_fixed:n {##1} }
+      }
+    \tc_draw_if_axes:T
+      {
+        \@@_view_name:nnn { 1 }
+          { ( \fp_use:N \l_@@_view_xb_fp , 0 ) , right } { $x$ }
+        \@@_view_name:nnn { 2 }
+          { ( 0 , \fp_use:N \l_@@_view_hi_fp ) , above } { $y$ }
+      }
+  }
+\cs_new_protected:Npn \@@_od_first:
+  {
     \tc_draw_point:nen { point }
       { ( \seq_item:Nn \l_@@_od_fp_seq { 1 } , 0 ) } { }
     \use:e
@@ -193,14 +216,6 @@
           { below }
           { $u \exp_not:N \sb { \tc_object_item:n { _start } }$ }
       }
-    \tc_chart_extra:nT { fixed-point }
-      {
-        \seq_map_inline:Nn \l_@@_view_row_seq { \@@_od_fixed:n {##1} }
-      }
-    \@@_view_name:nnn { 1 }
-      { ( \fp_use:N \l_@@_view_xb_fp , 0 ) , right } { $x$ }
-    \@@_view_name:nnn { 2 }
-      { ( 0 , \fp_use:N \l_@@_view_hi_fp ) , above } { $y$ }
   }
 \cs_new_protected:Npn \@@_od_fixed:n #1
   {
@@ -213,7 +228,13 @@
       { 0.05 * ( \l_@@_view_hi_fp - \l_@@_view_lo_fp ) }
     \@@_view_text:enV
       {
-        ( \fp_eval:n { \l_@@_view_v_fp + 0.3 * \l_@@_view_u_fp } ,
+        ( \fp_eval:n
+            {
+              \l_@@_view_v_fp + 0.3 *
+              \tc_draw_if_figure:TF
+                { 0.05 * ( \l_@@_view_xb_fp - \l_@@_view_xa_fp ) }
+                { \l_@@_view_u_fp }
+            } ,
           \fp_eval:n { \l_@@_view_v_fp - \l_@@_view_u_fp } )
       }
       { right } \l_tc_chart_name_tl
@@ -235,7 +256,7 @@
   }
 \cs_new_protected:Npn \@@_od_step:nnn #1#2#3
   {
-    \tl_set:Nn \l_@@_view_tl { graph.edge.2 }
+    \tl_set:Nn \l_@@_view_tl { plot.cobweb }
     \tc_chart_extra:nT { arrows } { \tl_set:Nn \l_@@_view_tl { vector } }
     \fp_compare:nNnF {#1} = {#3}
       { \tc_draw_segment:Vee \l_@@_view_tl { (#2,#1) } { (#2,#3) } }

@@ -2,6 +2,10 @@
 
 ## Chưa phát hành
 
+### Đồ thị tô màu theo chiều biến thiên
+- `\CalcDrawFunction`: `show` nhận thêm `monotonicity`. Khoảng đồng biến vẽ bằng vai trò `curve.up`, khoảng nghịch biến bằng `curve.down`, khoảng hàm không đổi vẫn là `curve`. Dùng được cho hàm có tiệm cận đứng, hàm từng khúc, hàm trị tuyệt đối, hàm tuần hoàn và miền bị chặn.
+- `concavity` và `monotonicity` đều tô màu đường cong nên không dùng cùng lúc; viết cả hai thì báo `bad-choice`.
+
 ### Bảng biến thiên (review-023, phần B)
 - Đối tượng mới `Variation`: `\CalcDefineVariation`, `\CalcSolveVariation`, `\CalcDrawVariation`. Cho sẵn mốc `at`, dấu `signs`, giá trị `values`; dấu và giá trị không khớp nhau thì báo `bad-input`.
 - Sửa lỗi: hàng đạo hàm thiếu vạch đôi tại mốc hàm không xác định khi hai giới hạn của đạo hàm bằng nhau, như `(2x-1)/(x+1)` tại −1.

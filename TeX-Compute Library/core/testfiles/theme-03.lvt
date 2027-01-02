@@ -1,0 +1,36 @@
+% Roles of a rising or falling curve and of a cobweb in the shipped theme.
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\ExplSyntaxOff
+\usepackage{tccore}
+\ExplSyntaxOn
+\tl_new:N \l_test_tl
+\cs_new_protected:Npn \Role #1
+  {
+    \tc_theme_role:nN {#1} \l_test_tl
+    \iow_log:e { #1 :~ \exp_not:V \l_test_tl }
+  }
+\ExplSyntaxOff
+\begin{document}
+\START
+\TEST{Rising and falling}{
+  \Role{curve} \Role{curve.up} \Role{curve.down}
+  \begingroup
+    \TCTheme{mode=bw}
+    \Role{curve.up} \Role{curve.down}
+  \endgroup
+}
+\TEST{A cobweb looks as before}{
+  \Role{line} \Role{plot.identity}
+  \Role{graph.edge.2} \Role{plot.cobweb}
+}
+\TEST{A cobweb follows its parents}{
+  \begingroup
+    \TCStyle{role=graph.edge.2, style={red}}
+    \TCStyle{role=plot.identity, style={dashed}}
+    \Role{plot.cobweb} \Role{plot.identity} \Role{line}
+  \endgroup
+}
+\END

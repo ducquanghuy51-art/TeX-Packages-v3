@@ -170,6 +170,19 @@ $u_n$: $\SeqPrint{from=r.terms}$, giới hạn $\SeqPrint{from=r.limit}$.
 \begin{center}\SeqDrawFormula{id=r, view=cobweb, show={arrows, fixed-point}}\end{center}
 ```
 
+Ví dụ: Hình mạng nhện trong một khung chung
+
+```latex
+\SeqSolveFormula{id=r, recurrence={u_(n+1) = sqrt(3u_n + 4)}, init=1, n=5}
+\begin{center}
+\begin{TCFigure}[axes, aspect=0.65, window={-0.5, 5.5, -0.5, 5}]
+  \SeqDrawFormula{id=r, view=cobweb, show=none}
+  \draw[dashed] (4, 0) -- (4, 4);
+  \node[above left] at (4, 4) {$L = 4$};
+\end{TCFigure}
+\end{center}
+```
+
 Ví dụ: Dãy Fibonacci
 
 ```latex

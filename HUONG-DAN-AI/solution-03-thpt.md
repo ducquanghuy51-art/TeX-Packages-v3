@@ -437,17 +437,7 @@ Công thức và bài tương tự.
 
 ### Đồ thị
 
-- `\smaxes{xmin}{xmax}{ymin}{ymax}`: Hệ trục, dùng trong tikzpicture.
-  - `{xmin}`: đầu trái trục hoành
-  - `{xmax}`: đầu phải trục hoành
-  - `{ymin}`: đầu dưới trục tung
-  - `{ymax}`: đầu trên trục tung
-- `\smplot[màu]{từ}{đến}{biểu thức}`: Một nhánh đồ thị.
-  - `[màu]`: bỏ trống là smPrimary
-  - `{từ}`: hoành độ đầu
-  - `{đến}`: hoành độ cuối
-  - `{biểu thức}`: viết theo \x
-- `\smhl{điểm}`: Chấm nổi bật.
+- `\smhl{điểm}`: Chấm nổi bật, đặt trong TCFigure hoặc tikzpicture.
   - `{điểm}`: viết cả ngoặc tròn
 - `\smnote[rộng]{đích}{chỗ đặt}{chữ}`: Chú thích có mũi tên.
   - `[rộng]`: bề rộng chữ; bỏ trống là 2.4cm
@@ -455,17 +445,15 @@ Công thức và bài tương tự.
   - `{chỗ đặt}`: điểm đặt chữ
   - `{chữ}`: lời chú thích
 
-Đồ thị bậc ba tô theo chiều biến thiên.
+Đồ thị bậc ba tô theo chiều biến thiên. Trục và đường cong do TeX-Compute vẽ: nạp thêm gói fastfunc với tùy chọn draw.
 
 ```latex
-\begin{tikzpicture}[x=1.2cm,y=0.78cm]
-  \smaxes{-1.15}{3.7}{-1.7}{3.9}
-  \smplot[smScore]{-0.9}{0}{-\x*\x*\x+3*\x*\x-1}
-  \smplot[smAnswer]{0}{2}{-\x*\x*\x+3*\x*\x-1}
-  \smplot[smScore]{2}{2.9}{-\x*\x*\x+3*\x*\x-1}
+\begin{TCFigure}[figure-width=5.8cm, aspect=0.75, axes, ticks=false, axis-labels={$x$, $y$}]
+  \CalcDrawFunction{expr=-x^3+3x^2-1, domain={[-0.9, 2.9]}, show=monotonicity}
+  \node[below left, font=\scriptsize, inner sep=2pt] at (0,0) {$O$};
   \smhl{(0,-1)}\smhl{(2,3)}
   \smnote[1.75cm]{(2,3)}{(3.05,3.55)}{Điểm cực đại $(2;3)$}
-\end{tikzpicture}
+\end{TCFigure}
 ```
 
 ### Phân tích đề

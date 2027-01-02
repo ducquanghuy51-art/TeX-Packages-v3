@@ -68,6 +68,9 @@ SC["fastfunc", "Calc", "Function"] = [
     ("Bảng biến thiên phân thức", "expr = (2x - 1)/(x + 1)", [N(-1, 2)], "view = variation-table"),
     ("Bảng xét dấu", "expr = (x^2 - 4)/(x - 1)", [N(-2, 1, 2)], "view = sign-table"),
     ("Bảng giá trị", "expr = x^2 - 2x, at = {-1, 0, 1, 2, 3}", [N(-1, 0, 1, 2, 3)], "view = value-table"),
+    ("Tô màu theo chiều biến thiên, tiệm cận đứng x=1", "expr = (x^2 - x + 1)/(x - 1)",
+     [F("(x*x-x+1)/(x-1)", -1, .7), F("(x*x-x+1)/(x-1)", 1.3, 3), S((1, -2), (1, 4)), P(0, -1), P(2, 3), ROLE("curve.up"), ROLE("curve.down"), AX],
+     "show = {monotonicity, extrema, asymptotes}"),
 ]
 SC["fastfunc", "Calc", "Calculus"] = [
     ("Tiếp tuyến của x^3-2x tại x=0 và x=1", "op = tangent, function = x^3 - 2*x, at = {0, 1}", [F("x**3-2*x", -1.4, 1.6), P(0, 0), P(1, -1), S((-.5, 1), (.9, -1.8)), S((0, -2), (1.8, -.2)), AX]),
@@ -442,7 +445,7 @@ SC["fastseq", "Seq", "Formula"] = [
     ("Dãy Fibonacci", "recurrence={u_(n+2) = u_(n+1) + u_n}, init={1, 1}, n=7", [SEQ([1, 1, 2, 3, 5, 8, 13]), AX]),
     ("Tổng riêng của n^2 dưới dạng dãy", "sequence=n^2, op=partial-sum, n=5", [SEQ([1, 5, 14, 30, 55]), AX]),
     ("Mạng nhện của u/2 + 3, u_1 = 1", "recurrence={u_(n+1) = u_n/2 + 3}, init=1, n=4",
-     [F("x/2+3", 1, 6), S((1, 1), (5, 5)), S((1, 0), (1, 3.5)), S((1, 3.5), (3.5, 3.5)), S((3.5, 3.5), (3.5, 4.75)), P(6, 6)], "view = cobweb, show = fixed-point"),
+     [F("x/2+3", 1, 6), S((1, 1), (5, 5)), S((1, 0), (1, 3.5)), S((1, 3.5), (3.5, 3.5)), S((3.5, 3.5), (3.5, 4.75)), P(6, 6), ROLE("plot.identity"), ROLE("plot.cobweb")], "view = cobweb, show = fixed-point"),
     ("Bảng năm số hạng", "expr=n^2, n=5", [N(1, 4, 9, 16, 25)], "view = table")]
 SC["fastseq", "Seq", "Finance"] = [
     ("Lãi kép 10000, 8%, 5 kì", "kind=compound, principal=10000, rate=8/100, periods=5", [B(*[1.08**k for k in range(6)]), AX]),

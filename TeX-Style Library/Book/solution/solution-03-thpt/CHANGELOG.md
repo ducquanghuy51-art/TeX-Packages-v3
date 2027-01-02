@@ -1,4 +1,5 @@
 ## [Unreleased]
+- Bỏ `\smaxes`, `\smplot` và các style `sm axis`, `sm label`, `sm curve`: đồ thị dùng `TCFigure` với `\CalcDrawFunction{..., show=monotonicity}` của TeX-Compute, nhánh tăng xanh, nhánh giảm đỏ, theme `monochrome` vẽ nhánh giảm nét đứt. `\smhl`, `\smnote` giữ nguyên, đặt được trong `TCFigure`.
 - Bỏ `\smbbt`: bảng biến thiên dùng `\CalcDrawVariation` hoặc `\CalcDrawFunction` của TeX-Compute (`\usepackage[draw]{fastfunc}`), nét theo theme của gói.
 - Theme của gói khai thêm nét cho bảng biến thiên của TeX-Compute (`\CalcDrawVariation`, `\CalcDrawFunction`): khung, nền, dấu, mũi tên, cực trị.
 - `smfasttip` → `smtip`; tên cũ không còn nhận. `\smtfitem`, `\smconc`: giá trị ý là `true` hoặc `false` thay cho `Đ`, `S`; giá trị khác báo lỗi `TF-VALUE`.

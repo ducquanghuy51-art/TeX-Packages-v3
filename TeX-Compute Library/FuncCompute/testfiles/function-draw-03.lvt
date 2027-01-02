@@ -1,0 +1,60 @@
+% Graphs coloured by direction; message raised here: bad-choice
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage[draw]{fastfunc}
+\ExplSyntaxOn
+\tc_draw_trace:n { on }
+\ExplSyntaxOff
+\CalcSetup{ locale = en }
+\begin{document}
+\START
+\TEST{polynomials}{\par
+  \CalcSolveFunction{id = g, expr = x^3 - 3x}
+  \CalcDrawFunction{ id = g, show = {monotonicity, extrema} }\par
+  \CalcSolveFunction{id = g, expr = x^3}
+  \CalcDrawFunction{ id = g, show = monotonicity }\par
+  \CalcSolveFunction{id = g, expr = x^3 - 3x, domain = {[-1, 3]}}
+  \CalcDrawFunction{ id = g, show = {monotonicity, endpoints} }\par
+}
+\TEST{vertical asymptotes}{\par
+  \CalcSolveFunction{id = g, expr = (2x - 1)/(x + 1)}
+  \CalcDrawFunction{ id = g, show = {monotonicity, asymptotes} }\par
+  \CalcSolveFunction{id = g, expr = (x^2 - x + 1)/(x - 1)}
+  \CalcDrawFunction{ id = g, show = {monotonicity, asymptotes, extrema} }\par
+}
+\TEST{corners, pieces and constant parts}{\par
+  \CalcSolveFunction{id = g, expr = abs(x^2 - 1)}
+  \CalcDrawFunction{ id = g, show = monotonicity }\par
+  \CalcSolveFunction{id = g, expr = abs(x - 1) + abs(x + 1)}
+  \CalcDrawFunction{ id = g, show = monotonicity }\par
+  \CalcSolveFunction{id = g, pieces = {x + 1 : x < 0, 1 : 0 <= x <= 2, (x - 3)^2 : x > 2}}
+  \CalcDrawFunction{ id = g, show = monotonicity }\par
+  \CalcSolveFunction{id = g, expr = 2}
+  \CalcDrawFunction{ id = g, show = monotonicity }\par
+}
+\TEST{periods and a wide window}{\par
+  \CalcSolveFunction{id = g, expr = sin(x)}
+  \CalcDrawFunction{ id = g, show = monotonicity }\par
+  \CalcSolveFunction{id = g, expr = tan(x)}
+  \CalcDrawFunction{ id = g, show = {monotonicity, asymptotes} }\par
+  \CalcSolveFunction{id = g, expr = x + 2sin(x)}
+  \CalcDrawFunction{ id = g, show = monotonicity }\par
+}
+\TEST{with another graph, in a figure}{\par
+  \CalcSolveFunction{id = g, expr = x^2}
+  \CalcDrawFunction{ id = g, show = monotonicity, between = x + 2 }\par
+  \CalcSolveFunction{id = g, expr = sin(x)}
+  \begin{TCFigure}[axes, window = {-10, 10, -2, 2}]
+    \CalcDrawFunction{ id = g, show = monotonicity }
+  \end{TCFigure}\par
+}
+\TEST{one colouring only}{\par
+  \CalcSetup{ on-error = warning }
+  \CalcSolveFunction{id = g, expr = x^3 - 3x}
+  \CalcDrawFunction{ id = g, show = {concavity, monotonicity} }\par
+}
+\END

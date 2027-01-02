@@ -483,28 +483,14 @@ Tâm ngoại tiếp, trực tâm, đường cao và các dấu góc. Đổi cỡ
 
 - `\begin{olplot}[tùy chọn]`: Hệ trục của gói.
   - `[tùy chọn]`: tùy chọn của axis trong pgfplots
-- `\oltangent[kiểu]{f}{df}{x0}{a}{b}`: Tiếp tuyến của đồ thị, dùng trong olplot.
-  - `[kiểu]`: kiểu nét TikZ
-  - `{f}`: tên hàm đã khai
-  - `{df}`: tên đạo hàm đã khai
-  - `{x0}`: hoành độ tiếp điểm
-  - `{a}`: đầu đoạn vẽ
-  - `{b}`: cuối đoạn vẽ
-- `\olcobweb[kiểu]{f}{x0}{số bước}`: Đường mạng nhện của dãy lặp, dùng trong olplot.
-  - `[kiểu]`: kiểu nét TikZ
-  - `{f}`: tên hàm đã khai
-  - `{x0}`: số hạng đầu
-  - `{số bước}`: số lần lặp
 
-Dãy lặp hội tụ và một tiếp tuyến.
+Dãy lặp và đường thẳng y = x. Tiếp tuyến và đường mạng nhện vẽ bằng gói tính toán: \CalcDrawCalculus{op=tangent}, \SeqDrawFormula{view=cobweb}.
 
 ```latex
 \begin{olplot}[xmin=0,xmax=1,ymin=0,ymax=0.8,
-    declare function={f(\x)=2.8*\x*(1-\x); df(\x)=2.8*(1-2*\x);}]
+    declare function={f(\x)=2.8*\x*(1-\x);}]
   \addplot[olympcurve,domain=0:1,samples=80]{f(x)};
   \addplot[olympidentity,domain=0:1,samples=2]{x};
-  \oltangent{f}{df}{0.3}{0.05}{0.55}
-  \olcobweb{f}{0.2}{7}
 \end{olplot}
 ```
 

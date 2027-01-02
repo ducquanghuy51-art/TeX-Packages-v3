@@ -12,6 +12,13 @@
 % |lower| to |upper|, and |partition| the strips of a sum. A periodic
 % function is drawn over two periods.
 %
+% |show=concavity| gives the parts of one bend a colour of their own.
+% |show=monotonicity| draws every part where the function rises in the role
+% |curve.up| and every part where it falls in |curve.down|; a constant part
+% stays |curve|. The signs are those of the field |monotonic|, so the
+% colours change at the extrema, at the corners and at the vertical
+% asymptotes. The two cannot be asked for together: |bad-choice|.
+%
 % \begin{function}{\fastfunc_function_draw:}
 %   \begin{syntax}
 %     \cs{fastfunc_function_draw:}
@@ -35,6 +42,8 @@
 \tl_new:N \l_@@_gdraw_strip_tl
 \tl_new:N \l_@@_gdraw_other_tl
 \tl_new:N \l_@@_gdraw_side_tl
+\tl_new:N \l_@@_gdraw_way_tl
+\fp_new:N \l_@@_gdraw_turn_fp
 \prop_new:N \l_@@_gdraw_end_prop
 \cs_new_protected:Npn \fastfunc_function_draw:
   {
@@ -54,8 +63,9 @@
     \@@_view_setup:n
       {
         asymptotes , roots , extrema , inflections , endpoints ,
-        projections , tangent-points , concavity
+        projections , tangent-points , concavity , monotonicity
       }
+    \@@_gdraw_one_colour:
     \@@_view_reset:
     \@@_tab_width:Nn \l_@@_view_gap_fp { 0 }
     \fp_compare:nNnT \l_@@_view_gap_fp > { 0 }
@@ -75,10 +85,23 @@
     \@@_view_part:nT { asymptotes }
       { \@@_view_lines:Nn \l_@@_lines_seq { plot.asymptote } }
     \@@_view_extra:nT { projections } { \@@_gdraw_feet: }
+    \@@_view_extra:nT { monotonicity } { \@@_gdraw_trend: }
     \@@_view_curve:
     \@@_view_lines:Nn \l_@@_gdraw_line_seq { plot.tangent }
     \@@_view_dots:
     \tc_draw_end:
+  }
+% A curve has one colouring: by its bend or by its direction.
+\cs_new_protected:Npn \@@_gdraw_one_colour:
+  {
+    \@@_view_extra:nT { concavity }
+      {
+        \@@_view_extra:nT { monotonicity }
+          {
+            \tc_object_fail:nnnne { tccore } { bad-choice } { show }
+              { concavity,~monotonicity } { concavity,~monotonicity }
+          }
+      }
   }
 %    \end{macrocode}
 %
@@ -181,6 +204,121 @@
       { \@@_view_plot:n { { curve.secondary } {#6} {#2} {#3} {#4} {#5} } }
       { \@@_view_plot:n { { curve } {#6} {#2} {#3} {#4} {#5} } }
   }
+%    \end{macrocode}
+%
+% \subsection{Rising and falling}
+%
+% The window comes from the whole curve, so it is the same with and without
+% the colours. Then the cells of the first derivative take the place of the
+% bands. Their ends are shared, hence the curve has no gap at an extremum
+% and no part is drawn twice.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_gdraw_trend:
+  {
+    \seq_clear:N \l_@@_view_plot_seq
+    \@@_view_take:nN { _slope } \l_@@_slope_seq
+    \tl_if_empty:NTF \l_@@_free_tl
+      { \@@_gdraw_trend_cells: } { \@@_gdraw_trend_turns: }
+    \tl_if_empty:NF \l_@@_gdraw_other_tl { \@@_gdraw_other: }
+  }
+% The signs are searched from $-10$ to $10$ when the object is solved. A
+% window that reaches further needs its own cells.
+\cs_new_protected:Npn \@@_gdraw_trend_cells:
+  {
+    \fp_compare:nNnT { max( - \l_@@_view_xa_fp , \l_@@_view_xb_fp ) } > { 10 }
+      {
+        \fp_set_eq:NN \l_@@_base_lo_fp \l_@@_view_xa_fp
+        \fp_set_eq:NN \l_@@_base_hi_fp \l_@@_view_xb_fp
+        \@@_cells:nN { 1 } \l_@@_slope_seq
+      }
+    \seq_map_inline:Nn \l_@@_slope_seq { \@@_gdraw_way:nnnnnn ##1 }
+  }
+% The cells of one period, copied to each period in the window.
+\cs_new_protected:Npn \@@_gdraw_trend_turns:
+  {
+    \fp_set:Nn \l_@@_gdraw_turn_fp { \@@_const:V \l_@@_period_tl }
+    \int_step_inline:nnn
+      { \@@_gdraw_turn:nn { floor } { \l_@@_view_xa_fp } }
+      { \@@_gdraw_turn:nn { ceil } { \l_@@_view_xb_fp } - 1 }
+      {
+        \seq_map_inline:Nn \l_@@_slope_seq
+          { \@@_gdraw_turn:nnnnnnn {##1} ####1 }
+      }
+  }
+\cs_new:Npn \@@_gdraw_turn:nn #1#2
+  { \fp_to_int:n { #1 ( #2 / \l_@@_gdraw_turn_fp ) } }
+\cs_new_protected:Npn \@@_gdraw_turn:nnnnnnn #1#2#3#4#5#6#7
+  {
+    \use:e
+      {
+        \exp_not:N \@@_gdraw_way:nnnnnn {#2}
+          { \@@_gdraw_moved:nn {#1} {#3} } { \@@_gdraw_moved:nn {#1} {#4} }
+      }
+      {#5} {#6} {#7}
+  }
+\cs_new:Npn \@@_gdraw_moved:nn #1#2
+  {
+    {x} { \fp_eval:n { \@@_const:n {#2} + (#1) * \l_@@_gdraw_turn_fp } } { }
+  }
+% One more cell. It goes on with the last one if nothing changes between
+% them, as at the origin for $x^3$.
+\cs_new_protected:Npn \@@_gdraw_way:nnnnnn #1#2#3#4#5#6
+  {
+    \tl_set:Ne \l_@@_view_role_tl
+      {
+        \str_case:nnF {#1}
+          { { 1 } { curve.up } { -1 } { curve.down } } { curve }
+      }
+    \bool_set_false:N \l_@@_st_bool
+    \seq_get_right:NNT \l_@@_view_plot_seq \l_@@_gdraw_way_tl
+      { \@@_gdraw_way_test:nnn {#2} {#4} {#6} }
+    \bool_if:NTF \l_@@_st_bool
+      { \seq_pop_right:NN \l_@@_view_plot_seq \l_@@_gdraw_way_tl }
+      { \tl_set:Nn \l_@@_gdraw_way_tl { { } { } {#2} { } {#4} } }
+    \seq_put_right:Ne \l_@@_view_plot_seq
+      {
+        { \l_@@_view_role_tl } { \exp_not:n {#6} }
+        { \tl_item:Nn \l_@@_gdraw_way_tl { 3 } } { \exp_not:n {#3} }
+        { \tl_item:Nn \l_@@_gdraw_way_tl { 5 } } {#5}
+      }
+  }
+\cs_new_protected:Npn \@@_gdraw_way_test:nnn #1#2#3
+  {
+    \bool_set:Nn \l_@@_st_bool
+      {
+        \bool_lazy_all_p:n
+          {
+            {
+              \str_if_eq_p:ee
+                { \tl_item:Nn \l_@@_gdraw_way_tl { 1 } } { \l_@@_view_role_tl }
+            }
+            {
+              \str_if_eq_p:ee
+                { \tl_item:Nn \l_@@_gdraw_way_tl { 2 } } { \exp_not:n {#3} }
+            }
+            {
+              \str_if_eq_p:ee
+                { \tl_item:Nn \l_@@_gdraw_way_tl { 6 } #2 } { 11 }
+            }
+            {
+              \fp_compare_p:nNn
+                {
+                  abs
+                    (
+                      \@@_const:e { \tl_item:Nn \l_@@_gdraw_way_tl { 4 } }
+                      - ( \@@_const:n {#1} )
+                    )
+                }
+                < { 1e-9 }
+            }
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{The window}
+%
+%    \begin{macrocode}
 % A bounded domain is shown as a whole; a half line from its end.
 \cs_new_protected:Npn \@@_gdraw_span:
   {

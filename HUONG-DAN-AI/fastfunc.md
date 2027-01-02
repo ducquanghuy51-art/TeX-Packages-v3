@@ -68,7 +68,7 @@ Khai một trong các cách:
 Thêm vào lệnh vẽ:
 
 - `view`: Kiểu hình hoặc bảng; mỗi đối tượng có danh sách riêng (một trong `graph`, `variation-table`, `sign-table`, `value-table`); ví dụ `view=variation-table`
-- `show`: Các phần vẽ thêm, thay cho phần mặc định của đối tượng; none thì không vẽ phần nào; ví dụ `show={signs, values, arrows, stationary}`
+- `show`: các phần được vẽ. Đồ thị: asymptotes, roots, extrema, inflections, endpoints, projections, tangent-points, concavity (tô màu theo bề lõm), monotonicity (tô màu theo đồng biến, nghịch biến); chỉ chọn một trong hai cách tô màu. Bảng biến thiên: signs, values, arrows, stationary; ví dụ `show={signs, values, arrows, stationary}`
 - `tangents-at`: Các hoành độ cần vẽ tiếp tuyến; ví dụ `tangents-at={0, 3/2}`
 - `between`: Hai đồ thị giới hạn hình phẳng, hoặc hai số cần chèn thêm số vào giữa; ví dụ `between=d`
 - `lower`: Cận dưới; ví dụ `lower=0`
@@ -120,6 +120,30 @@ Ví dụ: Bảng biến thiên rộng theo ý muốn
 ```latex
 \CalcSolveFunction{id = f, expr = x^4 - 2x^2}
 \begin{center}\CalcDrawFunction{id = f, view = variation-table, figure-width = 12cm}\end{center}
+```
+
+Ví dụ: Đồ thị tô màu theo đồng biến, nghịch biến
+
+```latex
+\CalcSolveFunction{id = f, expr = x^3 - 3x}
+\begin{center}\CalcDrawFunction{id = f, show = {monotonicity, extrema}}\end{center}
+Chiều biến thiên: \CalcPrint{from = f.monotonic}.
+```
+
+Ví dụ: Đồ thị và đường thẳng y = m trong một khung
+
+```latex
+\CalcSolveFunction{id = f, expr = x^3 - 3x}
+\begin{center}
+\begin{TCFigure}[axes, axis-labels = {$x$, $y$}, window = {-3, 3, -4, 4}, aspect = 0.65, figure-width = 9cm]
+  \CalcDrawFunction{id = f, show = {monotonicity, extrema}}
+  \draw[dashed] (-3, 1) -- (3, 1);
+  \node[above left] at (3, 1) {$y = m$};
+  \node[above] at (-1, 2) {cực đại};
+  \node[below] at (1, -2) {cực tiểu};
+\end{TCFigure}
+\end{center}
+Đường thẳng $y = m$ cắt đồ thị tại ba điểm phân biệt khi $-2 < m < 2$.
 ```
 
 Ví dụ: Miền giữa hai đồ thị đã đặt tên

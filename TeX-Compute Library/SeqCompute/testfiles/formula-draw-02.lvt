@@ -1,0 +1,49 @@
+% A cobweb with show=none, and in a TCFigure with and without aspect.
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage[draw]{fastseq}
+\ExplSyntaxOn
+\tc_draw_trace:n { on }
+\ExplSyntaxOff
+\SeqSetup{ locale = en }
+\begin{document}
+\sbox0{$x$ {\small $x$} {\scriptsize $x$}}
+\START
+\SeqSolveFormula{ id = r, recurrence = {u_(n+1) = u_n/2 + 3}, init = 1, n = 4 }
+\TEST{cobweb-show-none}{
+  \par
+  \SeqDrawFormula{ id = r, view = cobweb, show = none }
+  \par
+  \SeqDrawFormula{ id = r, view = cobweb, show = {none, arrows} }
+  \par
+}
+\TEST{cobweb-fills-the-figure}{
+  \par
+  \begin{TCFigure}[axes]
+    \SeqDrawFormula{ id = r, view = cobweb }
+  \end{TCFigure}
+  \par
+  \begin{TCFigure}[window = {-1, 9, -2, 8}]
+    \SeqDrawFormula{ id = r, view = cobweb, show = none }
+  \end{TCFigure}
+  \par
+}
+\TEST{cobweb-in-a-figure-with-aspect}{
+  \par
+  \begin{TCFigure}[axes, aspect = 0.6]
+    \SeqDrawFormula{ id = r, view = cobweb, show = {arrows, fixed-point} }
+    \draw (6, 6) -- (6, 0);
+  \end{TCFigure}
+  \par
+}
+\TEST{cobweb-with-other-styles}{
+  \par
+  \SeqDrawFormula{ id = r, view = cobweb,
+    style = {plot.identity = {dashed}, plot.cobweb = {blue}} }
+  \par
+}
+\END

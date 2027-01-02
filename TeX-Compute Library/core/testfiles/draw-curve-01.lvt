@@ -1,0 +1,58 @@
+% Dashed curves are one stroke; full curves keep their segments.
+\input{regression-test.tex}
+\documentclass{article}
+\ExplSyntaxOn
+\debug_on:n { check-declarations, deprecation }
+\msg_redirect_class:nn { warning } { info }
+\ExplSyntaxOff
+\usepackage[draw]{tccore}
+\ExplSyntaxOn
+\tl_set:Nn \l_tc_locale_tl { en }
+\ior_new:N \l_test_ior
+\int_new:N \l_test_int
+\cs_new_protected:Npn \Curve #1#2
+  {
+    \tc_draw_begin:n { -3 , 3 , -2 , 2 }
+    \tc_draw_curve:nnnn {#1} {#2} { x } { -2 , 2 }
+    \tc_draw_end:
+  }
+\cs_new_protected:Npn \Path #1#2
+  {
+    \tc_draw_begin:n { -3 , 3 , -2 , 2 }
+    \tc_draw_path:nn {#1} {#2}
+    \tc_draw_end:
+  }
+% The strokes written to the file of the figure.
+\cs_new_protected:Npn \Strokes
+  {
+    \int_zero:N \l_test_int
+    \ior_open:Nn \l_test_ior { draw-curve-01.tikz }
+    \ior_str_map_inline:Nn \l_test_ior
+      { \str_if_in:nnT {##1} { -- } { \int_incr:N \l_test_int } }
+    \ior_close:N \l_test_ior
+    \iow_log:e { strokes:~ \int_use:N \l_test_int }
+  }
+\ExplSyntaxOff
+\NewDocumentEnvironment{Count}{+b}{%
+  \begin{TCFigure}[window={-3, 3, -2, 2}, file=draw-curve-01]#1\end{TCFigure}%
+  \Strokes\par}{}
+\begin{document}
+\START
+\TEST{Curves}{
+  \begin{Count}\Curve{curve}{x/2}\end{Count}
+  \begin{Count}\Curve{curve.strict}{x/2}\end{Count}
+}
+\TEST{A gap or the window starts a new stroke}{
+  \begin{Count}\Curve{curve.strict}{1/x}\end{Count}
+  \begin{Count}\Curve{curve.strict}{sqrt(x^2 - 1)}\end{Count}
+}
+\TEST{Paths}{
+  \begin{Count}\Path{curve}{(0,0);(1,0);(1,1);(0,1);(0,0)}\end{Count}
+  \begin{Count}\Path{curve.strict}{(0,0);(1,0);(1,1);(0,1);(0,0)}\end{Count}
+  \begin{Count}\Path{plot.asymptote}{(0,0);(1,0);(1,1)}\end{Count}
+}
+\TEST{Dotted style}{
+  \TCStyle{role=curve, style={dotted}}
+  \begin{Count}\Curve{curve}{x/2}\end{Count}
+}
+\END

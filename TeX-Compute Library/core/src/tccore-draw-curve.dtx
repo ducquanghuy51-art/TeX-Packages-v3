@@ -1,0 +1,196 @@
+% \iffalse meta-comment
+% Part of tccore. Typeset through tccore-draw.dtx.
+% \fi
+%
+% \begin{documentation}
+%
+% \section{Paths and curves}
+%
+% A path and a sampled curve are drawn segment by segment, each cut by the
+% window. With a dashed or dotted style the segments that follow each other
+% become one stroke: a dash is longer than a segment, so dashes that start
+% again at every segment would look like a full line.
+%
+% \begin{function}{\tc_draw_path:nn, \tc_draw_curve:nnnn}
+%   \begin{syntax}
+%     \cs{tc_draw_path:nn} \Arg{role} \Arg{(x1,y1);...}
+%     \cs{tc_draw_curve:nnnn} \Arg{role} \Arg{expr} \Arg{var} \Arg{a,b}
+%   \end{syntax}
+%   A broken line; the graph of an expression over an interval. They also
+%   have |e| variants. Not expandable.
+% \end{function}
+%
+% \end{documentation}
+%
+% \begin{implementation}
+%
+% \section{Paths and curves}
+%
+%    \begin{macrocode}
+%<*code>
+%<@@=tc>
+\bool_new:N \l_@@_draw_join_bool
+\tl_new:N \l_@@_draw_stroke_tl
+\fp_new:N \l_@@_draw_end_x_fp \fp_new:N \l_@@_draw_end_y_fp
+%    \end{macrocode}
+%
+% \subsection{One stroke from many segments}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_draw_join_start:
+  {
+    \exp_args:Ne \@@_draw_join_style:n { \tl_to_str:N \l_@@_draw_opt_tl }
+    \tl_clear:N \l_@@_draw_stroke_tl
+  }
+\cs_new_protected:Npn \@@_draw_join_style:n #1
+  {
+    \bool_set_false:N \l_@@_draw_join_bool
+    \str_if_in:nnT {#1} { dash }
+      { \bool_set_true:N \l_@@_draw_join_bool }
+    \str_if_in:nnT {#1} { dotted }
+      { \bool_set_true:N \l_@@_draw_join_bool }
+  }
+\cs_new_protected:Npn \@@_draw_join_stop:
+  {
+    \@@_draw_stroke:
+    \bool_set_false:N \l_@@_draw_join_bool
+  }
+\cs_new_protected:Npn \@@_draw_stroke:
+  {
+    \tl_if_empty:NF \l_@@_draw_stroke_tl
+      {
+        \use:e
+          {
+            \exp_not:N \draw[\exp_not:V \l_@@_draw_opt_tl]
+              \l_@@_draw_stroke_tl ;
+          }
+        \tl_clear:N \l_@@_draw_stroke_tl
+      }
+  }
+% A segment that does not start at the end of the last one, as after a gap
+% or at the edge of the window, starts a new stroke. Coordinates have four
+% decimals.
+\cs_new_protected:Npn \@@_draw_join:nnnn #1#2#3#4
+  {
+    \bool_lazy_or:nnT
+      { \tl_if_empty_p:N \l_@@_draw_stroke_tl }
+      {
+        \fp_compare_p:n
+          {
+            max ( abs ( #1 - \l_@@_draw_end_x_fp ) ,
+              abs ( #2 - \l_@@_draw_end_y_fp ) ) > 2e-4
+          }
+      }
+      {
+        \@@_draw_stroke:
+        \tl_set:Nn \l_@@_draw_stroke_tl { (#1,#2) }
+      }
+    \tl_put_right:Nn \l_@@_draw_stroke_tl { -- (#3,#4) }
+    \fp_set:Nn \l_@@_draw_end_x_fp {#3}
+    \fp_set:Nn \l_@@_draw_end_y_fp {#4}
+  }
+%    \end{macrocode}
+%
+% \subsection{Paths}
+%
+% A path of one or two segments is a guide, not a curve: each segment keeps
+% its own dashes, so the corner is always marked.
+%    \begin{macrocode}
+\cs_new_protected:Npn \tc_draw_path:nn #1#2
+  {
+    \@@_draw_open:n { path } \@@_draw_clear:
+    \tl_set:Ne \l_@@_draw_tmp_tl { \tl_to_str:n {#2} }
+    \seq_set_split:NnV \l_@@_draw_pts_seq { ; } \l_@@_draw_tmp_tl
+    \seq_remove_all:Nn \l_@@_draw_pts_seq {}
+    \int_set:Nn \l_@@_draw_n_int { \seq_count:N \l_@@_draw_pts_seq }
+    \tl_clear:N \l_@@_draw_arg_tl
+    \@@_draw_emit:nnnN { path } {#1} { \l_@@_draw_arg_tl }
+      {
+        \int_compare:nNnT \l_@@_draw_n_int > { 3 } { \@@_draw_join_start: }
+        \int_step_inline:nn { \l_@@_draw_n_int - 1 }
+          {
+            \@@_draw_pt:eNN { \seq_item:Nn \l_@@_draw_pts_seq {##1} }
+              \l_@@_draw_xa_fp \l_@@_draw_ya_fp
+            \@@_draw_pt:eNN { \seq_item:Nn \l_@@_draw_pts_seq {##1+1} }
+              \l_@@_draw_xb_fp \l_@@_draw_yb_fp
+            \@@_draw_clip:NNNN \l_@@_draw_xa_fp \l_@@_draw_ya_fp
+              \l_@@_draw_xb_fp \l_@@_draw_yb_fp
+            \bool_if:NT \l_@@_draw_clip_ok_bool
+              {
+                \@@_draw_seg:VNNNN \l_@@_draw_opt_tl
+                  \l_@@_draw_ca_fp \l_@@_draw_cb_fp
+                  \l_@@_draw_cc_fp \l_@@_draw_cd_fp
+                \tl_put_right:Ne \l_@@_draw_arg_tl
+                  { (\@@_draw_fmt:N \l_@@_draw_ca_fp,
+                     \@@_draw_fmt:N \l_@@_draw_cb_fp)--
+                    (\@@_draw_fmt:N \l_@@_draw_cc_fp,
+                     \@@_draw_fmt:N \l_@@_draw_cd_fp); }
+              }
+          }
+        \@@_draw_join_stop:
+      }
+  }
+\cs_generate_variant:Nn \tc_draw_path:nn { ne }
+%    \end{macrocode}
+%
+% \subsection{Curves}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_draw_curve_walk:
+  {
+    \bool_set_false:N \l_@@_draw_pen_bool
+    \int_zero:N \l_@@_draw_idx_int
+    \seq_map_inline:Nn \l_@@_draw_eval_seq
+      {
+        \fp_set:Nn \l_@@_draw_cur_fp
+          { \l_@@_draw_xa_fp + \l_@@_draw_idx_int*\l_@@_draw_step_fp }
+        \str_if_eq:nnTF {##1} { nan }
+          { \bool_set_false:N \l_@@_draw_pen_bool }
+          {
+            \fp_set:Nn \l_@@_draw_yb_fp {##1}
+            \bool_if:NT \l_@@_draw_pen_bool
+              {
+                \@@_draw_clip:NNNN \l_@@_draw_ca_fp \l_@@_draw_cb_fp
+                  \l_@@_draw_cur_fp \l_@@_draw_yb_fp
+                \bool_if:NT \l_@@_draw_clip_ok_bool
+                  { \@@_draw_seg:VNNNN \l_@@_draw_opt_tl
+                      \l_@@_draw_ca_fp \l_@@_draw_cb_fp
+                      \l_@@_draw_cc_fp \l_@@_draw_cd_fp }
+              }
+            \fp_set:Nn \l_@@_draw_ca_fp
+            { \l_@@_draw_xa_fp + \l_@@_draw_idx_int*\l_@@_draw_step_fp }
+            \fp_set_eq:NN \l_@@_draw_cb_fp \l_@@_draw_yb_fp
+            \bool_set_true:N \l_@@_draw_pen_bool
+          }
+        \int_incr:N \l_@@_draw_idx_int
+      }
+  }
+\cs_new_protected:Npn \tc_draw_curve:nnnn #1#2#3#4
+  {
+    \@@_draw_open:n { curve } \@@_draw_clear:
+    \seq_set_from_clist:Nn \l_@@_draw_seq {#4}
+    \fp_set:Nn \l_@@_draw_xa_fp { \seq_item:Nn \l_@@_draw_seq {1} }
+    \fp_set:Nn \l_@@_draw_xb_fp { \seq_item:Nn \l_@@_draw_seq {2} }
+    \tl_set:Nn \l_@@_draw_tmp_tl {101}
+    \tc_theme_if_token:nTF { layout.samples }
+      { \tc_theme_if_exist:nT { default }
+          { \tl_set:Ne \l_@@_draw_tmp_tl
+              { \tc_theme_token:n { layout.samples } } } } {}
+    \int_set:Nn \l_@@_draw_n_int
+      { \tl_if_empty:NTF \l_@@_draw_tmp_tl {101} { \l_@@_draw_tmp_tl } }
+    \tc_expr_table:nnnnN {#2} {#3} {#4} { \l_@@_draw_n_int }
+      \l_@@_draw_eval_seq
+    \fp_set:Nn \l_@@_draw_step_fp
+      { (\l_@@_draw_xb_fp-\l_@@_draw_xa_fp)/(\l_@@_draw_n_int-1) }
+    \tl_set:Ne \l_@@_draw_arg_tl
+      { \tl_to_str:n {#2}~\tl_to_str:n {#3}~
+    [\@@_draw_fmt:N \l_@@_draw_xa_fp,\@@_draw_fmt:N \l_@@_draw_xb_fp]~
+        n=\int_use:N \l_@@_draw_n_int }
+    \@@_draw_emit:nnnN { curve } {#1} { \l_@@_draw_arg_tl }
+      { \@@_draw_join_start: \@@_draw_curve_walk: \@@_draw_join_stop: }
+  }
+\cs_generate_variant:Nn \tc_draw_curve:nnnn { nnne }
+%</code>
+%    \end{macrocode}
+%
+% \end{implementation}
