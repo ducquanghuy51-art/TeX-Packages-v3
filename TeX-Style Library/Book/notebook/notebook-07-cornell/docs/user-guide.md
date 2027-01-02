@@ -27,7 +27,7 @@ Chạy `latexmk <tệp>.tex` từ thư mục gói; cần ít nhất hai lượt 
 
 ## Bản học sinh, bản giáo viên
 
-`mode=student` để trống chỗ điền và bảng biến thiên; `mode=teacher` điền sẵn.
+`mode=student` để trống chỗ điền; `mode=teacher` điền sẵn. Bảng biến thiên không theo `mode`: viết `show=none` để trống bảng.
 
 ## Thẻ ghi nhớ
 
