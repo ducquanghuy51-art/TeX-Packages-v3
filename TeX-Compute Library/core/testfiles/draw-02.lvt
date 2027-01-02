@@ -1,7 +1,9 @@
 % Radius of a point from the token mark.radius; ratio of the two axes.
+% messages raised here: unknown-role
 \input{regression-test.tex}
 \documentclass{article}
 \ExplSyntaxOn
+\msg_redirect_class:nn { warning } { info }
 \debug_on:n { check-declarations, deprecation }
 \ExplSyntaxOff
 \usepackage[draw]{tccore}
@@ -37,7 +39,6 @@
       { \tc_theme_role:nN {##1} \l_tmpa_tl \TYPE { ##1:~\tl_to_str:N \l_tmpa_tl } }
   }
 \ExplSyntaxOff
-\TCSetup{locale=en}
 \begin{document}
 \START
 \TEST{The token gives the radius}{
@@ -59,11 +60,10 @@
   \end{TCFigure}\par
 }
 \TEST{The key style takes keys with values}{
-  \TCSetup{on-error=warning}
-  \begin{TCFigure}[window={0, 1, 0, 1}, style={line={draw=blue, line width=2pt}, label={dashed}}]
+  \begin{TCFigure}[window={0, 1, 0, 1}, locale=en, style={line={draw=blue, line width=2pt}, label={dashed}}]
     \Styles
   \end{TCFigure}\par
-  \begin{TCFigure}[window={0, 1, 0, 1}, style={nothing.here={red}}]
+  \begin{TCFigure}[window={0, 1, 0, 1}, locale=en, on-error=warning, style={nothing.here={red}}]
   \end{TCFigure}\par
 }
 \END
