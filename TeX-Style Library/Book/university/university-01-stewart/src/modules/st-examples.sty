@@ -38,15 +38,21 @@
     \ifnum\@tempcnta<4\relax\,\fi}}
 
 % thin closing rule with a small triangle at the right (end of an example)
-\newcommand*{\st@excloserule}{%
-  \par\vspace{5pt}%
-  \noindent\makebox[\textwidth][l]{%
+\newcommand*{\st@excloserule}{\par\vspace{5pt}\noindent\st@excloseline\par}
+% Ví dụ không có lời giải: nét kết là khoảng trắng có hình, hết trang thì bị bỏ, không rơi sang trang sau.
+\newcommand*{\st@exenddrop}{%
+  \par\setbox\z@\hbox{\st@excloseline}%
+  \vskip\dimexpr 5pt+\baselineskip-\ht\z@-\ifdim\prevdepth<\z@\z@\else\prevdepth\fi\relax
+  \vskip\parskip
+  \cleaders\copy\z@\vskip\dimexpr\ht\z@+\dp\z@\relax
+  \prevdepth\dp\z@}
+\newcommand*{\st@excloseline}{%
+  \makebox[\textwidth][l]{%
     \begin{tikzpicture}[baseline=0pt]
       \draw[stBlue,line width=0.4pt] (0,0) -- ({\textwidth-13pt},0);
       \node[anchor=east,inner sep=0pt,text=stBlue] at (\textwidth,0)
         {\scriptsize$\blacktriangle$};
-    \end{tikzpicture}}%
-  \par}
+    \end{tikzpicture}}}
 
 % -- [09.02] Ví dụ
 %% ---- 18. The example environment --------------------------------------------
@@ -86,7 +92,7 @@
     {\sffamily\bfseries\fontsize{11}{13.5}\selectfont\color{stSlate}#2}\par
     \nobreak\vspace{5pt}}%
   \noindent\ignorespaces}{%
-  \ifst@solended\else\st@excloserule\fi
+  \ifst@solended\else\st@exenddrop\fi
   \par\vspace{1.1\baselineskip plus 0.4\baselineskip}}
 
 % -- [09.03] Luồng lời giải và kết luận
