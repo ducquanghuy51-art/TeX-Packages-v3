@@ -78,7 +78,7 @@ Thêm vào lệnh vẽ:
 - `labels`: Nhãn các điểm: true, false, hoặc danh sách chữ; ví dụ `labels={A, O, B}`
 - `label-position`: Vị trí nhãn quanh điểm, như above left; ví dụ `label-position=above left`
 - `fill`: Có tô phần trong hay không; ví dụ `fill=true`
-- `row-labels`: nhãn của hàng đạo hàm và của hàng hàm số trong bảng, ví dụ {y', y}; viết một nhãn y thì hàng đạo hàm là y'; ví dụ `row-labels={y', y}`
+- `row-labels`: nhãn của hàng dấu và của hàng giá trị trong bảng, ví dụ {y', y}; viết một nhãn y thì hàng dấu là y'; ví dụ `row-labels={y', y}`
 - `figure-width`: bề rộng của bảng, các cột tự giãn; với đồ thị là bề rộng của hình; ví dụ `figure-width=12cm`
 
 Kết quả: `expr` công thức đã thu gọn; `value` giá trị tại số đầu tiên của at; `domain` tập xác định; `range` tập giá trị; `symmetry` chẵn (even), lẻ (odd) hoặc không (none); `continuity` liên tục, hoặc các điểm gián đoạn; `differentiability` có đạo hàm, hoặc các điểm không có đạo hàm; `roots` các nghiệm; `extrema` các điểm cực trị; `inflections` các điểm uốn; `asymptotes` các đường tiệm cận; `monotonic` các khoảng đồng biến và nghịch biến; `concavity` các khoảng lồi và lõm; `signs` các khoảng hàm số dương và âm; `values` bảng giá trị tại at, hoặc tại các điểm đáng chú ý; `derivative` công thức đạo hàm; `func-class` loại hàm: linear, quadratic, cubic, biquadratic, linear-fractional...; `excluded` các số không thuộc tập xác định; `period` chu kỳ; `center` tâm hoặc trục đối xứng của đồ thị; `intercept` giao điểm với trục tung; `root-count` số nghiệm; `turning-count` số điểm cực trị.
