@@ -67,7 +67,7 @@ def line_table(rows, looks):
         m = first_measure(t, looks)
         if m:
             found.append([title(t), m["line.thin"], m["line.normal"], m["line.thick"], m["mark.radius"], f"{float(m['layout.figure']) / 28.4528:.3g} cm", f"{m['size']} pt, {m['font']}", themes.arrow(t)])
-    return table(["Theme", "Mảnh", "Thường", "Đậm", "Chấm điểm", "Bề rộng", "Chữ trên hình", "Đầu trục"], found, "lcccclll") if found else []
+    return table(["Theme", "Mảnh", "Thường", "Đậm", "Chấm điểm", "Bề rộng", "Chữ khai ở `font.label`", "Đầu trục"], found, "lcccclll") if found else []
 
 
 def book_section(theme, looks):
@@ -105,7 +105,7 @@ def write(data, looks):
     for x in books:
         lines += book_section(x, looks)
     lines += ["### Bảng màu", "", "Mã HTML đo từ bản mặc định; sách đổi màu theo chương thì đo ở chương 1.", "", *color_table(books, looks),
-              "### Nét và chữ", "", "Độ dày nét và bán kính chấm điểm tính bằng pt.", "", *line_table(books, looks), "## 3. Theme ngoài sách", ""]
+              "### Nét và chữ", "", "Độ dày nét và bán kính chấm điểm tính bằng pt. Chữ là phông khai ở `font.label`; số, công thức và tên đỉnh thường lấy phông toán hay phông chữ của trang nên có thể khác, như ở 01 Stewart.", "", *line_table(books, looks), "## 3. Theme ngoài sách", ""]
     for g in t["group"]:
         lines += [f"### {g['title']}", "", g["about"], ""]
         for x in (x for x in shared if x["group"] == g["id"]):
@@ -132,8 +132,8 @@ def write(data, looks):
               "Mỗi nhóm vai trò do gói nào vẽ:", "",
               *table(["Nhóm", "Vai trò", "Gói dùng"], [[f, ", ".join(f"`{r}`" for r in data["parents"] if themes.family_of(t, r) == f), ", ".join(f"`{p}`" for p in users[f]) or "lớp vẽ của lõi"] for f in families]),
               "## 6. Chỗ chưa đồng bộ", "", "Máy soát từ số đo ở trên. Đây là danh sách để bạn chọn, chưa sửa gì: đổi nét hay màu là đổi hình thức nên phải duyệt ảnh.", ""]
-    names = {x["id"]: title(x) for x in books}
-    lines += table(["Việc", "Kiểu sách", "Vì sao đáng xem"], [[f"**{g['title']}** ({len(g['rows'])})", "; ".join(names[i] + (f": {d}" if d else "") for i, d in g["rows"]), g["why"]] for g in themes.gaps(data, looks)])
+    names = {x["id"]: title(x) for x in data["themes"]}
+    lines += table(["Việc", "Theme", "Vì sao đáng xem"], [[f"**{g['title']}** ({len(g['rows'])})", "; ".join(names[i] + (f": {d}" if d else "") for i, d in g["rows"]), g["why"]] for g in themes.gaps(data, looks)])
     lines += [
         "## 7. Sửa và thêm theme", "",
         "**Sửa màu hay nét cho một sách:** sửa `tctheme-<style>.code.tex` của gói. Màu trỏ tới tên màu của sách bằng `{named}{...}`, không chép mã màu; như vậy đổi `theme=` hay đổi chương thì hình tự đổi.", "",

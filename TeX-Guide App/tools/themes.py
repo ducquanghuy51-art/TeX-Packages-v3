@@ -247,22 +247,51 @@ def read_pages(text):
         row = numbers.setdefault(key, {})
         if name == "font":
             size, _, font = value.partition(" ")
-            row["size"], row["font"] = f"{float(size):g}", font_name(font)
+            row["size"], row["font"] = f"{round(float(size), 2):g}", font_name(font)
         elif re.match(r"[a-z]", name):
-            row[name] = f"{float(value.removesuffix('pt')):.4g}"
+            row[name] = f"{round(float(value.removesuffix('pt')), 1 if name.startswith('layout') else 2):g}"
         else:
             row[name.lower()] = value.strip().upper()
     return numbers, pages
 
 
+FONTS = {"lmroman10": "Latin Modern Roman", "texgyretermes": "TeX Gyre Termes", "texgyreheros": "TeX Gyre Heros", "firasans": "Fira Sans", "sourcesanspro": "Source Sans Pro"}
+
+
 def font_name(raw):
     """Tên phông mà \\fontname trả về, bỏ đường dẫn, đuôi và các tính năng."""
     name = re.sub(r"^.*/", "", raw.strip().strip('"').split(":mode")[0].split(";")[0]).replace('"', "")
-    return re.sub(r"(^\[?(file|name):)|(\.(otf|ttf)\b.*)|\(\d+\).*|[\]:].*", "", re.sub(r"^\[?(file|name):", "", name)).strip()
+    name = re.sub(r"\.(otf|ttf)\b.*|\(\d+\).*|[\]:].*|-regular$", "", re.sub(r"^\[?((file|name):)?", "", name), flags=re.I)
+    name = re.sub(r"-regular$", "", name, flags=re.I).strip()
+    return FONTS.get(name.lower(), name)
 
 
-def cut(pdf, pages, folder):
-    """Đổi các trang hình thành webp. Trả {bản: {hình: [tên, rộng, cao]}}; cỡ tính theo điểm ảnh ở DPI."""
+def bare(image, canvas):
+    """Bỏ lề trắng quanh hình có nền màu, để hình liền với ô cùng màu nền."""
+    if canvas == "FFFFFF":
+        return image
+    ground, box = tuple(int(canvas[i:i + 2], 16) for i in (0, 2, 4)), [0, 0, *image.size]
+
+    def white(*strip):   # quá nửa dải gần màu trắng hơn màu nền
+        points = image.crop(strip).resize((64, 1) if strip[2] - strip[0] > 1 else (1, 64), 0).tobytes()
+        rows = [points[i:i + 3] for i in range(0, len(points), 3)]
+        return sum(math.dist(x, (255, 255, 255)) < math.dist(x, ground) for x in rows) * 2 > len(rows)
+
+    for side in range(4):
+        while box[2] - box[0] > 9 and box[3] - box[1] > 9:
+            strip = list(box)
+            strip[(side + 2) % 4] = box[side] + (1 if side < 2 else -1)
+            if not white(min(strip[0], strip[2]), min(strip[1], strip[3]), max(strip[0], strip[2]), max(strip[1], strip[3])):
+                break
+            box[side] += 1 if side < 2 else -1
+    return image.crop((box[0] + 1, box[1] + 1, box[2] - 1, box[3] - 1))
+
+
+def cut(pdf, pages, folder, canvas):
+    """Đổi các trang hình thành webp, kèm bản nửa cỡ "-nho" vì trình duyệt thu nhỏ quá nửa thì mất nét mảnh.
+
+    Trả {bản: {hình: [tên, rộng, cao]}}; cỡ tính theo điểm ảnh ở DPI. canvas: {bản: mã màu nền}.
+    """
     from PIL import Image
     folder.mkdir(parents=True, exist_ok=True)
     found = {}
@@ -270,8 +299,10 @@ def cut(pdf, pages, folder):
         stem = folder / f"{key}-{name}"
         subprocess.run(["pdftoppm", "-r", str(DPI), "-f", str(number), "-l", str(number), "-singlefile", "-png", str(pdf), str(stem)], check=True, capture_output=True)
         with Image.open(f"{stem}.png") as image:
-            image.convert("RGB").save(f"{stem}.webp", quality=88, method=5)
+            image = bare(image.convert("RGB"), canvas[key])
             size = image.size
+            image.save(f"{stem}.webp", quality=88, method=5)
+            image.resize((round(size[0] / 2), round(size[1] / 2)), Image.LANCZOS).save(f"{stem}-nho.webp", quality=90, method=5)
         (folder / f"{stem.name}.png").unlink()
         found.setdefault(key, {})[name] = [f"{folder.name}/{stem.name}.webp", *size]
     return found
@@ -303,7 +334,7 @@ def compile_themes(data, chosen, compute, work, images, logs):
                 kept.append(numbers[key])
                 names[key] = key
         pages = [(names[k], f, n) for k, f, n in pages if k in names]
-        shown = cut(pdf, pages, images / style)
+        shown = cut(pdf, pages, images / style, {names[k]: numbers[k]["canvas"] for k in names})
         return style, {names[k]: {"measure": numbers[k], "images": shown[names[k]]} for k in names}
 
     def shared():
@@ -313,7 +344,7 @@ def compile_themes(data, chosen, compute, work, images, logs):
         (here / "audit-themes.tex").write_text((ROOT / "docs" / "compute-audit" / "audit-themes.tex").read_text(encoding="utf-8"), encoding="utf-8")
         pdf = render.lualatex("theme dùng chung", shared_document(table, rows), compute, here, "hinh")
         numbers, pages = read_pages((here / "hinh.hinh").read_text(encoding="utf-8"))
-        shown = cut(pdf, pages, images / "chung")
+        shown = cut(pdf, pages, images / "chung", {k: n["canvas"] for k, n in numbers.items()})
         return [(k, {"default": {"measure": numbers[k], "images": shown[k]}}) for k in numbers]
 
     found, problems = {}, []
@@ -399,7 +430,7 @@ def hue(code):
     h, light, s = colorsys.rgb_to_hls(*rgb(code))
     if s < 0.12 or light < 0.06:
         return "xám, đen"
-    for limit, name in ((18, "đỏ"), (45, "cam"), (68, "vàng"), (165, "lục"), (195, "xanh ngọc"), (255, "xanh dương"), (295, "tím"), (335, "hồng tím"), (361, "đỏ")):
+    for limit, name in ((18, "đỏ"), (45, "cam"), (68, "vàng"), (165, "lục"), (195, "xanh ngọc"), (250, "xanh dương"), (295, "tím"), (335, "hồng tím"), (361, "đỏ")):
         if h * 360 < limit:
             return name
 
@@ -424,7 +455,7 @@ def gaps(data, looks):
     """Chỗ lệch của theme các kiểu sách. Trả [{id, title, why, rows: [[theme, chi tiết]]}]; nhóm trống thì bỏ."""
     books = [t for t in data["themes"] if t["kind"] == "book"]
     first = {t["id"]: looks[t["id"]][t["variants"][0]]["measure"] for t in books if t["variants"][0] in looks.get(t["id"], {})}
-    found = {k: [] for k in ("trung", "nhat", "net", "chuong", "thieu", "bang", "hinh")}
+    found = {k: [] for k in ("trung", "nhat", "net", "chuong", "thieu", "bang", "hinh", "vien")}
     for t in books:
         if lost := [NAMES[c] for c in COLORS if c != "canvas" and f"color.{c}" not in t["tokens"]]:
             found["thieu"].append([t["id"], ", ".join(lost)])
@@ -434,7 +465,7 @@ def gaps(data, looks):
         close = [f"{NAMES[a]} và {NAMES[b]}" for i, a in enumerate(COLORS[:3]) for b in COLORS[i + 1:3] if math.dist(lab(m[a]), lab(m[b])) < 15]
         if close:
             found["trung"].append([t["id"], "; ".join(close)])
-        pale = [f"{NAMES[c]} {contrast(m[c], m['canvas']):.1f}" for c in COLORS[:3] if contrast(m[c], m["canvas"]) < 3]
+        pale = [f"{NAMES[c]} {math.floor(contrast(m[c], m['canvas']) * 10) / 10}" for c in COLORS[:3] if contrast(m[c], m["canvas"]) < 3]
         if pale:
             found["nhat"].append([t["id"], ", ".join(pale)])
         if float(m["line.normal"]) >= float(m["line.thick"]):
@@ -443,6 +474,11 @@ def gaps(data, looks):
             found["chuong"].append([t["id"], f"{CHAPTERS} chương đầu cùng một bảng màu hình"])
     for key, family in (("bang", "Bảng"), ("hinh", "Hình học")):
         found[key] = [[t["id"], ""] for t in books if not t["families"][family]]
+    if not any("draw=" in r.get(k, "") for r in (t["roles"] for t in data["themes"] if t["id"] == "default") for k in ("area", "bar")):
+        for t in data["themes"]:   # bar lấy màu chữ của tài liệu, nền tối thì viền chìm
+            m = looks.get(t["id"], {}).get("default", {}).get("measure")
+            if m and t["kind"] == "shared" and contrast("000000", m["canvas"]) < 3:
+                found["vien"].append([t["id"], f"màu tô chỉ hơn nền {contrast(m['highlight'], m['canvas']):.1f} lần"])
     about = {
         "trung": ("Hai màu khó phân biệt", "Hai đường trên cùng một hình nhìn như một màu. Cách sửa: chọn màu khác trong bảng màu của sách, hoặc cho một đường nét đứt."),
         "nhat": ("Màu nhạt trên nền", "Độ tương phản dưới 3 lần: nét mảnh và chữ nhỏ cùng màu này khó đọc khi in. Số ghi là độ tương phản."),
@@ -451,6 +487,7 @@ def gaps(data, looks):
         "thieu": ("Màu chưa nối với sách", "Phần này đang lấy màu cố định của theme gốc, không đổi theo sách."),
         "bang": ("Bảng biến thiên còn nét mặc định", "Chưa khai vai trò table.* nào: bảng chỉ đổi màu, khung và mũi tên giống nhau ở mọi sách."),
         "hinh": ("Hình học còn nét mặc định", "Chưa khai vai trò geo.* nào: đường tròn vẽ như đồ thị, dấu góc vẽ như cạnh."),
+        "vien": ("Cột biểu đồ chìm trên nền tối", "Theme gốc không khai màu viền cho vai trò bar, nên viền lấy màu đen của chữ. Cách sửa: thêm draw=tcInk cho bar ở theme gốc, rồi chọn màu tô sáng hơn."),
     }
     return [{"id": k, "title": about[k][0], "why": about[k][1], "rows": rows} for k, rows in found.items() if rows]
 

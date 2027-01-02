@@ -345,11 +345,24 @@ class FigureThemes(unittest.TestCase):
         self.assertIn("nhat", ids(accent="FFE000"))
         self.assertIn("net", ids(**{"line.normal": "1.1"}))
 
+    def test_dark_canvas_shows_the_unthemed_bar_outline(self):
+        looks = {"chalkboard-edu": {"default": {"measure": self.measure(canvas="1F3A33", highlight="3D5C52"), "images": {}}}}
+        self.assertEqual([r[0] for g in themes.gaps(self.data, looks) if g["id"] == "vien" for r in g["rows"]], ["chalkboard-edu"])
+
     def test_measures_are_read_back(self):
         numbers, pages = themes.read_pages('do|a|Primary|a51c30\ndo|a|line.thin|0.30002pt\ndo|a|font|8.50 "file:texgyreheros-regular.otf:mode=node;+tlig" at 8.5pt\npage|a|ven|12\n')
-        self.assertEqual((numbers["a"], pages), ({"primary": "A51C30", "line.thin": "0.3", "size": "8.5", "font": "texgyreheros-regular"}, [("a", "ven", 12)]))
+        self.assertEqual((numbers["a"], pages), ({"primary": "A51C30", "line.thin": "0.3", "size": "8.5", "font": "TeX Gyre Heros"}, [("a", "ven", 12)]))
+        self.assertEqual([themes.font_name(x) for x in ('"[lmroman10-regular]:+tlig;"', '"[/usr/share/FiraSans-Regular.otf]:mode=node;+tlig"', '"Fira Sans Medium:mode=node"')], ["Latin Modern Roman", "Fira Sans", "Fira Sans Medium"])
         self.assertEqual([themes.hue(x) for x in ("A51C30", "1F4E99", "1E7B4F", "808080")], ["đỏ", "xanh dương", "lục", "xám, đen"])
         self.assertAlmostEqual(themes.contrast("000000", "FFFFFF"), 21)
+
+    def test_margin_goes_only_around_a_coloured_canvas(self):
+        from PIL import Image
+        page = Image.new("RGB", (60, 40), "white")
+        page.paste((31, 58, 51), (8, 8, 52, 32))
+        self.assertEqual(themes.bare(page, "1F3A33").size, (42, 22))
+        self.assertEqual(themes.bare(page, "1F3A33").getpixel((0, 0)), (31, 58, 51))
+        self.assertEqual(themes.bare(page, "FFFFFF").size, (60, 40))
 
     def test_the_page_in_the_repository_is_current(self):
         self.assertFalse(theme_page.stale())
