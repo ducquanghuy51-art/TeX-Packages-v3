@@ -29,7 +29,7 @@ Mẫu dùng đủ mọi tên dưới đây: [`examples/showcase.tex`](../example
 | `\olwalkstep{số}{tên bước}` | một bước trong `olmotivation` |
 | `\begin{olpostmortem}[tên]` | bình luận sau lời giải |
 | `\begin{olclaim}[tên]` | khẳng định trung gian, đếm lại ở mỗi `BookProof` và `BookSolution` |
-| `\begin{olsubproof}[tên]` | chứng minh của khẳng định |
+| `\begin{olclaimproof}[tên]` | chứng minh của khẳng định |
 | `\begin{olfeqlist}[P(x,y)]` | bảng các phép thế của phương trình hàm |
 | `\olfeqsub[nhãn]{phép thế}{hệ quả}` | một dòng của bảng; nhãn dùng với `\ref` |
 | `\begin{olconstruction}{mục tiêu}` | bài cực trị tổ hợp gồm chặn và cấu hình |
@@ -73,7 +73,7 @@ Kiểu đỉnh và cạnh: `gvertex`, `gvertex A`, `gvertex B`, `gedge`, `garc`,
 | :--- | :--- |
 | `\olord`, `\ollcm`, `\olvp[p]`, `\ollegendre{a}{p}` | cấp, bội chung nhỏ nhất, số mũ của `p`, ký hiệu Legendre |
 | `\olpow`, `\olradaxis`, `\olcrossratio{A}{B}{C}{D}`, `\oldirectedangle` | phương tích, trục đẳng phương, tỉ số kép, góc định hướng |
-| `\olcyc`, `\olsym` | tổng hoán vị vòng quanh, tổng đối xứng |
+| `\olsumcyc`, `\olsumsym` | tổng hoán vị vòng quanh, tổng đối xứng |
 
 ## Tài liệu tham khảo
 

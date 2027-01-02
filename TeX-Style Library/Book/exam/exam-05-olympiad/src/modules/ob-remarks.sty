@@ -25,11 +25,10 @@
 \ob@defnote{generalization}{\ob@genlabel}{spark}%
   {colback=ob@tint,colframe=ob@main!45,borderline west={2pt}{0pt}{ob@main}}
 
-% Bài toán tương tự (tự luyện) kèm đáp số ngắn:  [dapso={...}]  hoặc [tieude=...]
+% Bài toán tương tự (tự luyện) kèm đáp số ngắn:  [title={...}, answer={...}]
 \pgfkeys{%
-  /ob/sim/tieude/.store in=\ob@s@title, /ob/sim/title/.store in=\ob@s@title,
-  /ob/sim/dapso/.store in=\ob@s@ans,    /ob/sim/ans/.store in=\ob@s@ans,
-  /ob/sim/.unknown/.code={\expandafter\def\expandafter\ob@s@title\expandafter{\pgfkeyscurrentname}}}
+  /ob/sim/title/.store in=\ob@s@title,
+  /ob/sim/answer/.store in=\ob@s@ans}
 \NewDocumentEnvironment{ob@r@similarprob}{O{}}{%
   \def\ob@s@title{\ob@simlabel}\def\ob@s@ans{}%
   \pgfkeys{/ob/sim/.cd,#1}%
@@ -50,10 +49,10 @@
 \NewDocumentEnvironment{obsimilarprob}{!O{}}{\ob@env@begin{note}{similarprob}{#1}}{\ob@env@end}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%% 20. BỔ ĐỀ, KHẲNG ĐỊNH (claim), CHỨNG MINH KHẲNG ĐỊNH (proofofclaim)
+%% 20. BỔ ĐỀ, KHẲNG ĐỊNH (obclaim), CHỨNG MINH KHẲNG ĐỊNH (obclaimproof)
 %%     lemma : đánh số theo bài (Bổ đề 1.1, 1.2, ...)
 %%     claim : đánh số 1, 2, ... và RESET ở mỗi lời giải / hướng dẫn
-%%     proofofclaim : kết thúc bằng $\diamondsuit$ (khác $\square$ của lời giải)
+%%     obclaimproof : kết thúc bằng $\diamondsuit$ (khác $\square$ của lời giải)
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \newtheoremstyle{obstyle}%
   {8pt plus 2pt minus 2pt}{8pt plus 2pt minus 2pt}{\itshape}{0pt}%
@@ -80,7 +79,7 @@
   }{\ob@info{userthm}{obclaim}{}}%
 }
 \AtBeginDocument{\renewcommand\proofname{\ob@proofname}}
-\newenvironment{obproofofclaim}[1][\ob@claimproofname\ \theobclaim]{%
+\newenvironment{obclaimproof}[1][\ob@claimproofname\ \theobclaim]{%
   \begin{proof}[#1]\renewcommand\qedsymbol{\ob@claimqed}}{\end{proof}}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -105,12 +104,12 @@
   \begin{obprobfigure}[#1]{#3}#2\end{obprobfigure}}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%% 22. MỐC ĐIỂM (SCORE) VÀ THANG ĐIỂM (markscheme)
+%% 22. MỐC ĐIỂM (SCORE) VÀ THANG ĐIỂM (obrubric)
 %%     \obscore{1.0}  : mốc +1.0đ nằm ở lề ngoài, ngay hàng đang gõ (dùng được
 %%                    trong align, tabular, đoạn văn...).  Tổng các mốc của một
 %%                    lời giải được TỰ KIỂM TRA với điểm của bài (cảnh báo trong
 %%                    log nếu lệch).
-%%     markscheme   : bảng thang điểm vắn tắt, mỗi dòng  \obmarkitem{điểm}{ý chấm}
+%%     obrubric     : bảng thang điểm vắn tắt, mỗi dòng  \obrubricitem{điểm}{ý chấm}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % (amsmath chạy nội dung ô của align hai lần: một lần đo, một lần in; \ifmeasuring@
 %  chặn lần đo để mốc điểm không bị cộng đôi.)
@@ -133,7 +132,7 @@
 \newtcolorbox{ob@markbox}{enhanced,colback=white,colframe=ob@rule,boxrule=0.4pt,%
   sharp corners,left=9pt,right=9pt,top=5pt,bottom=5pt,%
   before skip=9pt plus 2pt,after skip=9pt plus 2pt,parbox=false}
-\NewDocumentEnvironment{obmarkscheme}{}{%
+\NewDocumentEnvironment{obrubric}{}{%
   \ob@msreset
   \ob@needspace{7\baselineskip}%
   \begin{ob@markbox}%
@@ -143,7 +142,7 @@
   \noindent\hfill{\sffamily\bfseries\small\color{ob@main}\ob@totalshort:\enspace
     \ob@msshow\ob@scoreunit}\par
   \end{ob@markbox}}
-\newcommand\obmarkitem[2]{%
+\newcommand\obrubricitem[2]{%
   \ob@msadd{#1}%
   \par\noindent
   \parbox[t]{\dimexpr\linewidth-1.7cm\relax}{\raggedright\small\strut #2\strut}%

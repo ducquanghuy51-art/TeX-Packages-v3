@@ -16,10 +16,10 @@ Mẫu dùng đủ mọi tên dưới đây: [`examples/showcase.tex`](../example
 | Tên | Ý nghĩa |
 | :--- | :--- |
 | `\begin{obclaim}[tên]` | khẳng định, đánh số lại ở mỗi lời giải |
-| `\begin{obproofofclaim}[tên]` | chứng minh khẳng định, kết thúc bằng hình thoi |
+| `\begin{obclaimproof}[tên]` | chứng minh khẳng định, kết thúc bằng hình thoi |
 | `\obscore{điểm}` | mốc điểm ở lề ngoài; tổng các mốc được so với `marks` của câu |
-| `\begin{obmarkscheme}` | thang điểm, tự cộng tổng |
-| `\obmarkitem{điểm}{ý chấm}` | một dòng của thang điểm |
+| `\begin{obrubric}` | thang điểm, tự cộng tổng |
+| `\obrubricitem{điểm}{ý chấm}` | một dòng của thang điểm |
 
 ## Ghi chú sau câu hỏi
 
@@ -31,7 +31,7 @@ Mỗi môi trường nhận `[tên]` để thay nhãn mặc định.
 | `\begin{obextension}` | mở rộng |
 | `\begin{obcommentary}` | bình luận |
 | `\begin{obgeneralization}` | bài toán tổng quát |
-| `\begin{obsimilarprob}[tieude=..., dapso=...]` | bài toán tương tự, có đáp số ngắn |
+| `\begin{obsimilarprob}[title=..., answer=...]` | bài toán tương tự, có đáp số ngắn |
 
 ## Hình cạnh đề
 

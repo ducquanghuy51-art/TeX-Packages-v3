@@ -12,12 +12,12 @@
 | Duyệt 14 ảnh `book--textbook` | đã duyệt cả 14 ảnh (2026-12-31), đã thay bản chuẩn |
 | `\BookSideFigure` (A2) | xong, đã gộp vào `main` (2026-12-31): chỉ một khóa `width`; `align`, `gap` của `\stimmini` và tên cỡ của `\smimmini` bỏ. Đã duyệt 14 ảnh `book--textbook` (2026-12-31), đã thay bản chuẩn |
 | `\BookBlank` (A2) | xong, đã gộp vào `main` (2027-01-02); đã duyệt 18 ảnh |
-| Thống nhất cú pháp (A3) | chưa làm |
+| Thống nhất cú pháp (A3) | đã viết ở nhánh `claude/style-bookkey-bookterm`, chờ CI xác nhận ảnh không đổi |
 | Phần B | chưa làm |
 
 ## Bàn giao để làm tiếp
 
-**Mốc (2027-01-02).** `main` ở `add4700`, đã có `\BookKey`, `\BookTerm`, `\BookSideFigure`, `\BookExplain`, `\BookBlank`. Kế tiếp là A3, chưa viết dòng mã nào.
+**Mốc (2027-01-02).** `main` ở `add4700`, đã có `\BookKey`, `\BookTerm`, `\BookSideFigure`, `\BookExplain`, `\BookBlank`. A3 đã viết ở nhánh `claude/style-bookkey-bookterm`, chờ CI.
 
 **Khuôn đã dùng, làm lại y như vậy** (xem commit `908d403`, `f8b2490`, `159bc6d`):
 
@@ -66,14 +66,18 @@ Tên là đề xuất. Mã của 5 nhóm đã được đối chiếu.
 
 ## A3. Mức 2: thống nhất cú pháp
 
-| Lệch | Hiện nay | Nên theo |
+Chủ dự án đã chọn (2027-01-02) bảng tên ngắn, chỉ nhận `true`/`false`, và giá trị lĩnh vực bằng tiếng Anh.
+
+| Lệch | Tên cũ | Tên mới |
 | :--- | :--- | :--- |
-| Giá trị đúng, sai | `\smtfitem` nhận `Đ`/`S`; `\vnthpttfitem` nhận `D`/`S` | `true`/`false`, như `correct` của `\BookChoice` |
-| Tên khóa | `tieude`, `dapso` (`obsimilarprob`), `linhvuc` (`stmodeling`) là tiếng Việt; các khóa khác là tiếng Anh | tiếng Anh: `title`, `answer`, `field` |
-| Khẳng định, chứng minh khẳng định | `obclaim`/`obproofofclaim`; `olclaim`/`olsubproof` | cùng phần đuôi tên |
-| Thang điểm | `smrubric`; `obmarkscheme` | cùng phần đuôi tên |
-| Mẹo nhanh; sai lầm thường gặp | `smfasttip`/`sttip`; `smtrap`/`stpitfall` | cùng phần đuôi tên |
-| Ký hiệu toán | `\obsumcyc`/`\olcyc`, `\obsumsym`/`\olsym`, `\oblcm`/`\ollcm`, `\obord`/`\olord` | cùng phần đuôi tên |
+| Giá trị đúng, sai | `\smtfitem`, `\smconc` nhận `Đ`/`S`; `\vnthpttfitem` nhận `D`/`S` | `true`/`false`, như `correct` của `\BookChoice`; giá trị khác báo lỗi |
+| Tên khóa | `tieude`, `dapso` (`obsimilarprob`); `linhvuc` (`stmodeling`) | `title`, `answer`; `field` với `economics`, `physics`, `biology`, `engineering` |
+| Chứng minh khẳng định | `obproofofclaim`; `olsubproof` | `obclaimproof`; `olclaimproof` |
+| Thang điểm | `obmarkscheme`, `\obmarkitem` | `obrubric`, `\obrubricitem`, như `smrubric` |
+| Mẹo nhanh; sai lầm thường gặp | `smfasttip`; `stpitfall` | `smtip`, như `sttip`; `sttrap`, như `smtrap` |
+| Ký hiệu toán | `\olcyc`, `\olsym` | `\olsumcyc`, `\olsumsym`, như gói `ob`; `lcm`, `ord` vốn đã trùng đuôi |
+
+Khóa tiếng Việt còn ở môi trường nội bộ `sm@realworldsol` (`linhvuc`, `mucdo`, `phan`); người viết không gọi tới nên chưa đổi. Mẫu cũ của `university-01` in tên lệnh cũ ra giấy, giữ nguyên để không đổi ảnh.
 
 Theo quy tắc của kho, đổi tên thì bỏ hẳn tên cũ, không giữ bí danh, nên tài liệu cũ phải sửa theo. Ảnh chuẩn của mẫu cũ phải giữ nguyên, vì phần này chỉ đổi tên và cú pháp.
 

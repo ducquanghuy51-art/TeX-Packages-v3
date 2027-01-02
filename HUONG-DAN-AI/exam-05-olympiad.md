@@ -207,7 +207,7 @@ Chỉ `exam-05-olympiad` có các lệnh dưới đây; đổi `style` thì ph�
 
 - `\begin{obclaim}[tên]`: Khẳng định trong lời giải, đánh số lại ở mỗi lời giải.
   - `[tên]`: tên khẳng định, in trong ngoặc
-- `\begin{obproofofclaim}[tên]`: Chứng minh khẳng định, kết thúc bằng hình thoi.
+- `\begin{obclaimproof}[tên]`: Chứng minh khẳng định, kết thúc bằng hình thoi.
   - `[tên]`: nhãn thay cho nhãn có sẵn
 - `\obscore{điểm}`: Mốc điểm ở lề ngoài. Tổng các mốc được so với điểm của câu; lệch thì có cảnh báo khi dựng.
   - `{điểm}`: số điểm của bước
@@ -221,9 +221,9 @@ Khẳng định, chứng minh và mốc điểm. Câu có marks=7 nên các mố
     \begin{obclaim}
       Với mọi $a,b,c>0$ ta có $(a+b+c)^2\ge 3(ab+bc+ca)$.
     \end{obclaim}
-    \begin{obproofofclaim}
+    \begin{obclaimproof}
       Bất đẳng thức tương đương với $\frac12\obsumcyc(a-b)^2\ge 0$.\obscore{2}
-    \end{obproofofclaim}
+    \end{obclaimproof}
     Theo Cauchy--Schwarz,
     \[ \obsumcyc \frac{a}{b+c}\ge\frac{(a+b+c)^2}{2(ab+bc+ca)}.\obscore{3} \]
     Kết hợp với khẳng định trên ta được điều phải chứng minh.\obscore{2}
@@ -240,27 +240,27 @@ Khẳng định, chứng minh và mốc điểm. Câu có marks=7 nên các mố
     \begin{obclaim}[Kẹp giữa hai số]
       $n^2<n^2+n+1<(n+1)^2$.
     \end{obclaim}
-    \begin{obproofofclaim}[Kiểm tra]
+    \begin{obclaimproof}[Kiểm tra]
       Hiệu hai vế lần lượt là $n+1>0$ và $n>0$.
-    \end{obproofofclaim}
+    \end{obclaimproof}
     Giữa hai số chính phương liên tiếp không có số chính phương nào.
   \end{BookSolution}
 \end{BookQuestion}
 ```
 
-- `\begin{obmarkscheme}`: Thang điểm, tự cộng tổng.
-- `\obmarkitem{điểm}{ý chấm}`: Một dòng của thang điểm.
+- `\begin{obrubric}`: Thang điểm, tự cộng tổng.
+- `\obrubricitem{điểm}{ý chấm}`: Một dòng của thang điểm.
   - `{điểm}`: số điểm
   - `{ý chấm}`: việc phải làm được
 
 Ba ý chấm.
 
 ```latex
-\begin{obmarkscheme}
-  \obmarkitem{3}{Đưa về đồng dư theo môđun $3$.}
-  \obmarkitem{3}{Xét hai trường hợp chẵn, lẻ.}
-  \obmarkitem{1}{Kết luận.}
-\end{obmarkscheme}
+\begin{obrubric}
+  \obrubricitem{3}{Đưa về đồng dư theo môđun $3$.}
+  \obrubricitem{3}{Xét hai trường hợp chẵn, lẻ.}
+  \obrubricitem{1}{Kết luận.}
+\end{obrubric}
 ```
 
 ### Ghi chú sau câu hỏi
@@ -318,14 +318,14 @@ Nhãn có sẵn.
 ```
 
 - `\begin{obsimilarprob}[khóa]`: Bài toán tương tự, có đáp số ngắn.
-  - `[khóa]`: các khóa tieude, dapso
-  - `tieude=`: nhãn của khung; chữ, bỏ trống là `nhãn có sẵn`
-  - `dapso=`: đáp số in ở góc dưới; chữ, bỏ trống là `trống`
+  - `[khóa]`: các khóa title, answer
+  - `title=`: nhãn của khung; chữ, bỏ trống là `nhãn có sẵn`
+  - `answer=`: đáp số in ở góc dưới; chữ, bỏ trống là `trống`
 
 Có đáp số.
 
 ```latex
-\begin{obsimilarprob}[dapso={$2$}]
+\begin{obsimilarprob}[answer={$2$}]
   Tìm giá trị nhỏ nhất của $\frac{a}{b}+\frac{b}{a}$ với $a,b>0$.
 \end{obsimilarprob}
 ```
@@ -333,7 +333,7 @@ Có đáp số.
 Đổi nhãn.
 
 ```latex
-\begin{obsimilarprob}[tieude={Tự luyện}]
+\begin{obsimilarprob}[title={Tự luyện}]
   Chứng minh rằng $a^2+b^2+c^2\ge ab+bc+ca$ với mọi số thực $a,b,c$.
 \end{obsimilarprob}
 ```

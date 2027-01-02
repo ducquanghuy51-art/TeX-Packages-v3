@@ -27,7 +27,7 @@ Chạy `latexmk <tệp>.tex` từ thư mục gói; cần ít nhất hai lượt.
 
 ## Chứng minh nhiều bước
 
-Trong `BookProof` hoặc `BookSolution`, tách từng ý bằng `olclaim` rồi `olsubproof`. Dấu kết thúc của `olsubproof` là tam giác rỗng, của chứng minh lớn là ô vuông đặc.
+Trong `BookProof` hoặc `BookSolution`, tách từng ý bằng `olclaim` rồi `olclaimproof`. Dấu kết thúc của `olclaimproof` là tam giác rỗng, của chứng minh lớn là ô vuông đặc.
 
 ## In một màu
 

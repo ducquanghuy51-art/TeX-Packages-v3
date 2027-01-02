@@ -3,6 +3,7 @@
 Tất cả các thay đổi đáng chú ý của dự án được ghi nhận tại đây.
 
 ## [Unreleased]
+- `stpitfall` → `sttrap`; khóa `linhvuc` của `stmodeling` → `field`, nhận `economics`, `physics`, `biology`, `engineering`. Nhãn in ra không đổi; tên cũ không còn nhận.
 - Ví dụ hết đúng cuối trang thì nét kết không rơi sang trang sau; nhãn "Tư duy" không rời dòng công thức.
 - `\stexplain` thành lệnh chung `\BookExplain{công thức}{lý do}`, nét vẽ giữ nguyên; tên cũ không còn nhận. Bỏ khóa `layout`, `trial` của lệnh này, gói luôn tự chọn cách xếp; `\sttwocolsol` vẫn có hai khóa đó.
 - `\stimmini` thành lệnh chung `\BookSideFigure[width=]{chữ}{hình}`, nét vẽ giữ nguyên; tên cũ không còn nhận. Khóa `align`, `gap` bỏ; gói tự canh như trước.

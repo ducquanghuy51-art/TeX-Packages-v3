@@ -3,6 +3,7 @@
 Tất cả các thay đổi đáng chú ý của dự án được ghi nhận tại đây.
 
 ## [Unreleased]
+- `\vnthpttfitem`: giá trị ý là `true` hoặc `false` thay cho `D`, `S`; giá trị khác báo lỗi.
 - `\vnthptimmini` thành lệnh chung `\BookSideFigure[width=]{chữ}{hình}`, nét vẽ giữ nguyên; tên cũ không còn nhận.
 - `\vnthptprintanswersheet`: đề không khai môn thì đầu phiếu không in dấu gạch thừa.
 - Chỉ biên dịch bằng `lualatex`; máy khác dừng ngay với một dòng báo lỗi của `tsengine`. Chép gói sang máy khác thì chép kèm `core/modules/tsengine.sty` và `tsoptions.sty`.

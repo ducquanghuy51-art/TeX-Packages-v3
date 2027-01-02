@@ -221,14 +221,14 @@ Ba bước có điểm từng bước.
 
 - `\smconc{ý}{đúng sai}{lý do}`: Dòng kết luận một ý đúng sai.
   - `{ý}`: ví dụ a)
-  - `{đúng sai}`: Đ: đúng; S: sai; nhận `Đ`, `S`
+  - `{đúng sai}`: true: đúng; false: sai; nhận `true`, `false`
   - `{lý do}`: lý do
 
 Hai ý.
 
 ```latex
-\smconc{a)}{Đ}{Khớp với kết quả đã tính.}
-\smconc{b)}{S}{Tại $x=1$ hàm số đạt cực tiểu.}
+\smconc{a)}{true}{Khớp với kết quả đã tính.}
+\smconc{b)}{false}{Tại $x=1$ hàm số đạt cực tiểu.}
 ```
 
 - `\begin{smtwoways}{cách 1}{cách 2}`: Hai cách giải cạnh nhau.
@@ -252,7 +252,7 @@ Khảo sát và thử giá trị.
 - `\smtfitem{ý}{mệnh đề}{đúng sai}{chứng minh}`: Một ý.
   - `{ý}`: a), b), c), d)
   - `{mệnh đề}`: mệnh đề của ý
-  - `{đúng sai}`: Đ: đúng; S: sai; nhận `Đ`, `S`
+  - `{đúng sai}`: true: đúng; false: sai; nhận `true`, `false`
   - `{chứng minh}`: dùng được smtfstep và smtfwhy
 - `\smtfstep{số}{tên}`: Bước nhỏ trong chứng minh.
   - `{số}`: số thứ tự
@@ -265,10 +265,10 @@ Bốn ý.
 ```latex
 \begin{BookSolution}[show=inline]
   \begin{smtfsolution}
-    \smtfitem{a)}{$f'(x)=3x^2-3$.}{Đ}{\smtfstep{1}{Đạo hàm từng hạng tử}\smtfwhy{Đúng công thức đạo hàm.}}
-    \smtfitem{b)}{Hàm số nghịch biến trên $(-1;1)$.}{Đ}{\smtfwhy{$f'(x)<0$ trên $(-1;1)$.}}
-    \smtfitem{c)}{Hàm số đạt cực đại tại $x=1$.}{S}{\smtfwhy{$f'$ đổi dấu từ $-$ sang $+$ nên $x=1$ là điểm cực tiểu.}}
-    \smtfitem{d)}{Giá trị cực tiểu bằng $0$.}{Đ}{\smtfwhy{$f(1)=0$.}}
+    \smtfitem{a)}{$f'(x)=3x^2-3$.}{true}{\smtfstep{1}{Đạo hàm từng hạng tử}\smtfwhy{Đúng công thức đạo hàm.}}
+    \smtfitem{b)}{Hàm số nghịch biến trên $(-1;1)$.}{true}{\smtfwhy{$f'(x)<0$ trên $(-1;1)$.}}
+    \smtfitem{c)}{Hàm số đạt cực đại tại $x=1$.}{false}{\smtfwhy{$f'$ đổi dấu từ $-$ sang $+$ nên $x=1$ là điểm cực tiểu.}}
+    \smtfitem{d)}{Giá trị cực tiểu bằng $0$.}{true}{\smtfwhy{$f(1)=0$.}}
   \end{smtfsolution}
 \end{BookSolution}
 ```
@@ -352,7 +352,7 @@ Hai mốc và một mức trừ.
 
 ### Mẹo và máy tính
 
-- `\begin{smfasttip}[khóa]{tên}`: Hộp mẹo giải nhanh.
+- `\begin{smtip}[khóa]{tên}`: Hộp mẹo giải nhanh.
   - `[khóa]`: khóa time
   - `{tên}`: tên mẹo
   - `time=`: thời gian làm, in cạnh nhãn; chữ, bỏ trống là `trống`
@@ -366,11 +366,11 @@ Hai mốc và một mức trừ.
 Có thời gian và thử phương án.
 
 ```latex
-\begin{smfasttip}[time=15 giây]{Hàm bậc ba có hai cực trị khi $b^2-3ac>0$}
+\begin{smtip}[time=15 giây]{Hàm bậc ba có hai cực trị khi $b^2-3ac>0$}
   Hàm $y=ax^3+bx^2+cx+d$ có hai điểm cực trị khi và chỉ khi \smformula{b^2-3ac>0}. Thử ngược đáp án:\par\smallskip
   \smopt{A}{$m=3$: $y'=3(x-1)^2\ge 0$, không có cực trị}{no}\quad
   \smopt{C}{$m=0$: $y'=3x(x-2)$ có hai nghiệm}{ok}
-\end{smfasttip}
+\end{smtip}
 ```
 
 - `\begin{smcasio}{tên}`: Quy trình bấm máy.

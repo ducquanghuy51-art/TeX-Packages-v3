@@ -119,32 +119,19 @@
   \endgroup\ignorespaces}
 
 %% ---- 9.2  Dung/Sai: the cau hoi + 4 badge --------------------------------
-% Chuan hoa gia tri Dung/Sai. Chap nhan CHINH XAC (khong chi ky tu dau):
-%   Dung: Đ đ D d T t 1 Đúng đúng Dung dung True true
-%   Sai : S s F f N n 0 Sai sai False false
+% Chuan hoa gia tri Dung/Sai: chi nhan true hoac false, nhu khoa correct cua BookChoice.
 % Gia tri khac -> \sm@report [TF-VALUE] (truoc day im lang coi la Dung).
 % Dat: \sm@tfsym (Đ|S), \sm@tfcol, \sm@tfcode (T|F).
-\newif\ifsm@tfmatch
 \newif\ifsm@tfquiet          % true: khong bao loi (dung khi chi can doi chieu)
-\def\sm@tfTlist{Đ,đ,D,d,T,t,1,Đúng,đúng,Dung,dung,True,true}
-\def\sm@tfFlist{S,s,F,f,N,n,0,Sai,sai,False,false}
-\def\sm@tfcmp#1{\edef\sm@tfitem{\detokenize{#1}}\ifx\sm@tfarg\sm@tfitem\sm@tfmatchtrue\fi}
 \newcommand{\sm@tfnorm}[1]{%
-  \edef\sm@tfarg{\detokenize{#1}}%
-  \sm@tfmatchfalse
-  \expandafter\forcsvlist\expandafter\sm@tfcmp\expandafter{\sm@tfFlist}%
-  \ifsm@tfmatch
+  \ifstrequal{#1}{false}{%
     \def\sm@tfsym{S}\def\sm@tfcol{smScore}\def\sm@tfcoltxt{smScore}\def\sm@tfcode{F}%
-  \else
+  }{%
     \def\sm@tfsym{Đ}\def\sm@tfcol{smAnswer}\def\sm@tfcoltxt{smAnswerText}\def\sm@tfcode{T}%
-    \expandafter\forcsvlist\expandafter\sm@tfcmp\expandafter{\sm@tfTlist}%
-    \ifsm@tfmatch\else
+    \ifstrequal{#1}{true}{}{%
       \ifsm@tfquiet\else
-        \sm@report{TF-VALUE}{Gia tri Dung/Sai khong hop le: `\sm@tfarg'}%
-          {Dung ky hieu D (co dau), T hoac 1 cho Dung; S, F hoac 0 cho Sai}%
-      \fi
-    \fi
-  \fi}
+        \sm@report{TF-VALUE}{Gia tri Dung/Sai khong hop le: `\detokenize{#1}'}{Viet true hoac false}%
+      \fi}}}
 
 \newcommand{\sm@tfbadge}[3]{%
   \sm@tfnorm{#3}%

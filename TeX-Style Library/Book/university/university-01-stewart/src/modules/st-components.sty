@@ -5,7 +5,7 @@
 %% ============================================================================
 %% [M10] THÀNH PHẦN HỖ TRỢ VÀ CÔNG CỤ TRỰC QUAN
 %% Vai trò: Ghi chú, mô hình, dự án, hình/bảng, công cụ tư duy.
-%% Công khai: stmargin*, stbiobox, stwarningmargin; stmodeling, stproject; stbbt*, immini, stgraph, ststrategy, stpitfall, sttip.
+%% Công khai: stmargin*, stbiobox, stwarningmargin; stmodeling, stproject; stbbt*, immini, stgraph, ststrategy, sttrap, sttip.
 %% Sở hữu: Tham số khung; st@mod*, st@im*, st@g*; bước chiến lược.
 %% Phụ thuộc: M03--M09; màu lĩnh vực thuộc M03.
 %% Kiểm chứng: Ghi chú lề, hình/bảng, Sai/Đúng, bước qua trang.
@@ -84,24 +84,24 @@
     \vspace{4pt}#1\par}}
 
 % -- [10.03] Chọn lĩnh vực
-\pgfkeys{/stmod/linhvuc/.store in=\st@modfield}
+\pgfkeys{/stmod/field/.store in=\st@modfield}
 
 % \st@modsetfield : defines colour stModCol and label \st@modlabel
 \newcommand*{\st@modsetfield}{%
-  \st@checkenum{linhvuc}{\st@modfield}{Kinh tế,Vật lý,Sinh học,Kỹ thuật}%
-  \st@ifinputvalid{\st@normalizeenum\st@modfield}{\def\st@modfield{Kinh tế}}%
-  \ifdefstring{\st@modfield}{Vật lý}{%
+  \st@checkenum{field}{\st@modfield}{economics,physics,biology,engineering}%
+  \st@ifinputvalid{\st@normalizeenum\st@modfield}{\def\st@modfield{economics}}%
+  \ifdefstring{\st@modfield}{physics}{%
     \colorlet{stModCol}{stFieldVL}\def\st@modlabel{\st@lab{fieldVL}}}{%
-  \ifdefstring{\st@modfield}{Sinh học}{%
+  \ifdefstring{\st@modfield}{biology}{%
     \colorlet{stModCol}{stFieldSH}\def\st@modlabel{\st@lab{fieldSH}}}{%
-  \ifdefstring{\st@modfield}{Kỹ thuật}{%
+  \ifdefstring{\st@modfield}{engineering}{%
     \colorlet{stModCol}{stFieldKY}\def\st@modlabel{\st@lab{fieldKY}}}{%
     \colorlet{stModCol}{stFieldKT}\def\st@modlabel{\st@lab{fieldKT}}}}}}
 
 % -- [10.04] Mô hình hóa
 %% ---- 24. The modeling environment ------------------------------------------
 \NewDocumentEnvironment{stmodeling}{O{} m}{%
-  \def\st@modfield{Kinh tế}%
+  \def\st@modfield{economics}%
   \pgfkeys{/stmod/.cd,#1}%
   \st@modsetfield
   \par\vspace{1.4\baselineskip plus 0.5\baselineskip minus 0.2\baselineskip}%
@@ -547,7 +547,7 @@
   \st@thmend}{}
 
 % -- [10.11] Đối chiếu
-%% ---- 38. Comparison primitives (shared by stpitfall) ------------------------
+%% ---- 38. Comparison primitives (shared by sttrap) ------------------------
 \newcommand*{\st@xmark}{%
   \tikz[baseline=-0.55ex]{\fill[stCrimson] (0,0) circle (0.46em);
     \draw[white,line width=0.9pt,line cap=round]
@@ -576,11 +576,11 @@
   \end{tcolorbox}\par\nobreak\vspace{1.5pt}}
 
 % -- [10.12] Lỗi thường gặp
-%% ---- 39. stpitfall : Sai lam thuong gap -------------------------------------
-%  \begin{stpitfall}{Ten sai lam}
+%% ---- 39. sttrap : Sai lam thuong gap -------------------------------------
+%  \begin{sttrap}{Ten sai lam}
 %     \stcompare{Cach hieu sai}{Cach hieu dung}      (may be repeated)
 %     \stwhy{Giai thich ngan: vi sao sai}            (optional)
-%  \end{stpitfall}
+%  \end{sttrap}
 \NewDocumentCommand{\stcompare}{+m +m}{%
   \par\vspace{2pt}%
   \begin{tcolorbox}[stcmp,colback=stCrimson!5!white,colbacklower=stNB!7!white,
@@ -597,7 +597,7 @@
   {\sffamily\bfseries\st@labelfont\color{stGold!70!black}%
    \st@ls{160}{\st@lab{why}}}\hspace{6pt}{\st@supportfont #1}\par}
 
-\NewDocumentEnvironment{stpitfall}{m}{%
+\NewDocumentEnvironment{sttrap}{m}{%
   \st@thmstart
   \Needspace*{5\baselineskip}%
   \begin{tcolorbox}[enhanced,breakable,lines before break=3,sharp corners,

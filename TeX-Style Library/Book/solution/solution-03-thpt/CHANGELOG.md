@@ -1,4 +1,5 @@
 ## [Unreleased]
+- `smfasttip` → `smtip`; tên cũ không còn nhận. `\smtfitem`, `\smconc`: giá trị ý là `true` hoặc `false` thay cho `Đ`, `S`; giá trị khác báo lỗi `TF-VALUE`.
 - `\smexplain`, `\smexplainwide` thành lệnh chung `\BookExplain{công thức}{lý do}`, nét vẽ giữ nguyên; công thức dài hơn cột trái thì lý do tự xuống dưới. Tên cũ không còn nhận.
 - `\smimmini` thành lệnh chung `\BookSideFigure[width=]{chữ}{hình}`, nét vẽ giữ nguyên; tên cũ không còn nhận. Bề rộng ghi bằng số, bỏ tên `small`, `medium`, `wide`.
 - `\smkey` thành lệnh chung `\BookKey`, nét vẽ giữ nguyên; tên cũ không còn nhận.

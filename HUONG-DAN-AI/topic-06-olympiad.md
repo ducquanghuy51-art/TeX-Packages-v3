@@ -257,8 +257,8 @@ Danh mục của các định lý trong tệp này.
   - `{C}`: điểm thứ ba
   - `{D}`: điểm thứ tư
 - `\oldirectedangle`: Góc định hướng.
-- `\olcyc`: Tổng hoán vị vòng quanh.
-- `\olsym`: Tổng đối xứng.
+- `\olsumcyc`: Tổng hoán vị vòng quanh.
+- `\olsumsym`: Tổng đối xứng.
 
 Mọi ký hiệu của gói.
 
@@ -276,8 +276,8 @@ Mọi ký hiệu của gói.
   \olnotation{\olcrossratio{A}{B}{C}{D}}{tỉ số kép của bốn điểm thẳng hàng}
   \olnotation{\oldirectedangle(\ell_1,\ell_2)}{góc định hướng giữa hai đường thẳng}
   \olnotationgroup{Đại số}
-  \olnotation{\olcyc f(a,b,c)}{tổng hoán vị vòng quanh}
-  \olnotation{\olsym f(a,b,c)}{tổng trên mọi hoán vị của $(a,b,c)$}
+  \olnotation{\olsumcyc f(a,b,c)}{tổng hoán vị vòng quanh}
+  \olnotation{\olsumsym f(a,b,c)}{tổng trên mọi hoán vị của $(a,b,c)$}
 \end{olnotationtable}
 ```
 
@@ -346,7 +346,7 @@ Tên có sẵn.
 
 - `\begin{olclaim}[tên]`: Khẳng định trung gian, đếm lại ở mỗi BookProof và BookSolution.
   - `[tên]`: in trong ngoặc sau số
-- `\begin{olsubproof}[tên]`: Chứng minh của khẳng định.
+- `\begin{olclaimproof}[tên]`: Chứng minh của khẳng định.
   - `[tên]`: bỏ trống là tên có sẵn
 
 Hai khẳng định trong một chứng minh.
@@ -357,9 +357,9 @@ Hai khẳng định trong một chứng minh.
   \begin{olclaim}
     Với mọi số thực $t$ ta có $(At-C)^2+(AB-C^2)\ge0$.
   \end{olclaim}
-  \begin{olsubproof}
+  \begin{olclaimproof}
     Nhân hai vế của $\sum(a_it-b_i)^2=At^2-2Ct+B\ge0$ với $A$.
-  \end{olsubproof}
+  \end{olclaimproof}
   \begin{olclaim}[Chọn điểm rơi]
     Với $t=C/A$ ta được $AB\ge C^2$.
   \end{olclaim}

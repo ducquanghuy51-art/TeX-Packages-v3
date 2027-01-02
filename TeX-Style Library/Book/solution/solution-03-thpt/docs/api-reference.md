@@ -19,7 +19,7 @@ Dùng trong `BookSolution`. Lời giải có `\smstep`, `\smphase` hay `smtfsolu
 | Tên | Ý nghĩa |
 | :--- | :--- |
 | `\smstep{số}{tên}{nội dung}` | một bước trên trục mốc |
-| `\smconc{ý}{Đ hoặc S}{lý do}` | dòng kết luận một ý đúng sai |
+| `\smconc{ý}{true hoặc false}{lý do}` | dòng kết luận một ý đúng sai |
 | `\begin{smtwoways}{cách 1}{cách 2}` | hai cách giải cạnh nhau |
 | `\smwaybreak` | ngăn hai cách trong `smtwoways` |
 
@@ -28,7 +28,7 @@ Dùng trong `BookSolution`. Lời giải có `\smstep`, `\smphase` hay `smtfsolu
 | Tên | Ý nghĩa |
 | :--- | :--- |
 | `\begin{smtfsolution}` | đủ bốn ý; tự in dải tổng kết và quy tắc tính điểm |
-| `\smtfitem{a)}{mệnh đề}{Đ hoặc S}{chứng minh}` | một ý |
+| `\smtfitem{a)}{mệnh đề}{true hoặc false}{chứng minh}` | một ý |
 | `\smtfstep{số}{tên}` | bước nhỏ trong chứng minh |
 | `\smtfwhy{chữ}` | lý do đúng hoặc chỗ sai, tự chọn theo ý |
 
@@ -55,7 +55,7 @@ Dùng trong `BookSolution`. Lời giải có `\smstep`, `\smphase` hay `smtfsolu
 
 | Tên | Ý nghĩa |
 | :--- | :--- |
-| `\begin{smfasttip}[time=...]{tên}` | hộp mẹo giải nhanh |
+| `\begin{smtip}[time=...]{tên}` | hộp mẹo giải nhanh |
 | `\smformula{công thức}` | công thức nổi bật trong dòng |
 | `\smopt{chữ cái}{lý do}{ok hoặc no}` | thử một phương án |
 | `\begin{smcasio}{tên}` | quy trình bấm máy |
@@ -95,7 +95,7 @@ Dùng trong `BookSolution`. Lời giải có `\smstep`, `\smphase` hay `smtfsolu
 
 | Mã | Cách sửa |
 | :--- | :--- |
-| `TF-VALUE` | giá trị ý phải là `Đ` hoặc `S` |
+| `TF-VALUE` | giá trị ý phải là `true` hoặc `false` |
 | `TF-ITEMS`, `TF-COUNT` | `smtfsolution` cần đúng bốn `\smtfitem` |
 | `BBT-LIST` | bảng có $n$ mốc thì cần $n-1$ dấu và $n$ giá trị, cộng một giá trị cho mỗi tiệm cận |
 | `IMMINI-TALL` | khối cao hơn một trang nên hình bị xếp xuống dưới: chia nhỏ lời giải |

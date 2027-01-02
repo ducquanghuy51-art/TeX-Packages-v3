@@ -1,6 +1,7 @@
 # Nhật ký thay đổi `olympiadbook.sty`
 
 ## [Unreleased]
+- `obproofofclaim` → `obclaimproof`; `obmarkscheme`, `\obmarkitem` → `obrubric`, `\obrubricitem`. Khóa của `obsimilarprob`: `tieude`, `dapso` → `title`, `answer`; khóa lạ báo lỗi. Tên cũ không còn nhận.
 - Chỉ biên dịch bằng `lualatex`; máy khác dừng ngay với một dòng báo lỗi của `tsengine`. Chép gói sang máy khác thì chép kèm `core/modules/tsengine.sty` và `tsoptions.sty`.
 - Người viết chỉ dùng `Book*` và thành phần riêng của gói. Lệnh trùng `Book*` hoặc chỉ phục vụ dàn trang thành nội bộ (`\ob@…`); danh sách công khai còn lại ở `docs/api-reference.md`.
 - `examples/showcase.tex` viết lại bằng `Book*`; bản cũ thành bài thử `tests/cases/native.tex`, trang in không đổi.

@@ -49,12 +49,16 @@
 \newcommand\vnthpt@pro@tfchar{}
 \newif\ifvnthpt@pro@truth
 \newcommand\vnthpt@pro@checktruth[1]{\vnthpt@pro@truthfalse\IfEqCase{#1}{{D}{\vnthpt@pro@truthtrue}{d}{\vnthpt@pro@truthtrue}{T}{\vnthpt@pro@truthtrue}{t}{\vnthpt@pro@truthtrue}{1}{\vnthpt@pro@truthtrue}}[]}
+% Giá trị người viết đưa vào: chỉ true hoặc false. Chuỗi đáp án DSDS của câu thì qua \vnthpt@pro@checktruth.
+\newcommand\vnthpt@pro@settruth[1]{\ifstrequal{#1}{true}{\vnthpt@pro@truthtrue}{\vnthpt@pro@truthfalse
+ \ifstrequal{#1}{false}{}{\PackageError{exam-04-thpt}{tfitem: invalid value `\detokenize{#1}'}{Use true or false}}}}
+% #2 là mã đặt giá trị đúng sai
 \newcommand\vnthpt@pro@tfrow[3]{\par
  \global\advance\vnthpt@tfrowserial by1\relax
  \edef\vnthpt@tfrowlabel{vnthpt.tfrow.\the\vnthpt@tfrowserial}%
  \Needspace{4\baselineskip}%
  \vnthpt@tfcontinuation
- \begingroup\vnthpt@pro@checktruth{#2}%
+ \begingroup#2%
  \ifvnthpt@pro@truth\colorlet{vnthpt@pro@edge}{vnthptprotrue}\def\vnthpt@pro@word{\vnthpt@tx{true}{ĐÚNG}}\else\colorlet{vnthpt@pro@edge}{vnthptprofalse}\def\vnthpt@pro@word{\vnthpt@tx{false}{SAI}}\fi
  \begin{tcolorbox}[vnthpt support,vnthpt support truth,
  title after break={\vnthpt@tfno\vnthpt@contd\ · \vnthpt@tx{item}{ý} #1},fonttitle=\vnthpt@fontmeta,coltitle=vnthptmaincolor!75!black,colbacktitle=white]
@@ -68,10 +72,10 @@
  \edef\vnthpt@pro@tfkey{\vnthpt@getkey{\arabic{vnthptexamcount}}{\arabic{vnthptpartinexam}}{\arabic{vnthptquestion}}}%
  }{\par\endgroup}
 \NewDocumentCommand\vnthpttfitem{+m +g +g}{\IfNoValueTF{#2}{%
- \ifdefempty\vnthpt@pro@tfkey{\PackageError{exam-04-thpt}{tfitem: no answer key here}{Use \string\vnthpttfitem{a}{D}{explanation}}}{}%
+ \ifdefempty\vnthpt@pro@tfkey{\PackageError{exam-04-thpt}{tfitem: no answer key here}{Use \string\vnthpttfitem{a}{true}{explanation}}}{}%
  \stepcounter{vnthpttfsolitem}\StrChar{\vnthpt@pro@tfkey}{\arabic{vnthpttfsolitem}}[\vnthpt@pro@tfchar]%
- \vnthpt@pro@tfrow{\alph{vnthpttfsolitem}}{\vnthpt@pro@tfchar}{#1}%
- }{\IfNoValueTF{#3}{\PackageError{exam-04-thpt}{tfitem needs explanation}{Use \string\vnthpttfitem{a}{D}{explanation}}}{\stepcounter{vnthpttfsolitem}\vnthpt@pro@tfrow{#1}{#2}{#3}}}}
+ \vnthpt@pro@tfrow{\alph{vnthpttfsolitem}}{\vnthpt@pro@checktruth{\vnthpt@pro@tfchar}}{#1}%
+ }{\IfNoValueTF{#3}{\PackageError{exam-04-thpt}{tfitem needs explanation}{Use \string\vnthpttfitem{a}{true}{explanation}}}{\stepcounter{vnthpttfsolitem}\vnthpt@pro@tfrow{#1}{\vnthpt@pro@settruth{#2}}{#3}}}}
 \newcommand\vnthpt@pro@calcicon{\tikz[baseline=-.5ex,x=1pt,y=1pt]{\draw[rounded corners=1pt,line width=.8pt](0,0)rectangle(11,15);\draw(2,10)rectangle(9,13);\foreach \x in {3,5.5,8}{\foreach \y in {2,4.5,7}{\fill(\x,\y)circle[radius=.7pt];}}}}
 % Capture the caller's paragraph spacing before tcolorbox restores its parbox.
 \newcommand\vnthpt@pro@support[4]{\par\begingroup

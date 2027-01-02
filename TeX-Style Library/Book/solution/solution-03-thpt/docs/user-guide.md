@@ -34,7 +34,7 @@ Chạy `latexmk <tệp>.tex` từ thư mục gói; cần ít nhất hai lượt.
 1. `BookHint` cho định hướng.
 2. `\smstep` cho từng bước, `\smscore` ở cuối mỗi ý được điểm.
 3. `\BookAnswer` hoặc phương án `correct` cho kết quả; bảng đáp án cuối sách lấy từ đây.
-4. Sau câu hỏi: `smtrap`, `smfasttip`, `smcasio`, `smrubric`, `smextend` khi cần.
+4. Sau câu hỏi: `smtrap`, `smtip`, `smcasio`, `smrubric`, `smextend` khi cần.
 
 ## In một màu
 

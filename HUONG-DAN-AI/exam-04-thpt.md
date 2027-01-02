@@ -285,7 +285,7 @@ Mỗi ô ghi một ký tự, như \vnthptdrawsaqbox{-1,5}.
 - `\begin{vnthpttfsol}`: Giải thích từng ý của câu Đúng/Sai.
 - `\vnthpttfitem{ý}{đúng sai}{giải thích}`: Một ý trong vnthpttfsol.
   - `{ý}`: a, b, c, d
-  - `{đúng sai}`: D: đúng; S: sai; nhận `D`, `S`
+  - `{đúng sai}`: true: đúng; false: sai; nhận `true`, `false`
   - `{giải thích}`: lý do
 
 Bốn ý.
@@ -299,10 +299,10 @@ Bốn ý.
   \BookChoice{$f(x)=0$ có hai nghiệm thực.}
   \begin{BookSolution}[show=inline]
     \begin{vnthpttfsol}
-      \vnthpttfitem{a}{D}{Đạo hàm của đa thức là $f'(x)=2x-2$.}
-      \vnthpttfitem{b}{S}{Với $x<1$ thì $f'(x)<0$ nên $f$ nghịch biến.}
-      \vnthpttfitem{c}{D}{$f(x)=(x-1)^2+2\ge2$, dấu bằng khi $x=1$.}
-      \vnthpttfitem{d}{S}{$f(x)\ge2>0$ nên phương trình vô nghiệm.}
+      \vnthpttfitem{a}{true}{Đạo hàm của đa thức là $f'(x)=2x-2$.}
+      \vnthpttfitem{b}{false}{Với $x<1$ thì $f'(x)<0$ nên $f$ nghịch biến.}
+      \vnthpttfitem{c}{true}{$f(x)=(x-1)^2+2\ge2$, dấu bằng khi $x=1$.}
+      \vnthpttfitem{d}{false}{$f(x)\ge2>0$ nên phương trình vô nghiệm.}
     \end{vnthpttfsol}
   \end{BookSolution}
 \end{BookQuestion}
@@ -544,8 +544,8 @@ Nhãn ý có nền.
 ```latex
 {\vnthptsetup{tf-label-style=softbadge}
 \begin{vnthpttfsol}
-  \vnthpttfitem{a}{D}{Đạo hàm của đa thức là $f'(x)=2x-2$.}
-  \vnthpttfitem{b}{S}{Với $x<1$ thì $f'(x)<0$ nên $f$ nghịch biến.}
+  \vnthpttfitem{a}{true}{Đạo hàm của đa thức là $f'(x)=2x-2$.}
+  \vnthpttfitem{b}{false}{Với $x<1$ thì $f'(x)<0$ nên $f$ nghịch biến.}
 \end{vnthpttfsol}}
 ```
 

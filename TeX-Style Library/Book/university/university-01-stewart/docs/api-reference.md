@@ -46,9 +46,9 @@ Nội dung có `layout=auto` được dựng hai lần để đo. Lệnh ghi ra 
 | Tên | Ý nghĩa |
 | :--- | :--- |
 | `\begin{ststrategy}{tên}` | phương pháp từng bước; mỗi bước là `\ststep{số}{tên bước}{nội dung}` |
-| `\begin{stpitfall}{tên}` | sai lầm thường gặp |
-| `\stcompare{sai}{đúng}` | một cặp trong `stpitfall`, lặp lại được |
-| `\stwhy{chữ}` | giải thích trong `stpitfall` |
+| `\begin{sttrap}{tên}` | sai lầm thường gặp |
+| `\stcompare{sai}{đúng}` | một cặp trong `sttrap`, lặp lại được |
+| `\stwhy{chữ}` | giải thích trong `sttrap` |
 | `\begin{sttip}{tên}` | mẹo giải nhanh |
 | `\sttipitem{điều kiện}{công thức}` | một dòng trong `sttip` |
 | `\sttipcasio{phím}{ghi chú}` | cách bấm máy trong `sttip` |
@@ -57,7 +57,7 @@ Nội dung có `layout=auto` được dựng hai lần để đo. Lệnh ghi ra 
 
 | Tên | Ý nghĩa |
 | :--- | :--- |
-| `\begin{stmodeling}[linhvuc=...]{tên}` | bài mô hình hóa; lĩnh vực `Kinh tế` (mặc định), `Vật lý`, `Sinh học`, `Kỹ thuật` quyết định màu và nhãn |
+| `\begin{stmodeling}[field=...]{tên}` | bài mô hình hóa; lĩnh vực `economics` (mặc định), `physics`, `biology`, `engineering` quyết định màu và nhãn |
 | `\stmodelphase{số}{tên}` | một giai đoạn trong `stmodeling` |
 | `\begin{stproject}[nhãn]{tên}` | dự án, có dòng trong mục lục |
 | `\stprojfig[cao]{mã TikZ}{chú thích}` | hình của dự án, gốc tọa độ ở tâm khung; cao mặc định `4.6cm` |
@@ -98,5 +98,5 @@ Thêm dấu `*` ngay sau tên lệnh bảng (`\stbbt*`) để căn giữa cả b
 
 | Mã | Cách sửa |
 | :--- | :--- |
-| `STV-CHOICE` | giá trị không có trong danh sách, ví dụ `linhvuc` hay tên biểu tượng; gói dùng giá trị mặc định |
+| `STV-CHOICE` | giá trị không có trong danh sách, ví dụ `field` hay tên biểu tượng; gói dùng giá trị mặc định |
 | `STV-NUMBER`, `STV-POSITIVE`, `STV-DIMENSION` | số đo phải là số dương, ví dụ chiều cao hình, tỉ lệ biểu tượng |

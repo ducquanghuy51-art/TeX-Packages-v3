@@ -373,24 +373,24 @@ Phương pháp ba bước.
 \end{ststrategy}
 ```
 
-- `\begin{stpitfall}{tên}`: Sai lầm thường gặp: cột sai và cột đúng.
+- `\begin{sttrap}{tên}`: Sai lầm thường gặp: cột sai và cột đúng.
   - `{tên}`: tên sai lầm
-- `\stcompare{sai}{đúng}`: Một cặp sai, đúng trong stpitfall; viết nhiều cặp được.
+- `\stcompare{sai}{đúng}`: Một cặp sai, đúng trong sttrap; viết nhiều cặp được.
   - `{sai}`: cách hiểu sai
   - `{đúng}`: cách hiểu đúng
-- `\stwhy{chữ}`: Lời giải thích ngắn trong stpitfall.
+- `\stwhy{chữ}`: Lời giải thích ngắn trong sttrap.
   - `{chữ}`: vì sao sai
 
 Hai cặp sai, đúng và lời giải thích.
 
 ```latex
-\begin{stpitfall}{Quên kiểm tra sự đổi dấu}
+\begin{sttrap}{Quên kiểm tra sự đổi dấu}
   \stcompare{$f'(x_0)=0$ nên $x_0$ là điểm cực trị.}
     {$f'(x_0)=0$ và $f'$ đổi dấu qua $x_0$ thì $x_0$ là điểm cực trị.}
   \stcompare{$f'(x_0)$ không tồn tại nên không có cực trị.}
     {$y=|x|$ không có đạo hàm tại $0$ nhưng đạt cực tiểu tại đó.}
   \stwhy{Hàm số $y=x^3$ có $y'(0)=0$ nhưng luôn đồng biến.}
-\end{stpitfall}
+\end{sttrap}
 ```
 
 - `\begin{sttip}{tên}`: Mẹo giải nhanh.
@@ -416,9 +416,9 @@ Công thức nhanh và cách bấm máy.
 ### Bài toán thực tế
 
 - `\begin{stmodeling}[khóa]{tên}`: Bài mô hình hóa. Lĩnh vực quyết định màu và nhãn.
-  - `[khóa]`: khóa linhvuc
+  - `[khóa]`: khóa field
   - `{tên}`: tên bài toán
-  - `linhvuc=`: lĩnh vực của bài toán; nhận `Kinh tế`, `Vật lý`, `Sinh học`, `Kỹ thuật`, bỏ trống là `Kinh tế`
+  - `field=`: lĩnh vực của bài toán; nhận `economics`, `physics`, `biology`, `engineering`, bỏ trống là `economics`
 - `\stmodelphase{số}{tên}`: Một giai đoạn trong stmodeling.
   - `{số}`: số giai đoạn
   - `{tên}`: tên giai đoạn
@@ -437,7 +437,7 @@ Kinh tế (mặc định).
 Vật lý.
 
 ```latex
-\begin{stmodeling}[linhvuc=Vật lý]{Độ cao lớn nhất của quả bóng}
+\begin{stmodeling}[field=physics]{Độ cao lớn nhất của quả bóng}
   \stmodelphase{1}{Thiết lập mô hình}
   Độ cao sau $t$ giây là $h(t)=-5t^2+20t$ (mét).
 \end{stmodeling}
@@ -446,7 +446,7 @@ Vật lý.
 Sinh học.
 
 ```latex
-\begin{stmodeling}[linhvuc=Sinh học]{Số vi khuẩn sau mỗi giờ}
+\begin{stmodeling}[field=biology]{Số vi khuẩn sau mỗi giờ}
   \stmodelphase{1}{Thiết lập mô hình}
   Số vi khuẩn gấp đôi sau mỗi giờ: $N(t)=500\cdot 2^t$.
 \end{stmodeling}
@@ -455,7 +455,7 @@ Sinh học.
 Kỹ thuật, đủ ba giai đoạn.
 
 ```latex
-\begin{stmodeling}[linhvuc=Kỹ thuật]{Làm hộp không nắp từ tấm tôn hình vuông}
+\begin{stmodeling}[field=engineering]{Làm hộp không nắp từ tấm tôn hình vuông}
   Từ tấm tôn hình vuông cạnh $12$ dm, cắt ở bốn góc bốn hình vuông cạnh $x$ dm
   rồi gập thành hộp không nắp. Tìm $x$ để thể tích hộp lớn nhất.
   \stmodelphase{1}{Thiết lập mô hình}
